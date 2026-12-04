@@ -15,7 +15,8 @@ use InvalidArgumentException;
  * los manda a `perfil/completar` mientras falte alguno. Con ellos se deciden las funciones que se muestran (p. ej.
  * Titulación de licenciatura desde 7.º semestre). El semestre vale por un periodo escolar y se confirma en el siguiente.
  * Cada dato se captura una sola vez (salvo el semestre); los cambios posteriores pasan por `Cambios`.
- * Quedan fuera: administración, titulares y operativos, cuentas de egresado, cuentas sin verificar y la suplantación.
+ * Quedan fuera: administración, titulares y operativos, cuentas de egresado, cuentas sin verificar, quienes esperan que se
+ * les enlace como profesorado y la suplantación.
  */
 final class DatosRequeridos
 {
@@ -34,7 +35,16 @@ final class DatosRequeridos
         if (Auth::tieneRol('profesor')) {
             return 'profesor';
         }
+        // Quien marcó «Soy profesor(a)» y espera que Recursos Humanos lo enlace no captura datos de alumno.
+        if (self::declaracionPendiente((int) $u['id'])) {
+            return null;
+        }
         return Auth::rol() === 'alumno' ? 'alumno' : null;
+    }
+
+    private static function declaracionPendiente(int $usuarioId): bool
+    {
+        return (Profesores::declaracion($usuarioId)['estado'] ?? '') === 'pendiente';
     }
 
     /** ¿Falta algún dato? Ante un fallo de la base (p. ej. sin la migración 075) no se bloquea a nadie. */

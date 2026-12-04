@@ -14,7 +14,9 @@ require APP_RAIZ . '/Core/helpers.php';
 use App\Core\{AccessControl, App, Database, ModuleManager};
 use App\Modules\Eventos\Clasificacion;
 use App\Modules\Perfil\Cambios;
+use App\Modules\Perfil\CuerposAcademicos;
 use App\Modules\Perfil\DatosRequeridos;
+use App\Modules\Profesores\Services\CargaRrhh;
 use App\Modules\Perfil\Reconocimientos;
 use App\Modules\Titulacion\TitulacionAccess as T;
 
@@ -134,6 +136,22 @@ try {
     $entrar($admin);
     Cambios::resolver((int) $sol['id'], false, 'No procede');
     $ok('rechazado: no cambia nada', Cambios::actuales($p, 'profesor')['genero'] === 'no_binario');
+
+    // Alta sin RFC desde padrones: al enlazarla Recursos Humanos, la cuenta entra a su Cuerpo Académico.
+    $entrar($admin);
+    $grupo = (int) Database::ejecutar("INSERT INTO firma_grupos (nombre, tipo) VALUES ('ZZ CA de prueba', 'cuerpo_academico')");
+    $ficha = (int) Database::ejecutar("INSERT INTO profesores (rfc10, rfc, nombre, apellido1) VALUES ('SINRFC9999', 'SINRFC9999', 'Zz', 'Prueba')");
+    Database::ejecutar('INSERT INTO ca_integrantes (grupo_id, profesor_id, nombre) VALUES (?, ?, ?)', [$grupo, $ficha, \App\Core\Cifrado::cifrar('Zz Prueba', CuerposAcademicos::contextoNombre($grupo))]);
+    $n = $nueva('alumno', 'zz.perfil.nuevo@uaemex.mx');
+    Database::ejecutar("INSERT INTO profesor_declaraciones (usuario_id, profesor_id) VALUES (?, ?)", [$n, $ficha]);
+    $entrar($n);
+    $ok('esperando enlace como profesor: no se le piden datos de alumno', DatosRequeridos::tipo() === null);
+    $entrar($admin);
+    CargaRrhh::enlazar($n, $ficha);
+    $ok('al enlazar entra a su Cuerpo Académico', (bool) Database::valor('SELECT 1 FROM firma_grupo_miembros WHERE grupo_id = ? AND usuario_id = ?', [$grupo, $n]));
+    $ok('y figura una sola vez como integrante', count(CuerposAcademicos::integrantes($grupo)) === 1);
+    $entrar($n);
+    $ok('ya enlazado se le piden los datos de profesor', DatosRequeridos::tipo() === 'profesor');
 
     $ad = (int) Database::valor("SELECT id FROM usuarios WHERE rol='admin' AND activo=1 ORDER BY id LIMIT 1");
     $entrar($ad);

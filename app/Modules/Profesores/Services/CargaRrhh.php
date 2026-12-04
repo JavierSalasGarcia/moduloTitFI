@@ -19,6 +19,9 @@ final class CargaRrhh
 {
     private const PARTICULAS = ['de', 'del', 'la', 'las', 'los', 'y', 'e', 'van', 'von', 'da', 'di', 'dos'];
 
+    /** Fichas dadas de alta sin RFC (p. ej. desde los padrones de Investigación): llevan esta marca hasta que RR. HH. lo cargue. */
+    public const SIN_RFC = 'SINRFC';
+
     /** @return array<int,array<int,string>> filas (la primera es el encabezado) */
     public static function leer(string $ruta, string $nombreOriginal): array
     {
@@ -171,6 +174,14 @@ final class CargaRrhh
             $ap2 = $cAp2 !== null ? trim((string) ($f[$cAp2] ?? '')) : '';
             $gen = $cGen !== null ? strtoupper(trim((string) ($f[$cGen] ?? ''))) : '';
             $genero = in_array($gen, ['H', 'M', 'MASCULINO', 'FEMENINO'], true) ? ($gen[0] === 'H' || $gen === 'MASCULINO' ? 'masculino' : 'femenino') : null;
+            if (!$p && $nom !== '' && $ap1 !== '') {
+                $p = self::fichaSinRfc("$nom $ap1 $ap2");
+            }
+            if ($p && str_starts_with((string) $p['rfc10'], self::SIN_RFC)) {
+                Database::ejecutar('UPDATE profesores SET rfc10 = ?, rfc = ? WHERE id = ?', [$rfc10, $rfc, $p['id']]);
+                $p['rfc10'] = $rfc10;
+                $p['rfc'] = $rfc;
+            }
             if (!$p) {
                 if ($nom === '' || $ap1 === '') {
                     $avisos[] = "Fila $num: no está en el directorio; para darlo de alta agrega Nombre y Primer apellido.";
@@ -243,6 +254,7 @@ final class CargaRrhh
                 if ($cuenta && $p['usuario_id'] === null && !Database::valor('SELECT 1 FROM profesores WHERE usuario_id = ?', [$cuenta['id']])) {
                     Database::ejecutar('UPDATE profesores SET usuario_id = ? WHERE id = ? AND usuario_id IS NULL', [$cuenta['id'], $p['id']]);
                     \App\Core\Profesores::rolProfesor((int) $cuenta['id']);
+                    Identidad::vincularDatos((int) $cuenta['id']);
                     $p['usuario_id'] = (int) $cuenta['id'];
                     $r['cuentas_enlazadas']++;
                 }
@@ -336,6 +348,19 @@ final class CargaRrhh
         );
         // Las constancias ya emitidas a este profesor pasan a su cuenta.
         Database::ejecutar('UPDATE tit_constancias SET usuario_id = ? WHERE profesor_id = ? AND usuario_id IS NULL', [$usuarioId, $profesorId]);
+        // Lo demás que esperaba a esta ficha (Cuerpo Académico, etc.).
+        Identidad::vincularDatos($usuarioId);
+    }
+
+    /** La ficha sin RFC con ese nombre, solo si es una. Sirve para no duplicarla cuando RR. HH. carga el RFC. */
+    private static function fichaSinRfc(string $nombre): ?array
+    {
+        $h = self::huella($nombre);
+        $c = array_values(array_filter(
+            Database::todas('SELECT * FROM profesores WHERE rfc10 LIKE ?', [self::SIN_RFC . '%']),
+            static fn(array $p): bool => self::huella(Profesores::nombreCompleto($p)) === $h
+        ));
+        return count($c) === 1 ? $c[0] : null;
     }
 
     /** La cuenta pasa a usar como correo vigente un correo de su registro del directorio (conserva el anterior como alias). */

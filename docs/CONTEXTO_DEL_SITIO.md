@@ -241,4 +241,8 @@ Reglas que no deben romperse:
   sola a su CA (proveedor `vinculacion`). El líder no se edita desde la interfaz ni amplía permisos.
 - Padrones (SNII mayo 2026, PRODEP abril 2026, CA mayo 2026 y actualizaciones de CA-325, CA-92 y CA-65): carga privada y
   repetible en `database/datos_privados/077_*` (no versionada). Quien no está en el directorio de profesores solo figura por
-  nombre en su CA y captura sus reconocimientos al registrarse.
+  nombre en su CA y captura sus reconocimientos al registrarse. Correcciones: `077b_correcciones.php`.
+- Fichas sin RFC (marca `SINRFC####`, `CargaRrhh::SIN_RFC`): altas desde los padrones. Cuando RR. HH. cargue el RFC se
+  reconocen por número de empleado o nombre y la marca se reemplaza. Sin correo en la ficha, la cuenta se enlaza si la
+  persona marca «Soy profesor(a)» y RR. HH. confirma; mientras tanto no se le piden datos de alumno. `CargaRrhh::enlazar`
+  llama a `Identidad::vincularDatos`.
