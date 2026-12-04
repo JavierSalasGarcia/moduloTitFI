@@ -16,11 +16,12 @@ final class PerfilController extends Controller
     public function index(): void
     {
         $id = Auth::id();
-        $restringido = DatosRequeridos::tipo();
+        // Solo el alumnado captura una vez y pide cambios; el profesorado edita sus datos.
+        $restringido = DatosRequeridos::tipo() === 'alumno' ? 'alumno' : null;
         $this->vista('index', [
             'titulo' => 'Mi perfil',
             'restringido' => $restringido,
-            'datosActuales' => $restringido !== null ? Cambios::actuales((int) $id, $restringido) : [],
+            'datosActuales' => $restringido !== null ? Cambios::actuales((int) $id) : [],
             'cambioDatos' => $restringido !== null ? Cambios::pendienteDe((int) $id) : null,
             'recon' => $this->esProfesor((int) $id) ? Reconocimientos::de((int) $id) : null,
             'misProgramasVigentes' => $this->esProfesor((int) $id) ? Adscripciones::vigentes((int) $id) : null,
@@ -79,10 +80,9 @@ final class PerfilController extends Controller
         foreach (['grado', 'genero', 'num_empleado', 'categoria'] as $k) {
             $datos[$k] = (string) ($_POST[$k] ?? '');
         }
-        // Alumnado y profesorado: lo ya capturado no cambia aquí; se pide con «Solicitar un cambio».
-        $tipo = DatosRequeridos::tipo();
-        if ($tipo !== null) {
-            foreach (Cambios::actuales((int) Auth::id(), $tipo) as $k => $v) {
+        // Alumnado: lo ya capturado no cambia aquí; se pide con «Solicitar un cambio».
+        if (DatosRequeridos::tipo() === 'alumno') {
+            foreach (Cambios::actuales((int) Auth::id()) as $k => $v) {
                 if (array_key_exists($k, $datos) && $v !== '') {
                     $datos[$k] = $v;
                 }
@@ -97,7 +97,7 @@ final class PerfilController extends Controller
         redirigir('perfil');
     }
 
-    /** SNII y PRODEP: el profesorado llena lo que falte (lo capturado se pide cambiar); el personal puede corregirlo. */
+    /** SNII y PRODEP: cada profesor los completa y actualiza. */
     public function reconocimientos(): void
     {
         $id = (int) Auth::id();
@@ -106,20 +106,7 @@ final class PerfilController extends Controller
             redirigir('perfil');
         }
         try {
-            if (DatosRequeridos::tipo() !== null) {
-                $datos = Reconocimientos::completar($id, $_POST);
-            } else {
-                $datos = [];
-                foreach (array_keys(Reconocimientos::TIPOS) as $t) {
-                    $d = ['renueva' => ''];
-                    foreach (['tiene', 'nivel', 'inicio', 'fin'] as $c) {
-                        $d[$c] = is_string($_POST[$t . '_' . $c] ?? null) ? trim($_POST[$t . '_' . $c]) : '';
-                    }
-                    if ($d['tiene'] !== '') {
-                        $datos[$t] = Reconocimientos::validar($t, $d);
-                    }
-                }
-            }
+            $datos = Reconocimientos::editar($id, $_POST);
             Reconocimientos::guardar($id, $datos);
             Audit::record('perfil::reconocimientos', 'correcto', implode(', ', array_keys($datos)));
             flash('exito', 'Guardamos tus datos de SNII y PRODEP.');

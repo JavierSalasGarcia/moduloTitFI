@@ -11,12 +11,12 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
 <?php if ($recon !== null): ?>
 <section class="card" style="padding:20px;margin-bottom:18px" id="reconocimientos">
   <h3 style="margin-top:0">SNII y perfil deseable PRODEP</h3>
-  <?php $bloqueado = $restringido !== null; $exigir = false; $porLlenar = !$bloqueado || array_filter($recon, static fn(array $d): bool => !\App\Modules\Perfil\Reconocimientos::completo($d)); ?>
-  <p class="texto-suave" style="margin-top:0">Marca si los tienes y anota la vigencia de tu nombramiento.<?php if ($bloqueado): ?> Se capturan una sola vez; para cambiarlos, usa «Solicitar un cambio» en «Mis datos».<?php endif; ?></p>
+  <?php $exigir = false; ?>
+  <p class="texto-suave" style="margin-top:0">Marca si los tienes y anota la vigencia de tu nombramiento.</p>
   <form method="post" action="<?= url('perfil/reconocimientos') ?>" class="formulario">
     <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>">
     <?php require __DIR__ . '/reconocimientos_campos.php'; ?>
-    <?php if ($porLlenar): ?><button class="btn btn-primario" type="submit">Guardar</button><?php endif; ?>
+    <button class="btn btn-primario" type="submit">Guardar</button>
   </form>
 </section>
 <?php endif; ?>
@@ -30,7 +30,7 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
   <h3 style="margin-top:0">Mis datos</h3>
   <p class="texto-suave">Se usan en oficios, formatos y correos de toda la plataforma (por ejemplo «Estimada Dra. …»). Si ya aparecen datos tuyos, revísalos y corrígelos; si faltan, complétalos.</p>
   <?php $fijo = static fn(string $k): string => !empty($datosActuales[$k]) ? 'disabled' : ''; ?>
-  <?php if ($restringido !== null): ?><p class="flash flash-alerta" role="note"><strong>Estos datos solo se pueden ingresar una vez.</strong> Para cambiar uno ya capturado, pide el cambio abajo; lo valida la Administración o la Subdirección Académica.<?php if ($restringido === 'alumno'): ?> Tu semestre sí lo puedes actualizar tú.<?php endif; ?><?php if ($restringido === 'profesor'): ?> Los programas y carreras donde participas sí los puedes actualizar tú.<?php endif; ?></p><?php endif; ?>
+  <?php if ($restringido !== null): ?><p class="flash flash-alerta" role="note"><strong>Estos datos solo se pueden ingresar una vez.</strong> Para cambiar uno ya capturado, pide el cambio abajo; lo valida la Administración o la Subdirección Académica.<?php if ($restringido === 'alumno'): ?> Tu semestre sí lo puedes actualizar tú.<?php endif; ?></p><?php endif; ?>
   <form method="post" action="<?= url('perfil/tratamiento') ?>" class="formulario" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
     <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>">
     <label>Grado académico<input type="text" name="grado" <?= $fijo('grado') ?> maxlength="30" list="grados-lista" value="<?= e((string) ($usuarioPerfil['grado'] ?? '')) ?>" placeholder="Ej. Dr., Mtra., Ing."></label>
@@ -51,22 +51,7 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
       <p class="texto-suave" style="margin-top:0">Modifica solo lo que esté mal y explica por qué.</p>
       <label>Grado académico<input type="text" name="grado" maxlength="30" list="grados-lista" value="<?= e((string) ($datosActuales['grado'] ?? '')) ?>"></label>
       <label>Género<select name="genero"><option value="">Sin indicar</option><?php foreach (['masculino' => 'Masculino', 'femenino' => 'Femenino', 'no_binario' => 'No binario'] as $k => $n): ?><option value="<?= $k ?>" <?= ($datosActuales['genero'] ?? '') === $k ? 'selected' : '' ?>><?= $n ?></option><?php endforeach; ?></select></label>
-      <?php if ($restringido === 'alumno'): ?>
-        <label>Carrera o programa<select name="programa_id" data-sin-filtro><option value="">Sin indicar</option><?php foreach ($catalogoProgramas as $p): ?><option value="<?= (int) $p['id'] ?>" <?= (int) ($datosActuales['programa_id'] ?? 0) === (int) $p['id'] ? 'selected' : '' ?>><?= e($p['nombre']) ?></option><?php endforeach; ?></select></label>
-      <?php else: ?>
-        <?php if (array_key_exists('categoria', $datosActuales)): ?>
-          <label>Categoría<select name="categoria" data-sin-filtro><option value="">Sin indicar</option><?php foreach (\App\Core\Profesores::CATEGORIAS as $k => $n): ?><option value="<?= e($k) ?>" <?= $datosActuales['categoria'] === $k ? 'selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?></select></label>
-          <label>Número de empleado<input type="text" name="num_empleado" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" value="<?= e($datosActuales['num_empleado']) ?>"></label>
-        <?php endif; ?>
-      <?php endif; ?>
-      <?php if ($restringido === 'profesor'): foreach (\App\Modules\Perfil\Reconocimientos::TIPOS as $t => $titulo): ?>
-        <fieldset><legend><?= e($titulo) ?></legend>
-          <label>¿Lo tienes?<select name="<?= $t ?>_tiene" data-sin-filtro><option value="">Sin indicar</option><option value="si" <?= ($datosActuales[$t . '_tiene'] ?? '') === 'si' ? 'selected' : '' ?>>Sí</option><option value="no" <?= ($datosActuales[$t . '_tiene'] ?? '') === 'no' ? 'selected' : '' ?>>No</option></select></label>
-          <?php if ($t === 'snii'): ?><label>Nivel<select name="snii_nivel" data-sin-filtro><option value="">Sin indicar</option><?php foreach (\App\Modules\Perfil\Reconocimientos::NIVELES as $k => $n): ?><option value="<?= e((string) $k) ?>" <?= ($datosActuales['snii_nivel'] ?? '') === (string) $k ? 'selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?></select></label><?php endif; ?>
-          <label>Fecha inicial<input type="date" name="<?= $t ?>_inicio" value="<?= e((string) ($datosActuales[$t . '_inicio'] ?? '')) ?>"></label>
-          <label>Fecha final<input type="date" name="<?= $t ?>_fin" value="<?= e((string) ($datosActuales[$t . '_fin'] ?? '')) ?>"></label>
-        </fieldset>
-      <?php endforeach; endif; ?>
+      <label>Carrera o programa<select name="programa_id" data-sin-filtro><option value="">Sin indicar</option><?php foreach ($catalogoProgramas as $p): ?><option value="<?= (int) $p['id'] ?>" <?= (int) ($datosActuales['programa_id'] ?? 0) === (int) $p['id'] ? 'selected' : '' ?>><?= e($p['nombre']) ?></option><?php endforeach; ?></select></label>
       <label>Motivo del cambio<textarea name="motivo" maxlength="500" rows="3" required></textarea></label>
       <button class="btn btn-primario" type="submit">Enviar a validación</button>
     </form>

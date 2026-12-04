@@ -14,7 +14,7 @@ use InvalidArgumentException;
  * Datos de perfil obligatorios para usar el sitio. Aplica a alumnado y profesorado con el correo ya verificado; el Router
  * los manda a `perfil/completar` mientras falte alguno. Con ellos se deciden las funciones que se muestran (p. ej.
  * Titulación de licenciatura desde 7.º semestre). El semestre vale por un periodo escolar y se confirma en el siguiente.
- * Cada dato se captura una sola vez (salvo el semestre); los cambios posteriores pasan por `Cambios`.
+ * El alumnado captura cada dato una sola vez (salvo el semestre) y sus cambios pasan por `Cambios`; el profesorado los edita.
  * Quedan fuera: administración, titulares y operativos, cuentas de egresado, cuentas sin verificar, quienes esperan que se
  * les enlace como profesorado y la suplantación.
  */
@@ -125,9 +125,9 @@ final class DatosRequeridos
         $id = Auth::id();
         $texto = static fn(string $k): string => is_string($in[$k] ?? null) ? trim($in[$k]) : '';
 
-        // Lo ya capturado no se reescribe desde aquí: solo se llena lo que falta (el semestre sí se actualiza).
-        $actual = Cambios::actuales($id, $tipo);
-        $genero = $actual['genero'] ?: $texto('genero');
+        // Alumnado: lo ya capturado no se reescribe (el semestre sí). Profesorado: puede cambiar cualquier dato.
+        $actual = Cambios::actuales($id);
+        $genero = $tipo === 'alumno' ? ($actual['genero'] ?: $texto('genero')) : ($texto('genero') ?: $actual['genero']);
         if (!in_array($genero, self::GENEROS, true)) {
             throw new InvalidArgumentException('Elige tu género.');
         }
@@ -148,7 +148,7 @@ final class DatosRequeridos
                 Clasificacion::guardarEstudios($id, $concluido ? null : (int) $semestre, $concluido);
             }
         } else {
-            $recon = Reconocimientos::completar($id, $in);
+            $recon = Reconocimientos::editar($id, $in, true);
             $faltan = self::faltantes($tipo);
             $ficha = Profesores::deUsuario($id);
             $elegidos = [];
@@ -159,8 +159,8 @@ final class DatosRequeridos
                     throw new InvalidArgumentException('Marca al menos un programa en el que impartes clases.');
                 }
             }
-            $categoria = (string) ($ficha['categoria'] ?? '') ?: $texto('categoria');
-            $numero = (string) ($ficha['num_empleado'] ?? '') ?: $texto('num_empleado');
+            $categoria = $texto('categoria') ?: (string) ($ficha['categoria'] ?? '');
+            $numero = $texto('num_empleado') ?: (string) ($ficha['num_empleado'] ?? '');
             if ($ficha !== null && (!isset(Profesores::CATEGORIAS[$categoria]) || $numero === '')) {
                 throw new InvalidArgumentException('Indica tu categoría y tu número de empleado.');
             }

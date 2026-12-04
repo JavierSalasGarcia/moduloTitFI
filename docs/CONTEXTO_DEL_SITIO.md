@@ -61,12 +61,11 @@ Bash/Python se **pierden las barras invertidas** (`\App\…`, `\b`, `\1`): escri
   trámite de titulación en curso o en pausa.
 - Profesorado: género, al menos un programa donde imparte (solo si el directorio y `programa_profesores` no dicen ninguno) y, si tiene ficha
   en el directorio, categoría y número de empleado.
-- **Cada dato se captura una sola vez** (grado, género, carrera, categoría, número de empleado), con advertencia en pantalla; el
-  semestre (y «concluí») lo actualiza cada estudiante y los programas donde participa cada profesor (`Perfil\Adscripciones`, tarjeta de
-  «Mi perfil»; las responsabilidades académicas asignadas no se quitan ahí). Cambiar lo capturado es una solicitud (`Perfil\Cambios`, tabla `perfil_cambios`, datos y
-  motivo cifrados, una pendiente por persona) que valida **la Administración o el Subdirector Académico** (basta uno) en `/perfil/cambios`; se
-  les avisa en Notificaciones y aparece en sus pendientes. Siguen siendo directos: Cuerpo Académico y NAB/CAP, acentos del nombre, correo,
-  vigencia de la firma UAEMéx y preferencias de avisos.
+- **Solo el alumnado captura una sola vez** (grado, género y carrera), con advertencia en pantalla; el semestre (y «concluí») sí lo
+  actualiza. Cambiar lo capturado es una solicitud (`Perfil\Cambios`, tabla `perfil_cambios`, datos y motivo cifrados, una pendiente
+  por persona) que valida **la Administración o el Subdirector Académico** (basta uno) en `/perfil/cambios`.
+- **El profesorado edita sus datos sin validación**: grado, género, categoría, número de empleado, SNII, PRODEP y los programas
+  donde participa (`Perfil\Adscripciones`; las responsabilidades académicas asignadas no se quitan ahí).
 
 **Consejos** (`docs/CONSEJOS.md`)
 - Solo el Subdirector Académico, su asistente y quien tenga la concesión `consejos.gestor` ven «Consejos» y «Buscar en las actas»
@@ -235,7 +234,7 @@ Reglas que no deben romperse:
 ### SNII, PRODEP y Cuerpos Académicos (migración 077, 2026-12-04)
 - El profesorado contesta **primero** SNII y perfil deseable PRODEP (sí/no; con «sí», fecha inicial y final del
   nombramiento), tanto en la captura obligatoria como al inicio de «Mi perfil» (`Perfil\Reconocimientos`,
-  `views/reconocimientos_campos.php`). Se capturan una vez; se cambian con solicitud validada. El personal los edita directo.
+  `views/reconocimientos_campos.php`). El profesor los actualiza cuando quiera.
 - Se guardan cifrados en `profesor_reconocimientos` (por ficha del directorio o, sin ficha, por cuenta).
 - Cuerpos Académicos: el grupo sigue en `firma_grupos`/`firma_grupo_miembros`; `ca_datos` (clave, grado, LGAC, vigencia) y
   `ca_integrantes` (padrón, líder; nombres cifrados) en `Perfil\CuerposAcademicos`. Al enlazarse una cuenta con su ficha entra

@@ -72,7 +72,7 @@ try {
     $ok('con trámite en curso no se le exige el semestre', !DatosRequeridos::pendiente());
 
     DatosRequeridos::guardar(['genero' => 'masculino', 'programa_id' => (string) $pos, 'semestre' => '8']);
-    $x = Cambios::actuales($a, 'alumno');
+    $x = Cambios::actuales($a);
     $ok('género y carrera solo se capturan una vez', $x['genero'] === 'femenino' && (int) $x['programa_id'] === $ico);
     $ok('el semestre sí se actualiza', Clasificacion::preferencias($a)['semestre'] === 8);
 
@@ -80,7 +80,7 @@ try {
     Cambios::solicitar(['genero' => 'femenino', 'programa_id' => (string) $pos, 'motivo' => 'Cambié de programa']);
     $sol = Cambios::pendienteDe($a);
     $ok('la solicitud guarda solo lo que cambia', $sol && $sol['datos'] === ['programa_id' => (string) $pos]);
-    $ok('nada cambia antes de validar', (int) Cambios::actuales($a, 'alumno')['programa_id'] === $ico);
+    $ok('nada cambia antes de validar', (int) Cambios::actuales($a)['programa_id'] === $ico);
     $ok('solo una solicitud pendiente', $lanza(fn() => Cambios::solicitar(['genero' => 'masculino', 'motivo' => 'x'])));
     $ok('quien la pide no puede validarla', !Cambios::puedeValidar() && $lanza(fn() => Cambios::resolver((int) $sol['id'], true, '')));
 
@@ -88,7 +88,7 @@ try {
     $entrar($admin);
     $ok('administración puede validar y lo ve', Cambios::puedeValidar() && in_array('perfil/cambios', array_column(Cambios::pendientes(), 'enlace'), true));
     Cambios::resolver((int) $sol['id'], true, 'Correcto');
-    $ok('aprobado: se aplica', (int) Cambios::actuales($a, 'alumno')['programa_id'] === $pos);
+    $ok('aprobado: se aplica', (int) Cambios::actuales($a)['programa_id'] === $pos);
     $ok('no se resuelve dos veces', $lanza(fn() => Cambios::resolver((int) $sol['id'], true, '')));
 
     $correoSub = \App\Modules\Titulacion\Services\SubdireccionFirma::correoSubdirector();
@@ -113,37 +113,29 @@ try {
     $ok('exige al menos un programa', $lanza(fn() => DatosRequeridos::guardar($sn + ['genero' => 'masculino'])));
     DatosRequeridos::guardar($sn + ['genero' => 'masculino', 'programas' => [(string) $ico]]);
     $ok('profesor completo', !DatosRequeridos::pendiente());
-    Reconocimientos::guardar($p, Reconocimientos::completar($p, ['snii_tiene' => 'si', 'prodep_tiene' => 'no']));
+    Reconocimientos::guardar($p, Reconocimientos::editar($p, ['snii_tiene' => 'si', 'snii_nivel' => '1', 'snii_inicio' => '2026-01-01', 'snii_fin' => '2030-12-31']));
     $r = Reconocimientos::de($p);
-    $ok('lo capturado de SNII y PRODEP no se reescribe', $r['snii']['tiene'] === 'no' && $r['prodep']['fin'] === '2027-01-01');
-    Cambios::solicitar(['snii_tiene' => 'si', 'snii_nivel' => '1', 'snii_inicio' => '2026-01-01', 'snii_fin' => '2030-12-31', 'motivo' => 'Nuevo nombramiento']);
-    $sol = Cambios::pendienteDe($p);
-    $entrar($admin);
-    Cambios::resolver((int) $sol['id'], true, '');
-    $ok('el cambio validado de SNII se aplica', Reconocimientos::de($p)['snii']['nivel'] === '1' && Reconocimientos::de($p)['snii']['fin'] === '2030-12-31');
-    $entrar($p);
+    $ok('el profesor actualiza su SNII sin validación y PRODEP queda igual', $r['snii']['fin'] === '2030-12-31' && $r['prodep']['fin'] === '2027-01-01');
+    DatosRequeridos::guardar(['genero' => 'no_binario']);
+    $ok('el profesor cambia su género sin validación', Cambios::actuales($p)['genero'] === 'no_binario');
+    $ok('el profesor no genera solicitudes', $lanza(fn() => Cambios::solicitar(['genero' => 'femenino', 'motivo' => 'x'])) && !Cambios::pendienteDe($p));
     $ok('profesor sin papel en titulación no puede iniciar', !T::puedeIniciar());
     $mec = (int) Database::valor("SELECT id FROM programas WHERE siglas='IME'");
-    $ok('exige al menos un programa al editarlos', $lanza(fn() => Adscripciones::guardar($p, [])));
+    $ok('exige al menos un programa', $lanza(fn() => Adscripciones::guardar($p, [])));
     Adscripciones::guardar($p, [(string) $mec]);
-    $ok('el profesor cambia sus programas sin validación', array_keys(Adscripciones::vigentes($p)) === [$mec]);
+    $ok('el profesor cambia sus programas', array_keys(Adscripciones::vigentes($p)) === [$mec]);
     Adscripciones::guardar($p, [(string) $mec, (string) $ico]);
     Adscripciones::guardar($p, [(string) $mec]);
     $ok('puede volver a marcar y quitar el mismo día', array_keys(Adscripciones::vigentes($p)) === [$mec]);
-    $ok('los programas ya no pasan por solicitud', $lanza(fn() => Cambios::solicitar(['programas' => [(string) $ico], 'motivo' => 'x'])));
-    Cambios::solicitar(['genero' => 'no_binario', 'snii_tiene' => 'no', 'prodep_fin' => '2028-01-01', 'motivo' => 'Corrección']);
-    $sol = Cambios::pendienteDe($p);
+
+    // Rechazo de una solicitud de alumno.
+    $entrar($a);
+    Cambios::solicitar(['genero' => 'masculino', 'motivo' => 'x']);
+    $sol = Cambios::pendienteDe($a);
     $entrar($admin);
-    $ok('el listado muestra actual y solicitado', count(Cambios::listado()[0]['lineas'] ?? []) === 3);
-    Cambios::resolver((int) $sol['id'], true, '');
-    $x = Cambios::actuales($p, 'profesor');
-    $ok('profesor: cambios validados', $x['genero'] === 'no_binario' && $x['prodep_fin'] === '2028-01-01');
-    $entrar($p);
-    Cambios::solicitar(['genero' => 'femenino', 'motivo' => 'x']);
-    $sol = Cambios::pendienteDe($p);
-    $entrar($admin);
+    $ok('el listado muestra actual y solicitado', count(Cambios::listado()[0]['lineas'] ?? []) === 1);
     Cambios::resolver((int) $sol['id'], false, 'No procede');
-    $ok('rechazado: no cambia nada', Cambios::actuales($p, 'profesor')['genero'] === 'no_binario');
+    $ok('rechazado: no cambia nada', Cambios::actuales($a)['genero'] === 'femenino');
 
     // Alta sin RFC desde padrones: al enlazarla Recursos Humanos, la cuenta entra a su Cuerpo Académico.
     $entrar($admin);

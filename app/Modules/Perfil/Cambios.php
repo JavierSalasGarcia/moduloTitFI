@@ -7,22 +7,18 @@ use App\Core\Audit;
 use App\Core\Auth;
 use App\Core\Cifrado;
 use App\Core\Database;
-use App\Core\Profesores;
 use App\Modules\Notificaciones\Notificaciones;
 use App\Modules\Titulacion\Services\SubdireccionFirma;
 use InvalidArgumentException;
 
 /**
- * Cambios a datos de perfil ya capturados. El alumnado y el profesorado los capturan una sola vez; después piden el cambio
- * y lo valida la Administración o la Subdirección Académica (basta una de las dos). No pasan por aquí el semestre ni los
- * programas donde participa un profesor: cada quien los actualiza. Lo solicitado y su motivo se guardan cifrados.
+ * Cambios a datos de perfil ya capturados por el alumnado: los capturan una sola vez; después piden el cambio y lo valida la
+ * Administración o la Subdirección Académica (basta una de las dos). El semestre no pasa por aquí: cada estudiante lo
+ * actualiza. El profesorado edita sus datos directamente. Lo solicitado y su motivo se guardan cifrados.
  */
 final class Cambios
 {
-    public const CAMPOS = ['grado' => 'Grado académico', 'genero' => 'Género', 'programa_id' => 'Carrera o programa',
-        'categoria' => 'Categoría', 'num_empleado' => 'Número de empleado', 'programas' => 'Programas donde imparte',
-        'snii_tiene' => 'SNII', 'snii_nivel' => 'Nivel del SNII', 'snii_inicio' => 'SNII: inicio de vigencia', 'snii_fin' => 'SNII: fin de vigencia',
-        'prodep_tiene' => 'Perfil deseable PRODEP', 'prodep_inicio' => 'PRODEP: inicio de vigencia', 'prodep_fin' => 'PRODEP: fin de vigencia'];
+    public const CAMPOS = ['grado' => 'Grado académico', 'genero' => 'Género', 'programa_id' => 'Carrera o programa'];
 
     private const GENEROS = ['masculino' => 'Masculino', 'femenino' => 'Femenino', 'no_binario' => 'No binario'];
 
@@ -31,29 +27,11 @@ final class Cambios
         return Auth::usuario() !== null && !isset($_SESSION['impersonador']) && (Auth::rol() === 'admin' || SubdireccionFirma::esSubdirector());
     }
 
-    /** Valores vigentes de los datos de una cuenta (los que esa persona captura según sea alumno o profesor). */
-    public static function actuales(int $usuarioId, string $tipo): array
+    /** Valores vigentes de los datos que un alumno captura. */
+    public static function actuales(int $usuarioId): array
     {
         $u = Database::una('SELECT grado, genero, programa_id FROM usuarios WHERE id = ?', [$usuarioId]) ?? [];
-        $ficha = $tipo === 'profesor' ? Profesores::deUsuario($usuarioId) : null;
-        $r = [
-            'grado' => (string) (($u['grado'] ?? '') ?: ($ficha['grado'] ?? '')),
-            'genero' => (string) ($u['genero'] ?? ''),
-        ];
-        if ($tipo === 'alumno') {
-            $r['programa_id'] = (string) ($u['programa_id'] ?? '');
-        } else {
-            if ($ficha !== null) {
-                $r['categoria'] = (string) ($ficha['categoria'] ?? '');
-                $r['num_empleado'] = (string) ($ficha['num_empleado'] ?? '');
-            }
-            $r['programas'] = array_map('intval', array_column(Database::todas(
-                'SELECT DISTINCT programa_id FROM programa_profesores WHERE usuario_id = ? AND activo = 1 AND (fecha_fin IS NULL OR fecha_fin >= CURDATE()) ORDER BY programa_id',
-                [$usuarioId]
-            ), 'programa_id'));
-            $r += Reconocimientos::planos($usuarioId);
-        }
-        return $r;
+        return ['grado' => (string) ($u['grado'] ?? ''), 'genero' => (string) ($u['genero'] ?? ''), 'programa_id' => (string) ($u['programa_id'] ?? '')];
     }
 
     public static function pendienteDe(int $usuarioId): ?array
@@ -69,7 +47,9 @@ final class Cambios
     /** Registra la solicitud de la persona en sesión con lo que difiere de lo vigente y avisa a quienes validan. */
     public static function solicitar(array $in): void
     {
-        $tipo = DatosRequeridos::tipo() ?? throw new InvalidArgumentException('Tu cuenta no necesita solicitar cambios.');
+        if (DatosRequeridos::tipo() !== 'alumno') {
+            throw new InvalidArgumentException('Tu cuenta no necesita solicitar cambios: edita tus datos en «Mi perfil».');
+        }
         $id = Auth::id();
         if (self::pendienteDe($id)) {
             throw new InvalidArgumentException('Ya tienes un cambio esperando validación.');
@@ -79,12 +59,8 @@ final class Cambios
         if ($motivo === '') {
             throw new InvalidArgumentException('Explica el motivo del cambio.');
         }
-        $actual = self::actuales($id, $tipo);
         $nuevo = [];
-        foreach ($actual as $k => $v) {
-            if ($k === 'programas') {
-                continue;   // los edita la propia persona (Adscripciones)
-            }
+        foreach (self::actuales($id) as $k => $v) {
             $x = $texto($k);
             if ($x !== '' && $x !== $v) {
                 self::validar($k, $x);
@@ -111,9 +87,7 @@ final class Cambios
             'grado' => mb_strlen($valor) <= 30,
             'genero' => isset(self::GENEROS[$valor]),
             'programa_id' => ctype_digit($valor) && (bool) Database::valor('SELECT 1 FROM programas WHERE id = ?', [(int) $valor]),
-            'categoria' => isset(Profesores::CATEGORIAS[$valor]),
-            'num_empleado' => (bool) preg_match('/^\d{1,12}$/D', $valor),
-            default => (str_starts_with($campo, 'snii_') || str_starts_with($campo, 'prodep_')) && Reconocimientos::validarCampo($campo, $valor),
+            default => false,
         };
         if (!$ok) {
             throw new InvalidArgumentException('Revisa «' . self::CAMPOS[$campo] . '».');
@@ -165,49 +139,13 @@ final class Cambios
 
     private static function aplicar(int $uid, array $nuevo): void
     {
+        $nuevo = array_intersect_key($nuevo, self::CAMPOS);
         if (!$nuevo) {
             throw new InvalidArgumentException('No se pudo leer lo solicitado.');
         }
-        $tipo = self::tipoDe($uid, $nuevo);
-        $actual = self::actuales($uid, $tipo);
-        $recon = [];
-        foreach (Reconocimientos::de($uid) as $r => $d) {
-            $pedido = [];
-            foreach (Reconocimientos::campos($r) as $c) {
-                if (isset($nuevo[$r . '_' . $c])) {
-                    $pedido[$c] = (string) $nuevo[$r . '_' . $c];
-                }
-            }
-            if (!$pedido) {
-                continue;
-            }
-            $d = $pedido + $d;
-            // Lo que quede a medias (p. ej. «sí» sin fechas) se le pide completar a la persona.
-            $recon[$r] = $d['tiene'] === 'no' ? ['tiene' => 'no'] : $d;
-        }
-        Reconocimientos::guardar($uid, $recon);
-        if (array_intersect_key($nuevo, array_flip(['grado', 'genero', 'categoria', 'num_empleado']))) {
-            Profesores::guardarDatos($uid, $nuevo['grado'] ?? $actual['grado'], $nuevo['genero'] ?? $actual['genero'],
-                $nuevo['num_empleado'] ?? $actual['num_empleado'] ?? '', $nuevo['categoria'] ?? $actual['categoria'] ?? '');
-        }
-        if (isset($nuevo['programa_id'])) {
-            Database::ejecutar('UPDATE usuarios SET programa_id = ? WHERE id = ?', [(int) $nuevo['programa_id'], $uid]);
-        }
-        if (!empty($nuevo['programas'])) {
-            $p = array_map('intval', $nuevo['programas']);
-            $marcas = implode(',', array_fill(0, count($p), '?'));
-            Database::ejecutar("UPDATE programa_profesores SET activo = 0, fecha_fin = CURDATE() WHERE usuario_id = ? AND activo = 1 AND programa_id NOT IN ($marcas)", [$uid, ...$p]);
-            foreach ($p as $pid) {
-                if (!Database::valor('SELECT 1 FROM programa_profesores WHERE usuario_id = ? AND programa_id = ? AND activo = 1', [$uid, $pid])) {
-                    Database::ejecutar(
-                        "INSERT INTO programa_profesores (programa_id, usuario_id, tipo_vinculo, fecha_inicio, activo, observaciones)
-                         VALUES (?, ?, 'docente', CURDATE(), 1, 'Cambio de perfil validado')
-                         ON DUPLICATE KEY UPDATE activo = 1, fecha_fin = NULL",
-                        [$pid, $uid]
-                    );
-                }
-            }
-        }
+        $d = $nuevo + self::actuales($uid);
+        Database::ejecutar('UPDATE usuarios SET grado = ?, genero = ?, programa_id = ? WHERE id = ?',
+            [$d['grado'] !== '' ? $d['grado'] : null, $d['genero'] !== '' ? $d['genero'] : null, $d['programa_id'] !== '' ? (int) $d['programa_id'] : null, $uid]);
     }
 
     /** Solicitudes para la pantalla de validación, con lo vigente y lo pedido ya en texto. */
@@ -220,8 +158,7 @@ final class Cambios
         );
         return array_map(static function (array $f): array {
             $f = self::abrir($f);
-            $tipo = self::tipoDe((int) $f['usuario_id'], $f['datos']);
-            $actual = self::actuales((int) $f['usuario_id'], $tipo);
+            $actual = self::actuales((int) $f['usuario_id']);
             $f['lineas'] = [];
             foreach ($f['datos'] as $k => $v) {
                 $f['lineas'][] = ['campo' => self::CAMPOS[$k] ?? $k, 'actual' => self::texto($k, $actual[$k] ?? ''), 'nuevo' => self::texto($k, $v)];
@@ -230,40 +167,14 @@ final class Cambios
         }, $filas);
     }
 
-    /** Con qué juego de datos se compara una solicitud. */
-    private static function tipoDe(int $usuarioId, array $nuevo): string
-    {
-        if (isset($nuevo['programa_id'])) {
-            return 'alumno';
-        }
-        foreach (array_keys($nuevo) as $k) {
-            if ($k === 'programas' || str_starts_with($k, 'snii_') || str_starts_with($k, 'prodep_')) {
-                return 'profesor';
-            }
-        }
-        return Profesores::deUsuario($usuarioId) || \App\Core\AccessControl::user($usuarioId)['rol'] === 'profesor' ? 'profesor' : 'alumno';
-    }
-
     private static function texto(string $campo, mixed $valor): string
     {
         if ($valor === '' || $valor === []) {
             return '—';
         }
-        $programa = static fn($id): string => (string) Database::valor("SELECT CONCAT(siglas, ' · ', nombre) FROM programas WHERE id = ?", [(int) $id]);
-        if (str_ends_with($campo, '_tiene')) {
-            return $valor === 'si' ? 'Sí' : 'No';
-        }
-        if (str_ends_with($campo, '_inicio') || str_ends_with($campo, '_fin')) {
-            return fecha_corta((string) $valor);
-        }
-        if ($campo === 'snii_nivel') {
-            return Reconocimientos::NIVELES[$valor] ?? (string) $valor;
-        }
         return match ($campo) {
             'genero' => self::GENEROS[$valor] ?? (string) $valor,
-            'categoria' => Profesores::CATEGORIAS[$valor] ?? (string) $valor,
-            'programa_id' => $programa($valor),
-            'programas' => implode(', ', array_map($programa, (array) $valor)),
+            'programa_id' => (string) Database::valor("SELECT CONCAT(siglas, ' · ', nombre) FROM programas WHERE id = ?", [(int) $valor]),
             default => (string) $valor,
         };
     }

@@ -10,9 +10,9 @@ use InvalidArgumentException;
 
 /**
  * Reconocimientos del profesorado: SNII y perfil deseable PRODEP, cada uno con «sí/no» y, cuando se tiene, la vigencia del
- * nombramiento (fecha inicial y final). Los carga el padrón de la Coordinación de Investigación y la persona completa lo
- * que falte una sola vez; lo ya capturado se corrige con una solicitud (`Cambios`). Se guardan cifrados.
- * Los campos «planos» (`snii_tiene`, `snii_inicio`…) son los que usan los formularios.
+ * nombramiento (fecha inicial y final). Los carga el padrón de la Coordinación de Investigación y cada profesor los
+ * completa y actualiza. Se guardan cifrados.
+ * En los formularios los campos se llaman `snii_tiene`, `snii_inicio`…
  */
 final class Reconocimientos
 {
@@ -50,18 +50,6 @@ final class Reconocimientos
         return $r;
     }
 
-    /** @return array<string,string> snii_tiene, snii_nivel, snii_inicio, snii_fin, prodep_tiene, prodep_inicio, prodep_fin */
-    public static function planos(int $usuarioId): array
-    {
-        $r = [];
-        foreach (self::de($usuarioId) as $tipo => $d) {
-            foreach (self::campos($tipo) as $c) {
-                $r[$tipo . '_' . $c] = $d[$c];
-            }
-        }
-        return $r;
-    }
-
     /** @return string[] */
     public static function campos(string $tipo): array
     {
@@ -80,16 +68,6 @@ final class Reconocimientos
         return array_keys(array_filter(self::de($usuarioId), static fn(array $d): bool => !self::completo($d)));
     }
 
-    public static function validarCampo(string $campo, string $valor): bool
-    {
-        return match (substr($campo, strpos($campo, '_') + 1)) {
-            'tiene' => in_array($valor, ['si', 'no'], true),
-            'nivel' => isset(self::NIVELES[$valor]),
-            'inicio', 'fin' => self::fecha($valor),
-            default => false,
-        };
-    }
-
     private static function fecha(string $f): bool
     {
         $d = DateTimeImmutable::createFromFormat('!Y-m-d', $f);
@@ -97,23 +75,22 @@ final class Reconocimientos
     }
 
     /**
-     * Mezcla lo vigente con lo que llega en campos planos y valida. Solo llena huecos (lo ya capturado no se reescribe).
+     * Mezcla lo vigente con lo que llega en campos planos y valida. Con `$exigir`, lo que no esté contestado es obligatorio.
      * No guarda: devuelve lo que hay que pasar a `guardar`. @throws InvalidArgumentException
      * @return array<string,array<string,string>>
      */
-    public static function completar(int $usuarioId, array $in): array
+    public static function editar(int $usuarioId, array $in, bool $exigir = false): array
     {
         $cambios = [];
         foreach (self::de($usuarioId) as $tipo => $d) {
-            if (self::completo($d)) {
-                continue;
-            }
             $n = $d;
             foreach (self::campos($tipo) as $c) {
-                $v = is_string($in[$tipo . '_' . $c] ?? null) ? trim($in[$tipo . '_' . $c]) : '';
-                if ($n[$c] === '' && $v !== '') {
-                    $n[$c] = $v;
+                if (is_string($in[$tipo . '_' . $c] ?? null)) {
+                    $n[$c] = trim($in[$tipo . '_' . $c]);
                 }
+            }
+            if (($n === $d && self::completo($d)) || (!$exigir && $n['tiene'] === '' && $d['tiene'] === '')) {
+                continue;
             }
             $cambios[$tipo] = self::validar($tipo, $n);
         }
