@@ -14,6 +14,7 @@ use InvalidArgumentException;
  * Datos de perfil obligatorios para usar el sitio. Aplica a alumnado y profesorado con el correo ya verificado; el Router
  * los manda a `perfil/completar` mientras falte alguno. Con ellos se deciden las funciones que se muestran (p. ej.
  * Titulación de licenciatura desde 7.º semestre). El semestre vale por un periodo escolar y se confirma en el siguiente.
+ * Cada dato se captura una sola vez (salvo el semestre); los cambios posteriores pasan por `Cambios`.
  * Quedan fuera: administración, titulares y operativos, cuentas de egresado, cuentas sin verificar y la suplantación.
  */
 final class DatosRequeridos
@@ -112,13 +113,15 @@ final class DatosRequeridos
         $id = Auth::id();
         $texto = static fn(string $k): string => is_string($in[$k] ?? null) ? trim($in[$k]) : '';
 
-        $genero = $texto('genero');
+        // Lo ya capturado no se reescribe desde aquí: solo se llena lo que falta (el semestre sí se actualiza).
+        $actual = Cambios::actuales($id, $tipo);
+        $genero = $actual['genero'] ?: $texto('genero');
         if (!in_array($genero, self::GENEROS, true)) {
             throw new InvalidArgumentException('Elige tu género.');
         }
 
         if ($tipo === 'alumno') {
-            $programa = Database::una('SELECT id, nivel FROM programas WHERE id = ?', [(int) $texto('programa_id')]);
+            $programa = Database::una('SELECT id, nivel FROM programas WHERE id = ?', [(int) ($actual['programa_id'] ?: $texto('programa_id'))]);
             if (!$programa) {
                 throw new InvalidArgumentException('Elige tu carrera o programa.');
             }
@@ -143,8 +146,8 @@ final class DatosRequeridos
                     throw new InvalidArgumentException('Marca al menos un programa en el que impartes clases.');
                 }
             }
-            $categoria = $texto('categoria') ?: (string) ($ficha['categoria'] ?? '');
-            $numero = $texto('num_empleado') ?: (string) ($ficha['num_empleado'] ?? '');
+            $categoria = (string) ($ficha['categoria'] ?? '') ?: $texto('categoria');
+            $numero = (string) ($ficha['num_empleado'] ?? '') ?: $texto('num_empleado');
             if ($ficha !== null && (!isset(Profesores::CATEGORIAS[$categoria]) || $numero === '')) {
                 throw new InvalidArgumentException('Indica tu categoría y tu número de empleado.');
             }

@@ -16,8 +16,13 @@ final class PerfilController extends Controller
     public function index(): void
     {
         $id = Auth::id();
+        $restringido = DatosRequeridos::tipo();
         $this->vista('index', [
             'titulo' => 'Mi perfil',
+            'restringido' => $restringido,
+            'datosActuales' => $restringido !== null ? Cambios::actuales((int) $id, $restringido) : [],
+            'cambioDatos' => $restringido !== null ? Cambios::pendienteDe((int) $id) : null,
+            'catalogoProgramas' => Database::todas('SELECT id, siglas, nombre, nivel FROM programas ORDER BY nivel, nombre'),
             'usuarioPerfil' => Auth::usuario(),
             'responsabilidades' => Database::todas('SELECT pr.*,p.siglas,p.nombre AS programa FROM programa_responsables pr JOIN programas p ON p.id=pr.programa_id WHERE pr.usuario_id=? ORDER BY pr.activo DESC,pr.fecha_inicio DESC', [$id]),
             'adscripciones' => Database::todas('SELECT pp.*,p.siglas,p.nombre AS programa,p.nivel FROM programa_profesores pp JOIN programas p ON p.id=pp.programa_id WHERE pp.usuario_id=? ORDER BY pp.activo DESC,p.nivel,p.siglas',[$id]),
@@ -68,14 +73,70 @@ final class PerfilController extends Controller
     /** La persona corrige su grado y género (con los que se la trata en toda la plataforma) y, si es profesor, su número de empleado y categoría. */
     public function tratamiento(): void
     {
+        $datos = [];
+        foreach (['grado', 'genero', 'num_empleado', 'categoria'] as $k) {
+            $datos[$k] = (string) ($_POST[$k] ?? '');
+        }
+        // Alumnado y profesorado: lo ya capturado no cambia aquí; se pide con «Solicitar un cambio».
+        $tipo = DatosRequeridos::tipo();
+        if ($tipo !== null) {
+            foreach (Cambios::actuales((int) Auth::id(), $tipo) as $k => $v) {
+                if (array_key_exists($k, $datos) && $v !== '') {
+                    $datos[$k] = $v;
+                }
+            }
+        }
         try {
-            \App\Core\Profesores::guardarDatos((int) Auth::id(), (string) ($_POST['grado'] ?? ''), (string) ($_POST['genero'] ?? ''),
-                (string) ($_POST['num_empleado'] ?? ''), (string) ($_POST['categoria'] ?? ''));
+            \App\Core\Profesores::guardarDatos((int) Auth::id(), $datos['grado'], $datos['genero'], $datos['num_empleado'], $datos['categoria']);
             flash('exito', 'Tus datos se actualizaron.');
         } catch (\InvalidArgumentException $e) {
             flash('error', $e->getMessage());
         }
         redirigir('perfil');
+    }
+
+    public function solicitarCambio(): void
+    {
+        try {
+            Cambios::solicitar($_POST);
+            flash('exito', 'Enviamos tu solicitud. Tus datos cambian cuando la Administración o la Subdirección Académica la validen.');
+        } catch (\InvalidArgumentException $e) {
+            flash('error', $e->getMessage());
+        }
+        redirigir('perfil#datos');
+    }
+
+    public function cambios(): void
+    {
+        $this->soloValidadores();
+        header('Cache-Control: no-store, private');
+        $this->vista('cambios', ['titulo' => 'Cambios de perfil por validar', 'pendientes' => Cambios::listado(), 'atendidos' => Cambios::listado('atendidos', 30)]);
+    }
+
+    public function resolverCambio(string $id): void
+    {
+        $this->soloValidadores();
+        $accion = (string) ($_POST['accion'] ?? '');
+        try {
+            if (!in_array($accion, ['aprobar', 'rechazar'], true)) {
+                throw new \InvalidArgumentException('Elige aprobar o rechazar.');
+            }
+            Cambios::resolver((int) $id, $accion === 'aprobar', (string) ($_POST['nota'] ?? ''));
+            flash('exito', $accion === 'aprobar' ? 'Cambio aprobado y aplicado.' : 'Solicitud rechazada.');
+        } catch (\InvalidArgumentException $e) {
+            flash('error', $e->getMessage());
+        }
+        redirigir('perfil/cambios');
+    }
+
+    private function soloValidadores(): void
+    {
+        if (!Cambios::puedeValidar()) {
+            Audit::record('perfil::cambios', 'denegado', 'Permisos insuficientes');
+            http_response_code(403);
+            \App\Core\View::render('errores/403', ['titulo' => 'Acceso restringido']);
+            exit;
+        }
     }
 
     /**

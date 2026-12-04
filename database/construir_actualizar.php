@@ -64,6 +64,7 @@ $fuentes = [
     'migrations/072_oficios_api_tokens.sql',
     'migrations/073_ofs_adjuntos.sql',
     'migrations/075_perfil_semestre.sql',
+    'migrations/076_perfil_cambios.sql',
 ];
 
 /** Sentencias de las fuentes que no son repetibles por sí mismas: se ejecutan solo si hace falta. */

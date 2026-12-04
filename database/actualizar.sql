@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-04 20:23)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-04 21:17)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (62 fuentes, en orden).
+-- a partir de las migraciones (63 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -3648,4 +3648,26 @@ CREATE TABLE IF NOT EXISTS ofs_adjuntos (
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE aviso_preferencias ADD COLUMN concluyo_estudios TINYINT(1) NOT NULL DEFAULT 0 AFTER periodo', 'DO 0')
           FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'aviso_preferencias' AND COLUMN_NAME = 'concluyo_estudios');
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/076_perfil_cambios.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Los datos de perfil del alumnado y profesorado se capturan una sola vez; cualquier cambio posterior es una solicitud que
+-- valida la Administración o la Subdirección Académica. `datos` y `motivo` se guardan cifrados (App\Core\Cifrado).
+-- Repetible.
+
+CREATE TABLE IF NOT EXISTS perfil_cambios (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  usuario_id INT UNSIGNED NOT NULL,
+  datos TEXT NOT NULL,
+  motivo TEXT NOT NULL,
+  estado ENUM('pendiente','aprobado','rechazado') NOT NULL DEFAULT 'pendiente',
+  creado_en DATETIME NOT NULL,
+  resuelto_por INT UNSIGNED NULL,
+  resuelto_en DATETIME NULL,
+  nota VARCHAR(500) NULL,
+  PRIMARY KEY (id),
+  KEY idx_perfil_cambios_estado (estado, creado_en),
+  KEY idx_perfil_cambios_usuario (usuario_id, estado)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 

@@ -1,7 +1,7 @@
 <?php
 /**
  * Prueba de los datos de perfil obligatorios y de quién ve Titulación, contra la base local. Todo ocurre en una
- * transacción que se revierte. Uso: php tools/prueba_perfil_titulacion.php   (migración 075 aplicada)
+ * transacción que se revierte. Uso: php tools/prueba_perfil_titulacion.php   (migraciones 075 y 076 aplicadas)
  */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
@@ -13,6 +13,7 @@ require APP_RAIZ . '/Core/helpers.php';
 
 use App\Core\{AccessControl, App, Database, ModuleManager};
 use App\Modules\Eventos\Clasificacion;
+use App\Modules\Perfil\Cambios;
 use App\Modules\Perfil\DatosRequeridos;
 use App\Modules\Titulacion\TitulacionAccess as T;
 
@@ -66,7 +67,33 @@ try {
 
     $ok('con trámite en curso no se le exige el semestre', !DatosRequeridos::pendiente());
 
-    DatosRequeridos::guardar(['genero' => 'femenino', 'programa_id' => (string) $pos]);
+    DatosRequeridos::guardar(['genero' => 'masculino', 'programa_id' => (string) $pos, 'semestre' => '8']);
+    $x = Cambios::actuales($a, 'alumno');
+    $ok('género y carrera solo se capturan una vez', $x['genero'] === 'femenino' && (int) $x['programa_id'] === $ico);
+    $ok('el semestre sí se actualiza', Clasificacion::preferencias($a)['semestre'] === 8);
+
+    $ok('pedir un cambio exige motivo', $lanza(fn() => Cambios::solicitar(['programa_id' => (string) $pos])));
+    Cambios::solicitar(['genero' => 'femenino', 'programa_id' => (string) $pos, 'motivo' => 'Cambié de programa']);
+    $sol = Cambios::pendienteDe($a);
+    $ok('la solicitud guarda solo lo que cambia', $sol && $sol['datos'] === ['programa_id' => (string) $pos]);
+    $ok('nada cambia antes de validar', (int) Cambios::actuales($a, 'alumno')['programa_id'] === $ico);
+    $ok('solo una solicitud pendiente', $lanza(fn() => Cambios::solicitar(['genero' => 'masculino', 'motivo' => 'x'])));
+    $ok('quien la pide no puede validarla', !Cambios::puedeValidar() && $lanza(fn() => Cambios::resolver((int) $sol['id'], true, '')));
+
+    $admin = (int) Database::valor("SELECT id FROM usuarios WHERE rol='admin' AND activo=1 ORDER BY id LIMIT 1");
+    $entrar($admin);
+    $ok('administración puede validar y lo ve', Cambios::puedeValidar() && in_array('perfil/cambios', array_column(Cambios::pendientes(), 'enlace'), true));
+    Cambios::resolver((int) $sol['id'], true, 'Correcto');
+    $ok('aprobado: se aplica', (int) Cambios::actuales($a, 'alumno')['programa_id'] === $pos);
+    $ok('no se resuelve dos veces', $lanza(fn() => Cambios::resolver((int) $sol['id'], true, '')));
+
+    $correoSub = \App\Modules\Titulacion\Services\SubdireccionFirma::correoSubdirector();
+    if ($correoSub !== '') {
+        $s = (int) Database::valor('SELECT id FROM usuarios WHERE email = ?', [$correoSub]) ?: $nueva('titular', $correoSub);
+        $entrar($s);
+        $ok('el Subdirector Académico puede validar', Cambios::puedeValidar());
+    }
+    $entrar($a);
     $ok('posgrado: no se le pide semestre', !DatosRequeridos::pendiente());
 
     $v = $nueva('alumno', 'zz.perfil.sinverificar@alumno.uaemex.mx');
@@ -81,6 +108,20 @@ try {
     DatosRequeridos::guardar(['genero' => 'masculino', 'programas' => [(string) $ico]]);
     $ok('profesor completo', !DatosRequeridos::pendiente());
     $ok('profesor sin papel en titulación no puede iniciar', !T::puedeIniciar());
+    $mec = (int) Database::valor("SELECT id FROM programas WHERE siglas='IME'");
+    Cambios::solicitar(['programas' => [(string) $mec], 'genero' => 'no_binario', 'motivo' => 'Corrección']);
+    $sol = Cambios::pendienteDe($p);
+    $entrar($admin);
+    $ok('el listado muestra actual y solicitado', count(Cambios::listado()[0]['lineas'] ?? []) === 2);
+    Cambios::resolver((int) $sol['id'], true, '');
+    $x = Cambios::actuales($p, 'profesor');
+    $ok('profesor: programas y género validados', $x['programas'] === [$mec] && $x['genero'] === 'no_binario');
+    $entrar($p);
+    Cambios::solicitar(['genero' => 'femenino', 'motivo' => 'x']);
+    $sol = Cambios::pendienteDe($p);
+    $entrar($admin);
+    Cambios::resolver((int) $sol['id'], false, 'No procede');
+    $ok('rechazado: no cambia nada', Cambios::actuales($p, 'profesor')['genero'] === 'no_binario');
 
     $ad = (int) Database::valor("SELECT id FROM usuarios WHERE rol='admin' AND activo=1 ORDER BY id LIMIT 1");
     $entrar($ad);

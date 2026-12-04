@@ -10,15 +10,16 @@ $semestre = $estudios['concluido'] ? 'concluido' : ($estudios['vigente'] ? (stri
 <div class="auth-pantalla"><section class="auth-tarjeta">
   <h1>Completa tu perfil</h1>
   <p>Con estos datos te mostramos las funciones que te corresponden. Son necesarios para usar la plataforma.</p>
+  <p class="flash flash-alerta" role="note"><strong>Atención: estos datos solo se pueden ingresar una vez.</strong> Revísalos antes de guardar: cualquier cambio posterior lo tendrá que validar la Administración o la Subdirección Académica.<?php if ($tipo === 'alumno'): ?> El semestre sí lo puedes actualizar tú.<?php endif; ?></p>
   <?php if (!empty($flash)): ?><p role="status" class="flash flash-<?= e($flash['tipo']) ?>"><?= e($flash['mensaje']) ?></p><?php endif; ?>
   <form method="post" action="<?= url('perfil/completar') ?>" class="formulario">
     <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
-    <label>Género<select name="genero" required><option value="">Elige…</option>
+    <label>Género<select name="genero" required <?= $genero !== '' ? 'disabled' : '' ?>><option value="">Elige…</option>
       <option value="masculino" <?= $genero === 'masculino' ? 'selected' : '' ?>>Masculino</option>
       <option value="femenino" <?= $genero === 'femenino' ? 'selected' : '' ?>>Femenino</option>
       <option value="no_binario" <?= $genero === 'no_binario' ? 'selected' : '' ?>>No binario</option></select></label>
     <?php if ($tipo === 'alumno'): ?>
-      <label>Carrera o programa que estudias<select name="programa_id" id="programa" required data-sin-filtro><option value="">Elige…</option>
+      <label>Carrera o programa que estudias<select name="programa_id" id="programa" required data-sin-filtro <?= $miPrograma ? 'disabled' : '' ?>><option value="">Elige…</option>
         <?php foreach (['licenciatura' => 'Licenciatura', 'posgrado' => 'Posgrado'] as $nivel => $nombreNivel): ?>
           <optgroup label="<?= $nombreNivel ?>">
             <?php foreach ($programas as $p): if ($p['nivel'] !== $nivel) continue; ?>
@@ -44,10 +45,10 @@ $semestre = $estudios['concluido'] ? 'concluido' : ($estudios['vigente'] ? (stri
         <p class="ayuda-form">Impartes en: <?= e(implode(', ', $mios)) ?>. Si no es correcto, avisa a la Subdirección Académica.</p>
       <?php endif; ?>
       <?php if ($ficha !== null): ?>
-        <label>Categoría<select name="categoria" required data-sin-filtro><option value="">Elige…</option>
+        <label>Categoría<select name="categoria" required data-sin-filtro <?= !empty($ficha['categoria']) ? 'disabled' : '' ?>><option value="">Elige…</option>
           <?php foreach (Profesores::CATEGORIAS as $k => $n): ?><option value="<?= e($k) ?>" <?= ($ficha['categoria'] ?? '') === $k ? 'selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?>
         </select></label>
-        <label>Número de empleado<input type="text" name="num_empleado" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" required value="<?= e((string) ($ficha['num_empleado'] ?? '')) ?>"></label>
+        <label>Número de empleado<input type="text" name="num_empleado" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" required value="<?= e((string) ($ficha['num_empleado'] ?? '')) ?>" <?= !empty($ficha['num_empleado']) ? 'disabled' : '' ?>></label>
       <?php endif; ?>
     <?php endif; ?>
     <button class="btn btn-primario btn-bloque" type="submit">Guardar y continuar</button>

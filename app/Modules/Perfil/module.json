@@ -10,9 +10,23 @@
   "nombre": "Mi perfil",
   "version": "1.0.0",
   "descripcion": "Perfil personal y adscripciones organizacionales del usuario.",
-  "pendientes": "App\\Modules\\Perfil\\FirmaUaemex::pendientes",
+  "pendientes": "App\\Modules\\Perfil\\Cambios::pendientes",
   "roles": [],
   "menu": [
+    {
+      "seccion": "MI ESPACIO",
+      "titulo": "Cambios de perfil por validar",
+      "ruta": "perfil/cambios",
+      "roles": [
+        "admin",
+        "titular",
+        "operativo",
+        "coordinador",
+        "profesor"
+      ],
+      "orden": 98,
+      "condicion": "App\\Modules\\Perfil\\Cambios::puedeValidar"
+    },
     {
       "seccion": "MI ESPACIO",
       "titulo": "Mi perfil",
@@ -141,6 +155,18 @@
     "POST /perfil/completar": [
       "App\\Modules\\Perfil\\PerfilController",
       "guardarCompletar"
+    ],
+    "POST /perfil/solicitar-cambio": [
+      "App\\Modules\\Perfil\\PerfilController",
+      "solicitarCambio"
+    ],
+    "GET /perfil/cambios": [
+      "App\\Modules\\Perfil\\PerfilController",
+      "cambios"
+    ],
+    "POST /perfil/cambios/{id}": [
+      "App\\Modules\\Perfil\\PerfilController",
+      "resolverCambio"
     ],
     "POST /perfil/tratamiento": [
       "App\\Modules\\Perfil\\PerfilController",

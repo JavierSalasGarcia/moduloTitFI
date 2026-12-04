@@ -20,7 +20,7 @@ toques (tabla del §7). Actualízalo al terminar cualquier cambio que altere nav
 3. `git add <rutas>` (nunca `-A`; hay archivos ajenos sin versionar) y `git commit` con la línea `Co-Authored-By` de la sesión.
 4. `python tools/subir/subir.py push` → `publicar` → `estado` (los tres deben quedar iguales: local, GitHub, producción).
 5. Migraciones: archivo en `database/migrations/NNN_*.sql` + registro en `database/construir_actualizar.php` + `php database/construir_actualizar.php`
-   (regenera `actualizar.sql`) + `python tools/subir/subir.py migrar database/migrations/NNN_*.sql`. Última: `075_perfil_semestre.sql`.
+   (regenera `actualizar.sql`) + `python tools/subir/subir.py migrar database/migrations/NNN_*.sql`. Última: `076_perfil_cambios.sql`.
 6. Consultas en producción (solo lectura, para diagnosticar): `python tools/subir/subir.py php -e 'return \App\Core\Database::todas("SELECT …");'`.
    La tabla de auditoría no se llama `auditoria`; si cruzas correos entre tablas, usa `COLLATE utf8mb4_unicode_ci`.
 
@@ -61,6 +61,11 @@ Bash/Python se **pierden las barras invertidas** (`\App\…`, `\b`, `\1`): escri
   trámite de titulación en curso o en pausa.
 - Profesorado: género, al menos un programa donde imparte (solo si el directorio y `programa_profesores` no dicen ninguno) y, si tiene ficha
   en el directorio, categoría y número de empleado.
+- **Cada dato se captura una sola vez** (grado, género, carrera, categoría, número de empleado, programas), con advertencia en pantalla; el
+  semestre (y «concluí») lo actualiza cada estudiante. Cambiar lo capturado es una solicitud (`Perfil\Cambios`, tabla `perfil_cambios`, datos y
+  motivo cifrados, una pendiente por persona) que valida **la Administración o el Subdirector Académico** (basta uno) en `/perfil/cambios`; se
+  les avisa en Notificaciones y aparece en sus pendientes. Siguen siendo directos: Cuerpo Académico y NAB/CAP, acentos del nombre, correo,
+  vigencia de la firma UAEMéx y preferencias de avisos.
 
 **Consejos** (`docs/CONSEJOS.md`)
 - Solo el Subdirector Académico, su asistente y quien tenga la concesión `consejos.gestor` ven «Consejos» y «Buscar en las actas»
@@ -220,3 +225,8 @@ Reglas que no deben romperse:
 - Prueba: `php tools/prueba_perfil_titulacion.php` (revierte todo).
 - Al publicar, la migración se aplica **antes** que el código. Pendiente: los guiones de
   `tools/manual_titulacion/` y los manuales PDF aún no contemplan la captura del perfil ni la confirmación. Posgrado no cambió.
+
+### Datos de perfil de una sola captura (migración 076, 2026-12-04)
+
+- Reglas en el §4. Archivos: `Perfil/Cambios.php`, `Perfil/views/{cambios,completar,index}.php`, `PerfilController`, `DatosRequeridos::guardar`.
+- Prueba: `php tools/prueba_perfil_titulacion.php`.

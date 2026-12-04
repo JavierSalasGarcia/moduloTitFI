@@ -6,7 +6,7 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
 <section class="card" style="padding:22px;margin-bottom:18px">
   <div class="perfil-cabecera"><div class="perfil-avatar"><?= e(mb_strtoupper(mb_substr($usuarioPerfil['nombre'],0,1))) ?></div><div><h2 style="margin:0"><?= e($usuarioPerfil['nombre']) ?></h2><p class="texto-suave" style="margin:4px 0 0"><?= e($usuarioPerfil['email']) ?> · <?= e($rolEtiquetas[$usuarioPerfil['rol']]??$usuarioPerfil['rol']) ?></p></div></div>
   <div class="perfil-grid"><div><strong>Departamento o adscripción</strong><p><?= e($usuarioPerfil['departamento']?:'Sin adscripción registrada') ?></p></div><div><strong>Programa principal</strong><p><?= e($usuarioPerfil['programa']?:'Sin programa principal') ?></p></div></div>
-  <?php if (\App\Modules\Perfil\DatosRequeridos::tipo() !== null): ?><p style="margin:10px 0 0"><a class="btn" href="<?= e(url('perfil/completar')) ?>">Actualizar <?= \App\Modules\Perfil\DatosRequeridos::tipo() === 'alumno' ? 'mi carrera y semestre' : 'mis datos de profesor' ?></a></p><?php endif; ?>
+  <?php if ($restringido === 'alumno'): ?><p style="margin:10px 0 0"><a class="btn" href="<?= e(url('perfil/completar')) ?>">Actualizar mi semestre</a></p><?php endif; ?>
 </section>
 <section class="card perfil-app" id="app" style="padding:18px 20px;margin-bottom:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
   <span aria-hidden="true" style="font-size:34px">📱</span>
@@ -17,17 +17,44 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
 <section class="card" style="padding:20px;margin-bottom:18px" id="datos">
   <h3 style="margin-top:0">Mis datos</h3>
   <p class="texto-suave">Se usan en oficios, formatos y correos de toda la plataforma (por ejemplo «Estimada Dra. …»). Si ya aparecen datos tuyos, revísalos y corrígelos; si faltan, complétalos.</p>
+  <?php $fijo = static fn(string $k): string => !empty($datosActuales[$k]) ? 'disabled' : ''; ?>
+  <?php if ($restringido !== null): ?><p class="flash flash-alerta" role="note"><strong>Estos datos solo se pueden ingresar una vez.</strong> Para cambiar uno ya capturado, pide el cambio abajo; lo valida la Administración o la Subdirección Académica.<?php if ($restringido === 'alumno'): ?> Tu semestre sí lo puedes actualizar tú.<?php endif; ?></p><?php endif; ?>
   <form method="post" action="<?= url('perfil/tratamiento') ?>" class="formulario" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
     <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>">
-    <label>Grado académico<input type="text" name="grado" maxlength="30" list="grados-lista" value="<?= e((string) ($usuarioPerfil['grado'] ?? '')) ?>" placeholder="Ej. Dr., Mtra., Ing."></label>
-    <label>Género<select name="genero"><option value="">Sin indicar</option><option value="masculino" <?= ($usuarioPerfil['genero'] ?? '') === 'masculino' ? 'selected' : '' ?>>Masculino</option><option value="femenino" <?= ($usuarioPerfil['genero'] ?? '') === 'femenino' ? 'selected' : '' ?>>Femenino</option><option value="no_binario" <?= ($usuarioPerfil['genero'] ?? '') === 'no_binario' ? 'selected' : '' ?>>No binario</option></select></label>
+    <label>Grado académico<input type="text" name="grado" <?= $fijo('grado') ?> maxlength="30" list="grados-lista" value="<?= e((string) ($usuarioPerfil['grado'] ?? '')) ?>" placeholder="Ej. Dr., Mtra., Ing."></label>
+    <label>Género<select name="genero" <?= $fijo('genero') ?>><option value="">Sin indicar</option><option value="masculino" <?= ($usuarioPerfil['genero'] ?? '') === 'masculino' ? 'selected' : '' ?>>Masculino</option><option value="femenino" <?= ($usuarioPerfil['genero'] ?? '') === 'femenino' ? 'selected' : '' ?>>Femenino</option><option value="no_binario" <?= ($usuarioPerfil['genero'] ?? '') === 'no_binario' ? 'selected' : '' ?>>No binario</option></select></label>
     <?php if (!empty($profesor)): ?>
-    <label>Número de empleado<input type="text" name="num_empleado" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" value="<?= e((string) ($profesor['num_empleado'] ?? '')) ?>"></label>
-    <label>Categoría<select name="categoria"><option value="">Sin indicar</option><?php foreach (\App\Core\Profesores::CATEGORIAS as $k => $n): ?><option value="<?= e($k) ?>" <?= ($profesor['categoria'] ?? '') === $k ? 'selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?></select></label>
+    <label>Número de empleado<input type="text" name="num_empleado" <?= $fijo('num_empleado') ?> inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" value="<?= e((string) ($profesor['num_empleado'] ?? '')) ?>"></label>
+    <label>Categoría<select name="categoria" <?= $fijo('categoria') ?>><option value="">Sin indicar</option><?php foreach (\App\Core\Profesores::CATEGORIAS as $k => $n): ?><option value="<?= e($k) ?>" <?= ($profesor['categoria'] ?? '') === $k ? 'selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?></select></label>
     <?php endif; ?>
     <button class="btn btn-primario" type="submit">Guardar</button>
     <datalist id="grados-lista"><?php foreach (\App\Core\Persona::GRADOS as $g): ?><option value="<?= e($g) ?>"><?php endforeach; ?></datalist>
   </form>
+  <?php if ($cambioDatos): ?>
+    <p class="texto-suave" style="margin:12px 0 0">Tienes un cambio esperando validación, enviado el <?= e(fecha_corta((string) $cambioDatos['creado_en'])) ?>.</p>
+  <?php elseif ($restringido !== null): ?>
+  <details style="margin-top:14px"><summary>Solicitar un cambio</summary>
+    <form method="post" action="<?= url('perfil/solicitar-cambio') ?>" class="formulario" style="margin-top:10px">
+      <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>">
+      <p class="texto-suave" style="margin-top:0">Modifica solo lo que esté mal y explica por qué.</p>
+      <label>Grado académico<input type="text" name="grado" maxlength="30" list="grados-lista" value="<?= e((string) ($datosActuales['grado'] ?? '')) ?>"></label>
+      <label>Género<select name="genero"><option value="">Sin indicar</option><?php foreach (['masculino' => 'Masculino', 'femenino' => 'Femenino', 'no_binario' => 'No binario'] as $k => $n): ?><option value="<?= $k ?>" <?= ($datosActuales['genero'] ?? '') === $k ? 'selected' : '' ?>><?= $n ?></option><?php endforeach; ?></select></label>
+      <?php if ($restringido === 'alumno'): ?>
+        <label>Carrera o programa<select name="programa_id" data-sin-filtro><option value="">Sin indicar</option><?php foreach ($catalogoProgramas as $p): ?><option value="<?= (int) $p['id'] ?>" <?= (int) ($datosActuales['programa_id'] ?? 0) === (int) $p['id'] ? 'selected' : '' ?>><?= e($p['nombre']) ?></option><?php endforeach; ?></select></label>
+      <?php else: ?>
+        <?php if (array_key_exists('categoria', $datosActuales)): ?>
+          <label>Categoría<select name="categoria" data-sin-filtro><option value="">Sin indicar</option><?php foreach (\App\Core\Profesores::CATEGORIAS as $k => $n): ?><option value="<?= e($k) ?>" <?= $datosActuales['categoria'] === $k ? 'selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?></select></label>
+          <label>Número de empleado<input type="text" name="num_empleado" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" value="<?= e($datosActuales['num_empleado']) ?>"></label>
+        <?php endif; ?>
+        <fieldset><legend>Programas donde impartes</legend>
+          <?php foreach ($catalogoProgramas as $p): ?><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" name="programas[]" value="<?= (int) $p['id'] ?>" <?= in_array((int) $p['id'], $datosActuales['programas'] ?? [], true) ? 'checked' : '' ?>> <?= e($p['siglas'] . ' · ' . $p['nombre']) ?></label><?php endforeach; ?>
+        </fieldset>
+      <?php endif; ?>
+      <label>Motivo del cambio<textarea name="motivo" maxlength="500" rows="3" required></textarea></label>
+      <button class="btn btn-primario" type="submit">Enviar a validación</button>
+    </form>
+  </details>
+  <?php endif; ?>
 </section>
 <?php if (!empty($fiseAplica)):
   $fisePorVencer = \App\Modules\Perfil\FirmaUaemex::porVencer($fiseVigencia ?? null);
