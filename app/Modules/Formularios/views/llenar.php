@@ -84,7 +84,7 @@ $conArchivos = in_array('evidencia', array_column($campos, 'tipo'), true);
       <?php endif; ?>
     <?php endforeach; ?>
     <?php if ($hayReq): ?></fieldset><?php endif; ?>
-    <details class="texto-secundario" style="font-size:13px;margin-top:12px"><summary>Al enviar el registro aceptas el <strong>aviso de privacidad</strong>.</summary>La Facultad de Ingeniería de la UAEMEX usará los datos de este formulario únicamente para la finalidad descrita arriba; cuando otra instancia solicita la información, se entregan a esa instancia. Se conservan mientras dura la actividad y después se archivan o eliminan. Puedes ejercer tus derechos de acceso, rectificación, cancelación u oposición ante la Unidad de Transparencia de la Facultad de Ingeniería. Al enviar el registro aceptas este uso de tus datos.</details>
+    <details class="texto-secundario" style="font-size:13px;margin-top:12px"><summary>Al enviar el registro aceptas el <strong>aviso de privacidad</strong>.</summary>La Facultad de Ingeniería de la UAEMEX usará los datos de este formulario únicamente para la finalidad descrita arriba; cuando otra instancia solicita la información, se entregan a esa instancia. Se conservan mientras dura la actividad y después se archivan o eliminan. Puedes ejercer tus derechos de acceso, rectificación, cancelación u oposición ante la Unidad de Transparencia de la Universidad. Al enviar el registro aceptas este uso de tus datos. <a href="<?= url('assets/docs/aviso-de-privacidad.pdf') ?>" target="_blank" rel="noopener">Consulta el Aviso de Privacidad Integral</a>.</details>
     <div class="acciones-formulario"><button class="btn btn-primario" type="submit">Enviar registro</button></div>
   </form>
   <script>

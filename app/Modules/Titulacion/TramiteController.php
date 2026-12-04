@@ -759,9 +759,10 @@ final class TramiteController extends TitulacionBase
 
     public function blanco(string $clave): void
     {
-        if ($clave !== 'privacidad') {   // el aviso de privacidad también lo enlazan posgrado y otros trámites
-            $this->exigirOpciones();
+        if ($clave === 'privacidad') {   // un solo aviso para todo el sitio; también lo enlazan posgrado y otros trámites
+            redirigir('assets/docs/aviso-de-privacidad.pdf');
         }
+        $this->exigirOpciones();
         $lista = Catalogo::archivosBlanco();
         if (!isset($lista[$clave])) {
             $this->noEncontrado();

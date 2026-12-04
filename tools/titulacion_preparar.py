@@ -481,7 +481,7 @@ def main():
     # Formatos en blanco que el pasante descarga tal cual (sin llenado automático).
     blancos = ['SolicitudPr#U00f3rrogaTrabEscrito.pdf', 'SolicitudCoasesoria.pdf', 'CartaPresentacion_v082025.docx',
                'CartaDeAutorizacionRI.pdf', 'CartaDeAutorizacionRI2Tesistas.pdf', 'CartaDeExcepcionRI.pdf',
-               'CartaDeExcepcionRI2Tesistas.pdf', 'REP.pdf', 'avisoDePrivacidadFI.pdf',
+               'CartaDeExcepcionRI2Tesistas.pdf', 'REP.pdf',
                'ProtocoloCambioAsesor.docx', 'ProtocoloBajaTemaSustentante.docx', 'ProtocoloCambios.docx']
     destino_blanco = MODULO / 'plantillas' / 'blanco'
     destino_blanco.mkdir(parents=True, exist_ok=True)

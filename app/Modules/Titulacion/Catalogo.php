@@ -173,7 +173,7 @@ final class Catalogo
     {
         return [
             'rep' => ['Reglamento de Evaluación Profesional', 'REP.pdf'],
-            'privacidad' => ['Aviso de privacidad', 'avisoDePrivacidadFI.pdf'],
+            'privacidad' => ['Aviso de privacidad', 'aviso-de-privacidad.pdf'],   // vive en public/assets/docs
         ];
     }
 

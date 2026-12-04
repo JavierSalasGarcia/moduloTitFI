@@ -244,7 +244,7 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
       </ul>
       <div class="menu-pie" style="padding: 15px; display: flex; flex-direction: column; gap: 4px;">
         <span class="texto-secundario"><?= e($usuario['departamento']) ?></span>
-        <a href="#" onclick="event.preventDefault(); document.getElementById('modal-privacidad').style.display = 'flex';" style="font-size: 11px; color: var(--gris-400); text-decoration: underline;">Aviso de Privacidad (ARCO)</a>
+        <a href="<?= url('assets/docs/aviso-de-privacidad.pdf') ?>" target="_blank" rel="noopener" style="font-size: 11px; color: var(--gris-400); text-decoration: underline;">Aviso de Privacidad Integral</a>
       </div>
     </nav>
 
@@ -278,25 +278,6 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
       <?php endif; ?>
       <?= empty($portalMinimal) && isset($h1Texto) ? \App\Core\Titulos::quitarRepetido((string) $contenido, (string) $h1Texto) : $contenido ?>
     </main>
-  </div>
-  <div id="modal-privacidad" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 9999; justify-content: center; align-items: center; padding: 20px;">
-    <div style="background: #fff; max-width: 600px; width: 100%; border-radius: var(--radio); box-shadow: var(--sombra-lg); display: flex; flex-direction: column; max-height: 80vh;">
-      <div style="padding: 20px; border-bottom: 1px solid var(--gris-200); display: flex; justify-content: space-between; align-items: center;">
-        <h3 style="margin: 0; font-size: 16px; font-weight: 600; color: var(--gris-800);">Aviso de Privacidad Integral (Traza FI)</h3>
-        <button type="button" onclick="document.getElementById('modal-privacidad').style.display = 'none'" style="background: none; border: none; font-size: 20px; cursor: pointer; color: var(--gris-400);">&times;</button>
-      </div>
-      <div style="padding: 20px; overflow-y: auto; font-size: 13px; color: var(--gris-600); line-height: 1.6; text-align: justify;">
-        <p><strong>Responsable del Tratamiento:</strong> La Facultad de Ingeniería de la Universidad Autónoma del Estado de México (UAEMEX) es responsable de proteger los datos personales de sus usuarios en cumplimiento con la normatividad vigente.</p>
-        <p><strong>Origen y estado de la plataforma:</strong> Traza FI es una plataforma creada y operada por el Dr. Javier Salas García. Actualmente está en trámite para su uso oficial en la Facultad de Ingeniería de la UAEMEX.</p>
-        <p><strong>Ausencia de Almacenamiento Biométrico:</strong> Traza FI <strong>NO almacena ni tiene acceso</strong> a huellas dactilares, rostros, imágenes o datos biométricos reales de los usuarios. Los "identificadores biométricos hash locales" consisten únicamente en llaves criptográficas públicas y firmas generadas por el sistema operativo de su propio dispositivo (Windows Hello, TouchID/FaceID) bajo el estándar WebAuthn, las cuales se quedan resguardadas localmente en su hardware personal y nunca viajan por la red.</p>
-        <p><strong>Sobre la Gestión de Archivos e Integración con Teams:</strong> Traza FI <strong>NO almacena, copia ni aloja carpetas ni contenidos de archivos</strong> en sus servidores. El sistema funciona únicamente como un canalizador ordenado que gestiona accesos directos y peticiones en tiempo real conectándose directamente a la plataforma institucional oficial de <strong>Microsoft Teams</strong>. Traza FI no sustituye ni reemplaza a Teams como plataforma de colaboración oficial, sino que actúa como una interfaz o puente que permite su navegación y consulta estructurada de forma más ágil.</p>
-        <p><strong>Concursos y formularios temporales:</strong> Cuando participas en un concurso o llenas un formulario temporal de la Facultad (por ejemplo, el registro de profesores para clasificaciones externas de programas académicos), Traza FI usa los datos que proporcionas (nombre, correo, la obra que envías y, en los formularios, los datos de contacto que se solicitan) únicamente para la finalidad de esa convocatoria: registrar y revisar tu participación, avisarte de su estado, publicar los nombres de quienes ganen y, en los registros para instituciones externas, entregarlos a la institución que realiza la clasificación. En las votaciones anónimas no se guarda tu identidad junto con tu voto: solo que ya votaste y tu recibo de voto. Estos datos se conservan mientras dura la actividad y el tiempo necesario para su comprobación; después se archivan o se eliminan.</p>
-        <p><strong>Derechos ARCO:</strong> Usted tiene derecho a acceder, rectificar, cancelar u oponerse al tratamiento de sus datos personales. Para ejercer cualquiera de sus Derechos ARCO (Acceso, Rectificación, Cancelación y Oposición), deberá enviar una solicitud formal por escrito a la Unidad de Transparencia de la Facultad de Ingeniería o al correo oficial de soporte del administrador.</p>
-      </div>
-      <div style="padding: 15px 20px; border-top: 1px solid var(--gris-200); display: flex; justify-content: flex-end;">
-        <button type="button" class="btn btn-primario" onclick="document.getElementById('modal-privacidad').style.display = 'none'">Entendido</button>
-      </div>
-    </div>
   </div>
   <script>window.fiUploadRules = <?= json_encode(['maxMb'=>(float)\App\Core\App::config('archivos.max_bytes',10485760)/1048576, 'extensions'=>\App\Core\App::config('archivos.ext_permitidas',[])], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;</script>
   <script src="<?= url('assets/js/app.js?v=' . (string) filemtime(dirname(__DIR__, 3) . '/public/assets/js/app.js')) ?>"></script>

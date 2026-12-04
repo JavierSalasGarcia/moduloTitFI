@@ -52,6 +52,11 @@ Bash/Python se **pierden las barras invertidas** (`\App\…`, `\b`, `\1`): escri
 
 ## 4. Reglas de negocio vigentes por área
 
+**Aviso de privacidad**
+- Uno solo para todo el sitio: el integral de la UAEMEX (número 05, aprobado el 16 de abril de 2026), en
+  `public/assets/docs/aviso-de-privacidad.pdf`. Lo enlazan la entrada, el menú, formularios, concursos y
+  `titulacion/licenciatura/blanco/privacidad`. Para actualizarlo se reemplaza ese archivo.
+
 **Verificación del correo** (`AccessControl`, migración 078)
 - Cuenta sin verificar (fila en `cuenta_verificacion` con `verificado_en` vacío): solo consulta; todo POST y toda escritura SQL se rechazan.
 - El plazo de 7 días (`PLAZO_DIAS`) arranca la primera vez que ve el aviso (`aviso_plazo_en`; franja de `layouts/app.php` y `cuenta/verificar`).
