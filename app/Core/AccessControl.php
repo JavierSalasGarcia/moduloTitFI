@@ -4,6 +4,9 @@ namespace App\Core;
 
 final class AccessControl
 {
+    /** Días para verificar el correo, contados desde que la cuenta ve el aviso por primera vez. */
+    public const PLAZO_DIAS = 7;
+
     private static int $internal = 0;
     private static ?bool $ready = null;
     private static array $pending = [];
@@ -22,6 +25,31 @@ final class AccessControl
     {
         $id=Auth::id(); if (!$id || !self::ready()) return false;
         return self::$pending[$id] ??= (bool) Database::valor('SELECT COUNT(*) FROM cuenta_verificacion WHERE usuario_id=? AND verificado_en IS NULL',[$id]);
+    }
+    /** Fin del plazo (marca de tiempo) de la cuenta en sesión sin verificar; null si ya verificó o aún no ha visto el aviso. */
+    public static function plazo(): ?int
+    {
+        if (!self::pending()) return null;
+        try { $visto = Database::valor('SELECT aviso_plazo_en FROM cuenta_verificacion WHERE usuario_id=?', [Auth::id()]); }
+        catch (\Throwable) { return null; }   // base sin la migración 078
+        return $visto ? strtotime($visto . ' +' . self::PLAZO_DIAS . ' days') : null;
+    }
+    /** Se llama al mostrar el aviso: la primera vez arranca el plazo. Quien actúa como otra persona no lo arranca. */
+    public static function verAviso(): ?int
+    {
+        if (!self::pending() || isset($_SESSION['impersonador'])) return self::plazo();
+        try {
+            self::internal(fn() => Database::ejecutar('UPDATE cuenta_verificacion SET aviso_plazo_en=? WHERE usuario_id=? AND verificado_en IS NULL AND aviso_plazo_en IS NULL',
+                [date('Y-m-d H:i:s'), Auth::id()]));
+        } catch (\Throwable $e) { error_log('Aviso de verificación: ' . $e->getMessage()); }
+        return self::plazo();
+    }
+    /** Pasó el plazo sin verificar: la cuenta solo puede verificar su correo o salir. */
+    public static function vencida(): bool
+    {
+        if (isset($_SESSION['impersonador'])) return false;
+        $fin = self::plazo();
+        return $fin !== null && time() >= $fin;
     }
     /**
      * Exige correo verificado para participar (subir obras, votar, crear encuestas). Hoy el Router ya impide todo POST a una cuenta

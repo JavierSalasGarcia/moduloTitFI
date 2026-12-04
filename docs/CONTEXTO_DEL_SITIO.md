@@ -20,7 +20,7 @@ toques (tabla del §7). Actualízalo al terminar cualquier cambio que altere nav
 3. `git add <rutas>` (nunca `-A`; hay archivos ajenos sin versionar) y `git commit` con la línea `Co-Authored-By` de la sesión.
 4. `python tools/subir/subir.py push` → `publicar` → `estado` (los tres deben quedar iguales: local, GitHub, producción).
 5. Migraciones: archivo en `database/migrations/NNN_*.sql` + registro en `database/construir_actualizar.php` + `php database/construir_actualizar.php`
-   (regenera `actualizar.sql`) + `python tools/subir/subir.py migrar database/migrations/NNN_*.sql`. Última: `077_cuerpos_reconocimientos.sql`.
+   (regenera `actualizar.sql`) + `python tools/subir/subir.py migrar database/migrations/NNN_*.sql`. Última: `078_plazo_verificacion.sql`.
 6. Consultas en producción (solo lectura, para diagnosticar): `python tools/subir/subir.py php -e 'return \App\Core\Database::todas("SELECT …");'`.
    La tabla de auditoría no se llama `auditoria`; si cruzas correos entre tablas, usa `COLLATE utf8mb4_unicode_ci`.
 
@@ -51,6 +51,14 @@ Bash/Python se **pierden las barras invertidas** (`\App\…`, `\b`, `\1`): escri
   `data-sin-filtro`; los formularios con `data-draft` guardan borrador, y con `data-draft-auto` lo hacen siempre y en silencio.
 
 ## 4. Reglas de negocio vigentes por área
+
+**Verificación del correo** (`AccessControl`, migración 078)
+- Cuenta sin verificar (fila en `cuenta_verificacion` con `verificado_en` vacío): solo consulta; todo POST y toda escritura SQL se rechazan.
+- El plazo de 7 días (`PLAZO_DIAS`) arranca la primera vez que ve el aviso (`aviso_plazo_en`; franja de `layouts/app.php` y `cuenta/verificar`).
+  La suplantación no lo arranca. Verlo de nuevo no lo reinicia.
+- Vencido el plazo, el Router solo permite `cuenta/verificar`, `cuenta/reenviar` y `logout`. No se borra la cuenta; al verificar entra de nuevo.
+- Las cuentas sin fila en `cuenta_verificacion` (altas anteriores o de la administración) cuentan como verificadas.
+- «Pendientes» avisa de las cuentas de profesor por confirmar a quien puede enlazarlas, incluido el Subdirector Académico.
 
 **Datos de perfil obligatorios** (`Perfil\DatosRequeridos`, aplicado en `Core\Router`; vista `perfil/completar`)
 - Se piden a alumnado y profesorado **con el correo verificado**; mientras falte algo, toda ruta privada (salvo `auth` y `seguridad`) lleva a

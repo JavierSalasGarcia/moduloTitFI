@@ -42,6 +42,11 @@ Decir «Soy profesor(a)» al registrarse no da ninguna función: cualquiera pued
   enlazarlo y se le piden los datos de alumno. Un alumno de posgrado que además es profesor usa su correo de personal.
   La excepción es una dirección que el propio directorio ya registre en la ficha.
 
+## Plazo para verificar
+
+Desde que una cuenta sin verificar ve el aviso tiene 7 días; mientras tanto solo consulta. Vencidos, no entra al sitio:
+solo puede verificar su correo o salir (`AccessControl::vencida`, `Core\Router`).
+
 ## Cuándo se ejecuta
 
 - Al verificar el correo tras el registro (`RegistroController`).

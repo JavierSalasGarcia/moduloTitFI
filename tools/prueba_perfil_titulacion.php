@@ -112,6 +112,17 @@ try {
     Database::ejecutar('INSERT INTO cuenta_verificacion (usuario_id,creado_en) VALUES (?,NOW())', [$v]);
     $entrar($v);
     $ok('correo sin verificar: no se le piden datos', DatosRequeridos::tipo() === null && !DatosRequeridos::pendiente());
+    $ok('sin ver el aviso no corre el plazo', AccessControl::plazo() === null && !AccessControl::vencida());
+    $fin = AccessControl::verAviso();
+    $ok('al ver el aviso tiene 7 días', $fin !== null && abs($fin - time() - 7 * 86400) < 120 && !AccessControl::vencida());
+    AccessControl::internal(fn() => Database::ejecutar('UPDATE cuenta_verificacion SET aviso_plazo_en = ? WHERE usuario_id = ?', [date('Y-m-d H:i:s', time() - 8 * 86400), $v]));
+    $ok('ver otra vez el aviso no reinicia el plazo', AccessControl::verAviso() < time());
+    $ok('pasados 7 días la cuenta queda detenida', AccessControl::vencida());
+    AccessControl::internal(fn() => Database::ejecutar('UPDATE cuenta_verificacion SET verificado_en = NOW() WHERE usuario_id = ?', [$v]));
+    $entrar($v);
+    $ok('al verificar se levanta el bloqueo', !AccessControl::vencida() && !AccessControl::pending());
+    AccessControl::internal(fn() => Database::ejecutar('UPDATE cuenta_verificacion SET verificado_en = NULL, aviso_plazo_en = NULL WHERE usuario_id = ?', [$v]));
+    $entrar($v);
 
     $p = $nueva('profesor', 'zz.perfil.profesor@uaemex.mx');
     $entrar($p);
@@ -170,6 +181,17 @@ try {
     $ok('con correo de alumno se le piden datos de alumno aunque diga ser profesor', DatosRequeridos::tipo() === 'alumno');
     $entrar($admin);
     $ok('con correo de alumno no se enlaza como profesor', $lanza(fn() => CargaRrhh::enlazar($al, $ficha)));
+    $avisos = fn() => array_filter(\App\Modules\Profesores\ProfesoresController::pendientes(), fn($i) => $i['enlace'] === 'profesores/rrhh');
+    $libre = $nueva('alumno', 'zz.perfil.porenlazar@uaemex.mx');
+    Database::ejecutar('INSERT INTO profesor_declaraciones (usuario_id, profesor_id) VALUES (?, ?)', [$libre, $ficha]);
+    if (!empty($s)) {
+        $entrar($s);
+        $ok('el Subdirector ve en pendientes la cuenta por confirmar', (bool) $avisos());
+    }
+    $entrar($al);
+    $ok('un alumno no recibe ese pendiente', !$avisos());
+    Database::ejecutar('DELETE FROM profesor_declaraciones WHERE usuario_id = ?', [$libre]);
+    $entrar($admin);
     CargaRrhh::enlazar($n, $ficha);
     $ok('al enlazar entra a su Cuerpo Académico', (bool) Database::valor('SELECT 1 FROM firma_grupo_miembros WHERE grupo_id = ? AND usuario_id = ?', [$grupo, $n]));
     $ok('y figura una sola vez como integrante', count(CuerposAcademicos::integrantes($grupo)) === 1);

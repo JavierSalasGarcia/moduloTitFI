@@ -191,8 +191,13 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
     <div class="cuenta-franja" role="status">Actúas como <?= e($usuario['nombre']) ?> · Administrador: <?= e($_SESSION['impersonador']['nombre']) ?>
       <form method="post" action="<?= url('cuenta/volver') ?>"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><button class="btn btn-mini">Volver a mi cuenta</button></form>
     </div>
-  <?php elseif (\App\Core\AccessControl::pending()): ?>
-    <div class="cuenta-franja" role="status">Modo lectura · <a href="<?= url('cuenta/verificar') ?>">Verifica tu correo para participar</a></div>
+  <?php elseif (\App\Core\AccessControl::pending()): $plazo = \App\Core\AccessControl::verAviso(); ?>
+    <div class="cuenta-franja cuenta-plazo" role="alert">
+      <strong>Verifica tu correo<?= $plazo ? ' antes del ' . e(date('d/m/Y \a \l\a\s H:i', $plazo)) : '' ?>.</strong>
+      <span>Tienes <?= \App\Core\AccessControl::PLAZO_DIAS ?> días desde que viste este aviso; después ya no podrás entrar sin verificarlo. Mientras tanto solo puedes consultar, no escribir.</span>
+      <span>Cómo: abre el correo de <?= e($usuario['email']) ?>, busca el código de 6 dígitos de Traza FI (revisa spam) y escríbelo en la pantalla de verificación. Ahí también puedes pedir otro código.</span>
+      <a href="<?= url('cuenta/verificar') ?>">Verificar mi correo →</a>
+    </div>
   <?php endif; ?>
 
   <div class="contenedor-app">

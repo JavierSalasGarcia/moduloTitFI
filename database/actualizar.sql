@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-04 22:28)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-04 23:33)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (64 fuentes, en orden).
+-- a partir de las migraciones (65 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -3721,4 +3721,16 @@ CREATE TABLE IF NOT EXISTS profesor_reconocimientos (
   CONSTRAINT fk_reconocimiento_profesor FOREIGN KEY (profesor_id) REFERENCES profesores (id) ON DELETE CASCADE,
   CONSTRAINT fk_reconocimiento_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/078_plazo_verificacion.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Plazo para verificar el correo: 7 días desde la primera vez que la cuenta sin verificar ve el aviso (AccessControl).
+-- Repetible. La tabla cuenta_verificacion la crea AccessSchema; si aún no existe, aquí no se hace nada.
+
+SET @s = (SELECT IF(
+    (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'cuenta_verificacion') = 1
+    AND (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'cuenta_verificacion' AND COLUMN_NAME = 'aviso_plazo_en') = 0,
+    'ALTER TABLE cuenta_verificacion ADD COLUMN aviso_plazo_en DATETIME NULL', 'DO 0'));
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 

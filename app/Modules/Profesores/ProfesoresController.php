@@ -36,6 +36,19 @@ final class ProfesoresController extends Controller
         return self::puedeCargar() || (!isset($_SESSION['impersonador']) && SubdireccionFirma::esSubdirector());
     }
 
+    /** Cuentas por confirmar, para «Pendientes» de quien puede enlazarlas. */
+    public static function pendientes(): array
+    {
+        if (!self::puedeEnlazar()) {
+            return [];
+        }
+        $r = [];
+        foreach (CargaRrhh::cuentasPorEnlazar() as $c) {
+            $r[] = ['tipo' => 'Validar', 'texto' => 'Confirmar si la cuenta de ' . $c['nombre'] . ' es de un profesor del directorio', 'enlace' => 'profesores/rrhh', 'fecha' => null];
+        }
+        return $r;
+    }
+
     private function autorizar(bool $permitido): void
     {
         if (!$permitido) {

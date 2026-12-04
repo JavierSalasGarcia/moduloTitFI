@@ -129,7 +129,8 @@ final class RegistroController extends Controller
     public function verificar(): void
     {
         $this->ready(); if (!Auth::id()) redirigir('login');
-        $this->vista('verificar',['titulo'=>'Verificar correo','pendiente'=>AccessControl::pending()]);
+        $plazo=AccessControl::verAviso(); $vencida=AccessControl::vencida();
+        $this->vista('verificar',['titulo'=>'Verificar correo','pendiente'=>AccessControl::pending(),'plazo'=>$plazo,'vencida'=>$vencida],$vencida?'auth':'app');
     }
     public function reenviar(): void
     {

@@ -103,6 +103,11 @@ final class Router
                     http_response_code(419);
                     exit('Sesión expirada. Regresa y vuelve a intentarlo.');
                 }
+                // Pasado el plazo sin verificar el correo no se entra al sitio: solo se puede verificar o salir.
+                if (AccessControl::vencida() && !in_array($ruta, ['/cuenta/verificar', '/cuenta/reenviar', '/logout'], true)) {
+                    Audit::record($r['modulo'].'::acceso','denegado','Correo sin verificar: plazo vencido');
+                    redirigir('cuenta/verificar');
+                }
                 // Alumnado y profesorado con correo verificado completan su perfil antes de usar el sitio (Perfil\DatosRequeridos).
                 if (!$r['publico'] && !in_array($r['modulo'], ['auth', 'seguridad'], true) && $ruta !== '/perfil/completar'
                     && \App\Modules\Perfil\DatosRequeridos::pendiente()) {

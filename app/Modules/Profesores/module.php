@@ -4,6 +4,7 @@ use App\Modules\Profesores\ProfesoresController;
 
 return [
     'clave' => 'profesores',
+    'pendientes' => ProfesoresController::class . '::pendientes',
     // Catálogo de consulta del asistente (docs/ASISTENTE_JEV_GEMINI.md).
     'consulta' => [
         ['ruta' => 'profesores/rrhh', 'descripcion' => 'Directorio de profesores para Recursos Humanos: adscripciones y cuentas.', 'palabras' => 'profesor docente rrhh adscripción', 'condicion' => ProfesoresController::class . '::puedeEnlazar'],
