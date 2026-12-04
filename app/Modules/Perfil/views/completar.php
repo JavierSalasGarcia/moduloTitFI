@@ -10,7 +10,7 @@ $semestre = $estudios['concluido'] ? 'concluido' : ($estudios['vigente'] ? (stri
 <div class="auth-pantalla"><section class="auth-tarjeta">
   <h1>Completa tu perfil</h1>
   <p>Con estos datos te mostramos las funciones que te corresponden. Son necesarios para usar la plataforma.</p>
-  <p class="flash flash-alerta" role="note"><strong>Atención: estos datos solo se pueden ingresar una vez.</strong> Revísalos antes de guardar: cualquier cambio posterior lo tendrá que validar la Administración o la Subdirección Académica.<?php if ($tipo === 'alumno'): ?> El semestre sí lo puedes actualizar tú.<?php endif; ?></p>
+  <p class="flash flash-alerta" role="note"><strong>Atención: estos datos solo se pueden ingresar una vez.</strong> Revísalos antes de guardar: cualquier cambio posterior lo tendrá que validar la Administración o la Subdirección Académica.<?php if ($tipo === 'alumno'): ?> El semestre sí lo puedes actualizar tú.<?php else: ?> Los programas donde participas sí los puedes actualizar tú.<?php endif; ?></p>
   <?php if (!empty($flash)): ?><p role="status" class="flash flash-<?= e($flash['tipo']) ?>"><?= e($flash['mensaje']) ?></p><?php endif; ?>
   <form method="post" action="<?= url('perfil/completar') ?>" class="formulario">
     <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
@@ -43,7 +43,7 @@ $semestre = $estudios['concluido'] ? 'concluido' : ($estudios['vigente'] ? (stri
         </fieldset>
       <?php else:
         $mios = $misProgramas ? array_map(static fn(array $p): string => $p['siglas'], $misProgramas) : array_map(static fn(array $x): string => $x['nombre'], $ficha['imparte'] ?? []); ?>
-        <p class="ayuda-form">Impartes en: <?= e(implode(', ', $mios)) ?>. Si no es correcto, avisa a la Subdirección Académica.</p>
+        <p class="ayuda-form">Impartes en: <?= e(implode(', ', $mios)) ?>. Puedes actualizarlos en «Mi perfil».</p>
       <?php endif; ?>
       <?php if ($ficha !== null): ?>
         <label>Categoría<select name="categoria" required data-sin-filtro <?= !empty($ficha['categoria']) ? 'disabled' : '' ?>><option value="">Elige…</option>

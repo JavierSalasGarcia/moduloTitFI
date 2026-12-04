@@ -14,8 +14,8 @@ use InvalidArgumentException;
 
 /**
  * Cambios a datos de perfil ya capturados. El alumnado y el profesorado los capturan una sola vez; después piden el cambio
- * y lo valida la Administración o la Subdirección Académica (basta una de las dos). El semestre no pasa por aquí: cada
- * estudiante lo actualiza. Lo solicitado y su motivo se guardan cifrados.
+ * y lo valida la Administración o la Subdirección Académica (basta una de las dos). No pasan por aquí el semestre ni los
+ * programas donde participa un profesor: cada quien los actualiza. Lo solicitado y su motivo se guardan cifrados.
  */
 final class Cambios
 {
@@ -83,13 +83,7 @@ final class Cambios
         $nuevo = [];
         foreach ($actual as $k => $v) {
             if ($k === 'programas') {
-                $validos = array_map('intval', array_column(Database::todas('SELECT id FROM programas'), 'id'));
-                $p = array_values(array_intersect($validos, array_map('intval', (array) ($in['programas'] ?? []))));
-                sort($p);
-                if ($p && $p !== $v) {
-                    $nuevo[$k] = $p;
-                }
-                continue;
+                continue;   // los edita la propia persona (Adscripciones)
             }
             $x = $texto($k);
             if ($x !== '' && $x !== $v) {

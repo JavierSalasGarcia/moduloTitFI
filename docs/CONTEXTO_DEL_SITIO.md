@@ -61,8 +61,9 @@ Bash/Python se **pierden las barras invertidas** (`\App\…`, `\b`, `\1`): escri
   trámite de titulación en curso o en pausa.
 - Profesorado: género, al menos un programa donde imparte (solo si el directorio y `programa_profesores` no dicen ninguno) y, si tiene ficha
   en el directorio, categoría y número de empleado.
-- **Cada dato se captura una sola vez** (grado, género, carrera, categoría, número de empleado, programas), con advertencia en pantalla; el
-  semestre (y «concluí») lo actualiza cada estudiante. Cambiar lo capturado es una solicitud (`Perfil\Cambios`, tabla `perfil_cambios`, datos y
+- **Cada dato se captura una sola vez** (grado, género, carrera, categoría, número de empleado), con advertencia en pantalla; el
+  semestre (y «concluí») lo actualiza cada estudiante y los programas donde participa cada profesor (`Perfil\Adscripciones`, tarjeta de
+  «Mi perfil»; las responsabilidades académicas asignadas no se quitan ahí). Cambiar lo capturado es una solicitud (`Perfil\Cambios`, tabla `perfil_cambios`, datos y
   motivo cifrados, una pendiente por persona) que valida **la Administración o el Subdirector Académico** (basta uno) en `/perfil/cambios`; se
   les avisa en Notificaciones y aparece en sus pendientes. Siguen siendo directos: Cuerpo Académico y NAB/CAP, acentos del nombre, correo,
   vigencia de la firma UAEMéx y preferencias de avisos.

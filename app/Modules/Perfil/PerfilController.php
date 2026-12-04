@@ -23,6 +23,7 @@ final class PerfilController extends Controller
             'datosActuales' => $restringido !== null ? Cambios::actuales((int) $id, $restringido) : [],
             'cambioDatos' => $restringido !== null ? Cambios::pendienteDe((int) $id) : null,
             'recon' => $this->esProfesor((int) $id) ? Reconocimientos::de((int) $id) : null,
+            'misProgramasVigentes' => $this->esProfesor((int) $id) ? Adscripciones::vigentes((int) $id) : null,
             'catalogoProgramas' => Database::todas('SELECT id, siglas, nombre, nivel FROM programas ORDER BY nivel, nombre'),
             'usuarioPerfil' => Auth::usuario(),
             'responsabilidades' => Database::todas('SELECT pr.*,p.siglas,p.nombre AS programa FROM programa_responsables pr JOIN programas p ON p.id=pr.programa_id WHERE pr.usuario_id=? ORDER BY pr.activo DESC,pr.fecha_inicio DESC', [$id]),
@@ -126,6 +127,26 @@ final class PerfilController extends Controller
             flash('error', $e->getMessage());
         }
         redirigir('perfil#reconocimientos');
+    }
+
+    /** El profesorado actualiza por sí mismo los programas y carreras donde participa. */
+    public function programas(): void
+    {
+        $id = (int) Auth::id();
+        if (!$this->esProfesor($id)) {
+            flash('error', 'Esta sección es para profesores.');
+            redirigir('perfil');
+        }
+        try {
+            $marcados = (array) ($_POST['programas'] ?? []);
+            Adscripciones::guardar($id, $marcados);
+            AccessControl::refresh();
+            Audit::record('perfil::programas', 'correcto', implode(',', array_map('intval', $marcados)));
+            flash('exito', 'Guardamos los programas y carreras donde participas.');
+        } catch (\InvalidArgumentException $e) {
+            flash('error', $e->getMessage());
+        }
+        redirigir('perfil#programas');
     }
 
     private function esProfesor(int $id): bool
