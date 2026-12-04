@@ -22,12 +22,13 @@ final class PerfilController extends Controller
             'restringido' => $restringido,
             'datosActuales' => $restringido !== null ? Cambios::actuales((int) $id, $restringido) : [],
             'cambioDatos' => $restringido !== null ? Cambios::pendienteDe((int) $id) : null,
+            'recon' => $this->esProfesor((int) $id) ? Reconocimientos::de((int) $id) : null,
             'catalogoProgramas' => Database::todas('SELECT id, siglas, nombre, nivel FROM programas ORDER BY nivel, nombre'),
             'usuarioPerfil' => Auth::usuario(),
             'responsabilidades' => Database::todas('SELECT pr.*,p.siglas,p.nombre AS programa FROM programa_responsables pr JOIN programas p ON p.id=pr.programa_id WHERE pr.usuario_id=? ORDER BY pr.activo DESC,pr.fecha_inicio DESC', [$id]),
             'adscripciones' => Database::todas('SELECT pp.*,p.siglas,p.nombre AS programa,p.nivel FROM programa_profesores pp JOIN programas p ON p.id=pp.programa_id WHERE pp.usuario_id=? ORDER BY pp.activo DESC,p.nivel,p.siglas',[$id]),
             'organos' => Database::todas('SELECT pom.*,po.tipo,p.siglas,p.nombre AS programa FROM programa_organo_miembros pom JOIN programa_organos po ON po.id=pom.organo_id JOIN programas p ON p.id=po.programa_id WHERE pom.usuario_id=? ORDER BY pom.activo DESC,p.siglas,po.tipo', [$id]),
-            'cuerpos' => Database::todas("SELECT g.id,g.nombre FROM firma_grupo_miembros gm JOIN firma_grupos g ON g.id=gm.grupo_id WHERE gm.usuario_id=? AND g.tipo='cuerpo_academico' ORDER BY g.nombre",[$id]),
+            'cuerpos' => CuerposAcademicos::deUsuario((int) $id),
             'profesor' => \App\Core\Profesores::deUsuario((int) $id),
             'declaracion' => \App\Core\Profesores::declaracion((int) $id),
             'correos' => Identidad::correosDeUsuario((int) $id),
@@ -93,6 +94,43 @@ final class PerfilController extends Controller
             flash('error', $e->getMessage());
         }
         redirigir('perfil');
+    }
+
+    /** SNII y PRODEP: el profesorado llena lo que falte (lo capturado se pide cambiar); el personal puede corregirlo. */
+    public function reconocimientos(): void
+    {
+        $id = (int) Auth::id();
+        if (!$this->esProfesor($id)) {
+            flash('error', 'Esta sección es para profesores.');
+            redirigir('perfil');
+        }
+        try {
+            if (DatosRequeridos::tipo() !== null) {
+                $datos = Reconocimientos::completar($id, $_POST);
+            } else {
+                $datos = [];
+                foreach (array_keys(Reconocimientos::TIPOS) as $t) {
+                    $d = ['renueva' => ''];
+                    foreach (['tiene', 'nivel', 'inicio', 'fin'] as $c) {
+                        $d[$c] = is_string($_POST[$t . '_' . $c] ?? null) ? trim($_POST[$t . '_' . $c]) : '';
+                    }
+                    if ($d['tiene'] !== '') {
+                        $datos[$t] = Reconocimientos::validar($t, $d);
+                    }
+                }
+            }
+            Reconocimientos::guardar($id, $datos);
+            Audit::record('perfil::reconocimientos', 'correcto', implode(', ', array_keys($datos)));
+            flash('exito', 'Guardamos tus datos de SNII y PRODEP.');
+        } catch (\InvalidArgumentException $e) {
+            flash('error', $e->getMessage());
+        }
+        redirigir('perfil#reconocimientos');
+    }
+
+    private function esProfesor(int $id): bool
+    {
+        return Auth::tieneRol('profesor') || \App\Core\Profesores::deUsuario($id) !== null;
     }
 
     public function solicitarCambio(): void

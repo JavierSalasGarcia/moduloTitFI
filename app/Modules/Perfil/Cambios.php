@@ -20,7 +20,9 @@ use InvalidArgumentException;
 final class Cambios
 {
     public const CAMPOS = ['grado' => 'Grado académico', 'genero' => 'Género', 'programa_id' => 'Carrera o programa',
-        'categoria' => 'Categoría', 'num_empleado' => 'Número de empleado', 'programas' => 'Programas donde imparte'];
+        'categoria' => 'Categoría', 'num_empleado' => 'Número de empleado', 'programas' => 'Programas donde imparte',
+        'snii_tiene' => 'SNII', 'snii_nivel' => 'Nivel del SNII', 'snii_inicio' => 'SNII: inicio de vigencia', 'snii_fin' => 'SNII: fin de vigencia',
+        'prodep_tiene' => 'Perfil deseable PRODEP', 'prodep_inicio' => 'PRODEP: inicio de vigencia', 'prodep_fin' => 'PRODEP: fin de vigencia'];
 
     private const GENEROS = ['masculino' => 'Masculino', 'femenino' => 'Femenino', 'no_binario' => 'No binario'];
 
@@ -49,6 +51,7 @@ final class Cambios
                 'SELECT DISTINCT programa_id FROM programa_profesores WHERE usuario_id = ? AND activo = 1 AND (fecha_fin IS NULL OR fecha_fin >= CURDATE()) ORDER BY programa_id',
                 [$usuarioId]
             ), 'programa_id'));
+            $r += Reconocimientos::planos($usuarioId);
         }
         return $r;
     }
@@ -116,7 +119,7 @@ final class Cambios
             'programa_id' => ctype_digit($valor) && (bool) Database::valor('SELECT 1 FROM programas WHERE id = ?', [(int) $valor]),
             'categoria' => isset(Profesores::CATEGORIAS[$valor]),
             'num_empleado' => (bool) preg_match('/^\d{1,12}$/D', $valor),
-            default => false,
+            default => (str_starts_with($campo, 'snii_') || str_starts_with($campo, 'prodep_')) && Reconocimientos::validarCampo($campo, $valor),
         };
         if (!$ok) {
             throw new InvalidArgumentException('Revisa «' . self::CAMPOS[$campo] . '».');
@@ -171,8 +174,24 @@ final class Cambios
         if (!$nuevo) {
             throw new InvalidArgumentException('No se pudo leer lo solicitado.');
         }
-        $tipo = isset($nuevo['programa_id']) ? 'alumno' : (Profesores::deUsuario($uid) || isset($nuevo['programas']) ? 'profesor' : 'alumno');
+        $tipo = self::tipoDe($uid, $nuevo);
         $actual = self::actuales($uid, $tipo);
+        $recon = [];
+        foreach (Reconocimientos::de($uid) as $r => $d) {
+            $pedido = [];
+            foreach (Reconocimientos::campos($r) as $c) {
+                if (isset($nuevo[$r . '_' . $c])) {
+                    $pedido[$c] = (string) $nuevo[$r . '_' . $c];
+                }
+            }
+            if (!$pedido) {
+                continue;
+            }
+            $d = $pedido + $d;
+            // Lo que quede a medias (p. ej. «sí» sin fechas) se le pide completar a la persona.
+            $recon[$r] = $d['tiene'] === 'no' ? ['tiene' => 'no'] : $d;
+        }
+        Reconocimientos::guardar($uid, $recon);
         if (array_intersect_key($nuevo, array_flip(['grado', 'genero', 'categoria', 'num_empleado']))) {
             Profesores::guardarDatos($uid, $nuevo['grado'] ?? $actual['grado'], $nuevo['genero'] ?? $actual['genero'],
                 $nuevo['num_empleado'] ?? $actual['num_empleado'] ?? '', $nuevo['categoria'] ?? $actual['categoria'] ?? '');
@@ -207,7 +226,7 @@ final class Cambios
         );
         return array_map(static function (array $f): array {
             $f = self::abrir($f);
-            $tipo = isset($f['datos']['programa_id']) ? 'alumno' : (Profesores::deUsuario((int) $f['usuario_id']) || isset($f['datos']['programas']) ? 'profesor' : 'alumno');
+            $tipo = self::tipoDe((int) $f['usuario_id'], $f['datos']);
             $actual = self::actuales((int) $f['usuario_id'], $tipo);
             $f['lineas'] = [];
             foreach ($f['datos'] as $k => $v) {
@@ -217,12 +236,35 @@ final class Cambios
         }, $filas);
     }
 
+    /** Con qué juego de datos se compara una solicitud. */
+    private static function tipoDe(int $usuarioId, array $nuevo): string
+    {
+        if (isset($nuevo['programa_id'])) {
+            return 'alumno';
+        }
+        foreach (array_keys($nuevo) as $k) {
+            if ($k === 'programas' || str_starts_with($k, 'snii_') || str_starts_with($k, 'prodep_')) {
+                return 'profesor';
+            }
+        }
+        return Profesores::deUsuario($usuarioId) || \App\Core\AccessControl::user($usuarioId)['rol'] === 'profesor' ? 'profesor' : 'alumno';
+    }
+
     private static function texto(string $campo, mixed $valor): string
     {
         if ($valor === '' || $valor === []) {
             return '—';
         }
         $programa = static fn($id): string => (string) Database::valor("SELECT CONCAT(siglas, ' · ', nombre) FROM programas WHERE id = ?", [(int) $id]);
+        if (str_ends_with($campo, '_tiene')) {
+            return $valor === 'si' ? 'Sí' : 'No';
+        }
+        if (str_ends_with($campo, '_inicio') || str_ends_with($campo, '_fin')) {
+            return fecha_corta((string) $valor);
+        }
+        if ($campo === 'snii_nivel') {
+            return Reconocimientos::NIVELES[$valor] ?? (string) $valor;
+        }
         return match ($campo) {
             'genero' => self::GENEROS[$valor] ?? (string) $valor,
             'categoria' => Profesores::CATEGORIAS[$valor] ?? (string) $valor,

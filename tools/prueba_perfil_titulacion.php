@@ -1,7 +1,7 @@
 <?php
 /**
  * Prueba de los datos de perfil obligatorios y de quién ve Titulación, contra la base local. Todo ocurre en una
- * transacción que se revierte. Uso: php tools/prueba_perfil_titulacion.php   (migraciones 075 y 076 aplicadas)
+ * transacción que se revierte. Uso: php tools/prueba_perfil_titulacion.php   (migraciones 075 a 077 aplicadas)
  */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
@@ -15,6 +15,7 @@ use App\Core\{AccessControl, App, Database, ModuleManager};
 use App\Modules\Eventos\Clasificacion;
 use App\Modules\Perfil\Cambios;
 use App\Modules\Perfil\DatosRequeridos;
+use App\Modules\Perfil\Reconocimientos;
 use App\Modules\Titulacion\TitulacionAccess as T;
 
 App::cargarConfiguracion();
@@ -103,10 +104,21 @@ try {
 
     $p = $nueva('profesor', 'zz.perfil.profesor@uaemex.mx');
     $entrar($p);
-    $ok('profesor sin ficha: género y programas', DatosRequeridos::faltantes('profesor') === ['genero', 'programas']);
-    $ok('exige al menos un programa', $lanza(fn() => DatosRequeridos::guardar(['genero' => 'masculino'])));
-    DatosRequeridos::guardar(['genero' => 'masculino', 'programas' => [(string) $ico]]);
+    $ok('profesor sin ficha: primero SNII y PRODEP', DatosRequeridos::faltantes('profesor') === ['snii', 'prodep', 'genero', 'programas']);
+    $sn = ['snii_tiene' => 'no', 'prodep_tiene' => 'si', 'prodep_inicio' => '2024-01-01', 'prodep_fin' => '2027-01-01'];
+    $ok('exige las fechas del nombramiento', $lanza(fn() => DatosRequeridos::guardar(['genero' => 'masculino', 'programas' => [(string) $ico], 'snii_tiene' => 'no', 'prodep_tiene' => 'si'])));
+    $ok('exige al menos un programa', $lanza(fn() => DatosRequeridos::guardar($sn + ['genero' => 'masculino'])));
+    DatosRequeridos::guardar($sn + ['genero' => 'masculino', 'programas' => [(string) $ico]]);
     $ok('profesor completo', !DatosRequeridos::pendiente());
+    Reconocimientos::guardar($p, Reconocimientos::completar($p, ['snii_tiene' => 'si', 'prodep_tiene' => 'no']));
+    $r = Reconocimientos::de($p);
+    $ok('lo capturado de SNII y PRODEP no se reescribe', $r['snii']['tiene'] === 'no' && $r['prodep']['fin'] === '2027-01-01');
+    Cambios::solicitar(['snii_tiene' => 'si', 'snii_nivel' => '1', 'snii_inicio' => '2026-01-01', 'snii_fin' => '2030-12-31', 'motivo' => 'Nuevo nombramiento']);
+    $sol = Cambios::pendienteDe($p);
+    $entrar($admin);
+    Cambios::resolver((int) $sol['id'], true, '');
+    $ok('el cambio validado de SNII se aplica', Reconocimientos::de($p)['snii']['nivel'] === '1' && Reconocimientos::de($p)['snii']['fin'] === '2030-12-31');
+    $entrar($p);
     $ok('profesor sin papel en titulación no puede iniciar', !T::puedeIniciar());
     $mec = (int) Database::valor("SELECT id FROM programas WHERE siglas='IME'");
     Cambios::solicitar(['programas' => [(string) $mec], 'genero' => 'no_binario', 'motivo' => 'Corrección']);

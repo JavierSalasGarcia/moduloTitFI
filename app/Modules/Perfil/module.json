@@ -11,6 +11,7 @@
   "version": "1.0.0",
   "descripcion": "Perfil personal y adscripciones organizacionales del usuario.",
   "pendientes": "App\\Modules\\Perfil\\Cambios::pendientes",
+  "vinculacion": "App\\Modules\\Perfil\\CuerposAcademicos::vincular",
   "roles": [],
   "menu": [
     {
@@ -107,6 +108,15 @@
     },
     {
       "seccion": "MI ESPACIO",
+      "titulo": "SNII y PRODEP",
+      "ruta": "perfil#reconocimientos",
+      "roles": [
+        "profesor"
+      ],
+      "orden": 89
+    },
+    {
+      "seccion": "MI ESPACIO",
       "titulo": "Cuerpo Académico y posgrado",
       "ruta": "perfil#academico",
       "roles": [
@@ -155,6 +165,10 @@
     "POST /perfil/completar": [
       "App\\Modules\\Perfil\\PerfilController",
       "guardarCompletar"
+    ],
+    "POST /perfil/reconocimientos": [
+      "App\\Modules\\Perfil\\PerfilController",
+      "reconocimientos"
     ],
     "POST /perfil/solicitar-cambio": [
       "App\\Modules\\Perfil\\PerfilController",

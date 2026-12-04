@@ -49,12 +49,13 @@ final class DatosRequeridos
         }
     }
 
-    /** @return string[] claves de lo que falta: genero, programa, semestre, programas, categoria, num_empleado */
+    /** @return string[] claves de lo que falta: snii, prodep, genero, programa, semestre, programas, categoria, num_empleado */
     public static function faltantes(string $tipo): array
     {
         $u = Auth::usuario() ?? [];
         $id = Auth::id();
-        $faltan = [];
+        // El profesorado contesta primero SNII y PRODEP.
+        $faltan = $tipo === 'profesor' ? Reconocimientos::faltantes($id) : [];
         if (!in_array((string) ($u['genero'] ?? ''), self::GENEROS, true)) {
             $faltan[] = 'genero';
         }
@@ -102,6 +103,7 @@ final class DatosRequeridos
             'estudios' => Clasificacion::preferencias($id),
             'ficha' => $ficha,
             'misProgramas' => $tipo === 'profesor' ? self::programasDeProfesor($id) : [],
+            'recon' => $tipo === 'profesor' ? Reconocimientos::de($id) : null,
         ];
     }
 
@@ -136,6 +138,7 @@ final class DatosRequeridos
                 Clasificacion::guardarEstudios($id, $concluido ? null : (int) $semestre, $concluido);
             }
         } else {
+            $recon = Reconocimientos::completar($id, $in);
             $faltan = self::faltantes($tipo);
             $ficha = Profesores::deUsuario($id);
             $elegidos = [];
@@ -152,6 +155,7 @@ final class DatosRequeridos
                 throw new InvalidArgumentException('Indica tu categoría y tu número de empleado.');
             }
             Profesores::guardarDatos($id, (string) (($u['grado'] ?? '') ?: ($ficha['grado'] ?? '')), $genero, $numero, $categoria);
+            Reconocimientos::guardar($id, $recon);
             foreach ($elegidos as $pid) {
                 Database::ejecutar(
                     "INSERT INTO programa_profesores (programa_id, usuario_id, tipo_vinculo, fecha_inicio, activo, observaciones)

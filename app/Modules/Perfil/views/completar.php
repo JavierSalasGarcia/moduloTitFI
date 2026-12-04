@@ -14,6 +14,7 @@ $semestre = $estudios['concluido'] ? 'concluido' : ($estudios['vigente'] ? (stri
   <?php if (!empty($flash)): ?><p role="status" class="flash flash-<?= e($flash['tipo']) ?>"><?= e($flash['mensaje']) ?></p><?php endif; ?>
   <form method="post" action="<?= url('perfil/completar') ?>" class="formulario">
     <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
+    <?php if ($tipo === 'profesor'): $bloqueado = true; $exigir = true; require __DIR__ . '/reconocimientos_campos.php'; endif; ?>
     <label>Género<select name="genero" required <?= $genero !== '' ? 'disabled' : '' ?>><option value="">Elige…</option>
       <option value="masculino" <?= $genero === 'masculino' ? 'selected' : '' ?>>Masculino</option>
       <option value="femenino" <?= $genero === 'femenino' ? 'selected' : '' ?>>Femenino</option>

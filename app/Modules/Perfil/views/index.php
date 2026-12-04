@@ -8,6 +8,18 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
   <div class="perfil-grid"><div><strong>Departamento o adscripción</strong><p><?= e($usuarioPerfil['departamento']?:'Sin adscripción registrada') ?></p></div><div><strong>Programa principal</strong><p><?= e($usuarioPerfil['programa']?:'Sin programa principal') ?></p></div></div>
   <?php if ($restringido === 'alumno'): ?><p style="margin:10px 0 0"><a class="btn" href="<?= e(url('perfil/completar')) ?>">Actualizar mi semestre</a></p><?php endif; ?>
 </section>
+<?php if ($recon !== null): ?>
+<section class="card" style="padding:20px;margin-bottom:18px" id="reconocimientos">
+  <h3 style="margin-top:0">SNII y perfil deseable PRODEP</h3>
+  <?php $bloqueado = $restringido !== null; $exigir = false; $porLlenar = !$bloqueado || array_filter($recon, static fn(array $d): bool => !\App\Modules\Perfil\Reconocimientos::completo($d)); ?>
+  <p class="texto-suave" style="margin-top:0">Marca si los tienes y anota la vigencia de tu nombramiento.<?php if ($bloqueado): ?> Se capturan una sola vez; para cambiarlos, usa «Solicitar un cambio» en «Mis datos».<?php endif; ?></p>
+  <form method="post" action="<?= url('perfil/reconocimientos') ?>" class="formulario">
+    <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>">
+    <?php require __DIR__ . '/reconocimientos_campos.php'; ?>
+    <?php if ($porLlenar): ?><button class="btn btn-primario" type="submit">Guardar</button><?php endif; ?>
+  </form>
+</section>
+<?php endif; ?>
 <section class="card perfil-app" id="app" style="padding:18px 20px;margin-bottom:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
   <span aria-hidden="true" style="font-size:34px">📱</span>
   <div style="flex:1 1 260px"><h3 style="margin:0 0 4px">Traza FI en tu teléfono</h3>
@@ -50,6 +62,14 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
           <?php foreach ($catalogoProgramas as $p): ?><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" name="programas[]" value="<?= (int) $p['id'] ?>" <?= in_array((int) $p['id'], $datosActuales['programas'] ?? [], true) ? 'checked' : '' ?>> <?= e($p['siglas'] . ' · ' . $p['nombre']) ?></label><?php endforeach; ?>
         </fieldset>
       <?php endif; ?>
+      <?php if ($restringido === 'profesor'): foreach (\App\Modules\Perfil\Reconocimientos::TIPOS as $t => $titulo): ?>
+        <fieldset><legend><?= e($titulo) ?></legend>
+          <label>¿Lo tienes?<select name="<?= $t ?>_tiene" data-sin-filtro><option value="">Sin indicar</option><option value="si" <?= ($datosActuales[$t . '_tiene'] ?? '') === 'si' ? 'selected' : '' ?>>Sí</option><option value="no" <?= ($datosActuales[$t . '_tiene'] ?? '') === 'no' ? 'selected' : '' ?>>No</option></select></label>
+          <?php if ($t === 'snii'): ?><label>Nivel<select name="snii_nivel" data-sin-filtro><option value="">Sin indicar</option><?php foreach (\App\Modules\Perfil\Reconocimientos::NIVELES as $k => $n): ?><option value="<?= e((string) $k) ?>" <?= ($datosActuales['snii_nivel'] ?? '') === (string) $k ? 'selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?></select></label><?php endif; ?>
+          <label>Fecha inicial<input type="date" name="<?= $t ?>_inicio" value="<?= e((string) ($datosActuales[$t . '_inicio'] ?? '')) ?>"></label>
+          <label>Fecha final<input type="date" name="<?= $t ?>_fin" value="<?= e((string) ($datosActuales[$t . '_fin'] ?? '')) ?>"></label>
+        </fieldset>
+      <?php endforeach; endif; ?>
       <label>Motivo del cambio<textarea name="motivo" maxlength="500" rows="3" required></textarea></label>
       <button class="btn btn-primario" type="submit">Enviar a validación</button>
     </form>
@@ -165,6 +185,6 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
   <section class="card" style="padding:20px"><h3 style="margin-top:0">Programas y carreras donde participo</h3><?php if(!$adscripciones):?><p class="texto-suave">No tienes programas docentes registrados.</p><?php else:?><ul class="perfil-lista"><?php foreach($adscripciones as $r):?><li><strong><?= e($r['siglas'].' · '.$r['programa']) ?></strong><br><small><?= e(str_replace('_',' ',$r['tipo_vinculo'])) ?> · <?= e($r['nivel']) ?> · desde <?= e($r['fecha_inicio']) ?></small> <span class="perfil-estado <?= $vigente($r)?'':'hist' ?>"><?= $vigente($r)?'Vigente':'Histórico' ?></span></li><?php endforeach;?></ul><?php endif;?></section>
   <section class="card" style="padding:20px"><h3 style="margin-top:0">Responsabilidades en programas</h3><?php if(!$responsabilidades):?><p class="texto-suave">No tienes responsabilidades registradas.</p><?php else:?><ul class="perfil-lista"><?php foreach($responsabilidades as $r):?><li><strong><?= e($r['siglas'].' · '.$r['programa']) ?></strong><br><small><?= e(str_replace('_',' ',$r['cargo'])) ?> · desde <?= e($r['fecha_inicio']) ?></small> <span class="perfil-estado <?= $vigente($r)?'':'hist' ?>"><?= $vigente($r)?'Vigente':'Histórico' ?></span></li><?php endforeach;?></ul><?php endif;?></section>
   <section class="card" style="padding:20px"><h3 style="margin-top:0">NAB y CAP</h3><?php if(!$organos):?><p class="texto-suave">No tienes membresías registradas.</p><?php else:?><ul class="perfil-lista"><?php foreach($organos as $r):?><li><strong><?= e($r['tipo'].' · '.$r['siglas']) ?></strong><br><small><?= e($r['programa']) ?> · <?= e($r['cargo']) ?> · desde <?= e($r['fecha_inicio']) ?></small> <span class="perfil-estado <?= $vigente($r)?'':'hist' ?>"><?= $vigente($r)?'Vigente':'Histórico' ?></span></li><?php endforeach;?></ul><?php endif;?></section>
-  <section class="card" style="padding:20px"><h3 style="margin-top:0">Cuerpos Académicos (CA)</h3><?php if(!$cuerpos):?><p class="texto-suave">No perteneces a un Cuerpo Académico registrado.</p><?php else:?><ul class="perfil-lista"><?php foreach($cuerpos as $r):?><li><strong><?= e($r['nombre']) ?></strong></li><?php endforeach;?></ul><?php endif;?></section>
+  <section class="card" style="padding:20px"><h3 style="margin-top:0">Cuerpos Académicos (CA)</h3><?php if(!$cuerpos):?><p class="texto-suave">No perteneces a un Cuerpo Académico registrado.</p><?php else:?><ul class="perfil-lista"><?php foreach($cuerpos as $r): $c = $r['datos']; ?><li><strong><?= e($r['nombre']) ?></strong><?php if ($r['lider']): ?> <span class="perfil-estado">Líder</span><?php endif; ?><?php if ($c): ?><br><small><?= e(implode(' · ', array_filter([$c['clave'], \App\Modules\Perfil\CuerposAcademicos::GRADOS[$c['grado']] ?? '', $c['lgac'] !== '' ? 'LGAC: ' . $c['lgac'] : '']))) ?></small><?php endif; ?></li><?php endforeach;?></ul><?php endif;?></section>
   <?php if($dependencias):?><section class="card" style="padding:20px"><h3 style="margin-top:0">Cargos en dependencias</h3><ul class="perfil-lista"><?php foreach($dependencias as $r):?><li><strong><?= e($r['dependencia']) ?></strong><br><small><?= e($r['cargo']) ?> · desde <?= e($r['fecha_inicio']) ?></small> <span class="perfil-estado <?= $vigente($r)?'':'hist' ?>"><?= $vigente($r)?'Vigente':'Histórico' ?></span></li><?php endforeach;?></ul></section><?php endif;?>
 </div>

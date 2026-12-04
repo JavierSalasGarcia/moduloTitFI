@@ -20,7 +20,7 @@ toques (tabla del §7). Actualízalo al terminar cualquier cambio que altere nav
 3. `git add <rutas>` (nunca `-A`; hay archivos ajenos sin versionar) y `git commit` con la línea `Co-Authored-By` de la sesión.
 4. `python tools/subir/subir.py push` → `publicar` → `estado` (los tres deben quedar iguales: local, GitHub, producción).
 5. Migraciones: archivo en `database/migrations/NNN_*.sql` + registro en `database/construir_actualizar.php` + `php database/construir_actualizar.php`
-   (regenera `actualizar.sql`) + `python tools/subir/subir.py migrar database/migrations/NNN_*.sql`. Última: `076_perfil_cambios.sql`.
+   (regenera `actualizar.sql`) + `python tools/subir/subir.py migrar database/migrations/NNN_*.sql`. Última: `077_cuerpos_reconocimientos.sql`.
 6. Consultas en producción (solo lectura, para diagnosticar): `python tools/subir/subir.py php -e 'return \App\Core\Database::todas("SELECT …");'`.
    La tabla de auditoría no se llama `auditoria`; si cruzas correos entre tablas, usa `COLLATE utf8mb4_unicode_ci`.
 
@@ -230,3 +230,15 @@ Reglas que no deben romperse:
 
 - Reglas en el §4. Archivos: `Perfil/Cambios.php`, `Perfil/views/{cambios,completar,index}.php`, `PerfilController`, `DatosRequeridos::guardar`.
 - Prueba: `php tools/prueba_perfil_titulacion.php`.
+
+### SNII, PRODEP y Cuerpos Académicos (migración 077, 2026-12-04)
+- El profesorado contesta **primero** SNII y perfil deseable PRODEP (sí/no; con «sí», fecha inicial y final del
+  nombramiento), tanto en la captura obligatoria como al inicio de «Mi perfil» (`Perfil\Reconocimientos`,
+  `views/reconocimientos_campos.php`). Se capturan una vez; se cambian con solicitud validada. El personal los edita directo.
+- Se guardan cifrados en `profesor_reconocimientos` (por ficha del directorio o, sin ficha, por cuenta).
+- Cuerpos Académicos: el grupo sigue en `firma_grupos`/`firma_grupo_miembros`; `ca_datos` (clave, grado, LGAC, vigencia) y
+  `ca_integrantes` (padrón, líder; nombres cifrados) en `Perfil\CuerposAcademicos`. Al enlazarse una cuenta con su ficha entra
+  sola a su CA (proveedor `vinculacion`). El líder no se edita desde la interfaz ni amplía permisos.
+- Padrones (SNII mayo 2026, PRODEP abril 2026, CA mayo 2026 y actualizaciones de CA-325, CA-92 y CA-65): carga privada y
+  repetible en `database/datos_privados/077_*` (no versionada). Quien no está en el directorio de profesores solo figura por
+  nombre en su CA y captura sus reconocimientos al registrarse.

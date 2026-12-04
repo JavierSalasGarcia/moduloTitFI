@@ -245,7 +245,8 @@ final class OrganizacionController extends Controller
     private function cuerpoAcademico(int $id): ?array
     {
         $g=Database::una("SELECT id,nombre FROM firma_grupos WHERE id=? AND tipo='cuerpo_academico'",[$id]);if(!$g)return null;
-        $g['miembros']=Database::todas('SELECT u.id,u.nombre,u.email,u.rol FROM firma_grupo_miembros gm JOIN usuarios u ON u.id=gm.usuario_id WHERE gm.grupo_id=? ORDER BY u.nombre',[$id]);return $g;
+        $g['miembros']=Database::todas('SELECT u.id,u.nombre,u.email,u.rol FROM firma_grupo_miembros gm JOIN usuarios u ON u.id=gm.usuario_id WHERE gm.grupo_id=? ORDER BY u.nombre',[$id]);
+        $g['datos']=\App\Modules\Perfil\CuerposAcademicos::datos($id);$g['padron']=\App\Modules\Perfil\CuerposAcademicos::integrantes($id);return $g;
     }
 
     private function sincronizarCoordinadorReuniones(int $programaId, int $usuarioId): void
