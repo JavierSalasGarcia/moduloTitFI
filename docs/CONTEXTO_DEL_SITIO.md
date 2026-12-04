@@ -246,5 +246,6 @@ Reglas que no deben romperse:
   reconocen por número de empleado o nombre y la marca se reemplaza. Sin correo en la ficha, la cuenta se enlaza si la
   persona marca «Soy profesor(a)» y RR. HH. confirma; mientras tanto no se le piden datos de alumno. Las funciones de profesor exigen
   correo verificado (`Identidad::verificado`); con correo de alumno no se puede declarar ni enlazar como profesor
-  (`docs/VINCULACION_DE_CUENTAS.md`). `CargaRrhh::enlazar`
+  (`docs/VINCULACION_DE_CUENTAS.md`). Los enlaces los confirman administración, responsables de RR. HH. y el
+  Subdirector Académico (este sin subir archivos ni cambiar correos). `CargaRrhh::enlazar`
   llama a `Identidad::vincularDatos`.

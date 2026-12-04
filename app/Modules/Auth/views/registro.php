@@ -7,8 +7,7 @@
 <fieldset id="bloque-profesor" hidden style="border:1px solid var(--gris-200,#ddd);border-radius:8px;padding:12px">
 <legend>Tu nombre coincide con el directorio de profesores</legend>
 <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" name="es_profesor" id="es-profesor" value="1"> Soy profesor(a) de la Facultad de Ingeniería</label>
-<p class="texto-suave" style="margin:6px 0 0">Usa tu correo institucional de personal, no uno de alumno. Las funciones de profesor se activan solo después de verificar tu correo y, si ese correo no está en el directorio, cuando Recursos Humanos confirme que eres tú.</p>
-<p class="texto-suave" style="margin:6px 0 0">Usa tu correo institucional de personal (no uno de alumno). Las funciones de profesor se activan solo después de verificar tu correo y, si ese correo no está en el directorio, cuando Recursos Humanos confirme que eres tú.</p>
+<p class="texto-suave" style="margin:6px 0 0">Usa tu correo institucional de personal, no uno de alumno. Las funciones de profesor se activan solo después de verificar tu correo y, si ese correo no está en el directorio, cuando la administración, Recursos Humanos o el Subdirector Académico confirme que eres tú.</p>
 <div id="bloque-posgrado" hidden style="margin-top:8px">
 <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" name="es_estudiante_posgrado" id="es-posgrado" value="1"> También estudio un posgrado en la Facultad</label>
 <label id="etiqueta-posgrado" hidden>Posgrado que estudias<select name="posgrado_id" id="posgrado-id"><option value="">Elige…</option><?php foreach (\App\Core\Profesores::posgrados() as $pg): ?><option value="<?= (int) $pg['id'] ?>"><?= e($pg['siglas'] . ' · ' . $pg['nombre']) ?></option><?php endforeach; ?></select></label>

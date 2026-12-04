@@ -96,6 +96,14 @@ try {
         $s = (int) Database::valor('SELECT id FROM usuarios WHERE email = ?', [$correoSub]) ?: $nueva('titular', $correoSub);
         $entrar($s);
         $ok('el Subdirector Académico puede validar', Cambios::puedeValidar());
+        $dir = \App\Modules\Profesores\ProfesoresController::class;
+        $enMenu = fn() => (bool) array_filter(ModuleManager::menu(\App\Core\Auth::roles()), fn($sec) => in_array('profesores/rrhh', array_column($sec['items'], 'ruta'), true));
+        $ok('el Subdirector confirma enlaces, sin subir archivos', $dir::puedeEnlazar() && !$dir::puedeCargar() && $enMenu());
+        ob_start(); (new $dir('profesores'))->index(); $html = (string) ob_get_clean();
+        $ok('su pantalla solo ofrece enlazar', str_contains($html, 'Cuentas que parecen') && !str_contains($html, 'profesores/rrhh/subir')
+            && !str_contains($html, 'profesores/rrhh/correo') && !str_contains($html, 'profesores/rrhh/responsables'));
+        $entrar($a);
+        $ok('un alumno no ve ni usa el directorio', !$dir::puedeEnlazar() && !$enMenu());
     }
     $entrar($a);
     $ok('posgrado: no se le pide semestre', !DatosRequeridos::pendiente());

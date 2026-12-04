@@ -8,6 +8,7 @@
   <div class="card rrhh-dato"><strong><?= (int) $total['sin_correo'] ?></strong><span class="texto-suave">sin correo institucional</span></div>
 </div>
 
+<?php if ($puedeCargar): ?>
 <section class="card" style="padding:20px;margin-bottom:18px">
   <h3 style="margin-top:0">Subir RFC, número de empleado y correos</h3>
   <p class="texto-suave">El profesor <strong>no necesita</strong> dar su RFC ni su número de empleado para usar la plataforma: se registra con su correo institucional y su cuenta se enlaza sola con su registro del directorio. Estos datos que sube Recursos Humanos sirven como desambiguador interno (reconocer a la misma persona aunque cambie su correo o se escriba distinto su nombre) y <strong>nunca se muestran</strong> al profesor ni en esta pantalla.</p>
@@ -24,6 +25,7 @@
   </div>
   <?php endif; ?>
 </section>
+<?php endif; ?>
 
 <section class="card" style="padding:20px;margin-bottom:18px">
   <h3 style="margin-top:0">Cuentas que parecen ser de un profesor del directorio</h3>
@@ -39,6 +41,7 @@
   <?php endif; ?>
 </section>
 
+<?php if ($puedeCargar): ?>
 <section class="card" style="padding:20px;margin-bottom:18px">
   <h3 style="margin-top:0">Correo nuevo disponible para profesores con cuenta</h3>
   <p class="texto-suave">El directorio ya trae un correo @uaemex.mx distinto del de su cuenta. Si el profesor no puede entrar o cambiarlo él mismo, aquí puedes pasar su cuenta al correo nuevo; la cuenta es la misma y el correo anterior sigue reconocido para iniciar sesión.</p>
@@ -51,11 +54,12 @@
   </tbody></table>
   <?php endif; ?>
 </section>
+<?php endif; ?>
 
 <?php if ($esAdmin): ?>
 <section class="card" style="padding:20px">
   <h3 style="margin-top:0">Responsables de Recursos Humanos</h3>
-  <p class="texto-suave">Quienes pueden subir este archivo y enlazar cuentas, además de la administración. Deben tener cuenta en la plataforma.</p>
+  <p class="texto-suave">Quienes pueden subir este archivo y enlazar cuentas, además de la administración (el Subdirector Académico ya puede enlazar cuentas). Deben tener cuenta en la plataforma.</p>
   <?php foreach ($responsables as $r): ?>
   <form method="post" action="<?= url('profesores/rrhh/responsables/quitar') ?>" style="display:flex;gap:10px;align-items:center;margin:4px 0"><input type="hidden" name="_csrf" value="<?= $csrf ?>"><input type="hidden" name="usuario_id" value="<?= (int) $r['id'] ?>"><span><?= e($r['nombre']) ?> · <small class="texto-suave"><?= e($r['email']) ?></small></span><button class="btn" type="submit">Quitar</button></form>
   <?php endforeach; ?>

@@ -10,10 +10,12 @@ use App\Core\Database;
 use App\Core\Identidad;
 use App\Core\View;
 use App\Modules\Profesores\Services\CargaRrhh;
+use App\Modules\Titulacion\Services\SubdireccionFirma;
 
 /**
  * Directorio de profesores para Recursos Humanos: carga del RFC (interno) y del número de empleado como desambiguadores, correos nuevos,
  * y enlace de cuentas con su registro. El RFC nunca se muestra aquí ni al profesor.
+ * El Subdirector Académico puede además confirmar enlaces de cuentas, sin subir archivos ni cambiar correos.
  */
 final class ProfesoresController extends Controller
 {
@@ -22,10 +24,21 @@ final class ProfesoresController extends Controller
         return Auth::tieneRol('admin');
     }
 
-    private function autorizar(): void
+    /** Administración o responsables de RR. HH.: todo lo del directorio. */
+    public static function puedeCargar(): bool
     {
-        $rrhh = (bool) Database::valor('SELECT 1 FROM rrhh_administradores WHERE usuario_id = ?', [Auth::id()]);
-        if (!$this->esAdmin() && !$rrhh) {
+        return Auth::tieneRol('admin') || (bool) Database::valor('SELECT 1 FROM rrhh_administradores WHERE usuario_id = ?', [Auth::id()]);
+    }
+
+    /** Además, el Subdirector Académico confirma enlaces de cuentas. También es la condición del menú. */
+    public static function puedeEnlazar(): bool
+    {
+        return self::puedeCargar() || (!isset($_SESSION['impersonador']) && SubdireccionFirma::esSubdirector());
+    }
+
+    private function autorizar(bool $permitido): void
+    {
+        if (!$permitido) {
             Audit::record('profesores::rrhh', 'denegado');
             http_response_code(403);
             View::render('errores/403', ['titulo' => 'Acceso restringido']);
@@ -35,7 +48,7 @@ final class ProfesoresController extends Controller
 
     public function index(): void
     {
-        $this->autorizar();
+        $this->autorizar(self::puedeEnlazar());
         $resultado = $_SESSION['rrhh_resultado'] ?? null;
         unset($_SESSION['rrhh_resultado']);
         $this->vista('index', [
@@ -48,7 +61,8 @@ final class ProfesoresController extends Controller
             ],
             'resultado' => $resultado,
             'porEnlazar' => CargaRrhh::cuentasPorEnlazar(),
-            'porPasar' => CargaRrhh::correosPorPasar(),
+            'porPasar' => self::puedeCargar() ? CargaRrhh::correosPorPasar() : [],
+            'puedeCargar' => self::puedeCargar(),
             'esAdmin' => $this->esAdmin(),
             'responsables' => $this->esAdmin() ? Database::todas('SELECT u.id, u.nombre, u.email FROM rrhh_administradores r JOIN usuarios u ON u.id = r.usuario_id ORDER BY u.nombre') : [],
         ]);
@@ -56,7 +70,7 @@ final class ProfesoresController extends Controller
 
     public function subir(): void
     {
-        $this->autorizar();
+        $this->autorizar(self::puedeCargar());
         $a = $_FILES['archivo'] ?? null;
         try {
             if (!$a || ($a['error'] ?? 1) !== UPLOAD_ERR_OK || !is_uploaded_file((string) $a['tmp_name'])) {
@@ -76,7 +90,7 @@ final class ProfesoresController extends Controller
 
     public function enlazar(): void
     {
-        $this->autorizar();
+        $this->autorizar(self::puedeEnlazar());
         try {
             CargaRrhh::enlazar((int) ($_POST['usuario_id'] ?? 0), (int) ($_POST['profesor_id'] ?? 0));
             Audit::record('profesores::enlazar', 'correcto', 'Cuenta ' . (int) $_POST['usuario_id'] . ' · profesor ' . (int) $_POST['profesor_id']);
@@ -89,7 +103,7 @@ final class ProfesoresController extends Controller
 
     public function usarCorreo(): void
     {
-        $this->autorizar();
+        $this->autorizar(self::puedeCargar());
         try {
             CargaRrhh::usarCorreoDelDirectorio((int) ($_POST['usuario_id'] ?? 0), (string) ($_POST['email'] ?? ''));
             Audit::record('profesores::correo_de_cuenta', 'correcto', 'Cuenta ' . (int) $_POST['usuario_id']);
@@ -103,7 +117,7 @@ final class ProfesoresController extends Controller
     public function agregarResponsable(): void
     {
         if (!$this->esAdmin()) {
-            $this->autorizar();
+            $this->autorizar(self::puedeCargar());
             redirigir('profesores/rrhh');
         }
         $u = Identidad::usuarioPorCorreo((string) \App\Core\Auth::normalizarCorreoInstitucional((string) ($_POST['email'] ?? '')));
@@ -119,7 +133,7 @@ final class ProfesoresController extends Controller
 
     public function quitarResponsable(): void
     {
-        $this->autorizar();
+        $this->autorizar(self::puedeCargar());
         if ($this->esAdmin()) {
             Database::ejecutar('DELETE FROM rrhh_administradores WHERE usuario_id = ?', [(int) ($_POST['usuario_id'] ?? 0)]);
             Audit::record('profesores::rrhh_responsable', 'correcto', 'Baja de cuenta ' . (int) ($_POST['usuario_id'] ?? 0));

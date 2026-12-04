@@ -35,7 +35,9 @@ Decir «Soy profesor(a)» al registrarse no da ninguna función: cualquiera pued
 - **Sin correo verificado, nunca.** `Identidad::verificado()` protege `vincularDatos`, `Profesores::rolProfesor`, el enlace
   de RR. HH. y la carga de RR. HH.
 - **Correo verificado que está en la ficha del directorio** (`profesor_correos`): se enlaza y recibe el rol solo.
-- **Correo verificado que no está en el directorio**: lo confirma RR. HH. en «Directorio de profesores».
+- **Correo verificado que no está en el directorio**: lo confirma en «Directorio de profesores» la administración,
+  un responsable de RR. HH. o el Subdirector Académico (`ProfesoresController::puedeEnlazar`). Subir el archivo de RR. HH.
+  y cambiar correos sigue siendo solo de administración y responsables (`puedeCargar`).
 - **Correo de alumno** (`Identidad::esCorreoDeAlumno`): no puede marcar «Soy profesor(a)», no se ofrece a RR. HH. para
   enlazarlo y se le piden los datos de alumno. Un alumno de posgrado que además es profesor usa su correo de personal.
   La excepción es una dirección que el propio directorio ya registre en la ficha.

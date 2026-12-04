@@ -6,11 +6,12 @@ return [
     'clave' => 'profesores',
     // Catálogo de consulta del asistente (docs/ASISTENTE_JEV_GEMINI.md).
     'consulta' => [
-        ['ruta' => 'profesores/rrhh', 'descripcion' => 'Directorio de profesores para Recursos Humanos: adscripciones y cuentas.', 'palabras' => 'profesor docente rrhh adscripción'],
+        ['ruta' => 'profesores/rrhh', 'descripcion' => 'Directorio de profesores para Recursos Humanos: adscripciones y cuentas.', 'palabras' => 'profesor docente rrhh adscripción', 'condicion' => ProfesoresController::class . '::puedeEnlazar'],
     ],
     'menu'  => [
         ['seccion' => 'ADMINISTRACIÓN', 'titulo' => 'Directorio de profesores', 'ruta' => 'profesores/rrhh',
-         'roles' => ['admin', 'titular', 'operativo'], 'orden' => 45],
+         'roles' => ['admin', 'titular', 'operativo', 'coordinador', 'profesor'], 'orden' => 45,
+         'condicion' => ProfesoresController::class . '::puedeEnlazar'],
     ],
     'rutas' => [
         'GET /profesores/rrhh'                       => [ProfesoresController::class, 'index'],
