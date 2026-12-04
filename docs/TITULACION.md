@@ -6,6 +6,12 @@ Trámite de evaluación profesional en línea. Entradas de menú: **Licenciatura
 
 El pasante elige entre *sin trabajo escrito* (Aprovechamiento, EGEL, Créditos en estudios avanzados) y *con trabajo escrito* (Artículo, Ensayo, Memoria, Aplicación, Autoempleo, Residencia, Tesina, Tesis). El asistente recorre etapas definidas en `Catalogo.php`: captura de datos (una sola vez), formatos llenados para firmar, subida de PDF por documento y pasos propios del departamento (autorizaciones, oficios, fechas y resultado). El personal valida cada PDF (validar o devolver con observaciones) y registra los hitos; el sistema avanza solo cuando la etapa queda completa.
 
+## Quién ve la titulación de licenciatura
+
+Alumnado de licenciatura desde 7.° semestre o con estudios concluidos (lo declara en `perfil/completar`; ver `docs/CONTEXTO_DEL_SITIO.md`, §4),
+quien ya tiene un trámite y las cuentas de egresado. Antes de crear el trámite se pide confirmación. Administración ve todas las funciones; el
+dictamen de un comité lo firma solo quien lo encabeza.
+
 ## Instalación
 
 1. Aplicar `database/migrations/017_titulacion.sql` (crea `tit_*` y el ajuste `titulacion_subdirector`).

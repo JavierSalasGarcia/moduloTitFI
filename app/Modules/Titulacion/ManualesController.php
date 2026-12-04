@@ -8,7 +8,7 @@ use App\Modules\Titulacion\Services\Manuales;
 
 /**
  * Manuales en PDF de Titulación de licenciatura: descarga por actor y opción, y la tabla para compararlas.
- * Basta con tener sesión: no hace falta haber iniciado un trámite (un pasante compara opciones antes de elegir).
+ * No hace falta haber iniciado un trámite; al alumnado se le exige el requisito de semestre (TitulacionAccess::veOpciones).
  */
 final class ManualesController extends TitulacionBase
 {
@@ -16,6 +16,7 @@ final class ManualesController extends TitulacionBase
     public function index(): void
     {
         $this->privado();
+        $this->exigirOpciones();
         $this->vista('manuales', [
             'titulo' => 'Manuales de titulación',
             'modalidades' => Catalogo::modalidades(),
@@ -25,12 +26,22 @@ final class ManualesController extends TitulacionBase
     /** GET /titulacion/manual/{actor}/{opcion}: el PDF como descarga (opción puede ser «consolidado»). */
     public function descargar(string $actor, string $opcion): void
     {
+        if ($actor === 'pasante') {
+            $this->exigirOpciones();
+        }
         $ruta = Manuales::archivo($actor, $opcion);   // valida actor y opción contra las listas blancas
         if ($ruta === null) {
             $this->noEncontrado();
         }
         Audit::record('titulacion::manual', 'correcto', $actor . '/' . $opcion);
         self::enviarPdf($ruta, Manuales::nombreArchivo($actor, $opcion));
+    }
+
+    private function exigirOpciones(): void
+    {
+        if (!TitulacionAccess::veOpciones()) {
+            $this->prohibido('Manuales antes de ' . TitulacionAccess::SEMESTRE_MINIMO . '.º semestre');
+        }
     }
 
     /** Envía un PDF como adjunto, sin caché, con nombre legible (UTF-8) y respaldo ASCII. */

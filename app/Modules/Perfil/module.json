@@ -134,6 +134,14 @@
       "App\\Modules\\Perfil\\PerfilController",
       "index"
     ],
+    "GET /perfil/completar": [
+      "App\\Modules\\Perfil\\PerfilController",
+      "completar"
+    ],
+    "POST /perfil/completar": [
+      "App\\Modules\\Perfil\\PerfilController",
+      "guardarCompletar"
+    ],
     "POST /perfil/tratamiento": [
       "App\\Modules\\Perfil\\PerfilController",
       "tratamiento"

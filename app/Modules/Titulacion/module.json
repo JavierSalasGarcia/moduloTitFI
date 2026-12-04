@@ -42,6 +42,7 @@
       "descripcion": "En qué va tu trámite y qué sigue.",
       "grupo": "Mi trámite",
       "roles": [
+        "admin",
         "alumno"
       ],
       "orden": 11,
@@ -79,7 +80,7 @@
         "alumno"
       ],
       "orden": 22,
-      "condicion": "App\\Modules\\Titulacion\\TitulacionAccess::esEvaluador"
+      "condicion": "App\\Modules\\Titulacion\\TitulacionAccess::menuRevision"
     },
     {
       "seccion": "TITULACIÓN",
@@ -96,7 +97,7 @@
         "alumno"
       ],
       "orden": 23,
-      "condicion": "App\\Modules\\Titulacion\\TitulacionAccess::esEncargado"
+      "condicion": "App\\Modules\\Titulacion\\TitulacionAccess::menuComite"
     },
     {
       "seccion": "TITULACIÓN",

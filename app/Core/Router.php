@@ -103,6 +103,14 @@ final class Router
                     http_response_code(419);
                     exit('Sesión expirada. Regresa y vuelve a intentarlo.');
                 }
+                // Alumnado y profesorado con correo verificado completan su perfil antes de usar el sitio (Perfil\DatosRequeridos).
+                if (!$r['publico'] && !in_array($r['modulo'], ['auth', 'seguridad'], true) && $ruta !== '/perfil/completar'
+                    && \App\Modules\Perfil\DatosRequeridos::pendiente()) {
+                    if ($metodo === 'GET') {
+                        \App\Modules\Perfil\DatosRequeridos::recordarDestino(ltrim($ruta, '/'));
+                    }
+                    redirigir('perfil/completar');
+                }
                 [$clase, $accion] = $r['destino'];
                 if (isset($_SESSION['impersonador']) && ($r['modulo']==='seguridad' || $r['modulo']==='auth') && !in_array($accion,['salir','volver'],true)) {
                     http_response_code(403); exit('Vuelve a tu cuenta para gestionar credenciales o verificar un correo.');

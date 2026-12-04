@@ -57,7 +57,7 @@ final class Clasificacion
         return $anio . ($mes <= 7 ? 'A' : 'B');
     }
 
-    /** @return array{semestre:?int,periodo:?string,temas:string[],notificar:bool,vigente:bool} */
+    /** @return array{semestre:?int,periodo:?string,temas:string[],notificar:bool,vigente:bool,concluido:bool} */
     public static function preferencias(int $usuarioId): array
     {
         $p = $usuarioId > 0 ? Database::una('SELECT * FROM aviso_preferencias WHERE usuario_id = ?', [$usuarioId]) : null;
@@ -68,18 +68,37 @@ final class Clasificacion
             'temas'     => $temas,
             'notificar' => $p === null || (int) $p['notificar'] === 1,
             'vigente'   => isset($p['semestre']) && ($p['periodo'] ?? '') === self::periodo(),
+            'concluido' => !empty($p['concluyo_estudios']),
         ];
+    }
+
+    /** Semestre más avanzado que declara la persona, o que ya concluyó sus estudios. No toca sus temas ni sus avisos. */
+    public static function guardarEstudios(int $usuarioId, ?int $semestre, bool $concluido): void
+    {
+        $semestre = !$concluido && $semestre !== null && $semestre >= 1 && $semestre <= self::SEMESTRE_MAX ? $semestre : null;
+        Database::ejecutar(
+            'INSERT INTO aviso_preferencias (usuario_id, semestre, periodo, concluyo_estudios, temas, notificar, actualizado_en) VALUES (?, ?, ?, ?, \'\', 1, NOW())
+             ON DUPLICATE KEY UPDATE semestre = VALUES(semestre), periodo = VALUES(periodo), concluyo_estudios = VALUES(concluyo_estudios), actualizado_en = NOW()',
+            [$usuarioId, $semestre, $semestre !== null ? self::periodo() : null, $concluido ? 1 : 0]
+        );
     }
 
     public static function guardarPreferencias(int $usuarioId, ?int $semestre, array $temas, bool $notificar): void
     {
         $semestre = $semestre !== null && $semestre >= 1 && $semestre <= self::SEMESTRE_MAX ? $semestre : null;
         $temas = implode(',', array_values(array_intersect($temas, array_keys(self::TEMAS))));
+        // Declarar un semestre deja sin efecto «ya concluí mis estudios»; dejarlo sin indicar lo conserva.
         Database::ejecutar(
             'INSERT INTO aviso_preferencias (usuario_id, semestre, periodo, temas, notificar, actualizado_en) VALUES (?, ?, ?, ?, ?, NOW())
-             ON DUPLICATE KEY UPDATE semestre = VALUES(semestre), periodo = VALUES(periodo), temas = VALUES(temas), notificar = VALUES(notificar), actualizado_en = NOW()',
+             ON DUPLICATE KEY UPDATE semestre = VALUES(semestre), periodo = VALUES(periodo), temas = VALUES(temas), notificar = VALUES(notificar), actualizado_en = NOW()' . ($semestre !== null && self::conColumnaConcluido() ? ', concluyo_estudios = 0' : ''),
             [$usuarioId, $semestre, $semestre !== null ? self::periodo() : null, $temas, $notificar ? 1 : 0]
         );
+    }
+
+    /** La columna llega con la migración 075; mientras tanto, guardar preferencias sigue funcionando. */
+    private static function conColumnaConcluido(): bool
+    {
+        return (bool) Database::valor("SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'aviso_preferencias' AND column_name = 'concluyo_estudios'");
     }
 
     /** Grupo de una cuenta para decidir si un aviso le va dirigido: alumno, profesor o personal (ve todo). */

@@ -1,0 +1,95 @@
+<?php
+/**
+ * Prueba de los datos de perfil obligatorios y de quién ve Titulación, contra la base local. Todo ocurre en una
+ * transacción que se revierte. Uso: php tools/prueba_perfil_titulacion.php   (migración 075 aplicada)
+ */
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
+
+define('APP_RAIZ', dirname(__DIR__) . '/app');
+spl_autoload_register(function (string $c): void {
+    if (str_starts_with($c, 'App\\')) { $r = APP_RAIZ . '/' . str_replace('\\', '/', substr($c, 4)) . '.php'; if (is_file($r)) require $r; }
+});
+require APP_RAIZ . '/Core/helpers.php';
+
+use App\Core\{AccessControl, App, Database, ModuleManager};
+use App\Modules\Eventos\Clasificacion;
+use App\Modules\Perfil\DatosRequeridos;
+use App\Modules\Titulacion\TitulacionAccess as T;
+
+App::cargarConfiguracion();
+$_SESSION = [];
+$pdo = Database::pdo();
+$pdo->beginTransaction();
+$fallos = 0;
+$ok = function (string $m, bool $c) use (&$fallos): void { echo ($c ? 'ok   ' : 'FALLA') . ' ' . $m . "\n"; $fallos += $c ? 0 : 1; };
+$lanza = function (callable $f): bool { try { $f(); return false; } catch (\InvalidArgumentException) { return true; } };
+$nueva = function (string $rol, string $correo): int {
+    AccessControl::internal(fn() => Database::ejecutar("INSERT INTO usuarios (nombre,email,password_hash,rol,activo) VALUES ('Prueba',?, 'x', ?, 1)", [$correo, $rol]));
+    return (int) Database::pdo()->lastInsertId();
+};
+$entrar = function (int $id): void { $_SESSION = ['usuario' => AccessControl::user($id)]; AccessControl::reset(); };
+$rutas = function (): array {
+    $r = [];
+    foreach (ModuleManager::menu(\App\Core\Auth::roles()) as $s) foreach ($s['items'] as $i) if (str_starts_with($i['ruta'], 'titulacion')) $r[] = $i['ruta'];
+    return $r;
+};
+
+try {
+    $ico = (int) Database::valor("SELECT id FROM programas WHERE siglas='ICO'");
+    $pos = (int) Database::valor("SELECT id FROM programas WHERE nivel='posgrado' LIMIT 1");
+
+    $a = $nueva('alumno', 'zz.perfil.alumno@alumno.uaemex.mx');
+    $entrar($a);
+    $ok('alumno nuevo: se le piden género, programa y semestre', DatosRequeridos::faltantes('alumno') === ['genero', 'programa', 'semestre']);
+    $ok('alumno nuevo: queda pendiente', DatosRequeridos::pendiente());
+    $ok('sin datos no ve Titulación', !in_array('titulacion/licenciatura', $rutas(), true) && !T::veOpciones() && !T::puedeIniciar());
+    $ok('exige semestre en licenciatura', $lanza(fn() => DatosRequeridos::guardar(['genero' => 'femenino', 'programa_id' => (string) $ico])));
+
+    DatosRequeridos::guardar(['genero' => 'femenino', 'programa_id' => (string) $ico, 'semestre' => '6']);
+    $ok('con datos ya no queda pendiente', !DatosRequeridos::pendiente());
+    $ok('6.º semestre: no ve opciones ni puede iniciar', !in_array('titulacion/licenciatura', $rutas(), true) && !T::veOpciones() && !T::puedeIniciar());
+
+    foreach (['7', '10', 'concluido'] as $s) {
+        DatosRequeridos::guardar(['genero' => 'femenino', 'programa_id' => (string) $ico, 'semestre' => $s]);
+        $ok("semestre $s: ve el menú y puede iniciar", in_array('titulacion/licenciatura', $rutas(), true) && T::veOpciones() && T::puedeIniciar() && !DatosRequeridos::pendiente());
+    }
+    Clasificacion::guardarPreferencias($a, null, [], true);
+    $ok('guardar temas sin semestre conserva «concluí»', Clasificacion::preferencias($a)['concluido']);
+    Clasificacion::guardarPreferencias($a, 5, [], true);
+    $ok('declarar un semestre quita «concluí»', !Clasificacion::preferencias($a)['concluido'] && !T::puedeIniciar());
+
+    Database::ejecutar("UPDATE aviso_preferencias SET semestre = 9, periodo = '2000A' WHERE usuario_id = ?", [$a]);
+    $ok('semestre de otro periodo: se vuelve a pedir y no habilita', DatosRequeridos::faltantes('alumno') === ['semestre'] && !T::puedeIniciar());
+
+    Database::ejecutar("INSERT INTO tit_tramites (folio, alumno_id, nivel, tipo, modalidad, estado, datos) VALUES ('ZZ-PRUEBA', ?, 'licenciatura', 'sin_trabajo', 'aprovechamiento', 'abierto', '{}')", [$a]);
+    $ok('con trámite en curso no pierde el acceso', T::veOpciones() && T::puedeIniciar() && in_array('titulacion/licenciatura', $rutas(), true) && in_array('titulacion/estado', $rutas(), true));
+
+    $ok('con trámite en curso no se le exige el semestre', !DatosRequeridos::pendiente());
+
+    DatosRequeridos::guardar(['genero' => 'femenino', 'programa_id' => (string) $pos]);
+    $ok('posgrado: no se le pide semestre', !DatosRequeridos::pendiente());
+
+    $v = $nueva('alumno', 'zz.perfil.sinverificar@alumno.uaemex.mx');
+    Database::ejecutar('INSERT INTO cuenta_verificacion (usuario_id,creado_en) VALUES (?,NOW())', [$v]);
+    $entrar($v);
+    $ok('correo sin verificar: no se le piden datos', DatosRequeridos::tipo() === null && !DatosRequeridos::pendiente());
+
+    $p = $nueva('profesor', 'zz.perfil.profesor@uaemex.mx');
+    $entrar($p);
+    $ok('profesor sin ficha: género y programas', DatosRequeridos::faltantes('profesor') === ['genero', 'programas']);
+    $ok('exige al menos un programa', $lanza(fn() => DatosRequeridos::guardar(['genero' => 'masculino'])));
+    DatosRequeridos::guardar(['genero' => 'masculino', 'programas' => [(string) $ico]]);
+    $ok('profesor completo', !DatosRequeridos::pendiente());
+    $ok('profesor sin papel en titulación no puede iniciar', !T::puedeIniciar());
+
+    $ad = (int) Database::valor("SELECT id FROM usuarios WHERE rol='admin' AND activo=1 ORDER BY id LIMIT 1");
+    $entrar($ad);
+    $ok('administración: no se le piden datos', !DatosRequeridos::pendiente());
+    $faltan = array_diff(['titulacion/licenciatura', 'titulacion/estado', 'titulacion/pendientes', 'titulacion/revision', 'titulacion/comision',
+        'titulacion/seguimiento', 'titulacion/gestion', 'titulacion/protocolos', 'titulacion/expedientes', 'titulacion/oficios', 'titulacion/estructura', 'titulacion/configuracion'], $rutas());
+    $ok('administración ve todas las funciones de titulación' . ($faltan ? ' (faltan: ' . implode(', ', $faltan) . ')' : ''), !$faltan);
+} finally {
+    $pdo->rollBack();
+}
+echo $fallos ? "$fallos fallas\n" : "Todo bien\n";
+exit($fallos ? 1 : 0);

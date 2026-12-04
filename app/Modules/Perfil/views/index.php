@@ -6,6 +6,7 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
 <section class="card" style="padding:22px;margin-bottom:18px">
   <div class="perfil-cabecera"><div class="perfil-avatar"><?= e(mb_strtoupper(mb_substr($usuarioPerfil['nombre'],0,1))) ?></div><div><h2 style="margin:0"><?= e($usuarioPerfil['nombre']) ?></h2><p class="texto-suave" style="margin:4px 0 0"><?= e($usuarioPerfil['email']) ?> · <?= e($rolEtiquetas[$usuarioPerfil['rol']]??$usuarioPerfil['rol']) ?></p></div></div>
   <div class="perfil-grid"><div><strong>Departamento o adscripción</strong><p><?= e($usuarioPerfil['departamento']?:'Sin adscripción registrada') ?></p></div><div><strong>Programa principal</strong><p><?= e($usuarioPerfil['programa']?:'Sin programa principal') ?></p></div></div>
+  <?php if (\App\Modules\Perfil\DatosRequeridos::tipo() !== null): ?><p style="margin:10px 0 0"><a class="btn" href="<?= e(url('perfil/completar')) ?>">Actualizar <?= \App\Modules\Perfil\DatosRequeridos::tipo() === 'alumno' ? 'mi carrera y semestre' : 'mis datos de profesor' ?></a></p><?php endif; ?>
 </section>
 <section class="card perfil-app" id="app" style="padding:18px 20px;margin-bottom:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
   <span aria-hidden="true" style="font-size:34px">📱</span>
@@ -123,6 +124,7 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
     <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>"><input type="hidden" name="volver" value="perfil">
     <?php if ($grupoAvisos === 'alumno'): ?>
     <label style="max-width:320px">Semestre que cursas este periodo (<?= e(\App\Modules\Eventos\Clasificacion::periodo()) ?>)<select name="semestre"><option value="">Sin indicar</option><?php for ($i = 1; $i <= \App\Modules\Eventos\Clasificacion::SEMESTRE_MAX; $i++): ?><option value="<?= $i ?>" <?= $avisos['semestre'] === $i ? 'selected' : '' ?>><?= $i ?>.°</option><?php endfor; ?></select>
+      <?php if ($avisos['concluido']): ?><small class="ayuda-form">Declaraste que ya concluiste tus estudios.</small><?php endif; ?>
       <?php if ($avisos['semestre'] !== null && !$avisos['vigente']): ?><small class="ayuda-form">Lo declaraste en <?= e((string) $avisos['periodo']) ?>; confírmalo o actualízalo.</small><?php endif; ?></label>
     <?php endif; ?>
     <fieldset><legend>Temas que me interesan</legend><div style="display:flex;flex-wrap:wrap;gap:6px 16px">

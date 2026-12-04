@@ -35,7 +35,8 @@ final class TramiteController extends TitulacionBase
         if (!TitulacionAccess::veLicenciatura()) {
             redirigir('titulacion/posgrado');
         }
-        $mis = TitulacionAccess::puedeIniciar() ? TitulacionRepository::delAlumno(Auth::id()) : [];
+        $this->exigirOpciones();
+        $mis = Auth::tieneRol('alumno', 'admin') ? TitulacionRepository::delAlumno(Auth::id()) : [];
         foreach ($mis as &$t) {
             $t['datos'] = json_decode((string) $t['datos'], true) ?: [];
             [$flujo] = $this->evaluar($t);
@@ -60,9 +61,21 @@ final class TramiteController extends TitulacionBase
         redirigir('posgrado');
     }
 
+    /** El alumnado ve las opciones desde 7.º semestre (o con estudios concluidos); se comprueba aquí, no solo en el menú. */
+    private function exigirOpciones(): void
+    {
+        if (TitulacionAccess::veOpciones()) {
+            return;
+        }
+        Audit::record('titulacion::acceso', 'denegado', 'Opciones antes de ' . TitulacionAccess::SEMESTRE_MINIMO . '.º semestre');
+        flash('alerta', 'Titulación de licenciatura se habilita desde ' . TitulacionAccess::SEMESTRE_MINIMO . '.° semestre. Si ya lo cursas, actualiza tu carrera y semestre.');
+        redirigir('perfil/completar');
+    }
+
     public function modalidad(string $clave): void
     {
         $this->privado();
+        $this->exigirOpciones();
         $m = Catalogo::modalidad($clave);
         if ($m === null) {
             $this->noEncontrado();
@@ -113,6 +126,14 @@ final class TramiteController extends TitulacionBase
                 redirigir($cambio);
             }
             $this->dejarActivos($activos, $cambio, 'para iniciar «' . $m['nombre'] . '»');
+        } elseif ($this->post('confirmo_inicio') !== '1') {
+            // Nada se crea sin una confirmación expresa.
+            $this->privado();
+            $this->vista('confirmar_inicio', [
+                'titulo' => 'Confirmar inicio del trámite', 'clave' => $clave, 'm' => $m, 'variante' => $variante,
+                'carrera' => (string) (Auth::usuario()['programa'] ?? ''),
+            ]);
+            return;
         }
         $u = Auth::usuario();
         $inicial = ['datos' => [
@@ -738,6 +759,9 @@ final class TramiteController extends TitulacionBase
 
     public function blanco(string $clave): void
     {
+        if ($clave !== 'privacidad') {   // el aviso de privacidad también lo enlazan posgrado y otros trámites
+            $this->exigirOpciones();
+        }
         $lista = Catalogo::archivosBlanco();
         if (!isset($lista[$clave])) {
             $this->noEncontrado();

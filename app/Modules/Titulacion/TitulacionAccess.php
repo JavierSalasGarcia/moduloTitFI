@@ -10,6 +10,9 @@ use App\Core\Auth;
 /** Autorización del módulo: personal de Titulación frente a pasantes. */
 final class TitulacionAccess
 {
+    /** Semestre desde el que el alumnado de licenciatura ve y puede iniciar su titulación. */
+    public const SEMESTRE_MINIMO = 7;
+
     public static function esPersonal(): bool
     {
         $u = Auth::usuario();
@@ -46,7 +49,63 @@ final class TitulacionAccess
 
     public static function puedeIniciar(): bool
     {
-        return Auth::tieneRol('alumno', 'admin');
+        return Auth::tieneRol('admin') || self::alumnoElegible();
+    }
+
+    /**
+     * ¿La cuenta de alumno puede iniciar o seguir su titulación de licenciatura? Carrera de licenciatura y semestre
+     * declarado (este periodo) de 7.º en adelante, o estudios concluidos. No pierden el acceso quien ya tiene un trámite
+     * en curso o en pausa ni las cuentas de egresado validadas por Titulación.
+     */
+    public static function alumnoElegible(): bool
+    {
+        $u = Auth::usuario();
+        if (!$u || !Auth::tieneRol('alumno')) {
+            return false;
+        }
+        if (!empty($u['egresado_externo']) || self::hayTramite(['abierto', 'abandonado'], 'licenciatura')) {
+            return true;
+        }
+        if (($u['programa_nivel'] ?? '') !== 'licenciatura') {
+            return false;
+        }
+        try {
+            $e = \App\Modules\Eventos\Clasificacion::preferencias(Auth::id());
+        } catch (\Throwable) {
+            return false;
+        }
+        return $e['concluido'] || ($e['vigente'] && $e['semestre'] >= self::SEMESTRE_MINIMO);
+    }
+
+    /**
+     * ¿Se le muestran las opciones de titulación (páginas, manuales y formatos)? A una cuenta de alumno, solo si cumple
+     * el requisito o ya tiene un trámite; a las demás (profesorado, personal, supervisión) para consulta.
+     */
+    public static function veOpciones(): bool
+    {
+        if (Auth::rol() !== 'alumno' || self::esSupervision() || self::esPersonal()) {
+            return true;
+        }
+        return self::alumnoElegible() || self::hayTramite([], 'licenciatura');
+    }
+
+    /** ¿La persona con sesión tiene un trámite propio (en alguno de esos estados)? */
+    private static function hayTramite(array $estados = [], string $nivel = ''): bool
+    {
+        if (Auth::id() <= 0) {
+            return false;
+        }
+        $donde = $estados ? ' AND estado IN (' . implode(',', array_fill(0, count($estados), '?')) . ')' : '';
+        $p = [Auth::id(), ...$estados];
+        if ($nivel !== '') {
+            $donde .= ' AND nivel = ?';
+            $p[] = $nivel;
+        }
+        try {
+            return (bool) \App\Core\Database::valor('SELECT 1 FROM tit_tramites WHERE alumno_id = ?' . $donde . ' LIMIT 1', $p);
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     // --- condiciones de menú: cada persona solo ve lo que le toca hacer ---
@@ -75,14 +134,14 @@ final class TitulacionAccess
         return $u !== null && (($u['rol'] ?? '') === 'admin' || Services\SubdireccionFirma::esSubdirector());
     }
 
-    /** Entrada de menú «Mi trámite de licenciatura»: pasantes de licenciatura, personal de Titulación y supervisión. */
+    /** Entrada de menú «Mi trámite de licenciatura»: alumnado que cumple el requisito, personal de Titulación y supervisión. */
     public static function menuLicenciatura(): bool
     {
         $u = Auth::usuario();
         if (!$u) {
             return false;
         }
-        return self::esSupervision() || self::esPersonal() || (($u['rol'] ?? '') === 'alumno' && self::nivelAlumno() !== 'posgrado');
+        return self::esSupervision() || self::esPersonal() || (($u['rol'] ?? '') === 'alumno' && self::nivelAlumno() !== 'posgrado' && self::veOpciones());
     }
 
     /**
@@ -155,23 +214,27 @@ final class TitulacionAccess
         return self::carrerasEncargado() !== [];
     }
 
+    /** Administración ve todas las funciones del módulo; el resto, las de su ámbito. */
+    public static function menuRevision(): bool
+    {
+        return Auth::tieneRol('admin') || self::esEvaluador();
+    }
+
+    public static function menuComite(): bool
+    {
+        return Auth::tieneRol('admin') || self::esEncargado();
+    }
+
     /** @return string[] */
     public static function carrerasEncargado(): array
     {
         return array_values(array_map(static fn(array $m): string => $m['carrera'], array_filter(self::pertenencias(), static fn(array $m): bool => $m['rol'] === 'encargado')));
     }
 
-    /** Pasante con al menos un trámite: ve «Estado». */
+    /** Pasante con al menos un trámite (y administración): ve «Estado». */
     public static function tieneTramites(): bool
     {
-        if (Auth::id() <= 0 || !Auth::tieneRol('alumno')) {
-            return false;
-        }
-        try {
-            return (bool) \App\Core\Database::valor('SELECT 1 FROM tit_tramites WHERE alumno_id = ? LIMIT 1', [Auth::id()]);
-        } catch (\Throwable) {
-            return false;
-        }
+        return Auth::tieneRol('admin') || (Auth::tieneRol('alumno') && self::hayTramite());
     }
 
     /** Quien revisa protocolos o ya tiene constancias ve «Constancias → Protocolos». */

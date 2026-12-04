@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-11-24 05:31)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-04 20:23)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (61 fuentes, en orden).
+-- a partir de las migraciones (62 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -3637,4 +3637,15 @@ CREATE TABLE IF NOT EXISTS ofs_adjuntos (
   KEY idx_ofs_adj_oficio (oficio_id),
   CONSTRAINT fk_ofs_adj_oficio FOREIGN KEY (oficio_id) REFERENCES ofs_oficios (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/075_perfil_semestre.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Datos de perfil obligatorios: el alumnado declara su semestre más avanzado (aviso_preferencias.semestre) o que ya
+-- concluyó sus estudios. Con eso se habilita Titulación de licenciatura desde 7.º semestre.
+-- Repetible: solo agrega la columna si falta.
+
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE aviso_preferencias ADD COLUMN concluyo_estudios TINYINT(1) NOT NULL DEFAULT 0 AFTER periodo', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'aviso_preferencias' AND COLUMN_NAME = 'concluyo_estudios');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 

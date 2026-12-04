@@ -25,7 +25,7 @@ final class RevisionController extends TitulacionBase
     public function lista(): void
     {
         $this->privado();
-        if (!TitulacionAccess::esEvaluador()) {
+        if (!TitulacionAccess::menuRevision()) {
             $this->prohibido('Protocolos por evaluar');
         }
         $this->vista('revisor_lista', [

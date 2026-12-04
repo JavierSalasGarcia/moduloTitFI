@@ -18,7 +18,8 @@ final class ComisionController extends TitulacionBase
 {
     private function encargado(): array
     {
-        $carreras = TitulacionAccess::carrerasEncargado();
+        // Administración atiende todos los comités; el dictamen lo firma solo quien encabeza el de la carrera.
+        $carreras = Auth::tieneRol('admin') ? array_keys(Catalogo::carreras()) : TitulacionAccess::carrerasEncargado();
         if (!$carreras) {
             $this->prohibido('Comisión de revisión de protocolos');
         }
@@ -73,7 +74,7 @@ final class ComisionController extends TitulacionBase
         $plantilla = Mensajes::plantilla(TitulacionAccess::correoSesion());
         $tramite = TitulacionRepository::obtener((int) $r['tramite_id']);
         $this->vista('comision_ronda', [
-            'puedeDictaminar' => RevisionProtocolo::puedeDictaminar($r),
+            'puedeDictaminar' => RevisionProtocolo::puedeDictaminar($r) && in_array($r['carrera'], TitulacionAccess::carrerasEncargado(), true),
             'revisiones' => RevisionProtocolo::revisiones((int) $r['id']),
             'plantilla' => $plantilla,
             'marcas' => Mensajes::valores($r, $u ?? []),
@@ -153,6 +154,9 @@ final class ComisionController extends TitulacionBase
     public function dictaminar(string $id): void
     {
         $r = $this->ronda($id);
+        if (!in_array($r['carrera'], TitulacionAccess::carrerasEncargado(), true)) {
+            $this->prohibido('Dictamen: solo quien encabeza el comité de la carrera');
+        }
         $u = Auth::usuario();
         try {
             if (\App\Core\AccessControl::pending()) {

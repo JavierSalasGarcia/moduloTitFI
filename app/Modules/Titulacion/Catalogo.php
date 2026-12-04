@@ -251,7 +251,7 @@ final class Catalogo
             ['k' => 'plan', 'label' => 'Plan de estudios (clave y versión)', 'tipo' => 'texto', 'max' => 12, 'req' => true, 'patron' => '^[A-Za-z]{2,5}-?[A-Za-z0-9]{1,4}$', 'ayuda' => 'Como aparece en tu historial académico, por ejemplo ICO-F2.'],
             ['k' => 'incorporada', 'label' => 'Escuela incorporada a la UAEM donde cursaste la licenciatura', 'tipo' => 'texto', 'max' => 160, 'req' => false, 'ayuda' => 'Déjalo vacío si estudiaste en la Facultad o en un centro universitario de la UAEM.'],
             ['k' => 'anio_ingreso', 'label' => 'Año de ingreso', 'tipo' => 'texto', 'max' => 4, 'req' => true, 'patron' => '^(19|20)[0-9]{2}$'],
-            ['k' => 'anio_egreso', 'label' => 'Año de egreso', 'tipo' => 'texto', 'max' => 4, 'req' => true, 'patron' => '^(19|20)[0-9]{2}$'],
+            ['k' => 'anio_egreso', 'label' => 'Año de egreso', 'tipo' => 'texto', 'max' => 4, 'req' => true, 'patron' => '^(19|20)[0-9]{2}$', 'ayuda' => 'Si todavía cursas tu último semestre, escribe el año en que prevés concluir.'],
             ['k' => 'telefono', 'label' => 'Teléfono', 'tipo' => 'tel', 'max' => 20, 'req' => true],
             ['k' => 'correo_inst', 'label' => 'Correo institucional', 'tipo' => 'email', 'max' => 120, 'req' => true],
             ['k' => 'correo_pers', 'label' => 'Correo personal', 'tipo' => 'email', 'max' => 120, 'req' => true],

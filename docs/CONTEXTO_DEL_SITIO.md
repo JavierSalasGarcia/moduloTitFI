@@ -20,7 +20,7 @@ toques (tabla del §7). Actualízalo al terminar cualquier cambio que altere nav
 3. `git add <rutas>` (nunca `-A`; hay archivos ajenos sin versionar) y `git commit` con la línea `Co-Authored-By` de la sesión.
 4. `python tools/subir/subir.py push` → `publicar` → `estado` (los tres deben quedar iguales: local, GitHub, producción).
 5. Migraciones: archivo en `database/migrations/NNN_*.sql` + registro en `database/construir_actualizar.php` + `php database/construir_actualizar.php`
-   (regenera `actualizar.sql`) + `python tools/subir/subir.py migrar database/migrations/NNN_*.sql`. Última: `069_constancias_adjuntos.sql`.
+   (regenera `actualizar.sql`) + `python tools/subir/subir.py migrar database/migrations/NNN_*.sql`. Última: `075_perfil_semestre.sql`.
 6. Consultas en producción (solo lectura, para diagnosticar): `python tools/subir/subir.py php -e 'return \App\Core\Database::todas("SELECT …");'`.
    La tabla de auditoría no se llama `auditoria`; si cruzas correos entre tablas, usa `COLLATE utf8mb4_unicode_ci`.
 
@@ -52,6 +52,16 @@ Bash/Python se **pierden las barras invertidas** (`\App\…`, `\b`, `\1`): escri
 
 ## 4. Reglas de negocio vigentes por área
 
+**Datos de perfil obligatorios** (`Perfil\DatosRequeridos`, aplicado en `Core\Router`; vista `perfil/completar`)
+- Se piden a alumnado y profesorado **con el correo verificado**; mientras falte algo, toda ruta privada (salvo `auth` y `seguridad`) lleva a
+  `perfil/completar`. Quedan fuera: administración, titulares, operativos, coordinadores sin rol de profesor, egresados externos, cuentas
+  sin verificar y la suplantación. Si la base falla (p. ej. sin la migración 075) no se bloquea a nadie.
+- Alumnado: género, carrera o programa y, en licenciatura, **semestre más avanzado** (1.° a 10.°) o «Ya concluí mis estudios»
+  (`aviso_preferencias.semestre`/`periodo`/`concluyo_estudios`). El semestre se confirma cada periodo escolar. No se exige a quien tiene un
+  trámite de titulación en curso o en pausa.
+- Profesorado: género, al menos un programa donde imparte (solo si el directorio y `programa_profesores` no dicen ninguno) y, si tiene ficha
+  en el directorio, categoría y número de empleado.
+
 **Consejos** (`docs/CONSEJOS.md`)
 - Solo el Subdirector Académico, su asistente y quien tenga la concesión `consejos.gestor` ven «Consejos» y «Buscar en las actas»
   (`ConsejosAccess::esGestor`; Administración ya no gestiona por serlo). Profesores y coordinaciones ven solo «Presentar un asunto a los
@@ -76,6 +86,12 @@ Bash/Python se **pierden las barras invertidas** (`\App\…`, `\b`, `\1`): escri
 **Firmas** (`docs/FIRMAS_UNICA.md`): bandeja única «Por firmar» en `/firmas`. Todo flujo de firma declara `por_firmar` en su manifiesto
 (`Core\PorFirmar`); registrados: Constancias, Titulación, Posgrado. Lo que llega depende del firmante designado, no del departamento.
 Coordinadores y personal ven «Firmas de documentos»; **los alumnos no** (ni «Grupos de destinatarios»; las rutas siguen abiertas por enlace).
+
+**Titulación, quién la ve** (`TitulacionAccess::alumnoElegible`/`veOpciones`, se comprueba en el servidor): el alumnado de licenciatura
+desde 7.° semestre (declarado en el periodo vigente) o con estudios concluidos; no pierden el acceso quien ya tiene trámite ni los egresados
+externos. Crear un trámite pide confirmación (`views/confirmar_inicio.php`). Quien cursa el último semestre puede iniciar y subir su protocolo
+(en «Año de egreso» anota el previsto). Administración ve todas las entradas del módulo y atiende todos los comités, pero **el dictamen lo
+firma solo quien encabeza el comité**. Cada actor sigue viendo lo de su ámbito.
 
 **Titulación**: el menú ya no repite «Firmas pendientes», «Posgrado: firmas» ni «Mis constancias» (están en Firmas y en Constancias firmadas).
 Los alumnos no ven «Seguimiento de casos» (menú y redirección a «Mis pendientes»); sí «Mi trámite», «Estado» y «Mis pendientes».
@@ -196,3 +212,11 @@ Reglas que no deben romperse:
 
 - `POST /api/oficios/subdireccion` (multipart, `Authorization: Bearer ofi_…`) crea el borrador en `ofs_oficios` (y con `enviar=1` lo deja en firma con el número de la serie única); `POST /api/oficios/subdireccion/{id}/adjuntos` agrega anexos. Se atiende en `App::run` antes del router (sin sesión ni CSRF); la API **nunca firma**. Quien tiene el token debe poder redactar (`ApiOficios::puedeRedactar`: titular, asistente en `tit_asistentes` o concesión `consejos.gestor`).
 - Anexos: tabla `ofs_adjuntos`, archivos en `storage/oficios_sub/adjuntos/`; se ven y descargan en la ficha (`/oficios/subdireccion/{id}/adjunto/{aid}`) y **no** se unen al PDF firmado. `OficiosSub::comoActor()` fija el autor sin sesión. Tokens: `oficios_api_tokens` (solo huella SHA-256). Detalle: `docs/OFICIOS_API.md`.
+
+### Perfil obligatorio y Titulación por semestre (migración 075, 2026-12-04)
+
+- Reglas en el §4. Archivos: `Perfil/DatosRequeridos.php`, `Perfil/views/completar.php`, `Core/Router.php`, `Titulacion/TitulacionAccess.php`,
+  `TramiteController`, `ManualesController`, `ComisionController`, `Eventos/Clasificacion::guardarEstudios`.
+- Prueba: `php tools/prueba_perfil_titulacion.php` (revierte todo).
+- Al publicar, la migración se aplica **antes** que el código. Pendiente: los guiones de
+  `tools/manual_titulacion/` y los manuales PDF aún no contemplan la captura del perfil ni la confirmación. Posgrado no cambió.

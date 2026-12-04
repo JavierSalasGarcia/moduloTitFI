@@ -39,6 +39,32 @@ final class PerfilController extends Controller
         ]);
     }
 
+    /** Datos obligatorios para usar el sitio (alumnado y profesorado); también sirve para actualizarlos después. */
+    public function completar(): void
+    {
+        if (DatosRequeridos::tipo() === null) {
+            redirigir('perfil');
+        }
+        header('Cache-Control: no-store, private');
+        $this->vista('completar', ['titulo' => 'Completa tu perfil'] + DatosRequeridos::formulario(), 'auth');
+    }
+
+    public function guardarCompletar(): void
+    {
+        if (DatosRequeridos::tipo() === null) {
+            redirigir('perfil');
+        }
+        try {
+            DatosRequeridos::guardar($_POST);
+        } catch (\InvalidArgumentException $e) {
+            flash('error', $e->getMessage());
+            redirigir('perfil/completar');
+        }
+        Audit::record('perfil::datos_requeridos', 'correcto');
+        flash('exito', 'Guardamos tus datos. Puedes cambiarlos en «Mi perfil».');
+        redirigir(DatosRequeridos::consumirDestino());
+    }
+
     /** La persona corrige su grado y género (con los que se la trata en toda la plataforma) y, si es profesor, su número de empleado y categoría. */
     public function tratamiento(): void
     {

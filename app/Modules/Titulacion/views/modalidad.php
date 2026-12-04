@@ -44,7 +44,7 @@ foreach ($etapas as $et) {
       <ul>
         <li>Tu nombre completo, tal como debe aparecer en el título.</li>
         <li>Tu número de cuenta y la clave de tu plan de estudios.</li>
-        <li>Tus años de ingreso y de egreso.</li>
+        <li>Tus años de ingreso y de egreso (si aún cursas, el año en que prevés concluir).</li>
         <li>Un teléfono y tus correos, el institucional y uno personal.</li>
       </ul>
 
