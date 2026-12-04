@@ -28,6 +28,18 @@ ver otros registros. Las constancias y el resto de sus datos solo se consultan c
 5. **Un solo punto**: `Identidad::vincularDatos($usuarioId)`. Es repetible y nunca pisa un vínculo existente.
 6. **Queda en la bitácora** (`vinculacion_datos`, con el número de registros por módulo).
 
+## Quién obtiene funciones de profesor
+
+Decir «Soy profesor(a)» al registrarse no da ninguna función: cualquiera puede marcarlo.
+
+- **Sin correo verificado, nunca.** `Identidad::verificado()` protege `vincularDatos`, `Profesores::rolProfesor`, el enlace
+  de RR. HH. y la carga de RR. HH.
+- **Correo verificado que está en la ficha del directorio** (`profesor_correos`): se enlaza y recibe el rol solo.
+- **Correo verificado que no está en el directorio**: lo confirma RR. HH. en «Directorio de profesores».
+- **Correo de alumno** (`Identidad::esCorreoDeAlumno`): no puede marcar «Soy profesor(a)», no se ofrece a RR. HH. para
+  enlazarlo y se le piden los datos de alumno. Un alumno de posgrado que además es profesor usa su correo de personal.
+  La excepción es una dirección que el propio directorio ya registre en la ficha.
+
 ## Cuándo se ejecuta
 
 - Al verificar el correo tras el registro (`RegistroController`).

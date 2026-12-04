@@ -35,6 +35,7 @@ final class RegistroController extends Controller
         // «Soy profesor»: solo si el nombre coincide con una ficha libre del directorio. Si además estudia un posgrado, debe elegirlo.
         $fichaId = null; $posgradoId = null;
         if (($_POST['es_profesor'] ?? '') === '1') {
+            if (\App\Core\Identidad::esCorreoDeAlumno($email)) { flash('error','Para identificarte como profesor(a) regístrate con tu correo institucional de personal, no con uno de alumno.'); redirigir('registro'); }
             $fichaId = AccessControl::internal(fn() => \App\Core\Profesores::fichaLibrePorNombre($nombre));
             if ($fichaId === null) { flash('error','Tu nombre ya no coincide con el directorio de profesores. Desmarca «Soy profesor(a)» o escríbelo como aparece en tus oficios.'); redirigir('registro'); }
             if (($_POST['es_estudiante_posgrado'] ?? '') === '1') {

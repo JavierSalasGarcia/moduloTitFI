@@ -200,6 +200,9 @@ final class Profesores
     public static function rolProfesor(int $usuarioId): void
     {
         try {
+            if (!Identidad::verificado($usuarioId)) {
+                return;   // sin correo comprobado nadie obtiene funciones de profesor
+            }
             $u = Database::una('SELECT rol, programa_id FROM usuarios WHERE id = ?', [$usuarioId]);
             if (!$u || $u['rol'] !== 'alumno') {
                 return;

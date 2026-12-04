@@ -147,6 +147,21 @@ try {
     $entrar($n);
     $ok('esperando enlace como profesor: no se le piden datos de alumno', DatosRequeridos::tipo() === null);
     $entrar($admin);
+    Database::ejecutar('INSERT INTO cuenta_verificacion (usuario_id,creado_en) VALUES (?,NOW())', [$n]);
+    $ok('sin verificar el correo no se enlaza como profesor', $lanza(fn() => CargaRrhh::enlazar($n, $ficha)));
+    Database::ejecutar("INSERT INTO profesor_correos (profesor_id, email) VALUES (?, 'zz.perfil.nuevo@uaemex.mx')", [$ficha]);
+    \App\Core\Identidad::vincularDatos($n, false);
+    \App\Core\Profesores::rolProfesor($n);
+    $ok('ni su correo del directorio le da funciones sin verificar', Database::valor('SELECT rol FROM usuarios WHERE id = ?', [$n]) === 'alumno'
+        && !Database::valor('SELECT usuario_id FROM profesores WHERE id = ?', [$ficha]));
+    Database::ejecutar('DELETE FROM profesor_correos WHERE profesor_id = ?', [$ficha]);
+    Database::ejecutar('UPDATE cuenta_verificacion SET verificado_en = NOW() WHERE usuario_id = ?', [$n]);
+    $al = $nueva('alumno', 'zz.perfil.falso@alumno.uaemex.mx');
+    Database::ejecutar("INSERT INTO profesor_declaraciones (usuario_id, profesor_id) VALUES (?, ?)", [$al, $ficha]);
+    $entrar($al);
+    $ok('con correo de alumno se le piden datos de alumno aunque diga ser profesor', DatosRequeridos::tipo() === 'alumno');
+    $entrar($admin);
+    $ok('con correo de alumno no se enlaza como profesor', $lanza(fn() => CargaRrhh::enlazar($al, $ficha)));
     CargaRrhh::enlazar($n, $ficha);
     $ok('al enlazar entra a su Cuerpo Académico', (bool) Database::valor('SELECT 1 FROM firma_grupo_miembros WHERE grupo_id = ? AND usuario_id = ?', [$grupo, $n]));
     $ok('y figura una sola vez como integrante', count(CuerposAcademicos::integrantes($grupo)) === 1);

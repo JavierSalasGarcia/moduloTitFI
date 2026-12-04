@@ -133,7 +133,7 @@ final class Identidad
      */
     public static function vincularDatos(int $usuarioId, bool $auditar = true): array
     {
-        if ($usuarioId <= 0) {
+        if ($usuarioId <= 0 || !self::verificado($usuarioId)) {
             return [];
         }
         $correos = self::correosDeUsuario($usuarioId);
@@ -164,6 +164,21 @@ final class Identidad
             Audit::record('vinculacion_datos', 'correcto', 'Cuenta #' . $usuarioId . ': ' . json_encode($r));
         }
         return $r;
+    }
+
+    /** ¿La cuenta comprobó su correo? Las anteriores al autorregistro no tienen fila y se consideran verificadas. */
+    public static function verificado(int $usuarioId): bool
+    {
+        try {
+            return !Database::valor('SELECT 1 FROM cuenta_verificacion WHERE usuario_id = ? AND verificado_en IS NULL', [$usuarioId]);
+        } catch (\Throwable) {
+            return true;   // aún sin la tabla de verificación
+        }
+    }
+
+    public static function esCorreoDeAlumno(string $correo): bool
+    {
+        return (bool) preg_match('/@(alumno\.uaemex\.mx|alumnouaemex\.onmicrosoft\.com)$/i', trim($correo));
     }
 
     // ------------------------------------------------------------------ cambio de correo verificado

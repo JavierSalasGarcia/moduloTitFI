@@ -244,5 +244,7 @@ Reglas que no deben romperse:
   nombre en su CA y captura sus reconocimientos al registrarse. Correcciones: `077b_correcciones.php`.
 - Fichas sin RFC (marca `SINRFC####`, `CargaRrhh::SIN_RFC`): altas desde los padrones. Cuando RR. HH. cargue el RFC se
   reconocen por número de empleado o nombre y la marca se reemplaza. Sin correo en la ficha, la cuenta se enlaza si la
-  persona marca «Soy profesor(a)» y RR. HH. confirma; mientras tanto no se le piden datos de alumno. `CargaRrhh::enlazar`
+  persona marca «Soy profesor(a)» y RR. HH. confirma; mientras tanto no se le piden datos de alumno. Las funciones de profesor exigen
+  correo verificado (`Identidad::verificado`); con correo de alumno no se puede declarar ni enlazar como profesor
+  (`docs/VINCULACION_DE_CUENTAS.md`). `CargaRrhh::enlazar`
   llama a `Identidad::vincularDatos`.

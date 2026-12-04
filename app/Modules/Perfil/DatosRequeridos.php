@@ -6,6 +6,7 @@ namespace App\Modules\Perfil;
 use App\Core\AccessControl;
 use App\Core\Auth;
 use App\Core\Database;
+use App\Core\Identidad;
 use App\Core\Profesores;
 use App\Modules\Eventos\Clasificacion;
 use InvalidArgumentException;
@@ -36,7 +37,7 @@ final class DatosRequeridos
             return 'profesor';
         }
         // Quien marcó «Soy profesor(a)» y espera que Recursos Humanos lo enlace no captura datos de alumno.
-        if (self::declaracionPendiente((int) $u['id'])) {
+        if (!Identidad::esCorreoDeAlumno((string) $u['email']) && self::declaracionPendiente((int) $u['id'])) {
             return null;
         }
         return Auth::rol() === 'alumno' ? 'alumno' : null;

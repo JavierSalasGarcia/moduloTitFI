@@ -29,6 +29,7 @@
   <h3 style="margin-top:0">Cuentas que parecen ser de un profesor del directorio</h3>
   <p class="texto-suave">Personas que ya se registraron con un correo que el directorio no conoce, pero cuyo nombre coincide con el de un profesor sin cuenta. Si es la misma persona, enlázalas: así no quedan duplicadas ni pierden sus constancias.</p>
   <?php if (!$porEnlazar): ?><p class="texto-suave">No hay coincidencias pendientes.</p><?php else: ?>
+  <p class="texto-suave">Solo aparecen cuentas con el correo verificado y que no sea de alumno.</p>
   <table class="rrhh-tabla"><thead><tr><th>Cuenta</th><th>Profesor del directorio</th><th></th></tr></thead><tbody>
     <?php foreach ($porEnlazar as $c): foreach ($c['candidatos'] as $cand): ?>
     <tr><td><?= e($c['nombre']) ?><br><small class="texto-suave"><?= e($c['email']) ?><?= !empty($c['declaro']) ? ' · marcó «Soy profesor» al registrarse' : '' ?></small></td><td><?= e($cand['nombre']) ?></td>

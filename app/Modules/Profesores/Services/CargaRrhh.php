@@ -251,7 +251,10 @@ final class CargaRrhh
                     $r['correos']++;
                 }
                 // Si ya existía una cuenta con ese correo y el profesor aún no tenía cuenta, son la misma persona: se enlazan.
-                if ($cuenta && $p['usuario_id'] === null && !Database::valor('SELECT 1 FROM profesores WHERE usuario_id = ?', [$cuenta['id']])) {
+                if ($cuenta && $p['usuario_id'] === null && !Identidad::verificado((int) $cuenta['id'])) {
+                    $avisos[] = "Fila $num: hay una cuenta con «$m» que aún no verifica su correo; se enlazará cuando lo haga.";
+                    $r['con_aviso']++;
+                } elseif ($cuenta && $p['usuario_id'] === null && !Database::valor('SELECT 1 FROM profesores WHERE usuario_id = ?', [$cuenta['id']])) {
                     Database::ejecutar('UPDATE profesores SET usuario_id = ? WHERE id = ? AND usuario_id IS NULL', [$cuenta['id'], $p['id']]);
                     \App\Core\Profesores::rolProfesor((int) $cuenta['id']);
                     Identidad::vincularDatos((int) $cuenta['id']);
@@ -274,6 +277,9 @@ final class CargaRrhh
         foreach (Database::todas(
             'SELECT u.id, u.nombre, u.email, u.rol FROM usuarios u WHERE u.activo = 1 AND NOT EXISTS (SELECT 1 FROM profesores p WHERE p.usuario_id = u.id) ORDER BY u.nombre'
         ) as $u) {
+            if (!Identidad::verificado((int) $u['id']) || Identidad::esCorreoDeAlumno((string) $u['email'])) {
+                continue;   // solo cuentas con correo verificado y que no sea de alumno
+            }
             $h = self::huella((string) $u['nombre']);
             if (isset($libres[$h])) {
                 $salida[$u['id']] = $u + ['candidatos' => $libres[$h], 'declaro' => false];
@@ -289,6 +295,9 @@ final class CargaRrhh
                    FROM profesor_declaraciones d JOIN usuarios u ON u.id = d.usuario_id JOIN profesores p ON p.id = d.profesor_id
                   WHERE d.estado = 'pendiente' AND u.activo = 1 AND p.usuario_id IS NULL"
             ) as $d) {
+                if (!Identidad::verificado((int) $d['id']) || Identidad::esCorreoDeAlumno((string) $d['email'])) {
+                    continue;
+                }
                 $cand = ['id' => (int) $d['profesor_id'], 'nombre' => Profesores::nombreCompleto(Database::una('SELECT nombre, apellido1, apellido2 FROM profesores WHERE id = ?', [$d['profesor_id']]) ?: [])];
                 if (isset($salida[$d['id']])) {
                     $salida[$d['id']]['declaro'] = true;
@@ -331,6 +340,12 @@ final class CargaRrhh
         $u = Database::una('SELECT id, email FROM usuarios WHERE id = ? AND activo = 1', [$usuarioId]);
         if (!$p || !$u || $p['usuario_id'] !== null || Database::valor('SELECT 1 FROM profesores WHERE usuario_id = ?', [$usuarioId])) {
             throw new \InvalidArgumentException('Esa cuenta o ese profesor ya no están disponibles para enlazar.');
+        }
+        if (!Identidad::verificado($usuarioId)) {
+            throw new \InvalidArgumentException('Esa cuenta aún no verifica su correo: no se le puede dar acceso como profesor.');
+        }
+        if (Identidad::esCorreoDeAlumno((string) $u['email'])) {
+            throw new \InvalidArgumentException('Esa cuenta usa un correo de alumno. Para enlazarla como profesor debe registrar y verificar su correo institucional de personal.');
         }
         Database::ejecutar('UPDATE profesores SET usuario_id = ? WHERE id = ? AND usuario_id IS NULL', [$usuarioId, $profesorId]);
         \App\Core\Profesores::rolProfesor($usuarioId);
