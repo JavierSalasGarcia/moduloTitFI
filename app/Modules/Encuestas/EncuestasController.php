@@ -199,12 +199,12 @@ final class EncuestasController extends Controller
         header('Content-Disposition: attachment; filename="encuesta-' . $e['id'] . '-votos.csv"');
         $salida = fopen('php://output', 'w');
         fwrite($salida, "\xEF\xBB\xBF"); // BOM para Excel
-        fputcsv($salida, ['Encuesta', $e['titulo']]);
+        fputcsv($salida, csv_fila(['Encuesta', $e['titulo']]));
         fputcsv($salida, ['Estado', $e['estado'], 'Total de votos', count($votos), 'Exportado', date('Y-m-d H:i:s')]);
         fputcsv($salida, []);
         fputcsv($salida, ['#', 'Token de voto', 'Opción votada']);
         foreach ($votos as $i => $v) {
-            fputcsv($salida, [$i + 1, $v['token'], $v['texto']]);
+            fputcsv($salida, csv_fila([$i + 1, $v['token'], $v['texto']]));
         }
         fclose($salida);
         exit;

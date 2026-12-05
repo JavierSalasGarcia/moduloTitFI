@@ -50,7 +50,7 @@ final class NotificacionesController extends Controller
         $endpoint = (string) ($_POST['endpoint'] ?? '');
         $p256dh = (string) ($_POST['p256dh'] ?? '');
         $auth = (string) ($_POST['auth'] ?? '');
-        if (!preg_match('#^https://[^\s]{10,690}$#', $endpoint) || !preg_match('/^[A-Za-z0-9_-]{60,120}$/', $p256dh) || !preg_match('/^[A-Za-z0-9_-]{10,60}$/', $auth)) {
+        if (!preg_match('#^https://[^\s]{10,690}$#', $endpoint) || !preg_match('/^[A-Za-z0-9_-]{60,120}$/', $p256dh) || !preg_match('/^[A-Za-z0-9_-]{10,60}$/', $auth) || \App\Core\RedSegura::destino($endpoint) === null) {
             http_response_code(422);
             echo json_encode(['exito' => false, 'error' => 'Suscripción no válida.']);
             exit;
@@ -66,7 +66,7 @@ final class NotificacionesController extends Controller
     public function cancelar(): void
     {
         header('Content-Type: application/json; charset=utf-8');
-        Push::quitar((string) ($_POST['endpoint'] ?? ''));
+        Push::quitar((string) ($_POST['endpoint'] ?? ''), (int) Auth::id());
         echo json_encode(['exito' => true]);
         exit;
     }

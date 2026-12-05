@@ -28,7 +28,7 @@ foreach ($sitios as $s) {
         </select>
         
         <?php if ($activeEmail !== \App\Core\Auth::usuario()['email']): ?>
-          <button type="button" class="btn btn-mini btn-peligro" onclick="desvincularCuentaTeams('<?= e($activeEmail) ?>')" style="padding: 4px 8px; font-size: 11px; margin-left: 5px;">Desvincular Cuenta</button>
+          <button type="button" class="btn btn-mini btn-peligro" onclick="desvincularCuentaTeams(<?= e(json_encode((string) $activeEmail)) ?>)" style="padding: 4px 8px; font-size: 11px; margin-left: 5px;">Desvincular Cuenta</button>
         <?php endif; ?>
       </div>
       <button type="button" class="btn btn-mini" onclick="vincularNuevaCuentaTeams()" style="border-color: #0f6cbd; color: #0f6cbd; font-weight: 600;">+ Vincular otra cuenta</button>
@@ -73,12 +73,12 @@ foreach ($sitios as $s) {
                 <div style="display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;" onclick="toggleSitio(<?= $s['id'] ?>)">
                   <span id="sitio-toggle-<?= $s['id'] ?>" style="color: var(--gris-600); transition: transform 0.2s; font-size: 14px; font-weight: bold; width: 14px; text-align: center;">▸</span>
                   <strong style="font-size: 16px; color: var(--verde-900);"><?= e($s['nombre']) ?></strong>
-                  <button onclick="event.stopPropagation(); copiarEnlace('<?= e($s['url_base']) ?>', this)" title="Copiar Enlace Base" style="border: none; background: none; cursor: pointer; color: var(--gris-600); display: inline-flex; align-items: center; padding: 4px; border-radius: 4px; transition: background 0.2s;" onmouseover="this.style.background='#eee';" onmouseout="this.style.background='none';">
+                  <button onclick="event.stopPropagation(); copiarEnlace(<?= e(json_encode((string) $s['url_base'])) ?>, this)" title="Copiar Enlace Base" style="border: none; background: none; cursor: pointer; color: var(--gris-600); display: inline-flex; align-items: center; padding: 4px; border-radius: 4px; transition: background 0.2s;" onmouseover="this.style.background='#eee';" onmouseout="this.style.background='none';">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                   </button>
                 </div>
                 <div style="display: flex; gap: 4px; align-items: center;">
-                  <button type="button" onclick="iniciarEditarSitio(<?= $s['id'] ?>, '<?= e($s['nombre']) ?>', '<?= e($s['url_base']) ?>')" class="btn btn-mini btn-primario" style="display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; background: var(--oro-texto); border-color: var(--oro-texto);" title="Editar nombre y enlace base">
+                  <button type="button" onclick="iniciarEditarSitio(<?= (int) $s['id'] ?>, <?= e(json_encode((string) $s['nombre'])) ?>, <?= e(json_encode((string) $s['url_base'])) ?>)" class="btn btn-mini btn-primario" style="display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; background: var(--oro-texto); border-color: var(--oro-texto);" title="Editar nombre y enlace base">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                   </button>
                   <a href="<?= url('teams/sitio/' . $s['id']) ?>" class="btn btn-mini btn-primario" style="display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0;" title="Gestionar carpetas">

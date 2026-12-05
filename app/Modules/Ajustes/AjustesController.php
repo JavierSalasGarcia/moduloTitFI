@@ -100,6 +100,8 @@ final class AjustesController extends Controller
         }
         foreach ($usuarios as &$usr) {
             $usr['roles_extra'] = $extras[(int) $usr['id']] ?? [];
+            // La fila completa viaja en el HTML (formulario de edición): sin hash de contraseña ni secretos.
+            unset($usr['password_hash'], $usr['totp_secret'], $usr['outlook_ics_url']);
         }
         unset($usr);
 
@@ -304,7 +306,7 @@ final class AjustesController extends Controller
         fputcsv($out, ['Nombre', 'Correo', 'Rol', 'Departamento/Coordinación', 'Programa/Carrera', 'Contratación', 'Estado']);
         
         foreach ($data as $r) {
-            fputcsv($out, [
+            fputcsv($out, csv_fila([
                 $r['nombre'],
                 $r['email'],
                 strtoupper($r['rol']),
@@ -312,7 +314,7 @@ final class AjustesController extends Controller
                 $r['programa'] ?: '—',
                 $r['tipo_contratacion'] ?: '—',
                 $r['activo'] ? 'Activo' : 'Inactivo'
-            ]);
+            ]));
         }
         fclose($out);
     }

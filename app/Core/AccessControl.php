@@ -83,7 +83,10 @@ final class AccessControl
     {
         $u=Database::una('SELECT u.*, d.nombre AS departamento,d.clave AS depto_clave,a.nombre AS area,p.siglas AS programa_siglas,p.nombre AS programa,p.nivel AS programa_nivel FROM usuarios u LEFT JOIN departamentos d ON d.id=u.departamento_id LEFT JOIN areas a ON a.id=d.area_id LEFT JOIN programas p ON p.id=u.programa_id WHERE u.id=? AND u.activo=1',[$id]);
         if ($u) {
-            $u['tiene_totp']=!empty($u['totp_secret']); unset($u['password_hash'],$u['totp_secret']);
+            $u['tiene_totp']=!empty($u['totp_secret']);
+            // Huella de la contraseña vigente: si cambia, las sesiones abiertas con la anterior se cierran (refresh).
+            $u['huella']=substr(hash('sha256','sesion|'.$u['password_hash']),0,16);
+            unset($u['password_hash'],$u['totp_secret']);
             [$u['roles_extra'],$u['programas_profesor']]=self::rolesAdicionales($id);
         }
         return $u;
@@ -111,6 +114,11 @@ final class AccessControl
         }
         $u=self::user(Auth::id());
         if (!$u) { Auth::salir(); redirigir('login'); }
+        $huella=(string)($_SESSION['usuario']['huella']??'');
+        if ($huella!=='' && !isset($_SESSION['impersonador']) && !hash_equals($huella,$u['huella'])) {
+            Audit::record('sesion_cerrada_por_cambio_de_clave','correcto');
+            Auth::salir(); redirigir('login');
+        }
         if (!empty($u['egresado_externo']) && !isset($_SESSION['impersonador'])) {
             // Vigencia de la cuenta de egresado: 24 meses sin actividad; cada mes de uso la renueva.
             $vence=(string)($u['egresado_vence']??'');

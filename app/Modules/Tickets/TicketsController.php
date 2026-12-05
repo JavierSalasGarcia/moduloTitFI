@@ -118,7 +118,8 @@ final class TicketsController extends Controller
         $carpetaVinculada = null;
         if (!empty($_GET['teams_carpeta_id'])) {
             $carpetaVinculada = Database::una(
-                'SELECT id, ruta_relativa FROM teams_carpetas WHERE id = ?', [(int) $_GET['teams_carpeta_id']]);
+                'SELECT c.id, c.ruta_relativa FROM teams_carpetas c JOIN teams_sitios s ON s.id = c.sitio_id WHERE c.id = ? AND s.usuario_id = ?',
+                [(int) $_GET['teams_carpeta_id'], Auth::id()]);
         }
 
         $this->vista('nuevo', [
@@ -138,6 +139,9 @@ final class TicketsController extends Controller
         $desc   = $this->post('descripcion');
         $prio   = in_array($this->post('prioridad'), ['baja', 'media', 'alta'], true) ? $this->post('prioridad') : 'media';
         $teamsCarpetaId = !empty($_POST['teams_carpeta_id']) ? (int)$_POST['teams_carpeta_id'] : null;
+        if ($teamsCarpetaId && !Database::valor('SELECT 1 FROM teams_carpetas c JOIN teams_sitios s ON s.id = c.sitio_id WHERE c.id = ? AND s.usuario_id = ?', [$teamsCarpetaId, $u['id']])) {
+            $teamsCarpetaId = null;
+        }
         
         $paraType = $_POST['para_type'] ?? [];
         $paraId = $_POST['para_id'] ?? [];

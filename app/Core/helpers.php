@@ -144,6 +144,15 @@ function guardar_archivos(string $campo, string $subcarpeta, ?array $extPermitid
     return $guardados;
 }
 
+/**
+ * Fila para CSV: una celda que empieza con = + - @ (o tabulador) la ejecuta Excel como fórmula, así que se le
+ * antepone un apóstrofo. Usarla en todo CSV con texto escrito por personas.
+ */
+function csv_fila(array $fila): array
+{
+    return array_map(static fn($v) => is_string($v) && $v !== '' && str_contains("=+-@\t\r", $v[0]) && !is_numeric($v) ? "'" . $v : $v, $fila);
+}
+
 /** Núcleo compartido de guardar_archivo/guardar_archivos. $maxBytes sustituye el límite global de la config. */
 function guardar_archivo_datos(array $f, string $subcarpeta, ?array $extPermitidas = null, ?int $maxBytes = null): string
 {

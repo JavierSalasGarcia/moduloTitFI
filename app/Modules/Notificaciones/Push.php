@@ -24,8 +24,13 @@ final class Push
             [$usuarioId, $endpoint, $p256dh, $auth, mb_substr($agente, 0, 200)]);
     }
 
-    public static function quitar(string $endpoint): void
+    /** Con $usuarioId solo se quita la suscripción de esa cuenta; sin él, la que el servicio de push ya dio por muerta. */
+    public static function quitar(string $endpoint, ?int $usuarioId = null): void
     {
+        if ($usuarioId !== null) {
+            Database::ejecutar('DELETE FROM push_suscripciones WHERE endpoint = ? AND usuario_id = ?', [$endpoint, $usuarioId]);
+            return;
+        }
         Database::ejecutar('DELETE FROM push_suscripciones WHERE endpoint = ?', [$endpoint]);
     }
 

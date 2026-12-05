@@ -175,6 +175,10 @@ final class AuthController extends Controller
             $this->json(['exito' => false, 'error' => 'La aplicación de autenticación no está configurada para esta cuenta.'], 403);
         }
 
+        if (AccessControl::ready() && AccessControl::limited('login-totp:' . $u['id'], 10, 900)) {
+            $this->json(['exito' => false, 'error' => 'Demasiados intentos. Espera unos minutos.'], 429);
+        }
+
         $ok = Totp::verificarAlmacenado((string) $u['totp_secret'], (int) $u['id'], $codigo);
         if (!$ok) {
             $this->json(['exito' => false, 'error' => 'Código incorrecto o expirado.'], 403);

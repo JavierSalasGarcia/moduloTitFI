@@ -55,14 +55,19 @@ final class SeguridadController extends Controller
         }
 
         try {
-            Database::ejecutar('DELETE FROM usuarios_biometria WHERE credential_id = ?', [$credentialId]);
+            if (Database::valor('SELECT 1 FROM usuarios_biometria WHERE credential_id = ? AND usuario_id <> ?', [$credentialId, $u['id']])) {
+                echo json_encode(['exito' => false, 'error' => 'Esa llave de acceso ya está registrada en otra cuenta.']);
+                exit;
+            }
+            Database::ejecutar('DELETE FROM usuarios_biometria WHERE credential_id = ? AND usuario_id = ?', [$credentialId, $u['id']]);
             Database::ejecutar(
                 'INSERT INTO usuarios_biometria (usuario_id, credential_id, public_key_pem, alias) VALUES (?, ?, ?, ?)',
                 [$u['id'], $credentialId, $publicKeyPem, $alias]
             );
             echo json_encode(['exito' => true, 'mensaje' => 'Dispositivo biométrico registrado con éxito.']);
         } catch (\Throwable $e) {
-            echo json_encode(['exito' => false, 'error' => 'Error al guardar la credencial: ' . $e->getMessage()]);
+            error_log('Registro de llave de acceso: ' . $e->getMessage());
+            echo json_encode(['exito' => false, 'error' => 'No se pudo guardar la credencial.']);
         }
         exit;
     }

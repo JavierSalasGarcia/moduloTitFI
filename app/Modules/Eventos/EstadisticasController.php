@@ -41,7 +41,7 @@ final class EstadisticasController extends Controller
         fwrite($o, "\xEF\xBB\xBF");
         fputcsv($o, ['Tipo', 'Título', 'Fecha', 'Área', 'Personas con sesión', 'Visitantes sin cuenta', 'Aperturas', 'Descargas', 'Enlace']);
         foreach (Estadisticas::resumen(12) as $f) {
-            fputcsv($o, [$f['tipo'], $f['titulo'], substr((string) $f['fecha'], 0, 10), $f['depto'], $f['personas'], $f['visitantes'], $f['aperturas'], $f['descargas'], 'https://fingenieria.mx/' . $f['url']]);
+            fputcsv($o, csv_fila([$f['tipo'], $f['titulo'], substr((string) $f['fecha'], 0, 10), $f['depto'], $f['personas'], $f['visitantes'], $f['aperturas'], $f['descargas'], 'https://fingenieria.mx/' . $f['url']]));
         }
         exit;
     }

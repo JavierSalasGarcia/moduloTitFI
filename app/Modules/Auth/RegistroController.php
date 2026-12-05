@@ -123,6 +123,8 @@ final class RegistroController extends Controller
         if (!$ok) { flash('error','Código incorrecto, vencido o sin intentos disponibles. Regístrate de nuevo para recibir otro.'); redirigir('registro/activar'); }
         unset($_SESSION['_activacion'],$_SESSION['_registro_email']);
         AccessControl::reset(); Auth::iniciarSesion(AccessControl::user($id));
+        try { AccessControl::internal(fn()=>\App\Core\Identidad::vincularDatos($id)); }
+        catch (\Throwable $e) { error_log('Vinculación al activar: '.$e->getMessage()); }
         flash('exito','Tu cuenta quedó activada. Conservas tus datos, programas e historial; desde ahora entras con tu correo y tu contraseña.');
         redirigir('');
     }

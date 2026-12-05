@@ -18,7 +18,9 @@ final class TeamsController extends Controller
 
         // Intercambiar cuenta activa si viene por parámetro
         if (isset($_GET['active_account'])) {
-            $_SESSION['active_teams_email'] = $_GET['active_account'];
+            $pedida = is_string($_GET['active_account']) ? $_GET['active_account'] : '';
+            $propia = $pedida === $u['email'] || Database::valor('SELECT 1 FROM teams_sitios WHERE usuario_id = ? AND microsoft_email = ?', [$u['id'], $pedida]);
+            $_SESSION['active_teams_email'] = $propia ? $pedida : $u['email'];
             redirigir('teams');
         }
 
@@ -44,10 +46,10 @@ final class TeamsController extends Controller
                 "SELECT c.id, c.ruta_relativa, c.descripcion, s.nombre AS sitio_nombre, s.url_base
                    FROM teams_carpetas c
                    JOIN teams_sitios s ON s.id = c.sitio_id
-                  WHERE s.microsoft_email = ?
+                  WHERE s.usuario_id = ? AND s.microsoft_email = ?
                     AND (c.descripcion LIKE ? OR c.ruta_relativa LIKE ? OR s.nombre LIKE ?)
                   ORDER BY s.nombre, c.ruta_relativa",
-                [$activeEmail, "%{$q}%", "%{$q}%", "%{$q}%"]
+                [$u['id'], $activeEmail, "%{$q}%", "%{$q}%", "%{$q}%"]
             );
         }
 
@@ -55,18 +57,18 @@ final class TeamsController extends Controller
             "SELECT s.*, 
                     (SELECT COUNT(*) FROM teams_carpetas WHERE sitio_id = s.id) AS total_carpetas
                FROM teams_sitios s 
-              WHERE s.microsoft_email = ?
+              WHERE s.usuario_id = ? AND s.microsoft_email = ?
               ORDER BY s.nombre",
-            [$activeEmail]
+            [$u['id'], $activeEmail]
         );
 
         $carpetasPorSitio = [];
         $todasCarpetas = Database::todas(
             "SELECT c.* FROM teams_carpetas c 
                JOIN teams_sitios s ON s.id = c.sitio_id 
-              WHERE s.microsoft_email = ?
+              WHERE s.usuario_id = ? AND s.microsoft_email = ?
               ORDER BY c.ruta_relativa",
-            [$activeEmail]
+            [$u['id'], $activeEmail]
         );
         foreach ($todasCarpetas as $c) {
             $carpetasPorSitio[$c['sitio_id']][] = $c;
@@ -116,6 +118,15 @@ final class TeamsController extends Controller
         ]);
     }
 
+    /** La dirección del sitio se muestra como enlace a otras personas: solo http o https. */
+    private function exigirEnlaceWeb(string $url): void
+    {
+        if (!preg_match('#^https?://[^\s"\'<>\\\\]+( [^"\'<>\\\\]*)?$#iD', $url)) {
+            flash('danger', 'La dirección del sitio debe empezar con https://');
+            redirigir('teams');
+        }
+    }
+
     private function normalizarUrlBase(string $urlBase): string
     {
         // Si tiene parámetros de consulta generales, primero los quitamos
@@ -156,6 +167,7 @@ final class TeamsController extends Controller
         }
 
         $urlBase = $this->normalizarUrlBase($urlBase);
+        $this->exigirEnlaceWeb($urlBase);
         $activeEmail = $_SESSION['active_teams_email'] ?? $u['email'];
 
         try {
@@ -184,6 +196,7 @@ final class TeamsController extends Controller
         }
 
         $urlBase = $this->normalizarUrlBase($urlBase);
+        $this->exigirEnlaceWeb($urlBase);
 
         Database::ejecutar(
             "UPDATE teams_sitios SET nombre = ?, url_base = ? WHERE id = ? AND usuario_id = ?",
@@ -519,7 +532,7 @@ final class TeamsController extends Controller
             redirigir('teams');
         }
 
-        $carpeta = Database::una("SELECT id FROM teams_carpetas WHERE id = ?", [$carpetaId]);
+        $carpeta = Database::una("SELECT c.id FROM teams_carpetas c JOIN teams_sitios s ON s.id = c.sitio_id WHERE c.id = ? AND s.usuario_id = ?", [$carpetaId, $u['id']]);
         if (!$carpeta) {
             flash('danger', 'La carpeta asociada no existe.');
             redirigir('teams');

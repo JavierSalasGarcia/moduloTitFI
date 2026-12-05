@@ -35,6 +35,13 @@ function fila_olvidar_correo(): void
     unset($_COOKIE[FILA_COOKIE_CORREO]);
 }
 
+/** Límite de uso compartido con Traza FI; sin la aplicación principal (instalación aislada) no limita. */
+function fila_limite(string $proposito, int $limite, int $segundos): bool
+{
+    if (!class_exists(\App\Core\AccessControl::class) || !\App\Core\AccessControl::ready()) return false;
+    return \App\Core\AccessControl::limited($proposito,$limite,$segundos);
+}
+
 /** El registro principal es la única fuente de nombres oficiales. */
 function fila_identidad(array $dep, string $email, string $alias=''): array
 {
@@ -69,6 +76,8 @@ function fila_consultar_identidad(array $dep): never
     if ($_SESSION['fila_identidad_consultas']>20) { u_json(['error'=>'Espera un minuto antes de consultar otro correo.'],429); exit; }
     $email=u_email($_POST['email']??'');
     if (!filter_var($email,FILTER_VALIDATE_EMAIL)) { u_json(['error'=>'Escribe un correo válido.'],422); exit; }
+    // El límite de sesión se evita sin cookies; este es por dirección de red (holgado: el campus comparte salida).
+    if (fila_limite('fila_identidad:'.($_SERVER['REMOTE_ADDR']??''),300,600)) { u_json(['error'=>'Espera unos minutos antes de consultar otro correo.'],429); exit; }
     $identidad=fila_identidad($dep,$email);
     u_json(['registrado'=>$identidad['registrado'],'nombre_real'=>$identidad['nombre_real']]);
     exit;

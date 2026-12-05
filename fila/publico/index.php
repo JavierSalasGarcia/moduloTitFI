@@ -319,6 +319,10 @@ if (in_array($seccion,['turno','confirmar'],true) && $metodo==='POST'
         $volver('Escribe un usuario válido de '.$dep['dominio_correo'].'.');
     }
     if (!$estado['abierta']) $volver($estado['motivo_cierre']);
+    // Cada turno manda un correo sin verificar la dirección: tope por buzón y por origen.
+    if (fila_limite('fila_turno_correo:'.$email,6,3600) || fila_limite('fila_turno_ip:'.($_SERVER['REMOTE_ADDR']??''),200,3600)) {
+        $volver('Se solicitaron demasiados turnos. Intenta más tarde o acércate a la oficina.');
+    }
 
     $resultado=turno_rapido($dep,$email);
     $turno=$resultado['turno'];
@@ -511,6 +515,11 @@ if ($seccion === 'codigo' && $metodo === 'POST') {
 
 function url_absoluta(string $destino): string
 {
+    // El enlace viaja por correo: el dominio sale de la configuración, no de la cabecera Host de la petición.
+    $sitio = parse_url((string) (config()['sitio'] ?? ''));
+    if (!empty($sitio['scheme']) && !empty($sitio['host'])) {
+        return $sitio['scheme'] . '://' . $sitio['host'] . (isset($sitio['port']) ? ':' . $sitio['port'] : '') . ruta($destino);
+    }
     $esquema = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
     $host = (string) ($_SERVER['HTTP_HOST'] ?? (config()['host'] ?? 'localhost'));
     return $esquema . '://' . $host . ruta($destino);

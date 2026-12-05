@@ -179,9 +179,10 @@ final class CalendarioController extends Controller
             exit;
         }
 
-        // Validar formato básico de URL
-        if (!filter_var($url, FILTER_VALIDATE_URL)) {
-            echo json_encode(['exito' => false, 'error' => 'La URL ingresada no es válida.']);
+        // Solo enlaces https hacia internet (webcal:// es el mismo calendario por https).
+        $url = preg_replace('#^webcals?://#i', 'https://', $url) ?? '';
+        if (strlen($url) > 1000 || \App\Core\RedSegura::destino($url) === null) {
+            echo json_encode(['exito' => false, 'error' => 'La URL ingresada no es válida. Debe ser el enlace https del calendario publicado.']);
             exit;
         }
 
@@ -221,16 +222,9 @@ final class CalendarioController extends Controller
     private function ejecutarSincronizacion(int $usuarioId, string $url): array
     {
         // Descargar contenido del archivo ICS
-        $ch = curl_init($url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 15);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        $icsContent = curl_exec($ch);
-        $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        $icsContent = \App\Core\RedSegura::descargar(preg_replace('#^webcals?://#i', 'https://', $url) ?? '');
 
-        if ($status !== 200 || !$icsContent) {
+        if ($icsContent === null) {
             return ['exito' => false, 'error' => 'No se pudo descargar el archivo de calendario de Outlook. Valida que el enlace sea correcto y público.'];
         }
 
