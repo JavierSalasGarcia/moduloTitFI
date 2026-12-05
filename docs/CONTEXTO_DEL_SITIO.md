@@ -83,8 +83,9 @@ Bash/Python se **pierden las barras invertidas** (`\App\…`, `\b`, `\1`): escri
   donde participa (`Perfil\Adscripciones`; las responsabilidades académicas asignadas no se quitan ahí).
 
 **Consejos** (`docs/CONSEJOS.md`)
-- Solo el Subdirector Académico, su asistente y quien tenga la concesión `consejos.gestor` ven «Consejos» y «Buscar en las actas»
-  (`ConsejosAccess::esGestor`; Administración ya no gestiona por serlo). Profesores y coordinaciones ven solo «Presentar un asunto a los
+- Administración, el Subdirector Académico, su asistente y quien tenga la concesión `consejos.gestor` ven «Consejos» y «Buscar en
+  las actas» y gestionan (`ConsejosAccess::esGestor`). Los oficios de la Subdirección no se abren a Administración
+  (`ConsejosAccess::esDeSubdireccion`). Profesores y coordinaciones ven solo «Presentar un asunto a los
   Consejos» y «Mis comisiones de Consejos».
 - Solicitud (profesores/coordinaciones): sin filtro en «Tipo de trámite»; el campo **Solicitud** es solo enunciado (sin listas ni tablas:
   `Html::sinTablasNiListas`, y la barra del editor no ofrece tablas ni listas); no existe el editor de «Documentos y/o antecedentes»: el acta

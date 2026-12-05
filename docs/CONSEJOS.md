@@ -124,8 +124,9 @@ búsqueda el caso se abre en modo consulta (`views/asunto_ver.php`). Si hay que 
 
 ## Acceso
 
-- **Gestionan** (únicas personas que ven «Consejos» y «Buscar en las actas»): el Subdirector Académico, su asistente (`SubdireccionFirma::esSubdirector/esAsistente`) y quien tenga
-  la concesión con vigencia `consejos.gestor` (`docs/CONCESIONES_DE_ACCESO.md`). Ver `ConsejosAccess::esGestor`.
+- **Gestionan** (únicas personas que ven «Consejos» y «Buscar en las actas»): Administración, el Subdirector Académico, su asistente (`SubdireccionFirma::esSubdirector/esAsistente`) y quien tenga
+  la concesión con vigencia `consejos.gestor` (`docs/CONCESIONES_DE_ACCESO.md`). Ver `ConsejosAccess::esGestor`. Los oficios de la Subdirección usan
+  `ConsejosAccess::esDeSubdireccion`, que no incluye a Administración.
 - **Profesores y coordinaciones** (y cualquier cuenta no alumna): solo «Presentar un asunto a los Consejos» y «Comisiones», con lo que les corresponde. Los archivos (`/consejos/archivo/{id}`)
   se sirven únicamente a gestores y a las personas mencionadas, y solo cuando la sesión de Gobierno terminó.
 - Los alumnos no entran al módulo (el manifiesto no los incluye).
