@@ -265,3 +265,19 @@ Reglas que no deben romperse:
   (`docs/VINCULACION_DE_CUENTAS.md`). Los enlaces los confirman administración, responsables de RR. HH. y el
   Subdirector Académico (este sin subir archivos ni cambiar correos). `CargaRrhh::enlazar`
   llama a `Identidad::vincularDatos`.
+
+### Reglas de seguridad que no deben romperse (2026-12-05)
+
+- Las contraseñas iniciales que alguna vez estuvieron en el repositorio no abren ninguna cuenta (`Auth::claveRetirada`).
+  Las altas desde `/alumnos` se crean con contraseña aleatoria: la persona define la suya con «¿Olvidaste tu contraseña?».
+  Nunca escribir contraseñas, ni de demostración, en código, documentos o semillas.
+- Cambiar la contraseña cierra las demás sesiones de esa cuenta (`huella` en `AccessControl::user` / `refresh`).
+- Toda consulta o acción sobre objetos de una persona (sitios y carpetas de Teams, llaves de acceso, suscripciones push)
+  filtra por el id de la cuenta en sesión, no por un dato que llegue en la petición.
+- Una dirección escrita por una persona a la que el servidor vaya a conectarse pasa por `App\Core\RedSegura`
+  (solo https hacia direcciones públicas, redirecciones revisadas y tamaño máximo).
+- Un enlace que verán otras personas se valida como `http(s)`; un valor dentro de JavaScript en un atributo va con
+  `e(json_encode(...))`, nunca `'<?= e() ?>'`.
+- Todo CSV con texto de personas escribe cada fila con `csv_fila()`.
+- Las filas de usuarios que viajan al HTML no llevan `password_hash`, `totp_secret` ni `outlook_ics_url`.
+- Los enlaces que se mandan por correo toman el dominio de la configuración, no de la cabecera `Host`.
