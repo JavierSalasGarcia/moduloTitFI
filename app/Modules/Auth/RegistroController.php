@@ -17,7 +17,7 @@ final class RegistroController extends Controller
     {
         $this->ready();
         header('Content-Type: application/json; charset=utf-8');
-        if (Auth::id() || AccessControl::limited('prof-nombre:' . ($_SERVER['REMOTE_ADDR'] ?? ''), 40, 3600)) {
+        if (Auth::id() || AccessControl::limited('prof-nombre:' . ($_SERVER['REMOTE_ADDR'] ?? ''), 300, 3600)) {
             echo json_encode(['coincide' => false]);
             return;
         }
@@ -27,7 +27,7 @@ final class RegistroController extends Controller
     public function crear(): void
     {
         $this->ready(); if (Auth::id()) redirigir('');
-        if (AccessControl::limited('registro:'.($_SERVER['REMOTE_ADDR']??''),5,3600)) { flash('error','Se alcanzó el límite de registros. Intenta más tarde.'); redirigir('registro'); }
+        if (AccessControl::limited('registro:'.($_SERVER['REMOTE_ADDR']??''),80,3600)) { flash('error','Se alcanzó el límite de registros. Intenta más tarde.'); redirigir('registro'); }
         $nombre=trim($this->post('nombre')); $email=Auth::normalizarCorreoInstitucional((string)($_POST['email']??''))??''; $password=(string)($_POST['clave']??''); $grado=mb_substr(trim((string)($_POST['grado']??'')),0,30)?:null; $genero=in_array(($_POST['genero']??''),['masculino','femenino','no_binario'],true)?$_POST['genero']:null;
         if ($nombre==='' || mb_strlen($nombre)>120 || strlen($email)>120 || !AccessControl::isUaemexEmail($email) || $genero===null || strlen($password)<10 || strlen($password)>72 || $password!==($_POST['confirmacion']??'')) {
             flash('error','Revisa tu nombre, correo UAEMEX y las contraseñas: se admite uaemex.mx y cualquiera de sus subdominios; las contraseñas deben coincidir y tener entre 10 y 72 caracteres.'); redirigir('registro');
@@ -122,9 +122,12 @@ final class RegistroController extends Controller
         Audit::record('activacion_cuenta',$ok?'correcto':'denegado');
         if (!$ok) { flash('error','Código incorrecto, vencido o sin intentos disponibles. Regístrate de nuevo para recibir otro.'); redirigir('registro/activar'); }
         unset($_SESSION['_activacion'],$_SESSION['_registro_email']);
-        AccessControl::reset(); Auth::iniciarSesion(AccessControl::user($id));
         try { AccessControl::internal(fn()=>\App\Core\Identidad::vincularDatos($id)); }
         catch (\Throwable $e) { error_log('Vinculación al activar: '.$e->getMessage()); }
+        // Con segundo factor ya configurado, el código de correo no basta: se entra por el inicio de sesión normal.
+        $conMfa=(bool)AccessControl::internal(fn()=>Database::valor('SELECT 1 FROM usuarios u WHERE u.id=? AND (u.totp_secret IS NOT NULL OR EXISTS (SELECT 1 FROM usuarios_biometria b WHERE b.usuario_id=u.id))',[$id]));
+        if ($conMfa) { flash('exito','Tu cuenta quedó activada. Entra con tu correo, tu contraseña y tu segundo factor.'); redirigir('login'); }
+        AccessControl::reset(); Auth::iniciarSesion(AccessControl::user($id));
         flash('exito','Tu cuenta quedó activada. Conservas tus datos, programas e historial; desde ahora entras con tu correo y tu contraseña.');
         redirigir('');
     }

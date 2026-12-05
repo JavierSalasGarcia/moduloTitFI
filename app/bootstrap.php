@@ -5,6 +5,7 @@
 declare(strict_types=1);
 
 define('APP_RAIZ', __DIR__);
+header_remove('X-Powered-By');
 
 // Hora local de la Facultad (los sellos de firma y fechas de la BD
 // deben coincidir; sin esto PHP usa UTC cuando php.ini no fija zona).

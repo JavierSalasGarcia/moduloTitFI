@@ -43,7 +43,7 @@ final class EgresadoController extends Controller
             redirigir('');
         }
         $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
-        if (AccessControl::limited('egresado:' . $ip, 5, 3600)) {
+        if (AccessControl::limited('egresado:' . $ip, 30, 3600)) {
             flash('error', 'Se alcanzó el límite de solicitudes desde esta conexión. Intenta más tarde.');
             redirigir('registro/egresado');
         }

@@ -95,13 +95,10 @@ def credenciales():
 
 def conectar():
     h, u, p = credenciales()
-    try:
-        f = ftplib.FTP_TLS(h, timeout=60)
-        f.login(u, p)
-        f.prot_p()
-    except Exception:
-        f = ftplib.FTP(h, timeout=60)
-        f.login(u, p)
+    # Solo FTP cifrado: si TLS falla se aborta, en lugar de mandar la contraseña en claro.
+    f = ftplib.FTP_TLS(h, timeout=60)
+    f.login(u, p)
+    f.prot_p()
     f.voidcmd("TYPE I")
     return f
 

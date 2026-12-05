@@ -190,7 +190,7 @@ final class AuthController extends Controller
     {
         $email = Auth::normalizarCorreoAcceso((string) ($_POST['email'] ?? '')) ?? '';
         $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
-        if (AccessControl::ready() && AccessControl::limited('reset-ip:' . $ip, 8, 3600)) {
+        if (AccessControl::ready() && AccessControl::limited('reset-ip:' . $ip, 60, 3600)) {
             $this->json(['exito' => false, 'error' => 'Se alcanzó el límite de solicitudes. Intenta más tarde.'], 429);
         }
         $u = $email !== '' ? \App\Core\Identidad::usuarioPorCorreo($email) : null;   // el correo vigente o uno anterior verificado
@@ -267,7 +267,7 @@ final class AuthController extends Controller
 
         // Correo sin cuenta: en lugar de pedir una contraseña que no existe (y que la persona acabe bloqueada
         // por intentos), se le envía al registro con su correo ya escrito. Con límite por IP contra enumeración.
-        if (AccessControl::ready() && !AccessControl::limited('login-correo:' . ($_SERVER['REMOTE_ADDR'] ?? ''), 60, 900)) {
+        if (AccessControl::ready() && !AccessControl::limited('login-correo:' . ($_SERVER['REMOTE_ADDR'] ?? ''), 400, 900)) {
             $sinCuenta = AccessControl::internal(fn (): bool => \App\Core\Identidad::usuarioPorCorreo($email) === null);
             if ($sinCuenta) {
                 unset($_SESSION['login_flujo']);
@@ -381,7 +381,8 @@ final class AuthController extends Controller
             $this->json(['exito' => false, 'error' => 'La solicitud expiró o la contraseña no es válida. Vuelve a empezar.'], 422);
         }
         $email = (string) ($flujo['email'] ?? '');
-        if (AccessControl::ready() && AccessControl::limited('login-clave:' . ($_SERVER['REMOTE_ADDR'] ?? '') . ':' . hash('sha256', $email), 10, 900)) {
+        if (AccessControl::ready() && (AccessControl::limited('login-clave:' . ($_SERVER['REMOTE_ADDR'] ?? '') . ':' . hash('sha256', $email), 10, 900)
+                || AccessControl::limited('login-clave-cuenta:' . hash('sha256', $email), 40, 3600))) {
             $this->json(['exito' => false, 'error' => 'Demasiados intentos. Espera unos minutos antes de volver a intentar.'], 429);
         }
         $u = \App\Core\Identidad::usuarioPorCorreo($email);

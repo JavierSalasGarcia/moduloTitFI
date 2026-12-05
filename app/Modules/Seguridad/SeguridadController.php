@@ -42,6 +42,7 @@ final class SeguridadController extends Controller
     public function registrarBiometria(): void
     {
         header('Content-Type: application/json');
+        $this->exigirIngresoReciente();
         $u = Auth::usuario();
         
         $data = json_decode(file_get_contents('php://input'), true) ?? $_POST;
@@ -72,9 +73,18 @@ final class SeguridadController extends Controller
         exit;
     }
 
+    private function exigirIngresoReciente(): void
+    {
+        if (!Auth::recienAutenticado()) {
+            echo json_encode(['exito' => false, 'error' => 'Por seguridad, cierra sesión y vuelve a entrar antes de cambiar tu segundo factor.']);
+            exit;
+        }
+    }
+
     public function eliminarBiometria(): void
     {
         header('Content-Type: application/json');
+        $this->exigirIngresoReciente();
         $u = Auth::usuario();
         $id = (int)($_POST['id'] ?? 0);
         
@@ -110,6 +120,7 @@ final class SeguridadController extends Controller
     public function totpVincular(): void
     {
         header('Content-Type: application/json');
+        $this->exigirIngresoReciente();
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
@@ -147,6 +158,7 @@ final class SeguridadController extends Controller
     public function totpDesvincular(): void
     {
         header('Content-Type: application/json');
+        $this->exigirIngresoReciente();
         $u = Auth::usuario();
 
         try {

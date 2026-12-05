@@ -69,3 +69,8 @@ node_modules/
 
 # Material de contexto con datos personales (actas y oficios)
 /consejos/
+
+# Material de trabajo con datos de personas
+/correos_outlook/
+/formulariosPosgrado/
+/integrar/

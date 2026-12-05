@@ -106,6 +106,7 @@ final class Auth
             session_regenerate_id(true);
             $_SESSION['usuario'] = $u;
             $_SESSION['_ultima_actividad'] = time();
+            $_SESSION['_autenticado_en'] = time();
             Audit::record('inicio_sesion','correcto','Contraseña');
             return true;
         }
@@ -137,7 +138,14 @@ final class Auth
         } else {
             unset($_SESSION['_sesion_persistente_hasta']);
         }
+        $_SESSION['_autenticado_en'] = time();
         Audit::record('inicio_sesion','correcto','Acceso verificado por el método de autenticación');
+    }
+
+    /** ¿La persona se identificó en los últimos minutos? Requisito para cambiar su segundo factor. */
+    public static function recienAutenticado(int $segundos = 1800): bool
+    {
+        return time() - (int) ($_SESSION['_autenticado_en'] ?? 0) <= $segundos;
     }
 
     /** Expira sesiones autenticadas inactivas para reducir secuestros persistentes. */

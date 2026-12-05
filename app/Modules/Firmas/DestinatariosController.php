@@ -10,7 +10,7 @@ final class DestinatariosController extends Controller
         $q=mb_substr(trim((string)($_GET['q']??'')),0,160);
         $this->vista('destinatarios',['titulo'=>'Grupos de destinatarios','grupos'=>Groups::visible($q),'q'=>$q,'listo'=>Groups::ready()]);
     }
-    public function activar(): void { Groups::install(); flash('exito','Grupos de destinatarios activados.'); redirigir('grupos-destinatarios'); }
+    public function activar(): void { if(!Auth::tieneRol('admin')) Groups::denied(); Groups::install(); flash('exito','Grupos de destinatarios activados.'); redirigir('grupos-destinatarios'); }
     public function nuevo(): void
     {
         if(!Groups::ready()) redirigir('grupos-destinatarios');
