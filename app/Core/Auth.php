@@ -64,10 +64,19 @@ final class Auth
         }
     }
 
+    /**
+     * Contraseñas iniciales que estuvieron escritas en el repositorio público: ya no abren ninguna cuenta,
+     * aunque su hash siga guardado. La persona define una nueva con «¿Olvidaste tu contraseña?».
+     */
+    public static function claveRetirada(string $clave): bool
+    {
+        return in_array(strtolower(trim($clave)), ['fi2026'], true);
+    }
+
     public static function intentar(string $email, string $clave): bool
     {
         $email = self::normalizarCorreoInstitucional($email) ?? '';
-        if ($email === '') {
+        if ($email === '' || self::claveRetirada($clave)) {
             return false;
         }
         $u = Database::una(

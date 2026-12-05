@@ -111,8 +111,7 @@ El procedimiento de staging y promoción está documentado en
 `.\tools\deploy_test_clone.ps1`.
 
 **Cuentas demo**: ver `demo.txt` en la raíz del proyecto (no se muestran en el login
-ni deben subirse a la carpeta pública). Cuenta rápida de alumno:
-`alumno.prueba@uaemex.mx` / `fi2026`.
+ni deben subirse a la carpeta pública). Las contraseñas de las cuentas demo no se escriben en el repositorio.
 
 ## Flujos clave
 

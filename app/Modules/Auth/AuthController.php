@@ -381,7 +381,7 @@ final class AuthController extends Controller
             $this->json(['exito' => false, 'error' => 'Demasiados intentos. Espera unos minutos antes de volver a intentar.'], 429);
         }
         $u = \App\Core\Identidad::usuarioPorCorreo($email);
-        if (!$u || !password_verify($clave, $u['password_hash'])) {
+        if (!$u || Auth::claveRetirada($clave) || !password_verify($clave, $u['password_hash'])) {
             $this->json(['exito' => false, 'error' => 'El correo o la contraseña son incorrectos.'], 403);
         }
 

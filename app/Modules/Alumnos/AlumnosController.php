@@ -14,9 +14,6 @@ use App\Core\Database;
  */
 final class AlumnosController extends Controller
 {
-    /** Hash de la contraseña inicial "fi2026" para altas de demo. */
-    private const HASH_INICIAL = '$2y$10$RoWEsK0CZFDyyMZqOBCBIOX2h9RCHePcTaFifTWP/Y3Q3W2iD7.4y';
-
     public function index(): void
     {
         $programas = Database::todas(
@@ -78,9 +75,10 @@ final class AlumnosController extends Controller
         Database::ejecutar(
             "INSERT INTO usuarios (nombre, email, password_hash, departamento_id, programa_id, rol)
              VALUES (?, ?, ?, ?, ?, 'alumno')",
-            [$nombre, $email, self::HASH_INICIAL, $programa['depto_id'], $programa['id']]
+            // Sin contraseña conocida por nadie: el alumno define la suya con el código que llega a su correo.
+            [$nombre, $email, password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT), $programa['depto_id'], $programa['id']]
         );
-        flash('exito', "Alumno registrado en {$programa['siglas']} (contraseña inicial: fi2026).");
+        flash('exito', "Alumno registrado en {$programa['siglas']}. Para entrar define su contraseña en «¿Olvidaste tu contraseña?».");
         redirigir('alumnos?programa=' . $programa['siglas']);
     }
 }
