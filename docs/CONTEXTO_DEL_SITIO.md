@@ -288,3 +288,7 @@ Reglas que no deben romperse:
 - Los enlaces que se mandan por correo toman el dominio de la configuración, no de la cabecera `Host`.
 - Una sesión solo vale en la instalación que la creó (marca `_instalacion` en `app/bootstrap.php`): las copias del sitio
   en el mismo servidor comparten la carpeta de sesiones. No quitarla.
+- Sin correo verificado no se consulta el directorio de personas (lista de rutas en `app/Core/Router.php`): al agregar
+  una pantalla o búsqueda que liste personas, incluirla.
+- Registrar o quitar el segundo factor exige haber entrado en los últimos 30 minutos (`Auth::recienAutenticado`).
+- Los topes por IP son amplios porque el campus sale por pocas direcciones; el tope fino va por cuenta o por correo.
