@@ -56,6 +56,8 @@ Bash/Python se **pierden las barras invertidas** (`\App\…`, `\b`, `\1`): escri
 - Uno solo para todo el sitio: el integral de la UAEMEX (número 05, aprobado el 16 de abril de 2026), en
   `public/assets/docs/aviso-de-privacidad.pdf`. Lo enlazan la entrada, el menú, formularios, concursos y
   `titulacion/licenciatura/blanco/privacidad`. Para actualizarlo se reemplaza ese archivo.
+- `/acerca` (pública; menú y entrada): quién crea y opera Traza FI, su trámite de uso oficial y el correo para incidencias
+  y mejoras (el remitente `correo.remitente`). Va aparte del aviso oficial.
 
 **Verificación del correo** (`AccessControl`, migración 078)
 - Cuenta sin verificar (fila en `cuenta_verificacion` con `verificado_en` vacío): solo consulta; todo POST y toda escritura SQL se rechazan.

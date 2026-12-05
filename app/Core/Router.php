@@ -104,7 +104,7 @@ final class Router
                     exit('Sesión expirada. Regresa y vuelve a intentarlo.');
                 }
                 // Pasado el plazo sin verificar el correo no se entra al sitio: solo se puede verificar o salir.
-                if (AccessControl::vencida() && !in_array($ruta, ['/cuenta/verificar', '/cuenta/reenviar', '/logout'], true)) {
+                if (AccessControl::vencida() && !in_array($ruta, ['/cuenta/verificar', '/cuenta/reenviar', '/logout', '/acerca'], true)) {
                     Audit::record($r['modulo'].'::acceso','denegado','Correo sin verificar: plazo vencido');
                     redirigir('cuenta/verificar');
                 }

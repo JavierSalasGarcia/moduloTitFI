@@ -9,6 +9,17 @@ use App\Core\Database;
 
 final class PortalController extends Controller
 {
+    /** Quién crea y opera la plataforma y a dónde reportar incidencias. Se ve con o sin sesión. */
+    public function acerca(): void
+    {
+        $conSesion = (bool) \App\Core\Auth::usuario() && !\App\Core\AccessControl::vencida();
+        $this->vista('acerca', [
+            'titulo'    => 'Acerca de Traza FI',
+            'conSesion' => $conSesion,
+            'correo'    => (string) \App\Core\App::config('correo.remitente', '') ?: 'contacto@fingenieria.mx',
+        ], $conSesion ? 'app' : 'auth');
+    }
+
     public function index(): void
     {
         $this->renderizar(trim((string) ($_GET['q'] ?? '')));

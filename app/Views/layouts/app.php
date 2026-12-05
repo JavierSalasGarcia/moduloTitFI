@@ -244,6 +244,7 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
       </ul>
       <div class="menu-pie" style="padding: 15px; display: flex; flex-direction: column; gap: 4px;">
         <span class="texto-secundario"><?= e($usuario['departamento']) ?></span>
+        <a href="<?= url('acerca') ?>" style="font-size: 11px; color: var(--gris-400); text-decoration: underline;">Acerca de Traza FI</a>
         <a href="<?= url('assets/docs/aviso-de-privacidad.pdf') ?>" target="_blank" rel="noopener" style="font-size: 11px; color: var(--gris-400); text-decoration: underline;">Aviso de Privacidad Integral</a>
       </div>
     </nav>

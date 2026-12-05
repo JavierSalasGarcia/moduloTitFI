@@ -100,7 +100,7 @@
       <summary>Aviso sobre datos biométricos</summary>
       <p>Traza FI no recibe ni almacena imágenes de huellas o rostros. Windows Hello, Touch ID, Face ID o el bloqueo del dispositivo verifican tu identidad localmente y entregan únicamente una firma criptográfica.</p>
     </details>
-    <p style="margin-top:10px;font-size:11px"><a href="<?= url('assets/docs/aviso-de-privacidad.pdf') ?>" target="_blank" rel="noopener">Aviso de Privacidad Integral (UAEMEX)</a></p>
+    <p style="margin-top:10px;font-size:11px"><a href="<?= url('assets/docs/aviso-de-privacidad.pdf') ?>" target="_blank" rel="noopener">Aviso de Privacidad Integral (UAEMEX)</a> · <a href="<?= url('acerca') ?>">Acerca de Traza FI</a></p>
   </div>
 </div>
 
