@@ -109,7 +109,7 @@ final class Router
                     redirigir('cuenta/verificar');
                 }
                 // Sin correo verificado no se consulta el directorio: un correo inventado no debe dar nombres ni correos de nadie.
-                if (AccessControl::pending() && preg_match('#^/(tickets/nuevo|teams|grupos-destinatarios|firmas/nuevo|reuniones(?!/(invitacion|historial)/)|ajustes)(/|$)|/(personas|profesores|buscar-profesores|destinatarios)$#D', $ruta)) {
+                if (AccessControl::pending() && preg_match('#^/(tickets/nuevo|teams|grupos-destinatarios|firmas/nuevo|reuniones(?!/(invitacion|historial)/)|ajustes|ca_dsyc)(/|$)|/(personas|profesores|buscar-profesores|destinatarios)$#D', $ruta)) {
                     Audit::record($r['modulo'].'::acceso','denegado','Correo sin verificar: directorio de personas');
                     flash('alerta', 'Verifica tu correo para usar esta sección.');
                     redirigir('cuenta/verificar');

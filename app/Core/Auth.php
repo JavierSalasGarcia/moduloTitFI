@@ -299,7 +299,8 @@ final class Auth
     /** Destinos internos que pueden retomarse tras iniciar sesión (folios de la fila, revisión de protocolos y QR de asistencia). */
     private static function destinoPermitido(string $ruta): bool
     {
-        return (bool) preg_match('#^fila/[a-z0-9_-]{2,30}/reg\.php\?[A-Z][A-Z0-9]{1,5}-[A-Z2-9-]{30,40}$#', $ruta)
+        return $ruta === 'ca_dsyc'
+            || (bool) preg_match('#^fila/[a-z0-9_-]{2,30}/reg\.php\?[A-Z][A-Z0-9]{1,5}-[A-Z2-9-]{30,40}$#', $ruta)
             || (bool) preg_match('#^titulacion/revision/t/[A-Za-z0-9_-]{40,50}$#', $ruta)
             || (bool) preg_match('#^eventos/\d{1,9}/asistir/[a-f0-9]{32}$#', $ruta)
             || (bool) preg_match('#^f/[a-z0-9-]{3,80}$#', $ruta)

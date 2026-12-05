@@ -20,8 +20,9 @@ RewriteRule ^fila/publico(?:/.*)?$ index.php [L,QSA]
 # las mismas protecciones dentro de /pruebas/.
 RewriteRule ^pruebas(?:/.*)?$ - [L]
 
-# Sitio estatico independiente (visor CA-DSyC): se sirve tal cual, sin pasar por la app.
-RewriteRule ^ca_dsyc(?:/.*)?$ - [L]
+# Visor CA-DSyC: solo con sesion, asi que pasa por la aplicacion. Directo se atienden unicamente los
+# ejecutores temporales de tools/subir/subir.py (nombre aleatorio y testigo).
+RewriteRule ^ca_dsyc/_x_[a-f0-9]{16}\.php$ - [L]
 
 # Solo esta carpeta contiene archivos que pueden entregarse directamente.
 RewriteRule ^assets/(.+)$ public/assets/$1 [L]

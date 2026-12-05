@@ -294,3 +294,5 @@ Reglas que no deben romperse:
 - Los topes por IP son amplios porque el campus sale por pocas direcciones; el tope fino va por cuenta o por correo.
 - Los topes de contraseña cuentan solo fallos; un dispositivo donde la cuenta ya entró tiene tope propio
   (`App\Core\DispositivoConocido`, no inicia sesión ni omite factores): así nadie bloquea la cuenta de otra persona.
+- `ca_dsyc/` (visor estático, no versionado) se entrega solo con sesión y correo verificado, por `Portal/VisorCaController`;
+  el `.htaccess` raíz deja pasar directo únicamente los ejecutores `_x_*.php` de `subir.py`.
