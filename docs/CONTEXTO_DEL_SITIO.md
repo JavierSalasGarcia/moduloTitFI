@@ -286,3 +286,5 @@ Reglas que no deben romperse:
 - Todo CSV con texto de personas escribe cada fila con `csv_fila()`.
 - Las filas de usuarios que viajan al HTML no llevan `password_hash`, `totp_secret` ni `outlook_ics_url`.
 - Los enlaces que se mandan por correo toman el dominio de la configuración, no de la cabecera `Host`.
+- Una sesión solo vale en la instalación que la creó (marca `_instalacion` en `app/bootstrap.php`): las copias del sitio
+  en el mismo servidor comparten la carpeta de sesiones. No quitarla.
