@@ -134,6 +134,12 @@ final class AccessControl
         }
         $_SESSION['usuario']=$u;
     }
+    /** Devuelve un intento contado por limited(): para topes que solo deben acumular los fallos. */
+    public static function devolver(string $purpose,int $seconds): void
+    {
+        $key=hash('sha256',$purpose); $window=(int)floor(time()/$seconds);
+        self::internal(fn()=>Database::ejecutar('UPDATE acceso_limites SET cantidad=cantidad-1 WHERE clave=? AND ventana=? AND cantidad>0',[$key,$window]));
+    }
     public static function limited(string $purpose,int $limit,int $seconds): bool
     {
         $key=hash('sha256',$purpose); $window=(int)floor(time()/$seconds);

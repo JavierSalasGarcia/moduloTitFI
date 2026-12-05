@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Auth;
 
-use App\Core\{AccessControl, App, Auth, Controller, Database, Totp, WebAuthn};
+use App\Core\{AccessControl, App, Auth, Controller, Database, DispositivoConocido, Totp, WebAuthn};
 
 final class AuthController extends Controller
 {
@@ -238,6 +238,7 @@ final class AuthController extends Controller
         }
         Database::ejecutar('UPDATE usuarios SET password_hash = ?, permite_contrasena = 1, logins_contrasena_restantes = 20 WHERE id = ?', [password_hash($clave, PASSWORD_DEFAULT), $id]);
         unset($_SESSION['restablecer_autorizado'], $_SESSION['restablecer_autorizado_en'], $_SESSION['restablecer_email']);
+        DispositivoConocido::recordar($id);   // demostró tener el buzón: no lo frena el tope de la cuenta
         $this->json(['exito' => true]);
     }
 
@@ -381,13 +382,29 @@ final class AuthController extends Controller
             $this->json(['exito' => false, 'error' => 'La solicitud expiró o la contraseña no es válida. Vuelve a empezar.'], 422);
         }
         $email = (string) ($flujo['email'] ?? '');
-        if (AccessControl::ready() && (AccessControl::limited('login-clave:' . ($_SERVER['REMOTE_ADDR'] ?? '') . ':' . hash('sha256', $email), 10, 900)
-                || AccessControl::limited('login-clave-cuenta:' . hash('sha256', $email), 40, 3600))) {
-            $this->json(['exito' => false, 'error' => 'Demasiados intentos. Espera unos minutos antes de volver a intentar.'], 429);
-        }
         $u = \App\Core\Identidad::usuarioPorCorreo($email);
+        // Topes de intentos. Un dispositivo donde la cuenta ya entró tiene su propio tope, para que nadie pueda bloquear
+        // al dueño probando contraseñas; los demás comparten el tope por IP+correo y el de la cuenta.
+        $dispositivo = $u ? DispositivoConocido::identificar((int) $u['id'], (string) $u['password_hash']) : null;
+        $topes = $dispositivo !== null
+            ? [['login-clave-dispositivo:' . $dispositivo, 10, 900]]
+            : [['login-clave:' . ($_SERVER['REMOTE_ADDR'] ?? '') . ':' . hash('sha256', $email), 10, 900],
+               ['login-clave-cuenta:' . hash('sha256', $email), 40, 3600]];
+        if (AccessControl::ready()) {
+            foreach ($topes as [$motivo, $maximo, $segundos]) {
+                if (AccessControl::limited($motivo, $maximo, $segundos)) {
+                    $this->json(['exito' => false, 'error' => 'Demasiados intentos. Espera unos minutos o usa «¿Olvidaste tu contraseña?».'], 429);
+                }
+            }
+        }
         if (!$u || Auth::claveRetirada($clave) || !password_verify($clave, $u['password_hash'])) {
             $this->json(['exito' => false, 'error' => 'El correo o la contraseña son incorrectos.'], 403);
+        }
+        if (AccessControl::ready()) {
+            // Solo cuentan los fallos.
+            foreach ($topes as [$motivo, , $segundos]) {
+                AccessControl::devolver($motivo, $segundos);
+            }
         }
 
         $tienePasskey = (bool) Database::valor('SELECT COUNT(*) FROM usuarios_biometria WHERE usuario_id = ?', [$u['id']]);

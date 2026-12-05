@@ -139,6 +139,7 @@ final class Auth
             unset($_SESSION['_sesion_persistente_hasta']);
         }
         $_SESSION['_autenticado_en'] = time();
+        DispositivoConocido::recordar((int) $u['id']);
         Audit::record('inicio_sesion','correcto','Acceso verificado por el método de autenticación');
     }
 

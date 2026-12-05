@@ -292,3 +292,5 @@ Reglas que no deben romperse:
   una pantalla o búsqueda que liste personas, incluirla.
 - Registrar o quitar el segundo factor exige haber entrado en los últimos 30 minutos (`Auth::recienAutenticado`).
 - Los topes por IP son amplios porque el campus sale por pocas direcciones; el tope fino va por cuenta o por correo.
+- Los topes de contraseña cuentan solo fallos; un dispositivo donde la cuenta ya entró tiene tope propio
+  (`App\Core\DispositivoConocido`, no inicia sesión ni omite factores): así nadie bloquea la cuenta de otra persona.
