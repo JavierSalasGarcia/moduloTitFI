@@ -57,6 +57,6 @@ Hace lo mismo que `desplegar.sh`, pero por FTP, y solo requiere Python 3.9+. El 
 
 ## Pendiente de decidir (no se borró)
 
-- En el servidor: `pruebas/` (58 MB, clon de pruebas), `graphify-out/` (12 MB, no lo usa el sitio), `Plan/`, `docs/`,
+- En el servidor (`pruebas/` se borró el 2026-12-05): `graphify-out/` (12 MB, no lo usa el sitio), `Plan/`, `docs/`,
   `tools/` y `api-1.json` (archivo de credenciales en la raíz; no se sirve por web, pero no debería estar ahí).
 - En el repositorio: 20 manifiestos `tools/*-deploy-files.json` y los `tools/deploy_*.ps1` por FTP, que este flujo reemplaza.
