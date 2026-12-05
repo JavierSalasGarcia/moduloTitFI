@@ -266,6 +266,11 @@ Reglas que no deben romperse:
   Subdirector Académico (este sin subir archivos ni cambiar correos). `CargaRrhh::enlazar`
   llama a `Identidad::vincularDatos`.
 
+### Identidad gráfica (2026-12-05)
+
+- Tres recursos y nada más: flor rectora como marca de agua tenue (acceso, páginas públicas e inicio), filete verde/oro (tarjeta de acceso, barra superior y pie) y pie con las tres marcas (`app/Views/identidad_pie.php`, incluido por los tres layouts).
+- El logo de Traza FI no se sustituye; las marcas institucionales no se recolorean. Imágenes en `public/assets/img/identidad/`, estilos en el bloque «Identidad gráfica institucional» de `app.css`. No se imprimen.
+
 ### Reglas de seguridad que no deben romperse (2026-12-05)
 
 - Las contraseñas iniciales que alguna vez estuvieron en el repositorio no abren ninguna cuenta (`Auth::claveRetirada`).

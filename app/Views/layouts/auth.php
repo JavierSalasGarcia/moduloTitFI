@@ -11,6 +11,7 @@
 </head>
 <body class="cuerpo-auth">
   <?= $contenido ?>
+  <?php require dirname(__DIR__) . '/identidad_pie.php'; ?>
   <script src="<?= url('assets/js/ux.js?v=' . filemtime(dirname(__DIR__, 3) . '/public/assets/js/ux.js')) ?>"></script>
 </body>
 </html>

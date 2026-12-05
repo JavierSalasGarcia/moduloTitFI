@@ -1190,3 +1190,59 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--verde-700);
 .tabla tbody tr.reunion-inactiva td { background: var(--gris-100); color: var(--gris-600); }
 .tabla tbody tr.reunion-inactiva a { color: inherit; }
 .tabla tbody tr.reunion-inactiva .chip { opacity: .75; }
+
+/* ---------------- Identidad gráfica institucional ----------------
+   Tres recursos, sin más: flor rectora como marca de agua, filete verde/oro y un pie con las marcas. */
+:root { --id-verde: #5B7C68; --id-oro: #A8935A; --id-flor: url('../img/identidad/flor.png'); }
+
+.identidad { width: 100%; margin: 40px auto 0; position: relative; z-index: 1; }
+.identidad-filete {
+  height: 30px;
+  background:
+    url('../img/identidad/filete-flor.png') center top / auto 30px no-repeat,
+    linear-gradient(90deg, transparent, var(--id-verde) 18%, var(--id-verde) 50%, var(--id-oro) 50%, var(--id-oro) 82%, transparent) center top / 100% 1px no-repeat;
+}
+.identidad-marcas {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 14px 40px; margin: 12px 0 0; padding: 0; list-style: none;
+}
+.identidad-marcas img { display: block; width: auto; opacity: .88; }
+.identidad-marcas .marca-uaemex { height: 60px; }
+.identidad-marcas .marca-fi { height: 50px; }
+.identidad-marcas .marca-360 { height: 56px; }
+
+/* Acceso y páginas públicas */
+.cuerpo-auth { position: relative; isolation: isolate; overflow-x: hidden; }
+.cuerpo-auth::before, .cuerpo-publico::before, body.portal-minimal::before {
+  content: ''; position: fixed; z-index: -1; pointer-events: none;
+  width: min(72vw, 620px); aspect-ratio: 752 / 654;
+  right: calc(min(72vw, 620px) / -4); bottom: calc(min(72vw, 620px) / -6);
+  background: var(--id-flor) center / contain no-repeat; opacity: .08;
+}
+.cuerpo-auth .identidad { max-width: 560px; }
+.auth-tarjeta { position: relative; border-top: 0; overflow: hidden; }
+.auth-tarjeta::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 3px;
+  background: linear-gradient(90deg, var(--id-verde) 50%, var(--id-oro) 50%);
+}
+.cuerpo-publico { isolation: isolate; }
+.cuerpo-publico .identidad { max-width: 760px; padding: 0 16px 28px; }
+
+/* Aplicación: filete bajo la barra superior, flor solo en el inicio y pie al final del contenido */
+.ux-app .barra-superior { border-bottom: 2px solid transparent; border-image: linear-gradient(90deg, var(--id-verde) 50%, var(--id-oro) 50%) 1; }
+body.portal-minimal { isolation: isolate; }
+body.portal-minimal::before { opacity: .06; }
+.contenido .identidad { margin-top: 56px; max-width: 720px; }
+.contenido .identidad-marcas { gap: 12px 32px; }
+.contenido .identidad-marcas img { opacity: .75; }
+.contenido .identidad-marcas .marca-uaemex { height: 48px; }
+.contenido .identidad-marcas .marca-fi { height: 40px; }
+.contenido .identidad-marcas .marca-360 { height: 46px; }
+
+@media (max-width: 480px) {
+  .identidad-marcas { gap: 12px 20px; }
+  .identidad-marcas .marca-uaemex, .contenido .identidad-marcas .marca-uaemex { height: 46px; }
+  .identidad-marcas .marca-fi, .contenido .identidad-marcas .marca-fi { height: 38px; }
+  .identidad-marcas .marca-360, .contenido .identidad-marcas .marca-360 { height: 44px; }
+}
+@media print { .identidad, .cuerpo-auth::before, .cuerpo-publico::before, body.portal-minimal::before { display: none !important; } }

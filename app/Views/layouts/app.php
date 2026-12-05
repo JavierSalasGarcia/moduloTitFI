@@ -278,6 +278,7 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
         <h1><?= e($h1Texto) ?></h1>
       <?php endif; ?>
       <?= empty($portalMinimal) && isset($h1Texto) ? \App\Core\Titulos::quitarRepetido((string) $contenido, (string) $h1Texto) : $contenido ?>
+      <?php require dirname(__DIR__) . '/identidad_pie.php'; ?>
     </main>
   </div>
   <script>window.fiUploadRules = <?= json_encode(['maxMb'=>(float)\App\Core\App::config('archivos.max_bytes',10485760)/1048576, 'extensions'=>\App\Core\App::config('archivos.ext_permitidas',[])], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;</script>

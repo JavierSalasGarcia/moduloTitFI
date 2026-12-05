@@ -14,7 +14,7 @@ $flash = flash_leer();
   <link rel="stylesheet" href="<?= url('assets/css/ux.css?v=' . filemtime(dirname(__DIR__, 3) . '/public/assets/css/ux.css')) ?>">
 <?php require __DIR__ . '/_pwa.php'; ?>
 </head>
-<body class="ux-app" style="display:block">
+<body class="ux-app cuerpo-publico" style="display:block">
   <header class="barra-superior" style="position:static">
     <span class="logo-barra" style="background:url('<?= url('assets/img/logo.png') ?>') no-repeat center center;background-size:cover;border-radius:50%;font-size:0;width:44px;height:44px;display:inline-block">Traza FI</span>
     <span class="marca"><strong>Traza FI</strong> <span class="marca-desc">Facultad de Ingeniería · UAEMEX · <?= e($seccion ?? 'Titulación') ?></span></span>
@@ -23,5 +23,6 @@ $flash = flash_leer();
     <?php if ($flash): ?><p role="status" class="flash flash-<?= e($flash['tipo']) ?>"><?= e($flash['mensaje']) ?></p><?php endif; ?>
     <?= $contenido ?>
   </main>
+  <?php require dirname(__DIR__) . '/identidad_pie.php'; ?>
 </body>
 </html>
