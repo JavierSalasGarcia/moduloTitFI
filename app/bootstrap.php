@@ -37,3 +37,14 @@ session_start([
     'cookie_samesite' => 'Lax',
     'cookie_path' => $sessionBase !== '' ? $sessionBase . '/' : '/',
 ]);
+// Otras copias del sitio en el mismo servidor comparten la carpeta de sesiones:
+// una sesión solo vale en la instalación que la creó.
+$marcaInstalacion = hash('sha256', 'instalacion|' . APP_RAIZ);
+if (($_SESSION['_instalacion'] ?? '') !== $marcaInstalacion) {
+    if ($_SESSION !== []) {
+        $_SESSION = [];
+        session_regenerate_id(true);
+    }
+    $_SESSION['_instalacion'] = $marcaInstalacion;
+}
+unset($marcaInstalacion);
