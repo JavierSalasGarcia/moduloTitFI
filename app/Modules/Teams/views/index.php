@@ -14,42 +14,24 @@ foreach ($sitios as $s) {
 ?>
 <div class="tarjeta">
   <div class="tarjeta-cuerpo">
-    <!-- Selector de cuenta activa Microsoft Teams -->
-    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radio); padding: 12px 18px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <span style="font-size: 18px;">🔄</span>
-        <strong style="color: #334155; font-size: 13.5px;">Cuenta Activa de Microsoft Teams:</strong>
-        <select id="selector-cuenta-teams" onchange="cambiarCuentaTeams(this.value)" style="padding: 6px 12px; border-radius: 4px; border: 1px solid #cbd5e1; cursor: pointer; background: #fff; font-weight: 500; font-size: 13px; color: #1e293b;">
-          <?php foreach ($cuentas as $cuenta): ?>
-            <option value="<?= e($cuenta['microsoft_email']) ?>" <?= $activeEmail === $cuenta['microsoft_email'] ? 'selected' : '' ?>>
-              <?= e($cuenta['microsoft_email']) ?> (<?= str_contains((string)($cuenta['microsoft_email'] ?? ''), 'investigacion') ? 'Coordinación' : 'Personal/Profesor' ?>)
-            </option>
-          <?php endforeach; ?>
-        </select>
-        
-        <?php if ($activeEmail !== \App\Core\Auth::usuario()['email']): ?>
-          <button type="button" class="btn btn-mini btn-peligro" onclick="desvincularCuentaTeams(<?= e(json_encode((string) $activeEmail)) ?>)" style="padding: 4px 8px; font-size: 11px; margin-left: 5px;">Desvincular Cuenta</button>
-        <?php endif; ?>
-      </div>
-      <button type="button" class="btn btn-mini" onclick="vincularNuevaCuentaTeams()" style="border-color: #0f6cbd; color: #0f6cbd; font-weight: 600;">+ Vincular otra cuenta</button>
+    <?php if (count($cuentas) > 1): ?>
+    <!-- Selector discreto: solo con varias cuentas vinculadas -->
+    <div class="selector-cuenta-discreto">
+      <label for="selector-cuenta-teams">Cuenta:</label>
+      <select id="selector-cuenta-teams" onchange="cambiarCuentaTeams(this.value)">
+        <?php foreach ($cuentas as $cuenta): ?>
+          <option value="<?= e($cuenta['microsoft_email']) ?>" <?= $activeEmail === $cuenta['microsoft_email'] ? 'selected' : '' ?>>
+            <?= e($cuenta['microsoft_email']) ?> (<?= str_contains((string)($cuenta['microsoft_email'] ?? ''), 'investigacion') ? 'Coordinación' : 'Personal/Profesor' ?>)
+          </option>
+        <?php endforeach; ?>
+      </select>
+      <?php if ($activeEmail !== \App\Core\Auth::usuario()['email']): ?>
+        <button type="button" class="btn-enlace-discreto" onclick="desvincularCuentaTeams(<?= e(json_encode((string) $activeEmail)) ?>)">Desvincular</button>
+      <?php endif; ?>
     </div>
+    <?php endif; ?>
 
-    <p class="texto-secundario">
-      Busca rápidamente entre tus carpetas de Teams usando palabras clave de sus descripciones, o navega en forma de árbol por cada grupo registrado. 
-      Toca una carpeta para abrirla en Teams. Usa «Detalles» para consultar su descripción.
-    </p>
-
-    <details class="ayuda-uso" style="margin-top: 12px; background: var(--verde-050); border-radius: var(--radio); padding: 8px 12px;">
-      <summary>¿Cómo funciona? Instrucciones paso a paso</summary>
-      <ol>
-        <li><strong>Registra un grupo:</strong> toca «+» en «Explorador de Grupos y Carpetas», escribe un nombre y pega el enlace base de la sección «Documentos» de tu equipo en Teams (en Teams: Archivos → «Abrir en SharePoint» y copia la dirección).</li>
-        <li><strong>Agrega carpetas:</strong> toca el engrane del grupo. En computadora usa «Seleccionar Carpeta Sincronizada»; en el celular pega el enlace de la carpeta (en Teams: carpeta → «⋯» → «Copiar vínculo») con una descripción breve.</li>
-        <li><strong>Describe cada carpeta:</strong> una buena descripción permite encontrarla después con palabras clave.</li>
-        <li><strong>Encuentra y abre:</strong> escribe en el buscador o toca ▸ junto al grupo para ver el árbol. Toca el nombre de la carpeta para abrirla en Teams, o «Detalles» para ver la descripción, copiarla para compartir o crear una tarea.</li>
-      </ol>
-    </details>
-
-    <div class="buscador-grande" style="margin: 20px 0; display: flex; gap: 8px;">
+    <div class="buscador-grande" style="margin: 0 0 12px; display: flex; gap: 8px;">
       <input type="text" id="buscar-input" placeholder="Comienza a escribir para buscar por descripción, carpeta o sitio de Teams..." style="flex: 1; padding: 10px; border: 1px solid var(--gris-100); border-radius: var(--radio); font-size: 14px;">
       <button onclick="limpiarBuscador()" class="btn" style="border: 1px solid var(--gris-100); display: inline-flex; align-items: center;">Limpiar</button>
     </div>
@@ -68,9 +50,6 @@ foreach ($sitios as $s) {
       <h2 style="margin: 0; font-size: 16px; color: var(--verde-900); display: flex; align-items: center; gap: 6px;">
         <?= icono('portafolio', 18) ?> Explorador de Grupos y Carpetas
       </h2>
-      <button id="btn-agregar-sitio-toggle" onclick="toggleFormularioSitio()" class="btn btn-mini btn-primario" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; font-weight: bold;" title="Agregar Sitio">
-        <?= icono('mas', 14) ?>
-      </button>
     </header>
     <div class="tarjeta-cuerpo" style="padding: 16px;">
       <?php if (empty($sitios)): ?>
@@ -114,8 +93,21 @@ foreach ($sitios as $s) {
     </div>
   </section>
 
+</div>
+
+<!-- Al final: agregar más carpetas y cuentas -->
+<section class="tarjeta" id="seccion-agregar" style="margin-top: 20px; background: var(--blanco); border-radius: var(--radio); box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+  <header class="tarjeta-cabecera" style="padding: 16px; border-bottom: 1px solid var(--gris-100);">
+    <h2 style="margin: 0; font-size: 16px; color: var(--verde-900); display: flex; align-items: center; gap: 6px;"><?= icono('mas', 18) ?> Agregar más</h2>
+  </header>
+  <div class="tarjeta-cuerpo" style="padding: 16px; display: grid; gap: 14px;">
+    <div class="acciones-agregar">
+      <button type="button" class="btn btn-primario" onclick="toggleFormularioSitio()" id="btn-registrar-sitio">+ Registrar grupo o sitio</button>
+      <button type="button" class="btn" onclick="vincularNuevaCuentaTeams()" style="border-color: #0f6cbd; color: #0f6cbd; font-weight: 600;">+ Vincular otra cuenta</button>
+    </div>
+    <p class="texto-suave" style="margin: 0; font-size: 13px;">Para agregar carpetas a un grupo existente, toca el engrane junto a su nombre en la lista de arriba.</p>
   <!-- Formulario de Agregar / Editar Sitio (Oculto por defecto) -->
-  <section id="columna-formulario-sitio" class="tarjeta" style="background: var(--blanco); border-radius: var(--radio); box-shadow: 0 1px 3px rgba(0,0,0,0.05); height: fit-content; display: none;">
+  <section id="columna-formulario-sitio" class="tarjeta" style="border: 1px solid var(--gris-100); border-radius: var(--radio); display: none;">
     <header class="tarjeta-cabecera" style="padding: 16px; border-bottom: 1px solid var(--gris-100); display: flex; justify-content: space-between; align-items: center;">
       <h2 style="margin: 0; font-size: 16px; color: var(--verde-900); display: flex; align-items: center; gap: 6px;">
         <?= icono('mas', 18) ?> <span id="titulo-formulario-sitio-texto">Registrar Sitio de Teams</span>
@@ -145,7 +137,19 @@ foreach ($sitios as $s) {
       </form>
     </div>
   </section>
-</div>
+
+    <details class="ayuda-uso" style="margin-top: 12px; background: var(--verde-050); border-radius: var(--radio); padding: 8px 12px;">
+      <summary>¿Cómo funciona? Instrucciones paso a paso</summary>
+      <ol>
+        <li><strong>Registra un grupo:</strong> toca «+ Registrar grupo o sitio» (al final de la página), escribe un nombre y pega el enlace base de la sección «Documentos» de tu equipo en Teams (en Teams: Archivos → «Abrir en SharePoint» y copia la dirección).</li>
+        <li><strong>Agrega carpetas:</strong> toca el engrane del grupo. En computadora usa «Seleccionar Carpeta Sincronizada»; en el celular pega el enlace de la carpeta (en Teams: carpeta → «⋯» → «Copiar vínculo») con una descripción breve.</li>
+        <li><strong>Describe cada carpeta:</strong> una buena descripción permite encontrarla después con palabras clave.</li>
+        <li><strong>Encuentra y abre:</strong> escribe en el buscador o toca ▸ junto al grupo para ver el árbol. Toca el nombre de la carpeta para abrirla en Teams, o «Detalles» para ver la descripción, copiarla para compartir o crear una tarea.</li>
+      </ol>
+    </details>
+
+  </div>
+</section>
 
 <!-- Modal de Metadatos de Carpeta -->
 <div id="modal-metadatos" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; justify-content:center; align-items:center;">
@@ -240,6 +244,10 @@ foreach ($sitios as $s) {
 .nodo-elemento { min-width: 0; }
 .nodo-texto { overflow-wrap: anywhere; }
 .nodo-detalles { flex: none; margin-left: 4px; }
+.selector-cuenta-discreto { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; margin-bottom: 8px; font-size: 12px; color: var(--gris-600); }
+.selector-cuenta-discreto select { padding: 3px 6px; border: 1px solid var(--gris-100); border-radius: 4px; background: #fff; font-size: 12px; color: var(--gris-600); max-width: 100%; }
+.btn-enlace-discreto { border: 0; background: none; color: var(--error); font-size: 12px; cursor: pointer; text-decoration: underline; padding: 4px; }
+.acciones-agregar { display: flex; gap: 10px; flex-wrap: wrap; }
 .ayuda-uso summary { cursor: pointer; font-weight: bold; color: var(--verde-900); padding: 4px 0; }
 .ayuda-uso ol { margin: 8px 0 0; padding-left: 20px; line-height: 1.5; font-size: 13px; }
 .ayuda-uso li { margin-bottom: 4px; }
@@ -259,6 +267,8 @@ foreach ($sitios as $s) {
   .nodo-detalles { min-height: 44px; min-width: 44px; padding: 0 10px; font-size: 13px; }
   .nodo-desc { display: block; margin-left: 0; }
   .buscador-grande { flex-direction: column; }
+  .selector-cuenta-discreto { justify-content: flex-start; }
+  .acciones-agregar .btn { flex: 1; min-height: 44px; }
   .buscador-grande input, .buscador-grande button { min-height: 44px; }
   .fila-resultado { flex-direction: column; align-items: stretch !important; padding: 10px 12px !important; }
   .fila-resultado .res-info { flex-direction: column; align-items: flex-start !important; gap: 6px !important; }
@@ -365,32 +375,16 @@ function toggleSitio(sitioId) {
   }
 }
 
-let originalBtnHtml = '';
 function toggleFormularioSitio() {
   const colForm = document.getElementById('columna-formulario-sitio');
-  const rejilla = document.getElementById('rejilla-principal');
-  const btn = document.getElementById('btn-agregar-sitio-toggle');
-  
-  if (!originalBtnHtml && btn) {
-    originalBtnHtml = btn.innerHTML;
-  }
-  
+  const btn = document.getElementById('btn-registrar-sitio');
   if (colForm.style.display === 'none' || colForm.style.display === '') {
     colForm.style.display = 'block';
-    rejilla.style.gridTemplateColumns = '1.2fr 0.8fr';
-    if (btn) {
-      btn.innerHTML = '&times;';
-      btn.style.background = 'var(--gris-600)';
-      btn.style.fontSize = '18px';
-    }
+    if (btn) btn.textContent = 'Cerrar formulario';
+    colForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } else {
     colForm.style.display = 'none';
-    rejilla.style.gridTemplateColumns = '1fr';
-    if (btn) {
-      btn.innerHTML = originalBtnHtml;
-      btn.style.background = '';
-      btn.style.fontSize = '';
-    }
+    if (btn) btn.textContent = '+ Registrar grupo o sitio';
     resetearFormularioSitio();
   }
 }
