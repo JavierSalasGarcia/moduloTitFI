@@ -46,10 +46,17 @@ final class AvisoController extends Controller
     public static function notificar(int $id): void
     {
         try {
-            $c = Database::una('SELECT id, token, titulo, contenido, clase FROM comunicados WHERE id = ? AND categoria <> \'Ocultar\'', [$id]);
+            $c = Database::una('SELECT id, token, titulo, contenido, clase, destinatarios FROM comunicados WHERE id = ? AND categoria <> \'Ocultar\'', [$id]);
             if ($c) {
                 $tipo = ['examenes' => 'Exámenes', 'convocatoria' => 'Convocatoria'][$c['clase'] ?? ''] ?? 'Aviso oficial';
-                \App\Modules\Notificaciones\Push::aUsuarios(array_merge(\App\Modules\Notificaciones\Push::destinatariosAviso($id), Clasificacion::recibenTodo()), $tipo . ': ' . $c['titulo'],
+                // Regla: el push va segmentado a quien corresponde. Un aviso «Solo alumnos» no llega a cuentas de profesor ni uno «Solo profesores» a cuentas de alumno.
+                $ids = array_merge(\App\Modules\Notificaciones\Push::destinatariosAviso($id), Clasificacion::recibenTodo());
+                $excluir = ['alumno' => 'profesor', 'profesor' => 'alumno'][(string) ($c['destinatarios'] ?? '')] ?? null;
+                if ($excluir !== null && $ids) {
+                    $fuera = array_map('intval', array_column(Database::todas('SELECT id FROM usuarios WHERE rol = ? AND id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', array_merge([$excluir], array_map('intval', $ids))), 'id'));
+                    $ids = array_values(array_diff(array_map('intval', $ids), $fuera));
+                }
+                \App\Modules\Notificaciones\Push::aUsuarios($ids, $tipo . ': ' . $c['titulo'],
                     trim((string) $c['contenido']) !== '' ? (string) $c['contenido'] : 'Toca para consultarlo en Traza FI.', self::ruta($c));
             }
         } catch (\Throwable) {
