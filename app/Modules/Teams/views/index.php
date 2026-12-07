@@ -39,6 +39,16 @@ foreach ($sitios as $s) {
       Toca una carpeta para abrirla en Teams. Usa «Detalles» para consultar su descripción.
     </p>
 
+    <details class="ayuda-uso" style="margin-top: 12px; background: var(--verde-050); border-radius: var(--radio); padding: 8px 12px;">
+      <summary>¿Cómo funciona? Instrucciones paso a paso</summary>
+      <ol>
+        <li><strong>Registra un grupo:</strong> toca «+» en «Explorador de Grupos y Carpetas», escribe un nombre y pega el enlace base de la sección «Documentos» de tu equipo en Teams (en Teams: Archivos → «Abrir en SharePoint» y copia la dirección).</li>
+        <li><strong>Agrega carpetas:</strong> toca el engrane del grupo. En computadora usa «Seleccionar Carpeta Sincronizada»; en el celular pega el enlace de la carpeta (en Teams: carpeta → «⋯» → «Copiar vínculo») con una descripción breve.</li>
+        <li><strong>Describe cada carpeta:</strong> una buena descripción permite encontrarla después con palabras clave.</li>
+        <li><strong>Encuentra y abre:</strong> escribe en el buscador o toca ▸ junto al grupo para ver el árbol. Toca el nombre de la carpeta para abrirla en Teams, o «Detalles» para ver la descripción, copiarla para compartir o crear una tarea.</li>
+      </ol>
+    </details>
+
     <div class="buscador-grande" style="margin: 20px 0; display: flex; gap: 8px;">
       <input type="text" id="buscar-input" placeholder="Comienza a escribir para buscar por descripción, carpeta o sitio de Teams..." style="flex: 1; padding: 10px; border: 1px solid var(--gris-100); border-radius: var(--radio); font-size: 14px;">
       <button onclick="limpiarBuscador()" class="btn" style="border: 1px solid var(--gris-100); display: inline-flex; align-items: center;">Limpiar</button>
@@ -224,6 +234,38 @@ foreach ($sitios as $s) {
   color: var(--oro-texto);
   font-size: 10px;
   transition: transform 0.2s;
+  flex: none;
+}
+.nodo-fila { display: flex; align-items: center; gap: 2px; }
+.nodo-elemento { min-width: 0; }
+.nodo-texto { overflow-wrap: anywhere; }
+.nodo-detalles { flex: none; margin-left: 4px; }
+.ayuda-uso summary { cursor: pointer; font-weight: bold; color: var(--verde-900); padding: 4px 0; }
+.ayuda-uso ol { margin: 8px 0 0; padding-left: 20px; line-height: 1.5; font-size: 13px; }
+.ayuda-uso li { margin-bottom: 4px; }
+
+/* Celular: el árbol se lee de arriba abajo, sin desplazamiento horizontal */
+@media (max-width: 700px) {
+  #rejilla-principal { grid-template-columns: 1fr !important; }
+  .arbol-carpetas { max-height: none !important; overflow: visible !important; padding-left: 4px !important; }
+  .arbol-carpetas ul { padding-left: 14px; border-left: 2px solid var(--verde-050); margin-left: 6px; }
+  .arbol-carpetas > ul { border-left: 0; margin-left: 0; padding-left: 0; }
+  .arbol-carpetas li { font-size: 15px; margin: 4px 0; }
+  .nodo-fila { gap: 6px; }
+  .nodo-toggle { width: 28px; height: 28px; font-size: 14px; }
+  .nodo-toggle.nodo-espaciador { width: 8px; }
+  .nodo-elemento { min-height: 44px; padding: 8px 10px; font-size: 14px; }
+  .nodo-elemento.tiene-hijos { font-size: 13px; }
+  .nodo-detalles { min-height: 44px; min-width: 44px; padding: 0 10px; font-size: 13px; }
+  .nodo-desc { display: block; margin-left: 0; }
+  .buscador-grande { flex-direction: column; }
+  .buscador-grande input, .buscador-grande button { min-height: 44px; }
+  .fila-resultado { flex-direction: column; align-items: stretch !important; padding: 10px 12px !important; }
+  .fila-resultado .res-info { flex-direction: column; align-items: flex-start !important; gap: 6px !important; }
+  .fila-resultado .res-titulo, .fila-resultado .res-ruta { white-space: normal !important; overflow-wrap: anywhere; }
+  .fila-resultado .res-acciones { justify-content: flex-end; }
+  .fila-resultado .res-acciones .btn { width: 44px !important; height: 44px !important; }
+  #modal-metadatos .btn { width: 44px !important; height: 44px !important; }
 }
 </style>
 
@@ -424,9 +466,7 @@ function construirArbol(sitioId) {
     const tieneHijos = llavesHijos.length > 0;
     
     const wrapper = document.createElement('div');
-    wrapper.style.display = 'flex';
-    wrapper.style.alignItems = 'center';
-    wrapper.style.gap = '2px';
+    wrapper.className = 'nodo-fila';
 
     let toggleBtn = null;
     if (tieneHijos) {
@@ -435,7 +475,7 @@ function construirArbol(sitioId) {
       toggleBtn.innerHTML = '▶'; // Triángulo como en el menú de gestión
     } else {
       toggleBtn = document.createElement('span');
-      toggleBtn.style.width = '12px'; // Espaciador de alineación
+      toggleBtn.className = 'nodo-toggle nodo-espaciador'; // Espaciador de alineación
     }
     wrapper.appendChild(toggleBtn);
     
@@ -448,7 +488,7 @@ function construirArbol(sitioId) {
       ? nodo._descripcion.trim() 
       : nodo._nombre;
     
-    div.innerHTML = `<span style="white-space: nowrap;">${textoMostrar}</span>`;
+    div.innerHTML = `<span class="nodo-texto">${escapeHtml(textoMostrar)}</span>`;
 
     let ulHijos = null;
     if (tieneHijos) {
@@ -494,12 +534,13 @@ function construirArbol(sitioId) {
       div.addEventListener('click', (e) => { e.stopPropagation(); openFolder(); });
       div.addEventListener('keydown', (e) => { if(e.target===div && (e.key==='Enter'||e.key===' ')){e.preventDefault();openFolder();} });
       const details = document.createElement('button');
-      details.type = 'button'; details.className = 'btn'; details.textContent = 'Detalles';
+      details.type = 'button'; details.className = 'btn btn-mini nodo-detalles'; details.textContent = 'Detalles';
       details.addEventListener('click', (e) => {e.stopPropagation();abrirModal(nodo._id, nodo._nombre, nodo._ruta, nodo._descripcion, urlFinal);});
+      wrapper.appendChild(div);
       wrapper.appendChild(details);
+    } else {
+      wrapper.appendChild(div);
     }
-
-    wrapper.appendChild(div);
     li.appendChild(wrapper);
     
     if (ulHijos) {
@@ -593,6 +634,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         resultados.forEach(r => {
           const row = document.createElement('div');
+          row.className = 'fila-resultado';
           row.style.background = 'var(--blanco)';
           row.style.border = '1px solid var(--gris-100)';
           row.style.borderRadius = 'var(--radio)';
@@ -611,14 +653,14 @@ document.addEventListener('DOMContentLoaded', () => {
           const textoSecundarioResaltado = resaltarCoincidencia(textoSecundario, e.target.value.trim());
           
           row.innerHTML = `
-            <div style="display:flex; align-items:center; gap:12px; min-width: 0; flex:1;">
-              <span style="background:var(--oro-050); color:var(--oro-texto); font-size:11px; font-weight:bold; padding:2px 6px; border-radius:4px; white-space:nowrap;">${escapeHtml(r.sitioNombre)}</span>
+            <div class="res-info" style="display:flex; align-items:center; gap:12px; min-width: 0; flex:1;">
+              <span class="res-sitio" style="background:var(--oro-050); color:var(--oro-texto); font-size:11px; font-weight:bold; padding:2px 6px; border-radius:4px; white-space:nowrap;">${escapeHtml(r.sitioNombre)}</span>
               <div style="display:flex; flex-direction:column; min-width: 0;">
-                <span style="font-size:13px; font-weight:bold; color:var(--texto); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(textoMostrar)}">${textoResaltado}</span>
-                <span class="monoespacio texto-suave" style="font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px;" title="${escapeHtml(textoSecundario)}">${textoSecundarioResaltado}</span>
+                <span class="res-titulo" style="font-size:13px; font-weight:bold; color:var(--texto); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(textoMostrar)}">${textoResaltado}</span>
+                <span class="res-ruta monoespacio texto-suave" style="font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px;" title="${escapeHtml(textoSecundario)}">${textoSecundarioResaltado}</span>
               </div>
             </div>
-            <div style="display:flex; align-items:center; gap:8px;">
+            <div class="res-acciones" style="display:flex; align-items:center; gap:8px;">
               <button onclick="window.location.href='<?= url('tickets/nuevo') ?>?teams_carpeta_id=${r.id}'" class="btn" style="display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; padding:0; border:1px solid var(--gris-100);" title="Agregar Ticket / Tarea a esta Carpeta">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
               </button>

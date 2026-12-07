@@ -19,7 +19,17 @@
       <span id="soporte-api" style="font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 12px;"></span>
     </header>
     <div class="tarjeta-cuerpo" style="padding: 16px;">
-      
+
+      <details class="ayuda-uso" style="margin-bottom: 14px; background: var(--verde-050); border-radius: var(--radio); padding: 8px 12px;">
+        <summary>¿Cómo agrego carpetas? Instrucciones</summary>
+        <ol>
+          <li><strong>Desde el celular o cualquier navegador:</strong> en Teams abre la carpeta, toca «⋯» → «Copiar vínculo» (o «Compartir → Copiar vínculo»), pega el enlace en «Agregar Enlace Externo», escribe una descripción breve y toca «+».</li>
+          <li><strong>Desde computadora (Chrome o Edge):</strong> con la carpeta sincronizada de OneDrive/Teams, usa «Seleccionar Carpeta Sincronizada», marca las subcarpetas que quieras, describe cada una y toca «Indexar».</li>
+          <li><strong>Sin explorador:</strong> pega las rutas copiadas (Shift + clic derecho → «Copiar como ruta de acceso»), una por línea.</li>
+          <li><strong>Editar o quitar:</strong> cambia la descripción en la lista y toca el lápiz; marca las casillas y toca «Desindexar» para quitarlas (los archivos de Teams no se borran).</li>
+        </ol>
+      </details>
+
       <!-- Zona para Navegador con soporte File System Access API -->
       <div id="zona-picker-local" style="display: none; text-align: center; padding: 20px; background: #fafafa; border: 2px dashed var(--gris-100); border-radius: var(--radio); margin-bottom: 16px;">
         <p style="margin: 0 0 14px 0; font-size: 14px; color: var(--texto);">
@@ -90,7 +100,7 @@
         </div>
 
         <div style="max-height: 350px; overflow-y: auto; border: 1px solid var(--gris-100); border-radius: var(--radio); margin-bottom: 16px; background: #fafafa;">
-          <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 12px;">
+          <table class="tabla-movil" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 12px;">
             <thead>
               <tr style="background: var(--blanco); border-bottom: 2px solid var(--gris-100); position: sticky; top: 0; z-index: 10;">
                 <th style="padding: 8px 10px; width: 8%; text-align: center;">Indexar</th>
@@ -127,8 +137,8 @@
     <?php if (empty($carpetas)): ?>
       <p class="texto-suave" style="text-align: center; padding: 30px 0;">No hay carpetas indexadas en este sitio todavía.</p>
     <?php else: ?>
-      <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+      <div class="envoltura-tabla" style="overflow-x: auto;">
+        <table class="tabla-movil" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
           <thead>
             <tr style="border-bottom: 2px solid var(--gris-100); color: var(--verde-900);">
               <th style="padding: 10px; font-weight: bold; width: 45%;">Ruta de Carpeta</th>
@@ -157,11 +167,11 @@
               }
             ?>
               <tr style="border-bottom: 1px solid var(--gris-100); vertical-align: top;">
-                <td style="padding: 12px 10px;">
+                <td data-label="Carpeta" style="padding: 12px 10px;">
                   <strong style="display: block; font-size: 14px; color: var(--texto);"><?= e($nombreMostrar) ?></strong>
                   <span class="monoespacio texto-suave" style="font-size: 11px; display: block; word-break: break-all; margin-top: 4px;"><?= e($c['ruta_relativa']) ?></span>
                 </td>
-                <td style="padding: 12px 10px;">
+                <td data-label="Descripción" style="padding: 12px 10px;">
                   <form method="POST" action="<?= url('teams/carpeta/' . $c['id'] . '/descripcion') ?>" class="form-descripcion-inline" style="display: flex; gap: 6px; align-items: stretch;">
                     <input type="hidden" name="_csrf" value="<?= \App\Core\Auth::csrfToken() ?>">
                     <textarea name="descripcion" placeholder="Escribe descripción y presiona Guardar..." style="flex: 1; padding: 6px; border: 1px solid var(--gris-100); border-radius: 4px; font-size: 12px; height: 38px; resize: vertical;"><?= e($c['descripcion']) ?></textarea>
@@ -170,7 +180,7 @@
                     </button>
                   </form>
                 </td>
-                <td style="padding: 12px 10px; text-align: right; white-space: nowrap;">
+                <td data-label="Acciones" class="celda-acciones" style="padding: 12px 10px; text-align: right; white-space: nowrap;">
                   <div style="display: inline-flex; gap: 10px; align-items: center;">
                     <input type="checkbox" class="select-carpeta-eliminar" value="<?= $c['id'] ?>" style="width: 16px; height: 16px; cursor: pointer;" title="Seleccionar para desindexar">
                     <a href="<?= $urlFinal ?>" target="_blank" class="btn btn-mini btn-primario" style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0;" title="Abrir carpeta en Teams/SharePoint">
@@ -203,6 +213,36 @@
     <?php endif; ?>
   </div>
 </section>
+
+<style>
+.ayuda-uso summary { cursor: pointer; font-weight: bold; color: var(--verde-900); padding: 4px 0; }
+.ayuda-uso ol { margin: 8px 0 0; padding-left: 20px; line-height: 1.5; font-size: 13px; }
+.ayuda-uso li { margin-bottom: 4px; }
+
+/* Celular: cada fila de las tablas se convierte en una tarjeta vertical */
+@media (max-width: 700px) {
+  .tarjeta-cabecera { flex-wrap: wrap; gap: 8px; }
+  .tabla-movil, .tabla-movil tbody, .tabla-movil tr, .tabla-movil td { display: block; width: 100% !important; box-sizing: border-box; }
+  .tabla-movil thead { display: none; }
+  .tabla-movil tr { border: 1px solid var(--gris-100) !important; border-radius: var(--radio); margin-bottom: 10px; padding: 4px 0; background: var(--blanco); }
+  .tabla-movil td { padding: 8px 12px !important; text-align: left !important; white-space: normal !important; }
+  .tabla-movil td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: .4px; color: var(--oro-texto); margin-bottom: 4px; }
+  .tabla-movil td[data-label="Indexar"] { display: flex; align-items: center; gap: 10px; }
+  .tabla-movil td[data-label="Indexar"]::before { margin: 0; }
+  .tabla-movil input[type=checkbox] { width: 24px !important; height: 24px !important; }
+  .tabla-movil input[type=text], .tabla-movil textarea { font-size: 16px !important; min-height: 44px; }
+  .tabla-movil textarea { height: 64px !important; }
+  .tabla-movil .celda-acciones > div { width: 100%; justify-content: space-between; }
+  .tabla-movil .celda-acciones .btn { width: 44px !important; height: 44px !important; }
+  .tabla-movil .btn-mini[type=submit] { width: 44px !important; height: 44px !important; }
+  #form-scan-resultados > div:first-of-type { flex-direction: column; align-items: stretch !important; }
+  #form-scan-resultados > div:first-of-type > div { display: flex; gap: 8px; }
+  #form-scan-resultados .btn-mini { flex: 1; min-height: 40px; }
+  #form-scan-resultados div[style*="max-height"] { max-height: 60vh !important; background: transparent !important; border: 0 !important; }
+  #bulk-delete-bar { position: sticky; bottom: 8px; justify-content: space-between !important; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  input[type=url], input[type=text] { font-size: 16px; min-height: 40px; }
+}
+</style>
 
 <script>
 // Lista de carpetas indexadas en el servidor
@@ -342,13 +382,13 @@ function mostrarResultadosScan() {
     }
     
     tr.innerHTML = `
-      <td style="padding: 8px; text-align: center;">
+      <td data-label="Indexar" style="padding: 8px; text-align: center;">
         <input type="checkbox" name="rutas[]" value="${escapeHtml(ruta)}" ${isChecked ? 'checked' : ''} onchange="actualizarContadorSeleccionados()">
       </td>
-      <td style="padding: 8px; font-family: monospace; font-size: 11px; word-break: break-all; color: var(--texto);">
+      <td data-label="Carpeta" style="padding: 8px; font-family: monospace; font-size: 11px; word-break: break-all; color: var(--texto);">
         ${escapeHtml(ruta)}
       </td>
-      <td style="padding: 6px 8px;">
+      <td data-label="Descripción" style="padding: 6px 8px;">
         <input type="text" name="descripciones[${escapeHtml(ruta)}]" value="${escapeHtml(descValue)}" placeholder="Escribe metadatos o una breve descripción..." style="width: 100%; padding: 4px 8px; border: 1px solid var(--gris-100); border-radius: 4px; font-size: 12px;">
       </td>
     `;
