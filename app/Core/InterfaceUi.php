@@ -10,7 +10,7 @@ final class InterfaceUi
         'calendario'=>'Calendario','eventos'=>'Avisos y eventos','comunicados'=>'Avisos oficiales','fila'=>'Fila',
         'foro'=>'Foro','comisiones'=>'Comisiones de trabajo','encuestas'=>'Encuestas','grupos-destinatarios'=>'Grupos de destinatarios',
         'busqueda'=>'Buscar en Traza FI','directorio'=>'Directorio','funciones'=>'Mis funciones',
-        'teams'=>'Carpetas de Teams','enlaces'=>'Otros recursos','recursos'=>'Recursos','ajustes'=>'Ajustes','seguridad'=>'Acceso seguro',
+        'teams'=>'Carpetas de Teams','enlaces'=>'Mis enlaces','recursos'=>'Recursos','ajustes'=>'Ajustes','seguridad'=>'Acceso seguro',
         'alumnos'=>'Alumnos','usuarios'=>'Usuarios y coordinadores','accesos'=>'Cuentas y acceso','auditoria'=>'Registro de acciones','cuenta'=>'Mi cuenta','verificar'=>'Verificar correo','plan'=>'Plan de Desarrollo FI','posgrado'=>'Obtención de grado','titulacion'=>'Titulación','constancias'=>'Constancias firmadas','consejos'=>'Consejos'];
 
     /** Un enlace por grupo en el menú lateral; las páginas de entrada viven en `seccion/<slug>`. */

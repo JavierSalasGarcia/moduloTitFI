@@ -1,5 +1,5 @@
 <?php
-/** Otros recursos: enlaces personales con descripción, buscador y alta/edición al final. */
+/** Mis enlaces: enlaces personales con descripción, buscador y alta/edición al final. */
 $grupos = [];
 foreach ($enlaces as $en) {
     $grupos[$en['categoria'] !== '' ? $en['categoria'] : 'Sin categoría'][] = $en;
@@ -76,9 +76,15 @@ $csrf = \App\Core\Auth::csrfToken();
       <label>Descripción
         <textarea name="descripcion" id="enl-f-desc" rows="3" maxlength="2000" placeholder="Para qué sirve; las palabras que escribas aquí te ayudarán a encontrarlo."></textarea>
       </label>
-      <label>Categoría (opcional)
-        <input type="text" name="categoria" id="enl-f-cat" maxlength="80" list="enl-categorias" placeholder="Ej: Documentos compartidos, Sitios web">
-        <datalist id="enl-categorias"><?php foreach ($categorias as $c): ?><option value="<?= e($c) ?>"><?php endforeach; ?></datalist>
+      <label>Categoría
+        <select name="categoria" id="enl-f-cat">
+          <option value="">Sin categoría</option>
+          <?php foreach ($categorias as $c): ?><option value="<?= e($c) ?>"><?= e($c) ?></option><?php endforeach; ?>
+          <option value="__nueva__">＋ Crear una categoría nueva…</option>
+        </select>
+      </label>
+      <label id="enl-nueva-cat" style="display: none;">Nombre de la nueva categoría
+        <input type="text" name="categoria_nueva" id="enl-f-catnueva" maxlength="80" placeholder="Ej: Documentos compartidos, Sitios web">
       </label>
       <div class="enl-form-botones">
         <button type="submit" class="btn btn-primario" id="enl-f-enviar">Agregar enlace</button>
@@ -105,7 +111,7 @@ $csrf = \App\Core\Auth::csrfToken();
 .enl-borrar { border: 1px solid var(--error) !important; color: var(--error); background: none; }
 .enl-form { display: grid; gap: 12px; max-width: 640px; }
 .enl-form label { display: grid; gap: 4px; font-weight: bold; font-size: 13px; }
-.enl-form input, .enl-form textarea { width: 100%; padding: 8px; border: 1px solid var(--gris-100); border-radius: var(--radio); font-size: 14px; font-weight: normal; box-sizing: border-box; }
+.enl-form input, .enl-form textarea, .enl-form select { width: 100%; padding: 8px; border: 1px solid var(--gris-100); border-radius: var(--radio); font-size: 14px; font-weight: normal; box-sizing: border-box; }
 .enl-form-botones { display: flex; gap: 8px; flex-wrap: wrap; }
 @media (max-width: 700px) {
   .enl-buscador { flex-direction: column; }
@@ -113,7 +119,7 @@ $csrf = \App\Core\Auth::csrfToken();
   .enl-item { flex-direction: column; }
   .enl-acciones { width: 100%; justify-content: flex-end; }
   .enl-acciones .btn { width: 44px; height: 44px; }
-  .enl-form input, .enl-form textarea { font-size: 16px; min-height: 44px; }
+  .enl-form input, .enl-form textarea, .enl-form select { font-size: 16px; min-height: 44px; }
   .enl-form-botones .btn { flex: 1; min-height: 44px; }
 }
 </style>
@@ -159,14 +165,25 @@ $csrf = \App\Core\Auth::csrfToken();
     document.getElementById('enl-f-url').value = b.dataset.url;
     document.getElementById('enl-f-desc').value = b.dataset.descripcion;
     document.getElementById('enl-f-cat').value = b.dataset.categoria;
+    enlCat();
     document.querySelector('#enl-form-titulo span').textContent = 'Editar enlace';
     document.getElementById('enl-f-enviar').textContent = 'Guardar cambios';
     document.getElementById('enl-f-cancelar').style.display = '';
     document.getElementById('enl-agregar').scrollIntoView({ behavior: 'smooth', block: 'start' });
     document.getElementById('enl-f-titulo').focus({ preventScroll: true });
   }));
+  const selCat = document.getElementById('enl-f-cat');
+  function enlCat() {
+    const nueva = selCat.value === '__nueva__';
+    document.getElementById('enl-nueva-cat').style.display = nueva ? '' : 'none';
+    const t = document.getElementById('enl-f-catnueva');
+    t.required = nueva;
+    if (nueva) t.focus(); else t.value = '';
+  }
+  selCat.addEventListener('change', enlCat);
   window.enlCancelarEdicion = function () {
     form.reset();
+    enlCat();
     form.action = accionNueva;
     document.querySelector('#enl-form-titulo span').textContent = 'Agregar enlace';
     document.getElementById('enl-f-enviar').textContent = 'Agregar enlace';
