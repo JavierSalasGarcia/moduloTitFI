@@ -31,10 +31,11 @@ $firmada = $a['estado'] === 'firmada';
 
 <section class="tarjeta" style="margin-bottom:16px">
   <dl style="display:grid;grid-template-columns:150px 1fr;gap:6px 14px;margin:0">
-    <dt><strong>Pasante</strong></dt><dd style="margin:0"><?= e((string) $alumno) ?></dd>
+    <dt><strong>Protocolo</strong></dt><dd style="margin:0"><?= e((string) $r['folio']) ?></dd>
     <dt><strong>Título</strong></dt><dd style="margin:0"><?= e((string) $r['titulo']) ?></dd>
     <dt><strong>Recibido</strong></dt><dd style="margin:0"><?= e(fecha_corta((string) $r['fecha_recepcion'])) ?></dd>
   </dl>
+  <p class="tit-aviso" style="margin:12px 0 0"><strong>Revisión de doble ciego.</strong> El documento omite a propósito el nombre del pasante y de su asesoría: no intentes averiguarlo. El pasante sí conocerá quién revisó su protocolo y recibirá tus observaciones por medio del responsable del comité.</p>
   <p style="margin:12px 0 0"><a class="btn btn-primario" href="<?= url(str_contains($base, '/t/') ? $base . '/documento' : \App\Modules\Titulacion\Services\Archivos::url('revision', (int) $a['id'])) ?>" target="_blank" rel="noopener">Abrir el protocolo (PDF)</a></p>
 </section>
 
@@ -45,6 +46,7 @@ $firmada = $a['estado'] === 'firmada';
     <p><strong><?= $a['propuesta'] === 'aprobado' ? 'Se aprueba' : 'No se aprueba' ?></strong> · Requiere revisión del coordinador: <?= (int) $a['requiere_coord'] === 1 ? 'Sí' : 'No' ?></p>
     <?php if ($a['forma']): ?><p><strong>Forma:</strong> <?= nl2br(e((string) $a['forma'])) ?></p><?php endif; ?>
     <?php if ($a['fondo']): ?><p><strong>Fondo:</strong> <?= nl2br(e((string) $a['fondo'])) ?></p><?php endif; ?>
+    <?php foreach ($adjuntos as $j): ?><p>Anexo: <?= e($j['nombre']) ?></p><?php endforeach; ?>
   <?php elseif (!$editable): ?>
     <p class="tit-aviso">Esta revisión ya no admite cambios.</p>
   <?php else: ?>
@@ -72,5 +74,22 @@ $firmada = $a['estado'] === 'firmada';
       </div>
       <?php if (!$puedeFirmar): ?><p class="texto-secundario" style="font-size:13px">«Firmar y enviar» guarda tu borrador y te lleva a iniciar sesión o registrarte.</p><?php endif; ?>
     </form>
+    <div style="margin-top:18px;border-top:1px solid #e2e8f0;padding-top:12px">
+      <h3 style="margin:0 0 6px">Anexos (opcional)</h3>
+      <p class="texto-secundario" style="font-size:13px">Adjunta el protocolo con tus comentarios u otro archivo (PDF o Word, hasta 5). Quita nombres y datos personales del archivo: el pasante recibirá estos anexos junto con tus observaciones.</p>
+      <?php foreach ($adjuntos as $j): ?>
+        <form method="post" action="<?= url($base . '/anexo/' . (int) $j['id'] . '/quitar') ?>" style="display:flex;gap:8px;align-items:center;margin:4px 0">
+          <input type="hidden" name="_csrf" value="<?= $csrf ?>"><span><?= e($j['nombre']) ?></span>
+          <button class="btn btn-mini btn-peligro" type="submit">Quitar</button>
+        </form>
+      <?php endforeach; ?>
+      <?php if (count($adjuntos) < 5): ?>
+      <form method="post" action="<?= url($base . '/anexo') ?>" enctype="multipart/form-data" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">
+        <input type="hidden" name="_csrf" value="<?= $csrf ?>">
+        <input type="file" name="archivo" accept=".pdf,.doc,.docx,.odt" required>
+        <button class="btn btn-mini" type="submit">Subir anexo</button>
+      </form>
+      <?php endif; ?>
+    </div>
   <?php endif; ?>
 </section>

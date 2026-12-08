@@ -129,7 +129,7 @@ final class RevisionRepository
         $sets = [];
         $p = [];
         foreach ($campos as $col => $v) {
-            if (!in_array($col, ['estado', 'enviada_por', 'enviada_en', 'evaluacion_en', 'dictamen', 'requiere_coord', 'observaciones', 'mensaje', 'obs_oficio', 'dictaminado_por', 'dictaminado_en', 'firma_tipo', 'dictamen_ruta', 'dictamen_hash', 'documento_id', 'carrera'], true)) {
+            if (!in_array($col, ['estado', 'enviada_por', 'enviada_en', 'evaluacion_en', 'dictamen', 'requiere_coord', 'observaciones', 'mensaje', 'obs_oficio', 'dictaminado_por', 'dictaminado_en', 'firma_tipo', 'dictamen_ruta', 'dictamen_hash', 'documento_id', 'carrera', 'anonimo_ruta', 'propuesta_miembros', 'propuesta_en', 'registrado_ruta', 'registrado_hash', 'registrado_en', 'registrado_token'], true)) {
                 continue;
             }
             $sets[] = $col . ' = ?';
@@ -241,5 +241,91 @@ final class RevisionRepository
             $out[strtolower((string) $g)] ??= 'Titulación';
         }
         return $out;
+    }
+
+    // ----------------------------------------------------------- carga y anexos
+
+    /** Revisiones que ha tenido cada integrante de la comisión (sin las retiradas): base del sorteo equitativo. @return array<int,int> */
+    public static function cargaPorMiembro(string $carrera): array
+    {
+        $c = [];
+        foreach (Database::todas(
+            "SELECT m.id, COUNT(a.id) AS n FROM tit_comision_miembros m
+             LEFT JOIN tit_revision_asignaciones a ON a.miembro_id = m.id AND a.estado <> 'cancelada'
+             WHERE m.carrera = ? GROUP BY m.id",
+            [$carrera]
+        ) as $f) {
+            $c[(int) $f['id']] = (int) $f['n'];
+        }
+        return $c;
+    }
+
+    /** Revisiones aún sin firmar de cada integrante. @return array<int,int> */
+    public static function pendientesPorMiembro(string $carrera): array
+    {
+        $c = [];
+        foreach (Database::todas(
+            "SELECT m.id, COUNT(a.id) AS n FROM tit_comision_miembros m
+             JOIN tit_revision_asignaciones a ON a.miembro_id = m.id AND a.estado IN ('pendiente','borrador')
+             WHERE m.carrera = ? GROUP BY m.id",
+            [$carrera]
+        ) as $f) {
+            $c[(int) $f['id']] = (int) $f['n'];
+        }
+        return $c;
+    }
+
+    public static function adjuntos(int $asignacionId): array
+    {
+        return Database::todas('SELECT * FROM tit_revision_adjuntos WHERE asignacion_id = ? ORDER BY id', [$asignacionId]);
+    }
+
+    public static function adjunto(int $id): ?array
+    {
+        return Database::una(
+            'SELECT j.*, a.revision_id, a.estado AS asig_estado, r.tramite_id, r.estado AS ronda_estado, r.carrera, t.alumno_id
+             FROM tit_revision_adjuntos j
+             JOIN tit_revision_asignaciones a ON a.id = j.asignacion_id
+             JOIN tit_revisiones r ON r.id = a.revision_id
+             JOIN tit_tramites t ON t.id = r.tramite_id
+             WHERE j.id = ?',
+            [$id]
+        );
+    }
+
+    public static function crearAdjunto(int $asignacionId, string $nombre, string $ruta): int
+    {
+        return Database::ejecutar('INSERT INTO tit_revision_adjuntos (asignacion_id, nombre, ruta) VALUES (?, ?, ?)', [$asignacionId, mb_substr($nombre, 0, 255), $ruta]);
+    }
+
+    public static function quitarAdjunto(int $id, int $asignacionId): void
+    {
+        Database::ejecutar('DELETE FROM tit_revision_adjuntos WHERE id = ? AND asignacion_id = ?', [$id, $asignacionId]);
+    }
+
+    /** Asignaciones vencidas sin firmar, de rondas vigentes y trámites que no están en pausa. */
+    public static function vencidasSinFirmar(): array
+    {
+        return Database::todas(
+            "SELECT a.id, a.revision_id, a.fecha_limite, a.estado, a.aviso_auto_en
+             FROM tit_revision_asignaciones a
+             JOIN tit_revisiones r ON r.id = a.revision_id
+             JOIN tit_tramites t ON t.id = r.tramite_id
+             WHERE a.estado IN ('pendiente','borrador') AND a.fecha_limite < CURDATE()
+               AND r.estado IN ('en_evaluacion','por_dictaminar') AND t.estado <> 'abandonado'
+               AND (a.aviso_auto_en IS NULL OR a.aviso_auto_en < DATE_SUB(NOW(), INTERVAL 3 DAY))
+             ORDER BY a.revision_id, a.id
+             LIMIT 60"
+        );
+    }
+
+    public static function marcarAvisoAuto(int $asigId): void
+    {
+        Database::ejecutar('UPDATE tit_revision_asignaciones SET aviso_auto_en = NOW() WHERE id = ?', [$asigId]);
+    }
+
+    public static function rondaPorTokenRegistro(string $token): ?array
+    {
+        return Database::una('SELECT * FROM tit_revisiones WHERE registrado_token = ? AND registrado_ruta IS NOT NULL', [hash('sha256', $token)]);
     }
 }

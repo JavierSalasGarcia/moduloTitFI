@@ -155,7 +155,6 @@ final class RevisionController extends TitulacionBase
         } elseif ($pendienteVerificar) {
             $banner = ['tipo' => 'verificar', 'email' => $a['miembro_email']];
         }
-        $datos = json_decode((string) $r['tramite_datos'], true) ?: [];
         $base = $modo === 'token' ? 'titulacion/revision/t/' . $token : 'titulacion/revision/' . (int) $a['id'];
         $this->vista('revisor_ver', [
             'titulo' => 'Revisión de protocolo ' . $r['folio'],
@@ -165,7 +164,7 @@ final class RevisionController extends TitulacionBase
             'carrera' => Catalogo::carreras()[$r['carrera']]['nombre'] ?? '',
             'modalidad' => Catalogo::modalidad((string) $r['modalidad'])['nombre'] ?? '',
             'editable' => in_array($a['estado'], ['pendiente', 'borrador'], true) && $r['estado'] !== 'dictaminada',
-            'alumno' => $datos['datos']['nombre'] ?? $r['alumno_nombre'],
+            'adjuntos' => RevisionRepository::adjuntos((int) $a['id']),
         ], $modo === 'token' && !Auth::usuario() ? 'publico' : 'app');
     }
 
@@ -212,13 +211,86 @@ final class RevisionController extends TitulacionBase
         redirigir('titulacion/revision/' . (int) $a['id']);
     }
 
+    /** El revisor solo recibe la copia anónima (doble ciego); el protocolo firmado con nombres nunca sale por aquí. */
     private function entregarProtocolo(array $a): never
     {
         $r = $this->cargarRonda($a);
         if (empty($r['doc_ruta'])) {
             $this->noEncontrado();
         }
-        Audit::record('titulacion::protocolo_descarga', 'atendido', 'Asignación ' . (int) $a['id']);
-        $this->enviarArchivo((string) $r['doc_ruta'], $r['folio'] . '_protocolo.pdf', true);
+        try {
+            $ruta = RevisionProtocolo::rutaAnonima($r);
+        } catch (Throwable $e) {
+            error_log('Titulación: copia anónima no disponible: ' . $e->getMessage());
+            $this->noEncontrado();
+        }
+        Audit::record('titulacion::protocolo_descarga', 'atendido', 'Asignación ' . (int) $a['id'] . ' (copia anónima)');
+        $this->enviarArchivo($ruta, $r['folio'] . '_protocolo_anonimo.pdf', true);
+    }
+
+    // ------------------------------------------------------------------ anexos
+
+    public function anexarSesion(string $id): void
+    {
+        $this->privado();
+        $this->accionAnexar($this->porSesion($id), 'titulacion/revision/' . (int) $id);
+    }
+
+    public function anexarToken(string $token): void
+    {
+        $this->privado();
+        $this->accionAnexar($this->desdeToken($token), 'titulacion/revision/t/' . $token);
+    }
+
+    public function quitarAnexoSesion(string $id, string $adj): void
+    {
+        $this->privado();
+        $this->accionQuitar($this->porSesion($id), $adj, 'titulacion/revision/' . (int) $id);
+    }
+
+    public function quitarAnexoToken(string $token, string $adj): void
+    {
+        $this->privado();
+        $this->accionQuitar($this->desdeToken($token), $adj, 'titulacion/revision/t/' . $token);
+    }
+
+    private function accionAnexar(array $a, string $volver): void
+    {
+        $this->cargarRonda($a);
+        if (!in_array($a['estado'], ['pendiente', 'borrador'], true)) {
+            flash('error', 'Esta revisión ya no admite anexos.');
+            redirigir($volver);
+        }
+        if (count(RevisionRepository::adjuntos((int) $a['id'])) >= 5) {
+            flash('error', 'Cada revisión admite hasta 5 anexos.');
+            redirigir($volver);
+        }
+        try {
+            $ruta = guardar_archivo('archivo', 'titulacion/revision_anexos/' . (int) $a['id'], ['pdf', 'docx', 'doc', 'odt']);
+        } catch (InvalidArgumentException $e) {
+            flash('error', $e->getMessage());
+            redirigir($volver);
+        } catch (Throwable $e) {
+            error_log('Titulación: error al guardar anexo de revisión: ' . $e->getMessage());
+            flash('error', 'No se pudo guardar el archivo. Intenta de nuevo.');
+            redirigir($volver);
+        }
+        if ($ruta === null) {
+            flash('error', 'Elige un archivo PDF o Word.');
+            redirigir($volver);
+        }
+        RevisionRepository::crearAdjunto((int) $a['id'], (string) ($_FILES['archivo']['name'] ?? 'anexo'), $ruta);
+        flash('exito', 'Anexo agregado. Se enviará al pasante junto con tus observaciones cuando el comité concluya la revisión.');
+        redirigir($volver);
+    }
+
+    private function accionQuitar(array $a, string $adj, string $volver): void
+    {
+        $this->cargarRonda($a);
+        if (in_array($a['estado'], ['pendiente', 'borrador'], true) && ctype_digit($adj)) {
+            RevisionRepository::quitarAdjunto((int) $adj, (int) $a['id']);
+            flash('exito', 'Anexo retirado.');
+        }
+        redirigir($volver);
     }
 }

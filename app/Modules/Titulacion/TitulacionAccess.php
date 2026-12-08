@@ -293,4 +293,36 @@ final class TitulacionAccess
             return false;
         }
     }
+
+    /**
+     * Carreras cuyos protocolos (en curso y registrados) puede ver la persona con sesión; null = todas. Titulación,
+     * supervisión (administración y Subdirección Académica) las ven todas; quien encabeza un comité y el Coordinador de
+     * la carrera, las de su carrera. Arreglo vacío: no ve ninguna.
+     * @return string[]|null
+     */
+    public static function carrerasProtocolos(): ?array
+    {
+        if (self::esPersonal() || self::esSupervision()) {
+            return null;
+        }
+        $carreras = self::carrerasEncargado();
+        $email = self::correoSesion();
+        if ($email !== '') {
+            try {
+                foreach (array_keys(Catalogo::carreras()) as $c) {
+                    if ((Services\Autoridades::coordinadorDocencia($c)['email'] ?? '') === $email) {
+                        $carreras[] = $c;
+                    }
+                }
+            } catch (\Throwable) {
+            }
+        }
+        return array_values(array_unique($carreras));
+    }
+
+    public static function veTodosProtocolos(): bool
+    {
+        $c = self::carrerasProtocolos();
+        return $c === null || $c !== [];
+    }
 }

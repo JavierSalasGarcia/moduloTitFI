@@ -22,6 +22,7 @@ final class Archivos
         'comision_revision' => [\App\Modules\Titulacion\ComisionController::class, 'revisionPdf'],
         'protocolo' => [\App\Modules\Titulacion\ProtocolosController::class, 'documento'],
         'revision' => [\App\Modules\Titulacion\RevisionController::class, 'documento'],
+        'revision_anexo' => [\App\Modules\Titulacion\ComisionController::class, 'anexo'],
         'firma' => [\App\Modules\Titulacion\FirmasController::class, 'descargar'],
         'expediente' => [\App\Modules\Titulacion\GestionController::class, 'expediente'],
         'constancia' => [\App\Modules\Titulacion\PanelController::class, 'constancia'],

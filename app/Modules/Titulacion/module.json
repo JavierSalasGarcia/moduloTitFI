@@ -151,6 +151,23 @@
     },
     {
       "seccion": "TITULACIÓN",
+      "titulo": "Protocolos en curso y registrados",
+      "ruta": "titulacion/protocolos/todos",
+      "descripcion": "Consulta todos los protocolos de tu carrera: los que están en revisión y los ya registrados.",
+      "grupo": "Seguimiento de protocolos",
+      "roles": [
+        "admin",
+        "titular",
+        "operativo",
+        "coordinador",
+        "profesor",
+        "alumno"
+      ],
+      "orden": 32,
+      "condicion": "App\\Modules\\Titulacion\\TitulacionAccess::veTodosProtocolos"
+    },
+    {
+      "seccion": "TITULACIÓN",
       "titulo": "Expedientes a Servicios Escolares",
       "ruta": "titulacion/expedientes",
       "descripcion": "Verifica el expediente final y expórtalo para Servicios Escolares.",
@@ -503,6 +520,41 @@
     "POST /titulacion/comision/{id}/dictaminar": [
       "App\\Modules\\Titulacion\\ComisionController",
       "dictaminar"
+    ],
+    "POST /titulacion/comision/{id}/proponer": [
+      "App\\Modules\\Titulacion\\ComisionController",
+      "proponer"
+    ],
+    "POST /titulacion/revision/{id}/anexo": [
+      "App\\Modules\\Titulacion\\RevisionController",
+      "anexarSesion"
+    ],
+    "POST /titulacion/revision/{id}/anexo/{adj}/quitar": [
+      "App\\Modules\\Titulacion\\RevisionController",
+      "quitarAnexoSesion"
+    ],
+    "POST /titulacion/revision/t/{token}/anexo": [
+      "App\\Modules\\Titulacion\\RevisionController",
+      "anexarToken",
+      "publico"
+    ],
+    "POST /titulacion/revision/t/{token}/anexo/{adj}/quitar": [
+      "App\\Modules\\Titulacion\\RevisionController",
+      "quitarAnexoToken",
+      "publico"
+    ],
+    "GET /titulacion/protocolos/todos": [
+      "App\\Modules\\Titulacion\\ProtocolosController",
+      "todos"
+    ],
+    "GET /titulacion/registrado/{id}": [
+      "App\\Modules\\Titulacion\\ProtocolosController",
+      "registrado"
+    ],
+    "GET /titulacion/registrado/t/{token}": [
+      "App\\Modules\\Titulacion\\ProtocolosController",
+      "registradoToken",
+      "publico"
     ],
     "GET /titulacion/revision": [
       "App\\Modules\\Titulacion\\RevisionController",

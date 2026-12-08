@@ -36,6 +36,11 @@ final class RevisionProtocolo
         }
         $ronda = RevisionRepository::ronda($id);
         $n = (int) ($ronda['numero'] ?? 1);
+        try {
+            self::generarAnonimo($tramite, $ronda);
+        } catch (\Throwable $e) {
+            error_log('Titulación: no se pudo generar la copia anónima del protocolo: ' . $e->getMessage());
+        }
         self::avisarFirmado($tramite, $docId, $n);
         if (RevisionRepository::comisionConfigurada((string) $ronda['carrera'])) {
             self::turnar($ronda, null);
@@ -98,11 +103,19 @@ final class RevisionProtocolo
         RevisionRepository::actualizarRonda((int) $ronda['id'], ['estado' => 'en_comision', 'enviada_por' => $usuarioId, 'enviada_en' => date('Y-m-d H:i:s')]);
         TitulacionRepository::evento((int) $ronda['tramite_id'], $usuarioId ?? (int) $ronda['alumno_id'], 'revision', 'Tu protocolo está con el responsable del Comité de Revisión de Protocolos de ' . $nombreCarrera . ' (' . (int) $ronda['numero'] . 'ª vuelta).');
         $correccion = (int) $ronda['numero'] > 1;
+        $propuesta = [];
+        try {
+            $propuesta = self::guardarPropuesta(RevisionRepository::ronda((int) $ronda['id']) ?? $ronda);
+        } catch (\Throwable $e) {
+            error_log('Titulación: no se pudo armar la propuesta de revisores: ' . $e->getMessage());
+        }
+        $dias = Calendario::diasRonda((int) $ronda['numero']);
+        $sugerencia = $propuesta ? ' El sistema ya sorteó una propuesta equitativa de ' . count($propuesta) . ' revisor(es); apruébala o edítala.' : '';
         foreach (RevisionRepository::encargados($carrera) as $e) {
             Correo::enviar($e['email'], $e['nombre'], ($correccion ? 'Protocolo corregido · ' : 'Protocolo para revisión · ') . $ronda['folio'],
                 $correccion
-                    ? 'Llegó la versión corregida del protocolo de ' . $ronda['alumno_nombre'] . ' (' . (int) $ronda['numero'] . 'ª vuelta). Determina si atiende las observaciones y apruébalo, o envíalo a una nueva vuelta de revisión; los revisores tendrán de nuevo ' . Calendario::diasPlazo() . ' días hábiles.'
-                    : 'Llegó al comité de ' . $nombreCarrera . ' el protocolo de ' . $ronda['alumno_nombre'] . ', firmado por su asesor. Envíalo a ' . self::revisoresPorProtocolo() . ' profesores del comité para su revisión; tendrán ' . Calendario::diasPlazo() . ' días hábiles.',
+                    ? 'Llegó la versión corregida del protocolo de ' . $ronda['alumno_nombre'] . ' (' . (int) $ronda['numero'] . 'ª vuelta). Determina si atiende las observaciones y apruébalo, o envíalo a una nueva vuelta de revisión; los revisores tendrán de nuevo ' . $dias . ' días hábiles.' . $sugerencia
+                    : 'Llegó al comité de ' . $nombreCarrera . ' el protocolo de ' . $ronda['alumno_nombre'] . ', firmado por su asesor. Se enviará a ' . self::revisoresPorProtocolo() . ' profesores del comité en doble ciego (no sabrán quién es el pasante ni su asesoría); tendrán ' . $dias . ' días hábiles.' . $sugerencia,
                 'Abrir el protocolo', Correo::enlace('titulacion/comision/' . (int) $ronda['id']), 'turno_comision', (int) $ronda['tramite_id']);
         }
     }
@@ -133,11 +146,13 @@ final class RevisionProtocolo
     private static function correoAsignacion(array $ronda, array $miembro, string $token, string $limite, bool $recordatorio): bool
     {
         $f = (new DateTimeImmutable($limite))->format('d/m/Y');
+        $dias = Calendario::diasRonda((int) $ronda['numero']);
+        // Doble ciego: ni el correo ni la bandeja de quien revisa nombran al pasante ni a su asesoría.
         $txt = $recordatorio
-            ? 'Le escribimos con todo respeto para recordarle que tiene pendiente la revisión del protocolo «' . $ronda['titulo'] . '» de ' . $ronda['alumno_nombre'] . ', cuyo plazo de ' . Calendario::diasPlazo() . ' días hábiles concluyó el ' . $f . '. '
-                . 'Sabemos que sus actividades son muchas; le agradeceremos mucho registrar sus observaciones en cuanto le sea posible, pues el pasante espera el resultado para continuar su trámite. Gracias por su valioso apoyo al Comité de Revisión de Protocolos.'
-            : 'Se le asignó la revisión del protocolo «' . $ronda['titulo'] . '» de ' . $ronda['alumno_nombre'] . ' (' . Mensajes::ordinal((int) $ronda['numero']) . ' vuelta). Tiene ' . Calendario::diasPlazo() . ' días hábiles, hasta el ' . $f . '.';
-        $txt .= "\n\nAl abrir el enlace puede leer el protocolo en PDF y redactar sus observaciones de forma y de fondo sin iniciar sesión; para firmar su revisión necesita entrar a Traza FI con una cuenta verificada con este mismo correo (" . $miembro['email'] . '). El enlace es personal: no lo comparta.';
+            ? 'Le escribimos con todo respeto para recordarle que tiene pendiente la revisión del protocolo ' . $ronda['folio'] . ' «' . $ronda['titulo'] . '», cuyo plazo de ' . $dias . ' días hábiles concluyó el ' . $f . '. '
+                . 'Sabemos que sus actividades son muchas; le agradeceremos mucho registrar sus observaciones en cuanto le sea posible, pues el pasante espera el resultado para continuar su trámite. Se envía copia de este recordatorio al responsable del comité. Gracias por su valioso apoyo al Comité de Revisión de Protocolos.'
+            : 'Se le asignó la revisión del protocolo ' . $ronda['folio'] . ' «' . $ronda['titulo'] . '» (' . Mensajes::ordinal((int) $ronda['numero']) . ' vuelta). La revisión es de doble ciego: el documento no incluye el nombre del pasante ni de su asesoría, y usted no debe tratar de averiguarlo. Tiene ' . $dias . ' días hábiles, hasta el ' . $f . '. Si pasado el plazo no la ha concluido, recibirá un recordatorio con copia al responsable del comité.';
+        $txt .= "\n\nAl abrir el enlace puede leer el protocolo en PDF y redactar sus observaciones de forma y de fondo (y anexar archivos con comentarios) sin iniciar sesión; para firmar su revisión necesita entrar a Traza FI con una cuenta verificada con este mismo correo (" . $miembro['email'] . '). El enlace es personal: no lo comparta.';
         return Correo::enviar($miembro['email'], $miembro['nombre'], ($recordatorio ? 'Recordatorio amable · ' : '') . 'Protocolo por revisar · ' . $ronda['folio'], $txt, 'Abrir el protocolo', self::urlToken($token), $recordatorio ? 'recordatorio' : 'asignacion', (int) $ronda['tramite_id']);
     }
 
@@ -148,7 +163,8 @@ final class RevisionProtocolo
         if (!in_array($ronda['estado'], ['en_comision', 'en_evaluacion', 'por_dictaminar'], true)) {
             throw new RuntimeException('Este protocolo no está en tu comisión para asignarse.');
         }
-        $limite = Calendario::agregarHabiles(new DateTimeImmutable('today'), Calendario::diasPlazo())->format('Y-m-d');
+        $limite = Calendario::agregarHabiles(new DateTimeImmutable('today'), Calendario::diasRonda((int) $ronda['numero']))->format('Y-m-d');
+        $asesoria = self::asesoriaCorreos($ronda);
         $existentes = [];
         foreach (RevisionRepository::asignaciones((int) $ronda['id']) as $a) {
             $existentes[(int) $a['miembro_id']] = $a;
@@ -161,7 +177,7 @@ final class RevisionProtocolo
         $res = ['asignados' => 0, 'omitidos' => 0, 'sin_correo' => 0];
         foreach (array_unique(array_map('intval', $miembroIds)) as $mid) {
             $m = RevisionRepository::miembro($mid);
-            if (!$m || $m['carrera'] !== $ronda['carrera'] || !(int) $m['activo'] || (isset($existentes[$mid]) && $existentes[$mid]['estado'] !== 'cancelada')) {
+            if (!$m || $m['carrera'] !== $ronda['carrera'] || !(int) $m['activo'] || in_array(strtolower((string) $m['email']), $asesoria, true) || (isset($existentes[$mid]) && $existentes[$mid]['estado'] !== 'cancelada')) {
                 $res['omitidos']++;
                 continue;
             }
@@ -181,7 +197,8 @@ final class RevisionProtocolo
         }
         if ($res['asignados'] > 0) {
             RevisionRepository::actualizarRonda((int) $ronda['id'], ['estado' => 'en_evaluacion', 'evaluacion_en' => $ronda['evaluacion_en'] ?: date('Y-m-d H:i:s')]);
-            TitulacionRepository::evento((int) $ronda['tramite_id'], $usuarioId, 'revision', 'Tu protocolo está en revisión. Plazo de los revisores: ' . (new DateTimeImmutable($limite))->format('d/m/Y') . '.');
+            $nombres = array_map(static fn(array $a): string => (string) $a['miembro_nombre'], array_filter(RevisionRepository::asignaciones((int) $ronda['id']), static fn(array $a): bool => $a['estado'] !== 'cancelada'));
+            TitulacionRepository::evento((int) $ronda['tramite_id'], $usuarioId, 'revision', 'Tu protocolo está en revisión (doble ciego: tus revisores no saben quién eres). Revisan: ' . implode('; ', $nombres) . '. Plazo: ' . (new DateTimeImmutable($limite))->format('d/m/Y') . '.');
         }
         return $res;
     }
@@ -193,10 +210,20 @@ final class RevisionProtocolo
             throw new RuntimeException('Esa revisión ya no está pendiente.');
         }
         if (Calendario::semaforo((string) $asig['estado'], (string) $asig['fecha_limite']) !== 'rojo') {
-            throw new RuntimeException('El recordatorio se envía cuando el plazo de ' . Calendario::diasPlazo() . ' días hábiles ya venció (semáforo en rojo).');
+            throw new RuntimeException('El recordatorio se envía cuando el plazo de ' . Calendario::diasRonda((int) $ronda['numero']) . ' días hábiles ya venció (semáforo en rojo).');
         }
         $token = self::nuevoToken();
         RevisionRepository::rotarToken((int) $asig['id'], hash('sha256', $token), self::vence((string) $asig['fecha_limite']));
+        $ok = self::enviarRecordatorio($ronda, $asig, $token);
+        foreach (RevisionRepository::encargados((string) $ronda['carrera']) as $e) {
+            Correo::enviar($e['email'], $e['nombre'], 'Recordatorio enviado a un revisor · ' . $ronda['folio'], 'Se envió un recordatorio a ' . $asig['miembro_nombre'] . ' por la revisión pendiente del protocolo ' . $ronda['folio'] . '.', 'Ver el estado', Correo::enlace('titulacion/comision/' . (int) $ronda['id']), 'recordatorio_copia', (int) $ronda['tramite_id']);
+        }
+        return $ok;
+    }
+
+    /** Correo y aviso de bandeja de recordatorio (manual o automático) con el enlace personal ya rotado. */
+    public static function enviarRecordatorio(array $ronda, array $asig, string $token): bool
+    {
         return self::correoAsignacion($ronda, ['nombre' => $asig['miembro_nombre'], 'email' => $asig['miembro_email']], $token, (string) $asig['fecha_limite'], true);
     }
 
@@ -285,7 +312,8 @@ final class RevisionProtocolo
         if ($asig['propuesta'] === 'no_aprobado' && mb_strlen($obs) < 12) {
             throw new InvalidArgumentException('Si no se aprueba, escribe tus recomendaciones de forma y/o de fondo.');
         }
-        $v = self::valores($ronda) + [
+        // El PDF de cada revisor no revela al pasante: la identidad se restituye en el dictamen del comité.
+        $v = ['nombre' => 'Reservado (doble ciego)', 'cuenta' => '—'] + self::valores($ronda) + [
             'dictamen' => $asig['propuesta'], 'requiere_coord' => (int) $asig['requiere_coord'] === 1 ? 'si' : 'no',
             'observaciones' => $obs, 'firmante' => mb_strtoupper((string) $asig['miembro_nombre']),
         ];
@@ -304,6 +332,114 @@ final class RevisionProtocolo
         }
     }
 
+
+    // ------------------------------------------------------- doble ciego y sorteo
+
+    /** Correos de la asesoría y coasesoría del trámite: no pueden revisar el protocolo de su propio asesorado. @return string[] */
+    public static function asesoriaCorreos(array $ronda): array
+    {
+        $datos = json_decode((string) ($ronda['tramite_datos'] ?? ''), true) ?: [];
+        $p = $datos['protocolo'] ?? [];
+        return array_values(array_filter([strtolower(trim((string) ($p['asesor_correo'] ?? ''))), strtolower(trim((string) ($p['coasesor_correo'] ?? '')))]));
+    }
+
+    /** Genera (y guarda en la vuelta) la copia del protocolo sin datos del pasante ni de la asesoría que ven los revisores. */
+    public static function generarAnonimo(array $tramite, array $ronda): string
+    {
+        [$bytes] = ProtocoloPdf::generar($tramite, true);
+        $rel = 'titulacion/' . (int) $tramite['id'] . '/anonimo-' . bin2hex(random_bytes(8)) . '.pdf';
+        $abs = FirmaElectronica::almacen() . '/' . $rel;
+        if (!is_dir(dirname($abs))) {
+            mkdir(dirname($abs), 0755, true);
+        }
+        file_put_contents($abs, $bytes);
+        if (!empty($ronda['anonimo_ruta']) && is_file(FirmaElectronica::almacen() . '/' . $ronda['anonimo_ruta'])) {
+            @unlink(FirmaElectronica::almacen() . '/' . $ronda['anonimo_ruta']);
+        }
+        RevisionRepository::actualizarRonda((int) $ronda['id'], ['anonimo_ruta' => $rel]);
+        return $rel;
+    }
+
+    /** Ruta de la copia anónima de una vuelta; si no existe (vueltas anteriores a esta función) se genera con los datos del trámite. */
+    public static function rutaAnonima(array $ronda): string
+    {
+        if (!empty($ronda['anonimo_ruta']) && is_file(FirmaElectronica::almacen() . '/' . $ronda['anonimo_ruta'])) {
+            return (string) $ronda['anonimo_ruta'];
+        }
+        $tramite = TitulacionRepository::obtener((int) $ronda['tramite_id']);
+        if ($tramite === null) {
+            throw new RuntimeException('Trámite no encontrado.');
+        }
+        return self::generarAnonimo($tramite, $ronda);
+    }
+
+    /**
+     * Sorteo equitativo: de los integrantes activos (sin el responsable, sin la asesoría del pasante y sin quien ya tiene
+     * asignación en esta vuelta) elige a quienes menos revisiones llevan; los empates se rompen al azar. En una vuelta
+     * corregida se propone primero a quienes revisaron la anterior.
+     * @return int[] ids de integrantes
+     */
+    public static function proponer(array $ronda): array
+    {
+        $carrera = (string) $ronda['carrera'];
+        $ya = [];
+        foreach (RevisionRepository::asignaciones((int) $ronda['id']) as $a) {
+            if ($a['estado'] !== 'cancelada') {
+                $ya[(int) $a['miembro_id']] = true;
+            }
+        }
+        $faltan = self::revisoresPorProtocolo() - count($ya);
+        if ($faltan <= 0) {
+            return [];
+        }
+        $excluidos = self::asesoriaCorreos($ronda);
+        $todos = array_filter(RevisionRepository::miembros($carrera), static fn(array $m): bool => !isset($ya[(int) $m['id']]) && !in_array(strtolower((string) $m['email']), $excluidos, true));
+        $soloMiembros = array_filter($todos, static fn(array $m): bool => $m['rol'] === 'miembro');
+        $candidatos = array_values($soloMiembros ?: $todos);
+        $elegidos = [];
+        if ((int) $ronda['numero'] > 1) {
+            foreach (RevisionRepository::revisoresAnteriores((int) $ronda['tramite_id'], (int) $ronda['numero']) as $id) {
+                foreach ($candidatos as $m) {
+                    if ((int) $m['id'] === $id && count($elegidos) < $faltan) {
+                        $elegidos[] = $id;
+                    }
+                }
+            }
+        }
+        $carga = RevisionRepository::cargaPorMiembro($carrera);
+        $pend = RevisionRepository::pendientesPorMiembro($carrera);
+        $resto = array_values(array_filter($candidatos, static fn(array $m): bool => !in_array((int) $m['id'], $elegidos, true)));
+        shuffle($resto);                                         // desempate al azar…
+        usort($resto, static fn(array $a, array $b): int => [($carga[(int) $a['id']] ?? 0), ($pend[(int) $a['id']] ?? 0)] <=> [($carga[(int) $b['id']] ?? 0), ($pend[(int) $b['id']] ?? 0)]);   // …y sigue la carga (usort es estable)
+        foreach ($resto as $m) {
+            if (count($elegidos) >= $faltan) {
+                break;
+            }
+            $elegidos[] = (int) $m['id'];
+        }
+        return $elegidos;
+    }
+
+    /** Sortea y deja guardada la propuesta que el responsable aprueba o edita. @return int[] */
+    public static function guardarPropuesta(array $ronda): array
+    {
+        $ids = self::proponer($ronda);
+        RevisionRepository::actualizarRonda((int) $ronda['id'], ['propuesta_miembros' => json_encode($ids), 'propuesta_en' => date('Y-m-d H:i:s')]);
+        return $ids;
+    }
+
+    /** Anexos de los revisores de la vuelta, uno por renglón, con el enlace de descarga. */
+    private static function lineasAnexos(int $rondaId): string
+    {
+        $l = [];
+        foreach (self::revisiones($rondaId) as $a) {
+            foreach ($a['adjuntos'] as $j) {
+                $l[] = '• Revisor ' . $a['n'] . ' (' . $a['miembro_nombre'] . '): ' . $j['nombre'] . ' — ' . Correo::enlace(Archivos::url('revision_anexo', (int) $j['id']));
+            }
+        }
+        return implode("\n", $l);
+    }
+
     // ------------------------------------------------------------------- dictamen
 
     /** Revisiones firmadas de la vuelta, numeradas como Revisor 1, 2, 3 con sus observaciones de forma y fondo. */
@@ -316,6 +452,7 @@ final class RevisionProtocolo
                 continue;
             }
             $a['n'] = ++$n;
+            $a['adjuntos'] = RevisionRepository::adjuntos((int) $a['id']);
             $a['texto'] = self::observacionesLegibles($a['forma'], $a['fondo']);
             $salida[] = $a;
         }
@@ -366,7 +503,7 @@ final class RevisionProtocolo
         $bloques = [];
         foreach (self::revisiones((int) $ronda['id']) as $a) {
             $texto = trim(str_replace("\r", '', (string) ($in['revisores'][$a['id']] ?? $a['texto'])));
-            $bloques[] = 'Revisor ' . $a['n'] . ":\n" . mb_substr($texto !== '' ? $texto : 'Sin observaciones.', 0, 6000);
+            $bloques[] = 'Revisor ' . $a['n'] . ' (' . $a['miembro_nombre'] . "):\n" . mb_substr($texto !== '' ? $texto : 'Sin observaciones.', 0, 6000);
         }
         $propias = trim(str_replace("\r", '', (string) ($in['propias'] ?? '')));
         if ($propias !== '') {
@@ -404,6 +541,10 @@ final class RevisionProtocolo
                 . ($hayObs ? "\n\nObservaciones de la revisión, para su consideración en el desarrollo del trabajo:\n\n" . $obs : '')
                 . "\n\nAtentamente\n" . Persona::tratamiento($usuario) . "\nResponsable del Comité de Revisión de Protocolos";
         }
+        $anexos = self::lineasAnexos((int) $ronda['id']);
+        if ($anexos !== '') {
+            $mensaje = rtrim($mensaje) . "\n\nAnexos de los revisores (se descargan con tu sesión de Traza FI):\n" . $anexos;
+        }
         RevisionRepository::actualizarRonda((int) $ronda['id'], [
             'estado' => 'dictaminada', 'dictamen' => $dictamen, 'requiere_coord' => $coord === 'si' ? 1 : 0, 'observaciones' => $obs, 'mensaje' => $mensaje,
             'obs_oficio' => $dictamen === 'aprobado' ? $obsOficio : null,
@@ -436,6 +577,13 @@ final class RevisionProtocolo
         }
         if ($dictamen === 'aprobado' && $tramite) {
             AprobacionTema::emitir($tramite, date('Y-m-d'), $obsOficio !== '' ? $obsOficio : 'Ninguna.', (int) $usuario['id']);
+            // Terminada la revisión se restituyen los datos: portada, nombres y firmas, y se entrega el protocolo registrado.
+            try {
+                ProtocoloRegistrado::emitir(RevisionRepository::ronda((int) $ronda['id']) ?? $ronda, $tramite, $usuario);
+            } catch (\Throwable $e) {
+                error_log('Titulación: no se pudo emitir el protocolo registrado: ' . $e->getMessage());
+                TitulacionRepository::evento((int) $ronda['tramite_id'], (int) $usuario['id'], 'revision', 'No se pudo armar el protocolo registrado; reintenta desde el panel del comité.', false);
+            }
         }
     }
 }

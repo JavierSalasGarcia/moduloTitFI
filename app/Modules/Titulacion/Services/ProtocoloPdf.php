@@ -14,9 +14,10 @@ final class ProtocoloPdf
     }
 
     /**
+     * @param bool $anonimo copia para los revisores (doble ciego): sin nombre, cuenta, asesoría, datos de contacto ni firmas
      * @return array{0:string,1:array} [PDF, cajas de firma por rol: {p,x,y,w} en puntos]
      */
-    public static function generar(array $t): array
+    public static function generar(array $t, bool $anonimo = false): array
     {
         $modalidad = Catalogo::modalidad((string) $t['modalidad']);
         $proto = Catalogo::protocolo((string) $t['modalidad']);
@@ -59,31 +60,47 @@ final class ProtocoloPdf
         $pdf->SetY(42);
 
         $pdf->SetFont('Helvetica', 'B', 11);
-        $pdf->MultiCell(0, 5.5, self::l1('SOLICITUD DE APROBACIÓN DE TEMA DE TITULACIÓN MEDIANTE ' . mb_strtoupper($modalidad['nombre'])), 0, 'C');
-        $pdf->Ln(2);
-        $pdf->SetFont('Helvetica', '', 10);
-        $pdf->Cell(0, 5, self::l1('Toluca, México; ' . $hoy['dia'] . ' de ' . $hoy['mes'] . ' de ' . $hoy['anio']), 0, 1, 'R');
-        $pdf->Ln(2);
-        $pdf->SetFont('Helvetica', 'B', 10);
-        foreach ([mb_strtoupper(Formatos::subdirector()), 'SUBDIRECTOR ACADÉMICO', 'DE LA FACULTAD DE INGENIERÍA', 'DE LA UNIVERSIDAD AUTÓNOMA DEL ESTADO DE MÉXICO', 'PRESENTE'] as $l) {
-            $pdf->Cell(0, 5, self::l1($l), 0, 1);
+        if ($anonimo) {
+            // Doble ciego: la persona que revisa no conoce al pasante ni a su asesoría.
+            $pdf->MultiCell(0, 5.5, self::l1('PROTOCOLO PARA REVISIÓN (DOBLE CIEGO)'), 0, 'C');
+            $pdf->Ln(2);
+            $pdf->SetFont('Helvetica', '', 10);
+            $pdf->MultiCell(0, 5, self::l1('Modalidad de evaluación profesional: ' . $modalidad['nombre'] . '. Este documento omite a propósito los datos del pasante y de la asesoría; el sistema los restituye cuando concluye la revisión.'), 0, 'J');
+            $pdf->Ln(2);
+            $pdf->SetFont('Helvetica', 'B', 10);
+            $pdf->Cell(0, 5, self::l1('Tema propuesto:'), 0, 1);
+            $pdf->MultiCell(0, 5, self::l1($tema !== '' ? $tema : '—'), 0, 'C');
+            $pdf->Ln(4);
+        } else {
+            $pdf->MultiCell(0, 5.5, self::l1('SOLICITUD DE APROBACIÓN DE TEMA DE TITULACIÓN MEDIANTE ' . mb_strtoupper($modalidad['nombre'])), 0, 'C');
+            $pdf->Ln(2);
+            $pdf->SetFont('Helvetica', '', 10);
+            $pdf->Cell(0, 5, self::l1('Toluca, México; ' . $hoy['dia'] . ' de ' . $hoy['mes'] . ' de ' . $hoy['anio']), 0, 1, 'R');
+            $pdf->Ln(2);
+            $pdf->SetFont('Helvetica', 'B', 10);
+            foreach ([mb_strtoupper(Formatos::subdirector()), 'SUBDIRECTOR ACADÉMICO', 'DE LA FACULTAD DE INGENIERÍA', 'DE LA UNIVERSIDAD AUTÓNOMA DEL ESTADO DE MÉXICO', 'PRESENTE'] as $l) {
+                $pdf->Cell(0, 5, self::l1($l), 0, 1);
+            }
+            $pdf->Ln(3);
+            $pdf->SetFont('Helvetica', '', 10);
+            $pdf->MultiCell(0, 5, self::l1("Quien suscribe, $nombre, con número de cuenta " . ($p['cuenta'] ?? '') . ", pasante de $carrera, somete a su consideración el tema:"), 0, 'J');
+            $pdf->Ln(1);
+            $pdf->SetFont('Helvetica', 'B', 10);
+            $pdf->MultiCell(0, 5, self::l1($tema !== '' ? $tema : '—'), 0, 'C');
+            $pdf->Ln(1);
+            $pdf->SetFont('Helvetica', '', 10);
+            $pdf->MultiCell(0, 5, self::l1('El cual será desarrollado para la evaluación profesional en la modalidad de ' . $modalidad['nombre'] . '. Adjunto el protocolo con la propuesta del tema para que sea revisado y, en su caso, aprobado. Sin otro particular, quedo a sus órdenes.'), 0, 'J');
+            $pdf->Ln(4);
         }
-        $pdf->Ln(3);
-        $pdf->SetFont('Helvetica', '', 10);
-        $pdf->MultiCell(0, 5, self::l1("Quien suscribe, $nombre, con número de cuenta " . ($p['cuenta'] ?? '') . ", pasante de $carrera, somete a su consideración el tema:"), 0, 'J');
-        $pdf->Ln(1);
-        $pdf->SetFont('Helvetica', 'B', 10);
-        $pdf->MultiCell(0, 5, self::l1($tema !== '' ? $tema : '—'), 0, 'C');
-        $pdf->Ln(1);
-        $pdf->SetFont('Helvetica', '', 10);
-        $pdf->MultiCell(0, 5, self::l1('El cual será desarrollado para la evaluación profesional en la modalidad de ' . $modalidad['nombre'] . '. Adjunto el protocolo con la propuesta del tema para que sea revisado y, en su caso, aprobado. Sin otro particular, quedo a sus órdenes.'), 0, 'J');
-        $pdf->Ln(4);
 
         $pdf->SetFont('Helvetica', 'B', 11);
         $pdf->Cell(0, 6, self::l1('INFORMACIÓN DEL PROTOCOLO'), 0, 1, 'C');
         $pdf->Ln(1);
         $cron = null;
         foreach ($proto['campos'] as $c) {
+            if ($anonimo && (isset($c['prof']) || isset($c['prof_correo']) || isset($c['prof_grado']) || isset($c['prof_genero']))) {
+                continue;
+            }
             $v = $r[$c['k']] ?? '';
             if (($c['tipo'] ?? '') === 'cronograma') {
                 $cron = [$c, is_array($v) ? $v : []];
@@ -128,6 +145,9 @@ final class ProtocoloPdf
                 $pdf->Ln();
             }
             $pdf->Ln(3);
+        }
+        if ($anonimo) {
+            return [$pdf->Output('S'), []];
         }
         $pdf->SetFont('Helvetica', 'B', 9);
         $pdf->MultiCell(0, 4.5, self::l1('NOTA: El tema tendrá una vigencia de dos años, a partir de la fecha de aceptación (Art. 86, Fracc. VIII, del Reglamento de Evaluación Profesional).'), 0, 'J');

@@ -69,6 +69,10 @@ final class ComisionController extends TitulacionBase
     public function ver(string $id): void
     {
         $r = $this->ronda($id);
+        if ($r['estado'] === 'en_comision' && ($r['propuesta_miembros'] ?? null) === null) {
+            RevisionProtocolo::guardarPropuesta($r);   // vueltas que llegaron antes del sorteo automático
+            $r = RevisionRepository::ronda((int) $r['id']) ?? $r;
+        }
         $asigs = $this->decorarAsignaciones(RevisionRepository::asignaciones((int) $r['id']));
         $u = Auth::usuario();
         $plantilla = Mensajes::plantilla(TitulacionAccess::correoSesion());
@@ -87,8 +91,12 @@ final class ComisionController extends TitulacionBase
             'asignaciones' => $asigs,
             'miembros' => RevisionRepository::miembros((string) $r['carrera']),
             'asignados' => array_column(array_filter($asigs, static fn(array $a): bool => $a['estado'] !== 'cancelada'), 'miembro_id'),
-            'dias' => Calendario::diasPlazo(),
-            'limite' => Calendario::agregarHabiles(new \DateTimeImmutable('today'), Calendario::diasPlazo())->format('d/m/Y'),
+            'dias' => Calendario::diasRonda((int) $r['numero']),
+            'limite' => Calendario::agregarHabiles(new \DateTimeImmutable('today'), Calendario::diasRonda((int) $r['numero']))->format('d/m/Y'),
+            'propuesta' => array_map('intval', (array) (json_decode((string) ($r['propuesta_miembros'] ?? ''), true) ?: [])),
+            'carga' => RevisionRepository::cargaPorMiembro((string) $r['carrera']),
+            'enCurso' => RevisionRepository::pendientesPorMiembro((string) $r['carrera']),
+            'excluidos' => RevisionProtocolo::asesoriaCorreos($r),
             'nivelFirma' => FirmaElectronica::nivelRevisores(),
             'carreras' => Catalogo::carreras(),
         ]);
@@ -116,6 +124,36 @@ final class ComisionController extends TitulacionBase
             flash('error', $e->getMessage());
         }
         redirigir('titulacion/comision/' . $r['id']);
+    }
+
+    /** Nuevo sorteo equitativo de revisores; el responsable lo aprueba o lo edita antes de enviar. */
+    public function proponer(string $id): void
+    {
+        $r = $this->ronda($id);
+        if (!in_array($r['estado'], ['en_comision', 'en_evaluacion', 'por_dictaminar'], true)) {
+            $this->noEncontrado();
+        }
+        $ids = RevisionProtocolo::guardarPropuesta($r);
+        flash($ids ? 'exito' : 'error', $ids ? 'Se sorteó una nueva propuesta (' . count($ids) . ' revisor(es), repartiendo la carga de forma equitativa). Revísala y apruébala o edítala.' : 'No hay integrantes disponibles para proponer (revisa la estructura del comité).');
+        redirigir('titulacion/comision/' . $r['id'] . '#revisores');
+    }
+
+    /** Descarga de un anexo de revisión: el responsable del comité, Titulación, quien lo subió y, concluida la vuelta, el pasante. */
+    public function anexo(string $id): void
+    {
+        $this->privado();
+        $j = ctype_digit($id) && Auth::usuario() ? RevisionRepository::adjunto((int) $id) : null;
+        if ($j === null) {
+            $this->noEncontrado();
+        }
+        $a = RevisionRepository::asignacion((int) $j['asignacion_id']);
+        $autor = $a !== null && strtolower((string) $a['miembro_email']) === TitulacionAccess::correoSesion();
+        $pasante = (int) $j['alumno_id'] === Auth::id() && $j['ronda_estado'] === 'dictaminada' && $j['asig_estado'] === 'firmada';
+        $comite = TitulacionAccess::esPersonal() || TitulacionAccess::esSupervision() || in_array($j['carrera'], TitulacionAccess::carrerasEncargado(), true);
+        if (!$autor && !$pasante && !$comite) {
+            $this->prohibido('Anexo de revisión');
+        }
+        $this->enviarArchivo((string) $j['ruta'], (string) $j['nombre'], false);
     }
 
     public function recordatorio(string $id, string $asig): void

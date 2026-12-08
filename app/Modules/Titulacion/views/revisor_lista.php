@@ -9,7 +9,7 @@
   <tbody>
   <?php foreach ($asignaciones as $a): ?>
     <tr>
-      <td><strong><?= e($a['folio']) ?></strong> · <?= e($a['alumno_nombre']) ?><br><span class="texto-secundario">«<?= e(mb_strimwidth((string) $a['titulo'], 0, 80, '…')) ?>» (<?= (int) $a['numero'] ?>ª revisión)</span></td>
+      <td><strong><?= e($a['folio']) ?></strong><br><span class="texto-secundario">«<?= e(mb_strimwidth((string) $a['titulo'], 0, 80, '…')) ?>» (<?= (int) $a['numero'] ?>ª revisión)</span></td>
       <td><?= e($carreras[$a['carrera']]['nombre'] ?? $a['carrera']) ?></td>
       <td><?= e(date('d/m/Y', strtotime((string) $a['fecha_limite']))) ?></td>
       <td><?php include __DIR__ . '/_semaforo.php'; ?></td>

@@ -237,7 +237,7 @@ final class PanelController extends TitulacionBase
         }
         foreach (RevisionRepository::delEvaluador($email) as $a) {
             if (in_array($a['estado'], ['pendiente', 'borrador'], true) && $a['tramite_estado'] !== 'abandonado') {
-                $add('Revisión', 'Revisar el protocolo de ' . $a['alumno_nombre'] . ' (límite ' . date('d/m/Y', strtotime((string) $a['fecha_limite'])) . ')', 'titulacion/revision/' . (int) $a['id'], (int) $a['tramite_id'], $a['folio'], $a['asignada_en']);
+                $add('Revisión', 'Revisar el protocolo ' . $a['folio'] . ' (límite ' . date('d/m/Y', strtotime((string) $a['fecha_limite'])) . ')', 'titulacion/revision/' . (int) $a['id'], (int) $a['tramite_id'], $a['folio'], $a['asignada_en']);
             }
         }
         $carreras = TitulacionAccess::carrerasEncargado();

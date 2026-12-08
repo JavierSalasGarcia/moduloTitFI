@@ -88,4 +88,13 @@ final class Calendario
     {
         return max(1, (int) (function_exists('ajuste') ? \ajuste('titulacion_dias_revision', '7') : 7));
     }
+
+    /** Días hábiles que se dan a los revisores: 3 en la primera ronda; en las siguientes, el plazo general. */
+    public static function diasRonda(int $numero): int
+    {
+        if ($numero <= 1) {
+            return max(1, (int) (function_exists('ajuste') ? \ajuste('titulacion_dias_primera_ronda', '3') : 3));
+        }
+        return self::diasPlazo();
+    }
 }

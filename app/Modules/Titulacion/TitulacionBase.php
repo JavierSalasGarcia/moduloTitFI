@@ -15,6 +15,9 @@ abstract class TitulacionBase extends Controller
 {
     protected function privado(): void
     {
+        if (Auth::usuario() !== null) {
+            Services\RevisionRecordatorios::siToca();   // respaldo del cron: recordatorios de revisiones vencidas, a lo más cada hora
+        }
         header('Cache-Control: no-store, private, max-age=0');
         header('Pragma: no-cache');
         header('X-Robots-Tag: noindex, nofollow, noarchive');
@@ -132,6 +135,7 @@ abstract class TitulacionBase extends Controller
         foreach ($asigs as &$a) {
             $a['semaforo'] = Services\Calendario::semaforo((string) $a['estado'], (string) $a['fecha_limite'], $hoy);
             $a['restan'] = Services\Calendario::restantes($hoy, new \DateTimeImmutable((string) $a['fecha_limite']));
+            $a['plazo'] = max(1, Services\Calendario::restantes(new \DateTimeImmutable(substr((string) $a['asignada_en'], 0, 10)), new \DateTimeImmutable((string) $a['fecha_limite'])));
             $a['transcurridos'] = Services\Calendario::restantes(new \DateTimeImmutable(substr((string) $a['asignada_en'], 0, 10)), $hoy);
         }
         return $asigs;
