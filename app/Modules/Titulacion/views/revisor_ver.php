@@ -35,7 +35,7 @@ $firmada = $a['estado'] === 'firmada';
     <dt><strong>Título</strong></dt><dd style="margin:0"><?= e((string) $r['titulo']) ?></dd>
     <dt><strong>Recibido</strong></dt><dd style="margin:0"><?= e(fecha_corta((string) $r['fecha_recepcion'])) ?></dd>
   </dl>
-  <p class="tit-aviso" style="margin:12px 0 0"><strong>Revisión de doble ciego.</strong> El documento omite a propósito el nombre del pasante y de su asesoría: no intentes averiguarlo. El pasante sí conocerá quién revisó su protocolo y recibirá tus observaciones por medio del responsable del comité.</p>
+  <p class="tit-aviso" style="margin:12px 0 0"><strong>Revisión de doble ciego.</strong> El documento omite a propósito el nombre del pasante y de su asesoría: no intentes averiguarlo. El pasante tampoco sabrá quién lo revisó: recibirá tus observaciones como «Revisor N», por medio del responsable del comité.</p>
   <p style="margin:12px 0 0"><a class="btn btn-primario" href="<?= url(str_contains($base, '/t/') ? $base . '/documento' : \App\Modules\Titulacion\Services\Archivos::url('revision', (int) $a['id'])) ?>" target="_blank" rel="noopener">Abrir el protocolo (PDF)</a></p>
 </section>
 

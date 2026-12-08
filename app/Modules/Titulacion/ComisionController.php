@@ -153,7 +153,8 @@ final class ComisionController extends TitulacionBase
         if (!$autor && !$pasante && !$comite) {
             $this->prohibido('Anexo de revisión');
         }
-        $this->enviarArchivo((string) $j['ruta'], (string) $j['nombre'], false);
+        $soloPasante = $pasante && !$autor && !$comite;
+        $this->enviarArchivo((string) $j['ruta'], $soloPasante ? RevisionProtocolo::nombreAnexo(RevisionProtocolo::numeroAnexo((int) $j['asignacion_id']), (string) $j['nombre']) : (string) $j['nombre'], false);
     }
 
     public function recordatorio(string $id, string $asig): void

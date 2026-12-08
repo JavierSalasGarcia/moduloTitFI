@@ -44,7 +44,7 @@ Menú **Titulación → Configurar formatos** (`titulacion/configuracion`). Requ
 
 Requiere `database/migrations/019_titulacion_revision_protocolos.sql`. El menú de cada persona muestra solo lo que le toca (las entradas usan `condicion` en `module.json`).
 
-1. **Pasante**: sube su protocolo firmado en la etapa «Protocolo y aprobación del tema» y ve una línea de tiempo (subido, recibido, en la comisión, en evaluación, dictamen). Ve el dictamen consolidado con el nombre de cada revisor (la revisión es doble ciego: los revisores no lo conocen a él). Un pasante de licenciatura no ve la entrada de posgrado.
+1. **Pasante**: sube su protocolo firmado en la etapa «Protocolo y aprobación del tema» y ve una línea de tiempo (subido, recibido, en la comisión, en evaluación, dictamen). Ve el dictamen consolidado como «Revisor 1, 2…», sin nombres (la revisión es doble ciego en ambos sentidos). Un pasante de licenciatura no ve la entrada de posgrado.
 2. **Personal operativo** (*Protocolos recibidos*): recibe aviso por correo, revisa y turna cada protocolo a la comisión de la licenciatura.
 3. **Encargado de comisión** (*Mi comisión*): elige a los evaluadores de su comisión; cada uno recibe un enlace personal con fecha límite (por defecto 7 días hábiles). Ve un semáforo por evaluador (verde, ámbar, rojo, azul = firmada), envía recordatorios y, cuando todos firmaron, consolida y firma el dictamen.
 4. **Evaluador** (*Protocolos por evaluar*): redacta recomendaciones de forma y de fondo, indica si se aprueba y si requiere al coordinador, y firma; se genera el formato «Revisión de protocolo» (`RevisionProtocolo.pdf`, editable en el visor).

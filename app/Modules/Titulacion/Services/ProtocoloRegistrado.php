@@ -31,7 +31,6 @@ final class ProtocoloRegistrado
         $p = $datos['datos'] ?? [];
         $r = $datos['protocolo'] ?? [];
         $carrera = Catalogo::carreras()[$ronda['carrera']]['nombre'] ?? (string) $ronda['carrera'];
-        $revisores = array_map(static fn(array $a): string => Persona::tratamiento(['nombre' => $a['miembro_nombre']]), RevisionProtocolo::revisiones((int) $ronda['id']));
         $asesor = trim((string) ($r['asesor'] ?? '')) !== '' ? Persona::tratamiento(['nombre' => (string) $r['asesor'], 'grado' => $r['asesor_grado'] ?? null]) : '—';
         $coasesor = trim((string) ($r['coasesor'] ?? '')) !== '' ? Persona::tratamiento(['nombre' => (string) $r['coasesor'], 'grado' => $r['coasesor_grado'] ?? null]) : 'No aplica';
         $responsable = Persona::tratamiento($usuario);
@@ -46,11 +45,10 @@ final class ProtocoloRegistrado
             ['Licenciatura', $carrera],
             ['Título del trabajo', (string) ($ronda['titulo'] ?? '')],
             ['Asesor', $asesor], ['Coasesor', $coasesor],
-            ['Revisores (doble ciego)', $revisores ? implode('; ', $revisores) : '—'],
             ['Vueltas de revisión', (string) (int) $ronda['numero']],
             ['Fecha de aprobación', Hoja::fecha()],
         ], 52);
-        $pdf->texto('El Comité de Revisión de Protocolos de la licenciatura aprobó este protocolo mediante una revisión de doble ciego: quienes lo revisaron no conocieron al pasante ni a su asesoría, y el pasante conoce a sus revisores. Se anexa el protocolo con las firmas del pasante y de su asesoría.', '', 9.5);
+        $pdf->texto('El Comité de Revisión de Protocolos de la licenciatura aprobó este protocolo mediante una revisión de doble ciego: quienes lo revisaron no conocieron al pasante ni a su asesoría, y el pasante no conoce a sus revisores. Se anexa el protocolo con las firmas del pasante y de su asesoría.', '', 9.5);
         $pdf->Ln(2);
         $pdf->texto('Recuerde: la autorización de un coasesor, cuando lo haya, debe someterse a los H.H. Consejos Académico y de Gobierno antes del examen previo.', 'B', 9);
         $cajas = $pdf->firmas([['rol' => 'responsable', 'arriba' => 'REGISTRÓ', 'nombre' => $responsable, 'cargo' => ['RESPONSABLE DEL COMITÉ DE REVISIÓN DE PROTOCOLOS']]], 26);
@@ -107,7 +105,7 @@ final class ProtocoloRegistrado
         $r = $tramite['datos']['protocolo'] ?? [];
         $titulo = (string) ($ronda['titulo'] ?? '');
         $enlaceToken = Correo::enlace('titulacion/registrado/t/' . $token);
-        $texto = 'El protocolo «' . $titulo . '» (' . $tramite['folio'] . ') quedó registrado: lo aprobó el Comité de Revisión de Protocolos. El documento incluye la portada con el folio, los nombres del pasante, de la asesoría y de los revisores, y el protocolo con las firmas.';
+        $texto = 'El protocolo «' . $titulo . '» (' . $tramite['folio'] . ') quedó registrado: lo aprobó el Comité de Revisión de Protocolos. El documento incluye la portada con el folio, los nombres del pasante y de la asesoría, y el protocolo con las firmas.';
         $destinos = [];
         $destinos[strtolower((string) $ronda['alumno_email'])] = [(string) $ronda['alumno_nombre'], Correo::enlace('titulacion/registrado/' . (int) $ronda['id']), 'Abrir el protocolo registrado'];
         foreach (['asesor', 'coasesor'] as $rol) {

@@ -309,14 +309,15 @@ final class Catalogo
                 $a('planteamiento', 'Planteamiento del problema', 'Planteamiento del problema', 'Problemática abordada, actualidad, relevancia y vinculación con el área de estudio.'),
                 $a('justificacion', 'Justificación', 'Justificación'),
                 $objetivo('Objetivo general', 'Qué se logró con la aplicación del conocimiento.'), $a('metodologia', 'Metodología', 'Metodología', 'Técnicas y métodos para alcanzar el objetivo.'), $refs, $crono('Cronograma de actividades')]],
-            'autoempleo' => ['ProtocoloAutoempleo.docx', [$titulo('Título', 'Título (nombre de la unidad económica)'),
+            'autoempleo' => ['ProtocoloAutoempleo.docx', [$titulo('Título', 'Título del reporte (no uses el nombre de la unidad económica)'),
                 ['k' => 'periodo', 'h' => 'Periodo de participación (mínimo un año)', 'label' => 'Periodo de participación (mínimo un año)', 'tipo' => 'texto', 'max' => 160, 'req' => true],
                 ...$asesor, $area,
-                $a('planteamiento', 'Planteamiento', 'Planteamiento', 'Objeto, nombre o razón social, domicilio fiscal, giro, número de accionistas y de empleados, tipo de participación (propietario, socio, empresario o empleador).'),
+                $a('planteamiento', 'Planteamiento', 'Planteamiento', 'Objeto, giro, número de accionistas y de empleados, tipo de participación (propietario, socio, empresario o empleador). No escribas aquí el nombre, la razón social ni el domicilio: van en el campo siguiente, que no ven quienes revisan.'),
+                ['k' => 'unidad', 'h' => 'Datos de la unidad económica', 'label' => 'Nombre o razón social y domicilio fiscal de la unidad económica', 'tipo' => 'area', 'filas' => 2, 'max' => 400, 'req' => true, 'reservado' => true, 'ayuda' => 'Este dato no lo ven quienes revisan tu protocolo (doble ciego).'],
                 $a('justificacion', 'Justificación', 'Justificación'),
                 $objetivo('Objetivo general', 'Actividades realizadas dentro de la unidad económica.'), $refs, $crono('Planificación de actividades')]],
             'residencia' => ['ProtocoloResidencia.docx', [
-                ['k' => 'investigador', 'h' => 'Nombre del profesor investigador responsable del proyecto', 'label' => 'Profesor investigador responsable del proyecto (SNI u organismo similar)', 'tipo' => 'texto', 'max' => 160, 'req' => true],
+                ['k' => 'investigador', 'h' => 'Nombre del profesor investigador responsable del proyecto', 'label' => 'Profesor investigador responsable del proyecto (SNI u organismo similar)', 'tipo' => 'texto', 'max' => 160, 'req' => true, 'reservado' => true, 'ayuda' => 'Este dato no lo ven quienes revisan tu protocolo (doble ciego).'],
                 ...$asesor, $area,
                 ['k' => 'proyecto', 'h' => 'Título del proyecto de investigación', 'label' => 'Título del proyecto de investigación', 'tipo' => 'area', 'filas' => 2, 'max' => 400, 'req' => true],
                 ['k' => 'clave_proyecto', 'h' => 'Clave de registro del proyecto', 'label' => 'Clave de registro del proyecto', 'tipo' => 'texto', 'max' => 80, 'req' => true],
@@ -568,7 +569,7 @@ final class Catalogo
 
         $etapas[] = [
             'clave' => 'protocolo', 'titulo' => 'Protocolo y aprobación del tema', 'tipo' => 'captura',
-            'descripcion' => 'Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo. La revisión es de doble ciego: tus revisores no verán tu nombre ni el de tu asesoría (la copia que reciben omite esos datos; evita escribir nombres propios en el texto del protocolo), y tú sí sabrás quiénes te revisaron. Cuando el comité lo apruebe, la plataforma le agrega su portada con los nombres y firmas y te lo entrega, junto con tu asesoría, como protocolo registrado. Recordatorio: si tu trabajo tendrá coasesor, el formato para autorizarlo debe someterse a los H.H. Consejos Académico y de Gobierno antes del examen previo.',
+            'descripcion' => 'Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo. La revisión es de doble ciego: tus revisores no verán tu nombre ni el de tu asesoría (la copia que reciben omite esos datos) y tú no sabrás quiénes te revisaron: sus observaciones llegan como «Revisor 1, 2…». No escribas tu nombre ni el de tu asesoría dentro del texto: los campos que los piden se omiten solos de la copia que reciben los revisores. Cuando el comité lo apruebe, la plataforma le agrega su portada con los nombres y firmas y te lo entrega, junto con tu asesoría, como protocolo registrado. Recordatorio: si tu trabajo tendrá coasesor, el formato para autorizarlo debe someterse a los H.H. Consejos Académico y de Gobierno antes del examen previo.',
             'campos' => $proto['campos'] ?? [],
             'formatos' => ['protocolo'],
             'documentos' => [

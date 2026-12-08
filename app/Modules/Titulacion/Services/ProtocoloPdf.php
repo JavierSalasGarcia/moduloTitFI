@@ -98,7 +98,7 @@ final class ProtocoloPdf
         $pdf->Ln(1);
         $cron = null;
         foreach ($proto['campos'] as $c) {
-            if ($anonimo && (isset($c['prof']) || isset($c['prof_correo']) || isset($c['prof_grado']) || isset($c['prof_genero']))) {
+            if ($anonimo && (!empty($c['reservado']) || isset($c['prof']) || isset($c['prof_correo']) || isset($c['prof_grado']) || isset($c['prof_genero']))) {
                 continue;
             }
             $v = $r[$c['k']] ?? '';

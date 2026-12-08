@@ -86,7 +86,7 @@ $vuelta = Mensajes::ordinal((int) $r['numero']);
 <?php if ($puedeDictaminar): ?>
 <section class="tarjeta" id="mensaje">
   <h2><?= $revisiones ? 'Observaciones y mensaje al pasante' : 'Resolver la versión corregida' ?></h2>
-  <p class="texto-secundario"><?= $revisiones ? 'Compilación de las observaciones de cada revisor con su nombre (el pasante sí sabe quién revisó) y sus anexos, que se agregan solos al final del mensaje. Pulsa «Editar» para ajustar un texto; el mensaje de abajo se arma con la plantilla y las observaciones, y también puedes corregirlo antes de enviarlo.' : 'Escribe, si hace falta, tus observaciones; el mensaje se arma con tu plantilla.' ?></p>
+  <p class="texto-secundario"><?= $revisiones ? 'Compilación de las observaciones de cada revisor (en el mensaje al pasante aparecen solo como «Revisor 1, 2…»: el pasante nunca sabe quién lo revisó) y sus anexos, que se agregan solos al final del mensaje. Pulsa «Editar» para ajustar un texto; el mensaje de abajo se arma con la plantilla y las observaciones, y también puedes corregirlo antes de enviarlo.' : 'Escribe, si hace falta, tus observaciones; el mensaje se arma con tu plantilla.' ?></p>
   <form class="formulario" method="post" action="<?= url($base . '/dictaminar') ?>" id="form-dictamen">
     <input type="hidden" name="_csrf" value="<?= $csrf ?>">
     <?php foreach ($revisiones as $rv): ?>
@@ -153,7 +153,7 @@ $vuelta = Mensajes::ordinal((int) $r['numero']);
   var mensaje = form.querySelector('[data-mensaje]');
   function observaciones() {
     var partes = [];
-    form.querySelectorAll('[data-revisor]').forEach(function (t) { partes.push('Revisor ' + t.getAttribute('data-revisor') + ' (' + t.getAttribute('data-nombre') + '):\n' + t.value.trim()); });
+    form.querySelectorAll('[data-revisor]').forEach(function (t) { partes.push('Revisor ' + t.getAttribute('data-revisor') + ':\n' + t.value.trim()); });
     var p = form.querySelector('[data-propias]').value.trim();
     if (p) { partes.push('Responsable del comité:\n' + p); }
     return partes.join('\n\n');

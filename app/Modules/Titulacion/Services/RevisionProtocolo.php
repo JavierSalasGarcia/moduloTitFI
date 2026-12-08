@@ -197,8 +197,7 @@ final class RevisionProtocolo
         }
         if ($res['asignados'] > 0) {
             RevisionRepository::actualizarRonda((int) $ronda['id'], ['estado' => 'en_evaluacion', 'evaluacion_en' => $ronda['evaluacion_en'] ?: date('Y-m-d H:i:s')]);
-            $nombres = array_map(static fn(array $a): string => (string) $a['miembro_nombre'], array_filter(RevisionRepository::asignaciones((int) $ronda['id']), static fn(array $a): bool => $a['estado'] !== 'cancelada'));
-            TitulacionRepository::evento((int) $ronda['tramite_id'], $usuarioId, 'revision', 'Tu protocolo está en revisión (doble ciego: tus revisores no saben quién eres). Revisan: ' . implode('; ', $nombres) . '. Plazo: ' . (new DateTimeImmutable($limite))->format('d/m/Y') . '.');
+            TitulacionRepository::evento((int) $ronda['tramite_id'], $usuarioId, 'revision', 'Tu protocolo está en revisión (doble ciego: quienes lo revisan no saben quién eres y tú no sabrás quiénes son). Plazo: ' . (new DateTimeImmutable($limite))->format('d/m/Y') . '.');
         }
         return $res;
     }
@@ -428,13 +427,32 @@ final class RevisionProtocolo
         return $ids;
     }
 
+    /** Nombre con que el pasante descarga un anexo: sin el nombre original del archivo, que podría delatar al revisor. */
+    public static function nombreAnexo(int $n, string $original): string
+    {
+        $ext = strtolower(pathinfo($original, PATHINFO_EXTENSION));
+        return 'Anexo del revisor ' . $n . ($ext !== '' ? '.' . $ext : '');
+    }
+
+    /** Número («Revisor N») que el pasante ve para esa asignación. */
+    public static function numeroAnexo(int $asignacionId): int
+    {
+        $asig = RevisionRepository::asignacion($asignacionId);
+        foreach ($asig ? self::revisiones((int) $asig['revision_id']) : [] as $a) {
+            if ((int) $a['id'] === $asignacionId) {
+                return (int) $a['n'];
+            }
+        }
+        return 1;
+    }
+
     /** Anexos de los revisores de la vuelta, uno por renglón, con el enlace de descarga. */
     private static function lineasAnexos(int $rondaId): string
     {
         $l = [];
         foreach (self::revisiones($rondaId) as $a) {
             foreach ($a['adjuntos'] as $j) {
-                $l[] = '• Revisor ' . $a['n'] . ' (' . $a['miembro_nombre'] . '): ' . $j['nombre'] . ' — ' . Correo::enlace(Archivos::url('revision_anexo', (int) $j['id']));
+                $l[] = '• Revisor ' . $a['n'] . ': ' . self::nombreAnexo((int) $a['n'], (string) $j['nombre']) . ' — ' . Correo::enlace(Archivos::url('revision_anexo', (int) $j['id']));
             }
         }
         return implode("\n", $l);
@@ -503,7 +521,7 @@ final class RevisionProtocolo
         $bloques = [];
         foreach (self::revisiones((int) $ronda['id']) as $a) {
             $texto = trim(str_replace("\r", '', (string) ($in['revisores'][$a['id']] ?? $a['texto'])));
-            $bloques[] = 'Revisor ' . $a['n'] . ' (' . $a['miembro_nombre'] . "):\n" . mb_substr($texto !== '' ? $texto : 'Sin observaciones.', 0, 6000);
+            $bloques[] = 'Revisor ' . $a['n'] . ":\n" . mb_substr($texto !== '' ? $texto : 'Sin observaciones.', 0, 6000);
         }
         $propias = trim(str_replace("\r", '', (string) ($in['propias'] ?? '')));
         if ($propias !== '') {

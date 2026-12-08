@@ -193,7 +193,7 @@ final class TramiteController extends TitulacionBase
     }
 
     /**
-     * Línea de tiempo de la revisión del protocolo (los nombres de los revisores van en el aviso de su asignación y en el mensaje del resultado: el pasante sí los conoce).
+     * Línea de tiempo de la revisión del protocolo (el pasante nunca ve quiénes revisan: solo «Revisor N»).
      *
      * @return array{pasos: array<int,array{texto:string,clase:string}>, ronda: ?array}|null
      */
