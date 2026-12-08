@@ -13,6 +13,7 @@ use App\Modules\Reuniones\Services\VisorReunionesService;
 use App\Modules\Reuniones\Services\ConfirmacionNotifier;
 use App\Modules\Reuniones\Services\IcsReunion;
 use App\Modules\Reuniones\Services\ChatNotifier;
+use App\Modules\Reuniones\Services\ConvocatoriaService;
 final class ReunionesController extends Controller
 {
     public function __construct(string $modulo, private readonly ReunionRepository $repositorio = new ReunionRepository()) {
@@ -34,6 +35,7 @@ final class ReunionesController extends Controller
             'busqueda' => trim((string) ($_GET['q'] ?? '')),
             'categoriaSeleccionada' => (int) ($_GET['categoria'] ?? 0),
             'puedePrecargar' => ReunionPolicy::puedePrecargar(),
+            'borradores' => count($this->repositorio->borradoresPorConvocar(Auth::id())),
             'pestana' => $_GET['tab'] ?? 'convocar',
         ]);
     }
@@ -51,12 +53,20 @@ final class ReunionesController extends Controller
             echo 'Acceso denegado.';
             return;
         }
+        $copia = ctype_digit((string) ($_GET['copiar'] ?? '')) ? $this->repositorio->datosParaCopiar((int) $_GET['copiar'], Auth::id()) : null;
         $this->vista('nueva', [
-            'titulo' => 'Convocar reunión',
-            'posgrados' => $this->repositorio->posgrados(),
+            'titulo' => 'Convocar reuniones',
+            'posgrados' => Auth::tieneRol('admin') ? $this->repositorio->posgrados() : $this->repositorio->posgradosDe(Auth::id()),
             'usuario' => $this->repositorio->usuarioActual(),
             'usuarios' => $this->repositorio->usuariosActivos(),
+            'puedeDesignar' => $this->puedeDesignarPresidente(),
+            'copia' => $copia,
         ]);
+    }
+    /** Quién puede poner de presidente a otra persona: administradores y coordinadores. Todos los demás presiden lo que convocan. */
+    private function puedeDesignarPresidente(): bool
+    {
+        return Auth::tieneRol('admin', 'coordinador') || $this->repositorio->posgradosDe(Auth::id()) !== [];
     }
     public function coordinadores(): void
     {
@@ -80,6 +90,7 @@ final class ReunionesController extends Controller
         flash((new CoordinadorService())->revocar((int) $id) ? 'success' : 'danger', 'Asignación actualizada.');
         redirigir('reuniones/coordinadores');
     }
+    /** Crea de una vez de 1 a 20 reuniones con las mismas personas y un presidente (docs/REUNIONES_PRESIDENTE_Y_LOTES.md). */
     public function crear(): void
     {
         if (!ReunionPolicy::puedeAccederModulo()) {
@@ -88,104 +99,119 @@ final class ReunionesController extends Controller
             return;
         }
         $u = Auth::usuario();
-        $organizador = $u;
-        if (Auth::tieneRol('coordinador') && (int) $this->post('organizador_id') > 0) $organizador = Database::una('SELECT id, nombre, email FROM usuarios WHERE id = ? AND activo = 1', [(int) $this->post('organizador_id')]) ?: $u;
-        $asunto = $this->post('asunto');
-        $descripcion = $this->post('descripcion');
-        $inicio = $this->post('rango_inicio');
-        $fin = $this->post('rango_fin');
-        $horaInicio = $this->post('hora_inicio', '08:00');
-        $horaFin = $this->post('hora_fin', '20:00');
+        $uid = (int) $u['id'];
+        $falla = static function (string $mensaje): never { flash('danger', $mensaje); redirigir('reuniones/nueva'); };
+        $items = json_decode((string) ($_POST['reuniones_json'] ?? '[]'), true);
+        if (!is_array($items) || !$items || count($items) > 20) $falla('Agrega entre 1 y 20 reuniones.');
         $posgrado = (int) $this->post('posgrado_id', '0') ?: null;
-        if (Auth::tieneRol('coordinador') && (!$posgrado || !Database::una('SELECT id FROM reuniones_coordinadores WHERE usuario_id = ? AND posgrado_id = ? AND activo = 1', [(int) $u['id'], $posgrado]))) { flash('danger', 'Solo puedes precargar reuniones de un posgrado que tengas asignado.'); redirigir('reuniones/nueva'); }
-        $horarios = json_decode((string) ($_POST['horarios_json'] ?? '[]'), true);
+        if ($posgrado && !Auth::tieneRol('admin') && !Database::una('SELECT id FROM reuniones_coordinadores WHERE usuario_id = ? AND posgrado_id = ? AND activo = 1', [$uid, $posgrado])) $falla('Solo puedes precargar reuniones de un posgrado que tengas asignado.');
 
-        if ($asunto === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $inicio) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $fin) || $inicio > $fin || !preg_match('/^(08|09|1[0-9]|20):[0-5][0-9]$/', $horaInicio) || !preg_match('/^(08|09|1[0-9]|20):[0-5][0-9]$/', $horaFin)) {
-            flash('danger', 'Captura un asunto y un rango de fechas válido.');
-            redirigir('reuniones/nueva');
+        try { $guestIds = array_unique(array_merge((array) ($_POST['invitados'] ?? []), \App\Core\RecipientGroups::recipients('grupos_invitados'))); }
+        catch (\InvalidArgumentException $ex) { $falla($ex->getMessage()); }
+        $internos = [];   // id => fila (solo cuentas activas)
+        foreach ($guestIds as $gid) {
+            $invitado = Database::una('SELECT id, nombre, email FROM usuarios WHERE id = ? AND activo = 1', [(int) $gid]);
+            if ($invitado) $internos[(int) $invitado['id']] = $invitado;
         }
-
-        $horarios = is_array($horarios) ? array_values(array_filter($horarios, static function ($h) use ($inicio, $fin): bool {
-            if (!is_array($h) || !isset($h['inicio'], $h['fin'])) return false;
-            try { $a = new \DateTimeImmutable((string) $h['inicio']); $b = new \DateTimeImmutable((string) $h['fin']); }
-            catch (\Throwable) { return false; }
-            return $a->format('Y-m-d') >= $inicio && $b->format('Y-m-d') <= $fin && ($b->getTimestamp() - $a->getTimestamp()) === 3600;
-        })) : [];
-
-        if (!$horarios) {
-            $base = new \DateTimeImmutable($inicio . ' ' . $horaInicio . ':00');
-            if ((new \DateTimeImmutable($inicio . ' ' . $horaFin . ':00'))->getTimestamp() - $base->getTimestamp() !== 3600) { flash('danger', 'La franja inicial debe durar exactamente 60 minutos.'); redirigir('reuniones/nueva'); }
-            $horarios[] = ['inicio' => $base->format('Y-m-d H:i:s'), 'fin' => $base->modify('+1 hour')->format('Y-m-d H:i:s')];
-        }
-
-        $invitados = [];
-        try { $guestIds=array_unique(array_merge((array)($_POST['invitados']??[]),\App\Core\RecipientGroups::recipients('grupos_invitados'))); }
-        catch (\InvalidArgumentException $ex) { flash('error',$ex->getMessage()); redirigir('reuniones/nueva'); }
-        foreach ($guestIds as $id) {
-            $invitado = Database::una('SELECT id, nombre, email FROM usuarios WHERE id = ? AND activo = 1', [(int) $id]);
-            if ($invitado && (int) $invitado['id'] !== (int) $u['id']) {
-                $invitados[$invitado['email']] = ['usuario_id' => (int) $invitado['id'], 'nombre' => $invitado['nombre'], 'correo' => $invitado['email']];
-            }
-        }
-
+        $externos = [];
         foreach (preg_split('/[,\s]+/', $this->post('invitados_externos'), -1, PREG_SPLIT_NO_EMPTY) as $correo) {
-            if (filter_var($correo, FILTER_VALIDATE_EMAIL)) {
-                $invitados[strtolower($correo)] = ['usuario_id' => null, 'nombre' => null, 'correo' => strtolower($correo)];
-            }
+            if (filter_var($correo, FILTER_VALIDATE_EMAIL)) $externos[strtolower($correo)] = ['usuario_id' => null, 'nombre' => null, 'correo' => strtolower($correo)];
         }
 
-        $permitidas = ['doc', 'docx', 'ppt', 'pptx', 'pdf'];
-        $archivosCarga = [];
-        foreach ((array) ($_FILES['archivos']['name'] ?? []) as $i => $nombre) {
-            if (($_FILES['archivos']['error'][$i] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
-                continue;
+        // Presidente: por omisión quien convoca; coordinadores y administradores pueden designar a otra persona, siempre entre las elegidas.
+        $designa = $this->puedeDesignarPresidente();
+        $presidenteDe = static function (int $pedido) use ($designa, $uid, $internos): ?int {
+            if (!$designa || $pedido <= 0 || $pedido === $uid) return $uid;
+            return isset($internos[$pedido]) ? $pedido : null;
+        };
+        $presidenteGlobal = $presidenteDe((int) $this->post('presidente_id', '0'));
+        if ($presidenteGlobal === null) $falla('El presidente debe ser una de las personas invitadas.');
+
+        $listas = [];
+        foreach ($items as $n => $x) {
+            $etq = 'Reunión ' . ($n + 1) . ': ';
+            if (!is_array($x)) $falla($etq . 'datos no válidos.');
+            $asunto = trim((string) ($x['asunto'] ?? ''));
+            $inicio = (string) ($x['rango_inicio'] ?? '');
+            $fin = (string) ($x['rango_fin'] ?? '');
+            if ($asunto === '' || mb_strlen($asunto) > 180) $falla($etq . 'captura un asunto de hasta 180 caracteres.');
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $inicio) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $fin) || $inicio > $fin) $falla($etq . 'el rango de fechas no es válido.');
+            $horarios = [];
+            foreach ((array) ($x['horarios'] ?? []) as $h) {
+                if (!is_array($h) || !isset($h['inicio'], $h['fin'])) continue;
+                try { $a = new \DateTimeImmutable((string) $h['inicio']); $b = new \DateTimeImmutable((string) $h['fin']); }
+                catch (\Throwable) { continue; }
+                if ($a->format('Y-m-d') >= $inicio && $b->format('Y-m-d') <= $fin && ($b->getTimestamp() - $a->getTimestamp()) === 3600) {
+                    $horarios[$a->format('Y-m-d H:i:s')] = ['inicio' => $a->format('Y-m-d H:i:s'), 'fin' => $b->format('Y-m-d H:i:s')];
+                }
             }
-            $archivo = [
-                'name' => $nombre, 'type' => $_FILES['archivos']['type'][$i],
-                'tmp_name' => $_FILES['archivos']['tmp_name'][$i], 'error' => $_FILES['archivos']['error'][$i],
-                'size' => (int) $_FILES['archivos']['size'][$i],
-            ];
-            $ext = strtolower(pathinfo($nombre, PATHINFO_EXTENSION));
-            $mime = $archivo['error'] === UPLOAD_ERR_OK && is_file($archivo['tmp_name']) ? (new \finfo(FILEINFO_MIME_TYPE))->file($archivo['tmp_name']) : ''; $mimesPermitidos = ['doc' => ['application/msword'], 'docx' => ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip'], 'ppt' => ['application/vnd.ms-powerpoint'], 'pptx' => ['application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/zip'], 'pdf' => ['application/pdf']];
-            if ($archivo['error'] !== UPLOAD_ERR_OK || $archivo['size'] > 5 * 1024 * 1024 || !in_array($ext, $permitidas, true) || !in_array($mime, $mimesPermitidos[$ext] ?? [], true)) {
-                flash('danger', 'Todos los archivos deben ser válidos, pesar máximo 5 MB y usar doc, docx, ppt, pptx o pdf.');
-                redirigir('reuniones/nueva');
-            }
-            $archivosCarga[] = $archivo;
+            if (!$horarios || count($horarios) > 120) $falla($etq . 'elige entre 1 y 120 franjas de una hora.');
+            ksort($horarios);
+            $pedido = (int) ($x['presidente_id'] ?? 0);
+            $pres = $pedido > 0 ? ($presidenteDe($pedido) ?? $falla($etq . 'el presidente debe ser una de las personas invitadas.')) : $presidenteGlobal;
+            $listas[] = ['asunto' => $asunto, 'descripcion' => mb_substr(trim((string) ($x['descripcion'] ?? '')), 0, 4000), 'inicio' => $inicio, 'fin' => $fin, 'horarios' => array_values($horarios), 'presidente' => $pres];
         }
-        $rutasCreadas = [];
-        try {
-            $id = $this->repositorio->crear([
-                'asunto' => $asunto, 'descripcion' => $descripcion, 'creador_id' => $u['id'],
-                'organizador_id' => $organizador['id'], 'organizador_correo' => $organizador['email'], 'organizador_nombre' => $organizador['nombre'],
-                'posgrado_id' => $posgrado, 'estado' => Auth::tieneRol('coordinador') ? 'precargada' : 'borrador', 'rango_inicio' => $inicio, 'rango_fin' => $fin,
-                'hora_inicio' => $horaInicio . ':00', 'hora_fin' => $horaFin . ':00', 'invitados' => array_values($invitados),
-                'horarios' => $horarios,
-            ]);
-            foreach ($archivosCarga as $archivo) {
-                $ruta = guardar_archivo_datos($archivo, 'reuniones/' . $id, $permitidas);
-                $rutasCreadas[] = $ruta;
-                $this->repositorio->registrarArchivo($id, (int) $u['id'], $archivo, $ruta);
+
+        $creadas = [];
+        foreach ($listas as $l) {
+            $org = $l['presidente'] === $uid ? $u : $internos[$l['presidente']];
+            $invitados = [];
+            foreach ($internos as $iid => $i) {
+                if ($iid !== (int) $org['id']) $invitados[$i['email']] = ['usuario_id' => $iid, 'nombre' => $i['nombre'], 'correo' => $i['email']];
             }
-            flash('success', "Borrador de reunión #{$id} creado.");
-            redirigir('reuniones/' . $id);
-        } catch (\Throwable $e) {
-            foreach (($rutasCreadas ?? []) as $ruta) { $fisica = rtrim((string) \App\Core\App::config('archivos.storage'), '/\\') . '/' . ltrim($ruta, '/\\'); if (is_file($fisica)) @unlink($fisica); }
-            flash('danger', 'No se pudo crear la reunión.');
-            redirigir('reuniones/nueva');
+            foreach ($externos as $correo => $e) $invitados[$correo] = $e;
+            unset($invitados[$org['email']]);
+            try {
+                $creadas[] = $this->repositorio->crear([
+                    'asunto' => $l['asunto'], 'descripcion' => $l['descripcion'], 'creador_id' => $uid,
+                    'organizador_id' => $org['id'], 'organizador_correo' => $org['email'], 'organizador_nombre' => $org['nombre'],
+                    'posgrado_id' => $posgrado, 'estado' => Auth::tieneRol('coordinador') ? 'precargada' : 'borrador', 'rango_inicio' => $l['inicio'], 'rango_fin' => $l['fin'],
+                    'hora_inicio' => '08:00:00', 'hora_fin' => '20:00:00', 'invitados' => array_values($invitados), 'horarios' => $l['horarios'],
+                ]);
+            } catch (\Throwable $e) {
+                break;
+            }
         }
+        if (!$creadas) $falla('No se pudo crear la reunión.');
+        if (count($creadas) < count($listas)) flash('warning', 'Se crearon ' . count($creadas) . ' de ' . count($listas) . ' reuniones; revisa y crea las que faltan.');
+        elseif (count($creadas) === 1) flash('success', "Borrador de reunión #{$creadas[0]} creado.");
+        else flash('success', count($creadas) . ' reuniones creadas como borrador. Revísalas y envía las convocatorias.');
+        redirigir(count($creadas) === 1 ? 'reuniones/' . $creadas[0] : 'reuniones/lote?ids=' . implode(',', $creadas));
+    }
+    /** Revisión del bache recién creado (o de todos los borradores) y envío de convocatorias en un paso. */
+    public function lote(): void
+    {
+        if (!ReunionPolicy::puedeAccederModulo()) { http_response_code(403); echo 'Acceso denegado.'; return; }
+        $ids = array_filter(array_map('intval', explode(',', (string) ($_GET['ids'] ?? ''))));
+        $this->vista('lote', ['titulo' => 'Convocar reuniones', 'reuniones' => $ids ? $this->repositorio->gestionables($ids, Auth::id()) : $this->repositorio->borradoresPorConvocar(Auth::id()), 'filtradas' => (bool) $ids]);
+    }
+    public function convocarLote(): void
+    {
+        if (!ReunionPolicy::puedeAccederModulo()) { http_response_code(403); echo 'Acceso denegado.'; return; }
+        $ids = array_slice(array_map('intval', (array) ($_POST['ids'] ?? [])), 0, 50);
+        $r = (new ConvocatoriaService())->enviar($ids, Auth::id(), $this->repositorio);
+        if ($r['reuniones'] === 0) flash('danger', 'No hay reuniones por convocar en la selección.');
+        else flash($r['enviados'] === $r['correos'] ? 'success' : 'warning', "Convocatorias de {$r['reuniones']} reunión(es) enviadas: {$r['enviados']} de {$r['correos']} correos (cada persona recibe uno solo).");
+        redirigir('reuniones');
+    }
+    public function recordar(string $id): void
+    {
+        $r = (new ConvocatoriaService())->recordar((int) $id, Auth::id(), $this->repositorio);
+        flash($r['ok'] ? 'success' : 'danger', $r['mensaje']);
+        redirigir('reuniones/' . (int) $id);
     }
     public function detalle(string $id): void
     {
         $reunion = $this->repositorio->detalle((int) $id, Auth::id());
         if (!$reunion) { http_response_code(404); echo 'Reunión no encontrada.'; return; }
-        $this->vista('detalle', ['titulo' => 'Reunión #' . $reunion['id'], 'reunion' => $reunion, 'categorias' => (new VisorReunionesService())->categorias(Auth::id())]);
+        $panel = ((int) $reunion['organizador_id'] === Auth::id() && in_array($reunion['estado'], ['convocada', 'en_respuesta'], true)) ? $this->repositorio->panelDecision((int) $id) : null;
+        $this->vista('detalle', ['titulo' => 'Reunión #' . $reunion['id'], 'reunion' => $reunion, 'panel' => $panel, 'categorias' => (new VisorReunionesService())->categorias(Auth::id())]);
     }
     public function descargarIcs(string $id): never { $r = $this->repositorio->detalle((int) $id, Auth::id()); if (!$r || !$r['fecha_confirmada']) { http_response_code(404); exit('Calendario no disponible.'); } header('Content-Type: text/calendar; charset=utf-8'); header('Content-Disposition: attachment; filename=reunion-' . (int) $id . '.ics'); echo (new IcsReunion())->contenido($r); exit; }
     public function guardarDisponibilidad(string $id): void
     {
         $reunion = $this->repositorio->detalle((int) $id, Auth::id());
-        if (!$reunion || in_array($reunion['estado'], ['finalizada', 'cancelada'], true)) { http_response_code(403); echo 'No se puede modificar esta reunión.'; return; }
+        if (!$reunion || !$reunion['participante_id'] || in_array($reunion['estado'], ['finalizada', 'cancelada'], true)) { http_response_code(403); echo 'No se puede modificar esta reunión.'; return; }
         $estado = $_POST['estado'] ?? '';
         if (!in_array($estado, ['disponible', 'no_disponible'], true)) { redirigir('reuniones/' . (int) $id); }
         $this->repositorio->guardarDisponibilidad((int) ($_POST['horario_id'] ?? 0), (int) $reunion['participante_id'], $estado, (int) $id);
@@ -194,6 +220,26 @@ final class ReunionesController extends Controller
         if ($datos) $this->repositorio->registrarNotificacion((int) $id, $datos['organizador_correo'], $ok ? 'enviado' : 'fallido', $ok ? null : 'No se pudo enviar la notificación.', 'disponibilidad');
         flash('success', 'Disponibilidad actualizada.');
         redirigir('reuniones/' . (int) $id);
+    }
+    /** Guarda de una vez todas las franjas marcadas (y desmarca el resto): un solo envío y un solo aviso al presidente. */
+    public function guardarDisponibilidadMultiple(string $id): void
+    {
+        $reunion = $this->repositorio->detalle((int) $id, Auth::id());
+        if (!$reunion || !$reunion['participante_id'] || in_array($reunion['estado'], ['finalizada', 'cancelada', 'fecha_confirmada'], true)) { http_response_code(403); echo 'No se puede modificar esta reunión.'; return; }
+        $this->repositorio->guardarDisponibilidadMultiple((int) $id, (int) $reunion['participante_id'], (array) ($_POST['disponibles'] ?? []));
+        $datos = $this->repositorio->datosNotificacionDisponibilidad((int) $id, (int) $reunion['participante_id']);
+        $ok = $datos ? (new HostingerMailer())->enviar($datos['organizador_correo'], 'Disponibilidad actualizada: ' . $datos['asunto'], "{$datos['nombre']} indicó su disponibilidad en la reunión #{$datos['id']}.") : false;
+        if ($datos) $this->repositorio->registrarNotificacion((int) $id, $datos['organizador_correo'], $ok ? 'enviado' : 'fallido', $ok ? null : 'No se pudo enviar la notificación.', 'disponibilidad');
+        flash('success', 'Tu disponibilidad quedó guardada. Gracias.');
+        redirigir('reuniones/' . (int) $id);
+    }
+    public function guardarDisponibilidadExternaMultiple(string $token): void
+    {
+        $base = $this->repositorio->invitacionExterna($token);
+        if (!$base || in_array($base['estado'], ['finalizada', 'cancelada', 'fecha_confirmada'], true) || !$this->repositorio->guardarDisponibilidadMultiple((int) $base['id'], (int) $base['participante_id'], (array) ($_POST['disponibles'] ?? []))) { http_response_code(400); echo 'No se pudo guardar la disponibilidad.'; return; }
+        $ok = (new HostingerMailer())->enviar($base['organizador_correo'], 'Disponibilidad actualizada: ' . $base['asunto'], "{$base['correo']} indicó su disponibilidad en la reunión #{$base['id']}.");
+        $this->repositorio->registrarNotificacion((int) $base['id'], $base['organizador_correo'], $ok ? 'enviado' : 'fallido', $ok ? null : 'No se pudo enviar la notificación.', 'disponibilidad');
+        redirigir('reuniones/invitacion/' . rawurlencode($token));
     }
     public function asignarCategoria(string $id): void
     {
@@ -216,22 +262,10 @@ final class ReunionesController extends Controller
     public function enviarConvocatoria(string $id): void
     {
         $reunion = $this->repositorio->detalle((int) $id, Auth::id());
-        if (!$reunion || (int) $reunion['organizador_id'] !== Auth::id()) { http_response_code(403); echo 'Solo el organizador puede convocar.'; return; }
-        $participantes = $this->repositorio->participantesParaConvocatoria((int) $id, Auth::id());
-        $mailer = new HostingerMailer();
-        $enviadas = 0;
-        foreach ($participantes as $participante) {
-            $nombre = $participante['nombre'] ?: 'Invitado';
-            $token = $this->repositorio->generarTokenExterno((int) $participante['id']);
-            $enlace = url('reuniones/invitacion/' . rawurlencode($token));
-            $texto = "Hola {$nombre},\n\nHas sido invitado a la reunión #{$reunion['id']}: {$reunion['asunto']}.\n\nResponde tu disponibilidad aquí: {$enlace}\n\nDescripción:\n" . ($reunion['descripcion'] ?? '');
-            $ok = $mailer->enviar($participante['correo'], 'Invitación a reunión: ' . $reunion['asunto'], $texto);
-            $this->repositorio->registrarNotificacion((int) $id, $participante['correo'], $ok ? 'enviado' : 'fallido', $ok ? null : 'Hostinger no confirmó el envío.');
-            if ($ok) $enviadas++;
-            $this->repositorio->marcarInvitacionEnviada((int) $participante['id'], $ok);
-        }
-        $this->repositorio->marcarConvocada((int) $id, Auth::id());
-        flash($enviadas === count($participantes) ? 'success' : 'warning', "Convocatoria procesada: {$enviadas} de " . count($participantes) . ' correos enviados.');
+        if (!$reunion || ((int) $reunion['organizador_id'] !== Auth::id() && (int) $reunion['creador_id'] !== Auth::id())) { http_response_code(403); echo 'Solo quien convoca o el presidente puede convocar.'; return; }
+        $r = (new ConvocatoriaService())->enviar([(int) $id], Auth::id(), $this->repositorio);
+        if ($r['reuniones'] === 0) flash('danger', 'Esta reunión ya fue convocada.');
+        else flash($r['enviados'] === $r['correos'] ? 'success' : 'warning', "Convocatoria procesada: {$r['enviados']} de {$r['correos']} correos enviados.");
         redirigir('reuniones/' . (int) $id);
     }
     public function revocarInvitacionExterna(string $id, string $participanteId): void { $ok = $this->repositorio->revocarTokenExterno((int) $id, (int) $participanteId, Auth::id()); flash($ok ? 'success' : 'danger', $ok ? 'Invitación externa revocada.' : 'No se pudo revocar la invitación.'); redirigir('reuniones/' . (int) $id); }
@@ -258,7 +292,7 @@ final class ReunionesController extends Controller
         $reunion = $this->repositorio->detalle((int) $id, Auth::id());
         $contenido = $this->post('contenido');
         $tipo = $_POST['tipo'] ?? 'normal';
-        if (!$reunion || $contenido === '' || !in_array($tipo, ['normal', 'urgente'], true) || in_array($reunion['estado'], ['finalizada', 'cancelada'], true)) { http_response_code(400); echo 'Mensaje no válido.'; return; }
+        if (!$reunion || !$reunion['participante_id'] || $contenido === '' || !in_array($tipo, ['normal', 'urgente'], true) || in_array($reunion['estado'], ['finalizada', 'cancelada'], true)) { http_response_code(400); echo 'Mensaje no válido.'; return; }
         $mensajeId = $this->repositorio->guardarMensaje((int) $id, (int) $reunion['participante_id'], $contenido, $tipo);
         (new ChatNotifier())->enviar((int) $id, Auth::id(), $reunion['asunto'], $contenido, $this->repositorio, $tipo);
         flash('success', 'Mensaje guardado' . ($tipo === 'urgente' ? ' y marcado como urgente.' : '.'));

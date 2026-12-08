@@ -72,13 +72,17 @@ final class ReunionRepository
     {
         $reunion = Database::una(
             'SELECT r.*, p.nombre AS posgrado, rp.id AS participante_id,
+                    pres.nombre AS presidente_nombre, cre.nombre AS creador_nombre,
                     (SELECT COUNT(*) FROM reuniones_participantes WHERE reunion_id = r.id) AS participantes
                FROM reuniones r
                LEFT JOIN reuniones_posgrados p ON p.id = r.posgrado_id
-               JOIN reuniones_participantes rp ON rp.reunion_id = r.id AND rp.usuario_id = ?
-              WHERE r.id = ?', [$usuarioId, $reunionId]
+               LEFT JOIN usuarios pres ON pres.id = r.organizador_id
+               LEFT JOIN usuarios cre ON cre.id = r.creador_id
+               LEFT JOIN reuniones_participantes rp ON rp.reunion_id = r.id AND rp.usuario_id = ?
+              WHERE r.id = ? AND (rp.id IS NOT NULL OR r.creador_id = ?)', [$usuarioId, $reunionId, $usuarioId]
         );
         if (!$reunion) return null;
+        $reunion['participante_id'] = $reunion['participante_id'] !== null ? (int) $reunion['participante_id'] : 0;
         $reunion['horarios'] = Database::todas(
             'SELECT h.id, h.inicio, h.fin,
                     SUM(d.estado = \'disponible\') AS disponibles,
@@ -103,6 +107,83 @@ final class ReunionRepository
              ON DUPLICATE KEY UPDATE estado = VALUES(estado), version = version + 1',
             [$horarioId, $participanteId, $estado, $horarioId, $participanteId, $reunionId]
         );
+        Database::ejecutar('UPDATE reuniones_participantes SET respondio_en = NOW() WHERE id = ?', [$participanteId]);
+    }
+
+    /** Guarda de una vez toda la disponibilidad de una persona: las franjas marcadas quedan «disponible» y el resto «no disponible». */
+    public function guardarDisponibilidadMultiple(int $reunionId, int $participanteId, array $disponibles): bool
+    {
+        $existe = Database::una('SELECT id FROM reuniones_participantes WHERE id = ? AND reunion_id = ? AND estado_invitacion <> \'revocada\'', [$participanteId, $reunionId]);
+        if (!$existe) return false;
+        $marcadas = array_flip(array_map('intval', $disponibles));
+        foreach (Database::todas('SELECT id FROM reuniones_horarios WHERE reunion_id = ? AND activa = 1', [$reunionId]) as $h) {
+            $this->guardarDisponibilidad((int) $h['id'], $participanteId, isset($marcadas[(int) $h['id']]) ? 'disponible' : 'no_disponible', $reunionId);
+        }
+        return true;
+    }
+
+    /**
+     * Panel del presidente: por franja, quién puede, quién no y quién no ha respondido.
+     * El presidente cuenta como disponible en todas (voto implícito). Ordenado de mayor a menor coincidencia.
+     */
+    public function panelDecision(int $reunionId): array
+    {
+        $personas = Database::todas('SELECT id, nombre, correo, tipo, respondio_en FROM reuniones_participantes WHERE reunion_id = ? AND estado_invitacion <> \'revocada\' ORDER BY tipo = \'organizador\' DESC, nombre, correo', [$reunionId]);
+        $invitados = array_values(array_filter($personas, static fn (array $p): bool => $p['tipo'] !== 'organizador'));
+        $respuestas = [];
+        foreach (Database::todas('SELECT d.horario_id, d.participante_id, d.estado FROM reuniones_disponibilidades d JOIN reuniones_horarios h ON h.id = d.horario_id WHERE h.reunion_id = ?', [$reunionId]) as $d) {
+            $respuestas[(int) $d['horario_id']][(int) $d['participante_id']] = $d['estado'];
+        }
+        $franjas = [];
+        foreach (Database::todas('SELECT id, inicio, fin FROM reuniones_horarios WHERE reunion_id = ? AND activa = 1 ORDER BY inicio', [$reunionId]) as $h) {
+            $pueden = $noPueden = $sinRespuesta = [];
+            foreach ($invitados as $p) {
+                $nombre = $p['nombre'] ?: $p['correo'];
+                $estado = $respuestas[(int) $h['id']][(int) $p['id']] ?? null;
+                if ($estado === 'disponible') $pueden[] = $nombre;
+                elseif ($estado === 'no_disponible') $noPueden[] = $nombre;
+                else $sinRespuesta[] = $nombre;
+            }
+            $franjas[] = $h + ['pueden' => $pueden, 'no_pueden' => $noPueden, 'sin_respuesta' => $sinRespuesta, 'total' => count($invitados) + 1, 'cuentan' => count($pueden) + 1];
+        }
+        usort($franjas, static fn (array $a, array $b): int => [$b['cuentan'], count($a['sin_respuesta'])] <=> [$a['cuentan'], count($b['sin_respuesta'])] ?: strcmp($a['inicio'], $b['inicio']));
+        return ['franjas' => $franjas, 'invitados' => count($invitados), 'sin_responder' => array_values(array_filter($invitados, static fn (array $p): bool => $p['respondio_en'] === null))];
+    }
+
+    /** Reuniones de la lista que la persona puede gestionar (presidente o quien las creó). */
+    public function gestionables(array $ids, int $usuarioId, bool $soloPorConvocar = false): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn (int $i): bool => $i > 0)));
+        if (!$ids) return [];
+        return Database::todas(
+            'SELECT r.id, r.asunto, r.estado, r.rango_inicio, r.rango_fin, r.organizador_id, pres.nombre AS presidente,
+                    (SELECT COUNT(*) FROM reuniones_participantes p WHERE p.reunion_id = r.id) AS participantes,
+                    (SELECT COUNT(*) FROM reuniones_horarios h WHERE h.reunion_id = r.id AND h.activa = 1) AS franjas
+               FROM reuniones r LEFT JOIN usuarios pres ON pres.id = r.organizador_id
+              WHERE r.id IN (' . implode(',', array_fill(0, count($ids), '?')) . ') AND (r.creador_id = ? OR r.organizador_id = ?)'
+              . ($soloPorConvocar ? ' AND r.estado IN (\'borrador\', \'precargada\')' : '') . ' ORDER BY r.id',
+            array_merge($ids, [$usuarioId, $usuarioId])
+        );
+    }
+
+    /** Borradores que la persona creó o preside y aún no convoca. */
+    public function borradoresPorConvocar(int $usuarioId): array
+    {
+        $ids = array_column(Database::todas('SELECT id FROM reuniones WHERE (creador_id = ? OR organizador_id = ?) AND estado IN (\'borrador\', \'precargada\') ORDER BY id DESC LIMIT 100', [$usuarioId, $usuarioId]), 'id');
+        return $this->gestionables($ids, $usuarioId, true);
+    }
+
+    public function posgradosDe(int $usuarioId): array
+    {
+        return Database::todas('SELECT p.id, p.codigo, p.nombre FROM reuniones_coordinadores c JOIN reuniones_posgrados p ON p.id = c.posgrado_id WHERE c.usuario_id = ? AND c.activo = 1 AND p.activo = 1 ORDER BY p.codigo', [$usuarioId]);
+    }
+
+    public function datosParaCopiar(int $reunionId, int $usuarioId): ?array
+    {
+        $r = $this->detalle($reunionId, $usuarioId);
+        if (!$r) return null;
+        $personas = Database::todas('SELECT p.usuario_id, p.correo, p.nombre, p.tipo FROM reuniones_participantes p WHERE p.reunion_id = ? AND p.estado_invitacion <> \'revocada\' ORDER BY p.nombre', [$reunionId]);
+        return ['asunto' => $r['asunto'], 'descripcion' => $r['descripcion'], 'presidente_id' => (int) $r['organizador_id'], 'posgrado_id' => $r['posgrado_id'], 'personas' => $personas];
     }
 
     public function datosNotificacionDisponibilidad(int $reunionId, int $participanteId): ?array
@@ -147,8 +228,8 @@ final class ReunionRepository
         return Database::todas(
             'SELECT p.id, p.correo, p.nombre, p.tipo FROM reuniones_participantes p
               JOIN reuniones r ON r.id = p.reunion_id
-             WHERE p.reunion_id = ? AND r.organizador_id = ? AND p.tipo <> \'organizador\'',
-            [$reunionId, $usuarioId]
+             WHERE p.reunion_id = ? AND (r.organizador_id = ? OR r.creador_id = ?) AND p.tipo <> \'organizador\'',
+            [$reunionId, $usuarioId, $usuarioId]
         );
     }
 
@@ -171,8 +252,8 @@ final class ReunionRepository
 
     public function marcarConvocada(int $reunionId, int $usuarioId): bool
     {
-        $stmt = Database::pdo()->prepare('UPDATE reuniones SET estado = \'convocada\' WHERE id = ? AND organizador_id = ? AND estado IN (\'borrador\', \'precargada\')');
-        $stmt->execute([$reunionId, $usuarioId]);
+        $stmt = Database::pdo()->prepare('UPDATE reuniones SET estado = \'convocada\' WHERE id = ? AND (organizador_id = ? OR creador_id = ?) AND estado IN (\'borrador\', \'precargada\')');
+        $stmt->execute([$reunionId, $usuarioId, $usuarioId]);
         return $stmt->rowCount() > 0;
     }
 

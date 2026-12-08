@@ -2,7 +2,10 @@
 <p><a class="btn" href="<?= e(url('reuniones/minutas/nueva?reunion='.$reunion['id'])) ?>">Compartir minuta con los asistentes</a></p>
 <div class="card" style="padding: 24px;">
   <h2 style="margin-top:0; color: #1e293b; font-size: 26px; font-weight: 700;"><?= e($reunion['asunto']) ?></h2>
-  <p class="texto-secundario" style="margin-bottom: 20px;">Reunión <?= (int) $reunion['id'] ?> · <span class="chip"><?= e(\App\Core\InterfaceUi::status($reunion['estado'])) ?></span></p>
+  <p class="texto-secundario" style="margin-bottom: 20px;">Reunión <?= (int) $reunion['id'] ?> · <span class="chip"><?= e(\App\Core\InterfaceUi::status($reunion['estado'])) ?></span>
+    · Preside: <strong><?= e($reunion['presidente_nombre'] ?? '—') ?></strong><?php if ((int) $reunion['creador_id'] !== (int) $reunion['organizador_id']): ?> · Convoca: <?= e($reunion['creador_nombre'] ?? '—') ?><?php endif; ?>
+    · <a href="<?= url('reuniones/nueva?copiar=' . (int) $reunion['id']) ?>" title="Crea reuniones nuevas con las mismas personas y presidente">Crear reuniones similares</a></p>
+  <?php $soyPresidente = (int) $reunion['organizador_id'] === \App\Core\Auth::id(); $puedeConvocar = $soyPresidente || (int) $reunion['creador_id'] === \App\Core\Auth::id(); ?>
   <?php if (in_array($reunion['estado'], ['borrador','precargada'], true)): ?><p class="ux-helper">Siguiente paso: revisa los datos y pulsa «Enviar convocatoria» para invitar a las personas.</p><?php endif; ?>
 
   <!-- Barra de acciones destacada -->
@@ -22,7 +25,7 @@
       </form>
     <?php endif; ?>
 
-    <?php if ((int) $reunion['organizador_id'] === \App\Core\Auth::id() && in_array($reunion['estado'], ['borrador', 'precargada'], true)): ?>
+    <?php if ($puedeConvocar && in_array($reunion['estado'], ['borrador', 'precargada'], true)): ?>
       <form method="post" action="<?= url('reuniones/' . $reunion['id'] . '/convocar') ?>" style="margin: 0;">
         <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>">
         <button class="btn btn-primario" type="submit">Enviar convocatoria</button>
@@ -58,20 +61,49 @@
 
   <?php if ($reunion['descripcion']): ?><p style="margin-bottom: 24px; color: #475569; line-height: 1.5;"><?= nl2br(e($reunion['descripcion'])) ?></p><?php endif; ?>
 
-  <?php if ($reunion['estado'] !== 'fecha_confirmada' && $reunion['estado'] !== 'finalizada'): ?>
-    <h3>Disponibilidad (Franjas horarias propuestas)</h3>
-    <p class="texto-secundario" style="margin-bottom: 12px;">
-      <?php if ((int)$reunion['organizador_id'] === \App\Core\Auth::id() && !in_array($reunion['estado'], ['finalizada', 'cancelada', 'fecha_confirmada'], true)): ?>
-        Haz clic en uno o más horarios para seleccionarlos (se marcarán con un borde verde grueso). Una vez que selecciones la franja o franjas deseadas, haz clic en el botón de confirmación que aparecerá arriba.
-      <?php elseif ((int)$reunion['organizador_id'] === \App\Core\Auth::id()): ?>
-        La reunión ya tiene un horario definitivo o está cerrada.
-      <?php else: ?>
-        Haz clic en una franja para alternar tu disponibilidad (borde azul significa que marcaste Disponible).
-      <?php endif; ?>
-      Las celdas <span style="background: #22c55e; color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 12px; font-weight: bold;">verdes</span> indican que todos coinciden.
-    </p>
+  <?php if ($reunion['estado'] !== 'fecha_confirmada' && $reunion['estado'] !== 'finalizada' && $reunion['estado'] !== 'cancelada'): ?>
+    <?php $totalInvitados = (int) $reunion['participantes']; $abierta = !in_array($reunion['estado'], ['finalizada', 'cancelada', 'fecha_confirmada'], true); ?>
+    <h3>Disponibilidad</h3>
 
-    <?php if ((int)$reunion['organizador_id'] === \App\Core\Auth::id() && !in_array($reunion['estado'], ['finalizada', 'cancelada', 'fecha_confirmada'], true)): ?>
+    <?php if ($soyPresidente && $panel): ?>
+      <?php $mejor = $panel['franjas'][0] ?? null; $dias = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']; $fmt = static fn (array $f): string => $dias[(int) date('w', strtotime($f['inicio']))] . ' ' . date('d/m', strtotime($f['inicio'])) . ' · ' . date('H:i', strtotime($f['inicio'])) . ' – ' . date('H:i', strtotime($f['fin'])); ?>
+      <section style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:16px 20px;margin-bottom:16px;">
+        <h4 style="margin:0 0 6px;color:#166534;">Tú decides el horario</h4>
+        <p style="margin:0 0 10px;color:#334155;">Respondieron <?= (int) $panel['invitados'] - count($panel['sin_responder']) ?> de <?= (int) $panel['invitados'] ?> personas. Contigo, que cuentas como disponible en todas.</p>
+        <?php if ($mejor): ?>
+          <p style="margin:0 0 8px;font-size:16px;"><strong>Mejor opción: <?= e($fmt($mejor)) ?></strong> — pueden <?= (int) $mejor['cuentan'] ?> de <?= (int) $mejor['total'] ?></p>
+          <?php if ($mejor['no_pueden']): ?><p class="texto-secundario" style="margin:0 0 4px">No pueden: <?= e(implode(', ', $mejor['no_pueden'])) ?></p><?php endif; ?>
+          <?php if ($mejor['sin_respuesta']): ?><p class="texto-secundario" style="margin:0 0 4px">Sin responder: <?= e(implode(', ', $mejor['sin_respuesta'])) ?></p><?php endif; ?>
+          <form method="post" action="<?= url('reuniones/' . $reunion['id'] . '/confirmar') ?>" style="margin-top:10px" onsubmit="return confirm(<?= e(json_encode(($mejor['cuentan'] < $mejor['total'] ? 'No todas las personas pueden en este horario. ¿Confirmarlo de todos modos?' : '¿Confirmar este horario como definitivo?'), JSON_UNESCAPED_UNICODE)) ?>);">
+            <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>"><input type="hidden" name="horario_ids[]" value="<?= (int) $mejor['id'] ?>">
+            <button class="btn btn-primario" type="submit" style="background:#22c55e;border-color:#16a34a;">✓ Confirmar este horario</button>
+          </form>
+        <?php endif; ?>
+        <?php if ($panel['sin_responder']): ?>
+          <form method="post" action="<?= url('reuniones/' . $reunion['id'] . '/recordar') ?>" style="margin-top:12px">
+            <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>">
+            <button class="btn btn-mini" type="submit">Recordar a <?= count($panel['sin_responder']) ?> persona(s) que no han respondido</button>
+          </form>
+        <?php endif; ?>
+      </section>
+      <?php if (count($panel['franjas']) > 1): ?>
+        <details style="margin-bottom:16px" open><summary><strong>Ranking de horarios</strong> (los mejores primero)</summary>
+          <div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Horario</th><th>Pueden</th><th>No pueden</th><th>Sin responder</th><th></th></tr></thead><tbody>
+          <?php foreach (array_slice($panel['franjas'], 0, 8) as $f): ?>
+            <tr><td><?= e($fmt($f)) ?></td><td><b><?= (int) $f['cuentan'] ?></b>/<?= (int) $f['total'] ?></td>
+              <td><small><?= e(implode(', ', $f['no_pueden']) ?: '—') ?></small></td><td><small><?= e(implode(', ', $f['sin_respuesta']) ?: '—') ?></small></td>
+              <td><form method="post" action="<?= url('reuniones/' . $reunion['id'] . '/confirmar') ?>" onsubmit="return confirm('¿Confirmar este horario como definitivo?');" style="margin:0"><input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>"><input type="hidden" name="horario_ids[]" value="<?= (int) $f['id'] ?>"><button class="btn btn-mini" type="submit">Confirmar</button></form></td></tr>
+          <?php endforeach; ?>
+          </tbody></table></div>
+        </details>
+      <?php endif; ?>
+    <?php endif; ?>
+
+    <?php if ($soyPresidente): ?>
+      <p class="texto-secundario" style="margin-bottom: 12px;">
+        <?php if ($abierta): ?>Para una reunión de <b>varias horas seguidas</b>, selecciona los bloques consecutivos (borde verde grueso) y confirma abajo. Las celdas <span style="background: #22c55e; color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 12px; font-weight: bold;">verdes</span> indican que todos coinciden.<?php else: ?>La reunión ya tiene un horario definitivo o está cerrada.<?php endif; ?>
+      </p>
+      <?php if ($abierta): ?>
       <form method="post" id="form-confirmar-horario" action="<?= url('reuniones/' . $reunion['id'] . '/confirmar') ?>" onsubmit="return confirm('¿Confirmar el rango de horarios seleccionado como definitivo?');" style="display: none; margin-bottom: 16px;">
         <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>">
         <div id="confirmar-slots-inputs"></div>
@@ -79,120 +111,51 @@
           ✓ Confirmar Horario Definitivo Seleccionado
         </button>
       </form>
-    <?php endif; ?>
-
-  <?php
-  // Agrupar horarios por fecha
-  $horariosPorDia = [];
-  foreach ($reunion['horarios'] as $h) {
-      $fecha = date('Y-m-d', strtotime($h['inicio']));
-      $horariosPorDia[$fecha][] = $h;
-  }
-  ksort($horariosPorDia);
-  $totalInvitados = (int) $reunion['participantes'];
-  ?>
-
-  <div style="display: flex; gap: 16px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 20px;">
-    <?php foreach ($horariosPorDia as $fecha => $slots): ?>
-      <div style="flex: 1; min-width: 160px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column;">
-        <div style="background: #e2e8f0; padding: 8px; text-align: center; font-weight: bold; font-size: 13px; color: #334155;">
-          <?= date('d M Y', strtotime($fecha)) ?>
-        </div>
-        <div style="padding: 10px; display: flex; flex-direction: column; gap: 8px; flex: 1;">
-          <?php foreach ($slots as $h): ?>
-            <?php
-              $votos = (int) $h['disponibles'] + 1; // Sumamos voto implícito del organizador
-              $coincidenciaTotal = ($votos >= $totalInvitados);
-              $miDisp = ($h['mi_estado'] === 'disponible');
-              
-              // Definir colores
-              $bg = '#fff';
-              $color = '#475569';
-              $border = '1px solid #cbd5e1';
-              
-              if ($coincidenciaTotal) {
-                  $bg = '#22c55e';
-                  $color = '#fff';
-                  $border = '1px solid #16a34a';
-              } elseif ($miDisp) {
-                  $border = '2px solid #2563eb';
-              }
-              
-              // Verificar si esta franja es la confirmada
-              $esConfirmada = ($reunion['estado'] === 'fecha_confirmada' && 
-                               $reunion['fecha_confirmada'] === $fecha && 
-                               date('H:i:s', strtotime($h['inicio'])) === $reunion['hora_confirmada_inicio']);
-              if ($esConfirmada) {
-                  $bg = '#1e3a8a';
-                  $color = '#fff';
-                  $border = '2px solid #1d4ed8';
-              }
-            ?>
-            
-            <?php if ((int)$reunion['organizador_id'] === \App\Core\Auth::id()): ?>
-              <?php if (in_array($reunion['estado'], ['finalizada', 'cancelada'], true) || $reunion['estado'] === 'fecha_confirmada'): ?>
-                <div style="background: <?= $bg ?>; color: <?= $color ?>; border: <?= $border ?>; padding: 10px 8px; text-align: center; border-radius: 6px; font-size: 12px; font-weight: 500;">
-                  <?= date('H:i', strtotime($h['inicio'])) ?> - <?= date('H:i', strtotime($h['fin'])) ?> (<?= $votos ?>)
-                </div>
-              <?php else: ?>
-                <button type="button" class="btn-slot-confirmar" data-id="<?= (int) $h['id'] ?>" style="width: 100%; background: <?= $bg ?>; color: <?= $color ?>; border: <?= $border ?>; padding: 10px 8px; text-align: center; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s ease; outline: none;">
-                  <?= date('H:i', strtotime($h['inicio'])) ?> - <?= date('H:i', strtotime($h['fin'])) ?> (<?= $votos ?>)
-                </button>
-              <?php endif; ?>
-            <?php else: ?>
-              <?php if (in_array($reunion['estado'], ['finalizada', 'cancelada', 'fecha_confirmada'], true)): ?>
-                <div style="background: <?= $bg ?>; color: <?= $color ?>; border: <?= $border ?>; padding: 10px 8px; text-align: center; border-radius: 6px; font-size: 12px; font-weight: 500;">
-                  <?= date('H:i', strtotime($h['inicio'])) ?> - <?= date('H:i', strtotime($h['fin'])) ?> (<?= $votos ?>)
-                </div>
-              <?php else: ?>
-                <form method="post" action="<?= url('reuniones/' . $reunion['id'] . '/disponibilidad') ?>" style="margin: 0;">
-                  <input type="hidden" name="horario_id" value="<?= (int) $h['id'] ?>">
-                  <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>">
-                  <input type="hidden" name="estado" value="<?= $miDisp ? 'no_disponible' : 'disponible' ?>">
-                  <button type="submit" style="width: 100%; background: <?= $bg ?>; color: <?= $color ?>; border: <?= $border ?>; padding: 10px 8px; text-align: center; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s ease;">
-                    <?= date('H:i', strtotime($h['inicio'])) ?> - <?= date('H:i', strtotime($h['fin'])) ?> (<?= $votos ?>)
-                  </button>
-                </form>
-              <?php endif; ?>
-            <?php endif; ?>
-          <?php endforeach; ?>
-        </div>
+      <?php endif; ?>
+      <?php
+      $horariosPorDia = [];
+      foreach ($reunion['horarios'] as $h) $horariosPorDia[date('Y-m-d', strtotime($h['inicio']))][] = $h;
+      ksort($horariosPorDia);
+      ?>
+      <div style="display: flex; gap: 16px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 20px;">
+        <?php foreach ($horariosPorDia as $fecha => $slots): ?>
+          <div style="flex: 1; min-width: 160px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column;">
+            <div style="background: #e2e8f0; padding: 8px; text-align: center; font-weight: bold; font-size: 13px; color: #334155;"><?= date('d M Y', strtotime($fecha)) ?></div>
+            <div style="padding: 10px; display: flex; flex-direction: column; gap: 8px; flex: 1;">
+              <?php foreach ($slots as $h):
+                  $votos = (int) $h['disponibles'] + 1;
+                  $bg = $votos >= $totalInvitados ? '#22c55e' : '#fff'; $color = $votos >= $totalInvitados ? '#fff' : '#475569'; $border = $votos >= $totalInvitados ? '1px solid #16a34a' : '1px solid #cbd5e1'; ?>
+                <?php if ($abierta): ?>
+                  <button type="button" class="btn-slot-confirmar" data-id="<?= (int) $h['id'] ?>" style="width: 100%; background: <?= $bg ?>; color: <?= $color ?>; border: <?= $border ?>; padding: 10px 8px; text-align: center; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; outline: none;"><?= date('H:i', strtotime($h['inicio'])) ?> - <?= date('H:i', strtotime($h['fin'])) ?> (<?= $votos ?>)</button>
+                <?php else: ?>
+                  <div style="background: <?= $bg ?>; color: <?= $color ?>; border: <?= $border ?>; padding: 10px 8px; text-align: center; border-radius: 6px; font-size: 12px;"><?= date('H:i', strtotime($h['inicio'])) ?> - <?= date('H:i', strtotime($h['fin'])) ?> (<?= $votos ?>)</div>
+                <?php endif; ?>
+              <?php endforeach; ?>
+            </div>
+          </div>
+        <?php endforeach; ?>
       </div>
-    <?php endforeach; ?>
-  </div>
-  <?php endif; ?>
-
-  <script>
-  (() => {
-    const selectedSlots = new Set();
-    const formConfirmar = document.getElementById('form-confirmar-horario');
-    const inputsCont = document.getElementById('confirmar-slots-inputs');
-    
-    document.querySelectorAll('.btn-slot-confirmar').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.id;
-        if (selectedSlots.has(id)) {
-          selectedSlots.delete(id);
-          btn.style.border = '1px solid #cbd5e1';
-          btn.style.boxShadow = 'none';
-        } else {
-          selectedSlots.add(id);
-          btn.style.border = '3px solid #22c55e';
-          btn.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.2)';
-        }
-        
-        // Actualizar formulario y botón
-        if (selectedSlots.size > 0) {
+      <script>
+      (() => {
+        const selectedSlots = new Set();
+        const formConfirmar = document.getElementById('form-confirmar-horario');
+        const inputsCont = document.getElementById('confirmar-slots-inputs');
+        document.querySelectorAll('.btn-slot-confirmar').forEach(btn => btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          if (selectedSlots.has(id)) { selectedSlots.delete(id); btn.style.border = '1px solid #cbd5e1'; btn.style.boxShadow = 'none'; }
+          else { selectedSlots.add(id); btn.style.border = '3px solid #22c55e'; btn.style.boxShadow = '0 0 0 3px rgba(34, 197, 94, 0.2)'; }
           inputsCont.innerHTML = Array.from(selectedSlots).map(slotId => `<input type="hidden" name="horario_ids[]" value="${slotId}">`).join('');
-          formConfirmar.style.display = 'block';
-        } else {
-          inputsCont.innerHTML = '';
-          formConfirmar.style.display = 'none';
-        }
-      });
-    });
-  })();
-  </script>
+          formConfirmar.style.display = selectedSlots.size ? 'block' : 'none';
+        }));
+      })();
+      </script>
+    <?php elseif ($reunion['participante_id']): ?>
+      <p class="texto-secundario" style="margin-bottom: 8px;">Preside <b><?= e($reunion['presidente_nombre'] ?? 'el presidente') ?></b> y elegirá el horario definitivo con base en lo que respondas. Marca las franjas en las que puedes y guarda una sola vez.</p>
+      <?php $horarios = $reunion['horarios']; $accion = url('reuniones/' . $reunion['id'] . '/disponibilidad-multiple'); $conCsrf = true; include __DIR__ . '/_cuadricula_disponibilidad.php'; ?>
+    <?php else: ?>
+      <p class="texto-secundario">Las personas invitadas están respondiendo su disponibilidad; el presidente (<?= e($reunion['presidente_nombre'] ?? '—') ?>) elegirá el horario definitivo.</p>
+    <?php endif; ?>
+  <?php endif; ?>
   <h3>Chat</h3>
   <?php if ($reunion['archivos']): ?><h3>Archivos</h3><?php foreach ($reunion['archivos'] as $archivo): ?><p><a href="<?= url_archivo('reuniones/' . $reunion['id'] . '/archivo/' . $archivo['id']) ?>"><?= e($archivo['nombre_original']) ?></a> · <?= e($archivo['tipo']) ?></p><?php endforeach; ?><?php endif; ?>
   <?php foreach ($reunion['mensajes'] as $mensaje): ?><p><strong><?= e($mensaje['nombre'] ?: $mensaje['correo']) ?>:</strong> <?= nl2br(e($mensaje['contenido'])) ?> <?php if ($mensaje['tipo'] === 'urgente'): ?><span class="chip">URGENTE</span><?php endif; ?></p><?php endforeach; ?>

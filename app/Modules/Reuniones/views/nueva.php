@@ -1,224 +1,260 @@
+<?php
+/**
+ * Convocar reuniones (una o varias de golpe). Variables: $usuario, $usuarios, $posgrados, $puedeDesignar, $copia.
+ * Se eligen primero las personas y el presidente (quien fija el horario definitivo); después se capturan las reuniones.
+ * Docs: docs/REUNIONES_PRESIDENTE_Y_LOTES.md
+ */
+$copia = $copia ?? null;
+$seleccion = [];
+$externosCopia = [];
+if ($copia) {
+    foreach ($copia['personas'] as $p) {
+        if ($p['usuario_id']) { if ((int) $p['usuario_id'] !== (int) $usuario['id']) $seleccion[] = ['id' => (int) $p['usuario_id'], 'nombre' => $p['nombre'], 'email' => strtolower((string) $p['correo'])]; }
+        else $externosCopia[] = ['nombre' => $p['correo'], 'email' => $p['correo'], 'libre' => true];
+    }
+}
+?>
+<style>
+  .rn-card{border:1px solid #cbd5e1;border-radius:12px;padding:16px;margin:0 0 16px;background:#fff}
+  .rn-card header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+  .rn-card h3{margin:0;font-size:16px}
+  .rn-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:10px 0}
+  .rn-card label.rn-campo{display:flex;flex-direction:column;gap:4px;font-weight:600;color:#475569}
+  .rn-card input[type=text],.rn-card input[type=date],.rn-card textarea,.rn-card select,#presidente{padding:9px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font:inherit}
+  .rn-cal{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+  .rn-dia{flex:0 0 118px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;background:#f8fafc}
+  .rn-dia button.rn-cab{display:block;width:100%;background:#e2e8f0;border:0;border-bottom:1px solid #cbd5e1;padding:6px;font-size:12px;font-weight:700;color:#334155;cursor:pointer}
+  .rn-hora{display:block;width:100%;border:0;border-bottom:1px dashed #e2e8f0;background:transparent;padding:8px 4px;font-size:11px;color:#475569;cursor:pointer}
+  .rn-hora[aria-pressed=true]{background:#3b82f6;color:#fff}
+  .rn-ayuda{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+  .rn-ayuda select{padding:5px;border-radius:6px;border:1px solid #cbd5e1}
+  .rn-pres{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px 14px;margin-top:14px}
+</style>
+
 <div class="barra-acciones">
   <a class="btn btn-mini" href="<?= url('reuniones') ?>">← Regresar</a>
 </div>
 
-<div class="card" style="max-width: 900px; margin: 0 auto; padding: 24px;">
-  <p class="texto-secundario">Completa los datos, elige horarios e invita a las personas.</p>
-  
-  <form method="post" enctype="multipart/form-data" action="<?= url('reuniones') ?>" data-wizard data-draft="reunion" data-draft-auto>
+<div class="card" style="max-width: 980px; margin: 0 auto; padding: 24px;">
+  <p class="texto-secundario">Elige primero a las personas; después captura una o varias reuniones con las mismas personas. Quienes responden marcan los horarios en los que pueden y <b>el presidente</b> fija el definitivo.</p>
+
+  <form method="post" action="<?= url('reuniones') ?>" data-wizard<?= $copia ? '' : ' data-draft="reuniones-lote" data-draft-auto' ?>>
     <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>">
-    <fieldset class="ux-step" data-title="Datos"><legend>Datos de la reunión</legend>
-    
-    <?php if (($usuario['rol'] ?? '') === 'coordinador'): ?>
-      <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; color: #475569;">
-        Organizador
-        <select name="organizador_id" style="padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; outline: none; background: #fff;">
-          <option value="<?= (int) $usuario['id'] ?>">Yo: <?= e($usuario['nombre']) ?></option>
-          <?php foreach ($usuarios as $usuarioItem): if ((int) $usuarioItem['id'] === (int) $usuario['id']) continue; ?>
-            <option value="<?= (int) $usuarioItem['id'] ?>"><?= e($usuarioItem['nombre']) ?> · <?= e($usuarioItem['email']) ?></option>
-          <?php endforeach; ?>
-        </select>
-      </label>
-    <?php endif; ?>
 
-    <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; color: #475569;">
-      Asunto
-      <input type="text" name="asunto" required maxlength="180" placeholder="Asunto de la reunión" style="padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; outline: none;">
-    </label>
-
-    <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; color: #475569;">
-      Descripción
-      <textarea name="descripcion" rows="3" placeholder="Descripción que se enviará en la invitación..." style="padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; outline: none; resize: vertical;"></textarea>
-    </label>
-
-    </fieldset><fieldset class="ux-step" data-title="Horarios"><legend>Elige fechas y horarios</legend>
-    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:16px;">
-      <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; color: #475569;">
-        Fecha inicial de rango
-        <input type="date" name="rango_inicio" id="rango_inicio" required style="padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; outline: none;">
-      </label>
-      <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; color: #475569;">
-        Fecha final de rango
-        <input type="date" name="rango_fin" id="rango_fin" required style="padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; outline: none;">
-      </label>
-    </div>
-
-    <!-- CALENDARIO VISUAL DE SELECCIÓN DE HORARIOS -->
-    <div style="margin-top: 10px;">
-      <span style="display: block; font-weight: 600; color: #475569; margin-bottom: 8px;">Horarios propuestos (Haz clic en los bloques de 60 minutos para seleccionar)</span>
-      
-      <div id="calendario-contenedor" style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; background: #f8fafc; min-height: 100px;">
-        <p id="calendario-mensaje" style="color: #64748b; text-align: center; margin: 20px 0;">Selecciona el rango de fechas arriba para mostrar la cuadrícula de horarios.</p>
-        <div id="calendario-grid" style="display: none; overflow-x: auto; gap: 12px; padding-bottom: 8px;"></div>
+    <fieldset class="ux-step" data-title="Personas"><legend>¿Quiénes participan?</legend>
+      <?= \App\Core\RecipientGroups::selector('grupos_invitados', 'Agregar un grupo guardado completo') ?>
+      <div style="margin-top: 10px;">
+        <label style="font-weight: 600; color: #475569;">Buscar y añadir personas (internas, o un correo externo)</label>
+        <?php $campo = 'invitados[]'; $url = ''; $listaVar = 'usuariosReunion'; $id = 'sp-invitados'; $max = 0; $libre = 'correo'; $campoLibre = 'invitados_externos'; $valor = 'id';
+              $placeholder = 'Escribe el nombre o correo… (un correo ajeno a la plataforma se añade como externo)'; $etiqueta = 'Personas invitadas';
+              $seleccionPrevia = $seleccion; $seleccion = array_merge($seleccionPrevia, $externosCopia);
+              include dirname(__DIR__, 3) . '/Views/selector_personas.php'; unset($listaVar, $campoLibre); ?>
       </div>
-    </div>
 
-    </fieldset><fieldset class="ux-step" data-title="Invitados"><legend>Personas invitadas</legend>
-    <?= \App\Core\RecipientGroups::selector('grupos_invitados','Invitar a grupos guardados') ?>
-    <!-- INVITADOS DINÁMICOS -->
-    <div style="margin-top: 10px;">
-      <label style="font-weight: 600; color: #475569;">Buscar y añadir invitados (internos o externos)</label>
-      <?php $campo = 'invitados[]'; $url = ''; $listaVar = 'usuariosReunion'; $seleccion = []; $id = 'sp-invitados'; $max = 0; $libre = 'correo'; $campoLibre = 'invitados_externos'; $valor = 'id';
-            $placeholder = 'Escribe el nombre o correo del invitado… (un correo ajeno a la plataforma se añade como externo)'; $etiqueta = 'Personas invitadas';
-            include dirname(__DIR__, 3) . '/Views/selector_personas.php'; unset($listaVar, $campoLibre); ?>
-    </div>
+      <div class="rn-pres">
+        <?php if ($puedeDesignar): ?>
+          <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:#14532d;">Presidente de la reunión
+            <select name="presidente_id" id="presidente"><option value="0">Yo: <?= e($usuario['nombre']) ?></option></select>
+          </label>
+          <p class="texto-secundario" style="margin:6px 0 0">Es quien, con las respuestas de disponibilidad, elige el horario definitivo y finaliza la reunión. Se elige entre las personas de arriba. En cada reunión puedes poner a otra persona.</p>
+        <?php else: ?>
+          <p style="margin:0"><b>Tú presides</b> las reuniones que convocas: verás qué horarios coinciden y elegirás el definitivo.</p>
+        <?php endif; ?>
+      </div>
 
+      <?php if ($posgrados): ?>
+        <label style="display:flex;flex-direction:column;gap:6px;font-weight:600;color:#475569;margin-top:14px;">Posgrado (opcional)
+          <select name="posgrado_id" style="padding:9px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;"><option value="0">Sin posgrado</option>
+            <?php foreach ($posgrados as $pg): ?><option value="<?= (int) $pg['id'] ?>"><?= e($pg['codigo'] . ' · ' . $pg['nombre']) ?></option><?php endforeach; ?>
+          </select>
+        </label>
+      <?php endif; ?>
     </fieldset>
-    <!-- Campos ocultos para enviar al backend -->
-    <input type="hidden" name="horarios_json" id="horarios_json" value="[]">
 
-    <!-- Envío -->
-    <button class="btn btn-primario" type="submit" style="padding: 12px; font-size: 16px; font-weight: 600; border-radius: 8px; margin-top: 12px; background: #2563eb; color: #fff;">Crear Convocatoria</button>
+    <fieldset class="ux-step" data-title="Reuniones"><legend>Reuniones por convocar</legend>
+      <p class="texto-secundario">Cada tarjeta es una reunión con las personas de arriba. «Agregar otra reunión» copia fechas y horarios de la anterior para que solo cambies el asunto. Se crean como borrador y las convocatorias se envían juntas (cada persona recibe un solo correo).</p>
+      <div id="rn-lista"></div>
+      <button class="btn" type="button" id="rn-agregar">+ Agregar otra reunión</button>
+      <input type="hidden" name="reuniones_json" id="reuniones_json" value="[]">
+    </fieldset>
+
+    <button class="btn btn-primario" type="submit" style="padding: 12px; font-size: 16px; font-weight: 600; border-radius: 8px; margin-top: 12px; background: #2563eb; color: #fff;">Crear reuniones</button>
   </form>
 </div>
 
 <script>
 (() => {
-  // Lista de usuarios interna del sistema
-  const usuariosDb = <?= json_encode(array_map(static fn($u) => [
-      'id' => (int) $u['id'],
-      'nombre' => $u['nombre'],
-      'email' => strtolower($u['email'])
-  ], $usuarios)) ?>;
+  const usuariosDb = <?= json_encode(array_map(static fn($u) => ['id' => (int) $u['id'], 'nombre' => $u['nombre'], 'email' => strtolower($u['email'])], $usuarios), JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+  window.usuariosReunion = usuariosDb;
+  const puedeDesignar = <?= $puedeDesignar ? 'true' : 'false' ?>;
+  const copia = <?= json_encode($copia ? ['asunto' => $copia['asunto'], 'descripcion' => $copia['descripcion'] ?? '', 'presidente_id' => (int) $copia['presidente_id']] : null, JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+  const MAX_DIAS = 31, MAX_REUNIONES = 20, H0 = 8, H1 = 20;
+  const form = document.getElementById('rn-lista').closest('form');
+  const lista = document.getElementById('rn-lista');
+  const salida = document.getElementById('reuniones_json');
+  const selPres = document.getElementById('presidente');
+  const pad = n => String(n).padStart(2, '0');
+  const fmt = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const dia = s => new Date(s + 'T00:00:00');
+  const nombresDia = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+  const tarjetas = [];   // {el, estado:{slots:Set}, leer()}
 
-  window.usuariosReunion = usuariosDb;   // lista local para el selector de invitados
+  const personas = () => (window.SelectorPersonas ? SelectorPersonas.valores(document.getElementById('sp-invitados')) : []).filter(p => p.id);
+  const opcionesPresidente = (primera) => {
+    const o = [primera];
+    personas().forEach(p => o.push(`<option value="${p.id}">${esc(p.nombre)}</option>`));
+    return o.join('');
+  };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
-  const rangoInicio = document.getElementById('rango_inicio');
-  const rangoFin = document.getElementById('rango_fin');
-  const calMensaje = document.getElementById('calendario-mensaje');
-  const calGrid = document.getElementById('calendario-grid');
-  const inputHorarios = document.getElementById('horarios_json');
-  
-  const horariosSeleccionados = new Set();
-
-  // HORAS DE 08:00 A 20:00 (12 bloques de 60 mins)
-  const bloquesHoras = [];
-  for (let h = 8; h < 20; h++) {
-    const pad = (n) => String(n).padStart(2, '0');
-    bloquesHoras.push({ inicio: `${pad(h)}:00`, fin: `${pad(h+1)}:00` });
+  function refrescarPresidentes() {
+    if (!puedeDesignar) return;
+    const previo = selPres.value; const yo = selPres.options[0].outerHTML;
+    selPres.innerHTML = opcionesPresidente(yo);
+    selPres.value = [...selPres.options].some(o => o.value === previo) ? previo : '0';
+    tarjetas.forEach(t => t.refrescarPresidente());
   }
 
-  // Actualizar calendario visual
-  const actualizarCalendario = () => {
-    const inicioStr = rangoInicio.value;
-    const finStr = rangoFin.value;
-    if (!inicioStr || !finStr || inicioStr > finStr) {
-      calMensaje.style.display = 'block';
-      calGrid.style.display = 'none';
-      return;
-    }
+  function sincronizar() {
+    salida.value = JSON.stringify(tarjetas.map(t => t.leer()));
+    salida.dispatchEvent(new Event('change', {bubbles: true}));
+  }
 
-    const dInicio = new Date(inicioStr + 'T00:00:00');
-    const dFin = new Date(finStr + 'T00:00:00');
-    
-    // Limitar rango visual a max 15 días para evitar colapsar la pantalla
-    const diffDays = Math.ceil((dFin - dInicio) / (1000 * 60 * 60 * 24)) + 1;
-    if (diffDays > 15) {
-      calMensaje.textContent = 'El rango de fechas es muy amplio. Selecciona un rango de máximo 15 días para la selección visual.';
-      calMensaje.style.display = 'block';
-      calGrid.style.display = 'none';
-      return;
-    }
+  function nuevaTarjeta(datos) {
+    datos = datos || {};
+    const slots = new Set(datos.slots || []);
+    const el = document.createElement('section'); el.className = 'rn-card';
+    el.innerHTML = `
+      <header><h3></h3><button type="button" class="btn btn-mini" data-quitar>Quitar esta reunión</button></header>
+      <label class="rn-campo">Asunto<input type="text" data-f="asunto" required maxlength="180" placeholder="Asunto de la reunión"></label>
+      <label class="rn-campo" style="margin-top:10px">Descripción (opcional)<textarea data-f="descripcion" rows="2" placeholder="Se envía en la invitación…"></textarea></label>
+      <div class="rn-fila">
+        <label class="rn-campo">Fecha inicial<input type="date" data-f="inicio" required></label>
+        <label class="rn-campo">Fecha final<input type="date" data-f="fin" required></label>
+        ${puedeDesignar ? '<label class="rn-campo">Preside esta reunión<select data-f="presidente"></select></label>' : ''}
+      </div>
+      <div class="rn-ayuda">
+        <label><input type="checkbox" data-f="finde" checked> Omitir sábados y domingos</label>
+        <span>· Marcar de</span>
+        <select data-f="h0">${Array.from({length: H1 - H0}, (_, i) => `<option value="${H0 + i}"${H0 + i === 9 ? ' selected' : ''}>${pad(H0 + i)}:00</option>`).join('')}</select>
+        <span>a</span>
+        <select data-f="h1">${Array.from({length: H1 - H0}, (_, i) => `<option value="${H0 + i + 1}"${H0 + i + 1 === 14 ? ' selected' : ''}>${pad(H0 + i + 1)}:00</option>`).join('')}</select>
+        <button type="button" class="btn btn-mini" data-aplicar>en todos los días</button>
+        <button type="button" class="btn btn-mini" data-limpiar>Limpiar horarios</button>
+        <span class="texto-secundario" data-cuenta></span>
+      </div>
+      <div class="rn-cal" data-cal><p class="texto-secundario">Elige las fechas para ver la cuadrícula de horarios (máximo ${MAX_DIAS} días). Clic en una hora para marcarla; clic en el día para marcar o quitar todo el día.</p></div>`;
+    const f = n => el.querySelector(`[data-f="${n}"]`);
+    f('asunto').value = datos.asunto || ''; f('descripcion').value = datos.descripcion || '';
+    f('inicio').value = datos.inicio || ''; f('fin').value = datos.fin || '';
+    if (datos.finde === false) f('finde').checked = false;
+    const cal = el.querySelector('[data-cal]'), cuenta = el.querySelector('[data-cuenta]');
 
-    calMensaje.style.display = 'none';
-    calGrid.style.display = 'flex';
-    calGrid.innerHTML = '';
-
-    for (let i = 0; i < diffDays; i++) {
-      const actual = new Date(dInicio);
-      actual.setDate(dInicio.getDate() + i);
-      const diaStr = actual.toISOString().split('T')[0];
-      
-      const columna = document.createElement('div');
-      columna.style.flex = '1';
-      columna.style.minWidth = '140px';
-      columna.style.background = '#fff';
-      columna.style.border = '1px solid #e2e8f0';
-      columna.style.borderRadius = '8px';
-      columna.style.overflow = 'hidden';
-
-      // Header del día
-      const header = document.createElement('div');
-      header.style.background = '#f1f5f9';
-      header.style.padding = '8px';
-      header.style.textAlign = 'center';
-      header.style.fontWeight = 'bold';
-      header.style.fontSize = '12px';
-      header.style.borderBottom = '1px solid #e2e8f0';
-      header.style.color = '#334155';
-      
-      // Formato legible: Lunes 20, etc.
-      const opciones = { weekday: 'short', day: 'numeric', month: 'short' };
-      header.textContent = actual.toLocaleDateString('es-ES', opciones);
-      columna.appendChild(header);
-
-      // Bloques de horas
-      bloquesHoras.forEach(b => {
-        const slotKey = `${diaStr}T${b.inicio}:00`;
-        const slotEndKey = `${diaStr}T${b.fin}:00`;
-        
-        const slot = document.createElement('button');
-        slot.type = 'button';
-        slot.style.display = 'block';
-        slot.style.width = '100%';
-        slot.style.padding = '10px 6px';
-        slot.style.fontSize = '11px';
-        slot.style.border = 'none';
-        slot.style.background = horariosSeleccionados.has(slotKey) ? '#3b82f6' : 'transparent';
-        slot.style.color = horariosSeleccionados.has(slotKey) ? '#fff' : '#475569';
-        slot.style.borderBottom = '1px dashed #e2e8f0';
-        slot.style.cursor = 'pointer';
-        slot.style.transition = 'all 0.15s ease';
-        slot.textContent = `${b.inicio} - ${b.fin}`;
-        slot.setAttribute('aria-pressed', String(horariosSeleccionados.has(slotKey)));
-        slot.setAttribute('aria-label', header.textContent + ' · ' + slot.textContent);
-
-        slot.addEventListener('click', () => {
-          if (horariosSeleccionados.has(slotKey)) {
-            horariosSeleccionados.delete(slotKey);
-            slot.style.background = 'transparent';
-            slot.style.color = '#475569';
-          } else {
-            horariosSeleccionados.add(slotKey);
-            slot.style.background = '#3b82f6';
-            slot.style.color = '#fff';
-          }
-          actualizarJsonHorarios();
-          slot.setAttribute('aria-pressed', String(horariosSeleccionados.has(slotKey)));
-          inputHorarios.dispatchEvent(new Event('change', {bubbles:true}));
-        });
-
-        columna.appendChild(slot);
+    const diasDelRango = () => {
+      const a = f('inicio').value, b = f('fin').value; if (!a || !b || a > b) return [];
+      const out = []; for (let d = dia(a); fmt(d) <= b && out.length <= MAX_DIAS; d.setDate(d.getDate() + 1)) { if (f('finde').checked && [0, 6].includes(d.getDay())) continue; out.push(fmt(d)); }
+      return out;
+    };
+    const validar = () => {
+      const dias = diasDelRango(); const dentro = [...slots].filter(k => dias.includes(k.slice(0, 10)));
+      f('fin').setCustomValidity(dentro.length ? '' : 'Marca al menos una hora en la cuadrícula de esta reunión.');
+      cuenta.textContent = dentro.length + ' hora(s) marcadas';
+    };
+    const dibujar = () => {
+      const dias = diasDelRango(); cal.innerHTML = '';
+      if (!dias.length) { cal.innerHTML = '<p class="texto-secundario">Elige las fechas para ver la cuadrícula de horarios.</p>'; validar(); return; }
+      if (dias.length > MAX_DIAS) { cal.innerHTML = `<p class="texto-secundario">El rango supera ${MAX_DIAS} días; acórtalo.</p>`; validar(); return; }
+      dias.forEach(ds => {
+        const col = document.createElement('div'); col.className = 'rn-dia';
+        const d = dia(ds); const cab = document.createElement('button'); cab.type = 'button'; cab.className = 'rn-cab'; cab.textContent = `${nombresDia[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`; cab.title = 'Marcar o quitar todo el día';
+        col.append(cab);
+        const botones = [];
+        for (let h = H0; h < H1; h++) {
+          const k = `${ds}T${pad(h)}:00:00`; const b = document.createElement('button'); b.type = 'button'; b.className = 'rn-hora'; b.textContent = `${pad(h)}:00 – ${pad(h + 1)}:00`;
+          b.setAttribute('aria-pressed', slots.has(k)); b.setAttribute('aria-label', `${cab.textContent} ${b.textContent}`);
+          b.addEventListener('click', () => { slots.has(k) ? slots.delete(k) : slots.add(k); b.setAttribute('aria-pressed', slots.has(k)); validar(); sincronizar(); });
+          botones.push([k, b]); col.append(b);
+        }
+        cab.addEventListener('click', () => { const todas = botones.every(([k]) => slots.has(k)); botones.forEach(([k, b]) => { todas ? slots.delete(k) : slots.add(k); b.setAttribute('aria-pressed', slots.has(k)); }); validar(); sincronizar(); });
+        cal.append(col);
       });
-
-      calGrid.appendChild(columna);
-    }
-  };
-
-  const actualizarJsonHorarios = () => {
-    const arr = Array.from(horariosSeleccionados).map(val => {
-      const parts = val.split('T');
-      const d = new Date(val);
-      d.setHours(d.getHours() + 1);
-      const finStr = d.toTimeString().split(' ')[0];
-      return { inicio: val.replace('T', ' '), fin: parts[0] + ' ' + finStr };
+      validar();
+    };
+    const marcarRango = () => {
+      const a = +f('h0').value, b = +f('h1').value; if (b <= a) return;
+      diasDelRango().forEach(ds => { for (let h = a; h < b; h++) slots.add(`${ds}T${pad(h)}:00:00`); });
+      dibujar(); sincronizar();
+    };
+    ['inicio', 'fin', 'finde'].forEach(n => f(n).addEventListener('change', () => { dibujar(); sincronizar(); }));
+    ['asunto', 'descripcion'].forEach(n => f(n).addEventListener('input', sincronizar));
+    el.querySelector('[data-aplicar]').addEventListener('click', marcarRango);
+    el.querySelector('[data-limpiar]').addEventListener('click', () => { slots.clear(); dibujar(); sincronizar(); });
+    el.querySelector('[data-quitar]').addEventListener('click', () => {
+      if (tarjetas.length === 1) { alert('Debe quedar al menos una reunión.'); return; }
+      tarjetas.splice(tarjetas.indexOf(t), 1); el.remove(); numerar(); sincronizar();
     });
-    inputHorarios.value = JSON.stringify(arr);
-  };
+    const t = {
+      el, slots,
+      refrescarPresidente() {
+        const s = f('presidente'); if (!s) return; const previo = s.value;
+        s.innerHTML = opcionesPresidente('<option value="0">El de arriba</option>'); s.value = [...s.options].some(o => o.value === previo) ? previo : '0';
+      },
+      leer() {
+        const dias = diasDelRango();
+        const horarios = [...slots].filter(k => dias.includes(k.slice(0, 10))).sort().map(k => { const h = +k.slice(11, 13); return {inicio: k.replace('T', ' '), fin: `${k.slice(0, 10)} ${pad(h + 1)}:00:00`}; });
+        return {asunto: f('asunto').value.trim(), descripcion: f('descripcion').value.trim(), rango_inicio: f('inicio').value, rango_fin: f('fin').value, presidente_id: f('presidente') ? +f('presidente').value : 0, horarios, _slots: [...slots], _finde: f('finde').checked};
+      },
+    };
+    tarjetas.push(t); lista.append(el); t.refrescarPresidente();
+    if (datos.presidente_id && f('presidente')) f('presidente').value = String(datos.presidente_id);
+    numerar(); dibujar();
+    return t;
+  }
+  function numerar() { tarjetas.forEach((t, i) => { t.el.querySelector('h3').textContent = 'Reunión ' + (i + 1); }); }
+  const cargar = datos => { tarjetas.splice(0).forEach(t => t.el.remove()); (datos.length ? datos : [{}]).forEach(d => nuevaTarjeta(d)); sincronizar(); };
 
-  rangoInicio.addEventListener('change', actualizarCalendario);
-  rangoFin.addEventListener('change', actualizarCalendario);
+  document.getElementById('rn-agregar').addEventListener('click', () => {
+    if (tarjetas.length >= MAX_REUNIONES) { alert('El máximo es de ' + MAX_REUNIONES + ' reuniones a la vez.'); return; }
+    const u = tarjetas[tarjetas.length - 1]?.leer();
+    const t = nuevaTarjeta(u ? {inicio: u.rango_inicio, fin: u.rango_fin, slots: u._slots, finde: u._finde, presidente_id: u.presidente_id} : {});
+    sincronizar(); t.el.querySelector('[data-f="asunto"]').focus();
+  });
 
-  // Al recuperar un borrador
-  inputHorarios.form.addEventListener('ux:draft-restored', (event) => {
-    horariosSeleccionados.clear();
-    const values=event.detail;
-    try {JSON.parse(values.find(v=>v.name==='horarios_json')?.value||'[]').forEach(v=>horariosSeleccionados.add(v.inicio.replace(' ','T')));}catch{}
-    // Invitados: el selector de personas (SelectorPersonas) se vuelve a llenar con lo guardado en el borrador.
-    const sel = document.getElementById('sp-invitados'); SelectorPersonas.limpiar(sel);
-    values.filter(v=>v.name==='invitados[]').forEach(v=>{const u=usuariosDb.find(u=>String(u.id)===String(v.value));if(u)SelectorPersonas.agregar(sel,u);});
-    (values.find(v=>v.name==='invitados_externos')?.value||'').split(',').filter(Boolean).forEach(v=>SelectorPersonas.agregar(sel,{nombre:v,email:v,libre:true}));
-    actualizarCalendario(); actualizarJsonHorarios();
+  // Los datos que se guardan o se envían no incluyen los campos auxiliares «_».
+  form.addEventListener('submit', () => { salida.value = JSON.stringify(tarjetas.map(t => { const o = t.leer(); delete o._slots; delete o._finde; return o; })); }, true);
+
+  form.addEventListener('sp:agregar', refrescarPresidentes); form.addEventListener('sp:quitar', refrescarPresidentes);
+
+  // Borrador recuperado: se reconstruyen las tarjetas y las personas.
+  form.addEventListener('ux:draft-restored', event => {
+    const values = event.detail || [];
+    const restaurar = () => {
+      const sel = document.getElementById('sp-invitados'); SelectorPersonas.limpiar(sel);
+      values.filter(v => v.name === 'invitados[]').forEach(v => { const u = usuariosDb.find(u => String(u.id) === String(v.value)); if (u) SelectorPersonas.agregar(sel, u); });
+      (values.find(v => v.name === 'invitados_externos')?.value || '').split(',').filter(Boolean).forEach(v => SelectorPersonas.agregar(sel, {nombre: v, email: v, libre: true}));
+      let datos = []; try { datos = JSON.parse(values.find(v => v.name === 'reuniones_json')?.value || '[]'); } catch {}
+      cargar(datos.map(d => ({asunto: d.asunto, descripcion: d.descripcion, inicio: d.rango_inicio, fin: d.rango_fin, slots: d._slots || (d.horarios || []).map(h => h.inicio.replace(' ', 'T')), finde: d._finde !== false, presidente_id: d.presidente_id})));
+      refrescarPresidentes();
+      const p = values.find(v => v.name === 'presidente_id')?.value; if (selPres && p) selPres.value = [...selPres.options].some(o => o.value === p) ? p : '0';
+    };
+    window.SelectorPersonas ? restaurar() : window.addEventListener('load', restaurar);
+  });
+
+  // Resumen en el paso «Revisar»: lista de reuniones con su número de horas.
+  // El asistente (ux.js) crea el paso «Revisar» después de este script: se engancha al cargar la página.
+  window.addEventListener('load', () => { const review = form.querySelector('.ux-review'); if (review) new MutationObserver(() => {
+    if (review.hidden) return; const dl = review.querySelector('dl'); if (!dl) return;
+    const pres = selPres && selPres.value !== '0' ? selPres.selectedOptions[0].textContent : 'Tú';
+    if (!selPres) dl.append(Object.assign(document.createElement('dt'), {textContent: 'Presidente'}), Object.assign(document.createElement('dd'), {textContent: pres}));
+    dl.append(Object.assign(document.createElement('dt'), {textContent: 'Personas invitadas'}), Object.assign(document.createElement('dd'), {textContent: String(SelectorPersonas.valores(document.getElementById('sp-invitados')).length)}));
+    tarjetas.forEach((t, i) => { const o = t.leer(); dl.append(Object.assign(document.createElement('dt'), {textContent: 'Reunión ' + (i + 1)}), Object.assign(document.createElement('dd'), {textContent: `${o.asunto || '(sin asunto)'} · ${o.rango_inicio} a ${o.rango_fin} · ${o.horarios.length} hora(s)`})); });
+  }).observe(review, {attributes: true, attributeFilter: ['hidden']}); });
+
+  nuevaTarjeta(copia ? {asunto: copia.asunto, descripcion: copia.descripcion} : {});
+  sincronizar();
+  window.addEventListener('load', () => {
+    refrescarPresidentes();
+    if (copia && puedeDesignar && selPres && [...selPres.options].some(o => o.value === String(copia.presidente_id))) selPres.value = String(copia.presidente_id);
   });
 })();
 </script>

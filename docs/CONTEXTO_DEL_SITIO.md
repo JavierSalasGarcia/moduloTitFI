@@ -120,8 +120,10 @@ Los alumnos no ven «Seguimiento de casos» (menú y redirección a «Mis pendie
 **Fila / Plan**: profesores y alumnos ven solo las filas de oficinas con la función configurada (al menos un horario activo, `FilaController::paneles`)
 y sin pestañas «Para que yo atienda»; el Plan de Desarrollo salió del menú de profesores y alumnos (`Plan/module.php`).
 
-**Reuniones**: «Convocar reunión» guarda el borrador siempre (`data-draft-auto`); `/reuniones` es una tabla y las reuniones en borrador,
-canceladas, finalizadas o pasadas salen en gris (`.reunion-inactiva`) con la leyenda «(no activa)».
+**Reuniones**: «Convocar reuniones» guarda el borrador siempre (`data-draft-auto`); `/reuniones` es una tabla y las reuniones en borrador,
+canceladas, finalizadas o pasadas salen en gris (`.reunion-inactiva`) con la leyenda «(no activa)». Se convocan **en lote** con un **presidente**
+(el `organizador_id`; por omisión quien convoca) que fija el horario con el panel de coincidencias; las personas marcan su disponibilidad en una
+sola cuadrícula; un correo por persona para todo el lote. Leer `docs/REUNIONES_PRESIDENTE_Y_LOTES.md`.
 
 **Notificaciones / app instalada**: guía «Traza FI en tu teléfono» con los pasos de iOS 26 (botón ⋯ → Compartir → Agregar a pantalla de inicio →
 «Abrir como app web») y un paso 3 que diagnostica y prueba el número del icono. Insignia: con la app abierta la fija la página

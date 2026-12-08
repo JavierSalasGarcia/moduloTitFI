@@ -1,0 +1,49 @@
+# Reuniones: presidente, lotes y disponibilidad
+
+El módulo `Reuniones` (`/reuniones`) convoca reuniones por **sondeo de horario**: quien convoca propone franjas de una hora, las personas
+marcan en cuáles pueden y **el presidente** elige la definitiva. No se agregó ninguna migración: el presidente es el campo ya existente
+`reuniones.organizador_id` (y la fila de `reuniones_participantes` con `tipo = 'organizador'`).
+
+## Presidente
+
+- Por omisión **preside quien convoca**.
+- Administradores, coordinadores y quienes tienen un posgrado asignado en `/reuniones/coordinadores` pueden designar presidente a otra persona.
+  Se elige **entre las personas invitadas** (lista que se llena sola con los chips) y, en cada reunión del lote, se puede poner a alguien distinto.
+  Cualquier otra persona que mande `presidente_id` es ignorada (`ReunionesController::puedeDesignarPresidente`).
+- Solo el presidente confirma el horario definitivo, recuerda a quienes no responden y finaliza la reunión.
+- Quien convoca sin presidir (el `creador_id`) **sigue viendo y puede enviar la convocatoria**, aunque no sea participante; no vota ni escribe en el chat.
+
+## Convocar en lote (`/reuniones/nueva`)
+
+1. **Personas**: grupos guardados, chips con `SelectorPersonas` (internas o correo externo), presidente y posgrado opcional (el posgrado ya no es obligatorio).
+2. **Reuniones**: de 1 a 20 tarjetas (asunto, descripción, fechas, cuadrícula de horas 8–20). «Agregar otra reunión» copia fechas y horas de la
+   anterior; hay «omitir fines de semana», «marcar de HH a HH en todos los días», clic en el día para marcarlo completo y hasta 31 días por reunión.
+   Cada tarjeta puede tener otro presidente.
+3. **Revisar**: resumen y «Crear reuniones». Una sola reunión abre su detalle; varias abren `/reuniones/lote?ids=…`.
+
+`/reuniones/{id}`→«Crear reuniones similares» abre el formulario con asunto, descripción, personas y presidente de esa reunión
+(`/reuniones/nueva?copiar=ID`; las fechas y horas se capturan de nuevo).
+
+Todo se crea como **borrador** (`precargada` si quien crea es coordinador). `/reuniones/lote` (también «Enviar convocatorias pendientes» en `/reuniones`)
+envía las convocatorias marcadas con `Services/ConvocatoriaService`: **cada persona recibe un solo correo** con todas sus reuniones y su enlace de
+respuesta; el presidente recibe el aviso de que preside, con enlace a la plataforma.
+
+## Responder disponibilidad
+
+Cuadrícula única (`views/_cuadricula_disponibilidad.php`, la misma para cuentas y para enlaces externos): se marcan las franjas en las que **sí** se
+puede, con «Puedo en todas», «Limpiar» y «día»; un solo botón guarda y el resto queda como «no disponible». Una sola notificación al presidente.
+Rutas: `POST /reuniones/{id}/disponibilidad-multiple` y `POST /reuniones/invitacion/{token}/disponibilidad-multiple`. Al guardar se marca
+`respondio_en`, con lo que la invitación sale de «pendientes».
+
+## Panel del presidente
+
+En `/reuniones/{id}` (estados convocada / en respuesta): «mejor opción» con quién puede, quién no y quién no ha respondido, ranking de los 8
+mejores horarios con «Confirmar» en un clic (pide confirmar si falta alguien; el presidente puede confirmar sin que todos coincidan) y, debajo, la
+cuadrícula con selección de bloques consecutivos para reuniones de varias horas. «Recordar a N personas» (`POST /reuniones/{id}/recordar`) manda un
+correo a quienes no han respondido, como máximo uno cada 2 horas. El presidente cuenta como disponible en todas las franjas.
+
+## Correcciones incluidas
+
+- Un coordinador no podía convocar (se exigía un posgrado que el formulario no capturaba).
+- Los formularios del enlace externo no llevaban `_csrf` y se rechazaban con 419.
+- Las respuestas de cuentas internas no marcaban `respondio_en`.

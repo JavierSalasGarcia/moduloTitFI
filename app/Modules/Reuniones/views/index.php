@@ -3,7 +3,8 @@
     <a class="btn btn-mini<?= ($pestana === 'convocar') ? ' btn-primario' : '' ?>" href="<?= url('reuniones?tab=convocar') ?>">Mis reuniones</a>
     <a class="btn btn-mini<?= ($pestana === 'disponibilidad') ? ' btn-primario' : '' ?>" href="<?= url('reuniones?tab=disponibilidad') ?>">Responder disponibilidad</a>
   </div>
-  <a class="btn btn-primario" href="<?= url('reuniones/nueva') ?>">+ Convocar reunión</a>
+  <a class="btn btn-primario" href="<?= url('reuniones/nueva') ?>">+ Convocar reuniones</a>
+  <?php if (!empty($borradores)): ?><a class="btn" href="<?= url('reuniones/lote') ?>">Enviar convocatorias pendientes (<?= (int) $borradores ?>)</a><?php endif; ?>
   <a class="btn" href="<?= e(url('reuniones/minutas/nueva')) ?>">+ Compartir minuta de reunión externa</a>
 </div>
 
