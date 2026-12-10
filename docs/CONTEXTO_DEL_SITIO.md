@@ -20,7 +20,7 @@ toques (tabla del §7). Actualízalo al terminar cualquier cambio que altere nav
 3. `git add <rutas>` (nunca `-A`; hay archivos ajenos sin versionar) y `git commit` con la línea `Co-Authored-By` de la sesión.
 4. `python tools/subir/subir.py push` → `publicar` → `estado` (los tres deben quedar iguales: local, GitHub, producción).
 5. Migraciones: archivo en `database/migrations/NNN_*.sql` + registro en `database/construir_actualizar.php` + `php database/construir_actualizar.php`
-   (regenera `actualizar.sql`) + `python tools/subir/subir.py migrar database/migrations/NNN_*.sql`. Última: `078_plazo_verificacion.sql`.
+   (regenera `actualizar.sql`) + `python tools/subir/subir.py migrar database/migrations/NNN_*.sql`. Última: `081_asuntos_avances.sql`.
 6. Consultas en producción (solo lectura, para diagnosticar): `python tools/subir/subir.py php -e 'return \App\Core\Database::todas("SELECT …");'`.
    La tabla de auditoría no se llama `auditoria`; si cruzas correos entre tablas, usa `COLLATE utf8mb4_unicode_ci`.
 
@@ -38,6 +38,7 @@ Bash/Python se **pierden las barras invertidas** (`\App\…`, `\b`, `\1`): escri
   opciones secundarias; con una sola opción, enlace directo. Se abre solo el grupo activo. Las páginas `seccion/<slug>` siguen existiendo
   (migas de pan) pero ya no estorban en el menú.
 - **Agenda**: primero Calendario, luego Reuniones, luego lo demás (`InterfaceUi::menu`).
+- **Recursos**: su submenú va siempre en orden alfabético, sin distinguir acentos (`InterfaceUi::menu`).
 - **Títulos**: el diseño pone un único h1; las migas muestran solo el camino. `App\Core\Titulos::quitarRepetido` retira de la vista el
   encabezado que repite el h1. Una vista no debe repetir el título (`docs/GUIA_MODULOS.md`, «Títulos de página»).
 - **Buscador del encabezado**: campo en el encabezado (lupa en celular, tecla `/` o `\`); al escribir sugiere avisos vigentes
@@ -267,6 +268,17 @@ Reglas que no deben romperse:
   (`docs/VINCULACION_DE_CUENTAS.md`). Los enlaces los confirman administración, responsables de RR. HH. y el
   Subdirector Académico (este sin subir archivos ni cambiar correos). `CargaRrhh::enlazar`
   llama a `Identidad::vincularDatos`.
+
+### Expedientes de la Subdirección y «Seguimiento» (módulo `Asuntos`, migración 081, 2026-12-09)
+
+- El expediente se abre con su QR (`/fila/sa/reg.php?SA-…`) o desde **Recursos → Seguimiento** (`/asuntos`), que ven los gestores de la
+  oficina (`AsuntosAccess::esGestorDeAlguna`) y lista **solo** los casos cuya lista de acceso incluye su correo.
+- Ficha: miniaturas con visor y descarga; avances de seguimiento (fecha por omisión hoy, nunca futura; texto cifrado en
+  `asunto_expediente_avances`); «Tomar foto» con la cámara (la foto se reduce en el teléfono y sale sin ubicación); **Cerrar / Reabrir caso**.
+- **Próxima fecha de seguimiento** (opcional, de hoy en adelante): al llegar, aparece en Notificaciones (pendiente + aviso y push, texto
+  genérico) solo a quien la programó y mientras conserve el acceso. No hay cron: `Asuntos\Recordatorios` se dispara con las visitas al sitio
+  a partir de las 7:00. Un avance sin fecha nueva da por atendida la vencida; cerrar el caso la quita.
+- Ver y descargar pasan por la misma autorización del caso (`AsuntosAccess::puedeVer`); los archivos siguen en `storage/`.
 
 ### Identidad gráfica (2026-12-05)
 

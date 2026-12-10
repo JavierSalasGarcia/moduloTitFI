@@ -42,3 +42,8 @@ Traza FI para reutilizar su sesión, CSRF, auditoría y control de acceso.
 Agregar una entrada en `asuntos.oficinas` de `app/config.php` con un prefijo
 único, segmento de URL, nombre, departamentos y correos gestores. El mismo
 controlador, tablas y flujo sirven para todas las oficinas.
+
+## Seguimiento (migración 081)
+
+`/asuntos` lista los casos a los que la sesión tiene acceso. La ficha registra avances (texto cifrado), fotos de la
+cámara, cierre y reapertura, y la próxima fecha de seguimiento (`Recordatorios`: avisa a quien la programó).

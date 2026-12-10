@@ -56,6 +56,9 @@ final class InterfaceUi
             $peso = static fn(array $i): int => str_starts_with((string) $i['ruta'], 'calendario') ? 0 : (str_starts_with((string) $i['ruta'], 'reuniones') ? 1 : 2);
             usort($groups['Agenda']['items'], static fn(array $a, array $b): int => $peso($a) <=> $peso($b));
         }
+        // Recursos: siempre en orden alfabético (sin distinguir acentos ni mayúsculas; la ñ va después de la n).
+        $alfabetico = static fn(array $i): string => strtolower(strtr((string) $i['titulo'], ['Á'=>'a','É'=>'e','Í'=>'i','Ó'=>'o','Ú'=>'u','Ü'=>'u','Ñ'=>'n{','á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u','ñ'=>'n{']));
+        usort($groups['Recursos']['items'], static fn(array $a, array $b): int => strcmp($alfabetico($a), $alfabetico($b)));
         return array_filter($groups, fn($group)=>count($group['items'])>0);
     }
 

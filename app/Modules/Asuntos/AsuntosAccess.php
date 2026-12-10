@@ -50,6 +50,17 @@ final class AsuntosAccess
                 || in_array((string) ($u['depto_clave'] ?? ''), (array) ($oficina['departamentos'] ?? []), true));
     }
 
+    /** Condición del menú «Seguimiento»: gestiona los expedientes de alguna oficina. */
+    public static function esGestorDeAlguna(): bool
+    {
+        foreach ((array) App::config('asuntos.oficinas', []) as $oficina) {
+            if (self::esGestor($oficina)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static function puedeVer(int $expedienteId): bool
     {
         $email = strtolower(trim((string) (Auth::usuario()['email'] ?? '')));

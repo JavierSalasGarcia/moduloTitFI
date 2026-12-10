@@ -5,6 +5,7 @@ namespace App\Modules\Asuntos;
 
 use App\Core\Audit;
 use App\Core\Auth;
+use App\Core\Cifrado;
 use App\Core\Controller;
 use App\Core\Database;
 use App\Core\View;
@@ -57,6 +58,12 @@ final class AsuntosController extends Controller
         if ($accion === 'guardar') {
             $this->guardar($folio, $oficina);
         }
+        if ($accion === 'avance') {
+            $this->avance($folio, $oficina);
+        }
+        if ($accion === 'cerrar' || $accion === 'reabrir') {
+            $this->cambiarCierre($folio, $oficina, $accion === 'cerrar');
+        }
         $this->noEncontrado();
     }
 
@@ -73,7 +80,198 @@ final class AsuntosController extends Controller
             $this->noEncontrado();
         }
         Audit::record('asuntos::archivo', 'atendido', 'Archivo ' . (int) $archivo['id']);
+        $tipo = self::tipoImagen((string) $archivo['ruta']);
+        if (isset($_GET['ver']) && $tipo !== '') {
+            $this->mostrarImagen((string) $archivo['ruta'], $tipo);
+        }
         descargar_archivo((string) $archivo['ruta']);
+    }
+
+    /** Listado «Seguimiento»: solo los casos cuya lista de acceso incluye el correo de la sesión. */
+    public function seguimiento(): void
+    {
+        $this->cabecerasPrivadas();
+        $email = strtolower(trim((string) (Auth::usuario()['email'] ?? '')));
+        $casos = Database::todas(
+            'SELECT e.id, e.oficina, e.folio, e.asunto, e.fecha, e.estado, e.proximo_seguimiento,
+                    (SELECT MAX(v.fecha) FROM asunto_expediente_avances v WHERE v.expediente_id = e.id) AS ultimo_avance,
+                    (SELECT COUNT(*) FROM asunto_expediente_archivos f WHERE f.expediente_id = e.id) AS archivos
+               FROM asunto_expedientes e
+               JOIN asunto_expediente_accesos a ON a.expediente_id = e.id AND a.email = ?
+              ORDER BY (e.estado = \'cerrado\'), COALESCE(ultimo_avance, e.fecha) DESC, e.id DESC',
+            [$email]
+        );
+        $rutas = [];
+        foreach ((array) \App\Core\App::config('asuntos.oficinas', []) as $codigo => $o) {
+            $rutas[strtoupper((string) $codigo)] = (string) $o['ruta'];
+        }
+        foreach ($casos as &$caso) {
+            $caso['url'] = isset($rutas[$caso['oficina']]) ? 'fila/' . $rutas[$caso['oficina']] . '/reg.php?' . $caso['folio'] : '';
+        }
+        unset($caso);
+        $this->vista('seguimiento', ['titulo' => 'Seguimiento', 'casos' => $casos]);
+    }
+
+    private function avance(string $folio, array $oficina): never
+    {
+        $expediente = $this->editable($folio, $oficina);
+        $ruta = $this->rutaRegistro($oficina, $folio);
+        if ($expediente['estado'] === 'cerrado') {
+            flash('error', 'El caso está cerrado. Reábrelo para registrar avances.');
+            redirigir($ruta);
+        }
+        $texto = $this->post('texto');
+        $fecha = $this->post('fecha');
+        $fechaObj = \DateTimeImmutable::createFromFormat('!Y-m-d', $fecha);
+        if (!$fechaObj || $fechaObj->format('Y-m-d') !== $fecha || $fecha > date('Y-m-d')) {
+            flash('error', 'La fecha del avance no es válida o está en el futuro.');
+            redirigir($ruta);
+        }
+        if (mb_strlen($texto) > 20000) {
+            flash('error', 'El avance admite hasta 20 000 caracteres.');
+            redirigir($ruta);
+        }
+        $proximo = $this->post('proximo');
+        if ($proximo !== '' && !self::fechaFutura($proximo)) {
+            flash('error', 'La próxima fecha de seguimiento debe ser de hoy en adelante.');
+            redirigir($ruta);
+        }
+        if ($texto === '' && !$this->hayAdjuntos()) {
+            if ($proximo === '') {
+                flash('error', 'Escribe el avance, anexa una foto o archivo, o programa el próximo seguimiento.');
+                redirigir($ruta);
+            }
+            $texto = 'Se programó seguimiento para el ' . date('d/m/Y', strtotime($proximo)) . '.';
+        }
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $avanceId = (int) Database::ejecutar(
+                'INSERT INTO asunto_expediente_avances (expediente_id, usuario_id, fecha, texto) VALUES (?, ?, ?, ?)',
+                [$expediente['id'], Auth::id(), $fecha, (string) Cifrado::cifrar($texto, 'asunto_avance.texto')]
+            );
+            $this->adjuntar((int) $expediente['id'], $oficina, $folio, $avanceId);
+            // Sin fecha nueva, la que ya venció queda atendida con este avance; una futura se conserva.
+            if ($proximo !== '') {
+                $this->programar((int) $expediente['id'], $proximo);
+            } elseif (!empty($expediente['proximo_seguimiento']) && $expediente['proximo_seguimiento'] <= date('Y-m-d')) {
+                $this->programar((int) $expediente['id'], '');
+            }
+            Database::ejecutar('UPDATE asunto_expedientes SET actualizado_por = ?, actualizado_en = NOW() WHERE id = ?', [Auth::id(), $expediente['id']]);
+            $this->evento((int) $expediente['id'], 'avance', 'Avance de seguimiento del ' . $fecha);
+            $pdo->commit();
+        } catch (\Throwable $error) {
+            $this->fallo($error, 'No se pudo guardar el avance. Vuelve a intentarlo.', $ruta);
+        }
+        Audit::record('asuntos::avance', 'correcto', $folio);
+        flash('exito', 'Avance registrado.');
+        redirigir($ruta);
+    }
+
+    private function cambiarCierre(string $folio, array $oficina, bool $cerrar): never
+    {
+        $expediente = $this->editable($folio, $oficina);
+        $estado = $cerrar ? 'cerrado' : 'en_seguimiento';
+        Database::ejecutar('UPDATE asunto_expedientes SET estado = ?, actualizado_por = ?, actualizado_en = NOW() WHERE id = ?', [$estado, Auth::id(), $expediente['id']]);
+        if ($cerrar) {
+            $this->programar((int) $expediente['id'], '');
+        }
+        $this->evento((int) $expediente['id'], $cerrar ? 'cierre' : 'reapertura', $cerrar ? 'Caso cerrado' : 'Caso reabierto');
+        Audit::record('asuntos::' . ($cerrar ? 'cerrar' : 'reabrir'), 'correcto', $folio);
+        flash('exito', $cerrar ? 'Caso cerrado.' : 'Caso reabierto.');
+        redirigir($this->rutaRegistro($oficina, $folio));
+    }
+
+    private static function fechaFutura(string $fecha): bool
+    {
+        $f = \DateTimeImmutable::createFromFormat('!Y-m-d', $fecha);
+        return $f !== false && $f->format('Y-m-d') === $fecha && $fecha >= date('Y-m-d');
+    }
+
+    /** Fija (o quita, con '') la próxima fecha de seguimiento; el aviso llegará a quien la programa. */
+    private function programar(int $expedienteId, string $fecha): void
+    {
+        Database::ejecutar(
+            'UPDATE asunto_expedientes SET proximo_seguimiento = ?, proximo_por = ?, proximo_avisado = NULL WHERE id = ?',
+            [$fecha !== '' ? $fecha : null, $fecha !== '' ? Auth::id() : null, $expedienteId]
+        );
+        unset($_SESSION['_pendientes']);
+    }
+
+    /** Expediente que la sesión puede modificar; si no, la misma respuesta que un folio inexistente. */
+    private function editable(string $folio, array $oficina): array
+    {
+        $expediente = $this->buscar((string) $oficina['codigo'], $folio);
+        if (!$expediente || !AsuntosAccess::puedeVer((int) $expediente['id']) || !AsuntosAccess::esGestor($oficina)) {
+            $this->noEncontrado();
+        }
+        return $expediente;
+    }
+
+    private function hayAdjuntos(): bool
+    {
+        foreach (['archivos', 'fotos'] as $campo) {
+            foreach ((array) ($_FILES[$campo]['error'] ?? []) as $codigo) {
+                if ($codigo !== UPLOAD_ERR_NO_FILE) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Guarda los archivos y las fotos de la cámara en la carpeta privada del expediente. */
+    private function adjuntar(int $expedienteId, array $oficina, string $folio, ?int $avanceId = null): void
+    {
+        $carpeta = strtolower((string) $oficina['codigo']) . '/' . $folio;
+        foreach ([...guardar_archivos('archivos', $carpeta), ...guardar_archivos('fotos', $carpeta, ['jpg', 'jpeg', 'png'])] as $archivo) {
+            Database::ejecutar(
+                'INSERT INTO asunto_expediente_archivos (expediente_id, avance_id, subido_por, nombre_original, ruta) VALUES (?, ?, ?, ?, ?)',
+                [$expedienteId, $avanceId, Auth::id(), mb_substr((string) $archivo['nombre_original'], 0, 255), $archivo['ruta']]
+            );
+        }
+    }
+
+    private function evento(int $expedienteId, string $tipo, string $detalle): void
+    {
+        Database::ejecutar(
+            'INSERT INTO asunto_expediente_eventos (expediente_id, usuario_id, tipo, detalle) VALUES (?, ?, ?, ?)',
+            [$expedienteId, Auth::id(), $tipo, $detalle]
+        );
+    }
+
+    private function fallo(\Throwable $error, string $mensaje, string $ruta): never
+    {
+        if (Database::pdo()->inTransaction()) {
+            Database::pdo()->rollBack();
+        }
+        if ($error instanceof \InvalidArgumentException) {
+            flash('error', $error->getMessage());
+        } else {
+            error_log('Expediente de asuntos: ' . $error->getMessage());
+            flash('error', $mensaje);
+        }
+        redirigir($ruta);
+    }
+
+    public static function tipoImagen(string $ruta): string
+    {
+        return ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png'][strtolower(pathinfo($ruta, PATHINFO_EXTENSION))] ?? '';
+    }
+
+    private function mostrarImagen(string $rutaRelativa, string $tipo): never
+    {
+        $base = realpath((string) \App\Core\App::config('archivos.storage'));
+        $ruta = $base === false ? false : realpath($base . '/' . $rutaRelativa);
+        if ($ruta === false || !is_file($ruta) || !str_starts_with($ruta, rtrim($base, '/\\') . DIRECTORY_SEPARATOR)) {
+            $this->noEncontrado();
+        }
+        header('Content-Type: ' . $tipo);
+        header('Content-Disposition: inline');
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Length: ' . filesize($ruta));
+        readfile($ruta);
+        exit;
     }
 
     private function crear(string $folio, array $oficina): never
@@ -117,10 +315,7 @@ final class AsuntosController extends Controller
 
     private function guardar(string $folio, array $oficina): never
     {
-        $expediente = $this->buscar((string) $oficina['codigo'], $folio);
-        if (!$expediente || !AsuntosAccess::puedeVer((int) $expediente['id']) || !AsuntosAccess::esGestor($oficina)) {
-            $this->noEncontrado();
-        }
+        $expediente = $this->editable($folio, $oficina);
 
         $asunto = $this->post('asunto');
         $personasCaso = $this->post('personas_caso');
@@ -138,6 +333,13 @@ final class AsuntosController extends Controller
         $estados = ['abierto', 'en_seguimiento', 'en_espera', 'atendido', 'cerrado'];
         if (!in_array($estado, $estados, true)) {
             flash('error', 'El estado no es válido.');
+            redirigir($this->rutaRegistro($oficina, $folio));
+        }
+
+        $proximo = $estado === 'cerrado' ? '' : $this->post('proximo');
+        $cambiaProximo = $proximo !== (string) ($expediente['proximo_seguimiento'] ?? '');
+        if ($cambiaProximo && $proximo !== '' && !self::fechaFutura($proximo)) {
+            flash('error', 'La próxima fecha de seguimiento debe ser de hoy en adelante.');
             redirigir($this->rutaRegistro($oficina, $folio));
         }
 
@@ -169,24 +371,14 @@ final class AsuntosController extends Controller
                     [$expediente['id'], $email, Auth::id()]
                 );
             }
-            foreach (guardar_archivos('archivos', strtolower((string) $oficina['codigo']) . '/' . $folio) as $archivo) {
-                Database::ejecutar(
-                    'INSERT INTO asunto_expediente_archivos (expediente_id, subido_por, nombre_original, ruta) VALUES (?, ?, ?, ?)',
-                    [$expediente['id'], Auth::id(), $archivo['nombre_original'], $archivo['ruta']]
-                );
+            $this->adjuntar((int) $expediente['id'], $oficina, $folio);
+            if ($cambiaProximo) {
+                $this->programar((int) $expediente['id'], $proximo);
             }
-            Database::ejecutar(
-                "INSERT INTO asunto_expediente_eventos (expediente_id, usuario_id, tipo, detalle) VALUES (?, ?, 'actualizacion', ?)",
-                [$expediente['id'], Auth::id(), 'Expediente actualizado; estado: ' . $estado]
-            );
+            $this->evento((int) $expediente['id'], 'actualizacion', 'Expediente actualizado; estado: ' . $estado);
             $pdo->commit();
         } catch (\Throwable $error) {
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
-            }
-            error_log('No se pudo guardar el expediente de asuntos: ' . $error->getMessage());
-            flash('error', 'No se pudo guardar el expediente. Revisa los datos y vuelve a intentarlo.');
-            redirigir($this->rutaRegistro($oficina, $folio));
+            $this->fallo($error, 'No se pudo guardar el expediente. Revisa los datos y vuelve a intentarlo.', $this->rutaRegistro($oficina, $folio));
         }
         Audit::record('asuntos::guardar', 'correcto', $folio);
         flash('exito', 'Expediente actualizado.');
@@ -203,12 +395,21 @@ final class AsuntosController extends Controller
             'SELECT a.*, u.nombre AS autor FROM asunto_expediente_archivos a JOIN usuarios u ON u.id = a.subido_por WHERE a.expediente_id = ? ORDER BY a.creado_en DESC, a.id DESC',
             [$expediente['id']]
         );
+        $avances = Database::todas(
+            'SELECT v.*, u.nombre AS autor FROM asunto_expediente_avances v JOIN usuarios u ON u.id = v.usuario_id WHERE v.expediente_id = ? ORDER BY v.fecha DESC, v.id DESC',
+            [$expediente['id']]
+        );
+        foreach ($avances as &$avance) {
+            $avance['texto'] = (string) Cifrado::descifrar($avance['texto'], 'asunto_avance.texto');
+        }
+        unset($avance);
         $this->vista('expediente', [
             'titulo' => $folio,
             'folio' => $folio,
             'expediente' => $expediente,
             'accesos' => $accesos,
             'archivos' => $archivos,
+            'avances' => $avances,
             'puedeEditar' => AsuntosAccess::esGestor($oficina),
             'oficina' => $oficina,
         ]);
