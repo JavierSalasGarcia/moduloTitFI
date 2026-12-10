@@ -8,8 +8,9 @@ use App\Core\{AccessControl, Database};
 /**
  * Resumen de solo lectura para el asistente personal (docs/API_ASISTENTE.md): GET /api/asistente/resumen.
  * Se atiende en App::run antes del router: sin sesión ni CSRF, solo la llave «Samy» (oficios_api_tokens).
- * Devuelve las notificaciones sin leer de la persona dueña de la llave y, si es quien firma por la Subdirección
- * Académica, los oficios que esperan su firma. No marca nada como leído.
+ * Devuelve las notificaciones sin leer de la persona dueña de la llave (y de sus otras cuentas, listadas en el ajuste
+ * «api_asistente_cuentas_<id del dueño>») y, si es quien firma por la Subdirección Académica, los oficios que esperan
+ * su firma. No marca nada como leído.
  */
 final class ApiResumen
 {
@@ -51,11 +52,14 @@ final class ApiResumen
     private static function resumen(array $u): array
     {
         $email = strtolower(trim((string) $u['email']));
+        $correos = self::correos((int) $u['id'], $email);
         $notificaciones = Database::todas(
-            'SELECT id, titulo, cuerpo, enlace, origen, creado_en FROM notificaciones
-              WHERE email = ? AND leida_en IS NULL AND creado_en >= CURDATE() - INTERVAL 30 DAY
+            'SELECT MAX(id) AS id, titulo, cuerpo, enlace, origen, MAX(creado_en) AS creado_en FROM notificaciones
+              WHERE email IN (' . implode(',', array_fill(0, count($correos), '?')) . ')
+                AND leida_en IS NULL AND creado_en >= CURDATE() - INTERVAL 30 DAY
+              GROUP BY titulo, cuerpo, enlace, origen
               ORDER BY id DESC LIMIT 30',
-            [$email]
+            $correos
         );
         $porFirmar = [];
         if (\App\Modules\Titulacion\Services\SubdireccionFirma::correoSubdirector() !== ''
@@ -65,6 +69,20 @@ final class ApiResumen
             );
         }
         return ['ok' => true, 'notificaciones' => $notificaciones, 'oficios_por_firmar' => $porFirmar];
+    }
+
+    /** Correo del dueño de la llave y los de sus otras cuentas (ids separados por coma en el ajuste). @return string[] */
+    private static function correos(int $duenoId, string $email): array
+    {
+        $extra = (string) Database::valor('SELECT valor FROM ajustes WHERE clave = ?', ['api_asistente_cuentas_' . $duenoId]);
+        $ids = array_values(array_map('intval', array_filter(array_map('trim', explode(',', $extra)), 'ctype_digit')));
+        $correos = [$email];
+        if ($ids) {
+            foreach (Database::todas('SELECT email FROM usuarios WHERE activo = 1 AND id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', $ids) as $f) {
+                $correos[] = strtolower(trim((string) $f['email']));
+            }
+        }
+        return array_values(array_unique($correos));
     }
 
     /** @return array<string,mixed>|null */

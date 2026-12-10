@@ -316,4 +316,4 @@ Reglas que no deben romperse:
   el `.htaccess` raíz deja pasar directo únicamente los ejecutores `_x_*.php` de `subir.py`.
 
 ### API del asistente personal (2026-12-10)
-- `GET /api/asistente/resumen` (solo lectura, llave «Samy», auditada): notificaciones sin leer de su dueño y, si es quien firma por la Subdirección, oficios por firmar. Ver `docs/API_ASISTENTE.md`.
+- `GET /api/asistente/resumen` (solo lectura, llave «Samy», auditada): notificaciones sin leer de su dueño (y de sus otras cuentas, ajuste `api_asistente_cuentas_<id>`) y, si es quien firma por la Subdirección, oficios por firmar. Ver `docs/API_ASISTENTE.md`.
