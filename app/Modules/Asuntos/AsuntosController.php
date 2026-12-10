@@ -64,6 +64,9 @@ final class AsuntosController extends Controller
         if ($accion === 'avance') {
             $this->avance($folio, $oficina);
         }
+        if ($accion === 'eliminar') {
+            $this->eliminar($folio, $oficina);
+        }
         if ($accion === 'cerrar' || $accion === 'reabrir') {
             $this->cambiarCierre($folio, $oficina, $accion === 'cerrar');
         }
@@ -218,6 +221,31 @@ final class AsuntosController extends Controller
             [$fecha !== '' ? $fecha : null, $fecha !== '' ? Auth::id() : null, $expedienteId]
         );
         unset($_SESSION['_pendientes']);
+    }
+
+    /** Borrado definitivo del caso: filas (en cascada) y su carpeta privada. Queda la bitácora de auditoría. */
+    private function eliminar(string $folio, array $oficina): never
+    {
+        $expediente = $this->editable($folio, $oficina);
+        if ($this->post('confirmar') !== 'si') {
+            flash('error', 'No se eliminó el caso: falta la confirmación.');
+            redirigir($this->rutaRegistro($oficina, $folio));
+        }
+        Database::ejecutar('DELETE FROM asunto_expedientes WHERE id = ?', [$expediente['id']]);
+        // El folio ya está validado contra su formato, así que la carpeta no puede salir de storage/.
+        $carpeta = rtrim((string) \App\Core\App::config('archivos.storage'), '/\\') . DIRECTORY_SEPARATOR . strtolower((string) $oficina['codigo']) . DIRECTORY_SEPARATOR . $folio;
+        if (is_dir($carpeta)) {
+            foreach (array_diff(scandir($carpeta) ?: [], ['.', '..']) as $nombre) {
+                if (!unlink($carpeta . DIRECTORY_SEPARATOR . $nombre)) {
+                    error_log('Expediente eliminado: no se pudo borrar un archivo de ' . $folio);
+                }
+            }
+            @rmdir($carpeta);
+        }
+        unset($_SESSION['_pendientes']);
+        Audit::record('asuntos::eliminar', 'correcto', $folio);
+        flash('exito', 'Caso eliminado con sus avances y archivos.');
+        redirigir('asuntos');
     }
 
     /** Expediente que la sesión puede modificar; si no, la misma respuesta que un folio inexistente. */
