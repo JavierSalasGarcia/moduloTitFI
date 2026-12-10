@@ -112,13 +112,26 @@ $pintarArchivos = static function (array $lista) use ($oficina): void { ?>
           <input type="date" name="proximo" value="<?= e((string) ($expediente['proximo_seguimiento'] ?? '')) ?>">
           <span class="ayuda-form">Déjala vacía para quitar el recordatorio.</span>
         </label>
-        <label>Persona(s) del caso
-          <textarea name="personas_caso" rows="4" maxlength="5000" placeholder="Nombres y relación con el asunto"><?= e($expediente['personas_caso']) ?></textarea>
-        </label>
-        <label>Personas con acceso
-          <textarea name="correos_acceso" rows="5" required placeholder="correo@uaemex.mx, uno por línea"><?php foreach ($accesos as $acceso): ?><?= e($acceso['email']) . "\n" ?><?php endforeach; ?></textarea>
-          <span class="ayuda-form">Solo una cuenta logueada con uno de estos correos podrá consultar el expediente y descargar sus archivos. Tu propio correo se conserva automáticamente.</span>
-        </label>
+        <div data-persona-campo>
+          <strong>Persona(s) del caso</strong>
+          <?php
+            $campo = 'personas_caso[]'; $url = url('asuntos/personas'); $valor = 'nombre'; $libre = true; $max = 0; $id = 'personas-caso';
+            $seleccion = array_values(array_filter(array_map('trim', explode("\n", (string) $expediente['personas_caso']))));
+            $placeholder = 'Escribe el nombre o correo…'; $etiqueta = 'Persona(s) del caso';
+            include dirname(__DIR__, 3) . '/Views/selector_personas.php';
+          ?>
+          <span class="ayuda-form">Elige de las coincidencias. Si la persona no está en la plataforma, escribe su nombre y pulsa «Agregar tal cual».</span>
+        </div>
+        <div data-persona-campo>
+          <strong>Personas con acceso</strong>
+          <?php
+            $campo = 'correos_acceso[]'; $valor = 'email'; $libre = 'correo'; $id = 'personas-acceso';
+            $seleccion = array_map(static fn(array $a): array => ['nombre' => $a['nombre'] ?: $a['email'], 'email' => $a['email']], $accesos);
+            $etiqueta = 'Personas con acceso';
+            include dirname(__DIR__, 3) . '/Views/selector_personas.php';
+          ?>
+          <span class="ayuda-form">Solo una cuenta con uno de estos correos podrá consultar el expediente y descargar sus archivos. Tu propio correo se conserva automáticamente.</span>
+        </div>
         <?php require __DIR__ . '/_adjuntar.php'; ?>
         <div class="acciones-formulario"><button class="btn btn-primario" type="submit">Guardar expediente</button></div>
       </form>
@@ -151,6 +164,7 @@ $pintarArchivos = static function (array $lista) use ($oficina): void { ?>
 .adjuntos li{display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
 .miniatura img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}
 .adjunto-nombre{min-height:44px;display:flex;align-items:center}
+[data-persona-campo]{display:flex;flex-direction:column;gap:6px}
 .avance{border-top:1px solid #d8d8d0;padding-top:10px;margin-top:10px}
 .adjuntar{display:flex;flex-direction:column;gap:14px}
 .fotos-pendientes{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px}
@@ -172,6 +186,17 @@ $pintarArchivos = static function (array $lista) use ($oficina): void { ?>
     visor.showModal();
   }));
   visor.querySelector('[data-visor-cerrar]').addEventListener('click', () => visor.close());
+
+  // Un nombre o correo escrito y no elegido tampoco se pierde al guardar.
+  document.querySelectorAll('[data-persona-campo] [data-selector-personas]').forEach(caja => {
+    caja.closest('form').addEventListener('submit', () => {
+      const q = caja.querySelector('.sp-q'), texto = q ? q.value.trim() : '';
+      const correo = caja.dataset.libre === 'correo';
+      if (!texto || (correo && !texto.includes('@'))) return;
+      SelectorPersonas.agregar(caja, correo ? {nombre: texto, email: texto} : {nombre: texto});
+      q.value = '';
+    });
+  });
 
   // Cámara: cada foto va en su propio campo; se reduce en el teléfono (y así sale sin los metadatos de ubicación).
   document.querySelectorAll('[data-adjuntar]').forEach(caja => {

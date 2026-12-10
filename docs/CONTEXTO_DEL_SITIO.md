@@ -279,6 +279,8 @@ Reglas que no deben romperse:
   genérico) solo a quien la programó y mientras conserve el acceso. No hay cron: `Asuntos\Recordatorios` se dispara con las visitas al sitio
   a partir de las 7:00. Un avance sin fecha nueva da por atendida la vencida; cerrar el caso la quita.
 - Ver y descargar pasan por la misma autorización del caso (`AsuntosAccess::puedeVer`); los archivos siguen en `storage/`.
+- «Persona(s) del caso» (admite nombres sin cuenta; uno por línea en la base) y «Personas con acceso» usan `SelectorPersonas` con el
+  buscador `GET /asuntos/personas` (solo gestores de expedientes).
 
 ### Identidad gráfica (2026-12-05)
 

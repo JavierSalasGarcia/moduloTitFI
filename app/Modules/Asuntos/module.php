@@ -14,6 +14,7 @@ return [
     ],
     'rutas' => [
         'GET /asuntos' => [AsuntosController::class, 'seguimiento'],
+        'GET /asuntos/personas' => [AsuntosController::class, 'personas'],
         // El segmento identifica la oficina; SA conserva los QR ya impresos.
         'GET /fila/{oficina}/reg.php' => [AsuntosController::class, 'index', 'publico'],
         'POST /fila/{oficina}/reg.php' => [AsuntosController::class, 'procesar', 'publico'],

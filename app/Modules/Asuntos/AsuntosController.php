@@ -87,6 +87,25 @@ final class AsuntosController extends Controller
         descargar_archivo((string) $archivo['ruta']);
     }
 
+    /** Buscador de SelectorPersonas para el expediente: solo quien gestiona expedientes. */
+    public function personas(): void
+    {
+        if (!AsuntosAccess::esGestorDeAlguna()) {
+            $this->noEncontrado();
+        }
+        \App\Core\BuscadorPersonas::responder([], true);
+    }
+
+    /** Valores de un campo de SelectorPersonas: textos sin saltos de línea ni repetidos. @return string[] */
+    private static function lista(string $campo): array
+    {
+        $valores = array_filter((array) ($_POST[$campo] ?? []), 'is_string');
+        return array_values(array_unique(array_filter(array_map(
+            static fn(string $v): string => trim((string) preg_replace('/\s+/u', ' ', $v)),
+            $valores
+        ), static fn(string $v): bool => $v !== '')));
+    }
+
     /** Listado «Seguimiento»: solo los casos cuya lista de acceso incluye el correo de la sesión. */
     public function seguimiento(): void
     {
@@ -318,7 +337,7 @@ final class AsuntosController extends Controller
         $expediente = $this->editable($folio, $oficina);
 
         $asunto = $this->post('asunto');
-        $personasCaso = $this->post('personas_caso');
+        $personasCaso = implode("\n", self::lista('personas_caso'));
         $fecha = $this->post('fecha');
         $estado = $this->post('estado');
         if ($asunto === '' || mb_strlen($asunto) > 500 || mb_strlen($personasCaso) > 5000) {
@@ -343,7 +362,7 @@ final class AsuntosController extends Controller
             redirigir($this->rutaRegistro($oficina, $folio));
         }
 
-        $correosTexto = str_replace(["\r\n", "\r", ',', ';'], "\n", $this->post('correos_acceso'));
+        $correosTexto = str_replace([',', ';'], "\n", implode("\n", self::lista('correos_acceso')));
         $correos = array_values(array_unique(array_filter(array_map(
             static fn(string $email): string => strtolower(trim($email)),
             explode("\n", $correosTexto)
@@ -353,7 +372,7 @@ final class AsuntosController extends Controller
             $correos[] = $correoActual;
         }
         if (count($correos) > 50 || array_filter($correos, static fn(string $email): bool => !AsuntosAccess::emailInstitucional($email))) {
-            flash('error', 'Usa como máximo 50 correos institucionales válidos, uno por línea.');
+            flash('error', 'Las personas con acceso deben tener correo institucional válido (máximo 50).');
             redirigir($this->rutaRegistro($oficina, $folio));
         }
 

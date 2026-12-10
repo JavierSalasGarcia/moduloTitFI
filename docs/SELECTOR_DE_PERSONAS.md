@@ -57,7 +57,7 @@ ahí** quién puede buscar y a quién (p. ej. `GET /comisiones/personas`, `/conc
 Consejos (mesa, consejeros, profesores mencionados, avisos), Grupos de destinatarios (integrantes y audiencia), Teams (compartir documento),
 Comisiones (invitar), Accesos especiales (persona y persona cuyo grafo se ve), Estadísticas de avisos (dar acceso), Estructura académica
 (buscar profesor, responsables, NAB/CAP), Constancias de Titulación (buscar profesor) y de Constancias (se extiende a), Firmas (firmantes y
-pasos, grupos), Titulación (asesores, jurado, agenda), Espacios (responsables y administradores), Reuniones (invitados) y Tickets (Para y CC).
+pasos, grupos), Titulación (asesores, jurado, agenda), Espacios (responsables y administradores), Reuniones (invitados), Tickets (Para y CC) y Expedientes de la Subdirección (persona(s) del caso y personas con acceso).
 
 ## Casos mixtos
 
