@@ -27,6 +27,9 @@ final class App
         // API con token para archivar oficios desde VS Code (docs/OFICIOS_API.md): sin sesión ni CSRF.
         if (\App\Modules\Oficios\Services\ApiOficios::dispatch()) return;
 
+        // Resumen de solo lectura para el asistente personal (docs/API_ASISTENTE.md).
+        if (\App\Modules\Notificaciones\ApiResumen::dispatch()) return;
+
         $modulos = ModuleManager::descubrir();
         $router  = new Router();
         foreach ($modulos as $modulo) {
