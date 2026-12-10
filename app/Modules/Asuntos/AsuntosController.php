@@ -35,7 +35,8 @@ final class AsuntosController extends Controller
                 Audit::record('asuntos::consulta', 'denegado', 'Folio no disponible');
                 $this->noEncontrado();
             }
-            $this->vista('abrir', ['titulo' => 'Abrir entrada', 'folio' => $folio, 'oficina' => $oficina] + self::UBICACION);
+            $retirado = $this->retirado((string) $oficina['codigo'], $folio);
+            $this->vista('abrir', ['titulo' => $retirado ? 'Folio dado de baja' : 'Abrir entrada', 'folio' => $folio, 'oficina' => $oficina, 'retirado' => $retirado] + self::UBICACION);
             return;
         }
         if (!AsuntosAccess::puedeVer((int) $expediente['id'])) {
@@ -231,7 +232,15 @@ final class AsuntosController extends Controller
             flash('error', 'No se eliminó el caso: falta la confirmación.');
             redirigir($this->rutaRegistro($oficina, $folio));
         }
-        Database::ejecutar('DELETE FROM asunto_expedientes WHERE id = ?', [$expediente['id']]);
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            Database::ejecutar('INSERT INTO asunto_folios_retirados (oficina, folio, retirado_por) VALUES (?, ?, ?)', [$oficina['codigo'], $folio, Auth::id()]);
+            Database::ejecutar('DELETE FROM asunto_expedientes WHERE id = ?', [$expediente['id']]);
+            $pdo->commit();
+        } catch (\Throwable $error) {
+            $this->fallo($error, 'No se pudo eliminar el caso. Vuelve a intentarlo.', $this->rutaRegistro($oficina, $folio));
+        }
         // El folio ya está validado contra su formato, así que la carpeta no puede salir de storage/.
         $carpeta = rtrim((string) \App\Core\App::config('archivos.storage'), '/\\') . DIRECTORY_SEPARATOR . strtolower((string) $oficina['codigo']) . DIRECTORY_SEPARATOR . $folio;
         if (is_dir($carpeta)) {
@@ -326,7 +335,7 @@ final class AsuntosController extends Controller
 
     private function crear(string $folio, array $oficina): never
     {
-        if (!AsuntosAccess::esGestor($oficina) || $this->buscar((string) $oficina['codigo'], $folio)) {
+        if (!AsuntosAccess::esGestor($oficina) || $this->buscar((string) $oficina['codigo'], $folio) || $this->retirado((string) $oficina['codigo'], $folio)) {
             $this->noEncontrado();
         }
         $u = Auth::usuario();
@@ -468,6 +477,11 @@ final class AsuntosController extends Controller
     private function buscar(string $oficina, string $folio): ?array
     {
         return Database::una('SELECT * FROM asunto_expedientes WHERE oficina = ? AND folio = ?', [$oficina, $folio]);
+    }
+
+    private function retirado(string $oficina, string $folio): bool
+    {
+        return (int) Database::valor('SELECT COUNT(*) FROM asunto_folios_retirados WHERE oficina = ? AND folio = ?', [$oficina, $folio]) > 0;
     }
 
     private function rutaRegistro(array $oficina, string $folio): string

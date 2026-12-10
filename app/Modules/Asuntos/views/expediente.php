@@ -147,7 +147,7 @@ $pintarArchivos = static function (array $lista) use ($oficina): void { ?>
   </section>
 
   <?php if ($puedeEditar): ?>
-    <form method="post" action="<?= e($accion) ?>" onsubmit="if (!confirm('¿Eliminar este caso definitivamente? Se borrarán sus datos, avances, fotos y archivos. No se puede deshacer.')) return false; this.confirmar.value = 'si';">
+    <form method="post" action="<?= e($accion) ?>" onsubmit="if (!confirm('¿Eliminar este caso definitivamente? Se borrarán sus datos, avances, fotos y archivos, y el código QR de su hoja quedará inservible. No se puede deshacer.')) return false; this.confirmar.value = 'si';">
       <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
       <input type="hidden" name="accion" value="eliminar">
       <input type="hidden" name="confirmar" value="">

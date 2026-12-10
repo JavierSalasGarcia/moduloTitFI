@@ -20,7 +20,7 @@ toques (tabla del §7). Actualízalo al terminar cualquier cambio que altere nav
 3. `git add <rutas>` (nunca `-A`; hay archivos ajenos sin versionar) y `git commit` con la línea `Co-Authored-By` de la sesión.
 4. `python tools/subir/subir.py push` → `publicar` → `estado` (los tres deben quedar iguales: local, GitHub, producción).
 5. Migraciones: archivo en `database/migrations/NNN_*.sql` + registro en `database/construir_actualizar.php` + `php database/construir_actualizar.php`
-   (regenera `actualizar.sql`) + `python tools/subir/subir.py migrar database/migrations/NNN_*.sql`. Última: `081_asuntos_avances.sql`.
+   (regenera `actualizar.sql`) + `python tools/subir/subir.py migrar database/migrations/NNN_*.sql`. Última: `082_asuntos_folios_retirados.sql`.
 6. Consultas en producción (solo lectura, para diagnosticar): `python tools/subir/subir.py php -e 'return \App\Core\Database::todas("SELECT …");'`.
    La tabla de auditoría no se llama `auditoria`; si cruzas correos entre tablas, usa `COLLATE utf8mb4_unicode_ci`.
 
@@ -282,7 +282,7 @@ Reglas que no deben romperse:
 - «Persona(s) del caso» (admite nombres sin cuenta; uno por línea en la base) y «Personas con acceso» usan `SelectorPersonas` con el
   buscador `GET /asuntos/personas` (solo gestores de expedientes).
 - La ficha vive en `fila/…` por los QR, pero menú y migas la ubican en Recursos → Seguimiento (`rutaMenu`/`migaPadre` en `layouts/app.php`).
-- **Eliminar caso** (con confirmación): borrado definitivo de datos, avances y archivos; queda la auditoría y el QR puede abrir una entrada nueva.
+- **Eliminar caso** (con confirmación): borrado definitivo de datos, avances y archivos; queda la auditoría. El folio queda **dado de baja** (`asunto_folios_retirados`, migración 082): las hojas con QR impreso no se reutilizan.
 
 ### Identidad gráfica (2026-12-05)
 

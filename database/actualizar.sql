@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-10 01:11)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-10 01:51)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (66 fuentes, en orden).
+-- a partir de las migraciones (67 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -3761,4 +3761,16 @@ SET @sql = IF(
   NOT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'asunto_expedientes' AND column_name = 'proximo_seguimiento'),
   'ALTER TABLE asunto_expedientes ADD COLUMN proximo_seguimiento DATE NULL, ADD COLUMN proximo_por INT UNSIGNED NULL, ADD COLUMN proximo_avisado DATE NULL', 'DO 0'
 ); PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/082_asuntos_folios_retirados.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Folios de hojas impresas cuyo caso se eliminó: no se vuelven a abrir.
+CREATE TABLE IF NOT EXISTS asunto_folios_retirados (
+  oficina VARCHAR(12) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  folio VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  retirado_por INT UNSIGNED NOT NULL,
+  retirado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (oficina, folio)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
