@@ -8,3 +8,16 @@ atendido en `App::run` antes del router.
   `api_asistente_cuentas_<id del dueño>`, separados por coma; sin repetidas) y `oficios_por_firmar` (solo si esa persona
   es quien firma por la Subdirección Académica). No marca nada como leído ni escribe datos del sitio.
 - Cada consulta queda auditada como `api_asistente_resumen`.
+
+## Abrir un caso: `POST /api/asistente/casos`
+
+Misma llave; su dueño debe estar en `asuntos.oficinas.SA.gestores`. `multipart/form-data`: `asunto` (≤500), `descripcion`
+(≤2000, se cifra como avance), `personas` (JSON de nombres), `proximo` (AAAA-MM-DD, opcional) y `archivo` (PDF o DOCX,
+opcional). El caso queda visible solo para el dueño y sus otras cuentas, se audita como `api_asistente_caso` y responde
+`folio` y `url`. Código: `app/Modules/Asuntos/ApiCasos.php`.
+
+## Seguimiento por número corto
+
+El número de un caso es su `id` (se ve en Seguimiento, en la ficha y en el aviso de fecha cumplida).
+`GET /api/asistente/casos` (abiertos), `GET /api/asistente/casos/{n}` (últimos cuatro avances) y
+`POST /api/asistente/casos/{n}/avances` (`texto` y/o `proximo`). Solo casos donde alguna cuenta del dueño tiene acceso.

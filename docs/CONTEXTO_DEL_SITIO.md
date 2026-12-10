@@ -317,3 +317,4 @@ Reglas que no deben romperse:
 
 ### API del asistente personal (2026-12-10)
 - `GET /api/asistente/resumen` (solo lectura, llave «Samy», auditada): notificaciones sin leer de su dueño (y de sus otras cuentas, ajuste `api_asistente_cuentas_<id>`) y, si es quien firma por la Subdirección, oficios por firmar. Ver `docs/API_ASISTENTE.md`.
+- Casos por asistente (`Asuntos\ApiCasos`): abrir (con transcripción adjunta), listar, ver y registrar avances en `/api/asistente/casos`. El **número corto** del caso es `asunto_expedientes.id` y se muestra en Seguimiento, la ficha y el aviso de fecha cumplida.

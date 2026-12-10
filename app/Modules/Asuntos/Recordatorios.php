@@ -24,13 +24,13 @@ final class Recordatorios
         }
         $r = [];
         foreach (Database::todas(
-            "SELECT e.oficina, e.folio, e.asunto, e.proximo_seguimiento FROM asunto_expedientes e
+            "SELECT e.id, e.oficina, e.folio, e.asunto, e.proximo_seguimiento FROM asunto_expedientes e
                JOIN asunto_expediente_accesos a ON a.expediente_id = e.id AND a.email = ?
               WHERE e.proximo_por = ? AND e.proximo_seguimiento <= ? AND e.estado <> 'cerrado'
               ORDER BY e.proximo_seguimiento",
             [strtolower(trim((string) (Auth::usuario()['email'] ?? ''))), Auth::id(), date('Y-m-d')]
         ) as $c) {
-            $r[] = ['tipo' => 'Seguimiento', 'texto' => 'Dar seguimiento: ' . ($c['asunto'] ?: $c['folio']),
+            $r[] = ['tipo' => 'Seguimiento', 'texto' => 'Dar seguimiento al caso ' . (int) $c['id'] . ': ' . ($c['asunto'] ?: $c['folio']),
                 'enlace' => self::ruta($c), 'fecha' => $c['proximo_seguimiento'] . ' 00:00:00'];
         }
         return $r;
@@ -59,7 +59,7 @@ final class Recordatorios
             if ($reserva->rowCount() === 1) {
                 // Texto genérico: se ve en la pantalla bloqueada y el caso es de acceso restringido.
                 Notificaciones::crear((string) $c['email'], 'Seguimiento pendiente',
-                    'Llegó la fecha de seguimiento que programaste en un expediente. Ábrelo para atenderlo.', url(self::ruta($c)), 'asuntos');
+                    'Llegó la fecha de seguimiento que programaste en el caso ' . (int) $c['id'] . '. Ábrelo para atenderlo.', url(self::ruta($c)), 'asuntos');
             }
         }
     }

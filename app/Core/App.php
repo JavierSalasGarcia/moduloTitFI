@@ -29,6 +29,7 @@ final class App
 
         // Resumen de solo lectura para el asistente personal (docs/API_ASISTENTE.md).
         if (\App\Modules\Notificaciones\ApiResumen::dispatch()) return;
+        if (\App\Modules\Asuntos\ApiCasos::dispatch()) return;
 
         $modulos = ModuleManager::descubrir();
         $router  = new Router();

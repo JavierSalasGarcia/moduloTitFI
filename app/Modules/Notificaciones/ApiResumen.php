@@ -72,7 +72,7 @@ final class ApiResumen
     }
 
     /** Correo del dueño de la llave y los de sus otras cuentas (ids separados por coma en el ajuste). @return string[] */
-    private static function correos(int $duenoId, string $email): array
+    public static function correos(int $duenoId, string $email): array
     {
         $extra = (string) Database::valor('SELECT valor FROM ajustes WHERE clave = ?', ['api_asistente_cuentas_' . $duenoId]);
         $ids = array_values(array_map('intval', array_filter(array_map('trim', explode(',', $extra)), 'ctype_digit')));
@@ -86,7 +86,8 @@ final class ApiResumen
     }
 
     /** @return array<string,mixed>|null */
-    private static function autenticar(): ?array
+    /** También la usa Asuntos\ApiCasos. */
+    public static function autenticar(): ?array
     {
         $h = (string) ($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
         if (!preg_match('/^Bearer\s+(ofi_[0-9a-f]{48})$/D', trim($h), $m)) {
