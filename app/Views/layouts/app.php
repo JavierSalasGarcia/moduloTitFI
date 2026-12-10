@@ -16,6 +16,8 @@ $moduloActivo = $moduloActivo ?? '';
 // Ruta actual (para resaltar entradas dinámicas como recursos/3)
 $base = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
 $rutaActual = trim(substr(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/', strlen($base)), '/');
+// Una página cuya dirección no coincide con su lugar en el menú (p. ej. los QR impresos bajo fila/) declara `rutaMenu` y `migaPadre`.
+$rutaActual = $rutaMenu ?? $rutaActual;
 $rutasMenu = [];
 foreach ($secciones as $s) { foreach ($s['items'] as $it) { if ($it['ruta'] !== '' && empty($it['dinamico'])) $rutasMenu[] = $it['ruta']; } }
 $esItemActivo = function (array $item) use ($moduloActivo, $rutaActual, $rutasMenu): bool {
@@ -271,7 +273,8 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
           $h1Texto = $rutaActual === $raizRuta ? $nombreRaiz : $titulo;
           $miga = [['url' => url(''), 'texto' => 'Inicio']];
           if ($grupoVolver) { $miga[] = ['url' => url('seccion/' . $grupoVolver['slug']), 'texto' => $grupoVolver['etiqueta']]; }
-          elseif ($rutaActual !== $raizRuta) { $miga[] = ['url' => url($raizRuta), 'texto' => $nombreRaiz]; }
+          elseif ($rutaActual !== $raizRuta && empty($migaPadre)) { $miga[] = ['url' => url($raizRuta), 'texto' => $nombreRaiz]; }
+          if (!empty($migaPadre)) { $miga[] = ['url' => url($migaPadre['ruta']), 'texto' => $migaPadre['texto']]; }
           $actualMiga = $rutaActual === $raizRuta && !$grupoVolver ? $nombreRaiz : $titulo;
         ?>
         <nav class="breadcrumbs" aria-label="Tu ubicación"><?php foreach ($miga as $k => $m): ?><?php if ($k > 0): ?><span aria-hidden="true">/</span><?php endif; ?><a href="<?= e($m['url']) ?>"><?= e($m['texto']) ?></a><?php endforeach; ?><?php if (!\App\Core\Titulos::yaDicho((string) $actualMiga, (string) $h1Texto) && !\App\Core\Titulos::yaDicho((string) $h1Texto, (string) $actualMiga)): ?><span aria-hidden="true">/</span><span aria-current="page"><?= e($actualMiga) ?></span><?php endif; ?></nav>

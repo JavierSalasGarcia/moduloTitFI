@@ -281,6 +281,7 @@ Reglas que no deben romperse:
 - Ver y descargar pasan por la misma autorización del caso (`AsuntosAccess::puedeVer`); los archivos siguen en `storage/`.
 - «Persona(s) del caso» (admite nombres sin cuenta; uno por línea en la base) y «Personas con acceso» usan `SelectorPersonas` con el
   buscador `GET /asuntos/personas` (solo gestores de expedientes).
+- La ficha vive en `fila/…` por los QR, pero menú y migas la ubican en Recursos → Seguimiento (`rutaMenu`/`migaPadre` en `layouts/app.php`).
 
 ### Identidad gráfica (2026-12-05)
 

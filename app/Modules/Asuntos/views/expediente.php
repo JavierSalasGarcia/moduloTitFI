@@ -26,8 +26,6 @@ $pintarArchivos = static function (array $lista) use ($oficina): void { ?>
 <?php };
 ?>
 <div class="expediente">
-  <p><a href="<?= e(url('asuntos')) ?>"><?= icono('flecha-izq', 16) ?> Seguimiento</a></p>
-
   <section class="tarjeta">
     <div class="tarjeta-cabecera">
       <div>

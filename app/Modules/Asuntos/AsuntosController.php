@@ -12,6 +12,9 @@ use App\Core\View;
 
 final class AsuntosController extends Controller
 {
+    /** El expediente se abre bajo fila/ (QR impresos) pero en el menú pertenece a Recursos → Seguimiento. */
+    private const UBICACION = ['rutaMenu' => 'asuntos/expediente', 'migaPadre' => ['ruta' => 'asuntos', 'texto' => 'Seguimiento']];
+
     public function index(string $oficinaRuta): void
     {
         $this->cabecerasPrivadas();
@@ -32,7 +35,7 @@ final class AsuntosController extends Controller
                 Audit::record('asuntos::consulta', 'denegado', 'Folio no disponible');
                 $this->noEncontrado();
             }
-            $this->vista('abrir', ['titulo' => 'Abrir entrada', 'folio' => $folio, 'oficina' => $oficina]);
+            $this->vista('abrir', ['titulo' => 'Abrir entrada', 'folio' => $folio, 'oficina' => $oficina] + self::UBICACION);
             return;
         }
         if (!AsuntosAccess::puedeVer((int) $expediente['id'])) {
@@ -431,7 +434,7 @@ final class AsuntosController extends Controller
             'avances' => $avances,
             'puedeEditar' => AsuntosAccess::esGestor($oficina),
             'oficina' => $oficina,
-        ]);
+        ] + self::UBICACION);
     }
 
     private function buscar(string $oficina, string $folio): ?array
