@@ -10,7 +10,7 @@ import argparse, hashlib, json, posixpath, time
 from pathlib import Path
 import paramiko
 
-DEFAULT_EXCLUDES = {'.git', '.claude', '.agents', 'storage', 'database/backups', '__pycache__'}
+DEFAULT_EXCLUDES = {'.git', '.claude', '.agents', 'storage', 'database/backups', '__pycache__', 'Samy'}
 
 def sha256_file(path):
     h = hashlib.sha256()
