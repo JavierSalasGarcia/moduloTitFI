@@ -21,3 +21,11 @@ opcional). El caso queda visible solo para el dueño y sus otras cuentas, se aud
 El número de un caso es su `id` (se ve en Seguimiento, en la ficha y en el aviso de fecha cumplida).
 `GET /api/asistente/casos` (abiertos), `GET /api/asistente/casos/{n}` (últimos cuatro avances) y
 `POST /api/asistente/casos/{n}/avances` (`texto` y/o `proximo`). Solo casos donde alguna cuenta del dueño tiene acceso.
+
+## Tickets de oficios recibidos
+
+Un ticket es un expediente de la oficina `OF` (`asuntos.oficinas`), con la misma numeración que los casos.
+`POST /api/asistente/casos` con `tipo=ticket`; tanto al abrir como en `…/{n}/avances` admite `archivos[]` (hasta 15, con las
+extensiones y el tamaño de `archivos` en la configuración) y `compartir=1`, que da acceso a las cuentas del ajuste
+`api_asistente_comparte_<id del dueño>`. Los avances admiten `estado`: `en_seguimiento`, `en_espera` (enviado a la
+secretaría) o `cerrado` (ya se envió por la plataforma externa).

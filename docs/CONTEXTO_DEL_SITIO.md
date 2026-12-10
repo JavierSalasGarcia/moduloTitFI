@@ -315,6 +315,13 @@ Reglas que no deben romperse:
 - `ca_dsyc/` (visor estático, no versionado) se entrega solo con sesión y correo verificado, por `Portal/VisorCaController`;
   el `.htaccess` raíz deja pasar directo únicamente los ejecutores `_x_*.php` de `subir.py`.
 
+### Tickets de oficios recibidos (oficina `OF`)
+
+Los oficios que llegan a la Subdirección se siguen como expedientes de la oficina `OF` (`asuntos.oficinas`), con la misma
+bitácora y numeración que los casos. Samy los abre desde el correo (`POST /api/asistente/casos` con `tipo=ticket`), sube
+varios archivos, los pone `en_espera` al mandarlos a la secretaría (`compartir=1`, ajuste `api_asistente_comparte_<id>`) y los
+cierra cuando salen por SICOINS. No es el módulo `Tickets` (apoyo entre áreas). Detalle en `docs/API_ASISTENTE.md`.
+
 ### API del asistente personal (2026-12-10)
 - `GET /api/asistente/resumen` (solo lectura, llave «Samy», auditada): notificaciones sin leer de su dueño (y de sus otras cuentas, ajuste `api_asistente_cuentas_<id>`) y, si es quien firma por la Subdirección, oficios por firmar. Ver `docs/API_ASISTENTE.md`.
 - Casos por asistente (`Asuntos\ApiCasos`): abrir (con transcripción adjunta), listar, ver y registrar avances en `/api/asistente/casos`. El **número corto** del caso es `asunto_expedientes.id` y se muestra en Seguimiento, la ficha y el aviso de fecha cumplida.

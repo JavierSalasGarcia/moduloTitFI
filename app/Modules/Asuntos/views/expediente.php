@@ -29,7 +29,7 @@ $pintarArchivos = static function (array $lista) use ($oficina): void { ?>
   <section class="tarjeta">
     <div class="tarjeta-cabecera">
       <div>
-        <h2><?= icono('lista', 18) ?> Caso <?= (int) $expediente['id'] ?> · <?= e($expediente['asunto'] ?: 'Asunto pendiente de registrar') ?></h2>
+        <h2><?= icono('lista', 18) ?> <?= $expediente['oficina'] === 'OF' ? 'Ticket' : 'Caso' ?> <?= (int) $expediente['id'] ?> · <?= e($expediente['asunto'] ?: 'Asunto pendiente de registrar') ?></h2>
         <p class="texto-secundario"><?= e($oficina['nombre']) ?> · acceso restringido</p>
       </div>
       <span class="estado estado-<?= e($expediente['estado']) ?>"><?= e($estados[$expediente['estado']] ?? $expediente['estado']) ?></span>
@@ -143,7 +143,7 @@ $pintarArchivos = static function (array $lista) use ($oficina): void { ?>
         <li><strong><?= e($acceso['nombre'] ?: $acceso['email']) ?></strong><?php if ($acceso['nombre']): ?><br><span class="texto-secundario"><?= e($acceso['email']) ?></span><?php endif; ?></li>
       <?php endforeach; ?>
     </ul>
-    <p class="texto-secundario">Caso <?= (int) $expediente['id'] ?> · Folio <?= e($folio) ?></p>
+    <p class="texto-secundario"><?= $expediente['oficina'] === 'OF' ? 'Ticket' : 'Caso' ?> <?= (int) $expediente['id'] ?> · Folio <?= e($folio) ?></p>
   </section>
 
   <?php if ($puedeEditar): ?>

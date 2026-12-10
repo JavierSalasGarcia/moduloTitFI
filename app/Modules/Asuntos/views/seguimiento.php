@@ -8,11 +8,11 @@ $estados = ['abierto'=>'Abierto','en_seguimiento'=>'En seguimiento','en_espera'=
   <?php else: ?>
     <div class="tabla-contenedor">
       <table class="tabla">
-        <thead><tr><th>Caso</th><th>Asunto</th><th>Estado</th><th>Fecha</th><th>Último avance</th><th>Próximo</th><th>Archivos</th></tr></thead>
+        <thead><tr><th>Número</th><th>Asunto</th><th>Estado</th><th>Fecha</th><th>Último avance</th><th>Próximo</th><th>Archivos</th></tr></thead>
         <tbody>
           <?php foreach ($casos as $c): ?>
             <tr>
-              <td><?= (int) $c['id'] ?></td>
+              <td><?= $c['oficina'] === 'OF' ? 'Ticket' : 'Caso' ?> <?= (int) $c['id'] ?></td>
               <td><?php if ($c['url'] !== ''): ?><a href="<?= e(url($c['url'])) ?>"><?= e($c['asunto'] ?: $c['folio']) ?></a><?php else: ?><?= e($c['asunto'] ?: $c['folio']) ?><?php endif; ?></td>
               <td><span class="estado estado-<?= e($c['estado']) ?>"><?= e($estados[$c['estado']] ?? $c['estado']) ?></span></td>
               <td><?= e(date('d/m/Y', strtotime($c['fecha']))) ?></td>

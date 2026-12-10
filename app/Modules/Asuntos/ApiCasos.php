@@ -9,6 +9,8 @@ use App\Modules\Notificaciones\ApiResumen;
 /**
  * Casos desde el asistente personal (docs/API_ASISTENTE.md): GET /api/asistente/casos (abiertos), GET …/casos/{n}
  * (con sus últimos avances), POST …/casos (abrir) y POST …/casos/{n}/avances (seguimiento). {n} es el número corto.
+ * Un «ticket» (tipo=ticket) es el mismo expediente en la oficina OF: nace de un oficio recibido. Con compartir=1 se da
+ * acceso a las cuentas del ajuste «api_asistente_comparte_<id del dueño>» (la secretaría).
  * Se atiende en App::run antes del router: sin sesión ni CSRF, solo la llave «Samy» de una persona gestora de la
  * oficina. El caso queda visible únicamente para esa persona (y sus otras cuentas); la descripción se cifra como
  * cualquier avance y el archivo de la transcripción queda en la carpeta privada del expediente.
@@ -16,7 +18,8 @@ use App\Modules\Notificaciones\ApiResumen;
 final class ApiCasos
 {
     private const RUTA = '#^/api/asistente/casos(?:/(\d{1,10})(/avances)?)?$#D';
-    private const OFICINA = 'SA';
+    private const OFICINAS = ['caso' => 'SA', 'ticket' => 'OF'];
+    private const ESTADOS = ['en_seguimiento', 'en_espera', 'cerrado'];
 
     public static function dispatch(): bool
     {
@@ -45,16 +48,16 @@ final class ApiCasos
                 header('WWW-Authenticate: Bearer');
                 return self::responder(401, ['error' => 'Llave ausente, vencida o revocada.']);
             }
-            $oficina = ((array) App::config('asuntos.oficinas', []))[self::OFICINA] ?? null;
+            $oficina = ((array) App::config('asuntos.oficinas', []))[self::OFICINAS['caso']] ?? null;
             $gestores = array_map(static fn($g): string => strtolower(trim((string) $g)), (array) ($oficina['gestores'] ?? []));
             if (!$oficina || !in_array(strtolower(trim((string) $u['email'])), $gestores, true)) {
                 self::auditar($u, 'denegado', 'La cuenta no gestiona expedientes de la oficina');
                 return self::responder(403, ['error' => 'Esta cuenta no puede abrir casos de la oficina.']);
             }
             if ($metodo === 'GET') {
-                return $numero ? self::uno($u, $oficina, $numero) : self::lista($u, $oficina);
+                return $numero ? self::uno($u, $numero) : self::lista($u);
             }
-            return $numero ? self::avance($u, $numero) : self::crear($u, $oficina);
+            return $numero ? self::avance($u, $numero) : self::crear($u);
         } catch (\InvalidArgumentException $e) {
             return self::responder(422, ['error' => $e->getMessage()]);
         } catch (\Throwable $e) {
@@ -68,32 +71,33 @@ final class ApiCasos
     {
         $correos = ApiResumen::correos((int) $u['id'], strtolower(trim((string) $u['email'])));
         return Database::todas(
-            'SELECT e.id AS numero, e.folio, e.asunto, e.personas_caso, e.fecha, e.estado, e.proximo_seguimiento AS proximo,
+            'SELECT e.id AS numero, e.oficina, e.folio, e.asunto, e.personas_caso, e.fecha, e.estado, e.proximo_seguimiento AS proximo,
                     (SELECT MAX(v.fecha) FROM asunto_expediente_avances v WHERE v.expediente_id = e.id) AS ultimo_avance
                FROM asunto_expedientes e
-              WHERE e.oficina = ? AND EXISTS (SELECT 1 FROM asunto_expediente_accesos a WHERE a.expediente_id = e.id
+              WHERE e.oficina IN (?, ?) AND EXISTS (SELECT 1 FROM asunto_expediente_accesos a WHERE a.expediente_id = e.id
                     AND a.email IN (' . implode(',', array_fill(0, count($correos), '?')) . ')) AND ' . $condicion,
-            array_merge([self::OFICINA], $correos, $datos)
+            array_merge(array_values(self::OFICINAS), $correos, $datos)
         );
     }
 
-    private static function ficha(array $c, array $oficina): array
+    private static function ficha(array $c): array
     {
-        $c['url'] = url('fila/' . $oficina['ruta'] . '/reg.php?' . $c['folio']);
+        $c['tipo'] = (string) array_search($c['oficina'], self::OFICINAS, true);
+        $c['url'] = url('fila/' . strtolower((string) $c['oficina']) . '/reg.php?' . $c['folio']);
         $c['personas'] = array_values(array_filter(explode("\n", (string) $c['personas_caso'])));
-        unset($c['personas_caso'], $c['folio']);
+        unset($c['personas_caso'], $c['folio'], $c['oficina']);
         $c['numero'] = (int) $c['numero'];
         return $c;
     }
 
-    private static function lista(array $u, array $oficina): bool
+    private static function lista(array $u): bool
     {
         $casos = self::visibles($u, "e.estado <> 'cerrado' ORDER BY e.proximo_seguimiento IS NULL, e.proximo_seguimiento, e.id DESC LIMIT 100", []);
         self::auditar($u, 'correcto', 'Consulta de ' . count($casos) . ' caso(s)');
-        return self::responder(200, ['ok' => true, 'hoy' => date('Y-m-d'), 'casos' => array_map(static fn(array $c): array => self::ficha($c, $oficina), $casos)]);
+        return self::responder(200, ['ok' => true, 'hoy' => date('Y-m-d'), 'casos' => array_map(static fn(array $c): array => self::ficha($c), $casos)]);
     }
 
-    private static function uno(array $u, array $oficina, int $numero): bool
+    private static function uno(array $u, int $numero): bool
     {
         $c = self::visibles($u, 'e.id = ?', [$numero])[0] ?? null;
         if (!$c) {
@@ -106,7 +110,8 @@ final class ApiCasos
         }
         unset($a);
         self::auditar($u, 'correcto', 'Consulta del caso ' . $numero);
-        return self::responder(200, ['ok' => true, 'caso' => self::ficha($c, $oficina) + ['avances' => $avances]]);
+        $archivos = array_column(Database::todas('SELECT nombre_original FROM asunto_expediente_archivos WHERE expediente_id = ? ORDER BY id', [$numero]), 'nombre_original');
+        return self::responder(200, ['ok' => true, 'caso' => self::ficha($c) + ['avances' => $avances, 'archivos' => $archivos]]);
     }
 
     /** Mismas reglas que el avance de la ficha web: caso abierto, fecha futura y la vencida queda atendida. */
@@ -121,19 +126,27 @@ final class ApiCasos
         }
         $texto = is_string($_POST['texto'] ?? null) ? trim($_POST['texto']) : '';
         $proximo = is_string($_POST['proximo'] ?? null) ? trim($_POST['proximo']) : '';
+        $estado = is_string($_POST['estado'] ?? null) ? trim($_POST['estado']) : '';
+        if ($estado !== '' && !in_array($estado, self::ESTADOS, true)) {
+            throw new \InvalidArgumentException('El estado no es válido.');
+        }
         if (mb_strlen($texto) > 20000) {
             throw new \InvalidArgumentException('El avance admite hasta 20 000 caracteres.');
         }
         if ($proximo !== '' && !self::fechaValida($proximo)) {
             throw new \InvalidArgumentException('La fecha de seguimiento debe ser de hoy en adelante (AAAA-MM-DD).');
         }
-        if ($texto === '') {
+        if ($texto === '' && $estado === '') {
             if ($proximo === '') {
                 throw new \InvalidArgumentException('Indica el avance o la nueva fecha de seguimiento.');
             }
             $texto = 'Se programó seguimiento para el ' . date('d/m/Y', strtotime($proximo)) . '.';
         }
-        AccessControl::internal(function () use ($u, $c, $numero, $texto, $proximo): void {
+        if ($texto === '') {
+            $texto = $estado === 'cerrado' ? 'Se cerró el expediente.' : 'Cambió el estado del expediente.';
+        }
+        $archivos = self::guardarArchivos((string) $c['oficina'], (string) $c['folio']);
+        self::conArchivos($archivos, fn () => AccessControl::internal(function () use ($u, $c, $numero, $texto, $proximo, $estado, $archivos): void {
             $pdo = Database::pdo();
             $pdo->beginTransaction();
             try {
@@ -141,7 +154,14 @@ final class ApiCasos
                     'INSERT INTO asunto_expediente_avances (expediente_id, usuario_id, fecha, texto) VALUES (?, ?, CURDATE(), ?)',
                     [$numero, $u['id'], (string) Cifrado::cifrar($texto, 'asunto_avance.texto')]
                 );
-                if ($proximo !== '' || (!empty($c['proximo']) && $c['proximo'] <= date('Y-m-d'))) {
+                self::registrarArchivos($numero, (int) Database::valor('SELECT MAX(id) FROM asunto_expediente_avances WHERE expediente_id = ?', [$numero]), (int) $u['id'], $archivos);
+                if (($_POST['compartir'] ?? '') === '1') {
+                    self::dar($numero, self::compartidos((int) $u['id']), (int) $u['id']);
+                }
+                if ($estado !== '') {
+                    Database::ejecutar('UPDATE asunto_expedientes SET estado = ? WHERE id = ?', [$estado, $numero]);
+                }
+                if ($proximo !== '' || $estado === 'cerrado' || (!empty($c['proximo']) && $c['proximo'] <= date('Y-m-d'))) {
                     Database::ejecutar(
                         'UPDATE asunto_expedientes SET proximo_seguimiento = ?, proximo_por = ?, proximo_avisado = NULL WHERE id = ?',
                         [$proximo !== '' ? $proximo : null, $proximo !== '' ? $u['id'] : null, $numero]
@@ -157,9 +177,80 @@ final class ApiCasos
                 $pdo->rollBack();
                 throw $e;
             }
-        });
+        }));
         self::auditar($u, 'correcto', 'Avance en el caso ' . $numero);
         return self::responder(201, ['ok' => true, 'numero' => $numero]);
+    }
+
+    /** Cuentas con las que el dueño comparte al pedirlo (ids en el ajuste; solo activas). @return string[] */
+    private static function compartidos(int $duenoId): array
+    {
+        $extra = (string) Database::valor('SELECT valor FROM ajustes WHERE clave = ?', ['api_asistente_comparte_' . $duenoId]);
+        $ids = array_values(array_map('intval', array_filter(array_map('trim', explode(',', $extra)), 'ctype_digit')));
+        return $ids ? array_map(static fn(array $f): string => strtolower(trim((string) $f['email'])),
+            Database::todas('SELECT email FROM usuarios WHERE activo = 1 AND id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', $ids)) : [];
+    }
+
+    /** @param string[] $correos */
+    private static function dar(int $expedienteId, array $correos, int $por): void
+    {
+        foreach ($correos as $email) {
+            if (AsuntosAccess::emailInstitucional($email) && !Database::valor('SELECT 1 FROM asunto_expediente_accesos WHERE expediente_id = ? AND email = ?', [$expedienteId, $email])) {
+                Database::ejecutar('INSERT INTO asunto_expediente_accesos (expediente_id, email, creado_por) VALUES (?, ?, ?)', [$expedienteId, $email, $por]);
+            }
+        }
+    }
+
+    /** Guarda «archivo» y «archivos[]» en la carpeta privada del expediente, con las mismas validaciones del sitio. */
+    private static function guardarArchivos(string $oficina, string $folio): array
+    {
+        $lote = [];
+        if (is_array($_FILES['archivo'] ?? null) && is_string($_FILES['archivo']['name'] ?? null)) {
+            $lote[] = $_FILES['archivo'];
+        }
+        foreach ((array) ($_FILES['archivos']['name'] ?? []) as $i => $nombre) {
+            $lote[] = ['name' => $nombre, 'type' => $_FILES['archivos']['type'][$i], 'tmp_name' => $_FILES['archivos']['tmp_name'][$i],
+                'error' => $_FILES['archivos']['error'][$i], 'size' => $_FILES['archivos']['size'][$i]];
+        }
+        $lote = array_values(array_filter($lote, static fn(array $f): bool => $f['error'] !== UPLOAD_ERR_NO_FILE));
+        if (count($lote) > 15) {
+            throw new \InvalidArgumentException('Se admiten hasta 15 archivos por envío.');
+        }
+        $guardados = [];
+        try {
+            foreach ($lote as $f) {
+                $guardados[] = ['nombre' => mb_substr((string) $f['name'], 0, 255), 'ruta' => guardar_archivo_datos($f, strtolower($oficina) . '/' . $folio)];
+            }
+        } catch (\Throwable $e) {
+            self::borrar($guardados);
+            throw $e;
+        }
+        return $guardados;
+    }
+
+    private static function conArchivos(array $archivos, callable $fn): void
+    {
+        try {
+            $fn();
+        } catch (\Throwable $e) {
+            self::borrar($archivos);
+            throw $e;
+        }
+    }
+
+    private static function borrar(array $archivos): void
+    {
+        foreach ($archivos as $a) {
+            @unlink(rtrim((string) App::config('archivos.storage'), '/\\') . '/' . $a['ruta']);
+        }
+    }
+
+    private static function registrarArchivos(int $expedienteId, int $avanceId, int $por, array $archivos): void
+    {
+        foreach ($archivos as $a) {
+            Database::ejecutar('INSERT INTO asunto_expediente_archivos (expediente_id, avance_id, subido_por, nombre_original, ruta) VALUES (?, ?, ?, ?, ?)',
+                [$expedienteId, $avanceId, $por, $a['nombre'], $a['ruta']]);
+        }
     }
 
     private static function fechaValida(string $fecha): bool
@@ -168,10 +259,11 @@ final class ApiCasos
         return $f !== false && $f->format('Y-m-d') === $fecha && $fecha >= date('Y-m-d');
     }
 
-    /** @param array<string,mixed> $u @param array<string,mixed> $oficina */
-    private static function crear(array $u, array $oficina): bool
+    /** @param array<string,mixed> $u */
+    private static function crear(array $u): bool
     {
         $campo = static fn(string $c): string => is_string($_POST[$c] ?? null) ? trim($_POST[$c]) : '';
+        $codigo = self::OFICINAS[$campo('tipo') ?: 'caso'] ?? throw new \InvalidArgumentException('El tipo no es válido.');
         $asunto = trim((string) preg_replace('/\s+/u', ' ', $campo('asunto')));
         $descripcion = $campo('descripcion');
         $proximo = $campo('proximo');
@@ -202,24 +294,19 @@ final class ApiCasos
             }
             return $r;
         };
-        $folio = self::OFICINA . '-' . $bloque(5) . '-' . $bloque(5) . '-' . $bloque(5) . '-' . $bloque(5) . '-' . $bloque(6);
+        $folio = $codigo . '-' . $bloque(5) . '-' . $bloque(5) . '-' . $bloque(5) . '-' . $bloque(5) . '-' . $bloque(6);
 
-        $carpeta = strtolower(self::OFICINA) . '/' . $folio;
-        $archivo = null;
-        $subido = $_FILES['archivo'] ?? null;
-        if (is_array($subido) && is_string($subido['name'] ?? null) && $subido['error'] !== UPLOAD_ERR_NO_FILE) {
-            $archivo = ['nombre' => mb_substr($subido['name'], 0, 255), 'ruta' => guardar_archivo_datos($subido, $carpeta, ['pdf', 'docx'])];
-        }
+        $archivos = self::guardarArchivos($codigo, $folio);
 
         try {
-            AccessControl::internal(function () use ($u, $folio, $asunto, $personas, $descripcion, $proximo, $archivo): void {
+            AccessControl::internal(function () use ($u, $codigo, $folio, $asunto, $personas, $descripcion, $proximo, $archivos): void {
                 $pdo = Database::pdo();
                 $pdo->beginTransaction();
                 try {
                     $id = (int) Database::ejecutar(
                         "INSERT INTO asunto_expedientes (oficina, folio, asunto, personas_caso, fecha, estado, creado_por, actualizado_por, proximo_seguimiento, proximo_por)
                          VALUES (?, ?, ?, ?, CURDATE(), 'abierto', ?, ?, ?, ?)",
-                        [self::OFICINA, $folio, $asunto, $personas, $u['id'], $u['id'], $proximo !== '' ? $proximo : null, $proximo !== '' ? $u['id'] : null]
+                        [$codigo, $folio, $asunto, $personas, $u['id'], $u['id'], $proximo !== '' ? $proximo : null, $proximo !== '' ? $u['id'] : null]
                     );
                     foreach (ApiResumen::correos((int) $u['id'], strtolower(trim((string) $u['email']))) as $email) {
                         if (AsuntosAccess::emailInstitucional($email)) {
@@ -230,11 +317,9 @@ final class ApiCasos
                         'INSERT INTO asunto_expediente_avances (expediente_id, usuario_id, fecha, texto) VALUES (?, ?, CURDATE(), ?)',
                         [$id, $u['id'], (string) Cifrado::cifrar($descripcion, 'asunto_avance.texto')]
                     );
-                    if ($archivo) {
-                        Database::ejecutar(
-                            'INSERT INTO asunto_expediente_archivos (expediente_id, avance_id, subido_por, nombre_original, ruta) VALUES (?, ?, ?, ?, ?)',
-                            [$id, $avance, $u['id'], $archivo['nombre'], $archivo['ruta']]
-                        );
+                    self::registrarArchivos($id, $avance, (int) $u['id'], $archivos);
+                    if (($_POST['compartir'] ?? '') === '1') {
+                        self::dar($id, self::compartidos((int) $u['id']), (int) $u['id']);
                     }
                     Database::ejecutar(
                         "INSERT INTO asunto_expediente_eventos (expediente_id, usuario_id, tipo, detalle) VALUES (?, ?, 'creacion', 'Entrada abierta desde el asistente personal')",
@@ -247,14 +332,12 @@ final class ApiCasos
                 }
             });
         } catch (\Throwable $e) {
-            if ($archivo) {
-                @unlink(rtrim((string) App::config('archivos.storage'), '/\\') . '/' . $archivo['ruta']);
-            }
+            self::borrar($archivos);
             throw $e;
         }
         self::auditar($u, 'correcto', $folio);
-        $numero = (int) Database::valor('SELECT id FROM asunto_expedientes WHERE oficina = ? AND folio = ?', [self::OFICINA, $folio]);
-        return self::responder(201, ['ok' => true, 'numero' => $numero, 'folio' => $folio, 'url' => url('fila/' . $oficina['ruta'] . '/reg.php?' . $folio)]);
+        $numero = (int) Database::valor('SELECT id FROM asunto_expedientes WHERE oficina = ? AND folio = ?', [$codigo, $folio]);
+        return self::responder(201, ['ok' => true, 'numero' => $numero, 'folio' => $folio, 'url' => url('fila/' . strtolower($codigo) . '/reg.php?' . $folio)]);
     }
 
     /** @param array<string,mixed> $u */
