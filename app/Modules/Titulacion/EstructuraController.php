@@ -145,8 +145,17 @@ final class EstructuraController extends TitulacionBase
                 }
                 $this->guardarMiembro($carrera, $c, 'miembro');
             }
+            $conCuenta = [];
+            $correos = array_map(static fn(array $m): string => strtolower((string) $m['email']), $actuales);
+            if ($correos) {
+                foreach (Database::todas('SELECT email FROM usuarios WHERE email IN (' . implode(',', array_fill(0, count($correos), '?')) . ')', $correos) as $f) {
+                    $conCuenta[strtolower((string) $f['email'])] = true;
+                }
+            }
             foreach ($actuales as $m) {
-                if ($m['rol'] === 'miembro' && !isset($cuentas[strtolower((string) $m['email'])])) {
+                $correo = strtolower((string) $m['email']);
+                // Quien aún no tiene cuenta no aparece en el cuadro: se retira con su propio botón.
+                if ($m['rol'] === 'miembro' && isset($conCuenta[$correo]) && !isset($cuentas[$correo])) {
                     $this->retirar((int) $m['id']);
                     $bajas++;
                 }
@@ -163,6 +172,56 @@ final class EstructuraController extends TitulacionBase
         Configuracion::bitacora(Auth::id(), 'estructura', "Integrantes de la comisión $carrera: $altas alta(s), $bajas baja(s)");
         flash('exito', 'Integrantes guardados' . ($altas || $bajas ? " ($altas alta(s), $bajas baja(s))" : '') . '.');
         redirigir('titulacion/estructura#c-' . $carrera);
+    }
+
+    /** Anota a quien aún no tiene cuenta: la comisión lo reconoce por su correo desde ya y, al registrarse con él, entra con sus funciones. */
+    public function sinCuenta(): void
+    {
+        $this->admin();
+        $carrera = $this->carreraPost();
+        $nombre = mb_substr(trim((string) preg_replace('/\s+/u', ' ', $this->post('nombre'))), 0, 160);
+        $correo = strtolower(trim($this->post('email')));
+        $rol = $this->post('rol') === 'encargado' ? 'encargado' : 'miembro';
+        if (mb_strlen($nombre) < 3 || strlen($correo) > 120 || !preg_match('/^[a-z0-9._-]+@([a-z0-9-]+\.)*uaemex\.mx$/', $correo)) {
+            flash('error', 'Escribe el nombre y su correo institucional (termina en uaemex.mx).');
+            redirigir('titulacion/estructura#c-' . $carrera);
+        }
+        if (Database::valor('SELECT 1 FROM usuarios WHERE email = ?', [$correo])) {
+            flash('error', 'Ese correo ya tiene cuenta: elígela en el cuadro de arriba.');
+            redirigir('titulacion/estructura#c-' . $carrera);
+        }
+        $pdo = Database::pdo();
+        try {
+            $pdo->beginTransaction();
+            if ($rol === 'encargado') {
+                $pdo->prepare("UPDATE tit_comision_miembros SET rol = 'miembro' WHERE carrera = ? AND rol = 'encargado' AND email <> ?")->execute([$carrera, $correo]);
+            }
+            $this->guardarMiembro($carrera, ['nombre' => $nombre, 'email' => $correo], $rol);
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('Estructura sin cuenta: ' . $e->getMessage());
+            flash('error', 'No fue posible guardar a la persona.');
+            redirigir('titulacion/estructura#c-' . $carrera);
+        }
+        Configuracion::bitacora(Auth::id(), 'estructura', 'Anotado sin cuenta ' . $correo . ' (' . $rol . ') en comisión ' . $carrera);
+        flash('exito', $nombre . ' queda anotado' . ($rol === 'encargado' ? ' como encargado' : ' como integrante') . ' de la comisión; podrá revisar en cuanto se registre con ese correo.');
+        redirigir('titulacion/estructura#c-' . $carrera);
+    }
+
+    public function retirarMiembro(string $id): void
+    {
+        $this->admin();
+        $m = ctype_digit($id) ? RevisionRepository::miembro((int) $id) : null;
+        if ($m === null) {
+            $this->noEncontrado();
+        }
+        $this->retirar((int) $id);
+        Configuracion::bitacora(Auth::id(), 'estructura', 'Retirado ' . $m['email'] . ' de la comisión ' . $m['carrera']);
+        flash('exito', 'Persona retirada de la comisión.');
+        redirigir('titulacion/estructura#c-' . $m['carrera']);
     }
 
     /** Quien ya tiene revisiones registradas se da de baja; quien no, se elimina. */

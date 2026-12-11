@@ -14,8 +14,10 @@ $buscador = url('titulacion/estructura/personas');
   $encargado = null;
   $integrantes = [];
   $bajas = 0;
+  $sinCuenta = [];
   foreach ($lista as $m) {
       if (!(int) $m['activo']) { $bajas++; continue; }
+      if (!isset($cuentas[strtolower((string) $m['email'])])) { $sinCuenta[] = $m; continue; }
       $persona = ['id' => $cuentas[strtolower((string) $m['email'])] ?? 0, 'nombre' => $m['nombre'], 'email' => $m['email']];
       if ($m['rol'] === 'encargado') { $encargado = $persona; } else { $integrantes[] = $persona; }
   }
@@ -24,7 +26,8 @@ $buscador = url('titulacion/estructura/personas');
 <section class="tarjeta" id="c-<?= e($clave) ?>" style="margin-bottom:18px">
   <div class="tarjeta-cabecera">
     <h2><?= e($c['nombre']) ?> <small class="texto-secundario">(<?= e(implode('/', $c['siglas'])) ?>)</small></h2>
-    <span class="tit-chip <?= $encargado ? 'ok' : 'mal' ?>"><?= $encargado ? 'Con encargado' : 'Sin encargado: no podrá recibir protocolos' ?></span>
+    <?php $hayEncargado = $encargado || array_filter($sinCuenta, static fn(array $m): bool => $m['rol'] === 'encargado'); ?>
+    <span class="tit-chip <?= $hayEncargado ? 'ok' : 'mal' ?>"><?= $hayEncargado ? ($encargado ? 'Con encargado' : 'Encargado a la espera de registrarse') : 'Sin encargado: no podrá recibir protocolos' ?></span>
   </div>
 
   <form class="formulario" method="post" action="<?= url('titulacion/estructura/encargado') ?>" style="margin-top:10px">
@@ -58,5 +61,30 @@ $buscador = url('titulacion/estructura/personas');
     <div class="acciones-formulario"><button class="btn btn-mini btn-primario" type="submit">Guardar integrantes</button></div>
     <small class="texto-secundario">Quien se quite del cuadro deja de ser evaluador; si ya tiene revisiones, su historial se conserva.<?php if ($bajas): ?> Hay <?= (int) $bajas ?> integrante(s) dado(s) de baja con historial.<?php endif; ?></small>
   </form>
+
+  <div style="margin-top:14px">
+    <strong>Aún sin cuenta en Traza FI</strong>
+    <?php if ($sinCuenta): ?>
+      <ul class="tit-lista-simple">
+      <?php foreach ($sinCuenta as $m): ?>
+        <li><?= e($m['nombre']) ?> <small class="texto-secundario">(<?= e($m['email']) ?> · <?= $m['rol'] === 'encargado' ? 'encargado' : 'integrante' ?> · a la espera de que se registre)</small>
+          <form method="post" action="<?= url('titulacion/estructura/miembros/' . (int) $m['id'] . '/retirar') ?>" style="display:inline" onsubmit="return confirm('¿Retirar a esta persona de la comisión?')">
+            <input type="hidden" name="_csrf" value="<?= $csrf ?>"><button class="btn btn-mini btn-peligro" type="submit">Retirar</button></form></li>
+      <?php endforeach; ?>
+      </ul>
+    <?php endif; ?>
+    <details style="margin-top:6px"><summary class="btn btn-mini">Anotar a alguien que aún no se registra</summary>
+      <form class="formulario" method="post" action="<?= url('titulacion/estructura/sin-cuenta') ?>" style="margin-top:8px">
+        <input type="hidden" name="_csrf" value="<?= $csrf ?>"><input type="hidden" name="carrera" value="<?= e($clave) ?>">
+        <div class="tit-campos">
+          <label>Nombre (como aparecerá) <input type="text" name="nombre" maxlength="160" required></label>
+          <label>Correo institucional <input type="email" name="email" maxlength="120" required placeholder="nombre@uaemex.mx"></label>
+          <label>Función <select name="rol"><option value="miembro">Integrante del comité</option><option value="encargado">Encargado de la comisión</option></select></label>
+        </div>
+        <small class="texto-secundario">Podrá revisar en cuanto se registre y verifique ese mismo correo. Cuando ya tenga cuenta, aparecerá en los cuadros de arriba.</small>
+        <div class="acciones-formulario"><button class="btn btn-mini btn-primario" type="submit">Anotar</button></div>
+      </form>
+    </details>
+  </div>
 </section>
 <?php endforeach; ?>

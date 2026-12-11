@@ -493,6 +493,14 @@
       "App\\Modules\\Titulacion\\EstructuraController",
       "encargado"
     ],
+    "POST /titulacion/estructura/sin-cuenta": [
+      "App\\Modules\\Titulacion\\EstructuraController",
+      "sinCuenta"
+    ],
+    "POST /titulacion/estructura/miembros/{id}/retirar": [
+      "App\\Modules\\Titulacion\\EstructuraController",
+      "retirarMiembro"
+    ],
     "POST /titulacion/estructura/integrantes": [
       "App\\Modules\\Titulacion\\EstructuraController",
       "integrantes"
