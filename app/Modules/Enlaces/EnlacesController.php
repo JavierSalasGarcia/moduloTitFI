@@ -65,7 +65,7 @@ final class EnlacesController extends Controller
         $titulo = mb_substr(trim((string) ($_POST['titulo'] ?? '')), 0, 160);
         $url = trim((string) ($_POST['url'] ?? ''));
         $desc = mb_substr(trim((string) ($_POST['descripcion'] ?? '')), 0, 2000);
-        if ($titulo === '' || strlen($url) > 1000 || !preg_match('#^https?://[^\s"\'<>\\]+$#iD', $url)) {
+        if ($titulo === '' || strlen($url) > 1000 || !preg_match('#^https?://[^\s"\'<>\\\\]+$#iD', $url)) {
             flash('danger', 'Escribe un título y una dirección completa que empiece con http:// o https://.');
             redirigir('enlaces');
         }

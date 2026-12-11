@@ -328,3 +328,6 @@ cierra cuando salen por SICOINS. No es el módulo `Tickets` (apoyo entre áreas)
 
 ### Carpeta local `Samy/` (2026-12-09)
 - Trabajo local de un asistente de voz: no se versiona (`Samy/.gitignore`) ni se publica (excluida también en `tools/sync_produccion.py`).
+
+### Mis enlaces: guardar y agregar (2026-12-11)
+- La validación de la dirección en `EnlacesController` tenía una expresión regular rota (`\\]` en cadena PHP dejaba abierta la clase), así que agregar y editar fallaban siempre. Corregido: una diagonal inversa literal en una cadena PHP de comillas simples dentro de `[...]` se escribe `\\\\`.
