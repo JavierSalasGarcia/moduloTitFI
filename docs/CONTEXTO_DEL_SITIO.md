@@ -331,3 +331,4 @@ cierra cuando salen por SICOINS. No es el módulo `Tickets` (apoyo entre áreas)
 
 ### Mis enlaces: guardar y agregar (2026-12-11)
 - La validación de la dirección en `EnlacesController` tenía una expresión regular rota (`\\]` en cadena PHP dejaba abierta la clase), así que agregar y editar fallaban siempre. Corregido: una diagonal inversa literal en una cadena PHP de comillas simples dentro de `[...]` se escribe `\\\\`.
+- Lista compacta: cada enlace muestra solo su título (abre en pestaña nueva), un ojo para ver descripción, dirección, copiar y eliminar, y un lápiz para editar.

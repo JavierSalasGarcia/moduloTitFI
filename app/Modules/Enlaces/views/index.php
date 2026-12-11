@@ -31,25 +31,32 @@ $csrf = \App\Core\Auth::csrfToken();
         <ul class="enl-lista">
           <?php foreach ($lista as $en): ?>
             <li class="enl-item" data-texto="<?= e(mb_strtolower($en['categoria'] . ' ' . $en['titulo'] . ' ' . $en['descripcion'] . ' ' . $en['url'])) ?>">
-              <div class="enl-cuerpo">
+              <div class="enl-fila">
                 <a class="enl-titulo" href="<?= e($en['url']) ?>" target="_blank" rel="noopener noreferrer"><?= e($en['titulo']) ?></a>
+                <div class="enl-acciones">
+                  <button type="button" class="btn btn-mini" data-ver aria-expanded="false" aria-controls="enl-det-<?= (int) $en['id'] ?>" title="Ver detalles" aria-label="Ver detalles">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  </button>
+                  <button type="button" class="btn btn-mini" title="Editar" aria-label="Editar"
+                          data-editar data-id="<?= (int) $en['id'] ?>" data-categoria="<?= e($en['categoria']) ?>" data-titulo="<?= e($en['titulo']) ?>" data-url="<?= e($en['url']) ?>" data-descripcion="<?= e((string) $en['descripcion']) ?>">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="enl-detalle" id="enl-det-<?= (int) $en['id'] ?>" hidden>
                 <?php if ((string) $en['descripcion'] !== ''): ?><div class="enl-desc"><?= texto_enlazado($en['descripcion']) ?></div><?php endif; ?>
                 <div class="enl-url monoespacio texto-suave"><?= e($en['url']) ?></div>
-              </div>
-              <div class="enl-acciones">
-                <button type="button" class="btn btn-mini" data-copiar="<?= e($en['url']) ?>" title="Copiar enlace" aria-label="Copiar enlace">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                </button>
-                <button type="button" class="btn btn-mini" title="Editar" aria-label="Editar"
-                        data-editar data-id="<?= (int) $en['id'] ?>" data-categoria="<?= e($en['categoria']) ?>" data-titulo="<?= e($en['titulo']) ?>" data-url="<?= e($en['url']) ?>" data-descripcion="<?= e((string) $en['descripcion']) ?>">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-                </button>
-                <form method="POST" action="<?= url('enlaces/' . (int) $en['id'] . '/eliminar') ?>" onsubmit="return confirm('¿Eliminar este enlace de tu lista?');" style="display: inline;">
-                  <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
-                  <button type="submit" class="btn btn-mini enl-borrar" title="Eliminar" aria-label="Eliminar">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                <div class="enl-acciones">
+                  <button type="button" class="btn btn-mini" data-copiar="<?= e($en['url']) ?>" title="Copiar enlace" aria-label="Copiar enlace">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                   </button>
-                </form>
+                  <form method="POST" action="<?= url('enlaces/' . (int) $en['id'] . '/eliminar') ?>" onsubmit="return confirm('¿Eliminar este enlace de tu lista?');" style="display: inline;">
+                    <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
+                    <button type="submit" class="btn btn-mini enl-borrar" title="Eliminar" aria-label="Eliminar">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    </button>
+                  </form>
+                </div>
               </div>
             </li>
           <?php endforeach; ?>
@@ -101,9 +108,11 @@ $csrf = \App\Core\Auth::csrfToken();
 .enl-grupo > summary { cursor: pointer; font-weight: bold; color: var(--oro-texto); text-transform: uppercase; font-size: 12px; letter-spacing: .5px; padding: 6px 0; }
 .enl-num { font-weight: normal; color: var(--gris-600); }
 .enl-lista { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; }
-.enl-item { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; border: 1px solid var(--gris-100); border-radius: var(--radio); padding: 10px 12px; background: #fafafa; }
-.enl-cuerpo { min-width: 0; flex: 1; }
-.enl-titulo { font-weight: bold; font-size: 15px; overflow-wrap: anywhere; }
+.enl-item { border: 1px solid var(--gris-100); border-radius: var(--radio); padding: 6px 12px; background: #fafafa; }
+.enl-fila { display: flex; gap: 12px; justify-content: space-between; align-items: center; }
+.enl-detalle { border-top: 1px solid var(--gris-100); margin-top: 6px; padding-top: 6px; }
+.enl-detalle .enl-acciones { justify-content: flex-end; margin-top: 6px; }
+.enl-titulo { flex: 1; min-width: 0; font-weight: bold; font-size: 15px; overflow-wrap: anywhere; padding: 6px 0; }
 .enl-desc { font-size: 13px; margin-top: 4px; overflow-wrap: anywhere; }
 .enl-url { font-size: 11px; margin-top: 4px; overflow-wrap: anywhere; }
 .enl-acciones { display: flex; gap: 6px; flex: none; }
@@ -116,8 +125,6 @@ $csrf = \App\Core\Auth::csrfToken();
 @media (max-width: 700px) {
   .enl-buscador { flex-direction: column; }
   .enl-buscador input, .enl-buscador .btn { min-height: 44px; }
-  .enl-item { flex-direction: column; }
-  .enl-acciones { width: 100%; justify-content: flex-end; }
   .enl-acciones .btn { width: 44px; height: 44px; }
   .enl-form input, .enl-form textarea, .enl-form select { font-size: 16px; min-height: 44px; }
   .enl-form-botones .btn { flex: 1; min-height: 44px; }
@@ -148,6 +155,14 @@ $csrf = \App\Core\Auth::csrfToken();
   }
   buscar.addEventListener('input', filtrar);
   window.enlLimpiar = function () { buscar.value = ''; filtrar(); buscar.focus(); };
+
+  document.querySelectorAll('[data-ver]').forEach(b => b.addEventListener('click', () => {
+    const det = document.getElementById(b.getAttribute('aria-controls'));
+    det.hidden = !det.hidden;
+    b.setAttribute('aria-expanded', String(!det.hidden));
+    b.title = det.hidden ? 'Ver detalles' : 'Ocultar detalles';
+    b.setAttribute('aria-label', b.title);
+  }));
 
   document.querySelectorAll('[data-copiar]').forEach(b => b.addEventListener('click', () => {
     navigator.clipboard.writeText(b.dataset.copiar).then(() => {
