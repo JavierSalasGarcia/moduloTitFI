@@ -10,7 +10,7 @@ $menu = [
      'roles' => ['admin'], 'orden' => 41],
 ];
 try {
-    $todos = ['admin', 'titular', 'operativo', 'profesor', 'alumno'];
+    $todos = ['admin', 'titular', 'operativo', 'profesor', 'alumno', 'bibliotecario'];
     foreach (Database::todas('SELECT id, titulo, orden FROM recursos WHERE activo = 1 ORDER BY orden, titulo') as $i => $r) {
         $menu[] = [
             'seccion'  => 'RECURSOS',

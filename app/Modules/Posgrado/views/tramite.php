@@ -82,6 +82,8 @@ $firmas = $ev['firmas'];
           <?php else: ?> El oficio de cotejo está en firma de la Coordinación.<?php endif; ?></div>
       <?php endif; ?>
 
+      <?php if (!$cotejado) { $programaLibros = (int) (\App\Core\Auth::usuario()['programa_id'] ?? 0); $donante = (int) $t['alumno_id']; include dirname(__DIR__, 2) . '/Libros/views/_aviso_tramite.php'; } ?>
+
       <details id="datos" class="pos-grupo" <?= $ev['faltanDatos'] ? 'open' : '' ?>>
         <summary>Tus datos y los de tu director <span class="pos-cuenta"><?= $ev['faltanDatos'] ? count($ev['faltanDatos']) . ' por capturar' : 'Completos' ?></span></summary>
         <?php $editaDatos = $editable && !$cotejado; ?>

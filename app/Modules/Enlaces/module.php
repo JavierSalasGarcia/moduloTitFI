@@ -8,7 +8,7 @@ return [
     ],
     'menu' => [
         ['seccion' => 'MI ESPACIO', 'titulo' => 'Mis enlaces', 'ruta' => 'enlaces',
-         'roles' => ['admin', 'coordinador', 'titular', 'operativo', 'profesor', 'alumno'], 'orden' => 3],
+         'roles' => ['admin', 'coordinador', 'titular', 'operativo', 'profesor', 'alumno', 'bibliotecario'], 'orden' => 3],
     ],
     'rutas' => [
         'GET /enlaces'                  => [EnlacesController::class, 'index'],

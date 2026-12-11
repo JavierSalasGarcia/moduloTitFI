@@ -22,7 +22,8 @@
         "operativo",
         "coordinador",
         "profesor",
-        "alumno"
+        "alumno",
+        "bibliotecario"
       ],
       "orden": 2
     }

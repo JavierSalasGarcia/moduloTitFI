@@ -1,5 +1,5 @@
 <?php
-$rolEtiquetas=['admin'=>'Administración','titular'=>'Titular','operativo'=>'Operativo','coordinador'=>'Coordinador','profesor'=>'Profesor','alumno'=>'Alumno'];
+$rolEtiquetas=['admin'=>'Administración','titular'=>'Titular','operativo'=>'Operativo','coordinador'=>'Coordinador','profesor'=>'Profesor','alumno'=>'Alumno','bibliotecario'=>'Bibliotecario'];
 $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_fin']>=date('Y-m-d'));
 ?>
 <style>.perfil-cabecera{display:flex;gap:16px;align-items:center;margin-bottom:18px}.perfil-avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--verde-900);color:white;font-size:22px;font-weight:700}.perfil-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.perfil-lista{margin:0;padding:0;list-style:none}.perfil-lista li{padding:11px 0;border-bottom:1px solid var(--gris-100)}.perfil-lista li:last-child{border-bottom:0}.perfil-estado{font-size:11px;border-radius:12px;padding:2px 7px;background:#e8f5e9;color:#2e7d32}.perfil-estado.hist{background:#f1f5f9;color:#64748b}@media(max-width:760px){.perfil-grid{grid-template-columns:1fr}}</style>

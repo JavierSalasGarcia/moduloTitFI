@@ -11,7 +11,7 @@ return [
     'pendientes' => 'App\Modules\Encuestas\PendientesEncuestas::de',
     'menu'  => [
         ['seccion' => 'COMUNIDAD', 'titulo' => 'Encuestas', 'ruta' => 'encuestas',
-         'roles' => ['admin', 'titular', 'operativo', 'profesor', 'alumno'], 'orden' => 21],
+         'roles' => ['admin', 'titular', 'operativo', 'profesor', 'alumno', 'bibliotecario'], 'orden' => 21],
     ],
     'rutas' => [
         'GET /encuestas'              => [EncuestasController::class, 'index'],

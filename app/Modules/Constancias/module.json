@@ -18,7 +18,7 @@
       "titulo": "Constancias firmadas",
       "ruta": "constancias",
       "descripcion": "Todas las constancias ya firmadas que puedes ver, ordenables por fecha de emisión, fecha de firma o departamento.",
-      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno"],
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
       "orden": 10
     },
     {

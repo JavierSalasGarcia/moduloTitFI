@@ -20,7 +20,7 @@ toques (tabla del §7). Actualízalo al terminar cualquier cambio que altere nav
 3. `git add <rutas>` (nunca `-A`; hay archivos ajenos sin versionar) y `git commit` con la línea `Co-Authored-By` de la sesión.
 4. `python tools/subir/subir.py push` → `publicar` → `estado` (los tres deben quedar iguales: local, GitHub, producción).
 5. Migraciones: archivo en `database/migrations/NNN_*.sql` + registro en `database/construir_actualizar.php` + `php database/construir_actualizar.php`
-   (regenera `actualizar.sql`) + `python tools/subir/subir.py migrar database/migrations/NNN_*.sql`. Última: `082_asuntos_folios_retirados.sql`.
+   (regenera `actualizar.sql`) + `python tools/subir/subir.py migrar database/migrations/NNN_*.sql`. Última: `083_libros_donacion.sql`.
 6. Consultas en producción (solo lectura, para diagnosticar): `python tools/subir/subir.py php -e 'return \App\Core\Database::todas("SELECT …");'`.
    La tabla de auditoría no se llama `auditoria`; si cruzas correos entre tablas, usa `COLLATE utf8mb4_unicode_ci`.
 
@@ -166,6 +166,7 @@ QR de verificación.
 | Firmas únicas | `docs/FIRMAS_UNICA.md` |
 | Búsqueda | `docs/BUSQUEDA.md` |
 | Titulación y Posgrado | `docs/TITULACION.md` |
+| Donación de libros y rol Bibliotecario | `docs/DONACION_LIBROS.md` |
 | Fila | `docs/fila.md` |
 | Asistente de inicio (Jev/Gemini) | `docs/ASISTENTE_JEV_GEMINI.md` |
 | Concesiones de acceso | `docs/CONCESIONES_DE_ACCESO.md` |
@@ -332,3 +333,9 @@ cierra cuando salen por SICOINS. No es el módulo `Tickets` (apoyo entre áreas)
 ### Mis enlaces: guardar y agregar (2026-12-11)
 - La validación de la dirección en `EnlacesController` tenía una expresión regular rota (`\\]` en cadena PHP dejaba abierta la clase), así que agregar y editar fallaban siempre. Corregido: una diagonal inversa literal en una cadena PHP de comillas simples dentro de `[...]` se escribe `\\\\`.
 - Lista compacta: cada enlace muestra solo su título (abre en pestaña nueva), un ojo para ver descripción, dirección, copiar y eliminar, y un lápiz para editar.
+
+### Donación de libros y rol «Bibliotecario» (módulo `Libros`, migración 083, 2026-12-11)
+- `/titulacion/libros`: una lista por licenciatura y posgrado. El egresado ve la suya; cada coordinación de carrera y la de Estudios Avanzados capturan libros y ejemplares requeridos (solo los suyos); el **Bibliotecario** (rol de cuenta nuevo, se asigna en Usuarios) registra quién donó. Por defecto se requieren 2 ejemplares de cada libro.
+- El comprobante de la Biblioteca se emite en otra plataforma, en papel; el egresado lo sube a su trámite y ese requisito es el que detiene la titulación o el grado. El trámite recomienda comprar con tiempo (desde la solicitud de examen previo).
+- Las cuentas de egresado externo ven Titulación y esta lista. Datos cargados desde los formatos de revisión bibliográfica de las seis licenciaturas; las listas de posgrado empiezan vacías. Detalle: `docs/DONACION_LIBROS.md`.
+- Un rol nuevo exige: `Core\Roles`, los dos `enum` de la base, los manifiestos de las áreas que deba ver y las etiquetas (Usuarios, encabezado, Perfil).

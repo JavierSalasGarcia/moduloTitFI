@@ -9,9 +9,9 @@ return [
         ['ruta' => 'teams', 'descripcion' => 'Explora los equipos y canales de Teams de la Facultad.', 'palabras' => 'teams equipo canal'],
     ],
     'menu'  => [
-        ['seccion'=>'MI ESPACIO','titulo'=>'Archivo documental','ruta'=>'documentos','roles'=>['admin','coordinador','titular','operativo','profesor','alumno'],'orden'=>35],
+        ['seccion'=>'MI ESPACIO','titulo'=>'Archivo documental','ruta'=>'documentos','roles'=>['admin','coordinador','titular','operativo','profesor','alumno','bibliotecario'],'orden'=>35],
         ['seccion' => 'MI ESPACIO', 'titulo' => 'Explorar Teams', 'ruta' => 'teams',
-         'roles' => ['admin', 'titular', 'operativo', 'profesor', 'alumno'], 'orden' => 2],
+         'roles' => ['admin', 'titular', 'operativo', 'profesor', 'alumno', 'bibliotecario'], 'orden' => 2],
     ],
     'rutas' => [
         'GET /documentos' => [\App\Modules\Teams\DocumentalController::class,'index'],

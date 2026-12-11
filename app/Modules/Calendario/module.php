@@ -10,7 +10,7 @@ return [
     ],
     'menu'  => [
         ['seccion' => 'MI ESPACIO', 'titulo' => 'Mi Calendario', 'ruta' => 'calendario',
-         'roles' => ['admin', 'titular', 'operativo', 'profesor', 'alumno'], 'orden' => 30],
+         'roles' => ['admin', 'titular', 'operativo', 'profesor', 'alumno', 'bibliotecario'], 'orden' => 30],
     ],
     'rutas' => [
         'GET /calendario' => [CalendarioController::class, 'index'],

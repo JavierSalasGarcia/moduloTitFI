@@ -11,7 +11,7 @@ return [
     'pendientes' => 'App\Modules\Reuniones\PendientesReuniones::de',
     'menu' => [
         ['seccion' => 'MI ESPACIO', 'titulo' => 'Reuniones', 'ruta' => 'reuniones',
-         'roles' => ['admin', 'titular', 'operativo', 'profesor', 'alumno', 'coordinador'], 'orden' => 32],
+         'roles' => ['admin', 'titular', 'operativo', 'profesor', 'alumno', 'coordinador', 'bibliotecario'], 'orden' => 32],
     ],
     'rutas' => [
         'GET /reuniones/minutas/nueva' => [\App\Modules\Reuniones\MinutasController::class, 'nueva'],

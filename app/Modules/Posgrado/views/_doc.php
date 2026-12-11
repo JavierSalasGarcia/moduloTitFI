@@ -21,6 +21,7 @@ $csrfDoc = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . 
   <div>
     <h4><?= e($fila['nombre']) ?> <span class="pos-estado <?= e($clase) ?>"><?= e($texto) ?></span></h4>
     <p class="pos-ayuda"><?= e($fila['ayuda']) ?></p>
+    <?php if ($fila['clave'] === 'donacion_libro'): ?><p class="pos-ayuda"><a href="<?= url('titulacion/libros') ?>">Ver los libros que puedes donar</a></p><?php endif; ?>
     <?php if (!empty($fila['nota'])): ?><p class="pos-legal"><?= e($fila['nota']) ?></p><?php endif; ?>
   </div>
   <?php if ($fila['estado'] === 'devuelto' && !empty($doc['comentario'])): ?>

@@ -72,7 +72,7 @@ final class ModuleManager
         $secciones = [];
         $soloTitulacion = !empty(Auth::usuario()['egresado_externo']);
         foreach (self::descubrir() as $m) {
-            if ($soloTitulacion && $m['clave'] !== 'titulacion') continue;
+            if ($soloTitulacion && !in_array($m['clave'], ['titulacion', 'libros'], true)) continue;
             foreach ($m['menu'] as $item) {
                 if ($rol === null || (!array_intersect((array) $rol, $item['roles']) && !Acceso::entraAlModulo((string) $m['clave']))) continue;
                 if (!empty($item['condicion']) && !self::cumple((string) $item['condicion'])) continue;
@@ -102,7 +102,7 @@ final class ModuleManager
         $soloTitulacion = !empty(Auth::usuario()['egresado_externo']);
         $r = [];
         foreach (self::descubrir() as $m) {
-            if ($soloTitulacion && $m['clave'] !== 'titulacion') continue;
+            if ($soloTitulacion && !in_array($m['clave'], ['titulacion', 'libros'], true)) continue;
             $concedido = Acceso::entraAlModulo((string) $m['clave']);
             if ($m['roles'] && !array_intersect($roles, $m['roles']) && !$concedido) continue;
             $nombre = (string) ($m['nombre'] ?? InterfaceUi::NAMES[$m['clave']] ?? ucfirst((string) $m['clave']));

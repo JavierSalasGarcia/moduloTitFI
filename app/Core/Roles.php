@@ -12,6 +12,8 @@ final class Roles
     public const COORDINADOR = 'coordinador';
     public const PROFESOR = 'profesor';
     public const ALUMNO = 'alumno';
+    /** Personal de la Biblioteca: registra las donaciones de libros (docs/DONACION_LIBROS.md). */
+    public const BIBLIOTECARIO = 'bibliotecario';
 
     public const TODOS = [
         self::ADMIN,
@@ -20,6 +22,7 @@ final class Roles
         self::COORDINADOR,
         self::PROFESOR,
         self::ALUMNO,
+        self::BIBLIOTECARIO,
     ];
 
     /** «Titular de …» / «Asistente de …» según el cargo y la dependencia; sin cargo, solo el nombre de la dependencia. */

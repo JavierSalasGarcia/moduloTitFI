@@ -10,7 +10,7 @@ return [
     ],
     'menu'  => [
         ['seccion' => 'COMUNIDAD', 'titulo' => 'Foro', 'ruta' => 'foro',
-         'roles' => ['admin', 'titular', 'operativo', 'profesor', 'alumno'], 'orden' => 20],
+         'roles' => ['admin', 'titular', 'operativo', 'profesor', 'alumno', 'bibliotecario'], 'orden' => 20],
     ],
     'rutas' => [
         'GET /foro'                => [ForoController::class, 'index'],

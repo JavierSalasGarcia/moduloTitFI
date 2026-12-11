@@ -57,7 +57,7 @@ if ($rutaActual !== '' && !str_starts_with($rutaActual, 'seccion/') && empty($po
     }
 }
 $titulo  = $titulo ?? 'Traza FI';
-$rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo' => 'Operativo', 'coordinador' => 'Coordinador', 'profesor' => 'Profesor', 'alumno' => 'Alumno'][$usuario['rol']] ?? $usuario['rol'];
+$rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo' => 'Operativo', 'coordinador' => 'Coordinador', 'profesor' => 'Profesor', 'alumno' => 'Alumno', 'bibliotecario' => 'Bibliotecario'][$usuario['rol']] ?? $usuario['rol'];
 ?>
 <!DOCTYPE html>
 <html lang="es">

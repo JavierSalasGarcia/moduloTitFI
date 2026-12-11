@@ -30,7 +30,8 @@
         "operativo",
         "coordinador",
         "profesor",
-        "alumno"
+        "alumno",
+        "bibliotecario"
       ],
       "orden": 10,
       "condicion": "App\\Modules\\Titulacion\\TitulacionAccess::menuLicenciatura"
@@ -60,7 +61,8 @@
         "operativo",
         "coordinador",
         "profesor",
-        "alumno"
+        "alumno",
+        "bibliotecario"
       ],
       "orden": 20,
       "condicion": "App\\Modules\\Titulacion\\TitulacionAccess::esActor"
@@ -77,7 +79,8 @@
         "operativo",
         "coordinador",
         "profesor",
-        "alumno"
+        "alumno",
+        "bibliotecario"
       ],
       "orden": 22,
       "condicion": "App\\Modules\\Titulacion\\TitulacionAccess::menuRevision"
@@ -94,7 +97,8 @@
         "operativo",
         "coordinador",
         "profesor",
-        "alumno"
+        "alumno",
+        "bibliotecario"
       ],
       "orden": 23,
       "condicion": "App\\Modules\\Titulacion\\TitulacionAccess::menuComite"
@@ -127,7 +131,8 @@
         "operativo",
         "coordinador",
         "profesor",
-        "alumno"
+        "alumno",
+        "bibliotecario"
       ],
       "orden": 30,
       "condicion": "App\\Modules\\Titulacion\\TitulacionAccess::esPersonal"
@@ -144,7 +149,8 @@
         "operativo",
         "coordinador",
         "profesor",
-        "alumno"
+        "alumno",
+        "bibliotecario"
       ],
       "orden": 31,
       "condicion": "App\\Modules\\Titulacion\\TitulacionAccess::esPersonal"
@@ -161,7 +167,8 @@
         "operativo",
         "coordinador",
         "profesor",
-        "alumno"
+        "alumno",
+        "bibliotecario"
       ],
       "orden": 32,
       "condicion": "App\\Modules\\Titulacion\\TitulacionAccess::veTodosProtocolos"
@@ -178,7 +185,8 @@
         "operativo",
         "coordinador",
         "profesor",
-        "alumno"
+        "alumno",
+        "bibliotecario"
       ],
       "orden": 32,
       "condicion": "App\\Modules\\Titulacion\\TitulacionAccess::esPersonal"
@@ -189,7 +197,7 @@
       "ruta": "titulacion/accesos-egresados",
       "descripcion": "Solicitudes de acceso de egresados con correo personal.",
       "grupo": "Gestión del departamento",
-      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno"],
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
       "orden": 33,
       "condicion": "App\\Modules\\Titulacion\\TitulacionAccess::esPersonal"
     },
@@ -205,7 +213,8 @@
         "operativo",
         "coordinador",
         "profesor",
-        "alumno"
+        "alumno",
+        "bibliotecario"
       ],
       "orden": 41,
       "condicion": "App\\Modules\\Titulacion\\Services\\Constancias::puedeBuscar"
@@ -222,7 +231,8 @@
         "operativo",
         "coordinador",
         "profesor",
-        "alumno"
+        "alumno",
+        "bibliotecario"
       ],
       "orden": 42,
       "condicion": "App\\Modules\\Titulacion\\Services\\Constancias::puedeBuscar"
@@ -239,7 +249,8 @@
         "operativo",
         "coordinador",
         "profesor",
-        "alumno"
+        "alumno",
+        "bibliotecario"
       ],
       "orden": 43,
       "condicion": "App\\Modules\\Titulacion\\Services\\Constancias::puedeBuscar"
@@ -250,7 +261,7 @@
       "ruta": "titulacion/constancias/captura",
       "descripcion": "Captura o completa un expediente que no nació en la plataforma.",
       "grupo": "Constancias y oficios",
-      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno"],
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
       "orden": 44,
       "condicion": "App\\Modules\\Titulacion\\Services\\Constancias::puedeBuscar"
     },
@@ -260,7 +271,7 @@
       "ruta": "titulacion/constancias/registros",
       "descripcion": "Los registros que el departamento llevaba en Excel (2015-2026).",
       "grupo": "Constancias y oficios",
-      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno"],
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
       "orden": 45,
       "condicion": "App\\Modules\\Titulacion\\Services\\Constancias::puedeBuscar"
     },
@@ -276,7 +287,8 @@
         "operativo",
         "coordinador",
         "profesor",
-        "alumno"
+        "alumno",
+        "bibliotecario"
       ],
       "orden": 46,
       "condicion": "App\\Modules\\Titulacion\\Services\\Constancias::puedeEditarTextos"

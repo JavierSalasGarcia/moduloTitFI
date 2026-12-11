@@ -10,7 +10,7 @@ final class ReunionPolicy
 {
     public static function puedeAccederModulo(): bool
     {
-        return Auth::tieneRol('admin', 'titular', 'operativo', 'profesor', 'alumno', 'coordinador');
+        return Auth::tieneRol('admin', 'titular', 'operativo', 'profesor', 'alumno', 'coordinador', 'bibliotecario');
     }
 
     public static function puedePrecargar(): bool

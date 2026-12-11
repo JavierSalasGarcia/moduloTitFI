@@ -10,7 +10,7 @@ return [
     ],
     'menu'  => [
         ['seccion' => 'RECURSOS', 'titulo' => '¿A dónde acudir?', 'ruta' => 'busqueda',
-         'roles' => ['admin', 'titular', 'operativo', 'profesor', 'alumno'], 'orden' => 13],
+         'roles' => ['admin', 'titular', 'operativo', 'profesor', 'alumno', 'bibliotecario'], 'orden' => 13],
     ],
     'rutas' => [
         'GET /busqueda' => [BusquedaController::class, 'index'],

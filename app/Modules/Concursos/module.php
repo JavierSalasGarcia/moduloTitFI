@@ -2,7 +2,7 @@
 
 use App\Modules\Concursos\ConcursosController;
 
-$todos = ['admin', 'titular', 'operativo', 'coordinador', 'profesor', 'alumno'];
+$todos = ['admin', 'titular', 'operativo', 'coordinador', 'profesor', 'alumno', 'bibliotecario'];
 
 return [
     'clave' => 'concursos',

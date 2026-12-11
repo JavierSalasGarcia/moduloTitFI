@@ -10,7 +10,7 @@ return [
     ],
     'menu'  => [
         ['seccion' => 'RECURSOS', 'titulo' => 'Directorio', 'ruta' => 'directorio',
-         'roles' => ['admin', 'titular', 'operativo', 'profesor', 'alumno'], 'orden' => 39],
+         'roles' => ['admin', 'titular', 'operativo', 'profesor', 'alumno', 'bibliotecario'], 'orden' => 39],
     ],
     'rutas' => [
         'GET /directorio'      => [DirectorioController::class, 'index'],

@@ -38,7 +38,8 @@
         "operativo",
         "coordinador",
         "profesor",
-        "alumno"
+        "alumno",
+        "bibliotecario"
       ],
       "orden": 89
     },
@@ -52,7 +53,8 @@
         "operativo",
         "coordinador",
         "profesor",
-        "alumno"
+        "alumno",
+        "bibliotecario"
       ],
       "orden": 90
     },
@@ -66,7 +68,8 @@
         "operativo",
         "coordinador",
         "profesor",
-        "alumno"
+        "alumno",
+        "bibliotecario"
       ],
       "orden": 91
     },
@@ -134,7 +137,8 @@
         "operativo",
         "coordinador",
         "profesor",
-        "alumno"
+        "alumno",
+        "bibliotecario"
       ],
       "orden": 96
     },
@@ -148,7 +152,8 @@
         "operativo",
         "coordinador",
         "profesor",
-        "alumno"
+        "alumno",
+        "bibliotecario"
       ],
       "orden": 97
     }

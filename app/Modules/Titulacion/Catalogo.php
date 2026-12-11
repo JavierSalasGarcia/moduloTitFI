@@ -380,7 +380,7 @@ final class Catalogo
         }
         $d[] = self::doc('no_adeudo_biblioteca_fi', 'Constancia de no adeudo a la Biblioteca de la Facultad', 'El recibo de pago se tramita en Control Escolar de la Facultad; la constancia, en la Biblioteca.');
         $d[] = self::doc('no_adeudo_biblioteca_central', 'Constancia de no adeudo a la Biblioteca Central');
-        $d[] = self::doc('contra_recibo_donacion', 'Contra-recibo de la donación de libros a la Biblioteca de la Facultad');
+        $d[] = self::doc('contra_recibo_donacion', 'Contra-recibo de la donación de libros a la Biblioteca de la Facultad', 'Dona un ejemplar de la lista «Libros para donación». La Biblioteca te entrega el documento en papel: escanéalo y súbelo aquí.');
         $d[] = self::doc('no_adeudo_control_escolar', 'Constancia de no adeudo a la Dirección de Control Escolar de la UAEM', 'Se solicita en el Portal de alumnos: controlescolar.uaemex.mx.');
         $d[] = self::doc('recibo_no_adeudo_uaem', 'Recibo de no adeudo a la UAEM', 'Se solicita en el Portal de alumnos de Control Escolar.');
         $d[] = self::doc('datos_titulo', 'Formato de datos personales (para el título)', 'La plataforma lo llena con tus datos; lo firmas electrónicamente.', null, 'datos_titulo');

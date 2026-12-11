@@ -69,6 +69,7 @@ $fuentes = [
     'migrations/078_plazo_verificacion.sql',
     'migrations/081_asuntos_avances.sql',
     'migrations/082_asuntos_folios_retirados.sql',
+    'migrations/083_libros_donacion.sql',
 ];
 
 /** Sentencias de las fuentes que no son repetibles por sí mismas: se ejecutan solo si hace falta. */

@@ -9,7 +9,7 @@ return [
         ['ruta' => 'fila', 'descripcion' => 'Fila de atención de las áreas: toma turno y consulta horarios de atención.', 'palabras' => 'turno atención horario ventanilla fila cita'],
     ],
     'menu' => [['seccion'=>'COMUNIDAD', 'titulo'=>'Fila', 'ruta'=>'fila',
-        'icono'=>'reloj', 'roles'=>['admin','titular','operativo','profesor','alumno'], 'orden'=>35]],
+        'icono'=>'reloj', 'roles'=>['admin','titular','operativo','profesor','alumno','bibliotecario'], 'orden'=>35]],
     'rutas' => ['GET /fila'=>[FilaController::class, 'index'],
         'POST /fila/atender/{clave}/siguiente'=>[FilaController::class,'siguiente'],
         'POST /fila/atender/{clave}/directa'=>[FilaController::class,'directa'],

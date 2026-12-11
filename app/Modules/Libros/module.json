@@ -1,0 +1,37 @@
+{
+  "clave": "libros",
+  "nombre": "Libros para donación",
+  "version": "1.0.0",
+  "descripcion": "Lista por licenciatura y posgrado de los libros que la Biblioteca necesita. El egresado la consulta para comprar el ejemplar que donará, la Biblioteca registra las donaciones y las coordinaciones capturan los títulos requeridos.",
+  "roles": [],
+  "consulta": [
+    {
+      "ruta": "titulacion/libros",
+      "titulo": "Libros para donación",
+      "descripcion": "Lista de libros que se pueden donar a la Biblioteca para titularse u obtener el grado, por licenciatura o posgrado.",
+      "palabras": "libro libros donacion donar biblioteca contra-recibo titulacion grado bibliografia comprar ejemplar",
+      "condicion": "App\\Modules\\Libros\\LibrosAccess::puedeVer"
+    }
+  ],
+  "menu": [
+    {
+      "seccion": "TITULACIÓN",
+      "titulo": "Libros para donación",
+      "ruta": "titulacion/libros",
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
+      "orden": 26,
+      "condicion": "App\\Modules\\Libros\\LibrosAccess::puedeVer",
+      "descripcion": "Libros que la Biblioteca necesita y donaciones para titulación y grado."
+    }
+  ],
+  "rutas": {
+    "GET /titulacion/libros": ["App\\Modules\\Libros\\LibrosController", "index"],
+    "POST /titulacion/libros": ["App\\Modules\\Libros\\LibrosController", "crear"],
+    "GET /titulacion/libros/personas": ["App\\Modules\\Libros\\LibrosController", "personas"],
+    "GET /titulacion/libros/donaciones": ["App\\Modules\\Libros\\LibrosController", "donaciones"],
+    "POST /titulacion/libros/donaciones/{id}/anular": ["App\\Modules\\Libros\\LibrosController", "anular"],
+    "GET /titulacion/libros/{id}": ["App\\Modules\\Libros\\LibrosController", "ver"],
+    "POST /titulacion/libros/{id}": ["App\\Modules\\Libros\\LibrosController", "guardar"],
+    "POST /titulacion/libros/{id}/donacion": ["App\\Modules\\Libros\\LibrosController", "donar"]
+  }
+}

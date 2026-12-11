@@ -155,6 +155,7 @@ th[aria-sort="descending"] .th-orden::after { content:'\25BC'; opacity:1; }
           <option value="coordinador">Coordinador de Posgrado</option>
           <option value="titular">Titular de dependencia o coordinación</option>
           <option value="operativo">Operativo (personal de la dependencia)</option>
+          <option value="bibliotecario">Bibliotecario</option>
           <option value="profesor">Profesor</option>
           <option value="alumno">Alumno</option>
           <option value="admin">Administrador General</option>
@@ -249,6 +250,7 @@ th[aria-sort="descending"] .th-orden::after { content:'\25BC'; opacity:1; }
           <option value="coordinador">Coordinador de Posgrado</option>
           <option value="titular">Titular de dependencia o coordinación</option>
           <option value="operativo">Operativo (personal de la dependencia)</option>
+          <option value="bibliotecario">Bibliotecario</option>
           <option value="profesor">Profesor</option>
           <option value="alumno">Alumno</option>
           <option value="admin">Administrador General</option>
@@ -458,7 +460,7 @@ function cerrarModalCrear() {
   document.getElementById('modal-crear').style.display = 'none';
 }
 
-const OPCIONES_ROL = <?= json_encode(['profesor' => 'Profesor', 'alumno' => 'Alumno', 'titular' => 'Titular', 'operativo' => 'Operativo (personal)', 'coordinador' => 'Coordinador de Posgrado', 'admin' => 'Administrador'], JSON_UNESCAPED_UNICODE) ?>;
+const OPCIONES_ROL = <?= json_encode(['profesor' => 'Profesor', 'alumno' => 'Alumno', 'titular' => 'Titular', 'operativo' => 'Operativo (personal)', 'bibliotecario' => 'Bibliotecario', 'coordinador' => 'Coordinador de Posgrado', 'admin' => 'Administrador'], JSON_UNESCAPED_UNICODE) ?>;
 const OPCIONES_DEPTO = <?= json_encode(array_map(fn($d) => [$d['id'], $d['nombre']], $departamentos), JSON_UNESCAPED_UNICODE) ?>;
 const OPCIONES_PROG = <?= json_encode(array_map(fn($p) => [$p['id'], $p['siglas'] . ' · ' . $p['nombre']], $programas), JSON_UNESCAPED_UNICODE) ?>;
 let contadorExtra = 0;

@@ -147,6 +147,19 @@ $resumenEtapa = static function (array $x, int $i) use ($nEtapas, $frase, $urlEt
 </section>
 <?php endif; ?>
 
+<?php
+// Donación de libros: se recomienda comprar al llegar a la solicitud del examen previo; sin trabajo escrito (no hay
+// examen previo), desde el principio. Deja de mostrarse cuando Titulación valida el documento de la Biblioteca.
+$clavesEtapas = array_column($etapasLista, 'clave');
+$desde = array_search('revision', $clavesEtapas, true);
+$donacionValidada = (bool) array_filter($etapasLista, static fn(array $x): bool => ($x['docs_estado']['contra_recibo_donacion']['estado'] ?? '') === 'aprobado');
+if ($t['estado'] === 'abierto' && !$donacionValidada && ($desde === false || ($idxActual !== null && $idxActual >= $desde) || $etapa['clave'] === 'revision')) {
+    $programaLibros = \App\Modules\Libros\LibrosAccess::programaDeCarrera((string) ($t['datos']['datos']['carrera'] ?? ''));
+    $donante = (int) $t['alumno_id'];
+    include dirname(__DIR__, 2) . '/Libros/views/_aviso_tramite.php';
+}
+?>
+
 <nav aria-label="Avance por etapas">
   <ol class="tit-progreso">
     <?php foreach ($etapasLista as $i => $x): $c = $x['situacion'] === 'completa' ? 'hecho' : ($x['situacion'] === 'actual' ? 'actual' : 'pendiente'); ?>
@@ -265,6 +278,7 @@ $resumenEtapa = static function (array $x, int $i) use ($nEtapas, $frase, $urlEt
               <p class="nota">Cotejado por <?= e((string) $fila['cotejo_nombre']) ?> el <?= e(fecha_corta($fila['cotejo_en'])) ?><?= $fila['cotejo_ruta'] ? ' · <a href="' . e(url(\App\Modules\Titulacion\Services\Archivos::url('tramite_doc', (int) $t['id'], (int) $fila['id']) . '?cotejo=1')) . '" target="_blank" rel="noopener">PDF con sello de cotejo</a>' : '' ?></p>
             <?php endif; ?>
             <?php if ($d['nota']): ?><p class="nota"><?= e($d['nota']) ?></p><?php endif; ?>
+            <?php if ($dc === 'contra_recibo_donacion'): ?><p class="nota"><a href="<?= url('titulacion/libros') ?>">Ver los libros que puedes donar</a></p><?php endif; ?>
             <?php if ($d['condicion']): ?><p class="nota"><em><?= e($d['condicion']) ?></em></p><?php endif; ?>
             <?php if ($est === 'rechazado' && $fila): ?><div class="tit-obs"><strong>Observaciones<?= $fila['revisor_nombre'] ? ' de ' . e($fila['revisor_nombre']) : '' ?>:</strong> <?= e((string) $fila['comentario']) ?></div><?php endif; ?>
             <?php if ($est === 'aprobado' && $fila && $fila['comentario']): ?><div class="tit-ok"><?= e((string) $fila['comentario']) ?></div><?php endif; ?>

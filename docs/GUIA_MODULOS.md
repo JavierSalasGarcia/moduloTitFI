@@ -136,6 +136,7 @@ El catálogo canónico está en `App\Core\Roles`:
 | `coordinador` | Coordinación académica/posgrado asignada explícitamente. |
 | `profesor` | Personal académico. |
 | `alumno` | Estudiante. |
+| `bibliotecario` | Personal de la Biblioteca: registra las donaciones de libros y usa las áreas generales. |
 
 El manifiesto controla el acceso general al módulo. La autorización sobre un registro
 concreto debe estar en una clase `Policies` o en el controlador; por ejemplo, ser

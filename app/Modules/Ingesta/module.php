@@ -2,7 +2,7 @@
 
 use App\Modules\Ingesta\IngestaController;
 
-$todos = ['admin', 'titular', 'operativo', 'coordinador', 'profesor', 'alumno'];
+$todos = ['admin', 'titular', 'operativo', 'coordinador', 'profesor', 'alumno', 'bibliotecario'];
 
 return [
     'clave' => 'ingesta',
