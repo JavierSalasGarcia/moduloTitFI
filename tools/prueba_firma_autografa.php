@@ -44,7 +44,7 @@ $pdf = FirmaAutografa::estampar((string) file_get_contents($pos[1]), [
     'firma' => FirmaAutografa::limpiarTrazo((string) file_get_contents($pos[2])),
     'firma_caja' => $caja($opc['firma'] ?? '78,106,62,21'),
     'sello' => Sello::normalizar((string) file_get_contents($pos[3])),
-    'sello_caja' => $caja($opc['sello'] ?? '165,110,24,30'),
+    'sello_caja' => $caja($opc['sello'] ?? '128,91,25,31'),
     'sello_giro' => -4.0,
     'qr' => isset($opc['qr']) ? ['url' => $opc['qr'], 'x' => 190.9, 'y' => 257.4, 'lado' => 17.0,
         'leyenda' => ['Verifique este documento con el código QR', $semilla . ' · Página {p}']] : null,

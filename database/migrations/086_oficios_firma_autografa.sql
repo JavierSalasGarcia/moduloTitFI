@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS ofs_trazos (
   oficio_id INT UNSIGNED NOT NULL,
   usuario_id INT UNSIGNED NOT NULL,
   token_hash CHAR(64) NOT NULL,
-  trazo MEDIUMTEXT NULL,                       -- PNG en base64, cifrado (App\Core\Cifrado); NULL mientras el celular no lo envía
+  trazo MEDIUMTEXT NULL,                       -- PNG en base64 cifrado (App\Core\Cifrado), NULL mientras el celular no lo envía
   creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   vence_en DATETIME NOT NULL,
   recibido_en DATETIME NULL,

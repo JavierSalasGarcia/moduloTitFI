@@ -236,14 +236,14 @@ final class OficiosSub
         $base = self::pdf($o, false, null, $marcas);
         $yn = (float) $marcas['y_nombre'];
         $ancho = (float) $marcas['ancho'];
-        $der = $ancho - (float) $marcas['margen'];
         return FirmaAutografa::estampar($base, [
             'semilla' => (string) ($o['numero_texto'] ?: ('oficio-' . $o['id'])) . '|' . (string) $o['codigo'],
             'pagina_firma' => (int) $marcas['pagina'],
             'firma' => $trazoPng,
             'firma_caja' => ['x' => $ancho / 2 - 33, 'y' => $yn - 24, 'w' => 66.0, 'h' => 26.0],
             'sello' => Sello::cargar(),
-            'sello_caja' => ['x' => $der - 25, 'y' => $yn - 6, 'w' => 25.0, 'h' => 31.0],
+            // El sello se estampa a medias sobre el garabato y a medias sobre la leyenda del año, como un sello de goma real.
+            'sello_caja' => ['x' => $ancho / 2 + 20, 'y' => $yn - 34, 'w' => 25.0, 'h' => 31.0],
             'sello_giro' => -4.0,
             'titulo' => 'Oficio ' . $o['numero_texto'],
             'autor' => self::firmante()['nombre'],
