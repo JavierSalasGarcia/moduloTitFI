@@ -15,6 +15,8 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
   .of-barra button{min-width:44px;min-height:40px;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;background:#fff;cursor:pointer;font-size:16px}
   .dest-chips{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
   .dest-chip{display:inline-flex;align-items:center;gap:6px;background:var(--verde-050,#eef4ef);border:1px solid var(--gris-100,#dfe6e0);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px}
+  .dest-chip-ed{flex-wrap:wrap;border-radius:12px;padding:6px 6px 6px 12px;max-width:100%}
+  .dest-chip-ed input[type=text]{flex-basis:100%;font-size:13px;margin:0 6px 2px 0;padding:4px 8px}
   .dest-chip button{border:0;background:none;cursor:pointer;font-size:18px;line-height:1;min-width:28px;min-height:28px}
   .dest-wrap{position:relative}
   .dest-lista{position:absolute;z-index:20;left:0;right:0;top:100%;background:#fff;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.12);max-height:260px;overflow:auto}

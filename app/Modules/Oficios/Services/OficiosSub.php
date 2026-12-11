@@ -113,7 +113,7 @@ final class OficiosSub
      * @param ?array{semestres:array,programas:array} $alumnos dirigir también al alumnado (filtros de semestre y programa; vacío = todos), o null
      * @return int id del oficio
      */
-    public static function guardar(?int $id, string $asunto, string $cuerpoHtml, array $destinatarioIds, ?array $alumnos = null, string $ccp = ''): int
+    public static function guardar(?int $id, string $asunto, string $cuerpoHtml, array $destinatarioIds, ?array $alumnos = null, string $ccp = '', array $cargos = []): int
     {
         $asunto = mb_substr(trim(preg_replace('/\s+/u', ' ', $asunto) ?? ''), 0, 250);
         if ($asunto === '') {
@@ -125,7 +125,7 @@ final class OficiosSub
         }
         $lineas = array_filter(array_map(static fn($l) => mb_substr(trim(preg_replace('/\s+/u', ' ', $l) ?? ''), 0, 250), preg_split('/\R/u', $ccp) ?: []), static fn($l) => $l !== '');
         $ccp = implode("\n", array_slice(array_values($lineas), 0, 10));
-        $dest = Destinatarios::instantaneas($destinatarioIds);
+        $dest = Destinatarios::instantaneas($destinatarioIds, $cargos);
         if ($alumnos !== null) {
             $dest[] = Destinatarios::grupoAlumnos((array) ($alumnos['semestres'] ?? []), (array) ($alumnos['programas'] ?? []));
         }

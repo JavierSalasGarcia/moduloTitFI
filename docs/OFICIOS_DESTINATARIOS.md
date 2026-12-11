@@ -19,3 +19,8 @@ Un oficio firmado (con e.firma o autógrafa) aparece en **Avisos y eventos → O
 - Ve por correo solo quien tiene el correo verificado (`Identidad::verificado`).
 - El menú «Oficios» está disponible para todos los roles.
 - Aún no hay aviso push ni correo al firmar un oficio (pendiente: seguir `Segmentación por defecto` de AGENTS.md).
+
+## Cargo y copias por oficio
+
+- Cada destinatario elegido muestra un cuadro **«Cargo en este oficio»** editable: una persona puede tener varios cargos y el del catálogo es solo la sugerencia. Lo editado se guarda en la copia del oficio (`ofs_oficios.destinatarios`), no cambia el catálogo.
+- Campo opcional **c.c.p.** (`ofs_oficios.ccp`, migración 088): una persona por línea (máx. 10); se imprime bajo el cargo del firmante.

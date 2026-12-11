@@ -218,7 +218,8 @@ final class Destinatarios
      * @param array<int,int|string> $ids
      * @return array<int,array<string,mixed>>
      */
-    public static function instantaneas(array $ids): array
+    /** @param array<int,string> $cargos cargo propio de este oficio por id de destinatario (una persona puede tener varios cargos) */
+    public static function instantaneas(array $ids, array $cargos = []): array
     {
         $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
         if (!$ids) {
@@ -230,7 +231,8 @@ final class Destinatarios
         foreach ($ids as $id) {
             if (isset($porId[$id])) {
                 $x = $porId[$id];
-                $r[] = ['nombre' => $x['nombre'], 'cargo' => $x['cargo'], 'dependencia' => $x['dependencia'], 'tipo' => $x['tipo'], 'grupo' => $x['grupo'],
+                $cargo = isset($cargos[$id]) ? mb_substr(trim(preg_replace('/\s+/u', ' ', (string) $cargos[$id]) ?? ''), 0, 250) : (string) $x['cargo'];
+                $r[] = ['nombre' => $x['nombre'], 'cargo' => $cargo, 'dependencia' => $x['dependencia'], 'tipo' => $x['tipo'], 'grupo' => $x['grupo'],
                     'usuario_id' => $x['usuario_id'] !== null ? (int) $x['usuario_id'] : null, 'profesor_id' => $x['profesor_id'] !== null ? (int) $x['profesor_id'] : null, 'correo_huella' => $x['correo_huella']];
             }
         }
@@ -245,7 +247,11 @@ final class Destinatarios
             if (($d['grupo'] ?? '') === 'alumnos') {
                 continue;       // el alumnado se edita con sus propios filtros
             }
+            // El cargo del oficio puede haberse editado: si no coincide exacto con el catálogo, se busca a la misma persona.
             $id = Database::valor('SELECT id FROM ofs_destinatarios WHERE nombre = ? AND cargo = ? AND dependencia = ?', [$d['nombre'], $d['cargo'] ?? '', $d['dependencia'] ?? '']);
+            if (!$id) {
+                $id = Database::valor('SELECT id FROM ofs_destinatarios WHERE nombre = ? AND dependencia = ? ORDER BY id LIMIT 1', [$d['nombre'], $d['dependencia'] ?? '']);
+            }
             $r[] = ['id' => $id ? (int) $id : 0, 'nombre' => $d['nombre'], 'cargo' => $d['cargo'] ?? '', 'dependencia' => $d['dependencia'] ?? ''];
         }
         return $r;

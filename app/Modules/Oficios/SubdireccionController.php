@@ -97,7 +97,7 @@ final class SubdireccionController extends Controller
     {
         $this->redactar();
         try {
-            $id = OficiosSub::guardar(null, $this->post('asunto'), (string) ($_POST['cuerpo_html'] ?? ''), (array) ($_POST['destinatarios'] ?? []), $this->alumnosPost(), (string) ($_POST['ccp'] ?? ''));
+            $id = OficiosSub::guardar(null, $this->post('asunto'), (string) ($_POST['cuerpo_html'] ?? ''), (array) ($_POST['destinatarios'] ?? []), $this->alumnosPost(), (string) ($_POST['ccp'] ?? ''), (array) ($_POST['dest_cargo'] ?? []));
         } catch (RuntimeException $e) {
             flash('error', $e->getMessage());
             redirigir('oficios/subdireccion/nuevo');
@@ -124,7 +124,7 @@ final class SubdireccionController extends Controller
         $this->redactar();
         $o = $this->oficio($id);
         try {
-            OficiosSub::guardar((int) $o['id'], $this->post('asunto'), (string) ($_POST['cuerpo_html'] ?? ''), (array) ($_POST['destinatarios'] ?? []), $this->alumnosPost(), (string) ($_POST['ccp'] ?? ''));
+            OficiosSub::guardar((int) $o['id'], $this->post('asunto'), (string) ($_POST['cuerpo_html'] ?? ''), (array) ($_POST['destinatarios'] ?? []), $this->alumnosPost(), (string) ($_POST['ccp'] ?? ''), (array) ($_POST['dest_cargo'] ?? []));
         } catch (RuntimeException $e) {
             flash('error', $e->getMessage());
             redirigir('oficios/subdireccion/' . $o['id'] . '/editar');

@@ -90,15 +90,18 @@
   var temporizador = null;
 
   function chip(d) {
-    if (!d.id || caja.querySelector('input[value="' + d.id + '"]')) return;
+    if (!d.id || caja.querySelector('input[type=hidden][value="' + d.id + '"]')) return;
     var li = document.createElement('li');
     li.className = 'dest-chip';
     var t = document.createElement('span');
-    t.textContent = d.nombre + (d.cargo ? ' · ' + d.cargo : '') + (d.dependencia ? ' · ' + d.dependencia : '');
+    t.textContent = d.nombre + (d.dependencia ? ' · ' + d.dependencia : '');
+    li.classList.add('dest-chip-ed');
+    var c = document.createElement('input'); c.type = 'text'; c.name = 'dest_cargo[' + d.id + ']'; c.value = d.cargo || ''; c.maxLength = 250;
+    c.placeholder = 'Cargo en este oficio'; c.setAttribute('aria-label', 'Cargo de ' + d.nombre + ' en este oficio');
     var i = document.createElement('input'); i.type = 'hidden'; i.name = 'destinatarios[]'; i.value = d.id;
     var x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', 'Quitar a ' + d.nombre); x.textContent = '×';
     x.addEventListener('click', function () { li.remove(); });
-    li.append(t, i, x); caja.append(li);
+    li.append(t, x, i, c); caja.append(li);
   }
   (JSON.parse(caja.dataset.iniciales || '[]')).forEach(chip);
 
