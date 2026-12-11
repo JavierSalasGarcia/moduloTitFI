@@ -50,7 +50,7 @@ Requiere `database/migrations/019_titulacion_revision_protocolos.sql`. El menú 
 4. **Evaluador** (*Protocolos por evaluar*): redacta recomendaciones de forma y de fondo, indica si se aprueba y si requiere al coordinador, y firma; se genera el formato «Revisión de protocolo» (`RevisionProtocolo.pdf`, editable en el visor).
 5. Si el dictamen no aprueba, el pasante corrige y sube de nuevo (2ª revisión); si aprueba, el documento queda validado y Titulación continúa con el oficio de aprobación.
 
-**Estructura** (administración): integrantes de cada comisión por licenciatura, uno o más encargados. **Parámetros** (Configurar formatos → Parámetros de revisión): plazo en días hábiles, aviso del semáforo, nivel de firma, días no laborables y vigencia extra del enlace.
+**Estructura** (administración, `/titulacion/estructura`): por licenciatura, **un encargado** (normalmente su coordinador; al elegir a otro, el anterior pasa a integrante) y los **integrantes del comité de revisores**. Las personas se eligen con `SelectorPersonas` y deben tener cuenta activa; la comisión las reconoce por su correo (`tit_comision_miembros`). Con el Coordinador de Docencia vigente a la vista se puede asignar como encargado con un botón. **Parámetros** (Configurar formatos → Parámetros de revisión): plazo en días hábiles, aviso del semáforo, nivel de firma, días no laborables y vigencia extra del enlace.
 
 ### Enlaces con token (seguridad)
 

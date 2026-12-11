@@ -485,17 +485,17 @@
       "App\\Modules\\Titulacion\\EstructuraController",
       "index"
     ],
-    "POST /titulacion/estructura/miembros": [
+    "GET /titulacion/estructura/personas": [
       "App\\Modules\\Titulacion\\EstructuraController",
-      "agregar"
+      "personas"
     ],
-    "POST /titulacion/estructura/miembros/{id}": [
+    "POST /titulacion/estructura/encargado": [
       "App\\Modules\\Titulacion\\EstructuraController",
-      "actualizar"
+      "encargado"
     ],
-    "POST /titulacion/estructura/miembros/{id}/eliminar": [
+    "POST /titulacion/estructura/integrantes": [
       "App\\Modules\\Titulacion\\EstructuraController",
-      "eliminar"
+      "integrantes"
     ],
     "GET /titulacion/protocolos": [
       "App\\Modules\\Titulacion\\ProtocolosController",
