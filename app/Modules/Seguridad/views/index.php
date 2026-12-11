@@ -107,6 +107,7 @@
   </div>
 </div>
 
+<script src="<?= url('assets/vendor/qrcode/qrcode.js') ?>"></script>
 <script>
 // Utilidades WebAuthn
 function urlBase64ToUint8Array(base64String) {
@@ -230,7 +231,11 @@ async function iniciarVinculacionTotp() {
     const res = await fetch('<?= url("seguridad/totp/generar") ?>');
     const data = await res.json();
     
-    document.getElementById('totp-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(data.uri)}`;
+    // El QR se arma aquí mismo: el enlace lleva el secreto del segundo factor y no debe salir a otro servidor.
+    const qr = qrcode(0, 'M');
+    qr.addData(data.uri);
+    qr.make();
+    document.getElementById('totp-qr-img').src = qr.createDataURL(6, 24);
     document.getElementById('totp-secret-text').textContent = data.secret;
     document.getElementById('totp-error-div').style.display = 'none';
     document.getElementById('totp-codigo-verificacion').value = '';
