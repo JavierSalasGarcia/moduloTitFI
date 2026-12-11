@@ -65,7 +65,7 @@ $id = (int) $o['id'];
         <p id="estado-celular" role="status" aria-live="polite" class="texto-suave" style="margin:4px 0"></p>
         <img id="vista-celular" alt="Firma recibida del celular" hidden style="max-width:100%;max-height:120px;border:1px solid var(--gris-100,#dfe6e0);border-radius:6px;background:#fff"></div>
     </div>
-    <div><button class="btn btn-primario" type="button" id="btn-autografa"<?= ($selloListo && $gsListo) ? '' : ' disabled' ?>>Estampar firma y sello, y firmar</button>
+    <div><button class="btn btn-primario" type="button" id="btn-autografa" data-falta="<?= e(!$selloListo ? 'Falta cargar el sello de la Subdirección en Configuración (enlace de arriba).' : (!$gsListo ? 'Este servidor no tiene Ghostscript.' : '')) ?>">Estampar firma y sello, y firmar</button>
       <span id="auto-estado" role="status" aria-live="polite" class="texto-suave" style="margin-left:8px"></span></div>
   </div>
 </section>
@@ -162,6 +162,7 @@ $id = (int) $o['id'];
   });
   btn.addEventListener('click', function () {
     var datos = {};
+    if (btn.dataset.falta) { msg(btn.dataset.falta, true); return; }
     if (trazoId) datos.trazo_id = trazoId;
     else if (pad && !pad.vacio()) datos.trazo_png = pad.png();
     else { msg('Dibuja tu firma o captúrala con el celular.', true); return; }

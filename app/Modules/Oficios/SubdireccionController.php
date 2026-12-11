@@ -169,6 +169,9 @@ final class SubdireccionController extends Controller
             $bytes = OficiosSub::pdf($o, true);
         }
         $nombre = preg_replace('/[^A-Za-z0-9._-]+/', '-', (string) ($o['numero_texto'] ?: 'oficio-' . $o['id'])) . ($o['estado'] === 'firmado' ? '' : '-vista-previa') . '.pdf';
+        // La vista previa de «Firmar» lo muestra dentro de la propia plataforma: solo se permite enmarcarlo desde este mismo sitio.
+        header('X-Frame-Options: SAMEORIGIN');
+        header("Content-Security-Policy: frame-ancestors 'self'");
         header('Content-Type: application/pdf');
         header('Content-Disposition: inline; filename="' . $nombre . '"');
         header('Content-Length: ' . strlen($bytes));
