@@ -1,5 +1,5 @@
 <?php
-/** @var ?array $o @var array $dest @var ?array $alumnos @var array $programas */
+/** @var ?array $o @var array{nombre:string,cargo:string,correo:string} $dest @var array $copias */
 use App\Core\Auth;
 $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion';
 ?>
@@ -13,74 +13,39 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
   .of-lienzo:empty:before{content:attr(data-vacio);color:#7a8a7f}
   .of-barra{display:flex;gap:6px;margin:0 0 6px}
   .of-barra button{min-width:44px;min-height:40px;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;background:#fff;cursor:pointer;font-size:16px}
-  .dest-chips{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-  .dest-chip{display:inline-flex;align-items:center;gap:6px;background:var(--verde-050,#eef4ef);border:1px solid var(--gris-100,#dfe6e0);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px}
-  .dest-filas{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:10px}
-  .dest-fila{border:1px solid var(--gris-300,#cbd5e1);border-radius:10px;background:#fff;overflow:hidden}
-  .dest-fila-of{padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px 10px;align-items:end}
-  .dest-fila-of small,.dest-fila-env small{grid-column:1/-1;color:#5b6b60;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
-  .dest-fila-of label{display:grid;gap:2px;font-size:13px;font-weight:400;margin:0}
-  .dest-fila-of input{margin:0;font-size:14px;padding:6px 10px;width:100%}
-  .dest-fila-of .dest-quitar{align-self:end;border:1px solid var(--gris-300,#cbd5e1);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px}
-  .dest-fila-env{padding:8px 12px;background:var(--verde-050,#eef4ef);border-top:1px dashed var(--gris-300,#cbd5e1);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
-  .dest-fila-env label{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:500;margin:0}
-  @media (max-width:640px){.dest-fila-of{grid-template-columns:1fr}}
-  .dest-chip button{border:0;background:none;cursor:pointer;font-size:18px;line-height:1;min-width:28px;min-height:28px}
-  .dest-wrap{position:relative}
+  .of-form input[type=text],.of-form input[type=email],.of-form textarea{width:100%;font:inherit}
+  .dest-bloque{border:1px solid var(--gris-300,#cbd5e1);border-radius:10px;padding:12px 14px;margin:0}
+  .dest-bloque legend{font-weight:600;padding:0 6px}
+  .dest-grid{display:grid;grid-template-columns:1.2fr 1.4fr 1fr;gap:10px}
+  .dest-grid label{font-weight:400;font-size:13px;color:#445}
+  .dest-pos{position:relative}
   .dest-lista{position:absolute;z-index:20;left:0;right:0;top:100%;background:#fff;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.12);max-height:260px;overflow:auto}
   .dest-op{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;cursor:pointer;font-size:14px}
   .dest-op:hover{background:var(--verde-050,#eef4ef)}
-  .dest-nuevo{border:1px dashed var(--gris-300,#cbd5e1);border-radius:8px;padding:10px;margin-top:8px;display:grid;gap:8px}
+  .dest-op small{display:block;color:#5b6b60}
+  .dest-aviso{margin:10px 0 0;background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:8px 12px;font-size:14px}
+  .ccp-fila{display:grid;grid-template-columns:1.2fr 1.4fr auto;gap:10px;align-items:start;margin:0 0 8px}
+  @media (max-width:760px){.dest-grid,.ccp-fila{grid-template-columns:1fr}}
 </style>
-<form id="form-oficio" class="of-form card" method="post" action="<?= e(url($accion)) ?>">
+<form id="form-oficio" class="of-form card" method="post" action="<?= e(url($accion)) ?>"
+      data-url-personas="<?= e(url('oficios/subdireccion/personas')) ?>" data-url-sugerencia="<?= e(url('oficios/subdireccion/destinatarios/sugerencia/')) ?>">
   <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
   <input type="hidden" name="cuerpo_html" id="cuerpo_html">
   <?php if ($o && $o['observacion']): ?><p class="texto-suave" style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:10px 12px"><strong>El titular lo devolvió:</strong> <?= e($o['observacion']) ?></p><?php endif; ?>
 
-  <div style="margin-bottom:14px">
-    <label for="dest-buscar">Destinatarios (Para)</label>
-    <p class="texto-suave" style="margin:0 0 8px;font-size:13px">Cada recuadro tiene dos partes: <strong>lo que se imprime</strong> en el oficio (nombre y cargo, que puedes ajustar) y <strong>el envío</strong> a su bandeja de Oficios.</p>
-    <ul class="dest-filas" id="dest-chips" aria-live="polite" data-iniciales="<?= e(json_encode($dest, JSON_UNESCAPED_UNICODE)) ?>"></ul>
-    <div class="dest-wrap">
-      <input id="dest-buscar" type="search" autocomplete="off" placeholder="Buscar para agregar: guardados, profesores y grupos (tiempo completo, programas…)" style="width:100%">
-      <div class="dest-lista" id="dest-lista" hidden></div>
+  <fieldset class="dest-bloque" style="margin-bottom:14px">
+    <legend>Destinatario</legend>
+    <div class="dest-grid">
+      <div class="dest-pos"><label for="dest-nombre">Nombre (así aparece en el oficio)</label>
+        <input type="text" id="dest-nombre" name="dest_nombre" maxlength="160" required autocomplete="off" value="<?= e($dest['nombre']) ?>" placeholder="Escribe para buscar a la persona">
+        <div class="dest-lista" hidden></div></div>
+      <div><label for="dest-cargo">Cargo</label>
+        <textarea id="dest-cargo" name="dest_cargo" rows="3" maxlength="900" placeholder="Un renglón por línea: cargo, dependencia…"><?= e($dest['cargo']) ?></textarea></div>
+      <div><label for="dest-correo">Correo electrónico</label>
+        <input type="email" id="dest-correo" name="dest_correo" maxlength="190" autocomplete="off" value="<?= e($dest['correo']) ?>" placeholder="nombre@uaemex.mx"></div>
     </div>
-    <button type="button" class="btn btn-mini" id="dest-nuevo-abrir" data-destino="dest" style="margin-top:6px">+ Agregar a alguien por nombre o correo</button>
-    <div class="dest-nuevo" id="dest-nuevo" hidden data-url="<?= e(url('oficios/subdireccion/destinatarios')) ?>" data-sugerencia="<?= e(url('oficios/subdireccion/destinatarios/sugerencia/')) ?>">
-      <?php
-        $campo = 'nuevo_persona'; $url = url('oficios/subdireccion/personas'); $max = 1; $libre = 'correo'; $valor = 'id'; $id = 'dest-selector'; $seleccion = [];
-        $etiqueta = 'Persona destinataria'; $placeholder = 'Escribe el nombre o el correo…';
-        include dirname(__DIR__, 3) . '/Views/selector_personas.php';
-      ?>
-      <p class="texto-suave" style="margin:0;font-size:13px">Elígela y se agrega a la lista de arriba; ahí ajustas su nombre y cargo. Si escribes un correo que aún no tiene cuenta, el oficio le aparecerá cuando se registre y verifique ese correo.</p>
-      <div id="dest-nuevo-libre" hidden style="display:none;gap:8px">
-        <input type="text" name="nombre" maxlength="160" placeholder="Nombre de esa persona, con su grado (Dra. Ana López Pérez)" aria-label="Nombre de la persona">
-        <div><button type="button" class="btn btn-primario btn-mini" id="dest-nuevo-guardar">Agregar a la lista</button></div>
-      </div>
-      <span id="dest-nuevo-msg" class="texto-suave" role="alert"></span>
-    </div>
-    <p class="texto-suave" style="margin:6px 0 0;font-size:13px">Los destinatarios se guardan para usarlos en otros oficios. Cada oficio firmado aparece en «Avisos y eventos → Oficios» de sus destinatarios.</p>
-
-    <fieldset style="margin:12px 0 0;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px">
-      <legend style="font-weight:600;padding:0 6px">Alumnado</legend>
-      <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" name="alumnos_activo" value="1" id="alumnos-activo"<?= $alumnos !== null ? ' checked' : '' ?>> Dirigir también a alumnas y alumnos</label>
-      <div id="alumnos-filtros"<?= $alumnos === null ? ' hidden' : '' ?> style="margin-top:8px;display:grid;gap:8px">
-        <div><strong style="font-size:14px">Semestres</strong> <small class="texto-suave">(sin marcar = todos)</small>
-          <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px">
-            <?php for ($i = 1; $i <= \App\Modules\Oficios\Services\Destinatarios::SEMESTRE_MAX; $i++): ?>
-              <label style="font-weight:400;display:inline-flex;gap:4px;align-items:center"><input type="checkbox" name="alumnos_sem[]" value="<?= $i ?>"<?= $alumnos && in_array($i, $alumnos['semestres'], true) ? ' checked' : '' ?>> <?= $i ?>.º</label>
-            <?php endfor; ?>
-          </div></div>
-        <div><strong style="font-size:14px">Programas</strong> <small class="texto-suave">(sin marcar = todos)</small>
-          <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px">
-            <?php foreach ($programas as $pr): ?>
-              <label style="font-weight:400;display:inline-flex;gap:4px;align-items:center" title="<?= e($pr['nombre']) ?>"><input type="checkbox" name="alumnos_prog[]" value="<?= (int) $pr['id'] ?>"<?= $alumnos && in_array((int) $pr['id'], $alumnos['programas'], true) ? ' checked' : '' ?>> <?= e($pr['siglas']) ?></label>
-            <?php endforeach; ?>
-          </div></div>
-        <p class="texto-suave" style="margin:0;font-size:13px">Lo ve quien declaró ese semestre este periodo en su perfil (quien no lo declaró solo ve lo dirigido a todos los semestres). Se imprime como «Alumnas y alumnos…» en el oficio.</p>
-      </div>
-    </fieldset>
-  </div>
+    <p class="dest-aviso" id="dest-aviso" hidden><strong>Sin correo electrónico:</strong> al firmar, este oficio no se enviará ni llegará a ninguna bandeja; tendrás que hacérselo llegar a la persona por otro medio.</p>
+  </fieldset>
 
   <div style="margin-bottom:14px">
     <label for="asunto">Asunto</label>
@@ -99,22 +64,15 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
     <p class="texto-suave" style="margin:6px 0 0;font-size:13px">Solo hay negritas y cursivas. El interlineado es sencillo y el espacio entre párrafos es de 0.8 pt. La fuente de todos los oficios es DM Sans.</p>
   </div>
 
-  <div style="margin-bottom:14px">
-    <label for="ccp-buscar">Con copia para (c.c.p., opcional)</label>
-    <ul class="dest-filas" id="ccp-chips" aria-live="polite" data-iniciales="<?= e(json_encode($copias, JSON_UNESCAPED_UNICODE)) ?>"></ul>
-    <div class="dest-wrap">
-      <input id="ccp-buscar" type="search" autocomplete="off" placeholder="Buscar para agregar una copia: guardados y profesores" style="width:100%">
-      <div class="dest-lista" id="ccp-lista" hidden></div>
-    </div>
-    <button type="button" class="btn btn-mini" id="ccp-nuevo-abrir" data-destino="ccp" style="margin-top:6px">+ Agregar a alguien por nombre o correo</button>
-    <button type="button" class="btn btn-mini" id="ccp-texto" style="margin-top:6px" title="Escribe el nombre en el buscador y pulsa aquí">Agregar solo como texto (sin envío)</button>
-    <p class="texto-suave" style="margin:6px 0 0;font-size:13px">Se imprime como «c.c.p. Nombre.- Cargo.». Quien tenga cuenta o ficha puede recibir también la copia en su bandeja de Oficios.</p>
-  </div>
+  <fieldset class="dest-bloque" style="margin-bottom:14px">
+    <legend>Con copia para (c.c.p., opcional)</legend>
+    <div id="ccp-filas" data-iniciales="<?= e(json_encode($copias, JSON_UNESCAPED_UNICODE)) ?>"></div>
+    <button type="button" class="btn btn-mini" id="ccp-agregar">+ Agregar una copia</button>
+  </fieldset>
 
   <div class="const-acciones" style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn btn-primario" type="submit">Guardar borrador</button>
     <a class="btn" href="<?= e(url($o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion')) ?>">Cancelar</a>
   </div>
 </form>
-<script>document.getElementById('alumnos-activo').addEventListener('change', function () { document.getElementById('alumnos-filtros').hidden = !this.checked; });</script>
 <script src="<?= e(url('assets/js/oficios-lienzo.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/oficios-lienzo.js'))) ?>"></script>

@@ -62,8 +62,10 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
 
         foreach ($o['destinatarios'] as $d) {
             $pdf->linea(mb_strtoupper((string) $d['nombre']), 'B');
-            if (trim((string) ($d['cargo'] ?? '')) !== '') {
-                $pdf->linea((string) $d['cargo']);
+            foreach (preg_split('/\R/u', (string) ($d['cargo'] ?? '')) ?: [] as $l) {
+                if (trim($l) !== '') {
+                    $pdf->linea(trim($l));
+                }
             }
             if (trim((string) ($d['dependencia'] ?? '')) !== '') {
                 $pdf->linea((string) $d['dependencia']);

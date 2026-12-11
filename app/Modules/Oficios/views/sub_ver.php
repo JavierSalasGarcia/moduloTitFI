@@ -15,7 +15,21 @@ $edita = in_array($o['estado'], ['borrador', 'en_firma'], true);
   <?php if ($o['estado'] === 'borrador' && $o['observacion']): ?><p style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:10px 12px;margin:12px 0 0"><strong>El titular lo devolvió:</strong> <?= e($o['observacion']) ?></p><?php endif; ?>
   <dl class="datos-lista" style="margin:14px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:6px 16px">
     <dt><strong>Asunto</strong></dt><dd style="margin:0"><?= e($o['asunto']) ?></dd>
-    <dt><strong>Destinatarios</strong></dt><dd style="margin:0"><?php foreach ($o['dest'] as $d): ?><?= e($d['nombre']) ?><?= $d['cargo'] ? ' — ' . e($d['cargo']) : '' ?><br><?php endforeach; ?></dd>
+    <dt><strong>Destinatario</strong></dt><dd style="margin:0"><?php foreach ($o['dest'] as $d): ?><?= e($d['nombre']) ?><?= $d['cargo'] ? ' — ' . e(str_replace("\n", ' · ', (string) $d['cargo'])) : '' ?><br><?php endforeach; ?></dd>
+    <?php
+      $correoDest = $o['dest'] ? \App\Modules\Oficios\Services\Destinatarios::correoDe($o['dest'][0]) : '';
+      $envio = $o['estado'] === 'firmado' ? \App\Core\Database::una("SELECT accion, creado_en FROM ofs_historial WHERE oficio_id = ? AND accion IN ('correo','correo_fallo','sin_correo') ORDER BY id DESC LIMIT 1", [(int) $o['id']]) : null;
+    ?>
+    <dt><strong>Envío</strong></dt><dd style="margin:0">
+      <?php if ($correoDest !== ""): ?>
+        <?= e($correoDest) ?>
+        <?php if ($envio && $envio['accion'] === 'correo'): ?> · <span style="color:#166534">enviado por correo el <?= e(date('d/m/Y H:i', strtotime((string) $envio['creado_en']))) ?> y en su bandeja de Oficios</span>
+        <?php elseif ($envio && $envio['accion'] === 'correo_fallo'): ?><br><span style="color:#b91c1c"><strong>No se pudo enviar el correo:</strong> hazle llegar el oficio por otro medio.</span>
+        <?php elseif ($o['estado'] !== 'firmado'): ?> · se enviará por correo y a su bandeja de Oficios al firmarse<?php endif; ?>
+      <?php else: ?>
+        <span style="color:#92400e"><strong>Sin correo electrónico:</strong> este oficio no se enviará solo; hay que hacerlo llegar al destinatario por otro medio.</span>
+      <?php endif; ?>
+    </dd>
     <dt><strong>Fecha</strong></dt><dd style="margin:0"><?= $o['fecha'] ? e(date('d/m/Y', strtotime((string) $o['fecha']))) : '—' ?></dd>
     <dt><strong>Redactó</strong></dt><dd style="margin:0"><?= e($o['autor']) ?></dd>
     <?php if ($o['estado'] === 'firmado'): ?>

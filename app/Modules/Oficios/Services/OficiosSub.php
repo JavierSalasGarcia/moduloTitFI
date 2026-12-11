@@ -109,11 +109,11 @@ final class OficiosSub
     }
 
     /**
-     * @param array<int,int> $destinatarioIds
-     * @param ?array{semestres:array,programas:array} $alumnos dirigir también al alumnado (filtros de semestre y programa; vacío = todos), o null
+     * @param array{nombre:string,cargo:string,correo:string} $destinatario el único destinatario del oficio
+     * @param array<int,array> $copias c.c.p. posteadas (nombre y cargo)
      * @return int id del oficio
      */
-    public static function guardar(?int $id, string $asunto, string $cuerpoHtml, array $destinatarioIds, ?array $alumnos = null, array $copias = [], array $edic = []): int
+    public static function guardar(?int $id, string $asunto, string $cuerpoHtml, array $destinatario, array $copias = []): int
     {
         $asunto = mb_substr(trim(preg_replace('/\s+/u', ' ', $asunto) ?? ''), 0, 250);
         if ($asunto === '') {
@@ -124,13 +124,7 @@ final class OficiosSub
             throw new RuntimeException('Escribe el contenido del oficio.');
         }
         $ccp = Destinatarios::copiasDesde($copias);
-        $dest = Destinatarios::instantaneas($destinatarioIds, $edic);
-        if ($alumnos !== null) {
-            $dest[] = Destinatarios::grupoAlumnos((array) ($alumnos['semestres'] ?? []), (array) ($alumnos['programas'] ?? []));
-        }
-        if (!$dest) {
-            throw new RuntimeException('Elige al menos un destinatario.');
-        }
+        $dest = [Destinatarios::desdeFormulario((string) ($destinatario['nombre'] ?? ''), (string) ($destinatario['cargo'] ?? ''), (string) ($destinatario['correo'] ?? ''))];
         $json = json_encode($dest, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         if ($id === null) {
             $id = Database::ejecutar('INSERT INTO ofs_oficios (asunto, destinatarios, cuerpo_html, ccp, creado_por) VALUES (?, ?, ?, ?, ?)', [$asunto, $json, $cuerpo, $ccp, self::actorId()]);

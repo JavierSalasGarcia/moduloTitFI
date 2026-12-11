@@ -143,6 +143,47 @@ final class Destinatarios
         return ['id' => (int) $id, 'nombre' => $nombre, 'cargo' => $cargo, 'dependencia' => $dependencia];
     }
 
+    private const CTX_CORREO = 'ofs_oficios.destinatario.correo';
+
+    /** Destinatario único de un oficio, desde el formulario: nombre, cargo (una línea por renglón) y correo (opcional, cifrado en reposo). */
+    public static function desdeFormulario(string $nombre, string $cargo, string $correo): array
+    {
+        $nombre = self::limpio($nombre, 160);
+        if (mb_strlen($nombre) < 3) {
+            throw new RuntimeException('Escribe el nombre del destinatario (con su grado, por ejemplo «Dra. Ana López»).');
+        }
+        $lineas = array_values(array_filter(array_map(static fn($l) => self::limpio($l, 250), preg_split('/\R/u', $cargo) ?: []), static fn($l) => $l !== ''));
+        $correo = $correo !== '' ? Identidad::normalizar($correo) : '';
+        if ($correo !== '' && (!filter_var($correo, FILTER_VALIDATE_EMAIL) || strlen($correo) > 190)) {
+            throw new RuntimeException('El correo del destinatario no es válido.');
+        }
+        $usuarioId = $profesorId = null;
+        $cifrado = $huella = null;
+        if ($correo !== '') {
+            $yo = Identidad::resolver($correo);
+            $usuarioId = $yo['usuario_id'] ?: null;
+            $profesorId = $yo['profesor_id'] ?: null;
+            $cifrado = Cifrado::cifrar($correo, self::CTX_CORREO);
+            if (!$usuarioId) {
+                $huella = self::huellaCorreo($correo);      // aún sin cuenta: le aparece cuando verifique ese correo
+            }
+        }
+        return ['nombre' => $nombre, 'cargo' => implode("\n", array_slice($lineas, 0, 4)), 'dependencia' => '', 'tipo' => 'persona', 'grupo' => null,
+            'usuario_id' => $usuarioId ? (int) $usuarioId : null, 'profesor_id' => $profesorId ? (int) $profesorId : null,
+            'correo_huella' => $huella, 'correo_cifrado' => $cifrado, 'bandeja' => true];
+    }
+
+    public static function correoDe(array $d): string
+    {
+        return !empty($d['correo_cifrado']) ? (string) Cifrado::descifrar((string) $d['correo_cifrado'], self::CTX_CORREO) : '';
+    }
+
+    /** Nombre, cargo y correo del destinatario para volver a mostrarlos al editar. */
+    public static function paraFormulario(array $d): array
+    {
+        return ['nombre' => (string) ($d['nombre'] ?? ''), 'cargo' => trim((string) ($d['cargo'] ?? '') . (($d['dependencia'] ?? '') !== '' ? "\n" . $d['dependencia'] : '')), 'correo' => self::correoDe($d)];
+    }
+
     /** Datos para precargar el formulario de «destinatario nuevo» al elegir una cuenta: nombre con grado y cargo probable. */
     public static function sugerencia(int $usuarioId): ?array
     {
@@ -353,14 +394,6 @@ final class Destinatarios
             }
             $usuario = (int) ($d['usuario_id'] ?? 0);
             $prof = (int) ($d['profesor_id'] ?? 0);
-            if (!$usuario && !$prof) {
-                $m = Profesores::porNombre((string) ($d['nombre'] ?? ''));
-                if ($m && !empty($m['profesor_id'])) {
-                    $prof = (int) $m['profesor_id'];
-                } elseif ($m && !empty($m['email'])) {
-                    $usuario = (int) Database::valor('SELECT id FROM usuarios WHERE email = ?', [$m['email']]);
-                }
-            }
             if ($usuario) {
                 $poner('usuario', $usuario);
             }
