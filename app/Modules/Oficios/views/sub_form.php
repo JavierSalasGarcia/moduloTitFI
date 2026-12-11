@@ -87,6 +87,11 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
     <p class="texto-suave" style="margin:6px 0 0;font-size:13px">Solo hay negritas y cursivas. El interlineado es sencillo y el espacio entre párrafos es de 0.8 pt. La fuente de todos los oficios es DM Sans.</p>
   </div>
 
+  <div style="margin-bottom:14px">
+    <label for="ccp">Con copia para (c.c.p., opcional)</label>
+    <textarea id="ccp" name="ccp" rows="3" maxlength="2500" placeholder="Una persona por línea, p. ej.: Dra. Lourdes Loza Hernández.- Coordinadora de Estudios Avanzados."><?= e((string) ($o['ccp'] ?? '')) ?></textarea>
+  </div>
+
   <div class="const-acciones" style="display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn btn-primario" type="submit">Guardar borrador</button>
     <a class="btn" href="<?= e(url($o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion')) ?>">Cancelar</a>

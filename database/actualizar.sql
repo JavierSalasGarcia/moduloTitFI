@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-11 22:24)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-11 22:54)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (72 fuentes, en orden).
+-- a partir de las migraciones (73 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -3916,5 +3916,14 @@ PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE ofs_destinatarios ADD COLUMN correo_huella VARCHAR(80) NULL AFTER correo_cifrado, ADD KEY idx_ofs_dest_huella (correo_huella)', 'DO 0')
           FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ofs_destinatarios' AND COLUMN_NAME = 'correo_huella');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/088_oficios_ccp.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Oficios de la Subdirección: campo opcional «c.c.p.» (con copia para), una persona por línea. Solo estructura. Repetible.
+
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE ofs_oficios ADD COLUMN ccp TEXT NULL AFTER cuerpo_html', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ofs_oficios' AND COLUMN_NAME = 'ccp');
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 

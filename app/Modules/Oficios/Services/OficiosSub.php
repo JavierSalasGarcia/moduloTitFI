@@ -113,7 +113,7 @@ final class OficiosSub
      * @param ?array{semestres:array,programas:array} $alumnos dirigir también al alumnado (filtros de semestre y programa; vacío = todos), o null
      * @return int id del oficio
      */
-    public static function guardar(?int $id, string $asunto, string $cuerpoHtml, array $destinatarioIds, ?array $alumnos = null): int
+    public static function guardar(?int $id, string $asunto, string $cuerpoHtml, array $destinatarioIds, ?array $alumnos = null, string $ccp = ''): int
     {
         $asunto = mb_substr(trim(preg_replace('/\s+/u', ' ', $asunto) ?? ''), 0, 250);
         if ($asunto === '') {
@@ -123,6 +123,8 @@ final class OficiosSub
         if (trim(Html::texto($cuerpo)) === '') {
             throw new RuntimeException('Escribe el contenido del oficio.');
         }
+        $lineas = array_filter(array_map(static fn($l) => mb_substr(trim(preg_replace('/\s+/u', ' ', $l) ?? ''), 0, 250), preg_split('/\R/u', $ccp) ?: []), static fn($l) => $l !== '');
+        $ccp = implode("\n", array_slice(array_values($lineas), 0, 10));
         $dest = Destinatarios::instantaneas($destinatarioIds);
         if ($alumnos !== null) {
             $dest[] = Destinatarios::grupoAlumnos((array) ($alumnos['semestres'] ?? []), (array) ($alumnos['programas'] ?? []));
@@ -132,14 +134,14 @@ final class OficiosSub
         }
         $json = json_encode($dest, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         if ($id === null) {
-            $id = Database::ejecutar('INSERT INTO ofs_oficios (asunto, destinatarios, cuerpo_html, creado_por) VALUES (?, ?, ?, ?)', [$asunto, $json, $cuerpo, self::actorId()]);
+            $id = Database::ejecutar('INSERT INTO ofs_oficios (asunto, destinatarios, cuerpo_html, ccp, creado_por) VALUES (?, ?, ?, ?, ?)', [$asunto, $json, $cuerpo, $ccp !== '' ? $ccp : null, self::actorId()]);
             self::anotar($id, 'creado');
         } else {
             $o = self::obtener($id);
             if (!$o || !in_array($o['estado'], ['borrador', 'en_firma'], true)) {
                 throw new RuntimeException('Este oficio ya no se puede modificar.');
             }
-            Database::ejecutar('UPDATE ofs_oficios SET asunto = ?, destinatarios = ?, cuerpo_html = ?, observacion = NULL WHERE id = ?', [$asunto, $json, $cuerpo, $id]);
+            Database::ejecutar('UPDATE ofs_oficios SET asunto = ?, destinatarios = ?, cuerpo_html = ?, ccp = ?, observacion = NULL WHERE id = ?', [$asunto, $json, $cuerpo, $ccp !== '' ? $ccp : null, $id]);
             // Si ya estaba en firma y lo edita otra persona, vuelve a borrador para que el titular revise lo nuevo.
             // Si lo corrige el propio titular (quien firma), sigue en firma con su mismo número.
             if ($o['estado'] === 'en_firma' && !\App\Modules\Oficios\OficiosAccess::puedeFirmar()) {
@@ -225,7 +227,7 @@ final class OficiosSub
         $codigo = (string) ($o['codigo'] ?: 'SINCODIGO');
         return OficioPdf::generar([
             'numero_texto' => $o['numero_texto'], 'fecha' => (string) ($o['fecha'] ?: date('Y-m-d')), 'asunto' => $o['asunto'], 'destinatarios' => $o['dest'],
-            'cuerpo_html' => $o['cuerpo_html'], 'codigo' => $codigo, 'url' => self::urlVerificacion($codigo), 'borrador' => $borrador,
+            'cuerpo_html' => $o['cuerpo_html'], 'ccp' => (string) ($o['ccp'] ?? ''), 'codigo' => $codigo, 'url' => self::urlVerificacion($codigo), 'borrador' => $borrador,
             'firmante' => self::firmante(), 'sello' => $sello,
         ], $marcas);
     }
