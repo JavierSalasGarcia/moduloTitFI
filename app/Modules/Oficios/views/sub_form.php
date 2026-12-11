@@ -15,10 +15,16 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
   .of-barra button{min-width:44px;min-height:40px;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;background:#fff;cursor:pointer;font-size:16px}
   .dest-chips{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
   .dest-chip{display:inline-flex;align-items:center;gap:6px;background:var(--verde-050,#eef4ef);border:1px solid var(--gris-100,#dfe6e0);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px}
-  .dest-chip-ed{flex-wrap:wrap;border-radius:12px;padding:6px 6px 6px 12px;max-width:100%}
-  .dest-chip-ed input[type=text]{flex-basis:100%;font-size:14px;margin:0 6px 2px 0;padding:6px 10px}
-  .dest-chip-ed .dest-bandeja{flex-basis:100%;display:flex;gap:6px;align-items:center;font-size:13px;font-weight:400;margin:0 0 2px}
-  .dest-chip-ed input.dest-nombre{font-weight:600;flex:1 1 0;min-width:0}
+  .dest-filas{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:10px}
+  .dest-fila{border:1px solid var(--gris-300,#cbd5e1);border-radius:10px;background:#fff;overflow:hidden}
+  .dest-fila-of{padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px 10px;align-items:end}
+  .dest-fila-of small,.dest-fila-env small{grid-column:1/-1;color:#5b6b60;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .dest-fila-of label{display:grid;gap:2px;font-size:13px;font-weight:400;margin:0}
+  .dest-fila-of input{margin:0;font-size:14px;padding:6px 10px;width:100%}
+  .dest-fila-of .dest-quitar{align-self:end;border:1px solid var(--gris-300,#cbd5e1);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px}
+  .dest-fila-env{padding:8px 12px;background:var(--verde-050,#eef4ef);border-top:1px dashed var(--gris-300,#cbd5e1);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+  .dest-fila-env label{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:500;margin:0}
+  @media (max-width:640px){.dest-fila-of{grid-template-columns:1fr}}
   .dest-chip button{border:0;background:none;cursor:pointer;font-size:18px;line-height:1;min-width:28px;min-height:28px}
   .dest-wrap{position:relative}
   .dest-lista{position:absolute;z-index:20;left:0;right:0;top:100%;background:#fff;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.12);max-height:260px;overflow:auto}
@@ -32,26 +38,26 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
   <?php if ($o && $o['observacion']): ?><p class="texto-suave" style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:10px 12px"><strong>El titular lo devolvió:</strong> <?= e($o['observacion']) ?></p><?php endif; ?>
 
   <div style="margin-bottom:14px">
-    <label for="dest-buscar">Destinatarios</label>
-    <ul class="dest-chips" id="dest-chips" aria-live="polite" data-iniciales="<?= e(json_encode($dest, JSON_UNESCAPED_UNICODE)) ?>"></ul>
+    <label for="dest-buscar">Destinatarios (Para)</label>
+    <p class="texto-suave" style="margin:0 0 8px;font-size:13px">Cada recuadro tiene dos partes: <strong>lo que se imprime</strong> en el oficio (nombre y cargo, que puedes ajustar) y <strong>el envío</strong> a su bandeja de Oficios.</p>
+    <ul class="dest-filas" id="dest-chips" aria-live="polite" data-iniciales="<?= e(json_encode($dest, JSON_UNESCAPED_UNICODE)) ?>"></ul>
     <div class="dest-wrap">
-      <input id="dest-buscar" type="search" autocomplete="off" placeholder="Busca entre los guardados y los grupos (profesores, tiempo completo, programas…)" style="width:100%">
+      <input id="dest-buscar" type="search" autocomplete="off" placeholder="Buscar para agregar: guardados, profesores y grupos (tiempo completo, programas…)" style="width:100%">
       <div class="dest-lista" id="dest-lista" hidden></div>
     </div>
-    <button type="button" class="btn btn-mini" id="dest-nuevo-abrir" style="margin-top:6px">+ Agregar una persona por nombre o correo</button>
+    <button type="button" class="btn btn-mini" id="dest-nuevo-abrir" data-destino="dest" style="margin-top:6px">+ Agregar a alguien por nombre o correo</button>
     <div class="dest-nuevo" id="dest-nuevo" hidden data-url="<?= e(url('oficios/subdireccion/destinatarios')) ?>" data-sugerencia="<?= e(url('oficios/subdireccion/destinatarios/sugerencia/')) ?>">
       <?php
         $campo = 'nuevo_persona'; $url = url('oficios/subdireccion/personas'); $max = 1; $libre = 'correo'; $valor = 'id'; $id = 'dest-selector'; $seleccion = [];
         $etiqueta = 'Persona destinataria'; $placeholder = 'Escribe el nombre o el correo…';
         include dirname(__DIR__, 3) . '/Views/selector_personas.php';
       ?>
-      <label style="font-weight:400;display:flex;gap:8px;align-items:center">Agregar como
-        <select id="dest-nuevo-como"><option value="dest">Destinatario</option><option value="ccp">Con copia (c.c.p.)</option></select></label>
-      <p class="texto-suave" style="margin:0;font-size:13px">Si escribes un correo que aún no tiene cuenta, el oficio le aparecerá cuando se registre y verifique ese correo.</p>
-      <input type="text" name="nombre" maxlength="160" placeholder="Nombre con su grado (Dra. Ana López Pérez)" aria-label="Nombre del destinatario">
-      <input type="text" name="cargo" maxlength="255" placeholder="Cargo (Coordinadora de Docencia)" aria-label="Cargo">
-      <input type="text" name="dependencia" maxlength="255" placeholder="Dependencia (opcional)" aria-label="Dependencia">
-      <div><button type="button" class="btn btn-primario btn-mini" id="dest-nuevo-guardar">Guardar y agregar</button> <span id="dest-nuevo-msg" class="texto-suave" role="alert"></span></div>
+      <p class="texto-suave" style="margin:0;font-size:13px">Elígela y se agrega a la lista de arriba; ahí ajustas su nombre y cargo. Si escribes un correo que aún no tiene cuenta, el oficio le aparecerá cuando se registre y verifique ese correo.</p>
+      <div id="dest-nuevo-libre" hidden style="display:none;gap:8px">
+        <input type="text" name="nombre" maxlength="160" placeholder="Nombre de esa persona, con su grado (Dra. Ana López Pérez)" aria-label="Nombre de la persona">
+        <div><button type="button" class="btn btn-primario btn-mini" id="dest-nuevo-guardar">Agregar a la lista</button></div>
+      </div>
+      <span id="dest-nuevo-msg" class="texto-suave" role="alert"></span>
     </div>
     <p class="texto-suave" style="margin:6px 0 0;font-size:13px">Los destinatarios se guardan para usarlos en otros oficios. Cada oficio firmado aparece en «Avisos y eventos → Oficios» de sus destinatarios.</p>
 
@@ -95,13 +101,14 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
 
   <div style="margin-bottom:14px">
     <label for="ccp-buscar">Con copia para (c.c.p., opcional)</label>
-    <ul class="dest-chips" id="ccp-chips" aria-live="polite" data-iniciales="<?= e(json_encode($copias, JSON_UNESCAPED_UNICODE)) ?>"></ul>
+    <ul class="dest-filas" id="ccp-chips" aria-live="polite" data-iniciales="<?= e(json_encode($copias, JSON_UNESCAPED_UNICODE)) ?>"></ul>
     <div class="dest-wrap">
-      <input id="ccp-buscar" type="search" autocomplete="off" placeholder="Busca entre los guardados, o escribe un nombre y pulsa «Agregar como texto»" style="width:100%">
+      <input id="ccp-buscar" type="search" autocomplete="off" placeholder="Buscar para agregar una copia: guardados y profesores" style="width:100%">
       <div class="dest-lista" id="ccp-lista" hidden></div>
     </div>
-    <button type="button" class="btn btn-mini" id="ccp-texto" style="margin-top:6px">Agregar como texto</button>
-    <p class="texto-suave" style="margin:6px 0 0;font-size:13px">Cada copia se imprime como «c.c.p. Nombre.- Cargo.». Marca «Va a su bandeja de Oficios» para que quien recibe la copia también la vea en Avisos y eventos → Oficios (solo si está guardada con cuenta o ficha, no si es solo texto).</p>
+    <button type="button" class="btn btn-mini" id="ccp-nuevo-abrir" data-destino="ccp" style="margin-top:6px">+ Agregar a alguien por nombre o correo</button>
+    <button type="button" class="btn btn-mini" id="ccp-texto" style="margin-top:6px" title="Escribe el nombre en el buscador y pulsa aquí">Agregar solo como texto (sin envío)</button>
+    <p class="texto-suave" style="margin:6px 0 0;font-size:13px">Se imprime como «c.c.p. Nombre.- Cargo.». Quien tenga cuenta o ficha puede recibir también la copia en su bandeja de Oficios.</p>
   </div>
 
   <div class="const-acciones" style="display:flex;gap:10px;flex-wrap:wrap">

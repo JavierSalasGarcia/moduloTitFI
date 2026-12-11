@@ -93,27 +93,36 @@
     c.placeholder = etiqueta; c.setAttribute('aria-label', etiqueta); if (clase) c.className = clase;
     return c;
   }
-  /** modo 'dest' (destinatario) o 'ccp' (con copia). d: {id (catálogo, opcional), nombre, cargo, dependencia, bandeja} */
+  /** Fila de un destinatario (modo 'dest') o de una copia (modo 'ccp'): arriba lo que se imprime, abajo el envío a la bandeja. */
   function chip(d, modo) {
     var ccp = modo === 'ccp', cont = ccp ? cajaCcp : caja;
     if (d.id && cont.querySelector('li[data-id="' + d.id + '"]')) return;
     if (!ccp && !d.id) return;
     var k = ccp ? 'k' + (++contador) : d.id;
     var pre = ccp ? 'ccp[' + k + ']' : null;
-    var li = document.createElement('li'); li.className = 'dest-chip dest-chip-ed'; if (d.id) li.setAttribute('data-id', d.id);
-    var nombre = campoTexto(ccp ? pre + '[nombre]' : 'dest_nombre[' + k + ']', d.nombre, 'Nombre (con grado)', 'dest-nombre');
-    var cargo = campoTexto(ccp ? pre + '[cargo]' : 'dest_cargo[' + k + ']', d.cargo, 'Cargo en este oficio');
-    var x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', 'Quitar a ' + d.nombre); x.textContent = '×';
+    var li = document.createElement('li'); li.className = 'dest-fila'; if (d.id) li.setAttribute('data-id', d.id);
+    var of = document.createElement('div'); of.className = 'dest-fila-of';
+    var t1 = document.createElement('small'); t1.textContent = 'Así aparece en el oficio';
+    function par(etq, nombre, valor, ph) {
+      var l = document.createElement('label'); l.append(document.createTextNode(etq));
+      var i = document.createElement('input'); i.type = 'text'; i.name = nombre; i.value = valor || ''; i.maxLength = 250; i.placeholder = ph;
+      l.append(i); return l;
+    }
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'dest-quitar'; x.textContent = 'Quitar'; x.setAttribute('aria-label', 'Quitar a ' + d.nombre);
     x.addEventListener('click', function () { li.remove(); });
-    li.append(nombre, x, cargo);
-    if (!ccp) { var h = document.createElement('input'); h.type = 'hidden'; h.name = 'destinatarios[]'; h.value = d.id; li.append(h); }
-    else if (d.id) { var hi = document.createElement('input'); hi.type = 'hidden'; hi.name = pre + '[id]'; hi.value = d.id; li.append(hi); }
-    var etq = document.createElement('label'); etq.className = 'dest-bandeja';
+    of.append(t1, par('Nombre', ccp ? pre + '[nombre]' : 'dest_nombre[' + k + ']', d.nombre, 'Nombre con su grado'),
+      par('Cargo', ccp ? pre + '[cargo]' : 'dest_cargo[' + k + ']', d.cargo, 'Cargo en este oficio'), x);
+    if (!ccp) { var h = document.createElement('input'); h.type = 'hidden'; h.name = 'destinatarios[]'; h.value = d.id; of.append(h); }
+    else if (d.id) { var hi = document.createElement('input'); hi.type = 'hidden'; hi.name = pre + '[id]'; hi.value = d.id; of.append(hi); }
+    var env = document.createElement('div'); env.className = 'dest-fila-env';
+    var t2 = document.createElement('small'); t2.textContent = 'Envío'; t2.style.flexBasis = '100%';
+    var etq = document.createElement('label');
     var cb = document.createElement('input'); cb.type = 'checkbox'; cb.name = ccp ? pre + '[bandeja]' : 'dest_bandeja[' + k + ']'; cb.value = '1';
     cb.checked = d.bandeja !== false && (!ccp || !!d.id);
-    if (ccp && !d.id) { cb.disabled = true; }
-    etq.append(cb, document.createTextNode(ccp && !d.id ? ' Solo texto (no tiene bandeja)' : ' Va a su bandeja de Oficios'));
-    li.append(etq); cont.append(li);
+    if (ccp && !d.id) cb.disabled = true;
+    etq.append(cb, document.createTextNode(ccp && !d.id ? 'Solo texto: se imprime, sin envío' : 'Enviarlo también a su bandeja de Oficios'));
+    env.append(t2, etq);
+    li.append(of, env); cont.append(li);
   }
   (JSON.parse(caja.dataset.iniciales || '[]')).forEach(function (d) { chip(d, 'dest'); });
   (JSON.parse(cajaCcp.dataset.iniciales || '[]')).forEach(function (c) { chip({ id: c.catalogo_id || 0, nombre: c.nombre, cargo: c.cargo, dependencia: c.dependencia, bandeja: !!c.bandeja }, 'ccp'); });
@@ -165,35 +174,43 @@
   buscarCcp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ccpTexto(); } });
 
   var nuevo = document.getElementById('dest-nuevo');
-  // Persona elegida con SelectorPersonas: cuenta (id) o correo que aún no tiene cuenta.
-  var elegido = { usuario: 0, correo: '' };
+  var msg = document.getElementById('dest-nuevo-msg');
+  var libre = document.getElementById('dest-nuevo-libre');
+  var destino = 'dest', elegido = { usuario: 0, correo: '' };
+  function cerrarNuevo() {
+    nuevo.querySelectorAll('.sp-x').forEach(function (x) { x.click(); });
+    nuevo.querySelectorAll('input[type=text][name=nombre]').forEach(function (i) { i.value = ''; });
+    libre.style.display = 'none'; elegido = { usuario: 0, correo: '' }; nuevo.hidden = true; msg.textContent = '';
+  }
+  function crear(datos) {
+    var fd = new URLSearchParams(); fd.set('_csrf', csrf);
+    Object.keys(datos).forEach(function (k) { if (datos[k]) fd.set(k, datos[k]); });
+    return fetch(nuevo.dataset.url, { method: 'POST', credentials: 'same-origin', body: fd, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
+      .then(function (r) { return r.json(); }).then(function (d) { if (!d.ok) throw new Error(d.error || 'No se pudo agregar.'); return d.destinatario; });
+  }
+  // Persona elegida con SelectorPersonas: con cuenta se agrega de inmediato; un correo sin cuenta pide su nombre.
   nuevo.addEventListener('sp:agregar', function (e) {
-    var p = e.detail || {};
-    elegido = p.libre ? { usuario: 0, correo: p.email || '' } : { usuario: p.id || 0, correo: '' };
-    if (!p.libre && elegido.usuario) {
-      fetch(nuevo.dataset.sugerencia + elegido.usuario, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (s) {
-        if (!s.ok) return;
-        [['nombre', s.nombre], ['cargo', s.cargo], ['dependencia', s.dependencia]].forEach(function (c) { var i = nuevo.querySelector('[name=' + c[0] + ']'); if (!i.value) i.value = c[1] || ''; });
-        nuevo.dataset.profesor = s.profesor_id || '';
-      }).catch(function () {});
-    } else { nuevo.dataset.profesor = ''; nuevo.querySelector('[name=nombre]').focus(); }
+    var p = e.detail || {}; msg.textContent = '';
+    if (p.libre) { elegido = { usuario: 0, correo: p.email || '' }; libre.style.display = 'grid'; libre.querySelector('input').focus(); return; }
+    elegido = { usuario: p.id || 0, correo: '' };
+    if (!elegido.usuario) return;
+    fetch(nuevo.dataset.sugerencia + elegido.usuario, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (s) {
+      if (!s.ok) throw new Error('No se pudo leer a la persona.');
+      return crear({ nombre: s.nombre, cargo: s.cargo, dependencia: s.dependencia, usuario_id: elegido.usuario, profesor_id: s.profesor_id });
+    }).then(function (dd) { chip(dd, destino); cerrarNuevo(); }).catch(function (er) { msg.textContent = er.message; });
   });
-  nuevo.addEventListener('sp:quitar', function () { elegido = { usuario: 0, correo: '' }; nuevo.dataset.profesor = ''; });
-  document.getElementById('dest-nuevo-abrir').addEventListener('click', function () { nuevo.hidden = !nuevo.hidden; if (!nuevo.hidden) nuevo.querySelector('input').focus(); });
+  nuevo.addEventListener('sp:quitar', function () { elegido = { usuario: 0, correo: '' }; libre.style.display = 'none'; });
+  [document.getElementById('dest-nuevo-abrir'), document.getElementById('ccp-nuevo-abrir')].forEach(function (b) {
+    b.addEventListener('click', function () {
+      var antes = nuevo.hidden || destino !== b.getAttribute('data-destino');
+      destino = b.getAttribute('data-destino'); b.after(nuevo);
+      nuevo.hidden = !antes; if (antes) nuevo.querySelector('input').focus(); else cerrarNuevo();
+    });
+  });
   document.getElementById('dest-nuevo-guardar').addEventListener('click', function () {
-    var fd = new URLSearchParams();
-    fd.set('_csrf', csrf);
-    ['nombre', 'cargo', 'dependencia'].forEach(function (k) { fd.set(k, nuevo.querySelector('[name=' + k + ']').value); });
-    if (elegido.usuario) fd.set('usuario_id', elegido.usuario);
-    if (elegido.correo) fd.set('correo', elegido.correo);
-    if (nuevo.dataset.profesor) fd.set('profesor_id', nuevo.dataset.profesor);
-    var msg = document.getElementById('dest-nuevo-msg'); msg.textContent = '';
-    fetch(nuevo.dataset.url, { method: 'POST', credentials: 'same-origin', body: fd, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
-      .then(function (r) { return r.json(); }).then(function (d) {
-        if (!d.ok) { msg.textContent = d.error || 'No se pudo guardar.'; return; }
-        chip(d.destinatario, document.getElementById('dest-nuevo-como').value); nuevo.querySelectorAll('input[type=text][name]').forEach(function (i) { i.value = ''; });
-        nuevo.querySelectorAll('.sp-x').forEach(function (x) { x.click(); }); elegido = { usuario: 0, correo: '' }; nuevo.dataset.profesor = ''; nuevo.hidden = true;
-      }).catch(function () { msg.textContent = 'No se pudo guardar.'; });
+    msg.textContent = '';
+    crear({ nombre: libre.querySelector('input').value, correo: elegido.correo }).then(function (dd) { chip(dd, destino); cerrarNuevo(); })
+      .catch(function (er) { msg.textContent = er.message; });
   });
 
   document.getElementById('form-oficio').addEventListener('submit', function (e) {
