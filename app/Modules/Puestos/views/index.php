@@ -75,6 +75,7 @@ $csrf = e(Auth::csrfToken());
             <label>Desde
               <input type="date" name="fecha_inicio" value="<?= e(date('Y-m-d')) ?>" required>
             </label>
+            <div class="relevo-previa" data-depto="<?= $did ?>" data-url="<?= e(url($base . '/previa')) ?>" hidden></div>
             <small class="texto-secundario">En titular, jefatura, coordinación, encargo y secretaría hay una sola persona a la vez: la anterior termina el día anterior.</small>
             <button class="btn btn-primario" type="submit">Guardar</button>
           </form>
@@ -84,3 +85,31 @@ $csrf = e(Auth::csrfToken());
   <?php endforeach; ?>
   </tbody>
 </table>
+<script>
+// Vista previa del relevo: al elegir un puesto de una sola persona se muestra quién sale y qué deja pendiente.
+document.querySelectorAll('.relevo-previa').forEach(function (caja) {
+  var form = caja.closest('form'), select = form.querySelector('select[name=cargo]');
+  function limpio(t) { var s = document.createElement('span'); s.textContent = t; return s.innerHTML; }
+  function pintar() {
+    fetch(caja.dataset.url + '?departamento_id=' + encodeURIComponent(caja.dataset.depto) + '&cargo=' + encodeURIComponent(select.value), {credentials: 'same-origin'})
+      .then(function (r) { return r.json(); }).then(function (d) {
+        var h = '';
+        (d.salen || []).forEach(function (p) {
+          h += '<p><strong>' + limpio(p.nombre) + '</strong> deja el puesto y pierde sus accesos de la dependencia ese día.</p>';
+          var lista = d.pendientes[p.id] || [];
+          lista.forEach(function (x) {
+            if (x.mover) {
+              h += '<label><input type="checkbox" name="traspasar[]" value="' + limpio(x.clave) + '"' + (x.n > 0 ? ' checked' : ' disabled') + '> Pasar al nuevo titular: ' + limpio(x.etiqueta) + ' (' + x.n + ')</label>';
+            } else if (x.n > 0) {
+              h += '<p class="texto-secundario">' + limpio(x.etiqueta) + ': ' + x.n + '.</p>';
+            }
+          });
+        });
+        caja.innerHTML = h; caja.hidden = !h;
+      }).catch(function () { caja.hidden = true; });
+  }
+  select.addEventListener('change', pintar);
+  var det = form.closest('details');
+  if (det) { det.addEventListener('toggle', function () { if (det.open) { pintar(); } }); } else { pintar(); }
+});
+</script>

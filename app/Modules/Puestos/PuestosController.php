@@ -71,6 +71,29 @@ final class PuestosController extends Controller
         BuscadorPersonas::responder();
     }
 
+    /** Vista previa del relevo: quién sale y qué deja pendiente a su nombre en la dependencia. */
+    public function previa(): never
+    {
+        $depto = (int) ($_GET['departamento_id'] ?? 0);
+        $cargo = (string) ($_GET['cargo'] ?? '');
+        $salen = [];
+        $pendientes = [];
+        if ($depto > 0 && in_array($cargo, self::UNICOS, true)) {
+            $salen = Database::todas(
+                "SELECT r.usuario_id AS id, u.nombre FROM departamento_responsables r JOIN usuarios u ON u.id = r.usuario_id
+                  WHERE r.departamento_id = ? AND r.cargo = ? AND r.activo = 1 AND r.fecha_inicio <= CURDATE() AND (r.fecha_fin IS NULL OR r.fecha_fin >= CURDATE())",
+                [$depto, $cargo]
+            );
+            foreach ($salen as $s) {
+                $pendientes[(int) $s['id']] = Relevo::pendientes($depto, (int) $s['id']);
+            }
+        }
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode(['salen' => $salen, 'pendientes' => $pendientes], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     public function asignar(): void
     {
         $depto = (int) $this->post('departamento_id');
@@ -96,7 +119,18 @@ final class PuestosController extends Controller
                 redirigir('ajustes/puestos');
             }
             $cerrados = 0;
+            $traspaso = [];
             if (in_array($cargo, self::UNICOS, true)) {
+                $salen = Database::todas(
+                    'SELECT DISTINCT usuario_id FROM departamento_responsables WHERE departamento_id = ? AND cargo = ? AND activo = 1 AND usuario_id <> ?',
+                    [$depto, $cargo, $usuario]
+                );
+                $claves = array_values(array_intersect(array_keys(Relevo::FUENTES), array_map('strval', (array) ($_POST['traspasar'] ?? []))));
+                foreach ($salen as $s) {
+                    foreach (Relevo::traspasar($depto, (int) $s['usuario_id'], $usuario, $claves) as $k => $n) {
+                        $traspaso[$k] = ($traspaso[$k] ?? 0) + $n;
+                    }
+                }
                 $cierre = $pdo->prepare(
                     'UPDATE departamento_responsables SET activo = 0, fecha_fin = GREATEST(fecha_inicio, DATE_SUB(?, INTERVAL 1 DAY))
                       WHERE departamento_id = ? AND cargo = ? AND activo = 1 AND usuario_id <> ?'
@@ -114,7 +148,7 @@ final class PuestosController extends Controller
             flash('error', 'No fue posible guardar el puesto. Revisa que no esté ya registrado con esa fecha.');
             redirigir('ajustes/puestos');
         }
-        Audit::record('puestos::asignar', 'correcto', "Dependencia $depto, cuenta $usuario, puesto $cargo desde $inicio" . ($cerrados ? ', relevo' : ''));
+        Audit::record('puestos::asignar', 'correcto', "Dependencia $depto, cuenta $usuario, puesto $cargo desde $inicio" . ($cerrados ? ', relevo' : '') . ($traspaso ? ', traspaso ' . json_encode($traspaso) : ''));
         flash('exito', $persona['nombre'] . ' queda como ' . mb_strtolower(self::CARGOS[$cargo]) . ' de ' . $nombreDepto . '.' . ($cerrados ? ' Se cerró el nombramiento anterior y se conserva su historial.' : ''));
         redirigir('ajustes/puestos');
     }

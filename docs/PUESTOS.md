@@ -4,7 +4,7 @@
 coordinación) es un nombramiento con fechas que la persona ocupa; cuando cambia el ocupante no cambian las cuentas.
 La cuenta genérica `xxx@uaemex.mx` de una coordinación es el **correo del puesto** (contacto), no una cuenta para iniciar sesión.
 
-Plan completo y decisiones: ver las cinco etapas más abajo. Hoy están hechas las **etapas 1, 2 y 3**.
+Plan completo y decisiones: ver las cinco etapas más abajo. Hoy están hechas las **etapas 1 a 4**.
 
 ## Etapa 1: registro de puestos (migración 084)
 
@@ -53,9 +53,19 @@ alta, un relevo o un término surten efecto de inmediato y no hay que volver a i
 - Para que la Subdirección pase a la cuenta personal: registrar el puesto de titular de la Subdirección Académica en
   `/ajustes/puestos` y poner su correo del puesto; el relevo es inmediato.
 
+## Etapa 4: relevo con vista previa
+
+- En «Asignar o relevar» de `/ajustes/puestos`, al elegir un puesto de una sola persona aparece quién sale (pierde los accesos de la
+  dependencia ese día) y lo que deja a su nombre.
+- Se pueden pasar a quien entra, marcándolo: las **constancias en espera de su firma** (cambia el firmante) y las **carpetas y documentos
+  de Ingesta** que ingresó para la dependencia con alcance «departamento». Lo ya firmado, cerrado o de alcance propio conserva a su autor.
+- Los accesos por persona que concedió para la dependencia solo se informan: siguen vigentes hasta su fecha y se revocan desde
+  Concesiones si hace falta.
+- Código: `app/Modules/Puestos/Relevo.php` (una fuente por tipo de pendiente; para sumar otra se agrega en `pendientes()` y `traspasar()`),
+  `GET /ajustes/puestos/previa` y el campo `traspasar[]` de `POST /ajustes/puestos/asignar`. Todo queda en la auditoría (`puestos::asignar`).
+- Los trámites de Tickets, Solicitudes, Reuniones y Encuestas no se mueven: se atienden por dependencia y quien entra los ve con su puesto.
+
 ## Etapas siguientes
-4. Relevo con vista previa y reasignación de lo pendiente (trámites tomados, constancias por firmar, reuniones, encuestas y
-   grupos creados para la dependencia). Quien deja el puesto pierde el acceso ese día.
 5. Retiro de cuentas genéricas: se asigna el puesto a la cuenta personal, se mueve la ficha de profesor, se emite de nuevo la
    llave de la API y, tras dos semanas de convivencia, se desactiva el acceso genérico sin borrar su historial. El correo
    genérico no se agrega como correo personal de nadie.

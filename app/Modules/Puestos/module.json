@@ -17,6 +17,7 @@
   "rutas": {
     "GET /ajustes/puestos": ["App\\Modules\\Puestos\\PuestosController", "index"],
     "GET /ajustes/puestos/personas": ["App\\Modules\\Puestos\\PuestosController", "personas"],
+    "GET /ajustes/puestos/previa": ["App\\Modules\\Puestos\\PuestosController", "previa"],
     "POST /ajustes/puestos/asignar": ["App\\Modules\\Puestos\\PuestosController", "asignar"],
     "POST /ajustes/puestos/{id}/terminar": ["App\\Modules\\Puestos\\PuestosController", "terminar"],
     "POST /ajustes/puestos/correo/{id}": ["App\\Modules\\Puestos\\PuestosController", "correo"]
