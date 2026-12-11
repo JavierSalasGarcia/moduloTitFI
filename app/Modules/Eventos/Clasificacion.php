@@ -292,7 +292,10 @@ final class Clasificacion
                 "SELECT u.id FROM usuarios u LEFT JOIN departamentos d ON d.id = u.departamento_id
                   WHERE u.activo = 1 AND (u.rol = 'coordinador' OR (u.rol = 'titular' AND d.nombre LIKE 'Coordinaci%'))
                  UNION SELECT r.usuario_id FROM usuario_roles r JOIN departamentos d ON d.id = r.departamento_id JOIN usuarios u ON u.id = r.usuario_id
-                  WHERE u.activo = 1 AND (r.rol = 'coordinador' OR (r.rol = 'titular' AND d.nombre LIKE 'Coordinaci%'))"
+                  WHERE u.activo = 1 AND (r.rol = 'coordinador' OR (r.rol = 'titular' AND d.nombre LIKE 'Coordinaci%'))
+                 UNION SELECT p.usuario_id FROM departamento_responsables p JOIN departamentos d ON d.id = p.departamento_id JOIN usuarios u ON u.id = p.usuario_id
+                  WHERE u.activo = 1 AND p.activo = 1 AND p.cargo <> 'asistente' AND d.nombre LIKE 'Coordinaci%'
+                    AND p.fecha_inicio <= CURDATE() AND (p.fecha_fin IS NULL OR p.fecha_fin >= CURDATE())"
             ) as $r) {
                 $ids[] = (int) $r['id'];
             }

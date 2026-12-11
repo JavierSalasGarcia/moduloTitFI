@@ -10,8 +10,9 @@ $csrf = e(Auth::csrfToken());
   es solo de contacto: no sirve para iniciar sesión.
 </p>
 <p class="texto-secundario">
-  Por ahora este registro define quién aparece como titular en firmas y documentos. Los permisos siguen viniendo de la cuenta
-  (Usuarios) mientras se completa el cambio.
+  El puesto vigente define los accesos de la persona: quien es titular de una dependencia entra con los accesos de titular de esa
+  dependencia, y un asistente con los de personal operativo. El nombramiento sustituye el rol de titular u operativo que la
+  cuenta tuviera en otra dependencia, pero conserva el de profesor. Al relevar o terminar, el cambio es inmediato.
 </p>
 
 <table class="tabla" data-no-tools>

@@ -4,7 +4,7 @@
 coordinación) es un nombramiento con fechas que la persona ocupa; cuando cambia el ocupante no cambian las cuentas.
 La cuenta genérica `xxx@uaemex.mx` de una coordinación es el **correo del puesto** (contacto), no una cuenta para iniciar sesión.
 
-Plan completo y decisiones: ver las cinco etapas más abajo. Hoy está hecha la **etapa 1**.
+Plan completo y decisiones: ver las cinco etapas más abajo. Hoy están hechas las **etapas 1 y 2**.
 
 ## Etapa 1: registro de puestos (migración 084)
 
@@ -16,14 +16,30 @@ Plan completo y decisiones: ver las cinco etapas más abajo. Hoy está hecha la 
   anterior termina el día anterior y se conserva. Puede haber varios asistentes.
 - Cada cambio queda en la auditoría (`puestos::asignar`, `puestos::terminar`, `puestos::correo`).
 - La pantalla muestra también quién está marcado «Titular» o «Asistente» en Usuarios, para ver qué falta registrar.
-- Efecto actual: `Autoridades` y `Firmantes` ya prefieren este registro sobre la marca de la cuenta. **Aún no concede permisos**:
-  estos siguen viniendo de `usuarios.rol`, `departamento_id` y `usuario_roles`.
+- `Autoridades` y `Firmantes` prefieren este registro sobre la marca de la cuenta.
+
+## Etapa 2: permisos desde el puesto
+
+`App\Core\Puestos::aplicar()` se ejecuta dentro de `AccessControl::user()`, que recarga la cuenta en cada petición; por eso un
+alta, un relevo o un término surten efecto de inmediato y no hay que volver a iniciar sesión.
+
+- Quien tiene un puesto vigente (titular, jefatura, coordinación, encargo, secretaría) recibe el rol `titular` de esa dependencia;
+  el asistente, `operativo`. Con varios puestos, el primero (titular antes que asistente) es el principal y los demás pasan a
+  roles adicionales, que ya reconocen `Auth::tieneRol()`, `Auth::departamentoIds()` y el menú.
+- Cuentas de profesor, operativo o titular: el puesto sustituye su rol y dependencia principales. El rol de profesor se conserva
+  como adicional. Se pierde el acceso de personal de otra dependencia que la cuenta tuviera por la marca de Usuarios: hay que
+  registrar ese puesto si debe conservarse.
+- Administración, coordinación de posgrado, bibliotecario y otros roles no se reemplazan: reciben el puesto como rol adicional.
+  Alumnado y egresados no se tocan.
+- También consultan el registro: quién puede conceder accesos (`Acceso::puedeConceder`, `dependenciasQueConcede`), el correo del
+  personal de Titulación y Posgrado (`RevisionRepository::correosPersonal`) y quién recibe todos los avisos de Coordinaciones
+  (`Clasificacion::recibenTodo`).
+- Pendiente de afinar: las bandejas que solo miran `Auth::departamentoId()` (la dependencia principal) no cubren a una persona con
+  varios puestos en dependencias distintas; sigue valiendo el puesto principal. Los correos al personal de una dependencia siguen
+  incluyendo también a las cuentas marcadas en Usuarios hasta la etapa 5.
 
 ## Etapas siguientes
 
-2. Permisos calculados desde el puesto vigente (`Auth::departamentoIds()` en lugar de solo `departamento_id`) en Tickets,
-   Solicitudes, Oficios, Titulación, Posgrado, Seguimiento, Alumnos, Comisiones, Grupos de firma, Inicio, Directorio, Funciones,
-   Archivo documental y Eventos; destinatarios de avisos.
 3. Subdirector, Director y gestores salen solo del registro (hoy `SubdireccionFirma::esSubdirector` compara el correo y
    `app/config.php` trae correos escritos a mano). Cada firma guarda persona y cargo.
 4. Relevo con vista previa y reasignación de lo pendiente (trámites tomados, constancias por firmar, reuniones, encuestas y

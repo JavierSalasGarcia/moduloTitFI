@@ -77,6 +77,9 @@ final class Acceso
             if ($u['rol'] === Roles::TITULAR && (int) $u['departamento_id'] === $departamentoId) {
                 return true;
             }
+            if (in_array($departamentoId, Puestos::dependenciasATitular($otorgadoPor), true)) {
+                return true;
+            }
             return (bool) Database::valor(
                 'SELECT 1 FROM usuario_roles WHERE usuario_id = ? AND rol = ? AND departamento_id = ? LIMIT 1',
                 [$otorgadoPor, Roles::TITULAR, $departamentoId]
@@ -244,6 +247,7 @@ final class Acceso
             }
         } catch (\Throwable) {
         }
+        $ids = array_merge($ids, Puestos::dependenciasATitular($usuarioId));
         return array_values(array_unique($ids));
     }
 

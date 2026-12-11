@@ -88,6 +88,7 @@ final class AccessControl
             $u['huella']=substr(hash('sha256','sesion|'.$u['password_hash']),0,16);
             unset($u['password_hash'],$u['totp_secret']);
             [$u['roles_extra'],$u['programas_profesor']]=self::rolesAdicionales($id);
+            $u=Puestos::aplicar($u);   // el puesto vigente define rol y dependencia (docs/PUESTOS.md)
         }
         return $u;
     }

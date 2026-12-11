@@ -236,6 +236,9 @@ final class RevisionRepository
             ) as $u) {
                 $out[strtolower($u['email'])] = $u['nombre'];
             }
+            foreach (\App\Core\Puestos::cuentasDe(array_values($departamentos)) as $c) {
+                $out[strtolower($c['email'])] = $c['nombre'];
+            }
         }
         foreach ($gestores as $g) {
             $out[strtolower((string) $g)] ??= 'Titulación';
