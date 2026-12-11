@@ -110,9 +110,10 @@ final class OficiosSub
 
     /**
      * @param array<int,int> $destinatarioIds
+     * @param ?array{semestres:array,programas:array} $alumnos dirigir también al alumnado (filtros de semestre y programa; vacío = todos), o null
      * @return int id del oficio
      */
-    public static function guardar(?int $id, string $asunto, string $cuerpoHtml, array $destinatarioIds): int
+    public static function guardar(?int $id, string $asunto, string $cuerpoHtml, array $destinatarioIds, ?array $alumnos = null): int
     {
         $asunto = mb_substr(trim(preg_replace('/\s+/u', ' ', $asunto) ?? ''), 0, 250);
         if ($asunto === '') {
@@ -123,6 +124,9 @@ final class OficiosSub
             throw new RuntimeException('Escribe el contenido del oficio.');
         }
         $dest = Destinatarios::instantaneas($destinatarioIds);
+        if ($alumnos !== null) {
+            $dest[] = Destinatarios::grupoAlumnos((array) ($alumnos['semestres'] ?? []), (array) ($alumnos['programas'] ?? []));
+        }
         if (!$dest) {
             throw new RuntimeException('Elige al menos un destinatario.');
         }

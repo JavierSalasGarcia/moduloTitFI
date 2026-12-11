@@ -27,6 +27,8 @@ return [
         'POST /oficios/subdireccion'                         => [SubdireccionController::class, 'crear'],
         'GET /oficios/subdireccion/destinatarios'            => [SubdireccionController::class, 'buscarDestinatarios'],
         'POST /oficios/subdireccion/destinatarios'           => [SubdireccionController::class, 'crearDestinatario'],
+        'GET /oficios/subdireccion/personas'                 => [SubdireccionController::class, 'personas'],
+        'GET /oficios/subdireccion/destinatarios/sugerencia/{usuario}' => [SubdireccionController::class, 'sugerenciaDestinatario'],
         'GET /oficios/subdireccion/configuracion'            => [SubdireccionController::class, 'configuracion'],
         'POST /oficios/subdireccion/configuracion'           => [SubdireccionController::class, 'guardarConfiguracion'],
         'POST /oficios/subdireccion/configuracion/certificado/{id}/quitar' => [SubdireccionController::class, 'quitarCertificado'],

@@ -4,7 +4,9 @@ declare(strict_types=1);
 namespace App\Modules\Oficios\Services;
 
 use App\Core\Auth;
+use App\Core\Cifrado;
 use App\Core\Database;
+use App\Core\Identidad;
 use App\Core\Profesores;
 use RuntimeException;
 
@@ -68,8 +70,36 @@ final class Destinatarios
         };
     }
 
-    /** Crea (o reutiliza si ya existe) un destinatario. @return array{id:int,nombre:string,cargo:string,dependencia:string} */
-    public static function crear(string $nombre, string $cargo, string $dependencia, ?int $profesorId = null, ?int $usuarioId = null): array
+    /** Índice ciego del correo (nunca se guarda en claro en los destinos): «i:» con llave de cifrado y «h:» sin ella. */
+    public static function huellaCorreo(string $correo): string
+    {
+        $c = Identidad::normalizar($correo);
+        return Cifrado::disponible() ? 'i:' . Cifrado::indiceCiego($c, 'ofs_destinatarios.correo') : 'h:' . hash('sha256', 'trazafi-oficios|' . $c);
+    }
+
+    /** Todas las formas de huella (con y sin llave) de unos correos, para buscar. @return string[] */
+    private static function huellas(array $correos): array
+    {
+        $r = [];
+        foreach ($correos as $c) {
+            $c = Identidad::normalizar((string) $c);
+            if ($c !== '') {
+                $r[] = 'h:' . hash('sha256', 'trazafi-oficios|' . $c);
+                if (Cifrado::disponible()) {
+                    $r[] = 'i:' . Cifrado::indiceCiego($c, 'ofs_destinatarios.correo');
+                }
+            }
+        }
+        return array_values(array_unique($r));
+    }
+
+    /**
+     * Crea (o reutiliza si ya existe) un destinatario. Si se da el correo se enlaza a la cuenta o al registro del directorio que lo tenga
+     * (solo por correo, nunca por nombre); si nadie lo tiene todavía queda anotado por su correo, cifrado, y el oficio le aparecerá cuando
+     * se registre y verifique ese correo.
+     * @return array{id:int,nombre:string,cargo:string,dependencia:string}
+     */
+    public static function crear(string $nombre, string $cargo, string $dependencia, ?int $profesorId = null, ?int $usuarioId = null, ?string $correo = null): array
     {
         $nombre = self::limpio($nombre, 160);
         $cargo = self::limpio($cargo, 255);
@@ -77,16 +107,110 @@ final class Destinatarios
         if (mb_strlen($nombre) < 3) {
             throw new RuntimeException('Escribe el nombre del destinatario (con su grado, por ejemplo «Dra. Ana López»).');
         }
+        $cifrado = null;
+        $huella = null;
+        $correo = $correo !== null ? Identidad::normalizar($correo) : '';
+        if ($correo !== '') {
+            if (!filter_var($correo, FILTER_VALIDATE_EMAIL) || strlen($correo) > 190) {
+                throw new RuntimeException('El correo del destinatario no es válido.');
+            }
+            $yo = Identidad::resolver($correo);
+            $usuarioId ??= $yo['usuario_id'];
+            $profesorId ??= $yo['profesor_id'];
+            if (!$usuarioId) {
+                $cifrado = Cifrado::cifrar($correo, 'ofs_destinatarios.correo_cifrado');
+                $huella = self::huellaCorreo($correo);
+            }
+        }
+        if ($usuarioId !== null && !Database::valor('SELECT id FROM usuarios WHERE id = ? AND activo = 1', [$usuarioId])) {
+            $usuarioId = null;
+        }
         if ($profesorId !== null && !Database::valor('SELECT id FROM profesores WHERE id = ?', [$profesorId])) {
             $profesorId = null;
         }
         $id = Database::valor('SELECT id FROM ofs_destinatarios WHERE nombre = ? AND cargo = ? AND dependencia = ?', [$nombre, $cargo, $dependencia]);
         if ($id) {
-            Database::ejecutar('UPDATE ofs_destinatarios SET activo = 1, profesor_id = COALESCE(profesor_id, ?), usuario_id = COALESCE(usuario_id, ?) WHERE id = ?', [$profesorId, $usuarioId, (int) $id]);
+            Database::ejecutar(
+                'UPDATE ofs_destinatarios SET activo = 1, profesor_id = COALESCE(profesor_id, ?), usuario_id = COALESCE(usuario_id, ?), correo_cifrado = COALESCE(correo_cifrado, ?), correo_huella = COALESCE(correo_huella, ?) WHERE id = ?',
+                [$profesorId, $usuarioId, $cifrado, $huella, (int) $id]
+            );
         } else {
-            $id = Database::ejecutar('INSERT INTO ofs_destinatarios (nombre, cargo, dependencia, profesor_id, usuario_id, creado_por) VALUES (?, ?, ?, ?, ?, ?)', [$nombre, $cargo, $dependencia, $profesorId, $usuarioId, OficiosSub::actorId() ?: null]);
+            $id = Database::ejecutar(
+                'INSERT INTO ofs_destinatarios (nombre, cargo, dependencia, profesor_id, usuario_id, correo_cifrado, correo_huella, creado_por) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                [$nombre, $cargo, $dependencia, $profesorId, $usuarioId, $cifrado, $huella, OficiosSub::actorId() ?: null]
+            );
         }
         return ['id' => (int) $id, 'nombre' => $nombre, 'cargo' => $cargo, 'dependencia' => $dependencia];
+    }
+
+    /** Datos para precargar el formulario de «destinatario nuevo» al elegir una cuenta: nombre con grado y cargo probable. */
+    public static function sugerencia(int $usuarioId): ?array
+    {
+        $u = Database::una('SELECT id, nombre, email, rol FROM usuarios WHERE id = ? AND activo = 1', [$usuarioId]);
+        if (!$u) {
+            return null;
+        }
+        $nombre = (string) $u['nombre'];
+        $cargo = '';
+        $dep = '';
+        $profesorId = null;
+        try {
+            $f = Database::una('SELECT id, grado, nombre, apellido1, apellido2, genero FROM profesores WHERE usuario_id = ?', [$usuarioId]);
+            if ($f) {
+                $profesorId = (int) $f['id'];
+                $nombre = trim(self::titulo((string) $f['grado'], (string) $f['genero']) . ' ' . Profesores::nombreCompleto($f));
+                $cargo = ($f['genero'] === 'femenino' ? 'Profesora' : 'Profesor') . ' de la Facultad de Ingeniería';
+            } elseif ($u['rol'] === 'alumno') {
+                $cargo = 'Alumno(a) de la Facultad de Ingeniería';
+            }
+        } catch (\Throwable) {
+        }
+        return ['nombre' => $nombre, 'cargo' => $cargo, 'dependencia' => $dep, 'profesor_id' => $profesorId];
+    }
+
+    // ------------------------------------------------------------------ alumnos por semestre y programa
+
+    public const SEMESTRE_MAX = 10;
+
+    /** Programas que se pueden elegir. @return array<int,array{id:int,siglas:string,nombre:string,nivel:string}> */
+    public static function programas(): array
+    {
+        return Database::todas('SELECT id, siglas, nombre, nivel FROM programas ORDER BY (nivel = \'licenciatura\') DESC, siglas');
+    }
+
+    /**
+     * Destinatario «alumnado» con filtros: sin semestres = todos; sin programas = todos. Queda como un destinatario más del oficio
+     * (se imprime como «ALUMNAS Y ALUMNOS…» con los semestres y programas en el cargo y la dependencia).
+     * @param array<int,int|string> $semestres @param array<int,int|string> $programas
+     * @return array<string,mixed>
+     */
+    public static function grupoAlumnos(array $semestres, array $programas): array
+    {
+        $sem = array_values(array_unique(array_filter(array_map('intval', $semestres), static fn($s) => $s >= 1 && $s <= self::SEMESTRE_MAX)));
+        sort($sem);
+        $validos = array_column(self::programas(), null, 'id');
+        $prog = array_values(array_unique(array_filter(array_map('intval', $programas), static fn($p) => isset($validos[$p]))));
+        sort($prog);
+        if (!$sem) {
+            $cargo = 'Todos los semestres';
+        } else {
+            $e = array_map(static fn($s) => $s . '.º', $sem);
+            $cargo = (count($e) > 1 ? implode(', ', array_slice($e, 0, -1)) . ' y ' . end($e) : $e[0]) . ' semestre' . (count($e) > 1 ? 's' : '');
+        }
+        $dep = $prog ? implode(', ', array_map(static fn($p) => $validos[$p]['siglas'], $prog)) : 'Facultad de Ingeniería';
+        return ['nombre' => 'Alumnas y alumnos de la Facultad de Ingeniería', 'cargo' => $cargo, 'dependencia' => $dep, 'tipo' => 'grupo', 'grupo' => 'alumnos',
+            'semestres' => $sem, 'programas' => $prog, 'usuario_id' => null, 'profesor_id' => null];
+    }
+
+    /** Filtros de alumnado de una copia guardada (para volver a mostrarlos al editar), o null. */
+    public static function alumnosDe(array $copia): ?array
+    {
+        foreach ($copia as $d) {
+            if (($d['grupo'] ?? '') === 'alumnos') {
+                return ['semestres' => array_map('intval', (array) ($d['semestres'] ?? [])), 'programas' => array_map('intval', (array) ($d['programas'] ?? []))];
+            }
+        }
+        return null;
     }
 
     /**
@@ -100,14 +224,14 @@ final class Destinatarios
         if (!$ids) {
             return [];
         }
-        $filas = Database::todas('SELECT id, nombre, cargo, dependencia, tipo, grupo, usuario_id, profesor_id FROM ofs_destinatarios WHERE id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', $ids);
+        $filas = Database::todas('SELECT id, nombre, cargo, dependencia, tipo, grupo, usuario_id, profesor_id, correo_huella FROM ofs_destinatarios WHERE id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', $ids);
         $porId = array_column($filas, null, 'id');
         $r = [];
         foreach ($ids as $id) {
             if (isset($porId[$id])) {
                 $x = $porId[$id];
                 $r[] = ['nombre' => $x['nombre'], 'cargo' => $x['cargo'], 'dependencia' => $x['dependencia'], 'tipo' => $x['tipo'], 'grupo' => $x['grupo'],
-                    'usuario_id' => $x['usuario_id'] !== null ? (int) $x['usuario_id'] : null, 'profesor_id' => $x['profesor_id'] !== null ? (int) $x['profesor_id'] : null];
+                    'usuario_id' => $x['usuario_id'] !== null ? (int) $x['usuario_id'] : null, 'profesor_id' => $x['profesor_id'] !== null ? (int) $x['profesor_id'] : null, 'correo_huella' => $x['correo_huella']];
             }
         }
         return $r;
@@ -118,6 +242,9 @@ final class Destinatarios
     {
         $r = [];
         foreach ($copia as $d) {
+            if (($d['grupo'] ?? '') === 'alumnos') {
+                continue;       // el alumnado se edita con sus propios filtros
+            }
             $id = Database::valor('SELECT id FROM ofs_destinatarios WHERE nombre = ? AND cargo = ? AND dependencia = ?', [$d['nombre'], $d['cargo'] ?? '', $d['dependencia'] ?? '']);
             $r[] = ['id' => $id ? (int) $id : 0, 'nombre' => $d['nombre'], 'cargo' => $d['cargo'] ?? '', 'dependencia' => $d['dependencia'] ?? ''];
         }
@@ -134,6 +261,15 @@ final class Destinatarios
             Database::ejecutar('INSERT IGNORE INTO ofs_oficio_destinos (oficio_id, tipo, ref) VALUES (?, ?, ?)', [$oficioId, $tipo, (string) $ref]);
         };
         foreach ($copia as $d) {
+            if (($d['grupo'] ?? '') === 'alumnos') {
+                // Una clave por combinación semestre × programa (0 = cualquiera): así el oficio se resuelve con una búsqueda por claves.
+                foreach (($d['semestres'] ?: [0]) as $sem) {
+                    foreach (($d['programas'] ?: [0]) as $prog) {
+                        $poner('grupo', 'alumnos:' . (int) $sem . ':' . (int) $prog);
+                    }
+                }
+                continue;
+            }
             if (($d['tipo'] ?? 'persona') === 'grupo' && !empty($d['grupo'])) {
                 $poner('grupo', $d['grupo']);
                 continue;
@@ -154,6 +290,9 @@ final class Destinatarios
             if ($prof) {
                 $poner('profesor', $prof);
             }
+            if (!$usuario && !empty($d['correo_huella'])) {
+                $poner('correo', $d['correo_huella']);       // aún sin cuenta: le aparece cuando verifique ese correo
+            }
         }
     }
 
@@ -172,6 +311,18 @@ final class Destinatarios
             }
             foreach (Database::todas('SELECT DISTINCT programa_id FROM programa_profesores WHERE usuario_id = ? AND activo = 1 AND (fecha_fin IS NULL OR fecha_fin >= CURDATE())', [$uid]) as $r) {
                 $g[] = 'programa:' . (int) $r['programa_id'];
+            }
+            if (Auth::tieneRol('alumno')) {
+                $pref = \App\Modules\Eventos\Clasificacion::preferencias($uid);
+                $sems = [0];
+                if ($pref['semestre'] !== null && $pref['vigente']) {
+                    $sems[] = (int) $pref['semestre'];       // semestre declarado este periodo; sin declarar solo ve lo dirigido a todos
+                }
+                foreach ($sems as $sem) {
+                    foreach ([0, ...Auth::programaIds()] as $prog) {
+                        $g[] = 'alumnos:' . $sem . ':' . (int) $prog;
+                    }
+                }
             }
         } catch (\Throwable) {
         }
@@ -193,6 +344,16 @@ final class Destinatarios
         if ($grupos) {
             $sql .= " OR (d.tipo = 'grupo' AND d.ref IN (" . implode(',', array_fill(0, count($grupos), '?')) . '))';
             array_push($p, ...$grupos);
+        }
+        try {
+            if ($uid && Identidad::verificado($uid)) {       // por correo solo con correo verificado
+                $h = self::huellas(Identidad::correosDeUsuario($uid));
+                if ($h) {
+                    $sql .= " OR (d.tipo = 'correo' AND d.ref IN (" . implode(',', array_fill(0, count($h), '?')) . '))';
+                    array_push($p, ...$h);
+                }
+            }
+        } catch (\Throwable) {
         }
         return ['(' . $sql . ')', $p];
     }

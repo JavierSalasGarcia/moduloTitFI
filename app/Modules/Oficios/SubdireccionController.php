@@ -90,14 +90,14 @@ final class SubdireccionController extends Controller
     public function nuevo(): void
     {
         $this->redactar();
-        $this->vista('sub_form', ['titulo' => 'Nuevo oficio', 'o' => null, 'dest' => []]);
+        $this->vista('sub_form', ['titulo' => 'Nuevo oficio', 'o' => null, 'dest' => [], 'alumnos' => null, 'programas' => Destinatarios::programas()]);
     }
 
     public function crear(): void
     {
         $this->redactar();
         try {
-            $id = OficiosSub::guardar(null, $this->post('asunto'), (string) ($_POST['cuerpo_html'] ?? ''), (array) ($_POST['destinatarios'] ?? []));
+            $id = OficiosSub::guardar(null, $this->post('asunto'), (string) ($_POST['cuerpo_html'] ?? ''), (array) ($_POST['destinatarios'] ?? []), $this->alumnosPost());
         } catch (RuntimeException $e) {
             flash('error', $e->getMessage());
             redirigir('oficios/subdireccion/nuevo');
@@ -115,7 +115,8 @@ final class SubdireccionController extends Controller
             flash('error', 'Este oficio ya no se puede modificar.');
             redirigir('oficios/subdireccion/' . $o['id']);
         }
-        $this->vista('sub_form', ['titulo' => 'Editar oficio', 'o' => $o, 'dest' => Destinatarios::idsDe($o['dest'])]);
+        $this->vista('sub_form', ['titulo' => 'Editar oficio', 'o' => $o, 'dest' => Destinatarios::idsDe($o['dest']), 'alumnos' => Destinatarios::alumnosDe($o['dest']),
+            'programas' => Destinatarios::programas()]);
     }
 
     public function actualizar(string $id): void
@@ -123,7 +124,7 @@ final class SubdireccionController extends Controller
         $this->redactar();
         $o = $this->oficio($id);
         try {
-            OficiosSub::guardar((int) $o['id'], $this->post('asunto'), (string) ($_POST['cuerpo_html'] ?? ''), (array) ($_POST['destinatarios'] ?? []));
+            OficiosSub::guardar((int) $o['id'], $this->post('asunto'), (string) ($_POST['cuerpo_html'] ?? ''), (array) ($_POST['destinatarios'] ?? []), $this->alumnosPost());
         } catch (RuntimeException $e) {
             flash('error', $e->getMessage());
             redirigir('oficios/subdireccion/' . $o['id'] . '/editar');
@@ -200,11 +201,40 @@ final class SubdireccionController extends Controller
         $this->json(['destinatarios' => Destinatarios::buscar((string) ($_GET['q'] ?? ''))]);
     }
 
+    /** Buscador del SelectorPersonas: cuentas activas (también alumnado) por nombre o correo. */
+    public function personas(): void
+    {
+        $this->redactar();
+        if (AccessControl::limited('ofs_personas:' . (int) Auth::id(), 120, 300)) {
+            $this->json(['personas' => []], 429);
+        }
+        \App\Core\BuscadorPersonas::responder([], true);
+    }
+
+    /** Nombre con grado y cargo probable de una cuenta elegida en el SelectorPersonas. */
+    public function sugerenciaDestinatario(string $usuario): void
+    {
+        $this->redactar();
+        $s = ctype_digit($usuario) ? Destinatarios::sugerencia((int) $usuario) : null;
+        $this->json(['ok' => $s !== null] + ($s ?? []));
+    }
+
+    /** Filtros del alumnado en el formulario: null si no se marcó «dirigir al alumnado». */
+    private function alumnosPost(): ?array
+    {
+        if (($_POST['alumnos_activo'] ?? '') !== '1') {
+            return null;
+        }
+        return ['semestres' => (array) ($_POST['alumnos_sem'] ?? []), 'programas' => (array) ($_POST['alumnos_prog'] ?? [])];
+    }
+
     public function crearDestinatario(): void
     {
         $this->redactar();
         try {
-            $this->json(['ok' => true, 'destinatario' => Destinatarios::crear($this->post('nombre'), $this->post('cargo'), $this->post('dependencia'), ctype_digit($this->post('profesor_id')) && $this->post('profesor_id') !== '' ? (int) $this->post('profesor_id') : null)]);
+            $usuario = ctype_digit($this->post('usuario_id')) && $this->post('usuario_id') !== '' ? (int) $this->post('usuario_id') : null;
+            $profesor = ctype_digit($this->post('profesor_id')) && $this->post('profesor_id') !== '' ? (int) $this->post('profesor_id') : null;
+            $this->json(['ok' => true, 'destinatario' => Destinatarios::crear($this->post('nombre'), $this->post('cargo'), $this->post('dependencia'), $profesor, $usuario, $this->post('correo') ?: null)]);
         } catch (RuntimeException $e) {
             $this->json(['ok' => false, 'error' => $e->getMessage()], 422);
         }

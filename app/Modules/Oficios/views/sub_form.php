@@ -1,5 +1,5 @@
 <?php
-/** @var ?array $o @var array $dest */
+/** @var ?array $o @var array $dest @var ?array $alumnos @var array $programas */
 use App\Core\Auth;
 $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion';
 ?>
@@ -31,17 +31,43 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
     <label for="dest-buscar">Destinatarios</label>
     <ul class="dest-chips" id="dest-chips" aria-live="polite" data-iniciales="<?= e(json_encode($dest, JSON_UNESCAPED_UNICODE)) ?>"></ul>
     <div class="dest-wrap">
-      <input id="dest-buscar" type="search" autocomplete="off" placeholder="Busca por nombre, cargo o dependencia…" style="width:100%">
+      <input id="dest-buscar" type="search" autocomplete="off" placeholder="Busca entre los guardados y los grupos (profesores, tiempo completo, programas…)" style="width:100%">
       <div class="dest-lista" id="dest-lista" hidden></div>
     </div>
-    <button type="button" class="btn btn-mini" id="dest-nuevo-abrir" style="margin-top:6px">+ Agregar un destinatario nuevo</button>
-    <div class="dest-nuevo" id="dest-nuevo" hidden data-url="<?= e(url('oficios/subdireccion/destinatarios')) ?>">
+    <button type="button" class="btn btn-mini" id="dest-nuevo-abrir" style="margin-top:6px">+ Agregar una persona por nombre o correo</button>
+    <div class="dest-nuevo" id="dest-nuevo" hidden data-url="<?= e(url('oficios/subdireccion/destinatarios')) ?>" data-sugerencia="<?= e(url('oficios/subdireccion/destinatarios/sugerencia/')) ?>">
+      <?php
+        $campo = 'nuevo_persona'; $url = url('oficios/subdireccion/personas'); $max = 1; $libre = 'correo'; $valor = 'id'; $id = 'dest-selector'; $seleccion = [];
+        $etiqueta = 'Persona destinataria'; $placeholder = 'Escribe el nombre o el correo…';
+        include dirname(__DIR__, 3) . '/Views/selector_personas.php';
+      ?>
+      <p class="texto-suave" style="margin:0;font-size:13px">Si escribes un correo que aún no tiene cuenta, el oficio le aparecerá cuando se registre y verifique ese correo.</p>
       <input type="text" name="nombre" maxlength="160" placeholder="Nombre con su grado (Dra. Ana López Pérez)" aria-label="Nombre del destinatario">
       <input type="text" name="cargo" maxlength="255" placeholder="Cargo (Coordinadora de Docencia)" aria-label="Cargo">
       <input type="text" name="dependencia" maxlength="255" placeholder="Dependencia (opcional)" aria-label="Dependencia">
       <div><button type="button" class="btn btn-primario btn-mini" id="dest-nuevo-guardar">Guardar y agregar</button> <span id="dest-nuevo-msg" class="texto-suave" role="alert"></span></div>
     </div>
-    <p class="texto-suave" style="margin:6px 0 0;font-size:13px">Los destinatarios se guardan para usarlos en otros oficios.</p>
+    <p class="texto-suave" style="margin:6px 0 0;font-size:13px">Los destinatarios se guardan para usarlos en otros oficios. Cada oficio firmado aparece en «Avisos y eventos → Oficios» de sus destinatarios.</p>
+
+    <fieldset style="margin:12px 0 0;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px">
+      <legend style="font-weight:600;padding:0 6px">Alumnado</legend>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" name="alumnos_activo" value="1" id="alumnos-activo"<?= $alumnos !== null ? ' checked' : '' ?>> Dirigir también a alumnas y alumnos</label>
+      <div id="alumnos-filtros"<?= $alumnos === null ? ' hidden' : '' ?> style="margin-top:8px;display:grid;gap:8px">
+        <div><strong style="font-size:14px">Semestres</strong> <small class="texto-suave">(sin marcar = todos)</small>
+          <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px">
+            <?php for ($i = 1; $i <= \App\Modules\Oficios\Services\Destinatarios::SEMESTRE_MAX; $i++): ?>
+              <label style="font-weight:400;display:inline-flex;gap:4px;align-items:center"><input type="checkbox" name="alumnos_sem[]" value="<?= $i ?>"<?= $alumnos && in_array($i, $alumnos['semestres'], true) ? ' checked' : '' ?>> <?= $i ?>.º</label>
+            <?php endfor; ?>
+          </div></div>
+        <div><strong style="font-size:14px">Programas</strong> <small class="texto-suave">(sin marcar = todos)</small>
+          <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px">
+            <?php foreach ($programas as $pr): ?>
+              <label style="font-weight:400;display:inline-flex;gap:4px;align-items:center" title="<?= e($pr['nombre']) ?>"><input type="checkbox" name="alumnos_prog[]" value="<?= (int) $pr['id'] ?>"<?= $alumnos && in_array((int) $pr['id'], $alumnos['programas'], true) ? ' checked' : '' ?>> <?= e($pr['siglas']) ?></label>
+            <?php endforeach; ?>
+          </div></div>
+        <p class="texto-suave" style="margin:0;font-size:13px">Lo ve quien declaró ese semestre este periodo en su perfil (quien no lo declaró solo ve lo dirigido a todos los semestres). Se imprime como «Alumnas y alumnos…» en el oficio.</p>
+      </div>
+    </fieldset>
   </div>
 
   <div style="margin-bottom:14px">
@@ -66,4 +92,5 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
     <a class="btn" href="<?= e(url($o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion')) ?>">Cancelar</a>
   </div>
 </form>
+<script>document.getElementById('alumnos-activo').addEventListener('change', function () { document.getElementById('alumnos-filtros').hidden = !this.checked; });</script>
 <script src="<?= e(url('assets/js/oficios-lienzo.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/oficios-lienzo.js'))) ?>"></script>

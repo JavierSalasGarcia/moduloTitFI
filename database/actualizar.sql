@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-11 22:15)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-11 22:24)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (71 fuentes, en orden).
+-- a partir de las migraciones (72 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -3896,4 +3896,25 @@ CREATE TABLE IF NOT EXISTS ofs_trazos (
   KEY idx_ofs_trazo_oficio (oficio_id, usuario_id),
   CONSTRAINT fk_ofs_trazo_oficio FOREIGN KEY (oficio_id) REFERENCES ofs_oficios (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/087_oficios_destinos_correo_alumnos.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Oficios de la Subdirección: destinatarios por correo (aunque la persona aún no tenga cuenta) y grupos de alumnos por semestre y programa.
+--  · ofs_oficio_destinos admite tipo «correo» (ref = índice ciego del correo, nunca el correo en claro) y refs más largas.
+--  · ofs_destinatarios guarda el correo cifrado y su índice ciego (persona sin cuenta, anotada por correo).
+-- Un oficio dirigido a un correo sin cuenta le aparece cuando se registra y verifica ese correo (docs/VINCULACION_DE_CUENTAS.md).
+-- Solo estructura. Repetible.
+
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE ofs_oficio_destinos MODIFY tipo ENUM(''usuario'',''profesor'',''grupo'',''correo'') NOT NULL, MODIFY ref VARCHAR(80) NOT NULL', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ofs_oficio_destinos' AND COLUMN_NAME = 'tipo' AND COLUMN_TYPE LIKE '%correo%');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE ofs_destinatarios ADD COLUMN correo_cifrado TEXT NULL AFTER profesor_id', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ofs_destinatarios' AND COLUMN_NAME = 'correo_cifrado');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE ofs_destinatarios ADD COLUMN correo_huella VARCHAR(80) NULL AFTER correo_cifrado, ADD KEY idx_ofs_dest_huella (correo_huella)', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ofs_destinatarios' AND COLUMN_NAME = 'correo_huella');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 

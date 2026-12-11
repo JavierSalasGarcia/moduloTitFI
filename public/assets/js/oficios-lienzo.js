@@ -131,21 +131,40 @@
   document.addEventListener('click', function (e) { if (!lista.contains(e.target) && e.target !== buscar) lista.hidden = true; });
 
   var nuevo = document.getElementById('dest-nuevo');
+  // Persona elegida con SelectorPersonas: cuenta (id) o correo que aún no tiene cuenta.
+  var elegido = { usuario: 0, correo: '' };
+  nuevo.addEventListener('sp:agregar', function (e) {
+    var p = e.detail || {};
+    elegido = p.libre ? { usuario: 0, correo: p.email || '' } : { usuario: p.id || 0, correo: '' };
+    if (!p.libre && elegido.usuario) {
+      fetch(nuevo.dataset.sugerencia + elegido.usuario, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (s) {
+        if (!s.ok) return;
+        [['nombre', s.nombre], ['cargo', s.cargo], ['dependencia', s.dependencia]].forEach(function (c) { var i = nuevo.querySelector('[name=' + c[0] + ']'); if (!i.value) i.value = c[1] || ''; });
+        nuevo.dataset.profesor = s.profesor_id || '';
+      }).catch(function () {});
+    } else { nuevo.dataset.profesor = ''; nuevo.querySelector('[name=nombre]').focus(); }
+  });
+  nuevo.addEventListener('sp:quitar', function () { elegido = { usuario: 0, correo: '' }; nuevo.dataset.profesor = ''; });
   document.getElementById('dest-nuevo-abrir').addEventListener('click', function () { nuevo.hidden = !nuevo.hidden; if (!nuevo.hidden) nuevo.querySelector('input').focus(); });
   document.getElementById('dest-nuevo-guardar').addEventListener('click', function () {
     var fd = new URLSearchParams();
     fd.set('_csrf', csrf);
     ['nombre', 'cargo', 'dependencia'].forEach(function (k) { fd.set(k, nuevo.querySelector('[name=' + k + ']').value); });
+    if (elegido.usuario) fd.set('usuario_id', elegido.usuario);
+    if (elegido.correo) fd.set('correo', elegido.correo);
+    if (nuevo.dataset.profesor) fd.set('profesor_id', nuevo.dataset.profesor);
     var msg = document.getElementById('dest-nuevo-msg'); msg.textContent = '';
     fetch(nuevo.dataset.url, { method: 'POST', credentials: 'same-origin', body: fd, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
       .then(function (r) { return r.json(); }).then(function (d) {
         if (!d.ok) { msg.textContent = d.error || 'No se pudo guardar.'; return; }
-        chip(d.destinatario); nuevo.querySelectorAll('input').forEach(function (i) { i.value = ''; }); nuevo.hidden = true;
+        chip(d.destinatario); nuevo.querySelectorAll('input[type=text][name]').forEach(function (i) { i.value = ''; });
+        nuevo.querySelectorAll('.sp-x').forEach(function (x) { x.click(); }); elegido = { usuario: 0, correo: '' }; nuevo.dataset.profesor = ''; nuevo.hidden = true;
       }).catch(function () { msg.textContent = 'No se pudo guardar.'; });
   });
 
   document.getElementById('form-oficio').addEventListener('submit', function (e) {
     campo.value = ed.innerHTML;
-    if (!caja.querySelector('input')) { e.preventDefault(); alert('Elige al menos un destinatario.'); buscar.focus(); }
+    var alu = document.getElementById('alumnos-activo');
+    if (!caja.querySelector('input') && !(alu && alu.checked)) { e.preventDefault(); alert('Elige al menos un destinatario o dirige el oficio al alumnado.'); buscar.focus(); }
   });
 })();
