@@ -81,57 +81,88 @@
     b.addEventListener('click', function () { ed.focus(); document.execCommand(b.dataset.cmd); });
   });
 
-  // ---- destinatarios reutilizables
+  // ---- destinatarios y copias (c.c.p.): se cargan del buscador pero cada dato se edita en el oficio
   var caja = document.getElementById('dest-chips');
-  var buscar = document.getElementById('dest-buscar');
-  var lista = document.getElementById('dest-lista');
+  var cajaCcp = document.getElementById('ccp-chips');
   var urlBuscar = ed.dataset.urlDestinatarios;
   var csrf = ed.dataset.csrf;
-  var temporizador = null;
+  var contador = 0;
 
-  function chip(d) {
-    if (!d.id || caja.querySelector('input[type=hidden][value="' + d.id + '"]')) return;
-    var li = document.createElement('li');
-    li.className = 'dest-chip';
-    var t = document.createElement('span');
-    t.textContent = d.nombre + (d.dependencia ? ' · ' + d.dependencia : '');
-    li.classList.add('dest-chip-ed');
-    var c = document.createElement('input'); c.type = 'text'; c.name = 'dest_cargo[' + d.id + ']'; c.value = d.cargo || ''; c.maxLength = 250;
-    c.placeholder = 'Cargo en este oficio'; c.setAttribute('aria-label', 'Cargo de ' + d.nombre + ' en este oficio');
-    var i = document.createElement('input'); i.type = 'hidden'; i.name = 'destinatarios[]'; i.value = d.id;
+  function campoTexto(nombre, valor, etiqueta, clase) {
+    var c = document.createElement('input'); c.type = 'text'; c.name = nombre; c.value = valor || ''; c.maxLength = 250;
+    c.placeholder = etiqueta; c.setAttribute('aria-label', etiqueta); if (clase) c.className = clase;
+    return c;
+  }
+  /** modo 'dest' (destinatario) o 'ccp' (con copia). d: {id (catálogo, opcional), nombre, cargo, dependencia, bandeja} */
+  function chip(d, modo) {
+    var ccp = modo === 'ccp', cont = ccp ? cajaCcp : caja;
+    if (d.id && cont.querySelector('li[data-id="' + d.id + '"]')) return;
+    if (!ccp && !d.id) return;
+    var k = ccp ? 'k' + (++contador) : d.id;
+    var pre = ccp ? 'ccp[' + k + ']' : null;
+    var li = document.createElement('li'); li.className = 'dest-chip dest-chip-ed'; if (d.id) li.setAttribute('data-id', d.id);
+    var nombre = campoTexto(ccp ? pre + '[nombre]' : 'dest_nombre[' + k + ']', d.nombre, 'Nombre (con grado)', 'dest-nombre');
+    var cargo = campoTexto(ccp ? pre + '[cargo]' : 'dest_cargo[' + k + ']', d.cargo, 'Cargo en este oficio');
     var x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', 'Quitar a ' + d.nombre); x.textContent = '×';
     x.addEventListener('click', function () { li.remove(); });
-    li.append(t, x, i, c); caja.append(li);
+    li.append(nombre, x, cargo);
+    if (!ccp) { var h = document.createElement('input'); h.type = 'hidden'; h.name = 'destinatarios[]'; h.value = d.id; li.append(h); }
+    else if (d.id) { var hi = document.createElement('input'); hi.type = 'hidden'; hi.name = pre + '[id]'; hi.value = d.id; li.append(hi); }
+    var etq = document.createElement('label'); etq.className = 'dest-bandeja';
+    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.name = ccp ? pre + '[bandeja]' : 'dest_bandeja[' + k + ']'; cb.value = '1';
+    cb.checked = d.bandeja !== false && (!ccp || !!d.id);
+    if (ccp && !d.id) { cb.disabled = true; }
+    etq.append(cb, document.createTextNode(ccp && !d.id ? ' Solo texto (no tiene bandeja)' : ' Va a su bandeja de Oficios'));
+    li.append(etq); cont.append(li);
   }
-  (JSON.parse(caja.dataset.iniciales || '[]')).forEach(chip);
+  (JSON.parse(caja.dataset.iniciales || '[]')).forEach(function (d) { chip(d, 'dest'); });
+  (JSON.parse(cajaCcp.dataset.iniciales || '[]')).forEach(function (c) { chip({ id: c.catalogo_id || 0, nombre: c.nombre, cargo: c.cargo, dependencia: c.dependencia, bandeja: !!c.bandeja }, 'ccp'); });
 
-  function mostrar(r) {
-    lista.textContent = '';
-    r.forEach(function (d) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'dest-op';
-      b.textContent = d.nombre + (d.cargo ? ' — ' + d.cargo : '') + (d.dependencia ? ' (' + d.dependencia + ')' : '');
-      if (d.tipo === 'grupo') b.textContent = '👥 ' + b.textContent;
-      b.addEventListener('click', function () {
-        lista.hidden = true;
-        if (d.id) { chip(d); buscar.value = ''; buscar.focus(); return; }
-        // Profesor del directorio que aún no está en el catálogo: se agrega ya enlazado a su registro.
-        var fd = new URLSearchParams();
-        fd.set('_csrf', csrf); fd.set('nombre', d.nombre); fd.set('cargo', d.cargo || ''); fd.set('dependencia', d.dependencia || ''); fd.set('profesor_id', d.profesor_id);
-        fetch(document.getElementById('dest-nuevo').dataset.url, { method: 'POST', credentials: 'same-origin', body: fd, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
-          .then(function (r) { return r.json(); }).then(function (x) { if (x.ok) { chip(x.destinatario); buscar.value = ''; buscar.focus(); } else { alert(x.error || 'No se pudo agregar.'); } })
-          .catch(function () { alert('No se pudo agregar.'); });
+  /** Agrega al catálogo un profesor del directorio que aún no está, ya enlazado a su registro. */
+  function agregarProfesor(d, alTerminar) {
+    var fd = new URLSearchParams();
+    fd.set('_csrf', csrf); fd.set('nombre', d.nombre); fd.set('cargo', d.cargo || ''); fd.set('dependencia', d.dependencia || ''); fd.set('profesor_id', d.profesor_id);
+    fetch(document.getElementById('dest-nuevo').dataset.url, { method: 'POST', credentials: 'same-origin', body: fd, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
+      .then(function (r) { return r.json(); }).then(function (x) { if (x.ok) { alTerminar(x.destinatario); } else { alert(x.error || 'No se pudo agregar.'); } })
+      .catch(function () { alert('No se pudo agregar.'); });
+  }
+  /** Buscador de personas del catálogo, grupos y directorio. */
+  function buscador(entrada, lista, modo, permiteGrupos) {
+    var temporizador = null;
+    function mostrar(r) {
+      lista.textContent = '';
+      r.forEach(function (d) {
+        if (!permiteGrupos && d.tipo === 'grupo') return;
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'dest-op';
+        b.textContent = d.nombre + (d.cargo ? ' — ' + d.cargo : '') + (d.dependencia ? ' (' + d.dependencia + ')' : '');
+        if (d.tipo === 'grupo') b.textContent = '👥 ' + b.textContent;
+        b.addEventListener('click', function () {
+          lista.hidden = true;
+          if (d.id) { chip(d, modo); entrada.value = ''; entrada.focus(); return; }
+          agregarProfesor(d, function (nuevo) { chip(nuevo, modo); entrada.value = ''; entrada.focus(); });
+        });
+        lista.append(b);
       });
-      lista.append(b);
-    });
-    lista.hidden = !r.length;
+      lista.hidden = !lista.childNodes.length;
+    }
+    function cargar() {
+      fetch(urlBuscar + '?q=' + encodeURIComponent(entrada.value.trim()), { credentials: 'same-origin' }).then(function (r) { return r.json(); })
+        .then(function (d) { mostrar(d.destinatarios || []); }).catch(function () {});
+    }
+    entrada.addEventListener('input', function () { clearTimeout(temporizador); temporizador = setTimeout(cargar, 200); });
+    entrada.addEventListener('focus', cargar);
+    document.addEventListener('click', function (e) { if (!lista.contains(e.target) && e.target !== entrada) lista.hidden = true; });
   }
-  function cargar() {
-    fetch(urlBuscar + '?q=' + encodeURIComponent(buscar.value.trim()), { credentials: 'same-origin' }).then(function (r) { return r.json(); })
-      .then(function (d) { mostrar(d.destinatarios || []); }).catch(function () {});
+  var buscar = document.getElementById('dest-buscar');
+  buscador(buscar, document.getElementById('dest-lista'), 'dest', true);
+  var buscarCcp = document.getElementById('ccp-buscar');
+  buscador(buscarCcp, document.getElementById('ccp-lista'), 'ccp', false);
+  function ccpTexto() {
+    var t = buscarCcp.value.trim(); if (!t) return;
+    chip({ id: 0, nombre: t, cargo: '' }, 'ccp'); buscarCcp.value = ''; document.getElementById('ccp-lista').hidden = true;
   }
-  buscar.addEventListener('input', function () { clearTimeout(temporizador); temporizador = setTimeout(cargar, 200); });
-  buscar.addEventListener('focus', cargar);
-  document.addEventListener('click', function (e) { if (!lista.contains(e.target) && e.target !== buscar) lista.hidden = true; });
+  document.getElementById('ccp-texto').addEventListener('click', ccpTexto);
+  buscarCcp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ccpTexto(); } });
 
   var nuevo = document.getElementById('dest-nuevo');
   // Persona elegida con SelectorPersonas: cuenta (id) o correo que aún no tiene cuenta.
@@ -160,7 +191,7 @@
     fetch(nuevo.dataset.url, { method: 'POST', credentials: 'same-origin', body: fd, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
       .then(function (r) { return r.json(); }).then(function (d) {
         if (!d.ok) { msg.textContent = d.error || 'No se pudo guardar.'; return; }
-        chip(d.destinatario); nuevo.querySelectorAll('input[type=text][name]').forEach(function (i) { i.value = ''; });
+        chip(d.destinatario, document.getElementById('dest-nuevo-como').value); nuevo.querySelectorAll('input[type=text][name]').forEach(function (i) { i.value = ''; });
         nuevo.querySelectorAll('.sp-x').forEach(function (x) { x.click(); }); elegido = { usuario: 0, correo: '' }; nuevo.dataset.profesor = ''; nuevo.hidden = true;
       }).catch(function () { msg.textContent = 'No se pudo guardar.'; });
   });
@@ -168,6 +199,6 @@
   document.getElementById('form-oficio').addEventListener('submit', function (e) {
     campo.value = ed.innerHTML;
     var alu = document.getElementById('alumnos-activo');
-    if (!caja.querySelector('input') && !(alu && alu.checked)) { e.preventDefault(); alert('Elige al menos un destinatario o dirige el oficio al alumnado.'); buscar.focus(); }
+    if (!caja.querySelector('input[name="destinatarios[]"]') && !(alu && alu.checked)) { e.preventDefault(); alert('Elige al menos un destinatario o dirige el oficio al alumnado.'); buscar.focus(); }
   });
 })();

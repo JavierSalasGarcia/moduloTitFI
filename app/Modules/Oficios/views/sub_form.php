@@ -16,7 +16,9 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
   .dest-chips{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
   .dest-chip{display:inline-flex;align-items:center;gap:6px;background:var(--verde-050,#eef4ef);border:1px solid var(--gris-100,#dfe6e0);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px}
   .dest-chip-ed{flex-wrap:wrap;border-radius:12px;padding:6px 6px 6px 12px;max-width:100%}
-  .dest-chip-ed input[type=text]{flex-basis:100%;font-size:13px;margin:0 6px 2px 0;padding:4px 8px}
+  .dest-chip-ed input[type=text]{flex-basis:100%;font-size:14px;margin:0 6px 2px 0;padding:6px 10px}
+  .dest-chip-ed .dest-bandeja{flex-basis:100%;display:flex;gap:6px;align-items:center;font-size:13px;font-weight:400;margin:0 0 2px}
+  .dest-chip-ed input.dest-nombre{font-weight:600;flex:1 1 0;min-width:0}
   .dest-chip button{border:0;background:none;cursor:pointer;font-size:18px;line-height:1;min-width:28px;min-height:28px}
   .dest-wrap{position:relative}
   .dest-lista{position:absolute;z-index:20;left:0;right:0;top:100%;background:#fff;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.12);max-height:260px;overflow:auto}
@@ -43,6 +45,8 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
         $etiqueta = 'Persona destinataria'; $placeholder = 'Escribe el nombre o el correo…';
         include dirname(__DIR__, 3) . '/Views/selector_personas.php';
       ?>
+      <label style="font-weight:400;display:flex;gap:8px;align-items:center">Agregar como
+        <select id="dest-nuevo-como"><option value="dest">Destinatario</option><option value="ccp">Con copia (c.c.p.)</option></select></label>
       <p class="texto-suave" style="margin:0;font-size:13px">Si escribes un correo que aún no tiene cuenta, el oficio le aparecerá cuando se registre y verifique ese correo.</p>
       <input type="text" name="nombre" maxlength="160" placeholder="Nombre con su grado (Dra. Ana López Pérez)" aria-label="Nombre del destinatario">
       <input type="text" name="cargo" maxlength="255" placeholder="Cargo (Coordinadora de Docencia)" aria-label="Cargo">
@@ -90,8 +94,14 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
   </div>
 
   <div style="margin-bottom:14px">
-    <label for="ccp">Con copia para (c.c.p., opcional)</label>
-    <textarea id="ccp" name="ccp" rows="3" maxlength="2500" placeholder="Una persona por línea, p. ej.: Dra. Lourdes Loza Hernández.- Coordinadora de Estudios Avanzados."><?= e((string) ($o['ccp'] ?? '')) ?></textarea>
+    <label for="ccp-buscar">Con copia para (c.c.p., opcional)</label>
+    <ul class="dest-chips" id="ccp-chips" aria-live="polite" data-iniciales="<?= e(json_encode($copias, JSON_UNESCAPED_UNICODE)) ?>"></ul>
+    <div class="dest-wrap">
+      <input id="ccp-buscar" type="search" autocomplete="off" placeholder="Busca entre los guardados, o escribe un nombre y pulsa «Agregar como texto»" style="width:100%">
+      <div class="dest-lista" id="ccp-lista" hidden></div>
+    </div>
+    <button type="button" class="btn btn-mini" id="ccp-texto" style="margin-top:6px">Agregar como texto</button>
+    <p class="texto-suave" style="margin:6px 0 0;font-size:13px">Cada copia se imprime como «c.c.p. Nombre.- Cargo.». Marca «Va a su bandeja de Oficios» para que quien recibe la copia también la vea en Avisos y eventos → Oficios (solo si está guardada con cuenta o ficha, no si es solo texto).</p>
   </div>
 
   <div class="const-acciones" style="display:flex;gap:10px;flex-wrap:wrap">

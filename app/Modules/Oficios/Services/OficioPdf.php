@@ -109,11 +109,12 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
         foreach ($o['firmante']['cargo'] as $c) {
             $pdf->linea((string) $c, 'B', 10, 'C');
         }
-        $ccp = array_filter(array_map('trim', preg_split('/\R/u', (string) ($o['ccp'] ?? '')) ?: []));
+        $ccp = Destinatarios::copias((string) ($o['ccp'] ?? ''));
         if ($ccp) {
             $pdf->Ln(4);
-            foreach ($ccp as $l) {
-                $pdf->parrafo([['c.c.p. ', 'B'], [$l, '']], 8.5, 'L', 0.0);
+            foreach ($ccp as $c) {
+                $txt = trim((string) $c['nombre']) . (trim((string) ($c['cargo'] ?? '')) !== '' ? (str_ends_with(trim((string) $c['nombre']), '.') ? '- ' : '.- ') . trim((string) $c['cargo']) : '');
+                $pdf->parrafo([['c.c.p. ', 'B'], [$txt, '']], 8.5, 'L', 0.0);
             }
         }
         return $pdf->Output('S');

@@ -24,3 +24,9 @@ Un oficio firmado (con e.firma o autógrafa) aparece en **Avisos y eventos → O
 
 - Cada destinatario elegido muestra un cuadro **«Cargo en este oficio»** editable: una persona puede tener varios cargos y el del catálogo es solo la sugerencia. Lo editado se guarda en la copia del oficio (`ofs_oficios.destinatarios`), no cambia el catálogo.
 - Campo opcional **c.c.p.** (`ofs_oficios.ccp`, migración 088): una persona por línea (máx. 10); se imprime bajo el cargo del firmante.
+
+### Edición por oficio y bandeja (actualización)
+
+- Cada destinatario y cada c.c.p. se carga del buscador pero se edita en el oficio: **nombre**, **cargo** y la casilla **«Va a su bandeja de Oficios»**. Sin marcar, la persona se imprime pero el oficio no le aparece en el menú (`bandeja:false` en la copia; `Destinatarios::indexar` la omite).
+- `ofs_oficios.ccp` ahora guarda una lista JSON (`Destinatarios::copias()` también lee el formato antiguo de una línea por persona). Las copias con cuenta o ficha y con la casilla marcada se indexan junto con los destinatarios (`Destinatarios::conCopias`). Una copia «solo texto» no tiene bandeja.
+- El botón «+ Agregar una persona por nombre o correo» pide si se agrega como destinatario o como c.c.p.

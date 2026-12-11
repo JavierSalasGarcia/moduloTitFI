@@ -218,8 +218,12 @@ final class Destinatarios
      * @param array<int,int|string> $ids
      * @return array<int,array<string,mixed>>
      */
-    /** @param array<int,string> $cargos cargo propio de este oficio por id de destinatario (una persona puede tener varios cargos) */
-    public static function instantaneas(array $ids, array $cargos = []): array
+    /**
+     * Copias de catálogo para un oficio. $edic trae lo editado en el formulario, por id de destinatario: nombre, cargo y bandeja
+     * (si va a su bandeja de «Oficios»); vacío = tal como está en el catálogo y con envío a la bandeja.
+     * @param array{nombre?:array,cargo?:array,bandeja?:array} $edic
+     */
+    public static function instantaneas(array $ids, array $edic = []): array
     {
         $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
         if (!$ids) {
@@ -227,13 +231,74 @@ final class Destinatarios
         }
         $filas = Database::todas('SELECT id, nombre, cargo, dependencia, tipo, grupo, usuario_id, profesor_id, correo_huella FROM ofs_destinatarios WHERE id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', $ids);
         $porId = array_column($filas, null, 'id');
+        $limpia = static fn($v, int $max): string => mb_substr(trim(preg_replace('/\s+/u', ' ', (string) $v) ?? ''), 0, $max);
         $r = [];
         foreach ($ids as $id) {
             if (isset($porId[$id])) {
                 $x = $porId[$id];
-                $cargo = isset($cargos[$id]) ? mb_substr(trim(preg_replace('/\s+/u', ' ', (string) $cargos[$id]) ?? ''), 0, 250) : (string) $x['cargo'];
-                $r[] = ['nombre' => $x['nombre'], 'cargo' => $cargo, 'dependencia' => $x['dependencia'], 'tipo' => $x['tipo'], 'grupo' => $x['grupo'],
-                    'usuario_id' => $x['usuario_id'] !== null ? (int) $x['usuario_id'] : null, 'profesor_id' => $x['profesor_id'] !== null ? (int) $x['profesor_id'] : null, 'correo_huella' => $x['correo_huella']];
+                $nombre = isset($edic['nombre'][$id]) && $limpia($edic['nombre'][$id], 160) !== '' ? $limpia($edic['nombre'][$id], 160) : (string) $x['nombre'];
+                $cargo = isset($edic['cargo'][$id]) ? $limpia($edic['cargo'][$id], 250) : (string) $x['cargo'];
+                $r[] = ['catalogo_id' => $id, 'nombre' => $nombre, 'cargo' => $cargo, 'dependencia' => $x['dependencia'], 'tipo' => $x['tipo'], 'grupo' => $x['grupo'],
+                    'usuario_id' => $x['usuario_id'] !== null ? (int) $x['usuario_id'] : null, 'profesor_id' => $x['profesor_id'] !== null ? (int) $x['profesor_id'] : null, 'correo_huella' => $x['correo_huella'],
+                    'bandeja' => $edic === [] ? true : isset($edic['bandeja'][$id])];
+            }
+        }
+        return $r;
+    }
+
+    /**
+     * Copias «c.c.p.» de un oficio: lista JSON (nombre, cargo, bandeja y, si vienen del catálogo, su enlace). Los oficios anteriores
+     * guardaban una línea de texto por persona.
+     * @return array<int,array<string,mixed>>
+     */
+    public static function copias(?string $ccp): array
+    {
+        $ccp = trim((string) $ccp);
+        if ($ccp === '') {
+            return [];
+        }
+        if ($ccp[0] === '[') {
+            $j = json_decode($ccp, true);
+            return is_array($j) ? $j : [];
+        }
+        $r = [];
+        foreach (preg_split('/\R/u', $ccp) ?: [] as $l) {
+            if (trim($l) !== '') {
+                $r[] = ['nombre' => trim($l), 'cargo' => '', 'texto' => true, 'bandeja' => false];
+            }
+        }
+        return $r;
+    }
+
+    /** Arma las copias c.c.p. desde lo posteado: ccp[k][id|nombre|cargo|bandeja]. @return string|null JSON a guardar */
+    public static function copiasDesde(array $post): ?string
+    {
+        $limpia = static fn($v, int $max): string => mb_substr(trim(preg_replace('/\s+/u', ' ', (string) $v) ?? ''), 0, $max);
+        $r = [];
+        foreach (array_slice(array_values($post), 0, 10) as $c) {
+            if (!is_array($c)) {
+                continue;
+            }
+            $nombre = $limpia($c['nombre'] ?? '', 160);
+            if ($nombre === '') {
+                continue;
+            }
+            $cargo = $limpia($c['cargo'] ?? '', 250);
+            $cid = (int) ($c['id'] ?? 0);
+            $base = $cid ? (self::instantaneas([$cid])[0] ?? null) : null;
+            $r[] = $base ? array_merge($base, ['nombre' => $nombre, 'cargo' => $cargo, 'bandeja' => !empty($c['bandeja'])])
+                         : ['nombre' => $nombre, 'cargo' => $cargo, 'bandeja' => false];
+        }
+        return $r ? json_encode($r, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : null;
+    }
+
+    /** Destinatarios más las copias c.c.p. que van a la bandeja, para decidir quién ve el oficio firmado. */
+    public static function conCopias(array $o): array
+    {
+        $r = (array) ($o['dest'] ?? []);
+        foreach (self::copias($o['ccp'] ?? null) as $c) {
+            if (!empty($c['bandeja'])) {
+                $r[] = $c;
             }
         }
         return $r;
@@ -248,11 +313,14 @@ final class Destinatarios
                 continue;       // el alumnado se edita con sus propios filtros
             }
             // El cargo del oficio puede haberse editado: si no coincide exacto con el catálogo, se busca a la misma persona.
-            $id = Database::valor('SELECT id FROM ofs_destinatarios WHERE nombre = ? AND cargo = ? AND dependencia = ?', [$d['nombre'], $d['cargo'] ?? '', $d['dependencia'] ?? '']);
+            $id = !empty($d['catalogo_id']) ? Database::valor('SELECT id FROM ofs_destinatarios WHERE id = ?', [(int) $d['catalogo_id']]) : null;
+            if (!$id) {
+                $id = Database::valor('SELECT id FROM ofs_destinatarios WHERE nombre = ? AND cargo = ? AND dependencia = ?', [$d['nombre'], $d['cargo'] ?? '', $d['dependencia'] ?? '']);
+            }
             if (!$id) {
                 $id = Database::valor('SELECT id FROM ofs_destinatarios WHERE nombre = ? AND dependencia = ? ORDER BY id LIMIT 1', [$d['nombre'], $d['dependencia'] ?? '']);
             }
-            $r[] = ['id' => $id ? (int) $id : 0, 'nombre' => $d['nombre'], 'cargo' => $d['cargo'] ?? '', 'dependencia' => $d['dependencia'] ?? ''];
+            $r[] = ['id' => $id ? (int) $id : 0, 'nombre' => $d['nombre'], 'cargo' => $d['cargo'] ?? '', 'dependencia' => $d['dependencia'] ?? '', 'bandeja' => $d['bandeja'] ?? true];
         }
         return $r;
     }
@@ -267,6 +335,9 @@ final class Destinatarios
             Database::ejecutar('INSERT IGNORE INTO ofs_oficio_destinos (oficio_id, tipo, ref) VALUES (?, ?, ?)', [$oficioId, $tipo, (string) $ref]);
         };
         foreach ($copia as $d) {
+            if (($d['bandeja'] ?? true) === false) {
+                continue;       // se imprime, pero no va a su bandeja de Oficios
+            }
             if (($d['grupo'] ?? '') === 'alumnos') {
                 // Una clave por combinación semestre × programa (0 = cualquiera): así el oficio se resuelve con una búsqueda por claves.
                 foreach (($d['semestres'] ?: [0]) as $sem) {

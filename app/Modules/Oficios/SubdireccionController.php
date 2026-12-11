@@ -90,14 +90,20 @@ final class SubdireccionController extends Controller
     public function nuevo(): void
     {
         $this->redactar();
-        $this->vista('sub_form', ['titulo' => 'Nuevo oficio', 'o' => null, 'dest' => [], 'alumnos' => null, 'programas' => Destinatarios::programas()]);
+        $this->vista('sub_form', ['titulo' => 'Nuevo oficio', 'o' => null, 'dest' => [], 'copias' => [], 'alumnos' => null, 'programas' => Destinatarios::programas()]);
+    }
+
+    /** Lo editado en cada destinatario del formulario: nombre, cargo y si va a su bandeja. */
+    private function edicionPost(): array
+    {
+        return ['nombre' => (array) ($_POST['dest_nombre'] ?? []), 'cargo' => (array) ($_POST['dest_cargo'] ?? []), 'bandeja' => (array) ($_POST['dest_bandeja'] ?? [])];
     }
 
     public function crear(): void
     {
         $this->redactar();
         try {
-            $id = OficiosSub::guardar(null, $this->post('asunto'), (string) ($_POST['cuerpo_html'] ?? ''), (array) ($_POST['destinatarios'] ?? []), $this->alumnosPost(), (string) ($_POST['ccp'] ?? ''), (array) ($_POST['dest_cargo'] ?? []));
+            $id = OficiosSub::guardar(null, $this->post('asunto'), (string) ($_POST['cuerpo_html'] ?? ''), (array) ($_POST['destinatarios'] ?? []), $this->alumnosPost(), (array) ($_POST['ccp'] ?? []), $this->edicionPost());
         } catch (RuntimeException $e) {
             flash('error', $e->getMessage());
             redirigir('oficios/subdireccion/nuevo');
@@ -116,7 +122,7 @@ final class SubdireccionController extends Controller
             redirigir('oficios/subdireccion/' . $o['id']);
         }
         $this->vista('sub_form', ['titulo' => 'Editar oficio', 'o' => $o, 'dest' => Destinatarios::idsDe($o['dest']), 'alumnos' => Destinatarios::alumnosDe($o['dest']),
-            'programas' => Destinatarios::programas()]);
+            'programas' => Destinatarios::programas(), 'copias' => Destinatarios::copias($o['ccp'] ?? null)]);
     }
 
     public function actualizar(string $id): void
@@ -124,7 +130,7 @@ final class SubdireccionController extends Controller
         $this->redactar();
         $o = $this->oficio($id);
         try {
-            OficiosSub::guardar((int) $o['id'], $this->post('asunto'), (string) ($_POST['cuerpo_html'] ?? ''), (array) ($_POST['destinatarios'] ?? []), $this->alumnosPost(), (string) ($_POST['ccp'] ?? ''), (array) ($_POST['dest_cargo'] ?? []));
+            OficiosSub::guardar((int) $o['id'], $this->post('asunto'), (string) ($_POST['cuerpo_html'] ?? ''), (array) ($_POST['destinatarios'] ?? []), $this->alumnosPost(), (array) ($_POST['ccp'] ?? []), $this->edicionPost());
         } catch (RuntimeException $e) {
             flash('error', $e->getMessage());
             redirigir('oficios/subdireccion/' . $o['id'] . '/editar');
@@ -410,7 +416,7 @@ final class SubdireccionController extends Controller
             );
             OficiosSub::anotar((int) $o['id'], 'firmado', 'Certificado No. ' . $cert['serie']);
             try {
-                Destinatarios::indexar((int) $o['id'], (array) $o['dest']);   // queda en «Avisos y eventos → Oficios» de sus destinatarios
+                Destinatarios::indexar((int) $o['id'], Destinatarios::conCopias($o));   // queda en «Avisos y eventos → Oficios» de sus destinatarios
             } catch (\Throwable $e) {
                 Audit::record('oficios_sub', 'error', 'No se pudo registrar a los destinatarios del oficio #' . $o['id'] . ': ' . $e->getMessage());
             }
@@ -488,7 +494,7 @@ final class SubdireccionController extends Controller
             }
             OficiosSub::anotar((int) $o['id'], 'firmado', 'Firma autógrafa');
             try {
-                Destinatarios::indexar((int) $o['id'], (array) $o['dest']);
+                Destinatarios::indexar((int) $o['id'], Destinatarios::conCopias($o));
             } catch (\Throwable $e) {
                 Audit::record('oficios_sub', 'error', 'No se pudo registrar a los destinatarios del oficio #' . $o['id'] . ': ' . $e->getMessage());
             }
