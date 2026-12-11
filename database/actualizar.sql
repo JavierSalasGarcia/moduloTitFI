@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-11 16:22)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-11 17:26)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (68 fuentes, en orden).
+-- a partir de las migraciones (69 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -3828,5 +3828,19 @@ SET @s = (SELECT IF(COUNT(*) > 0, 'ALTER TABLE usuarios MODIFY COLUMN rol enum('
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 SET @s = (SELECT IF(COUNT(*) > 0, 'ALTER TABLE usuario_roles MODIFY COLUMN rol enum(''admin'',''titular'',''operativo'',''profesor'',''alumno'',''coordinador'',''bibliotecario'') NOT NULL', 'DO 0')
           FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'usuario_roles' AND COLUMN_NAME = 'rol' AND COLUMN_TYPE NOT LIKE '%bibliotecario%');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/084_puestos.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Puestos y relevos (docs/PUESTOS.md): quién ocupa cada puesto de una dependencia, con fechas.
+-- 1) El puesto de asistente de la dependencia se registra igual que el de titular.
+SET @s = (SELECT IF(COUNT(*) > 0, 'ALTER TABLE departamento_responsables MODIFY COLUMN cargo enum(''titular'',''jefe'',''coordinador'',''encargado'',''secretario'',''asistente'') NOT NULL', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'departamento_responsables' AND COLUMN_NAME = 'cargo' AND COLUMN_TYPE NOT LIKE '%asistente%');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- 2) Correo del puesto (por ejemplo, el de una coordinación): sirve de contacto y no para iniciar sesión.
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE departamentos ADD COLUMN correo_puesto VARCHAR(120) NULL', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'departamentos' AND COLUMN_NAME = 'correo_puesto');
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 

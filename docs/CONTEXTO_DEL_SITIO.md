@@ -20,7 +20,7 @@ toques (tabla del §7). Actualízalo al terminar cualquier cambio que altere nav
 3. `git add <rutas>` (nunca `-A`; hay archivos ajenos sin versionar) y `git commit` con la línea `Co-Authored-By` de la sesión.
 4. `python tools/subir/subir.py push` → `publicar` → `estado` (los tres deben quedar iguales: local, GitHub, producción).
 5. Migraciones: archivo en `database/migrations/NNN_*.sql` + registro en `database/construir_actualizar.php` + `php database/construir_actualizar.php`
-   (regenera `actualizar.sql`) + `python tools/subir/subir.py migrar database/migrations/NNN_*.sql`. Última: `083_libros_donacion.sql`.
+   (regenera `actualizar.sql`) + `python tools/subir/subir.py migrar database/migrations/NNN_*.sql`. Última: `084_puestos.sql`.
 6. Consultas en producción (solo lectura, para diagnosticar): `python tools/subir/subir.py php -e 'return \App\Core\Database::todas("SELECT …");'`.
    La tabla de auditoría no se llama `auditoria`; si cruzas correos entre tablas, usa `COLLATE utf8mb4_unicode_ci`.
 
@@ -167,6 +167,7 @@ QR de verificación.
 | Búsqueda | `docs/BUSQUEDA.md` |
 | Titulación y Posgrado | `docs/TITULACION.md` |
 | Donación de libros y rol Bibliotecario | `docs/DONACION_LIBROS.md` |
+| Puestos y relevos (una cuenta por persona) | `docs/PUESTOS.md` |
 | Fila | `docs/fila.md` |
 | Asistente de inicio (Jev/Gemini) | `docs/ASISTENTE_JEV_GEMINI.md` |
 | Concesiones de acceso | `docs/CONCESIONES_DE_ACCESO.md` |
@@ -339,3 +340,7 @@ cierra cuando salen por SICOINS. No es el módulo `Tickets` (apoyo entre áreas)
 - El comprobante de la Biblioteca se emite en otra plataforma, en papel; el egresado lo sube a su trámite y ese requisito es el que detiene la titulación o el grado. El trámite recomienda comprar con tiempo (desde la solicitud de examen previo).
 - Las cuentas de egresado externo ven Titulación y esta lista. Datos cargados desde los formatos de revisión bibliográfica de las seis licenciaturas; las listas de posgrado empiezan vacías. Detalle: `docs/DONACION_LIBROS.md`.
 - Un rol nuevo exige: `Core\Roles`, los dos `enum` de la base, los manifiestos de las áreas que deba ver y las etiquetas (Usuarios, encabezado, Perfil).
+
+### Puestos y relevos (módulo `Puestos`, migración 084, 2026-12-11)
+- Meta: cada persona entra con su cuenta personal y los puestos (titular, asistente) se relevan sin cambiar de cuenta; la cuenta genérica pasa a ser el correo del puesto. Etapa 1 hecha: `/ajustes/puestos` (admin) registra los nombramientos con fechas en `departamento_responsables` (se agregó el puesto `asistente`) y el correo del puesto (`departamentos.correo_puesto`). Aún no concede permisos. Plan de las etapas 2 a 5 y cuidados: `docs/PUESTOS.md`.
+- Decisiones: el asistente tiene puesto propio (sin firmar); lo creado para la dependencia pasa al sucesor; quien deja el puesto pierde el acceso ese día; las cuentas genéricas conviven dos semanas con la personal antes de desactivarse.

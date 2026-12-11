@@ -1,0 +1,24 @@
+{
+  "clave": "puestos",
+  "nombre": "Puestos y relevos",
+  "version": "1.0.0",
+  "descripcion": "Registro de quién ocupa cada puesto de las dependencias (titular, asistente, jefatura), con fechas, y relevos sin cambiar de cuenta.",
+  "roles": ["admin"],
+  "menu": [
+    {
+      "seccion": "ADMINISTRACIÓN",
+      "titulo": "Puestos y relevos",
+      "ruta": "ajustes/puestos",
+      "roles": ["admin"],
+      "orden": 42,
+      "descripcion": "Quién es titular o asistente de cada dependencia y relevos."
+    }
+  ],
+  "rutas": {
+    "GET /ajustes/puestos": ["App\\Modules\\Puestos\\PuestosController", "index"],
+    "GET /ajustes/puestos/personas": ["App\\Modules\\Puestos\\PuestosController", "personas"],
+    "POST /ajustes/puestos/asignar": ["App\\Modules\\Puestos\\PuestosController", "asignar"],
+    "POST /ajustes/puestos/{id}/terminar": ["App\\Modules\\Puestos\\PuestosController", "terminar"],
+    "POST /ajustes/puestos/correo/{id}": ["App\\Modules\\Puestos\\PuestosController", "correo"]
+  }
+}
