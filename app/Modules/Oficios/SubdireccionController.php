@@ -331,7 +331,7 @@ final class SubdireccionController extends Controller
         $this->titular();
         header('Cache-Control: no-store, private');
         $this->vista('sub_firmar_lote', ['titulo' => 'Firmar oficios en lote', 'cola' => OficiosSub::enFirma(), 'rfcRegistrado' => OficiosSub::rfcTitular() !== '',
-            'certificadosSat' => count(OficiosSub::certificadosPem())]);
+            'certificadosSat' => count(OficiosSub::certificadosPem()), 'selloListo' => Sello::existe(), 'gsListo' => Rasterizador::ejecutable() !== null]);
     }
 
     /** Recibe SOLO el certificado público (.cer) y devuelve el PDF preparado para que el navegador lo firme. */
@@ -454,7 +454,8 @@ final class SubdireccionController extends Controller
     {
         $this->titular();
         $o = $this->oficio($id);
-        if (AccessControl::limited('ofs_firma_auto:' . (int) Auth::id(), 15, 300)) {
+        $lote = ($_POST['lote'] ?? '') === '1';
+        if ($lote ? AccessControl::limited('ofs_firma_auto_lote:' . (int) Auth::id(), 600, 3600) : AccessControl::limited('ofs_firma_auto:' . (int) Auth::id(), 15, 300)) {
             $this->json(['ok' => false, 'error' => 'Demasiados intentos. Espera unos minutos.'], 429);
         }
         @set_time_limit(180);

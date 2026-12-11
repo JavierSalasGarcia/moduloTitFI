@@ -1,5 +1,5 @@
 <?php
-/** @var array $cola @var bool $rfcRegistrado @var int $certificadosSat */
+/** @var array $cola @var bool $rfcRegistrado @var int $certificadosSat @var bool $selloListo @var bool $gsListo */
 use App\Core\Auth;
 ?>
 <p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion?estado=en_firma')) ?>">← Oficios de la Subdirección</a></p>
@@ -38,6 +38,16 @@ use App\Core\Auth;
   </div>
 </section>
 
+<section class="card" id="selector-firma">
+  <h3 style="margin:0 0 8px;font-size:18px">¿Cómo vas a firmar la selección?</h3>
+  <div role="radiogroup" aria-label="Tipo de firma" style="display:grid;gap:8px;max-width:620px">
+    <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;cursor:pointer;font-weight:400">
+      <input type="radio" name="tipo-firma" value="efirma" checked style="margin-top:4px"><span><strong>Firma electrónica (e.firma del SAT)</strong></span></label>
+    <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;cursor:pointer;font-weight:400">
+      <input type="radio" name="tipo-firma" value="autografa" style="margin-top:4px"><span><strong>Firma autógrafa (garabato) con sello</strong><br><small class="texto-suave">Dibujas tu firma una vez y se estampa, con el sello, la trama y el QR, en todos los oficios seleccionados.</small></span></label>
+  </div>
+</section>
+
 <section class="card" id="bloque-firma">
   <h3 style="margin:0 0 6px;font-size:18px">Firmar la selección con tu e.firma (SAT)</h3>
   <p style="margin:0 0 10px;background:#f3f8f3;border:1px solid var(--gris-100,#dfe6e0);border-radius:8px;padding:10px 12px">
@@ -60,6 +70,21 @@ use App\Core\Auth;
   <?php if ($certificadosSat === 0): ?><p class="texto-suave" style="font-size:13px;margin:12px 0 0">Aún no hay certificados del SAT cargados: la cadena quedará como «no verificada» hasta cargarlos en Configuración.</p><?php endif; ?>
 </section>
 
+
+<section class="card" id="bloque-autografa" hidden>
+  <h3 style="margin:0 0 6px;font-size:18px">Firma autógrafa con sello para la selección</h3>
+  <?php if (!$selloListo): ?><p class="texto-suave" style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:10px 12px"><strong>Falta el sello:</strong> cárgalo en <a href="<?= e(url('oficios/subdireccion/configuracion')) ?>">Configuración</a>.</p><?php endif; ?>
+  <?php if (!$gsListo): ?><p class="texto-suave" style="background:#fef2f2;border:1px solid #f3c1c1;border-radius:8px;padding:10px 12px">Este servidor no tiene Ghostscript, necesario para quemar la firma en el PDF.</p><?php endif; ?>
+  <p style="margin:0 0 10px;background:#f3f8f3;border:1px solid var(--gris-100,#dfe6e0);border-radius:8px;padding:10px 12px">Tu garabato <strong>no se guarda</strong>: se usa para esta selección y se descarta. Cada oficio tarda unos segundos en prepararse.</p>
+  <div style="display:grid;gap:10px;max-width:640px">
+    <canvas id="pad-firma" style="width:100%;height:190px;border:2px dashed var(--gris-300,#cbd5e1);border-radius:10px;background:#fff;display:block"></canvas>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-mini" type="button" id="pad-borrar">Borrar</button>
+      <button class="btn btn-primario" type="button" id="btn-autografa"<?= ($selloListo && $gsListo) ? '' : ' disabled' ?>>Firmar oficios seleccionados</button>
+      <button class="btn" type="button" id="btn-detener-auto" hidden>Detener</button></div>
+  </div>
+</section>
+
+<script src="<?= e(url('assets/js/oficios-trazo.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/oficios-trazo.js'))) ?>"></script>
 <script src="<?= e(url('assets/js/vendor/forge.min.js?v=1.3.1')) ?>"></script>
 <script src="<?= e(url('assets/js/oficios-firma.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/oficios-firma.js'))) ?>"></script>
 <script>
@@ -136,6 +161,45 @@ use App\Core\Auth;
       msg((detener ? 'Detenido. ' : 'Listo. ') + 'Firmados: ' + hechos + (fallos.length ? ' · con error: ' + fallos.length + ' (' + fallos[0] + ')' : '') + '. Los firmados salen de la cola al recargar.', fallos.length > 0);
     }).catch(function (e) {
       fiel = null; stop.hidden = true; btn.disabled = false; msg(e.message, true);
+    });
+  });
+  // ---- firma autógrafa en lote: un solo garabato para todos los oficios seleccionados
+  var bEf = document.getElementById('bloque-firma'), bAu = document.getElementById('bloque-autografa'), pad = null;
+  document.querySelectorAll('input[name=tipo-firma]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      var auto = this.value === 'autografa'; bEf.hidden = auto; bAu.hidden = !auto;
+      if (auto) { if (!pad) pad = OficioTrazo.montar(document.getElementById('pad-firma'), {}); else pad.reajustar(); }
+    });
+  });
+  document.getElementById('pad-borrar').addEventListener('click', function () { if (pad) pad.limpiar(); });
+  var btnAu = document.getElementById('btn-autografa'), stopAu = document.getElementById('btn-detener-auto');
+  stopAu.addEventListener('click', function () { detener = true; stopAu.disabled = true; msg('Deteniendo al terminar el oficio en curso…'); });
+  btnAu.addEventListener('click', function () {
+    var elegidas = filas.filter(function (f) { return sel(f).checked; });
+    document.getElementById('lt-progreso').hidden = false;
+    if (!elegidas.length) { msg('Selecciona al menos un oficio.', true); return; }
+    if (!pad || pad.vacio()) { msg('Dibuja tu firma.', true); return; }
+    if (!confirm('Se firmarán ' + elegidas.length + ' oficio(s) con tu firma autógrafa y el sello. ¿Continuar?')) return;
+    var png = pad.png(), i = 0, hechos = 0, fallos = [];
+    btnAu.disabled = true; stopAu.hidden = false; stopAu.disabled = false; detener = false;
+    barra.max = elegidas.length; barra.value = 0;
+    function siguiente() {
+      if (detener || i >= elegidas.length) return Promise.resolve();
+      var fila = elegidas[i++], id = fila.getAttribute('data-id');
+      ponerEstado(fila, 'Estampando…');
+      return post(base + id + '/firma/autografa', { trazo_png: png }).then(function () {
+        hechos++; ponerEstado(fila, 'Firmado', '#166534'); sel(fila).checked = false; sel(fila).disabled = true;
+      }).catch(function (e) {
+        fallos.push(e.message); ponerEstado(fila, 'Error: ' + e.message, '#b91c1c');
+        if (hechos === 0 && fallos.length >= 2) detener = true;
+      }).then(function () {
+        barra.value = hechos + fallos.length; msg('Firmados ' + hechos + ' de ' + elegidas.length + (fallos.length ? ' · con error: ' + fallos.length : '') + '…');
+        actualizar(); return siguiente();
+      });
+    }
+    siguiente().then(function () {
+      png = null; stopAu.hidden = true; btnAu.disabled = false; actualizar();
+      msg((detener ? 'Detenido. ' : 'Listo. ') + 'Firmados: ' + hechos + (fallos.length ? ' · con error: ' + fallos.length + ' (' + fallos[0] + ')' : '') + '. Los firmados salen de la cola al recargar.', fallos.length > 0);
     });
   });
   window.addEventListener('pagehide', function () { ['f-cer', 'f-key', 'f-pass'].forEach(function (i) { var x = document.getElementById(i); if (x) x.value = ''; }); });
