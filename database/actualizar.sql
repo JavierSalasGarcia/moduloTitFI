@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-11 17:26)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-11 18:48)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (69 fuentes, en orden).
+-- a partir de las migraciones (70 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -3843,4 +3843,29 @@ PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE departamentos ADD COLUMN correo_puesto VARCHAR(120) NULL', 'DO 0')
           FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'departamentos' AND COLUMN_NAME = 'correo_puesto');
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/085_puestos_pendientes.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Puestos anotados para personas que aún no tienen cuenta (docs/PUESTOS.md). Cuando la persona se registra y verifica ese correo,
+-- Identidad::vincularDatos crea su nombramiento. Se liga solo por correo verificado, nunca por nombre.
+-- El correo se guarda cifrado (App\Core\Cifrado) y se busca por su índice ciego. Solo estructura: ningún dato de personas.
+-- Repetible: solo crea la tabla si falta.
+CREATE TABLE IF NOT EXISTS puestos_pendientes (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  departamento_id SMALLINT UNSIGNED NOT NULL,
+  cargo ENUM('titular','jefe','coordinador','encargado','secretario','asistente') NOT NULL,
+  correo_cifrado TEXT NOT NULL,
+  correo_huella CHAR(66) NOT NULL,
+  fecha_inicio DATE NOT NULL,
+  creado_por INT UNSIGNED NOT NULL,
+  creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  aplicado_en DATETIME NULL,
+  usuario_id INT UNSIGNED NULL,
+  cancelado_en DATETIME NULL,
+  PRIMARY KEY (id),
+  KEY idx_puesto_pend_huella (correo_huella, aplicado_en),
+  KEY idx_puesto_pend_depto (departamento_id),
+  CONSTRAINT fk_puesto_pend_depto FOREIGN KEY (departamento_id) REFERENCES departamentos (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

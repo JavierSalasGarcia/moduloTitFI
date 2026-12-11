@@ -65,6 +65,14 @@ alta, un relevo o un término surten efecto de inmediato y no hay que volver a i
   `GET /ajustes/puestos/previa` y el campo `traspasar[]` de `POST /ajustes/puestos/asignar`. Todo queda en la auditoría (`puestos::asignar`).
 - Los trámites de Tickets, Solicitudes, Reuniones y Encuestas no se mueven: se atienden por dependencia y quien entra los ve con su puesto.
 
+## Quien aún no tiene cuenta
+
+En «Asignar o relevar» de cada dependencia, «Si aún no tiene cuenta» anota el puesto con el **correo institucional** de la persona
+(tabla `puestos_pendientes`, migración 085; el correo va cifrado y se busca por índice ciego). Cuando esa persona se registra y verifica
+ese correo, `Identidad::vincularDatos` ejecuta `Puestos\Pendientes::vincular` y crea el nombramiento, con el relevo del anterior
+si el puesto es de una sola persona. Se liga solo por correo verificado, nunca por nombre. Se puede retirar la anotación mientras
+no se aplique. Auditoría: `puestos::anotar` y `puestos::ligado`.
+
 ## Etapas siguientes
 5. Retiro de cuentas genéricas: se asigna el puesto a la cuenta personal, se mueve la ficha de profesor, se emite de nuevo la
    llave de la API y, tras dos semanas de convivencia, se desactiva el acceso genérico sin borrar su historial. El correo

@@ -2,6 +2,7 @@
   "clave": "puestos",
   "nombre": "Puestos y relevos",
   "version": "1.0.0",
+  "vinculacion": "App\\Modules\\Puestos\\Pendientes::vincular",
   "descripcion": "Registro de quién ocupa cada puesto de las dependencias (titular, asistente, jefatura), con fechas, y relevos sin cambiar de cuenta.",
   "roles": ["admin"],
   "menu": [
@@ -18,6 +19,8 @@
     "GET /ajustes/puestos": ["App\\Modules\\Puestos\\PuestosController", "index"],
     "GET /ajustes/puestos/personas": ["App\\Modules\\Puestos\\PuestosController", "personas"],
     "GET /ajustes/puestos/previa": ["App\\Modules\\Puestos\\PuestosController", "previa"],
+    "POST /ajustes/puestos/pendiente": ["App\\Modules\\Puestos\\PuestosController", "pendiente"],
+    "POST /ajustes/puestos/pendiente/{id}/retirar": ["App\\Modules\\Puestos\\PuestosController", "cancelarPendiente"],
     "POST /ajustes/puestos/asignar": ["App\\Modules\\Puestos\\PuestosController", "asignar"],
     "POST /ajustes/puestos/{id}/terminar": ["App\\Modules\\Puestos\\PuestosController", "terminar"],
     "POST /ajustes/puestos/correo/{id}": ["App\\Modules\\Puestos\\PuestosController", "correo"]

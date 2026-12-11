@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Modules\Puestos;
 
 use App\Core\Audit;
+use App\Core\Auth;
 use App\Core\BuscadorPersonas;
 use App\Core\Controller;
 use App\Core\Database;
@@ -62,6 +63,7 @@ final class PuestosController extends Controller
             'vigentes' => $vigentes,
             'historial' => $historial,
             'marcadas' => $marcadas,
+            'pendientes' => Pendientes::porDependencia(),
             'cargos' => self::CARGOS,
         ]);
     }
@@ -150,6 +152,41 @@ final class PuestosController extends Controller
         }
         Audit::record('puestos::asignar', 'correcto', "Dependencia $depto, cuenta $usuario, puesto $cargo desde $inicio" . ($cerrados ? ', relevo' : '') . ($traspaso ? ', traspaso ' . json_encode($traspaso) : ''));
         flash('exito', $persona['nombre'] . ' queda como ' . mb_strtolower(self::CARGOS[$cargo]) . ' de ' . $nombreDepto . '.' . ($cerrados ? ' Se cerró el nombramiento anterior y se conserva su historial.' : ''));
+        redirigir('ajustes/puestos');
+    }
+
+    /** Anota un puesto para quien aún no tiene cuenta: se liga solo cuando verifique ese correo. */
+    public function pendiente(): void
+    {
+        $depto = (int) $this->post('departamento_id');
+        $cargo = $this->post('cargo');
+        $correo = mb_strtolower(trim($this->post('correo')));
+        $inicio = $this->fecha($this->post('fecha_inicio', date('Y-m-d')));
+        $nombreDepto = (string) Database::valor('SELECT nombre FROM departamentos WHERE id = ?', [$depto]);
+        if ($nombreDepto === '' || !isset(self::CARGOS[$cargo]) || !$inicio || $inicio < '2000-01-01' || $inicio > date('Y-m-d', strtotime('+90 days'))
+            || mb_strlen($correo) > 160 || !preg_match('/^[a-z0-9._-]+@([a-z0-9-]+\.)*uaemex\.mx$/', $correo)) {
+            flash('error', 'Elige la dependencia, el puesto, una fecha válida y un correo institucional (termina en uaemex.mx).');
+            redirigir('ajustes/puestos');
+        }
+        $cuenta = Database::una("SELECT id, nombre FROM usuarios WHERE email = ? AND activo = 1", [$correo]);
+        if ($cuenta) {
+            flash('error', 'Ese correo ya tiene cuenta (' . $cuenta['nombre'] . '): asígnale el puesto directamente con «Persona».');
+            redirigir('ajustes/puestos');
+        }
+        Pendientes::anotar($depto, $cargo, $correo, $inicio, (int) Auth::id());
+        Audit::record('puestos::anotar', 'correcto', "Dependencia $depto, puesto $cargo desde $inicio (a la espera del registro)");
+        flash('exito', 'Anotado: el puesto de ' . mb_strtolower(self::CARGOS[$cargo]) . ' de ' . $nombreDepto . ' se ligará cuando esa persona se registre y verifique su correo.');
+        redirigir('ajustes/puestos');
+    }
+
+    public function cancelarPendiente(string $id): void
+    {
+        if (Pendientes::cancelar((int) $id)) {
+            Audit::record('puestos::anotar', 'correcto', 'Se retiró la anotación ' . (int) $id);
+            flash('exito', 'Anotación retirada.');
+        } else {
+            flash('error', 'Esa anotación ya no está pendiente.');
+        }
         redirigir('ajustes/puestos');
     }
 

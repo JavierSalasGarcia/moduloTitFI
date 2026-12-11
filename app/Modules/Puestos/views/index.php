@@ -38,6 +38,15 @@ $csrf = e(Auth::csrfToken());
             </form>
           </div>
         <?php endforeach; endif; ?>
+        <?php foreach ($pendientes[$did] ?? [] as $p): ?>
+          <div>
+            <strong><?= e($cargos[$p['cargo']] ?? $p['cargo']) ?>:</strong> <span class="texto-secundario">a la espera de que <?= e($p['correo']) ?> se registre (desde <?= e($p['fecha_inicio']) ?>)</span>
+            <form method="post" action="<?= url($base . '/pendiente/' . (int) $p['id'] . '/retirar') ?>" style="display:inline" onsubmit="return confirm('¿Retirar esta anotación?')">
+              <input type="hidden" name="_csrf" value="<?= $csrf ?>">
+              <button class="btn btn-mini" type="submit">Retirar</button>
+            </form>
+          </div>
+        <?php endforeach; ?>
         <?php if (!empty($marcadas[$did])): ?>
           <details style="margin-top:6px"><summary class="texto-secundario">Marcadas como titular o asistente en Usuarios (<?= count($marcadas[$did]) ?>)</summary>
             <?php foreach ($marcadas[$did] as $m): ?>
@@ -78,6 +87,24 @@ $csrf = e(Auth::csrfToken());
             <div class="relevo-previa" data-depto="<?= $did ?>" data-url="<?= e(url($base . '/previa')) ?>" hidden></div>
             <small class="texto-secundario">En titular, jefatura, coordinación, encargo y secretaría hay una sola persona a la vez: la anterior termina el día anterior.</small>
             <button class="btn btn-primario" type="submit">Guardar</button>
+          </form>
+          <form method="post" action="<?= url($base . '/pendiente') ?>" class="formulario" style="margin-top:10px;min-width:260px">
+            <input type="hidden" name="_csrf" value="<?= $csrf ?>">
+            <input type="hidden" name="departamento_id" value="<?= $did ?>">
+            <strong>Si aún no tiene cuenta</strong>
+            <label>Puesto
+              <select name="cargo" data-sin-filtro required>
+                <?php foreach ($cargos as $clave => $nombre): ?><option value="<?= e($clave) ?>"><?= e($nombre) ?></option><?php endforeach; ?>
+              </select>
+            </label>
+            <label>Correo institucional
+              <input type="email" name="correo" maxlength="160" placeholder="nombre@uaemex.mx" required>
+            </label>
+            <label>Desde
+              <input type="date" name="fecha_inicio" value="<?= e(date('Y-m-d')) ?>" required>
+            </label>
+            <small class="texto-secundario">Se liga cuando la persona se registre y verifique ese correo; nunca por nombre.</small>
+            <button class="btn" type="submit">Anotar</button>
           </form>
         </details>
       </td>
