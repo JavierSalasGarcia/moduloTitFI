@@ -208,6 +208,10 @@ Orden aproximado; cada línea indica archivos clave.
 - Verificación pública por QR: `/oficios/verificar/{código}` (compara además la huella SHA-256 del PDF en el navegador).
 - Migración 070. Pendiente real: registrar el RFC del titular y cargar los certificados del SAT; primera firma real a cargo del Subdirector.
 
+#### Firma autógrafa con sello (migración 086, 2026-12-11)
+
+El titular elige en `/firmar` entre e.firma y **firma autógrafa**: garabato (en pantalla o por QR desde el celular) + sello de la Subdirección + trama antialteración + QR, **quemados** en la imagen de cada página del PDF (Ghostscript + GD + FPDF). El sello se carga cifrado en Configuración (no se versiona). Detalle y reglas: `docs/FIRMA_AUTOGRAFA.md`.
+
 #### Firma de oficios con e.firma (FIEL): contexto técnico para otra IA
 
 Archivos: `public/assets/js/oficios-firma.js` (UMD, usa `vendor/forge.min.js`), `Oficios/Services/{Pades,Cms,OficiosSub,OficioPdf}.php`, `SubdireccionController` (`firmar`, `firmaPreparar`, `firmaGuardar`), vista `sub_firmar.php`.

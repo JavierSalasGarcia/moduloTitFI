@@ -19,9 +19,13 @@ $edita = in_array($o['estado'], ['borrador', 'en_firma'], true);
     <dt><strong>Fecha</strong></dt><dd style="margin:0"><?= $o['fecha'] ? e(date('d/m/Y', strtotime((string) $o['fecha']))) : '—' ?></dd>
     <dt><strong>Redactó</strong></dt><dd style="margin:0"><?= e($o['autor']) ?></dd>
     <?php if ($o['estado'] === 'firmado'): ?>
-      <dt><strong>Firma</strong></dt><dd style="margin:0">e.firma del SAT · certificado No. <?= e((string) $o['cert_serie']) ?><br><small class="texto-suave"><?= e((string) $o['cert_nombre']) ?> · vigencia <?= e((string) $o['cert_vigencia']) ?></small></dd>
+      <?php if (($o['tipo_firma'] ?? 'efirma') === 'autografa'): ?>
+        <dt><strong>Firma</strong></dt><dd style="margin:0">Autógrafa digitalizada, con sello y trama antialteración</dd>
+      <?php else: ?>
+        <dt><strong>Firma</strong></dt><dd style="margin:0">e.firma del SAT · certificado No. <?= e((string) $o['cert_serie']) ?><br><small class="texto-suave"><?= e((string) $o['cert_nombre']) ?> · vigencia <?= e((string) $o['cert_vigencia']) ?></small></dd>
+      <?php endif; ?>
       <dt><strong>Firmado</strong></dt><dd style="margin:0"><?= e(date('d/m/Y H:i', strtotime((string) $o['firmado_en']))) ?></dd>
-      <dt><strong>Cadena del certificado</strong></dt><dd style="margin:0"><?= e((string) $o['cadena_estado']) ?></dd>
+      <?php if (($o['tipo_firma'] ?? 'efirma') !== 'autografa'): ?><dt><strong>Cadena del certificado</strong></dt><dd style="margin:0"><?= e((string) $o['cadena_estado']) ?></dd><?php endif; ?>
       <dt><strong>Huella (SHA-256)</strong></dt><dd style="margin:0;word-break:break-all"><small class="monoespacio"><?= e((string) $o['sha256']) ?></small></dd>
       <dt><strong>Verificación</strong></dt><dd style="margin:0"><a href="<?= e(OficiosSub::urlVerificacion((string) $o['codigo'])) ?>" target="_blank" rel="noopener">Página pública de verificación</a></dd>
     <?php endif; ?>
@@ -33,7 +37,7 @@ $edita = in_array($o['estado'], ['borrador', 'en_firma'], true);
       <form method="post" action="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/enviar')) ?>" onsubmit="return confirm('Se asignará el siguiente número de oficio y quedará en firma del titular. ¿Enviar?')"><?= $csrf ?><button class="btn btn-primario" type="submit">Enviar a firma</button></form>
     <?php endif; ?>
     <?php if ($o['estado'] === 'en_firma' && $puedeFirmar): ?>
-      <a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/firmar')) ?>">Firmar con e.firma</a>
+      <a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/firmar')) ?>">Firmar (e.firma o autógrafa)</a>
     <?php endif; ?>
     <?php if ($edita): ?>
       <form method="post" action="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/cancelar')) ?>" onsubmit="var m = prompt('Motivo de la cancelación:'); if (!m) return false; this.motivo.value = m; return true;"><?= $csrf ?><input type="hidden" name="motivo"><button class="btn btn-mini btn-peligro" type="submit">Cancelar oficio</button></form>

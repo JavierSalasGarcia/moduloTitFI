@@ -43,6 +43,12 @@ return [
         'GET /oficios/subdireccion/{id}/firmar'              => [SubdireccionController::class, 'firmar'],
         'POST /oficios/subdireccion/{id}/firma/preparar'     => [SubdireccionController::class, 'firmaPreparar'],
         'POST /oficios/subdireccion/{id}/firma/guardar'      => [SubdireccionController::class, 'firmaGuardar'],
+        'POST /oficios/subdireccion/{id}/firma/trazo-enlace' => [SubdireccionController::class, 'trazoEnlace'],
+        'GET /oficios/subdireccion/{id}/firma/trazo-estado'  => [SubdireccionController::class, 'trazoEstado'],
+        'POST /oficios/subdireccion/{id}/firma/autografa'    => [SubdireccionController::class, 'firmaAutografa'],
+        // Página del celular para dibujar la firma: enlace de un solo uso, sin sesión.
+        'GET /oficios/trazo/{token}'                         => [SubdireccionController::class, 'trazoPagina', 'publico'],
+        'POST /oficios/trazo/{token}'                        => [SubdireccionController::class, 'trazoRecibir', 'publico'],
         // Verificación del QR y kit de confianza: sin iniciar sesión.
         'GET /oficios/verificar/{codigo}'                    => [SubdireccionController::class, 'verificar', 'publico'],
         'GET /oficios/confianza'                             => [SubdireccionController::class, 'confianza', 'publico'],

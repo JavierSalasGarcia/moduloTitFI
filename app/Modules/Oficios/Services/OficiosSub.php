@@ -216,13 +216,37 @@ final class OficiosSub
     }
 
     /** PDF del oficio. $sello: líneas visibles de la e.firma (solo al preparar la firma). */
-    public static function pdf(array $o, bool $borrador, ?array $sello = null): string
+    public static function pdf(array $o, bool $borrador, ?array $sello = null, ?array &$marcas = null): string
     {
         $codigo = (string) ($o['codigo'] ?: 'SINCODIGO');
         return OficioPdf::generar([
             'numero_texto' => $o['numero_texto'], 'fecha' => (string) ($o['fecha'] ?: date('Y-m-d')), 'asunto' => $o['asunto'], 'destinatarios' => $o['dest'],
             'cuerpo_html' => $o['cuerpo_html'], 'codigo' => $codigo, 'url' => self::urlVerificacion($codigo), 'borrador' => $borrador,
             'firmante' => self::firmante(), 'sello' => $sello,
+        ], $marcas);
+    }
+
+    /**
+     * PDF con firma autógrafa: el oficio sin sello de e.firma, con el garabato del titular, el sello de la Subdirección y una trama
+     * antialteración quemados en la imagen de cada página (FirmaAutografa). El QR del pie ya viene en el PDF.
+     */
+    public static function pdfAutografa(array $o, string $trazoPng): string
+    {
+        $marcas = null;
+        $base = self::pdf($o, false, null, $marcas);
+        $yn = (float) $marcas['y_nombre'];
+        $ancho = (float) $marcas['ancho'];
+        $der = $ancho - (float) $marcas['margen'];
+        return FirmaAutografa::estampar($base, [
+            'semilla' => (string) ($o['numero_texto'] ?: ('oficio-' . $o['id'])) . '|' . (string) $o['codigo'],
+            'pagina_firma' => (int) $marcas['pagina'],
+            'firma' => $trazoPng,
+            'firma_caja' => ['x' => $ancho / 2 - 33, 'y' => $yn - 24, 'w' => 66.0, 'h' => 26.0],
+            'sello' => Sello::cargar(),
+            'sello_caja' => ['x' => $der - 25, 'y' => $yn - 6, 'w' => 25.0, 'h' => 31.0],
+            'sello_giro' => -4.0,
+            'titulo' => 'Oficio ' . $o['numero_texto'],
+            'autor' => self::firmante()['nombre'],
         ]);
     }
 

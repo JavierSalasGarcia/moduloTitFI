@@ -38,7 +38,7 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
      * @param array{numero_texto:?string,fecha:string,asunto:string,destinatarios:array,cuerpo_html:string,codigo:string,url:string,borrador:bool,
      *              firmante:array{nombre:string,cargo:string[]},sello:?string[]} $o
      */
-    public static function generar(array $o): string
+    public static function generar(array $o, ?array &$marcas = null): string
     {
         $pdf = new self('P', 'mm', 'Letter');
         $pdf->setSourceFile(dirname(__DIR__, 2) . '/Titulacion/plantillas/pdf/Membretada.pdf');
@@ -93,6 +93,8 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
         }
         $pdf->Ln(8);
         $y = $pdf->GetY();
+        // Dónde quedó el bloque de firma (mm): lo usa la firma autógrafa para estampar el garabato y el sello.
+        $marcas = ['pagina' => $pdf->PageNo(), 'y_nombre' => $y + 17, 'ancho' => $pdf->w, 'margen' => 25.0];
         if (!empty($o['sello'])) {
             $pdf->SetFont('DMSans', '', 7);
             $pdf->SetTextColor(70, 70, 70);

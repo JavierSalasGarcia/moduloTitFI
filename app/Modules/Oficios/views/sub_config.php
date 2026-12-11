@@ -1,5 +1,5 @@
 <?php
-/** @var bool $rfc @var array $certificados */
+/** @var bool $rfc @var array $certificados @var bool $sello @var ?string $selloVista @var bool $gs */
 use App\Core\Auth;
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
 ?>
@@ -12,6 +12,17 @@ $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">
     <label><?= $rfc ? 'Reemplazar el RFC' : 'RFC' ?><input type="text" name="rfc" maxlength="13" autocomplete="off" placeholder="ABCD800101XYZ" style="text-transform:uppercase"></label>
     <div><button class="btn btn-primario" type="submit">Guardar</button></div>
   </form>
+</section>
+<section class="card">
+  <h2 style="margin:0 0 6px;font-size:18px">Sello de la Subdirección (firma autógrafa)</h2>
+  <p class="texto-suave" style="margin:0 0 10px">Sube una foto o escaneo del sello sobre papel claro; el fondo se quita solo y la imagen se guarda <strong>cifrada</strong> (nunca se versiona ni se publica). Se estampa junto al garabato en los oficios con firma autógrafa.</p>
+  <?php if ($selloVista): ?><p style="margin:0 0 10px"><img src="<?= e($selloVista) ?>" alt="Sello cargado" style="max-height:120px;background:#fff;border:1px solid var(--gris-100,#dfe6e0);border-radius:6px;padding:6px"></p><?php endif; ?>
+  <p style="margin:0 0 10px"><span class="chip"><?= $sello ? 'Sello cargado' : 'Sin cargar' ?></span> <span class="chip"><?= $gs ? 'Ghostscript disponible' : 'Ghostscript no disponible' ?></span></p>
+  <form method="post" action="<?= e(url('oficios/subdireccion/configuracion')) ?>" enctype="multipart/form-data" style="display:grid;gap:10px;max-width:420px"><?= $csrf ?>
+    <label><?= $sello ? 'Reemplazar el sello' : 'Imagen del sello' ?> (PNG, JPG o WebP)<input type="file" name="sello" accept="image/png,image/jpeg,image/webp" required></label>
+    <div><button class="btn btn-primario" type="submit">Cargar sello</button></div>
+  </form>
+  <?php if ($sello): ?><form method="post" action="<?= e(url('oficios/subdireccion/configuracion')) ?>" style="margin-top:10px"><?= $csrf ?><input type="hidden" name="quitar_sello" value="1"><button class="btn btn-mini btn-peligro" type="submit" onclick="return confirm('¿Quitar el sello?')">Quitar sello</button></form><?php endif; ?>
 </section>
 <section class="card">
   <h2 style="margin:0 0 6px;font-size:18px">Certificados del SAT (kit de confianza)</h2>

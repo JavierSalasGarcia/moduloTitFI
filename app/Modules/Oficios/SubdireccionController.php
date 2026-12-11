@@ -11,8 +11,12 @@ use App\Core\Controller;
 use App\Core\Database;
 use App\Modules\Oficios\Services\Cms;
 use App\Modules\Oficios\Services\Destinatarios;
+use App\Modules\Oficios\Services\FirmaAutografa;
 use App\Modules\Oficios\Services\OficiosSub;
 use App\Modules\Oficios\Services\Pades;
+use App\Modules\Oficios\Services\Rasterizador;
+use App\Modules\Oficios\Services\Sello;
+use App\Modules\Oficios\Services\Trazos;
 use RuntimeException;
 
 /**
@@ -288,7 +292,7 @@ final class SubdireccionController extends Controller
             redirigir('oficios/subdireccion/' . $o['id']);
         }
         $this->vista('sub_firmar', ['titulo' => 'Firmar ' . $o['numero_texto'], 'o' => $o, 'rfcRegistrado' => OficiosSub::rfcTitular() !== '',
-            'certificadosSat' => count(OficiosSub::certificadosPem())]);
+            'certificadosSat' => count(OficiosSub::certificadosPem()), 'selloListo' => Sello::existe(), 'gsListo' => Rasterizador::ejecutable() !== null]);
     }
 
     /** Cola de oficios por firmar: se eligen todos o algunos y se firman con una sola apertura de la e.firma. */
@@ -388,6 +392,131 @@ final class SubdireccionController extends Controller
         }
     }
 
+    // ------------------------------------------------------------------ firma autógrafa (garabato + sello quemados en el PDF)
+
+    /** Crea el enlace de un solo uso para dibujar la firma en el celular y devuelve su QR. */
+    public function trazoEnlace(string $id): void
+    {
+        $this->titular();
+        $o = $this->oficio($id);
+        if (AccessControl::limited('ofs_trazo_enlace:' . (int) Auth::id(), 20, 600)) {
+            $this->json(['ok' => false, 'error' => 'Demasiados intentos. Espera unos minutos.'], 429);
+        }
+        if ($o['estado'] !== 'en_firma') {
+            $this->json(['ok' => false, 'error' => 'Este oficio no está esperando tu firma.'], 422);
+        }
+        $t = Trazos::crear((int) $o['id'], (int) Auth::id());
+        $enlace = rtrim((string) App::config('app.url_publica', 'https://fingenieria.mx'), '/') . '/oficios/trazo/' . $t['token'];
+        $this->json(['ok' => true, 'id' => $t['id'], 'enlace' => $enlace, 'qr' => self::qrSvg($enlace), 'segundos' => 600]);
+    }
+
+    /** ¿Ya llegó el trazo del celular? Devuelve la imagen (solo a quien la pidió) para que el titular la confirme. */
+    public function trazoEstado(string $id): void
+    {
+        $this->titular();
+        $o = $this->oficio($id);
+        $png = Trazos::ver((int) ($_GET['t'] ?? 0), (int) $o['id'], (int) Auth::id());
+        $this->json(['ok' => true, 'recibido' => $png !== null, 'png' => $png !== null ? 'data:image/png;base64,' . base64_encode($png) : null]);
+    }
+
+    /** Estampa firma + sello + trama, guarda el PDF quemado y deja el oficio firmado. */
+    public function firmaAutografa(string $id): void
+    {
+        $this->titular();
+        $o = $this->oficio($id);
+        if (AccessControl::limited('ofs_firma_auto:' . (int) Auth::id(), 15, 300)) {
+            $this->json(['ok' => false, 'error' => 'Demasiados intentos. Espera unos minutos.'], 429);
+        }
+        @set_time_limit(180);
+        try {
+            if ($o['estado'] !== 'en_firma') {
+                throw new RuntimeException('Este oficio no está esperando tu firma.');
+            }
+            if (!Sello::existe() || Sello::cargar() === null) {
+                throw new RuntimeException('Falta cargar el sello de la Subdirección en Configuración.');
+            }
+            $trazoId = ctype_digit($this->post('trazo_id')) && $this->post('trazo_id') !== '' ? (int) $this->post('trazo_id') : 0;
+            $png = $trazoId > 0 ? Trazos::ver($trazoId, (int) $o['id'], (int) Auth::id()) : Trazos::png((string) ($_POST['trazo_png'] ?? ''));
+            if ($png === null) {
+                throw new RuntimeException('El trazo del celular venció o no ha llegado. Vuelve a capturarlo.');
+            }
+            $pdf = OficiosSub::pdfAutografa($o, FirmaAutografa::limpiarTrazo($png));
+            if ($pdf === '') {
+                throw new RuntimeException('No se pudo generar el PDF.');
+            }
+            $nombre = ($o['codigo'] ?: bin2hex(random_bytes(8))) . '.pdf';
+            file_put_contents(self::carpeta() . '/' . $nombre, $pdf);
+            Database::ejecutar(
+                "UPDATE ofs_oficios SET estado = 'firmado', tipo_firma = 'autografa', firmado_por = ?, firmado_en = NOW(), pdf_firmado = ?, pdf_preparado = NULL, sha256 = ?,
+                        cert_serie = NULL, cert_nombre = NULL, cert_emisor = NULL, cert_vigencia = NULL,
+                        cadena_estado = 'Firma autógrafa digitalizada, con sello y trama de seguridad (sin certificado)' WHERE id = ? AND estado = 'en_firma'",
+                [(int) Auth::id(), $nombre, hash('sha256', $pdf), (int) $o['id']]
+            );
+            if ($trazoId > 0) {
+                Database::ejecutar('DELETE FROM ofs_trazos WHERE id = ?', [$trazoId]);
+            }
+            OficiosSub::anotar((int) $o['id'], 'firmado', 'Firma autógrafa');
+            try {
+                Destinatarios::indexar((int) $o['id'], (array) $o['dest']);
+            } catch (\Throwable $e) {
+                Audit::record('oficios_sub', 'error', 'No se pudo registrar a los destinatarios del oficio #' . $o['id'] . ': ' . $e->getMessage());
+            }
+            Audit::record('oficios_sub_firma', 'correcto', 'Firma autógrafa del oficio #' . $o['id'] . ' · ' . $o['numero_texto']);
+            $this->json(['ok' => true, 'url' => url('oficios/subdireccion/' . $o['id'])]);
+        } catch (RuntimeException $e) {
+            Audit::record('oficios_sub_firma', 'error', 'Firma autógrafa del oficio #' . $o['id'] . ': ' . $e->getMessage());
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 422);
+        }
+    }
+
+    /** Página del celular (sin sesión): se llega con el enlace de un solo uso del QR. */
+    public function trazoPagina(string $token): void
+    {
+        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        if (AccessControl::limited('ofs_trazo|' . $ip, 40, 600)) {
+            http_response_code(429);
+            exit('Demasiados intentos. Intenta de nuevo en unos minutos.');
+        }
+        header('Cache-Control: no-store, private');
+        header('X-Robots-Tag: noindex');
+        $t = Trazos::porToken($token);
+        if (!$t) {
+            http_response_code(404);
+        }
+        $this->vista('sub_trazo', ['titulo' => 'Firma del oficio', 'numero' => $t['numero_texto'] ?? null, 'token' => $token], 'publico');
+    }
+
+    public function trazoRecibir(string $token): void
+    {
+        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        if (AccessControl::limited('ofs_trazo|' . $ip, 40, 600)) {
+            $this->json(['ok' => false, 'error' => 'Demasiados intentos.'], 429);
+        }
+        try {
+            Trazos::recibir($token, (string) ($_POST['trazo_png'] ?? ''));
+            $this->json(['ok' => true]);
+        } catch (RuntimeException $e) {
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 422);
+        }
+    }
+
+    /** QR como SVG (para mostrarlo en pantalla). */
+    private static function qrSvg(string $texto): string
+    {
+        $m = \App\Modules\Titulacion\Services\Qr::matriz($texto);
+        $n = count($m);
+        $r = '';
+        foreach ($m as $f => $fila) {
+            foreach ($fila as $c => $on) {
+                if ($on) {
+                    $r .= '<rect x="' . ($c + 2) . '" y="' . ($f + 2) . '" width="1.02" height="1.02"/>';
+                }
+            }
+        }
+        $l = $n + 4;
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . $l . ' ' . $l . '" shape-rendering="crispEdges" role="img" aria-label="Código QR para firmar desde el celular"><rect width="' . $l . '" height="' . $l . '" fill="#fff"/><g fill="#000">' . $r . '</g></svg>';
+    }
+
     /** Reglas del certificado: vigente, para firmar, emitido por el SAT y del titular (por RFC, que nunca se muestra). */
     private function validarCertificado(array $c): void
     {
@@ -434,7 +563,9 @@ final class SubdireccionController extends Controller
         }
         header('Cache-Control: no-store, private');
         $this->vista('sub_config', ['titulo' => 'Configuración de los oficios', 'rfc' => OficiosSub::rfcTitular() !== '',
-            'certificados' => Database::todas('SELECT id, nombre, huella, creado_en FROM ofs_confianza ORDER BY id')]);
+            'certificados' => Database::todas('SELECT id, nombre, huella, creado_en FROM ofs_confianza ORDER BY id'),
+            'sello' => Sello::existe(), 'selloVista' => Sello::existe() ? 'data:image/png;base64,' . base64_encode((string) Sello::cargar()) : null,
+            'gs' => Rasterizador::ejecutable() !== null]);
     }
 
     public function guardarConfiguracion(): void
@@ -447,6 +578,15 @@ final class SubdireccionController extends Controller
             if (trim($this->post('rfc')) !== '') {
                 OficiosSub::guardarRfcTitular($this->post('rfc'));
                 flash('exito', 'RFC del titular registrado (cifrado; no se vuelve a mostrar).');
+            }
+            if ($this->post('quitar_sello') === '1') {
+                Sello::quitar();
+                flash('exito', 'Sello retirado.');
+            }
+            $fs = $_FILES['sello'] ?? null;
+            if (is_array($fs) && ($fs['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK && is_uploaded_file((string) $fs['tmp_name'])) {
+                Sello::guardar((string) file_get_contents((string) $fs['tmp_name']));
+                flash('exito', 'Sello cargado: se quitó el fondo y se guardó cifrado.');
             }
             foreach (['certificado' => $_FILES['certificado'] ?? null] as $f) {
                 if (is_array($f) && ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK && is_uploaded_file((string) $f['tmp_name'])) {

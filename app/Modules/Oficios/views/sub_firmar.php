@@ -1,13 +1,23 @@
 <?php
-/** @var array $o @var bool $rfcRegistrado @var int $certificadosSat */
+/** @var array $o @var bool $rfcRegistrado @var int $certificadosSat @var bool $selloListo @var bool $gsListo */
 use App\Core\Auth;
 $id = (int) $o['id'];
 ?>
 <p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion/' . $id)) ?>">← Oficio</a></p>
 <section class="card">
   <h2 style="margin:0 0 6px;font-size:20px"><?= e($o['numero_texto']) ?> · <?= e($o['asunto']) ?></h2>
-  <p class="texto-suave" style="margin:0 0 12px">Revisa el oficio y fírmalo con tu e.firma del SAT. Si necesitas corregir algo, puedes <a href="<?= e(url('oficios/subdireccion/' . $id . '/editar')) ?>"><strong>editarlo</strong></a>; conserva su número y regresas aquí para firmarlo.</p>
+  <p class="texto-suave" style="margin:0 0 12px">Revisa el oficio y fírmalo con tu e.firma del SAT o con tu firma autógrafa. Si necesitas corregir algo, puedes <a href="<?= e(url('oficios/subdireccion/' . $id . '/editar')) ?>"><strong>editarlo</strong></a>; conserva su número y regresas aquí para firmarlo.</p>
   <iframe title="Vista previa del oficio" src="<?= e(url('oficios/subdireccion/' . $id . '/pdf')) ?>" style="width:100%;height:560px;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px"></iframe>
+</section>
+
+<section class="card" id="selector-firma">
+  <h3 style="margin:0 0 8px;font-size:18px">¿Cómo vas a firmar?</h3>
+  <div role="radiogroup" aria-label="Tipo de firma" style="display:grid;gap:8px;max-width:620px">
+    <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;cursor:pointer;font-weight:400">
+      <input type="radio" name="tipo-firma" value="efirma" checked style="margin-top:4px"><span><strong>Firma electrónica (e.firma del SAT)</strong><br><small class="texto-suave">Firma criptográfica PAdES con tu certificado; el PDF conserva su texto y la firma se valida en Acrobat.</small></span></label>
+    <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;cursor:pointer;font-weight:400">
+      <input type="radio" name="tipo-firma" value="autografa" style="margin-top:4px"><span><strong>Firma autógrafa (garabato) con sello</strong><br><small class="texto-suave">Dibujas tu firma en el celular; se estampa con el sello de la Subdirección, una trama antialteración y el QR, y queda quemada en la imagen del PDF.</small></span></label>
+  </div>
 </section>
 
 <section class="card" id="bloque-firma">
@@ -26,6 +36,38 @@ $id = (int) $o['id'];
       <span id="firma-estado" role="status" aria-live="polite" class="texto-suave" style="margin-left:8px"></span></div>
   </form>
   <?php if ($certificadosSat === 0): ?><p class="texto-suave" style="font-size:13px;margin:12px 0 0">Aún no hay certificados del SAT cargados: la firma se hará, pero la cadena del certificado quedará como «no verificada» hasta que se carguen en Configuración.</p><?php endif; ?>
+</section>
+
+
+<section class="card" id="bloque-autografa" hidden>
+  <h3 style="margin:0 0 6px;font-size:18px">Firma autógrafa con sello</h3>
+  <?php if (!$selloListo): ?>
+    <p class="texto-suave" style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:10px 12px"><strong>Falta el sello:</strong> cárgalo en <a href="<?= e(url('oficios/subdireccion/configuracion')) ?>">Configuración</a> (foto del sello; el fondo se quita solo).</p>
+  <?php endif; ?>
+  <?php if (!$gsListo): ?>
+    <p class="texto-suave" style="background:#fef2f2;border:1px solid #f3c1c1;border-radius:8px;padding:10px 12px">Este servidor no tiene Ghostscript, necesario para quemar la firma en el PDF.</p>
+  <?php endif; ?>
+  <p style="margin:0 0 10px;background:#f3f8f3;border:1px solid var(--gris-100,#dfe6e0);border-radius:8px;padding:10px 12px">
+    Tu garabato <strong>no se guarda</strong>: se usa para este oficio y se descarta. Se funde con el sello y la trama en la imagen de cada hoja; no queda como archivo aparte que se pueda copiar.
+  </p>
+  <div style="display:grid;gap:10px;max-width:640px">
+    <div>
+      <label style="font-weight:600;display:block;margin:0 0 4px">Dibuja tu firma aquí (dedo, lápiz o ratón)</label>
+      <canvas id="pad-firma" style="width:100%;height:190px;border:2px dashed var(--gris-300,#cbd5e1);border-radius:10px;background:#fff;display:block"></canvas>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button class="btn btn-mini" type="button" id="pad-borrar">Borrar</button>
+        <button class="btn btn-mini" type="button" id="btn-celular">Capturarla con mi celular (QR)</button>
+      </div>
+    </div>
+    <div id="caja-celular" hidden style="border:1px solid var(--gris-100,#dfe6e0);border-radius:10px;padding:12px;display:none;gap:14px;align-items:center;flex-wrap:wrap">
+      <div id="qr-celular" style="width:180px;height:180px;flex:none"></div>
+      <div style="flex:1;min-width:200px"><strong>Escanea con tu celular</strong><p class="texto-suave" style="margin:4px 0">Se abre una hoja para firmar. El enlace sirve una sola vez y vence en 10 minutos.</p>
+        <p id="estado-celular" role="status" aria-live="polite" class="texto-suave" style="margin:4px 0"></p>
+        <img id="vista-celular" alt="Firma recibida del celular" hidden style="max-width:100%;max-height:120px;border:1px solid var(--gris-100,#dfe6e0);border-radius:6px;background:#fff"></div>
+    </div>
+    <div><button class="btn btn-primario" type="button" id="btn-autografa"<?= ($selloListo && $gsListo) ? '' : ' disabled' ?>>Estampar firma y sello, y firmar</button>
+      <span id="auto-estado" role="status" aria-live="polite" class="texto-suave" style="margin-left:8px"></span></div>
+  </div>
 </section>
 
 <section class="card">
@@ -80,5 +122,53 @@ $id = (int) $o['id'];
   });
   // La llave y la contraseña no se conservan: al salir de la página se vacían los campos.
   window.addEventListener('pagehide', function () { ['f-cer', 'f-key', 'f-pass'].forEach(function (i) { var x = document.getElementById(i); if (x) x.value = ''; }); });
+})();
+</script>
+<script src="<?= e(url('assets/js/oficios-trazo.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/oficios-trazo.js'))) ?>"></script>
+<script>
+(function () {
+  var csrf = <?= json_encode(Auth::csrfToken()) ?>, base = <?= json_encode(url('oficios/subdireccion/' . $id)) ?>;
+  var bEf = document.getElementById('bloque-firma'), bAu = document.getElementById('bloque-autografa');
+  var pad = null, trazoId = 0, sondeo = null;
+  document.querySelectorAll('input[name=tipo-firma]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      var auto = this.value === 'autografa'; bEf.hidden = auto; bAu.hidden = !auto;
+      if (auto) { if (!pad) pad = OficioTrazo.montar(document.getElementById('pad-firma'), {}); else pad.reajustar(); }
+    });
+  });
+  function post(url, datos) {
+    var c = new URLSearchParams(); c.set('_csrf', csrf);
+    Object.keys(datos || {}).forEach(function (k) { c.set(k, datos[k]); });
+    return fetch(url, { method: 'POST', credentials: 'same-origin', body: c, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok || !d.ok) throw new Error(d.error || 'No se pudo completar.'); return d; }); });
+  }
+  var est = document.getElementById('auto-estado'), btn = document.getElementById('btn-autografa');
+  function msg(t, error) { est.textContent = t; est.style.color = error ? '#b91c1c' : ''; }
+  document.getElementById('pad-borrar').addEventListener('click', function () { if (pad) pad.limpiar(); trazoId = 0; document.getElementById('vista-celular').hidden = true; });
+  document.getElementById('btn-celular').addEventListener('click', function () {
+    var caja = document.getElementById('caja-celular'), e2 = document.getElementById('estado-celular');
+    post(base + '/firma/trazo-enlace', {}).then(function (d) {
+      trazoId = 0; caja.hidden = false; caja.style.display = 'flex';
+      document.getElementById('qr-celular').innerHTML = d.qr; document.querySelector('#qr-celular svg').style.cssText = 'width:100%;height:100%';
+      e2.textContent = 'Esperando tu firma…'; clearInterval(sondeo);
+      var vence = Date.now() + d.segundos * 1000, id = d.id;
+      sondeo = setInterval(function () {
+        if (Date.now() > vence) { clearInterval(sondeo); e2.textContent = 'El enlace venció. Genera otro.'; return; }
+        fetch(base + '/firma/trazo-estado?t=' + id, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
+          if (r.recibido) { clearInterval(sondeo); trazoId = id; var im = document.getElementById('vista-celular'); im.src = r.png; im.hidden = false; e2.textContent = 'Firma recibida. Revísala y confirma abajo.'; }
+        }).catch(function () {});
+      }, 2000);
+    }).catch(function (e) { e2.textContent = e.message; caja.hidden = false; caja.style.display = 'flex'; });
+  });
+  btn.addEventListener('click', function () {
+    var datos = {};
+    if (trazoId) datos.trazo_id = trazoId;
+    else if (pad && !pad.vacio()) datos.trazo_png = pad.png();
+    else { msg('Dibuja tu firma o captúrala con el celular.', true); return; }
+    btn.disabled = true; msg('Estampando firma, sello y trama (puede tardar unos segundos)…');
+    post(base + '/firma/autografa', datos).then(function (d) {
+      msg('Oficio firmado.'); setTimeout(function () { location.href = d.url; }, 900);
+    }).catch(function (e) { btn.disabled = false; msg(e.message, true); });
+  });
 })();
 </script>
