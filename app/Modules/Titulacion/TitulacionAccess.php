@@ -27,6 +27,9 @@ final class TitulacionAccess
         if ($email !== '' && in_array($email, $gestores, true)) {
             return true;
         }
+        if (in_array(Auth::id(), array_column(\App\Core\Puestos::cuentasDe((array) App::config('titulacion.departamentos', [])), 'id'), true)) {
+            return true;
+        }
         return in_array((string) ($u['rol'] ?? ''), ['titular', 'operativo', 'coordinador'], true)
             && in_array((string) ($u['depto_clave'] ?? ''), (array) App::config('titulacion.departamentos', []), true);
     }

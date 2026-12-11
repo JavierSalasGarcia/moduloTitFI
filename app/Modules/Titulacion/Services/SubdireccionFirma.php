@@ -6,6 +6,7 @@ namespace App\Modules\Titulacion\Services;
 use App\Core\Audit;
 use App\Core\Auth;
 use App\Core\Database;
+use App\Core\Puestos;
 use App\Modules\Titulacion\Catalogo;
 use App\Modules\Titulacion\Flujo;
 use App\Modules\Titulacion\TitulacionRepository;
@@ -29,21 +30,53 @@ final class SubdireccionFirma
         return Autoridades::subdirector()['email'] ?? '';
     }
 
+    /** Quien ocupa el puesto hoy (registro de puestos, docs/PUESTOS.md): se compara la cuenta, no el correo. */
     public static function esSubdirector(): bool
     {
-        $c = strtolower(trim((string) (Auth::usuario()['email'] ?? '')));
-        return $c !== '' && $c === self::correoSubdirector();
+        $id = Auth::id();
+        return $id > 0 && $id === (int) (Autoridades::subdirector()['id'] ?? 0);
+    }
+
+    /**
+     * Cuenta del Subdirector para las llaves de API (sin sesión): la persona que ocupa el puesto y, mientras dure la
+     * transición, la cuenta cuyo correo es el correo del puesto de la Subdirección Académica.
+     */
+    public static function esCuentaDelSubdirector(int $usuarioId, string $email): bool
+    {
+        $s = Autoridades::subdirector();
+        if (!$s) {
+            return false;
+        }
+        if ($usuarioId > 0 && $usuarioId === (int) $s['id']) {
+            return true;
+        }
+        try {
+            $puesto = strtolower(trim((string) Database::valor(
+                "SELECT correo_puesto FROM departamentos WHERE clave IN ('subdireccion_academica','titular_de_la_subdireccion_academica') AND correo_puesto IS NOT NULL LIMIT 1"
+            )));
+        } catch (Throwable) {
+            return false;
+        }
+        return $puesto !== '' && strtolower(trim($email)) === $puesto;
     }
 
     public static function esDirector(): bool
     {
-        $c = strtolower(trim((string) (Auth::usuario()['email'] ?? '')));
-        $d = Autoridades::director()['email'] ?? '';
-        return $c !== '' && $c === $d;
+        $id = Auth::id();
+        return $id > 0 && $id === (int) (Autoridades::director()['id'] ?? 0);
     }
 
+    /** Asistente de la Subdirección: el puesto de asistente de la dependencia o, por ahora, la lista anterior de asistentes. */
     public static function esAsistente(): bool
     {
+        $id = Auth::id();
+        if ($id <= 0) {
+            return false;
+        }
+        if (Puestos::cuentasDe(['subdireccion_academica', 'titular_de_la_subdireccion_academica'], ['asistente'])
+            && in_array($id, array_column(Puestos::cuentasDe(['subdireccion_academica', 'titular_de_la_subdireccion_academica'], ['asistente']), 'id'), true)) {
+            return true;
+        }
         $c = strtolower(trim((string) (Auth::usuario()['email'] ?? '')));
         if ($c === '') {
             return false;
@@ -57,9 +90,8 @@ final class SubdireccionFirma
 
     public static function esJefeTitulacion(): bool
     {
-        $c = strtolower(trim((string) (Auth::usuario()['email'] ?? '')));
-        $j = Autoridades::jefeTitulacion()['email'] ?? '';
-        return $c !== '' && $c === $j;
+        $id = Auth::id();
+        return $id > 0 && $id === (int) (Autoridades::jefeTitulacion()['id'] ?? 0);
     }
 
     public static function puedeFirmar(): bool

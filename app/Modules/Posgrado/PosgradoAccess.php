@@ -129,6 +129,9 @@ final class PosgradoAccess
             return true;
         }
         $deptos = (array) App::config('posgrado.departamentos', []);
+        if (in_array(Auth::id(), array_column(\App\Core\Puestos::cuentasDe($deptos), 'id'), true)) {
+            return true;
+        }
         if (in_array((string) ($u['rol'] ?? ''), ['titular', 'operativo', 'coordinador'], true) && in_array((string) ($u['depto_clave'] ?? ''), $deptos, true)) {
             return true;
         }

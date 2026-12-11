@@ -49,8 +49,7 @@ final class ApiCasos
                 return self::responder(401, ['error' => 'Llave ausente, vencida o revocada.']);
             }
             $oficina = ((array) App::config('asuntos.oficinas', []))[self::OFICINAS['caso']] ?? null;
-            $gestores = array_map(static fn($g): string => strtolower(trim((string) $g)), (array) ($oficina['gestores'] ?? []));
-            if (!$oficina || !in_array(strtolower(trim((string) $u['email'])), $gestores, true)) {
+            if (!$oficina || !AsuntosAccess::esGestorDeCuenta($oficina, (int) $u['id'], (string) $u['email'])) {
                 self::auditar($u, 'denegado', 'La cuenta no gestiona expedientes de la oficina');
                 return self::responder(403, ['error' => 'Esta cuenta no puede abrir casos de la oficina.']);
             }

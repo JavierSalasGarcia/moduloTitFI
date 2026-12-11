@@ -46,7 +46,7 @@ final class ApiOficios
             return false;
         }
         try {
-            return $email === strtolower(SubdireccionFirma::correoSubdirector())
+            return SubdireccionFirma::esCuentaDelSubdirector($usuarioId, $email)
                 || Acceso::tiene($usuarioId, 'consejos.gestor')
                 || (bool) Database::valor('SELECT 1 FROM tit_asistentes WHERE email = ? AND activo = 1', [$email]);
         } catch (\Throwable) {

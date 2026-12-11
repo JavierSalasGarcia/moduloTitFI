@@ -26,6 +26,7 @@ final class Firmantes
         }
         $r = [];
         $vistos = [];
+        $conRegistro = [];
         foreach (Database::todas(
             "SELECT dr.id, dr.cargo, u.id AS usuario_id, u.nombre, u.grado, u.genero, u.email, d.id AS depto_id, d.nombre AS depto, d.clave AS depto_clave
                FROM departamento_responsables dr
@@ -37,6 +38,7 @@ final class Firmantes
         ) as $f) {
             $r['d' . $f['id']] = self::opcion('d' . $f['id'], $f, self::cargoDepartamento((string) $f['cargo'], $f, (string) $f['depto'], (string) $f['depto_clave']));
             $vistos[(int) $f['usuario_id'] . '-' . (int) $f['depto_id']] = true;
+            $conRegistro[(int) $f['depto_id']] = true;   // el registro de puestos manda sobre la marca de las cuentas
         }
         foreach (Database::todas(
             "SELECT pr.id, u.id AS usuario_id, u.nombre, u.grado, u.genero, u.email, p.nombre AS programa, p.nivel, d.id AS depto_id, d.nombre AS depto, d.clave AS depto_clave
@@ -64,7 +66,7 @@ final class Firmantes
               ORDER BY d.nombre, u.nombre"
         ) as $f) {
             $k = (int) $f['usuario_id'] . '-' . (int) $f['depto_id'];
-            if (isset($vistos[$k])) {
+            if (isset($vistos[$k]) || isset($conRegistro[(int) $f['depto_id']])) {
                 continue;
             }
             $vistos[$k] = true;

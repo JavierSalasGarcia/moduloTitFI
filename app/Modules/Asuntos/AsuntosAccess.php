@@ -45,9 +45,28 @@ final class AsuntosAccess
         if (in_array($email, $gestores, true) || Acceso::puede('asuntos.gestor', [], null, null, 'usar', false)) {
             return true;
         }
+        if (in_array(Auth::id(), array_column(Puestos::cuentasDe((array) ($oficina['departamentos'] ?? [])), 'id'), true)) {
+            return true;   // ocupa un puesto en la dependencia de la oficina
+        }
         return in_array((string) ($u['rol'] ?? ''), ['admin', 'titular', 'operativo'], true)
             && (($u['rol'] ?? '') === 'admin'
                 || in_array((string) ($u['depto_clave'] ?? ''), (array) ($oficina['departamentos'] ?? []), true));
+    }
+
+    /** Lo mismo para una cuenta identificada por llave de API (sin sesión). */
+    public static function esGestorDeCuenta(array $oficina, int $usuarioId, string $correo): bool
+    {
+        $correo = strtolower(trim($correo));
+        $gestores = array_map(static fn($valor): string => strtolower(trim((string) $valor)), (array) ($oficina['gestores'] ?? []));
+        $deptos = (array) ($oficina['departamentos'] ?? []);
+        if ($correo !== '' && in_array($correo, $gestores, true)) {
+            return true;
+        }
+        if (in_array($usuarioId, array_column(Puestos::cuentasDe($deptos), 'id'), true)) {
+            return true;
+        }
+        return in_array('subdireccion_academica', $deptos, true)
+            && \App\Modules\Titulacion\Services\SubdireccionFirma::esCuentaDelSubdirector($usuarioId, $correo);
     }
 
     /** Condición del menú «Seguimiento»: gestiona los expedientes de alguna oficina. */

@@ -4,7 +4,7 @@
 coordinación) es un nombramiento con fechas que la persona ocupa; cuando cambia el ocupante no cambian las cuentas.
 La cuenta genérica `xxx@uaemex.mx` de una coordinación es el **correo del puesto** (contacto), no una cuenta para iniciar sesión.
 
-Plan completo y decisiones: ver las cinco etapas más abajo. Hoy están hechas las **etapas 1 y 2**.
+Plan completo y decisiones: ver las cinco etapas más abajo. Hoy están hechas las **etapas 1, 2 y 3**.
 
 ## Etapa 1: registro de puestos (migración 084)
 
@@ -38,10 +38,22 @@ alta, un relevo o un término surten efecto de inmediato y no hay que volver a i
   varios puestos en dependencias distintas; sigue valiendo el puesto principal. Los correos al personal de una dependencia siguen
   incluyendo también a las cuentas marcadas en Usuarios hasta la etapa 5.
 
-## Etapas siguientes
+## Etapa 3: firmas y autoridades
 
-3. Subdirector, Director y gestores salen solo del registro (hoy `SubdireccionFirma::esSubdirector` compara el correo y
-   `app/config.php` trae correos escritos a mano). Cada firma guarda persona y cargo.
+- `SubdireccionFirma::esSubdirector`, `esDirector` y `esJefeTitulacion` comparan la **cuenta** con quien ocupa el puesto en el
+  registro (`Autoridades`), ya no el correo. El asistente de la Subdirección puede ser quien tenga el puesto de asistente de esa
+  dependencia o, mientras dure la transición, estar en la lista anterior `tit_asistentes`.
+- Las llaves de API (Samy, oficios, casos) no tienen sesión: `SubdireccionFirma::esCuentaDelSubdirector()` acepta a la persona
+  que ocupa el puesto y, durante la convivencia, a la cuenta cuyo correo es el **correo del puesto** (`departamentos.correo_puesto`
+  de la Subdirección Académica). `AsuntosAccess::esGestorDeCuenta()` aplica lo mismo a las oficinas de Seguimiento.
+- Quien ocupa un puesto en las dependencias de Titulación, Posgrado o de una oficina de Seguimiento queda como personal o gestor
+  sin necesidad de aparecer en `app/config.php`. Esos correos escritos a mano se quitan en la etapa 5, junto con la cuenta genérica.
+- `Firmantes` (Constancias) ya no repite a la persona del puesto y a la cuenta marcada de la misma dependencia.
+- Cada firma ya guarda la cuenta de quien firmó y la capacidad (personal o delegada) en `tit_firmas_subdireccion`.
+- Para que la Subdirección pase a la cuenta personal: registrar el puesto de titular de la Subdirección Académica en
+  `/ajustes/puestos` y poner su correo del puesto; el relevo es inmediato.
+
+## Etapas siguientes
 4. Relevo con vista previa y reasignación de lo pendiente (trámites tomados, constancias por firmar, reuniones, encuestas y
    grupos creados para la dependencia). Quien deja el puesto pierde el acceso ese día.
 5. Retiro de cuentas genéricas: se asigna el puesto a la cuenta personal, se mueve la ficha de profesor, se emite de nuevo la

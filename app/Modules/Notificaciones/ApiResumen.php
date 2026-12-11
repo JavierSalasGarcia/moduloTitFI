@@ -62,8 +62,7 @@ final class ApiResumen
             $correos
         );
         $porFirmar = [];
-        if (\App\Modules\Titulacion\Services\SubdireccionFirma::correoSubdirector() !== ''
-            && $email === strtolower(\App\Modules\Titulacion\Services\SubdireccionFirma::correoSubdirector())) {
+        if (\App\Modules\Titulacion\Services\SubdireccionFirma::esCuentaDelSubdirector((int) $u['id'], $email)) {
             $porFirmar = Database::todas(
                 "SELECT id, numero_texto AS numero, asunto, enviado_en FROM ofs_oficios WHERE estado = 'en_firma' ORDER BY enviado_en DESC LIMIT 30"
             );
