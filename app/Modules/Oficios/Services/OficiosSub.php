@@ -242,7 +242,7 @@ final class OficiosSub
             'firma_caja' => ['x' => $ancho / 2 - 33, 'y' => $yn - 24, 'w' => 66.0, 'h' => 26.0],
             'sello' => Sello::cargar(),
             // El sello se estampa a medias sobre el garabato y a medias sobre la leyenda del año, como un sello de goma real.
-            'sello_caja' => ['x' => $ancho / 2 + 16.25, 'y' => $yn - 38.65, 'w' => 32.5, 'h' => 40.3],   // 30 % más grande, con el mismo centro
+            'sello_caja' => ['x' => $ancho / 2 + 13.81, 'y' => $yn - 41.67, 'w' => 37.38, 'h' => 46.35],   // 1.3 × 1.15 del tamaño original, con el mismo centro
             'sello_giro' => -4.0,
             'titulo' => 'Oficio ' . $o['numero_texto'],
             'autor' => self::firmante()['nombre'],
