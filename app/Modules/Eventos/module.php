@@ -10,10 +10,9 @@ return [
     'clave' => 'eventos',
     // Catálogo de consulta del asistente (docs/ASISTENTE_JEV_GEMINI.md).
     'consulta' => [
-        ['ruta' => 'eventos', 'descripcion' => 'Avisos, convocatorias, calendarios de exámenes y eventos de la Facultad, con registro de asistencia.', 'palabras' => 'aviso avisos evento eventos convocatoria conferencia taller curso asistencia examen examenes exámenes calendario definitivos ordinarios extraordinarios inauguración comunicado'],
+        ['ruta' => 'eventos', 'descripcion' => 'Avisos, convocatorias, calendarios de exámenes y eventos de la Facultad, con registro de asistencia.', 'palabras' => 'evento pasado grabación material aviso avisos evento eventos convocatoria conferencia taller curso asistencia examen examenes exámenes calendario definitivos ordinarios extraordinarios inauguración comunicado'],
         ['ruta' => 'eventos/expediente', 'descripcion' => 'Tu expediente de formación integral: eventos a los que asististe y sus evidencias.', 'palabras' => 'formación integral expediente créditos evidencia'],
         ['ruta' => 'eventos/oficios', 'descripcion' => 'Oficios firmados de la Subdirección Académica dirigidos a ti o a un grupo al que perteneces (todos los profesores, tiempo completo…): fecha, número de oficio y asunto, con el PDF firmado.', 'palabras' => 'oficio oficios circular subdirección académica número de oficio firmado profesores'],
-        ['ruta' => 'eventos/biblioteca', 'descripcion' => 'Biblioteca de eventos pasados y sus materiales.', 'palabras' => 'evento pasado grabación material'],
     ],
     'menu'  => [
         ['seccion' => 'MI ESPACIO', 'titulo' => 'Avisos y eventos', 'ruta' => 'eventos',
@@ -23,8 +22,6 @@ return [
          'roles' => ['admin', 'titular', 'operativo', 'coordinador', 'profesor', 'alumno', 'bibliotecario'], 'orden' => 4],
         ['seccion' => 'MI ESPACIO', 'titulo' => 'Mi expediente de formación integral', 'ruta' => 'eventos/expediente',
          'roles' => ['admin', 'titular', 'operativo', 'coordinador', 'profesor', 'alumno', 'bibliotecario'], 'orden' => 5],
-        ['seccion' => 'RECURSOS', 'titulo' => 'Biblioteca de eventos', 'ruta' => 'eventos/biblioteca',
-         'roles' => ['admin', 'titular', 'operativo', 'profesor', 'alumno', 'bibliotecario'], 'orden' => 38, 'dinamico' => true],
         ['seccion' => 'RECURSOS', 'titulo' => 'Evidencias por carrera (acreditación)', 'ruta' => 'eventos/acreditacion',
          'roles' => ['admin', 'titular', 'operativo', 'coordinador'], 'orden' => 39],
     ],

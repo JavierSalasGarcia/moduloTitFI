@@ -149,8 +149,7 @@ ni deben subirse a la carpeta pública). Las contraseñas de las cuentas demo no
 - **Avisos y eventos → Mi Calendario**: los departamentos emiten avisos de reuniones o
   conferencias; cualquier usuario los agrega con un clic a su calendario personal del
   sitio (RECURSOS → Mi Calendario, vista mensual). Hay buscador por texto y categoría;
-  los eventos concluidos se archivan en la **Biblioteca de eventos** con carruseles por
-  categoría.
+  «Avisos y eventos» los muestra en carruseles por categoría, con lo concluido en gris.
 
 ## Cómo agregar un módulo
 

@@ -15,7 +15,7 @@ $metodos = ['qr' => 'QR', 'clave' => 'Palabra clave', 'constancia' => 'Constanci
 @media(max-width:640px){.ev-post{float:none;max-width:100%;margin:0 0 12px}.ev-datos{grid-template-columns:1fr}}
 </style>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-  <a class="enlace" href="<?= url($concluido ? 'eventos/biblioteca' : 'eventos') ?>"><?= icono('flecha-izq', 14) ?> Volver</a>
+  <a class="enlace" href="<?= url('eventos') ?>"><?= icono('flecha-izq', 14) ?> Volver</a>
   <?php if (!$concluido): ?><form method="post" action="<?= url('eventos/no-leido') ?>" style="margin:0"><input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>"><input type="hidden" name="tipo" value="evento"><input type="hidden" name="id" value="<?= (int) $ev['id'] ?>"><button class="btn btn-mini" type="submit">Marcar como no leído</button></form><?php endif; ?>
 </div>
 

@@ -12,9 +12,9 @@ use App\Core\View;
  * Avisos de eventos (reuniones, conferencias…) emitidos por los
  * departamentos. Los usuarios los agregan con un clic a su calendario
  * personal (menú RECURSOS → Mi Calendario). Incluye buscador, filtros por
- * carrera, semestre, tema y formato (ver Clasificacion) y una biblioteca de
- * eventos concluidos en carruseles por categoría. La publicación, la
- * asistencia y las evidencias están en AvisosController y AsistenciaController.
+ * carrera, semestre, tema y formato (ver Clasificacion). Todo se ve en una sola
+ * pantalla, en carruseles por categoría, con lo concluido en gris. La publicación,
+ * la asistencia y las evidencias están en AvisosController y AsistenciaController.
  */
 final class EventosController extends Controller
 {
@@ -38,7 +38,7 @@ final class EventosController extends Controller
         $puedeEmitirEventos = Clasificacion::puedePublicar();
         $puedeEmitirComunicados = $this->puedeEmitirComunicados();
 
-        // 1. Eventos próximos y los concluidos en los últimos 90 días (estos salen en gris; el resto está en la biblioteca)
+        // 1. Todos los eventos, próximos y concluidos (estos salen en gris)
         // (con los filtros de carrera, semestre, tema… de Clasificacion)
         [$condicion, $params] = $this->filtros();
         $eventos = Database::todas(
@@ -46,8 +46,8 @@ final class EventosController extends Controller
                     EXISTS(SELECT 1 FROM evento_suscripciones s WHERE s.evento_id = ev.id AND s.usuario_id = ?) AS suscrito,
                     (SELECT COUNT(*) FROM evento_suscripciones s2 WHERE s2.evento_id = ev.id) AS interesados
                FROM eventos ev JOIN departamentos d ON d.id = ev.depto_id
-              WHERE COALESCE(ev.fin, ev.inicio) >= DATE_SUB(NOW(), INTERVAL 90 DAY) {$condicion}
-              ORDER BY ev.inicio",
+              WHERE 1 = 1 {$condicion}
+              ORDER BY ev.inicio DESC",
             [Auth::id(), ...$params]
         );
         $perfil = Clasificacion::perfil();
@@ -56,9 +56,13 @@ final class EventosController extends Controller
 
         // 2. Avisos oficiales: cada aviso aparece una sola vez, aunque la persona pertenezca a varios programas destinatarios
         $comunicados = \App\Modules\Comunicados\Avisos::visibles($puedeEmitirComunicados);
+        $items = self::lista($comunicados, $eventos, Lecturas::leidos());
         $this->vista('index', [
             'titulo'     => 'Avisos y eventos',
-            'items'      => self::lista($comunicados, $eventos, Lecturas::leidos()),
+            'items'      => $items,
+            'secciones'  => self::porCategoria($items),
+            'gestionables' => array_values(array_filter($items, static fn(array $it): bool => $it['tipo'] === 'evento'
+                ? Clasificacion::puedeGestionar($it['dato']) : \App\Modules\Comunicados\Avisos::puedeGestionar($it['dato']))),
             'eventos'    => $eventos,
             'avisosArchivo' => false,
             'categorias' => self::CATEGORIAS,
@@ -94,8 +98,9 @@ final class EventosController extends Controller
             $c['programas_lista'] = array_column(Database::todas('SELECT p.siglas FROM comunicado_programas cp JOIN programas p ON p.id = cp.programa_id WHERE cp.comunicado_id = ? ORDER BY p.siglas', [(int) $c['id']]), 'siglas');
         }
         unset($c);
+        $items = self::lista($comunicados, [], ['comunicado' => [], 'evento' => []]);
         $this->vista('index', [
-            'titulo' => 'Avisos', 'seccion' => 'Avisos', 'items' => self::lista($comunicados, [], ['comunicado' => [], 'evento' => []]),
+            'titulo' => 'Avisos', 'seccion' => 'Avisos', 'items' => $items, 'secciones' => self::porCategoria($items), 'gestionables' => [],
             'visitante' => true, 'avisosArchivo' => false, 'puedeEmitir' => false, 'puedeEmitirComunicados' => false,
         ], 'publico');
     }
@@ -127,9 +132,36 @@ final class EventosController extends Controller
                 'titulo' => $ev['titulo'], 'texto' => (string) ($ev['descripcion'] ?? ''), 'fecha' => $ev['creado_en'] ?? $ev['inicio'], 'origen' => $ev['depto'],
                 'importante' => false, 'borrador' => false, 'vencido' => strtotime((string) ($ev['fin'] ?: $ev['inicio'])) < time(), 'leido' => !empty($leidos['evento'][(int) $ev['id']]), 'url' => 'eventos/' . (int) $ev['id'], 'dato' => $ev];
         }
-        // Lo vigente primero (lo importante, luego lo no leído y lo más reciente); al final lo vencido, lo más reciente primero.
-        usort($items, static fn($a, $b) => [$a['vencido'], $b['importante'] && !$b['vencido'], $a['leido'], $b['fecha']] <=> [$b['vencido'], $a['importante'] && !$a['vencido'], $b['leido'], $a['fecha']]);
         return $items;
+    }
+
+    /**
+     * Reparte avisos y eventos por categoría. Dentro de cada una: primero lo vigente (lo importante y luego lo más cercano a hoy:
+     * el evento que sigue, el aviso recién publicado) y al final lo concluido, lo más reciente primero.
+     *
+     * @return array<string,array{nombre:string,items:array}>
+     */
+    private static function porCategoria(array $items): array
+    {
+        $nombres = ['avisos' => 'Avisos oficiales', 'convocatorias' => 'Convocatorias', 'examenes' => 'Exámenes']
+            + array_diff_key(self::CATEGORIAS, ['convocatoria' => 1]);
+        $grupos = [];
+        foreach ($items as $it) {
+            $clave = $it['tipo'] === 'comunicado' || $it['filtro'] === 'convocatorias' ? $it['filtro'] : (string) $it['dato']['categoria'];
+            $grupos[isset($nombres[$clave]) ? $clave : 'otro'][] = $it;
+        }
+        $ahora = time();
+        $orden = static fn(array $i): array => [$i['vencido'], !($i['importante'] && !$i['vencido']),
+            abs($ahora - (int) strtotime((string) ($i['tipo'] === 'evento' ? $i['dato']['inicio'] : $i['fecha'])))];
+        $secciones = [];
+        foreach ($nombres as $clave => $nombre) {
+            if (empty($grupos[$clave])) {
+                continue;
+            }
+            usort($grupos[$clave], static fn(array $a, array $b): int => $orden($a) <=> $orden($b));
+            $secciones[$clave] = ['nombre' => $nombre, 'items' => $grupos[$clave]];
+        }
+        return $secciones;
     }
 
     private function puedeEmitirComunicados(): bool
@@ -137,34 +169,10 @@ final class EventosController extends Controller
         return \App\Modules\Comunicados\Avisos::puedeEmitir();
     }
 
-    /** Biblioteca de eventos concluidos: carruseles por categoría. */
+    /** La «Biblioteca de eventos» se fundió en «Avisos y eventos»; se conservan los enlaces guardados. */
     public function biblioteca(): void
     {
-        [$condicion, $params] = $this->filtros();
-        $pasados = Database::todas(
-            "SELECT ev.*, d.nombre AS depto
-               FROM eventos ev JOIN departamentos d ON d.id = ev.depto_id
-              WHERE COALESCE(ev.fin, ev.inicio) < NOW() {$condicion}
-              ORDER BY ev.inicio DESC",
-            $params
-        );
-
-        $porCategoria = [];
-        foreach ($pasados as $ev) {
-            $porCategoria[$ev['categoria']][] = $ev;
-        }
-        // Presentar en el orden del catálogo de categorías
-        $porCategoria = array_replace(
-            array_intersect_key(array_fill_keys(array_keys(self::CATEGORIAS), []), $porCategoria),
-            $porCategoria
-        );
-
-        $this->vista('biblioteca', [
-            'titulo'       => 'Biblioteca de eventos',
-            'porCategoria' => array_filter($porCategoria),
-            'q'            => trim((string) ($_GET['q'] ?? '')),
-            'categorias'   => self::CATEGORIAS,
-        ]);
+        redirigir('eventos');
     }
 
     public function detalle(string $id): void

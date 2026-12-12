@@ -375,3 +375,7 @@ cierra cuando salen por SICOINS. No es el módulo `Tickets` (apoyo entre áreas)
 
 ### Auditorios y salas en una sola pantalla (`/espacios`, migración 093, 2026-12-12)
 - Se fundieron «Calendario» y «Administrar espacios» (una sola entrada «Auditorios y salas», abierta también al alumnado): selector del lugar, calendario del mes, horas del día en colores por tipo y arrastre con el dedo para apartar o liberar. Tipos con anticipación máxima (examen 2 meses y con programa; evento académico 8 días; coloquio/congreso/taller 1 mes; clase 2 días), ligado con un evento de «Avisos y eventos» y botón «Añadir a mi agenda». Editores por lugar con el buscador universal, solo visible para quien administra. Detalle: `docs/ESPACIOS.md`.
+
+### «Avisos y eventos» en una sola pantalla (2026-12-12)
+- Se eliminó la «Biblioteca de eventos» (`/eventos/biblioteca` redirige a `/eventos`). `/eventos` muestra un carrusel por categoría (Avisos oficiales, Convocatorias, Exámenes y los formatos de evento); en cada uno va primero lo vigente y lo concluido o vencido sale en gris. Publicar y editar está al final y solo para quien puede.
+- Administrar un aviso oficial exige poder emitir desde su área (`Comunicados\Avisos::puedeGestionar`): antes bastaba tener la adscripción, también siendo alumno.

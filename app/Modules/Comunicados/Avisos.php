@@ -60,7 +60,8 @@ final class Avisos
 
     public static function puedeGestionar(array $c): bool
     {
-        return Auth::tieneRol('admin') || in_array((int) $c['depto_id'], Auth::departamentoIds(), true);
+        // Ser del departamento no basta (el alumnado también tiene adscripción): solo quien puede emitir desde esa área.
+        return Auth::tieneRol('admin') || in_array((int) $c['depto_id'], array_map('intval', array_column(self::emisores(), 'id')), true);
     }
 
     /** Publica el aviso (un solo registro) y sus programas destinatarios. @throws \InvalidArgumentException */

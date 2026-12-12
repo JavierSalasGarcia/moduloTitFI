@@ -69,8 +69,7 @@ final class InterfaceUi
         'teams' => ['Documentos de la Facultad', '', 'Equipos y canales de Teams de la Facultad.'],
         'enlaces' => ['Mis herramientas', '', 'Tu lista personal de enlaces y documentos compartidos, con buscador.'],
         'recursos/*' => ['Documentos de la Facultad', '', ''],
-        'espacios' => ['Espacios y eventos', '', 'Ocupación del Auditorio 120-A y las salas, por día y hora.'],
-        'eventos/biblioteca' => ['Espacios y eventos', 'Eventos', 'Carteles y evidencias de eventos anteriores.'],
+        'espacios' => ['', '', 'Ocupación del Auditorio 120-A y las salas, por día y hora.'],
         'asuntos' => ['Gestión y seguimiento', '', 'Avances, archivos y cierre de los casos de la Subdirección.', 'Seguimiento de casos'],
         'justificantes' => ['-', '', ''],
         'concesiones' => ['Gestión y seguimiento', '', 'Accesos especiales por persona, con vigencia.'],
@@ -101,7 +100,7 @@ final class InterfaceUi
             $group = match ($root) {
                 '', 'notificaciones' => 'Inicio', 'seguridad' => 'Inicio', 'perfil' => 'Inicio', 'tickets','solicitudes','firmas','funciones','grupos-destinatarios' => 'Trámites y seguimiento',
                 // Avisos, eventos, oficios, calendario y reuniones: una sola entrada, «Avisos y agenda».
-                'calendario','reuniones','eventos' => str_contains($item['ruta'],'biblioteca') ? 'Recursos' : 'Avisos y agenda',
+                'calendario','reuniones','eventos' => 'Avisos y agenda',
                 'fila' => 'Fila', 'titulacion' => 'Titulación',
                 'posgrado' => 'Titulación', 'constancias' => 'Constancias', 'consejos' => 'Consejos',
                 'foro','encuestas','comisiones','concursos','directorio' => 'Comunidad', 'ajustes','formularios' => 'Administración',
