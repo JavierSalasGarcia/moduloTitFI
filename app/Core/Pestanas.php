@@ -69,6 +69,27 @@ final class Pestanas
             ['concursos/pasados', 'Pasados'],
             ['concursos/gestion', 'Gestión'],
         ]],
+        'documentos' => ['titulo' => 'Archivo y biblioteca', 'descripcion' => 'Expedientes con folio, la biblioteca de PDF y enlaces de Teams, las carpetas de Teams y el alta de documentos en la biblioteca.', 'pestanas' => [
+            ['documentos', 'Archivo documental'],
+            ['ingesta', 'Biblioteca de PDF y enlaces'],
+            ['teams', 'Carpetas de Teams'],
+            ['ingesta/nueva', 'Agregar a la biblioteca'],
+        ]],
+        // La primera pestaña visible decide el grupo: con las de la administración va en «Administración»; sin ellas, en «Gestión de mi área».
+        'personas' => ['titulo' => 'Personas y permisos', 'descripcion' => 'Cuentas, permisos y coordinaciones, puestos y relevos, accesos especiales, adscripciones de profesores y cambios de perfil por validar.', 'pestanas' => [
+            ['ajustes/usuarios', 'Permisos y coordinaciones'],
+            ['ajustes/accesos', 'Cuentas y acceso'],
+            ['ajustes/puestos', 'Puestos y relevos'],
+            ['concesiones', 'Accesos especiales'],
+            ['profesores/rrhh', 'Profesores: adscripciones y cuentas'],
+            ['perfil/cambios', 'Cambios de perfil por validar'],
+        ]],
+        'ajustes' => ['titulo' => 'Ajustes', 'descripcion' => 'Ajustes generales, inteligencia artificial, recursos del menú y la estructura académica de la Facultad.', 'pestanas' => [
+            ['ajustes', 'Generales'],
+            ['ajustes/ia', 'Inteligencia artificial', '', ['ajustes']],
+            ['recursos', 'Recursos del menú'],
+            ['ajustes/organizacion', 'Estructura académica'],
+        ]],
         'tit-consultar' => ['titulo' => 'Consultar constancias y registros', 'pestanas' => [
             ['titulacion/constancias/busqueda', 'Constancias de un profesor', 'Busca a un profesor y descarga sus constancias de titulación, por año.'],
             ['titulacion/constancias/registros', 'Archivo histórico', 'Antecedentes de titulación de 2015 a 2026: solicitudes, protocolos recibidos, oficios, artículo 5 y aplazamientos. Solo consulta.'],

@@ -16,21 +16,19 @@ final class InterfaceUi
     /** Un enlace por grupo en el menú lateral; las páginas de entrada viven en `seccion/<slug>`. */
     public const GRUPOS = [
         'Inicio' => ['slug' => 'inicio', 'icono' => 'panel', 'frase' => 'Tu portada y los avisos que requieren tu atención.'],
-        'Trámites y seguimiento' => ['etiqueta' => 'Trámites', 'slug' => 'tramites', 'icono' => 'flujo', 'frase' => 'Solicitudes, firmas y gestiones entre áreas: lo que envías y lo que te toca atender.'],
+        'Trámites y seguimiento' => ['etiqueta' => 'Trámites', 'slug' => 'tramites', 'icono' => 'flujo', 'frase' => 'Apoyo de otras áreas, turnos de atención, firmas, constancias y oficios: lo que envías y lo que te toca atender.'],
         'Titulación' => ['slug' => 'titulacion', 'icono' => 'academia', 'frase' => 'Tu trámite de titulación y las gestiones que te corresponden, ordenadas por tarea.', 'directo' => true],
-        'Constancias' => ['slug' => 'constancias', 'icono' => 'ok', 'frase' => 'Solicita una constancia con firma en línea y consulta las constancias ya firmadas, ordenadas por fecha o departamento.'],
         'Consejos' => ['slug' => 'consejos', 'icono' => 'portafolio', 'frase' => 'Solicitudes a los HH. Consejos, comisiones, reuniones, actas y dictámenes.'],
-        'Avisos y agenda' => ['slug' => 'agenda', 'icono' => 'reloj', 'frase' => 'Avisos, eventos, oficios, tu calendario y reuniones, y la ocupación de auditorios y salas.'],
-        'Fila' => ['slug' => 'fila', 'icono' => 'lista', 'frase' => 'Turnos y plan de desarrollo de la Facultad.'],
+        'Avisos y agenda' => ['slug' => 'agenda', 'icono' => 'reloj', 'frase' => 'Avisos y eventos de la Facultad, tu calendario y reuniones, y la ocupación de auditorios y salas.'],
         'Comunidad' => ['slug' => 'comunidad', 'icono' => 'usuarios', 'frase' => 'Directorio, estructura académica, foro, encuestas y comisiones para conocer y participar con la comunidad.', 'directo' => true],
-        'Concursos' => ['slug' => 'concursos', 'icono' => 'premio', 'frase' => 'Convocatorias vigentes, resultados anteriores y su gestión.'],
-        'Recursos' => ['slug' => 'recursos', 'icono' => 'portafolio', 'frase' => 'Documentos, directorios, carpetas y herramientas de consulta y gestión.', 'directo' => true],
-        'Administración' => ['slug' => 'administracion', 'icono' => 'engrane', 'frase' => 'Ajustes, cuentas, permisos y registros de la plataforma.'],
+        'Documentos' => ['slug' => 'documentos', 'icono' => 'lista', 'frase' => 'Archivo documental, biblioteca de PDF y enlaces, carpetas de Teams, documentos de la Facultad y tus enlaces.'],
+        'Gestión de mi área' => ['slug' => 'gestion', 'icono' => 'edificio', 'frase' => 'Lo que administras para tu área: seguimiento de casos, profesores, formularios, accesos especiales y el Plan de Desarrollo.'],
+        'Administración' => ['slug' => 'administracion', 'icono' => 'engrane', 'frase' => 'Personas y permisos, ajustes y registro de acciones de la plataforma.'],
     ];
 
     /**
-     * Organización a tres niveles de los grupos con página de entrada propia («directo»: Titulación, Comunidad y Recursos):
      * ruta de la entrada => [combo ('-' = fuera del menú), subcombo ('' = directo en el combo), descripción de la tarjeta, título opcional].
+     * El combo y el subcombo solo se usan en los grupos «directo» (Titulación y Comunidad); el título, la descripción y el «-», en todos.
      * Solo ordena y describe: los roles, concesiones y condiciones siguen viniendo de cada manifiesto.
      * `recursos/*` cubre los recursos dinámicos que configura la administración.
      */
@@ -59,26 +57,27 @@ final class InterfaceUi
         'titulacion/libros' => ['Biblioteca', '', 'Catálogo de libros disponibles para donación a la Biblioteca.'],
         'titulacion/estructura' => ['Configuración del módulo', '', 'Encargado y comité de revisión de protocolos de cada licenciatura.'],
         'titulacion/configuracion' => ['Configuración del módulo', '', 'Plazos, textos y demás ajustes del módulo de Titulación.'],
-        // Recursos
         // Fuera del menú: el buscador del encabezado hace lo mismo y lleva a esta página al pulsar Enter.
         'busqueda' => ['-', '', ''],
-        'profesores/rrhh' => ['Gestión y seguimiento', '', 'Para Recursos Humanos: adscripción y cuenta de cada profesor.', 'Profesores: adscripciones y cuentas'],
-        'documentos' => ['Buscar y consultar', '', 'Expedientes de oficios y documentos con folio: respuestas, tareas y compartir por documento.', 'Archivo documental'],
-        'ingesta' => ['Buscar y consultar', '', 'Consulta rápida de PDF y enlaces de Teams ya registrados, con su información y su enlace.', 'Biblioteca de PDF y enlaces'],
-        'ingesta/nueva' => ['Mis herramientas', '', 'Agrega un PDF, una carpeta de PDF o enlaces de Teams a la biblioteca para poder buscarlos.', 'Agregar PDF o enlaces a la biblioteca'],
-        'ingesta/grafo' => ['Mis herramientas', '', 'Programas, órganos académicos, estudiantes, protocolos y documentos ligados a tu cuenta.'],
-        'teams' => ['Documentos de la Facultad', '', 'Equipos y canales de Teams de la Facultad.'],
-        'enlaces' => ['Mis herramientas', '', 'Tu lista personal de enlaces y documentos compartidos, con buscador.'],
-        'recursos/*' => ['Documentos de la Facultad', '', ''],
-        'asuntos' => ['Gestión y seguimiento', '', 'Avances, archivos y cierre de los casos de la Subdirección.', 'Seguimiento de casos'],
         'justificantes' => ['-', '', ''],
-        'concesiones' => ['Gestión y seguimiento', '', 'Accesos especiales por persona, con vigencia.'],
+        // Documentos («Archivo y biblioteca» reúne Archivo documental, Biblioteca, Teams y Agregar; ver App\Core\Pestanas).
+        'documentos' => ['', '', 'Expedientes de oficios y documentos con folio: respuestas, tareas y compartir por documento.', 'Archivo documental'],
+        'ingesta' => ['', '', 'Consulta rápida de PDF y enlaces de Teams ya registrados, con su información y su enlace.', 'Biblioteca de PDF y enlaces'],
+        'ingesta/nueva' => ['', '', 'Agrega un PDF, una carpeta de PDF o enlaces de Teams a la biblioteca para poder buscarlos.', 'Agregar PDF o enlaces a la biblioteca'],
+        'ingesta/grafo' => ['', '', 'Programas, órganos académicos, estudiantes, protocolos y documentos ligados a tu cuenta.'],
+        'teams' => ['', '', 'Equipos y canales de Teams de la Facultad.'],
+        'enlaces' => ['', '', 'Tu lista personal de enlaces y documentos compartidos, con buscador.'],
+        // Gestión de mi área
+        'asuntos' => ['', '', 'Avances, archivos y cierre de los casos de la Subdirección.', 'Seguimiento de casos'],
+        'profesores/rrhh' => ['', '', 'Para Recursos Humanos: adscripción y cuenta de cada profesor.', 'Profesores: adscripciones y cuentas'],
+        'concesiones' => ['', '', 'Accesos especiales por persona, con vigencia.'],
+        'formularios' => ['', '', 'Formularios con enlace privado para recabar datos de personas identificadas y descargarlos en Excel.'],
         // Comunidad: Concursos y Directorio son centros con pestañas (App\Core\Pestanas).
         'concursos' => ['', '', 'Convocatorias vigentes, concursos anteriores con sus resultados y, si organizas alguno, su gestión.'],
         'directorio' => ['', '', 'Titulares de cada área con sus correos y funciones, y la estructura académica de la Facultad.'],
-        // Emitir oficio y el archivo anterior son pestañas de «Oficios» (Avisos y agenda); para quien solo tiene una, siguen aquí.
-        'oficios' => ['Gestión y seguimiento', '', 'Oficios enviados antes de la firma en línea, con su folio y sus archivos.', 'Archivo de oficios anteriores'],
-        'oficios/subdireccion' => ['Gestión y seguimiento', '', 'Redacta, numera y firma los oficios de tu área: Subdirección, Coordinaciones y Departamentos.', 'Emitir oficio'],
+        // Emitir oficio y el archivo anterior son pestañas de «Oficios» (Trámites); para quien solo tiene una, conservan su nombre.
+        'oficios' => ['', '', 'Oficios enviados antes de la firma en línea, con su folio y sus archivos.', 'Archivo de oficios anteriores'],
+        'oficios/subdireccion' => ['', '', 'Redacta, numera y firma los oficios de tu área: Subdirección, Coordinaciones y Departamentos.', 'Emitir oficio'],
     ];
 
     /**
@@ -96,30 +95,20 @@ final class InterfaceUi
     {
         // Páginas hermanas de una misma tarea: una sola entrada con pestañas (App\Core\Pestanas).
         $sections = Pestanas::agrupar($sections);
-        $groups = array_fill_keys(['Inicio','Trámites y seguimiento','Titulación','Constancias','Consejos','Avisos y agenda','Fila','Comunidad','Concursos','Recursos','Administración'], ['items'=>[]]);
+        $groups = array_fill_keys(array_keys(self::GRUPOS), ['items'=>[]]);
         foreach ($sections as $section) foreach ($section['items'] as $item) {
             $root = explode('/', explode('#', $item['ruta'])[0])[0];
-            $group = $item['ruta'] === 'perfil/cambios' ? 'Trámites y seguimiento' : match ($root) {
-                '', 'notificaciones' => 'Inicio', 'seguridad' => 'Inicio', 'perfil' => 'Inicio', 'tickets','solicitudes','firmas','funciones','grupos-destinatarios' => 'Trámites y seguimiento',
-                // Avisos, eventos, oficios, calendario y reuniones: una sola entrada, «Avisos y agenda».
-                'calendario','reuniones','eventos','espacios' => 'Avisos y agenda',
-                'fila' => 'Fila', 'titulacion' => 'Titulación',
-                'posgrado' => 'Titulación', 'constancias' => 'Constancias', 'consejos' => 'Consejos',
-                'foro','encuestas','comisiones','concursos','directorio' => 'Comunidad', 'ajustes','formularios' => 'Administración',
-                'recursos' => empty($item['dinamico']) ? 'Administración' : 'Recursos', default => 'Recursos'
-            };
-            if ($root === 'concursos' && empty($item['grupo'])) $item['grupo'] = 'Concursos';
+            $group = self::grupoDe($item);
             if (empty($item['centro']) && !str_contains($item['ruta'], '/') && !str_contains($item['ruta'], '#') && empty($item['dinamico'])) $item['titulo'] = self::TITULOS_MENU[$root] ?? self::NAMES[$root] ?? $item['titulo'];
-            // Titulación y Recursos: combo, subcombo y descripción de la tarjeta (ver NIVELES).
-            if (!empty(self::GRUPOS[$group]['directo'])) {
-                $clave = $root === 'recursos' && !empty($item['dinamico']) ? 'recursos/*' : explode('#', $item['ruta'])[0];
-                if (isset(self::NIVELES[$clave])) {
-                    [$item['grupo'], $item['subgrupo'], $desc] = self::NIVELES[$clave];
-                    // Combo «-»: la entrada no va en el menú; se llega a ella por las pestañas de otra página.
-                    if ($item['grupo'] === '-') continue;
-                    if (!empty(self::NIVELES[$clave][3])) $item['titulo'] = self::NIVELES[$clave][3];
-                    if ($desc !== '' && trim((string) ($item['descripcion'] ?? '')) === '') $item['descripcion'] = $desc;
-                }
+            // Título y descripción de la tarjeta en todos los grupos; combo y subcombo solo en los «directo» (ver NIVELES).
+            $clave = $root === 'recursos' && !empty($item['dinamico']) ? 'recursos/*' : explode('#', $item['ruta'])[0];
+            if (isset(self::NIVELES[$clave])) {
+                [$combo, $subcombo, $desc] = self::NIVELES[$clave];
+                // Combo «-»: la entrada no va en el menú; se llega a ella por las pestañas de otra página.
+                if ($combo === '-') continue;
+                if (!empty(self::GRUPOS[$group]['directo'])) [$item['grupo'], $item['subgrupo']] = [$combo, $subcombo];
+                if (empty($item['centro']) && !empty(self::NIVELES[$clave][3])) $item['titulo'] = self::NIVELES[$clave][3];
+                if ($desc !== '' && trim((string) ($item['descripcion'] ?? '')) === '') $item['descripcion'] = $desc;
             }
             $groups[$group]['items'][] = $item;
         }
@@ -148,6 +137,30 @@ final class InterfaceUi
         $visible = static fn(string $n): string => $alfabetico((string) (self::GRUPOS[$n]['etiqueta'] ?? $n));
         uksort($groups, static fn(string $a, string $b): int => $a === 'Inicio' ? -1 : ($b === 'Inicio' ? 1 : strcmp($visible($a), $visible($b))));
         return array_filter($groups, fn($group)=>count($group['items'])>0);
+    }
+
+    /**
+     * Grupo del menú de una entrada, por su ruta (para un centro con pestañas, la de su primera pestaña visible).
+     * Una tarea va en un solo grupo: oficios y constancias en Trámites; lo que se administra para un área, en «Gestión de mi área».
+     */
+    private static function grupoDe(array $item): string
+    {
+        $ruta = explode('?', explode('#', (string) $item['ruta'])[0])[0];
+        $root = explode('/', $ruta)[0];
+        if (($item['centro'] ?? '') === 'oficios' || $ruta === 'eventos/oficios') return 'Trámites y seguimiento';
+        if ($ruta === 'perfil/cambios' || $ruta === 'fila/plan' || str_starts_with($ruta, 'fila/plan/')) return 'Gestión de mi área';
+        return match ($root) {
+            '', 'notificaciones', 'seguridad', 'perfil' => 'Inicio',
+            'tickets', 'solicitudes', 'firmas', 'funciones', 'grupos-destinatarios', 'verificar-pdf', 'fila', 'constancias', 'oficios' => 'Trámites y seguimiento',
+            'calendario', 'reuniones', 'eventos', 'espacios' => 'Avisos y agenda',
+            'titulacion', 'posgrado' => 'Titulación',
+            'consejos' => 'Consejos',
+            'foro', 'encuestas', 'comisiones', 'concursos', 'directorio' => 'Comunidad',
+            'asuntos', 'profesores', 'formularios', 'concesiones' => 'Gestión de mi área',
+            'ajustes' => 'Administración',
+            'recursos' => empty($item['dinamico']) ? 'Administración' : 'Documentos',
+            default => 'Documentos',
+        };
     }
 
     /** Clave para ordenar texto visible: sin distinguir acentos ni mayúsculas; la ñ va después de la n. */

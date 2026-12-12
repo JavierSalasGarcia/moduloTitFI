@@ -1,5 +1,4 @@
 <?php use App\Core\Auth; ?>
-<p><a href="<?= url('ajustes') ?>">← Ajustes</a></p>
 <form method="post" action="<?= url('ajustes/ia') ?>" class="formulario" id="ia-form" style="max-width:850px">
 <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
 <section class="card"><h2>Árbitro de consultas: Jev</h2>

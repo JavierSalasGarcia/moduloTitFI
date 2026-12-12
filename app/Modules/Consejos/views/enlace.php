@@ -40,7 +40,7 @@ $envoltura = $estado === 'login' || $estado === 'registro' || $estado === 'inval
         <a class="btn btn-primario" href="<?= e(url('consejos/archivo/' . $pdf['id'])) ?>" target="_blank" rel="noopener">Ver el dictamen</a>
         <a class="btn" href="<?= e(url('consejos/archivo/' . $pdf['id'] . '?descargar=1')) ?>">Descargar PDF</a>
       </div>
-      <p class="texto-suave" style="margin-top:12px">También lo encuentras en Constancias → Comisiones.</p>
+      <p class="texto-suave" style="margin-top:12px">También lo encuentras en Consejos → Mis comisiones de Consejos.</p>
     <?php endif; ?>
   <?php endif; ?>
 <?php if ($envoltura): ?></div></div><?php else: ?></section></div><?php endif; ?>

@@ -8,7 +8,10 @@ Complementa `docs/revision-interfaz-2026-09-09.md`, cuyas prioridades 1 y 2 ya e
 Avisos y eventos, Oficios, Mi agenda, Firmas de documentos, Constancias, Sesiones y actas, Directorio, Concursos y los dos de constancias
 de Titulación). De paso: «Auditorios y salas» pasó a Avisos y agenda, «Cambios de perfil por validar» a Trámites, «¿A dónde acudir?» salió
 del menú, y se corrigió que `/directorio/estructura` mostraba una página vacía. Administración quedó con ~57 entradas (antes ~82).
-Siguen las fases 3 a 5. Detalle técnico en `docs/CONTEXTO_DEL_SITIO.md` (§3 y bitácora) y `docs/GUIA_MODULOS.md` («Pestañas»).
+**Fase 3 hecha** el mismo día: grupos Inicio · Administración · Avisos y agenda · Comunidad · Consejos · Documentos · Gestión de mi área ·
+Titulación · Trámites (desaparecen Fila, Constancias, Concursos y Recursos; sus direcciones `seccion/…` redirigen) y tres centros más:
+Archivo y biblioteca, Personas y permisos y Ajustes. Administración, ~49 entradas con Titulación. Formularios quedó en «Gestión de mi
+área» (la usan titulares y profesores con permiso). Siguen las fases 4 y 5. Detalle técnico en `docs/CONTEXTO_DEL_SITIO.md` (§3 y bitácora) y `docs/GUIA_MODULOS.md` («Pestañas»).
 
 ## 1. Diagnóstico
 

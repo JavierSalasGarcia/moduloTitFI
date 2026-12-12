@@ -69,7 +69,7 @@ final class Avisar
         foreach ($filas as $f) {
             $casos = (int) $f['casos'];
             $texto = 'Los HH. Consejos Académico y de Gobierno de la Facultad de Ingeniería trataron ' . ($casos === 1 ? 'un asunto' : $casos . ' asuntos') . ' en que se te menciona (reunión ' . $reunion['etiqueta']
-                . '). Puedes consultarlos en Constancias → Comisiones; ahí aparecerá tu dictamen firmado en cuanto esté disponible.';
+                . '). Puedes consultarlos en Consejos → Mis comisiones de Consejos; ahí aparecerá tu dictamen firmado en cuanto esté disponible.';
             $n += self::enviar((string) $f['email'], (string) $f['nombre'], 'Comisiones de los HH. Consejos · ' . $reunion['etiqueta'], $texto) ? 1 : 0;
         }
         return $n;

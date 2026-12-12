@@ -207,7 +207,7 @@ $csrf = e(Auth::csrfToken());
     <h2>Plantillas para solicitar constancias</h2>
     <a class="btn btn-primario" href="<?= url('titulacion/constancias/plantillas/nueva') ?>">Nueva plantilla</a>
   </div>
-  <p class="pl-ayuda" style="margin-bottom:10px">Las activas aparecen a todo el personal en «Constancias → Pedir una constancia»: eligen una, llenan los datos que pide y revisan el texto antes de enviarlo a firma.</p>
+  <p class="pl-ayuda" style="margin-bottom:10px">Las activas aparecen a todo el personal en «Trámites → Constancias → Pedir una constancia»: eligen una, llenan los datos que pide y revisan el texto antes de enviarlo a firma.</p>
   <?php if (!$plantillas): ?>
     <p>Aún no hay plantillas.</p>
   <?php else: ?>

@@ -8,7 +8,6 @@ $campo = static function(string $clave, string $etiqueta, string $tipo='text') u
 <form method="post" action="<?= url('ajustes') ?>" class="formulario" id="ajustes-form" style="max-width:850px">
   <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
   <section class="card"><h2>Inteligencia artificial</h2>
-    <p><a class="btn btn-primario" href="<?= url('ajustes/ia') ?>">Configurar Gemini, límites y privacidad</a></p>
     <p>El portal utiliza consultas locales seguras y, opcionalmente, Gemini. Los parámetros NVIDIA de abajo se conservan como configuración anterior y no se utilizan en el portal.</p>
     <details><summary>Configuración anterior y búsqueda semántica</summary>
     <p>El asistente orienta las consultas hacia el área correspondiente. Sin una clave utiliza la búsqueda local.</p>

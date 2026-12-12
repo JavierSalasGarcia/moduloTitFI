@@ -1,5 +1,5 @@
 <?php use App\Core\Auth; ?>
-<p class="texto-suave">Las entradas activas aparecen en la sección <strong>RECURSOS</strong> del menú de todos los usuarios.
+<p class="texto-suave">Las entradas activas aparecen en el grupo <strong>Documentos</strong> del menú de todos los usuarios.
 Cada una abre una ficha con la descripción, tus notas de administrador y las notas personales del usuario.</p>
 
 <div class="card sin-relleno tabla-contenedor">

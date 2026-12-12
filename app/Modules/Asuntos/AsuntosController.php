@@ -12,8 +12,8 @@ use App\Core\View;
 
 final class AsuntosController extends Controller
 {
-    /** El expediente se abre bajo fila/ (QR impresos) pero en el menú pertenece a Recursos → Seguimiento. */
-    private const UBICACION = ['rutaMenu' => 'asuntos/expediente', 'migaPadre' => ['ruta' => 'asuntos', 'texto' => 'Seguimiento']];
+    /** El expediente se abre bajo fila/ (QR impresos) pero en el menú pertenece a Gestión de mi área → Seguimiento de casos. */
+    private const UBICACION = ['rutaMenu' => 'asuntos/expediente', 'migaPadre' => ['ruta' => 'asuntos', 'texto' => 'Seguimiento de casos']];
 
     public function index(string $oficinaRuta): void
     {

@@ -10,7 +10,6 @@ $etiquetas = [
     'comunidad' => ['Toda la comunidad', 'Incluye a los alumnos.'],
 ];
 ?>
-<p><a href="<?= url('ingesta') ?>">← Documentos indizados</a></p>
 
 <form class="card formulario ing-simple" data-ingesta-lote data-csrf="<?= e(Auth::csrfToken()) ?>"
       data-doc="<?= url('ingesta/documento') ?>" data-carpeta="<?= url('ingesta/carpeta') ?>" data-base="<?= url('ingesta/carpeta/') ?>">

@@ -3,7 +3,6 @@
 <?php else: ?>
 <p>Consulta los metadatos de los documentos y carpetas indizados (PDF y Teams) y abre su enlace. Solo aparece lo que tu cuenta puede consultar.</p>
 <p class="ux-toolbar">
-  <?php if ($puedeIngresar): ?><a class="btn btn-primario" href="<?= url('ingesta/nueva') ?>">Ingresar documentos</a><?php endif; ?>
   <a class="btn" href="<?= url('ingesta/grafo') ?>">Mi grafo de relaciones</a>
 </p>
 <form method="get" class="card formulario" style="max-width:900px">
