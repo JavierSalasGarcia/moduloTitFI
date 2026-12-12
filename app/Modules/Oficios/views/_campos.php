@@ -29,7 +29,7 @@ $v = fn(string $campo, string $defecto = '') => e((string) ($o[$campo] ?? $defec
   <input name="destinatarios" required maxlength="500" value="<?= $v('destinatarios') ?>" placeholder="Ej. Coordinadores de Docencia de la Facultad de Ingeniería">
 </label>
 <label>Firmante
-  <input name="firmante" maxlength="160" value="<?= $v('firmante') ?>" placeholder="Nombre y cargo de quien firma">
+  <input name="firmante" maxlength="160" value="<?= $v('firmante') ?>" placeholder="Escribe el nombre; agrega el cargo después" autocomplete="off" data-sp-url="<?= e(url('oficios/subdireccion/personas')) ?>">
 </label>
 <label>Notas internas
   <textarea name="notas" rows="3" maxlength="4000" placeholder="Contexto, seguimiento o documentos relacionados (opcional)"><?= $v('notas') ?></textarea>

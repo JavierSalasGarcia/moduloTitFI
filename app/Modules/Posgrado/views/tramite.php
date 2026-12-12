@@ -87,7 +87,7 @@ $firmas = $ev['firmas'];
       <details id="datos" class="pos-grupo" <?= $ev['faltanDatos'] ? 'open' : '' ?>>
         <summary>Tus datos y los de tu director <span class="pos-cuenta"><?= $ev['faltanDatos'] ? count($ev['faltanDatos']) . ' por capturar' : 'Completos' ?></span></summary>
         <?php $editaDatos = $editable && !$cotejado; ?>
-        <form class="formulario" method="post" action="<?= url($base . '/datos') ?>">
+        <form class="formulario" method="post" action="<?= url($base . '/datos') ?>" data-draft="posgrado-datos">
           <?= $csrf ?>
           <fieldset class="pos-fieldset" <?= $editaDatos ? '' : 'disabled' ?>>
             <legend>Datos del interesado</legend>
@@ -202,7 +202,7 @@ $firmas = $ev['firmas'];
         $editaSinodo = $editable && !$ev['hecho'][2];
         ?>
         <?php if ($ev['propuestaEnviada']): ?><details class="pos-grupo"><summary>Tu propuesta: <?= e(Flujo::fechaLarga((string) ($s['fecha'] ?? ''))) ?>, <?= e((string) ($s['hora'] ?? '')) ?> horas<?= $editaSinodo ? ' · ver o cambiar' : '' ?></summary><?php endif; ?>
-        <form class="formulario" method="post" action="<?= url($base . '/sinodo') ?>">
+        <form class="formulario" method="post" action="<?= url($base . '/sinodo') ?>" data-draft="posgrado-sinodo">
           <?= $csrf ?>
           <fieldset class="pos-fieldset" <?= $editaSinodo ? '' : 'disabled' ?>>
             <legend>Tu sínodo: cinco propietarios y dos suplentes</legend>

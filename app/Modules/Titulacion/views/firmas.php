@@ -65,8 +65,9 @@ $rotulo = ['personal' => 'Subdirector', 'delegada' => 'Asistente (por delegació
   <?php endif; ?>
   <form method="post" action="<?= url('titulacion/firmas/asistentes') ?>" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:12px">
     <input type="hidden" name="_csrf" value="<?= $csrf ?>">
-    <label>Nombre <input type="text" name="nombre" maxlength="160" required></label>
-    <label>Correo <input type="email" name="email" maxlength="120" required></label>
+    <?php // Sugerencias de cuentas con el buscador de Oficios (el Subdirector lo tiene); sin él, se escribe a mano. ?>
+    <label>Nombre <input type="text" name="nombre" maxlength="160" required autocomplete="off" placeholder="Escribe el nombre o correo…" data-sp-url="<?= e(url('oficios/subdireccion/personas')) ?>" data-sp-llena="#asistente-correo"></label>
+    <label>Correo <input type="email" name="email" id="asistente-correo" maxlength="120" required></label>
     <button class="btn btn-primario" type="submit">Registrar asistente</button>
   </form>
 </section>

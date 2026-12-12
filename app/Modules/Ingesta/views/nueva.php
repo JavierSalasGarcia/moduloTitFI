@@ -41,7 +41,7 @@ $etiquetas = [
     <label>Nombre de la carpeta <small class="opcional">si ingresas varios documentos</small><input name="nombre" maxlength="200" placeholder="Si lo dejas vacío se usa el nombre de la carpeta o la fecha"></label>
     <label>Título <small class="opcional">si ingresas uno solo</small><input name="titulo" maxlength="250" placeholder="Se toma del PDF o del nombre del archivo"></label>
     <label>Tipo de documento<input name="tipo_documento" maxlength="100" placeholder="Acta, reglamento, oficio, plan de estudios…"></label>
-    <label>Palabras clave<input name="palabras_clave" maxlength="2000" placeholder="Separadas por comas"></label>
+    <label>Palabras clave<input name="palabras_clave" maxlength="2000" placeholder="Separadas por comas" data-etiquetas="Escribe una palabra y pulsa Enter"></label>
     <label>Resumen<textarea name="resumen" rows="2" maxlength="4000"></textarea></label>
     <label>Dependencia a la que pertenecen
       <select name="departamento_id">

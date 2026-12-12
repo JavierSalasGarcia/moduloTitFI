@@ -18,7 +18,7 @@ $modo = $docx ? $v['modo'] : 'texto';
       <div class="const-nota" style="margin-bottom:12px"><strong><?= e($s['firmante_nombre']) ?> la devolvió sin firmar y pidió esto:</strong><br><?= nl2br(e($s['observacion'])) ?><br><small>Corrige el texto o adjunta la evidencia que pide y vuelve a enviarla a firma.</small></div>
     <?php endif; ?>
     <?php if ($error !== null): ?><div class="const-error" role="alert"><?= e($error) ?></div><?php endif; ?>
-    <form class="formulario const-form" method="post" action="<?= e(url($accion)) ?>" enctype="multipart/form-data">
+    <form class="formulario const-form" method="post" action="<?= e(url($accion)) ?>" enctype="multipart/form-data" data-draft="constancia">
       <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
       <div class="const-doble">
         <label>Dirigida a

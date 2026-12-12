@@ -70,8 +70,11 @@ final class InteligenciaController extends Controller
     }
     public function clasificar(): void {
         $this->admin();$kind=$this->post('tipo');$level=$this->post('nivel');
-        $id=filter_var($_POST['registro_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
-        if(!in_array($kind,['tickets','reuniones'],true) || !in_array($level,['restringida','confidencial'],true) || !$id) {http_response_code(422);exit('Clasificación no válida.');}
+        // Se acepta el enlace del registro (…/tickets/12, …/reuniones/7): de ahí salen el tipo y el número.
+        $ref=mb_substr(trim((string)($_POST['registro_id']??'')),0,300);
+        if(preg_match('~/(tickets|reuniones)/(\d+)(?:[/?#]|$)~',$ref,$m)){$kind=$m[1];$id=(int)$m[2];}
+        else{$id=filter_var($ref,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);}
+        if(!in_array($kind,['tickets','reuniones'],true) || !in_array($level,['restringida','confidencial'],true) || !$id) {flash('error','Pega el enlace de una solicitud o de una reunión, o escribe su número.');redirigir('ajustes/ia');}
         // Fixed table allowlist; only fetch existence, never content for classification administration.
         if(!Database::valor('SELECT id FROM '.$kind.' WHERE id=?',[$id])) {flash('error','No se encontró ese registro.');redirigir('ajustes/ia');}
         $this->put('ia_nivel_'.$kind.'_'.$id,$level);

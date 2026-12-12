@@ -15,7 +15,9 @@ Archivo y biblioteca, Personas y permisos y Ajustes. Administración, ~49 entrad
 ratificado ya sugerían profesores); se agregaron sugerencias a asesor y coasesor (gestión del trámite), director, revisores y sinodales
 (captura de constancias) y director, codirector, tutor y sínodo (Posgrado). Quedan los asistentes de firma, el comité sin cuenta y el
 firmante del archivo de oficios (no son solo profesores: necesitan otro buscador) y la fase 4. **Fase 4 hecha:** Titulación sin combos, con los centros Mi trámite, Me toca atender, Protocolos, Validar trámites y
-Configuración (más los dos de constancias y Libros); administración, ~37 entradas en total. Detalle técnico en `docs/CONTEXTO_DEL_SITIO.md` (§3 y bitácora) y `docs/GUIA_MODULOS.md` («Pestañas»).
+Configuración (más los dos de constancias y Libros); administración, ~37 entradas en total. **Fase 5 completa** salvo el comité sin cuenta de `estructura.php` (trabajo en curso sin
+commit): asistentes de firma y firmante del archivo de oficios con sugerencias de cuentas, palabras clave como elementos, Ajustes → IA
+con el enlace del registro y borradores en Constancias y Posgrado (Tickets ya lo tenía). Detalle técnico en `docs/CONTEXTO_DEL_SITIO.md` (§3 y bitácora) y `docs/GUIA_MODULOS.md` («Pestañas»).
 
 ## 1. Diagnóstico
 

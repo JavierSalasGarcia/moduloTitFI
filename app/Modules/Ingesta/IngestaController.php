@@ -25,8 +25,9 @@ final class IngestaController extends Controller
     {
         if (!Ingesta::puedeIngresar() || isset($_SESSION['impersonador'])) {
             Audit::record('ingesta_acceso', 'denegado');
-            http_response_code(403);
-            exit('Tu cuenta no puede ingresar documentos. Solicita el acceso a la administración o al titular de tu dependencia.');
+            // Sin leyendas de acceso (AGENTS.md): responde como una página que no existe.
+            \App\Core\View::render('errores/403');
+            exit;
         }
     }
 

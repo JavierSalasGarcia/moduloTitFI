@@ -32,7 +32,7 @@
 <p>El administrador técnico no hereda acceso a todos los registros. Documentos, calificaciones, información laboral y otros módulos no están habilitados para esta IA. La clasificación siguiente solo limita al asistente: no sustituye los permisos actuales del resto del sitio.</p>
 <form class="formulario" method="post" action="<?= url('ajustes/ia/clasificar') ?>"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
 <label>Tipo de registro<select name="tipo"><option value="tickets">Solicitud</option><option value="reuniones">Reunión</option></select></label>
-<label>Número del registro<input name="registro_id" type="number" min="1" required placeholder="Número que aparece en la URL del registro"></label>
+<label>Enlace o número del registro<input name="registro_id" required maxlength="300" autocomplete="off" placeholder="Pega el enlace de la solicitud o la reunión (o escribe su número)"></label>
 <label>Clasificación para el asistente<select name="nivel"><option value="confidencial">Confidencial · excluir del asistente</option><option value="restringida">Restringida · respetar propietario y participación</option></select></label>
 <button class="btn" type="submit">Guardar clasificación</button></form>
 <details><summary>Clasificaciones registradas (hasta 200)</summary><ul><?php foreach($policies as $p): ?><li><?= e(str_replace('ia_nivel_','',$p['clave'])) ?>: <?= e($p['valor']) ?></li><?php endforeach; ?></ul></details>

@@ -147,3 +147,29 @@
  window.addEventListener('hashchange',desdeHash);
  desdeHash();
 })();
+
+// Palabras clave como elementos («chips»): Enter o coma agrega, «×» o Retroceso quita.
+// El campo original queda oculto y conserva el texto separado por comas, así que el servidor no cambia.
+(function(){
+ document.querySelectorAll('input[data-etiquetas]').forEach(function(orig){
+  var caja=document.createElement('div'),q=document.createElement('input');
+  caja.className='sp sp-caja';q.type='text';q.className='sp-q';q.autocomplete='off';q.placeholder=orig.dataset.etiquetas||'Escribe y pulsa Enter';
+  var rot=orig.closest('label');q.setAttribute('aria-label',rot?rot.firstChild.textContent.trim():'Palabras clave');
+  orig.type='hidden';orig.after(caja);caja.append(q);caja.addEventListener('click',function(e){if(e.target===caja)q.focus();});
+  var lista=function(){return orig.value.split(',').map(function(s){return s.trim();}).filter(Boolean);};
+  var fijar=function(l){orig.value=l.join(', ');pintar();orig.dispatchEvent(new Event('change',{bubbles:true}));};
+  function pintar(){
+   caja.querySelectorAll('.sp-chip').forEach(function(n){n.remove();});
+   lista().forEach(function(t,i){var c=document.createElement('span'),x=document.createElement('button');c.className='sp-chip';c.textContent=t;
+    x.type='button';x.className='sp-x';x.textContent='×';x.setAttribute('aria-label','Quitar '+t);
+    x.addEventListener('click',function(){var l=lista();l.splice(i,1);fijar(l);q.focus();});c.append(x);caja.insertBefore(c,q);});
+  }
+  function agregar(){var l=lista(),bajas=l.map(function(s){return s.toLowerCase();});
+   q.value.split(',').map(function(s){return s.trim();}).filter(Boolean).forEach(function(t){if(bajas.indexOf(t.toLowerCase())<0){l.push(t);bajas.push(t.toLowerCase());}});
+   q.value='';fijar(l);}
+  q.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===','){e.preventDefault();agregar();}else if(e.key==='Backspace'&&!q.value){var l=lista();if(l.length){l.pop();fijar(l);}}});
+  q.addEventListener('blur',function(){if(q.value.trim())agregar();});
+  if(orig.form)orig.form.addEventListener('submit',function(){if(q.value.trim())agregar();});
+  pintar();
+ });
+})();
