@@ -117,11 +117,6 @@ final class InterfaceUi
             }
             $groups[$group]['items'][] = $item;
         }
-        // Agenda: primero Calendario, luego Reuniones y después lo demás (el orden relativo del resto no cambia).
-        if (!empty($groups['Agenda']['items'])) {
-            $peso = static fn(array $i): int => str_starts_with((string) $i['ruta'], 'calendario') ? 0 : (str_starts_with((string) $i['ruta'], 'reuniones') ? 1 : 2);
-            usort($groups['Agenda']['items'], static fn(array $a, array $b): int => $peso($a) <=> $peso($b));
-        }
         // Un subcombo con una sola entrada no tiene caso: la entrada pasa a colgar directo del combo.
         foreach (array_keys(array_filter(self::GRUPOS, static fn(array $m): bool => !empty($m['directo']))) as $nombre) {
             $cuenta = [];
@@ -131,11 +126,11 @@ final class InterfaceUi
             }
             unset($i);
         }
-        // Titulación y Recursos: alfabético en cada nivel (combo, subcombo y entrada), sin distinguir acentos ni mayúsculas;
-        // la ñ va después de la n. Lo que no tiene combo o subcombo va primero.
+        // Todo el menú, alfabético en cada nivel (combo, subcombo y entrada), sin distinguir acentos ni mayúsculas; la ñ va después de la n.
+        // Lo que no tiene combo o subcombo va primero. «Inicio» (la franja personal: portada, avisos, perfil) conserva su orden.
         $alfabetico = static fn(string $t): string => strtolower(strtr($t, ['Á'=>'a','É'=>'e','Í'=>'i','Ó'=>'o','Ú'=>'u','Ü'=>'u','Ñ'=>'n{','á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u','ñ'=>'n{']));
-        foreach (array_keys(array_filter(self::GRUPOS, static fn(array $m): bool => !empty($m['directo']))) as $nombre) {
-            if (empty($groups[$nombre]['items'])) continue;
+        foreach (array_keys($groups) as $nombre) {
+            if ($nombre === 'Inicio' || empty($groups[$nombre]['items'])) continue;
             $clave = static function (array $i) use ($alfabetico): string {
                 $g = trim((string) ($i['grupo'] ?? ''));
                 $s = trim((string) ($i['subgrupo'] ?? ''));
@@ -143,6 +138,9 @@ final class InterfaceUi
             };
             usort($groups[$nombre]['items'], static fn(array $a, array $b): int => strcmp($clave($a), $clave($b)));
         }
+        // Los grupos del menú principal también van en orden alfabético (por el nombre que se ve); «Inicio» siempre primero.
+        $visible = static fn(string $n): string => $alfabetico((string) (self::GRUPOS[$n]['etiqueta'] ?? $n));
+        uksort($groups, static fn(string $a, string $b): int => $a === 'Inicio' ? -1 : ($b === 'Inicio' ? 1 : strcmp($visible($a), $visible($b))));
         return array_filter($groups, fn($group)=>count($group['items'])>0);
     }
 

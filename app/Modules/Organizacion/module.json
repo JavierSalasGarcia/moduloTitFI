@@ -8,7 +8,7 @@
   "menu": [
     {
       "seccion": "ADMINISTRACIÓN",
-      "titulo": "Estructura académica",
+      "titulo": "Editar estructura académica",
       "ruta": "ajustes/organizacion",
       "roles": ["admin"],
       "orden": 41
