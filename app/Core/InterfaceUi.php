@@ -216,9 +216,11 @@ final class InterfaceUi
                     'icono' => $meta['icono'], 'contador' => $total, 'grupo' => $nombre, 'slug' => $meta['slug'], 'items' => $grupo['items'], 'pagina' => !$unico, 'directo' => !empty($meta['directo'])];
             }
         }
-        // Primer nivel del menú: por el nombre que se ve (un grupo de una sola opción se llama como ella); «Inicio» siempre primero.
+        // Primer nivel del menú: por el nombre que se ve (un grupo de una sola opción se llama como ella).
+        // Excepción: «Inicio», «Mi perfil» y «Notificaciones» son siempre las tres primeras, en ese orden.
         // Dentro de «Avisos y eventos» y «Mi perfil», también alfabético.
-        $orden = static fn(array $e): string => ($e['ruta'] === '' ? '0' : '1') . self::claveAlfabetica((string) $e['etiqueta']);
+        $fijas = ['' => '0', 'perfil' => '1', 'notificaciones' => '2'];
+        $orden = static fn(array $e): string => ($fijas[$e['ruta']] ?? '3') . self::claveAlfabetica((string) $e['etiqueta']);
         usort($enlaces, static fn(array $a, array $b): int => strcmp($orden($a), $orden($b)));
         foreach ($enlaces as &$enlace) {
             if ($enlace['grupo'] !== 'Inicio') continue;
