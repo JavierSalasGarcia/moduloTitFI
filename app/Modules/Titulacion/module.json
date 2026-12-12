@@ -539,7 +539,6 @@
     ],
     "GET /titulacion/trazabilidad": ["App\\Modules\\Titulacion\\TrazabilidadController", "index"],
     "GET /titulacion/comision/personas": ["App\\Modules\\Titulacion\\ComisionController", "personas"],
-    "POST /titulacion/comision/modo": ["App\\Modules\\Titulacion\\ComisionController", "modo"],
     "POST /titulacion/comision/{id}/asignar-manual": ["App\\Modules\\Titulacion\\ComisionController", "asignarManual"],
     "GET /titulacion/asesorados": ["App\\Modules\\Titulacion\\AsesoradosController", "index"],
     "GET /titulacion/comision": [

@@ -49,7 +49,7 @@ final class EstructuraController extends TitulacionBase
             'miembros' => $por,
             'cuentas' => $cuentas,
             'coordinadores' => $coordinadores,
-            'modos' => array_combine(array_keys(Catalogo::carreras()), array_map(static fn(string $c): array => ['modo' => RevisionRepository::modo($c), 'configurado' => RevisionRepository::modoConfigurado($c), 'grupo' => RevisionRepository::hayGrupoFijo($c)], array_keys(Catalogo::carreras()))),
+            'modos' => array_combine(array_keys(Catalogo::carreras()), array_map(static fn(string $c): array => ['modo' => RevisionRepository::modo($c), 'grupo' => RevisionRepository::grupoFijo($c)], array_keys(Catalogo::carreras()))),
             'dias' => (int) \ajuste('titulacion_dias_revision', '7'),
         ]);
     }

@@ -26,34 +26,25 @@ final class RevisionRepository
 
     // ------------------------------------------------- modo de elección de revisores
 
-    /** Modo configurado de la carrera ('manual' si nadie lo ha cambiado). */
-    public static function modoConfigurado(string $carrera): string
+    /** Integrantes fijos que no son el responsable: el «grupo» entre el que se sortea. */
+    public static function grupoFijo(string $carrera): int
     {
-        try {
-            return Database::valor('SELECT modo FROM tit_comision_modo WHERE carrera = ?', [$carrera]) === 'automatico' ? 'automatico' : 'manual';
-        } catch (\Throwable) {
-            return 'manual';   // aún sin la migración 090
-        }
+        return (int) Database::valor("SELECT COUNT(*) FROM tit_comision_miembros WHERE carrera = ? AND activo = 1 AND invitado = 0 AND rol = 'miembro'", [$carrera]);
     }
 
-    /** Integrantes fijos que no son el responsable: el «grupo» entre el que se sortea. */
     public static function hayGrupoFijo(string $carrera): bool
     {
-        return (int) Database::valor("SELECT COUNT(*) FROM tit_comision_miembros WHERE carrera = ? AND activo = 1 AND invitado = 0 AND rol = 'miembro'", [$carrera]) > 0;
+        return self::grupoFijo($carrera) > 0;
     }
 
-    /** Modo que rige: automático solo si está configurado y hay un grupo fijo; en cualquier otro caso, manual. */
+    /**
+     * Cómo se eligen los revisores; no se configura, se decide solo: si el comité tiene integrantes fijos de dónde escoger,
+     * se sortean entre ellos ('automatico'); si no los tiene, el responsable los elige a mano con el buscador ('manual').
+     * Cambia en cuanto se agregan o se retiran integrantes en Estructura. (La tabla tit_comision_modo de la migración 090 ya no se usa.)
+     */
     public static function modo(string $carrera): string
     {
-        return self::modoConfigurado($carrera) === 'automatico' && self::hayGrupoFijo($carrera) ? 'automatico' : 'manual';
-    }
-
-    public static function fijarModo(string $carrera, string $modo, ?int $usuarioId): void
-    {
-        Database::ejecutar(
-            'INSERT INTO tit_comision_modo (carrera, modo, actualizado_por) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE modo = VALUES(modo), actualizado_por = VALUES(actualizado_por)',
-            [$carrera, $modo === 'automatico' ? 'automatico' : 'manual', $usuarioId]
-        );
+        return self::hayGrupoFijo($carrera) ? 'automatico' : 'manual';
     }
 
     /**
