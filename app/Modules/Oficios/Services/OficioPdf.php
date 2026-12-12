@@ -56,7 +56,7 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
 
         $pdf->SetY(40);
         $pdf->linea('Toluca, Estado de México, a ' . self::fechaLarga((string) $o['fecha']), '', 11, 'R');
-        $pdf->linea('Oficio No. ' . ($o['numero_texto'] ?: 'ACAD/FI/___/' . substr((string) $o['fecha'], 0, 4)), 'B', 11, 'R');
+        $pdf->linea('Oficio No. ' . ($o['numero_texto'] ?: ($o['numero_borrador'] ?? 'ACAD/FI/___/' . substr((string) $o['fecha'], 0, 4))), 'B', 11, 'R');
         $pdf->parrafo([['Asunto: ', 'B'], [(string) $o['asunto'], 'B']], 11, 'L', self::DESPUES_PT, 85.0);
         $pdf->Ln(4);
 

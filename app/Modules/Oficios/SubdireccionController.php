@@ -10,6 +10,7 @@ use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\Database;
 use App\Modules\Oficios\Services\Areas;
+use App\Modules\Oficios\Services\Plantillas;
 use App\Modules\Oficios\Services\Cms;
 use App\Modules\Oficios\Services\Destinatarios;
 use App\Modules\Oficios\Services\Entrega;
@@ -103,7 +104,8 @@ final class SubdireccionController extends Controller
     public function nuevo(): void
     {
         $this->redactar();
-        $this->vista('sub_form', ['titulo' => 'Emitir oficio', 'o' => null, 'dest' => ['nombre' => '', 'cargo' => '', 'correo' => ''], 'copias' => [], 'areas' => Areas::disponibles()]);
+        $this->vista('sub_form', ['titulo' => 'Emitir oficio', 'o' => null, 'dest' => ['nombre' => '', 'cargo' => '', 'correo' => ''], 'copias' => [], 'areas' => Areas::disponibles(),
+            'plantilla' => Plantillas::valida((string) ($_GET['plantilla'] ?? '')), 'datos' => [], 'anexos' => []]);
     }
 
     /** El destinatario único del formulario: nombre, cargo y correo. */
@@ -120,10 +122,26 @@ final class SubdireccionController extends Controller
             if (!Areas::puedeRedactarEn($serie)) {
                 throw new RuntimeException('Elige el área que emite el oficio.');
             }
-            $id = OficiosSub::guardar(null, $this->post('asunto'), (string) ($_POST['cuerpo_html'] ?? ''), $this->destinatarioPost(), (array) ($_POST['ccp'] ?? []), $serie);
-        } catch (RuntimeException $e) {
+            $plantilla = Plantillas::valida($this->post('plantilla'));
+            $asunto = $this->post('asunto');
+            $cuerpo = (string) ($_POST['cuerpo_html'] ?? '');
+            $datos = null;
+            if ($plantilla === Plantillas::JUSTIFICANTE) {
+                $j = Plantillas::justificante($_POST);
+                [$asunto, $cuerpo, $datos] = [$j['asunto'], $j['cuerpo'], $j['datos']];
+            }
+            $id = OficiosSub::guardar(null, $asunto, $cuerpo, $this->destinatarioPost(), (array) ($_POST['ccp'] ?? []), $serie, $plantilla, $datos);
+            if ($plantilla === Plantillas::JUSTIFICANTE) {
+                try {
+                    $this->anexar($id);
+                } catch (RuntimeException | \InvalidArgumentException $e) {
+                    flash('error', $e->getMessage());
+                    redirigir('oficios/subdireccion/' . $id . '/editar');
+                }
+            }
+        } catch (RuntimeException | \InvalidArgumentException $e) {
             flash('error', $e->getMessage());
-            redirigir('oficios/subdireccion/nuevo');
+            redirigir('oficios/subdireccion/nuevo' . (($_POST['plantilla'] ?? '') === Plantillas::JUSTIFICANTE ? '?plantilla=justificante' : ''));
         }
         Audit::record('oficios_sub', 'correcto', 'Crea oficio #' . $id);
         flash('exito', 'Borrador guardado. Revisa la vista previa y envíalo a firma cuando esté listo.');
@@ -139,7 +157,36 @@ final class SubdireccionController extends Controller
             redirigir('oficios/subdireccion/' . $o['id']);
         }
         $this->vista('sub_form', ['titulo' => 'Editar oficio', 'o' => $o, 'dest' => Destinatarios::paraFormulario($o['dest'][0] ?? []),
-            'copias' => Destinatarios::copias($o['ccp'] ?? null), 'areas' => Areas::disponibles()]);
+            'copias' => Destinatarios::copias($o['ccp'] ?? null), 'areas' => Areas::disponibles(), 'plantilla' => Plantillas::valida((string) ($o['plantilla'] ?? '')),
+            'datos' => json_decode((string) ($o['datos'] ?? ''), true) ?: [], 'anexos' => Plantillas::anexos((int) $o['id'])]);
+    }
+
+    /** Guarda los anexos subidos del justificante; si alguno no se puede incluir en el PDF, se quitan los recién subidos. */
+    private function anexar(int $id): void
+    {
+        $antes = array_column(Plantillas::anexos($id), 'id');
+        try {
+            Plantillas::guardarAnexos($id, (int) Auth::id());
+            $o = OficiosSub::obtener($id);
+            OficiosSub::pdf($o, true);   // prueba que todos los anexos se pueden incluir
+        } catch (\Throwable $e) {
+            foreach (Plantillas::anexos($id) as $a) {
+                if (!in_array((int) $a['id'], array_map('intval', $antes), true)) {
+                    Plantillas::quitarAnexo($id, (int) $a['id']);
+                }
+            }
+            throw $e instanceof \InvalidArgumentException || $e instanceof RuntimeException ? $e : new RuntimeException('No se pudieron incluir los anexos.');
+        }
+    }
+
+    public function quitarAnexo(string $id, string $aid): void
+    {
+        $this->redactar();
+        $o = $this->oficio($id);
+        if (in_array($o['estado'], ['borrador', 'en_firma'], true) && ctype_digit($aid)) {
+            Plantillas::quitarAnexo((int) $o['id'], (int) $aid);
+        }
+        redirigir('oficios/subdireccion/' . $o['id'] . '/editar');
     }
 
     public function actualizar(string $id): void
@@ -147,8 +194,18 @@ final class SubdireccionController extends Controller
         $this->redactar();
         $o = $this->oficio($id);
         try {
-            OficiosSub::guardar((int) $o['id'], $this->post('asunto'), (string) ($_POST['cuerpo_html'] ?? ''), $this->destinatarioPost(), (array) ($_POST['ccp'] ?? []));
-        } catch (RuntimeException $e) {
+            $asunto = $this->post('asunto');
+            $cuerpo = (string) ($_POST['cuerpo_html'] ?? '');
+            $datos = null;
+            if (($o['plantilla'] ?? 'libre') === Plantillas::JUSTIFICANTE) {
+                $j = Plantillas::justificante($_POST);
+                [$asunto, $cuerpo, $datos] = [$j['asunto'], $j['cuerpo'], $j['datos']];
+            }
+            OficiosSub::guardar((int) $o['id'], $asunto, $cuerpo, $this->destinatarioPost(), (array) ($_POST['ccp'] ?? []), (string) $o['serie'], (string) ($o['plantilla'] ?? 'libre'), $datos);
+            if ($datos !== null) {
+                $this->anexar((int) $o['id']);
+            }
+        } catch (RuntimeException | \InvalidArgumentException $e) {
             flash('error', $e->getMessage());
             redirigir('oficios/subdireccion/' . $o['id'] . '/editar');
         }

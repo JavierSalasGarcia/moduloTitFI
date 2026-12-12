@@ -1,6 +1,8 @@
 <?php
-/** @var ?array $o @var array{nombre:string,cargo:string,correo:string} $dest @var array $copias @var array $areas */
+/** @var ?array $o @var array{nombre:string,cargo:string,correo:string} $dest @var array $copias @var array $areas @var string $plantilla @var array $datos @var array $anexos */
 use App\Core\Auth;
+use App\Modules\Oficios\Services\Plantillas;
+$esJus = $plantilla === Plantillas::JUSTIFICANTE;
 $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion';
 ?>
 <style>
@@ -28,9 +30,15 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
   @media (max-width:760px){.dest-grid,.ccp-fila{grid-template-columns:1fr}}
 </style>
 <form id="form-oficio" class="of-form card" method="post" action="<?= e(url($accion)) ?>"
-      data-url-personas="<?= e(url('oficios/subdireccion/personas')) ?>" data-url-sugerencia="<?= e(url('oficios/subdireccion/destinatarios/sugerencia/')) ?>">
+      <?= $esJus ? 'enctype="multipart/form-data"' : '' ?> data-url-personas="<?= e(url('oficios/subdireccion/personas')) ?>" data-url-sugerencia="<?= e(url('oficios/subdireccion/destinatarios/sugerencia/')) ?>">
   <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
   <input type="hidden" name="cuerpo_html" id="cuerpo_html">
+  <input type="hidden" name="plantilla" value="<?= e($plantilla) ?>">
+  <?php if (!$o): ?>
+    <nav class="grupo-chips" aria-label="Plantilla del oficio" style="margin-bottom:12px">
+      <?php foreach (Plantillas::NOMBRES as $k => $t): ?><a class="chip<?= $plantilla === $k ? ' estado-en_atencion' : '' ?>" href="<?= e(url('oficios/subdireccion/nuevo?plantilla=' . $k)) ?>"><?= e($t) ?></a><?php endforeach; ?>
+    </nav>
+  <?php elseif ($esJus): ?><p class="texto-suave" style="margin:0 0 12px">Plantilla: <strong><?= e(Plantillas::NOMBRES[$plantilla]) ?></strong></p><?php endif; ?>
   <?php if (!$o && count($areas) > 1): ?>
     <div style="margin-bottom:14px"><label for="area">Área que emite el oficio</label>
       <select id="area" name="serie" required><?php foreach ($areas as $k => $a): ?><option value="<?= e($k) ?>"><?= e($a['nombre']) ?></option><?php endforeach; ?></select>
@@ -55,9 +63,29 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
 
   <div style="margin-bottom:14px">
     <label for="asunto">Asunto</label>
-    <input id="asunto" name="asunto" type="text" maxlength="250" required value="<?= e($o['asunto'] ?? '') ?>" style="width:100%">
+    <input id="asunto" name="asunto" type="text" maxlength="250" required value="<?= e($o['asunto'] ?? ($esJus ? Plantillas::ASUNTO_JUSTIFICANTE : '')) ?>" style="width:100%">
   </div>
 
+  <?php if ($esJus): ?>
+  <fieldset class="dest-bloque" style="margin-bottom:14px">
+    <legend>Justificante de faltas</legend>
+    <p class="texto-suave" style="margin:0 0 10px;font-size:14px">El texto del oficio ya viene redactado: solo captura el periodo, el motivo y a las y los alumnos. Los documentos que los respaldan se anexan al final del mismo PDF.</p>
+    <div class="dest-grid" style="grid-template-columns:1fr 1fr;margin-bottom:10px">
+      <div><label for="j-periodo">Periodo de inasistencia</label><input type="text" id="j-periodo" name="periodo" maxlength="200" required value="<?= e($datos['periodo'] ?? '') ?>" placeholder="Del 3 al 7 de noviembre de 2026"></div>
+      <div><label for="j-motivo">Motivo</label><input type="text" id="j-motivo" name="motivo" maxlength="600" required value="<?= e($datos['motivo'] ?? '') ?>" placeholder="Participación en el torneo universitario"></div>
+    </div>
+    <label for="j-alumnos" style="font-size:13px;color:#445;font-weight:400">Alumnas y alumnos, uno por renglón: nombre; número de cuenta; grupo</label>
+    <textarea id="j-alumnos" name="alumnos" rows="7" required maxlength="8000" placeholder="Ana Pérez López; 2012345; 5A"><?= e($datos['alumnos'] ?? '') ?></textarea>
+    <div style="margin-top:10px">
+      <label for="j-anexos">Anexos (PDF, JPG o PNG; hasta <?= Plantillas::MAX_ANEXOS ?>)</label>
+      <?php foreach ($anexos as $a): ?>
+        <p style="margin:0 0 4px;font-size:14px"><?= e($a['nombre']) ?> · <button type="submit" class="btn btn-mini" formaction="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/adjunto/' . (int) $a['id'] . '/quitar')) ?>" formnovalidate onclick="return confirm('¿Quitar este anexo?')">Quitar</button></p>
+      <?php endforeach; ?>
+      <input type="file" id="j-anexos" name="anexos[]" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+    </div>
+  </fieldset>
+  <div id="lienzo" hidden></div>
+  <?php else: ?>
   <div style="margin-bottom:14px">
     <label id="lienzo-etq">Contenido del oficio</label>
     <div class="of-barra" role="toolbar" aria-label="Formato">
@@ -69,6 +97,7 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
          data-url-destinatarios="<?= e(url('oficios/subdireccion/destinatarios')) ?>" data-csrf="<?= e(Auth::csrfToken()) ?>"><?= $o ? $o['cuerpo_html'] : '' ?></div>
     <p class="texto-suave" style="margin:6px 0 0;font-size:13px">Solo hay negritas y cursivas. El interlineado es sencillo y el espacio entre párrafos es de 0.8 pt. La fuente de todos los oficios es DM Sans.</p>
   </div>
+  <?php endif; ?>
 
   <fieldset class="dest-bloque" style="margin-bottom:14px">
     <legend>Con copia para (c.c.p., opcional)</legend>
