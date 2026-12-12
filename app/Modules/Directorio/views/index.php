@@ -1,5 +1,5 @@
 <?php
-/** @var array $porArea @var string $q @var array $titulares @var array $funciones @var bool $esAdmin @var array $pendientes @var array $accesos @var array $catalogo */
+/** @var array $porArea @var string $q @var array $titulares @var array $funciones @var bool $esAdmin @var array $pendientes @var array $accesos @var array $catalogo @var array $porRol */
 use App\Core\Auth;
 ?>
 <style>
@@ -24,6 +24,8 @@ use App\Core\Auth;
   .dir-mod[open]{display:block;margin:4px 0 6px;padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px}
   .dir-combo{max-height:230px;overflow:auto;margin:6px 0;padding:4px 6px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;columns:2 220px}
   .dir-op{display:block;break-inside:avoid;font-size:13px;padding:2px 0;cursor:pointer}
+  .dir-inh{color:#64748b;cursor:default}
+  .dir-inh em{font-size:11px}
   .dir-estado{display:block;font-size:12px}
   .dir-estado.err{color:#b91c1c}
   .dir-chip{display:inline-block;margin:2px 4px 0 0;padding:1px 8px;border-radius:999px;background:#eef2f7;color:#334155;font-size:12px}
@@ -61,14 +63,15 @@ use App\Core\Auth;
                 <span class="dir-persona">
                   <span class="<?= $sin ? 'dir-sinverif' : '' ?>"<?= $sin ? ' title="Aún no verifica su correo"' : '' ?>><?= e($t['nombre']) ?> <small><?= e($t['email']) ?></small></span>
                   <?php if ($esAdmin): ?>
-                    <?php $act = array_values(array_intersect($ac, array_keys($catalogo))); ?>
+                    <?php $rol = $porRol[(int) $t['uid']] ?? []; $act = array_values(array_unique(array_merge(array_intersect($ac, array_keys($catalogo)), array_intersect($rol, array_keys($catalogo))))); ?>
                     <details class="dir-mod" data-uid="<?= (int) $t['uid'] ?>" data-depto="<?= (int) $d['id'] ?>"><summary>Módulos (<span class="dir-n"><?= count($act) ?></span>)</summary>
                       <div class="dir-combo" role="group" aria-label="Módulos y funciones de <?= e($t['nombre']) ?>">
                         <?php foreach ($catalogo as $k => $n): ?>
-                          <label class="dir-op"><input type="checkbox" value="<?= e($k) ?>" <?= in_array($k, $act, true) ? 'checked' : '' ?>> <?= e($n) ?></label>
+                          <?php $inh = in_array($k, $rol, true); ?>
+                          <label class="dir-op<?= $inh ? ' dir-inh' : '' ?>"<?= $inh ? ' title="Inherente a su rol: no se modifica"' : '' ?>><input type="checkbox" value="<?= e($k) ?>" <?= in_array($k, $act, true) ? 'checked' : '' ?> <?= $inh ? 'disabled' : '' ?>> <?= e($n) ?><?= $inh ? ' <em>· por su rol</em>' : '' ?></label>
                         <?php endforeach; ?>
                       </div>
-                      <small class="dir-estado texto-suave" role="status" aria-live="polite">Marca para habilitar y desmarca para retirar; el cambio se guarda al instante (vigencia: 1 año).</small>
+                      <small class="dir-estado texto-suave" role="status" aria-live="polite">Marca para habilitar y desmarca para retirar; el cambio se guarda al instante (vigencia: 1 año). Los módulos «por su rol» son inherentes a sus funciones y no se modifican.</small>
                     </details>
                   <?php endif; ?>
                 </span>
@@ -98,7 +101,7 @@ use App\Core\Auth;
       fetch(url, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
         c.disabled = false;
         if (!j.ok) { c.checked = !c.checked; estado.textContent = j.error || 'No se pudo guardar.'; estado.className = 'dir-estado err'; return; }
-        n.textContent = j.total; estado.className = 'dir-estado texto-suave'; estado.textContent = c.checked ? 'Habilitado: ' + c.parentNode.textContent.trim() : 'Retirado: ' + c.parentNode.textContent.trim();
+        n.textContent = d.querySelectorAll('input:checked').length; estado.className = 'dir-estado texto-suave'; estado.textContent = c.checked ? 'Habilitado: ' + c.parentNode.textContent.trim() : 'Retirado: ' + c.parentNode.textContent.trim();
       }).catch(function () { c.disabled = false; c.checked = !c.checked; estado.textContent = 'Sin conexión: no se guardó.'; estado.className = 'dir-estado err'; });
     });
   });

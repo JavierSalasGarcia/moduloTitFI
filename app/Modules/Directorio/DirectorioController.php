@@ -57,7 +57,7 @@ final class DirectorioController extends Controller
 
         // Para la administración: quién aún no tiene cuenta (puesto anotado) y los accesos vigentes de cada titular.
         $esAdmin = Auth::tieneRol('admin') && !isset($_SESSION['impersonador']);
-        $pendientes = $accesos = $catalogo = [];
+        $pendientes = $accesos = $catalogo = $porRol = [];
         if ($esAdmin) {
             foreach (\App\Modules\Puestos\Pendientes::porDependencia() as $dep => $filas) {
                 foreach ($filas as $f) {
@@ -68,6 +68,7 @@ final class DirectorioController extends Controller
             }
             foreach ($titulares as $ts) {
                 foreach ($ts as $t) {
+                    $porRol[(int) $t['uid']] ??= self::inherentes((int) $t['uid']);
                     $accesos[(int) $t['uid']] ??= array_values(array_unique(array_column(\App\Core\Acceso::vigentes((int) $t['uid']), 'funcion')));
                 }
             }
@@ -75,7 +76,7 @@ final class DirectorioController extends Controller
         }
 
         $this->vista('index', ['titulo' => 'Directorio', 'porArea' => $porArea, 'q' => $q, 'titulares' => $titulares, 'funciones' => $funciones,
-            'esAdmin' => $esAdmin, 'pendientes' => $pendientes, 'accesos' => $accesos, 'catalogo' => $catalogo]);
+            'esAdmin' => $esAdmin, 'pendientes' => $pendientes, 'accesos' => $accesos, 'catalogo' => $catalogo, 'porRol' => $porRol]);
     }
 
     /** Funciones que la administración puede habilitar desde el Directorio: módulos completos y las funciones sin recurso. @return array<string,string> */
@@ -91,6 +92,23 @@ final class DirectorioController extends Controller
         foreach (\App\Core\Acceso::CATALOGO as $clave => $c) {
             if (!isset($c['recurso'])) {
                 $r[$clave] = $c['nombre'];
+            }
+        }
+        return $r;
+    }
+
+    /** Módulos a los que la persona entra por su rol (y los de rol abierto a todos): inherentes a sus funciones, no se editan. @return string[] funciones «modulo.<clave>» */
+    private static function inherentes(int $uid): array
+    {
+        $u = \App\Core\AccessControl::user($uid);
+        if (!$u) {
+            return [];
+        }
+        $roles = array_values(array_unique(array_filter(array_merge([(string) ($u['rol'] ?? '')], array_map(static fn(array $x): string => (string) $x['rol'], $u['roles_extra'] ?? [])))));
+        $r = [];
+        foreach (\App\Core\ModuleManager::descubrir() as $m) {
+            if (!$m['roles'] || array_intersect($roles, $m['roles'])) {
+                $r[] = 'modulo.' . $m['clave'];
             }
         }
         return $r;
@@ -115,6 +133,9 @@ final class DirectorioController extends Controller
         $depto = (int) $this->post('departamento_id') ?: null;
         if (!isset(self::catalogoAdmin()[$funcion]) || !Database::valor('SELECT 1 FROM usuarios WHERE id = ? AND activo = 1', [$uid])) {
             $salida(['ok' => false, 'error' => 'Persona o módulo no válidos.'], 422);
+        }
+        if (in_array($funcion, self::inherentes($uid), true)) {
+            $salida(['ok' => false, 'error' => 'Ese módulo es inherente a su rol y no se modifica.'], 422);
         }
         try {
             if ($activo) {
