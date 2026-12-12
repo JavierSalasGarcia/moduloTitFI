@@ -187,6 +187,20 @@ final class OficiosSub
         self::anotar($id, 'devuelto', $nota);
     }
 
+    /**
+     * El titular reabre un oficio ya firmado para corregirlo: vuelve a «en firma» con el mismo número y debe firmarse otra vez.
+     * Mientras tanto deja de verse como firmado (también en la bandeja del destinatario). Se anota la huella de la versión anterior.
+     */
+    public static function reabrir(int $id, string $motivo): void
+    {
+        $o = self::obtener($id);
+        if (!$o || $o['estado'] !== 'firmado') {
+            throw new RuntimeException('Solo se puede reabrir un oficio firmado.');
+        }
+        Database::ejecutar("UPDATE ofs_oficios SET estado = 'en_firma', pdf_preparado = NULL, observacion = NULL, firmado_por = NULL, firmado_en = NULL, sha256 = NULL, cert_serie = NULL, cert_nombre = NULL, cert_emisor = NULL, cert_vigencia = NULL, cadena_estado = NULL WHERE id = ? AND estado = 'firmado'", [$id]);
+        self::anotar($id, 'reabierto', mb_substr(trim($motivo) . ' (firma anterior: ' . substr((string) $o['sha256'], 0, 16) . ')', 0, 250));
+    }
+
     /** Cancela; si ya tenía número, el número queda registrado como cancelado y no se reutiliza. */
     public static function cancelar(int $id, string $motivo): void
     {

@@ -297,6 +297,22 @@ final class SubdireccionController extends Controller
         redirigir('oficios/subdireccion');
     }
 
+    /** El titular reabre un oficio firmado para corregirlo y volver a firmarlo (mismo número). */
+    public function reabrir(string $id): void
+    {
+        $this->titular();
+        $o = $this->oficio($id);
+        try {
+            OficiosSub::reabrir((int) $o['id'], $this->post('motivo') ?: 'Reabierto para corregir');
+            Audit::record('oficios_sub', 'correcto', 'Reabre oficio #' . $o['id'] . ' · ' . $o['numero_texto']);
+            flash('exito', 'Oficio reabierto: edítalo y vuelve a firmarlo. Conserva su número.');
+            redirigir('oficios/subdireccion/' . $o['id']);
+        } catch (RuntimeException $e) {
+            flash('error', $e->getMessage());
+            redirigir('oficios/subdireccion/' . $o['id']);
+        }
+    }
+
     public function cancelar(string $id): void
     {
         $this->redactar();

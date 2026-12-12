@@ -41,6 +41,7 @@ return [
         'GET /oficios/subdireccion/{id}/pdf'                 => [SubdireccionController::class, 'pdf'],
         'POST /oficios/subdireccion/{id}/enviar'             => [SubdireccionController::class, 'enviar'],
         'POST /oficios/subdireccion/{id}/devolver'           => [SubdireccionController::class, 'devolver'],
+        'POST /oficios/subdireccion/{id}/reabrir'            => [SubdireccionController::class, 'reabrir'],
         'POST /oficios/subdireccion/{id}/cancelar'           => [SubdireccionController::class, 'cancelar'],
         'GET /oficios/subdireccion/{id}/firmar'              => [SubdireccionController::class, 'firmar'],
         'POST /oficios/subdireccion/{id}/firma/preparar'     => [SubdireccionController::class, 'firmaPreparar'],

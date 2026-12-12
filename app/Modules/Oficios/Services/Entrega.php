@@ -27,6 +27,7 @@ final class Entrega
         $asunto = 'Oficio ' . $o['numero_texto'] . ' de la Subdirección Académica';
         $nombre = (string) ($d['nombre'] ?? '');
         $texto = 'La Subdirección Académica de la Facultad de Ingeniería le envía el oficio ' . $o['numero_texto'] . ".\nAsunto: " . $o['asunto']
+            . (self::esReenvio($id) ? "\n\nEste oficio sustituye a la versión que se le envió antes; la anterior queda sin efecto." : '')
             . "\n\nPara verlo y descargar el PDF firmado, ingrese a https://fingenieria.mx (si aún no tiene cuenta, regístrese con este mismo correo: " . $correo . ") y abra en el menú «Avisos y eventos → Oficios». Ahí le aparecerá el oficio.";
         try {
             if (class_exists(\App\Modules\Notificaciones\Notificaciones::class)) {
@@ -54,6 +55,11 @@ final class Entrega
         }
         OficiosSub::anotar($id, $ok ? 'correo' : 'correo_fallo', $ok ? 'Enviado por correo al destinatario.' : 'No se pudo enviar el correo: hacerle llegar el oficio por otro medio.');
         return $ok ? 'enviado' : 'fallo';
+    }
+
+    private static function esReenvio(int $id): bool
+    {
+        return \App\Core\Database::valor("SELECT COUNT(*) FROM ofs_historial WHERE oficio_id = ? AND accion = 'reabierto'", [$id]) > 0;
     }
 
     private static function correo(string $para, string $asunto, string $nombre, string $texto, string $enlace, array $o): bool
