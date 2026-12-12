@@ -10,7 +10,7 @@ $enlace = static function (array $cambios) use ($filtros): string {
 ?>
 <div class="pos-cabecera">
   <p class="texto-secundario">Valida los documentos de los egresados, coteja originales, programa exámenes y emite oficios y constancias.</p>
-  <span><?php if (\App\Modules\Posgrado\PosgradoAccess::tieneFirmas()): ?><a class="btn btn-mini" href="<?= url('posgrado/firmas') ?>">Firmas</a> <?php endif; ?><a class="btn btn-mini" href="<?= url('posgrado/configuracion') ?>"><?= icono('engrane', 16) ?> Configuración</a></span>
+  <span><?php if (\App\Modules\Posgrado\PosgradoAccess::tieneFirmas()): ?><a class="btn btn-mini" href="<?= url('posgrado/firmas') ?>">Firmas</a> <?php endif; ?></span>
 </div>
 
 <div class="pos-contadores">

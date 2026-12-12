@@ -90,11 +90,11 @@ final class Pestanas
             ['recursos', 'Recursos del menú'],
             ['ajustes/organizacion', 'Estructura académica'],
         ]],
-        // Titulación: una entrada por tarea (el grupo ya no usa combos).
-        'tit-tramite' => ['titulo' => 'Mi trámite', 'descripcion' => 'Tu trámite de titulación de licenciatura, en qué etapa va y la obtención de grado de posgrado.', 'pestanas' => [
-            ['titulacion/licenciatura', 'Licenciatura'],
+        // Titulación de licenciatura (Departamento de Titulación): una entrada por tarea. Posgrado va aparte («Obtención de grado»):
+        // otro flujo, otra oficina (Coordinación de Estudios Avanzados) y otros formatos; no se mezclan pestañas de uno y otro.
+        'tit-tramite' => ['titulo' => 'Mi trámite', 'descripcion' => 'Tu trámite de titulación de licenciatura y en qué etapa va.', 'pestanas' => [
+            ['titulacion/licenciatura', 'Mi trámite'],
             ['titulacion/estado', 'Estado de mi trámite'],
-            ['posgrado', 'Obtención de grado (posgrado)'],
         ]],
         'tit-atender' => ['titulo' => 'Me toca atender', 'descripcion' => 'Lo que espera tu acción en Titulación: pendientes, casos que sigues, protocolos por revisar y tu comité.', 'pestanas' => [
             ['titulacion/pendientes', 'Mis pendientes'],
@@ -107,9 +107,8 @@ final class Pestanas
             ['titulacion/protocolos/todos', 'En curso y registrados'],
             ['titulacion/trazabilidad', 'Trazabilidad conjunta'],
         ]],
-        'tit-validar' => ['titulo' => 'Validar trámites', 'descripcion' => 'Trámites de licenciatura y de posgrado por validar, expedientes para Servicios Escolares y accesos de egresados.', 'pestanas' => [
-            ['titulacion/gestion', 'Licenciatura'],
-            ['posgrado/gestion', 'Posgrado'],
+        'tit-validar' => ['titulo' => 'Validar trámites', 'descripcion' => 'Trámites de titulación por validar, expedientes para Servicios Escolares y accesos de egresados.', 'pestanas' => [
+            ['titulacion/gestion', 'Trámites por validar'],
             ['titulacion/expedientes', 'Expedientes a Servicios Escolares'],
             ['titulacion/accesos-egresados', 'Accesos de egresados'],
         ]],
@@ -117,6 +116,11 @@ final class Pestanas
             ['titulacion/configuracion', 'Plazos y ajustes'],
             ['titulacion/estructura', 'Comités y estructura'],
             ['titulacion/constancias/textos', 'Textos de constancias'],
+        ]],
+        // Obtención de grado (posgrado). La configuración la protege la misma regla que la bandeja (personal de Posgrado).
+        'pos-validar' => ['titulo' => 'Validar trámites de grado', 'descripcion' => 'Valida documentos, coteja originales, programa exámenes de grado y ajusta la configuración del módulo.', 'pestanas' => [
+            ['posgrado/gestion', 'Trámites por validar'],
+            ['posgrado/configuracion', 'Configuración', '', ['posgrado/gestion']],
         ]],
         'tit-consultar' => ['titulo' => 'Consultar constancias y registros', 'pestanas' => [
             ['titulacion/constancias/busqueda', 'Constancias de un profesor', 'Busca a un profesor y descarga sus constancias de titulación, por año.'],

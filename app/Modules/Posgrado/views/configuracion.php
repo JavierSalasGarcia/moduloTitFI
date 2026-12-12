@@ -5,7 +5,6 @@ use App\Modules\Posgrado\Configuracion;
 include __DIR__ . '/_estilos.php';
 $opera = \App\Modules\Posgrado\PosgradoAccess::esPersonalOperativo();
 ?>
-<p class="pos-volver"><a href="<?= url('posgrado/gestion') ?>">← Bandeja de trámites</a></p>
 <section class="tarjeta">
   <h2>Quién firma, enlaces de firma y datos de contacto</h2>
   <p class="texto-secundario">Estos datos van en los oficios y constancias que emite la plataforma. Los cambios aplican a los documentos que se emitan desde ahora; los ya emitidos no cambian.</p>
