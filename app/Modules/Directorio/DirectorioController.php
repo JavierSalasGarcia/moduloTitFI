@@ -29,7 +29,26 @@ final class DirectorioController extends Controller
             $porArea[$d['area']][] = $d;
         }
 
-        $this->vista('index', ['titulo' => 'Directorio', 'porArea' => $porArea, 'q' => $q]);
+        // Titulares vigentes (Puestos y relevos) y funciones de las dependencias listadas, en dos consultas.
+        $titulares = $funciones = [];
+        if ($deptos) {
+            $ids = array_map(static fn(array $d): int => (int) $d['id'], $deptos);
+            $in = implode(',', $ids);
+            foreach (Database::todas("SELECT r.departamento_id, u.nombre, u.email FROM departamento_responsables r JOIN usuarios u ON u.id = r.usuario_id AND u.activo = 1
+                                       WHERE r.activo = 1 AND r.fecha_inicio <= CURDATE() AND (r.fecha_fin IS NULL OR r.fecha_fin >= CURDATE()) AND r.cargo IN ('titular','jefe','coordinador') AND r.departamento_id IN ($in) ORDER BY r.id") as $t) {
+                $titulares[(int) $t['departamento_id']][] = $t;
+            }
+            foreach (Database::todas("SELECT departamento_id, nombre, email FROM usuarios WHERE activo = 1 AND rol IN ('titular','coordinador') AND departamento_id IN ($in)") as $t) {
+                if (empty($titulares[(int) $t['departamento_id']])) {
+                    $titulares[(int) $t['departamento_id']][] = $t;
+                }
+            }
+            foreach (Database::todas("SELECT departamento_id, numero, descripcion FROM funciones WHERE departamento_id IN ($in) ORDER BY departamento_id, numero") as $f) {
+                $funciones[(int) $f['departamento_id']][] = $f;
+            }
+        }
+
+        $this->vista('index', ['titulo' => 'Directorio', 'porArea' => $porArea, 'q' => $q, 'titulares' => $titulares, 'funciones' => $funciones]);
     }
 
     public function detalle(string $id): void
