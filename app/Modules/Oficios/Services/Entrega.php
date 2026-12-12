@@ -27,7 +27,7 @@ final class Entrega
         $asunto = 'Oficio ' . $o['numero_texto'] . ' de la Subdirección Académica';
         $nombre = (string) ($d['nombre'] ?? '');
         $texto = 'La Subdirección Académica de la Facultad de Ingeniería le envía el oficio ' . $o['numero_texto'] . ".\nAsunto: " . $o['asunto']
-            . "\n\nPuede consultarlo y descargar el PDF firmado en Traza FI, en «Avisos y eventos → Oficios». Si aún no tiene cuenta, créela con este mismo correo y el oficio le aparecerá.";
+            . "\n\nPara verlo y descargar el PDF firmado, ingrese a https://fingenieria.mx (si aún no tiene cuenta, regístrese con este mismo correo: " . $correo . ") y abra en el menú «Avisos y eventos → Oficios». Ahí le aparecerá el oficio.";
         try {
             if (class_exists(\App\Modules\Notificaciones\Notificaciones::class)) {
                 \App\Modules\Notificaciones\Notificaciones::crear($correo, $asunto, 'Oficio ' . $o['numero_texto'] . ': ' . $o['asunto'], $enlace, 'oficios', null);
