@@ -161,6 +161,7 @@ final class TramiteController extends TitulacionBase
         $seleccion = in_array($pedida, $claves, true) ? $pedida : ($flujo['actual'] ?? end($claves));
         $etapa = $flujo['etapas'][array_search($seleccion, $claves, true)];
         $esDueno = TitulacionAccess::esDueno($t);
+        $rolAsesoria = $esDueno ? null : Services\Asesorias::rol($t);
         $formatos = [];
         foreach ($etapa['formatos'] ?? [] as $f) {
             $formatos[$f] = ['def' => Catalogo::formatos()[$f], 'impedimento' => Formatos::impedimento($f, $t)];
@@ -184,7 +185,10 @@ final class TramiteController extends TitulacionBase
             'formatos' => $formatos,
             'esDueno' => $esDueno,
             'puedeEditar' => TitulacionAccess::puedeEditar($t),
+            'puedeCapturar' => TitulacionAccess::puedeCapturar($t),
+            'rolAsesoria' => $rolAsesoria,
             'esPersonal' => TitulacionAccess::esPersonal(),
+            // La asesoría ve lo mismo que el pasante: nunca quién revisó el protocolo (doble ciego).
             'eventos' => TitulacionRepository::eventos((int) $t['id'], !TitulacionAccess::esPersonal()),
             'blanco' => Catalogo::archivosBlanco(),
             // ¿Se puede borrar o solo dejar en pausa? (solo para el dueño de un trámite activo)
@@ -237,9 +241,11 @@ final class TramiteController extends TitulacionBase
     public function capturar(string $id, string $etapaClave): void
     {
         $t = $this->tramite($id);
-        if (!TitulacionAccess::puedeEditar($t)) {
+        if (!TitulacionAccess::puedeCapturar($t)) {
             $this->prohibido('Edición de trámite ajeno o cerrado');
         }
+        // La asesoría ayuda a llenar, pero los nombres y correos de la asesoría los registra el pasante (o el personal).
+        $fijarAsesoria = !TitulacionAccess::esDueno($t) && !TitulacionAccess::esPersonal();
         [$flujo] = $this->evaluar($t);
         $etapa = $this->actual($flujo, $etapaClave, (int) $t['id'], true);
         $entrada = $_POST['c'] ?? [];
@@ -249,6 +255,10 @@ final class TramiteController extends TitulacionBase
         $errores = [];
         foreach ($etapa['campos'] ?? [] as $campo) {
             $k = $campo['k'];
+            if ($fijarAsesoria && Services\Asesorias::campoDeAsesoria($campo)) {
+                $guardado[$k] = $guardado[$k] ?? '';
+                continue;
+            }
             if ($campo['tipo'] === 'cronograma') {
                 $valor = $this->leerCronograma();
             } else {
@@ -359,7 +369,7 @@ final class TramiteController extends TitulacionBase
     public function subir(string $id, string $etapaClave, string $docClave): void
     {
         $t = $this->tramite($id);
-        if (!TitulacionAccess::puedeEditar($t)) {
+        if (!TitulacionAccess::puedeCapturar($t)) {
             $this->prohibido('Subida a trámite ajeno o cerrado');
         }
         $volver = 'titulacion/licenciatura/tramite/' . $t['id'] . '?etapa=' . $etapaClave;
@@ -744,7 +754,7 @@ final class TramiteController extends TitulacionBase
     {
         $t = $this->tramite($id);
         $d = ctype_digit($docId) ? TitulacionRepository::documento((int) $docId) : null;
-        if ($d === null || (int) $d['tramite_id'] !== (int) $t['id'] || empty($d['ruta'])) {
+        if ($d === null || (int) $d['tramite_id'] !== (int) $t['id'] || empty($d['ruta']) || Services\DobleCiego::constanciaReservada($t, (int) $d['id'])) {
             $this->noEncontrado();
         }
         Audit::record('titulacion::archivo', 'atendido', 'Documento ' . (int) $d['id']);

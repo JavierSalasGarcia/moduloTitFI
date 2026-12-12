@@ -13,7 +13,11 @@ $chips = [
 ];
 $bloqueada = $etapa['situacion'] === 'bloqueada';
 $editable = $puedeEditar && $etapa['situacion'] === 'actual';
-$editaCaptura = $puedeEditar && $etapa['situacion'] !== 'bloqueada';
+// La asesoría ayuda a llenar los datos y a subir los PDF de la etapa en curso; firmar, confirmar y dejar el trámite son del pasante.
+$rolAsesoria = $rolAsesoria ?? null;
+$captura = $puedeCapturar ?? $puedeEditar;
+$editaCaptura = $captura && $etapa['situacion'] !== 'bloqueada';
+$sube = $captura && $etapa['situacion'] === 'actual';
 $datosEtapa = $t['datos'][$etapa['clave']] ?? [];
 $nombreAlumno = (string) ($t['datos']['datos']['nombre'] ?? $t['alumno_nombre']);
 
@@ -103,7 +107,7 @@ $resumenEtapa = static function (array $x, int $i) use ($nEtapas, $frase, $urlEt
 ?>
 <div class="tit-cabecera">
   <div>
-    <p class="texto-secundario" style="margin:0"><a href="<?= url('titulacion/licenciatura') ?>">← Mis trámites y opciones</a></p>
+    <p class="texto-secundario" style="margin:0"><?php if ($rolAsesoria): ?><a href="<?= url('titulacion/asesorados') ?>">← Mis asesorados</a><?php else: ?><a href="<?= url('titulacion/licenciatura') ?>">← Mis trámites y opciones</a><?php endif; ?></p>
     <h1><?= e($modalidad['nombre'] ?? $t['modalidad']) ?></h1>
     <p class="texto-secundario">Folio <strong><?= e($t['folio']) ?></strong> · <?= e($nombreAlumno) ?><?php if ($t['titulo']): ?> · «<?= e(mb_strimwidth($t['titulo'], 0, 110, '…')) ?>»<?php endif; ?></p>
   </div>
@@ -113,6 +117,10 @@ $resumenEtapa = static function (array $x, int $i) use ($nEtapas, $frase, $urlEt
     <?php if ($esPersonal && !$esDueno): ?><div style="margin-top:6px"><a class="btn btn-mini" href="<?= url('titulacion/gestion/' . (int) $t['id']) ?>">Abrir en validación</a></div><?php endif; ?>
   </div>
 </div>
+
+<?php if ($rolAsesoria): ?>
+<div class="tit-ok" role="note" style="margin-bottom:14px">Ves este expediente como <?= $rolAsesoria === 'coasesor' ? 'coasesor(a)' : 'asesor(a)' ?>. Puedes llenar los datos y subir los PDF de la etapa en curso; firmar, confirmar y enviar le corresponde a tu asesorado. Lo que hagas queda en su bitácora con tu nombre. La revisión del protocolo es doble ciego: no verás quiénes lo revisan.</div>
+<?php endif; ?>
 
 <?php if ($devueltos): ?>
 <div class="tit-devuelto" role="alert">
@@ -219,7 +227,7 @@ if ($t['estado'] === 'abierto' && !$donacionValidada && ($desde === false || ($i
                   if ($valor === '' && $etapa['clave'] === 'revision' && $campo['k'] === 'fecha_protocolo') { $valor = $flujo['hitos']['protocolo']['datos']['fecha'] ?? ''; }
                   if ($valor === '' && $etapa['clave'] === 'revision' && $campo['k'] === 'titulo') { $valor = (string) ($t['titulo'] ?? ''); }
                   $nombre = 'c[' . $campo['k'] . ']'; ?>
-            <?php if ($editaCaptura): include __DIR__ . '/_campo.php'; else: ?>
+            <?php if ($editaCaptura && !($rolAsesoria && \App\Modules\Titulacion\Services\Asesorias::campoDeAsesoria($campo))): include __DIR__ . '/_campo.php'; else: ?>
               <div class="tit-campo <?= $campo['tipo'] === 'area' ? 'ancho' : '' ?>"><strong><?= e($campo['label']) ?></strong><br>
                 <?php if ($campo['tipo'] === 'cronograma'): ?><?= $valor ? e(count($valor) . ' actividad(es)') : '—' ?>
                 <?php elseif ($campo['tipo'] === 'select'): ?><?= e($campo['opciones'][$valor] ?? '—') ?>
@@ -241,7 +249,7 @@ if ($t['estado'] === 'abierto' && !$donacionValidada && ($desde === false || ($i
           <div>
             <h4><?= e($f['def']['nombre']) ?></h4>
             <p class="nota">Formato <?= $f['def']['tipo'] === 'docx' ? 'Word (.docx)' : 'PDF' ?>.</p>
-            <?php if ($clave === 'art5' && $editaCaptura): ?>
+            <?php if ($clave === 'art5' && $editaCaptura && $puedeEditar): ?>
               <form class="formulario" method="post" action="<?= url($base . '/art5') ?>" style="margin-top:8px">
                 <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
                 <label>Motivos por los que excediste el plazo
@@ -309,19 +317,19 @@ if ($t['estado'] === 'abierto' && !$donacionValidada && ($desde === false || ($i
                 </form>
               <?php endif; ?>
             <?php elseif (!empty($d['generado'])): ?>
-            <?php elseif ($editable && $etapa['propia_ok'] && $est !== 'aprobado'): ?>
+            <?php elseif ($sube && $etapa['propia_ok'] && $est !== 'aprobado'): ?>
               <form method="post" enctype="multipart/form-data" action="<?= url($base . '/documento/' . $etapa['clave'] . '/' . $dc) ?>">
                 <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
                 <input type="file" name="archivo" accept="application/pdf,.pdf" required aria-label="PDF de <?= e($d['nombre']) ?>">
                 <button class="btn btn-mini btn-primario" type="submit"><?= $fila && $fila['ruta'] ? 'Reemplazar' : 'Subir PDF' ?></button>
               </form>
-              <?php if ($d['condicion'] && $est !== 'no_aplica'): ?>
+              <?php if ($editable && $d['condicion'] && $est !== 'no_aplica'): ?>
                 <form method="post" action="<?= url($base . '/noaplica/' . $etapa['clave'] . '/' . $dc) ?>" style="margin-top:4px">
                   <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
                   <button class="btn btn-mini" type="submit">No me aplica</button>
                 </form>
               <?php endif; ?>
-            <?php elseif ($editable && !$etapa['propia_ok']): ?>
+            <?php elseif ($sube && !$etapa['propia_ok']): ?>
               <p class="nota">Completa primero los datos de esta etapa para subir documentos.</p>
             <?php endif; ?>
           </div>

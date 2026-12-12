@@ -43,7 +43,7 @@ final class GrafoTitulacion
             return $filas ? ['titulo' => 'Estudiantes que asesora', 'items' => array_map(static fn(array $t): array => [
                 'etiqueta' => $t['alumno'] . ' · ' . self::grado((string) $t['nivel'], (string) ($t['programa'] ?? '')),
                 'detalle' => (in_array($t['asesor'], $correos, true) ? 'Asesoría' : 'Coasesoría') . ' · ' . $t['estado'] . ' · ' . mb_strimwidth((string) ($t['titulo'] ?: $t['folio']), 0, 90, '…'),
-                'enlace' => 'titulacion/seguimiento'], $filas), 'total' => count($filas)] : null;
+                'enlace' => 'titulacion/asesorados'], $filas), 'total' => count($filas)] : null;
         });
 
         // Estudiantes dirigidos según los registros históricos del departamento (antes de la plataforma).

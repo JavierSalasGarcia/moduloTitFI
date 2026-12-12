@@ -265,8 +265,13 @@ final class RevisionController extends TitulacionBase
             flash('error', 'Cada revisión admite hasta 5 anexos.');
             redirigir($volver);
         }
+        // Doble ciego: en .doc (formato binario antiguo) no se puede quitar el nombre del autor de las propiedades del archivo.
+        if (strtolower(pathinfo((string) ($_FILES['archivo']['name'] ?? ''), PATHINFO_EXTENSION)) === 'doc') {
+            flash('error', 'Guarda el anexo como .docx o PDF: en formato .doc no se puede quitar tu nombre de las propiedades del archivo.');
+            redirigir($volver);
+        }
         try {
-            $ruta = guardar_archivo('archivo', 'titulacion/revision_anexos/' . (int) $a['id'], ['pdf', 'docx', 'doc', 'odt']);
+            $ruta = guardar_archivo('archivo', 'titulacion/revision_anexos/' . (int) $a['id'], ['pdf', 'docx', 'odt']);
         } catch (InvalidArgumentException $e) {
             flash('error', $e->getMessage());
             redirigir($volver);
@@ -279,6 +284,8 @@ final class RevisionController extends TitulacionBase
             flash('error', 'Elige un archivo PDF o Word.');
             redirigir($volver);
         }
+        // Doble ciego: se borra el autor de las propiedades y de los comentarios del anexo antes de guardarlo.
+        Services\DobleCiego::limpiarMetadatos(rtrim((string) \App\Core\App::config('archivos.storage'), '/\\') . '/' . $ruta);
         RevisionRepository::crearAdjunto((int) $a['id'], (string) ($_FILES['archivo']['name'] ?? 'anexo'), $ruta);
         flash('exito', 'Anexo agregado. Se enviará al pasante junto con tus observaciones cuando el comité concluya la revisión.');
         redirigir($volver);

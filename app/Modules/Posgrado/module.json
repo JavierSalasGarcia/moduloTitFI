@@ -49,6 +49,15 @@
     },
     {
       "seccion": "TITULACIÓN",
+      "titulo": "Mis asesorados",
+      "ruta": "posgrado/asesorados",
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "bibliotecario"],
+      "orden": 23,
+      "condicion": "App\\Modules\\Posgrado\\PosgradoAccess::tieneAsesorados",
+      "descripcion": "Cómo va el trámite de grado de cada egresado cuya tesis diriges o codiriges y lo que falta de su expediente."
+    },
+    {
+      "seccion": "TITULACIÓN",
       "titulo": "Posgrado: validar trámites",
       "ruta": "posgrado/gestion",
       "roles": [
@@ -74,6 +83,7 @@
       "App\\Modules\\Posgrado\\ManualesController",
       "modalidad"
     ],
+    "GET /posgrado/asesorados": ["App\\Modules\\Posgrado\\TramiteController", "asesorados"],
     "GET /posgrado/manuales": [
       "App\\Modules\\Posgrado\\ManualesController",
       "index"

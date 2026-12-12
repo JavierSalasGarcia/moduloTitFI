@@ -75,7 +75,7 @@ final class Manuales
     public static function nombreArchivo(string $actor, string $modalidad): string
     {
         $que = $modalidad === 'consolidado' ? 'todas las modalidades' : (Catalogo::modalidades()[$modalidad] ?? $modalidad);
-        return (self::ACTORES[$actor][1] ?? 'Manual') . ' - ' . $que . ' (posgrado).pdf';
+        return (self::ACTORES[$actor][1] ?? 'Manual') . ' - ' . $que . '.pdf';
     }
 
     /** Quién puede ver y descargar los manuales: la misma visibilidad del módulo (sus actores y la supervisión). */

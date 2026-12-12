@@ -107,6 +107,38 @@ final class PosgradoRepository
         );
     }
 
+    /**
+     * Trámites (no cancelados) donde alguno de los correos es director o codirector de tesis. Los datos van cifrados, así que se
+     * descifran uno por uno y se comparan los correos; cada trámite trae `rol_direccion` ('director' o 'codirector').
+     * @param string[] $correos
+     * @return array<int,array>
+     */
+    public static function dirigidos(array $correos): array
+    {
+        $correos = array_values(array_filter(array_map(static fn($e): string => strtolower(trim((string) $e)), $correos)));
+        if ($correos === []) {
+            return [];
+        }
+        $out = [];
+        foreach (Database::todas(
+            "SELECT t.*, u.nombre AS alumno_nombre, u.email AS alumno_email, u.genero AS alumno_genero
+             FROM pos_tramites t JOIN usuarios u ON u.id = t.alumno_id
+             WHERE t.estado <> 'cancelado'
+             ORDER BY t.estado = 'abierto' DESC, t.actualizado_en DESC LIMIT 500"
+        ) as $t) {
+            $t['datos'] = self::abrir((string) $t['datos'], self::contextoTramite((int) $t['id']));
+            foreach (['director', 'codirector'] as $rol) {
+                $c = strtolower(trim((string) ($t['datos']['interesado'][$rol . '_correo'] ?? '')));
+                if ($c !== '' && in_array($c, $correos, true)) {
+                    $t['rol_direccion'] = $rol;
+                    $out[] = $t;
+                    break;
+                }
+            }
+        }
+        return $out;
+    }
+
     public static function abiertoDe(int $alumnoId): ?array
     {
         return Database::una("SELECT id, folio FROM pos_tramites WHERE alumno_id = ? AND estado = 'abierto' LIMIT 1", [$alumnoId]);

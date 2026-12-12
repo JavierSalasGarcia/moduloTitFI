@@ -39,15 +39,49 @@ final class TitulacionAccess
         return Auth::id() > 0 && (int) $tramite['alumno_id'] === Auth::id();
     }
 
+    /** Pasante, personal de Titulación y su asesoría (asesor o coasesor del protocolo, por su correo): ven el expediente. */
     public static function puedeVer(array $tramite): bool
     {
-        return self::esDueno($tramite) || self::esPersonal();
+        return self::esDueno($tramite) || self::esPersonal() || Services\Asesorias::rol($tramite) !== null;
     }
 
     /** El pasante solo captura y sube mientras el trámite siga abierto. */
     public static function puedeEditar(array $tramite): bool
     {
         return self::esDueno($tramite) && $tramite['estado'] === 'abierto';
+    }
+
+    /**
+     * Llenar los datos y subir los PDF de la etapa en curso: el pasante y, para ayudarle, su asesoría. Firmar, confirmar, decir
+     * «No me aplica» o dejar el trámite siguen siendo solo del pasante (puedeEditar).
+     */
+    public static function puedeCapturar(array $tramite): bool
+    {
+        return self::puedeEditar($tramite) || ($tramite['estado'] === 'abierto' && Services\Asesorias::rol($tramite) !== null);
+    }
+
+    /** Asesora o coasesora a algún estudiante de licenciatura: ve «Mis asesorados». */
+    public static function tieneAsesorados(): bool
+    {
+        return Services\Asesorias::hay();
+    }
+
+    /**
+     * Doble ciego: ¿la sesión puede saber quiénes revisaron el protocolo de este trámite? Solo Titulación, la supervisión, el
+     * responsable del comité de la carrera y su Coordinador de Docencia. Nunca el pasante ni su asesoría.
+     */
+    public static function veRevisores(array $tramite): bool
+    {
+        if (self::esPersonal() || self::esSupervision()) {
+            return true;
+        }
+        $carrera = (string) ($tramite['datos']['datos']['carrera'] ?? '');
+        if ($carrera === '') {
+            return false;
+        }
+        $email = self::correoSesion();
+        return in_array($carrera, self::carrerasEncargado(), true)
+            || ($email !== '' && strtolower((string) (Services\Autoridades::coordinadorDocencia($carrera)['email'] ?? '')) === $email);
     }
 
     public static function puedeIniciar(): bool
@@ -168,7 +202,7 @@ final class TitulacionAccess
             return true;
         }
         try {
-            if (Services\SubdireccionFirma::puedeFirmar() || self::tieneConstancias()) {
+            if (Services\SubdireccionFirma::puedeFirmar() || self::tieneConstancias() || Services\Asesorias::hay()) {
                 return true;
             }
             $email = self::correoSesion();
@@ -261,6 +295,7 @@ final class TitulacionAccess
     /**
      * ¿La persona con sesión participa en el trámite? Pasante, personal de Titulación, asesoría, comité de su
      * carrera, Coordinador de Docencia, sinodales, autoridades que firman y quien tenga una firma o constancia en él.
+     * Quien revisó el protocolo cuenta solo cuando ya se aprobó y se emitió su constancia: antes no sabe de quién es (doble ciego).
      */
     public static function participa(array $tramite): bool
     {
@@ -289,6 +324,7 @@ final class TitulacionAccess
                  UNION SELECT 1 FROM tit_sinodales WHERE tramite_id = ? AND email = ?
                  UNION SELECT 1 FROM tit_asignaciones_jurado WHERE tramite_id = ? AND coord_email = ?
                  UNION SELECT 1 FROM tit_revision_asignaciones a JOIN tit_revisiones r ON r.id = a.revision_id JOIN tit_comision_miembros m ON m.id = a.miembro_id WHERE r.tramite_id = ? AND m.email = ?
+                       AND EXISTS (SELECT 1 FROM tit_revisiones ra WHERE ra.tramite_id = r.tramite_id AND ra.estado = 'dictaminada' AND ra.dictamen = 'aprobado')
                  LIMIT 1",
                 [$tid, $email, $tid, $email, $tid, $email, $tid, $email]
             );

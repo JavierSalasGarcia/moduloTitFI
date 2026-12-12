@@ -105,6 +105,15 @@
     },
     {
       "seccion": "TITULACIÓN",
+      "titulo": "Mis asesorados",
+      "ruta": "titulacion/asesorados",
+      "descripcion": "Cómo va cada estudiante que asesoras o coasesoras: su etapa, lo que falta de su expediente y su siguiente paso.",
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "bibliotecario"],
+      "orden": 23,
+      "condicion": "App\\Modules\\Titulacion\\TitulacionAccess::tieneAsesorados"
+    },
+    {
+      "seccion": "TITULACIÓN",
       "titulo": "Seguimiento de casos",
       "ruta": "titulacion/seguimiento",
       "descripcion": "Consulta el avance de los trámites en los que participas.",
@@ -517,6 +526,7 @@
       "App\\Modules\\Titulacion\\ProtocolosController",
       "recordatorio"
     ],
+    "GET /titulacion/asesorados": ["App\\Modules\\Titulacion\\AsesoradosController", "index"],
     "GET /titulacion/comision": [
       "App\\Modules\\Titulacion\\ComisionController",
       "index"

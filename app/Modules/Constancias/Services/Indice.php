@@ -23,7 +23,7 @@ use App\Core\Database;
  */
 final class Indice
 {
-    public const FUENTES = ['titulacion' => 'Titulación de licenciatura', 'posgrado' => 'Evaluación de grado (posgrado)', 'constancias' => 'Solicitada en Constancias'];
+    public const FUENTES = ['titulacion' => 'Titulación de licenciatura', 'posgrado' => 'Obtención de grado', 'constancias' => 'Solicitada en Constancias'];
     public const LIMITE = 1500;
 
     /** @return int departamento por clave (0 si no existe) */

@@ -98,7 +98,15 @@ final class Ruta
             }
         }
         $constancias = [];
-        foreach (Database::todas('SELECT documento_id, tipo, nombre FROM tit_constancias WHERE tramite_id = ?', [$tid]) as $c) {
+        // Doble ciego: las constancias de los revisores del protocolo (con su nombre) no se listan a quien no debe saber quién
+        // revisó (pasante y asesoría); cada revisor ve la suya.
+        $veRevisores = \App\Modules\Titulacion\TitulacionAccess::veRevisores($t);
+        $mios = Asesorias::correos();
+        foreach (Database::todas('SELECT documento_id, tipo, nombre, email FROM tit_constancias WHERE tramite_id = ?', [$tid]) as $c) {
+            if ($c['tipo'] === 'revisor_protocolo' && !$veRevisores && !in_array(strtolower((string) $c['email']), $mios, true)) {
+                $constancias[(int) $c['documento_id']] = false;
+                continue;
+            }
             $constancias[(int) $c['documento_id']] = Constancias::titulo((string) $c['tipo']) . ': ' . $c['nombre'];
         }
         foreach ($docs as $d) {
@@ -107,7 +115,7 @@ final class Ruta
                 continue;
             }
             $nombre = $constancias[(int) $d['id']] ?? (Oficios::TIPOS[$d['clave']] ?? null);
-            if ($nombre === null) {
+            if ($nombre === null || $nombre === false) {
                 continue;
             }
             $firmado = $d['origen'] !== 'personal' || !empty($d['subdir_en']);

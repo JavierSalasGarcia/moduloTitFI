@@ -71,18 +71,42 @@ final class TramiteController extends PosgradoBase
         redirigir('posgrado/tramite/' . $id . '#datos');
     }
 
+    /** «Mis asesorados»: cómo va el trámite de grado de cada egresado cuya tesis dirige o codirige la sesión. */
+    public function asesorados(): void
+    {
+        $this->privado();
+        if (!PosgradoAccess::tieneAsesorados()) {
+            $this->noEncontrado();
+        }
+        $filas = [];
+        foreach (PosgradoRepository::dirigidos(PosgradoAccess::correosSesion()) as $t) {
+            [$ev] = $this->evaluar($t);
+            $filas[] = ['t' => $t, 'ev' => $ev];
+        }
+        $this->vista('asesorados', [
+            'titulo' => 'Mis asesorados',
+            'filas' => $filas,
+            'momentos' => Catalogo::momentos(),
+            'requisitos' => Catalogo::requisitos(),
+            'estados' => Catalogo::estados(),
+        ]);
+    }
+
     public function ver(string $id): void
     {
         $this->privado();
         $t = $this->tramite($id);
         [$ev] = $this->evaluar($t);
         $hoy = new \DateTimeImmutable('today');
+        $rolDireccion = PosgradoAccess::rolDireccion($t);
         $this->vista('tramite', [
-            'titulo' => 'Mi evaluación de grado · ' . $t['folio'],
+            'titulo' => ($rolDireccion ? 'Evaluación de grado · ' : 'Mi evaluación de grado · ') . $t['folio'],
             't' => $t,
             'ev' => $ev,
             'esDueno' => PosgradoAccess::esDueno($t),
             'puedeEditar' => PosgradoAccess::puedeEditar($t),
+            'puedeCapturar' => PosgradoAccess::puedeCapturar($t),
+            'rolDireccion' => $rolDireccion,
             'esPersonal' => PosgradoAccess::esPersonal(),
             'eventos' => PosgradoRepository::eventos((int) $t['id'], !PosgradoAccess::esPersonal()),
             'fechaMinima' => Calendario::agregarHabiles($hoy, Catalogo::DIAS_MINIMOS)->format('Y-m-d'),
@@ -107,7 +131,7 @@ final class TramiteController extends PosgradoBase
     public function datos(string $id): void
     {
         $t = $this->tramite($id);
-        if (!PosgradoAccess::puedeEditar($t)) {
+        if (!PosgradoAccess::puedeCapturar($t)) {
             $this->prohibido('Edición de trámite ajeno o cerrado');
         }
         $volver = 'posgrado/tramite/' . (int) $t['id'] . '#datos';
@@ -168,6 +192,15 @@ final class TramiteController extends PosgradoBase
             }
         }
         $i['art53'] = in_array($c['art53'] ?? '', ['si', 'no'], true) ? (string) $c['art53'] : '';
+        // El director o codirector ayuda a llenar, pero los datos de la dirección de tesis (a quién le llegan los enlaces para
+        // firmar) los registra el egresado.
+        if (!PosgradoAccess::esDueno($t)) {
+            foreach (['director', 'codirector', 'tutor'] as $rol) {
+                foreach (['_grado', '_nombre', '_correo'] as $suf) {
+                    $i[$rol . $suf] = (string) ($t['datos']['interesado'][$rol . $suf] ?? '');
+                }
+            }
+        }
 
         $datos = $t['datos'];
         $datos['interesado'] = $i;
@@ -439,7 +472,7 @@ final class TramiteController extends PosgradoBase
     public function subir(string $id, string $clave): void
     {
         $t = $this->tramite($id);
-        if (!PosgradoAccess::puedeEditar($t)) {
+        if (!PosgradoAccess::puedeCapturar($t)) {
             $this->prohibido('Subida a trámite ajeno o cerrado');
         }
         [$ev] = $this->evaluar($t);

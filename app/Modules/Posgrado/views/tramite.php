@@ -13,6 +13,9 @@ $paso = $ev['paso'];
 $actual = (int) $ev['actual'];
 $momentos = Catalogo::momentos();
 $editable = $puedeEditar;
+// El director o codirector ayuda a capturar los datos y a subir los PDF; pedir el voto, firmar y proponer el sínodo son del egresado.
+$rolDireccion = $rolDireccion ?? null;
+$captura = $puedeCapturar ?? $puedeEditar;
 $prog = $ev['hitos']['programacion']['datos'] ?? [];
 $res = $ev['hitos']['resultado']['datos'] ?? [];
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
@@ -24,7 +27,7 @@ $firmas = $ev['firmas'];
 ?>
 <div class="pos-cabecera">
   <div>
-    <p class="pos-volver"><a href="<?= url('posgrado') ?>">← Posgrado: obtener mi grado</a></p>
+    <p class="pos-volver"><?php if ($rolDireccion): ?><a href="<?= url('posgrado/asesorados') ?>">← Mis asesorados</a><?php else: ?><a href="<?= url('posgrado') ?>">← Mi trámite de grado</a><?php endif; ?></p>
     <p class="texto-secundario">Folio <strong><?= e($t['folio']) ?></strong><?= ($i['programa'] ?? '') !== '' ? ' · ' . e((string) $i['programa']) : '' ?></p>
   </div>
   <div>
@@ -33,6 +36,9 @@ $firmas = $ev['firmas'];
   </div>
 </div>
 
+<?php if ($rolDireccion): ?>
+<p class="pos-nota" role="note" style="margin-bottom:14px">Ves este expediente como <?= $rolDireccion === 'codirector' ? 'codirector(a)' : 'director(a)' ?> de tesis. Puedes capturar los datos del egresado y subir sus PDF; los datos de la dirección de tesis, pedir el voto, firmar y proponer el sínodo le corresponden al egresado. Lo que hagas queda en su bitácora con tu nombre.</p>
+<?php endif; ?>
 <div class="pos-pila">
   <?php if ($t['estado'] === 'abandonado'): ?>
   <section class="pos-paso espera" aria-labelledby="pos-paso-titulo">
@@ -45,7 +51,7 @@ $firmas = $ev['firmas'];
   </section>
   <?php else: ?>
   <section class="pos-paso <?= e($paso['turno']) ?>" aria-labelledby="pos-paso-titulo">
-    <p class="pos-paso-etiqueta"><?= $paso['turno'] === 'personal' ? 'Ahora le toca a Apoyo a Grado' : ($paso['turno'] === 'nadie' ? 'Tu trámite' : ($paso['turno'] === 'espera' ? 'Tu siguiente paso · en espera' : 'Tu siguiente paso')) ?></p>
+    <p class="pos-paso-etiqueta"><?= $paso['turno'] === 'personal' ? 'Ahora le toca a Apoyo a Grado' : ($paso['turno'] === 'nadie' ? 'Tu trámite' : ($paso['turno'] === 'espera' ? ($rolDireccion ? 'Siguiente paso de tu asesorado · en espera' : 'Tu siguiente paso · en espera') : ($rolDireccion ? 'Siguiente paso de tu asesorado' : 'Tu siguiente paso'))) ?></p>
     <h2 id="pos-paso-titulo"><?= e($paso['titulo']) ?></h2>
     <p><?= e($paso['texto']) ?></p>
     <?php if ($paso['turno'] === 'tuyo' && $paso['boton'] && $editable): ?>
@@ -86,7 +92,7 @@ $firmas = $ev['firmas'];
 
       <details id="datos" class="pos-grupo" <?= $ev['faltanDatos'] ? 'open' : '' ?>>
         <summary>Tus datos y los de tu director <span class="pos-cuenta"><?= $ev['faltanDatos'] ? count($ev['faltanDatos']) . ' por capturar' : 'Completos' ?></span></summary>
-        <?php $editaDatos = $editable && !$cotejado; ?>
+        <?php $editaDatos = $captura && !$cotejado; ?>
         <form class="formulario" method="post" action="<?= url($base . '/datos') ?>" data-draft="posgrado-datos">
           <?= $csrf ?>
           <fieldset class="pos-fieldset" <?= $editaDatos ? '' : 'disabled' ?>>
@@ -122,7 +128,7 @@ $firmas = $ev['firmas'];
           </fieldset>
           <datalist id="pos-grados"><?php foreach (Catalogo::grados() as $g): ?><option value="<?= e($g) ?>"><?php endforeach; ?></datalist>
           <?php foreach (['director' => 'Director(a) de tesis', 'codirector' => 'Codirector(a) (si tienes)', 'tutor' => 'Tutor(a) (si tienes)'] as $rol => $leyenda): ?>
-          <fieldset class="pos-fieldset" <?= $editaDatos ? '' : 'disabled' ?>>
+          <fieldset class="pos-fieldset" <?= $editaDatos && !$rolDireccion ? '' : 'disabled' ?>>
             <legend><?= e($leyenda) ?></legend>
             <div class="pos-campos">
               <label>Grado<input type="text" name="c[<?= $rol ?>_grado]" list="pos-grados" maxlength="20" placeholder="Dr., Dra., Mtro., Mtra." value="<?= e((string) ($i[$rol . '_grado'] ?? '')) ?>" data-prof-grado="pos-<?= $rol ?>"></label>
@@ -132,7 +138,7 @@ $firmas = $ev['firmas'];
             </div>
           </fieldset>
           <?php endforeach; ?>
-          <?php if ($editaDatos): ?><div class="acciones-formulario"><button class="btn btn-primario" type="submit">Guardar mis datos</button></div>
+          <?php if ($editaDatos): ?><div class="acciones-formulario"><button class="btn btn-primario" type="submit"><?= $rolDireccion ? 'Guardar datos' : 'Guardar mis datos' ?></button></div>
           <?php elseif ($cotejado): ?><p class="texto-secundario">Tus datos ya se cotejaron; si algo está mal, pídele a Apoyo a Grado que lo corrija.</p><?php endif; ?>
         </form>
       </details>
@@ -162,13 +168,13 @@ $firmas = $ev['firmas'];
             <ul class="pos-lista">
               <?php foreach ($filas as $fila) {
                   $prefijo = 'req-';
-                  $puedeSubir = $editable && !$cotejado && !$ev['faltanDatos'];
+                  $puedeSubir = $captura && !$cotejado && !$ev['faltanDatos'];
                   include __DIR__ . '/_doc.php';
               } ?>
             </ul>
           </details>
         <?php endforeach; ?>
-        <?php if ($editable && $ev['faltanDatos'] && !$cotejado): ?><p class="pos-nota">Para subir documentos, primero completa <a href="#datos">tus datos</a>.</p><?php endif; ?>
+        <?php if ($captura && $ev['faltanDatos'] && !$cotejado): ?><p class="pos-nota">Para subir documentos, primero completa <a href="#datos">tus datos</a>.</p><?php endif; ?>
       </div>
     </div>
   </details>

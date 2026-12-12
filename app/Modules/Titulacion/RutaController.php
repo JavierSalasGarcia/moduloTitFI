@@ -37,7 +37,7 @@ final class RutaController extends TitulacionBase
     {
         $t = $this->cargar($id);
         $d = ctype_digit($doc) ? TitulacionRepository::documento((int) $doc) : null;
-        if ($d === null || (int) $d['tramite_id'] !== (int) $t['id'] || empty($d['ruta'])) {
+        if ($d === null || (int) $d['tramite_id'] !== (int) $t['id'] || empty($d['ruta']) || Services\DobleCiego::constanciaReservada($t, (int) $d['id'])) {
             $this->noEncontrado();
         }
         Audit::record('titulacion::ruta_documento', 'atendido', 'Documento ' . (int) $d['id']);

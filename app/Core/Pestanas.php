@@ -96,8 +96,9 @@ final class Pestanas
             ['titulacion/licenciatura', 'Mi trámite'],
             ['titulacion/estado', 'Estado de mi trámite'],
         ]],
-        'tit-atender' => ['titulo' => 'Me toca atender', 'descripcion' => 'Lo que espera tu acción en Titulación: pendientes, casos que sigues, protocolos por revisar y tu comité.', 'pestanas' => [
+        'tit-atender' => ['titulo' => 'Me toca atender', 'descripcion' => 'Lo que espera tu acción en Titulación: pendientes, tus asesorados, casos que sigues, protocolos por revisar y tu comité.', 'pestanas' => [
             ['titulacion/pendientes', 'Mis pendientes'],
+            ['titulacion/asesorados', 'Mis asesorados'],
             ['titulacion/seguimiento', 'Seguimiento de casos'],
             ['titulacion/revision', 'Protocolos por revisar'],
             ['titulacion/comision', 'Mi comité de revisión'],

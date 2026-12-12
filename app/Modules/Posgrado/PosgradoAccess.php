@@ -161,9 +161,57 @@ final class PosgradoAccess
         return Auth::id() > 0 && (int) $tramite['alumno_id'] === Auth::id();
     }
 
+    /** Egresado, personal de Apoyo a Grado (y supervisión) y su director o codirector de tesis: ven el expediente. */
     public static function puedeVer(array $tramite): bool
     {
-        return self::esDueno($tramite) || self::esPersonal();
+        return self::esDueno($tramite) || self::esPersonal() || self::rolDireccion($tramite) !== null;
+    }
+
+    /**
+     * 'director' o 'codirector' si la sesión dirige la tesis del trámite: su correo (el vigente o uno anterior verificado de su
+     * cuenta, nunca el nombre) es el que el egresado capturó para su director o codirector. null si no.
+     */
+    public static function rolDireccion(array $tramite): ?string
+    {
+        if (self::esDueno($tramite)) {
+            return null;
+        }
+        $correos = self::correosSesion();
+        foreach (['director', 'codirector'] as $rol) {
+            $c = strtolower(trim((string) ($tramite['datos']['interesado'][$rol . '_correo'] ?? '')));
+            if ($c !== '' && in_array($c, $correos, true)) {
+                return $rol;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Capturar los datos y subir los PDF: el egresado y, para ayudarle, su director o codirector. Pedir el voto, firmar, proponer
+     * el sínodo, el folio del SICDE y dejar el trámite siguen siendo solo del egresado (puedeEditar).
+     */
+    public static function puedeCapturar(array $tramite): bool
+    {
+        return self::puedeEditar($tramite) || ($tramite['estado'] === 'abierto' && self::rolDireccion($tramite) !== null);
+    }
+
+    /** Dirige o codirige la tesis de algún egresado con trámite: ve «Mis asesorados» de Obtención de grado. */
+    public static function tieneAsesorados(): bool
+    {
+        static $cache = [];
+        $u = Auth::usuario();
+        if (!$u || ($u['rol'] ?? '') === 'alumno' || !self::publicado()) {
+            return false;
+        }
+        $id = (int) $u['id'];
+        if (!array_key_exists($id, $cache)) {
+            try {
+                $cache[$id] = PosgradoRepository::dirigidos(self::correosSesion()) !== [];
+            } catch (\Throwable) {
+                $cache[$id] = false;
+            }
+        }
+        return $cache[$id];
     }
 
     /** El egresado solo captura y sube mientras el trámite siga abierto. */

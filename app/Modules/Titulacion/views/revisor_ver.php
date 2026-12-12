@@ -76,7 +76,7 @@ $firmada = $a['estado'] === 'firmada';
     </form>
     <div style="margin-top:18px;border-top:1px solid #e2e8f0;padding-top:12px">
       <h3 style="margin:0 0 6px">Anexos (opcional)</h3>
-      <p class="texto-secundario" style="font-size:13px">Adjunta el protocolo con tus comentarios u otro archivo (PDF o Word, hasta 5). Quita nombres y datos personales del archivo: el pasante recibirá estos anexos junto con tus observaciones.</p>
+      <p class="texto-secundario" style="font-size:13px">Adjunta el protocolo con tus comentarios u otro archivo (PDF, Word .docx u OpenDocument; hasta 5). La revisión es doble ciego: no escribas tu nombre en el texto. Al subirlo, la plataforma borra el autor de las propiedades del archivo y de los comentarios y el control de cambios de Word; el pasante lo recibe como «Anexo del revisor N» junto con tus observaciones.</p>
       <?php foreach ($adjuntos as $j): ?>
         <form method="post" action="<?= url($base . '/anexo/' . (int) $j['id'] . '/quitar') ?>" style="display:flex;gap:8px;align-items:center;margin:4px 0">
           <input type="hidden" name="_csrf" value="<?= $csrf ?>"><span><?= e($j['nombre']) ?></span>
@@ -86,7 +86,7 @@ $firmada = $a['estado'] === 'firmada';
       <?php if (count($adjuntos) < 5): ?>
       <form method="post" action="<?= url($base . '/anexo') ?>" enctype="multipart/form-data" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">
         <input type="hidden" name="_csrf" value="<?= $csrf ?>">
-        <input type="file" name="archivo" accept=".pdf,.doc,.docx,.odt" required>
+        <input type="file" name="archivo" accept=".pdf,.docx,.odt" required>
         <button class="btn btn-mini" type="submit">Subir anexo</button>
       </form>
       <?php endif; ?>

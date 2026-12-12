@@ -41,6 +41,8 @@ final class InterfaceUi
         'posgrado' => ['', '', 'Tu trámite de evaluación de grado de maestría, doctorado o especialidad.', 'Mi trámite de grado'],
         'titulacion/pendientes' => ['Me toca atender', '', 'Lo que está esperando tu acción en Titulación.'],
         'titulacion/seguimiento' => ['Me toca atender', '', 'Seguimiento de los casos de titulación que atiendes.'],
+        'titulacion/asesorados' => ['', '', 'Cómo va cada estudiante de licenciatura que asesoras o coasesoras y lo que falta de su expediente.'],
+        'posgrado/asesorados' => ['', '', 'Cómo va el trámite de grado de cada estudiante que diriges o codiriges y lo que falta de su expediente.'],
         'titulacion/revision' => ['Me toca atender', 'Revisión de protocolos', 'Protocolos de licenciatura que te toca revisar.'],
         'titulacion/comision' => ['Me toca atender', 'Revisión de protocolos', 'Casos y rondas de tu comité de revisión de protocolos.'],
         'titulacion/gestion' => ['Gestión del departamento', 'Licenciatura', 'Valida los trámites de titulación que llegan al departamento.'],
