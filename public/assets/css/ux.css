@@ -143,6 +143,16 @@ button.consulta-notificacion { cursor:pointer; font:inherit; }
 .sec-frase { margin:0 0 28px; font-size:16px; color:var(--ux-muted); max-width:62ch; }
 .sec-bloque { margin:0 0 34px; }
 .sec-subtitulo { margin:0 0 14px; padding-bottom:8px; border-bottom:1px solid var(--ux-line); font-size:13px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--oro-texto,#6E5D0D); }
+.sec-biombo { margin:0 0 8px; background:#fff; border:1px solid var(--ux-line); border-radius:12px; }
+.sec-biombo[open] { border-color:var(--verde-700,#3E7350); }
+.sec-biombo-cab { display:flex; align-items:center; gap:10px; padding:12px 16px; cursor:pointer; list-style:none; font-weight:650; color:var(--verde-900,#2C5234); }
+.sec-biombo-cab::-webkit-details-marker { display:none; }
+.sec-biombo-nombre { flex:1; font-size:16px; }
+.sec-biombo-cuenta { font-size:13px; font-weight:400; color:var(--ux-muted); }
+.sec-biombo[open] > .sec-biombo-cab .nav-flecha { transform:rotate(45deg); }
+.sec-biombo-cuerpo { padding:4px 16px 18px; }
+.sec-biombo-cuerpo .sec-rejilla { grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
+.sec-biombo-cuerpo .sec-tarjeta { padding:14px; }
 .sec-subtitulo2 { margin:18px 0 10px; font-size:15px; font-weight:650; color:var(--ux-ink); }
 .sec-subtitulo2:first-child { margin-top:0; }
 .sec-rejilla { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px; }
