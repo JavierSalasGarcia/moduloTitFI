@@ -9,7 +9,10 @@ use App\Modules\Perfil\FirmaUaemex;
 use App\Modules\Posgrado\Catalogo;
 
 include __DIR__ . '/_estilos.php';
-$esVisto = $f['documento'] === 'visto_bueno';
+$esVisto = in_array($f['documento'], ['visto_bueno', 'vb_previo'], true);
+$conVigencia = $f['documento'] === 'visto_bueno';
+$previo = $previo ?? false;
+$enLinea = $enLinea ?? false;
 $esAcuse = $conOficio;
 $firmada = $f['estado'] === 'firmada';
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
@@ -23,12 +26,12 @@ $ayudaFise = 'Puedes verificar la fecha de validez de tu firma entrando a ';
     <dt>Programa</dt><dd><?= e($programa) ?></dd>
     <dt>Trabajo de grado</dt><dd>«<?= e($tituloTrabajo) ?>»</dd>
     <dt>Firmas como</dt><dd><?= e($comoQuien) ?> · <?= e((string) $f['nombre']) ?></dd>
-    <?php if (($esVisto || $esAcuse) && $fechaExamen !== ''): ?><dt><?= $esAcuse ? 'Fecha del examen' : 'Fecha propuesta del examen' ?></dt><dd><?= e(\App\Modules\Posgrado\Flujo::fechaLarga($fechaExamen)) ?></dd><?php endif; ?>
+    <?php if (($esVisto || $esAcuse) && $fechaExamen !== ''): ?><dt><?= $esAcuse ? 'Fecha del examen' . ($previo ? ' previo' : '') : 'Fecha propuesta del examen' . ($previo ? ' previo' : '') ?></dt><dd><?= e(\App\Modules\Posgrado\Flujo::fechaLarga($fechaExamen)) ?></dd><?php endif; ?>
   </dl>
 
   <div class="pos-firma-doc">
     <?php if ($esAcuse): ?>
-      <p style="margin:6px 0 0">La Coordinación de Estudios Avanzados le invita a integrar el sínodo. Lea su oficio de invitación y acuse de recibido.</p>
+      <p style="margin:6px 0 0">La Coordinación de Estudios Avanzados le invita a integrar el sínodo<?= $previo ? ' del examen previo (evaluación previa)' : '' ?>. Lea su oficio de invitación y acuse de recibido.<?= $previo ? ' El egresado le entregará su tesis.' : '' ?></p>
       <p><a class="btn btn-primario" href="<?= url($base . '/oficio') ?>" target="_blank" rel="noopener noreferrer">Ver mi oficio de invitación (PDF)</a>
         <a class="btn" href="<?= url($base . '/pdf') ?>" target="_blank" rel="noopener noreferrer">Ver el acuse de recibido (PDF)</a></p>
     <?php else: ?>
@@ -42,13 +45,13 @@ $ayudaFise = 'Puedes verificar la fecha de validez de tu firma entrando a ';
     <div class="pos-ok"><strong><?= $esAcuse ? 'Ya acusaste de recibido' : 'Ya firmaste este documento' ?></strong> el <?= e(date('d/m/Y', strtotime((string) $f['firmada_en']))) ?> a las <?= e(date('H:i', strtotime((string) $f['firmada_en']))) ?> horas. No hay nada más que hacer. Puedes descargar el documento con tu sello en el botón de arriba.</div>
     <?php if ($esVisto): ?>
       <p style="font-size:14px"><?php foreach (Catalogo::preguntasVistoBueno() as $k => $p): ?><?= e($p) ?>: <strong><?= ($respuestas[$k] ?? '') === 'si' ? 'Sí' : 'No' ?></strong> · <?php endforeach; ?>
-        Vigencia declarada de tu firma electrónica UAEMéx: <strong><?= e(FirmaUaemex::fechaLarga((string) ($respuestas['vigencia'] ?? ''))) ?></strong></p>
-      <?php if (!$alcanza): ?>
+        <?php if ($conVigencia): ?>Vigencia declarada de tu firma electrónica UAEMéx: <strong><?= e(FirmaUaemex::fechaLarga((string) ($respuestas['vigencia'] ?? ''))) ?></strong><?php endif; ?></p>
+      <?php if ($conVigencia && !$alcanza): ?>
         <div class="pos-alerta" role="alert" id="vigencia"><strong>Tu firma electrónica UAEMéx vence el <?= e(FirmaUaemex::fechaLarga((string) ($respuestas['vigencia'] ?? ''))) ?> y no alcanza.</strong>
           Para la fecha del examen debe estar vigente al menos hasta el <strong><?= e(FirmaUaemex::fechaLarga($requerida)) ?></strong> (un mes después). Renuévala en
-          <a href="<?= e(FirmaUaemex::URL) ?>" target="_blank" rel="noopener noreferrer">https://fise.uaemex.mx/</a> y vuelve a este enlace para actualizar la fecha. Mientras tanto no se puede programar el examen. No necesitas volver a firmar el visto bueno.</div>
+          <a href="<?= e(FirmaUaemex::URL) ?>" target="_blank" rel="noopener noreferrer">https://fise.uaemex.mx/</a> y vuelve a este enlace para actualizar la fecha (a más tardar <?= \App\Modules\Perfil\FirmaUaemex::DIAS_ANTES_EXAMEN ?> días naturales antes del examen). La programación del examen no se detiene, pero sin firma vigente no podrás firmar el acta. No necesitas volver a firmar el visto bueno.</div>
       <?php endif; ?>
-      <?php if ($abierto): ?>
+      <?php if ($abierto && $conVigencia): ?>
       <details class="pos-grupo" <?= $alcanza ? '' : 'open' ?>>
         <summary>Actualizar la vigencia de mi firma electrónica UAEMéx</summary>
         <form class="formulario" method="post" action="<?= url($base . '/vigencia') ?>">
@@ -73,12 +76,15 @@ $ayudaFise = 'Puedes verificar la fecha de validez de tu firma entrando a ';
               <span class="pos-radios"><label><input type="radio" name="r_<?= e($k) ?>" value="si" required> Sí</label><label><input type="radio" name="r_<?= e($k) ?>" value="no"> No</label></span></div>
           <?php endforeach; ?>
         </fieldset>
+        <?php if ($enLinea): ?><p class="pos-nota">El examen previo se propone <strong>en línea</strong><?= ($plataforma ?? '') !== '' ? ', por ' . e((string) $plataforma) : '' ?>. Al firmar este visto bueno usted da su consentimiento para realizarlo en esa modalidad.</p><?php endif; ?>
+        <?php if ($conVigencia): ?>
         <fieldset class="pos-fieldset">
           <legend>Vigencia de su firma electrónica UAEMéx</legend>
           <p class="texto-secundario" style="margin:0 0 6px;font-size:13px">Es la firma institucional con la que el sínodo firma el acta en el SICDE de Control Escolar. Debe estar vigente al menos hasta el <strong><?= e($requerida !== '' ? FirmaUaemex::fechaLarga($requerida) : '—') ?></strong> (un mes después de la fecha propuesta del examen).</p>
           <label>Fecha de vigencia de mi firma electrónica UAEMéx<input type="date" name="vigencia" required min="2000-01-01" max="2100-12-31" value="<?= e((string) ($vigencia ?? '')) ?>">
             <small class="texto-secundario" style="display:block;font-weight:400"><?= e($ayudaFise) ?><a href="<?= e(FirmaUaemex::URL) ?>" target="_blank" rel="noopener noreferrer">https://fise.uaemex.mx/</a></small></label>
         </fieldset>
+        <?php endif; ?>
       <?php endif; ?>
       <label class="pos-check" style="margin:8px 0"><input type="checkbox" name="leido" value="1" required> He leído el documento</label>
       <p class="texto-secundario" style="font-size:13px">Al <?= $esAcuse ? 'acusar de recibido' : 'firmar' ?> se estampa su sello electrónico en el documento y se registran su correo, la fecha y la hora, su dirección IP, su navegador y la huella SHA-256 del documento.</p>

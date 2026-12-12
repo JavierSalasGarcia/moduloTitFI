@@ -45,6 +45,71 @@ final class Aviso
         }
     }
 
+    /**
+     * Aviso al director y al codirector de tesis (los correos que capturó el egresado): bandeja, si tienen cuenta con ese
+     * correo, y correo con el enlace al expediente, que pueden abrir con su sesión.
+     */
+    public static function direccion(array $t, string $asunto, string $texto): void
+    {
+        $i = $t['datos']['interesado'] ?? [];
+        $enlace = self::enlace('posgrado/tramite/' . (int) $t['id']);
+        $vistos = [];
+        foreach (['director', 'codirector'] as $rol) {
+            $para = strtolower(trim((string) ($i[$rol . '_correo'] ?? '')));
+            if (!filter_var($para, FILTER_VALIDATE_EMAIL) || isset($vistos[$para])) {
+                continue;
+            }
+            $vistos[$para] = true;
+            $nombre = trim(($i[$rol . '_grado'] ?? '') . ' ' . ($i[$rol . '_nombre'] ?? ''));
+            try {
+                if (class_exists(\App\Modules\Notificaciones\Notificaciones::class)) {
+                    \App\Modules\Notificaciones\Notificaciones::crear($para, $asunto, $texto, $enlace, 'posgrado', null);
+                }
+            } catch (Throwable $e) {
+                error_log('Posgrado: no se dejó la notificación a la dirección de tesis: ' . $e->getMessage());
+            }
+            try {
+                self::correo($para, $nombre, $asunto, $texto, $enlace, 'Ver el trámite', 'Ver el trámite');
+            } catch (Throwable $e) {
+                error_log('Posgrado: no se envió el correo a la dirección de tesis: ' . $e->getMessage());
+            }
+        }
+    }
+
+    /** Aviso en la bandeja y por correo al personal de Apoyo a Grado, con el enlace al expediente. */
+    public static function apoyo(array $t, string $asunto, string $texto): void
+    {
+        try {
+            $enlace = self::enlace('posgrado/gestion/' . (int) $t['id']);
+            foreach (\App\Modules\Titulacion\RevisionRepository::correosPersonal((array) App::config('posgrado.departamentos', []), (array) App::config('posgrado.gestores', [])) as $email => $nombre) {
+                if (class_exists(\App\Modules\Notificaciones\Notificaciones::class)) {
+                    \App\Modules\Notificaciones\Notificaciones::crear((string) $email, $asunto, $texto, $enlace, 'posgrado', null);
+                }
+                self::personal((string) $email, (string) $nombre, $asunto, $texto, $enlace);
+            }
+        } catch (Throwable $e) {
+            error_log('Posgrado: no se avisó a Apoyo a Grado: ' . $e->getMessage());
+        }
+    }
+
+    /** Aviso a quien firma por la Coordinación de Estudios Avanzados (correo configurado), con el enlace a «Posgrado: firmas». */
+    public static function coordinacion(string $asunto, string $texto): void
+    {
+        $para = strtolower(trim(\App\Modules\Posgrado\Configuracion::valor('posgrado_coordinador_correo')));
+        if (!filter_var($para, FILTER_VALIDATE_EMAIL)) {
+            return;
+        }
+        $enlace = self::enlace('posgrado/firmas');
+        try {
+            if (class_exists(\App\Modules\Notificaciones\Notificaciones::class)) {
+                \App\Modules\Notificaciones\Notificaciones::crear($para, $asunto, $texto, $enlace, 'posgrado', null);
+            }
+            self::correo($para, \App\Modules\Posgrado\Configuracion::firmante(), $asunto, $texto, $enlace, 'Ir a firmar', 'Ir a firmar');
+        } catch (Throwable $e) {
+            error_log('Posgrado: no se avisó a la Coordinación: ' . $e->getMessage());
+        }
+    }
+
     /** Correo con el enlace personal de firma a un firmante (director o sinodal) que puede no tener cuenta. */
     public static function firmante(string $para, string $nombre, string $asunto, string $texto, string $enlace, string $boton): void
     {

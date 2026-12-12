@@ -77,15 +77,62 @@ final class Catalogo
         return ['abierto' => 'En proceso', 'concluido' => 'Concluido', 'cancelado' => 'Cancelado', 'abandonado' => 'Abandonado (en pausa)'];
     }
 
-    /** Los cuatro momentos, como se muestran al egresado. */
+    /**
+     * Los momentos, como se muestran al egresado: el 0 es el examen previo (guía «Requisitos para exámenes previos» de la
+     * Coordinación de Estudios Avanzados) y del 1 al 4 el examen definitivo.
+     */
     public static function momentos(): array
     {
         return [
+            0 => ['titulo' => 'Examen previo', 'breve' => 'Examen previo', 'texto' => 'Sube los requisitos del previo; tu director solicita la evaluación previa y cada integrante del sínodo da su visto bueno en línea. Apoyo a Grado la programa, la Coordinación firma las invitaciones y cada sinodal acusa de recibido en línea.'],
             1 => ['titulo' => 'Reúne tus requisitos', 'breve' => 'Requisitos', 'texto' => 'Con tu examen previo aprobado y sus observaciones atendidas: captura tus datos (con la fecha del previo), pide el voto aprobatorio a tu director, sube tus documentos en PDF y lleva los originales a Apoyo a Grado para el cotejo.'],
             2 => ['titulo' => 'Propón sínodo y fecha del examen definitivo', 'breve' => 'Sínodo y fecha', 'texto' => 'Propón a los siete integrantes de tu sínodo y la fecha de tu examen definitivo; tu director y tu sínodo firman en línea desde su correo.'],
             3 => ['titulo' => 'Invitaciones al sínodo', 'breve' => 'Invitaciones', 'texto' => 'La Coordinación firma las invitaciones a tu examen definitivo; cada integrante recibe la suya por correo y acusa de recibido en línea.'],
             4 => ['titulo' => 'Examen definitivo y cierre', 'breve' => 'Examen definitivo', 'texto' => 'Presentas tu examen definitivo (examen de grado), registras tu grado en el SICDE y Apoyo a Grado integra tu expediente.'],
         ];
+    }
+
+    /** Mínimo de días hábiles entre la recepción total de requisitos del previo y su fecha; acuse al menos 2 días antes. */
+    public const PREVIO_DIAS_MINIMOS = 10;
+    public const PREVIO_DIAS_SUGERIDOS = 15;
+    public const PREVIO_ACUSE_DIAS_ANTES = 2;
+    public const PREVIO_REPORTE_DIAS = 3;
+    public const PREVIO_MIN_SINODALES = 3;
+    public const PREVIO_MAX_SINODALES = 7;
+
+    /** Modelo de tesis que se presenta en el previo. */
+    public static function modelosPrevio(): array
+    {
+        return ['tradicional' => 'Tesis tradicional', 'articulo' => 'Tesis por artículo'];
+    }
+
+    /** Campos del interesado que necesita la solicitud de evaluación previa. */
+    public const OBLIGATORIOS_PREVIO = [
+        'nombre' => 'nombre', 'cuenta' => 'número de cuenta', 'programa' => 'programa', 'nivel' => 'nivel', 'titulo' => 'título del trabajo',
+        'modalidad' => 'modalidad', 'director_nombre' => 'nombre del director', 'director_grado' => 'grado del director', 'director_correo' => 'correo del director',
+    ];
+
+    /**
+     * Requisitos del examen previo (guía de la Coordinación de Estudios Avanzados). Los tres primeros son los mismos documentos
+     * que después cuentan para el examen definitivo (requisitos 21, 19 y 23): se suben y se validan una sola vez.
+     * aplica: todos | articulo (modelo de tesis por artículo) | en_linea (previo en línea, después del examen).
+     */
+    public static function requisitosPrevio(): array
+    {
+        $r = self::requisitos();
+        return [
+            'registro_protocolo' => ['n' => '1', 'nombre' => 'Constancia de registro de protocolo ante la Secretaría de Ciencias', 'ayuda' => $r['registro_protocolo']['ayuda'] . ' Cuenta también para tu examen definitivo.', 'aplica' => 'todos', 'tipo' => 'pdf'],
+            'certificado_autenticidad' => ['n' => '2', 'nombre' => 'Constancia de análisis de autenticidad', 'ayuda' => 'Emitida y firmada por el coordinador de tu programa de posgrado (Art. 55 del REA). Cuenta también para tu examen definitivo.', 'aplica' => 'todos', 'tipo' => 'pdf'],
+            'folio_egresados' => ['n' => '5', 'nombre' => 'Folio del Sistema de Seguimiento de Egresados de posgrado', 'ayuda' => 'Se obtiene en alumniversitario.uaemex.mx/posgrado. Si el sistema falla, pide por correo a la Dirección de Alumniversitario una constancia de la falla (con tu nombre, número de cuenta, programa, captura de la falla e identificación oficial) y súbela aquí. Cuenta también para tu examen definitivo.', 'aplica' => 'todos', 'tipo' => 'pdf'],
+            'articulo_previo' => ['n' => '*', 'nombre' => 'Primera hoja del artículo a publicar', 'ayuda' => 'Solo para tesis por artículo: la primera hoja donde aparece la línea de autores.', 'aplica' => 'articulo', 'tipo' => 'pdf'],
+            'reporte_previo' => ['n' => 'L', 'nombre' => 'Reporte final de observaciones firmado por el sínodo', 'ayuda' => 'Solo si el previo fue en línea: tu director lo entrega a más tardar 3 días hábiles después del examen, junto con la USB con la grabación (esa va en persona a Apoyo a Grado).', 'aplica' => 'en_linea', 'tipo' => 'pdf'],
+        ];
+    }
+
+    /** Nombre de cualquier documento que sube el egresado (requisitos del definitivo o del previo). */
+    public static function nombreDocumento(string $clave): string
+    {
+        return self::requisitos()[$clave]['nombre'] ?? self::requisitosPrevio()[$clave]['nombre'] ?? $clave;
     }
 
     /** Grupos de requisitos, en el orden en que se muestran. */
@@ -136,7 +183,7 @@ final class Catalogo
 
             'usb' => ['n' => '12', 'grupo' => 'fisico', 'nombre' => '3 memorias USB con tu trabajo de grado', 'ayuda' => 'Cada USB con la tesis o trabajo terminal y tus requisitos escaneados, cada uno en un PDF por separado.', 'aplica' => 'todos', 'tipo' => 'fisico'],
             'resumen' => ['n' => '13', 'grupo' => 'fisico', 'nombre' => 'Resumen impreso del trabajo', 'ayuda' => 'De no más de cinco cuartillas.', 'aplica' => 'todos', 'tipo' => 'fisico'],
-            'fotos_ovalo' => ['n' => '14', 'grupo' => 'fisico', 'nombre' => '7 fotografías tamaño óvalo miñón', 'ayuda' => 'Blanco y negro, papel mate opalina, fondo blanco, de frente. Saco negro, camisa blanca y corbata lisa negra, o blazer negro y blusa blanca, aretes pequeños y sin cabello en la frente.', 'aplica' => 'todos', 'tipo' => 'fisico'],
+            'fotos_ovalo' => ['n' => '14', 'grupo' => 'fisico', 'nombre' => '3 fotografías tamaño óvalo miñón', 'ayuda' => 'Blanco y negro, papel mate opalina, fondo blanco, de frente. Saco negro, camisa blanca y corbata lisa negra, o blazer negro y blusa blanca, aretes pequeños y sin cabello en la frente.', 'aplica' => 'todos', 'tipo' => 'fisico'],
             'fotos_semititulo' => ['n' => '15', 'grupo' => 'fisico', 'nombre' => '2 fotografías tamaño semitítulo', 'ayuda' => 'Blanco y negro, papel mate, fondo gris claro, de frente con retoque. Camisa blanca, saco y corbata oscuros, o blazer oscuro y blusa blanca, aretes pequeños y sin cabello en la frente.', 'aplica' => 'todos', 'tipo' => 'fisico'],
 
             'voto_aprobatorio' => ['n' => '7', 'grupo' => 'formatos', 'nombre' => 'Voto aprobatorio de tu director', 'ayuda' => 'Tu director lo firma en línea desde su correo: la plataforma llena el formato y le envía su enlace personal. No hay que imprimir ni subir nada.', 'aplica' => 'todos', 'tipo' => 'firma', 'formato' => 'voto'],
@@ -167,6 +214,10 @@ final class Catalogo
             'datos_interesado' => ['nombre' => 'Formato de datos del interesado', 'que' => 'el formato de datos del interesado', 'firman' => ['egresado']],
             'solicitud' => ['nombre' => 'Solicitud de evaluación de grado', 'que' => 'la solicitud de evaluación de grado', 'firman' => ['director']],
             'visto_bueno' => ['nombre' => 'Visto bueno del sínodo', 'que' => 'el visto bueno para la evaluación de grado', 'firman' => ['sinodal']],
+            'solicitud_previo' => ['nombre' => 'Solicitud de evaluación previa', 'que' => 'el oficio de solicitud de evaluación previa', 'firman' => ['director']],
+            'vb_previo' => ['nombre' => 'Visto bueno para la evaluación previa', 'que' => 'el visto bueno para la realización de la evaluación previa', 'firman' => ['sinodal']],
+            'invitaciones_previo' => ['nombre' => 'Oficios de invitación al examen previo', 'que' => 'los oficios de invitación al examen previo', 'firman' => ['coordinacion']],
+            'acuse_previo' => ['nombre' => 'Acuse de entrega de oficios de invitación (examen previo)', 'que' => 'el acuse de recibido de su oficio de invitación al examen previo y de la tesis', 'firman' => ['coordinacion', 'sinodal']],
             'cotejo' => ['nombre' => 'Oficio de cotejo', 'que' => 'el oficio de cotejo', 'firman' => ['coordinacion']],
             'invitaciones' => ['nombre' => 'Oficios de invitación al sínodo', 'que' => 'los oficios de invitación', 'firman' => ['coordinacion']],
             'acuse' => ['nombre' => 'Acuse de recibido de oficios', 'que' => 'el acuse de recibido de su oficio de invitación', 'firman' => ['coordinacion', 'sinodal']],
@@ -195,7 +246,17 @@ final class Catalogo
             'datos_interesado' => 'Formato de datos del interesado (R 24)',
             'solicitud' => 'Solicitud de evaluación de grado',
             'visto_bueno' => 'Visto bueno del sínodo',
+            'solicitud_previo' => 'Solicitud de evaluación previa (la firma tu director)',
+            'vb_previo' => 'Visto bueno para la evaluación previa (lo firma cada sinodal)',
         ];
+    }
+
+    /** Documentos firmables del examen previo (sus sinodales están en datos.previo, no en datos.sinodo). */
+    public const DOCS_PREVIO = ['solicitud_previo', 'vb_previo', 'invitaciones_previo', 'acuse_previo'];
+
+    public static function esDePrevio(string $doc): bool
+    {
+        return in_array($doc, self::DOCS_PREVIO, true);
     }
 
     /** Oficios y constancias que emite el personal y se guardan en el expediente. */
@@ -203,6 +264,8 @@ final class Catalogo
     {
         return [
             'cotejo' => ['nombre' => 'Oficio de cotejo', 'momento' => 1],
+            'invitaciones_previo' => ['nombre' => 'Oficios de invitación al examen previo', 'momento' => 0],
+            'acuse_previo' => ['nombre' => 'Acuse de entrega de oficios de invitación (examen previo)', 'momento' => 0],
             'invitaciones' => ['nombre' => 'Oficios de invitación al sínodo', 'momento' => 3],
             'acuse' => ['nombre' => 'Acuse de recibido de oficios', 'momento' => 3],
             'notificacion' => ['nombre' => 'Notificación al director de tesis', 'momento' => 3],

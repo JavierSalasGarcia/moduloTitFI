@@ -31,7 +31,7 @@ use Throwable;
 final class Firmas
 {
     /** Documentos que dependen de lo que captura el egresado (se regeneran si cambian sus datos). */
-    public const DEL_EGRESADO = ['voto', 'datos_interesado', 'solicitud', 'visto_bueno'];
+    public const DEL_EGRESADO = ['voto', 'datos_interesado', 'solicitud', 'visto_bueno', 'solicitud_previo', 'vb_previo'];
 
     /** Datos (de Formatos::datos) que alimentan cada documento del egresado; los correos no van en los documentos. */
     private const CAMPOS = [
@@ -39,6 +39,8 @@ final class Firmas
         'datos_interesado' => ['nombre', 'cuenta', 'acentos', 'plan', 'programa', 'telefono', 'correo', 'ocupacion'],
         'solicitud' => ['nombre', 'cuenta', 'programa', 'modalidad_nombre', 'titulo', 'propuesta', 'miembros', 'director'],
         'visto_bueno' => ['programa', 'nombre', 'titulo', 'propuesta', 'miembros'],
+        'solicitud_previo' => ['nombre', 'cuenta', 'programa', 'modalidad_nombre', 'titulo', 'propuesta', 'miembros', 'director'],
+        'vb_previo' => ['programa', 'nombre', 'titulo', 'propuesta', 'miembros'],
     ];
 
     // ------------------------------------------------------------------ utilidades
@@ -52,7 +54,9 @@ final class Firmas
     {
         return match ((string) $f['rol']) {
             'director' => 'Director(a) de tesis',
-            'sinodal' => ((int) $f['orden'] < 5 ? 'Propietario ' . ((int) $f['orden'] + 1) : 'Suplente ' . ((int) $f['orden'] - 4)) . ' del sínodo',
+            'sinodal' => Catalogo::esDePrevio((string) ($f['documento'] ?? ''))
+                ? 'Integrante ' . ((int) $f['orden'] + 1) . ' del sínodo del examen previo'
+                : ((int) $f['orden'] < 5 ? 'Propietario ' . ((int) $f['orden'] + 1) : 'Suplente ' . ((int) $f['orden'] - 4)) . ' del sínodo',
             'coordinacion' => 'Coordinación de Estudios Avanzados',
             'egresado' => 'Egresado(a)',
             default => 'Firmante',
@@ -80,7 +84,7 @@ final class Firmas
         if (!isset(self::CAMPOS[$doc])) {
             return null;
         }
-        $x = Formatos::datos($t, $hitos);
+        $x = Formatos::datosPara($doc, $t, $hitos);
         $sub = array_intersect_key($x, array_flip(self::CAMPOS[$doc]));
         ksort($sub);
         return hash('sha256', json_encode($sub, JSON_UNESCAPED_UNICODE));
@@ -207,10 +211,10 @@ final class Firmas
     }
 
     /** Integrantes que contestaron «No» a alguna pregunta del visto bueno. @return array<int,array{nombre:string,preguntas:string[]}> */
-    public static function respuestasNo(array $estado): array
+    public static function respuestasNo(array $estado, string $doc = 'visto_bueno'): array
     {
         $r = [];
-        foreach ($estado['visto_bueno']['firmas'] ?? [] as $f) {
+        foreach ($estado[$doc]['firmas'] ?? [] as $f) {
             $no = [];
             foreach (Catalogo::preguntasVistoBueno() as $k => $p) {
                 if (($f['respuestas'][$k] ?? '') === 'no') {
@@ -262,16 +266,17 @@ final class Firmas
         $director = ['rol' => 'director', 'orden' => null, 'nombre' => $x['director'], 'email' => strtolower(trim((string) ($i['director_correo'] ?? ''))), 'caja' => 'director'];
         $coordinacion = ['rol' => 'coordinacion', 'orden' => null, 'nombre' => Configuracion::firmante(), 'email' => null, 'caja' => 'coordinacion'];
         $sinodales = [];
-        foreach (array_slice(array_values($t['datos']['sinodo']['miembros'] ?? []), 0, 7) as $n => $m) {
+        $origen = Catalogo::esDePrevio($doc) ? ($t['datos']['previo']['miembros'] ?? []) : ($t['datos']['sinodo']['miembros'] ?? []);
+        foreach (array_slice(array_values($origen), 0, 7) as $n => $m) {
             if (trim((string) ($m['nombre'] ?? '')) !== '') {
                 $sinodales[] = ['rol' => 'sinodal', 'orden' => $n, 'nombre' => trim((string) $m['nombre']), 'email' => strtolower(trim((string) ($m['correo'] ?? ''))), 'caja' => 'sinodal_' . $n];
             }
         }
         return match ($doc) {
-            'voto', 'solicitud' => [$director],
+            'voto', 'solicitud', 'solicitud_previo' => [$director],
             'datos_interesado' => [['rol' => 'egresado', 'orden' => null, 'nombre' => trim((string) ($i['nombre'] ?? $t['alumno_nombre'] ?? '')), 'email' => null, 'caja' => 'egresado']],
-            'visto_bueno' => $sinodales,
-            'acuse' => array_merge([$coordinacion], $sinodales),
+            'visto_bueno', 'vb_previo' => $sinodales,
+            'acuse', 'acuse_previo' => array_merge([$coordinacion], $sinodales),
             default => [$coordinacion],
         };
     }
@@ -297,7 +302,7 @@ final class Firmas
             if (!is_array($caja) || empty($caja['sellos'])) {
                 continue;
             }
-            if ($doc === 'invitaciones' && $p['rol'] === 'coordinacion') {
+            if (in_array($doc, ['invitaciones', 'invitaciones_previo'], true) && $p['rol'] === 'coordinacion') {
                 $caja['paginas'] = $cajas['paginas'] ?? [];
             }
             $id = Database::ejecutar(
@@ -305,7 +310,7 @@ final class Firmas
                 [(int) $t['id'], $doc, $gid, $p['rol'], $p['orden'], mb_substr($p['nombre'] !== '' ? $p['nombre'] : self::etiquetaRol($p), 0, 160), $p['email'] ?: null, json_encode($caja)]
             );
             $nombres[] = $p['nombre'];
-            if (in_array($p['rol'], ['director', 'sinodal'], true) && $doc !== 'acuse') {
+            if (in_array($p['rol'], ['director', 'sinodal'], true) && !in_array($doc, ['acuse', 'acuse_previo'], true)) {
                 self::enviar($id);
             }
         }
@@ -358,7 +363,18 @@ final class Firmas
         $programa = trim((string) ($i['programa'] ?? ''));
         $comoQuien = mb_strtolower(self::etiquetaRol($f));
         $vence = date('d/m/Y', strtotime((string) self::vence()));
-        if ($f['documento'] === 'acuse') {
+        $previo = self::datosPrevioCorreo($t);
+        if ($f['documento'] === 'acuse_previo') {
+            $asunto = 'Invitación al sínodo del examen previo · ' . $alumno;
+            $texto = "La Coordinación de Estudios Avanzados de la Facultad de Ingeniería le invita a integrar, como $comoQuien, el sínodo del examen previo (evaluación previa) de $alumno ($programa), trabajo «{$titulo}», que se realizará el {$previo}.\n\n"
+                . "En el enlace encontrará su oficio de invitación firmado. Léalo y pulse «Acusar de recibido» para dejar constancia de que recibió su oficio y la tesis (o trabajo terminal de grado), que le entregará el egresado. No necesita cuenta en Traza FI ni imprimir nada.";
+            $boton = 'Ver mi invitación y acusar de recibido';
+        } elseif ($f['documento'] === 'vb_previo') {
+            $asunto = 'Visto bueno para examen previo · ' . $alumno;
+            $texto = "Se le propone como $comoQuien para el examen previo (evaluación previa) de $alumno ($programa), trabajo «{$titulo}», propuesto para el {$previo}.\n\n"
+                . "En el enlace contestará tres preguntas (tesis concluida, tesis entregada a usted y revisión en el periodo solicitado) y firmará en línea su visto bueno. No necesita cuenta en Traza FI ni imprimir nada.";
+            $boton = 'Revisar y firmar';
+        } elseif ($f['documento'] === 'acuse') {
             $asunto = 'Invitación al sínodo de evaluación de grado · ' . $alumno;
             $texto = "La Coordinación de Estudios Avanzados de la Facultad de Ingeniería le invita a integrar, como $comoQuien, el sínodo de la evaluación de grado de $alumno ($programa), trabajo «{$titulo}».\n\n"
                 . "En el enlace encontrará su oficio de invitación firmado. Léalo y pulse «Acusar de recibido»: así queda su acuse en línea. No necesita cuenta en Traza FI ni imprimir nada.";
@@ -393,7 +409,7 @@ final class Firmas
         if ($f['estado'] === 'firmada' && !$corregir) {
             throw new RuntimeException($f['nombre'] . ' ya firmó; no hace falta reenviar.');
         }
-        if ($f['documento'] === 'acuse' && $f['enviada_en'] === null) {
+        if (in_array($f['documento'], ['acuse', 'acuse_previo'], true) && $f['enviada_en'] === null) {
             throw new RuntimeException('La invitación se enviará cuando la Coordinación la firme.');
         }
         if (!self::enviar((int) $f['id'], true)) {
@@ -414,16 +430,19 @@ final class Firmas
             throw new RuntimeException('Solo se corrige el correo de quien aún no firma.');
         }
         $datos = $t['datos'];
+        $grupo = Catalogo::esDePrevio((string) $f['documento']) ? 'previo' : 'sinodo';
         if ($f['rol'] === 'director') {
             $datos['interesado']['director_correo'] = $email;
-        } elseif (isset($datos['sinodo']['miembros'][(int) $f['orden']])) {
-            $datos['sinodo']['miembros'][(int) $f['orden']]['correo'] = $email;
+        } elseif (isset($datos[$grupo]['miembros'][(int) $f['orden']])) {
+            $datos[$grupo]['miembros'][(int) $f['orden']]['correo'] = $email;
         }
         PosgradoRepository::guardarDatos((int) $t['id'], $datos);
-        // El mismo firmante en otros documentos aún sin firmar recibe el correo corregido.
+        // El mismo firmante en otros documentos aún sin firmar recibe el correo corregido. Un sinodal se identifica por su
+        // posición dentro de SU sínodo: el del previo y el del definitivo son listas distintas.
+        $docsGrupo = $f['rol'] === 'director' ? array_keys(Catalogo::firmables()) : ($grupo === 'previo' ? Catalogo::DOCS_PREVIO : ['visto_bueno', 'acuse']);
         $mismos = Database::todas(
-            "SELECT id, enviada_en FROM pos_firmas WHERE tramite_id = ? AND rol = ? AND estado = 'pendiente' AND " . ($f['rol'] === 'sinodal' ? 'orden = ?' : '1 = ?'),
-            [(int) $t['id'], $f['rol'], $f['rol'] === 'sinodal' ? (int) $f['orden'] : 1]
+            "SELECT id, enviada_en FROM pos_firmas WHERE tramite_id = ? AND rol = ? AND estado = 'pendiente' AND documento IN (" . implode(',', array_fill(0, count($docsGrupo), '?')) . ') AND ' . ($f['rol'] === 'sinodal' ? 'orden = ?' : '1 = ?'),
+            array_merge([(int) $t['id'], $f['rol']], $docsGrupo, [$f['rol'] === 'sinodal' ? (int) $f['orden'] : 1])
         );
         foreach ($mismos as $m) {
             Database::ejecutar('UPDATE pos_firmas SET email = ?, token_hash = NULL WHERE id = ?', [$email, (int) $m['id']]);
@@ -489,7 +508,8 @@ final class Firmas
                 if ($f['estado'] !== 'pendiente' || !in_array($f['rol'], ['director', 'sinodal'], true)) {
                     continue;
                 }
-                $actual = $f['rol'] === 'director' ? (string) ($i['director_correo'] ?? '') : (string) ($t['datos']['sinodo']['miembros'][(int) $f['orden']]['correo'] ?? '');
+                $grupo = Catalogo::esDePrevio($doc) ? 'previo' : 'sinodo';
+                $actual = $f['rol'] === 'director' ? (string) ($i['director_correo'] ?? '') : (string) ($t['datos'][$grupo]['miembros'][(int) $f['orden']]['correo'] ?? '');
                 $actual = strtolower(trim($actual));
                 if ($actual !== '' && $actual !== strtolower((string) $f['email'])) {
                     Database::ejecutar('UPDATE pos_firmas SET email = ?, token_hash = NULL WHERE id = ?', [$actual, (int) $f['id']]);
@@ -540,17 +560,18 @@ final class Firmas
         }
         $caja = self::decodificar($f['caja']);
         $respuestas = null;
-        if ($f['documento'] === 'visto_bueno') {
+        if (in_array($f['documento'], ['visto_bueno', 'vb_previo'], true)) {
             $respuestas = $ctx['respuestas'] ?? null;
             foreach (array_keys(Catalogo::preguntasVistoBueno()) as $k) {
                 if (!in_array($respuestas[$k] ?? '', ['si', 'no'], true)) {
                     throw new RuntimeException('Contesta Sí o No a las tres preguntas.');
                 }
             }
-            if (!FirmaUaemex::fechaValida((string) ($respuestas['vigencia'] ?? ''))) {
+            // La vigencia de la firma electrónica UAEMéx solo importa para el examen definitivo (el acta se firma en el SICDE).
+            if ($f['documento'] === 'visto_bueno' && !FirmaUaemex::fechaValida((string) ($respuestas['vigencia'] ?? ''))) {
                 throw new RuntimeException('Escribe la fecha de vigencia de tu firma electrónica UAEMéx.');
             }
-            $respuestas = array_intersect_key($respuestas, array_flip(['concluida', 'entregada', 'periodo', 'vigencia']));
+            $respuestas = array_intersect_key($respuestas, array_flip($f['documento'] === 'visto_bueno' ? ['concluida', 'entregada', 'periodo', 'vigencia'] : ['concluida', 'entregada', 'periodo']));
         }
         $origen = Expediente::absoluta((string) $g['ruta']);
         if (!is_file($origen) || empty($caja['sellos'])) {
@@ -588,13 +609,15 @@ final class Firmas
                 $respuestas !== null ? json_encode($respuestas) : null, $ahora, self::venceVistoBueno($t), (int) $f['id']]
         );
         $nombreDoc = self::nombreDocumento((string) $f['documento']);
-        $accion = $f['documento'] === 'acuse' && $f['rol'] === 'sinodal' ? 'acusó de recibido' : 'firmó';
+        $accion = in_array($f['documento'], ['acuse', 'acuse_previo'], true) && $f['rol'] === 'sinodal' ? 'acusó de recibido' : 'firmó';
         PosgradoRepository::evento((int) $t['id'], (int) ($ctx['usuario_id'] ?? 0) ?: (int) $t['alumno_id'], 'firma',
             $nombreDoc . ': ' . $accion . ' ' . $f['nombre'] . ' (' . mb_strtolower(self::etiquetaRol($f)) . ')' . ($ctx['usuario_id'] ?? null ? ' con su sesión' : ' desde su enlace personal') . '.');
         Audit::record('posgrado::firma', 'correcto', 'Firma ' . (int) $f['id'] . ' · ' . $f['documento'] . ' · ' . $f['rol'] . ' · ' . $t['folio'] . ' · ' . substr($hash, 0, 16));
 
         if ($respuestas !== null) {
-            self::actualizarCuenta((string) $f['email'], (string) $respuestas['vigencia'], 'Visto bueno ' . $t['folio']);
+            if (isset($respuestas['vigencia'])) {
+                self::actualizarCuenta((string) $f['email'], (string) $respuestas['vigencia'], 'Visto bueno ' . $t['folio']);
+            }
             if (array_filter(array_intersect_key($respuestas, Catalogo::preguntasVistoBueno()), static fn($v): bool => $v === 'no')) {
                 PosgradoRepository::evento((int) $t['id'], (int) $t['alumno_id'], 'atencion', 'Visto bueno: ' . $f['nombre'] . ' contestó «No» a alguna pregunta; Apoyo a Grado revisará la propuesta.');
             }
@@ -618,7 +641,7 @@ final class Firmas
             'coordinacion' => ['FIRMA ELECTRÓNICA · COORD. DE ESTUDIOS AVANZADOS', [mb_strtoupper(Configuracion::firmante()), Configuracion::cargo(), $cuando]],
             'director' => ['FIRMA ELECTRÓNICA · DIRECTOR(A) DE TESIS', [mb_strtoupper((string) $f['nombre']), $cuando]],
             'egresado' => ['FIRMA ELECTRÓNICA · INTERESADO(A)', [mb_strtoupper((string) $f['nombre']), $cuando]],
-            default => $f['documento'] === 'acuse'
+            default => in_array($f['documento'], ['acuse', 'acuse_previo'], true)
                 ? ['FIRMA ELECTRÓNICA · ACUSE DE RECIBIDO', [mb_strtoupper((string) $f['nombre']), 'Recibido el ' . date('d/m/Y H:i', strtotime($ahora)) . ' · ' . $t['folio']]]
                 : ['FIRMA ELECTRÓNICA · VISTO BUENO DEL SÍNODO', [mb_strtoupper((string) $f['nombre']), $cuando]],
         };
@@ -708,6 +731,9 @@ final class Firmas
         if ($doc === 'invitaciones' || $doc === 'acuse') {
             self::enviarAcuses($t, $estado);
         }
+        if ($doc === 'invitaciones_previo' || $doc === 'acuse_previo') {
+            self::enviarAcuses($t, $estado, true);
+        }
         if (empty($estado[$doc]['completo'])) {
             return;
         }
@@ -716,28 +742,41 @@ final class Firmas
         $texto = match ($doc) {
             'voto' => 'Tu director firmó tu voto aprobatorio: el requisito quedó cumplido.',
             'datos_interesado' => '',
-            'solicitud', 'visto_bueno' => 'Ya firmaron todos ' . mb_strtolower($nombre) . '.',
+            'solicitud', 'visto_bueno', 'solicitud_previo', 'vb_previo' => 'Ya firmaron todos ' . mb_strtolower($nombre) . '.',
             'acuse' => 'Todo tu sínodo acusó de recibido su invitación.',
+            'acuse_previo' => 'Todo tu sínodo del examen previo acusó de recibido su invitación y tu tesis.',
             default => 'La Coordinación de Estudios Avanzados firmó «' . $nombre . '». Ya puedes consultarlo en tu trámite.',
         };
         if ($texto !== '') {
-            Aviso::egresado($t, $nombre . ' firmado', $texto . ' Trámite ' . $t['folio'] . '.', in_array($doc, ['voto', 'cotejo', 'acuse'], true));
+            Aviso::egresado($t, $nombre . ' firmado', $texto . ' Trámite ' . $t['folio'] . '.', in_array($doc, ['voto', 'cotejo', 'acuse', 'acuse_previo'], true));
+            Aviso::direccion($t, $nombre . ' firmado', $texto . ' Trámite ' . $t['folio'] . ' de ' . trim((string) ($t['datos']['interesado']['nombre'] ?? $t['alumno_nombre'] ?? '')) . '.');
+        }
+        // Propuesta del previo completa: Apoyo a Grado ya puede revisar y programar.
+        if (in_array($doc, ['solicitud_previo', 'vb_previo'], true) && !empty($estado['solicitud_previo']['completo']) && !empty($estado['vb_previo']['completo'])) {
+            Aviso::apoyo($t, 'Examen previo listo para revisar · ' . $t['folio'], 'Ya firmaron el director y todo el sínodo la propuesta del examen previo del trámite ' . $t['folio'] . '. Revisa los requisitos y prográmalo (mínimo ' . Catalogo::PREVIO_DIAS_MINIMOS . ' días hábiles desde la recepción total).');
         }
     }
 
     /** Cuando la Coordinación firmó las invitaciones y el acuse, sale a cada integrante su invitación con enlace de acuse. */
-    private static function enviarAcuses(array $t, array $estado): void
+    private static function enviarAcuses(array $t, array $estado, bool $previo = false): void
     {
-        if (empty($estado['invitaciones']['completo']) || !self::rolCompleto($estado, 'acuse', 'coordinacion')) {
+        $inv = $previo ? 'invitaciones_previo' : 'invitaciones';
+        $acu = $previo ? 'acuse_previo' : 'acuse';
+        if (empty($estado[$inv]['completo']) || !self::rolCompleto($estado, $acu, 'coordinacion')) {
             return;
         }
         $enviados = [];
-        foreach ($estado['acuse']['firmas'] ?? [] as $f) {
+        foreach ($estado[$acu]['firmas'] ?? [] as $f) {
             if ($f['rol'] === 'sinodal' && $f['estado'] === 'pendiente' && $f['enviada_en'] === null && self::enviar((int) $f['id'])) {
                 $enviados[] = $f['nombre'];
             }
         }
-        if ($enviados) {
+        if ($enviados && $previo) {
+            PosgradoRepository::evento((int) $t['id'], (int) $t['alumno_id'], 'firma', 'Se envió a cada integrante del sínodo del examen previo su invitación con el enlace para acusar de recibido.');
+            $texto = 'La Coordinación firmó los oficios de invitación a tu examen previo y cada integrante del sínodo los recibió por correo para acusar de recibido en línea. Entrégales tu tesis (o trabajo terminal de grado); los acuses deben quedar al menos ' . Catalogo::PREVIO_ACUSE_DIAS_ANTES . ' días antes del examen. Trámite ' . $t['folio'] . '.';
+            Aviso::egresado($t, 'Tu sínodo del examen previo recibió sus invitaciones', $texto);
+            Aviso::direccion($t, 'Invitaciones al examen previo enviadas · ' . $t['folio'], $texto);
+        } elseif ($enviados) {
             PosgradoRepository::evento((int) $t['id'], (int) $t['alumno_id'], 'firma', 'Se envió a cada integrante del sínodo su invitación con el enlace para acusar de recibido.');
             Aviso::egresado($t, 'Tu sínodo recibió sus invitaciones', 'La Coordinación firmó tus oficios de invitación y cada integrante de tu sínodo los recibió por correo para acusar de recibido en línea. Entrégales tu trabajo final. Trámite ' . $t['folio'] . '.');
         }
@@ -746,13 +785,13 @@ final class Firmas
     /** Página del oficio de invitación de un integrante (solo esa hoja), ya firmada por la Coordinación. */
     public static function paginaInvitacion(array $f): ?string
     {
-        if ($f['rol'] !== 'sinodal' || $f['documento'] !== 'acuse') {
+        if ($f['rol'] !== 'sinodal' || !in_array($f['documento'], ['acuse', 'acuse_previo'], true)) {
             return null;
         }
         $fila = Database::una(
             "SELECT g.ruta, f.caja FROM pos_generados g JOIN pos_firmas f ON f.generado_id = g.id AND f.rol = 'coordinacion' AND f.estado = 'firmada'
-              WHERE g.tramite_id = ? AND g.clave = 'invitaciones' AND g.vigente = 1 LIMIT 1",
-            [(int) $f['tramite_id']]
+              WHERE g.tramite_id = ? AND g.clave = ? AND g.vigente = 1 LIMIT 1",
+            [(int) $f['tramite_id'], $f['documento'] === 'acuse_previo' ? 'invitaciones_previo' : 'invitaciones']
         );
         $pagina = $fila ? (self::decodificar($fila['caja'])['paginas'][(int) $f['orden']] ?? null) : null;
         $ruta = $fila ? Expediente::absoluta((string) $fila['ruta']) : '';
@@ -779,6 +818,24 @@ final class Firmas
     {
         $env = $f['enviada_en'] ? ' (enviada el ' . date('d/m/Y', strtotime((string) $f['enviada_en'])) . ')' : '';
         return $f['rol'] === 'coordinacion' ? 'En firma de la Coordinación de Estudios Avanzados' : 'Esperando la firma de ' . $f['nombre'] . $env;
+    }
+
+    /** Fecha del examen previo: la programada o, si aún no, la propuesta. */
+    public static function fechaPrevio(array $t, array $hitos): string
+    {
+        return (string) ($hitos['programacion_previo']['datos']['fecha'] ?? $t['datos']['previo']['fecha'] ?? '');
+    }
+
+    /** «viernes 2 de octubre de 2026 a las 10:00 horas» del previo, para los correos. */
+    private static function datosPrevioCorreo(array $t): string
+    {
+        $hitos = PosgradoRepository::hitos((int) $t['id']);
+        $prog = $hitos['programacion_previo']['datos'] ?? null;
+        $fecha = (string) ($prog['fecha'] ?? $t['datos']['previo']['fecha'] ?? '');
+        $hora = (string) ($prog['hora'] ?? $t['datos']['previo']['hora'] ?? '');
+        $modalidad = (string) ($prog['modalidad'] ?? $t['datos']['previo']['modalidad'] ?? '');
+        $donde = $modalidad === 'en_linea' ? ', en línea (' . (string) ($prog['plataforma'] ?? $t['datos']['previo']['plataforma'] ?? '') . ')' : (($prog['lugar'] ?? '') !== '' ? ', en ' . $prog['lugar'] : '');
+        return Flujo::fechaLarga($fecha) . ($hora !== '' ? ' a las ' . $hora . ' horas' : '') . $donde;
     }
 
     /** Fecha del examen contra la que se evalúa la vigencia: la programada o, si aún no, la propuesta. */

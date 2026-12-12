@@ -48,7 +48,7 @@ $enlace = static fn(array $extra): string => url($base . '?' . http_build_query(
         <td style="white-space:nowrap"><span class="sem <?= e($f['semaforo']) ?>" aria-hidden="true"></span><?= e($etSem[$f['semaforo']]) ?></td>
         <td><a href="<?= url('posgrado/gestion/' . (int) $f['id']) ?>"><strong><?= e($f['nombre']) ?></strong></a>
           <br><span class="texto-secundario" style="font-size:12px"><?= e($f['folio']) ?> · <?= e($niveles[$f['nivel']] ?? $f['nivel']) ?><?= $f['programa'] !== '' ? ' · ' . e($f['programa']) : '' ?><?= $f['director'] !== '' ? ' · Dirige: ' . e($f['director']) : '' ?></span></td>
-        <td><?= $f['momento'] >= 1 && $f['momento'] <= 4 ? (int) $f['momento'] . '. ' . e($momentos[$f['momento']]['breve']) : 'Concluido' ?></td>
+        <td><?= $f['momento'] >= 0 && $f['momento'] <= 4 ? ($f['momento'] ? (int) $f['momento'] . '. ' : '') . e($momentos[$f['momento']]['breve']) : 'Concluido' ?></td>
         <td><?= e($f['paso']) ?><?= $f['resultado'] === 'aplazado' && $ver === 'curso' ? ' <span class="texto-secundario">(examen aplazado)</span>' : '' ?></td>
         <td><?= e($f['manos']) ?></td>
         <td style="white-space:nowrap"><?= $f['semaforo'] === 'listo' ? '—' : (int) $f['dias'] . ' d. háb.' ?><br><span class="texto-secundario" style="font-size:12px">desde <?= e(date('d/m/Y', strtotime($f['ultimo']))) ?></span></td>

@@ -14,15 +14,15 @@ $nombreMod = static fn(array $m): string => ($m['modalidad'] ?? '') !== '' ? (Ca
   <section class="tarjeta">
     <h2>Dos exámenes: el previo y el definitivo</h2>
     <ol class="pos-lista" style="margin:0 0 10px">
-      <li><strong>Examen previo.</strong> Se presenta en tu programa, <em>antes</em> de este trámite: tu sínodo revisa tu trabajo y te hace observaciones. Las atiendes con tu director y él firma tu <strong>voto aprobatorio</strong>, que cita la fecha de tu examen previo.</li>
-      <li><strong>Examen definitivo</strong> (examen de grado). Es el que tramitas aquí con Apoyo a Grado de la Coordinación de Estudios Avanzados, en los cuatro momentos de abajo; al aprobarlo obtienes el grado.</li>
+      <li><strong>Examen previo</strong> (evaluación previa). Tu sínodo revisa la tesis concluida y te hace observaciones. También se tramita aquí: tú o tu director proponen fecha y sínodo, tu director firma en línea la solicitud y cada sinodal su visto bueno; Apoyo a Grado lo programa, la Coordinación firma las invitaciones y cada sinodal acusa de recibido en línea. Si ya lo presentaste fuera de Traza FI, solo escribes su fecha.</li>
+      <li><strong>Examen definitivo</strong> (examen de grado). Después del previo y de atender sus observaciones, tu director firma tu <strong>voto aprobatorio</strong> y sigues los momentos 1 a 4; al aprobarlo obtienes el grado.</li>
     </ol>
-    <h3 class="pos-sub">El trámite del examen definitivo, en cuatro momentos</h3>
-    <p>Tú capturas tus datos, tu sínodo y la fecha; la plataforma llena los formatos y tu director, tu sínodo y la Coordinación los firman en línea, sin imprimir nada. El personal de Apoyo a Grado de la Coordinación de Estudios Avanzados revisa tus documentos y emite los oficios. Siempre verás un solo siguiente paso.</p>
+    <h3 class="pos-sub">Tu trámite, paso a paso</h3>
+    <p>Tú capturas tus datos, tu sínodo y la fecha; la plataforma llena los formatos y tu director, tu sínodo y la Coordinación los firman en línea, sin imprimir nada. Cada quien recibe por correo lo que le toca; tú, tu director y tu codirector ven en todo momento quién falta y pueden mandarle un recordatorio. Siempre verás un solo siguiente paso.</p>
     <div class="pos-tarjetas">
       <?php foreach ($momentos as $n => $m): ?>
         <div class="pos-momento-info">
-          <span class="pos-num" aria-hidden="true"><?= (int) $n ?></span>
+          <span class="pos-num" aria-hidden="true"><?= $n ? (int) $n : 'P' ?></span>
           <div><h3><?= e($m['titulo']) ?></h3><p><?= e($m['texto']) ?></p></div>
         </div>
       <?php endforeach; ?>
@@ -61,7 +61,7 @@ $nombreMod = static fn(array $m): string => ($m['modalidad'] ?? '') !== '' ? (Ca
             <td><a href="<?= url('posgrado/tramite/' . (int) $m['id']) ?>"><?= e($m['folio']) ?></a></td>
             <td><?= e($m['titulo'] ? mb_strimwidth((string) $m['titulo'], 0, 90, '…') : 'Sin título capturado') ?></td>
             <td><?= e($nombreMod($m)) ?></td>
-            <td><?= $m['estado'] === 'abierto' ? e((int) $m['momento'] . '. ' . ($momentos[(int) $m['momento']]['titulo'] ?? '')) : '—' ?></td>
+            <td><?= $m['estado'] === 'abierto' ? e(((int) $m['momento'] ? (int) $m['momento'] . '. ' : '') . ($momentos[(int) $m['momento']]['titulo'] ?? '')) : '—' ?></td>
             <td style="white-space:nowrap"><span class="estado estado-<?= e($m['estado'] === 'concluido' ? 'concluida' : $m['estado']) ?>"><?= e(Catalogo::estados()[$m['estado']] ?? $m['estado']) ?></span><?= $m['resultado'] === 'aplazado' && $m['estado'] === 'abierto' ? ' <small class="texto-secundario">(examen aplazado)</small>' : '' ?></td>
           </tr>
         <?php endforeach; ?>

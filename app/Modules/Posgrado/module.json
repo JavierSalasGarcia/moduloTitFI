@@ -10,7 +10,7 @@
     {
       "ruta": "posgrado",
       "titulo": "Posgrado: obtener mi grado",
-      "descripcion": "Inicia y continúa tu trámite de evaluación de grado de maestría, doctorado o especialidad: requisitos, sínodo, fecha del examen definitivo e invitaciones (después del examen previo).",
+      "descripcion": "Inicia y continúa tu trámite de evaluación de grado de maestría, doctorado o especialidad (examen previo y examen definitivo): requisitos, sínodo, fechas, firmas en línea, invitaciones y recordatorios a quien falte.",
       "palabras": "grado maestría doctorado especialidad posgrado examen de grado examen previo examen definitivo evaluación de grado sínodo tesis voto aprobatorio cotejo",
       "condicion": "App\\Modules\\Posgrado\\PosgradoAccess::veTramite"
     },
@@ -128,6 +128,18 @@
       "App\\Modules\\Posgrado\\TramiteController",
       "sinodo"
     ],
+    "POST /posgrado/tramite/{id}/previo": [
+      "App\\Modules\\Posgrado\\TramiteController",
+      "previo"
+    ],
+    "POST /posgrado/tramite/{id}/previo-externo": [
+      "App\\Modules\\Posgrado\\TramiteController",
+      "previoExterno"
+    ],
+    "POST /posgrado/tramite/{id}/recordar": [
+      "App\\Modules\\Posgrado\\TramiteController",
+      "recordar"
+    ],
     "POST /posgrado/tramite/{id}/voto": [
       "App\\Modules\\Posgrado\\TramiteController",
       "pedirVoto"
@@ -188,6 +200,22 @@
     "POST /posgrado/gestion/{id}/externos": [
       "App\\Modules\\Posgrado\\GestionController",
       "externos"
+    ],
+    "POST /posgrado/gestion/{id}/previo/programar": [
+      "App\\Modules\\Posgrado\\GestionController",
+      "previoProgramar"
+    ],
+    "POST /posgrado/gestion/{id}/previo/devolver": [
+      "App\\Modules\\Posgrado\\GestionController",
+      "previoDevolver"
+    ],
+    "POST /posgrado/gestion/{id}/previo/cerrar-acuse": [
+      "App\\Modules\\Posgrado\\GestionController",
+      "previoCerrarAcuse"
+    ],
+    "POST /posgrado/gestion/{id}/previo/resultado": [
+      "App\\Modules\\Posgrado\\GestionController",
+      "previoResultado"
     ],
     "POST /posgrado/gestion/{id}/programacion": [
       "App\\Modules\\Posgrado\\GestionController",

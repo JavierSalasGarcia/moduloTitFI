@@ -18,6 +18,9 @@ $cotejado = isset($ev['hitos']['cotejo']);
 $firmas = $ev['firmas'];
 $prog = $ev['hitos']['programacion']['datos'] ?? [];
 $res = $ev['hitos']['resultado']['datos'] ?? [];
+$pv = $ev['previo'];
+$p0 = $t['datos']['previo'] ?? [];
+$recordatorios = $recordatorios ?? [];
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
 $chk = static fn(bool $b): string => $b ? ' checked' : '';
 $valor = static fn(string $k): string => trim((string) ($i[$k] ?? '')) !== '' ? (string) $i[$k] : '—';
@@ -63,7 +66,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
   <nav aria-label="Avance del trámite">
     <ol class="pos-momentos">
       <?php foreach ($momentos as $n => $m): $clase = $ev['hecho'][$n] ? 'hecho' : ($n === $actual ? 'actual' : 'pendiente'); ?>
-        <li class="<?= $clase ?>"<?= $n === $actual ? ' aria-current="step"' : '' ?>><a href="#momento-<?= (int) $n ?>"><span class="pos-num" aria-hidden="true"><?= $ev['hecho'][$n] ? '✓' : (int) $n ?></span><?= e($m['breve']) ?></a></li>
+        <li class="<?= $clase ?>"<?= $n === $actual ? ' aria-current="step"' : '' ?>><a href="#momento-<?= (int) $n ?>"><span class="pos-num" aria-hidden="true"><?= $ev['hecho'][$n] ? '✓' : ($n ? (int) $n : 'P') ?></span><?= e($m['breve']) ?></a></li>
       <?php endforeach; ?>
     </ol>
   </nav>
@@ -73,6 +76,118 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
     <h2><?= e($ev['paso']['titulo']) ?></h2>
     <p style="margin:0"><?= e($ev['paso']['texto']) ?></p>
   </section>
+
+  <?php if ($recordatorios && $t['estado'] === 'abierto'): ?>
+  <section class="tarjeta" id="recordatorios">
+    <h2 style="font-size:16px">Quién falta y recordatorios</h2>
+    <ul class="pos-firmantes">
+      <?php foreach ($recordatorios as $clave => $r): ?>
+        <li><div><strong><?= e($r['a']) ?></strong><br><small class="texto-secundario"><?= e($r['que']) ?><?= $r['ultimo'] ? ' · ' . e(\App\Modules\Posgrado\Services\Recordatorios::hace($r['ultimo'])) : '' ?></small></div>
+          <?php if ($opera): ?><form method="post" action="<?= url('posgrado/tramite/' . (int) $t['id'] . '/recordar') ?>"><?= $csrf ?><input type="hidden" name="a" value="<?= e((string) $clave) ?>"><input type="hidden" name="volver" value="recordatorios">
+            <button class="btn btn-mini" type="submit"<?= $r['disponible'] ? '' : ' disabled title="Ya se le recordó hace poco"' ?>>Enviar recordatorio</button></form><?php endif; ?></li>
+      <?php endforeach; ?>
+    </ul>
+  </section>
+  <?php endif; ?>
+
+  <?php /* ------------------------------------------------------------ Examen previo */ ?>
+  <details class="pos-momento <?= $actual === 0 ? 'actual' : '' ?>" id="momento-0" <?= $actual === 0 ? 'open' : '' ?>>
+    <summary>Examen previo <small>· <?= $pv['hecho'] ? ($pv['externo'] ? 'Presentado fuera de Traza FI' : 'Realizado') : (int) $pv['listos'] . ' de ' . (int) $pv['total'] . ' requisitos' . ($pv['enRevision'] ? ', ' . (int) $pv['enRevision'] . ' por validar' : '') ?></small></summary>
+    <div class="pos-momento-cuerpo">
+      <?php if ($pv['externo']): ?>
+        <p class="pos-nota">El egresado declaró que presentó su examen previo fuera de Traza FI<?= ($i['fecha_previo'] ?? '') !== '' ? ', el ' . e(Flujo::fechaLarga((string) $i['fecha_previo'])) : '' ?>.</p>
+      <?php else: ?>
+        <h3 class="pos-sub">Requisitos del examen previo</h3>
+        <ul class="pos-lista">
+          <?php foreach ($pv['requisitos'] as $fila) {
+              $prefijo = 'doc-';
+              $bloqueado = $cotejado || !$abierto;
+              include __DIR__ . '/_doc_personal.php';
+          } ?>
+        </ul>
+
+        <h3 class="pos-sub">Propuesta y firmas</h3>
+        <?php if (!$pv['propuestaEnviada']): ?>
+          <p class="texto-secundario">El egresado o su director aún no envían la propuesta a firma<?= $pv['faltanPropuesta'] ? ' (falta: ' . e(implode(', ', array_slice($pv['faltanPropuesta'], 0, 4))) . ')' : '' ?>.</p>
+        <?php else: ?>
+          <p>Propuesta: <strong><?= e(Flujo::fechaLarga((string) ($p0['fecha'] ?? ''))) ?></strong> a las <strong><?= e((string) ($p0['hora'] ?? '')) ?></strong> · <?= ($p0['modalidad'] ?? '') === 'en_linea' ? 'en línea (' . e((string) ($p0['plataforma'] ?? '')) . ')' : 'presencial' ?> · <?= e(Catalogo::modelosPrevio()[$p0['modelo'] ?? ''] ?? '') ?></p>
+          <?php foreach ($pv['respuestasNo'] as $rn): ?><p class="pos-alerta"><strong><?= e($rn['nombre']) ?> contestó «No»</strong> a: <?= e(implode(', ', $rn['preguntas'])) ?>. Decide si programas (con justificación) o devuelves la propuesta.</p><?php endforeach; ?>
+          <?php foreach (['solicitud_previo' => 'Solicitud de evaluación previa (director)', 'vb_previo' => 'Visto bueno del sínodo'] as $doc => $etq): $docFirmas = $firmas[$doc] ?? null; $g = $ev['generados'][$doc] ?? null; ?>
+            <h4 style="margin:12px 0 4px;font-size:14px"><?= e($etq) ?> <?php if ($docFirmas): ?><span class="pos-estado <?= $docFirmas['completo'] ? 'pos-e-ok' : 'pos-e-rev' ?>"><?= $docFirmas['completo'] ? 'Firmado por todos' : 'En firma' ?></span><?php endif; ?>
+              <?php if ($g): ?> <a class="btn btn-mini" href="<?= url('posgrado/generado/' . (int) $g['id']) ?>" target="_blank" rel="noopener">Ver PDF</a><?php endif; ?></h4>
+            <?php $gestiona = $abierto && !$pv['programado']; $volver = 'momento-0'; $fechaExamen = ''; include __DIR__ . '/_firmantes.php'; ?>
+          <?php endforeach; ?>
+          <?php if ($abierto && !$pv['programado']): ?>
+            <details class="pos-reemplazar" style="margin-top:8px"><summary>Devolver la propuesta del previo</summary>
+              <form method="post" action="<?= url($gbase . '/previo/devolver') ?>"><?= $csrf ?>
+                <label class="sr-only" for="prev-devolver">Qué deben ajustar</label>
+                <textarea id="prev-devolver" name="comentario" rows="2" maxlength="600" placeholder="Qué deben ajustar el egresado y su director" required></textarea>
+                <button class="btn btn-mini btn-peligro" type="submit">Devolver y cancelar las firmas</button></form>
+            </details>
+          <?php endif; ?>
+        <?php endif; ?>
+
+        <h3 class="pos-sub">Programación del examen previo</h3>
+        <?php if ($pv['recepcion'] !== ''): ?><p class="texto-secundario" style="font-size:13px">Recepción total de requisitos y firmas: <?= e(fecha_corta($pv['recepcion'])) ?>. Fecha mínima (<?= Catalogo::PREVIO_DIAS_MINIMOS ?> días hábiles): <strong><?= e(Flujo::fechaLarga($pv['fechaMinima'])) ?></strong>.</p><?php endif; ?>
+        <?php if ($pv['programado']): $pp = $pv['prog']; ?>
+          <div class="pos-ok"><?= e(Flujo::fechaLarga((string) ($pp['fecha'] ?? ''))) ?>, <?= e((string) ($pp['hora'] ?? '')) ?> horas, <?= ($pp['modalidad'] ?? '') === 'en_linea' ? 'en línea por ' . e((string) ($pp['plataforma'] ?? '')) : 'en ' . e((string) ($pp['lugar'] ?? '')) ?>.<?= !empty($pp['justificacion']) ? '<br><small>Justificación: ' . e((string) $pp['justificacion']) . '</small>' : '' ?></div>
+        <?php endif; ?>
+        <?php if ($abierto && $pv['propuestaEnviada'] && !$pv['hecho']):
+            $salvedadP = !$pv['requisitosOk'] || !$pv['firmasOk'] || $pv['respuestasNo'];
+            $pp = $pv['prog'] ?: ['fecha' => $p0['fecha'] ?? '', 'hora' => $p0['hora'] ?? '', 'modalidad' => $p0['modalidad'] ?? 'presencial', 'plataforma' => $p0['plataforma'] ?? '', 'lugar' => '']; ?>
+          <?php if ($salvedadP): ?><p class="pos-nota">Aún no se cumple todo (requisitos validados, firmas del director y del sínodo, sin «No»). Solo puedes programar escribiendo la justificación, que queda en la bitácora.</p><?php endif; ?>
+          <details class="pos-grupo" <?= $pv['programado'] ? '' : 'open' ?>><summary><?= $pv['programado'] ? 'Reprogramar (se emiten de nuevo invitaciones y acuse)' : 'Programar' ?></summary>
+          <form class="formulario" method="post" action="<?= url($gbase . '/previo/programar') ?>"><?= $csrf ?>
+            <div class="pos-campos">
+              <label>Fecha<input type="date" name="fecha" min="<?= e(date('Y-m-d')) ?>" value="<?= e((string) $pp['fecha']) ?>" required><small>Mínimo sugerido: <?= e(Flujo::fechaLarga($previoMinima)) ?>.</small></label>
+              <label>Hora<input type="time" name="hora" value="<?= e((string) $pp['hora']) ?>" required></label>
+              <div class="ancho"><div class="pos-radios"><label><input type="radio" name="modalidad" value="presencial"<?= $chk(($pp['modalidad'] ?? '') !== 'en_linea') ?>> Presencial</label><label><input type="radio" name="modalidad" value="en_linea"<?= $chk(($pp['modalidad'] ?? '') === 'en_linea') ?>> En línea</label></div></div>
+              <label class="ancho">Lugar (presencial), como irá en los oficios<input type="text" name="lugar" maxlength="200" placeholder="la Sala de Usos Múltiples de la Coordinación de Estudios Avanzados" value="<?= e((string) ($pp['lugar'] ?? '')) ?>"></label>
+              <label class="ancho">Plataforma (en línea)<input type="text" name="plataforma" maxlength="80" value="<?= e((string) ($pp['plataforma'] ?? '')) ?>"></label>
+              <?php if ($salvedadP): ?><label class="ancho">Justificación (obligatoria para programar con salvedades)<textarea name="justificacion" rows="2" maxlength="900"></textarea></label><?php endif; ?>
+            </div>
+            <div class="acciones-formulario"><button class="btn btn-primario" type="submit"><?= $pv['programado'] ? 'Reprogramar' : 'Programar el examen previo' ?></button>
+              <small class="texto-secundario" style="display:block;margin-top:6px">Al programar se emiten los oficios de invitación y el acuse para la firma de la Coordinación; al firmarlos, cada sinodal recibe su invitación por correo para acusar de recibido. Se avisa al egresado y a su director.</small></div>
+          </form>
+          </details>
+        <?php endif; ?>
+
+        <?php if ($pv['programado']): ?>
+          <h3 class="pos-sub">Invitaciones y acuses</h3>
+          <?php foreach (['invitaciones_previo' => 'Oficios de invitación', 'acuse_previo' => 'Acuse de entrega de oficios'] as $doc => $etq): $docFirmas = $firmas[$doc] ?? null; ?>
+            <h4 style="margin:12px 0 4px;font-size:14px"><?= e($etq) ?></h4>
+            <p><?= $emitir($doc, $etq, false) ?></p>
+            <?php $gestiona = $abierto; $volver = 'momento-0'; $fechaExamen = ''; include __DIR__ . '/_firmantes.php'; ?>
+          <?php endforeach; ?>
+          <?php if (isset($ev['hitos']['acuse_previo_cierre'])): ?>
+            <div class="pos-ok">Acuses cerrados con justificación: <?= e((string) ($ev['hitos']['acuse_previo_cierre']['datos']['justificacion'] ?? '')) ?></div>
+          <?php elseif ($abierto && $pv['invitacionesFirmadas'] && !$pv['acusesOk']): ?>
+            <details class="pos-reemplazar"><summary>Cerrar sin todos los acuses</summary>
+              <form method="post" action="<?= url($gbase . '/previo/cerrar-acuse') ?>"><?= $csrf ?>
+                <label class="sr-only" for="prev-cierre">Justificación</label>
+                <textarea id="prev-cierre" name="justificacion" rows="2" maxlength="900" placeholder="Por qué se cierra sin todos los acuses (p. ej. el acuse se recibió en papel)" required></textarea>
+                <button class="btn btn-mini" type="submit">Cerrar con justificación</button></form>
+            </details>
+          <?php endif; ?>
+
+          <h3 class="pos-sub">Registro del examen previo</h3>
+          <?php if ($pv['hecho']): $rp = $pv['resultado'] ?? []; ?>
+            <div class="pos-ok">Realizado el <?= e(Flujo::fechaLarga((string) ($rp['fecha'] ?? ''))) ?>; Libro de Exámenes Previos revisado.<?= !empty($rp['observaciones']) ? '<br><small>' . e((string) $rp['observaciones']) . '</small>' : '' ?></div>
+          <?php elseif ($abierto): ?>
+            <?php if ($pv['enLinea'] && !$pv['reporteOk']): ?><p class="pos-nota">En línea: antes de registrar, valida arriba el reporte final de observaciones firmado por el sínodo (y recibe la USB con la grabación).</p><?php endif; ?>
+            <form class="formulario" method="post" action="<?= url($gbase . '/previo/resultado') ?>"><?= $csrf ?>
+              <div class="pos-campos">
+                <label>Fecha en que se realizó<input type="date" name="fecha" max="<?= e(date('Y-m-d')) ?>" value="<?= e((string) ($pv['prog']['fecha'] ?? '')) ?>" required></label>
+                <label class="pos-check ancho"><input type="checkbox" name="libro" value="1" required> Revisé el llenado del Libro de Exámenes Previos</label>
+                <label class="ancho">Observaciones para el expediente (opcional)<textarea name="observaciones" rows="2" maxlength="900"></textarea></label>
+              </div>
+              <div class="acciones-formulario"><button class="btn btn-primario" type="submit" <?= $pv['acusesOk'] && (!$pv['enLinea'] || $pv['reporteOk']) ? '' : 'disabled' ?>>Registrar el examen previo</button></div>
+            </form>
+          <?php endif; ?>
+        <?php endif; ?>
+      <?php endif; ?>
+    </div>
+  </details>
 
   <?php /* ------------------------------------------------------------ Momento 1 */ ?>
   <details class="pos-momento <?= $actual === 1 ? 'actual' : '' ?>" id="momento-1" <?= $actual === 1 ? 'open' : '' ?>>
@@ -88,7 +203,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
           <dt>Teléfono · correo</dt><dd><?= e($valor('telefono')) ?> · <?= e($valor('correo')) ?></dd>
           <dt>Ocupación</dt><dd><?= e($valor('ocupacion')) ?></dd>
           <dt>Modalidad</dt><dd><?= e(Catalogo::modalidades()[$i['modalidad'] ?? ''] ?? '—') ?></dd>
-          <dt>Examen previo (ya presentado)</dt><dd><?= e($valor('fecha_previo')) ?></dd>
+          <dt>Examen previo</dt><dd><?= e($valor('fecha_previo')) ?><?= $pv['externo'] ? ' (presentado fuera de Traza FI, declarado por el egresado)' : '' ?></dd>
           <dt>Director(a)</dt><dd><?= e($persona('director') ?: '—') ?></dd>
           <dt>Codirector(a) · Tutor(a)</dt><dd><?= e($persona('codirector') ?: '—') ?> · <?= e($persona('tutor') ?: '—') ?></dd>
           <dt>Art. 53 del REA</dt><dd><?= e($valor('art53')) ?></dd>
@@ -205,9 +320,10 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
         <div class="pos-ok"><?= e(Flujo::fechaLarga((string) $prog['fecha'])) ?>, <?= e((string) $prog['hora']) ?> horas, <?= e((string) $prog['modalidad']) ?>, en <?= e((string) $prog['lugar']) ?>.</div>
       <?php elseif ($abierto && $ev['hecho'][1]):
           $listo = !$ev['faltanSinodo'] && $ev['propuestaEnviada'] && (!$ev['externos'] || $ev['externosAlta']);
-          $salvedad = !$ev['firmasM2'] || $ev['respuestasNo'] || $ev['vigencias']; ?>
+          $salvedad = !$ev['firmasM2'] || $ev['respuestasNo']; ?>
         <?php if (!$listo): ?><p class="pos-nota">Se habilita con la propuesta enviada a firma<?= $ev['externos'] ? ' y el alta de externos' : '' ?>.</p>
-        <?php elseif ($salvedad): ?><p class="pos-nota">Aún no se cumple todo (firmas del director y los siete integrantes, sin «No» y con vigencias de firma UAEMéx suficientes). Solo puedes programar escribiendo la justificación, que queda en la bitácora.</p><?php endif; ?>
+        <?php elseif ($salvedad): ?><p class="pos-nota">Aún no se cumple todo (firmas del director y los siete integrantes, sin «No»). Solo puedes programar escribiendo la justificación, que queda en la bitácora.</p><?php endif; ?>
+        <?php if ($listo): ?><p class="texto-secundario" style="font-size:13px">La vigencia de la firma electrónica UAEMéx (FISE) no impide programar: al registrar la fecha, la plataforma revisa la de cada sinodal y a quien no la tenga vigente ese día le manda un aviso urgente para renovarla y registrarla al menos <?= \App\Modules\Perfil\FirmaUaemex::DIAS_ANTES_EXAMEN ?> días naturales antes del examen; también se avisa al director.</p><?php endif; ?>
         <form class="formulario" method="post" action="<?= url($gbase . '/programacion') ?>">
           <?= $csrf ?>
           <div class="pos-campos">

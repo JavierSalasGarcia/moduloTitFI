@@ -51,6 +51,8 @@ final class Formatos
         'acuse' => 'Acuse de recibido de oficios', 'notificacion' => 'Notificación al director de tesis', 'constancias_revisores' => 'Constancias de revisores',
         'constancias_direccion' => 'Constancias de director, codirector y tutor', 'no_adeudo' => 'Constancia de no adeudo de equipo y mobiliario',
         'integracion' => 'Formato de integración de expediente',
+        'solicitud_previo' => 'Solicitud de evaluación previa', 'vb_previo' => 'Visto bueno para la evaluación previa',
+        'invitaciones_previo' => 'Oficios de invitación al examen previo', 'acuse_previo' => 'Acuse de entrega de oficios de invitación del examen previo',
     ];
 
     private const IZQ = 25.0;
@@ -83,8 +85,12 @@ final class Formatos
         if ($falta !== null) {
             throw new RuntimeException($falta);
         }
-        $x = self::datos($t, $hitos);
+        $x = self::datosPara($clave, $t, $hitos);
         $pdf = match ($clave) {
+            'solicitud_previo' => self::solicitudPrevio($x),
+            'vb_previo' => self::vistoBueno($x),
+            'invitaciones_previo' => self::invitaciones($x),
+            'acuse_previo' => self::acuse($x),
             'voto' => self::voto($x),
             'datos_interesado' => self::datosInteresado($x),
             'solicitud' => self::solicitud($x),
@@ -108,6 +114,18 @@ final class Formatos
     /** Qué falta capturar para generar el formato; null si se puede. */
     public static function impedimento(string $clave, array $t, array $hitos = []): ?string
     {
+        if (Catalogo::esDePrevio($clave)) {
+            if ($f = Flujo::faltantesDatosPrevio($t)) {
+                return 'Para generar este formato faltan datos del interesado: ' . implode(', ', array_slice($f, 0, 5)) . '.';
+            }
+            if (in_array($clave, ['solicitud_previo', 'vb_previo'], true) && ($f = Flujo::faltantesPrevio($t))) {
+                return 'Completa primero la propuesta del examen previo (falta: ' . implode(', ', array_slice($f, 0, 4)) . ').';
+            }
+            if (in_array($clave, ['invitaciones_previo', 'acuse_previo'], true) && !isset($hitos['programacion_previo'])) {
+                return 'Registra primero la programación del examen previo.';
+            }
+            return null;
+        }
         $faltan = Flujo::faltantesInteresado($t);
         if ($faltan && $clave !== 'no_adeudo') {
             return 'Para generar este formato faltan datos del interesado: ' . implode(', ', array_slice($faltan, 0, 5)) . (count($faltan) > 5 ? '…' : '') . '.';
@@ -235,6 +253,33 @@ final class Formatos
     }
 
     /** Datos comunes ya armados para la redacción. */
+    /**
+     * Datos de un formato: los del examen previo toman su propio sínodo (datos.previo) y su programación (programacion_previo);
+     * sus integrantes no son propietarios ni suplentes.
+     */
+    public static function datosPara(string $clave, array $t, array $hitos): array
+    {
+        if (!Catalogo::esDePrevio($clave)) {
+            return self::datos($t, $hitos);
+        }
+        $p = $t['datos']['previo'] ?? [];
+        $tp = $t;
+        $tp['datos']['sinodo'] = ['miembros' => $p['miembros'] ?? [], 'fecha' => $p['fecha'] ?? '', 'hora' => $p['hora'] ?? '', 'modalidad' => $p['modalidad'] ?? ''];
+        $hp = $hitos;
+        unset($hp['programacion'], $hp['resultado']);
+        if (isset($hitos['programacion_previo'])) {
+            $hp['programacion'] = $hitos['programacion_previo'];
+        }
+        $x = self::datos($tp, $hp);
+        foreach ($x['miembros'] as $n => $m) {
+            $x['miembros'][$n]['cargo'] = 'Integrante';
+        }
+        $x['previo'] = true;
+        $x['modelo'] = (string) ($p['modelo'] ?? '');
+        $x['plataforma'] = (string) ($hitos['programacion_previo']['datos']['plataforma'] ?? $p['plataforma'] ?? '');
+        return $x;
+    }
+
     public static function datos(array $t, array $hitos): array
     {
         $i = $t['datos']['interesado'] ?? [];
@@ -578,12 +623,54 @@ final class Formatos
         return $pdf;
     }
 
-    /** 1.2 · Visto bueno del sínodo: cada integrante contesta Sí/No y firma en línea en su renglón. */
+    /**
+     * Oficio de solicitud de evaluación previa: lo dirige el director de tesis a la Coordinación de Estudios Avanzados con los
+     * datos que pide la guía (egresado, cuenta, programa, fecha y hora propuestas, sínodo y modelo de tesis) y lo firma en línea.
+     */
+    private static function solicitudPrevio(array $x): Hoja
+    {
+        $pdf = self::nuevo();
+        $pdf->SetY(40);
+        self::tituloOficio($pdf, 'Oficio de solicitud de evaluación previa');
+        self::destinatario($pdf, [$x['firmante'], $x['cargo']], '', 2.0);
+        $p = $x['propuesta'];
+        $enLinea = $p['modalidad'] === 'en_linea';
+        self::parrafo($pdf, 'Con el envío de un cordial saludo, en mi calidad de Director(a) de tesis o trabajo terminal de grado, me dirijo a usted para solicitar la programación de la EVALUACIÓN PREVIA del egresado/a: '
+            . $x['nombre'] . ', con número de cuenta: ' . $x['cuenta'] . ', del Programa: ' . $x['programa'] . ', de su trabajo de la modalidad: ' . $x['modalidad_nombre']
+            . ' intitulado: «' . $x['titulo'] . '», con los siguientes datos:', 10, 2.0);
+        foreach ([
+            'Fecha propuesta: ' . self::fecha($p['fecha'], true),
+            'Hora de examen propuesta: ' . self::hora($p['hora']) . ' horas',
+            'Modelo de tesis a presentar: ' . (Catalogo::modelosPrevio()[$x['modelo']] ?? '—') . ($x['modelo'] === 'articulo' ? ' (se adjunta la primera hoja del artículo con la línea de autores)' : ''),
+            'Modalidad: ' . ($enLinea ? 'en línea, por la plataforma ' . $x['plataforma'] . ', con el consentimiento del sínodo expresado en el visto bueno' : 'presencial'),
+        ] as $l) {
+            $pdf->SetX(self::IZQ + 6);
+            $pdf->SetFont('Helvetica', '', 10);
+            $pdf->MultiCell(self::ANCHO - 6, 5.2, self::l1('• ' . $l), 0, 'L');
+        }
+        $pdf->Ln(1.5);
+        $pdf->SetFont('Helvetica', 'B', 10);
+        $pdf->Cell(0, 6, self::l1('Sínodo propuesto (Art. 65 del Reglamento de Estudios Avanzados):'), 0, 1);
+        $filas = [];
+        foreach ($x['miembros'] as $n => $m) {
+            if ($m['nombre'] !== '') {
+                $filas[] = [(string) (count($filas) + 1), $m['nombre'], $m['etiqueta'] . ($m['externo'] ? ' (externo a la UAEMéx)' : '')];
+            }
+        }
+        self::tabla($pdf, [['No.', 10, 'C'], ['Nombre completo del profesor', 96], ['Tipo de miembro', 60]], $filas);
+        self::parrafo($pdf, 'Se anexan el visto bueno para la realización de la evaluación previa firmado en línea por cada integrante del sínodo y los requisitos para exámenes previos, entregados en la plataforma Traza FI.', 9.5, 2);
+        self::parrafo($pdf, 'Sin otro particular de momento, le reitero la seguridad de mi consideración distinguida.', 10, 0);
+        self::firma($pdf, $x['director'], ['Director(a) de tesis o trabajo terminal de grado'], 12.0, true, 'director');
+        self::ccp($pdf, ['c.c.p. Alumno/egresado.']);
+        return $pdf;
+    }
+
+    /** 1.2 · Visto bueno del sínodo: cada integrante contesta Sí/No y firma en línea en su renglón (definitivo y previo). */
     private static function vistoBueno(array $x): Hoja
     {
         $pdf = self::nuevo();
         $pdf->SetY(38);
-        self::tituloOficio($pdf, 'Visto bueno para realización de evaluación definitiva', 11);
+        self::tituloOficio($pdf, !empty($x['previo']) ? 'Visto bueno para realización de evaluación previa' : 'Visto bueno para realización de evaluación definitiva', 11);
         $p = $x['propuesta'];
         $campo = static function (string $etiqueta, string $valor, bool $comillas = false) use ($pdf): void {
             $pdf->SetFont('Helvetica', '', 10);
@@ -639,6 +726,9 @@ final class Formatos
         $encabezado();
         $h = self::RENGLON_SELLO;
         foreach ($x['miembros'] as $n => $m) {
+            if ($m['nombre'] === '') {
+                continue;
+            }
             if ($pdf->GetY() + $h > 279.4 - 30) {
                 $pdf->AddPage();
                 $pdf->SetY(40);
@@ -654,7 +744,7 @@ final class Formatos
             $pdf->MultiCell($wNom, 3.5, $texto, 0, 'L');
             $pdf->SetFont('Helvetica', '', 7);
             $pdf->SetXY($x0, $y + 1.3 + $l * 3.5);
-            $pdf->MultiCell($wNom, 3.1, self::l1($m['etiqueta'] . ' · ' . $m['cargo']), 0, 'L');
+            $pdf->MultiCell($wNom, 3.1, self::l1($m['etiqueta'] . (!empty($x['previo']) ? '' : ' · ' . $m['cargo'])), 0, 'L');
             $si = [];
             $no = [];
             for ($k = 0; $k < 6; $k++) {
@@ -746,6 +836,11 @@ final class Formatos
     {
         $p = $x['prog'];
         $lugar = trim($p['lugar']);
+        if (!empty($x['previo'])) {
+            $enLinea = $p['modalidad'] === 'en_linea';
+            return ($bajo ? 'bajo la modalidad ' : 'en modalidad ') . ($enLinea ? 'en línea' : 'presencial') . ' el próximo ' . Flujo::fechaLarga($p['fecha'])
+                . ' a las ' . self::hora($p['hora']) . ' horas' . ($enLinea ? ', por la plataforma ' . $x['plataforma'] : ($lugar !== '' ? ', en ' . $lugar : ''));
+        }
         return ($bajo ? 'bajo la modalidad ' : 'en modalidad ') . ($p['modalidad'] === 'virtual' ? 'virtual' : 'presencial') . ' el próximo ' . Flujo::fechaLarga($p['fecha'])
             . ' a las ' . self::hora($p['hora']) . ' horas' . ($lugar !== '' ? ', en ' . $lugar : '');
     }
@@ -753,6 +848,10 @@ final class Formatos
     private static function textoInvitacion(array $x, string $cargo): string
     {
         $de = preg_match('/^(Doctorado|Diplomado)\b/iu', $x['programa']) ? 'del ' : 'de la ';
+        if (!empty($x['previo'])) {
+            return 'Por este conducto me permito invitar a Usted a integrar el sínodo de la evaluación previa (examen previo) ' . $de
+                . $x['programa'] . ' que presenta ' . $x['egresado'] . ': ' . $x['nombre'] . ' con su ' . $x['trabajo'] . ': «' . $x['titulo'] . '»';
+        }
         return 'Por este conducto me permito solicitar a Usted aceptar el cargo de miembro ' . $cargo . ' del sínodo para la evaluación del examen de grado ' . $de
             . $x['programa'] . ' que presenta ' . $x['egresado'] . ': ' . $x['nombre'] . ' con su ' . $x['trabajo'] . ': «' . $x['titulo'] . '»';
     }
@@ -775,6 +874,9 @@ final class Formatos
             self::destinatario($pdf, [$m['nombre'] . '.', $m['etiqueta'] . '.']);
             self::parrafo($pdf, self::textoInvitacion($x, $m['cargo'] === 'Propietario' ? 'propietario' : 'suplente'));
             self::parrafo($pdf, 'Dicho examen se llevará a cabo ' . self::examen($x) . '.');
+            if (!empty($x['previo'])) {
+                self::parrafo($pdf, 'El egresado le hará entrega de este oficio junto con la tesis o trabajo terminal de grado; le pedimos acusar de recibido en línea, desde el enlace personal que recibirá por correo electrónico.');
+            }
             self::parrafo($pdf, 'Sin más por el momento, y esperando contar con su participación y disponibilidad para realizar trámites administrativos futuros que se deriven de este examen.');
             self::firmaCoordinacion($pdf, $x, 18.0);
             self::ccp($pdf, ['c.c.p. Archivo.']);
@@ -787,14 +889,14 @@ final class Formatos
     {
         $pdf = self::nuevo();
         $pdf->SetY(38);
-        self::tituloOficio($pdf, 'Acuse de recibido de oficios de cada miembro del sínodo del examen de grado', 10.5);
+        self::tituloOficio($pdf, !empty($x['previo']) ? 'Formato de acuse de entrega de oficios de invitación a examen previo' : 'Acuse de recibido de oficios de cada miembro del sínodo del examen de grado', 10.5);
         self::parrafo($pdf, self::textoInvitacion($x, 'propietario o suplente'), 10, 2);
         self::parrafo($pdf, 'Dicho examen se llevará a cabo ' . self::examen($x) . '.', 10, 2);
         $trabajo = $x['modalidad'] === 'trabajo_terminal' ? 'TTG' : $x['trabajo'];
         self::parrafo($pdf, 'Se pide su acuse de recibido, en línea, de la entrega de su respectivo oficio y ' . ($trabajo === 'TTG' ? 'el TTG' : 'el trabajo de ' . $trabajo) . ' final ' . $x['alumno_de'] . '.', 10, 2);
         $filas = [];
         foreach ($x['miembros'] as $n => $m) {
-            $filas[] = [(string) ($n + 1), $m['nombre'], $m['etiqueta'] . "\n" . $m['cargo'], ''];
+            $filas[] = [(string) ($n + 1), $m['nombre'], $m['etiqueta'] . (!empty($x['previo']) ? '' : "\n" . $m['cargo']), ''];
         }
         $cols = [['No.', 9, 'C'], ['Docente', 50], ['Tipo de miembro y cargo', 43], ['Acuse de recibido en línea', self::COLUMNA_SELLO]];
         $posiciones = self::tabla($pdf, $cols, $filas, 8.5, self::RENGLON_SELLO);
@@ -802,7 +904,11 @@ final class Formatos
         foreach ($posiciones as $n => $pos) {
             self::$cajas['sinodal_' . $n] = ['sellos' => [['p' => $pos['p'], 'x' => round($fx + self::COLUMNA_SELLO / 2, 2), 'y' => round($pos['y'] + $pos['h'] - 1.0, 2)]]];
         }
-        self::parrafo($pdf, 'Es importante que su firma electrónica UAEMéx (https://fise.uaemex.mx/) siga vigente para firmar el acta de este examen de grado en el SICDE.', 9.5, 0);
+        if (empty($x['previo'])) {
+            self::parrafo($pdf, 'Es importante que su firma electrónica UAEMéx (https://fise.uaemex.mx/) siga vigente para firmar el acta de este examen de grado en el SICDE.', 9.5, 0);
+        } else {
+            self::parrafo($pdf, 'Los acuses deben quedar completos al menos dos días antes de la fecha del examen para integrar el expediente.', 9.5, 0);
+        }
         self::firmaCoordinacion($pdf, $x, 12.0);
         return $pdf;
     }

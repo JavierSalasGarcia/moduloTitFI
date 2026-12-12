@@ -153,7 +153,7 @@ final class PosgradoRepository
             $donde[] = 't.estado = ?';
             $p[] = $f['estado'];
         }
-        if ((int) ($f['momento'] ?? 0) > 0) {
+        if ((int) ($f['momento'] ?? -1) >= 0) {   // 0 = examen previo; -1 = todos
             $donde[] = "t.momento = ? AND t.estado = 'abierto'";
             $p[] = (int) $f['momento'];
         }
@@ -175,7 +175,7 @@ final class PosgradoRepository
                     u.nombre AS alumno_nombre, u.email AS alumno_email, r.nombre AS responsable_nombre,
                     IF(t.estado = 'abierto', (SELECT COUNT(*) FROM pos_documentos d WHERE d.tramite_id = t.id AND d.estado = 'subido'), 0) AS por_validar,
                     (SELECT COUNT(*) FROM pos_firmas f JOIN pos_generados g ON g.id = f.generado_id AND g.vigente = 1
-                      WHERE f.tramite_id = t.id AND f.documento = 'visto_bueno' AND f.estado = 'firmada'
+                      WHERE f.tramite_id = t.id AND f.documento IN ('visto_bueno', 'vb_previo') AND f.estado = 'firmada'
                         AND 'no' IN (JSON_UNQUOTE(JSON_EXTRACT(f.respuestas, '$.concluida')), JSON_UNQUOTE(JSON_EXTRACT(f.respuestas, '$.entregada')), JSON_UNQUOTE(JSON_EXTRACT(f.respuestas, '$.periodo')))) AS respuestas_no,
                     (SELECT COUNT(*) FROM pos_firmas f JOIN pos_generados g ON g.id = f.generado_id AND g.vigente = 1
                       WHERE f.tramite_id = t.id AND f.rol = 'coordinacion' AND f.estado = 'pendiente') AS en_firma_coord
@@ -195,7 +195,7 @@ final class PosgradoRepository
         $r = ['por_validar' => (int) Database::valor("SELECT COUNT(*) FROM pos_documentos d JOIN pos_tramites t ON t.id = d.tramite_id WHERE d.estado = 'subido' AND t.estado = 'abierto'"),
             'concluidos' => (int) Database::valor("SELECT COUNT(*) FROM pos_tramites WHERE estado = 'concluido'"),
             'abandonados' => (int) Database::valor("SELECT COUNT(*) FROM pos_tramites WHERE estado = 'abandonado'"),
-            'abiertos' => 0, 'momentos' => [1 => 0, 2 => 0, 3 => 0, 4 => 0]];
+            'abiertos' => 0, 'momentos' => [0 => 0, 1 => 0, 2 => 0, 3 => 0, 4 => 0]];
         foreach (Database::todas("SELECT momento, COUNT(*) AS n FROM pos_tramites WHERE estado = 'abierto' GROUP BY momento") as $f) {
             $r['momentos'][(int) $f['momento']] = (int) $f['n'];
             $r['abiertos'] += (int) $f['n'];

@@ -131,6 +131,71 @@ final class FirmaUaemex
         return true;
     }
 
+    /** Días naturales antes del examen definitivo en que el sinodal debe tener registrada su vigencia renovada. */
+    public const DIAS_ANTES_EXAMEN = 5;
+
+    /**
+     * Vigencia de cada sinodal al programar un examen definitivo (licenciatura o posgrado). No impide programar: a quien no
+     * tenga vigencia registrada o la tenga vencida a la fecha del examen se le manda un aviso urgente (bandeja, push y
+     * correo) para que renueve su firma en fise.uaemex.mx y registre la nueva vigencia en Traza FI al menos
+     * DIAS_ANTES_EXAMEN días naturales antes del examen.
+     *
+     * La vigencia sale del registro de la cuenta con ese correo (usuarios.fise_vigencia, «Mi perfil»); si no hay cuenta, de
+     * la que declaró al firmar (p. ej. el visto bueno de posgrado), en $p['vigencia'].
+     *
+     * @param array<int,array{nombre:string,email:string,vigencia?:?string}> $personas
+     * @return array<int,array{nombre:string,email:string,vigencia:?string,limite:string}> los que no están vigentes
+     */
+    public static function revisarParaExamen(array $personas, string $fechaExamen, string $alumno, string $examen = 'examen definitivo'): array
+    {
+        if (!self::fechaValida($fechaExamen)) {
+            return [];
+        }
+        $limite = (new \DateTimeImmutable($fechaExamen))->modify('-' . self::DIAS_ANTES_EXAMEN . ' days')->format('Y-m-d');
+        $hoy = date('Y-m-d');
+        $fuera = [];
+        $vistos = [];
+        foreach ($personas as $p) {
+            $email = strtolower(trim((string) ($p['email'] ?? '')));
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL) || isset($vistos[$email])) {
+                continue;
+            }
+            $vistos[$email] = true;
+            $cuenta = self::cuentaDe($email);
+            $vig = $cuenta['fise_vigencia'] ?? null;
+            if ($vig === null && !empty($p['vigencia']) && self::fechaValida((string) $p['vigencia'])) {
+                $vig = (string) $p['vigencia'];
+            }
+            if ($vig !== null && $vig >= $fechaExamen) {
+                continue;
+            }
+            $nombre = trim((string) ($p['nombre'] ?? ''));
+            $fuera[] = ['nombre' => $nombre, 'email' => $email, 'vigencia' => $vig, 'limite' => $limite];
+            $estado = $vig === null ? 'no tiene vigencia registrada en Traza FI' : ($vig < $hoy ? 'venció el ' . self::fechaLarga($vig) : 'vence el ' . self::fechaLarga($vig) . ', antes del examen');
+            $cuando = $limite >= $hoy ? 'a más tardar el ' . self::fechaLarga($limite) . ' (' . self::DIAS_ANTES_EXAMEN . ' días naturales antes del examen)' : 'de inmediato: faltan menos de ' . self::DIAS_ANTES_EXAMEN . ' días para el examen';
+            $texto = 'Se programó el ' . $examen . ' de ' . $alumno . ' para el ' . self::fechaLarga($fechaExamen) . ' y usted forma parte del sínodo. '
+                . 'Su firma electrónica UAEMéx (FISE, con la que se firma el acta en el SICDE de Control Escolar) ' . $estado . ".\n\n"
+                . 'Renuévela en ' . self::URL . ' y registre su nueva fecha de vigencia en Traza FI (Mi perfil → Firma electrónica UAEMéx) ' . $cuando . '. '
+                . ($cuenta === null ? 'Si aún no tiene cuenta en Traza FI, créela con este mismo correo (' . $email . '). ' : '')
+                . 'La programación del examen sigue en pie, pero sin firma vigente no podrá firmar el acta.';
+            try {
+                \App\Modules\Titulacion\Services\Correo::enviar($email, $nombre, 'URGENTE: renueve su firma electrónica UAEMéx antes del ' . self::fechaLarga($fechaExamen), $texto,
+                    'Registrar mi vigencia', \App\Modules\Titulacion\Services\Correo::enlace('perfil') . '#firma-uaemex', 'fise_urgente', null);
+            } catch (Throwable $e) {
+                error_log('Firma UAEMéx: no se envió el aviso urgente: ' . $e->getMessage());
+            }
+            Audit::record('perfil::fise_urgente', 'correcto', $email . ' · examen ' . $fechaExamen . ' · vigencia ' . ($vig ?? 'sin registro'));
+        }
+        return $fuera;
+    }
+
+    /** Texto para el personal: «Nombre: sin vigencia registrada / vence el …». */
+    public static function textoNoVigente(array $f): string
+    {
+        return $f['nombre'] . ': firma UAEMéx ' . ($f['vigencia'] === null ? 'sin vigencia registrada' : 'vigente solo hasta el ' . self::fechaLarga((string) $f['vigencia']))
+            . '; se le envió un aviso urgente para registrar la nueva vigencia a más tardar el ' . self::fechaLarga($f['limite']) . '.';
+    }
+
     /**
      * Proveedor «pendientes» del módulo Perfil (module.json). No agrega renglones a la lista de pendientes: aprovecha que
      * la plataforma lo consulta al navegar para generar, una sola vez por fecha, el aviso de vigencia por vencer.

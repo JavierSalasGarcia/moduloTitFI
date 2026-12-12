@@ -183,6 +183,22 @@ final class Jurado
             SubdireccionFirma::solicitar($t, $oficioId, 'oficio_sinodal', 'Oficio a sinodal: ' . $s['nombre'], $cajaOf);
         }
         TitulacionRepository::evento((int) $t['id'], (int) $usuario['id'], 'jurado', 'El Coordinador de Docencia ' . ($propuestos && !$cambios ? 'ratificó' : 'aprobó, con cambios,') . ' el sínodo del ' . (Oficios::EXAMEN[$a['tipo']] ?? 'examen') . '; los oficios pasan a la firma de la Subdirección.', true);
+        // Examen definitivo programado: vigencia de la firma UAEMéx (FISE) de cada sinodal a la fecha del examen. No detiene
+        // nada; a quien no la tenga vigente se le avisa con urgencia para renovarla y registrarla 5 días naturales antes.
+        if ($a['tipo'] === 'definitivo') {
+            try {
+                $fuera = \App\Modules\Perfil\FirmaUaemex::revisarParaExamen(
+                    array_map(static fn(array $s): array => ['nombre' => trim(($s['grado'] ?? '') . ' ' . $s['nombre']), 'email' => (string) $s['email']], $sin),
+                    (string) $a['fecha'], trim((string) ($t['datos']['datos']['nombre'] ?? '')), 'examen definitivo'
+                );
+                if ($fuera) {
+                    TitulacionRepository::evento((int) $t['id'], (int) $usuario['id'], 'fise', 'Vigencia de la firma UAEMéx al programar el examen definitivo: '
+                        . implode(' ', array_map([\App\Modules\Perfil\FirmaUaemex::class, 'textoNoVigente'], $fuera)), false);
+                }
+            } catch (\Throwable $e) {
+                error_log('Titulación: no se revisó la vigencia FISE del sínodo: ' . $e->getMessage());
+            }
+        }
         Audit::record('titulacion::jurado', 'firma', $a['tipo'] . ' · ' . $t['folio']);
         SubdireccionFirma::sincronizar((int) $t['id']);
     }

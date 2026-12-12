@@ -26,7 +26,7 @@ $fechaEx = (string) ($fechaExamen ?? '');
       <div>
         <strong><?= e((string) $f['nombre']) ?></strong> <small class="texto-secundario"><?= e(Firmas::etiquetaRol($f)) ?></small>
         <?php if ($firmada): ?>
-          <span class="pos-estado pos-e-ok"><?= $f['documento'] === 'acuse' && $f['rol'] === 'sinodal' ? 'Acusó de recibido' : 'Firmó' ?> <?= e(date('d/m/Y H:i', strtotime((string) $f['firmada_en']))) ?></span>
+          <span class="pos-estado pos-e-ok"><?= in_array($f['documento'], ['acuse', 'acuse_previo'], true) && $f['rol'] === 'sinodal' ? 'Acusó de recibido' : 'Firmó' ?> <?= e(date('d/m/Y H:i', strtotime((string) $f['firmada_en']))) ?></span>
         <?php elseif ($f['rol'] === 'coordinacion'): ?>
           <span class="pos-estado pos-e-rev">En firma de la Coordinación</span>
         <?php elseif ($porEnviar): ?>
@@ -35,9 +35,9 @@ $fechaEx = (string) ($fechaExamen ?? '');
           <span class="pos-estado pos-e-rev">Pendiente · enviada el <?= e(date('d/m/Y', strtotime((string) $f['enviada_en']))) ?></span>
         <?php endif; ?>
         <?php if ($f['email']): ?><br><small class="texto-secundario"><?= e((string) $f['email']) ?></small><?php endif; ?>
-        <?php if ($f['documento'] === 'visto_bueno' && $firmada): ?>
+        <?php if (in_array($f['documento'], ['visto_bueno', 'vb_previo'], true) && $firmada): ?>
           <br><small><?php foreach (Catalogo::preguntasVistoBueno() as $k => $p): ?><?= e($p) ?>: <strong class="<?= ($r[$k] ?? '') === 'no' ? 'pos-no' : '' ?>"><?= ($r[$k] ?? '') === 'si' ? 'Sí' : (($r[$k] ?? '') === 'no' ? 'No' : '—') ?></strong> · <?php endforeach; ?>
-          Firma UAEMéx vigente al <strong><?= $vig !== '' ? e(FirmaUaemex::fechaLarga($vig)) : '—' ?></strong></small>
+          <?php if ($f['documento'] === 'visto_bueno'): ?>Firma UAEMéx vigente al <strong><?= $vig !== '' ? e(FirmaUaemex::fechaLarga($vig)) : '—' ?></strong><?php endif; ?></small>
           <?php if ($corto): ?><p class="pos-alerta-linea">Firma UAEMéx de <?= e((string) $f['nombre']) ?> vence el <?= e($vig !== '' ? FirmaUaemex::fechaLarga($vig) : '—') ?>: debe renovarla (vigente al menos hasta el <?= e(FirmaUaemex::fechaLarga(FirmaUaemex::masUnMes($fechaEx))) ?>).</p><?php endif; ?>
         <?php endif; ?>
       </div>

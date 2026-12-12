@@ -7,8 +7,10 @@ use App\Core\App;
 use App\Core\Audit;
 use App\Core\Auth;
 use App\Modules\Posgrado\Services\Abandono;
+use App\Modules\Posgrado\Services\Aviso;
 use App\Modules\Posgrado\Services\Firmas;
 use App\Modules\Posgrado\Services\Formatos;
+use App\Modules\Posgrado\Services\Recordatorios;
 use App\Modules\Titulacion\Services\Calendario;
 use InvalidArgumentException;
 use RuntimeException;
@@ -110,6 +112,10 @@ final class TramiteController extends PosgradoBase
             'esPersonal' => PosgradoAccess::esPersonal(),
             'eventos' => PosgradoRepository::eventos((int) $t['id'], !PosgradoAccess::esPersonal()),
             'fechaMinima' => Calendario::agregarHabiles($hoy, Catalogo::DIAS_MINIMOS)->format('Y-m-d'),
+            'previoMinima' => Calendario::agregarHabiles($hoy, Catalogo::PREVIO_DIAS_MINIMOS)->format('Y-m-d'),
+            'previoSugerida' => Calendario::agregarHabiles($hoy, Catalogo::PREVIO_DIAS_SUGERIDOS)->format('Y-m-d'),
+            'recordatorios' => Recordatorios::pendientes($t, $ev, PosgradoAccess::esDueno($t) ? 'egresado' : ($rolDireccion ? 'direccion' : 'personal')),
+            'puedeRecordar' => $t['estado'] === 'abierto' && (PosgradoAccess::esDueno($t) || $rolDireccion !== null || PosgradoAccess::esPersonalOperativo()),
             'fechaSugerida' => Calendario::agregarHabiles($hoy, Catalogo::DIAS_SUGERIDOS)->format('Y-m-d'),
             'maxMb' => self::maxMb(),
             // ¿Se puede borrar o solo dejar en pausa? (solo para el dueño de un trámite activo)
@@ -173,10 +179,13 @@ final class TramiteController extends PosgradoBase
         }
         $i['titulo'] = $txt('titulo', 500);
         $i['modalidad'] = array_key_exists((string) ($c['modalidad'] ?? ''), Catalogo::modalidades()) ? (string) $c['modalidad'] : '';
-        $i['fecha_previo'] = $txt('fecha_previo', 10);
-        if ($i['fecha_previo'] !== '' && (!self::fechaValida($i['fecha_previo']) || $i['fecha_previo'] > date('Y-m-d'))) {
-            $errores[] = 'La fecha del examen previo no es válida.';
-            $i['fecha_previo'] = '';
+        // La fecha del previo solo se escribe aquí si se presentó fuera de Traza FI; si fue en la plataforma, la pone Apoyo a Grado.
+        if (Flujo::previoExterno($t)) {
+            $i['fecha_previo'] = $txt('fecha_previo', 10);
+            if ($i['fecha_previo'] !== '' && (!self::fechaValida($i['fecha_previo']) || $i['fecha_previo'] > date('Y-m-d'))) {
+                $errores[] = 'La fecha del examen previo no es válida.';
+                $i['fecha_previo'] = (string) ($t['datos']['interesado']['fecha_previo'] ?? '');
+            }
         }
         foreach (['director' => true, 'codirector' => false, 'tutor' => false] as $rol => $obligatorio) {
             // El correo del director es obligatorio: a él le llega el enlace para firmar el voto y la solicitud.
@@ -405,6 +414,198 @@ final class TramiteController extends PosgradoBase
         redirigir($volver);
     }
 
+    // ---------------------------------------------------------- examen previo
+
+    /**
+     * «Ya presenté mi examen previo fuera de Traza FI» (con su fecha) o, al revés, «lo voy a tramitar aquí». Solo el egresado y
+     * solo mientras no haya una propuesta del previo en firma.
+     */
+    public function previoExterno(string $id): void
+    {
+        $t = $this->tramite($id);
+        if (!PosgradoAccess::puedeEditar($t)) {
+            $this->prohibido('Edición de trámite ajeno o cerrado');
+        }
+        $volver = 'posgrado/tramite/' . (int) $t['id'] . '#momento-0';
+        [$ev] = $this->evaluar($t);
+        if ($ev['previo']['propuestaEnviada'] || $ev['previo']['programado'] || isset($ev['hitos']['resultado_previo'])) {
+            flash('error', 'Tu examen previo ya se está tramitando en la plataforma.');
+            redirigir($volver);
+        }
+        $datos = $t['datos'];
+        if ($this->post('modo') === 'plataforma') {
+            if (isset($ev['hitos']['cotejo'])) {
+                flash('error', 'Tus requisitos ya se cotejaron con la fecha de tu previo.');
+                redirigir($volver);
+            }
+            $datos['previo'] = ['ruta' => 'plataforma'];
+            $datos['interesado']['fecha_previo'] = '';
+            $texto = 'El examen previo se tramitará en la plataforma.';
+        } else {
+            $fecha = self::linea($_POST['fecha_previo'] ?? '', 10);
+            if (!self::fechaValida($fecha) || $fecha > date('Y-m-d')) {
+                flash('error', 'Escribe la fecha (hoy o anterior) en que presentaste tu examen previo.');
+                redirigir($volver);
+            }
+            $datos['previo'] = ['ruta' => 'externo'];
+            $datos['interesado']['fecha_previo'] = $fecha;
+            $texto = 'El egresado declaró que presentó su examen previo fuera de Traza FI el ' . Flujo::fechaLarga($fecha) . '.';
+        }
+        $bloqueos = Firmas::bloqueos(['datos' => $datos] + $t, PosgradoRepository::hitos((int) $t['id']));
+        if ($bloqueos) {
+            flash('error', 'No se puede cambiar: la fecha del previo ya va en «' . implode('», «', $bloqueos) . '», firmado por todos.');
+            redirigir($volver);
+        }
+        PosgradoRepository::guardarDatos((int) $t['id'], $datos);
+        PosgradoRepository::evento((int) $t['id'], Auth::id(), 'captura', $texto);
+        Firmas::sincronizarDatos((int) $t['id'], Auth::id());
+        $this->sincronizar((int) $t['id']);
+        flash('exito', $this->post('modo') === 'plataforma' ? 'Listo: tramitarás tu examen previo aquí.' : 'Registramos la fecha de tu examen previo. Sigue con los requisitos de tu examen definitivo.');
+        redirigir('posgrado/tramite/' . (int) $t['id'] . ($this->post('modo') === 'plataforma' ? '#momento-0' : '#momento-1'));
+    }
+
+    /**
+     * Propuesta del examen previo: fecha, hora, modalidad, modelo de tesis y sínodo. La capturan el egresado o su director o
+     * codirector (la solicitud es del director); al enviarla, el director firma la solicitud de evaluación previa y cada
+     * sinodal su visto bueno, desde su enlace personal.
+     */
+    public function previo(string $id): void
+    {
+        $t = $this->tramite($id);
+        if (!PosgradoAccess::puedeCapturar($t)) {
+            $this->prohibido('Edición de trámite ajeno o cerrado');
+        }
+        $volver = 'posgrado/tramite/' . (int) $t['id'] . '#previo-propuesta';
+        [$ev] = $this->evaluar($t);
+        $pv = $ev['previo'];
+        if ($pv['hecho'] || $pv['programado']) {
+            flash('error', $pv['programado'] ? 'Tu examen previo ya está programado. Si necesitas un cambio, pídelo a Apoyo a Grado.' : 'Tu examen previo ya quedó registrado.');
+            redirigir($volver);
+        }
+        $entrada = is_array($_POST['m'] ?? null) ? $_POST['m'] : [];
+        $miembros = [];
+        $errores = [];
+        for ($n = 0; $n < Catalogo::PREVIO_MAX_SINODALES; $n++) {
+            $m = is_array($entrada[$n] ?? null) ? $entrada[$n] : [];
+            $nombre = self::linea($m['nombre'] ?? '', 150);
+            $correo = strtolower(self::linea($m['correo'] ?? '', 120));
+            if ($nombre === '' && $correo === '') {
+                continue;   // los renglones vacíos no se guardan: los integrantes quedan seguidos (posición = renglón del formato)
+            }
+            if ($correo !== '' && !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+                $errores[] = 'Revisa el correo de ' . ($nombre !== '' ? $nombre : 'un integrante') . '.';
+                $correo = '';
+            }
+            $miembros[] = [
+                'nombre' => $nombre,
+                'tipo' => array_key_exists((string) ($m['tipo'] ?? ''), Catalogo::tiposMiembro()) ? (string) $m['tipo'] : '',
+                'correo' => $correo,
+                'externo' => !empty($m['externo']) ? 1 : 0,
+            ];
+        }
+        $nombres = array_filter(array_map(static fn(array $m): string => mb_strtolower($m['nombre']), $miembros));
+        if (count($nombres) !== count(array_unique($nombres))) {
+            $errores[] = 'Hay un nombre repetido en el sínodo.';
+        }
+        $correos = array_filter(array_column($miembros, 'correo'));
+        if (count($correos) !== count(array_unique($correos))) {
+            $errores[] = 'Hay un correo repetido en el sínodo: cada integrante necesita el suyo para firmar.';
+        }
+        $fecha = self::linea($_POST['fecha'] ?? '', 10);
+        $hora = self::linea($_POST['hora'] ?? '', 5);
+        $modalidad = in_array($_POST['modalidad'] ?? '', ['presencial', 'en_linea'], true) ? (string) $_POST['modalidad'] : '';
+        $plataforma = $modalidad === 'en_linea' ? self::linea($_POST['plataforma'] ?? '', 80) : '';
+        $modelo = array_key_exists((string) ($_POST['modelo'] ?? ''), Catalogo::modelosPrevio()) ? (string) $_POST['modelo'] : '';
+        $hoy = new \DateTimeImmutable('today');
+        $minima = Calendario::agregarHabiles($hoy, Catalogo::PREVIO_DIAS_MINIMOS);
+        $fechaAntes = (string) ($t['datos']['previo']['fecha'] ?? '');
+        if ($fecha !== '' && !self::fechaValida($fecha)) {
+            $errores[] = 'La fecha no es válida.';
+            $fecha = '';
+        } elseif ($fecha !== '' && $fecha !== $fechaAntes && $fecha < $minima->format('Y-m-d')) {
+            $sugerida = Calendario::agregarHabiles($hoy, Catalogo::PREVIO_DIAS_SUGERIDOS);
+            $errores[] = 'El examen previo debe quedar al menos a ' . Catalogo::PREVIO_DIAS_MINIMOS . ' días hábiles de la entrega total de requisitos: elige el ' . Flujo::fechaLarga($minima->format('Y-m-d'))
+                . ' o después (te sugerimos del ' . Flujo::fechaLarga($sugerida->format('Y-m-d')) . ' en adelante).';
+            $fecha = '';
+        } elseif ($fecha !== '' && !Calendario::esHabil(new \DateTimeImmutable($fecha))) {
+            $errores[] = 'Elige un día hábil (de lunes a viernes).';
+            $fecha = '';
+        }
+        if ($hora !== '' && (!self::horaValida($hora) || $hora < '07:00' || $hora > '20:00')) {
+            $errores[] = 'Elige una hora entre las 07:00 y las 20:00.';
+            $hora = '';
+        }
+        $datos = $t['datos'];
+        $datos['previo'] = ['ruta' => 'plataforma', 'miembros' => $miembros, 'fecha' => $fecha, 'hora' => $hora, 'modalidad' => $modalidad, 'plataforma' => $plataforma, 'modelo' => $modelo];
+        $hitos = PosgradoRepository::hitos((int) $t['id']);
+        $bloqueos = Firmas::bloqueos(['datos' => $datos] + $t, $hitos);
+        if ($bloqueos) {
+            flash('error', 'No guardamos los cambios: ya firmaron todos «' . implode('», «', $bloqueos) . '». Si hay que cambiar algo, pide a Apoyo a Grado que devuelva la propuesta.');
+            redirigir($volver);
+        }
+        PosgradoRepository::guardarDatos((int) $t['id'], $datos);
+        PosgradoRepository::evento((int) $t['id'], Auth::id(), 'captura', 'Propuesta del examen previo guardada.');
+        $nota = '';
+        try {
+            if ($pv['propuestaEnviada']) {
+                $regenerados = Firmas::sincronizarDatos((int) $t['id'], Auth::id());
+                $nota = $regenerados ? ' Como cambió la propuesta, se regeneró «' . implode('» y «', $regenerados) . '» y se pidieron de nuevo las firmas.' : '';
+            } elseif ($this->post('enviar') === '1' && !$errores && !Flujo::faltantesPrevio(['datos' => $datos] + $t) && !Flujo::faltantesDatosPrevio(['datos' => $datos] + $t)) {
+                $t2 = PosgradoRepository::obtener((int) $t['id']);
+                Firmas::emitir($t2, 'solicitud_previo', Auth::id());
+                Firmas::emitir($t2, 'vb_previo', Auth::id());
+                $nota = ' Enviamos al director la solicitud de evaluación previa y a cada integrante del sínodo el visto bueno, para que firmen en línea.';
+                if (!PosgradoAccess::esDueno($t)) {
+                    Aviso::egresado($t2, 'Tu propuesta del examen previo se envió a firma', 'Tu ' . (PosgradoAccess::rolDireccion($t) === 'codirector' ? 'codirector(a)' : 'director(a)') . ' envió a firma la propuesta de tu examen previo. Sigue el avance en tu trámite ' . $t2['folio'] . '.');
+                }
+            }
+        } catch (Throwable $e) {
+            error_log('Posgrado: no se envió a firma la propuesta del previo: ' . $e->getMessage());
+            $errores[] = 'No se pudo enviar la propuesta a firma; intenta de nuevo.';
+        }
+        $t = $this->sincronizar((int) $t['id']);
+        $faltan = array_merge(Flujo::faltantesDatosPrevio($t), Flujo::faltantesPrevio($t));
+        if ($errores) {
+            flash('error', 'Guardamos el avance, pero revisa: ' . implode(' ', array_slice($errores, 0, 3)) . $nota);
+        } elseif ($faltan) {
+            flash('exito', 'Guardamos el avance. Aún falta: ' . implode(', ', array_slice($faltan, 0, 5)) . '.' . $nota);
+        } elseif ($nota === '' && !$pv['propuestaEnviada']) {
+            flash('exito', 'Propuesta completa y guardada. Cuando la revisen, pulsen «Guardar y enviar a firma».');
+        } else {
+            flash('exito', 'Propuesta guardada.' . $nota);
+        }
+        redirigir($volver);
+    }
+
+    /** Recordatorio a quien no ha hecho su parte (firmante, Coordinación, Apoyo a Grado o el egresado). */
+    public function recordar(string $id): void
+    {
+        $t = $this->tramite($id);
+        $rolDireccion = PosgradoAccess::rolDireccion($t);
+        $quien = PosgradoAccess::esDueno($t) ? 'egresado' : ($rolDireccion !== null ? 'direccion' : 'personal');
+        if ($quien === 'personal' && !PosgradoAccess::esPersonalOperativo()) {
+            $this->prohibido('Recordatorio en trámite ajeno');
+        }
+        $volver = $this->volverA($t);
+        if ($t['estado'] !== 'abierto') {
+            flash('error', $t['estado'] === 'abandonado' ? 'Este trámite está en pausa: no se envían recordatorios hasta que se retome.' : 'El trámite ya no está abierto.');
+            redirigir($volver);
+        }
+        [$ev] = $this->evaluar($t);
+        $u = Auth::usuario();
+        $remitente = match ($quien) {
+            'egresado' => trim((string) ($t['datos']['interesado']['nombre'] ?? $u['nombre'] ?? '')) . ' (egresado)',
+            'direccion' => trim((string) ($u['nombre'] ?? '')) . ' (' . ($rolDireccion === 'codirector' ? 'codirector' : 'director') . ' de tesis)',
+            default => trim((string) ($u['nombre'] ?? '')) . ' (Apoyo a Grado, Coordinación de Estudios Avanzados)',
+        };
+        try {
+            flash('exito', Recordatorios::enviar($t, $ev, $quien, preg_replace('/[^a-z0-9]/', '', (string) $this->post('a')) ?? '', Auth::id(), $remitente));
+        } catch (RuntimeException $e) {
+            flash('error', $e->getMessage());
+        }
+        redirigir($volver);
+    }
+
     // ------------------------------------------------------------ firmantes
 
     /** La firma pedida en este trámite (para reenviar o corregir el correo). */
@@ -417,11 +618,11 @@ final class TramiteController extends PosgradoBase
         return $f;
     }
 
-    /** Reenviar el enlace a un firmante (el egresado o el personal que opera): token nuevo, el anterior deja de servir. */
+    /** Reenviar el enlace a un firmante (el egresado, su dirección de tesis o el personal que opera): token nuevo, el anterior deja de servir. */
     public function reenviar(string $id, string $firmaId): void
     {
         $t = $this->tramite($id);
-        if (!PosgradoAccess::puedeEditar($t) && !PosgradoAccess::esPersonalOperativo()) {
+        if (!PosgradoAccess::puedeCapturar($t) && !PosgradoAccess::esPersonalOperativo()) {
             $this->prohibido('Reenvío de firma en trámite ajeno');
         }
         if ($t['estado'] !== 'abierto') {
@@ -464,7 +665,8 @@ final class TramiteController extends PosgradoBase
     private function volverA(array $t): string
     {
         $ancla = preg_replace('/[^a-z0-9_-]/', '', (string) ($_POST['volver'] ?? ''));
-        return (PosgradoAccess::esDueno($t) ? 'posgrado/tramite/' : 'posgrado/gestion/') . (int) $t['id'] . ($ancla !== '' ? '#' . $ancla : '');
+        $propio = PosgradoAccess::esDueno($t) || PosgradoAccess::rolDireccion($t) !== null || ($_POST['desde'] ?? '') === 'tramite';
+        return ($propio ? 'posgrado/tramite/' : 'posgrado/gestion/') . (int) $t['id'] . ($ancla !== '' ? '#' . $ancla : '');
     }
 
     // -------------------------------------------------------------- documentos
@@ -476,16 +678,18 @@ final class TramiteController extends PosgradoBase
             $this->prohibido('Subida a trámite ajeno o cerrado');
         }
         [$ev] = $this->evaluar($t);
-        $req = $ev['requisitos'][$clave] ?? null;
+        // Mientras va en el previo, sus requisitos se suben desde «Examen previo» (los tres compartidos cuentan después).
+        $dePrevio = !$ev['hecho'][0] && isset($ev['previo']['requisitos'][$clave]);
+        $req = $dePrevio ? $ev['previo']['requisitos'][$clave] : ($ev['requisitos'][$clave] ?? null);
         if ($req === null || $req['tipo'] !== 'pdf') {
             $this->noEncontrado();
         }
-        $volver = 'posgrado/tramite/' . (int) $t['id'] . '#req-' . $clave;
+        $volver = 'posgrado/tramite/' . (int) $t['id'] . '#' . ($dePrevio ? 'prev-' : 'req-') . $clave;
         if ($ev['hecho'][1] || isset($ev['hitos']['cotejo'])) {
             flash('error', 'Tus requisitos ya se cotejaron; ya no se pueden reemplazar.');
             redirigir($volver);
         }
-        if ($ev['faltanDatos']) {
+        if ($dePrevio ? $ev['previo']['faltanDatos'] : $ev['faltanDatos']) {
             flash('error', 'Antes de subir documentos, completa tus datos.');
             redirigir('posgrado/tramite/' . (int) $t['id'] . '#datos');
         }

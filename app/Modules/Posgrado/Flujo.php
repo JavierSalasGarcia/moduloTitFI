@@ -59,6 +59,149 @@ final class Flujo
         return $faltan;
     }
 
+    // ------------------------------------------------------------------ examen previo
+
+    /**
+     * ¿El previo se hizo fuera de Traza FI? El egresado lo declara con su fecha; los trámites anteriores a esta etapa (con la
+     * fecha del previo ya capturada y sin previo en la plataforma) también cuentan como presentados.
+     */
+    public static function previoExterno(array $t): bool
+    {
+        $p = $t['datos']['previo'] ?? [];
+        if (($p['ruta'] ?? '') === 'externo') {
+            return true;
+        }
+        return empty($p['miembros']) && empty($p['ruta']) && trim((string) ($t['datos']['interesado']['fecha_previo'] ?? '')) !== '';
+    }
+
+    /** @return string[] campos del interesado que faltan para la solicitud de evaluación previa */
+    public static function faltantesDatosPrevio(array $t): array
+    {
+        $i = $t['datos']['interesado'] ?? [];
+        $faltan = [];
+        foreach (Catalogo::OBLIGATORIOS_PREVIO as $k => $etiqueta) {
+            if (trim((string) ($i[$k] ?? '')) === '') {
+                $faltan[] = $etiqueta;
+            }
+        }
+        return $faltan;
+    }
+
+    /** @return string[] lo que falta en la propuesta del previo (fecha, hora, modalidad, modelo y de 3 a 7 sinodales con correo) */
+    public static function faltantesPrevio(array $t): array
+    {
+        $p = $t['datos']['previo'] ?? [];
+        $faltan = [];
+        $n = 0;
+        foreach (array_slice(array_values($p['miembros'] ?? []), 0, Catalogo::PREVIO_MAX_SINODALES) as $k => $m) {
+            if (trim((string) ($m['nombre'] ?? '')) === '') {
+                continue;
+            }
+            $n++;
+            if (trim((string) ($m['tipo'] ?? '')) === '') {
+                $faltan[] = 'tipo del integrante ' . ($k + 1);
+            }
+            if (!filter_var((string) ($m['correo'] ?? ''), FILTER_VALIDATE_EMAIL)) {
+                $faltan[] = 'correo del integrante ' . ($k + 1);
+            }
+        }
+        if ($n < Catalogo::PREVIO_MIN_SINODALES) {
+            $faltan[] = 'al menos ' . Catalogo::PREVIO_MIN_SINODALES . ' integrantes del sínodo';
+        }
+        foreach (['fecha' => 'fecha', 'hora' => 'hora', 'modalidad' => 'modalidad', 'modelo' => 'modelo de tesis'] as $k => $e) {
+            if (trim((string) ($p[$k] ?? '')) === '') {
+                $faltan[] = $e;
+            }
+        }
+        if (($p['modalidad'] ?? '') === 'en_linea' && trim((string) ($p['plataforma'] ?? '')) === '') {
+            $faltan[] = 'plataforma del examen en línea';
+        }
+        return $faltan;
+    }
+
+    /** Sinodales del previo con nombre, en su posición original (0…6). @return array<int,array> */
+    public static function sinodalesPrevio(array $t): array
+    {
+        $r = [];
+        foreach (array_slice(array_values($t['datos']['previo']['miembros'] ?? []), 0, Catalogo::PREVIO_MAX_SINODALES) as $k => $m) {
+            if (trim((string) ($m['nombre'] ?? '')) !== '') {
+                $r[$k] = $m;
+            }
+        }
+        return $r;
+    }
+
+    /** Integrantes que contestaron «No» en el visto bueno del previo. */
+    public static function respuestasNoPrevio(array $firmas): array
+    {
+        return Services\Firmas::respuestasNo($firmas, 'vb_previo');
+    }
+
+    /**
+     * Estado del examen previo dentro de la plataforma.
+     * @return array<string,mixed>
+     */
+    public static function evaluarPrevio(array $t, array $docs, array $hitos, array $firmas): array
+    {
+        $p = $t['datos']['previo'] ?? [];
+        $externo = self::previoExterno($t);
+        $enLinea = ($p['modalidad'] ?? '') === 'en_linea' || (($hitos['programacion_previo']['datos']['modalidad'] ?? '') === 'en_linea');
+        $reqs = [];
+        $listos = $total = 0;
+        $porSubir = $devueltos = [];
+        $enRevision = 0;
+        $recepcion = '';
+        foreach (Catalogo::requisitosPrevio() as $clave => $r) {
+            if (($r['aplica'] === 'articulo' && ($p['modelo'] ?? '') !== 'articulo') || ($r['aplica'] === 'en_linea' && (!$enLinea || !isset($hitos['programacion_previo'])))) {
+                continue;
+            }
+            $doc = $docs[$clave] ?? null;
+            $estado = $doc ? (string) $doc['estado'] : 'pendiente';
+            $listo = $estado === 'validado';
+            if ($r['aplica'] !== 'en_linea') {     // el reporte del previo en línea se entrega después del examen
+                $total++;
+                $listos += $listo ? 1 : 0;
+                if ($listo) {
+                    $recepcion = max($recepcion, substr((string) ($doc['revisado_en'] ?? $doc['creado_en'] ?? ''), 0, 10));
+                }
+            }
+            if (!$listo) {
+                match ($estado) {
+                    'devuelto' => $devueltos[] = $clave,
+                    'subido' => $enRevision++,
+                    default => $porSubir[] = $clave,
+                };
+            }
+            $reqs[$clave] = $r + ['clave' => $clave, 'estado' => $estado, 'doc' => $doc, 'listo' => $listo];
+        }
+        $propuestaEnviada = isset($firmas['solicitud_previo'], $firmas['vb_previo']);
+        $firmasOk = $propuestaEnviada && $firmas['solicitud_previo']['completo'] && $firmas['vb_previo']['completo'];
+        if ($firmasOk) {
+            foreach (array_merge($firmas['solicitud_previo']['firmas'], $firmas['vb_previo']['firmas']) as $f) {
+                $recepcion = max($recepcion, substr((string) $f['firmada_en'], 0, 10));
+            }
+        }
+        $requisitosOk = $total > 0 && $listos === $total;
+        $completoRecepcion = $requisitosOk && $firmasOk && !self::faltantesDatosPrevio($t);
+        $fechaMinima = $completoRecepcion && $recepcion !== ''
+            ? \App\Modules\Titulacion\Services\Calendario::agregarHabiles(new \DateTimeImmutable($recepcion), Catalogo::PREVIO_DIAS_MINIMOS)->format('Y-m-d') : '';
+        $prog = $hitos['programacion_previo']['datos'] ?? null;
+        $invitacionesListas = isset($firmas['invitaciones_previo'], $firmas['acuse_previo']);
+        $invitacionesFirmadas = self::estadoFirma($firmas, 'invitaciones_previo') === 'firmado' && Services\Firmas::rolCompleto($firmas, 'acuse_previo', 'coordinacion');
+        $acusesOk = self::estadoFirma($firmas, 'acuse_previo') === 'firmado' || isset($hitos['acuse_previo_cierre']);
+        $reporteOk = !$enLinea || (($reqs['reporte_previo']['estado'] ?? '') === 'validado');
+        $hecho = isset($hitos['resultado_previo']) || $externo;
+        return [
+            'externo' => $externo, 'hecho' => $hecho, 'enLinea' => $enLinea, 'faltanDatos' => self::faltantesDatosPrevio($t),
+            'requisitos' => $reqs, 'listos' => $listos, 'total' => $total, 'porSubir' => $porSubir, 'devueltos' => $devueltos, 'enRevision' => $enRevision,
+            'requisitosOk' => $requisitosOk, 'faltanPropuesta' => self::faltantesPrevio($t), 'propuestaEnviada' => $propuestaEnviada,
+            'firmasOk' => $firmasOk, 'respuestasNo' => Services\Firmas::respuestasNo($firmas, 'vb_previo'), 'recepcion' => $completoRecepcion ? $recepcion : '',
+            'fechaMinima' => $fechaMinima, 'programado' => $prog !== null, 'prog' => $prog ?? [],
+            'invitacionesListas' => $invitacionesListas, 'invitacionesFirmadas' => $invitacionesFirmadas, 'acusesOk' => $acusesOk,
+            'reporteOk' => $reporteOk, 'resultado' => $hitos['resultado_previo']['datos'] ?? null,
+        ];
+    }
+
     public static function hayExternos(array $t): bool
     {
         foreach ($t['datos']['sinodo']['miembros'] ?? [] as $m) {
@@ -165,13 +308,16 @@ final class Flujo
         $respuestasNo = Services\Firmas::respuestasNo($firmas);
         $cotejoFirmado = self::estadoFirma($firmas, 'cotejo') === 'firmado';
 
+        $previo = self::evaluarPrevio($t, $docs, $hitos, $firmas);
         $hecho = [
+            0 => $previo['hecho'],
             1 => isset($hitos['cotejo']) && $cotejoFirmado,
             2 => isset($hitos['programacion']),
             3 => isset($hitos['programacion']) && (self::estadoFirma($firmas, 'acuse') === 'firmado' || isset($hitos['acuse_cierre'])),
             4 => isset($hitos['expediente']),
         ];
         $actual = 4;
+        // Mientras el previo no se presente, el trámite va en el momento 0 aunque ya haya avanzado requisitos del definitivo.
         foreach ($hecho as $n => $ok) {
             if (!$ok) {
                 $actual = $n;
@@ -188,7 +334,7 @@ final class Flujo
             'propuestaEnviada' => $propuestaEnviada, 'firmasM2' => $firmasM2, 'vigencias' => $vigencias, 'respuestasNo' => $respuestasNo,
             'avisosVigencia' => Services\Firmas::avisosVigencia($firmas, $fechaExamen), 'fechaExamen' => $fechaExamen,
             'hecho' => $hecho, 'actual' => $completo ? 5 : $actual, 'completo' => $completo,
-            'hitos' => $hitos, 'generados' => $generados, 'firmas' => $firmas, 'nivel' => $nivel, 'art53' => $art53,
+            'hitos' => $hitos, 'generados' => $generados, 'firmas' => $firmas, 'nivel' => $nivel, 'art53' => $art53, 'previo' => $previo,
             'invitacionesListas' => isset($firmas['invitaciones'], $firmas['acuse']),
             'invitacionesFirmadas' => self::estadoFirma($firmas, 'invitaciones') === 'firmado' && Services\Firmas::rolCompleto($firmas, 'acuse', 'coordinacion'),
             'aprobado' => in_array((string) ($hitos['resultado']['datos']['resultado'] ?? ''), ['unanimidad', 'mayoria'], true),
@@ -198,10 +344,10 @@ final class Flujo
         return $ev;
     }
 
-    /** Momento al que corresponde guardar en pos_tramites.momento (5 = concluido se guarda como 4). */
+    /** Momento al que corresponde guardar en pos_tramites.momento (0 = examen previo; 5 = concluido se guarda como 4). */
     public static function momentoGuardado(array $ev): int
     {
-        return min(4, (int) $ev['actual']);
+        return min(4, max(0, (int) $ev['actual']));
     }
 
     /**
@@ -226,6 +372,8 @@ final class Flujo
             return $p('¡Felicidades! Tu trámite concluyó', 'Apoyo a Grado integró tu expediente. Recuerda que tu director debe subir tu tesis al Repositorio Institucional.', 'nadie');
         }
         switch ($ev['actual']) {
+            case 0:
+                return self::pasoPrevio($t, $ev['previo'], $firmas, $p, $espera);
             case 1:
                 if ($ev['faltanDatos']) {
                     return $p('Captura tus datos', 'Empieza por tus datos, la fecha de tu examen previo y los datos de tu director (con su correo, para pedirle su firma en línea). Te faltan ' . count($ev['faltanDatos']) . ' campos.', 'tuyo', 'datos', 'Capturar mis datos');
@@ -268,14 +416,7 @@ final class Flujo
                 if (!$ev['propuestaEnviada']) {
                     return $p('Envía tu propuesta a firma', 'Tu propuesta está completa. Al enviarla, tu director recibe la solicitud y cada integrante el visto bueno, con un enlace personal para firmar en línea.', 'tuyo', 'sinodo', 'Revisar y enviar mi propuesta');
                 }
-                if ($ev['vigencias']) {
-                    $v = $ev['vigencias'][0];
-                    $f = null;
-                    foreach ($firmas['visto_bueno']['firmas'] ?? [] as $x) {
-                        $f = (int) $x['orden'] === $v['orden'] ? $x : $f;
-                    }
-                    return $p($ev['avisosVigencia'][0] ?? 'Una firma UAEMéx debe renovarse', 'Pide a ' . $v['nombre'] . ' que renueve su firma electrónica en ' . \App\Modules\Perfil\FirmaUaemex::URL . ' y actualice la fecha desde su enlace. Mientras tanto no se puede programar tu examen definitivo.', 'espera', 'firmas-m2', null, $f ? (int) $f['id'] : null);
-                }
+                // Una firma UAEMéx por vencer no detiene el paso: se muestra como alerta y, al programar, se avisa con urgencia.
                 if (!$ev['firmasM2']) {
                     $f = self::primeraPendiente($firmas, 'solicitud') ?? self::primeraPendiente($firmas, 'visto_bueno');
                     $faltan = array_map(static fn(array $x): string => $x['nombre'], array_filter(array_merge($firmas['solicitud']['firmas'] ?? [], $firmas['visto_bueno']['firmas'] ?? []), static fn(array $x): bool => $x['estado'] === 'pendiente'));
@@ -311,6 +452,62 @@ final class Flujo
                 }
                 return $p('Apoyo a Grado integra tu expediente', 'Emitirán las constancias de tu sínodo y el formato de integración de expediente; la Coordinación las firma en línea y aparecerán aquí. Te avisaremos al concluir.', 'personal', 'cierre');
         }
+    }
+
+    /** Siguiente paso mientras va en el examen previo. */
+    private static function pasoPrevio(array $t, array $pv, array $firmas, callable $p, callable $espera): array
+    {
+        $reqs = $pv['requisitos'];
+        if ($pv['faltanDatos']) {
+            return $p('Captura tus datos y los de tu director', 'Para la solicitud de evaluación previa se necesitan tu nombre, número de cuenta, programa, título y modalidad, y el nombre, grado y correo de tu director (le llega su enlace para firmar). Te faltan ' . count($pv['faltanDatos']) . ' campos. Si ya presentaste tu previo fuera de Traza FI, indícalo en «Examen previo».', 'tuyo', 'datos', 'Capturar mis datos');
+        }
+        if ($pv['devueltos']) {
+            $r = $reqs[$pv['devueltos'][0]];
+            return $p('Corrige: ' . $r['nombre'], 'Apoyo a Grado te devolvió este documento con una observación. Léela, corrígelo y vuelve a subirlo.', 'tuyo', 'prev-' . $r['clave'], 'Ver la observación');
+        }
+        if (!$pv['programado']) {
+            if ($pv['faltanPropuesta']) {
+                return $p('Propón la fecha y el sínodo de tu examen previo', 'Con tu director, captura la fecha, la hora, la modalidad, el modelo de tesis y a los integrantes del sínodo (Art. 65 del REA) con su correo. Debe quedar al menos a ' . Catalogo::PREVIO_DIAS_MINIMOS . ' días hábiles de la entrega total de requisitos (te sugerimos ' . Catalogo::PREVIO_DIAS_SUGERIDOS . ').', 'tuyo', 'previo-propuesta', 'Proponer fecha y sínodo');
+            }
+            if (!$pv['propuestaEnviada']) {
+                return $p('Envía tu propuesta del previo a firma', 'Al enviarla, tu director recibe el oficio de solicitud de evaluación previa y cada integrante del sínodo el visto bueno, con un enlace personal para firmar en línea.', 'tuyo', 'previo-propuesta', 'Revisar y enviar');
+            }
+            if ($pv['porSubir']) {
+                $r = $reqs[$pv['porSubir'][0]];
+                return $p('Sube los requisitos de tu examen previo', 'Te ' . (count($pv['porSubir']) === 1 ? 'falta 1 documento' : 'faltan ' . count($pv['porSubir']) . ' documentos') . '. El siguiente es «' . $r['nombre'] . '».', 'tuyo', 'prev-' . $r['clave'], 'Subir «' . $r['nombre'] . '»');
+            }
+            if (!$pv['firmasOk']) {
+                $f = self::primeraPendiente($firmas, 'solicitud_previo') ?? self::primeraPendiente($firmas, 'vb_previo');
+                $faltan = array_map(static fn(array $x): string => $x['nombre'], array_filter(array_merge($firmas['solicitud_previo']['firmas'] ?? [], $firmas['vb_previo']['firmas'] ?? []), static fn(array $x): bool => $x['estado'] === 'pendiente'));
+                return $p($f ? $espera($f) : 'Esperando firmas', 'Aún esperan firmar: ' . implode(', ', array_unique($faltan)) . '. Cada quien recibió su enlace por correo; puedes enviarle un recordatorio o corregir su correo.', 'espera', 'previo-firmas', null, $f ? (int) $f['id'] : null);
+            }
+            if ($pv['enRevision'] > 0) {
+                return $p('Apoyo a Grado revisa tus requisitos del previo', 'Ya subiste todo y firmaron tu director y tu sínodo. En cuanto validen tus documentos programarán tu examen previo.', 'personal', 'previo-requisitos');
+            }
+            if ($pv['respuestasNo']) {
+                return $p('Apoyo a Grado revisa tu propuesta del previo', $pv['respuestasNo'][0]['nombre'] . ' contestó «No» en el visto bueno. Apoyo a Grado decidirá si la programa o te la devuelve para ajustarla.', 'personal', 'previo-firmas');
+            }
+            return $p('Apoyo a Grado programa tu examen previo', 'Recibimos el total de tus requisitos' . ($pv['recepcion'] !== '' ? ' (' . self::fechaLarga($pv['recepcion']) . ')' : '') . '. Apoyo a Grado confirmará la fecha, la hora y el lugar o la plataforma.', 'personal', 'previo-programacion');
+        }
+        $prog = $pv['prog'];
+        $cuando = self::fechaLarga((string) ($prog['fecha'] ?? '')) . ' a las ' . ($prog['hora'] ?? '') . ' horas';
+        if (!$pv['invitacionesListas']) {
+            return $p('Apoyo a Grado prepara las invitaciones de tu previo', 'Tu examen previo quedó programado para el ' . $cuando . '. Apoyo a Grado emitirá los oficios de invitación y el acuse.', 'personal', 'previo-invitaciones');
+        }
+        if (!$pv['invitacionesFirmadas']) {
+            return $p('La Coordinación firma las invitaciones de tu previo', 'En cuanto la Coordinación de Estudios Avanzados las firme, cada integrante de tu sínodo recibirá la suya por correo para acusar de recibido en línea.', 'personal', 'previo-invitaciones');
+        }
+        if (!$pv['acusesOk']) {
+            $f = self::primeraPendiente($firmas, 'acuse_previo', 'sinodal');
+            return $p($f ? 'Esperando el acuse de recibido de ' . $f['nombre'] : 'Esperando acuses', 'Entrega a cada integrante tu tesis (o trabajo terminal); cada quien acusa de recibido en línea su invitación. Los acuses deben estar completos al menos ' . Catalogo::PREVIO_ACUSE_DIAS_ANTES . ' días antes del examen.', 'espera', 'previo-invitaciones', null, $f ? (int) $f['id'] : null);
+        }
+        if ($pv['enLinea'] && !$pv['reporteOk'] && ($prog['fecha'] ?? '9999') <= date('Y-m-d')) {
+            return $p('Entrega el reporte final del previo en línea', 'Tu director entrega el reporte final de observaciones firmado por el sínodo (a más tardar ' . Catalogo::PREVIO_REPORTE_DIAS . ' días hábiles después del examen) y la USB con la grabación. Sube aquí el reporte.', 'tuyo', 'prev-reporte_previo', 'Subir el reporte');
+        }
+        if (($prog['fecha'] ?? '9999') > date('Y-m-d')) {
+            return $p('Presenta tu examen previo', 'Tu examen previo es el ' . $cuando . ', ' . (($prog['modalidad'] ?? '') === 'en_linea' ? 'en línea (' . ($prog['plataforma'] ?? '') . ')' : 'en ' . ($prog['lugar'] ?? 'el lugar indicado')) . '. ¡Mucho éxito!', 'tuyo', 'previo-invitaciones');
+        }
+        return $p('Apoyo a Grado registra tu examen previo', 'Revisarán el Libro de Exámenes Previos e integrarán tu expediente. Después sigue tu examen definitivo.', 'personal', 'previo-resultado');
     }
 
     /** «viernes 2 de octubre de 2026» */

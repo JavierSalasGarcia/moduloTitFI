@@ -89,7 +89,8 @@ final class FirmaController extends PosgradoBase
         $hitos = PosgradoRepository::hitos((int) $t['id']);
         $i = $t['datos']['interesado'] ?? [];
         $respuestas = json_decode((string) ($f['respuestas'] ?? ''), true) ?: [];
-        $fechaExamen = Firmas::fechaExamen($t, $hitos);
+        $previo = Catalogo::esDePrevio((string) $f['documento']);
+        $fechaExamen = $previo ? Firmas::fechaPrevio($t, $hitos) : Firmas::fechaExamen($t, $hitos);
         $sesion = $this->esDeLaSesion($f) ? Auth::id() : null;
         $vigencia = $f['documento'] === 'visto_bueno' ? Firmas::vigenciaConocida($f, $sesion) : null;
         $this->vista('firma', [
@@ -109,7 +110,10 @@ final class FirmaController extends PosgradoBase
             'fechaExamen' => $fechaExamen,
             'requerida' => FirmaUaemex::fechaValida($fechaExamen) ? FirmaUaemex::masUnMes($fechaExamen) : '',
             'alcanza' => $f['documento'] !== 'visto_bueno' || Firmas::vigenciaAlcanza($respuestas['vigencia'] ?? null, $fechaExamen),
-            'conOficio' => $f['documento'] === 'acuse' && $f['rol'] === 'sinodal',
+            'conOficio' => in_array($f['documento'], ['acuse', 'acuse_previo'], true) && $f['rol'] === 'sinodal',
+            'previo' => $previo,
+            'enLinea' => $previo && (($hitos['programacion_previo']['datos']['modalidad'] ?? $t['datos']['previo']['modalidad'] ?? '') === 'en_linea'),
+            'plataforma' => $previo ? (string) ($hitos['programacion_previo']['datos']['plataforma'] ?? $t['datos']['previo']['plataforma'] ?? '') : '',
         ], $layout);
     }
 
@@ -145,8 +149,9 @@ final class FirmaController extends PosgradoBase
             redirigir($volver);
         }
         $respuestas = null;
-        if ($f['documento'] === 'visto_bueno') {
-            $respuestas = ['vigencia' => trim($this->post('vigencia'))];
+        if (in_array($f['documento'], ['visto_bueno', 'vb_previo'], true)) {
+            // El del previo no pide vigencia de la firma UAEMéx: el acta del previo se llena a mano en el Libro de Exámenes Previos.
+            $respuestas = $f['documento'] === 'visto_bueno' ? ['vigencia' => trim($this->post('vigencia'))] : [];
             foreach (array_keys(Catalogo::preguntasVistoBueno()) as $k) {
                 $respuestas[$k] = $this->post('r_' . $k);
             }
@@ -156,10 +161,10 @@ final class FirmaController extends PosgradoBase
             $f = Firmas::una((int) $f['id']) ?? $f;
             $t = PosgradoRepository::obtener((int) $f['tramite_id']);
             $fecha = $t ? Firmas::fechaExamen($t, PosgradoRepository::hitos((int) $t['id'])) : '';
-            if ($respuestas !== null && $fecha !== '' && !Firmas::vigenciaAlcanza($respuestas['vigencia'], $fecha)) {
-                flash('error', 'Registramos tu visto bueno, pero la vigencia de tu firma electrónica UAEMéx no alcanza: renuévala en https://fise.uaemex.mx/ y vuelve a este enlace para actualizar la fecha.');
+            if (isset($respuestas['vigencia']) && $fecha !== '' && !Firmas::vigenciaAlcanza($respuestas['vigencia'], $fecha)) {
+                flash('error', 'Registramos tu visto bueno, pero tu firma electrónica UAEMéx no alcanza a cubrir la fecha del examen: renuévala en https://fise.uaemex.mx/ y vuelve a este enlace para actualizar la fecha.');
             } else {
-                flash('exito', $f['documento'] === 'acuse' && $f['rol'] === 'sinodal' ? 'Acusaste de recibido tu invitación. ¡Gracias!' : 'Documento firmado. ¡Gracias!');
+                flash('exito', in_array($f['documento'], ['acuse', 'acuse_previo'], true) && $f['rol'] === 'sinodal' ? 'Acusaste de recibido tu invitación. ¡Gracias!' : 'Documento firmado. ¡Gracias!');
             }
         } catch (RuntimeException $e) {
             flash('error', $e->getMessage());
@@ -325,7 +330,7 @@ final class FirmaController extends PosgradoBase
         }
         $items = [];
         foreach (Firmas::deCorreos(PosgradoAccess::correosSesion()) as $f) {
-            $items[] = ['tipo' => 'Firma', 'texto' => ($f['documento'] === 'acuse' ? 'Acusar de recibido tu invitación al sínodo de ' : 'Firmar ' . (Catalogo::firmables()[$f['documento']]['que'] ?? 'un documento') . ' de ') . $f['alumno_nombre'],
+            $items[] = ['tipo' => 'Firma', 'texto' => (in_array($f['documento'], ['acuse', 'acuse_previo'], true) ? 'Acusar de recibido tu invitación al sínodo' . ($f['documento'] === 'acuse_previo' ? ' del examen previo' : '') . ' de ' : 'Firmar ' . (Catalogo::firmables()[$f['documento']]['que'] ?? 'un documento') . ' de ') . $f['alumno_nombre'],
                 'enlace' => 'posgrado/firma/mia/' . (int) $f['id'], 'fecha' => $f['enviada_en']];
         }
         if (PosgradoAccess::puedeFirmarCoordinacion() && ($n = count(Firmas::pendientesCoordinacion())) > 0) {
