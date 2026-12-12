@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Libros\Services;
 
+use App\Core\Cifrado;
 use App\Core\Database;
 
 /** Consultas de las listas de libros y sus donaciones. */
@@ -95,16 +96,36 @@ final class Libros
         return Database::una('SELECT t.*, ' . self::DONADOS . ' AS donados FROM lib_titulos t WHERE t.id = ?', [$id]);
     }
 
-    /** Donaciones vigentes de una persona (las que registró la Biblioteca). */
-    public static function deUsuario(int $usuarioId): array
+    /**
+     * Donaciones vigentes de una persona (las que registró la Biblioteca), con el programa para el que se hicieron.
+     * $nivel 'licenciatura' | 'posgrado' deja solo las de ese nivel: la donación de licenciatura no cuenta para el grado.
+     * @return array<int,array{fecha:string,titulo:string,autor:string,programa:string,siglas:string,nivel:string,cuenta:string,nombre:string}>
+     */
+    public static function deUsuario(int $usuarioId, ?string $nivel = null): array
     {
         if ($usuarioId <= 0) {
             return [];
         }
-        return Database::todas(
-            'SELECT d.fecha, t.titulo, t.autor FROM lib_donaciones d JOIN lib_titulos t ON t.id = d.titulo_id WHERE d.usuario_id = ? AND d.anulado_en IS NULL ORDER BY d.fecha DESC',
-            [$usuarioId]
+        $filas = Database::todas(
+            'SELECT d.id, d.fecha, d.cuenta, d.nombre, t.titulo, t.autor, p.nombre AS programa, p.siglas, p.nivel
+             FROM lib_donaciones d JOIN lib_titulos t ON t.id = d.titulo_id JOIN programas p ON p.id = COALESCE(d.programa_id, t.programa_id)
+             WHERE d.usuario_id = ? AND d.anulado_en IS NULL' . ($nivel !== null ? ' AND p.nivel = ?' : '') . ' ORDER BY d.fecha DESC, d.id DESC',
+            $nivel !== null ? [$usuarioId, $nivel] : [$usuarioId]
         );
+        return array_map([self::class, 'descifrar'], $filas);
+    }
+
+    /** Número de cuenta y nombre registrados por la Biblioteca, descifrados (vacío si no se pueden leer). */
+    public static function descifrar(array $d): array
+    {
+        foreach (['cuenta', 'nombre'] as $c) {
+            try {
+                $d[$c] = (string) (Cifrado::descifrar($d[$c] ?? null, 'lib_donaciones.' . $c) ?? '');
+            } catch (\Throwable) {
+                $d[$c] = '';
+            }
+        }
+        return $d;
     }
 
     /** Registro de donaciones para la Biblioteca (las anuladas se conservan a la vista). */
@@ -113,19 +134,24 @@ final class Libros
         $donde = ['1 = 1'];
         $p = [];
         if ($programaId > 0) {
-            $donde[] = 't.programa_id = ?';
+            $donde[] = 'COALESCE(d.programa_id, t.programa_id) = ?';
             $p[] = $programaId;
         }
         if ($tituloId > 0) {
             $donde[] = 't.id = ?';
             $p[] = $tituloId;
         }
-        return Database::todas(
-            'SELECT d.id, d.fecha, d.anulado_en, t.id AS titulo_id, t.titulo, pr.siglas, u.nombre, u.email, r.nombre AS registro
-             FROM lib_donaciones d JOIN lib_titulos t ON t.id = d.titulo_id JOIN programas pr ON pr.id = t.programa_id
+        $filas = Database::todas(
+            'SELECT d.id, d.fecha, d.anulado_en, d.cuenta, d.nombre AS nombre_registrado, t.id AS titulo_id, t.titulo, pr.siglas, pr.nombre AS programa, u.nombre, u.email, r.nombre AS registro
+             FROM lib_donaciones d JOIN lib_titulos t ON t.id = d.titulo_id JOIN programas pr ON pr.id = COALESCE(d.programa_id, t.programa_id)
              JOIN usuarios u ON u.id = d.usuario_id LEFT JOIN usuarios r ON r.id = d.registrado_por
              WHERE ' . implode(' AND ', $donde) . ' ORDER BY d.fecha DESC, d.id DESC LIMIT 1000',
             $p
         );
+        // «nombre» es el de la cuenta; el que anotó la Biblioteca va en «nombre_registrado».
+        return array_map(static function (array $d): array {
+            $x = self::descifrar(['cuenta' => $d['cuenta'], 'nombre' => $d['nombre_registrado']]);
+            return ['cuenta' => $x['cuenta'], 'nombre_registrado' => $x['nombre']] + $d;
+        }, $filas);
     }
 }

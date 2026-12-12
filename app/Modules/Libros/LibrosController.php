@@ -6,6 +6,7 @@ namespace App\Modules\Libros;
 use App\Core\Audit;
 use App\Core\Auth;
 use App\Core\BuscadorPersonas;
+use App\Core\Cifrado;
 use App\Core\Controller;
 use App\Core\Database;
 use App\Core\View;
@@ -56,6 +57,7 @@ final class LibrosController extends Controller
             'biblioteca' => $biblioteca,
             'edita' => $edita,
             'donaciones' => $biblioteca ? Libros::donaciones(0, (int) $libro['id']) : [],
+            'programas' => LibrosAccess::programas(),
         ]);
     }
 
@@ -115,12 +117,30 @@ final class LibrosController extends Controller
             flash('error', 'La fecha de la donación no es válida.');
             redirigir($volver);
         }
-        if (Database::valor('SELECT 1 FROM lib_donaciones WHERE titulo_id = ? AND usuario_id = ? AND anulado_en IS NULL', [$libro['id'], $persona])) {
-            flash('alerta', 'La donación de ese libro por esa persona ya estaba registrada.');
+        // Número de cuenta, nombre y programa de estudios para el que se hace la donación (la de licenciatura no cuenta para el grado).
+        $cuenta = preg_replace('/\D/', '', $this->post('cuenta')) ?? '';
+        if (strlen($cuenta) < 5 || strlen($cuenta) > 12) {
+            flash('error', 'Escribe el número de cuenta del estudiante (solo dígitos).');
             redirigir($volver);
         }
-        Database::ejecutar('INSERT INTO lib_donaciones (titulo_id, usuario_id, fecha, registrado_por) VALUES (?, ?, ?, ?)', [$libro['id'], $persona, $fecha, Auth::id()]);
-        Audit::record('libros::donacion', 'correcto', 'Libro #' . $libro['id'] . ' de la persona #' . $persona);
+        $nombre = mb_substr(trim(preg_replace('/\s+/u', ' ', $this->post('nombre')) ?? ''), 0, 200);
+        if ($nombre === '') {
+            $nombre = (string) Database::valor('SELECT nombre FROM usuarios WHERE id = ?', [$persona]);
+        }
+        $programa = (int) $this->post('programa', (string) $libro['programa_id']);
+        if (!isset(LibrosAccess::programas()[$programa])) {
+            flash('error', 'Elige el programa de estudios para el que se hace la donación.');
+            redirigir($volver);
+        }
+        if (Database::valor('SELECT 1 FROM lib_donaciones WHERE titulo_id = ? AND usuario_id = ? AND COALESCE(programa_id, 0) = ? AND anulado_en IS NULL', [$libro['id'], $persona, $programa])) {
+            flash('alerta', 'La donación de ese libro por esa persona para ese programa ya estaba registrada.');
+            redirigir($volver);
+        }
+        Database::ejecutar(
+            'INSERT INTO lib_donaciones (titulo_id, usuario_id, programa_id, cuenta, nombre, fecha, registrado_por) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [$libro['id'], $persona, $programa, Cifrado::cifrar($cuenta, 'lib_donaciones.cuenta'), Cifrado::cifrar($nombre, 'lib_donaciones.nombre'), $fecha, Auth::id()]
+        );
+        Audit::record('libros::donacion', 'correcto', 'Libro #' . $libro['id'] . ' de la persona #' . $persona . ' para el programa #' . $programa);
         flash('success', 'Donación registrada. Entrega a la persona el documento de la Biblioteca para que lo suba a su trámite.');
         redirigir($volver);
     }

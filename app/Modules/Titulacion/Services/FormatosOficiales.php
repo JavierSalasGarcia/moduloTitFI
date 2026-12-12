@@ -450,7 +450,8 @@ final class FormatosOficiales
         $pdf = Hoja::nueva($x['folio'], true, 'v082025');
         $pdf->titulo('Solicitud para coasesorar trabajo escrito de evaluación profesional');
         $pdf->lugarFecha();
-        $pdf->destinatario([$s['nombre'], $s['secretario'] . ' DEL H. CONSEJO ACADÉMICO', 'DE LA FACULTAD DE INGENIERÍA DE LA UAEM']);
+        // Se somete al aval de los H.H. Consejos Académico y de Gobierno (después de aprobado el protocolo y antes del examen previo).
+        $pdf->destinatario([$s['nombre'], $s['secretario'] . ' DE LOS H.H. CONSEJOS ACADÉMICO Y DE GOBIERNO', 'DE LA FACULTAD DE INGENIERÍA DE LA UAEM']);
         $pdf->campo('Quien suscribe,', $x['asesor']);
         $pdf->Write(5.2, Hoja::l1(' asesor del tema '));
         $pdf->SetFont('Helvetica', 'BU', 10);
@@ -461,8 +462,9 @@ final class FormatosOficiales
         $pdf->casillas(['tesis' => 'Tesis', 'articulo' => 'Artículo especializado para publicar en revista indizada', 'residencia' => 'Reporte de residencia de investigación'], $x['modalidad']);
         $pdf->texto('que desarrolla el pasante ' . $x['nombre'] . ', con número de cuenta ' . $x['cuenta'] . ', de la', '', 10);
         $pdf->licenciatura($x['carrera'], $x['sistema'], 'Licenciatura de Ingeniería:');
-        $coasesor = (string) ($c['coasesor'] ?? $x['coasesor']);
-        $pdf->texto('mediante el presente, solicita a usted la autorización para que el Prof. ' . ($coasesor ?: '________________') . ', participe como coasesor en el tema en mención, en el entendido de que, de ser aprobada, el coasesor no formará parte del jurado en la revisión del trabajo escrito, ni en la evaluación profesional.', '', 9.5);
+        // Sin nombre capturado en la solicitud, el coasesor registrado en el protocolo.
+        $coasesor = trim((string) ($c['coasesor'] ?? '')) !== '' ? trim((string) $c['coasesor']) : (string) $x['coasesor'];
+        $pdf->texto('mediante el presente, solicita a usted la autorización para que ' . ($coasesor ?: 'el Prof. ________________') . ', participe como coasesor en el tema en mención, en el entendido de que, de ser aprobada, el coasesor no formará parte del jurado en la revisión del trabajo escrito, ni en la evaluación profesional.', '', 9.5);
         $pdf->recuadro('Las razones por las que se requiere la coasesoría, son las siguientes:', (string) ($c['razones'] ?? ''), 18);
         $bloques = [
             ['rol' => 'asesor', 'arriba' => 'ATENTAMENTE', 'nombre' => $x['asesor'] ?: ' ', 'cargo' => ['NOMBRE Y FIRMA DEL ASESOR']],

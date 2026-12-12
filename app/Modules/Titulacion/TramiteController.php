@@ -444,10 +444,10 @@ final class TramiteController extends TitulacionBase
         [$flujo, $docs] = $this->evaluar($t);
         $etapa = $this->actual($flujo, $etapaClave, (int) $t['id']);
         $def = Catalogo::documentoDeEtapa($etapa, $docClave);
-        if ($def === null || $def['origen'] !== 'alumno' || empty($def['generado']) || empty($def['formato'])) {
+        if ($def === null || $def['origen'] !== 'alumno' || empty($def['generado']) || empty($def['formato']) || !isset($etapa['docs_estado'][$docClave])) {
             $this->noEncontrado();
         }
-        if (!$etapa['propia_ok']) {
+        if (!$etapa['propia_ok'] && empty($def['sin_confirmar'])) {
             flash('error', 'Completa primero los datos de esta etapa.');
             redirigir($volver);
         }
@@ -490,6 +490,30 @@ final class TramiteController extends TitulacionBase
             Audit::record('titulacion::voto', 'correcto', 'Trámite ' . $t['id']);
             $this->sincronizar((int) $t['id']);
             flash('exito', 'Se generó el voto aprobatorio y se pidió por correo la firma de tu asesor y tus revisores.');
+            redirigir($volver);
+        }
+        if ($docClave === 'solicitud_coasesoria') {
+            // La firman el asesor (solicita) y el coasesor propuesto (Vo. Bo.), cada uno desde su correo; luego la valida Titulación.
+            try {
+                [$ruta, $cajas] = DocumentosGenerados::generarParaFirmas($t, 'coasesoria');
+            } catch (Throwable $e) {
+                if (!$e instanceof \RuntimeException) {
+                    error_log('Titulación: no se pudo generar la solicitud de coasesoría: ' . $e->getMessage());
+                }
+                flash('error', $e instanceof \RuntimeException ? $e->getMessage() . ' (en «Solicitudes y formatos adicionales»: Solicitud para coasesorar el trabajo escrito).' : 'No se pudo generar el documento. Intenta de nuevo.');
+                redirigir($volver);
+            }
+            $docId = TitulacionRepository::registrarDocumento((int) $t['id'], $etapaClave, $docClave, 'alumno', 'en_revision', $ruta, 'coasesoria_' . $t['folio'] . '.pdf', Auth::id());
+            DocumentosGenerados::guardarCajas($docId, $cajas);
+            $firmantes = [];
+            foreach (FirmasExternas::asesores($t) as $f) {
+                $firmantes[] = $f + ['caja' => $cajas[$f['rol']] ?? null];
+            }
+            FirmasExternas::solicitar($t, $docId, $firmantes);
+            TitulacionRepository::evento((int) $t['id'], Auth::id(), 'documento', 'Se generó la solicitud de aval de coasesoría para los H.H. Consejos y se pidió la firma del asesor y del coasesor.');
+            Audit::record('titulacion::coasesoria', 'correcto', 'Trámite ' . $t['id']);
+            $this->sincronizar((int) $t['id']);
+            flash('exito', 'Solicitud de coasesoría generada. Tu asesor y tu coasesor recibieron un correo para firmarla; después Titulación la valida y la ingresa a los H.H. Consejos.');
             redirigir($volver);
         }
         try {

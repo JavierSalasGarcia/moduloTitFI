@@ -118,6 +118,9 @@ $resumenEtapa = static function (array $x, int $i) use ($nEtapas, $frase, $urlEt
   </div>
 </div>
 
+<?php $etapasCoasesoria = $etapasLista; $esDuenoCoasesoria = (bool) $esDueno; $enlaceCoasesoria = $urlEtapa('desarrollo', '#doc-solicitud_coasesoria');
+include __DIR__ . '/_aviso_coasesoria.php'; ?>
+
 <?php if ($rolAsesoria): ?>
 <div class="tit-ok" role="note" style="margin-bottom:14px">Ves este expediente como <?= $rolAsesoria === 'coasesor' ? 'coasesor(a)' : 'asesor(a)' ?>. Puedes llenar los datos y subir los PDF de la etapa en curso; firmar, confirmar y enviar le corresponde a tu asesorado. Lo que hagas queda en su bitácora con tu nombre. La revisión del protocolo es doble ciego: no verás quiénes lo revisan.</div>
 <?php endif; ?>
@@ -156,12 +159,16 @@ $resumenEtapa = static function (array $x, int $i) use ($nEtapas, $frase, $urlEt
 <?php endif; ?>
 
 <?php
-// Donación de libros: desde que se abre el expediente se recomienda comprar con anticipación (no siempre hay existencia y los
-// de importación tardan). Deja de mostrarse cuando Titulación valida el documento de la Biblioteca.
+// Donación de libros: el registro de la Biblioteca (solo las donaciones para licenciatura) lo ven el alumno, su asesor y
+// coasesor. Sin registro, desde que se abre el expediente se recomienda comprar con anticipación, hasta que Titulación
+// valida el documento de la Biblioteca.
 $donacionValidada = (bool) array_filter($etapasLista, static fn(array $x): bool => ($x['docs_estado']['contra_recibo_donacion']['estado'] ?? '') === 'aprobado');
-if ($t['estado'] === 'abierto' && !$donacionValidada) {
+if ($t['estado'] === 'abierto') {
     $programaLibros = \App\Modules\Libros\LibrosAccess::programaDeCarrera((string) ($t['datos']['datos']['carrera'] ?? ''));
     $donante = (int) $t['alumno_id'];
+    $nivelLibros = 'licenciatura';
+    $consejoLibros = !$donacionValidada;
+    $esDuenoLibros = (bool) $esDueno;
     include dirname(__DIR__, 2) . '/Libros/views/_aviso_tramite.php';
 }
 ?>
@@ -299,13 +306,13 @@ if ($t['estado'] === 'abierto' && !$donacionValidada) {
             <?php elseif (($d['validacion'] ?? '') === 'comision' && $protocoloEnRevision): ?>
               <p class="nota">Tu protocolo está con el comité de revisión; recibirás el resultado en tus Notificaciones y por correo.</p>
               <?php if ($editable): ?><form method="post" action="<?= url($base . '/estatus') ?>"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><button class="btn btn-mini" type="submit">Pedir informe de estatus del protocolo (firmado)</button></form><?php endif; ?>
-            <?php elseif (!empty($d['generado']) && $editable && $etapa['propia_ok'] && !in_array($est, ['aprobado', 'en_revision'], true)): ?>
+            <?php elseif (!empty($d['generado']) && $editable && ($etapa['propia_ok'] || !empty($d['sin_confirmar'])) && !in_array($est, ['aprobado', 'en_revision'], true)): ?>
               <?php if (isset($formatos[$d['formato']]) && $formatos[$d['formato']]['impedimento']): ?>
                 <p class="nota" style="color:var(--alerta)"><?= e($formatos[$d['formato']]['impedimento']) ?></p>
               <?php else: ?>
                 <form method="post" action="<?= url($base . '/generar/' . $etapa['clave'] . '/' . $dc) ?>">
                   <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
-                  <button class="btn btn-mini btn-primario" type="submit"><?= $dc === 'protocolo_firmado' ? ($est === 'rechazado' ? 'Firmar la versión corregida y enviarla a mi asesor' : 'Firmar y enviar a mi asesor') : ($dc === 'voto_aprobatorio' ? 'Generar el voto y pedir las firmas' : 'Firmar electrónicamente y enviar') ?></button>
+                  <button class="btn btn-mini btn-primario" type="submit"><?= $dc === 'protocolo_firmado' ? ($est === 'rechazado' ? 'Firmar la versión corregida y enviarla a mi asesor' : 'Firmar y enviar a mi asesor') : ($dc === 'voto_aprobatorio' ? 'Generar el voto y pedir las firmas' : ($dc === 'solicitud_coasesoria' ? 'Generar y pedir la firma de mi asesor y coasesor' : 'Firmar electrónicamente y enviar')) ?></button>
                 </form>
               <?php endif; ?>
               <?php if ($d['condicion'] && $est !== 'no_aplica' && empty($d['oficio'])): ?>

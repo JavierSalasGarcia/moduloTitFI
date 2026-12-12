@@ -200,7 +200,7 @@ final class Catalogo
             'cambio_asesor' => $f('Solicitud de cambio de asesor', 'el pasante, el asesor actual y el propuesto'),
             'baja' => $f('Solicitud de baja de tema y/o sustentante, o cambio de sustentante', 'el pasante, el asesor y, en su caso, el sustentante propuesto'),
             'cambios' => $f('Solicitud de cambios al protocolo aprobado', 'el pasante y el asesor (Vo. Bo.)'),
-            'coasesoria' => $f('Solicitud para coasesorar el trabajo escrito', 'el asesor y el coasesor propuesto. Debe someterse a los H.H. Consejos Académico y de Gobierno antes del examen previo'),
+            'coasesoria' => $f('Solicitud para coasesorar el trabajo escrito', 'el asesor y el coasesor propuesto. Se ingresa a los H.H. Consejos Académico y de Gobierno después de aprobado el protocolo y antes de solicitar la fecha del examen previo'),
             'carta_presentacion' => $f('Carta de presentación (solo instituciones incorporadas)', 'la escuela incorporada'),
             'autoriz_eval' => $f('Solicitud de autorización de evaluación profesional (solo instituciones incorporadas)', 'el pasante y el área de titulación de la escuela'),
             'revision_protocolo' => $f('Revisión de protocolo (dictamen del comité)', 'cada revisor; el dictamen, el responsable del comité', ['interno' => true]),
@@ -227,7 +227,7 @@ final class Catalogo
             'cambio_asesor' => [$txt('propuesto', 'Grado y nombre del asesor propuesto'), $area('motivos', 'Motivos del cambio')],
             'baja' => [['k' => 'tipo', 'label' => 'Solicitud', 'tipo' => 'select', 'opciones' => ['baja_tema' => 'Baja de tema', 'baja_sustentante' => 'Baja de sustentante', 'cambio_sustentante' => 'Cambio de sustentante'], 'req' => true], $txt('sustentante', 'Sustentante propuesto (nombre y número de cuenta)', false), $area('motivos', 'Motivos')],
             'cambios' => [$area('actual', 'Situación actual'), $area('propuestos', 'Cambios propuestos'), $area('motivos', 'Motivos del cambio')],
-            'coasesoria' => [$txt('coasesor', 'Grado y nombre del coasesor propuesto'), $area('razones', 'Razones por las que se requiere la coasesoría')],
+            'coasesoria' => [$txt('coasesor', 'Grado y nombre del coasesor propuesto (vacío: el registrado en tu protocolo)', false), $area('razones', 'Justificación: razones por las que se requiere la coasesoría')],
             'carta_presentacion' => [],
             'carta_ri' => [$txt('coautor', 'Coautor (solo si son dos tesistas)', false), $txt('coautor_cuenta', 'Número de cuenta del coautor', false)],
             'carta_excepcion_ri' => [$txt('medio', 'Publicación o medio donde está en dictaminación o embargo'), $txt('folio_medio', 'Número de folio (si lo hay)', false), ['k' => 'fecha_libre', 'label' => 'Fecha en que termina el embargo', 'tipo' => 'fecha', 'req' => true], $txt('coautor', 'Coautor (solo si son dos tesistas)', false), $txt('coautor_cuenta', 'Número de cuenta del coautor', false)],
@@ -275,7 +275,7 @@ final class Catalogo
             ['k' => 'asesor_correo', 'label' => 'Asesor: correo electrónico', 'tipo' => 'email', 'max' => 120, 'req' => true, 'prof_correo' => 'asesor'],
             ['k' => 'asesor_grado', 'label' => 'Asesor: grado (Dr., Mtra., Ing.…)', 'tipo' => 'texto', 'max' => 30, 'req' => true, 'prof_grado' => 'asesor'],
             ['k' => 'asesor_genero', 'label' => 'Asesor: género', 'tipo' => 'select', 'opciones' => ['masculino' => 'Masculino', 'femenino' => 'Femenino'], 'req' => true, 'prof_genero' => 'asesor'],
-            ['k' => 'coasesor', 'h' => 'Coasesor', 'label' => 'Coasesor (opcional): nombre', 'tipo' => 'texto', 'max' => 160, 'req' => false, 'vacio' => 'No aplica', 'prof' => 'coasesor', 'ayuda' => 'Recordatorio: el formato para autorizar a un coasesor se somete a los H.H. Consejos Académico y de Gobierno antes del examen previo.'],
+            ['k' => 'coasesor', 'h' => 'Coasesor', 'label' => 'Coasesor (opcional): nombre', 'tipo' => 'texto', 'max' => 160, 'req' => false, 'vacio' => 'No aplica', 'prof' => 'coasesor', 'ayuda' => 'Si registras coasesor, después de aprobado tu protocolo y antes de solicitar la fecha de tu examen previo debes ingresar la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno (la plataforma te la pide en «Desarrollo del trabajo escrito»).'],
             ['k' => 'coasesor_correo', 'label' => 'Coasesor: correo electrónico', 'tipo' => 'email', 'max' => 120, 'req' => false, 'prof_correo' => 'coasesor'],
             ['k' => 'coasesor_grado', 'label' => 'Coasesor: grado', 'tipo' => 'texto', 'max' => 30, 'req' => false, 'prof_grado' => 'coasesor'],
             ['k' => 'coasesor_genero', 'label' => 'Coasesor: género', 'tipo' => 'select', 'opciones' => ['masculino' => 'Masculino', 'femenino' => 'Femenino'], 'req' => false, 'prof_genero' => 'coasesor'],
@@ -569,7 +569,7 @@ final class Catalogo
 
         $etapas[] = [
             'clave' => 'protocolo', 'titulo' => 'Protocolo y aprobación del tema', 'tipo' => 'captura',
-            'descripcion' => 'Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo. La revisión es de doble ciego: tus revisores no verán tu nombre ni el de tu asesoría (la copia que reciben omite esos datos) y tú no sabrás quiénes te revisaron: sus observaciones llegan como «Revisor 1, 2…». No escribas tu nombre ni el de tu asesoría dentro del texto: los campos que los piden se omiten solos de la copia que reciben los revisores. Cuando el comité lo apruebe, la plataforma le agrega su portada con los nombres y firmas y te lo entrega, junto con tu asesoría, como protocolo registrado. Recordatorio: si tu trabajo tendrá coasesor, el formato para autorizarlo debe someterse a los H.H. Consejos Académico y de Gobierno antes del examen previo.',
+            'descripcion' => 'Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo. La revisión es de doble ciego: tus revisores no verán tu nombre ni el de tu asesoría (la copia que reciben omite esos datos) y tú no sabrás quiénes te revisaron: sus observaciones llegan como «Revisor 1, 2…». No escribas tu nombre ni el de tu asesoría dentro del texto: los campos que los piden se omiten solos de la copia que reciben los revisores. Cuando el comité lo apruebe, la plataforma le agrega su portada con los nombres y firmas y te lo entrega, junto con tu asesoría, como protocolo registrado. Si tu trabajo tendrá coasesor: después de aprobado el protocolo y antes de solicitar la fecha de tu examen previo deberás ingresar la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno; la plataforma te la pide en la etapa siguiente.',
             'campos' => $proto['campos'] ?? [],
             'formatos' => ['protocolo'],
             'documentos' => [
@@ -592,11 +592,18 @@ final class Catalogo
             'clave' => 'desarrollo', 'titulo' => 'Desarrollo del trabajo escrito', 'tipo' => 'confirmacion',
             'descripcion' => 'Tienes exclusividad sobre el tema durante dos años a partir de la aprobación; puedes renovarla con una prórroga hasta por un año, que incluye la sustentación (Art. 86, REP). Desarróllalo con tu asesor; cuando cuente con su visto bueno, confirma aquí para continuar.',
             'confirmar' => 'Concluí el trabajo escrito y mi asesor lo avala para revisión',
+            // Con coasesor: la solicitud de aval a los H.H. Consejos Académico y de Gobierno se ingresa después de aprobado el
+            // protocolo y antes de solicitar la fecha del examen previo (la etapa siguiente). Se puede firmar sin confirmar antes.
+            'documentos' => [
+                ['solo_si' => 'coasesor', 'sin_confirmar' => true] + self::doc('solicitud_coasesoria', 'Solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno',
+                    'Tu trabajo tiene coasesor: los H.H. Consejos deben avalar que participe. Captura la justificación en «Solicitudes y formatos adicionales» (Solicitud para coasesorar el trabajo escrito); el oficio lleva tus datos, los de tu asesor y la modalidad. Al enviarlo, tu asesor y tu coasesor lo firman desde su correo y Titulación lo ingresa a los Consejos. Debe hacerse después de aprobado tu protocolo y antes de solicitar la fecha de tu examen previo.',
+                    null, 'coasesoria'),
+            ],
         ];
 
         $etapas[] = [
             'clave' => 'revision', 'titulo' => 'Solicitud de revisión del trabajo escrito (examen previo)', 'tipo' => 'captura',
-            'descripcion' => 'Si tu trabajo tiene coasesor, recuerda que el formato para autorizarlo debe haberse sometido a los H.H. Consejos Académico y de Gobierno antes del examen previo. Llena la solicitud de revisión del trabajo escrito y sube los documentos probatorios: el reporte de similitud de iThenticate (máximo ' . $limite . ' %) y tu trabajo en PDF. Después elige la fecha y hora de tu examen previo y propone a tu sínodo; tu solicitud llega al Coordinador de Docencia de tu licenciatura.',
+            'descripcion' => 'Si tu trabajo tiene coasesor, la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno debe estar validada (etapa anterior) antes de solicitar la fecha de tu examen previo. Llena la solicitud de revisión del trabajo escrito y sube los documentos probatorios: el reporte de similitud de iThenticate (máximo ' . $limite . ' %) y tu trabajo en PDF. Después elige la fecha y hora de tu examen previo y propone a tu sínodo; tu solicitud llega al Coordinador de Docencia de tu licenciatura.',
             'campos' => [
                 ['k' => 'titulo', 'label' => 'Título del trabajo escrito', 'tipo' => 'area', 'filas' => 3, 'max' => 400, 'req' => true],
             ],

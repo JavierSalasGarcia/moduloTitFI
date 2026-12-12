@@ -64,6 +64,13 @@ final class Flujo
         return $f->modify('+' . $anios . ' years') < ($hoy ?? new \DateTimeImmutable('today'));
     }
 
+    /** ¿El protocolo registra un coasesor? */
+    public static function tieneCoasesor(array $tramite): bool
+    {
+        $co = trim((string) ($tramite['datos']['protocolo']['coasesor'] ?? ''));
+        return $co !== '' && mb_strtolower($co) !== 'no aplica';
+    }
+
     /** ¿Todos los campos obligatorios de la etapa están capturados y son válidos? */
     public static function capturaCompleta(array $etapa, array $datos): bool
     {
@@ -97,6 +104,10 @@ final class Flujo
             $vencido = self::protocoloVencido($hitos);
             foreach ($e['documentos'] ?? [] as $d) {
                 if (($d['solo_si'] ?? '') === 'protocolo_vencido' && !$vencido) {
+                    continue;
+                }
+                // La solicitud de coasesoría solo aplica si hay coasesor y aún no se fija la fecha del examen previo.
+                if (($d['solo_si'] ?? '') === 'coasesor' && (!self::tieneCoasesor($tramite) || isset($hitos['revision']))) {
                     continue;
                 }
                 $fila = $docs[$clave . '|' . $d['clave']] ?? null;
@@ -171,6 +182,9 @@ final class Flujo
     /** Qué sigue en la etapa actual, y de quién es el turno. */
     private static function paso(array $e): array
     {
+        if (!$e['propia_ok'] && $e['tipo'] === 'confirmacion' && isset($e['docs_estado']['solicitud_coasesoria']) && !$e['docs_estado']['solicitud_coasesoria']['ok']) {
+            return ['turno' => 'alumno', 'texto' => 'Tu trabajo tiene coasesor: envía la solicitud de aval de coasesoría a los H.H. Consejos (antes de solicitar la fecha de tu examen previo) y confirma cuando tu trabajo esté listo.'];
+        }
         if (!$e['propia_ok']) {
             return $e['tipo'] === 'confirmacion'
                 ? ['turno' => 'alumno', 'texto' => 'Confirma cuando tu trabajo esté listo.']

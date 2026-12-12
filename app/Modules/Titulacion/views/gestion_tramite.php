@@ -31,6 +31,9 @@ $chips = [
 <p class="tit-banner"><strong>Trámite en pausa</strong>El pasante lo dejó<?= !empty($t['abandonado_en']) ? ' el ' . e(fecha_corta((string) $t['abandonado_en'])) : '' ?>. No es un pendiente: se puede consultar, pero no modificar, y sus firmas pendientes están suspendidas. Si lo retoma, vuelve a tu bandeja donde se quedó.</p>
 <?php endif; ?>
 
+<?php $etapasCoasesoria = $flujo['etapas']; $esDuenoCoasesoria = false; $enlaceCoasesoria = '#etapa-desarrollo';
+include __DIR__ . '/_aviso_coasesoria.php'; ?>
+
 <div class="tit-dos">
 <div style="display:flex;flex-direction:column;gap:18px">
 
@@ -185,6 +188,9 @@ $chips = [
       <?= e($carreras[$p['carrera'] ?? '']['nombre'] ?? '—') ?> · <?= e($sistemas[$p['sistema'] ?? ''] ?? '—') ?><br>
       Ingreso <?= e((string) ($p['anio_ingreso'] ?? '—')) ?> · Egreso <?= e((string) ($p['anio_egreso'] ?? '—')) ?><br>
       <?= e((string) ($p['telefono'] ?? '')) ?><br><?= e((string) ($p['correo_inst'] ?? $t['alumno_email'])) ?><br><?= e((string) ($p['correo_pers'] ?? '')) ?></p>
+    <?php // Registro de la Biblioteca (donaciones para licenciatura), para cotejarlo con el comprobante que sube el pasante.
+    $programaLibros = 0; $donante = (int) $t['alumno_id']; $nivelLibros = 'licenciatura'; $consejoLibros = false; $esDuenoLibros = false;
+    include dirname(__DIR__, 2) . '/Libros/views/_aviso_tramite.php'; ?>
   </section>
 
   <section class="tarjeta">

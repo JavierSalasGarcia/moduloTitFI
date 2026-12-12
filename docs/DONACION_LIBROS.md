@@ -1,7 +1,7 @@
 # Donación de libros para título y grado (módulo `Libros`)
 
 Para obtener el título o el grado, cada egresado dona a la Biblioteca un ejemplar de la lista de su licenciatura o
-posgrado. Pantalla: `/titulacion/libros`. Tablas: `lib_titulos` y `lib_donaciones` (migración 083).
+posgrado. Pantalla: `/titulacion/libros`. Tablas: `lib_titulos` y `lib_donaciones` (migraciones 083 y 094).
 
 ## Quién hace qué
 
@@ -26,6 +26,16 @@ de la comunidad (avisos, eventos, directorio, tickets, etc.).
   bibliográfica y no se descuenta de los requeridos.
 - Un libro retirado deja de ofrecerse, pero conserva sus donaciones.
 - Las donaciones no se borran: se anulan, y queda quién y cuándo.
+- **Qué registra la Biblioteca** (migración 094): la cuenta de Traza FI del estudiante (buscador de personas), su
+  **número de cuenta**, su **nombre** (si se deja vacío, el de su cuenta) y el **programa de estudios para el que dona**
+  (`lib_donaciones.programa_id`; por omisión, el de la lista del libro). Número de cuenta y nombre se guardan cifrados con
+  `App\Core\Cifrado` (contextos `lib_donaciones.cuenta` y `lib_donaciones.nombre`). Una misma persona puede tener una
+  donación para su licenciatura y otra para su posgrado: **cada trámite cuenta solo las de su nivel**
+  (`Libros::deUsuario($id, 'licenciatura'|'posgrado')`); la de licenciatura no sirve para el grado.
+- **En el expediente**: el registro de la Biblioteca aparece en el trámite de licenciatura (lo ven el pasante, su asesor y
+  su coasesor) y en el de posgrado (el egresado, su director y su codirector), con libro, programa, fecha, nombre y número
+  de cuenta; también en las pantallas de validación de Titulación y de Apoyo a Grado, para cotejarlo con el comprobante
+  (`Libros/views/_aviso_tramite.php`).
 - La Biblioteca emite su comprobante **en otra plataforma que no se conecta con Traza FI**: lo entrega en papel y el
   egresado lo escanea y lo sube a su trámite. El requisito que detiene el trámite es ese documento
   (`contra_recibo_donacion` en licenciatura, `donacion_libro` en posgrado); registrar la donación aquí solo actualiza el

@@ -48,6 +48,16 @@ final class DocumentosGenerados
     }
 
     /**
+     * Genera un formato que no firma el pasante (p. ej. la solicitud de coasesoría, que firman asesor y coasesor) y lo guarda
+     * para pedir las firmas por correo. @return array{0:string,1:array} [ruta relativa del PDF, cajas de firma]
+     */
+    public static function generarParaFirmas(array $tramite, string $formato): array
+    {
+        [$bytes, , , $cajas] = Formatos::generar($formato, $tramite);
+        return [self::guardar($tramite, $formato, $bytes), $cajas];
+    }
+
+    /**
      * Genera el formato con los datos del trámite y lo firma electrónicamente a nombre del pasante.
      * @return array{0:string,1:array} [ruta relativa del PDF firmado, cajas de firma]
      */

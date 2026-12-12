@@ -12,18 +12,19 @@
   </div>
   <div class="tabla-contenedor">
     <table class="tabla">
-      <thead><tr><th>Fecha</th><th>Quién donó</th><th>Libro</th><th>Programa</th><th>Estado</th></tr></thead>
+      <thead><tr><th>Fecha</th><th>Quién donó</th><th>Número de cuenta</th><th>Libro</th><th>Programa</th><th>Estado</th></tr></thead>
       <tbody>
       <?php foreach ($donaciones as $d): ?>
         <tr>
           <td><?= e(fecha_corta($d['fecha'])) ?></td>
-          <td><?= e($d['nombre']) ?><br><span class="texto-secundario"><?= e($d['email']) ?></span></td>
+          <td><?= e($d['nombre_registrado'] !== '' ? $d['nombre_registrado'] : $d['nombre']) ?><br><span class="texto-secundario"><?= e($d['email']) ?></span></td>
+          <td><?= $d['cuenta'] !== '' ? e($d['cuenta']) : '—' ?></td>
           <td><a href="<?= url($base . '/' . (int) $d['titulo_id']) ?>"><?= e($d['titulo']) ?></a></td>
-          <td><?= e($d['siglas']) ?></td>
+          <td title="<?= e($d['programa']) ?>"><?= e($d['siglas']) ?></td>
           <td><?= $d['anulado_en'] ? 'Anulada' : 'Registrada' ?></td>
         </tr>
       <?php endforeach; ?>
-      <?php if (!$donaciones): ?><tr><td colspan="5">Todavía no hay donaciones registradas.</td></tr><?php endif; ?>
+      <?php if (!$donaciones): ?><tr><td colspan="6">Todavía no hay donaciones registradas.</td></tr><?php endif; ?>
       </tbody>
     </table>
   </div>

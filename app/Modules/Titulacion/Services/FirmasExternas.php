@@ -23,6 +23,7 @@ final class FirmasExternas
         'revision_firmada' => ['la solicitud de revisión del trabajo escrito', 'Vo. Bo. de la solicitud de revisión'],
         'sustentacion_firmada' => ['la solicitud de sustentación del trabajo escrito', 'Vo. Bo. de la solicitud de sustentación'],
         'voto_aprobatorio' => ['el voto aprobatorio del trabajo escrito', 'Firma del voto aprobatorio'],
+        'solicitud_coasesoria' => ['la solicitud de aval de coasesoría para los H.H. Consejos Académico y de Gobierno', 'Firma de la solicitud de coasesoría'],
     ];
 
     public static function queSeFirma(string $clave): array

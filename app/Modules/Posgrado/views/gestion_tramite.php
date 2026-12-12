@@ -193,6 +193,9 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
   <details class="pos-momento <?= $actual === 1 ? 'actual' : '' ?>" id="momento-1" <?= $actual === 1 ? 'open' : '' ?>>
     <summary>1. Requisitos y cotejo <small>· <?= $ev['hecho'][1] ? 'Cotejado' : (int) $ev['listos'] . ' de ' . (int) $ev['total'] . ' listos' . ($ev['enRevision'] ? ', ' . (int) $ev['enRevision'] . ' por validar' : '') ?></small></summary>
     <div class="pos-momento-cuerpo">
+      <?php // Registro de la Biblioteca (solo donaciones para posgrado), para cotejarlo con el comprobante que sube el egresado.
+      $programaLibros = 0; $donante = (int) $t['alumno_id']; $nivelLibros = 'posgrado'; $consejoLibros = false; $esDuenoLibros = false;
+      include dirname(__DIR__, 2) . '/Libros/views/_aviso_tramite.php'; ?>
       <details class="pos-grupo" <?= $ev['faltanDatos'] ? 'open' : '' ?>>
         <summary>Datos del interesado <span class="pos-cuenta"><?= $ev['faltanDatos'] ? 'Faltan: ' . e(implode(', ', array_slice($ev['faltanDatos'], 0, 4))) : 'Completos' ?></span></summary>
         <dl class="pos-dl">
