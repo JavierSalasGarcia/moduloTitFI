@@ -31,7 +31,7 @@
           <?php foreach ($tarjetas as $t): ?>
             <li>
               <a class="sec-tarjeta" href="<?= e(url($t['ruta'])) ?>">
-                <span class="sec-icono"><?= icono($grupo['icono'], 20) ?></span>
+                <?php if (empty($grupo['directo'])): ?><span class="sec-icono"><?= icono($grupo['icono'], 20) ?></span><?php endif; ?>
                 <span class="sec-titulo"><?= e($t['titulo']) ?>
                   <?php if ($t['contador'] > 0): ?><span class="nav-badge"><span aria-hidden="true"><?= $t['contador'] ?></span><span class="nav-sr"><?= $t['contador'] ?> por atender</span></span><?php endif; ?>
                 </span>
