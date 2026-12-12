@@ -84,34 +84,9 @@ final class EspaciosController extends Controller
             'programa_id' => $this->post('programa_id'), 'evento_id' => $this->post('evento_id'),
             'descripcion' => $this->post('descripcion'), 'responsable' => $responsable, 'responsable_email' => $email];
         try {
-            if ($this->post('repetir') === 'semanal' && EspaciosAccess::esAdmin()) {   // las series no tienen límite de anticipación
-                if (!isset(Agenda::TIPOS[$datos['tipo']])) {
-                    throw new RuntimeException('Elige el tipo de actividad.');
-                }
-                $dias = array_map('intval', (array) ($_POST['dias'] ?? []));
-                $hasta = $this->post('hasta');
-                if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $datos['inicio']) || !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $datos['fin']) || $datos['inicio'] >= $datos['fin']) {
-                    throw new RuntimeException('Revisa la hora de inicio y de término.');
-                }
-                if (mb_strlen(trim($datos['descripcion'])) < 3 || mb_strlen(trim($datos['responsable'])) < 3) {
-                    throw new RuntimeException('Describe el evento e indica a la persona responsable que lo solicitó.');
-                }
-                $fechas = array_values(array_filter(Agenda::fechasSerie($fecha, $hasta, $dias), static fn(string $f): bool => $f >= date('Y-m-d')));
-                $choques = Agenda::choques($espacioId, $fechas, $datos['inicio'], $datos['fin']);
-                if ($choques && $this->post('confirmar') !== '1') {
-                    // Antes de guardar se muestran las fechas en conflicto; quien reserva decide.
-                    $this->vista('confirmar', ['titulo' => 'Confirmar serie', 'espacio' => Agenda::espacio($espacioId), 'datos' => $datos,
-                        'dias' => $dias, 'hasta' => $hasta, 'fechas' => $fechas, 'choques' => $choques, 'volver' => $volver]);
-                    return;
-                }
-                $r = Agenda::reservarSerie($espacioId, $datos, $dias, $hasta, Auth::id());
-                Audit::record('espacios::serie', 'correcto', 'Serie ' . $r['serie'] . ': ' . $r['creadas'] . ' sesiones');
-                flash('exito', 'Serie registrada: ' . $r['creadas'] . ' sesiones.' . ($r['omitidas'] ? ' No se apartaron ' . count($r['omitidas']) . ' fechas por choque: ' . implode(', ', array_map(static fn(string $f): string => date('d/m', strtotime($f)), $r['omitidas'])) . '.' : ''));
-            } else {
-                $id = Agenda::reservar($espacioId, $datos, Auth::id());
-                Audit::record('espacios::registrar', 'correcto', 'Reserva ' . $id);
-                flash('exito', 'Ocupación registrada.');
-            }
+            $id = Agenda::reservar($espacioId, $datos, Auth::id());
+            Audit::record('espacios::registrar', 'correcto', 'Reserva ' . $id);
+            flash('exito', 'Ocupación registrada.');
         } catch (RuntimeException $e) {
             $this->avisarError($e);
         } catch (Throwable $e) {

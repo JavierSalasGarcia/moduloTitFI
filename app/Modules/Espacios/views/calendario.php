@@ -155,14 +155,6 @@ $opcionEvento = static fn(array $ev): string => date('d/m', strtotime((string) $
           <?php $campo = 'responsable'; $url = url('espacios/personas'); $seleccion = [$yo]; $id = 'esp-responsable'; $max = 1; $libre = true; $valor = 'id';
           $placeholder = 'Escribe el nombre o correo…'; $etiqueta = 'Persona responsable';
           include $selector; ?></div>
-        <?php if ($admin): ?>
-          <label>Periodicidad <select name="repetir"><option value="">Una sola vez</option><option value="semanal">Cada semana (solo administradores)</option></select></label>
-          <fieldset class="ancho" id="esp-serie" hidden style="border:1px solid #d6dbe1;border-radius:8px;padding:8px 12px">
-            <legend>Días de la semana</legend>
-            <?php foreach (Agenda::DIAS as $n => $nom): ?><label style="display:inline-flex;gap:4px;margin-right:12px;font-weight:400"><input type="checkbox" name="dias[]" value="<?= $n ?>"> <?= e($nom) ?></label><?php endforeach; ?>
-            <label style="display:block;margin-top:8px">Hasta (última fecha) <input type="date" name="hasta" min="<?= e($f) ?>"></label>
-          </fieldset>
-        <?php endif; ?>
       </div>
       <div class="acciones-formulario"><button class="btn btn-primario" type="submit">Reservar</button></div>
     </form>

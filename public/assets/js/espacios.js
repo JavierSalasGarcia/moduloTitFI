@@ -128,12 +128,6 @@
     const o = e.target.selectedOptions[0];
     if (o && o.dataset.titulo && !forma.elements.descripcion.value.trim()) forma.elements.descripcion.value = o.dataset.titulo;
   });
-  const repetir = forma.elements.repetir;
-  if (repetir) {
-    const serie = document.getElementById('esp-serie');
-    const verSerie = () => { const s = repetir.value === 'semanal'; serie.hidden = !s; serie.querySelector('[name=hasta]').required = s; };
-    repetir.addEventListener('change', verSerie); verSerie();
-  }
   forma.addEventListener('submit', (e) => {
     if (forma.elements.fin.value <= forma.elements.inicio.value) { e.preventDefault(); alert('La hora de término debe ser posterior a la de inicio.'); }
   });

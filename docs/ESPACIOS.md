@@ -6,7 +6,7 @@ Una sola pantalla: selector del lugar, calendario del mes, horas del día (07:00
 
 - **Toda persona con cuenta** (alumnado incluido) ve la ocupación, el tipo, quién reservó, la descripción y la publicación ligada, y puede añadir ese evento a su agenda. El alumnado no ve los datos del pasante en los exámenes que aparta Titulación.
 - **Editores de un lugar** (`esp_autorizados`): arrastran sobre horas libres para apartarlas y sobre una ocupación que ellos registraron para liberar horas (todas o una parte); la ligan con un evento. No ven quién más edita.
-- **Quienes administran el módulo** (rol admin o `esp_administradores`): además añaden y quitan editores con el buscador universal de personas, editan los datos de los lugares, liberan cualquier ocupación y crean series semanales. Solo la administración general nombra administradores.
+- **Quienes administran el módulo** (rol admin o `esp_administradores`): además añaden y quitan editores con el buscador universal de personas, editan los datos de los lugares, liberan cualquier ocupación. Solo la administración general nombra administradores.
 
 A quien no puede algo, ese control no le aparece; las rutas responden «Página no encontrada» (regla del sitio).
 
@@ -21,7 +21,7 @@ A quien no puede algo, ese control no le aparece; las rutas responden «Página 
 | Coloquio, congreso o taller | de 0 días a 1 mes antes | |
 | Clase | de 0 a 2 días antes | |
 
-En todos se elige primero el tipo y la descripción de la actividad es obligatoria. Excepciones: las **series semanales** (solo administración; sirven para cargar el horario de clases de un periodo) no tienen límite de anticipación, y **Titulación** (`origen = 'titulacion'`) aparta los exámenes con sus propias reglas (`Titulacion\Services\AgendaExamen`); esas ocupaciones se marcan como `examen` y solo la administración las libera, completas.
+En todos se elige primero el tipo y la descripción de la actividad es obligatoria. No hay reservas periódicas: cada ocupación se aparta por separado (las series que hubiera de antes todavía se pueden cancelar completas). Excepción a los plazos: **Titulación** (`origen = 'titulacion'`) aparta los exámenes con sus propias reglas (`Titulacion\Services\AgendaExamen`); esas ocupaciones se marcan como `examen` y solo la administración las libera, completas.
 
 ## Datos
 
