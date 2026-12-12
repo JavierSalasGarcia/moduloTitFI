@@ -41,6 +41,11 @@ depender del departamento por el que llegó el documento.
 7. Toda ruta de firma sigue comprobando que la persona sea el firmante designado (404 en otro caso) y deja registro en la
    auditoría.
 
+## Tipos de firma en toda pantalla de firma
+
+Toda pantalla donde alguien firma ofrece **firma electrónica y firma autógrafa (garabato)**; la electrónica aparece deshabilitada
+mientras no esté autorizada. Detalle y verificación por huella: `docs/FIRMA_AUTOGRAFA_DOCUMENTOS.md`.
+
 ## Proveedores registrados hoy
 
 | Módulo | Función | Qué aporta |

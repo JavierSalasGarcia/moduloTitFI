@@ -356,6 +356,9 @@ final class SubdireccionController extends Controller
     {
         $this->titular();
         $o = $this->oficio($id);
+        if (!\App\Core\FirmaElectronica::autorizada()) {
+            $this->json(['ok' => false, 'error' => 'La firma electrónica aún no está autorizada. Firma con tu garabato.'], 403);
+        }
         // En lote (hasta cientos de oficios con una sola e.firma) el límite es mayor; sigue acotado por hora.
         $lote = ($_POST['lote'] ?? '') === '1';
         if ($lote ? AccessControl::limited('ofs_firma_lote:' . (int) Auth::id(), 1500, 3600) : AccessControl::limited('ofs_firma:' . (int) Auth::id(), 20, 300)) {
@@ -399,6 +402,9 @@ final class SubdireccionController extends Controller
     {
         $this->titular();
         $o = $this->oficio($id);
+        if (!\App\Core\FirmaElectronica::autorizada()) {
+            $this->json(['ok' => false, 'error' => 'La firma electrónica aún no está autorizada. Firma con tu garabato.'], 403);
+        }
         try {
             if ($o['estado'] !== 'en_firma' || !$o['pdf_preparado']) {
                 throw new RuntimeException('Primero prepara la firma del oficio.');

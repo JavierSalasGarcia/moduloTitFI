@@ -226,6 +226,7 @@ final class FirmasController extends Controller
             'pkiLista'    => $pkiLista,
             'tieneTotp'   => !empty($usuarioFirma['totp_secret']),
             'certificado' => $certificado,
+            'firmaElectronica' => \App\Core\FirmaElectronica::autorizada(),
         ]);
     }
 
@@ -236,8 +237,8 @@ final class FirmasController extends Controller
         $s = $this->obtenerPropia((int) $id);
         $mio = $this->firmantePendiente($s);
 
-        if (!PadesSigner::habilitado()) {
-            flash('error', 'La firma digital PAdES todavía no está habilitada por la administración.');
+        if (!\App\Core\FirmaElectronica::autorizada() || !PadesSigner::habilitado()) {
+            flash('error', 'La firma electrónica aún no está autorizada. Firma con tu garabato.');
             redirigir('firmas/' . $s['id']);
         }
         try {
@@ -348,6 +349,185 @@ final class FirmasController extends Controller
 
         flash('exito', 'Tu firma digital PAdES quedó registrada y vinculada a tu certificado individual.');
         redirigir('firmas/' . $s['id']);
+    }
+
+    // ── Firma autógrafa (garabato) ──────────────────────────────────
+
+    private function json(array $datos, int $codigo = 200): never
+    {
+        http_response_code($codigo);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, private');
+        header('X-Content-Type-Options: nosniff');
+        echo json_encode($datos, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    /** Solicitud propia en ruta y firmante al que le toca; responde JSON de error en otro caso. */
+    private function turnoJson(string $id): array
+    {
+        $s = Database::una('SELECT * FROM firma_solicitudes WHERE id = ?', [(int) $id]);
+        $mio = $s ? Database::una("SELECT * FROM firma_firmantes WHERE solicitud_id = ? AND usuario_id = ? AND estado = 'pendiente'", [$s['id'], Auth::id()]) : null;
+        $toca = $s && $mio && $s['estado'] === 'en_ruta' && ($s['modo'] === 'paralela' || (int) $mio['orden'] === (int) $s['paso_actual']);
+        if (!$toca) {
+            $this->json(['ok' => false, 'error' => 'No tienes una firma pendiente en este paso de la solicitud.'], 422);
+        }
+        return [$s, $mio];
+    }
+
+    /** Enlace de un solo uso para dibujar el garabato en el celular (QR). */
+    public function trazoEnlace(string $id): void
+    {
+        [$s] = $this->turnoJson($id);
+        if (\App\Core\AccessControl::limited('firma_trazo_enlace:' . (int) Auth::id(), 20, 600)) {
+            $this->json(['ok' => false, 'error' => 'Demasiados intentos. Espera unos minutos.'], 429);
+        }
+        $t = Trazo::crear((int) $s['id'], (int) Auth::id());
+        $enlace = rtrim((string) App::config('app.url_publica', 'https://fingenieria.mx'), '/') . '/firmas/trazo/' . $t['token'];
+        $m = \App\Modules\Titulacion\Services\Qr::matriz($enlace);
+        $r = '';
+        foreach ($m as $f => $fila) {
+            foreach ($fila as $c => $on) {
+                if ($on) {
+                    $r .= '<rect x="' . ($c + 2) . '" y="' . ($f + 2) . '" width="1.02" height="1.02"/>';
+                }
+            }
+        }
+        $l = count($m) + 4;
+        $qr = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . $l . ' ' . $l . '" shape-rendering="crispEdges" role="img" aria-label="Código QR para firmar desde el celular"><rect width="' . $l . '" height="' . $l . '" fill="#fff"/><g fill="#000">' . $r . '</g></svg>';
+        $this->json(['ok' => true, 'id' => $t['id'], 'qr' => $qr, 'segundos' => 600]);
+    }
+
+    public function trazoEstado(string $id): void
+    {
+        [$s] = $this->turnoJson($id);
+        $png = Trazo::ver((int) ($_GET['t'] ?? 0), (int) $s['id'], (int) Auth::id());
+        $this->json(['ok' => true, 'recibido' => $png !== null, 'png' => $png !== null ? 'data:image/png;base64,' . base64_encode($png) : null]);
+    }
+
+    /** Página del celular (sin sesión): se llega con el enlace de un solo uso del QR. */
+    public function trazoPagina(string $token): void
+    {
+        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        if (\App\Core\AccessControl::limited('firma_trazo|' . $ip, 40, 600)) {
+            http_response_code(429);
+            exit('Demasiados intentos. Intenta de nuevo en unos minutos.');
+        }
+        header('Cache-Control: no-store, private');
+        header('X-Robots-Tag: noindex');
+        $t = Trazo::porToken($token);
+        if (!$t) {
+            http_response_code(404);
+        }
+        $this->vista('trazo_celular', ['titulo' => 'Firma del documento', 'folio' => $t['folio'] ?? null], 'publico');
+    }
+
+    public function trazoRecibir(string $token): void
+    {
+        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        if (\App\Core\AccessControl::limited('firma_trazo|' . $ip, 40, 600)) {
+            $this->json(['ok' => false, 'error' => 'Demasiados intentos.'], 429);
+        }
+        try {
+            Trazo::recibir($token, (string) ($_POST['trazo_png'] ?? ''));
+            $this->json(['ok' => true]);
+        } catch (\RuntimeException $e) {
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 422);
+        }
+    }
+
+    /** Firma con garabato todos los documentos vigentes de la solicitud (sin QR ni trama) y registra la huella de cada resultado. */
+    public function firmarAutografa(string $id): void
+    {
+        [$s, $mio] = $this->turnoJson($id);
+        if (\App\Core\AccessControl::limited('firma_autografa:' . (int) Auth::id(), 30, 300)) {
+            $this->json(['ok' => false, 'error' => 'Demasiados intentos. Espera unos minutos.'], 429);
+        }
+        @set_time_limit(180);
+        $trazoId = ctype_digit($this->post('trazo_id')) && $this->post('trazo_id') !== '' ? (int) $this->post('trazo_id') : 0;
+        $pagina = in_array($this->post('pagina'), self::PAGINAS, true) ? $this->post('pagina') : 'ultima';
+        $posicion = in_array($this->post('posicion'), self::POSICIONES, true) ? $this->post('posicion') : 'abajo_derecha';
+        $storage = rtrim(App::config('archivos')['storage'], '/\\');
+        $bloqueo = 'traza_firma_' . (int) $s['id'];
+        if ((int) Database::valor('SELECT GET_LOCK(?, 15)', [$bloqueo]) !== 1) {
+            $this->json(['ok' => false, 'error' => 'Otra firma está procesándose. Intenta de nuevo en unos segundos.'], 409);
+        }
+        $nuevos = [];
+        try {
+            if (Database::valor('SELECT estado FROM firma_firmantes WHERE id = ?', [$mio['id']]) !== 'pendiente') {
+                throw new \RuntimeException('Esta solicitud ya fue atendida en otra sesión.');
+            }
+            $png = $trazoId > 0 ? Trazo::ver($trazoId, (int) $s['id'], (int) Auth::id()) : Trazo::png((string) ($_POST['trazo_png'] ?? ''));
+            if ($png === null) {
+                throw new \RuntimeException('El trazo del celular venció o no ha llegado. Vuelve a capturarlo.');
+            }
+            $usuario = Database::una('SELECT nombre FROM usuarios WHERE id = ?', [Auth::id()]);
+            $docs = Database::todas("SELECT * FROM firma_documentos WHERE solicitud_id = ? AND tipo <> 'hoja_firmas' ORDER BY id", [$s['id']]);
+            if (!$docs) {
+                throw new \RuntimeException('La solicitud no tiene documentos por firmar.');
+            }
+            if (!is_dir($storage . '/firmas/firmados')) {
+                mkdir($storage . '/firmas/firmados', 0750, true);
+            }
+            $ahora = new \DateTimeImmutable('now', new \DateTimeZone('America/Mexico_City'));
+            foreach ($docs as $d) {
+                $fuente = $storage . '/' . ($d['archivo_firmado'] ?: $d['archivo']);
+                if (!is_file($fuente)) {
+                    throw new \RuntimeException('No se encontró el documento ' . $d['nombre'] . '.');
+                }
+                $previas = Database::todas('SELECT codigo, nombre_firmante AS nombre, creado_en AS fecha, sha256_antes AS sha FROM firma_autografas WHERE documento_id = ? ORDER BY id', [$d['id']]);
+                $codigo = FirmaAutografaPdf::codigoNuevo();
+                $rel = 'firmas/firmados/doc' . $d['id'] . '-g' . bin2hex(random_bytes(5)) . '.pdf';
+                $antes = hash_file('sha256', $fuente) ?: '';
+                FirmaAutografaPdf::estampar($fuente, $storage . '/' . $rel, $png, [
+                    'nombre' => (string) $usuario['nombre'], 'codigo' => $codigo, 'folio' => (string) $s['folio'], 'fecha' => $ahora->format('d/m/Y H:i'),
+                    'fecha_iso' => $ahora->format('c'), 'pagina' => $pagina, 'posicion' => $posicion, 'nivel' => count($previas), 'titulo' => (string) $d['nombre'],
+                    'previas' => array_map(static fn(array $p): array => ['codigo' => $p['codigo'], 'nombre' => $p['nombre'], 'fecha' => (new \DateTimeImmutable($p['fecha']))->format('c'), 'sha' => $p['sha']], $previas),
+                    'sha_antes' => $antes,
+                ]);
+                $nuevos[] = ['d' => $d, 'rel' => $rel, 'codigo' => $codigo, 'antes' => $antes, 'despues' => hash_file('sha256', $storage . '/' . $rel) ?: '', 'orden' => count($previas) + 1];
+            }
+            $pdo = Database::pdo();
+            $pdo->beginTransaction();
+            foreach ($nuevos as $n) {
+                Database::ejecutar(
+                    'INSERT INTO firma_autografas (codigo, solicitud_id, documento_id, firmante_id, usuario_id, nombre_firmante, orden, sha256_antes, sha256_despues, pagina, posicion)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    [$n['codigo'], $s['id'], $n['d']['id'], $mio['id'], Auth::id(), $usuario['nombre'], $n['orden'], $n['antes'], $n['despues'], $pagina, $posicion]);
+                Database::ejecutar('UPDATE firma_documentos SET archivo_firmado = ?, estampable = 1 WHERE id = ?', [$n['rel'], $n['d']['id']]);
+            }
+            Database::ejecutar("UPDATE firma_firmantes SET estado = 'firmado', respondido_en = NOW() WHERE id = ?", [$mio['id']]);
+            Database::ejecutar("INSERT INTO firma_eventos (solicitud_id, usuario_id, tipo, contenido) VALUES (?, ?, 'firma', ?)",
+                [$s['id'], Auth::id(), 'Documento(s) firmado(s) con firma autógrafa (garabato). Códigos: ' . implode(', ', array_column($nuevos, 'codigo')) . '.']);
+            $pdo->commit();
+        } catch (\RuntimeException $ex) {
+            if (isset($pdo) && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            foreach ($nuevos as $n) {
+                @unlink($storage . '/' . $n['rel']);
+            }
+            Database::valor('SELECT RELEASE_LOCK(?)', [$bloqueo]);
+            $this->json(['ok' => false, 'error' => $ex->getMessage()], 422);
+        } catch (\Throwable $ex) {
+            if (isset($pdo) && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            foreach ($nuevos as $n) {
+                @unlink($storage . '/' . $n['rel']);
+            }
+            Database::valor('SELECT RELEASE_LOCK(?)', [$bloqueo]);
+            \App\Core\Audit::record('firmas', 'error', 'Firma autógrafa de la solicitud #' . $s['id'] . ': ' . $ex->getMessage());
+            $this->json(['ok' => false, 'error' => 'No se pudo estampar la firma en el PDF.'], 500);
+        }
+        Database::valor('SELECT RELEASE_LOCK(?)', [$bloqueo]);
+        if ($trazoId > 0) {
+            Trazo::borrar($trazoId);
+        }
+        $this->avanzarRuta($s);
+        $this->regenerarHoja((int) $s['id']);
+        \App\Core\Audit::record('firmas', 'correcto', 'Firma autógrafa en la solicitud #' . $s['id'] . ' · ' . $s['folio']);
+        $this->json(['ok' => true, 'url' => url('firmas/' . $s['id'])]);
     }
 
     public function rechazar(string $id): void

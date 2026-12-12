@@ -1,0 +1,43 @@
+# Firma autógrafa (garabato) de documentos y verificación por huella
+
+Todo lugar donde alguien firma ofrece **dos opciones**: firma electrónica y firma autógrafa (garabato). La firma electrónica
+(e.firma del SAT en Oficios, PAdES en Firmas) **se muestra pero deshabilitada** mientras no esté autorizada
+(`App\Core\FirmaElectronica::autorizada()`, ajuste `firma_electronica_autorizada`: `0` por omisión, `1` la habilita; se cambia con
+`python tools/subir/subir.py php -e "..."`). El servidor también la rechaza (403) si no está autorizada.
+
+## Dos modalidades de garabato
+
+| | Oficios de la Subdirección | Módulo Firmas (cualquier PDF, uno o varios firmantes) |
+|---|---|---|
+| Qué se estampa | Garabato + sello + QR + trama antialteración, quemados en la imagen de cada página (`Oficios\Services\FirmaAutografa`, Ghostscript) | Solo el garabato, con nombre, fecha y código, superpuesto en la página elegida; **sin QR ni trama** (`Firmas\FirmaAutografaPdf`, FPDI) |
+| El PDF queda | Imagen por página | Con su texto (se conserva) |
+| Verificación | `/oficios/verificar/{codigo}` y el QR | `/verificar-pdf` (pública) |
+
+## Firmas: cómo funciona
+
+1. En `/firmas/{id}` quien tiene el turno elige «Firma autógrafa (garabato)»: dibuja en el lienzo o escanea el QR para dibujar en el
+   celular (`Firmas\Trazo`, tabla `firma_trazos`, enlace de un solo uso de 10 min, trazo cifrado que se borra al usarse).
+2. `FirmasController::firmarAutografa` estampa el garabato en **todos los documentos vigentes** de la solicitud (anexos incluidos, no la
+   hoja de firmas), en la página y posición elegidas; varias firmas se apilan. Si FPDI no puede leer el PDF, se normaliza antes con
+   Ghostscript. Luego avanza la ruta (secuencial o paralela) y regenera la hoja de firmas.
+3. Cada firma queda en `firma_autografas` (migración 089): código de 16 caracteres, firmante, orden, huella SHA-256 del PDF **antes** y
+   **después** de estamparla, página y posición. `firma_documentos.archivo_firmado` apunta al último PDF.
+4. El PDF lleva el registro en sus metadatos (Info): `TrazaFI_Firma_N` (código · fecha · firmante · huella previa), `TrazaFI_Codigo`,
+   `TrazaFI_Registro` (folio) y `TrazaFI_Verificacion` (URL). Son informativos: lo que prueba la integridad es la huella guardada.
+
+## Verificación pública (`/verificar-pdf`)
+
+Se sube el PDF (no se guarda), se calcula su SHA-256 y se busca en `firma_autografas.sha256_despues`:
+
+- **Íntegro**: coincide con una versión registrada; muestra la cadena de firmas hasta esa versión (y avisa si es intermedia).
+- **Modificado**: no coincide, pero el PDF trae un código `TrazaFI_Codigo` registrado: salió de la plataforma y alguien lo alteró.
+- **No está en el registro**: no coincide y no trae código.
+
+Límite: 25 MB y 30 consultas por IP cada 10 minutos. Quien edite el PDF fuera de la plataforma puede borrar la imagen del garabato,
+pero la huella ya no coincidirá, y eso es lo que detecta la verificación.
+
+## Reglas para quien agregue otra pantalla de firma
+
+- Muestra siempre las dos opciones; la electrónica deshabilitada con `FirmaElectronica::AVISO` mientras no esté autorizada.
+- Reutiliza el lienzo (`public/assets/js/oficios-trazo.js`) y el relevo por QR; no guardes el garabato.
+- Si el PDF sale de la plataforma, registra su huella SHA-256 final para que `/verificar-pdf` pueda comprobarlo.

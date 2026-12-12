@@ -1,6 +1,7 @@
 <?php
 /** @var array $cola @var bool $rfcRegistrado @var int $certificadosSat @var bool $selloListo @var bool $gsListo */
 use App\Core\Auth;
+$efirmaOk = \App\Core\FirmaElectronica::autorizada();
 ?>
 <p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion?estado=en_firma')) ?>">← Oficios de la Subdirección</a></p>
 
@@ -42,13 +43,13 @@ use App\Core\Auth;
   <h3 style="margin:0 0 8px;font-size:18px">¿Cómo vas a firmar la selección?</h3>
   <div role="radiogroup" aria-label="Tipo de firma" style="display:grid;gap:8px;max-width:620px">
     <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;cursor:pointer;font-weight:400">
-      <input type="radio" name="tipo-firma" value="efirma" checked style="margin-top:4px"><span><strong>Firma electrónica (e.firma del SAT)</strong></span></label>
+      <input type="radio" name="tipo-firma" value="efirma"<?= $efirmaOk ? ' checked' : ' disabled' ?> style="margin-top:4px"><span><strong>Firma electrónica (e.firma del SAT)</strong><?= $efirmaOk ? '' : ' <span class="chip">Aún no autorizada</span><br><small class="texto-suave">' . e(\App\Core\FirmaElectronica::AVISO) . '</small>' ?></span></label>
     <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;cursor:pointer;font-weight:400">
-      <input type="radio" name="tipo-firma" value="autografa" style="margin-top:4px"><span><strong>Firma autógrafa (garabato) con sello</strong><br><small class="texto-suave">Dibujas tu firma una vez y se estampa, con el sello, la trama y el QR, en todos los oficios seleccionados.</small></span></label>
+      <input type="radio" name="tipo-firma" value="autografa"<?= $efirmaOk ? '' : ' checked' ?> style="margin-top:4px"><span><strong>Firma autógrafa (garabato) con sello</strong><br><small class="texto-suave">Dibujas tu firma una vez y se estampa, con el sello, la trama y el QR, en todos los oficios seleccionados.</small></span></label>
   </div>
 </section>
 
-<section class="card" id="bloque-firma">
+<section class="card" id="bloque-firma"<?= $efirmaOk ? '' : ' hidden' ?>>
   <h3 style="margin:0 0 6px;font-size:18px">Firmar la selección con tu e.firma (SAT)</h3>
   <p style="margin:0 0 10px;background:#f3f8f3;border:1px solid var(--gris-100,#dfe6e0);border-radius:8px;padding:10px 12px">
     <strong>Tu llave nunca sale de este navegador.</strong> Se abre una sola vez para toda la selección y se descarta al terminar; el servidor solo recibe tu certificado público y cada firma. Se pide en cada lote.
@@ -71,7 +72,7 @@ use App\Core\Auth;
 </section>
 
 
-<section class="card" id="bloque-autografa" hidden>
+<section class="card" id="bloque-autografa"<?= $efirmaOk ? ' hidden' : '' ?>>
   <h3 style="margin:0 0 6px;font-size:18px">Firma autógrafa con sello para la selección</h3>
   <?php if (!$selloListo): ?><p class="texto-suave" style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:10px 12px"><strong>Falta el sello:</strong> cárgalo en <a href="<?= e(url('oficios/subdireccion/configuracion')) ?>">Configuración</a>.</p><?php endif; ?>
   <?php if (!$gsListo): ?><p class="texto-suave" style="background:#fef2f2;border:1px solid #f3c1c1;border-radius:8px;padding:10px 12px">Este servidor no tiene Ghostscript, necesario para quemar la firma en el PDF.</p><?php endif; ?>
@@ -171,6 +172,7 @@ use App\Core\Auth;
       if (auto) { if (!pad) pad = OficioTrazo.montar(document.getElementById('pad-firma'), {}); else pad.reajustar(); }
     });
   });
+  if (!document.querySelector('input[name=tipo-firma][value=efirma]:checked')) { pad = OficioTrazo.montar(document.getElementById('pad-firma'), {}); }
   document.getElementById('pad-borrar').addEventListener('click', function () { if (pad) pad.limpiar(); });
   var btnAu = document.getElementById('btn-autografa'), stopAu = document.getElementById('btn-detener-auto');
   stopAu.addEventListener('click', function () { detener = true; stopAu.disabled = true; msg('Deteniendo al terminar el oficio en curso…'); });

@@ -2,6 +2,7 @@
 /** @var array $o @var bool $rfcRegistrado @var int $certificadosSat @var bool $selloListo @var bool $gsListo */
 use App\Core\Auth;
 $id = (int) $o['id'];
+$efirmaOk = \App\Core\FirmaElectronica::autorizada();
 ?>
 <p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion/' . $id)) ?>">← Oficio</a></p>
 <section class="card">
@@ -14,13 +15,13 @@ $id = (int) $o['id'];
   <h3 style="margin:0 0 8px;font-size:18px">¿Cómo vas a firmar?</h3>
   <div role="radiogroup" aria-label="Tipo de firma" style="display:grid;gap:8px;max-width:620px">
     <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;cursor:pointer;font-weight:400">
-      <input type="radio" name="tipo-firma" value="efirma" checked style="margin-top:4px"><span><strong>Firma electrónica (e.firma del SAT)</strong><br><small class="texto-suave">Firma criptográfica PAdES con tu certificado; el PDF conserva su texto y la firma se valida en Acrobat.</small></span></label>
+      <input type="radio" name="tipo-firma" value="efirma"<?= $efirmaOk ? ' checked' : ' disabled' ?> style="margin-top:4px"><span><strong>Firma electrónica (e.firma del SAT)</strong><?= $efirmaOk ? '' : ' <span class="chip">Aún no autorizada</span>' ?><br><small class="texto-suave"><?= $efirmaOk ? 'Firma criptográfica PAdES con tu certificado; el PDF conserva su texto y la firma se valida en Acrobat.' : e(\App\Core\FirmaElectronica::AVISO) ?></small></span></label>
     <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;cursor:pointer;font-weight:400">
-      <input type="radio" name="tipo-firma" value="autografa" style="margin-top:4px"><span><strong>Firma autógrafa (garabato) con sello</strong><br><small class="texto-suave">Dibujas tu firma en el celular; se estampa con el sello de la Subdirección, una trama antialteración y el QR, y queda quemada en la imagen del PDF.</small></span></label>
+      <input type="radio" name="tipo-firma" value="autografa"<?= $efirmaOk ? '' : ' checked' ?> style="margin-top:4px"><span><strong>Firma autógrafa (garabato) con sello</strong><br><small class="texto-suave">Dibujas tu firma en el celular; se estampa con el sello de la Subdirección, una trama antialteración y el QR, y queda quemada en la imagen del PDF.</small></span></label>
   </div>
 </section>
 
-<section class="card" id="bloque-firma">
+<section class="card" id="bloque-firma"<?= $efirmaOk ? '' : ' hidden' ?>>
   <h3 style="margin:0 0 6px;font-size:18px">Firmar con e.firma (SAT)</h3>
   <p style="margin:0 0 10px;background:#f3f8f3;border:1px solid var(--gris-100,#dfe6e0);border-radius:8px;padding:10px 12px">
     <strong>Tu llave nunca sale de este navegador.</strong> El certificado (.cer), la llave (.key) y la contraseña se usan aquí para firmar y se descartan; el servidor solo recibe tu certificado público y la firma. Se piden cada vez que firmas.
@@ -39,7 +40,7 @@ $id = (int) $o['id'];
 </section>
 
 
-<section class="card" id="bloque-autografa" hidden>
+<section class="card" id="bloque-autografa"<?= $efirmaOk ? ' hidden' : '' ?>>
   <h3 style="margin:0 0 6px;font-size:18px">Firma autógrafa con sello</h3>
   <?php if (!$selloListo): ?>
     <p class="texto-suave" style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:10px 12px"><strong>Falta el sello:</strong> cárgalo en <a href="<?= e(url('oficios/subdireccion/configuracion')) ?>">Configuración</a> (foto del sello; el fondo se quita solo).</p>
@@ -142,6 +143,7 @@ $id = (int) $o['id'];
     return fetch(url, { method: 'POST', credentials: 'same-origin', body: c, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
       .then(function (r) { return r.json().then(function (d) { if (!r.ok || !d.ok) throw new Error(d.error || 'No se pudo completar.'); return d; }); });
   }
+  if (!document.querySelector('input[name=tipo-firma][value=efirma]:checked')) { pad = OficioTrazo.montar(document.getElementById('pad-firma'), {}); }
   var est = document.getElementById('auto-estado'), btn = document.getElementById('btn-autografa');
   function msg(t, error) { est.textContent = t; est.style.color = error ? '#b91c1c' : ''; }
   document.getElementById('pad-borrar').addEventListener('click', function () { if (pad) pad.limpiar(); trazoId = 0; document.getElementById('vista-celular').hidden = true; });

@@ -12,6 +12,8 @@ Los secretos y datos personales nuevos se cifran en reposo con `App\Core\Cifrado
 
 **Firmas: un solo lugar.** Todo documento, constancia u oficio que espera la firma de alguien (coordinaciones, Subdirector Académico, Director, profesores, alumnos) se concentra en `/firmas` → «Por firmar», sin importar el departamento o módulo de origen. Un módulo con flujo de firma declara `por_firmar` en su manifiesto y no crea bandejas ni entradas de menú propias; leer `docs/FIRMAS_UNICA.md`.
 
+**Tipos de firma:** toda pantalla de firma muestra firma electrónica (deshabilitada hasta que `App\Core\FirmaElectronica::autorizada()` sea verdadero) y firma autógrafa (garabato). En Firmas el garabato se superpone sin QR ni trama y deja huella SHA-256 verificable en `/verificar-pdf`; leer `docs/FIRMA_AUTOGRAFA_DOCUMENTOS.md`.
+
 **Documentos PDF/Word:** fuente **DM Sans obligatoria** (`lib/fpdf/fpdf.php` la impone; ver `docs/GUIA_MODULOS.md`). No agregar otras fuentes ni otra copia de FPDF.
 
 **Búsqueda del encabezado:** solo muestra lo que la sesión ya puede ver (menú, avisos vigentes de su público, sus propios registros, manual de organización); nunca personas, expedientes ni casos de los Consejos, con límite de uso y sin guardar el texto buscado. Leer `docs/BUSQUEDA.md` antes de agregar una fuente.

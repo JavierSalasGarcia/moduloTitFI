@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-11 22:54)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-12 02:06)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (73 fuentes, en orden).
+-- a partir de las migraciones (74 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -3926,4 +3926,49 @@ PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE ofs_oficios ADD COLUMN ccp TEXT NULL AFTER cuerpo_html', 'DO 0')
           FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ofs_oficios' AND COLUMN_NAME = 'ccp');
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/089_firmas_autografas.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Firma autógrafa (garabato) sobre cualquier PDF del módulo Firmas, con registro verificable por huella SHA-256.
+-- firma_autografas: una fila por firma estampada. sha256_despues es la huella del PDF tal como salió de la plataforma,
+-- y con ella la página pública de verificación comprueba que un archivo no se haya modificado.
+-- firma_trazos: relevo celular a computadora del garabato (enlace de un solo uso, trazo cifrado que se borra al usarse o al vencer).
+
+CREATE TABLE IF NOT EXISTS firma_autografas (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  codigo CHAR(16) NOT NULL,
+  solicitud_id INT UNSIGNED NOT NULL,
+  documento_id INT UNSIGNED NOT NULL,
+  firmante_id INT UNSIGNED NOT NULL,
+  usuario_id INT UNSIGNED NOT NULL,
+  nombre_firmante VARCHAR(160) NOT NULL,
+  orden INT UNSIGNED NOT NULL DEFAULT 1,
+  sha256_antes CHAR(64) NOT NULL,
+  sha256_despues CHAR(64) NOT NULL,
+  pagina VARCHAR(10) NOT NULL DEFAULT 'ultima',
+  posicion VARCHAR(20) NOT NULL DEFAULT 'abajo_derecha',
+  creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_firma_autografa_codigo (codigo),
+  KEY idx_firma_autografa_sha (sha256_despues),
+  KEY idx_firma_autografa_doc (documento_id, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+CREATE TABLE IF NOT EXISTS firma_trazos (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  solicitud_id INT UNSIGNED NOT NULL,
+  usuario_id INT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL,
+  trazo MEDIUMTEXT NULL,
+  creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  vence_en DATETIME NOT NULL,
+  recibido_en DATETIME NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_firma_trazo_token (token_hash),
+  KEY idx_firma_trazo_sol (solicitud_id, usuario_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+INSERT IGNORE INTO ajustes (clave, valor, descripcion) VALUES
+  ('firma_electronica_autorizada', '0', 'Firma electrónica (e.firma del SAT en Oficios y PAdES en Firmas): 1 la habilita, 0 la muestra deshabilitada. Mientras no esté autorizada solo se firma con garabato.');
 
