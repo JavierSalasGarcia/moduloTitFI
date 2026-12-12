@@ -596,7 +596,7 @@ final class Catalogo
             // protocolo y antes de solicitar la fecha del examen previo (la etapa siguiente). Se puede firmar sin confirmar antes.
             'documentos' => [
                 ['solo_si' => 'coasesor', 'sin_confirmar' => true] + self::doc('solicitud_coasesoria', 'Solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno',
-                    'Tu trabajo tiene coasesor: los H.H. Consejos deben avalar que participe. Captura la justificación en «Solicitudes y formatos adicionales» (Solicitud para coasesorar el trabajo escrito); el oficio lleva tus datos, los de tu asesor y la modalidad. Al enviarlo, tu asesor y tu coasesor lo firman desde su correo y Titulación lo ingresa a los Consejos. Debe hacerse después de aprobado tu protocolo y antes de solicitar la fecha de tu examen previo.',
+                    'Tu trabajo tiene coasesor: los H.H. Consejos deben avalar que participe. Captura la justificación en «Solicitudes y formatos adicionales» (Solicitud para coasesorar el trabajo escrito); el oficio lleva tus datos, los de tu asesor y la modalidad. Al enviarlo, tu asesor y tu coasesor lo firman desde su correo y la plataforma lo envía a la Subdirección Académica, que lo ingresa como caso a los Consejos; aquí verás el número de caso, el acuerdo y el dictamen. Debe hacerse después de aprobado tu protocolo y antes de solicitar la fecha de tu examen previo.',
                     null, 'coasesoria'),
             ],
         ];

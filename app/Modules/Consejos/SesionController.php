@@ -98,6 +98,7 @@ final class SesionController extends ConsejosBase
         $estado = $consejo === 'gobierno' ? 'cerrada' : $r['estado'];
         Database::ejecutar("UPDATE consejos_reuniones SET {$consejo}_fin = ?, estado = ? WHERE id = ?", [$fecha . ' ' . $hora . ':00', $estado, (int) $r['id']]);
         Audit::record('consejos::sesion', 'correcto', 'Termina Consejo ' . $consejo . ' reunión #' . $r['id']);
+        self::reflejarTitulacion((int) $r['id']);
         flash('exito', 'Sesión del Consejo ' . ($consejo === 'gobierno' ? 'de Gobierno' : 'Académico') . ' terminada a las ' . $hora . ' horas.');
         redirigir('consejos/reunion/' . $r['id']);
     }
@@ -114,8 +115,17 @@ final class SesionController extends ConsejosBase
         $estado = $consejo === 'gobierno' ? 'gobierno' : $r['estado'];
         Database::ejecutar("UPDATE consejos_reuniones SET {$consejo}_fin = NULL, estado = ? WHERE id = ?", [$estado, (int) $r['id']]);
         Audit::record('consejos::sesion', 'correcto', 'Reabre Consejo ' . $consejo . ' reunión #' . $r['id']);
+        self::reflejarTitulacion((int) $r['id']);
         flash('exito', 'Sesión reabierta: ya se pueden corregir los acuerdos.');
         redirigir('consejos/reunion/' . $r['id'] . '/sesion/' . $consejo);
+    }
+
+    /** Los casos que vienen de un trámite de titulación (coasesoría) reflejan el acuerdo en ese trámite. */
+    private static function reflejarTitulacion(int $reunionId): void
+    {
+        if (class_exists(\App\Modules\Titulacion\Services\Coasesoria::class)) {
+            \App\Modules\Titulacion\Services\Coasesoria::desdeReunion($reunionId);
+        }
     }
 
     private static function consejo(string $c): string

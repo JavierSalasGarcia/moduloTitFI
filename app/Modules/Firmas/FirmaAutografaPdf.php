@@ -137,7 +137,7 @@ final class FirmaAutografaPdf
     }
 
     /** Reescribe el PDF con Ghostscript (xref clásico, PDF 1.4). Devuelve la ruta o null si no hay Ghostscript o falla. */
-    private static function normalizar(string $origen, string $destino): ?string
+    public static function normalizar(string $origen, string $destino): ?string
     {
         $gs = Rasterizador::ejecutable();
         if ($gs === null) {

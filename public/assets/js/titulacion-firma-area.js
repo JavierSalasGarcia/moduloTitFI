@@ -1,0 +1,171 @@
+/* Firma con área delimitada (Titulación): muestra el PDF con PDF.js, deja marcar, mover y redimensionar el recuadro de la firma,
+ * captura el garabato (OficioTrazo) o lo recibe del celular por QR, y llena el formulario con el área en puntos PDF
+ * (página desde 0; x, y desde la esquina superior izquierda). */
+(function (global) {
+  'use strict';
+  var MIN_W = 60, MIN_H = 22;
+
+  function iniciar(o) {
+    var lib = global.pdfjsLib || global['pdfjs-dist/build/pdf'];
+    var visor = document.getElementById('visor'), msg = document.getElementById('visor-msg'), estado = document.getElementById('area-estado');
+    var form = document.getElementById('form-firma'), error = document.getElementById('firma-error');
+    var paginas = [], area = null, caja = null, trazoId = 0, sondeo = null;
+
+    function texto(t) { estado.textContent = t; }
+
+    function pintarCaja() {
+      if (!area || !paginas[area.p]) return;
+      var pg = paginas[area.p];
+      if (!caja) {
+        caja = document.createElement('div');
+        caja.setAttribute('role', 'img'); caja.setAttribute('aria-label', 'Área de tu firma');
+        caja.style.cssText = 'position:absolute;border:2px solid #2C5234;background:rgba(44,82,52,.12);cursor:move;touch-action:none;box-sizing:border-box';
+        var et = document.createElement('span');
+        et.textContent = 'Tu firma';
+        et.style.cssText = 'position:absolute;left:4px;top:2px;font:600 11px sans-serif;color:#2C5234;pointer-events:none';
+        var asa = document.createElement('span');
+        asa.className = 'asa';
+        asa.style.cssText = 'position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#2C5234;border-radius:3px;cursor:nwse-resize';
+        caja.appendChild(et); caja.appendChild(asa);
+        manipular(caja);
+      }
+      if (caja.parentNode !== pg.capa) pg.capa.appendChild(caja);
+      caja.style.left = (area.x * pg.esc) + 'px'; caja.style.top = (area.y * pg.esc) + 'px';
+      caja.style.width = (area.w * pg.esc) + 'px'; caja.style.height = (area.h * pg.esc) + 'px';
+      texto('Área marcada en la página ' + (area.p + 1) + '. Puedes moverla, cambiarle el tamaño desde la esquina o arrastrar otra en cualquier página.');
+    }
+
+    function limitar() {
+      var pg = paginas[area.p];
+      area.w = Math.max(MIN_W, Math.min(area.w, pg.w)); area.h = Math.max(MIN_H, Math.min(area.h, pg.h));
+      area.x = Math.max(0, Math.min(area.x, pg.w - area.w)); area.y = Math.max(0, Math.min(area.y, pg.h - area.h));
+    }
+
+    function manipular(el) {
+      var ini = null;
+      el.addEventListener('pointerdown', function (e) {
+        e.preventDefault(); e.stopPropagation(); el.setPointerCapture(e.pointerId);
+        ini = { x: e.clientX, y: e.clientY, a: { x: area.x, y: area.y, w: area.w, h: area.h }, redim: e.target.className === 'asa' };
+      });
+      el.addEventListener('pointermove', function (e) {
+        if (!ini) return;
+        var esc = paginas[area.p].esc, dx = (e.clientX - ini.x) / esc, dy = (e.clientY - ini.y) / esc;
+        if (ini.redim) { area.w = ini.a.w + dx; area.h = ini.a.h + dy; } else { area.x = ini.a.x + dx; area.y = ini.a.y + dy; }
+        limitar(); pintarCaja();
+      });
+      function fin() { ini = null; }
+      el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin);
+    }
+
+    // Arrastrar sobre una página dibuja un recuadro nuevo.
+    function dibujable(pg, i) {
+      var ini = null;
+      pg.capa.addEventListener('pointerdown', function (e) {
+        if (e.target !== pg.capa && e.target !== pg.canvas) return;
+        e.preventDefault(); pg.capa.setPointerCapture(e.pointerId);
+        var r = pg.capa.getBoundingClientRect();
+        ini = { x: (e.clientX - r.left) / pg.esc, y: (e.clientY - r.top) / pg.esc };
+        area = { p: i, x: ini.x, y: ini.y, w: MIN_W, h: MIN_H };
+      });
+      pg.capa.addEventListener('pointermove', function (e) {
+        if (!ini) return;
+        var r = pg.capa.getBoundingClientRect(), x = (e.clientX - r.left) / pg.esc, y = (e.clientY - r.top) / pg.esc;
+        area = { p: i, x: Math.min(ini.x, x), y: Math.min(ini.y, y), w: Math.abs(x - ini.x), h: Math.abs(y - ini.y) };
+        if (area.w >= 4 && area.h >= 4) { var copia = { p: i, x: area.x, y: area.y, w: Math.max(area.w, 1), h: Math.max(area.h, 1) }; area = copia; pintarCaja(); }
+      });
+      function fin() {
+        if (!ini) return;
+        ini = null;
+        if (area.w < MIN_W || area.h < MIN_H) { area.w = Math.max(area.w, 160); area.h = Math.max(area.h, 46); }
+        limitar(); pintarCaja();
+      }
+      pg.capa.addEventListener('pointerup', fin); pg.capa.addEventListener('pointercancel', fin);
+    }
+
+    function ocupada(pg, a) {
+      var d = document.createElement('div');
+      d.style.cssText = 'position:absolute;border:1px dashed #64748b;background:rgba(100,116,139,.18);pointer-events:none;box-sizing:border-box';
+      d.style.left = (a.x * pg.esc) + 'px'; d.style.top = (a.y * pg.esc) + 'px'; d.style.width = (a.w * pg.esc) + 'px'; d.style.height = (a.h * pg.esc) + 'px';
+      var s = document.createElement('span');
+      s.textContent = 'Firmó ' + (a.nombre || '');
+      s.style.cssText = 'position:absolute;left:3px;top:1px;font:10px sans-serif;color:#334155';
+      d.appendChild(s); pg.capa.appendChild(d);
+    }
+
+    if (!lib) { msg.textContent = 'No se pudo cargar el visor de PDF. Recarga la página.'; return; }
+    lib.GlobalWorkerOptions.workerSrc = o.worker;
+    lib.getDocument({ url: o.pdf, withCredentials: true }).promise.then(function (doc) {
+      msg.remove();
+      var ancho = Math.max(320, visor.clientWidth - 24), cadena = Promise.resolve();
+      for (var n = 1; n <= doc.numPages; n++) {
+        (function (n) {
+          cadena = cadena.then(function () { return doc.getPage(n); }).then(function (page) {
+            var base = page.getViewport({ scale: 1 }), esc = Math.min(1.6, ancho / base.width), vp = page.getViewport({ scale: esc });
+            var capa = document.createElement('div');
+            capa.style.cssText = 'position:relative;margin:0 auto 10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);touch-action:none;cursor:crosshair';
+            capa.style.width = vp.width + 'px'; capa.style.height = vp.height + 'px';
+            var canvas = document.createElement('canvas'), dpr = Math.min(2, global.devicePixelRatio || 1);
+            canvas.width = Math.floor(vp.width * dpr); canvas.height = Math.floor(vp.height * dpr);
+            canvas.style.width = vp.width + 'px'; canvas.style.height = vp.height + 'px'; canvas.style.display = 'block';
+            capa.appendChild(canvas); visor.appendChild(capa);
+            var pg = { capa: capa, canvas: canvas, esc: esc, w: base.width, h: base.height };
+            paginas[n - 1] = pg;
+            dibujable(pg, n - 1);
+            (o.ocupadas || []).forEach(function (a) { if (a.p === n - 1) ocupada(pg, a); });
+            return page.render({ canvasContext: canvas.getContext('2d'), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null }).promise;
+          });
+        })(n);
+      }
+      return cadena;
+    }).then(function () {
+      if (o.sugerida && paginas[o.sugerida.p]) {
+        area = { p: o.sugerida.p, x: o.sugerida.x, y: o.sugerida.y, w: o.sugerida.w, h: o.sugerida.h };
+        limitar(); pintarCaja();
+        visor.scrollTop = Math.max(0, caja.offsetTop + paginas[area.p].capa.offsetTop - 120);
+      } else {
+        texto('Arrastra sobre el documento para marcar el recuadro de tu firma.');
+      }
+    }).catch(function () { msg.textContent = 'No se pudo mostrar el documento. Ábrelo en otra pestaña y recarga esta página.'; });
+
+    // Garabato aquí o desde el celular.
+    var pad = global.OficioTrazo ? global.OficioTrazo.montar(document.getElementById('pad-firma'), {}) : null;
+    var vista = document.getElementById('vista-celular');
+    document.getElementById('pad-borrar').addEventListener('click', function () { if (pad) pad.limpiar(); trazoId = 0; vista.hidden = true; });
+    document.getElementById('pad-celular').addEventListener('click', function () {
+      var cajaQr = document.getElementById('caja-qr'), est = document.getElementById('qr-estado');
+      var c = new URLSearchParams(); c.set('_csrf', o.csrf);
+      fetch(o.base + '/trazo-enlace', { method: 'POST', credentials: 'same-origin', body: c, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
+        .then(function (r) { return r.json(); }).then(function (d) {
+          if (!d.ok) throw new Error(d.error || 'No se pudo generar el código.');
+          cajaQr.hidden = false; cajaQr.style.display = 'flex';
+          document.getElementById('qr').innerHTML = d.qr;
+          est.textContent = 'Escanea el código con tu celular, dibuja tu firma y envíala. El enlace es de un solo uso y dura 10 minutos.';
+          if (sondeo) clearInterval(sondeo);
+          var hasta = Date.now() + d.segundos * 1000;
+          sondeo = setInterval(function () {
+            if (Date.now() > hasta) { clearInterval(sondeo); est.textContent = 'El código venció. Genera otro.'; return; }
+            fetch(o.base + '/trazo-estado?t=' + d.id, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
+              if (r.recibido) { clearInterval(sondeo); trazoId = d.id; vista.src = r.png; vista.hidden = false; cajaQr.style.display = 'none'; }
+            });
+          }, 2500);
+        }).catch(function (e) { error.textContent = e.message; });
+    });
+    Array.prototype.forEach.call(form.querySelectorAll('input[name="metodo"]'), function (r) {
+      r.addEventListener('change', function () { document.getElementById('bloque-garabato').hidden = r.value !== 'autografa' || !r.checked; });
+    });
+
+    form.addEventListener('submit', function (e) {
+      error.textContent = '';
+      if (!area) { e.preventDefault(); error.textContent = 'Marca en el documento el área donde va tu firma.'; return; }
+      var metodo = (form.querySelector('input[name="metodo"]:checked') || {}).value;
+      if (metodo === 'autografa') {
+        if (trazoId) { document.getElementById('trazo-id').value = trazoId; }
+        else if (pad && !pad.vacio()) { document.getElementById('trazo-png').value = pad.png(); }
+        else { e.preventDefault(); error.textContent = 'Dibuja tu firma (garabato) aquí o desde tu celular.'; return; }
+      }
+      ['p', 'x', 'y', 'w', 'h'].forEach(function (k) { document.getElementById('area-' + k).value = k === 'p' ? area.p : area[k].toFixed(1); });
+      form.querySelector('button[type="submit"]').disabled = true;
+    });
+  }
+  global.FirmaArea = { iniciar: iniciar };
+})(window);

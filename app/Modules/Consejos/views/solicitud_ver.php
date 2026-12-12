@@ -14,6 +14,11 @@ $modoVobo = $s['modo_vobo'] ?: FirmaConfig::efectivo('solicitud_vobo');
 $necesitaEscaneado = $modoSol === 'autografa' || $modoVobo === 'autografa';
 $nombreSol = $solicitante ? Solicitudes::conGrado($solicitante) : '';
 $ruta = static fn(string $x): string => e(url('consejos/solicitudes/' . $x));
+// Solicitud de coasesoría enviada por la plataforma de Titulación: la firmaron en línea el asesor y el coasesor; no lleva Vo. Bo. ni escaneado.
+$deTit = !empty($s['tit_tramite_id']);
+if ($deTit) {
+    $necesitaEscaneado = false;
+}
 ?>
 <div class="cns-pila">
   <section class="tarjeta">
@@ -21,20 +26,22 @@ $ruta = static fn(string $x): string => e(url('consejos/solicitudes/' . $x));
       <div>
         <p class="cns-sub" style="margin:0"><a href="<?= e(url('consejos/solicitudes')) ?>">← Solicitudes</a></p>
         <h1>Solicitud <?= e($s['folio']) ?></h1>
-        <p class="cns-sub"><?= e($nombreSol) ?> · para el Vo. Bo. de <strong><?= e($s['coordinacion']) ?></strong></p>
+        <?php if ($deTit): ?><p class="cns-sub"><?= e($nombreSol) ?> · enviada por <strong><?= e($s['coordinacion']) ?></strong>, firmada en línea por el asesor y el coasesor propuesto</p>
+        <?php else: ?><p class="cns-sub"><?= e($nombreSol) ?> · para el Vo. Bo. de <strong><?= e($s['coordinacion']) ?></strong></p><?php endif; ?>
       </div>
       <span class="cns-etq <?= in_array($s['estado'], ['visto_bueno', 'incorporada'], true) ? 'ok' : ($s['estado'] === 'devuelta' ? 'no' : '') ?>"><?= e(Solicitudes::ESTADOS[$s['estado']] ?? $s['estado']) ?></span>
     </div>
-    <?php if ($s['estado'] === 'devuelta' && $s['comentario']): ?><p style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:var(--radio);padding:10px 12px"><strong>La coordinación hizo observaciones:</strong> <?= e((string) $s['comentario']) ?></p><?php endif; ?>
+    <?php if ($s['estado'] === 'devuelta' && $s['comentario']): ?><p style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:var(--radio);padding:10px 12px"><strong><?= $deTit ? 'Se devolvió a Titulación:' : 'La coordinación hizo observaciones:' ?></strong> <?= e((string) $s['comentario']) ?></p><?php endif; ?>
     <?php if ($caso): ?><p>Quedó como caso <strong><?= e(\App\Modules\Consejos\Services\Texto::clave((string) $caso['grupo'], (int) $caso['numero'])) ?></strong> de la reunión <a href="<?= e(url('consejos/reunion/' . $caso['reunion'])) ?>"><?= e($caso['etiqueta']) ?></a><?= ConsejosAccess::esGestor() ? '' : '.' ?></p><?php endif; ?>
-    <?php if ($s['estado'] === 'visto_bueno'): ?><p class="cns-sub">Tiene el <?= $s['vobo_tipo'] === 'enterado' ? 'de enterado' : 'Vo. Bo.' ?> de la coordinación y está en la <strong>cartera de casos para el Consejo</strong>: el secretario académico o su asistente la llevarán a una reunión.</p><?php endif; ?>
+    <?php if ($s['estado'] === 'visto_bueno' && $deTit): ?><p class="cns-sub">La envió la plataforma de Titulación en cuanto la firmaron el asesor y el coasesor propuesto. Está en la <strong>cartera de casos para el Consejo</strong>: llévala a una reunión. El trámite del pasante refleja el caso, el acuerdo y el dictamen.</p>
+    <?php elseif ($s['estado'] === 'visto_bueno'): ?><p class="cns-sub">Tiene el <?= $s['vobo_tipo'] === 'enterado' ? 'de enterado' : 'Vo. Bo.' ?> de la coordinación y está en la <strong>cartera de casos para el Consejo</strong>: el secretario académico o su asistente la llevarán a una reunión.</p><?php endif; ?>
   </section>
 
   <section class="tarjeta">
     <h2 style="margin:0 0 6px;font-size:18px">Solicitud</h2>
     <div class="cns-doc"><?= $s['solicitud_html'] ?></div>
     <?php if (trim(strip_tags((string) $s['antecedentes_html'])) !== ''): ?><h3 style="margin:14px 0 4px;font-size:15px">Documentos y/o antecedentes</h3><div class="cns-doc"><?= $s['antecedentes_html'] ?></div><?php endif; ?>
-    <p class="cns-ayuda" style="margin-top:12px"><?= e(Solicitudes::fundamento()) ?></p>
+    <?php if (!$deTit): ?><p class="cns-ayuda" style="margin-top:12px"><?= e(Solicitudes::fundamento()) ?></p><?php endif; ?>
   </section>
 
   <?php $editable = $soy && in_array($s['estado'], ['borrador', 'devuelta'], true); ?>
@@ -72,10 +79,11 @@ $ruta = static fn(string $x): string => e(url('consejos/solicitudes/' . $x));
       <p><a class="btn" href="<?= $ruta($s['id'] . '/oficio') ?>" target="_blank" rel="noopener">Ver oficio en hoja membretada (PDF)</a>
          <a class="btn" href="<?= $ruta($s['id'] . '/oficio?descargar=1') ?>">Descargar</a></p>
     <?php else: ?><p class="cns-sub">El oficio en hoja membretada se genera al enviar la solicitud.</p><?php endif; ?>
+    <?php if ($deTit): ?><p class="cns-ayuda">Formato oficial «Solicitud para coasesorar trabajo escrito», generado con los datos del trámite y firmado con garabato por el asesor y el coasesor propuesto dentro de la plataforma. No hace falta imprimirlo ni subir un escaneado.</p><?php else: ?>
     <ul style="margin:6px 0 10px;padding-left:20px">
       <li>Firma de quien solicita: <strong><?= $modoSol === 'interna' ? 'firma interna de la plataforma (sello de conformidad)' : 'autógrafa' ?></strong></li>
       <li>Vo. Bo. de la coordinación: <strong><?= $modoVobo === 'interna' ? 'firma interna de la plataforma (sello de conformidad)' : 'autógrafa' ?></strong></li>
-    </ul>
+    </ul><?php endif; ?>
     <?php $conVobo = in_array($s['estado'], ['visto_bueno', 'incorporada'], true); ?>
     <?php if ($necesitaEscaneado && !$conVobo && in_array($s['estado'], ['enviada', 'devuelta'], true)): ?>
       <p class="cns-ayuda">La revisión y el Vo. Bo. se hacen aquí, dentro de la plataforma. La firma autógrafa va <strong>después</strong> del Vo. Bo. (o del de enterado): entonces se imprime el oficio, firman quien solicita y la coordinación, y se sube el escaneado para el acta.</p>
@@ -111,6 +119,13 @@ $ruta = static fn(string $x): string => e(url('consejos/solicitudes/' . $x));
       <form method="post" action="<?= $ruta($s['id'] . '/vobo') ?>" class="cns-acciones"><?= $csrf ?>
         <label style="margin:0">Registrar como<select name="tipo"><option value="vobo">Vo. Bo.</option><option value="enterado">De enterado</option></select></label>
         <button class="btn btn-primario" type="submit">Está bien: dar Vo. Bo. y pasar a cartera</button></form>
+    <?php endif; ?>
+    <?php if ($deTit && ConsejosAccess::esGestor() && $s['estado'] === 'visto_bueno'): ?>
+      <h2 style="margin:14px 0 6px;font-size:18px">¿No procede o le falta algo?</h2>
+      <p class="cns-ayuda">Devuélvela a Titulación con la razón: el trámite la marca con observaciones y se avisa por correo y en Traza FI al pasante, a su asesor y a su coasesor hasta que la corrijan.</p>
+      <form method="post" action="<?= $ruta($s['id'] . '/devolver') ?>" style="margin:0 0 12px"><?= $csrf ?>
+        <label>Razón<textarea name="comentario" rows="3" minlength="10" maxlength="1000" required placeholder="Qué falta o por qué no procede…"></textarea></label>
+        <button class="btn" type="submit">Devolver a Titulación</button></form>
     <?php endif; ?>
     <?php if (ConsejosAccess::esGestor() && in_array($s['estado'], ['enviada', 'visto_bueno'], true)): ?>
       <form method="post" action="<?= $ruta($s['id'] . '/apartado') ?>" class="cns-acciones" style="margin-top:10px"><?= $csrf ?>

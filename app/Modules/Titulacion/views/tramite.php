@@ -299,8 +299,14 @@ if ($t['estado'] === 'abierto') {
               <p class="nota"><a href="<?= url(\App\Modules\Titulacion\Services\Archivos::url('tramite_doc', (int) $t['id'], (int) $fila['id']) . '?ver=1') ?>" target="_blank" rel="noopener"><?= !empty($d['generado']) ? 'Ver PDF firmado' : 'Ver PDF enviado' ?></a><?= empty($d['generado']) ? ' · ' . e((string) $fila['nombre_original']) : '' ?><?= !empty($fila['subdir_en']) ? ' · firmado por la Subdirección el ' . e(fecha_corta($fila['subdir_en'])) : ($est === 'aprobado' && \App\Modules\Titulacion\Services\SubdireccionFirma::tipoDeDocumento($d) !== null ? ' · esperando la firma de la Subdirección' : '') ?></p>
             <?php endif; ?>
             <?php if ($fila && !empty($fila['pendiente_firmas'])): ?>
-              <p class="nota">Falta la firma de: <?= e(implode(', ', array_map(static fn(array $x): string => $x['nombre'] . ' (' . $x['rol'] . ')', array_filter(\App\Modules\Titulacion\Services\FirmasExternas::pendientesDe((int) $fila['id']), static fn(array $x): bool => $x['estado'] === 'pendiente')))) ?>. Les llegó un correo con su enlace.</p>
-              <?php if ($editable): ?>
+              <?php $fxs = \App\Modules\Titulacion\Services\FirmasExternas::pendientesDe((int) $fila['id']); $miFirma = null; foreach ($fxs as $x) { if ($x['rol'] === 'pasante' && $x['estado'] === 'pendiente') { $miFirma = $x; } } ?>
+              <?php if ($miFirma): ?>
+                <p class="nota"><strong>Falta tu firma.</strong> Marca en el documento el área de tu firma y dibuja tu garabato; después tu asesoría recibe el correo para firmar.</p>
+                <?php if ($rolAsesoria === null): ?><p><a class="btn btn-mini btn-primario" href="<?= url('titulacion/firma/mia/' . (int) $miFirma['id']) ?>">Firmar el documento</a></p><?php endif; ?>
+              <?php else: ?>
+              <p class="nota">Falta la firma de: <?= e(implode(', ', array_map(static fn(array $x): string => $x['nombre'] . ' (' . \App\Modules\Titulacion\Services\FirmasExternas::etiquetaRol((string) $x['rol']) . ')', array_filter($fxs, static fn(array $x): bool => $x['estado'] === 'pendiente')))) ?>. Les llegó un correo con su enlace.</p>
+              <?php endif; ?>
+              <?php if ($editable && !$miFirma): ?>
                 <form method="post" action="<?= url($base . '/reenviar/' . $dc) ?>"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><button class="btn btn-mini" type="submit">Reenviar el correo a quienes faltan</button></form>
               <?php endif; ?>
             <?php elseif (($d['validacion'] ?? '') === 'comision' && $protocoloEnRevision): ?>
@@ -312,7 +318,7 @@ if ($t['estado'] === 'abierto') {
               <?php else: ?>
                 <form method="post" action="<?= url($base . '/generar/' . $etapa['clave'] . '/' . $dc) ?>">
                   <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
-                  <button class="btn btn-mini btn-primario" type="submit"><?= $dc === 'protocolo_firmado' ? ($est === 'rechazado' ? 'Firmar la versión corregida y enviarla a mi asesor' : 'Firmar y enviar a mi asesor') : ($dc === 'voto_aprobatorio' ? 'Generar el voto y pedir las firmas' : ($dc === 'solicitud_coasesoria' ? 'Generar y pedir la firma de mi asesor y coasesor' : 'Firmar electrónicamente y enviar')) ?></button>
+                  <button class="btn btn-mini btn-primario" type="submit"><?= $dc === 'protocolo_firmado' ? ($est === 'rechazado' ? 'Generar la versión corregida y firmarla' : 'Generar el protocolo y firmarlo') : ($dc === 'voto_aprobatorio' ? 'Generar el voto y pedir las firmas' : ($dc === 'solicitud_coasesoria' ? 'Generar y pedir la firma de mi asesor y coasesor' : 'Generar y firmar')) ?></button>
                 </form>
               <?php endif; ?>
               <?php if ($d['condicion'] && $est !== 'no_aplica' && empty($d['oficio'])): ?>

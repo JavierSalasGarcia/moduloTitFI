@@ -157,6 +157,7 @@ final class Acceso
      */
     public const CATALOGO = [
         'titulacion.personal' => ['nombre' => 'Personal de Titulación (gestión de trámites)', 'titular' => true],
+        'posgrado.personal' => ['nombre' => 'Personal de Apoyo a Grado (gestión de trámites de posgrado)', 'titular' => true],
         'asuntos.gestor' => ['nombre' => 'Gestión de Asuntos (oficinas)', 'titular' => true],
         'reuniones.precargar' => ['nombre' => 'Reuniones: precargar y administrar', 'titular' => true],
         'documentos.subir' => ['nombre' => 'Archivo documental: subir documentos', 'titular' => true],

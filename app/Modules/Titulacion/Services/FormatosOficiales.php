@@ -575,22 +575,9 @@ final class FormatosOficiales
      */
     public static function revisionProtocolo(array $t, array $e): array
     {
-        $pdf = Hoja::nueva((string) ($t['folio'] ?? ''), false);
-        $pdf->SetY(14);
-        $img = dirname(__DIR__) . '/plantillas/img';
-        if (is_file($img . '/uaem.jpg')) {
-            $pdf->Image($img . '/uaem.jpg', 22, 10, 22);
-        }
-        if (is_file($img . '/facultad.jpg')) {
-            $pdf->Image($img . '/facultad.jpg', 168, 10, 26);
-        }
-        $pdf->SetFont('Helvetica', 'B', 10);
-        foreach (['UNIVERSIDAD AUTÓNOMA DEL ESTADO DE MÉXICO', 'FACULTAD DE INGENIERÍA'] as $l) {
-            $pdf->Cell(0, 5, Hoja::l1($l), 0, 1, 'C');
-        }
-        $pdf->Ln(3);
-        $pdf->Cell(0, 5, Hoja::l1('REVISIÓN DE PROTOCOLO'), 0, 1, 'C');
-        $pdf->SetY(40);
+        // Hoja membretada de la Facultad, como los oficios.
+        $pdf = Hoja::nueva((string) ($t['folio'] ?? ''), true);
+        $pdf->titulo('REVISIÓN DE PROTOCOLO');
         $pdf->datos([
             ['NOMBRE DEL PASANTE:', (string) ($e['nombre'] ?? '')], ['No. DE CUENTA:', (string) ($e['cuenta'] ?? '')],
             ['TÍTULO DEL TRABAJO:', (string) ($e['titulo'] ?? '')], ['MODALIDAD:', (string) ($e['modalidad_nombre'] ?? '')],

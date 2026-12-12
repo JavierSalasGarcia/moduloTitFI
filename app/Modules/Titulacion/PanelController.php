@@ -256,7 +256,7 @@ final class PanelController extends TitulacionBase
             $add('Firmas', $n . ' documento(s) esperan tu firma electrónica', 'titulacion/firmas', null, null);
         }
         if (TitulacionAccess::esPersonal()) {
-            $porValidar = (int) Database::valor("SELECT COUNT(DISTINCT d.tramite_id) FROM tit_documentos d JOIN tit_tramites t ON t.id = d.tramite_id WHERE d.origen = 'alumno' AND d.estado = 'en_revision' AND d.pendiente_firmas = 0 AND t.estado = 'abierto'");
+            $porValidar = (int) Database::valor("SELECT COUNT(DISTINCT d.tramite_id) FROM tit_documentos d JOIN tit_tramites t ON t.id = d.tramite_id WHERE d.origen = 'alumno' AND d.estado = 'en_revision' AND d.pendiente_firmas = 0 AND d.clave <> 'solicitud_coasesoria' AND t.estado = 'abierto'");
             if ($porValidar > 0) {
                 $add('Validación', $porValidar . ' trámite(s) con documentos por validar', 'titulacion/gestion?pendientes=1', null, null);
             }
@@ -268,6 +268,12 @@ final class PanelController extends TitulacionBase
             $t = TitulacionRepository::obtener((int) $t['id']);
             [$flujo] = $this->evaluar($t);
             foreach ($flujo['etapas'] as $e) {
+                // Cada documento con observaciones queda como pendiente propio hasta que se subsane.
+                foreach ($e['docs_estado'] ?? [] as $dc => $de) {
+                    if ($de['estado'] === 'rechazado' && !empty($de['fila'])) {
+                        $add('Corregir', 'Atender la observación de «' . $de['def']['nombre'] . '»' . (!empty($de['fila']['comentario']) ? ': ' . mb_strimwidth((string) $de['fila']['comentario'], 0, 140, '…') : ''), 'titulacion/licenciatura/tramite/' . (int) $t['id'] . '?etapa=' . $e['clave'] . '#doc-' . $dc, (int) $t['id'], $t['folio'], $de['fila']['revisado_en'] ?? null);
+                    }
+                }
                 if ($e['situacion'] === 'actual' && ($e['paso']['turno'] ?? '') === 'alumno') {
                     $add('Mi trámite', $e['titulo'] . ': ' . $e['paso']['texto'], 'titulacion/licenciatura/tramite/' . (int) $t['id'] . '?etapa=' . $e['clave'], (int) $t['id'], $t['folio']);
                 }

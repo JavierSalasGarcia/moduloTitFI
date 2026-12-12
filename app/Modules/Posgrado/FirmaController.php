@@ -333,6 +333,13 @@ final class FirmaController extends PosgradoBase
             $items[] = ['tipo' => 'Firma', 'texto' => (in_array($f['documento'], ['acuse', 'acuse_previo'], true) ? 'Acusar de recibido tu invitación al sínodo' . ($f['documento'] === 'acuse_previo' ? ' del examen previo' : '') . ' de ' : 'Firmar ' . (Catalogo::firmables()[$f['documento']]['que'] ?? 'un documento') . ' de ') . $f['alumno_nombre'],
                 'enlace' => 'posgrado/firma/mia/' . (int) $f['id'], 'fecha' => $f['enviada_en']];
         }
+        // Documentos que Apoyo a Grado devolvió con observaciones: quedan pendientes hasta que el egresado los corrija.
+        foreach (\App\Core\Database::todas(
+            "SELECT d.clave, d.comentario, d.revisado_en, t.id AS tramite_id, t.folio FROM pos_documentos d JOIN pos_tramites t ON t.id = d.tramite_id
+              WHERE t.alumno_id = ? AND t.estado = 'abierto' AND d.estado = 'devuelto' ORDER BY d.id", [(int) Auth::id()]) as $d) {
+            $items[] = ['tipo' => 'Corregir', 'texto' => 'Atender la observación de «' . GestionController::nombreDocumento((string) $d['clave']) . '»' . ($d['comentario'] ? ': ' . mb_strimwidth((string) $d['comentario'], 0, 140, '…') : ''),
+                'enlace' => 'posgrado/tramite/' . (int) $d['tramite_id'] . '#doc-' . $d['clave'], 'fecha' => $d['revisado_en']];
+        }
         if (PosgradoAccess::puedeFirmarCoordinacion() && ($n = count(Firmas::pendientesCoordinacion())) > 0) {
             $items[] = ['tipo' => 'Firmas', 'texto' => $n === 1 ? '1 documento de posgrado espera la firma de la Coordinación' : $n . ' documentos de posgrado esperan la firma de la Coordinación', 'enlace' => 'posgrado/firmas', 'fecha' => null];
         }

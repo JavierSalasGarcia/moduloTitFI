@@ -231,6 +231,9 @@ final class SolicitudController extends ConsejosBase
     {
         $s = $this->solicitud($id);
         $motivo = mb_substr(trim($this->post('comentario')), 0, 1000);
+        if (!empty($s['tit_tramite_id'])) {
+            $this->devolverATitulacion($s, $motivo);
+        }
         if (!Solicitudes::esCoordinadorDe($s, Auth::id()) || $s['estado'] !== 'enviada') {
             flash('error', 'Solo la coordinación a la que se dirige puede devolver una solicitud enviada.');
             redirigir('consejos/solicitudes/' . $s['id']);
@@ -245,6 +248,28 @@ final class SolicitudController extends ConsejosBase
         Audit::record('consejos::solicitud', 'correcto', 'Devuelve ' . $s['folio'] . ' (ronda ' . $ronda . ')');
         Solicitudes::avisar((int) $s['solicitante_id'], 'Tu solicitud ' . $s['folio'] . ' fue devuelta', $s['coordinacion'] . ' devolvió tu solicitud: ' . $motivo, 'consejos/solicitudes/' . (int) $s['id'], 'Corregir la solicitud');
         flash('exito', 'Observaciones enviadas: la solicitud regresó a quien la redactó para que la corrija. Cuando la reenvíe te llegará de nuevo.');
+        redirigir('consejos/solicitudes');
+    }
+
+    /**
+     * La Subdirección devuelve una solicitud de coasesoría que envió Titulación (no procede o le falta algo): el motivo llega al
+     * trámite, que la marca con observaciones y avisa al pasante, a su asesor y a su coasesor.
+     */
+    private function devolverATitulacion(array $s, string $motivo): never
+    {
+        if (!ConsejosAccess::esGestor() || $s['estado'] !== 'visto_bueno') {
+            flash('error', 'Solo quien gestiona los Consejos puede devolver, mientras espera reunión, una solicitud que envió Titulación.');
+            redirigir('consejos/solicitudes/' . $s['id']);
+        }
+        if (mb_strlen($motivo) < 10) {
+            flash('error', 'Escribe la razón por la que se devuelve (mínimo 10 caracteres): la recibirán el pasante, su asesor y su coasesor.');
+            redirigir('consejos/solicitudes/' . $s['id']);
+        }
+        Database::ejecutar("UPDATE consejos_solicitudes SET estado = 'devuelta', comentario = ? WHERE id = ?", [$motivo, (int) $s['id']]);
+        Database::ejecutar("INSERT INTO consejos_solicitud_obs (solicitud_id, ronda, tipo, autor_id, texto) VALUES (?, ?, 'observacion', ?, ?)", [(int) $s['id'], Solicitudes::ronda((int) $s['id']) + 1, (int) Auth::id(), $motivo]);
+        Audit::record('consejos::solicitud', 'correcto', 'Devuelve a Titulación ' . $s['folio']);
+        \App\Modules\Titulacion\Services\Coasesoria::desdeSolicitud((int) $s['id']);
+        flash('exito', 'Solicitud devuelta: el trámite de titulación la muestra con tu razón y se avisó al pasante, a su asesor y a su coasesor.');
         redirigir('consejos/solicitudes');
     }
 

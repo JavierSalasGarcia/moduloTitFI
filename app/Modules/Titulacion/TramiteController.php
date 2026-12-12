@@ -155,6 +155,10 @@ final class TramiteController extends TitulacionBase
     {
         $this->privado();
         $t = $this->tramite($id);
+        if (Flujo::tieneCoasesor($t) && Services\Coasesoria::solicitud((int) $t['id']) !== null) {
+            Services\Coasesoria::sincronizar((int) $t['id']);   // respaldo: lo que pasó en los Consejos se refleja al abrirlo
+            $t = $this->tramite($id);
+        }
         [$flujo, $docs] = $this->evaluar($t);
         $claves = array_column($flujo['etapas'], 'clave');
         $pedida = (string) ($_GET['etapa'] ?? '');
@@ -433,7 +437,10 @@ final class TramiteController extends TitulacionBase
         redirigir($volver);
     }
 
-    /** Firma electrónicamente el formato generado con los datos del pasante y lo envía a validación (sin descargar ni subir nada). */
+    /**
+     * Genera el formato con los datos del trámite y abre la pantalla de firma: el pasante dibuja su garabato y delimita el área de
+     * su firma; su asesoría recibe el correo para firmar en cuanto él firma (sin descargar, imprimir ni subir nada).
+     */
     public function generar(string $id, string $etapaClave, string $docClave): void
     {
         $t = $this->tramite($id);
@@ -463,18 +470,19 @@ final class TramiteController extends TitulacionBase
                 redirigir($volver);
             }
             try {
-                [$ruta, $cajas] = DocumentosGenerados::firmarProtocolo($t, (string) ($t['datos']['datos']['nombre'] ?? Auth::usuario()['nombre'] ?? ''));
+                [$ruta, $cajas] = DocumentosGenerados::generarParaFirmas($t, 'protocolo');
             } catch (Throwable $e) {
                 error_log('Titulación: no se pudo generar el protocolo: ' . $e->getMessage());
                 flash('error', 'No se pudo generar el protocolo. Intenta de nuevo.');
                 redirigir($volver);
             }
             $docId = TitulacionRepository::registrarDocumento((int) $t['id'], $etapaClave, $docClave, 'alumno', 'en_revision', $ruta, 'protocolo_' . $t['folio'] . '.pdf', Auth::id());
-            FirmasExternas::solicitarProtocolo($t, $docId, $cajas);
-            Audit::record('titulacion::firma_pasante', 'correcto', 'Trámite ' . $t['id'] . ' · protocolo');
+            DocumentosGenerados::guardarCajas($docId, $cajas);
+            $firma = FirmasExternas::solicitar($t, $docId, FirmasExternas::firmantesProtocolo($t, $cajas), true, $cajas['pasante'] ?? null);
+            Audit::record('titulacion::genera', 'correcto', 'Trámite ' . $t['id'] . ' · protocolo');
             $this->sincronizar((int) $t['id']);
-            flash('exito', 'Protocolo firmado. Enviamos a tu asesor un correo para que lo firme; cuando lo haga pasa a la comisión.');
-            redirigir($volver);
+            flash('exito', 'Protocolo generado. Fírmalo: marca el área de tu firma y dibuja tu garabato. Después tu asesoría recibe el correo para firmarlo y pasa a la comisión.');
+            redirigir('titulacion/firma/mia/' . $firma);
         }
         if ($docClave === 'voto_aprobatorio') {
             try {
@@ -493,7 +501,7 @@ final class TramiteController extends TitulacionBase
             redirigir($volver);
         }
         if ($docClave === 'solicitud_coasesoria') {
-            // La firman el asesor (solicita) y el coasesor propuesto (Vo. Bo.), cada uno desde su correo; luego la valida Titulación.
+            // La firman el asesor (solicita) y el coasesor propuesto (Vo. Bo.), cada uno desde su correo; luego va sola a la Subdirección (Services\Coasesoria).
             try {
                 [$ruta, $cajas] = DocumentosGenerados::generarParaFirmas($t, 'coasesoria');
             } catch (Throwable $e) {
@@ -513,14 +521,14 @@ final class TramiteController extends TitulacionBase
             TitulacionRepository::evento((int) $t['id'], Auth::id(), 'documento', 'Se generó la solicitud de aval de coasesoría para los H.H. Consejos y se pidió la firma del asesor y del coasesor.');
             Audit::record('titulacion::coasesoria', 'correcto', 'Trámite ' . $t['id']);
             $this->sincronizar((int) $t['id']);
-            flash('exito', 'Solicitud de coasesoría generada. Tu asesor y tu coasesor recibieron un correo para firmarla; después Titulación la valida y la ingresa a los H.H. Consejos.');
+            flash('exito', 'Solicitud de coasesoría generada. Tu asesor y tu coasesor recibieron un correo para firmarla; en cuanto firmen, la plataforma la envía a la Subdirección Académica para ingresarla a los H.H. Consejos.');
             redirigir($volver);
         }
         try {
-            [$ruta, $cajas] = DocumentosGenerados::firmarPorPasante($t, (string) $def['formato'], (string) ($t['datos']['datos']['nombre'] ?? Auth::usuario()['nombre'] ?? ''));
+            [$ruta, $cajas] = DocumentosGenerados::generarParaFirmas($t, (string) $def['formato']);
         } catch (Throwable $e) {
             if (!$e instanceof \RuntimeException) {
-                error_log('Titulación: no se pudo firmar ' . $docClave . ': ' . $e->getMessage());
+                error_log('Titulación: no se pudo generar ' . $docClave . ': ' . $e->getMessage());
             }
             flash('error', $e instanceof \RuntimeException ? $e->getMessage() : 'No se pudo generar el documento. Intenta de nuevo.');
             redirigir($volver);
@@ -528,18 +536,12 @@ final class TramiteController extends TitulacionBase
         $docId = TitulacionRepository::registrarDocumento((int) $t['id'], $etapaClave, $docClave, 'alumno', 'en_revision', $ruta, $def['formato'] . '_' . $t['folio'] . '.pdf', Auth::id());
         DocumentosGenerados::guardarCajas($docId, $cajas);
         $conAsesor = in_array($def['formato'], Services\FormatosOficiales::CON_ASESOR, true) && isset($cajas['asesor']);
-        if ($conAsesor) {
-            FirmasExternas::solicitar($t, $docId, array_map(static fn(array $f): array => $f + ['caja' => $cajas['asesor']], FirmasExternas::asesores($t, false)));
-        }
-        TitulacionRepository::evento((int) $t['id'], Auth::id(), 'documento', 'Documento firmado por el pasante' . ($conAsesor ? '; se pidió el Vo. Bo. de tu asesor' : ' y enviado a validación') . ': ' . $def['nombre']);
-        Audit::record('titulacion::firma_pasante', 'correcto', 'Trámite ' . $t['id'] . ' · ' . $docClave);
+        $firma = FirmasExternas::solicitar($t, $docId, $conAsesor ? array_map(static fn(array $f): array => $f + ['caja' => $cajas['asesor']], FirmasExternas::asesores($t, false)) : [], true, $cajas['pasante'] ?? null);
+        TitulacionRepository::evento((int) $t['id'], Auth::id(), 'documento', 'Se generó «' . $def['nombre'] . '» para firmar' . ($conAsesor ? '; al firmarlo, tu asesor recibe el correo para su Vo. Bo.' : '') . '.');
+        Audit::record('titulacion::genera', 'correcto', 'Trámite ' . $t['id'] . ' · ' . $docClave);
         $this->sincronizar((int) $t['id']);
-        if ($conAsesor) {
-            flash('exito', 'Documento firmado. Enviamos a tu asesor un correo para su Vo. Bo.; después lo valida Titulación.');
-            redirigir($volver);
-        }
-        flash('exito', 'Documento firmado y enviado. Personal de Titulación lo validará.');
-        redirigir($volver);
+        flash('exito', 'Documento generado. Fírmalo: marca el área de tu firma y dibuja tu garabato.' . ($conAsesor ? ' Después tu asesor recibe el correo para su Vo. Bo.' : ''));
+        redirigir('titulacion/firma/mia/' . $firma);
     }
 
     /** Reenvía al asesor el enlace de firma (el anterior deja de servir). */

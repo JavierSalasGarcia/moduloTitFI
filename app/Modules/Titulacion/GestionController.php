@@ -54,6 +54,10 @@ final class GestionController extends TitulacionBase
     {
         $this->privado();
         $t = $this->tramite($id, true);
+        if (Flujo::tieneCoasesor($t) && Services\Coasesoria::solicitud((int) $t['id']) !== null) {
+            Services\Coasesoria::sincronizar((int) $t['id']);   // respaldo: lo que pasó en los Consejos se refleja al abrirlo
+            $t = $this->tramite($id, true);
+        }
         [$flujo, $docs] = $this->evaluar($t);
         $this->vista('gestion_tramite', [
             'titulo' => 'Expediente ' . $t['folio'],
@@ -95,6 +99,10 @@ final class GestionController extends TitulacionBase
             flash('error', 'El documento aún espera la firma del asesor.');
             redirigir($volver);
         }
+        if ($d['clave'] === Services\Coasesoria::CLAVE && (int) (Services\Coasesoria::estado((int) $t['id'])['documento_id'] ?? 0) === (int) $d['id']) {
+            flash('error', 'Esta solicitud ya está en los H.H. Consejos: la resuelven ellos y su acuerdo se refleja aquí solo.');
+            redirigir($volver);
+        }
         $etapaDef = Catalogo::etapa((string) $t['modalidad'], $t['variante'] ?: null, (string) $d['etapa']);
         $defDoc = $etapaDef ? Catalogo::documentoDeEtapa($etapaDef, (string) $d['clave']) : null;
         if (($defDoc['validacion'] ?? '') === 'comision' && RevisionRepository::comisionConfigurada((string) ($t['datos']['datos']['carrera'] ?? ''))) {
@@ -127,9 +135,29 @@ final class GestionController extends TitulacionBase
         if (!$t['responsable_id']) {
             Database::ejecutar('UPDATE tit_tramites SET responsable_id = ? WHERE id = ?', [Auth::id(), (int) $t['id']]);
         }
+        if ($estado === 'rechazado') {
+            self::avisarObservacion($t, $nombre, $comentario, 'titulacion/licenciatura/tramite/' . (int) $t['id'] . '?etapa=' . rawurlencode((string) $d['etapa']) . '#doc-' . rawurlencode((string) $d['clave']));
+        }
         $this->sincronizar((int) $t['id']);
-        flash('exito', $estado === 'aprobado' ? 'Documento validado.' : 'Documento devuelto al pasante con tus observaciones.');
+        flash('exito', $estado === 'aprobado' ? 'Documento validado.' : 'Documento devuelto al pasante con tus observaciones; le llegó un correo y una notificación de Traza FI.');
         redirigir($volver);
+    }
+
+    /**
+     * Observación del personal de Titulación: llega al pasante por correo y como notificación de Traza FI, con la razón y el enlace
+     * al paso; el pendiente sigue en su panel (y se le recuerda) hasta que lo subsane.
+     */
+    public static function avisarObservacion(array $t, string $que, string $razon, string $ruta): void
+    {
+        $nombre = (string) ($t['datos']['datos']['nombre'] ?? $t['alumno_nombre'] ?? '');
+        try {
+            Services\Correo::enviar((string) $t['alumno_email'], $nombre, 'Hay que corregir: ' . $que . ' · ' . $t['folio'],
+                'El personal de Titulación revisó «' . $que . '» de tu trámite ' . $t['folio'] . ' y no lo aprobó por esta razón: «' . $razon . '». '
+                . 'Qué hacer: abre el paso, atiende la observación y vuelve a enviarlo. Quedará en tus pendientes hasta que lo subsanes.',
+                'Atender la observación', Services\Correo::enlace($ruta), 'observacion', (int) $t['id']);
+        } catch (Throwable $e) {
+            error_log('Titulación: no se avisó la observación: ' . $e->getMessage());
+        }
     }
 
     public function cotejo(string $id, string $docId): void

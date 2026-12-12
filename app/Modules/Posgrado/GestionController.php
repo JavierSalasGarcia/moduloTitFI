@@ -117,7 +117,7 @@ final class GestionController extends PosgradoBase
     }
 
     /** Nombre legible de un documento por su clave. */
-    private static function nombreDocumento(string $clave): string
+    public static function nombreDocumento(string $clave): string
     {
         return Catalogo::nombreDocumento($clave);
     }

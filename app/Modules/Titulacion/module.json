@@ -913,6 +913,14 @@
       "App\\Modules\\Titulacion\\FirmaExternaController",
       "firmarPropia"
     ],
+    "POST /titulacion/firma/mia/{id}/trazo-enlace": [
+      "App\\Modules\\Titulacion\\FirmaExternaController",
+      "trazoEnlace"
+    ],
+    "GET /titulacion/firma/mia/{id}/trazo-estado": [
+      "App\\Modules\\Titulacion\\FirmaExternaController",
+      "trazoEstado"
+    ],
     "GET /titulacion/jurado/mia/{id}": [
       "App\\Modules\\Titulacion\\JuradoController",
       "coordinadorMio"

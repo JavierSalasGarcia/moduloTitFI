@@ -49,9 +49,13 @@ final class VerificarPdfController extends Controller
         $sha = hash('sha256', $bytes);
         $fila = Database::una('SELECT * FROM firma_autografas WHERE sha256_despues = ? ORDER BY id DESC LIMIT 1', [$sha]);
         if ($fila) {
-            $cadena = Database::todas('SELECT codigo, nombre_firmante, orden, creado_en, sha256_despues FROM firma_autografas WHERE documento_id = ? AND id <= ? ORDER BY id', [$fila['documento_id'], $fila['id']]);
-            $posteriores = (int) Database::valor('SELECT COUNT(*) FROM firma_autografas WHERE documento_id = ? AND id > ?', [$fila['documento_id'], $fila['id']]);
-            $folio = (string) Database::valor('SELECT folio FROM firma_solicitudes WHERE id = ?', [$fila['solicitud_id']]);
+            // contexto «titulacion»: documento de un trámite de titulación (solicitud_id = firma de tit_firmas_externas).
+            $ctx = $fila['contexto'] ?? null;
+            $cadena = Database::todas('SELECT codigo, nombre_firmante, orden, creado_en, sha256_despues FROM firma_autografas WHERE documento_id = ? AND contexto <=> ? AND id <= ? ORDER BY id', [$fila['documento_id'], $ctx, $fila['id']]);
+            $posteriores = (int) Database::valor('SELECT COUNT(*) FROM firma_autografas WHERE documento_id = ? AND contexto <=> ? AND id > ?', [$fila['documento_id'], $ctx, $fila['id']]);
+            $folio = (string) ($ctx === 'titulacion'
+                ? Database::valor('SELECT t.folio FROM tit_firmas_externas f JOIN tit_tramites t ON t.id = f.tramite_id WHERE f.id = ?', [$fila['solicitud_id']])
+                : Database::valor('SELECT folio FROM firma_solicitudes WHERE id = ?', [$fila['solicitud_id']]));
             return ['estado' => 'integro', 'sha' => $sha, 'cadena' => $cadena, 'posteriores' => $posteriores, 'folio' => $folio];
         }
         // No coincide con ninguna versión registrada: ¿decía haber salido de la plataforma?

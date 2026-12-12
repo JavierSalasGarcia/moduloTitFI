@@ -17,6 +17,7 @@ abstract class TitulacionBase extends Controller
     {
         if (Auth::usuario() !== null) {
             Services\RevisionRecordatorios::siToca();   // respaldo del cron: recordatorios de revisiones vencidas, a lo más cada hora
+            Services\Observaciones::siToca();           // observaciones sin atender (licenciatura y posgrado), a lo más una vez al día
         }
         header('Cache-Control: no-store, private, max-age=0');
         header('Pragma: no-cache');

@@ -18,15 +18,18 @@ final class Trazo
     private const VIDA_ENLACE = 600;
     private const VIDA_TRAZO = 1800;
 
-    /** @return array{id:int,token:string} */
-    public static function crear(int $solicitudId, int $usuarioId): array
+    /**
+     * @param ?string $contexto null = solicitud del módulo Firmas; «titulacion» = firma de un trámite de titulación (tit_firmas_externas)
+     * @return array{id:int,token:string}
+     */
+    public static function crear(int $solicitudId, int $usuarioId, ?string $contexto = null): array
     {
         Database::ejecutar('DELETE FROM firma_trazos WHERE vence_en < NOW()');
-        Database::ejecutar('DELETE FROM firma_trazos WHERE solicitud_id = ? AND usuario_id = ?', [$solicitudId, $usuarioId]);
+        Database::ejecutar('DELETE FROM firma_trazos WHERE solicitud_id = ? AND usuario_id = ? AND contexto <=> ?', [$solicitudId, $usuarioId, $contexto]);
         $token = bin2hex(random_bytes(24));
         $id = Database::ejecutar(
-            'INSERT INTO firma_trazos (solicitud_id, usuario_id, token_hash, vence_en) VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL ' . self::VIDA_ENLACE . ' SECOND))',
-            [$solicitudId, $usuarioId, hash('sha256', $token)]
+            'INSERT INTO firma_trazos (contexto, solicitud_id, usuario_id, token_hash, vence_en) VALUES (?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL ' . self::VIDA_ENLACE . ' SECOND))',
+            [$contexto, $solicitudId, $usuarioId, hash('sha256', $token)]
         );
         return ['id' => (int) $id, 'token' => $token];
     }
@@ -37,8 +40,11 @@ final class Trazo
             return null;
         }
         return Database::una(
-            "SELECT t.id, t.solicitud_id, s.folio FROM firma_trazos t JOIN firma_solicitudes s ON s.id = t.solicitud_id
-              WHERE t.token_hash = ? AND t.trazo IS NULL AND t.vence_en > NOW() AND s.estado = 'en_ruta'",
+            "SELECT t.id, t.solicitud_id, COALESCE(s.folio, tt.folio) AS folio FROM firma_trazos t
+               LEFT JOIN firma_solicitudes s ON t.contexto IS NULL AND s.id = t.solicitud_id AND s.estado = 'en_ruta'
+               LEFT JOIN tit_firmas_externas fe ON t.contexto = 'titulacion' AND fe.id = t.solicitud_id AND fe.estado = 'pendiente'
+               LEFT JOIN tit_tramites tt ON tt.id = fe.tramite_id
+              WHERE t.token_hash = ? AND t.trazo IS NULL AND t.vence_en > NOW() AND (s.id IS NOT NULL OR fe.id IS NOT NULL)",
             [hash('sha256', $token)]
         );
     }
@@ -56,9 +62,9 @@ final class Trazo
         );
     }
 
-    public static function ver(int $id, int $solicitudId, int $usuarioId): ?string
+    public static function ver(int $id, int $solicitudId, int $usuarioId, ?string $contexto = null): ?string
     {
-        $v = Database::valor('SELECT trazo FROM firma_trazos WHERE id = ? AND solicitud_id = ? AND usuario_id = ? AND vence_en > NOW()', [$id, $solicitudId, $usuarioId]);
+        $v = Database::valor('SELECT trazo FROM firma_trazos WHERE id = ? AND solicitud_id = ? AND usuario_id = ? AND contexto <=> ? AND vence_en > NOW()', [$id, $solicitudId, $usuarioId, $contexto]);
         if ($v === false || $v === null || $v === '') {
             return null;
         }

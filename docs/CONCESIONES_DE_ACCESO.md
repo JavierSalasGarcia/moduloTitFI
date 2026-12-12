@@ -39,7 +39,8 @@ Cada política conserva sus reglas actuales y suma la concesión como vía adici
 
 | Función concedible | Política que la reconoce |
 |---|---|
-| `titulacion.personal` | `TitulacionAccess::esPersonal` |
+| `titulacion.personal` | `TitulacionAccess::esPersonal` (revisa y valida la documentación de licenciatura) |
+| `posgrado.personal` | `PosgradoAccess::esPersonalOperativo` (Apoyo a Grado: revisa y valida la documentación de posgrado) |
 | `asuntos.gestor` | `AsuntosAccess::esGestor` |
 | `reuniones.precargar` | `ReunionPolicy::puedePrecargar` |
 | `documentos.subir` | `DocumentArchive::uploader` |

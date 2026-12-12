@@ -90,8 +90,10 @@ final class Solicitudes
     public static function incorporar(array $s, int $reunionId): int
     {
         $numero = (int) Database::valor('SELECT COALESCE(MAX(numero), 0) + 1 FROM consejos_asuntos WHERE reunion_id = ? AND grupo = ?', [$reunionId, $s['grupo']]);
-        $quien = self::nombreCompleto((int) $s['vobo_por']);
-        $nota = '<p><i>' . ($s['vobo_tipo'] === 'enterado' ? 'De enterado' : 'Vo. Bo.') . ': ' . htmlspecialchars($quien, ENT_QUOTES, 'UTF-8') . ', ' . htmlspecialchars((string) $s['coordinacion'], ENT_QUOTES, 'UTF-8') . '.</i></p>';
+        $deTitulacion = !empty($s['tit_tramite_id']);
+        $quien = $deTitulacion ? '' : self::nombreCompleto((int) $s['vobo_por']);
+        // Las solicitudes de coasesoría que envía Titulación no llevan Vo. Bo. de coordinación: las firmaron en línea el asesor y el coasesor.
+        $nota = $deTitulacion ? '' : '<p><i>' . ($s['vobo_tipo'] === 'enterado' ? 'De enterado' : 'Vo. Bo.') . ': ' . htmlspecialchars($quien, ENT_QUOTES, 'UTF-8') . ', ' . htmlspecialchars((string) $s['coordinacion'], ENT_QUOTES, 'UTF-8') . '.</i></p>';
         $ant = (string) $s['antecedentes_html'] . $nota;
         $aid = Database::ejecutar(
             "INSERT INTO consejos_asuntos (reunion_id, grupo, numero, origen, solicitud_id, solicitud_html, antecedentes_html, texto_busqueda, creado_por) VALUES (?, ?, ?, 'academico', ?, ?, ?, ?, ?)",
@@ -112,6 +114,11 @@ final class Solicitudes
             Database::ejecutar('INSERT IGNORE INTO consejos_asunto_profesores (asunto_id, usuario_id) SELECT ?, id FROM usuarios WHERE id = ? AND activo = 1', [$aid, $uid]);
         }
         Database::ejecutar("UPDATE consejos_solicitudes SET estado = 'incorporada', reunion_id = ?, asunto_id = ? WHERE id = ?", [$reunionId, $aid, (int) $s['id']]);
+        if ($deTitulacion) {
+            // El trámite de titulación refleja el caso y avisa al pasante, a su asesor y a su coasesor (no entran a Consejos).
+            \App\Modules\Titulacion\Services\Coasesoria::desdeSolicitud((int) $s['id']);
+            return $aid;
+        }
         $r = Database::una('SELECT etiqueta FROM consejos_reuniones WHERE id = ?', [$reunionId]);
         self::avisar((int) $s['solicitante_id'], 'Tu solicitud ' . $s['folio'] . ' está en el acta', 'Con el Vo. Bo. de ' . $s['coordinacion'] . ', tu solicitud ' . $s['folio'] . ' quedó como caso ' . Texto::clave((string) $s['grupo'], $numero) . ' de la reunión ' . ($r['etiqueta'] ?? '') . '.', 'consejos/solicitudes/' . (int) $s['id'], 'Ver mi solicitud');
         return $aid;

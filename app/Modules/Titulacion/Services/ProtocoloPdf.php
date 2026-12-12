@@ -36,28 +36,9 @@ final class ProtocoloPdf
             }
         }
 
-        $pdf = Hoja::nueva((string) ($t['folio'] ?? ''), false);
-        $pdf->SetMargins(22, 18, 22);
-        $pdf->SetAutoPageBreak(true, 22);
-        $img = dirname(__DIR__) . '/plantillas/img';
-        if (is_file($img . '/uaem.jpg')) {
-            $pdf->Image($img . '/uaem.jpg', 22, 12, 24);
-        }
-        if (is_file($img . '/facultad.jpg')) {
-            $pdf->Image($img . '/facultad.jpg', 172, 12, 22);
-        }
-        $pdf->SetY(15);
-        $pdf->SetTextColor(44, 82, 52);
-        $pdf->SetFont('Helvetica', 'B', 11);
-        $pdf->Cell(0, 5, self::l1('Universidad Autónoma del Estado de México'), 0, 1, 'C');
-        $pdf->Cell(0, 5, self::l1('Facultad de Ingeniería'), 0, 1, 'C');
-        $pdf->SetFont('Helvetica', '', 9);
-        $pdf->Cell(0, 5, self::l1('Departamento de Evaluación Profesional'), 0, 1, 'C');
-        $pdf->SetDrawColor(156, 132, 18);
-        $pdf->SetLineWidth(0.6);
-        $pdf->Line(22, 37, 194, 37);
+        // Hoja membretada de la Facultad, la misma de los oficios (Hoja::nueva con su fondo y márgenes).
+        $pdf = Hoja::nueva((string) ($t['folio'] ?? ''), true);
         $pdf->SetTextColor(25, 25, 25);
-        $pdf->SetY(42);
 
         $pdf->SetFont('Helvetica', 'B', 11);
         if ($anonimo) {
@@ -157,8 +138,9 @@ final class ProtocoloPdf
         $pdf->SetFont('Helvetica', '', 9.5);
         $pdf->Cell(0, 5, self::l1('Correo: ' . ($p['correo_pers'] ?? '—') . '   Teléfono: ' . ($p['telefono'] ?? '—')), 0, 1);
 
+        $coasesor = $anonimo ? '' : trim((string) ($r['coasesor'] ?? ''));
         // Bloque de firmas (se mantiene junto en una sola página).
-        if ($pdf->GetY() > 215) {
+        if ($pdf->GetY() > ($coasesor !== '' ? 180 : 215)) {
             $pdf->AddPage();
         }
         $pdf->Ln(6);
@@ -184,6 +166,18 @@ final class ProtocoloPdf
             'pasante' => ['p' => $pagina, 'x' => 24 * $mm, 'y' => $y * $mm, 'w' => 74 * $mm],
             'asesor' => ['p' => $pagina, 'x' => 118 * $mm, 'y' => $y * $mm, 'w' => 74 * $mm],
         ];
+        if ($coasesor !== '') {
+            // El coasesor firma en su propia línea, centrada debajo.
+            $y2 = $y + 34;
+            $pdf->Line(71, $y2, 145, $y2);
+            $pdf->SetFont('Helvetica', 'B', 10);
+            $pdf->SetXY(71, $y2 + 1);
+            $pdf->Cell(74, 5, 'Nombre y firma del coasesor', 0, 0, 'C');
+            $pdf->SetFont('Helvetica', '', 9);
+            $pdf->SetXY(71, $y2 + 6);
+            $pdf->Cell(74, 5, self::l1(mb_strimwidth(\App\Core\Persona::tratamiento(['nombre' => $coasesor, 'grado' => $r['coasesor_grado'] ?? null]), 0, 44, '…')), 0, 0, 'C');
+            $cajas['coasesor'] = ['p' => $pagina, 'x' => 71 * $mm, 'y' => $y2 * $mm, 'w' => 74 * $mm];
+        }
         return [$pdf->Output('S'), $cajas];
     }
 }

@@ -140,6 +140,9 @@ final class OficioController extends ConsejosBase
         Database::ejecutar('INSERT INTO consejos_archivos (reunion_id, asunto_id, oficio_id, tipo, nombre, ruta, bytes, subido_por) VALUES (?, ?, ?, \'dictamen\', ?, ?, ?, ?)',
             [(int) $r['id'], (int) $a['id'], (int) $o['id'], $nombre, $rel, $bytes, Auth::id()]);
         Audit::record('consejos::archivo', 'correcto', 'Sube dictamen oficio ' . $o['numero']);
+        if (class_exists(\App\Modules\Titulacion\Services\Coasesoria::class)) {
+            \App\Modules\Titulacion\Services\Coasesoria::desdeReunion((int) $r['id']);   // dictamen de una coasesoría: al expediente del trámite
+        }
         $avisados = 0;
         if ($this->post('avisar') === '1' && !empty($r['gobierno_fin'])) {
             $avisados = Avisar::oficio($o, $a, $r, $this->correos(), Auth::id());

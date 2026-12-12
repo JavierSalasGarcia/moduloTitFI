@@ -25,6 +25,15 @@ Todo lugar donde alguien firma ofrece **dos opciones**: firma electrónica y fir
 4. El PDF lleva el registro en sus metadatos (Info): `TrazaFI_Firma_N` (código · fecha · firmante · huella previa), `TrazaFI_Codigo`,
    `TrazaFI_Registro` (folio) y `TrazaFI_Verificacion` (URL). Son informativos: lo que prueba la integridad es la huella guardada.
 
+## Formatos con varias firmas en Titulación (área delimitada)
+
+A diferencia de los oficios, donde la firma va siempre en el mismo lugar, en los formatos de titulación con varios firmantes (protocolo,
+solicitudes con Vo. Bo. del asesor, voto aprobatorio, coasesoría) **cada firmante delimita en el PDF el recuadro de su firma**: la pantalla
+`titulacion/firma/mia/{id}` muestra el documento con PDF.js, sugiere un recuadro sobre su línea (movible y redimensionable, o se traza otro
+arrastrando) y pide el garabato, aquí o por QR (`Firmas\Trazo` con `contexto = 'titulacion'`). `Titulacion\Services\FirmaArea` ajusta el
+garabato dentro del recuadro con nombre, rol, fecha y código, y registra la huella en `firma_autografas` con `contexto = 'titulacion'`
+(`solicitud_id` es el id de `tit_firmas_externas`). `/verificar-pdf` filtra la cadena por contexto y toma el folio del trámite.
+
 ## Verificación pública (`/verificar-pdf`)
 
 Se sube el PDF (no se guarda), se calcula su SHA-256 y se busca en `firma_autografas.sha256_despues`:
