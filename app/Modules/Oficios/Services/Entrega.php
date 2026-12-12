@@ -36,11 +36,16 @@ final class Entrega
             error_log('Oficios: no se dejó la notificación: ' . $e->getMessage());
         }
         $ok = self::correo($correo, $asunto, $nombre, $texto, $enlace, $o);
-        // Copia para quien lo redactó y para quien lo firmó (si son personas distintas del destinatario).
+        // Copia siempre para el titular de la oficina que emite el oficio (Subdirección Académica) y para quien lo redactó y lo firmó
+        // (si son personas distintas del destinatario).
         $copias = [];
+        $titular = \App\Modules\Titulacion\Services\Autoridades::subdirector();
+        $correos = [strtolower((string) ($titular['email'] ?? ''))];
         foreach ([(int) ($o['creado_por'] ?? 0), (int) \App\Core\Auth::id()] as $uid) {
-            $mail = $uid > 0 ? strtolower((string) \App\Core\Database::valor('SELECT email FROM usuarios WHERE id = ?', [$uid])) : '';
-            if ($mail !== '' && $mail !== $correo && !isset($copias[$mail])) {
+            $correos[] = $uid > 0 ? strtolower((string) \App\Core\Database::valor('SELECT email FROM usuarios WHERE id = ?', [$uid])) : '';
+        }
+        foreach ($correos as $mail) {
+            if ($mail !== '' && filter_var($mail, FILTER_VALIDATE_EMAIL) && $mail !== $correo && !isset($copias[$mail])) {
                 $copias[$mail] = true;
             }
         }
