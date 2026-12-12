@@ -34,38 +34,71 @@
   };
   const quitarMarca = () => { if (marca) { marca.remove(); marca = null; } if (barra) barra.hidden = true; };
 
+  // Con el dedo, deslizar desplaza la página: solo se elige después de mantener presionado (con ratón o lápiz, de inmediato).
+  const ESPERA = 400, TOLERANCIA = 10;
+  let espera = null;
+  const soltarEspera = () => { if (espera) { clearTimeout(espera.reloj); espera = null; } };
+  const empezar = (g, puntero) => {
+    gesto = g;
+    quitarMarca();
+    pintar(g.a, g.a, g.modo === 'liberar');
+    try { linea.setPointerCapture(puntero); } catch (e) { /* el puntero ya no está */ }
+  };
+
   linea.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || e.target.closest('.esp-tipo')) return;
+    soltarEspera();
     const i = indice(e.clientY);
+    let nuevo = null;
     const bloque = e.target.closest('.esp-bloque');
     if (bloque) {
       if (!bloque.classList.contains('mio')) return;
-      gesto = { modo: 'liberar', a: i, b: i, min: Number(bloque.dataset.desde), max: Number(bloque.dataset.hasta) - 1, id: bloque.dataset.id, y: e.clientY, movido: false };
+      nuevo = { modo: 'liberar', a: i, b: i, min: Number(bloque.dataset.desde), max: Number(bloque.dataset.hasta) - 1, id: bloque.dataset.id, y: e.clientY, movido: false };
     } else if (libres.has(i)) {
       let min = i, max = i;
       while (libres.has(min - 1)) min--;
       while (libres.has(max + 1)) max++;
-      gesto = { modo: 'apartar', a: i, b: i, min, max, y: e.clientY, movido: false };
+      nuevo = { modo: 'apartar', a: i, b: i, min, max, y: e.clientY, movido: false };
     } else return;
-    quitarMarca();
-    if (gesto.modo === 'apartar') pintar(i, i, false);
-    linea.setPointerCapture(e.pointerId);
+    if (!nuevo) return;
+    if (e.pointerType === 'touch') {
+      const puntero = e.pointerId;
+      espera = { x: e.clientX, y: e.clientY, bloque: bloque ? nuevo.id : null, reloj: setTimeout(() => {
+        espera = null;
+        nuevo.sostenido = true;
+        empezar(nuevo, puntero);
+        if (navigator.vibrate) navigator.vibrate(15);
+      }, ESPERA) };
+      return;
+    }
+    if (nuevo.modo === 'apartar') empezar(nuevo, e.pointerId); else { quitarMarca(); gesto = nuevo; try { linea.setPointerCapture(e.pointerId); } catch (x) { /* sin captura */ } }
     e.preventDefault();
   });
+  // Ya elegido con el dedo, arrastrar extiende la selección en lugar de desplazar la página.
+  linea.addEventListener('touchmove', (e) => { if (gesto && e.cancelable) e.preventDefault(); }, { passive: false });
+  linea.addEventListener('contextmenu', (e) => { if (gesto || espera) e.preventDefault(); });
+  window.addEventListener('scroll', soltarEspera, { passive: true });
   linea.addEventListener('pointermove', (e) => {
+    if (espera && Math.hypot(e.clientX - espera.x, e.clientY - espera.y) > TOLERANCIA) soltarEspera();
     if (!gesto) return;
     if (Math.abs(e.clientY - gesto.y) > 8) gesto.movido = true;
-    if (gesto.modo === 'liberar' && !gesto.movido) return;
+    if (gesto.modo === 'liberar' && !gesto.movido && !gesto.sostenido) return;
     gesto.b = Math.max(gesto.min, Math.min(gesto.max, indice(e.clientY)));
     pintar(Math.min(gesto.a, gesto.b), Math.max(gesto.a, gesto.b), gesto.modo === 'liberar');
   });
-  linea.addEventListener('pointercancel', () => { gesto = null; quitarMarca(); });
+  linea.addEventListener('pointercancel', () => { soltarEspera(); if (gesto) { gesto = null; quitarMarca(); } });
   linea.addEventListener('pointerup', () => {
+    if (espera) {   // toque corto: en una ocupación propia abre su detalle; en una hora libre no hace nada
+      const propio = espera.bloque;
+      soltarEspera();
+      if (propio) abrir(propio);
+      return;
+    }
     if (!gesto) return;
     const g = gesto; gesto = null;
     const a = Math.min(g.a, g.b), b = Math.max(g.a, g.b);
     if (g.modo === 'liberar') {
-      if (!g.movido) { abrir(g.id); return; }
+      if (!g.movido && !g.sostenido) { abrir(g.id); return; }
       barra.querySelector('form').action = barra.dataset.accion.replace('__ID__', g.id);
       barra.querySelector('[name=desde]').value = hora(a);
       barra.querySelector('[name=hasta]').value = hora(b + 1);

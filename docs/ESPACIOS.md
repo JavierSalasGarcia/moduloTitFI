@@ -25,4 +25,4 @@ En todos se elige primero el tipo y la descripción de la actividad es obligator
 
 ## Datos
 
-`esp_reservas.tipo`, `programa_id` y `evento_id` (migración 093). Lo anterior sin tipo se muestra como «Ocupado». Archivos: `app/Modules/Espacios/`, `public/assets/js/espacios.js` (arrastre con dedo o ratón; se desplaza la página deslizando sobre la columna de las horas).
+`esp_reservas.tipo`, `programa_id` y `evento_id` (migración 093). Lo anterior sin tipo se muestra como «Ocupado». Archivos: `app/Modules/Espacios/`, `public/assets/js/espacios.js` (con ratón se elige al arrastrar; con el dedo hay que mantener presionado 0.4 s antes de arrastrar, para que deslizar siga desplazando la página).

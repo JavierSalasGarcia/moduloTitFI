@@ -29,8 +29,8 @@
 .esp-bloque{grid-column:2;z-index:1;margin:1px 0;border-radius:6px;border-left:5px solid var(--c);background:color-mix(in srgb,var(--c) 14%,#fff);padding:2px 8px;overflow:hidden;font-size:12.5px;line-height:1.25;cursor:pointer}
 .esp-bloque b{margin-left:6px}
 .esp-tipo{display:inline-block;background:var(--c);color:#fff;border:0;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;line-height:1.4;font-family:inherit;cursor:pointer;touch-action:manipulation}
-.esp-editable .esp-libre{cursor:crosshair;touch-action:none}
-.esp-editable .esp-bloque.mio{touch-action:none}
+.esp-editable .esp-libre{cursor:crosshair}
+.esp-editable .esp-libre,.esp-editable .esp-bloque.mio{-webkit-touch-callout:none}
 .esp-marca{grid-column:2;z-index:2;pointer-events:none;border-radius:6px;border:2px solid #2C5234;background:rgba(44,82,52,.22);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
 .esp-marca.liberar{border-color:#b91c1c;background:rgba(185,28,28,.2);color:#7f1d1d}
 .esp-liberar-barra{position:sticky;bottom:8px;z-index:3;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fff;border:2px solid #b91c1c;border-radius:10px;padding:10px 12px;margin-top:8px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
