@@ -38,16 +38,19 @@ final class OrganizacionController extends Controller
                FROM programas p ORDER BY FIELD(p.nivel,'licenciatura','posgrado'),p.siglas"
         );
         $cuerpos = Database::todas("SELECT g.id,g.nombre,(SELECT COUNT(*) FROM firma_grupo_miembros gm WHERE gm.grupo_id=g.id) AS con_cuenta FROM firma_grupos g WHERE g.tipo='cuerpo_academico' ORDER BY g.nombre");
-        // Resumen de cada CA con el padrón completo (con y sin cuenta) y sus datos oficiales.
+        // Cada CA con sus datos oficiales y su padrón completo; en cada integrante, si su cuenta ya verificó el correo.
         foreach ($cuerpos as &$ca) {
-            $d = \App\Modules\Perfil\CuerposAcademicos::datos((int) $ca['id']);
-            $ca['clave'] = (string) ($d['clave'] ?? '');
-            $ca['grado'] = (string) ($d['grado'] ?? '');
-            $ca['total'] = max((int) $ca['con_cuenta'], count(\App\Modules\Perfil\CuerposAcademicos::integrantes((int) $ca['id'])));
+            $d = $this->cuerpoAcademico((int) $ca['id']);
+            $ca['datos'] = $d['datos'] ?? null;
+            $ca['miembros'] = $d['miembros'] ?? [];
+            $ca['padron'] = array_map(static function (array $i): array {
+                $i['verificada'] = $i['usuario_id'] !== null && \App\Core\Identidad::verificado((int) $i['usuario_id']);
+                return $i;
+            }, $d['padron'] ?? []);
         }
         unset($ca);
         if ($programaId === 0 && $vista === 'programas' && $programas) $programaId = (int) $programas[0]['id'];
-        if ($caId === 0 && $vista === 'ca' && $cuerpos) $caId = (int) $cuerpos[0]['id'];
+        
 
         $this->vista('index', [
             'titulo' => 'Estructura académica',

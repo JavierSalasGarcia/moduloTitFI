@@ -33,40 +33,48 @@
       <?php foreach ($profesor['organos'] as $r): ?><div class="org-persona"><span><strong><?= e($r['tipo']) ?> · <?= e($r['siglas']) ?></strong><br><small><?= e($r['cargo']) ?> · desde <?= e($r['fecha_inicio']) ?><?= !$r['activo']?' · histórico':'' ?></small></span><a class="btn btn-mini" href="<?= url('ajustes/organizacion?programa_id='.(int)$r['programa_id']) ?>">Abrir posgrado</a></div><?php endforeach; ?>
       <h3>Cuerpos Académicos (CA)</h3>
       <?php if (!$profesor['cuerpos']): ?><p class="texto-suave">Sin Cuerpos Académicos registrados.</p><?php endif; ?>
-      <?php foreach ($profesor['cuerpos'] as $r): ?><div class="org-persona"><strong><?= e($r['nombre']) ?></strong><a class="btn btn-mini" href="<?= url('ajustes/organizacion?vista=ca&ca_id='.(int)$r['id']) ?>">Abrir CA</a></div><?php endforeach; ?>
+      <?php foreach ($profesor['cuerpos'] as $r): ?><div class="org-persona"><strong><?= e($r['nombre']) ?></strong><a class="btn btn-mini" href="<?= url('ajustes/organizacion?vista=ca&ca_id='.(int)$r['id'].'#ca-'.(int)$r['id']) ?>">Abrir CA</a></div><?php endforeach; ?>
       <?php if ($profesor['dependencias']): ?><h3>Dependencias</h3><?php foreach ($profesor['dependencias'] as $r): ?><div class="org-persona"><span><strong><?= e($r['dependencia']) ?></strong><br><small><?= e($r['cargo']) ?> · desde <?= e($r['fecha_inicio']) ?><?= !$r['activo']?' · histórico':'' ?></small></span></div><?php endforeach; endif; ?>
     </section>
   <?php endif; ?>
 <?php elseif ($vistaActual === 'ca'): ?>
-  <div class="org-grid">
-    <aside class="card org-lista" aria-label="Cuerpos Académicos">
-      <div style="padding:12px"><strong>Cuerpos Académicos</strong></div>
-      <?php foreach($cuerpos as $ca):?><a class="org-item <?= $cuerpo&&(int)$cuerpo['id']===(int)$ca['id']?'activo':'' ?>" href="<?= url('ajustes/organizacion?vista=ca&ca_id='.(int)$ca['id']) ?>"><strong><?= e($ca['nombre']) ?></strong><br><small><?= e(implode(' · ', array_filter([$ca['clave'], \App\Modules\Perfil\CuerposAcademicos::GRADOS[$ca['grado']] ?? '']))) ?></small><br><small><?= (int)$ca['total'] ?> integrante(s)<?= (int)$ca['con_cuenta'] < (int)$ca['total'] ? ' · ' . (int)$ca['con_cuenta'] . ' con cuenta' : '' ?></small></a><?php endforeach;?>
-      <?php if(!$cuerpos):?><div class="org-vacio" style="margin:10px">No hay CA registrados.</div><?php endif;?>
-    </aside>
-    <main>
-      <section class="card" style="padding:20px;margin-bottom:16px"><h2 style="margin-top:0">Crear Cuerpo Académico</h2><form method="post" action="<?= url('ajustes/organizacion/ca/crear') ?>" style="display:flex;gap:9px"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input name="nombre" maxlength="160" placeholder="Nombre oficial del Cuerpo Académico" required><button class="btn btn-primario">Crear CA</button></form></section>
-      <?php if($cuerpo):?><section class="card" style="padding:20px"><h2 style="margin-top:0"><?= e($cuerpo['nombre']) ?></h2>
-        <?php $cd = $cuerpo['datos']; if ($cd): ?>
-          <dl class="org-datos" style="display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0 0 14px">
-            <?php if ($cd['clave'] !== ''): ?><dt><strong>Clave</strong></dt><dd style="margin:0"><?= e($cd['clave']) ?></dd><?php endif; ?>
-            <?php if ($cd['grado']): ?><dt><strong>Grado</strong></dt><dd style="margin:0"><?= e(\App\Modules\Perfil\CuerposAcademicos::GRADOS[$cd['grado']] ?? $cd['grado']) ?></dd><?php endif; ?>
-            <?php if ($cd['vigencia_inicio'] || $cd['vigencia_fin']): ?><dt><strong>Vigencia</strong></dt><dd style="margin:0"><?= $cd['vigencia_inicio'] ? e(date('d/m/Y', strtotime((string) $cd['vigencia_inicio']))) : '—' ?> a <?= $cd['vigencia_fin'] ? e(date('d/m/Y', strtotime((string) $cd['vigencia_fin']))) : '—' ?></dd><?php endif; ?>
-            <?php if ($cd['antiguedad']): ?><dt><strong>Antigüedad</strong></dt><dd style="margin:0"><?= (int) $cd['antiguedad'] ?> año(s)</dd><?php endif; ?>
-            <?php if ($cd['lgac'] !== ''): ?><dt><strong>LGAC</strong></dt><dd style="margin:0"><?= e($cd['lgac']) ?></dd><?php endif; ?>
-          </dl>
-        <?php else: ?><p class="texto-suave">Este Cuerpo Académico aún no tiene clave, grado ni LGAC capturados.</p><?php endif; ?>
-        <?php $cuentas = array_column($cuerpo['miembros'], null, 'id'); ?>
-        <h3 style="margin:0 0 6px">Integrantes (<?= count($cuerpo['padron']) ?>)</h3>
-        <?php if(!$cuerpo['padron']):?><p class="texto-suave">Todavía no hay integrantes.</p><?php endif;?>
-        <?php foreach($cuerpo['padron'] as $m): $c = $m['usuario_id'] !== null ? ($cuentas[$m['usuario_id']] ?? null) : null; ?>
-          <div class="org-persona"><span><strong><?= e($m['nombre']) ?></strong><?= $m['lider'] ? ' <span class="org-pill">Líder</span>' : '' ?><?= $m['participacion'] !== '' ? ' <small class="texto-suave">· ' . e($m['participacion']) . '</small>' : '' ?><br>
-            <small><?= $c ? e($c['email']) . ' · ' . e($c['rol']) : 'Sin cuenta en Traza FI (se enlaza al verificar su correo)' ?></small></span>
-            <?php if ($c): ?><div style="display:flex;gap:6px"><a class="btn btn-mini" href="<?= url('ajustes/organizacion?vista=profesores&profesor_id='.(int)$c['id']) ?>">Ver profesor</a><form method="post" action="<?= url('ajustes/organizacion/ca/'.(int)$cuerpo['id'].'/miembro/retirar') ?>"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="usuario_id" value="<?= (int)$c['id'] ?>"><button class="btn btn-mini">Retirar</button></form></div><?php endif; ?></div>
+  <style>
+    .ca-card{padding:12px 16px;margin-bottom:10px}
+    .ca-meta{margin:2px 0 0;font-size:13px;color:#64748b}
+    .ca-int summary{cursor:pointer;font-size:13px;color:#475569;list-style:none;margin-top:6px;width:max-content}
+    .ca-int summary::-webkit-details-marker{display:none}
+    .ca-int summary:before{content:'▸ '}
+    .ca-int[open] summary:before{content:'▾ '}
+    .ca-persona{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #eef2f7;font-size:14px}
+    .ca-persona small{color:#64748b}
+    .ca-gris,.ca-gris small{color:#9ca3af}
+  </style>
+  <details class="card ca-card"><summary style="cursor:pointer"><strong>Crear Cuerpo Académico</strong></summary>
+    <form method="post" action="<?= url('ajustes/organizacion/ca/crear') ?>" style="display:flex;gap:9px;margin-top:10px"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input name="nombre" maxlength="160" placeholder="Nombre oficial del Cuerpo Académico" required><button class="btn btn-primario">Crear CA</button></form>
+  </details>
+  <?php if(!$cuerpos):?><div class="org-vacio">No hay Cuerpos Académicos registrados.</div><?php endif;?>
+  <?php foreach($cuerpos as $ca): $cd = $ca['datos']; $cuentas = array_column($ca['miembros'], null, 'id'); $abre = $cuerpo && (int) $cuerpo['id'] === (int) $ca['id']; ?>
+    <section class="card ca-card" id="ca-<?= (int) $ca['id'] ?>">
+      <strong><?= e($ca['nombre']) ?></strong>
+      <p class="ca-meta"><?= e(implode(' · ', array_filter([
+          $cd['clave'] ?? '',
+          \App\Modules\Perfil\CuerposAcademicos::GRADOS[$cd['grado'] ?? ''] ?? '',
+          !empty($cd['vigencia_fin']) ? 'Vigente hasta ' . date('d/m/Y', strtotime((string) $cd['vigencia_fin'])) : '',
+          !empty($cd['antiguedad']) ? (int) $cd['antiguedad'] . ' año(s) de antigüedad' : '',
+      ]))) ?></p>
+      <?php if (!empty($cd['lgac'])): ?><p class="ca-meta"><strong>LGAC:</strong> <?= e($cd['lgac']) ?></p><?php endif; ?>
+      <details class="ca-int" <?= $abre ? 'open' : '' ?>><summary>Integrantes (<?= count($ca['padron']) ?>)</summary>
+        <?php if(!$ca['padron']):?><p class="texto-suave">Todavía no hay integrantes.</p><?php endif;?>
+        <?php foreach($ca['padron'] as $m): $c = $m['usuario_id'] !== null ? ($cuentas[$m['usuario_id']] ?? null) : null; $gris = !$c || !$m['verificada']; ?>
+          <div class="ca-persona<?= $gris ? ' ca-gris' : '' ?>"<?= $gris ? ' title="' . ($c ? 'Aún no verifica su correo' : 'Sin cuenta en Traza FI') . '"' : '' ?>>
+            <span><strong><?= e($m['nombre']) ?></strong><?= $m['lider'] ? ' <span class="org-pill">Líder</span>' : '' ?><?= $m['participacion'] !== '' ? ' <small>· ' . e($m['participacion']) . '</small>' : '' ?><?php if ($c): ?><br><small><?= e($c['email']) ?> · <?= e($c['rol']) ?></small><?php endif; ?></span>
+            <?php if ($c): ?><span style="display:flex;gap:6px"><a class="btn btn-mini" href="<?= url('ajustes/organizacion?vista=profesores&profesor_id='.(int)$c['id']) ?>">Ver profesor</a><form method="post" action="<?= url('ajustes/organizacion/ca/'.(int)$ca['id'].'/miembro/retirar') ?>"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="usuario_id" value="<?= (int)$c['id'] ?>"><button class="btn btn-mini">Retirar</button></form></span><?php endif; ?>
+          </div>
         <?php endforeach;?>
-        <form class="org-form" method="post" action="<?= url('ajustes/organizacion/ca/'.(int)$cuerpo['id'].'/miembro') ?>"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><label>Profesor</label><?php $campo='usuario_id'; $url=url('ajustes/organizacion/buscar-profesores'); $seleccion=[]; $id='sp-org-1'; $max=1; $libre=false; $valor='id'; $placeholder='Escribe nombre o correo…'; $etiqueta='Profesor'; include dirname(__DIR__,3).'/Views/selector_personas.php'; unset($ir,$irParam); ?><span></span><span></span><button class="btn btn-primario">Agregar</button></form></section><?php endif;?>
-    </main>
-  </div>
+        <form class="org-form" method="post" action="<?= url('ajustes/organizacion/ca/'.(int)$ca['id'].'/miembro') ?>" style="margin-top:8px"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><label>Agregar profesor</label><?php $campo='usuario_id'; $url=url('ajustes/organizacion/buscar-profesores'); $seleccion=[]; $id='sp-org-ca-'.(int)$ca['id']; $max=1; $libre=false; $valor='id'; $placeholder='Escribe nombre o correo…'; $etiqueta='Profesor'; include dirname(__DIR__,3).'/Views/selector_personas.php'; unset($ir,$irParam); ?><span></span><span></span><button class="btn btn-primario">Agregar</button></form>
+      </details>
+    </section>
+  <?php endforeach;?>
 <?php else: ?>
   <div class="org-grid">
     <aside class="card org-lista" aria-label="Programas y carreras">
@@ -81,7 +89,7 @@
         <?php if(!$programa['profesores']):?><p class="texto-suave">Todavía no hay profesores adscritos.</p><?php endif;?>
         <?php foreach($programa['profesores'] as $m):?><div class="org-persona"><span><strong><?= e($m['nombre']) ?></strong><br><small><?= e(str_replace('_',' ',$m['tipo_vinculo'])) ?> · <?= e($m['email']) ?> · desde <?= e($m['fecha_inicio']) ?></small></span><div style="display:flex;gap:6px"><a class="btn btn-mini" href="<?= url('ajustes/organizacion?vista=profesores&profesor_id='.(int)$m['usuario_id']) ?>">Ver profesor</a><form method="post" action="<?= url('ajustes/organizacion/profesor/'.(int)$m['id'].'/retirar') ?>"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><button class="btn btn-mini">Retirar</button></form></div></div><?php endforeach;?>
         <form class="org-form" method="post" action="<?= url('ajustes/organizacion/programa/'.(int)$programa['id'].'/profesor') ?>"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><label>Profesor</label><?php $campo='usuario_id'; $url=url('ajustes/organizacion/buscar-profesores'); $seleccion=[]; $id='sp-org-2'; $max=1; $libre=false; $valor='id'; $placeholder='Escribe nombre o correo…'; $etiqueta='Profesor'; include dirname(__DIR__,3).'/Views/selector_personas.php'; unset($ir,$irParam); ?><label>Vínculo<select name="tipo_vinculo"><option value="docente">Docente</option><option value="responsable_academico">Responsable académico</option><option value="colaborador">Colaborador</option></select></label><label>Desde<input type="date" name="fecha_inicio" value="<?= date('Y-m-d') ?>" required></label><button class="btn btn-primario">Agregar</button></form>
-        <?php if($programa['cuerpos']):?><h3>Cuerpos Académicos de sus profesores</h3><p><?php foreach($programa['cuerpos'] as $ca):?><a class="org-pill" href="<?= url('ajustes/organizacion?vista=ca&ca_id='.(int)$ca['id']) ?>"><?= e($ca['nombre']) ?></a> <?php endforeach;?></p><?php endif;?>
+        <?php if($programa['cuerpos']):?><h3>Cuerpos Académicos de sus profesores</h3><p><?php foreach($programa['cuerpos'] as $ca):?><a class="org-pill" href="<?= url('ajustes/organizacion?vista=ca&ca_id='.(int)$ca['id'].'#ca-'.(int)$ca['id']) ?>"><?= e($ca['nombre']) ?></a> <?php endforeach;?></p><?php endif;?>
         <h3>Responsables del programa</h3>
         <?php if (!$programa['responsables']): ?><p class="texto-suave">Todavía no hay responsables vigentes.</p><?php endif; ?>
         <?php foreach ($programa['responsables'] as $r): ?><div class="org-persona"><span><strong><?= e($r['nombre']) ?></strong><br><small><?= e(str_replace('_',' ',$r['cargo'])) ?> · <?= e($r['email']) ?> · desde <?= e($r['fecha_inicio']) ?></small></span><form method="post" action="<?= url('ajustes/organizacion/responsable/'.(int)$r['id'].'/retirar') ?>" onsubmit="return confirm('¿Cerrar esta responsabilidad? Se conservará el historial.')"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><button class="btn btn-mini" type="submit">Retirar</button></form></div><?php endforeach; ?>
