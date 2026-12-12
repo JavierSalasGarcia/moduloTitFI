@@ -17,6 +17,7 @@
   .dir-fn summary:before{content:'▸ '}
   .dir-fn[open] summary:before{content:'▾ '}
   .dir-fn ol{margin:6px 0 4px 18px;padding:0;font-size:13px;color:#475569}
+  .dir-sinverif,.dir-sinverif small{color:#9ca3af}
   .dir-vacio{color:#94a3b8;font-style:italic}
   @media (max-width:700px){.dir-cab{grid-template-columns:1fr}}
 </style>
@@ -40,7 +41,7 @@
         <li class="dir-fila">
           <div class="dir-cab">
             <a class="dir-nombre" href="<?= url('directorio/' . $d['id']) ?>"><?= e($d['nombre']) ?></a>
-            <span class="dir-titular"><?php if ($ts): foreach ($ts as $i => $t): ?><?= $i ? '; ' : '' ?><?= e($t['nombre']) ?> <small><?= e($t['email']) ?></small><?php endforeach; else: ?><span class="dir-vacio">Sin titular registrado</span><?php endif; ?></span>
+            <span class="dir-titular"><?php if ($ts): foreach ($ts as $i => $t): ?><?= $i ? '; ' : '' ?><span class="<?= !empty($t['sin_verificar']) ? 'dir-sinverif' : '' ?>"<?= !empty($t['sin_verificar']) ? ' title="Aún no verifica su correo"' : '' ?>><?= e($t['nombre']) ?> <small><?= e($t['email']) ?></small></span><?php endforeach; else: ?><span class="dir-vacio">Sin titular registrado</span><?php endif; ?></span>
             <?php if ($fs): ?><details class="dir-fn"><summary>Funciones (<?= count($fs) ?>)</summary><ol><?php foreach ($fs as $f): ?><li><?= e($f['descripcion']) ?></li><?php endforeach; ?></ol></details><?php else: ?><span></span><?php endif; ?>
           </div>
         </li>
