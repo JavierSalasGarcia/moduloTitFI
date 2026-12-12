@@ -37,7 +37,15 @@ final class OrganizacionController extends Controller
                         AND pp.fecha_inicio<=CURRENT_DATE AND (pp.fecha_fin IS NULL OR pp.fecha_fin>=CURRENT_DATE)) AS total_profesores
                FROM programas p ORDER BY FIELD(p.nivel,'licenciatura','posgrado'),p.siglas"
         );
-        $cuerpos = Database::todas("SELECT g.id,g.nombre,(SELECT COUNT(*) FROM firma_grupo_miembros gm WHERE gm.grupo_id=g.id) AS total FROM firma_grupos g WHERE g.tipo='cuerpo_academico' ORDER BY g.nombre");
+        $cuerpos = Database::todas("SELECT g.id,g.nombre,(SELECT COUNT(*) FROM firma_grupo_miembros gm WHERE gm.grupo_id=g.id) AS con_cuenta FROM firma_grupos g WHERE g.tipo='cuerpo_academico' ORDER BY g.nombre");
+        // Resumen de cada CA con el padrón completo (con y sin cuenta) y sus datos oficiales.
+        foreach ($cuerpos as &$ca) {
+            $d = \App\Modules\Perfil\CuerposAcademicos::datos((int) $ca['id']);
+            $ca['clave'] = (string) ($d['clave'] ?? '');
+            $ca['grado'] = (string) ($d['grado'] ?? '');
+            $ca['total'] = max((int) $ca['con_cuenta'], count(\App\Modules\Perfil\CuerposAcademicos::integrantes((int) $ca['id'])));
+        }
+        unset($ca);
         if ($programaId === 0 && $vista === 'programas' && $programas) $programaId = (int) $programas[0]['id'];
         if ($caId === 0 && $vista === 'ca' && $cuerpos) $caId = (int) $cuerpos[0]['id'];
 
