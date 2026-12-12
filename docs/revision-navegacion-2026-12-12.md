@@ -18,7 +18,7 @@ firmante del archivo de oficios (no son solo profesores: necesitan otro buscador
 Configuración (más los dos de constancias y Libros); administración, ~37 entradas en total. **Fase 5 completa** salvo el comité sin cuenta de `estructura.php` (trabajo en curso sin
 commit): asistentes de firma y firmante del archivo de oficios con sugerencias de cuentas, palabras clave como elementos, Ajustes → IA
 con el enlace del registro y borradores en Constancias y Posgrado (Tickets ya lo tenía). **Ajuste posterior:** Posgrado sale de Titulación a su propio grupo,
-«Obtención de grado (posgrado)»; Titulación queda como «Titulación de licenciatura». Detalle técnico en `docs/CONTEXTO_DEL_SITIO.md` (§3 y bitácora) y `docs/GUIA_MODULOS.md` («Pestañas»).
+«Obtención de grado»; Titulación queda como «Titulación de licenciatura». Detalle técnico en `docs/CONTEXTO_DEL_SITIO.md` (§3 y bitácora) y `docs/GUIA_MODULOS.md` («Pestañas»).
 
 ## 1. Diagnóstico
 

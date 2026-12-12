@@ -117,7 +117,7 @@ final class Pestanas
             ['titulacion/estructura', 'Comités y estructura'],
             ['titulacion/constancias/textos', 'Textos de constancias'],
         ]],
-        // Obtención de grado (posgrado). La configuración la protege la misma regla que la bandeja (personal de Posgrado).
+        // Obtención de grado (posgrado; grupo «Obtención de grado»). La configuración la protege la misma regla que la bandeja (personal de Posgrado).
         'pos-validar' => ['titulo' => 'Validar trámites de grado', 'descripcion' => 'Valida documentos, coteja originales, programa exámenes de grado y ajusta la configuración del módulo.', 'pestanas' => [
             ['posgrado/gestion', 'Trámites por validar'],
             ['posgrado/configuracion', 'Configuración', '', ['posgrado/gestion']],
