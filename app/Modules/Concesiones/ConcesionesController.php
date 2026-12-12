@@ -21,13 +21,13 @@ final class ConcesionesController extends Controller
     private function alcance(): ?array
     {
         if (isset($_SESSION['impersonador']) || !Auth::tieneRol('admin', 'titular')) {
-            http_response_code(403);
-            exit('Solo la administración o los titulares de dependencia pueden gestionar accesos especiales.');
+            http_response_code(404);
+            exit('Página no encontrada.');
         }
         $deptos = Acceso::dependenciasQueConcede(Auth::id());
         if ($deptos !== null && $deptos === []) {
-            http_response_code(403);
-            exit('No tienes una dependencia a tu cargo.');
+            http_response_code(404);
+            exit('Página no encontrada.');
         }
         return $deptos;
     }

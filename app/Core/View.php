@@ -13,6 +13,13 @@ final class View
 {
     public static function render(string $vista, array $datos = [], string $layout = 'app'): void
     {
+        // Regla del sitio (AGENTS.md): a nadie se le dice «Acceso restringido». Lo que no le toca no aparece en su menú y,
+        // si llega por la dirección, responde como una página que no existe. El intento se sigue registrando en auditoría.
+        if ($vista === 'errores/403') {
+            http_response_code(404);
+            $vista = 'errores/404';
+            $datos['titulo'] = 'Página no encontrada';
+        }
         $datos['contenido'] = self::capturar($vista, $datos);
         extract($datos, EXTR_SKIP);
         require APP_RAIZ . "/Views/layouts/{$layout}.php";

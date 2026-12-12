@@ -10,7 +10,7 @@ final class ExpedienteController extends Controller
         FilaGateway::load();
         if (AccessControl::pending()) AccessControl::deny();
         $dep=FilaAccess::oficina($clave);
-        if (!$dep) { http_response_code(403); exit('No tienes acceso al expediente de esta oficina.'); }
+        if (!$dep) { http_response_code(404); exit('Página no encontrada.'); }
         return $dep;
     }
     public static function turno(array $dep, int $id): ?array

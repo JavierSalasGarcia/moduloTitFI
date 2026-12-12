@@ -228,8 +228,8 @@ final class ComisionesController extends Controller
     {
         $c = $this->obtener((int) $id);
         if (!$this->esGestor($c)) {
-            http_response_code(403);
-            exit('Solo quien gestiona la comisión puede actualizar el compromiso.');
+            http_response_code(404);
+            exit('Página no encontrada.');
         }
         $texto = $this->post('compromiso');
         $fecha = $this->post('fecha');

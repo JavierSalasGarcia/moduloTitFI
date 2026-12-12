@@ -1,5 +1,3 @@
-<div class="card" style="max-width:480px;margin:48px auto;text-align:center">
-  <h2 style="margin-bottom:8px">403 · Acceso restringido</h2>
-  <p class="texto-secundario">Tu rol no tiene permiso para entrar a esta sección.</p>
-  <p style="margin-top:16px"><a class="btn btn-primario" href="<?= url('') ?>">Volver al inicio</a></p>
-</div>
+<?php
+// Sin leyenda propia: View::render convierte 'errores/403' en la página 404 (regla del sitio, AGENTS.md).
+require __DIR__ . '/404.php';

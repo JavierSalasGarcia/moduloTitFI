@@ -56,7 +56,7 @@ final class ComunicadosController extends Controller
     public function actualizarCategoria(string $id): void
     {
         if (!$this->puedeEmitir()) {
-            flash('error', 'No tienes permisos para modificar este comunicado.');
+            flash('error', 'No se encontró el elemento.');
             redirigir('eventos');
         }
         $c = Database::una('SELECT * FROM comunicados WHERE id = ?', [(int) $id]);

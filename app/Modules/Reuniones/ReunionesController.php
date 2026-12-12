@@ -252,7 +252,7 @@ final class ReunionesController extends Controller
     {
         $reunion = $this->repositorio->detalle((int) $id, Auth::id());
         if (!$reunion || (int) $reunion['organizador_id'] !== Auth::id()) {
-            http_response_code(403); echo 'Solo el organizador puede confirmar el horario.'; return;
+            http_response_code(404); echo 'Página no encontrada.'; return;
         }
         $ok = $this->repositorio->confirmarHorario((int) $id, Auth::id(), isset($_POST['horario_ids']) ? array_map('intval', (array) $_POST['horario_ids']) : (int) ($_POST['horario_id'] ?? 0));
         if ($ok) (new ConfirmacionNotifier())->enviar($reunion, (int) $id, $this->repositorio);
@@ -262,7 +262,7 @@ final class ReunionesController extends Controller
     public function enviarConvocatoria(string $id): void
     {
         $reunion = $this->repositorio->detalle((int) $id, Auth::id());
-        if (!$reunion || ((int) $reunion['organizador_id'] !== Auth::id() && (int) $reunion['creador_id'] !== Auth::id())) { http_response_code(403); echo 'Solo quien convoca o el presidente puede convocar.'; return; }
+        if (!$reunion || ((int) $reunion['organizador_id'] !== Auth::id() && (int) $reunion['creador_id'] !== Auth::id())) { http_response_code(404); echo 'Página no encontrada.'; return; }
         $r = (new ConvocatoriaService())->enviar([(int) $id], Auth::id(), $this->repositorio);
         if ($r['reuniones'] === 0) flash('danger', 'Esta reunión ya fue convocada.');
         else flash($r['enviados'] === $r['correos'] ? 'success' : 'warning', "Convocatoria procesada: {$r['enviados']} de {$r['correos']} correos enviados.");
@@ -315,7 +315,7 @@ final class ReunionesController extends Controller
     public function finalizar(string $id): void
     {
         $reunion = $this->repositorio->detalle((int) $id, Auth::id());
-        if (!$reunion || (int) $reunion['organizador_id'] !== Auth::id()) { http_response_code(403); echo 'Solo el organizador puede finalizar.'; return; }
+        if (!$reunion || (int) $reunion['organizador_id'] !== Auth::id()) { http_response_code(404); echo 'Página no encontrada.'; return; }
         $storage = rtrim((string) \App\Core\App::config('archivos.storage'), '/\\');
         $contenido = "Reunión #{$id}\nAsunto: {$reunion['asunto']}\n\nCHAT\n";
         foreach ($reunion['mensajes'] as $mensaje) $contenido .= '[' . $mensaje['creado_en'] . '] ' . ($mensaje['nombre'] ?: $mensaje['correo']) . ': ' . $mensaje['contenido'] . "\n";

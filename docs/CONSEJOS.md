@@ -125,7 +125,7 @@ búsqueda el caso se abre en modo consulta (`views/asunto_ver.php`). Si hay que 
 ## Acceso
 
 - **Gestionan** (únicas personas que ven «Sesiones y actas»): Administración, el Subdirector Académico, su asistente (`SubdireccionFirma::esSubdirector/esAsistente`) y quien tenga
-  la concesión con vigencia `consejos.gestor` (`docs/CONCESIONES_DE_ACCESO.md`). Ver `ConsejosAccess::esGestor`. **«Buscar en las actas» es solo del Subdirector Académico y de Administración** (`ConsejosAccess::buscaEnActas`; ni el asistente ni la concesión). Los oficios de la Subdirección usan
+  la concesión con vigencia `consejos.gestor` (`docs/CONCESIONES_DE_ACCESO.md`). Ver `ConsejosAccess::esGestor`. **«Buscar en las actas» es solo del Subdirector Académico, su asistente y Administración** (`ConsejosAccess::buscaEnActas`; la concesión no basta). Los oficios de la Subdirección usan
   `ConsejosAccess::esDeSubdireccion`, que no incluye a Administración.
 - **Profesores y coordinaciones** (y cualquier cuenta no alumna): solo «Presentar un asunto a los Consejos» y «Comisiones», con lo que les corresponde. Los archivos (`/consejos/archivo/{id}`)
   se sirven únicamente a gestores y a las personas mencionadas, y solo cuando la sesión de Gobierno terminó.
@@ -162,7 +162,7 @@ búsqueda el caso se abre en modo consulta (`views/asunto_ver.php`). Si hay que 
 | `POST /consejos/reunion/{id}/avisar` | Aviso de comisiones a los profesores mencionados | gestor |
 | `POST /consejos/oficio/{id}/avisar` | «Notificar dictamen»: correo con enlace con token a los implicados | gestor |
 | `GET /consejos/dictamen/{token}` | Página del enlace del correo: inicia sesión o crea tu cuenta y ve/descarga el PDF | pública (el PDF exige sesión con el correo del enlace) |
-| `GET /consejos/buscar` | Búsqueda con comodines | Subdirector Académico y Administración |
+| `GET /consejos/buscar` | Búsqueda con comodines | Subdirector Académico, su asistente y Administración |
 | `GET /consejos/comisiones`, `GET /consejos/comisiones/{id}/actas` | Comisiones de la persona; ZIP de actas | cuenta del módulo |
 
 ## Datos

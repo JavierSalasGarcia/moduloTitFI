@@ -58,7 +58,7 @@ final class FilaGateway
             AccessControl::refresh();
             if (!Auth::usuario()) redirigir('login');
             if (!Auth::tieneRol('admin') || isset($_SESSION['impersonador']) || AccessControl::pending()) {
-                http_response_code(403); echo 'Acceso restringido.'; return true;
+                http_response_code(404); echo 'Página no encontrada.'; return true;
             }
         }
         $_GET['r'] = $route; // Nunca confiar en ?r= para saltarse el control anterior.

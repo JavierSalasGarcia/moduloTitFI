@@ -82,6 +82,6 @@ final class RecipientGroups
     }
     public static function denied(): never
     {
-        Audit::record('grupo_destinatarios_acceso','denegado'); http_response_code(403); exit('Este grupo no está disponible o no tienes permiso para modificarlo.');
+        Audit::record('grupo_destinatarios_acceso','denegado'); http_response_code(404); exit('Página no encontrada.');
     }
 }

@@ -124,7 +124,7 @@ final class SolicitudesController extends Controller
 
         // Solo el departamento destino resuelve la solicitud
         if ((int) $s['depto_destino_id'] !== Auth::departamentoId() || !in_array($estado, self::ESTADOS, true)) {
-            flash('error', 'No tienes permiso para cambiar el estado de esta solicitud.');
+            flash('error', 'No se encontró el elemento.');
             redirigir('solicitudes/' . $s['id']);
         }
 

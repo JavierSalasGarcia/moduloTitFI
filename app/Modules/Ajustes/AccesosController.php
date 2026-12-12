@@ -4,7 +4,7 @@ namespace App\Modules\Ajustes;
 use App\Core\{AccessControl,AccessSchema,Audit,Auth,Controller,Database};
 final class AccesosController extends Controller
 {
-    private function admin(): void { if(!Auth::tieneRol('admin') || isset($_SESSION['impersonador'])) { http_response_code(403); exit('Solo la administración puede acceder.'); } }
+    private function admin(): void { if(!Auth::tieneRol('admin') || isset($_SESSION['impersonador'])) { http_response_code(404); exit('Página no encontrada.'); } }
     public function index(): void
     {
         $this->admin(); $q=mb_substr(trim((string)($_GET['q']??'')),0,120); $page=max(1,(int)($_GET['pagina']??1)); $offset=($page-1)*30;

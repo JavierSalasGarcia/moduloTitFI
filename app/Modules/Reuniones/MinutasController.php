@@ -10,7 +10,7 @@ final class MinutasController extends Controller
     {
         $id=(int)($_GET['reunion']??0);
         $r=$id?Minutas::reunion($id,Auth::id(),Auth::usuario()['email']):null;
-        if ($id && !$r) { http_response_code(403); exit('Solo los asistentes pueden añadir minutas.'); }
+        if ($id && !$r) { http_response_code(404); exit('Página no encontrada.'); }
         $baseId=(int)($_GET['base']??0);
         $base=$baseId?Minutas::permitido($baseId,Auth::id(),Auth::usuario()['email']):null;
         if ($baseId && !$base) { http_response_code(403); exit('No eres asistente de esta reunión.'); }

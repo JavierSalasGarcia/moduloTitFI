@@ -185,14 +185,14 @@ final class PlanController extends Controller
 
     public function encuestasApi(): void
     {
-        if (!self::canEdit()) { self::reply(['error' => 'Acceso restringido.'], 403); return; }
+        if (!self::canEdit()) { self::reply(['error' => 'No encontrado.'], 404); return; }
         self::reply(['instrumentos' => PlanSurveyStore::catalog()['encuestas'],
             'avance' => PlanSurveyStore::status(), 'corte_estadistico' => PlanSurveyStore::snapshot()]);
     }
 
     public function encuestasResultados(string $id): void
     {
-        if (!self::canEdit()) { self::reply(['error' => 'Acceso restringido.'], 403); return; }
+        if (!self::canEdit()) { self::reply(['error' => 'No encontrado.'], 404); return; }
         try {
             $segment = trim((string)($_GET['segmento'] ?? ''));
             if (strlen($segment) > 100) throw new \OutOfBoundsException('Segmento inválido.');
@@ -202,7 +202,7 @@ final class PlanController extends Controller
 
     public function encuestasContactos(string $id): void
     {
-        if (!self::canManageContacts()) { http_response_code(403); exit('Acceso restringido a responsables de la convocatoria.'); }
+        if (!self::canManageContacts()) { http_response_code(404); exit('Página no encontrada.'); }
         try { $rows = PlanSurveyStore::contacts(strtoupper($id)); }
         catch (\OutOfBoundsException $e) { http_response_code(404); exit('Cuestionario no disponible.'); }
         header('Content-Type: text/csv; charset=utf-8');

@@ -9,7 +9,7 @@ datos de otras personas. Reglas obligatorias para quien la modifique o agregue f
    - Registros propios: `Portal\ConsultasSeguras` (solicitudes y reuniones propias, solo estado; documentos indizados con `Ingesta::alcance()`).
    - Áreas responsables: el Manual de Organización (información pública de funciones, sin personas).
 2. **Nunca** buscar por nombre de personas, correos, números de cuenta, expedientes, dictámenes ni **casos de los Consejos**. Eso solo
-   existe en «Buscar en las actas», reservado al Subdirector Académico y a Administración.
+   existe en «Buscar en las actas», reservado al Subdirector Académico, su asistente y Administración.
 3. Las sugerencias devuelven solo **título, tipo y enlace** (no el texto de los avisos), mínimo 3 letras y hasta 5 resultados.
 4. Requiere sesión y correo verificado (las cuentas pendientes solo ven opciones del sitio). Tiene límite de uso por persona
    (`AccessControl::limited`: 40 búsquedas y 90 sugerencias por minuto) para impedir barridos automáticos.

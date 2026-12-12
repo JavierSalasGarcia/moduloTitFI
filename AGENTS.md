@@ -18,6 +18,8 @@ Los secretos y datos personales nuevos se cifran en reposo con `App\Core\Cifrado
 
 **Búsqueda del encabezado:** solo muestra lo que la sesión ya puede ver (menú, avisos vigentes de su público, sus propios registros, manual de organización); nunca personas, expedientes ni casos de los Consejos, con límite de uso y sin guardar el texto buscado. Leer `docs/BUSQUEDA.md` antes de agregar una fuente.
 
+**Sin leyendas de acceso (regla de todo el sitio):** a nadie se le muestra «Acceso restringido», «no tienes permiso» ni nada parecido. Si alguien no puede ver una opción, simplemente no le aparece: ni en el menú (`condicion` en el manifiesto), ni como botón, enlace o tarjeta, usando la misma comprobación que protege la ruta. La ruta se sigue protegiendo en el servidor y, a quien llegue por la dirección, responde como «Página no encontrada» (`View::render('errores/403')` ya lo hace).
+
 El acceso se decide por rol del módulo y, para casos especiales, por concesiones por persona con vigencia (`App\Core\Acceso`); leer `docs/CONCESIONES_DE_ACCESO.md`.
 
 El asistente de la página de inicio usa Jev como árbitro y Gemini para orientar; leer `docs/ASISTENTE_JEV_GEMINI.md`. Los prompts viven solo en `app/Modules/Portal/Prompts.php` y las claves solo se leen con `App\Core\SecretosIa`. Ningún modelo recibe registros, esquema ni permisos, ni arma consultas SQL. Un módulo nuevo se integra con la clave `consulta` de su manifiesto.

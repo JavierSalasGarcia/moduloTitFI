@@ -8,7 +8,7 @@ use App\Core\Database;
 use App\Core\View;
 use App\Modules\Consejos\Services\Busqueda;
 
-/** Buscador del Subdirector Académico y de Administración en las solicitudes, antecedentes y acuerdos de todas las actas. */
+/** Buscador del Subdirector Académico, su asistente y Administración en las solicitudes, antecedentes y acuerdos de todas las actas. */
 final class BusquedaController extends ConsejosBase
 {
     public function index(): void

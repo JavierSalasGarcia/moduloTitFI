@@ -13,7 +13,7 @@ final class HorariosController extends Controller
     {
         FilaGateway::load();
         $dep=FilaAccess::oficina($clave);
-        if (!$dep) { http_response_code(403); exit('No tienes permiso para configurar esta oficina.'); }
+        if (!$dep) { http_response_code(404); exit('Página no encontrada.'); }
         return $dep;
     }
     public function index(string $clave): void

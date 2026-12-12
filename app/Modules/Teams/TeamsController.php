@@ -262,7 +262,7 @@ final class TeamsController extends Controller
         );
 
         if (!$sitio) {
-            flash('danger', 'Acceso no autorizado.');
+            flash('danger', 'No se encontró el elemento.');
             redirigir('teams');
         }
 
@@ -352,7 +352,7 @@ final class TeamsController extends Controller
         );
 
         if (!$sitio) {
-            flash('danger', 'Acceso no autorizado.');
+            flash('danger', 'No se encontró el elemento.');
             redirigir('teams');
         }
 
@@ -444,7 +444,7 @@ final class TeamsController extends Controller
 
         if (!$carpeta || (int)$carpeta['usuario_id'] !== (int)$u['id']) {
             http_response_code(403);
-            echo json_encode(['success' => false, 'error' => 'No autorizado']);
+            echo json_encode(['success' => false, 'error' => 'No encontrado']);
             exit;
         }
 
@@ -475,7 +475,7 @@ final class TeamsController extends Controller
         );
 
         if (!$sitio) {
-            flash('danger', 'Acceso no autorizado.');
+            flash('danger', 'No se encontró el elemento.');
             redirigir('teams');
         }
 
@@ -509,7 +509,7 @@ final class TeamsController extends Controller
         );
 
         if (!$carpeta || (int)$carpeta['usuario_id'] !== (int)$u['id']) {
-            flash('danger', 'Acceso no autorizado.');
+            flash('danger', 'No se encontró el elemento.');
             redirigir('teams');
         }
 
@@ -615,7 +615,7 @@ final class TeamsController extends Controller
         );
 
         if (!$ticket) {
-            flash('danger', 'No tienes permisos para eliminar este ticket.');
+            flash('danger', 'No se encontró el elemento.');
             redirigir('teams');
         }
 
