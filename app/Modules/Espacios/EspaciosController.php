@@ -15,38 +15,52 @@ use Throwable;
 /** Calendario semanal de cada auditorio o sala y registro de su ocupación por las personas autorizadas. */
 final class EspaciosController extends Controller
 {
-    private function lunes(string $fecha): DateTimeImmutable
-    {
-        $d = DateTimeImmutable::createFromFormat('!Y-m-d', $fecha) ?: new DateTimeImmutable('today');
-        return $d->modify('-' . ((int) $d->format('N') - 1) . ' days');
-    }
-
     public function calendario(): void
     {
-        $espacios = Agenda::espacios();
-        $sel = (int) ($_GET['s'] ?? 0);
+        $esAdmin = EspaciosAccess::esAdmin();
+        $espacios = Agenda::espacios(!$esAdmin);
         $ids = array_map(static fn(array $e): int => (int) $e['id'], $espacios);
+        $sel = (int) ($_GET['s'] ?? 0);
         if (!in_array($sel, $ids, true)) {
             $sel = $ids[0] ?? 0;
         }
-        $lunes = $this->lunes((string) ($_GET['semana'] ?? date('Y-m-d')));
-        $domingo = $lunes->modify('+6 days');
-        $reservas = $sel ? Agenda::reservasEntre($sel, $lunes->format('Y-m-d'), $domingo->format('Y-m-d')) : [];
+        $pedida = (string) ($_GET['f'] ?? $_GET['semana'] ?? '');
+        $dia = DateTimeImmutable::createFromFormat('!Y-m-d', $pedida);
+        if (!$dia || $dia->format('Y-m-d') !== $pedida) {
+            $dia = new DateTimeImmutable('today');
+        }
+        $f = $dia->format('Y-m-d');
+        $mes = $dia->modify('first day of this month');
+        $delMes = $sel ? Agenda::reservasEntre($sel, $mes->format('Y-m-d'), $mes->modify('last day of this month')->format('Y-m-d'), Auth::id()) : [];
         $porDia = [];
-        foreach ($reservas as $r) {
+        foreach ($delMes as $r) {
             $porDia[$r['fecha']][] = $r;
         }
+        $puede = $sel > 0 && EspaciosAccess::puedeRegistrar($sel);
+        $admin = null;
+        if ($esAdmin) {
+            $admin = [
+                'autorizados' => $sel ? Database::todas('SELECT u.id, u.nombre, u.email FROM esp_autorizados a JOIN usuarios u ON u.id = a.usuario_id WHERE a.espacio_id = ? ORDER BY u.nombre', [$sel]) : [],
+                'general' => EspaciosAccess::esAdminGeneral(),
+                'administradores' => EspaciosAccess::esAdminGeneral() ? Database::todas('SELECT u.id, u.nombre, u.email FROM esp_administradores a JOIN usuarios u ON u.id = a.usuario_id ORDER BY u.nombre') : [],
+            ];
+        }
+        $yo = Auth::usuario() ?? [];
         $this->vista('calendario', [
             'titulo' => 'Auditorios y salas',
             'espacios' => $espacios,
             'sel' => $sel,
             'espacio' => $sel ? Agenda::espacio($sel) : null,
-            'horario' => $sel ? Agenda::horario($sel) : [],
-            'lunes' => $lunes,
+            'dia' => $dia,
             'porDia' => $porDia,
-            'puedeRegistrar' => $sel > 0 && EspaciosAccess::puedeRegistrar($sel),
-            'autorizados' => EspaciosAccess::espaciosAutorizados(),
-            'esAdmin' => EspaciosAccess::esAdmin(),
+            'delDia' => $porDia[$f] ?? [],
+            'puedeRegistrar' => $puede,
+            'admin' => $admin,
+            // El alumnado ve la ocupación, pero no los datos del pasante en los exámenes apartados por Titulación.
+            'reservaDatosExamen' => !$puede && Auth::tieneRol('alumno'),
+            'programas' => $puede ? Database::todas("SELECT id, nombre, nivel FROM programas ORDER BY nivel, nombre") : [],
+            'eventos' => $puede ? Database::todas('SELECT id, titulo, inicio FROM eventos WHERE COALESCE(fin, inicio) >= CURDATE() ORDER BY DATE(inicio) = ? DESC, inicio LIMIT 150', [$f]) : [],
+            'yo' => ['id' => Auth::id(), 'nombre' => (string) ($yo['nombre'] ?? ''), 'email' => (string) ($yo['email'] ?? '')],
         ]);
     }
 
@@ -54,16 +68,26 @@ final class EspaciosController extends Controller
     {
         $espacioId = (int) $this->post('espacio');
         $fecha = $this->post('fecha');
-        $volver = 'espacios?s=' . $espacioId . '&semana=' . rawurlencode($fecha);
+        $volver = 'espacios?s=' . $espacioId . '&f=' . rawurlencode($fecha);
         if (!EspaciosAccess::puedeRegistrar($espacioId)) {
             Audit::record('espacios::registrar', 'denegado', 'Espacio ' . $espacioId);
-            flash('error', 'No estás autorizado para registrar la ocupación de este espacio.');
-            redirigir($volver);
+            $this->noExiste();
         }
-        $datos = ['fecha' => $fecha, 'inicio' => $this->post('inicio'), 'fin' => $this->post('fin'),
-            'descripcion' => $this->post('descripcion'), 'responsable' => $this->post('responsable'), 'responsable_email' => $this->post('responsable_email')];
+        // La persona responsable llega del SelectorPersonas: una cuenta (id) o un nombre escrito.
+        $responsable = $this->post('responsable');
+        $email = $this->post('responsable_email');
+        if (ctype_digit($responsable)) {
+            $u = Database::una('SELECT nombre, email FROM usuarios WHERE id = ? AND activo = 1', [(int) $responsable]);
+            [$responsable, $email] = [(string) ($u['nombre'] ?? ''), (string) ($u['email'] ?? '')];
+        }
+        $datos = ['fecha' => $fecha, 'inicio' => $this->post('inicio'), 'fin' => $this->post('fin'), 'tipo' => $this->post('tipo'),
+            'programa_id' => $this->post('programa_id'), 'evento_id' => $this->post('evento_id'),
+            'descripcion' => $this->post('descripcion'), 'responsable' => $responsable, 'responsable_email' => $email];
         try {
-            if ($this->post('repetir') === 'semanal') {
+            if ($this->post('repetir') === 'semanal' && EspaciosAccess::esAdmin()) {   // las series no tienen límite de anticipación
+                if (!isset(Agenda::TIPOS[$datos['tipo']])) {
+                    throw new RuntimeException('Elige el tipo de actividad.');
+                }
                 $dias = array_map('intval', (array) ($_POST['dias'] ?? []));
                 $hasta = $this->post('hasta');
                 if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $datos['inicio']) || !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $datos['fin']) || $datos['inicio'] >= $datos['fin']) {
@@ -89,7 +113,7 @@ final class EspaciosController extends Controller
                 flash('exito', 'Ocupación registrada.');
             }
         } catch (RuntimeException $e) {
-            flash('error', $e->getMessage());
+            $this->avisarError($e);
         } catch (Throwable $e) {
             error_log('Espacios: error al registrar: ' . $e->getMessage());
             flash('error', 'No se pudo registrar. Intenta de nuevo.');
@@ -97,40 +121,85 @@ final class EspaciosController extends Controller
         redirigir($volver);
     }
 
-    public function cancelar(string $id): void
+    /** Los mensajes propios se muestran; un fallo de la base (PDOException también es RuntimeException) solo queda en el registro. */
+    private function avisarError(RuntimeException $e): void
     {
-        $r = ctype_digit($id) ? Agenda::reserva((int) $id) : null;
-        if ($r === null || !EspaciosAccess::puedeCancelar($r)) {
-            http_response_code(404);
-            View::render('errores/404', ['titulo' => 'No disponible']);
+        if ($e instanceof \PDOException) {
+            error_log('Espacios: ' . $e->getMessage());
+            flash('error', 'No se pudo guardar. Intenta de nuevo.');
             return;
         }
-        if ($r['origen'] === 'titulacion' && !EspaciosAccess::esAdmin()) {
-            flash('error', 'Los espacios apartados para exámenes de titulación solo los libera un administrador del módulo.');
-        } else {
-            $alcance = in_array($this->post('alcance'), ['esta', 'siguientes', 'serie'], true) ? $this->post('alcance') : 'esta';
-            $n = Agenda::cancelarAlcance($r, $alcance, Auth::id());
-            Audit::record('espacios::cancelar', 'correcto', 'Reserva ' . (int) $r['id'] . ' (' . $alcance . ', ' . $n . ')');
-            flash('exito', $n > 1 ? 'Se cancelaron ' . $n . ' sesiones; los horarios quedaron libres.' : 'Se canceló el registro; el horario quedó libre.');
-        }
-        redirigir('espacios?s=' . (int) $r['espacio_id'] . '&semana=' . $r['fecha']);
+        flash('error', $e->getMessage());
     }
 
-    /** Sugerencias de personas con cuenta (nombre o correo) para responsables y autorizados. */
+    private function noExiste(): never
+    {
+        http_response_code(404);
+        View::render('errores/404', ['titulo' => 'Página no encontrada']);
+        exit;
+    }
+
+    /** La ocupación, si la persona puede modificarla: edita ese espacio y la registró (o administra el módulo). */
+    private function editable(string $id): array
+    {
+        $r = ctype_digit($id) ? Agenda::reserva((int) $id) : null;
+        if ($r === null || $r['estado'] !== 'activa' || !EspaciosAccess::puedeRegistrar((int) $r['espacio_id']) || !EspaciosAccess::puedeCancelar($r)
+            || ($r['origen'] === 'titulacion' && !EspaciosAccess::esAdmin()) || $r['fecha'] < date('Y-m-d')) {
+            $this->noExiste();
+        }
+        return $r;
+    }
+
+    /** Libera las horas señaladas con el dedo dentro de una ocupación. */
+    public function liberar(string $id): void
+    {
+        $r = $this->editable($id);
+        try {
+            if ($r['origen'] === 'titulacion') {
+                throw new RuntimeException('Un examen de titulación se libera completo, no por partes.');
+            }
+            Agenda::liberar((int) $r['id'], $this->post('desde'), $this->post('hasta'), Auth::id());
+            Audit::record('espacios::liberar', 'correcto', 'Reserva ' . (int) $r['id'] . ' ' . $this->post('desde') . '-' . $this->post('hasta'));
+            flash('exito', 'Horario liberado.');
+        } catch (RuntimeException $e) {
+            $this->avisarError($e);
+        }
+        redirigir('espacios?s=' . (int) $r['espacio_id'] . '&f=' . $r['fecha']);
+    }
+
+    /** Liga (o desliga) la ocupación con una publicación de Avisos y eventos. */
+    public function ligarEvento(string $id): void
+    {
+        $r = $this->editable($id);
+        $evento = (int) $this->post('evento_id');
+        if ($evento > 0 && !Database::valor('SELECT 1 FROM eventos WHERE id = ?', [$evento])) {
+            $evento = 0;
+        }
+        Database::ejecutar('UPDATE esp_reservas SET evento_id = ? WHERE id = ?', [$evento ?: null, (int) $r['id']]);
+        Audit::record('espacios::evento', 'correcto', 'Reserva ' . (int) $r['id'] . ' · evento ' . $evento);
+        flash('exito', $evento ? 'La ocupación quedó ligada con la publicación.' : 'Se quitó la publicación de la ocupación.');
+        redirigir('espacios?s=' . (int) $r['espacio_id'] . '&f=' . $r['fecha']);
+    }
+
+    public function cancelar(string $id): void
+    {
+        $r = $this->editable($id);
+        $alcance = in_array($this->post('alcance'), ['esta', 'siguientes', 'serie'], true) ? $this->post('alcance') : 'esta';
+        $n = Agenda::cancelarAlcance($r, $alcance, Auth::id());
+        Audit::record('espacios::cancelar', 'correcto', 'Reserva ' . (int) $r['id'] . ' (' . $alcance . ', ' . $n . ')');
+        flash('exito', $n > 1 ? 'Se cancelaron ' . $n . ' sesiones; los horarios quedaron libres.' : 'Se canceló el registro; el horario quedó libre.');
+        redirigir('espacios?s=' . (int) $r['espacio_id'] . '&f=' . $r['fecha']);
+    }
+
+    /** Buscador universal de personas: para quien edita alguna agenda (responsable) o administra el módulo (autorizados). */
     public function personas(): void
     {
-        $q = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 60);
-        $salida = [];
-        if (mb_strlen($q) >= 3) {
-            $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
-            $salida = Database::todas(
-                "SELECT id, nombre, email FROM usuarios WHERE activo = 1 AND rol <> 'alumno' AND (nombre LIKE ? OR email LIKE ?) ORDER BY nombre LIMIT 8",
-                [$like, $like]
-            );
+        if (!EspaciosAccess::espaciosAutorizados()) {
+            $this->noExiste();
         }
-        header('Content-Type: application/json; charset=UTF-8');
-        header('Cache-Control: no-store');
-        echo json_encode($salida, JSON_UNESCAPED_UNICODE);
-        exit;
+        if (\App\Core\AccessControl::limited('esp_personas:' . Auth::id(), 120, 300)) {
+            $this->noExiste();
+        }
+        \App\Core\BuscadorPersonas::responder([], true);
     }
 }

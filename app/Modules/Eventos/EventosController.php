@@ -228,7 +228,7 @@ final class EventosController extends Controller
                 flash('alerta', 'Evento retirado de tu calendario.');
             } else {
                 Database::ejecutar('INSERT INTO evento_suscripciones (evento_id, usuario_id) VALUES (?, ?)', [$ev['id'], Auth::id()]);
-                flash('exito', 'Evento agregado a tu calendario (menú MI ESPACIO → Mi Calendario).');
+                flash('exito', 'Evento agregado a tu calendario (menú Avisos y agenda → Calendario).');
             }
         }
         redirigir($_POST['volver'] ?? 'eventos');

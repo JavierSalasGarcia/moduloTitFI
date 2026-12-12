@@ -1,0 +1,107 @@
+/* Auditorios y salas: detalle de cada ocupación y selección de horas arrastrando con el dedo (docs/ESPACIOS.md). */
+(() => {
+  const linea = document.getElementById('esp-linea');
+  if (!linea) return;
+  const abrir = (id) => { const d = document.getElementById('esp-d' + id); if (d && d.showModal) d.showModal(); };
+  document.querySelectorAll('.esp dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
+
+  const editable = linea.classList.contains('esp-editable');
+  linea.addEventListener('click', (e) => {
+    const bloque = e.target.closest('.esp-bloque');
+    // En una ocupación propia el toque lo resuelve el arrastre; aquí solo el botón del tipo y las ajenas.
+    if (bloque && (e.target.closest('.esp-tipo') || !editable || !bloque.classList.contains('mio'))) abrir(bloque.dataset.id);
+  });
+  if (!editable) return;
+
+  const total = Number(linea.dataset.total);
+  const inicio = Number(linea.dataset.inicio); // minutos desde la medianoche
+  const hora = (i) => { const m = inicio + i * 30; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  const libres = new Set([...linea.querySelectorAll('.esp-libre')].map((c) => Number(c.dataset.i)));
+  const forma = document.getElementById('esp-forma');
+  const barra = document.getElementById('esp-liberar');
+  let marca = null, gesto = null;
+
+  const indice = (y) => {
+    const primero = linea.getBoundingClientRect().top + parseFloat(getComputedStyle(linea).paddingTop);
+    const alto = parseFloat(getComputedStyle(linea).gridAutoRows);
+    return Math.max(0, Math.min(total - 1, Math.floor((y - primero) / alto)));
+  };
+  const pintar = (a, b, liberar) => {
+    if (!marca) { marca = document.createElement('div'); linea.appendChild(marca); }
+    marca.className = 'esp-marca' + (liberar ? ' liberar' : '');
+    marca.style.gridRow = (a + 1) + ' / ' + (b + 2);
+    marca.textContent = (liberar ? 'Liberar ' : '') + hora(a) + ' – ' + hora(b + 1);
+  };
+  const quitarMarca = () => { if (marca) { marca.remove(); marca = null; } if (barra) barra.hidden = true; };
+
+  linea.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.target.closest('.esp-tipo')) return;
+    const i = indice(e.clientY);
+    const bloque = e.target.closest('.esp-bloque');
+    if (bloque) {
+      if (!bloque.classList.contains('mio')) return;
+      gesto = { modo: 'liberar', a: i, b: i, min: Number(bloque.dataset.desde), max: Number(bloque.dataset.hasta) - 1, id: bloque.dataset.id, y: e.clientY, movido: false };
+    } else if (libres.has(i)) {
+      let min = i, max = i;
+      while (libres.has(min - 1)) min--;
+      while (libres.has(max + 1)) max++;
+      gesto = { modo: 'apartar', a: i, b: i, min, max, y: e.clientY, movido: false };
+    } else return;
+    quitarMarca();
+    if (gesto.modo === 'apartar') pintar(i, i, false);
+    linea.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  linea.addEventListener('pointermove', (e) => {
+    if (!gesto) return;
+    if (Math.abs(e.clientY - gesto.y) > 8) gesto.movido = true;
+    if (gesto.modo === 'liberar' && !gesto.movido) return;
+    gesto.b = Math.max(gesto.min, Math.min(gesto.max, indice(e.clientY)));
+    pintar(Math.min(gesto.a, gesto.b), Math.max(gesto.a, gesto.b), gesto.modo === 'liberar');
+  });
+  linea.addEventListener('pointercancel', () => { gesto = null; quitarMarca(); });
+  linea.addEventListener('pointerup', () => {
+    if (!gesto) return;
+    const g = gesto; gesto = null;
+    const a = Math.min(g.a, g.b), b = Math.max(g.a, g.b);
+    if (g.modo === 'liberar') {
+      if (!g.movido) { abrir(g.id); return; }
+      barra.querySelector('form').action = barra.dataset.accion.replace('__ID__', g.id);
+      barra.querySelector('[name=desde]').value = hora(a);
+      barra.querySelector('[name=hasta]').value = hora(b + 1);
+      barra.querySelector('strong').textContent = hora(a) + ' – ' + hora(b + 1);
+      barra.hidden = false;
+      return;
+    }
+    if (!forma) return;
+    forma.elements.inicio.value = hora(a);
+    forma.elements.fin.value = hora(b + 1);
+    if (g.movido) document.getElementById('esp-nueva').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  if (barra) barra.querySelector('[data-cancelar]').addEventListener('click', quitarMarca);
+
+  if (!forma) return;
+  // Elegir las horas en las listas también marca el calendario.
+  const marcar = () => {
+    const i = forma.elements.inicio.selectedIndex - 1, f = forma.elements.fin.selectedIndex - 1;
+    if (i >= 0 && f >= i) pintar(i, f, false); else quitarMarca();
+  };
+  forma.elements.inicio.addEventListener('change', marcar);
+  forma.elements.fin.addEventListener('change', marcar);
+  const tipo = forma.elements.tipo, programa = document.getElementById('esp-programa');
+  const verPrograma = () => { const s = tipo.value === 'examen'; programa.hidden = !s; programa.querySelector('select').required = s; };
+  tipo.addEventListener('change', verPrograma); verPrograma();
+  forma.elements.evento_id.addEventListener('change', (e) => {
+    const o = e.target.selectedOptions[0];
+    if (o && o.dataset.titulo && !forma.elements.descripcion.value.trim()) forma.elements.descripcion.value = o.dataset.titulo;
+  });
+  const repetir = forma.elements.repetir;
+  if (repetir) {
+    const serie = document.getElementById('esp-serie');
+    const verSerie = () => { const s = repetir.value === 'semanal'; serie.hidden = !s; serie.querySelector('[name=hasta]').required = s; };
+    repetir.addEventListener('change', verSerie); verSerie();
+  }
+  forma.addEventListener('submit', (e) => {
+    if (forma.elements.fin.value <= forma.elements.inicio.value) { e.preventDefault(); alert('La hora de término debe ser posterior a la de inicio.'); }
+  });
+})();

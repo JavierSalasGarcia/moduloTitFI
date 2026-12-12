@@ -14,6 +14,25 @@ use Throwable;
  */
 final class Agenda
 {
+    /** Tipos de ocupación: nombre y anticipación máxima (desde hoy) con que puede apartarse cada uno. Ver docs/ESPACIOS.md. */
+    public const TIPOS = [
+        'examen'   => ['nombre' => 'Examen profesional', 'hasta' => '+2 months', 'plazo' => 'hasta dos meses antes'],
+        'evento'   => ['nombre' => 'Evento académico', 'hasta' => '+8 days', 'plazo' => 'de 0 a 8 días antes'],
+        'coloquio' => ['nombre' => 'Coloquio, congreso o taller', 'hasta' => '+1 month', 'plazo' => 'hasta un mes antes'],
+        'clase'    => ['nombre' => 'Clase', 'hasta' => '+2 days', 'plazo' => 'de 0 a 2 días antes'],
+    ];
+
+    /** Última fecha que hoy puede apartarse para un tipo. */
+    public static function fechaLimite(string $tipo): string
+    {
+        return (new DateTimeImmutable('today'))->modify(self::TIPOS[$tipo]['hasta'] ?? '+0 days')->format('Y-m-d');
+    }
+
+    public static function nombreTipo(?string $tipo): string
+    {
+        return self::TIPOS[$tipo ?? '']['nombre'] ?? 'Ocupado';
+    }
+
     public const DIAS = [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes', 6 => 'Sábado', 7 => 'Domingo'];
 
     // ------------------------------------------------------------------ espacios
@@ -57,12 +76,17 @@ final class Agenda
         );
     }
 
-    public static function reservasEntre(int $espacioId, string $desde, string $hasta): array
+    /** Ocupación con quién la registró, su programa (exámenes) y la publicación ligada; `suscrito` es de la persona indicada. */
+    public static function reservasEntre(int $espacioId, string $desde, string $hasta, int $usuarioId = 0): array
     {
         return Database::todas(
-            "SELECT r.*, u.nombre AS registro_nombre FROM esp_reservas r JOIN usuarios u ON u.id = r.registrado_por
+            "SELECT r.*, u.nombre AS registro_nombre, p.nombre AS programa_nombre, ev.titulo AS evento_titulo,
+                    EXISTS(SELECT 1 FROM evento_suscripciones s WHERE s.evento_id = ev.id AND s.usuario_id = ?) AS suscrito
+               FROM esp_reservas r JOIN usuarios u ON u.id = r.registrado_por
+               LEFT JOIN programas p ON p.id = r.programa_id
+               LEFT JOIN eventos ev ON ev.id = r.evento_id
              WHERE r.espacio_id = ? AND r.fecha BETWEEN ? AND ? AND r.estado = 'activa' ORDER BY r.fecha, r.hora_inicio",
-            [$espacioId, $desde, $hasta]
+            [$usuarioId, $espacioId, $desde, $hasta]
         );
     }
 
@@ -160,6 +184,21 @@ final class Agenda
         if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $inicio) || !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $fin) || $inicio >= $fin) {
             throw new RuntimeException('Revisa la hora de inicio y de término.');
         }
+        $origen = ($r['origen'] ?? 'manual') === 'titulacion' ? 'titulacion' : 'manual';
+        $tipo = $origen === 'titulacion' ? 'examen' : (string) ($r['tipo'] ?? '');
+        $programa = (int) ($r['programa_id'] ?? 0);
+        if ($origen === 'manual') {
+            // Titulación aparta con sus propias reglas; la captura a mano exige tipo, programa en los exámenes y respetar la anticipación.
+            if (!isset(self::TIPOS[$tipo])) {
+                throw new RuntimeException('Elige el tipo de actividad.');
+            }
+            if (empty($r['serie_id']) && $fecha > self::fechaLimite($tipo)) {
+                throw new RuntimeException(self::nombreTipo($tipo) . ' se puede reservar ' . self::TIPOS[$tipo]['plazo'] . ' (hoy, a más tardar para el ' . date('d/m/Y', strtotime(self::fechaLimite($tipo))) . ').');
+            }
+            if ($tipo === 'examen' && !Database::valor('SELECT 1 FROM programas WHERE id = ?', [$programa])) {
+                throw new RuntimeException('Indica el programa de estudios al que corresponde el examen.');
+            }
+        }
         $descripcion = trim((string) $r['descripcion']);
         $responsable = trim((string) $r['responsable']);
         if (mb_strlen($descripcion) < 3 || mb_strlen($responsable) < 3) {
@@ -183,9 +222,9 @@ final class Agenda
                 throw new RuntimeException('Ya hay un espacio apartado para este examen.');
             }
             $id = Database::ejecutar(
-                'INSERT INTO esp_reservas (espacio_id, serie_id, fecha, hora_inicio, hora_fin, descripcion, responsable, responsable_email, registrado_por, origen, tramite_id, examen) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
-                [$espacioId, $r['serie_id'] ?? null, $fecha, $inicio . ':00', $fin . ':00', mb_substr($descripcion, 0, 500), mb_substr($responsable, 0, 160), $email !== '' ? mb_substr($email, 0, 120) : null,
-                    $usuarioId, ($r['origen'] ?? 'manual') === 'titulacion' ? 'titulacion' : 'manual', $r['tramite_id'] ?? null, $r['examen'] ?? null]
+                'INSERT INTO esp_reservas (espacio_id, serie_id, fecha, tipo, programa_id, evento_id, hora_inicio, hora_fin, descripcion, responsable, responsable_email, registrado_por, origen, tramite_id, examen) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                [$espacioId, $r['serie_id'] ?? null, $fecha, $tipo, $tipo === 'examen' && $programa > 0 ? $programa : null, ((int) ($r['evento_id'] ?? 0)) ?: null, $inicio . ':00', $fin . ':00', mb_substr($descripcion, 0, 500), mb_substr($responsable, 0, 160), $email !== '' ? mb_substr($email, 0, 120) : null,
+                    $usuarioId, $origen, $r['tramite_id'] ?? null, $r['examen'] ?? null]
             );
             $pdo->commit();
             return $id;
@@ -287,6 +326,46 @@ final class Agenda
     public static function cancelar(int $reservaId, int $usuarioId): void
     {
         Database::ejecutar("UPDATE esp_reservas SET estado = 'cancelada', cancelada_por = ?, cancelada_en = NOW() WHERE id = ? AND estado = 'activa'", [$usuarioId, $reservaId]);
+    }
+
+    /**
+     * Libera una parte de la ocupación (de `desde` a `hasta`): la recorta, la parte en dos o la cancela si se libera completa.
+     */
+    public static function liberar(int $reservaId, string $desde, string $hasta, int $usuarioId): void
+    {
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $r = Database::una("SELECT * FROM esp_reservas WHERE id = ? AND estado = 'activa' FOR UPDATE", [$reservaId]);
+            if (!$r) {
+                throw new RuntimeException('Ese horario ya estaba libre.');
+            }
+            $ini = substr((string) $r['hora_inicio'], 0, 5);
+            $fin = substr((string) $r['hora_fin'], 0, 5);
+            $desde = max($desde, $ini);
+            $hasta = min($hasta, $fin);
+            if (!preg_match('/^\d\d:\d\d$/D', $desde) || !preg_match('/^\d\d:\d\d$/D', $hasta) || $desde >= $hasta) {
+                throw new RuntimeException('Elige las horas que quieres liberar.');
+            }
+            if ($desde === $ini && $hasta === $fin) {
+                self::cancelar($reservaId, $usuarioId);
+            } elseif ($desde === $ini) {
+                Database::ejecutar('UPDATE esp_reservas SET hora_inicio = ? WHERE id = ?', [$hasta . ':00', $reservaId]);
+            } else {
+                Database::ejecutar('UPDATE esp_reservas SET hora_fin = ? WHERE id = ?', [$desde . ':00', $reservaId]);
+                if ($hasta < $fin) {
+                    Database::ejecutar(
+                        'INSERT INTO esp_reservas (espacio_id, serie_id, fecha, tipo, programa_id, evento_id, hora_inicio, hora_fin, descripcion, responsable, responsable_email, registrado_por, origen)
+                         SELECT espacio_id, serie_id, fecha, tipo, programa_id, evento_id, ?, ?, descripcion, responsable, responsable_email, registrado_por, origen FROM esp_reservas WHERE id = ?',
+                        [$hasta . ':00', $fin . ':00', $reservaId]
+                    );
+                }
+            }
+            $pdo->commit();
+        } catch (Throwable $ex) {
+            $pdo->rollBack();
+            throw $ex;
+        }
     }
 
     /** Libera el espacio apartado para un examen (cuando Titulación reabre la etapa). */

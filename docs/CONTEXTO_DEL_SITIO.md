@@ -372,3 +372,6 @@ cierra cuando salen por SICOINS. No es el módulo `Tickets` (apoyo entre áreas)
 
 ### Comunidad: Directorio y Estructura académica en lectura (2026-12-12)
 - Menú **Comunidad** (junto a Foro, Encuestas y Comisiones): **Directorio** (`/directorio`, titulares, correos y funciones; solo la administración ve y edita «Módulos» por titular) y **Estructura académica** (`/directorio/estructura`, lectura para toda la comunidad: programas, profesores, CA, NAB y CAP). La edición sigue en `/ajustes/organizacion` (Administración, solo `admin`); la lectura reutiliza la misma página y le quita formularios y botones (`$soloLectura`).
+
+### Auditorios y salas en una sola pantalla (`/espacios`, migración 093, 2026-12-12)
+- Se fundieron «Calendario» y «Administrar espacios» (una sola entrada «Auditorios y salas», abierta también al alumnado): selector del lugar, calendario del mes, horas del día en colores por tipo y arrastre con el dedo para apartar o liberar. Tipos con anticipación máxima (examen 2 meses y con programa; evento académico 8 días; coloquio/congreso/taller 1 mes; clase 2 días), ligado con un evento de «Avisos y eventos» y botón «Añadir a mi agenda». Editores por lugar con el buscador universal, solo visible para quien administra. Detalle: `docs/ESPACIOS.md`.

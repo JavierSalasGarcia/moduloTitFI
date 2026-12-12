@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-12 10:06)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-12 12:42)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (76 fuentes, en orden).
+-- a partir de las migraciones (77 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -3996,4 +3996,23 @@ UPDATE departamentos
    SET nombre = 'Coordinación de Docencia de la Licenciatura en Ingeniería en Sistemas Energéticos Sustentables',
        clave = 'coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_sistemas_energeticos_sustentables'
  WHERE id = 10 AND clave LIKE 'coordinacion\_de\_docencia%\_sistemas';
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/093_espacios_tipos.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Auditorios y salas (docs/ESPACIOS.md): cada ocupación lleva su tipo (fija con cuánta anticipación puede apartarse), el programa de
+-- estudios en los exámenes profesionales y, si la hay, la publicación de «Avisos y eventos» a la que corresponde.
+-- Solo estructura (más la marca de los exámenes ya apartados por Titulación). Repetible.
+
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE esp_reservas ADD COLUMN tipo VARCHAR(20) CHARACTER SET ascii NULL AFTER fecha', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'esp_reservas' AND COLUMN_NAME = 'tipo');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE esp_reservas ADD COLUMN programa_id SMALLINT UNSIGNED NULL AFTER tipo', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'esp_reservas' AND COLUMN_NAME = 'programa_id');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE esp_reservas ADD COLUMN evento_id INT UNSIGNED NULL AFTER programa_id', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'esp_reservas' AND COLUMN_NAME = 'evento_id');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+UPDATE esp_reservas SET tipo = 'examen' WHERE tipo IS NULL AND origen = 'titulacion';
 
