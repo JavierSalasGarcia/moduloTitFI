@@ -367,3 +367,4 @@ cierra cuando salen por SICOINS. No es el módulo `Tickets` (apoyo entre áreas)
 
 ### Emitir oficio: oficios por área (módulo `Oficios`, migración 091, 2026-12-12)
 - La entrada «Oficios de la Subdirección» pasó a ser **«Emitir oficio»** (misma URL `/oficios/subdireccion`), abierta a toda dependencia con titular vigente: cada área tiene su serie y numeración, firma su titular (autógrafa; e.firma solo la Subdirección) y redactan el titular y su asistente. Detalle: `docs/OFICIOS.md`.
+- Justificantes: es una **plantilla** de «Emitir oficio» (periodo, motivo, alumnos y anexos en el mismo PDF); desaparecieron las entradas «Justificar faltas de alumnos» y «Oficios de la Subdirección», y «Oficios enviados» pasó a «Archivo de oficios anteriores» dentro de la lista. Lo pueden emitir las Coordinaciones de Docencia o la Subdirección, cada una con su numeración y su firma.

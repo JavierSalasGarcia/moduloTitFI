@@ -74,7 +74,7 @@ final class InterfaceUi
         'espacios/admin' => ['Espacios y eventos', 'Auditorios y salas', 'Personas autorizadas y ocupación de cada espacio.', 'Administrar espacios'],
         'eventos/biblioteca' => ['Espacios y eventos', 'Eventos', 'Carteles y evidencias de eventos anteriores.'],
         'asuntos' => ['Gestión y seguimiento', '', 'Avances, archivos y cierre de los casos de la Subdirección.', 'Seguimiento de casos'],
-        'justificantes' => ['Gestión y seguimiento', '', 'Justificantes de faltas de alumnos.'],
+        'justificantes' => ['-', '', ''],
         'concesiones' => ['Gestión y seguimiento', '', 'Accesos especiales por persona, con vigencia.'],
         'oficios' => ['-', '', ''],
         'oficios/subdireccion' => ['Gestión y seguimiento', '', 'Redacta, numera y firma los oficios de tu área: Subdirección, Coordinaciones y Departamentos.', 'Emitir oficio'],
