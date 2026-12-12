@@ -71,6 +71,18 @@ final class Areas
                 'formato' => self::formatoDe($serie, isset($carreraDe[$clave]) ? 'FI/CD-' . $siglas : 'FI/' . $siglas),
             ];
         }
+        // Siglas repetidas (p. ej. Inglés e Investigación → CI): se distinguen con las tres primeras letras de la última palabra.
+        $cuenta = array_count_values(array_map(static fn(array $x): string => $x['formato'], $areas));
+        foreach ($areas as $k => $x) {
+            if ($cuenta[$x['formato']] > 1 && !isset(self::DOCENCIA[$x['clave']]) && !isset(self::SERIES_PROPIAS[$x['clave']]) && !isset(NumeroOficio::FORMATOS[$k])) {
+                $pal = array_values(array_filter(preg_split('/\s+/u', $x['nombre']) ?: [], static fn(string $w): bool => !in_array(mb_strtolower($w), ['de', 'la', 'el', 'los', 'las', 'del', 'en', 'y', 'e'], true)));
+                $ult = (string) end($pal);
+                $ult = strtoupper(preg_replace('/[^A-Za-z]/', '', iconv('UTF-8', 'ASCII//TRANSLIT', $ult) ?: $ult));
+                $sig = mb_strtoupper(mb_substr((string) ($pal[0] ?? 'F'), 0, 1)) . substr($ult, 0, 3);
+                $areas[$k]['siglas'] = $sig;
+                $areas[$k]['formato'] = self::formatoDe($k, 'FI/' . $sig);
+            }
+        }
         uasort($areas, static fn(array $a, array $b): int => ($a['serie'] === self::SUBDIRECCION ? 0 : 1) <=> ($b['serie'] === self::SUBDIRECCION ? 0 : 1) ?: strcmp($a['nombre'], $b['nombre']));
         return self::$cache = $areas;
     }
