@@ -14,6 +14,7 @@ return [
     ],
     'rutas' => [
         'GET /directorio'      => [DirectorioController::class, 'index'],
+        'POST /directorio/modulos' => [DirectorioController::class, 'modulos'],
         'GET /directorio/{id}' => [DirectorioController::class, 'detalle'],
     ],
 ];

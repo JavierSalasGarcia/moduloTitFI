@@ -1,7 +1,6 @@
 <?php
 /** @var array $porArea @var string $q @var array $titulares @var array $funciones @var bool $esAdmin @var array $pendientes @var array $accesos @var array $catalogo */
 use App\Core\Auth;
-$finAnio = date('Y-m-d', strtotime('+1 year'));
 ?>
 <style>
   .dir-area{margin:0 0 18px}
@@ -23,13 +22,15 @@ $finAnio = date('Y-m-d', strtotime('+1 year'));
   .dir-fn ol{margin:6px 0 4px 18px;padding:0;font-size:13px;color:#475569}
   .dir-mod{display:inline-block;margin-left:8px;vertical-align:baseline}
   .dir-mod[open]{display:block;margin:4px 0 6px;padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px}
-  .dir-mod form{display:grid;grid-template-columns:2fr 1fr 1.4fr auto;gap:6px;margin-top:6px}
-  .dir-mod select,.dir-mod input{font-size:13px;min-width:0}
+  .dir-combo{max-height:230px;overflow:auto;margin:6px 0;padding:4px 6px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;columns:2 220px}
+  .dir-op{display:block;break-inside:avoid;font-size:13px;padding:2px 0;cursor:pointer}
+  .dir-estado{display:block;font-size:12px}
+  .dir-estado.err{color:#b91c1c}
   .dir-chip{display:inline-block;margin:2px 4px 0 0;padding:1px 8px;border-radius:999px;background:#eef2f7;color:#334155;font-size:12px}
-  @media (max-width:700px){.dir-cab{grid-template-columns:1fr}.dir-mod form{grid-template-columns:1fr}}
+  @media (max-width:700px){.dir-cab{grid-template-columns:1fr}}
 </style>
 <div class="barra-acciones">
-  <p class="texto-suave">Titulares de cada área de la Facultad. Las funciones están en el control «Funciones» de cada renglón.<?= $esAdmin ? ' Con «Módulos» se asignan accesos a cada titular.' : '' ?></p>
+  <p class="texto-suave">Titulares de cada área de la Facultad. Las funciones están en el control «Funciones» de cada renglón.<?= $esAdmin ? ' Con «Módulos» se habilitan o retiran accesos a cada titular.' : '' ?></p>
   <form method="get" action="<?= url('directorio') ?>" class="buscador">
     <?= icono('buscar', 16) ?>
     <input type="search" name="q" value="<?= e($q) ?>" placeholder="Buscar área, persona o necesidad…"><button class="btn" type="submit">Buscar</button>
@@ -60,19 +61,14 @@ $finAnio = date('Y-m-d', strtotime('+1 year'));
                 <span class="dir-persona">
                   <span class="<?= $sin ? 'dir-sinverif' : '' ?>"<?= $sin ? ' title="Aún no verifica su correo"' : '' ?>><?= e($t['nombre']) ?> <small><?= e($t['email']) ?></small></span>
                   <?php if ($esAdmin): ?>
-                    <details class="dir-mod"><summary>Módulos<?= $ac ? ' (' . count($ac) . ')' : '' ?></summary>
-                      <?php foreach ($ac as $c): ?><span class="dir-chip" title="Vigente hasta <?= e($c['hasta']) ?>"><?= e($c['etiqueta']) ?></span><?php endforeach; ?>
-                      <?php if (!$ac): ?><span class="texto-suave" style="font-size:12px">Sin accesos especiales; usa los de su rol.</span><?php endif; ?>
-                      <form method="post" action="<?= url('concesiones') ?>">
-                        <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
-                        <input type="hidden" name="volver" value="directorio">
-                        <input type="hidden" name="correo" value="<?= e($t['email']) ?>">
-                        <input type="hidden" name="departamento_id" value="<?= (int) $d['id'] ?>">
-                        <select name="funcion" required aria-label="Módulo o función"><option value="">Asignar módulo o función…</option><?php foreach ($catalogo as $k => $n): ?><option value="<?= e($k) ?>"><?= e($n) ?></option><?php endforeach; ?></select>
-                        <input type="date" name="vigente_hasta" required value="<?= e($finAnio) ?>" min="<?= e(date('Y-m-d')) ?>" aria-label="Vigente hasta">
-                        <input type="text" name="motivo" maxlength="255" placeholder="Motivo" aria-label="Motivo">
-                        <button class="btn btn-mini" type="submit">Asignar</button>
-                      </form>
+                    <?php $act = array_values(array_intersect($ac, array_keys($catalogo))); ?>
+                    <details class="dir-mod" data-uid="<?= (int) $t['uid'] ?>" data-depto="<?= (int) $d['id'] ?>"><summary>Módulos (<span class="dir-n"><?= count($act) ?></span>)</summary>
+                      <div class="dir-combo" role="group" aria-label="Módulos y funciones de <?= e($t['nombre']) ?>">
+                        <?php foreach ($catalogo as $k => $n): ?>
+                          <label class="dir-op"><input type="checkbox" value="<?= e($k) ?>" <?= in_array($k, $act, true) ? 'checked' : '' ?>> <?= e($n) ?></label>
+                        <?php endforeach; ?>
+                      </div>
+                      <small class="dir-estado texto-suave" role="status" aria-live="polite">Marca para habilitar y desmarca para retirar; el cambio se guarda al instante (vigencia: 1 año).</small>
                     </details>
                   <?php endif; ?>
                 </span>
@@ -89,3 +85,23 @@ $finAnio = date('Y-m-d', strtotime('+1 year'));
     </ul>
   </section>
 <?php endforeach; ?>
+<?php if ($esAdmin): ?>
+<script>
+(function () {
+  var csrf = <?= json_encode(Auth::csrfToken()) ?>, url = <?= json_encode(url('directorio/modulos')) ?>;
+  document.querySelectorAll('.dir-mod').forEach(function (d) {
+    var estado = d.querySelector('.dir-estado'), n = d.querySelector('.dir-n');
+    d.addEventListener('change', function (e) {
+      var c = e.target; if (c.type !== 'checkbox') return;
+      var fd = new FormData(); fd.append('_csrf', csrf); fd.append('usuario_id', d.dataset.uid); fd.append('departamento_id', d.dataset.depto);
+      fd.append('funcion', c.value); fd.append('activo', c.checked ? '1' : '0'); c.disabled = true;
+      fetch(url, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
+        c.disabled = false;
+        if (!j.ok) { c.checked = !c.checked; estado.textContent = j.error || 'No se pudo guardar.'; estado.className = 'dir-estado err'; return; }
+        n.textContent = j.total; estado.className = 'dir-estado texto-suave'; estado.textContent = c.checked ? 'Habilitado: ' + c.parentNode.textContent.trim() : 'Retirado: ' + c.parentNode.textContent.trim();
+      }).catch(function () { c.disabled = false; c.checked = !c.checked; estado.textContent = 'Sin conexión: no se guardó.'; estado.className = 'dir-estado err'; });
+    });
+  });
+})();
+</script>
+<?php endif; ?>

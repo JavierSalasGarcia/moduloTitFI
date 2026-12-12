@@ -68,23 +68,70 @@ final class DirectorioController extends Controller
             }
             foreach ($titulares as $ts) {
                 foreach ($ts as $t) {
-                    $accesos[(int) $t['uid']] ??= array_map(static fn(array $c): array => ['id' => (int) $c['id'], 'etiqueta' => \App\Core\Acceso::etiqueta((string) $c['funcion']), 'hasta' => (string) $c['vigente_hasta']], \App\Core\Acceso::vigentes((int) $t['uid']));
+                    $accesos[(int) $t['uid']] ??= array_values(array_unique(array_column(\App\Core\Acceso::vigentes((int) $t['uid']), 'funcion')));
                 }
             }
-            foreach (\App\Core\Acceso::CATALOGO as $clave => $c) {
-                if (!isset($c['recurso'])) {   // las que piden programa, órgano o persona se conceden desde Accesos especiales
-                    $catalogo[$clave] = $c['nombre'];
-                }
-            }
-            foreach (\App\Core\ModuleManager::descubrir() as $m) {
-                if (!in_array($m['clave'], ['ajustes', 'seguridad', 'auth', 'concesiones'], true)) {
-                    $catalogo['modulo.' . $m['clave']] = 'Módulo «' . ($m['nombre'] ?? $m['clave']) . '» completo';
-                }
-            }
+            $catalogo = self::catalogoAdmin();
         }
 
         $this->vista('index', ['titulo' => 'Directorio', 'porArea' => $porArea, 'q' => $q, 'titulares' => $titulares, 'funciones' => $funciones,
             'esAdmin' => $esAdmin, 'pendientes' => $pendientes, 'accesos' => $accesos, 'catalogo' => $catalogo]);
+    }
+
+    /** Funciones que la administración puede habilitar desde el Directorio: módulos completos y las funciones sin recurso. @return array<string,string> */
+    private static function catalogoAdmin(): array
+    {
+        $r = [];
+        foreach (\App\Core\ModuleManager::descubrir() as $m) {
+            if (!in_array($m['clave'], ['ajustes', 'seguridad', 'auth', 'concesiones'], true)) {
+                $r['modulo.' . $m['clave']] = 'Módulo «' . ($m['nombre'] ?? \App\Core\InterfaceUi::NAMES[$m['clave']] ?? ucfirst((string) $m['clave'])) . '»';
+            }
+        }
+        asort($r, SORT_NATURAL | SORT_FLAG_CASE);
+        foreach (\App\Core\Acceso::CATALOGO as $clave => $c) {
+            if (!isset($c['recurso'])) {
+                $r[$clave] = $c['nombre'];
+            }
+        }
+        return $r;
+    }
+
+    /** Habilita o retira al instante un módulo o función a un titular (casilla del combo de «Módulos»). Solo administración. */
+    public function modulos(): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, private');
+        $salida = static function (array $d, int $c = 200): never {
+            http_response_code($c);
+            echo json_encode($d, JSON_UNESCAPED_UNICODE);
+            exit;
+        };
+        if (!Auth::tieneRol('admin') || isset($_SESSION['impersonador'])) {
+            $salida(['ok' => false, 'error' => 'Solo la administración puede asignar módulos.'], 403);
+        }
+        $uid = (int) $this->post('usuario_id');
+        $funcion = $this->post('funcion');
+        $activo = $this->post('activo') === '1';
+        $depto = (int) $this->post('departamento_id') ?: null;
+        if (!isset(self::catalogoAdmin()[$funcion]) || !Database::valor('SELECT 1 FROM usuarios WHERE id = ? AND activo = 1', [$uid])) {
+            $salida(['ok' => false, 'error' => 'Persona o módulo no válidos.'], 422);
+        }
+        try {
+            if ($activo) {
+                if (!in_array($funcion, \App\Core\Acceso::funcionesVigentes($uid), true)) {
+                    \App\Core\Acceso::conceder(Auth::id(), $uid, $funcion, date('Y-m-d', strtotime('+1 year')), null, $depto, 'usar', 'Habilitado desde el Directorio');
+                }
+            } else {
+                foreach (\App\Core\Acceso::vigentes($uid) as $c) {
+                    if ($c['funcion'] === $funcion) {
+                        \App\Core\Acceso::revocar((int) $c['id'], Auth::id());
+                    }
+                }
+            }
+        } catch (\InvalidArgumentException | \DomainException $e) {
+            $salida(['ok' => false, 'error' => $e->getMessage()], 422);
+        }
+        $salida(['ok' => true, 'total' => count(array_filter(\App\Core\Acceso::vigentes($uid), static fn(array $c): bool => isset(self::catalogoAdmin()[$c['funcion']])))]);
     }
 
     public function detalle(string $id): void
