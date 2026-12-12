@@ -77,6 +77,7 @@ $fuentes = [
     'migrations/088_oficios_ccp.sql',
     'migrations/089_firmas_autografas.sql',
     'migrations/091_oficios_areas.sql',
+    'migrations/092_nombre_licenciatura_ises.sql',
 ];
 
 /** Sentencias de las fuentes que no son repetibles por sí mismas: se ejecutan solo si hace falta. */

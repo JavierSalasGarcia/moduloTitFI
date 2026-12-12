@@ -227,7 +227,7 @@ const MO_DEPARTAMENTOS_DATA = {
   },
   "coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_sistemas": {
     "key": "coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_sistemas",
-    "title": "Coordinación de Docencia de la Licenciatura en Ingeniería en Sistemas",
+    "title": "Coordinación de Docencia de la Licenciatura en Ingeniería en Sistemas Energéticos Sustentables",
     "origin": "Manual de Organización, Páginas 61 a 63",
     "functions": [
       "1. Acordar con la persona titular de la Subdirección Académica de la Facultad de Ingeniería, los asuntos de su competencia.",

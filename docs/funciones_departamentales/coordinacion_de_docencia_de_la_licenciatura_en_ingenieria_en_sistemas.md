@@ -1,4 +1,4 @@
-# Coordinación de Docencia de la Licenciatura en Ingeniería en Sistemas
+# Coordinación de Docencia de la Licenciatura en Ingeniería en Sistemas Energéticos Sustentables
 
 *Origen: Manual de Organización, Páginas 61 a 63*
 
@@ -10,7 +10,7 @@
 
 
 
-Coordinación de Docencia de la Licenciatura en Ingeniería en Sistemas
+Coordinación de Docencia de la Licenciatura en Ingeniería en Sistemas Energéticos Sustentables
 Energéticos Sustentables
 
 Objetivo:
