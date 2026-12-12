@@ -35,6 +35,24 @@ final class Entrega
         } catch (Throwable $e) {
             error_log('Oficios: no se dejó la notificación: ' . $e->getMessage());
         }
+        $ok = self::correo($correo, $asunto, $nombre, $texto, $enlace, $o);
+        // Copia para quien lo redactó y para quien lo firmó (si son personas distintas del destinatario).
+        $copias = [];
+        foreach ([(int) ($o['creado_por'] ?? 0), (int) \App\Core\Auth::id()] as $uid) {
+            $mail = $uid > 0 ? strtolower((string) \App\Core\Database::valor('SELECT email FROM usuarios WHERE id = ?', [$uid])) : '';
+            if ($mail !== '' && $mail !== $correo && !isset($copias[$mail])) {
+                $copias[$mail] = true;
+            }
+        }
+        foreach (array_keys($copias) as $mail) {
+            self::correo($mail, 'Copia · ' . $asunto, 'Oficio ' . $o['numero_texto'], 'Copia para su conocimiento: el oficio ' . $o['numero_texto'] . ' (' . $o['asunto'] . ') fue firmado y enviado a ' . $nombre . ($ok ? ' por correo.' : ', pero el correo NO pudo enviarse: hágaselo llegar por otro medio.') . "\n\nPuede consultarlo y descargar el PDF firmado en Traza FI, en «Oficios».", rtrim((string) App::config('app.url_publica', ''), '/') . '/oficios/subdireccion/' . $id, $o);
+        }
+        OficiosSub::anotar($id, $ok ? 'correo' : 'correo_fallo', $ok ? 'Enviado por correo al destinatario.' : 'No se pudo enviar el correo: hacerle llegar el oficio por otro medio.');
+        return $ok ? 'enviado' : 'fallo';
+    }
+
+    private static function correo(string $para, string $asunto, string $nombre, string $texto, string $enlace, array $o): bool
+    {
         $ok = false;
         try {
             $esc = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
@@ -47,7 +65,7 @@ final class Entrega
                 . "<hr style='border:0;border-top:1px solid #e2e8f0;margin:20px 0'><p style='color:#94a3b8;font-size:11px;text-align:center'>Traza FI · Facultad de Ingeniería · UAEMéx</p></div>";
             $plano = $nombre . ":\n\n" . $texto . "\n\nVer mis oficios: " . $enlace . "\nVerificación pública: " . OficiosSub::urlVerificacion((string) $o['codigo']);
             if ((string) App::config('correo.api_token', '') !== '' && class_exists(\App\Modules\Reuniones\Services\HostingerMailer::class)) {
-                $ok = (new \App\Modules\Reuniones\Services\HostingerMailer())->enviar($correo, $asunto, $plano, $html);
+                $ok = (new \App\Modules\Reuniones\Services\HostingerMailer())->enviar($para, $asunto, $plano, $html);
             } elseif (App::config('app.debug')) {
                 $dir = rtrim((string) App::config('archivos.storage'), '/\\') . '/logs';
                 if (!is_dir($dir)) {
@@ -59,7 +77,6 @@ final class Entrega
         } catch (Throwable $e) {
             error_log('Oficios: no se envió el correo: ' . $e->getMessage());
         }
-        OficiosSub::anotar($id, $ok ? 'correo' : 'correo_fallo', $ok ? 'Enviado por correo al destinatario.' : 'No se pudo enviar el correo: hacerle llegar el oficio por otro medio.');
-        return $ok ? 'enviado' : 'fallo';
+        return $ok;
     }
 }
