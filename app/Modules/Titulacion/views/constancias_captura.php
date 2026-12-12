@@ -89,7 +89,6 @@ $formExamen = static function (array $d, bool $homonimo, array $modalidades) use
 .cap-probable{background:#FEF3C7;border:1px solid #D97706;border-radius:6px;padding:8px;margin:8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 </style>
 
-<?php $hub = 'capturar'; $actual = 'titulacion/constancias/captura'; include __DIR__ . '/_pestanas.php'; ?>
 <details class="tarjeta" style="margin-bottom:14px">
   <summary style="cursor:pointer;font-weight:600">Cómo funciona</summary>
   <p class="texto-secundario" style="margin-top:8px">Sirve para trabajos escritos revisados en papel, antes de que existiera el flujo de la plataforma. Cada persona tiene <strong>un solo expediente con tres etapas</strong>: revisión del protocolo, examen previo y examen definitivo; pueden capturarse con meses o años de diferencia. <strong>Primero busque</strong> a la persona: si ya tiene expediente, complete la etapa que falta en lugar de crear otro. Los trámites hechos en la plataforma no se capturan aquí; sus constancias se generan solas.</p>

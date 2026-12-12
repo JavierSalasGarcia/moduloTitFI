@@ -24,13 +24,7 @@ if (!$visitante) {
   <?php endif; ?>
   <div class="buscador" style="margin:0"><?= icono('buscar', 16) ?><input type="search" id="buscar-avisos" placeholder="Buscar avisos y eventos…" autocomplete="off" aria-label="Buscar avisos y eventos"></div>
 </div>
-<?php if (!$visitante): ?>
-<nav class="grupo-chips" aria-label="Secciones" style="margin:0 0 14px">
-  <a class="chip estado-en_atencion" href="<?= url('eventos') ?>" aria-current="page">Avisos y eventos</a>
-  <a class="chip" href="<?= url('eventos/oficios') ?>">Oficios</a>
-  <a class="chip" href="<?= url('eventos/expediente') ?>">Mi expediente de formación integral</a>
-</nav>
-<?php endif; ?>
+<?php // «Mi expediente de formación integral» y «Evidencias por carrera» son pestañas del centro «avisos»; «Oficios» tiene su propia entrada. ?>
 
 <?php if (!$visitante && $perfil['grupo'] === 'alumno' && !$preferencias['vigente']): ?>
   <form method="post" action="<?= url('eventos/preferencias') ?>" class="card ux-toolbar" style="margin-bottom:14px;background:#FFFBEB;flex-wrap:wrap">

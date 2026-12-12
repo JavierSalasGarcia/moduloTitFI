@@ -20,7 +20,7 @@ final class InterfaceUi
         'Titulación' => ['slug' => 'titulacion', 'icono' => 'academia', 'frase' => 'Tu trámite de titulación y las gestiones que te corresponden, ordenadas por tarea.', 'directo' => true],
         'Constancias' => ['slug' => 'constancias', 'icono' => 'ok', 'frase' => 'Solicita una constancia con firma en línea y consulta las constancias ya firmadas, ordenadas por fecha o departamento.'],
         'Consejos' => ['slug' => 'consejos', 'icono' => 'portafolio', 'frase' => 'Solicitudes a los HH. Consejos, comisiones, reuniones, actas y dictámenes.'],
-        'Avisos y agenda' => ['slug' => 'agenda', 'icono' => 'reloj', 'frase' => 'Avisos, eventos, oficios, calendario y reuniones de la Facultad.'],
+        'Avisos y agenda' => ['slug' => 'agenda', 'icono' => 'reloj', 'frase' => 'Avisos, eventos, oficios, tu calendario y reuniones, y la ocupación de auditorios y salas.'],
         'Fila' => ['slug' => 'fila', 'icono' => 'lista', 'frase' => 'Turnos y plan de desarrollo de la Facultad.'],
         'Comunidad' => ['slug' => 'comunidad', 'icono' => 'usuarios', 'frase' => 'Directorio, estructura académica, foro, encuestas y comisiones para conocer y participar con la comunidad.', 'directo' => true],
         'Concursos' => ['slug' => 'concursos', 'icono' => 'premio', 'frase' => 'Convocatorias vigentes, resultados anteriores y su gestión.'],
@@ -60,7 +60,8 @@ final class InterfaceUi
         'titulacion/estructura' => ['Configuración del módulo', '', 'Encargado y comité de revisión de protocolos de cada licenciatura.'],
         'titulacion/configuracion' => ['Configuración del módulo', '', 'Plazos, textos y demás ajustes del módulo de Titulación.'],
         // Recursos
-        'busqueda' => ['Buscar y consultar', '', 'Busca en el menú, los avisos y tus registros, y averigua qué área atiende cada trámite.'],
+        // Fuera del menú: el buscador del encabezado hace lo mismo y lleva a esta página al pulsar Enter.
+        'busqueda' => ['-', '', ''],
         'profesores/rrhh' => ['Gestión y seguimiento', '', 'Para Recursos Humanos: adscripción y cuenta de cada profesor.', 'Profesores: adscripciones y cuentas'],
         'documentos' => ['Buscar y consultar', '', 'Expedientes de oficios y documentos con folio: respuestas, tareas y compartir por documento.', 'Archivo documental'],
         'ingesta' => ['Buscar y consultar', '', 'Consulta rápida de PDF y enlaces de Teams ya registrados, con su información y su enlace.', 'Biblioteca de PDF y enlaces'],
@@ -69,15 +70,14 @@ final class InterfaceUi
         'teams' => ['Documentos de la Facultad', '', 'Equipos y canales de Teams de la Facultad.'],
         'enlaces' => ['Mis herramientas', '', 'Tu lista personal de enlaces y documentos compartidos, con buscador.'],
         'recursos/*' => ['Documentos de la Facultad', '', ''],
-        'espacios' => ['', '', 'Ocupación del Auditorio 120-A y las salas, por día y hora.'],
         'asuntos' => ['Gestión y seguimiento', '', 'Avances, archivos y cierre de los casos de la Subdirección.', 'Seguimiento de casos'],
         'justificantes' => ['-', '', ''],
         'concesiones' => ['Gestión y seguimiento', '', 'Accesos especiales por persona, con vigencia.'],
-        // Comunidad: los concursos son un combo y sus páginas, el tercer nivel
-        'concursos' => ['Concursos', '', 'Convocatorias vigentes y registro de tu participación.', 'Actuales'],
-        'concursos/pasados' => ['Concursos', '', 'Concursos anteriores y sus resultados.', 'Pasados'],
-        'concursos/gestion' => ['Concursos', '', 'Alta y seguimiento de los concursos que organizas.', 'Gestión'],
-        'oficios' => ['-', '', ''],
+        // Comunidad: Concursos y Directorio son centros con pestañas (App\Core\Pestanas).
+        'concursos' => ['', '', 'Convocatorias vigentes, concursos anteriores con sus resultados y, si organizas alguno, su gestión.'],
+        'directorio' => ['', '', 'Titulares de cada área con sus correos y funciones, y la estructura académica de la Facultad.'],
+        // Emitir oficio y el archivo anterior son pestañas de «Oficios» (Avisos y agenda); para quien solo tiene una, siguen aquí.
+        'oficios' => ['Gestión y seguimiento', '', 'Oficios enviados antes de la firma en línea, con su folio y sus archivos.', 'Archivo de oficios anteriores'],
         'oficios/subdireccion' => ['Gestión y seguimiento', '', 'Redacta, numera y firma los oficios de tu área: Subdirección, Coordinaciones y Departamentos.', 'Emitir oficio'],
     ];
 
@@ -94,20 +94,22 @@ final class InterfaceUi
 
     public static function menu(array $sections): array
     {
+        // Páginas hermanas de una misma tarea: una sola entrada con pestañas (App\Core\Pestanas).
+        $sections = Pestanas::agrupar($sections);
         $groups = array_fill_keys(['Inicio','Trámites y seguimiento','Titulación','Constancias','Consejos','Avisos y agenda','Fila','Comunidad','Concursos','Recursos','Administración'], ['items'=>[]]);
         foreach ($sections as $section) foreach ($section['items'] as $item) {
             $root = explode('/', explode('#', $item['ruta'])[0])[0];
-            $group = match ($root) {
+            $group = $item['ruta'] === 'perfil/cambios' ? 'Trámites y seguimiento' : match ($root) {
                 '', 'notificaciones' => 'Inicio', 'seguridad' => 'Inicio', 'perfil' => 'Inicio', 'tickets','solicitudes','firmas','funciones','grupos-destinatarios' => 'Trámites y seguimiento',
                 // Avisos, eventos, oficios, calendario y reuniones: una sola entrada, «Avisos y agenda».
-                'calendario','reuniones','eventos' => 'Avisos y agenda',
+                'calendario','reuniones','eventos','espacios' => 'Avisos y agenda',
                 'fila' => 'Fila', 'titulacion' => 'Titulación',
                 'posgrado' => 'Titulación', 'constancias' => 'Constancias', 'consejos' => 'Consejos',
                 'foro','encuestas','comisiones','concursos','directorio' => 'Comunidad', 'ajustes','formularios' => 'Administración',
                 'recursos' => empty($item['dinamico']) ? 'Administración' : 'Recursos', default => 'Recursos'
             };
             if ($root === 'concursos' && empty($item['grupo'])) $item['grupo'] = 'Concursos';
-            if (!str_contains($item['ruta'], '/') && !str_contains($item['ruta'], '#') && empty($item['dinamico'])) $item['titulo'] = self::TITULOS_MENU[$root] ?? self::NAMES[$root] ?? $item['titulo'];
+            if (empty($item['centro']) && !str_contains($item['ruta'], '/') && !str_contains($item['ruta'], '#') && empty($item['dinamico'])) $item['titulo'] = self::TITULOS_MENU[$root] ?? self::NAMES[$root] ?? $item['titulo'];
             // Titulación y Recursos: combo, subcombo y descripción de la tarjeta (ver NIVELES).
             if (!empty(self::GRUPOS[$group]['directo'])) {
                 $clave = $root === 'recursos' && !empty($item['dinamico']) ? 'recursos/*' : explode('#', $item['ruta'])[0];
@@ -174,9 +176,10 @@ final class InterfaceUi
             $total = 0;
             foreach ($grupo['items'] as &$item) {
                 $item['contador'] = 0;
-                if ($item['ruta'] === $item['clave']) {
-                    $conteo[$item['clave']] ??= self::contador((string) $item['clave'], $usuario);
-                    $item['contador'] = $conteo[$item['clave']];
+                // Un centro con pestañas suma los pendientes de las entradas que reúne (p. ej. «Mi agenda» cuenta las reuniones).
+                foreach ($item['contadores'] ?? ($item['ruta'] === $item['clave'] ? [$item['clave']] : []) as $c) {
+                    $conteo[$c] ??= self::contador((string) $c, $usuario);
+                    $item['contador'] += $conteo[$c];
                 }
                 $total += $item['contador'];
             }

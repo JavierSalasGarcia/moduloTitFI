@@ -7,16 +7,12 @@ $estados = ['preparacion' => 'En preparación', 'academico' => 'Consejo Académi
   <section class="tarjeta">
     <div class="cns-cab">
       <div>
-        <h1>Consejos</h1>
-        <p class="cns-sub">Captura los casos del mes, conduce la sesión del Consejo Académico y la del Consejo de Gobierno, y genera las actas y los dictámenes en Word.</p>
+        <p class="cns-sub" style="margin-top:0">Captura los casos del mes, conduce la sesión del Consejo Académico y la del Consejo de Gobierno, y genera las actas y los dictámenes en Word.</p>
       </div>
       <div class="cns-acciones">
         <a class="btn" href="<?= e(url('consejos/solicitudes')) ?>">Solicitudes</a>
         <a class="btn" href="<?= e(url('consejos/firmas')) ?>">Firmas</a>
         <a class="btn" href="<?= e(url('consejos/manual')) ?>">Manual de captura</a>
-        <?php if (\App\Modules\Consejos\ConsejosAccess::buscaEnActas()): ?>
-        <a class="btn" href="<?= e(url('consejos/buscar')) ?>"><?= icono('buscar', 16) ?> Buscar en las actas</a>
-        <?php endif; ?>
         <a class="btn btn-primario" href="<?= e(url('consejos/nueva')) ?>">Nueva reunión</a>
       </div>
     </div>

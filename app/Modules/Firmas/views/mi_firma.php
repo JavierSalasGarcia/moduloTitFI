@@ -1,5 +1,4 @@
 <?php use App\Core\Auth; ?>
-<p><a class="enlace" href="<?= url('firmas') ?>"><?= icono('flecha-izq', 14) ?> Volver a firmas</a></p>
 
 <section class="card" style="max-width:620px">
   <header class="tarjeta-cabecera"><h2>Mi imagen de firma</h2></header>

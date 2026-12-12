@@ -48,7 +48,6 @@ $enlaceOrden = static function (string $col, string $rotulo) use ($f, $qs): stri
 .hist-estado{white-space:nowrap;font-size:12px}
 </style>
 
-<?php $hub = 'capturar'; $actual = 'titulacion/constancias/historial'; include __DIR__ . '/_pestanas.php'; ?>
 <details class="tarjeta" style="margin-bottom:14px">
   <summary style="cursor:pointer;font-weight:600">Cómo funciona</summary>
   <div class="texto-secundario" style="margin-top:8px">

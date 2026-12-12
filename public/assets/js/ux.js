@@ -111,3 +111,39 @@
  });
 
 })();
+/* Centros con pestañas: las pestañas «ruta#panel» muestran un panel de la misma página sin recargarla. */
+(() => {
+ 'use strict';
+ const barra=document.querySelector('.centro-pestanas');
+ if(!barra)return;
+ const tabs=[...barra.querySelectorAll('a[data-panel-destino]')];
+ const paneles=[...document.querySelectorAll('[data-panel]')];
+ const ayuda=document.querySelector('.centro-ayuda');
+ const marcar=a=>{
+  [...barra.querySelectorAll('a')].forEach(x=>{const on=x===a;x.classList.toggle('activa',on);on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current');});
+  if(ayuda){const t=a?.dataset.ayuda||'';ayuda.textContent=t;ayuda.hidden=!t;}
+ };
+ // En el celular la barra se desliza de lado: que la pestaña activa quede a la vista.
+ const verActiva=()=>{const a=barra.querySelector('a.activa');if(a&&barra.scrollWidth>barra.clientWidth){const x=a.offsetLeft-(barra.clientWidth-a.offsetWidth)/2;barra.scrollLeft=Math.max(0,x);}};
+ verActiva();
+ if(!tabs.length||!paneles.length)return;
+ const mostrar=(id,enfocar)=>{
+  const panel=paneles.find(p=>p.id===id)||paneles.find(p=>p.id===tabs[0].dataset.panelDestino)||paneles[0];
+  paneles.forEach(p=>{p.hidden=p!==panel;});
+  marcar(tabs.find(a=>a.dataset.panelDestino===panel.id)||null);verActiva();
+  if(enfocar){const h=panel.querySelector('h2,h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}
+ };
+ // Un # que apunta a algo dentro de un panel (p. ej. perfil#correo) abre ese panel y lleva hasta ahí.
+ const desdeHash=()=>{
+  const id=decodeURIComponent(location.hash.slice(1));const destino=id&&document.getElementById(id);
+  const panel=destino?destino.closest('[data-panel]'):null;
+  mostrar(panel?panel.id:'',false);
+  if(destino&&destino!==panel)destino.scrollIntoView({block:'start'});
+ };
+ tabs.forEach(a=>a.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;
+  e.preventDefault();history.replaceState(null,'','#'+a.dataset.panelDestino);mostrar(a.dataset.panelDestino,true);
+ }));
+ window.addEventListener('hashchange',desdeHash);
+ desdeHash();
+})();

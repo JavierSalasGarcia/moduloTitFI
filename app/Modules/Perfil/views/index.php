@@ -8,24 +8,8 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
   <div class="perfil-grid"><div><strong>Departamento o adscripción</strong><p><?= e($usuarioPerfil['departamento']?:'Sin adscripción registrada') ?></p></div><div><strong>Programa principal</strong><p><?= e($usuarioPerfil['programa']?:'Sin programa principal') ?></p></div></div>
   <?php if ($restringido === 'alumno'): ?><p style="margin:10px 0 0"><a class="btn" href="<?= e(url('perfil/completar')) ?>">Actualizar mi semestre</a></p><?php endif; ?>
 </section>
-<?php if ($recon !== null): ?>
-<section class="card" style="padding:20px;margin-bottom:18px" id="reconocimientos">
-  <h3 style="margin-top:0">SNII y perfil deseable PRODEP</h3>
-  <?php $exigir = false; ?>
-  <p class="texto-suave" style="margin-top:0">Marca si los tienes y anota la vigencia de tu nombramiento.</p>
-  <form method="post" action="<?= url('perfil/reconocimientos') ?>" class="formulario">
-    <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>">
-    <?php require __DIR__ . '/reconocimientos_campos.php'; ?>
-    <button class="btn btn-primario" type="submit">Guardar</button>
-  </form>
-</section>
-<?php endif; ?>
-<section class="card perfil-app" id="app" style="padding:18px 20px;margin-bottom:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
-  <span aria-hidden="true" style="font-size:34px">📱</span>
-  <div style="flex:1 1 260px"><h3 style="margin:0 0 4px">Traza FI en tu teléfono</h3>
-    <p class="texto-suave" style="margin:0">Instálala como app en Android o iPhone y recibe notificaciones de avisos, exámenes, eventos y de tu bandeja.<?php $nDisp = \App\Modules\Notificaciones\Push::dispositivos((int) $usuarioPerfil['id']); ?><?= $nDisp ? ' <strong>Activas en ' . $nDisp . ' dispositivo' . ($nDisp > 1 ? 's' : '') . '.</strong>' : '' ?></p></div>
-  <a class="btn btn-primario" href="<?= e(url('notificaciones/app')) ?>">Cómo instalarla y activar notificaciones</a>
-</section>
+<?php // Pestañas de «Mi perfil» (App\Core\Pestanas, centro «perfil»): cada panel se muestra solo; sin JavaScript se ven todos. ?>
+<div data-panel id="p-datos">
 <section class="card" style="padding:20px;margin-bottom:18px" id="datos">
   <h3 style="margin-top:0">Mis datos</h3>
   <p class="texto-suave">Se usan en oficios, formatos y correos de toda la plataforma (por ejemplo «Estimada Dra. …»). Si ya aparecen datos tuyos, revísalos y corrígelos; si faltan, complétalos.</p>
@@ -119,6 +103,20 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
   <?php if ($profesor['imparte']): ?><p class="texto-suave" style="margin-bottom:0"><strong>Imparto clases en:</strong> <?= e(implode(', ', array_map(static fn(array $u): string => $u['nombre'], $profesor['imparte']))) ?>.</p><?php endif; ?>
 </section>
 <?php endif; ?>
+</div>
+<div data-panel id="p-academico">
+<?php if ($recon !== null): ?>
+<section class="card" style="padding:20px;margin-bottom:18px" id="reconocimientos">
+  <h3 style="margin-top:0">SNII y perfil deseable PRODEP</h3>
+  <?php $exigir = false; ?>
+  <p class="texto-suave" style="margin-top:0">Marca si los tienes y anota la vigencia de tu nombramiento.</p>
+  <form method="post" action="<?= url('perfil/reconocimientos') ?>" class="formulario">
+    <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>">
+    <?php require __DIR__ . '/reconocimientos_campos.php'; ?>
+    <button class="btn btn-primario" type="submit">Guardar</button>
+  </form>
+</section>
+<?php endif; ?>
 <?php if (\App\Core\Auth::tieneRol('profesor') || !empty($profesor)):
   $miCa = (int) ($cuerpos[0]['id'] ?? 0);
   $porPrograma = [];
@@ -146,23 +144,6 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
 </section>
 <style>.tabla-organos{border-collapse:collapse;width:100%;max-width:640px}.tabla-organos th,.tabla-organos td{padding:6px 10px;border-bottom:1px solid #e5e7eb;text-align:left}.tabla-organos td:not(:first-child),.tabla-organos th:not(:first-child){text-align:center;width:70px}</style>
 <?php endif; ?>
-<section class="card" style="padding:20px;margin-bottom:18px" id="preferencias-avisos">
-  <h3 style="margin-top:0">Mis avisos</h3>
-  <p class="texto-suave">Con tu carrera<?= $grupoAvisos === 'alumno' ? ', tu semestre' : '' ?> y los temas que elijas, «Avisos y eventos» te muestra primero lo que te toca. Sin temas marcados ves todos.</p>
-  <form method="post" action="<?= url('eventos/preferencias') ?>" class="formulario">
-    <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>"><input type="hidden" name="volver" value="perfil">
-    <?php if ($grupoAvisos === 'alumno'): ?>
-    <label style="max-width:320px">Semestre que cursas este periodo (<?= e(\App\Modules\Eventos\Clasificacion::periodo()) ?>)<select name="semestre"><option value="">Sin indicar</option><?php for ($i = 1; $i <= \App\Modules\Eventos\Clasificacion::SEMESTRE_MAX; $i++): ?><option value="<?= $i ?>" <?= $avisos['semestre'] === $i ? 'selected' : '' ?>><?= $i ?>.°</option><?php endfor; ?></select>
-      <?php if ($avisos['concluido']): ?><small class="ayuda-form">Declaraste que ya concluiste tus estudios.</small><?php endif; ?>
-      <?php if ($avisos['semestre'] !== null && !$avisos['vigente']): ?><small class="ayuda-form">Lo declaraste en <?= e((string) $avisos['periodo']) ?>; confírmalo o actualízalo.</small><?php endif; ?></label>
-    <?php endif; ?>
-    <fieldset><legend>Temas que me interesan</legend><div style="display:flex;flex-wrap:wrap;gap:6px 16px">
-      <?php foreach (\App\Modules\Eventos\Clasificacion::TEMAS as $k => $n): ?><label style="display:flex;gap:6px;align-items:center;font-weight:400;margin:0"><input type="checkbox" name="temas[]" value="<?= e($k) ?>" <?= in_array($k, $avisos['temas'], true) ? 'checked' : '' ?>> <?= e($n) ?></label><?php endforeach; ?>
-    </div></fieldset>
-    <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" name="notificar" value="1" <?= $avisos['notificar'] ? 'checked' : '' ?>> Avisarme en mi bandeja cuando se publique algo de estos temas que vaya dirigido a mí</label>
-    <button class="btn btn-primario" type="submit">Guardar preferencias</button>
-  </form>
-</section>
 <div class="perfil-grid" id="programas">
   <section class="card" style="padding:20px"><h3 style="margin-top:0">Programas y carreras donde participo</h3><?php if ($misProgramasVigentes !== null): ?>
     <form method="post" action="<?= url('perfil/programas') ?>" class="formulario">
@@ -183,4 +164,30 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
   <section class="card" style="padding:20px"><h3 style="margin-top:0">NAB y CAP</h3><?php if(!$organos):?><p class="texto-suave">No tienes membresías registradas.</p><?php else:?><ul class="perfil-lista"><?php foreach($organos as $r):?><li><strong><?= e($r['tipo'].' · '.$r['siglas']) ?></strong><br><small><?= e($r['programa']) ?> · <?= e($r['cargo']) ?> · desde <?= e($r['fecha_inicio']) ?></small> <span class="perfil-estado <?= $vigente($r)?'':'hist' ?>"><?= $vigente($r)?'Vigente':'Histórico' ?></span></li><?php endforeach;?></ul><?php endif;?></section>
   <section class="card" style="padding:20px"><h3 style="margin-top:0">Cuerpos Académicos (CA)</h3><?php if(!$cuerpos):?><p class="texto-suave">No perteneces a un Cuerpo Académico registrado.</p><?php else:?><ul class="perfil-lista"><?php foreach($cuerpos as $r): $c = $r['datos']; ?><li><strong><?= e($r['nombre']) ?></strong><?php if ($r['lider']): ?> <span class="perfil-estado">Líder</span><?php endif; ?><?php if ($c): ?><br><small><?= e(implode(' · ', array_filter([$c['clave'], \App\Modules\Perfil\CuerposAcademicos::GRADOS[$c['grado']] ?? '', $c['lgac'] !== '' ? 'LGAC: ' . $c['lgac'] : '']))) ?></small><?php endif; ?></li><?php endforeach;?></ul><?php endif;?></section>
   <?php if($dependencias):?><section class="card" style="padding:20px"><h3 style="margin-top:0">Cargos en dependencias</h3><ul class="perfil-lista"><?php foreach($dependencias as $r):?><li><strong><?= e($r['dependencia']) ?></strong><br><small><?= e($r['cargo']) ?> · desde <?= e($r['fecha_inicio']) ?></small> <span class="perfil-estado <?= $vigente($r)?'':'hist' ?>"><?= $vigente($r)?'Vigente':'Histórico' ?></span></li><?php endforeach;?></ul></section><?php endif;?>
+</div>
+</div>
+<div data-panel id="p-avisos">
+<section class="card" style="padding:20px;margin-bottom:18px" id="preferencias-avisos">
+  <h3 style="margin-top:0">Mis avisos</h3>
+  <p class="texto-suave">Con tu carrera<?= $grupoAvisos === 'alumno' ? ', tu semestre' : '' ?> y los temas que elijas, «Avisos y eventos» te muestra primero lo que te toca. Sin temas marcados ves todos.</p>
+  <form method="post" action="<?= url('eventos/preferencias') ?>" class="formulario">
+    <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>"><input type="hidden" name="volver" value="perfil">
+    <?php if ($grupoAvisos === 'alumno'): ?>
+    <label style="max-width:320px">Semestre que cursas este periodo (<?= e(\App\Modules\Eventos\Clasificacion::periodo()) ?>)<select name="semestre"><option value="">Sin indicar</option><?php for ($i = 1; $i <= \App\Modules\Eventos\Clasificacion::SEMESTRE_MAX; $i++): ?><option value="<?= $i ?>" <?= $avisos['semestre'] === $i ? 'selected' : '' ?>><?= $i ?>.°</option><?php endfor; ?></select>
+      <?php if ($avisos['concluido']): ?><small class="ayuda-form">Declaraste que ya concluiste tus estudios.</small><?php endif; ?>
+      <?php if ($avisos['semestre'] !== null && !$avisos['vigente']): ?><small class="ayuda-form">Lo declaraste en <?= e((string) $avisos['periodo']) ?>; confírmalo o actualízalo.</small><?php endif; ?></label>
+    <?php endif; ?>
+    <fieldset><legend>Temas que me interesan</legend><div style="display:flex;flex-wrap:wrap;gap:6px 16px">
+      <?php foreach (\App\Modules\Eventos\Clasificacion::TEMAS as $k => $n): ?><label style="display:flex;gap:6px;align-items:center;font-weight:400;margin:0"><input type="checkbox" name="temas[]" value="<?= e($k) ?>" <?= in_array($k, $avisos['temas'], true) ? 'checked' : '' ?>> <?= e($n) ?></label><?php endforeach; ?>
+    </div></fieldset>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" name="notificar" value="1" <?= $avisos['notificar'] ? 'checked' : '' ?>> Avisarme en mi bandeja cuando se publique algo de estos temas que vaya dirigido a mí</label>
+    <button class="btn btn-primario" type="submit">Guardar preferencias</button>
+  </form>
+</section>
+<section class="card perfil-app" id="app" style="padding:18px 20px;margin-bottom:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+  <span aria-hidden="true" style="font-size:34px">📱</span>
+  <div style="flex:1 1 260px"><h3 style="margin:0 0 4px">Traza FI en tu teléfono</h3>
+    <p class="texto-suave" style="margin:0">Instálala como app en Android o iPhone y recibe notificaciones de avisos, exámenes, eventos y de tu bandeja.<?php $nDisp = \App\Modules\Notificaciones\Push::dispositivos((int) $usuarioPerfil['id']); ?><?= $nDisp ? ' <strong>Activas en ' . $nDisp . ' dispositivo' . ($nDisp > 1 ? 's' : '') . '.</strong>' : '' ?></p></div>
+  <a class="btn btn-primario" href="<?= e(url('notificaciones/app')) ?>">Cómo instalarla y activar notificaciones</a>
+</section>
 </div>

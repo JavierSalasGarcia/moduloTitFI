@@ -12,13 +12,13 @@ return [
     'consulta' => [
         ['ruta' => 'eventos', 'descripcion' => 'Avisos, convocatorias, calendarios de exámenes y eventos de la Facultad, con registro de asistencia.', 'palabras' => 'evento pasado grabación material aviso avisos evento eventos convocatoria conferencia taller curso asistencia examen examenes exámenes calendario definitivos ordinarios extraordinarios inauguración comunicado'],
         ['ruta' => 'eventos/expediente', 'descripcion' => 'Tu expediente de formación integral: eventos a los que asististe y sus evidencias.', 'palabras' => 'formación integral expediente créditos evidencia'],
-        ['ruta' => 'eventos/oficios', 'descripcion' => 'Oficios firmados de la Subdirección Académica dirigidos a ti o a un grupo al que perteneces (todos los profesores, tiempo completo…): fecha, número de oficio y asunto, con el PDF firmado.', 'palabras' => 'oficio oficios circular subdirección académica número de oficio firmado profesores'],
+        ['ruta' => 'eventos/oficios', 'descripcion' => 'Oficios firmados por las áreas de la Facultad dirigidos a ti o a un grupo al que perteneces (todos los profesores, tiempo completo…): fecha, número de oficio y asunto, con el PDF firmado.', 'palabras' => 'oficio oficios circular subdirección académica número de oficio firmado profesores'],
     ],
     'menu'  => [
         ['seccion' => 'MI ESPACIO', 'titulo' => 'Avisos y eventos', 'ruta' => 'eventos',
          'roles' => ['admin', 'titular', 'operativo', 'coordinador', 'profesor', 'alumno', 'bibliotecario'], 'orden' => 4],
         ['seccion' => 'MI ESPACIO', 'titulo' => 'Oficios', 'ruta' => 'eventos/oficios',
-         'descripcion' => 'Oficios firmados de la Subdirección Académica dirigidos a ti o a un grupo al que perteneces.',
+         'descripcion' => 'Oficios firmados por las áreas de la Facultad dirigidos a ti o a un grupo al que perteneces.',
          'roles' => ['admin', 'titular', 'operativo', 'coordinador', 'profesor', 'alumno', 'bibliotecario'], 'orden' => 4],
         ['seccion' => 'MI ESPACIO', 'titulo' => 'Mi expediente de formación integral', 'ruta' => 'eventos/expediente',
          'roles' => ['admin', 'titular', 'operativo', 'coordinador', 'profesor', 'alumno', 'bibliotecario'], 'orden' => 5],

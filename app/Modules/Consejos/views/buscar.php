@@ -5,7 +5,7 @@ include __DIR__ . '/_estilos.php';
 ?>
 <div class="cns-pila">
   <section class="tarjeta">
-    <div class="cns-cab"><div><h1>Buscar en las actas</h1><p class="cns-sub">Busca en las solicitudes, antecedentes y acuerdos de todas las reuniones. <strong>Comodines:</strong> <code>*</code> sustituye cualquier cantidad de letras (<code>sabátic*</code>) y <code>?</code> una sola letra (<code>Garc?a</code>). No importan mayúsculas ni acentos.</p></div></div>
+    <div class="cns-cab"><div><p class="cns-sub" style="margin-top:0">Busca en las solicitudes, antecedentes y acuerdos de todas las reuniones. <strong>Comodines:</strong> <code>*</code> sustituye cualquier cantidad de letras (<code>sabátic*</code>) y <code>?</code> una sola letra (<code>Garc?a</code>). No importan mayúsculas ni acentos.</p></div></div>
     <form class="cns-form" method="get" action="<?= e(url('consejos/buscar')) ?>" role="search" style="margin-top:12px">
       <label>Palabra o frase<input type="search" name="q" value="<?= e($q) ?>" maxlength="200" placeholder="año sabático   ·   comit* curricular   ·   no se aprueba" autofocus></label>
       <div class="cns-fila">

@@ -16,23 +16,31 @@ $moduloActivo = $moduloActivo ?? '';
 // Ruta actual (para resaltar entradas dinámicas como recursos/3)
 $base = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
 $rutaActual = trim(substr(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/', strlen($base)), '/');
+// Centro con pestañas de la página (App\Core\Pestanas): da el título y la barra de pestañas.
+$rutaPagina = $rutaActual;
+$centroActual = empty($portalMinimal) ? \App\Core\Pestanas::actual($rutaPagina) : null;
 // Una página cuya dirección no coincide con su lugar en el menú (p. ej. los QR impresos bajo fila/) declara `rutaMenu` y `migaPadre`.
 $rutaActual = $rutaMenu ?? $rutaActual;
+// Rutas de una entrada: la suya y, si es un centro con pestañas, las de todas sus pestañas.
+$rutasDe = static fn(array $it): array => array_values(array_unique(array_merge([(string) $it['ruta']], $it['rutas_centro'] ?? [])));
 $rutasMenu = [];
-foreach ($secciones as $s) { foreach ($s['items'] as $it) { if ($it['ruta'] !== '' && empty($it['dinamico'])) $rutasMenu[] = $it['ruta']; } }
-$esItemActivo = function (array $item) use ($moduloActivo, $rutaActual, $rutasMenu): bool {
+foreach ($secciones as $s) { foreach ($s['items'] as $it) { if ($it['ruta'] !== '' && empty($it['dinamico'])) array_push($rutasMenu, ...$rutasDe($it)); } }
+$esItemActivo = function (array $item) use ($moduloActivo, $rutaActual, $rutasMenu, $rutasDe): bool {
     if (!empty($item['dinamico'])) {
         return $item['ruta'] === $rutaActual;
     }
     if (str_contains($item['ruta'], '#')) return false;   // apartado dentro de una página: solo se marca la página
     if ($item['ruta'] === '') return $rutaActual === '' || $rutaActual === 'consulta';
     if ($item['ruta'] === 'ajustes') return $rutaActual === 'ajustes';
-    if ($rutaActual !== $item['ruta'] && !str_starts_with($rutaActual, $item['ruta'] . '/')) return false;
-    // Si otra entrada del menú coincide con una ruta más específica (p. ej. titulacion/constancias/historial), solo esa queda marcada.
-    foreach ($rutasMenu as $otra) {
-        if (strlen($otra) > strlen($item['ruta']) && ($rutaActual === $otra || str_starts_with($rutaActual, $otra . '/'))) return false;
+    foreach ($rutasDe($item) as $ruta) {
+        if ($rutaActual !== $ruta && !str_starts_with($rutaActual, $ruta . '/')) continue;
+        // Si otra ruta del menú coincide de forma más específica (p. ej. titulacion/constancias/historial), solo esa queda marcada.
+        foreach ($rutasMenu as $otra) {
+            if (strlen($otra) > strlen($ruta) && ($rutaActual === $otra || str_starts_with($rutaActual, $otra . '/'))) continue 2;
+        }
+        return true;
     }
-    return true;
+    return false;
 };
 // Enlace activo: la ruta actual es de alguna de sus entradas o es la página de entrada del grupo.
 // Si ninguna entrada coincide (p. ej. titulacion/tramite/12), se marca el grupo que comparte la raíz de la ruta.
@@ -111,7 +119,7 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
           var t = (a.querySelector('.nav-texto') || a).textContent.replace(/\s+/g, ' ').trim();
           if (!t || visto[a.href] || a.getAttribute('href') === '#') return; visto[a.href] = 1;
           var d = a.closest('details'), s = d && d.querySelector('summary .nav-texto');
-          var g = s ? s.textContent.replace(/\s+/g, ' ').trim() : '';
+          var g = a.dataset.grupo || (s ? s.textContent.replace(/\s+/g, ' ').trim() : '');
           cache.push({ t: t, g: g, h: a.href, n: norm(g + ' ' + t) });
         });
         return cache;
@@ -300,6 +308,8 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
           </li>
         <?php endforeach; ?>
       </ul>
+      <?php // Pestañas que ya no son entradas del menú: el buscador del encabezado las sigue ofreciendo al escribir su nombre. ?>
+      <div hidden class="nav-atajos"><?php foreach (\App\Core\Pestanas::atajos() as $a): ?><a href="<?= e(url($a['ruta'])) ?>" data-grupo="<?= e($a['centro']) ?>"><?= e($a['nombre']) ?></a><?php endforeach; ?></div>
       <div class="menu-pie" style="padding: 15px; display: flex; flex-direction: column; gap: 4px;">
         <span class="texto-secundario"><?= e($usuario['departamento']) ?></span>
         <a href="<?= url('acerca') ?>" style="font-size: 11px; color: var(--gris-400); text-decoration: underline;">Acerca de Traza FI</a>
@@ -326,15 +336,18 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
         <?php $raizRuta = explode('/', $rutaActual)[0]; $nombreRaiz = $raizRuta === 'seccion' ? $titulo : (\App\Core\InterfaceUi::NAMES[$raizRuta] ?? $titulo); if ($raizRuta === 'seccion') $rutaActual = 'seccion'; ?>
         <?php
           // El h1 ya dice en qué página estás: las migas muestran el camino (Inicio / grupo) y solo agregan la página actual si su texto difiere del h1.
-          $h1Texto = $rutaActual === $raizRuta ? $nombreRaiz : $titulo;
+          // Una página no encontrada se titula así, aunque su dirección sea la de una sección (no delata qué hay ahí).
+          $noEncontrada = http_response_code() === 404;
+          $h1Texto = $noEncontrada ? $titulo : ($centroActual ? $centroActual['titulo'] : ($rutaActual === $raizRuta ? $nombreRaiz : $titulo));
           $miga = [['url' => url(''), 'texto' => 'Inicio']];
           if ($grupoVolver) { $miga[] = ['url' => url('seccion/' . $grupoVolver['slug']), 'texto' => $grupoVolver['etiqueta']]; }
           elseif ($rutaActual !== $raizRuta && empty($migaPadre)) { $miga[] = ['url' => url($raizRuta), 'texto' => $nombreRaiz]; }
           if (!empty($migaPadre)) { $miga[] = ['url' => url($migaPadre['ruta']), 'texto' => $migaPadre['texto']]; }
-          $actualMiga = $rutaActual === $raizRuta && !$grupoVolver ? $nombreRaiz : $titulo;
+          $actualMiga = ($centroActual || $noEncontrada) ? $h1Texto : ($rutaActual === $raizRuta && !$grupoVolver ? $nombreRaiz : $titulo);
         ?>
         <nav class="breadcrumbs" aria-label="Tu ubicación"><?php foreach ($miga as $k => $m): ?><?php if ($k > 0): ?><span aria-hidden="true">/</span><?php endif; ?><a href="<?= e($m['url']) ?>"><?= e($m['texto']) ?></a><?php endforeach; ?><?php if (!\App\Core\Titulos::yaDicho((string) $actualMiga, (string) $h1Texto) && !\App\Core\Titulos::yaDicho((string) $h1Texto, (string) $actualMiga)): ?><span aria-hidden="true">/</span><span aria-current="page"><?= e($actualMiga) ?></span><?php endif; ?></nav>
         <h1><?= e($h1Texto) ?></h1>
+        <?= \App\Core\Pestanas::barra($rutaPagina) ?>
       <?php endif; ?>
       <?= empty($portalMinimal) && isset($h1Texto) ? \App\Core\Titulos::quitarRepetido((string) $contenido, (string) $h1Texto) : $contenido ?>
       <?php require dirname(__DIR__) . '/identidad_pie.php'; ?>

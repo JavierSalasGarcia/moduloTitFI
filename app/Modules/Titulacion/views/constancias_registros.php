@@ -27,7 +27,6 @@ $valor = static function (string $col, mixed $v) use ($carreras): string {
   .reg-tabla td{padding:5px 8px;border-top:1px solid #e2e8f0;vertical-align:top}
   .reg-dudosa{background:#fef3c7}
 </style>
-<?php $hub = 'consultar'; $actual = 'titulacion/constancias/registros'; include __DIR__ . '/_pestanas.php'; ?>
 <nav class="reg-tabs">
   <?php foreach ($secciones as $k => $x): ?>
     <a href="<?= url('titulacion/constancias/registros?s=' . $k) ?>" class="<?= $k === $s ? 'activa' : '' ?>"><?= e($x['titulo']) ?> (<?= (int) ($conteos[$k] ?? 0) ?>)</a>

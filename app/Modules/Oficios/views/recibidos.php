@@ -2,19 +2,10 @@
 /** @var array $filas */
 $n = count($filas);
 ?>
-<header class="avisos-cabecera">
-  <div>
-    <h1 style="margin:0;font-size:22px">Avisos y eventos</h1>
-    <p class="texto-suave" style="margin:4px 0 0">Oficios de la Subdirección Académica dirigidos a ti, firmados electrónicamente.</p>
-  </div>
-</header>
-<nav class="grupo-chips" aria-label="Secciones" style="margin:0 0 14px">
-  <a class="chip" href="<?= e(url('eventos')) ?>">Avisos y eventos</a>
-  <a class="chip estado-en_atencion" href="<?= e(url('eventos/oficios')) ?>" aria-current="page">Oficios<?= $n ? ' (' . $n . ')' : '' ?></a>
-</nav>
+<p class="texto-secundario" style="margin:0 0 12px">Oficios firmados dirigidos a ti o a un grupo al que perteneces. El número abre el PDF.</p>
 
 <?php if (!$filas): ?>
-  <div class="card"><p class="texto-suave" style="margin:0">Todavía no hay oficios dirigidos a ti. Cuando la Subdirección Académica firme uno para ti o para un grupo al que perteneces (por ejemplo, «Todos los profesores»), aparecerá aquí.</p></div>
+  <div class="card"><p class="texto-suave" style="margin:0">Todavía no hay oficios dirigidos a ti. Cuando un área de la Facultad firme uno para ti o para un grupo al que perteneces (por ejemplo, «Todos los profesores»), aparecerá aquí.</p></div>
 <?php else: ?>
   <label class="sr-only" for="of-filtro">Buscar un oficio</label>
   <input id="of-filtro" type="search" placeholder="Buscar por número o asunto…" style="width:100%;max-width:420px;margin:0 0 10px" autocomplete="off">

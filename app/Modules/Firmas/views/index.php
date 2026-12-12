@@ -1,14 +1,9 @@
+<?php // «Por firmar», «Mis solicitudes», grupos, «Mi firma» y «Verificar un PDF» son pestañas del centro «firmas» (App\Core\Pestanas). ?>
 <div class="barra-acciones">
-  <nav class="pestanas" aria-label="Bandejas">
-    <a class="pestana<?= $bandeja === 'firmar' ? ' activa' : '' ?>" href="<?= url('firmas?vista=' . $vistaFiltro) ?>">Por firmar</a>
-    <a class="pestana<?= $bandeja === 'mias' ? ' activa' : '' ?>" href="<?= url('firmas?bandeja=mias&vista=' . $vistaFiltro) ?>">Mis solicitudes</a>
-  </nav>
   <div class="grupo-chips">
-    <a class="btn" href="<?= url('firmas/mi-firma') ?>"><?= icono('usuario', 15) ?> Mi firma</a>
     <a class="btn" href="<?= url('firmas/ayuda') ?>">Cómo funciona</a>
     <a class="btn" href="<?= url('firmas/ayuda#instalacion') ?>">Ayuda de instalación</a>
     <a class="btn" href="<?= url('firmas/certificado') ?>">Descargar certificado</a>
-    <a class="btn" href="<?= url('firmas/grupos') ?>"><?= icono('usuarios', 15) ?> Grupos</a>
     <?php if ($puedeCrear): ?>
       <a class="btn btn-primario" href="<?= url('firmas/nuevo') ?>">Nueva solicitud</a>
     <?php endif; ?>

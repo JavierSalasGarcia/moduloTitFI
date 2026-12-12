@@ -1,5 +1,4 @@
 <?php use App\Core\Auth; ?>
-<p><a class="enlace" href="<?= url('firmas') ?>"><?= icono('flecha-izq', 14) ?> Volver a firmas</a></p>
 
 <div class="barra-acciones">
   <p class="texto-suave">Grupos que puedes administrar. Todos los grupos institucionales (NAB, CAP, CC, Cuerpos Académicos) están disponibles al crear una solicitud.</p>

@@ -1,5 +1,5 @@
 <?php use App\Core\Auth; ?>
-<p><a href="<?= url('oficios') ?>">← Oficios enviados</a></p>
+<p><a href="<?= url('oficios') ?>">← Archivo de oficios anteriores</a></p>
 <form method="post" action="<?= url('oficios') ?>" enctype="multipart/form-data" class="tarjeta formulario" style="max-width:760px">
   <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
   <?php include __DIR__ . '/_campos.php'; ?>

@@ -227,6 +227,6 @@ final class AvisosController extends Controller
         Clasificacion::guardarPreferencias(Auth::id(), $semestre ?: null, (array) ($_POST['temas'] ?? []), $this->post('notificar') !== '');
         flash('exito', 'Tus preferencias de avisos se guardaron.');
         $volver = $this->post('volver');
-        redirigir(in_array($volver, ['perfil', 'eventos'], true) ? $volver : 'perfil');
+        redirigir($volver === 'eventos' ? 'eventos' : 'perfil#preferencias-avisos');
     }
 }

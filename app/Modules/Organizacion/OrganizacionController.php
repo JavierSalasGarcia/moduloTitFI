@@ -5,6 +5,7 @@ namespace App\Modules\Organizacion;
 
 use App\Core\Controller;
 use App\Core\Database;
+use App\Core\View;
 use DateTimeImmutable;
 use PDO;
 use Throwable;
@@ -63,7 +64,9 @@ final class OrganizacionController extends Controller
         if ($programaId === 0 && $vista === 'programas' && $programas) $programaId = (int) $programas[0]['id'];
         
 
-        $this->vista('index', [
+        // La lectura (/directorio/estructura) es una ruta del módulo Directorio: la vista se pide por su módulo, no por el de la ruta.
+        View::render('organizacion:index', [
+            'moduloActivo' => $this->modulo,
             'titulo' => 'Estructura académica',
             'soloLectura' => $soloLectura,
             'vistaActual' => $vista,

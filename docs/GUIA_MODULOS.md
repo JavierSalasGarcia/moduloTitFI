@@ -310,6 +310,34 @@ retira de la vista su primer h1 (o su primer h2, si no tiene h1 y es lo primero 
 Escribe en la vista solo encabezados que digan algo distinto (secciones, subtítulos). El `titulo` del controlador debe ser corto y
 no incluir el nombre de otra página.
 
+## Pestañas: una entrada de menú por tarea
+
+Cuando una tarea tiene varias páginas hermanas (bandejas, consulta y captura, actuales y pasados…), **no se agregan varias entradas de
+menú**: se declaran como un centro en `App\Core\Pestanas::CENTROS`.
+
+```php
+'concursos' => ['titulo' => 'Concursos', 'descripcion' => 'Texto de la tarjeta en la página del grupo.', 'pestanas' => [
+    ['concursos', 'Actuales'],                         // ruta, nombre visible
+    ['concursos/pasados', 'Pasados', 'Ayuda de una línea bajo la barra (opcional).'],
+    ['concursos/gestion', 'Gestión'],
+    ['firmas?bandeja=mias', 'Mis solicitudes', '', ['firmas']],   // con consulta; «ver»: rutas del menú que la hacen visible
+    ['perfil#p-datos', 'Mis datos', '', ['perfil']],               // panel de la misma página (`<div data-panel id="p-datos">`)
+]],
+```
+
+- **Visibilidad:** una pestaña aparece solo si alguna ruta de `ver` (por omisión, la propia) está en el menú de la persona, es decir, con
+  la misma comprobación de roles, concesiones y `condicion` del manifiesto. Cada controlador sigue protegiendo su ruta. Si quedan menos de
+  dos pestañas visibles, el centro no existe para esa persona: su menú queda como estaba y no se dibuja barra.
+- **Menú:** las entradas del manifiesto se conservan (sirven a la búsqueda y a quien solo ve una); `Pestanas::agrupar` las junta en una
+  sola entrada con el nombre del centro, que lleva a la primera pestaña visible y suma sus contadores.
+- **Página:** en la ruta exacta de una pestaña, el diseño usa el nombre del centro como h1 y dibuja la barra debajo. La vista **no** dibuja
+  pestañas, chips de navegación ni enlaces «Volver» hacia sus hermanas, ni repite el nombre de la pestaña como encabezado. Las páginas
+  interiores (detalle, formularios) no llevan barra.
+- **Paneles:** para partir una página larga sin crear rutas, se envuelve cada parte en `<div data-panel id="p-…">` y la pestaña apunta a
+  `ruta#p-…`; `ux.js` muestra un panel a la vez y un `#` interior (p. ej. `perfil#correo`) abre el panel que lo contiene. Sin JavaScript se
+  ven todos.
+- Estilo único `.centro-pestanas` (`ux.css`). Los filtros dentro de una página (estado, periodo) siguen siendo chips o `.pestanas`.
+
 ## Seguridad mínima exigida a cada módulo
 
 1. Privado por defecto. Marcar como pública cada ruta excepcional, no todo el módulo.

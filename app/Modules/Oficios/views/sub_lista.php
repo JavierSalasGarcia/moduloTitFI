@@ -17,7 +17,6 @@ $qs = static fn(array $x): string => http_build_query(array_filter($x + ['estado
     <?php if (OficiosAccess::puedeConfigurar()): ?><a class="btn" href="<?= e(url('oficios/subdireccion/configuracion')) ?>">Configuración</a><?php endif; ?>
     <?php if ($puedeFirmar): ?><a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/firmar-lote')) ?>">Firmar en lote<?= $nEnFirma ? ' (' . $nEnFirma . ')' : '' ?></a><?php endif; ?>
     <?php if (isset($areas['subdireccion'])): ?><a class="btn" href="<?= e(url('oficios/confianza')) ?>">Kit de confianza del SAT</a><?php endif; ?>
-    <a class="btn" href="<?= e(url('oficios')) ?>">Archivo de oficios anteriores</a>
     <a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/nuevo')) ?>">+ Emitir oficio</a>
   </div>
 </div>

@@ -1,5 +1,5 @@
 <?php use App\Core\Auth; ?>
-<p><a href="<?= url('oficios') ?>">← Oficios enviados</a></p>
+<p><a href="<?= url('oficios') ?>">← Archivo de oficios anteriores</a></p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;align-items:start">
   <section class="tarjeta">
     <h2><?= e($o['asunto']) ?></h2>
