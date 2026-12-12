@@ -128,7 +128,7 @@ final class InterfaceUi
         }
         // Todo el menú, alfabético en cada nivel (combo, subcombo y entrada), sin distinguir acentos ni mayúsculas; la ñ va después de la n.
         // Lo que no tiene combo o subcombo va primero. «Inicio» (la franja personal: portada, avisos, perfil) conserva su orden.
-        $alfabetico = static fn(string $t): string => strtolower(strtr($t, ['Á'=>'a','É'=>'e','Í'=>'i','Ó'=>'o','Ú'=>'u','Ü'=>'u','Ñ'=>'n{','á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u','ñ'=>'n{']));
+        $alfabetico = self::claveAlfabetica(...);
         foreach (array_keys($groups) as $nombre) {
             if ($nombre === 'Inicio' || empty($groups[$nombre]['items'])) continue;
             $clave = static function (array $i) use ($alfabetico): string {
@@ -142,6 +142,12 @@ final class InterfaceUi
         $visible = static fn(string $n): string => $alfabetico((string) (self::GRUPOS[$n]['etiqueta'] ?? $n));
         uksort($groups, static fn(string $a, string $b): int => $a === 'Inicio' ? -1 : ($b === 'Inicio' ? 1 : strcmp($visible($a), $visible($b))));
         return array_filter($groups, fn($group)=>count($group['items'])>0);
+    }
+
+    /** Clave para ordenar texto visible: sin distinguir acentos ni mayúsculas; la ñ va después de la n. */
+    public static function claveAlfabetica(string $t): string
+    {
+        return strtolower(strtr($t, ['Á'=>'a','É'=>'e','Í'=>'i','Ó'=>'o','Ú'=>'u','Ü'=>'u','Ñ'=>'n{','á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u','ñ'=>'n{']));
     }
 
     /**
@@ -210,6 +216,15 @@ final class InterfaceUi
                     'icono' => $meta['icono'], 'contador' => $total, 'grupo' => $nombre, 'slug' => $meta['slug'], 'items' => $grupo['items'], 'pagina' => !$unico, 'directo' => !empty($meta['directo'])];
             }
         }
+        // Primer nivel del menú: por el nombre que se ve (un grupo de una sola opción se llama como ella); «Inicio» siempre primero.
+        // Dentro de «Avisos y eventos» y «Mi perfil», también alfabético.
+        $orden = static fn(array $e): string => ($e['ruta'] === '' ? '0' : '1') . self::claveAlfabetica((string) $e['etiqueta']);
+        usort($enlaces, static fn(array $a, array $b): int => strcmp($orden($a), $orden($b)));
+        foreach ($enlaces as &$enlace) {
+            if ($enlace['grupo'] !== 'Inicio') continue;
+            usort($enlace['items'], static fn(array $a, array $b): int => strcmp(self::claveAlfabetica((string) $a['titulo']), self::claveAlfabetica((string) $b['titulo'])));
+        }
+        unset($enlace);
         return self::$navegacion = ['grupos' => $grupos, 'enlaces' => $enlaces];
     }
 

@@ -53,6 +53,8 @@ $esItemPlanActivo = static function (array $item) use ($rutaPlanActual): bool {
       <button class="plan-menu-scrim" type="button" aria-label="Cerrar menú" hidden></button>
       <nav class="plan-menu-lateral" id="plan-menu-lateral" aria-label="Módulos de la plataforma">
         <?php foreach ($menuPlan as $nombreSeccion => $seccion): ?>
+          <?php // Este menú es una lista plana (sin combos): se ordena por el título, salvo «Inicio».
+          if ($nombreSeccion !== 'Inicio') usort($seccion['items'], static fn(array $a, array $b): int => strcmp(\App\Core\InterfaceUi::claveAlfabetica((string) $a['titulo']), \App\Core\InterfaceUi::claveAlfabetica((string) $b['titulo']))); ?>
           <?php if ($nombreSeccion === 'Fila'): ?>
             <div class="plan-menu-seccion">
               <?php foreach ($seccion['items'] as $item): ?>

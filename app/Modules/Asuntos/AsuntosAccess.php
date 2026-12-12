@@ -9,6 +9,7 @@ use App\Core\App;
 use App\Core\Audit;
 use App\Core\Auth;
 use App\Core\Database;
+use App\Core\Puestos;
 
 final class AsuntosAccess
 {

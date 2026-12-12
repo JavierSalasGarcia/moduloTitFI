@@ -213,7 +213,13 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
               // Tres niveles (Titulación y Recursos): grupo → combo (desplegable) → subcombo (subtítulo) → entradas. Su página de tarjetas: «Ver todo».
               $combos = [];
               foreach ($enlace['items'] as $it) { $combos[trim((string) ($it['grupo'] ?? ''))][trim((string) ($it['subgrupo'] ?? ''))][] = $it; }
-              uksort($combos, static fn($x, $y) => ($x !== '') <=> ($y !== ''));
+              // Segundo nivel: las entradas sueltas y los combos se intercalan en un solo orden alfabético.
+              $nivel = [];
+              foreach ($combos as $nombreCombo => $subs) {
+                  if ($nombreCombo !== '') { $nivel[] = [(string) $nombreCombo, $nombreCombo, $subs]; continue; }
+                  foreach ($subs as $lista) foreach ($lista as $it) $nivel[] = [(string) $it['titulo'], '', ['' => [$it]]];
+              }
+              usort($nivel, static fn(array $a, array $b): int => strcmp(\App\Core\InterfaceUi::claveAlfabetica($a[0]), \App\Core\InterfaceUi::claveAlfabetica($b[0])));
             ?>
             <details class="nav-grupo"<?= $activo ? ' open' : '' ?>>
               <summary class="nav-enlace<?= $activo ? ' activo' : '' ?>">
@@ -224,7 +230,7 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
               </summary>
               <ul class="nav-sub">
                 <li><a class="nav-item<?= $rutaActual === 'seccion/' . $enlace['slug'] ? ' activo' : '' ?>" href="<?= e(url('seccion/' . $enlace['slug'])) ?>"><span class="nav-texto">Ver todo, con descripciones</span></a></li>
-                <?php foreach ($combos as $nombreCombo => $subs): ?>
+                <?php foreach ($nivel as [, $nombreCombo, $subs]): ?>
                   <?php
                     $abierto = false; $suma = 0;
                     foreach ($subs as $lista) foreach ($lista as $it) { if ($esItemActivo($it)) $abierto = true; $suma += (int) ($it['contador'] ?? 0); }
