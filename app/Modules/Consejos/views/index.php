@@ -14,7 +14,9 @@ $estados = ['preparacion' => 'En preparación', 'academico' => 'Consejo Académi
         <a class="btn" href="<?= e(url('consejos/solicitudes')) ?>">Solicitudes</a>
         <a class="btn" href="<?= e(url('consejos/firmas')) ?>">Firmas</a>
         <a class="btn" href="<?= e(url('consejos/manual')) ?>">Manual de captura</a>
+        <?php if (\App\Modules\Consejos\ConsejosAccess::buscaEnActas()): ?>
         <a class="btn" href="<?= e(url('consejos/buscar')) ?>"><?= icono('buscar', 16) ?> Buscar en las actas</a>
+        <?php endif; ?>
         <a class="btn btn-primario" href="<?= e(url('consejos/nueva')) ?>">Nueva reunión</a>
       </div>
     </div>

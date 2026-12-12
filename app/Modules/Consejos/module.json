@@ -8,7 +8,7 @@
     {"ruta": "consejos/solicitudes", "descripcion": "Redactar una solicitud para los HH. Consejos Académico y de Gobierno y darle seguimiento al Vo. Bo. de la Coordinación de Docencia o de Estudios Avanzados.", "palabras": "solicitud solicitudes consejos redactar vobo visto bueno coordinación docencia estudios avanzados"},
     {"ruta": "consejos/comisiones", "descripcion": "Comisiones y dictámenes de los HH. Consejos Académico y de Gobierno en los que se te menciona, con el escaneado firmado y las actas.", "palabras": "comisiones comisión dictamen dictámenes consejo académico gobierno acta acuerdo aval"},
     {"ruta": "consejos", "descripcion": "Gestión de los Consejos: reuniones, casos, sesiones, actas y dictámenes.", "palabras": "consejos acta actas dictamen dictámenes sesión reunión consejo académico gobierno casos", "condicion": "App\\Modules\\Consejos\\ConsejosAccess::esGestor"},
-    {"ruta": "consejos/buscar", "descripcion": "Busca una palabra o frase, con comodines, en las solicitudes y acuerdos de las actas de los Consejos.", "palabras": "buscar búsqueda actas acuerdos solicitudes consejos comodín", "condicion": "App\\Modules\\Consejos\\ConsejosAccess::esGestor"}
+    {"ruta": "consejos/buscar", "descripcion": "Busca una palabra o frase, con comodines, en las solicitudes y acuerdos de las actas de los Consejos.", "palabras": "buscar búsqueda actas acuerdos solicitudes consejos comodín", "condicion": "App\\Modules\\Consejos\\ConsejosAccess::buscaEnActas"}
   ],
   "menu": [
     {
@@ -43,7 +43,7 @@
       "descripcion": "Busca palabras o frases, con comodines, en las solicitudes y acuerdos.",
       "roles": ["admin", "titular", "operativo", "coordinador", "profesor"],
       "orden": 14,
-      "condicion": "App\\Modules\\Consejos\\ConsejosAccess::esGestor"
+      "condicion": "App\\Modules\\Consejos\\ConsejosAccess::buscaEnActas"
     }
   ],
   "rutas": {

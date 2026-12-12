@@ -9,8 +9,9 @@ use App\Core\Database;
 
 /**
  * Quién hace qué en Consejos (docs/CONSEJOS.md):
- *  - Gestionan (capturan asuntos, conducen las sesiones, generan actas y dictámenes, buscan): el Subdirector Académico, su
+ *  - Gestionan (capturan asuntos, conducen las sesiones, generan actas y dictámenes): el Subdirector Académico, su
  *    asistente, quien tenga la concesión «consejos.gestor» con vigencia y Administración.
+ *  - Buscan en las actas: solo el Subdirector Académico y Administración.
  *  - Cada profesor ve en «Comisiones» solo los asuntos en que se le mencionó, una vez concluida la sesión del Consejo de Gobierno.
  */
 final class ConsejosAccess
@@ -18,6 +19,22 @@ final class ConsejosAccess
     public static function esGestor(): bool
     {
         return Auth::id() !== null && (Auth::tieneRol('admin') || self::esDeSubdireccion());
+    }
+
+    /** «Buscar en las actas»: solo el Subdirector Académico (quien ocupa el puesto hoy) y Administración. */
+    public static function buscaEnActas(): bool
+    {
+        if (!Auth::id()) {
+            return false;
+        }
+        if (Auth::tieneRol('admin')) {
+            return true;
+        }
+        try {
+            return \App\Modules\Titulacion\Services\SubdireccionFirma::esSubdirector();
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /** Subdirector Académico, su asistente o concesión «consejos.gestor»; sin Administración (regla de los oficios de la Subdirección). */

@@ -5,14 +5,21 @@ namespace App\Modules\Consejos;
 
 use App\Core\Audit;
 use App\Core\Database;
+use App\Core\View;
 use App\Modules\Consejos\Services\Busqueda;
 
-/** Buscador del Subdirector Académico (y quien gestiona Consejos) en las solicitudes, antecedentes y acuerdos de todas las actas. */
+/** Buscador del Subdirector Académico y de Administración en las solicitudes, antecedentes y acuerdos de todas las actas. */
 final class BusquedaController extends ConsejosBase
 {
     public function index(): void
     {
-        $this->gestor();
+        $this->privado();
+        if (!ConsejosAccess::buscaEnActas()) {
+            Audit::record('consejos::acceso', 'denegado', 'Buscar en las actas');
+            http_response_code(403);
+            View::render('errores/403', ['titulo' => 'Acceso restringido']);
+            return;
+        }
         $q = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 200);
         $modo = ($_GET['modo'] ?? '') === 'palabras' ? 'palabras' : 'frase';
         $campo = array_key_exists($_GET['campo'] ?? '', Busqueda::CAMPOS) ? (string) $_GET['campo'] : 'todo';
