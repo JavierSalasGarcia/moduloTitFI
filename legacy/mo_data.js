@@ -225,8 +225,8 @@ const MO_DEPARTAMENTOS_DATA = {
       "22. Desarrollar las demás funciones inherentes al ámbito de su competencia."
     ]
   },
-  "coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_sistemas": {
-    "key": "coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_sistemas",
+  "coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_sistemas_energeticos_sustentables": {
+    "key": "coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_sistemas_energeticos_sustentables",
     "title": "Coordinación de Docencia de la Licenciatura en Ingeniería en Sistemas Energéticos Sustentables",
     "origin": "Manual de Organización, Páginas 61 a 63",
     "functions": [

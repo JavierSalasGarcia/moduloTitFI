@@ -30,7 +30,7 @@ final class Areas
         'mecanica' => 'coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_mecanica',
         'computacion' => 'coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_computacion',
         'electronica' => 'coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_electronica',
-        'sistemas' => 'coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_sistemas',
+        'sistemas' => 'coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_sistemas_energeticos_sustentables',
         'ia' => 'coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_inteligencia_artificial',
     ];
 

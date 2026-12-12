@@ -1,5 +1,5 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-12 09:50)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-12 10:06)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
@@ -3989,11 +3989,11 @@ PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 -- ------------------------------------------------------------------------------------------------------------
 -- migrations/092_nombre_licenciatura_ises.sql
 -- ------------------------------------------------------------------------------------------------------------
--- La licenciatura se llama «Ingeniería en Sistemas Energéticos Sustentables» (ISES); la dependencia debe coincidir con el catálogo de
--- Titulación y de la Biblioteca. Se conserva la clave interna. Solo renombra la dependencia. Repetible.
+-- La licenciatura se llama «Ingeniería en Sistemas Energéticos Sustentables» (ISES); la dependencia debe coincidir, con nombre y clave,
+-- con el catálogo de Titulación y de la Biblioteca. Solo renombra la dependencia 10. Repetible.
 
 UPDATE departamentos
-   SET nombre = 'Coordinación de Docencia de la Licenciatura en Ingeniería en Sistemas Energéticos Sustentables'
- WHERE clave = 'coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_sistemas'
-   AND nombre = 'Coordinación de Docencia de la Licenciatura en Ingeniería en Sistemas';
+   SET nombre = 'Coordinación de Docencia de la Licenciatura en Ingeniería en Sistemas Energéticos Sustentables',
+       clave = 'coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_sistemas_energeticos_sustentables'
+ WHERE id = 10 AND clave LIKE 'coordinacion\_de\_docencia%\_sistemas';
 

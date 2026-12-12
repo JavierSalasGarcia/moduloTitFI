@@ -19,7 +19,7 @@ INSERT INTO departamentos (id, clave, nombre, area_id, origen_mo) VALUES
 (7, 'coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_computacion', 'Coordinación de Docencia de la Licenciatura en Ingeniería en Computación', 2, 'Manual de Organización, Páginas 58 a 60'),
 (8, 'coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_electronica', 'Coordinación de Docencia de la Licenciatura en Ingeniería en Electrónica', 2, 'Manual de Organización, Páginas 55 a 57'),
 (9, 'coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_inteligencia_artificial', 'Coordinación de Docencia de la Licenciatura en Ingeniería en Inteligencia Artificial', 2, 'Manual de Organización, Páginas 64 a 66'),
-(10, 'coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_sistemas', 'Coordinación de Docencia de la Licenciatura en Ingeniería en Sistemas Energéticos Sustentables', 2, 'Manual de Organización, Páginas 61 a 63'),
+(10, 'coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_sistemas_energeticos_sustentables', 'Coordinación de Docencia de la Licenciatura en Ingeniería en Sistemas Energéticos Sustentables', 2, 'Manual de Organización, Páginas 61 a 63'),
 (11, 'coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_mecanica', 'Coordinación de Docencia de la Licenciatura en Ingeniería Mecánica', 2, 'Manual de Organización, Páginas 52 a 54'),
 (12, 'coordinacion_de_estudios_avanzados', 'Coordinación de Estudios Avanzados', 3, 'Manual de Organización, Páginas 79 a 81'),
 (13, 'coordinacion_de_extension_y_vinculacion', 'Coordinación de Extensión y Vinculación', 4, 'Manual de Organización, Páginas 84 a 86'),
