@@ -45,6 +45,8 @@ en el texto y la persona se suma al selector (quitarla del selector no la borra 
    al elegir, se rellena la caja y los campos relacionados. Se activa con atributos: `data-sp-url="<buscador>"` (con `data-sp-llena="<selector css>"`
    para rellenar otro campo), o `data-sp-lista="<id de un datalist>"` si el `<datalist>` ya trae a todas las personas («Nombre — correo»).
    `public/assets/js/titulacion-profesores.js` lo usa para las filas con `data-prof`, `data-prof-correo`, `data-prof-grado` y `data-prof-genero`.
+   Si el formulario no tiene campo de grado y pide «nombre con grado», se agrega `data-prof-con-grado` al campo del nombre: el grado se antepone
+   (salvo que el nombre registrado ya lo traiga). Las claves de `data-prof` deben ser únicas en la página.
 
 ## Buscador del servidor
 
@@ -57,7 +59,7 @@ ahí** quién puede buscar y a quién (p. ej. `GET /comisiones/personas`, `/conc
 Consejos (mesa, consejeros, profesores mencionados, avisos), Grupos de destinatarios (integrantes y audiencia), Teams (compartir documento),
 Comisiones (invitar), Accesos especiales (persona y persona cuyo grafo se ve), Estadísticas de avisos (dar acceso), Estructura académica
 (buscar profesor, responsables, NAB/CAP), Constancias de Titulación (buscar profesor) y de Constancias (se extiende a), Firmas (firmantes y
-pasos, grupos), Titulación (asesores, jurado, agenda), Espacios (responsables y administradores), Reuniones (invitados), Tickets (Para y CC) y Expedientes de la Subdirección (persona(s) del caso y personas con acceso).
+pasos, grupos), Titulación (asesores, jurado, agenda, asesor y coasesor en la gestión del trámite, director, revisores y sinodales al capturar constancias), Posgrado (director, codirector, tutor y sínodo), Espacios (responsables y administradores), Reuniones (invitados), Tickets (Para y CC) y Expedientes de la Subdirección (persona(s) del caso y personas con acceso).
 
 ## Casos mixtos
 

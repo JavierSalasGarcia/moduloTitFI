@@ -26,11 +26,11 @@ $formProtocolo = static function (array $d, bool $homonimo) use ($ocultos, $hoy)
       <div class="cap-rejilla">
         <label>Turnado a revisión el <input type="date" name="fecha_inicio" max="<?= $hoy ?>"></label>
         <label>Aprobado el <input type="date" name="fecha_aprobacion" required max="<?= $hoy ?>"></label>
-        <label>Director de tesis <input name="director" maxlength="160"></label>
+        <label>Director de tesis <input name="director" maxlength="160" placeholder="Nombre con grado" data-prof="cp-director" data-prof-con-grado autocomplete="off"></label>
         <label class="ancho">Título del protocolo <input name="titulo" maxlength="500" required></label>
         <?php for ($i = 1; $i <= 3; $i++): ?>
-          <label>Revisor <?= $i ?> <input name="revisor<?= $i ?>" maxlength="160" <?= $i === 1 ? 'required' : '' ?> placeholder="Nombre con grado"></label>
-          <label>Correo (opcional) <input type="email" name="revisor<?= $i ?>_email" maxlength="120"></label>
+          <label>Revisor <?= $i ?> <input name="revisor<?= $i ?>" maxlength="160" <?= $i === 1 ? 'required' : '' ?> placeholder="Nombre con grado" data-prof="cp-revisor<?= $i ?>" data-prof-con-grado autocomplete="off"></label>
+          <label>Correo (opcional) <input type="email" name="revisor<?= $i ?>_email" maxlength="120" data-prof-correo="cp-revisor<?= $i ?>" autocomplete="off"></label>
         <?php endfor; ?>
       </div>
       <?php if ($homonimo): ?><label class="cap-chk"><input type="checkbox" name="homonimo" value="1"> Es otra persona con el mismo nombre</label><?php endif; ?>
@@ -65,8 +65,8 @@ $formExamen = static function (array $d, bool $homonimo, array $modalidades) use
       <fieldset class="cap-grupo"><legend>Director, codirector y sinodales del acta</legend>
         <div class="cap-rejilla">
           <?php foreach (['director' => 'Director de tesis', 'codirector' => 'Codirector de tesis', 'presidente' => 'Presidente', 'secretario' => 'Secretario', 'vocal' => 'Vocal'] as $k => $n): ?>
-            <label><?= e($n) ?> <input name="<?= e($k) ?>" maxlength="160" placeholder="Nombre con grado"></label>
-            <label>Correo (opcional) <input type="email" name="<?= e($k) ?>_email" maxlength="120"></label>
+            <label><?= e($n) ?> <input name="<?= e($k) ?>" maxlength="160" placeholder="Nombre con grado" data-prof="ce-<?= e($k) ?>" data-prof-con-grado autocomplete="off"></label>
+            <label>Correo (opcional) <input type="email" name="<?= e($k) ?>_email" maxlength="120" data-prof-correo="ce-<?= e($k) ?>" autocomplete="off"></label>
           <?php endforeach; ?>
         </div>
       </fieldset>
@@ -205,6 +205,7 @@ $formExamen = static function (array $d, bool $homonimo, array $modalidades) use
   <?php endif; ?>
 </section>
 
+<script src="<?= url('assets/js/titulacion-profesores.js?v=2') ?>" data-url="<?= url('titulacion/profesores') ?>" defer></script>
 <script>
 (function () {
   var b = document.getElementById('gen-lote'), est = document.getElementById('gen-estado');

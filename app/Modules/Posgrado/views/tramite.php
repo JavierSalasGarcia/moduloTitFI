@@ -125,9 +125,9 @@ $firmas = $ev['firmas'];
           <fieldset class="pos-fieldset" <?= $editaDatos ? '' : 'disabled' ?>>
             <legend><?= e($leyenda) ?></legend>
             <div class="pos-campos">
-              <label>Grado<input type="text" name="c[<?= $rol ?>_grado]" list="pos-grados" maxlength="20" placeholder="Dr., Dra., Mtro., Mtra." value="<?= e((string) ($i[$rol . '_grado'] ?? '')) ?>"></label>
-              <label>Nombre completo<input type="text" name="c[<?= $rol ?>_nombre]" maxlength="120" value="<?= e((string) ($i[$rol . '_nombre'] ?? '')) ?>"></label>
-              <label class="ancho">Correo<?= $rol === 'director' ? ' (obligatorio)' : '' ?><input type="email" name="c[<?= $rol ?>_correo]" maxlength="120" value="<?= e((string) ($i[$rol . '_correo'] ?? '')) ?>"<?= $rol === 'director' ? ' aria-describedby="ayuda-dir-correo"' : '' ?>>
+              <label>Grado<input type="text" name="c[<?= $rol ?>_grado]" list="pos-grados" maxlength="20" placeholder="Dr., Dra., Mtro., Mtra." value="<?= e((string) ($i[$rol . '_grado'] ?? '')) ?>" data-prof-grado="pos-<?= $rol ?>"></label>
+              <label>Nombre completo<input type="text" name="c[<?= $rol ?>_nombre]" maxlength="120" value="<?= e((string) ($i[$rol . '_nombre'] ?? '')) ?>" data-prof="pos-<?= $rol ?>" autocomplete="off" placeholder="Escribe el nombre o correo…"></label>
+              <label class="ancho">Correo<?= $rol === 'director' ? ' (obligatorio)' : '' ?><input type="email" name="c[<?= $rol ?>_correo]" maxlength="120" value="<?= e((string) ($i[$rol . '_correo'] ?? '')) ?>" data-prof-correo="pos-<?= $rol ?>" autocomplete="off"<?= $rol === 'director' ? ' aria-describedby="ayuda-dir-correo"' : '' ?>>
                 <?php if ($rol === 'director'): ?><small id="ayuda-dir-correo">A este correo le llega su enlace personal para firmar en línea el voto aprobatorio y la solicitud.</small><?php endif; ?></label>
             </div>
           </fieldset>
@@ -211,9 +211,9 @@ $firmas = $ev['firmas'];
               <?php if ($n === 0): ?><p class="pos-n" style="margin:8px 0 0">Propietarios</p><?php elseif ($n === 5): ?><p class="pos-n" style="margin:12px 0 0">Suplentes</p><?php endif; ?>
               <div class="pos-miembro">
                 <span class="pos-n" aria-hidden="true"><?= $n + 1 ?></span>
-                <label>Nombre con grado<input type="text" name="m[<?= $n ?>][nombre]" maxlength="150" value="<?= e((string) ($m['nombre'] ?? '')) ?>" aria-label="<?= $n < 5 ? 'Propietario ' . ($n + 1) : 'Suplente ' . ($n - 4) ?>: nombre con grado"></label>
+                <label>Nombre con grado<input type="text" name="m[<?= $n ?>][nombre]" maxlength="150" value="<?= e((string) ($m['nombre'] ?? '')) ?>" data-prof="pos-m<?= $n ?>" data-prof-con-grado autocomplete="off" aria-label="<?= $n < 5 ? 'Propietario ' . ($n + 1) : 'Suplente ' . ($n - 4) ?>: nombre con grado"></label>
                 <label>Tipo de miembro<select name="m[<?= $n ?>][tipo]"><option value="">Elige…</option><?php foreach (Catalogo::tiposMiembro() as $k => $v): ?><option value="<?= e($k) ?>"<?= $sel($k, (string) ($m['tipo'] ?? '')) ?>><?= e($v) ?></option><?php endforeach; ?></select></label>
-                <label>Correo (obligatorio)<input type="email" name="m[<?= $n ?>][correo]" maxlength="120" value="<?= e((string) ($m['correo'] ?? '')) ?>"></label>
+                <label>Correo (obligatorio)<input type="email" name="m[<?= $n ?>][correo]" maxlength="120" value="<?= e((string) ($m['correo'] ?? '')) ?>" data-prof-correo="pos-m<?= $n ?>" autocomplete="off"></label>
                 <label class="pos-check"><input type="checkbox" name="m[<?= $n ?>][externo]" value="1"<?= $chk(!empty($m['externo'])) ?>> Externo a la UAEMéx</label>
               </div>
             <?php endfor; ?>
@@ -355,6 +355,7 @@ $firmas = $ev['firmas'];
   </details>
   <?php endif; ?>
 </div>
+<script src="<?= url('assets/js/titulacion-profesores.js?v=2') ?>" data-url="<?= url('titulacion/profesores') ?>" defer></script>
 <script>
 // Abre los apartados plegados que contienen el destino de un enlace interno (#req-…, #datos, #sinodo…).
 (function () {

@@ -165,15 +165,16 @@ $chips = [
         <form method="post" action="<?= url('titulacion/gestion/' . (int) $t['id'] . '/profesor/' . $rol) ?>" style="display:flex;flex-direction:column;gap:6px"
               onsubmit="return confirm('¿Registrar este cambio? Si ya hay constancias de este profesor, se rehacen y vuelven a firma.')">
           <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>">
-          <label>Nombre <input name="nombre" maxlength="160" value="<?= e((string) ($pr[$rol] ?? '')) ?>" <?= $rol === 'asesor' ? 'required' : '' ?>></label>
-          <label>Grado <input name="grado" maxlength="30" value="<?= e((string) ($pr[$rol . '_grado'] ?? '')) ?>" placeholder="Dr., Mtra., Ing."></label>
-          <label>Correo <input type="email" name="correo" maxlength="120" value="<?= e((string) ($pr[$rol . '_correo'] ?? '')) ?>"></label>
-          <label>Género <select name="genero"><option value="">—</option><?php foreach (['masculino' => 'Masculino', 'femenino' => 'Femenino'] as $k => $n): ?><option value="<?= e($k) ?>" <?= ($pr[$rol . '_genero'] ?? '') === $k ? 'selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?></select></label>
+          <label>Nombre <input name="nombre" maxlength="160" value="<?= e((string) ($pr[$rol] ?? '')) ?>" <?= $rol === 'asesor' ? 'required' : '' ?> data-prof="g-<?= e($rol) ?>" autocomplete="off" placeholder="Escribe el nombre o correo…"></label>
+          <label>Grado <input name="grado" maxlength="30" value="<?= e((string) ($pr[$rol . '_grado'] ?? '')) ?>" placeholder="Dr., Mtra., Ing." data-prof-grado="g-<?= e($rol) ?>"></label>
+          <label>Correo <input type="email" name="correo" maxlength="120" value="<?= e((string) ($pr[$rol . '_correo'] ?? '')) ?>" data-prof-correo="g-<?= e($rol) ?>" autocomplete="off"></label>
+          <label>Género <select name="genero" data-prof-genero="g-<?= e($rol) ?>"><option value="">—</option><?php foreach (['masculino' => 'Masculino', 'femenino' => 'Femenino'] as $k => $n): ?><option value="<?= e($k) ?>" <?= ($pr[$rol . '_genero'] ?? '') === $k ? 'selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?></select></label>
           <?php if ($rol === 'coasesor'): ?><span class="texto-secundario">Deja el nombre vacío para dar de baja al coasesor.</span><?php endif; ?>
           <button class="btn btn-primario" type="submit">Registrar</button>
         </form>
       </details>
     <?php endforeach; ?>
+    <script src="<?= url('assets/js/titulacion-profesores.js?v=2') ?>" data-url="<?= url('titulacion/profesores') ?>" defer></script>
     <?php foreach ($t['datos']['cambios_profesor'] ?? [] as $c): ?><div class="texto-secundario"><?= e((string) $c['fecha']) ?> · <?= e((string) $c['rol']) ?>: <?= e((string) ($c['antes'] ?: '—')) ?> → <?= e((string) ($c['despues'] ?: '—')) ?></div><?php endforeach; ?>
   </section>
   <?php endif; ?>

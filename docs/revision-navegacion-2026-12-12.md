@@ -11,7 +11,10 @@ del menú, y se corrigió que `/directorio/estructura` mostraba una página vac�
 **Fase 3 hecha** el mismo día: grupos Inicio · Administración · Avisos y agenda · Comunidad · Consejos · Documentos · Gestión de mi área ·
 Titulación · Trámites (desaparecen Fila, Constancias, Concursos y Recursos; sus direcciones `seccion/…` redirigen) y tres centros más:
 Archivo y biblioteca, Personas y permisos y Ajustes. Administración, ~49 entradas con Titulación. Formularios quedó en «Gestión de mi
-área» (la usan titulares y profesores con permiso). Siguen las fases 4 y 5. Detalle técnico en `docs/CONTEXTO_DEL_SITIO.md` (§3 y bitácora) y `docs/GUIA_MODULOS.md` («Pestañas»).
+área» (la usan titulares y profesores con permiso). **Fase 5, en parte:** la tabla 4.1 estaba desactualizada (el sínodo propuesto y el
+ratificado ya sugerían profesores); se agregaron sugerencias a asesor y coasesor (gestión del trámite), director, revisores y sinodales
+(captura de constancias) y director, codirector, tutor y sínodo (Posgrado). Quedan los asistentes de firma, el comité sin cuenta y el
+firmante del archivo de oficios (no son solo profesores: necesitan otro buscador) y la fase 4. Detalle técnico en `docs/CONTEXTO_DEL_SITIO.md` (§3 y bitácora) y `docs/GUIA_MODULOS.md` («Pestañas»).
 
 ## 1. Diagnóstico
 
