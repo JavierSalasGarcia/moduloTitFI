@@ -208,7 +208,58 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
       <ul class="nav-lista">
         <?php foreach ($enlacesMenu as $i => $enlace): $activo = !empty($activos[$i]); ?>
           <li>
-          <?php if (!empty($enlace['pagina']) && empty($enlace['directo'])): ?>
+          <?php if (!empty($enlace['pagina']) && !empty($enlace['directo'])): ?>
+            <?php
+              // Tres niveles (Titulación y Recursos): grupo → combo (desplegable) → subcombo (subtítulo) → entradas. Su página de tarjetas: «Ver todo».
+              $combos = [];
+              foreach ($enlace['items'] as $it) { $combos[trim((string) ($it['grupo'] ?? ''))][trim((string) ($it['subgrupo'] ?? ''))][] = $it; }
+              uksort($combos, static fn($x, $y) => ($x !== '') <=> ($y !== ''));
+            ?>
+            <details class="nav-grupo"<?= $activo ? ' open' : '' ?>>
+              <summary class="nav-enlace<?= $activo ? ' activo' : '' ?>">
+                <?= icono($enlace['icono'], 20) ?>
+                <span class="nav-texto"><?= e($enlace['etiqueta']) ?></span>
+                <?php if ($enlace['contador'] > 0): ?><span class="nav-badge"><span aria-hidden="true"><?= (int) $enlace['contador'] ?></span><span class="nav-sr"><?= (int) $enlace['contador'] ?> por atender</span></span><?php endif; ?>
+                <span class="nav-flecha" aria-hidden="true"></span>
+              </summary>
+              <ul class="nav-sub">
+                <li><a class="nav-item<?= $rutaActual === 'seccion/' . $enlace['slug'] ? ' activo' : '' ?>" href="<?= e(url('seccion/' . $enlace['slug'])) ?>"><span class="nav-texto">Ver todo, con descripciones</span></a></li>
+                <?php foreach ($combos as $nombreCombo => $subs): ?>
+                  <?php
+                    $abierto = false; $suma = 0;
+                    foreach ($subs as $lista) foreach ($lista as $it) { if ($esItemActivo($it)) $abierto = true; $suma += (int) ($it['contador'] ?? 0); }
+                    uksort($subs, static fn($x, $y) => ($x !== '') <=> ($y !== ''));
+                  ?>
+                  <?php if ($nombreCombo === ''): ?>
+                    <?php foreach ($subs as $lista) foreach ($lista as $it): $on = $esItemActivo($it); ?>
+                      <li><a class="nav-item<?= $on ? ' activo' : '' ?>" <?= $on ? 'aria-current="page"' : '' ?> href="<?= e(url($it['ruta'])) ?>"><span class="nav-texto"><?= e($it['titulo']) ?></span></a></li>
+                    <?php endforeach; ?>
+                  <?php else: ?>
+                    <li>
+                      <details class="nav-grupo nav-combo"<?= $abierto ? ' open' : '' ?>>
+                        <summary class="nav-item">
+                          <span class="nav-texto"><?= e($nombreCombo) ?></span>
+                          <?php if ($suma > 0): ?><span class="nav-badge"><span aria-hidden="true"><?= $suma ?></span><span class="nav-sr"><?= $suma ?> por atender</span></span><?php endif; ?>
+                          <span class="nav-flecha" aria-hidden="true"></span>
+                        </summary>
+                        <ul class="nav-sub">
+                          <?php foreach ($subs as $nombreSub => $lista): ?>
+                            <?php if ($nombreSub !== ''): ?><li class="nav-subtitulo"><?= e($nombreSub) ?></li><?php endif; ?>
+                            <?php foreach ($lista as $it): $on = $esItemActivo($it); ?>
+                              <li><a class="nav-item<?= $on ? ' activo' : '' ?>" <?= $on ? 'aria-current="page"' : '' ?> href="<?= e(url($it['ruta'])) ?>">
+                                <span class="nav-texto"><?= e($it['titulo']) ?></span>
+                                <?php if (!empty($it['contador'])): ?><span class="nav-badge"><span aria-hidden="true"><?= (int) $it['contador'] ?></span><span class="nav-sr"><?= (int) $it['contador'] ?> por atender</span></span><?php endif; ?>
+                              </a></li>
+                            <?php endforeach; ?>
+                          <?php endforeach; ?>
+                        </ul>
+                      </details>
+                    </li>
+                  <?php endif; ?>
+                <?php endforeach; ?>
+              </ul>
+            </details>
+          <?php elseif (!empty($enlace['pagina'])): ?>
             <?php
               // Grupo con varias opciones: acordeón con sus opciones secundarias (las que tienen subgrupo van bajo su subtítulo).
               $bloquesMenu = [];
