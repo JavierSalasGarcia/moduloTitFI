@@ -38,7 +38,7 @@ Bash/Python se **pierden las barras invertidas** (`\App\…`, `\b`, `\1`): escri
   opciones secundarias; con una sola opción, enlace directo. Se abre solo el grupo activo. Las páginas `seccion/<slug>` siguen existiendo
   (migas de pan) pero ya no estorban en el menú.
 - **Agenda**: primero Calendario, luego Reuniones, luego lo demás (`InterfaceUi::menu`).
-- **Recursos**: su submenú va siempre en orden alfabético, sin distinguir acentos (`InterfaceUi::menu`).
+- **Titulación y Recursos** (`directo` en `InterfaceUi::GRUPOS`): al pulsarlos abren su página de tarjetas con descripción (`seccion/<slug>`), no un acordeón. Tres niveles: combo → subcombo → entrada, asignados en `InterfaceUi::NIVELES` (por ruta; `recursos/*` para los recursos dinámicos) y en orden alfabético en cada nivel, sin distinguir acentos. Una entrada nueva sin fila en `NIVELES` queda suelta al inicio: agregarla ahí (combo, subcombo, descripción).
 - **Títulos**: el diseño pone un único h1; las migas muestran solo el camino. `App\Core\Titulos::quitarRepetido` retira de la vista el
   encabezado que repite el h1. Una vista no debe repetir el título (`docs/GUIA_MODULOS.md`, «Títulos de página»).
 - **Buscador del encabezado**: campo en el encabezado (lupa en celular, tecla `/` o `\`); al escribir sugiere avisos vigentes

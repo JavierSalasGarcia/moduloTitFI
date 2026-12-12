@@ -40,8 +40,11 @@ final class SeccionController extends Controller
             $tarjeta = ['titulo' => $item['titulo'], 'ruta' => $item['ruta'], 'descripcion' => self::unaLinea($texto), 'contador' => (int) $item['contador']];
             $sub = trim((string) ($item['grupo'] ?? ''));
             $llave = $sub === '' ? '' : $sub;
-            if (!isset($posicion[$llave])) { $posicion[$llave] = count($bloques); $bloques[] = ['subtitulo' => $sub, 'tarjetas' => []]; }
-            $bloques[$posicion[$llave]]['tarjetas'][] = $tarjeta;
+            if (!isset($posicion[$llave])) { $posicion[$llave] = count($bloques); $bloques[] = ['subtitulo' => $sub, 'tarjetas' => [], 'subs' => []]; }
+            // Tercer nivel (solo Titulación y Recursos): subcombo dentro del combo; sin subcombo, la tarjeta va directo en el combo.
+            $sub2 = trim((string) ($item['subgrupo'] ?? ''));
+            if ($sub2 === '') $bloques[$posicion[$llave]]['tarjetas'][] = $tarjeta;
+            else $bloques[$posicion[$llave]]['subs'][$sub2][] = $tarjeta;
         }
         // Las entradas sin subgrupo van primero; los subgrupos conservan el orden de su primera entrada.
         usort($bloques, fn($a, $b) => ($a['subtitulo'] !== '') <=> ($b['subtitulo'] !== ''));

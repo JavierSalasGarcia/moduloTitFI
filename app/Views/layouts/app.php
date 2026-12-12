@@ -208,7 +208,7 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
       <ul class="nav-lista">
         <?php foreach ($enlacesMenu as $i => $enlace): $activo = !empty($activos[$i]); ?>
           <li>
-          <?php if (!empty($enlace['pagina'])): ?>
+          <?php if (!empty($enlace['pagina']) && empty($enlace['directo'])): ?>
             <?php
               // Grupo con varias opciones: acordeón con sus opciones secundarias (las que tienen subgrupo van bajo su subtítulo).
               $bloquesMenu = [];

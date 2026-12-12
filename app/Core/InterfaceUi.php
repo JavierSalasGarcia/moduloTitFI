@@ -17,15 +17,67 @@ final class InterfaceUi
     public const GRUPOS = [
         'Inicio' => ['slug' => 'inicio', 'icono' => 'panel', 'frase' => 'Tu portada y los avisos que requieren tu atención.'],
         'Trámites y seguimiento' => ['etiqueta' => 'Trámites', 'slug' => 'tramites', 'icono' => 'flujo', 'frase' => 'Solicitudes, firmas y gestiones entre áreas: lo que envías y lo que te toca atender.'],
-        'Titulación' => ['slug' => 'titulacion', 'icono' => 'academia', 'frase' => 'Tu trámite de titulación y las gestiones que te corresponden, ordenadas por tarea.'],
+        'Titulación' => ['slug' => 'titulacion', 'icono' => 'academia', 'frase' => 'Tu trámite de titulación y las gestiones que te corresponden, ordenadas por tarea.', 'directo' => true],
         'Constancias' => ['slug' => 'constancias', 'icono' => 'ok', 'frase' => 'Solicita una constancia con firma en línea y consulta las constancias ya firmadas, ordenadas por fecha o departamento.'],
         'Consejos' => ['slug' => 'consejos', 'icono' => 'portafolio', 'frase' => 'Solicitudes a los HH. Consejos, comisiones, reuniones, actas y dictámenes.'],
         'Agenda' => ['slug' => 'agenda', 'icono' => 'reloj', 'frase' => 'Avisos, eventos, calendario y reuniones de la Facultad.'],
         'Fila' => ['slug' => 'fila', 'icono' => 'lista', 'frase' => 'Turnos y plan de desarrollo de la Facultad.'],
         'Comunidad' => ['slug' => 'comunidad', 'icono' => 'usuarios', 'frase' => 'Foro, encuestas y comisiones para participar con la comunidad.'],
         'Concursos' => ['slug' => 'concursos', 'icono' => 'premio', 'frase' => 'Convocatorias vigentes, resultados anteriores y su gestión.'],
-        'Recursos' => ['slug' => 'recursos', 'icono' => 'portafolio', 'frase' => 'Documentos, directorios, carpetas y tu cuenta.'],
+        'Recursos' => ['slug' => 'recursos', 'icono' => 'portafolio', 'frase' => 'Documentos, directorios, carpetas y herramientas de consulta y gestión.', 'directo' => true],
         'Administración' => ['slug' => 'administracion', 'icono' => 'engrane', 'frase' => 'Ajustes, cuentas, permisos y registros de la plataforma.'],
+    ];
+
+    /**
+     * Organización a tres niveles de los grupos con página de entrada propia («directo»: Titulación y Recursos):
+     * ruta de la entrada => [combo, subcombo ('' = directo en el combo), descripción de la tarjeta].
+     * Solo ordena y describe: los roles, concesiones y condiciones siguen viniendo de cada manifiesto.
+     * `recursos/*` cubre los recursos dinámicos que configura la administración.
+     */
+    private const NIVELES = [
+        // Titulación
+        'titulacion/licenciatura' => ['Mi trámite', 'Licenciatura', 'Inicia o continúa tu trámite de titulación de licenciatura.'],
+        'titulacion/estado' => ['Mi trámite', 'Licenciatura', 'Consulta en qué etapa va tu trámite y qué sigue.'],
+        'posgrado' => ['Mi trámite', 'Posgrado', 'Trámite para obtener tu grado de posgrado.'],
+        'titulacion/pendientes' => ['Me toca atender', '', 'Lo que está esperando tu acción en Titulación.'],
+        'titulacion/seguimiento' => ['Me toca atender', '', 'Seguimiento de los casos de titulación que atiendes.'],
+        'titulacion/revision' => ['Me toca atender', 'Revisión de protocolos', 'Protocolos de licenciatura que te toca revisar.'],
+        'titulacion/comision' => ['Me toca atender', 'Revisión de protocolos', 'Casos y rondas de tu comité de revisión de protocolos.'],
+        'titulacion/gestion' => ['Gestión del departamento', 'Licenciatura', 'Valida los trámites de titulación que llegan al departamento.'],
+        'titulacion/expedientes' => ['Gestión del departamento', 'Licenciatura', 'Expedientes que se envían a Servicios Escolares.'],
+        'titulacion/protocolos' => ['Gestión del departamento', 'Licenciatura', 'Protocolos recibidos y su revisión por el departamento.'],
+        'titulacion/trazabilidad' => ['Gestión del departamento', 'Licenciatura', ''],
+        'titulacion/protocolos/todos' => ['Gestión del departamento', 'Licenciatura', 'Todos los protocolos en curso y los ya registrados.'],
+        'titulacion/accesos-egresados' => ['Gestión del departamento', 'Egresados', 'Accesos temporales de egresados a su trámite.'],
+        'posgrado/gestion' => ['Gestión del departamento', 'Posgrado', 'Valida y da seguimiento a los trámites de obtención de grado de posgrado.'],
+        'titulacion/constancias/busqueda' => ['Constancias y oficios', 'Constancias', 'Busca constancias de titulación ya emitidas.'],
+        'titulacion/constancias/historial' => ['Constancias y oficios', 'Constancias', 'Constancias históricas capturadas del departamento.'],
+        'titulacion/constancias/captura' => ['Constancias y oficios', 'Constancias', 'Registra o completa el expediente de una persona egresada.'],
+        'titulacion/constancias/registros' => ['Constancias y oficios', 'Constancias', 'Registros de constancias del departamento.'],
+        'titulacion/constancias/textos' => ['Constancias y oficios', 'Constancias', 'Edita los textos con que se emiten las constancias.'],
+        'titulacion/oficios' => ['Constancias y oficios', 'Oficios', 'Oficios de titulación y su firma.'],
+        'titulacion/libros' => ['Biblioteca', '', 'Catálogo de libros disponibles para donación a la Biblioteca.'],
+        'titulacion/estructura' => ['Administración', '', 'Encargado y comité de revisión de protocolos de cada licenciatura.'],
+        'titulacion/configuracion' => ['Administración', '', 'Plazos, textos y demás ajustes del módulo de Titulación.'],
+        // Recursos
+        'busqueda' => ['Consulta y directorios', '', 'Busca en lo que tu cuenta puede ver: menú, avisos y tus registros.'],
+        'directorio' => ['Consulta y directorios', '', 'Directorio de profesores y áreas de la Facultad.'],
+        'profesores/rrhh' => ['Consulta y directorios', '', 'Directorio de profesores para Recursos Humanos: adscripciones y cuentas.'],
+        'documentos' => ['Documentos y archivo', 'Archivo e indización', 'Archivo documental de la Facultad.'],
+        'ingesta' => ['Documentos y archivo', 'Archivo e indización', 'Documentos indizados a los que tienes acceso.'],
+        'ingesta/nueva' => ['Documentos y archivo', 'Archivo e indización', 'Ingresa PDFs, carpetas o enlaces de Teams para indizarlos.'],
+        'ingesta/grafo' => ['Documentos y archivo', 'Archivo e indización', 'Mapa de tus relaciones con personas, documentos y funciones.'],
+        'teams' => ['Documentos y archivo', 'Carpetas y enlaces', 'Explora las carpetas de Teams que se comparten contigo.'],
+        'enlaces' => ['Documentos y archivo', 'Carpetas y enlaces', 'Tus enlaces guardados.'],
+        'recursos/*' => ['Documentos y archivo', 'Documentos de la Facultad', ''],
+        'espacios' => ['Espacios y eventos', 'Auditorios y salas', 'Calendario de reservas de auditorios y salas.'],
+        'espacios/admin' => ['Espacios y eventos', 'Auditorios y salas', 'Administra los espacios y sus reservas.'],
+        'eventos/biblioteca' => ['Espacios y eventos', 'Eventos', 'Carteles y evidencias de eventos anteriores.'],
+        'asuntos' => ['Gestión y seguimiento', '', 'Seguimiento de los asuntos y casos que atiende tu área.'],
+        'justificantes' => ['Gestión y seguimiento', '', 'Justificantes de faltas de alumnos.'],
+        'concesiones' => ['Gestión y seguimiento', '', 'Accesos especiales por persona, con vigencia.'],
+        'oficios' => ['Gestión y seguimiento', 'Oficios', 'Oficios que has enviado o que se enviaron a tu área.'],
+        'oficios/subdireccion' => ['Gestión y seguimiento', 'Oficios', 'Redacción y firma de oficios de la Subdirección.'],
     ];
 
     /** Icono de entradas que se pintan sueltas (grupo «Inicio»). */
@@ -49,6 +101,14 @@ final class InterfaceUi
             };
             if ($root === 'concursos' && empty($item['grupo'])) $item['grupo'] = 'Concursos';
             if (!str_contains($item['ruta'], '/') && !str_contains($item['ruta'], '#') && empty($item['dinamico'])) $item['titulo'] = self::NAMES[$root] ?? $item['titulo'];
+            // Titulación y Recursos: combo, subcombo y descripción de la tarjeta (ver NIVELES).
+            if (!empty(self::GRUPOS[$group]['directo'])) {
+                $clave = $root === 'recursos' && !empty($item['dinamico']) ? 'recursos/*' : explode('#', $item['ruta'])[0];
+                if (isset(self::NIVELES[$clave])) {
+                    [$item['grupo'], $item['subgrupo'], $desc] = self::NIVELES[$clave];
+                    if ($desc !== '' && trim((string) ($item['descripcion'] ?? '')) === '') $item['descripcion'] = $desc;
+                }
+            }
             $groups[$group]['items'][] = $item;
         }
         // Agenda: primero Calendario, luego Reuniones y después lo demás (el orden relativo del resto no cambia).
@@ -56,9 +116,18 @@ final class InterfaceUi
             $peso = static fn(array $i): int => str_starts_with((string) $i['ruta'], 'calendario') ? 0 : (str_starts_with((string) $i['ruta'], 'reuniones') ? 1 : 2);
             usort($groups['Agenda']['items'], static fn(array $a, array $b): int => $peso($a) <=> $peso($b));
         }
-        // Recursos: siempre en orden alfabético (sin distinguir acentos ni mayúsculas; la ñ va después de la n).
-        $alfabetico = static fn(array $i): string => strtolower(strtr((string) $i['titulo'], ['Á'=>'a','É'=>'e','Í'=>'i','Ó'=>'o','Ú'=>'u','Ü'=>'u','Ñ'=>'n{','á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u','ñ'=>'n{']));
-        usort($groups['Recursos']['items'], static fn(array $a, array $b): int => strcmp($alfabetico($a), $alfabetico($b)));
+        // Titulación y Recursos: alfabético en cada nivel (combo, subcombo y entrada), sin distinguir acentos ni mayúsculas;
+        // la ñ va después de la n. Lo que no tiene combo o subcombo va primero.
+        $alfabetico = static fn(string $t): string => strtolower(strtr($t, ['Á'=>'a','É'=>'e','Í'=>'i','Ó'=>'o','Ú'=>'u','Ü'=>'u','Ñ'=>'n{','á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ü'=>'u','ñ'=>'n{']));
+        foreach (array_keys(array_filter(self::GRUPOS, static fn(array $m): bool => !empty($m['directo']))) as $nombre) {
+            if (empty($groups[$nombre]['items'])) continue;
+            $clave = static function (array $i) use ($alfabetico): string {
+                $g = trim((string) ($i['grupo'] ?? ''));
+                $s = trim((string) ($i['subgrupo'] ?? ''));
+                return ($g === '' ? '0' : '1' . $alfabetico($g)) . "\n" . ($s === '' ? '0' : '1' . $alfabetico($s)) . "\n" . $alfabetico((string) $i['titulo']);
+            };
+            usort($groups[$nombre]['items'], static fn(array $a, array $b): int => strcmp($clave($a), $clave($b)));
+        }
         return array_filter($groups, fn($group)=>count($group['items'])>0);
     }
 
@@ -125,7 +194,7 @@ final class InterfaceUi
             } else {
                 $unico = count($grupo['items']) === 1;
                 $enlaces[] = ['etiqueta' => $unico ? $grupo['items'][0]['titulo'] : ($meta['etiqueta'] ?? $nombre), 'ruta' => $unico ? $grupo['items'][0]['ruta'] : 'seccion/' . $meta['slug'],
-                    'icono' => $meta['icono'], 'contador' => $total, 'grupo' => $nombre, 'slug' => $meta['slug'], 'items' => $grupo['items'], 'pagina' => !$unico];
+                    'icono' => $meta['icono'], 'contador' => $total, 'grupo' => $nombre, 'slug' => $meta['slug'], 'items' => $grupo['items'], 'pagina' => !$unico, 'directo' => !empty($meta['directo'])];
             }
         }
         return self::$navegacion = ['grupos' => $grupos, 'enlaces' => $enlaces];
