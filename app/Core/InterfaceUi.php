@@ -22,7 +22,7 @@ final class InterfaceUi
         'Consejos' => ['slug' => 'consejos', 'icono' => 'portafolio', 'frase' => 'Solicitudes a los HH. Consejos, comisiones, reuniones, actas y dictámenes.'],
         'Agenda' => ['slug' => 'agenda', 'icono' => 'reloj', 'frase' => 'Avisos, eventos, calendario y reuniones de la Facultad.'],
         'Fila' => ['slug' => 'fila', 'icono' => 'lista', 'frase' => 'Turnos y plan de desarrollo de la Facultad.'],
-        'Comunidad' => ['slug' => 'comunidad', 'icono' => 'usuarios', 'frase' => 'Foro, encuestas y comisiones para participar con la comunidad.'],
+        'Comunidad' => ['slug' => 'comunidad', 'icono' => 'usuarios', 'frase' => 'Directorio, estructura académica, foro, encuestas y comisiones para conocer y participar con la comunidad.'],
         'Concursos' => ['slug' => 'concursos', 'icono' => 'premio', 'frase' => 'Convocatorias vigentes, resultados anteriores y su gestión.'],
         'Recursos' => ['slug' => 'recursos', 'icono' => 'portafolio', 'frase' => 'Documentos, directorios, carpetas y herramientas de consulta y gestión.', 'directo' => true],
         'Administración' => ['slug' => 'administracion', 'icono' => 'engrane', 'frase' => 'Ajustes, cuentas, permisos y registros de la plataforma.'],
@@ -96,7 +96,7 @@ final class InterfaceUi
                 'calendario','reuniones','eventos' => str_contains($item['ruta'],'biblioteca') ? 'Recursos' : (in_array($item['ruta'], ['eventos', 'eventos/oficios', 'eventos/expediente'], true) ? 'Inicio' : 'Agenda'),
                 'fila' => 'Fila', 'titulacion' => 'Titulación',
                 'posgrado' => 'Titulación', 'constancias' => 'Constancias', 'consejos' => 'Consejos',
-                'foro','encuestas','comisiones','concursos' => 'Comunidad', 'ajustes','formularios' => 'Administración',
+                'foro','encuestas','comisiones','concursos','directorio' => 'Comunidad', 'ajustes','formularios' => 'Administración',
                 'recursos' => empty($item['dinamico']) ? 'Administración' : 'Recursos', default => 'Recursos'
             };
             if ($root === 'concursos' && empty($item['grupo'])) $item['grupo'] = 'Concursos';

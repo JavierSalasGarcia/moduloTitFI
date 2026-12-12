@@ -1,9 +1,14 @@
-<?php use App\Core\Auth; ?>
+<?php
+use App\Core\Auth;
+// Lectura para toda la comunidad (/directorio/estructura): misma página sin formularios ni botones de edición y con sus enlaces en la ruta de lectura.
+$soloLectura = !empty($soloLectura);
+if ($soloLectura) ob_start();
+?>
 <style>
 .org-tabs{display:flex;gap:8px;margin-bottom:18px}.org-grid{display:grid;grid-template-columns:minmax(230px,32%) 1fr;gap:18px}.org-lista{max-height:68vh;overflow:auto}.org-item{display:block;padding:12px;border-bottom:1px solid var(--gris-100);color:inherit;text-decoration:none}.org-item:hover,.org-item.activo{background:#f0f7f2}.org-contadores{display:flex;gap:6px;margin-top:6px}.org-pill{font-size:11px;padding:2px 7px;border-radius:12px;background:#eef2f6;color:#475569}.org-persona{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--gris-100)}.org-persona:last-child{border-bottom:0}.org-form{display:grid;grid-template-columns:minmax(180px,2fr) minmax(125px,1fr) 145px auto;gap:9px;align-items:end}.org-ac{position:relative}.org-sugerencias{display:none;position:absolute;z-index:20;top:100%;left:0;right:0;background:white;border:1px solid var(--gris-200);box-shadow:0 8px 22px rgba(15,23,42,.14);max-height:260px;overflow:auto}.org-sugerencia{display:block;width:100%;border:0;border-bottom:1px solid var(--gris-100);background:white;text-align:left;padding:9px 11px;cursor:pointer}.org-sugerencia:hover,.org-sugerencia:focus{background:#f0f7f2}.org-sugerencia small{display:block;color:var(--gris-600)}.org-resumen{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}.org-resumen>div{padding:12px;background:#f8fafc;border-radius:8px}.org-vacio{padding:18px;border:1px dashed var(--gris-300);color:var(--gris-600);text-align:center;border-radius:8px}@media(max-width:850px){.org-grid{grid-template-columns:1fr}.org-form{grid-template-columns:1fr}.org-lista{max-height:none}}
 </style>
 
-<p class="texto-suave">Gestiona profesores por carrera o posgrado, Cuerpos Académicos (CA), NAB, CAP y coordinaciones. Los nombres siempre se toman de las cuentas registradas.</p>
+<p class="texto-suave"><?= $soloLectura ? 'Profesores por carrera o posgrado, Cuerpos Académicos (CA), NAB, CAP y coordinaciones de la Facultad. Es una consulta: solo la administración los modifica.' : 'Gestiona profesores por carrera o posgrado, Cuerpos Académicos (CA), NAB, CAP y coordinaciones. Los nombres siempre se toman de las cuentas registradas.' ?></p>
 <nav class="org-tabs" aria-label="Forma de consulta">
   <a class="btn <?= $vistaActual==='programas'?'btn-primario':'' ?>" href="<?= url('ajustes/organizacion?vista=programas') ?>">Por programa o carrera</a>
   <a class="btn <?= $vistaActual==='profesores'?'btn-primario':'' ?>" href="<?= url('ajustes/organizacion?vista=profesores') ?>">Por profesor</a>
@@ -128,3 +133,10 @@
   const filtro=document.getElementById('filtrar-posgrados');if(filtro)filtro.addEventListener('input',()=>{const q=filtro.value.toLowerCase().trim();document.querySelectorAll('[data-programa-texto]').forEach(a=>a.hidden=!a.dataset.programaTexto.includes(q))});
 })();
 </script>
+<?php if ($soloLectura) {
+    $h = (string) ob_get_clean();
+    $h = preg_replace('~<details class="card ca-card">.*?</details>~s', '', $h) ?? $h;                    // «Crear Cuerpo Académico»
+    $h = preg_replace('~<form\b[^>]*method="post"[^>]*>.*?</form>~s', '', $h) ?? $h;                     // altas y retiros
+    $h = preg_replace('~<h3[^>]*>\s*Agregar[^<]*</h3>~', '', $h) ?? $h;
+    echo str_replace(url('ajustes/organizacion'), url('directorio/estructura'), $h);                    // enlaces y buscador de lectura
+} ?>

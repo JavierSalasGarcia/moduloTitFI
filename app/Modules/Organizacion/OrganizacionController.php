@@ -16,6 +16,17 @@ final class OrganizacionController extends Controller
 
     public function index(): void
     {
+        $this->pagina(false);
+    }
+
+    /** Consulta de la estructura para toda la comunidad (menú «Comunidad»); no incluye ninguna acción de edición. */
+    public function consulta(): void
+    {
+        $this->pagina(true);
+    }
+
+    private function pagina(bool $soloLectura): void
+    {
         $vistaSolicitada = (string) ($_GET['vista'] ?? 'programas');
         $vista = in_array($vistaSolicitada, ['programas','profesores','ca'], true) ? $vistaSolicitada : 'programas';
         $programaId = max(0, (int) ($_GET['programa_id'] ?? 0));
@@ -54,6 +65,7 @@ final class OrganizacionController extends Controller
 
         $this->vista('index', [
             'titulo' => 'Estructura académica',
+            'soloLectura' => $soloLectura,
             'vistaActual' => $vista,
             'programas' => $programas,
             'programa' => $programaId ? $this->programa($programaId) : null,
