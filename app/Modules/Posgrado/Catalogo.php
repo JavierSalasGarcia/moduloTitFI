@@ -81,10 +81,10 @@ final class Catalogo
     public static function momentos(): array
     {
         return [
-            1 => ['titulo' => 'Reúne tus requisitos', 'breve' => 'Requisitos', 'texto' => 'Captura tus datos, sube tus documentos en PDF y lleva los originales a Apoyo a Grado para el cotejo.'],
-            2 => ['titulo' => 'Propón sínodo y fecha', 'breve' => 'Sínodo y fecha', 'texto' => 'Propón a los siete integrantes de tu sínodo y la fecha de tu examen; tu director y tu sínodo firman en línea desde su correo.'],
-            3 => ['titulo' => 'Invitaciones al sínodo', 'breve' => 'Invitaciones', 'texto' => 'La Coordinación firma las invitaciones; cada integrante recibe la suya por correo y acusa de recibido en línea.'],
-            4 => ['titulo' => 'Examen y cierre', 'breve' => 'Examen y cierre', 'texto' => 'Presentas tu examen, registras tu grado en el SICDE y Apoyo a Grado integra tu expediente.'],
+            1 => ['titulo' => 'Reúne tus requisitos', 'breve' => 'Requisitos', 'texto' => 'Con tu examen previo aprobado y sus observaciones atendidas: captura tus datos (con la fecha del previo), pide el voto aprobatorio a tu director, sube tus documentos en PDF y lleva los originales a Apoyo a Grado para el cotejo.'],
+            2 => ['titulo' => 'Propón sínodo y fecha del examen definitivo', 'breve' => 'Sínodo y fecha', 'texto' => 'Propón a los siete integrantes de tu sínodo y la fecha de tu examen definitivo; tu director y tu sínodo firman en línea desde su correo.'],
+            3 => ['titulo' => 'Invitaciones al sínodo', 'breve' => 'Invitaciones', 'texto' => 'La Coordinación firma las invitaciones a tu examen definitivo; cada integrante recibe la suya por correo y acusa de recibido en línea.'],
+            4 => ['titulo' => 'Examen definitivo y cierre', 'breve' => 'Examen definitivo', 'texto' => 'Presentas tu examen definitivo (examen de grado), registras tu grado en el SICDE y Apoyo a Grado integra tu expediente.'],
         ];
     }
 
@@ -129,7 +129,7 @@ final class Catalogo
             'autorizacion_art53' => ['n' => '8', 'grupo' => 'trabajo', 'nombre' => 'Autorización para continuar con los trámites de obtención de grado', 'ayuda' => 'La solicitas al coordinador de tu programa. Al cotejo lleva el original.', 'aplica' => 'art53', 'tipo' => 'pdf', 'nota' => 'Art. 53 del Reglamento de Estudios Avanzados.'],
 
             'no_adeudo_biblioteca' => ['n' => '16', 'grupo' => 'constancias', 'nombre' => 'Constancia de no adeudo bibliotecario', 'ayuda' => 'Se tramita directamente en la biblioteca de la F.I.', 'aplica' => 'todos', 'tipo' => 'pdf'],
-            'donacion_libro' => ['n' => '17', 'grupo' => 'constancias', 'nombre' => 'Oficio de donación del libro', 'ayuda' => 'Dona un ejemplar de la lista «Libros para donación». La biblioteca de la F.I. te entrega el documento en papel: escanéalo y súbelo aquí.', 'aplica' => 'todos', 'tipo' => 'pdf'],
+            'donacion_libro' => ['n' => '17', 'grupo' => 'constancias', 'nombre' => 'Oficio de donación del libro', 'ayuda' => 'Dona un ejemplar de la lista «Libros para donación». Cómpralo con tiempo: puedes donarlo antes, aunque no obtengas el grado ese año; la Biblioteca guarda el registro y no caduca. La biblioteca de la F.I. te entrega el documento en papel: escanéalo y súbelo aquí.', 'aplica' => 'todos', 'tipo' => 'pdf'],
             'no_adeudo_mobiliario' => ['n' => '18', 'grupo' => 'constancias', 'nombre' => 'Constancia de no adeudo de mobiliario y equipo', 'ayuda' => 'La emite Apoyo a Grado y la firma en línea la Coordinación de Estudios Avanzados; aparecerá aquí cuando esté firmada.', 'aplica' => 'todos', 'tipo' => 'generado', 'formato' => 'no_adeudo'],
             'cvu' => ['n' => '20', 'grupo' => 'constancias', 'nombre' => 'Constancia del llenado del CVU', 'ayuda' => 'Avalada por el coordinador de tu programa.', 'aplica' => 'todos', 'tipo' => 'pdf'],
             'folio_egresados' => ['n' => '23', 'grupo' => 'constancias', 'nombre' => 'Folio del Sistema de Seguimiento de Egresados de posgrado', 'ayuda' => 'Se obtiene en alumniversitario.uaemex.mx/posgrado. Si el sistema falla, pide por correo a la Dirección de Alumniversitario una constancia de la falla.', 'aplica' => 'todos', 'tipo' => 'pdf'],

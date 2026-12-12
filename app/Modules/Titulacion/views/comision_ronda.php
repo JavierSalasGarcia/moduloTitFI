@@ -65,7 +65,19 @@ $vuelta = Mensajes::ordinal((int) $r['numero']);
   <?php $libres = array_filter($miembros, static fn(array $m): bool => !in_array((int) $m['id'], array_map('intval', $asignados), true)); $faltan = $maxRevisores - count($activas); ?>
   <?php if ($puedeAsignar && $faltan > 0): ?>
   <h3 style="margin-top:16px"><?= $activas ? 'Agregar revisor' : ($correccion ? 'Enviar a una nueva vuelta de revisión' : 'Enviar a revisión') ?></h3>
-  <?php if (!$libres): ?><p class="texto-secundario">Todos los integrantes activos del comité ya tienen asignación.</p>
+  <?php if ($modo === 'manual'): ?>
+    <form class="formulario" method="post" action="<?= url($base . '/asignar-manual') ?>">
+      <input type="hidden" name="_csrf" value="<?= $csrf ?>">
+      <p class="texto-secundario" style="font-size:13px"><strong>Elección manual.</strong> Escribe el nombre o el correo del profesor y elígelo de la lista (se busca entre todas las cuentas de profesorado y personal). Elige <?= $activas ? 'hasta ' . $faltan : $maxRevisores ?>. No puede ser la asesoría del pasante.</p>
+      <?php
+      $campo = 'revisores[]'; $url = $buscador; $seleccion = []; $id = 'revisores-manual'; $max = $faltan; $libre = false; $valor = 'id';
+      $placeholder = 'Escribe el nombre o correo del revisor…'; $etiqueta = 'Revisores del protocolo ' . $r['folio'];
+      include dirname(__DIR__, 3) . '/Views/selector_personas.php';
+      ?>
+      <p class="texto-secundario" style="font-size:13px">Cada persona recibe por correo un enlace personal para ver el protocolo en PDF (sin iniciar sesión) y tiene <strong><?= (int) $dias ?> días hábiles</strong> (hasta el <strong><?= e($limite) ?></strong> si se envía hoy). Para firmar su revisión debe entrar a Traza FI con su cuenta.</p>
+      <div class="acciones-formulario"><button class="btn btn-primario" type="submit">Enviar a revisión</button></div>
+    </form>
+  <?php elseif (!$libres): ?><p class="texto-secundario">Todos los integrantes activos del comité ya tienen asignación.</p>
   <?php else: ?>
     <form class="formulario" method="post" action="<?= url($base . '/asignar') ?>">
       <input type="hidden" name="_csrf" value="<?= $csrf ?>">

@@ -49,6 +49,7 @@ final class EstructuraController extends TitulacionBase
             'miembros' => $por,
             'cuentas' => $cuentas,
             'coordinadores' => $coordinadores,
+            'modos' => array_combine(array_keys(Catalogo::carreras()), array_map(static fn(string $c): array => ['modo' => RevisionRepository::modo($c), 'configurado' => RevisionRepository::modoConfigurado($c), 'grupo' => RevisionRepository::hayGrupoFijo($c)], array_keys(Catalogo::carreras()))),
             'dias' => (int) \ajuste('titulacion_dias_revision', '7'),
         ]);
     }
@@ -80,7 +81,7 @@ final class EstructuraController extends TitulacionBase
     {
         Database::ejecutar(
             'INSERT INTO tit_comision_miembros (carrera, nombre, email, rol, creado_por) VALUES (?, ?, ?, ?, ?)
-             ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), rol = VALUES(rol), activo = 1',
+             ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), rol = VALUES(rol), activo = 1, invitado = 0',
             [$carrera, $c['nombre'], $c['email'], $rol, Auth::id()]
         );
     }
@@ -134,13 +135,13 @@ final class EstructuraController extends TitulacionBase
         $bajas = 0;
         try {
             $pdo->beginTransaction();
-            $actuales = Database::todas("SELECT id, email, rol FROM tit_comision_miembros WHERE carrera = ? AND activo = 1", [$carrera]);
+            $actuales = Database::todas("SELECT id, email, rol, invitado FROM tit_comision_miembros WHERE carrera = ? AND activo = 1", [$carrera]);
             $encargados = array_column(array_filter($actuales, static fn(array $m): bool => $m['rol'] === 'encargado'), 'email');
             foreach ($cuentas as $email => $c) {
                 if (in_array($email, $encargados, true)) {
                     continue;   // el encargado ya integra la comisión
                 }
-                if (!array_filter($actuales, static fn(array $m): bool => strtolower((string) $m['email']) === $email)) {
+                if (!array_filter($actuales, static fn(array $m): bool => strtolower((string) $m['email']) === $email && !(int) $m['invitado'])) {
                     $altas++;
                 }
                 $this->guardarMiembro($carrera, $c, 'miembro');
@@ -155,7 +156,7 @@ final class EstructuraController extends TitulacionBase
             foreach ($actuales as $m) {
                 $correo = strtolower((string) $m['email']);
                 // Quien aún no tiene cuenta no aparece en el cuadro: se retira con su propio botón.
-                if ($m['rol'] === 'miembro' && isset($conCuenta[$correo]) && !isset($cuentas[$correo])) {
+                if ($m['rol'] === 'miembro' && !(int) $m['invitado'] && isset($conCuenta[$correo]) && !isset($cuentas[$correo])) {
                     $this->retirar((int) $m['id']);
                     $bajas++;
                 }

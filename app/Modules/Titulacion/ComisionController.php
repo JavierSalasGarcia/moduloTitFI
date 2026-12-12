@@ -4,6 +4,9 @@ declare(strict_types=1);
 namespace App\Modules\Titulacion;
 
 use App\Core\Auth;
+use App\Core\BuscadorPersonas;
+use App\Core\Database;
+use App\Core\Persona;
 use App\Modules\Titulacion\Services\Calendario;
 use App\Modules\Titulacion\Services\FirmaElectronica;
 use App\Modules\Titulacion\Services\Mensajes;
@@ -59,6 +62,7 @@ final class ComisionController extends TitulacionBase
         }
         $this->vista('comision', [
             'titulo' => 'Titulación · Mi comité de revisión', 'rondas' => $rondas, 'carreras' => Catalogo::carreras(), 'misCarreras' => $carreras,
+            'modos' => array_combine($carreras, array_map(static fn(string $c): array => ['modo' => RevisionRepository::modo($c), 'configurado' => RevisionRepository::modoConfigurado($c), 'grupo' => RevisionRepository::hayGrupoFijo($c)], $carreras)),
             'resumen' => $estado + [
                 'por_enviar' => count(array_filter($rondas, static fn(array $r): bool => $r['estado'] === 'en_comision')),
                 'por_dictaminar' => count(array_filter($rondas, static fn(array $r): bool => $r['estado'] === 'por_dictaminar')),
@@ -85,6 +89,8 @@ final class ComisionController extends TitulacionBase
             'obsOficio' => $tramite ? Oficios::observacionesAprobacion($tramite) : 'Ninguna.',
             'anteriores' => (int) $r['numero'] > 1 ? RevisionRepository::revisoresAnteriores((int) $r['tramite_id'], (int) $r['numero']) : [],
             'maxRevisores' => RevisionProtocolo::revisoresPorProtocolo(),
+            'modo' => RevisionRepository::modo((string) $r['carrera']),
+            'buscador' => url('titulacion/comision/personas'),
             'anterior' => (int) $r['numero'] > 1 ? \App\Core\Database::valor('SELECT mensaje FROM tit_revisiones WHERE tramite_id = ? AND numero = ?', [(int) $r['tramite_id'], (int) $r['numero'] - 1]) : null,
             'titulo' => 'Protocolo ' . $r['folio'],
             'r' => $r,
@@ -133,9 +139,75 @@ final class ComisionController extends TitulacionBase
         if (!in_array($r['estado'], ['en_comision', 'en_evaluacion', 'por_dictaminar'], true)) {
             $this->noEncontrado();
         }
+        if (RevisionRepository::modo((string) $r['carrera']) === 'manual') {
+            flash('error', 'Esta comisión elige a sus revisores a mano: usa el buscador de personas.');
+            redirigir('titulacion/comision/' . $r['id'] . '#revisores');
+        }
         $ids = RevisionProtocolo::guardarPropuesta($r);
         flash($ids ? 'exito' : 'error', $ids ? 'Se sorteó una nueva propuesta (' . count($ids) . ' revisor(es), repartiendo la carga de forma equitativa). Revísala y apruébala o edítala.' : 'No hay integrantes disponibles para proponer (revisa la estructura del comité).');
         redirigir('titulacion/comision/' . $r['id'] . '#revisores');
+    }
+
+    /** Buscador universal de personas (cuentas activas que no son de alumnado) para elegir revisores a mano. */
+    public function personas(): never
+    {
+        $this->encargado();
+        BuscadorPersonas::responder();
+    }
+
+    /** Modo manual: el responsable elige a cualquier profesor con cuenta; quien no es del grupo fijo queda como invitado. */
+    public function asignarManual(string $id): void
+    {
+        $r = $this->ronda($id);
+        if (RevisionRepository::modo((string) $r['carrera']) !== 'manual') {
+            flash('error', 'Esta comisión sortea a sus revisores: elige de la lista del comité.');
+            redirigir('titulacion/comision/' . $r['id']);
+        }
+        $miembros = [];
+        foreach (array_slice(array_unique(array_map('strval', (array) ($_POST['revisores'] ?? []))), 0, 9) as $uid) {
+            $f = ctype_digit($uid) ? Database::una("SELECT id, nombre, grado, genero, email FROM usuarios WHERE id = ? AND activo = 1 AND rol <> 'alumno' AND COALESCE(egresado_externo, 0) = 0", [(int) $uid]) : null;
+            if ($f && (int) $f['id'] !== (int) $r['alumno_id']) {
+                $miembros[] = RevisionRepository::miembroParaPersona((string) $r['carrera'], Persona::tratamiento($f), (string) $f['email']);
+            }
+        }
+        if (!$miembros) {
+            flash('error', 'Escribe el nombre de al menos un profesor con cuenta y elígelo de la lista.');
+            redirigir('titulacion/comision/' . $r['id'] . '#revisores');
+        }
+        try {
+            $res = RevisionProtocolo::asignar($r, $miembros, Auth::id());
+            $msg = $res['asignados'] . ' revisor(es) notificado(s) por correo.';
+            if ($res['sin_correo'] > 0) {
+                $msg .= ' ' . $res['sin_correo'] . ' correo(s) no pudieron enviarse; usa «Recordatorio» más tarde.';
+            }
+            if ($res['omitidos'] > 0) {
+                $msg .= ' ' . $res['omitidos'] . ' se omitieron (ya asignados o es la asesoría del pasante).';
+            }
+            Configuracion::bitacora(Auth::id(), 'comision', 'Revisores elegidos a mano en la ronda ' . (int) $r['id'] . ' (' . $res['asignados'] . ')');
+            flash($res['asignados'] > 0 ? 'exito' : 'error', $res['asignados'] > 0 ? $msg : 'No se asignó a nadie: ' . $msg);
+        } catch (RuntimeException $e) {
+            flash('error', $e->getMessage());
+        }
+        redirigir('titulacion/comision/' . $r['id']);
+    }
+
+    /** Cambia cómo se eligen los revisores de una licenciatura: administración o quien encabeza ese comité. */
+    public function modo(): void
+    {
+        $this->privado();
+        $carrera = $this->post('carrera');
+        if (!isset(Catalogo::carreras()[$carrera]) || !(Auth::tieneRol('admin') || in_array($carrera, TitulacionAccess::carrerasEncargado(), true))) {
+            $this->prohibido('Modo de elección de revisores');
+        }
+        $modo = $this->post('modo') === 'automatico' ? 'automatico' : 'manual';
+        if ($modo === 'automatico' && !RevisionRepository::hayGrupoFijo($carrera)) {
+            flash('error', 'Para sortear hace falta un grupo de profesores del comité: agrégalos en Titulación → Estructura. Mientras tanto la elección es manual.');
+        } else {
+            RevisionRepository::fijarModo($carrera, $modo, Auth::id());
+            Configuracion::bitacora(Auth::id(), 'comision', 'Elección de revisores ' . $modo . ' en ' . $carrera);
+            flash('exito', $modo === 'automatico' ? 'Los revisores se sortearán entre el grupo del comité (tú apruebas la propuesta).' : 'Los revisores se elegirán a mano con el buscador de personas.');
+        }
+        redirigir((string) ($_POST['volver'] ?? '') === 'estructura' && Auth::tieneRol('admin') ? 'titulacion/estructura#c-' . $carrera : 'titulacion/comision');
     }
 
     /** Descarga de un anexo de revisión: el responsable del comité, Titulación, quien lo subió y, concluida la vuelta, el pasante. */

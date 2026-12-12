@@ -32,6 +32,27 @@ final class GestionController extends PosgradoBase
         ]);
     }
 
+    /** Seguimiento de todos los trámites de grado con semáforo, para detectar a quién se le atoró (solo consulta). */
+    public function seguimiento(): void
+    {
+        $this->privado();
+        $this->soloPersonal();
+        $ver = in_array($_GET['ver'] ?? '', ['pausa', 'concluidos'], true) ? (string) $_GET['ver'] : 'curso';
+        $todas = Services\Rezagos::filas(match ($ver) { 'pausa' => 'abandonado', 'concluidos' => 'concluido', default => 'abierto' });
+        $sem = in_array($_GET['sem'] ?? '', ['rojo', 'ambar', 'verde'], true) ? (string) $_GET['sem'] : '';
+        $nivel = array_key_exists((string) ($_GET['nivel'] ?? ''), Catalogo::niveles()) ? (string) $_GET['nivel'] : '';
+        $q = mb_strtolower(mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 80));
+        $filas = array_values(array_filter($todas, static fn(array $f): bool => ($sem === '' || $f['semaforo'] === $sem)
+            && ($nivel === '' || $f['nivel'] === $nivel)
+            && ($q === '' || str_contains(mb_strtolower($f['folio'] . ' ' . $f['nombre'] . ' ' . $f['programa'] . ' ' . $f['director']), $q))));
+        $this->vista('gestion_seguimiento', [
+            'titulo' => 'Obtención de grado · Seguimiento y rezagos',
+            'filas' => $filas, 'resumen' => Services\Rezagos::resumen($todas), 'umbrales' => Services\Rezagos::umbrales(),
+            'ver' => $ver, 'sem' => $sem, 'nivel' => $nivel, 'q' => (string) ($_GET['q'] ?? ''),
+            'momentos' => Catalogo::momentos(), 'niveles' => Catalogo::niveles(),
+        ]);
+    }
+
     public function ver(string $id): void
     {
         $this->privado();
@@ -238,7 +259,7 @@ final class GestionController extends PosgradoBase
         PosgradoRepository::evento((int) $t['id'], Auth::id(), 'programacion', 'Examen programado para el ' . Flujo::fechaLarga($fecha) . ' a las ' . $hora . ' horas.');
         Audit::record('posgrado::programacion', 'correcto', 'Trámite ' . (int) $t['id'] . ($faltas ? ' (con justificación)' : ''));
         $t = $this->sincronizar((int) $t['id']);
-        Aviso::egresado($t, 'Tu examen de grado está programado', 'Apoyo a Grado programó tu examen para el ' . Flujo::fechaLarga($fecha) . ' a las ' . $hora . ' horas, ' . ($modalidad === 'virtual' ? 'en modalidad virtual' : 'en ' . $lugar) . '. Después la Coordinación firmará tus invitaciones y cada integrante de tu sínodo recibirá la suya por correo. Trámite ' . $t['folio'] . '.');
+        Aviso::egresado($t, 'Tu examen definitivo está programado', 'Apoyo a Grado programó tu examen definitivo (examen de grado) para el ' . Flujo::fechaLarga($fecha) . ' a las ' . $hora . ' horas, ' . ($modalidad === 'virtual' ? 'en modalidad virtual' : 'en ' . $lugar) . '. Después la Coordinación firmará tus invitaciones y cada integrante de tu sínodo recibirá la suya por correo. Trámite ' . $t['folio'] . '.');
         flash('exito', 'Examen programado. Ahora emite las invitaciones, el acuse y la notificación al director; quedan en firma de la Coordinación.');
         redirigir($this->volver($t, 'momento-3'));
     }
@@ -365,7 +386,7 @@ final class GestionController extends PosgradoBase
             PosgradoRepository::evento((int) $t['id'], Auth::id(), 'resultado', 'Examen aplazado (' . Flujo::fechaLarga($fecha) . '). El trámite vuelve a «Propón sínodo y fecha».');
             Audit::record('posgrado::resultado', 'correcto', 'Trámite ' . (int) $t['id'] . ' aplazado');
             $t = $this->sincronizar((int) $t['id']);
-            Aviso::egresado($t, 'Tu examen de grado quedó aplazado', 'Tu trámite ' . $t['folio'] . ' sigue abierto. Cuando estés listo, propón de nuevo la fecha de tu examen y envíala a firma: tu director y tu sínodo firmarán otra vez en línea.');
+            Aviso::egresado($t, 'Tu examen definitivo quedó aplazado', 'Tu trámite ' . $t['folio'] . ' sigue abierto. Cuando estés listo, propón de nuevo la fecha de tu examen y envíala a firma: tu director y tu sínodo firmarán otra vez en línea.');
             flash('exito', 'Resultado registrado: aplazado. El trámite volvió al momento 2 para reprogramar.');
             redirigir($this->volver($t, 'momento-2'));
         }
@@ -373,7 +394,7 @@ final class GestionController extends PosgradoBase
         PosgradoRepository::evento((int) $t['id'], Auth::id(), 'resultado', 'Resultado del examen: ' . Catalogo::resultados()[$resultado] . '.');
         Audit::record('posgrado::resultado', 'correcto', 'Trámite ' . (int) $t['id'] . ' ' . $resultado);
         $t = $this->sincronizar((int) $t['id']);
-        Aviso::egresado($t, '¡Felicidades! Aprobaste tu examen de grado', 'Recuerda registrar tu grado electrónico en el portal de alumnos de Control Escolar en máximo 48 horas y capturar el folio de seguimiento del SICDE en tu trámite ' . $t['folio'] . '.');
+        Aviso::egresado($t, '¡Felicidades! Aprobaste tu examen definitivo', 'Recuerda registrar tu grado electrónico en el portal de alumnos de Control Escolar en máximo 48 horas y capturar el folio de seguimiento del SICDE en tu trámite ' . $t['folio'] . '.');
         flash('exito', 'Resultado registrado.');
         redirigir($volver);
     }

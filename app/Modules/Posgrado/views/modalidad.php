@@ -57,7 +57,7 @@ $otros = array_values(array_filter(array_keys(Manuales::ACTORES), static fn(stri
           <?php foreach ($porGrupo[$g] as $n): ?><li><?= e($n) ?></li><?php endforeach; ?>
         </ul>
       <?php endforeach; ?>
-      <p class="texto-secundario" style="font-size:13px">La fecha del examen debe quedar al menos a <?= (int) Catalogo::DIAS_MINIMOS ?> días hábiles (se sugieren <?= (int) Catalogo::DIAS_SUGERIDOS ?>).</p>
+      <p class="texto-secundario" style="font-size:13px">La fecha del examen definitivo debe quedar al menos a <?= (int) Catalogo::DIAS_MINIMOS ?> días hábiles (se sugieren <?= (int) Catalogo::DIAS_SUGERIDOS ?>).</p>
     </div>
   </details>
 

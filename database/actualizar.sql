@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-12 12:42)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-12 17:43)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (77 fuentes, en orden).
+-- a partir de las migraciones (78 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -3971,6 +3971,27 @@ CREATE TABLE IF NOT EXISTS firma_trazos (
 
 INSERT IGNORE INTO ajustes (clave, valor, descripcion) VALUES
   ('firma_electronica_autorizada', '0', 'Firma electrónica (e.firma del SAT en Oficios y PAdES en Firmas): 1 la habilita, 0 la muestra deshabilitada. Mientras no esté autorizada solo se firma con garabato.');
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/090_titulacion_comite_modo.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Titulación: cómo se eligen los revisores de protocolos de cada licenciatura.
+--   'manual'     el responsable del comité (p. ej. el coordinador de la carrera) elige a los profesores con el buscador de personas.
+--   'automatico' la plataforma sortea una propuesta equitativa entre el grupo fijo de integrantes del comité.
+-- Sin fila (o sin integrantes fijos) rige el modo manual. Es repetible.
+
+CREATE TABLE IF NOT EXISTS tit_comision_modo (
+  carrera VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  modo ENUM('manual','automatico') NOT NULL DEFAULT 'manual',
+  actualizado_por INT UNSIGNED NULL,
+  actualizado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (carrera)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- «Invitado»: profesor elegido a mano para revisar un protocolo. No forma parte del grupo fijo: no entra al sorteo ni a la lista de Estructura.
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE tit_comision_miembros ADD COLUMN invitado TINYINT(1) NOT NULL DEFAULT 0 AFTER activo', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tit_comision_miembros' AND COLUMN_NAME = 'invitado');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 
 -- ------------------------------------------------------------------------------------------------------------
 -- migrations/091_oficios_areas.sql

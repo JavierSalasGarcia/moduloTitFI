@@ -30,9 +30,12 @@ de la comunidad (avisos, eventos, directorio, tickets, etc.).
   egresado lo escanea y lo sube a su trámite. El requisito que detiene el trámite es ese documento
   (`contra_recibo_donacion` en licenciatura, `donacion_libro` en posgrado); registrar la donación aquí solo actualiza el
   contador y no aprueba nada.
-- El trámite recomienda comprar con tiempo: en licenciatura con trabajo escrito, desde la solicitud de examen previo; sin
-  trabajo escrito, desde el inicio; en posgrado, mientras se reúnen los requisitos
-  (`Libros/views/_aviso_tramite.php`).
+- Es requisito en licenciatura y en posgrado. El trámite recomienda comprar con anticipación **desde que se abre el
+  expediente** (licenciatura: hasta que Titulación valida el comprobante; posgrado: mientras se reúnen los requisitos,
+  hasta el cotejo), con `Libros/views/_aviso_tramite.php` y `_consejo.php`.
+- La donación **no tiene que hacerse el año en que la persona se titula u obtiene el grado**: el registro de
+  `lib_donaciones` es de la cuenta y no caduca; el trámite lo muestra con su fecha cuando llegue el requisito. La ayuda de
+  los requisitos `contra_recibo_donacion` y `donacion_libro` lo dice igual.
 
 ## Carga de las listas
 

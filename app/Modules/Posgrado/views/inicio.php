@@ -12,7 +12,12 @@ $nombreMod = static fn(array $m): string => ($m['modalidad'] ?? '') !== '' ? (Ca
 ?>
 <div class="pos-pila">
   <section class="tarjeta">
-    <h2>Tu examen de grado, en cuatro momentos</h2>
+    <h2>Dos exámenes: el previo y el definitivo</h2>
+    <ol class="pos-lista" style="margin:0 0 10px">
+      <li><strong>Examen previo.</strong> Se presenta en tu programa, <em>antes</em> de este trámite: tu sínodo revisa tu trabajo y te hace observaciones. Las atiendes con tu director y él firma tu <strong>voto aprobatorio</strong>, que cita la fecha de tu examen previo.</li>
+      <li><strong>Examen definitivo</strong> (examen de grado). Es el que tramitas aquí con Apoyo a Grado de la Coordinación de Estudios Avanzados, en los cuatro momentos de abajo; al aprobarlo obtienes el grado.</li>
+    </ol>
+    <h3 class="pos-sub">El trámite del examen definitivo, en cuatro momentos</h3>
     <p>Tú capturas tus datos, tu sínodo y la fecha; la plataforma llena los formatos y tu director, tu sínodo y la Coordinación los firman en línea, sin imprimir nada. El personal de Apoyo a Grado de la Coordinación de Estudios Avanzados revisa tus documentos y emite los oficios. Siempre verás un solo siguiente paso.</p>
     <div class="pos-tarjetas">
       <?php foreach ($momentos as $n => $m): ?>
@@ -93,7 +98,7 @@ $nombreMod = static fn(array $m): string => ($m['modalidad'] ?? '') !== '' ? (Ca
   <?php if ($puedeIniciar && !$abierto): ?>
   <section class="tarjeta" id="comenzar">
     <h2>Comenzar</h2>
-    <p>Antes de empezar ten a la mano: la constancia de registro de tu protocolo (el título de tu trabajo debe coincidir), los datos de tu director de tesis y la fecha de tu examen previo. Puedes guardar tu avance y volver cuando quieras.</p>
+    <p>Este trámite empieza cuando ya presentaste tu examen previo. Ten a la mano: la fecha de ese examen previo, la constancia de registro de tu protocolo (el título de tu trabajo debe coincidir) y los datos de tu director de tesis. Puedes guardar tu avance y volver cuando quieras.</p>
     <form method="post" action="<?= url('posgrado/iniciar') ?>">
       <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
       <label class="pos-check"><input type="checkbox" name="acepto" value="1" required> Leí el <a href="<?= url('titulacion/licenciatura/blanco/privacidad') ?>" target="_blank" rel="noopener">aviso de privacidad</a> y acepto que mis datos se usen para este trámite.</label>

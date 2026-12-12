@@ -64,7 +64,7 @@ corresponde una pestaña, la barra de pestañas no aparece.
 | | **Oficios** | **Recibidos** · **Emitir y dar seguimiento** · Archivo anterior | 3 entradas en 2 grupos |
 | Titulación | Mi trámite | Licenciatura · Estado · Posgrado | 3 entradas |
 | | Me toca atender | Mis pendientes · Seguimiento de casos · Protocolos por revisar · Mi comité | 4 entradas |
-| | Protocolos | Recibidos · En curso y registrados · Trazabilidad conjunta | 3 entradas |
+| | Protocolos | Recibidos · En curso y registrados · Seguimiento y rezagos | 3 entradas |
 | | Validar trámites | Licenciatura · Posgrado · Expedientes a Servicios Escolares · Accesos de egresados | 4 entradas |
 | | Constancias y oficios | (las 5 pestañas actuales en un solo centro) | 2 entradas con pestañas |
 | | Libros para donación | — | igual |

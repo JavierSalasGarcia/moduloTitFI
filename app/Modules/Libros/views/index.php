@@ -8,7 +8,7 @@ $enlace = static fn(array $extra): string => url($base . '?' . http_build_query(
   La Biblioteca registra tu donación y te entrega un documento en papel: escanéalo y súbelo a tu trámite.</p>
 
 <?php foreach ($misDonaciones as $d): ?>
-  <p class="aviso-libros ok">La Biblioteca registró tu donación de «<?= e($d['titulo']) ?>» el <?= e(fecha_corta($d['fecha'])) ?>.</p>
+  <p class="aviso-libros ok">La Biblioteca registró tu donación de «<?= e($d['titulo']) ?>» el <?= e(fecha_corta($d['fecha'])) ?>. El registro no caduca: te sirve para cuando te titules u obtengas el grado.</p>
 <?php endforeach; ?>
 
 <section class="tarjeta">

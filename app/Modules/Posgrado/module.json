@@ -10,8 +10,8 @@
     {
       "ruta": "posgrado",
       "titulo": "Posgrado: obtener mi grado",
-      "descripcion": "Inicia y continúa tu trámite de evaluación de grado de maestría, doctorado o especialidad: requisitos, sínodo, fecha de examen e invitaciones.",
-      "palabras": "grado maestría doctorado especialidad posgrado examen de grado evaluación de grado sínodo tesis voto aprobatorio cotejo",
+      "descripcion": "Inicia y continúa tu trámite de evaluación de grado de maestría, doctorado o especialidad: requisitos, sínodo, fecha del examen definitivo e invitaciones (después del examen previo).",
+      "palabras": "grado maestría doctorado especialidad posgrado examen de grado examen previo examen definitivo evaluación de grado sínodo tesis voto aprobatorio cotejo",
       "condicion": "App\\Modules\\Posgrado\\PosgradoAccess::veTramite"
     },
     {
@@ -164,6 +164,7 @@
       "App\\Modules\\Posgrado\\TramiteController",
       "generado"
     ],
+    "GET /posgrado/seguimiento": ["App\\Modules\\Posgrado\\GestionController", "seguimiento"],
     "GET /posgrado/gestion": [
       "App\\Modules\\Posgrado\\GestionController",
       "bandeja"

@@ -156,12 +156,10 @@ $resumenEtapa = static function (array $x, int $i) use ($nEtapas, $frase, $urlEt
 <?php endif; ?>
 
 <?php
-// Donación de libros: se recomienda comprar al llegar a la solicitud del examen previo; sin trabajo escrito (no hay
-// examen previo), desde el principio. Deja de mostrarse cuando Titulación valida el documento de la Biblioteca.
-$clavesEtapas = array_column($etapasLista, 'clave');
-$desde = array_search('revision', $clavesEtapas, true);
+// Donación de libros: desde que se abre el expediente se recomienda comprar con anticipación (no siempre hay existencia y los
+// de importación tardan). Deja de mostrarse cuando Titulación valida el documento de la Biblioteca.
 $donacionValidada = (bool) array_filter($etapasLista, static fn(array $x): bool => ($x['docs_estado']['contra_recibo_donacion']['estado'] ?? '') === 'aprobado');
-if ($t['estado'] === 'abierto' && !$donacionValidada && ($desde === false || ($idxActual !== null && $idxActual >= $desde) || $etapa['clave'] === 'revision')) {
+if ($t['estado'] === 'abierto' && !$donacionValidada) {
     $programaLibros = \App\Modules\Libros\LibrosAccess::programaDeCarrera((string) ($t['datos']['datos']['carrera'] ?? ''));
     $donante = (int) $t['alumno_id'];
     include dirname(__DIR__, 2) . '/Libros/views/_aviso_tramite.php';

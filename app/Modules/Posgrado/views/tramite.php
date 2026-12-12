@@ -120,7 +120,7 @@ $firmas = $ev['firmas'];
               <label class="ancho">Título<textarea name="c[titulo]" rows="2" maxlength="500"><?= e((string) ($i['titulo'] ?? '')) ?></textarea><small>Igual al de tu constancia de registro de protocolo.</small></label>
               <label>Modalidad
                 <select name="c[modalidad]"><option value="">Elige…</option><?php foreach (Catalogo::modalidades() as $k => $v): ?><option value="<?= e($k) ?>"<?= $sel($k, (string) ($i['modalidad'] ?? '')) ?>><?= e($v) ?></option><?php endforeach; ?></select></label>
-              <label>Fecha de tu examen previo<input type="date" name="c[fecha_previo]" max="<?= e(date('Y-m-d')) ?>" value="<?= e((string) ($i['fecha_previo'] ?? '')) ?>"><small>Va en el voto aprobatorio de tu director.</small></label>
+              <label>Fecha de tu examen previo<input type="date" name="c[fecha_previo]" max="<?= e(date('Y-m-d')) ?>" value="<?= e((string) ($i['fecha_previo'] ?? '')) ?>"><small>El examen previo lo presentaste en tu programa, antes de este trámite; su fecha va en el voto aprobatorio de tu director.</small></label>
               <div class="ancho"><span style="font-size:13px;font-weight:600">¿Necesitas autorización para continuar con los trámites de obtención de grado?</span>
                 <div class="pos-radios"><label><input type="radio" name="c[art53]" value="no"<?= $chk(($i['art53'] ?? '') === 'no') ?>> No</label><label><input type="radio" name="c[art53]" value="si"<?= $chk(($i['art53'] ?? '') === 'si') ?>> Sí</label></div>
                 <small class="texto-secundario">Aplica si te pasaste del plazo para graduarte (art. 53 del Reglamento de Estudios Avanzados). Si no sabes, pregunta a tu coordinador.</small></div>
@@ -184,13 +184,13 @@ $firmas = $ev['firmas'];
     <summary>2. <?= e($momentos[2]['titulo']) ?> <small><?= $ev['hecho'][2] ? '· Hecho' : ($actual < 2 ? '· Después del cotejo' : '') ?></small></summary>
     <div class="pos-momento-cuerpo" id="sinodo">
       <?php if (!empty($t['datos']['aplazamientos']) && !$ev['hecho'][2]): ?>
-        <p class="pos-nota">Tu examen anterior quedó aplazado. Propón una nueva fecha y envíala a firma: tu director y tu sínodo firmarán otra vez en línea.</p>
+        <p class="pos-nota">Tu examen definitivo anterior quedó aplazado. Propón una nueva fecha y envíala a firma: tu director y tu sínodo firmarán otra vez en línea.</p>
       <?php endif; ?>
       <?php if (!$ev['hecho'][1]): ?>
-        <p class="texto-secundario">Cuando Apoyo a Grado coteje tus originales y la Coordinación firme el oficio de cotejo, aquí propondrás a tu sínodo y la fecha de tu examen.</p>
+        <p class="texto-secundario">Cuando Apoyo a Grado coteje tus originales y la Coordinación firme el oficio de cotejo, aquí propondrás a tu sínodo y la fecha de tu examen definitivo.</p>
       <?php else: ?>
         <?php if ($ev['hecho'][2]): ?>
-          <div class="pos-ok"><strong>Examen programado:</strong> <?= e(Flujo::fechaLarga((string) ($prog['fecha'] ?? ''))) ?> a las <?= e((string) ($prog['hora'] ?? '')) ?> horas, <?= ($prog['modalidad'] ?? '') === 'virtual' ? 'modalidad virtual' : 'modalidad presencial' ?>, en <?= e((string) ($prog['lugar'] ?? '')) ?>.</div>
+          <div class="pos-ok"><strong>Examen definitivo programado:</strong> <?= e(Flujo::fechaLarga((string) ($prog['fecha'] ?? ''))) ?> a las <?= e((string) ($prog['hora'] ?? '')) ?> horas, <?= ($prog['modalidad'] ?? '') === 'virtual' ? 'modalidad virtual' : 'modalidad presencial' ?>, en <?= e((string) ($prog['lugar'] ?? '')) ?>.</div>
         <?php elseif (!$ev['propuestaEnviada']): ?>
           <p class="pos-nota">Elige una fecha a partir del <strong><?= e(Flujo::fechaLarga($fechaMinima)) ?></strong> (10 días hábiles). Te sugerimos dejar 15 días hábiles, es decir, del <strong><?= e(Flujo::fechaLarga($fechaSugerida)) ?></strong> en adelante, para que firmen con calma. Cada integrante necesita su correo: ahí recibe su enlace para firmar el visto bueno y, después, su invitación. Su firma electrónica UAEMéx debe estar vigente al menos un mes después del examen.</p>
         <?php endif; ?>
@@ -303,10 +303,10 @@ $firmas = $ev['firmas'];
     <summary>4. <?= e($momentos[4]['titulo']) ?> <small><?= $ev['hecho'][4] ? '· Concluido' : '' ?></small></summary>
     <div class="pos-momento-cuerpo" id="cierre">
       <?php if (!$ev['hecho'][3]): ?>
-        <p class="texto-secundario">Aquí verás el resultado de tu examen y lo que sigue para cerrar tu trámite.</p>
+        <p class="texto-secundario">Aquí verás el resultado de tu examen definitivo y lo que sigue para cerrar tu trámite.</p>
       <?php else: ?>
         <?php if (!$res): ?>
-          <p>Tu examen: <strong><?= e(Flujo::fechaLarga((string) ($prog['fecha'] ?? ''))) ?></strong> a las <strong><?= e((string) ($prog['hora'] ?? '')) ?> horas</strong>, en <?= e((string) ($prog['lugar'] ?? '')) ?>.</p>
+          <p>Tu examen definitivo: <strong><?= e(Flujo::fechaLarga((string) ($prog['fecha'] ?? ''))) ?></strong> a las <strong><?= e((string) ($prog['hora'] ?? '')) ?> horas</strong>, en <?= e((string) ($prog['lugar'] ?? '')) ?>.</p>
         <?php else: ?>
           <div class="pos-ok"><strong><?= e(Catalogo::resultados()[$res['resultado']] ?? '') ?></strong> el <?= e(Flujo::fechaLarga((string) ($res['fecha'] ?? ''))) ?>.</div>
         <?php endif; ?>

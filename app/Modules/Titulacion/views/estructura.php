@@ -48,10 +48,12 @@ $buscador = url('titulacion/estructura/personas');
     <small class="texto-secundario">Si eliges a otra persona, quien era encargado pasa a integrante del comité. Dejarlo vacío deja la comisión sin encargado.</small>
   </form>
 
+  <?php $carreraClave = $clave; $modoInfo = $modos[$clave]; $volver = 'estructura'; include __DIR__ . '/_modo_comite.php'; ?>
+
   <form class="formulario" method="post" action="<?= url('titulacion/estructura/integrantes') ?>" style="margin-top:14px">
     <input type="hidden" name="_csrf" value="<?= $csrf ?>"><input type="hidden" name="carrera" value="<?= e($clave) ?>">
     <div>
-      <strong>Integrantes del comité de revisores</strong>
+      <strong>Integrantes fijos del comité de revisores</strong> <span class="texto-secundario">(el grupo del sorteo automático; en modo manual no hace falta)</span>
       <?php
       $campo = 'integrantes[]'; $url = $buscador; $seleccion = array_values(array_filter($integrantes, static fn(array $p): bool => (int) $p['id'] > 0)); $id = 'int-' . $clave; $max = 0; $libre = false; $valor = 'id';
       $placeholder = 'Escribe el nombre o correo para sumar a alguien…'; $etiqueta = 'Integrantes del comité de ' . $c['nombre'];

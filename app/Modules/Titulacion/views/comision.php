@@ -17,6 +17,12 @@ $estados = ['en_comision' => 'Por enviar a revisión', 'en_evaluacion' => 'En re
   </div>
 </section>
 
+<?php foreach ($misCarreras as $carreraClave): $modoInfo = $modos[$carreraClave]; $volver = ''; ?>
+<details class="tarjeta" style="margin-bottom:12px"><summary><strong>Elección de revisores · <?= e($carreras[$carreraClave]['nombre'] ?? $carreraClave) ?></strong> <span class="texto-secundario">(<?= $modoInfo['modo'] === 'automatico' ? 'automática' : 'manual' ?>)</span></summary>
+  <?php include __DIR__ . '/_modo_comite.php'; ?>
+</details>
+<?php endforeach; ?>
+
 <?php if (!$rondas): ?><div class="ux-empty">No hay protocolos en tu comité por ahora.</div><?php endif; ?>
 <?php foreach ($rondas as $r): ?>
 <section class="tarjeta" style="margin-bottom:14px">

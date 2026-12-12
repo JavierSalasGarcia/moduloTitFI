@@ -103,10 +103,10 @@ final class Pestanas
             ['titulacion/revision', 'Protocolos por revisar'],
             ['titulacion/comision', 'Mi comité de revisión'],
         ]],
-        'tit-protocolos' => ['titulo' => 'Protocolos', 'descripcion' => 'Protocolos recibidos y su revisión, todos los que siguen en curso y los registrados.', 'pestanas' => [
+        'tit-protocolos' => ['titulo' => 'Protocolos', 'descripcion' => 'Protocolos recibidos y su revisión, todos los que siguen en curso y los registrados, y el seguimiento con semáforo de todos los trámites para detectar rezagos.', 'pestanas' => [
             ['titulacion/protocolos', 'Recibidos'],
             ['titulacion/protocolos/todos', 'En curso y registrados'],
-            ['titulacion/trazabilidad', 'Trazabilidad conjunta'],
+            ['titulacion/trazabilidad', 'Seguimiento y rezagos'],
         ]],
         'tit-validar' => ['titulo' => 'Validar trámites', 'descripcion' => 'Trámites de titulación por validar, expedientes para Servicios Escolares y accesos de egresados.', 'pestanas' => [
             ['titulacion/gestion', 'Trámites por validar'],
@@ -119,8 +119,9 @@ final class Pestanas
             ['titulacion/constancias/textos', 'Textos de constancias'],
         ]],
         // Obtención de grado (posgrado; grupo «Obtención de grado»). La configuración la protege la misma regla que la bandeja (personal de Posgrado).
-        'pos-validar' => ['titulo' => 'Validar trámites de grado', 'descripcion' => 'Valida documentos, coteja originales, programa exámenes de grado y ajusta la configuración del módulo.', 'pestanas' => [
+        'pos-validar' => ['titulo' => 'Validar trámites de grado', 'descripcion' => 'Valida documentos, coteja originales, programa exámenes definitivos, da seguimiento a los rezagados y ajusta la configuración del módulo.', 'pestanas' => [
             ['posgrado/gestion', 'Trámites por validar'],
+            ['posgrado/seguimiento', 'Seguimiento y rezagos', '', ['posgrado/gestion']],
             ['posgrado/configuracion', 'Configuración', '', ['posgrado/gestion']],
         ]],
         'tit-consultar' => ['titulo' => 'Consultar constancias y registros', 'pestanas' => [

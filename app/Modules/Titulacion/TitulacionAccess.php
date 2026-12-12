@@ -359,6 +359,36 @@ final class TitulacionAccess
         return array_values(array_unique($carreras));
     }
 
+    /**
+     * Carreras cuya trazabilidad conjunta puede ver la persona; null = todas. Quienes ven los protocolos de una carrera (Titulación,
+     * supervisión, responsable del comité, Coordinador de la carrera) ven su trazabilidad; quien solo revisa protocolos la ve de las
+     * carreras de sus comités, sin nombres.
+     * @return string[]|null
+     */
+    public static function carrerasTrazabilidad(): ?array
+    {
+        $c = self::carrerasProtocolos();
+        if ($c === null) {
+            return null;
+        }
+        foreach (self::pertenencias() as $m) {
+            $c[] = (string) $m['carrera'];
+        }
+        return array_values(array_unique($c));
+    }
+
+    public static function veTrazabilidad(): bool
+    {
+        $c = self::carrerasTrazabilidad();
+        return $c === null || $c !== [];
+    }
+
+    /** Doble ciego: quien solo revisa protocolos ve el avance de los trámites por folio, nunca el nombre del pasante, el título ni su asesoría. */
+    public static function veIdentidadTrazabilidad(): bool
+    {
+        return self::carrerasProtocolos() !== [];
+    }
+
     public static function veTodosProtocolos(): bool
     {
         $c = self::carrerasProtocolos();

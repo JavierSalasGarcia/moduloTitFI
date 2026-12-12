@@ -228,7 +228,7 @@ final class Flujo
         switch ($ev['actual']) {
             case 1:
                 if ($ev['faltanDatos']) {
-                    return $p('Captura tus datos', 'Empieza por tus datos y los de tu director (con su correo, para pedirle su firma en línea). Te faltan ' . count($ev['faltanDatos']) . ' campos.', 'tuyo', 'datos', 'Capturar mis datos');
+                    return $p('Captura tus datos', 'Empieza por tus datos, la fecha de tu examen previo y los datos de tu director (con su correo, para pedirle su firma en línea). Te faltan ' . count($ev['faltanDatos']) . ' campos.', 'tuyo', 'datos', 'Capturar mis datos');
                 }
                 if ($ev['devueltos']) {
                     $r = $reqs[$ev['devueltos'][0]];
@@ -263,7 +263,7 @@ final class Flujo
                 return $p('Lleva tus originales para el cotejo', 'Tus documentos están validados. Entrega en persona a Apoyo a Grado tus originales y copias, las fotografías, el resumen impreso y las tres USB.', 'tuyo', 'requisitos');
             case 2:
                 if ($ev['faltanSinodo']) {
-                    return $p('Propón tu sínodo y la fecha de tu examen', 'Captura a los cinco propietarios y los dos suplentes con su correo, la fecha y la hora. Elige una fecha con al menos ' . Catalogo::DIAS_MINIMOS . ' días hábiles de anticipación (te sugerimos ' . Catalogo::DIAS_SUGERIDOS . ').', 'tuyo', 'sinodo', 'Proponer sínodo y fecha');
+                    return $p('Propón tu sínodo y la fecha de tu examen definitivo', 'Captura a los cinco propietarios y los dos suplentes con su correo, la fecha y la hora. Elige una fecha con al menos ' . Catalogo::DIAS_MINIMOS . ' días hábiles de anticipación (te sugerimos ' . Catalogo::DIAS_SUGERIDOS . ').', 'tuyo', 'sinodo', 'Proponer sínodo y fecha');
                 }
                 if (!$ev['propuestaEnviada']) {
                     return $p('Envía tu propuesta a firma', 'Tu propuesta está completa. Al enviarla, tu director recibe la solicitud y cada integrante el visto bueno, con un enlace personal para firmar en línea.', 'tuyo', 'sinodo', 'Revisar y enviar mi propuesta');
@@ -274,7 +274,7 @@ final class Flujo
                     foreach ($firmas['visto_bueno']['firmas'] ?? [] as $x) {
                         $f = (int) $x['orden'] === $v['orden'] ? $x : $f;
                     }
-                    return $p($ev['avisosVigencia'][0] ?? 'Una firma UAEMéx debe renovarse', 'Pide a ' . $v['nombre'] . ' que renueve su firma electrónica en ' . \App\Modules\Perfil\FirmaUaemex::URL . ' y actualice la fecha desde su enlace. Mientras tanto no se puede programar tu examen.', 'espera', 'firmas-m2', null, $f ? (int) $f['id'] : null);
+                    return $p($ev['avisosVigencia'][0] ?? 'Una firma UAEMéx debe renovarse', 'Pide a ' . $v['nombre'] . ' que renueve su firma electrónica en ' . \App\Modules\Perfil\FirmaUaemex::URL . ' y actualice la fecha desde su enlace. Mientras tanto no se puede programar tu examen definitivo.', 'espera', 'firmas-m2', null, $f ? (int) $f['id'] : null);
                 }
                 if (!$ev['firmasM2']) {
                     $f = self::primeraPendiente($firmas, 'solicitud') ?? self::primeraPendiente($firmas, 'visto_bueno');
@@ -287,10 +287,10 @@ final class Flujo
                 if ($ev['externos'] && !$ev['externosAlta']) {
                     return $p('Apoyo a Grado verifica a tus sinodales externos', 'Revisan que estén dados de alta en Control Escolar. Si falta algún documento del profesor, te lo pedirán a ti y a tu director.', 'personal', 'sinodo');
                 }
-                return $p('Apoyo a Grado programa tu examen', 'Ya firmaron tu director y tu sínodo. Apoyo a Grado confirmará la fecha, la hora y el lugar.', 'personal', 'sinodo');
+                return $p('Apoyo a Grado programa tu examen definitivo', 'Ya firmaron tu director y tu sínodo. Apoyo a Grado confirmará la fecha, la hora y el lugar.', 'personal', 'sinodo');
             case 3:
                 if (!$ev['invitacionesListas']) {
-                    return $p('Apoyo a Grado prepara tus invitaciones', 'Tu examen ya está programado. Apoyo a Grado emitirá los oficios de invitación, el acuse y la notificación a tu director.', 'personal', 'invitaciones');
+                    return $p('Apoyo a Grado prepara tus invitaciones', 'Tu examen definitivo ya está programado. Apoyo a Grado emitirá los oficios de invitación, el acuse y la notificación a tu director.', 'personal', 'invitaciones');
                 }
                 if (!$ev['invitacionesFirmadas']) {
                     return $p('La Coordinación firma tus invitaciones', 'En cuanto la Coordinación de Estudios Avanzados firme los oficios, cada integrante de tu sínodo recibirá el suyo por correo para acusar de recibido en línea.', 'personal', 'invitaciones');
@@ -304,7 +304,7 @@ final class Flujo
             default:
                 $prog = $ev['hitos']['programacion']['datos'] ?? [];
                 if (!isset($ev['hitos']['resultado'])) {
-                    return $p('Presenta tu examen', 'Tu examen es el ' . self::fechaLarga((string) ($prog['fecha'] ?? '')) . ' a las ' . ($prog['hora'] ?? '') . ' horas, ' . (($prog['modalidad'] ?? '') === 'virtual' ? 'en modalidad virtual' : 'en ' . ($prog['lugar'] ?? 'el lugar indicado')) . '. ¡Mucho éxito!', 'tuyo', 'cierre');
+                    return $p('Presenta tu examen definitivo', 'Tu examen definitivo es el ' . self::fechaLarga((string) ($prog['fecha'] ?? '')) . ' a las ' . ($prog['hora'] ?? '') . ' horas, ' . (($prog['modalidad'] ?? '') === 'virtual' ? 'en modalidad virtual' : 'en ' . ($prog['lugar'] ?? 'el lugar indicado')) . '. ¡Mucho éxito!', 'tuyo', 'cierre');
                 }
                 if ($ev['aprobado'] && $ev['folioSicde'] === '') {
                     return $p('Registra tu grado en el SICDE', 'Tienes 48 horas después del examen para registrar tu grado electrónico en el portal de alumnos de Control Escolar. Después captura aquí el folio de seguimiento.', 'tuyo', 'cierre', 'Capturar mi folio');

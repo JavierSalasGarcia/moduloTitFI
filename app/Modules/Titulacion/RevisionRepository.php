@@ -10,17 +10,67 @@ final class RevisionRepository
 {
     // ---------------------------------------------------------------- comisiones
 
-    public static function miembros(string $carrera, bool $soloActivos = true): array
+    /** Integrantes de la comisión. Los invitados (profesores elegidos a mano para un protocolo) solo se incluyen si se piden. */
+    public static function miembros(string $carrera, bool $soloActivos = true, bool $conInvitados = false): array
     {
         return Database::todas(
-            'SELECT * FROM tit_comision_miembros WHERE carrera = ?' . ($soloActivos ? ' AND activo = 1' : '') . " ORDER BY rol = 'encargado' DESC, nombre",
+            'SELECT * FROM tit_comision_miembros WHERE carrera = ?' . ($soloActivos ? ' AND activo = 1' : '') . ($conInvitados ? '' : ' AND invitado = 0') . " ORDER BY rol = 'encargado' DESC, nombre",
             [$carrera]
         );
     }
 
     public static function todosLosMiembros(): array
     {
-        return Database::todas("SELECT * FROM tit_comision_miembros ORDER BY carrera, rol = 'encargado' DESC, nombre");
+        return Database::todas("SELECT * FROM tit_comision_miembros WHERE invitado = 0 ORDER BY carrera, rol = 'encargado' DESC, nombre");
+    }
+
+    // ------------------------------------------------- modo de elección de revisores
+
+    /** Modo configurado de la carrera ('manual' si nadie lo ha cambiado). */
+    public static function modoConfigurado(string $carrera): string
+    {
+        try {
+            return Database::valor('SELECT modo FROM tit_comision_modo WHERE carrera = ?', [$carrera]) === 'automatico' ? 'automatico' : 'manual';
+        } catch (\Throwable) {
+            return 'manual';   // aún sin la migración 090
+        }
+    }
+
+    /** Integrantes fijos que no son el responsable: el «grupo» entre el que se sortea. */
+    public static function hayGrupoFijo(string $carrera): bool
+    {
+        return (int) Database::valor("SELECT COUNT(*) FROM tit_comision_miembros WHERE carrera = ? AND activo = 1 AND invitado = 0 AND rol = 'miembro'", [$carrera]) > 0;
+    }
+
+    /** Modo que rige: automático solo si está configurado y hay un grupo fijo; en cualquier otro caso, manual. */
+    public static function modo(string $carrera): string
+    {
+        return self::modoConfigurado($carrera) === 'automatico' && self::hayGrupoFijo($carrera) ? 'automatico' : 'manual';
+    }
+
+    public static function fijarModo(string $carrera, string $modo, ?int $usuarioId): void
+    {
+        Database::ejecutar(
+            'INSERT INTO tit_comision_modo (carrera, modo, actualizado_por) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE modo = VALUES(modo), actualizado_por = VALUES(actualizado_por)',
+            [$carrera, $modo === 'automatico' ? 'automatico' : 'manual', $usuarioId]
+        );
+    }
+
+    /**
+     * Integrante de la comisión para esa persona: el que ya tiene o, si no, un invitado nuevo (queda fuera del sorteo y de la
+     * lista de Estructura, pero la reconoce por su correo para ver «Protocolos por revisar»).
+     */
+    public static function miembroParaPersona(string $carrera, string $nombre, string $email): int
+    {
+        $email = strtolower(trim($email));
+        $f = Database::una('SELECT id, activo FROM tit_comision_miembros WHERE carrera = ? AND email = ?', [$carrera, $email]);
+        if ($f) {
+            if (!(int) $f['activo']) {
+                Database::ejecutar('UPDATE tit_comision_miembros SET activo = 1, invitado = 1 WHERE id = ?', [(int) $f['id']]);   // reaparece solo como invitado
+            }
+            return (int) $f['id'];
+        }
+        return Database::ejecutar("INSERT INTO tit_comision_miembros (carrera, nombre, email, rol, invitado, creado_por) VALUES (?, ?, ?, 'miembro', 1, ?)", [$carrera, mb_substr($nombre, 0, 160), $email, \App\Core\Auth::id() ?: null]);
     }
 
     public static function miembro(int $id): ?array

@@ -88,7 +88,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
           <dt>Teléfono · correo</dt><dd><?= e($valor('telefono')) ?> · <?= e($valor('correo')) ?></dd>
           <dt>Ocupación</dt><dd><?= e($valor('ocupacion')) ?></dd>
           <dt>Modalidad</dt><dd><?= e(Catalogo::modalidades()[$i['modalidad'] ?? ''] ?? '—') ?></dd>
-          <dt>Examen previo</dt><dd><?= e($valor('fecha_previo')) ?></dd>
+          <dt>Examen previo (ya presentado)</dt><dd><?= e($valor('fecha_previo')) ?></dd>
           <dt>Director(a)</dt><dd><?= e($persona('director') ?: '—') ?></dd>
           <dt>Codirector(a) · Tutor(a)</dt><dd><?= e($persona('codirector') ?: '—') ?> · <?= e($persona('tutor') ?: '—') ?></dd>
           <dt>Art. 53 del REA</dt><dd><?= e($valor('art53')) ?></dd>
@@ -200,7 +200,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
         </div>
       <?php endif; ?>
 
-      <h3 class="pos-sub">Programación del examen</h3>
+      <h3 class="pos-sub">Programación del examen definitivo</h3>
       <?php if ($ev['hecho'][2]): ?>
         <div class="pos-ok"><?= e(Flujo::fechaLarga((string) $prog['fecha'])) ?>, <?= e((string) $prog['hora']) ?> horas, <?= e((string) $prog['modalidad']) ?>, en <?= e((string) $prog['lugar']) ?>.</div>
       <?php elseif ($abierto && $ev['hecho'][1]):
@@ -256,7 +256,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
 
   <?php /* ------------------------------------------------------------ Momento 4 */ ?>
   <details class="pos-momento <?= $actual >= 4 ? 'actual' : '' ?>" id="momento-4" <?= $actual >= 4 ? 'open' : '' ?>>
-    <summary>4. Examen y cierre <small><?= $ev['hecho'][4] ? '· Expediente integrado' : '' ?></small></summary>
+    <summary>4. Examen definitivo y cierre <small><?= $ev['hecho'][4] ? '· Expediente integrado' : '' ?></small></summary>
     <div class="pos-momento-cuerpo">
       <?php if (!$ev['hecho'][3]): ?>
         <p class="texto-secundario">Se habilita cuando el sínodo acusa de recibido sus invitaciones (o al cerrarlas con justificación).</p>
@@ -268,7 +268,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
           <form class="formulario" method="post" action="<?= url($gbase . '/resultado') ?>">
             <?= $csrf ?>
             <div class="pos-radios"><?php foreach (Catalogo::resultados() as $k => $v): ?><label><input type="radio" name="resultado" value="<?= e($k) ?>" required> <?= e($v) ?></label><?php endforeach; ?></div>
-            <div class="pos-campos"><label>Fecha del examen<input type="date" name="fecha" max="<?= e(date('Y-m-d')) ?>" value="<?= e(min(date('Y-m-d'), (string) ($prog['fecha'] ?? date('Y-m-d')))) ?>" required></label></div>
+            <div class="pos-campos"><label>Fecha del examen definitivo<input type="date" name="fecha" max="<?= e(date('Y-m-d')) ?>" value="<?= e(min(date('Y-m-d'), (string) ($prog['fecha'] ?? date('Y-m-d')))) ?>" required></label></div>
             <fieldset class="pos-fieldset"><legend>Sínodo definitivo (marca a los cinco que participaron)</legend>
               <?php foreach ($s['miembros'] ?? [] as $n => $m): ?>
                 <label class="pos-check" style="display:flex !important;margin:4px 0"><input type="checkbox" name="definitivo[]" value="<?= (int) $n ?>"<?= $chk($n < 5) ?>> <?= e((string) $m['nombre']) ?> <small class="texto-secundario">(<?= $n < 5 ? 'propietario' : 'suplente' ?>)</small></label>

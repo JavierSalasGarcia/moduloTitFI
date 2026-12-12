@@ -104,13 +104,16 @@ final class RevisionProtocolo
         TitulacionRepository::evento((int) $ronda['tramite_id'], $usuarioId ?? (int) $ronda['alumno_id'], 'revision', 'Tu protocolo está con el responsable del Comité de Revisión de Protocolos de ' . $nombreCarrera . ' (' . (int) $ronda['numero'] . 'ª vuelta).');
         $correccion = (int) $ronda['numero'] > 1;
         $propuesta = [];
-        try {
-            $propuesta = self::guardarPropuesta(RevisionRepository::ronda((int) $ronda['id']) ?? $ronda);
-        } catch (\Throwable $e) {
-            error_log('Titulación: no se pudo armar la propuesta de revisores: ' . $e->getMessage());
+        $manual = RevisionRepository::modo($carrera) === 'manual';
+        if (!$manual) {
+            try {
+                $propuesta = self::guardarPropuesta(RevisionRepository::ronda((int) $ronda['id']) ?? $ronda);
+            } catch (\Throwable $e) {
+                error_log('Titulación: no se pudo armar la propuesta de revisores: ' . $e->getMessage());
+            }
         }
         $dias = Calendario::diasRonda((int) $ronda['numero']);
-        $sugerencia = $propuesta ? ' El sistema ya sorteó una propuesta equitativa de ' . count($propuesta) . ' revisor(es); apruébala o edítala.' : '';
+        $sugerencia = $manual ? ' Elige tú a los profesores que lo revisarán con el buscador de personas.' : ($propuesta ? ' El sistema ya sorteó una propuesta equitativa de ' . count($propuesta) . ' revisor(es); apruébala o edítala.' : '');
         foreach (RevisionRepository::encargados($carrera) as $e) {
             Correo::enviar($e['email'], $e['nombre'], ($correccion ? 'Protocolo corregido · ' : 'Protocolo para revisión · ') . $ronda['folio'],
                 $correccion
@@ -422,6 +425,9 @@ final class RevisionProtocolo
     /** Sortea y deja guardada la propuesta que el responsable aprueba o edita. @return int[] */
     public static function guardarPropuesta(array $ronda): array
     {
+        if (RevisionRepository::modo((string) $ronda['carrera']) === 'manual') {
+            return [];   // en modo manual el responsable elige a los revisores; no hay sorteo
+        }
         $ids = self::proponer($ronda);
         RevisionRepository::actualizarRonda((int) $ronda['id'], ['propuesta_miembros' => json_encode($ids), 'propuesta_en' => date('Y-m-d H:i:s')]);
         return $ids;

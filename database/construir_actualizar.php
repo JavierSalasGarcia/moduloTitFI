@@ -76,6 +76,7 @@ $fuentes = [
     'migrations/087_oficios_destinos_correo_alumnos.sql',
     'migrations/088_oficios_ccp.sql',
     'migrations/089_firmas_autografas.sql',
+    'migrations/090_titulacion_comite_modo.sql',
     'migrations/091_oficios_areas.sql',
     'migrations/092_nombre_licenciatura_ises.sql',
     'migrations/093_espacios_tipos.sql',

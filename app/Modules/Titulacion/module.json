@@ -7,7 +7,8 @@
     {"ruta": "titulacion/constancias", "descripcion": "Tus constancias de participación en titulación (asesoría, revisión, sínodo) para descargar.", "palabras": "constancia sinodal asesor revisor jurado descargar"},
     {"ruta": "titulacion/pendientes", "descripcion": "Lo que te toca hacer en titulación: revisiones, firmas y acuses.", "palabras": "pendientes titulación revisar firmar"},
     {"ruta": "titulacion/revision", "descripcion": "Protocolos de titulación asignados a ti para revisión.", "palabras": "protocolo revisar revisión dictamen"},
-    {"ruta": "titulacion/firmas", "descripcion": "Documentos de titulación que esperan tu firma.", "palabras": "firma oficio titulación firmar"}
+    {"ruta": "titulacion/firmas", "descripcion": "Documentos de titulación que esperan tu firma.", "palabras": "firma oficio titulación firmar"},
+    {"ruta": "titulacion/trazabilidad", "descripcion": "Tablero con semáforos de todos los trámites de titulación: quién se atoró y quién tiene cada asunto.", "palabras": "trazabilidad seguimiento semáforo atorado titulación protocolo revisión pasantes egresados"}
   ],
   "pendientes": "App\\Modules\\Titulacion\\PanelController::pendientesDeSesion",
   "por_firmar": "App\\Modules\\Titulacion\\PanelController::porFirmar",
@@ -181,6 +182,16 @@
       ],
       "orden": 32,
       "condicion": "App\\Modules\\Titulacion\\TitulacionAccess::veTodosProtocolos"
+    },
+    {
+      "seccion": "TITULACIÓN",
+      "titulo": "Seguimiento y rezagos",
+      "ruta": "titulacion/trazabilidad",
+      "descripcion": "Todos los trámites de licenciatura con semáforo: dónde va cada uno, quién se atoró y quién tiene el asunto.",
+      "grupo": "Seguimiento de protocolos",
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
+      "orden": 31,
+      "condicion": "App\\Modules\\Titulacion\\TitulacionAccess::veTrazabilidad"
     },
     {
       "seccion": "TITULACIÓN",
@@ -526,6 +537,10 @@
       "App\\Modules\\Titulacion\\ProtocolosController",
       "recordatorio"
     ],
+    "GET /titulacion/trazabilidad": ["App\\Modules\\Titulacion\\TrazabilidadController", "index"],
+    "GET /titulacion/comision/personas": ["App\\Modules\\Titulacion\\ComisionController", "personas"],
+    "POST /titulacion/comision/modo": ["App\\Modules\\Titulacion\\ComisionController", "modo"],
+    "POST /titulacion/comision/{id}/asignar-manual": ["App\\Modules\\Titulacion\\ComisionController", "asignarManual"],
     "GET /titulacion/asesorados": ["App\\Modules\\Titulacion\\AsesoradosController", "index"],
     "GET /titulacion/comision": [
       "App\\Modules\\Titulacion\\ComisionController",
