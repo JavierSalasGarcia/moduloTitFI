@@ -76,8 +76,8 @@ final class InterfaceUi
         'asuntos' => ['Gestión y seguimiento', '', 'Avances, archivos y cierre de los casos de la Subdirección.', 'Seguimiento de casos'],
         'justificantes' => ['Gestión y seguimiento', '', 'Justificantes de faltas de alumnos.'],
         'concesiones' => ['Gestión y seguimiento', '', 'Accesos especiales por persona, con vigencia.'],
-        'oficios' => ['Gestión y seguimiento', 'Oficios', 'Oficios que has enviado o que se enviaron a tu área.'],
-        'oficios/subdireccion' => ['Gestión y seguimiento', 'Oficios', 'Redacción y firma de oficios de la Subdirección.'],
+        'oficios' => ['-', '', ''],
+        'oficios/subdireccion' => ['Gestión y seguimiento', '', 'Redacta, numera y firma los oficios de tu área: Subdirección, Coordinaciones y Departamentos.', 'Emitir oficio'],
     ];
 
     /** Icono de entradas que se pintan sueltas (grupo «Inicio»). */

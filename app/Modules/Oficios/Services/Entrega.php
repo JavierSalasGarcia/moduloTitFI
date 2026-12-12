@@ -36,9 +36,10 @@ final class Entrega
         }
 
         $enlace = $url . '/eventos/oficios';
-        $asunto = 'Oficio ' . $o['numero_texto'] . ' de la Subdirección Académica';
+        $area = Areas::de((string) ($o['serie'] ?? ''))['nombre'] ?? 'Subdirección Académica';
+        $asunto = 'Oficio ' . $o['numero_texto'] . ' de la ' . $area;
         $reenvio = Database::valor("SELECT COUNT(*) FROM ofs_historial WHERE oficio_id = ? AND accion = 'reabierto'", [$id]) > 0;
-        $texto = 'La Subdirección Académica de la Facultad de Ingeniería le envía el oficio ' . $o['numero_texto'] . ".\nAsunto: " . $o['asunto']
+        $texto = 'La ' . $area . ' de la Facultad de Ingeniería le envía el oficio ' . $o['numero_texto'] . ".\nAsunto: " . $o['asunto']
             . ($pdf !== null ? "\n\nSe adjunta el PDF firmado." : '')
             . ($reenvio ? "\n\nEste oficio sustituye a la versión que se le envió antes; la anterior queda sin efecto." : '')
             . "\n\nTambién puede verlo y descargarlo en https://fingenieria.mx (si aún no tiene cuenta, regístrese con este mismo correo: " . $correo . ") en el menú «Avisos y eventos → Oficios».";
@@ -52,7 +53,7 @@ final class Entrega
 
         $ok = self::correo([$correo], $copias, $asunto, $nombre, $texto, $enlace, $verif, $adjuntos, (string) $o['numero_texto']);
         if ($ok) {
-            OficiosSub::anotar($id, 'correo', 'Enviado por correo al destinatario' . ($pdf !== null ? ' con el PDF adjunto' : '') . ($copias ? ' y con copia a ' . count($copias) . ' persona(s) de la Subdirección.' : '.'));
+            OficiosSub::anotar($id, 'correo', 'Enviado por correo al destinatario' . ($pdf !== null ? ' con el PDF adjunto' : '') . ($copias ? ' y con copia a ' . count($copias) . ' persona(s) del área.' : '.'));
         } else {
             OficiosSub::anotar($id, 'correo_fallo', 'No se pudo enviar el correo: hacerle llegar el oficio por otro medio.');
             self::aviso($copias, $o, 'Oficio ' . $o['numero_texto'] . ': NO se pudo enviar el correo', 'El oficio ' . $o['numero_texto'] . ' (' . $o['asunto'] . ') se firmó, pero el correo a ' . $nombre . ' no pudo enviarse. Se adjunta el PDF firmado para hacérselo llegar por otro medio.', $adjuntos);
@@ -60,10 +61,10 @@ final class Entrega
         return $ok ? 'enviado' : 'fallo';
     }
 
-    /** Titular de la Subdirección, quien redactó y quien firmó (sin repetir ni incluir al destinatario). @return string[] */
+    /** Titular del área, quien redactó y quien firmó (sin repetir ni incluir al destinatario). @return string[] */
     private static function copias(array $o, string $destinatario): array
     {
-        $titular = \App\Modules\Titulacion\Services\Autoridades::subdirector();
+        $titular = Areas::de((string) ($o['serie'] ?? ''))['firmante'] ?? null;
         $lista = [strtolower((string) ($titular['email'] ?? ''))];
         foreach ([(int) ($o['creado_por'] ?? 0), (int) Auth::id()] as $uid) {
             $lista[] = $uid > 0 ? strtolower((string) Database::valor('SELECT email FROM usuarios WHERE id = ?', [$uid])) : '';
@@ -97,7 +98,7 @@ final class Entrega
         if (!$para) {
             return;
         }
-        self::correo($para, [], $asunto, 'Subdirección Académica', $texto, rtrim((string) App::config('app.url_publica', ''), '/') . '/oficios/subdireccion/' . (int) $o['id'], OficiosSub::urlVerificacion((string) $o['codigo']), $adjuntos, (string) $o['numero_texto']);
+        self::correo($para, [], $asunto, (string) (Areas::de((string) ($o['serie'] ?? ''))['nombre'] ?? 'Subdirección Académica'), $texto, rtrim((string) App::config('app.url_publica', ''), '/') . '/oficios/subdireccion/' . (int) $o['id'], OficiosSub::urlVerificacion((string) $o['codigo']), $adjuntos, (string) $o['numero_texto']);
     }
 
     private static function correo(array $para, array $cc, string $asunto, string $nombre, string $texto, string $enlace, string $verif, array $adjuntos, string $numero): bool

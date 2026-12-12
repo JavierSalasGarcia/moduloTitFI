@@ -3,7 +3,7 @@
 use App\Core\Auth;
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
 ?>
-<p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion')) ?>">← Oficios de la Subdirección</a></p>
+<p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion')) ?>">← Oficios</a></p>
 <section class="card">
   <h2 style="margin:0 0 6px;font-size:18px">RFC del titular de la Subdirección</h2>
   <p class="texto-suave" style="margin:0 0 10px">Sirve para comprobar que la e.firma con la que se firma es la del titular. Se guarda cifrado y <strong>no se vuelve a mostrar</strong>, ni en pantalla ni en los PDF.</p>

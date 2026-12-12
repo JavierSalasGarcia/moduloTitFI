@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-12 02:06)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-12 09:29)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (74 fuentes, en orden).
+-- a partir de las migraciones (75 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -3971,4 +3971,18 @@ CREATE TABLE IF NOT EXISTS firma_trazos (
 
 INSERT IGNORE INTO ajustes (clave, valor, descripcion) VALUES
   ('firma_electronica_autorizada', '0', 'Firma electrónica (e.firma del SAT en Oficios y PAdES en Firmas): 1 la habilita, 0 la muestra deshabilitada. Mientras no esté autorizada solo se firma con garabato.');
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/091_oficios_areas.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Oficios por área (docs/OFICIOS.md): cada oficio lleva la plantilla con que se redactó y los datos de esa plantilla (p. ej. el justificante
+-- de faltas: periodo, motivo y lista de alumnos). La columna `serie` (ya existente) identifica al área que emite y su numeración.
+-- Solo estructura. Repetible.
+
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE ofs_oficios ADD COLUMN plantilla VARCHAR(30) CHARACTER SET ascii NOT NULL DEFAULT ''libre'' AFTER serie', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ofs_oficios' AND COLUMN_NAME = 'plantilla');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE ofs_oficios ADD COLUMN datos MEDIUMTEXT NULL AFTER plantilla', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ofs_oficios' AND COLUMN_NAME = 'datos');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 

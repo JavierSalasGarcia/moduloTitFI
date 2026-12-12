@@ -1,5 +1,5 @@
 <?php
-/** @var ?array $o @var array{nombre:string,cargo:string,correo:string} $dest @var array $copias */
+/** @var ?array $o @var array{nombre:string,cargo:string,correo:string} $dest @var array $copias @var array $areas */
 use App\Core\Auth;
 $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion';
 ?>
@@ -31,6 +31,12 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
       data-url-personas="<?= e(url('oficios/subdireccion/personas')) ?>" data-url-sugerencia="<?= e(url('oficios/subdireccion/destinatarios/sugerencia/')) ?>">
   <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
   <input type="hidden" name="cuerpo_html" id="cuerpo_html">
+  <?php if (!$o && count($areas) > 1): ?>
+    <div style="margin-bottom:14px"><label for="area">Área que emite el oficio</label>
+      <select id="area" name="serie" required><?php foreach ($areas as $k => $a): ?><option value="<?= e($k) ?>"><?= e($a['nombre']) ?></option><?php endforeach; ?></select>
+      <p class="texto-suave" style="margin:4px 0 0;font-size:13px">Define el número del oficio y quién lo firma.</p></div>
+  <?php elseif (!$o): ?><input type="hidden" name="serie" value="<?= e((string) array_key_first($areas)) ?>">
+  <?php endif; ?>
   <?php if ($o && $o['observacion']): ?><p class="texto-suave" style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:10px 12px"><strong>El titular lo devolvió:</strong> <?= e($o['observacion']) ?></p><?php endif; ?>
 
   <fieldset class="dest-bloque" style="margin-bottom:14px">

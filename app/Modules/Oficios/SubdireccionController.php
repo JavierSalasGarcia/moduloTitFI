@@ -9,6 +9,7 @@ use App\Core\Audit;
 use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\Database;
+use App\Modules\Oficios\Services\Areas;
 use App\Modules\Oficios\Services\Cms;
 use App\Modules\Oficios\Services\Destinatarios;
 use App\Modules\Oficios\Services\Entrega;
@@ -38,21 +39,26 @@ final class SubdireccionController extends Controller
         }
     }
 
-    private function titular(): void
+    /** Solo quien firma los oficios de esa área (o, sin oficio, de alguna área). */
+    private function titular(?array $o = null): void
     {
-        if (!OficiosAccess::puedeFirmar()) {
+        if (!($o !== null ? OficiosAccess::puedeFirmarOficio($o) : OficiosAccess::puedeFirmar())) {
             Audit::record('oficios_sub_firma', 'denegado');
             http_response_code(404);
             exit('No disponible.');
         }
     }
 
-    private function oficio(string $id): array
+    /** El oficio, solo si la persona puede redactar en su área; con $firma, solo si es quien lo firma. */
+    private function oficio(string $id, bool $firma = false): array
     {
         $o = ctype_digit($id) ? OficiosSub::obtener((int) $id) : null;
-        if (!$o) {
+        if (!$o || !OficiosAccess::puedeRedactarOficio($o)) {
             http_response_code(404);
             exit('Oficio no encontrado.');
+        }
+        if ($firma) {
+            $this->titular($o);
         }
         return $o;
     }
@@ -84,14 +90,20 @@ final class SubdireccionController extends Controller
         header('Cache-Control: no-store, private');
         $estado = (string) ($_GET['estado'] ?? '');
         $q = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 100);
-        $this->vista('sub_lista', ['titulo' => 'Oficios de la Subdirección', 'filas' => OficiosSub::lista($estado, $q), 'estado' => $estado, 'q' => $q,
-            'puedeFirmar' => OficiosAccess::puedeFirmar(), 'siguiente' => \App\Modules\Titulacion\Services\NumeroOficio::siguiente(OficiosSub::SERIE)]);
+        $areas = Areas::disponibles();
+        $serie = (string) ($_GET['area'] ?? '');
+        $siguientes = [];
+        foreach ($areas as $k => $a) {
+            $siguientes[$k] = Areas::siguiente($k);
+        }
+        $this->vista('sub_lista', ['titulo' => 'Oficios', 'filas' => OficiosSub::lista($estado, $q, $serie), 'estado' => $estado, 'q' => $q, 'areas' => $areas, 'serie' => isset($areas[$serie]) ? $serie : '',
+            'puedeFirmar' => OficiosAccess::puedeFirmar(), 'siguientes' => $siguientes]);
     }
 
     public function nuevo(): void
     {
         $this->redactar();
-        $this->vista('sub_form', ['titulo' => 'Nuevo oficio', 'o' => null, 'dest' => ['nombre' => '', 'cargo' => '', 'correo' => ''], 'copias' => []]);
+        $this->vista('sub_form', ['titulo' => 'Emitir oficio', 'o' => null, 'dest' => ['nombre' => '', 'cargo' => '', 'correo' => ''], 'copias' => [], 'areas' => Areas::disponibles()]);
     }
 
     /** El destinatario único del formulario: nombre, cargo y correo. */
@@ -104,7 +116,11 @@ final class SubdireccionController extends Controller
     {
         $this->redactar();
         try {
-            $id = OficiosSub::guardar(null, $this->post('asunto'), (string) ($_POST['cuerpo_html'] ?? ''), $this->destinatarioPost(), (array) ($_POST['ccp'] ?? []));
+            $serie = $this->post('serie') !== '' ? $this->post('serie') : Areas::SUBDIRECCION;
+            if (!Areas::puedeRedactarEn($serie)) {
+                throw new RuntimeException('Elige el área que emite el oficio.');
+            }
+            $id = OficiosSub::guardar(null, $this->post('asunto'), (string) ($_POST['cuerpo_html'] ?? ''), $this->destinatarioPost(), (array) ($_POST['ccp'] ?? []), $serie);
         } catch (RuntimeException $e) {
             flash('error', $e->getMessage());
             redirigir('oficios/subdireccion/nuevo');
@@ -123,7 +139,7 @@ final class SubdireccionController extends Controller
             redirigir('oficios/subdireccion/' . $o['id']);
         }
         $this->vista('sub_form', ['titulo' => 'Editar oficio', 'o' => $o, 'dest' => Destinatarios::paraFormulario($o['dest'][0] ?? []),
-            'copias' => Destinatarios::copias($o['ccp'] ?? null)]);
+            'copias' => Destinatarios::copias($o['ccp'] ?? null), 'areas' => Areas::disponibles()]);
     }
 
     public function actualizar(string $id): void
@@ -139,7 +155,7 @@ final class SubdireccionController extends Controller
         Audit::record('oficios_sub', 'correcto', 'Edita oficio #' . $o['id']);
         $ahora = OficiosSub::obtener((int) $o['id']);
         flash('exito', 'Cambios guardados.');
-        redirigir('oficios/subdireccion/' . $o['id'] . ($ahora && $ahora['estado'] === 'en_firma' && OficiosAccess::puedeFirmar() ? '/firmar' : ''));
+        redirigir('oficios/subdireccion/' . $o['id'] . ($ahora && $ahora['estado'] === 'en_firma' && OficiosAccess::puedeFirmarOficio($ahora) ? '/firmar' : ''));
     }
 
     public function ver(string $id): void
@@ -149,7 +165,7 @@ final class SubdireccionController extends Controller
         $o = $this->oficio($id);
         $this->vista('sub_ver', ['titulo' => $o['numero_texto'] ?: 'Oficio (borrador)', 'o' => $o, 'historial' => OficiosSub::historial((int) $o['id']),
             'adjuntos' => Database::todas('SELECT id, nombre, bytes FROM ofs_adjuntos WHERE oficio_id = ? ORDER BY id', [(int) $o['id']]),
-            'puedeFirmar' => OficiosAccess::puedeFirmar()]);
+            'puedeFirmar' => OficiosAccess::puedeFirmarOficio($o), 'area' => Areas::de((string) $o['serie'])]);
     }
 
     /** PDF: el firmado si ya se firmó; si no, la vista previa. */
@@ -267,6 +283,10 @@ final class SubdireccionController extends Controller
         $fallas = 0;
         foreach (array_slice($ids, 0, 500) as $id) {
             try {
+                $de = OficiosSub::obtener($id);
+                if (!$de || !OficiosAccess::puedeRedactarOficio($de)) {
+                    throw new RuntimeException('Sin permiso.');
+                }
                 OficiosSub::enviarAFirma($id);
                 $ok++;
             } catch (RuntimeException) {
@@ -280,8 +300,7 @@ final class SubdireccionController extends Controller
 
     public function devolver(string $id): void
     {
-        $this->titular();
-        $o = $this->oficio($id);
+        $o = $this->oficio($id, true);
         $nota = trim($this->post('observacion'));
         if (mb_strlen($nota) < 5) {
             flash('error', 'Escribe qué se debe corregir.');
@@ -300,8 +319,7 @@ final class SubdireccionController extends Controller
     /** El titular reabre un oficio firmado para corregirlo y volver a firmarlo (mismo número). */
     public function reabrir(string $id): void
     {
-        $this->titular();
-        $o = $this->oficio($id);
+        $o = $this->oficio($id, true);
         try {
             OficiosSub::reabrir((int) $o['id'], $this->post('motivo') ?: 'Reabierto para corregir');
             Audit::record('oficios_sub', 'correcto', 'Reabre oficio #' . $o['id'] . ' · ' . $o['numero_texto']);
@@ -331,15 +349,14 @@ final class SubdireccionController extends Controller
 
     public function firmar(string $id): void
     {
-        $this->titular();
         header('Cache-Control: no-store, private');
-        $o = $this->oficio($id);
+        $o = $this->oficio($id, true);
         if ($o['estado'] !== 'en_firma') {
             flash('error', 'Este oficio no está esperando tu firma.');
             redirigir('oficios/subdireccion/' . $o['id']);
         }
         $this->vista('sub_firmar', ['titulo' => 'Firmar ' . $o['numero_texto'], 'o' => $o, 'rfcRegistrado' => OficiosSub::rfcTitular() !== '',
-            'certificadosSat' => count(OficiosSub::certificadosPem()), 'selloListo' => Sello::existe(), 'gsListo' => Rasterizador::ejecutable() !== null]);
+            'certificadosSat' => count(OficiosSub::certificadosPem()), 'selloListo' => $o['serie'] !== Areas::SUBDIRECCION || Sello::existe(), 'gsListo' => Rasterizador::ejecutable() !== null]);
     }
 
     /** Cola de oficios por firmar: se eligen todos o algunos y se firman con una sola apertura de la e.firma. */
@@ -347,17 +364,17 @@ final class SubdireccionController extends Controller
     {
         $this->titular();
         header('Cache-Control: no-store, private');
-        $this->vista('sub_firmar_lote', ['titulo' => 'Firmar oficios en lote', 'cola' => OficiosSub::enFirma(), 'rfcRegistrado' => OficiosSub::rfcTitular() !== '',
-            'certificadosSat' => count(OficiosSub::certificadosPem()), 'selloListo' => Sello::existe(), 'gsListo' => Rasterizador::ejecutable() !== null]);
+        $cola = OficiosSub::enFirma();
+        $this->vista('sub_firmar_lote', ['titulo' => 'Firmar oficios en lote', 'cola' => $cola, 'rfcRegistrado' => OficiosSub::rfcTitular() !== '',
+            'certificadosSat' => count(OficiosSub::certificadosPem()), 'selloListo' => !in_array(Areas::SUBDIRECCION, array_column($cola, 'serie'), true) || Sello::existe(), 'gsListo' => Rasterizador::ejecutable() !== null]);
     }
 
     /** Recibe SOLO el certificado público (.cer) y devuelve el PDF preparado para que el navegador lo firme. */
     public function firmaPreparar(string $id): void
     {
-        $this->titular();
-        $o = $this->oficio($id);
-        if (!\App\Core\FirmaElectronica::autorizada()) {
-            $this->json(['ok' => false, 'error' => 'La firma electrónica aún no está autorizada. Firma con tu garabato.'], 403);
+        $o = $this->oficio($id, true);
+        if (!\App\Core\FirmaElectronica::autorizada() || $o['serie'] !== Areas::SUBDIRECCION) {
+            $this->json(['ok' => false, 'error' => $o['serie'] !== Areas::SUBDIRECCION ? 'La e.firma del SAT solo está habilitada para la Subdirección Académica. Firma con tu garabato.' : 'La firma electrónica aún no está autorizada. Firma con tu garabato.'], 403);
         }
         // En lote (hasta cientos de oficios con una sola e.firma) el límite es mayor; sigue acotado por hora.
         $lote = ($_POST['lote'] ?? '') === '1';
@@ -381,7 +398,7 @@ final class SubdireccionController extends Controller
                 'Verifique la firma con el código QR de esta hoja',
             ];
             $pdf = OficiosSub::pdf($o, false, $sello);
-            $firmante = OficiosSub::firmante();
+            $firmante = OficiosSub::firmante((string) $o['serie']);
             $p = Pades::preparar($pdf, $firmante['nombre'], 'Firma del oficio ' . $o['numero_texto'], $ahora);
             $ruta = 'prep-' . (int) $o['id'] . '-' . bin2hex(random_bytes(6)) . '.pdf';
             file_put_contents(self::carpeta() . '/' . $ruta, $p['pdf']);
@@ -400,10 +417,9 @@ final class SubdireccionController extends Controller
     /** Recibe la firma (CMS en hexadecimal), la verifica contra el PDF que se preparó y guarda el oficio firmado. */
     public function firmaGuardar(string $id): void
     {
-        $this->titular();
-        $o = $this->oficio($id);
-        if (!\App\Core\FirmaElectronica::autorizada()) {
-            $this->json(['ok' => false, 'error' => 'La firma electrónica aún no está autorizada. Firma con tu garabato.'], 403);
+        $o = $this->oficio($id, true);
+        if (!\App\Core\FirmaElectronica::autorizada() || $o['serie'] !== Areas::SUBDIRECCION) {
+            $this->json(['ok' => false, 'error' => 'La firma electrónica no está habilitada para este oficio. Firma con tu garabato.'], 403);
         }
         try {
             if ($o['estado'] !== 'en_firma' || !$o['pdf_preparado']) {
@@ -451,8 +467,7 @@ final class SubdireccionController extends Controller
     /** Crea el enlace de un solo uso para dibujar la firma en el celular y devuelve su QR. */
     public function trazoEnlace(string $id): void
     {
-        $this->titular();
-        $o = $this->oficio($id);
+        $o = $this->oficio($id, true);
         if (AccessControl::limited('ofs_trazo_enlace:' . (int) Auth::id(), 20, 600)) {
             $this->json(['ok' => false, 'error' => 'Demasiados intentos. Espera unos minutos.'], 429);
         }
@@ -467,8 +482,7 @@ final class SubdireccionController extends Controller
     /** ¿Ya llegó el trazo del celular? Devuelve la imagen (solo a quien la pidió) para que el titular la confirme. */
     public function trazoEstado(string $id): void
     {
-        $this->titular();
-        $o = $this->oficio($id);
+        $o = $this->oficio($id, true);
         $png = Trazos::ver((int) ($_GET['t'] ?? 0), (int) $o['id'], (int) Auth::id());
         $this->json(['ok' => true, 'recibido' => $png !== null, 'png' => $png !== null ? 'data:image/png;base64,' . base64_encode($png) : null]);
     }
@@ -476,8 +490,7 @@ final class SubdireccionController extends Controller
     /** Estampa firma + sello + trama, guarda el PDF quemado y deja el oficio firmado. */
     public function firmaAutografa(string $id): void
     {
-        $this->titular();
-        $o = $this->oficio($id);
+        $o = $this->oficio($id, true);
         $lote = ($_POST['lote'] ?? '') === '1';
         if ($lote ? AccessControl::limited('ofs_firma_auto_lote:' . (int) Auth::id(), 600, 3600) : AccessControl::limited('ofs_firma_auto:' . (int) Auth::id(), 15, 300)) {
             $this->json(['ok' => false, 'error' => 'Demasiados intentos. Espera unos minutos.'], 429);
@@ -487,7 +500,7 @@ final class SubdireccionController extends Controller
             if ($o['estado'] !== 'en_firma') {
                 throw new RuntimeException('Este oficio no está esperando tu firma.');
             }
-            if (!Sello::existe() || Sello::cargar() === null) {
+            if ($o['serie'] === Areas::SUBDIRECCION && (!Sello::existe() || Sello::cargar() === null)) {
                 throw new RuntimeException('Falta cargar el sello de la Subdirección en Configuración.');
             }
             $trazoId = ctype_digit($this->post('trazo_id')) && $this->post('trazo_id') !== '' ? (int) $this->post('trazo_id') : 0;
@@ -686,7 +699,7 @@ final class SubdireccionController extends Controller
         if ($o === null) {
             http_response_code(404);
         }
-        $this->vista('sub_verificar', ['titulo' => 'Verificación de oficios', 'o' => $o, 'codigo' => $codigo, 'comprobacion' => $comprobacion, 'firmante' => $o ? OficiosSub::firmante() : null],
+        $this->vista('sub_verificar', ['titulo' => 'Verificación de oficios', 'o' => $o, 'codigo' => $codigo, 'comprobacion' => $comprobacion, 'firmante' => $o ? OficiosSub::firmante((string) $o['serie']) : null],
             Auth::usuario() ? 'app' : 'publico');
     }
 

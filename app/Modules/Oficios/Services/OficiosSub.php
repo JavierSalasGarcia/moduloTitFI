@@ -16,8 +16,9 @@ use App\Modules\Titulacion\Services\Verificacion;
 use RuntimeException;
 
 /**
- * Oficios de la Subdirección Académica (tablas ofs_*): borrador → en firma → firmado. El número sale del contador único de la
- * Subdirección al enviarlo a firma; el titular firma con su e.firma del SAT en el navegador (la llave nunca llega aquí).
+ * Oficios de las áreas (tablas ofs_*; Subdirección Académica, Coordinaciones, Departamentos): borrador → en firma → firmado. El número sale del
+ * contador de la serie del área (columna `serie`) al enviarlo a firma; el titular firma con firma autógrafa o, solo en la Subdirección, con su e.firma
+ * del SAT en el navegador (la llave nunca llega aquí).
  */
 final class OficiosSub
 {
@@ -47,10 +48,15 @@ final class OficiosSub
 
     // ------------------------------------------------------------------ lectura
 
-    public static function lista(string $estado = '', string $q = ''): array
+    public static function lista(string $estado = '', string $q = '', string $serie = ''): array
     {
-        $donde = ['1 = 1'];
-        $p = [];
+        $propias = array_keys(Areas::disponibles());
+        if (!$propias) {
+            return [];
+        }
+        $series = $serie !== '' && in_array($serie, $propias, true) ? [$serie] : $propias;
+        $donde = ['o.serie IN (' . implode(',', array_fill(0, count($series), '?')) . ')'];
+        $p = $series;
         if (isset(self::ESTADOS[$estado])) {
             $donde[] = 'o.estado = ?';
             $p[] = $estado;
@@ -61,7 +67,7 @@ final class OficiosSub
             array_push($p, $like, $like, $like);
         }
         return Database::todas(
-            'SELECT o.id, o.estado, o.numero_texto, o.fecha, o.asunto, o.destinatarios, o.firmado_en, o.actualizado_en, u.nombre AS autor
+            'SELECT o.id, o.estado, o.serie, o.plantilla, o.numero_texto, o.fecha, o.asunto, o.destinatarios, o.firmado_en, o.actualizado_en, u.nombre AS autor
                FROM ofs_oficios o JOIN usuarios u ON u.id = o.creado_por
               WHERE ' . implode(' AND ', $donde) . ' ORDER BY o.actualizado_en DESC, o.id DESC LIMIT 300',
             $p
@@ -95,7 +101,11 @@ final class OficiosSub
     /** Oficios que esperan la firma del titular (proveedor `por_firmar`). */
     public static function enFirma(): array
     {
-        return Database::todas("SELECT id, numero_texto, asunto, destinatarios, enviado_en FROM ofs_oficios WHERE estado = 'en_firma' ORDER BY numero, id");
+        $mias = Areas::queFirma();
+        if (!$mias) {
+            return [];
+        }
+        return Database::todas("SELECT id, serie, numero_texto, asunto, destinatarios, enviado_en FROM ofs_oficios WHERE estado = 'en_firma' AND serie IN (" . implode(',', array_fill(0, count($mias), '?')) . ') ORDER BY serie, numero, id', $mias);
     }
 
     // ------------------------------------------------------------------ captura
@@ -113,7 +123,7 @@ final class OficiosSub
      * @param array<int,array> $copias c.c.p. posteadas (nombre y cargo)
      * @return int id del oficio
      */
-    public static function guardar(?int $id, string $asunto, string $cuerpoHtml, array $destinatario, array $copias = []): int
+    public static function guardar(?int $id, string $asunto, string $cuerpoHtml, array $destinatario, array $copias = [], string $serie = Areas::SUBDIRECCION, string $plantilla = 'libre', ?array $datos = null): int
     {
         $asunto = mb_substr(trim(preg_replace('/\s+/u', ' ', $asunto) ?? ''), 0, 250);
         if ($asunto === '') {
@@ -127,17 +137,19 @@ final class OficiosSub
         $dest = [Destinatarios::desdeFormulario((string) ($destinatario['nombre'] ?? ''), (string) ($destinatario['cargo'] ?? ''), (string) ($destinatario['correo'] ?? ''))];
         $json = json_encode($dest, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         if ($id === null) {
-            $id = Database::ejecutar('INSERT INTO ofs_oficios (asunto, destinatarios, cuerpo_html, ccp, creado_por) VALUES (?, ?, ?, ?, ?)', [$asunto, $json, $cuerpo, $ccp, self::actorId()]);
+            $id = Database::ejecutar('INSERT INTO ofs_oficios (serie, plantilla, datos, asunto, destinatarios, cuerpo_html, ccp, creado_por) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                [$serie, $plantilla, $datos !== null ? json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : null, $asunto, $json, $cuerpo, $ccp, self::actorId()]);
             self::anotar($id, 'creado');
         } else {
             $o = self::obtener($id);
             if (!$o || !in_array($o['estado'], ['borrador', 'en_firma'], true)) {
                 throw new RuntimeException('Este oficio ya no se puede modificar.');
             }
-            Database::ejecutar('UPDATE ofs_oficios SET asunto = ?, destinatarios = ?, cuerpo_html = ?, ccp = ?, observacion = NULL WHERE id = ?', [$asunto, $json, $cuerpo, $ccp, $id]);
+            Database::ejecutar('UPDATE ofs_oficios SET asunto = ?, destinatarios = ?, cuerpo_html = ?, ccp = ?, datos = COALESCE(?, datos), observacion = NULL WHERE id = ?',
+                [$asunto, $json, $cuerpo, $ccp, $datos !== null ? json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : null, $id]);
             // Si ya estaba en firma y lo edita otra persona, vuelve a borrador para que el titular revise lo nuevo.
             // Si lo corrige el propio titular (quien firma), sigue en firma con su mismo número.
-            if ($o['estado'] === 'en_firma' && !\App\Modules\Oficios\OficiosAccess::puedeFirmar()) {
+            if ($o['estado'] === 'en_firma' && !\App\Modules\Oficios\OficiosAccess::puedeFirmarOficio($o)) {
                 Database::ejecutar("UPDATE ofs_oficios SET estado = 'borrador', pdf_preparado = NULL WHERE id = ?", [$id]);
             } elseif ($o['estado'] === 'en_firma') {
                 Database::ejecutar('UPDATE ofs_oficios SET pdf_preparado = NULL WHERE id = ?', [$id]);
@@ -161,7 +173,7 @@ final class OficiosSub
         try {
             if ($o['numero'] === null) {
                 $anio = (int) date('Y');
-                [$n, $texto] = NumeroOficio::reservar(self::SERIE, $anio);
+                [$n, $texto] = NumeroOficio::reservar((string) $o['serie'], $anio);
                 Database::ejecutar('UPDATE ofs_oficios SET anio = ?, numero = ?, numero_texto = ? WHERE id = ?', [$anio, $n, $texto, $id]);
             }
             Database::ejecutar(
@@ -214,13 +226,15 @@ final class OficiosSub
 
     // ------------------------------------------------------------------ PDF
 
-    /** Datos del titular para la firma: nombre en mayúsculas y cargo en mayúsculas «DE LA FACULTAD DE INGENIERÍA». */
-    public static function firmante(): array
+    /** Datos de quien firma el oficio de esa serie: nombre en mayúsculas y cargo en mayúsculas «DE LA FACULTAD DE INGENIERÍA». */
+    public static function firmante(string $serie = Areas::SUBDIRECCION): array
     {
-        $t = Autoridades::subdirector() ?? [];
-        $nombre = $t ? Persona::tratamiento($t, true) : 'SUBDIRECTOR ACADÉMICO';
-        $cargo = $t ? Persona::f($t, 'Subdirector Académico', 'Subdirectora Académica') : 'Subdirector Académico';
-        return ['nombre' => $nombre, 'cargo' => [mb_strtoupper($cargo), 'DE LA FACULTAD DE INGENIERÍA']];
+        $a = Areas::de($serie);
+        $t = $a['firmante'] ?? null;
+        if ($a === null) {
+            return ['nombre' => 'SUBDIRECTOR ACADÉMICO', 'cargo' => ['SUBDIRECTOR ACADÉMICO', 'DE LA FACULTAD DE INGENIERÍA']];
+        }
+        return ['nombre' => $t ? Persona::tratamiento($t, true) : mb_strtoupper($a['cargo'][0]), 'cargo' => $a['cargo']];
     }
 
     public static function urlVerificacion(string $codigo): string
@@ -235,7 +249,7 @@ final class OficiosSub
         return OficioPdf::generar([
             'numero_texto' => $o['numero_texto'], 'fecha' => (string) ($o['fecha'] ?: date('Y-m-d')), 'asunto' => $o['asunto'], 'destinatarios' => $o['dest'],
             'cuerpo_html' => $o['cuerpo_html'], 'ccp' => (string) ($o['ccp'] ?? ''), 'codigo' => $codigo, 'url' => self::urlVerificacion($codigo), 'borrador' => $borrador,
-            'firmante' => self::firmante(), 'sello' => $sello,
+            'firmante' => self::firmante((string) $o['serie']), 'sello' => $sello,
         ], $marcas);
     }
 
@@ -254,12 +268,13 @@ final class OficiosSub
             'pagina_firma' => (int) $marcas['pagina'],
             'firma' => $trazoPng,
             'firma_caja' => ['x' => $ancho / 2 - 33, 'y' => $yn - 24, 'w' => 66.0, 'h' => 26.0],
-            'sello' => Sello::cargar(),
+            // El sello de la Subdirección solo se estampa en sus oficios; las demás áreas aún no tienen sello propio.
+            'sello' => $o['serie'] === Areas::SUBDIRECCION ? Sello::cargar() : null,
             // El sello se estampa a medias sobre el garabato y a medias sobre la leyenda del año, como un sello de goma real.
             'sello_caja' => ['x' => $ancho / 2 + 13.81, 'y' => $yn - 41.67, 'w' => 37.38, 'h' => 46.35],   // 1.3 × 1.15 del tamaño original, con el mismo centro
             'sello_giro' => -4.0,
             'titulo' => 'Oficio ' . $o['numero_texto'],
-            'autor' => self::firmante()['nombre'],
+            'autor' => self::firmante((string) $o['serie'])['nombre'],
         ]);
     }
 

@@ -26,7 +26,7 @@ final class RecibidosController extends Controller
     {
         $o = ctype_digit($id) ? OficiosSub::obtener((int) $id) : null;
         // Quien redacta o firma puede abrirlo; los destinatarios, solo si el oficio va dirigido a ellos.
-        $permitido = $o && $o['estado'] === 'firmado' && $o['pdf_firmado'] && (OficiosAccess::puedeRedactar() || Destinatarios::leDirige((int) $o['id']));
+        $permitido = $o && $o['estado'] === 'firmado' && $o['pdf_firmado'] && (OficiosAccess::puedeRedactarOficio($o) || Destinatarios::leDirige((int) $o['id']));
         if (!$permitido) {
             http_response_code(404);
             exit('Oficio no disponible.');

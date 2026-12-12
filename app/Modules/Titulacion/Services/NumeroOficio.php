@@ -19,6 +19,9 @@ final class NumeroOficio
 
     public static function formato(string $serie): string
     {
+        if (str_starts_with($serie, 'dep_')) {   // áreas de Oficios (Coordinaciones, Departamentos): formato propio de cada una
+            return \App\Modules\Oficios\Services\Areas::formato($serie);
+        }
         return (string) \ajuste('titulacion_oficio_formato_' . $serie, self::FORMATOS[$serie] ?? '{n}/{AAAA}');
     }
 

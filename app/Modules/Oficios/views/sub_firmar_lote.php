@@ -3,7 +3,7 @@
 use App\Core\Auth;
 $efirmaOk = \App\Core\FirmaElectronica::autorizada();
 ?>
-<p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion?estado=en_firma')) ?>">← Oficios de la Subdirección</a></p>
+<p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion?estado=en_firma')) ?>">← Oficios</a></p>
 
 <?php if (!$cola): ?>
   <section class="card"><p class="texto-suave" style="margin:0">No hay oficios esperando tu firma.</p></section>

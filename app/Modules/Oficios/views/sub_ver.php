@@ -1,12 +1,12 @@
 <?php
-/** @var array $o @var array $historial @var array $adjuntos @var bool $puedeFirmar */
+/** @var array $o @var array $historial @var array $adjuntos @var bool $puedeFirmar @var ?array $area */
 use App\Core\Auth;
 use App\Modules\Oficios\Services\OficiosSub;
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
 $acciones = ['creado' => 'Creado', 'editado' => 'Editado', 'enviado' => 'Enviado a firma', 'anexo' => 'Anexo agregado', 'devuelto' => 'Devuelto por el titular', 'firmado' => 'Firmado', 'cancelado' => 'Cancelado'];
 $edita = in_array($o['estado'], ['borrador', 'en_firma'], true);
 ?>
-<p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion')) ?>">← Oficios de la Subdirección</a></p>
+<p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion')) ?>">← Oficios</a></p>
 <section class="card">
   <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
     <h2 style="margin:0;font-size:20px"><?= e($o['numero_texto'] ?: 'Borrador sin número') ?></h2>
@@ -14,6 +14,7 @@ $edita = in_array($o['estado'], ['borrador', 'en_firma'], true);
   </div>
   <?php if ($o['estado'] === 'borrador' && $o['observacion']): ?><p style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:10px 12px;margin:12px 0 0"><strong>El titular lo devolvió:</strong> <?= e($o['observacion']) ?></p><?php endif; ?>
   <dl class="datos-lista" style="margin:14px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:6px 16px">
+    <dt><strong>Área</strong></dt><dd style="margin:0"><?= e($area['nombre'] ?? 'Subdirección Académica') ?></dd>
     <dt><strong>Asunto</strong></dt><dd style="margin:0"><?= e($o['asunto']) ?></dd>
     <dt><strong>Destinatario</strong></dt><dd style="margin:0"><?php foreach ($o['dest'] as $d): ?><?= e($d['nombre']) ?><?= $d['cargo'] ? ' — ' . e(str_replace("\n", ' · ', (string) $d['cargo'])) : '' ?><br><?php endforeach; ?></dd>
     <?php

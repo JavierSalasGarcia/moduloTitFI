@@ -364,3 +364,6 @@ cierra cuando salen por SICOINS. No es el módulo `Tickets` (apoyo entre áreas)
 
 ### Firma autógrafa de documentos y verificación por huella (migración 089, 2026-12-11)
 - Toda pantalla de firma ofrece firma electrónica (deshabilitada mientras `App\Core\FirmaElectronica::autorizada()` sea falso; ajuste `firma_electronica_autorizada`, 0 por omisión, también bloquea la e.firma de Oficios en el servidor) y firma autógrafa. En `/firmas/{id}`: lienzo o QR al celular, estampa el garabato (sin QR ni trama) en todos los PDF vigentes con FPDI (`Firmas/FirmaAutografaPdf`, `FirmasController::firmarAutografa`, `Firmas/Trazo`), guarda en `firma_autografas` la huella SHA-256 antes y después y escribe el registro en los metadatos del PDF. `/verificar-pdf` (pública, `Firmas/VerificarPdfController`) compara un PDF subido con ese registro: íntegro, modificado o no registrado. Ver `docs/FIRMA_AUTOGRAFA_DOCUMENTOS.md`.
+
+### Emitir oficio: oficios por área (módulo `Oficios`, migración 091, 2026-12-12)
+- La entrada «Oficios de la Subdirección» pasó a ser **«Emitir oficio»** (misma URL `/oficios/subdireccion`), abierta a toda dependencia con titular vigente: cada área tiene su serie y numeración, firma su titular (autógrafa; e.firma solo la Subdirección) y redactan el titular y su asistente. Detalle: `docs/OFICIOS.md`.

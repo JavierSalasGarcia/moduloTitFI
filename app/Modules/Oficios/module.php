@@ -8,17 +8,17 @@ return [
     'por_firmar' => 'App\\Modules\\Oficios\\SubdireccionController::porFirmar',
     // Catálogo de consulta del asistente (docs/ASISTENTE_JEV_GEMINI.md).
     'consulta' => [
-        ['ruta' => 'oficios', 'descripcion' => 'Oficios enviados por tu área: consulta y seguimiento.', 'palabras' => 'oficio enviado folio'],
-        ['ruta' => 'oficios/subdireccion', 'descripcion' => 'Oficios de la Subdirección Académica: redactar, enviar a firma y firmar con e.firma del SAT.', 'palabras' => 'oficio subdirección académica redactar firmar fiel e.firma número de oficio',
+        ['ruta' => 'oficios', 'descripcion' => 'Archivo de oficios anteriores de tu área: consulta y seguimiento.', 'palabras' => 'oficio enviado folio archivo'],
+        ['ruta' => 'oficios/subdireccion', 'descripcion' => 'Emitir oficio: redactar, numerar, enviar a firma y firmar los oficios de tu área (Subdirección, Coordinaciones y Departamentos).', 'palabras' => 'oficio emitir redactar firmar número de oficio coordinación subdirección justificante',
          'condicion' => 'App\\Modules\\Oficios\\OficiosAccess::puedeRedactar'],
     ],
     'roles' => ['admin', 'titular', 'coordinador', 'operativo'],
     'menu'  => [
-        ['seccion' => 'MI ESPACIO', 'titulo' => 'Oficios enviados', 'ruta' => 'oficios',
+        ['seccion' => 'MI ESPACIO', 'titulo' => 'Archivo de oficios anteriores', 'ruta' => 'oficios',
          'roles' => ['admin', 'titular', 'coordinador', 'operativo'], 'orden' => 36],
-        ['seccion' => 'MI ESPACIO', 'titulo' => 'Oficios de la Subdirección', 'ruta' => 'oficios/subdireccion',
-         'descripcion' => 'Redacta oficios de la Subdirección Académica con número consecutivo y fírmalos con la e.firma del SAT.',
-         'roles' => ['admin', 'titular', 'operativo'], 'condicion' => 'App\\Modules\\Oficios\\OficiosAccess::puedeRedactar', 'orden' => 35],
+        ['seccion' => 'MI ESPACIO', 'titulo' => 'Emitir oficio', 'ruta' => 'oficios/subdireccion',
+         'descripcion' => 'Redacta, numera y firma los oficios de tu área: Subdirección, Coordinaciones y Departamentos.',
+         'roles' => ['admin', 'titular', 'operativo', 'coordinador'], 'condicion' => 'App\\Modules\\Oficios\\OficiosAccess::puedeRedactar', 'orden' => 35],
     ],
     'rutas' => [
         // Las rutas literales van antes que /oficios/{id}.
