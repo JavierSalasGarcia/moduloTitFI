@@ -17,8 +17,8 @@ $valor = static function (string $col, mixed $v) use ($carreras): string {
 ?>
 <style>
   .reg-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-  .reg-tabs a{padding:6px 12px;border:1px solid #cbd5e1;border-radius:999px;text-decoration:none;color:inherit;font-size:14px}
-  .reg-tabs a.activa{background:#0f3d6e;color:#fff;border-color:#0f3d6e}
+  .reg-tabs a{padding:4px 10px;border:1px solid #e2e8f0;border-radius:6px;text-decoration:none;color:inherit;font-size:13px}
+  .reg-tabs a.activa{background:#EEF4EF;color:#2C5234;border-color:#2C5234;font-weight:650}
   .reg-filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:10px}
   .reg-filtros label{display:flex;flex-direction:column;font-size:13px;gap:2px}
   .reg-tabla{overflow:auto;max-height:70vh}
@@ -27,8 +27,7 @@ $valor = static function (string $col, mixed $v) use ($carreras): string {
   .reg-tabla td{padding:5px 8px;border-top:1px solid #e2e8f0;vertical-align:top}
   .reg-dudosa{background:#fef3c7}
 </style>
-<h1><?= e($titulo) ?></h1>
-<p class="texto-secundario">Lo que el departamento llevaba en Excel (2015-2026), ya dentro de la plataforma. Es consulta: no genera constancias ni se edita aquí.</p>
+<?php $hub = 'consultar'; $actual = 'titulacion/constancias/registros'; include __DIR__ . '/_pestanas.php'; ?>
 <nav class="reg-tabs">
   <?php foreach ($secciones as $k => $x): ?>
     <a href="<?= url('titulacion/constancias/registros?s=' . $k) ?>" class="<?= $k === $s ? 'activa' : '' ?>"><?= e($x['titulo']) ?> (<?= (int) ($conteos[$k] ?? 0) ?>)</a>
@@ -48,7 +47,7 @@ $valor = static function (string $col, mixed $v) use ($carreras): string {
   <button class="btn btn-primario" type="submit">Filtrar</button>
   <a class="btn" href="<?= url('titulacion/constancias/registros?s=' . $s) ?>">Limpiar</a>
 </form>
-<p class="texto-secundario"><?= (int) $total ?> registro(s)<?= $paginas > 1 ? ' · página ' . (int) $pagina . ' de ' . $paginas : '' ?>. Las filas en amarillo traen una fecha que el Excel no permitió decidir con certeza.</p>
+<p class="texto-secundario"><?= (int) $total ?> registro(s)<?= $paginas > 1 ? ' · página ' . (int) $pagina . ' de ' . $paginas : '' ?>. Las filas en amarillo tienen una fecha que no se pudo precisar.</p>
 <div class="reg-tabla">
   <table>
     <thead><tr><?php foreach ($sec['columnas'] as $c => $n): ?><th><?= e($n) ?></th><?php endforeach; ?></tr></thead>

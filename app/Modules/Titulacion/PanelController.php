@@ -123,7 +123,7 @@ final class PanelController extends TitulacionBase
             $persona = \App\Core\Persona::completar(['nombre' => $lista[0]['nombre'] ?? $email], $email);
         }
         $this->vista('constancias', [
-            'titulo' => 'Constancias · Búsqueda',
+            'titulo' => 'Consultar constancias y registros',
             'constancias' => $this->preparar($lista), 'persona' => $persona, 'email' => $email, 'busqueda' => true,
             'alcance' => Services\Constancias::alcance(),
         ]);

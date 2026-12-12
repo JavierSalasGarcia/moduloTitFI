@@ -19,7 +19,7 @@ final class OficiosController extends TitulacionBase
         $serie = (string) ($_GET['serie'] ?? '');
         $q = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 80);
         $this->vista('oficios', [
-            'titulo' => 'Titulación · Oficios',
+            'titulo' => 'Consultar constancias y registros',
             'oficios' => NumeroOficio::bitacora($anio, $serie, $q),
             'anio' => $anio, 'serie' => $serie, 'q' => $q,
             'siguientes' => array_map(static fn(string $s): string => NumeroOficio::texto($s, NumeroOficio::siguiente($s), (int) date('Y')), array_combine(array_keys(NumeroOficio::SERIES), array_keys(NumeroOficio::SERIES))),

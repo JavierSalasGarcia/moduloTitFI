@@ -89,9 +89,11 @@ $formExamen = static function (array $d, bool $homonimo, array $modalidades) use
 .cap-probable{background:#FEF3C7;border:1px solid #D97706;border-radius:6px;padding:8px;margin:8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 </style>
 
-<div class="tit-cabecera"><div>
-  <p class="texto-secundario">Para trabajos escritos revisados <strong>fuera del sistema</strong> (en papel), mientras se adopta el flujo de la plataforma. Cada persona tiene <strong>un solo expediente con tres etapas</strong>: revisión del protocolo, examen previo y examen definitivo; pueden capturarse con meses o años de diferencia. <strong>Primero busca</strong> a la persona: si ya tiene expediente, completa la etapa que falta en lugar de crear otro. Los trámites hechos en la plataforma no se capturan aquí; sus constancias se generan solas.</p>
-</div></div>
+<?php $hub = 'capturar'; $actual = 'titulacion/constancias/captura'; include __DIR__ . '/_pestanas.php'; ?>
+<details class="tarjeta" style="margin-bottom:14px">
+  <summary style="cursor:pointer;font-weight:600">Cómo funciona</summary>
+  <p class="texto-secundario" style="margin-top:8px">Sirve para trabajos escritos revisados en papel, antes de que existiera el flujo de la plataforma. Cada persona tiene <strong>un solo expediente con tres etapas</strong>: revisión del protocolo, examen previo y examen definitivo; pueden capturarse con meses o años de diferencia. <strong>Primero busque</strong> a la persona: si ya tiene expediente, complete la etapa que falta en lugar de crear otro. Los trámites hechos en la plataforma no se capturan aquí; sus constancias se generan solas.</p>
+</details>
 
 <section class="tarjeta" style="margin-bottom:14px">
   <h2>1. Buscar el expediente</h2>
@@ -113,8 +115,8 @@ $formExamen = static function (array $d, bool $homonimo, array $modalidades) use
 <?php endif; ?>
 <?php if ($expedientes !== null && array_filter($antecedentes ?? [])): $an = $antecedentes; $fd = static fn(?string $f): string => $f ? date('d/m/Y', strtotime($f)) : 'sin fecha'; ?>
 <section class="tarjeta" style="margin-bottom:14px;border-left:4px solid #2563EB">
-  <strong>Antecedentes en los registros del departamento</strong>
-  <p class="texto-secundario" style="margin:2px 0 6px">Salen de los Excel del departamento (<a href="<?= url('titulacion/constancias/registros') ?>">ver todos</a>); sirven para ubicar a la persona, no generan constancias.</p>
+  <strong>Antecedentes en el archivo histórico</strong>
+  <p class="texto-secundario" style="margin:2px 0 6px">Vienen del archivo histórico del departamento (<a href="<?= url('titulacion/constancias/registros') ?>">ver todo</a>); sirven para ubicar a la persona, no generan constancias.</p>
   <?php foreach ($an['protocolos'] as $x): ?><div>Protocolo recibido el <?= e($fd($x['fecha_entrega'])) ?> · <?= e((string) $x['modalidad_origen']) ?><?= $x['incorporada'] !== '' ? ' · incorporada ' . e((string) $x['incorporada']) : '' ?></div><?php endforeach; ?>
   <?php foreach ($an['solicitudes'] as $x): ?><div>Solicitud de <?= e((string) $x['tipo']) ?> del <?= e($fd($x['fecha_solicitud'])) ?><?= $x['fecha_programada'] ? ' · presentación ' . e($fd($x['fecha_programada'])) : '' ?></div><?php endforeach; ?>
   <?php foreach ($an['articulo5'] as $x): ?><div>Artículo 5 · oficio <?= e((string) $x['oficio']) ?> · evaluación <?= e($fd($x['fecha_evaluacion'])) ?></div><?php endforeach; ?>

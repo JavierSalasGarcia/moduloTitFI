@@ -30,7 +30,7 @@ final class InterfaceUi
 
     /**
      * Organización a tres niveles de los grupos con página de entrada propia («directo»: Titulación y Recursos):
-     * ruta de la entrada => [combo, subcombo ('' = directo en el combo), descripción de la tarjeta].
+     * ruta de la entrada => [combo ('-' = fuera del menú), subcombo ('' = directo en el combo), descripción de la tarjeta, título opcional].
      * Solo ordena y describe: los roles, concesiones y condiciones siguen viniendo de cada manifiesto.
      * `recursos/*` cubre los recursos dinámicos que configura la administración.
      */
@@ -50,12 +50,12 @@ final class InterfaceUi
         'titulacion/protocolos/todos' => ['Gestión del departamento', 'Licenciatura', 'Todos los protocolos en curso y los ya registrados.'],
         'titulacion/accesos-egresados' => ['Gestión del departamento', 'Egresados', 'Accesos temporales de egresados a su trámite.'],
         'posgrado/gestion' => ['Gestión del departamento', 'Posgrado', 'Valida y da seguimiento a los trámites de obtención de grado de posgrado.'],
-        'titulacion/constancias/busqueda' => ['Constancias y oficios', 'Consultar', 'Constancias de titulación de un profesor, por año, para descargar en ZIP.'],
-        'titulacion/constancias/historial' => ['Constancias y oficios', 'Capturar y generar', 'Expedientes históricos: completa datos y genera sus constancias.'],
-        'titulacion/constancias/captura' => ['Constancias y oficios', 'Capturar y generar', 'Registra protocolos y exámenes (previo y definitivo) de una persona.'],
-        'titulacion/constancias/registros' => ['Constancias y oficios', 'Consultar', 'Lo que el departamento llevaba en Excel (2015-2026): solo consulta.'],
+        'titulacion/constancias/busqueda' => ['Constancias y oficios', '', 'Busca las constancias de un profesor, el archivo histórico y los oficios de titulación.', 'Consultar constancias y registros'],
+        'titulacion/constancias/historial' => ['-', '', ''],
+        'titulacion/constancias/captura' => ['Constancias y oficios', '', 'Registra a una persona, completa sus datos y genera las constancias de sus profesores.', 'Capturar y generar constancias'],
+        'titulacion/constancias/registros' => ['-', '', ''],
         'titulacion/constancias/textos' => ['Administración', '', 'Redacción de las constancias y plantillas para «Pedir una constancia».'],
-        'titulacion/oficios' => ['Constancias y oficios', 'Consultar', 'Registro de los oficios de titulación y su numeración.'],
+        'titulacion/oficios' => ['-', '', ''],
         'titulacion/libros' => ['Biblioteca', '', 'Catálogo de libros disponibles para donación a la Biblioteca.'],
         'titulacion/estructura' => ['Administración', '', 'Encargado y comité de revisión de protocolos de cada licenciatura.'],
         'titulacion/configuracion' => ['Administración', '', 'Plazos, textos y demás ajustes del módulo de Titulación.'],
@@ -106,6 +106,9 @@ final class InterfaceUi
                 $clave = $root === 'recursos' && !empty($item['dinamico']) ? 'recursos/*' : explode('#', $item['ruta'])[0];
                 if (isset(self::NIVELES[$clave])) {
                     [$item['grupo'], $item['subgrupo'], $desc] = self::NIVELES[$clave];
+                    // Combo «-»: la entrada no va en el menú; se llega a ella por las pestañas de otra página.
+                    if ($item['grupo'] === '-') continue;
+                    if (!empty(self::NIVELES[$clave][3])) $item['titulo'] = self::NIVELES[$clave][3];
                     if ($desc !== '' && trim((string) ($item['descripcion'] ?? '')) === '') $item['descripcion'] = $desc;
                 }
             }

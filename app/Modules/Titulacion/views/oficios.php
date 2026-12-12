@@ -2,6 +2,7 @@
 use App\Modules\Titulacion\Services\NumeroOficio;
 include __DIR__ . '/_estilos.php';
 ?>
+<?php $hub = 'consultar'; $actual = 'titulacion/oficios'; include __DIR__ . '/_pestanas.php'; ?>
 <div class="tit-cabecera"><div>
   <p class="texto-secundario">Cada oficio que genera la plataforma toma el consecutivo anual de quien lo firma. Siguientes números:
     <?php foreach ($siguientes as $s => $txt): ?><strong><?= e($txt) ?></strong> (<?= e(NumeroOficio::SERIES[$s]) ?>)<?= $s === array_key_last($siguientes) ? '.' : '; ' ?><?php endforeach; ?></p>

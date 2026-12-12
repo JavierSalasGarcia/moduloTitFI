@@ -48,13 +48,15 @@ $enlaceOrden = static function (string $col, string $rotulo) use ($f, $qs): stri
 .hist-estado{white-space:nowrap;font-size:12px}
 </style>
 
-<div class="tit-cabecera"><div>
-  <p class="texto-secundario"><a class="btn btn-primario" href="<?= url('titulacion/constancias/captura') ?>">Capturar un examen o protocolo hecho fuera del sistema</a><br><strong>Constancias para profesores: solo hay cuatro</strong> (revisor del protocolo, revisor del trabajo escrito, director de tesis y codirector de tesis). Aquí se generan las de los trabajos escritos ya presentados: director, codirector y los tres sinodales del acta (presidente, secretario o vocal; todos son revisores del trabajo escrito, los suplentes no). Quien se tituló por EGEL, aprovechamiento o créditos no genera constancias, por eso no aparece. Solo se necesita la fecha del examen, el alumno, el título del trabajo y el nombre de cada profesor; su correo se busca solo en el directorio. <br>Registros anteriores a la plataforma, tomados del libro de actas. Para completar o corregir un dato, haz doble clic en la celda, escribe y sal de ella (Enter guarda; Esc cancela). En ámbar, las fechas fuera de rango (antes de 2000 o posteriores a hoy), que suelen ser errores de captura del libro. En rojo parpadeante, lo que falta para generar las constancias del director, codirector y sinodales (solo opciones con trabajo escrito). Al generarlas pasan a la cola de firmas y, ya firmadas, aparecen en la cuenta de cada profesor. Si corriges un dato de un registro con constancias ya generadas, las constancias afectadas se rehacen sobre el mismo archivo (mismo número de oficio y QR) y vuelven a firma.</p>
-</div></div>
-
-<section class="tarjeta" style="margin-bottom:14px">
-  <p>¿Falta alguien en la lista? <a class="btn btn-primario" href="<?= url('titulacion/constancias/captura') ?>">Registrar o completar un expediente</a> <span class="texto-secundario">Busca primero a la persona y captura la etapa que toca (protocolo, examen previo o examen definitivo) sin duplicar registros.</span></p>
-</section>
+<?php $hub = 'capturar'; $actual = 'titulacion/constancias/historial'; include __DIR__ . '/_pestanas.php'; ?>
+<details class="tarjeta" style="margin-bottom:14px">
+  <summary style="cursor:pointer;font-weight:600">Cómo funciona</summary>
+  <div class="texto-secundario" style="margin-top:8px">
+    <p><strong>Constancias para profesores: solo hay cuatro</strong> (revisor del protocolo, revisor del trabajo escrito, director de tesis y codirector de tesis). Aquí se generan las de los trabajos escritos ya presentados: director, codirector y los tres sinodales del acta. Quien se tituló por EGEL, aprovechamiento o créditos no genera constancias, por eso no aparece.</p>
+    <p>Solo se necesita la fecha del examen, el alumno, el título del trabajo y el nombre de cada profesor; su correo se busca solo en el directorio.</p>
+    <p>Para completar o corregir un dato, haga doble clic en la celda, escriba y salga de ella (Enter guarda; Esc cancela). En ámbar, las fechas fuera de rango (antes de 2000 o posteriores a hoy), que suelen ser errores de captura. En rojo parpadeante, lo que falta para generar las constancias. Al generarlas pasan a la cola de firmas y, ya firmadas, aparecen en la cuenta de cada profesor. Si corrige un dato de un registro con constancias ya generadas, las afectadas se rehacen sobre el mismo archivo (mismo número de oficio y QR) y vuelven a firma.</p>
+  </div>
+</details>
 
 <section class="tarjeta">
   <form method="get" action="<?= url('titulacion/constancias/historial') ?>" class="tit-campos" style="margin-bottom:10px">

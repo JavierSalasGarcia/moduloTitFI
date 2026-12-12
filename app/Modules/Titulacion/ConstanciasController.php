@@ -253,7 +253,7 @@ final class ConstanciasController extends TitulacionBase
         }
         $pagina = max(1, (int) ($_GET['p'] ?? 1));
         $r = Historico::listar($f, 100, ($pagina - 1) * 100);
-        $this->vista('constancias_historico', ['titulo' => 'Constancias · Historial', 'f' => $f, 'filas' => $r['filas'], 'total' => $r['total'], 'pagina' => $pagina]);
+        $this->vista('constancias_historico', ['titulo' => 'Capturar y generar constancias', 'f' => $f, 'filas' => $r['filas'], 'total' => $r['total'], 'pagina' => $pagina]);
     }
 
     /** Alta manual de un registro histórico que no venía en el libro. */
@@ -298,7 +298,7 @@ final class ConstanciasController extends TitulacionBase
             }
             $antecedentes = Registros::antecedentes($cuentaAnt, $b['alumno']);
         }
-        $this->vista('constancias_captura', ['titulo' => 'Constancias · Registrar o completar un expediente', 'protocolos' => $r['filas'], 'total' => $r['total'],
+        $this->vista('constancias_captura', ['titulo' => 'Capturar y generar constancias', 'protocolos' => $r['filas'], 'total' => $r['total'],
             'pendientes' => $r['ids_pendientes'], 'f' => $f, 'pagina' => $pagina, 'b' => $b, 'expedientes' => $expedientes, 'tramites' => $tramites, 'antecedentes' => $antecedentes]);
     }
 
@@ -318,7 +318,7 @@ final class ConstanciasController extends TitulacionBase
             flash('error', 'Los registros del departamento aún no se han cargado en esta instalación (falta aplicar la migración 040).');
             redirigir('titulacion/constancias/historial');
         }
-        $this->vista('constancias_registros', ['titulo' => 'Constancias · Registros del departamento', 's' => $s, 'secciones' => $secciones, 'f' => $f, 'filas' => $r['filas'], 'total' => $r['total'],
+        $this->vista('constancias_registros', ['titulo' => 'Consultar constancias y registros', 's' => $s, 'secciones' => $secciones, 'f' => $f, 'filas' => $r['filas'], 'total' => $r['total'],
             'pagina' => $pagina, 'conteos' => $conteos, 'anios' => Registros::anios($s), 'tipos' => Registros::tipos($s)]);
     }
 

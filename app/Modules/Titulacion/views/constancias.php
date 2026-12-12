@@ -2,6 +2,7 @@
 use App\Modules\Titulacion\Services\Constancias;
 include __DIR__ . '/_estilos.php';
 ?>
+<?php if ($busqueda) { $hub = 'consultar'; $actual = 'titulacion/constancias/busqueda'; include __DIR__ . '/_pestanas.php'; } ?>
 <div class="tit-cabecera"><div>
   <?php if ($busqueda): ?>
     <p class="texto-secundario">Escribe el nombre o el correo institucional del profesor y elígelo de la lista para ver sus constancias de titulación, por año; elige las que necesites para descargarlas en ZIP.
