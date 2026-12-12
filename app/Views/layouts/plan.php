@@ -76,7 +76,7 @@ $esItemPlanActivo = static function (array $item) use ($rutaPlanActual): bool {
           <div class="plan-menu-seccion<?= $seccionActiva ? '' : ' colapsada' ?>">
             <button type="button" class="plan-menu-seccion-titulo" aria-expanded="<?= $seccionActiva ? 'true' : 'false' ?>">
               <span class="plan-menu-flecha" aria-hidden="true"></span>
-              <span><?= e($nombreSeccion) ?></span>
+              <span><?= e(\App\Core\InterfaceUi::GRUPOS[$nombreSeccion]['etiqueta'] ?? $nombreSeccion) ?></span>
             </button>
             <?php foreach ($seccion['items'] as $item): ?>
               <?php $itemActivo = $esItemPlanActivo($item); ?>

@@ -20,7 +20,7 @@ final class InterfaceUi
         'Titulación' => ['slug' => 'titulacion', 'icono' => 'academia', 'frase' => 'Tu trámite de titulación y las gestiones que te corresponden, ordenadas por tarea.', 'directo' => true],
         'Constancias' => ['slug' => 'constancias', 'icono' => 'ok', 'frase' => 'Solicita una constancia con firma en línea y consulta las constancias ya firmadas, ordenadas por fecha o departamento.'],
         'Consejos' => ['slug' => 'consejos', 'icono' => 'portafolio', 'frase' => 'Solicitudes a los HH. Consejos, comisiones, reuniones, actas y dictámenes.'],
-        'Agenda' => ['slug' => 'agenda', 'icono' => 'reloj', 'frase' => 'Avisos, eventos, calendario y reuniones de la Facultad.'],
+        'Avisos y agenda' => ['slug' => 'agenda', 'icono' => 'reloj', 'frase' => 'Avisos, eventos, oficios, calendario y reuniones de la Facultad.'],
         'Fila' => ['slug' => 'fila', 'icono' => 'lista', 'frase' => 'Turnos y plan de desarrollo de la Facultad.'],
         'Comunidad' => ['slug' => 'comunidad', 'icono' => 'usuarios', 'frase' => 'Directorio, estructura académica, foro, encuestas y comisiones para conocer y participar con la comunidad.', 'directo' => true],
         'Concursos' => ['slug' => 'concursos', 'icono' => 'premio', 'frase' => 'Convocatorias vigentes, resultados anteriores y su gestión.'],
@@ -54,11 +54,11 @@ final class InterfaceUi
         'titulacion/constancias/historial' => ['-', '', ''],
         'titulacion/constancias/captura' => ['Constancias y oficios', '', 'Registra a una persona, completa sus datos y genera las constancias de sus profesores.', 'Capturar y generar constancias'],
         'titulacion/constancias/registros' => ['-', '', ''],
-        'titulacion/constancias/textos' => ['Administración', '', 'Redacción de las constancias y plantillas para «Pedir una constancia».'],
+        'titulacion/constancias/textos' => ['Configuración del módulo', '', 'Redacción de las constancias y plantillas para «Pedir una constancia».'],
         'titulacion/oficios' => ['-', '', ''],
         'titulacion/libros' => ['Biblioteca', '', 'Catálogo de libros disponibles para donación a la Biblioteca.'],
-        'titulacion/estructura' => ['Administración', '', 'Encargado y comité de revisión de protocolos de cada licenciatura.'],
-        'titulacion/configuracion' => ['Administración', '', 'Plazos, textos y demás ajustes del módulo de Titulación.'],
+        'titulacion/estructura' => ['Configuración del módulo', '', 'Encargado y comité de revisión de protocolos de cada licenciatura.'],
+        'titulacion/configuracion' => ['Configuración del módulo', '', 'Plazos, textos y demás ajustes del módulo de Titulación.'],
         // Recursos
         'busqueda' => ['Buscar y consultar', '', 'Busca en el menú, los avisos y tus registros, y averigua qué área atiende cada trámite.'],
         'profesores/rrhh' => ['Gestión y seguimiento', '', 'Para Recursos Humanos: adscripción y cuenta de cada profesor.', 'Profesores: adscripciones y cuentas'],
@@ -83,27 +83,33 @@ final class InterfaceUi
         'oficios/subdireccion' => ['Gestión y seguimiento', '', 'Redacta, numera y firma los oficios de tu área: Subdirección, Coordinaciones y Departamentos.', 'Emitir oficio'],
     ];
 
+    /**
+     * Nombre en el menú de entradas que se llamarían igual que su grupo u otro nivel: en el menú ningún nombre se repite entre niveles.
+     * La página conserva su título.
+     */
+    private const TITULOS_MENU = ['consejos' => 'Sesiones y actas', 'fila' => 'Turnos de atención', 'recursos' => 'Recursos del menú'];
+
     /** Icono de entradas que se pintan sueltas (grupo «Inicio»). */
-    private const ICONOS_ENTRADA = ['notificaciones' => 'alerta', 'eventos' => 'reloj', 'perfil' => 'usuario'];
+    private const ICONOS_ENTRADA = ['notificaciones' => 'alerta', 'perfil' => 'usuario'];
 
     private static ?array $navegacion = null;
 
     public static function menu(array $sections): array
     {
-        $groups = array_fill_keys(['Inicio','Trámites y seguimiento','Titulación','Constancias','Consejos','Agenda','Fila','Comunidad','Concursos','Recursos','Administración'], ['items'=>[]]);
+        $groups = array_fill_keys(['Inicio','Trámites y seguimiento','Titulación','Constancias','Consejos','Avisos y agenda','Fila','Comunidad','Concursos','Recursos','Administración'], ['items'=>[]]);
         foreach ($sections as $section) foreach ($section['items'] as $item) {
             $root = explode('/', explode('#', $item['ruta'])[0])[0];
             $group = match ($root) {
                 '', 'notificaciones' => 'Inicio', 'seguridad' => 'Inicio', 'perfil' => 'Inicio', 'tickets','solicitudes','firmas','funciones','grupos-destinatarios' => 'Trámites y seguimiento',
-                // «Avisos y eventos» va suelto en el menú principal, con su globito de no leídos.
-                'calendario','reuniones','eventos' => str_contains($item['ruta'],'biblioteca') ? 'Recursos' : (in_array($item['ruta'], ['eventos', 'eventos/oficios', 'eventos/expediente'], true) ? 'Inicio' : 'Agenda'),
+                // Avisos, eventos, oficios, calendario y reuniones: una sola entrada, «Avisos y agenda».
+                'calendario','reuniones','eventos' => str_contains($item['ruta'],'biblioteca') ? 'Recursos' : 'Avisos y agenda',
                 'fila' => 'Fila', 'titulacion' => 'Titulación',
                 'posgrado' => 'Titulación', 'constancias' => 'Constancias', 'consejos' => 'Consejos',
                 'foro','encuestas','comisiones','concursos','directorio' => 'Comunidad', 'ajustes','formularios' => 'Administración',
                 'recursos' => empty($item['dinamico']) ? 'Administración' : 'Recursos', default => 'Recursos'
             };
             if ($root === 'concursos' && empty($item['grupo'])) $item['grupo'] = 'Concursos';
-            if (!str_contains($item['ruta'], '/') && !str_contains($item['ruta'], '#') && empty($item['dinamico'])) $item['titulo'] = self::NAMES[$root] ?? $item['titulo'];
+            if (!str_contains($item['ruta'], '/') && !str_contains($item['ruta'], '#') && empty($item['dinamico'])) $item['titulo'] = self::TITULOS_MENU[$root] ?? self::NAMES[$root] ?? $item['titulo'];
             // Titulación y Recursos: combo, subcombo y descripción de la tarjeta (ver NIVELES).
             if (!empty(self::GRUPOS[$group]['directo'])) {
                 $clave = $root === 'recursos' && !empty($item['dinamico']) ? 'recursos/*' : explode('#', $item['ruta'])[0];
@@ -181,9 +187,8 @@ final class InterfaceUi
             $suelto = $nombre === 'Inicio' || $egresado;
             $grupos[$nombre] = $grupo + $meta + ['nombre' => $nombre, 'contador' => $total, 'pagina' => !$suelto && count($grupo['items']) > 1];
             if ($suelto) {
-                // «Avisos y eventos» es un grupo desplegable: Avisos y eventos, Oficios y Mi expediente de formación integral.
-                // «Mi perfil» también: sus apartados (según el rol) y la seguridad de la cuenta.
-                $acordeones = $nombre === 'Inicio' ? ['eventos' => ['Avisos y eventos', 'reloj', 'Avisos y eventos recientes'], 'perfil' => ['Mi perfil', 'usuario', 'Resumen de mi cuenta']] : [];
+                // «Mi perfil» es un grupo desplegable: sus apartados (según el rol) y la seguridad de la cuenta.
+                $acordeones = $nombre === 'Inicio' ? ['perfil' => ['Mi perfil', 'usuario', 'Resumen de mi cuenta']] : [];
                 $claveDe = static function (array $i): string {
                     $r = explode('#', (string) $i['ruta'])[0];
                     $raiz = explode('/', $r)[0];
@@ -218,7 +223,7 @@ final class InterfaceUi
         }
         // Primer nivel del menú: por el nombre que se ve (un grupo de una sola opción se llama como ella).
         // Excepción: «Inicio», «Mi perfil» y «Notificaciones» son siempre las tres primeras, en ese orden.
-        // Dentro de «Avisos y eventos» y «Mi perfil», también alfabético.
+        // Dentro de «Mi perfil», también alfabético.
         $fijas = ['' => '0', 'perfil' => '1', 'notificaciones' => '2'];
         $orden = static fn(array $e): string => ($fijas[$e['ruta']] ?? '3') . self::claveAlfabetica((string) $e['etiqueta']);
         usort($enlaces, static fn(array $a, array $b): int => strcmp($orden($a), $orden($b)));
