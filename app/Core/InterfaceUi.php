@@ -22,14 +22,14 @@ final class InterfaceUi
         'Consejos' => ['slug' => 'consejos', 'icono' => 'portafolio', 'frase' => 'Solicitudes a los HH. Consejos, comisiones, reuniones, actas y dictámenes.'],
         'Agenda' => ['slug' => 'agenda', 'icono' => 'reloj', 'frase' => 'Avisos, eventos, calendario y reuniones de la Facultad.'],
         'Fila' => ['slug' => 'fila', 'icono' => 'lista', 'frase' => 'Turnos y plan de desarrollo de la Facultad.'],
-        'Comunidad' => ['slug' => 'comunidad', 'icono' => 'usuarios', 'frase' => 'Directorio, estructura académica, foro, encuestas y comisiones para conocer y participar con la comunidad.'],
+        'Comunidad' => ['slug' => 'comunidad', 'icono' => 'usuarios', 'frase' => 'Directorio, estructura académica, foro, encuestas y comisiones para conocer y participar con la comunidad.', 'directo' => true],
         'Concursos' => ['slug' => 'concursos', 'icono' => 'premio', 'frase' => 'Convocatorias vigentes, resultados anteriores y su gestión.'],
         'Recursos' => ['slug' => 'recursos', 'icono' => 'portafolio', 'frase' => 'Documentos, directorios, carpetas y herramientas de consulta y gestión.', 'directo' => true],
         'Administración' => ['slug' => 'administracion', 'icono' => 'engrane', 'frase' => 'Ajustes, cuentas, permisos y registros de la plataforma.'],
     ];
 
     /**
-     * Organización a tres niveles de los grupos con página de entrada propia («directo»: Titulación y Recursos):
+     * Organización a tres niveles de los grupos con página de entrada propia («directo»: Titulación, Comunidad y Recursos):
      * ruta de la entrada => [combo ('-' = fuera del menú), subcombo ('' = directo en el combo), descripción de la tarjeta, título opcional].
      * Solo ordena y describe: los roles, concesiones y condiciones siguen viniendo de cada manifiesto.
      * `recursos/*` cubre los recursos dinámicos que configura la administración.
@@ -61,7 +61,6 @@ final class InterfaceUi
         'titulacion/configuracion' => ['Administración', '', 'Plazos, textos y demás ajustes del módulo de Titulación.'],
         // Recursos
         'busqueda' => ['Buscar y consultar', '', 'Busca en el menú, los avisos y tus registros, y averigua qué área atiende cada trámite.'],
-        'directorio' => ['Buscar y consultar', '', 'Teléfonos, correos y titulares de cada área de la Facultad.', 'Directorio de áreas y contactos'],
         'profesores/rrhh' => ['Gestión y seguimiento', '', 'Para Recursos Humanos: adscripción y cuenta de cada profesor.', 'Profesores: adscripciones y cuentas'],
         'documentos' => ['Buscar y consultar', '', 'Expedientes de oficios y documentos con folio: respuestas, tareas y compartir por documento.', 'Archivo documental'],
         'ingesta' => ['Buscar y consultar', '', 'Consulta rápida de PDF y enlaces de Teams ya registrados, con su información y su enlace.', 'Biblioteca de PDF y enlaces'],
@@ -76,6 +75,10 @@ final class InterfaceUi
         'asuntos' => ['Gestión y seguimiento', '', 'Avances, archivos y cierre de los casos de la Subdirección.', 'Seguimiento de casos'],
         'justificantes' => ['-', '', ''],
         'concesiones' => ['Gestión y seguimiento', '', 'Accesos especiales por persona, con vigencia.'],
+        // Comunidad: los concursos son un combo y sus páginas, el tercer nivel
+        'concursos' => ['Concursos', '', 'Convocatorias vigentes y registro de tu participación.', 'Actuales'],
+        'concursos/pasados' => ['Concursos', '', 'Concursos anteriores y sus resultados.', 'Pasados'],
+        'concursos/gestion' => ['Concursos', '', 'Alta y seguimiento de los concursos que organizas.', 'Gestión'],
         'oficios' => ['-', '', ''],
         'oficios/subdireccion' => ['Gestión y seguimiento', '', 'Redacta, numera y firma los oficios de tu área: Subdirección, Coordinaciones y Departamentos.', 'Emitir oficio'],
     ];
