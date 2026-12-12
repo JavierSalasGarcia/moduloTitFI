@@ -33,7 +33,7 @@ final class PuestosController extends Controller
     public function index(): void
     {
         $vigencia = 'r.activo = 1 AND r.fecha_inicio <= CURDATE() AND (r.fecha_fin IS NULL OR r.fecha_fin >= CURDATE())';
-        $deptos = Database::todas('SELECT id, clave, nombre, correo_puesto FROM departamentos ORDER BY nombre');
+        $deptos = Database::todas('SELECT d.id, d.clave, d.nombre, d.correo_puesto FROM departamentos d WHERE ' . \App\Modules\Directorio\DirectorioController::OCULTAS . ' ORDER BY d.nombre');
         $vigentes = [];
         foreach (Database::todas(
             "SELECT r.id, r.departamento_id, r.cargo, r.fecha_inicio, u.nombre, u.email

@@ -64,7 +64,7 @@ final class ConcesionesController extends Controller
     public function index(): void
     {
         $deptos = $this->alcance();
-        $nombres = Database::todas('SELECT id, nombre FROM departamentos ORDER BY nombre');
+        $nombres = Database::todas('SELECT d.id, d.nombre FROM departamentos d WHERE ' . \App\Modules\Directorio\DirectorioController::OCULTAS . ' ORDER BY d.nombre');
         if ($deptos !== null) {
             $nombres = array_values(array_filter($nombres, static fn(array $d): bool => in_array((int) $d['id'], $deptos, true)));
         }
@@ -104,7 +104,7 @@ final class ConcesionesController extends Controller
         } catch (\InvalidArgumentException | \DomainException $e) {
             flash('error', $e->getMessage());
         }
-        redirigir('concesiones');
+        redirigir(($_POST['volver'] ?? '') === 'directorio' ? 'directorio' : 'concesiones');
     }
 
     /** Programa, órgano o persona sobre el que se concede, cuando la función lo requiere (grafo.programa, grafo.organo, grafo.persona). */
