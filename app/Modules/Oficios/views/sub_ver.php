@@ -54,7 +54,9 @@ $edita = in_array($o['estado'], ['borrador', 'en_firma'], true);
       <a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/firmar')) ?>">Firmar (e.firma o autógrafa)</a>
     <?php endif; ?>
     <?php if ($o['estado'] === 'firmado' && $puedeFirmar): ?>
-      <form method="post" action="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/reabrir')) ?>" onsubmit="var m = prompt('¿Qué se va a corregir? Quedará anotado. El oficio dejará de aparecer como firmado hasta que lo firmes de nuevo y se enviará otra vez al destinatario.'); if (!m) return false; this.motivo.value = m; return true;"><?= $csrf ?><input type="hidden" name="motivo"><button class="btn" type="submit">Reabrir para editar y volver a firmar</button></form>
+      <form method="post" action="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/reabrir')) ?>" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" onsubmit="return confirm('El oficio dejará de aparecer como firmado hasta que lo firmes de nuevo, y se enviará otra vez al destinatario. ¿Reabrirlo?')"><?= $csrf ?>
+        <input type="text" name="motivo" maxlength="200" placeholder="Qué se va a corregir (opcional)" aria-label="Qué se va a corregir" style="min-width:230px">
+        <button class="btn" type="submit">Reabrir para editar y volver a firmar</button></form>
     <?php endif; ?>
     <?php if ($edita): ?>
       <form method="post" action="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/cancelar')) ?>" onsubmit="var m = prompt('Motivo de la cancelación:'); if (!m) return false; this.motivo.value = m; return true;"><?= $csrf ?><input type="hidden" name="motivo"><button class="btn btn-mini btn-peligro" type="submit">Cancelar oficio</button></form>
