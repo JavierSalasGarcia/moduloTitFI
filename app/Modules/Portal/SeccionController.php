@@ -48,7 +48,7 @@ final class SeccionController extends Controller
             $sub = trim((string) ($item['grupo'] ?? ''));
             $llave = $sub === '' ? '' : $sub;
             if (!isset($posicion[$llave])) { $posicion[$llave] = count($bloques); $bloques[] = ['subtitulo' => $sub, 'tarjetas' => [], 'subs' => []]; }
-            // Tercer nivel (solo Titulación): subcombo dentro del combo; sin subcombo, la tarjeta va directo en el combo.
+            // Tercer nivel (grupos «directo»): subcombo dentro del combo; sin subcombo, la tarjeta va directo en el combo.
             $sub2 = trim((string) ($item['subgrupo'] ?? ''));
             if ($sub2 === '') $bloques[$posicion[$llave]]['tarjetas'][] = $tarjeta;
             else $bloques[$posicion[$llave]]['subs'][$sub2][] = $tarjeta;

@@ -90,6 +90,34 @@ final class Pestanas
             ['recursos', 'Recursos del menú'],
             ['ajustes/organizacion', 'Estructura académica'],
         ]],
+        // Titulación: una entrada por tarea (el grupo ya no usa combos).
+        'tit-tramite' => ['titulo' => 'Mi trámite', 'descripcion' => 'Tu trámite de titulación de licenciatura, en qué etapa va y la obtención de grado de posgrado.', 'pestanas' => [
+            ['titulacion/licenciatura', 'Licenciatura'],
+            ['titulacion/estado', 'Estado de mi trámite'],
+            ['posgrado', 'Obtención de grado (posgrado)'],
+        ]],
+        'tit-atender' => ['titulo' => 'Me toca atender', 'descripcion' => 'Lo que espera tu acción en Titulación: pendientes, casos que sigues, protocolos por revisar y tu comité.', 'pestanas' => [
+            ['titulacion/pendientes', 'Mis pendientes'],
+            ['titulacion/seguimiento', 'Seguimiento de casos'],
+            ['titulacion/revision', 'Protocolos por revisar'],
+            ['titulacion/comision', 'Mi comité de revisión'],
+        ]],
+        'tit-protocolos' => ['titulo' => 'Protocolos', 'descripcion' => 'Protocolos recibidos y su revisión, todos los que siguen en curso y los registrados.', 'pestanas' => [
+            ['titulacion/protocolos', 'Recibidos'],
+            ['titulacion/protocolos/todos', 'En curso y registrados'],
+            ['titulacion/trazabilidad', 'Trazabilidad conjunta'],
+        ]],
+        'tit-validar' => ['titulo' => 'Validar trámites', 'descripcion' => 'Trámites de licenciatura y de posgrado por validar, expedientes para Servicios Escolares y accesos de egresados.', 'pestanas' => [
+            ['titulacion/gestion', 'Licenciatura'],
+            ['posgrado/gestion', 'Posgrado'],
+            ['titulacion/expedientes', 'Expedientes a Servicios Escolares'],
+            ['titulacion/accesos-egresados', 'Accesos de egresados'],
+        ]],
+        'tit-configurar' => ['titulo' => 'Configuración', 'descripcion' => 'Plazos y ajustes del módulo, comités y estructura de revisión de protocolos y textos de las constancias.', 'pestanas' => [
+            ['titulacion/configuracion', 'Plazos y ajustes'],
+            ['titulacion/estructura', 'Comités y estructura'],
+            ['titulacion/constancias/textos', 'Textos de constancias'],
+        ]],
         'tit-consultar' => ['titulo' => 'Consultar constancias y registros', 'pestanas' => [
             ['titulacion/constancias/busqueda', 'Constancias de un profesor', 'Busca a un profesor y descarga sus constancias de titulación, por año.'],
             ['titulacion/constancias/registros', 'Archivo histórico', 'Antecedentes de titulación de 2015 a 2026: solicitudes, protocolos recibidos, oficios, artículo 5 y aplazamientos. Solo consulta.'],

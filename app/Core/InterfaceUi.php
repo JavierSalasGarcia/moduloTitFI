@@ -17,7 +17,7 @@ final class InterfaceUi
     public const GRUPOS = [
         'Inicio' => ['slug' => 'inicio', 'icono' => 'panel', 'frase' => 'Tu portada y los avisos que requieren tu atención.'],
         'Trámites y seguimiento' => ['etiqueta' => 'Trámites', 'slug' => 'tramites', 'icono' => 'flujo', 'frase' => 'Apoyo de otras áreas, turnos de atención, firmas, constancias y oficios: lo que envías y lo que te toca atender.'],
-        'Titulación' => ['slug' => 'titulacion', 'icono' => 'academia', 'frase' => 'Tu trámite de titulación y las gestiones que te corresponden, ordenadas por tarea.', 'directo' => true],
+        'Titulación' => ['slug' => 'titulacion', 'icono' => 'academia', 'frase' => 'Tu trámite de titulación y las gestiones que te corresponden, ordenadas por tarea.'],
         'Consejos' => ['slug' => 'consejos', 'icono' => 'portafolio', 'frase' => 'Solicitudes a los HH. Consejos, comisiones, reuniones, actas y dictámenes.'],
         'Avisos y agenda' => ['slug' => 'agenda', 'icono' => 'reloj', 'frase' => 'Avisos y eventos de la Facultad, tu calendario y reuniones, y la ocupación de auditorios y salas.'],
         'Comunidad' => ['slug' => 'comunidad', 'icono' => 'usuarios', 'frase' => 'Directorio, estructura académica, foro, encuestas y comisiones para conocer y participar con la comunidad.', 'directo' => true],
@@ -28,7 +28,8 @@ final class InterfaceUi
 
     /**
      * ruta de la entrada => [combo ('-' = fuera del menú), subcombo ('' = directo en el combo), descripción de la tarjeta, título opcional].
-     * El combo y el subcombo solo se usan en los grupos «directo» (Titulación y Comunidad); el título, la descripción y el «-», en todos.
+     * El combo y el subcombo solo se usan en los grupos «directo» (hoy ninguno los ocupa: las tareas con varias páginas son centros con
+     * pestañas, App\Core\Pestanas); el título, la descripción y el «-» se aplican en todos los grupos.
      * Solo ordena y describe: los roles, concesiones y condiciones siguen viniendo de cada manifiesto.
      * `recursos/*` cubre los recursos dinámicos que configura la administración.
      */
@@ -110,6 +111,8 @@ final class InterfaceUi
                 if (empty($item['centro']) && !empty(self::NIVELES[$clave][3])) $item['titulo'] = self::NIVELES[$clave][3];
                 if ($desc !== '' && trim((string) ($item['descripcion'] ?? '')) === '') $item['descripcion'] = $desc;
             }
+            // Fuera de los grupos «directo» no hay combos: se ignora el `grupo` que traiga el manifiesto.
+            if (empty(self::GRUPOS[$group]['directo'])) { $item['grupo'] = ''; $item['subgrupo'] = ''; }
             $groups[$group]['items'][] = $item;
         }
         // Un subcombo con una sola entrada no tiene caso: la entrada pasa a colgar directo del combo.

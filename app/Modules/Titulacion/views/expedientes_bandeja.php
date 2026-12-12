@@ -7,7 +7,6 @@ $listos = array_filter($filas, static fn(array $f): bool => in_array($f['exp_est
 ?>
 <div class="tit-cabecera">
   <div>
-    <h1>Expedientes para Servicios Escolares</h1>
     <p class="texto-secundario">Cuando concluye la evaluación profesional, el Departamento de Titulación verifica el expediente con el formato oficial de integración de su opción de titulación. Los expedientes verificados se exportan en una carpeta comprimida para enviarla al Departamento de Servicios Escolares de la Administración Central.</p>
   </div>
 </div>

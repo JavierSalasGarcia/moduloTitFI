@@ -15,7 +15,6 @@ $pre = ['coincide' => 'Coincide con los registros', 'media' => 'Coincide a media
   .eg-tabla th{text-align:left;background:#f1f5f9;padding:6px 8px}
   .eg-tabla td{padding:6px 8px;border-top:1px solid #e2e8f0;vertical-align:top}
 </style>
-<h1>Accesos de egresados</h1>
 <p class="texto-secundario">Personas sin correo institucional que piden acceder solo al módulo de Titulación. Nada se activa sin tu aprobación.</p>
 <nav class="eg-tabs">
   <?php foreach (AccesoEgresados::ESTADOS as $k => $n): ?>

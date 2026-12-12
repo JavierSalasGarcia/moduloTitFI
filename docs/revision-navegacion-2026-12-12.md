@@ -14,7 +14,8 @@ Archivo y biblioteca, Personas y permisos y Ajustes. Administración, ~49 entrad
 área» (la usan titulares y profesores con permiso). **Fase 5, en parte:** la tabla 4.1 estaba desactualizada (el sínodo propuesto y el
 ratificado ya sugerían profesores); se agregaron sugerencias a asesor y coasesor (gestión del trámite), director, revisores y sinodales
 (captura de constancias) y director, codirector, tutor y sínodo (Posgrado). Quedan los asistentes de firma, el comité sin cuenta y el
-firmante del archivo de oficios (no son solo profesores: necesitan otro buscador) y la fase 4. Detalle técnico en `docs/CONTEXTO_DEL_SITIO.md` (§3 y bitácora) y `docs/GUIA_MODULOS.md` («Pestañas»).
+firmante del archivo de oficios (no son solo profesores: necesitan otro buscador) y la fase 4. **Fase 4 hecha:** Titulación sin combos, con los centros Mi trámite, Me toca atender, Protocolos, Validar trámites y
+Configuración (más los dos de constancias y Libros); administración, ~37 entradas en total. Detalle técnico en `docs/CONTEXTO_DEL_SITIO.md` (§3 y bitácora) y `docs/GUIA_MODULOS.md` («Pestañas»).
 
 ## 1. Diagnóstico
 

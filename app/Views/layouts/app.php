@@ -217,7 +217,7 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
           <li>
           <?php if (!empty($enlace['pagina']) && !empty($enlace['directo'])): ?>
             <?php
-              // Tres niveles (Titulación): grupo → combo (desplegable) → subcombo (subtítulo) → entradas. Su página de tarjetas: «Ver todo».
+              // Tres niveles (grupos «directo»): grupo → combo (desplegable) → subcombo (subtítulo) → entradas. Su página de tarjetas: «Ver todo».
               $combos = [];
               foreach ($enlace['items'] as $it) { $combos[trim((string) ($it['grupo'] ?? ''))][trim((string) ($it['subgrupo'] ?? ''))][] = $it; }
               // Segundo nivel: las entradas sueltas y los combos se intercalan en un solo orden alfabético.
