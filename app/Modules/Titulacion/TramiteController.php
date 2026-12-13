@@ -177,7 +177,7 @@ final class TramiteController extends TitulacionBase
         }
         $this->vista('tramite', [
             'pasos' => Services\Ruta::pasos($t, $flujo, $docs),
-            'adicionales' => Catalogo::formatosAdicionales((string) $t['tipo']),
+            'adicionales' => Catalogo::formatosAdicionales((string) $t['tipo'], (string) ($t['modalidad'] ?? '')),
             'linea' => $etapa['clave'] === 'protocolo' ? $this->lineaRevision($t) : null,
             'protocoloEnRevision' => (($ab = RevisionRepository::rondaAbierta((int) $t['id'])) !== null && $ab['estado'] !== 'recibida'),
             'titulo' => 'Trámite ' . $t['folio'],
@@ -638,7 +638,7 @@ final class TramiteController extends TitulacionBase
         if (!TitulacionAccess::puedeEditar($t)) {
             $this->prohibido('Edición de trámite ajeno o cerrado');
         }
-        $campos = Catalogo::formatosAdicionales((string) $t['tipo'])[$formato] ?? null;
+        $campos = Catalogo::formatosAdicionales((string) $t['tipo'], (string) ($t['modalidad'] ?? ''))[$formato] ?? null;
         if ($campos === null) {
             $this->noEncontrado();
         }

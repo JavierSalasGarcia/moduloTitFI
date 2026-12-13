@@ -130,7 +130,7 @@ final class Catalogo
                 'requisitos' => [
                     'Unidad económica creada formal y legalmente (evidencia expedida por autoridad competente).',
                     'Participación como propietario, socio, empresario o empleador durante al menos un año, concluido antes de iniciar el procedimiento.',
-                    'Individual o hasta tres pasantes del mismo programa.',
+                    'Trabajo individual: en la Facultad de Ingeniería cada trabajo tiene un solo autor.',
                     'Reporte de similitud iThenticate no mayor al 20 %.',
                 ],
                 'similitud' => 20,
@@ -153,7 +153,7 @@ final class Catalogo
             ],
             'tesis' => [
                 'nombre' => 'Tesis', 'tipo' => 'con_trabajo', 'art' => 'Art. 80, REP',
-                'resumen' => 'Investigación documental, experimental, empírica o teórica; individual o de hasta tres pasantes.',
+                'resumen' => 'Investigación documental, experimental, empírica o teórica, de un solo autor.',
                 'requisitos' => [
                     'Extensión mínima de 60 cuartillas (individual) a interlineado máximo de 1.5.',
                     'Reporte de similitud iThenticate no mayor al 20 %.',
@@ -166,6 +166,17 @@ final class Catalogo
     public static function modalidad(string $clave): ?array
     {
         return self::modalidades()[$clave] ?? null;
+    }
+
+    /**
+     * Modalidades en las que los formatos oficiales admiten coasesor: solo sus protocolos traen el campo y la solicitud
+     * para coasesorar solo tiene esas tres casillas (fi.uaemex.mx/titulacion, SolicitudCoasesoria v082025).
+     */
+    public const MODALIDADES_COASESOR = ['tesis', 'articulo', 'residencia'];
+
+    public static function admiteCoasesor(string $modalidad): bool
+    {
+        return in_array($modalidad, self::MODALIDADES_COASESOR, true);
     }
 
     /** Documentos de consulta que acompañan a una etapa (los formatos ya los genera la plataforma). */
@@ -211,8 +222,13 @@ final class Catalogo
      * Solicitudes que el pasante puede necesitar en algún momento del trámite: capturan algunos datos más y
      * la plataforma genera el formato ya llenado. clave => [etapas donde aplica ('*' todas), campos].
      */
-    public static function formatosAdicionales(string $tipo): array
+    public static function formatosAdicionales(string $tipo, ?string $modalidad = null): array
     {
+        if ($modalidad !== null && !self::admiteCoasesor($modalidad)) {
+            $todos = self::formatosAdicionales($tipo);
+            unset($todos['coasesoria']);
+            return $todos;
+        }
         $area = static fn(string $k, string $l, int $max = 900): array => ['k' => $k, 'label' => $l, 'tipo' => 'area', 'filas' => 3, 'max' => $max, 'req' => true];
         $txt = static fn(string $k, string $l, bool $req = true): array => ['k' => $k, 'label' => $l, 'tipo' => 'texto', 'max' => 160, 'req' => $req];
         $comunes = [
@@ -280,6 +296,9 @@ final class Catalogo
             ['k' => 'asesor_correo', 'label' => 'Asesor: correo electrónico', 'tipo' => 'email', 'max' => 120, 'req' => true, 'prof_correo' => 'asesor'],
             ['k' => 'asesor_grado', 'label' => 'Asesor: grado (Dr., Mtra., Ing.…)', 'tipo' => 'texto', 'max' => 30, 'req' => true, 'prof_grado' => 'asesor'],
             ['k' => 'asesor_genero', 'label' => 'Asesor: género', 'tipo' => 'select', 'opciones' => ['masculino' => 'Masculino', 'femenino' => 'Femenino'], 'req' => true, 'prof_genero' => 'asesor'],
+        ];
+        // Coasesor: solo en tesis, artículo y residencia (self::MODALIDADES_COASESOR), como en sus protocolos oficiales.
+        $coasesor = [
             ['k' => 'coasesor', 'h' => 'Coasesor', 'label' => 'Coasesor (opcional): nombre', 'tipo' => 'texto', 'max' => 160, 'req' => false, 'vacio' => 'No aplica', 'prof' => 'coasesor', 'ayuda' => 'Si registras coasesor, después de aprobado tu protocolo y antes de solicitar la fecha de tu examen previo debes ingresar la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno (la plataforma te la pide en «Desarrollo del trabajo escrito»).'],
             ['k' => 'coasesor_correo', 'label' => 'Coasesor: correo electrónico', 'tipo' => 'email', 'max' => 120, 'req' => false, 'prof_correo' => 'coasesor'],
             ['k' => 'coasesor_grado', 'label' => 'Coasesor: grado', 'tipo' => 'texto', 'max' => 30, 'req' => false, 'prof_grado' => 'coasesor'],
@@ -292,7 +311,7 @@ final class Catalogo
         $objetivo = fn(string $h = 'Objetivo general', string $ayuda = 'Incluye un verbo en infinitivo (analizar, construir, aplicar).') => $a('objetivo', $h, 'Objetivo general', $ayuda);
 
         $definiciones = [
-            'tesis' => ['ProtocoloTesis.docx', [$titulo(), ...$asesor, $area,
+            'tesis' => ['ProtocoloTesis.docx', [$titulo(), ...$asesor, ...$coasesor, $area,
                 $a('planteamiento', 'Planteamiento del problema', 'Planteamiento del problema', 'Contexto o antecedente, actualidad y relevancia, vinculación con el área de estudio.'),
                 $a('justificacion', 'Justificación', 'Justificación', 'Importancia, impacto, beneficios, alcances y limitaciones.'),
                 $a('hipotesis', 'Hipótesis', 'Hipótesis', 'Lo que se busca probar; explicaciones tentativas del fenómeno.'),
@@ -323,7 +342,7 @@ final class Catalogo
                 $objetivo('Objetivo general', 'Actividades realizadas dentro de la unidad económica.'), $refs, $crono('Planificación de actividades')]],
             'residencia' => ['ProtocoloResidencia.docx', [
                 ['k' => 'investigador', 'h' => 'Nombre del profesor investigador responsable del proyecto', 'label' => 'Profesor investigador responsable del proyecto (SNI u organismo similar)', 'tipo' => 'texto', 'max' => 160, 'req' => true, 'reservado' => true, 'ayuda' => 'Este dato no lo ven quienes revisan tu protocolo (doble ciego).'],
-                ...$asesor, $area,
+                ...$asesor, ...$coasesor, $area,
                 ['k' => 'proyecto', 'h' => 'Título del proyecto de investigación', 'label' => 'Título del proyecto de investigación', 'tipo' => 'area', 'filas' => 2, 'max' => 400, 'req' => true],
                 ['k' => 'clave_proyecto', 'h' => 'Clave de registro del proyecto', 'label' => 'Clave de registro del proyecto', 'tipo' => 'texto', 'max' => 80, 'req' => true],
                 $a('descripcion', 'Descripción general del proyecto de investigación', 'Descripción general del proyecto de investigación', 'Antecedentes y objetivo del proyecto al que te incorporaste.'),
@@ -331,7 +350,7 @@ final class Catalogo
                 $objetivo('Objetivo general de la residencia', 'Verbo en infinitivo medible u observable.'), $crono('Planificación de actividades')],
                 ['Fecha de inicio de la residencia:' => 'fecha_inicio', 'Fecha de conclusión:' => 'fecha_fin'],
                 [['k' => 'fecha_inicio', 'label' => 'Fecha de inicio de la residencia', 'tipo' => 'fecha', 'req' => true], ['k' => 'fecha_fin', 'label' => 'Fecha de conclusión', 'tipo' => 'fecha', 'req' => true]]],
-            'articulo' => ['ProtocoloArticulo.docx', [$titulo('Título tentativo del artículo especializado', 'Título tentativo del artículo'), $area, ...$asesor,
+            'articulo' => ['ProtocoloArticulo.docx', [$titulo('Título tentativo del artículo especializado', 'Título tentativo del artículo'), $area, ...$asesor, ...$coasesor,
                 ['k' => 'revista', 'h' => 'Nombre de la revista indizada', 'label' => 'Nombre de la revista indizada', 'tipo' => 'texto', 'max' => 200, 'req' => true],
                 ['k' => 'indice', 'h' => 'Nombre del índice al que pertenece', 'label' => 'Índice al que pertenece (nombre y URL)', 'tipo' => 'area', 'filas' => 2, 'max' => 400, 'req' => true],
                 $a('resumen', 'Descripción general (resumen) del artículo especializado', 'Descripción general (resumen) del artículo', 'Contexto o antecedentes, planteamiento del problema, objetivos y metodología.'),
@@ -579,7 +598,7 @@ final class Catalogo
             'formatos' => ['protocolo'],
             'documentos' => [
                 ['validacion' => 'comision'] + self::doc('protocolo_firmado', 'Solicitud y protocolo firmados (pasante y asesor)', 'La plataforma lo genera con lo que escribiste; tu asesor lo firma por correo. Después lo revisa el comité de tu licenciatura.', null, 'protocolo'),
-                self::doc('carta_presentacion', 'Carta de presentación del pasante y asesor', 'Descárgala en blanco desde «Formatos en blanco».', 'Solo para instituciones incorporadas.'),
+                self::doc('carta_presentacion', 'Carta de presentación del pasante y asesor', 'Genérala ya llenada en «Solicitudes y formatos adicionales» (Carta de presentación), imprímela en la hoja membretada de tu escuela, recaba las firmas del responsable y del Jefe de Titulación de la escuela y súbela aquí.', 'Solo para instituciones incorporadas.'),
             ],
             'personal' => [
                 'titulo' => 'Aprobación del protocolo y oficio de aprobación del tema',
@@ -652,7 +671,8 @@ final class Catalogo
         $docsFinal = [
             self::doc('solicitud_eval', 'Solicitud para presentar la evaluación profesional (trabajo escrito)', 'La plataforma lo genera con tus datos; lo firmas electrónicamente y la Subdirección lo autoriza.', null, 'trabajo_eval'),
             self::doc('trabajo_final', 'Trabajo escrito final en PDF', 'Con oficio de autorización de impresión, resumen y carta de autorización para el Repositorio Institucional.'),
-            self::doc('similitud_final', 'Reporte de porcentaje de similitud (iThenticate)', 'No mayor al ' . $limite . ' %.'),
+            // En Artículo los requisitos oficiales sustituyen este reporte por la constancia de índices de la revista.
+            ...($modalidad === 'articulo' ? [] : [self::doc('similitud_final', 'Reporte de porcentaje de similitud (iThenticate)', 'No mayor al ' . $limite . ' %.')]),
             ...$evidencias,
             self::doc('cert_licenciatura', 'Certificado de estudios de licenciatura', 'Descargado del Portal de alumnos.'),
             self::doc('cert_servicio_social', 'Certificado de servicio social'),

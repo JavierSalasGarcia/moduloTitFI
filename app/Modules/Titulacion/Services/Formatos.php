@@ -32,7 +32,7 @@ final class Formatos
         }
         $etapas = Catalogo::etapas((string) $tramite['modalidad'], $tramite['variante'] ?: null);
         $claves = array_column($etapas, 'clave');
-        $adicionales = Catalogo::formatosAdicionales((string) $tramite['tipo']);
+        $adicionales = Catalogo::formatosAdicionales((string) $tramite['tipo'], (string) ($tramite['modalidad'] ?? ''));
         if (isset($adicionales[$formato])) {
             foreach ($adicionales[$formato] as $campo) {
                 $valor = self::valorAdicional($tramite, $formato, $campo);

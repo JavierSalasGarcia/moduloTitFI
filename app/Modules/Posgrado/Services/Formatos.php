@@ -335,6 +335,8 @@ final class Formatos
             'miembros' => $miembros,
             'definitivo' => $definitivo,
             'propuesta' => ['fecha' => (string) ($s['fecha'] ?? ''), 'hora' => (string) ($s['hora'] ?? ''), 'modalidad' => (string) ($s['modalidad'] ?? '')],
+            // Modelo de tesis del examen de grado (tradicional o por artículo); si no se capturó, el del examen previo.
+            'modelo' => (string) (($s['modelo'] ?? '') !== '' ? $s['modelo'] : ($t['datos']['previo']['modelo'] ?? '')),
             'prog' => ['fecha' => (string) ($prog['fecha'] ?? ''), 'hora' => (string) ($prog['hora'] ?? ''), 'lugar' => (string) ($prog['lugar'] ?? ''), 'modalidad' => (string) ($prog['modalidad'] ?? 'presencial')],
             'fecha_examen' => (string) ($res['fecha'] ?? $prog['fecha'] ?? ''),
             'firmante' => Configuracion::firmante(),
@@ -601,7 +603,14 @@ final class Formatos
         self::parrafo($pdf, 'Con el envío de un cordial saludo, me dirijo a usted para solicitar su autorización para que el egresado/a: ' . $x['nombre']
             . ' con número de cuenta: ' . $x['cuenta'] . ' del Programa: ' . $x['programa'] . ', presente su EVALUACIÓN DE GRADO, de su proyecto de investigación de la modalidad: '
             . $x['modalidad_nombre'] . ' intitulado: «' . $x['titulo'] . '» el día: ' . self::fecha($p['fecha'], true) . ' a las ' . self::hora($p['hora'])
-            . ' horas, con el siguiente Sínodo propuesto:', 10, 1.5);
+            . ' horas, con los siguientes datos:', 10, 1.5);
+        // La guía de requisitos (paso 2) pide el modelo de tesis y el sínodo conforme al Art. 65 del REA.
+        $pdf->SetX(self::IZQ + 6);
+        $pdf->SetFont('Helvetica', '', 10);
+        $pdf->MultiCell(self::ANCHO - 6, 5.2, self::l1('• Modelo de tesis a presentar: ' . (Catalogo::modelosPrevio()[$x['modelo']] ?? '—')), 0, 'L');
+        $pdf->Ln(1.5);
+        $pdf->SetFont('Helvetica', 'B', 10);
+        $pdf->Cell(0, 6, self::l1('Sínodo propuesto (Art. 65 del Reglamento de Estudios Avanzados):'), 0, 1);
         $cols = [['No.', 10, 'C'], ['Nombre completo del profesor', 96], ['Tipo de miembro', 60]];
         $pdf->SetFont('Helvetica', 'B', 10);
         $pdf->Cell(0, 6, 'Propietarios:', 0, 1);

@@ -468,10 +468,11 @@ final class FormatosOficiales
         $pdf->recuadro('Las razones por las que se requiere la coasesoría, son las siguientes:', (string) ($c['razones'] ?? ''), 18);
         $bloques = [
             ['rol' => 'asesor', 'arriba' => 'ATENTAMENTE', 'nombre' => $x['asesor'] ?: ' ', 'cargo' => ['NOMBRE Y FIRMA DEL ASESOR']],
-            ['rol' => 'coasesor', 'arriba' => 'Vo.Bo.', 'nombre' => $coasesor ?: ' ', 'cargo' => ['NOMBRE Y FIRMA DEL', 'COASESOR PROPUESTO']],
+            ['rol' => 'coasesor', 'arriba' => '', 'nombre' => $coasesor ?: ' ', 'cargo' => ['NOMBRE Y FIRMA DEL', 'COASESOR PROPUESTO']],
         ];
         if ($x['incorporada']) {
-            $bloques[] = ['rol' => 'responsable', 'nombre' => ' ', 'cargo' => ['RESPONSABLE DEL ÁREA DE TITULACIÓN', 'Y SELLO DE LA INSTITUCIÓN']];
+            // Como en el formato oficial, el único Vo.Bo. es el del responsable de la escuela incorporada.
+            $bloques[] = ['rol' => 'responsable', 'arriba' => 'Vo.Bo.', 'nombre' => ' ', 'cargo' => ['RESPONSABLE DEL ÁREA DE TITULACIÓN', 'Y SELLO DE LA INSTITUCIÓN']];
         }
         $cajas = $pdf->firmas($bloques);
         return [$pdf->Output('S'), $cajas];

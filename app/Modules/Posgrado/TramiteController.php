@@ -355,6 +355,7 @@ final class TramiteController extends PosgradoBase
         $fecha = self::linea($_POST['fecha'] ?? '', 10);
         $hora = self::linea($_POST['hora'] ?? '', 5);
         $modalidad = in_array($_POST['modalidad'] ?? '', ['presencial', 'virtual'], true) ? (string) $_POST['modalidad'] : '';
+        $modelo = array_key_exists((string) ($_POST['modelo'] ?? ''), Catalogo::modelosPrevio()) ? (string) $_POST['modelo'] : '';
         $hoy = new \DateTimeImmutable('today');
         $minima = Calendario::agregarHabiles($hoy, Catalogo::DIAS_MINIMOS);
         $fechaAntes = (string) ($t['datos']['sinodo']['fecha'] ?? '');
@@ -375,7 +376,7 @@ final class TramiteController extends PosgradoBase
             $hora = '';
         }
         $datos = $t['datos'];
-        $datos['sinodo'] = ['miembros' => $miembros, 'fecha' => $fecha, 'hora' => $hora, 'modalidad' => $modalidad];
+        $datos['sinodo'] = ['miembros' => $miembros, 'fecha' => $fecha, 'hora' => $hora, 'modalidad' => $modalidad, 'modelo' => $modelo];
         $hitos = PosgradoRepository::hitos((int) $t['id']);
         $bloqueos = Firmas::bloqueos(['datos' => $datos] + $t, $hitos);
         if ($bloqueos) {

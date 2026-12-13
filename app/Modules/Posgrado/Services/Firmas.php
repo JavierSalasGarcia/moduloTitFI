@@ -37,7 +37,7 @@ final class Firmas
     private const CAMPOS = [
         'voto' => ['nombre', 'cuenta', 'programa', 'fecha_previo', 'modalidad_nombre', 'titulo', 'director'],
         'datos_interesado' => ['nombre', 'cuenta', 'acentos', 'plan', 'programa', 'telefono', 'correo', 'ocupacion'],
-        'solicitud' => ['nombre', 'cuenta', 'programa', 'modalidad_nombre', 'titulo', 'propuesta', 'miembros', 'director'],
+        'solicitud' => ['nombre', 'cuenta', 'programa', 'modalidad_nombre', 'titulo', 'propuesta', 'miembros', 'director', 'modelo'],
         'visto_bueno' => ['programa', 'nombre', 'titulo', 'propuesta', 'miembros'],
         'solicitud_previo' => ['nombre', 'cuenta', 'programa', 'modalidad_nombre', 'titulo', 'propuesta', 'miembros', 'director'],
         'vb_previo' => ['programa', 'nombre', 'titulo', 'propuesta', 'miembros'],

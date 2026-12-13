@@ -396,6 +396,15 @@ cierra cuando salen por SICOINS. No es el módulo `Tickets` (apoyo entre áreas)
 - Corregido: `/ingesta/nueva` mostraba «Tu cuenta no puede ingresar documentos…» a quien llegaba por la dirección; ahora responde «Página no encontrada».
 - Queda fuera: el comité sin cuenta de `Titulacion/views/estructura.php` (archivo con trabajo en curso sin commit).
 
+### Formatos de titulación y grado contra los oficiales (2026-12-13)
+- Revisión de todos los formatos de licenciatura (fi.uaemex.mx/titulacion) y de posgrado (`formulariosPosgrado/` y guías de requisitos) contra lo que genera la plataforma. Corregido:
+- **Un solo autor**: Tesis y Autoempleo ya no dicen «hasta tres pasantes».
+- **Coasesor solo en Tesis, Artículo y Residencia** (`Titulacion\Catalogo::MODALIDADES_COASESOR`), como los protocolos oficiales y la solicitud para coasesorar. En las demás modalidades el protocolo no pide coasesor, «Solicitudes y formatos adicionales» no ofrece la coasesoría y `Flujo::tieneCoasesor` es falso.
+- **Solicitud para coasesorar**: sin «Vo.Bo.» sobre el coasesor; el único Vo.Bo. es el del responsable de la escuela incorporada, como en el oficial.
+- **Carta de presentación** (incorporadas): la indicación remite a «Solicitudes y formatos adicionales», donde se genera llenada.
+- **Artículo especializado**: la documentación final ya no pide el reporte de similitud; los requisitos oficiales lo sustituyen por la constancia de índices.
+- **Posgrado, oficio de solicitud de evaluación de grado**: lleva el modelo de tesis (tradicional o por artículo; se captura con la propuesta de sínodo y, si no, toma el del previo) y el sínodo conforme al Art. 65 del REA, como pide la guía. `faltantesSinodo` exige el modelo.
+
 ### Asesores: «Mis asesorados» en licenciatura y posgrado (2026-12-12)
 - **Licenciatura** (`/titulacion/asesorados`, pestaña de «Me toca atender»): quien aparece como asesor o coasesor en el protocolo (por correo, el vigente o uno anterior verificado; nunca por nombre: `Services\Asesorias`) ve a cada asesorado con su etapa, lo que falta de su expediente y su siguiente paso. Abre el expediente (`TitulacionAccess::puedeVer`) y puede llenar los datos y subir los PDF de la etapa en curso (`puedeCapturar`); firmar, confirmar, «No me aplica» y dejar el trámite siguen siendo del pasante (`puedeEditar`). Los campos de la asesoría (nombre, correo, grado y género del asesor y coasesor) no los cambia la asesoría. Todo queda en la bitácora con su nombre. Doble ciego: la asesoría ve lo mismo que el pasante, nunca a los revisores.
 - **Posgrado** (`/posgrado/asesorados`, grupo «Obtención de grado»): el director o codirector de tesis (correo capturado por el egresado; `PosgradoAccess::rolDireccion`, `PosgradoRepository::dirigidos` descifra y compara) ve a sus asesorados, abre su expediente, captura sus datos y sube sus PDF (`puedeCapturar`). Los datos de la dirección de tesis, pedir el voto, firmar, proponer el sínodo y el folio del SICDE siguen siendo del egresado.

@@ -56,6 +56,10 @@ final class Flujo
                 $faltan[] = $e;
             }
         }
+        // El oficio de solicitud lleva el modelo de tesis; sirve el capturado en la propuesta o el del examen previo.
+        if (($s['modelo'] ?? '') === '' && ($t['datos']['previo']['modelo'] ?? '') === '') {
+            $faltan[] = 'modelo de tesis';
+        }
         return $faltan;
     }
 

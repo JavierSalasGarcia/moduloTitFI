@@ -224,3 +224,12 @@ Siguen siendo del personal: revisar los documentos que sube el alumno (certifica
 **Roles del personal que revisa la documentación.**
 - Licenciatura: rol **operativo** (o titular/coordinador) en la dependencia «Departamento de Evaluación Profesional y Grado» (o en la Subdirección Académica), o la concesión **`titulacion.personal`** con vigencia.
 - Posgrado: rol **operativo** en «Coordinación de Estudios Avanzados» (Apoyo a Grado), o la concesión **`posgrado.personal`**, que se agregó al catálogo de `App\Core\Acceso` (antes no se podía conceder).
+
+## Formatos contra los oficiales (2026-12-13)
+
+- **Un solo autor** en todas las modalidades; el catálogo ya no menciona trabajos de hasta tres pasantes.
+- **Coasesor**: solo en Tesis, Artículo especializado y Reporte de residencia (`Catalogo::MODALIDADES_COASESOR`, `Catalogo::admiteCoasesor`). Son los únicos protocolos oficiales con ese campo y las únicas casillas de la solicitud para coasesorar. En las demás modalidades el protocolo no pide coasesor, `formatosAdicionales($tipo, $modalidad)` no ofrece `coasesoria` y `Flujo::tieneCoasesor` es falso.
+- **Solicitud para coasesorar** (`FormatosOficiales::coasesoria`): el coasesor firma sin «Vo.Bo.»; el único Vo.Bo. es el del responsable del área de titulación de la escuela incorporada.
+- **Carta de presentación** (incorporadas): se genera en «Solicitudes y formatos adicionales»; el documento `carta_presentacion` lo indica.
+- **Artículo especializado**: sin `similitud_final` en la documentación final; lo sustituye la constancia de índices de la revista.
+- **Posgrado**: el oficio de solicitud de evaluación de grado (`Formatos::solicitud`) incluye el modelo de tesis (`datos.sinodo.modelo`, o `datos.previo.modelo` si no se capturó) y el encabezado «Sínodo propuesto (Art. 65 del Reglamento de Estudios Avanzados)». El modelo entra en la huella de la solicitud (`Firmas::CAMPOS`).

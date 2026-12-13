@@ -64,9 +64,12 @@ final class Flujo
         return $f->modify('+' . $anios . ' years') < ($hoy ?? new \DateTimeImmutable('today'));
     }
 
-    /** ¿El protocolo registra un coasesor? */
+    /** ¿El protocolo registra un coasesor? Solo cuenta en las modalidades cuyo formato oficial lo admite. */
     public static function tieneCoasesor(array $tramite): bool
     {
+        if (!Catalogo::admiteCoasesor((string) ($tramite['modalidad'] ?? ''))) {
+            return false;
+        }
         $co = trim((string) ($tramite['datos']['protocolo']['coasesor'] ?? ''));
         return $co !== '' && mb_strtolower($co) !== 'no aplica';
     }

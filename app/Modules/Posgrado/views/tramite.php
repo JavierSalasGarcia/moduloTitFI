@@ -372,10 +372,12 @@ $puedeRecordar = $puedeRecordar ?? false;
             <?php endfor; ?>
           </fieldset>
           <fieldset class="pos-fieldset" <?= $editaSinodo ? '' : 'disabled' ?>>
-            <legend>Fecha y hora que propones</legend>
+            <legend>Fecha, hora y modelo de tesis que propones</legend>
             <div class="pos-campos">
               <label>Fecha<input type="date" name="fecha" min="<?= e($fechaMinima) ?>" value="<?= e((string) ($s['fecha'] ?? '')) ?>"></label>
               <label>Hora<input type="time" name="hora" min="07:00" max="20:00" step="900" value="<?= e((string) ($s['hora'] ?? '')) ?>"></label>
+              <?php $modeloDef = (string) (($s['modelo'] ?? '') !== '' ? $s['modelo'] : ($t['datos']['previo']['modelo'] ?? '')); ?>
+              <label>Modelo de tesis<select name="modelo"><option value="">Elige…</option><?php foreach (Catalogo::modelosPrevio() as $k => $v): ?><option value="<?= e($k) ?>"<?= $modeloDef === $k ? ' selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?></select></label>
               <div class="ancho"><span style="font-size:13px;font-weight:600">Modalidad del examen</span>
                 <div class="pos-radios"><label><input type="radio" name="modalidad" value="presencial"<?= $chk(($s['modalidad'] ?? 'presencial') === 'presencial') ?>> Presencial</label><label><input type="radio" name="modalidad" value="virtual"<?= $chk(($s['modalidad'] ?? '') === 'virtual') ?>> Virtual</label></div></div>
             </div>
