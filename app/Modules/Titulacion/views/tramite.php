@@ -318,8 +318,18 @@ if ($t['estado'] === 'abierto') {
               <?php else: ?>
                 <form method="post" action="<?= url($base . '/generar/' . $etapa['clave'] . '/' . $dc) ?>">
                   <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
-                  <button class="btn btn-mini btn-primario" type="submit"><?= $dc === 'protocolo_firmado' ? ($est === 'rechazado' ? 'Generar la versión corregida y firmarla' : 'Generar el protocolo y firmarlo') : ($dc === 'voto_aprobatorio' ? 'Generar el voto y pedir las firmas' : ($dc === 'solicitud_coasesoria' ? 'Generar y pedir la firma de mi asesor y coasesor' : 'Generar y firmar')) ?></button>
+                  <button class="btn btn-mini btn-primario" type="submit"><?= $dc === 'protocolo_firmado' ? ($est === 'rechazado' ? 'Generar la versión corregida y firmarla' : 'Generar el protocolo y firmarlo') : ($dc === 'voto_aprobatorio' ? 'Generar el voto y pedir las firmas' : ($dc === 'solicitud_coasesoria' ? 'Generar y pedir la firma de mi asesor y coasesor' : ($dc === 'carta_ri' ? 'Generar la carta de autorización y firmarla' : 'Generar y firmar'))) ?></button>
                 </form>
+                <?php if (!empty($d['alternativa'])): $impAlt = \App\Modules\Titulacion\Services\Formatos::impedimento((string) $d['alternativa'], $t); ?>
+                  <p class="nota" style="margin-top:8px"><strong>¿Tu trabajo está en dictaminación o con embargo en una revista o editorial?</strong> Entonces corresponde la carta de excepción.
+                  <?php if ($impAlt): ?>Captura primero el medio y la fecha en que termina el embargo en <a href="#adicionales">«Solicitudes y formatos adicionales»</a> (Carta de excepción).<?php endif; ?></p>
+                  <?php if (!$impAlt): ?>
+                    <form method="post" action="<?= url($base . '/generar/' . $etapa['clave'] . '/' . $dc) ?>">
+                      <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="formato" value="<?= e((string) $d['alternativa']) ?>">
+                      <button class="btn btn-mini" type="submit">Generar la carta de excepción y firmarla</button>
+                    </form>
+                  <?php endif; ?>
+                <?php endif; ?>
               <?php endif; ?>
               <?php if ($d['condicion'] && $est !== 'no_aplica' && empty($d['oficio'])): ?>
                 <form method="post" action="<?= url($base . '/noaplica/' . $etapa['clave'] . '/' . $dc) ?>" style="margin-top:4px">

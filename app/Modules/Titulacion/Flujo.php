@@ -110,6 +110,10 @@ final class Flujo
                 if (($d['solo_si'] ?? '') === 'coasesor' && (!self::tieneCoasesor($tramite) || isset($hitos['revision']))) {
                     continue;
                 }
+                // Evidencia del embargo: solo si la carta del Repositorio Institucional vigente es la de excepción.
+                if (($d['solo_si'] ?? '') === 'ri_excepcion' && ($tramite['datos']['ri_tipo'] ?? '') !== 'excepcion') {
+                    continue;
+                }
                 $fila = $docs[$clave . '|' . $d['clave']] ?? null;
                 $estado = !empty($fila['pendiente_firmas']) ? 'firmas' : ($fila['estado'] ?? 'pendiente');
                 $cotejado = empty($d['cotejo']) || !empty($fila['cotejo_en']);

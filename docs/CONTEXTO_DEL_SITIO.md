@@ -407,6 +407,7 @@ cierra cuando salen por SICOINS. No es el módulo `Tickets` (apoyo entre áreas)
 - **Validación automática** de `revision_firmada`, `sustentacion_firmada` y `voto_aprobatorio` al firmar el último.
 - **Observaciones**: razón obligatoria, correo + notificación, pendiente «Corregir» y recordatorio cada 7 días (licenciatura y posgrado).
 - **Concesión `posgrado.personal`** agregada al catálogo. Detalle y tabla de pasos obviados en `docs/TITULACION.md`.
+- **Carta del Repositorio Institucional** generada por la plataforma (autorización, validada al firmarse; o excepción con evidencia del embargo). Un solo autor siempre: sin coautor.
 
 ### Biblioteca: número de cuenta y programa de cada donación; coasesor de licenciatura ante los Consejos (migración 094, 2026-12-12)
 - **Donaciones**: la Biblioteca registra número de cuenta y nombre (cifrados) y el programa para el que se dona (`lib_donaciones.programa_id`). Cada trámite cuenta solo las donaciones de su nivel (quien donó en licenciatura dona otro libro para el grado). El registro se ve en el expediente: pasante, asesor y coasesor (licenciatura); egresado, director y codirector (posgrado); y en las pantallas de validación. Detalle: `docs/DONACION_LIBROS.md`.

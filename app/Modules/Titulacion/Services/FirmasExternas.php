@@ -23,6 +23,7 @@ final class FirmasExternas
     /**
      * Documentos que no necesitan la validación del Departamento: la plataforma los generó con los datos del trámite y las firmas
      * se hicieron en línea, así que quedan validados en cuanto firma el último (la solicitud de coasesoría va directo a los Consejos).
+     * La carta de autorización del Repositorio Institucional también (la de excepción la revisa el personal junto con la evidencia).
      */
     public const VALIDADOS_AL_FIRMAR = ['revision_firmada', 'sustentacion_firmada', 'voto_aprobatorio'];
 
@@ -280,7 +281,7 @@ final class FirmasExternas
             RevisionProtocolo::nuevaRonda($t, (int) $doc['id']);
         } elseif ($doc['clave'] === Coasesoria::CLAVE) {
             Coasesoria::enviarAConsejos($t, $doc, (int) $usuario['id']);
-        } elseif (in_array($doc['clave'], self::VALIDADOS_AL_FIRMAR, true)) {
+        } elseif (in_array($doc['clave'], self::VALIDADOS_AL_FIRMAR, true) || ($doc['clave'] === 'carta_ri' && ($t['datos']['ri_tipo'] ?? '') !== 'excepcion')) {
             // La plataforma lo generó con los datos del trámite y todos firmaron en línea: no hay nada que revisar a mano.
             Database::ejecutar("UPDATE tit_documentos SET estado = 'aprobado', comentario = ?, revisado_por = NULL, revisado_en = NOW() WHERE id = ? AND estado = 'en_revision'",
                 ['Validado por la plataforma: lo generó con los datos del trámite y todos firmaron en línea.', (int) $doc['id']]);

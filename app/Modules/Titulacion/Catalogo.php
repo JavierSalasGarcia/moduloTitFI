@@ -193,8 +193,8 @@ final class Catalogo
             'sustentacion' => $f('Solicitud de sustentación del trabajo escrito (examen definitivo)', 'el pasante y el asesor (Vo. Bo.)'),
             'trabajo_eval' => $f('Solicitud para presentar la evaluación profesional mediante trabajo escrito', 'el pasante; autoriza la Subdirección Académica'),
             'requisitos' => $f('Requisitos para la evaluación profesional (con el estado de cada documento)', 'informativo'),
-            'carta_ri' => $f('Carta de autorización para publicación en el Repositorio Institucional', 'el pasante (y coautor, si lo hay)'),
-            'carta_excepcion_ri' => $f('Carta de excepción para publicación en el Repositorio Institucional', 'el pasante (y coautor, si lo hay)'),
+            'carta_ri' => $f('Carta de autorización para publicación en el Repositorio Institucional', 'el pasante'),
+            'carta_excepcion_ri' => $f('Carta de excepción para publicación en el Repositorio Institucional', 'el pasante'),
             'art5' => $f('Solicitud para continuar con la evaluación profesional (Art. 5, REP)', 'el pasante (y asesor si hay trabajo escrito)'),
             'prorroga' => $f('Solicitud de prórroga del tema', 'el pasante y el asesor (Vo. Bo.)'),
             'cambio_asesor' => $f('Solicitud de cambio de asesor', 'el pasante, el asesor actual y el propuesto'),
@@ -229,8 +229,9 @@ final class Catalogo
             'cambios' => [$area('actual', 'Situación actual'), $area('propuestos', 'Cambios propuestos'), $area('motivos', 'Motivos del cambio')],
             'coasesoria' => [$txt('coasesor', 'Grado y nombre del coasesor propuesto (vacío: el registrado en tu protocolo)', false), $area('razones', 'Justificación: razones por las que se requiere la coasesoría')],
             'carta_presentacion' => [],
-            'carta_ri' => [$txt('coautor', 'Coautor (solo si son dos tesistas)', false), $txt('coautor_cuenta', 'Número de cuenta del coautor', false)],
-            'carta_excepcion_ri' => [$txt('medio', 'Publicación o medio donde está en dictaminación o embargo'), $txt('folio_medio', 'Número de folio (si lo hay)', false), ['k' => 'fecha_libre', 'label' => 'Fecha en que termina el embargo', 'tipo' => 'fecha', 'req' => true], $txt('coautor', 'Coautor (solo si son dos tesistas)', false), $txt('coautor_cuenta', 'Número de cuenta del coautor', false)],
+            // En Ingeniería el trabajo siempre tiene un solo autor: las cartas del RI no llevan coautor.
+            'carta_ri' => [],
+            'carta_excepcion_ri' => [$txt('medio', 'Publicación o medio donde está en dictaminación o embargo'), $txt('folio_medio', 'Número de folio (si lo hay)', false), ['k' => 'fecha_libre', 'label' => 'Fecha en que termina el embargo', 'tipo' => 'fecha', 'req' => true]],
         ] + $comunes;
     }
 
@@ -652,7 +653,9 @@ final class Catalogo
             self::doc('cert_licenciatura', 'Certificado de estudios de licenciatura', 'Descargado del Portal de alumnos.'),
             self::doc('cert_servicio_social', 'Certificado de servicio social'),
             ...self::docsIdentidad(true, true),
-            self::doc('carta_ri', 'Carta de autorización o de excepción para publicar en el Repositorio Institucional', 'Entrega la que corresponda; descárgala en «Formatos en blanco».'),
+            // La plataforma la llena: autorización, o excepción si el trabajo está en dictaminación o embargo (TramiteController::generar).
+            ['alternativa' => 'carta_excepcion_ri'] + self::doc('carta_ri', 'Carta de autorización o de excepción para publicar en el Repositorio Institucional', 'La plataforma la llena con tus datos y la firmas con tu garabato. Si tu trabajo está en dictaminación o con embargo en una revista o editorial, genera la carta de excepción (pide el medio y la fecha en que termina el embargo) y sube la captura de pantalla que lo demuestra.', null, 'carta_ri'),
+            ['solo_si' => 'ri_excepcion'] + self::doc('evidencia_embargo', 'Captura de pantalla que demuestra la dictaminación o el embargo', 'Solo si generaste la carta de excepción: la pantalla del medio donde se ve tu trabajo en dictaminación o embargo (y el folio, si lo hay).'),
             self::doc('recibo_derechos', 'Recibo de pago: derechos de evaluación profesional ($' . number_format(self::COSTOS['evaluacion_trabajo']) . ')', 'Se solicita en Control Escolar de la Facultad.'),
             self::doc('recibo_titulo', 'Recibo de pago: expedición de título ($' . number_format(self::COSTOS['titulo']) . ')'),
         ];

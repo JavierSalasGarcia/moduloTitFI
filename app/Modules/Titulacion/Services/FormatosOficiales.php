@@ -496,30 +496,41 @@ final class FormatosOficiales
         return [$pdf->Output('S'), $cajas];
     }
 
+    /**
+     * Carta del Repositorio Institucional (autorización o excepción). En la Facultad de Ingeniería el trabajo siempre tiene un solo
+     * autor, así que solo se emite la variante de un tesista. Va dirigida a la Subdirección Académica y a la Coordinación de Docencia
+     * de la licenciatura vigentes.
+     */
     private static function cartaRepositorio(array $t, bool $excepcion): array
     {
         $x = self::datos($t);
-        $c = $t['datos']['adicional'][$excepcion ? 'carta_excepcion_ri' : 'carta_ri'] ?? [];
+        $c = $t['datos']['adicional']['carta_excepcion_ri'] ?? [];
+        $yo = Persona::porId((int) ($t['alumno_id'] ?? 0)) ?? [];
         $pdf = Hoja::nueva($x['folio']);
         $pdf->lugarFecha(null, 'Toluca, México a');
-        $pdf->texto('Espacio Académico, Subdirector Académico, Coordinador de Programa', '', 10, 'L');
-        $pdf->texto('Presente', '', 10, 'L');
-        $pdf->Ln(4);
+        $s = self::subdirector();
+        $coord = Autoridades::coordinadorDocencia($x['carrera']);
+        $lineas = [$s['nombre'], $s['cargo']];
+        if ($coord) {
+            $lineas[] = Persona::tratamiento($coord);
+        }
+        $lineas[] = Persona::f($coord ?? [], 'COORDINADOR', 'COORDINADORA') . ' DE DOCENCIA DE LA LICENCIATURA EN ' . mb_strtoupper($x['licenciatura'] ?: $x['carrera']);
+        $lineas[] = 'FACULTAD DE INGENIERÍA';
+        $pdf->destinatario($lineas);
         $pdf->texto($excepcion ? 'Carta de excepción para publicación en el RI' : 'Carta de autorización para publicación en el RI', 'B', 10.5, 'C');
         $pdf->Ln(2);
         $pdf->texto($excepcion ? 'Declaración de autoría original, bajo embargo y solicitud de evaluación de grado.' : 'Declaración de autoría original, libre de embargo, susceptible de ser depositado en el Repositorio Institucional y solicitud de evaluación de grado.', 'B', 10, $excepcion ? 'C' : 'J');
         $pdf->Ln(3);
-        $coautor = trim((string) ($c['coautor'] ?? ''));
-        $pdf->texto('Quien' . ($coautor !== '' ? 'es firmamos' : ' firma') . ' al calce, declar' . ($coautor !== '' ? 'amos' : 'o') . ' bajo protesta de decir verdad que ' . ($coautor !== '' ? 'somos autores' : 'soy ' . Persona::f(Persona::porId((int) ($t['alumno_id'] ?? 0)) ?? [], 'el autor', 'la autora')) . ' de la obra ' . mb_strtolower($x['modalidad_nombre']) . ' titulada «' . $x['titulo'] . '» y ' . ($coautor !== '' ? 'estamos' : 'estoy') . ' de acuerdo con la totalidad de su contenido' . ($excepcion ? '.' : ', manifiesto mi conformidad y mi autorización para que se publique en Repositorio Institucional de la Universidad Autónoma del Estado de México, con fines académicos y culturales en formato de acceso abierto, en los términos del Reglamento de Acceso Abierto, la Normatividad vigente emitida por la Institución y las legislaciones aplicables en la materia.'), '', 10);
+        $pdf->texto('Quien firma al calce, declaro bajo protesta de decir verdad que soy ' . Persona::f($yo, 'el autor', 'la autora') . ' de la obra titulada «' . $x['titulo'] . '», presentada en la modalidad de ' . mb_strtolower($x['modalidad_nombre']) . ', y estoy de acuerdo con la totalidad de su contenido' . ($excepcion ? '.' : ', manifiesto mi conformidad y mi autorización para que se publique en Repositorio Institucional de la Universidad Autónoma del Estado de México, con fines académicos y culturales en formato de acceso abierto, en los términos del Reglamento de Acceso Abierto, la Normatividad vigente emitida por la Institución y las legislaciones aplicables en la materia.'), '', 10);
         $pdf->Ln(2);
         if ($excepcion) {
-            $pdf->texto('Que ' . mb_strtolower($x['modalidad_nombre']) . ' presentado es original y se encuentra en proceso de dictaminación o embargo en: ' . ((string) ($c['medio'] ?? '') ?: '________________') . ', del cual se adjunta captura de pantalla como evidencia y en su caso número de folio ' . ((string) ($c['folio_medio'] ?? '') ?: '________') . '.', '', 10);
+            $pdf->texto('Que la obra presentada es original y se encuentra en proceso de dictaminación o embargo en: ' . ((string) ($c['medio'] ?? '') ?: '________________') . ', del cual se adjunta captura de pantalla como evidencia' . ((string) ($c['folio_medio'] ?? '') !== '' ? ' y número de folio ' . $c['folio_medio'] : '') . '.', '', 10);
             $pdf->Ln(2);
         }
         $pdf->texto('Así mismo, declaro que responderé de la autoría y originalidad de la obra de mérito y del ejercicio pacífico de los derechos que autorizo en este acto, manifiesto que no existe otra persona física o moral a la que pertenezca; por lo cual libero de toda responsabilidad a la Universidad Autónoma del Estado de México de cualquier demanda o reclamación que llegara a formular alguna persona física o moral que se considere con derecho sobre la obra, asumiendo todas las consecuencias legales y económicas a que hubiera lugar.', '', 10);
         $pdf->Ln(2);
         $pdf->texto($excepcion
-            ? 'De igual forma permito que la Oficina de Conocimiento Abierto perteneciente a esta Máxima Casa de Estudios, realice lo propio para el almacenamiento, preservación y difusión de la obra únicamente de la portada, capitulado o índice, resumen y datos de contacto del autor y/o coautores.'
+            ? 'De igual forma permito que la Oficina de Conocimiento Abierto perteneciente a esta Máxima Casa de Estudios, realice lo propio para el almacenamiento, preservación y difusión de la obra únicamente de la portada, capitulado o índice, resumen y datos de contacto del autor.'
             : 'De igual forma permito que la Oficina de Conocimiento Abierto perteneciente a esta Máxima Casa de Estudios, realice lo propio para el almacenamiento, preservación y difusión de la obra, con fines académicos y culturales en formato de acceso abierto y sin fines de lucro.', '', 10);
         if ($excepcion) {
             $pdf->Ln(2);
@@ -527,11 +538,7 @@ final class FormatosOficiales
         }
         $pdf->Ln(2);
         $pdf->texto('Firmo de conformidad y bajo protesta de decir verdad', '', 10, 'C');
-        $bloques = [['rol' => 'pasante', 'nombre' => $x['nombre'], 'cargo' => ['No. de cuenta: ' . $x['cuenta']]]];
-        if ($coautor !== '') {
-            $bloques[] = ['rol' => 'coautor', 'nombre' => $coautor, 'cargo' => ['No. de cuenta: ' . (string) ($c['coautor_cuenta'] ?? '')]];
-        }
-        $cajas = $pdf->firmas($bloques, 14);
+        $cajas = $pdf->firmas([['rol' => 'pasante', 'nombre' => $x['nombre'], 'cargo' => ['No. de cuenta: ' . $x['cuenta']]]], 14);
         $pdf->texto('Conozco y acepto los términos de privacidad de la Universidad Autónoma del Estado de México http://web.uaemex.mx/avisos/Aviso_Privacidad.pdf', '', 8, 'C', 4);
         return [$pdf->Output('S'), $cajas];
     }
