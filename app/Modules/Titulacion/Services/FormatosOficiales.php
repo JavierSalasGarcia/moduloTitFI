@@ -497,49 +497,91 @@ final class FormatosOficiales
     }
 
     /**
-     * Carta del Repositorio Institucional (autorización o excepción). En la Facultad de Ingeniería el trabajo siempre tiene un solo
-     * autor, así que solo se emite la variante de un tesista. Va dirigida a la Subdirección Académica y a la Coordinación de Docencia
-     * de la licenciatura vigentes.
+     * Carta del Repositorio Institucional (autorización o excepción): se llena el formato oficial de la Universidad tal cual
+     * (plantillas/pdf/Carta*RI.pdf, versión de un autor: en la Facultad de Ingeniería el trabajo siempre tiene un solo autor).
+     * Página 1, la carta; página 2, la hoja de datos del autor. Las coordenadas son las de los renglones del formato, en puntos.
+     * El garabato del pasante va en «Nombre y firma» de la carta y se repite en la hoja de datos (caja «pasante_copia»).
+     * El domicilio, el teléfono y los correos se imprimen pero no entran al registro de la página pública de verificación.
      */
     private static function cartaRepositorio(array $t, bool $excepcion): array
     {
         $x = self::datos($t);
         $c = $t['datos']['adicional']['carta_excepcion_ri'] ?? [];
-        $yo = Persona::porId((int) ($t['alumno_id'] ?? 0)) ?? [];
-        $pdf = Hoja::nueva($x['folio']);
-        $pdf->lugarFecha(null, 'Toluca, México a');
-        $s = self::subdirector();
-        $coord = Autoridades::coordinadorDocencia($x['carrera']);
-        $lineas = [$s['nombre'], $s['cargo']];
-        if ($coord) {
-            $lineas[] = Persona::tratamiento($coord);
+        $campos = [];
+        foreach (Catalogo::formatosAdicionales((string) $t['tipo'])['carta_ri'] ?? [] as $campo) {
+            $campos[$campo['k']] = Formatos::valorAdicional($t, 'carta_ri', $campo);
         }
-        $lineas[] = Persona::f($coord ?? [], 'COORDINADOR', 'COORDINADORA') . ' DE DOCENCIA DE LA LICENCIATURA EN ' . mb_strtoupper($x['licenciatura'] ?: $x['carrera']);
-        $lineas[] = 'FACULTAD DE INGENIERÍA';
-        $pdf->destinatario($lineas);
-        $pdf->texto($excepcion ? 'Carta de excepción para publicación en el RI' : 'Carta de autorización para publicación en el RI', 'B', 10.5, 'C');
-        $pdf->Ln(2);
-        $pdf->texto($excepcion ? 'Declaración de autoría original, bajo embargo y solicitud de evaluación de grado.' : 'Declaración de autoría original, libre de embargo, susceptible de ser depositado en el Repositorio Institucional y solicitud de evaluación de grado.', 'B', 10, $excepcion ? 'C' : 'J');
-        $pdf->Ln(3);
-        $pdf->texto('Quien firma al calce, declaro bajo protesta de decir verdad que soy ' . Persona::f($yo, 'el autor', 'la autora') . ' de la obra titulada «' . $x['titulo'] . '», presentada en la modalidad de ' . mb_strtolower($x['modalidad_nombre']) . ', y estoy de acuerdo con la totalidad de su contenido' . ($excepcion ? '.' : ', manifiesto mi conformidad y mi autorización para que se publique en Repositorio Institucional de la Universidad Autónoma del Estado de México, con fines académicos y culturales en formato de acceso abierto, en los términos del Reglamento de Acceso Abierto, la Normatividad vigente emitida por la Institución y las legislaciones aplicables en la materia.'), '', 10);
-        $pdf->Ln(2);
+        $pdf = Hoja::sobreFormato($x['folio'], dirname(__DIR__) . '/plantillas/pdf/' . ($excepcion ? 'CartaExcepcionRI.pdf' : 'CartaAutorizacionRI.pdf'));
+        $obra = mb_strtolower($x['modalidad_nombre']);
+        $hoy = new \DateTimeImmutable('today');
+        $fecha = static function (Hoja $pdf, float $y) use ($hoy): void {
+            $pdf->rellenar(362.7, $y - 1.5, 22.3, $hoy->format('j'), 10, 'C');
+            $pdf->rellenar(401.0, $y - 1.5, 77.0, Catalogo::MESES[(int) $hoy->format('n')], 10, 'C');
+            $pdf->rellenar(505.3, $y - 1.5, 22.0, $hoy->format('y'), 10, 'C');
+        };
+        // Reparte el título entre el renglón de «titulada» y el siguiente.
+        $titulo = static function (Hoja $pdf, string $texto, float $x1, float $y1, float $w1, float $y2) : void {
+            $primero = '';
+            $palabras = preg_split('/\s+/u', trim($texto)) ?: [];
+            while ($palabras && $pdf->anchoPt(trim($primero . ' ' . $palabras[0])) <= $w1 - 4) {
+                $primero = trim($primero . ' ' . array_shift($palabras));
+            }
+            $pdf->rellenar($x1 + 2, $y1 - 1.5, $w1 - 2, $primero);
+            $pdf->rellenar(87.0, $y2 - 1.5, 436.0, implode(' ', $palabras));
+        };
+
+        // Página 1: la carta.
+        $pdf->AddPage();
         if ($excepcion) {
-            $pdf->texto('Que la obra presentada es original y se encuentra en proceso de dictaminación o embargo en: ' . ((string) ($c['medio'] ?? '') ?: '________________') . ', del cual se adjunta captura de pantalla como evidencia' . ((string) ($c['folio_medio'] ?? '') !== '' ? ' y número de folio ' . $c['folio_medio'] : '') . '.', '', 10);
-            $pdf->Ln(2);
+            $fecha($pdf, 117.3);
+            $pdf->rellenar(127.0, 276.8, 398.0, $obra);
+            $titulo($pdf, $x['titulo'] . '”', 206.7, 291.7, 318.3, 305.0);
+            $pdf->rellenar(244.0, 344.0, 283.0, $obra);
+            $pdf->rellenar(145.0, 370.8, 382.0, (string) ($c['medio'] ?? ''));
+            $pdf->rellenar(107.0, 397.8, 91.0, (string) ($c['folio_medio'] ?? '') !== '' ? (string) $c['folio_medio'] : 'Sin folio', 9.5);
+            $pdf->rellenar(87.0, 599.2, 129.0, (string) ($c['fecha_libre'] ?? '') !== '' ? Hoja::fecha((string) $c['fecha_libre']) : '');
+            $lineaFirma = 668.0;
+        } else {
+            $fecha($pdf, 144.3);
+            $pdf->rellenar(127.0, 330.8, 398.0, $obra);
+            $titulo($pdf, $x['titulo'], 202.3, 345.3, 323.7, 359.0);
+            $lineaFirma = 641.0;
         }
-        $pdf->texto('Así mismo, declaro que responderé de la autoría y originalidad de la obra de mérito y del ejercicio pacífico de los derechos que autorizo en este acto, manifiesto que no existe otra persona física o moral a la que pertenezca; por lo cual libero de toda responsabilidad a la Universidad Autónoma del Estado de México de cualquier demanda o reclamación que llegara a formular alguna persona física o moral que se considere con derecho sobre la obra, asumiendo todas las consecuencias legales y económicas a que hubiera lugar.', '', 10);
-        $pdf->Ln(2);
-        $pdf->texto($excepcion
-            ? 'De igual forma permito que la Oficina de Conocimiento Abierto perteneciente a esta Máxima Casa de Estudios, realice lo propio para el almacenamiento, preservación y difusión de la obra únicamente de la portada, capitulado o índice, resumen y datos de contacto del autor.'
-            : 'De igual forma permito que la Oficina de Conocimiento Abierto perteneciente a esta Máxima Casa de Estudios, realice lo propio para el almacenamiento, preservación y difusión de la obra, con fines académicos y culturales en formato de acceso abierto y sin fines de lucro.', '', 10);
+        $pdf->rellenar(160.0, $lineaFirma - 1.5, 135.0, $x['nombre']);
+        $pdf->rellenar(152.0, $lineaFirma + 11.8, 119.0, $x['cuenta']);
+
+        // Página 2: hoja de datos del autor.
+        $pdf->AddPage();
+        $fecha($pdf, 146.7);
+        $correos = implode(' · ', array_values(array_unique(array_filter([$x['correo_inst'], $x['correo_pers']]))));
+        $filas = [
+            [225.7, 123.7, $x['nombre']],
+            [252.7, 170.3, $x['cuenta']],
+            [279.4, 208.0, 'Licenciatura'],
+            [306.4, 248.0, 'Licenciatura en ' . ($x['licenciatura'] ?: $x['carrera'])],
+            [333.0, 196.0, $campos['labora'] ?? ''],
+            [360.0, 128.7, $campos['domicilio'] ?? ''],
+            [386.4, 148.3, $x['telefono']],
+            [413.7, 170.0, $correos],
+        ];
+        foreach ($filas as [$y, $fin, $valor]) {
+            $pdf->rellenar($fin + 6, $y, 526.0 - $fin - 6, (string) $valor);
+        }
+        $pdf->rellenar(226.7, 467.0, 159.0, $x['nombre'], 8, 'C');
+
+        $pdf->registrar($excepcion ? 'Carta de excepción para publicación en el Repositorio Institucional' : 'Carta de autorización para publicación en el Repositorio Institucional');
+        $pdf->registrar('Autor', $x['nombre']);
+        $pdf->registrar('Número de cuenta', $x['cuenta']);
+        $pdf->registrar('Obra', $obra);
+        $pdf->registrar('Título', $x['titulo']);
         if ($excepcion) {
-            $pdf->Ln(2);
-            $pdf->texto('Autorizo una vez transcurrido el tiempo de dictaminación o embargo (' . ((string) ($c['fecha_libre'] ?? '') !== '' ? Hoja::fecha((string) $c['fecha_libre']) : '________________') . ') sea visible en el Repositorio Institucional a texto completo con fines académicos y culturales en formato de acceso abierto, sin ánimo de lucro.', '', 10);
+            $pdf->registrar('En dictaminación o embargo en', (string) ($c['medio'] ?? ''));
+            $pdf->registrar('Fin del embargo', (string) ($c['fecha_libre'] ?? '') !== '' ? Hoja::fecha((string) $c['fecha_libre']) : '');
         }
-        $pdf->Ln(2);
-        $pdf->texto('Firmo de conformidad y bajo protesta de decir verdad', '', 10, 'C');
-        $cajas = $pdf->firmas([['rol' => 'pasante', 'nombre' => $x['nombre'], 'cargo' => ['No. de cuenta: ' . $x['cuenta']]]], 14);
-        $pdf->texto('Conozco y acepto los términos de privacidad de la Universidad Autónoma del Estado de México http://web.uaemex.mx/avisos/Aviso_Privacidad.pdf', '', 8, 'C', 4);
+        $cajas = [
+            'pasante' => ['p' => 0, 'x' => 300.0, 'y' => $lineaFirma + 23.0, 'w' => 137.0, 'h' => 11.0],
+            'pasante_copia' => ['p' => 1, 'x' => 226.7, 'y' => 469.0, 'w' => 159.0, 'h' => 11.0, 'solo_trazo' => true],
+        ];
         return [$pdf->Output('S'), $cajas];
     }
 

@@ -42,6 +42,70 @@ final class Hoja extends \setasign\Fpdi\Fpdi
         return $pdf;
     }
 
+    /**
+     * Formato oficial de la Universidad tal cual (PDF ya impreso, sin campos): cada página del formato es el fondo de la página
+     * del mismo número y los datos se escriben sobre sus renglones con rellenar(). Lleva el ID del proceso y el QR como las demás.
+     * Las páginas se agregan con AddPage(), una por página del formato (paginasFormato()).
+     */
+    public static function sobreFormato(string $folio, string $archivo): self
+    {
+        $pdf = new self('P', 'mm', 'Letter');
+        $pdf->folio = $folio;
+        $pdf->codigo = $folio !== '' ? Verificacion::nuevoCodigo() : null;
+        $n = $pdf->setSourceFile($archivo);
+        for ($i = 1; $i <= $n; $i++) {
+            $pdf->fondos[$i] = $pdf->importPage($i);
+        }
+        $pdf->SetMargins(25, 36, 25);
+        $pdf->SetAutoPageBreak(false);
+        $pdf->SetTextColor(25, 25, 25);
+        return $pdf;
+    }
+
+    /** @var array<int,string> fondo por número de página (formato oficial) */
+    private array $fondos = [];
+
+    public function paginasFormato(): int
+    {
+        return count($this->fondos);
+    }
+
+    /**
+     * Escribe $texto sobre un renglón del formato: $x, $y (línea base) y $ancho en puntos de la página, como se miden en el PDF
+     * original. Si no cabe, reduce la letra hasta 7 pt. No entra al registro de verificación: lo que se quiera mostrar ahí va con registrar().
+     */
+    public function rellenar(float $x, float $y, float $ancho, string $texto, float $tam = 10.0, string $alin = 'L', string $estilo = ''): void
+    {
+        $texto = trim(preg_replace('/\s+/u', ' ', $texto) ?? '');
+        if ($texto === '') {
+            return;
+        }
+        $mm = 25.4 / 72;
+        $t = self::l1($texto);
+        $this->SetFont('Helvetica', $estilo, $tam);
+        while ($tam > 7.0 && $this->GetStringWidth($t) > $ancho * $mm) {
+            $tam -= 0.25;
+            $this->SetFont('Helvetica', $estilo, $tam);
+        }
+        $w = $this->GetStringWidth($t);
+        $x0 = $x * $mm + match ($alin) { 'C' => max(0.0, ($ancho * $mm - $w) / 2), 'R' => max(0.0, $ancho * $mm - $w), default => 0.0 };
+        $this->Text($x0, $y * $mm, $t);
+    }
+
+    /** Ancho en puntos que ocupa $texto con la letra indicada (para repartir un texto largo en dos renglones del formato). */
+    public function anchoPt(string $texto, float $tam = 10.0, string $estilo = ''): float
+    {
+        $this->SetFont('Helvetica', $estilo, $tam);
+        return $this->GetStringWidth(self::l1($texto)) * 72 / 25.4;
+    }
+
+    /** Entrada del registro que muestra la página de verificación (solo lo que puede verse públicamente). */
+    public function registrar(string $etiqueta, ?string $valor = null): void
+    {
+        $this->cerrarRenglon();
+        $this->registro[] = $valor === null ? ['t', $etiqueta] : ['d', $etiqueta, $valor];
+    }
+
     public string $folio = '';
     public string $version = '';
     /** Código de verificación del documento (QR); null en los PDF importados. */
@@ -64,8 +128,9 @@ final class Hoja extends \setasign\Fpdi\Fpdi
 
     public function Header(): void
     {
-        if ($this->fondo !== null && !$this->sinFondo) {
-            $this->useTemplate($this->fondo);
+        $fondo = $this->fondos[$this->PageNo()] ?? $this->fondo;
+        if ($fondo !== null && !$this->sinFondo) {
+            $this->useTemplate($fondo);
         }
     }
 
@@ -209,11 +274,11 @@ final class Hoja extends \setasign\Fpdi\Fpdi
         return $r;
     }
 
-    /** UTF-8 a la codificación de las fuentes de FPDF; la viñeta «•» se conserva. */
+    /** UTF-8 a la codificación de las fuentes de FPDF; la viñeta «•» y las comillas tipográficas “ ” se conservan. */
     public static function l1(string $s): string
     {
-        $r = iconv('UTF-8', 'ISO-8859-1//TRANSLIT', str_replace('•', "\x01", $s));
-        return str_replace("\x01", chr(149), $r === false ? $s : $r);
+        $r = iconv('UTF-8', 'ISO-8859-1//TRANSLIT', str_replace(['•', '“', '”'], ["\x01", "\x02", "\x03"], $s));
+        return str_replace(["\x01", "\x02", "\x03"], [chr(149), chr(147), chr(148)], $r === false ? $s : $r);
     }
 
     public static function fecha(?string $iso = null): string

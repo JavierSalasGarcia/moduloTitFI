@@ -35,9 +35,17 @@ final class Formatos
         $adicionales = Catalogo::formatosAdicionales((string) $tramite['tipo']);
         if (isset($adicionales[$formato])) {
             foreach ($adicionales[$formato] as $campo) {
-                $valor = $tramite['datos']['adicional'][$formato][$campo['k']] ?? ($formato === 'art5' ? ($tramite['datos']['art5'][$campo['k']] ?? null) : null);
+                $valor = self::valorAdicional($tramite, $formato, $campo);
                 if (Flujo::errorCampo($campo, $valor) !== null) {
                     return 'Captura primero los datos de esta solicitud.';
+                }
+            }
+            // La carta de excepción del RI usa la misma hoja de datos del autor que la de autorización.
+            if ($formato === 'carta_excepcion_ri') {
+                foreach ($adicionales['carta_ri'] ?? [] as $campo) {
+                    if (Flujo::errorCampo($campo, self::valorAdicional($tramite, 'carta_ri', $campo)) !== null) {
+                        return 'Captura primero los datos de la hoja de datos del autor (en «Carta de autorización para publicación en el Repositorio Institucional»).';
+                    }
                 }
             }
         } else {
@@ -93,6 +101,22 @@ final class Formatos
             'voto' => VotoAprobatorio::datos($tramite),
             default => [],
         };
+    }
+
+    public const CONTEXTO_CIFRADO = 'titulacion.adicional';
+
+    /** Valor capturado de una solicitud adicional; los campos marcados con «cifrar» se guardan cifrados y aquí se descifran. */
+    public static function valorAdicional(array $tramite, string $formato, array $campo): mixed
+    {
+        $valor = $tramite['datos']['adicional'][$formato][$campo['k']] ?? ($formato === 'art5' ? ($tramite['datos']['art5'][$campo['k']] ?? null) : null);
+        if (!empty($campo['cifrar']) && is_string($valor) && $valor !== '') {
+            try {
+                $valor = (string) \App\Core\Cifrado::descifrar($valor, self::CONTEXTO_CIFRADO);
+            } catch (\Throwable) {
+                $valor = '';
+            }
+        }
+        return $valor;
     }
 
     /** @return array{0:string,1:string,2:string,3:array} [PDF, nombre de archivo, mime, cajas de firma] */

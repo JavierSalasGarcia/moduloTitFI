@@ -256,6 +256,10 @@ final class FirmasExternas
         $rol = \App\Core\Persona::f(['genero' => $f['genero']], self::etiquetaRol((string) $f['rol']), self::etiquetaRol((string) $f['rol']) . 'a');
         $codigo = null;
         if ($metodo === 'autografa') {
+            $copia = DocumentosGenerados::caja($doc, (string) $f['rol'] . '_copia');
+            if ($copia !== null && ($sugerida = FirmaArea::sugerida($copia)) !== null) {
+                $area['copia'] = $sugerida;
+            }
             $codigo = FirmaArea::estampar($origen, $destino, $area, $png, [$persona, $rol . ' · ' . $t['folio']], (string) $t['folio'], (int) $doc['id'], (int) $f['id'], (int) $usuario['id'], (string) $f['nombre']);
         } else {
             $mm = 25.4 / 72;

@@ -655,7 +655,7 @@ final class TramiteController extends TitulacionBase
             if (($e = Flujo::errorCampo($campo, $valor)) !== null) {
                 $errores[] = $e;
             }
-            $datos['adicional'][$formato][$campo['k']] = $valor;
+            $datos['adicional'][$formato][$campo['k']] = !empty($campo['cifrar']) ? \App\Core\Cifrado::cifrar($valor, Formatos::CONTEXTO_CIFRADO) : $valor;
         }
         if ($formato === 'art5') {
             $datos['art5']['motivos'] = $datos['adicional']['art5']['motivos'] ?? '';

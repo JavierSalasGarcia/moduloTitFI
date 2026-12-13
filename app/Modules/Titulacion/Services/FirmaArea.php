@@ -119,6 +119,17 @@ final class FirmaArea
             $dim = $pdf->getTemplateSize($tpl);
             $pdf->AddPage($dim['orientation'], [$dim['width'], $dim['height']]);
             $pdf->useTemplate($tpl);
+            // Copia del garabato (sin texto), p. ej. la hoja de datos del autor de la carta del RI.
+            $copia = $area['copia'] ?? null;
+            if (is_array($copia) && (int) $copia['p'] === $i) {
+                $cw = min((float) $copia['w'] * $mm, $dim['width'] - 4);
+                $ch = min((float) $copia['h'] * $mm, $dim['height'] - 4);
+                $info = getimagesize($png);
+                $rel = $info && $info[1] > 0 ? $info[0] / $info[1] : 3.0;
+                $ww = min($cw - 2, $ch * $rel);
+                $hh = $ww / $rel;
+                $pdf->Image($png, (float) $copia['x'] * $mm + ($cw - $ww) / 2, (float) $copia['y'] * $mm + ($ch - $hh), $ww, $hh);
+            }
             if ($i !== $objetivo) {
                 continue;
             }

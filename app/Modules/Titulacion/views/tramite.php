@@ -314,7 +314,7 @@ if ($t['estado'] === 'abierto') {
               <?php if ($editable): ?><form method="post" action="<?= url($base . '/estatus') ?>"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><button class="btn btn-mini" type="submit">Pedir informe de estatus del protocolo (firmado)</button></form><?php endif; ?>
             <?php elseif (!empty($d['generado']) && $editable && ($etapa['propia_ok'] || !empty($d['sin_confirmar'])) && !in_array($est, ['aprobado', 'en_revision'], true)): ?>
               <?php if (isset($formatos[$d['formato']]) && $formatos[$d['formato']]['impedimento']): ?>
-                <p class="nota" style="color:var(--alerta)"><?= e($formatos[$d['formato']]['impedimento']) ?></p>
+                <p class="nota" style="color:var(--alerta)"><?= e($formatos[$d['formato']]['impedimento']) ?><?php if (!empty($d['alternativa'])): ?> Captúralos en <a href="#adicionales">«Solicitudes y formatos adicionales»</a> (<?= e(\App\Modules\Titulacion\Catalogo::formatos()[$d['formato']]['nombre'] ?? '') ?>).<?php endif; ?></p>
               <?php else: ?>
                 <form method="post" action="<?= url($base . '/generar/' . $etapa['clave'] . '/' . $dc) ?>">
                   <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
@@ -322,7 +322,7 @@ if ($t['estado'] === 'abierto') {
                 </form>
                 <?php if (!empty($d['alternativa'])): $impAlt = \App\Modules\Titulacion\Services\Formatos::impedimento((string) $d['alternativa'], $t); ?>
                   <p class="nota" style="margin-top:8px"><strong>¿Tu trabajo está en dictaminación o con embargo en una revista o editorial?</strong> Entonces corresponde la carta de excepción.
-                  <?php if ($impAlt): ?>Captura primero el medio y la fecha en que termina el embargo en <a href="#adicionales">«Solicitudes y formatos adicionales»</a> (Carta de excepción).<?php endif; ?></p>
+                  <?php if ($impAlt): ?>Captura primero el medio, el folio y la fecha en que termina el embargo en <a href="#adicionales">«Solicitudes y formatos adicionales»</a> (Carta de excepción).<?php endif; ?></p>
                   <?php if (!$impAlt): ?>
                     <form method="post" action="<?= url($base . '/generar/' . $etapa['clave'] . '/' . $dc) ?>">
                       <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="formato" value="<?= e((string) $d['alternativa']) ?>">
@@ -453,7 +453,7 @@ if ($t['estado'] === 'abierto') {
           <form class="formulario" method="post" action="<?= url($base . '/adicional/' . $fa) ?>" style="margin-top:8px">
             <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
             <div class="tit-campos">
-              <?php $prefijoId = 'a-' . $fa; foreach ($camposA as $campo): $valor = (string) ($valA[$campo['k']] ?? ''); $nombre = 'a[' . $campo['k'] . ']'; include __DIR__ . '/_campo.php'; endforeach; $prefijoId = null; ?>
+              <?php $prefijoId = 'a-' . $fa; foreach ($camposA as $campo): $valor = (string) \App\Modules\Titulacion\Services\Formatos::valorAdicional($t, $fa, $campo); $nombre = 'a[' . $campo['k'] . ']'; include __DIR__ . '/_campo.php'; endforeach; $prefijoId = null; ?>
             </div>
             <div class="acciones-formulario"><button class="btn btn-mini" type="submit">Guardar datos</button></div>
           </form>

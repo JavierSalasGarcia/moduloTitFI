@@ -230,7 +230,11 @@ final class Catalogo
             'coasesoria' => [$txt('coasesor', 'Grado y nombre del coasesor propuesto (vacío: el registrado en tu protocolo)', false), $area('razones', 'Justificación: razones por las que se requiere la coasesoría')],
             'carta_presentacion' => [],
             // En Ingeniería el trabajo siempre tiene un solo autor: las cartas del RI no llevan coautor.
-            'carta_ri' => [],
+            'carta_ri' => [
+                ['k' => 'domicilio', 'label' => 'Domicilio (calle, número, colonia, municipio y código postal)', 'tipo' => 'texto', 'max' => 200, 'req' => true, 'cifrar' => true,
+                    'ayuda' => 'Se imprime en la «Hoja de datos del autor» de la carta del Repositorio Institucional, de autorización o de excepción. Se guarda cifrado.'],
+                ['k' => 'labora', 'label' => 'Institución o empresa donde laboras (si trabajas)', 'tipo' => 'texto', 'max' => 160, 'req' => false],
+            ],
             'carta_excepcion_ri' => [$txt('medio', 'Publicación o medio donde está en dictaminación o embargo'), $txt('folio_medio', 'Número de folio (si lo hay)', false), ['k' => 'fecha_libre', 'label' => 'Fecha en que termina el embargo', 'tipo' => 'fecha', 'req' => true]],
         ] + $comunes;
     }
