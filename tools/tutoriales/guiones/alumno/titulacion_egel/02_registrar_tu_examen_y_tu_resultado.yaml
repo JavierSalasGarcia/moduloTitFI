@@ -1,0 +1,18 @@
+modulo_titulo: Titulación por EGEL
+titulo: Registrar tu examen y tu resultado
+subtitulo: Examen General de Egreso (EGEL) · hito 2 de 3
+descripcion: Cómo registrar la fecha y el testimonio de tu EGEL y subir tu comprobante de registro y tu reporte de resultados del CENEVAL.
+cursos: [Titulación por EGEL]
+datos:
+  usuario: eduardo.ejemplo
+  correo: "{usuario}@uaemex.mx"
+  clave: Tutorial-2026!
+  persona: Eduardo Ejemplo Rangel
+  genero: masculino
+  modalidad: egel
+  modalidad_nombre: Examen General de Egreso (EGEL)
+  grupo: Sin trabajo escrito
+  variante: pagando_menos
+  fecha_examen: "21112026"
+tramos:
+  - titulacion/resultado_egel

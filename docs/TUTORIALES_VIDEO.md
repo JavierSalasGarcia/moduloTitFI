@@ -7,9 +7,8 @@ con portada, cierre, subtítulos y el texto para YouTube. Si una pantalla cambia
 ## Uso
 
 1. Sitio local en marcha (`.claude/launch.json`, puerto 8090) con su base de pruebas `plataforma_fi`. **Nunca producción.**
-2. Voz de Piper (piloto): `pip install piper-tts pyotp` y el modelo `es_MX-claude-high.onnx` con su `.onnx.json`
-   (repositorio `rhasspy/piper-voices` de Hugging Face) en `../trazafi-tutoriales-voces/`, fuera del repositorio, o donde diga
-   `TUTORIALES_VOZ`.
+2. Voz clonada con Chatterbox (sección siguiente). Todos los videos, también las pruebas, se generan con ella; Piper quedó del
+   piloto y no se usa.
 3. Generar:
 
 ```
@@ -21,10 +20,15 @@ python tools/tutoriales/generar.py --solo-voz todos   # solo la voz (para revisa
 
 Navegador: el Chromium de Playwright o, si no está, Chrome o Edge instalados (`TUTORIALES_CANAL` para forzar uno).
 
+Protocolos fuera de periodo: la Facultad recibe protocolos del 7 de enero al 20 de noviembre (`Catalogo::recibeProtocolos`).
+Para grabar en otras fechas, `app/config.local.php` (no se versiona ni se sube) lleva
+`'titulacion' => ['recepcion_protocolos_siempre' => true]`; el ajuste solo vale con el servidor de desarrollo de PHP
+(`php -S`, `PHP_SAPI === 'cli-server'`), así que en producción no tiene efecto aunque alguien lo pusiera.
+
 ## Voz clonada (Chatterbox, español de México)
 
 **Voz de todos los tutoriales** (decisión del 2026-12-13): voz clonada con Chatterbox a 16 bits; es la voz por
-omisión. Piper queda solo para pruebas que no se publican (`TUTORIALES_MOTOR_VOZ=piper`). Usa el ajuste
+omisión. No se usa Piper, ni para pruebas (la clase sigue en `motor.py` solo como respaldo técnico). Usa el ajuste
 `ResembleAI/Chatterbox-Multilingual-es-mx-latam` (licencia MIT, es-419 / es-MX) y corre en un proceso aparte
 (`tools/tutoriales/voz_chatterbox.py`) con su propio entorno, todo fuera del repositorio en `../trazafi-tutoriales-voces/`:
 
@@ -53,9 +57,23 @@ en caché (por texto: si la frase no cambia no se vuelve a sintetizar) y los cua
 
 ## Guiones
 
-`tools/tutoriales/guiones/<actor>/<modulo>/<NN_funcion>.yaml` (plan y avance en `tools/tutoriales/CATALOGO.md`). Un
-video por función, corto, en **tú**, e **independiente**: prepara sus datos y entra con su propia cuenta ficticia, sin
-depender de otro video. Actor, módulo e `id` salen de la ruta (nombres visibles en `ACTORES` de `motor.py`). Campos:
+`tools/tutoriales/guiones/<actor>/<serie>/<NN_video>.yaml` (plan y avance en `tools/tutoriales/CATALOGO.md`), en **tú** e
+**independiente**: prepara sus datos y entra con su propia cuenta ficticia, sin depender de otro video. Actor, serie e `id`
+salen de la ruta (nombres visibles en `ACTORES` de `motor.py`).
+
+**Trámites largos (titulación, posgrado): un video por hito, armado con tramos.** La persona ve solo la serie de su caso
+(su modalidad) y en ella pocos videos, cada uno con una etapa completa del proceso (en Tesis: protocolo, examen previo, examen
+definitivo); muchos videos cortos sueltos confunden. El guion del video no trae `pasos`, sino `tramos:`, una lista de
+`tools/tutoriales/tramos/<área>/<tramo>.yaml` (o `{tramo: …, datos: {…}, titulo: …}`). Cada tramo tiene `titulo`, `datos`
+por omisión, su propio `antes` (deja el trámite en el estado que necesita con `preparar: [tramite, …]`) y `pasos`; se graba
+aparte y el video los une con una tarjeta de capítulo (la voz dice el título del tramo) y escribe los capítulos en la
+descripción de YouTube. Lo común a varias modalidades es un solo tramo: los `datos` del video (persona, `modalidad`,
+`modalidad_nombre`…) lo parametrizan con `{variable}` en acciones y narración, así se graba con el trámite de esa modalidad y,
+si la narración no cambia, la voz sale de la caché. Un paso con `solo_si: dato` solo entra cuando ese dato existe (p. ej. la
+convocatoria del EGEL). `preparar: [tramite, …]` conserva el trámite (y su folio) de la persona en esa modalidad, así que
+todos los tramos de un video muestran el mismo folio.
+
+Campos del guion:
 
 - `titulo`, `subtitulo`, `descripcion`, `modulo_titulo`, `cursos` (lista, para las listas de reproducción), `intro` y
   `cierre` (opcionales).
@@ -65,8 +83,25 @@ depender de otro video. Actor, módulo e `id` salen de la ruta (nombres visibles
   una pausa breve; si la acción tarda más, la voz espera.
 
 Acciones: `sesion: [correo, clave]` (entra fuera de cámara), `subir: [elemento, nombre.pdf, título, persona]`, `menu: [grupo, opción]`, `texto`, `ir`, `clic`, `escribir: [selector, texto]`, `elegir: [select, opción visible]`, `marcar`, `resaltar`,
-`desplazar`, `esperar: segundos`, `esperar_a: selector`, `cargar`, `leer: [selector, variable]`, `codigo_totp: variable`
-y `preparar: [acción, …]` (`tools/tutoriales/preparar.php`).
+`desplazar`, `esperar: segundos`, `esperar_a: selector`, `cargar`, `leer: [selector, variable]`, `codigo_totp: variable`,
+`elegir_primera: select` (la primera opción con valor, p. ej. la primera hora libre del auditorio),
+`rellenar: formulario` (llena los campos `c[...]` que existan con el dato `campos`: un mismo tramo sirve a protocolos con
+apartados distintos), `cronograma: formulario` (actividades y bimestres del dato `actividades`),
+`garabato: lienzo` (dibuja una firma con el ratón en la firma autógrafa) y `preparar: [acción, …]`
+(`tools/tutoriales/preparar.php`; su respuesta JSON queda como datos, p. ej. `{tramite}` y `{fecha_examen}`).
+
+`preparar.php` para titulación de licenciatura: `sin_tramite <correo>`, `profesor <correo> <nombre> <género> <grado>`
+(asesoría, revisores, sínodo: raul, laura, sergio, tomas y ana «.ejemplo») y `tramite <correo> <modalidad> <etapa|fin>
+[modo] [variante] [título]`, que da por hechas, con PDF de ejemplo validados y oficios firmados, todas las etapas anteriores
+a `<etapa>` (con trabajo escrito, también el protocolo aprobado por el comité y el sínodo o jurado ratificado, con lo que se
+puede generar el voto aprobatorio). Conserva el trámite y el folio de la persona en esa modalidad. Modos de esa etapa:
+`vacia`, `capturada` (sus datos capturados), `enviados` (documentos en revisión), `observado` (el primer documento devuelto
+con observación y aviso al pasante; en `protocolo`, el comité lo devolvió con observaciones y su mensaje está en
+Notificaciones), `aprobado` (solo `protocolo`), `con:doc1,doc2` (datos capturados y solo esos documentos validados, p. ej.
+`con:voto_aprobatorio`) y `validados` (falta solo lo del departamento).
+
+Antes de gastar tiempo de voz, un video nuevo se ensaya en seco: ejecutar sus `antes` y `pasos` con `motor.Grabador` sin
+sintetizar (cada tramo por separado) muestra en segundos qué selector falla.
 
 La pronunciación de siglas (Traza FI, UAEMéx, PDF, Vo. Bo.) se corrige en `PRONUNCIACION` de `motor.py`; el subtítulo
 conserva la escritura original.
@@ -100,9 +135,9 @@ para que la lista de reproducción cuente un solo caso. Los avisos entre actores
 
 ## Organización
 
-- **Primeros pasos** (lo común a todos): crear la cuenta, restablecer la contraseña, verificación en dos pasos; siguen
-  iniciar sesión, perfil, instalar la app y avisos, «Por firmar».
-- Luego, por **actor y tarea**: el alumno por modalidad de titulación (escenas comunes más las propias de la modalidad);
-  el personal (coordinación, jefatura, Subdirección, Dirección, asesoría, revisión, sínodo) por función; Posgrado por actor;
-  después cada módulo. Los videos por actor dan por hecho que ya iniciaste sesión y remiten a Primeros pasos.
+- **Para todos** (lo común): cuenta, perfil, inicio, avisos, apoyo, firmas, constancias, comunidad; un video por función.
+- **Alumno de licenciatura**: una serie por modalidad y un video por hito (sin trabajo escrito: 2 o 3; con trabajo escrito:
+  protocolo, examen previo y examen definitivo). **Posgrado**: una serie por modalidad, tres hitos.
+- **Personal** (asesoría, coordinación, Titulación, Subdirección, Dirección): por función, porque sirve a todas las modalidades.
+  Los videos dan por hecho que ya iniciaste sesión.
 - Otra voz (Azure, ElevenLabs) es otra clase con `frase(texto) -> (wav, duración)` en `motor.py`, elegida en `nueva_voz()`.

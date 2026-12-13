@@ -1,0 +1,35 @@
+modulo_titulo: Titulación por Reporte de autoempleo profesional
+titulo: Trámite para tu examen definitivo
+subtitulo: Reporte de autoempleo profesional · hito 3 de 3
+descripcion: Cómo generar tu voto aprobatorio y tu solicitud de sustentación, subir la documentación para tu evaluación profesional, elegir la fecha de tu examen definitivo, proponer a tu jurado y consultar
+  tu resultado.
+cursos:
+- Titulación por Reporte de autoempleo profesional
+datos:
+  usuario: aurelio.ejemplo
+  correo: '{usuario}@uaemex.mx'
+  clave: Tutorial-2026!
+  persona: Aurelio Ejemplo Sandoval
+  genero: masculino
+  modalidad: autoempleo
+  modalidad_nombre: Reporte de autoempleo profesional
+  grupo: Con trabajo escrito
+  titulo_trabajo: Despacho de soluciones de visión por computadora para centros de acopio
+  similitud: '20'
+  con_similitud_final: true
+  evidencia: carta_participacion
+  evidencia_texto: tu carta de participación en la unidad económica
+  evidencia_archivo: Carta_de_participacion.pdf
+  evidencia2: constitucion_legal
+  evidencia2_texto: la evidencia de la constitución legal de la unidad económica
+  evidencia2_archivo: Constitucion_legal.pdf
+tramos:
+- titulacion/voto_y_sustentacion
+- titulacion/documentacion_final
+- tramo: titulacion/fecha_y_sinodo
+  datos:
+    etapa_agenda: fecha
+    modo_agenda: vacia
+    examen: examen definitivo
+    quienes: tu jurado
+- titulacion/examen_definitivo_y_resultado

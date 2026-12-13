@@ -1,0 +1,18 @@
+# Trabajo escrito: la Coordinación ratificó el sínodo; el oficio de asignación queda en el trámite.
+titulo: Consultar la asignación de tu sínodo
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [tramite, "{correo}", "{modalidad}", sustentacion, vacia, "", "{titulo_trabajo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=revision"
+pasos:
+  - decir: Cuando el Coordinador de Docencia ratifica tu sínodo, el oficio de asignación aparece al final de esta etapa, y cada sinodal recibe el suyo.
+    hacer:
+      - desplazar: "h3:has-text('Fecha del examen previo y sínodo')"
+      - resaltar: "h3:has-text('Fecha del examen previo y sínodo') >> xpath=.."
+      - esperar: 1
+  - decir: Presenta tu examen previo en la fecha acordada. Después atiende con tu asesor las correcciones que te pida tu sínodo; con eso sigue el trámite de tu examen definitivo.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: ".tit-siguiente"
+      - resaltar: ".tit-siguiente"

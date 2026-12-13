@@ -1,0 +1,25 @@
+# Trabajo escrito: el comité aprobó el protocolo; dictamen y oficio de aprobación del tema.
+titulo: La aprobación de tu tema
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [profesor, raul.ejemplo@uaemex.mx, "Raúl Ejemplo Medina", masculino, "Dr."]
+  - preparar: [tramite, "{correo}", "{modalidad}", desarrollo, vacia, "", "{titulo_trabajo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=protocolo"
+pasos:
+  - decir: Cuando el comité aprueba tu protocolo, lo ves en tu trámite, con el dictamen firmado.
+    hacer:
+      - desplazar: "h3:has-text('Revisión de tu protocolo')"
+      - resaltar: "main .tit-ok:has-text('aprobó tu protocolo')"
+      - esperar: 1
+  - decir: La Jefatura de Evaluación Profesional y la Subdirección Académica firman el oficio de aprobación de tu tema. Lo encuentras al final de esta etapa.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "h3:has-text('Aprobación del protocolo y oficio')"
+      - resaltar: "h3:has-text('Aprobación del protocolo y oficio') >> xpath=.."
+      - esperar: 1
+  - decir: A partir de la aprobación tienes exclusividad sobre tu tema durante dos años. Desarrolla tu trabajo con tu asesor; ese es el siguiente hito de tu trámite.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: ".tit-siguiente"
+      - resaltar: ".tit-siguiente"

@@ -1,0 +1,52 @@
+# Trabajo escrito: elegir fecha y hora del examen (previo o definitivo) y proponer al sínodo o jurado.
+# Datos: etapa_agenda (revision para el previo, fecha para el definitivo), examen («examen previo»), quienes («tu sínodo»).
+titulo: Elegir la fecha y proponer {quienes}
+datos:
+  etapa_agenda: revision
+  modo_agenda: enviados
+  examen: examen previo
+  quienes: tu sínodo
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [profesor, raul.ejemplo@uaemex.mx, "Raúl Ejemplo Medina", masculino, "Dr."]
+  - preparar: [profesor, laura.ejemplo@uaemex.mx, "Laura Ejemplo Quintero", femenino, "Dra."]
+  - preparar: [profesor, sergio.ejemplo@uaemex.mx, "Sergio Ejemplo Cárdenas", masculino, "Dr."]
+  - preparar: [profesor, tomas.ejemplo@uaemex.mx, "Tomás Ejemplo Rendón", masculino, "M. en I."]
+  - preparar: [profesor, ana.ejemplo@uaemex.mx, "Ana Ejemplo Ferrer", femenino, "M. en C."]
+  - preparar: [tramite, "{correo}", "{modalidad}", "{etapa_agenda}", "{modo_agenda}", "", "{titulo_trabajo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura/tramite/{tramite}?etapa={etapa_agenda}"
+pasos:
+  - decir: Con tus documentos completos y firmados, elige la fecha y la hora de tu {examen}. Ves desde qué día puedes elegir y en qué horario.
+    hacer:
+      - desplazar: "#agenda"
+      - resaltar: "#agenda + p"
+      - esperar: 1
+  - decir: Elige la fecha. Traza FI te muestra las horas en que el auditorio está libre ese día.
+    hacer:
+      - quitar_resaltes: ""
+      - escribir: ["#form-agenda [name=fecha]", "{fecha_examen}"]
+      - esperar: 2
+      - elegir_primera: "#form-agenda [name=hora]"
+  - decir: Propón a {quienes}, tres propietarios y dos suplentes. Escribe el nombre o el correo de cada profesor y elígelo de la lista.
+    hacer:
+      - desplazar: "#form-agenda h4"
+      - escribir: ["#form-agenda [name='s[0][nombre]']", "Raúl Ejemplo"]
+      - clic: "li.sp-op >> visible=true >> nth=0"
+      - escribir: ["#form-agenda [name='s[1][nombre]']", "Laura Ejemplo"]
+      - clic: "li.sp-op >> visible=true >> nth=0"
+      - escribir: ["#form-agenda [name='s[2][nombre]']", "Sergio Ejemplo"]
+      - clic: "li.sp-op >> visible=true >> nth=0"
+  - decir: El primer propietario preside, el segundo es secretario y el tercero, vocal.
+    hacer:
+      - escribir: ["#form-agenda [name='s[3][nombre]']", "Tomás Ejemplo"]
+      - clic: "li.sp-op >> visible=true >> nth=0"
+      - escribir: ["#form-agenda [name='s[4][nombre]']", "Ana Ejemplo"]
+      - clic: "li.sp-op >> visible=true >> nth=0"
+  - decir: Presiona «Enviar solicitud al Coordinador de Docencia» y confirma. El auditorio solo se aparta una vez para este examen.
+    hacer:
+      - clic: "#form-agenda button[type=submit]"
+      - cargar: ""
+  - decir: Tu solicitud llega al Coordinador de Docencia de tu licenciatura, que ratifica o modifica tu propuesta y la firma. Te avisaremos en tus Notificaciones.
+    hacer:
+      - resaltar: ".flash"

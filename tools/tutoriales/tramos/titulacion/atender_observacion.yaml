@@ -1,0 +1,49 @@
+# Un documento devuelto con observaciones: verlo en Notificaciones, leer la razón y volver a subirlo (cualquier modalidad).
+# Datos: etapa_obs (clave de la etapa), doc_obs (clave del documento: el primero que se sube en esa etapa),
+#        doc_obs_archivo (nombre del PDF corregido), doc_obs_nombre (título del documento).
+titulo: Atender una observación
+datos:
+  etapa_obs: protesta
+  doc_obs: cert_bachillerato
+  doc_obs_archivo: Certificado_de_bachillerato_corregido.pdf
+  doc_obs_nombre: Certificado de estudios de bachillerato
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [tramite, "{correo}", "{modalidad}", "{etapa_obs}", observado]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura"      # con el menú lateral a la vista (en el inicio está plegado)
+pasos:
+  - decir: Si algún documento necesita corrección, te llega un correo y una notificación. El número en el menú te avisa.
+    hacer:
+      - resaltar: "#menu-lateral a[href$='/notificaciones']"
+      - esperar: 1
+  - decir: Abre «Notificaciones». En «Pendientes por hacer» está lo que debes corregir.
+    hacer:
+      - quitar_resaltes: ""
+      - menu: ["Notificaciones"]
+      - resaltar: "main a:has-text('Corregir')"
+  - decir: Elígelo. Te lleva directo al documento observado dentro de tu trámite.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "main a:has-text('Corregir') .badge"
+      - cargar: ""
+  - decir: Lee con atención la observación. Aquí te dicen exactamente qué debes corregir.
+    hacer:
+      - desplazar: "#doc-{doc_obs}"
+      - resaltar: "#doc-{doc_obs}"
+      - esperar: 1
+  - decir: Prepara el documento corregido y súbelo con el botón «Reemplazar».
+    hacer:
+      - quitar_resaltes: ""
+      - subir: ["form[action*='/documento/{etapa_obs}/{doc_obs}'] input[type=file]", "{doc_obs_archivo}", "{doc_obs_nombre}", "{persona}"]
+      - clic: "form[action*='/documento/{etapa_obs}/{doc_obs}'] button:has-text('Reemplazar')"
+      - cargar: ""
+  - decir: El documento vuelve a quedar «En revisión» y la observación sale de tus pendientes.
+    hacer:
+      - desplazar: "#doc-{doc_obs}"
+      - resaltar: "#doc-{doc_obs}"
+      - esperar: 1
+  - decir: En «Historial» queda registrado cada movimiento de tu trámite, con la fecha y quién lo hizo.
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "main :is(h2,h3):has-text('Historial') >> xpath=.."

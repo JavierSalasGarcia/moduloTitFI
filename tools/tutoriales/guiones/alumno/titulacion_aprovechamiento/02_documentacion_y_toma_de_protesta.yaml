@@ -1,0 +1,18 @@
+modulo_titulo: Titulación por Aprovechamiento académico
+titulo: Documentación y toma de protesta
+subtitulo: Aprovechamiento académico · hito 2 de 2
+descripcion: Cómo subir la documentación para tu toma de protesta, atender una observación de Titulación, consultar la fecha, hora y lugar de tu toma de protesta y ver tu resultado.
+cursos: [Titulación por Aprovechamiento académico]
+datos:
+  usuario: teresa.ejemplo
+  correo: "{usuario}@uaemex.mx"
+  clave: Tutorial-2026!
+  persona: Teresa Ejemplo Bernal
+  genero: femenino
+  modalidad: aprovechamiento
+  modalidad_nombre: Aprovechamiento académico
+  grupo: Sin trabajo escrito
+tramos:
+  - titulacion/documentos_toma_de_protesta
+  - titulacion/atender_observacion
+  - titulacion/toma_de_protesta_y_resultado

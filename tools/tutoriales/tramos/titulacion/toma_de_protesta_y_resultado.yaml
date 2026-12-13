@@ -1,0 +1,29 @@
+# Opciones sin trabajo escrito: fecha, hora y lugar de la toma de protesta, y resultado.
+titulo: Tu toma de protesta y el resultado
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [tramite, "{correo}", "{modalidad}", resultado, vacia]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+pasos:
+  - decir: Con todos tus documentos validados y los originales entregados, Apoyo a Titulación fija la fecha, la hora y el lugar de tu toma de protesta.
+    hacer:
+      - clic: "main a:has-text('Continuar')"
+      - cargar: ""
+  - decir: Abre la etapa «Fecha, hora y lugar de la toma de protesta» para consultarlos. Preséntate puntualmente.
+    hacer:
+      - clic: "main :is(summary,a):has-text('Fecha, hora y lugar') >> visible=true >> nth=-1"
+      - esperar: 1
+  - decir: Mientras tanto, «Tu siguiente paso» te dice que ahora le toca al Departamento de Evaluación Profesional registrar tu resultado.
+    hacer:
+      - desplazar: "h1"
+      - resaltar: "p.tit-sobre >> xpath=.."
+      - esperar: 1
+  - decir: Después de tu toma de protesta, el departamento registra el resultado y tu trámite queda concluido.
+    hacer:
+      - quitar_resaltes: ""
+      - preparar: [tramite, "{correo}", "{modalidad}", fin]
+      - ir: "titulacion/licenciatura/tramite/{tramite}"
+  - decir: Aquí ves tu resultado, la fecha y el número de acta. Revisa tus notificaciones para saber cómo seguir con tu título y tu cédula profesional.
+    hacer:
+      - resaltar: "main :text('Resultado:') >> nth=0"

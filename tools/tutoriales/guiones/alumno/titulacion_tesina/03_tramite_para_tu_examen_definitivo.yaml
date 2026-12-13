@@ -1,0 +1,29 @@
+modulo_titulo: Titulación por Tesina
+titulo: Trámite para tu examen definitivo
+subtitulo: Tesina · hito 3 de 3
+descripcion: Cómo generar tu voto aprobatorio y tu solicitud de sustentación, subir la documentación para tu evaluación profesional, elegir la fecha de tu examen definitivo, proponer a tu jurado y consultar
+  tu resultado.
+cursos:
+- Titulación por Tesina
+datos:
+  usuario: tania.ejemplo
+  correo: '{usuario}@uaemex.mx'
+  clave: Tutorial-2026!
+  persona: Tania Ejemplo Lara
+  genero: femenino
+  modalidad: tesina
+  modalidad_nombre: Tesina
+  grupo: Con trabajo escrito
+  titulo_trabajo: Revisión de técnicas de visión por computadora para clasificar residuos reciclables
+  similitud: '20'
+  con_similitud_final: true
+tramos:
+- titulacion/voto_y_sustentacion
+- titulacion/documentacion_final
+- tramo: titulacion/fecha_y_sinodo
+  datos:
+    etapa_agenda: fecha
+    modo_agenda: vacia
+    examen: examen definitivo
+    quienes: tu jurado
+- titulacion/examen_definitivo_y_resultado

@@ -1,0 +1,53 @@
+# Trabajo escrito: el comité devolvió el protocolo con observaciones; leerlas, corregir y volver a enviarlo.
+titulo: Atender las observaciones del comité
+datos:
+  campo_corregir: planteamiento
+  texto_corregido: "Los centros de acopio de Toluca separan a mano unas 40 toneladas de residuos al día, con errores cercanos al 20 %."
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [profesor, raul.ejemplo@uaemex.mx, "Raúl Ejemplo Medina", masculino, "Dr."]
+  - preparar: [tramite, "{correo}", "{modalidad}", protocolo, observado, "", "{titulo_trabajo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: Cuando el comité termina la revisión, te llega un aviso. Abre tus Notificaciones.
+    hacer:
+      - menu: [Notificaciones]
+  - decir: Abre el mensaje del comité.
+    hacer:
+      - clic: "a.ntf-item:has-text('Observaciones a tu protocolo')"
+      - cargar: ""
+  - decir: Lee con calma cada observación. Los revisores aparecen como «Revisor 1» y «Revisor 2»; tú no sabes quiénes son, y ellos tampoco saben quién eres.
+    hacer:
+      - resaltar: "main h2 + p + div"
+      - esperar: 1.5
+  - decir: Vuelve a tu trámite y presiona «Continuar».
+    hacer:
+      - quitar_resaltes: ""
+      - menu: [Titulación de licenciatura, Mi trámite]
+      - clic: "main a:has-text('Continuar')"
+      - cargar: ""
+  - decir: Tu siguiente paso es corregir el protocolo. Presiona «Corregir este documento».
+    hacer:
+      - clic: "main a:has-text('Corregir este documento')"
+      - cargar: ""
+  - decir: Corrige los apartados que señalaron los revisores.
+    hacer:
+      - escribir: ["form[action*='/captura/protocolo'] [name='c[{campo_corregir}]']", "{texto_corregido}"]
+  - decir: Presiona «Guardar datos».
+    hacer:
+      - clic: "form[action*='/captura/protocolo'] button:has-text('Guardar datos')"
+      - cargar: ""
+  - decir: Presiona «Generar la versión corregida y firmarla», dibuja tu firma y presiona «Firmar».
+    hacer:
+      - desplazar: "#doc-protocolo_firmado"
+      - clic: "form[action*='/generar/protocolo/'] button"
+      - cargar: ""
+      - desplazar: "#visor"
+      - garabato: "#pad-firma"
+      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+      - cargar: ""
+  - decir: Tu asesor vuelve a firmar y el comité revisa la versión corregida. La revisión de tu protocolo inicia una nueva vuelta.
+    hacer:
+      - desplazar: "h3:has-text('Revisión de tu protocolo')"
+      - resaltar: "h3:has-text('Revisión de tu protocolo') + *"

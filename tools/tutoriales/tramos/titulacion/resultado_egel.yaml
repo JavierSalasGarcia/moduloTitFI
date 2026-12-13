@@ -1,0 +1,41 @@
+# EGEL, etapa «Registro y resultado del EGEL».
+titulo: Registrar tu examen y subir tu resultado
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [tramite, "{correo}", egel, ceneval, vacia]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+pasos:
+  - decir: Cuando presentes el EGEL y tengas tu resultado, entra a tu trámite y presiona «Continuar».
+    hacer:
+      - clic: "main a:has-text('Continuar')"
+      - cargar: ""
+  - decir: Escribe la fecha en que presentaste el examen y elige el testimonio de desempeño que obtuviste.
+    hacer:
+      - desplazar: "input[name='c[fecha_examen]']"
+      - escribir: ["input[name='c[fecha_examen]']", "{fecha_examen}"]
+      - elegir: ["select[name='c[testimonio]']", "Desempeño Satisfactorio (DS)"]
+  - decir: Un resultado «Aún no satisfactorio» cuenta como evaluación aplazada; podrás pedir una segunda y última vez después de seis meses.
+    hacer:
+      - resaltar: "select[name='c[testimonio]']"
+      - esperar: 1
+  - decir: Presiona «Guardar datos».
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "form[action*='/captura/ceneval'] button:has-text('Guardar datos')"
+      - cargar: ""
+  - decir: Sube tu comprobante de registro y pago del examen.
+    hacer:
+      - desplazar: "#doc-comprobante_registro_egel"
+      - subir: ["form[action*='/documento/ceneval/comprobante_registro_egel'] input[type=file]", "Comprobante_de_registro_EGEL.pdf", "Comprobante de registro y pago del EGEL", "{persona}"]
+      - clic: "form[action*='/documento/ceneval/comprobante_registro_egel'] button:has-text('Subir PDF')"
+      - cargar: ""
+  - decir: Y tu reporte individual de resultados con el testimonio del CENEVAL. El visto bueno y el sello de la Subdirección los gestiona Apoyo a Titulación.
+    hacer:
+      - desplazar: "#doc-reporte_ceneval"
+      - subir: ["form[action*='/documento/ceneval/reporte_ceneval'] input[type=file]", "Reporte_de_resultados_CENEVAL.pdf", "Reporte individual de resultados del EGEL", "{persona}"]
+      - clic: "form[action*='/documento/ceneval/reporte_ceneval'] button:has-text('Subir PDF')"
+      - cargar: ""
+  - decir: Tus documentos quedan «En revisión». Cuando Titulación los valide, pasarás a la documentación para tu toma de protesta.
+    hacer:
+      - resaltar: "#doc-reporte_ceneval"

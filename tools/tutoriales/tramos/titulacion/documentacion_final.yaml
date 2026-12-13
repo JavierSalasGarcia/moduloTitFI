@@ -1,0 +1,87 @@
+# Trabajo escrito: documentación para la evaluación profesional. Datos del video: similitud; con_similitud_final (no en
+# Artículo); evidencia, evidencia_texto y evidencia_archivo (y evidencia2…): documentos propios de la modalidad, si los hay.
+titulo: Tu documentación para la evaluación profesional
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [tramite, "{correo}", "{modalidad}", final, vacia, "", "{titulo_trabajo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+pasos:
+  - decir: Con la autorización de impresión, reúne los documentos para tu evaluación profesional. Presiona «Continuar».
+    hacer:
+      - clic: "main a:has-text('Continuar')"
+      - cargar: ""
+  - decir: Primero, la solicitud para presentar la evaluación. Presiona «Generar y firmar», dibuja tu firma y presiona «Firmar».
+    hacer:
+      - desplazar: "#doc-solicitud_eval"
+      - clic: "form[action*='/generar/final/solicitud_eval'] button"
+      - cargar: ""
+      - desplazar: "#visor"
+      - garabato: "#pad-firma"
+      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+      - cargar: ""
+  - decir: Sube tu trabajo escrito final en PDF, con el oficio de autorización de impresión, el resumen y la carta para el Repositorio Institucional.
+    hacer:
+      - desplazar: "#doc-trabajo_final"
+      - subir: ["form[action*='/documento/final/trabajo_final'] input[type=file]", "Trabajo_escrito_final.pdf", "Trabajo escrito final", "{persona}"]
+      - clic: "form[action*='/documento/final/trabajo_final'] button:has-text('Subir PDF')"
+      - cargar: ""
+  - decir: Sube el reporte de similitud de tu versión final. Tampoco puede pasar del {similitud} por ciento.
+    solo_si: con_similitud_final
+    hacer:
+      - desplazar: "#doc-similitud_final"
+      - subir: ["form[action*='/documento/final/similitud_final'] input[type=file]", "Reporte_de_similitud_final.pdf", "Reporte de similitud de la versión final", "{persona}"]
+      - clic: "form[action*='/documento/final/similitud_final'] button:has-text('Subir PDF')"
+      - cargar: ""
+  - decir: Sube también las evidencias de tu modalidad. Primero, {evidencia_texto}.
+    solo_si: evidencia
+    hacer:
+      - desplazar: "#doc-{evidencia}"
+      - subir: ["form[action*='/documento/final/{evidencia}'] input[type=file]", "{evidencia_archivo}", "{evidencia_texto}", "{persona}"]
+      - clic: "form[action*='/documento/final/{evidencia}'] button:has-text('Subir PDF')"
+      - cargar: ""
+  - decir: Luego, {evidencia2_texto}.
+    solo_si: evidencia2
+    hacer:
+      - desplazar: "#doc-{evidencia2}"
+      - subir: ["form[action*='/documento/final/{evidencia2}'] input[type=file]", "{evidencia2_archivo}", "{evidencia2_texto}", "{persona}"]
+      - clic: "form[action*='/documento/final/{evidencia2}'] button:has-text('Subir PDF')"
+      - cargar: ""
+  - decir: Traza FI también llena el formato de datos personales para tu título. Genéralo y fírmalo igual.
+    hacer:
+      - desplazar: "#doc-datos_titulo"
+      - clic: "form[action*='/generar/final/datos_titulo'] button"
+      - cargar: ""
+      - desplazar: "#visor"
+      - garabato: "#pad-firma"
+      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+      - cargar: ""
+  - decir: Para la carta del Repositorio Institucional, abre «Solicitudes y formatos adicionales», elige la carta de autorización, escribe tu domicilio y presiona «Guardar datos».
+    hacer:
+      - desplazar: "#adicionales"
+      - clic: "#adicionales summary:has-text('Carta de autorización para publicación')"
+      - escribir: ["form[action*='/adicional/carta_ri'] [name='a[domicilio]']", "Av. Ejemplo 100, Toluca, Estado de México"]
+      - clic: "form[action*='/adicional/carta_ri'] button:has-text('Guardar datos')"
+      - cargar: ""
+  - decir: Luego genera la carta de autorización y fírmala. Si tu trabajo está en dictaminación o con embargo en una revista, usa la carta de excepción.
+    hacer:
+      - desplazar: "#doc-carta_ri"
+      - clic: "form[action*='/generar/final/carta_ri'] button"
+      - cargar: ""
+      - desplazar: "#visor"
+      - garabato: "#pad-firma"
+      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+      - cargar: ""
+  - decir: Sube igual el resto, cada uno en PDF. Tus certificados, tu acta de nacimiento, tu CURP, las constancias de no adeudo, el comprobante de Seguimiento de Egresados y los recibos de pago. Si un documento no corresponde a tu caso, presiona «No me aplica».
+    hacer:
+      - desplazar: "#doc-cert_licenciatura"
+      - resaltar: "#doc-cert_licenciatura"
+      - esperar: 1
+      - quitar_resaltes: ""
+      - desplazar: "#doc-acta_nacimiento"
+      - resaltar: "#doc-acta_nacimiento"
+  - decir: Cuando todo esté validado, Apoyo a Titulación te cita para entregar originales, copias y ejemplares.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "h3:has-text('Entrega presencial')"
+      - resaltar: "h3:has-text('Entrega presencial') >> xpath=.."

@@ -1,0 +1,52 @@
+# Créditos en estudios avanzados, etapa «Solicitud de la opción» (dictamen de afinidad).
+titulo: Solicitar la opción y el dictamen de afinidad
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [tramite, "{correo}", creditos, solicitud, vacia]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+pasos:
+  - decir: Presenta esta solicitud antes de inscribirte a los estudios avanzados. Presiona «Continuar».
+    hacer:
+      - clic: "main a:has-text('Continuar')"
+      - cargar: ""
+  - decir: Indica si la presentas por primera o por segunda vez y escribe el programa que cursarás, con la institución.
+    hacer:
+      - desplazar: "select[name='c[vez]']"
+      - elegir: ["select[name='c[vez]']", "Primera vez"]
+      - escribir: ["input[name='c[programa]'], textarea[name='c[programa]']", "Maestría en Ciencias de la Ingeniería, UAEMéx"]
+  - decir: Presiona «Guardar datos».
+    hacer:
+      - clic: "form[action*='/captura/solicitud'] button:has-text('Guardar datos')"
+      - cargar: ""
+  - decir: Traza FI llena la solicitud con tus datos. Presiona «Generar y firmar», dibuja tu firma y presiona «Firmar».
+    hacer:
+      - desplazar: "#doc-solicitud_firmada"
+      - clic: "form[action*='/generar/'] button"
+      - cargar: ""
+      - garabato: "#pad-firma"
+      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+      - cargar: ""
+  - decir: Sube tu certificado de estudios de licenciatura y tu certificado de servicio social.
+    hacer:
+      - desplazar: "#doc-cert_licenciatura"
+      - subir: ["form[action*='/documento/solicitud/cert_licenciatura'] input[type=file]", "Certificado_de_estudios.pdf", "Certificado de estudios de licenciatura", "{persona}"]
+      - clic: "form[action*='/documento/solicitud/cert_licenciatura'] button:has-text('Subir PDF')"
+      - cargar: ""
+      - desplazar: "#doc-cert_servicio_social"
+      - subir: ["form[action*='/documento/solicitud/cert_servicio_social'] input[type=file]", "Certificado_de_servicio_social.pdf", "Certificado de servicio social", "{persona}"]
+      - clic: "form[action*='/documento/solicitud/cert_servicio_social'] button:has-text('Subir PDF')"
+      - cargar: ""
+  - decir: Sube también el plan de estudios oficial del programa. Si lo cursarás en la UAEMéx, el registro ante la Dirección General de Profesiones no te aplica.
+    hacer:
+      - desplazar: "#doc-plan_estudios"
+      - subir: ["form[action*='/documento/solicitud/plan_estudios'] input[type=file]", "Plan_de_estudios_maestria.pdf", "Plan de estudios oficial de los estudios avanzados", "{persona}"]
+      - clic: "form[action*='/documento/solicitud/plan_estudios'] button:has-text('Subir PDF')"
+      - cargar: ""
+      - desplazar: "#doc-registro_dgp"
+      - clic: "form[action*='/noaplica/solicitud/registro_dgp'] button"
+      - cargar: ""
+  - decir: La Coordinación de Docencia dictamina la afinidad y la Subdirección Académica autoriza. Recibirás tu carta de afinidad en esta misma etapa.
+    hacer:
+      - desplazar: "p.tit-sobre"
+      - resaltar: "p.tit-sobre >> xpath=.."

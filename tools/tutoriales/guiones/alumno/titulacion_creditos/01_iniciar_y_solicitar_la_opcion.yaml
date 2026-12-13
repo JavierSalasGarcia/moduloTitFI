@@ -1,0 +1,17 @@
+modulo_titulo: Titulación por Créditos en estudios avanzados
+titulo: Iniciar tu trámite y solicitar la opción
+subtitulo: Créditos en estudios avanzados · hito 1 de 3
+descripcion: Cómo elegir la opción de titulación por Créditos en estudios avanzados, iniciar tu trámite, capturar tus datos y presentar la solicitud para el dictamen de afinidad.
+cursos: [Titulación por Créditos en estudios avanzados]
+datos:
+  usuario: carla.ejemplo
+  correo: "{usuario}@uaemex.mx"
+  clave: Tutorial-2026!
+  persona: Carla Ejemplo Benítez
+  genero: femenino
+  modalidad: creditos
+  modalidad_nombre: Créditos en estudios avanzados
+  grupo: Sin trabajo escrito
+tramos:
+  - titulacion/iniciar
+  - titulacion/solicitud_creditos

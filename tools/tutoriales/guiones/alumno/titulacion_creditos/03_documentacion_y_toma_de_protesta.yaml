@@ -1,0 +1,18 @@
+modulo_titulo: Titulación por Créditos en estudios avanzados
+titulo: Documentación y toma de protesta
+subtitulo: Créditos en estudios avanzados · hito 3 de 3
+descripcion: Cómo subir la documentación para tu toma de protesta, atender una observación de Titulación, consultar la fecha, hora y lugar de tu toma de protesta y ver tu resultado.
+cursos: [Titulación por Créditos en estudios avanzados]
+datos:
+  usuario: carla.ejemplo
+  correo: "{usuario}@uaemex.mx"
+  clave: Tutorial-2026!
+  persona: Carla Ejemplo Benítez
+  genero: femenino
+  modalidad: creditos
+  modalidad_nombre: Créditos en estudios avanzados
+  grupo: Sin trabajo escrito
+tramos:
+  - titulacion/documentos_toma_de_protesta
+  - titulacion/atender_observacion
+  - titulacion/toma_de_protesta_y_resultado

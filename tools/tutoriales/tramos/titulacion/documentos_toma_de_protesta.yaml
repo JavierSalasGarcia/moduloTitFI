@@ -1,0 +1,57 @@
+# Opciones sin trabajo escrito, etapa «Documentación para la toma de protesta».
+titulo: Subir la documentación para la toma de protesta
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [tramite, "{correo}", "{modalidad}", protesta, capturada]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+pasos:
+  - decir: Cuando tu solicitud está autorizada, llegas a la documentación para la toma de protesta. Presiona «Continuar».
+    hacer:
+      - clic: "main a:has-text('Continuar')"
+      - cargar: ""
+  - decir: Aquí ves la lista completa de documentos y el estado de cada uno.
+    hacer:
+      - desplazar: "#doc-cert_bachillerato"
+  - decir: Súbelos uno por uno, en PDF escaneado, legible y a color. Por ejemplo, tu certificado de bachillerato.
+    hacer:
+      - subir: ["form[action*='/documento/protesta/cert_bachillerato'] input[type=file]", "Certificado_de_bachillerato.pdf", "Certificado de estudios de bachillerato", "{persona}"]
+      - clic: "form[action*='/documento/protesta/cert_bachillerato'] button:has-text('Subir PDF')"
+      - cargar: ""
+  - decir: Algunos documentos solo se piden en ciertos casos, y lo dice debajo de su nombre. Si no es tu caso, presiona «No me aplica».
+    hacer:
+      - desplazar: "#doc-const_autenticacion"
+      - resaltar: "#doc-const_autenticacion"
+      - esperar: 1
+      - clic: "form[action*='/noaplica/protesta/const_autenticacion'] button"
+      - cargar: ""
+  - decir: Sigue con tu acta de nacimiento, que debe ser una copia certificada del año en curso.
+    hacer:
+      - desplazar: "#doc-acta_nacimiento"
+      - subir: ["form[action*='/documento/protesta/acta_nacimiento'] input[type=file]", "Acta_de_nacimiento.pdf", "Acta de nacimiento", "{persona}"]
+      - clic: "form[action*='/documento/protesta/acta_nacimiento'] button:has-text('Subir PDF')"
+      - cargar: ""
+  - decir: Para el contra recibo de la donación, aquí mismo está la lista de libros que puedes donar. Cómpralo con tiempo.
+    hacer:
+      - desplazar: "#doc-contra_recibo_donacion"
+      - resaltar: "#doc-contra_recibo_donacion a:has-text('libros')"
+  - decir: El formato de datos para tu título no se sube; Traza FI lo llena con tus datos. Presiona «Generar y firmar».
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#doc-datos_titulo"
+      - clic: "form[action*='/generar/protesta/datos_titulo'] button"
+      - cargar: ""
+  - decir: Revisa que tus datos estén bien, dibuja tu firma y presiona «Firmar».
+    hacer:
+      - garabato: "#pad-firma"
+      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+      - cargar: ""
+  - decir: No tienes que subir todo el mismo día. Lo que ya enviaste queda guardado, y el número de pendientes te dice cuántos faltan.
+    hacer:
+      - resaltar: "p.tit-sobre >> xpath=.."
+      - esperar: 1
+      - quitar_resaltes: ""
+  - decir: Al final de la etapa está lo que entregarás en persona en Apoyo a Titulación, como tus fotografías y las copias. Te citarán cuando todo esté validado.
+    hacer:
+      - desplazar: "h3:has-text('Entrega presencial')"
+      - resaltar: "h3:has-text('Entrega presencial') >> xpath=.."

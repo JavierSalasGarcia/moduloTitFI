@@ -1,0 +1,44 @@
+# EGEL, etapa «Solicitud para presentar el EGEL»: indicar si es primera o segunda vez, firmar la solicitud y subir documentos.
+titulo: Tu solicitud para presentar el EGEL
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [tramite, "{correo}", egel, solicitud, vacia]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+pasos:
+  - decir: Cuando tus datos están guardados, tu trámite te muestra la siguiente etapa. Presiona «Continuar».
+    hacer:
+      - clic: "main a:has-text('Continuar')"
+      - cargar: ""
+  - decir: Tramita esta solicitud antes de presentar el examen. Indica si la presentas por primera o por segunda vez y presiona «Guardar datos».
+    hacer:
+      - desplazar: "select[name='c[vez]']"
+      - elegir: ["select[name='c[vez]']", "Primera vez"]
+      - clic: "form[action*='/captura/solicitud'] button:has-text('Guardar datos')"
+      - cargar: ""
+  - decir: Traza FI llena la solicitud con tus datos. Presiona «Generar y firmar».
+    hacer:
+      - desplazar: "#doc-solicitud_firmada"
+      - clic: "form[action*='/generar/'] button"
+      - cargar: ""
+  - decir: Revisa el documento, dibuja tu firma en el recuadro blanco y presiona «Firmar».
+    hacer:
+      - garabato: "#pad-firma"
+      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+      - cargar: ""
+  - decir: Sube en PDF tu certificado total de estudios.
+    hacer:
+      - desplazar: "#doc-cert_licenciatura"
+      - subir: ["form[action*='/documento/solicitud/cert_licenciatura'] input[type=file]", "Certificado_de_estudios.pdf", "Certificado total de estudios de licenciatura", "{persona}"]
+      - clic: "form[action*='/documento/solicitud/cert_licenciatura'] button:has-text('Subir PDF')"
+      - cargar: ""
+  - decir: Y tu certificado de servicio social.
+    hacer:
+      - desplazar: "#doc-cert_servicio_social"
+      - subir: ["form[action*='/documento/solicitud/cert_servicio_social'] input[type=file]", "Certificado_de_servicio_social.pdf", "Certificado de servicio social", "{persona}"]
+      - clic: "form[action*='/documento/solicitud/cert_servicio_social'] button:has-text('Subir PDF')"
+      - cargar: ""
+  - decir: Lo que debes entregar en persona aparece al final de la etapa. Con tu solicitud autorizada, regístrate para el examen en sede UAEM.
+    hacer:
+      - desplazar: "h3:has-text('Entrega presencial')"
+      - resaltar: "h3:has-text('Entrega presencial') >> xpath=.."

@@ -1,0 +1,21 @@
+# Trabajo escrito: jurado asignado para el examen definitivo y resultado de la evaluación.
+titulo: Tu examen definitivo y el resultado
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [tramite, "{correo}", "{modalidad}", resultado, vacia, "", "{titulo_trabajo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=fecha"
+pasos:
+  - decir: Cuando el Coordinador de Docencia ratifica tu jurado, el oficio de asignación aparece en tu trámite, y cada integrante recibe el suyo. Preséntate puntualmente a tu examen definitivo.
+    hacer:
+      - desplazar: "h3:has-text('Fecha del examen definitivo y jurado')"
+      - resaltar: "h3:has-text('Fecha del examen definitivo y jurado') >> xpath=.."
+      - esperar: 1
+  - decir: Después de tu examen, el Departamento de Evaluación Profesional registra el resultado y tu trámite queda concluido.
+    hacer:
+      - quitar_resaltes: ""
+      - preparar: [tramite, "{correo}", "{modalidad}", fin, "", "", "{titulo_trabajo}"]
+      - ir: "titulacion/licenciatura/tramite/{tramite}"
+  - decir: Aquí ves tu resultado, la fecha y el número de acta. Revisa tus notificaciones para saber cómo seguir con tu título y tu cédula profesional.
+    hacer:
+      - resaltar: "main :text('Resultado:') >> nth=0"

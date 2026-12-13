@@ -1,0 +1,29 @@
+modulo_titulo: Titulación por Memoria de experiencia laboral
+titulo: Tu protocolo, entrega y revisión
+subtitulo: Memoria de experiencia laboral · hito 1 de 3
+descripcion: Cómo elegir la opción de titulación por Memoria de experiencia laboral, iniciar tu trámite, capturar y firmar tu protocolo, atender las observaciones del Comité de Revisión de Protocolos y
+  recibir la aprobación de tu tema.
+intro: En este video aprenderás a iniciar tu trámite de titulación por Memoria de experiencia laboral, entregar tu protocolo y atender su revisión.
+cursos:
+- Titulación por Memoria de experiencia laboral
+datos:
+  usuario: martin.ejemplo
+  correo: '{usuario}@uaemex.mx'
+  clave: Tutorial-2026!
+  persona: Martín Ejemplo Guerrero
+  genero: masculino
+  modalidad: memoria
+  modalidad_nombre: Memoria de experiencia laboral
+  grupo: Con trabajo escrito
+  titulo_trabajo: Implantación de un sistema de visión para clasificar residuos en una planta de reciclaje
+  similitud: '20'
+  campo_corregir: descripcion
+  con_similitud_final: true
+  evidencia: constancia_laboral
+  evidencia_texto: tu constancia de servicios laborales, dirigida al director de la Facultad
+  evidencia_archivo: Constancia_laboral.pdf
+tramos:
+- titulacion/iniciar
+- titulacion/protocolo
+- titulacion/revision_del_protocolo
+- titulacion/aprobacion_del_tema

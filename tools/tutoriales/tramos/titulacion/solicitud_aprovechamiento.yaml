@@ -1,0 +1,51 @@
+# Aprovechamiento académico, etapa «Solicitud de la opción»: firmar la solicitud generada y subir sus tres documentos.
+titulo: Firmar tu solicitud y subir sus documentos
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [tramite, "{correo}", aprovechamiento, solicitud, vacia]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+pasos:
+  - decir: Cuando tus datos están guardados, tu trámite te muestra la siguiente etapa. Presiona «Continuar».
+    hacer:
+      - clic: "main a:has-text('Continuar')"
+      - cargar: ""
+  - decir: En esta etapa presentas la solicitud de la opción. Traza FI ya la llenó con tus datos; solo tienes que firmarla.
+    hacer:
+      - desplazar: "#doc-solicitud_firmada"
+  - decir: Presiona «Generar y firmar».
+    hacer:
+      - clic: "form[action*='/generar/'] button"
+      - cargar: ""
+  - decir: Revisa el documento. El recuadro marca dónde irá tu firma; puedes moverlo si hace falta.
+    hacer:
+      - resaltar: "#visor"
+      - esperar: 1.5
+      - quitar_resaltes: ""
+  - decir: Dibuja tu firma en el recuadro blanco con el ratón, o con el dedo si estás en tu celular.
+    hacer:
+      - garabato: "#pad-firma"
+  - decir: Presiona «Firmar». Tu firma queda estampada con tu nombre, la fecha y un código de verificación.
+    hacer:
+      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+      - cargar: ""
+  - decir: Ahora sube los documentos que respaldan tu solicitud, cada uno en PDF. Empieza con tu certificado de estudios.
+    hacer:
+      - subir: ["form[action*='/documento/solicitud/cert_licenciatura'] input[type=file]", "Certificado_de_estudios.pdf", "Certificado de estudios de licenciatura", "{persona}"]
+  - decir: Presiona «Subir PDF».
+    hacer:
+      - clic: "form[action*='/documento/solicitud/cert_licenciatura'] button:has-text('Subir PDF')"
+      - cargar: ""
+  - decir: Haz lo mismo con tu historial académico.
+    hacer:
+      - subir: ["form[action*='/documento/solicitud/historial_academico'] input[type=file]", "Historial_academico.pdf", "Historial académico", "{persona}"]
+      - clic: "form[action*='/documento/solicitud/historial_academico'] button:has-text('Subir PDF')"
+      - cargar: ""
+  - decir: Y con tu certificado de servicio social.
+    hacer:
+      - subir: ["form[action*='/documento/solicitud/cert_servicio_social'] input[type=file]", "Certificado_de_servicio_social.pdf", "Certificado de servicio social", "{persona}"]
+      - clic: "form[action*='/documento/solicitud/cert_servicio_social'] button:has-text('Subir PDF')"
+      - cargar: ""
+  - decir: Cada documento queda «En revisión». El personal de Titulación lo valida y la Subdirección Académica autoriza tu solicitud; te avisamos en tus notificaciones.
+    hacer:
+      - resaltar: "#doc-cert_licenciatura"

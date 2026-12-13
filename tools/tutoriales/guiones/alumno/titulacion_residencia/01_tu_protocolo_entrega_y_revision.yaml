@@ -1,0 +1,33 @@
+modulo_titulo: Titulación por Reporte de residencia de investigación
+titulo: Tu protocolo, entrega y revisión
+subtitulo: Reporte de residencia de investigación · hito 1 de 3
+descripcion: Cómo elegir la opción de titulación por Reporte de residencia de investigación, iniciar tu trámite, capturar y firmar tu protocolo, atender las observaciones del Comité de Revisión de Protocolos
+  y recibir la aprobación de tu tema.
+intro: En este video aprenderás a iniciar tu trámite de titulación por Reporte de residencia de investigación, entregar tu protocolo y atender su revisión.
+cursos:
+- Titulación por Reporte de residencia de investigación
+datos:
+  usuario: regina.ejemplo
+  correo: '{usuario}@uaemex.mx'
+  clave: Tutorial-2026!
+  persona: Regina Ejemplo Montiel
+  genero: femenino
+  modalidad: residencia
+  modalidad_nombre: Reporte de residencia de investigación
+  grupo: Con trabajo escrito
+  titulo_trabajo: Modelos de visión para clasificar residuos en un centro de investigación
+  similitud: '20'
+  coasesor_posible: true
+  campo_corregir: descripcion
+  con_similitud_final: true
+  evidencia: constancia_sni
+  evidencia_texto: la constancia de adscripción al SNI de tu profesor investigador
+  evidencia_archivo: Constancia_SNI.pdf
+  evidencia2: oficio_registro_proyecto
+  evidencia2_texto: el oficio de registro del proyecto y la constancia de tu estancia de investigación
+  evidencia2_archivo: Oficio_de_registro.pdf
+tramos:
+- titulacion/iniciar
+- titulacion/protocolo
+- titulacion/revision_del_protocolo
+- titulacion/aprobacion_del_tema

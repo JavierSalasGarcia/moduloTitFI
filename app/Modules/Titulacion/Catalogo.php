@@ -41,6 +41,11 @@ final class Catalogo
     /** ¿La fecha cae dentro del periodo de recepción de protocolos? */
     public static function recibeProtocolos(?\DateTimeImmutable $hoy = null): bool
     {
+        // Solo para grabar tutoriales en la copia local (docs/TUTORIALES_VIDEO.md): app/config.local.php, que no se versiona ni se
+        // publica, puede abrir la recepción todo el año, y solo con el servidor de desarrollo de PHP (php -S), que producción no usa.
+        if (PHP_SAPI === 'cli-server' && \App\Core\App::config('titulacion.recepcion_protocolos_siempre', false) === true) {
+            return true;
+        }
         $md = ($hoy ?? new \DateTimeImmutable('today'))->format('m-d');
         return $md >= self::RECEPCION_PROTOCOLOS['inicio'] && $md <= self::RECEPCION_PROTOCOLOS['fin'];
     }

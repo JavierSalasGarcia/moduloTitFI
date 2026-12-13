@@ -1,0 +1,17 @@
+modulo_titulo: Titulación por Aprovechamiento académico
+titulo: Iniciar tu trámite y presentar tu solicitud
+subtitulo: Aprovechamiento académico · hito 1 de 2
+descripcion: Cómo elegir la opción de titulación por Aprovechamiento académico, iniciar tu trámite en línea, capturar tus datos, firmar con tu garabato la solicitud que Traza FI llena por ti y subir sus documentos.
+cursos: [Titulación por Aprovechamiento académico]
+datos:
+  usuario: teresa.ejemplo
+  correo: "{usuario}@uaemex.mx"
+  clave: Tutorial-2026!
+  persona: Teresa Ejemplo Bernal
+  genero: femenino
+  modalidad: aprovechamiento
+  modalidad_nombre: Aprovechamiento académico
+  grupo: Sin trabajo escrito
+tramos:
+  - titulacion/iniciar
+  - titulacion/solicitud_aprovechamiento

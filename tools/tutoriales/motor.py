@@ -494,6 +494,8 @@ ACCIONES = {
     'clic': lambda g, v: g.clic(v),
     'escribir': lambda g, v: g.escribir(v[0], v[1]),
     'elegir': lambda g, v: g.elegir(v[0], v[1]),
+    # La primera opción con valor (p. ej. la primera hora libre del auditorio, que depende de las reservas de la base).
+    'elegir_primera': lambda g, v: g.elegir(v, g.pg.locator(v).first.evaluate("s => [...s.options].find(o => o.value).textContent")),
     'marcar': lambda g, v: g.marcar(v),
     'resaltar': lambda g, v: g.resaltar(v),
     'quitar_resaltes': lambda g, v: g.quitar_resaltes(),
@@ -504,7 +506,31 @@ ACCIONES = {
     'menu': lambda g, v: menu(g, v if isinstance(v, list) else [v]),
     'subir': lambda g, v: subir(g, v),
     'texto': lambda g, v: g.clic('main :is(a,button,summary,label,[role=tab]):has-text("%s") >> visible=true' % v),
+    'garabato': lambda g, v: garabato(g, v or '#pad-firma'),
 }
+
+
+def garabato(g, sel):
+    """Dibuja con el ratón una firma ficticia (dos trazos) sobre el lienzo de firma autógrafa."""
+    import math
+    loc, _, _ = g._centro(sel)
+    g.pausa(0.4)                 # que termine el desplazamiento antes de medir el lienzo
+    b = loc.bounding_box()
+    x0, y0, w, h = b['x'] + b['width'] * 0.18, b['y'] + b['height'] * 0.55, b['width'] * 0.55, b['height'] * 0.28
+    trazos = [
+        [(x0 + w * t, y0 - h * math.sin(t * math.pi * 5) * (1 - t * 0.4) + h * 0.3 * t) for t in [i / 60 for i in range(61)]],
+        [(x0 + w * (0.1 + 0.85 * t), y0 + h * 0.75 - h * 0.15 * t) for t in [i / 12 for i in range(13)]],
+    ]
+    for trazo in trazos:
+        g.mover(*trazo[0], dur=0.35)
+        g.pg.mouse.down()
+        for x, y in trazo[1:]:
+            g.pg.mouse.move(x, y)
+            g.pg.wait_for_timeout(16)
+        g.pg.mouse.up()
+        g.x, g.y = trazo[-1]
+        g.pausa(0.15)
+    g.pausa(0.4)
 
 
 EXPLORADOR_JS = r"""([nombre, tam]) => {
@@ -566,8 +592,11 @@ def subir(g, valor):
 
 def menu(g, etiquetas):
     """Navega por el menú lateral como lo haría una persona: [grupo, …, opción] por su texto visible."""
-    if g.pg.locator('#btn-menu-movil').is_visible():
+    # Con el menú plegado, se abre con su botón (si ya está abierto, otro clic lo cerraría).
+    boton = g.pg.locator('#btn-menu-movil')
+    if boton.is_visible() and boton.get_attribute('aria-expanded') != 'true':
         g.clic('#btn-menu-movil')
+        g.pausa(0.4)
     for i, t in enumerate(etiquetas):
         sel = '#menu-lateral :is(summary,a):has-text("%s") >> visible=true' % t
         es_grupo = g.pg.locator(sel).first.evaluate('e => e.tagName') == 'SUMMARY'
@@ -609,20 +638,108 @@ def _ejecutar_una(g, accion, contexto):
         elif clave == 'codigo_totp':
             import pyotp
             contexto['totp'] = pyotp.TOTP(contexto[valor]).now()
+        elif clave == 'rellenar':
+            rellenar(g, valor, contexto.get('campos') or {}, contexto)
+        elif clave == 'cronograma':
+            cronograma(g, valor, contexto.get('actividades') or [])
         else:
             ACCIONES[clave](g, valor)
 
 
+def rellenar(g, form, campos, contexto):
+    """Llena los campos c[...] del formulario que existan con los valores del dato `campos` (los que la modalidad no pide se
+    omiten, así un mismo tramo sirve a protocolos con apartados distintos). Teclea el inicio y completa el resto al instante."""
+    for k, val in campos.items():
+        sel = "%s [name='c[%s]']" % (form, k)
+        loc = g.pg.locator(sel)
+        if not loc.count() or not loc.first.is_visible():
+            continue
+        val = _con_datos(str(val), contexto)
+        if loc.first.evaluate('e => e.tagName') == 'SELECT':
+            g.elegir(sel, val)
+            continue
+        if loc.first.get_attribute('type') == 'date':
+            g.escribir(sel, val)
+            continue
+        g.clic(sel)
+        loc.first.fill('')
+        corto = val if len(val) <= 40 else val[:28]
+        loc.first.press_sequentially(corto, delay=25)
+        if corto != val:
+            loc.first.fill(val)
+        g.pausa(0.2)
+
+
+def cronograma(g, form, actividades):
+    """Cronograma de actividades: [[actividad, [bimestres]], ...]."""
+    for i, (actividad, meses) in enumerate(actividades):
+        g.escribir("%s input[name='crono_a[%d]']" % (form, i), actividad, rapido=True)
+        for m in meses:
+            g.marcar("%s input[name='crono_b[%d][]'][value='%d']" % (form, i, m))
+
+
+TRAMOS = os.path.join(AQUI, 'tramos')
+
+
+def _con_datos(texto, contexto):
+    """Sustituye {variable} por su valor del contexto; deja intacto lo que no es una variable conocida."""
+    return re.sub(r'\{(\w+)\}', lambda m: str(contexto[m.group(1)]) if m.group(1) in contexto else m.group(0), texto)
+
+
+def partes_del_video(guion):
+    """Un video es un guion simple (antes + pasos) o una lista de tramos (tools/tutoriales/tramos/<ruta>.yaml).
+
+    Cada tramo es independiente: prepara su propio estado (antes) y se graba aparte; el video los une con una tarjeta de
+    capítulo entre uno y otro. Datos: los del tramo, luego los del video y luego los de la entrada del tramo en el video.
+    """
+    import yaml
+    if 'tramos' not in guion:
+        return [dict(guion, datos=dict(guion.get('datos', {})), titulo_tramo=None)]
+    partes = []
+    for entrada in guion['tramos']:
+        entrada = {'tramo': entrada} if isinstance(entrada, str) else dict(entrada)
+        ruta = os.path.join(TRAMOS, entrada['tramo'] + '.yaml')
+        t = yaml.safe_load(open(ruta, encoding='utf-8'))
+        datos = {**t.get('datos', {}), **guion.get('datos', {}), **entrada.get('datos', {})}
+        datos = {k: _con_datos(v, datos) if isinstance(v, str) else v for k, v in datos.items()}
+        # Un paso con «solo_si: dato» solo entra si ese dato es verdadero (así un tramo sirve a varias modalidades).
+        pasos = [p for p in t['pasos'] if not p.get('solo_si') or datos.get(p['solo_si'])]
+        partes.append({'datos': datos, 'antes': t.get('antes', []), 'pasos': pasos, 'id_tramo': entrada['tramo'],
+                       'titulo_tramo': _con_datos(entrada.get('titulo') or t['titulo'], datos)})
+    return partes
+
+
+def capitulo(ruta, numero, titulo, serie, tam=None):
+    """Tarjeta de capítulo entre tramos, del mismo tamaño y formato que los cuadros de la pantalla (tam): ffmpeg se atora
+    si el tamaño de las imágenes cambia a media lista."""
+    from PIL import Image, ImageDraw
+    W, H = int(ANCHO * ESCALA), int(ALTO * ESCALA)
+    im = Image.new('RGB', (W, H), VERDE_CLARO)
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, 28, H], fill=VERDE)
+    d.text((160, 330), (serie + ' · parte %d' % numero).upper(), font=_fuente('Bold', 30), fill=ORO)
+    y = 400
+    for linea in _ajustar(d, titulo, _fuente('Bold', 80), W - 320):
+        d.text((160, y), linea, font=_fuente('Bold', 80), fill=VERDE)
+        y += 96
+    if tam and tuple(tam) != im.size:
+        im = im.resize(tuple(tam), Image.LANCZOS)
+    im.save(ruta, 'JPEG', quality=92, subsampling=2)
+
+
 def generar(ruta_guion, solo_voz=False):
-    """Genera el video de un guion YAML. Devuelve la ruta del .mp4."""
+    """Genera el video de un guion YAML (simple o compuesto por tramos). Devuelve la ruta del .mp4."""
     import yaml
     from playwright.sync_api import sync_playwright
     guion = yaml.safe_load(open(ruta_guion, encoding='utf-8'))
     completar_guion(guion, ruta_guion)
     nombre = guion['serie_carpeta'] + '/' + guion['id']
     voz = nueva_voz()
-    pasos = guion['pasos']
-    audios = [voz.frase(p['decir']) if p.get('decir') else (None, 0.0) for p in pasos]
+    partes = partes_del_video(guion)
+    compuesto = 'tramos' in guion
+    for parte in partes:
+        parte['audios'] = [voz.frase(_con_datos(p['decir'], parte['datos'])) if p.get('decir') else (None, 0.0) for p in parte['pasos']]
+        parte['a_titulo'] = voz.frase(parte['titulo_tramo'] + '.') if compuesto else None
     intro = guion.get('intro') or ('En este video aprenderás a ' + guion['titulo'][0].lower() + guion['titulo'][1:] + '.')
     a_intro = voz.frase(intro)
     a_cierre = voz.frase(a_cierre_texto(guion))
@@ -635,33 +752,49 @@ def generar(ruta_guion, solo_voz=False):
     tarjeta(cierre, '¡Listo!', guion['titulo'], guion['serie'], cierre=True)
     t_portada = a_intro[1] + 1.2
     t_cierre = a_cierre[1] + 1.5
-    contexto = dict(guion.get('datos', {}))
     frases = [(0.6, a_intro[0], intro)]
+    cuadros, capitulos, desfase = [], [], 0.0
     with sync_playwright() as pw:
-        g = Grabador(pw, os.path.join(TRABAJO, guion['id'] + '_cuadros'))
-        try:
-            ejecutar(g, guion.get('antes', []), contexto)     # sin grabar: datos, sesión y página inicial
-            g.iniciar()
-            g.pausa(0.6)
-            for paso, (wav, dur) in zip(pasos, audios):
-                inicio = g.ahora()
-                if wav:
-                    frases.append((t_portada + inicio, wav, paso['decir']))
-                ejecutar(g, paso.get('hacer', []), contexto)
-                resto = dur - (g.ahora() - inicio)
-                if resto > 0:
-                    g.pausa(resto)
-                g.pausa(PAUSA)
-                if paso.get('quitar_resaltes', True):
-                    g.quitar_resaltes()
-            g.pausa(0.8)
-            duracion = g.detener()
-            cuadros = [(t - g.t0, r) for t, r in g.cuadros]
-        finally:
-            g.cerrar()
-    frases.append((t_portada + duracion + 0.5, a_cierre[0], a_cierre_texto(guion)))
-    salida = montar(nombre, cuadros, frases, duracion, portada, cierre, t_portada, t_cierre)
-    escribir_descripcion(guion, nombre, t_portada)
+        for n, parte in enumerate(partes, 1):
+            contexto = parte['datos']
+            if compuesto:
+                # Tarjeta de capítulo: se ve mientras la voz dice el nombre del tramo.
+                img = os.path.join(TRABAJO, '%s_capitulo%d.jpg' % (guion['id'], n))   # se dibuja al terminar el tramo
+                capitulos.append((t_portada + desfase, parte['titulo_tramo']))
+                frases.append((t_portada + desfase + 0.4, parte['a_titulo'][0], parte['titulo_tramo'] + '.'))
+                cuadros.append((desfase, img))
+                desfase += parte['a_titulo'][1] + 1.3
+            g = Grabador(pw, os.path.join(TRABAJO, '%s_cuadros%d' % (guion['id'], n)))
+            try:
+                ejecutar(g, parte.get('antes', []), contexto)     # sin grabar: datos, sesión y página inicial
+                g.iniciar()
+                g.pausa(0.6)
+                for paso, (wav, dur) in zip(parte['pasos'], parte['audios']):
+                    inicio = g.ahora()
+                    if wav:
+                        frases.append((t_portada + desfase + inicio, wav, _con_datos(paso['decir'], contexto)))
+                    ejecutar(g, paso.get('hacer', []), contexto)
+                    resto = dur - (g.ahora() - inicio)
+                    if resto > 0:
+                        g.pausa(resto)
+                    g.pausa(PAUSA)
+                    if paso.get('quitar_resaltes', True):
+                        g.quitar_resaltes()
+                g.pausa(0.8)
+                duracion = g.detener()
+                if compuesto:
+                    from PIL import Image
+                    capitulo(img, n, parte['titulo_tramo'], guion.get('modulo_titulo', guion['serie']),
+                             Image.open(g.cuadros[0][1]).size if g.cuadros else None)
+                cuadros += [(desfase + t - g.t0, r) for t, r in g.cuadros]
+                desfase += duracion
+            except Exception as e:
+                raise RuntimeError(('tramo %s: ' % parte['id_tramo'] if compuesto else '') + str(e)) from None
+            finally:
+                g.cerrar()
+    frases.append((t_portada + desfase + 0.5, a_cierre[0], a_cierre_texto(guion)))
+    salida = montar(nombre, cuadros, frases, desfase, portada, cierre, t_portada, t_cierre)
+    escribir_descripcion(guion, nombre, t_portada, capitulos)
     return salida
 
 
@@ -693,11 +826,19 @@ def a_cierre_texto(guion):
     return guion.get('cierre') or 'Listo. Ya sabes cómo hacerlo en Traza FI.'
 
 
-def escribir_descripcion(guion, nombre, t_portada):
-    """Título y descripción para pegar en YouTube."""
+def escribir_descripcion(guion, nombre, t_portada, capitulos=()):
+    """Título y descripción para pegar en YouTube (con capítulos cuando el video une varios tramos)."""
     with open(os.path.join(SALIDA, nombre + '.txt'), 'w', encoding='utf-8') as f:
         f.write('TÍTULO\n%s · Traza FI\n\nDESCRIPCIÓN\n' % guion['titulo'])
         f.write(guion.get('descripcion', guion.get('subtitulo', '')).strip() + '\n\n')
+        if capitulos:
+            # YouTube exige que el primer capítulo empiece en 0:00 y que cada uno dure al menos 10 s: la introducción (unos
+            # segundos) se une al primer tramo.
+            f.write('Capítulos\n')
+            for i, (t, titulo) in enumerate(capitulos):
+                t = 0 if i == 0 else int(t)
+                f.write('%d:%02d %s\n' % (t // 60, t % 60, titulo))
+            f.write('\n')
         f.write('Serie: %s.\n' % guion['serie'])
         f.write('Traza FI, plataforma de la Facultad de Ingeniería de la UAEMéx.\n')
         f.write('Las personas y los datos que aparecen en el video son ficticios.\n')

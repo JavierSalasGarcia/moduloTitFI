@@ -1,0 +1,46 @@
+# Trabajo escrito: estructura capitular, voto aprobatorio (firman asesor y revisores) y solicitud de sustentación.
+titulo: Tu voto aprobatorio y la solicitud de sustentación
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [profesor, raul.ejemplo@uaemex.mx, "Raúl Ejemplo Medina", masculino, "Dr."]
+  - preparar: [tramite, "{correo}", "{modalidad}", sustentacion, vacia, "", "{titulo_trabajo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+pasos:
+  - decir: Después de tu examen previo y de atender las correcciones de tu sínodo, entra a tu trámite y presiona «Continuar».
+    hacer:
+      - clic: "main a:has-text('Continuar')"
+      - cargar: ""
+  - decir: Escribe la estructura capitular de tu trabajo, un capítulo por línea y sin numerar. Con ella se genera el oficio de estructura capitular que firma el Director.
+    hacer:
+      - desplazar: "form[action*='/captura/sustentacion']"
+      - escribir: ["form[action*='/captura/sustentacion'] [name='c[capitulado]']", "Introducción\nMarco teórico\nDesarrollo\nResultados\nConclusiones"]
+  - decir: Presiona «Guardar datos».
+    hacer:
+      - clic: "form[action*='/captura/sustentacion'] button:has-text('Guardar datos')"
+      - cargar: ""
+  - decir: Ahora presiona «Generar el voto y pedir las firmas». Traza FI lo envía a tu asesor y a tus revisores para que lo firmen desde su correo.
+    hacer:
+      - desplazar: "#doc-voto_aprobatorio"
+      - clic: "form[action*='/generar/sustentacion/voto_aprobatorio'] button"
+      - cargar: ""
+      - desplazar: "#doc-voto_aprobatorio"
+      - resaltar: "#doc-voto_aprobatorio"
+  - decir: Aquí ves quién falta de firmar. Cuando todos firman, se habilita tu solicitud de sustentación.
+    hacer:
+      - esperar: 1
+      - preparar: [tramite, "{correo}", "{modalidad}", sustentacion, "con:voto_aprobatorio", "", "{titulo_trabajo}"]
+      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=sustentacion"
+  - decir: Presiona «Generar y firmar», dibuja tu firma y presiona «Firmar». Tu asesor da su visto bueno desde su correo.
+    hacer:
+      - desplazar: "#doc-sustentacion_firmada"
+      - clic: "form[action*='/generar/sustentacion/sustentacion_firmada'] button"
+      - cargar: ""
+      - desplazar: "#visor"
+      - garabato: "#pad-firma"
+      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+      - cargar: ""
+  - decir: Después recibirás aquí el oficio de autorización de impresión y el de estructura capitular, que va después de la portada de tu trabajo.
+    hacer:
+      - desplazar: "h3:has-text('Autorización de impresión')"
+      - resaltar: "h3:has-text('Autorización de impresión') >> xpath=.."

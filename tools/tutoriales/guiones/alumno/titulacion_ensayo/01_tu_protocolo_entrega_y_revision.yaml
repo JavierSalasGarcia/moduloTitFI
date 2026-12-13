@@ -1,0 +1,26 @@
+modulo_titulo: Titulación por Ensayo
+titulo: Tu protocolo, entrega y revisión
+subtitulo: Ensayo · hito 1 de 3
+descripcion: Cómo elegir la opción de titulación por Ensayo, iniciar tu trámite, capturar y firmar tu protocolo, atender las observaciones del Comité de Revisión de Protocolos y recibir la aprobación de
+  tu tema.
+intro: En este video aprenderás a iniciar tu trámite de titulación por Ensayo, entregar tu protocolo y atender su revisión.
+cursos:
+- Titulación por Ensayo
+datos:
+  usuario: elisa.ejemplo
+  correo: '{usuario}@uaemex.mx'
+  clave: Tutorial-2026!
+  persona: Elisa Ejemplo Navarro
+  genero: femenino
+  modalidad: ensayo
+  modalidad_nombre: Ensayo
+  grupo: Con trabajo escrito
+  titulo_trabajo: 'La visión por computadora en el reciclaje: alcances y límites'
+  similitud: '15'
+  campo_corregir: descripcion
+  con_similitud_final: true
+tramos:
+- titulacion/iniciar
+- titulacion/protocolo
+- titulacion/revision_del_protocolo
+- titulacion/aprobacion_del_tema

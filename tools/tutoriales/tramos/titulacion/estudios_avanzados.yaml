@@ -1,0 +1,43 @@
+# Créditos en estudios avanzados, etapa «Estudios avanzados cursados».
+titulo: Acreditar tus estudios avanzados
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [tramite, "{correo}", creditos, estudios, vacia]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+pasos:
+  - decir: Con tu carta de afinidad, cursa tus estudios avanzados. Cuando los concluyas, entra a tu trámite y presiona «Continuar».
+    hacer:
+      - clic: "main a:has-text('Continuar')"
+      - cargar: ""
+  - decir: Tu carta de afinidad queda a la mano en la etapa anterior. Ábrela en «Ver lo que entregaste».
+    hacer:
+      - clic: "main summary:has-text('Ver lo que entregaste') >> nth=1"
+      - esperar: 1.2
+  - decir: Escribe el programa y la institución donde cursaste, y presiona «Guardar datos».
+    hacer:
+      - desplazar: "form[action*='/captura/estudios']"
+      - escribir: ["form[action*='/captura/estudios'] [name='c[programa]']", "Maestría en Ciencias de la Ingeniería, UAEMéx"]
+      - clic: "form[action*='/captura/estudios'] button:has-text('Guardar datos')"
+      - cargar: ""
+  - decir: Sube tu carta de aceptación, que debe tener fecha posterior a tu carta de afinidad.
+    hacer:
+      - desplazar: "#doc-carta_aceptacion"
+      - subir: ["form[action*='/documento/estudios/carta_aceptacion'] input[type=file]", "Carta_de_aceptacion.pdf", "Carta de aceptación a los estudios avanzados", "{persona}"]
+      - clic: "form[action*='/documento/estudios/carta_aceptacion'] button:has-text('Subir PDF')"
+      - cargar: ""
+  - decir: Luego el dictamen de equivalencia de la Secretaría de Investigación y Estudios Avanzados.
+    hacer:
+      - desplazar: "#doc-dictamen_equivalencia"
+      - subir: ["form[action*='/documento/estudios/dictamen_equivalencia'] input[type=file]", "Dictamen_de_equivalencia.pdf", "Dictamen de equivalencia", "{persona}"]
+      - clic: "form[action*='/documento/estudios/dictamen_equivalencia'] button:has-text('Subir PDF')"
+      - cargar: ""
+  - decir: Y tu certificado con las calificaciones de los créditos cubiertos en los plazos mínimos.
+    hacer:
+      - desplazar: "#doc-cert_estudios_avanzados"
+      - subir: ["form[action*='/documento/estudios/cert_estudios_avanzados'] input[type=file]", "Certificado_de_estudios_avanzados.pdf", "Certificado de estudios y calificaciones de créditos cubiertos", "{persona}"]
+      - clic: "form[action*='/documento/estudios/cert_estudios_avanzados'] button:has-text('Subir PDF')"
+      - cargar: ""
+  - decir: Cuando Titulación los valide, pasarás a la documentación para tu toma de protesta.
+    hacer:
+      - resaltar: "#doc-cert_estudios_avanzados"

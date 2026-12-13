@@ -1,0 +1,84 @@
+# Trabajo escrito, etapa «Protocolo y aprobación del tema»: capturar el protocolo, firmarlo y enviarlo a la firma del asesor.
+# Sirve a las ocho modalidades: «rellenar» solo llena los apartados que pide la modalidad (dato campos) y el cronograma
+# entra solo si hay actividades (Artículo no lo pide: su video pone «actividades: []»).
+titulo: Capturar y enviar tu protocolo
+datos:
+  titulo_trabajo: Sistema de visión por computadora para clasificar residuos reciclables
+  campos:
+    area: Inteligencia artificial
+    periodo: Enero de 2024 a diciembre de 2025
+    investigador: Dra. Laura Ejemplo Quintero
+    proyecto: Clasificación automática de residuos
+    clave_proyecto: "1234/2026CIB"
+    fecha_inicio: "02022026"
+    fecha_fin: "30112026"
+    revista: Revista Mexicana de Ingeniería
+    indice: Scopus
+    unidad: Despacho de desarrollo de software para comercios locales
+    planteamiento: Los centros de acopio separan los residuos a mano, con errores y a un costo alto.
+    descripcion: Se describe el sistema de visión por computadora que clasifica residuos reciclables.
+    resumen: Se propone una red neuronal que clasifica residuos reciclables a partir de imágenes.
+    justificacion: Clasificar automáticamente reduce costos y errores, y aumenta lo que se recicla.
+    hipotesis: Una red neuronal clasifica los residuos con más del 90 % de exactitud.
+    objetivo: Desarrollar un sistema de visión por computadora que clasifique residuos reciclables.
+    metodologia: Recolección de imágenes, entrenamiento y validación del modelo.
+    referencias: Goodfellow, I., Bengio, Y. y Courville, A. (2016). Deep Learning. MIT Press.
+  actividades:
+    - [Revisión bibliográfica, [1, 2]]
+    - [Desarrollo del sistema, [3, 4, 5]]
+    - [Redacción del trabajo escrito, [5, 6]]
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [profesor, raul.ejemplo@uaemex.mx, "Raúl Ejemplo Medina", masculino, "Dr."]
+  - preparar: [tramite, "{correo}", "{modalidad}", protocolo, vacia, "", "{titulo_trabajo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+pasos:
+  - decir: Con tus datos guardados, sigue tu protocolo. Presiona «Continuar».
+    hacer:
+      - clic: "main a:has-text('Continuar')"
+      - cargar: ""
+  - decir: Escribe el título de tu trabajo.
+    hacer:
+      - escribir: ["form[action*='/captura/protocolo'] [name='c[titulo]']", "{titulo_trabajo}"]
+  - decir: Luego escribe el nombre o el correo de tu asesor y elígelo de la lista. Su correo, su grado y su género se completan solos.
+    hacer:
+      - escribir: ["input[name='c[asesor]']", "Raúl Ejemplo"]
+      - esperar_a: "li.sp-op"
+      - clic: "li.sp-op >> nth=0"
+      - resaltar: "input[name='c[asesor_correo]']"
+      - esperar: 1
+  - decir: Escribe cada apartado de tu protocolo. No pongas tu nombre ni el de tu asesor en el texto, porque la revisión es de doble ciego.
+    hacer:
+      - quitar_resaltes: ""
+      - rellenar: "form[action*='/captura/protocolo']"
+  - decir: En el cronograma escribe tus actividades y marca los bimestres en que harás cada una.
+    solo_si: actividades
+    hacer:
+      - desplazar: "input[name='crono_a[0]']"
+      - cronograma: "form[action*='/captura/protocolo']"
+  - decir: Presiona «Guardar datos».
+    hacer:
+      - clic: "form[action*='/captura/protocolo'] button:has-text('Guardar datos')"
+      - cargar: ""
+  - decir: Traza FI llena el formato oficial con lo que escribiste. Presiona «Generar el protocolo y firmarlo».
+    hacer:
+      - desplazar: "#doc-protocolo_firmado"
+      - clic: "form[action*='/generar/protocolo/'] button"
+      - cargar: ""
+  - decir: Revisa el documento, dibuja tu firma en el recuadro blanco y presiona «Firmar».
+    hacer:
+      - desplazar: "#visor"
+      - garabato: "#pad-firma"
+      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+      - cargar: ""
+  - decir: A tu asesor le llegó un correo para firmarlo. En cuanto firme, tu protocolo pasa al comité de revisión de tu licenciatura, que da su dictamen en un máximo de veinte días hábiles.
+    hacer:
+      - desplazar: "h3:has-text('Revisión de tu protocolo')"
+      - resaltar: "h3:has-text('Revisión de tu protocolo') + *"
+  - decir: La carta de presentación solo aplica si estudiaste en una institución incorporada. Si no es tu caso, presiona «No me aplica».
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#doc-carta_presentacion"
+      - clic: "form[action*='/noaplica/protocolo/carta_presentacion'] button"
+      - cargar: ""

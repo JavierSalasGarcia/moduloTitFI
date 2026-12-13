@@ -1,0 +1,73 @@
+# Elegir la modalidad, iniciar el trámite y capturar los datos (todas las modalidades de licenciatura).
+# Datos del video: correo, clave, persona, genero, modalidad, modalidad_nombre, grupo («Sin trabajo escrito» o «Con trabajo escrito»).
+# Opcional: variante (EGEL: valor de la convocatoria, p. ej. pagando_menos).
+titulo: Elegir tu opción e iniciar tu trámite
+datos:
+  acentos: "No"
+  correo_personal: "{usuario}@gmail.com"
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [sin_tramite, "{correo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: Abre «Titulación de licenciatura» en el menú y elige «Mi trámite».
+    hacer:
+      - menu: ["Titulación de licenciatura", "Mi trámite"]
+  - decir: Primero decide cómo quieres titularte. {modalidad_nombre} está en «{grupo}».
+    hacer:
+      - clic: "summary:has-text('{grupo}')"
+      - esperar: 0.6
+  - decir: Elige «{modalidad_nombre}».
+    hacer:
+      - clic: "a[href$='modalidad/{modalidad}']"
+      - cargar: ""
+  - decir: Aquí ves qué necesitas para empezar, los costos de referencia y cómo será tu trámite.
+    hacer:
+      - resaltar: "h2:has-text('Qué necesitas para empezar hoy')"
+      - esperar: 1.5
+      - quitar_resaltes: ""
+      - desplazar: "h2:has-text('Así será tu trámite')"
+  - decir: Abre «Ver todos los requisitos» y revisa que cumples con cada uno.
+    hacer:
+      - clic: "summary:has-text('Ver todos los requisitos')"
+      - esperar: 1
+  - decir: Elige la convocatoria en la que presentarás el examen.
+    solo_si: variante
+    hacer:
+      - desplazar: "input[name=variante]"
+      - marcar: "input[name=variante][value='{variante}']"
+  - decir: Si cumples, marca que leíste el aviso de privacidad y presiona «Iniciar mi trámite».
+    hacer:
+      - desplazar: "button:has-text('Iniciar mi trámite')"
+      - marcar: "input[name=acepto]"
+      - clic: "button:has-text('Iniciar mi trámite')"
+      - cargar: ""
+  - decir: Confirma con «Sí, iniciar mi trámite». Solo puedes tener una opción activa a la vez.
+    hacer:
+      - clic: "button:has-text('Sí, iniciar')"
+      - cargar: ""
+  - decir: Tu trámite ya tiene folio. Arriba siempre verás «Tu siguiente paso», y abajo, todas las etapas.
+    hacer:
+      - resaltar: "h1"
+      - esperar: 1
+  - decir: Lo primero es capturar tus datos. Escríbelos con cuidado, porque con ellos se llenan todos tus formatos.
+    hacer:
+      - quitar_resaltes: ""
+      - escribir: ["input[name='c[cuenta]']", "2012345"]
+      - escribir: ["input[name='c[plan]']", "ICO-F2"]
+  - decir: Escribe tus años de ingreso y de egreso, tu teléfono y tu correo personal.
+    hacer:
+      - escribir: ["input[name='c[anio_ingreso]']", "2021"]
+      - escribir: ["input[name='c[anio_egreso]']", "2026"]
+      - escribir: ["input[name='c[telefono]']", "7220000000"]
+      - escribir: ["input[name='c[correo_pers]']", "{correo_personal}"]
+  - decir: Completa tu fecha de nacimiento e indica si tu nombre lleva acentos.
+    hacer:
+      - escribir: ["input[name='c[fecha_nacimiento]']", "21042003"]
+      - elegir: ["select[name='c[acentos]']", "{acentos}"]
+  - decir: Presiona «Guardar datos». La etapa queda lista y el trámite pasa a la siguiente.
+    hacer:
+      - clic: "button:has-text('Guardar datos')"
+      - cargar: ""
+      - resaltar: ".flash"

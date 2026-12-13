@@ -1,0 +1,57 @@
+# Trabajo escrito: confirmar que el trabajo está concluido y presentar la solicitud de revisión (examen previo) con el
+# reporte de similitud y el trabajo en PDF. Datos del video: similitud (límite de la modalidad, en %).
+titulo: Solicitar la revisión de tu trabajo escrito
+datos:
+  similitud: "20"
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [profesor, raul.ejemplo@uaemex.mx, "Raúl Ejemplo Medina", masculino, "Dr."]
+  - preparar: [tramite, "{correo}", "{modalidad}", desarrollo, vacia, "", "{titulo_trabajo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+pasos:
+  - decir: Desarrolla tu trabajo con tu asesor. Cuando lo concluyas y tu asesor lo avale, entra a tu trámite y presiona «Continuar».
+    hacer:
+      - clic: "main a:has-text('Continuar')"
+      - cargar: ""
+  - decir: Si tu trabajo tiene coasesor, primero ingresa aquí la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno.
+    solo_si: coasesor_posible
+    hacer:
+      - resaltar: "form[action*='/confirmar/desarrollo'] >> xpath=.."
+      - esperar: 1
+  - decir: Confirma con el botón «Concluí el trabajo escrito y mi asesor lo avala para revisión».
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "form[action*='/confirmar/desarrollo'] button"
+      - cargar: ""
+  - decir: Ahora tramita la revisión de tu trabajo, que es tu examen previo. Escribe el título de tu trabajo y presiona «Guardar datos».
+    hacer:
+      - desplazar: "form[action*='/captura/revision']"
+      - escribir: ["form[action*='/captura/revision'] [name='c[titulo]']", "{titulo_trabajo}"]
+      - clic: "form[action*='/captura/revision'] button:has-text('Guardar datos')"
+      - cargar: ""
+  - decir: Presiona «Generar y firmar», dibuja tu firma y presiona «Firmar». Tu asesor da su visto bueno desde su correo.
+    hacer:
+      - desplazar: "#doc-revision_firmada"
+      - clic: "form[action*='/generar/revision/'] button"
+      - cargar: ""
+      - desplazar: "#visor"
+      - garabato: "#pad-firma"
+      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+      - cargar: ""
+  - decir: Sube tu reporte de similitud de iThenticate. El porcentaje no puede pasar del {similitud} por ciento.
+    hacer:
+      - desplazar: "#doc-similitud_previo"
+      - subir: ["form[action*='/documento/revision/similitud_previo'] input[type=file]", "Reporte_de_similitud.pdf", "Reporte de similitud de iThenticate", "{persona}"]
+      - clic: "form[action*='/documento/revision/similitud_previo'] button:has-text('Subir PDF')"
+      - cargar: ""
+  - decir: Y tu trabajo escrito en PDF, con una copia del oficio de aprobación de tu tema al inicio.
+    hacer:
+      - desplazar: "#doc-trabajo_previo"
+      - subir: ["form[action*='/documento/revision/trabajo_previo'] input[type=file]", "Trabajo_escrito.pdf", "Trabajo escrito para revisión", "{persona}"]
+      - clic: "form[action*='/documento/revision/trabajo_previo'] button:has-text('Subir PDF')"
+      - cargar: ""
+  - decir: Cuando tu asesor firme, podrás elegir la fecha de tu examen previo y proponer a tu sínodo.
+    hacer:
+      - desplazar: "#agenda"
+      - resaltar: "#agenda + p"
