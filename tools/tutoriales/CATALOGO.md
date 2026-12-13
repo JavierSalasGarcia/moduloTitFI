@@ -8,8 +8,8 @@ captura. La carpeta del guion decide dónde queda el video (`tutoriales_youtube/
 Reglas de redacción: tú; frases cortas; sin dominio ni dirección del sitio; «correo institucional» sin detallar
 subdominios; sin remitir a una oficina para pedir ayuda; personas y correos ficticios con «ejemplo».
 
-Estado: ✅ guion probado (con Piper en `tutoriales_youtube/_prueba`) · ⬜ pendiente. La versión final con la voz
-clonada se genera al final de todos: `TUTORIALES_MOTOR_VOZ=chatterbox … generar.py todos`.
+Estado: ✅ hecho · ⬜ pendiente. Todo audio se genera con la voz clonada (Chatterbox es-mx-latam a 16 bits,
+la voz por omisión); los guiones marcados antes con Piper se regeneran con `generar.py todos`.
 
 ## todos · Para todos
 - cuenta: ✅ 01 crear tu cuenta · ✅ 02 restablecer tu contraseña · ✅ 03 verificación en dos pasos ·

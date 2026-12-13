@@ -23,7 +23,8 @@ Navegador: el Chromium de Playwright o, si no está, Chrome o Edge instalados (`
 
 ## Voz clonada (Chatterbox, español de México)
 
-Opcional: `TUTORIALES_MOTOR_VOZ=chatterbox` narra con una voz real clonada en lugar de Piper. Usa el ajuste
+**Voz de todos los tutoriales** (decisión del 2026-12-13): voz clonada con Chatterbox a 16 bits; es la voz por
+omisión. Piper queda solo para pruebas que no se publican (`TUTORIALES_MOTOR_VOZ=piper`). Usa el ajuste
 `ResembleAI/Chatterbox-Multilingual-es-mx-latam` (licencia MIT, es-419 / es-MX) y corre en un proceso aparte
 (`tools/tutoriales/voz_chatterbox.py`) con su propio entorno, todo fuera del repositorio en `../trazafi-tutoriales-voces/`:
 

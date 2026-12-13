@@ -165,8 +165,9 @@ class VozChatterbox:
 
 
 def nueva_voz():
-    """TUTORIALES_MOTOR_VOZ=chatterbox usa la voz clonada; por omisión, Piper."""
-    return VozChatterbox() if os.environ.get('TUTORIALES_MOTOR_VOZ', '').lower() == 'chatterbox' else Voz()
+    """Voz de los tutoriales: Chatterbox es-mx-latam a 16 bits con la voz clonada (elegida por el usuario).
+    TUTORIALES_MOTOR_VOZ=piper solo para pruebas rápidas que no se publican."""
+    return Voz() if os.environ.get('TUTORIALES_MOTOR_VOZ', '').lower() == 'piper' else VozChatterbox()
 
 
 # ------------------------------------------------------------------------------------------------ preparar
