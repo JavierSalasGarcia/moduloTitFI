@@ -21,8 +21,9 @@ clonada se genera al final de todos: `TUTORIALES_MOTOR_VOZ=chatterbox … genera
 - apoyo: ✅ 01 pedir apoyo a un área (tickets) · ⬜ 02 ¿a dónde acudir?
 - firmas: ⬜ 01 firmar un documento pendiente («Por firmar») · ⬜ 02 verificar un PDF firmado
 - constancias: ⬜ 01 pedir una constancia · ⬜ 02 consultar tus constancias firmadas
-- otros: ⬜ espacios (reservar auditorio o sala) · ⬜ reuniones · ⬜ encuestas (votar) · ⬜ formularios (responder) ·
-  ⬜ foro · ⬜ directorio · ⬜ mis enlaces · ⬜ fila (turno)
+- comunidad: ✅ 01 buscar en el directorio · ✅ 02 votar en una encuesta · ✅ 03 participar en el foro
+- documentos: ✅ 01 guardar tus enlaces · avisos: ✅ 03 auditorios y salas
+- otros: ⬜ reuniones (convocar, responder disponibilidad) · ⬜ formularios (responder) · ⬜ fila (turno)
 
 ## alumno · Alumnos
 - titulacion (licenciatura), una serie por modalidad: aprovechamiento, egel, creditos, articulo, ensayo, memoria,

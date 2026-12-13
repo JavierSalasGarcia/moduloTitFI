@@ -1,0 +1,25 @@
+modulo_titulo: Avisos y agenda
+titulo: Consultar auditorios y salas
+subtitulo: Revisa qué días y horas están ocupados.
+descripcion: Cómo consultar la disponibilidad de los auditorios y salas de la Facultad en Traza FI.
+cursos: [Introducción a Traza FI]
+datos:
+  correo: ivan.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [cuenta, "{correo}", Iván Ejemplo Castro, masculino, "{clave}", ISES, "8"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: Abre «Avisos y agenda» y elige «Auditorios y salas».
+    hacer:
+      - menu: ["Avisos y agenda", "Auditorios y salas"]
+  - decir: Elige el espacio que te interesa.
+    hacer:
+      - elegir: ["select[name=s]", "Sala Multimedia"]
+      - cargar: ""
+  - decir: En el calendario elige un día para ver sus horarios ocupados y libres.
+    hacer:
+      - clic: "main a[href*='espacios?s=']:has-text('16')"
+      - cargar: ""
+      - resaltar: "main h2 >> nth=1"
