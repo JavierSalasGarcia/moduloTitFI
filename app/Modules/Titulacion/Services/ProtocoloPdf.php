@@ -136,6 +136,9 @@ final class ProtocoloPdf
         $pdf->SetFont('Helvetica', 'B', 10);
         $pdf->Cell(0, 5, self::l1('DATOS DEL PASANTE'), 0, 1);
         $pdf->SetFont('Helvetica', '', 9.5);
+        // Como el protocolo oficial: fecha de nacimiento, correo y celular.
+        $nac = (string) ($p['fecha_nacimiento'] ?? '');
+        $pdf->Cell(0, 5, self::l1('Fecha de nacimiento: ' . (preg_match('/^\d{4}-\d{2}-\d{2}$/', $nac) ? Hoja::fecha($nac) : '—')), 0, 1);
         $pdf->Cell(0, 5, self::l1('Correo: ' . ($p['correo_pers'] ?? '—') . '   Teléfono: ' . ($p['telefono'] ?? '—')), 0, 1);
 
         $coasesor = $anonimo ? '' : trim((string) ($r['coasesor'] ?? ''));

@@ -207,6 +207,7 @@ if ($t['estado'] === 'abierto') {
       <p class="tit-aviso">Esta etapa se habilita cuando termines las anteriores.</p>
     <?php endif; ?>
     <?php if (!empty($etapa['descripcion'])): ?><p><?= e($etapa['descripcion']) ?></p><?php endif; ?>
+    <?php if (!empty($recepcionCerrada)): ?><p class="aviso aviso-alerta" role="note"><?= e(\App\Modules\Titulacion\Catalogo::avisoRecepcionProtocolos()) ?></p><?php endif; ?>
 
     <?php if (!$bloqueada && !empty($linea)): ?>
       <h3>Revisión de tu protocolo<?= $linea['numero'] > 0 ? ' · ' . e(\App\Modules\Titulacion\Services\Mensajes::ordinal((int) $linea['numero'])) . ' vuelta' : '' ?></h3>

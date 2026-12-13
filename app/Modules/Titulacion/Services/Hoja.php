@@ -357,9 +357,13 @@ final class Hoja extends \setasign\Fpdi\Fpdi
         $this->Ln(2);
     }
 
-    /** Lista de casillas «( X ) opción»; $columnas > 1 las reparte. @param array<string,string> $opciones */
-    public function casillas(array $opciones, ?string $marcada, float $sangria = 6.0, int $columnas = 1, float $tam = 9.5): void
+    /**
+     * Lista de casillas «( X ) opción»; $columnas > 1 las reparte. $marcada es la clave marcada, o una lista de claves.
+     * @param array<string,string> $opciones
+     */
+    public function casillas(array $opciones, string|array|null $marcada, float $sangria = 6.0, int $columnas = 1, float $tam = 9.5): void
     {
+        $marcadas = array_map('strval', is_array($marcada) ? $marcada : ($marcada === null ? [] : [$marcada]));
         $this->SetFont('Helvetica', '', $tam);
         $ancho = (190.0 - 25.0 - $sangria - 25.0 + 25.0) / $columnas;
         $i = 0;
@@ -367,7 +371,7 @@ final class Hoja extends \setasign\Fpdi\Fpdi
             if ($i % $columnas === 0) {
                 $this->SetX(25 + $sangria);
             }
-            $this->Cell(9, 4.1, (string) $clave === (string) $marcada ? '( X )' : '(    )', 0, 0);
+            $this->Cell(9, 4.1, in_array((string) $clave, $marcadas, true) ? '( X )' : '(    )', 0, 0);
             $t = $tam;
             while ($t > 6.5 && $this->GetStringWidth(self::l1($texto)) > $ancho - 10) {
                 $t -= 0.5;

@@ -179,6 +179,7 @@ final class TramiteController extends TitulacionBase
             'pasos' => Services\Ruta::pasos($t, $flujo, $docs),
             'adicionales' => Catalogo::formatosAdicionales((string) $t['tipo'], (string) ($t['modalidad'] ?? '')),
             'linea' => $etapa['clave'] === 'protocolo' ? $this->lineaRevision($t) : null,
+            'recepcionCerrada' => $etapa['clave'] === 'protocolo' && !Catalogo::recibeProtocolos() && !RevisionRepository::rondasDeTramite((int) $t['id']),
             'protocoloEnRevision' => (($ab = RevisionRepository::rondaAbierta((int) $t['id'])) !== null && $ab['estado'] !== 'recibida'),
             'titulo' => 'Trámite ' . $t['folio'],
             't' => $t,
@@ -399,6 +400,12 @@ final class TramiteController extends TitulacionBase
                 flash('error', 'Tu protocolo ya está en revisión de la comisión; no puedes reemplazarlo hasta recibir el dictamen.');
                 redirigir($volver);
             }
+            // Periodo de recepción de protocolos (7 de enero a 20 de noviembre): aplica al primer envío; las correcciones
+            // que pide el comité se reciben en cualquier momento.
+            if (!Catalogo::recibeProtocolos() && !RevisionRepository::rondasDeTramite((int) $t['id'])) {
+                flash('error', Catalogo::avisoRecepcionProtocolos());
+                redirigir($volver);
+            }
         }
         $maxMb = max(1, (int) \ajuste('titulacion_max_mb', '5'));
         if (!empty($_FILES['archivo']) && (int) ($_FILES['archivo']['size'] ?? 0) > $maxMb * 1048576) {
@@ -467,6 +474,12 @@ final class TramiteController extends TitulacionBase
             $abierta = RevisionRepository::rondaAbierta((int) $t['id']);
             if ($abierta && $abierta['estado'] !== 'recibida') {
                 flash('error', 'Tu protocolo ya está en revisión de la comisión; no puedes reemplazarlo hasta recibir el dictamen.');
+                redirigir($volver);
+            }
+            // Periodo de recepción de protocolos (7 de enero a 20 de noviembre): aplica al primer envío; las correcciones
+            // que pide el comité se reciben en cualquier momento.
+            if (!Catalogo::recibeProtocolos() && !RevisionRepository::rondasDeTramite((int) $t['id'])) {
+                flash('error', Catalogo::avisoRecepcionProtocolos());
                 redirigir($volver);
             }
             try {

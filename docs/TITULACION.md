@@ -237,3 +237,8 @@ Siguen siendo del personal: revisar los documentos que sube el alumno (certifica
 - **Voto aprobatorio**: la fila del asesor dice «Asesor - Revisor», como el oficial.
 - **EGEL**: `Hoja::licenciatura(..., $solo)` limita las casillas; las solicitudes de EGEL usan `Catalogo::CARRERAS_EGEL` (las cuatro licenciaturas del formato oficial). Aprovechamiento y Créditos conservan todas.
 - **Posgrado, integración de expediente**: en una sola hoja (lista de documentos a 9 pt).
+- **Recepción de protocolos**: `Catalogo::RECEPCION_PROTOCOLOS` (7 de enero a 20 de noviembre) y `DIAS_DICTAMEN_PROTOCOLO` (20 días hábiles). `TramiteController` (subida y generación de `protocolo_firmado`) rechaza el primer envío fuera del periodo con `avisoRecepcionProtocolos()`; si el trámite ya tiene vueltas de revisión (`RevisionRepository::rondasDeTramite`), las correcciones se reciben siempre. La etapa muestra el aviso (`recepcionCerrada`).
+- **Fecha de nacimiento**: obligatoria en «Tus datos»; `ProtocoloPdf` la imprime en «Datos del pasante» (no va en la copia anónima).
+- **Art. 5**: `articulo5` marca los anexos (currículum siempre; oficio del tema en trabajos escritos; prórroga si se capturó). Documento nuevo `cv_art5` junto al dictamen, con la misma condición.
+- **Escuelas incorporadas** (`autorizacionEval`): lista de anexos del formato oficial (`anexosAutorizacion`), marcados por modalidad y por los documentos subidos (`const_ingles`, `dictamen_consejos`). `Hoja::casillas` acepta varias claves marcadas.
+- **Prórroga**: un año. **Datos para el título**: el nombre lo imprime el sistema.

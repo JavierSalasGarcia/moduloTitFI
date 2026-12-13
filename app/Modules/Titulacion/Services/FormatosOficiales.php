@@ -355,7 +355,15 @@ final class FormatosOficiales
         $pdf->Ln(2);
         $pdf->recuadro('Los motivos por los que excedí el tiempo son:', (string) ($t['datos']['art5']['motivos'] ?? $e['motivos'] ?? ''), 22);
         $pdf->texto('Anexo al presente:', 'B', 9.5);
-        $pdf->casillas(['cv' => 'Currículum vitae', 'tema' => 'Oficio de autorización del tema (solo para trabajos escritos)', 'prorroga' => 'Oficio de autorización de prórroga del tema (solo para trabajos escritos, siempre y cuando aplique)'], null, 6.0, 1, 9);
+        // Anexos marcados según el trámite: el currículum siempre; el oficio del tema en trabajos escritos y el de prórroga si la hubo.
+        $anexos = ['cv'];
+        if ($trabajo) {
+            $anexos[] = 'tema';
+            if (!empty($t['datos']['adicional']['prorroga'])) {
+                $anexos[] = 'prorroga';
+            }
+        }
+        $pdf->casillas(['cv' => 'Currículum vitae', 'tema' => 'Oficio de autorización del tema (solo para trabajos escritos)', 'prorroga' => 'Oficio de autorización de prórroga del tema (solo para trabajos escritos, siempre y cuando aplique)'], $anexos, 6.0, 1, 9);
         $bloques = [['rol' => 'pasante', 'arriba' => 'ATENTAMENTE', 'nombre' => $x['nombre'], 'cargo' => ['NOMBRE Y FIRMA DEL PASANTE']]];
         if ($trabajo) {
             $bloques[] = ['rol' => 'asesor', 'arriba' => 'Vo.Bo.', 'nombre' => $x['asesor'] ?: ' ', 'cargo' => ['NOMBRE Y FIRMA DEL ASESOR']];
@@ -606,6 +614,51 @@ final class FormatosOficiales
         return self::cartaRepositorio($t, true);
     }
 
+    /**
+     * Anexos de la solicitud de autorización (escuelas incorporadas), con la lista del formato oficial. Se marcan los
+     * comunes, los de la modalidad del trámite y los que dependen de un documento que el pasante subió (inglés, dictamen).
+     * @return array{0:array<string,string>,1:string[]}
+     */
+    private static function anexosAutorizacion(array $t): array
+    {
+        $m = (string) ($t['modalidad'] ?? '');
+        $trabajo = ($t['tipo'] ?? '') === 'con_trabajo';
+        $docs = !empty($t['id']) ? TitulacionRepository::documentosVigentes((int) $t['id']) : [];
+        $subido = static function (string $clave) use ($docs): bool {
+            foreach ($docs as $k => $d) {
+                if (str_ends_with($k, '|' . $clave) && !in_array($d['estado'], ['no_aplica', 'rechazado'], true)) {
+                    return true;
+                }
+            }
+            return false;
+        };
+        $lista = [
+            'certificado' => ['Certificado de licenciatura (descargado del portal de alumnos)', true],
+            'servicio' => ['Certificado de servicio social', true],
+            'acta' => ['Acta de nacimiento', true],
+            'ingles' => ['Constancia o certificado de aprobación del idioma inglés (sólo planes 98 en adelante, si no aparece Inglés C1 y C2 en el certificado)', $subido('const_ingles')],
+            'dictamen' => ['Dictamen de autorización de los HH. Consejos (solo para caso del artículo 5 del REP)', $subido('dictamen_consejos')],
+            'solicitud' => ['Solicitud de autorización de la opción de evaluación profesional (solo para EGEL, Aprovechamiento, Créditos y Artículo)', in_array($m, ['egel', 'aprovechamiento', 'creditos', 'articulo'], true)],
+            'egel' => ['Reporte individual de resultados y Testimonio de Desempeño Satisfactorio o Sobresaliente, en sede UAEM (solo para EGEL)', $m === 'egel'],
+            'creditos' => ['Carta de afinidad, de Aceptación a los estudios, y Certificado de estudios obtenido en plazos mínimos (solo para Créditos)', $m === 'creditos'],
+            'aprovechamiento' => ['Historial académico sellado y firmado por el área de Control Escolar (solo para Aprovechamiento Académico)', $m === 'aprovechamiento'],
+            'articulo' => ['Carta de recepción del artículo, Evidencia del comité científico de la revista, y Registro en índices (solo para Artículo)', $m === 'articulo'],
+            'memoria' => ['Constancia de servicios laborales emitida por la institución donde se prestaron los servicios laborales (solo para Memoria)', $m === 'memoria'],
+            'residencia' => ['Constancia de adscripción al SNI del investigador, de Registro del proyecto, y de Estancia (solo para Residencia de Investigación)', $m === 'residencia'],
+            'autoempleo' => ['Carta de participación en la unidad económica y Evidencia de su constitución legal (solo para Autoempleo Profesional)', $m === 'autoempleo'],
+            'tema' => ['Oficio de autorización del tema y en su caso, prórroga (solo para trabajos escritos)', $trabajo],
+        ];
+        $opciones = [];
+        $marcados = [];
+        foreach ($lista as $k => [$texto, $marca]) {
+            $opciones[$k] = $texto;
+            if ($marca) {
+                $marcados[] = $k;
+            }
+        }
+        return [$opciones, $marcados];
+    }
+
     public static function autorizacionEval(array $t, array $e): array
     {
         $x = self::datos($t);
@@ -617,8 +670,10 @@ final class FormatosOficiales
         $pdf->destinatario([$s['nombre'], $s['secretario'] . ' DE LOS HH. CONSEJOS ACADÉMICO Y DE', 'GOBIERNO DE LA FACULTAD DE INGENIERÍA DE LA UAEM']);
         $pdf->texto('Quien suscribe, ' . $x['nombre'] . ', con número de cuenta ' . $x['cuenta'] . ', y pasante de la Licenciatura de ' . $x['licenciatura'] . ', de ' . ((string) ($c['institucion'] ?? '') ?: '________________') . ' incorporada a la Universidad Autónoma del Estado de México, mediante el presente, solicita a usted la autorización de la evaluación profesional en la opción de:', '', 9.5);
         $pdf->casillas(Hoja::opcionesTrabajo() + ['egel' => 'Examen General de Egreso de la Licenciatura', 'aprovechamiento' => 'Aprovechamiento Académico', 'creditos' => 'Créditos en Estudios Avanzados'], $x['modalidad'], 6.0, 2, 8.5);
-        $pdf->texto('para que en cumplimiento con el Título Tercero, Capítulo Primero, Fracción IV del Artículo 84 o 86, del Reglamento de Evaluación Profesional de la U. A. E. M., los HH. Consejos Académico y de Gobierno puedan dictaminar al respecto. Adjunto copias de la documentación que prueba el cumplimiento de los requisitos que corresponden a la opción de evaluación profesional indicada.', '', 9);
-        $pdf->Ln(1);
+        $pdf->texto('para que en cumplimiento con el Título Tercero, Capítulo Primero, Fracción IV del Artículo 84 o 86, del Reglamento de Evaluación Profesional de la U. A. E. M., los HH. Consejos Académico y de Gobierno puedan dictaminar al respecto.', '', 9);
+        $pdf->texto('Adjunto copias de la siguiente documentación que prueba el cumplimiento de los requisitos que corresponden a la opción de evaluación profesional indicada.', '', 9);
+        [$anexos, $marcados] = self::anexosAutorizacion($t);
+        $pdf->casillas($anexos, $marcados, 4.0, 1, 7.8);
         $pdf->texto('Asimismo, me doy por enterado que, para proceder con la asignación de presidente de jurado, además de los requisitos establecidos, debo entregar copia de la resolución a esta solicitud en Apoyo a Titulación de la Facultad de Ingeniería de la UAEM.', '', 9);
         $cajas = $pdf->firmas([
             ['rol' => 'pasante', 'arriba' => 'ATENTAMENTE', 'nombre' => $x['nombre'], 'cargo' => ['NOMBRE Y FIRMA DEL PASANTE']],

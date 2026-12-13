@@ -31,6 +31,29 @@ final class Catalogo
         ];
     }
 
+    /**
+     * Periodo de recepción de protocolos de la Facultad (fi.uaemex.mx/titulacion/fechasComision.html): del 7 de enero al
+     * 20 de noviembre de cada año; el comité entrega el dictamen en un máximo de 20 días hábiles.
+     */
+    public const RECEPCION_PROTOCOLOS = ['inicio' => '01-07', 'fin' => '11-20'];
+    public const DIAS_DICTAMEN_PROTOCOLO = 20;
+
+    /** ¿La fecha cae dentro del periodo de recepción de protocolos? */
+    public static function recibeProtocolos(?\DateTimeImmutable $hoy = null): bool
+    {
+        $md = ($hoy ?? new \DateTimeImmutable('today'))->format('m-d');
+        return $md >= self::RECEPCION_PROTOCOLOS['inicio'] && $md <= self::RECEPCION_PROTOCOLOS['fin'];
+    }
+
+    /** Aviso para quien quiere enviar su protocolo fuera del periodo: cuándo vuelve a abrirse. */
+    public static function avisoRecepcionProtocolos(?\DateTimeImmutable $hoy = null): string
+    {
+        $hoy ??= new \DateTimeImmutable('today');
+        $anio = (int) $hoy->format('Y') + ($hoy->format('m-d') > self::RECEPCION_PROTOCOLOS['fin'] ? 1 : 0);
+        return 'La Facultad recibe protocolos del 7 de enero al 20 de noviembre. Podrás enviar el tuyo a partir del 7 de enero de ' . $anio
+            . '; mientras tanto puedes seguir capturándolo y guardarlo.';
+    }
+
     /** Licenciaturas que aparecen en las solicitudes oficiales del EGEL (fi.uaemex.mx/titulacion): las que tienen examen. */
     public const CARRERAS_EGEL = ['civil', 'mecanica', 'computacion', 'electronica'];
 
@@ -285,7 +308,7 @@ final class Catalogo
             ['k' => 'correo_inst', 'label' => 'Correo institucional', 'tipo' => 'email', 'max' => 120, 'req' => true],
             ['k' => 'correo_pers', 'label' => 'Correo personal', 'tipo' => 'email', 'max' => 120, 'req' => true],
             ['k' => 'ocupacion', 'label' => 'Ocupación actual', 'tipo' => 'texto', 'max' => 120, 'req' => false],
-            ['k' => 'fecha_nacimiento', 'label' => 'Fecha de nacimiento', 'tipo' => 'fecha', 'req' => false],
+            ['k' => 'fecha_nacimiento', 'label' => 'Fecha de nacimiento', 'tipo' => 'fecha', 'req' => true, 'ayuda' => 'Se imprime en tu protocolo, como en el formato oficial.'],
             ['k' => 'acentos', 'label' => 'Mi nombre o apellidos llevan acentos', 'tipo' => 'select', 'opciones' => ['Sí' => 'Sí', 'No' => 'No'], 'req' => true],
         ];
     }
@@ -419,6 +442,7 @@ final class Catalogo
         $d[] = self::doc('datos_titulo', 'Formato de datos personales (para el título)', 'La plataforma lo llena con tus datos; lo firmas electrónicamente.', null, 'datos_titulo');
         $d[] = self::doc('comprobante_egresados', 'Comprobante del sistema de Seguimiento de Egresados', 'Se obtiene en alumniversitario.uaemex.mx/1dae.php.');
         if ($dictamen) {
+            $d[] = self::doc('cv_art5', 'Currículum vitae (anexo de la solicitud del Art. 5)', 'Se entrega junto con la solicitud para continuar con la evaluación profesional (Art. 5), para que los HH. Consejos la dictaminen.', 'Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).');
             $d[] = self::doc('dictamen_consejos', 'Dictamen de autorización de los HH. Consejos', 'Se solicita en la Subdirección Académica con el formato del Art. 5.', 'Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).', 'art5');
         }
         return $d;
@@ -602,7 +626,7 @@ final class Catalogo
 
         $etapas[] = [
             'clave' => 'protocolo', 'titulo' => 'Protocolo y aprobación del tema', 'tipo' => 'captura',
-            'descripcion' => 'Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo. La revisión es de doble ciego: tus revisores no verán tu nombre ni el de tu asesoría (la copia que reciben omite esos datos) y tú no sabrás quiénes te revisaron: sus observaciones llegan como «Revisor 1, 2…». No escribas tu nombre ni el de tu asesoría dentro del texto: los campos que los piden se omiten solos de la copia que reciben los revisores. Cuando el comité lo apruebe, la plataforma le agrega su portada con los nombres y firmas y te lo entrega, junto con tu asesoría, como protocolo registrado. Si tu trabajo tendrá coasesor: después de aprobado el protocolo y antes de solicitar la fecha de tu examen previo deberás ingresar la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno; la plataforma te la pide en la etapa siguiente.',
+            'descripcion' => 'Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. La Facultad recibe protocolos del 7 de enero al 20 de noviembre y el comité entrega el dictamen en un máximo de 20 días hábiles. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo. La revisión es de doble ciego: tus revisores no verán tu nombre ni el de tu asesoría (la copia que reciben omite esos datos) y tú no sabrás quiénes te revisaron: sus observaciones llegan como «Revisor 1, 2…». No escribas tu nombre ni el de tu asesoría dentro del texto: los campos que los piden se omiten solos de la copia que reciben los revisores. Cuando el comité lo apruebe, la plataforma le agrega su portada con los nombres y firmas y te lo entrega, junto con tu asesoría, como protocolo registrado. Si tu trabajo tendrá coasesor: después de aprobado el protocolo y antes de solicitar la fecha de tu examen previo deberás ingresar la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno; la plataforma te la pide en la etapa siguiente.',
             'campos' => $proto['campos'] ?? [],
             'formatos' => ['protocolo'],
             'documentos' => [
