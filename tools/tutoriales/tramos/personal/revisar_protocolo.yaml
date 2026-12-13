@@ -1,0 +1,51 @@
+# Profesor revisor del Comité de Revisión de Protocolos: leer el protocolo anónimo, dictaminar y firmar la revisión.
+titulo: Revisar un protocolo
+antes:
+  - preparar: [personal, "{alumno}", revision, "{correo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+pasos:
+  - decir: Cuando te asignan un protocolo, te llega un correo con un enlace para leerlo sin iniciar sesión. Para firmar tu revisión, entra a Traza FI y abre el pendiente en tus Notificaciones.
+    hacer:
+      - menu: [Notificaciones]
+      - resaltar: "main a[href*='/titulacion/revision/']"
+      - esperar: 1
+      - clic: "main a[href*='/titulacion/revision/']"
+      - cargar: ""
+  - decir: Ves el título del protocolo, su modalidad, la fecha límite y cuántos días hábiles llevas.
+    hacer:
+      - resaltar: "main dl, main .tit-datos, main table"
+      - esperar: 1
+  - decir: La revisión es de doble ciego. El documento no lleva el nombre del pasante ni de su asesoría, y el pasante tampoco sabrá quién lo revisó.
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "main p:has-text('doble ciego')"
+      - esperar: 1
+  - decir: Abre el protocolo en PDF y léelo con calma.
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "main a:has-text('Abrir el protocolo')"
+      - esperar: 1
+  - decir: Indica si el protocolo se aprueba y si requiere la revisión del coordinador de la carrera.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "input[name=propuesta]"
+      - marcar: "input[name=propuesta][value=aprobado]"
+      - marcar: "input[name=requiere_coord][value=no]"
+  - decir: Escribe tus recomendaciones de forma y de fondo. Le llegarán al pasante como «Revisor 1», «Revisor 2»…
+    hacer:
+      - escribir: ["textarea[name=forma]", "Uniforma el formato de las referencias (APA, 7.ª edición) y numera las figuras."]
+      - escribir: ["textarea[name=fondo]", "Precisa cuántas pruebas de carga harás y con qué equipo comercial compararás los resultados."]
+  - decir: Si quieres, adjunta el protocolo con tus comentarios. Traza FI borra tu nombre de las propiedades del archivo para cuidar el doble ciego.
+    hacer:
+      - desplazar: "form[action$='/anexo']"
+      - resaltar: "form[action$='/anexo']"
+      - esperar: 1
+  - decir: Presiona «Firmar y enviar». Tu revisión queda firmada con tu sello electrónico y le llega al responsable del comité.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "button:has-text('Firmar y enviar')"
+      - clic: "button:has-text('Firmar y enviar')"
+      - cargar: ""
+      - resaltar: ".flash"
+      - esperar: 1

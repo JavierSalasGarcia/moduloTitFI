@@ -71,7 +71,8 @@ $r = AccessControl::internal(function () use ($accion, $correo, $argv): array {
             return ['usuario_id' => $id];
 
         case 'profesor':
-            // profesor <correo> <nombre> <genero> <grado>: cuenta de profesor ficticia (asesoría, revisión, sínodo).
+            // profesor <correo> <nombre> <genero> <grado> [clave]: cuenta de profesor ficticia (asesoría, revisión, sínodo);
+            // con clave, puede entrar con contraseña (videos del personal).
             [$nombre, $genero, $grado] = array_slice($argv, 3, 3);
             if ($id) {
                 Database::ejecutar("UPDATE usuarios SET nombre = ?, genero = ?, grado = ?, rol = 'profesor', activo = 1 WHERE id = ?", [$nombre, $genero, $grado, $id]);
@@ -80,7 +81,33 @@ $r = AccessControl::internal(function () use ($accion, $correo, $argv): array {
                     VALUES (?, ?, ?, ?, ?, 'profesor', 1, 1, 20)", [$nombre, $grado, $genero, $correo, password_hash(bin2hex(random_bytes(12)), PASSWORD_DEFAULT)]);
             }
             Database::ejecutar("INSERT IGNORE INTO usuario_correos (usuario_id, email, principal, origen) VALUES (?, ?, 1, 'cuenta')", [$id, $correo]);
+            if (($argv[6] ?? '') !== '') {
+                Database::ejecutar('UPDATE usuarios SET password_hash = ?, permite_contrasena = 1, logins_contrasena_restantes = 20, totp_secret = NULL WHERE id = ?',
+                    [password_hash((string) $argv[6], PASSWORD_DEFAULT), $id]);
+                Database::ejecutar('DELETE FROM usuarios_biometria WHERE usuario_id = ?', [$id]);
+                Database::ejecutar('REPLACE INTO cuenta_verificacion (usuario_id, creado_en, verificado_en) VALUES (?, NOW(), NOW())', [$id]);
+                // Datos de perfil que el sitio pide al profesorado antes de dejarlo pasar: SNII/PRODEP y programa en que imparte.
+                \App\Modules\Perfil\Reconocimientos::guardar($id, ['snii' => ['tiene' => 'no', 'nivel' => '', 'inicio' => '', 'fin' => '', 'renueva' => ''],
+                    'prodep' => ['tiene' => 'no', 'nivel' => '', 'inicio' => '', 'fin' => '', 'renueva' => '']]);
+                $prog = (int) Database::valor("SELECT id FROM programas WHERE siglas = 'ICI' AND nivel = 'licenciatura'");
+                if (!Database::valor('SELECT 1 FROM programa_profesores WHERE usuario_id = ? AND activo = 1', [$id])) {
+                    Database::ejecutar("INSERT INTO programa_profesores (programa_id, usuario_id, tipo_vinculo, fecha_inicio, activo) VALUES (?, ?, 'docente', '2026-01-01', 1)", [$prog, $id]);
+                }
+            }
             return ['usuario_id' => $id];
+
+        case 'comite':
+            // comite <encargada> <carrera> <miembro1,miembro2,…>: Comité de Revisión de Protocolos de esa licenciatura con
+            // profesores ficticios, y la encargada como Coordinadora de Docencia del programa (quien ratifica el sínodo).
+            // Nunca Computación: es la de los videos de alumnos, que deben poder grabarse al mismo tiempo.
+            return comiteTutorial($id, $correo, (string) ($argv[3] ?? ''), array_filter(explode(',', strtolower((string) ($argv[4] ?? '')))));
+
+        case 'personal':
+            // personal <alumno> <escena> [correo]: deja listo, con el trámite (tesis) de ese alumno, lo que verá el personal:
+            // en_comision (protocolo con la encargada del comité), revision <revisor> (asignada a ese revisor),
+            // por_dictaminar (revisiones firmadas), sinodo_previo / sinodo_definitivo (por ratificar en la Coordinación),
+            // oficio_sinodal <sinodal> (oficio de citación firmado por la Subdirección, por firmar de recibido).
+            return escenaPersonal($id, $correo, (string) ($argv[3] ?? ''), strtolower((string) ($argv[4] ?? '')));
 
         case 'codigo_registro':
             Database::ejecutar('UPDATE cuenta_verificacion SET codigo_hash = ?, expira_en = DATE_ADD(NOW(), INTERVAL 10 MINUTE), intentos = 0 WHERE usuario_id = ?',
@@ -168,7 +195,7 @@ function nombreArchivo(string $nombre): string
 /** Protocolo verosímil para las modalidades con trabajo escrito (el asesor es la cuenta ficticia raul.ejemplo). */
 function protocoloEjemplo(): array
 {
-    return [
+    return array_merge([
     'titulo' => 'Sistema de visión por computadora para clasificar residuos reciclables',
     'asesor' => 'Raúl Ejemplo Medina', 'asesor_correo' => 'raul.ejemplo@uaemex.mx', 'asesor_grado' => 'Dr.', 'asesor_genero' => 'masculino',
     'coasesor' => '', 'coasesor_correo' => '', 'coasesor_grado' => '', 'coasesor_genero' => '',
@@ -180,7 +207,138 @@ function protocoloEjemplo(): array
     'metodologia' => 'Recolección de imágenes, entrenamiento y validación del modelo.',
     'referencias' => 'Goodfellow, I., Bengio, Y. y Courville, A. (2016). Deep Learning. MIT Press.',
     'capitulado' => "Introducción\nMarco teórico\nDesarrollo del sistema\nResultados\nConclusiones",
-    ];
+    ], $GLOBALS['tutorial_protocolo'] ?? []);
+}
+
+// ------------------------------------------------------------------------------- videos del personal
+
+/** Datos de asesoría que el protocolo del alumno de los videos del personal lleva en lugar de los de los videos de alumnos. */
+function protocoloEjemploPersonal(): array
+{
+    return ['titulo' => 'Monitoreo estructural de puentes con sensores de bajo costo', 'area' => 'Estructuras',
+        'asesor' => 'Gerardo Ejemplo Pineda', 'asesor_correo' => 'gerardo.ejemplo@uaemex.mx', 'asesor_grado' => 'Dr.', 'asesor_genero' => 'masculino',
+        'planteamiento' => 'Muchos puentes vehiculares no se inspeccionan con la frecuencia necesaria.',
+        'justificacion' => 'Un monitoreo continuo y barato permite detectar daños antes de que sean graves.',
+        'hipotesis' => 'Sensores de bajo costo detectan cambios de rigidez comparables a los de equipo comercial.',
+        'objetivo' => 'Diseñar un sistema de monitoreo estructural de puentes con sensores de bajo costo.',
+        'metodologia' => 'Instrumentación de un modelo a escala, pruebas de carga y comparación con equipo comercial.',
+        'referencias' => 'Farrar, C. y Worden, K. (2013). Structural Health Monitoring. Wiley.'];
+}
+
+function comiteTutorial(int $encargadaId, string $encargada, string $carrera, array $miembros): array
+{
+    $carreras = \App\Modules\Titulacion\Catalogo::carreras();
+    if ($carrera === 'computacion' || !isset($carreras[$carrera])) {
+        throw new InvalidArgumentException('Elige una licenciatura distinta de Computación (la de los videos de alumnos).');
+    }
+    Database::ejecutar('UPDATE tit_comision_miembros SET activo = 0 WHERE carrera = ?', [$carrera]);
+    foreach (array_merge([[$encargada, 'encargado']], array_map(static fn(string $m): array => [$m, 'miembro'], $miembros)) as [$c, $rol]) {
+        $u = Database::una('SELECT nombre, grado FROM usuarios WHERE email = ?', [$c]);
+        if (!$u || !str_contains($c, 'ejemplo')) {
+            throw new InvalidArgumentException('Primero crea la cuenta ficticia ' . $c . ' con «profesor».');
+        }
+        $nombre = trim(($u['grado'] ?? '') . ' ' . $u['nombre']);
+        $fila = (int) Database::valor('SELECT id FROM tit_comision_miembros WHERE carrera = ? AND email = ?', [$carrera, $c]);
+        if ($fila) {
+            Database::ejecutar('UPDATE tit_comision_miembros SET nombre = ?, rol = ?, activo = 1, invitado = 0 WHERE id = ?', [$nombre, $rol, $fila]);
+        } else {
+            Database::ejecutar('INSERT INTO tit_comision_miembros (carrera, nombre, email, rol, activo) VALUES (?, ?, ?, ?, 1)', [$carrera, $nombre, $c, $rol]);
+        }
+    }
+    $programa = (int) Database::valor("SELECT id FROM programas WHERE siglas = ? AND nivel = 'licenciatura'", [$carreras[$carrera]['siglas'][0]]);
+    Database::ejecutar("UPDATE programa_responsables SET activo = 0 WHERE programa_id = ? AND cargo = 'coordinador' AND usuario_id <> ?", [$programa, $encargadaId]);
+    Database::ejecutar("INSERT INTO programa_responsables (programa_id, usuario_id, cargo, fecha_inicio, activo, observaciones) VALUES (?, ?, 'coordinador', '2026-01-01', 1, 'Tutoriales en video')
+        ON DUPLICATE KEY UPDATE activo = 1, fecha_fin = NULL", [$programa, $encargadaId]);
+    return ['carrera' => $carrera, 'miembros' => count($miembros)];
+}
+
+function escenaPersonal(int $alumnoId, string $correo, string $escena, string $otro): array
+{
+    $R = \App\Modules\Titulacion\TitulacionRepository::class;
+    $Rev = \App\Modules\Titulacion\Services\RevisionProtocolo::class;
+    $Repo = \App\Modules\Titulacion\RevisionRepository::class;
+    $J = \App\Modules\Titulacion\Services\Jurado::class;
+    $usuario = static fn(string $email): array => Database::una('SELECT id, nombre, email, grado, genero FROM usuarios WHERE email = ?', [$email])
+        ?? throw new RuntimeException('Falta la cuenta ' . $email);
+    $GLOBALS['tutorial_protocolo'] = protocoloEjemploPersonal();
+    $titulo = protocoloEjemploPersonal()['titulo'];
+    $conTitulo = static function (array $r) use ($titulo): array {
+        Database::ejecutar('UPDATE tit_tramites SET titulo = ? WHERE id = ?', [$titulo, $r['tramite']]);
+        return $r;
+    };
+
+    if (in_array($escena, ['en_comision', 'revision', 'por_dictaminar'], true)) {
+        $r = $conTitulo(tramiteEnEtapa($alumnoId, $correo, 'tesis', 'protocolo', 'enviados', null, $titulo));
+        $t = $R::obtener($r['tramite']);
+        if ($Repo::encargados((string) $t['datos']['datos']['carrera']) === []) {
+            throw new RuntimeException('El comité de la licenciatura del alumno no está configurado (acción «comite»).');
+        }
+        $doc = 0;
+        foreach ($R::documentosVigentes($r['tramite']) as $fila) {
+            if ($fila['clave'] === 'protocolo_firmado') {
+                $doc = (int) $fila['id'];
+            }
+        }
+        $Rev::nuevaRonda($t, $doc);
+        $ronda = $Repo::rondaAbierta($r['tramite']);
+        $r['ronda'] = (int) $ronda['id'];
+        if ($escena === 'en_comision') {
+            return $r;
+        }
+        $encargada = $usuario((string) $Repo::encargados((string) $t['datos']['datos']['carrera'])[0]['email']);
+        $miembros = Database::todas("SELECT id, email FROM tit_comision_miembros WHERE carrera = ? AND rol = 'miembro' AND activo = 1 ORDER BY id", [(string) $ronda['carrera']]);
+        $elegidos = $escena === 'revision'
+            ? array_column(array_filter($miembros, static fn(array $m): bool => $m['email'] === $otro), 'id')
+            : array_slice(array_column($miembros, 'id'), 0, $Rev::revisoresPorProtocolo());
+        if (!$elegidos) {
+            throw new RuntimeException('Ese revisor no es integrante del comité.');
+        }
+        $Rev::asignar($Repo::ronda($r['ronda']), array_map('intval', $elegidos), (int) $encargada['id']);
+        if ($escena === 'revision') {
+            return $r;
+        }
+        $textos = [
+            ['aprobado', 'no', 'Uniforma el formato de las referencias (APA, 7.ª edición).', 'El planteamiento es claro y el objetivo es alcanzable.'],
+            ['aprobado', 'no', 'Numera las tablas y las figuras.', 'Precisa cuántas pruebas de carga harás y con qué equipo comercial compararás.'],
+            ['aprobado', 'no', '', 'La metodología es adecuada para el objetivo.'],
+        ];
+        foreach ($Repo::asignaciones($r['ronda']) as $i => $a) {
+            [$prop, $coord, $forma, $fondo] = $textos[$i % 3];
+            $Rev::guardar($a, ['propuesta' => $prop, 'requiere_coord' => $coord, 'forma' => $forma, 'fondo' => $fondo]);
+            $a = Database::una('SELECT a.*, m.nombre AS miembro_nombre FROM tit_revision_asignaciones a JOIN tit_comision_miembros m ON m.id = a.miembro_id WHERE a.id = ?', [(int) $a['id']]);
+            $Rev::firmar($a, $Repo::ronda($r['ronda']), $usuario((string) Database::valor('SELECT email FROM tit_comision_miembros WHERE id = ?', [(int) $a['miembro_id']])), '');
+        }
+        return $r;
+    }
+
+    if (in_array($escena, ['sinodo_previo', 'sinodo_definitivo', 'oficio_sinodal'], true)) {
+        $tipo = $escena === 'sinodo_definitivo' ? 'definitivo' : 'previo';
+        $etapa = $tipo === 'definitivo' ? 'fecha' : 'revision';
+        $r = $conTitulo(tramiteEnEtapa($alumnoId, $correo, 'tesis', $etapa, 'enviados', null, $titulo));
+        $t = $R::obtener($r['tramite']);
+        $propuesta = [];
+        foreach (['victor', 'irene', 'mauricio', 'noemi', 'oscar'] as $i => $n) {
+            $p = $usuario($n . '.ejemplo@uaemex.mx');
+            $propuesta[] = ['nombre' => $p['nombre'], 'grado' => $p['grado'], 'genero' => $p['genero'], 'email' => $p['email']];
+        }
+        $sinodo = \App\Modules\Titulacion\Services\AgendaExamen::sinodo($propuesta);
+        // Sin apartar auditorio: los videos de alumnos eligen sus horarios en la misma base.
+        $fecha = (new DateTimeImmutable($tipo === 'definitivo' ? '+63 days' : '+49 days'))->modify('next tuesday')->format('Y-m-d');
+        $J::solicitar($t, $etapa, $tipo, ['fecha' => $fecha, 'hora' => '12:00', 'lugar' => 'Sala de exámenes profesionales, edificio A', 'propuesta' => $sinodo], $alumnoId);
+        $r['asignacion'] = (int) Database::valor("SELECT id FROM tit_asignaciones_jurado WHERE tramite_id = ? AND estado = 'solicitada' ORDER BY id DESC LIMIT 1", [$r['tramite']]);
+        if ($escena !== 'oficio_sinodal') {
+            return $r;
+        }
+        $a = Database::una('SELECT * FROM tit_asignaciones_jurado WHERE id = ?', [$r['asignacion']]);
+        $J::firmarAsignacion($a, $usuario((string) $a['coord_email']), $sinodo);
+        $sub = (int) (Database::valor("SELECT id FROM usuarios WHERE email = 'prueba.subdirector.academico@uaemex.mx'") ?: $alumnoId);
+        foreach (Database::todas("SELECT * FROM tit_firmas_subdireccion WHERE tramite_id = ? AND estado = 'pendiente' AND formato = 'oficio_sinodal'", [$r['tramite']]) as $f) {
+            \App\Modules\Titulacion\Services\SubdireccionFirma::firmar((int) $f['id'], 'personal', $sub);
+        }
+        $r['sinodal'] = (int) Database::valor("SELECT id FROM tit_sinodales WHERE asignacion_id = ? AND email = ?", [$r['asignacion'], $otro]);
+        return $r;
+    }
+    throw new InvalidArgumentException('Escena desconocida: ' . $escena);
 }
 
 /**

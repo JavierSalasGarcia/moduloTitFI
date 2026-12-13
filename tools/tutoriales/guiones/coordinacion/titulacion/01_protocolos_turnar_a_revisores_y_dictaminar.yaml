@@ -1,0 +1,18 @@
+modulo_titulo: Titulación de licenciatura
+titulo: 'Protocolos: enviar a revisores y dar el resultado'
+subtitulo: Hito 1 de 3 · todas las modalidades
+descripcion: 'Cómo atiende la Coordinación de carrera, como responsable del Comité de Revisión de Protocolos, los protocolos de todas las modalidades con trabajo escrito: enviarlos a los revisores que propone
+  el sorteo, seguir el semáforo y enviar el resultado al pasante.'
+intro: En este video verás cómo enviar a revisión los protocolos que llegan a tu comité, de cualquier modalidad, y cómo enviar su resultado al pasante.
+aviso: coordinador.1
+cursos:
+- Titulación de licenciatura · Coordinaciones de carrera
+datos:
+  usuario: claudia.ejemplo
+  correo: '{usuario}@uaemex.mx'
+  clave: Tutorial-2026!
+  persona: Claudia Ejemplo Ríos
+  alumno: lorena.ejemplo@uaemex.mx
+tramos:
+- personal/turnar_protocolo
+- personal/dictaminar_protocolo

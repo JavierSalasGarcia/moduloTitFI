@@ -1,0 +1,43 @@
+# Coordinación de carrera (responsable del Comité de Revisión de Protocolos): un protocolo llegó al comité; revisarlo y
+# enviarlo a los revisores que propuso el sorteo. Sirve a todas las modalidades con trabajo escrito.
+titulo: Enviar un protocolo a revisión
+antes:
+  - preparar: [personal, "{alumno}", en_comision]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+pasos:
+  - decir: Cuando un pasante de tu licenciatura envía su protocolo firmado por su asesoría, te llega un correo y un pendiente. Abre tus Notificaciones.
+    hacer:
+      - menu: [Notificaciones]
+  - decir: En «Pendientes por hacer» está el protocolo que llegó a tu comité, de cualquier modalidad. Ábrelo.
+    hacer:
+      - resaltar: "main a[href*='/titulacion/comision/']"
+      - esperar: 1
+      - clic: "main a[href*='/titulacion/comision/']"
+      - cargar: ""
+  - decir: Ves al pasante, el título, la modalidad y el protocolo completo en PDF.
+    hacer:
+      - resaltar: "main a:has-text('Ver protocolo')"
+      - esperar: 1
+  - decir: La revisión es de doble ciego. Los revisores solo reciben una copia sin el nombre del pasante ni de su asesoría.
+    hacer:
+      - resaltar: "main p:has-text('Doble ciego')"
+      - esperar: 1
+  - decir: Traza FI ya sorteó una propuesta entre los integrantes del comité que menos revisiones llevan, para repartir el trabajo por igual. Los propuestos aparecen marcados.
+    hacer:
+      - desplazar: "form[action$='/asignar']"
+      - resaltar: "form[action$='/asignar']"
+      - esperar: 1.5
+  - decir: Puedes aceptar la propuesta tal cual, cambiar las casillas o pedir otro sorteo.
+    hacer:
+      - resaltar: "form[action$='/proponer'] button"
+      - esperar: 1
+  - decir: Presiona «Enviar a revisión». Cada revisor recibe un correo con su enlace y tiene tres días hábiles.
+    hacer:
+      - clic: "form[action$='/asignar'] button:has-text('Enviar a revisión')"
+      - cargar: ""
+  - decir: Aquí sigues el semáforo de cada revisor. Si alguien se atrasa, Traza FI le manda un recordatorio con copia para ti.
+    hacer:
+      - desplazar: "main table"
+      - resaltar: "main table"
+      - esperar: 1.5

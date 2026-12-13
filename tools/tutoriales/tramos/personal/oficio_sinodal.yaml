@@ -1,0 +1,31 @@
+# Profesor sinodal: consultar el oficio de citación al examen y firmarlo de recibido.
+titulo: Tu oficio de sinodal
+antes:
+  - preparar: [personal, "{alumno}", oficio_sinodal, "{correo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+pasos:
+  - decir: Cuando te designan sinodal, la Subdirección Académica firma tu oficio de citación y te llega por correo. Ábrelo desde tus Notificaciones.
+    hacer:
+      - menu: [Notificaciones]
+      - resaltar: "main a[href*='/titulacion/sinodal/mio/']"
+      - esperar: 1
+      - clic: "main a[href*='/titulacion/sinodal/mio/']"
+      - cargar: ""
+  - decir: Ves para qué examen te designaron, tu función, la fecha, la hora y el lugar.
+    hacer:
+      - resaltar: "main h2 ~ p"
+      - esperar: 1.5
+  - decir: Abre tu oficio y descarga el trabajo escrito para revisarlo antes del examen.
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "main a:has-text('Ver mi oficio')"
+      - resaltar: "main a:has-text('trabajo escrito')"
+      - esperar: 1.5
+  - decir: Presiona «Firmar de recibido». El acuse queda estampado en tu oficio y el pasante ve que ya lo recibiste.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "form[action$='/firmar'] button"
+      - cargar: ""
+      - resaltar: ".flash"
+      - esperar: 1

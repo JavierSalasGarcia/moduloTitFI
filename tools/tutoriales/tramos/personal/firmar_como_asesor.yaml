@@ -1,0 +1,52 @@
+# Profesor asesor (o coasesor): firmar el protocolo de su asesorado. Lo mismo vale para los demás documentos que la
+# asesoría firma con enlace (solicitud de revisión, voto aprobatorio…). El alumno captura y firma su protocolo fuera de cámara.
+titulo: Firmar el protocolo de tu asesorado
+antes:
+  - preparar: [cuenta, "{alumno}", "{alumno_nombre}", femenino, "{clave}", ICI, "10"]
+  - preparar: [tramite, "{alumno}", tesis, protocolo, vacia, "", "{titulo_trabajo}"]
+  - sesion: ["{alumno}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+  - clic: "main a:has-text('Continuar')"
+  - cargar: ""
+  - escribir: ["form[action*='/captura/protocolo'] [name='c[titulo]']", "{titulo_trabajo}"]
+  - escribir: ["input[name='c[asesor]']", "Gerardo Ejemplo"]
+  - esperar_a: "li.sp-op"
+  - clic: "li.sp-op >> nth=0"
+  - rellenar: "form[action*='/captura/protocolo']"
+  - cronograma: "form[action*='/captura/protocolo']"
+  - clic: "form[action*='/captura/protocolo'] button:has-text('Guardar datos')"
+  - cargar: ""
+  - clic: "form[action*='/generar/protocolo/'] button"
+  - cargar: ""
+  - garabato: "#pad-firma"
+  - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+  - cargar: ""
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+pasos:
+  - decir: Cuando tu asesorado firma su protocolo, te llega un correo con un enlace para firmarlo. También lo encuentras en tus Notificaciones.
+    hacer:
+      - menu: [Notificaciones]
+      - resaltar: "main a[href*='/titulacion/firma/mia/']"
+      - esperar: 1
+      - clic: "main a[href*='/titulacion/firma/mia/']"
+      - cargar: ""
+  - decir: Ves qué documento se te pide firmar, de quién y su título. Puedes abrirlo completo en otra pestaña.
+    hacer:
+      - resaltar: "main a:has-text('Abrir el documento')"
+      - esperar: 1
+  - decir: Revisa el documento. Ya marcamos el área de tu firma sobre tu línea; puedes moverla o cambiarle el tamaño. Los recuadros grises son de quienes ya firmaron.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#visor"
+      - esperar: 2
+  - decir: Dibuja tu firma en el recuadro blanco y presiona «Firmar».
+    hacer:
+      - desplazar: "#pad-firma"
+      - garabato: "#pad-firma"
+      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+      - cargar: ""
+  - decir: Con tu firma, el protocolo pasa al Comité de Revisión de Protocolos de la licenciatura. Del mismo modo firmas los demás documentos que te pida tu asesorado, como el voto aprobatorio.
+    hacer:
+      - resaltar: ".flash"
+      - esperar: 1.5

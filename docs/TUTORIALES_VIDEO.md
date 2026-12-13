@@ -100,6 +100,13 @@ con observación y aviso al pasante; en `protocolo`, el comité lo devolvió con
 Notificaciones), `aprobado` (solo `protocolo`), `con:doc1,doc2` (datos capturados y solo esos documentos validados, p. ej.
 `con:voto_aprobatorio`) y `validados` (falta solo lo del departamento).
 
+Videos del personal: `comite <encargada> <carrera> <miembros>` arma el Comité de Revisión de Protocolos de una
+licenciatura (nunca Computación, la de los videos de alumnos) y hace a la encargada Coordinadora de Docencia del programa;
+`personal <alumno> <escena> [correo]` deja el caso que ve el personal: `en_comision`, `revision <revisor>`,
+`por_dictaminar`, `sinodo_previo`, `sinodo_definitivo` y `oficio_sinodal <sinodal>` (sin apartar auditorio). Con clave,
+`profesor` también llena los datos de perfil que el sitio pide al profesorado. La acción `sesion` cierra antes la sesión
+que hubiera, para que un tramo prepare con una cuenta y grabe con otra.
+
 Antes de gastar tiempo de voz, un video nuevo se ensaya en seco: ejecutar sus `antes` y `pasos` con `motor.Grabador` sin
 sintetizar (cada tramo por separado) muestra en segundos qué selector falla.
 

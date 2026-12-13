@@ -1,0 +1,15 @@
+modulo_titulo: Titulación de licenciatura
+titulo: Tu oficio de sinodal
+subtitulo: Sínodo y jurado
+descripcion: Cómo consulta un profesor su oficio de citación como sinodal, descarga el trabajo escrito y firma de recibido.
+aviso: sinodal.oficio
+cursos:
+- Titulación de licenciatura · Profesores
+datos:
+  usuario: irene.ejemplo
+  correo: '{usuario}@uaemex.mx'
+  clave: Tutorial-2026!
+  persona: Irene Ejemplo Soto
+  alumno: lorena.ejemplo@uaemex.mx
+tramos:
+- personal/oficio_sinodal

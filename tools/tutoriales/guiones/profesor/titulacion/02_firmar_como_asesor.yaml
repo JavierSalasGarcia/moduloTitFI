@@ -1,0 +1,36 @@
+modulo_titulo: Titulación de licenciatura
+titulo: Firmar como asesor
+subtitulo: Asesoría de titulación
+descripcion: Cómo firma la asesoría el protocolo de su asesorado y los demás documentos de titulación que se le piden por correo.
+aviso: firmante.firmar
+cursos:
+- Titulación de licenciatura · Profesores
+datos:
+  usuario: gerardo.ejemplo
+  correo: '{usuario}@uaemex.mx'
+  clave: Tutorial-2026!
+  persona: Gerardo Ejemplo Pineda
+  alumno: lorena.ejemplo@uaemex.mx
+  alumno_nombre: Lorena Ejemplo Paredes
+  titulo_trabajo: Monitoreo estructural de puentes con sensores de bajo costo
+  campos:
+    area: Estructuras
+    planteamiento: Muchos puentes vehiculares no se inspeccionan con la frecuencia necesaria.
+    justificacion: Un monitoreo continuo y barato permite detectar daños antes de que sean graves.
+    hipotesis: Sensores de bajo costo detectan cambios de rigidez comparables a los de equipo comercial.
+    objetivo: Diseñar un sistema de monitoreo estructural de puentes con sensores de bajo costo.
+    metodologia: Instrumentación de un modelo a escala, pruebas de carga y comparación con equipo comercial.
+    referencias: Farrar, C. y Worden, K. (2013). Structural Health Monitoring. Wiley.
+  actividades:
+  - - Revisión bibliográfica
+    - - 1
+      - 2
+  - - Instrumentación y pruebas
+    - - 3
+      - 4
+      - 5
+  - - Redacción del trabajo escrito
+    - - 5
+      - 6
+tramos:
+- personal/firmar_como_asesor

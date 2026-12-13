@@ -628,7 +628,9 @@ def _ejecutar_una(g, accion, contexto):
         elif clave == 'leer':
             contexto[valor[1]] = g.pg.locator(valor[0]).first.inner_text().strip().replace(' ', '')
         elif clave == 'sesion':
-            # Inicia sesión fuera de cámara con el formulario real: [correo, clave]. Cada guion entra por su cuenta.
+            # Inicia sesión fuera de cámara con el formulario real: [correo, clave]. Cada guion entra por su cuenta; si ya
+            # había otra sesión (un tramo que prepara con una cuenta y graba con otra), se cierra antes.
+            g.pg.context.clear_cookies()
             g.pg.goto(BASE + 'login')
             g.pg.fill('#email-login', valor[0])
             g.pg.click('#btn-correo')

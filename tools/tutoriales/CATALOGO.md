@@ -78,14 +78,15 @@ el trámite.
 
 ## Personal de titulación: por hito, para todas las modalidades
 
-Videos publicados que acompañan a los avisos (clave de aviso entre paréntesis):
-- coordinador (Coordinación de carrera): ⬜ 01 protocolos: turnar a revisores y dictaminar (`coordinador.1`) ·
-  ⬜ 02 examen previo: ratificar el sínodo (`coordinador.2`) · ⬜ 03 examen definitivo: ratificar el jurado
-  (`coordinador.3`)
-- revisor: ⬜ 01 revisar un protocolo en doble ciego (`revisor.1`)
-- asesor y firmantes: ⬜ firmar un documento de titulación desde tu correo (`firmante.firmar`) · ⬜ mis asesorados y
-  pendientes
-- sinodal: ⬜ tu oficio de sinodal: consultarlo y firmar de recibido (`sinodal.oficio`)
+Videos publicados que acompañan a los avisos (clave de aviso entre paréntesis). Se graban con su propio escenario
+(`preparar.php comite` y `personal`): Ingeniería Civil, la alumna Lorena y profesores «Ejemplo» que no usan los videos de
+alumnos, para poder generarse sin cruzarse con ellos:
+- coordinacion/titulacion (Coordinación de carrera): 🔧 01 protocolos: enviar a revisores y dar el resultado
+  (`coordinador.1`) · 🔧 02 examen previo: ratificar el sínodo (`coordinador.2`) · 🔧 03 examen definitivo: ratificar el
+  jurado (`coordinador.3`)
+- profesor/titulacion: 🔧 01 revisar un protocolo en doble ciego (`revisor.1`) · 🔧 02 firmar como asesor
+  (`firmante.firmar`) · 🔧 03 tu oficio de sinodal (`sinodal.oficio`)
+- profesor (otros): ⬜ mis asesorados y pendientes
 - autoridades (Jefatura de Evaluación Profesional y Subdirección): ⬜ firmar los oficios de titulación en «Por firmar»
   (`autoridad.firmas`)
 - titulacion (personal): ⬜ protocolos recibidos y dictámenes que requieren al coordinador (`personal.protocolos`) ·

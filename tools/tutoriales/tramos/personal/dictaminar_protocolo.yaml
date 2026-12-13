@@ -1,0 +1,44 @@
+# Coordinación de carrera: los revisores firmaron; revisar sus revisiones, elegir el resultado y enviarlo al pasante.
+titulo: Enviar el resultado de la revisión
+antes:
+  - preparar: [personal, "{alumno}", por_dictaminar]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+pasos:
+  - decir: Cuando todos los revisores firman, te llega otro aviso. Ábrelo desde tus Notificaciones.
+    hacer:
+      - menu: [Notificaciones]
+      - clic: "main a[href*='/titulacion/comision/']"
+      - cargar: ""
+  - decir: En la tabla ves qué propone cada revisor, y puedes abrir su revisión en PDF.
+    hacer:
+      - desplazar: "main table"
+      - resaltar: "main table"
+      - esperar: 1.5
+  - decir: Abajo se juntan sus observaciones. Al pasante le llegan como «Revisor 1», «Revisor 2» y «Revisor 3», nunca con sus nombres. Puedes editarlas y agregar las tuyas.
+    hacer:
+      - desplazar: "textarea[name=propias]"
+      - resaltar: "textarea[name=propias]"
+      - esperar: 1
+  - decir: Elige el resultado de la vuelta. Aquí, los tres revisores proponen aprobar; si hubiera observaciones que atender, el protocolo vuelve al pasante para que lo corrija.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "input[name=dictamen]"
+      - marcar: "input[name=dictamen][value=aprobado]"
+      - esperar: 0.6
+  - decir: Indica si el protocolo requiere la revisión del coordinador.
+    hacer:
+      - marcar: "input[name=requiere_coord][value=no]"
+      - esperar: 0.6
+  - decir: Si pides correcciones, aquí revisas el mensaje que recibirá el pasante. Al aprobar, escribes las observaciones del oficio de aprobación del tema, que pasa al Vo. Bo. de la Jefatura y a la firma de la Subdirección.
+    hacer:
+      - desplazar: "textarea[name=obs_oficio]"
+      - resaltar: "[data-si=aprobado]"
+      - esperar: 1.5
+  - decir: Presiona «Enviar». Traza FI genera el dictamen en PDF con tu sello electrónico y le avisa al pasante.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "form[action$='/dictaminar'] button:has-text('Enviar')"
+      - cargar: ""
+      - resaltar: ".flash"
+      - esperar: 1

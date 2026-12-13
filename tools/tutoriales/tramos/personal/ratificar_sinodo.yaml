@@ -1,0 +1,38 @@
+# Coordinación de carrera (Coordinación de Docencia): ratificar o modificar el sínodo del examen previo o el jurado del
+# definitivo. Datos: escena (sinodo_previo | sinodo_definitivo), examen («examen previo»), quienes («sínodo»).
+titulo: Ratificar el {quienes} del {examen}
+antes:
+  - preparar: [personal, "{alumno}", "{escena}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+pasos:
+  - decir: Cuando un pasante elige la fecha de su {examen} y propone a su {quienes}, te llega un correo y un pendiente. Ábrelo desde tus Notificaciones.
+    hacer:
+      - menu: [Notificaciones]
+      - resaltar: "main a[href*='/titulacion/jurado/mia/']"
+      - esperar: 1
+      - clic: "main a[href*='/titulacion/jurado/mia/']"
+      - cargar: ""
+  - decir: Ves la fecha, la hora y el lugar que eligió, y puedes abrir su trabajo escrito.
+    hacer:
+      - resaltar: "main p:has-text('solicitó su')"
+      - esperar: 1.5
+  - decir: Abajo está el {quienes} que propuso. El orden de los propietarios define su función, ya sea presidente, secretario o vocal.
+    hacer:
+      - desplazar: "form[action$='/firmar']"
+      - resaltar: "form[action$='/firmar']"
+      - esperar: 1.5
+  - decir: Si quieres cambiar a alguien, escribe el nombre o el correo de otro profesor y elígelo de la lista. Sus datos se completan solos.
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "input[name='s[3][nombre]']"
+      - esperar: 1.5
+  - decir: Cuando esté como debe, presiona «Firmar asignación».
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "form[action$='/firmar'] button"
+      - cargar: ""
+  - decir: Con tu firma, el oficio de cada sinodal pasa a la firma de la Subdirección Académica, y después le llega por correo para que lo firme de recibido.
+    hacer:
+      - resaltar: ".flash"
+      - esperar: 1.5

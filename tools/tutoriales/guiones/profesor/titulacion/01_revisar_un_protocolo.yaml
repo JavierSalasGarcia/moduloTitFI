@@ -1,0 +1,15 @@
+modulo_titulo: Titulación de licenciatura
+titulo: Revisar un protocolo
+subtitulo: Comité de Revisión de Protocolos
+descripcion: 'Cómo revisa un profesor del Comité de Revisión de Protocolos un protocolo de titulación en doble ciego: leerlo, dictaminar, escribir sus recomendaciones y firmar.'
+aviso: revisor.1
+cursos:
+- Titulación de licenciatura · Profesores
+datos:
+  usuario: victor.ejemplo
+  correo: '{usuario}@uaemex.mx'
+  clave: Tutorial-2026!
+  persona: Víctor Ejemplo Arriaga
+  alumno: lorena.ejemplo@uaemex.mx
+tramos:
+- personal/revisar_protocolo
