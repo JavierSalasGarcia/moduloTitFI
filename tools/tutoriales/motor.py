@@ -502,8 +502,66 @@ ACCIONES = {
     'esperar_a': lambda g, v: (g.pg.locator(v).first.wait_for(state='visible'), g.pausa(0.3)),
     'cargar': lambda g, v: (g.pg.wait_for_load_state('networkidle'), g.pausa(0.3)),
     'menu': lambda g, v: menu(g, v if isinstance(v, list) else [v]),
+    'subir': lambda g, v: subir(g, v),
     'texto': lambda g, v: g.clic('main :is(a,button,summary,label,[role=tab]):has-text("%s") >> visible=true' % v),
 }
+
+
+EXPLORADOR_JS = r"""([nombre, tam]) => {
+  const v = document.createElement('div');
+  v.id = 'tut-explorador';
+  v.innerHTML = `
+   <div style="position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:2147483000"></div>
+   <div style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:640px;background:#fff;border-radius:10px;
+        box-shadow:0 20px 60px rgba(0,0,0,.35);font:14px 'Segoe UI',system-ui,sans-serif;color:#222;z-index:2147483001;overflow:hidden">
+    <div style="padding:10px 16px;background:#f3f3f3;border-bottom:1px solid #ddd;font-weight:600">Abrir</div>
+    <div style="display:flex;height:230px">
+     <div style="width:150px;background:#fafafa;border-right:1px solid #eee;padding:12px;line-height:2;color:#555">
+      Escritorio<br><b style="color:#222">Documentos</b><br>Descargas</div>
+     <div style="flex:1;padding:8px 0">
+      <div style="display:flex;padding:4px 16px;color:#888;font-size:12px"><span style="flex:1">Nombre</span><span>Tamaño</span></div>
+      <div id="tut-archivo" style="display:flex;align-items:center;gap:10px;padding:8px 16px">
+       <span style="background:#d93025;color:#fff;font:700 10px sans-serif;padding:3px 4px;border-radius:3px">PDF</span>
+       <span style="flex:1">${nombre}</span><span style="color:#888">${tam}</span></div>
+     </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;padding:12px 16px;border-top:1px solid #eee">
+     <span style="color:#666">Nombre:</span>
+     <span id="tut-nombre" style="flex:1;border:1px solid #ccc;border-radius:4px;padding:6px 8px;min-height:18px"></span>
+     <span id="tut-abrir" style="background:#2C5234;color:#fff;padding:7px 18px;border-radius:4px">Abrir</span>
+     <span style="border:1px solid #ccc;padding:6px 14px;border-radius:4px">Cancelar</span>
+    </div>
+   </div>`;
+  document.body.appendChild(v);
+}"""
+
+
+def subir(g, valor):
+    """Sube un PDF de ejemplo: [elemento que abre el selector, nombre.pdf, título del documento, persona ficticia].
+
+    Muestra un explorador de archivos simulado con el MISMO nombre del archivo que se sube (si no coincidiera,
+    confundiría en lugar de ilustrar) y entrega ese archivo al selector real del navegador.
+    """
+    disparador, nombre = valor[0], valor[1]
+    titulo = valor[2] if len(valor) > 2 else os.path.splitext(nombre)[0].replace('_', ' ')
+    persona = valor[3] if len(valor) > 3 else 'Persona Ejemplo'
+    ruta = os.path.join(TRABAJO, 'archivos', nombre)
+    if not os.path.exists(ruta):
+        r = subprocess.run([PHP, os.path.join(AQUI, 'archivo_ejemplo.php'), ruta, titulo, persona], capture_output=True, text=True, encoding='utf-8', cwd=RAIZ)
+        if r.returncode != 0:
+            raise RuntimeError('archivo_ejemplo.php: ' + (r.stdout + r.stderr).strip())
+    with g.pg.expect_file_chooser() as elegido:
+        g.clic(disparador)
+    tam = '%d KB' % max(1, os.path.getsize(ruta) // 1024)
+    g.pg.evaluate(EXPLORADOR_JS, [nombre, tam])
+    g.pausa(0.6)
+    g.clic('#tut-archivo')
+    g.pg.evaluate("n => { document.getElementById('tut-archivo').style.background = '#dbe9df'; document.getElementById('tut-nombre').textContent = n; }", nombre)
+    g.pausa(0.5)
+    g.clic('#tut-abrir')
+    g.pg.evaluate("() => document.getElementById('tut-explorador')?.remove()")
+    elegido.value.set_files(ruta)
+    g.pausa(0.8)
 
 
 def menu(g, etiquetas):

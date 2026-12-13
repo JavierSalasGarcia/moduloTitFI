@@ -27,7 +27,10 @@ pasos:
     hacer:
       - escribir: ["input[name=asunto]", "Duda sobre mi examen profesional"]
       - escribir: ["textarea[name=descripcion]", "Quisiera saber qué documentos debo llevar el día de mi examen profesional."]
-  - decir: Si hace falta, adjunta un archivo. Después presiona «Enviar solicitud».
+  - decir: Si hace falta, adjunta un archivo. Elígelo en tu computadora y presiona «Abrir».
+    hacer:
+      - subir: ["input[name='archivos[]']", "Comprobante_de_inscripcion.pdf", "Comprobante de inscripción", "Ricardo Ejemplo Núñez"]
+  - decir: Presiona «Enviar solicitud».
     hacer:
       - clic: "button:has-text('Enviar solicitud')"
       - cargar: ""

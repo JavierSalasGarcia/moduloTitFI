@@ -64,7 +64,7 @@ depender de otro video. Actor, módulo e `id` salen de la ruta (nombres visibles
 - `pasos`: cada uno con `decir` (narración; también es el subtítulo) y `hacer` (acciones). El paso dura lo que su voz, más
   una pausa breve; si la acción tarda más, la voz espera.
 
-Acciones: `sesion: [correo, clave]` (entra fuera de cámara), `ir`, `clic`, `escribir: [selector, texto]`, `elegir: [select, opción visible]`, `marcar`, `resaltar`,
+Acciones: `sesion: [correo, clave]` (entra fuera de cámara), `subir: [elemento, nombre.pdf, título, persona]`, `menu: [grupo, opción]`, `texto`, `ir`, `clic`, `escribir: [selector, texto]`, `elegir: [select, opción visible]`, `marcar`, `resaltar`,
 `desplazar`, `esperar: segundos`, `esperar_a: selector`, `cargar`, `leer: [selector, variable]`, `codigo_totp: variable`
 y `preparar: [acción, …]` (`tools/tutoriales/preparar.php`).
 
@@ -75,6 +75,21 @@ conserva la escritura original.
 
 Sin la dirección ni el dominio del sitio (los videos deben servir si cambia), «correo institucional» sin detallar
 subdominios, sin remitir a una oficina para pedir ayuda. Cierre por omisión: «Listo. Ya sabes cómo hacerlo en Traza FI.»
+
+## Subir documentos
+
+`subir` genera un PDF de ejemplo (`tools/tutoriales/archivo_ejemplo.php`: DM Sans, marca «EJEMPLO», datos ficticios) en
+`tutoriales_youtube/_trabajo/archivos/`, hace clic en el botón real, muestra un explorador de archivos simulado y entrega el
+archivo al selector del navegador. El explorador muestra **exactamente el mismo nombre** que después aparece en la página
+(regla: si no coincidiera, confundiría); por eso el nombre del archivo se elige legible (`Acta_de_nacimiento.pdf`).
+
+## Varios actores sobre el mismo trámite
+
+Cada video es independiente: el de quien revisa no reutiliza la grabación de quien subió. Su `antes` deja el expediente,
+fuera de cámara y con los servicios del propio sitio, en el estado que necesita (p. ej. «protocolo subido, por revisar»)
+y entra con la cuenta de ese actor. Los videos de un mismo trámite usan la misma persona ficticia y los mismos archivos,
+para que la lista de reproducción cuente un solo caso. Los avisos entre actores se muestran donde aparecen en el sitio
+(pendientes, notificaciones, número del menú), porque la copia local no envía correos.
 
 ## Datos
 
