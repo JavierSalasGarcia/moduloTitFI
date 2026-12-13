@@ -19,8 +19,10 @@ import whisper  # noqa: E402
 def normalizar(t):
     t = unicodedata.normalize('NFD', t.lower())
     t = ''.join(c for c in t if unicodedata.category(c) != 'Mn')
-    t = re.sub(r'\bfi\b', 'efe i', t)
-    return re.sub(r'[^a-z0-9ñ ]+', ' ', t).split()
+    t = re.sub(r'[^a-z0-9ñ ]+', ' ', t)
+    # Whisper escribe «Traza FI» de muchas formas (trasa fi, TrasFI, atrás a F y…): todas cuentan como el nombre.
+    t = re.sub(r'\b(a ?)?(tr?a[sz]a?|tras|traz)( a)? ?(efe ?i|fi+|f ?y|f ?i|f)\b|\bt?ras?fi\b|\btasfi\b', ' trazafi ', t)
+    return t.split()
 
 
 def similitud(esperado, oido):

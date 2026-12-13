@@ -154,7 +154,7 @@ class VozChatterbox:
                     mejor = (sim, tmp)
                 else:
                     os.remove(tmp)
-                if sim >= 0.9:
+                if sim >= 0.85:
                     break
                 print('  voz: %.2f «%s» se oyó «%s»; otra semilla' % (sim, texto[:50], r.get('oido', '')[:60]))
             if mejor[0] < 0.75:
