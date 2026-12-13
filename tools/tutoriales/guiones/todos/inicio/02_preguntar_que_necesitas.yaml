@@ -1,0 +1,24 @@
+modulo_titulo: Primeros pasos
+titulo: Preguntar qué necesitas hacer
+subtitulo: Escribe tu duda y Traza FI te lleva a la opción correcta.
+descripcion: Cómo usar el cuadro «¿Qué necesitas resolver?» de la página de inicio para encontrar un trámite o una función.
+cursos: [Introducción a Traza FI]
+datos:
+  correo: valeria.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [cuenta, "{correo}", Valeria Ejemplo Cruz, femenino, "{clave}", IIA, "3"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: En tu página de inicio, escribe en el cuadro lo que necesitas, como lo preguntarías a una persona.
+    hacer:
+      - escribir: ["#consulta-texto", "¿dónde veo los avisos de mi carrera?"]
+  - decir: Presiona «Consultar».
+    hacer:
+      - clic: "button:has-text('Consultar')"
+      - esperar: 4
+  - decir: Traza FI te responde y te muestra el enlace a la opción que buscas. Solo te sugiere lo que tú puedes ver.
+    hacer:
+      - desplazar: "main a >> nth=-1"
+      - esperar: 1

@@ -500,11 +500,36 @@ ACCIONES = {
     'esperar': lambda g, v: g.pausa(float(v)),
     'esperar_a': lambda g, v: (g.pg.locator(v).first.wait_for(state='visible'), g.pausa(0.3)),
     'cargar': lambda g, v: (g.pg.wait_for_load_state('networkidle'), g.pausa(0.3)),
+    'menu': lambda g, v: menu(g, v if isinstance(v, list) else [v]),
+    'texto': lambda g, v: g.clic('main :is(a,button,summary,label,[role=tab]):has-text("%s") >> visible=true' % v),
 }
+
+
+def menu(g, etiquetas):
+    """Navega por el menú lateral como lo haría una persona: [grupo, …, opción] por su texto visible."""
+    if g.pg.locator('#btn-menu-movil').is_visible():
+        g.clic('#btn-menu-movil')
+    for i, t in enumerate(etiquetas):
+        sel = '#menu-lateral :is(summary,a):has-text("%s") >> visible=true' % t
+        es_grupo = g.pg.locator(sel).first.evaluate('e => e.tagName') == 'SUMMARY'
+        if es_grupo and g.pg.locator(sel).first.evaluate('e => e.parentElement.open'):
+            continue        # el grupo ya está abierto: un clic lo cerraría
+        g.clic(sel)
+        if i == len(etiquetas) - 1 and not es_grupo:
+            g.pg.wait_for_load_state('networkidle')
+            g.pausa(0.3)
 
 
 def ejecutar(g, acciones, contexto):
     for accion in acciones:
+        try:
+            _ejecutar_una(g, accion, contexto)
+        except Exception as e:
+            raise RuntimeError('%s → %s' % (json.dumps(accion, ensure_ascii=False), str(e).splitlines()[0])) from None
+
+
+def _ejecutar_una(g, accion, contexto):
+    for _ in (0,):
         (clave, valor), = accion.items()
         if isinstance(valor, str):
             valor = valor.format(**contexto)

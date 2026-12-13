@@ -1,0 +1,27 @@
+modulo_titulo: Avisos y agenda
+titulo: Tu agenda
+subtitulo: Tus eventos y reuniones en un calendario.
+descripcion: Cómo ver tu agenda en Traza FI, cambiar entre vista de agenda y de mes, y conectarla con Teams u Outlook.
+cursos: [Introducción a Traza FI]
+datos:
+  correo: andres.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [cuenta, "{correo}", Andrés Ejemplo Ortega, masculino, "{clave}", ISES, "5"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: Abre «Avisos y agenda» y elige «Mi agenda».
+    hacer:
+      - menu: ["Avisos y agenda", "Mi agenda"]
+  - decir: Aquí aparecen los eventos que agregaste y tus reuniones. Cambia entre la vista de agenda y la de mes.
+    hacer:
+      - clic: "main button:has-text('Mes')"
+      - esperar: 1.5
+  - decir: Con las flechas avanzas o regresas de mes.
+    hacer:
+      - clic: "a:has-text('Siguiente')"
+      - cargar: ""
+  - decir: Si quieres ver todo también en tu calendario de Teams u Outlook, presiona «Conectar cuenta de Teams / Outlook».
+    hacer:
+      - resaltar: "#btn-conectar-teams"

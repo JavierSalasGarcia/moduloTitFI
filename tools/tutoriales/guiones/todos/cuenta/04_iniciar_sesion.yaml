@@ -1,0 +1,27 @@
+modulo_titulo: Tu cuenta
+titulo: Iniciar sesión en Traza FI
+subtitulo: Con tu correo institucional y tu contraseña.
+descripcion: Cómo entrar a Traza FI con tu correo institucional y tu contraseña, en tres pasos.
+cursos: [Introducción a Traza FI]
+datos:
+  correo: lucia.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [cuenta, "{correo}", Lucía Ejemplo Herrera, femenino, "{clave}", IME, "5"]
+  - ir: login
+pasos:
+  - decir: En la página de acceso, escribe tu correo institucional y presiona «Continuar».
+    hacer:
+      - escribir: ["#email-login", "{correo}"]
+      - clic: "#btn-correo"
+      - esperar_a: "#clave-login"
+  - decir: Escribe tu contraseña de Traza FI. Recuerda que es distinta de la de tu correo.
+    hacer:
+      - escribir: ["#clave-login", "{clave}"]
+  - decir: Presiona «Entrar». Si activaste la verificación en dos pasos, también se te pedirá el código de tu aplicación.
+    hacer:
+      - clic: "#btn-clave"
+      - cargar: ""
+  - decir: Ya estás dentro. Esta es tu página de inicio.
+    hacer:
+      - resaltar: "h1"

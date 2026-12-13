@@ -8,16 +8,17 @@ captura. La carpeta del guion decide dónde queda el video (`tutoriales_youtube/
 Reglas de redacción: tú; frases cortas; sin dominio ni dirección del sitio; «correo institucional» sin detallar
 subdominios; sin remitir a una oficina para pedir ayuda; personas y correos ficticios con «ejemplo».
 
-Estado: ✅ hecho · ⬜ pendiente
+Estado: ✅ guion probado (con Piper en `tutoriales_youtube/_prueba`) · ⬜ pendiente. La versión final con la voz
+clonada se genera al final de todos: `TUTORIALES_MOTOR_VOZ=chatterbox … generar.py todos`.
 
 ## todos · Para todos
 - cuenta: ✅ 01 crear tu cuenta · ✅ 02 restablecer tu contraseña · ✅ 03 verificación en dos pasos ·
-  ⬜ 04 iniciar sesión · ⬜ 05 entrar con huella o rostro (passkey) · ⬜ 06 cerrar sesión en otros dispositivos
-- perfil: ⬜ 01 tus datos · ⬜ 02 preferencias de avisos · ⬜ 03 Traza FI en tu teléfono (instalar y avisos push) ·
+  ✅ 04 iniciar sesión · ⬜ 05 entrar con huella o rostro (passkey) · ⬜ 06 cerrar sesión en otros dispositivos
+- perfil: ✅ 01 tus datos · ⬜ 02 preferencias de avisos · ⬜ 03 Traza FI en tu teléfono (instalar y avisos push) ·
   ⬜ 04 tu correo institucional adicional
-- inicio: ⬜ 01 tu página de inicio y el menú · ⬜ 02 buscar «¿qué necesitas hacer?» · ⬜ 03 notificaciones
-- avisos: ⬜ 01 consultar avisos y eventos · ⬜ 02 tu calendario
-- apoyo: ⬜ 01 pedir apoyo a un área (tickets) · ⬜ 02 ¿a dónde acudir?
+- inicio: ✅ 01 tu página de inicio y el menú · ✅ 02 preguntar qué necesitas · ✅ 03 notificaciones
+- avisos: ✅ 01 consultar avisos y eventos · ✅ 02 tu agenda
+- apoyo: ✅ 01 pedir apoyo a un área (tickets) · ⬜ 02 ¿a dónde acudir?
 - firmas: ⬜ 01 firmar un documento pendiente («Por firmar») · ⬜ 02 verificar un PDF firmado
 - constancias: ⬜ 01 pedir una constancia · ⬜ 02 consultar tus constancias firmadas
 - otros: ⬜ espacios (reservar auditorio o sala) · ⬜ reuniones · ⬜ encuestas (votar) · ⬜ formularios (responder) ·

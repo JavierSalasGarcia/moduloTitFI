@@ -49,7 +49,7 @@ def main(args):
         for g in todos:
             print(os.path.relpath(g, GUIONES))
         return 0
-    elegidos = todos if args == ['todos'] else [g for g in todos if any(os.path.basename(g).startswith(a) or os.path.relpath(g, GUIONES).startswith(a) for a in args)]
+    elegidos = todos if args == ['todos'] else [g for g in todos if any(os.path.basename(g).startswith(a) or os.path.relpath(g, GUIONES).replace(os.sep, '/').startswith(a.replace(os.sep, '/')) for a in args)]
     if not elegidos:
         print('Ningún guion coincide.')
         return 1

@@ -1,0 +1,32 @@
+modulo_titulo: Primeros pasos
+titulo: Tu página de inicio y el menú
+subtitulo: Dónde está cada cosa en Traza FI.
+descripcion: Un recorrido por la página de inicio de Traza FI, tu resumen y el menú lateral con todas las funciones que te corresponden.
+cursos: [Introducción a Traza FI]
+datos:
+  correo: jorge.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [cuenta, "{correo}", Jorge Ejemplo Salinas, masculino, "{clave}", IEL, "4"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: Al entrar a Traza FI llegas a tu página de inicio. Arriba puedes escribir lo que necesitas hacer, con tus propias palabras.
+    hacer:
+      - resaltar: "#consulta-texto"
+  - decir: Más abajo está tu resumen, con lo que tienes pendiente y los próximos eventos.
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "h2:has-text('Tu resumen')"
+  - decir: A la izquierda está el menú. Solo verás las opciones que te corresponden.
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "#menu-lateral"
+  - decir: Cada grupo se abre con un clic. Por ejemplo, en «Avisos y agenda» están los avisos, los eventos y tu calendario.
+    hacer:
+      - quitar_resaltes: ""
+      - menu: ["Avisos y agenda"]
+      - esperar: 1
+  - decir: Y en «Mi perfil» están tus datos y tus preferencias.
+    hacer:
+      - menu: ["Mi perfil"]
