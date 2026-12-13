@@ -1,6 +1,4 @@
-id: 03_activar_la_verificacion_en_dos_pasos
-serie: Primeros pasos
-serie_carpeta: 01_primeros_pasos
+modulo_titulo: Tu cuenta
 titulo: Activar la verificación en dos pasos
 subtitulo: Protege tu cuenta con una aplicación autenticadora en tu celular.
 descripcion: >
@@ -8,17 +6,11 @@ descripcion: >
   contraseña, se pida un código de tu celular al entrar.
 intro: En este video aprenderás a proteger tu cuenta con la verificación en dos pasos, usando una aplicación autenticadora en tu celular.
 datos:
-  correo: sofia.ejemplo@alumno.uaemex.mx
+  correo: sofia.ejemplo@uaemex.mx
   clave: Tutorial-2026!
 antes:
   - preparar: [cuenta, "{correo}", Sofía Ejemplo Torres, femenino, "{clave}", IIA, "6"]
-  - ir: login
-  - escribir: ["#email-login", "{correo}"]
-  - clic: "#btn-correo"
-  - escribir: ["#clave-login", "{clave}"]
-  - clic: "#btn-clave"
-  - esperar: 2
-  - ir: ""
+  - sesion: ["{correo}", "{clave}"]
 pasos:
   - decir: Primero instala en tu celular Microsoft Authenticator o Google Authenticator. Luego, en Traza FI, abre el menú y entra a «Mi seguridad».
     hacer:

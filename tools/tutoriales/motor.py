@@ -24,6 +24,7 @@ import wave
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 AQUI = os.path.dirname(os.path.abspath(__file__))
 BASE = os.environ.get('TUTORIALES_BASE', 'http://127.0.0.1:8090/').rstrip('/') + '/'
+VOCES = os.path.join(os.path.dirname(RAIZ), 'trazafi-tutoriales-voces')
 VOZ = os.environ.get('TUTORIALES_VOZ', os.path.join(os.path.dirname(RAIZ), 'trazafi-tutoriales-voces', 'es_MX-claude-high.onnx'))
 SALIDA = os.environ.get('TUTORIALES_SALIDA', os.path.join(RAIZ, 'tutoriales_youtube'))
 TRABAJO = os.path.join(SALIDA, '_trabajo')
@@ -38,7 +39,7 @@ PAUSA = 0.45                                   # silencio entre frases (s)
 
 # Cómo debe leer la voz algunas palabras; el subtítulo conserva la escritura original.
 PRONUNCIACION = [
-    (r'\bTraza FI\b', 'Traza efe í'),
+    (r'\bTraza FI\b', 'Traza efe i'),
     (r'\bUAEMéx\b|\bUAEMEX\b|\bUAEM\b', 'uaem'),
     (r'\b2FA\b', 'verificación en dos pasos'),
     (r'\bPDF\b', 'pe de efe'),
@@ -79,6 +80,93 @@ class Voz:
             os.replace(ruta + '.tmp', ruta)
         with wave.open(ruta) as w:
             return ruta, w.getnframes() / w.getframerate()
+
+
+class VozChatterbox:
+    """Voz clonada con Chatterbox (español de México) en un proceso aparte con su propio entorno de Python."""
+
+    def __init__(self):
+        py = os.environ.get('TUTORIALES_CHATTERBOX_PY', os.path.join(VOCES, 'chatterbox_env', 'Scripts', 'python.exe'))
+        env = dict(os.environ)
+        env.setdefault('TUTORIALES_CHATTERBOX_MODELO', os.path.join(VOCES, 'modelo_es_mx'))
+        env.setdefault('TUTORIALES_CHATTERBOX_REFERENCIA', os.path.join(VOCES, 'referencia_voz.wav'))
+        env['PYTHONIOENCODING'] = 'utf-8'
+        self.id = 'chatterbox|' + os.path.basename(env['TUTORIALES_CHATTERBOX_REFERENCIA'])
+        self.cache = os.path.join(TRABAJO, 'voz')
+        os.makedirs(self.cache, exist_ok=True)
+        self.env, self.py, self.proc, self.whisper = env, py, None, None
+
+    def _proceso(self):
+        if self.proc is None:
+            self.proc = subprocess.Popen([self.py, os.path.join(AQUI, 'voz_chatterbox.py')], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                         stderr=subprocess.DEVNULL, text=True, encoding='utf-8', env=self.env)
+            if 'listo' not in self._respuesta():
+                raise RuntimeError('No arrancó la voz Chatterbox (' + self.py + ').')
+        return self.proc
+
+    def _verificador(self):
+        """Proceso de Whisper (TUTORIALES_WHISPER_PY) que comprueba cada frase; None si no está disponible."""
+        if self.whisper is None:
+            py = os.environ.get('TUTORIALES_WHISPER_PY', os.path.expanduser(r'~\.conda\envs\audiovisual\python.exe'))
+            if not os.path.exists(py):
+                self.whisper = False
+                return None
+            self.whisper = subprocess.Popen([py, os.path.join(AQUI, 'verificar_voz.py')], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                            stderr=subprocess.DEVNULL, text=True, encoding='utf-8', env=self.env)
+            self._leer(self.whisper)
+        return self.whisper or None
+
+    @staticmethod
+    def _leer(proc):
+        """Siguiente línea JSON del proceso; las bibliotecas también escriben avisos en la salida estándar."""
+        for linea in proc.stdout:
+            if linea.startswith('{'):
+                return json.loads(linea)
+        return {}
+
+    def _respuesta(self):
+        return json.dumps(self._leer(self.proc))
+
+    def frase(self, texto):
+        """Genera la frase y, con Whisper, comprueba que se dijo completa; si no, prueba otras semillas."""
+        clave = hashlib.sha256((self.id + '|' + texto).encode()).hexdigest()[:16]
+        ruta = os.path.join(self.cache, clave + '.wav')
+        if not os.path.exists(ruta):
+            p = self._proceso()
+            mejor = (-1.0, None)
+            for semilla in (7, 11, 23, 41):
+                tmp = '%s.%d.tmp.wav' % (ruta, semilla)
+                p.stdin.write(json.dumps({'texto': para_voz(texto), 'salida': tmp, 'semilla': semilla}) + '\n')
+                p.stdin.flush()
+                if 'duracion' not in self._respuesta():
+                    raise RuntimeError('Chatterbox no generó: ' + texto)
+                v = self._verificador()
+                if not v:
+                    mejor = (1.0, tmp)
+                    break
+                v.stdin.write(json.dumps({'wav': tmp, 'textos': [texto, para_voz(texto)]}) + '\n')
+                v.stdin.flush()
+                r = self._leer(v)
+                sim = float(r.get('similitud', 0))
+                if sim > mejor[0]:
+                    if mejor[1]:
+                        os.remove(mejor[1])
+                    mejor = (sim, tmp)
+                else:
+                    os.remove(tmp)
+                if sim >= 0.9:
+                    break
+                print('  voz: %.2f «%s» se oyó «%s»; otra semilla' % (sim, texto[:50], r.get('oido', '')[:60]))
+            if mejor[0] < 0.75:
+                print('  AVISO voz: la mejor versión de «%s» coincide %.0f %%; revisar de oído' % (texto[:60], mejor[0] * 100))
+            os.replace(mejor[1], ruta)
+        with wave.open(ruta) as w:
+            return ruta, w.getnframes() / w.getframerate()
+
+
+def nueva_voz():
+    """TUTORIALES_MOTOR_VOZ=chatterbox usa la voz clonada; por omisión, Piper."""
+    return VozChatterbox() if os.environ.get('TUTORIALES_MOTOR_VOZ', '').lower() == 'chatterbox' else Voz()
 
 
 # ------------------------------------------------------------------------------------------------ preparar
@@ -318,7 +406,7 @@ def tarjeta(ruta, titulo, subtitulo, serie, cierre=False):
             d.text((140, y + 24), linea, font=_fuente('Regular', 38), fill=(220, 232, 222))
             y += 50
     if cierre:
-        d.text((140, H - 120), 'Manuales y más tutoriales: fingenieria.mx', font=_fuente('Regular', 32), fill=(220, 232, 222))
+        d.text((140, H - 120), 'Facultad de Ingeniería · UAEMéx', font=_fuente('Regular', 32), fill=(220, 232, 222))
     im.save(ruta, 'JPEG', quality=95)
 
 
@@ -426,6 +514,14 @@ def ejecutar(g, acciones, contexto):
             contexto.update(preparar(*valor) or {})
         elif clave == 'leer':
             contexto[valor[1]] = g.pg.locator(valor[0]).first.inner_text().strip().replace(' ', '')
+        elif clave == 'sesion':
+            # Inicia sesión fuera de cámara con el formulario real: [correo, clave]. Cada guion entra por su cuenta.
+            g.pg.goto(BASE + 'login')
+            g.pg.fill('#email-login', valor[0])
+            g.pg.click('#btn-correo')
+            g.pg.fill('#clave-login', valor[1])
+            g.pg.click('#btn-clave')
+            g.pg.wait_for_url(lambda u: '/login' not in u, timeout=20000)
         elif clave == 'codigo_totp':
             import pyotp
             contexto['totp'] = pyotp.TOTP(contexto[valor]).now()
@@ -438,13 +534,14 @@ def generar(ruta_guion, solo_voz=False):
     import yaml
     from playwright.sync_api import sync_playwright
     guion = yaml.safe_load(open(ruta_guion, encoding='utf-8'))
+    completar_guion(guion, ruta_guion)
     nombre = guion['serie_carpeta'] + '/' + guion['id']
-    voz = Voz()
+    voz = nueva_voz()
     pasos = guion['pasos']
     audios = [voz.frase(p['decir']) if p.get('decir') else (None, 0.0) for p in pasos]
     intro = guion.get('intro') or ('En este video aprenderás a ' + guion['titulo'][0].lower() + guion['titulo'][1:] + '.')
     a_intro = voz.frase(intro)
-    a_cierre = voz.frase(guion.get('cierre') or 'Listo. Si tienes dudas, consulta el manual en Traza FI o escribe a la Subdirección Académica.')
+    a_cierre = voz.frase(a_cierre_texto(guion))
     if solo_voz:
         return None
     os.makedirs(os.path.join(SALIDA, guion['serie_carpeta']), exist_ok=True)
@@ -484,8 +581,32 @@ def generar(ruta_guion, solo_voz=False):
     return salida
 
 
+# Carpeta de primer nivel de guiones/ → nombre visible del actor (portada, catálogo y listas de reproducción).
+ACTORES = {
+    'todos': 'Para todos', 'alumno': 'Alumnos', 'egresado': 'Egresados', 'profesor': 'Profesores',
+    'asesor': 'Asesoría y revisión de tesis', 'coordinacion': 'Coordinaciones de carrera',
+    'titulacion': 'Departamento de Titulación', 'subdireccion': 'Subdirección Académica', 'direccion': 'Dirección',
+    'posgrado_alumno': 'Alumnos de posgrado', 'posgrado_tutor': 'Tutores de posgrado',
+    'posgrado_coordinacion': 'Coordinación de Estudios Avanzados', 'personal': 'Personal administrativo',
+    'consejos': 'HH. Consejos', 'administracion': 'Administración de Traza FI',
+}
+
+
+def completar_guion(guion, ruta):
+    """Actor, módulo y función salen de la ruta guiones/<actor>/<modulo>/<NN_funcion>.yaml (ver docs/TUTORIALES_VIDEO.md)."""
+    partes = os.path.relpath(os.path.abspath(ruta), os.path.join(AQUI, 'guiones')).replace('\\', '/').split('/')
+    actor, modulo = (partes + ['', ''])[:2] if len(partes) >= 3 else ('general', partes[0] if len(partes) == 2 else 'general')
+    guion.setdefault('actor', actor)
+    guion.setdefault('modulo', modulo)
+    guion.setdefault('id', os.path.splitext(partes[-1])[0])
+    guion.setdefault('serie_carpeta', actor + '/' + modulo)
+    guion.setdefault('actor_titulo', ACTORES.get(actor, actor.replace('_', ' ').capitalize()))
+    guion.setdefault('modulo_titulo', modulo.replace('_', ' ').capitalize())
+    guion.setdefault('serie', guion['actor_titulo'] + ' · ' + guion['modulo_titulo'])
+
+
 def a_cierre_texto(guion):
-    return guion.get('cierre') or 'Listo. Si tienes dudas, consulta el manual en Traza FI o escribe a la Subdirección Académica.'
+    return guion.get('cierre') or 'Listo. Ya sabes cómo hacerlo en Traza FI.'
 
 
 def escribir_descripcion(guion, nombre, t_portada):
@@ -494,5 +615,8 @@ def escribir_descripcion(guion, nombre, t_portada):
         f.write('TÍTULO\n%s · Traza FI\n\nDESCRIPCIÓN\n' % guion['titulo'])
         f.write(guion.get('descripcion', guion.get('subtitulo', '')).strip() + '\n\n')
         f.write('Serie: %s.\n' % guion['serie'])
-        f.write('Traza FI, plataforma de la Facultad de Ingeniería de la UAEMéx: https://fingenieria.mx\n')
+        f.write('Traza FI, plataforma de la Facultad de Ingeniería de la UAEMéx.\n')
         f.write('Las personas y los datos que aparecen en el video son ficticios.\n')
+    meta = {k: guion.get(k, '') for k in ('actor', 'actor_titulo', 'modulo', 'modulo_titulo', 'id', 'titulo', 'subtitulo', 'cursos')}
+    with open(os.path.join(SALIDA, nombre + '.json'), 'w', encoding='utf-8') as f:
+        json.dump(meta, f, ensure_ascii=False, indent=1)

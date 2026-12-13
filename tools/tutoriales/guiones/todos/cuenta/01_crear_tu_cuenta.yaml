@@ -1,27 +1,25 @@
-id: 01_crear_tu_cuenta
-serie: Primeros pasos
-serie_carpeta: 01_primeros_pasos
+modulo_titulo: Tu cuenta
 titulo: Crear tu cuenta en Traza FI
 subtitulo: Con tu correo institucional, verificas tu correo y completas tu perfil.
 descripcion: >
-  Cómo crear tu cuenta en Traza FI con tu correo institucional de la UAEMéx, verificar tu correo con el código que te
+  Cómo crear tu cuenta en Traza FI con tu correo institucional, verificar tu correo con el código que te
   llega y completar los datos de tu perfil para empezar a usar la plataforma.
 intro: En este video aprenderás a crear tu cuenta en Traza FI. Solo necesitas tu correo institucional y unos minutos.
 datos:
-  correo: daniela.ejemplo@alumno.uaemex.mx
+  correo: daniela.ejemplo@uaemex.mx
   clave: Ingenieria-2026!
 antes:
   - preparar: [limpiar, "{correo}"]
   - ir: login
 pasos:
-  - decir: Entra a fingenieria punto m x. En la página de acceso, elige «Crear mi cuenta».
+  - decir: En la página de acceso de Traza FI, elige «Crear mi cuenta».
     hacer:
       - clic: "a[href$='registro']:visible >> nth=-1"
       - cargar: ""
   - decir: Escribe tu nombre completo, tal como aparece en tus documentos escolares.
     hacer:
       - escribir: ["input[name=nombre]", "Daniela Ejemplo Ruiz"]
-  - decir: Elige tu género y escribe tu correo institucional. Los alumnos usan el correo que termina en alumno punto uaemex punto m x.
+  - decir: Elige tu género y escribe tu correo institucional.
     hacer:
       - elegir: ["select[name=genero]", "Femenino"]
       - escribir: ["input[name=email]", "{correo}"]

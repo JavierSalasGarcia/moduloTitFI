@@ -22,6 +22,25 @@ def guiones():
     return sorted(glob.glob(os.path.join(GUIONES, '**', '*.yaml'), recursive=True))
 
 
+def catalogo():
+    """tutoriales_youtube/catalogo.csv: un renglón por video, para armar listas de reproducción por curso."""
+    import csv
+    import json
+    filas = []
+    for m in sorted(glob.glob(os.path.join(motor.SALIDA, '**', '*.json'), recursive=True)):
+        if '_trabajo' in m:
+            continue
+        d = json.load(open(m, encoding='utf-8'))
+        d['archivo'] = os.path.relpath(m[:-5] + '.mp4', motor.SALIDA).replace('\\', '/')
+        d['cursos'] = ', '.join(d.get('cursos') or [])
+        filas.append(d)
+    campos = ['actor', 'actor_titulo', 'modulo', 'modulo_titulo', 'id', 'titulo', 'subtitulo', 'cursos', 'archivo']
+    with open(os.path.join(motor.SALIDA, 'catalogo.csv'), 'w', encoding='utf-8-sig', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=campos, extrasaction='ignore')
+        w.writeheader()
+        w.writerows(filas)
+
+
 def main(args):
     solo_voz = '--solo-voz' in args
     args = [a for a in args if not a.startswith('--')]
@@ -44,6 +63,7 @@ def main(args):
         except Exception as e:  # un guion roto no detiene a los demás; el mensaje dice qué paso falló
             fallas += 1
             print('FALLA %s: %s' % (nombre, e))
+    catalogo()
     return 1 if fallas else 0
 
 

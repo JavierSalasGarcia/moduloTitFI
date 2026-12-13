@@ -21,28 +21,59 @@ python tools/tutoriales/generar.py --solo-voz todos   # solo la voz (para revisa
 
 Navegador: el Chromium de Playwright o, si no está, Chrome o Edge instalados (`TUTORIALES_CANAL` para forzar uno).
 
+## Voz clonada (Chatterbox, español de México)
+
+Opcional: `TUTORIALES_MOTOR_VOZ=chatterbox` narra con una voz real clonada en lugar de Piper. Usa el ajuste
+`ResembleAI/Chatterbox-Multilingual-es-mx-latam` (licencia MIT, es-419 / es-MX) y corre en un proceso aparte
+(`tools/tutoriales/voz_chatterbox.py`) con su propio entorno, todo fuera del repositorio en `../trazafi-tutoriales-voces/`:
+
+- `chatterbox_env/`: `python -m venv chatterbox_env`, luego `torch torchaudio` (índice cu124) y `chatterbox-tts`.
+- `modelo_es_mx/`: `ve.pt`, `conds.pt`, `Cangjie5_TC.json` y `grapheme_mtl_merged_expanded_v1.json` de
+  `ResembleAI/chatterbox`; `t3_es_mx_latam.safetensors` renombrado `t3_mtl23ls_v2.safetensors`; `s3gen_v3.pt`
+  renombrado `s3gen.pt`, al que se le copian los búferes `tokenizer._mel_filters` y `tokenizer.window` del `s3gen.pt` base.
+- `referencia_voz.wav`: muestra de la voz, con autorización de la persona. Solo se usan los primeros 10 s (6 s para el
+  estilo): conviene un tramo continuo, limpio, sin otras voces y con ritmo de explicación tranquila.
+
+Cada frase se comprueba con Whisper (`tools/tutoriales/verificar_voz.py`, en CPU, con el Python de
+`TUTORIALES_WHISPER_PY`, por omisión el entorno conda `audiovisual`): si lo que se oye no coincide al 90 % con el texto
+(palabras comidas o cortadas), se genera otra vez con otra semilla, hasta cuatro, y se queda la mejor.
+
+En una GPU de 4 GB el modelo se carga en float16 (a 32 bits desborda la memoria y es unas 50 veces más lento). Chatterbox
+a veces sigue generando ruido al terminar el texto: `recortar_cola` lo corta en la última pausa larga. El audio lleva la
+marca de agua inaudible de Resemble AI (Perth). Rutas: `TUTORIALES_CHATTERBOX_PY`, `TUTORIALES_CHATTERBOX_MODELO`,
+`TUTORIALES_CHATTERBOX_REFERENCIA`.
+
 ## Salida (carpeta para YouTube)
 
-`tutoriales_youtube/<serie>/<NN_tarea>.mp4` (1920 × 1080, H.264 y AAC), con su `.srt` (subtítulos; YouTube los acepta tal
-cual) y su `.txt` (título y descripción para pegar). La carpeta no se versiona. `tutoriales_youtube/_trabajo/` guarda la voz
+`tutoriales_youtube/<actor>/<modulo>/<NN_funcion>.mp4` (1920 × 1080, H.264 y AAC), con su `.srt` (subtítulos; YouTube
+los acepta tal cual), su `.txt` (título y descripción para pegar) y su `.json` (metadatos). `catalogo.csv` reúne un
+renglón por video (actor, módulo, función, título, cursos, archivo) para armar las listas de reproducción por curso. La carpeta no se versiona. `tutoriales_youtube/_trabajo/` guarda la voz
 en caché (por texto: si la frase no cambia no se vuelve a sintetizar) y los cuadros de la última grabación.
 
 ## Guiones
 
-`tools/tutoriales/guiones/<serie>/<NN_tarea>.yaml`. Un video por tarea, corto, en **tú**. Campos:
+`tools/tutoriales/guiones/<actor>/<modulo>/<NN_funcion>.yaml` (plan y avance en `tools/tutoriales/CATALOGO.md`). Un
+video por función, corto, en **tú**, e **independiente**: prepara sus datos y entra con su propia cuenta ficticia, sin
+depender de otro video. Actor, módulo e `id` salen de la ruta (nombres visibles en `ACTORES` de `motor.py`). Campos:
 
-- `id`, `serie`, `serie_carpeta`, `titulo`, `subtitulo`, `descripcion`, `intro` y `cierre` (opcionales).
+- `titulo`, `subtitulo`, `descripcion`, `modulo_titulo`, `cursos` (lista, para las listas de reproducción), `intro` y
+  `cierre` (opcionales).
 - `datos`: valores que los pasos usan como `{correo}`.
 - `antes`: acciones sin grabar (preparar la base, iniciar sesión, abrir la página).
 - `pasos`: cada uno con `decir` (narración; también es el subtítulo) y `hacer` (acciones). El paso dura lo que su voz, más
   una pausa breve; si la acción tarda más, la voz espera.
 
-Acciones: `ir`, `clic`, `escribir: [selector, texto]`, `elegir: [select, opción visible]`, `marcar`, `resaltar`,
+Acciones: `sesion: [correo, clave]` (entra fuera de cámara), `ir`, `clic`, `escribir: [selector, texto]`, `elegir: [select, opción visible]`, `marcar`, `resaltar`,
 `desplazar`, `esperar: segundos`, `esperar_a: selector`, `cargar`, `leer: [selector, variable]`, `codigo_totp: variable`
 y `preparar: [acción, …]` (`tools/tutoriales/preparar.php`).
 
 La pronunciación de siglas (Traza FI, UAEMéx, PDF, Vo. Bo.) se corrige en `PRONUNCIACION` de `motor.py`; el subtítulo
 conserva la escritura original.
+
+## Redacción
+
+Sin la dirección ni el dominio del sitio (los videos deben servir si cambia), «correo institucional» sin detallar
+subdominios, sin remitir a una oficina para pedir ayuda. Cierre por omisión: «Listo. Ya sabes cómo hacerlo en Traza FI.»
 
 ## Datos
 
@@ -58,4 +89,4 @@ conserva la escritura original.
 - Luego, por **actor y tarea**: el alumno por modalidad de titulación (escenas comunes más las propias de la modalidad);
   el personal (coordinación, jefatura, Subdirección, Dirección, asesoría, revisión, sínodo) por función; Posgrado por actor;
   después cada módulo. Los videos por actor dan por hecho que ya iniciaste sesión y remiten a Primeros pasos.
-- Para cambiar de voz (Azure, ElevenLabs) basta reemplazar la clase `Voz` de `motor.py`: el resto no cambia.
+- Otra voz (Azure, ElevenLabs) es otra clase con `frase(texto) -> (wav, duración)` en `motor.py`, elegida en `nueva_voz()`.
