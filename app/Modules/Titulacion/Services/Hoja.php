@@ -384,11 +384,15 @@ final class Hoja extends \setasign\Fpdi\Fpdi
     }
 
     /** Licenciatura y, para Computación, el sistema (FI-UAEMéx, UI-CUI, CESU, CUTV, UIF), como en los formatos oficiales. */
-    public function licenciatura(string $carrera, string $sistema, string $encabezado = 'Pasante de la Licenciatura de Ingeniería:'): void
+    /** @param string[]|null $solo licenciaturas que trae el formato oficial (null: todas) */
+    public function licenciatura(string $carrera, string $sistema, string $encabezado = 'Pasante de la Licenciatura de Ingeniería:', ?array $solo = null): void
     {
         $this->texto($encabezado, '', 10);
         $this->SetFont('Helvetica', '', 9.5);
         foreach (Catalogo::carreras() as $clave => $c) {
+            if ($solo !== null && !in_array($clave, $solo, true)) {
+                continue;
+            }
             $this->SetX(31);
             $this->Cell(9, 4.1, $clave === $carrera ? '( X )' : '(    )', 0, 0);
             $nombre = preg_replace('/^Ingeniería /u', '', $c['nombre']);

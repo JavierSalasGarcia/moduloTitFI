@@ -1073,11 +1073,12 @@ final class Formatos
             ['Formato de datos del interesado para posgrado', true],
         ];
         foreach ($docs as [$texto, $marcada]) {
-            self::casilla($pdf, $marcada, $texto);
+            self::casilla($pdf, $marcada, $texto, 6.0, 0.0, 9.0);
         }
-        $pdf->Ln(4);
+        // Como el formato oficial, en una sola hoja: el bloque de firma no debe pasar a la siguiente.
+        $pdf->Ln(2);
         self::parrafo($pdf, 'Hago constar que se ha revisado el expediente y contiene todos los documentos requeridos para esta modalidad en este formato en el orden establecido.', 10, 0);
-        $pdf->Ln(4);
+        $pdf->Ln(1);
         self::mixto($pdf, [['Egresado: ', true], [$x['nombre'] . ' · No. de cuenta ' . $x['cuenta'] . ' · ' . $x['programa'], false]], 9, 0);
         self::firma($pdf, $x['firmante'], ['Responsable de Evaluación de Grado', 'Sello del Espacio Académico'], 16.0, false, 'coordinacion');
         return $pdf;

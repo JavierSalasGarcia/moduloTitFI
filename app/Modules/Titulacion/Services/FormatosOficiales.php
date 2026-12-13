@@ -166,7 +166,8 @@ final class FormatosOficiales
         self::alSubdirector($pdf);
         $pdf->texto('Quien suscribe:', '', 10);
         $pdf->datos([['Nombre del pasante', $x['nombre']], ['No. de cuenta', $x['cuenta']]], 40);
-        $pdf->licenciatura($x['carrera'], $x['sistema']);
+        // Las solicitudes oficiales del EGEL solo traen las licenciaturas que tienen examen.
+        $pdf->licenciatura($x['carrera'], $x['sistema'], 'Pasante de la Licenciatura de Ingeniería:', str_starts_with($clave, 'egel') ? Catalogo::CARRERAS_EGEL : null);
         $pdf->texto('Año de ingreso a la Licenciatura: ' . ($x['ingreso'] ?: '______') . '        Año de egreso de la Licenciatura: ' . ($x['egreso'] ?: '______'), '', 9.5);
         $pdf->Ln(2);
         $pdf->texto('Solicita de Ud. autorización para realizar la Evaluación Profesional mediante la opción de:', '', 10);
@@ -238,7 +239,7 @@ final class FormatosOficiales
         $pdf->Ln(2);
         $pdf->texto('Asimismo, adjunto el REPORTE DE PORCENTAJE DE SIMILITUD (art. 93 del Reglamento de Evaluación Profesional) emitido por la herramienta iThenticate, mismo que también he integrado al trabajo escrito.', '', 10);
         $cajas = self::firmaPasanteAsesor($pdf, $x);
-        $pdf->texto('Con base en el Reglamento de Evaluación Profesional, se deberá presentar para la evaluación profesional: 1) Artículo: carta de recepción del artículo por la autoridad de la revista y evidencia del comité académico o científico y su registro en índices. 2) Memoria: constancia de servicios laborales dirigida al director de la Facultad. 3) Autoempleo: carta de participación y evidencia de la constitución legal de la unidad económica. 4) Residencia: constancia de adscripción al SNI del investigador, oficio de registro del proyecto y constancia de estancia de al menos seis meses.', '', 7.5, 'J', 3.6);
+        $pdf->texto('Con base en el Reglamento de Evaluación Profesional, se deberá presentar para la evaluación profesional: 1) Artículo: carta de recepción del artículo por la autoridad de la revista y evidencia del comité académico o científico y su registro en índices. 2) Memoria: constancia de servicios laborales dirigida al director de la Facultad de Ingeniería, con una duración continua de al menos dos años, o de haber participado en un proyecto o subproyecto laboral desde su inicio hasta su conclusión. 3) Autoempleo: carta de participación en la unidad económica y evidencia de su constitución legal. 4) Residencia: constancia de adscripción al SNI del profesor investigador, oficio de registro del proyecto de investigación y constancia de estancia de investigación de al menos seis meses.', '', 7.5, 'J', 3.6);
         return [$pdf->Output('S'), $cajas];
     }
 
@@ -291,7 +292,16 @@ final class FormatosOficiales
             }
             $y = $pdf->GetY();
             $pdf->SetFont('Helvetica', 'B', 8.5);
-            $pdf->Cell(22, 17, self::l($f['rol'] === 'asesor' ? 'Asesor' : 'Revisor'), 1, 0, 'C');
+            $x0 = $pdf->GetX();
+            if ($f['rol'] === 'asesor') {
+                // Como en el voto oficial: «Asesor - Revisor», en dos renglones para que quepa en la celda.
+                $pdf->Cell(22, 17, '', 1, 0, 'C');
+                $pdf->SetXY($x0, $y + 4.3);
+                $pdf->MultiCell(22, 4.2, self::l("Asesor -\nRevisor"), 0, 'C');
+                $pdf->SetXY($x0 + 22, $y);
+            } else {
+                $pdf->Cell(22, 17, self::l('Revisor'), 1, 0, 'C');
+            }
             $pdf->SetFont('Helvetica', '', 8.5);
             $pdf->Cell(62, 17, self::l(mb_strimwidth((string) $f['nombre'], 0, 40, '…')), 1, 0, 'L');
             $pdf->Cell(52, 17, '', 1, 0);

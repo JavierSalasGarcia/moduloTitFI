@@ -31,6 +31,9 @@ final class Catalogo
         ];
     }
 
+    /** Licenciaturas que aparecen en las solicitudes oficiales del EGEL (fi.uaemex.mx/titulacion): las que tienen examen. */
+    public const CARRERAS_EGEL = ['civil', 'mecanica', 'computacion', 'electronica'];
+
     /** @return array<string,string> */
     public static function sistemas(): array
     {
@@ -70,6 +73,7 @@ final class Catalogo
                 'nombre' => 'Examen General de Egreso (EGEL)', 'tipo' => 'sin_trabajo', 'art' => 'Art. 29, REP',
                 'resumen' => 'Presentas el EGEL Plus del CENEVAL en sede UAEM y obtienes Desempeño Satisfactorio o Sobresaliente.',
                 'requisitos' => [
+                    'Disponible para Ingeniería Civil, Mecánica, en Computación y en Electrónica, las licenciaturas de la Facultad con EGEL (las que trae la solicitud oficial).',
                     'Tramitar la solicitud en el Departamento de Evaluación Profesional antes de presentar el examen.',
                     'Presentar el EGEL en sede UAEM.',
                     'Obtener testimonio de Desempeño Satisfactorio o Sobresaliente.',
@@ -98,6 +102,7 @@ final class Catalogo
                     'Tema relacionado con el plan de estudios o con un área científica o técnica de la profesión.',
                     'Evidencia de que la revista está en alguno de los índices del Art. 16 (e-Revist@s, Redalyc, Scielo, Scopus, CONACYT, Thomson-Reuters, JCR).',
                     'Enviar el artículo hasta contar con el voto aprobatorio del asesor.',
+                    'Extensión mínima de 10 cuartillas a interlineado máximo de 1.5, con los criterios de publicación de la revista.',
                     'Reporte de similitud iThenticate no mayor al 20 %.',
                 ],
                 'similitud' => 20,
@@ -105,7 +110,7 @@ final class Catalogo
             'ensayo' => [
                 'nombre' => 'Ensayo', 'tipo' => 'con_trabajo', 'art' => 'REP',
                 'resumen' => 'Exposición crítica y propositiva de un tema, con postura intelectual propia.',
-                'requisitos' => ['Reporte de similitud iThenticate no mayor al 15 %.'],
+                'requisitos' => ['Extensión mínima de 35 cuartillas a interlineado máximo de 1.5 (Art. 28 del Reglamento de Evaluación Profesional).', 'Reporte de similitud iThenticate no mayor al 15 %.'],
                 'similitud' => 15,
             ],
             'memoria' => [
@@ -114,6 +119,7 @@ final class Catalogo
                 'requisitos' => [
                     'Constancia de la organización con al menos dos años continuos de servicios, o participación en un proyecto desde su inicio hasta su conclusión.',
                     'El ingreso a los servicios o al proyecto debe ser posterior a la conclusión del plan de estudios.',
+                    'Extensión mínima de 60 cuartillas a interlineado máximo de 1.5 (Art. 36 del Reglamento de Evaluación Profesional).',
                     'Reporte de similitud iThenticate no mayor al 20 %.',
                 ],
                 'similitud' => 20,
@@ -121,7 +127,7 @@ final class Catalogo
             'aplicacion' => [
                 'nombre' => 'Reporte de aplicación de conocimientos', 'tipo' => 'con_trabajo', 'art' => 'REP',
                 'resumen' => 'Propuesta de solución a un problema determinado, derivada de lo aprendido en la carrera.',
-                'requisitos' => ['Reporte de similitud iThenticate no mayor al 20 %.'],
+                'requisitos' => ['Extensión mínima de 60 cuartillas a interlineado máximo de 1.5 (Art. 49 del Reglamento de Evaluación Profesional).', 'Reporte de similitud iThenticate no mayor al 20 %.'],
                 'similitud' => 20,
             ],
             'autoempleo' => [
@@ -131,6 +137,7 @@ final class Catalogo
                     'Unidad económica creada formal y legalmente (evidencia expedida por autoridad competente).',
                     'Participación como propietario, socio, empresario o empleador durante al menos un año, concluido antes de iniciar el procedimiento.',
                     'Trabajo individual: en la Facultad de Ingeniería cada trabajo tiene un solo autor.',
+                    'Extensión mínima de 60 cuartillas a interlineado máximo de 1.5 (Art. 56 del Reglamento de Evaluación Profesional).',
                     'Reporte de similitud iThenticate no mayor al 20 %.',
                 ],
                 'similitud' => 20,
@@ -141,6 +148,7 @@ final class Catalogo
                 'requisitos' => [
                     'Proyecto registrado en un centro o instituto de investigación de prestigio, con líneas afines a tu formación.',
                     'Carta de estancia de al menos seis meses, expedida por la máxima autoridad del centro o instituto.',
+                    'Extensión mínima de 60 cuartillas a interlineado máximo de 1.5 (Art. 62 del Reglamento de Evaluación Profesional).',
                     'Reporte de similitud iThenticate no mayor al 20 %.',
                 ],
                 'similitud' => 20,
@@ -148,14 +156,14 @@ final class Catalogo
             'tesina' => [
                 'nombre' => 'Tesina', 'tipo' => 'con_trabajo', 'art' => 'Art. 73, REP',
                 'resumen' => 'Investigación documental de carácter monográfico, con aportación al estado del arte.',
-                'requisitos' => ['Reporte de similitud iThenticate no mayor al 20 %.'],
+                'requisitos' => ['Extensión mínima de 60 cuartillas a interlineado máximo de 1.5 (Art. 75 del Reglamento de Evaluación Profesional).', 'Reporte de similitud iThenticate no mayor al 20 %.'],
                 'similitud' => 20,
             ],
             'tesis' => [
                 'nombre' => 'Tesis', 'tipo' => 'con_trabajo', 'art' => 'Art. 80, REP',
                 'resumen' => 'Investigación documental, experimental, empírica o teórica, de un solo autor.',
                 'requisitos' => [
-                    'Extensión mínima de 60 cuartillas (individual) a interlineado máximo de 1.5.',
+                    'Extensión mínima de 60 cuartillas a interlineado máximo de 1.5 (Art. 82 del Reglamento de Evaluación Profesional).',
                     'Reporte de similitud iThenticate no mayor al 20 %.',
                 ],
                 'similitud' => 20,
@@ -285,8 +293,9 @@ final class Catalogo
     // ------------------------------------------------------------------ protocolo
 
     /**
-     * Secciones del protocolo por modalidad. 'h' es el texto exacto del encabezado
-     * en el Word oficial; el motor lo localiza y reemplaza la guía por la respuesta.
+     * Secciones del protocolo por modalidad. 'h' es el encabezado de la sección tal como lo trae el protocolo oficial
+     * (Protocolo*.docx de fi.uaemex.mx); Services\ProtocoloPdf lo usa como título de cada sección del PDF. El nombre
+     * del .docx solo identifica el formato oficial del que salieron los encabezados: ya no se llena el Word.
      */
     public static function protocolo(string $modalidad): ?array
     {

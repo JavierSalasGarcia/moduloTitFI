@@ -233,3 +233,7 @@ Siguen siendo del personal: revisar los documentos que sube el alumno (certifica
 - **Carta de presentación** (incorporadas): se genera en «Solicitudes y formatos adicionales»; el documento `carta_presentacion` lo indica.
 - **Artículo especializado**: sin `similitud_final` en la documentación final; lo sustituye la constancia de índices de la revista.
 - **Posgrado**: el oficio de solicitud de evaluación de grado (`Formatos::solicitud`) incluye el modelo de tesis (`datos.sinodo.modelo`, o `datos.previo.modelo` si no se capturó) y el encabezado «Sínodo propuesto (Art. 65 del Reglamento de Estudios Avanzados)». El modelo entra en la huella de la solicitud (`Firmas::CAMPOS`).
+- **Extensión mínima** en los requisitos de cada modalidad: Artículo 10 cuartillas, Ensayo 35 (Art. 28), Aplicación (Art. 49), Memoria (Art. 36), Autoempleo (Art. 56), Residencia (Art. 62), Tesina (Art. 75) y Tesis (Art. 82) 60, a interlineado máximo de 1.5.
+- **Voto aprobatorio**: la fila del asesor dice «Asesor - Revisor», como el oficial.
+- **EGEL**: `Hoja::licenciatura(..., $solo)` limita las casillas; las solicitudes de EGEL usan `Catalogo::CARRERAS_EGEL` (las cuatro licenciaturas del formato oficial). Aprovechamiento y Créditos conservan todas.
+- **Posgrado, integración de expediente**: en una sola hoja (lista de documentos a 9 pt).
