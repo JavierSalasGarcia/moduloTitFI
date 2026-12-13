@@ -485,6 +485,14 @@
       "App\\Modules\\Titulacion\\ConfiguracionController",
       "index"
     ],
+    "GET /titulacion/configuracion/videos": [
+      "App\\Modules\\Titulacion\\ConfiguracionController",
+      "videos"
+    ],
+    "POST /titulacion/configuracion/videos": [
+      "App\\Modules\\Titulacion\\ConfiguracionController",
+      "guardarVideos"
+    ],
     "GET /titulacion/configuracion/documentos": [
       "App\\Modules\\Titulacion\\ConfiguracionController",
       "documentos"

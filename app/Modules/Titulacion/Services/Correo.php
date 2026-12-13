@@ -27,6 +27,11 @@ final class Correo
      */
     public static function enviar(string $para, string|array $nombre, string $asunto, string $parrafos, ?string $boton, ?string $urlBoton, string $tipo, ?int $tramiteId = null, bool $notificar = true): bool
     {
+        // El video que explica cómo hacer lo que se pide (si ya se publicó): en la bandeja y en el correo.
+        $video = VideosTutoriales::paraAviso($tipo, $para, $tramiteId);
+        if ($video !== null) {
+            $parrafos .= "\n\nVideo con los pasos («" . $video['titulo'] . "»): " . $video['url'];
+        }
         if ($notificar) {
             $enlace = $urlBoton === null ? null : (str_contains($urlBoton, '/t/') ? self::enlace('titulacion/pendientes') : $urlBoton);
             \App\Modules\Notificaciones\Notificaciones::crear($para, $asunto, $parrafos, $enlace, 'titulacion', $tramiteId);
@@ -37,7 +42,7 @@ final class Correo
         $html = "<div style='font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:8px'>"
             . "<h2 style='color:#2C5234;margin-top:0'>Titulación · Facultad de Ingeniería</h2>"
             . "<p style='color:#334155;font-size:14px'><strong>" . $esc($saludo) . "</strong>,</p>"
-            . "<div style='color:#334155;font-size:14px;line-height:1.5'>" . nl2br($esc($parrafos)) . "</div>";
+            . "<div style='color:#334155;font-size:14px;line-height:1.5'>" . texto_enlazado($parrafos) . "</div>";
         if ($boton !== null && $urlBoton !== null) {
             $html .= "<p style='margin:22px 0'><a href='" . $esc($urlBoton) . "' style='background:#2C5234;color:#fff;padding:11px 18px;border-radius:6px;text-decoration:none;font-weight:bold'>" . $esc($boton) . "</a></p>"
                 . "<p style='color:#64748b;font-size:12px'>Si el botón no abre, use este enlace:<br>" . $esc($urlBoton) . "</p>";

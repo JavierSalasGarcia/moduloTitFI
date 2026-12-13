@@ -16,6 +16,24 @@ de reproducción). Todo audio se genera con la voz clonada (Chatterbox es-mx-lat
 - Reglas de redacción: tú; frases cortas; sin dominio ni dirección del sitio; «correo institucional» sin subdominios; sin
   remitir a una oficina para pedir ayuda; personas y correos ficticios con «ejemplo».
 
+- **Para el personal, por hito y para todas las modalidades**: la Coordinación de carrera, los revisores y los sinodales
+  reciben solicitudes de modalidades mezcladas, así que su serie sigue los mismos hitos que la del alumno (protocolo, examen
+  previo, examen definitivo) y muestra lo que cambia entre modalidades donde aplica, sin un video por modalidad.
+
+## Dos catálogos: interno y publicado
+
+- **Interno** (este archivo y `tramos/`): los clips sueltos con los que se arman los videos. No se publican.
+- **Publicado** (YouTube): solo los videos completos por hito, para alumnos y para cada actor. Cada uno tiene una **clave
+  de aviso** (columna `aviso` de `catalogo.csv`; en el guion, `aviso:` cuando no se deduce de la carpeta). Ya en YouTube,
+  su enlace se pega en Titulación → Configuración → Videos tutoriales, y desde entonces cada aviso del sitio (correo y
+  Notificaciones) lleva el video de lo que se le pide a quien lo recibe (`Services\VideosTutoriales`):
+  - al alumno, `alumno.<modalidad>.<hito>`: el del hito en que va su trámite;
+  - a la Coordinación de carrera, `coordinador.1` (turnar un protocolo a revisores, revisiones completas, recordatorios),
+    `coordinador.2` (ratificar el sínodo del previo) y `coordinador.3` (ratificar el jurado del definitivo);
+  - `revisor.1` (asignación de un protocolo), `firmante.firmar` (asesoría y quien firma con enlace), `sinodal.oficio`
+    (oficio de citación), `autoridad.firmas` (Jefatura y Subdirección: oficio de aprobación del tema) y
+    `personal.protocolos` / `personal.seguimiento` (Titulación).
+
 Estado: ✅ hecho · 🔧 en curso · ⬜ pendiente.
 
 ## todos · Para todos (videos por función; ya independientes)
@@ -58,13 +76,22 @@ el trámite.
 
 ## egresado · ⬜ registrarte sin correo institucional · ⬜ seguir tu trámite de titulación
 
-## Personal de titulación (videos por función; sirven a todas las modalidades)
-- asesor: ⬜ aceptar una asesoría · ⬜ firmar el protocolo · ⬜ revisar un protocolo (comité) · ⬜ voto aprobatorio ·
-  ⬜ firmar como sinodal · ⬜ mis asesorados y pendientes
-- coordinacion: ⬜ ratificar sínodo y jurado · ⬜ protocolos recibidos · ⬜ seguimiento y rezagos · ⬜ evidencias por carrera ·
-  ⬜ publicar un aviso o evento
-- titulacion: ⬜ validar documentos y atender trámites · ⬜ cotejo de originales · ⬜ fecha de toma de protesta y resultado ·
-  ⬜ oficios · ⬜ constancias (e históricas) · ⬜ expedientes a Servicios Escolares · ⬜ accesos de egresados
+## Personal de titulación: por hito, para todas las modalidades
+
+Videos publicados que acompañan a los avisos (clave de aviso entre paréntesis):
+- coordinador (Coordinación de carrera): ⬜ 01 protocolos: turnar a revisores y dictaminar (`coordinador.1`) ·
+  ⬜ 02 examen previo: ratificar el sínodo (`coordinador.2`) · ⬜ 03 examen definitivo: ratificar el jurado
+  (`coordinador.3`)
+- revisor: ⬜ 01 revisar un protocolo en doble ciego (`revisor.1`)
+- asesor y firmantes: ⬜ firmar un documento de titulación desde tu correo (`firmante.firmar`) · ⬜ mis asesorados y
+  pendientes
+- sinodal: ⬜ tu oficio de sinodal: consultarlo y firmar de recibido (`sinodal.oficio`)
+- autoridades (Jefatura de Evaluación Profesional y Subdirección): ⬜ firmar los oficios de titulación en «Por firmar»
+  (`autoridad.firmas`)
+- titulacion (personal): ⬜ protocolos recibidos y dictámenes que requieren al coordinador (`personal.protocolos`) ·
+  ⬜ seguimiento y rezagos (`personal.seguimiento`) · ⬜ validar documentos y atender trámites · ⬜ cotejo de originales ·
+  ⬜ fecha de toma de protesta y resultado · ⬜ oficios · ⬜ constancias (e históricas) · ⬜ expedientes a Servicios
+  Escolares · ⬜ accesos de egresados
 - subdireccion / direccion: ⬜ firmar oficios y constancias por lote · ⬜ emitir un oficio · ⬜ grupos de destinatarios ·
   ⬜ seguimiento de asuntos · ⬜ aviso oficial con adjuntos
 

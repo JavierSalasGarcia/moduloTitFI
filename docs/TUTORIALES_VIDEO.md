@@ -106,6 +106,19 @@ sintetizar (cada tramo por separado) muestra en segundos qué selector falla.
 La pronunciación de siglas (Traza FI, UAEMéx, PDF, Vo. Bo.) se corrige en `PRONUNCIACION` de `motor.py`; el subtítulo
 conserva la escritura original.
 
+## Videos que acompañan a los avisos
+
+Lo publicado en YouTube son los videos completos por hito (los tramos son internos). Cada video publicable tiene una clave
+de aviso (`catalogo.csv`, columna `aviso`; para la serie de titulación de cada modalidad se deduce de la carpeta:
+`alumno/titulacion_<modalidad>/0N_…` → `alumno.<modalidad>.N`; para otros, `aviso:` en el guion). El enlace se pega en
+**Titulación → Configuración → Videos tutoriales** (`/titulacion/configuracion/videos`, administración; ajustes
+`tutorial_video_<clave>`, solo enlaces https de YouTube). `Services\VideosTutoriales::paraAviso` lo elige en
+`Correo::enviar`: al pasante, el del hito en que va su trámite (con trabajo escrito: datos y protocolo → 1, desarrollo y
+revisión → 2, lo demás → 3); a los demás, por el tipo de aviso (`POR_TIPO`: Coordinación de carrera, revisor, firmante,
+sinodal, autoridades, personal). El aviso agrega «Video con los pasos («título»): enlace» al correo y a Notificaciones,
+donde los enlaces quedan clicables. Sin enlace capturado, el aviso sale como siempre. Un aviso nuevo que pida una acción
+se agrega a `POR_TIPO` y, si hace falta, su video a `ACTORES`.
+
 ## Redacción
 
 Sin la dirección ni el dominio del sitio (los videos deben servir si cambia), «correo institucional» sin detallar

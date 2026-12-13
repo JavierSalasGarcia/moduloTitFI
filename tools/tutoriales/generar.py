@@ -22,6 +22,15 @@ def guiones():
     return sorted(glob.glob(os.path.join(GUIONES, '**', '*.yaml'), recursive=True))
 
 
+def clave_aviso(d):
+    """La serie de titulación de cada modalidad: alumno/titulacion_<modalidad>/0N_… → alumno.<modalidad>.N."""
+    import re
+    m = re.match(r'(\d+)_', str(d.get('id', '')))
+    if d.get('actor') == 'alumno' and str(d.get('modulo', '')).startswith('titulacion_') and m:
+        return 'alumno.%s.%d' % (d['modulo'][len('titulacion_'):], int(m.group(1)))
+    return ''
+
+
 def catalogo():
     """tutoriales_youtube/catalogo.csv: un renglón por video, para armar listas de reproducción por curso."""
     import csv
@@ -33,8 +42,11 @@ def catalogo():
         d = json.load(open(m, encoding='utf-8'))
         d['archivo'] = os.path.relpath(m[:-5] + '.mp4', motor.SALIDA).replace('\\', '/')
         d['cursos'] = ', '.join(d.get('cursos') or [])
+        d['aviso'] = d.get('aviso') or clave_aviso(d)
         filas.append(d)
-    campos = ['actor', 'actor_titulo', 'modulo', 'modulo_titulo', 'id', 'titulo', 'subtitulo', 'cursos', 'archivo']
+    # aviso: casilla de Titulación → Configuración → Videos tutoriales donde va el enlace de YouTube del video, para que
+    # el sitio lo mande junto con la acción que explica (Services\VideosTutoriales). Vacío: el video no acompaña avisos.
+    campos = ['actor', 'actor_titulo', 'modulo', 'modulo_titulo', 'id', 'titulo', 'subtitulo', 'cursos', 'archivo', 'aviso']
     with open(os.path.join(motor.SALIDA, 'catalogo.csv'), 'w', encoding='utf-8-sig', newline='') as f:
         w = csv.DictWriter(f, fieldnames=campos, extrasaction='ignore')
         w.writeheader()

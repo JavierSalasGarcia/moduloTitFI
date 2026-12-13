@@ -8,6 +8,7 @@ $csrf = e(Auth::csrfToken());
     <p class="texto-secundario">La plataforma genera cada formato oficial con los datos del trámite; ya no hay plantillas ni coordenadas que ajustar. Los nombres y cargos de quien firma o a quien se dirige cada formato (Director, Subdirector Académico, Jefatura de Evaluación Profesional y Coordinadores de Docencia) se editan en Organización. Aquí defines qué documentos se piden y los parámetros del módulo.</p>
   </div>
   <a class="btn btn-primario" href="<?= url('titulacion/configuracion/documentos') ?>">Requisitos documentales</a>
+  <a class="btn" href="<?= url('titulacion/configuracion/videos') ?>">Videos tutoriales</a>
 </div>
 
 <section class="tarjeta" style="margin-bottom:18px">

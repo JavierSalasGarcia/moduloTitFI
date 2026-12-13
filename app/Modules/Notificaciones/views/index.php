@@ -33,7 +33,7 @@ use App\Core\Auth;
     <?php if ($abierta): ?>
       <h2 style="margin-top:0"><?= e($abierta['titulo']) ?></h2>
       <p class="texto-secundario"><?= e(fecha_corta((string) $abierta['creado_en'])) ?></p>
-      <div style="white-space:pre-wrap;line-height:1.55"><?= e((string) $abierta['cuerpo']) ?></div>
+      <div style="line-height:1.55"><?= texto_enlazado((string) $abierta['cuerpo']) ?></div>
       <?php if ($abierta['enlace']): ?><p style="margin-top:14px"><a class="btn btn-primario" href="<?= e((string) $abierta['enlace']) ?>">Ir</a></p><?php endif; ?>
     <?php elseif (!$lista): ?>
       <div class="ux-empty">No tienes notificaciones.</div>

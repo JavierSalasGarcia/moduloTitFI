@@ -842,6 +842,6 @@ def escribir_descripcion(guion, nombre, t_portada, capitulos=()):
         f.write('Serie: %s.\n' % guion['serie'])
         f.write('Traza FI, plataforma de la Facultad de Ingeniería de la UAEMéx.\n')
         f.write('Las personas y los datos que aparecen en el video son ficticios.\n')
-    meta = {k: guion.get(k, '') for k in ('actor', 'actor_titulo', 'modulo', 'modulo_titulo', 'id', 'titulo', 'subtitulo', 'cursos')}
+    meta = {k: guion.get(k, '') for k in ('actor', 'actor_titulo', 'modulo', 'modulo_titulo', 'id', 'titulo', 'subtitulo', 'cursos', 'aviso')}
     with open(os.path.join(SALIDA, nombre + '.json'), 'w', encoding='utf-8') as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)

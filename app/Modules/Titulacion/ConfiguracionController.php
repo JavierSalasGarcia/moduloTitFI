@@ -105,6 +105,48 @@ final class ConfiguracionController extends TitulacionBase
         redirigir('titulacion/configuracion#parametros');
     }
 
+    // --------------------------------------------------------------------- videos tutoriales
+
+    /** Enlaces de YouTube de los videos que acompañan a los avisos (Services\VideosTutoriales). */
+    public function videos(): void
+    {
+        $this->admin();
+        $filas = [];
+        foreach (Services\VideosTutoriales::catalogo() as $clave => [$actor, $titulo]) {
+            $filas[$actor][$clave] = ['titulo' => $titulo, 'url' => \ajuste('tutorial_video_' . $clave, '')];
+        }
+        $this->vista('configuracion_videos', ['titulo' => 'Titulación · Videos tutoriales', 'filas' => $filas]);
+    }
+
+    public function guardarVideos(): void
+    {
+        $this->admin();
+        $catalogo = Services\VideosTutoriales::catalogo();
+        $enviados = is_array($_POST['video'] ?? null) ? $_POST['video'] : [];
+        $malas = [];
+        $cambios = 0;
+        foreach ($catalogo as $clave => [$actor, $titulo]) {
+            $url = trim((string) ($enviados[$clave] ?? ''));
+            if ($url !== '' && !Services\VideosTutoriales::valida($url)) {
+                $malas[] = $titulo . ' (' . $actor . ')';
+                continue;
+            }
+            if ($url !== \ajuste('tutorial_video_' . $clave, '')) {
+                Services\VideosTutoriales::guardar($clave, $url, $actor . ' · ' . $titulo);
+                $cambios++;
+            }
+        }
+        if ($cambios > 0) {
+            Configuracion::bitacora(Auth::id(), 'parametros', 'Videos tutoriales: ' . $cambios . ' enlace(s) actualizado(s).');
+        }
+        if ($malas) {
+            flash('error', 'Estos enlaces no son de YouTube (https://www.youtube.com/… o https://youtu.be/…) y no se guardaron: ' . implode('; ', $malas) . '.');
+        } else {
+            flash('exito', $cambios > 0 ? 'Enlaces guardados.' : 'No hubo cambios.');
+        }
+        redirigir('titulacion/configuracion/videos');
+    }
+
     /** Formato del número de oficio de cada serie y el siguiente número del año en curso. */
     public function oficios(): void
     {
