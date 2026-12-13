@@ -77,13 +77,47 @@ final class PosgradoAccess
         return false;
     }
 
-    /** Condición de menú «Posgrado: firmas»: firma por la Coordinación o tiene firmas pedidas a su correo. */
+    /**
+     * Correos de quien firma por la Coordinación de Estudios Avanzados: el del ajuste y el de la cuenta titular de la
+     * Coordinación. Sirven para saber si esa persona está en el sínodo (por correo, nunca por nombre). @return string[]
+     */
+    public static function correosCoordinacion(): array
+    {
+        $c = [strtolower(trim(Configuracion::valor('posgrado_coordinador_correo')))];
+        try {
+            $titular = \App\Modules\Titulacion\Services\Autoridades::titularDe((array) App::config('posgrado.departamentos', []));
+            if ($titular) {
+                $c[] = $titular['email'];
+                $c = array_merge($c, \App\Core\Identidad::correosDeUsuario((int) $titular['id']));
+            }
+        } catch (\Throwable) {
+            // Sin base de datos (pruebas), solo el correo del ajuste.
+        }
+        return array_values(array_unique(array_filter(array_map(static fn($e): string => strtolower(trim((string) $e)), $c))));
+    }
+
+    /**
+     * Firma por la Dirección de la Facultad: los oficios y constancias dirigidos a quien firma por la Coordinación (cuando
+     * está en el sínodo o en la dirección de tesis) los firma el Director o Directora vigente.
+     */
+    public static function puedeFirmarDireccion(): bool
+    {
+        $id = (int) (Auth::usuario()['id'] ?? 0);
+        try {
+            return $id > 0 && $id === (int) (\App\Modules\Titulacion\Services\Autoridades::director()['id'] ?? 0);
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /** Condición de menú «Posgrado: firmas»: firma por la Coordinación, por la Dirección (si hay algo) o tiene firmas pedidas a su correo. */
     public static function tieneFirmas(): bool
     {
         if (!Auth::usuario() || !self::publicado()) {
             return false;
         }
-        return self::esSupervision() || self::puedeFirmarCoordinacion() || Services\Firmas::hayDeCorreo(self::correosSesion());
+        return self::esSupervision() || self::puedeFirmarCoordinacion() || Services\Firmas::hayDeCorreo(self::correosSesion())
+            || (self::puedeFirmarDireccion() && (Services\Firmas::pendientesCoordinacion('direccion_fi') || Services\Firmas::firmadasCoordinacion(1, 'direccion_fi')));
     }
 
     /** Condición de menú de la bandeja del personal. */

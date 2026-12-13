@@ -250,7 +250,11 @@ final class FirmaController extends PosgradoBase
         }
         $coord = PosgradoAccess::puedeFirmarCoordinacion();
         $ve = $coord || PosgradoAccess::esSupervision() || PosgradoAccess::esPersonal();
+        $dir = PosgradoAccess::puedeFirmarDireccion();
         $this->vista('firmas', [
+            'dir' => $dir,
+            'pendientesDireccion' => $dir || $ve ? Firmas::pendientesCoordinacion('direccion_fi') : [],
+            'firmadasDireccion' => $dir ? Firmas::firmadasCoordinacion(20, 'direccion_fi') : [],
             'titulo' => 'Posgrado: firmas',
             'propias' => Firmas::deCorreos(PosgradoAccess::correosSesion(), false),
             'coord' => $coord,
@@ -266,11 +270,13 @@ final class FirmaController extends PosgradoBase
     public function pdfCoordinacion(string $id): void
     {
         $this->privado();
-        if (!PosgradoAccess::puedeFirmarCoordinacion() && !PosgradoAccess::esPersonal()) {
-            $this->noEncontrado();
-        }
         $f = ctype_digit($id) && strlen($id) < 19 ? Firmas::una((int) $id) : null;
-        if ($f === null || $f['rol'] !== 'coordinacion' || $f['estado'] === 'cancelada') {
+        $ve = PosgradoAccess::esPersonal() || match ($f['rol'] ?? '') {
+            'coordinacion' => PosgradoAccess::puedeFirmarCoordinacion(),
+            'direccion_fi' => PosgradoAccess::puedeFirmarDireccion(),
+            default => false,
+        };
+        if ($f === null || !$ve || !in_array($f['rol'], ['coordinacion', 'direccion_fi'], true) || $f['estado'] === 'cancelada') {
             $this->noEncontrado();
         }
         $this->entregarPdf($f);
@@ -279,7 +285,9 @@ final class FirmaController extends PosgradoBase
     /** La Coordinación firma uno o varios documentos. */
     public function firmarCoordinacion(): void
     {
-        if (!PosgradoAccess::puedeFirmarCoordinacion()) {
+        // La Coordinación firma lo suyo; la Dirección de la Facultad, lo dirigido a quien firma por la Coordinación.
+        $roles = array_keys(array_filter(['coordinacion' => PosgradoAccess::puedeFirmarCoordinacion(), 'direccion_fi' => PosgradoAccess::puedeFirmarDireccion()]));
+        if (!$roles) {
             $this->prohibido('Firma por la Coordinación de Estudios Avanzados');
         }
         $ids = array_values(array_unique(array_filter(array_map('strval', (array) ($_POST['ids'] ?? [])), static fn(string $v): bool => ctype_digit($v) && strlen($v) < 19)));
@@ -295,7 +303,7 @@ final class FirmaController extends PosgradoBase
         $errores = [];
         foreach (array_slice($ids, 0, 50) as $id) {
             $f = Firmas::una((int) $id);
-            if ($f === null || $f['rol'] !== 'coordinacion' || $f['estado'] !== 'pendiente') {
+            if ($f === null || !in_array($f['rol'], $roles, true) || $f['estado'] !== 'pendiente') {
                 continue;
             }
             try {
@@ -342,6 +350,9 @@ final class FirmaController extends PosgradoBase
         }
         if (PosgradoAccess::puedeFirmarCoordinacion() && ($n = count(Firmas::pendientesCoordinacion())) > 0) {
             $items[] = ['tipo' => 'Firmas', 'texto' => $n === 1 ? '1 documento de posgrado espera la firma de la Coordinación' : $n . ' documentos de posgrado esperan la firma de la Coordinación', 'enlace' => 'posgrado/firmas', 'fecha' => null];
+        }
+        if (PosgradoAccess::puedeFirmarDireccion() && ($n = count(Firmas::pendientesCoordinacion('direccion_fi'))) > 0) {
+            $items[] = ['tipo' => 'Firmas', 'texto' => ($n === 1 ? '1 documento de posgrado espera' : $n . ' documentos de posgrado esperan') . ' la firma de la Dirección (dirigidos a la Coordinación de Estudios Avanzados como integrante del sínodo)', 'enlace' => 'posgrado/firmas', 'fecha' => null];
         }
         return $items;
     }

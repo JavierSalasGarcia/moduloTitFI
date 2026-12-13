@@ -799,7 +799,7 @@ final class TramiteController extends PosgradoBase
         }
         $t = $this->tramite((string) $g['tramite_id']);
         // Lo que firma la Coordinación se entrega al egresado hasta que está firmado.
-        if (!PosgradoAccess::esPersonal() && (int) \App\Core\Database::valor("SELECT COUNT(*) FROM pos_firmas WHERE generado_id = ? AND rol = 'coordinacion' AND estado = 'pendiente'", [(int) $g['id']]) > 0) {
+        if (!PosgradoAccess::esPersonal() && (int) \App\Core\Database::valor("SELECT COUNT(*) FROM pos_firmas WHERE generado_id = ? AND rol IN ('coordinacion', 'direccion_fi') AND estado = 'pendiente'", [(int) $g['id']]) > 0) {
             $this->noEncontrado();
         }
         Audit::record('posgrado::generado', 'atendido', 'Generado ' . (int) $g['id']);

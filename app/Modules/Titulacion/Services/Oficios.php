@@ -66,6 +66,14 @@ final class Oficios
         return Persona::f(Autoridades::director() ?? [], 'Director', 'Directora');
     }
 
+    /** Bloque de firma de la Subdirección o, cuando el destinatario es el propio Subdirector, de la Dirección. */
+    private static function firmaSubdireccionODireccion(\FPDF $pdf, bool $porDireccion, array $extra = [], float $espacio = 26.0, float $limite = 175.0): array
+    {
+        return $porDireccion
+            ? self::firma($pdf, self::director(), [self::cargoDirector() . ' de la Facultad de Ingeniería', 'U.A.E.M.'], $espacio, $limite)
+            : self::firma($pdf, mb_strtoupper(Formatos::subdirector()), [Formatos::cargoSubdirector(), ...$extra], $espacio, $limite);
+    }
+
     /** Hoja membretada como fondo de cada página y el ID del proceso en la esquina inferior derecha. */
     private static function nuevo(string $folio = ''): Hoja
     {
@@ -213,7 +221,8 @@ final class Oficios
             $pdf->Ln(4);
             $pdf->SetFont('Helvetica', '', 11);
             $pdf->MultiCell(0, 5.8, self::l1('Le ruego confirmar de recibido desde el enlace del correo que acompaña este oficio, donde también podrá descargar el trabajo escrito. Para el pago del examen definitivo, los trámites deben realizarse fuera del horario de labores de la UAEM.'), 0, 'J');
-            $caja = self::firma($pdf, mb_strtoupper(Formatos::subdirector()), [Formatos::cargoSubdirector(), 'FACULTAD DE INGENIERÍA']);
+            // Si el sinodal es el propio Subdirector, el oficio lo firma la Dirección (nadie se cita a sí mismo).
+            $caja = self::firmaSubdireccionODireccion($pdf, Autoridades::esSubdirector((string) ($s['email'] ?? '')), ['FACULTAD DE INGENIERÍA']);
             return [$pdf->Output('S'), $caja];
         }
 
@@ -393,7 +402,8 @@ final class Oficios
      * @param ?array $reuso al regenerar: ['codigo' => QR de verificación, 'oficio' => número de oficio] de la versión anterior
      * @return array{0:string,1:array}
      */
-    public static function constancia(array $tramite, string $tipo, array $profesor, array $d, array $texto, ?array $reuso = null): array
+    /** @param bool $porDireccion la firma la Dirección porque la constancia es del propio Subdirector */
+    public static function constancia(array $tramite, string $tipo, array $profesor, array $d, array $texto, ?array $reuso = null, bool $porDireccion = false): array
     {
         $x = FormatosOficiales::datos($tramite);
         $x['carrera'] = $x['licenciatura'];
@@ -403,6 +413,9 @@ final class Oficios
             $j = self::jefe();
             $firmante = $j['p'] ?: ['nombre' => $j['nombre']];
             $cargo = Persona::f($j['p'], 'jefe', 'jefa') . ' del Departamento de Evaluación Profesional y Grado';
+        } elseif ($porDireccion) {
+            $firmante = (Autoridades::director() ?? []) ?: ['nombre' => self::director()];
+            $cargo = Persona::f($firmante, 'Director', 'Directora');
         } else {
             $firmante = (Autoridades::subdirector() ?? []) ?: ['nombre' => Formatos::subdirector()];
             $cargo = Persona::f($firmante, 'Subdirector', 'Subdirectora') . ' Académic' . Persona::f($firmante, 'o', 'a');
@@ -451,7 +464,7 @@ final class Oficios
         $parrafos($texto['cierre']);
         $caja = $jefatura
             ? self::firma($pdf, mb_strtoupper($j['nombre']), [$j['cargo'], 'DE LA FACULTAD DE INGENIERÍA, UAEM'], 22.0, 200.0)
-            : self::firma($pdf, mb_strtoupper(Formatos::subdirector()), [Formatos::cargoSubdirector()], 22.0, 200.0);
+            : self::firmaSubdireccionODireccion($pdf, $porDireccion, [], 22.0, 200.0);
         return [$pdf->Output('S'), $caja];
     }
 

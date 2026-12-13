@@ -180,7 +180,8 @@ final class Jurado
             [$ruta, $cajaOf] = DocumentosGenerados::guardarOficio($t, 'oficio_sinodal', [], ['sinodal' => $s, 'asig' => $a]);
             $oficioId = TitulacionRepository::registrarDocumento((int) $t['id'], (string) $a['etapa'], 'oficio_sinodal_' . $s['orden'], 'personal', 'aprobado', $ruta, 'oficio_sinodal_' . $s['orden'] . '_' . $t['folio'] . '.pdf', (int) $usuario['id']);
             Database::ejecutar('UPDATE tit_sinodales SET oficio_doc_id = ? WHERE id = ?', [$oficioId, (int) $s['id']]);
-            SubdireccionFirma::solicitar($t, $oficioId, 'oficio_sinodal', 'Oficio a sinodal: ' . $s['nombre'], $cajaOf);
+            // El oficio del propio Subdirector lo firma la Dirección (Oficios::generar ya pone su bloque de firma).
+            SubdireccionFirma::solicitar($t, $oficioId, 'oficio_sinodal', 'Oficio a sinodal: ' . $s['nombre'], $cajaOf, Autoridades::esSubdirector((string) ($s['email'] ?? '')) ? 'director' : null);
         }
         TitulacionRepository::evento((int) $t['id'], (int) $usuario['id'], 'jurado', 'El Coordinador de Docencia ' . ($propuestos && !$cambios ? 'ratificó' : 'aprobó, con cambios,') . ' el sínodo del ' . (Oficios::EXAMEN[$a['tipo']] ?? 'examen') . '; los oficios pasan a la firma de la Subdirección.', true);
         // Examen definitivo programado: vigencia de la firma UAEMéx (FISE) de cada sinodal a la fecha del examen. No detiene

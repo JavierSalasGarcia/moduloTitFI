@@ -58,6 +58,7 @@ final class Firmas
                 ? 'Integrante ' . ((int) $f['orden'] + 1) . ' del sínodo del examen previo'
                 : ((int) $f['orden'] < 5 ? 'Propietario ' . ((int) $f['orden'] + 1) : 'Suplente ' . ((int) $f['orden'] - 4)) . ' del sínodo',
             'coordinacion' => 'Coordinación de Estudios Avanzados',
+            'direccion_fi' => 'Dirección de la Facultad de Ingeniería',
             'egresado' => 'Egresado(a)',
             default => 'Firmante',
         };
@@ -129,7 +130,7 @@ final class Firmas
         $r = [];
         foreach (Database::todas(
             "SELECT f.*, g.clave AS g_clave, g.generado_en AS g_en FROM pos_firmas f JOIN pos_generados g ON g.id = f.generado_id AND g.vigente = 1
-              WHERE f.tramite_id = ? AND f.estado <> 'cancelada' ORDER BY f.documento, FIELD(f.rol, 'egresado', 'director', 'coordinacion', 'sinodal'), f.orden, f.id",
+              WHERE f.tramite_id = ? AND f.estado <> 'cancelada' ORDER BY f.documento, FIELD(f.rol, 'egresado', 'director', 'coordinacion', 'direccion_fi', 'sinodal'), f.orden, f.id",
             [$tramiteId]
         ) as $f) {
             $f['respuestas'] = self::decodificar($f['respuestas']);
@@ -173,24 +174,26 @@ final class Firmas
         return self::deCorreos($correos, false) !== [];
     }
 
-    /** Lo que espera la firma de la Coordinación. */
-    public static function pendientesCoordinacion(): array
+    /** Lo que espera la firma de la Coordinación (o, con $rol = 'direccion_fi', de la Dirección de la Facultad). */
+    public static function pendientesCoordinacion(string $rol = 'coordinacion'): array
     {
         return Database::todas(
             "SELECT f.id, f.tramite_id, f.documento, f.creado_en, t.folio, t.nivel, u.nombre AS alumno_nombre, g.nombre AS g_nombre
                FROM pos_firmas f JOIN pos_tramites t ON t.id = f.tramite_id JOIN usuarios u ON u.id = t.alumno_id JOIN pos_generados g ON g.id = f.generado_id AND g.vigente = 1
-              WHERE f.rol = 'coordinacion' AND f.estado = 'pendiente' AND t.estado = 'abierto'
-              ORDER BY f.id"
+              WHERE f.rol = ? AND f.estado = 'pendiente' AND t.estado = 'abierto'
+              ORDER BY f.id",
+            [$rol === 'direccion_fi' ? 'direccion_fi' : 'coordinacion']
         );
     }
 
     /** Firmadas recientemente por la Coordinación (para la pantalla de firmas). */
-    public static function firmadasCoordinacion(int $limite = 20): array
+    public static function firmadasCoordinacion(int $limite = 20, string $rol = 'coordinacion'): array
     {
         return Database::todas(
             "SELECT f.id, f.documento, f.firmada_en, f.generado_id, t.folio, u.nombre AS alumno_nombre, s.nombre AS firmo
                FROM pos_firmas f JOIN pos_tramites t ON t.id = f.tramite_id JOIN usuarios u ON u.id = t.alumno_id LEFT JOIN usuarios s ON s.id = f.firmante_id
-              WHERE f.rol = 'coordinacion' AND f.estado = 'firmada' ORDER BY f.firmada_en DESC LIMIT " . max(1, $limite)
+              WHERE f.rol = ? AND f.estado = 'firmada' ORDER BY f.firmada_en DESC LIMIT " . max(1, $limite),
+            [$rol === 'direccion_fi' ? 'direccion_fi' : 'coordinacion']
         );
     }
 
@@ -265,6 +268,8 @@ final class Firmas
         $x = Formatos::datos($t, []);
         $director = ['rol' => 'director', 'orden' => null, 'nombre' => $x['director'], 'email' => strtolower(trim((string) ($i['director_correo'] ?? ''))), 'caja' => 'director'];
         $coordinacion = ['rol' => 'coordinacion', 'orden' => null, 'nombre' => Configuracion::firmante(), 'email' => null, 'caja' => 'coordinacion'];
+        // Solo firma si el documento le dejó caja: hojas dirigidas a quien firma por la Coordinación (Formatos::porDireccion).
+        $direccionFi = ['rol' => 'direccion_fi', 'orden' => null, 'nombre' => Formatos::nombreDirector(), 'email' => null, 'caja' => 'direccion_fi'];
         $sinodales = [];
         $origen = Catalogo::esDePrevio($doc) ? ($t['datos']['previo']['miembros'] ?? []) : ($t['datos']['sinodo']['miembros'] ?? []);
         foreach (array_slice(array_values($origen), 0, 7) as $n => $m) {
@@ -277,6 +282,7 @@ final class Firmas
             'datos_interesado' => [['rol' => 'egresado', 'orden' => null, 'nombre' => trim((string) ($i['nombre'] ?? $t['alumno_nombre'] ?? '')), 'email' => null, 'caja' => 'egresado']],
             'visto_bueno', 'vb_previo' => $sinodales,
             'acuse', 'acuse_previo' => array_merge([$coordinacion], $sinodales),
+            'invitaciones', 'invitaciones_previo', 'constancias_revisores', 'constancias_direccion' => [$coordinacion, $direccionFi],
             default => [$coordinacion],
         };
     }
@@ -639,6 +645,7 @@ final class Firmas
         $cuando = 'Firmado el ' . date('d/m/Y H:i', strtotime($ahora)) . ' · ' . $t['folio'];
         return match ((string) $f['rol']) {
             'coordinacion' => ['FIRMA ELECTRÓNICA · COORD. DE ESTUDIOS AVANZADOS', [mb_strtoupper(Configuracion::firmante()), Configuracion::cargo(), $cuando]],
+            'direccion_fi' => ['FIRMA ELECTRÓNICA · DIRECCIÓN DE LA FACULTAD', [mb_strtoupper(Formatos::nombreDirector()), Formatos::cargoDirector(), $cuando]],
             'director' => ['FIRMA ELECTRÓNICA · DIRECTOR(A) DE TESIS', [mb_strtoupper((string) $f['nombre']), $cuando]],
             'egresado' => ['FIRMA ELECTRÓNICA · INTERESADO(A)', [mb_strtoupper((string) $f['nombre']), $cuando]],
             default => in_array($f['documento'], ['acuse', 'acuse_previo'], true)
@@ -817,7 +824,11 @@ final class Firmas
     public static function espera(array $f): string
     {
         $env = $f['enviada_en'] ? ' (enviada el ' . date('d/m/Y', strtotime((string) $f['enviada_en'])) . ')' : '';
-        return $f['rol'] === 'coordinacion' ? 'En firma de la Coordinación de Estudios Avanzados' : 'Esperando la firma de ' . $f['nombre'] . $env;
+        return match ($f['rol']) {
+            'coordinacion' => 'En firma de la Coordinación de Estudios Avanzados',
+            'direccion_fi' => 'En firma de la Dirección de la Facultad de Ingeniería',
+            default => 'Esperando la firma de ' . $f['nombre'] . $env,
+        };
     }
 
     /** Fecha del examen previo: la programada o, si aún no, la propuesta. */

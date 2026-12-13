@@ -7,6 +7,47 @@ $pendientesPropias = array_filter($propias, static fn(array $f): bool => $f['est
 $hechasPropias = array_filter($propias, static fn(array $f): bool => $f['estado'] === 'firmada');
 ?>
 <div class="pos-pila">
+  <?php if ($dir || $pendientesDireccion): ?>
+  <section class="tarjeta">
+    <h2 style="margin-top:0">Por firmar como Dirección de la Facultad</h2>
+    <p class="texto-secundario">Oficios de invitación y constancias dirigidos a quien firma por la Coordinación de Estudios Avanzados cuando forma parte del sínodo o dirige la tesis: no se firma a sí misma, los firma la Dirección.</p>
+    <?php if (!$pendientesDireccion): ?>
+      <p class="texto-secundario">No hay documentos de posgrado esperando la firma de la Dirección.</p>
+    <?php else: ?>
+      <form method="post" action="<?= url('posgrado/firmas/coordinacion') ?>">
+        <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
+        <div class="tabla-contenedor">
+          <table class="tabla pos-tabla-firmas">
+            <thead><tr><?php if ($dir): ?><th><span class="sr-only">Elegir</span></th><?php endif; ?><th>Documento</th><th>Egresado(a)</th><th>Folio</th><th>PDF</th></tr></thead>
+            <tbody>
+            <?php foreach ($pendientesDireccion as $p): ?>
+              <tr>
+                <?php if ($dir): ?><td><input type="checkbox" name="ids[]" value="<?= (int) $p['id'] ?>" id="fd-<?= (int) $p['id'] ?>" aria-label="Elegir <?= e(Firmas::nombreDocumento((string) $p['documento'])) ?> de <?= e((string) $p['alumno_nombre']) ?>"></td><?php endif; ?>
+                <td><label for="fd-<?= (int) $p['id'] ?>" style="margin:0;font-weight:600"><?= e(Firmas::nombreDocumento((string) $p['documento'])) ?></label><br><small class="texto-secundario">Desde <?= e(fecha_corta((string) $p['creado_en'])) ?></small></td>
+                <td><?= e((string) $p['alumno_nombre']) ?></td>
+                <td><?= e((string) $p['folio']) ?></td>
+                <td><a class="btn btn-mini" href="<?= url('posgrado/firmas/' . (int) $p['id'] . '/pdf') ?>" target="_blank" rel="noopener">Ver PDF</a></td>
+              </tr>
+            <?php endforeach; ?>
+            </tbody>
+          </table>
+        </div>
+        <?php if ($dir): ?>
+          <label class="pos-check" style="margin:12px 0 10px"><input type="checkbox" name="leido" value="1" required> Revisé los documentos seleccionados</label>
+          <div><button class="btn btn-primario" type="submit">Firmar los seleccionados</button></div>
+        <?php endif; ?>
+      </form>
+    <?php endif; ?>
+    <?php if ($firmadasDireccion): ?>
+      <details class="pos-grupo"><summary>Firmados recientemente por la Dirección</summary>
+        <?php foreach ($firmadasDireccion as $f): ?>
+          <div class="pos-evento"><time><?= e(date('d/m/Y H:i', strtotime((string) $f['firmada_en']))) ?></time><?= e(Firmas::nombreDocumento((string) $f['documento'])) ?> · <?= e((string) $f['alumno_nombre']) ?> (<?= e((string) $f['folio']) ?>)</div>
+        <?php endforeach; ?>
+      </details>
+    <?php endif; ?>
+  </section>
+  <?php endif; ?>
+
   <?php if ($veCoordinacion): ?>
   <section class="tarjeta">
     <h2 style="margin-top:0">Por firmar como Coordinación de Estudios Avanzados</h2>
@@ -46,7 +87,7 @@ $hechasPropias = array_filter($propias, static fn(array $f): bool => $f['estado'
   </section>
   <?php endif; ?>
 
-  <?php if ($propias || !$veCoordinacion): ?>
+  <?php if ($propias || (!$veCoordinacion && !$dir)): ?>
   <section class="tarjeta">
     <h2 style="margin-top:0">Firmas pedidas a tu correo</h2>
     <?php if (!$pendientesPropias): ?><p class="texto-secundario">No tienes firmas pendientes de evaluación de grado.</p><?php endif; ?>

@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-13 00:07)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-13 14:51)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (80 fuentes, en orden).
+-- a partir de las migraciones (81 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4128,5 +4128,16 @@ PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE pos_documentos ADD COLUMN recordado_en DATETIME NULL AFTER revisado_en', 'DO 0')
           FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pos_documentos' AND COLUMN_NAME = 'recordado_en');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/096_posgrado_firma_direccion.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Posgrado (docs/TITULACION.md): cuando la persona que firma por la Coordinación de Estudios Avanzados forma parte del
+-- sínodo o de la dirección de tesis, su oficio de invitación y sus constancias los firma la Dirección de la Facultad
+-- (rol «direccion_fi»), como en los machotes de la Coordinación. Repetible: solo cambia la columna si aún no lo tiene.
+
+SET @s = (SELECT IF(COUNT(*) > 0, 'ALTER TABLE pos_firmas MODIFY COLUMN rol ENUM(''director'',''sinodal'',''coordinacion'',''egresado'',''direccion_fi'') NOT NULL', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pos_firmas' AND COLUMN_NAME = 'rol' AND COLUMN_TYPE NOT LIKE '%direccion_fi%');
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 

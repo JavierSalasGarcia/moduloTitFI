@@ -39,6 +39,26 @@ final class Autoridades
         return $f ? ['id' => (int) $f['id'], 'nombre' => (string) $f['nombre'], 'grado' => $f['grado'], 'genero' => $f['genero'], 'email' => strtolower((string) $f['email'])] : null;
     }
 
+    /** Titular vigente de cualquiera de esas dependencias (claves de `departamentos`). */
+    public static function titularDe(array $claves): ?array
+    {
+        return $claves ? self::deDepartamento(array_values($claves)) : null;
+    }
+
+    /**
+     * ¿Esa persona es quien ocupa hoy la Subdirección Académica? Por cuenta o por correo, nunca por nombre. Cuando el
+     * Subdirector forma parte del jurado, su oficio y su constancia no los firma él mismo sino la Dirección.
+     */
+    public static function esSubdirector(string $email, ?int $usuarioId = null): bool
+    {
+        $s = self::subdirector();
+        if (!$s) {
+            return false;
+        }
+        return ($usuarioId !== null && $usuarioId > 0 && $usuarioId === (int) $s['id'])
+            || (trim($email) !== '' && strtolower(trim($email)) === $s['email']);
+    }
+
     public static function director(): ?array
     {
         static $c = false;

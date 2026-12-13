@@ -294,6 +294,7 @@ final class Formatos
                 'nombre' => trim((string) ($m['nombre'] ?? '')), 'tipo' => (string) ($m['tipo'] ?? ''),
                 'etiqueta' => Catalogo::tipoMiembro((string) ($m['tipo'] ?? ''), (string) ($i['programa_siglas'] ?? '')),
                 'cargo' => $n < 5 ? 'Propietario' : 'Suplente', 'externo' => !empty($m['externo']),
+                'correo' => strtolower(trim((string) ($m['correo'] ?? ''))),
             ];
         }
         $definitivo = [];
@@ -326,6 +327,7 @@ final class Formatos
             'fecha_previo' => (string) ($i['fecha_previo'] ?? ''),
             'art53' => ($i['art53'] ?? '') === 'si',
             'director' => self::persona((string) ($i['director_grado'] ?? ''), (string) ($i['director_nombre'] ?? '')),
+            'director_correo' => strtolower(trim((string) ($i['director_correo'] ?? ''))),
             'codirector' => self::persona((string) ($i['codirector_grado'] ?? ''), (string) ($i['codirector_nombre'] ?? '')),
             'tutor' => self::persona((string) ($i['tutor_grado'] ?? ''), (string) ($i['tutor_nombre'] ?? '')),
             'egresado' => $f('el egresado', 'la egresada', 'el/la egresado/a'),
@@ -395,11 +397,57 @@ final class Formatos
         self::firma($pdf, $x['firmante'], $cargo ?? [$x['cargo']], $espacio, true, 'coordinacion');
     }
 
+    /** Quien firma por la Coordinación de Estudios Avanzados nunca firma lo dirigido a sí misma: lo firma la Dirección. */
+    private static function firmaDireccion(Hoja $pdf, float $espacio = 18.0): void
+    {
+        self::firma($pdf, self::nombreDirector(), [self::cargoDirector() . ' de la Facultad de Ingeniería'], $espacio, true, 'direccion_fi');
+    }
+
+    /**
+     * ¿El correo es de quien firma por la Coordinación (ajuste o titular)? Se compara por correo, nunca por nombre; sin
+     * correo no hay coincidencia.
+     */
+    public static function porDireccion(string $correo): bool
+    {
+        static $correos = null;
+        $correo = strtolower(trim($correo));
+        if ($correo === '') {
+            return false;
+        }
+        try {
+            $correos ??= \App\Modules\Posgrado\PosgradoAccess::correosCoordinacion();
+        } catch (\Throwable) {
+            $correos = [];
+        }
+        return in_array($correo, $correos, true);
+    }
+
+    /** «Dr. Nombre Apellidos» del Director o Directora vigente de la Facultad. */
+    public static function nombreDirector(): string
+    {
+        try {
+            $d = \App\Modules\Titulacion\Services\Autoridades::director();
+        } catch (\Throwable) {
+            $d = null;
+        }
+        return $d ? \App\Core\Persona::tratamiento($d) : 'Director de la Facultad de Ingeniería';
+    }
+
+    public static function cargoDirector(): string
+    {
+        try {
+            $d = \App\Modules\Titulacion\Services\Autoridades::director();
+        } catch (\Throwable) {
+            $d = null;
+        }
+        return \App\Core\Persona::f($d ?? [], 'Director', 'Directora');
+    }
+
     /** @param ?string $rol quien firma en línea sobre esta línea (se deja espacio para su sello y se anota su caja) */
     private static function firma(Hoja $pdf, string $nombre, array $cargo, float $espacio = 18.0, bool $lema = true, ?string $rol = null): void
     {
         if ($rol !== null) {
-            $espacio = max($espacio, $rol === 'coordinacion' ? self::ESPACIO_SELLO_COORDINACION : self::ESPACIO_SELLO);
+            $espacio = max($espacio, in_array($rol, ['coordinacion', 'direccion_fi'], true) ? self::ESPACIO_SELLO_COORDINACION : self::ESPACIO_SELLO);
         }
         $necesario = ($lema ? 22 : 6) + $espacio + 6 + 5 * count($cargo);
         if ($pdf->GetY() + $necesario > 279.4 - 30) {
@@ -887,7 +935,11 @@ final class Formatos
                 self::parrafo($pdf, 'El egresado le hará entrega de este oficio junto con la tesis o trabajo terminal de grado; le pedimos acusar de recibido en línea, desde el enlace personal que recibirá por correo electrónico.');
             }
             self::parrafo($pdf, 'Sin más por el momento, y esperando contar con su participación y disponibilidad para realizar trámites administrativos futuros que se deriven de este examen.');
-            self::firmaCoordinacion($pdf, $x, 18.0);
+            if (self::porDireccion((string) ($m['correo'] ?? ''))) {
+                self::firmaDireccion($pdf, 18.0);
+            } else {
+                self::firmaCoordinacion($pdf, $x, 18.0);
+            }
             self::ccp($pdf, ['c.c.p. Archivo.']);
         }
         return $pdf;
@@ -965,16 +1017,24 @@ final class Formatos
         ], [['«' . $x['titulo'] . '»', $x['nombre'], $x['periodo_inicio'], $x['programa'], self::fecha($x['fecha_examen'], true)]], 8.5);
     }
 
-    private static function constancia(Hoja $pdf, array $x, string $quien, string $actividad, string $periodo): void
+    /** @param bool $direccion la constancia es de quien firma por la Coordinación: la suscribe la Dirección de la Facultad */
+    private static function constancia(Hoja $pdf, array $x, string $quien, string $actividad, string $periodo, bool $direccion = false): void
     {
         $pdf->SetY(42);
         self::destinatario($pdf, ['A QUIEN CORRESPONDA'], 'P R E S E N T E');
-        self::parrafo($pdf, Configuracion::suscribe() . ', ' . $x['firmante'] . ', ' . Configuracion::cargoSinFi() . ' de la Facultad de Ingeniería de la Universidad Autónoma del Estado de México, hace CONSTAR que él/la '
+        $suscribe = $direccion
+            ? (self::cargoDirector() === 'Directora' ? 'La que suscribe' : 'El que suscribe') . ', ' . self::nombreDirector() . ', ' . self::cargoDirector()
+            : Configuracion::suscribe() . ', ' . $x['firmante'] . ', ' . Configuracion::cargoSinFi();
+        self::parrafo($pdf, $suscribe . ' de la Facultad de Ingeniería de la Universidad Autónoma del Estado de México, hace CONSTAR que él/la '
             . mb_strtoupper($quien) . ' cumplió con las actividades como ' . $actividad . ', ' . $periodo . '.', 10.5, 4);
         self::tablaConstancia($pdf, $x);
         $pdf->Ln(2);
         self::parrafo($pdf, 'Se extiende la presente CONSTANCIA ' . self::extiende($x['fecha_examen']) . '.', 10.5, 0);
-        self::firmaCoordinacion($pdf, $x, 16.0);
+        if ($direccion) {
+            self::firmaDireccion($pdf, 16.0);
+        } else {
+            self::firmaCoordinacion($pdf, $x, 16.0);
+        }
     }
 
     /** 4 · Constancias de revisores: una por integrante del sínodo definitivo. */
@@ -986,7 +1046,7 @@ final class Formatos
             if ($n > 0) {
                 $pdf->AddPage();
             }
-            self::constancia($pdf, $x, $m['nombre'], 'REVISOR/a de Tesis de Grado o Trabajo Terminal de Grado (encargado/a de revisar el proyecto)', $periodo);
+            self::constancia($pdf, $x, $m['nombre'], 'REVISOR/a de Tesis de Grado o Trabajo Terminal de Grado (encargado/a de revisar el proyecto)', $periodo, self::porDireccion((string) ($m['correo'] ?? '')));
         }
         return $pdf;
     }
@@ -1004,7 +1064,9 @@ final class Formatos
             if ($n++ > 0) {
                 $pdf->AddPage();
             }
-            self::constancia($pdf, $x, $x[$k], $rol . ' de Tesis de Grado o Trabajo Terminal de Grado (encargado/a de dirigir el trabajo; Art. 61 del Reglamento de Estudios Avanzados- UAEM) de la tesis', $periodo);
+            // Del director de tesis se conoce el correo; del codirector y del tutor, no (se firman por la Coordinación).
+            self::constancia($pdf, $x, $x[$k], $rol . ' de Tesis de Grado o Trabajo Terminal de Grado (encargado/a de dirigir el trabajo; Art. 61 del Reglamento de Estudios Avanzados- UAEM) de la tesis', $periodo,
+                $k === 'director' && self::porDireccion($x['director_correo']));
         }
         return $pdf;
     }

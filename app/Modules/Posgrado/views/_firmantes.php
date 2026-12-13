@@ -29,6 +29,8 @@ $fechaEx = (string) ($fechaExamen ?? '');
           <span class="pos-estado pos-e-ok"><?= in_array($f['documento'], ['acuse', 'acuse_previo'], true) && $f['rol'] === 'sinodal' ? 'Acusó de recibido' : 'Firmó' ?> <?= e(date('d/m/Y H:i', strtotime((string) $f['firmada_en']))) ?></span>
         <?php elseif ($f['rol'] === 'coordinacion'): ?>
           <span class="pos-estado pos-e-rev">En firma de la Coordinación</span>
+        <?php elseif ($f['rol'] === 'direccion_fi'): ?>
+          <span class="pos-estado pos-e-rev">En firma de la Dirección de la Facultad</span>
         <?php elseif ($porEnviar): ?>
           <span class="pos-estado pos-e-pend">Se enviará cuando firme la Coordinación</span>
         <?php else: ?>

@@ -175,20 +175,23 @@ final class Constancias
             return false;
         }
         $emisor = self::TIPOS[$tipo][2];
+        // La constancia del propio Subdirector (revisor, sinodal o asesor) la firma la Dirección.
+        $porDireccion = $emisor === 'subdirector' && Autoridades::esSubdirector($email, $uid !== null ? (int) $uid : null);
+        $firma = $porDireccion ? 'director' : $emisor;
         $doc = $previa && $previa['documento_id'] ? TitulacionRepository::documento((int) $previa['documento_id']) : null;
         $reuso = null;
         if ($doc) {
             $codigo = Database::valor('SELECT codigo FROM tit_verificaciones WHERE documento_id = ?', [(int) $doc['id']]);
             $reuso = ['codigo' => $codigo ?: null, 'oficio' => $codigo ? Database::valor('SELECT texto FROM tit_oficios WHERE verificacion = ?', [$codigo]) : null];
         }
-        [$bytes, $caja] = Oficios::constancia($tramite, $tipo, $p, $detalle, self::texto($tipo), $reuso);
+        [$bytes, $caja] = Oficios::constancia($tramite, $tipo, $p, $detalle, self::texto($tipo), $reuso, $porDireccion);
         if ($doc && !empty($doc['ruta'])) {
             // Corrección: mismo archivo, sin la firma anterior (el contenido cambió), y de vuelta a la cola de firmas.
             DocumentosGenerados::sobrescribir((string) $doc['ruta'], $bytes);
             self::anularFirma($doc);
             Database::ejecutar('UPDATE tit_constancias SET email = ?, usuario_id = COALESCE(?, usuario_id), profesor_id = COALESCE(?, profesor_id), nombre = ?, rol = ?, huella = ?, detalle = ? WHERE id = ?',
                 [$email, $uid, $pid, mb_substr((string) $p['nombre'], 0, 160), $rol, $huella, json_encode($detalle, JSON_UNESCAPED_UNICODE), (int) $previa['id']]);
-            SubdireccionFirma::solicitar($tramite, (int) $doc['id'], 'constancia', self::TIPOS[$tipo][0] . ' (corregida): ' . $p['nombre'], $caja, $emisor);
+            SubdireccionFirma::solicitar($tramite, (int) $doc['id'], 'constancia', self::TIPOS[$tipo][0] . ' (corregida): ' . $p['nombre'], $caja, $firma);
             return true;
         }
         $ruta = DocumentosGenerados::guardar($tramite, 'constancia_' . $tipo, $bytes);
@@ -198,7 +201,7 @@ final class Constancias
             'INSERT INTO tit_constancias (tramite_id, email, usuario_id, profesor_id, nombre, tipo, rol, emisor, vueltas, huella, detalle, documento_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [$tid, $email, $uid, $pid, mb_substr((string) $p['nombre'], 0, 160), $tipo, $rol, $emisor, mb_substr((string) ($detalle['vueltas'] ?? ''), 0, 40), $huella, json_encode($detalle, JSON_UNESCAPED_UNICODE), $docId]
         );
-        SubdireccionFirma::solicitar($tramite, $docId, 'constancia', self::TIPOS[$tipo][0] . ': ' . $p['nombre'], $caja, $emisor);
+        SubdireccionFirma::solicitar($tramite, $docId, 'constancia', self::TIPOS[$tipo][0] . ': ' . $p['nombre'], $caja, $firma);
         return true;
     }
 
