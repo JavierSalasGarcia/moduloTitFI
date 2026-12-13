@@ -107,6 +107,11 @@ licenciatura (nunca Computación, la de los videos de alumnos) y hace a la encar
 `profesor` también llena los datos de perfil que el sitio pide al profesorado. La acción `sesion` cierra antes la sesión
 que hubiera, para que un tramo prepare con una cuenta y grabe con otra.
 
+Quienes firman los formatos (Subdirección, Dirección, Jefatura) llevan nombres ficticios, salvo las autoridades que
+autorizaron aparecer con su nombre: esos van en `tools/tutoriales/autoridades.local.json` (no se versiona; formato
+`{"correo de prueba": {"nombre", "grado", "genero"}}`). `autoridad <correo de prueba> <clave>` prepara esa cuenta para
+grabar lo que ella hace; es la única acción que acepta un correo sin «ejemplo».
+
 Antes de gastar tiempo de voz, un video nuevo se ensaya en seco: ejecutar sus `antes` y `pasos` con `motor.Grabador` sin
 sintetizar (cada tramo por separado) muestra en segundos qué selector falla.
 

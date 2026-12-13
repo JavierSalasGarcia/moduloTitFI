@@ -1,0 +1,47 @@
+# Subdirección Académica: firmar los formatos y oficios de titulación que esperan su firma (llegan a «Por firmar»).
+# La cuenta es la de prueba de la Subdirección (preparar.php autoridad); el nombre que lleva sale de autoridades.local.json.
+titulo: Firmar los documentos de titulación
+antes:
+  - preparar: [autoridad, "{correo}", "{clave}"]
+  - preparar: [personal, "{alumno}", firmas_subdireccion]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: Todo documento que espera tu firma, de cualquier departamento, llega a «Por firmar», en Firmas de documentos.
+    hacer:
+      - ir: "firmas"
+  - decir: Los de titulación se agrupan en una sola fila. Presiona «Firmar».
+    hacer:
+      - resaltar: "main a[href*='/titulacion/firmas']"
+      - esperar: 1
+      - clic: "main a[href*='/titulacion/firmas']"
+      - cargar: ""
+  - decir: Ves cada documento pendiente, de qué pasante es y cuándo se solicitó. Aquí son los oficios de citación de los cinco sinodales de un examen.
+    hacer:
+      - resaltar: "form[action$='/titulacion/firmas/firmar'] table"
+      - esperar: 1.5
+  - decir: Con «Ver» abres cualquiera para revisarlo antes de firmar.
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "form[action$='/titulacion/firmas/firmar'] a:has-text('Ver') >> nth=0"
+      - esperar: 1
+  - decir: Si lo necesitas, registra a un asistente que firme en tu nombre, o programa el piloto automático para un periodo y los formatos que elijas. Cada sello lo indica.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "form[action$='/titulacion/firmas/asistentes']"
+      - resaltar: "form[action$='/titulacion/firmas/asistentes']"
+      - resaltar: "form[action$='/titulacion/firmas/piloto']"
+      - esperar: 2
+  - decir: Marca los que quieras firmar y presiona «Firmar seleccionados», o fírmalos todos de una vez.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "form[action$='/titulacion/firmas/firmar']"
+      - marcar: "form[action$='/titulacion/firmas/firmar'] input[name='ids[]'] >> nth=0"
+      - marcar: "form[action$='/titulacion/firmas/firmar'] input[name='ids[]'] >> nth=1"
+      - esperar: 0.6
+      - clic: "form[action$='/titulacion/firmas/firmar'] button:has-text('Firmar todos los pendientes')"
+      - cargar: ""
+  - decir: Cada documento lleva tu sello electrónico con tu nombre, tu cargo, el folio y su huella, y sigue su camino. A cada sinodal le llega su oficio para firmarlo de recibido.
+    hacer:
+      - resaltar: ".flash"
+      - esperar: 1.5

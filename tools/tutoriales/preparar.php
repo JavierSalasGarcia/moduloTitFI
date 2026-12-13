@@ -30,7 +30,9 @@ if (!in_array($db, ['plataforma_fi', 'fi_ux_test_20260909', 'titulacion'], true)
     exit(1);
 }
 [$accion, $correo] = [$argv[1] ?? '', strtolower(trim($argv[2] ?? ''))];
-if (!str_contains($correo, 'ejemplo') || !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+// Las cuentas de prueba de quienes firman (Subdirección, Dirección, Jefatura) solo admiten la acción «autoridad».
+$esAutoridad = $accion === 'autoridad' && isset(nombresAutoridades()[$correo]) && str_starts_with($correo, 'prueba.');
+if ((!str_contains($correo, 'ejemplo') && !$esAutoridad) || !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
     fwrite(STDERR, "Solo cuentas ficticias con «ejemplo» en el correo.\n");
     exit(1);
 }
@@ -94,6 +96,16 @@ $r = AccessControl::internal(function () use ($accion, $correo, $argv): array {
                     Database::ejecutar("INSERT INTO programa_profesores (programa_id, usuario_id, tipo_vinculo, fecha_inicio, activo) VALUES (?, ?, 'docente', '2026-01-01', 1)", [$prog, $id]);
                 }
             }
+            return ['usuario_id' => $id];
+
+        case 'autoridad':
+            // autoridad <prueba.…@uaemex.mx> <clave>: la cuenta de prueba de quien firma (Subdirección, Dirección o Jefatura),
+            // con su nombre de los videos y contraseña, para grabar lo que ella hace.
+            $p = nombresAutoridades()[$correo];
+            Database::ejecutar('UPDATE usuarios SET nombre = ?, grado = ?, genero = ?, password_hash = ?, permite_contrasena = 1, logins_contrasena_restantes = 20, totp_secret = NULL WHERE id = ?',
+                [$p['nombre'], $p['grado'], $p['genero'], password_hash((string) ($argv[3] ?? ''), PASSWORD_DEFAULT), $id]);
+            Database::ejecutar('DELETE FROM usuarios_biometria WHERE usuario_id = ?', [$id]);
+            Database::ejecutar('REPLACE INTO cuenta_verificacion (usuario_id, creado_en, verificado_en) VALUES (?, NOW(), NOW())', [$id]);
             return ['usuario_id' => $id];
 
         case 'comite':
@@ -210,6 +222,28 @@ function protocoloEjemplo(): array
     ], $GLOBALS['tutorial_protocolo'] ?? []);
 }
 
+/**
+ * Quienes firman los formatos: nombres ficticios verosímiles (los de tools/manual_titulacion/semilla_manuales.php), salvo
+ * las autoridades que autorizaron usar su nombre en los videos. Esos nombres van en tools/tutoriales/autoridades.local.json
+ * ({"correo de prueba": {"nombre", "grado", "genero"}}), que no se versiona: el repositorio es público.
+ */
+function nombresAutoridades(): array
+{
+    $n = [
+        'prueba.subdirector.academico@uaemex.mx' => ['nombre' => 'Dr. Ernesto Villaseñor Díaz', 'grado' => 'Dr.', 'genero' => 'masculino'],
+        'prueba.director@uaemex.mx' => ['nombre' => 'Dra. Verónica Salgado Ibarra', 'grado' => 'Dra.', 'genero' => 'femenino'],
+        'prueba.jefatura.titulacion@uaemex.mx' => ['nombre' => 'Mtra. Rosa Elena Galindo Vera', 'grado' => 'Mtra.', 'genero' => 'femenino'],
+        'prueba.encargada.comision@uaemex.mx' => ['nombre' => 'Dra. Marta Robles Cano', 'grado' => 'Dra.', 'genero' => 'femenino'],
+    ];
+    $archivo = __DIR__ . '/autoridades.local.json';
+    foreach ((is_file($archivo) ? json_decode((string) file_get_contents($archivo), true) : null) ?: [] as $c => $p) {
+        if (isset($n[$c]) && is_array($p) && !empty($p['nombre'])) {
+            $n[$c] = array_intersect_key($p, $n[$c]) + $n[$c];
+        }
+    }
+    return $n;
+}
+
 // ------------------------------------------------------------------------------- videos del personal
 
 /** Datos de asesoría que el protocolo del alumno de los videos del personal lleva en lugar de los de los videos de alumnos. */
@@ -311,7 +345,7 @@ function escenaPersonal(int $alumnoId, string $correo, string $escena, string $o
         return $r;
     }
 
-    if (in_array($escena, ['sinodo_previo', 'sinodo_definitivo', 'oficio_sinodal'], true)) {
+    if (in_array($escena, ['sinodo_previo', 'sinodo_definitivo', 'oficio_sinodal', 'firmas_subdireccion'], true)) {
         $tipo = $escena === 'sinodo_definitivo' ? 'definitivo' : 'previo';
         $etapa = $tipo === 'definitivo' ? 'fecha' : 'revision';
         $r = $conTitulo(tramiteEnEtapa($alumnoId, $correo, 'tesis', $etapa, 'enviados', null, $titulo));
@@ -326,11 +360,14 @@ function escenaPersonal(int $alumnoId, string $correo, string $escena, string $o
         $fecha = (new DateTimeImmutable($tipo === 'definitivo' ? '+63 days' : '+49 days'))->modify('next tuesday')->format('Y-m-d');
         $J::solicitar($t, $etapa, $tipo, ['fecha' => $fecha, 'hora' => '12:00', 'lugar' => 'Sala de exámenes profesionales, edificio A', 'propuesta' => $sinodo], $alumnoId);
         $r['asignacion'] = (int) Database::valor("SELECT id FROM tit_asignaciones_jurado WHERE tramite_id = ? AND estado = 'solicitada' ORDER BY id DESC LIMIT 1", [$r['tramite']]);
-        if ($escena !== 'oficio_sinodal') {
+        if (!in_array($escena, ['oficio_sinodal', 'firmas_subdireccion'], true)) {
             return $r;
         }
         $a = Database::una('SELECT * FROM tit_asignaciones_jurado WHERE id = ?', [$r['asignacion']]);
         $J::firmarAsignacion($a, $usuario((string) $a['coord_email']), $sinodo);
+        if ($escena === 'firmas_subdireccion') {
+            return $r;   // los oficios de los cinco sinodales esperan la firma de la Subdirección
+        }
         $sub = (int) (Database::valor("SELECT id FROM usuarios WHERE email = 'prueba.subdirector.academico@uaemex.mx'") ?: $alumnoId);
         foreach (Database::todas("SELECT * FROM tit_firmas_subdireccion WHERE tramite_id = ? AND estado = 'pendiente' AND formato = 'oficio_sinodal'", [$r['tramite']]) as $f) {
             \App\Modules\Titulacion\Services\SubdireccionFirma::firmar((int) $f['id'], 'personal', $sub);
@@ -438,10 +475,8 @@ function tramiteEnEtapa(int $alumnoId, string $correo, string $modalidad, string
     }
     $mismo = (int) Database::valor('SELECT id FROM tit_tramites WHERE alumno_id = ? AND modalidad = ? ORDER BY id DESC LIMIT 1', [$alumnoId, $modalidad]);
     borrarTramites($alumnoId, $mismo ?: null);
-    // Quienes firman los formatos llevan nombres ficticios verosímiles (los mismos de tools/manual_titulacion/semilla_manuales.php).
-    foreach (['prueba.subdirector.academico@uaemex.mx' => 'Dr. Ernesto Villaseñor Díaz', 'prueba.director@uaemex.mx' => 'Dra. Verónica Salgado Ibarra',
-        'prueba.jefatura.titulacion@uaemex.mx' => 'Mtra. Rosa Elena Galindo Vera', 'prueba.encargada.comision@uaemex.mx' => 'Dra. Marta Robles Cano'] as $c => $n) {
-        Database::ejecutar('UPDATE usuarios SET nombre = ? WHERE email = ?', [$n, $c]);
+    foreach (nombresAutoridades() as $c => $p) {
+        Database::ejecutar('UPDATE usuarios SET nombre = ?, grado = ?, genero = ? WHERE email = ?', [$p['nombre'], $p['grado'], $p['genero'], $c]);
     }
     $u = Database::una('SELECT u.nombre, p.siglas FROM usuarios u LEFT JOIN programas p ON p.id = u.programa_id WHERE u.id = ?', [$alumnoId]);
     $nombre = (string) $u['nombre'];

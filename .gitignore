@@ -77,3 +77,6 @@ node_modules/
 
 # Tutoriales en video generados (tools/tutoriales); se suben a YouTube, no al repositorio.
 /tutoriales_youtube/
+
+# Nombres reales de autoridades que autorizaron aparecer en los tutoriales: solo locales.
+/tools/tutoriales/autoridades.local.json

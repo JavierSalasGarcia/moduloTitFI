@@ -86,6 +86,8 @@ alumnos, para poder generarse sin cruzarse con ellos:
   jurado (`coordinador.3`)
 - profesor/titulacion: 🔧 01 revisar un protocolo en doble ciego (`revisor.1`) · 🔧 02 firmar como asesor
   (`firmante.firmar`) · 🔧 03 tu oficio de sinodal (`sinodal.oficio`)
+- subdireccion/titulacion: 🔧 01 firmar los documentos de titulación en «Por firmar» (`autoridad.firmas`), con el
+  nombre real del Subdirector Académico, que autorizó usarlo (va en `autoridades.local.json`, no versionado)
 - profesor (otros): ⬜ mis asesorados y pendientes
 - autoridades (Jefatura de Evaluación Profesional y Subdirección): ⬜ firmar los oficios de titulación en «Por firmar»
   (`autoridad.firmas`)
