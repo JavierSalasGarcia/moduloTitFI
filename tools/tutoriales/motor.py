@@ -1,0 +1,498 @@
+"""Motor de los tutoriales en video de Traza FI (docs/TUTORIALES_VIDEO.md).
+
+Un video es una lista de pasos. Cada paso tiene una frase de narración y las acciones que se ven en pantalla. Primero se
+sintetiza la voz de cada frase (Piper). Luego el navegador hace las acciones y se queda en el paso hasta que termina su
+audio, así voz e imagen coinciden sin editar. Por último ffmpeg une las imágenes, la voz, la portada y el cierre, y se
+escriben los subtítulos (.srt) y el texto para YouTube.
+
+SOLO contra una base local con personas ficticias. Variables de entorno (sin rutas personales en el código):
+  TUTORIALES_BASE    URL del sitio local                        (por omisión http://127.0.0.1:8090/)
+  TUTORIALES_VOZ     modelo .onnx de Piper                      (por omisión ../trazafi-tutoriales-voces/es_MX-claude-high.onnx)
+  TUTORIALES_SALIDA  carpeta de los videos para YouTube         (por omisión tutoriales_youtube/, no se versiona)
+  TUTORIALES_PHP     php con pdo_mysql                          (por omisión C:/xampp/php/php.exe si existe; si no, php)
+"""
+import base64
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import time
+import wave
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+AQUI = os.path.dirname(os.path.abspath(__file__))
+BASE = os.environ.get('TUTORIALES_BASE', 'http://127.0.0.1:8090/').rstrip('/') + '/'
+VOZ = os.environ.get('TUTORIALES_VOZ', os.path.join(os.path.dirname(RAIZ), 'trazafi-tutoriales-voces', 'es_MX-claude-high.onnx'))
+SALIDA = os.environ.get('TUTORIALES_SALIDA', os.path.join(RAIZ, 'tutoriales_youtube'))
+TRABAJO = os.path.join(SALIDA, '_trabajo')
+PHP = os.environ.get('TUTORIALES_PHP', 'C:/xampp/php/php.exe' if os.path.exists('C:/xampp/php/php.exe') else 'php')
+FFMPEG = shutil.which('ffmpeg') or 'ffmpeg'
+
+ANCHO, ALTO, ESCALA = 1280, 720, 1.5          # 1920 × 1080 en el video
+FPS = 30
+VERDE, VERDE_CLARO, ORO = (44, 82, 52), (238, 244, 239), (156, 132, 18)
+FUENTE = os.path.join(RAIZ, 'lib', 'fpdf', 'font', 'unifont', 'DMSans-{}.ttf')
+PAUSA = 0.45                                   # silencio entre frases (s)
+
+# Cómo debe leer la voz algunas palabras; el subtítulo conserva la escritura original.
+PRONUNCIACION = [
+    (r'\bTraza FI\b', 'Traza efe í'),
+    (r'\bUAEMéx\b|\bUAEMEX\b|\bUAEM\b', 'uaem'),
+    (r'\b2FA\b', 'verificación en dos pasos'),
+    (r'\bPDF\b', 'pe de efe'),
+    (r'\bFI\b', 'efe í'),
+    (r'@', ' arroba '),
+    (r'\bVo\. ?Bo\.', 'visto bueno'),
+]
+
+
+def para_voz(texto):
+    for patron, voz in PRONUNCIACION:
+        texto = re.sub(patron, voz, texto)
+    return texto
+
+
+# ----------------------------------------------------------------------------------------------------- voz
+
+class Voz:
+    def __init__(self):
+        if not os.path.exists(VOZ):
+            raise SystemExit('No encuentro la voz de Piper en ' + VOZ + ' (ver docs/TUTORIALES_VIDEO.md).')
+        import warnings
+        warnings.filterwarnings('ignore', category=DeprecationWarning)
+        from piper import PiperVoice
+        from piper.config import SynthesisConfig
+        self.voz = PiperVoice.load(VOZ)
+        self.cfg = SynthesisConfig(length_scale=1.06)
+        self.cache = os.path.join(TRABAJO, 'voz')
+        os.makedirs(self.cache, exist_ok=True)
+
+    def frase(self, texto):
+        """WAV de la frase (en caché por su texto) y su duración en segundos."""
+        clave = hashlib.sha256((os.path.basename(VOZ) + '|' + texto).encode()).hexdigest()[:16]
+        ruta = os.path.join(self.cache, clave + '.wav')
+        if not os.path.exists(ruta):
+            with wave.open(ruta + '.tmp', 'wb') as w:
+                self.voz.synthesize_wav(para_voz(texto), w, syn_config=self.cfg)
+            os.replace(ruta + '.tmp', ruta)
+        with wave.open(ruta) as w:
+            return ruta, w.getnframes() / w.getframerate()
+
+
+# ------------------------------------------------------------------------------------------------ preparar
+
+def preparar(*args):
+    """Ajusta la base local para el video (tools/tutoriales/preparar.php). Devuelve su JSON."""
+    r = subprocess.run([PHP, os.path.join(AQUI, 'preparar.php'), *map(str, args)], capture_output=True, text=True, encoding='utf-8', cwd=RAIZ)
+    if r.returncode != 0:
+        raise RuntimeError('preparar.php ' + ' '.join(map(str, args)) + ': ' + (r.stdout + r.stderr).strip())
+    try:
+        return json.loads(r.stdout.strip().splitlines()[-1]) if r.stdout.strip() else {}
+    except (ValueError, IndexError):
+        return {}
+
+
+# --------------------------------------------------------------------------------------------- grabación
+
+CURSOR_JS = r"""
+(() => { const instalar = () => {
+  if (window.__cursorTutorial) return;
+  window.__cursorTutorial = true;
+  const css = document.createElement('style');
+  css.textContent = `
+    #tut-cursor{position:fixed;left:0;top:0;width:22px;height:22px;z-index:2147483647;pointer-events:none;
+      transform:translate(-3px,-2px);transition:none}
+    #tut-cursor svg{width:22px;height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+    .tut-onda{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;z-index:2147483646;
+      pointer-events:none;border:3px solid #9C8412;animation:tutOnda .55s ease-out forwards}
+    @keyframes tutOnda{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+    .tut-resalte{outline:4px solid #E0A800!important;outline-offset:4px!important;border-radius:6px;
+      box-shadow:0 0 0 9999px rgba(0,0,0,.18)!important;position:relative;z-index:5}
+    .seguridad-resumen{display:none!important}
+    *{caret-color:transparent}`;
+  document.documentElement.appendChild(css);
+  const c = document.createElement('div');
+  c.id = 'tut-cursor';
+  c.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 2l7 19 2.6-7.4L20 11z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  const pos = JSON.parse(sessionStorage.getItem('tutCursor') || '[640,360]');
+  c.style.left = pos[0] + 'px'; c.style.top = pos[1] + 'px';
+  document.documentElement.appendChild(c);
+  document.addEventListener('mousemove', e => { c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px';
+    sessionStorage.setItem('tutCursor', JSON.stringify([e.clientX, e.clientY])); }, true);
+  document.addEventListener('mousedown', e => { const o = document.createElement('div'); o.className = 'tut-onda';
+    o.style.left = e.clientX + 'px'; o.style.top = e.clientY + 'px'; document.documentElement.appendChild(o);
+    setTimeout(() => o.remove(), 600); }, true);
+    // La copia local no envía correos: su aviso de «no pudimos confirmar el envío» no es parte del procedimiento real.
+    document.querySelectorAll('.flash').forEach(f => { if (/no pudimos confirmar el envío/i.test(f.textContent)) f.remove(); });
+  };
+  if (document.body) instalar(); else document.addEventListener('DOMContentLoaded', instalar, {once: true});
+})();
+"""
+
+
+class Grabador:
+    """Navegador con grabación por CDP (Page.startScreencast): cuadros JPEG de alta calidad con su marca de tiempo."""
+
+    def __init__(self, pw, carpeta):
+        self.carpeta = carpeta
+        shutil.rmtree(carpeta, ignore_errors=True)
+        os.makedirs(carpeta)
+        self.nav = None
+        for canal in [os.environ.get('TUTORIALES_CANAL'), None, 'chrome', 'msedge']:   # Playwright, Chrome o Edge instalados
+            try:
+                self.nav = pw.chromium.launch(channel=canal) if canal else pw.chromium.launch()
+                break
+            except Exception:
+                continue
+        if self.nav is None:
+            raise RuntimeError('No hay navegador para Playwright: instala Chrome o Edge, o ejecuta «playwright install chromium».')
+        self.ctx = self.nav.new_context(viewport={'width': ANCHO, 'height': ALTO}, device_scale_factor=ESCALA, locale='es-MX',
+                                        timezone_id='America/Mexico_City', accept_downloads=True)
+        self.ctx.add_init_script(CURSOR_JS)
+        self.pg = self.ctx.new_page()
+        self.pg.set_default_timeout(20000)
+        self.pg.on('dialog', lambda d: d.accept())
+        self.cuadros = []          # (tiempo, archivo)
+        self.grabando = False
+        self.cdp = None
+        self.x, self.y = ANCHO / 2, ALTO / 2
+
+    # -- grabación
+    def _cuadro(self, ev):
+        try:
+            self.cdp.send('Page.screencastFrameAck', {'sessionId': ev['sessionId']})
+        except Exception:
+            pass
+        if not self.grabando:
+            return
+        n = len(self.cuadros)
+        ruta = os.path.join(self.carpeta, '%06d.jpg' % n)
+        with open(ruta, 'wb') as f:
+            f.write(base64.b64decode(ev['data']))
+        self.cuadros.append((time.monotonic(), ruta))
+
+    def iniciar(self):
+        self.cdp = self.ctx.new_cdp_session(self.pg)
+        self.cdp.on('Page.screencastFrame', self._cuadro)
+        self.grabando = True
+        self.cdp.send('Page.startScreencast', {'format': 'jpeg', 'quality': 92, 'maxWidth': int(ANCHO * ESCALA),
+                                               'maxHeight': int(ALTO * ESCALA), 'everyNthFrame': 1})
+        self.t0 = time.monotonic()
+        self.refrescar()
+
+    def detener(self):
+        self.refrescar()
+        self.pausa(0.3)
+        self.grabando = False
+        try:
+            self.cdp.send('Page.stopScreencast')
+        except Exception:
+            pass
+        return time.monotonic() - self.t0
+
+    def ahora(self):
+        return time.monotonic() - self.t0
+
+    def pausa(self, s):
+        """Espera dejando que lleguen cuadros (el screencast solo manda cuadros cuando algo cambia)."""
+        fin = time.monotonic() + s
+        while time.monotonic() < fin:
+            self.pg.wait_for_timeout(min(120, max(1, int((fin - time.monotonic()) * 1000))))
+
+    def refrescar(self):
+        """Fuerza un cuadro nuevo aunque la página no cambie (mueve el cursor un píxel)."""
+        self.pg.mouse.move(self.x + 0.5, self.y)
+        self.pg.mouse.move(self.x, self.y)
+
+    # -- acciones visibles
+    def _centro(self, sel):
+        loc = self.pg.locator(sel).first
+        loc.wait_for(state='visible')
+        loc.scroll_into_view_if_needed()
+        self.pausa(0.15)
+        b = loc.bounding_box()
+        return loc, b['x'] + b['width'] / 2, b['y'] + min(b['height'] / 2, 22)
+
+    def mover(self, x, y, dur=0.55):
+        pasos = max(8, int(dur * FPS))
+        x0, y0 = self.x, self.y
+        for i in range(1, pasos + 1):
+            t = i / pasos
+            t = t * t * (3 - 2 * t)                         # aceleración suave
+            self.pg.mouse.move(x0 + (x - x0) * t, y0 + (y - y0) * t)
+            self.pg.wait_for_timeout(int(dur * 1000 / pasos))
+        self.x, self.y = x, y
+
+    def clic(self, sel):
+        loc, x, y = self._centro(sel)
+        self.mover(x, y)
+        self.pausa(0.15)
+        self.pg.mouse.down()
+        self.pg.mouse.up()
+        self.pausa(0.35)
+
+    def escribir(self, sel, texto, rapido=False):
+        self.clic(sel)
+        self.pg.locator(sel).first.fill('')
+        self.pg.locator(sel).first.press_sequentially(texto, delay=25 if rapido else 55)
+        self.pausa(0.25)
+
+    def elegir(self, sel, valor):
+        loc, x, y = self._centro(sel)
+        self.mover(x, y)
+        self.pausa(0.2)
+        try:
+            loc.select_option(label=valor)
+        except Exception:
+            loc.select_option(valor)
+        self.pausa(0.4)
+
+    def marcar(self, sel):
+        loc, x, y = self._centro(sel)
+        self.mover(x, y)
+        loc.check()
+        self.pausa(0.35)
+
+    def resaltar(self, sel):
+        loc, x, y = self._centro(sel)
+        loc.evaluate("e => e.classList.add('tut-resalte')")
+        self.mover(x, y, 0.4)
+
+    def quitar_resaltes(self):
+        self.pg.evaluate("() => document.querySelectorAll('.tut-resalte').forEach(e => e.classList.remove('tut-resalte'))")
+
+    def ir(self, ruta):
+        self.pg.goto(BASE + ruta.lstrip('/'))
+        self.pg.wait_for_load_state('networkidle')
+        self.pausa(0.3)
+
+    def desplazar(self, sel):
+        self.pg.locator(sel).first.evaluate("e => e.scrollIntoView({behavior: 'smooth', block: 'center'})")
+        self.pausa(0.8)
+
+    def cerrar(self):
+        self.nav.close()
+
+
+# ----------------------------------------------------------------------------------------------- montaje
+
+def _fuente(peso, tam):
+    from PIL import ImageFont
+    return ImageFont.truetype(FUENTE.format(peso), tam)
+
+
+def _ajustar(draw, texto, fuente, ancho):
+    lineas, actual = [], ''
+    for palabra in texto.split():
+        prueba = (actual + ' ' + palabra).strip()
+        if draw.textlength(prueba, font=fuente) > ancho and actual:
+            lineas.append(actual)
+            actual = palabra
+        else:
+            actual = prueba
+    return lineas + ([actual] if actual else [])
+
+
+def tarjeta(ruta, titulo, subtitulo, serie, cierre=False):
+    """Portada o cierre con la identidad gráfica (verde institucional, oro y DM Sans)."""
+    from PIL import Image, ImageDraw
+    W, H = int(ANCHO * ESCALA), int(ALTO * ESCALA)
+    im = Image.new('RGB', (W, H), VERDE)
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, H - 18, W, H], fill=ORO)
+    logo = os.path.join(RAIZ, 'public', 'assets', 'img', 'icono-512.png')
+    if os.path.exists(logo):
+        lg = Image.open(logo).convert('RGBA').resize((150, 150))
+        im.paste(lg, (140, 140), lg)
+    d.text((320, 165), 'Traza FI', font=_fuente('Bold', 64), fill='white')
+    d.text((320, 245), 'Facultad de Ingeniería · UAEMéx', font=_fuente('Regular', 34), fill=(220, 232, 222))
+    y = 470
+    d.text((140, y - 70), serie.upper(), font=_fuente('Bold', 30), fill=(232, 208, 110))
+    for linea in _ajustar(d, titulo, _fuente('Bold', 76), W - 280):
+        d.text((140, y), linea, font=_fuente('Bold', 76), fill='white')
+        y += 92
+    if subtitulo:
+        for linea in _ajustar(d, subtitulo, _fuente('Regular', 38), W - 280):
+            d.text((140, y + 24), linea, font=_fuente('Regular', 38), fill=(220, 232, 222))
+            y += 50
+    if cierre:
+        d.text((140, H - 120), 'Manuales y más tutoriales: fingenieria.mx', font=_fuente('Regular', 32), fill=(220, 232, 222))
+    im.save(ruta, 'JPEG', quality=95)
+
+
+def _srt_tiempo(s):
+    ms = int(round(s * 1000))
+    return '%02d:%02d:%02d,%03d' % (ms // 3600000, ms // 60000 % 60, ms // 1000 % 60, ms % 1000)
+
+
+def _subtitulos(texto):
+    """Parte una frase larga en trozos de hasta ~84 caracteres (dos renglones de subtítulo)."""
+    partes, actual = [], ''
+    for trozo in re.split(r'(?<=[,.;:])\s+', texto):
+        if len(actual) + len(trozo) + 1 <= 84:
+            actual = (actual + ' ' + trozo).strip()
+        else:
+            if actual:
+                partes.append(actual)
+            actual = trozo
+    return partes + ([actual] if actual else [])
+
+
+def montar(nombre, cuadros, frases, duracion, portada, cierre, t_portada, t_cierre):
+    """Une portada + pantalla + cierre (video) con la voz colocada en su tiempo; escribe el .srt."""
+    lista = os.path.join(TRABAJO, os.path.basename(nombre) + '_cuadros.txt')
+    with open(lista, 'w', encoding='utf-8') as f:
+        for i, (t, ruta) in enumerate(cuadros):
+            fin = cuadros[i + 1][0] if i + 1 < len(cuadros) else duracion
+            f.write("file '%s'\nduration %.3f\n" % (ruta.replace('\\', '/'), max(0.001, fin - t)))
+        f.write("file '%s'\n" % cuadros[-1][1].replace('\\', '/'))
+    # Pista de voz: cada frase en su segundo exacto.
+    total = t_portada + duracion + t_cierre
+    tasa = None
+    muestras = bytearray()
+    for inicio, ruta, _texto in frases:
+        with wave.open(ruta) as w:
+            tasa = tasa or w.getframerate()
+            datos = w.readframes(w.getnframes())
+        pos = int(inicio * tasa) * 2
+        if len(muestras) < pos:
+            muestras.extend(b'\0' * (pos - len(muestras)))
+        muestras[pos:pos + len(datos)] = datos
+    tasa = tasa or 22050
+    fin = int(total * tasa) * 2
+    muestras.extend(b'\0' * max(0, fin - len(muestras)))
+    voz = os.path.join(TRABAJO, os.path.basename(nombre) + '_voz.wav')
+    with wave.open(voz, 'wb') as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(tasa)
+        w.writeframes(bytes(muestras[:fin]))
+    salida = os.path.join(SALIDA, nombre + '.mp4')
+    os.makedirs(os.path.dirname(salida), exist_ok=True)
+    # Portada, pantalla y cierre como tres tramos que se normalizan por separado (sus JPEG no tienen el mismo formato).
+    norma = 'scale=%d:%d:flags=lanczos,setsar=1,fps=%d,format=yuv420p' % (int(ANCHO * ESCALA), int(ALTO * ESCALA), FPS)
+    filtro = ('[0:v]%s,trim=duration=%.3f[a];[1:v]%s,trim=duration=%.3f,setpts=PTS-STARTPTS[b];[2:v]%s,trim=duration=%.3f[c];'
+              '[a][b][c]concat=n=3:v=1:a=0[v]') % (norma, t_portada, norma, duracion, norma, t_cierre)
+    cmd = [FFMPEG, '-y', '-loglevel', 'error', '-loop', '1', '-t', '%.3f' % t_portada, '-i', portada,
+           '-f', 'concat', '-safe', '0', '-i', lista, '-loop', '1', '-t', '%.3f' % t_cierre, '-i', cierre, '-i', voz,
+           '-filter_complex', filtro, '-map', '[v]', '-map', '3:a',
+           '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000',
+           '-movflags', '+faststart', '-shortest', salida]
+    subprocess.run(cmd, check=True)
+    # Subtítulos (YouTube los acepta tal cual).
+    n = 0
+    with open(os.path.join(SALIDA, nombre + '.srt'), 'w', encoding='utf-8') as f:
+        for inicio, ruta, texto in frases:
+            with wave.open(ruta) as w:
+                dur = w.getnframes() / w.getframerate()
+            partes = _subtitulos(texto)
+            letras = sum(len(p) for p in partes) or 1
+            t = inicio
+            for p in partes:
+                d = dur * len(p) / letras
+                n += 1
+                f.write('%d\n%s --> %s\n%s\n\n' % (n, _srt_tiempo(t), _srt_tiempo(t + d), p))
+                t += d
+    return salida
+
+
+# ------------------------------------------------------------------------------------------------- guion
+
+ACCIONES = {
+    'ir': lambda g, v: g.ir(v),
+    'clic': lambda g, v: g.clic(v),
+    'escribir': lambda g, v: g.escribir(v[0], v[1]),
+    'elegir': lambda g, v: g.elegir(v[0], v[1]),
+    'marcar': lambda g, v: g.marcar(v),
+    'resaltar': lambda g, v: g.resaltar(v),
+    'quitar_resaltes': lambda g, v: g.quitar_resaltes(),
+    'desplazar': lambda g, v: g.desplazar(v),
+    'esperar': lambda g, v: g.pausa(float(v)),
+    'esperar_a': lambda g, v: (g.pg.locator(v).first.wait_for(state='visible'), g.pausa(0.3)),
+    'cargar': lambda g, v: (g.pg.wait_for_load_state('networkidle'), g.pausa(0.3)),
+}
+
+
+def ejecutar(g, acciones, contexto):
+    for accion in acciones:
+        (clave, valor), = accion.items()
+        if isinstance(valor, str):
+            valor = valor.format(**contexto)
+        elif isinstance(valor, list):
+            valor = [x.format(**contexto) if isinstance(x, str) else x for x in valor]
+        if clave == 'preparar':
+            contexto.update(preparar(*valor) or {})
+        elif clave == 'leer':
+            contexto[valor[1]] = g.pg.locator(valor[0]).first.inner_text().strip().replace(' ', '')
+        elif clave == 'codigo_totp':
+            import pyotp
+            contexto['totp'] = pyotp.TOTP(contexto[valor]).now()
+        else:
+            ACCIONES[clave](g, valor)
+
+
+def generar(ruta_guion, solo_voz=False):
+    """Genera el video de un guion YAML. Devuelve la ruta del .mp4."""
+    import yaml
+    from playwright.sync_api import sync_playwright
+    guion = yaml.safe_load(open(ruta_guion, encoding='utf-8'))
+    nombre = guion['serie_carpeta'] + '/' + guion['id']
+    voz = Voz()
+    pasos = guion['pasos']
+    audios = [voz.frase(p['decir']) if p.get('decir') else (None, 0.0) for p in pasos]
+    intro = guion.get('intro') or ('En este video aprenderás a ' + guion['titulo'][0].lower() + guion['titulo'][1:] + '.')
+    a_intro = voz.frase(intro)
+    a_cierre = voz.frase(guion.get('cierre') or 'Listo. Si tienes dudas, consulta el manual en Traza FI o escribe a la Subdirección Académica.')
+    if solo_voz:
+        return None
+    os.makedirs(os.path.join(SALIDA, guion['serie_carpeta']), exist_ok=True)
+    portada = os.path.join(TRABAJO, guion['id'] + '_portada.jpg')
+    cierre = os.path.join(TRABAJO, guion['id'] + '_cierre.jpg')
+    tarjeta(portada, guion['titulo'], guion.get('subtitulo', ''), guion['serie'])
+    tarjeta(cierre, '¡Listo!', guion['titulo'], guion['serie'], cierre=True)
+    t_portada = a_intro[1] + 1.2
+    t_cierre = a_cierre[1] + 1.5
+    contexto = dict(guion.get('datos', {}))
+    frases = [(0.6, a_intro[0], intro)]
+    with sync_playwright() as pw:
+        g = Grabador(pw, os.path.join(TRABAJO, guion['id'] + '_cuadros'))
+        try:
+            ejecutar(g, guion.get('antes', []), contexto)     # sin grabar: datos, sesión y página inicial
+            g.iniciar()
+            g.pausa(0.6)
+            for paso, (wav, dur) in zip(pasos, audios):
+                inicio = g.ahora()
+                if wav:
+                    frases.append((t_portada + inicio, wav, paso['decir']))
+                ejecutar(g, paso.get('hacer', []), contexto)
+                resto = dur - (g.ahora() - inicio)
+                if resto > 0:
+                    g.pausa(resto)
+                g.pausa(PAUSA)
+                if paso.get('quitar_resaltes', True):
+                    g.quitar_resaltes()
+            g.pausa(0.8)
+            duracion = g.detener()
+            cuadros = [(t - g.t0, r) for t, r in g.cuadros]
+        finally:
+            g.cerrar()
+    frases.append((t_portada + duracion + 0.5, a_cierre[0], a_cierre_texto(guion)))
+    salida = montar(nombre, cuadros, frases, duracion, portada, cierre, t_portada, t_cierre)
+    escribir_descripcion(guion, nombre, t_portada)
+    return salida
+
+
+def a_cierre_texto(guion):
+    return guion.get('cierre') or 'Listo. Si tienes dudas, consulta el manual en Traza FI o escribe a la Subdirección Académica.'
+
+
+def escribir_descripcion(guion, nombre, t_portada):
+    """Título y descripción para pegar en YouTube."""
+    with open(os.path.join(SALIDA, nombre + '.txt'), 'w', encoding='utf-8') as f:
+        f.write('TÍTULO\n%s · Traza FI\n\nDESCRIPCIÓN\n' % guion['titulo'])
+        f.write(guion.get('descripcion', guion.get('subtitulo', '')).strip() + '\n\n')
+        f.write('Serie: %s.\n' % guion['serie'])
+        f.write('Traza FI, plataforma de la Facultad de Ingeniería de la UAEMéx: https://fingenieria.mx\n')
+        f.write('Las personas y los datos que aparecen en el video son ficticios.\n')

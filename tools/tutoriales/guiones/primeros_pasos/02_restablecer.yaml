@@ -1,0 +1,42 @@
+id: 02_restablecer_tu_contrasena
+serie: Primeros pasos
+serie_carpeta: 01_primeros_pasos
+titulo: Restablecer tu contraseña
+subtitulo: Si la olvidaste, la cambias con un código que llega a tu correo institucional.
+descripcion: >
+  Qué hacer si olvidaste tu contraseña de Traza FI: pides un código a tu correo institucional, lo escribes y eliges una
+  contraseña nueva.
+intro: Si olvidaste tu contraseña de Traza FI, en este video aprenderás a cambiarla en un minuto.
+datos:
+  correo: mateo.ejemplo@alumno.uaemex.mx
+  clave: Tutorial-2026!
+  nueva: Nueva-Clave-2026!
+antes:
+  - preparar: [cuenta, "{correo}", Mateo Ejemplo Rivas, masculino, "{clave}", ICO, "8"]
+  - ir: login
+pasos:
+  - decir: En la página de acceso, escribe primero tu correo institucional.
+    hacer:
+      - escribir: ["#email-login", "{correo}"]
+  - decir: Luego presiona «¿Olvidaste tu contraseña?».
+    hacer:
+      - clic: "#abrir-reset"
+  - decir: Presiona «Enviar código». Traza FI te manda un código de seis dígitos a tu correo institucional, válido por diez minutos.
+    hacer:
+      - clic: "#btn-reset-solicitar"
+      - esperar_a: "#reset-codigo"
+      - preparar: [codigo_reset, "{correo}", "731264"]
+  - decir: Escribe el código que te llegó y presiona «Verificar código».
+    hacer:
+      - escribir: ["#reset-codigo", "731264"]
+      - clic: "#btn-reset-confirmar"
+      - esperar_a: "#reset-clave"
+  - decir: Ahora escribe tu contraseña nueva, de al menos diez caracteres, y guárdala.
+    hacer:
+      - escribir: ["#reset-clave", "{nueva}"]
+      - clic: "#btn-reset-confirmar"
+      - esperar: 0.3
+      - resaltar: "#reset-msg"
+  - decir: Listo. Ya puedes entrar con tu correo y tu contraseña nueva.
+    hacer:
+      - cargar: ""

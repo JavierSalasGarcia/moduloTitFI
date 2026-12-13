@@ -74,3 +74,6 @@ node_modules/
 /correos_outlook/
 /formulariosPosgrado/
 /integrar/
+
+# Tutoriales en video generados (tools/tutoriales); se suben a YouTube, no al repositorio.
+/tutoriales_youtube/

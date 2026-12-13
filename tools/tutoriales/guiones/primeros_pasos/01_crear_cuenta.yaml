@@ -1,0 +1,55 @@
+id: 01_crear_tu_cuenta
+serie: Primeros pasos
+serie_carpeta: 01_primeros_pasos
+titulo: Crear tu cuenta en Traza FI
+subtitulo: Con tu correo institucional, verificas tu correo y completas tu perfil.
+descripcion: >
+  Cómo crear tu cuenta en Traza FI con tu correo institucional de la UAEMéx, verificar tu correo con el código que te
+  llega y completar los datos de tu perfil para empezar a usar la plataforma.
+intro: En este video aprenderás a crear tu cuenta en Traza FI. Solo necesitas tu correo institucional y unos minutos.
+datos:
+  correo: daniela.ejemplo@alumno.uaemex.mx
+  clave: Ingenieria-2026!
+antes:
+  - preparar: [limpiar, "{correo}"]
+  - ir: login
+pasos:
+  - decir: Entra a fingenieria punto m x. En la página de acceso, elige «Crear mi cuenta».
+    hacer:
+      - clic: "a[href$='registro']:visible >> nth=-1"
+      - cargar: ""
+  - decir: Escribe tu nombre completo, tal como aparece en tus documentos escolares.
+    hacer:
+      - escribir: ["input[name=nombre]", "Daniela Ejemplo Ruiz"]
+  - decir: Elige tu género y escribe tu correo institucional. Los alumnos usan el correo que termina en alumno punto uaemex punto m x.
+    hacer:
+      - elegir: ["select[name=genero]", "Femenino"]
+      - escribir: ["input[name=email]", "{correo}"]
+  - decir: Ahora elige una contraseña para Traza FI, de al menos diez caracteres, y escríbela otra vez para confirmarla. No uses la contraseña de tu correo.
+    hacer:
+      - escribir: ["input[name=clave]", "{clave}"]
+      - escribir: ["input[name=confirmacion]", "{clave}"]
+  - decir: Revisa tus datos y presiona «Crear cuenta».
+    hacer:
+      - clic: "form button[type=submit]:has-text('Crear cuenta')"
+      - cargar: ""
+  - decir: Traza FI te envía a tu correo institucional un código de seis dígitos. Ábrelo en Outlook; si no lo ves, revisa la carpeta de correo no deseado.
+    hacer:
+      - preparar: [codigo_registro, "{correo}", "482915"]
+      - resaltar: "input[name=codigo]"
+  - decir: Escribe el código y presiona «Verificar y habilitar escritura».
+    hacer:
+      - escribir: ["input[name=codigo]", "482915"]
+      - clic: "button:has-text('Verificar y habilitar escritura')"
+      - cargar: ""
+  - decir: Por último, completa tu perfil. Elige tu carrera y el semestre más avanzado que cursas. Desde séptimo semestre se habilita la titulación.
+    hacer:
+      - elegir: ["select[name=programa_id]", "Ingeniería en Computación"]
+      - elegir: ["select[name=semestre]", "8.°"]
+  - decir: Presiona «Guardar y continuar».
+    hacer:
+      - clic: "button:has-text('Guardar y continuar')"
+      - cargar: ""
+  - decir: ¡Listo! Ya tienes tu cuenta. Desde el menú puedes entrar a todas las funciones que te corresponden.
+    hacer:
+      - esperar: 1
