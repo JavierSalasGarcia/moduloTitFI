@@ -26,7 +26,11 @@ def normalizar(t):
 
 
 def similitud(esperado, oido):
-    return difflib.SequenceMatcher(None, normalizar(esperado), normalizar(oido)).ratio()
+    """Por palabras y, aparte, por letras sin espacios (Whisper a veces separa: «en cuesta» por «encuesta»)."""
+    e, o = normalizar(esperado), normalizar(oido)
+    letras = difflib.SequenceMatcher(None, ''.join(e), ''.join(o)).ratio()
+    # Por letras solo rescata separaciones casi exactas; una frase cortada no llega a 0.95.
+    return letras if letras >= 0.95 else difflib.SequenceMatcher(None, e, o).ratio()
 
 
 def main():
