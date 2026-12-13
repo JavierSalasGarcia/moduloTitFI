@@ -73,6 +73,12 @@ ese correo, `Identidad::vincularDatos` ejecuta `Puestos\Pendientes::vincular` y 
 si el puesto es de una sola persona. Se liga solo por correo verificado, nunca por nombre. Se puede retirar la anotación mientras
 no se aplique. Auditoría: `puestos::anotar` y `puestos::ligado`.
 
+## Retiro hecho (2026-12-13)
+
+Subdirección Académica y Extensión y Vinculación ya no tienen cuenta genérica: se desactivaron (sin borrar su historial),
+la Subdirección no tiene correo del puesto y la llave de la API «Samy» pertenece a la cuenta personal del Subdirector. Las
+cuentas genéricas no se vuelven a usar para iniciar sesión ni se agregan como correo de nadie.
+
 ## Etapas siguientes
 5. Retiro de cuentas genéricas: se asigna el puesto a la cuenta personal, se mueve la ficha de profesor, se emite de nuevo la
    llave de la API y, tras dos semanas de convivencia, se desactiva el acceso genérico sin borrar su historial. El correo

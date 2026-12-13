@@ -78,7 +78,7 @@ final class WebPush
         $u = parse_url($endpoint);
         $aud = $u['scheme'] . '://' . $u['host'];
         $cab = self::b64u(json_encode(['typ' => 'JWT', 'alg' => 'ES256']));
-        $car = self::b64u(json_encode(['aud' => $aud, 'exp' => time() + 12 * 3600, 'sub' => 'mailto:academica_fi@uaemex.mx']));
+        $car = self::b64u(json_encode(['aud' => $aud, 'exp' => time() + 12 * 3600, 'sub' => 'mailto:jsalasg@uaemex.mx']));
         openssl_sign($cab . '.' . $car, $firma, self::claves()['privada'], OPENSSL_ALGO_SHA256);
         return $cab . '.' . $car . '.' . self::b64u(self::derARaw($firma));
     }

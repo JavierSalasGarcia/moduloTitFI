@@ -87,7 +87,7 @@ $config = [
                     'subdireccion_academica',
                     'titular_de_la_subdireccion_academica',
                 ],
-                'gestores' => ['academica_fi@uaemex.mx', 'jsalasg@uaemex.mx'],
+                'gestores' => ['jsalasg@uaemex.mx'],
             ],
             // Tickets: seguimiento de los oficios que llegan a la Subdirección y su respuesta.
             'OF' => [
@@ -97,7 +97,7 @@ $config = [
                     'subdireccion_academica',
                     'titular_de_la_subdireccion_academica',
                 ],
-                'gestores' => ['academica_fi@uaemex.mx', 'jsalasg@uaemex.mx'],
+                'gestores' => ['jsalasg@uaemex.mx'],
             ],
         ],
     ],

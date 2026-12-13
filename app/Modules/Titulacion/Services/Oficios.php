@@ -58,7 +58,8 @@ final class Oficios
     public static function director(): string
     {
         $a = Autoridades::director();
-        return $a ? mb_strtoupper(Persona::tratamiento($a)) : 'DR. MARCELO ROMERO HUERTAS';
+        // Sin titular registrado (p. ej., antes de que entre por primera vez) no se imprime ningún nombre de reserva.
+        return $a ? mb_strtoupper(Persona::tratamiento($a)) : 'DIRECCIÓN DE LA FACULTAD DE INGENIERÍA';
     }
 
     private static function cargoDirector(): string
