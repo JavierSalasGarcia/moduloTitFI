@@ -179,14 +179,6 @@ final class TramiteController extends PosgradoBase
         }
         $i['titulo'] = $txt('titulo', 500);
         $i['modalidad'] = array_key_exists((string) ($c['modalidad'] ?? ''), Catalogo::modalidades()) ? (string) $c['modalidad'] : '';
-        // La fecha del previo solo se escribe aquí si se presentó fuera de Traza FI; si fue en la plataforma, la pone Apoyo a Grado.
-        if (Flujo::previoExterno($t)) {
-            $i['fecha_previo'] = $txt('fecha_previo', 10);
-            if ($i['fecha_previo'] !== '' && (!self::fechaValida($i['fecha_previo']) || $i['fecha_previo'] > date('Y-m-d'))) {
-                $errores[] = 'La fecha del examen previo no es válida.';
-                $i['fecha_previo'] = (string) ($t['datos']['interesado']['fecha_previo'] ?? '');
-            }
-        }
         foreach (['director' => true, 'codirector' => false, 'tutor' => false] as $rol => $obligatorio) {
             // El correo del director es obligatorio: a él le llega el enlace para firmar el voto y la solicitud.
             $i[$rol . '_grado'] = $txt($rol . '_grado', 20);
@@ -245,6 +237,10 @@ final class TramiteController extends PosgradoBase
         }
         $volver = 'posgrado/tramite/' . (int) $t['id'] . '#req-voto_aprobatorio';
         [$ev] = $this->evaluar($t);
+        if (!$ev['hecho'][0]) {
+            flash('error', 'El voto aprobatorio se pide después del examen previo: primero envía sus requisitos y espera a que Apoyo a Grado lo registre.');
+            redirigir('posgrado/tramite/' . (int) $t['id'] . '#momento-0');
+        }
         if (isset($ev['hitos']['cotejo']) || ($ev['requisitos']['voto_aprobatorio']['estado'] ?? '') !== 'por_pedir') {
             flash('error', 'El voto aprobatorio ya se pidió o ya está firmado.');
             redirigir($volver);
@@ -319,6 +315,10 @@ final class TramiteController extends PosgradoBase
         }
         $volver = 'posgrado/tramite/' . (int) $t['id'] . '#sinodo';
         [$ev] = $this->evaluar($t);
+        if (!$ev['hecho'][0]) {
+            flash('error', 'No puedes solicitar el examen de grado todavía: primero envía los requisitos del examen previo, preséntalo y espera a que Apoyo a Grado lo registre.');
+            redirigir('posgrado/tramite/' . (int) $t['id'] . '#momento-0');
+        }
         if (!$ev['hecho'][1]) {
             flash('error', 'Primero termina tus requisitos: el sínodo se propone después del cotejo de originales y de que la Coordinación firme el oficio de cotejo.');
             redirigir($volver);
@@ -416,54 +416,6 @@ final class TramiteController extends PosgradoBase
     }
 
     // ---------------------------------------------------------- examen previo
-
-    /**
-     * «Ya presenté mi examen previo fuera de Traza FI» (con su fecha) o, al revés, «lo voy a tramitar aquí». Solo el egresado y
-     * solo mientras no haya una propuesta del previo en firma.
-     */
-    public function previoExterno(string $id): void
-    {
-        $t = $this->tramite($id);
-        if (!PosgradoAccess::puedeEditar($t)) {
-            $this->prohibido('Edición de trámite ajeno o cerrado');
-        }
-        $volver = 'posgrado/tramite/' . (int) $t['id'] . '#momento-0';
-        [$ev] = $this->evaluar($t);
-        if ($ev['previo']['propuestaEnviada'] || $ev['previo']['programado'] || isset($ev['hitos']['resultado_previo'])) {
-            flash('error', 'Tu examen previo ya se está tramitando en la plataforma.');
-            redirigir($volver);
-        }
-        $datos = $t['datos'];
-        if ($this->post('modo') === 'plataforma') {
-            if (isset($ev['hitos']['cotejo'])) {
-                flash('error', 'Tus requisitos ya se cotejaron con la fecha de tu previo.');
-                redirigir($volver);
-            }
-            $datos['previo'] = ['ruta' => 'plataforma'];
-            $datos['interesado']['fecha_previo'] = '';
-            $texto = 'El examen previo se tramitará en la plataforma.';
-        } else {
-            $fecha = self::linea($_POST['fecha_previo'] ?? '', 10);
-            if (!self::fechaValida($fecha) || $fecha > date('Y-m-d')) {
-                flash('error', 'Escribe la fecha (hoy o anterior) en que presentaste tu examen previo.');
-                redirigir($volver);
-            }
-            $datos['previo'] = ['ruta' => 'externo'];
-            $datos['interesado']['fecha_previo'] = $fecha;
-            $texto = 'El egresado declaró que presentó su examen previo fuera de Traza FI el ' . Flujo::fechaLarga($fecha) . '.';
-        }
-        $bloqueos = Firmas::bloqueos(['datos' => $datos] + $t, PosgradoRepository::hitos((int) $t['id']));
-        if ($bloqueos) {
-            flash('error', 'No se puede cambiar: la fecha del previo ya va en «' . implode('», «', $bloqueos) . '», firmado por todos.');
-            redirigir($volver);
-        }
-        PosgradoRepository::guardarDatos((int) $t['id'], $datos);
-        PosgradoRepository::evento((int) $t['id'], Auth::id(), 'captura', $texto);
-        Firmas::sincronizarDatos((int) $t['id'], Auth::id());
-        $this->sincronizar((int) $t['id']);
-        flash('exito', $this->post('modo') === 'plataforma' ? 'Listo: tramitarás tu examen previo aquí.' : 'Registramos la fecha de tu examen previo. Sigue con los requisitos de tu examen definitivo.');
-        redirigir('posgrado/tramite/' . (int) $t['id'] . ($this->post('modo') === 'plataforma' ? '#momento-0' : '#momento-1'));
-    }
 
     /**
      * Propuesta del examen previo: fecha, hora, modalidad, modelo de tesis y sínodo. La capturan el egresado o su director o

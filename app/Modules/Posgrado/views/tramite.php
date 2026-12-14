@@ -100,21 +100,12 @@ $puedeRecordar = $puedeRecordar ?? false;
     <summary><?= e($momentos[0]['titulo']) ?> <small><?= $pv['hecho'] ? ($pv['externo'] ? '· Presentado fuera de Traza FI' : '· Hecho') : '· ' . (int) $pv['listos'] . ' de ' . (int) $pv['total'] . ' requisitos' ?></small></summary>
     <div class="pos-momento-cuerpo">
       <?php if ($pv['externo']): ?>
-        <div class="pos-ok">Presentaste tu examen previo fuera de Traza FI<?= ($i['fecha_previo'] ?? '') !== '' ? ' el ' . e(Flujo::fechaLarga((string) $i['fecha_previo'])) : '' ?>. Puedes corregir la fecha en <a href="#datos">tus datos</a>.</div>
-        <?php if ($editable && !$cotejado): ?>
-          <form method="post" action="<?= url($base . '/previo-externo') ?>" style="margin-top:8px"><?= $csrf ?><input type="hidden" name="modo" value="plataforma"><button class="btn btn-mini" type="submit">En realidad aún no lo presento: tramitarlo aquí</button></form>
-        <?php endif; ?>
+        <div class="pos-ok">Apoyo a Grado registró tu examen previo<?= ($i['fecha_previo'] ?? '') !== '' ? ' del ' . e(Flujo::fechaLarga((string) $i['fecha_previo'])) : '' ?>, presentado antes de Traza FI.</div>
       <?php elseif ($pv['hecho']): $rp = $pv['resultado'] ?? []; ?>
         <div class="pos-ok"><strong>Examen previo realizado</strong> el <?= e(Flujo::fechaLarga((string) ($rp['fecha'] ?? ''))) ?>. Atiende con tu director las observaciones del sínodo antes de pedir tu voto aprobatorio.<?= !empty($rp['observaciones']) ? '<br><small>Nota de Apoyo a Grado: ' . e((string) $rp['observaciones']) . '</small>' : '' ?></div>
       <?php else: ?>
         <p>En el examen previo tu sínodo revisa tu tesis concluida. Se tramita aquí: <?= $rolDireccion ? 'tú o el egresado proponen' : 'tú o tu director proponen' ?> fecha y sínodo, el director firma en línea la solicitud dirigida a la Coordinación de Estudios Avanzados y cada sinodal su visto bueno; Apoyo a Grado lo programa, la Coordinación firma las invitaciones y cada sinodal acusa de recibido en línea. Entre la entrega total de requisitos y el examen debe haber al menos <?= Catalogo::PREVIO_DIAS_MINIMOS ?> días hábiles (sugerimos <?= Catalogo::PREVIO_DIAS_SUGERIDOS ?>).</p>
-        <?php if ($editable && !$pv['propuestaEnviada'] && !$pv['programado']): ?>
-          <details class="pos-reemplazar"><summary>Ya presenté mi examen previo fuera de Traza FI</summary>
-            <form method="post" action="<?= url($base . '/previo-externo') ?>" class="formulario"><?= $csrf ?>
-              <label>Fecha en que lo presentaste<input type="date" name="fecha_previo" max="<?= e(date('Y-m-d')) ?>" required></label>
-              <button class="btn btn-mini btn-primario" type="submit">Registrar la fecha y seguir con el definitivo</button></form>
-          </details>
-        <?php endif; ?>
+        <p class="pos-nota"><strong>Todo esto se envía antes de solicitar el examen de grado.</strong> Si ya presentaste tu previo antes de usar Traza FI, sube aquí sus requisitos y pide a Apoyo a Grado que lo registre.</p>
 
         <h3 class="pos-sub" id="previo-requisitos">Requisitos del examen previo</h3>
         <?php if ($pv['faltanDatos']): ?><p class="pos-nota">Antes de subirlos, completa <a href="#datos">tus datos</a> (nombre, cuenta, programa, título y los datos de tu director).</p><?php endif; ?>
@@ -146,12 +137,12 @@ $puedeRecordar = $puedeRecordar ?? false;
         <form class="formulario" method="post" action="<?= url($base . '/previo') ?>" data-draft="posgrado-previo">
           <?= $csrf ?>
           <fieldset class="pos-fieldset" <?= $editaPrevio ? '' : 'disabled' ?>>
-            <legend>Sínodo propuesto (de <?= Catalogo::PREVIO_MIN_SINODALES ?> a <?= Catalogo::PREVIO_MAX_SINODALES ?> integrantes)</legend>
-            <p class="texto-secundario" style="margin:0 0 6px;font-size:13px">Nombre con grado y correo de cada integrante: ahí recibe su enlace para firmar el visto bueno y, después, su invitación. <small>Art. 65 del Reglamento de Estudios Avanzados.</small></p>
+            <legend>Sínodo propuesto: cinco propietarios y dos suplentes</legend>
+            <p class="texto-secundario" style="margin:0 0 6px;font-size:13px">Nombre con grado y correo de cada integrante: ahí recibe su enlace para firmar el visto bueno y, después, su invitación. <small>Art. 65 del Reglamento de Estudios Avanzados: a lo más un propietario externo al programa.</small></p>
             <?php for ($n = 0; $n < Catalogo::PREVIO_MAX_SINODALES; $n++): $m = $mp[$n] ?? []; ?>
               <div class="pos-miembro">
                 <span class="pos-n" aria-hidden="true"><?= $n + 1 ?></span>
-                <label>Nombre con grado<input type="text" name="m[<?= $n ?>][nombre]" maxlength="150" value="<?= e((string) ($m['nombre'] ?? '')) ?>" data-prof="pos-p<?= $n ?>" data-prof-con-grado autocomplete="off" aria-label="Integrante <?= $n + 1 ?>: nombre con grado"></label>
+                <label><?= $n < Catalogo::SINODO_PROPIETARIOS ? 'Propietario ' . ($n + 1) : 'Suplente ' . ($n - Catalogo::SINODO_PROPIETARIOS + 1) ?>: nombre con grado<input type="text" name="m[<?= $n ?>][nombre]" maxlength="150" value="<?= e((string) ($m['nombre'] ?? '')) ?>" data-prof="pos-p<?= $n ?>" data-prof-con-grado autocomplete="off"></label>
                 <label>Tipo de miembro<select name="m[<?= $n ?>][tipo]"><option value="">Elige…</option><?php foreach (Catalogo::tiposMiembro() as $k => $v): ?><option value="<?= e($k) ?>"<?= $sel($k, (string) ($m['tipo'] ?? '')) ?>><?= e($v) ?></option><?php endforeach; ?></select></label>
                 <label>Correo<input type="email" name="m[<?= $n ?>][correo]" maxlength="120" value="<?= e((string) ($m['correo'] ?? '')) ?>" data-prof-correo="pos-p<?= $n ?>" autocomplete="off"></label>
                 <label class="pos-check"><input type="checkbox" name="m[<?= $n ?>][externo]" value="1"<?= $chk(!empty($m['externo'])) ?>> Externo a la UAEMéx</label>
@@ -260,9 +251,7 @@ $puedeRecordar = $puedeRecordar ?? false;
               <label class="ancho">Título<textarea name="c[titulo]" rows="2" maxlength="500"><?= e((string) ($i['titulo'] ?? '')) ?></textarea><small>Igual al de tu constancia de registro de protocolo.</small></label>
               <label>Modalidad
                 <select name="c[modalidad]"><option value="">Elige…</option><?php foreach (Catalogo::modalidades() as $k => $v): ?><option value="<?= e($k) ?>"<?= $sel($k, (string) ($i['modalidad'] ?? '')) ?>><?= e($v) ?></option><?php endforeach; ?></select></label>
-              <?php if ($pv['externo']): ?>
-              <label>Fecha de tu examen previo<input type="date" name="c[fecha_previo]" max="<?= e(date('Y-m-d')) ?>" value="<?= e((string) ($i['fecha_previo'] ?? '')) ?>"><small>Lo presentaste fuera de Traza FI; su fecha va en el voto aprobatorio de tu director.</small></label>
-              <?php elseif (($i['fecha_previo'] ?? '') !== ''): ?>
+              <?php if (($i['fecha_previo'] ?? '') !== ''): ?>
               <p class="texto-secundario" style="margin:0">Examen previo: <?= e(Flujo::fechaLarga((string) $i['fecha_previo'])) ?> (registrado por Apoyo a Grado).</p>
               <?php endif; ?>
               <div class="ancho"><span style="font-size:13px;font-weight:600">¿Necesitas autorización para continuar con los trámites de obtención de grado?</span>
@@ -359,7 +348,7 @@ $puedeRecordar = $puedeRecordar ?? false;
           <?= $csrf ?>
           <fieldset class="pos-fieldset" <?= $editaSinodo ? '' : 'disabled' ?>>
             <legend>Tu sínodo: cinco propietarios y dos suplentes</legend>
-            <p class="texto-secundario" style="margin:0 0 6px;font-size:13px">Escribe el nombre con su grado (por ejemplo «Dra. Ana López Pérez»). <small>Art. 65 del Reglamento de Estudios Avanzados.</small></p>
+            <p class="texto-secundario" style="margin:0 0 6px;font-size:13px">Escribe el nombre con su grado (por ejemplo «Dra. Ana López Pérez»). <small>Art. 65 del Reglamento de Estudios Avanzados: a lo más un propietario externo al programa.</small></p>
             <?php for ($n = 0; $n < 7; $n++): $m = $miembros[$n] ?? []; ?>
               <?php if ($n === 0): ?><p class="pos-n" style="margin:8px 0 0">Propietarios</p><?php elseif ($n === 5): ?><p class="pos-n" style="margin:12px 0 0">Suplentes</p><?php endif; ?>
               <div class="pos-miembro">

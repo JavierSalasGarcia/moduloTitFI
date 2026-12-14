@@ -60,22 +60,27 @@ final class Flujo
         if (($s['modelo'] ?? '') === '' && ($t['datos']['previo']['modelo'] ?? '') === '') {
             $faltan[] = 'modelo de tesis';
         }
+        if (self::externosAlPrograma($miembros) > 1) {
+            $faltan[] = 'dejar un solo propietario externo al programa (Art. 65 del REA)';
+        }
         return $faltan;
     }
 
     // ------------------------------------------------------------------ examen previo
 
     /**
-     * ¿El previo se hizo fuera de Traza FI? El egresado lo declara con su fecha; los trámites anteriores a esta etapa (con la
-     * fecha del previo ya capturada y sin previo en la plataforma) también cuentan como presentados.
+     * Propietarios (los primeros cinco) externos al programa: de otra institución o profesores de la UAEMéx que no son del
+     * comité de tutores ni del núcleo académico. El Art. 65 del REA admite uno solo.
      */
-    public static function previoExterno(array $t): bool
+    public static function externosAlPrograma(array $miembros): int
     {
-        $p = $t['datos']['previo'] ?? [];
-        if (($p['ruta'] ?? '') === 'externo') {
-            return true;
+        $n = 0;
+        foreach (array_slice(array_values($miembros), 0, Catalogo::SINODO_PROPIETARIOS) as $m) {
+            if (trim((string) ($m['nombre'] ?? '')) !== '' && (!empty($m['externo']) || in_array($m['tipo'] ?? '', ['externo', 'profesor'], true))) {
+                $n++;
+            }
         }
-        return empty($p['miembros']) && empty($p['ruta']) && trim((string) ($t['datos']['interesado']['fecha_previo'] ?? '')) !== '';
+        return $n;
     }
 
     /** @return string[] campos del interesado que faltan para la solicitud de evaluación previa */
@@ -110,7 +115,10 @@ final class Flujo
             }
         }
         if ($n < Catalogo::PREVIO_MIN_SINODALES) {
-            $faltan[] = 'al menos ' . Catalogo::PREVIO_MIN_SINODALES . ' integrantes del sínodo';
+            $faltan[] = 'los siete integrantes del sínodo (cinco propietarios y dos suplentes, Art. 65 del REA)';
+        }
+        if (self::externosAlPrograma($p['miembros'] ?? []) > 1) {
+            $faltan[] = 'dejar un solo propietario externo al programa (Art. 65 del REA)';
         }
         foreach (['fecha' => 'fecha', 'hora' => 'hora', 'modalidad' => 'modalidad', 'modelo' => 'modelo de tesis'] as $k => $e) {
             if (trim((string) ($p[$k] ?? '')) === '') {
@@ -148,7 +156,8 @@ final class Flujo
     public static function evaluarPrevio(array $t, array $docs, array $hitos, array $firmas): array
     {
         $p = $t['datos']['previo'] ?? [];
-        $externo = self::previoExterno($t);
+        // Solo Apoyo a Grado puede registrar un previo presentado antes de Traza FI, y con los requisitos ya validados.
+        $externo = !empty($hitos['resultado_previo']['datos']['externo']);
         $enLinea = ($p['modalidad'] ?? '') === 'en_linea' || (($hitos['programacion_previo']['datos']['modalidad'] ?? '') === 'en_linea');
         $reqs = [];
         $listos = $total = 0;
@@ -194,7 +203,7 @@ final class Flujo
         $invitacionesFirmadas = self::estadoFirma($firmas, 'invitaciones_previo') === 'firmado' && Services\Firmas::rolCompleto($firmas, 'acuse_previo', 'coordinacion');
         $acusesOk = self::estadoFirma($firmas, 'acuse_previo') === 'firmado' || isset($hitos['acuse_previo_cierre']);
         $reporteOk = !$enLinea || (($reqs['reporte_previo']['estado'] ?? '') === 'validado');
-        $hecho = isset($hitos['resultado_previo']) || $externo;
+        $hecho = isset($hitos['resultado_previo']);
         return [
             'externo' => $externo, 'hecho' => $hecho, 'enLinea' => $enLinea, 'faltanDatos' => self::faltantesDatosPrevio($t),
             'requisitos' => $reqs, 'listos' => $listos, 'total' => $total, 'porSubir' => $porSubir, 'devueltos' => $devueltos, 'enRevision' => $enRevision,
@@ -313,12 +322,14 @@ final class Flujo
         $cotejoFirmado = self::estadoFirma($firmas, 'cotejo') === 'firmado';
 
         $previo = self::evaluarPrevio($t, $docs, $hitos, $firmas);
+        // Sin el examen previo registrado, ningún momento del definitivo cuenta como hecho: no se puede solicitar el examen de grado.
+        $pre = $previo['hecho'];
         $hecho = [
-            0 => $previo['hecho'],
-            1 => isset($hitos['cotejo']) && $cotejoFirmado,
-            2 => isset($hitos['programacion']),
-            3 => isset($hitos['programacion']) && (self::estadoFirma($firmas, 'acuse') === 'firmado' || isset($hitos['acuse_cierre'])),
-            4 => isset($hitos['expediente']),
+            0 => $pre,
+            1 => $pre && isset($hitos['cotejo']) && $cotejoFirmado,
+            2 => $pre && isset($hitos['programacion']),
+            3 => $pre && isset($hitos['programacion']) && (self::estadoFirma($firmas, 'acuse') === 'firmado' || isset($hitos['acuse_cierre'])),
+            4 => $pre && isset($hitos['expediente']),
         ];
         $actual = 4;
         // Mientras el previo no se presente, el trámite va en el momento 0 aunque ya haya avanzado requisitos del definitivo.
@@ -463,7 +474,7 @@ final class Flujo
     {
         $reqs = $pv['requisitos'];
         if ($pv['faltanDatos']) {
-            return $p('Captura tus datos y los de tu director', 'Para la solicitud de evaluación previa se necesitan tu nombre, número de cuenta, programa, título y modalidad, y el nombre, grado y correo de tu director (le llega su enlace para firmar). Te faltan ' . count($pv['faltanDatos']) . ' campos. Si ya presentaste tu previo fuera de Traza FI, indícalo en «Examen previo».', 'tuyo', 'datos', 'Capturar mis datos');
+            return $p('Captura tus datos y los de tu director', 'Para la solicitud de evaluación previa se necesitan tu nombre, número de cuenta, programa, título y modalidad, y el nombre, grado y correo de tu director (le llega su enlace para firmar). Te faltan ' . count($pv['faltanDatos']) . ' campos.', 'tuyo', 'datos', 'Capturar mis datos');
         }
         if ($pv['devueltos']) {
             $r = $reqs[$pv['devueltos'][0]];
@@ -471,7 +482,7 @@ final class Flujo
         }
         if (!$pv['programado']) {
             if ($pv['faltanPropuesta']) {
-                return $p('Propón la fecha y el sínodo de tu examen previo', 'Con tu director, captura la fecha, la hora, la modalidad, el modelo de tesis y a los integrantes del sínodo (Art. 65 del REA) con su correo. Debe quedar al menos a ' . Catalogo::PREVIO_DIAS_MINIMOS . ' días hábiles de la entrega total de requisitos (te sugerimos ' . Catalogo::PREVIO_DIAS_SUGERIDOS . ').', 'tuyo', 'previo-propuesta', 'Proponer fecha y sínodo');
+                return $p('Propón la fecha y el sínodo de tu examen previo', 'Con tu director, captura la fecha, la hora, la modalidad, el modelo de tesis y a los cinco propietarios y dos suplentes del sínodo (Art. 65 del REA) con su correo. Debe quedar al menos a ' . Catalogo::PREVIO_DIAS_MINIMOS . ' días hábiles de la entrega total de requisitos (te sugerimos ' . Catalogo::PREVIO_DIAS_SUGERIDOS . ').', 'tuyo', 'previo-propuesta', 'Proponer fecha y sínodo');
             }
             if (!$pv['propuestaEnviada']) {
                 return $p('Envía tu propuesta del previo a firma', 'Al enviarla, tu director recibe el oficio de solicitud de evaluación previa y cada integrante del sínodo el visto bueno, con un enlace personal para firmar en línea.', 'tuyo', 'previo-propuesta', 'Revisar y enviar');

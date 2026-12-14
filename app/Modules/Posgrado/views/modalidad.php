@@ -20,7 +20,7 @@ $otros = array_values(array_filter(array_keys(Manuales::ACTORES), static fn(stri
 
   <section class="tarjeta pos-manual" id="manual" aria-labelledby="pos-man-t">
     <h2 id="pos-man-t" style="margin-top:0">Manual de esta modalidad</h2>
-    <p>Con pantallas reales, lo que harás en cada uno de los cuatro momentos. Descárgalo sin iniciar tu trámite.</p>
+    <p>Con pantallas reales, lo que harás en el examen previo y en cada uno de los cuatro momentos del definitivo. Descárgalo sin iniciar tu trámite.</p>
     <?php if (Manuales::existe('egresado', $clave)): ?>
       <a class="btn btn-primario" href="<?= url(Manuales::url('egresado', $clave)) ?>" download>Descargar el manual del egresado (PDF)</a>
     <?php else: ?>

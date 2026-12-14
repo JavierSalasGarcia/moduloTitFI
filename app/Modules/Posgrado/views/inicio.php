@@ -14,7 +14,7 @@ $nombreMod = static fn(array $m): string => ($m['modalidad'] ?? '') !== '' ? (Ca
   <section class="tarjeta">
     <h2>Dos exámenes: el previo y el definitivo</h2>
     <ol class="pos-lista" style="margin:0 0 10px">
-      <li><strong>Examen previo</strong> (evaluación previa). Tu sínodo revisa la tesis concluida y te hace observaciones. También se tramita aquí: tú o tu director proponen fecha y sínodo, tu director firma en línea la solicitud y cada sinodal su visto bueno; Apoyo a Grado lo programa, la Coordinación firma las invitaciones y cada sinodal acusa de recibido en línea. Si ya lo presentaste fuera de Traza FI, solo escribes su fecha.</li>
+      <li><strong>Examen previo</strong> (evaluación previa). Tu sínodo revisa la tesis concluida y te hace observaciones. También se tramita aquí: tú o tu director proponen fecha y sínodo, tu director firma en línea la solicitud y cada sinodal su visto bueno; Apoyo a Grado lo programa, la Coordinación firma las invitaciones y cada sinodal acusa de recibido en línea. Sin él no se puede solicitar el examen de grado.</li>
       <li><strong>Examen definitivo</strong> (examen de grado). Después del previo y de atender sus observaciones, tu director firma tu <strong>voto aprobatorio</strong> y sigues los momentos 1 a 4; al aprobarlo obtienes el grado.</li>
     </ol>
     <h3 class="pos-sub">Tu trámite, paso a paso</h3>
@@ -98,7 +98,12 @@ $nombreMod = static fn(array $m): string => ($m['modalidad'] ?? '') !== '' ? (Ca
   <?php if ($puedeIniciar && !$abierto): ?>
   <section class="tarjeta" id="comenzar">
     <h2>Comenzar</h2>
-    <p>Este trámite empieza cuando ya presentaste tu examen previo. Ten a la mano: la fecha de ese examen previo, la constancia de registro de tu protocolo (el título de tu trabajo debe coincidir) y los datos de tu director de tesis. Puedes guardar tu avance y volver cuando quieras.</p>
+    <p>El trámite empieza por tu examen previo, antes de solicitar el examen de grado. Ten a la mano:</p>
+    <ul class="pos-lista">
+      <?php foreach (Catalogo::requisitosPrevio() as $r): if ($r['aplica'] === 'en_linea') continue; ?><li><?= e($r['nombre']) ?><?= $r['aplica'] === 'articulo' ? ' (tesis por artículo)' : '' ?></li><?php endforeach; ?>
+      <li>Datos de tu director de tesis, quien firma en línea el oficio de solicitud</li>
+      <li>Los siete integrantes de tu sínodo con su correo, para que firmen el visto bueno</li>
+    </ul>
     <form method="post" action="<?= url('posgrado/iniciar') ?>">
       <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
       <label class="pos-check"><input type="checkbox" name="acepto" value="1" required> Leí el <a href="<?= url('titulacion/licenciatura/blanco/privacidad') ?>" target="_blank" rel="noopener">aviso de privacidad</a> y acepto que mis datos se usen para este trámite.</label>

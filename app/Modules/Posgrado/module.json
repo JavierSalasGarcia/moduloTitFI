@@ -132,10 +132,6 @@
       "App\\Modules\\Posgrado\\TramiteController",
       "previo"
     ],
-    "POST /posgrado/tramite/{id}/previo-externo": [
-      "App\\Modules\\Posgrado\\TramiteController",
-      "previoExterno"
-    ],
     "POST /posgrado/tramite/{id}/recordar": [
       "App\\Modules\\Posgrado\\TramiteController",
       "recordar"

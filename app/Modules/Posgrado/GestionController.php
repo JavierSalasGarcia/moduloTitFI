@@ -125,9 +125,8 @@ final class GestionController extends PosgradoBase
     // ------------------------------------------------------------------ examen previo
 
     /**
-     * Programa el examen previo. Pide el total de requisitos validados, la solicitud del director y el visto bueno de todo el
-     * sínodo, sin respuestas «No», y al menos 10 días hábiles entre la recepción total y la fecha; cualquier falta solo se
-     * salva con justificación escrita. Al programar se emiten las invitaciones y el acuse, que quedan en firma de la
+     * Programa el examen previo. Exige el total de requisitos validados, la solicitud del director y el visto bueno de todo el
+     * sínodo, sin respuestas «No», y al menos 10 días hábiles entre la recepción total y la fecha; no hay salvedades. Al programar se emiten las invitaciones y el acuse, que quedan en firma de la
      * Coordinación; al firmarlos, cada sinodal recibe su invitación para acusar de recibido en línea.
      */
     public function previoProgramar(string $id): void
@@ -146,7 +145,6 @@ final class GestionController extends PosgradoBase
         $modalidad = in_array($_POST['modalidad'] ?? '', ['presencial', 'en_linea'], true) ? (string) $_POST['modalidad'] : 'presencial';
         $lugar = $modalidad === 'presencial' ? self::linea($_POST['lugar'] ?? '', 200) : '';
         $plataforma = $modalidad === 'en_linea' ? self::linea($_POST['plataforma'] ?? '', 80) : '';
-        $justificacion = trim((string) preg_replace('/\s+/u', ' ', $this->post('justificacion')));
         if (!self::fechaValida($fecha) || $fecha < date('Y-m-d') || !self::horaValida($hora) || ($modalidad === 'presencial' ? $lugar === '' : $plataforma === '')) {
             flash('error', 'Indica fecha (hoy o posterior), hora y ' . ($modalidad === 'presencial' ? 'lugar' : 'plataforma') . ' del examen previo.');
             redirigir($volver);
@@ -165,21 +163,17 @@ final class GestionController extends PosgradoBase
         if ($fecha < $minima) {
             $faltas[] = 'la fecha queda a menos de ' . Catalogo::PREVIO_DIAS_MINIMOS . ' días hábiles de la recepción total de requisitos (mínimo: ' . Flujo::fechaLarga($minima) . ')';
         }
-        if ($faltas && mb_strlen($justificacion) < 15) {
-            flash('error', 'No se puede programar todavía: ' . implode('; ', array_slice($faltas, 0, 4)) . '. Si aun así debe programarse, escribe la justificación (mínimo 15 caracteres).');
+        if ($faltas) {
+            flash('error', 'No se puede programar: ' . implode('; ', array_slice($faltas, 0, 4)) . '.');
             redirigir($volver);
         }
         $reprograma = $pv['programado'];
-        PosgradoRepository::guardarHito((int) $t['id'], 'programacion_previo', ['fecha' => $fecha, 'hora' => $hora, 'modalidad' => $modalidad, 'lugar' => $lugar, 'plataforma' => $plataforma]
-            + ($faltas ? ['justificacion' => mb_substr($justificacion, 0, 900)] : []), Auth::id());
+        PosgradoRepository::guardarHito((int) $t['id'], 'programacion_previo', ['fecha' => $fecha, 'hora' => $hora, 'modalidad' => $modalidad, 'lugar' => $lugar, 'plataforma' => $plataforma], Auth::id());
         PosgradoRepository::borrarHito((int) $t['id'], 'acuse_previo_cierre');
         PosgradoRepository::asignarResponsable((int) $t['id'], Auth::id());
-        if ($faltas) {
-            PosgradoRepository::evento((int) $t['id'], Auth::id(), 'justificacion', 'Examen previo programado con salvedades (' . implode('; ', $faltas) . '). Justificación: ' . $justificacion, false);
-        }
         $donde = $modalidad === 'en_linea' ? 'en línea (' . $plataforma . ')' : 'en ' . $lugar;
         PosgradoRepository::evento((int) $t['id'], Auth::id(), 'programacion', ($reprograma ? 'Examen previo reprogramado' : 'Examen previo programado') . ' para el ' . Flujo::fechaLarga($fecha) . ' a las ' . $hora . ' horas, ' . $donde . '.');
-        Audit::record('posgrado::programacion_previo', 'correcto', 'Trámite ' . (int) $t['id'] . ($faltas ? ' (con justificación)' : ''));
+        Audit::record('posgrado::programacion_previo', 'correcto', 'Trámite ' . (int) $t['id']);
         $t = PosgradoRepository::obtener((int) $t['id']);
         $ok = $this->emitirClave($t, 'invitaciones_previo') && $this->emitirClave($t, 'acuse_previo');
         $t = $this->sincronizar((int) $t['id']);
@@ -259,11 +253,18 @@ final class GestionController extends PosgradoBase
         [$ev] = $this->evaluar($t);
         $pv = $ev['previo'];
         $fecha = self::linea($_POST['fecha'] ?? '', 10);
-        if (!$pv['programado'] || $pv['hecho']) {
-            flash('error', $pv['hecho'] ? 'El examen previo ya quedó registrado.' : 'Primero programa el examen previo.');
+        $externo = $this->post('externo') === '1';
+        $justificacion = trim((string) preg_replace('/\s+/u', ' ', $this->post('justificacion')));
+        if ($pv['hecho'] || (!$externo && !$pv['programado']) || ($externo && $pv['programado'])) {
+            flash('error', $pv['hecho'] ? 'El examen previo ya quedó registrado.' : ($externo ? 'Ese previo ya está programado en la plataforma: regístralo ahí.' : 'Primero programa el examen previo.'));
             redirigir($volver);
         }
-        if (!$pv['acusesOk']) {
+        if ($externo && (!$pv['requisitosOk'] || $this->post('expediente') !== '1' || mb_strlen($justificacion) < 15)) {
+            flash('error', !$pv['requisitosOk'] ? 'Primero valida los requisitos del examen previo que subió el egresado.'
+                : 'Confirma que tienes el oficio del director y el visto bueno firmado, y anota de dónde consta el examen (mínimo 15 caracteres).');
+            redirigir($volver);
+        }
+        if (!$externo && !$pv['acusesOk']) {
             flash('error', 'Faltan acuses de recibido del sínodo (o cerrarlos con justificación).');
             redirigir($volver);
         }
@@ -275,12 +276,16 @@ final class GestionController extends PosgradoBase
             flash('error', 'Confirma que revisaste el llenado del Libro de Exámenes Previos.');
             redirigir($volver);
         }
-        if ($pv['enLinea'] && !$pv['reporteOk']) {
+        if (!$externo && $pv['enLinea'] && !$pv['reporteOk']) {
             flash('error', 'Por ser en línea, primero valida el reporte final de observaciones firmado por el sínodo.');
             redirigir($volver);
         }
         $obs = mb_substr(trim((string) preg_replace('/\s+/u', ' ', $this->post('observaciones'))), 0, 900);
-        PosgradoRepository::guardarHito((int) $t['id'], 'resultado_previo', ['fecha' => $fecha, 'libro' => 1, 'observaciones' => $obs], Auth::id());
+        PosgradoRepository::guardarHito((int) $t['id'], 'resultado_previo', ['fecha' => $fecha, 'libro' => 1, 'observaciones' => $obs]
+            + ($externo ? ['externo' => 1, 'justificacion' => mb_substr($justificacion, 0, 900)] : []), Auth::id());
+        if ($externo) {
+            PosgradoRepository::evento((int) $t['id'], Auth::id(), 'justificacion', 'Examen previo presentado antes de Traza FI, registrado por Apoyo a Grado. ' . $justificacion, false);
+        }
         $datos = $t['datos'];
         $datos['interesado']['fecha_previo'] = $fecha;
         PosgradoRepository::guardarDatos((int) $t['id'], $datos);
@@ -382,6 +387,10 @@ final class GestionController extends PosgradoBase
             flash('error', 'El cotejo ya está registrado.');
             redirigir($volver);
         }
+        if (!$ev['hecho'][0]) {
+            flash('error', 'Primero debe quedar registrado el examen previo.');
+            redirigir($this->volver($t, 'momento-0'));
+        }
         if (!$ev['requisitosCompletos']) {
             $faltan = array_map(static fn(string $c): string => $ev['requisitos'][$c]['nombre'], array_merge($ev['porSubir'], $ev['devueltos'], $ev['fisicosPend'], $ev['sinGenerar']));
             $porValidar = $ev['enRevision'] > 0 ? ' Hay ' . $ev['enRevision'] . ' documento(s) por validar.' : '';
@@ -442,7 +451,6 @@ final class GestionController extends PosgradoBase
         $hora = self::linea($_POST['hora'] ?? '', 5);
         $lugar = self::linea($_POST['lugar'] ?? '', 200);
         $modalidad = in_array($_POST['modalidad'] ?? '', ['presencial', 'virtual'], true) ? (string) $_POST['modalidad'] : 'presencial';
-        $justificacion = trim((string) preg_replace('/\s+/u', ' ', $this->post('justificacion')));
         if (!self::fechaValida($fecha) || $fecha < date('Y-m-d') || !self::horaValida($hora) || $lugar === '') {
             flash('error', 'Indica fecha (hoy o posterior), hora y lugar del examen.');
             redirigir($volver);
@@ -454,18 +462,20 @@ final class GestionController extends PosgradoBase
         foreach ($ev['respuestasNo'] as $r) {
             $faltas[] = $r['nombre'] . ' contestó «No» (' . implode(', ', $r['preguntas']) . ')';
         }
+        // Art. 66 del REA: el sínodo se notifica cuando menos 10 días hábiles antes; se puede conservar una fecha ya notificada.
+        $minima = \App\Modules\Titulacion\Services\Calendario::agregarHabiles(new \DateTimeImmutable('today'), Catalogo::DIAS_MINIMOS)->format('Y-m-d');
+        if ($fecha < $minima && $fecha !== (string) ($ev['hitos']['programacion']['datos']['fecha'] ?? '')) {
+            $faltas[] = 'la fecha queda a menos de ' . Catalogo::DIAS_MINIMOS . ' días hábiles (Art. 66 del REA; mínimo: ' . Flujo::fechaLarga($minima) . ')';
+        }
         // La vigencia de la firma UAEMéx (FISE) no impide programar: abajo se avisa con urgencia a quien no la tenga vigente.
-        if ($faltas && mb_strlen($justificacion) < 15) {
-            flash('error', 'No se puede programar todavía: ' . implode('; ', array_map(static fn(string $x): string => rtrim($x, '.'), array_slice($faltas, 0, 4))) . '. Si aun así debe programarse, escribe la justificación (mínimo 15 caracteres).');
+        if ($faltas) {
+            flash('error', 'No se puede programar todavía: ' . implode('; ', array_map(static fn(string $x): string => rtrim($x, '.'), array_slice($faltas, 0, 4))) . '.');
             redirigir($volver);
         }
-        PosgradoRepository::guardarHito((int) $t['id'], 'programacion', ['fecha' => $fecha, 'hora' => $hora, 'lugar' => $lugar, 'modalidad' => $modalidad] + ($faltas ? ['justificacion' => mb_substr($justificacion, 0, 900)] : []), Auth::id());
+        PosgradoRepository::guardarHito((int) $t['id'], 'programacion', ['fecha' => $fecha, 'hora' => $hora, 'lugar' => $lugar, 'modalidad' => $modalidad], Auth::id());
         PosgradoRepository::asignarResponsable((int) $t['id'], Auth::id());
-        if ($faltas) {
-            PosgradoRepository::evento((int) $t['id'], Auth::id(), 'justificacion', 'Programación con salvedades (' . implode('; ', $faltas) . '). Justificación: ' . $justificacion, false);
-        }
         PosgradoRepository::evento((int) $t['id'], Auth::id(), 'programacion', 'Examen programado para el ' . Flujo::fechaLarga($fecha) . ' a las ' . $hora . ' horas.');
-        Audit::record('posgrado::programacion', 'correcto', 'Trámite ' . (int) $t['id'] . ($faltas ? ' (con justificación)' : ''));
+        Audit::record('posgrado::programacion', 'correcto', 'Trámite ' . (int) $t['id']);
         $t = $this->sincronizar((int) $t['id']);
         Aviso::egresado($t, 'Tu examen definitivo está programado', 'Apoyo a Grado programó tu examen definitivo (examen de grado) para el ' . Flujo::fechaLarga($fecha) . ' a las ' . $hora . ' horas, ' . ($modalidad === 'virtual' ? 'en modalidad virtual' : 'en ' . $lugar) . '. Después la Coordinación firmará tus invitaciones y cada integrante de tu sínodo recibirá la suya por correo. Trámite ' . $t['folio'] . '.');
         $fise = self::revisarFise($t, $fecha);

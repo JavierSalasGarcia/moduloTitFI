@@ -5,6 +5,10 @@ El examen previo (evaluación previa) se tramita en la plataforma como el **mome
 y el formato «Visto Bueno para realización de evaluación previa». Después del previo, el trámite sigue con los momentos 1 a
 4 del examen definitivo (examen de grado).
 
+**Regla:** los requisitos del previo se envían **antes** de poder solicitar el examen de grado. Mientras no exista el hito
+`resultado_previo`, ningún momento del definitivo cuenta como hecho y se rechazan el voto aprobatorio, el cotejo, la
+propuesta de sínodo y la programación.
+
 ## Requisitos (guía de la CEA)
 
 | Guía | En la plataforma |
@@ -21,13 +25,15 @@ y el formato «Visto Bueno para realización de evaluación previa». Después d
 
 1. **Propuesta** (`POST posgrado/tramite/{id}/previo`): la capturan el egresado o su director o codirector: fecha (al
    menos 10 días hábiles; se sugieren 15), hora (07:00–20:00), modalidad (presencial o en línea con plataforma), modelo de
-   tesis (tradicional o por artículo) y de 3 a 7 integrantes con correo. «Guardar y enviar a firma» emite la solicitud
+   tesis (tradicional o por artículo) y los siete integrantes con correo (Art. 65 del REA: cinco propietarios y dos
+   suplentes, a lo más un propietario externo al programa; la misma regla vale para el definitivo). «Guardar y enviar a firma» emite la solicitud
    (firma el director) y el visto bueno (firma cada sinodal), cada quien con su enlace personal por correo. Si cambian
    nombres, fecha u hora antes de que firmen todos, los documentos se regeneran y se piden de nuevo las firmas.
 2. **Requisitos**: el egresado o su dirección suben los PDF; Apoyo a Grado los valida o devuelve.
 3. **Programación** (`POST posgrado/gestion/{id}/previo/programar`, Apoyo a Grado): pide requisitos validados, la firma del
    director y de todo el sínodo, sin respuestas «No», y la fecha a 10 días hábiles o más de la **recepción total** (la última
-   validación o firma). Cualquier falta solo se salva con justificación escrita (bitácora). Al programar se emiten los
+   validación o firma). **No hay salvedades**: con una falta no se programa. El definitivo tampoco admite salvedades y su
+   fecha queda a 10 días hábiles o más (Art. 66). Al programar se emiten los
    oficios de invitación y el acuse (`invitaciones_previo`, `acuse_previo`) para la firma de la Coordinación y se avisa al
    egresado, al director y codirector y a la Coordinación. Se puede reprogramar; también devolver la propuesta
    (`…/previo/devolver`), lo que cancela la solicitud, el visto bueno y sus firmas.
@@ -38,9 +44,15 @@ y el formato «Visto Bueno para realización de evaluación previa». Después d
    Exámenes Previos (el acta se llena a mano). En línea, primero valida el reporte final de observaciones. La fecha queda
    como `fecha_previo` del interesado (va en el voto aprobatorio) y el trámite pasa al momento 1.
 
-**Previo presentado fuera de Traza FI** (`POST posgrado/tramite/{id}/previo-externo`): el egresado declara la fecha y sigue
-con el definitivo; mientras no haya propuesta en firma puede volver a «tramitarlo aquí». Los trámites anteriores que ya
-tenían `fecha_previo` sin datos del previo cuentan como externos (`Flujo::previoExterno`).
+**Previo presentado antes de Traza FI**: el egresado no puede declararlo. Sube los requisitos, Apoyo a Grado los valida y
+registra el previo (`…/previo/resultado` con `externo=1`): confirma que tiene el oficio del director y el visto bueno
+firmado, que revisó el Libro de Exámenes Previos y anota de dónde consta.
+
+## Pendiente de automatizar (hoy se revisa a mano)
+
+- Art. 64 III: voto aprobatorio del codirector y del tutor (la plataforma solo pide el del director).
+- Art. 53: plazos desde la última calificación (hoy el egresado declara si necesita autorización).
+- Art. 65: presidente y secretario del sínodo por antigüedad.
 
 ## Quién ve qué y recordatorios
 
@@ -68,9 +80,9 @@ vigencia (el acta del previo se llena a mano).
 
 ## Archivos
 
-`Catalogo` (momento 0, `requisitosPrevio`, constantes `PREVIO_*`), `Flujo` (`evaluarPrevio`, `pasoPrevio`, `previoExterno`),
+`Catalogo` (momento 0, `requisitosPrevio`, constantes `PREVIO_*`), `Flujo` (`evaluarPrevio`, `pasoPrevio`, `externosAlPrograma`),
 `Services/Formatos` (`datosPara`, `solicitudPrevio` y variantes previas de visto bueno, invitaciones y acuse),
 `Services/Firmas` (firmantes desde `datos.previo.miembros`), `Services/Recordatorios`, `Services/Aviso`,
-`TramiteController` (`previo`, `previoExterno`, `recordar`), `GestionController` (`previo*`), vistas `tramite.php`,
+`TramiteController` (`previo`, `recordar`), `GestionController` (`previo*`), vistas `tramite.php`,
 `gestion_tramite.php`, `firma.php`, `_firmantes.php`. Sin migración: todo vive en `pos_tramites.datos` (cifrado),
 `pos_hitos` (`programacion_previo`, `acuse_previo_cierre`, `resultado_previo`), `pos_firmas` y `pos_eventos`.

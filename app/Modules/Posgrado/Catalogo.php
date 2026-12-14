@@ -84,7 +84,7 @@ final class Catalogo
     public static function momentos(): array
     {
         return [
-            0 => ['titulo' => 'Examen previo', 'breve' => 'Examen previo', 'texto' => 'Sube los requisitos del previo; tu director solicita la evaluación previa y cada integrante del sínodo da su visto bueno en línea. Apoyo a Grado la programa, la Coordinación firma las invitaciones y cada sinodal acusa de recibido en línea.'],
+            0 => ['titulo' => 'Examen previo', 'breve' => 'Examen previo', 'texto' => 'Sube los requisitos del previo; tu director solicita la evaluación previa y cada integrante del sínodo da su visto bueno en línea. Apoyo a Grado la programa, la Coordinación firma las invitaciones y cada sinodal acusa de recibido en línea. Mientras el previo no quede registrado no se puede solicitar el examen de grado.'],
             1 => ['titulo' => 'Reúne tus requisitos', 'breve' => 'Requisitos', 'texto' => 'Con tu examen previo aprobado y sus observaciones atendidas: captura tus datos (con la fecha del previo), pide el voto aprobatorio a tu director, sube tus documentos en PDF y lleva los originales a Apoyo a Grado para el cotejo.'],
             2 => ['titulo' => 'Propón sínodo y fecha del examen definitivo', 'breve' => 'Sínodo y fecha', 'texto' => 'Propón a los siete integrantes de tu sínodo y la fecha de tu examen definitivo; tu director y tu sínodo firman en línea desde su correo.'],
             3 => ['titulo' => 'Invitaciones al sínodo', 'breve' => 'Invitaciones', 'texto' => 'La Coordinación firma las invitaciones a tu examen definitivo; cada integrante recibe la suya por correo y acusa de recibido en línea.'],
@@ -97,7 +97,9 @@ final class Catalogo
     public const PREVIO_DIAS_SUGERIDOS = 15;
     public const PREVIO_ACUSE_DIAS_ANTES = 2;
     public const PREVIO_REPORTE_DIAS = 3;
-    public const PREVIO_MIN_SINODALES = 3;
+    /** Art. 65 del REA: cinco propietarios y dos suplentes; a lo más un propietario externo al programa. */
+    public const SINODO_PROPIETARIOS = 5;
+    public const PREVIO_MIN_SINODALES = 7;
     public const PREVIO_MAX_SINODALES = 7;
 
     /** Modelo de tesis que se presenta en el previo. */
