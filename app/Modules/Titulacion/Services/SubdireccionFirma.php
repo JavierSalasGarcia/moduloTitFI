@@ -209,10 +209,16 @@ final class SubdireccionFirma
 
     public static function bitacora(int $limite = 100): array
     {
+        $roles = self::rolesSesion();
+        if (!$roles) {
+            return [];
+        }
+        $marcas = implode(',', array_fill(0, count($roles), '?'));
         return Database::todas(
             "SELECT f.*, t.folio, u.nombre AS firmante_nombre, u.email AS firmante_email
              FROM tit_firmas_subdireccion f JOIN tit_tramites t ON t.id = f.tramite_id LEFT JOIN usuarios u ON u.id = f.firmante_id
-             WHERE f.estado = 'firmado' ORDER BY f.firmado_en DESC LIMIT " . (int) $limite
+             WHERE f.estado = 'firmado' AND f.rol_firma IN ($marcas) ORDER BY f.firmado_en DESC LIMIT " . (int) $limite,
+            $roles
         );
     }
 

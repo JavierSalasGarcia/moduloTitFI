@@ -1,0 +1,46 @@
+# Dirección: firmar desde la bandeja única el oficio de un sinodal cuando está dirigido al propio Subdirector Académico.
+# Usa un caso y profesorado «Capacitación Ejemplo» de Ingeniería Electrónica, separados de las demás series.
+titulo: Firmar un documento de titulación desde Dirección
+antes:
+  - preparar: [cuenta, "{alumno}", "{alumno_nombre}", femenino, "{clave}", IEL, "10"]
+  - preparar: [profesor, "{coordinadora}", "Carla Capacitación Ejemplo Ríos", femenino, Dra., "{clave}"]
+  - preparar: [profesor, "{asesor_usuario}@uaemex.mx", "Alberto Capacitación Ejemplo Mora", masculino, Dr., "{clave}"]
+  - preparar: [profesor, "{profesora_b_usuario}@uaemex.mx", "Beatriz Capacitación Ejemplo Luna", femenino, Dra., "{clave}"]
+  - preparar: [profesor, "{profesor_c_usuario}@uaemex.mx", "César Capacitación Ejemplo Soto", masculino, Dr., "{clave}"]
+  - preparar: [profesor, "{profesora_d_usuario}@uaemex.mx", "Diana Capacitación Ejemplo Gil", femenino, "M. en I.", "{clave}"]
+  - preparar: [profesor, "{profesor_e_usuario}@uaemex.mx", "Esteban Capacitación Ejemplo Paz", masculino, "M. en C.", "{clave}"]
+  - preparar: [autoridad, prueba.subdirector.academico@uaemex.mx, "{clave}"]
+  - preparar: [autoridad, "{correo}", "{clave}"]
+  - preparar: [comite, "{coordinadora}", electronica, "{asesor_usuario}@uaemex.mx,{profesora_b_usuario}@uaemex.mx,{profesor_c_usuario}@uaemex.mx"]
+  - preparar: [personal, "{alumno}", firmas_direccion]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: Cuando un documento de titulación requiere tu firma como Director, te llega un correo y un pendiente. Abre tus Notificaciones.
+    hacer:
+      - menu: [Notificaciones]
+  - decir: En «Pendientes por hacer», abre la firma de Titulación.
+    hacer:
+      - resaltar: "main a[href*='/titulacion/firmas']"
+      - esperar: 1
+      - clic: "main a[href*='/titulacion/firmas']"
+      - cargar: ""
+  - decir: Aquí ves únicamente los documentos que corresponden a la Dirección. En este caso firmas el oficio dirigido al propio Subdirector Académico.
+    hacer:
+      - resaltar: "form[action$='/titulacion/firmas/firmar'] table"
+      - esperar: 1.5
+  - decir: Con «Ver» puedes revisar el documento completo antes de firmarlo.
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "form[action$='/titulacion/firmas/firmar'] a:has-text('Ver')"
+      - esperar: 1
+  - decir: Marca el documento y presiona «Firmar seleccionados».
+    hacer:
+      - quitar_resaltes: ""
+      - marcar: "form[action$='/titulacion/firmas/firmar'] input[name='ids[]']"
+      - clic: "form[action$='/titulacion/firmas/firmar'] button:has-text('Firmar seleccionados')"
+      - cargar: ""
+  - decir: El sello de la Dirección queda en el oficio y el trámite continúa. La bitácora conserva quién firmó y la huella del documento.
+    hacer:
+      - resaltar: ".flash"
+      - esperar: 1.5

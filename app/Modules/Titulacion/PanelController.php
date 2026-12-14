@@ -253,7 +253,7 @@ final class PanelController extends TitulacionBase
             $add('Oficio', 'Firmar de recibido el oficio del ' . (Services\Oficios::EXAMEN[$s['tipo']] ?? 'examen') . ' del ' . Services\Oficios::fecha($s['fecha']), 'titulacion/sinodal/mio/' . (int) $s['id'], (int) $s['tramite_id'], $s['folio'], $s['enviado_en']);
         }
         if (Services\SubdireccionFirma::puedeFirmar() && ($n = count(Services\SubdireccionFirma::pendientes())) > 0) {
-            $add('Firmas', $n . ' documento(s) esperan tu firma electrónica', 'titulacion/firmas', null, null);
+            $add('Firmas', $n === 1 ? '1 documento espera tu firma electrónica' : $n . ' documentos esperan tu firma electrónica', 'titulacion/firmas', null, null);
         }
         if (TitulacionAccess::esPersonal()) {
             $porValidar = (int) Database::valor("SELECT COUNT(DISTINCT d.tramite_id) FROM tit_documentos d JOIN tit_tramites t ON t.id = d.tramite_id WHERE d.origen = 'alumno' AND d.estado = 'en_revision' AND d.pendiente_firmas = 0 AND d.clave <> 'solicitud_coasesoria' AND t.estado = 'abierto'");

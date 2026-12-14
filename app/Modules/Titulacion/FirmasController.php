@@ -32,8 +32,17 @@ final class FirmasController extends TitulacionBase
         $this->soloFirmantes();
         SubdireccionFirma::procesarPiloto();
         $esSub = SubdireccionFirma::esSubdirector();
+        $rolFirma = SubdireccionFirma::esDirector() ? 'director'
+            : (SubdireccionFirma::esJefeTitulacion() ? 'jefe_titulacion'
+            : ($esSub ? 'subdirector' : 'asistente'));
+        $titulo = match ($rolFirma) {
+            'director' => 'Titulación · Firmas de la Dirección',
+            'jefe_titulacion' => 'Titulación · Vo. Bo. de Evaluación Profesional',
+            default => 'Titulación · Firmas de la Subdirección Académica',
+        };
         $this->vista('firmas', [
-            'titulo' => 'Titulación · Firmas de la Subdirección',
+            'titulo' => $titulo,
+            'rolFirma' => $rolFirma,
             'esSubdirector' => $esSub,
             'pendientes' => SubdireccionFirma::pendientes(),
             'bitacora' => SubdireccionFirma::bitacora(),

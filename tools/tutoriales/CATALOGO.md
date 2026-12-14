@@ -4,6 +4,9 @@ Plan y avance (`guiones/<actor>/<serie>/<NN_video>.yaml`). La carpeta del guion 
 (`tutoriales_youtube/<actor>/<serie>/`) y su renglón en `tutoriales_youtube/catalogo.csv` (campo `cursos` para las listas
 de reproducción). Todo audio se genera con la voz clonada (Chatterbox es-mx-latam a 16 bits); nunca con Piper.
 
+Las secuencias que se entregan a cada actor están en [`CAPACITACION.md`](CAPACITACION.md). Al generar videos también se
+crea `tutoriales_youtube/capacitacion.csv`, con un renglón por curso y video para poder filtrar y compartir cada ruta.
+
 ## Cómo se arma un video
 
 - **Un video por hito del proceso de la persona**, no por pantalla ni por etapa: quien ve la serie de su caso encuentra pocos
@@ -89,8 +92,8 @@ alumnos, para poder generarse sin cruzarse con ellos:
 - subdireccion/titulacion: 🔧 01 firmar los documentos de titulación en «Por firmar» (`autoridad.firmas`), con el
   nombre real del Subdirector Académico, que autorizó usarlo (va en `autoridades.local.json`, no versionado)
 - profesor (otros): ⬜ mis asesorados y pendientes
-- direccion/titulacion: ⬜ firmar en «Por firmar» lo que lleva la firma del Director (nombre real autorizado)
-- Jefatura de Evaluación Profesional: ⬜ Vo. Bo. del oficio de aprobación del tema (nombre ficticio «Ejemplo»)
+- direccion/titulacion: 🔧 01 firmar en «Por firmar» lo que lleva la firma del Director (guion ensayado; nombre real autorizado)
+- Jefatura de Evaluación Profesional: 🔧 01 Vo. Bo. del oficio de aprobación del tema (guion ensayado; nombre ficticio «Ejemplo»)
 - titulacion (personal): ⬜ protocolos recibidos y dictámenes que requieren al coordinador (`personal.protocolos`) ·
   ⬜ seguimiento y rezagos (`personal.seguimiento`) · ⬜ validar documentos y atender trámites · ⬜ cotejo de originales ·
   ⬜ fecha de toma de protesta y resultado · ⬜ oficios · ⬜ constancias (e históricas) · ⬜ expedientes a Servicios

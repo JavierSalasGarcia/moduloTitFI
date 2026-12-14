@@ -118,7 +118,8 @@ $r = AccessControl::internal(function () use ($accion, $correo, $argv): array {
             // personal <alumno> <escena> [correo]: deja listo, con el trámite (tesis) de ese alumno, lo que verá el personal:
             // en_comision (protocolo con la encargada del comité), revision <revisor> (asignada a ese revisor),
             // por_dictaminar (revisiones firmadas), sinodo_previo / sinodo_definitivo (por ratificar en la Coordinación),
-            // oficio_sinodal <sinodal> (oficio de citación firmado por la Subdirección, por firmar de recibido).
+            // oficio_sinodal <sinodal> (oficio firmado por la Subdirección, por firmar de recibido),
+            // firmas_subdireccion, firmas_direccion o vobo_jefatura (documentos pendientes de cada autoridad).
             return escenaPersonal($id, $correo, (string) ($argv[3] ?? ''), strtolower((string) ($argv[4] ?? '')));
 
         case 'codigo_registro':
@@ -259,6 +260,19 @@ function protocoloEjemploPersonal(): array
         'referencias' => 'Farrar, C. y Worden, K. (2013). Structural Health Monitoring. Wiley.'];
 }
 
+/** Caso separado para los videos de autoridades; no comparte personas con las otras series. */
+function protocoloEjemploAutoridades(): array
+{
+    return ['titulo' => 'Sistema electrónico para supervisar el consumo de energía en laboratorios', 'area' => 'Electrónica y energía',
+        'asesor' => 'Alberto Capacitación Ejemplo Mora', 'asesor_correo' => 'alberto.capacitacion.ejemplo@uaemex.mx', 'asesor_grado' => 'Dr.', 'asesor_genero' => 'masculino',
+        'planteamiento' => 'Los laboratorios no cuentan con medición continua de su consumo eléctrico.',
+        'justificacion' => 'Medir el consumo permite detectar desperdicios y planear acciones de ahorro.',
+        'hipotesis' => 'Un sistema de medición distribuida identifica los periodos de mayor consumo.',
+        'objetivo' => 'Desarrollar un sistema electrónico para supervisar el consumo de energía en laboratorios.',
+        'metodologia' => 'Diseño de sensores, adquisición de datos y validación en un laboratorio de ejemplo.',
+        'referencias' => 'Boylestad, R. (2018). Introducción al análisis de circuitos. Pearson.'];
+}
+
 function comiteTutorial(int $encargadaId, string $encargada, string $carrera, array $miembros): array
 {
     $carreras = \App\Modules\Titulacion\Catalogo::carreras();
@@ -294,12 +308,22 @@ function escenaPersonal(int $alumnoId, string $correo, string $escena, string $o
     $J = \App\Modules\Titulacion\Services\Jurado::class;
     $usuario = static fn(string $email): array => Database::una('SELECT id, nombre, email, grado, genero FROM usuarios WHERE email = ?', [$email])
         ?? throw new RuntimeException('Falta la cuenta ' . $email);
-    $GLOBALS['tutorial_protocolo'] = protocoloEjemploPersonal();
-    $titulo = protocoloEjemploPersonal()['titulo'];
+    $casoAutoridades = in_array($escena, ['firmas_direccion', 'vobo_jefatura'], true);
+    $GLOBALS['tutorial_protocolo'] = $casoAutoridades ? protocoloEjemploAutoridades() : protocoloEjemploPersonal();
+    $GLOBALS['tutorial_encargado'] = $casoAutoridades ? 'carla.capacitacion.ejemplo@uaemex.mx' : null;
+    $titulo = $GLOBALS['tutorial_protocolo']['titulo'];
     $conTitulo = static function (array $r) use ($titulo): array {
         Database::ejecutar('UPDATE tit_tramites SET titulo = ? WHERE id = ?', [$titulo, $r['tramite']]);
         return $r;
     };
+
+    if ($escena === 'vobo_jefatura') {
+        $r = $conTitulo(tramiteEnEtapa($alumnoId, $correo, 'tesis', 'protocolo', 'aprobado', null, $titulo));
+        $t = $R::obtener($r['tramite']);
+        $jefatura = $usuario('prueba.jefatura.titulacion@uaemex.mx');
+        \App\Modules\Titulacion\Services\AprobacionTema::emitir($t, date('Y-m-d'), 'Ninguna.', (int) $jefatura['id']);
+        return $r;
+    }
 
     if (in_array($escena, ['en_comision', 'revision', 'por_dictaminar'], true)) {
         $r = $conTitulo(tramiteEnEtapa($alumnoId, $correo, 'tesis', 'protocolo', 'enviados', null, $titulo));
@@ -345,14 +369,17 @@ function escenaPersonal(int $alumnoId, string $correo, string $escena, string $o
         return $r;
     }
 
-    if (in_array($escena, ['sinodo_previo', 'sinodo_definitivo', 'oficio_sinodal', 'firmas_subdireccion'], true)) {
+    if (in_array($escena, ['sinodo_previo', 'sinodo_definitivo', 'oficio_sinodal', 'firmas_subdireccion', 'firmas_direccion'], true)) {
         $tipo = $escena === 'sinodo_definitivo' ? 'definitivo' : 'previo';
         $etapa = $tipo === 'definitivo' ? 'fecha' : 'revision';
         $r = $conTitulo(tramiteEnEtapa($alumnoId, $correo, 'tesis', $etapa, 'enviados', null, $titulo));
         $t = $R::obtener($r['tramite']);
         $propuesta = [];
-        foreach (['victor', 'irene', 'mauricio', 'noemi', 'oscar'] as $i => $n) {
-            $p = $usuario($n . '.ejemplo@uaemex.mx');
+        $correosSinodo = $escena === 'firmas_direccion'
+            ? ['prueba.subdirector.academico@uaemex.mx', 'beatriz.capacitacion.ejemplo@uaemex.mx', 'cesar.capacitacion.ejemplo@uaemex.mx', 'diana.capacitacion.ejemplo@uaemex.mx', 'esteban.capacitacion.ejemplo@uaemex.mx']
+            : array_map(static fn(string $n): string => $n . '.ejemplo@uaemex.mx', ['victor', 'irene', 'mauricio', 'noemi', 'oscar']);
+        foreach ($correosSinodo as $emailSinodal) {
+            $p = $usuario($emailSinodal);
             $propuesta[] = ['nombre' => $p['nombre'], 'grado' => $p['grado'], 'genero' => $p['genero'], 'email' => $p['email']];
         }
         $sinodo = \App\Modules\Titulacion\Services\AgendaExamen::sinodo($propuesta);
@@ -360,13 +387,13 @@ function escenaPersonal(int $alumnoId, string $correo, string $escena, string $o
         $fecha = (new DateTimeImmutable($tipo === 'definitivo' ? '+63 days' : '+49 days'))->modify('next tuesday')->format('Y-m-d');
         $J::solicitar($t, $etapa, $tipo, ['fecha' => $fecha, 'hora' => '12:00', 'lugar' => 'Sala de exámenes profesionales, edificio A', 'propuesta' => $sinodo], $alumnoId);
         $r['asignacion'] = (int) Database::valor("SELECT id FROM tit_asignaciones_jurado WHERE tramite_id = ? AND estado = 'solicitada' ORDER BY id DESC LIMIT 1", [$r['tramite']]);
-        if (!in_array($escena, ['oficio_sinodal', 'firmas_subdireccion'], true)) {
+        if (!in_array($escena, ['oficio_sinodal', 'firmas_subdireccion', 'firmas_direccion'], true)) {
             return $r;
         }
         $a = Database::una('SELECT * FROM tit_asignaciones_jurado WHERE id = ?', [$r['asignacion']]);
         $J::firmarAsignacion($a, $usuario((string) $a['coord_email']), $sinodo);
-        if ($escena === 'firmas_subdireccion') {
-            return $r;   // los oficios de los cinco sinodales esperan la firma de la Subdirección
+        if (in_array($escena, ['firmas_subdireccion', 'firmas_direccion'], true)) {
+            return $r;   // los oficios esperan la firma de la autoridad que corresponde a cada destinatario
         }
         $sub = (int) (Database::valor("SELECT id FROM usuarios WHERE email = 'prueba.subdirector.academico@uaemex.mx'") ?: $alumnoId);
         foreach (Database::todas("SELECT * FROM tit_firmas_subdireccion WHERE tramite_id = ? AND estado = 'pendiente' AND formato = 'oficio_sinodal'", [$r['tramite']]) as $f) {
@@ -396,7 +423,8 @@ function protocoloDictaminado(int $id, int $alumnoId, bool $aprobado): void
             pdfEjemplo($id, 'protocolo_firmado', 'Solicitud y protocolo firmados', ''), 'protocolo.pdf', $alumnoId);
     }
     $t = $R::obtener($id);
-    $encargado = (int) (Database::valor("SELECT id FROM usuarios WHERE email = 'prueba.encargada.comision@uaemex.mx'") ?: $alumnoId);
+    $correoEncargado = (string) ($GLOBALS['tutorial_encargado'] ?? 'prueba.encargada.comision@uaemex.mx');
+    $encargado = (int) (Database::valor('SELECT id FROM usuarios WHERE email = ?', [$correoEncargado]) ?: $alumnoId);
     $ronda = \App\Modules\Titulacion\RevisionRepository::crearRonda($id, (string) ($t['datos']['datos']['carrera'] ?? 'computacion'), $doc);
     $obs = "Revisor 1:\nAgrega datos que muestren la relevancia del problema que atiende tu trabajo (cuántos residuos se procesan y con qué errores).\n\n"
         . "Revisor 2:\nPrecisa cómo medirás los resultados: cuántas imágenes usarás y cómo medirás la exactitud del modelo.";

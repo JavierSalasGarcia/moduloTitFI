@@ -1,0 +1,42 @@
+# Jefatura de Evaluación Profesional: dar el Vo. Bo. al oficio de aprobación del tema antes de la firma de Subdirección.
+# Usa un caso «Capacitación Ejemplo» de Ingeniería Electrónica, separado de las demás series.
+titulo: Dar el visto bueno al oficio de aprobación del tema
+antes:
+  - preparar: [cuenta, "{alumno}", "{alumno_nombre}", femenino, "{clave}", IEL, "10"]
+  - preparar: [profesor, "{coordinadora}", "Carla Capacitación Ejemplo Ríos", femenino, Dra., "{clave}"]
+  - preparar: [profesor, "{asesor_usuario}@uaemex.mx", "Alberto Capacitación Ejemplo Mora", masculino, Dr., "{clave}"]
+  - preparar: [autoridad, "{correo}", "{clave}"]
+  - preparar: [autoridad, prueba.subdirector.academico@uaemex.mx, "{clave}"]
+  - preparar: [comite, "{coordinadora}", electronica, "{asesor_usuario}@uaemex.mx"]
+  - preparar: [personal, "{alumno}", vobo_jefatura]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: Cuando el comité aprueba un protocolo, te llega un correo y un pendiente para revisar el oficio. Abre tus Notificaciones.
+    hacer:
+      - menu: [Notificaciones]
+  - decir: En «Pendientes por hacer», abre la firma de Titulación.
+    hacer:
+      - resaltar: "main a[href*='/titulacion/firmas']"
+      - esperar: 1
+      - clic: "main a[href*='/titulacion/firmas']"
+      - cargar: ""
+  - decir: La bandeja muestra el oficio de aprobación de tema que espera tu visto bueno.
+    hacer:
+      - resaltar: "form[action$='/titulacion/firmas/firmar'] table"
+      - esperar: 1.5
+  - decir: Con «Ver» puedes revisar el oficio completo antes de autorizarlo.
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "form[action$='/titulacion/firmas/firmar'] a:has-text('Ver')"
+      - esperar: 1
+  - decir: Marca el oficio y presiona «Firmar seleccionados» para poner tu Vo. Bo.
+    hacer:
+      - quitar_resaltes: ""
+      - marcar: "form[action$='/titulacion/firmas/firmar'] input[name='ids[]']"
+      - clic: "form[action$='/titulacion/firmas/firmar'] button:has-text('Firmar seleccionados')"
+      - cargar: ""
+  - decir: El mismo oficio pasa ahora a la firma de la Subdirección Académica. Cuando se firme, el pasante podrá descargarlo desde su trámite.
+    hacer:
+      - resaltar: ".flash"
+      - esperar: 1.5

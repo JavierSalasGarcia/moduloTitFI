@@ -52,7 +52,9 @@ marca de agua inaudible de Resemble AI (Perth). Rutas: `TUTORIALES_CHATTERBOX_PY
 
 `tutoriales_youtube/<actor>/<modulo>/<NN_funcion>.mp4` (1920 × 1080, H.264 y AAC), con su `.srt` (subtítulos; YouTube
 los acepta tal cual), su `.txt` (título y descripción para pegar) y su `.json` (metadatos). `catalogo.csv` reúne un
-renglón por video (actor, módulo, función, título, cursos, archivo) para armar las listas de reproducción por curso. La carpeta no se versiona. `tutoriales_youtube/_trabajo/` guarda la voz
+renglón por video (actor, módulo, función, título, cursos, archivo). `capacitacion.csv` normaliza esa información en un
+renglón por curso y video para filtrar y compartir rutas por actor. El orden pedagógico se conserva en
+`tools/tutoriales/CAPACITACION.md`. La carpeta no se versiona. `tutoriales_youtube/_trabajo/` guarda la voz
 en caché (por texto: si la frase no cambia no se vuelve a sintetizar) y los cuadros de la última grabación.
 
 ## Guiones
@@ -146,7 +148,7 @@ modulo_titulo: Primeros pasos                 # nombre de la serie en la portada
 titulo: Revisar tus notificaciones            # verbo en infinitivo o «Tu …»; sale en portada y en YouTube
 subtitulo: Lo que tienes por hacer y los mensajes que te llegaron.
 descripcion: Dónde ver tus pendientes y tu bandeja de notificaciones en Traza FI.   # una frase, para YouTube
-cursos: [Introducción a Traza FI]             # listas de reproducción
+cursos: [Introducción a Traza FI]             # una o más rutas de capacitación o listas de reproducción
 datos:
   correo: diego.ejemplo@uaemex.mx             # siempre ficticio, con «ejemplo»
   clave: Tutorial-2026!

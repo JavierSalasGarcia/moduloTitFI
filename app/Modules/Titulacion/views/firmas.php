@@ -3,10 +3,24 @@ use App\Core\Auth;
 use App\Modules\Titulacion\Services\SubdireccionFirma;
 include __DIR__ . '/_estilos.php';
 $csrf = e(Auth::csrfToken());
-$rotulo = ['personal' => 'Subdirector', 'delegada' => 'Asistente (por delegación)', 'automatica' => 'Piloto automático'];
+$rotuloFirma = static function (array $firma): string {
+  if (($firma['capacidad'] ?? '') === 'delegada') return 'Asistente (por delegación)';
+  if (($firma['capacidad'] ?? '') === 'automatica') return 'Piloto automático';
+  return match ($firma['rol_firma'] ?? 'subdirector') {
+    'director' => 'Dirección',
+    'jefe_titulacion' => 'Jefatura de Evaluación Profesional',
+    default => 'Subdirección Académica',
+  };
+};
+$explicacion = match ($rolFirma ?? 'subdirector') {
+  'director' => 'Aquí están los documentos de titulación que requieren la firma de la Dirección. Al firmar se estampa un sello electrónico con el nombre y cargo del Director, el folio y la huella del documento.',
+  'jefe_titulacion' => 'Aquí están los oficios de aprobación de tema que requieren el Vo. Bo. de la Jefatura de Evaluación Profesional. Después pasan a la firma de la Subdirección Académica.',
+  'asistente' => 'Aquí están los documentos de titulación que esperan la firma de la Subdirección Académica y que puedes firmar por delegación. El sello lo indica y la bitácora conserva quién firmó realmente.',
+  default => 'Aquí están los documentos de titulación que esperan la firma de la Subdirección Académica. Al firmar se estampa un sello electrónico con el nombre y cargo del Subdirector, el folio y la huella del documento.',
+};
 ?>
 <div class="tit-cabecera"><div>
-  <p class="texto-secundario">Documentos de titulación (formatos de solicitud y oficios) que ya fueron firmados por el pasante o generados por el departamento y llevan el nombre del Subdirector Académico. Al firmar se estampa un sello electrónico con su nombre y cargo, el folio y la huella del documento. Cuando firma el asistente o el piloto, el sello añade una leyenda discreta y la bitácora conserva quién firmó realmente.</p>
+  <p class="texto-secundario"><?= e($explicacion) ?></p>
 </div></div>
 
 <section class="tarjeta" style="margin-bottom:18px">
@@ -110,7 +124,7 @@ $rotulo = ['personal' => 'Subdirector', 'delegada' => 'Asistente (por delegació
       <tr>
         <td><?= e(date('d/m/Y H:i', strtotime($b['firmado_en']))) ?></td>
         <td><?= e($b['descripcion']) ?></td>
-        <td><?= e($rotulo[$b['capacidad']] ?? '') ?><?= $b['firmante_nombre'] ? ' · ' . e($b['firmante_nombre']) : '' ?></td>
+        <td><?= e($rotuloFirma($b)) ?><?= $b['firmante_nombre'] ? ' · ' . e($b['firmante_nombre']) : '' ?></td>
         <td><code><?= e(substr((string) $b['hash_firmado'], 0, 12)) ?></code></td>
         <td><a class="btn btn-mini" target="_blank" rel="noopener" href="<?= url(\App\Modules\Titulacion\Services\Archivos::url('firma', (int) $b['id'])) ?>">PDF</a></td>
       </tr>

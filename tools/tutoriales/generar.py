@@ -32,16 +32,18 @@ def clave_aviso(d):
 
 
 def catalogo():
-    """tutoriales_youtube/catalogo.csv: un renglón por video, para armar listas de reproducción por curso."""
+    """Genera los catálogos por video y por ruta de capacitación."""
     import csv
     import json
     filas = []
     for m in sorted(glob.glob(os.path.join(motor.SALIDA, '**', '*.json'), recursive=True)):
-        if '_trabajo' in m:
+        relativo = os.path.relpath(m, motor.SALIDA)
+        if any(parte.startswith('_') for parte in relativo.split(os.sep)):
             continue
         d = json.load(open(m, encoding='utf-8'))
         d['archivo'] = os.path.relpath(m[:-5] + '.mp4', motor.SALIDA).replace('\\', '/')
-        d['cursos'] = ', '.join(d.get('cursos') or [])
+        d['_cursos'] = list(d.get('cursos') or [])
+        d['cursos'] = ', '.join(d['_cursos'])
         d['aviso'] = d.get('aviso') or clave_aviso(d)
         filas.append(d)
     # aviso: casilla de Titulación → Configuración → Videos tutoriales donde va el enlace de YouTube del video, para que
@@ -51,6 +53,28 @@ def catalogo():
         w = csv.DictWriter(f, fieldnames=campos, extrasaction='ignore')
         w.writeheader()
         w.writerows(filas)
+
+    # Una fila por pertenencia a un curso. Así se puede filtrar, ordenar o compartir
+    # la capacitación de un actor sin separar a mano el campo múltiple `cursos`.
+    orden_curso = {}
+    filas_capacitacion = []
+    for d in filas:
+        for curso in d['_cursos']:
+            orden_curso[curso] = orden_curso.get(curso, 0) + 1
+            filas_capacitacion.append({
+                'curso': curso,
+                'orden': orden_curso[curso],
+                'actor': d.get('actor', ''),
+                'serie': d.get('modulo', ''),
+                'titulo': d.get('titulo', ''),
+                'archivo': d.get('archivo', ''),
+                'aviso': d.get('aviso', ''),
+            })
+    campos_capacitacion = ['curso', 'orden', 'actor', 'serie', 'titulo', 'archivo', 'aviso']
+    with open(os.path.join(motor.SALIDA, 'capacitacion.csv'), 'w', encoding='utf-8-sig', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=campos_capacitacion)
+        w.writeheader()
+        w.writerows(filas_capacitacion)
 
 
 def main(args):
