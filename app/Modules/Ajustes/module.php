@@ -28,6 +28,7 @@ return [
         'POST /ajustes/ia/clasificar' => [\App\Modules\Ajustes\InteligenciaController::class,'clasificar'],
         'GET /ajustes/accesos' => [\App\Modules\Ajustes\AccesosController::class,'index'],
         'POST /ajustes/accesos/activar' => [\App\Modules\Ajustes\AccesosController::class,'activar'],
+        'GET /ajustes/accesos/personas' => [\App\Modules\Ajustes\AccesosController::class,'personas'],
         'POST /ajustes/accesos/impersonar' => [\App\Modules\Ajustes\AccesosController::class,'impersonar'],
         'GET /ajustes/auditoria' => [\App\Modules\Ajustes\AccesosController::class,'historial'],
         'GET /ajustes'  => [AjustesController::class, 'index'],

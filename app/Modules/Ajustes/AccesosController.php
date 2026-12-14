@@ -47,6 +47,12 @@ final class AccesosController extends Controller
     {
         $this->admin(); AccessSchema::install(); Audit::record('activar_autorregistro_auditoria'); flash('exito','Autorregistro, verificación y auditoría disponibles. Umbral inicial: 100 apoyos.'); redirigir('ajustes/accesos');
     }
+    /** Buscador universal para «Entrar como…»: cualquier cuenta activa que se pueda suplantar (no administradoras), con alumnado. */
+    public function personas(): never
+    {
+        $this->admin();
+        \App\Core\BuscadorPersonas::responder(['titular', 'operativo', 'coordinador', 'profesor', 'alumno', 'bibliotecario'], true);
+    }
     public function impersonar(): void
     {
         $this->admin(); if (!AccessControl::ready()) redirigir('ajustes/accesos');

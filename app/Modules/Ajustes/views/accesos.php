@@ -1,6 +1,19 @@
 <?php use App\Core\Auth; ?>
 <p>Busca cualquier cuenta para ayudar a su usuario. Actuarás con sus permisos y las acciones indicarán quién las realizó realmente. No se permite cambiar sus credenciales.</p>
 <?php if(!$listo): ?><form method="post" action="<?= url('ajustes/accesos/activar') ?>"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><button class="btn btn-primario">Activar autorregistro y auditoría</button></form><?php endif; ?>
+<?php if($listo): ?>
+<section class="card" style="padding:18px;margin:0 0 16px">
+<h3 style="margin-top:0">Entrar como otra persona</h3>
+<form method="post" action="<?= url('ajustes/accesos/impersonar') ?>" class="formulario" id="entrar-como">
+<input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
+<div><strong>Persona</strong>
+<?php $campo='usuario_id'; $url=url('ajustes/accesos/personas'); $seleccion=[]; $id='entrar-como-persona'; $max=1; $libre=false; $valor='id'; $placeholder='Escribe el nombre o correo de cualquier persona…'; $etiqueta='Persona con la que entrarás'; include dirname(__DIR__,3).'/Views/selector_personas.php'; ?></div>
+<label>Tu contraseña de administrador<input type="password" name="clave_admin" autocomplete="current-password" required></label>
+<div class="acciones-formulario"><button type="submit" class="btn btn-primario">Entrar como esta persona</button></div>
+<small class="texto-suave">Dura 30 minutos como máximo y queda en el registro de acciones con tu nombre. Las cuentas de administración no se pueden suplantar.</small>
+</form>
+</section>
+<?php endif; ?>
 <?php $pct=static fn(int $a,int $b): string => $b>0 ? number_format($a*100/$b,0).' %' : '—'; ?>
 <section class="card" style="padding:18px;margin:0 0 16px">
 <h3 style="margin-top:0">Radiografía de las cuentas</h3>
