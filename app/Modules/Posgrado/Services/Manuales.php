@@ -108,8 +108,8 @@ final class Manuales
             try {
                 $marcas = implode(',', array_fill(0, count($correos), '?'));
                 foreach (Database::todas("SELECT DISTINCT rol FROM pos_firmas WHERE LOWER(email) IN ($marcas)", $correos) as $r) {
-                    if (in_array($r['rol'], ['director', 'sinodal'], true)) {
-                        $out[] = $r['rol'];
+                    if (in_array($r['rol'], Firmas::POR_ENLACE, true)) {
+                        $out[] = $r['rol'] === 'sinodal' ? 'sinodal' : 'director';
                     }
                 }
             } catch (\Throwable) {

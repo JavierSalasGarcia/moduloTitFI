@@ -223,7 +223,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
           <dt>Examen previo</dt><dd><?= e($valor('fecha_previo')) ?><?= $pv['externo'] ? ' (presentado fuera de Traza FI, declarado por el egresado)' : '' ?></dd>
           <dt>Director(a)</dt><dd><?= e($persona('director') ?: '—') ?></dd>
           <dt>Codirector(a) · Tutor(a)</dt><dd><?= e($persona('codirector') ?: '—') ?> · <?= e($persona('tutor') ?: '—') ?></dd>
-          <dt>Art. 53 del REA</dt><dd><?= e($valor('art53')) ?></dd>
+          <dt>Última calificación (Art. 53)</dt><dd><?= e($valor('ultima_calificacion')) ?> · <?= e(['dentro de los 6 meses', 'requiere autorización de la Comisión Académica', 'último periodo: autorización y examen de suficiencia', 'plazos vencidos'][$ev['art53']]) ?></dd>
           <dt>Título</dt><dd><?= e($valor('titulo')) ?></dd>
         </dl>
 
@@ -246,7 +246,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
           <ul class="pos-lista">
             <?php foreach ($filas as $fila) {
                 $prefijo = 'req-';
-                $bloqueado = $cotejado || !$abierto;
+                $bloqueado = !$abierto || ($cotejado && !str_starts_with((string) $fila['aplica'], 'art53'));
                 if ($fila['tipo'] === 'generado' && ($fila['formato'] ?? '') === 'no_adeudo') {
                     $bloqueado = !$abierto;
                 }
@@ -265,6 +265,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
         <form class="formulario" method="post" action="<?= url($gbase . '/cotejo') ?>">
           <?= $csrf ?>
           <div class="pos-campos">
+            <label>Fecha de registro de la última calificación (según el certificado)<input type="date" name="ultima_calificacion" max="<?= e(date('Y-m-d')) ?>" value="<?= e((string) ($i['ultima_calificacion'] ?? '')) ?>" required></label>
             <label>Fecha de recepción del total de requisitos<input type="date" name="fecha" max="<?= e(date('Y-m-d')) ?>" value="<?= e(date('Y-m-d')) ?>" required></label>
             <label>Hora<input type="time" name="hora" value="<?= e(date('H:i')) ?>" required></label>
           </div>
@@ -334,7 +335,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
 
       <h3 class="pos-sub">Programación del examen definitivo</h3>
       <?php if ($ev['hecho'][2]): ?>
-        <div class="pos-ok"><?= e(Flujo::fechaLarga((string) $prog['fecha'])) ?>, <?= e((string) $prog['hora']) ?> horas, <?= e((string) $prog['modalidad']) ?>, en <?= e((string) $prog['lugar']) ?>.</div>
+        <div class="pos-ok"><?= e(Flujo::fechaLarga((string) $prog['fecha'])) ?>, <?= e((string) $prog['hora']) ?> horas, <?= e((string) $prog['modalidad']) ?>, en <?= e((string) $prog['lugar']) ?>.<br><small><?= e(\App\Modules\Posgrado\Services\Presidencia::texto($s['miembros'] ?? [], $prog)) ?></small></div>
       <?php elseif ($abierto && $ev['hecho'][1]):
           $listo = !$ev['faltanSinodo'] && $ev['propuestaEnviada'] && (!$ev['externos'] || $ev['externosAlta']);
           $salvedad = !$ev['firmasM2'] || $ev['respuestasNo']; ?>
@@ -348,6 +349,12 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
             <label>Hora<input type="time" name="hora" value="<?= e((string) ($s['hora'] ?? '')) ?>" required></label>
             <label class="ancho">Lugar, como irá en los oficios<input type="text" name="lugar" maxlength="200" placeholder="el Auditorio 120 de la Facultad de Ingeniería" required>
               <small>Se escribe después de «en …». Si es virtual, indica la plataforma.</small></label>
+            <?php $declarado = [];
+            foreach ($firmas['visto_bueno']['firmas'] ?? [] as $f) { $declarado[(int) $f['orden']] = (string) ($f['respuestas']['ingreso'] ?? ''); }
+            foreach ($s['miembros'] ?? [] as $n => $m): if (\App\Modules\Posgrado\Services\Presidencia::externoUaemex($m)) { continue; } ?>
+              <label>Ingreso a la UAEMéx: <?= e((string) $m['nombre']) ?><input type="date" name="ingreso[<?= (int) $n ?>]" min="1950-01-01" max="<?= e(date('Y-m-d')) ?>" value="<?= e($declarado[$n] ?? '') ?>" required></label>
+            <?php endforeach; ?>
+            <p class="texto-secundario ancho" style="font-size:12px;margin:0">Art. 65 del REA: preside quien tenga más antigüedad (o el Director de la Facultad si integra el sínodo) y es secretario quien tenga menos, nunca un externo al programa. Cada sinodal declara su fecha al firmar el visto bueno.</p>
             <div class="ancho"><div class="pos-radios"><label><input type="radio" name="modalidad" value="presencial"<?= $chk(($s['modalidad'] ?? 'presencial') !== 'virtual') ?>> Presencial</label><label><input type="radio" name="modalidad" value="virtual"<?= $chk(($s['modalidad'] ?? '') === 'virtual') ?>> Virtual</label></div></div>
           </div>
           <div class="acciones-formulario"><button class="btn btn-primario" type="submit" <?= $listo ? '' : 'disabled' ?>>Registrar programación</button></div>

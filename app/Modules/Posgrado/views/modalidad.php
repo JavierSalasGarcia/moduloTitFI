@@ -6,7 +6,7 @@ include __DIR__ . '/_estilos.php';
 // Requisitos resumidos: los nombres por grupo, sin la ayuda detallada (esa aparece dentro del trámite).
 $porGrupo = [];
 foreach ($requisitos as $k => $r) {
-    $porGrupo[$r['grupo']][] = $r['nombre'] . ($r['aplica'] === 'doctorado' ? ' (solo doctorado)' : ($r['aplica'] === 'art53' ? ' (solo si aplica el art. 53 del REA)' : ''));
+    $porGrupo[$r['grupo']][] = $r['nombre'] . ($r['aplica'] === 'doctorado' ? ' (solo doctorado)' : (str_starts_with($r['aplica'], 'art53') ? ' (según los plazos del art. 53 del REA)' : ''));
 }
 $otros = array_values(array_filter(array_keys(Manuales::ACTORES), static fn(string $a): bool => $a !== 'egresado' && Manuales::existe($a, $clave)));
 ?>

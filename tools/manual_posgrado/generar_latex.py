@@ -40,11 +40,14 @@ CONTACTO = ('\\section{Contacto}\nApoyo a Grado, Coordinación de Estudios Avanz
 
 GENERAL = {
     'egresado': {
-        'que': 'Capturas tus datos, subes tus requisitos en PDF, propones a tu sínodo y la fecha de tu examen, y sigues el avance en cuatro momentos. Tu director, tu sínodo y la Coordinación firman en línea; no imprimes ni recabas firmas. Siempre ves un solo siguiente paso.',
+        'que': 'Primero presentas tu examen previo: envías sus requisitos y, sin que quede registrado, no puedes solicitar el examen de grado. Después capturas tus datos, subes tus requisitos en PDF, propones a tu sínodo y la fecha de tu examen, y sigues el avance en cuatro momentos. Tu director, tu sínodo y la Coordinación firman en línea; no imprimes ni recabas firmas. Siempre ves un solo siguiente paso.',
         'entrar': ['Entra a Traza FI con tu correo institucional de alumno de posgrado.',
                    'En el menú abre \\emph{Titulación} → \\emph{Posgrado: obtener mi grado}.',
                    'Antes de comenzar puedes abrir la página de cada modalidad y descargar su manual; la modalidad la eliges al capturar tus datos.'],
-        'tencuenta': [f"La fecha del examen debe quedar al menos a {CAT['dias_minimos']} días hábiles; se sugieren {CAT['dias_sugeridos']}.",
+        'tencuenta': ['El examen previo es obligatorio: sus requisitos se envían antes de solicitar el examen de grado.',
+                      'Si pasaron más de 6 meses desde el registro de tu última calificación, el Art. 53 del Reglamento de Estudios Avanzados pide autorización de la Comisión Académica del Programa; después de 24 meses, además, el examen de suficiencia académica; pasados 48 meses ya no hay plazo.',
+                      'El voto aprobatorio lo firman tu director y, si tienes, tu codirector y tu tutor.',
+                      f"La fecha del examen debe quedar al menos a {CAT['dias_minimos']} días hábiles; se sugieren {CAT['dias_sugeridos']}.",
                       'La firma electrónica UAEMéx (la del SICDE) de cada sinodal debe estar vigente al menos un mes después del examen; la plataforma avisa si alguna no alcanza.',
                       'Las fotografías, las tres memorias USB y el resumen impreso se entregan en persona el día del cotejo.',
                       'Solo puede haber un trámite activo. Si inicias otro, antes se te explica qué pasará con el que tienes.',
@@ -56,7 +59,7 @@ GENERAL = {
                     '\\textbf{Tu examen se aplazó.} El segundo momento se reabre: propones una nueva fecha y tu director y tu sínodo vuelven a firmar.'],
     },
     'director': {
-        'que': 'Firmas en línea el voto aprobatorio y la solicitud de evaluación de grado de tu egresado, y recibes la notificación de la fecha del examen. Todo llega a tu correo con un enlace personal: no necesitas cuenta en Traza FI ni imprimir nada.',
+        'que': 'Firmas en línea la solicitud de evaluación previa, el voto aprobatorio (junto con el codirector y el tutor, si los hay) y la solicitud de evaluación de grado de tu egresado, y recibes la notificación de la fecha del examen. Todo llega a tu correo con un enlace personal: no necesitas cuenta en Traza FI ni imprimir nada.',
         'entrar': ['Abre el enlace del correo de Traza FI (por ejemplo, «Voto aprobatorio · nombre del egresado»).',
                    'Si tienes cuenta con ese mismo correo, también encuentras tus firmas en \\emph{Posgrado: firmas}.'],
         'tencuenta': ['El enlace es personal y tiene fecha de vencimiento (se indica en el correo).', 'Antes de firmar puedes leer el documento completo.',
@@ -104,7 +107,7 @@ GENERAL = {
 }
 
 QUE = {
-    'director': 'firmar el voto aprobatorio y la solicitud de evaluación de grado',
+    'director': 'firmar la solicitud de evaluación previa, el voto aprobatorio y la solicitud de evaluación de grado',
     'sinodal': 'dar tu visto bueno a la fecha y acusar de recibido tu invitación',
     'coordinacion': 'firmar los oficios y constancias del trámite',
     'apoyo_grado': 'validar, cotejar, programar, emitir y cerrar el expediente',
@@ -114,17 +117,20 @@ QUE = {
 # Secciones del recorrido por actor: (momento o '', título, explicación, tareas del manifiesto).
 SECCIONES = {
     'egresado': [
-        ('1', 'Momento 1. Reúne tus requisitos', 'Capturas tus datos (incluida la modalidad y los datos de tu director), pides el voto aprobatorio, firmas tu formato de datos y subes cada requisito en PDF. Apoyo a Grado los valida y, con los originales, hace el cotejo.', ['siguiente_1', 'datos', 'voto', 'firmar_datos', 'subir', 'devuelto', 'corregir']),
+        ('0', 'Primero: el examen previo', 'Capturas tus datos y los de tu director, subes la constancia de registro de protocolo, la de análisis de autenticidad, el folio de egresados y, si tu tesis es por artículo, la primera hoja. Con tu director propones fecha, hora y los siete integrantes del sínodo (cinco propietarios y dos suplentes, a lo más un propietario externo al programa); él firma el oficio de solicitud y cada integrante su visto bueno. La fecha debe quedar al menos a 10 días hábiles de la entrega total (se sugieren 15). Apoyo a Grado lo programa, cada sinodal acusa de recibido su invitación al menos 2 días antes y, si es en línea, se entrega el reporte final en 3 días hábiles. Mientras el previo no quede registrado no se puede solicitar el examen de grado.', []),
+        ('1', 'Momento 1. Reúne tus requisitos', 'Capturas tus datos (incluida la modalidad y los datos de tu director), anotas la fecha de registro de tu última calificación, pides el voto aprobatorio (lo firman tu director y, si tienes, tu codirector y tu tutor), firmas tu formato de datos y subes cada requisito en PDF. Apoyo a Grado los valida y, con los originales, hace el cotejo.', ['siguiente_1', 'datos', 'voto', 'firmar_datos', 'subir', 'devuelto', 'corregir']),
         ('2', 'Momento 2. Propón sínodo y fecha', 'Capturas a los cinco propietarios y los dos suplentes con su correo, la fecha y la hora. Al enviar, tu director firma la solicitud y cada integrante su visto bueno, desde su correo.', ['siguiente_2', 'sinodo', 'fecha', 'esperando', 'vigencia']),
         ('3', 'Momento 3. Invitaciones al sínodo', 'Apoyo a Grado emite las invitaciones, la Coordinación las firma y cada integrante acusa de recibido en línea.', ['acuses']),
         ('4', 'Momento 4. Examen y cierre', 'Presentas tu examen; aprobado, registras tu grado en el SICDE y capturas el folio. Apoyo a Grado emite las constancias e integra tu expediente.', ['sicde', 'concluido']),
     ],
     'director': [
-        ('1', 'Firmar el voto aprobatorio', 'Recibes el enlace cuando el egresado lo pide. Lee el documento y pulsa \\boton{Firmar}; marca antes que lo leíste.', ['voto', 'voto_hecho']),
+        ('0', 'El examen previo', 'Con tu egresado propones fecha y sínodo, y firmas en línea el oficio de solicitud de evaluación previa.', []),
+        ('1', 'Firmar el voto aprobatorio', 'Recibes el enlace cuando el egresado lo pide; el codirector y el tutor, si los hay, reciben el suyo y el voto queda completo cuando firman todos. Lee el documento y pulsa \\boton{Firmar}; marca antes que lo leíste.', ['voto', 'voto_hecho']),
         ('2', 'Firmar la solicitud de evaluación de grado', 'Cuando el egresado envía su propuesta de sínodo y fecha, recibes la solicitud para firmarla.', ['solicitud']),
     ],
     'sinodal': [
-        ('2', 'Dar el visto bueno', 'Contesta las tres preguntas (tesis concluida, entregada a usted, revisión en el periodo), escribe la vigencia de tu firma electrónica UAEMéx, marca que leíste el documento y firma.', ['visto_bueno', 'visto_bueno_externo']),
+        ('0', 'El examen previo', 'Das tu visto bueno a la fecha del previo y acusas de recibido tu invitación y la tesis, al menos 2 días antes.', []),
+        ('2', 'Dar el visto bueno', 'Contesta las tres preguntas (tesis concluida, entregada a usted, revisión en el periodo), escribe la vigencia de tu firma electrónica UAEMéx y la fecha en que ingresaste a la UAEMéx (con ella se asignan la presidencia y la secretaría del sínodo, Art. 65), marca que leíste el documento y firma.', ['visto_bueno', 'visto_bueno_externo']),
         ('2', 'Si tu firma UAEMéx no alcanza', 'El enlace te avisa y te deja actualizar la fecha; el egresado ve el aviso en su siguiente paso.', ['vigencia']),
         ('2', 'Con cuenta: «Posgrado: firmas»', 'Si tienes cuenta con el mismo correo, tus firmas pendientes y hechas están en \\emph{Posgrado: firmas}.', ['mis_firmas']),
         ('3', 'Acusar de recibido tu invitación', 'Con la invitación firmada por la Coordinación recibes un enlace: consulta tu oficio y pulsa \\boton{Acusar de recibido}.', ['acuse']),
@@ -137,10 +143,11 @@ SECCIONES = {
         ('4', 'Constancias e integración', 'Al cierre firmas las constancias de revisores y de dirección y el formato de integración de expediente.', ['firmas_cierre']),
     ],
     'apoyo_grado': [
+        ('0', 'Examen previo', 'Valida los requisitos y programa el previo solo con el visto bueno de todo el sínodo, sin respuestas «No» y con 10 días hábiles desde la entrega total. Emite invitaciones y acuse y registra el resultado tras revisar el Libro de Exámenes Previos. Un previo presentado antes de Traza FI solo lo registra Apoyo a Grado, con sus requisitos validados.', []),
         ('1', 'Bandeja y expediente', 'La bandeja cuenta los trámites por momento y los documentos por validar; cada folio abre su expediente.', ['bandeja', 'expediente']),
         ('1', 'Validar o devolver requisitos', 'Abre cada PDF y pulsa \\boton{Validar}, o escribe la observación y pulsa \\boton{Devolver}.', ['validar', 'devolver']),
-        ('1', 'Entregas en físico, no adeudo y cotejo', 'Marca lo que recibes en persona, emite la constancia de no adeudo y registra el cotejo; el oficio de cotejo queda en firma de la Coordinación.', ['fisico', 'emitir_no_adeudo', 'cotejo']),
-        ('2', 'Externos y programación', 'Con sinodales externos confirma su alta en Control Escolar. Con las firmas completas, programa fecha, hora, lugar y modalidad.', ['externos', 'programar']),
+        ('1', 'Entregas en físico, no adeudo y cotejo', 'Marca lo que recibes en persona, emite la constancia de no adeudo y registra el cotejo, confirmando contra el certificado la fecha de la última calificación (Art. 53); el oficio de cotejo queda en firma de la Coordinación.', ['fisico', 'emitir_no_adeudo', 'cotejo']),
+        ('2', 'Externos y programación', 'Con sinodales externos confirma su alta en Control Escolar. Con las firmas completas, programa fecha, hora, lugar y modalidad y confirma la fecha de ingreso a la UAEMéx de cada sinodal: la plataforma asigna presidente (mayor antigüedad) y secretario (menor, nunca externo al programa).', ['externos', 'programar']),
         ('3', 'Invitaciones', 'Emite las invitaciones, el acuse y la notificación al director; quedan en firma de la Coordinación.', ['emitir_invitaciones']),
         ('4', 'Resultado y cierre', 'Registra el resultado y el jurado, emite las constancias y el formato de integración y, con todo firmado, marca el expediente como integrado.', ['resultado', 'emitir_constancias_revisores', 'expediente_cierre']),
     ],
@@ -164,7 +171,7 @@ def clave_tarea(v):
 def proceso(actor, base='tesis'):
     """El recorrido del actor, igual en todas las modalidades (capturas de la modalidad Tesis)."""
     lst = caps(base, actor)
-    s = '\\section{El recorrido, momento por momento}\nEl trámite avanza en cuatro momentos: ' + ', '.join(f"{n}. {t(m['titulo'])}" for n, m in CAT['momentos'].items()) + '. Es igual en todas las modalidades; las pantallas son de la modalidad \\emph{Tesis}.\n'
+    s = '\\section{El recorrido, momento por momento}\nPrimero el examen previo y después cuatro momentos: ' + ', '.join(f"{n}. {t(m['titulo'])}" for n, m in enumerate(CAT['momentos']) if n > 0) + '. Es igual en todas las modalidades; las pantallas son de la modalidad \\emph{Tesis}.\n'
     usadas = set()
     for mom, titulo, texto, tareas in SECCIONES[actor]:
         sel = [(n, v) for n, v in lst if clave_tarea(v) in tareas and not v.get('movil') and n not in usadas]
@@ -184,7 +191,7 @@ def proceso(actor, base='tesis'):
 def requisitos_tex():
     por = {}
     for k, r in CAT['requisitos'].items():
-        extra = ' (solo doctorado)' if r['aplica'] == 'doctorado' else (' (solo si aplica el art. 53 del REA)' if r['aplica'] == 'art53' else '')
+        extra = ' (solo doctorado)' if r['aplica'] == 'doctorado' else (' (según los plazos del art. 53 del REA)' if r['aplica'].startswith('art53') else '')
         modo = {'fisico': ' — en persona', 'firma': ' — se firma en línea', 'generado': ' — lo genera la plataforma'}.get(r['tipo'], '')
         por.setdefault(r['grupo'], []).append(t(r['nombre'] + extra + modo))
     s = '\\subsubsection*{Tus requisitos}\n\\begin{multicols}{2}\\small\n'

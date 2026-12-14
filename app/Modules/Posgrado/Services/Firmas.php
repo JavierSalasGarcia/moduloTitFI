@@ -33,9 +33,14 @@ final class Firmas
     /** Documentos que dependen de lo que captura el egresado (se regeneran si cambian sus datos). */
     public const DEL_EGRESADO = ['voto', 'datos_interesado', 'solicitud', 'visto_bueno', 'solicitud_previo', 'vb_previo'];
 
+    /** Quienes firman desde un enlace personal enviado a su correo. */
+    public const POR_ENLACE = ['director', 'codirector', 'tutor', 'sinodal'];
+    /** Dirección de tesis: su nombre y correo salen de los datos del interesado. */
+    public const DE_TESIS = ['director', 'codirector', 'tutor'];
+
     /** Datos (de Formatos::datos) que alimentan cada documento del egresado; los correos no van en los documentos. */
     private const CAMPOS = [
-        'voto' => ['nombre', 'cuenta', 'programa', 'fecha_previo', 'modalidad_nombre', 'titulo', 'director'],
+        'voto' => ['nombre', 'cuenta', 'programa', 'fecha_previo', 'modalidad_nombre', 'titulo', 'director', 'codirector', 'tutor'],
         'datos_interesado' => ['nombre', 'cuenta', 'acentos', 'plan', 'programa', 'telefono', 'correo', 'ocupacion'],
         'solicitud' => ['nombre', 'cuenta', 'programa', 'modalidad_nombre', 'titulo', 'propuesta', 'miembros', 'director', 'modelo'],
         'visto_bueno' => ['programa', 'nombre', 'titulo', 'propuesta', 'miembros'],
@@ -54,6 +59,8 @@ final class Firmas
     {
         return match ((string) $f['rol']) {
             'director' => 'Director(a) de tesis',
+            'codirector' => 'Codirector(a) de tesis',
+            'tutor' => 'Tutor(a)',
             'sinodal' => Catalogo::esDePrevio((string) ($f['documento'] ?? ''))
                 ? 'Integrante ' . ((int) $f['orden'] + 1) . ' del sínodo del examen previo'
                 : ((int) $f['orden'] < 5 ? 'Propietario ' . ((int) $f['orden'] + 1) : 'Suplente ' . ((int) $f['orden'] - 4)) . ' del sínodo',
@@ -130,7 +137,7 @@ final class Firmas
         $r = [];
         foreach (Database::todas(
             "SELECT f.*, g.clave AS g_clave, g.generado_en AS g_en FROM pos_firmas f JOIN pos_generados g ON g.id = f.generado_id AND g.vigente = 1
-              WHERE f.tramite_id = ? AND f.estado <> 'cancelada' ORDER BY f.documento, FIELD(f.rol, 'egresado', 'director', 'coordinacion', 'direccion_fi', 'sinodal'), f.orden, f.id",
+              WHERE f.tramite_id = ? AND f.estado <> 'cancelada' ORDER BY f.documento, FIELD(f.rol, 'egresado', 'director', 'codirector', 'tutor', 'coordinacion', 'direccion_fi', 'sinodal'), f.orden, f.id",
             [$tramiteId]
         ) as $f) {
             $f['respuestas'] = self::decodificar($f['respuestas']);
@@ -277,8 +284,16 @@ final class Firmas
                 $sinodales[] = ['rol' => 'sinodal', 'orden' => $n, 'nombre' => trim((string) $m['nombre']), 'email' => strtolower(trim((string) ($m['correo'] ?? ''))), 'caja' => 'sinodal_' . $n];
             }
         }
+        // Art. 64, fracción III del REA: además del director, dan su voto aprobatorio el codirector y el tutor, si los hay.
+        $voto = [$director];
+        foreach (['codirector', 'tutor'] as $rol) {
+            if ($x[$rol] !== '') {
+                $voto[] = ['rol' => $rol, 'orden' => null, 'nombre' => $x[$rol], 'email' => strtolower(trim((string) ($i[$rol . '_correo'] ?? ''))), 'caja' => $rol];
+            }
+        }
         return match ($doc) {
-            'voto', 'solicitud', 'solicitud_previo' => [$director],
+            'voto' => $voto,
+            'solicitud', 'solicitud_previo' => [$director],
             'datos_interesado' => [['rol' => 'egresado', 'orden' => null, 'nombre' => trim((string) ($i['nombre'] ?? $t['alumno_nombre'] ?? '')), 'email' => null, 'caja' => 'egresado']],
             'visto_bueno', 'vb_previo' => $sinodales,
             'acuse', 'acuse_previo' => array_merge([$coordinacion], $sinodales),
@@ -316,7 +331,7 @@ final class Firmas
                 [(int) $t['id'], $doc, $gid, $p['rol'], $p['orden'], mb_substr($p['nombre'] !== '' ? $p['nombre'] : self::etiquetaRol($p), 0, 160), $p['email'] ?: null, json_encode($caja)]
             );
             $nombres[] = $p['nombre'];
-            if (in_array($p['rol'], ['director', 'sinodal'], true) && !in_array($doc, ['acuse', 'acuse_previo'], true)) {
+            if (in_array($p['rol'], self::POR_ENLACE, true) && !in_array($doc, ['acuse', 'acuse_previo'], true)) {
                 self::enviar($id);
             }
         }
@@ -354,7 +369,7 @@ final class Firmas
     public static function enviar(int $firmaId, bool $recordatorio = false): bool
     {
         $f = self::una($firmaId);
-        if (!$f || !filter_var((string) $f['email'], FILTER_VALIDATE_EMAIL) || !in_array($f['rol'], ['director', 'sinodal'], true)) {
+        if (!$f || !filter_var((string) $f['email'], FILTER_VALIDATE_EMAIL) || !in_array($f['rol'], self::POR_ENLACE, true)) {
             return false;
         }
         $t = PosgradoRepository::obtener((int) $f['tramite_id']);
@@ -393,7 +408,7 @@ final class Firmas
         } else {
             $que = Catalogo::firmables()[$f['documento']]['que'] ?? 'el documento';
             $asunto = Catalogo::firmables()[$f['documento']]['nombre'] . ' · ' . $alumno;
-            $texto = "Se le pide firmar en línea, como director(a) de tesis, $que de $alumno ($programa), trabajo «{$titulo}».\n\n"
+            $texto = "Se le pide firmar en línea, como $comoQuien, $que de $alumno ($programa), trabajo «{$titulo}».\n\n"
                 . 'Abra el enlace, lea el documento y pulse «Firmar». No necesita cuenta en Traza FI ni imprimir nada.';
             $boton = 'Revisar y firmar';
         }
@@ -406,7 +421,7 @@ final class Firmas
     /** Reenvío: solo a quien no ha firmado, o al sinodal que debe actualizar la vigencia de su firma UAEMéx. */
     public static function reenviar(array $f, array $t, int $usuarioId): void
     {
-        if ($f['estado'] === 'cancelada' || !in_array($f['rol'], ['director', 'sinodal'], true)) {
+        if ($f['estado'] === 'cancelada' || !in_array($f['rol'], self::POR_ENLACE, true)) {
             throw new RuntimeException('Ese enlace ya no se puede reenviar.');
         }
         $respuestas = self::decodificar($f['respuestas']);
@@ -432,20 +447,20 @@ final class Firmas
         if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 120) {
             throw new RuntimeException('Escribe un correo válido.');
         }
-        if ($f['estado'] !== 'pendiente' || !in_array($f['rol'], ['director', 'sinodal'], true)) {
+        if ($f['estado'] !== 'pendiente' || !in_array($f['rol'], self::POR_ENLACE, true)) {
             throw new RuntimeException('Solo se corrige el correo de quien aún no firma.');
         }
         $datos = $t['datos'];
         $grupo = Catalogo::esDePrevio((string) $f['documento']) ? 'previo' : 'sinodo';
-        if ($f['rol'] === 'director') {
-            $datos['interesado']['director_correo'] = $email;
+        if (in_array($f['rol'], self::DE_TESIS, true)) {
+            $datos['interesado'][$f['rol'] . '_correo'] = $email;
         } elseif (isset($datos[$grupo]['miembros'][(int) $f['orden']])) {
             $datos[$grupo]['miembros'][(int) $f['orden']]['correo'] = $email;
         }
         PosgradoRepository::guardarDatos((int) $t['id'], $datos);
         // El mismo firmante en otros documentos aún sin firmar recibe el correo corregido. Un sinodal se identifica por su
         // posición dentro de SU sínodo: el del previo y el del definitivo son listas distintas.
-        $docsGrupo = $f['rol'] === 'director' ? array_keys(Catalogo::firmables()) : ($grupo === 'previo' ? Catalogo::DOCS_PREVIO : ['visto_bueno', 'acuse']);
+        $docsGrupo = in_array($f['rol'], self::DE_TESIS, true) ? array_keys(Catalogo::firmables()) : ($grupo === 'previo' ? Catalogo::DOCS_PREVIO : ['visto_bueno', 'acuse']);
         $mismos = Database::todas(
             "SELECT id, enviada_en FROM pos_firmas WHERE tramite_id = ? AND rol = ? AND estado = 'pendiente' AND documento IN (" . implode(',', array_fill(0, count($docsGrupo), '?')) . ') AND ' . ($f['rol'] === 'sinodal' ? 'orden = ?' : '1 = ?'),
             array_merge([(int) $t['id'], $f['rol']], $docsGrupo, [$f['rol'] === 'sinodal' ? (int) $f['orden'] : 1])
@@ -511,11 +526,11 @@ final class Firmas
             // Mismo documento: ¿cambió el correo de alguien que no ha firmado?
             $i = $t['datos']['interesado'] ?? [];
             foreach ($estado[$doc]['firmas'] as $f) {
-                if ($f['estado'] !== 'pendiente' || !in_array($f['rol'], ['director', 'sinodal'], true)) {
+                if ($f['estado'] !== 'pendiente' || !in_array($f['rol'], self::POR_ENLACE, true)) {
                     continue;
                 }
                 $grupo = Catalogo::esDePrevio($doc) ? 'previo' : 'sinodo';
-                $actual = $f['rol'] === 'director' ? (string) ($i['director_correo'] ?? '') : (string) ($t['datos'][$grupo]['miembros'][(int) $f['orden']]['correo'] ?? '');
+                $actual = in_array($f['rol'], self::DE_TESIS, true) ? (string) ($i[$f['rol'] . '_correo'] ?? '') : (string) ($t['datos'][$grupo]['miembros'][(int) $f['orden']]['correo'] ?? '');
                 $actual = strtolower(trim($actual));
                 if ($actual !== '' && $actual !== strtolower((string) $f['email'])) {
                     Database::ejecutar('UPDATE pos_firmas SET email = ?, token_hash = NULL WHERE id = ?', [$actual, (int) $f['id']]);
@@ -553,7 +568,7 @@ final class Firmas
         if ($f['estado'] === 'firmada') {
             throw new RuntimeException('Este documento ya tiene tu firma.');
         }
-        if (in_array($f['rol'], ['director', 'sinodal'], true) && $f['enviada_en'] === null) {
+        if (in_array($f['rol'], self::POR_ENLACE, true) && $f['enviada_en'] === null) {
             throw new RuntimeException('Esta solicitud aún no se ha enviado.');
         }
         $g = PosgradoRepository::generado((int) $f['generado_id']);
@@ -577,7 +592,12 @@ final class Firmas
             if ($f['documento'] === 'visto_bueno' && !FirmaUaemex::fechaValida((string) ($respuestas['vigencia'] ?? ''))) {
                 throw new RuntimeException('Escribe la fecha de vigencia de tu firma electrónica UAEMéx.');
             }
-            $respuestas = array_intersect_key($respuestas, array_flip($f['documento'] === 'visto_bueno' ? ['concluida', 'entregada', 'periodo', 'vigencia'] : ['concluida', 'entregada', 'periodo']));
+            // Art. 65 del REA: la presidencia y la secretaría del sínodo se asignan por antigüedad en la Universidad.
+            if ($f['documento'] === 'visto_bueno' && !Presidencia::externoUaemex($t['datos']['sinodo']['miembros'][(int) $f['orden']] ?? [])
+                && !Presidencia::fechaValida((string) ($respuestas['ingreso'] ?? ''))) {
+                throw new RuntimeException('Escribe la fecha en que ingresaste a trabajar en la UAEMéx.');
+            }
+            $respuestas = array_intersect_key($respuestas, array_flip($f['documento'] === 'visto_bueno' ? ['concluida', 'entregada', 'periodo', 'vigencia', 'ingreso'] : ['concluida', 'entregada', 'periodo']));
         }
         $origen = Expediente::absoluta((string) $g['ruta']);
         if (!is_file($origen) || empty($caja['sellos'])) {
@@ -647,6 +667,8 @@ final class Firmas
             'coordinacion' => ['FIRMA ELECTRÓNICA · COORD. DE ESTUDIOS AVANZADOS', [mb_strtoupper(Configuracion::firmante()), Configuracion::cargo(), $cuando]],
             'direccion_fi' => ['FIRMA ELECTRÓNICA · DIRECCIÓN DE LA FACULTAD', [mb_strtoupper(Formatos::nombreDirector()), Formatos::cargoDirector(), $cuando]],
             'director' => ['FIRMA ELECTRÓNICA · DIRECTOR(A) DE TESIS', [mb_strtoupper((string) $f['nombre']), $cuando]],
+            'codirector' => ['FIRMA ELECTRÓNICA · CODIRECTOR(A) DE TESIS', [mb_strtoupper((string) $f['nombre']), $cuando]],
+            'tutor' => ['FIRMA ELECTRÓNICA · TUTOR(A)', [mb_strtoupper((string) $f['nombre']), $cuando]],
             'egresado' => ['FIRMA ELECTRÓNICA · INTERESADO(A)', [mb_strtoupper((string) $f['nombre']), $cuando]],
             default => in_array($f['documento'], ['acuse', 'acuse_previo'], true)
                 ? ['FIRMA ELECTRÓNICA · ACUSE DE RECIBIDO', [mb_strtoupper((string) $f['nombre']), 'Recibido el ' . date('d/m/Y H:i', strtotime($ahora)) . ' · ' . $t['folio']]]

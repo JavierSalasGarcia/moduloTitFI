@@ -35,12 +35,12 @@ $csrfDoc = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . 
       <?php if ($fila['estado'] === 'por_pedir'): ?>
         <a class="btn btn-mini" href="<?= url('posgrado/tramite/' . (int) $t['id'] . '/formato/' . $formato) ?>" target="_blank" rel="noopener">Vista previa</a>
         <?php if ($editable && !$cotejado): ?>
-          <form method="post" action="<?= url('posgrado/tramite/' . (int) $t['id'] . '/voto') ?>"><?= $csrfDoc ?><button class="btn btn-mini btn-primario" type="submit">Pedir el voto aprobatorio a mi director</button></form>
+          <form method="post" action="<?= url('posgrado/tramite/' . (int) $t['id'] . '/voto') ?>"><?= $csrfDoc ?><button class="btn btn-mini btn-primario" type="submit">Pedir el voto aprobatorio</button></form>
         <?php endif; ?>
       <?php elseif ($generado): ?>
         <a class="btn btn-mini" href="<?= url('posgrado/generado/' . (int) $generado['id']) ?>" target="_blank" rel="noopener"><?= $fila['estado'] === 'listo' ? 'Ver el voto firmado' : 'Ver el documento' ?></a>
       <?php else: ?>
-        <span class="texto-secundario">Se pide al completar <a href="#datos">tus datos</a> (con el correo de tu director).</span>
+        <span class="texto-secundario">Se pide al completar <a href="#datos">tus datos</a> (con el correo de tu director y, si tienes, de tu codirector y tutor).</span>
       <?php endif; ?>
     <?php elseif ($tipo === 'generado' && $formato === 'datos_interesado'): ?>
       <?php if ($fila['estado'] === 'listo' && $generado): ?>

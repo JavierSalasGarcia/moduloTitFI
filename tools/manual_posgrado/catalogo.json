@@ -21,28 +21,33 @@
             "descripcion": "Presentas tu tesis integrada por artículos especializados o un capítulo para libro. El recorrido es el mismo que el de tesis; los oficios la nombran «tesis por artículos especializados»."
         }
     },
-    "momentos": {
-        "1": {
+    "momentos": [
+        {
+            "titulo": "Examen previo",
+            "breve": "Examen previo",
+            "texto": "Sube los requisitos del previo; tu director solicita la evaluación previa y cada integrante del sínodo da su visto bueno en línea. Apoyo a Grado la programa, la Coordinación firma las invitaciones y cada sinodal acusa de recibido en línea. Mientras el previo no quede registrado no se puede solicitar el examen de grado."
+        },
+        {
             "titulo": "Reúne tus requisitos",
             "breve": "Requisitos",
-            "texto": "Captura tus datos, sube tus documentos en PDF y lleva los originales a Apoyo a Grado para el cotejo."
+            "texto": "Con tu examen previo aprobado y sus observaciones atendidas: captura tus datos (con la fecha del previo), pide el voto aprobatorio a tu director, sube tus documentos en PDF y lleva los originales a Apoyo a Grado para el cotejo."
         },
-        "2": {
-            "titulo": "Propón sínodo y fecha",
+        {
+            "titulo": "Propón sínodo y fecha del examen definitivo",
             "breve": "Sínodo y fecha",
-            "texto": "Propón a los siete integrantes de tu sínodo y la fecha de tu examen; tu director y tu sínodo firman en línea desde su correo."
+            "texto": "Propón a los siete integrantes de tu sínodo y la fecha de tu examen definitivo; tu director y tu sínodo firman en línea desde su correo."
         },
-        "3": {
+        {
             "titulo": "Invitaciones al sínodo",
             "breve": "Invitaciones",
-            "texto": "La Coordinación firma las invitaciones; cada integrante recibe la suya por correo y acusa de recibido en línea."
+            "texto": "La Coordinación firma las invitaciones a tu examen definitivo; cada integrante recibe la suya por correo y acusa de recibido en línea."
         },
-        "4": {
-            "titulo": "Examen y cierre",
-            "breve": "Examen y cierre",
-            "texto": "Presentas tu examen, registras tu grado en el SICDE y Apoyo a Grado integra tu expediente."
+        {
+            "titulo": "Examen definitivo y cierre",
+            "breve": "Examen definitivo",
+            "texto": "Presentas tu examen definitivo (examen de grado), registras tu grado en el SICDE y Apoyo a Grado integra tu expediente."
         }
-    },
+    ],
     "grupos": {
         "identidad": "Identidad y antecedentes académicos",
         "pagos": "Pagos",
@@ -161,11 +166,20 @@
         "autorizacion_art53": {
             "n": "8",
             "grupo": "trabajo",
-            "nombre": "Autorización para continuar con los trámites de obtención de grado",
-            "ayuda": "La solicitas al coordinador de tu programa. Al cotejo lleva el original.",
+            "nombre": "Autorización de la Comisión Académica del Programa para presentar el examen",
+            "ayuda": "Se pide cuando pasaron más de 6 meses desde el registro de tu última calificación. La solicitas al coordinador de tu programa. Al cotejo lleva el original.",
             "aplica": "art53",
             "tipo": "pdf",
             "nota": "Art. 53 del Reglamento de Estudios Avanzados."
+        },
+        "suficiencia_academica": {
+            "n": "8",
+            "grupo": "trabajo",
+            "nombre": "Constancia del examen de suficiencia académica aprobado",
+            "ayuda": "Se pide en el último periodo de dos años (más de 24 meses desde tu última calificación); además, el programa debe seguir ofertándose y el tema de tu trabajo seguir vigente.",
+            "aplica": "art53_suficiencia",
+            "tipo": "pdf",
+            "nota": "Art. 53, fracciones I a III del Reglamento de Estudios Avanzados."
         },
         "no_adeudo_biblioteca": {
             "n": "16",
@@ -179,7 +193,7 @@
             "n": "17",
             "grupo": "constancias",
             "nombre": "Oficio de donación del libro",
-            "ayuda": "Se tramita en la biblioteca de la F.I.",
+            "ayuda": "Dona un ejemplar de la lista «Libros para donación». Cómpralo con tiempo: puedes donarlo antes, aunque no obtengas el grado ese año; la Biblioteca guarda el registro y no caduca. La biblioteca de la F.I. te entrega el documento en papel: escanéalo y súbelo aquí.",
             "aplica": "todos",
             "tipo": "pdf"
         },
@@ -227,7 +241,7 @@
         "fotos_ovalo": {
             "n": "14",
             "grupo": "fisico",
-            "nombre": "7 fotografías tamaño óvalo miñón",
+            "nombre": "3 fotografías tamaño óvalo miñón",
             "ayuda": "Blanco y negro, papel mate opalina, fondo blanco, de frente. Saco negro, camisa blanca y corbata lisa negra, o blazer negro y blusa blanca, aretes pequeños y sin cabello en la frente.",
             "aplica": "todos",
             "tipo": "fisico"
@@ -243,8 +257,8 @@
         "voto_aprobatorio": {
             "n": "7",
             "grupo": "formatos",
-            "nombre": "Voto aprobatorio de tu director",
-            "ayuda": "Tu director lo firma en línea desde su correo: la plataforma llena el formato y le envía su enlace personal. No hay que imprimir ni subir nada.",
+            "nombre": "Voto aprobatorio de la dirección de tesis",
+            "ayuda": "Lo firman en línea tu director y, si tienes, tu codirector y tu tutor (Art. 64, fracción III del REA): la plataforma llena el formato y envía a cada quien su enlace personal. No hay que imprimir ni subir nada.",
             "aplica": "todos",
             "tipo": "firma",
             "formato": "voto"
@@ -282,7 +296,9 @@
             "nombre": "Voto aprobatorio",
             "que": "el voto aprobatorio",
             "firman": [
-                "director"
+                "director",
+                "codirector",
+                "tutor"
             ]
         },
         "datos_interesado": {
@@ -303,6 +319,35 @@
             "nombre": "Visto bueno del sínodo",
             "que": "el visto bueno para la evaluación de grado",
             "firman": [
+                "sinodal"
+            ]
+        },
+        "solicitud_previo": {
+            "nombre": "Solicitud de evaluación previa",
+            "que": "el oficio de solicitud de evaluación previa",
+            "firman": [
+                "director"
+            ]
+        },
+        "vb_previo": {
+            "nombre": "Visto bueno para la evaluación previa",
+            "que": "el visto bueno para la realización de la evaluación previa",
+            "firman": [
+                "sinodal"
+            ]
+        },
+        "invitaciones_previo": {
+            "nombre": "Oficios de invitación al examen previo",
+            "que": "los oficios de invitación al examen previo",
+            "firman": [
+                "coordinacion"
+            ]
+        },
+        "acuse_previo": {
+            "nombre": "Acuse de entrega de oficios de invitación (examen previo)",
+            "que": "el acuse de recibido de su oficio de invitación al examen previo y de la tesis",
+            "firman": [
+                "coordinacion",
                 "sinodal"
             ]
         },
@@ -368,6 +413,14 @@
         "cotejo": {
             "nombre": "Oficio de cotejo",
             "momento": 1
+        },
+        "invitaciones_previo": {
+            "nombre": "Oficios de invitación al examen previo",
+            "momento": 0
+        },
+        "acuse_previo": {
+            "nombre": "Acuse de entrega de oficios de invitación (examen previo)",
+            "momento": 0
         },
         "invitaciones": {
             "nombre": "Oficios de invitación al sínodo",

@@ -15,7 +15,7 @@ final class Flujo
         'nivel' => 'nivel', 'plan' => 'plan de estudios', 'telefono' => 'teléfono', 'correo' => 'correo',
         'ocupacion' => 'ocupación', 'periodo_inicio' => 'periodo de inicio', 'titulo' => 'título del trabajo',
         'modalidad' => 'modalidad', 'fecha_previo' => 'fecha del examen previo', 'director_nombre' => 'nombre del director',
-        'director_grado' => 'grado del director', 'director_correo' => 'correo del director', 'art53' => '¿aplica el art. 53?',
+        'director_grado' => 'grado del director', 'director_correo' => 'correo del director', 'ultima_calificacion' => 'fecha de registro de tu última calificación',
     ];
 
     /** @return string[] etiquetas de los campos que faltan */
@@ -28,12 +28,68 @@ final class Flujo
                 $faltan[] = $etiqueta;
             }
         }
+        // El codirector y el tutor firman el voto aprobatorio: si se capturaron, se necesita su correo.
+        foreach (['codirector', 'tutor'] as $rol) {
+            if (trim((string) ($i[$rol . '_nombre'] ?? '')) !== '' && trim((string) ($i[$rol . '_correo'] ?? '')) === '') {
+                $faltan[] = 'correo del ' . $rol;
+            }
+        }
         return $faltan;
     }
 
-    public static function art53(array $t): bool
+    /**
+     * Plazo del Art. 53 del REA en que cae un examen de grado, contado desde el registro de la última calificación:
+     * 0 = dentro de los 6 meses; 1 = hasta 18 meses más (aprueba la Comisión Académica del Programa); 2 = último periodo de
+     * dos años (además, examen de suficiencia académica); 3 = vencidos todos los plazos.
+     */
+    public static function tramoArt53(string $ultima, string $examen): int
     {
-        return ($t['datos']['interesado']['art53'] ?? '') === 'si';
+        $u = \DateTimeImmutable::createFromFormat('!Y-m-d', $ultima);
+        if (!$u || $examen === '') {
+            return 0;
+        }
+        foreach ([0 => 6, 1 => 24, 2 => 48] as $tramo => $meses) {
+            if ($examen <= self::sumarMeses($u, $meses)) {
+                return $tramo;
+            }
+        }
+        return 3;
+    }
+
+    /** Suma meses sin desbordar al mes siguiente (31 de agosto + 6 meses = último día de febrero). */
+    public static function sumarMeses(\DateTimeImmutable $f, int $meses): string
+    {
+        $mes = $f->modify('first day of this month')->modify('+' . $meses . ' months');
+        return $mes->setDate((int) $mes->format('Y'), (int) $mes->format('n'), min((int) $f->format('j'), (int) $mes->format('t')))->format('Y-m-d');
+    }
+
+    /** Fecha contra la que se mide el plazo: la del examen programado o propuesto; si aún no hay, la más cercana posible. */
+    public static function fechaReferencia53(array $t, array $hitos): string
+    {
+        $fecha = Services\Firmas::fechaExamen($t, $hitos);
+        return $fecha !== '' ? $fecha
+            : \App\Modules\Titulacion\Services\Calendario::agregarHabiles(new \DateTimeImmutable('today'), Catalogo::DIAS_MINIMOS)->format('Y-m-d');
+    }
+
+    public static function art53(array $t, array $hitos = [], ?string $fecha = null): int
+    {
+        return self::tramoArt53((string) ($t['datos']['interesado']['ultima_calificacion'] ?? ''), $fecha ?? self::fechaReferencia53($t, $hitos));
+    }
+
+    /**
+     * Documentos del Art. 53 que exige el plazo de esa fecha y aún no están validados.
+     * @param array<string,array> $docs documentos vigentes por clave @return string[] nombres
+     */
+    public static function art53Pendiente(array $t, array $docs, string $fecha): array
+    {
+        $tramo = self::art53($t, [], $fecha);
+        $faltan = [];
+        foreach (Catalogo::requisitos() as $clave => $r) {
+            if (str_starts_with($r['aplica'], 'art53') && Catalogo::aplica($r, '', $tramo) && ($docs[$clave]['estado'] ?? '') !== 'validado') {
+                $faltan[] = $r['nombre'];
+            }
+        }
+        return $faltan;
     }
 
     /** @return string[] lo que falta en la propuesta de sínodo y fecha (los siete correos son obligatorios) */
@@ -62,6 +118,9 @@ final class Flujo
         }
         if (self::externosAlPrograma($miembros) > 1) {
             $faltan[] = 'dejar un solo propietario externo al programa (Art. 65 del REA)';
+        }
+        if (($s['fecha'] ?? '') !== '' && self::art53($t, [], (string) $s['fecha']) === 3) {
+            $faltan[] = 'una fecha dentro de los plazos del Art. 53 del REA (ya vencieron: comunícate con Apoyo a Grado)';
         }
         return $faltan;
     }
@@ -254,7 +313,7 @@ final class Flujo
     public static function evaluar(array $t, array $docs, array $hitos, array $generados, array $firmas = []): array
     {
         $nivel = (string) ($t['datos']['interesado']['nivel'] ?? $t['nivel']);
-        $art53 = self::art53($t);
+        $art53 = self::art53($t, $hitos);
         $faltanDatos = self::faltantesInteresado($t);
 
         // Requisitos del momento 1.
@@ -398,7 +457,7 @@ final class Flujo
                     return $p('Corrige: ' . $r['nombre'], 'Apoyo a Grado te devolvió este documento con una observación. Léela, corrígelo y vuelve a subirlo.', 'tuyo', 'req-' . $r['clave'], 'Ver la observación');
                 }
                 if (($reqs['voto_aprobatorio']['estado'] ?? '') === 'por_pedir') {
-                    return $p('Pide el voto aprobatorio a tu director', 'Con tus datos llenamos el formato. Pulsa el botón y tu director recibirá por correo un enlace personal para firmarlo en línea; no hay que imprimir ni subir nada.', 'tuyo', 'req-voto_aprobatorio', 'Ir al voto aprobatorio');
+                    return $p('Pide tu voto aprobatorio', 'Con tus datos llenamos el formato. Pulsa el botón y tu director (y tu codirector y tutor, si tienes) recibirán por correo un enlace personal para firmarlo en línea; no hay que imprimir ni subir nada.', 'tuyo', 'req-voto_aprobatorio', 'Ir al voto aprobatorio');
                 }
                 if (($reqs['datos_interesado']['estado'] ?? '') === 'por_firmar') {
                     return $p('Firma tu formato de datos del interesado', 'Revisa el formato con tus datos y fírmalo en línea con un botón.', 'tuyo', 'req-datos_interesado', 'Ir a mi formato');
@@ -409,7 +468,7 @@ final class Flujo
                     return $p('Sube tus documentos en PDF', 'Te ' . ($n === 1 ? 'falta 1 documento' : 'faltan ' . $n . ' documentos') . '. El siguiente es «' . $r['nombre'] . '». Puedes subirlos en el orden que quieras.', 'tuyo', 'req-' . $r['clave'], 'Subir «' . $r['nombre'] . '»');
                 }
                 if (($reqs['voto_aprobatorio']['estado'] ?? '') === 'en_firma' && ($f = self::primeraPendiente($firmas, 'voto')) !== null) {
-                    return $p($espera($f), 'Tu director recibió por correo su enlace para firmar el voto aprobatorio. Si no lo encuentra, revisa que su correo esté bien escrito o reenvíale el enlace.', 'espera', 'req-voto_aprobatorio', null, (int) $f['id']);
+                    return $p($espera($f), 'Cada firmante del voto aprobatorio recibió por correo su enlace. Si no lo encuentra, revisa que su correo esté bien escrito o reenvíale el enlace.', 'espera', 'req-voto_aprobatorio', null, (int) $f['id']);
                 }
                 if ($ev['enRevision'] > 0) {
                     return $p('Apoyo a Grado revisa tus documentos', 'Ya subiste todo. Mientras los validan, prepara tus originales y copias, las fotografías, el resumen impreso y las tres USB para el cotejo.', 'personal', 'requisitos');

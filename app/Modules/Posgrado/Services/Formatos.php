@@ -297,6 +297,13 @@ final class Formatos
                 'correo' => strtolower(trim((string) ($m['correo'] ?? ''))),
             ];
         }
+        // Presidente y secretario (Art. 65): los del resultado si ya hubo examen; si no, los de la programación.
+        $cargos = isset($res['presidente']) ? $res : $prog;
+        foreach (['presidente' => 'Presidente', 'secretario' => 'Secretario'] as $k => $puesto) {
+            if (isset($cargos[$k], $miembros[(int) $cargos[$k]])) {
+                $miembros[(int) $cargos[$k]]['puesto'] = $puesto;
+            }
+        }
         $definitivo = [];
         foreach ((array) ($res['definitivo'] ?? []) as $n) {
             if (isset($miembros[(int) $n]) && $miembros[(int) $n]['nombre'] !== '') {
@@ -325,7 +332,7 @@ final class Formatos
             'modalidad_nombre' => Catalogo::modalidades()[$modalidad] ?? '',
             'trabajo' => Catalogo::trabajo($modalidad),
             'fecha_previo' => (string) ($i['fecha_previo'] ?? ''),
-            'art53' => ($i['art53'] ?? '') === 'si',
+            'art53' => Flujo::tramoArt53((string) ($i['ultima_calificacion'] ?? ''), (string) ($res['fecha'] ?? $prog['fecha'] ?? '')) > 0,
             'director' => self::persona((string) ($i['director_grado'] ?? ''), (string) ($i['director_nombre'] ?? '')),
             'director_correo' => strtolower(trim((string) ($i['director_correo'] ?? ''))),
             'codirector' => self::persona((string) ($i['codirector_grado'] ?? ''), (string) ($i['codirector_nombre'] ?? '')),
@@ -598,11 +605,43 @@ final class Formatos
         self::parrafo($pdf, 'Con el envío de un cordial saludo, me dirijo a usted para informarle que el/la egresado/a: ' . $x['nombre']
             . ' con número de cuenta: ' . $x['cuenta'] . ' del Programa: ' . $x['programa'] . ', ha atendido satisfactoriamente las observaciones derivadas de su examen previo efectuado en fecha: '
             . self::fecha($x['fecha_previo'], true) . ', por lo que su proyecto de investigación de la modalidad: ' . $x['modalidad_nombre']
-            . ' intitulado: «' . $x['titulo'] . '» se encuentra en condiciones de ser sustentado en evaluación de grado, motivo por el cual en calidad de Director de tesis o Trabajo terminal de grado emito el VOTO APROBATORIO, para que continue con el proceso correspondiente.');
+            . ' intitulado: «' . $x['titulo'] . '» se encuentra en condiciones de ser sustentado en evaluación de grado, motivo por el cual en calidad de Director de tesis o Trabajo terminal de grado emito el VOTO APROBATORIO, para que continue con el proceso correspondiente.'
+            . ($x['codirector'] !== '' || $x['tutor'] !== '' ? ' Quienes firman conmigo al calce, de la codirección y tutoría del trabajo, otorgan igualmente su voto aprobatorio (Art. 64, fracción III del Reglamento de Estudios Avanzados).' : ''));
         self::parrafo($pdf, 'Sin otro particular de momento, le reitero la seguridad de mi consideración distinguida.');
         self::firma($pdf, $x['director'], ['Director(a) de tesis o trabajo terminal de grado'], 20.0, true, 'director');
+        self::firmasDeTesis($pdf, $x);
         self::ccp($pdf, ['c.c.p. Alumno/egresado.']);
         return $pdf;
+    }
+
+    /** Codirector(a) y tutor(a) firman el voto en un mismo renglón, para que quepa en una hoja. */
+    private static function firmasDeTesis(Hoja $pdf, array $x): void
+    {
+        $quienes = array_filter(['codirector' => 'Codirector(a)', 'tutor' => 'Tutor(a)'], static fn(string $rol): bool => $x[$rol] !== '', ARRAY_FILTER_USE_KEY);
+        if (!$quienes) {
+            return;
+        }
+        if ($pdf->GetY() + self::ESPACIO_SELLO + 22 > 279.4 - 30) {
+            $pdf->AddPage();
+            $pdf->SetY(40);
+        }
+        $y = $pdf->GetY() + 4 + self::ESPACIO_SELLO;
+        $centros = count($quienes) === 1 ? [108.0] : [66.0, 150.0];
+        $n = 0;
+        foreach ($quienes as $rol => $cargo) {
+            $c = $centros[$n++];
+            $pdf->SetDrawColor(70, 70, 70);
+            $pdf->SetLineWidth(0.2);
+            $pdf->Line($c - 39, $y - 1, $c + 39, $y - 1);
+            self::$cajas[$rol]['sellos'][] = ['p' => $pdf->PageNo() - 1, 'x' => $c, 'y' => round($y - 2.5, 2)];
+            $pdf->SetXY($c - 40, $y);
+            $pdf->SetFont('Helvetica', 'B', 10);
+            $pdf->MultiCell(80, 4.8, self::l1($x[$rol]), 0, 'C');
+            $pdf->SetX($c - 40);
+            $pdf->SetFont('Helvetica', '', 9.5);
+            $pdf->MultiCell(80, 4.6, self::l1($cargo), 0, 'C');
+        }
+        $pdf->SetXY(self::IZQ, $y + 16);
     }
 
     /** R 24 · Formato de datos del interesado para posgrado. */
@@ -929,7 +968,7 @@ final class Formatos
             self::$cajas['paginas'][$n] = $pdf->PageNo() - 1;
             self::lugarFecha($pdf, 'Ciudad Universitaria, Toluca; México a ' . self::fecha() . '.');
             self::destinatario($pdf, [$m['nombre'] . '.', $m['etiqueta'] . '.']);
-            self::parrafo($pdf, self::textoInvitacion($x, $m['cargo'] === 'Propietario' ? 'propietario' : 'suplente'));
+            self::parrafo($pdf, self::textoInvitacion($x, ($m['cargo'] === 'Propietario' ? 'propietario' : 'suplente') . (isset($m['puesto']) ? ', con el cargo de ' . $m['puesto'] . ',' : '')));
             self::parrafo($pdf, 'Dicho examen se llevará a cabo ' . self::examen($x) . '.');
             if (!empty($x['previo'])) {
                 self::parrafo($pdf, 'El egresado le hará entrega de este oficio junto con la tesis o trabajo terminal de grado; le pedimos acusar de recibido en línea, desde el enlace personal que recibirá por correo electrónico.');
@@ -957,7 +996,7 @@ final class Formatos
         self::parrafo($pdf, 'Se pide su acuse de recibido, en línea, de la entrega de su respectivo oficio y ' . ($trabajo === 'TTG' ? 'el TTG' : 'el trabajo de ' . $trabajo) . ' final ' . $x['alumno_de'] . '.', 10, 2);
         $filas = [];
         foreach ($x['miembros'] as $n => $m) {
-            $filas[] = [(string) ($n + 1), $m['nombre'], $m['etiqueta'] . (!empty($x['previo']) ? '' : "\n" . $m['cargo']), ''];
+            $filas[] = [(string) ($n + 1), $m['nombre'], $m['etiqueta'] . (!empty($x['previo']) ? '' : "\n" . $m['cargo'] . (isset($m['puesto']) ? ' · ' . $m['puesto'] : '')), ''];
         }
         $cols = [['No.', 9, 'C'], ['Docente', 50], ['Tipo de miembro y cargo', 43], ['Acuse de recibido en línea', self::COLUMNA_SELLO]];
         $posiciones = self::tabla($pdf, $cols, $filas, 8.5, self::RENGLON_SELLO);
@@ -986,6 +1025,15 @@ final class Formatos
         self::parrafo($pdf, 'Estimado Director (a) ' . $del . ' de la evaluación de grado de ' . $nombre . ', la cual se llevará a cabo el próximo ' . Flujo::fechaLarga($x['prog']['fecha'])
             . ' a las ' . self::hora($x['prog']['hora']) . ' horas, en modalidad ' . ($x['prog']['modalidad'] === 'virtual' ? 'virtual' : 'presencial') . ($x['prog']['lugar'] !== '' ? ' en ' . $x['prog']['lugar'] : '') . '.', $tam, 2);
         self::parrafo($pdf, 'Atendiendo al Procedimiento general para presentar exámenes de grado emitido por la Facultad de Ingeniería a través de la Coordinación de Estudios Avanzados F.I. y para dar cumplimiento a lo establecido por la Dirección de Servicios Escolares de la UAEMex, le solicito realizar las siguientes actividades:', $tam, 2);
+        $puestos = [];
+        foreach ($x['miembros'] as $m) {
+            if (isset($m['puesto'])) {
+                $puestos[] = $m['puesto'] . ': ' . $m['nombre'];
+            }
+        }
+        if ($puestos) {
+            self::parrafo($pdf, 'Conforme al Art. 65 del Reglamento de Estudios Avanzados. ' . implode('. ', $puestos) . '.', $tam, 2);
+        }
         $items = [
             'La plataforma Traza FI verifica la fecha de vigencia de la firma electrónica UAEMéx que cada sinodal declaró al firmar el visto bueno, la cual debe cubrir al menos un mes posterior al examen; no es necesario que Usted envíe comprobantes. Si la plataforma indica que la firma de algún sinodal, en especial la de los externos, debe renovarse, apóyelo para que lo haga en https://fise.uaemex.mx/ y actualice la fecha desde su enlace.',
             'Cinco minutos previos del comienzo del examen de grado, deberá indicar o notificar al personal de apoyo de Apoyo a Grado la conformación definitiva del Sínodo; posterior a ello (durante la deliberación) deberá notificar el resultado del examen (veredicto) y los datos necesarios para la captura del acta correspondiente. Al mismo tiempo el departamento le entregará el acta para proceder con la lectura correspondiente.',

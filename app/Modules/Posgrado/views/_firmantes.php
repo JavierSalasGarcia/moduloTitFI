@@ -17,7 +17,7 @@ $fechaEx = (string) ($fechaExamen ?? '');
 <ul class="pos-firmantes">
   <?php foreach ($docFirmas['firmas'] as $f):
       $firmada = $f['estado'] === 'firmada';
-      $porEnviar = !$firmada && in_array($f['rol'], ['director', 'sinodal'], true) && $f['enviada_en'] === null;
+      $porEnviar = !$firmada && in_array($f['rol'], \App\Modules\Posgrado\Services\Firmas::POR_ENLACE, true) && $f['enviada_en'] === null;
       $r = is_array($f['respuestas']) ? $f['respuestas'] : [];
       $vig = (string) ($r['vigencia'] ?? '');
       $corto = $f['documento'] === 'visto_bueno' && $firmada && $fechaEx !== '' && !Firmas::vigenciaAlcanza($vig !== '' ? $vig : null, $fechaEx);
@@ -43,7 +43,7 @@ $fechaEx = (string) ($fechaExamen ?? '');
           <?php if ($corto): ?><p class="pos-alerta-linea">Firma UAEMéx de <?= e((string) $f['nombre']) ?> vence el <?= e($vig !== '' ? FirmaUaemex::fechaLarga($vig) : '—') ?>: debe renovarla (vigente al menos hasta el <?= e(FirmaUaemex::fechaLarga(FirmaUaemex::masUnMes($fechaEx))) ?>).</p><?php endif; ?>
         <?php endif; ?>
       </div>
-      <?php if ($gestiona && in_array($f['rol'], ['director', 'sinodal'], true) && !$porEnviar && (!$firmada || $corto)): ?>
+      <?php if ($gestiona && in_array($f['rol'], \App\Modules\Posgrado\Services\Firmas::POR_ENLACE, true) && !$porEnviar && (!$firmada || $corto)): ?>
         <div class="pos-doc-acciones" style="grid-column:auto;margin-top:4px">
           <form method="post" action="<?= url('posgrado/tramite/' . (int) $t['id'] . '/firma/' . (int) $f['id'] . '/reenviar') ?>">
             <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="volver" value="<?= e((string) $volver) ?>">

@@ -107,6 +107,7 @@ final class FirmaController extends PosgradoBase
             'abierto' => $t['estado'] === 'abierto' && (int) $g['vigente'] === 1,
             'respuestas' => $respuestas,
             'vigencia' => $vigencia,
+            'pideIngreso' => $f['documento'] === 'visto_bueno' && !Services\Presidencia::externoUaemex($t['datos']['sinodo']['miembros'][(int) $f['orden']] ?? []),
             'fechaExamen' => $fechaExamen,
             'requerida' => FirmaUaemex::fechaValida($fechaExamen) ? FirmaUaemex::masUnMes($fechaExamen) : '',
             'alcanza' => $f['documento'] !== 'visto_bueno' || Firmas::vigenciaAlcanza($respuestas['vigencia'] ?? null, $fechaExamen),
@@ -151,7 +152,7 @@ final class FirmaController extends PosgradoBase
         $respuestas = null;
         if (in_array($f['documento'], ['visto_bueno', 'vb_previo'], true)) {
             // El del previo no pide vigencia de la firma UAEMéx: el acta del previo se llena a mano en el Libro de Exámenes Previos.
-            $respuestas = $f['documento'] === 'visto_bueno' ? ['vigencia' => trim($this->post('vigencia'))] : [];
+            $respuestas = $f['documento'] === 'visto_bueno' ? ['vigencia' => trim($this->post('vigencia')), 'ingreso' => trim($this->post('ingreso'))] : [];
             foreach (array_keys(Catalogo::preguntasVistoBueno()) as $k) {
                 $respuestas[$k] = $this->post('r_' . $k);
             }

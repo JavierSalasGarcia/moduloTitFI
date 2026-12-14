@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-13 14:51)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-14 20:18)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (81 fuentes, en orden).
+-- a partir de las migraciones (82 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4139,5 +4139,15 @@ PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 
 SET @s = (SELECT IF(COUNT(*) > 0, 'ALTER TABLE pos_firmas MODIFY COLUMN rol ENUM(''director'',''sinodal'',''coordinacion'',''egresado'',''direccion_fi'') NOT NULL', 'DO 0')
           FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pos_firmas' AND COLUMN_NAME = 'rol' AND COLUMN_TYPE NOT LIKE '%direccion_fi%');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/097_posgrado_firma_codirector.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- El voto aprobatorio lo firman, además del director, el codirector y el tutor cuando los hay (Art. 64, fracción III del REA).
+-- Repetible: solo cambia la columna si todavía no admite esos roles.
+
+SET @s = (SELECT IF(COUNT(*) > 0, 'ALTER TABLE pos_firmas MODIFY COLUMN rol ENUM(''director'',''sinodal'',''coordinacion'',''egresado'',''direccion_fi'',''codirector'',''tutor'') NOT NULL', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pos_firmas' AND COLUMN_NAME = 'rol' AND COLUMN_TYPE NOT LIKE '%codirector%');
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 

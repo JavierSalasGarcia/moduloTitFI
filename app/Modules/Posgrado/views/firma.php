@@ -85,6 +85,13 @@ $ayudaFise = 'Puedes verificar la fecha de validez de tu firma entrando a ';
             <small class="texto-secundario" style="display:block;font-weight:400"><?= e($ayudaFise) ?><a href="<?= e(FirmaUaemex::URL) ?>" target="_blank" rel="noopener noreferrer">https://fise.uaemex.mx/</a></small></label>
         </fieldset>
         <?php endif; ?>
+        <?php if (!empty($pideIngreso)): ?>
+        <fieldset class="pos-fieldset">
+          <legend>Su antigüedad en la UAEMéx</legend>
+          <label>Fecha en que ingresó a trabajar en la Universidad<input type="date" name="ingreso" required min="1950-01-01" max="<?= e(date('Y-m-d')) ?>">
+            <small class="texto-secundario" style="display:block;font-weight:400">El Art. 65 del Reglamento de Estudios Avanzados asigna la presidencia del sínodo al académico de mayor antigüedad y la secretaría al de menor.</small></label>
+        </fieldset>
+        <?php endif; ?>
       <?php endif; ?>
       <label class="pos-check" style="margin:8px 0"><input type="checkbox" name="leido" value="1" required> He leído el documento</label>
       <p class="texto-secundario" style="font-size:13px">Al <?= $esAcuse ? 'acusar de recibido' : 'firmar' ?> se estampa su sello electrónico en el documento y se registran su correo, la fecha y la hora, su dirección IP, su navegador y la huella SHA-256 del documento.</p>

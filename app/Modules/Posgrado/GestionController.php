@@ -326,7 +326,7 @@ final class GestionController extends PosgradoBase
             redirigir($volver);
         }
         $hitos = PosgradoRepository::hitos((int) $t['id']);
-        if (isset(Catalogo::requisitos()[$d['clave']]) && isset($hitos['cotejo'])) {
+        if (isset(Catalogo::requisitos()[$d['clave']]) && isset($hitos['cotejo']) && !str_starts_with(Catalogo::requisitos()[$d['clave']]['aplica'], 'art53')) {
             flash('error', 'Los requisitos ya se cotejaron; no se pueden cambiar.');
             redirigir($volver);
         }
@@ -395,6 +395,28 @@ final class GestionController extends PosgradoBase
             $faltan = array_map(static fn(string $c): string => $ev['requisitos'][$c]['nombre'], array_merge($ev['porSubir'], $ev['devueltos'], $ev['fisicosPend'], $ev['sinGenerar']));
             $porValidar = $ev['enRevision'] > 0 ? ' Hay ' . $ev['enRevision'] . ' documento(s) por validar.' : '';
             flash('error', 'Aún no se puede cotejar.' . ($ev['faltanDatos'] ? ' Faltan datos del interesado.' : '') . $porValidar . ($faltan ? ' Pendiente: ' . implode('; ', array_slice($faltan, 0, 5)) . (count($faltan) > 5 ? '…' : '') . '.' : ''));
+            redirigir($volver);
+        }
+        // Apoyo a Grado confirma contra el certificado la fecha de la que dependen los plazos del Art. 53.
+        $ultima = self::linea($_POST['ultima_calificacion'] ?? '', 10);
+        if (!self::fechaValida($ultima) || $ultima > date('Y-m-d')) {
+            flash('error', 'Confirma la fecha de registro de la última calificación que consta en el certificado.');
+            redirigir($volver);
+        }
+        if ($ultima !== (string) ($t['datos']['interesado']['ultima_calificacion'] ?? '')) {
+            $datos = $t['datos'];
+            $datos['interesado']['ultima_calificacion'] = $ultima;
+            PosgradoRepository::guardarDatos((int) $t['id'], $datos);
+            PosgradoRepository::evento((int) $t['id'], Auth::id(), 'captura', 'Apoyo a Grado corrigió la fecha de la última calificación: ' . Flujo::fechaLarga($ultima) . '.');
+            $t = $this->sincronizar((int) $t['id']);
+            [$ev] = $this->evaluar($t);
+            if ($ev['art53'] !== 3 && !$ev['requisitosCompletos']) {
+                flash('error', 'Guardamos la fecha. Con ella cambian los requisitos del Art. 53 del REA y hay documentos sin validar.');
+                redirigir($volver);
+            }
+        }
+        if ($ev['art53'] === 3) {
+            flash('error', 'Ya vencieron todos los plazos del Art. 53 del REA: no se puede cotejar.');
             redirigir($volver);
         }
         $fecha = self::linea($_POST['fecha'] ?? '', 10);
@@ -467,14 +489,34 @@ final class GestionController extends PosgradoBase
         if ($fecha < $minima && $fecha !== (string) ($ev['hitos']['programacion']['datos']['fecha'] ?? '')) {
             $faltas[] = 'la fecha queda a menos de ' . Catalogo::DIAS_MINIMOS . ' días hábiles (Art. 66 del REA; mínimo: ' . Flujo::fechaLarga($minima) . ')';
         }
+        if (Flujo::art53($t, [], $fecha) === 3) {
+            $faltas[] = 'la fecha queda fuera de los plazos del Art. 53 del REA';
+        } elseif ($pend = Flujo::art53Pendiente($t, PosgradoRepository::documentosVigentes((int) $t['id']), $fecha)) {
+            $faltas[] = 'para esa fecha el Art. 53 del REA pide validar: ' . implode(' y ', $pend);
+        }
+        // Art. 65 del REA: antigüedad de cada integrante (la declara en su visto bueno; Apoyo a Grado la confirma).
+        $miembros = $t['datos']['sinodo']['miembros'] ?? [];
+        $ingreso = [];
+        foreach ($miembros as $n => $m) {
+            if (Services\Presidencia::externoUaemex($m)) {
+                continue;
+            }
+            $v = self::linea($_POST['ingreso'][$n] ?? '', 10);
+            if (!Services\Presidencia::fechaValida($v)) {
+                $faltas[] = 'falta la fecha de ingreso a la UAEMéx de ' . $m['nombre'] . ' (Art. 65 del REA)';
+                break;
+            }
+            $ingreso[$n] = $v;
+        }
+        $cargos = Services\Presidencia::asignar($miembros, $ingreso, range(0, Catalogo::SINODO_PROPIETARIOS - 1));
         // La vigencia de la firma UAEMéx (FISE) no impide programar: abajo se avisa con urgencia a quien no la tenga vigente.
         if ($faltas) {
             flash('error', 'No se puede programar todavía: ' . implode('; ', array_map(static fn(string $x): string => rtrim($x, '.'), array_slice($faltas, 0, 4))) . '.');
             redirigir($volver);
         }
-        PosgradoRepository::guardarHito((int) $t['id'], 'programacion', ['fecha' => $fecha, 'hora' => $hora, 'lugar' => $lugar, 'modalidad' => $modalidad], Auth::id());
+        PosgradoRepository::guardarHito((int) $t['id'], 'programacion', ['fecha' => $fecha, 'hora' => $hora, 'lugar' => $lugar, 'modalidad' => $modalidad, 'ingreso' => $ingreso] + $cargos, Auth::id());
         PosgradoRepository::asignarResponsable((int) $t['id'], Auth::id());
-        PosgradoRepository::evento((int) $t['id'], Auth::id(), 'programacion', 'Examen programado para el ' . Flujo::fechaLarga($fecha) . ' a las ' . $hora . ' horas.');
+        PosgradoRepository::evento((int) $t['id'], Auth::id(), 'programacion', 'Examen programado para el ' . Flujo::fechaLarga($fecha) . ' a las ' . $hora . ' horas. ' . Services\Presidencia::texto($miembros, $cargos));
         Audit::record('posgrado::programacion', 'correcto', 'Trámite ' . (int) $t['id']);
         $t = $this->sincronizar((int) $t['id']);
         Aviso::egresado($t, 'Tu examen definitivo está programado', 'Apoyo a Grado programó tu examen definitivo (examen de grado) para el ' . Flujo::fechaLarga($fecha) . ' a las ' . $hora . ' horas, ' . ($modalidad === 'virtual' ? 'en modalidad virtual' : 'en ' . $lugar) . '. Después la Coordinación firmará tus invitaciones y cada integrante de tu sínodo recibirá la suya por correo. Trámite ' . $t['folio'] . '.');
@@ -610,7 +652,9 @@ final class GestionController extends PosgradoBase
             flash('exito', 'Resultado registrado: aplazado. El trámite volvió al momento 2 para reprogramar.');
             redirigir($this->volver($t, 'momento-2'));
         }
-        PosgradoRepository::guardarHito((int) $t['id'], 'resultado', ['resultado' => $resultado, 'fecha' => $fecha, 'definitivo' => array_values($definitivo)], Auth::id());
+        // Con los cinco que integraron el sínodo se vuelve a determinar quién presidió y quién fue secretario (Art. 65).
+        $cargos = Services\Presidencia::asignar($t['datos']['sinodo']['miembros'] ?? [], (array) ($ev['hitos']['programacion']['datos']['ingreso'] ?? []), array_values($definitivo));
+        PosgradoRepository::guardarHito((int) $t['id'], 'resultado', ['resultado' => $resultado, 'fecha' => $fecha, 'definitivo' => array_values($definitivo)] + $cargos, Auth::id());
         PosgradoRepository::evento((int) $t['id'], Auth::id(), 'resultado', 'Resultado del examen: ' . Catalogo::resultados()[$resultado] . '.');
         Audit::record('posgrado::resultado', 'correcto', 'Trámite ' . (int) $t['id'] . ' ' . $resultado);
         $t = $this->sincronizar((int) $t['id']);

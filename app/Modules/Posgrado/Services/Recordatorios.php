@@ -39,7 +39,7 @@ final class Recordatorios
                 if ($f['estado'] !== 'pendiente') {
                     continue;
                 }
-                if (in_array($f['rol'], ['director', 'sinodal'], true) && $f['enviada_en'] !== null && filter_var((string) $f['email'], FILTER_VALIDATE_EMAIL)) {
+                if (in_array($f['rol'], Firmas::POR_ENLACE, true) && $f['enviada_en'] !== null && filter_var((string) $f['email'], FILTER_VALIDATE_EMAIL)) {
                     $r['f' . (int) $f['id']] = ['a' => $f['nombre'] . ' (' . mb_strtolower(Firmas::etiquetaRol($f)) . ')', 'que' => Firmas::nombreDocumento((string) $doc)];
                 } elseif ($f['rol'] === 'coordinacion') {
                     $r['coordinacion']['a'] = 'Coordinación de Estudios Avanzados';

@@ -192,7 +192,12 @@ final class TramiteController extends PosgradoBase
                 $errores[] = 'Indica el grado de tu ' . $rol . ' (por ejemplo Dr. o Mtra.).';
             }
         }
-        $i['art53'] = in_array($c['art53'] ?? '', ['si', 'no'], true) ? (string) $c['art53'] : '';
+        $i['ultima_calificacion'] = $txt('ultima_calificacion', 10);
+        if ($i['ultima_calificacion'] !== '' && (!self::fechaValida($i['ultima_calificacion']) || $i['ultima_calificacion'] > date('Y-m-d'))) {
+            $errores[] = 'La fecha de registro de tu última calificación no es válida.';
+            $i['ultima_calificacion'] = '';
+        }
+        unset($i['art53']);
         // El director o codirector ayuda a llenar, pero los datos de la dirección de tesis (a quién le llegan los enlaces para
         // firmar) los registra el egresado.
         if (!PosgradoAccess::esDueno($t)) {
@@ -245,8 +250,8 @@ final class TramiteController extends PosgradoBase
             flash('error', 'El voto aprobatorio ya se pidió o ya está firmado.');
             redirigir($volver);
         }
-        if (!filter_var((string) ($t['datos']['interesado']['director_correo'] ?? ''), FILTER_VALIDATE_EMAIL)) {
-            flash('error', 'Escribe el correo de tu director en tus datos: a ese correo le llega su enlace para firmar.');
+        if ($ev['faltanDatos'] || !filter_var((string) ($t['datos']['interesado']['director_correo'] ?? ''), FILTER_VALIDATE_EMAIL)) {
+            flash('error', 'Completa tus datos, con el correo de tu director y, si tienes, de tu codirector y tutor: a esos correos llega su enlace para firmar.');
             redirigir('posgrado/tramite/' . (int) $t['id'] . '#datos');
         }
         try {
@@ -260,7 +265,7 @@ final class TramiteController extends PosgradoBase
             redirigir($volver);
         }
         $this->sincronizar((int) $t['id']);
-        flash('exito', 'Listo: tu director recibió por correo su enlace para firmar el voto aprobatorio en línea.');
+        flash('exito', 'Listo: enviamos por correo el enlace para firmar el voto aprobatorio a cada quien (director y, si tienes, codirector y tutor).');
         redirigir($volver);
     }
 
@@ -391,6 +396,9 @@ final class TramiteController extends PosgradoBase
             if ($ev['propuestaEnviada']) {
                 $regenerados = Firmas::sincronizarDatos((int) $t['id'], Auth::id());
                 $nota = $regenerados ? ' Como cambiaste la propuesta, se regeneró «' . implode('» y «', $regenerados) . '» y se pidieron de nuevo las firmas.' : '';
+            } elseif ($enviar && !$errores && !Flujo::faltantesSinodo(['datos' => $datos] + $t)
+                && ($art53 = Flujo::art53Pendiente(['datos' => $datos] + $t, PosgradoRepository::documentosVigentes((int) $t['id']), $fecha))) {
+                $errores[] = 'Para esa fecha el Art. 53 del REA pide, ya validado: ' . implode(' y ', $art53) . '. Súbelo en tus requisitos o elige una fecha anterior.';
             } elseif ($enviar && !$errores && !Flujo::faltantesSinodo(['datos' => $datos] + $t)) {
                 $t2 = PosgradoRepository::obtener((int) $t['id']);
                 Firmas::emitir($t2, 'solicitud', Auth::id());
@@ -638,7 +646,8 @@ final class TramiteController extends PosgradoBase
             $this->noEncontrado();
         }
         $volver = 'posgrado/tramite/' . (int) $t['id'] . '#' . ($dePrevio ? 'prev-' : 'req-') . $clave;
-        if ($ev['hecho'][1] || isset($ev['hitos']['cotejo'])) {
+        // Los documentos del Art. 53 pueden hacerse necesarios después del cotejo, si la fecha del examen cae en otro plazo.
+        if (($ev['hecho'][1] || isset($ev['hitos']['cotejo'])) && !str_starts_with((string) $req['aplica'], 'art53')) {
             flash('error', 'Tus requisitos ya se cotejaron; ya no se pueden reemplazar.');
             redirigir($volver);
         }

@@ -254,9 +254,8 @@ $puedeRecordar = $puedeRecordar ?? false;
               <?php if (($i['fecha_previo'] ?? '') !== ''): ?>
               <p class="texto-secundario" style="margin:0">Examen previo: <?= e(Flujo::fechaLarga((string) $i['fecha_previo'])) ?> (registrado por Apoyo a Grado).</p>
               <?php endif; ?>
-              <div class="ancho"><span style="font-size:13px;font-weight:600">¿Necesitas autorización para continuar con los trámites de obtención de grado?</span>
-                <div class="pos-radios"><label><input type="radio" name="c[art53]" value="no"<?= $chk(($i['art53'] ?? '') === 'no') ?>> No</label><label><input type="radio" name="c[art53]" value="si"<?= $chk(($i['art53'] ?? '') === 'si') ?>> Sí</label></div>
-                <small class="texto-secundario">Aplica si te pasaste del plazo para graduarte (art. 53 del Reglamento de Estudios Avanzados). Si no sabes, pregunta a tu coordinador.</small></div>
+              <label>Fecha de registro de tu última calificación<input type="date" name="c[ultima_calificacion]" max="<?= e(date('Y-m-d')) ?>" value="<?= e((string) ($i['ultima_calificacion'] ?? '')) ?>">
+                <small>Viene en tu certificado o historial. De ella dependen los plazos del Art. 53 del REA; Apoyo a Grado la confirma en el cotejo.</small></label>
             </div>
           </fieldset>
           <datalist id="pos-grados"><?php foreach (Catalogo::grados() as $g): ?><option value="<?= e($g) ?>"><?php endforeach; ?></datalist>
@@ -301,7 +300,7 @@ $puedeRecordar = $puedeRecordar ?? false;
             <ul class="pos-lista">
               <?php foreach ($filas as $fila) {
                   $prefijo = 'req-';
-                  $puedeSubir = $captura && !$cotejado && !$ev['faltanDatos'];
+                  $puedeSubir = $captura && (!$cotejado || str_starts_with((string) $fila['aplica'], 'art53')) && !$ev['faltanDatos'];
                   include __DIR__ . '/_doc.php';
               } ?>
             </ul>

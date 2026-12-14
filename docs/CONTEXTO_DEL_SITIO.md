@@ -454,3 +454,7 @@ cierra cuando salen por SICOINS. No es el módulo `Tickets` (apoyo entre áreas)
 
 ### Posgrado: el examen previo es obligatorio antes del examen de grado (2026-12-14)
 - Se quitó el atajo «ya presenté mi previo fuera de Traza FI»: sin el previo registrado por Apoyo a Grado no hay voto, cotejo, sínodo ni programación del definitivo. Sínodo de 5 propietarios y 2 suplentes con un solo propietario externo al programa; programar no admite salvedades y exige 10 días hábiles. Detalle y pendientes en `docs/POSGRADO_PREVIO.md`.
+
+### Posgrado: voto de codirector y tutor, plazos del Art. 53 y presidencia del sínodo (migración 097, 2026-12-14)
+- El voto aprobatorio lo firman director, codirector y tutor (los que existan). El requisito `art53` dejó de declararse: se calcula con la fecha de registro de la última calificación (`Flujo::tramoArt53`) y la confirma Apoyo a Grado en el cotejo. Presidente y secretario se asignan por antigüedad (`Posgrado\Services\Presidencia`; fecha de ingreso en el visto bueno). Detalle en `docs/POSGRADO_PREVIO.md`.
+- Manuales de Posgrado actualizados (explican el examen previo y estas reglas). Los PDF se compilan a `storage/manuales/posgrado/` y se suben aparte.

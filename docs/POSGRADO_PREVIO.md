@@ -48,11 +48,21 @@ propuesta de sínodo y la programación.
 registra el previo (`…/previo/resultado` con `externo=1`): confirma que tiene el oficio del director y el visto bueno
 firmado, que revisó el Libro de Exámenes Previos y anota de dónde consta.
 
-## Pendiente de automatizar (hoy se revisa a mano)
+## Reglas del definitivo que la plataforma hace cumplir (Reglamento de Estudios Avanzados)
 
-- Art. 64 III: voto aprobatorio del codirector y del tutor (la plataforma solo pide el del director).
-- Art. 53: plazos desde la última calificación (hoy el egresado declara si necesita autorización).
-- Art. 65: presidente y secretario del sínodo por antigüedad.
+- **Art. 64 III, voto aprobatorio**: lo firman el director y, si el egresado los capturó, el codirector y el tutor, cada
+  quien con su enlace. El requisito queda listo cuando firman todos (`Firmas::POR_ENLACE`, migración 097).
+- **Art. 53, plazos** (`Flujo::tramoArt53`): de la fecha de registro de la última calificación a la del examen. Hasta
+  6 meses no se pide nada; hasta 24, autorización de la Comisión Académica del Programa; hasta 48, además la constancia
+  del examen de suficiencia académica; después no procede. El egresado captura la fecha y Apoyo a Grado la confirma en el
+  cotejo. El último tramo de 2 años se cuenta corrido desde el fin del anterior.
+- **Art. 65, presidente y secretario** (`Services\Presidencia`): preside quien tenga mayor antigüedad en la UAEMéx (el
+  Director de la Facultad, si está en el sínodo) y es secretario quien tenga la menor, sin que pueda serlo alguien
+  externo al programa. Cada sinodal de la UAEMéx declara su fecha de ingreso al firmar el visto bueno y Apoyo a Grado la
+  confirma al programar. El Rector no se detecta solo.
+
+No automatizado: el Art. 77 encarga al Comité de Tutores determinar que el trabajo está listo y proponer el sínodo; en la
+plataforma la propuesta la capturan el egresado y su dirección.
 
 ## Quién ve qué y recordatorios
 

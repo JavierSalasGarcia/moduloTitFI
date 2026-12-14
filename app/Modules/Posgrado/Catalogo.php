@@ -152,7 +152,7 @@ final class Catalogo
 
     /**
      * Requisitos para examen de grado (26, más la evidencia de publicación del doctorado).
-     * aplica: todos | doctorado | art53. tipo: pdf | fisico | generado. cuenta=false: no lo entrega el egresado antes del cotejo.
+     * aplica: todos | doctorado | art53 | art53_suficiencia. tipo: pdf | fisico | generado. cuenta=false: no lo entrega el egresado antes del cotejo.
      * @return array<string,array{n:string,grupo:string,nombre:string,ayuda:string,aplica:string,tipo:string,formato?:string,cuenta?:bool,nota?:string}>
      */
     public static function requisitos(): array
@@ -175,7 +175,8 @@ final class Catalogo
             'registro_protocolo' => ['n' => '21', 'grupo' => 'trabajo', 'nombre' => 'Oficio-constancia de registro de protocolo de tesis', 'ayuda' => 'El título de tu trabajo debe ser igual al de esta constancia.', 'aplica' => 'todos', 'tipo' => 'pdf'],
             'certificado_autenticidad' => ['n' => '19', 'grupo' => 'trabajo', 'nombre' => 'Certificado de autenticidad del trabajo', 'ayuda' => 'Lo emite el coordinador de tu programa.', 'aplica' => 'todos', 'tipo' => 'pdf'],
             'articulo_aceptado' => ['n' => 'D', 'grupo' => 'trabajo', 'nombre' => 'Evidencia de artículo aceptado o capítulo de libro', 'ayuda' => 'Artículo de investigación original aceptado por una revista especializada arbitrada e indexada de reconocimiento internacional, o capítulo de libro.', 'aplica' => 'doctorado', 'tipo' => 'pdf', 'nota' => 'Art. 60 Ter, fracciones III, IV y V del REA y normatividad 15.10 del DCI.'],
-            'autorizacion_art53' => ['n' => '8', 'grupo' => 'trabajo', 'nombre' => 'Autorización para continuar con los trámites de obtención de grado', 'ayuda' => 'La solicitas al coordinador de tu programa. Al cotejo lleva el original.', 'aplica' => 'art53', 'tipo' => 'pdf', 'nota' => 'Art. 53 del Reglamento de Estudios Avanzados.'],
+            'autorizacion_art53' => ['n' => '8', 'grupo' => 'trabajo', 'nombre' => 'Autorización de la Comisión Académica del Programa para presentar el examen', 'ayuda' => 'Se pide cuando pasaron más de 6 meses desde el registro de tu última calificación. La solicitas al coordinador de tu programa. Al cotejo lleva el original.', 'aplica' => 'art53', 'tipo' => 'pdf', 'nota' => 'Art. 53 del Reglamento de Estudios Avanzados.'],
+            'suficiencia_academica' => ['n' => '8', 'grupo' => 'trabajo', 'nombre' => 'Constancia del examen de suficiencia académica aprobado', 'ayuda' => 'Se pide en el último periodo de dos años (más de 24 meses desde tu última calificación); además, el programa debe seguir ofertándose y el tema de tu trabajo seguir vigente.', 'aplica' => 'art53_suficiencia', 'tipo' => 'pdf', 'nota' => 'Art. 53, fracciones I a III del Reglamento de Estudios Avanzados.'],
 
             'no_adeudo_biblioteca' => ['n' => '16', 'grupo' => 'constancias', 'nombre' => 'Constancia de no adeudo bibliotecario', 'ayuda' => 'Se tramita directamente en la biblioteca de la F.I.', 'aplica' => 'todos', 'tipo' => 'pdf'],
             'donacion_libro' => ['n' => '17', 'grupo' => 'constancias', 'nombre' => 'Oficio de donación del libro', 'ayuda' => 'Dona un ejemplar de la lista «Libros para donación». Cómpralo con tiempo: puedes donarlo antes, aunque no obtengas el grado ese año; la Biblioteca guarda el registro y no caduca. La biblioteca de la F.I. te entrega el documento en papel: escanéalo y súbelo aquí.', 'aplica' => 'todos', 'tipo' => 'pdf'],
@@ -188,7 +189,7 @@ final class Catalogo
             'fotos_ovalo' => ['n' => '14', 'grupo' => 'fisico', 'nombre' => '3 fotografías tamaño óvalo miñón', 'ayuda' => 'Blanco y negro, papel mate opalina, fondo blanco, de frente. Saco negro, camisa blanca y corbata lisa negra, o blazer negro y blusa blanca, aretes pequeños y sin cabello en la frente.', 'aplica' => 'todos', 'tipo' => 'fisico'],
             'fotos_semititulo' => ['n' => '15', 'grupo' => 'fisico', 'nombre' => '2 fotografías tamaño semitítulo', 'ayuda' => 'Blanco y negro, papel mate, fondo gris claro, de frente con retoque. Camisa blanca, saco y corbata oscuros, o blazer oscuro y blusa blanca, aretes pequeños y sin cabello en la frente.', 'aplica' => 'todos', 'tipo' => 'fisico'],
 
-            'voto_aprobatorio' => ['n' => '7', 'grupo' => 'formatos', 'nombre' => 'Voto aprobatorio de tu director', 'ayuda' => 'Tu director lo firma en línea desde su correo: la plataforma llena el formato y le envía su enlace personal. No hay que imprimir ni subir nada.', 'aplica' => 'todos', 'tipo' => 'firma', 'formato' => 'voto'],
+            'voto_aprobatorio' => ['n' => '7', 'grupo' => 'formatos', 'nombre' => 'Voto aprobatorio de la dirección de tesis', 'ayuda' => 'Lo firman en línea tu director y, si tienes, tu codirector y tu tutor (Art. 64, fracción III del REA): la plataforma llena el formato y envía a cada quien su enlace personal. No hay que imprimir ni subir nada.', 'aplica' => 'todos', 'tipo' => 'firma', 'formato' => 'voto'],
             'datos_interesado' => ['n' => '24', 'grupo' => 'formatos', 'nombre' => 'Formato de datos del interesado', 'ayuda' => 'Se llena con tus datos. Revísalo y fírmalo en línea con el botón «Firmar mi formato».', 'aplica' => 'todos', 'tipo' => 'generado', 'formato' => 'datos_interesado'],
             'formato_revision' => ['n' => '26', 'grupo' => 'formatos', 'nombre' => 'Formato de revisión para autorización de evaluación', 'ayuda' => 'Te lo proporciona y lo llena Apoyo a Grado durante el cotejo.', 'aplica' => 'todos', 'tipo' => 'fisico'],
             'integracion' => ['n' => '25', 'grupo' => 'formatos', 'nombre' => 'Formato de integración de expediente', 'ayuda' => 'Lo prepara Apoyo a Grado al final, al integrar tu expediente.', 'aplica' => 'todos', 'tipo' => 'generado', 'formato' => 'integracion', 'cuenta' => false],
@@ -196,11 +197,12 @@ final class Catalogo
     }
 
     /** ¿El requisito aplica al trámite? */
-    public static function aplica(array $req, string $nivel, bool $art53): bool
+    public static function aplica(array $req, string $nivel, int $art53): bool
     {
         return match ($req['aplica']) {
             'doctorado' => $nivel === 'doctorado',
-            'art53' => $art53,
+            'art53' => $art53 >= 1,
+            'art53_suficiencia' => $art53 >= 2,
             default => true,
         };
     }
@@ -212,7 +214,7 @@ final class Catalogo
     public static function firmables(): array
     {
         return [
-            'voto' => ['nombre' => 'Voto aprobatorio', 'que' => 'el voto aprobatorio', 'firman' => ['director']],
+            'voto' => ['nombre' => 'Voto aprobatorio', 'que' => 'el voto aprobatorio', 'firman' => ['director', 'codirector', 'tutor']],
             'datos_interesado' => ['nombre' => 'Formato de datos del interesado', 'que' => 'el formato de datos del interesado', 'firman' => ['egresado']],
             'solicitud' => ['nombre' => 'Solicitud de evaluación de grado', 'que' => 'la solicitud de evaluación de grado', 'firman' => ['director']],
             'visto_bueno' => ['nombre' => 'Visto bueno del sínodo', 'que' => 'el visto bueno para la evaluación de grado', 'firman' => ['sinodal']],

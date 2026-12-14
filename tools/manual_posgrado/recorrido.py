@@ -115,7 +115,7 @@ def datos(e, tid, mod, f=None):
     pg = e.pg
     e.abrir_detalles('form[action$="/datos"]')
     val = {'nombre': nombre, 'cuenta': cuenta, 'programa': programa, 'plan': 'Plan 2019', 'periodo_inicio': '2024A', 'telefono': '7221234567',
-           'correo': email, 'ocupacion': 'Analista de movilidad urbana', 'titulo': titulo, 'fecha_previo': '2026-10-20',
+           'correo': email, 'ocupacion': 'Analista de movilidad urbana', 'titulo': titulo, 'fecha_previo': '2026-10-20', 'ultima_calificacion': '2026-09-01',
            'director_grado': DIRECTOR[0], 'director_nombre': DIRECTOR[1], 'director_correo': DIRECTOR[2]}
     for k, v in val.items():
         loc = pg.locator(f'form[action$="/datos"] [name="c[{k}]"]')
@@ -124,7 +124,6 @@ def datos(e, tid, mod, f=None):
     pg.locator('form[action$="/datos"] [name="c[nivel]"]').select_option(nivel)
     pg.locator('form[action$="/datos"] [name="c[modalidad]"]').select_option(mod if mod in ('tesis', 'trabajo_terminal', 'proyecto_terminal', 'articulos') else 'tesis')
     pg.locator('form[action$="/datos"] input[name="c[acentos]"][value=si]').check()
-    pg.locator('form[action$="/datos"] input[name="c[art53]"][value=no]').check()
     if f:
         pg.locator('form[action$="/datos"] [name="c[modalidad]"]').scroll_into_view_if_needed()
         f.tomar(e, 'egresado', 'datos', f'Tus datos: aquí eliges la modalidad («{MOD_NOMBRE[mod]}») y capturas los datos de tu director con su correo.', 'datos', 1, resaltar='form[action$="/datos"] [name="c[modalidad]"]')

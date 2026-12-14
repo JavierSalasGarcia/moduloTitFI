@@ -84,6 +84,8 @@ final class Abandono
         ) as $f) {
             $quien = match ((string) $f['rol']) {
                 'director' => 'Tu director(a) ' . $f['nombre'],
+                'codirector' => 'Tu codirector(a) ' . $f['nombre'],
+                'tutor' => 'Tu tutor(a) ' . $f['nombre'],
                 'coordinacion' => 'La Coordinación de Estudios Avanzados',
                 default => 'Tu sinodal ' . $f['nombre'],
             };
