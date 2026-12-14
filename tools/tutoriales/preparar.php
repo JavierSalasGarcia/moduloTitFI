@@ -223,17 +223,17 @@ function protocoloEjemplo(): array
 }
 
 /**
- * Quienes firman los formatos: nombres ficticios verosímiles (los de tools/manual_titulacion/semilla_manuales.php), salvo
+ * Quienes firman los formatos: nombres ficticios que se notan como tales («Ejemplo»), salvo
  * las autoridades que autorizaron usar su nombre en los videos. Esos nombres van en tools/tutoriales/autoridades.local.json
  * ({"correo de prueba": {"nombre", "grado", "genero"}}), que no se versiona: el repositorio es público.
  */
 function nombresAutoridades(): array
 {
     $n = [
-        'prueba.subdirector.academico@uaemex.mx' => ['nombre' => 'Dr. Ernesto Villaseñor Díaz', 'grado' => 'Dr.', 'genero' => 'masculino'],
-        'prueba.director@uaemex.mx' => ['nombre' => 'Dra. Verónica Salgado Ibarra', 'grado' => 'Dra.', 'genero' => 'femenino'],
-        'prueba.jefatura.titulacion@uaemex.mx' => ['nombre' => 'Mtra. Rosa Elena Galindo Vera', 'grado' => 'Mtra.', 'genero' => 'femenino'],
-        'prueba.encargada.comision@uaemex.mx' => ['nombre' => 'Dra. Marta Robles Cano', 'grado' => 'Dra.', 'genero' => 'femenino'],
+        'prueba.subdirector.academico@uaemex.mx' => ['nombre' => 'Dr. Ernesto Ejemplo Díaz', 'grado' => 'Dr.', 'genero' => 'masculino'],
+        'prueba.director@uaemex.mx' => ['nombre' => 'Dra. Verónica Ejemplo Ibarra', 'grado' => 'Dra.', 'genero' => 'femenino'],
+        'prueba.jefatura.titulacion@uaemex.mx' => ['nombre' => 'Mtra. Rosa Elena Ejemplo Vera', 'grado' => 'Mtra.', 'genero' => 'femenino'],
+        'prueba.encargada.comision@uaemex.mx' => ['nombre' => 'Dra. Marta Ejemplo Cano', 'grado' => 'Dra.', 'genero' => 'femenino'],
     ];
     $archivo = __DIR__ . '/autoridades.local.json';
     foreach ((is_file($archivo) ? json_decode((string) file_get_contents($archivo), true) : null) ?: [] as $c => $p) {
