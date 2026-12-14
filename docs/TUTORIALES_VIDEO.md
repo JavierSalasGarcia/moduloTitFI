@@ -112,11 +112,125 @@ autorizaron aparecer con su nombre: esos van en `tools/tutoriales/autoridades.lo
 `{"correo de prueba": {"nombre", "grado", "genero"}}`). `autoridad <correo de prueba> <clave>` prepara esa cuenta para
 grabar lo que ella hace; es la única acción que acepta un correo sin «ejemplo».
 
-Antes de gastar tiempo de voz, un video nuevo se ensaya en seco: ejecutar sus `antes` y `pasos` con `motor.Grabador` sin
-sintetizar (cada tramo por separado) muestra en segundos qué selector falla.
+Antes de gastar tiempo de voz, un video nuevo se ensaya en seco con `tools/tutoriales/ensayo.py` (siguiente sección).
 
 La pronunciación de siglas (Traza FI, UAEMéx, PDF, Vo. Bo.) se corrige en `PRONUNCIACION` de `motor.py`; el subtítulo
 conserva la escritura original.
+
+## Cómo hacer un video nuevo (paso a paso, para cualquier persona o IA)
+
+Así se hicieron todos los videos; seguirlo al pie de la letra mantiene el formato igual en todo el catálogo.
+
+1. **Elegir el video en `tools/tutoriales/CATALOGO.md`.** Decide actor, serie y número (`guiones/<actor>/<serie>/NN_nombre.yaml`).
+   Un trámite largo se divide por hitos, no por pantallas; lo que también sirve a otro video va en un tramo.
+2. **Recorrer la pantalla real** con `python tools/tutoriales/explorar.py <correo> <clave> ir:<ruta> ver forms texto`
+   (órdenes en el propio archivo). Da selectores, formularios y textos visibles. Si la cuenta o el caso no existen, se crean
+   primero con `preparar.php` (nunca a mano en la base, para que el guion los vuelva a crear igual).
+3. **Escribir el tramo o el guion** con las plantillas de abajo y las reglas de narración.
+4. **Ensayo en seco**: `python tools/tutoriales/ensayo.py <guion.yaml> [n_tramo]`. Ejecuta cada tramo sin voz y dice
+   `TRAMO OK` o `FALLA tramo n · acción → error`, con foto en `tutoriales_youtube/_trabajo/ensayo/`. Se repite hasta que
+   todos pasen y se mira la foto final de cada tramo.
+5. **Generar** con voz: `python tools/tutoriales/generar.py <prefijo>` (en segundo plano si son varios; uno a la vez, porque
+   comparten la GPU de la voz, el sitio local y a veces las mismas cuentas). Las frases que Whisper no reconoce se
+   repiten solas con otra semilla.
+6. **Revisar** con `python tools/tutoriales/revisar_video.py <video.mp4|carpeta>`: duración, capítulos y una hoja de
+   cuadros (`<id>.hoja.png`). Se mira cada hoja: sin páginas de error ni en blanco, menús encimados, resaltes fuera de
+   lugar ni nombres reales donde van ficticios. Si algo falla, se corrige el tramo y se regenera ese video.
+7. **Cerrar**: marcar ✅ en `CATALOGO.md`, `git add` solo de lo propio (nunca `-A`), commit y `python tools/subir/subir.py push`.
+   Los videos no se versionan ni se publican al sitio; el enlace de YouTube se captura después en la configuración.
+
+### Plantilla de un video simple (una sola función)
+
+```yaml
+modulo_titulo: Primeros pasos                 # nombre de la serie en la portada
+titulo: Revisar tus notificaciones            # verbo en infinitivo o «Tu …»; sale en portada y en YouTube
+subtitulo: Lo que tienes por hacer y los mensajes que te llegaron.
+descripcion: Dónde ver tus pendientes y tu bandeja de notificaciones en Traza FI.   # una frase, para YouTube
+cursos: [Introducción a Traza FI]             # listas de reproducción
+datos:
+  correo: diego.ejemplo@uaemex.mx             # siempre ficticio, con «ejemplo»
+  clave: Tutorial-2026!
+antes:                                        # fuera de cámara
+  - preparar: [cuenta, "{correo}", Diego Ejemplo Ramos, masculino, "{clave}", ICI, "6"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: El número rojo en el menú te indica cuántas cosas tienes por atender. Entra a «Notificaciones».
+    hacer:
+      - menu: ["Notificaciones"]
+  - decir: Arriba están tus pendientes por hacer. Con un clic llegas a cada uno.
+    hacer:
+      - resaltar: "h2:has-text('Pendientes')"
+```
+
+### Plantilla de un video por hito (une tramos)
+
+```yaml
+modulo_titulo: Titulación por Aprovechamiento académico
+titulo: Iniciar tu trámite y presentar tu solicitud
+subtitulo: Aprovechamiento académico · hito 1 de 2
+descripcion: Cómo elegir la opción…, iniciar tu trámite, capturar tus datos, firmar la solicitud y subir sus documentos.
+cursos: [Titulación por Aprovechamiento académico]
+aviso: alumno.aprovechamiento.1               # opcional: se deduce de la carpeta en las series de titulación
+datos:                                        # parametrizan los tramos: {usuario}, {modalidad}…
+  usuario: teresa.ejemplo
+  correo: "{usuario}@uaemex.mx"
+  clave: Tutorial-2026!
+  persona: Teresa Ejemplo Bernal
+  genero: femenino
+  modalidad: aprovechamiento
+  modalidad_nombre: Aprovechamiento académico
+tramos:
+  - titulacion/iniciar
+  - titulacion/solicitud_aprovechamiento
+  # o con datos propios:  - {tramo: personal/ratificar_sinodo, datos: {escena: sinodo_previo, examen: examen previo}}
+```
+
+### Plantilla de un tramo (`tramos/<área>/<tramo>.yaml`)
+
+```yaml
+# Para qué sirve y qué datos usa (comentario obligatorio: el siguiente que lo reutilice lo necesita).
+titulo: Tu oficio de sinodal                  # lo dice la voz en la tarjeta de capítulo y queda como capítulo de YouTube
+antes:                                        # deja el caso listo, fuera de cámara, y entra con la cuenta de quien actúa
+  - preparar: [personal, "{alumno}", oficio_sinodal, "{correo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+pasos:
+  - decir: Cuando te designan sinodal, te llega tu oficio por correo. Ábrelo desde tus Notificaciones.
+    hacer:
+      - menu: [Notificaciones]
+      - resaltar: "main a[href*='/titulacion/sinodal/mio/']"
+      - esperar: 1
+      - clic: "main a[href*='/titulacion/sinodal/mio/']"
+      - cargar: ""
+  - decir: Presiona «Firmar de recibido». El acuse queda estampado en tu oficio.
+    hacer:
+      - clic: "form[action$='/firmar'] button"
+      - cargar: ""
+      - resaltar: ".flash"
+      - esperar: 1
+```
+
+### Reglas de narración y de pantalla
+
+- **Tú**, frases cortas (una o dos por paso, máximo unas 30 palabras); el paso dura lo que su voz.
+- Patrón de cada paso: decir qué se ve o qué hacer y **mostrarlo en ese momento**: `resaltar` (y `esperar: 1`) antes de
+  `clic`; `quitar_resaltes` antes de pasar a otra zona; `desplazar` hasta lo que se va a mostrar; `cargar` después de
+  cada envío; terminar un tramo resaltando el mensaje de confirmación (`.flash`).
+- Los nombres de botones y opciones van entre «comillas latinas» y escritos igual que en la pantalla.
+- El primer paso de un video del personal parte del aviso: «Cuando …, te llega un correo y un pendiente. Ábrelo desde tus
+  Notificaciones». El del alumno parte de su página de titulación.
+- Al final del tramo se dice qué sigue en el proceso (quién recibe qué), sin remitir a oficinas para pedir ayuda.
+- Nada de dominio ni dirección del sitio; «correo institucional» sin subdominios; «Traza FI» para nombrar la plataforma.
+- Siglas difíciles para la voz: agregar su pronunciación a `PRONUNCIACION` de `motor.py` (ya están Traza FI, UAEMéx, PDF y
+  Vo. Bo.); el subtítulo conserva la escritura original.
+- Selectores: preferir `form[action$='/…']`, `name=`, `href*=` y `:has-text('…')` a clases de estilo; `>> nth=0` cuando hay
+  varios; nunca coordenadas.
+- Personas: todas ficticias con «Ejemplo» en el nombre y en el correo, salvo las autoridades que autorizaron su nombre
+  (`autoridades.local.json`). La misma persona y los mismos archivos en todos los videos de un caso.
+- Escenarios separados: los videos de alumnos usan Computación (ICO) y sus cuentas; los del personal, Ingeniería Civil
+  (ICI), la alumna Lorena y los profesores «Ejemplo» propios. Un video nuevo no reutiliza cuentas de otra serie si puede
+  generarse a la vez que ella.
 
 ## Videos que acompañan a los avisos
 

@@ -89,8 +89,8 @@ alumnos, para poder generarse sin cruzarse con ellos:
 - subdireccion/titulacion: 🔧 01 firmar los documentos de titulación en «Por firmar» (`autoridad.firmas`), con el
   nombre real del Subdirector Académico, que autorizó usarlo (va en `autoridades.local.json`, no versionado)
 - profesor (otros): ⬜ mis asesorados y pendientes
-- autoridades (Jefatura de Evaluación Profesional y Subdirección): ⬜ firmar los oficios de titulación en «Por firmar»
-  (`autoridad.firmas`)
+- direccion/titulacion: ⬜ firmar en «Por firmar» lo que lleva la firma del Director (nombre real autorizado)
+- Jefatura de Evaluación Profesional: ⬜ Vo. Bo. del oficio de aprobación del tema (nombre ficticio «Ejemplo»)
 - titulacion (personal): ⬜ protocolos recibidos y dictámenes que requieren al coordinador (`personal.protocolos`) ·
   ⬜ seguimiento y rezagos (`personal.seguimiento`) · ⬜ validar documentos y atender trámites · ⬜ cotejo de originales ·
   ⬜ fecha de toma de protesta y resultado · ⬜ oficios · ⬜ constancias (e históricas) · ⬜ expedientes a Servicios
