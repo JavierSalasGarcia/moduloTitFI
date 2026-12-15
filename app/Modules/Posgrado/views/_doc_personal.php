@@ -37,7 +37,7 @@ $esActa = ($fila['clave'] ?? '') === 'acta_nacimiento';
     <div style="grid-column:2"><?php $gestiona = $opera && $t['estado'] === 'abierto'; $volver = $prefijo . $fila['clave']; $fechaExamen = ''; include __DIR__ . '/_firmantes.php'; ?></div>
   <?php endif; ?>
   <div class="pos-doc-acciones">
-    <?php if ($deTitulacion && !$bloqueado && $t['estado'] === 'abierto' && \App\Modules\Titulacion\TitulacionAccess::esPersonal()): ?>
+    <?php if ($deTitulacion && !$bloqueado && $t['estado'] === 'abierto' && (\App\Modules\Titulacion\TitulacionAccess::esPersonal() || $opera)): ?>
       <form method="post" enctype="multipart/form-data" action="<?= url('posgrado/copias/' . (int) $t['id'] . '/' . $fila['clave']) ?>">
         <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="volver" value="gestion">
         <input type="file" name="archivo" accept=".pdf,application/pdf" data-sin-mejora required aria-label="Copia cotejada: <?= e($fila['nombre']) ?>">

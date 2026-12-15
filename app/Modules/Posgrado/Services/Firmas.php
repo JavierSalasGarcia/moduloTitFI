@@ -546,7 +546,7 @@ final class Firmas
 
     /**
      * Estampa el sello del firmante en su caja sobre el archivo vigente y registra la firma.
-     * @param array{usuario_id:?int,respuestas?:?array} $ctx
+     * @param array{usuario_id:?int,area:array,png:?string,metodo?:string,respuestas?:?array} $ctx
      */
     public static function firmar(array $f, array $ctx): array
     {
@@ -600,6 +600,14 @@ final class Firmas
             $respuestas = array_intersect_key($respuestas, array_flip($f['documento'] === 'visto_bueno' ? ['concluida', 'entregada', 'periodo', 'vigencia', 'ingreso'] : ['concluida', 'entregada', 'periodo']));
         }
         $origen = Expediente::absoluta((string) $g['ruta']);
+        $metodo = ($ctx['metodo'] ?? '') === 'electronica' ? 'electronica' : 'autografa';
+        if ($metodo === 'electronica' && !\App\Core\FirmaElectronica::autorizada()) {
+            throw new RuntimeException(\App\Core\FirmaElectronica::AVISO);
+        }
+        $area = $ctx['area'] ?? null;
+        if (!is_array($area) || ($metodo === 'autografa' && empty($ctx['png']))) {
+            throw new RuntimeException('Marca en el documento el área de tu firma y dibuja tu garabato.');
+        }
         if (!is_file($origen) || empty($caja['sellos'])) {
             throw new RuntimeException('No se encontró el documento.');
         }
@@ -615,14 +623,27 @@ final class Firmas
         }
         $ahora = date('Y-m-d H:i:s');
         [$cabecera, $lineas] = self::textoSello($f, $t, $ahora);
-        foreach (array_values($caja['sellos']) as $n => $s) {
-            $salida = $n === count($caja['sellos']) - 1 ? $destino : $destino . '.' . $n . '.pdf';
-            SelloPdf::estampar($actual, $salida, (int) $s['p'], (float) $s['x'], (float) $s['y'], $cabecera, $lineas);
-            if ($salida !== $destino) {
-                $temporales[] = $salida;
-            }
-            $actual = $salida;
+        // Si el documento repite la firma en varias hojas, el recuadro marcado se usa en todas ellas.
+        $paginas = array_values(array_unique(array_map(static fn(array $s): int => (int) $s['p'], $caja['sellos'])));
+        if (count($paginas) > 1) {
+            $area['paginas'] = $paginas;
         }
+        if ($metodo === 'autografa') {
+            $renglones = [(string) $lineas[0], self::etiquetaRol($f) . ' · ' . $t['folio']];
+            \App\Modules\Titulacion\Services\FirmaArea::estampar($actual, $destino, $area, (string) $ctx['png'], $renglones, (string) $t['folio'],
+                (int) $g['id'], (int) $f['id'], (int) ($ctx['usuario_id'] ?? 0), (string) $lineas[0], 'posgrado');
+        } else {
+            $mm = 25.4 / 72;
+            foreach ($area['paginas'] ?? [$area['p']] as $n => $p) {
+                $salida = $destino . '.' . $n . '.pdf';
+                SelloPdf::estampar($actual, $salida, (int) $p, ($area['x'] + $area['w'] / 2) * $mm, ($area['y'] + $area['h']) * $mm, $cabecera, $lineas);
+                $temporales[] = $salida;
+                $actual = $salida;
+            }
+            copy($actual, $destino);
+        }
+        $caja['area'] = $area;
+        Database::ejecutar('UPDATE pos_firmas SET caja = ? WHERE id = ?', [json_encode($caja), (int) $f['id']]);
         foreach ($temporales as $tmp) {
             @unlink($tmp);
         }
@@ -657,6 +678,32 @@ final class Firmas
     {
         $fecha = (string) ($t['datos']['sinodo']['fecha'] ?? '');
         return FirmaUaemex::fechaValida($fecha) ? $fecha . ' 23:59:59' : date('Y-m-d H:i:s');
+    }
+
+    /** Recuadro que se le sugiere a quien firma: sobre su línea o celda del formato (en puntos, desde arriba). */
+    public static function areaSugerida(array $f): ?array
+    {
+        $caja = self::decodificar($f['caja']);
+        $s = $caja['sellos'][0] ?? null;
+        if (!is_array($s)) {
+            return null;
+        }
+        $pt = 72 / 25.4;
+        [$w, $h] = $f['rol'] === 'sinodal' ? [120.0, 34.0] : [180.0, 58.0];
+        return ['p' => (int) $s['p'], 'x' => round(max(0.0, (float) $s['x'] * $pt - $w / 2), 1), 'y' => round(max(0.0, (float) $s['y'] * $pt - $h), 1), 'w' => $w, 'h' => $h];
+    }
+
+    /** Recuadros que ya usaron otras firmas del mismo documento, para no encimarse. */
+    public static function areasOcupadas(array $f): array
+    {
+        $r = [];
+        foreach (Database::todas("SELECT nombre, caja FROM pos_firmas WHERE generado_id = ? AND estado = 'firmada' AND id <> ?", [(int) $f['generado_id'], (int) $f['id']]) as $o) {
+            $a = self::decodificar($o['caja'])['area'] ?? null;
+            if (is_array($a)) {
+                $r[] = $a + ['nombre' => (string) $o['nombre']];
+            }
+        }
+        return $r;
     }
 
     /** Cabecera y renglones del sello. @return array{0:string,1:string[]} */

@@ -7,6 +7,9 @@ use App\Core\AccessControl;
 use App\Core\Audit;
 use App\Core\Auth;
 use App\Core\View;
+use App\Modules\Firmas\Trazo;
+use App\Modules\Titulacion\Services\FirmaArea;
+use App\Modules\Titulacion\Services\Qr;
 use App\Modules\Perfil\FirmaUaemex;
 use App\Modules\Posgrado\Services\Firmas;
 use RuntimeException;
@@ -65,7 +68,8 @@ final class FirmaController extends PosgradoBase
     {
         $this->privado();
         $f = ctype_digit($id) && strlen($id) < 19 ? Firmas::una((int) $id) : null;
-        if ($f === null || $f['estado'] === 'cancelada' || $f['enviada_en'] === null || !in_array(strtolower((string) $f['email']), PosgradoAccess::correosSesion(), true)) {
+        // Lo que firma el propio egresado no lleva correo ni enlace: basta ser el dueño del trámite.
+        if ($f === null || $f['estado'] === 'cancelada' || !$this->esDeLaSesion($f) || ($f['enviada_en'] === null && $f['rol'] !== 'egresado')) {
             $this->noEncontrado();
         }
         $this->siEnPausa((int) $f['tramite_id']);
@@ -74,7 +78,14 @@ final class FirmaController extends PosgradoBase
 
     private function esDeLaSesion(array $f): bool
     {
-        return Auth::usuario() !== null && in_array(strtolower((string) $f['email']), PosgradoAccess::correosSesion(), true);
+        if (Auth::usuario() === null) {
+            return false;
+        }
+        if ($f['rol'] === 'egresado') {
+            $t = PosgradoRepository::obtener((int) $f['tramite_id']);
+            return $t !== null && PosgradoAccess::esDueno($t);
+        }
+        return in_array(strtolower((string) $f['email']), PosgradoAccess::correosSesion(), true);
     }
 
     // ------------------------------------------------------------------ página de firma
@@ -93,7 +104,9 @@ final class FirmaController extends PosgradoBase
         $fechaExamen = $previo ? Firmas::fechaPrevio($t, $hitos) : Firmas::fechaExamen($t, $hitos);
         $sesion = $this->esDeLaSesion($f) ? Auth::id() : null;
         $vigencia = $f['documento'] === 'visto_bueno' ? Firmas::vigenciaConocida($f, $sesion) : null;
+        $conSesion = str_contains($base, '/mia/') || str_starts_with($base, 'posgrado/firmas/');
         $this->vista('firma', [
+            'sugerida' => Firmas::areaSugerida($f), 'ocupadas' => Firmas::areasOcupadas($f), 'conQr' => $conSesion,
             'titulo' => Firmas::nombreDocumento((string) $f['documento']) . ' · ' . $t['folio'],
             'seccion' => 'Posgrado',
             'f' => $f, 'base' => $base,
@@ -143,7 +156,27 @@ final class FirmaController extends PosgradoBase
         $this->enviarBytes($bytes, 'Oficio_de_invitacion.pdf', 'application/pdf', true);
     }
 
-    private function firmarComo(array $f, string $volver): never
+    /** Área y garabato que envía la pantalla de firma (dibujado aquí o recibido del celular por QR). */
+    private function areaYGarabato(array $f): array
+    {
+        $area = FirmaArea::area($_POST['area_p'] ?? null, $_POST['area_x'] ?? null, $_POST['area_y'] ?? null, $_POST['area_w'] ?? null, $_POST['area_h'] ?? null);
+        $metodo = $this->post('metodo') === 'electronica' ? 'electronica' : 'autografa';
+        $png = null;
+        if ($metodo === 'autografa') {
+            $trazoId = ctype_digit($this->post('trazo_id')) && Auth::usuario() ? (int) $this->post('trazo_id') : 0;
+            $png = $trazoId > 0 ? Trazo::ver($trazoId, (int) $f['id'], (int) Auth::id(), 'posgrado')
+                : (($_POST['trazo_png'] ?? '') !== '' ? Trazo::png((string) $_POST['trazo_png']) : null);
+            if ($png === null) {
+                throw new RuntimeException($trazoId > 0 ? 'La firma del celular venció o no ha llegado. Vuelve a capturarla.' : 'Dibuja tu firma (garabato) antes de firmar.');
+            }
+            if ($trazoId > 0) {
+                Trazo::borrar($trazoId);
+            }
+        }
+        return ['area' => $area, 'png' => $png, 'metodo' => $metodo];
+    }
+
+    private function firmarComo(array $f, string $volver, ?string $despues = null): never
     {
         if ($this->post('leido') !== '1') {
             flash('error', 'Marca «He leído el documento» para firmar.');
@@ -158,7 +191,10 @@ final class FirmaController extends PosgradoBase
             }
         }
         try {
-            Firmas::firmar($f, ['usuario_id' => $this->esDeLaSesion($f) ? Auth::id() : null, 'respuestas' => $respuestas]);
+            $propia = $this->esDeLaSesion($f) || str_starts_with($volver, 'posgrado/firmas/');
+            Firmas::firmar($f, ['usuario_id' => $propia ? Auth::id() : null, 'respuestas' => $respuestas] + $this->areaYGarabato($f));
+            $this->sincronizar((int) $f['tramite_id']);
+            $volver = $despues ?? $volver;
             $f = Firmas::una((int) $f['id']) ?? $f;
             $t = PosgradoRepository::obtener((int) $f['tramite_id']);
             $fecha = $t ? Firmas::fechaExamen($t, PosgradoRepository::hitos((int) $t['id'])) : '';
@@ -283,46 +319,82 @@ final class FirmaController extends PosgradoBase
         $this->entregarPdf($f);
     }
 
-    /** La Coordinación firma uno o varios documentos. */
-    public function firmarCoordinacion(): void
+    /** Documento que firma la Coordinación o la Dirección con su sesión. */
+    private function deAutoridad(string $id): array
     {
-        // La Coordinación firma lo suyo; la Dirección de la Facultad, lo dirigido a quien firma por la Coordinación.
-        $roles = array_keys(array_filter(['coordinacion' => PosgradoAccess::puedeFirmarCoordinacion(), 'direccion_fi' => PosgradoAccess::puedeFirmarDireccion()]));
-        if (!$roles) {
-            $this->prohibido('Firma por la Coordinación de Estudios Avanzados');
+        $this->privado();
+        $f = ctype_digit($id) && strlen($id) < 19 ? Firmas::una((int) $id) : null;
+        $puede = match ($f['rol'] ?? '') {
+            'coordinacion' => PosgradoAccess::puedeFirmarCoordinacion(),
+            'direccion_fi' => PosgradoAccess::puedeFirmarDireccion(),
+            default => false,
+        };
+        if ($f === null || !$puede || $f['estado'] === 'cancelada') {
+            $this->noEncontrado();
         }
-        $ids = array_values(array_unique(array_filter(array_map('strval', (array) ($_POST['ids'] ?? [])), static fn(string $v): bool => ctype_digit($v) && strlen($v) < 19)));
-        if (!$ids) {
-            flash('error', 'Elige al menos un documento.');
-            redirigir('posgrado/firmas');
+        $this->siEnPausa((int) $f['tramite_id']);
+        return $f;
+    }
+
+    public function verCoordinacion(string $id): void
+    {
+        $this->mostrar($this->deAutoridad($id), 'posgrado/firmas/' . (int) $id, 'app');
+    }
+
+    public function firmarCoordinacion(string $id): void
+    {
+        $this->firmarComo($this->deAutoridad($id), 'posgrado/firmas/' . (int) $id, 'posgrado/firmas');
+    }
+
+    // ------------------------------------------------------------------ garabato desde el celular (QR)
+
+    private function paraTrazo(string $id): array
+    {
+        $f = ctype_digit($id) && strlen($id) < 19 ? Firmas::una((int) $id) : null;
+        if ($f !== null && in_array($f['rol'], ['coordinacion', 'direccion_fi'], true)) {
+            return $this->deAutoridad($id);
         }
-        if ($this->post('leido') !== '1') {
-            flash('error', 'Marca «Revisé los documentos seleccionados» para firmar.');
-            redirigir('posgrado/firmas');
+        return $this->propia($id);
+    }
+
+    public function trazoEnlace(string $id): void
+    {
+        $f = $this->paraTrazo($id);
+        if ($f['estado'] !== 'pendiente' || AccessControl::pending()) {
+            $this->json(['ok' => false, 'error' => 'No tienes esta firma pendiente.'], 422);
         }
-        $ok = 0;
-        $errores = [];
-        foreach (array_slice($ids, 0, 50) as $id) {
-            $f = Firmas::una((int) $id);
-            if ($f === null || !in_array($f['rol'], $roles, true) || $f['estado'] !== 'pendiente') {
-                continue;
-            }
-            try {
-                Firmas::firmar($f, ['usuario_id' => Auth::id()]);
-                $ok++;
-                $t = PosgradoRepository::obtener((int) $f['tramite_id']);
-                if ($t) {
-                    $this->sincronizar((int) $t['id']);
+        if (AccessControl::limited('firma_trazo_enlace:' . (int) Auth::id(), 20, 600)) {
+            $this->json(['ok' => false, 'error' => 'Demasiados intentos. Espera unos minutos.'], 429);
+        }
+        $t = Trazo::crear((int) $f['id'], (int) Auth::id(), 'posgrado');
+        $m = Qr::matriz(rtrim((string) \App\Core\App::config('app.url_publica', 'https://fingenieria.mx'), '/') . '/firmas/trazo/' . $t['token']);
+        $r = '';
+        foreach ($m as $fi => $fila) {
+            foreach ($fila as $c => $on) {
+                if ($on) {
+                    $r .= '<rect x="' . ($c + 2) . '" y="' . ($fi + 2) . '" width="1.02" height="1.02"/>';
                 }
-            } catch (RuntimeException $e) {
-                $errores[] = $e->getMessage();
-            } catch (Throwable $e) {
-                error_log('Posgrado: error al firmar por la Coordinación: ' . $e->getMessage());
-                $errores[] = 'No se pudo firmar un documento.';
             }
         }
-        flash($errores && !$ok ? 'error' : 'exito', ($ok === 1 ? 'Firmaste 1 documento.' : 'Firmaste ' . $ok . ' documentos.') . ($errores ? ' ' . implode(' ', array_unique($errores)) : ''));
-        redirigir('posgrado/firmas');
+        $l = count($m) + 4;
+        $this->json(['ok' => true, 'id' => $t['id'], 'segundos' => 600,
+            'qr' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . $l . ' ' . $l . '" shape-rendering="crispEdges" role="img" aria-label="Código QR para firmar desde el celular"><rect width="' . $l . '" height="' . $l . '" fill="#fff"/><g fill="#000">' . $r . '</g></svg>']);
+    }
+
+    public function trazoEstado(string $id): void
+    {
+        $f = $this->paraTrazo($id);
+        $png = Trazo::ver((int) ($_GET['t'] ?? 0), (int) $f['id'], (int) Auth::id(), 'posgrado');
+        $this->json(['ok' => true, 'recibido' => $png !== null, 'png' => $png !== null ? 'data:image/png;base64,' . base64_encode($png) : null]);
+    }
+
+    private function json(array $datos, int $codigo = 200): never
+    {
+        http_response_code($codigo);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode($datos, JSON_UNESCAPED_UNICODE);
+        exit;
     }
 
     /** Proveedor `por_firmar` de la bandeja única (docs/FIRMAS_UNICA.md): lo que espera mi firma en Posgrado. */

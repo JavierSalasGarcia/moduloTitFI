@@ -36,13 +36,12 @@ $ayudaFise = 'Puedes verificar la fecha de validez de tu firma entrando a ';
         <a class="btn" href="<?= url($base . '/pdf') ?>" target="_blank" rel="noopener noreferrer">Ver el acuse de recibido (PDF)</a></p>
     <?php else: ?>
       <p style="margin:6px 0 0">Se le pide firmar <?= e($que) ?>. Léalo antes de firmar.</p>
-      <iframe class="pos-visor" src="<?= url($base . '/pdf') ?>" title="<?= e($documento) ?>"></iframe>
       <p><a class="btn" href="<?= url($base . '/pdf') ?>" target="_blank" rel="noopener noreferrer">Abrir o descargar el PDF</a></p>
     <?php endif; ?>
   </div>
 
   <?php if ($firmada): ?>
-    <div class="pos-ok"><strong><?= $esAcuse ? 'Ya acusaste de recibido' : 'Ya firmaste este documento' ?></strong> el <?= e(date('d/m/Y', strtotime((string) $f['firmada_en']))) ?> a las <?= e(date('H:i', strtotime((string) $f['firmada_en']))) ?> horas. No hay nada más que hacer. Puedes descargar el documento con tu sello en el botón de arriba.</div>
+    <div class="pos-ok"><strong><?= $esAcuse ? 'Ya acusaste de recibido' : 'Ya firmaste este documento' ?></strong> el <?= e(date('d/m/Y', strtotime((string) $f['firmada_en']))) ?> a las <?= e(date('H:i', strtotime((string) $f['firmada_en']))) ?> horas. No hay nada más que hacer. Puedes descargar el documento firmado con el botón de arriba.</div>
     <?php if ($esVisto): ?>
       <p style="font-size:14px"><?php foreach (Catalogo::preguntasVistoBueno() as $k => $p): ?><?= e($p) ?>: <strong><?= ($respuestas[$k] ?? '') === 'si' ? 'Sí' : 'No' ?></strong> · <?php endforeach; ?>
         <?php if ($conVigencia): ?>Vigencia declarada de tu firma electrónica UAEMéx: <strong><?= e(FirmaUaemex::fechaLarga((string) ($respuestas['vigencia'] ?? ''))) ?></strong><?php endif; ?></p>
@@ -66,7 +65,7 @@ $ayudaFise = 'Puedes verificar la fecha de validez de tu firma entrando a ';
   <?php elseif (!$abierto): ?>
     <p class="pos-nota">Este documento ya no está en firma.</p>
   <?php else: ?>
-    <form class="formulario" method="post" action="<?= url($base . '/firmar') ?>">
+    <form class="formulario" method="post" action="<?= url($base . '/firmar') ?>" id="form-firma">
       <?= $csrf ?>
       <?php if ($esVisto): ?>
         <fieldset class="pos-fieldset">
@@ -94,7 +93,8 @@ $ayudaFise = 'Puedes verificar la fecha de validez de tu firma entrando a ';
         <?php endif; ?>
       <?php endif; ?>
       <label class="pos-check" style="margin:8px 0"><input type="checkbox" name="leido" value="1" required> He leído el documento</label>
-      <p class="texto-secundario" style="font-size:13px">Al <?= $esAcuse ? 'acusar de recibido' : 'firmar' ?> se estampa su sello electrónico en el documento y se registran su correo, la fecha y la hora, su dirección IP, su navegador y la huella SHA-256 del documento.</p>
+      <?php include __DIR__ . '/_garabato.php'; ?>
+      <p class="texto-secundario" style="font-size:13px">Al <?= $esAcuse ? 'acusar de recibido' : 'firmar' ?> se estampa su firma en el recuadro que marcó y se registran su correo, la fecha y la hora, su dirección IP, su navegador y la huella SHA-256 del documento.</p>
       <button class="btn btn-primario" type="submit"><?= $esAcuse ? 'Acusar de recibido' : 'Firmar' ?></button>
     </form>
   <?php endif; ?>

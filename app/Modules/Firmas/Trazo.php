@@ -40,11 +40,13 @@ final class Trazo
             return null;
         }
         return Database::una(
-            "SELECT t.id, t.solicitud_id, COALESCE(s.folio, tt.folio) AS folio FROM firma_trazos t
+            "SELECT t.id, t.solicitud_id, COALESCE(s.folio, tt.folio, pt.folio) AS folio FROM firma_trazos t
                LEFT JOIN firma_solicitudes s ON t.contexto IS NULL AND s.id = t.solicitud_id AND s.estado = 'en_ruta'
                LEFT JOIN tit_firmas_externas fe ON t.contexto = 'titulacion' AND fe.id = t.solicitud_id AND fe.estado = 'pendiente'
                LEFT JOIN tit_tramites tt ON tt.id = fe.tramite_id
-              WHERE t.token_hash = ? AND t.trazo IS NULL AND t.vence_en > NOW() AND (s.id IS NOT NULL OR fe.id IS NOT NULL)",
+               LEFT JOIN pos_firmas pf ON t.contexto = 'posgrado' AND pf.id = t.solicitud_id AND pf.estado = 'pendiente'
+               LEFT JOIN pos_tramites pt ON pt.id = pf.tramite_id
+              WHERE t.token_hash = ? AND t.trazo IS NULL AND t.vence_en > NOW() AND (s.id IS NOT NULL OR fe.id IS NOT NULL OR pf.id IS NOT NULL)",
             [hash('sha256', $token)]
         );
     }

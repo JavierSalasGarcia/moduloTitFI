@@ -331,7 +331,7 @@ final class Formatos
             'modalidad' => $modalidad,
             'modalidad_nombre' => Catalogo::modalidades()[$modalidad] ?? '',
             'trabajo' => Catalogo::trabajo($modalidad),
-            'fecha_previo' => (string) ($i['fecha_previo'] ?? ''),
+            'fecha_previo' => (string) (($i['fecha_previo'] ?? '') ?: ($hitos['resultado_previo']['datos']['fecha'] ?? '')),
             'art53' => Flujo::tramoArt53((string) ($i['ultima_calificacion'] ?? ''), (string) ($res['fecha'] ?? $prog['fecha'] ?? '')) > 0,
             'director' => self::persona((string) ($i['director_grado'] ?? ''), (string) ($i['director_nombre'] ?? '')),
             'director_correo' => strtolower(trim((string) ($i['director_correo'] ?? ''))),
@@ -626,7 +626,7 @@ final class Formatos
     private static function voto(array $x): Hoja
     {
         $pdf = self::nuevo();
-        self::lugarFecha($pdf, 'Fecha: ' . str_repeat('_', 30));
+        self::lugarFecha($pdf, 'Fecha: ' . self::fecha(date('Y-m-d')));
         self::tituloOficio($pdf, 'Formato voto aprobatorio');
         self::destinatario($pdf, [$x['firmante'], $x['cargo']], '');
         self::parrafo($pdf, 'Con el envío de un cordial saludo, me dirijo a usted para informarle que el/la egresado/a: ' . $x['nombre']
@@ -888,7 +888,7 @@ final class Formatos
             $pdf->SetXY($x0, $y + $h);
         }
         $pdf->Ln(3);
-        self::parrafo($pdf, 'Cada integrante contesta y firma en línea desde su enlace personal; sus respuestas y su sello quedan en su renglón.', 8.5, 1, 'L');
+        self::parrafo($pdf, 'Cada integrante contesta y firma en línea desde su enlace personal; sus respuestas y su firma quedan en su renglón.', 8.5, 1, 'L');
         return $pdf;
     }
 

@@ -82,6 +82,7 @@ $puedeRecordar = $puedeRecordar ?? false;
   </nav>
 
   <?php if ($t['estado'] === 'abierto' && !$ev['completo']) { include __DIR__ . '/_checklist.php'; } ?>
+  <?php include __DIR__ . '/_oficios.php'; ?>
 
   <?php if ($puedeRecordar && $recordatorios): ?>
   <section class="tarjeta" id="recordatorios" aria-labelledby="rec-titulo">
@@ -131,7 +132,7 @@ $puedeRecordar = $puedeRecordar ?? false;
             }
         }
         $editaPrevio = $captura && !$pv['programado'];
-        if (!$pv['propuestaEnviada']): ?>
+        if (!$pv['propuestaEnviada'] && $pv['requisitosOk']): ?>
           <p class="pos-nota">Elige una fecha a partir del <strong><?= e(Flujo::fechaLarga($previoMinima)) ?></strong>; te sugerimos del <strong><?= e(Flujo::fechaLarga($previoSugerida)) ?></strong> en adelante. Si la entrega de requisitos se retrasa, Apoyo a Grado cuenta los <?= Catalogo::PREVIO_DIAS_MINIMOS ?> días hábiles desde la entrega total.</p>
         <?php endif; ?>
         <?php if ($pv['propuestaEnviada']): ?><details class="pos-grupo"><summary>Propuesta: <?= e(Flujo::fechaLarga((string) ($p0['fecha'] ?? ''))) ?>, <?= e((string) ($p0['hora'] ?? '')) ?> horas<?= $editaPrevio ? ' · ver o cambiar' : '' ?></summary><?php endif; ?>
@@ -153,8 +154,9 @@ $puedeRecordar = $puedeRecordar ?? false;
           <fieldset class="pos-fieldset" <?= $editaPrevio ? '' : 'disabled' ?>>
             <legend>Fecha, hora, modalidad y modelo de tesis</legend>
             <div class="pos-campos">
-              <label>Fecha propuesta<input type="date" name="fecha" min="<?= e($previoMinima) ?>" value="<?= e((string) ($p0['fecha'] ?? '')) ?>"></label>
-              <label>Hora propuesta<input type="time" name="hora" min="07:00" max="20:00" step="900" value="<?= e((string) ($p0['hora'] ?? '')) ?>"></label>
+              <label>Fecha propuesta<input type="date" name="fecha" min="<?= e($previoMinima) ?>" value="<?= e((string) ($p0['fecha'] ?? '')) ?>"<?= $pv['requisitosOk'] ? '' : ' disabled' ?>></label>
+              <label>Hora propuesta<input type="time" name="hora" min="07:00" max="20:00" step="900" value="<?= e((string) ($p0['hora'] ?? '')) ?>"<?= $pv['requisitosOk'] ? '' : ' disabled' ?>></label>
+              <?php if (!$pv['requisitosOk']): ?><p class="pos-nota ancho">La fecha y la hora se habilitan cuando Apoyo a Grado valide los documentos de tu examen previo.</p><?php endif; ?>
               <label>Modelo de tesis<select name="modelo"><option value="">Elige…</option><?php foreach (Catalogo::modelosPrevio() as $k => $v): ?><option value="<?= e($k) ?>"<?= $sel($k, (string) ($p0['modelo'] ?? '')) ?>><?= e($v) ?></option><?php endforeach; ?></select></label>
               <div class="ancho"><span style="font-size:13px;font-weight:600">Modalidad</span>
                 <div class="pos-radios"><label><input type="radio" name="modalidad" value="presencial"<?= $chk(($p0['modalidad'] ?? '') === 'presencial') ?>> Presencial</label><label><input type="radio" name="modalidad" value="en_linea"<?= $chk(($p0['modalidad'] ?? '') === 'en_linea') ?>> En línea</label></div></div>
@@ -282,7 +284,7 @@ $puedeRecordar = $puedeRecordar ?? false;
           <strong><?= (int) $ev['listos'] ?> de <?= (int) $ev['total'] ?> listos</strong>
           <div class="pos-barra" role="progressbar" aria-label="Requisitos listos" aria-valuemin="0" aria-valuemax="<?= (int) $ev['total'] ?>" aria-valuenow="<?= (int) $ev['listos'] ?>"><i style="width:<?= $ev['total'] > 0 ? round(100 * $ev['listos'] / $ev['total']) : 0 ?>%"></i></div>
         </div>
-        <p class="texto-secundario" style="margin:0 0 8px">Sube cada documento escaneado en PDF. Los originales y copias los entregas en persona el día del cotejo. El voto aprobatorio y tu formato de datos se firman en línea.</p>
+        <p class="texto-secundario" style="margin:0 0 8px">Sube cada documento escaneado en PDF. El día del cotejo llevas tus originales; no entregas juegos de copias. El voto aprobatorio y tu formato de datos se firman en línea.</p>
         <?php
         $porGrupo = [];
         foreach ($ev['requisitos'] as $r) {
@@ -323,7 +325,7 @@ $puedeRecordar = $puedeRecordar ?? false;
         <?php endif; ?>
         <?php if ($ev['hecho'][2]): ?>
           <div class="pos-ok"><strong>Examen definitivo programado:</strong> <?= e(Flujo::fechaLarga((string) ($prog['fecha'] ?? ''))) ?> a las <?= e((string) ($prog['hora'] ?? '')) ?> horas, <?= ($prog['modalidad'] ?? '') === 'virtual' ? 'modalidad virtual' : 'modalidad presencial' ?>, en <?= e((string) ($prog['lugar'] ?? '')) ?>.</div>
-        <?php elseif (!$ev['propuestaEnviada']): ?>
+        <?php elseif (!$ev['propuestaEnviada'] && $ev['hecho'][1]): ?>
           <p class="pos-nota">Elige una fecha a partir del <strong><?= e(Flujo::fechaLarga($fechaMinima)) ?></strong> (10 días hábiles). Te sugerimos dejar 15 días hábiles, es decir, del <strong><?= e(Flujo::fechaLarga($fechaSugerida)) ?></strong> en adelante, para que firmen con calma. Cada integrante necesita su correo: ahí recibe su enlace para firmar el visto bueno y, después, su invitación. Su firma electrónica UAEMéx debe estar vigente al menos un mes después del examen.</p>
         <?php endif; ?>
         <?php
@@ -362,8 +364,9 @@ $puedeRecordar = $puedeRecordar ?? false;
           <fieldset class="pos-fieldset" <?= $editaSinodo ? '' : 'disabled' ?>>
             <legend>Fecha, hora y modelo de tesis que propones</legend>
             <div class="pos-campos">
-              <label>Fecha<input type="date" name="fecha" min="<?= e($fechaMinima) ?>" value="<?= e((string) ($s['fecha'] ?? '')) ?>"></label>
-              <label>Hora<input type="time" name="hora" min="07:00" max="20:00" step="900" value="<?= e((string) ($s['hora'] ?? '')) ?>"></label>
+              <label>Fecha<input type="date" name="fecha" min="<?= e($fechaMinima) ?>" value="<?= e((string) ($s['fecha'] ?? '')) ?>"<?= $ev['hecho'][1] ? '' : ' disabled' ?>></label>
+              <label>Hora<input type="time" name="hora" min="07:00" max="20:00" step="900" value="<?= e((string) ($s['hora'] ?? '')) ?>"<?= $ev['hecho'][1] ? '' : ' disabled' ?>></label>
+              <?php if (!$ev['hecho'][1]): ?><p class="pos-nota ancho">La fecha y la hora se habilitan cuando tu documentación quede validada y cotejada.</p><?php endif; ?>
               <?php $modeloDef = (string) (($s['modelo'] ?? '') !== '' ? $s['modelo'] : ($t['datos']['previo']['modelo'] ?? '')); ?>
               <label>Modelo de tesis<select name="modelo"><option value="">Elige…</option><?php foreach (Catalogo::modelosPrevio() as $k => $v): ?><option value="<?= e($k) ?>"<?= $modeloDef === $k ? ' selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?></select></label>
               <div class="ancho"><span style="font-size:13px;font-weight:600">Modalidad del examen</span>
@@ -418,7 +421,7 @@ $puedeRecordar = $puedeRecordar ?? false;
       <?php else: ?>
         <p>La Coordinación firma tus oficios de invitación; después cada integrante recibe el suyo por correo y acusa de recibido en línea. Tú solo entrégales tu trabajo final.</p>
         <ul class="pos-lista">
-          <?php foreach (['invitaciones' => 'Una hoja por cada integrante (propietarios y suplentes).', 'notificacion' => 'Para tu director: explica lo que debe hacer antes, durante y después del examen. Descárgala y compártela con él.', 'acuse' => 'Cada integrante acusa de recibido en línea su invitación; su sello queda en su renglón.'] as $clave => $ayuda):
+          <?php foreach (['invitaciones' => 'Una hoja por cada integrante (propietarios y suplentes).', 'notificacion' => 'Para tu director: explica lo que debe hacer antes, durante y después del examen. Descárgala y compártela con él.', 'acuse' => 'Cada integrante acusa de recibido en línea su invitación; su firma queda en su renglón.'] as $clave => $ayuda):
               $g = $ev['generados'][$clave] ?? null; $ef = Flujo::estadoFirma($firmas, $clave);
               $listo = $ef === 'firmado' || ($clave === 'acuse' && Firmas::rolCompleto($firmas, 'acuse', 'coordinacion')); ?>
             <li class="pos-doc" id="doc-<?= e($clave) ?>">
@@ -499,7 +502,7 @@ $puedeRecordar = $puedeRecordar ?? false;
   </details>
   <?php endif; ?>
 </div>
-<script src="<?= url('assets/js/titulacion-profesores.js?v=2') ?>" data-url="<?= url('titulacion/profesores') ?>" defer></script>
+<script src="<?= url('assets/js/titulacion-profesores.js?v=2') ?>" data-url="<?= url('posgrado/personas') ?>" defer></script>
 <script>
 // Abre los apartados plegados que contienen el destino de un enlace interno (#req-…, #datos, #sinodo…).
 (function () {

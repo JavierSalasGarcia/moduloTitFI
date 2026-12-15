@@ -291,6 +291,14 @@ Reglas que no deben romperse:
 - Posgrado: «Cotejado con el original» por documento (`cotejado_por`/`cotejado_en`); el acta de nacimiento exige confirmar el código QR. Certificados y cédulas (`sube => titulacion` en `Catalogo`) no los sube el egresado: el personal de titulación los carga ya sellados en `/posgrado/copias`. El sínodo se captura como borrador antes del cotejo (se envía a firma después). Menú «Estado de mi trámite de grado» (`/posgrado/estado`). Relación de pago de sinodales EXREC001 desde la validación (ajustes `posgrado_pago_sinodal`, `posgrado_centro_costo`).
 - El papel **Apoyo a Grado** se asigna eligiendo la dependencia `apoyo_a_grado` en Ajustes → Usuarios (principal o rol adicional) o como titular en Puestos y relevos.
 
+### Posgrado: formatos en digital, firma con garabato y expediente (2026-12-14)
+
+- La plataforma genera los formatos de `formulariosPosgrado`; nadie descarga, firma en papel y vuelve a subir. Todo firmante (enlace personal, sesión, Coordinación y Dirección) marca en el PDF el recuadro de su firma y dibuja su garabato (`views/_garabato.php`, mismo componente que Titulación; huella con contexto `posgrado` en `/verificar-pdf`). En documentos de varias hojas el recuadro se repite en cada una. La Coordinación ya no firma por lote: abre cada documento (`/posgrado/firmas/{id}`).
+- Cada trámite lista sus oficios generados para descargar (`_oficios.php`) y el expediente digital en ZIP (`/posgrado/tramite/{id}/expediente-zip`).
+- Fecha y hora del previo y del definitivo están bloqueadas hasta que la documentación queda validada (definitivo: cotejada). Al programar se exige que entre la validación y el examen quepan los días hábiles del sínodo (`Flujo::fechaTrasValidacion`).
+- Sin juegos de copias: la tesis y el resumen se suben en PDF (ya no 3 USB ni impreso). Solo certificados y cédulas llevan una copia de papel que se sella, se escanea (titulación o Apoyo a Grado) y se destruye. Las fotografías siguen siendo físicas.
+- El sínodo se busca con `GET /posgrado/personas`. Pendiente: no hay plantilla del «Formato de revisión para autorización de evaluación», sigue siendo de Apoyo a Grado.
+
 ### Expedientes de la Subdirección y «Seguimiento» (módulo `Asuntos`, migración 081, 2026-12-09)
 
 - El expediente se abre con su QR (`/fila/sa/reg.php?SA-…`) o desde **Gestión de mi área → Seguimiento de casos** (`/asuntos`), que ven los gestores de la

@@ -161,7 +161,7 @@ final class GestionController extends PosgradoBase
         }
         $minima = $pv['fechaMinima'] !== '' ? $pv['fechaMinima'] : \App\Modules\Titulacion\Services\Calendario::agregarHabiles(new \DateTimeImmutable('today'), Catalogo::PREVIO_DIAS_MINIMOS)->format('Y-m-d');
         if ($fecha < $minima) {
-            $faltas[] = 'la fecha queda a menos de ' . Catalogo::PREVIO_DIAS_MINIMOS . ' días hábiles de la recepción total de requisitos (mínimo: ' . Flujo::fechaLarga($minima) . ')';
+            $faltas[] = 'la fecha queda a menos de ' . Catalogo::PREVIO_DIAS_MINIMOS . ' días hábiles de la validación de los requisitos (mínimo: ' . Flujo::fechaLarga($minima) . ')';
         }
         if ($faltas) {
             flash('error', 'No se puede programar: ' . implode('; ', array_slice($faltas, 0, 4)) . '.');
@@ -522,6 +522,11 @@ final class GestionController extends PosgradoBase
         }
         foreach ($ev['respuestasNo'] as $r) {
             $faltas[] = $r['nombre'] . ' contestó «No» (' . implode(', ', $r['preguntas']) . ')';
+        }
+        // Comprobación final: entre la validación de la documentación y el examen caben los días para que el sínodo analice la tesis.
+        $trasValidar = Flujo::fechaTrasValidacion(PosgradoRepository::documentosVigentes((int) $t['id']), Catalogo::DIAS_MINIMOS);
+        if ($trasValidar !== '' && $fecha < $trasValidar) {
+            $faltas[] = 'entre la validación de la documentación y el examen deben quedar ' . Catalogo::DIAS_MINIMOS . ' días hábiles (mínimo: ' . Flujo::fechaLarga($trasValidar) . ')';
         }
         // Art. 66 del REA: el sínodo se notifica cuando menos 10 días hábiles antes; se puede conservar una fecha ya notificada.
         $minima = \App\Modules\Titulacion\Services\Calendario::agregarHabiles(new \DateTimeImmutable('today'), Catalogo::DIAS_MINIMOS)->format('Y-m-d');

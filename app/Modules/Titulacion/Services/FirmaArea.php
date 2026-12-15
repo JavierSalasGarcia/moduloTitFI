@@ -70,7 +70,7 @@ final class FirmaArea
      * Estampa el garabato en el área y registra la huella. @param string[] $lineas texto bajo el garabato (nombre, rol)
      * @return string código de verificación de la firma
      */
-    public static function estampar(string $origenAbs, string $salidaAbs, array $area, string $png, array $lineas, string $folio, int $documentoId, int $firmaId, int $usuarioId, string $nombre): string
+    public static function estampar(string $origenAbs, string $salidaAbs, array $area, string $png, array $lineas, string $folio, int $documentoId, int $firmaId, int $usuarioId, string $nombre, string $contexto = 'titulacion'): string
     {
         self::libs();
         $limpio = FirmaAutografa::limpiarTrazo($png);
@@ -93,11 +93,11 @@ final class FirmaArea
             @unlink($tmp . '.png');
             @unlink($tmp . '_n.pdf');
         }
-        $orden = 1 + (int) Database::valor("SELECT COUNT(*) FROM firma_autografas WHERE contexto = 'titulacion' AND documento_id = ?", [$documentoId]);
+        $orden = 1 + (int) Database::valor("SELECT COUNT(*) FROM firma_autografas WHERE contexto = ? AND documento_id = ?", [$contexto, $documentoId]);
         Database::ejecutar(
             "INSERT INTO firma_autografas (contexto, codigo, solicitud_id, documento_id, firmante_id, usuario_id, nombre_firmante, orden, sha256_antes, sha256_despues, pagina, posicion)
-             VALUES ('titulacion', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'area')",
-            [$codigo, $firmaId, $documentoId, $firmaId, $usuarioId, mb_substr($nombre, 0, 160), $orden, $shaAntes, hash_file('sha256', $salidaAbs) ?: '', (string) ($area['p'] + 1)]
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'area')",
+            [$contexto, $codigo, $firmaId, $documentoId, $firmaId, $usuarioId, mb_substr($nombre, 0, 160), $orden, $shaAntes, hash_file('sha256', $salidaAbs) ?: '', (string) ($area['p'] + 1)]
         );
         return $codigo;
     }
@@ -130,7 +130,8 @@ final class FirmaArea
                 $hh = $ww / $rel;
                 $pdf->Image($png, (float) $copia['x'] * $mm + ($cw - $ww) / 2, (float) $copia['y'] * $mm + ($ch - $hh), $ww, $hh);
             }
-            if ($i !== $objetivo) {
+            // Documentos de varias hojas (p. ej. un oficio por sinodal): el mismo recuadro en cada hoja indicada.
+            if (!in_array($i, array_map('intval', (array) ($area['paginas'] ?? [$objetivo])), true)) {
                 continue;
             }
             // Recuadro en mm, recortado a la página.

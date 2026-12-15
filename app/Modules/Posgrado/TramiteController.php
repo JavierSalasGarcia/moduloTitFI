@@ -302,10 +302,6 @@ final class TramiteController extends PosgradoBase
             flash('error', $ev['faltanDatos'] ? 'Completa primero tus datos.' : 'Tu formato ya está firmado.');
             redirigir($volver);
         }
-        if ($this->post('leido') !== '1') {
-            flash('error', 'Marca «Revisé mi formato y mis datos son correctos» para firmarlo.');
-            redirigir($volver);
-        }
         try {
             $estado = Firmas::estado((int) $t['id']);
             if (!isset($estado['datos_interesado'])) {
@@ -316,18 +312,15 @@ final class TramiteController extends PosgradoBase
             if ($f === null) {
                 throw new \RuntimeException('No se encontró tu formato para firmar.');
             }
-            Firmas::firmar($f, ['usuario_id' => Auth::id()]);
         } catch (\RuntimeException $e) {
             flash('error', $e->getMessage());
             redirigir($volver);
         } catch (Throwable $e) {
-            error_log('Posgrado: no se firmó el formato de datos: ' . $e->getMessage());
-            flash('error', 'No se pudo firmar tu formato. Intenta de nuevo.');
+            error_log('Posgrado: no se preparó el formato de datos: ' . $e->getMessage());
+            flash('error', 'No se pudo preparar tu formato. Intenta de nuevo.');
             redirigir($volver);
         }
-        $this->sincronizar((int) $t['id']);
-        flash('exito', 'Firmaste tu formato de datos del interesado.');
-        redirigir($volver);
+        redirigir('posgrado/firma/mia/' . (int) $f['id']);
     }
 
     // ---------------------------------------------------------- sínodo y fecha
@@ -383,6 +376,10 @@ final class TramiteController extends PosgradoBase
         $hoy = new \DateTimeImmutable('today');
         $minima = Calendario::agregarHabiles($hoy, Catalogo::DIAS_MINIMOS);
         $fechaAntes = (string) ($t['datos']['sinodo']['fecha'] ?? '');
+        // La fecha se habilita hasta que la documentación está validada y cotejada: antes, no se guarda.
+        if (!$ev['hecho'][1]) {
+            $fecha = $hora = '';
+        }
         if ($fecha !== '' && !self::fechaValida($fecha)) {
             $errores[] = 'La fecha no es válida.';
             $fecha = '';
@@ -499,6 +496,9 @@ final class TramiteController extends PosgradoBase
         $hoy = new \DateTimeImmutable('today');
         $minima = Calendario::agregarHabiles($hoy, Catalogo::PREVIO_DIAS_MINIMOS);
         $fechaAntes = (string) ($t['datos']['previo']['fecha'] ?? '');
+        if (!$pv['requisitosOk']) {
+            $fecha = $hora = '';
+        }
         if ($fecha !== '' && !self::fechaValida($fecha)) {
             $errores[] = 'La fecha no es válida.';
             $fecha = '';
@@ -675,7 +675,7 @@ final class TramiteController extends PosgradoBase
             flash('error', 'Ese documento ya fue validado.');
             redirigir($volver);
         }
-        $maxMb = self::maxMb();
+        $maxMb = $clave === 'trabajo_digital' ? max(30, self::maxMb()) : self::maxMb();   // la tesis pesa más que un escaneo
         $errorSubida = (int) ($_FILES['archivo']['error'] ?? UPLOAD_ERR_OK);
         if (!empty($_FILES['archivo']) && ((int) ($_FILES['archivo']['size'] ?? 0) > $maxMb * 1048576 || in_array($errorSubida, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true))) {
             flash('error', 'El PDF pesa más de ' . $maxMb . ' MB. Escanéalo con menor resolución o comprímelo antes de subirlo.');
@@ -707,6 +707,28 @@ final class TramiteController extends PosgradoBase
     }
 
     /** Manda a Apoyo a Grado todo lo que está «por enviar». */
+    /** Buscador de profesores para el sínodo y la dirección de tesis (SelectorPersonas). */
+    public function personas(): void
+    {
+        $this->privado();
+        $q = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 60);
+        $salida = [];
+        if (mb_strlen($q) >= 2 && !\App\Core\AccessControl::limited('pos_personas:' . (int) Auth::id(), 120, 300)) {
+            $donde = [];
+            $p = [];
+            foreach (array_slice(preg_split('/\s+/u', $q) ?: [], 0, 5) as $palabra) {
+                $like = '%' . strtr($palabra, ['\\' => '\\\\', '%' => '\\%', '_' => '\\_']) . '%';
+                $donde[] = '(nombre LIKE ? OR email LIKE ?)';
+                array_push($p, $like, $like);
+            }
+            $salida = \App\Core\Database::todas("SELECT nombre, grado, genero, email FROM usuarios WHERE activo = 1 AND rol IN ('profesor','coordinador','titular') AND " . implode(' AND ', $donde) . ' ORDER BY nombre LIMIT 10', $p);
+        }
+        header('Content-Type: application/json; charset=UTF-8');
+        header('Cache-Control: no-store');
+        echo json_encode($salida, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     public function enviar(string $id): void
     {
         $t = $this->tramite($id);
@@ -808,6 +830,56 @@ final class TramiteController extends PosgradoBase
         Audit::record('posgrado::generado', 'atendido', 'Generado ' . (int) $g['id']);
         $this->enviarArchivo((string) $g['ruta'], $g['clave'] . '_' . $t['folio'] . '.pdf', true);
     }
+    /** Expediente digital: lo que subieron y validaron, más los oficios generados, en un solo ZIP (sin copias de papel). */
+    public function expedienteZip(string $id): void
+    {
+        $t = $this->tramite($id);
+        $personal = PosgradoAccess::esPersonal();
+        if (!$personal && !PosgradoAccess::esDueno($t)) {
+            $this->noEncontrado();
+        }
+        $base = rtrim((string) App::config('archivos.storage'), '/\\');
+        $nombre = static fn(string $s): string => trim((string) preg_replace('/[^\p{L}\p{N} ]+/u', '', $s));
+        $entradas = [];
+        $reqs = Catalogo::requisitos();
+        foreach (PosgradoRepository::documentosVigentes((int) $t['id']) as $clave => $d) {
+            if (empty($d['ruta']) || $d['estado'] === 'borrador') {
+                continue;
+            }
+            $n = (string) ($reqs[$clave]['n'] ?? '0');
+            $entradas['requisitos/' . (ctype_digit($n) ? str_pad($n, 2, '0', STR_PAD_LEFT) : $n) . ' ' . $nombre(Catalogo::nombreDocumento((string) $clave))
+                . ($d['estado'] === 'validado' ? '' : ' (sin validar)') . '.pdf'] = (string) $d['ruta'];
+        }
+        $firmas = Firmas::estado((int) $t['id']);
+        foreach (PosgradoRepository::generadosVigentes((int) $t['id']) as $clave => $g) {
+            $lista = $firmas[$clave]['firmas'] ?? [];
+            if (!$personal && array_filter($lista, static fn(array $f): bool => in_array($f['rol'], ['coordinacion', 'direccion_fi'], true) && $f['estado'] === 'pendiente')) {
+                continue;
+            }
+            $entradas['oficios/' . $nombre(Firmas::nombreDocumento((string) $clave)) . (($firmas[$clave]['completo'] ?? true) ? '' : ' (en firma)') . '.pdf'] = (string) $g['ruta'];
+        }
+        $tmp = tempnam(sys_get_temp_dir(), 'pexp');
+        $zip = new \ZipArchive();
+        if ($zip->open($tmp, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+            throw new \RuntimeException('No se pudo preparar el ZIP.');
+        }
+        $zip->addFromString('LEEME.txt', 'Expediente digital ' . $t['folio'] . ' · generado el ' . date('d/m/Y H:i') . " en Traza FI\r\n\r\n" . implode("\r\n", array_keys($entradas)) . "\r\n");
+        foreach ($entradas as $en => $ruta) {
+            if (is_file($base . '/' . ltrim($ruta, '/'))) {
+                $zip->addFile($base . '/' . ltrim($ruta, '/'), $en);
+            }
+        }
+        $zip->close();
+        Audit::record('posgrado::expediente_zip', 'atendido', 'Trámite ' . (int) $t['id'] . ' · ' . count($entradas) . ' archivo(s)');
+        header('Content-Type: application/zip');
+        header('Content-Disposition: attachment; filename="Expediente_' . preg_replace('/[^A-Za-z0-9_-]+/', '_', (string) $t['folio']) . '.zip"');
+        header('Content-Length: ' . filesize($tmp));
+        header('Cache-Control: no-store');
+        readfile($tmp);
+        @unlink($tmp);
+        exit;
+    }
+
     // --------------------------------------------- dejar (borrar o pausar) y retomar
 
     /** Trámite del egresado con sesión; a cualquier otra persona (personal incluido) le responde 404. */

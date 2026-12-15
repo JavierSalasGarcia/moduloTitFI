@@ -131,7 +131,8 @@
     var pad = global.OficioTrazo ? global.OficioTrazo.montar(document.getElementById('pad-firma'), {}) : null;
     var vista = document.getElementById('vista-celular');
     document.getElementById('pad-borrar').addEventListener('click', function () { if (pad) pad.limpiar(); trazoId = 0; vista.hidden = true; });
-    document.getElementById('pad-celular').addEventListener('click', function () {
+    var celular = document.getElementById('pad-celular');
+    if (celular) celular.addEventListener('click', function () {
       var cajaQr = document.getElementById('caja-qr'), est = document.getElementById('qr-estado');
       var c = new URLSearchParams(); c.set('_csrf', o.csrf);
       fetch(o.base + '/trazo-enlace', { method: 'POST', credentials: 'same-origin', body: c, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })

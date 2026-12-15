@@ -63,6 +63,25 @@ final class Flujo
         return $mes->setDate((int) $mes->format('Y'), (int) $mes->format('n'), min((int) $f->format('j'), (int) $mes->format('t')))->format('Y-m-d');
     }
 
+    /** Día en que quedó validada la documentación: el último cotejo o validación de los documentos dados. */
+    public static function fechaValidacion(array $docs): string
+    {
+        $f = '';
+        foreach ($docs as $d) {
+            if (($d['estado'] ?? '') === 'validado') {
+                $f = max($f, substr((string) (($d['cotejado_en'] ?? '') ?: ($d['revisado_en'] ?? '')), 0, 10));
+            }
+        }
+        return $f;
+    }
+
+    /** Primera fecha de examen que deja al sínodo los días hábiles reglamentarios desde la validación; '' si aún no se valida. */
+    public static function fechaTrasValidacion(array $docs, int $dias): string
+    {
+        $v = self::fechaValidacion($docs);
+        return $v === '' ? '' : \App\Modules\Titulacion\Services\Calendario::agregarHabiles(new \DateTimeImmutable($v), $dias)->format('Y-m-d');
+    }
+
     /** Fecha contra la que se mide el plazo: la del examen programado o propuesto; si aún no hay, la más cercana posible. */
     public static function fechaReferencia53(array $t, array $hitos): string
     {
@@ -255,6 +274,9 @@ final class Flujo
             }
         }
         $requisitosOk = $total > 0 && $listos === $total;
+        // El plazo del sínodo corre desde que la documentación quedó validada (o desde la última firma, si fue después).
+        $validacion = $requisitosOk ? self::fechaValidacion(array_intersect_key($docs, $reqs)) : '';
+        $recepcion = max($recepcion, $validacion);
         $completoRecepcion = $requisitosOk && $firmasOk && !self::faltantesDatosPrevio($t);
         $fechaMinima = $completoRecepcion && $recepcion !== ''
             ? \App\Modules\Titulacion\Services\Calendario::agregarHabiles(new \DateTimeImmutable($recepcion), Catalogo::PREVIO_DIAS_MINIMOS)->format('Y-m-d') : '';
@@ -477,13 +499,13 @@ final class Flujo
                     return $p('Sube tus documentos en PDF', 'Te ' . ($n === 1 ? 'falta 1 documento' : 'faltan ' . $n . ' documentos') . '. El siguiente es «' . $r['nombre'] . '». Puedes subirlos en el orden que quieras.', 'tuyo', 'req-' . $r['clave'], 'Subir «' . $r['nombre'] . '»');
                 }
                 if ($ev['porTitulacion']) {
-                    return $p('Pasa con el responsable de titulación', 'Lleva tus originales: él sella y firma de cotejo las copias (' . implode('; ', array_map(static fn(string $c): string => $reqs[$c]['nombre'], $ev['porTitulacion'])) . ') y las sube a tu trámite.', 'tuyo', 'req-' . $ev['porTitulacion'][0], 'Ver cuáles son');
+                    return $p('Pasa con el responsable de titulación', 'Lleva tus originales y una sola copia de cada uno al responsable de titulación o a Apoyo a Grado: la cotejan, la sellan, la escanean y la destruyen (' . implode('; ', array_map(static fn(string $c): string => $reqs[$c]['nombre'], $ev['porTitulacion'])) . ') y las sube a tu trámite.', 'tuyo', 'req-' . $ev['porTitulacion'][0], 'Ver cuáles son');
                 }
                 if (($reqs['voto_aprobatorio']['estado'] ?? '') === 'en_firma' && ($f = self::primeraPendiente($firmas, 'voto')) !== null) {
                     return $p($espera($f), 'Cada firmante del voto aprobatorio recibió por correo su enlace. Si no lo encuentra, revisa que su correo esté bien escrito o reenvíale el enlace.', 'espera', 'req-voto_aprobatorio', null, (int) $f['id']);
                 }
                 if ($ev['enRevision'] > 0) {
-                    return $p('Apoyo a Grado revisa tus documentos', 'Ya subiste todo. Mientras los validan, prepara tus originales y copias, las fotografías, el resumen impreso y las tres USB para el cotejo.', 'personal', 'requisitos');
+                    return $p('Apoyo a Grado revisa tus documentos', 'Ya subiste todo. Mientras los validan, prepara tus originales y las fotografías para el cotejo.', 'personal', 'requisitos');
                 }
                 if (($reqs['no_adeudo_mobiliario']['estado'] ?? '') === 'en_firma') {
                     return $p('La Coordinación firma tu constancia de no adeudo', 'Apoyo a Grado ya emitió tu constancia de no adeudo de mobiliario y equipo; aparecerá aquí en cuanto la firme la Coordinación de Estudios Avanzados.', 'personal', 'requisitos');
@@ -494,7 +516,7 @@ final class Flujo
                 if (isset($ev['hitos']['cotejo'])) {
                     return $p('La Coordinación firma tu oficio de cotejo', 'Apoyo a Grado ya cotejó tus originales. En cuanto la Coordinación de Estudios Avanzados firme el oficio de cotejo podrás proponer tu sínodo.', 'personal', 'requisitos');
                 }
-                return $p('Lleva tus originales para el cotejo', 'Tus documentos están validados. Entrega en persona a Apoyo a Grado tus originales y copias, las fotografías, el resumen impreso y las tres USB.', 'tuyo', 'requisitos');
+                return $p('Lleva tus originales para el cotejo', 'Tus documentos están validados. Lleva a Apoyo a Grado tus originales y las fotografías.', 'tuyo', 'requisitos');
             case 2:
                 if ($ev['faltanSinodo']) {
                     return $p('Propón tu sínodo y la fecha de tu examen definitivo', 'Captura a los cinco propietarios y los dos suplentes con su correo, la fecha y la hora. Elige una fecha con al menos ' . Catalogo::DIAS_MINIMOS . ' días hábiles de anticipación (te sugerimos ' . Catalogo::DIAS_SUGERIDOS . ').', 'tuyo', 'sinodo', 'Proponer sínodo y fecha');

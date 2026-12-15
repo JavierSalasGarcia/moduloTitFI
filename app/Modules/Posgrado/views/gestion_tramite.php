@@ -78,6 +78,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
   </section>
 
   <?php if ($recordatorios && $t['estado'] === 'abierto'): ?>
+  <?php include __DIR__ . '/_oficios.php'; ?>
   <section class="tarjeta" id="recordatorios">
     <h2 style="font-size:16px">Quién falta y recordatorios</h2>
     <ul class="pos-firmantes">
@@ -139,7 +140,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
           <details class="pos-grupo" <?= $pv['programado'] ? '' : 'open' ?>><summary><?= $pv['programado'] ? 'Reprogramar (se emiten de nuevo invitaciones y acuse)' : 'Programar' ?></summary>
           <form class="formulario" method="post" action="<?= url($gbase . '/previo/programar') ?>"><?= $csrf ?>
             <div class="pos-campos">
-              <label>Fecha<input type="date" name="fecha" min="<?= e(date('Y-m-d')) ?>" value="<?= e((string) $pp['fecha']) ?>" required><small>Mínimo sugerido: <?= e(Flujo::fechaLarga($previoMinima)) ?>.</small></label>
+              <label>Fecha<input type="date" name="fecha" min="<?= e(date('Y-m-d')) ?>" value="<?= e((string) $pp['fecha']) ?>" <?= $pv['requisitosOk'] ? '' : 'disabled' ?> required><small>Mínimo sugerido: <?= e(Flujo::fechaLarga($previoMinima)) ?>.</small></label>
               <label>Hora<input type="time" name="hora" value="<?= e((string) $pp['hora']) ?>" required></label>
               <div class="ancho"><div class="pos-radios"><label><input type="radio" name="modalidad" value="presencial"<?= $chk(($pp['modalidad'] ?? '') !== 'en_linea') ?>> Presencial</label><label><input type="radio" name="modalidad" value="en_linea"<?= $chk(($pp['modalidad'] ?? '') === 'en_linea') ?>> En línea</label></div></div>
               <label class="ancho">Lugar (presencial), como irá en los oficios<input type="text" name="lugar" maxlength="200" placeholder="la Sala de Usos Múltiples de la Coordinación de Estudios Avanzados" value="<?= e((string) ($pp['lugar'] ?? '')) ?>"></label>

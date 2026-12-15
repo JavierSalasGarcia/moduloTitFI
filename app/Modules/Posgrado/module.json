@@ -176,6 +176,7 @@
       "correo"
     ],
     "POST /posgrado/tramite/{id}/enviar": ["App\\Modules\\Posgrado\\TramiteController", "enviar"],
+    "GET /posgrado/personas": ["App\\Modules\\Posgrado\\TramiteController", "personas"],
     "GET /posgrado/copias": ["App\\Modules\\Posgrado\\CopiasController", "index"],
     "POST /posgrado/copias/{id}/{clave}": ["App\\Modules\\Posgrado\\CopiasController", "subir"],
     "GET /posgrado/copias/documento/{id}": ["App\\Modules\\Posgrado\\CopiasController", "documento"],
@@ -195,6 +196,7 @@
       "App\\Modules\\Posgrado\\TramiteController",
       "documento"
     ],
+    "GET /posgrado/tramite/{id}/expediente-zip": ["App\\Modules\\Posgrado\\TramiteController", "expedienteZip"],
     "GET /posgrado/generado/{id}": [
       "App\\Modules\\Posgrado\\TramiteController",
       "generado"
@@ -281,10 +283,12 @@
       "App\\Modules\\Posgrado\\FirmaController",
       "index"
     ],
-    "POST /posgrado/firmas/coordinacion": [
-      "App\\Modules\\Posgrado\\FirmaController",
-      "firmarCoordinacion"
-    ],
+    "GET /posgrado/firmas/{id}": ["App\\Modules\\Posgrado\\FirmaController", "verCoordinacion"],
+    "POST /posgrado/firmas/{id}/firmar": ["App\\Modules\\Posgrado\\FirmaController", "firmarCoordinacion"],
+    "POST /posgrado/firmas/{id}/trazo-enlace": ["App\\Modules\\Posgrado\\FirmaController", "trazoEnlace"],
+    "GET /posgrado/firmas/{id}/trazo-estado": ["App\\Modules\\Posgrado\\FirmaController", "trazoEstado"],
+    "POST /posgrado/firma/mia/{id}/trazo-enlace": ["App\\Modules\\Posgrado\\FirmaController", "trazoEnlace"],
+    "GET /posgrado/firma/mia/{id}/trazo-estado": ["App\\Modules\\Posgrado\\FirmaController", "trazoEstado"],
     "GET /posgrado/firmas/{id}/pdf": [
       "App\\Modules\\Posgrado\\FirmaController",
       "pdfCoordinacion"

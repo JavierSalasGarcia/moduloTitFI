@@ -53,7 +53,6 @@ $csrfDoc = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . 
         <a class="btn btn-mini" href="<?= url('posgrado/tramite/' . (int) $t['id'] . '/formato/datos_interesado') ?>" target="_blank" rel="noopener">Revisar mi formato</a>
         <?php if ($editable && !$cotejado): ?>
           <form method="post" action="<?= url('posgrado/tramite/' . (int) $t['id'] . '/firmar-datos') ?>"><?= $csrfDoc ?>
-            <label class="pos-check"><input type="checkbox" name="leido" value="1" required> Revisé mi formato y mis datos son correctos</label>
             <button class="btn btn-mini btn-primario" type="submit">Firmar mi formato</button></form>
         <?php endif; ?>
       <?php else: ?><span class="texto-secundario">Se genera al completar <a href="#datos">tus datos</a>.</span><?php endif; ?>

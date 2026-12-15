@@ -34,6 +34,13 @@ arrastrando) y pide el garabato, aquí o por QR (`Firmas\Trazo` con `contexto = 
 garabato dentro del recuadro con nombre, rol, fecha y código, y registra la huella en `firma_autografas` con `contexto = 'titulacion'`
 (`solicitud_id` es el id de `tit_firmas_externas`). `/verificar-pdf` filtra la cadena por contexto y toma el folio del trámite.
 
+## Posgrado: el mismo recuadro y garabato
+
+`Posgrado\Services\Firmas::firmar` recibe `area` y `png` y usa `Titulacion\Services\FirmaArea::estampar` con contexto `posgrado`
+(`solicitud_id` = `pos_firmas.id`, `documento_id` = `pos_generados.id`). El recuadro usado se guarda en `pos_firmas.caja.area`; si
+la caja tiene sellos en varias hojas, se estampa en todas. Quien firma por enlace sin cuenta dibuja en la pantalla; el relevo por QR
+es solo con sesión.
+
 ## Verificación pública (`/verificar-pdf`)
 
 Se sube el PDF (no se guarda), se calcula su SHA-256 y se busca en `firma_autografas.sha256_despues`:

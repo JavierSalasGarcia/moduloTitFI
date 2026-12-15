@@ -42,7 +42,10 @@ final class CopiasController extends PosgradoBase
 
     public function subir(string $id, string $clave): void
     {
-        $this->soloTitulacion();
+        // La copia sellada la escanea el responsable de titulación o el personal operativo de posgrado (Apoyo a Grado).
+        if (!PosgradoAccess::esPersonalOperativo()) {
+            $this->soloTitulacion();
+        }
         $t = ctype_digit($id) && strlen($id) < 19 ? PosgradoRepository::obtener((int) $id) : null;
         if ($t === null || $t['estado'] !== 'abierto') {
             $this->noEncontrado();
@@ -76,10 +79,10 @@ final class CopiasController extends PosgradoBase
         $docId = PosgradoRepository::registrarDocumento((int) $t['id'], $clave, 'pdf', 'validado', $ruta,
             mb_substr((string) ($_FILES['archivo']['name'] ?? 'copia.pdf'), 0, 255), hash_file('sha256', $completa) ?: null, Auth::id());
         PosgradoRepository::marcarCopiaCotejada($docId, Auth::id());
-        PosgradoRepository::evento((int) $t['id'], Auth::id(), 'cotejo', 'Titulación subió la copia con sello y firma de cotejo: ' . $req['nombre']);
+        PosgradoRepository::evento((int) $t['id'], Auth::id(), 'cotejo', 'Se subió el escaneo de la copia con sello y firma de cotejo (la copia de papel se destruye): ' . $req['nombre']);
         Audit::record('posgrado::copia', 'correcto', 'Trámite ' . (int) $t['id'] . ' · ' . $clave);
         $t = $this->sincronizar((int) $t['id']);
-        Aviso::egresado($t, 'Copia cotejada recibida', 'Titulación subió a tu trámite ' . $t['folio'] . ' la copia cotejada de «' . $req['nombre'] . '».', false);
+        Aviso::egresado($t, 'Copia cotejada recibida', 'Ya está en tu trámite ' . $t['folio'] . ' el escaneo cotejado de «' . $req['nombre'] . '».', false);
         flash('exito', 'Copia registrada como cotejada: ' . $req['nombre'] . '.');
         redirigir($volver);
     }
