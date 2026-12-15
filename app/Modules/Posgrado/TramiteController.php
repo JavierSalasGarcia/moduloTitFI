@@ -8,6 +8,7 @@ use App\Core\Audit;
 use App\Core\Auth;
 use App\Modules\Posgrado\Services\Abandono;
 use App\Modules\Posgrado\Services\Aviso;
+use App\Modules\Posgrado\Services\Comites;
 use App\Modules\Posgrado\Services\Firmas;
 use App\Modules\Posgrado\Services\Formatos;
 use App\Modules\Posgrado\Services\Recordatorios;
@@ -86,7 +87,7 @@ final class TramiteController extends PosgradoBase
             'programa' => $programa,
             'programa_siglas' => (string) ($u['programa_siglas'] ?? ''),
             'nivel' => $nivel,
-        ]]);
+        ] + (Comites::programa((int) ($u['programa_id'] ?? 0)) ? ['programa_id' => (int) $u['programa_id']] : [])]);
         PosgradoRepository::evento($id, Auth::id(), 'creacion', 'Trámite de evaluación de grado iniciado.');
         Audit::record('posgrado::iniciar', 'correcto', 'Trámite ' . $id);
         flash('exito', ($activos ? $this->resumenDejados() . ' ' : '') . 'Listo, tu trámite está abierto. Empieza por capturar tus datos.');
@@ -178,8 +179,16 @@ final class TramiteController extends PosgradoBase
             $errores[] = 'El número de cuenta debe tener de 6 a 9 dígitos.';
             $i['cuenta'] = '';
         }
-        $i['programa'] = $txt('programa', 150);
-        $i['nivel'] = array_key_exists((string) ($c['nivel'] ?? ''), Catalogo::niveles()) ? (string) $c['nivel'] : '';
+        // El programa se elige de los que oferta la Facultad; el nivel sale de él.
+        $prog = Comites::programa((int) ($c['programa_id'] ?? 0)) ?? Comites::programaDeTramite($i);
+        if ($prog) {
+            $i['programa_id'] = $prog['id'];
+            $i['programa'] = $prog['nombre'];
+            $i['programa_siglas'] = $prog['siglas'];
+            $i['nivel'] = preg_match('/^Doctorado/iu', $prog['nombre']) ? 'doctorado' : 'maestria';
+        } else {
+            $errores[] = 'Elige tu programa de la lista.';
+        }
         $i['plan'] = $txt('plan', 120);
         $i['telefono'] = $txt('telefono', 30);
         if ($i['telefono'] !== '' && !preg_match('/^[0-9 ()+\-.]{8,30}$/D', $i['telefono'])) {
@@ -228,6 +237,13 @@ final class TramiteController extends PosgradoBase
             }
         }
 
+        // Si la Coordinación ya registró su comité (asesor, coasesor y tutor), esos son los de su trámite.
+        $comite = $prog && $i['cuenta'] !== '' ? Comites::porCuenta($prog['id'], $i['cuenta']) : null;
+        if ($comite) {
+            $i = Comites::aplicarAlTramite($i, $comite);
+        } else {
+            unset($i['comite_registrado']);
+        }
         $datos = $t['datos'];
         $datos['interesado'] = $i;
         $bloqueos = Firmas::bloqueos(['datos' => $datos] + $t, $hitos);
@@ -237,6 +253,7 @@ final class TramiteController extends PosgradoBase
         }
         PosgradoRepository::guardarDatos((int) $t['id'], $datos);
         PosgradoRepository::evento((int) $t['id'], Auth::id(), 'captura', 'Datos del interesado guardados.');
+        Comites::sincronizarProtocolo(['datos' => $datos] + $t, Auth::id());
         $regenerados = Firmas::sincronizarDatos((int) $t['id'], Auth::id());
         $t = $this->sincronizar((int) $t['id']);
         $faltan = Flujo::faltantesInteresado($t);
@@ -354,11 +371,12 @@ final class TramiteController extends PosgradoBase
                 $errores[] = 'Revisa el correo del integrante ' . ($n + 1) . '.';
                 $correo = '';
             }
+            $tipoM = array_key_exists((string) ($m['tipo'] ?? ''), Catalogo::tiposSinodo()) ? (string) $m['tipo'] : '';
             $miembros[] = [
                 'nombre' => self::linea($m['nombre'] ?? '', 150),
-                'tipo' => array_key_exists((string) ($m['tipo'] ?? ''), Catalogo::tiposMiembro()) ? (string) $m['tipo'] : '',
+                'tipo' => $tipoM,
                 'correo' => $correo,
-                'externo' => !empty($m['externo']) ? 1 : 0,
+                'externo' => $tipoM === 'externo' ? 1 : 0,
             ];
         }
         $nombres = array_filter(array_map(static fn(array $m): string => mb_strtolower($m['nombre']), $miembros));
@@ -369,6 +387,7 @@ final class TramiteController extends PosgradoBase
         if (count($correos) !== count(array_unique($correos))) {
             $errores[] = 'Hay un correo repetido en tu sínodo: cada integrante necesita el suyo para firmar.';
         }
+        $errores = array_merge($errores, Comites::problemas($miembros, $t['datos']['interesado'] ?? [], 'definitivo'));
         $fecha = self::linea($_POST['fecha'] ?? '', 10);
         $hora = self::linea($_POST['hora'] ?? '', 5);
         $modalidad = in_array($_POST['modalidad'] ?? '', ['presencial', 'virtual'], true) ? (string) $_POST['modalidad'] : '';
@@ -473,11 +492,12 @@ final class TramiteController extends PosgradoBase
                 $errores[] = 'Revisa el correo de ' . ($nombre !== '' ? $nombre : 'un integrante') . '.';
                 $correo = '';
             }
+            $tipoM = array_key_exists((string) ($m['tipo'] ?? ''), Catalogo::tiposSinodo()) ? (string) $m['tipo'] : '';
             $miembros[] = [
                 'nombre' => $nombre,
-                'tipo' => array_key_exists((string) ($m['tipo'] ?? ''), Catalogo::tiposMiembro()) ? (string) $m['tipo'] : '',
+                'tipo' => $tipoM,
                 'correo' => $correo,
-                'externo' => !empty($m['externo']) ? 1 : 0,
+                'externo' => $tipoM === 'externo' ? 1 : 0,
             ];
         }
         $nombres = array_filter(array_map(static fn(array $m): string => mb_strtolower($m['nombre']), $miembros));
@@ -488,6 +508,7 @@ final class TramiteController extends PosgradoBase
         if (count($correos) !== count(array_unique($correos))) {
             $errores[] = 'Hay un correo repetido en el sínodo: cada integrante necesita el suyo para firmar.';
         }
+        $errores = array_merge($errores, Comites::problemas($miembros, $t['datos']['interesado'] ?? [], 'previo'));
         $fecha = self::linea($_POST['fecha'] ?? '', 10);
         $hora = self::linea($_POST['hora'] ?? '', 5);
         $modalidad = in_array($_POST['modalidad'] ?? '', ['presencial', 'en_linea'], true) ? (string) $_POST['modalidad'] : '';
@@ -662,7 +683,7 @@ final class TramiteController extends PosgradoBase
         $dePrevio = !$ev['hecho'][0] && isset($ev['previo']['requisitos'][$clave]);
         $req = $dePrevio ? $ev['previo']['requisitos'][$clave] : ($ev['requisitos'][$clave] ?? null);
         // Las copias con sello de cotejo las sube el responsable de titulación (CopiasController).
-        if ($req === null || $req['tipo'] !== 'pdf' || ($req['sube'] ?? '') === 'titulacion') {
+        if ($req === null || $req['tipo'] !== 'pdf') {
             $this->noEncontrado();
         }
         $volver = 'posgrado/tramite/' . (int) $t['id'] . '#' . ($dePrevio ? 'prev-' : 'req-') . $clave;
@@ -846,8 +867,10 @@ final class TramiteController extends PosgradoBase
             if (empty($d['ruta']) || $d['estado'] === 'borrador') {
                 continue;
             }
-            $n = (string) ($reqs[$clave]['n'] ?? '0');
-            $entradas['requisitos/' . (ctype_digit($n) ? str_pad($n, 2, '0', STR_PAD_LEFT) : $n) . ' ' . $nombre(Catalogo::nombreDocumento((string) $clave))
+            $conSello = str_ends_with((string) $clave, '@sello');
+            $claveBase = $conSello ? substr((string) $clave, 0, -6) : (string) $clave;
+            $n = (string) ($reqs[$claveBase]['n'] ?? '0');
+            $entradas['requisitos/' . (ctype_digit($n) ? str_pad($n, 2, '0', STR_PAD_LEFT) : $n) . ' ' . ($conSello ? 'Copia cotejada con sello de ' : '') . $nombre(Catalogo::nombreDocumento($claveBase))
                 . ($d['estado'] === 'validado' ? '' : ' (sin validar)') . '.pdf'] = (string) $d['ruta'];
         }
         $firmas = Firmas::estado((int) $t['id']);

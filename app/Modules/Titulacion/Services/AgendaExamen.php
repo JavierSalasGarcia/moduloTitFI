@@ -134,6 +134,9 @@ final class AgendaExamen
             throw new RuntimeException('Esa hora ya no está disponible en ' . $espacio['nombre'] . '. Elige otra.');
         }
         $sinodo = self::sinodo($sinodoEntrada);
+        if (($co = \App\Modules\Titulacion\Flujo::coasesorEnSinodo($tramite, $sinodo)) !== null) {
+            throw new RuntimeException('El coasesor (' . $co . ') no puede formar parte del sínodo: propón a otro profesor.');
+        }
         $fin = Agenda::hhmm((int) substr($hora, 0, 2) * 60 + (int) substr($hora, 3, 2) + $c['duracion']);
         $alumno = (string) ($tramite['datos']['datos']['nombre'] ?? $tramite['alumno_nombre'] ?? '');
         $reservaId = Agenda::reservar((int) $espacio['id'], [

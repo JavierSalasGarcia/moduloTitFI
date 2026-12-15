@@ -126,6 +126,12 @@ final class PosgradoAccess
         return Auth::usuario() !== null && self::publicado() && PosgradoRepository::delAlumno(Auth::id()) !== [];
     }
 
+    /** Condición de menú «Posgrado: comités y protocolos»: la Coordinación de posgrado (Estudios Avanzados y la de cada programa). */
+    public static function menuComites(): bool
+    {
+        return Auth::usuario() !== null && self::publicado() && Services\Comites::esCoordinacion();
+    }
+
     /** El responsable de titulación sube las copias con sello y firma de cotejo. */
     public static function menuCopias(): bool
     {

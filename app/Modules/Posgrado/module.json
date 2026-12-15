@@ -87,6 +87,16 @@
     },
     {
       "seccion": "TITULACIÓN",
+      "titulo": "Posgrado: comités y protocolos",
+      "ruta": "posgrado/comites",
+      "grupo": "Gestión del departamento",
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
+      "orden": 26,
+      "condicion": "App\\Modules\\Posgrado\\PosgradoAccess::menuComites",
+      "descripcion": "La Coordinación registra a cada egresado con su comité de tesis (asesor, coasesor y tutor) y sube el protocolo registrado ante la Secretaría de Ciencias."
+    },
+    {
+      "seccion": "TITULACIÓN",
       "titulo": "Posgrado: copias cotejadas",
       "ruta": "posgrado/copias",
       "grupo": "Gestión del departamento",
@@ -271,6 +281,12 @@
       "App\\Modules\\Posgrado\\GestionController",
       "expediente"
     ],
+    "GET /posgrado/comites": ["App\\Modules\\Posgrado\\ComitesController", "index"],
+    "POST /posgrado/comites": ["App\\Modules\\Posgrado\\ComitesController", "guardar"],
+    "POST /posgrado/comites/{id}/borrar": ["App\\Modules\\Posgrado\\ComitesController", "borrar"],
+    "POST /posgrado/comites/{id}/protocolo": ["App\\Modules\\Posgrado\\ComitesController", "protocolo"],
+    "GET /posgrado/comites/{id}/protocolo": ["App\\Modules\\Posgrado\\ComitesController", "verProtocolo"],
+    "POST /posgrado/configuracion/sinodo": ["App\\Modules\\Posgrado\\ConfiguracionController", "guardarSinodo"],
     "GET /posgrado/configuracion": [
       "App\\Modules\\Posgrado\\ConfiguracionController",
       "index"

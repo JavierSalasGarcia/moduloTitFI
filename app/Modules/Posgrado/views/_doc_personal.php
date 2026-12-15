@@ -14,7 +14,7 @@ $generado = $formato !== '' ? ($ev['generados'][$formato] ?? null) : null;
 $gbase = 'posgrado/gestion/' . (int) $t['id'];
 $docFirmas = $formato !== '' ? ($ev['firmas'][$formato] ?? null) : null;
 $opera = \App\Modules\Posgrado\PosgradoAccess::esPersonalOperativo();
-$deTitulacion = ($fila['sube'] ?? '') === 'titulacion';
+$deTitulacion = !empty($fila['sello']);
 if ($fila['estado'] === 'borrador') {   // aún no se envía a validación
     $doc = null;
     $fila['estado'] = 'pendiente';
@@ -37,15 +37,18 @@ $esActa = ($fila['clave'] ?? '') === 'acta_nacimiento';
     <div style="grid-column:2"><?php $gestiona = $opera && $t['estado'] === 'abierto'; $volver = $prefijo . $fila['clave']; $fechaExamen = ''; include __DIR__ . '/_firmantes.php'; ?></div>
   <?php endif; ?>
   <div class="pos-doc-acciones">
-    <?php if ($deTitulacion && !$bloqueado && $t['estado'] === 'abierto' && !\App\Modules\Posgrado\PosgradoAccess::esDueno($t) && (\App\Modules\Titulacion\TitulacionAccess::esPersonal() || $opera)): ?>
+    <?php if ($deTitulacion && $doc && !empty($doc['ruta']) && !$bloqueado && $t['estado'] === 'abierto' && !\App\Modules\Posgrado\PosgradoAccess::esDueno($t) && (\App\Modules\Titulacion\TitulacionAccess::esPersonal() || $opera)): ?>
       <form method="post" enctype="multipart/form-data" action="<?= url('posgrado/copias/' . (int) $t['id'] . '/' . $fila['clave']) ?>">
         <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="volver" value="gestion">
         <input type="file" name="archivo" accept=".pdf,application/pdf" data-sin-mejora required aria-label="Copia cotejada: <?= e($fila['nombre']) ?>">
-        <button class="btn btn-mini" type="submit">Subir copia cotejada</button>
+        <button class="btn btn-mini" type="submit"><?= !empty($fila['copia']) ? 'Reemplazar copia cotejada' : 'Agregar copia cotejada con sello' ?></button>
       </form>
     <?php endif; ?>
     <?php if ($doc && !empty($doc['ruta'])): ?>
       <a class="btn btn-mini" href="<?= url('posgrado/documento/' . (int) $doc['id']) ?>" target="_blank" rel="noopener">Ver PDF</a>
+    <?php endif; ?>
+    <?php if ($deTitulacion && !empty($fila['copia']['ruta'])): ?>
+      <a class="btn btn-mini" href="<?= url('posgrado/documento/' . (int) $fila['copia']['id']) ?>" target="_blank" rel="noopener">Ver copia cotejada</a>
     <?php endif; ?>
     <?php if ($tipo === 'pdf' && $doc && !$bloqueado && $opera && in_array($fila['estado'], ['subido', 'validado', 'devuelto'], true)): ?>
       <?php foreach (array_filter(['validado' => $fila['estado'] !== 'validado' ? 'Validar' : null, 'cotejado' => !$esActa && empty($doc['cotejado_en']) ? 'Cotejado con el original' : null]) as $decision => $boton): ?>

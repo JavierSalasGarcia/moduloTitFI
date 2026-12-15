@@ -64,6 +64,28 @@ final class Flujo
         return $f->modify('+' . $anios . ' years') < ($hoy ?? new \DateTimeImmutable('today'));
     }
 
+    /**
+     * El coasesor no puede formar parte del sínodo. Devuelve su nombre si alguien del sínodo propuesto es él (por correo; si el
+     * protocolo no trae correo, por nombre completo).
+     * @param array<int,array{nombre?:string,email?:string}> $sinodo
+     */
+    public static function coasesorEnSinodo(array $tramite, array $sinodo): ?string
+    {
+        if (!self::tieneCoasesor($tramite)) {
+            return null;
+        }
+        $p = $tramite['datos']['protocolo'] ?? [];
+        $correo = strtolower(trim((string) ($p['coasesor_correo'] ?? '')));
+        $norm = static fn(string $s): string => mb_strtolower(trim(preg_replace('/\s+/u', ' ', preg_replace('/^(dr|dra|mtro|mtra|ing|lic|m\. ?en c|m\. ?en i|ph\. ?d)\.?\s+/iu', '', $s) ?? $s) ?? $s));
+        $nombre = $norm((string) ($p['coasesor'] ?? ''));
+        foreach ($sinodo as $s) {
+            if (($correo !== '' && strtolower(trim((string) ($s['email'] ?? ''))) === $correo) || ($correo === '' && $nombre !== '' && $norm((string) ($s['nombre'] ?? '')) === $nombre)) {
+                return (string) ($p['coasesor'] ?? '');
+            }
+        }
+        return null;
+    }
+
     /** ¿El protocolo registra un coasesor? Solo cuenta en las modalidades cuyo formato oficial lo admite. */
     public static function tieneCoasesor(array $tramite): bool
     {
@@ -119,7 +141,8 @@ final class Flujo
                 }
                 $fila = $docs[$clave . '|' . $d['clave']] ?? null;
                 $estado = !empty($fila['pendiente_firmas']) ? 'firmas' : ($fila['estado'] ?? 'pendiente');
-                $cotejado = empty($d['cotejo']) || !empty($fila['cotejo_en']);
+                // El cotejo del original se hace el día del examen previo: solo cuenta para avanzar cuando ya hay fecha de previo.
+                $cotejado = empty($d['cotejo']) || !empty($fila['cotejo_en']) || !isset($hitos['revision']);
                 $firmado = SubdireccionFirma::tipoDeDocumento($d) === null || !empty($fila['subdir_en']);
                 $ok = ($estado === 'aprobado' && $cotejado && $firmado) || ($estado === 'no_aplica' && $d['condicion'] !== null);
                 if ($estado === 'firmas') {

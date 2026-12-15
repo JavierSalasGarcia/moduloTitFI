@@ -28,9 +28,9 @@ final class CopiasController extends PosgradoBase
             }
             $t = PosgradoRepository::obtener((int) $f['id']);
             [$ev] = $this->evaluar($t);
-            $docs = array_filter($ev['requisitos'], static fn(array $r): bool => ($r['sube'] ?? '') === 'titulacion');
-            // Sin búsqueda, solo quienes aún deben alguna copia.
-            if ($q === '' && !array_filter($docs, static fn(array $r): bool => !$r['listo'])) {
+            $docs = array_filter($ev['requisitos'], static fn(array $r): bool => !empty($r['sello']));
+            // Sin búsqueda, solo quienes ya subieron su escaneo y aún no tienen la copia con sello.
+            if ($q === '' && !array_filter($docs, static fn(array $r): bool => $r['copia'] === null && !empty($r['doc']['ruta']))) {
                 continue;
             }
             $filas[] = ['t' => $t, 'docs' => $docs];
@@ -53,8 +53,9 @@ final class CopiasController extends PosgradoBase
         }
         [$ev] = $this->evaluar($t);
         $req = $ev['requisitos'][$clave] ?? null;
-        if ($req === null || ($req['sube'] ?? '') !== 'titulacion') {
-            $this->noEncontrado();
+        if ($req === null || empty($req['sello']) || empty($req['doc']['ruta']) || ($req['doc']['estado'] ?? '') === 'borrador') {
+            flash('error', 'El egresado aún no sube el escaneo de ese documento: la copia cotejada se agrega después de que lo suba.');
+            redirigir($this->post('volver') === 'gestion' && PosgradoAccess::esPersonal() ? 'posgrado/gestion/' . (int) $t['id'] . '#req-' . $clave : 'posgrado/copias');
         }
         $volver = $this->post('volver') === 'gestion' && PosgradoAccess::esPersonal()
             ? 'posgrado/gestion/' . (int) $t['id'] . '#req-' . $clave : 'posgrado/copias?q=' . rawurlencode((string) $t['folio']);
@@ -77,10 +78,12 @@ final class CopiasController extends PosgradoBase
             redirigir($volver);
         }
         $completa = rtrim((string) \App\Core\App::config('archivos.storage'), '/\\') . '/' . $ruta;
-        $docId = PosgradoRepository::registrarDocumento((int) $t['id'], $clave, 'pdf', 'validado', $ruta,
+        // La copia sellada es otro registro (clave@sello): el escaneo del egresado se conserva y queda cotejado.
+        $docId = PosgradoRepository::registrarDocumento((int) $t['id'], $clave . '@sello', 'pdf', 'validado', $ruta,
             mb_substr((string) ($_FILES['archivo']['name'] ?? 'copia.pdf'), 0, 255), hash_file('sha256', $completa) ?: null, Auth::id());
         PosgradoRepository::marcarCopiaCotejada($docId, Auth::id());
-        PosgradoRepository::evento((int) $t['id'], Auth::id(), 'cotejo', 'Se subió el escaneo de la copia con sello y firma de cotejo: ' . $req['nombre']);
+        PosgradoRepository::cotejarDocumento((int) $req['doc']['id'], Auth::id());
+        PosgradoRepository::evento((int) $t['id'], Auth::id(), 'cotejo', 'Se agregó la copia cotejada con sello: ' . $req['nombre']);
         Audit::record('posgrado::copia', 'correcto', 'Trámite ' . (int) $t['id'] . ' · ' . $clave);
         $t = $this->sincronizar((int) $t['id']);
         Aviso::egresado($t, 'Copia cotejada recibida', 'Ya está en tu trámite ' . $t['folio'] . ' el escaneo cotejado de «' . $req['nombre'] . '».', false);
@@ -92,7 +95,7 @@ final class CopiasController extends PosgradoBase
     {
         $this->soloTitulacion();
         $d = ctype_digit($id) && strlen($id) < 19 ? PosgradoRepository::documento((int) $id) : null;
-        if ($d === null || empty($d['ruta']) || (Catalogo::requisitos()[$d['clave']]['sube'] ?? '') !== 'titulacion') {
+        if ($d === null || empty($d['ruta']) || !str_ends_with((string) $d['clave'], '@sello')) {
             $this->noEncontrado();
         }
         Audit::record('posgrado::copia', 'atendido', 'Documento ' . (int) $d['id']);

@@ -52,7 +52,7 @@ $porEnviar = count($grupos['enviar']);
         <div class="tit-doc">
           <div>
             <a href="<?= url($base . '?etapa=' . $x['etapa']) ?>#doc-<?= e($x['doc']) ?>"><?= e($d['nombre']) ?></a>
-            <?php if (!empty($d['cotejo'])): ?> <span class="tit-chip rev">Lleva el original para cotejo</span><?php endif; ?>
+            <?php if (!empty($d['cotejo'])): ?> <span class="tit-chip rev">Original: el día de tu examen previo</span><?php endif; ?>
             <?php if (!empty($d['condicion'])): ?><p class="nota"><em><?= e($d['condicion']) ?></em></p><?php endif; ?>
             <?php if ($g === 'devueltos' && !empty($x['fila']['comentario'])): ?><div class="tit-obs"><strong>Por qué se devolvió:</strong> <?= e((string) $x['fila']['comentario']) ?></div><?php endif; ?>
             <?php if ($g === 'enviar'): ?><p class="nota"><?= e((string) $x['fila']['nombre_original']) ?> · subido por <?= e((string) $x['fila']['subido_nombre']) ?></p><?php endif; ?>

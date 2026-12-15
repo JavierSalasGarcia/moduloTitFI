@@ -163,7 +163,7 @@
 
 @media (min-width:700px){
   .pos-campos{grid-template-columns:1fr 1fr}
-  .pos-miembro{grid-template-columns:24px minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.4fr) auto;align-items:end}
+  .pos-miembro{grid-template-columns:24px minmax(0,1.4fr) minmax(0,2fr) minmax(0,1.4fr);align-items:end}
   .pos-miembro label{margin-bottom:0}
   .pos-dl{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pos-contadores{grid-template-columns:repeat(7,1fr)}

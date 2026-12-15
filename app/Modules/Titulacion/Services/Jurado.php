@@ -145,6 +145,9 @@ final class Jurado
         if (!$t || $t['estado'] !== 'abierto') {
             throw new RuntimeException($t && $t['estado'] === 'abandonado' ? 'Este trámite está en pausa: no se puede firmar hasta que el pasante lo retome.' : 'El trámite ya no está abierto.');
         }
+        if (($co = \App\Modules\Titulacion\Flujo::coasesorEnSinodo($t, $sin)) !== null) {
+            throw new RuntimeException('El coasesor (' . $co . ') no puede formar parte del sínodo: cámbialo por otro profesor.');
+        }
         // Formato firmado por el Coordinador.
         [$bytes, $caja] = Oficios::asignacion($t, $a, $sin);
         $dir = FirmaElectronica::almacen() . '/titulacion/' . (int) $t['id'];

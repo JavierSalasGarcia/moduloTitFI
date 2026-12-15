@@ -408,11 +408,14 @@ final class Catalogo
 
     // ------------------------------------------------------------------- etapas
 
+    /** Documentos cuyo original se coteja el día del examen previo (el pasante sube el escaneo antes; Titulación agrega la copia con sello). */
+    public const CON_COTEJO = ['cert_bachillerato', 'cert_licenciatura', 'cert_servicio_social', 'historial_academico', 'cert_estudios_avanzados', 'const_ingles'];
+
     /** Documento que sube el pasante. */
     private static function doc(string $clave, string $nombre, string $nota = '', ?string $condicion = null, ?string $formato = null): array
     {
         return ['clave' => $clave, 'nombre' => $nombre, 'nota' => $nota, 'condicion' => $condicion, 'formato' => $formato,
-            'activo' => true, 'fisico' => false, 'cotejo' => false, 'firma_cotejo' => 'sello',
+            'activo' => true, 'fisico' => false, 'cotejo' => in_array($clave, self::CON_COTEJO, true), 'firma_cotejo' => 'sello',
             'generado' => $formato !== null];
     }
 
@@ -458,7 +461,7 @@ final class Catalogo
         $l = [
             'Fotografías de semitítulo: 3, blanco y negro, fondo blanco, papel mate, de frente y con retoque.',
             'Fotografías óvalo miñón: 6, blanco y negro, fondo gris claro, papel mate, de frente y con retoque.',
-            'Copias en tamaño carta, legibles y por ambos lados cuando corresponda; los originales se entregan en Apoyo a Titulación.',
+            'Escaneos legibles, en tamaño carta y por ambos lados cuando corresponda. El día de tu examen previo lleva los originales y una copia de los documentos marcados para cotejo: Apoyo a Titulación coteja y sella la copia y la agrega a tu trámite.',
         ];
         if ($conTrabajo) {
             array_unshift($l, 'Una memoria USB en un estuche para cada sinodal con tu trabajo escrito en PDF (lo acuerdas con cada profesor); Titulación solo valida el PDF completo que subiste.');

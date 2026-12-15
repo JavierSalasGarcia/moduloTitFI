@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-15 02:47)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-15 07:45)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (83 fuentes, en orden).
+-- a partir de las migraciones (84 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4175,4 +4175,35 @@ SELECT m.id, 'apoyo_a_grado', 'Apoyo a Grado (Coordinación de Estudios Avanzado
        (SELECT area_id FROM departamentos WHERE clave = 'coordinacion_de_estudios_avanzados' LIMIT 1), 'Alta en la plataforma (dic 2026)'
 FROM (SELECT MAX(id) + 1 AS id FROM departamentos) m
 WHERE NOT EXISTS (SELECT 1 FROM departamentos WHERE clave = 'apoyo_a_grado');
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/099_posgrado_comites_sinodo.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Posgrado: qué integrantes del comité (asesor, coasesor y tutor) pueden estar en el sínodo del previo y del definitivo por
+-- programa, y datos que la Coordinación agrega a los comités tutorales de pos_comites (migración 053): el protocolo registrado
+-- ante la Secretaría de Ciencias y la cuenta de cada integrante. Repetible. Solo estructura.
+
+CREATE TABLE IF NOT EXISTS pos_programa_sinodo (
+  programa_id smallint unsigned NOT NULL,
+  previo_director tinyint(1) NOT NULL DEFAULT 1,
+  previo_codirector tinyint(1) NOT NULL DEFAULT 1,
+  previo_tutor tinyint(1) NOT NULL DEFAULT 1,
+  definitivo_director tinyint(1) NOT NULL DEFAULT 1,
+  definitivo_codirector tinyint(1) NOT NULL DEFAULT 1,
+  definitivo_tutor tinyint(1) NOT NULL DEFAULT 1,
+  previo_max tinyint unsigned DEFAULT NULL,
+  definitivo_max tinyint unsigned DEFAULT NULL,
+  actualizado_por int unsigned DEFAULT NULL,
+  actualizado_en timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (programa_id),
+  CONSTRAINT fk_pos_prog_sinodo_programa FOREIGN KEY (programa_id) REFERENCES programas (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE pos_comites ADD COLUMN protocolo_ruta VARCHAR(255) NULL, ADD COLUMN protocolo_huella CHAR(64) NULL, ADD COLUMN protocolo_por INT UNSIGNED NULL, ADD COLUMN protocolo_en DATETIME NULL', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pos_comites' AND COLUMN_NAME = 'protocolo_ruta');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE pos_comite_miembros ADD COLUMN usuario_id INT UNSIGNED NULL AFTER profesor_id, ADD KEY idx_pos_comite_miembro_usuario (usuario_id), ADD CONSTRAINT fk_pos_comite_miembro_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE SET NULL', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pos_comite_miembros' AND COLUMN_NAME = 'usuario_id');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 

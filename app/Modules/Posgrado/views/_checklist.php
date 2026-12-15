@@ -4,7 +4,7 @@
  * Espera: $ev, $pv, $t, $captura (bool), $base, $csrf.
  */
 $vistos = [];
-$lista = ['devueltos' => [], 'subir' => [], 'enviar' => [], 'titulacion' => [], 'fisico' => [], 'linea' => [], 'revision' => []];
+$lista = ['devueltos' => [], 'subir' => [], 'enviar' => [], 'fisico' => [], 'linea' => [], 'revision' => []];
 $fuentes = [];
 if (!$pv['hecho']) {
     $fuentes['prev-'] = array_filter($pv['requisitos'], static fn(array $r): bool => $r['clave'] !== 'reporte_previo' || $pv['programado']);
@@ -18,7 +18,6 @@ foreach ($fuentes as $prefijo => $filas) {
         $vistos[$clave] = true;
         $tipo = $r['tipo'] ?? 'pdf';
         $grupo = match (true) {
-            ($r['sube'] ?? '') === 'titulacion' => 'titulacion',
             $r['estado'] === 'borrador' => 'enviar',
             $r['estado'] === 'devuelto' => 'devueltos',
             $r['estado'] === 'subido' => 'revision',
@@ -33,7 +32,6 @@ $titulos = [
     'devueltos' => 'Corrige y vuelve a subir',
     'subir' => 'Te falta subir',
     'enviar' => 'Subidos, sin enviar',
-    'titulacion' => 'Pasa con el responsable de titulación o Apoyo a Grado (lleva original y una copia: la cotejan, sellan y escanean)',
     'fisico' => 'Entregas en persona a Apoyo a Grado (no se suben)',
     'linea' => 'Se firman en línea o los genera la plataforma',
     'revision' => 'En revisión',
@@ -55,6 +53,9 @@ $porEnviar = count($lista['enviar']);
       </ul>
     </details>
   <?php endforeach; ?>
+  <?php if (!empty($ev['porSello'])): ?>
+    <p class="pos-legal" style="margin:10px 0 0">El día de tu examen previo lleva el original y una copia de: <?= e(implode('; ', array_map(static fn(string $c): string => $ev['requisitos'][$c]['nombre'], $ev['porSello']))) ?>. Apoyo a Grado coteja, sella y agrega la copia cotejada a tu trámite; tú solo la consultas.</p>
+  <?php endif; ?>
   <?php if ($captura && $porEnviar): ?>
     <form method="post" action="<?= url($base . '/enviar') ?>" style="margin-top:10px"><?= $csrf ?>
       <button class="btn btn-primario" type="submit">Enviar a validación (<?= $porEnviar ?>)</button></form>

@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace App\Modules\Posgrado;
 
 use App\Core\Audit;
+use App\Core\Auth;
+use App\Modules\Posgrado\Services\Comites;
 
 /** Quién firma los oficios y los datos de contacto de Apoyo a Grado (tabla ajustes, claves posgrado_*). */
 final class ConfiguracionController extends PosgradoBase
@@ -16,7 +18,27 @@ final class ConfiguracionController extends PosgradoBase
         foreach (array_keys(Configuracion::CAMPOS) as $clave) {
             $valores[$clave] = Configuracion::valor($clave);
         }
-        $this->vista('configuracion', ['titulo' => 'Posgrado: configuración', 'valores' => $valores]);
+        $sinodo = [];
+        foreach (Comites::programas() as $p) {
+            $sinodo[] = ['programa' => $p] + Comites::configSinodo($p['id']);
+        }
+        $this->vista('configuracion', ['titulo' => 'Posgrado: configuración', 'valores' => $valores, 'sinodo' => $sinodo]);
+    }
+
+    /** Qué integrantes del comité (asesor, coasesor, tutor) pueden estar en el sínodo del previo y del definitivo, por programa. */
+    public function guardarSinodo(): void
+    {
+        $this->soloPersonal();
+        $entrada = is_array($_POST['p'] ?? null) ? $_POST['p'] : [];
+        $n = 0;
+        foreach (Comites::programas() as $p) {
+            $x = is_array($entrada[$p['id']] ?? null) ? $entrada[$p['id']] : [];
+            Comites::guardarConfigSinodo($p['id'], $x, (int) Auth::id());
+            $n++;
+        }
+        Audit::record('posgrado::configuracion', 'correcto', 'Comité en el sínodo por programa (' . $n . ' programas)');
+        flash('exito', 'Guardamos qué integrantes del comité pueden estar en el sínodo de cada programa. Aplica a las propuestas que se envíen desde ahora.');
+        redirigir('posgrado/configuracion#sinodo');
     }
 
     public function guardar(): void

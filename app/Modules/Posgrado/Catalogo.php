@@ -58,6 +58,19 @@ final class Catalogo
         ];
     }
 
+    /** Tipos que elige el egresado al proponer su sínodo (una sola lista: de ahí sale si el integrante es externo). */
+    public static function tiposSinodo(): array
+    {
+        return [
+            'director' => 'Asesor (director de tesis)',
+            'codirector' => 'Coasesor (codirector)',
+            'tutor' => 'Tutor',
+            'nab' => 'Miembro del NAB del programa',
+            'profesor' => 'Profesor de la UAEMéx externo al programa',
+            'externo' => 'Externo a la UAEMéx',
+        ];
+    }
+
     /** Etiqueta del tipo de miembro como va en los oficios («Miembro del NAB de la MMT»). */
     public static function tipoMiembro(string $tipo, string $siglas = ''): string
     {
@@ -158,14 +171,14 @@ final class Catalogo
     public static function requisitos(): array
     {
         $c = self::COSTOS;
-        $originales = 'Al cotejo lleva el original.';
+        $originales = 'Súbelo escaneado: legible, en tamaño carta y por ambos lados cuando corresponda. El día de tu examen previo lleva el original.';
         return [
-            'acta_nacimiento' => ['n' => '1', 'grupo' => 'identidad', 'nombre' => 'Acta de nacimiento', 'ayuda' => 'Sube el PDF con código QR, tal como lo descargas. Su fecha de expedición no debe ser mayor a 6 meses.', 'aplica' => 'todos', 'tipo' => 'pdf'],
+            'acta_nacimiento' => ['n' => '1', 'grupo' => 'identidad', 'nombre' => 'Acta de nacimiento', 'ayuda' => 'Sube el PDF con código QR, tal como lo descargas (no hay original ni copia que cotejar). Su fecha de expedición no debe ser de más de 6 meses.', 'aplica' => 'todos', 'tipo' => 'pdf'],
             'certificado_parcial' => ['n' => '2', 'grupo' => 'identidad', 'nombre' => 'Certificado parcial del posgrado', 'ayuda' => $originales, 'aplica' => 'todos', 'tipo' => 'pdf'],
-            'certificado_licenciatura' => ['n' => '3', 'grupo' => 'identidad', 'nombre' => 'Certificado total de licenciatura', 'ayuda' => 'Lleva tu original y una copia al responsable de titulación o a Apoyo a Grado: cotejan la copia con el original, la sellan, la firman, la escanean y la suben aquí.', 'aplica' => 'todos', 'tipo' => 'pdf', 'sube' => 'titulacion'],
-            'certificado_maestria' => ['n' => '4', 'grupo' => 'identidad', 'nombre' => 'Certificado total de maestría', 'ayuda' => 'Lleva tu original y una copia al responsable de titulación o a Apoyo a Grado: cotejan la copia con el original, la sellan, la firman, la escanean y la suben aquí.', 'aplica' => 'doctorado', 'tipo' => 'pdf', 'sube' => 'titulacion'],
-            'cedula_licenciatura' => ['n' => '5', 'grupo' => 'identidad', 'nombre' => 'Cédula profesional de licenciatura', 'ayuda' => 'Lleva tu original y una copia al responsable de titulación o a Apoyo a Grado: cotejan la copia con el original, la sellan, la firman, la escanean y la suben aquí.', 'aplica' => 'todos', 'tipo' => 'pdf', 'sube' => 'titulacion'],
-            'cedula_maestria' => ['n' => '6', 'grupo' => 'identidad', 'nombre' => 'Cédula profesional de maestría', 'ayuda' => 'Lleva tu original y una copia al responsable de titulación o a Apoyo a Grado: cotejan la copia con el original, la sellan, la firman, la escanean y la suben aquí.', 'aplica' => 'doctorado', 'tipo' => 'pdf', 'sube' => 'titulacion'],
+            'certificado_licenciatura' => ['n' => '3', 'grupo' => 'identidad', 'nombre' => 'Certificado total de licenciatura', 'ayuda' => 'Sube el escaneo en PDF. El día de tu examen previo lleva el original y una copia: Apoyo a Grado la coteja, la sella y agrega aquí la copia cotejada (tú solo la ves).', 'aplica' => 'todos', 'tipo' => 'pdf', 'sello' => true],
+            'certificado_maestria' => ['n' => '4', 'grupo' => 'identidad', 'nombre' => 'Certificado total de maestría', 'ayuda' => 'Sube el escaneo en PDF. El día de tu examen previo lleva el original y una copia: Apoyo a Grado la coteja, la sella y agrega aquí la copia cotejada (tú solo la ves).', 'aplica' => 'doctorado', 'tipo' => 'pdf', 'sello' => true],
+            'cedula_licenciatura' => ['n' => '5', 'grupo' => 'identidad', 'nombre' => 'Cédula profesional de licenciatura', 'ayuda' => 'Sube el escaneo en PDF. El día de tu examen previo lleva el original y una copia: Apoyo a Grado la coteja, la sella y agrega aquí la copia cotejada (tú solo la ves).', 'aplica' => 'todos', 'tipo' => 'pdf', 'sello' => true],
+            'cedula_maestria' => ['n' => '6', 'grupo' => 'identidad', 'nombre' => 'Cédula profesional de maestría', 'ayuda' => 'Sube el escaneo en PDF. El día de tu examen previo lleva el original y una copia: Apoyo a Grado la coteja, la sella y agrega aquí la copia cotejada (tú solo la ves).', 'aplica' => 'doctorado', 'tipo' => 'pdf', 'sello' => true],
             'curp' => ['n' => '22', 'grupo' => 'identidad', 'nombre' => 'CURP', 'ayuda' => 'Impresión actual con la leyenda «Verificada por el Registro Civil».', 'aplica' => 'todos', 'tipo' => 'pdf'],
 
             'pago_examen' => ['n' => '9', 'grupo' => 'pagos', 'nombre' => 'Pago de derechos de examen recepcional', 'ayuda' => 'Recibo de ' . $c['examen'] . '. La referencia se pide en Control Escolar de la F.I. ' . $originales, 'aplica' => 'todos', 'tipo' => 'pdf', 'nota' => 'Los pagos solo valen para presentar el examen en el mismo año en que se expiden y pagan.'],

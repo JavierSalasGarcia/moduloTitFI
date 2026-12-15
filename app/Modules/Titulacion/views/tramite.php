@@ -288,7 +288,7 @@ if ($t['estado'] === 'abierto') {
             <h4><?= e($d['nombre']) ?><?= !empty($d['fisico']) || !empty($d['cotejo']) ? ' <span title="Entrega en físico" aria-label="Entrega en físico">*</span>' : '' ?> <span class="tit-chip <?= $cl ?>"><?= e($et) ?></span>
               <?php if (!empty($d['cotejo'])): ?>
                 <?php if ($fila && $fila['cotejo_en']): ?><span class="tit-chip ok">Original cotejado</span>
-                <?php else: ?><span class="tit-chip rev">Llevar original para cotejo</span><?php endif; ?>
+                <?php else: ?><span class="tit-chip rev">Original: el día de tu examen previo</span><?php endif; ?>
               <?php endif; ?></h4>
             <?php if (!empty($d['cotejo']) && $fila && $fila['cotejo_en']): ?>
               <p class="nota">Cotejado por <?= e((string) $fila['cotejo_nombre']) ?> el <?= e(fecha_corta($fila['cotejo_en'])) ?><?= $fila['cotejo_ruta'] ? ' · <a href="' . e(url(\App\Modules\Titulacion\Services\Archivos::url('tramite_doc', (int) $t['id'], (int) $fila['id']) . '?cotejo=1')) . '" target="_blank" rel="noopener">PDF con sello de cotejo</a>' : '' ?></p>
@@ -365,7 +365,7 @@ if ($t['estado'] === 'abierto') {
     <?php endif; ?>
 
     <?php if (!$bloqueada && array_filter($etapa['docs_estado'] ?? [], static fn(array $x): bool => !empty($x['def']['fisico']) || !empty($x['def']['cotejo']))): ?>
-      <p class="texto-secundario" style="font-size:13px">* Este documento también se entrega en físico en Apoyo a Titulación. Cuando se indica «original para cotejo», el personal lo compara con el PDF que subiste y registra el cotejo con su firma electrónica.</p>
+      <p class="texto-secundario" style="font-size:13px">* Este documento también se entrega en físico en Apoyo a Titulación. Cuando se indica «original el día de tu examen previo», lo llevas con una copia ese día: el personal la coteja contra el PDF que subiste, la sella y registra el cotejo con su firma electrónica; no necesitas ir antes.</p>
     <?php endif; ?>
 
     <?php if (!$bloqueada && !empty($etapa['presencial'])): ?>

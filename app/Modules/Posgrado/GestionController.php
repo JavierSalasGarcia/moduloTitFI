@@ -376,9 +376,7 @@ final class GestionController extends PosgradoBase
         Aviso::egresado($t, $decision === 'validado' ? 'Documento validado: ' . $nombre : 'Corrige tu documento: ' . $nombre,
             $decision === 'validado'
                 ? 'Apoyo a Grado validó «' . $nombre . '» en tu trámite de evaluación de grado ' . $t['folio'] . '.'
-                : 'Apoyo a Grado te devolvió «' . $nombre . "» con esta observación:\n\n" . $comentario . "\n\n" . ((Catalogo::requisitos()[$d['clave']]['sube'] ?? '') === 'titulacion'
-                    ? 'Lleva tu original y una copia al responsable de titulación o a Apoyo a Grado para que suban la copia sellada corregida a tu trámite ' . $t['folio'] . '.'
-                    : 'Corrígelo, súbelo de nuevo en tu trámite ' . $t['folio'] . ' y pulsa «Enviar a validación».'),
+                : 'Apoyo a Grado te devolvió «' . $nombre . "» con esta observación:\n\n" . $comentario . "\n\n" . 'Corrígelo, súbelo de nuevo en tu trámite ' . $t['folio'] . ' y pulsa «Enviar a validación».',
             $decision === 'devuelto');
         flash('exito', $decision === 'validado' ? 'Documento validado.' : 'Documento devuelto al egresado con tu observación.');
         redirigir($volver);
@@ -430,8 +428,11 @@ final class GestionController extends PosgradoBase
             redirigir($this->volver($t, 'momento-0'));
         }
         if (!$ev['requisitosCompletos']) {
-            $faltan = array_map(static fn(string $c): string => $ev['requisitos'][$c]['nombre'], array_merge($ev['porSubir'], $ev['porEnviar'], $ev['porTitulacion'], $ev['devueltos'], $ev['fisicosPend'], $ev['sinGenerar']));
+            $faltan = array_map(static fn(string $c): string => $ev['requisitos'][$c]['nombre'], array_merge($ev['porSubir'], $ev['porEnviar'], $ev['devueltos'], $ev['fisicosPend'], $ev['sinGenerar']));
             $porValidar = $ev['enRevision'] > 0 ? ' Hay ' . $ev['enRevision'] . ' documento(s) por validar.' : '';
+            if ($ev['porSello']) {
+                $porValidar .= ' Falta la copia cotejada con sello de: ' . implode('; ', array_map(static fn(string $c): string => $ev['requisitos'][$c]['nombre'], $ev['porSello'])) . '.';
+            }
             flash('error', 'Aún no se puede cotejar.' . ($ev['faltanDatos'] ? ' Faltan datos del interesado.' : '') . $porValidar . ($faltan ? ' Pendiente: ' . implode('; ', array_slice($faltan, 0, 5)) . (count($faltan) > 5 ? '…' : '') . '.' : ''));
             redirigir($volver);
         }

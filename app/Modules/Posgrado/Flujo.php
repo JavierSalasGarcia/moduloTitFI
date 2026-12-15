@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Posgrado;
 
+use App\Modules\Posgrado\Services\Comites;
+
 /**
  * Estado del trámite a partir de lo capturado, los documentos, los hitos del personal y los oficios emitidos:
  * qué requisitos faltan, en qué momento va y cuál es el siguiente paso (uno solo) para el egresado.
@@ -138,6 +140,9 @@ final class Flujo
         if (self::externosAlPrograma($miembros) > 1) {
             $faltan[] = 'dejar un solo propietario externo al programa (Art. 65 del REA)';
         }
+        foreach (Comites::problemas($miembros, $t['datos']['interesado'] ?? [], 'definitivo') as $problema) {
+            $faltan[] = $problema;
+        }
         if (($s['fecha'] ?? '') !== '' && self::art53($t, [], (string) $s['fecha']) === 3) {
             $faltan[] = 'una fecha dentro de los plazos del Art. 53 del REA (ya vencieron: comunícate con Apoyo a Grado)';
         }
@@ -197,6 +202,9 @@ final class Flujo
         }
         if (self::externosAlPrograma($p['miembros'] ?? []) > 1) {
             $faltan[] = 'dejar un solo propietario externo al programa (Art. 65 del REA)';
+        }
+        foreach (Comites::problemas($p['miembros'] ?? [], $t['datos']['interesado'] ?? [], 'previo') as $problema) {
+            $faltan[] = $problema;
         }
         foreach (['fecha' => 'fecha', 'hora' => 'hora', 'modalidad' => 'modalidad', 'modelo' => 'modelo de tesis'] as $k => $e) {
             if (trim((string) ($p[$k] ?? '')) === '') {
@@ -345,7 +353,7 @@ final class Flujo
         $total = 0;
         $porSubir = [];
         $porEnviar = [];
-        $porTitulacion = [];
+        $porSello = [];
         $devueltos = [];
         $enRevision = 0;
         $fisicosPend = [];
@@ -384,8 +392,6 @@ final class Flujo
                 $listos += $listo ? 1 : 0;
                 if (!$listo) {
                     match (true) {
-                        // Las copias con sello de cotejo no las sube el egresado.
-                        ($r['sube'] ?? '') === 'titulacion' && in_array($estado, ['pendiente', 'devuelto', 'borrador'], true) => $porTitulacion[] = $clave,
                         $estado === 'devuelto' => $devueltos[] = $clave,
                         $estado === 'borrador' => $porEnviar[] = $clave,
                         $estado === 'subido' => $enRevision++,
@@ -396,7 +402,12 @@ final class Flujo
                     };
                 }
             }
-            $reqs[$clave] = $r + ['clave' => $clave, 'estado' => $estado, 'doc' => $doc, 'listo' => $listo];
+            // Certificados y cédulas: el egresado sube el escaneo; el personal agrega después la copia cotejada con sello.
+            $copia = !empty($r['sello']) ? ($docs[$clave . '@sello'] ?? null) : null;
+            if (!empty($r['sello']) && $cuenta && $copia === null) {
+                $porSello[] = $clave;
+            }
+            $reqs[$clave] = $r + ['clave' => $clave, 'estado' => $estado, 'doc' => $doc, 'listo' => $listo, 'copia' => $copia];
         }
 
         $faltanSinodo = self::faltantesSinodo($t);
@@ -430,8 +441,8 @@ final class Flujo
 
         $ev = [
             'requisitos' => $reqs, 'listos' => $listos, 'total' => $total, 'faltanDatos' => $faltanDatos,
-            'porSubir' => $porSubir, 'porEnviar' => $porEnviar, 'porTitulacion' => $porTitulacion, 'devueltos' => $devueltos, 'enRevision' => $enRevision, 'fisicosPend' => $fisicosPend,
-            'sinGenerar' => $sinGenerar, 'enFirma' => $enFirma, 'requisitosCompletos' => $listos === $total && !$faltanDatos,
+            'porSubir' => $porSubir, 'porEnviar' => $porEnviar, 'porSello' => $porSello, 'devueltos' => $devueltos, 'enRevision' => $enRevision, 'fisicosPend' => $fisicosPend,
+            'sinGenerar' => $sinGenerar, 'enFirma' => $enFirma, 'requisitosCompletos' => $listos === $total && !$faltanDatos && !$porSello,
             'faltanSinodo' => $faltanSinodo, 'externos' => $externos, 'externosAlta' => isset($hitos['externos']),
             'propuestaEnviada' => $propuestaEnviada, 'firmasM2' => $firmasM2, 'vigencias' => $vigencias, 'respuestasNo' => $respuestasNo,
             'avisosVigencia' => Services\Firmas::avisosVigencia($firmas, $fechaExamen), 'fechaExamen' => $fechaExamen,
@@ -497,9 +508,6 @@ final class Flujo
                     $r = $reqs[$ev['porSubir'][0]];
                     $n = count($ev['porSubir']);
                     return $p('Sube tus documentos en PDF', 'Te ' . ($n === 1 ? 'falta 1 documento' : 'faltan ' . $n . ' documentos') . '. El siguiente es «' . $r['nombre'] . '». Puedes subirlos en el orden que quieras.', 'tuyo', 'req-' . $r['clave'], 'Subir «' . $r['nombre'] . '»');
-                }
-                if ($ev['porTitulacion']) {
-                    return $p('Pasa con el responsable de titulación', 'Lleva al responsable de titulación o a Apoyo a Grado el original y una copia de: ' . implode('; ', array_map(static fn(string $c): string => $reqs[$c]['nombre'], $ev['porTitulacion'])) . '. Cotejan la copia, la sellan, la escanean y la suben a tu trámite.', 'tuyo', 'req-' . $ev['porTitulacion'][0], 'Ver cuáles son');
                 }
                 if (($reqs['voto_aprobatorio']['estado'] ?? '') === 'en_firma' && ($f = self::primeraPendiente($firmas, 'voto')) !== null) {
                     return $p($espera($f), 'Cada firmante del voto aprobatorio recibió por correo su enlace. Si no lo encuentra, revisa que su correo esté bien escrito o reenvíale el enlace.', 'espera', 'req-voto_aprobatorio', null, (int) $f['id']);

@@ -25,6 +25,16 @@ $maxMb = (int) $maxMb;
 $cotejado = isset($ev['hitos']['cotejo']);
 $firmas = $ev['firmas'];
 $pv = $ev['previo'];
+// Para el sínodo: NAB del programa y el comité del egresado (asesor, coasesor y tutor) que se rellena al elegir el tipo.
+$progSinodo = \App\Modules\Posgrado\Services\Comites::programaDeTramite($i);
+$nabLista = $progSinodo ? \App\Modules\Posgrado\Services\Comites::nab($progSinodo['id']) : [];
+$comiteJs = [];
+foreach (['director', 'codirector', 'tutor'] as $rolC) {
+    if (trim((string) ($i[$rolC . '_nombre'] ?? '')) !== '') {
+        $comiteJs[$rolC] = ['nombre' => trim((string) ($i[$rolC . '_grado'] ?? '') . ' ' . $i[$rolC . '_nombre']), 'correo' => (string) ($i[$rolC . '_correo'] ?? '')];
+    }
+}
+$comiteJs = json_encode($comiteJs, JSON_UNESCAPED_UNICODE | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_HEX_TAG);
 $recordatorios = $recordatorios ?? [];
 $puedeRecordar = $puedeRecordar ?? false;
 ?>
@@ -69,6 +79,24 @@ $puedeRecordar = $puedeRecordar ?? false;
     <?php endif; ?>
   </section>
   <?php endif; ?>
+
+  <?php
+  // Barra general: todos los requisitos del trámite (previo y definitivo, sin repetir los que comparten) y los momentos hechos.
+  $unicos = [];
+  foreach (array_merge($pv['hecho'] ? [] : $pv['requisitos'], $ev['requisitos']) as $kReq => $rReq) {
+      if (($rReq['cuenta'] ?? true) !== false && !isset($unicos[$kReq])) {
+          $unicos[$kReq] = !empty($rReq['listo']);
+      }
+  }
+  $totalReq = count($unicos);
+  $listosReq = count(array_filter($unicos));
+  $pctReq = $totalReq > 0 ? (int) round(100 * $listosReq / $totalReq) : 0;
+  $momentosHechos = count(array_filter($ev['hecho']));
+  ?>
+  <div class="pos-avance" role="group" aria-label="Avance general de tu trámite">
+    <strong><?= $listosReq ?> de <?= $totalReq ?> requisitos listos · <?= $momentosHechos ?> de 5 momentos</strong>
+    <div class="pos-barra" role="progressbar" aria-label="Requisitos listos de todo el trámite" aria-valuemin="0" aria-valuemax="<?= $totalReq ?>" aria-valuenow="<?= $listosReq ?>"><i style="width:<?= $pctReq ?>%"></i></div>
+  </div>
 
   <nav aria-label="Avance de tu trámite">
     <ol class="pos-momentos">
@@ -142,13 +170,7 @@ $puedeRecordar = $puedeRecordar ?? false;
             <legend>Sínodo propuesto: cinco propietarios y dos suplentes</legend>
             <p class="texto-secundario" style="margin:0 0 6px;font-size:13px">Nombre con grado y correo de cada integrante: ahí recibe su enlace para firmar el visto bueno y, después, su invitación. <small>Art. 65 del Reglamento de Estudios Avanzados: a lo más un propietario externo al programa.</small></p>
             <?php for ($n = 0; $n < Catalogo::PREVIO_MAX_SINODALES; $n++): $m = $mp[$n] ?? []; ?>
-              <div class="pos-miembro">
-                <span class="pos-n" aria-hidden="true"><?= $n + 1 ?></span>
-                <label><?= $n < Catalogo::SINODO_PROPIETARIOS ? 'Propietario ' . ($n + 1) : 'Suplente ' . ($n - Catalogo::SINODO_PROPIETARIOS + 1) ?>: nombre con grado<input type="text" name="m[<?= $n ?>][nombre]" maxlength="150" value="<?= e((string) ($m['nombre'] ?? '')) ?>" data-prof="pos-p<?= $n ?>" data-prof-con-grado autocomplete="off"></label>
-                <label>Tipo de miembro<select name="m[<?= $n ?>][tipo]"><option value="">Elige…</option><?php foreach (Catalogo::tiposMiembro() as $k => $v): ?><option value="<?= e($k) ?>"<?= $sel($k, (string) ($m['tipo'] ?? '')) ?>><?= e($v) ?></option><?php endforeach; ?></select></label>
-                <label>Correo<input type="email" name="m[<?= $n ?>][correo]" maxlength="120" value="<?= e((string) ($m['correo'] ?? '')) ?>" data-prof-correo="pos-p<?= $n ?>" autocomplete="off"></label>
-                <label class="pos-check"><input type="checkbox" name="m[<?= $n ?>][externo]" value="1"<?= $chk(!empty($m['externo'])) ?>> Externo a la UAEMéx</label>
-              </div>
+              <?php $pref = 'pos-p'; $rotulo = $n < Catalogo::SINODO_PROPIETARIOS ? 'Propietario ' . ($n + 1) : 'Suplente ' . ($n - Catalogo::SINODO_PROPIETARIOS + 1); include __DIR__ . '/_miembro_sinodo.php'; ?>
             <?php endfor; ?>
           </fieldset>
           <fieldset class="pos-fieldset" <?= $editaPrevio ? '' : 'disabled' ?>>
@@ -238,9 +260,10 @@ $puedeRecordar = $puedeRecordar ?? false;
               <div class="ancho"><span style="font-size:13px;font-weight:600">¿Tu nombre lleva acentos?</span>
                 <div class="pos-radios"><label><input type="radio" name="c[acentos]" value="si"<?= $chk(($i['acentos'] ?? '') === 'si') ?>> Sí</label><label><input type="radio" name="c[acentos]" value="no"<?= $chk(($i['acentos'] ?? '') === 'no') ?>> No</label></div></div>
               <label>Número de cuenta<input type="text" name="c[cuenta]" inputmode="numeric" maxlength="12" value="<?= e((string) ($i['cuenta'] ?? '')) ?>"></label>
-              <label>Nivel
-                <select name="c[nivel]"><option value="">Elige…</option><?php foreach (Catalogo::niveles() as $k => $v): ?><option value="<?= e($k) ?>"<?= $sel($k, (string) ($i['nivel'] ?? '')) ?>><?= e($v) ?></option><?php endforeach; ?></select></label>
-              <label class="ancho">Programa<input type="text" name="c[programa]" maxlength="150" value="<?= e((string) ($i['programa'] ?? '')) ?>"><small>Por ejemplo «Maestría en Movilidad y Transporte».</small></label>
+              <?php $progActual = \App\Modules\Posgrado\Services\Comites::programaDeTramite($i); ?>
+              <label class="ancho">Programa de posgrado
+                <select name="c[programa_id]" required><option value="">Elige tu programa…</option><?php foreach (\App\Modules\Posgrado\Services\Comites::programas() as $pg): ?><option value="<?= (int) $pg['id'] ?>"<?= $progActual && $progActual['id'] === $pg['id'] ? ' selected' : '' ?>><?= e($pg['nombre']) ?></option><?php endforeach; ?></select>
+                <small>Los programas que oferta la Facultad; el nivel (maestría o doctorado) se toma de tu elección.</small></label>
               <label>Plan de estudios<input type="text" name="c[plan]" maxlength="120" value="<?= e((string) ($i['plan'] ?? '')) ?>"></label>
               <label>Periodo en que iniciaste tus estudios<input type="text" name="c[periodo_inicio]" maxlength="5" placeholder="2024B" value="<?= e((string) ($i['periodo_inicio'] ?? '')) ?>"></label>
               <label>Teléfono<input type="tel" name="c[telefono]" maxlength="30" value="<?= e((string) ($i['telefono'] ?? '')) ?>" autocomplete="tel"></label>
@@ -263,8 +286,10 @@ $puedeRecordar = $puedeRecordar ?? false;
           </fieldset>
           <datalist id="pos-grados"><?php foreach (Catalogo::grados() as $g): ?><option value="<?= e($g) ?>"><?php endforeach; ?></datalist>
           <?php foreach (['director' => 'Director(a) de tesis', 'codirector' => 'Codirector(a) (si tienes)', 'tutor' => 'Tutor(a) (si tienes)'] as $rol => $leyenda): ?>
-          <fieldset class="pos-fieldset" <?= $editaDatos && !$rolDireccion ? '' : 'disabled' ?>>
+          <?php $fijoComite = in_array($rol, (array) ($i['comite_registrado'] ?? []), true); ?>
+          <fieldset class="pos-fieldset" <?= $editaDatos && !$rolDireccion && !$fijoComite ? '' : 'disabled' ?>>
             <legend><?= e($leyenda) ?></legend>
+            <?php if ($fijoComite): ?><p class="pos-nota" style="margin:0 0 8px">Lo registró la Coordinación de tu programa; si algo no es correcto, pídeselo a ella.</p><?php endif; ?>
             <div class="pos-campos">
               <label>Grado<input type="text" name="c[<?= $rol ?>_grado]" list="pos-grados" maxlength="20" placeholder="Dr., Dra., Mtro., Mtra." value="<?= e((string) ($i[$rol . '_grado'] ?? '')) ?>" data-prof-grado="pos-<?= $rol ?>"></label>
               <label>Nombre completo<input type="text" name="c[<?= $rol ?>_nombre]" maxlength="120" value="<?= e((string) ($i[$rol . '_nombre'] ?? '')) ?>" data-prof="pos-<?= $rol ?>" autocomplete="off" placeholder="Escribe el nombre o correo…"></label>
@@ -284,7 +309,7 @@ $puedeRecordar = $puedeRecordar ?? false;
           <strong><?= (int) $ev['listos'] ?> de <?= (int) $ev['total'] ?> listos</strong>
           <div class="pos-barra" role="progressbar" aria-label="Requisitos listos" aria-valuemin="0" aria-valuemax="<?= (int) $ev['total'] ?>" aria-valuenow="<?= (int) $ev['listos'] ?>"><i style="width:<?= $ev['total'] > 0 ? round(100 * $ev['listos'] / $ev['total']) : 0 ?>%"></i></div>
         </div>
-        <p class="texto-secundario" style="margin:0 0 8px">Sube cada documento escaneado en PDF. El día del cotejo llevas tus originales; de certificados y cédulas, además, una copia para sellarla. El voto aprobatorio y tu formato de datos se firman en línea.</p>
+        <p class="texto-secundario" style="margin:0 0 8px">Sube cada documento escaneado en PDF. El día de tu examen previo llevas tus originales a Apoyo a Grado y, de certificados y cédulas, además una copia: la cotejan y sellan ahí mismo, sin que vuelvas otro día. El voto aprobatorio y tu formato de datos se firman en línea.</p>
         <?php
         $porGrupo = [];
         foreach ($ev['requisitos'] as $r) {
@@ -352,13 +377,7 @@ $puedeRecordar = $puedeRecordar ?? false;
             <p class="texto-secundario" style="margin:0 0 6px;font-size:13px">Escribe el nombre con su grado (por ejemplo «Dra. Ana López Pérez»). <small>Art. 65 del Reglamento de Estudios Avanzados: a lo más un propietario externo al programa.</small></p>
             <?php for ($n = 0; $n < 7; $n++): $m = $miembros[$n] ?? []; ?>
               <?php if ($n === 0): ?><p class="pos-n" style="margin:8px 0 0">Propietarios</p><?php elseif ($n === 5): ?><p class="pos-n" style="margin:12px 0 0">Suplentes</p><?php endif; ?>
-              <div class="pos-miembro">
-                <span class="pos-n" aria-hidden="true"><?= $n + 1 ?></span>
-                <label>Nombre con grado<input type="text" name="m[<?= $n ?>][nombre]" maxlength="150" value="<?= e((string) ($m['nombre'] ?? '')) ?>" data-prof="pos-m<?= $n ?>" data-prof-con-grado autocomplete="off" aria-label="<?= $n < 5 ? 'Propietario ' . ($n + 1) : 'Suplente ' . ($n - 4) ?>: nombre con grado"></label>
-                <label>Tipo de miembro<select name="m[<?= $n ?>][tipo]"><option value="">Elige…</option><?php foreach (Catalogo::tiposMiembro() as $k => $v): ?><option value="<?= e($k) ?>"<?= $sel($k, (string) ($m['tipo'] ?? '')) ?>><?= e($v) ?></option><?php endforeach; ?></select></label>
-                <label>Correo (obligatorio)<input type="email" name="m[<?= $n ?>][correo]" maxlength="120" value="<?= e((string) ($m['correo'] ?? '')) ?>" data-prof-correo="pos-m<?= $n ?>" autocomplete="off"></label>
-                <label class="pos-check"><input type="checkbox" name="m[<?= $n ?>][externo]" value="1"<?= $chk(!empty($m['externo'])) ?>> Externo a la UAEMéx</label>
-              </div>
+              <?php $pref = 'pos-m'; $rotulo = $n < 5 ? 'Propietario ' . ($n + 1) : 'Suplente ' . ($n - 4); include __DIR__ . '/_miembro_sinodo.php'; ?>
             <?php endfor; ?>
           </fieldset>
           <fieldset class="pos-fieldset" <?= $editaSinodo ? '' : 'disabled' ?>>
@@ -504,6 +523,28 @@ $puedeRecordar = $puedeRecordar ?? false;
 </div>
 <script src="<?= url('assets/js/titulacion-profesores.js?v=2') ?>" data-url="<?= url('posgrado/personas') ?>" defer></script>
 <script>
+// Renglones del sínodo: asesor, coasesor y tutor salen del comité del egresado; el NAB se elige de la lista del programa.
+(function () {
+  document.querySelectorAll('[data-miembro]').forEach(function (f) {
+    var tipo = f.querySelector('[data-tipo]'), nab = f.querySelector('[data-nab]'), cajaNab = f.querySelector('[data-caja-nab]'), cajaNombre = f.querySelector('[data-caja-nombre]');
+    var nombre = f.querySelector('input[name$="[nombre]"]'), correo = f.querySelector('input[name$="[correo]"]');
+    var comite = {};
+    try { comite = JSON.parse(f.getAttribute('data-comite') || '{}'); } catch (e) { comite = {}; }
+    function aplicar(cambio) {
+      var t = tipo.value, fijo = comite[t];
+      cajaNab.hidden = t !== 'nab' || nab.options.length < 2;
+      cajaNombre.hidden = t === 'nab' && nab.options.length > 1;
+      nombre.readOnly = correo.readOnly = !!fijo || (t === 'nab' && nab.options.length > 1);
+      if (cambio && fijo) { nombre.value = fijo.nombre; correo.value = fijo.correo; }
+      if (cambio && t === 'nab') { nab.value = ''; nombre.value = ''; correo.value = ''; }
+      if (cambio && (t === '' || t === 'profesor' || t === 'externo') && (comite.director && nombre.value === comite.director.nombre)) { nombre.value = ''; correo.value = ''; }
+    }
+    nab.addEventListener('change', function () { var o = nab.selectedOptions[0]; nombre.value = o && o.value ? o.getAttribute('data-nombre') : ''; correo.value = o && o.value ? o.value : ''; });
+    tipo.addEventListener('change', function () { aplicar(true); });
+    if (tipo.value === 'nab') { nab.value = correo.value; }
+    aplicar(false);
+  });
+})();
 // Abre los apartados plegados que contienen el destino de un enlace interno (#req-…, #datos, #sinodo…).
 (function () {
   function abrir() {

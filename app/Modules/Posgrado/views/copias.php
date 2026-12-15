@@ -7,7 +7,7 @@ include __DIR__ . '/_estilos.php';
 <div class="pos-cabecera">
   <div>
     <h1 style="margin:0 0 4px">Posgrado · Copias cotejadas</h1>
-    <p class="texto-secundario" style="margin:0">Certificados y cédulas: compara con el original, sella y firma de cotejo la copia, escanéala y súbela aquí. Queda registrado tu nombre.</p>
+    <p class="texto-secundario" style="margin:0">Certificados y cédulas: el egresado ya subió su escaneo; el día de su examen previo compara el original con la copia, séllala y fírmala de cotejo, escanéala y agrégala aquí. Queda registrado tu nombre y el egresado solo la consulta.</p>
   </div>
 </div>
 <div class="pos-pila">
