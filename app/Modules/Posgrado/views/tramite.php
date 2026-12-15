@@ -168,7 +168,8 @@ $puedeRecordar = $puedeRecordar ?? false;
           <?= $csrf ?>
           <fieldset class="pos-fieldset" <?= $editaPrevio ? '' : 'disabled' ?>>
             <legend>Sínodo propuesto: cinco propietarios y dos suplentes</legend>
-            <p class="texto-secundario" style="margin:0 0 6px;font-size:13px">Nombre con grado y correo de cada integrante: ahí recibe su enlace para firmar el visto bueno y, después, su invitación. <small>Art. 65 del Reglamento de Estudios Avanzados: a lo más un propietario externo al programa.</small></p>
+            <p class="texto-secundario" style="margin:0 0 6px;font-size:13px">Nombre con grado y correo de cada integrante: ahí recibe su enlace para firmar el visto bueno y, después, su invitación. <small><?= e('Cinco propietarios y dos suplentes. A lo más un externo al NAB entre los propietarios y uno entre los suplentes (dos en total).') ?></small></p>
+            <?php if (\App\Modules\Posgrado\Services\Comites::soloUnoDirector($progSinodo['id'] ?? null)): ?><p class="pos-nota" style="margin:0 0 6px"><strong>Regla de operación de tu plan curricular:</strong> como propietario del sínodo puede estar el director o el codirector, pero no ambos.</p><?php endif; ?>
             <?php for ($n = 0; $n < Catalogo::PREVIO_MAX_SINODALES; $n++): $m = $mp[$n] ?? []; ?>
               <?php $pref = 'pos-p'; $rotulo = $n < Catalogo::SINODO_PROPIETARIOS ? 'Propietario ' . ($n + 1) : 'Suplente ' . ($n - Catalogo::SINODO_PROPIETARIOS + 1); include __DIR__ . '/_miembro_sinodo.php'; ?>
             <?php endfor; ?>
@@ -374,7 +375,8 @@ $puedeRecordar = $puedeRecordar ?? false;
           <?= $csrf ?>
           <fieldset class="pos-fieldset" <?= $editaSinodo ? '' : 'disabled' ?>>
             <legend>Tu sínodo: cinco propietarios y dos suplentes</legend>
-            <p class="texto-secundario" style="margin:0 0 6px;font-size:13px">Escribe el nombre con su grado (por ejemplo «Dra. Ana López Pérez»). <small>Art. 65 del Reglamento de Estudios Avanzados: a lo más un propietario externo al programa.</small></p>
+            <p class="texto-secundario" style="margin:0 0 6px;font-size:13px">Escribe el nombre con su grado (por ejemplo «Dra. Ana López Pérez»). <small><?= e('Cinco propietarios y dos suplentes. A lo más un externo al NAB entre los propietarios y uno entre los suplentes (dos en total).') ?></small></p>
+            <?php if (\App\Modules\Posgrado\Services\Comites::soloUnoDirector($progSinodo['id'] ?? null)): ?><p class="pos-nota" style="margin:0 0 6px"><strong>Regla de operación de tu plan curricular:</strong> como propietario del sínodo puede estar el director o el codirector, pero no ambos.</p><?php endif; ?>
             <?php for ($n = 0; $n < 7; $n++): $m = $miembros[$n] ?? []; ?>
               <?php if ($n === 0): ?><p class="pos-n" style="margin:8px 0 0">Propietarios</p><?php elseif ($n === 5): ?><p class="pos-n" style="margin:12px 0 0">Suplentes</p><?php endif; ?>
               <?php $pref = 'pos-m'; $rotulo = $n < 5 ? 'Propietario ' . ($n + 1) : 'Suplente ' . ($n - 4); include __DIR__ . '/_miembro_sinodo.php'; ?>

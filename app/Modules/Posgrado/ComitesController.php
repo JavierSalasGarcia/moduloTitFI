@@ -72,10 +72,10 @@ final class ComitesController extends PosgradoBase
             !in_array($programa, $ids, true) || Comites::programa($programa) === null => 'Elige un programa de los que coordinas.',
             !preg_match('/^\d{6,9}$/D', $cuenta) => 'El número de cuenta debe tener de 6 a 9 dígitos.',
             mb_strlen($nombre) < 5 => 'Escribe el nombre completo del egresado.',
-            $asesor === null => 'Elige al asesor de la lista (profesores con cuenta en la plataforma).',
-            trim((string) ($_POST['coasesor'] ?? '')) !== '' && $coasesor === null => 'No encontramos al coasesor: elígelo de la lista.',
+            $asesor === null => 'Elige al director de la lista (profesores con cuenta en la plataforma).',
+            trim((string) ($_POST['coasesor'] ?? '')) !== '' && $coasesor === null => 'No encontramos al codirector: elígelo de la lista.',
             trim((string) ($_POST['tutor'] ?? '')) !== '' && $tutor === null => 'No encontramos al tutor: elígelo de la lista.',
-            count($mismos) !== count(array_unique($mismos)) => 'El asesor, el coasesor y el tutor deben ser personas distintas.',
+            count($mismos) !== count(array_unique($mismos)) => 'El director, el codirector y el tutor deben ser personas distintas.',
             default => '',
         };
         if ($error !== '') {

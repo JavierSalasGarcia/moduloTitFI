@@ -16,7 +16,7 @@ use App\Modules\Posgrado\PosgradoAccess;
 final class Comites
 {
     /** Roles del comité y su nombre en el trámite: director = asesor, codirector = coasesor. */
-    public const ROLES = ['director' => 'Asesor (director de tesis)', 'codirector' => 'Coasesor (codirector)', 'tutor' => 'Tutor'];
+    public const ROLES = ['director' => 'Director de tesis', 'codirector' => 'Codirector', 'tutor' => 'Tutor'];
 
     /** @return array<int,array{id:int,siglas:string,nombre:string}> */
     public static function programas(): array
@@ -78,13 +78,14 @@ final class Comites
     public static function configSinodo(int $programaId): array
     {
         $c = ['previo' => ['director' => true, 'codirector' => true, 'tutor' => true], 'definitivo' => ['director' => true, 'codirector' => true, 'tutor' => true],
-            'previo_max' => null, 'definitivo_max' => null];
+            'previo_max' => null, 'definitivo_max' => null, 'solo_uno' => false];
         try {
             $f = $programaId > 0 ? Database::una('SELECT * FROM pos_programa_sinodo WHERE programa_id = ?', [$programaId]) : null;
         } catch (\Throwable) {
             $f = null;
         }
         if ($f) {
+            $c['solo_uno'] = (int) ($f['solo_uno_director'] ?? 0) === 1;
             foreach (['previo', 'definitivo'] as $e) {
                 foreach (array_keys(self::ROLES) as $r) {
                     $c[$e][$r] = (int) $f[$e . '_' . $r] === 1;
@@ -109,6 +110,8 @@ final class Comites
             $cols[] = $e . '_max';
             $v[] = ctype_digit($max) && (int) $max <= 7 ? (int) $max : null;
         }
+        $cols[] = 'solo_uno_director';
+        $v[] = !empty($post['solo_uno_director']) ? 1 : 0;
         $cols[] = 'actualizado_por';
         $v[] = $usuarioId;
         $set = implode(', ', array_map(static fn(string $c): string => "$c = VALUES($c)", array_slice($cols, 1)));
@@ -142,6 +145,50 @@ final class Comites
         return array_values(array_unique($p));
     }
 
+    /** ¿Es externo al NAB? Profesor de la UAEMéx de otro programa o externo a la UAEMéx. */
+    private static function externoAlNab(array $m): bool
+    {
+        return trim((string) ($m['nombre'] ?? '')) !== '' && (!empty($m['externo']) || in_array((string) ($m['tipo'] ?? ''), ['externo', 'profesor'], true));
+    }
+
+    /** Regla de operación del plan: ¿solo el director o el codirector (no ambos) como propietario? */
+    public static function soloUnoDirector(?int $programaId): bool
+    {
+        return (bool) self::configSinodo((int) $programaId)['solo_uno'];
+    }
+
+    /**
+     * Composición del sínodo: cinco propietarios y dos suplentes; a lo más un externo al NAB entre los propietarios, uno entre los
+     * suplentes y dos en total; y, según el plan del programa, el director y el codirector no pueden ser ambos propietarios.
+     * Los primeros cinco renglones son propietarios y los dos siguientes suplentes.
+     * @return string[]
+     */
+    public static function problemasComposicion(array $miembros, ?array $prog): array
+    {
+        $miembros = array_values($miembros);
+        $props = array_slice($miembros, 0, 5);
+        $sups = array_slice($miembros, 5, 2);
+        $p = [];
+        $eP = count(array_filter($props, [self::class, 'externoAlNab']));
+        $eS = count(array_filter($sups, [self::class, 'externoAlNab']));
+        if ($eP > 1) {
+            $p[] = 'Entre los propietarios solo puede haber un externo al NAB.';
+        }
+        if ($eS > 1) {
+            $p[] = 'Entre los suplentes solo puede haber un externo al NAB.';
+        }
+        if ($eP + $eS > 2) {
+            $p[] = 'En todo el sínodo solo puede haber dos externos al NAB.';
+        }
+        if ($prog && self::soloUnoDirector((int) $prog['id'])) {
+            $tipos = array_column(array_filter($props, static fn(array $m): bool => trim((string) ($m['nombre'] ?? '')) !== ''), 'tipo');
+            if (in_array('director', $tipos, true) && in_array('codirector', $tipos, true)) {
+                $p[] = 'En ' . $prog['siglas'] . ' solo puede ser propietario el director o el codirector, no ambos (reglas de operación de su plan curricular): deja a uno como suplente o cámbialo.';
+            }
+        }
+        return $p;
+    }
+
     /**
      * Todo lo que impide enviar el sínodo por la composición del comité y del NAB: quién puede estar según el plan del programa,
      * que el asesor, coasesor y tutor sean los del egresado y que los del NAB sean de ese programa.
@@ -151,7 +198,7 @@ final class Comites
     public static function problemas(array $miembros, array $interesado, string $etapa): array
     {
         $prog = self::programaDeTramite($interesado);
-        $p = self::problemasSinodo($miembros, $prog['id'] ?? null, $etapa);
+        $p = array_merge(self::problemasSinodo($miembros, $prog['id'] ?? null, $etapa), self::problemasComposicion($miembros, $prog));
         $nab = $prog ? array_column(self::nab($prog['id']), 'email') : [];
         foreach ($miembros as $m) {
             $nombre = trim((string) ($m['nombre'] ?? ''));

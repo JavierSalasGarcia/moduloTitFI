@@ -137,9 +137,6 @@ final class Flujo
         if (($s['modelo'] ?? '') === '' && ($t['datos']['previo']['modelo'] ?? '') === '') {
             $faltan[] = 'modelo de tesis';
         }
-        if (self::externosAlPrograma($miembros) > 1) {
-            $faltan[] = 'dejar un solo propietario externo al programa (Art. 65 del REA)';
-        }
         foreach (Comites::problemas($miembros, $t['datos']['interesado'] ?? [], 'definitivo') as $problema) {
             $faltan[] = $problema;
         }
@@ -199,9 +196,6 @@ final class Flujo
         }
         if ($n < Catalogo::PREVIO_MIN_SINODALES) {
             $faltan[] = 'los siete integrantes del sínodo (cinco propietarios y dos suplentes, Art. 65 del REA)';
-        }
-        if (self::externosAlPrograma($p['miembros'] ?? []) > 1) {
-            $faltan[] = 'dejar un solo propietario externo al programa (Art. 65 del REA)';
         }
         foreach (Comites::problemas($p['miembros'] ?? [], $t['datos']['interesado'] ?? [], 'previo') as $problema) {
             $faltan[] = $problema;

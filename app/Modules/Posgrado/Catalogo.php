@@ -62,8 +62,8 @@ final class Catalogo
     public static function tiposSinodo(): array
     {
         return [
-            'director' => 'Asesor (director de tesis)',
-            'codirector' => 'Coasesor (codirector)',
+            'director' => 'Director de tesis',
+            'codirector' => 'Codirector',
             'tutor' => 'Tutor',
             'nab' => 'Miembro del NAB del programa',
             'profesor' => 'Profesor de la UAEMéx externo al programa',

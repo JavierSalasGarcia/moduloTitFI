@@ -23,10 +23,10 @@ $sel = static function (?array $p): array {
         <select name="programa_id" required><option value="">Elige…</option><?php foreach ($programas as $p): ?><option value="<?= (int) $p['id'] ?>"<?= $editar && (int) $editar['programa_id'] === $p['id'] ? ' selected' : '' ?>><?= e($p['nombre']) ?></option><?php endforeach; ?></select></label>
       <label>Número de cuenta<input type="text" name="cuenta" inputmode="numeric" maxlength="12" required value="<?= e((string) ($editar['cuenta'] ?? '')) ?>"></label>
       <label class="ancho">Nombre completo del egresado<input type="text" name="nombre" maxlength="150" required value="<?= e((string) ($editar['nombre'] ?? '')) ?>"></label>
-      <div class="ancho"><span style="font-size:13px;font-weight:600">Asesor (director de tesis)</span>
-        <?php $campo = 'asesor'; $url = url('posgrado/personas'); $seleccion = $sel($personas['asesor']); $id = 'sp-asesor'; $max = 1; $libre = false; $valor = 'email'; $placeholder = 'Escribe el nombre o correo del profesor…'; $etiqueta = 'Asesor'; include dirname(__DIR__, 3) . '/Views/selector_personas.php'; ?></div>
-      <div class="ancho"><span style="font-size:13px;font-weight:600">Coasesor (si lo hay)</span>
-        <?php $campo = 'coasesor'; $seleccion = $sel($personas['coasesor']); $id = 'sp-coasesor'; $etiqueta = 'Coasesor'; include dirname(__DIR__, 3) . '/Views/selector_personas.php'; ?></div>
+      <div class="ancho"><span style="font-size:13px;font-weight:600">Director de tesis</span>
+        <?php $campo = 'asesor'; $url = url('posgrado/personas'); $seleccion = $sel($personas['asesor']); $id = 'sp-asesor'; $max = 1; $libre = false; $valor = 'email'; $placeholder = 'Escribe el nombre o correo del profesor…'; $etiqueta = 'Director'; include dirname(__DIR__, 3) . '/Views/selector_personas.php'; ?></div>
+      <div class="ancho"><span style="font-size:13px;font-weight:600">Codirector (si lo hay)</span>
+        <?php $campo = 'coasesor'; $seleccion = $sel($personas['coasesor']); $id = 'sp-coasesor'; $etiqueta = 'Codirector'; include dirname(__DIR__, 3) . '/Views/selector_personas.php'; ?></div>
       <div class="ancho"><span style="font-size:13px;font-weight:600">Tutor (opcional)</span>
         <?php $campo = 'tutor'; $seleccion = $sel($personas['tutor']); $id = 'sp-tutor'; $etiqueta = 'Tutor'; include dirname(__DIR__, 3) . '/Views/selector_personas.php'; ?></div>
     </div>
@@ -39,7 +39,7 @@ $sel = static function (?array $p): array {
   <h2 style="font-size:17px">Egresados registrados <span class="texto-secundario" style="font-weight:400"><?= count($filas) ?></span></h2>
   <?php if (!$filas): ?><p class="texto-secundario">Aún no hay registros.</p><?php else: ?>
   <div style="overflow-x:auto"><table class="tabla">
-    <thead><tr><th>Programa</th><th>Cuenta</th><th>Egresado</th><th>Asesor</th><th>Coasesor</th><th>Tutor</th><th>Protocolo (SC)</th><th></th></tr></thead>
+    <thead><tr><th>Programa</th><th>Cuenta</th><th>Egresado</th><th>Director</th><th>Codirector</th><th>Tutor</th><th>Protocolo (SC)</th><th></th></tr></thead>
     <tbody>
     <?php foreach ($filas as $f): ?>
       <tr>
