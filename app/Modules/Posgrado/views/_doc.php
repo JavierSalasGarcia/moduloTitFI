@@ -69,7 +69,7 @@ $csrfDoc = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . 
       <a class="btn btn-mini" href="<?= url('posgrado/documento/' . (int) $doc['id']) ?>" target="_blank" rel="noopener">Ver lo que subí</a>
     <?php endif; ?>
     <?php if (($fila['sube'] ?? '') === 'titulacion'): ?>
-      <?php if ($fila['estado'] !== 'validado'): ?><span class="texto-secundario">Lleva tu original al responsable de titulación: él la sube.</span><?php endif; ?>
+      <?php if ($fila['estado'] !== 'validado'): ?><span class="texto-secundario">Lleva tu original y una copia al responsable de titulación o a Apoyo a Grado: ellos la suben ya sellada.</span><?php endif; ?>
     <?php elseif ($tipo === 'pdf' && $puedeSubir && $fila['estado'] !== 'validado'): $plegar = in_array($fila['estado'], ['subido', 'borrador'], true); ?>
       <?php if ($plegar): ?><details class="pos-reemplazar"><summary>Reemplazar el PDF</summary><?php endif; ?>
       <form method="post" enctype="multipart/form-data" action="<?= url('posgrado/tramite/' . (int) $t['id'] . '/documento/' . $fila['clave']) ?>">

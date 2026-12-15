@@ -79,7 +79,7 @@ final class CopiasController extends PosgradoBase
         $docId = PosgradoRepository::registrarDocumento((int) $t['id'], $clave, 'pdf', 'validado', $ruta,
             mb_substr((string) ($_FILES['archivo']['name'] ?? 'copia.pdf'), 0, 255), hash_file('sha256', $completa) ?: null, Auth::id());
         PosgradoRepository::marcarCopiaCotejada($docId, Auth::id());
-        PosgradoRepository::evento((int) $t['id'], Auth::id(), 'cotejo', 'Se subió el escaneo de la copia con sello y firma de cotejo (la copia de papel se destruye): ' . $req['nombre']);
+        PosgradoRepository::evento((int) $t['id'], Auth::id(), 'cotejo', 'Se subió el escaneo de la copia con sello y firma de cotejo: ' . $req['nombre']);
         Audit::record('posgrado::copia', 'correcto', 'Trámite ' . (int) $t['id'] . ' · ' . $clave);
         $t = $this->sincronizar((int) $t['id']);
         Aviso::egresado($t, 'Copia cotejada recibida', 'Ya está en tu trámite ' . $t['folio'] . ' el escaneo cotejado de «' . $req['nombre'] . '».', false);

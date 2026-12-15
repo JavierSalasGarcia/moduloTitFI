@@ -284,7 +284,7 @@ $puedeRecordar = $puedeRecordar ?? false;
           <strong><?= (int) $ev['listos'] ?> de <?= (int) $ev['total'] ?> listos</strong>
           <div class="pos-barra" role="progressbar" aria-label="Requisitos listos" aria-valuemin="0" aria-valuemax="<?= (int) $ev['total'] ?>" aria-valuenow="<?= (int) $ev['listos'] ?>"><i style="width:<?= $ev['total'] > 0 ? round(100 * $ev['listos'] / $ev['total']) : 0 ?>%"></i></div>
         </div>
-        <p class="texto-secundario" style="margin:0 0 8px">Sube cada documento escaneado en PDF. El día del cotejo llevas tus originales; no entregas juegos de copias. El voto aprobatorio y tu formato de datos se firman en línea.</p>
+        <p class="texto-secundario" style="margin:0 0 8px">Sube cada documento escaneado en PDF. El día del cotejo llevas tus originales; de certificados y cédulas, además, una copia para sellarla. El voto aprobatorio y tu formato de datos se firman en línea.</p>
         <?php
         $porGrupo = [];
         foreach ($ev['requisitos'] as $r) {

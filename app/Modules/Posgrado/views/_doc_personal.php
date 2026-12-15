@@ -30,7 +30,7 @@ $esActa = ($fila['clave'] ?? '') === 'acta_nacimiento';
       <p class="pos-legal"><?= e(['validado' => 'Validado', 'devuelto' => 'Devuelto', 'recibido' => 'Recibido'][$fila['estado']]) ?> por <?= e((string) $doc['revisor_nombre']) ?> · <?= e(fecha_corta((string) $doc['revisado_en'])) ?></p>
     <?php endif; ?>
     <?php if ($doc && !empty($doc['ruta'])): ?><p class="pos-legal">Subido por <?= e((string) ($doc['subido_nombre'] ?? '')) ?> · <?= e(fecha_corta((string) $doc['creado_en'])) ?></p><?php endif; ?>
-    <?php if ($doc && !empty($doc['cotejado_en'])): ?><p class="pos-legal"><strong>Cotejado por <?= e((string) $doc['cotejo_nombre']) ?> · <?= e(fecha_corta((string) $doc['cotejado_en'])) ?></strong></p><?php endif; ?>
+    <?php if ($doc && !empty($doc['cotejado_en'])): ?><p class="pos-legal"><strong><?= $esActa ? 'Código QR verificado por' : 'Cotejado por' ?> <?= e((string) $doc['cotejo_nombre']) ?> · <?= e(fecha_corta((string) $doc['cotejado_en'])) ?></strong></p><?php endif; ?>
   </div>
   <?php if (!empty($doc['comentario'])): ?><div class="pos-obs"><?= e((string) $doc['comentario']) ?></div><?php endif; ?>
   <?php if ($docFirmas && in_array($tipo, ['firma', 'generado'], true)): ?>
@@ -48,7 +48,7 @@ $esActa = ($fila['clave'] ?? '') === 'acta_nacimiento';
       <a class="btn btn-mini" href="<?= url('posgrado/documento/' . (int) $doc['id']) ?>" target="_blank" rel="noopener">Ver PDF</a>
     <?php endif; ?>
     <?php if ($tipo === 'pdf' && $doc && !$bloqueado && $opera && in_array($fila['estado'], ['subido', 'validado', 'devuelto'], true)): ?>
-      <?php foreach (array_filter(['validado' => $fila['estado'] !== 'validado' ? 'Validar' : null, 'cotejado' => empty($doc['cotejado_en']) ? 'Cotejado con el original' : null]) as $decision => $boton): ?>
+      <?php foreach (array_filter(['validado' => $fila['estado'] !== 'validado' ? 'Validar' : null, 'cotejado' => !$esActa && empty($doc['cotejado_en']) ? 'Cotejado con el original' : null]) as $decision => $boton): ?>
         <form method="post" action="<?= url($gbase . '/documento/' . (int) $doc['id']) ?>">
           <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
           <input type="hidden" name="decision" value="<?= e($decision) ?>">

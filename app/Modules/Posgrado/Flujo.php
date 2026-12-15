@@ -499,7 +499,7 @@ final class Flujo
                     return $p('Sube tus documentos en PDF', 'Te ' . ($n === 1 ? 'falta 1 documento' : 'faltan ' . $n . ' documentos') . '. El siguiente es «' . $r['nombre'] . '». Puedes subirlos en el orden que quieras.', 'tuyo', 'req-' . $r['clave'], 'Subir «' . $r['nombre'] . '»');
                 }
                 if ($ev['porTitulacion']) {
-                    return $p('Pasa con el responsable de titulación', 'Lleva tus originales y una sola copia de cada uno al responsable de titulación o a Apoyo a Grado: la cotejan, la sellan, la escanean y la destruyen (' . implode('; ', array_map(static fn(string $c): string => $reqs[$c]['nombre'], $ev['porTitulacion'])) . ') y las sube a tu trámite.', 'tuyo', 'req-' . $ev['porTitulacion'][0], 'Ver cuáles son');
+                    return $p('Pasa con el responsable de titulación', 'Lleva al responsable de titulación o a Apoyo a Grado el original y una copia de: ' . implode('; ', array_map(static fn(string $c): string => $reqs[$c]['nombre'], $ev['porTitulacion'])) . '. Cotejan la copia, la sellan, la escanean y la suben a tu trámite.', 'tuyo', 'req-' . $ev['porTitulacion'][0], 'Ver cuáles son');
                 }
                 if (($reqs['voto_aprobatorio']['estado'] ?? '') === 'en_firma' && ($f = self::primeraPendiente($firmas, 'voto')) !== null) {
                     return $p($espera($f), 'Cada firmante del voto aprobatorio recibió por correo su enlace. Si no lo encuentra, revisa que su correo esté bien escrito o reenvíale el enlace.', 'espera', 'req-voto_aprobatorio', null, (int) $f['id']);

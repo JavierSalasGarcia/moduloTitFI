@@ -377,7 +377,7 @@ final class GestionController extends PosgradoBase
             $decision === 'validado'
                 ? 'Apoyo a Grado validó «' . $nombre . '» en tu trámite de evaluación de grado ' . $t['folio'] . '.'
                 : 'Apoyo a Grado te devolvió «' . $nombre . "» con esta observación:\n\n" . $comentario . "\n\n" . ((Catalogo::requisitos()[$d['clave']]['sube'] ?? '') === 'titulacion'
-                    ? 'Pasa con el responsable de titulación para que suba la copia cotejada corregida a tu trámite ' . $t['folio'] . '.'
+                    ? 'Lleva tu original y una copia al responsable de titulación o a Apoyo a Grado para que suban la copia sellada corregida a tu trámite ' . $t['folio'] . '.'
                     : 'Corrígelo, súbelo de nuevo en tu trámite ' . $t['folio'] . ' y pulsa «Enviar a validación».'),
             $decision === 'devuelto');
         flash('exito', $decision === 'validado' ? 'Documento validado.' : 'Documento devuelto al egresado con tu observación.');
