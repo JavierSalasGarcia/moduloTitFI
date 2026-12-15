@@ -128,7 +128,7 @@
             <p id="estado-celular-doc" role="status" aria-live="polite" class="texto-suave" style="margin:4px 0"></p>
             <img id="vista-celular-doc" alt="Firma recibida del celular" hidden style="max-width:100%;max-height:110px;border:1px solid var(--gris-100,#dfe6e0);border-radius:6px;background:#fff"></div>
         </div>
-        <p class="texto-suave" style="font-size:13px;margin:0 0 8px">Tu garabato no se guarda: se usa en esta firma y se descarta. Se estampa en todos los documentos vigentes de la solicitud.</p>
+        <p class="texto-suave" style="font-size:13px;margin:0 0 8px">Tu garabato se descarta al firmar, salvo que uses «Guardar este garabato» (si esa opción aparece bajo el lienzo). Se estampa en todos los documentos vigentes de la solicitud.</p>
         <button type="button" class="btn btn-primario btn-bloque" id="btn-autografa-doc">Firmar con mi garabato</button>
         <p id="auto-estado-doc" role="status" aria-live="polite" class="texto-suave" style="margin:6px 0 0"></p>
       </div>

@@ -52,8 +52,22 @@ Se sube el PDF (no se guarda), se calcula su SHA-256 y se busca en `firma_autogr
 Límite: 25 MB y 30 consultas por IP cada 10 minutos. Quien edite el PDF fuera de la plataforma puede borrar la imagen del garabato,
 pero la huella ya no coincidirá, y eso es lo que detecta la verificación.
 
+## Garabato guardado (coordinadores de carrera, Subdirector Académico, Director)
+
+Quien firma muchos documentos no tiene que dibujar el garabato (ni usar el celular) en cada firma. Bajo cualquier lienzo
+(`OficioTrazo.montar`: Firmas, oficios de la Subdirección —uno y por lote—, formatos de Titulación y Posgrado) aparecen, solo para
+esas cuentas, «Usar mi garabato guardado», «Guardar este garabato para próximas firmas» y «Quitar el garabato guardado»; si ya hay
+uno guardado se carga solo. Es una conveniencia: el estampado, el código y la huella SHA-256 son los mismos que con un trazo nuevo.
+
+- Quién puede: administración y las cuentas de `Clasificacion::recibenTodo()` (titulares y coordinadores de carrera, Director y
+  Subdirector Académico del ajuste `avisos_reciben_todo`) más la Coordinación de Estudios Avanzados (`GarabatoGuardado::permitido`).
+  A las demás cuentas la ruta responde 404 y el lienzo no ofrece nada.
+- Dónde: `usuario_garabatos` (migración 100), **cifrado** con `App\Core\Cifrado` (contexto `usuario_garabatos.png#<usuario>`); solo su
+  dueño lo lee (`GET /firmas/mi-garabato`) y puede guardarlo o quitarlo (`POST /firmas/mi-garabato[/quitar]`, con CSRF y auditoría).
+- No aplica a firmas por enlace sin cuenta ni a las páginas del celular (`sinGuardado: true`).
+
 ## Reglas para quien agregue otra pantalla de firma
 
 - Muestra siempre las dos opciones; la electrónica deshabilitada con `FirmaElectronica::AVISO` mientras no esté autorizada.
-- Reutiliza el lienzo (`public/assets/js/oficios-trazo.js`) y el relevo por QR; no guardes el garabato.
+- Reutiliza el lienzo (`public/assets/js/oficios-trazo.js`) y el relevo por QR; no guardes el garabato por tu cuenta: la única copia guardada es la de abajo.
 - Si el PDF sale de la plataforma, registra su huella SHA-256 final para que `/verificar-pdf` pueda comprobarlo.

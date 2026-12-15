@@ -23,7 +23,7 @@ use App\Core\Auth;
   <script>
   (function () {
     var enviar = document.getElementById('enviar'), msg = document.getElementById('msg');
-    var pad = OficioTrazo.montar(document.getElementById('pad'), { onCambio: function (vacio) { enviar.disabled = vacio; } });
+    var pad = OficioTrazo.montar(document.getElementById('pad'), { sinGuardado: true, onCambio: function (vacio) { enviar.disabled = vacio; } });
     document.getElementById('borrar').addEventListener('click', function () { pad.limpiar(); msg.textContent = ''; });
     enviar.addEventListener('click', function () {
       enviar.disabled = true; msg.textContent = 'Enviando…'; msg.style.color = '';

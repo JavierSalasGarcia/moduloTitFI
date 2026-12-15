@@ -26,7 +26,7 @@ Alternativa a la e.firma del SAT (`docs/CONTEXTO_DEL_SITIO.md`, «Oficios de la 
 ## Reglas
 
 - **El sello no se versiona** (repositorio público): se sube en Configuración, se le quita el fondo (`Sello::normalizar`) y se guarda cifrado en `storage/oficios_sub/sello.dat`.
-- **El garabato no se guarda.** Relevo celular → computadora: enlace de un solo uso (10 min, solo su huella SHA-256 en BD) y página pública sin sesión que solo puede *depositar* un trazo; este queda cifrado en `ofs_trazos` hasta 30 min, **solo la sesión del titular lo confirma** y se borra al usarse.
+- **El garabato no se guarda** (salvo el garabato guardado de quien firma muchos documentos: `docs/FIRMA_AUTOGRAFA_DOCUMENTOS.md`, «Garabato guardado»). Relevo celular → computadora: enlace de un solo uso (10 min, solo su huella SHA-256 en BD) y página pública sin sesión que solo puede *depositar* un trazo; este queda cifrado en `ofs_trazos` hasta 30 min, **solo la sesión del titular lo confirma** y se borra al usarse.
 - Solo firma el titular; el estampado exige oficio `en_firma`, sello cargado y Ghostscript.
 - Al firmar se registran los destinatarios (`Destinatarios::indexar`) igual que con la e.firma.
 - Prueba sin base de datos: `php tools/prueba_firma_autografa.php oficio.pdf trazo.png sello.png salida.pdf [semilla] [--firma=x,y,w,h] [--sello=x,y,w,h] [--qr=url]`.

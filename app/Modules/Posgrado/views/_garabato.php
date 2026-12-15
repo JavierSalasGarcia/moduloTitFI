@@ -37,7 +37,7 @@ $js = static fn(string $a): string => url('assets/js/' . $a . '?v=' . (string) f
     <div id="qr" style="width:170px;height:170px;background:#fff;border:1px solid #e2e8f0;border-radius:8px"></div>
     <p class="texto-secundario" id="qr-estado" style="margin:0;max-width:340px"></p>
   </div>
-  <p class="texto-secundario" style="font-size:13px;margin:8px 0 0">Tu garabato no se guarda: se usa en esta firma y se descarta.</p>
+  <p class="texto-secundario" style="font-size:13px;margin:8px 0 0">Tu garabato se descarta al firmar, salvo que uses «Guardar este garabato» (si esa opción aparece bajo el lienzo).</p>
 </div>
 <p id="firma-error" role="alert" style="color:#b91c1c;font-weight:600;margin:10px 0 0"></p>
 <script src="<?= e(url('assets/vendor/pdfjs/pdf.min.js')) ?>"></script>

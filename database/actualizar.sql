@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-15 07:45)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-15 13:48)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (84 fuentes, en orden).
+-- a partir de las migraciones (85 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4206,4 +4206,18 @@ PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE pos_comite_miembros ADD COLUMN usuario_id INT UNSIGNED NULL AFTER profesor_id, ADD KEY idx_pos_comite_miembro_usuario (usuario_id), ADD CONSTRAINT fk_pos_comite_miembro_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE SET NULL', 'DO 0')
           FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pos_comite_miembros' AND COLUMN_NAME = 'usuario_id');
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/100_garabato_guardado.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Garabato guardado de quienes firman muchos documentos (coordinadores de carrera, Subdirector Académico, Director,
+-- coordinación de posgrado): se dibuja una vez y se reutiliza. El trazo se guarda cifrado (App\Core\Cifrado), nunca en claro.
+-- Repetible. Solo estructura.
+CREATE TABLE IF NOT EXISTS usuario_garabatos (
+  usuario_id int unsigned NOT NULL,
+  png mediumtext NOT NULL,
+  actualizado_en timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (usuario_id),
+  CONSTRAINT fk_usuario_garabato_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

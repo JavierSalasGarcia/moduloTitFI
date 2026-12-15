@@ -49,7 +49,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
     <p class="texto-suave" style="background:#fef2f2;border:1px solid #f3c1c1;border-radius:8px;padding:10px 12px">Este servidor no tiene Ghostscript, necesario para quemar la firma en el PDF.</p>
   <?php endif; ?>
   <p style="margin:0 0 10px;background:#f3f8f3;border:1px solid var(--gris-100,#dfe6e0);border-radius:8px;padding:10px 12px">
-    Tu garabato <strong>no se guarda</strong>: se usa para este oficio y se descarta. Se funde con el sello y la trama en la imagen de cada hoja; no queda como archivo aparte que se pueda copiar.
+    Tu garabato se descarta al firmar, salvo que uses «Guardar este garabato» (opción bajo el lienzo; se guarda cifrado y solo tú lo ves). Se funde con el sello y la trama en la imagen de cada hoja; no queda como archivo aparte que se pueda copiar.
   </p>
   <div style="display:grid;gap:10px;max-width:640px">
     <div>

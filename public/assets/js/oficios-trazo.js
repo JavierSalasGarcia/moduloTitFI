@@ -5,7 +5,7 @@
   function montar(canvas, opc) {
     opc = opc || {};
     var ctx = canvas.getContext('2d');
-    var trazos = [], actual = null, dibujando = false;
+    var trazos = [], actual = null, dibujando = false, guardada = null;   // guardada: imagen del garabato guardado, si se cargó
     canvas.style.touchAction = 'none';
 
     function ajustar() {
@@ -32,12 +32,16 @@
     }
     function redibujar() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (guardada) {
+        var r = canvas.getBoundingClientRect(), k = Math.min(r.width / guardada.width, r.height / guardada.height);
+        ctx.drawImage(guardada, (r.width - guardada.width * k) / 2, (r.height - guardada.height * k) / 2, guardada.width * k, guardada.height * k);
+      }
       trazos.forEach(function (t) {
         if (t.length === 1) { ctx.fillStyle = '#0a0a0a'; ctx.beginPath(); ctx.arc(t[0].x, t[0].y, 1.6, 0, 7); ctx.fill(); }
         for (var i = 1; i < t.length; i++) segmento(t[i - 1], t[i], t[i + 1]);
       });
     }
-    function cambio() { if (opc.onCambio) opc.onCambio(trazos.length === 0); }
+    function cambio() { if (opc.onCambio) opc.onCambio(trazos.length === 0 && !guardada); }
 
     canvas.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -61,13 +65,63 @@
     global.addEventListener('resize', ajustar);
     ajustar();
 
-    return {
-      limpiar: function () { trazos = []; actual = null; redibujar(); cambio(); },
-      deshacer: function () { trazos.pop(); redibujar(); cambio(); },
-      vacio: function () { return trazos.length === 0; },
+    var api = {
+      limpiar: function () { trazos = []; actual = null; guardada = null; redibujar(); cambio(); },
+      deshacer: function () { if (trazos.length) trazos.pop(); else guardada = null; redibujar(); cambio(); },
+      vacio: function () { return trazos.length === 0 && !guardada; },
       png: function () { return canvas.toDataURL('image/png'); },
-      reajustar: ajustar
+      reajustar: ajustar,
+      cargar: function (src, listo) {
+        var im = new Image();
+        im.onload = function () { trazos = []; guardada = im; redibujar(); cambio(); if (listo) listo(); };
+        im.src = src;
+      }
     };
+    if (!opc.sinGuardado) garabatoGuardado(canvas, api);
+    return api;
+  }
+
+  /* Garabato guardado (coordinadores de carrera, Subdirector, Director): solo aparece si el servidor lo permite a esta sesión
+   * (GET /firmas/mi-garabato). Carga solo el guardado; permite guardar el que se acaba de dibujar o quitarlo. */
+  function garabatoGuardado(canvas, api) {
+    var base = (document.body && document.body.getAttribute('data-base')) || '/';
+    if (base.slice(-1) !== '/') base += '/';
+    fetch(base + 'firmas/mi-garabato', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.ok) return;
+        var csrf = d.csrf, tieneGuardado = !!d.png;
+        var barra = document.createElement('div');
+        barra.className = 'trazo-guardado';
+        barra.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0;font-size:13px';
+        var msg = document.createElement('span');
+        function boton(texto, fn) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-mini'; b.textContent = texto;
+          b.addEventListener('click', fn); return b;
+        }
+        function pedir(ruta, cuerpo) {
+          var f = new URLSearchParams(); f.set('_csrf', csrf); if (cuerpo) f.set('png', cuerpo);
+          return fetch(base + 'firmas/mi-garabato' + ruta, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' }, body: f }).then(function (r) { return r.json(); });
+        }
+        var usar = boton('Usar mi garabato guardado', function () {
+          api.cargar(d.png, function () { msg.textContent = 'Se cargó tu garabato guardado.'; });
+        });
+        var guardar = boton('Guardar este garabato para próximas firmas', function () {
+          if (api.vacio()) { msg.textContent = 'Primero dibuja tu garabato.'; return; }
+          pedir('', api.png()).then(function (r) {
+            if (r.ok) { d.png = api.png(); tieneGuardado = true; usar.style.display = ''; quitar.style.display = ''; msg.textContent = 'Listo: ya no tendrás que dibujarlo otra vez.'; }
+            else msg.textContent = r.error || 'No se pudo guardar.';
+          }).catch(function () { msg.textContent = 'No se pudo guardar.'; });
+        });
+        var quitar = boton('Quitar el garabato guardado', function () {
+          pedir('/quitar').then(function () { tieneGuardado = false; d.png = null; usar.style.display = 'none'; quitar.style.display = 'none'; msg.textContent = 'Se quitó tu garabato guardado.'; });
+        });
+        usar.style.display = tieneGuardado ? '' : 'none'; quitar.style.display = tieneGuardado ? '' : 'none';
+        barra.appendChild(usar); barra.appendChild(guardar); barra.appendChild(quitar); barra.appendChild(msg);
+        canvas.insertAdjacentElement('afterend', barra);
+        if (tieneGuardado && api.vacio()) api.cargar(d.png, function () { msg.textContent = 'Se cargó tu garabato guardado; límpialo si quieres dibujar otro.'; });
+      })
+      .catch(function () { /* sin sesión o sin permiso: no se ofrece */ });
   }
   global.OficioTrazo = { montar: montar };
 })(window);
