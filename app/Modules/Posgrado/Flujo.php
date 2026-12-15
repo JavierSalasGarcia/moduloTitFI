@@ -220,7 +220,7 @@ final class Flujo
         $enLinea = ($p['modalidad'] ?? '') === 'en_linea' || (($hitos['programacion_previo']['datos']['modalidad'] ?? '') === 'en_linea');
         $reqs = [];
         $listos = $total = 0;
-        $porSubir = $devueltos = [];
+        $porSubir = $porEnviar = $devueltos = [];
         $enRevision = 0;
         $recepcion = '';
         foreach (Catalogo::requisitosPrevio() as $clave => $r) {
@@ -240,6 +240,7 @@ final class Flujo
             if (!$listo) {
                 match ($estado) {
                     'devuelto' => $devueltos[] = $clave,
+                    'borrador' => $porEnviar[] = $clave,
                     'subido' => $enRevision++,
                     default => $porSubir[] = $clave,
                 };
@@ -265,7 +266,7 @@ final class Flujo
         $hecho = isset($hitos['resultado_previo']);
         return [
             'externo' => $externo, 'hecho' => $hecho, 'enLinea' => $enLinea, 'faltanDatos' => self::faltantesDatosPrevio($t),
-            'requisitos' => $reqs, 'listos' => $listos, 'total' => $total, 'porSubir' => $porSubir, 'devueltos' => $devueltos, 'enRevision' => $enRevision,
+            'requisitos' => $reqs, 'listos' => $listos, 'total' => $total, 'porSubir' => $porSubir, 'porEnviar' => $porEnviar, 'devueltos' => $devueltos, 'enRevision' => $enRevision,
             'requisitosOk' => $requisitosOk, 'faltanPropuesta' => self::faltantesPrevio($t), 'propuestaEnviada' => $propuestaEnviada,
             'firmasOk' => $firmasOk, 'respuestasNo' => Services\Firmas::respuestasNo($firmas, 'vb_previo'), 'recepcion' => $completoRecepcion ? $recepcion : '',
             'fechaMinima' => $fechaMinima, 'programado' => $prog !== null, 'prog' => $prog ?? [],
@@ -321,6 +322,8 @@ final class Flujo
         $listos = 0;
         $total = 0;
         $porSubir = [];
+        $porEnviar = [];
+        $porTitulacion = [];
         $devueltos = [];
         $enRevision = 0;
         $fisicosPend = [];
@@ -359,7 +362,10 @@ final class Flujo
                 $listos += $listo ? 1 : 0;
                 if (!$listo) {
                     match (true) {
+                        // Las copias con sello de cotejo no las sube el egresado.
+                        ($r['sube'] ?? '') === 'titulacion' && in_array($estado, ['pendiente', 'devuelto', 'borrador'], true) => $porTitulacion[] = $clave,
                         $estado === 'devuelto' => $devueltos[] = $clave,
+                        $estado === 'borrador' => $porEnviar[] = $clave,
                         $estado === 'subido' => $enRevision++,
                         $estado === 'en_firma' => $enFirma[] = $clave,
                         $r['tipo'] === 'pdf' => $porSubir[] = $clave,
@@ -402,7 +408,7 @@ final class Flujo
 
         $ev = [
             'requisitos' => $reqs, 'listos' => $listos, 'total' => $total, 'faltanDatos' => $faltanDatos,
-            'porSubir' => $porSubir, 'devueltos' => $devueltos, 'enRevision' => $enRevision, 'fisicosPend' => $fisicosPend,
+            'porSubir' => $porSubir, 'porEnviar' => $porEnviar, 'porTitulacion' => $porTitulacion, 'devueltos' => $devueltos, 'enRevision' => $enRevision, 'fisicosPend' => $fisicosPend,
             'sinGenerar' => $sinGenerar, 'enFirma' => $enFirma, 'requisitosCompletos' => $listos === $total && !$faltanDatos,
             'faltanSinodo' => $faltanSinodo, 'externos' => $externos, 'externosAlta' => isset($hitos['externos']),
             'propuestaEnviada' => $propuestaEnviada, 'firmasM2' => $firmasM2, 'vigencias' => $vigencias, 'respuestasNo' => $respuestasNo,
@@ -456,6 +462,9 @@ final class Flujo
                     $r = $reqs[$ev['devueltos'][0]];
                     return $p('Corrige: ' . $r['nombre'], 'Apoyo a Grado te devolvió este documento con una observación. Léela, corrígelo y vuelve a subirlo.', 'tuyo', 'req-' . $r['clave'], 'Ver la observación');
                 }
+                if ($ev['porEnviar']) {
+                    return $p('Envía tus documentos a validación', self::sinEnviar($ev['porEnviar']), 'tuyo', 'checklist', 'Ir a enviar');
+                }
                 if (($reqs['voto_aprobatorio']['estado'] ?? '') === 'por_pedir') {
                     return $p('Pide tu voto aprobatorio', 'Con tus datos llenamos el formato. Pulsa el botón y tu director (y tu codirector y tutor, si tienes) recibirán por correo un enlace personal para firmarlo en línea; no hay que imprimir ni subir nada.', 'tuyo', 'req-voto_aprobatorio', 'Ir al voto aprobatorio');
                 }
@@ -466,6 +475,9 @@ final class Flujo
                     $r = $reqs[$ev['porSubir'][0]];
                     $n = count($ev['porSubir']);
                     return $p('Sube tus documentos en PDF', 'Te ' . ($n === 1 ? 'falta 1 documento' : 'faltan ' . $n . ' documentos') . '. El siguiente es «' . $r['nombre'] . '». Puedes subirlos en el orden que quieras.', 'tuyo', 'req-' . $r['clave'], 'Subir «' . $r['nombre'] . '»');
+                }
+                if ($ev['porTitulacion']) {
+                    return $p('Pasa con el responsable de titulación', 'Lleva tus originales: él sella y firma de cotejo las copias (' . implode('; ', array_map(static fn(string $c): string => $reqs[$c]['nombre'], $ev['porTitulacion'])) . ') y las sube a tu trámite.', 'tuyo', 'req-' . $ev['porTitulacion'][0], 'Ver cuáles son');
                 }
                 if (($reqs['voto_aprobatorio']['estado'] ?? '') === 'en_firma' && ($f = self::primeraPendiente($firmas, 'voto')) !== null) {
                     return $p($espera($f), 'Cada firmante del voto aprobatorio recibió por correo su enlace. Si no lo encuentra, revisa que su correo esté bien escrito o reenvíale el enlace.', 'espera', 'req-voto_aprobatorio', null, (int) $f['id']);
@@ -528,6 +540,11 @@ final class Flujo
         }
     }
 
+    private static function sinEnviar(array $claves): string
+    {
+        return (count($claves) === 1 ? 'Tienes 1 documento subido sin enviar.' : 'Tienes ' . count($claves) . ' documentos subidos sin enviar.') . ' Apoyo a Grado los ve cuando pulses «Enviar a validación»; puedes seguir subiendo los demás después.';
+    }
+
     /** Siguiente paso mientras va en el examen previo. */
     private static function pasoPrevio(array $t, array $pv, array $firmas, callable $p, callable $espera): array
     {
@@ -538,6 +555,9 @@ final class Flujo
         if ($pv['devueltos']) {
             $r = $reqs[$pv['devueltos'][0]];
             return $p('Corrige: ' . $r['nombre'], 'Apoyo a Grado te devolvió este documento con una observación. Léela, corrígelo y vuelve a subirlo.', 'tuyo', 'prev-' . $r['clave'], 'Ver la observación');
+        }
+        if ($pv['porEnviar']) {
+            return $p('Envía tus documentos a validación', self::sinEnviar($pv['porEnviar']), 'tuyo', 'checklist', 'Ir a enviar');
         }
         if (!$pv['programado']) {
             if ($pv['faltanPropuesta']) {

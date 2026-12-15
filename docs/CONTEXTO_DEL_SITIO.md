@@ -285,6 +285,12 @@ Reglas que no deben romperse:
   Subdirector Académico (este sin subir archivos ni cambiar correos). `CargaRrhh::enlazar`
   llama a `Identidad::vincularDatos`.
 
+### Documentos por enviar, checklist y cotejo (posgrado y licenciatura, migración 098, 2026-12-14)
+
+- Los PDF se suben en cualquier orden, sin esperar a capturar los datos, y quedan «Por enviar» (estado `borrador`): el personal no los ve hasta «Enviar a validación». Devolver exige motivo; el estudiante lo ve, sube la corrección y vuelve a enviar. Cada trámite muestra la lista «Documentos que te faltan» (`_checklist.php` en ambos módulos). En licenciatura el protocolo y lo que dictamina la comisión salen de inmediato, en su etapa.
+- Posgrado: «Cotejado con el original» por documento (`cotejado_por`/`cotejado_en`); el acta de nacimiento exige confirmar el código QR. Certificados y cédulas (`sube => titulacion` en `Catalogo`) no los sube el egresado: el personal de titulación los carga ya sellados en `/posgrado/copias`. El sínodo se captura como borrador antes del cotejo (se envía a firma después). Menú «Estado de mi trámite de grado» (`/posgrado/estado`). Relación de pago de sinodales EXREC001 desde la validación (ajustes `posgrado_pago_sinodal`, `posgrado_centro_costo`).
+- El papel **Apoyo a Grado** se asigna eligiendo la dependencia `apoyo_a_grado` en Ajustes → Usuarios (principal o rol adicional) o como titular en Puestos y relevos.
+
 ### Expedientes de la Subdirección y «Seguimiento» (módulo `Asuntos`, migración 081, 2026-12-09)
 
 - El expediente se abre con su QR (`/fila/sa/reg.php?SA-…`) o desde **Gestión de mi área → Seguimiento de casos** (`/asuntos`), que ven los gestores de la

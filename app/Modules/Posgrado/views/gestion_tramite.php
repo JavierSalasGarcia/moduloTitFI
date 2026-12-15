@@ -370,6 +370,10 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
       <?php if (!$ev['hecho'][2]): ?>
         <p class="texto-secundario">Se habilita al registrar la programación.</p>
       <?php else: ?>
+        <form method="get" action="<?= url('posgrado/gestion/' . (int) $t['id'] . '/pago-sinodales') ?>" target="_blank" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:10px">
+          <label>Folio interno<input type="text" name="folio" maxlength="10" inputmode="numeric" style="max-width:120px"></label>
+          <button class="btn btn-mini" type="submit">Relación de pago de sinodales (PDF)</button>
+        </form>
         <ul class="pos-lista">
           <li class="pos-doc"><span class="pos-icono <?= isset($ev['generados']['invitaciones']) ? 'pos-e-ok' : 'pos-e-pend' ?>" aria-hidden="true"></span><div><h4>Oficios de invitación (una hoja por integrante)</h4></div><div class="pos-doc-acciones"><?= $emitir('invitaciones', 'Invitaciones') ?></div></li>
           <li class="pos-doc" id="doc-acuse"><span class="pos-icono <?= isset($ev['generados']['acuse']) ? 'pos-e-ok' : 'pos-e-pend' ?>" aria-hidden="true"></span><div><h4>Acuse de recibido de oficios</h4><p class="pos-ayuda">Cuando la Coordinación firma las invitaciones y el acuse, cada integrante recibe su invitación por correo y acusa de recibido en línea.</p></div>

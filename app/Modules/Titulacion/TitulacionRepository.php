@@ -174,6 +174,16 @@ final class TitulacionRepository
         );
     }
 
+    /** Manda a validación lo que está «por enviar». Devuelve cuántos documentos salieron. */
+    public static function enviarBorradores(int $tramiteId): int
+    {
+        $n = (int) Database::valor("SELECT COUNT(*) FROM tit_documentos WHERE tramite_id = ? AND estado = 'borrador'", [$tramiteId]);
+        if ($n) {
+            Database::ejecutar("UPDATE tit_documentos SET estado = 'en_revision', creado_en = NOW() WHERE tramite_id = ? AND estado = 'borrador'", [$tramiteId]);
+        }
+        return $n;
+    }
+
     public static function registrarCotejo(int $docId, string $tipo, int $usuarioId, string $hash, ?string $ruta): void
     {
         Database::ejecutar(

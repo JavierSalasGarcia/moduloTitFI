@@ -595,6 +595,33 @@ final class Formatos
 
     // ------------------------------------------------------------------- formatos
 
+    /** EXREC001 · Relación de pago de examen: se imprime y la firman en papel los sinodales, el Director y Control Escolar. */
+    public static function pagoSinodales(array $t, array $hitos, string $folioInterno, string $elaboro): string
+    {
+        if (!isset($hitos['programacion'])) {
+            throw new RuntimeException('Registra primero la programación del examen (fecha, hora y lugar).');
+        }
+        $x = self::datos($t, $hitos);
+        $importe = max(0, (int) \ajuste('posgrado_pago_sinodal', '948'));
+        $total = '$ ' . number_format($importe * count($x['definitivo']));
+        $pdf = self::nuevo();
+        self::lugarFecha($pdf, 'Formato: EXREC001', 36.0);
+        self::tituloOficio($pdf, 'Relación de pago de examen recepcional');
+        self::parrafo($pdf, 'Examen definitivo a las ' . self::hora($x['prog']['hora']) . ' horas.', 10.5, 3.0, 'L');
+        self::tabla($pdf, [['1/ Espacio académico', 52.0], ['2/ Centro de costo', 34.0, 'C'], ['3/ Fecha', 46.0, 'C'], ['4/ Folio interno', 34.0, 'C']],
+            [['Facultad de Ingeniería', (string) \ajuste('posgrado_centro_costo', '41020403'), self::fecha($x['fecha_examen']), $folioInterno]]);
+        self::tabla($pdf, [['5/ Nombre del alumno', 66.0], ['6/ Núm. de cuenta', 30.0, 'C'], ['7/ Programa educativo', 46.0], ['8/ Proyecto', 24.0]],
+            [[$x['nombre'], $x['cuenta'], $x['siglas'] !== '' ? $x['siglas'] : $x['programa'], '']]);
+        $filas = array_map(static fn(array $m): array => [$m['nombre'], (string) $importe, '', ''], $x['definitivo']);
+        $filas[] = ['Total', $total, '', ''];
+        self::tabla($pdf, [['9/ Sinodales', 66.0], ['10/ Importe', 22.0, 'R'], ['11/ Horario de clases del día del examen', 40.0], ['12/ Firma de pago', 38.0]], $filas, 9.0, 11.0);
+        self::parrafo($pdf, $x['trabajo'] !== '' ? mb_strtoupper($x['trabajo']) : '', 10.0, 14.0, 'L');
+        self::tabla($pdf, [['13/ Elaboró', 55.0, 'C'], ['14/ Autorizó (Director)', 55.0, 'C'], ['15/ Cotejo Control Escolar', 56.0, 'C']],
+            [['', '', ''], [$elaboro, self::nombreDirector(), '']], 9.0, 14.0);
+        self::pie($pdf, (string) ($t['folio'] ?? ''));
+        return $pdf->Output('S');
+    }
+
     /** R 7 · Voto aprobatorio (lo firma en línea el director). */
     private static function voto(array $x): Hoja
     {

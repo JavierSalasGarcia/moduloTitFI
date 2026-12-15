@@ -7,7 +7,7 @@ $base = 'titulacion/licenciatura/tramite/' . (int) $t['id'];
 $total = count($flujo['etapas']);
 $hechas = count(array_filter($flujo['etapas'], static fn(array $e): bool => $e['situacion'] === 'completa'));
 $chips = [
-  'firmas' => ['rev', 'Esperando firmas'],
+  'firmas' => ['rev', 'Esperando firmas'], 'borrador' => ['pend', 'Por enviar'],
     'pendiente' => ['pend', 'Pendiente'], 'en_revision' => ['rev', 'En validación'], 'aprobado' => ['ok', 'Validado'],
     'rechazado' => ['mal', 'Con observaciones'], 'no_aplica' => ['na', 'No me aplica'],
 ];
@@ -172,6 +172,8 @@ if ($t['estado'] === 'abierto') {
     include dirname(__DIR__, 2) . '/Libros/views/_aviso_tramite.php';
 }
 ?>
+
+<?php if ($t['estado'] === 'abierto') { include __DIR__ . '/_checklist.php'; } ?>
 
 <nav aria-label="Avance por etapas">
   <ol class="tit-progreso">
@@ -339,7 +341,7 @@ if ($t['estado'] === 'abierto') {
                 </form>
               <?php endif; ?>
             <?php elseif (!empty($d['generado'])): ?>
-            <?php elseif ($sube && $etapa['propia_ok'] && $est !== 'aprobado'): ?>
+            <?php elseif ($captura && $est !== 'aprobado' && ($sube || (($d['validacion'] ?? '') !== 'comision' && $dc !== 'protocolo_firmado'))): ?>
               <form method="post" enctype="multipart/form-data" action="<?= url($base . '/documento/' . $etapa['clave'] . '/' . $dc) ?>">
                 <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
                 <input type="file" name="archivo" accept="application/pdf,.pdf" required aria-label="PDF de <?= e($d['nombre']) ?>">
@@ -351,8 +353,6 @@ if ($t['estado'] === 'abierto') {
                   <button class="btn btn-mini" type="submit">No me aplica</button>
                 </form>
               <?php endif; ?>
-            <?php elseif ($sube && !$etapa['propia_ok']): ?>
-              <p class="nota">Completa primero los datos de esta etapa para subir documentos.</p>
             <?php endif; ?>
           </div>
           <div>

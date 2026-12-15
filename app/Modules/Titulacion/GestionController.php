@@ -77,7 +77,7 @@ final class GestionController extends TitulacionBase
         $t = $this->tramite($id, true);
         $this->noEnPausa($t);
         $d = ctype_digit($docId) ? TitulacionRepository::documento((int) $docId) : null;
-        if ($d === null || (int) $d['tramite_id'] !== (int) $t['id'] || $d['origen'] !== 'alumno' || $d['estado'] === 'reemplazado') {
+        if ($d === null || (int) $d['tramite_id'] !== (int) $t['id'] || $d['origen'] !== 'alumno' || in_array($d['estado'], ['reemplazado', 'borrador'], true)) {
             $this->noEncontrado();
         }
         $estado = $this->post('decision');
@@ -372,7 +372,7 @@ final class GestionController extends TitulacionBase
             redirigir('titulacion/gestion/' . $t['id']);
         }
         $orden = array_flip(array_column(Catalogo::etapas((string) $t['modalidad'], $t['variante'] ?: null), 'clave'));
-        $docs = array_values(TitulacionRepository::documentosVigentes((int) $t['id']));
+        $docs = array_values(array_filter(TitulacionRepository::documentosVigentes((int) $t['id']), static fn(array $d): bool => $d['estado'] !== 'borrador'));
         usort($docs, static fn(array $a, array $b): int => [$orden[$a['etapa']] ?? 99, (int) $a['id']] <=> [$orden[$b['etapa']] ?? 99, (int) $b['id']]);
         $indice = "Expediente de titulación {$t['folio']}\nGenerado el " . date('d/m/Y H:i') . "\n\n";
         $n = 0;

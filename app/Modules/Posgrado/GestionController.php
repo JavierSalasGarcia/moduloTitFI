@@ -302,6 +302,26 @@ final class GestionController extends PosgradoBase
 
     // ------------------------------------------------------------------ documentos
 
+    /** Relación de pago de sinodales (EXREC001) para imprimir y recabar firmas. */
+    public function pagoSinodales(string $id): void
+    {
+        $t = $this->tramite($id, true);
+        try {
+            $bytes = Services\Formatos::pagoSinodales($t, PosgradoRepository::hitos((int) $t['id']),
+                self::linea($_GET['folio'] ?? '', 10), (string) (Auth::usuario()['nombre'] ?? ''));
+        } catch (\RuntimeException $e) {
+            flash('error', $e->getMessage());
+            redirigir($this->volver($t, 'momento-3'));
+        }
+        Audit::record('posgrado::pago', 'atendido', 'Trámite ' . (int) $t['id']);
+        $this->privado();
+        header('Content-Type: application/pdf');
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Disposition: inline; filename="Pago_sinodales_' . preg_replace('/[^A-Za-z0-9_-]+/', '_', (string) $t['folio']) . '.pdf"');
+        echo $bytes;
+        exit;
+    }
+
     public function revisar(string $id, string $docId): void
     {
         $t = $this->tramite($id, true);
@@ -313,8 +333,15 @@ final class GestionController extends PosgradoBase
         $decision = $this->post('decision');
         $comentario = trim((string) preg_replace('/\r\n?/', "\n", $this->post('comentario')));
         $volver = $this->volver($t, 'doc-' . $d['clave']);
-        if (!in_array($decision, ['validado', 'devuelto'], true)) {
-            flash('error', 'Elige validar o devolver el documento.');
+        if ($d['estado'] === 'borrador') {
+            $this->noEncontrado();
+        }
+        if (!in_array($decision, ['validado', 'devuelto', 'cotejado'], true)) {
+            flash('error', 'Elige validar, cotejar o devolver el documento.');
+            redirigir($volver);
+        }
+        if ($decision !== 'devuelto' && $d['clave'] === 'acta_nacimiento' && $this->post('qr') !== '1') {
+            flash('error', 'Confirma que el acta de nacimiento tiene código QR; si no lo tiene, devuélvela.');
             redirigir($volver);
         }
         if ($decision === 'devuelto' && mb_strlen($comentario) < 5) {
@@ -331,6 +358,15 @@ final class GestionController extends PosgradoBase
             redirigir($volver);
         }
         $nombre = self::nombreDocumento((string) $d['clave']);
+        if ($decision === 'cotejado') {
+            PosgradoRepository::cotejarDocumento((int) $d['id'], Auth::id());
+            PosgradoRepository::asignarResponsable((int) $t['id'], Auth::id());
+            PosgradoRepository::evento((int) $t['id'], Auth::id(), 'cotejo', 'Documento cotejado con su original: ' . $nombre);
+            Audit::record('posgrado::cotejar', 'correcto', 'Documento ' . (int) $d['id']);
+            $this->sincronizar((int) $t['id']);
+            flash('exito', 'Cotejo del documento registrado.');
+            redirigir($volver);
+        }
         PosgradoRepository::revisarDocumento((int) $d['id'], $decision, $comentario !== '' ? mb_substr($comentario, 0, 900) : null, Auth::id());
         PosgradoRepository::asignarResponsable((int) $t['id'], Auth::id());
         PosgradoRepository::evento((int) $t['id'], Auth::id(), $decision === 'validado' ? 'validacion' : 'observacion',
@@ -340,7 +376,9 @@ final class GestionController extends PosgradoBase
         Aviso::egresado($t, $decision === 'validado' ? 'Documento validado: ' . $nombre : 'Corrige tu documento: ' . $nombre,
             $decision === 'validado'
                 ? 'Apoyo a Grado validó «' . $nombre . '» en tu trámite de evaluación de grado ' . $t['folio'] . '.'
-                : 'Apoyo a Grado te devolvió «' . $nombre . "» con esta observación:\n\n" . $comentario . "\n\nCorrígelo y vuelve a subirlo en tu trámite " . $t['folio'] . '.',
+                : 'Apoyo a Grado te devolvió «' . $nombre . "» con esta observación:\n\n" . $comentario . "\n\n" . ((Catalogo::requisitos()[$d['clave']]['sube'] ?? '') === 'titulacion'
+                    ? 'Pasa con el responsable de titulación para que suba la copia cotejada corregida a tu trámite ' . $t['folio'] . '.'
+                    : 'Corrígelo, súbelo de nuevo en tu trámite ' . $t['folio'] . ' y pulsa «Enviar a validación».'),
             $decision === 'devuelto');
         flash('exito', $decision === 'validado' ? 'Documento validado.' : 'Documento devuelto al egresado con tu observación.');
         redirigir($volver);
@@ -392,7 +430,7 @@ final class GestionController extends PosgradoBase
             redirigir($this->volver($t, 'momento-0'));
         }
         if (!$ev['requisitosCompletos']) {
-            $faltan = array_map(static fn(string $c): string => $ev['requisitos'][$c]['nombre'], array_merge($ev['porSubir'], $ev['devueltos'], $ev['fisicosPend'], $ev['sinGenerar']));
+            $faltan = array_map(static fn(string $c): string => $ev['requisitos'][$c]['nombre'], array_merge($ev['porSubir'], $ev['porEnviar'], $ev['porTitulacion'], $ev['devueltos'], $ev['fisicosPend'], $ev['sinGenerar']));
             $porValidar = $ev['enRevision'] > 0 ? ' Hay ' . $ev['enRevision'] . ' documento(s) por validar.' : '';
             flash('error', 'Aún no se puede cotejar.' . ($ev['faltanDatos'] ? ' Faltan datos del interesado.' : '') . $porValidar . ($faltan ? ' Pendiente: ' . implode('; ', array_slice($faltan, 0, 5)) . (count($faltan) > 5 ? '…' : '') . '.' : ''));
             redirigir($volver);
@@ -426,6 +464,7 @@ final class GestionController extends PosgradoBase
             redirigir($volver);
         }
         PosgradoRepository::guardarHito((int) $t['id'], 'cotejo', ['fecha' => $fecha, 'hora' => $hora], Auth::id());
+        PosgradoRepository::cotejarValidados((int) $t['id'], Auth::id());
         PosgradoRepository::asignarResponsable((int) $t['id'], Auth::id());
         PosgradoRepository::evento((int) $t['id'], Auth::id(), 'cotejo', 'Cotejo de originales registrado.');
         Audit::record('posgrado::cotejo', 'correcto', 'Trámite ' . (int) $t['id']);

@@ -81,6 +81,8 @@ $puedeRecordar = $puedeRecordar ?? false;
     </ol>
   </nav>
 
+  <?php if ($t['estado'] === 'abierto' && !$ev['completo']) { include __DIR__ . '/_checklist.php'; } ?>
+
   <?php if ($puedeRecordar && $recordatorios): ?>
   <section class="tarjeta" id="recordatorios" aria-labelledby="rec-titulo">
     <h2 id="rec-titulo" style="font-size:16px">Quién falta y recordatorios</h2>
@@ -108,11 +110,10 @@ $puedeRecordar = $puedeRecordar ?? false;
         <p class="pos-nota"><strong>Todo esto se envía antes de solicitar el examen de grado.</strong> Si ya presentaste tu previo antes de usar Traza FI, sube aquí sus requisitos y pide a Apoyo a Grado que lo registre.</p>
 
         <h3 class="pos-sub" id="previo-requisitos">Requisitos del examen previo</h3>
-        <?php if ($pv['faltanDatos']): ?><p class="pos-nota">Antes de subirlos, completa <a href="#datos">tus datos</a> (nombre, cuenta, programa, título y los datos de tu director).</p><?php endif; ?>
         <ul class="pos-lista">
           <?php foreach ($pv['requisitos'] as $fila) {
               $prefijo = 'prev-';
-              $puedeSubir = $captura && !$cotejado && !$pv['faltanDatos'] && ($fila['clave'] !== 'reporte_previo' || $pv['programado']);
+              $puedeSubir = $captura && !$cotejado && ($fila['clave'] !== 'reporte_previo' || $pv['programado']);
               include __DIR__ . '/_doc.php';
           } ?>
           <li class="pos-doc"><span class="pos-icono <?= $pv['firmasOk'] ? 'pos-e-ok' : 'pos-e-pend' ?>" aria-hidden="true"></span><div><h4>Oficio de solicitud de evaluación previa (3) y visto bueno del sínodo (4)</h4><p class="pos-ayuda">Se firman en línea al enviar la propuesta de abajo.</p></div></li>
@@ -300,13 +301,12 @@ $puedeRecordar = $puedeRecordar ?? false;
             <ul class="pos-lista">
               <?php foreach ($filas as $fila) {
                   $prefijo = 'req-';
-                  $puedeSubir = $captura && (!$cotejado || str_starts_with((string) $fila['aplica'], 'art53')) && !$ev['faltanDatos'];
+                  $puedeSubir = $captura && (!$cotejado || str_starts_with((string) $fila['aplica'], 'art53'));
                   include __DIR__ . '/_doc.php';
               } ?>
             </ul>
           </details>
         <?php endforeach; ?>
-        <?php if ($captura && $ev['faltanDatos'] && !$cotejado): ?><p class="pos-nota">Para subir documentos, primero completa <a href="#datos">tus datos</a>.</p><?php endif; ?>
       </div>
     </div>
   </details>
@@ -318,9 +318,9 @@ $puedeRecordar = $puedeRecordar ?? false;
       <?php if (!empty($t['datos']['aplazamientos']) && !$ev['hecho'][2]): ?>
         <p class="pos-nota">Tu examen definitivo anterior quedó aplazado. Propón una nueva fecha y envíala a firma: tu director y tu sínodo firmarán otra vez en línea.</p>
       <?php endif; ?>
-      <?php if (!$ev['hecho'][1]): ?>
-        <p class="texto-secundario">Cuando Apoyo a Grado coteje tus originales y la Coordinación firme el oficio de cotejo, aquí propondrás a tu sínodo y la fecha de tu examen definitivo.</p>
-      <?php else: ?>
+        <?php if (!$ev['hecho'][1]): ?>
+          <p class="pos-nota">Puedes ir capturando tu sínodo y guardarlo como borrador. Se envía a firma cuando Apoyo a Grado coteje tus originales y la Coordinación firme el oficio de cotejo.</p>
+        <?php endif; ?>
         <?php if ($ev['hecho'][2]): ?>
           <div class="pos-ok"><strong>Examen definitivo programado:</strong> <?= e(Flujo::fechaLarga((string) ($prog['fecha'] ?? ''))) ?> a las <?= e((string) ($prog['hora'] ?? '')) ?> horas, <?= ($prog['modalidad'] ?? '') === 'virtual' ? 'modalidad virtual' : 'modalidad presencial' ?>, en <?= e((string) ($prog['lugar'] ?? '')) ?>.</div>
         <?php elseif (!$ev['propuestaEnviada']): ?>
@@ -376,8 +376,10 @@ $puedeRecordar = $puedeRecordar ?? false;
               <small class="texto-secundario" style="display:block;margin-top:6px">Si cambias nombres, fecha u hora, la solicitud y el visto bueno se regeneran y se piden de nuevo todas las firmas. Si solo corriges un correo, se envía un enlace nuevo a esa persona.</small>
             <?php else: ?>
               <button class="btn" type="submit">Guardar borrador</button>
+              <?php if ($ev['hecho'][1]): ?>
               <button class="btn btn-primario" type="submit" name="enviar" value="1">Guardar y enviar a firma</button>
               <small class="texto-secundario" style="display:block;margin-top:6px">Al enviar, tu director recibe la solicitud y cada integrante el visto bueno, con un enlace personal para firmar en línea.</small>
+              <?php endif; ?>
             <?php endif; ?>
           </div><?php endif; ?>
         </form>
@@ -404,7 +406,6 @@ $puedeRecordar = $puedeRecordar ?? false;
           <?php endforeach; ?>
         <?php endif; ?>
         </div>
-      <?php endif; ?>
     </div>
   </details>
 

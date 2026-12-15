@@ -379,21 +379,25 @@ final class TramiteController extends TitulacionBase
         }
         $volver = 'titulacion/licenciatura/tramite/' . $t['id'] . '?etapa=' . $etapaClave;
         [$flujo, $docs] = $this->evaluar($t);
-        $etapa = $this->actual($flujo, $etapaClave, (int) $t['id']);
-        $def = Catalogo::documentoDeEtapa($etapa, $docClave);
+        // Los PDF se pueden ir subiendo en cualquier orden y etapa; el protocolo, que abre revisión de la comisión, solo en la suya.
+        $esProtocolo = $etapaClave === 'protocolo' && $docClave === 'protocolo_firmado';
+        $porClave = array_column($flujo['etapas'], null, 'clave');
+        $etapa = $esProtocolo ? $this->actual($flujo, $etapaClave, (int) $t['id']) : ($porClave[$etapaClave] ?? null);
+        $def = $etapa ? Catalogo::documentoDeEtapa($etapa, $docClave) : null;
         if ($def === null || $def['origen'] !== 'alumno' || !empty($def['generado'])) {
             $this->noEncontrado();
         }
-        if (!$etapa['propia_ok']) {
-            flash('error', 'Completa primero los datos de esta etapa.');
-            redirigir($volver);
+        if (!$esProtocolo && ($def['validacion'] ?? '') === 'comision' && $etapa['situacion'] !== 'actual') {
+            $this->noEncontrado();
+        }
+        if ($this->post('volver') === 'checklist') {
+            $volver = 'titulacion/licenciatura/tramite/' . $t['id'] . '#checklist';
         }
         $actual = $docs[$etapaClave . '|' . $docClave] ?? null;
         if ($actual && $actual['estado'] === 'aprobado') {
             flash('error', 'Ese documento ya fue validado.');
             redirigir($volver);
         }
-        $esProtocolo = $etapaClave === 'protocolo' && $docClave === 'protocolo_firmado';
         if ($esProtocolo) {
             $abierta = RevisionRepository::rondaAbierta((int) $t['id']);
             if ($abierta && $abierta['estado'] !== 'recibida') {
@@ -429,7 +433,9 @@ final class TramiteController extends TitulacionBase
         // ID del proceso en la esquina inferior derecha de cada página (control y auditoría).
         Services\FolioPdf::estampar(rtrim((string) \App\Core\App::config('archivos.storage'), '/\\') . '/' . $ruta, (string) $t['folio']);
         $nombre = (string) ($_FILES['archivo']['name'] ?? 'documento.pdf');
-        $docId = TitulacionRepository::registrarDocumento((int) $t['id'], $etapaClave, $docClave, 'alumno', 'en_revision', $ruta, mb_substr($nombre, 0, 255), Auth::id());
+        // El protocolo y lo que dictamina la comisión salen de inmediato; lo demás espera a «Enviar a validación».
+        $directo = $esProtocolo || ($def['validacion'] ?? '') === 'comision';
+        $docId = TitulacionRepository::registrarDocumento((int) $t['id'], $etapaClave, $docClave, 'alumno', $directo ? 'en_revision' : 'borrador', $ruta, mb_substr($nombre, 0, 255), Auth::id());
         if ($esProtocolo) {
             try {
                 Services\RevisionProtocolo::nuevaRonda($t, $docId);
@@ -437,10 +443,30 @@ final class TramiteController extends TitulacionBase
                 error_log('Titulación: no se pudo abrir la revisión del protocolo: ' . $e->getMessage());
             }
         }
-        TitulacionRepository::evento((int) $t['id'], Auth::id(), 'documento', 'Documento enviado a validación: ' . $def['nombre']);
+        TitulacionRepository::evento((int) $t['id'], Auth::id(), 'documento', ($directo ? 'Documento enviado a validación: ' : 'Documento subido (por enviar): ') . $def['nombre']);
         Audit::record('titulacion::subir', 'correcto', 'Trámite ' . $t['id'] . ' · ' . $docClave);
         $this->sincronizar((int) $t['id']);
-        flash('exito', 'Documento recibido. Personal de Titulación lo validará.');
+        flash('exito', $directo ? 'Documento recibido. Lo revisará la comisión.' : 'Guardamos «' . $def['nombre'] . '». Cuando quieras, pulsa «Enviar a validación» para que lo revise Titulación.');
+        redirigir($volver);
+    }
+
+    /** Manda a Titulación todo lo que está «por enviar». */
+    public function enviar(string $id): void
+    {
+        $t = $this->tramite($id);
+        if (!TitulacionAccess::puedeCapturar($t)) {
+            $this->prohibido('Envío de trámite ajeno o cerrado');
+        }
+        $volver = 'titulacion/licenciatura/tramite/' . $t['id'] . '#checklist';
+        $n = TitulacionRepository::enviarBorradores((int) $t['id']);
+        if (!$n) {
+            flash('error', 'No hay documentos por enviar.');
+            redirigir($volver);
+        }
+        TitulacionRepository::evento((int) $t['id'], Auth::id(), 'documento', 'Enviado a validación: ' . $n . ' documento(s).');
+        Audit::record('titulacion::enviar', 'correcto', 'Trámite ' . $t['id'] . ' · ' . $n);
+        $this->sincronizar((int) $t['id']);
+        flash('exito', $n === 1 ? 'Enviado a validación.' : 'Enviados ' . $n . ' documentos a validación.');
         redirigir($volver);
     }
 
@@ -809,7 +835,8 @@ final class TramiteController extends TitulacionBase
     {
         $t = $this->tramite($id);
         $d = ctype_digit($docId) ? TitulacionRepository::documento((int) $docId) : null;
-        if ($d === null || (int) $d['tramite_id'] !== (int) $t['id'] || empty($d['ruta']) || Services\DobleCiego::constanciaReservada($t, (int) $d['id'])) {
+        if ($d === null || (int) $d['tramite_id'] !== (int) $t['id'] || empty($d['ruta']) || Services\DobleCiego::constanciaReservada($t, (int) $d['id'])
+            || ($d['estado'] === 'borrador' && !TitulacionAccess::puedeCapturar($t))) {
             $this->noEncontrado();
         }
         Audit::record('titulacion::archivo', 'atendido', 'Documento ' . (int) $d['id']);

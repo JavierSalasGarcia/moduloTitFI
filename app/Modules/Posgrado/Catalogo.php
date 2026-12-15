@@ -160,12 +160,12 @@ final class Catalogo
         $c = self::COSTOS;
         $originales = 'Al cotejo lleva el original y 2 copias.';
         return [
-            'acta_nacimiento' => ['n' => '1', 'grupo' => 'identidad', 'nombre' => 'Acta de nacimiento', 'ayuda' => 'Con fecha de expedición no mayor a 6 meses. Al cotejo lleva 2 copias.', 'aplica' => 'todos', 'tipo' => 'pdf'],
+            'acta_nacimiento' => ['n' => '1', 'grupo' => 'identidad', 'nombre' => 'Acta de nacimiento', 'ayuda' => 'Debe tener código QR y fecha de expedición no mayor a 6 meses. Al cotejo lleva 2 copias.', 'aplica' => 'todos', 'tipo' => 'pdf'],
             'certificado_parcial' => ['n' => '2', 'grupo' => 'identidad', 'nombre' => 'Certificado parcial del posgrado', 'ayuda' => $originales, 'aplica' => 'todos', 'tipo' => 'pdf'],
-            'certificado_licenciatura' => ['n' => '3', 'grupo' => 'identidad', 'nombre' => 'Certificado total de licenciatura', 'ayuda' => $originales, 'aplica' => 'todos', 'tipo' => 'pdf'],
-            'certificado_maestria' => ['n' => '4', 'grupo' => 'identidad', 'nombre' => 'Certificado total de maestría', 'ayuda' => $originales, 'aplica' => 'doctorado', 'tipo' => 'pdf'],
-            'cedula_licenciatura' => ['n' => '5', 'grupo' => 'identidad', 'nombre' => 'Cédula profesional de licenciatura', 'ayuda' => $originales, 'aplica' => 'todos', 'tipo' => 'pdf'],
-            'cedula_maestria' => ['n' => '6', 'grupo' => 'identidad', 'nombre' => 'Cédula profesional de maestría', 'ayuda' => $originales, 'aplica' => 'doctorado', 'tipo' => 'pdf'],
+            'certificado_licenciatura' => ['n' => '3', 'grupo' => 'identidad', 'nombre' => 'Certificado total de licenciatura', 'ayuda' => 'Pasa antes con el responsable de titulación con tu original: él sella y firma de cotejo la copia y la sube aquí. Al cotejo de grado lleva el original y 2 copias.', 'aplica' => 'todos', 'tipo' => 'pdf', 'sube' => 'titulacion'],
+            'certificado_maestria' => ['n' => '4', 'grupo' => 'identidad', 'nombre' => 'Certificado total de maestría', 'ayuda' => 'Pasa antes con el responsable de titulación con tu original: él sella y firma de cotejo la copia y la sube aquí. Al cotejo de grado lleva el original y 2 copias.', 'aplica' => 'doctorado', 'tipo' => 'pdf', 'sube' => 'titulacion'],
+            'cedula_licenciatura' => ['n' => '5', 'grupo' => 'identidad', 'nombre' => 'Cédula profesional de licenciatura', 'ayuda' => 'Pasa antes con el responsable de titulación con tu original: él sella y firma de cotejo la copia y la sube aquí. Al cotejo de grado lleva el original y 2 copias.', 'aplica' => 'todos', 'tipo' => 'pdf', 'sube' => 'titulacion'],
+            'cedula_maestria' => ['n' => '6', 'grupo' => 'identidad', 'nombre' => 'Cédula profesional de maestría', 'ayuda' => 'Pasa antes con el responsable de titulación con tu original: él sella y firma de cotejo la copia y la sube aquí. Al cotejo de grado lleva el original y 2 copias.', 'aplica' => 'doctorado', 'tipo' => 'pdf', 'sube' => 'titulacion'],
             'curp' => ['n' => '22', 'grupo' => 'identidad', 'nombre' => 'CURP', 'ayuda' => 'Impresión actual con la leyenda «Verificada por el Registro Civil».', 'aplica' => 'todos', 'tipo' => 'pdf'],
 
             'pago_examen' => ['n' => '9', 'grupo' => 'pagos', 'nombre' => 'Pago de derechos de examen recepcional', 'ayuda' => 'Recibo de ' . $c['examen'] . '. La referencia se pide en Control Escolar de la F.I. ' . $originales, 'aplica' => 'todos', 'tipo' => 'pdf', 'nota' => 'Los pagos solo valen para presentar el examen en el mismo año en que se expiden y pagan.'],
@@ -285,6 +285,7 @@ final class Catalogo
     {
         return match ($estado) {
             'subido' => ['pos-e-rev', 'reloj', 'En revisión'],
+            'borrador' => ['pos-e-pend', '', 'Por enviar'],
             'validado' => ['pos-e-ok', 'ok', 'Validado'],
             'recibido' => ['pos-e-ok', 'ok', 'Recibido'],
             'listo' => ['pos-e-ok', 'ok', 'Listo'],

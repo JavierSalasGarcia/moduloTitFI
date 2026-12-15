@@ -62,7 +62,9 @@ include __DIR__ . '/_aviso_coasesoria.php'; ?>
       </details>
     <?php endif; ?>
 
-    <?php if ($e['situacion'] !== 'bloqueada'): foreach ($e['docs_estado'] as $dc => $info): $d = $info['def']; $fila = $info['fila']; $est = $info['estado']; [$cl, $et] = $chips[$est] ?? ['pend', $est]; ?>
+    <?php // En una etapa aún no alcanzada se muestra lo que el pasante ya envió por adelantado.
+    $verDocs = $e['situacion'] !== 'bloqueada' ? $e['docs_estado'] : array_filter($e['docs_estado'], static fn(array $x): bool => $x['fila'] !== null && $x['estado'] !== 'borrador');
+    if ($verDocs): foreach ($verDocs as $dc => $info): $d = $info['def']; $fila = $info['fila']; $est = $info['estado']; if ($est === 'borrador') { $est = 'pendiente'; $fila = null; } [$cl, $et] = $chips[$est] ?? ['pend', $est]; ?>
       <div class="tit-doc" id="doc-<?= $fila ? (int) $fila['id'] : e($dc) ?>">
         <div>
           <h4><?= e($d['nombre']) ?><?= !empty($d['fisico']) || !empty($d['cotejo']) ? ' *' : '' ?> <span class="tit-chip <?= $cl ?>"><?= e($et) ?></span><?= !empty($d['cotejo']) ? ' <span class="tit-chip na">Cotejo de original</span>' : '' ?></h4>

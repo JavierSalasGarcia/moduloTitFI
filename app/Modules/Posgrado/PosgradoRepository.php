@@ -210,10 +210,11 @@ final class PosgradoRepository
     {
         $mapa = [];
         foreach (Database::todas(
-            "SELECT d.*, u.nombre AS subido_nombre, r.nombre AS revisor_nombre
+            "SELECT d.*, u.nombre AS subido_nombre, r.nombre AS revisor_nombre, c.nombre AS cotejo_nombre
              FROM pos_documentos d
              JOIN usuarios u ON u.id = d.subido_por
              LEFT JOIN usuarios r ON r.id = d.revisado_por
+             LEFT JOIN usuarios c ON c.id = d.cotejado_por
              WHERE d.tramite_id = ? AND d.estado <> 'reemplazado'
              ORDER BY d.id",
             [$tramiteId]
@@ -254,6 +255,37 @@ final class PosgradoRepository
             'UPDATE pos_documentos SET estado = ?, comentario = ?, revisado_por = ?, revisado_en = NOW() WHERE id = ?',
             [$estado, $comentario, $revisorId, $id]
         );
+    }
+
+    /** Manda a validación lo que está «por enviar». @return string[] claves enviadas */
+    public static function enviarBorradores(int $tramiteId): array
+    {
+        $claves = array_column(Database::todas("SELECT clave FROM pos_documentos WHERE tramite_id = ? AND estado = 'borrador'", [$tramiteId]), 'clave');
+        if ($claves) {
+            Database::ejecutar("UPDATE pos_documentos SET estado = 'subido' WHERE tramite_id = ? AND estado = 'borrador'", [$tramiteId]);
+        }
+        return $claves;
+    }
+
+    /** Registra quién comparó el documento con su original (y lo da por validado si aún no lo estaba). */
+    public static function cotejarDocumento(int $id, int $usuarioId): void
+    {
+        Database::ejecutar(
+            "UPDATE pos_documentos SET cotejado_por = ?, cotejado_en = NOW(), revisado_por = IF(estado = 'validado', revisado_por, ?), revisado_en = IF(estado = 'validado', revisado_en, NOW()), estado = 'validado', comentario = NULL WHERE id = ?",
+            [$usuarioId, $usuarioId, $id]
+        );
+    }
+
+    /** Con el cotejo de originales, lo validado que no se marcó uno por uno queda cotejado por quien lo registra. */
+    public static function cotejarValidados(int $tramiteId, int $usuarioId): void
+    {
+        Database::ejecutar("UPDATE pos_documentos SET cotejado_por = ?, cotejado_en = NOW() WHERE tramite_id = ? AND estado = 'validado' AND tipo = 'pdf' AND cotejado_en IS NULL", [$usuarioId, $tramiteId]);
+    }
+
+    /** Copias con sello y firma de cotejo que sube el personal de Titulación: entran ya cotejadas. */
+    public static function marcarCopiaCotejada(int $id, int $usuarioId): void
+    {
+        Database::ejecutar('UPDATE pos_documentos SET cotejado_por = ?, cotejado_en = NOW() WHERE id = ?', [$usuarioId, $id]);
     }
 
     // --------------------------------------------------------------------- hitos

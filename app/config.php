@@ -71,6 +71,8 @@ $config = [
         // Personal de Apoyo a Grado que valida trámites de evaluación de grado: cuentas de estas dependencias
         // (roles titular, operativo o coordinador) y los correos listados como gestores.
         'departamentos' => ['coordinacion_de_estudios_avanzados', 'titular_de_la_coordinacion_de_investigacion_y_estudios_avanzados'],
+        // Dependencia con la que se asigna el papel «Apoyo a Grado» (Ajustes → Usuarios, o Puestos y relevos).
+        'apoyo' => ['apoyo_a_grado'],
         'gestores' => ['jsalasg@uaemex.mx'],
     ],
     'asuntos' => [

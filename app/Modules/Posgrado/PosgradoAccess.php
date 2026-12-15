@@ -120,6 +120,18 @@ final class PosgradoAccess
             || (self::puedeFirmarDireccion() && (Services\Firmas::pendientesCoordinacion('direccion_fi') || Services\Firmas::firmadasCoordinacion(1, 'direccion_fi')));
     }
 
+    /** Condición de menú de «Estado de mi trámite de grado». */
+    public static function tieneTramite(): bool
+    {
+        return Auth::usuario() !== null && self::publicado() && PosgradoRepository::delAlumno(Auth::id()) !== [];
+    }
+
+    /** El responsable de titulación sube las copias con sello y firma de cotejo. */
+    public static function menuCopias(): bool
+    {
+        return Auth::usuario() !== null && self::publicado() && \App\Modules\Titulacion\TitulacionAccess::esPersonal();
+    }
+
     /** Condición de menú de la bandeja del personal. */
     public static function menuGestion(): bool
     {
@@ -163,7 +175,12 @@ final class PosgradoAccess
             return true;
         }
         $deptos = (array) App::config('posgrado.departamentos', []);
-        if (in_array(Auth::id(), array_column(\App\Core\Puestos::cuentasDe($deptos), 'id'), true)) {
+        // Papel «Apoyo a Grado»: cualquier rol adscrito a esa dependencia (no da firma ni otros permisos).
+        $apoyo = (array) App::config('posgrado.apoyo', []);
+        if (in_array((string) ($u['depto_clave'] ?? ''), $apoyo, true) || array_intersect(array_column($u['roles_extra'] ?? [], 'depto_clave'), $apoyo)) {
+            return true;
+        }
+        if (in_array(Auth::id(), array_column(\App\Core\Puestos::cuentasDe(array_merge($deptos, $apoyo)), 'id'), true)) {
             return true;
         }
         if (in_array((string) ($u['rol'] ?? ''), ['titular', 'operativo', 'coordinador'], true) && in_array((string) ($u['depto_clave'] ?? ''), $deptos, true)) {

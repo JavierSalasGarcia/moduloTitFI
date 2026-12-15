@@ -103,7 +103,7 @@ final class Flujo
             $clave = $e['clave'];
             $e['captura_ok'] = self::capturaCompleta($e, $tramite['datos']);
             $e['docs_estado'] = [];
-            $porValidar = $rechazados = $faltan = $porCotejar = $porFirmar = $porFirmasExt = 0;
+            $porValidar = $rechazados = $faltan = $porCotejar = $porFirmar = $porFirmasExt = $porEnviar = 0;
             $vencido = self::protocoloVencido($hitos);
             foreach ($e['documentos'] ?? [] as $d) {
                 if (($d['solo_si'] ?? '') === 'protocolo_vencido' && !$vencido) {
@@ -130,6 +130,8 @@ final class Flujo
                     $porCotejar++;
                 } elseif ($estado === 'en_revision') {
                     $porValidar++;
+                } elseif ($estado === 'borrador') {
+                    $porEnviar++;
                 } elseif ($estado === 'rechazado') {
                     $rechazados++;
                 } elseif (!$ok) {
@@ -138,6 +140,7 @@ final class Flujo
                 $e['docs_estado'][$d['clave']] = ['def' => $d, 'fila' => $fila, 'estado' => $estado, 'ok' => $ok];
             }
             $e['por_validar'] = $porValidar;
+            $e['por_enviar'] = $porEnviar;
             $e['por_cotejar'] = $porCotejar;
             $e['por_firmar'] = $porFirmar;
             $e['por_firmas_ext'] = $porFirmasExt;
@@ -196,6 +199,9 @@ final class Flujo
             return $e['tipo'] === 'confirmacion'
                 ? ['turno' => 'alumno', 'texto' => 'Confirma cuando tu trabajo esté listo.']
                 : ['turno' => 'alumno', 'texto' => 'Completa los datos de esta etapa.'];
+        }
+        if ($e['rechazados'] === 0 && !empty($e['por_enviar'])) {
+            return ['turno' => 'alumno', 'texto' => 'Tienes documentos subidos sin enviar: pulsa «Enviar a validación» para que Titulación los revise.'];
         }
         if ($e['rechazados'] > 0) {
             return $e['clave'] === 'protocolo'

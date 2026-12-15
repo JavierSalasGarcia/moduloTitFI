@@ -40,6 +40,26 @@ final class TramiteController extends PosgradoBase
         ]);
     }
 
+    /** Ruta por etapas del trámite propio más reciente, como «Estado de mi trámite» de licenciatura. */
+    public function estado(): void
+    {
+        $this->privado();
+        $t = null;
+        foreach (PosgradoRepository::delAlumno(Auth::id()) as $m) {
+            if ($t === null || $m['estado'] === 'abierto') {
+                $t = PosgradoRepository::obtener((int) $m['id']);
+                if ($m['estado'] === 'abierto') {
+                    break;
+                }
+            }
+        }
+        if ($t === null) {
+            redirigir('posgrado');
+        }
+        [$ev] = $this->evaluar($t);
+        $this->vista('estado', ['titulo' => 'Estado de mi trámite de grado', 't' => $t, 'ev' => $ev]);
+    }
+
     public function iniciar(): void
     {
         if (!PosgradoAccess::puedeIniciar()) {
@@ -320,12 +340,11 @@ final class TramiteController extends PosgradoBase
         }
         $volver = 'posgrado/tramite/' . (int) $t['id'] . '#sinodo';
         [$ev] = $this->evaluar($t);
-        if (!$ev['hecho'][0]) {
-            flash('error', 'No puedes solicitar el examen de grado todavía: primero envía los requisitos del examen previo, preséntalo y espera a que Apoyo a Grado lo registre.');
-            redirigir('posgrado/tramite/' . (int) $t['id'] . '#momento-0');
-        }
-        if (!$ev['hecho'][1]) {
-            flash('error', 'Primero termina tus requisitos: el sínodo se propone después del cotejo de originales y de que la Coordinación firme el oficio de cotejo.');
+        // Antes del cotejo la propuesta se puede ir capturando como borrador, pero no enviarse a firma.
+        if (!empty($_POST['enviar']) && !$ev['hecho'][1]) {
+            flash('error', !$ev['hecho'][0]
+                ? 'No puedes solicitar el examen de grado todavía: primero envía los requisitos del examen previo, preséntalo y espera a que Apoyo a Grado lo registre.'
+                : 'Primero termina tus requisitos: la propuesta se envía a firma después del cotejo de originales y de que la Coordinación firme el oficio de cotejo.');
             redirigir($volver);
         }
         if ($ev['hecho'][2]) {
@@ -642,7 +661,8 @@ final class TramiteController extends PosgradoBase
         // Mientras va en el previo, sus requisitos se suben desde «Examen previo» (los tres compartidos cuentan después).
         $dePrevio = !$ev['hecho'][0] && isset($ev['previo']['requisitos'][$clave]);
         $req = $dePrevio ? $ev['previo']['requisitos'][$clave] : ($ev['requisitos'][$clave] ?? null);
-        if ($req === null || $req['tipo'] !== 'pdf') {
+        // Las copias con sello de cotejo las sube el responsable de titulación (CopiasController).
+        if ($req === null || $req['tipo'] !== 'pdf' || ($req['sube'] ?? '') === 'titulacion') {
             $this->noEncontrado();
         }
         $volver = 'posgrado/tramite/' . (int) $t['id'] . '#' . ($dePrevio ? 'prev-' : 'req-') . $clave;
@@ -650,10 +670,6 @@ final class TramiteController extends PosgradoBase
         if (($ev['hecho'][1] || isset($ev['hitos']['cotejo'])) && !str_starts_with((string) $req['aplica'], 'art53')) {
             flash('error', 'Tus requisitos ya se cotejaron; ya no se pueden reemplazar.');
             redirigir($volver);
-        }
-        if ($dePrevio ? $ev['previo']['faltanDatos'] : $ev['faltanDatos']) {
-            flash('error', 'Antes de subir documentos, completa tus datos.');
-            redirigir('posgrado/tramite/' . (int) $t['id'] . '#datos');
         }
         if ($req['estado'] === 'validado') {
             flash('error', 'Ese documento ya fue validado.');
@@ -682,11 +698,33 @@ final class TramiteController extends PosgradoBase
         $absoluta = rtrim((string) App::config('archivos.storage'), '/\\') . '/' . $ruta;
         $huella = is_file($absoluta) ? (string) hash_file('sha256', $absoluta) : null;
         $nombre = mb_substr((string) ($_FILES['archivo']['name'] ?? 'documento.pdf'), 0, 255);
-        PosgradoRepository::registrarDocumento((int) $t['id'], $clave, 'pdf', 'subido', $ruta, $nombre, $huella, Auth::id());
-        PosgradoRepository::evento((int) $t['id'], Auth::id(), 'documento', 'Documento enviado a validación: ' . $req['nombre']);
+        PosgradoRepository::registrarDocumento((int) $t['id'], $clave, 'pdf', 'borrador', $ruta, $nombre, $huella, Auth::id());
+        PosgradoRepository::evento((int) $t['id'], Auth::id(), 'documento', 'Documento subido (por enviar): ' . $req['nombre']);
         Audit::record('posgrado::subir', 'correcto', 'Trámite ' . (int) $t['id'] . ' · ' . $clave);
         $this->sincronizar((int) $t['id']);
-        flash('exito', 'Recibimos «' . $req['nombre'] . '». Apoyo a Grado lo revisará.');
+        flash('exito', 'Guardamos «' . $req['nombre'] . '». Cuando quieras, pulsa «Enviar a validación» para que lo revise Apoyo a Grado.');
+        redirigir($volver);
+    }
+
+    /** Manda a Apoyo a Grado todo lo que está «por enviar». */
+    public function enviar(string $id): void
+    {
+        $t = $this->tramite($id);
+        if (!PosgradoAccess::puedeCapturar($t)) {
+            $this->prohibido('Envío de trámite ajeno o cerrado');
+        }
+        $volver = 'posgrado/tramite/' . (int) $t['id'] . '#checklist';
+        $claves = PosgradoRepository::enviarBorradores((int) $t['id']);
+        if (!$claves) {
+            flash('error', 'No hay documentos por enviar.');
+            redirigir($volver);
+        }
+        $nombres = implode('; ', array_map([Catalogo::class, 'nombreDocumento'], $claves));
+        PosgradoRepository::evento((int) $t['id'], Auth::id(), 'documento', 'Enviado a validación: ' . $nombres);
+        Audit::record('posgrado::enviar', 'correcto', 'Trámite ' . (int) $t['id'] . ' · ' . count($claves));
+        $t = $this->sincronizar((int) $t['id']);
+        Aviso::apoyo($t, 'Documentos por validar · ' . $t['folio'], (count($claves) === 1 ? 'Hay 1 documento' : 'Hay ' . count($claves) . ' documentos') . ' por validar: ' . $nombres . '.');
+        flash('exito', count($claves) === 1 ? 'Enviado a validación.' : 'Enviados ' . count($claves) . ' documentos a validación.');
         redirigir($volver);
     }
 
@@ -747,6 +785,10 @@ final class TramiteController extends PosgradoBase
             $this->noEncontrado();
         }
         $t = $this->tramite((string) $d['tramite_id']);
+        // Lo que aún no se envía a validación solo lo abren el egresado y su dirección.
+        if ($d['estado'] === 'borrador' && !PosgradoAccess::esDueno($t) && PosgradoAccess::rolDireccion($t) === null) {
+            $this->noEncontrado();
+        }
         Audit::record('posgrado::documento', 'atendido', 'Documento ' . (int) $d['id']);
         $this->enviarArchivo((string) $d['ruta'], $t['folio'] . '_' . $d['clave'] . '.pdf', true);
     }

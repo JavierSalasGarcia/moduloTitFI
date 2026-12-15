@@ -23,9 +23,13 @@ $csrfDoc = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . 
     <p class="pos-ayuda"><?= e($fila['ayuda']) ?></p>
     <?php if ($fila['clave'] === 'donacion_libro'): ?><p class="pos-ayuda"><a href="<?= url('titulacion/libros') ?>">Ver los libros que puedes donar</a></p><?php endif; ?>
     <?php if (!empty($fila['nota'])): ?><p class="pos-legal"><?= e($fila['nota']) ?></p><?php endif; ?>
+    <?php if ($doc && !empty($doc['ruta'])): ?><p class="pos-legal">Subido por <?= e((string) ($doc['subido_nombre'] ?? '')) ?> · <?= e(fecha_corta((string) $doc['creado_en'])) ?><?= !empty($doc['cotejado_en']) ? ' · cotejado por ' . e((string) $doc['cotejo_nombre']) . ' el ' . e(fecha_corta((string) $doc['cotejado_en'])) : '' ?></p><?php endif; ?>
   </div>
   <?php if ($fila['estado'] === 'devuelto' && !empty($doc['comentario'])): ?>
     <div class="pos-obs" role="note"><strong>Observación de Apoyo a Grado:</strong> <?= e((string) $doc['comentario']) ?></div>
+  <?php endif; ?>
+  <?php if ($fila['estado'] === 'devuelto' && $tipo === 'pdf' && ($fila['sube'] ?? '') !== 'titulacion'): ?>
+    <p class="pos-legal" style="grid-column:2">Sube el PDF corregido y vuelve a pulsar «Enviar a validación».</p>
   <?php endif; ?>
   <?php if ($tipo === 'firma' && $docFirmas && $fila['estado'] !== 'listo'): ?>
     <div style="grid-column:2"><?php $gestiona = $editable; $volver = $prefijo . $fila['clave']; $fechaExamen = ''; include __DIR__ . '/_firmantes.php'; ?></div>
@@ -65,7 +69,9 @@ $csrfDoc = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . 
     <?php if ($doc && !empty($doc['ruta'])): ?>
       <a class="btn btn-mini" href="<?= url('posgrado/documento/' . (int) $doc['id']) ?>" target="_blank" rel="noopener">Ver lo que subí</a>
     <?php endif; ?>
-    <?php if ($tipo === 'pdf' && $puedeSubir && $fila['estado'] !== 'validado'): $plegar = $fila['estado'] === 'subido'; ?>
+    <?php if (($fila['sube'] ?? '') === 'titulacion'): ?>
+      <?php if ($fila['estado'] !== 'validado'): ?><span class="texto-secundario">Lleva tu original al responsable de titulación: él la sube.</span><?php endif; ?>
+    <?php elseif ($tipo === 'pdf' && $puedeSubir && $fila['estado'] !== 'validado'): $plegar = in_array($fila['estado'], ['subido', 'borrador'], true); ?>
       <?php if ($plegar): ?><details class="pos-reemplazar"><summary>Reemplazar el PDF</summary><?php endif; ?>
       <form method="post" enctype="multipart/form-data" action="<?= url('posgrado/tramite/' . (int) $t['id'] . '/documento/' . $fila['clave']) ?>">
         <?= $csrfDoc ?>

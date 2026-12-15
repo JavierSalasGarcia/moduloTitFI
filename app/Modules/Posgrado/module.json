@@ -34,6 +34,7 @@
       "seccion": "TITULACIÓN",
       "titulo": "Posgrado: obtener mi grado",
       "ruta": "posgrado",
+      "grupo": "Mi trámite",
       "roles": [
         "admin",
         "titular",
@@ -58,8 +59,19 @@
     },
     {
       "seccion": "TITULACIÓN",
+      "titulo": "Estado de mi trámite de grado",
+      "ruta": "posgrado/estado",
+      "grupo": "Mi trámite",
+      "roles": ["admin", "alumno"],
+      "orden": 22,
+      "condicion": "App\\Modules\\Posgrado\\PosgradoAccess::tieneTramite",
+      "descripcion": "Por etapas: en qué va tu trámite de grado y qué sigue."
+    },
+    {
+      "seccion": "TITULACIÓN",
       "titulo": "Posgrado: validar trámites",
       "ruta": "posgrado/gestion",
+      "grupo": "Gestión del departamento",
       "roles": [
         "admin",
         "titular",
@@ -72,9 +84,20 @@
       "orden": 24,
       "condicion": "App\\Modules\\Posgrado\\PosgradoAccess::menuGestion",
       "descripcion": "Valida documentos, coteja originales y programa exámenes de grado."
+    },
+    {
+      "seccion": "TITULACIÓN",
+      "titulo": "Posgrado: copias cotejadas",
+      "ruta": "posgrado/copias",
+      "grupo": "Gestión del departamento",
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
+      "orden": 25,
+      "condicion": "App\\Modules\\Posgrado\\PosgradoAccess::menuCopias",
+      "descripcion": "Sube las copias con sello y firma de cotejo de certificados y cédulas de egresados de posgrado."
     }
   ],
   "rutas": {
+    "GET /posgrado/estado": ["App\\Modules\\Posgrado\\TramiteController", "estado"],
     "GET /posgrado": [
       "App\\Modules\\Posgrado\\TramiteController",
       "inicio"
@@ -152,6 +175,10 @@
       "App\\Modules\\Posgrado\\TramiteController",
       "correo"
     ],
+    "POST /posgrado/tramite/{id}/enviar": ["App\\Modules\\Posgrado\\TramiteController", "enviar"],
+    "GET /posgrado/copias": ["App\\Modules\\Posgrado\\CopiasController", "index"],
+    "POST /posgrado/copias/{id}/{clave}": ["App\\Modules\\Posgrado\\CopiasController", "subir"],
+    "GET /posgrado/copias/documento/{id}": ["App\\Modules\\Posgrado\\CopiasController", "documento"],
     "POST /posgrado/tramite/{id}/documento/{clave}": [
       "App\\Modules\\Posgrado\\TramiteController",
       "subir"
@@ -172,6 +199,7 @@
       "App\\Modules\\Posgrado\\TramiteController",
       "generado"
     ],
+    "GET /posgrado/gestion/{id}/pago-sinodales": ["App\\Modules\\Posgrado\\GestionController", "pagoSinodales"],
     "GET /posgrado/seguimiento": ["App\\Modules\\Posgrado\\GestionController", "seguimiento"],
     "GET /posgrado/gestion": [
       "App\\Modules\\Posgrado\\GestionController",

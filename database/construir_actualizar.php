@@ -84,6 +84,7 @@ $fuentes = [
     'migrations/095_coasesoria_consejos_firma_area.sql',
     'migrations/096_posgrado_firma_direccion.sql',
     'migrations/097_posgrado_firma_codirector.sql',
+    'migrations/098_validacion_cotejo_apoyo_grado.sql',
 ];
 
 /** Sentencias de las fuentes que no son repetibles por sí mismas: se ejecutan solo si hace falta. */

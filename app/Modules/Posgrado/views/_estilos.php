@@ -16,7 +16,7 @@
 .pos-paso .btn{min-height:44px;padding:10px 20px;font-size:15px}
 
 /* Indicador de los cuatro momentos */
-.pos-momentos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;counter-reset:mom}
+.pos-momentos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;counter-reset:mom}
 .pos-momentos li{position:relative;text-align:center;font-size:12px;line-height:1.3;color:var(--gris-600);padding-top:36px}
 .pos-momentos li::before{content:'';position:absolute;top:14px;left:-50%;width:100%;height:3px;background:var(--gris-100);z-index:0}
 .pos-momentos li:first-child::before{display:none}

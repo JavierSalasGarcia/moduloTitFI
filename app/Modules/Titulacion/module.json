@@ -385,6 +385,7 @@
       "App\\Modules\\Titulacion\\TramiteController",
       "art5"
     ],
+    "POST /titulacion/licenciatura/tramite/{id}/enviar": ["App\\Modules\\Titulacion\\TramiteController", "enviar"],
     "POST /titulacion/licenciatura/tramite/{id}/documento/{etapa}/{doc}": [
       "App\\Modules\\Titulacion\\TramiteController",
       "subir"
