@@ -47,7 +47,8 @@ final class CopiasController extends PosgradoBase
             $this->soloTitulacion();
         }
         $t = ctype_digit($id) && strlen($id) < 19 ? PosgradoRepository::obtener((int) $id) : null;
-        if ($t === null || $t['estado'] !== 'abierto') {
+        // Quien egresa no sube su propia copia sellada, aunque además sea personal.
+        if ($t === null || $t['estado'] !== 'abierto' || PosgradoAccess::esDueno($t)) {
             $this->noEncontrado();
         }
         [$ev] = $this->evaluar($t);

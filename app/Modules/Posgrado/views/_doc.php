@@ -23,7 +23,7 @@ $csrfDoc = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . 
     <p class="pos-ayuda"><?= e($fila['ayuda']) ?></p>
     <?php if ($fila['clave'] === 'donacion_libro'): ?><p class="pos-ayuda"><a href="<?= url('titulacion/libros') ?>">Ver los libros que puedes donar</a></p><?php endif; ?>
     <?php if (!empty($fila['nota'])): ?><p class="pos-legal"><?= e($fila['nota']) ?></p><?php endif; ?>
-    <?php if ($doc && !empty($doc['ruta'])): ?><p class="pos-legal">Subido por <?= e((string) ($doc['subido_nombre'] ?? '')) ?> · <?= e(fecha_corta((string) $doc['creado_en'])) ?><?= !empty($doc['cotejado_en']) ? ' · cotejado por ' . e((string) $doc['cotejo_nombre']) . ' el ' . e(fecha_corta((string) $doc['cotejado_en'])) : '' ?></p><?php endif; ?>
+    <?php if ($doc && !empty($doc['ruta'])): ?><p class="pos-legal"><?= ($fila['sube'] ?? '') === 'titulacion' ? 'Copia cotejada y sellada, subida por' : 'Subido por' ?> <?= e((string) ($doc['subido_nombre'] ?? '')) ?> · <?= e(fecha_corta((string) $doc['creado_en'])) ?><?= !empty($doc['cotejado_en']) ? ' · cotejado por ' . e((string) $doc['cotejo_nombre']) . ' el ' . e(fecha_corta((string) $doc['cotejado_en'])) : '' ?></p><?php endif; ?>
   </div>
   <?php if ($fila['estado'] === 'devuelto' && !empty($doc['comentario'])): ?>
     <div class="pos-obs" role="note"><strong>Observación de Apoyo a Grado:</strong> <?= e((string) $doc['comentario']) ?></div>
@@ -66,7 +66,7 @@ $csrfDoc = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . 
       <span class="texto-secundario"><?= $fila['estado'] === 'recibido' ? 'Apoyo a Grado ya lo recibió.' : 'Lo entregas en persona; Apoyo a Grado lo marca al recibirlo.' ?></span>
     <?php endif; ?>
     <?php if ($doc && !empty($doc['ruta'])): ?>
-      <a class="btn btn-mini" href="<?= url('posgrado/documento/' . (int) $doc['id']) ?>" target="_blank" rel="noopener">Ver lo que subí</a>
+      <a class="btn btn-mini" href="<?= url('posgrado/documento/' . (int) $doc['id']) ?>" target="_blank" rel="noopener"><?= ($fila['sube'] ?? '') === 'titulacion' ? 'Ver copia sellada' : 'Ver lo que subí' ?></a>
     <?php endif; ?>
     <?php if (($fila['sube'] ?? '') === 'titulacion'): ?>
       <?php if ($fila['estado'] !== 'validado'): ?><span class="texto-secundario">Lleva tu original y una copia al responsable de titulación o a Apoyo a Grado: ellos la suben ya sellada.</span><?php endif; ?>
