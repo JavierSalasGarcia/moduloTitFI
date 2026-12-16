@@ -30,6 +30,11 @@ $desde = 'sesion:' . $consejo;
 .cns-zb{border:1px solid var(--gris-100);background:#fff;color:var(--verde-900);border-radius:6px;min-width:28px;height:26px;padding:0 6px;font:inherit;font-size:15px !important;font-weight:800;line-height:1;cursor:pointer}
 .cns-zb:hover{background:var(--verde-050)}
 .cns-ses.una .cns-cols{grid-template-columns:1fr !important}
+.cns-zb.act{background:var(--verde-700);color:#fff}
+.cns-zb.sep{margin-right:.5em}
+.cns-zb[hidden]{display:none}
+.cns-caja.edit{border-color:var(--verde-700);box-shadow:0 0 0 2px var(--verde-050)}
+.cns-doc[contenteditable="true"]{outline:none;min-height:2.5em;cursor:text}
 .cns-caja>h3{margin:0 0 6px;font-size:.8em;text-transform:uppercase;letter-spacing:.05em;color:var(--gris-600)}
 .cns-decide{display:flex;flex-wrap:wrap;gap:8px}
 .cns-decide label{display:flex;gap:8px;align-items:center;border:2px solid var(--gris-100);border-radius:var(--radio);padding:10px 16px;cursor:pointer;font-weight:700;margin:0;font-size:1em}
@@ -89,7 +94,7 @@ $desde = 'sesion:' . $consejo;
       <div>
         <p class="cns-sub" style="margin:0"><a href="<?= e(url('consejos/reunion/' . $r['id'])) ?>">← <?= e($r['etiqueta']) ?></a></p>
         <h1>Sesión del <?= e($nombre) ?></h1>
-        <p class="cns-sub"><?= $gob ? 'Son los mismos casos que vio el Consejo Académico (se crearon al preparar la reunión): se proyecta cada uno con su acuerdo y se redacta el del Consejo de Gobierno.' : 'Se proyecta cada caso y se redacta el acuerdo del Consejo Académico.' ?> Al elegir la decisión el acuerdo se redacta solo; edítalo y pulsa <strong>Guardar</strong> (o <strong>Deshacer</strong> para volver a lo guardado).</p>
+        <p class="cns-sub"><?= $gob ? 'Son los mismos casos que vio el Consejo Académico (se crearon al preparar la reunión): se proyecta cada uno con su acuerdo y se redacta el del Consejo de Gobierno.' : 'Se proyecta cada caso y se redacta el acuerdo del Consejo Académico.' ?> Al elegir la decisión el acuerdo se redacta solo; edítalo y pulsa <strong>Guardar</strong>; con <strong>✎ Editar</strong> también se corrige ahí mismo la redacción del caso (o <strong>Deshacer</strong> para volver a lo guardado).</p>
       </div>
       <div class="cns-acciones">
         <button class="btn btn-primario" type="button" id="btn-proy">🖥️ Modo proyección</button>
@@ -161,6 +166,7 @@ $desde = 'sesion:' . $consejo;
      parte de lo que dice el caso, sin el «<Persona>, <cargo>, solicita» del principio: materia(a) toma lo que se solicita (hasta el fin de esa oración).
      Consejo de Gobierno: «Se aprueba el Acuerdo del H. Consejo Académico.» (+ lo que se precise) / «No se aprueba el aval del H. Consejo Académico en virtud de que …» */
 <?php include __DIR__ . '/_frases_js.php'; ?>
+<?php include __DIR__ . '/_pegado_js.php'; ?>
   const FRASES = GOB
     ? {aprueba: () => 'Se aprueba el acuerdo del H. Consejo Académico.', no_aprueba: () => 'No se aprueba el aval del H. Consejo Académico en virtud de que '}
     : {avala: a => 'El H. Consejo Académico otorga el aval ' + tramoAval(a) + (materia(a) ? '.' : ''),
@@ -197,9 +203,9 @@ $desde = 'sesion:' . $consejo;
   let Z = {sol: 1, ant: 1, acad: 1, gob: 1}, UNA = false;
   try { const g = JSON.parse(localStorage.getItem(PREF) || '{}'); if (g.Z) Z = Object.assign(Z, g.Z); UNA = !!g.UNA; } catch (_) { /* sin almacenamiento: se usan los valores por omisión */ }
   const guardarPref = () => { try { localStorage.setItem(PREF, JSON.stringify({Z, UNA})); } catch (_) { /* opcional */ } };
-  function conZoom(clave, caja, extra = '') {
+  function conZoom(clave, caja, extra = '', antes = []) {
     if (Z[clave] !== 1) caja.style.fontSize = Z[clave] + 'em';
-    const w = h('div', {class: 'cns-zoom'});
+    const w = h('div', {class: 'cns-zoom'}, ...antes);
     [['−', 1 / 1.15, 'Reducir el texto de esta sección'], ['+', 1.15, 'Ampliar el texto de esta sección']].forEach(([t, f, lab]) => {
       const b = h('button', {type: 'button', class: 'cns-zb', 'aria-label': lab}, t);
       b.addEventListener('click', () => { Z[clave] = Math.max(0.6, Math.min(3.5, +(Z[clave] * f).toFixed(3))); caja.style.fontSize = Z[clave] === 1 ? '' : Z[clave] + 'em'; guardarPref(); });
@@ -214,12 +220,14 @@ $desde = 'sesion:' . $consejo;
   try { cola = JSON.parse(localStorage.getItem(COLA_K) || '{}') || {}; } catch (_) { cola = {}; }
   const guardarCola = () => { try { localStorage.setItem(COLA_K, JSON.stringify(cola)); } catch (_) { /* sin almacenamiento: queda solo en memoria */ } };
   const nPend = () => Object.keys(cola).length;
+  const base = a => ({d: a[CD], a: a[CA] || '', n: a.nota || '', s: a.solicitud, an: a.antecedentes || ''});
+  const textoCambio = a => a.solicitud !== a._b.s || (a.antecedentes || '') !== a._b.an;   // ¿se editó la redacción del caso?
   DATOS.forEach(a => {
     const q = cola[a.id];   // lo guardado en este equipo y aún no enviado prevalece sobre lo que trae el servidor
-    if (q) { a[CD] = q.d; a[CA] = q.a; if (GOB) a.nota = q.n; }
-    a._b = {d: a[CD], a: a[CA] || '', n: a.nota || ''};
+    if (q) { a[CD] = q.d; a[CA] = q.a; if (GOB) a.nota = q.n; if (q.s !== undefined) { a.solicitud = limpiarPegado(q.s); a.antecedentes = limpiarPegado(q.an || ''); } }
+    a._b = base(a);
   });
-  const sucio = a => a[CD] !== a._b.d || (a[CA] || '') !== a._b.a || (GOB && (a.nota || '') !== a._b.n);
+  const sucio = a => a[CD] !== a._b.d || (a[CA] || '') !== a._b.a || (GOB && (a.nota || '') !== a._b.n) || textoCambio(a);
   const h = (tag, attrs = {}, ...hijos) => { const e = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => k === 'class' ? e.className = v : e.setAttribute(k, v)); hijos.forEach(x => e.append(x)); return e; };
 
   const pend = document.getElementById('pend');
@@ -238,6 +246,7 @@ $desde = 'sesion:' . $consejo;
       const q = cola[id]; if (!q) continue;
       const f = new FormData();
       f.append('_csrf', CSRF); f.append('consejo', GOB ? 'gobierno' : 'academico'); f.append('decision', q.d); f.append('acuerdo', q.a || ''); if (GOB) f.append('nota', q.n || '');
+      if (q.s !== undefined) { f.append('solicitud_html', q.s); f.append('antecedentes_html', q.an || ''); }   // solo viaja si se editó la redacción del caso
       try {
         const r = await fetch(URL_GUARDAR(id), {method: 'POST', body: f, headers: {'Accept': 'application/json'}});
         let d = {}; try { d = await r.json(); } catch (_) { /* respuesta que no es JSON: se trata como rechazo */ }
@@ -275,6 +284,47 @@ $desde = 'sesion:' . $consejo;
     }
   }
 
+  /* Editar la redacción del caso en la misma pantalla (también proyectando): «✎ Editar» vuelve editable el recuadro; lo escrito se guarda con el
+     mismo botón Guardar (o al cambiar de caso) y «Deshacer» regresa a lo último guardado. Devuelve los botones que van en la franja de − / +. */
+  function editable(a, campo, doc, caja) {
+    if (BLOQUEADA) return [];
+    const esSol = campo === 'solicitud', clave = esSol ? 's' : 'an';
+    const tomar = () => { const v = limpiarPegado(doc.innerHTML); a[campo] = v === limpiarPegado(a._b[clave]) ? a._b[clave] : v; refrescar(); };
+    const boton = (t, titulo, fn) => { const b = h('button', {type: 'button', class: 'cns-zb', title: titulo, 'aria-label': titulo}, t); b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', fn); b.hidden = true; return b; };
+    const orden = c => () => { doc.focus(); document.execCommand(c); tomar(); };
+    const fila = quitar => () => {
+      let n = getSelection().anchorNode; if (n && n.nodeType !== 1) n = n.parentNode;
+      const tr = n && doc.contains(n) ? n.closest('tr') : null;
+      if (!tr) { refrescar('Haz clic dentro de una fila de la tabla.'); return; }
+      if (quitar) { const t = tr.closest('table'); if (t.rows.length > 1) tr.remove(); else t.remove(); }
+      else { const c = tr.cloneNode(true); c.querySelectorAll('td,th').forEach(x => { x.innerHTML = '<br>'; x.removeAttribute('rowspan'); }); tr.after(c); }
+      tomar();
+    };
+    const herr = [boton('N', 'Negrita (Ctrl+B)', orden('bold')), boton('C', 'Cursiva (Ctrl+I)', orden('italic'))];
+    if (!esSol) herr.push(boton('•', 'Lista con viñetas', orden('insertUnorderedList')), boton('+ fila', 'Agregar una fila debajo de donde estás', fila(false)), boton('− fila', 'Quitar la fila donde estás', fila(true)));
+    const b = h('button', {type: 'button', class: 'cns-zb sep', 'data-campo': campo, 'aria-pressed': 'false', title: esSol ? 'Editar la redacción de la solicitud' : 'Editar los documentos y antecedentes'}, '✎ Editar');
+    const poner = on => {
+      if (on) doc.setAttribute('contenteditable', 'true'); else doc.removeAttribute('contenteditable');
+      caja.classList.toggle('edit', on); b.classList.toggle('act', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? '✓ Listo' : '✎ Editar';
+      herr.forEach(x => { x.hidden = !on; });
+      if (on) doc.focus(); else { doc.blur(); ajustar(); }
+    };
+    b.addEventListener('click', () => poner(doc.getAttribute('contenteditable') !== 'true'));
+    doc.addEventListener('input', tomar);
+    doc.addEventListener('drop', e => e.preventDefault());
+    doc.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); poner(false); } });   // Esc termina la edición, no la proyección
+    doc.addEventListener('paste', e => {
+      const cd = e.clipboardData; if (!cd) return;
+      e.preventDefault();
+      let x = limpiarPegado(cd.getData('text/html') || '');
+      if (!x) x = cd.getData('text/plain').split(/\r?\n/).filter(l => l.trim()).map(l => '<p>' + esc(l.trim()) + '</p>').join('');
+      if (esSol) { const t = document.createElement('div'); t.innerHTML = x; x = [...t.querySelectorAll('p, li')].filter(p => !p.querySelector('p, li')).map(p => '<p>' + p.innerHTML.trim() + '</p>').join(''); }
+      if ((x.match(/<p>/g) || []).length === 1 && /^<p>[\s\S]*<\/p>$/.test(x)) x = x.slice(3, -4);   // un solo párrafo se inserta dentro del renglón
+      document.execCommand('insertHTML', false, x);
+    });
+    return [...herr, b];
+  }
+
   function pintarCaso() {
     const a = DATOS[i]; caso.innerHTML = '';
     const nDocs = (a.docs || []).length, bDocs = document.getElementById('ver-oficio'); bDocs.hidden = !nDocs; bDocs.textContent = (a.docs || []).some(d => d.oficio) ? '📄 Oficio' + (nDocs > 1 ? ' y anexos (' + nDocs + ')' : '') : '📄 Anexos (' + nDocs + ')';
@@ -284,8 +334,15 @@ $desde = 'sesion:' . $consejo;
     caso.append(cab);
 
     const izq = h('div', {class: 'cns-col cns-col-izq'}), der = h('div', {class: 'cns-col cns-col-der'});
-    const sol = h('div', {class: 'cns-caja sin-titulo'}, h('h3', {}, 'Solicitud')); const d1 = h('div', {class: 'cns-doc'}); d1.innerHTML = a.solicitud; sol.append(d1); izq.append(conZoom('sol', sol));
-    if (a.antecedentes) { const an = h('div', {class: 'cns-caja sin-titulo'}, h('h3', {}, 'Documentos y/o antecedentes')); const d2 = h('div', {class: 'cns-doc'}); d2.innerHTML = a.antecedentes; an.append(d2); izq.append(conZoom('ant', an)); }
+    const sol = h('div', {class: 'cns-caja sin-titulo'}, h('h3', {}, 'Solicitud')); const d1 = h('div', {class: 'cns-doc'}); d1.innerHTML = a.solicitud; sol.append(d1);
+    const bSol = editable(a, 'solicitud', d1, sol);
+    if (!BLOQUEADA && !a.antecedentes && !a._conAnt) {
+      const mas = h('button', {type: 'button', class: 'cns-zb', title: 'Agregar documentos y/o antecedentes'}, '＋ Antecedentes');
+      mas.addEventListener('click', () => { a._conAnt = true; pintarCaso(); caso.querySelector('[data-campo="antecedentes"]')?.click(); });
+      bSol.unshift(mas);
+    }
+    izq.append(conZoom('sol', sol, '', bSol));
+    if (a.antecedentes || a._conAnt) { const an = h('div', {class: 'cns-caja sin-titulo'}, h('h3', {}, 'Documentos y/o antecedentes')); const d2 = h('div', {class: 'cns-doc'}); d2.innerHTML = a.antecedentes; an.append(d2); izq.append(conZoom('ant', an, '', editable(a, 'antecedentes', d2, an))); }
     if (a.observacion) { const ob = h('div', {class: 'cns-caja cns-solo-gestion', style: 'background:#fffbeb'}, h('h3', {}, 'Observación de la Subdirección (no se proyecta)')); ob.append(h('div', {style: 'white-space:pre-wrap'}, a.observacion)); izq.append(ob); }
 
     if (GOB && a.origen !== 'gobierno') {
@@ -350,8 +407,13 @@ $desde = 'sesion:' . $consejo;
   function guardar() {
     const a = DATOS[i];
     if (BLOQUEADA || !sucio(a)) return Promise.resolve(true);
-    cola[a.id] = {d: a[CD], a: a[CA] || '', n: a.nota || '', t: Date.now()}; guardarCola();   // primero queda en este equipo
-    a._b = {d: a[CD], a: a[CA] || '', n: a.nota || ''};
+    const previa = cola[a.id] || {}, q = {d: a[CD], a: a[CA] || '', n: a.nota || '', t: Date.now()};
+    if (textoCambio(a)) {
+      if (!limpiarPegado(a.solicitud).replace(/<[^>]*>/g, '').trim()) { refrescar('La solicitud no puede quedar vacía: escríbela o pulsa Deshacer.'); return Promise.resolve(false); }
+      q.s = a.solicitud; q.an = a.antecedentes || '';
+    } else if (previa.s !== undefined) { q.s = previa.s; q.an = previa.an; }   // una redacción aún sin enviar no se pierde al guardar otro cambio
+    cola[a.id] = q; guardarCola();   // primero queda en este equipo
+    a._b = base(a);
     refrescar(nPend() > 1 || sinRed || navigator.onLine === false ? 'Guardado en este equipo ✓' : 'Guardado ✓');
     enviar();
     return Promise.resolve(true);
@@ -369,6 +431,7 @@ $desde = 'sesion:' . $consejo;
   function deshacer() {
     const a = DATOS[i]; if (BLOQUEADA || !sucio(a)) return;
     a[CD] = a._b.d; a[CA] = a._b.a; a._mem = null; if (GOB) a.nota = a._b.n;
+    a.solicitud = a._b.s; a.antecedentes = a._b.an; a._conAnt = false;
     pintarLado(); pintarCaso(); refrescar('Se volvió a lo último guardado.');
   }
 
@@ -380,7 +443,7 @@ $desde = 'sesion:' . $consejo;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); guardar(); return; }
     if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); ir(i + 1); }
     if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); ir(i - 1); }
-    if (ses.classList.contains('proy') && !/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName || '')) {
+    if (ses.classList.contains('proy') && !/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName || '') && !document.activeElement?.isContentEditable) {
       if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); ir(i + 1); }
       if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); ir(i - 1); }
     }

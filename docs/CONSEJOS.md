@@ -79,6 +79,14 @@ El Consejo de Gobierno se puede conducir y proyectar **aunque el Académico no e
 **Guardar y Deshacer.** Los cambios no se guardan solos: **💾 Guardar** (o Ctrl+S) los guarda y **↶ Deshacer** vuelve a lo último guardado en ese caso. Al pasar a
 otro caso se guarda el actual; si no se pudo guardar, no se cambia de caso. Un Consejo cuya sesión terminó no se edita (se reabre desde la reunión).
 
+**Editar la redacción del caso en la sesión (también proyectando).** La solicitud y los antecedentes tienen **✎ Editar** en su franja de − / +: el recuadro se vuelve
+editable ahí mismo, con negrita, cursiva y, en los antecedentes, lista y agregar o quitar filas; **✓ Listo** o Esc termina la edición (Esc no cierra la proyección mientras se
+edita). Si el caso no tiene antecedentes aparece **＋ Antecedentes**. Se guarda con el mismo Guardar / Ctrl+S o al cambiar de caso, usa la misma cola local si se cae el internet y
+«Deshacer» regresa a lo último guardado. Viaja en `POST /consejos/asunto/{id}/acuerdo` como `solicitud_html` y `antecedentes_html` (solo si se editó), se limpia con `Html::limpiar`
+igual que en el formulario, actualiza `texto_busqueda` y queda en la auditoría (`consejos::asunto`). No se acepta una solicitud vacía, ni cambios con la sesión terminada o el acta
+firmada. Cambiar el caso **no reescribe el acuerdo ya redactado**: si repite el dato corregido, se corrige también ahí. La limpieza en el navegador (`_pegado_js.php`) la comparten
+la sesión y el editor de casos.
+
 **Proyectar.** En la página de la reunión, cada Consejo tiene **🖥️ Proyectar** (o **🖥️ Iniciar y proyectar**): abre la sesión en modo proyección
 (`/consejos/reunion/{id}/sesion/{consejo}?proyectar=1`). La pantalla arranca directamente con el caso —sin menús ni encabezados— en horizontal: a la izquierda la
 solicitud y los antecedentes (con sus tablas) y a la derecha el acuerdo del Académico (en Gobierno), la decisión y el acuerdo que se redacta. El tamaño del texto se

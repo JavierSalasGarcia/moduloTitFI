@@ -5,6 +5,7 @@ namespace App\Modules\Consejos;
 
 use App\Core\Audit;
 use App\Core\Database;
+use App\Modules\Consejos\Services\Html;
 use App\Modules\Consejos\Services\Texto;
 
 /**
@@ -89,7 +90,10 @@ final class SesionController extends ConsejosBase
         redirigir('consejos/reunion/' . $r['id'] . '/sesion/' . $consejo . ($this->post('proyectar') === '1' ? '?proyectar=1' : ''));
     }
 
-    /** Guarda el acuerdo de un caso (JSON). El Consejo cuya sesión ya terminó no se modifica sin reabrirla. */
+    /**
+     * Guarda el acuerdo de un caso (JSON). El Consejo cuya sesión ya terminó no se modifica sin reabrirla.
+     * Si en la pantalla se editó la redacción del caso, llegan también `solicitud_html` y `antecedentes_html`: se limpian igual que en el formulario.
+     */
     public function guardar(string $id): void
     {
         $this->gestor();
@@ -98,6 +102,18 @@ final class SesionController extends ConsejosBase
         $consejo = self::consejo($this->post('consejo'));
         if (!empty($r[$consejo . '_fin'])) {
             $this->json(['ok' => false, 'error' => 'La sesión de este Consejo ya terminó. Reábrela para corregir.'], 409);
+        }
+        $texto = null;
+        if (isset($_POST['solicitud_html'])) {
+            if (self::cerrada((int) $r['id'])) {
+                $this->json(['ok' => false, 'error' => 'Esta reunión ya tiene el acta firmada y sellada: sus casos quedaron cerrados.'], 409);
+            }
+            $sol = Html::sinTablasNiListas(Html::limpiar((string) $_POST['solicitud_html']));
+            $ant = Html::limpiar((string) ($_POST['antecedentes_html'] ?? ''));
+            if (Html::texto($sol) === '') {
+                $this->json(['ok' => false, 'error' => 'La solicitud del caso no puede quedar vacía.'], 422);
+            }
+            $texto = [$sol, $ant, trim(Html::texto($sol) . "\n" . Html::texto($ant))];
         }
         $acuerdo = mb_substr(str_replace("\r", '', $this->post('acuerdo')), 0, 6000);
         if ($consejo === 'academico') {
@@ -112,6 +128,10 @@ final class SesionController extends ConsejosBase
         }
         if ($cambio) {
             Audit::record('consejos::acuerdo', 'correcto', Texto::clave($a['grupo'], (int) $a['numero']) . ' Consejo ' . $consejo . ' reunión #' . $r['id']);
+        }
+        if ($texto !== null && ($texto[0] !== (string) $a['solicitud_html'] || $texto[1] !== (string) $a['antecedentes_html'])) {
+            Database::ejecutar('UPDATE consejos_asuntos SET solicitud_html = ?, antecedentes_html = ?, texto_busqueda = ? WHERE id = ?', [...$texto, (int) $a['id']]);
+            Audit::record('consejos::asunto', 'correcto', 'Actualiza ' . Texto::clave($a['grupo'], (int) $a['numero']) . ' en la sesión del Consejo ' . $consejo . ', reunión #' . $r['id']);
         }
         $this->json(['ok' => true, 'hora' => date('H:i:s')]);
     }
