@@ -112,9 +112,11 @@ $desde = 'sesion:' . $consejo;
       <div class="cns-nav" id="nav">
         <button class="btn" type="button" id="ant">← Anterior</button>
         <span class="cns-estado-guardado" id="estado" role="status"></span>
+        <span class="cns-estado-guardado" id="pend" role="status" title="Los acuerdos se guardan primero en este equipo y se envían solos al servidor; si se cae el internet se reintenta hasta que regrese."></span>
         <span class="cns-bot">
           <button class="btn" type="button" id="ver-oficio" aria-label="Mostrar el oficio original de la solicitud" hidden>📄 Oficio</button>
           <button class="btn" type="button" id="una-col" aria-label="Mostrar todo en una columna (útil con tablas anchas)" aria-pressed="false">▤ 1 columna</button>
+          <button class="btn cns-solo-gestion" type="button" id="respaldo" aria-label="Descargar un archivo de texto con todos los acuerdos de esta sesión" title="Descarga un respaldo en texto de todos los acuerdos">⬇ Respaldo</button>
           <button class="btn" type="button" id="deshacer" aria-label="Deshacer: vuelve a lo último que se guardó en este caso">↶ Deshacer</button>
           <button class="btn btn-primario" type="button" id="guardar" aria-label="Guardar (Ctrl+S)">💾 Guardar</button>
           <button class="btn btn-mini cns-solo-proy" type="button" id="btn-salir-proy">Salir</button>
@@ -205,11 +207,52 @@ $desde = 'sesion:' . $consejo;
     });
     return h('div', {class: 'cns-sec ' + extra}, w, caja);   // la franja de − / + queda arriba a la derecha, fuera de la caja de texto
   }
-  DATOS.forEach(a => { a._b = {d: a[CD], a: a[CA] || '', n: a.nota || ''}; });
+  /* Cola local: «Guardar» asienta primero el acuerdo en este equipo (localStorage) y lo envía al servidor en segundo plano. Si el internet falla, la cola se
+     conserva (incluso si se recarga o se cierra la ventana), se reintenta sola y no impide pasar a otro caso. Un cambio nuevo del mismo caso reemplaza al pendiente. */
+  const COLA_K = 'trazafi_consejos_cola_' + REUNION + (GOB ? '_g' : '_a');
+  let cola = {};
+  try { cola = JSON.parse(localStorage.getItem(COLA_K) || '{}') || {}; } catch (_) { cola = {}; }
+  const guardarCola = () => { try { localStorage.setItem(COLA_K, JSON.stringify(cola)); } catch (_) { /* sin almacenamiento: queda solo en memoria */ } };
+  const nPend = () => Object.keys(cola).length;
+  DATOS.forEach(a => {
+    const q = cola[a.id];   // lo guardado en este equipo y aún no enviado prevalece sobre lo que trae el servidor
+    if (q) { a[CD] = q.d; a[CA] = q.a; if (GOB) a.nota = q.n; }
+    a._b = {d: a[CD], a: a[CA] || '', n: a.nota || ''};
+  });
   const sucio = a => a[CD] !== a._b.d || (a[CA] || '') !== a._b.a || (GOB && (a.nota || '') !== a._b.n);
   const h = (tag, attrs = {}, ...hijos) => { const e = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => k === 'class' ? e.className = v : e.setAttribute(k, v)); hijos.forEach(x => e.append(x)); return e; };
 
+  const pend = document.getElementById('pend');
+  let sinRed = false, errorServidor = '', ultimaHora = '', enviando = false, temporizador = null;
+  function pintarPend() {
+    const n = nPend();
+    pend.style.color = n ? '#b45309' : '';
+    pend.style.fontWeight = n ? '700' : '';
+    if (!n) { pend.textContent = '☁ Todo en el servidor' + (ultimaHora ? ' · ' + ultimaHora : ''); return; }
+    pend.textContent = '⏳ ' + n + (n === 1 ? ' caso' : ' casos') + ' por enviar' + (errorServidor ? ' — ' + errorServidor : (sinRed || navigator.onLine === false ? ' — sin conexión, se reintenta solo' : ' — enviando…'));
+  }
+  async function enviar() {
+    if (enviando) return;
+    enviando = true; clearTimeout(temporizador); let fallo = false;
+    for (const id of Object.keys(cola)) {
+      const q = cola[id]; if (!q) continue;
+      const f = new FormData();
+      f.append('_csrf', CSRF); f.append('consejo', GOB ? 'gobierno' : 'academico'); f.append('decision', q.d); f.append('acuerdo', q.a || ''); if (GOB) f.append('nota', q.n || '');
+      try {
+        const r = await fetch(URL_GUARDAR(id), {method: 'POST', body: f, headers: {'Accept': 'application/json'}});
+        let d = {}; try { d = await r.json(); } catch (_) { /* respuesta que no es JSON: se trata como rechazo */ }
+        if (r.ok && d.ok) { if (cola[id] && cola[id].t === q.t) { delete cola[id]; guardarCola(); } ultimaHora = d.hora || ultimaHora; sinRed = false; errorServidor = ''; }
+        else { fallo = true; sinRed = false; errorServidor = d.error || ('el servidor no aceptó el cambio (' + r.status + '); revisa que tu sesión siga abierta'); }
+      } catch (_) { fallo = true; sinRed = true; errorServidor = ''; break; }   // sin red: se detiene y se reintenta
+    }
+    enviando = false; pintarPend();
+    if (nPend()) temporizador = setTimeout(enviar, fallo ? 6000 : 400);
+    else if (!estado.textContent || estado.textContent.startsWith('Guardado')) estado.textContent = 'Guardado ✓ ' + (ultimaHora || '');
+  }
+  window.addEventListener('online', () => { sinRed = false; enviar(); });
+
   function refrescar(mensaje) {
+    pintarPend();
     const a = DATOS[i], s = sucio(a);
     bGuardar.disabled = BLOQUEADA || !s || guardando; bDeshacer.disabled = BLOQUEADA || !s || guardando;
     estado.className = 'cns-estado-guardado' + (s ? ' sucio' : '');
@@ -306,14 +349,21 @@ $desde = 'sesion:' . $consejo;
 
   function guardar() {
     const a = DATOS[i];
-    if (BLOQUEADA || !sucio(a) || guardando) return Promise.resolve(!sucio(a));
-    const f = new FormData();
-    f.append('_csrf', CSRF); f.append('consejo', GOB ? 'gobierno' : 'academico'); f.append('decision', a[CD]); f.append('acuerdo', a[CA] || ''); if (GOB) f.append('nota', a.nota || '');
-    guardando = true; refrescar('Guardando…');
-    return fetch(URL_GUARDAR(a.id), {method: 'POST', body: f, headers: {'Accept': 'application/json'}})
-      .then(r => r.json().then(d => ({ok: r.ok && d.ok, d})))
-      .then(({ok, d}) => { guardando = false; if (ok) { a._b = {d: a[CD], a: a[CA] || '', n: a.nota || ''}; refrescar('Guardado ✓ ' + d.hora); } else refrescar('⚠️ ' + (d.error || 'No se pudo guardar')); return ok; })
-      .catch(() => { guardando = false; refrescar('⚠️ Sin conexión: no se guardó'); return false; });
+    if (BLOQUEADA || !sucio(a)) return Promise.resolve(true);
+    cola[a.id] = {d: a[CD], a: a[CA] || '', n: a.nota || '', t: Date.now()}; guardarCola();   // primero queda en este equipo
+    a._b = {d: a[CD], a: a[CA] || '', n: a.nota || ''};
+    refrescar(nPend() > 1 || sinRed || navigator.onLine === false ? 'Guardado en este equipo ✓' : 'Guardado ✓');
+    enviar();
+    return Promise.resolve(true);
+  }
+
+  function respaldo() {
+    const nom = {avala: 'SE AVALA', no_avala: 'NO SE AVALA', condiciona: 'CON CONDICIÓN', pendiente: 'sin decisión', aprueba: 'SE APRUEBA', no_aprueba: 'NO SE APRUEBA'};
+    const t = DATOS.map(a => a.clave + ' — ' + (nom[a[CD]] || a[CD]) + '\n' + (a[CA] || '(sin acuerdo)') + (GOB && a.nota ? '\nNota: ' + a.nota : '')).join('\n\n');
+    const enc = 'Respaldo de acuerdos del H. Consejo ' + (GOB ? 'de Gobierno' : 'Académico') + ' — ' + new Date().toLocaleString('es-MX') + '\n\n';
+    const url = URL.createObjectURL(new Blob([enc + t], {type: 'text/plain;charset=utf-8'}));
+    const l = document.createElement('a'); l.href = url; l.download = 'respaldo_consejo_' + (GOB ? 'gobierno' : 'academico') + '_' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') + '.txt';
+    document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 
   function deshacer() {
@@ -325,7 +375,7 @@ $desde = 'sesion:' . $consejo;
   async function ir(k) { if (k < 0 || k >= DATOS.length || k === i) return; if (!(await guardar())) return; i = k; pintarLado(); pintarCaso(); window.scrollTo({top: 0}); }
   document.getElementById('ant').addEventListener('click', () => ir(i - 1));
   document.getElementById('sig').addEventListener('click', () => ir(i + 1));
-  bGuardar.addEventListener('click', guardar); bDeshacer.addEventListener('click', deshacer);
+  bGuardar.addEventListener('click', guardar); bDeshacer.addEventListener('click', deshacer); document.getElementById('respaldo').addEventListener('click', respaldo);
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); guardar(); return; }
     if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); ir(i + 1); }
@@ -335,7 +385,7 @@ $desde = 'sesion:' . $consejo;
       if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); ir(i - 1); }
     }
   });
-  window.addEventListener('beforeunload', e => { if (sucio(DATOS[i])) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', e => { if (sucio(DATOS[i]) || nPend() > 0) { e.preventDefault(); e.returnValue = ''; } });
   window.addEventListener('resize', ajustar);
 
   const bUna = document.getElementById('una-col');
@@ -374,5 +424,6 @@ $desde = 'sesion:' . $consejo;
   if (k0 >= 0) i = k0;
   if (p.get('proyectar') === '1') ses.classList.add('proy');
   pintarUna(); pintarLado(); pintarCaso();
+  if (nPend()) enviar();   // lo que quedó pendiente en una visita anterior se envía al abrir
 })();
 </script>
