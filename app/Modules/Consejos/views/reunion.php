@@ -36,6 +36,7 @@ $sesion = static function (string $k, string $nombre, array $r, ?array $firmada)
         <?php endif; ?>
       </div>
       <div class="cns-acciones">
+        <?php if ($k === 'academico' && !$fin): ?><a class="btn btn-mini" href="<?= e(url('consejos/reunion/' . $r['id'] . '/preparar')) ?>">✎ Preparar respuestas</a><?php endif; ?>
         <a class="btn btn-mini" href="<?= e(url('consejos/reunion/' . $r['id'] . '/acta/' . $k)) ?>">Acta en Word</a>
       </div>
       <form method="post" enctype="multipart/form-data" action="<?= e(url('consejos/reunion/' . $r['id'] . '/acta/' . $k . '/firmada')) ?>" class="cns-acciones">

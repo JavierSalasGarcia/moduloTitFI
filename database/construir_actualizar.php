@@ -88,6 +88,7 @@ $fuentes = [
     'migrations/099_posgrado_comites_sinodo.sql',
     'migrations/100_garabato_guardado.sql',
     'migrations/101_posgrado_sinodo_reglas.sql',
+    'migrations/102_consejos_redacciones_preparadas.sql',
 ];
 
 /** Sentencias de las fuentes que no son repetibles por sí mismas: se ejecutan solo si hace falta. */

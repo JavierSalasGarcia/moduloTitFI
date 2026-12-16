@@ -95,6 +95,8 @@
     "POST /consejos/reunion/{id}/sesion/{consejo}/terminar": ["App\\Modules\\Consejos\\SesionController", "terminar"],
     "POST /consejos/reunion/{id}/sesion/{consejo}/reabrir": ["App\\Modules\\Consejos\\SesionController", "reabrir"],
     "POST /consejos/asunto/{id}/acuerdo": ["App\\Modules\\Consejos\\SesionController", "guardar"],
+    "GET /consejos/reunion/{id}/preparar": ["App\\Modules\\Consejos\\SesionController", "preparar"],
+    "POST /consejos/asunto/{id}/redacciones": ["App\\Modules\\Consejos\\SesionController", "guardarRedacciones"],
 
     "GET /consejos/reunion/{id}/dictamenes": ["App\\Modules\\Consejos\\OficioController", "index"],
     "POST /consejos/reunion/{id}/dictamenes/generar": ["App\\Modules\\Consejos\\OficioController", "generar"],

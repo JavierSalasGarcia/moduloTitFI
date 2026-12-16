@@ -37,9 +37,45 @@ final class SesionController extends ConsejosBase
             'id' => (int) $a['id'], 'clave' => Texto::clave($a['grupo'], (int) $a['numero']), 'grupo' => $a['grupo'], 'origen' => (string) $a['origen'],
             'observacion' => (string) $a['observacion'], 'solicitud' => (string) $a['solicitud_html'], 'antecedentes' => (string) $a['antecedentes_html'],
             'aval' => (string) $a['aval_academico'], 'acuerdoAcademico' => (string) $a['acuerdo_academico'],
+            'prep' => ['avala' => (string) ($a['redac_avala'] ?? ''), 'no_avala' => (string) ($a['redac_no_avala'] ?? ''), 'condiciona' => (string) ($a['redac_condiciona'] ?? '')],
             'aprob' => (string) $a['aprob_gobierno'], 'acuerdoGobierno' => (string) $a['acuerdo_gobierno'], 'nota' => (string) $a['nota_gobierno'],
         ], $filas);
         $this->vista('sesion', ['titulo' => 'Consejo ' . ($consejo === 'gobierno' ? 'de Gobierno' : 'Académico'), 'r' => $r, 'consejo' => $consejo, 'asuntos' => $asuntos], 'app');
+    }
+
+    /**
+     * «Preparar respuestas» del Consejo Académico: todos los casos de la reunión con tres cuadros (se avala, con condición, no se avala)
+     * para dejar escrita con calma, antes de la sesión, la redacción de los casos que la requieren. En la sesión basta elegir la decisión.
+     */
+    public function preparar(string $id): void
+    {
+        $this->gestor();
+        $r = $this->reunion($id);
+        $filas = Database::todas("SELECT id, grupo, numero, solicitud_html, antecedentes_html, aval_academico, redac_avala, redac_no_avala, redac_condiciona FROM consejos_asuntos WHERE reunion_id = ? AND origen = 'academico' ORDER BY FIELD(grupo, 'profesor', 'alumno', 'general'), numero", [(int) $r['id']]);
+        $casos = array_map(static fn(array $a) => [
+            'id' => (int) $a['id'], 'clave' => Texto::clave($a['grupo'], (int) $a['numero']), 'grupo' => $a['grupo'],
+            'solicitud' => (string) $a['solicitud_html'], 'antecedentes' => (string) $a['antecedentes_html'],
+            'prep' => ['avala' => (string) $a['redac_avala'], 'no_avala' => (string) $a['redac_no_avala'], 'condiciona' => (string) $a['redac_condiciona']],
+        ], $filas);
+        $this->vista('preparar', ['titulo' => 'Preparar respuestas del Consejo Académico', 'r' => $r, 'casos' => $casos, 'terminada' => !empty($r['academico_fin'])], 'app');
+    }
+
+    /** Guarda las redacciones preparadas de un caso (JSON). No modifica el acuerdo definitivo. */
+    public function guardarRedacciones(string $id): void
+    {
+        $this->gestor();
+        $a = $this->asunto($id);
+        $campos = ['avala' => 'redac_avala', 'no_avala' => 'redac_no_avala', 'condiciona' => 'redac_condiciona'];
+        $set = [];
+        $params = [];
+        foreach ($campos as $k => $col) {
+            $v = trim(mb_substr(str_replace("\r", '', $this->post($k)), 0, 6000));
+            $set[] = "{$col} = ?";
+            $params[] = $v === '' ? null : $v;
+        }
+        Database::ejecutar('UPDATE consejos_asuntos SET ' . implode(', ', $set) . ' WHERE id = ?', [...$params, (int) $a['id']]);
+        Audit::record('consejos::redacciones', 'correcto', Texto::clave($a['grupo'], (int) $a['numero']) . ' reunión #' . $a['reunion_id']);
+        $this->json(['ok' => true, 'hora' => date('H:i:s')]);
     }
 
     public function iniciar(string $id, string $consejo): void
