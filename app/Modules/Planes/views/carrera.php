@@ -11,20 +11,20 @@ foreach ($asignaturas as $a) {
 <div class="pln-plan">
   <?php foreach ($documentos as $d): ?>
     <a href="<?= url('planes/archivo/' . (int) $d['id']) ?>" target="_blank" rel="noopener">
-      <?= Planes::icono($d['tipo'], 30) ?>
+      <?= Planes::icono($d['tipo'], 24) ?>
       <span><b><?= e($d['titulo']) ?></b><small>PDF · <?= (int) $d['paginas'] ?> páginas · <?= e(Planes::tamano((int) $d['bytes'])) ?></small></span>
     </a>
   <?php endforeach; ?>
 </div>
 <?php endif; ?>
 <?php include __DIR__ . '/_buscador.php'; ?>
-<div id="pln-contenido">
+<div id="pln-contenido" class="pln-rejilla">
   <?php foreach ($grupos as $nombre => $lista): ?>
-    <section class="tarjeta pln-periodo">
+    <section class="pln-periodo">
       <h2><?= e($nombre) ?></h2>
       <?php foreach ($lista as $a): ?>
         <div class="pln-fila">
-          <div><?= e($a['nombre']) ?><?php if ($a['optativa']): ?><small>Semestre <?= (int) $a['periodo'] ?></small><?php endif; ?></div>
+          <div><?= e($a['nombre']) ?><?php if ($a['optativa']): ?> <small>· Sem. <?= (int) $a['periodo'] ?></small><?php endif; ?></div>
           <?php include __DIR__ . '/_docs.php'; ?>
         </div>
       <?php endforeach; ?>

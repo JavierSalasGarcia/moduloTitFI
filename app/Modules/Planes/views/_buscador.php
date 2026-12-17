@@ -11,12 +11,12 @@ $presentes = array_flip($plnTipos); // de _estilos.php
   </div>
   <?php if (count($presentes) > 1): ?>
   <div class="pln-filtros" role="group" aria-label="Filtrar por documento" data-filtro="tipo"><span>Con</span>
-    <?php foreach (Planes::TIPOS as $tipo => $t): if (isset($presentes[$tipo])): ?><button type="button" class="pln-chip" aria-pressed="false" data-valor="<?= e($tipo) ?>"><?= e($t[0]) ?></button><?php endif; endforeach; ?>
+    <?php foreach (Planes::TIPOS as $tipo => $t): if (isset($presentes[$tipo])): ?><button type="button" class="pln-chip" aria-pressed="false" data-valor="<?= e($tipo) ?>"><?= Planes::icono($tipo) ?><?= e($t[0]) ?></button><?php endif; endforeach; ?>
   </div>
   <?php endif; ?>
   <p class="pln-estado" id="pln-estado" aria-live="polite" hidden></p>
 </section>
-<div id="pln-resultados" hidden></div>
+<div id="pln-resultados" class="pln-rejilla" hidden></div>
 <script type="application/json" id="pln-indice"><?= json_encode($indice, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) ?></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -64,22 +64,21 @@ document.addEventListener('DOMContentLoaded', () => {
     a.title = t.nombre + ': ' + titulo;
     a.setAttribute('aria-label', a.title + ' (PDF, se abre en otra pestaña)');
     a.innerHTML = t.icono; // SVG fijo de Planes::TIPOS
-    const s = nodo('span', '', t.corto); s.setAttribute('aria-hidden', 'true');
-    a.append(s);
     return a;
   };
   const tarjeta = (g, filas, palabras) => {
     const art = nodo('article', 'pln-resultado'), h = nodo('h2');
     resaltar(h, g.nombre, palabras);
-    art.append(h, nodo('p', '', filas.length === 1 ? 'En 1 carrera' : 'En ' + filas.length + ' carreras'));
+    h.append(nodo('small', '', filas.length === 1 ? '1 carrera' : filas.length + ' carreras'));
+    art.append(h);
     for (const a of filas) {
-      const c = I.carreras[a.p], f = nodo('div', 'pln-fila'), quien = nodo('div'), enlace = nodo('a', '', c.nombre);
-      enlace.href = c.url;
-      const detalle = 'Semestre ' + a.s + (a.o ? ' · Optativa' : '') + (a.n !== g.nombre ? ' · ' + a.n : '');
+      const c = I.carreras[a.p], f = nodo('div', 'pln-fila'), quien = nodo('div'), enlace = nodo('a', '', c.siglas);
+      enlace.href = c.url; enlace.title = c.nombre;
+      const detalle = ' · Sem. ' + a.s + (a.o ? ' · Optativa' : '') + (a.n !== g.nombre ? ' · ' + a.n : '');
       quien.append(enlace, nodo('small', '', detalle));
       const docs = nodo('div', 'pln-docs');
       if (a.d.length) a.d.forEach((d) => docs.append(documento(d)));
-      else docs.append(nodo('span', 'pln-sin', 'Sin documentos por ahora'));
+      else docs.append(nodo('span', 'pln-sin', 'Sin documentos'));
       f.append(quien, docs);
       art.append(f);
     }
