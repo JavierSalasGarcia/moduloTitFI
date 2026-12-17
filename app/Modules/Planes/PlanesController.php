@@ -9,7 +9,7 @@ use App\Core\Controller;
 use App\Core\Database;
 use App\Core\View;
 
-/** Planes de estudio: portada con buscador, página de cada carrera y entrega de los PDF (solo con sesión). */
+/** Planes de estudio: se elige una carrera; su página trae buscador y semestres plegables. Los PDF se entregan solo con sesión. */
 final class PlanesController extends Controller
 {
     public function index(): void
@@ -18,7 +18,7 @@ final class PlanesController extends Controller
         // La carrera de quien estudia una va primero.
         $mia = (int) (Auth::usuario()['programa_id'] ?? 0);
         usort($planes, static fn(array $a, array $b): int => ((int) $b['programa_id'] === $mia) <=> ((int) $a['programa_id'] === $mia));
-        $this->vista('index', ['titulo' => 'Planes de estudio', 'planes' => $planes, 'mia' => $mia, 'indice' => Planes::indice($planes)]);
+        $this->vista('index', ['titulo' => 'Planes de estudio', 'planes' => $planes, 'mia' => $mia]);
     }
 
     public function carrera(string $siglas): void

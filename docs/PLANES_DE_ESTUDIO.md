@@ -2,14 +2,16 @@
 
 Módulo `app/Modules/Planes`. Lo ve cualquier cuenta con sesión; es información institucional de las seis licenciaturas.
 
-- `/planes`: buscador de asignaturas y una tarjeta por carrera (la de quien estudia una va primero).
-- `/planes/{siglas}` (`ici`, `ico`, `iel`, `iia`, `ime`, `ises`): primero el plan curricular y después las asignaturas por semestre, con un
-  icono por documento: programa de estudios, guía de evaluación, guía pedagógica, guion instruccional.
+- `/planes`: solo se elige una carrera (la de quien estudia una va primero).
+- `/planes/{siglas}` (`ici`, `ico`, `iel`, `iia`, `ime`, `ises`): selector de carrera (una a la vez), plan curricular junto a los datos del plan,
+  buscador y un biombo plegable por semestre y por línea de optativas (cerrados al entrar; «Abrir todos» / «Cerrar todos»). Cada asignatura
+  lleva un icono por documento: programa de estudios, guía de evaluación, guía pedagógica, guion instruccional.
 - `/planes/archivo/{id}`: entrega el PDF (solo con sesión; `?descargar=1` lo descarga).
 
-**Buscador** (`views/_buscador.php`): filtra en el navegador, mientras se teclea, sin acentos ni mayúsculas. Agrupa la misma asignatura entre
-carreras por su nombre («English 5» e «Inglés 5» son una) y muestra los documentos de cada carrera. Filtros por carrera y por tipo de
-documento. La búsqueda queda en la dirección (`/planes?q=robótica`). No guarda lo que se busca.
+**Buscador** (`views/_buscador.php`): filtra mientras se teclea, sin acentos ni mayúsculas, las asignaturas de la carrera abierta; abre los
+semestres donde hay coincidencias y oculta los demás. Bajo cada asignatura encontrada dice en qué otras carreras está, en qué semestre y con
+qué documentos (la misma asignatura se reconoce por su nombre; «English 5» e «Inglés 5» son una). Si no está en la carrera, muestra dónde sí.
+La búsqueda queda en la dirección (`/planes/ime?q=robótica`); al borrarla, los semestres vuelven como estaban. No guarda lo que se busca.
 
 ## Datos
 

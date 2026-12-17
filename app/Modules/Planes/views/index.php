@@ -2,9 +2,7 @@
 <?php if (!$planes): ?>
   <div class="ux-empty">Aún no hay planes de estudio publicados.</div>
 <?php else: ?>
-<?php include __DIR__ . '/_buscador.php'; ?>
-<div id="pln-contenido">
-  <p class="texto-secundario">O elige una carrera para ver su plan curricular y los documentos de cada asignatura.</p>
+  <p class="texto-secundario">Elige una carrera para ver su plan curricular y los documentos de cada asignatura.</p>
   <div class="pln-carreras">
     <?php foreach ($planes as $p): ?>
       <a class="pln-carrera" href="<?= url('planes/' . strtolower($p['siglas'])) ?>">
@@ -14,5 +12,4 @@
       </a>
     <?php endforeach; ?>
   </div>
-</div>
 <?php endif; ?>
