@@ -68,7 +68,6 @@ $desde = 'sesion:' . $consejo;
 .cns-ses.proy .cns-doc,.cns-ses.proy .cns-doc p,.cns-ses.proy .cns-doc li,.cns-ses.proy .cns-doc td,.cns-ses.proy .cns-doc th{font-size:1em}
 .cns-ses.proy .cns-doc table{font-size:.92em}
 .cns-ses.proy textarea{flex:1;min-height:5em;font-size:1em;resize:none}
-.cns-ses.proy #nota{flex:none;height:2.6em}
 .cns-ses.proy .cns-caja.ref{flex:none}
 .cns-ses.proy .cns-decide label{padding:.45em .9em;font-size:1em}
 .cns-ses.proy .cns-nav{flex:none}
@@ -83,7 +82,6 @@ $desde = 'sesion:' . $consejo;
 .cns-ses.proy.una textarea{min-height:8em}
 .cns-ses.proy .cns-nav .btn{min-height:0 !important;min-width:0 !important;padding:.3em .8em;font-size:max(11px,.7em);line-height:1.2}
 .cns-ses.proy .cns-nav .cns-bot{gap:.5em}
-.cns-ses.proy #nota{min-height:0 !important}
 .cns-ses.proy .cns-decide{gap:.5em}
 .cns-ses.proy .cns-decide label{padding:.3em .8em}
 .cns-ses.proy .cns-etq{font-size:.7em}
@@ -379,11 +377,6 @@ $desde = 'sesion:' . $consejo;
         fr.append(b);
       });
       mio.append(fr);
-    }
-    if (GOB) {
-      const nota = h('textarea', {id: 'nota', placeholder: 'Nota adicional (opcional; se agrega al acuerdo)', style: 'min-height:4.5em', 'aria-label': 'Nota adicional'}); nota.value = a.nota || ''; nota.disabled = BLOQUEADA;
-      nota.addEventListener('input', () => { a.nota = nota.value; refrescar(); });
-      mio.append(h('div', {style: 'margin-top:8px;flex:none'}, h('small', {class: 'cns-ayuda'}, 'Nota adicional'), nota));
     }
     der.append(conZoom('gob', mio, 'crece'));
     caso.append(h('div', {class: 'cns-cols'}, izq, der));
