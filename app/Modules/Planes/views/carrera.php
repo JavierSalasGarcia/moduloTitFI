@@ -25,7 +25,7 @@ foreach ($asignaturas as $a) {
 <p class="pln-plan">
   <span><?= (int) $plan['vigente'] ? 'Plan ' . (int) $plan['anio'] : e(Planes::etiqueta(['nombre' => $plan['nombre_plan']] + $plan)) ?><?= $plan['creditos'] ? ' · ' . (int) $plan['creditos'] . ' créditos' : '' ?></span>
   <?php foreach ($documentos as $d): ?>
-    <a class="pln-pdf" href="<?= url('planes/archivo/' . (int) $d['id']) ?>" target="_blank" rel="noopener" title="PDF · <?= (int) $d['paginas'] ?> páginas · <?= e(Planes::tamano((int) $d['bytes'])) ?>"><?= Planes::icono($d['tipo'], 16) ?><?= e($d['titulo']) ?> <small>PDF</small></a>
+    <a class="pln-pdf" href="<?= url('planes/archivo/' . (int) $d['id']) . '?v=' . (int) $d['bytes'] ?>" target="_blank" rel="noopener" title="PDF · <?= (int) $d['paginas'] ?> páginas · <?= e(Planes::tamano((int) $d['bytes'])) ?>"><?= Planes::icono($d['tipo'], 16) ?><?= e($d['titulo']) ?> <small>PDF</small></a>
   <?php endforeach; ?>
 </p>
 <?php include __DIR__ . '/_buscador.php'; ?>
