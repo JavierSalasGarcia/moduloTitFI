@@ -89,7 +89,7 @@ $esItemPlanActivo = static function (array $item) use ($rutaPlanActual): bool {
     <?php endif; ?>
     <main class="plan-contenido" id="contenido" tabindex="-1"><?= $contenido ?></main>
   </div>
-  <footer class="plan-pie">Facultad de Ingeniería · UAEMéx · Fuentes y métodos visibles junto a cada indicador.</footer>
+  <footer class="plan-pie">Facultad de Ingeniería · UAEMéx · Fuentes y métodos visibles junto a cada indicador.<?php require dirname(__DIR__) . '/compartir.php'; ?></footer>
   <script src="<?= e(url('assets/js/plan.js?v=' . filemtime(dirname(__DIR__, 3) . '/public/assets/js/plan.js')) ) ?>" defer></script>
 </body>
 </html>

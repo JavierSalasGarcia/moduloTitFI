@@ -9,4 +9,5 @@ $img = static fn(string $archivo): string => url('assets/img/identidad/' . $arch
     <li><img class="marca-fi" src="<?= e($img('escudo-fi.png')) ?>" alt="Facultad de Ingeniería" width="384" height="160"></li>
     <li><img class="marca-360" src="<?= e($img('fi360.png')) ?>" alt="FI 360: el cambio que se construye contigo" width="182" height="170"></li>
   </ul>
+  <?php require __DIR__ . '/compartir.php'; ?>
 </footer>
