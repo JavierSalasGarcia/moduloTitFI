@@ -5,15 +5,17 @@ $presentes = array_flip($plnTipos); // de _estilos.php
 ?>
 <section class="tarjeta pln-buscador" id="pln-buscador" role="search" aria-label="Buscar asignaturas">
   <label class="pln-rotulo" for="pln-q">Busca una asignatura en todas las carreras</label>
-  <input type="search" id="pln-q" autocomplete="off" maxlength="80" placeholder="Ej. cálculo, robótica, métodos numéricos" aria-controls="pln-resultados">
-  <div class="pln-filtros" role="group" aria-label="Filtrar por carrera" data-filtro="carrera"><span>Carrera</span>
+  <input type="search" id="pln-q" autocomplete="off" maxlength="80" placeholder="Busca una asignatura (ej. cálculo, robótica)" aria-controls="pln-resultados">
+  <div class="pln-filtros-fila">
+    <div class="pln-filtros" role="group" aria-label="Filtrar por carrera" data-filtro="carrera"><span>Carrera</span>
     <?php foreach ($planes as $p): ?><button type="button" class="pln-chip" aria-pressed="false" data-valor="<?= (int) $p['id'] ?>" title="<?= e($p['nombre']) ?>"><?= e($p['siglas']) ?></button><?php endforeach; ?>
+    </div>
+    <?php if (count($presentes) > 1): ?>
+    <div class="pln-filtros" role="group" aria-label="Filtrar por documento" data-filtro="tipo"><span>Con</span>
+    <?php foreach (Planes::TIPOS as $tipo => $t): if (isset($presentes[$tipo])): ?><button type="button" class="pln-chip" aria-pressed="false" data-valor="<?= e($tipo) ?>" title="<?= e($t[0]) ?>"><?= Planes::icono($tipo) ?><?= e($t[1]) ?></button><?php endif; endforeach; ?>
+    </div>
+    <?php endif; ?>
   </div>
-  <?php if (count($presentes) > 1): ?>
-  <div class="pln-filtros" role="group" aria-label="Filtrar por documento" data-filtro="tipo"><span>Con</span>
-    <?php foreach (Planes::TIPOS as $tipo => $t): if (isset($presentes[$tipo])): ?><button type="button" class="pln-chip" aria-pressed="false" data-valor="<?= e($tipo) ?>"><?= Planes::icono($tipo) ?><?= e($t[0]) ?></button><?php endif; endforeach; ?>
-  </div>
-  <?php endif; ?>
   <p class="pln-estado" id="pln-estado" aria-live="polite" hidden></p>
 </section>
 <div id="pln-resultados" class="pln-rejilla" hidden></div>

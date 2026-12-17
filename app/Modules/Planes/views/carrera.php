@@ -6,17 +6,13 @@ foreach ($asignaturas as $a) {
     $grupos[$a['optativa'] ? 'Optativas' . ($a['linea'] ? ': ' . $a['linea'] : '') : 'Semestre ' . (int) $a['periodo']][] = $a;
 }
 ?>
-<p class="texto-secundario">Plan <?= (int) $plan['anio'] ?><?= $plan['creditos'] ? ' · ' . (int) $plan['creditos'] . ' créditos' : '' ?> · <a href="<?= url('planes') ?>">Ver todas las carreras</a></p>
-<?php if ($documentos): ?>
-<div class="pln-plan">
+<p class="pln-plan">
+  <span>Plan <?= (int) $plan['anio'] ?><?= $plan['creditos'] ? ' · ' . (int) $plan['creditos'] . ' créditos' : '' ?></span>
   <?php foreach ($documentos as $d): ?>
-    <a href="<?= url('planes/archivo/' . (int) $d['id']) ?>" target="_blank" rel="noopener">
-      <?= Planes::icono($d['tipo'], 24) ?>
-      <span><b><?= e($d['titulo']) ?></b><small>PDF · <?= (int) $d['paginas'] ?> páginas · <?= e(Planes::tamano((int) $d['bytes'])) ?></small></span>
-    </a>
+    <a class="pln-pdf" href="<?= url('planes/archivo/' . (int) $d['id']) ?>" target="_blank" rel="noopener" title="PDF · <?= (int) $d['paginas'] ?> páginas · <?= e(Planes::tamano((int) $d['bytes'])) ?>"><?= Planes::icono($d['tipo'], 16) ?><?= e($d['titulo']) ?> <small>PDF</small></a>
   <?php endforeach; ?>
-</div>
-<?php endif; ?>
+  <a href="<?= url('planes') ?>">Ver todas las carreras</a>
+</p>
 <?php include __DIR__ . '/_buscador.php'; ?>
 <div id="pln-contenido" class="pln-rejilla">
   <?php foreach ($grupos as $nombre => $lista): ?>
