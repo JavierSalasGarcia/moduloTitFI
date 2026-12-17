@@ -37,6 +37,7 @@ final class Router
                 'auditoria_anonima' => (($destino[2] ?? '') === 'auditoria_anonima'),
                 'roles'   => $modulo['roles'] ?? null,
                 'modulo'  => $modulo['clave'],
+                'nombre'  => (string) ($modulo['nombre'] ?? ''),
             ];
         }
     }
@@ -80,8 +81,14 @@ final class Router
                 $usuario = Auth::usuario();
                 if (!$r['publico']) {
                     if (!$usuario) {
-                        if ($metodo === 'GET') {
-                            Auth::recordarDestino(ltrim($ruta, '/'));   // solo se conservan los destinos de la lista blanca
+                        // Enlace compartido a una página con sesión: se explica por qué se pide entrar y,
+                        // al terminar el ingreso, se regresa a esa misma página (nunca a una URL externa).
+                        if ($metodo === 'GET' && Auth::esNavegacion()) {
+                            $consulta = (string) ($_SERVER['QUERY_STRING'] ?? '');
+                            Auth::recordarDestino(ltrim($ruta, '/') . ($consulta !== '' ? '?' . $consulta : ''));
+                            $seccion = (string) ($r['nombre'] ?? '');
+                            flash('alerta', 'Para ver ' . ($seccion !== '' ? 'la sección «' . $seccion . '»' : 'esta página')
+                                . ' necesitas iniciar sesión en Traza FI. Al entrar te llevaremos directo ahí.');
                         }
                         redirigir('login');
                     }

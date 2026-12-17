@@ -129,7 +129,7 @@ final class RegistroController extends Controller
         if ($conMfa) { flash('exito','Tu cuenta quedó activada. Entra con tu correo, tu contraseña y tu segundo factor.'); redirigir('login'); }
         AccessControl::reset(); Auth::iniciarSesion(AccessControl::user($id));
         flash('exito','Tu cuenta quedó activada. Conservas tus datos, programas e historial; desde ahora entras con tu correo y tu contraseña.');
-        redirigir('');
+        redirigir(Auth::consumirDestino());
     }
     public function verificar(): void
     {

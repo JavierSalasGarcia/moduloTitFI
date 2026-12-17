@@ -296,9 +296,32 @@ final class Auth
         return self::destinoPermitido($ruta) ? $ruta : '';
     }
 
-    /** Destinos internos que pueden retomarse tras iniciar sesión (folios de la fila, revisión de protocolos y QR de asistencia). */
+    /**
+     * ¿La petición es la apertura de una página (un enlace, el navegador)? Las llamadas en segundo plano
+     * (fetch, conteos, descargas de recursos) no deben convertirse en el destino después de iniciar sesión.
+     */
+    public static function esNavegacion(): bool
+    {
+        $modo = strtolower((string) ($_SERVER['HTTP_SEC_FETCH_MODE'] ?? ''));
+        if ($modo !== '') return $modo === 'navigate';
+        if (!empty($_SERVER['HTTP_X_REQUESTED_WITH'])) return false;
+        $acepta = strtolower((string) ($_SERVER['HTTP_ACCEPT'] ?? ''));
+        return $acepta === '' || str_contains($acepta, 'text/html') || str_contains($acepta, '*/*');
+    }
+
+    /**
+     * Destinos internos que pueden retomarse tras iniciar sesión: cualquier página del sitio (ruta relativa,
+     * sin esquema, sin «//» ni «..»), más los formatos históricos (folios de la fila, revisión de protocolos, QR).
+     */
     private static function destinoPermitido(string $ruta): bool
     {
+        if ($ruta === '' || strlen($ruta) > 400) return false;
+        $camino = explode('?', $ruta, 2)[0];
+        if (!preg_match('#^(login|logout|salir|registro|activar)(/|$)#', $camino)
+            && !str_contains($camino, '//') && !str_contains($camino, '..')
+            && preg_match('#^[a-z0-9][A-Za-z0-9_\-./]*(\?[A-Za-z0-9_\-.=&%+,:~]*)?$#D', $ruta)) {
+            return true;
+        }
         return $ruta === 'ca_dsyc'
             || (bool) preg_match('#^fila/[a-z0-9_-]{2,30}/reg\.php\?[A-Z][A-Z0-9]{1,5}-[A-Z2-9-]{30,40}$#', $ruta)
             || (bool) preg_match('#^titulacion/revision/t/[A-Za-z0-9_-]{40,50}$#', $ruta)
