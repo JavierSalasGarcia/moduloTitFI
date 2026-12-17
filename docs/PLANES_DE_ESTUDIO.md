@@ -6,6 +6,11 @@ Módulo `app/Modules/Planes`. Lo ve cualquier cuenta con sesión; es informació
 - `/planes/{siglas}` (`ici`, `ico`, `iel`, `iia`, `ime`, `ises`): selector de carrera (una a la vez), plan curricular junto a los datos del plan,
   buscador y un biombo plegable por semestre y por línea de optativas (cerrados al entrar; «Abrir todos» / «Cerrar todos»). Cada asignatura
   lleva un icono por documento: programa de estudios, guía de evaluación, guía pedagógica, guion instruccional.
+- **Planes anteriores** (`/planes/{siglas}?plan=<año>`): bajo el selector de carrera, un segundo selector cambia entre el plan vigente
+  y los anteriores (Plan F2 2004 de ICI, ICO, IEL e IME; Plan F3 de ISES, anterior a 2024). Un plan anterior lleva una leyenda que lo
+  distingue y sus programas nunca se mezclan con los del vigente: solo aparecen al elegirlo. Los planes flexibles F2 no tienen semestre fijo
+  y se agrupan por área (o en un solo biombo cuando la fuente no trae áreas). El buscador de un plan anterior busca en ese plan y, debajo,
+  muestra la asignatura «En los planes vigentes»; el índice del buscador solo contiene planes vigentes.
 - `/planes/archivo/{id}`: entrega el PDF (solo con sesión; `?descargar=1` lo descarga).
 
 **Buscador** (`views/_buscador.php`): filtra mientras se teclea, sin acentos ni mayúsculas, las asignaturas de la carrera abierta; abre los
@@ -15,9 +20,10 @@ La búsqueda queda en la dirección (`/planes/ime?q=robótica`); al borrarla, lo
 
 ## Datos
 
-- Tablas `plan_estudios`, `plan_asignaturas`, `plan_documentos` (migración 103). Los PDF están en `storage/planes/<SIGLAS>/` y nunca se versionan.
-- `tools/planes/catalogo.txt`: asignaturas por periodo según el mapa curricular de cada plan (2019: ICI, ICO, IEL, IME; 2024: IIA, ISES).
-- `storage/planes/manifiesto.json` (local): un renglón por PDF con siglas, asignatura, tipo, título, archivo, bytes, páginas y SHA-256.
+- Tablas `plan_estudios` (con `nombre` y `vigente = 0` en los planes anteriores, migración 104), `plan_asignaturas`, `plan_documentos` (migración 103). Los PDF están en `storage/planes/<SIGLAS>/` (los de planes anteriores en `<SIGLAS>/<año>/`) y nunca se versionan.
+- `tools/planes/catalogo.txt`: asignaturas por periodo según el mapa curricular de cada plan (2019: ICI, ICO, IEL, IME; 2024: IIA, ISES). Un plan anterior se abre con `@SIGLAS|año|0|Nombre` y sus
+  asignaturas por área con `0#Área|a; b`.
+- `storage/planes/manifiesto.json` (local): un renglón por PDF con siglas, `anio` (opcional; sin él es el plan vigente), asignatura, tipo, título, archivo, bytes, páginas y SHA-256.
 - Tipos de documento: `App\Modules\Planes\Planes::TIPOS`. Un tipo nuevo se agrega ahí y en `TIPOS` de `tools/planes/cargar.py`; su icono y su
   columna aparecen solos en cuanto hay un documento de ese tipo.
 
@@ -28,3 +34,5 @@ La búsqueda queda en la dirección (`/planes/ime?q=robótica`); al borrarla, lo
    manifiesto: un renglón retirado desaparece del sitio, pero su PDF no se borra del servidor.
 
 Los nombres de las asignaturas se tomaron de la portada de cada PDF (son escaneados) y se cotejaron con el mapa curricular.
+Los programas de los planes anteriores vienen de la carpeta «coordinaciones» del SharePoint de las coordinaciones; se excluyeron horarios,
+vacantes, listas de equipo de laboratorio y copias idénticas.

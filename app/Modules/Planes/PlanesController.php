@@ -26,8 +26,17 @@ final class PlanesController extends Controller
         $planes = Planes::lista() ? Planes::planes() : [];
         foreach ($planes as $p) {
             if (strcasecmp($p['siglas'], $siglas) === 0) {
-                $this->vista('carrera', ['titulo' => $p['nombre'], 'plan' => $p, 'asignaturas' => Planes::asignaturas((int) $p['id']),
-                    'documentos' => Planes::documentosDelPlan((int) $p['id']), 'planes' => $planes, 'indice' => Planes::indice($planes)]);
+                // ?plan=<año> elige un plan anterior; sin él (o con uno que no existe) se muestra el vigente.
+                $deCarrera = Planes::planesDeCarrera((int) $p['programa_id']);
+                $elegido = $deCarrera[0] ?? $p;
+                foreach ($deCarrera as $c) {
+                    if ((string) $c['anio'] === (string) ($_GET['plan'] ?? '')) {
+                        $elegido = $c;
+                    }
+                }
+                $plan = ['nombre' => $p['nombre'], 'siglas' => $p['siglas'], 'nombre_plan' => $elegido['nombre']] + $elegido;
+                $this->vista('carrera', ['titulo' => $p['nombre'], 'plan' => $plan, 'asignaturas' => Planes::asignaturas((int) $elegido['id']),
+                    'documentos' => Planes::documentosDelPlan((int) $elegido['id']), 'planes' => $planes, 'deCarrera' => $deCarrera, 'indice' => Planes::indice($planes)]);
                 return;
             }
         }

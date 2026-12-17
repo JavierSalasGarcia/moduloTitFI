@@ -493,3 +493,4 @@ En la pantalla de sesión de ambos Consejos, la solicitud y los antecedentes se 
 ### Planes de estudio (migración 103, 2026-12-16)
 - Documentos → **Planes de estudio** (`/planes`, módulo `Planes`): plan curricular de cada licenciatura y, por asignatura y semestre, un icono por documento (programa de estudios, guía de evaluación, guía pedagógica, guion instruccional). Buscador dinámico de asignaturas entre carreras, con filtros por carrera y por tipo de documento. Lo ve toda cuenta con sesión.
 - PDF en `storage/planes/` (no versionados); se cargan con `tools/planes/cargar.py` a partir de `tools/planes/catalogo.txt` y `storage/planes/manifiesto.json`. Ver `docs/PLANES_DE_ESTUDIO.md`.
+- Planes anteriores (migración 104, 2026-12-17): selector de plan en cada carrera (`/planes/ico?plan=2004`); Plan F2 2004 de ICI, ICO, IEL e IME y Plan F3 de ISES, agrupados por área o semestre, con leyenda de plan anterior y sin mezclarse con el vigente ni con el índice del buscador.

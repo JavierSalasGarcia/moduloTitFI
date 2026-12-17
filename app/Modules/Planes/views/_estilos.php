@@ -16,6 +16,10 @@ $plnTipos = array_values(array_intersect(array_keys(\App\Modules\Planes\Planes::
 .pln-selector a{padding:4px 14px;min-height:30px;display:inline-flex;align-items:center;border:1px solid var(--borde-campo);border-radius:20px;background:var(--blanco);color:var(--texto);font-size:13px;font-weight:600;text-decoration:none}
 .pln-selector a:hover,.pln-selector a:focus-visible{border-color:var(--verde-700);color:var(--verde-900)}
 .pln-selector a[aria-current=page]{background:var(--verde-900);border-color:var(--verde-900);color:#fff}
+.pln-planes{margin-top:-2px}
+.pln-planes a{font-weight:500;font-size:12.5px;border-style:dashed}
+.pln-planes a[aria-current=page]{border-style:solid}
+.pln-aviso{margin:0 0 8px;padding:6px 10px;border-left:3px solid var(--oro);background:var(--oro-050);font-size:13px}
 .pln-periodo>summary{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer;list-style:none;font-size:13px;font-weight:700;color:var(--verde-900);user-select:none}
 .pln-periodo>summary::-webkit-details-marker{display:none}
 .pln-periodo>summary::before{content:"";flex:none;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin:0 3px 0 2px}

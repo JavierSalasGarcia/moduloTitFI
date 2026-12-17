@@ -41,22 +41,39 @@ final class Planes
               WHERE pl.vigente = 1 ORDER BY p.nombre, pl.anio DESC');
     }
 
-    /** Asignaturas con sus documentos agrupados por tipo; con $planId solo las de ese plan. */
+    /** Planes de una carrera, el vigente primero y luego los anteriores del más reciente al más antiguo. */
+    public static function planesDeCarrera(int $programaId): array
+    {
+        return Database::todas(
+            'SELECT pl.id, pl.anio, pl.nombre, pl.creditos, pl.vigente, p.id AS programa_id, p.siglas, p.nombre AS carrera
+               FROM plan_estudios pl JOIN programas p ON p.id = pl.programa_id
+              WHERE pl.programa_id = ? AND (pl.vigente = 1 OR EXISTS (SELECT 1 FROM plan_documentos d WHERE d.plan_id = pl.id))
+              ORDER BY pl.vigente DESC, pl.anio DESC', [$programaId]);
+    }
+
+    /** Etiqueta de un plan en el selector: «2019 · vigente» o el nombre del plan anterior. */
+    public static function etiqueta(array $plan): string
+    {
+        return (int) $plan['vigente'] === 1 ? $plan['anio'] . ' · vigente' : (string) ($plan['nombre'] ?: 'Plan ' . $plan['anio']);
+    }
+
+    /** Asignaturas con sus documentos agrupados por tipo; sin $planId, las de todos los planes vigentes. */
     public static function asignaturas(?int $planId = null): array
     {
-        $filtro = $planId === null ? '' : ' AND pl.id = ?';
+        // Un plan concreto puede ser anterior; sin plan, solo los vigentes (índice del buscador).
+        $filtro = $planId === null ? ' AND pl.vigente = 1' : ' AND pl.id = ?';
         $par = $planId === null ? [] : [$planId];
         $asignaturas = [];
         foreach (Database::todas(
             'SELECT a.id, a.plan_id, a.nombre, a.periodo, a.optativa, a.linea
                FROM plan_asignaturas a JOIN plan_estudios pl ON pl.id = a.plan_id
-              WHERE pl.vigente = 1' . $filtro . ' ORDER BY a.plan_id, a.optativa, a.periodo, a.orden, a.nombre', $par) as $a) {
+              WHERE 1 = 1' . $filtro . ' ORDER BY a.plan_id, a.optativa, a.periodo, a.orden, a.nombre', $par) as $a) {
             $asignaturas[(int) $a['id']] = $a + ['docs' => []];
         }
         foreach (Database::todas(
             'SELECT d.id, d.asignatura_id, d.tipo, d.titulo, d.bytes, d.paginas
                FROM plan_documentos d JOIN plan_estudios pl ON pl.id = d.plan_id
-              WHERE pl.vigente = 1 AND d.asignatura_id IS NOT NULL' . $filtro . ' ORDER BY d.titulo, d.id', $par) as $d) {
+              WHERE d.asignatura_id IS NOT NULL' . $filtro . ' ORDER BY d.titulo, d.id', $par) as $d) {
             if (isset($asignaturas[(int) $d['asignatura_id']])) {
                 $asignaturas[(int) $d['asignatura_id']]['docs'][$d['tipo']][] = $d;
             }

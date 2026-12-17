@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-17 01:22)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-17 11:16)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (88 fuentes, en orden).
+-- a partir de las migraciones (89 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4304,4 +4304,14 @@ CREATE TABLE IF NOT EXISTS plan_documentos (
   CONSTRAINT fk_documento_plan FOREIGN KEY (plan_id) REFERENCES plan_estudios (id) ON DELETE CASCADE,
   CONSTRAINT fk_documento_asignatura FOREIGN KEY (asignatura_id) REFERENCES plan_asignaturas (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/104_planes_anteriores.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Planes de estudio anteriores (menú Documentos → Planes de estudio): un plan con nombre no vigente se muestra aparte,
+-- con un selector de plan, para no revolver sus programas con los del plan vigente. Repetible.
+
+SET @hay := (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'plan_estudios' AND column_name = 'nombre');
+SET @sql := IF(@hay = 0, 'ALTER TABLE plan_estudios ADD COLUMN nombre VARCHAR(80) NULL COMMENT ''Nombre del plan anterior (Plan F2…); NULL en el vigente'' AFTER anio', 'DO 0');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
 

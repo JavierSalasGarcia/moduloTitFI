@@ -20,7 +20,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const I = JSON.parse(document.getElementById('pln-indice').textContent);
   const q = document.getElementById('pln-q'), caja = document.getElementById('pln-resultados');
   const estado = document.getElementById('pln-estado'), contenido = document.getElementById('pln-contenido');
-  const plan = Number(contenido.dataset.plan), carrera = I.carreras[plan];
+  // En un plan anterior la carrera se toma de su plan vigente y las coincidencias se muestran como «En los planes vigentes».
+  const plan = Number(contenido.dataset.plan), carrera = I.carreras[Number(contenido.dataset.vigente)];
+  const anterior = contenido.dataset.vigente !== contenido.dataset.plan;
   const biombos = [...contenido.querySelectorAll('details')];
   const base = <?= json_encode(url('planes/archivo/'), JSON_HEX_TAG) ?>;
   const limpio = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -109,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const otras = (grupos.get(clave(x.nombre))?.filas || []).filter((a) => a.p !== plan);
       if (otras.length) {
         const t = nodo('div', 'pln-tambien');
-        t.append(nodo('span', '', 'También en'), ...otras.map((a) => enCarrera(a, x.nombre)));
+        t.append(nodo('span', '', anterior ? 'En los planes vigentes' : 'También en'), ...otras.map((a) => enCarrera(a, x.nombre)));
         x.f.after(t);
       }
     }
@@ -123,7 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     // No está en esta carrera: se dice en cuáles sí.
     const fuera = [...grupos.values()].filter((g) => g.filas.some((a) => coincide(a.n, palabras)));
-    estado.textContent = fuera.length ? 'No está en ' + carrera.nombre + '; sí está en:' : 'No hay asignaturas con ese nombre. Prueba con menos palabras.';
+    estado.textContent = fuera.length ? (anterior ? 'No está en este plan; en los planes vigentes está en:' : 'No está en ' + carrera.nombre + '; sí está en:') : 'No hay asignaturas con ese nombre. Prueba con menos palabras.';
     caja.hidden = !fuera.length;
     for (const g of fuera) {
       const art = nodo('article', 'pln-resultado'), h = nodo('h2');

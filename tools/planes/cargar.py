@@ -26,24 +26,38 @@ def catalogo():
         if not l or l[0] in "#=":
             continue
         if l[0] == "@":
-            s, anio, cr = l[1:].split("|")
-            actual = {"siglas": s, "anio": int(anio), "creditos": int(cr), "asignaturas": []}
+            s, anio, cr, *nombre = l[1:].split("|")
+            # Con nombre es un plan anterior (vigente = 0); sin nombre, el vigente de la carrera.
+            actual = {"siglas": s, "anio": int(anio), "creditos": int(cr) or None, "nombre": nombre[0] if nombre else None, "asignaturas": []}
             planes.append(actual)
             continue
         k, v = l.split("|", 1)
-        periodo, estrella, linea = k.partition("*")
+        # «periodo*línea» optativas; «0#área» obligatorias agrupadas por área (planes flexibles sin semestre fijo).
+        if "#" in k:
+            periodo, _, linea = k.partition("#")
+            estrella = ""
+        else:
+            periodo, estrella, linea = k.partition("*")
         for n in v.split("; "):
             actual["asignaturas"].append([n.strip(), int(periodo), int(bool(estrella)), linea or None, len(actual["asignaturas"])])
     return planes
 
 
+def clave(siglas, anio):
+    return f"{siglas}|{anio}"
+
+
 def revisar(planes, docs):
-    nombres = {p["siglas"]: {a[0] for a in p["asignaturas"]} for p in planes}
+    nombres = {clave(p["siglas"], p["anio"]): {a[0] for a in p["asignaturas"]} for p in planes}
+    vigentes = {p["siglas"]: p["anio"] for p in planes if not p["nombre"]}
+    for d in docs:
+        d.setdefault("anio", vigentes[d["siglas"]])
+        d["plan"] = clave(d["siglas"], d["anio"])
     vistos = set()
     for d in docs:
         ruta = os.path.join(RAIZ, "storage", *d["archivo"].split("/"))
-        assert d["siglas"] in nombres, d
-        assert d["asignatura"] is None or d["asignatura"] in nombres[d["siglas"]], d
+        assert d["plan"] in nombres, d
+        assert d["asignatura"] is None or d["asignatura"] in nombres[d["plan"]], d
         assert d["tipo"] in TIPOS and d["archivo"].startswith("planes/") and ".." not in d["archivo"], d
         assert d["archivo"] not in vistos, "archivo repetido: " + d["archivo"]
         vistos.add(d["archivo"])
@@ -99,22 +113,24 @@ try {
   foreach ($x['planes'] as $p) {
     $prog = $db::valor('SELECT id FROM programas WHERE siglas = ?', [$p['siglas']]);
     if (!$prog) throw new RuntimeException('No existe el programa ' . $p['siglas']);
-    $db::ejecutar('INSERT INTO plan_estudios (programa_id, anio, creditos) VALUES (?,?,?) ON DUPLICATE KEY UPDATE creditos = VALUES(creditos)', [$prog, $p['anio'], $p['creditos']]);
+    $db::ejecutar('INSERT INTO plan_estudios (programa_id, anio, nombre, creditos, vigente) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), creditos = VALUES(creditos), vigente = VALUES(vigente)',
+      [$prog, $p['anio'], $p['nombre'], $p['creditos'], $p['nombre'] === null ? 1 : 0]);
     $pid = (int) $db::valor('SELECT id FROM plan_estudios WHERE programa_id = ? AND anio = ?', [$prog, $p['anio']]);
-    $planes[$p['siglas']] = $pid;
+    $k = $p['siglas'] . '|' . $p['anio'];
+    $planes[$k] = $pid;
     foreach ($p['asignaturas'] as [$n, $per, $opt, $lin, $ord])
       $db::ejecutar('INSERT INTO plan_asignaturas (plan_id, nombre, periodo, optativa, linea, orden) VALUES (?,?,?,?,?,?) ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), periodo = VALUES(periodo), optativa = VALUES(optativa), linea = VALUES(linea), orden = VALUES(orden)', [$pid, $n, $per, $opt, $lin, $ord]);
     $nombres = array_column($p['asignaturas'], 0);
     foreach ($db::todas('SELECT id, nombre FROM plan_asignaturas WHERE plan_id = ?', [$pid]) as $a) {
-      $asig[$p['siglas']][$a['nombre']] = (int) $a['id'];
-      if (!in_array($a['nombre'], $nombres, true)) $sobran[] = $p['siglas'] . ': ' . $a['nombre'];
+      $asig[$k][$a['nombre']] = (int) $a['id'];
+      if (!in_array($a['nombre'], $nombres, true)) $sobran[] = $k . ': ' . $a['nombre'];
     }
   }
   $archivos = [];
   foreach ($x['docs'] as $d) {
-    $aid = $d['asignatura'] === null ? null : $asig[$d['siglas']][$d['asignatura']];
+    $aid = $d['asignatura'] === null ? null : $asig[$d['plan']][$d['asignatura']];
     $db::ejecutar('INSERT INTO plan_documentos (plan_id, asignatura_id, tipo, titulo, archivo, bytes, paginas, sha256) VALUES (?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE plan_id = VALUES(plan_id), asignatura_id = VALUES(asignatura_id), tipo = VALUES(tipo), titulo = VALUES(titulo), bytes = VALUES(bytes), paginas = VALUES(paginas), sha256 = VALUES(sha256)',
-      [$planes[$d['siglas']], $aid, $d['tipo'], $d['titulo'], $d['archivo'], $d['bytes'], $d['paginas'], $d['sha256']]);
+      [$planes[$d['plan']], $aid, $d['tipo'], $d['titulo'], $d['archivo'], $d['bytes'], $d['paginas'], $d['sha256']]);
     $archivos[$d['archivo']] = true;
   }
   $retirados = [];
