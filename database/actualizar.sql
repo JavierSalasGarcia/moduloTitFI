@@ -1,5 +1,5 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-17 11:16)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-17 11:17)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
@@ -4311,7 +4311,9 @@ CREATE TABLE IF NOT EXISTS plan_documentos (
 -- Planes de estudio anteriores (menú Documentos → Planes de estudio): un plan con nombre no vigente se muestra aparte,
 -- con un selector de plan, para no revolver sus programas con los del plan vigente. Repetible.
 
-SET @hay := (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'plan_estudios' AND column_name = 'nombre');
-SET @sql := IF(@hay = 0, 'ALTER TABLE plan_estudios ADD COLUMN nombre VARCHAR(80) NULL COMMENT ''Nombre del plan anterior (Plan F2…); NULL en el vigente'' AFTER anio', 'DO 0');
-PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+-- Columna nombre: nombre del plan anterior (Plan F2 (2004)…); NULL en el vigente.
+SET @sql = IF(
+  NOT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'plan_estudios' AND column_name = 'nombre'),
+  'ALTER TABLE plan_estudios ADD COLUMN nombre VARCHAR(80) NULL AFTER anio', 'DO 0'
+); PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
