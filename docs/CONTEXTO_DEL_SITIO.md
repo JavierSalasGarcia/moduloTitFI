@@ -174,6 +174,7 @@ QR de verificación.
 | Titulación y Posgrado | `docs/TITULACION.md` |
 | Donación de libros y rol Bibliotecario | `docs/DONACION_LIBROS.md` |
 | Puestos y relevos (una cuenta por persona) | `docs/PUESTOS.md` |
+| Planes de estudio (documentos por asignatura y buscador) | `docs/PLANES_DE_ESTUDIO.md` |
 | Fila | `docs/fila.md` |
 | Asistente de inicio (Jev/Gemini) | `docs/ASISTENTE_JEV_GEMINI.md` |
 | Concesiones de acceso | `docs/CONCESIONES_DE_ACCESO.md` |
@@ -488,3 +489,7 @@ En posgrado los dos exámenes llevan **cinco propietarios y dos suplentes** (sie
 
 ### Consejos: editar la redacción del caso mientras se proyecta (2026-12-16)
 En la pantalla de sesión de ambos Consejos, la solicitud y los antecedentes se corrigen ahí mismo con «✎ Editar» (también en modo proyección), con el mismo Guardar, Deshacer y cola local de los acuerdos. Sin ruta ni migración nuevas: `SesionController::guardar` acepta `solicitud_html` y `antecedentes_html`. Detalle: `docs/CONSEJOS.md`.
+
+### Planes de estudio (migración 103, 2026-12-16)
+- Documentos → **Planes de estudio** (`/planes`, módulo `Planes`): plan curricular de cada licenciatura y, por asignatura y semestre, un icono por documento (programa de estudios, guía de evaluación, guía pedagógica, guion instruccional). Buscador dinámico de asignaturas entre carreras, con filtros por carrera y por tipo de documento. Lo ve toda cuenta con sesión.
+- PDF en `storage/planes/` (no versionados); se cargan con `tools/planes/cargar.py` a partir de `tools/planes/catalogo.txt` y `storage/planes/manifiesto.json`. Ver `docs/PLANES_DE_ESTUDIO.md`.

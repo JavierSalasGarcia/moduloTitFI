@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-15 15:40)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-17 01:22)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (86 fuentes, en orden).
+-- a partir de las migraciones (88 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4238,4 +4238,70 @@ SELECT id FROM programas WHERE nivel = 'posgrado' AND siglas IN ('MCI', 'DCI', '
 UPDATE pos_programa_sinodo s JOIN programas p ON p.id = s.programa_id
    SET s.solo_uno_director = IF(p.siglas IN ('MCI', 'DCI', 'DCTBC', 'MIAA'), 1, 0)
  WHERE @regla_nueva = 1 AND p.nivel = 'posgrado' AND p.siglas IN ('MCI', 'DCI', 'DCTBC', 'MIAA', 'MICS', 'MMT');
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/102_consejos_redacciones_preparadas.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Redacciones preparadas del acuerdo del Consejo Académico: antes de la sesión se escribe, caso por caso, cómo quedaría el acuerdo si se avala,
+-- si se avala con condición o si no se avala. En la sesión, al elegir la decisión, el cuadro del acuerdo se llena con esa redacción y se
+-- edita en pleno; lo que se guarda en la sesión (acuerdo_academico) es la respuesta definitiva y no toca estas redacciones.
+-- Repetible.
+
+SET @s = (SELECT IF(COUNT(*) = 0, "ALTER TABLE consejos_asuntos ADD COLUMN redac_avala TEXT NULL", 'DO 0')
+            FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'consejos_asuntos' AND COLUMN_NAME = 'redac_avala');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+SET @s = (SELECT IF(COUNT(*) = 0, "ALTER TABLE consejos_asuntos ADD COLUMN redac_no_avala TEXT NULL", 'DO 0')
+            FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'consejos_asuntos' AND COLUMN_NAME = 'redac_no_avala');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+SET @s = (SELECT IF(COUNT(*) = 0, "ALTER TABLE consejos_asuntos ADD COLUMN redac_condiciona TEXT NULL", 'DO 0')
+            FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'consejos_asuntos' AND COLUMN_NAME = 'redac_condiciona');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/103_planes_de_estudio.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Planes de estudio de las licenciaturas (menú Documentos → Planes de estudio): plan curricular, asignaturas por periodo y los
+-- documentos de cada una (programa de estudios, guía de evaluación, guía pedagógica, guion instruccional…).
+-- Los PDF viven en storage/planes/ y el contenido se carga con tools/planes/cargar.py (docs/PLANES_DE_ESTUDIO.md). Repetible.
+
+CREATE TABLE IF NOT EXISTS plan_estudios (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  programa_id SMALLINT UNSIGNED NOT NULL,
+  anio SMALLINT UNSIGNED NOT NULL COMMENT 'Año de aprobación del plan',
+  creditos SMALLINT UNSIGNED NULL,
+  vigente TINYINT(1) NOT NULL DEFAULT 1,
+  UNIQUE KEY uq_plan (programa_id, anio),
+  CONSTRAINT fk_plan_programa FOREIGN KEY (programa_id) REFERENCES programas (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+CREATE TABLE IF NOT EXISTS plan_asignaturas (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  plan_id INT UNSIGNED NOT NULL,
+  nombre VARCHAR(160) NOT NULL,
+  periodo TINYINT UNSIGNED NOT NULL,
+  optativa TINYINT(1) NOT NULL DEFAULT 0,
+  linea VARCHAR(80) NULL COMMENT 'Línea de acentuación de las optativas',
+  orden SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  UNIQUE KEY uq_asignatura (plan_id, nombre),
+  CONSTRAINT fk_asignatura_plan FOREIGN KEY (plan_id) REFERENCES plan_estudios (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+CREATE TABLE IF NOT EXISTS plan_documentos (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  plan_id INT UNSIGNED NOT NULL,
+  asignatura_id INT UNSIGNED NULL COMMENT 'NULL: documento del plan completo',
+  tipo VARCHAR(30) NOT NULL COMMENT 'Clave de App\\Modules\\Planes\\Planes::TIPOS',
+  titulo VARCHAR(200) NOT NULL,
+  archivo VARCHAR(255) NOT NULL COMMENT 'Ruta dentro de storage/',
+  bytes INT UNSIGNED NOT NULL DEFAULT 0,
+  paginas SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  sha256 CHAR(64) NOT NULL,
+  creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_archivo (archivo),
+  KEY ix_asignatura (asignatura_id, tipo),
+  CONSTRAINT fk_documento_plan FOREIGN KEY (plan_id) REFERENCES plan_estudios (id) ON DELETE CASCADE,
+  CONSTRAINT fk_documento_asignatura FOREIGN KEY (asignatura_id) REFERENCES plan_asignaturas (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 

@@ -1,0 +1,107 @@
+# Mapas curriculares vigentes de las licenciaturas (Dirección de Estudios Profesionales). Información pública, sin datos de personas.
+# Lo lee tools/planes/cargar.py.  Formato:
+#   @SIGLAS|año|créditos          abre un plan
+#   periodo|asignatura; asignatura; …                  obligatorias
+#   periodo*línea|asignatura; …                        optativas (la línea de acentuación puede ir vacía)
+#   =nombre en la portada|nombre del mapa              equivalencia cuando la portada y el mapa no coinciden
+
+@ICI|2019|446
+1|Mecánica de la partícula; Programación básica; Geometría analítica; Cálculo I; El ingeniero y su entorno socioeconómico; Álgebra superior; Comunicación oral y escrita
+2|Estática; Lenguaje gráfico; Ecuaciones diferenciales; Cálculo II; Epistemología; Álgebra lineal; Inglés 5
+3|Dinámica; Mecánica de materiales; Métodos numéricos; Cálculo III; Geomática; Probabilidad y estadística; Inglés 6
+4|Materiales para ingeniería civil; Teoría estructural; Geología; Mecánica del medio continuo; Química; Métodos estadísticos; Inglés 7
+5|Procesos constructivos; Análisis estructural I; Geotecnia I; Hidráulica; Termodinámica y electromagnetismo; Economía; Inglés 8
+6|Instalaciones; Análisis estructural II; Geotecnia II; Hidráulica de canales; Ingeniería de sistemas I; Ingeniería económica; Habilidades directivas
+7|Programación y presupuestación; Diseño de estructuras de concreto; Sustentabilidad e impacto ambiental; Hidrología; Ingeniería de sistemas II; Transporte; Evaluación de proyectos
+8|Legislación en la construcción; Diseño de estructuras de acero; Obras de hidráulica; Abastecimiento de agua potable y alcantarillado; Vías terrestres; Integrativa profesional
+9|Proyecto de investigación; Administración de la construcción; Software de construcción; Sistemas de tratamiento; Pavimentos; Ética y responsabilidad profesional
+10|Práctica profesional
+8*|Software de transporte; Proyecto ejecutivo de carreteras; Estructuras de mampostería; Concreto presforzado; Hidráulica de ríos; Aprovechamientos hidráulicos; Sustainable buildings; Software de optimización
+9*|Ferrocarriles; Carreteras; Puentes; Proyecto estructural; Tratamiento de agua residual municipal; Modelación computacional en hidráulica; Disposición de residuos sólidos; Estrategias competitivas; Supervisión de obra
+
+@ICO|2019|410
+1|Física; Álgebra superior; Programación I; Geometría analítica; Cálculo I; El ingeniero y su entorno socioeconómico
+2|Epistemología; Ecuaciones diferenciales; Álgebra lineal; Programación II; Química; Cálculo II; Inglés 5
+3|Comunicación y relaciones humanas; Probabilidad y estadística; Matemáticas discretas; Paradigmas de programación I; Bases de datos I; Cálculo III; Inglés 6
+4|Arquitectura de computadoras; Métodos estadísticos; Métodos numéricos; Paradigmas de programación II; Bases de datos II; Electromagnetismo; Inglés 7
+5|Circuitos eléctricos y electrónicos; Transmisión de datos; Investigación de operaciones; Ingeniería de software I; Ensambladores; Inteligencia artificial; Inglés 8
+6|Sistemas analógicos; Protocolos de comunicación de datos; Administración de recursos informáticos; Ingeniería de software II; Compiladores; Procesamiento de imágenes digitales
+7|Sistemas digitales; Arquitectura de redes; Administración de proyectos informáticos; Ciencia de los datos; Sistemas operativos; Robótica; Graficación computacional
+8|Sistemas embebidos; Seguridad de la información; Gestión de proyectos de investigación; Tecnologías computacionales I; Integrativa profesional; Ética profesional y sustentabilidad
+9|Proyecto integral de comunicación de datos; Proyecto integral de ingeniería de software; Tecnologías computacionales II
+10|Práctica profesional
+8*|Análisis y diseño de redes; Visión artificial; Reconocimiento de patrones
+9*|Gestión de redes; Computing in industry; Interacción hombre-máquina; Tecnologías emergentes; Tópicos de tecnologías de datos; Sistemas interactivos
+
+@IEL|2019|450
+1|Programación básica; Álgebra superior; Geometría analítica; Cálculo I; Expresión oral y escrita; El ingeniero y su entorno socioeconómico
+2|Epistemología; Álgebra lineal; Cálculo II; Ecuaciones diferenciales; Estática; Química; Inglés 5
+3|Probabilidad y estadística; Metrología; Cálculo III; Dinámica; Física de semiconductores; Termodinámica; Inglés 6
+4|Métodos numéricos; Circuitos eléctricos; Cálculo avanzado; Ciencia, tecnología y sociedad; Dibujo electrónico; Teoría electromagnética I; Inglés 7
+5|Modelado de sistemas dinámicos aplicados; Sistemas lineales y señales; Electrónica I; Administración de la producción; Máquinas eléctricas; Teoría electromagnética II; Inglés 8
+6|Control analógico y digital I; Sistemas digitales; Electrónica II; Instalaciones eléctricas; Física de ondas; Radiación y propagación electromagnética
+7|Control analógico y digital II; Microcontroladores; Electrónica de potencia I; Costos y evaluación de proyectos; Ética profesional; Comunicación I
+8|Instrumentación; Programación paralela y sistemas operativos en tiempo real; Electrónica de potencia II; Mantenimiento industrial; Calidad; Comunicación II; Integrativa profesional
+9|Filtrado de señales; Sistemas embebidos; Redes de comunicación; Control de procesos industriales
+10|Práctica profesional
+9*|Bioelectronics; Ingeniería de audio; Robótica; Electrónica de potencia en sistemas sustentables; Electrónica de los sistemas de transporte; Telefonía; Control avanzado
+
+@IIA|2024|352
+1|Programación I; Matemáticas discretas; Matemáticas para inteligencia artificial; Álgebra superior y geometría analítica; Cultura de paz, igualdad de género e inclusión; Ética de la confianza como responsabilidad; English 5
+2|Programación II; Estructuras de datos; Cálculo de una variable; Álgebra lineal; Lenguajes formales y autómatas; English 6
+3|Paradigmas de programación; Bases de datos; Cálculo multivariable; Probabilidad y estadística; Computer networks; English 7
+4|Distributed systems; Ingeniería de software I; Knowledge representation; Experimental design; Optimización; Electrónica; English 8
+5|Teoría de la decisión; Software engineering II; Machine learning; Seguridad cibernética; Normatividad de la inteligencia artificial; Embedded systems and internet of things
+6|Digital image processing; Natural language processing; Ciencia de los datos; Metaheurísticas; Ingeniería económica; Integrativa profesional
+7|Programación en la nube y virtualización; Explainable artificial intelligence; Business management; Gestión de proyectos y administración de tecnologías de la información; Ética de la persona y la comunidad
+8|Artificial intelligence project; Práctica profesional
+6*|Wearable computing; Pattern recognition; Artificial neural networks and deep learning; Evolutionary computation; 3D visualization; Robot programming
+7*|Reinforcement learning; Generative artificial intelligence; Big data; Computer vision; Automatic text processing; Domotic and smart cities; Human-computer interaction
+=30 visualization|3D visualization
+=Software engineering 11|Software engineering II
+=Inglés 7|English 7
+
+@IME|2019|432
+1|El ingeniero y su entorno socioeconómico; Álgebra superior; Geometría analítica; Cálculo I; Mecánica de la partícula; Programación básica
+2|Epistemología; Álgebra lineal; Cálculo II; Ecuaciones diferenciales; Estática; Dibujo mecánico I; Inglés 5
+3|Cultura y comunicación; Probabilidad y estadística; Cálculo III; Dinámica; Mecánica de materiales; Química; Metrología dimensional; Inglés 6
+4|Métodos numéricos; Mecánica del medio continuo; Electricidad y magnetismo; Vibraciones mecánicas; Microeconomía; Ciencia de materiales I; Dibujo mecánico II; Inglés 7
+5|Problemas socioeconómicos de México; Ciencia de materiales II; Metrología eléctrica y electrónica; Circuitos eléctricos; Termodinámica; Procesos de manufactura; Análisis de mecanismos; Inglés 8
+6|Investigación de operaciones; Dinámica de sistemas; Máquinas eléctricas; Electrónica; Ingeniería térmica; Desarrollo de habilidades directivas; Diseño de transmisiones; Integrativa profesional
+7|Administración industrial; Control clásico; Instalaciones eléctricas industriales; Ingeniería económica; Transferencia de calor; Mecánica de fluidos; Manufactura aplicada; Termoquímica
+8|Administración de la producción; Automatización de procesos industriales; Diseño de elementos de máquinas; Proyectos de ingeniería; Diseño de equipo térmico; Turbomaquinaria
+9|Ética en ingeniería; Informes técnicos en ingeniería; Diseño de herramental; Gestión empresarial; Control ambiental
+10|Práctica profesional
+8*Administrativa|Calidad y normatividad; Contabilidad administrativa; Mantenimiento industrial; Psicología industrial; Producción automatizada
+9*Administrativa|World class manufacturing; Proyectos industriales
+8*Diseño mecánico|Análisis de tolerancias; Diseño de mecanismos; Diseño mecánico especializado; Tribología
+9*Diseño mecánico|Dies and mold design; Método del elemento finito
+8*Ingeniería automotriz|Diseño de experimentos; Ingeniería de manufactura automotriz; Engineering in the automotive industry; Sistemas automotrices
+9*Ingeniería automotriz|Calibración automotriz; Diseño de sistemas de transmisión
+8*Plásticos y manufactura|Materiales poliméricos; Tecnologías para el reciclado de plásticos; Tecnologías de procesamiento de plásticos; Caracterización de plásticos
+9*Plásticos y manufactura|Diseño de sistemas de manufactura; Computer aided manufacturing; Procesos de formado de metales
+8*Eléctrica y control|Ahorro de energía eléctrica; Control de sistemas de potencia; Control digital; Robotics
+9*Eléctrica y control|Automatización avanzada; Diseño mecatrónico; Instalaciones electromecánicas
+8*Termofluidos|Acondicionamiento de aire; Ciclos de potencia avanzados; Diagnósticos energéticos; Máquinas de desplazamiento positivo
+9*Termofluidos|Diseño de generadores de vapor; Thermal engine design; Diseño de turbomáquinas
+=Diseño de generadores de vapor de agua|Diseño de generadores de vapor
+
+@ISES|2024|404
+1|Álgebra superior; Programación básica; Cálculo I; Geometría analítica; Física; Cultura de paz, igualdad de género e inclusión
+2|Álgebra lineal; Probabilidad y estadística; Cálculo II; Ecuaciones diferenciales; Química orgánica y organometálica; Ética de la confianza como responsabilidad; Inglés 5
+3|Dibujo técnico; Mecánica clásica; Cálculo III; Métodos numéricos; Ciencia de materiales; Inglés 6
+4|Electricidad y magnetismo; Mecánica del medio continuo; Economía de proyectos sostenibles; Termodinámica; Métodos experimentales; Metrología dimensional y eléctrica; Inglés 7
+5|Circuitos eléctricos y electrónicos; Mecánica de materiales; Mecánica de fluidos; Ingeniería térmica; Geometría solar y solarimetría; Tecnología del hidrógeno; Inglés 8
+6|Máquinas eléctricas; Ingeniería del desarrollo sostenible; Conversión de la energía eólica; Sistemas geotérmicos; Integrativa profesional; Transferencia de calor; Termoquímica
+7|Control e instrumentación; Bioenergía; Turbomaquinaria; Edificaciones sustentables; Sistemas fotovoltaicos; Diseño de equipo térmico; Tecnología ecológica
+8|Instalaciones eléctricas; Electrónica de potencia; Sistemas para el almacenamiento de la energía; Redes inteligentes; Pequeñas centrales hidroeléctricas; Diagnósticos energéticos; Ética de la persona y la comunidad
+9|Investigación en sistemas energéticos; Práctica profesional
+6*Solar|Solar thermal energy conversion
+7*Solar|Materiales para aplicaciones fototérmicas
+8*Solar|Materiales para aplicaciones optoelectroquímicas; Mercado fotovoltaico
+6*Eólica|Ingeniería de aeromotores
+7*Eólica|Computational fluid dynamics
+8*Eólica|Desarrollo de parques eólicos; Integridad en aerogeneradores
+6*Bioenergía|Bioquímica energética
+7*Bioenergía|Biocombustibles
+8*Bioenergía|Biorefineries; Calor de proceso

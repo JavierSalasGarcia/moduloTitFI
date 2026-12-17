@@ -1,0 +1,30 @@
+{
+  "clave": "planes",
+  "nombre": "Planes de estudio",
+  "version": "1.0.0",
+  "descripcion": "Planes curriculares de las licenciaturas y, por asignatura, su programa de estudios, guía de evaluación, guía pedagógica y guion instruccional, con buscador de asignaturas entre carreras.",
+  "roles": [],
+  "consulta": [
+    {
+      "ruta": "planes",
+      "titulo": "Planes de estudio",
+      "descripcion": "Plan curricular de cada licenciatura y los programas y guías de cada asignatura, con buscador por asignatura.",
+      "palabras": "plan planes estudio curricular mapa malla materias materia asignatura asignaturas unidad aprendizaje programa programas guia guias evaluacion pedagogica guion instruccional temario carrera licenciatura semestre optativas creditos"
+    }
+  ],
+  "menu": [
+    {
+      "seccion": "RECURSOS",
+      "titulo": "Planes de estudio",
+      "ruta": "planes",
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
+      "orden": 32,
+      "descripcion": "Plan curricular de cada carrera y los programas y guías de cada asignatura, con buscador."
+    }
+  ],
+  "rutas": {
+    "GET /planes": ["App\\Modules\\Planes\\PlanesController", "index"],
+    "GET /planes/archivo/{id}": ["App\\Modules\\Planes\\PlanesController", "archivo"],
+    "GET /planes/{siglas}": ["App\\Modules\\Planes\\PlanesController", "carrera"]
+  }
+}
