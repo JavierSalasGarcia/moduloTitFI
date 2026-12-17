@@ -8,8 +8,8 @@ Módulo `app/Modules/Planes`. Lo ve cualquier cuenta con sesión; es informació
   lleva un icono por documento: programa de estudios, guía de evaluación, guía pedagógica, guion instruccional.
 - **Planes anteriores** (`/planes/{siglas}?plan=<año>`): bajo el selector de carrera, un segundo selector cambia entre el plan vigente
   y los anteriores (Plan F2 2004 de ICI, ICO, IEL e IME; Plan F3 de ISES, anterior a 2024). Un plan anterior lleva una leyenda que lo
-  distingue y sus programas nunca se mezclan con los del vigente: solo aparecen al elegirlo. Los planes flexibles F2 no tienen semestre fijo
-  y se agrupan por área (o en un solo biombo cuando la fuente no trae áreas). El buscador de un plan anterior busca en ese plan y, debajo,
+  distingue y sus programas nunca se mezclan con los del vigente: solo aparecen al elegirlo. Tienen la misma estructura que los vigentes:
+  un biombo por semestre según la trayectoria ideal de 10 periodos y las optativas por línea de acentuación. El buscador de un plan anterior busca en ese plan y, debajo,
   muestra la asignatura «En los planes vigentes»; el índice del buscador solo contiene planes vigentes.
 - `/planes/archivo/{id}`: entrega el PDF (solo con sesión; `?descargar=1` lo descarga).
 
@@ -21,8 +21,8 @@ La búsqueda queda en la dirección (`/planes/ime?q=robótica`); al borrarla, lo
 ## Datos
 
 - Tablas `plan_estudios` (con `nombre` y `vigente = 0` en los planes anteriores, migración 104), `plan_asignaturas`, `plan_documentos` (migración 103). Los PDF están en `storage/planes/<SIGLAS>/` (los de planes anteriores en `<SIGLAS>/<año>/`) y nunca se versionan.
-- `tools/planes/catalogo.txt`: asignaturas por periodo según el mapa curricular de cada plan (2019: ICI, ICO, IEL, IME; 2024: IIA, ISES). Un plan anterior se abre con `@SIGLAS|año|0|Nombre` y sus
-  asignaturas por área con `0#Área|a; b`.
+- `tools/planes/catalogo.txt`: asignaturas por periodo según el mapa curricular de cada plan (2019: ICI, ICO, IEL, IME; 2024: IIA, ISES). Un plan anterior se abre con `@SIGLAS|año|0|Nombre`.
+  Las asignaturas que salen del catálogo se retiran al cargar.
 - `storage/planes/manifiesto.json` (local): un renglón por PDF con siglas, `anio` (opcional; sin él es el plan vigente), asignatura, tipo, título, archivo, bytes, páginas y SHA-256.
 - Tipos de documento: `App\Modules\Planes\Planes::TIPOS`. Un tipo nuevo se agrega ahí y en `TIPOS` de `tools/planes/cargar.py`; su icono y su
   columna aparecen solos en cuanto hay un documento de ese tipo.

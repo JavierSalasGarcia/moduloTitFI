@@ -123,7 +123,7 @@ try {
     $nombres = array_column($p['asignaturas'], 0);
     foreach ($db::todas('SELECT id, nombre FROM plan_asignaturas WHERE plan_id = ?', [$pid]) as $a) {
       $asig[$k][$a['nombre']] = (int) $a['id'];
-      if (!in_array($a['nombre'], $nombres, true)) $sobran[] = $k . ': ' . $a['nombre'];
+      if (!in_array($a['nombre'], $nombres, true)) $sobran[(int) $a['id']] = $k . ': ' . $a['nombre'];
     }
   }
   $archivos = [];
@@ -137,12 +137,15 @@ try {
   foreach ($db::todas('SELECT id, archivo FROM plan_documentos') as $r) if (!isset($archivos[$r['archivo']])) {
     $db::ejecutar('DELETE FROM plan_documentos WHERE id = ?', [$r['id']]); $retirados[] = $r['archivo'];
   }
+  // Lo que ya no está en el catálogo se retira (sus documentos ya se reasignaron arriba o salieron del manifiesto).
+  foreach (array_keys($sobran) as $id) $db::ejecutar('DELETE FROM plan_asignaturas WHERE id = ?', [$id]);
+  $sobran = array_values($sobran);
   $pdo->commit();
 } catch (Throwable $e) { $pdo->rollBack(); throw $e; }
 $base = \App\Core\App::config('archivos.storage'); $sin = [];
 foreach ($x['docs'] as $d) if (!is_file("$base/{$d['archivo']}") || filesize("$base/{$d['archivo']}") !== $d['bytes']) $sin[] = $d['archivo'];
 return ['planes' => count($planes), 'asignaturas' => (int) $db::valor('SELECT COUNT(*) FROM plan_asignaturas'),
-  'documentos' => (int) $db::valor('SELECT COUNT(*) FROM plan_documentos'), 'registros_retirados' => $retirados, 'asignaturas_fuera_del_catalogo' => $sobran, 'archivos_sin_coincidir' => $sin];
+  'documentos' => (int) $db::valor('SELECT COUNT(*) FROM plan_documentos'), 'registros_retirados' => $retirados, 'asignaturas_retiradas' => $sobran, 'archivos_sin_coincidir' => $sin];
 """)
 
 
