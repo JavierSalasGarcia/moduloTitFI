@@ -32,7 +32,7 @@ corregir UA se edita `reins_ua` (clave por Plan-Versión).
 ## Fecha y hora de reinscripción (migración 108)
 
 - **Banner** (`app/Views/banner_reinscripcion.php`, `Services\Citas::banner`): en cada página de todo alumno con el correo verificado, sin poder
-  ocultarlo, hasta que cierra el periodo vigente. Con el número de cuenta validado muestra número, nombre y plan del padrón y la fecha, o «Pendiente»
+  ocultarlo, hasta que cierra el periodo vigente. Con el número de cuenta validado muestra el periodo vigente, número, nombre y plan del padrón y la fecha, o «Pendiente»
   mientras no se cargue. Sin número validado muestra el botón «Urgente: valida tu número de cuenta»; si está en revisión, lo dice.
 - **Carga**: `/reinscripciones/configuracion`, CSV con `cuenta,fecha,hora` (`Citas::cargarCsv`). Idempotente: un valor por número de cuenta y
   periodo (`reins_citas`); si cambió, se sobreescribe con el más reciente y, si un número se repite en el archivo, vale el último renglón. No borra
