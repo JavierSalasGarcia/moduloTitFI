@@ -17,7 +17,7 @@
 8|Legislación en la construcción; Diseño de estructuras de acero; Obras de hidráulica; Abastecimiento de agua potable y alcantarillado; Vías terrestres; Integrativa profesional
 9|Proyecto de investigación; Administración de la construcción; Software de construcción; Sistemas de tratamiento; Pavimentos; Ética y responsabilidad profesional
 10|Práctica profesional
-8*|Software de transporte; Proyecto ejecutivo de carreteras; Estructuras de mampostería; Concreto presforzado; Hidráulica de ríos; Aprovechamientos hidráulicos; Sustainable buildings; Software de optimización
+8*|Software de transporte; Proyecto ejecutivo de carreteras; Estructuras de mampostería; Concreto preforzado; Hidráulica de ríos; Aprovechamientos hidráulicos; Sustainable buildings; Software de optimización
 9*|Ferrocarriles; Carreteras; Puentes; Proyecto estructural; Tratamiento de agua residual municipal; Modelación computacional en hidráulica; Disposición de residuos sólidos; Estrategias competitivas; Supervisión de obra
 
 @ICO|2019|410
@@ -33,6 +33,7 @@
 10|Práctica profesional
 8*|Análisis y diseño de redes; Visión artificial; Reconocimiento de patrones
 9*|Gestión de redes; Computing in industry; Interacción hombre-máquina; Tecnologías emergentes; Tópicos de tecnologías de datos; Sistemas interactivos
+0*|Normatividad de la inteligencia artificial; Gobernanza de TI; Realidad virtual y aumentada; Web services; Diseño y programación de videojuegos; Auditoría informática; Microservicios; Machine learning; Deep learning; Ciberseguridad; Knowledge representation; Artificial intelligence IoT; Instrumentación y automatización; Principios SOLID y patrones de diseño; Cómputo cuántico
 
 @IEL|2019|450
 1|Programación básica; Álgebra superior; Geometría analítica; Cálculo I; Expresión oral y escrita; El ingeniero y su entorno socioeconómico
@@ -53,8 +54,8 @@
 3|Paradigmas de programación; Bases de datos; Cálculo multivariable; Probabilidad y estadística; Computer networks; English 7
 4|Distributed systems; Ingeniería de software I; Knowledge representation; Experimental design; Optimización; Electrónica; English 8
 5|Teoría de la decisión; Software engineering II; Machine learning; Seguridad cibernética; Normatividad de la inteligencia artificial; Embedded systems and internet of things
-6|Digital image processing; Natural language processing; Ciencia de los datos; Metaheurísticas; Ingeniería económica; Integrativa profesional
-7|Programación en la nube y virtualización; Explainable artificial intelligence; Business management; Gestión de proyectos y administración de tecnologías de la información; Ética de la persona y la comunidad
+6|Digital image processing; Natural lenguaje processing; Ciencia de los datos; Metaheurísticas; Ingeniería económica; Integrativa profesional
+7|Programación en la nube y virtualización; Explainable artifical intelligence; Bussiness management; Gestión de proyectos y administración de TI; Ética de la persona y la comunidad
 8|Artificial intelligence project; Práctica profesional
 6*|Wearable computing; Pattern recognition; Artificial neural networks and deep learning; Evolutionary computation; 3D visualization; Robot programming
 7*|Reinforcement learning; Generative artificial intelligence; Big data; Computer vision; Automatic text processing; Domotic and smart cities; Human-computer interaction
@@ -91,7 +92,7 @@
 1|Álgebra superior; Programación básica; Cálculo I; Geometría analítica; Física; Cultura de paz, igualdad de género e inclusión
 2|Álgebra lineal; Probabilidad y estadística; Cálculo II; Ecuaciones diferenciales; Química orgánica y organometálica; Ética de la confianza como responsabilidad; Inglés 5
 3|Dibujo técnico; Mecánica clásica; Cálculo III; Métodos numéricos; Ciencia de materiales; Inglés 6
-4|Electricidad y magnetismo; Mecánica del medio continuo; Economía de proyectos sostenibles; Termodinámica; Métodos experimentales; Metrología dimensional y eléctrica; Inglés 7
+4|Electricidad y magnetismo; Mecánica de medio continuo; Economía de proyectos sostenibles; Termodinámica; Métodos experimentales; Metrología dimensional y eléctrica; Inglés 7
 5|Circuitos eléctricos y electrónicos; Mecánica de materiales; Mecánica de fluidos; Ingeniería térmica; Geometría solar y solarimetría; Tecnología del hidrógeno; Inglés 8
 6|Máquinas eléctricas; Ingeniería del desarrollo sostenible; Conversión de la energía eólica; Sistemas geotérmicos; Integrativa profesional; Transferencia de calor; Termoquímica
 7|Control e instrumentación; Bioenergía; Turbomaquinaria; Edificaciones sustentables; Sistemas fotovoltaicos; Diseño de equipo térmico; Tecnología ecológica
@@ -111,18 +112,18 @@
 @ICI|2004|0|Plan F2 (2004)
 1|Álgebra superior; Cálculo 1; Geometría analítica; Programación básica; Sociedad e ingeniería
 2|Álgebra lineal; Cálculo 2; Ecuaciones diferenciales; Estática; Lenguaje gráfico; Epistemología de la ciencia
-3|Probabilidad y estadística; Cálculo 3; Métodos numéricos; Dinámica; Fisicoquímica; Inglés C1
+3|Probabilidad y estadística; Cálculo 3; Métodos numéricos; Dinámica; Físico-química; Inglés C1
 4|Métodos estadísticos; Física; Teoría de la técnica; Mecánica de materiales; Topografía; Inglés C2
-5|Sistemas de ingeniería civil I; Economía; Mecánica del medio continuo; Teoría estructural; Materiales para ingeniería civil; Geología
-6|Sistemas de ingeniería civil II; Hidráulica I; Análisis estructural I; Ingeniería económica; Instalaciones; Geotecnia I
-7|Hidrología; Hidráulica II; Análisis estructural II; Diseño de elementos de concreto; Construcción I; Geotecnia II
-8|Evaluación de proyectos; Abastecimiento de agua potable y alcantarillado; Diseño de estructuras de acero; Construcción II; Transporte
+5|Sistemas de ingeniería civil 1; Economía; Mecánica del medio continuo; Teoría estructural; Materiales para ingeniería civil; Geología
+6|Sistemas de ingeniería civil 2; Hidráulica 1; Análisis estructural 1; Ingeniería económica; Instalaciones; Geotecnia 1
+7|Hidrología; Hidráulica 2; Análisis estructural 2; Diseño de estructuras de concreto; Construcción 1; Geotecnia 2
+8|Evaluación de proyectos; Abastecimiento de agua potable y alcantarillado; Diseño de estructuras de acero; Construcción 2; Transporte
 9|Obras hidráulicas; Sistemas de tratamiento; Impacto ambiental; Legislación y construcción; Vías terrestres
 10|Aprovechamientos hidráulicos; Seminario de investigación; Administración de la construcción
 0*Estructuras|Puentes; Vivienda; Concreto presforzado; Proyecto terminal
-0*Hidráulica e hidrología|Hidráulica de ríos; Disposición de residuos; Elementos finitos; Sistemas de riego y drenaje
+0*Hidráulica e hidrología|Hidráulica de ríos; Disposición de residuos; Elementos finitos; Sistema de riego y drenaje
 0*Transporte y vías terrestres|Carreteras; Proyecto ejecutivo de carreteras; Análisis de elementos para el diseño de estrategias competitivas; Software de transporte
-0*General|Cálculo de variable compleja; Gestión de proyectos; Paquetes computacionales (sistemas de información geográfica); Desarrollo sustentable
+0*General|Cálculo de variable compleja; Gestión de proyectos; Paquetes computacionales; Desarrollo sustentable
 
 @ICO|2004|0|Plan F2 (2004)
 1|Álgebra superior; Cálculo 1; Geometría analítica; Programación estructurada; Sociología
@@ -131,9 +132,9 @@
 4|Investigación de operaciones; Metrología; Electricidad y magnetismo; Organización de archivos; Lenguaje ensamblador; Programación orientada a objetos
 5|Comunicación y relaciones humanas; Circuitos eléctricos; Transmisión de datos; Fundamentos de bases de datos; Ensambladores; Programación paralela y distribuida
 6|Economía; Electrónica analógica; Protocolos de red; Bases de datos avanzadas; Compiladores; Sistemas expertos
-7|Administración; Electrónica digital; Modelos de redes; Sistemas gestores de base de datos; Sistemas operativos; Fundamentos de robótica
+7|Administración; Electrónica digital; Modelos de redes; Sistemas gestores de bases de datos; Sistemas operativos; Fundamentos de robótica
 8|Administración de recursos informáticos; Lógica secuencial y combinatoria; Administración de redes; Teoría de sistemas; Tipos de sistemas operativos; Tratamiento de imágenes
-9|Metodología de investigación; Sistemas digitales; Análisis y diseño de redes; Análisis de sistemas; Administración y seguridad de sistemas operativos; Graficación
+9|Metodología de la investigación; Sistemas digitales; Análisis y diseño de redes; Análisis de sistemas; Administración y seguridad de sistemas operativos; Graficación
 10|Arquitectura de computadoras; Seguridad en redes; Diseño de sistemas; Instalación, configuración y comunicación de sistemas operativos; Interacción hombre-máquina
 3*Básicas|Análisis de Fourier; Cálculo numérico; Inferencia estadística; Lectura y redacción; Química general; Simulación; Sociedad e ingeniería; Variable compleja; Ética
 5*Administración de proyectos informáticos|Legislación informática
@@ -155,9 +156,9 @@
 4*Interacción hombre-máquina|Lenguaje de programación estructurado
 5*Interacción hombre-máquina|Lenguaje de programación visual
 6*Interacción hombre-máquina|Desarrollo multimedia
-7*Interacción hombre-máquina|Lenguaje de programación orientada a objetos
+7*Interacción hombre-máquina|Lenguaje de programación orientado a objetos
 8*Interacción hombre-máquina|Minería de datos
-10*Interacción hombre-máquina|Análisis de los lenguajes de programación
+10*Interacción hombre-máquina|Análisis de lenguajes de programación
 
 @IEL|2004|0|Plan F2 (2004)
 1|Álgebra superior; Programación básica; Geometría analítica; Cálculo 1; Crítica de la cultura
@@ -169,17 +170,17 @@
 7|Programación avanzada; Control II; Sistemas digitales II; Filtrado de señales; Electrónica de potencia I; Comunicación II
 8|Proyectos de ingeniería; Control avanzado; Estructuras de comunicación científica; Microprocesadores I; Electrónica de potencia II; Comunicación III
 9|Acústica; Control de procesos industriales; Proyectos de instrumentación; Microprocesadores II; Sociología; Redes de computadoras
-10|El ingeniero en electrónica y su contexto socioeconómico; Administración; Proyecto terminal; Electrónica en la industria
+10|El ingeniero electrónico y su contexto socioeconómico; Administración; Proyecto terminal; Electrónica en la industria
 
 @IME|2004|0|Plan F2 (2004)
 1|Sociedad e ingeniería; Álgebra superior; Programación básica; Cálculo 1; Geometría analítica
-2|Epistemología de la ciencia; Álgebra lineal; Programación avanzada; Cálculo 2; Ecuaciones diferenciales; Mecánica clásica; Dibujo en 2 dimensiones
-3|Inglés C1; Probabilidad y estadística; Cálculo 3; Física general; Estática; Dibujo en 3 dimensiones
+2|Epistemología de la ciencia; Álgebra lineal; Programación avanzada; Cálculo 2; Ecuaciones diferenciales; Mecánica clásica; Dibujo 2D
+3|Inglés C1; Probabilidad y estadística; Cálculo 3; Física general; Estática; Dibujo 3D
 4|Inglés C2; Métodos numéricos; Electricidad y magnetismo; Química; Mecánica de materiales; Ciencia de materiales; Dinámica
-5|Investigación de operaciones; Circuitos eléctricos; Termodinámica; Procesos I; Vibraciones mecánicas
-6|Metrología; Electrónica; Dinámica de sistemas; Ingeniería térmica; Procesos II; Análisis de mecanismos
-7|Administración industrial; Máquinas eléctricas I; Control I; Mecánica de fluidos; Termoquímica; Diseño de elementos de máquinas; Síntesis de mecanismos
-8|Administración de la producción; Máquinas eléctricas II; Control II; Transferencia de calor; Turbomaquinaria; Hidráulica y neumática industrial
+5|Investigación de operaciones; Circuitos eléctricos; Termodinámica; Procesos de manufactura 1; Vibraciones mecánicas
+6|Metrología; Electrónica; Dinámica de sistemas; Ingeniería térmica; Procesos de manufactura 2; Análisis de mecanismos
+7|Administración industrial; Máquinas eléctricas 1; Control 1; Mecánica de fluidos; Termoquímica; Diseño de elementos de máquinas; Síntesis de mecanismos
+8|Administración de la producción; Máquinas eléctricas 2; Control 2; Transferencia de calor; Turbomaquinaria; Hidráulica y neumática industrial
 9|Elaboración de informes técnicos; Ingeniería económica; Instalaciones eléctricas industriales; Diseño de equipo térmico; Diseño de herramental
 10|Problemas socioeconómicos de México; Proyectos de ingeniería; Control ambiental
 5*Básicas|Análisis de Fourier; Análisis de variable compleja; Cálculo tensorial; Psicología industrial; Sociología
@@ -192,23 +193,23 @@
 10*Eléctrica|Proyecto de instalaciones electromecánicas; Sistemas eléctricos de potencia
 8*Energética|Mecánica del medio continuo
 9*Energética|Turbomáquinas generadoras; Turbomáquinas motoras
-10*Energética|Acondicionamiento de aire; Diagnósticos energéticos; Motores térmicos
+10*Energética|Acondicionamiento de aire; Diagnósticos energéticos; Máquinas de desplazamiento positivo; Diseño de motores térmicos
 8*Mecánica|Diseño de mecanismos
-9*Mecánica|Elemento finito; Lubricación
+9*Mecánica|Método de elemento finito; Lubricación
 10*Mecánica|Ingeniería automotriz; Ingeniería de plásticos; Proyecto de diseño de máquinas
 
 @ISES|2011|0|Plan F3 (anterior a 2024)
 1|Álgebra superior; Cálculo I; Geometría analítica; Programación básica; Temas selectos de epistemología de la ciencia
-2|Álgebra lineal; Biología general; Cálculo II; Introducción a la ingeniería de los sistemas energéticos sustentables; Química general
-3|Ecuaciones diferenciales; Física general; Mecánica clásica; Probabilidad y estadística; Variable compleja
-4|Crítica del desarrollo sustentable; Dibujo técnico; Física moderna; Métodos computacionales aplicados a la ingeniería; Mecánica del medio continuo; Termodinámica
-5|Ciencia de materiales; Electricidad y magnetismo; Ingeniería térmica; Mecánica de fluidos; Mecánica de materiales
+2|Álgebra lineal; Biología general; Cálculo II; Introducción a la ingeniería de los sistemas energéticos sustentables; Química general; Inglés C1
+3|Ecuaciones diferenciales; Física general; Mecánica clásica; Probabilidad y estadística; Variable compleja; Inglés C2
+4|Crítica del desarrollo sustentable; Dibujo técnico; Física moderna; Métodos computacionales aplicados a la ingeniería energética; Mecánica del medio continuo; Termodinámica; Inglés D1
+5|Ciencia de materiales; Electricidad y magnetismo; Ingeniería térmica; Mecánica de fluidos; Mecánica de materiales; Inglés D2
 6|Circuitos eléctricos y electrónicos; Ingeniería económica; Métodos experimentales; Tecnología ecológica; Termoquímica; Transferencia de calor
 7|Dinámica de sistemas; Diseño de equipo térmico; Economía ecológica; Geometría solar y solarimetría; Máquinas eléctricas I; Sistemas para el almacenamiento de la energía
-8|Calentamiento solar de fluidos; Ética para el desarrollo sustentable; Fundamentos de aplicación de la energía eólica; Máquinas eléctricas II; Sistemas fotovoltaicos; Sistemas geotérmicos
+8|Calentamiento solar de fluidos; Ética para el desarrollo sustentable; Fundamentos y aplicación de la energía eólica; Máquinas eléctricas II; Sistemas fotovoltaicos; Sistemas geotérmicos
 9|Hibridación de sistemas energéticos; Instalaciones eléctricas; Seminario de titulación I
 10|Práctica profesional; Seminario de titulación II
 0*Bioenergía|Biocombustibles; Diseño de motores térmicos; Microbiología; Temas selectos de sistemas eficientes de combustión; Trigeneración y ciclos avanzados
-0*Comunes|Aplicaciones no eléctricas de la geotermia; Diagnósticos energéticos; Tecnología del hidrógeno
-0*Eólica|Desarrollo de parques eólicos; Diseño de aeromotores; Mini-redes de transmisión inteligente; Pequeñas centrales hidroeléctricas; Turbomaquinaria
+0*Comunes|Aplicaciones no eléctricas de la geotermia; Diagnósticos energéticos; Tecnología del hidrógeno; Termoeconomía
+0*Eólica|Desarrollo de parques eólicos; Diseño de aeromotores; Miniredes de transmisión inteligente; Pequeñas centrales hidroeléctricas; Turbomaquinaria
 0*Solar|Concentración solar; Diseño bioclimático de edificaciones; Materiales para aplicaciones fototérmicas; Materiales para aplicaciones optoelectroquímicas; Temas selectos de sistemas fotovoltaicos

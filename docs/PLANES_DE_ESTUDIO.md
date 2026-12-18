@@ -7,7 +7,8 @@ Módulo `app/Modules/Planes`, con los planes de las seis licenciaturas. Quién v
   Sin número de cuenta validado ven el mensaje de que deben registrarlo; un enlace a otra carrera los lleva a la suya y un PDF ajeno no se encuentra.
 - Los planes se corresponden por antigüedad: el más reciente del padrón en una carrera es el vigente del sitio y los demás, el anterior
   (F19 ↔ 2019; F3 de ICI, ICO, IEL e IME ↔ «Plan F2 (2004)»; F3 de ISES ↔ «Plan F3»).
-- Posgrado y programas sin plan publicado (PME*): mensaje de que su plan aún no está disponible; nunca ven los de licenciatura.
+- Programas PME<carrera> del padrón (PMEICI, PMEICO, PMEIEL, PMEIME, PMEISES): el plan anterior de esa carrera, cuyas asignaturas llevan.
+- Posgrado y programas sin plan publicado: mensaje de que su plan aún no está disponible; nunca ven los de licenciatura.
 
 Páginas:
 
@@ -42,6 +43,7 @@ La búsqueda queda en la dirección (`/planes/ime?q=robótica`); al borrarla, lo
 2. `python tools/planes/cargar.py --simular` y luego `python tools/planes/cargar.py`. Sube solo lo que falta y deja la base igual al
    manifiesto: un renglón retirado desaparece del sitio, pero su PDF no se borra del servidor.
 
-Los nombres de las asignaturas se tomaron de la portada de cada PDF (son escaneados) y se cotejaron con el mapa curricular.
+**Los nombres de las asignaturas son los de SICDE**, tal como vienen ahí (solo se agregan acentos y minúsculas), aunque el PDF o el mapa digan otra cosa.
+Se cotejaron por plan con las claves de `reins_ua`; al cambiar un nombre se cambia también en el manifiesto y, si aplica, en `reins_ua`.
 Los programas de los planes anteriores vienen de la carpeta «coordinaciones» del SharePoint de las coordinaciones; se excluyeron horarios,
 vacantes, listas de equipo de laboratorio y copias idénticas.

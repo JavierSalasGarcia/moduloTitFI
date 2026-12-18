@@ -50,7 +50,15 @@ final class Acceso
     public static function planDeCuenta(string $cuenta): ?array
     {
         $f = PadronAlumnos::porCuenta($cuenta)[0] ?? null;
-        if (!$f || empty($f['programa_id'])) {
+        if (!$f) {
+            return null;
+        }
+        // Los programas PME<carrera> del padrón (PMEICI, PMEIME…) llevan las asignaturas del plan anterior de esa carrera.
+        if (preg_match('/^PME([A-Z]+)$/', (string) $f['programa_sicde'], $m)) {
+            $programa = Database::valor('SELECT id FROM programas WHERE siglas = ?', [$m[1]]);
+            return $programa ? self::plan((int) $programa, false) : null;
+        }
+        if (empty($f['programa_id'])) {
             return null;
         }
         // SICDE y el sitio nombran distinto los planes (F3 ↔ 2004): se corresponden por antigüedad. El más reciente del padrón en esa
@@ -58,7 +66,13 @@ final class Acceso
         $anio = static fn(string $plan): int => (int) preg_replace('/\D+/', '', $plan);
         $ultimo = max(array_map($anio, array_column(Database::todas('SELECT DISTINCT plan FROM alumnos_padron WHERE programa_sicde = ?', [$f['programa_sicde']]), 'plan')) ?: [0]);
         $vigente = $anio((string) $f['plan']) === $ultimo;
-        foreach (Planes::planesDeCarrera((int) $f['programa_id']) as $p) {
+        return self::plan((int) $f['programa_id'], $vigente);
+    }
+
+    /** Plan vigente de una carrera o, si $vigente es falso, el anterior más reciente. */
+    private static function plan(int $programaId, bool $vigente): ?array
+    {
+        foreach (Planes::planesDeCarrera($programaId) as $p) {
             if (((int) $p['vigente'] === 1) === $vigente) {
                 return $p;
             }

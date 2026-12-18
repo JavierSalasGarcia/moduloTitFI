@@ -27,7 +27,7 @@ Versión en línea del formato Excel «Formato movimientos de reinscripción» (
 
 `/reinscripciones/configuracion` (Subdirector Académico o admin): periodo y fechas, revisores de Inglés y Propedéuticas, y cambio opcional del
 revisor de una licenciatura. El catálogo inicial de UA viene de los formatos 2024 de cada carrera (IIA-F24 tomado de SICDE); para agregar o
-corregir UA se edita `reins_ua` (clave por Plan-Versión).
+corregir UA se edita `reins_ua` (clave por Plan-Versión). Se cotejó por clave con SICDE (migración 109 agrega las que faltaban en ICO-F19 e ISES-F24).
 
 ## Fecha y hora de reinscripción (migración 108)
 

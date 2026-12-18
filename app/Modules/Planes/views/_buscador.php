@@ -26,8 +26,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const biombos = [...contenido.querySelectorAll('details')];
   const base = <?= json_encode(url('planes/archivo/'), JSON_HEX_TAG) ?>;
   const limpio = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  // Una misma asignatura se reconoce entre carreras por su nombre; «English 5» de una carrera es «Inglés 5» en las demás.
-  const clave = (n) => limpio(n).replace(/^english (?=\d)/, 'ingles ').replace(/[^a-z0-9]+/g, ' ').trim();
+  // Una misma asignatura se reconoce entre carreras por su nombre; «English 5» de una carrera es «Inglés 5» en las demás y «Cálculo 1» es «Cálculo I».
+  const clave = (n) => limpio(n).replace(/^english (?=\d)/, 'ingles ').replace(/[^a-z0-9]+/g, ' ').trim().replace(/ ([123])$/, (_, d) => ' ' + 'i'.repeat(d));
   const grupos = new Map();
   for (const a of I.asignaturas) {
     const k = clave(a.n);
