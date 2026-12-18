@@ -162,7 +162,7 @@ final class Citas
                   WHERE c.estado = 'validada' AND c.cuenta_indice IN (" . implode(',', array_fill(0, count($grupo), '?')) . ')', $grupo
             ) as $a) {
                 $i = (string) $a['cuenta_indice'];
-                $n += Notificaciones::crear((string) $a['email'], $avisar[$i] ? 'Cambió tu fecha de reinscripción' : 'Ya tienes fecha de reinscripción',
+                $n += Notificaciones::crear((string) $a['email'], $avisar[$i] ? 'Cambió tu fecha y hora de reinscripción' : 'Tu fecha y hora de reinscripción',
                     'Tu reinscripción ' . $periodo . ' es el ' . self::texto($valores[$i]) . '.', 'reinscripciones', 'reinscripciones') > 0 ? 1 : 0;
             }
         }
