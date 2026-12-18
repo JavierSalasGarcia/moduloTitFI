@@ -90,8 +90,8 @@ final class Planes
         return $docs;
     }
 
-    /** Índice para el buscador del navegador: asignaturas de todas las carreras con sus documentos. Información institucional. */
-    public static function indice(array $planes): array
+    /** Índice para el buscador del navegador: asignaturas de todas las carreras (o solo las de $planId) con sus documentos. */
+    public static function indice(array $planes, ?int $planId = null): array
     {
         $salida = ['tipos' => [], 'carreras' => [], 'asignaturas' => []];
         foreach (self::TIPOS as $clave => $t) {
@@ -100,7 +100,7 @@ final class Planes
         foreach ($planes as $p) {
             $salida['carreras'][(int) $p['id']] = ['siglas' => $p['siglas'], 'nombre' => $p['nombre'], 'url' => url('planes/' . strtolower($p['siglas']))];
         }
-        foreach (self::asignaturas() as $a) {
+        foreach (self::asignaturas($planId) as $a) {
             $docs = [];
             foreach (self::TIPOS as $tipo => $t) {
                 foreach ($a['docs'][$tipo] ?? [] as $d) {

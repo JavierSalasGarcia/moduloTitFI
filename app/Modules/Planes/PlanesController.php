@@ -15,6 +15,14 @@ final class PlanesController extends Controller
     public function index(): void
     {
         $planes = Planes::lista() ? Planes::planes() : [];
+        $acceso = $planes ? Acceso::deSesion() : ['estado' => 'todo'];
+        if ($acceso['estado'] === 'propio') {
+            redirigir('planes/' . strtolower((string) $acceso['plan']['siglas']));
+        }
+        if ($acceso['estado'] !== 'todo') {
+            $this->vista('sin_plan', ['titulo' => 'Planes de estudio', 'estado' => $acceso['estado']]);
+            return;
+        }
         // La carrera de quien estudia una va primero.
         $mia = (int) (Auth::usuario()['programa_id'] ?? 0);
         usort($planes, static fn(array $a, array $b): int => ((int) $b['programa_id'] === $mia) <=> ((int) $a['programa_id'] === $mia));
@@ -24,6 +32,18 @@ final class PlanesController extends Controller
     public function carrera(string $siglas): void
     {
         $planes = Planes::lista() ? Planes::planes() : [];
+        $acceso = $planes ? Acceso::deSesion() : ['estado' => 'todo'];
+        if ($acceso['estado'] !== 'todo') {
+            $propio = $acceso['plan'];
+            // Un enlace a otra carrera lo lleva a la suya o al mensaje de qué le falta.
+            if (!$propio || strcasecmp((string) $propio['siglas'], $siglas) !== 0) {
+                redirigir('planes');
+            }
+            $this->vista('carrera', ['titulo' => $propio['carrera'], 'plan' => ['nombre' => $propio['carrera'], 'nombre_plan' => $propio['nombre']] + $propio,
+                'asignaturas' => Planes::asignaturas((int) $propio['id']), 'documentos' => Planes::documentosDelPlan((int) $propio['id']),
+                'planes' => [], 'deCarrera' => [$propio], 'indice' => Planes::indice([['nombre' => $propio['carrera']] + $propio], (int) $propio['id'])]);
+            return;
+        }
         foreach ($planes as $p) {
             if (strcasecmp($p['siglas'], $siglas) === 0) {
                 // ?plan=<año> elige un plan anterior; sin él (o con uno que no existe) se muestra el vigente.
@@ -46,8 +66,14 @@ final class PlanesController extends Controller
     public function archivo(string $id): void
     {
         $d = ctype_digit($id) && Planes::lista() ? Database::una(
-            'SELECT d.titulo, d.archivo, d.tipo, p.siglas FROM plan_documentos d JOIN plan_estudios pl ON pl.id = d.plan_id
+            'SELECT d.titulo, d.archivo, d.tipo, d.plan_id, p.siglas FROM plan_documentos d JOIN plan_estudios pl ON pl.id = d.plan_id
                JOIN programas p ON p.id = pl.programa_id WHERE d.id = ?', [(int) $id]) : null;
+        if ($d) {
+            $acceso = Acceso::deSesion();
+            if ($acceso['estado'] !== 'todo' && (int) ($acceso['plan']['id'] ?? 0) !== (int) $d['plan_id']) {
+                $this->noEncontrado();
+            }
+        }
         $base = realpath((string) App::config('archivos.storage') . '/planes');
         $ruta = $d ? realpath((string) App::config('archivos.storage') . '/' . $d['archivo']) : false;
         if (!$d || $base === false || $ruta === false || !is_file($ruta) || !str_starts_with($ruta, $base . DIRECTORY_SEPARATOR)) {

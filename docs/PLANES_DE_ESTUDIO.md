@@ -1,6 +1,15 @@
 # Planes de estudio (`/planes`, menú Documentos → Planes de estudio)
 
-Módulo `app/Modules/Planes`. Lo ve cualquier cuenta con sesión; es información institucional de las seis licenciaturas.
+Módulo `app/Modules/Planes`, con los planes de las seis licenciaturas. Quién ve qué (`Planes\Acceso::deSesion`, para páginas, buscador y PDF):
+
+- Profesores, coordinaciones, personal y administración: todos los planes.
+- Alumnos: solo el plan en el que están inscritos según el padrón de SICDE (registro vigente de ingreso más reciente), sin selectores.
+  Sin número de cuenta validado ven el mensaje de que deben registrarlo; un enlace a otra carrera los lleva a la suya y un PDF ajeno no se encuentra.
+- Los planes se corresponden por antigüedad: el más reciente del padrón en una carrera es el vigente del sitio y los demás, el anterior
+  (F19 ↔ 2019; F3 de ICI, ICO, IEL e IME ↔ «Plan F2 (2004)»; F3 de ISES ↔ «Plan F3»).
+- Posgrado y programas sin plan publicado (PME*): mensaje de que su plan aún no está disponible; nunca ven los de licenciatura.
+
+Páginas:
 
 - `/planes`: solo se elige una carrera (la de quien estudia una va primero).
 - `/planes/{siglas}` (`ici`, `ico`, `iel`, `iia`, `ime`, `ises`): selector de carrera (una a la vez), plan curricular junto a los datos del plan,
