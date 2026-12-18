@@ -167,7 +167,7 @@ final class AvisoController extends Controller
         }
         Estadisticas::descarga((int) $c['id'], (int) $a['id']);
         $nombre = preg_replace('/[^A-Za-z0-9._-]+/', '_', (string) $a['nombre']) ?: 'archivo.pdf';
-        header('Content-Type: ' . (str_ends_with(strtolower($nombre), '.pdf') ? 'application/pdf' : 'application/octet-stream'));
+        header('Content-Type: ' . (['pdf' => 'application/pdf', 'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'][strtolower(pathinfo($nombre, PATHINFO_EXTENSION))] ?? 'application/octet-stream'));
         header('X-Content-Type-Options: nosniff');
         header('Cache-Control: private, max-age=300');
         header('Content-Disposition: ' . (($_GET['descargar'] ?? '') === '1' ? 'attachment' : 'inline') . '; filename="' . $nombre . '"');

@@ -52,7 +52,7 @@ $borrador = $c['categoria'] === 'Ocultar';
         <?php foreach ($lista as $a): ?>
           <div class="adjunto-fila">
             <a class="adjunto-boton" href="<?= e(url($rutaAviso . '/archivo/' . $a['id'])) ?>" target="_blank" rel="noopener">
-              <span aria-hidden="true">📄</span> <strong><?= e($a['etiqueta']) ?></strong> <small class="texto-suave">PDF · <?= number_format($a['bytes'] / 1024, 0) ?> KB</small>
+              <span aria-hidden="true">📄</span> <strong><?= e($a['etiqueta']) ?></strong> <small class="texto-suave"><?= preg_match('/\.docx?$/i', (string) $a['nombre']) ? 'Word' : 'PDF' ?> · <?= number_format($a['bytes'] / 1024, 0) ?> KB</small>
             </a>
             <a class="btn btn-mini" href="<?= e(url($rutaAviso . '/archivo/' . $a['id'] . '?descargar=1')) ?>" aria-label="Descargar <?= e($a['etiqueta']) ?>">Descargar</a>
             <?php if ($gestiona): ?>
