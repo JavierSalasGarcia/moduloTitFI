@@ -54,3 +54,6 @@ El alumno puede cambiar una sola vez un número ya registrado (validado o en rev
 cuenta. El número nuevo vuelve a compararse con el padrón (si no coincide, va a «Validar registros») y el anterior queda cifrado en
 `alumno_cuentas.cuenta_anterior`. La administración, al actuar como el alumno, lo cambia sin límite. Las solicitudes de reinscripción
 guardan el número vigente al momento de guardarse o enviarse; con el número en revisión no se pueden enviar trámites hasta validarlo.
+
+Al cargar el padrón, `PadronAlumnos::revalidarPendientes()` vuelve a comparar los números en revisión por falta de padrón, número no
+encontrado o nombre distinto; los que ahora coinciden (y nadie más tiene validados) quedan validados y reciben su carrera.

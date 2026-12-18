@@ -11,7 +11,7 @@
     <button class="btn btn-primario" type="submit">Subir y actualizar</button>
   </form>
   <?php if ($resultado): ?>
-  <p style="margin-top:14px"><strong>Resultado:</strong> <?= (int) $resultado['registros'] ?> registros leídos · <?= (int) $resultado['nuevos'] ?> nuevos · <?= (int) $resultado['actualizados'] ?> actualizados<?= (int) $resultado['omitidos'] ? ' · ' . (int) $resultado['omitidos'] . ' omitidos por estar incompletos' : '' ?>.</p>
+  <p style="margin-top:14px"><strong>Resultado:</strong> <?= (int) $resultado['registros'] ?> registros leídos · <?= (int) $resultado['nuevos'] ?> nuevos · <?= (int) $resultado['actualizados'] ?> actualizados<?= (int) $resultado['omitidos'] ? ' · ' . (int) $resultado['omitidos'] . ' omitidos por estar incompletos' : '' ?><?= !empty($resultado['revalidados']) ? ' · ' . (int) $resultado['revalidados'] . ' números de cuenta en revisión quedaron validados' : '' ?>.</p>
   <?php elseif ($ultima): ?>
   <p class="texto-suave" style="margin-top:14px">Última carga: <?= e(date('d/m/Y H:i', strtotime((string) $ultima['cargado_en']))) ?><?= $ultima['cargado_por_nombre'] ? ' por ' . e($ultima['cargado_por_nombre']) : '' ?>, con <?= (int) $ultima['registros'] ?> registros.</p>
   <?php endif; ?>

@@ -322,7 +322,57 @@ final class PadronAlumnos
             throw $e;
         }
         Audit::record('padron::carga', 'correcto');
+        $r['revalidados'] = self::revalidarPendientes();
         return $r;
+    }
+
+    /**
+     * Vuelve a comparar con el padrón los números en revisión que no coincidieron por el padrón (sin padrón cargado, número no
+     * encontrado o nombre distinto); los que ahora coinciden quedan validados como si se hubieran registrado con el padrón ya cargado.
+     * Los que siguen sin coincidir, o cuyo número ya validó otra cuenta, se quedan en «Validar registros».
+     * @return int cuántos quedaron validados
+     */
+    public static function revalidarPendientes(): int
+    {
+        if (!self::cargado()) {
+            return 0;
+        }
+        $n = 0;
+        $filas = Database::todas(
+            "SELECT c.usuario_id, c.cuenta, c.cuenta_indice, u.nombre FROM alumno_cuentas c JOIN usuarios u ON u.id = c.usuario_id
+              WHERE c.estado = 'pendiente' AND c.motivo IN ('sin_padron', 'no_encontrada', 'nombre_distinto')"
+        );
+        foreach ($filas as $f) {
+            $uid = (int) $f['usuario_id'];
+            try {
+                $cuenta = (string) Cifrado::descifrar((string) $f['cuenta'], 'alumno_cuentas.cuenta#' . $uid);
+                $r = self::comprobar(self::normalizarCuenta($cuenta), (string) $f['nombre']);
+                if (!$r['coincide']) {
+                    if ($r['motivo'] !== '') {
+                        Database::ejecutar("UPDATE alumno_cuentas SET motivo = ? WHERE usuario_id = ? AND estado = 'pendiente'", [$r['motivo'], $uid]);
+                    }
+                    continue;
+                }
+                if (Database::valor("SELECT 1 FROM alumno_cuentas WHERE cuenta_indice = ? AND estado = 'validada' AND usuario_id <> ?", [$f['cuenta_indice'], $uid])) {
+                    Database::ejecutar("UPDATE alumno_cuentas SET motivo = 'otra_cuenta' WHERE usuario_id = ? AND estado = 'pendiente'", [$uid]);
+                    continue;
+                }
+                $st = Database::pdo()->prepare(
+                    "UPDATE alumno_cuentas SET estado = 'validada', origen = 'padron', padron_id = ?, motivo = '' WHERE usuario_id = ? AND estado = 'pendiente'"
+                );
+                $st->execute([$r['registro']['id'] ?? null, $uid]);
+                if ($st->rowCount() > 0) {
+                    self::aplicarPrograma($uid, $r['registro']);
+                    $n++;
+                }
+            } catch (\Throwable $e) {
+                error_log('Padrón, revalidar cuenta ' . $uid . ': ' . $e->getMessage());
+            }
+        }
+        if ($n) {
+            Audit::record('padron::revalidacion', 'correcto', $n . ' números de cuenta validados con el padrón');
+        }
+        return $n;
     }
 
     /** Última carga, para mostrarla en la pantalla de carga. */
