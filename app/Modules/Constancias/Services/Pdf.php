@@ -75,7 +75,7 @@ final class Pdf
                 $pdf->Ln(0.6);
             }
         }
-        $caja = self::firma($pdf, (string) $d['firmante_nombre'], array_values(array_filter([(string) $d['firmante_cargo'], 'Facultad de Ingeniería, UAEMéx'])));
+        $caja = self::firma($pdf, (string) $d['firmante_nombre'], array_values(array_filter([(string) $d['firmante_cargo'], 'Facultad de Ingeniería, UAEMéx'])), (int) substr((string) ($d['fecha'] ?? ''), 0, 4) ?: null);
         $bytes = (string) $pdf->Output('S');
         return [self::pie($bytes, (string) $d['folio'], (string) $d['codigo'], $vistaPrevia), $caja];
     }
@@ -318,9 +318,9 @@ final class Pdf
     // ------------------------------------------------------------------ firma y pie
 
     /** «A T E N T A M E N T E», lema, leyenda del año y bloque de firma; devuelve dónde va el sello. */
-    private static function firma(Hoja $pdf, string $nombre, array $cargo): array
+    private static function firma(Hoja $pdf, string $nombre, array $cargo, ?int $anio = null): array
     {
-        $lema = count(LemaAnual::lineas());
+        $lema = count(LemaAnual::lineas($anio));
         $necesario = 6 + 10 + $lema * 4.5 + 24 + 5 + 4.8 * count($cargo);
         if ($pdf->GetY() + $necesario > self::LIMITE) {
             $pdf->AddPage();
@@ -330,7 +330,7 @@ final class Pdf
         $pdf->SetFont('Helvetica', 'B', self::TAM);
         $pdf->Cell(0, 5, 'A T E N T A M E N T E', 0, 1, 'C');
         $pdf->Cell(0, 5, Hoja::l1('PATRIA, CIENCIA Y TRABAJO'), 0, 1, 'C');
-        LemaAnual::imprimir($pdf);
+        LemaAnual::imprimir($pdf, $anio);
         $pdf->Ln(24);
         $y = $pdf->GetY();
         $pdf->SetDrawColor(70, 70, 70);

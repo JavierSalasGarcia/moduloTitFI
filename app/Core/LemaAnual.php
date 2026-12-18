@@ -13,6 +13,7 @@ final class LemaAnual
 
     /** Leyendas conocidas cuando aún no se han guardado en Ajustes. */
     public const POR_OMISION = [
+        '2027' => '2027, Doscientos Años del Origen Constitucional del Instituto Literario del Estado de México',
         '2026' => "2026, Conmemoración del ingreso de la científica y académica\nElena Cárdenas Guerrero al Instituto Científico y Literario",
     ];
 
@@ -33,6 +34,15 @@ final class LemaAnual
         return array_values(array_filter(array_map('trim', preg_split('/\R/u', $texto) ?: []), static fn(string $l): bool => $l !== ''));
     }
 
+    /**
+     * Estilo y tamaño de la leyenda: desde 2027, DM Sans cursiva y negrita de 9 puntos (aviso «Leyenda institucional 2027»);
+     * los documentos de años anteriores conservan el suyo. @return array{0:string,1:float}
+     */
+    public static function estilo(?int $anio = null): array
+    {
+        return ($anio ?? (int) date('Y')) >= 2027 ? ['BI', 9.0] : ['I', 8.5];
+    }
+
     /** Escribe la leyenda en cursivas, centrada y línea por línea, en la posición actual del PDF. */
     public static function imprimir(\FPDF $pdf, ?int $anio = null, float $alto = 4.5): void
     {
@@ -44,7 +54,7 @@ final class LemaAnual
         $ultima = count($lineas) - 1;
         $lineas[0] = '“' . ltrim($lineas[0], '"“«');
         $lineas[$ultima] = rtrim($lineas[$ultima], '"”»') . '”';
-        $pdf->SetFont('Helvetica', 'I', 8.5);
+        $pdf->SetFont('Helvetica', ...self::estilo($anio));
         foreach ($lineas as $l) {
             // Windows-1252 (codificación de las fuentes base de FPDF) sí tiene comillas tipográficas.
             $pdf->Cell(0, $alto, iconv('UTF-8', 'Windows-1252//TRANSLIT', $l) ?: $l, 0, 1, 'C');

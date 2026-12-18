@@ -85,12 +85,14 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
         }
         $pdf->linea('A T E N T A M E N T E', 'B', 11, 'C');
         $pdf->linea('PATRIA, CIENCIA Y TRABAJO', 'B', 11, 'C');
-        $lema = LemaAnual::lineas((int) substr((string) $o['fecha'], 0, 4) ?: null);
+        $anio = (int) substr((string) $o['fecha'], 0, 4) ?: null;
+        $lema = LemaAnual::lineas($anio);
         if ($lema) {
             $lema[0] = '“' . ltrim($lema[0], '"“«');
             $lema[count($lema) - 1] = rtrim($lema[count($lema) - 1], '"”»') . '”';
+            [$estilo, $puntos] = LemaAnual::estilo($anio);
             foreach ($lema as $l) {
-                $pdf->linea($l, 'I', 8.5, 'C');
+                $pdf->linea($l, $estilo, $puntos, 'C');
             }
         }
         $pdf->Ln(8);
