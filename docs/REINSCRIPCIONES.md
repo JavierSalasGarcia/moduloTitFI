@@ -11,6 +11,8 @@ Versión en línea del formato Excel «Formato movimientos de reinscripción» (
 3. Revisa: en la licenciatura, el designado en Configuración o, si no hay, el Coordinador de Docencia vigente del programa
    (`programa_responsables`, cargo coordinador) y en último caso el titular de `programas.depto_id`. Inglés y Propedéuticas: el designado.
    La bandeja está en `/reinscripciones/revision`; aparece en «Pendientes» y en la bandeja única «Por firmar».
+   En el formulario cada renglón es un solo cuadro con autocompletado (clave o nombre, sin acentos) sobre un `<select data-ua>` oculto, que
+   es lo que se envía; lleva `data-sin-filtro` para que `ux.js` no le agregue el campo «Filtrar opciones…». No deja repetir una UA.
 4. El revisor marca procede / no procede por movimiento (o para toda la baja temporal). **Una sola vez** puede devolverla con observaciones
    (`devuelta = 1`); el alumno reedita toda la solicitud y la reenvía (`reenviada`), aunque la captura ya haya cerrado. Después solo cabe la
    decisión final.
