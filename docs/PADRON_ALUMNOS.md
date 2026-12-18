@@ -47,3 +47,10 @@ queda `validada` y se llena `usuarios.programa_id` si estaba vacío. Si no, qued
 pendientes (con lo que dice el padrón para comparar) y registros de profesores por confirmar
 (`CargaRrhh::cuentasPorEnlazar`, la misma lista de «Directorio de profesores», que sigue funcionando). Al rechazar un
 número se pide el motivo, que el alumno ve en su perfil para corregirlo.
+
+## Cambio del número de cuenta (migración 107)
+
+El alumno puede cambiar una sola vez un número ya registrado (validado o en revisión), desde Mi perfil; corregir un número rechazado no
+cuenta. El número nuevo vuelve a compararse con el padrón (si no coincide, va a «Validar registros») y el anterior queda cifrado en
+`alumno_cuentas.cuenta_anterior`. La administración, al actuar como el alumno, lo cambia sin límite. Las solicitudes de reinscripción
+guardan el número vigente al momento de guardarse o enviarse; con el número en revisión no se pueden enviar trámites hasta validarlo.

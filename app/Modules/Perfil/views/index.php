@@ -44,7 +44,9 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
 </section>
 <?php if ($restringido === 'alumno'):
   $estadosCuenta = ['validada' => 'Validado', 'pendiente' => 'En revisión de la Subdirección Académica', 'rechazada' => 'Rechazado'];
-  $editableCuenta = !$alumnoCuenta || $alumnoCuenta['estado'] === 'rechazada'; ?>
+  $editableCuenta = !$alumnoCuenta || $alumnoCuenta['estado'] === 'rechazada';
+  $adminActuando = isset($_SESSION['impersonador']);
+  $puedeCambiarCuenta = !$editableCuenta && ($adminActuando || (int) ($alumnoCuenta['cambios'] ?? 0) === 0); ?>
 <section class="card" style="padding:20px;margin-bottom:18px" id="numero-cuenta">
   <h3 style="margin-top:0">Mi número de cuenta</h3>
   <?php if ($alumnoCuenta): ?>
@@ -60,6 +62,19 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
     <label>Número de cuenta<input type="text" name="cuenta" inputmode="numeric" autocomplete="off" pattern="[0-9A-Za-z ]{5,12}" maxlength="12" required></label>
     <button class="btn btn-primario" type="submit">Guardar</button>
   </form>
+  <?php endif; ?>
+  <?php if ($puedeCambiarCuenta): ?>
+  <details style="margin-top:8px">
+    <summary>¿Tu número de cuenta está mal? <?= $adminActuando ? 'Cámbialo (como administración, sin límite)' : 'Puedes cambiarlo una sola vez' ?></summary>
+    <p class="texto-suave" style="margin:8px 0"><?= $adminActuando ? 'El número nuevo se compara con el padrón; si no coincide, queda en revisión de la Subdirección Académica.' : 'Revísalo bien en tu credencial: después de este cambio ya no podrás modificarlo tú. El número nuevo se compara con el padrón; si no coincide, queda en revisión de la Subdirección Académica y no podrás enviar trámites hasta que se valide. Las solicitudes que ya enviaste conservan el número con el que se enviaron.' ?></p>
+    <form method="post" action="<?= url('perfil/cuenta') ?>" class="formulario" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+      <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>">
+      <label>Número de cuenta correcto<input type="text" name="cuenta" inputmode="numeric" autocomplete="off" pattern="[0-9A-Za-z ]{5,12}" maxlength="12" required></label>
+      <button class="btn" type="submit">Cambiar número de cuenta</button>
+    </form>
+  </details>
+  <?php elseif (!$editableCuenta): ?>
+  <p class="texto-suave" style="margin:8px 0 0">Ya usaste tu único cambio de número de cuenta. Si hay un error, acude a la Subdirección Académica.</p>
   <?php endif; ?>
 </section>
 <?php endif; ?>

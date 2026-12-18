@@ -125,19 +125,27 @@ final class PadronAlumnos
     /**
      * Guarda el número de cuenta que declara el alumno. Si número y nombre coinciden con el padrón y nadie más tiene ese
      * número validado, queda validado y se llena su carrera; si no, queda pendiente de la Subdirección Académica.
+     * Sobre un número ya registrado (validado o en revisión) el alumno solo puede cambiarlo una vez; la administración, al actuar
+     * como el alumno ($porAdministracion), sin límite. Corregir un número rechazado no cuenta como cambio.
      * @return string 'validada' o 'pendiente'
      * @throws InvalidArgumentException
      */
-    public static function declarar(int $usuarioId, string $cuenta, string $nombre): string
+    public static function declarar(int $usuarioId, string $cuenta, string $nombre, bool $porAdministracion = false): string
     {
         if (!self::cuentaValida($cuenta)) {
             throw new InvalidArgumentException('Escribe tu número de cuenta tal como aparece en tu credencial (solo números).');
         }
         $actual = self::deUsuario($usuarioId);
-        if ($actual && $actual['estado'] === 'validada') {
-            throw new InvalidArgumentException('Tu número de cuenta ya está validado. Si hay un error, solicita el cambio.');
-        }
+        $esCambio = $actual && in_array($actual['estado'], ['validada', 'pendiente'], true);
         $normal = self::normalizarCuenta($cuenta);
+        if ($esCambio) {
+            if ($normal === self::normalizarCuenta((string) $actual['cuenta'])) {
+                throw new InvalidArgumentException('Ese es el número de cuenta que ya tienes registrado.');
+            }
+            if (!$porAdministracion && (int) ($actual['cambios'] ?? 0) >= 1) {
+                throw new InvalidArgumentException('Ya usaste tu único cambio de número de cuenta. Si hay un error, acude a la Subdirección Académica.');
+            }
+        }
         $indice = self::indice($normal);
         $r = self::comprobar($normal, $nombre);
         $ocupada = (bool) Database::valor(
@@ -155,10 +163,16 @@ final class PadronAlumnos
                 $estado === 'validada' ? 'padron' : 'revision', $r['registro']['id'] ?? null, $motivo,
             ]
         );
+        if ($esCambio) {
+            Database::ejecutar(
+                'UPDATE alumno_cuentas SET cambios = cambios + ?, cuenta_anterior = ? WHERE usuario_id = ?',
+                [$porAdministracion ? 0 : 1, Cifrado::cifrar((string) $actual['cuenta'], 'alumno_cuentas.cuenta_anterior#' . $usuarioId), $usuarioId]
+            );
+        }
         if ($estado === 'validada') {
             self::aplicarPrograma($usuarioId, $r['registro']);
         }
-        Audit::record('padron::cuenta_declarada', $estado);
+        Audit::record($esCambio ? 'padron::cuenta_cambiada' : 'padron::cuenta_declarada', $estado, $esCambio && $porAdministracion ? 'Cambio hecho por la administración' : '');
         return $estado;
     }
 

@@ -81,7 +81,9 @@ final class PerfilController extends Controller
             redirigir('perfil');
         }
         try {
-            $estado = \App\Core\PadronAlumnos::declarar((int) Auth::id(), $this->post('cuenta'), (string) (Auth::usuario()['nombre'] ?? ''));
+            // Solo la administración puede actuar como otra persona (AccessControl::refresh); ella cambia el número sin límite.
+            $estado = \App\Core\PadronAlumnos::declarar((int) Auth::id(), $this->post('cuenta'), (string) (Auth::usuario()['nombre'] ?? ''),
+                isset($_SESSION['impersonador']));
             AccessControl::refresh();
             flash('exito', $estado === 'validada'
                 ? 'Tu número de cuenta quedó validado con el padrón de Control Escolar.'
