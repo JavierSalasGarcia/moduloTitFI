@@ -200,6 +200,15 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
     <div class="cuenta-franja" role="status">Actúas como <?= e($usuario['nombre']) ?> · Administrador: <?= e($_SESSION['impersonador']['nombre']) ?>
       <form method="post" action="<?= url('cuenta/volver') ?>"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><button class="btn btn-mini">Volver a mi cuenta</button></form>
     </div>
+    <?php $faltaPerfil = \App\Modules\Perfil\DatosRequeridos::faltanDatos(); $faltaCuenta = \App\Core\PadronAlumnos::faltaEnSesion(); ?>
+    <?php if ($faltaPerfil || $faltaCuenta): ?>
+    <div class="cuenta-franja" role="status">
+      <strong>A esta cuenta le faltan datos.</strong>
+      <span>Puedes capturarlos por la persona mientras actúas como ella.</span>
+      <?php if ($faltaPerfil): ?><a href="<?= url('perfil/completar') ?>">Completar perfil →</a><?php endif; ?>
+      <?php if ($faltaCuenta): ?><a href="<?= url('perfil') ?>#numero-cuenta">Número de cuenta →</a><?php endif; ?>
+    </div>
+    <?php endif; ?>
   <?php elseif (\App\Core\AccessControl::pending()): $plazo = \App\Core\AccessControl::verAviso(); ?>
     <div class="cuenta-franja cuenta-plazo" role="alert">
       <strong>Verifica tu correo<?= $plazo ? ' antes del ' . e(date('d/m/Y \a \l\a\s H:i', $plazo)) : '' ?>.</strong>

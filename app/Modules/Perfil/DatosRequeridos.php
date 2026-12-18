@@ -17,7 +17,7 @@ use InvalidArgumentException;
  * Titulación de licenciatura desde 7.º semestre). El semestre vale por un periodo escolar y se confirma en el siguiente.
  * El alumnado captura cada dato una sola vez (salvo el semestre) y sus cambios pasan por `Cambios`; el profesorado los edita.
  * Quedan fuera: administración, titulares y operativos, cuentas de egresado, cuentas sin verificar, quienes esperan que se
- * les enlace como profesorado y la suplantación.
+ * les enlace como profesorado. Al actuar como otra persona, la administración puede capturarlos por ella, sin obligación.
  */
 final class DatosRequeridos
 {
@@ -27,7 +27,9 @@ final class DatosRequeridos
     public static function tipo(): ?string
     {
         $u = Auth::usuario();
-        if (!$u || !empty($u['egresado_externo']) || isset($_SESSION['impersonador'])) {
+        // Al actuar como otra persona (solo la administración puede hacerlo, AccessControl::refresh) se ven y se capturan los datos
+        // de esa persona para asistirla; Router no la obliga a completarlos (ver pendiente()).
+        if (!$u || !empty($u['egresado_externo'])) {
             return null;
         }
         if (Auth::tieneRol('admin', 'titular', 'operativo') || AccessControl::pending()) {
@@ -50,6 +52,12 @@ final class DatosRequeridos
 
     /** ¿Falta algún dato? Ante un fallo de la base (p. ej. sin la migración 075) no se bloquea a nadie. */
     public static function pendiente(): bool
+    {
+        return !isset($_SESSION['impersonador']) && self::faltanDatos();
+    }
+
+    /** ¿Le falta algún dato a la cuenta con sesión? (También al actuar como ella, para mostrar el aviso a la administración.) */
+    public static function faltanDatos(): bool
     {
         try {
             $tipo = self::tipo();
