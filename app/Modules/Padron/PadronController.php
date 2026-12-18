@@ -10,6 +10,7 @@ use App\Core\Database;
 use App\Core\PadronAlumnos;
 use App\Core\View;
 use App\Modules\Profesores\Services\CargaRrhh;
+use App\Modules\Reinscripciones\Services\Citas;
 use App\Modules\Titulacion\Services\SubdireccionFirma;
 
 /**
@@ -41,12 +42,19 @@ final class PadronController extends Controller
             return [];
         }
         $n = count(PadronAlumnos::pendientesDeRevision());
-        return $n ? [[
+        $r = $n ? [[
             'tipo' => 'Validar',
             'texto' => $n === 1 ? 'Un número de cuenta de alumno por validar' : "$n números de cuenta de alumnos por validar",
             'enlace' => 'padron/validar',
             'fecha' => null,
         ]] : [];
+        $revisiones = Citas::porAtender();
+        if ($revisiones) {
+            $n = count($revisiones);
+            $r[] = ['tipo' => 'Revisar datos', 'texto' => $n === 1 ? 'Un alumno pide corregir sus datos de reinscripción' : "$n alumnos piden corregir sus datos de reinscripción",
+                'enlace' => 'padron/validar', 'fecha' => $revisiones[0]['creado_en']];
+        }
+        return $r;
     }
 
     private function autorizar(): void
@@ -111,6 +119,8 @@ final class PadronController extends Controller
         $this->vista('validar', [
             'titulo' => 'Validar registros',
             'alumnos' => PadronAlumnos::pendientesDeRevision(),
+            'revisiones' => Citas::porAtender(),
+            'programas' => Database::todas('SELECT id, siglas, nombre FROM programas ORDER BY nivel, nombre'),
             'profesores' => $profesores,
             'hayPadron' => PadronAlumnos::cargado(),
         ]);
@@ -140,14 +150,29 @@ final class PadronController extends Controller
         $this->autorizar();
         $id = (int) $this->post('usuario_id');
         // Solo los registros que aparecen en «Validar registros»; el número de cuenta, solo en los de alumnos.
-        $esAlumno = in_array($id, array_map('intval', array_column(PadronAlumnos::pendientesDeRevision(), 'usuario_id')), true);
+        $pideRevision = in_array($id, array_map('intval', array_column(Citas::porAtender(), 'usuario_id')), true);
+        $esAlumno = $pideRevision || in_array($id, array_map('intval', array_column(PadronAlumnos::pendientesDeRevision(), 'usuario_id')), true);
         if (!$esAlumno && !in_array($id, array_map('intval', array_column(CargaRrhh::cuentasPorEnlazar(), 'id')), true)) {
             flash('error', 'Ese registro ya no está por validar.');
             redirigir('padron/validar');
         }
         try {
-            $estado = PadronAlumnos::corregirRegistro($id, $this->post('nombre'), $this->post('email'), $esAlumno ? $this->post('cuenta') : '');
+            $estado = PadronAlumnos::corregirRegistro($id, $this->post('nombre'), $this->post('email'), $esAlumno ? $this->post('cuenta') : '',
+                $pideRevision ? (int) $this->post('programa_id') : 0);
             flash('exito', $estado === 'validada' ? 'Datos corregidos: el número de cuenta coincidió con el padrón y quedó validado.' : 'Datos corregidos.');
+        } catch (\InvalidArgumentException $e) {
+            flash('error', $e->getMessage());
+        }
+        redirigir('padron/validar');
+    }
+
+    /** Marca como atendida la revisión de datos que pidió un alumno y le avisa. */
+    public function atenderRevision(): void
+    {
+        $this->autorizar();
+        try {
+            Citas::atender((int) $this->post('id'), $this->post('respuesta'), (int) Auth::id());
+            flash('exito', 'La solicitud quedó atendida y se avisó al alumno.');
         } catch (\InvalidArgumentException $e) {
             flash('error', $e->getMessage());
         }

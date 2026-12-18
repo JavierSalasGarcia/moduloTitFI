@@ -28,3 +28,15 @@ Versión en línea del formato Excel «Formato movimientos de reinscripción» (
 `/reinscripciones/configuracion` (Subdirector Académico o admin): periodo y fechas, revisores de Inglés y Propedéuticas, y cambio opcional del
 revisor de una licenciatura. El catálogo inicial de UA viene de los formatos 2024 de cada carrera (IIA-F24 tomado de SICDE); para agregar o
 corregir UA se edita `reins_ua` (clave por Plan-Versión).
+
+## Fecha y hora de reinscripción (migración 108)
+
+- **Banner** (`app/Views/banner_reinscripcion.php`, `Services\Citas::banner`): en cada página de todo alumno con el correo verificado, sin poder
+  ocultarlo, hasta que cierra el periodo vigente. Con el número de cuenta validado muestra número, nombre y plan del padrón y la fecha, o «Pendiente»
+  mientras no se cargue. Sin número validado muestra el botón «Urgente: valida tu número de cuenta»; si está en revisión, lo dice.
+- **Carga**: `/reinscripciones/configuracion`, CSV con `cuenta,fecha,hora` (`Citas::cargarCsv`). Idempotente: un valor por número de cuenta y
+  periodo (`reins_citas`); si cambió, se sobreescribe con el más reciente y, si un número se repite en el archivo, vale el último renglón. No borra
+  a quien no viene. Notifica (bandeja y push) solo a quien tiene fecha nueva o distinta. El archivo no se conserva y solo se guarda el índice ciego.
+- **Revisión de datos**: `/reinscripciones/datos`. El alumno marca qué está mal (cuenta, nombre, carrera o plan, otro) y lo explica; una abierta a la
+  vez (`reins_revisiones`, textos cifrados). Llega a «Pendientes» y a `/padron/validar`, donde el Subdirector Académico o la administración corrige
+  los datos y la marca como atendida; el alumno recibe el aviso y lee la respuesta en la misma página.

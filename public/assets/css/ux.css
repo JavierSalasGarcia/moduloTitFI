@@ -4,6 +4,12 @@
 .cuenta-franja a { font-weight:650; text-decoration:underline; }
 .cuenta-franja form { margin:0; }
 .cuenta-plazo { background:#fff8e6; border-bottom-color:#f3d27a; color:#5c4400; }
+.reins-banner { font-size:14px; }
+.reins-banner a.btn { text-decoration:none; }
+.reins-valor { padding:1px 8px; border-radius:999px; background:#fde9b8; color:#5c4400; white-space:nowrap; }
+.reins-valor.lista { display:inline-block; background:#2C5234; color:#fff; white-space:normal; }
+.reins-urgente { background:#fdecec; border-bottom-color:#f0b4b4; color:#7a1414; }
+.reins-banner a.reins-boton { background:#b91c1c; border-color:#b91c1c; color:#fff; }
 [hidden] { display:none !important; }
 * { box-sizing:border-box; }
 body { line-height:1.55; }

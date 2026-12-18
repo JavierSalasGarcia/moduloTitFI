@@ -8,6 +8,7 @@
   "por_firmar": "App\\Modules\\Reinscripciones\\ReinscripcionesController::porFirmar",
   "consulta": [
     {"ruta": "reinscripciones", "descripcion": "Solicita altas y bajas de unidades de aprendizaje o una baja temporal para el siguiente periodo.", "palabras": "reinscripción reinscripcion altas bajas alta baja materias unidades de aprendizaje movimientos baja temporal formato", "roles": ["alumno"]},
+    {"ruta": "reinscripciones/datos", "titulo": "Revisar mis datos de reinscripción", "descripcion": "Pide que se corrija tu número de cuenta, nombre, carrera o plan para tu fecha de reinscripción.", "palabras": "fecha hora reinscripción reinscripcion datos incorrectos corregir número de cuenta nombre carrera plan", "roles": ["alumno"]},
     {"ruta": "reinscripciones/revision", "descripcion": "Revisa y firma las solicitudes de movimientos de reinscripción de tus alumnos.", "palabras": "reinscripción reinscripcion altas bajas movimientos revisar coordinador", "condicion": "App\\Modules\\Reinscripciones\\ReinscripcionesController::esRevisor"},
     {"ruta": "reinscripciones/configuracion", "descripcion": "Fechas de captura de los movimientos de reinscripción y revisores de Inglés y Propedéuticas.", "palabras": "reinscripción reinscripcion periodo fechas revisores inglés propedéuticas", "condicion": "App\\Modules\\Reinscripciones\\ReinscripcionesController::puedeConfigurar"},
     {"ruta": "reinscripciones/verificar", "titulo": "Verificar formato de reinscripción", "descripcion": "Verifica la autenticidad de un formato de movimientos de reinscripción con su código.", "palabras": "verificar formato reinscripción control escolar código qr"}
@@ -44,6 +45,8 @@
     "GET /reinscripciones": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "index"],
     "GET /reinscripciones/verificar": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "verificarInicio", "publico"],
     "GET /reinscripciones/verificar/{codigo}": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "verificar", "publico"],
+    "GET /reinscripciones/datos": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "datos"],
+    "POST /reinscripciones/datos": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "solicitarRevision"],
     "GET /reinscripciones/solicitud/{ambito}": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "editar"],
     "POST /reinscripciones/solicitud/{ambito}": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "guardar"],
     "GET /reinscripciones/solicitudes/{id}": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "ver"],
@@ -55,6 +58,7 @@
     "POST /reinscripciones/revision/{id}/resolver": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "resolver"],
     "GET /reinscripciones/configuracion": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "configuracion"],
     "POST /reinscripciones/configuracion/periodo": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "guardarPeriodo"],
+    "POST /reinscripciones/configuracion/citas": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "cargarCitas"],
     "POST /reinscripciones/configuracion/revisor": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "guardarRevisor"],
     "GET /reinscripciones/personas": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "personas"]
   }

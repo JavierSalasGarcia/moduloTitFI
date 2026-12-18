@@ -193,13 +193,13 @@ final class PadronAlumnos
     /**
      * Corrección de un registro por validar (Subdirección Académica o administración): nombre, correo y, en alumnos, número de cuenta.
      * El correo nuevo debe ser institucional y libre; se da por verificado porque lo corrige quien valida. Después se vuelve a comparar
-     * con el padrón: si coincide, el número queda validado.
+     * con el padrón: si coincide, el número queda validado. $programaId (0 = sin cambio) corrige la carrera.
      * @return ?string estado del número de cuenta después de corregir (null si la cuenta no es de alumno)
      * @throws InvalidArgumentException
      */
-    public static function corregirRegistro(int $usuarioId, string $nombre, string $email, string $cuenta): ?string
+    public static function corregirRegistro(int $usuarioId, string $nombre, string $email, string $cuenta, int $programaId = 0): ?string
     {
-        $u = Database::una('SELECT id, nombre, email, rol, activo FROM usuarios WHERE id = ?', [$usuarioId]);
+        $u = Database::una('SELECT id, nombre, email, rol, activo, programa_id FROM usuarios WHERE id = ?', [$usuarioId]);
         if (!$u || (int) $u['activo'] !== 1 || $u['rol'] === 'admin') {
             throw new InvalidArgumentException('Esa cuenta no se puede corregir desde aquí.');
         }
@@ -231,6 +231,10 @@ final class PadronAlumnos
         if ($nombre !== (string) $u['nombre']) {
             Database::ejecutar('UPDATE usuarios SET nombre = ? WHERE id = ?', [$nombre, $usuarioId]);
             $cambios[] = 'nombre';
+        }
+        if ($programaId > 0 && $programaId !== (int) $u['programa_id'] && Database::valor('SELECT 1 FROM programas WHERE id = ?', [$programaId])) {
+            Database::ejecutar('UPDATE usuarios SET programa_id = ? WHERE id = ?', [$programaId, $usuarioId]);
+            $cambios[] = 'carrera';
         }
         $actual = self::deUsuario($usuarioId);
         $estado = $actual['estado'] ?? null;

@@ -12,6 +12,8 @@ use App\Core\Database;
 use App\Core\View;
 use App\Modules\Firmas\Trazo;
 use App\Modules\Padron\PadronController;
+use App\Modules\Perfil\DatosRequeridos;
+use App\Modules\Reinscripciones\Services\Citas;
 use App\Modules\Reinscripciones\Services\Reinscripciones;
 use InvalidArgumentException;
 use RuntimeException;
@@ -145,6 +147,39 @@ final class ReinscripcionesController extends Controller
             'ambitos' => $alumno['ok'] ? Reinscripciones::ambitos($alumno) : [],
             'solicitudes' => $alumno['ok'] ? Reinscripciones::delAlumno((int) $periodo['id'], Auth::id()) : [],
         ]);
+    }
+
+    /** Datos del alumno para su fecha de reinscripción y formulario para pedir que se corrijan. */
+    public function datos(): void
+    {
+        if (DatosRequeridos::tipo() !== 'alumno') {
+            $this->negar('No es alumno');
+        }
+        $u = Auth::usuario() ?? [];
+        $this->vista('datos', [
+            'titulo' => 'Mis datos de reinscripción',
+            'cita' => Citas::deAlumno(Auth::id(), (string) ($u['nombre'] ?? ''), $this->periodo()),
+            'abierta' => Citas::abierta(Auth::id()),
+            'atendida' => Citas::ultimaAtendida(Auth::id()),
+            'programa' => (string) (Database::valor('SELECT nombre FROM programas WHERE id = ?', [(int) ($u['programa_id'] ?? 0)]) ?: ''),
+        ]);
+    }
+
+    public function solicitarRevision(): void
+    {
+        if (DatosRequeridos::tipo() !== 'alumno') {
+            $this->negar('No es alumno');
+        }
+        try {
+            if (AccessControl::limited('reins_revision:' . Auth::id(), 10, 3600)) {
+                throw new InvalidArgumentException('Espera un momento antes de volver a intentarlo.');
+            }
+            Citas::solicitar(Auth::id(), (array) ($_POST['datos'] ?? []), $this->post('mensaje'));
+            flash('exito', 'Tu solicitud llegó a la Subdirección Académica. Te avisaremos aquí cuando se atienda.');
+        } catch (InvalidArgumentException $e) {
+            flash('error', $e->getMessage());
+        }
+        redirigir('reinscripciones/datos');
     }
 
     public function editar(string $ambito): void
@@ -357,7 +392,31 @@ final class ReinscripcionesController extends Controller
             'designados' => $designados,
             'licenciaturas' => $licenciaturas,
             'resumen' => $resumen,
+            'citas' => Citas::resumen((int) ($periodo['id'] ?? 0)),
+            'resultadoCitas' => $_SESSION['_citas_resultado'] ?? null,
         ]);
+        unset($_SESSION['_citas_resultado']);
+    }
+
+    /** Sube el CSV con la fecha y hora de reinscripción de cada alumno (idempotente; vale lo más reciente). */
+    public function cargarCitas(): void
+    {
+        $this->autorizarConfig();
+        $periodo = $this->periodo();
+        $f = $_FILES['archivo'] ?? null;
+        if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || (int) $f['size'] > 4 * 1024 * 1024
+            || strtolower(pathinfo((string) $f['name'], PATHINFO_EXTENSION)) !== 'csv') {
+            flash('error', 'Sube un archivo CSV con las columnas cuenta, fecha y hora (máximo 4 MB).');
+            redirigir('reinscripciones/configuracion');
+        }
+        @set_time_limit(300);
+        try {
+            $_SESSION['_citas_resultado'] = Citas::cargarCsv((string) file_get_contents((string) $f['tmp_name']), $periodo);
+            flash('exito', 'Las fechas de reinscripción quedaron actualizadas.');
+        } catch (InvalidArgumentException $e) {
+            flash('error', $e->getMessage());
+        }
+        redirigir('reinscripciones/configuracion#citas');
     }
 
     public function guardarPeriodo(): void
