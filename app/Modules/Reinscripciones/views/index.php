@@ -9,7 +9,7 @@ $fecha = static fn(string $d): string => date('d/m/Y', strtotime($d) ?: 0);
     <?php if ($periodo['abierto']): ?>La captura está abierta hasta el <strong><?= e($fecha((string) $periodo['fin'])) ?></strong>.
     <?php elseif ($periodo['antes']): ?>La captura abre el <strong><?= e($fecha((string) $periodo['inicio'])) ?></strong> y cierra el <?= e($fecha((string) $periodo['fin'])) ?>.
     <?php else: ?>La captura cerró el <?= e($fecha((string) $periodo['fin'])) ?>. Si tu solicitud volvió con observaciones, aún puedes corregirla y reenviarla.<?php endif; ?>
-    Tu solicitud la revisa la Coordinación de tu licenciatura; las unidades de Inglés y de Propedéuticas se solicitan aparte. Si alguna no procede, la Coordinación puede devolverte la solicitud una sola vez con observaciones para que la corrijas. Cuando se autorice, imprime el formato y entrega a Control Escolar la mitad que dice «Copia para Control Escolar».
+    Tu solicitud la revisa la Coordinación de tu licenciatura<?= count($ambitos) > 1 ? '; las unidades de Inglés y de Propedéuticas se solicitan aparte' : '' ?>. Si alguna no procede, la Coordinación puede devolverte la solicitud una sola vez con observaciones para que la corrijas. Cuando se autorice, imprime el formato y entrega a Control Escolar la mitad que dice «Copia para Control Escolar».
   </p>
 </section>
 

@@ -53,7 +53,7 @@ final class Acceso
         if (!$f) {
             return null;
         }
-        // Los programas PME<carrera> del padrón (PMEICI, PMEIME…) llevan las asignaturas del plan anterior de esa carrera.
+        // Los programas de movilidad estudiantil PME<carrera> del padrón (PMEICI, PMEIME…) llevan las asignaturas del plan anterior de esa carrera.
         if (preg_match('/^PME([A-Z]+)$/', (string) $f['programa_sicde'], $m)) {
             $programa = Database::valor('SELECT id FROM programas WHERE siglas = ?', [$m[1]]);
             return $programa ? self::plan((int) $programa, false) : null;

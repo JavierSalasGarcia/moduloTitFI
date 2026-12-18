@@ -71,7 +71,7 @@ final class Reinscripciones
     // ------------------------------------------------------------------ alumno y catálogo
 
     /**
-     * Datos del alumno para su solicitud: número de cuenta validado y el plan vigente del padrón que tiene catálogo.
+     * Datos del alumno para su solicitud: número de cuenta validado y el plan que cursa según el padrón de SICDE.
      * @return array{ok:bool,motivo:string,cuenta?:string,plan_version?:string,siglas?:string,programa_id?:?int}
      */
     public static function alumno(int $usuarioId): array
@@ -83,41 +83,49 @@ final class Reinscripciones
         if ($c['estado'] !== 'validada') {
             return ['ok' => false, 'motivo' => $c['estado'] === 'pendiente' ? 'cuenta_pendiente' : 'sin_cuenta'];
         }
-        $filas = [];
-        if (!empty($c['padron_id'])) {
-            $f = Database::una('SELECT plan_version, programa_sicde, programa_id FROM alumnos_padron WHERE id = ?', [(int) $c['padron_id']]);
-            if ($f) {
-                $filas[] = $f;
-            }
-        }
-        foreach (PadronAlumnos::porCuenta($c['cuenta']) as $f) {
-            if ($f['periodo_termino'] === '' && $f['periodo_baja'] === '' && $f['fecha_baja'] === null) {
-                $filas[] = $f;
-            }
-        }
-        foreach ($filas as $f) {
-            if (self::tieneCatalogo((string) $f['plan_version'])) {
-                return ['ok' => true, 'motivo' => '', 'cuenta' => $c['cuenta'], 'plan_version' => (string) $f['plan_version'],
-                    'siglas' => strtoupper((string) $f['programa_sicde']), 'programa_id' => $f['programa_id'] !== null ? (int) $f['programa_id'] : null];
-            }
+        // Un solo plan: el que cursa según SICDE (registro vigente de ingreso más reciente). Nunca se cae a otro registro que sí tenga catálogo.
+        $f = PadronAlumnos::porCuenta($c['cuenta'])[0] ?? null;
+        if ($f && self::tieneCatalogo((string) $f['plan_version'])) {
+            $siglas = (string) preg_replace('/^PME(?=[A-Z])/', '', strtoupper((string) $f['programa_sicde']));
+            $programaId = $f['programa_id'] ?? Database::valor('SELECT id FROM programas WHERE siglas = ?', [$siglas]);
+            return ['ok' => true, 'motivo' => '', 'cuenta' => $c['cuenta'], 'plan_version' => (string) $f['plan_version'],
+                'siglas' => $siglas, 'programa_id' => $programaId ? (int) $programaId : null];
         }
         return ['ok' => false, 'motivo' => 'sin_plan'];
     }
 
-    public static function tieneCatalogo(string $planVersion): bool
+    /** Plan-Versión con el que se guardan las UA: movilidad estudiantil (PMEICI-F3) lleva las mismas claves que su carrera (ICI-F3). */
+    private static function planDeCatalogo(string $planVersion): string
     {
-        return (bool) Database::valor('SELECT 1 FROM reins_ua WHERE plan_version = ? AND activo = 1 LIMIT 1', [$planVersion]);
+        return (string) preg_replace('/^PME(?=[A-Z]+-)/', '', $planVersion);
     }
 
-    /** Ámbitos a los que el alumno puede enviar solicitud: su licenciatura, Inglés y Propedéuticas. @return array<string,array{nombre:string,plan:string}> */
+    public static function tieneCatalogo(string $planVersion): bool
+    {
+        return (bool) Database::valor('SELECT 1 FROM reins_ua WHERE plan_version = ? AND activo = 1 LIMIT 1', [self::planDeCatalogo($planVersion)]);
+    }
+
+    /**
+     * Ámbitos a los que el alumno puede enviar solicitud: su licenciatura y, si su plan tiene UA de ahí, Inglés y Propedéuticas.
+     * @return array<string,array{nombre:string,plan:string}>
+     */
     public static function ambitos(array $alumno): array
     {
         $nombre = (string) (Database::valor('SELECT nombre FROM programas WHERE siglas = ?', [$alumno['siglas']]) ?: $alumno['siglas']);
-        return [
-            $alumno['siglas'] => ['nombre' => $nombre, 'plan' => $alumno['plan_version']],
-            'INGLES' => ['nombre' => self::ESPECIALES['INGLES'], 'plan' => 'INGLES'],
-            'PROPE' => ['nombre' => self::ESPECIALES['PROPE'], 'plan' => 'PROPE'],
-        ];
+        $r = [$alumno['siglas'] => ['nombre' => $nombre, 'plan' => $alumno['plan_version']]];
+        foreach (self::ESPECIALES as $ambito => $titulo) {
+            if (self::catalogoDeAmbito($alumno, $ambito)) {
+                $r[$ambito] = ['nombre' => $titulo, 'plan' => $alumno['plan_version']];
+            }
+        }
+        return $r;
+    }
+
+    /** UA que el alumno puede pedir en un ámbito: siempre las de su plan; en Inglés y Propedéuticas, solo las que además son de ahí. */
+    public static function catalogoDeAmbito(array $alumno, string $ambito): array
+    {
+        $propias = self::catalogo($alumno['plan_version']);
+        return isset(self::ESPECIALES[$ambito]) ? array_intersect_key($propias, self::catalogo($ambito)) : $propias;
     }
 
     public static function nombreAmbito(string $ambito): string
@@ -135,7 +143,7 @@ final class Reinscripciones
         foreach (Database::todas(
             'SELECT clave, nombre, nucleo, caracter, periodo_ideal, seriacion FROM reins_ua WHERE plan_version = ? AND activo = 1
               ORDER BY CAST(periodo_ideal AS UNSIGNED), nombre',
-            [$planVersion]
+            [self::planDeCatalogo($planVersion)]
         ) as $f) {
             $r[(string) $f['clave']] = $f;
         }
@@ -301,7 +309,7 @@ final class Reinscripciones
         }
         $tipo = $tipo === 'baja_temporal' && $ambito === $alumno['siglas'] ? 'baja_temporal' : 'movimientos';
         $plan = $ambitos[$ambito]['plan'];
-        $catalogo = self::catalogo($plan);
+        $catalogo = self::catalogoDeAmbito($alumno, $ambito);
         $limpiar = static function (array $filas, string $que) use ($catalogo): array {
             $r = [];
             foreach ($filas as $f) {
@@ -310,7 +318,7 @@ final class Reinscripciones
                     continue;
                 }
                 if (!isset($catalogo[$clave])) {
-                    throw new InvalidArgumentException("La clave $clave no pertenece al catálogo de este plan.");
+                    throw new InvalidArgumentException("La clave $clave no pertenece a tu plan de estudios.");
                 }
                 if (isset($r[$clave])) {
                     throw new InvalidArgumentException("La unidad de aprendizaje $clave está repetida en las $que.");

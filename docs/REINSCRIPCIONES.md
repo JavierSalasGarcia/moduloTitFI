@@ -5,7 +5,10 @@ Versión en línea del formato Excel «Formato movimientos de reinscripción» (
 ## Flujo
 
 1. El alumno (rol alumno, con número de cuenta **validado**, ver docs/PADRON_ALUMNOS.md) entra a `/reinscripciones`. Su plan sale del
-   padrón de SICDE (`alumnos_padron.plan_version`, p. ej. IEL-F19); solo se ofrecen las UA de ese plan (`reins_ua`).
+   padrón de SICDE (`alumnos_padron.plan_version`, p. ej. IEL-F19); solo se ofrecen las UA de ese plan (`reins_ua`) y el servidor rechaza cualquier otra clave al guardar.
+   Con varios registros vigentes cuenta el de ingreso más reciente, sin caer a otro. Movilidad estudiantil (`PMEICI-F3`…) usa las UA de `ICI-F3`…
+   En Inglés y Propedéuticas solo aparecen las UA que además son de su plan; si no hay ninguna (IIA-F24, ISES-F24), esa solicitud no se
+   ofrece y la UA se pide en la de la licenciatura.
 2. Puede tener hasta tres solicitudes por periodo: la de su licenciatura (altas y bajas, o **baja temporal**), la de **Inglés** y la de
    **Propedéuticas**. Máximo 7 altas y 7 bajas; grupo en texto libre. Captura y envío solo entre las fechas del periodo (`reins_periodos`).
 3. Revisa: en la licenciatura, el designado en Configuración o, si no hay, el Coordinador de Docencia vigente del programa

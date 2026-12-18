@@ -199,7 +199,7 @@ final class ReinscripcionesController extends Controller
             'ambito' => $ambito,
             'ambitoNombre' => $ambitos[$ambito]['nombre'],
             'esCarrera' => $ambito === $alumno['siglas'],
-            'catalogo' => Reinscripciones::catalogo($ambitos[$ambito]['plan']),
+            'catalogo' => Reinscripciones::catalogoDeAmbito($alumno, $ambito),
             's' => $s,
             'revisor' => Reinscripciones::revisor($ambito),
         ]);

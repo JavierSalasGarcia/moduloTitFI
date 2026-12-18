@@ -7,7 +7,7 @@ Módulo `app/Modules/Planes`, con los planes de las seis licenciaturas. Quién v
   Sin número de cuenta validado ven el mensaje de que deben registrarlo; un enlace a otra carrera los lleva a la suya y un PDF ajeno no se encuentra.
 - Los planes se corresponden por antigüedad: el más reciente del padrón en una carrera es el vigente del sitio y los demás, el anterior
   (F19 ↔ 2019; F3 de ICI, ICO, IEL e IME ↔ «Plan F2 (2004)»; F3 de ISES ↔ «Plan F3»).
-- Programas PME<carrera> del padrón (PMEICI, PMEICO, PMEIEL, PMEIME, PMEISES): el plan anterior de esa carrera, cuyas asignaturas llevan.
+- Movilidad estudiantil, PME<carrera> en el padrón (PMEICI, PMEICO, PMEIEL, PMEIME, PMEISES): el plan anterior de esa carrera, cuyas asignaturas llevan.
 - Posgrado y programas sin plan publicado: mensaje de que su plan aún no está disponible; nunca ven los de licenciatura.
 
 Páginas:
