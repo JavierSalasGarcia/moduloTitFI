@@ -57,3 +57,8 @@ guardan el número vigente al momento de guardarse o enviarse; con el número en
 
 Al cargar el padrón, `PadronAlumnos::revalidarPendientes()` vuelve a comparar los números en revisión por falta de padrón, número no
 encontrado o nombre distinto; los que ahora coinciden (y nadie más tiene validados) quedan validados y reciben su carrera.
+
+En «Validar registros», la Subdirección Académica o la administración pueden corregir nombre, correo (institucional, libre; se da por
+verificado) y, en alumnos, número de cuenta (`PadronAlumnos::corregirRegistro`); al guardar se vuelve a comparar con el padrón.
+Solo se corrigen registros que están en esa pantalla. Si el correo anterior nunca se verificó, no se conserva como alias: un alias sirve
+para recuperar el acceso y ese buzón puede ser de otra persona.

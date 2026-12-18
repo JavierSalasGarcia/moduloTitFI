@@ -34,6 +34,7 @@
     "POST /padron/cargar": ["App\\Modules\\Padron\\PadronController", "cargar"],
     "GET /padron/validar": ["App\\Modules\\Padron\\PadronController", "validar"],
     "POST /padron/validar/alumno": ["App\\Modules\\Padron\\PadronController", "resolverAlumno"],
-    "POST /padron/validar/profesor": ["App\\Modules\\Padron\\PadronController", "enlazarProfesor"]
+    "POST /padron/validar/profesor": ["App\\Modules\\Padron\\PadronController", "enlazarProfesor"],
+    "POST /padron/validar/corregir": ["App\\Modules\\Padron\\PadronController", "corregir"]
   }
 }

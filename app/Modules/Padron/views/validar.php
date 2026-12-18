@@ -7,7 +7,7 @@ $motivos = [
     'otra_cuenta' => 'Otra cuenta de Traza FI ya tiene validado ese número',
 ];
 ?>
-<style>.val-tabla{width:100%;border-collapse:collapse}.val-tabla td,.val-tabla th{padding:8px;border-bottom:1px solid var(--gris-100,#eee);text-align:left;vertical-align:top}.val-acciones{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.val-acciones input[type=text]{min-width:220px}</style>
+<style>.val-tabla{width:100%;border-collapse:collapse}.val-tabla td,.val-tabla th{padding:8px;border-bottom:1px solid var(--gris-100,#eee);text-align:left;vertical-align:top}.val-acciones{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.val-acciones input[type=text]{min-width:220px}.val-editar{margin-top:8px}.val-editar form{display:grid;gap:8px;max-width:420px;margin-top:8px}</style>
 
 <section class="card" style="padding:20px;margin-bottom:18px">
   <h3 style="margin-top:0">Números de cuenta de alumnos</h3>
@@ -29,6 +29,15 @@ $motivos = [
           <input type="text" name="motivo" maxlength="300" placeholder="Motivo, si lo rechazas" aria-label="Motivo del rechazo">
           <button class="btn" type="submit" name="decision" value="rechazar">Rechazar</button>
         </form>
+        <details class="val-editar"><summary>Corregir datos</summary>
+          <form method="post" action="<?= url('padron/validar/corregir') ?>">
+            <input type="hidden" name="_csrf" value="<?= $csrf ?>"><input type="hidden" name="usuario_id" value="<?= (int) $a['usuario_id'] ?>">
+            <label>Nombre<input type="text" name="nombre" maxlength="120" required value="<?= e($a['nombre']) ?>"></label>
+            <label>Correo institucional<input type="email" name="email" maxlength="75" required value="<?= e($a['email']) ?>"></label>
+            <label>Número de cuenta<input type="text" name="cuenta" maxlength="12" inputmode="numeric" value="<?= e($a['cuenta']) ?>"></label>
+            <div><button class="btn btn-mini" type="submit">Guardar y comparar con el padrón</button></div>
+          </form>
+        </details>
       </td>
     </tr>
   <?php endforeach; ?>
@@ -41,9 +50,19 @@ $motivos = [
   <p class="texto-suave">Personas que se registraron como profesores, o cuyo nombre coincide con el de un profesor del directorio sin cuenta. Al confirmar, la cuenta recibe las funciones de profesor y sus constancias. Solo aparecen cuentas con el correo verificado y que no es de alumno; a ellas no se les pide número de cuenta.</p>
   <?php if (!$profesores): ?><p class="texto-suave">No hay registros de profesores por confirmar.</p><?php else: ?>
   <table class="val-tabla"><thead><tr><th>Cuenta</th><th>Profesor del directorio</th><th></th></tr></thead><tbody>
-  <?php foreach ($profesores as $c): foreach ($c['candidatos'] as $cand): ?>
+  <?php foreach ($profesores as $c): foreach ($c['candidatos'] as $k => $cand): ?>
     <tr>
-      <td><?= e($c['nombre']) ?><br><small class="texto-suave"><?= e($c['email']) ?><?= !empty($c['declaro']) ? ' · marcó «Soy profesor(a)» al registrarse' : '' ?></small></td>
+      <td><?= e($c['nombre']) ?><br><small class="texto-suave"><?= e($c['email']) ?><?= !empty($c['declaro']) ? ' · marcó «Soy profesor(a)» al registrarse' : '' ?></small>
+        <?php if ($k === array_key_first($c['candidatos'])): ?>
+        <details class="val-editar"><summary>Corregir datos</summary>
+          <form method="post" action="<?= url('padron/validar/corregir') ?>">
+            <input type="hidden" name="_csrf" value="<?= $csrf ?>"><input type="hidden" name="usuario_id" value="<?= (int) $c['id'] ?>"><input type="hidden" name="cuenta" value="">
+            <label>Nombre<input type="text" name="nombre" maxlength="120" required value="<?= e($c['nombre']) ?>"></label>
+            <label>Correo institucional<input type="email" name="email" maxlength="75" required value="<?= e($c['email']) ?>"></label>
+            <div><button class="btn btn-mini" type="submit">Guardar</button></div>
+          </form>
+        </details>
+        <?php endif; ?></td>
       <td><?= e($cand['nombre']) ?></td>
       <td><form method="post" action="<?= url('padron/validar/profesor') ?>"><input type="hidden" name="_csrf" value="<?= $csrf ?>"><input type="hidden" name="usuario_id" value="<?= (int) $c['id'] ?>"><input type="hidden" name="profesor_id" value="<?= (int) $cand['id'] ?>"><button class="btn btn-primario" type="submit">Es la misma persona</button></form></td>
     </tr>

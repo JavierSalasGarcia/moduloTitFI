@@ -134,6 +134,26 @@ final class PadronController extends Controller
         redirigir('padron/validar');
     }
 
+    /** Corrige nombre, correo y, en alumnos, número de cuenta de un registro por validar; luego se vuelve a comparar con el padrón. */
+    public function corregir(): void
+    {
+        $this->autorizar();
+        $id = (int) $this->post('usuario_id');
+        // Solo los registros que aparecen en «Validar registros»; el número de cuenta, solo en los de alumnos.
+        $esAlumno = in_array($id, array_map('intval', array_column(PadronAlumnos::pendientesDeRevision(), 'usuario_id')), true);
+        if (!$esAlumno && !in_array($id, array_map('intval', array_column(CargaRrhh::cuentasPorEnlazar(), 'id')), true)) {
+            flash('error', 'Ese registro ya no está por validar.');
+            redirigir('padron/validar');
+        }
+        try {
+            $estado = PadronAlumnos::corregirRegistro($id, $this->post('nombre'), $this->post('email'), $esAlumno ? $this->post('cuenta') : '');
+            flash('exito', $estado === 'validada' ? 'Datos corregidos: el número de cuenta coincidió con el padrón y quedó validado.' : 'Datos corregidos.');
+        } catch (\InvalidArgumentException $e) {
+            flash('error', $e->getMessage());
+        }
+        redirigir('padron/validar');
+    }
+
     public function enlazarProfesor(): void
     {
         $this->autorizar();

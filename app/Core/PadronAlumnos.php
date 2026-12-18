@@ -190,6 +190,61 @@ final class PadronAlumnos
         }
     }
 
+    /**
+     * Corrección de un registro por validar (Subdirección Académica o administración): nombre, correo y, en alumnos, número de cuenta.
+     * El correo nuevo debe ser institucional y libre; se da por verificado porque lo corrige quien valida. Después se vuelve a comparar
+     * con el padrón: si coincide, el número queda validado.
+     * @return ?string estado del número de cuenta después de corregir (null si la cuenta no es de alumno)
+     * @throws InvalidArgumentException
+     */
+    public static function corregirRegistro(int $usuarioId, string $nombre, string $email, string $cuenta): ?string
+    {
+        $u = Database::una('SELECT id, nombre, email, rol, activo FROM usuarios WHERE id = ?', [$usuarioId]);
+        if (!$u || (int) $u['activo'] !== 1 || $u['rol'] === 'admin') {
+            throw new InvalidArgumentException('Esa cuenta no se puede corregir desde aquí.');
+        }
+        $nombre = trim(preg_replace('/\s+/u', ' ', $nombre) ?? '');
+        if (mb_strlen($nombre) < 5 || mb_strlen($nombre) > 120) {
+            throw new InvalidArgumentException('Escribe el nombre completo (entre 5 y 120 caracteres).');
+        }
+        $correo = \App\Core\Auth::normalizarCorreoInstitucional($email);
+        if ($correo === null) {
+            throw new InvalidArgumentException('El correo debe ser institucional (@uaemex.mx o un subdominio).');
+        }
+        $cambios = [];
+        if ($correo !== strtolower((string) $u['email'])) {
+            if (!Identidad::disponible($correo, $usuarioId)) {
+                throw new InvalidArgumentException('Ese correo ya pertenece a otra cuenta de Traza FI.');
+            }
+            $sinVerificar = !Identidad::verificado($usuarioId);
+            Identidad::asignarCorreo($usuarioId, $correo, 'cambio');
+            if ($sinVerificar) {
+                // El correo anterior nunca se comprobó (puede ser de otra persona): no queda como alias, porque un alias sirve para recuperar el acceso.
+                Database::ejecutar('DELETE FROM usuario_correos WHERE usuario_id = ? AND email = ? AND principal = 0', [$usuarioId, Identidad::normalizar((string) $u['email'])]);
+            }
+            try {
+                Database::ejecutar('UPDATE cuenta_verificacion SET verificado_en = NOW() WHERE usuario_id = ? AND verificado_en IS NULL', [$usuarioId]);
+            } catch (\Throwable) {
+            }
+            $cambios[] = 'correo';
+        }
+        if ($nombre !== (string) $u['nombre']) {
+            Database::ejecutar('UPDATE usuarios SET nombre = ? WHERE id = ?', [$nombre, $usuarioId]);
+            $cambios[] = 'nombre';
+        }
+        $actual = self::deUsuario($usuarioId);
+        $estado = $actual['estado'] ?? null;
+        $cuenta = trim($cuenta);
+        if ($cuenta !== '' && (!$actual || self::normalizarCuenta($cuenta) !== self::normalizarCuenta((string) $actual['cuenta']))) {
+            $estado = self::declarar($usuarioId, $cuenta, $nombre, true);
+            $cambios[] = 'número de cuenta';
+        } elseif ($estado === 'pendiente') {
+            $estado = self::revalidarPendientes($usuarioId) > 0 ? 'validada' : 'pendiente';
+        }
+        Audit::record('padron::registro_corregido', 'correcto', 'Cuenta ' . $usuarioId . ($cambios ? ': ' . implode(', ', $cambios) : ': sin cambios'));
+        return $estado;
+    }
+
     /** La Subdirección Académica acepta o rechaza un número de cuenta pendiente. */
     public static function resolver(int $usuarioId, bool $aceptar, int $revisorId, string $motivo = ''): void
     {
@@ -332,16 +387,20 @@ final class PadronAlumnos
      * Los que siguen sin coincidir, o cuyo número ya validó otra cuenta, se quedan en «Validar registros».
      * @return int cuántos quedaron validados
      */
-    public static function revalidarPendientes(): int
+    public static function revalidarPendientes(?int $soloUsuario = null): int
     {
         if (!self::cargado()) {
             return 0;
         }
         $n = 0;
-        $filas = Database::todas(
-            "SELECT c.usuario_id, c.cuenta, c.cuenta_indice, u.nombre FROM alumno_cuentas c JOIN usuarios u ON u.id = c.usuario_id
-              WHERE c.estado = 'pendiente' AND c.motivo IN ('sin_padron', 'no_encontrada', 'nombre_distinto')"
-        );
+        $filas = $soloUsuario !== null
+            ? Database::todas(
+                "SELECT c.usuario_id, c.cuenta, c.cuenta_indice, u.nombre FROM alumno_cuentas c JOIN usuarios u ON u.id = c.usuario_id
+                  WHERE c.estado = 'pendiente' AND c.usuario_id = ?", [$soloUsuario])
+            : Database::todas(
+                "SELECT c.usuario_id, c.cuenta, c.cuenta_indice, u.nombre FROM alumno_cuentas c JOIN usuarios u ON u.id = c.usuario_id
+                  WHERE c.estado = 'pendiente' AND c.motivo IN ('sin_padron', 'no_encontrada', 'nombre_distinto')"
+            );
         foreach ($filas as $f) {
             $uid = (int) $f['usuario_id'];
             try {
