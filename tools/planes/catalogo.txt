@@ -92,7 +92,7 @@
 1|Álgebra superior; Programación básica; Cálculo I; Geometría analítica; Física; Cultura de paz, igualdad de género e inclusión
 2|Álgebra lineal; Probabilidad y estadística; Cálculo II; Ecuaciones diferenciales; Química orgánica y organometálica; Ética de la confianza como responsabilidad; Inglés 5
 3|Dibujo técnico; Mecánica clásica; Cálculo III; Métodos numéricos; Ciencia de materiales; Inglés 6
-4|Electricidad y magnetismo; Mecánica de medio continuo; Economía de proyectos sostenibles; Termodinámica; Métodos experimentales; Metrología dimensional y eléctrica; Inglés 7
+4|Electricidad y magnetismo; Mecánica del medio continuo; Economía de proyectos sostenibles; Termodinámica; Métodos experimentales; Metrología dimensional y eléctrica; Inglés 7
 5|Circuitos eléctricos y electrónicos; Mecánica de materiales; Mecánica de fluidos; Ingeniería térmica; Geometría solar y solarimetría; Tecnología del hidrógeno; Inglés 8
 6|Máquinas eléctricas; Ingeniería del desarrollo sostenible; Conversión de la energía eólica; Sistemas geotérmicos; Integrativa profesional; Transferencia de calor; Termoquímica
 7|Control e instrumentación; Bioenergía; Turbomaquinaria; Edificaciones sustentables; Sistemas fotovoltaicos; Diseño de equipo térmico; Tecnología ecológica
@@ -136,7 +136,7 @@
 8|Administración de recursos informáticos; Lógica secuencial y combinatoria; Administración de redes; Teoría de sistemas; Tipos de sistemas operativos; Tratamiento de imágenes
 9|Metodología de la investigación; Sistemas digitales; Análisis y diseño de redes; Análisis de sistemas; Administración y seguridad de sistemas operativos; Graficación
 10|Arquitectura de computadoras; Seguridad en redes; Diseño de sistemas; Instalación, configuración y comunicación de sistemas operativos; Interacción hombre-máquina
-3*Básicas|Análisis de Fourier; Cálculo numérico; Inferencia estadística; Lectura y redacción; Química general; Simulación; Sociedad e ingeniería; Variable compleja; Ética
+3*Básicas|Análisis de Fourier (optativa); Cálculo numérico; Inferencia estadística; Lectura y redacción (optativa); Química general; Simulación; Sociedad e ingeniería; Variable compleja; Ética
 5*Administración de proyectos informáticos|Legislación informática
 6*Administración de proyectos informáticos|Formación de líderes
 7*Administración de proyectos informáticos|Estándares de calidad
