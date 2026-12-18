@@ -23,6 +23,7 @@ final class PerfilController extends Controller
             'restringido' => $restringido,
             'datosActuales' => $restringido !== null ? Cambios::actuales((int) $id) : [],
             'cambioDatos' => $restringido !== null ? Cambios::pendienteDe((int) $id) : null,
+            'alumnoCuenta' => $restringido === 'alumno' ? \App\Core\PadronAlumnos::deUsuario((int) $id) : null,
             'recon' => $this->esProfesor((int) $id) ? Reconocimientos::de((int) $id) : null,
             'misProgramasVigentes' => $this->esProfesor((int) $id) ? Adscripciones::vigentes((int) $id) : null,
             'catalogoProgramas' => Database::todas('SELECT id, siglas, nombre, nivel FROM programas ORDER BY nivel, nombre'),
@@ -71,6 +72,24 @@ final class PerfilController extends Controller
         Audit::record('perfil::datos_requeridos', 'correcto');
         flash('exito', 'Guardamos tus datos. Puedes cambiarlos en «Mi perfil».');
         redirigir(DatosRequeridos::consumirDestino());
+    }
+
+    /** El alumno registra su número de cuenta; se valida contra el padrón o pasa a la Subdirección Académica. */
+    public function cuenta(): void
+    {
+        if (DatosRequeridos::tipo() !== 'alumno') {
+            redirigir('perfil');
+        }
+        try {
+            $estado = \App\Core\PadronAlumnos::declarar((int) Auth::id(), $this->post('cuenta'), (string) (Auth::usuario()['nombre'] ?? ''));
+            AccessControl::refresh();
+            flash('exito', $estado === 'validada'
+                ? 'Tu número de cuenta quedó validado con el padrón de Control Escolar.'
+                : 'Guardamos tu número de cuenta. No coincidió con el padrón, así que la Subdirección Académica lo revisará.');
+        } catch (\InvalidArgumentException $e) {
+            flash('error', $e->getMessage());
+        }
+        redirigir('perfil#numero-cuenta');
     }
 
     /** La persona corrige su grado y género (con los que se la trata en toda la plataforma) y, si es profesor, su número de empleado y categoría. */

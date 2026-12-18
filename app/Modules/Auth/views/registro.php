@@ -3,7 +3,8 @@
 <?php if($flash): ?><p role="status" class="flash flash-<?= e($flash['tipo']) ?>"><?= e($flash['mensaje']) ?></p><?php endif; ?>
 <form method="post" action="<?= url('registro') ?>" class="formulario">
 <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
-<label>Nombre completo<input name="nombre" type="text" autocomplete="name" required maxlength="120"></label>
+<label>Nombre completo<input name="nombre" type="text" autocomplete="name" required maxlength="120"><small>Como aparece en tu credencial de la UAEMéx: nombre(s) y apellidos.</small></label>
+<label id="bloque-cuenta">Número de cuenta<input name="cuenta" id="cuenta" type="text" inputmode="numeric" autocomplete="off" pattern="[0-9A-Za-z ]{5,12}" maxlength="12" required><small>El de tu credencial de alumno. Lo comparamos con el padrón de Control Escolar de la Facultad.</small></label>
 <fieldset id="bloque-profesor" hidden style="border:1px solid var(--gris-200,#ddd);border-radius:8px;padding:12px">
 <legend>Tu nombre coincide con el directorio de profesores</legend>
 <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" name="es_profesor" id="es-profesor" value="1"> Soy profesor(a) de la Facultad de Ingeniería</label>
@@ -14,7 +15,7 @@
 <small>Tu cuenta quedará asociada a ambos: como profesor y como estudiante de ese posgrado. Recursos Humanos confirma que eres el profesor del directorio.</small>
 </div></fieldset>
 <script>(function(){var n=document.querySelector('[name=nombre]'),b=document.getElementById('bloque-profesor'),p=document.getElementById('es-profesor'),bp=document.getElementById('bloque-posgrado'),e=document.getElementById('es-posgrado'),et=document.getElementById('etiqueta-posgrado'),s=document.getElementById('posgrado-id'),t;
-function actual(){bp.hidden=!p.checked;if(!p.checked){e.checked=false}et.hidden=!(p.checked&&e.checked);s.required=p.checked&&e.checked}
+function actual(){var bc=document.getElementById('bloque-cuenta'),c=document.getElementById('cuenta');bc.hidden=p.checked;c.required=!p.checked;if(p.checked){c.value=''}bp.hidden=!p.checked;if(!p.checked){e.checked=false}et.hidden=!(p.checked&&e.checked);s.required=p.checked&&e.checked}
 function revisar(){var v=n.value.trim();if(v.split(/\s+/).length<2){b.hidden=true;p.checked=false;actual();return}
 fetch('<?= url('registro/profesor') ?>?nombre='+encodeURIComponent(v),{headers:{Accept:'application/json'}}).then(function(r){return r.json()}).then(function(j){b.hidden=!j.coincide;if(!j.coincide){p.checked=false}actual()}).catch(function(){})}
 n.addEventListener('input',function(){clearTimeout(t);t=setTimeout(revisar,500)});n.addEventListener('blur',revisar);p.addEventListener('change',actual);e.addEventListener('change',actual);revisar()})();</script>

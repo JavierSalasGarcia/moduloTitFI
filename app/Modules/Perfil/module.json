@@ -171,6 +171,10 @@
       "App\\Modules\\Perfil\\PerfilController",
       "guardarCompletar"
     ],
+    "POST /perfil/cuenta": [
+      "App\\Modules\\Perfil\\PerfilController",
+      "cuenta"
+    ],
     "POST /perfil/programas": [
       "App\\Modules\\Perfil\\PerfilController",
       "programas"

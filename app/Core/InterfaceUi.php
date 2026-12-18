@@ -156,15 +156,17 @@ final class InterfaceUi
         $root = explode('/', $ruta)[0];
         if (($item['centro'] ?? '') === 'oficios' || $ruta === 'eventos/oficios') return 'Trámites y seguimiento';
         if ($ruta === 'perfil/cambios' || $ruta === 'fila/plan' || str_starts_with($ruta, 'fila/plan/')) return 'Gestión de mi área';
+        if ($ruta === 'padron/validar') return 'Trámites y seguimiento';
+        if ($ruta === 'reinscripciones/configuracion') return 'Gestión de mi área';
         return match ($root) {
             '', 'notificaciones', 'seguridad', 'perfil' => 'Inicio',
-            'tickets', 'solicitudes', 'firmas', 'funciones', 'grupos-destinatarios', 'verificar-pdf', 'fila', 'constancias', 'oficios' => 'Trámites y seguimiento',
+            'tickets', 'solicitudes', 'firmas', 'funciones', 'grupos-destinatarios', 'verificar-pdf', 'fila', 'constancias', 'oficios', 'reinscripciones' => 'Trámites y seguimiento',
             'calendario', 'reuniones', 'eventos', 'espacios' => 'Avisos y agenda',
             'titulacion' => 'Titulación de licenciatura',
             'posgrado' => 'Obtención de grado',
             'consejos' => 'Consejos',
             'foro', 'encuestas', 'comisiones', 'concursos', 'directorio' => 'Comunidad',
-            'asuntos', 'profesores', 'formularios', 'concesiones' => 'Gestión de mi área',
+            'asuntos', 'profesores', 'formularios', 'concesiones', 'padron' => 'Gestión de mi área',
             'ajustes' => 'Administración',
             'recursos' => empty($item['dinamico']) ? 'Administración' : 'Documentos',
             default => 'Documentos',

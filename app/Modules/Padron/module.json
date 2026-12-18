@@ -1,0 +1,39 @@
+{
+  "clave": "padron",
+  "nombre": "Padrón de alumnos",
+  "version": "1.0.0",
+  "descripcion": "Padrón de alumnos de la Facultad exportado de SICDE y validación de las cuentas: número de cuenta de los alumnos que no coincidió con el padrón y registros de profesores por confirmar.",
+  "roles": [],
+  "pendientes": "App\\Modules\\Padron\\PadronController::pendientes",
+  "consulta": [
+    {"ruta": "padron/validar", "descripcion": "Valida los números de cuenta de alumnos que no coincidieron con el padrón y los registros de profesores.", "palabras": "validar registro registros cuenta número de cuenta alumno alumnos profesor profesores padrón", "condicion": "App\\Modules\\Padron\\PadronController::puedeValidar"},
+    {"ruta": "padron", "descripcion": "Carga el padrón de alumnos exportado de SICDE.", "palabras": "padrón padron alumnos sicde control escolar cargar subir", "condicion": "App\\Modules\\Padron\\PadronController::puedeValidar"}
+  ],
+  "menu": [
+    {
+      "seccion": "Trámites y seguimiento",
+      "titulo": "Validar registros",
+      "ruta": "padron/validar",
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
+      "orden": 60,
+      "descripcion": "Números de cuenta de alumnos y registros de profesores por confirmar.",
+      "condicion": "App\\Modules\\Padron\\PadronController::puedeValidar"
+    },
+    {
+      "seccion": "Gestión de mi área",
+      "titulo": "Padrón de alumnos",
+      "ruta": "padron",
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
+      "orden": 61,
+      "descripcion": "Carga el padrón de alumnos exportado de SICDE cada semestre.",
+      "condicion": "App\\Modules\\Padron\\PadronController::puedeValidar"
+    }
+  ],
+  "rutas": {
+    "GET /padron": ["App\\Modules\\Padron\\PadronController", "index"],
+    "POST /padron/cargar": ["App\\Modules\\Padron\\PadronController", "cargar"],
+    "GET /padron/validar": ["App\\Modules\\Padron\\PadronController", "validar"],
+    "POST /padron/validar/alumno": ["App\\Modules\\Padron\\PadronController", "resolverAlumno"],
+    "POST /padron/validar/profesor": ["App\\Modules\\Padron\\PadronController", "enlazarProfesor"]
+  }
+}

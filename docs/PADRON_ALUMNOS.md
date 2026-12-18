@@ -1,0 +1,49 @@
+# Padrón de alumnos y número de cuenta
+
+Fecha: 18 de diciembre de 2026. Migración `105_padron_alumnos.sql`. Código: `App\Core\PadronAlumnos`, módulo `Padron`.
+
+## Para qué sirve
+
+Todo autorregistro con un correo de uaemex.mx queda con rol de alumno, también el de personas de otras facultades. El
+padrón de Control Escolar permite comprobar que quien dice ser alumno es de la Facultad, llenar su carrera y su plan, y
+(más adelante) ofrecerle las unidades de aprendizaje de su plan en los movimientos de reinscripción.
+
+## De dónde sale el padrón
+
+SICDE (controlescolar.uaemex.mx, sesión del Subdirector Académico): **Plan-Versión → Oferta académica → Alumnos**.
+No tiene botón de exportar; la lista se filtra (por ejemplo «Clave periodo de inicio» mayor o igual a 2016A), se muestra
+de 200 en 200 y se recorre página por página. El CSV lleva las columnas `cuenta, apellido_paterno, apellido_materno,
+nombre, plan_version, programa, plan, periodo_inicio, periodo_termino, periodo_baja, fecha_baja`. SICDE no expone el
+correo del alumno. El archivo es dato personal: vive fuera del repositorio (`database/datos_privados/padron/`).
+
+La carga se hace en **Gestión de mi área → Padrón de alumnos** (`/padron`), solo Subdirector Académico o administración.
+Es repetible: actualiza por número de cuenta y Plan-Versión y nunca borra.
+
+## Cómo se guarda
+
+`alumnos_padron` guarda número de cuenta y nombre cifrados (`Cifrado::cifrar`, contexto ligado al índice) con índice
+ciego del número (`cuenta_indice`) y de la huella del nombre (`nombre_huella`). Sin llave de cifrado la carga se rechaza.
+`programa_id` se llena cuando las siglas de SICDE coinciden con `programas.siglas` (licenciaturas).
+
+`alumno_cuentas` guarda el número que declaró cada alumno (cifrado) y su estado: `validada`, `pendiente` o `rechazada`.
+
+## Comparación
+
+El número se normaliza (sin espacios ni ceros a la izquierda). El nombre se compara con `PadronAlumnos::huellaNombre`:
+sin mayúsculas, acentos, eñes, partículas ni orden. Si número y nombre coinciden y nadie más tiene ese número validado,
+queda `validada` y se llena `usuarios.programa_id` si estaba vacío. Si no, queda `pendiente` con el motivo
+(`no_encontrada`, `nombre_distinto`, `otra_cuenta`, `sin_padron`).
+
+## Dónde lo captura el alumno
+
+- **Registro** (`/registro`): campo obligatorio, salvo para quien marca «Soy profesor(a)», a quien no se le pide.
+- **Mi perfil** (`/perfil#numero-cuenta`): para las cuentas que ya existían o si se rechazó. Mientras falte, cada
+  página muestra una franja (no ventana emergente) que lleva al perfil (`layouts/app.php`, `PadronAlumnos::faltaEnSesion`).
+  No es un dato obligatorio de `DatosRequeridos`: no bloquea el sitio.
+
+## Validación
+
+**Trámites → Validar registros** (`/padron/validar`), solo Subdirector Académico o administración: números de cuenta
+pendientes (con lo que dice el padrón para comparar) y registros de profesores por confirmar
+(`CargaRrhh::cuentasPorEnlazar`, la misma lista de «Directorio de profesores», que sigue funcionando). Al rechazar un
+número se pide el motivo, que el alumno ve en su perfil para corregirlo.

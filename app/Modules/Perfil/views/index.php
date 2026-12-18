@@ -42,6 +42,27 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
   </details>
   <?php endif; ?>
 </section>
+<?php if ($restringido === 'alumno'):
+  $estadosCuenta = ['validada' => 'Validado', 'pendiente' => 'En revisión de la Subdirección Académica', 'rechazada' => 'Rechazado'];
+  $editableCuenta = !$alumnoCuenta || $alumnoCuenta['estado'] === 'rechazada'; ?>
+<section class="card" style="padding:20px;margin-bottom:18px" id="numero-cuenta">
+  <h3 style="margin-top:0">Mi número de cuenta</h3>
+  <?php if ($alumnoCuenta): ?>
+    <p><strong><?= e($alumnoCuenta['cuenta']) ?></strong> <span class="perfil-estado <?= $alumnoCuenta['estado'] === 'validada' ? '' : 'hist' ?>"><?= e($estadosCuenta[$alumnoCuenta['estado']] ?? '') ?></span><?php if ($alumnoCuenta['estado'] === 'validada' && !empty($alumnoCuenta['plan_version'])): ?><br><small class="texto-suave">Plan <?= e($alumnoCuenta['plan_version']) ?> según el padrón de Control Escolar.</small><?php endif; ?></p>
+    <?php if ($alumnoCuenta['estado'] === 'pendiente'): ?><p class="texto-suave">Tu número o tu nombre no coincidieron con el padrón de Control Escolar, así que la Subdirección Académica lo revisará. No necesitas hacer nada más.</p><?php endif; ?>
+    <?php if ($alumnoCuenta['estado'] === 'rechazada'): ?><p class="flash flash-alerta" role="note">No se aceptó tu número de cuenta<?= $alumnoCuenta['motivo'] !== '' && !in_array($alumnoCuenta['motivo'], ['sin_padron', 'no_encontrada', 'nombre_distinto', 'otra_cuenta'], true) ? ': ' . e($alumnoCuenta['motivo']) : '' ?>. Revísalo y escríbelo de nuevo.</p><?php endif; ?>
+  <?php else: ?>
+    <p class="texto-suave">Escribe tu número de cuenta de la UAEMéx (el de tu credencial). Lo comparamos con el padrón de Control Escolar para confirmar que eres alumno de la Facultad y conocer tu plan de estudios; lo necesitas para los trámites escolares, como los movimientos de reinscripción.</p>
+  <?php endif; ?>
+  <?php if ($editableCuenta): ?>
+  <form method="post" action="<?= url('perfil/cuenta') ?>" class="formulario" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+    <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>">
+    <label>Número de cuenta<input type="text" name="cuenta" inputmode="numeric" autocomplete="off" pattern="[0-9A-Za-z ]{5,12}" maxlength="12" required></label>
+    <button class="btn btn-primario" type="submit">Guardar</button>
+  </form>
+  <?php endif; ?>
+</section>
+<?php endif; ?>
 <?php if (!empty($fiseAplica)):
   $fisePorVencer = \App\Modules\Perfil\FirmaUaemex::porVencer($fiseVigencia ?? null);
   $fiseVencida = $fisePorVencer && (string) $fiseVigencia < date('Y-m-d'); ?>

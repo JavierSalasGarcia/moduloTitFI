@@ -1,0 +1,323 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Core;
+
+use InvalidArgumentException;
+
+/**
+ * Padrón de alumnos de la Facultad (SICDE) y número de cuenta de cada alumno con cuenta en Traza FI (migración 105).
+ * Número de cuenta y nombre viven cifrados; se buscan por índice ciego. El nombre se compara sin mayúsculas, acentos,
+ * eñes, partículas («de», «la»…) ni orden: «Aldo Salvador Álamo Bejarano» coincide con «ALAMO BEJARANO ALDO SALVADOR».
+ */
+final class PadronAlumnos
+{
+    private const CTX_CUENTA = 'alumnos_padron.cuenta';
+    private const CTX_HUELLA = 'alumnos_padron.nombre_huella';
+
+    /** Sin espacios, guiones ni ceros a la izquierda: «0244096» y «244096» son la misma cuenta. */
+    public static function normalizarCuenta(string $cuenta): string
+    {
+        $c = strtoupper(preg_replace('/[^0-9A-Za-z]/', '', $cuenta) ?? '');
+        return ltrim($c, '0');
+    }
+
+    public static function cuentaValida(string $cuenta): bool
+    {
+        return (bool) preg_match('/^[0-9A-Z]{5,10}$/', self::normalizarCuenta($cuenta));
+    }
+
+    public static function indice(string $cuenta): string
+    {
+        return Cifrado::indiceCiego(self::normalizarCuenta($cuenta), self::CTX_CUENTA);
+    }
+
+    /** Huella del nombre para comparar, en claro (no se guarda así). */
+    public static function huellaNombre(string $nombre): string
+    {
+        return strtr(Profesores::huellaNombre($nombre), ['ñ' => 'n']);
+    }
+
+    private static function indiceNombre(string $nombre): string
+    {
+        return Cifrado::indiceCiego(self::huellaNombre($nombre), self::CTX_HUELLA);
+    }
+
+    /** ¿Hay padrón cargado? */
+    public static function cargado(): bool
+    {
+        try {
+            return (bool) Database::valor('SELECT 1 FROM alumnos_padron LIMIT 1');
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /** Registros del padrón con ese número de cuenta (uno por plan cursado), el vigente primero. @return array<int,array<string,mixed>> */
+    public static function porCuenta(string $cuenta): array
+    {
+        if (!self::cuentaValida($cuenta)) {
+            return [];
+        }
+        $indice = self::indice($cuenta);
+        $filas = Database::todas(
+            "SELECT * FROM alumnos_padron WHERE cuenta_indice = ?
+             ORDER BY (periodo_termino = '' AND periodo_baja = '' AND fecha_baja IS NULL) DESC, periodo_inicio DESC",
+            [$indice]
+        );
+        foreach ($filas as &$f) {
+            $f['cuenta'] = (string) Cifrado::descifrar($f['cuenta'], self::CTX_CUENTA . '#' . $indice);
+            $f['nombre'] = (string) Cifrado::descifrar($f['nombre'], 'alumnos_padron.nombre#' . $indice);
+        }
+        return $filas;
+    }
+
+    /** ¿Hay alguien con ese nombre en el padrón? (para el registro, antes de pedir el número de cuenta) */
+    public static function nombreEnPadron(string $nombre): bool
+    {
+        return self::huellaNombre($nombre) !== '' && (bool) Database::valor(
+            'SELECT 1 FROM alumnos_padron WHERE nombre_huella = ? LIMIT 1', [self::indiceNombre($nombre)]
+        );
+    }
+
+    /**
+     * Compara número de cuenta y nombre con el padrón.
+     * @return array{coincide:bool,registro:?array,motivo:string} motivo: '', 'sin_padron', 'no_encontrada' o 'nombre_distinto'
+     */
+    public static function comprobar(string $cuenta, string $nombre): array
+    {
+        if (!self::cargado()) {
+            return ['coincide' => false, 'registro' => null, 'motivo' => 'sin_padron'];
+        }
+        $filas = self::porCuenta($cuenta);
+        if (!$filas) {
+            return ['coincide' => false, 'registro' => null, 'motivo' => 'no_encontrada'];
+        }
+        $huella = self::huellaNombre($nombre);
+        foreach ($filas as $f) {
+            if ($huella !== '' && self::huellaNombre((string) $f['nombre']) === $huella) {
+                return ['coincide' => true, 'registro' => $filas[0], 'motivo' => ''];
+            }
+        }
+        return ['coincide' => false, 'registro' => $filas[0], 'motivo' => 'nombre_distinto'];
+    }
+
+    // ------------------------------------------------------------------ número de cuenta de cada alumno
+
+    /** @return array{cuenta:string,estado:string,origen:string,motivo:string,padron_id:?int,plan_version:?string,programa_sicde:?string,plan:?string}|null */
+    public static function deUsuario(int $usuarioId): ?array
+    {
+        try {
+            $r = Database::una(
+                'SELECT c.*, p.plan_version, p.programa_sicde, p.plan FROM alumno_cuentas c LEFT JOIN alumnos_padron p ON p.id = c.padron_id WHERE c.usuario_id = ?',
+                [$usuarioId]
+            );
+        } catch (\Throwable) {
+            return null;
+        }
+        if (!$r) {
+            return null;
+        }
+        $r['cuenta'] = (string) Cifrado::descifrar($r['cuenta'], 'alumno_cuentas.cuenta#' . $usuarioId);
+        return $r;
+    }
+
+    /**
+     * Guarda el número de cuenta que declara el alumno. Si número y nombre coinciden con el padrón y nadie más tiene ese
+     * número validado, queda validado y se llena su carrera; si no, queda pendiente de la Subdirección Académica.
+     * @return string 'validada' o 'pendiente'
+     * @throws InvalidArgumentException
+     */
+    public static function declarar(int $usuarioId, string $cuenta, string $nombre): string
+    {
+        if (!self::cuentaValida($cuenta)) {
+            throw new InvalidArgumentException('Escribe tu número de cuenta tal como aparece en tu credencial (solo números).');
+        }
+        $actual = self::deUsuario($usuarioId);
+        if ($actual && $actual['estado'] === 'validada') {
+            throw new InvalidArgumentException('Tu número de cuenta ya está validado. Si hay un error, solicita el cambio.');
+        }
+        $normal = self::normalizarCuenta($cuenta);
+        $indice = self::indice($normal);
+        $r = self::comprobar($normal, $nombre);
+        $ocupada = (bool) Database::valor(
+            "SELECT 1 FROM alumno_cuentas WHERE cuenta_indice = ? AND estado = 'validada' AND usuario_id <> ?", [$indice, $usuarioId]
+        );
+        $estado = $r['coincide'] && !$ocupada ? 'validada' : 'pendiente';
+        $motivo = $ocupada ? 'otra_cuenta' : $r['motivo'];
+        Database::ejecutar(
+            "INSERT INTO alumno_cuentas (usuario_id, cuenta, cuenta_indice, estado, origen, padron_id, motivo, revisado_por, revisado_en)
+             VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL)
+             ON DUPLICATE KEY UPDATE cuenta = VALUES(cuenta), cuenta_indice = VALUES(cuenta_indice), estado = VALUES(estado),
+               origen = VALUES(origen), padron_id = VALUES(padron_id), motivo = VALUES(motivo), revisado_por = NULL, revisado_en = NULL",
+            [
+                $usuarioId, Cifrado::cifrar($normal, 'alumno_cuentas.cuenta#' . $usuarioId), $indice, $estado,
+                $estado === 'validada' ? 'padron' : 'revision', $r['registro']['id'] ?? null, $motivo,
+            ]
+        );
+        if ($estado === 'validada') {
+            self::aplicarPrograma($usuarioId, $r['registro']);
+        }
+        Audit::record('padron::cuenta_declarada', $estado);
+        return $estado;
+    }
+
+    /** ¿A la sesión actual (alumno) le falta registrar su número de cuenta, o se le rechazó? Para la franja del layout. */
+    public static function faltaEnSesion(): bool
+    {
+        try {
+            if (\App\Modules\Perfil\DatosRequeridos::tipo() !== 'alumno') {
+                return false;
+            }
+            $estado = Database::valor('SELECT estado FROM alumno_cuentas WHERE usuario_id = ?', [(int) Auth::id()]);
+            return $estado === null || $estado === false || $estado === 'rechazada';
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /** La Subdirección Académica acepta o rechaza un número de cuenta pendiente. */
+    public static function resolver(int $usuarioId, bool $aceptar, int $revisorId, string $motivo = ''): void
+    {
+        $c = self::deUsuario($usuarioId);
+        if (!$c || $c['estado'] !== 'pendiente') {
+            throw new InvalidArgumentException('Esa solicitud ya no está pendiente.');
+        }
+        if ($aceptar && Database::valor(
+            "SELECT 1 FROM alumno_cuentas WHERE cuenta_indice = ? AND estado = 'validada' AND usuario_id <> ?", [$c['cuenta_indice'], $usuarioId]
+        )) {
+            throw new InvalidArgumentException('Ese número de cuenta ya está validado para otra persona.');
+        }
+        Database::ejecutar(
+            'UPDATE alumno_cuentas SET estado = ?, motivo = ?, revisado_por = ?, revisado_en = NOW() WHERE usuario_id = ?',
+            [$aceptar ? 'validada' : 'rechazada', mb_substr(trim($motivo), 0, 300), $revisorId, $usuarioId]
+        );
+        if ($aceptar) {
+            $filas = self::porCuenta($c['cuenta']);
+            self::aplicarPrograma($usuarioId, $filas[0] ?? null);
+        }
+        Audit::record('padron::cuenta_' . ($aceptar ? 'aceptada' : 'rechazada'), 'correcto');
+    }
+
+    /** @return array<int,array<string,mixed>> números de cuenta por revisar, con el nombre de la cuenta y lo que dice el padrón */
+    public static function pendientesDeRevision(): array
+    {
+        try {
+            $filas = Database::todas(
+                "SELECT c.usuario_id, c.cuenta, c.motivo, c.creado_en, c.actualizado_en, u.nombre, u.email
+                 FROM alumno_cuentas c JOIN usuarios u ON u.id = c.usuario_id
+                 WHERE c.estado = 'pendiente' AND u.activo = 1 ORDER BY c.actualizado_en"
+            );
+        } catch (\Throwable) {
+            return [];
+        }
+        foreach ($filas as &$f) {
+            $f['cuenta'] = (string) Cifrado::descifrar($f['cuenta'], 'alumno_cuentas.cuenta#' . $f['usuario_id']);
+            $f['padron'] = self::porCuenta($f['cuenta']);
+        }
+        return $filas;
+    }
+
+    /** Llena la carrera del alumno con la del padrón si aún no la tiene. */
+    private static function aplicarPrograma(int $usuarioId, ?array $registro): void
+    {
+        if ($registro && !empty($registro['programa_id'])) {
+            Database::ejecutar('UPDATE usuarios SET programa_id = ? WHERE id = ? AND programa_id IS NULL', [(int) $registro['programa_id'], $usuarioId]);
+        }
+    }
+
+    // ------------------------------------------------------------------ carga del padrón
+
+    private const COLUMNAS = ['cuenta', 'apellido_paterno', 'apellido_materno', 'nombre', 'plan_version', 'periodo_inicio', 'periodo_termino', 'periodo_baja', 'fecha_baja'];
+
+    /**
+     * Carga o actualiza el padrón desde el CSV de SICDE (columnas de padron_SICDE_*.csv). Repetible: actualiza por número de
+     * cuenta y Plan-Versión, nunca borra. @return array{registros:int,nuevos:int,actualizados:int,omitidos:int}
+     * @throws InvalidArgumentException
+     */
+    public static function cargarCsv(string $contenido, ?int $usuarioId): array
+    {
+        if (!Cifrado::disponible()) {
+            throw new InvalidArgumentException('Falta la llave de cifrado del sitio: el padrón no se puede guardar sin ella.');
+        }
+        $contenido = preg_replace('/^\xEF\xBB\xBF/', '', $contenido) ?? $contenido;
+        $lineas = preg_split('/\r\n|\n|\r/', trim($contenido)) ?: [];
+        $enc = array_map(static fn($c) => strtolower(trim((string) $c)), str_getcsv((string) array_shift($lineas), ',', '"', ''));
+        foreach (self::COLUMNAS as $c) {
+            if (!in_array($c, $enc, true)) {
+                throw new InvalidArgumentException('El archivo no tiene la columna «' . $c . '». Usa el CSV exportado de SICDE.');
+            }
+        }
+        $pos = array_flip($enc);
+        $programas = [];
+        foreach (Database::todas('SELECT id, siglas FROM programas') as $p) {
+            $programas[strtoupper((string) $p['siglas'])] = (int) $p['id'];
+        }
+        $r = ['registros' => 0, 'nuevos' => 0, 'actualizados' => 0, 'omitidos' => 0];
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $cargaId = Database::ejecutar(
+                'INSERT INTO alumnos_padron_cargas (archivo_sha256, cargado_por) VALUES (?, ?)', [hash('sha256', $contenido), $usuarioId]
+            );
+            $n = $pdo->prepare(
+                'INSERT INTO alumnos_padron (cuenta_indice, cuenta, nombre, nombre_huella, plan_version, programa_sicde, plan, programa_id,
+                   periodo_inicio, periodo_termino, periodo_baja, fecha_baja, carga_id)
+                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+                 ON DUPLICATE KEY UPDATE cuenta = VALUES(cuenta), nombre = VALUES(nombre), nombre_huella = VALUES(nombre_huella),
+                   programa_sicde = VALUES(programa_sicde), plan = VALUES(plan), programa_id = VALUES(programa_id),
+                   periodo_inicio = VALUES(periodo_inicio), periodo_termino = VALUES(periodo_termino), periodo_baja = VALUES(periodo_baja),
+                   fecha_baja = VALUES(fecha_baja), carga_id = VALUES(carga_id)'
+            );
+            foreach ($lineas as $linea) {
+                if (trim($linea) === '') {
+                    continue;
+                }
+                $v = str_getcsv($linea, ',', '"', '');
+                $g = static fn(string $c): string => trim((string) ($v[$pos[$c]] ?? ''));
+                $cuenta = self::normalizarCuenta($g('cuenta'));
+                $nombre = trim(preg_replace('/\s+/u', ' ', $g('apellido_paterno') . ' ' . $g('apellido_materno') . ' ' . $g('nombre')) ?? '');
+                $pv = strtoupper($g('plan_version'));
+                if (!self::cuentaValida($cuenta) || $nombre === '' || $pv === '') {
+                    $r['omitidos']++;
+                    continue;
+                }
+                $i = strrpos($pv, '-');
+                $programa = $i ? substr($pv, 0, $i) : $pv;
+                $fecha = \DateTime::createFromFormat('!d/m/Y', $g('fecha_baja'));
+                $indice = self::indice($cuenta);
+                $n->execute([
+                    $indice, Cifrado::cifrar($cuenta, self::CTX_CUENTA . '#' . $indice), Cifrado::cifrar($nombre, 'alumnos_padron.nombre#' . $indice),
+                    self::indiceNombre($nombre), $pv, $programa, $i ? substr($pv, $i + 1) : '', $programas[$programa] ?? null,
+                    substr($g('periodo_inicio'), 0, 8), substr($g('periodo_termino'), 0, 8), substr($g('periodo_baja'), 0, 8),
+                    $fecha ? $fecha->format('Y-m-d') : null, $cargaId,
+                ]);
+                $r['registros']++;
+                $filas = $n->rowCount();
+                if ($filas === 1) {
+                    $r['nuevos']++;
+                } elseif ($filas === 2) {
+                    $r['actualizados']++;
+                }
+            }
+            Database::ejecutar('UPDATE alumnos_padron_cargas SET registros = ?, nuevos = ?, actualizados = ? WHERE id = ?',
+                [$r['registros'], $r['nuevos'], $r['actualizados'], $cargaId]);
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+        Audit::record('padron::carga', 'correcto');
+        return $r;
+    }
+
+    /** Última carga, para mostrarla en la pantalla de carga. */
+    public static function ultimaCarga(): ?array
+    {
+        try {
+            return Database::una('SELECT c.*, u.nombre AS cargado_por_nombre FROM alumnos_padron_cargas c LEFT JOIN usuarios u ON u.id = c.cargado_por ORDER BY c.id DESC LIMIT 1');
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+}

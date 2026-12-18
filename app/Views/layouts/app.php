@@ -207,6 +207,12 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
       <span>Cómo: abre el correo de <?= e($usuario['email']) ?>, busca el código de 6 dígitos de Traza FI (revisa spam) y escríbelo en la pantalla de verificación. Ahí también puedes pedir otro código.</span>
       <a href="<?= url('cuenta/verificar') ?>">Verificar mi correo →</a>
     </div>
+  <?php elseif (\App\Core\PadronAlumnos::faltaEnSesion()): ?>
+    <div class="cuenta-franja" role="status">
+      <strong>Completa tu perfil con tu número de cuenta.</strong>
+      <span>Lo necesitamos para confirmar que eres alumno de la Facultad y conocer tu plan de estudios.</span>
+      <a href="<?= url('perfil') ?>#numero-cuenta">Ir a mi perfil →</a>
+    </div>
   <?php endif; ?>
 
   <div class="contenedor-app">

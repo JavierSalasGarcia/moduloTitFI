@@ -1,0 +1,149 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Modules\Padron;
+
+use App\Core\Audit;
+use App\Core\Auth;
+use App\Core\Controller;
+use App\Core\Database;
+use App\Core\PadronAlumnos;
+use App\Core\View;
+use App\Modules\Profesores\Services\CargaRrhh;
+use App\Modules\Titulacion\Services\SubdireccionFirma;
+
+/**
+ * Padrón de alumnos (SICDE) y validación de registros: la Subdirección Académica carga el padrón cada semestre, revisa los
+ * números de cuenta que no coincidieron con él y confirma a quien se registró como profesor (docs/PADRON_ALUMNOS.md).
+ */
+final class PadronController extends Controller
+{
+    /** Subdirector Académico (sin suplantación) o la administración. */
+    public static function puedeValidar(): bool
+    {
+        if (isset($_SESSION['impersonador'])) {
+            return false;
+        }
+        if (Auth::tieneRol('admin')) {
+            return true;
+        }
+        try {
+            return SubdireccionFirma::esSubdirector();
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /** Números de cuenta por revisar, para «Pendientes». Los profesores ya los avisa el módulo Profesores. */
+    public static function pendientes(): array
+    {
+        if (!self::puedeValidar()) {
+            return [];
+        }
+        $n = count(PadronAlumnos::pendientesDeRevision());
+        return $n ? [[
+            'tipo' => 'Validar',
+            'texto' => $n === 1 ? 'Un número de cuenta de alumno por validar' : "$n números de cuenta de alumnos por validar",
+            'enlace' => 'padron/validar',
+            'fecha' => null,
+        ]] : [];
+    }
+
+    private function autorizar(): void
+    {
+        if (!self::puedeValidar()) {
+            Audit::record('padron::acceso', 'denegado');
+            http_response_code(403);
+            View::render('errores/403', ['titulo' => 'Acceso restringido']);
+            exit;
+        }
+    }
+
+    public function index(): void
+    {
+        $this->autorizar();
+        $porPrograma = [];
+        try {
+            $porPrograma = Database::todas(
+                "SELECT programa_sicde, plan, COUNT(*) AS total,
+                        SUM(periodo_termino = '' AND periodo_baja = '' AND fecha_baja IS NULL) AS vigentes
+                   FROM alumnos_padron GROUP BY programa_sicde, plan ORDER BY programa_sicde, plan"
+            );
+        } catch (\Throwable) {
+        }
+        $this->vista('index', [
+            'titulo' => 'Padrón de alumnos',
+            'ultima' => PadronAlumnos::ultimaCarga(),
+            'porPrograma' => $porPrograma,
+            'resultado' => $_SESSION['_padron_resultado'] ?? null,
+        ]);
+        unset($_SESSION['_padron_resultado']);
+    }
+
+    public function cargar(): void
+    {
+        $this->autorizar();
+        $f = $_FILES['archivo'] ?? null;
+        if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || (int) $f['size'] > 8 * 1024 * 1024
+            || strtolower(pathinfo((string) $f['name'], PATHINFO_EXTENSION)) !== 'csv') {
+            flash('error', 'Sube el archivo CSV del padrón (máximo 8 MB).');
+            redirigir('padron');
+        }
+        @set_time_limit(300);
+        try {
+            $_SESSION['_padron_resultado'] = PadronAlumnos::cargarCsv((string) file_get_contents((string) $f['tmp_name']), Auth::id());
+            flash('exito', 'El padrón quedó actualizado.');
+        } catch (\InvalidArgumentException $e) {
+            flash('error', $e->getMessage());
+        }
+        redirigir('padron');
+    }
+
+    public function validar(): void
+    {
+        $this->autorizar();
+        $profesores = [];
+        try {
+            $profesores = CargaRrhh::cuentasPorEnlazar();
+        } catch (\Throwable $e) {
+            error_log('Padrón, profesores por enlazar: ' . $e->getMessage());
+        }
+        $this->vista('validar', [
+            'titulo' => 'Validar registros',
+            'alumnos' => PadronAlumnos::pendientesDeRevision(),
+            'profesores' => $profesores,
+            'hayPadron' => PadronAlumnos::cargado(),
+        ]);
+    }
+
+    public function resolverAlumno(): void
+    {
+        $this->autorizar();
+        $aceptar = $this->post('decision') === 'aceptar';
+        $motivo = $this->post('motivo');
+        if (!$aceptar && $motivo === '') {
+            flash('error', 'Escribe el motivo del rechazo: el alumno lo verá en su perfil.');
+            redirigir('padron/validar');
+        }
+        try {
+            PadronAlumnos::resolver((int) $this->post('usuario_id'), $aceptar, (int) Auth::id(), $motivo);
+            flash('exito', $aceptar ? 'El número de cuenta quedó validado.' : 'El número de cuenta quedó rechazado.');
+        } catch (\InvalidArgumentException $e) {
+            flash('error', $e->getMessage());
+        }
+        redirigir('padron/validar');
+    }
+
+    public function enlazarProfesor(): void
+    {
+        $this->autorizar();
+        try {
+            CargaRrhh::enlazar((int) $this->post('usuario_id'), (int) $this->post('profesor_id'));
+            Audit::record('profesores::enlazar', 'correcto', 'Cuenta ' . (int) $this->post('usuario_id') . ' · profesor ' . (int) $this->post('profesor_id'));
+            flash('exito', 'La cuenta quedó confirmada como profesor del directorio.');
+        } catch (\InvalidArgumentException $e) {
+            flash('error', $e->getMessage());
+        }
+        redirigir('padron/validar');
+    }
+}

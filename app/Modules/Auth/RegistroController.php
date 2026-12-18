@@ -45,6 +45,11 @@ final class RegistroController extends Controller
                 $posgradoId=(int)$posgradoId;
             }
         }
+        // Alumnado: número de cuenta obligatorio; se compara con el padrón (número y nombre) al crear la cuenta.
+        $cuenta = ($_POST['es_profesor'] ?? '') === '1' ? '' : trim((string) ($_POST['cuenta'] ?? ''));
+        if (($_POST['es_profesor'] ?? '') !== '1' && !\App\Core\PadronAlumnos::cuentaValida($cuenta)) {
+            flash('error', 'Escribe tu número de cuenta de alumno, tal como aparece en tu credencial.'); redirigir('registro');
+        }
         // Una persona, una cuenta: si el correo ya existe (alta de Titulación, Organización o la administración) no se crea
         // otra; se activa la existente con un código enviado a ese correo.
         $existente=AccessControl::internal(fn()=>Database::una('SELECT id, activo FROM usuarios WHERE email=?',[$email]));
@@ -72,6 +77,11 @@ final class RegistroController extends Controller
         } catch(\PDOException $e) {
             if ($e->getCode()!=='23000') throw $e;
             flash('error','No se pudo registrar ese correo. Si ya tienes cuenta, inicia sesión o recupera tu acceso.'); redirigir('registro');
+        }
+        // El número de cuenta se guarda ya: si coincide con el padrón queda validado; si no, lo revisa la Subdirección Académica.
+        if ($cuenta !== '') {
+            try { AccessControl::internal(fn() => \App\Core\PadronAlumnos::declarar($id, $cuenta, $nombre)); }
+            catch (\Throwable $e) { error_log('Registro, número de cuenta: ' . $e->getMessage()); }
         }
         // Nada se vincula aquí: el correo aún no está verificado (docs/VINCULACION_DE_CUENTAS.md).
         AccessControl::reset(); Auth::iniciarSesion(AccessControl::user($id)); Audit::record('autorregistro');
