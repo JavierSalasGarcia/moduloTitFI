@@ -8,11 +8,11 @@ use App\Core\Database;
 /**
  * Avisos por correo y en la bandeja de Notificaciones a los profesores mencionados en un caso. Usa el mismo envío que Constancias
  * (`Constancias\Services\Aviso`): el correo no lleva adjuntos (el servicio de la plataforma no los admite); trae un enlace a
- * «Comisiones», que pide sesión, donde la persona descarga su dictamen firmado. Un fallo del envío nunca interrumpe la acción.
+ * «Menciones en Consejo», que pide sesión, donde la persona descarga su dictamen firmado. Un fallo del envío nunca interrumpe la acción.
  */
 final class Avisar
 {
-    private static function enviar(string $correo, string $nombre, string $asunto, string $texto, string $ruta = 'consejos/comisiones', string $boton = 'Ver mis comisiones y dictámenes'): bool
+    private static function enviar(string $correo, string $nombre, string $asunto, string $texto, string $ruta = 'consejos/comisiones', string $boton = 'Ver mis menciones y dictámenes'): bool
     {
         if (!class_exists(\App\Modules\Constancias\Services\Aviso::class) || !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
             return false;
@@ -69,7 +69,7 @@ final class Avisar
         foreach ($filas as $f) {
             $casos = (int) $f['casos'];
             $texto = 'Los HH. Consejos Académico y de Gobierno de la Facultad de Ingeniería trataron ' . ($casos === 1 ? 'un asunto' : $casos . ' asuntos') . ' en que se te menciona (reunión ' . $reunion['etiqueta']
-                . '). Puedes consultarlos en Consejos → Mis comisiones de Consejos; ahí aparecerá tu dictamen firmado en cuanto esté disponible.';
+                . '). Puedes consultarlos en Consejos → Menciones en Consejo; ahí aparecerá tu dictamen firmado en cuanto esté disponible.';
             $n += self::enviar((string) $f['email'], (string) $f['nombre'], 'Comisiones de los HH. Consejos · ' . $reunion['etiqueta'], $texto) ? 1 : 0;
         }
         return $n;

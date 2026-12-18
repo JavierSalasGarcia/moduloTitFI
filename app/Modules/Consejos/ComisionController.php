@@ -10,7 +10,7 @@ use App\Modules\Consejos\Services\Html;
 use App\Modules\Consejos\Services\Texto;
 
 /**
- * «Comisiones»: para cada profesor, los dictámenes y comisiones de los HH. Consejos en que se le menciona, con el escaneado firmado
+ * «Menciones en Consejo»: para cada profesor, los dictámenes y comisiones de los HH. Consejos en que se le menciona, con el escaneado firmado
  * y un botón para descargar el acta del Consejo de Gobierno junto con la del Consejo Académico asociada. Solo aparece lo que ya
  * concluyó (sesión del Consejo de Gobierno terminada) y lo que el gestor asoció a la persona.
  */
@@ -42,7 +42,7 @@ final class ComisionController extends ConsejosBase
                 $reuniones[$rid]['actas'][$f['tipo']] = true;
             }
         }
-        $this->vista('comisiones', ['titulo' => 'Comisiones', 'reuniones' => array_values($reuniones), 'gestor' => ConsejosAccess::esGestor()]);
+        $this->vista('comisiones', ['titulo' => 'Menciones en Consejo', 'reuniones' => array_values($reuniones), 'gestor' => ConsejosAccess::esGestor()]);
     }
 
     /** ZIP con el acta firmada del Consejo de Gobierno y la del Consejo Académico asociada. */

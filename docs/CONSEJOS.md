@@ -1,6 +1,6 @@
 # Consejos: actas y dictámenes de los HH. Consejos Académico y de Gobierno
 
-Módulo `app/Modules/Consejos/` (clave `consejos`, endpoint base **`/consejos`**). En el menú vive en su propio grupo **Consejos**: «Presentar un asunto a los Consejos» y «Mis comisiones de Consejos» (todo el personal) y, solo para quien gestiona, «Consejos» y «Buscar en las actas».
+Módulo `app/Modules/Consejos/` (clave `consejos`, endpoint base **`/consejos`**). En el menú vive en su propio grupo **Consejos**: «Presentar un asunto a los Consejos» y «Menciones en Consejo» (antes «Mis comisiones de Consejos»; todo el personal) y, solo para quien gestiona, «Consejos» y «Buscar en las actas».
 
 Reemplaza el flujo manual de la carpeta `consejos/` (acta en Word → `dictamenes.py` → oficios). Referencias de formato:
 `consejos/ActaGobiernoNov2026.docx` (acta) y `consejos/plantilla_dictamen.docx` (oficio; copia en `app/Modules/Consejos/plantillas/`).
@@ -13,7 +13,7 @@ Reemplaza el flujo manual de la carpeta `consejos/` (acta en Word → `dictamene
 2. **Casos** (`P#` profesores, `A#` alumnos, `AG#` asuntos generales). Las solicitudes de profesores y coordinaciones llegan por «Presentar un asunto a los Consejos» (Vo. Bo. de la coordinación → cartera → la Subdirección las lleva a la reunión; el apartado P o AG lo asigna el sistema según el rol y la Subdirección lo ajusta). La *solicitud* (solo enunciado, sin listas ni tablas) y los *documentos y/o antecedentes* (siempre «Oficio de solicitud» más los anexos; solo listas y tablas) se escriben en un
    lienzo: **se copia la tabla de Word y se pega** (Ctrl+V); se conservan filas, columnas y celdas combinadas. El lienzo también tiene
    negrita, cursiva, listas y botones para tablas nuevas, +/− fila y columna. Se eligen a mano los **profesores mencionados**
-   (alimentan «Comisiones»; nunca se deducen por el nombre, ver `docs/VINCULACION_DE_CUENTAS.md`).
+   (alimentan «Menciones en Consejo»; nunca se deducen por el nombre, ver `docs/VINCULACION_DE_CUENTAS.md`).
 3. **Sesión del Consejo Académico** (`/consejos/reunion/{id}/sesion/academico`). Pantalla para proyectar: un caso a la vez
    (profesores → alumnos → generales), con la opción **Se avala / No se avala** y el cuadro del acuerdo (al elegir la opción se
    propone la redacción habitual: «El H. Consejo Académico avala …»). Cada cambio se guarda solo. «Terminar la sesión» asienta la
@@ -28,7 +28,7 @@ Reemplaza el flujo manual de la carpeta `consejos/` (acta en Word → `dictamene
    «Revisar» (amarillo). Número de oficio `ACAD/FI/0447/2026` asignado en transacción (no se repite aunque dos personas generen a la
    vez; se puede indicar el número inicial). Si cambia un acuerdo, el oficio queda **Desactualizado** y se regenera. Se descarga un
    Word con un oficio por página sobre la hoja membretada, y después se sube el escaneado firmado de cada uno.
-7. **Comisiones** (`/consejos/comisiones`). Cada profesor ve los asuntos en que se le mencionó, **cuando ya terminó la sesión del Consejo
+7. **Menciones en Consejo** (`/consejos/comisiones`; la ruta conserva el nombre anterior para no romper enlaces). Cada profesor ve los asuntos en que se le mencionó, **cuando ya terminó la sesión del Consejo
    de Gobierno**, con el acuerdo, su dictamen escaneado y un botón que descarga un ZIP con el acta firmada del Consejo de Gobierno y
    la del Consejo Académico asociada.
 8. **Búsqueda** (`/consejos/buscar`). Solicitudes, antecedentes y acuerdos de todas las reuniones. Comodines: `*` (cualquier cantidad
@@ -50,7 +50,7 @@ Reemplaza el flujo manual de la carpeta `consejos/` (acta en Word → `dictamene
 - **Avisos por correo** (`Services/Avisar`): al subir el escaneado de un dictamen se avisa a los profesores mencionados en el caso (correo
   y bandeja de Notificaciones) y, si se escribe, a otro correo; hay también «Avisar de nuevo» en el oficio y «Avisar a los profesores
   mencionados» en la reunión (cuando terminó el Consejo de Gobierno). Usa el mismo envío que Constancias: el servicio de correo de la
-  plataforma no admite adjuntos, así que el correo lleva un enlace a «Comisiones» (pide sesión) y el PDF se descarga ahí.
+  plataforma no admite adjuntos, así que el correo lleva un enlace a «Menciones en Consejo» (pide sesión) y el PDF se descarga ahí.
 
 ## Sesiones: casos, redacción de acuerdos y proyección
 
@@ -135,7 +135,7 @@ búsqueda el caso se abre en modo consulta (`views/asunto_ver.php`). Si hay que 
 - **Gestionan** (únicas personas que ven «Sesiones y actas»): Administración, el Subdirector Académico, su asistente (`SubdireccionFirma::esSubdirector/esAsistente`) y quien tenga
   la concesión con vigencia `consejos.gestor` (`docs/CONCESIONES_DE_ACCESO.md`). Ver `ConsejosAccess::esGestor`. **«Buscar en las actas» es solo del Subdirector Académico, su asistente y Administración** (`ConsejosAccess::buscaEnActas`; la concesión no basta). Los oficios de la Subdirección usan
   `ConsejosAccess::esDeSubdireccion`, que no incluye a Administración.
-- **Profesores y coordinaciones** (y cualquier cuenta no alumna): solo «Presentar un asunto a los Consejos» y «Comisiones», con lo que les corresponde. Los archivos (`/consejos/archivo/{id}`)
+- **Profesores y coordinaciones** (y cualquier cuenta no alumna): solo «Presentar un asunto a los Consejos» y «Menciones en Consejo», con lo que les corresponde. Los archivos (`/consejos/archivo/{id}`)
   se sirven únicamente a gestores y a las personas mencionadas, y solo cuando la sesión de Gobierno terminó.
 - Los alumnos no entran al módulo (el manifiesto no los incluye).
 - Todo POST lleva CSRF (lo exige el Router); las consultas son preparadas; la salida se escapa; el HTML pegado se limpia en el cliente y

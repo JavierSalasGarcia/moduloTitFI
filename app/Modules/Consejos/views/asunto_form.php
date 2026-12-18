@@ -54,11 +54,11 @@ $accion = $nuevo ? 'consejos/reunion/' . $r['id'] . '/asunto' : 'consejos/asunto
 
     <?php if ($a['grupo'] !== 'alumno'): ?>
     <label style="margin-top:16px">Profesores mencionados en el caso
-      <span class="cns-ayuda">A quienes elijas aquí les aparecerá el caso (y su dictamen escaneado) en <strong>Comisiones</strong>. Si en la solicitud escribes <strong>@</strong> y parte del nombre, la persona se agrega aquí sola; quitarla de esta lista no la borra del texto. El sistema nunca los deduce por el nombre.</span>
+      <span class="cns-ayuda">A quienes elijas aquí les aparecerá el caso (y su dictamen escaneado) en <strong>Menciones en Consejo</strong>. Si en la solicitud escribes <strong>@</strong> y parte del nombre, la persona se agrega aquí sola; quitarla de esta lista no la borra del texto. El sistema nunca los deduce por el nombre.</span>
     </label>
     <?php else: ?>
     <label style="margin-top:16px">Profesores mencionados (opcional)
-      <span class="cns-ayuda">Solo si el caso incluye comités o sínodos de profesores que deban verlo en <strong>Comisiones</strong>.</span>
+      <span class="cns-ayuda">Solo si el caso incluye comités o sínodos de profesores que deban verlo en <strong>Menciones en Consejo</strong>.</span>
     </label>
     <?php endif; ?>
     <?php

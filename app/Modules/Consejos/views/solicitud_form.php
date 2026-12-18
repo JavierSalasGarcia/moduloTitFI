@@ -60,7 +60,7 @@ foreach ($coordinaciones as $c) {
     </label>
 
     <label style="margin-top:16px">Profesores mencionados (opcional)
-      <span class="cns-ayuda">Escribe <strong>@</strong> y parte del nombre en la solicitud, o búscalos aquí; así el caso les aparece en <strong>Comisiones</strong>. Nunca se deducen por el nombre.</span>
+      <span class="cns-ayuda">Escribe <strong>@</strong> y parte del nombre en la solicitud, o búscalos aquí; así el caso les aparece en <strong>Menciones en Consejo</strong>. Nunca se deducen por el nombre.</span>
     </label>
     <?php
     $campo = 'profesores[]'; $url = url('consejos/solicitudes/personas'); $seleccion = array_map(static fn($p) => ['id' => (int) $p['id'], 'nombre' => $p['nombre'], 'email' => $p['email']], $profesores);

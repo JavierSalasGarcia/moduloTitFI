@@ -2,11 +2,11 @@
   "clave": "consejos",
   "nombre": "Consejos",
   "version": "1.0.0",
-  "descripcion": "Actas y dictámenes de los HH. Consejos Académico y de Gobierno: captura de casos (profesores, alumnos, generales) con tablas pegadas desde Word, conducción de las sesiones con aval y acuerdos, actas y oficios de dictamen en Word, escaneados firmados, búsqueda con comodines y «Comisiones» de cada profesor.",
+  "descripcion": "Actas y dictámenes de los HH. Consejos Académico y de Gobierno: captura de casos (profesores, alumnos, generales) con tablas pegadas desde Word, conducción de las sesiones con aval y acuerdos, actas y oficios de dictamen en Word, escaneados firmados, búsqueda con comodines y «Menciones en Consejo» de cada profesor.",
   "roles": ["admin", "titular", "operativo", "coordinador", "profesor"],
   "consulta": [
     {"ruta": "consejos/solicitudes", "descripcion": "Redactar una solicitud para los HH. Consejos Académico y de Gobierno y darle seguimiento al Vo. Bo. de la Coordinación de Docencia o de Estudios Avanzados.", "palabras": "solicitud solicitudes consejos redactar vobo visto bueno coordinación docencia estudios avanzados"},
-    {"ruta": "consejos/comisiones", "descripcion": "Comisiones y dictámenes de los HH. Consejos Académico y de Gobierno en los que se te menciona, con el escaneado firmado y las actas.", "palabras": "comisiones comisión dictamen dictámenes consejo académico gobierno acta acuerdo aval"},
+    {"ruta": "consejos/comisiones", "descripcion": "Menciones en Consejo: dictámenes y asuntos de los HH. Consejos Académico y de Gobierno en los que se te menciona, con el escaneado firmado y las actas.", "palabras": "menciones mención comisiones comisión dictamen dictámenes consejo académico gobierno acta acuerdo aval"},
     {"ruta": "consejos", "descripcion": "Gestión de los Consejos: reuniones, casos, sesiones, actas y dictámenes.", "palabras": "consejos acta actas dictamen dictámenes sesión reunión consejo académico gobierno casos", "condicion": "App\\Modules\\Consejos\\ConsejosAccess::esGestor"},
     {"ruta": "consejos/buscar", "descripcion": "Busca una palabra o frase, con comodines, en las solicitudes y acuerdos de las actas de los Consejos.", "palabras": "buscar búsqueda actas acuerdos solicitudes consejos comodín", "condicion": "App\\Modules\\Consejos\\ConsejosAccess::buscaEnActas"}
   ],
@@ -21,9 +21,9 @@
     },
     {
       "seccion": "CONSTANCIAS",
-      "titulo": "Mis comisiones de Consejos",
+      "titulo": "Menciones en Consejo",
       "ruta": "consejos/comisiones",
-      "descripcion": "Dictámenes y comisiones de los HH. Consejos en que se te menciona.",
+      "descripcion": "Dictámenes y asuntos de los HH. Consejos en que se te menciona.",
       "roles": ["admin", "titular", "operativo", "coordinador", "profesor"],
       "orden": 12
     },

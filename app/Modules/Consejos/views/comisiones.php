@@ -7,7 +7,7 @@ $grupo = ['profesor' => 'Caso de profesor', 'alumno' => 'Caso de alumno', 'gener
   <section class="tarjeta">
     <div class="cns-cab">
       <div>
-        <h1>Comisiones</h1>
+        <h1>Menciones en Consejo</h1>
         <p class="cns-sub">Dictámenes y comisiones de los HH. Consejos Académico y de Gobierno en los que se te menciona. El escaneado firmado aparece cuando la Subdirección Académica lo sube.</p>
       </div>
       <?php if ($gestor): ?><a class="btn" href="<?= e(url('consejos')) ?>">Gestionar Consejos</a><?php endif; ?>

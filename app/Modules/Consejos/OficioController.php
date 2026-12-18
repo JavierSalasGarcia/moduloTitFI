@@ -120,7 +120,7 @@ final class OficioController extends ConsejosBase
         $this->enviarDocx(Dictamenes::docx([$o]), 'Oficio_' . preg_replace('/[^A-Za-z0-9]+/', '-', (string) $o['numero']) . '.docx');
     }
 
-    /** Escaneado del oficio firmado (se mostrará a los profesores mencionados en «Comisiones»). */
+    /** Escaneado del oficio firmado (se mostrará a los profesores mencionados en «Menciones en Consejo»). */
     public function subirEscaneado(string $id): void
     {
         $this->gestor();
@@ -151,7 +151,7 @@ final class OficioController extends ConsejosBase
         redirigir('consejos/oficio/' . $o['id']);
     }
 
-    /** Avisa por correo (y en la bandeja) que el dictamen ya está en «Comisiones». */
+    /** Avisa por correo (y en la bandeja) que el dictamen ya está en «Menciones en Consejo». */
     public function avisar(string $id): void
     {
         $this->gestor();
