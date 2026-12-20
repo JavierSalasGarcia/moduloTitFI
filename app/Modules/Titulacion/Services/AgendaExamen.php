@@ -11,12 +11,12 @@ use RuntimeException;
 use Throwable;
 
 /**
- * El pasante elige fecha y hora de su examen (previo o definitivo) y propone su sínodo; el auditorio se aparta en
+ * El pasante elige fecha, lugar y hora de su examen (previo o definitivo) y propone su sínodo; el auditorio se aparta en
  * el módulo Auditorios/Salas y la solicitud llega al Coordinador de Docencia, que ratifica o modifica el sínodo.
  */
 final class AgendaExamen
 {
-    /** @return array{dias:int,inicio:string,fin:string,duracion:int,espacio:int,propietarios:int,suplentes:int} */
+    /** @return array{dias:int,inicio:string,fin:string,duracion:int,espacios:int[],propietarios:int,suplentes:int} */
     public static function config(): array
     {
         $hora = static fn(string $v, string $def): string => preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $v) ? $v : $def;
@@ -25,19 +25,27 @@ final class AgendaExamen
             'inicio' => $hora(\ajuste('titulacion_examen_hora_inicio', '09:00'), '09:00'),
             'fin' => $hora(\ajuste('titulacion_examen_hora_fin', '15:00'), '15:00'),
             'duracion' => max(30, min(480, (int) \ajuste('titulacion_examen_duracion', '120'))),
-            'espacio' => (int) \ajuste('titulacion_examen_espacio', '0'),
+            // Uno o varios lugares: ids separados por comas.
+            'espacios' => array_values(array_unique(array_filter(array_map('intval', explode(',', (string) \ajuste('titulacion_examen_espacio', '0')))))),
             'propietarios' => max(1, min(5, (int) \ajuste('titulacion_sinodales_propietarios', '3'))),
             'suplentes' => max(0, min(5, (int) \ajuste('titulacion_sinodales_suplentes', '2'))),
         ];
     }
 
-    public static function espacio(): ?array
+    /** Lugares activos en los que Titulación permite los exámenes; el pasante elige uno. @return array<int,array<string,mixed>> por id */
+    public static function espacios(): array
     {
-        $id = self::config()['espacio'];
+        $permitidos = self::config()['espacios'];
         try {
-            return $id > 0 ? Agenda::espacio($id) : null;
+            $salida = [];
+            foreach ($permitidos ? Agenda::espacios() : [] as $e) {
+                if (in_array((int) $e['id'], $permitidos, true)) {
+                    $salida[(int) $e['id']] = $e;
+                }
+            }
+            return $salida;
         } catch (Throwable) {
-            return null;
+            return [];
         }
     }
 
@@ -67,14 +75,15 @@ final class AgendaExamen
         return null;
     }
 
-    /** @return string[] horas de inicio libres (HH:MM) en el espacio de exámenes */
+    /** Horas de inicio libres (HH:MM) en cada lugar de exámenes. @return array<int,array{id:int,nombre:string,horas:string[]}> */
     public static function horarios(string $fecha): array
     {
-        $c = self::config();
-        if (self::errorFecha($fecha) !== null || $c['espacio'] <= 0) {
+        if (self::errorFecha($fecha) !== null) {
             return [];
         }
-        return Agenda::iniciosLibres($c['espacio'], $fecha, $c['duracion'], $c['inicio'], $c['fin']);
+        $c = self::config();
+        return array_map(static fn(array $e): array => ['id' => (int) $e['id'], 'nombre' => (string) $e['nombre'],
+            'horas' => Agenda::iniciosLibres((int) $e['id'], $fecha, $c['duracion'], $c['inicio'], $c['fin'])], array_values(self::espacios()));
     }
 
     /**
@@ -115,8 +124,8 @@ final class AgendaExamen
         return $salida;
     }
 
-    /** El pasante envía fecha, hora y sínodo: se aparta el espacio y se pide al Coordinador ratificar o modificar el sínodo. */
-    public static function solicitar(array $tramite, string $etapa, string $tipo, string $fecha, string $hora, array $sinodoEntrada, int $usuarioId): void
+    /** El pasante envía fecha, hora, lugar y sínodo: se aparta ese espacio y se pide al Coordinador ratificar o modificar el sínodo. */
+    public static function solicitar(array $tramite, string $etapa, string $tipo, string $fecha, string $hora, int $espacioId, array $sinodoEntrada, int $usuarioId): void
     {
         $tid = (int) $tramite['id'];
         if (Agenda::reservaExamen($tid, $tipo) !== null) {
@@ -126,11 +135,15 @@ final class AgendaExamen
             throw new RuntimeException($e);
         }
         $c = self::config();
-        $espacio = self::espacio();
-        if ($espacio === null) {
-            throw new RuntimeException('Titulación aún no tiene configurado el auditorio de exámenes. Avisa al Departamento de Evaluación Profesional.');
+        $espacios = self::espacios();
+        if (!$espacios) {
+            throw new RuntimeException('Titulación aún no tiene configurado el lugar de los exámenes. Avisa al Departamento de Evaluación Profesional.');
         }
-        if (!in_array($hora, self::horarios($fecha), true)) {
+        $espacio = $espacios[$espacioId] ?? null;
+        if ($espacio === null) {
+            throw new RuntimeException('Elige el lugar de tu examen.');
+        }
+        if (!in_array($hora, array_column(self::horarios($fecha), 'horas', 'id')[$espacioId] ?? [], true)) {
             throw new RuntimeException('Esa hora ya no está disponible en ' . $espacio['nombre'] . '. Elige otra.');
         }
         $sinodo = self::sinodo($sinodoEntrada);

@@ -1,9 +1,10 @@
 <?php
-/** Solicitud de fecha, hora y sínodo del examen. Variables: $t, $etapa, $base, $editable. */
+/** Solicitud de fecha, lugar, hora y sínodo del examen. Variables: $t, $etapa, $base, $editable. */
 use App\Core\Auth;
 use App\Modules\Titulacion\Services\AgendaExamen;
 $cfg = AgendaExamen::config();
-$espacio = AgendaExamen::espacio();
+$espacios = AgendaExamen::espacios();
+$lugares = implode(' o ', array_map(static fn(array $x): string => (string) $x['nombre'], $espacios));
 $minima = AgendaExamen::fechaMinima()->format('Y-m-d');
 $borradorAg = $_SESSION['_agenda_borrador'][$t['id']] ?? [];
 $listo = $etapa['propia_ok'] && $etapa['faltan'] === 0 && $etapa['rechazados'] === 0 && $etapa['por_firmas_ext'] === 0;
@@ -12,20 +13,22 @@ $etqs = [];
 for ($i = 1; $i <= $cfg['propietarios']; $i++) { $etqs[] = 'Propietario · ' . \App\Modules\Titulacion\Services\AgendaExamen::FUNCIONES[\App\Modules\Titulacion\Services\AgendaExamen::funcion($i, (int) $cfg['propietarios'])]; }
 for ($i = 1; $i <= $cfg['suplentes']; $i++) { $etqs[] = 'Suplente' . ($cfg['suplentes'] > 1 ? ' ' . $i : ''); }
 ?>
-<h3 id="agenda">Fecha, hora y sínodo de tu <?= e($examen) ?></h3>
-<p class="texto-secundario">El examen se realiza en <strong><?= e($espacio['nombre'] ?? 'el auditorio que defina Titulación') ?></strong> y se apartan <?= (int) round($cfg['duracion'] / 60 * 10) / 10 ?> horas. Puedes elegir a partir del <strong><?= e(date('d/m/Y', strtotime($minima))) ?></strong> (<?= (int) $cfg['dias'] ?> días hábiles después de hoy), en horario de <?= e($cfg['inicio']) ?> a <?= e($cfg['fin']) ?> h. Solo puedes apartar el espacio una vez para este examen.</p>
+<h3 id="agenda">Fecha, lugar, hora y sínodo de tu <?= e($examen) ?></h3>
+<p class="texto-secundario">El examen se realiza en <strong><?= e($lugares !== '' ? $lugares : 'el lugar que defina Titulación') ?></strong><?= count($espacios) > 1 ? ', el que tú elijas,' : '' ?> y se apartan <?= (int) round($cfg['duracion'] / 60 * 10) / 10 ?> horas. Puedes elegir a partir del <strong><?= e(date('d/m/Y', strtotime($minima))) ?></strong> (<?= (int) $cfg['dias'] ?> días hábiles después de hoy), en horario de <?= e($cfg['inicio']) ?> a <?= e($cfg['fin']) ?> h. Solo puedes apartar el espacio una vez para este examen.</p>
 <?php if (!$editable): ?>
 <?php elseif (!$listo): ?>
   <p class="tit-aviso">Completa los datos y sube todos los documentos de esta etapa para elegir la fecha.</p>
-<?php elseif ($espacio === null): ?>
-  <p class="tit-aviso">Titulación aún no configura el auditorio de exámenes. Avisa al Departamento de Evaluación Profesional.</p>
+<?php elseif (!$espacios): ?>
+  <p class="tit-aviso">Titulación aún no configura el lugar de los exámenes. Avisa al Departamento de Evaluación Profesional.</p>
 <?php else: ?>
   <form class="formulario" method="post" action="<?= url($base . '/agenda/' . $etapa['clave']) ?>" id="form-agenda" data-horarios="<?= e(url($base . '/agenda/' . $etapa['clave'])) ?>">
     <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
     <div class="tit-campos">
       <label>Fecha <input type="date" name="fecha" min="<?= e($minima) ?>" required data-fecha></label>
+      <label>Lugar
+        <select name="espacio" required data-lugar data-sin-filtro><option value="">Elige primero la fecha</option></select></label>
       <label>Hora de inicio
-        <select name="hora" required data-hora><option value="">Elige primero la fecha</option></select></label>
+        <select name="hora" required data-hora data-sin-filtro><option value="">Elige primero el lugar</option></select></label>
     </div>
     <p class="texto-secundario" style="font-size:13px" data-aviso></p>
     <h4>Tu propuesta de sínodo</h4>
@@ -48,24 +51,40 @@ for ($i = 1; $i <= $cfg['suplentes']; $i++) { $etqs[] = 'Suplente' . ($cfg['supl
   <script>
   (function () {
     var f = document.getElementById('form-agenda');
-    var fecha = f.querySelector('[data-fecha]'), hora = f.querySelector('[data-hora]'), aviso = f.querySelector('[data-aviso]');
+    var fecha = f.querySelector('[data-fecha]'), lugar = f.querySelector('[data-lugar]'), hora = f.querySelector('[data-hora]'), aviso = f.querySelector('[data-aviso]');
+    var libres = {}, pedida = 0;
+    function unica(sel, texto) { sel.innerHTML = ''; sel.appendChild(new Option(texto, '')); }
+    function verHoras() {
+      var horas = libres[lugar.value] || [];
+      unica(hora, lugar.value ? 'Elige la hora' : 'Elige primero el lugar');
+      horas.forEach(function (h) { hora.appendChild(new Option(h + ' h', h)); });
+    }
+    lugar.addEventListener('change', verHoras);
     fecha.addEventListener('change', function () {
-      hora.innerHTML = '<option value="">Buscando horarios…</option>';
+      var n = ++pedida;
+      libres = {};
+      unica(lugar, 'Buscando lugares libres…');
+      unica(hora, 'Elige primero el lugar');
       aviso.textContent = '';
       fetch(f.getAttribute('data-horarios') + '?fecha=' + encodeURIComponent(fecha.value), { credentials: 'same-origin' })
         .then(function (r) { return r.json(); })
         .then(function (d) {
-          hora.innerHTML = '';
+          if (n !== pedida) { return; }
+          var conHoras = [];
+          unica(lugar, d.error ? 'Elige otra fecha' : 'Elige el lugar');
+          (d.espacios || []).forEach(function (x) {
+            var k = x.horas.length, o = new Option(x.nombre + (k ? ' (' + k + (k === 1 ? ' horario libre)' : ' horarios libres)') : ' (ocupado ese día)'), x.id);
+            o.disabled = !k;
+            lugar.appendChild(o);
+            libres[x.id] = x.horas;
+            if (k) { conHoras.push(x.id); }
+          });
           if (d.error) { aviso.textContent = d.error; }
-          if (!d.horas || !d.horas.length) {
-            hora.innerHTML = '<option value="">Sin horarios libres ese día</option>';
-            if (!d.error) { aviso.textContent = 'El espacio está ocupado ese día; prueba otra fecha.'; }
-            return;
-          }
-          hora.appendChild(new Option('Elige la hora', ''));
-          d.horas.forEach(function (h) { hora.appendChild(new Option(h + ' h', h)); });
+          else if (!conHoras.length) { aviso.textContent = 'No hay lugares libres ese día; prueba otra fecha.'; }
+          if (conHoras.length === 1) { lugar.value = String(conHoras[0]); }
+          verHoras();
         })
-        .catch(function () { hora.innerHTML = '<option value="">No se pudo consultar</option>'; });
+        .catch(function () { if (n === pedida) { unica(lugar, 'No se pudo consultar'); } });
     });
   })();
   </script>

@@ -50,8 +50,8 @@ $csrf = e(Auth::csrfToken());
       <label>Hora más temprana de inicio <input type="time" name="examen_inicio" value="<?= e($param['examen']['inicio']) ?>" required></label>
       <label>Hora límite de término <input type="time" name="examen_fin" value="<?= e($param['examen']['fin']) ?>" required></label>
       <label>Duración que se aparta el espacio (minutos) <input type="number" name="examen_duracion" min="30" max="480" step="15" value="<?= (int) $param['examen']['duracion'] ?>" required></label>
-      <label>Lugar de los exámenes (módulo Auditorios y salas)
-        <select name="examen_espacio"><?php foreach ($param['espacios'] as $esp): ?><option value="<?= (int) $esp['id'] ?>" <?= (int) $esp['id'] === (int) $param['examen']['espacio'] ? 'selected' : '' ?>><?= e($esp['nombre']) ?></option><?php endforeach; ?></select></label>
+      <fieldset style="border:0;padding:0;margin:0"><legend>Lugares de los exámenes (el pasante elige uno)</legend>
+        <?php foreach ($param['espacios'] as $esp): ?><label style="display:flex;gap:8px;align-items:center;font-weight:400;min-height:32px"><input type="checkbox" name="examen_espacios[]" value="<?= (int) $esp['id'] ?>" style="width:auto" <?= in_array((int) $esp['id'], $param['examen']['espacios'], true) ? 'checked' : '' ?>> <?= e($esp['nombre']) ?></label><?php endforeach; ?></fieldset>
       <label>Sinodales propietarios <input type="number" name="propietarios" min="1" max="5" value="<?= (int) $param['examen']['propietarios'] ?>" required></label>
       <label>Sinodales suplentes <input type="number" name="suplentes" min="0" max="5" value="<?= (int) $param['examen']['suplentes'] ?>" required></label>
     </div>

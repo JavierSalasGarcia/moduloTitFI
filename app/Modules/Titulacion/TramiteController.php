@@ -704,7 +704,7 @@ final class TramiteController extends TitulacionBase
         redirigir('titulacion/licenciatura/tramite/' . $t['id'] . '#adicionales');
     }
 
-    /** Horas libres del espacio de exámenes en una fecha (JSON para el calendario del pasante). */
+    /** Horas libres de cada lugar de exámenes en una fecha (JSON para el calendario del pasante). */
     public function horarios(string $id, string $etapaClave): void
     {
         $t = $this->tramite($id);
@@ -712,7 +712,7 @@ final class TramiteController extends TitulacionBase
         $error = Services\AgendaExamen::errorFecha($fecha);
         header('Content-Type: application/json; charset=UTF-8');
         header('Cache-Control: no-store');
-        echo json_encode(['error' => $error, 'horas' => $error === null ? Services\AgendaExamen::horarios($fecha) : []], JSON_UNESCAPED_UNICODE);
+        echo json_encode(['error' => $error, 'espacios' => $error === null ? Services\AgendaExamen::horarios($fecha) : []], JSON_UNESCAPED_UNICODE);
         exit;
     }
 
@@ -740,7 +740,7 @@ final class TramiteController extends TitulacionBase
             redirigir($volver);
         }
         try {
-            Services\AgendaExamen::solicitar($t, $etapaClave, (string) $etapa['agenda'], $this->post('fecha'), $this->post('hora'), $sinodo, Auth::id());
+            Services\AgendaExamen::solicitar($t, $etapaClave, (string) $etapa['agenda'], $this->post('fecha'), $this->post('hora'), (int) $this->post('espacio'), $sinodo, Auth::id());
             unset($_SESSION['_agenda_borrador'][$t['id']]);
             Audit::record('titulacion::agenda', 'correcto', 'Trámite ' . $t['id'] . ' · ' . $etapaClave);
             flash('exito', 'Solicitud enviada. Se apartó el espacio y el Coordinador de Docencia recibió tu propuesta de sínodo.');

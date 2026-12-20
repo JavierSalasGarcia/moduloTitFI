@@ -28,7 +28,7 @@ A quien no puede algo, ese control no le aparece; las rutas responden «Página 
 | Coloquio, congreso o taller | de 0 días a 1 mes antes | |
 | Clase | de 0 a 2 días antes | |
 
-En todos se elige primero el tipo y la descripción de la actividad es obligatoria. No hay reservas periódicas: cada ocupación se aparta por separado (las series que hubiera de antes todavía se pueden cancelar completas). Excepción a los plazos: **Titulación** (`origen = 'titulacion'`) aparta los exámenes con sus propias reglas (`Titulacion\Services\AgendaExamen`); esas ocupaciones se marcan como `examen` y solo la administración las libera, completas.
+En todos se elige primero el tipo y la descripción de la actividad es obligatoria. No hay reservas periódicas: cada ocupación se aparta por separado (las series que hubiera de antes todavía se pueden cancelar completas). Excepción a los plazos: **Titulación** (`origen = 'titulacion'`) aparta los exámenes con sus propias reglas (`Titulacion\Services\AgendaExamen`); el pasante elige el lugar entre los permitidos en Titulación → Configuración (ajuste `titulacion_examen_espacio`, uno o varios ids separados por comas) y los oficios y avisos llevan el lugar elegido; esas ocupaciones se marcan como `examen` y solo la administración las libera, completas.
 
 ## Datos
 

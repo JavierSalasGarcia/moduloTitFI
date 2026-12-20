@@ -59,7 +59,12 @@ final class ConfiguracionController extends TitulacionBase
         $duracion = $n('examen_duracion');
         $prop = $n('propietarios');
         $sup = $n('suplentes');
-        $espacio = $n('examen_espacio');
+        $activos = array_map(static fn(array $e): int => (int) $e['id'], \App\Modules\Espacios\Agenda::espacios());
+        $espacios = array_values(array_intersect($activos, array_map('intval', array_filter((array) ($_POST['examen_espacios'] ?? []), 'is_scalar'))));
+        if (!$espacios) {
+            flash('error', 'Elige al menos un lugar para los exámenes.');
+            redirigir('titulacion/configuracion#parametros');
+        }
         $hIni = $this->post('examen_inicio');
         $hFin = $this->post('examen_fin');
         $firma = $this->post('firma') === 'pades' ? 'pades' : 'sello';
@@ -93,14 +98,14 @@ final class ConfiguracionController extends TitulacionBase
             'titulacion_examen_hora_inicio' => [$hIni, 'Titulación: primera hora en que puede iniciar un examen.'],
             'titulacion_examen_hora_fin' => [$hFin, 'Titulación: hora a la que debe haber terminado un examen.'],
             'titulacion_examen_duracion' => [(string) $duracion, 'Titulación: minutos que se aparta el auditorio o sala para cada examen.'],
-            'titulacion_examen_espacio' => [(string) $espacio, 'Titulación: auditorio o sala (módulo Auditorios/Salas) donde se realizan los exámenes.'],
+            'titulacion_examen_espacio' => [implode(',', $espacios), 'Titulación: auditorios o salas (ids del módulo Auditorios/Salas, separados por comas) donde pueden realizarse los exámenes.'],
             'titulacion_sinodales_propietarios' => [(string) $prop, 'Titulación: sinodales propietarios que propone el pasante.'],
             'titulacion_sinodales_suplentes' => [(string) $sup, 'Titulación: sinodales suplentes que propone el pasante.'],
         ] as $clave => [$valor, $desc]) {
             Database::ejecutar('INSERT INTO ajustes (clave, valor, descripcion) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE valor = VALUES(valor)', [$clave, $valor, $desc]);
         }
         Services\Calendario::reiniciar();
-        Configuracion::bitacora(Auth::id(), 'parametros', 'Revisión: ' . $dias . ' días hábiles, ' . $revisores . ' revisores; exámenes: ' . $diasMin . ' días hábiles, ' . $hIni . '–' . $hFin . ', ' . $duracion . ' min, sínodo ' . $prop . '+' . $sup);
+        Configuracion::bitacora(Auth::id(), 'parametros', 'Revisión: ' . $dias . ' días hábiles, ' . $revisores . ' revisores; exámenes: ' . $diasMin . ' días hábiles, ' . $hIni . '–' . $hFin . ', ' . $duracion . ' min, lugares ' . implode(',', $espacios) . ', sínodo ' . $prop . '+' . $sup);
         flash('exito', 'Parámetros guardados.');
         redirigir('titulacion/configuracion#parametros');
     }
