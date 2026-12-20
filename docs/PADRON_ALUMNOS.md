@@ -32,7 +32,10 @@ ciego del número (`cuenta_indice`) y de la huella del nombre (`nombre_huella`).
 El número se normaliza (sin espacios ni ceros a la izquierda). El nombre se compara con `PadronAlumnos::huellaNombre`:
 sin mayúsculas, acentos, eñes, partículas ni orden. Si número y nombre coinciden y nadie más tiene ese número validado,
 queda `validada` y se llena `usuarios.programa_id` si estaba vacío. Si no, queda `pendiente` con el motivo
-(`no_encontrada`, `nombre_distinto`, `otra_cuenta`, `sin_padron`).
+(`no_encontrada`, `nombre_distinto`, `otra_cuenta`, `sin_padron`, `sin_verificar`).
+
+Un número solo se valida si la persona ya verificó su correo. Antes queda `pendiente` con motivo `sin_verificar`: no aparta el número, no aparece
+en «Validar registros» y se compara solo en cuanto verifica (`RegistroController::compararCuenta`).
 
 ## Dónde lo captura el alumno
 

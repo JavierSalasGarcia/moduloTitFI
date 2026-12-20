@@ -153,6 +153,10 @@ final class PadronAlumnos
         );
         $estado = $r['coincide'] && !$ocupada ? 'validada' : 'pendiente';
         $motivo = $ocupada ? 'otra_cuenta' : $r['motivo'];
+        if (!Identidad::verificado($usuarioId)) {
+            // Sin correo comprobado nadie se queda con un número: se compara con el padrón al verificarlo (revalidarPendientes).
+            [$estado, $motivo] = ['pendiente', 'sin_verificar'];
+        }
         Database::ejecutar(
             "INSERT INTO alumno_cuentas (usuario_id, cuenta, cuenta_indice, estado, origen, padron_id, motivo, revisado_por, revisado_en)
              VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL)
@@ -328,7 +332,7 @@ final class PadronAlumnos
             $filas = Database::todas(
                 "SELECT c.usuario_id, c.cuenta, c.motivo, c.creado_en, c.actualizado_en, u.nombre, u.email
                  FROM alumno_cuentas c JOIN usuarios u ON u.id = c.usuario_id
-                 WHERE c.estado = 'pendiente' AND u.activo = 1 ORDER BY c.actualizado_en"
+                 WHERE c.estado = 'pendiente' AND c.motivo <> 'sin_verificar' AND u.activo = 1 ORDER BY c.actualizado_en"
             );
         } catch (\Throwable) {
             return [];
@@ -435,7 +439,7 @@ final class PadronAlumnos
     }
 
     /**
-     * Vuelve a comparar con el padrón los números en revisión que no coincidieron por el padrón (sin padrón cargado, número no
+     * Se llama al verificar el correo y al cargar el padrón. Vuelve a comparar los números en revisión que esperaban el correo o que no coincidieron por el padrón (sin padrón cargado, número no
      * encontrado o nombre distinto); los que ahora coinciden quedan validados como si se hubieran registrado con el padrón ya cargado.
      * Los que siguen sin coincidir, o cuyo número ya validó otra cuenta, se quedan en «Validar registros».
      * @return int cuántos quedaron validados
@@ -452,10 +456,13 @@ final class PadronAlumnos
                   WHERE c.estado = 'pendiente' AND c.usuario_id = ?", [$soloUsuario])
             : Database::todas(
                 "SELECT c.usuario_id, c.cuenta, c.cuenta_indice, u.nombre FROM alumno_cuentas c JOIN usuarios u ON u.id = c.usuario_id
-                  WHERE c.estado = 'pendiente' AND c.motivo IN ('sin_padron', 'no_encontrada', 'nombre_distinto')"
+                  WHERE c.estado = 'pendiente' AND c.motivo IN ('sin_padron', 'no_encontrada', 'nombre_distinto', 'sin_verificar')"
             );
         foreach ($filas as $f) {
             $uid = (int) $f['usuario_id'];
+            if (!Identidad::verificado($uid)) {
+                continue;
+            }
             try {
                 $cuenta = (string) Cifrado::descifrar((string) $f['cuenta'], 'alumno_cuentas.cuenta#' . $uid);
                 $r = self::comprobar(self::normalizarCuenta($cuenta), (string) $f['nombre']);

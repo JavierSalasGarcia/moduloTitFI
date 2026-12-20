@@ -45,7 +45,7 @@ final class RegistroController extends Controller
                 $posgradoId=(int)$posgradoId;
             }
         }
-        // Alumnado: número de cuenta obligatorio; se compara con el padrón (número y nombre) al crear la cuenta.
+        // Alumnado: número de cuenta obligatorio; se compara con el padrón (número y nombre) al verificar el correo.
         $cuenta = ($_POST['es_profesor'] ?? '') === '1' ? '' : trim((string) ($_POST['cuenta'] ?? ''));
         if (($_POST['es_profesor'] ?? '') !== '1' && !\App\Core\PadronAlumnos::cuentaValida($cuenta)) {
             flash('error', 'Escribe tu número de cuenta de alumno, tal como aparece en tu credencial.'); redirigir('registro');
@@ -78,7 +78,7 @@ final class RegistroController extends Controller
             if ($e->getCode()!=='23000') throw $e;
             flash('error','No se pudo registrar ese correo. Si ya tienes cuenta, inicia sesión o recupera tu acceso.'); redirigir('registro');
         }
-        // El número de cuenta se guarda ya: si coincide con el padrón queda validado; si no, lo revisa la Subdirección Académica.
+        // El número de cuenta se guarda ya: al verificar el correo se compara con el padrón; si no coincide, lo revisa la Subdirección Académica.
         if ($cuenta !== '') {
             try { AccessControl::internal(fn() => \App\Core\PadronAlumnos::declarar($id, $cuenta, $nombre)); }
             catch (\Throwable $e) { error_log('Registro, número de cuenta: ' . $e->getMessage()); }
@@ -134,12 +134,19 @@ final class RegistroController extends Controller
         unset($_SESSION['_activacion'],$_SESSION['_registro_email']);
         try { AccessControl::internal(fn()=>\App\Core\Identidad::vincularDatos($id)); }
         catch (\Throwable $e) { error_log('Vinculación al activar: '.$e->getMessage()); }
+        $this->compararCuenta($id);
         // Con segundo factor ya configurado, el código de correo no basta: se entra por el inicio de sesión normal.
         $conMfa=(bool)AccessControl::internal(fn()=>Database::valor('SELECT 1 FROM usuarios u WHERE u.id=? AND (u.totp_secret IS NOT NULL OR EXISTS (SELECT 1 FROM usuarios_biometria b WHERE b.usuario_id=u.id))',[$id]));
         if ($conMfa) { flash('exito','Tu cuenta quedó activada. Entra con tu correo, tu contraseña y tu segundo factor.'); redirigir('login'); }
         AccessControl::reset(); Auth::iniciarSesion(AccessControl::user($id));
         flash('exito','Tu cuenta quedó activada. Conservas tus datos, programas e historial; desde ahora entras con tu correo y tu contraseña.');
         redirigir(Auth::consumirDestino());
+    }
+    /** Con el correo ya verificado, el número de cuenta que estaba en espera se compara con el padrón. */
+    private function compararCuenta(int $id): void
+    {
+        try { AccessControl::internal(fn()=>\App\Core\PadronAlumnos::revalidarPendientes($id)); }
+        catch (\Throwable $e) { error_log('Número de cuenta al verificar: '.$e->getMessage()); }
     }
     public function verificar(): void
     {
@@ -189,6 +196,7 @@ final class RegistroController extends Controller
         });
         AccessControl::reset(); Audit::record('verificacion_correo',$ok?'correcto':'denegado');
         if ($ok) AccessControl::internal(fn()=>\App\Core\Identidad::vincularDatos((int)Auth::id()));
+        if ($ok) $this->compararCuenta((int)Auth::id());
         flash($ok?'exito':'error',$ok?'Correo verificado. Ya puedes enviar solicitudes y participar.':'Código incorrecto, vencido o sin intentos disponibles. Revisa el código o solicita otro.');
         redirigir($ok?'':'cuenta/verificar');
     }
