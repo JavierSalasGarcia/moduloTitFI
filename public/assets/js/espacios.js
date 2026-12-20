@@ -30,9 +30,24 @@
     if (!marca) { marca = document.createElement('div'); linea.appendChild(marca); }
     marca.className = 'esp-marca' + (liberar ? ' liberar' : '');
     marca.style.gridRow = (a + 1) + ' / ' + (b + 2);
-    marca.textContent = (liberar ? 'Liberar ' : '') + hora(a) + ' – ' + hora(b + 1);
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'esp-quitar'; x.textContent = '×';
+    x.setAttribute('aria-label', liberar ? 'No liberar' : 'Borrar las horas elegidas');
+    x.addEventListener('click', liberar ? quitarMarca : borrar);
+    marca.replaceChildren((liberar ? 'Liberar ' : '') + hora(a) + ' – ' + hora(b + 1), x);
   };
   const quitarMarca = () => { if (marca) { marca.remove(); marca = null; } if (barra) barra.hidden = true; };
+  // Deshacer la selección: quita la marca del día y vacía las horas del formulario (lo demás que se haya escrito se conserva).
+  const boton = document.getElementById('esp-borrar');
+  const verBoton = () => { if (boton) boton.hidden = !(forma.elements.inicio.value || forma.elements.fin.value); };
+  const borrar = () => {
+    quitarMarca();
+    if (!forma) return;
+    forma.elements.inicio.value = ''; forma.elements.fin.value = '';
+    verBoton();
+  };
+  if (boton) boton.addEventListener('click', borrar);
+  document.addEventListener('keydown', (e) => { const suprimir = e.key === 'Delete' && !e.target.closest('input, textarea, select, [contenteditable]'); if ((e.key === 'Escape' || suprimir) && marca && !gesto && !document.querySelector('.esp dialog[open]')) { if (marca.classList.contains('liberar')) quitarMarca(); else borrar(); } });
 
   // Con el dedo, deslizar desplaza la página: solo se elige después de mantener presionado (con ratón o lápiz, de inmediato).
   const ESPERA = 400, TOLERANCIA = 10;
@@ -46,7 +61,7 @@
   };
 
   linea.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || e.target.closest('.esp-tipo')) return;
+    if (e.button !== 0 || e.target.closest('.esp-tipo, .esp-quitar')) return;
     soltarEspera();
     const i = indice(e.clientY);
     let nuevo = null;
@@ -109,6 +124,7 @@
     if (!forma) return;
     forma.elements.inicio.value = hora(a);
     forma.elements.fin.value = hora(b + 1);
+    verBoton();
     if (g.movido) document.getElementById('esp-nueva').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
   if (barra) barra.querySelector('[data-cancelar]').addEventListener('click', quitarMarca);
@@ -118,6 +134,7 @@
   const marcar = () => {
     const i = forma.elements.inicio.selectedIndex - 1, f = forma.elements.fin.selectedIndex - 1;
     if (i >= 0 && f >= i) pintar(i, f, false); else quitarMarca();
+    verBoton();
   };
   forma.elements.inicio.addEventListener('change', marcar);
   forma.elements.fin.addEventListener('change', marcar);

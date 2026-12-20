@@ -86,7 +86,7 @@ $opcionEvento = static fn(array $ev): string => date('d/m', strtotime((string) $
     <section class="tarjeta" aria-label="Horas del día">
       <h2 style="margin-top:0;font-size:17px"><?= e(Agenda::DIAS[(int) $dia->format('N')] . ' ' . $dia->format('j') . ' de ' . $meses[(int) $dia->format('n')]) ?></h2>
       <?php if ($arrastra): ?>
-        <p class="texto-secundario" style="margin-top:0;font-size:13px">En el celular, mantén presionada una hora libre y arrastra para apartarla (con ratón, solo arrastra). Igual sobre una ocupación tuya para liberar horas.</p>
+        <p class="texto-secundario" style="margin-top:0;font-size:13px">En el celular, mantén presionada una hora libre y arrastra para apartarla (con ratón, solo arrastra). Para deshacer la selección toca la ×. Igual sobre una ocupación tuya para liberar horas.</p>
       <?php endif; ?>
       <div class="esp-linea<?= $arrastra ? ' esp-editable' : '' ?>" id="esp-linea" data-total="<?= $total ?>" data-inicio="<?= $primerMinuto ?>">
         <?php for ($i = 0; $i < $total; $i++): $m = $primerMinuto + $i * 30; ?>
@@ -146,6 +146,7 @@ $opcionEvento = static fn(array $ev): string => date('d/m', strtotime((string) $
               <?php for ($i = 0; $i < $total; $i++): ?><option><?= e(Agenda::hhmm($primerMinuto + ($i + ($campoHora === 'fin' ? 1 : 0)) * 30)) ?></option><?php endfor; ?>
             </select></label>
         <?php endforeach; ?>
+        <p class="ancho" style="margin:0"><button class="btn btn-mini" type="button" id="esp-borrar" hidden>Quitar selección</button></p>
         <label class="ancho">Publicación en Avisos y eventos (opcional)
           <select name="evento_id">
             <option value="">Sin publicación ligada</option>

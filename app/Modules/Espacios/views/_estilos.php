@@ -31,7 +31,8 @@
 .esp-tipo{display:inline-block;background:var(--c);color:#fff;border:0;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;line-height:1.4;font-family:inherit;cursor:pointer;touch-action:manipulation}
 .esp-editable .esp-libre{cursor:crosshair}
 .esp-editable .esp-libre,.esp-editable .esp-bloque.mio{-webkit-touch-callout:none}
-.esp-marca{grid-column:2;z-index:2;pointer-events:none;border-radius:6px;border:2px solid #2C5234;background:rgba(44,82,52,.22);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.esp-marca{position:relative;grid-column:2;z-index:2;pointer-events:none;border-radius:6px;border:2px solid #2C5234;background:rgba(44,82,52,.22);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.esp-quitar{pointer-events:auto;position:absolute;right:0;top:0;width:44px;height:100%;max-height:44px;border:0;background:none;color:inherit;font-size:24px;line-height:1;font-weight:700;cursor:pointer;touch-action:manipulation}
 .esp-marca.liberar{border-color:#b91c1c;background:rgba(185,28,28,.2);color:#7f1d1d}
 .esp-liberar-barra{position:sticky;bottom:8px;z-index:3;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fff;border:2px solid #b91c1c;border-radius:10px;padding:10px 12px;margin-top:8px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 .esp-liberar-barra[hidden]{display:none}
