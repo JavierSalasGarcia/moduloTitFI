@@ -205,17 +205,31 @@ $opcionEvento = static fn(array $ev): string => date('d/m', strtotime((string) $
   <?php if ($espacio): ?>
   <section class="tarjeta" style="margin-top:16px">
     <h2 style="margin-top:0">Quién puede editar la agenda de <?= e($espacio['nombre']) ?></h2>
-    <?php if (!$admin['autorizados']): ?><p class="texto-secundario">Nadie aún (quienes administran el módulo siempre pueden).</p><?php endif; ?>
+    <?php if (!$admin['autorizados'] && !$admin['permisos']): ?><p class="texto-secundario">Nadie aún (quienes administran el módulo siempre pueden).</p><?php endif; ?>
+    <?php foreach ($admin['permisos'] as $p): ?>
+      <div class="esp-quien"><span><?= e($p['texto']) ?> · <span class="texto-secundario"><?= e($p['personas'] ? implode(', ', $p['personas']) : ($p['tipo'] === 'correo' ? 'aún sin cuenta; valdrá cuando entre con ese correo' : 'nadie registrado hoy')) ?></span></span>
+        <form method="post" action="<?= url('espacios/admin/espacio/' . $sel . '/permisos/' . $p['id'] . '/quitar') ?>" style="margin:0"><input type="hidden" name="_csrf" value="<?= $csrf ?>"><button class="btn btn-mini btn-peligro" type="submit">Quitar</button></form></div>
+    <?php endforeach; ?>
     <?php foreach ($admin['autorizados'] as $u): ?>
       <div class="esp-quien"><span><?= e($u['nombre']) ?> · <span class="texto-secundario"><?= e($u['email']) ?></span></span>
         <form method="post" action="<?= url('espacios/admin/espacio/' . $sel . '/autorizados/' . (int) $u['id'] . '/quitar') ?>" style="margin:0"><input type="hidden" name="_csrf" value="<?= $csrf ?>"><button class="btn btn-mini btn-peligro" type="submit">Quitar</button></form></div>
     <?php endforeach; ?>
     <form method="post" action="<?= url('espacios/admin/espacio/' . $sel . '/autorizados') ?>" style="margin-top:8px;max-width:560px">
       <input type="hidden" name="_csrf" value="<?= $csrf ?>">
-      <?php $campo = 'usuario_id'; $url = url('espacios/personas'); $seleccion = []; $id = 'esp-autorizar'; $max = 1; $libre = false; $valor = 'id';
+      <?php $campo = 'usuario_id'; $url = url('espacios/personas'); $seleccion = []; $id = 'esp-autorizar'; $max = 1; $libre = 'correo'; $campoLibre = 'correo'; $valor = 'id';
       $placeholder = 'Escribe el nombre o correo…'; $etiqueta = 'Añadir persona';
-      include $selector; ?>
+      include $selector; $campoLibre = ''; ?>
+      <p class="texto-secundario" style="margin:4px 0 0;font-size:13px">Si aún no tiene cuenta, escribe su correo @uaemex.mx completo.</p>
       <button class="btn btn-primario btn-mini" type="submit" style="margin-top:8px">Añadir</button>
+    </form>
+    <form method="post" action="<?= url('espacios/admin/espacio/' . $sel . '/funciones') ?>" style="margin-top:12px;max-width:560px">
+      <input type="hidden" name="_csrf" value="<?= $csrf ?>">
+      <label>Añadir por función (la hereda quien ocupe el puesto)
+        <select name="funcion" required style="width:100%;min-height:44px">
+          <option value="">Elige la función…</option>
+          <?php foreach ($admin['opciones'] as $grupo => $ops): ?><optgroup label="<?= e($grupo) ?>"><?php foreach ($ops as $k => $txt): ?><option value="<?= e($k) ?>"><?= e($txt) ?></option><?php endforeach; ?></optgroup><?php endforeach; ?>
+        </select></label>
+      <button class="btn btn-primario btn-mini" type="submit" style="margin-top:8px">Añadir función</button>
     </form>
   </section>
   <?php endif; ?>

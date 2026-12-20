@@ -5,7 +5,14 @@ Una sola pantalla: selector del lugar, calendario del mes, horas del día (07:00
 ## Quién hace qué
 
 - **Toda persona con cuenta** (alumnado incluido) ve la ocupación, el tipo, quién reservó, la descripción y la publicación ligada, y puede añadir ese evento a su agenda. El alumnado no ve los datos del pasante en los exámenes que aparta Titulación.
-- **Editores de un lugar** (`esp_autorizados`): arrastran sobre horas libres para apartarlas y sobre una ocupación que ellos registraron para liberar horas (todas o una parte); la ligan con un evento. No ven quién más edita.
+- **Editores de un lugar**: los autoriza quien administra, de tres maneras que se suman:
+  - por nombre (`esp_autorizados`);
+  - por función (`esp_permisos`): todo el personal de una dependencia, solo su titular, o la coordinación de un programa. `Permisos` lo
+    resuelve en cada petición con los puestos (`docs/PUESTOS.md`) y `programa_responsables` vigentes, así que quien releva lo hereda;
+  - por correo (`esp_permisos`, cifrado y con índice ciego), para quien aún no tiene cuenta: vale al entrar con ese correo verificado.
+
+  Las cuentas de alumnos y egresados nunca apartan, aunque estén adscritas a la dependencia.
+- Qué pueden hacer los editores: arrastran sobre horas libres para apartarlas y sobre una ocupación que ellos registraron para liberar horas (todas o una parte); la ligan con un evento. No ven quién más edita.
 - **Quienes administran el módulo** (rol admin o `esp_administradores`): además añaden y quitan editores con el buscador universal de personas, editan los datos de los lugares, liberan cualquier ocupación. Solo la administración general nombra administradores.
 
 A quien no puede algo, ese control no le aparece; las rutas responden «Página no encontrada» (regla del sitio).
@@ -25,4 +32,4 @@ En todos se elige primero el tipo y la descripción de la actividad es obligator
 
 ## Datos
 
-`esp_reservas.tipo`, `programa_id` y `evento_id` (migración 093). Lo anterior sin tipo se muestra como «Ocupado». Archivos: `app/Modules/Espacios/`, `public/assets/js/espacios.js` (con ratón se elige al arrastrar; con el dedo hay que mantener presionado 0.4 s antes de arrastrar, para que deslizar siga desplazando la página).
+`esp_reservas.tipo`, `programa_id` y `evento_id` (migración 093); `esp_permisos` (migración 111). Lo anterior sin tipo se muestra como «Ocupado». Archivos: `app/Modules/Espacios/`, `public/assets/js/espacios.js` (con ratón se elige al arrastrar; con el dedo hay que mantener presionado 0.4 s antes de arrastrar, para que deslizar siga desplazando la página).

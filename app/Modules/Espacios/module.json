@@ -77,6 +77,14 @@
       "App\\Modules\\Espacios\\AdminController",
       "quitarAutorizado"
     ],
+    "POST /espacios/admin/espacio/{id}/funciones": [
+      "App\\Modules\\Espacios\\AdminController",
+      "autorizarFuncion"
+    ],
+    "POST /espacios/admin/espacio/{id}/permisos/{permiso}/quitar": [
+      "App\\Modules\\Espacios\\AdminController",
+      "quitarPermiso"
+    ],
     "POST /espacios/admin/administradores": [
       "App\\Modules\\Espacios\\AdminController",
       "agregarAdministrador"

@@ -41,6 +41,8 @@ final class EspaciosController extends Controller
         if ($esAdmin) {
             $admin = [
                 'autorizados' => $sel ? Database::todas('SELECT u.id, u.nombre, u.email FROM esp_autorizados a JOIN usuarios u ON u.id = a.usuario_id WHERE a.espacio_id = ? ORDER BY u.nombre', [$sel]) : [],
+                'permisos' => $sel ? Permisos::deEspacio($sel) : [],
+                'opciones' => $sel ? Permisos::opciones() : [],
                 'general' => EspaciosAccess::esAdminGeneral(),
                 'administradores' => EspaciosAccess::esAdminGeneral() ? Database::todas('SELECT u.id, u.nombre, u.email FROM esp_administradores a JOIN usuarios u ON u.id = a.usuario_id ORDER BY u.nombre') : [],
             ];

@@ -9,6 +9,7 @@ use App\Core\Controller;
 use App\Core\Database;
 use App\Core\View;
 use PDOException;
+use RuntimeException;
 
 /** Administración del módulo: espacios, horarios, personas autorizadas y administradores. */
 final class AdminController extends Controller
@@ -87,8 +88,22 @@ final class AdminController extends Controller
     {
         $e = $this->espacioPost($id);
         $u = $this->usuarioElegido();
-        if ($u === null) {
+        $correo = \App\Core\Identidad::normalizar($this->post('correo'));
+        if ($u === null && $correo !== '') {
+            $u = Database::una('SELECT id, nombre, email FROM usuarios WHERE email = ? AND activo = 1', [$correo]);
+        }
+        if ($u === null && $correo !== '') {
+            try {
+                Permisos::agregarCorreo((int) $e['id'], $correo, Auth::id());
+                Audit::record('espacios::autorizar', 'correcto', 'Espacio ' . (int) $e['id'] . ' · correo sin cuenta');
+                flash('exito', 'Anotado: podrá apartar ' . $e['nombre'] . ' cuando entre con ese correo y lo verifique.');
+            } catch (RuntimeException $x) {
+                flash('error', $x instanceof PDOException ? 'No se pudo guardar. Intenta de nuevo.' : $x->getMessage());
+            }
+        } elseif ($u === null) {
             flash('error', 'Elige a la persona en la lista del buscador.');
+        } elseif (Permisos::excluida(\App\Core\AccessControl::user((int) $u['id']) ?? [])) {
+            flash('error', 'Las cuentas de alumnos y egresados no apartan espacios.');
         } else {
             Database::ejecutar('INSERT IGNORE INTO esp_autorizados (espacio_id, usuario_id, creado_por) VALUES (?, ?, ?)', [(int) $e['id'], (int) $u['id'], Auth::id()]);
             Audit::record('espacios::autorizar', 'correcto', 'Espacio ' . (int) $e['id'] . ' · usuario ' . (int) $u['id']);
@@ -103,6 +118,30 @@ final class AdminController extends Controller
         Database::ejecutar('DELETE FROM esp_autorizados WHERE espacio_id = ? AND usuario_id = ?', [(int) $e['id'], (int) $usuario]);
         Audit::record('espacios::autorizar', 'retirado', 'Espacio ' . (int) $e['id'] . ' · usuario ' . (int) $usuario);
         flash('exito', 'Autorización retirada.');
+        redirigir('espacios?s=' . (int) $e['id']);
+    }
+
+    /** Permiso por función: todo el personal de una dependencia, su titular o la coordinación de un programa. */
+    public function autorizarFuncion(string $id): void
+    {
+        $e = $this->espacioPost($id);
+        $clave = $this->post('funcion');
+        try {
+            Permisos::agregarFuncion((int) $e['id'], $clave, Auth::id());
+            Audit::record('espacios::autorizar', 'correcto', 'Espacio ' . (int) $e['id'] . ' · función ' . $clave);
+            flash('exito', 'Permiso por función guardado; lo hereda quien ocupe el puesto.');
+        } catch (RuntimeException $x) {
+            flash('error', $x instanceof PDOException ? 'No se pudo guardar. Intenta de nuevo.' : $x->getMessage());
+        }
+        redirigir('espacios?s=' . (int) $e['id']);
+    }
+
+    public function quitarPermiso(string $id, string $permiso): void
+    {
+        $e = $this->espacioPost($id);
+        Permisos::quitar((int) $e['id'], (int) $permiso);
+        Audit::record('espacios::autorizar', 'retirado', 'Espacio ' . (int) $e['id'] . ' · permiso ' . (int) $permiso);
+        flash('exito', 'Permiso retirado.');
         redirigir('espacios?s=' . (int) $e['id']);
     }
 
