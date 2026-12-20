@@ -107,11 +107,14 @@ final class Puestos
             $sql .= ' AND r.cargo IN (' . implode(',', array_fill(0, count($cargos), '?')) . ')';
             $params = array_merge($params, $cargos);
         }
-        try {
-            return array_map(static fn(array $f): array => ['id' => (int) $f['id'], 'nombre' => (string) $f['nombre'], 'email' => (string) $f['email']], Database::todas($sql, $params));
-        } catch (Throwable) {
-            return [];
-        }
+        // Las condiciones de menú y de acceso la piden muchas veces por página: se consulta una vez por petición.
+        return CacheSolicitud::recordar('puestos.cuentasDe|' . json_encode([$claves, $cargos]), static function () use ($sql, $params): array {
+            try {
+                return array_map(static fn(array $f): array => ['id' => (int) $f['id'], 'nombre' => (string) $f['nombre'], 'email' => (string) $f['email']], Database::todas($sql, $params));
+            } catch (Throwable) {
+                return [];
+            }
+        });
     }
 
     /** Dependencias en las que la persona ocupa un puesto de titular o equivalente (no el de asistente). @return int[] */

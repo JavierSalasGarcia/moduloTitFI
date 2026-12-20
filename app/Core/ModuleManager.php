@@ -22,6 +22,20 @@ final class ModuleManager
 
         $directorios = glob(APP_RAIZ . '/Modules/*', GLOB_ONLYDIR) ?: [];
         sort($directorios, SORT_STRING);
+
+        // Leer y validar todos los manifiestos cuesta decenas de milisegundos por petición: el resultado se guarda en
+        // storage/cache y se reutiliza mientras no cambie ningún module.json (ni este archivo ni Roles).
+        $firma = self::firma($directorios);
+        $cache = dirname(APP_RAIZ) . '/storage/cache/modulos.php';
+        $guardado = is_file($cache) ? @include $cache : null;
+        if (is_array($guardado) && ($guardado['firma'] ?? '') === $firma) {
+            self::$modulos = $guardado['modulos'];
+            self::$errores = $guardado['errores'];
+            return self::$modulos;
+        }
+        self::$modulos = [];
+        self::$errores = [];
+
         $claves = [];
         $rutas = [];
 
@@ -50,7 +64,34 @@ final class ModuleManager
                 error_log("Módulo aislado {$nombre} ({$origen}): " . $e->getMessage());
             }
         }
+        self::guardarCache($cache, $firma);
         return self::$modulos;
+    }
+
+    /** Huella de los manifiestos y de las reglas que los validan: cambia en cuanto se edita, agrega o quita uno. */
+    private static function firma(array $directorios): string
+    {
+        $partes = [];
+        foreach (array_merge([__FILE__, __DIR__ . '/Roles.php'], array_map(static fn(string $d): string => $d . '/module.json', $directorios), array_map(static fn(string $d): string => $d . '/module.php', $directorios)) as $archivo) {
+            $info = @stat($archivo);
+            $partes[] = $info ? $archivo . ':' . $info['mtime'] . ':' . $info['size'] : $archivo . ':-';
+        }
+        return hash('sha256', implode('|', $partes));
+    }
+
+    private static function guardarCache(string $cache, string $firma): void
+    {
+        try {
+            $dir = dirname($cache);
+            if (!is_dir($dir) && !@mkdir($dir, 0750, true) && !is_dir($dir)) return;
+            $tmp = $cache . '.' . bin2hex(random_bytes(4)) . '.tmp';
+            $php = "<?php\nreturn " . var_export(['firma' => $firma, 'modulos' => self::$modulos, 'errores' => self::$errores], true) . ";\n";
+            if (@file_put_contents($tmp, $php, LOCK_EX) === false) return;
+            if (!@rename($tmp, $cache)) { @unlink($tmp); return; }
+            if (function_exists('opcache_invalidate')) @opcache_invalidate($cache, true);
+        } catch (Throwable) {
+            // Sin caché se sigue funcionando: solo se vuelve a leer en la siguiente petición.
+        }
     }
 
     /** @return array<string,string> */

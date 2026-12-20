@@ -53,7 +53,7 @@ final class Push
         self::$cola[] = [$ids, mb_substr($titulo, 0, 120), mb_substr(trim(preg_replace('/\s+/', ' ', strip_tags($cuerpo))), 0, 180), '/' . ltrim($url, '/')];
         if (!self::$programado) {
             self::$programado = true;
-            register_shutdown_function([self::class, 'despachar']);
+            \App\Core\Despues::agregar([self::class, 'despachar']);
         }
     }
 
@@ -95,42 +95,23 @@ final class Push
         return $ids;
     }
 
+    /**
+     * Guarda lo pedido en la cola (un lote por petición, escalonado si es masivo) y manda lo que ya toca. Corre después
+     * de responder (App\Core\Despues), así que quien publica no espera. Ver ColaPush.
+     */
     public static function despachar(): void
     {
-        if (!self::$cola) {
+        $cola = self::$cola;
+        self::$cola = [];
+        self::$programado = false;
+        if (!$cola) {
             return;
         }
-        if (session_status() === PHP_SESSION_ACTIVE) {
-            session_write_close();
-        }
-        ignore_user_abort(true);
-        if (function_exists('litespeed_finish_request')) {
-            litespeed_finish_request();
-        } elseif (function_exists('fastcgi_finish_request')) {
-            fastcgi_finish_request();
-        }
-        @set_time_limit(120);
         try {
-            foreach (self::$cola as [$ids, $titulo, $cuerpo, $url]) {
-                $subs = Database::todas('SELECT * FROM push_suscripciones WHERE usuario_id IN (' . implode(',', $ids) . ')');
-                foreach ($subs as $s) {
-                    try {
-                        $c = WebPush::enviar($s, ['titulo' => $titulo, 'cuerpo' => $cuerpo, 'url' => $url]);
-                    } catch (\Throwable) {
-                        $c = 0;
-                    }
-                    if ($c === 404 || $c === 410) {
-                        Database::ejecutar('DELETE FROM push_suscripciones WHERE id = ?', [(int) $s['id']]);
-                    } elseif ($c >= 200 && $c < 300) {
-                        Database::ejecutar('UPDATE push_suscripciones SET ultimo_envio = NOW(), fallos = 0 WHERE id = ?', [(int) $s['id']]);
-                    } else {
-                        Database::ejecutar('UPDATE push_suscripciones SET fallos = fallos + 1 WHERE id = ?', [(int) $s['id']]);
-                    }
-                }
-            }
+            ColaPush::encolar($cola);
+            ColaPush::procesar(25);
         } catch (\Throwable $e) {
             error_log('Push: ' . $e->getMessage());
         }
-        self::$cola = [];
     }
 }

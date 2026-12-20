@@ -170,18 +170,24 @@ final class Citas
     /** @param array<string,bool> $avisar índice ciego => ¿ya tenía otra fecha? */
     private static function notificar(array $avisar, array $valores, string $periodo): int
     {
-        $n = 0;
+        $destinos = [];
         foreach (array_chunk(array_map('strval', array_keys($avisar)), 500) as $grupo) {
             foreach (Database::todas(
                 "SELECT c.cuenta_indice, u.email FROM alumno_cuentas c JOIN usuarios u ON u.id = c.usuario_id AND u.activo = 1
                   WHERE c.estado = 'validada' AND NOT EXISTS (SELECT 1 FROM cuenta_verificacion v WHERE v.usuario_id = u.id AND v.verificado_en IS NULL) AND c.cuenta_indice IN (" . implode(',', array_fill(0, count($grupo), '?')) . ')', $grupo
             ) as $a) {
                 $i = (string) $a['cuenta_indice'];
-                $n += Notificaciones::crear((string) $a['email'], $avisar[$i] ? 'Cambió tu fecha y hora de reinscripción' : 'Tu fecha y hora de reinscripción',
-                    'Tu reinscripción ' . $periodo . ' es el ' . self::texto($valores[$i]) . '.', 'reinscripciones', 'reinscripciones') > 0 ? 1 : 0;
+                $destinos[] = [(string) $a['email'], $avisar[$i] ? 'Cambió tu fecha y hora de reinscripción' : 'Tu fecha y hora de reinscripción',
+                    'Tu reinscripción ' . $periodo . ' es el ' . self::texto($valores[$i]) . '.'];
             }
         }
-        return $n;
+        // La carga del archivo responde enseguida: las notificaciones (y su push, por la cola) se crean después.
+        \App\Core\Despues::agregar(static function () use ($destinos): void {
+            foreach ($destinos as [$email, $titulo, $cuerpo]) {
+                Notificaciones::crear($email, $titulo, $cuerpo, 'reinscripciones', 'reinscripciones');
+            }
+        });
+        return count($destinos);
     }
 
     /** @return array{total:int,ultima:?string} */

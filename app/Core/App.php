@@ -32,6 +32,7 @@ final class App
         if (\App\Modules\Asuntos\ApiCasos::dispatch()) return;
 
         $modulos = ModuleManager::descubrir();
+        \App\Modules\Notificaciones\ColaPush::alPasar();   // notificaciones push escalonadas o por reintentar
         $router  = new Router();
         foreach ($modulos as $modulo) {
             $router->registrarModulo($modulo);

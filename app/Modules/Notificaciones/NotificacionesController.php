@@ -77,4 +77,27 @@ final class NotificacionesController extends Controller
         $this->vista('guia_app', ['titulo' => 'Instalar Traza FI y recibir notificaciones', 'clavePush' => \App\Core\WebPush::claves()['publica'],
             'dispositivos' => Push::dispositivos((int) Auth::id())]);
     }
+
+    /** Avance de los envíos de notificaciones push (solo administración). */
+    public function envios(): void
+    {
+        if (!Auth::tieneRol('admin')) {
+            View::render('errores/403');
+            return;
+        }
+        $this->vista('envios', ['titulo' => 'Envíos de notificaciones', 'lotes' => ColaPush::avance(), 'umbral' => (int) (\App\Core\Database::valor("SELECT valor FROM ajustes WHERE clave = 'push_umbral_escalonar'") ?: 500)]);
+    }
+
+    /** Para el cron del hosting: manda lo que ya toca. No requiere sesión y no revela nada. */
+    public function procesar(): void
+    {
+        $marca = dirname(APP_RAIZ) . '/storage/cache/cola_push.cron';
+        $t = @filemtime($marca);
+        if ($t === false || $t <= time() - 30) {   // a lo más una vez cada 30 segundos
+            @touch($marca);
+            \App\Core\Despues::agregar(static fn() => ColaPush::procesar(50));
+        }
+        header('Content-Type: text/plain; charset=utf-8');
+        echo 'ok';
+    }
 }

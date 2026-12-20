@@ -15,6 +15,11 @@ final class Autoridades
      */
     private static function deDepartamento(array $claves): ?array
     {
+        return \App\Core\CacheSolicitud::recordar('autoridades.deDepartamento|' . json_encode(array_values($claves)), static fn(): ?array => self::titularDeDepartamento(array_values($claves)));
+    }
+
+    private static function titularDeDepartamento(array $claves): ?array
+    {
         $marcas = implode(',', array_fill(0, count($claves), '?'));
         $f = Database::una(
             "SELECT u.id, u.nombre, u.grado, u.genero, u.email
@@ -85,6 +90,12 @@ final class Autoridades
         if (!$siglas) {
             return null;
         }
+        return \App\Core\CacheSolicitud::recordar('autoridades.coordinadorDocencia|' . json_encode(array_values($siglas)), static fn(): ?array => self::coordinadorDe(array_values($siglas)));
+    }
+
+    /** @param string[] $siglas */
+    private static function coordinadorDe(array $siglas): ?array
+    {
         $marcas = implode(',', array_fill(0, count($siglas), '?'));
         $f = Database::una(
             "SELECT u.id, u.nombre, u.grado, u.genero, u.email
@@ -94,7 +105,7 @@ final class Autoridades
              WHERE p.siglas IN ($marcas) AND p.nivel = 'licenciatura' AND r.cargo = 'coordinador' AND r.activo = 1
                AND r.fecha_inicio <= CURDATE() AND (r.fecha_fin IS NULL OR r.fecha_fin >= CURDATE())
              ORDER BY r.fecha_inicio DESC, r.id DESC LIMIT 1",
-            array_values($siglas)
+            $siglas
         );
         return $f ? ['id' => (int) $f['id'], 'nombre' => (string) $f['nombre'], 'grado' => $f['grado'], 'genero' => $f['genero'], 'email' => strtolower((string) $f['email'])] : null;
     }

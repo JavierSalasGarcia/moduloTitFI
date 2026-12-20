@@ -20,16 +20,18 @@ final class Acceso
         if ($usuarioId <= 0 || $funcion === '') {
             return false;
         }
-        try {
-            return (bool) Database::valor(
-                'SELECT 1 FROM acceso_concesiones WHERE usuario_id = ? AND funcion = ? AND permiso = ?
-                   AND (recurso_id IS NULL OR recurso_id = ?)
-                   AND revocado_en IS NULL AND vigente_desde <= CURDATE() AND vigente_hasta >= CURDATE() LIMIT 1',
-                [$usuarioId, $funcion, $permiso, $recursoId ?? 0]
-            );
-        } catch (\Throwable) {
-            return false;
-        }
+        return CacheSolicitud::recordar('acceso.tiene|' . $usuarioId . '|' . $funcion . '|' . ($recursoId ?? 0) . '|' . $permiso, static function () use ($usuarioId, $funcion, $recursoId, $permiso): bool {
+            try {
+                return (bool) Database::valor(
+                    'SELECT 1 FROM acceso_concesiones WHERE usuario_id = ? AND funcion = ? AND permiso = ?
+                       AND (recurso_id IS NULL OR recurso_id = ?)
+                       AND revocado_en IS NULL AND vigente_desde <= CURDATE() AND vigente_hasta >= CURDATE() LIMIT 1',
+                    [$usuarioId, $funcion, $permiso, $recursoId ?? 0]
+                );
+            } catch (\Throwable) {
+                return false;
+            }
+        });
     }
 
     /**

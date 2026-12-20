@@ -45,6 +45,12 @@ final class AvisoController extends Controller
     /** Notificación push del aviso recién publicado a quienes pueden verlo y activaron las notificaciones. */
     public static function notificar(int $id): void
     {
+        // Calcular quién puede ver el aviso recorre a todas las personas suscritas: se hace después de responder.
+        \App\Core\Despues::agregar(static fn() => self::notificarAhora($id));
+    }
+
+    public static function notificarAhora(int $id): void
+    {
         try {
             $c = Database::una('SELECT id, token, titulo, contenido, clase, destinatarios FROM comunicados WHERE id = ? AND categoria <> \'Ocultar\'', [$id]);
             if ($c) {

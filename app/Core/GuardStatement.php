@@ -8,6 +8,7 @@ final class GuardStatement extends \PDOStatement
     {
         AccessControl::assertSql($this->queryString);
         $ok=parent::execute($params);
+        CacheSolicitud::trasSentencia($this->queryString);
         if ($ok) Audit::sql($this->queryString,$this->rowCount());
         return $ok;
     }

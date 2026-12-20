@@ -40,6 +40,12 @@ final class Identidad
     /** Correos de la cuenta: el vigente primero, luego los anteriores verificados. @return string[] */
     public static function correosDeUsuario(int $usuarioId): array
     {
+        return CacheSolicitud::recordar('identidad.correosDeUsuario|' . $usuarioId, static fn(): array => self::leerCorreosDeUsuario($usuarioId));
+    }
+
+    /** @return string[] */
+    private static function leerCorreosDeUsuario(int $usuarioId): array
+    {
         $vigente = (string) Database::valor('SELECT email FROM usuarios WHERE id = ?', [$usuarioId]);
         $otros = [];
         try {

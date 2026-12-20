@@ -26,6 +26,15 @@
         "bibliotecario"
       ],
       "orden": 2
+    },
+    {
+      "seccion": "ADMINISTRACIÓN",
+      "titulo": "Envíos de notificaciones",
+      "ruta": "notificaciones/envios/avance",
+      "roles": [
+        "admin"
+      ],
+      "orden": 90
     }
   ],
   "rutas": {
@@ -45,6 +54,8 @@
       "App\\Modules\\Notificaciones\\NotificacionesController",
       "cancelar"
     ],
+    "GET /notificaciones/envios/avance": ["App\\Modules\\Notificaciones\\NotificacionesController", "envios"],
+    "GET /notificaciones/envios/procesar": ["App\\Modules\\Notificaciones\\NotificacionesController", "procesar", "publico"],
     "GET /notificaciones/{id}": [
       "App\\Modules\\Notificaciones\\NotificacionesController",
       "ver"
