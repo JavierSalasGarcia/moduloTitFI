@@ -84,6 +84,8 @@ $esActa = ($fila['clave'] ?? '') === 'acta_nacimiento';
           </form>
         </details>
       <?php endif; ?>
+    <?php elseif ($tipo === 'generado' && $formato === 'revision'): ?>
+      <?php include __DIR__ . '/_revision.php'; ?>
     <?php elseif ($tipo === 'generado'): ?>
       <?php if ($formato !== '' && isset(Catalogo::emitibles()[$formato])): ?>
         <?php if ($generado): ?><a class="btn btn-mini" href="<?= url('posgrado/generado/' . (int) $generado['id']) ?>" target="_blank" rel="noopener">Ver PDF</a><?php endif; ?>

@@ -218,6 +218,10 @@
     "POST /perfil/academico": [
       "App\\Modules\\Perfil\\PerfilController",
       "academico"
+    ],
+    "POST /perfil/recordatorio": [
+      "App\\Modules\\Perfil\\RecordatorioController",
+      "enviar"
     ]
   }
 }

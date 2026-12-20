@@ -51,6 +51,7 @@ final class Formatos
         'acuse' => 'Acuse de recibido de oficios', 'notificacion' => 'Notificación al director de tesis', 'constancias_revisores' => 'Constancias de revisores',
         'constancias_direccion' => 'Constancias de director, codirector y tutor', 'no_adeudo' => 'Constancia de no adeudo de equipo y mobiliario',
         'integracion' => 'Formato de integración de expediente',
+        'revision' => 'Formato de revisión para autorización de evaluación de grado',
         'solicitud_previo' => 'Solicitud de evaluación previa', 'vb_previo' => 'Visto bueno para la evaluación previa',
         'invitaciones_previo' => 'Oficios de invitación al examen previo', 'acuse_previo' => 'Acuse de entrega de oficios de invitación del examen previo',
     ];
@@ -103,6 +104,7 @@ final class Formatos
             'constancias_direccion' => self::constanciasDireccion($x),
             'no_adeudo' => self::noAdeudo($x),
             'integracion' => self::integracion($x),
+            'revision' => self::revision($x, (array) ($hitos['revision']['datos']['marcas'] ?? [])),
         };
         self::pie($pdf, (string) ($t['folio'] ?? ''));
         $nombre = preg_replace('/[^A-Za-z0-9_-]+/', '_', self::NOMBRES[$clave]) . '_' . ($t['folio'] ?? 'PG') . '.pdf';
@@ -125,6 +127,12 @@ final class Formatos
                 return 'Registra primero la programación del examen previo.';
             }
             return null;
+        }
+        if ($clave === 'revision') {   // solo lleva el nombre del pasante y las casillas
+            if (!isset($hitos['revision'])) {
+                return 'Marca primero las casillas del formato de revisión.';
+            }
+            return trim((string) ($t['datos']['interesado']['nombre'] ?? '')) === '' ? 'Para generar este formato falta el nombre del interesado.' : null;
         }
         $faltan = Flujo::faltantesInteresado($t);
         if ($faltan && $clave !== 'no_adeudo') {
@@ -1171,6 +1179,38 @@ final class Formatos
     }
 
     /** 25 · Formato de integración de expediente con las casillas según modalidad y nivel. */
+    /**
+     * Formato 26 de la Dirección de Control Escolar: revisión para autorización de evaluación de grado. Las casillas las
+     * marca Apoyo a Grado (Traza FI sugiere las que ya respaldan sus registros) y lo firma en línea quien firma por la
+     * Coordinación de Estudios Avanzados como responsable de la evaluación.
+     * @param array<string,mixed> $marcas clave => true
+     */
+    private static function revision(array $x, array $marcas): Hoja
+    {
+        $pdf = self::nuevo();
+        $pdf->SetY(36);
+        self::tituloOficio($pdf, 'Formato de revisión para autorización de evaluación de grado', 10.5);
+        self::parrafo($pdf, 'La siguiente revisión deberá llevarse a cabo para autorizar la programación de la evaluación:', 9.5, 1.5, 'C');
+        foreach (['sicde' => [['Revisión en SICDE: ', true], ['Señale la casilla si la revisión de la información en el sistema de control escolar muestra lo siguiente:', false]],
+            'documental' => [['Revisión documental: ', true], ['Señale la casilla si la revisión documental indica lo siguiente:', false]]] as $grupo => $titulo) {
+            self::mixto($pdf, $titulo, 9.5, 0);
+            $pdf->Ln(6);
+            foreach (Catalogo::REVISION[$grupo] as $k => $texto) {
+                self::casilla($pdf, !empty($marcas[$k]), $texto, 6.0, 0.0, 9.0);
+                $pdf->Ln(0.2);
+            }
+            $pdf->Ln(1);
+        }
+        $pdf->SetFont('Helvetica', 'B', 10.5);
+        $pdf->MultiCell(0, 5.5, self::l1('De faltar cualquiera de los puntos anteriores, la evaluación no puede ser programada.'), 0, 'C');
+        $pdf->Ln(2);
+        self::mixto($pdf, [['Hago constar que se ha revisado la información del pasante ', false], [$x['nombre'], true],
+            [' indicada en este formato y asumo la responsabilidad en caso de cualquier error derivado de la omisión al verificar la información.', false]], 9.5, 0);
+        $pdf->Ln(1);
+        self::firma($pdf, $x['firmante'], ['Responsable de Evaluación Profesional', 'Sello del Espacio Académico'], 12.0, false, 'coordinacion');
+        return $pdf;
+    }
+
     private static function integracion(array $x): Hoja
     {
         $pdf = self::nuevo();
@@ -1199,10 +1239,10 @@ final class Formatos
             ['Dos fotografías tamaño semitítulo, blanco y negro, papel mate, fondo gris claro, de frente, con retoque, varones con camisa blanca y saco y corbata oscuros, mujeres con blazer oscuro', true],
             ['Acta de evaluación profesional', true],
             ['Copia del certificado de total de grado (Maestría o Doctorado)', true],
-            ['Copia del certificado de licenciatura con sello y firma de cotejo del responsable de titulación (maestría y/o especialidad)', true], // También se pide en doctorado (indicación de la Subdirección Académica, 17/11/2026).
-            ['Copia de la cédula profesional de licenciatura con sello y firma de cotejo del responsable de titulación (maestría y especialidad, doctorado con antecedente de licenciatura)', true],
-            ['Copia del certificado de maestría con sello y firma de cotejo del responsable de titulación (doctorado)', $doc],
-            ['Copia de la cédula de maestría con sello y firma de cotejo del responsable de titulación (doctorado)', $doc],
+            ['Copia del certificado de licenciatura cotejado por el personal de Estudios Avanzados (maestría y/o especialidad)', true], // También se pide en doctorado (indicación de la Subdirección Académica, 17/11/2026).
+            ['Copia de la cédula profesional de licenciatura cotejada por el personal de Estudios Avanzados (maestría y especialidad, doctorado con antecedente de licenciatura)', true],
+            ['Copia del certificado de maestría cotejado por el personal de Estudios Avanzados (doctorado)', $doc],
+            ['Copia de la cédula de maestría cotejada por el personal de Estudios Avanzados (doctorado)', $doc],
             ['Acta de nacimiento', true],
             ['Autorización para continuar con trámites de obtención de grado o diploma, con fundamento en el artículo 53° del Reglamento de Estudios Avanzados', $x['art53']],
             ['Formato de revisión para autorización de evaluación para posgrado', true],

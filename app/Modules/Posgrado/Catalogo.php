@@ -207,9 +207,66 @@ final class Catalogo
 
             'voto_aprobatorio' => ['n' => '7', 'grupo' => 'formatos', 'nombre' => 'Voto aprobatorio de la dirección de tesis', 'ayuda' => 'Lo firman en línea tu director y, si tienes, tu codirector y tu tutor (Art. 64, fracción III del REA): la plataforma llena el formato y envía a cada quien su enlace personal. No hay que imprimir ni subir nada.', 'aplica' => 'todos', 'tipo' => 'firma', 'formato' => 'voto'],
             'datos_interesado' => ['n' => '24', 'grupo' => 'formatos', 'nombre' => 'Formato de datos del interesado', 'ayuda' => 'Se llena con tus datos. Revísalo y fírmalo en línea con el botón «Firmar mi formato».', 'aplica' => 'todos', 'tipo' => 'generado', 'formato' => 'datos_interesado'],
-            'formato_revision' => ['n' => '26', 'grupo' => 'formatos', 'nombre' => 'Formato de revisión para autorización de evaluación', 'ayuda' => 'Te lo proporciona y lo llena Apoyo a Grado durante el cotejo.', 'aplica' => 'todos', 'tipo' => 'fisico'],
+            'formato_revision' => ['n' => '26', 'grupo' => 'formatos', 'nombre' => 'Formato de revisión para autorización de evaluación de grado', 'ayuda' => 'Lo llena Apoyo a Grado y lo firma en línea la Coordinación de Estudios Avanzados antes de programar tu examen definitivo; no tienes que hacer nada.', 'aplica' => 'todos', 'tipo' => 'generado', 'formato' => 'revision', 'cuenta' => false],
             'integracion' => ['n' => '25', 'grupo' => 'formatos', 'nombre' => 'Formato de integración de expediente', 'ayuda' => 'Lo prepara Apoyo a Grado al final, al integrar tu expediente.', 'aplica' => 'todos', 'tipo' => 'generado', 'formato' => 'integracion', 'cuenta' => false],
         ];
+    }
+
+    /**
+     * Casillas del formato 26 (Dirección de Control Escolar): revisión en el SICDE y revisión documental. De faltar
+     * cualquiera, la evaluación no puede programarse.
+     */
+    public const REVISION = [
+        'sicde' => [
+            'creditos' => 'La trayectoria académica cuenta con los créditos acumulados necesarios de forma que cuando se agreguen los créditos de la Evaluación de Grado, se tenga el Indicador de Egreso.',
+            'certificado' => 'Al ingresar al menú Alumnos, en la opción Estudios y buscar al pasante, en la pestaña Detalle se observa que cuenta con registro de certificado parcial, para aquellos programas cuya evaluación de grado tiene valor en créditos. En caso contrario, debe tener registro de certificado total.',
+            'nombre' => 'El nombre del interesado coincide con el acta de nacimiento y CURP.',
+            'nacimiento' => 'La fecha de nacimiento del interesado coincide con el acta de nacimiento y CURP.',
+            'genero' => 'El género del interesado coincide con el acta de nacimiento y CURP.',
+        ],
+        'documental' => [
+            'curp' => 'La CURP del interesado es correcta de acuerdo con la verificación en línea de RENAPO y muestra la leyenda de "verificada por el Registro Civil".',
+            'solicitud' => 'Existe una solicitud con firma autógrafa de solicitud de evaluación final o de grado, así como la autorización expresa de la Subdirección Académica con firma y sello.',
+            'anterior' => "Si el certificado del nivel de estudios anterior es UAEM, el número de cuenta en éste es igual al que se encuentra en el certificado del nivel actual.\nSi el certificado del nivel de estudios no es UAEM, el interesado cuenta con cédula profesional del nivel anterior.",
+            'tiempo' => 'El interesado no ha excedido el tiempo reglamentario para obtener el diploma de especialidad o grado académico. En caso de haber excedido el tiempo reglamentario para obtenerlo, se tiene la autorización para continuar con los trámites de obtención de grado, con fundamento en el artículo 53° del Reglamento de Estudios Avanzados.',
+        ],
+    ];
+
+    /** Claves de todas las casillas del formato 26. @return string[] */
+    public static function casillasRevision(): array
+    {
+        return array_merge(array_keys(self::REVISION['sicde']), array_keys(self::REVISION['documental']));
+    }
+
+    /**
+     * Casillas del formato 26 que Traza FI ya puede respaldar con lo registrado en el trámite (documentos validados y
+     * cotejados, solicitud firmada, plazos del Art. 53). Las demás las revisa el personal en el SICDE.
+     * @return array<string,string> clave => por qué se sugiere
+     */
+    public static function revisionSugerida(array $ev): array
+    {
+        $ok = static fn(string $k): bool => !empty($ev['requisitos'][$k]['listo']) && (empty($ev['requisitos'][$k]['cotejo']) || !empty($ev['requisitos'][$k]['doc']['cotejado_en']));
+        $r = [];
+        if ($ok('certificado_parcial')) {
+            $r['certificado'] = 'certificado parcial validado y cotejado en Traza FI';
+        }
+        $anteriores = ($ev['nivel'] ?? '') === 'doctorado' ? ['certificado_maestria', 'cedula_maestria'] : ['certificado_licenciatura', 'cedula_licenciatura'];
+        if (array_filter($anteriores, $ok)) {
+            $r['anterior'] = 'certificado o cédula del nivel anterior validado y cotejado en Traza FI';
+        }
+        if ($ok('curp')) {
+            $r['curp'] = 'CURP validada en Traza FI; confirma la leyenda de RENAPO';
+        }
+        if (!empty($ev['firmas']['solicitud']['completo'])) {
+            $r['solicitud'] = 'solicitud de evaluación de grado firmada en Traza FI';
+        }
+        $art53 = (int) ($ev['art53'] ?? 0);
+        if ($art53 === 0) {
+            $r['tiempo'] = 'dentro del plazo del Art. 53 según la fecha de última calificación';
+        } elseif ($art53 < 3 && $ok('autorizacion_art53')) {
+            $r['tiempo'] = 'autorización del Art. 53 validada en Traza FI';
+        }
+        return $r;
     }
 
     /** ¿El requisito aplica al trámite? */
@@ -245,6 +302,7 @@ final class Catalogo
             'constancias_revisores' => ['nombre' => 'Constancias de revisores', 'que' => 'las constancias de revisores', 'firman' => ['coordinacion']],
             'constancias_direccion' => ['nombre' => 'Constancias de director, codirector y tutor', 'que' => 'las constancias de dirección', 'firman' => ['coordinacion']],
             'no_adeudo' => ['nombre' => 'Constancia de no adeudo de equipo y mobiliario', 'que' => 'la constancia de no adeudo', 'firman' => ['coordinacion']],
+            'revision' => ['nombre' => 'Formato de revisión para autorización de evaluación de grado', 'que' => 'el formato de revisión para autorización de evaluación de grado', 'firman' => ['coordinacion']],
             'integracion' => ['nombre' => 'Formato de integración de expediente', 'que' => 'el formato de integración de expediente', 'firman' => ['coordinacion']],
         ];
     }
@@ -292,6 +350,7 @@ final class Catalogo
             'constancias_revisores' => ['nombre' => 'Constancias de revisores', 'momento' => 4],
             'constancias_direccion' => ['nombre' => 'Constancias de director, codirector y tutor', 'momento' => 4],
             'no_adeudo' => ['nombre' => 'Constancia de no adeudo de equipo y mobiliario', 'momento' => 1],
+            'revision' => ['nombre' => 'Formato de revisión para autorización de evaluación de grado', 'momento' => 2],
             'integracion' => ['nombre' => 'Formato de integración de expediente', 'momento' => 4],
         ];
     }

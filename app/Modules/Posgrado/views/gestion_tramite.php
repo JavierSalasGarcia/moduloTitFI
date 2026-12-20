@@ -299,6 +299,15 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
         <p>Propuesta: <strong><?= e(Flujo::fechaLarga((string) ($s['fecha'] ?? '')) ?: '—') ?></strong> a las <strong><?= e((string) ($s['hora'] ?? '—')) ?></strong> · <?= e((string) ($s['modalidad'] ?? '')) ?>
           <?php if (!$ev['faltanSinodo']): ?> · <a href="<?= url('posgrado/tramite/' . (int) $t['id'] . '/formato/solicitud') ?>">Solicitud</a> · <a href="<?= url('posgrado/tramite/' . (int) $t['id'] . '/formato/visto_bueno') ?>">Visto bueno</a><?php endif; ?></p>
       <?php endif; ?>
+      <?php $personasPerfil = [];
+        foreach (['director' => 'Director(a) de tesis', 'codirector' => 'Codirector(a)', 'tutor' => 'Tutor(a)'] as $rolP => $papelP) {
+            $personasPerfil[] = ['nombre' => (string) ($i[$rolP . '_nombre'] ?? ''), 'email' => (string) ($i[$rolP . '_correo'] ?? ''), 'papel' => $papelP];
+        }
+        foreach ($s['miembros'] ?? [] as $nP => $mP) {
+            $personasPerfil[] = ['nombre' => (string) ($mP['nombre'] ?? ''), 'email' => (string) ($mP['correo'] ?? ''), 'papel' => $nP < 5 ? 'Propietario ' . ($nP + 1) : 'Suplente ' . ($nP - 4)];
+        }
+        $volverPerfil = 'posgrado/gestion/' . (int) $t['id'] . '#datos-perfil';
+        include APP_RAIZ . '/Views/recordatorios_perfil.php'; ?>
       <div id="firmas-m2">
       <?php if (!$ev['propuestaEnviada']): ?>
         <p class="texto-secundario">El egresado aún no envía su propuesta a firma.</p>

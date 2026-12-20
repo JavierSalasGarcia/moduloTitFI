@@ -43,7 +43,7 @@ final class ExpedienteFinal
     {
         $fotos = self::m('fotos', 'Dos fotografías tamaño semitítulo, blanco y negro, papel mate, fondo gris claro, de frente, con retoque, varones con camisa blanca, saco y corbata oscuros, mujeres con blazer oscuro');
         $acta = self::m('acta_evaluacion', 'Acta de evaluación profesional');
-        $bach = self::d('cert_bachillerato', 'Copia del certificado de bachillerato con firma y sello de cotejo con el original', 'cert_bachillerato');
+        $bach = self::d('cert_bachillerato', 'Copia del certificado de bachillerato cotejado con el original por el personal de Titulación', 'cert_bachillerato');
         $auten = self::d('const_autenticacion', 'Constancia de autenticación si el bachillerato no es UAEM', 'const_autenticacion', true);
         $reval = self::m('dictamen_revalidacion', 'Dictamen de revalidación expedido por la Secretaría de Educación Pública (sólo si aplica)', true);
         $nac = self::d('acta_nacimiento', 'Acta de nacimiento', 'acta_nacimiento');

@@ -566,6 +566,11 @@ final class GestionController extends PosgradoBase
             $ingreso[$n] = $v;
         }
         $cargos = Services\Presidencia::asignar($miembros, $ingreso, range(0, Catalogo::SINODO_PROPIETARIOS - 1));
+        // Formato 26 de Control Escolar: «De faltar cualquiera de los puntos anteriores, la evaluación no puede ser programada».
+        $marcas = (array) ($ev['hitos']['revision']['datos']['marcas'] ?? []);
+        if (array_diff(Catalogo::casillasRevision(), array_keys(array_filter($marcas))) || Flujo::estadoFirma($ev['firmas'], 'revision') !== 'firmado') {
+            $faltas[] = 'el formato de revisión para autorización de evaluación de grado (26) debe tener todas sus casillas marcadas y estar firmado';
+        }
         // La vigencia de la firma UAEMéx (FISE) no impide programar: abajo se avisa con urgencia a quien no la tenga vigente.
         if ($faltas) {
             flash('error', 'No se puede programar todavía: ' . implode('; ', array_map(static fn(string $x): string => rtrim($x, '.'), array_slice($faltas, 0, 4))) . '.');
@@ -764,6 +769,32 @@ final class GestionController extends PosgradoBase
         $ok = $this->emitirClave($t, $clave);
         $t = $this->sincronizar((int) $t['id']);
         flash($ok ? 'exito' : 'error', $ok ? '«' . $def['nombre'] . '» emitido: quedó en firma de la Coordinación de Estudios Avanzados.' : 'No se pudo emitir el documento. Intenta de nuevo.');
+        redirigir($volver);
+    }
+
+    /**
+     * Formato 26: guarda las casillas que marcó Apoyo a Grado y lo emite para la firma en línea de la Coordinación.
+     * Puede llenarse con casillas pendientes (se vuelve a emitir al completarlas), pero sin todas no se programa el examen.
+     */
+    public function revision(string $id): void
+    {
+        $t = $this->tramite($id, true);
+        $this->abierto($t);
+        $volver = $this->volver($t, 'req-formato_revision');
+        $marcas = [];
+        foreach (Catalogo::casillasRevision() as $k) {
+            if (!empty($_POST['casilla'][$k])) {
+                $marcas[$k] = true;
+            }
+        }
+        PosgradoRepository::guardarHito((int) $t['id'], 'revision', ['marcas' => $marcas], Auth::id());
+        $total = count(Catalogo::casillasRevision());
+        PosgradoRepository::evento((int) $t['id'], Auth::id(), 'revision', 'Formato de revisión para autorización de evaluación de grado: ' . count($marcas) . ' de ' . $total . ' casillas marcadas.', false);
+        $ok = $this->emitirClave(PosgradoRepository::obtener((int) $t['id']) ?? $t, 'revision');
+        $this->sincronizar((int) $t['id']);
+        flash($ok ? 'exito' : 'error', $ok
+            ? 'Formato de revisión emitido: quedó en firma de la Coordinación de Estudios Avanzados.' . (count($marcas) < $total ? ' Faltan ' . ($total - count($marcas)) . ' casillas: sin todas no se puede programar el examen.' : '')
+            : 'No se pudo emitir el formato. Intenta de nuevo.');
         redirigir($volver);
     }
 

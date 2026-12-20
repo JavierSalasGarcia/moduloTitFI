@@ -264,6 +264,7 @@
       "App\\Modules\\Posgrado\\GestionController",
       "resultado"
     ],
+    "POST /posgrado/gestion/{id}/revision": ["App\\Modules\\Posgrado\\GestionController", "revision"],
     "POST /posgrado/gestion/{id}/expediente": [
       "App\\Modules\\Posgrado\\GestionController",
       "expediente"

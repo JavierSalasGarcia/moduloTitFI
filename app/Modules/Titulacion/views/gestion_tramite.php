@@ -124,6 +124,11 @@ include __DIR__ . '/_aviso_coasesoria.php'; ?>
               <div><?= e($sn['calidad'] === 'suplente' ? 'Suplente' : 'Propietario') ?>: <?= e($sn['nombre']) ?> · <?= e(['esperando_firma' => 'oficio por firmar', 'pendiente' => 'sin acuse', 'acuse' => 'acuse firmado'][$sn['estado']] ?? $sn['estado']) ?></div>
             <?php endforeach; endif; ?>
           <?php endif; ?>
+          <?php if (!empty($ent['asignacion']) && $asig && $asig['estado'] !== 'solicitada'):
+              $personasPerfil = array_map(static fn(array $sn): array => ['nombre' => (string) $sn['nombre'], 'email' => (string) $sn['email'], 'papel' => $sn['calidad'] === 'suplente' ? 'Suplente' : 'Propietario'], \App\Modules\Titulacion\Services\Jurado::sinodales((int) $asig['id']));
+              $idPerfil = 'datos-perfil-' . $e['clave']; $volverPerfil = 'titulacion/gestion/' . (int) $t['id'] . '#' . $idPerfil;
+              include APP_RAIZ . '/Views/recordatorios_perfil.php';
+          endif; ?>
           <div class="texto-secundario">Registrado por <?= e($hito['completado_nombre']) ?> · <?= e(fecha_corta($hito['completado_en'])) ?></div>
         </div>
         <form method="post" action="<?= url($base . '/reabrir/' . $e['clave']) ?>" onsubmit="return confirm('<?= !empty($e['agenda']) ? '¿Reabrir esta etapa? Se libera el espacio apartado y el pasante podrá elegir otra fecha.' : '¿Reabrir esta etapa?' ?>')" style="margin-top:8px"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><button class="btn btn-mini" type="submit">Reabrir etapa</button></form>
