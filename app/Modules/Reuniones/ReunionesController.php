@@ -14,6 +14,7 @@ use App\Modules\Reuniones\Services\ConfirmacionNotifier;
 use App\Modules\Reuniones\Services\IcsReunion;
 use App\Modules\Reuniones\Services\ChatNotifier;
 use App\Modules\Reuniones\Services\ConvocatoriaService;
+use App\Modules\Reuniones\Services\TablaReuniones;
 final class ReunionesController extends Controller
 {
     public function __construct(string $modulo, private readonly ReunionRepository $repositorio = new ReunionRepository()) {
@@ -37,6 +38,7 @@ final class ReunionesController extends Controller
             'puedePrecargar' => ReunionPolicy::puedePrecargar(),
             'borradores' => count($this->repositorio->borradoresPorConvocar(Auth::id())),
             'pestana' => $_GET['tab'] ?? 'convocar',
+            'puedeTabla' => TablaReuniones::puede(Auth::id(), $this->repositorio),
         ]);
     }
     public function crearCategoria(): void
@@ -177,6 +179,35 @@ final class ReunionesController extends Controller
         elseif (count($creadas) === 1) flash('success', "Borrador de reunión #{$creadas[0]} creado.");
         else flash('success', count($creadas) . ' reuniones creadas como borrador. Revísalas y envía las convocatorias.');
         redirigir(count($creadas) === 1 ? 'reuniones/' . $creadas[0] : 'reuniones/lote?ids=' . implode(',', $creadas));
+    }
+    /** «Convocar varias reuniones en tabla»: solo coordinaciones de docencia y de posgrado (Services/TablaReuniones). */
+    public function tabla(?string $previo = null, array $errores = []): void
+    {
+        if (!TablaReuniones::puede(Auth::id(), $this->repositorio)) { \App\Core\View::render('errores/403', ['titulo' => 'Página no encontrada']); return; }
+        $this->vista('tabla', [
+            'titulo' => 'Convocar varias reuniones en tabla',
+            'usuarios' => $this->repositorio->usuariosActivos(),
+            'previo' => $previo,
+            'errores' => $errores,
+        ]);
+    }
+    public function crearTabla(): void
+    {
+        if (!TablaReuniones::puede(Auth::id(), $this->repositorio)) { \App\Core\View::render('errores/403', ['titulo' => 'Página no encontrada']); return; }
+        $json = (string) ($_POST['tabla_json'] ?? '');
+        $servicio = new TablaReuniones();
+        $lote = $servicio->validar(strlen($json) <= 200000 ? json_decode($json, true) : null);
+        if ($lote['errores']) { $this->tabla($json, $lote['errores']); return; }
+        try {
+            $ids = $servicio->crear($lote, Auth::usuario(), $this->repositorio);
+        } catch (\Throwable) {
+            $this->tabla($json, ['No se pudieron crear las reuniones. Intenta de nuevo.']); return;
+        }
+        // Las convocatorias salen después de responder: cada persona recibe un solo correo con todas sus reuniones.
+        $uid = Auth::id(); $repo = $this->repositorio;
+        \App\Core\Despues::agregar(static function () use ($ids, $uid, $repo): void { (new ConvocatoriaService())->enviar($ids, $uid, $repo); });
+        flash('success', count($ids) . ' reunión(es) creadas. Las convocatorias se están enviando: cada persona recibe un solo correo con todas sus reuniones y los externos un enlace para responder su disponibilidad.');
+        redirigir('reuniones');
     }
     /** Revisión del bache recién creado (o de todos los borradores) y envío de convocatorias en un paso. */
     public function lote(): void

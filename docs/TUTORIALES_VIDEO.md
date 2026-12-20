@@ -110,8 +110,8 @@ Acciones: `sesion: [correo, clave]` (entra fuera de cámara), `subir: [elemento,
 `elegir_primera: select` (la primera opción con valor, p. ej. la primera hora libre del auditorio),
 `rellenar: formulario` (llena los campos `c[...]` que existan con el dato `campos`: un mismo tramo sirve a protocolos con
 apartados distintos), `cronograma: formulario` (actividades y bimestres del dato `actividades`),
-`garabato: lienzo` (dibuja una firma con el ratón en la firma autógrafa), `actor: [nombre, papel]` (rótulo fijo abajo a
-la izquierda con quien actúa, p. ej. `[Mary Ejemplo, Invitada]`; se conserva al navegar y se quita con un valor vacío) y
+`garabato: lienzo` (dibuja una firma con el ratón en la firma autógrafa), `actor: [nombre, papel]` (rótulo fijo arriba, en
+la barra superior, con quien actúa, p. ej. `[Mary Ejemplo, Invitada]`; se conserva al navegar y se quita con un valor vacío) y
 `preparar: [acción, …]`
 (`tools/tutoriales/preparar.php`; su respuesta JSON queda como datos, p. ej. `{tramite}` y `{fecha_examen}`).
 

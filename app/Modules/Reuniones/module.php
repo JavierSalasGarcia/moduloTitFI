@@ -30,6 +30,8 @@ return [
         'POST /reuniones' => [ReunionesController::class, 'crear'],
         'GET /reuniones/lote' => [ReunionesController::class, 'lote'],
         'POST /reuniones/lote/convocar' => [ReunionesController::class, 'convocarLote'],
+        'GET /reuniones/tabla' => [ReunionesController::class, 'tabla'],
+        'POST /reuniones/tabla' => [ReunionesController::class, 'crearTabla'],
         'POST /reuniones/{id}/categoria' => [ReunionesController::class, 'asignarCategoria'],
         'GET /reuniones/{id}' => [ReunionesController::class, 'detalle'],
         'GET /reuniones/{id}/calendario.ics' => [ReunionesController::class, 'descargarIcs', 'token'],

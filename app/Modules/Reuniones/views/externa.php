@@ -26,6 +26,8 @@
     <?php $horarios = $invitacion['horarios']; $accion = url('reuniones/invitacion/' . rawurlencode($token) . '/disponibilidad-multiple'); $totalInvitados = (int) $invitacion['participantes']; $conCsrf = true; include __DIR__ . '/_cuadricula_disponibilidad.php'; ?>
   <?php endif; ?>
 
+    <?php // Los invitados externos (sin cuenta) solo responden su disponibilidad: no ven ni escriben en el chat. ?>
+    <?php if (!empty($invitacion['usuario_id'])): ?>
   <h2 style="color: #334155; margin-top: 30px;">Chat de Coordinación</h2>
   <div style="max-height: 300px; overflow-y: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 20px;">
     <?php if (empty($invitacion['mensajes'])): ?>
@@ -50,4 +52,5 @@
       <button class="btn btn-primario" type="submit" style="align-self: flex-end; padding: 8px 16px;">Enviar mensaje</button>
     </form>
   <?php endif; ?>
+    <?php endif; ?>
 </div>

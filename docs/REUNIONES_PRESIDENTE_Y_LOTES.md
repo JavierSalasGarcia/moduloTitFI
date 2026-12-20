@@ -28,6 +28,32 @@ Todo se crea como **borrador** (`precargada` si quien crea es coordinador). `/re
 envía las convocatorias marcadas con `Services/ConvocatoriaService`: **cada persona recibe un solo correo** con todas sus reuniones y su enlace de
 respuesta; el presidente recibe el aviso de que preside, con enlace a la plataforma.
 
+## Convocar varias en tabla (`/reuniones/tabla`)
+
+Solo para coordinaciones de docencia y de posgrado (`Services/TablaReuniones::puede`: administración, rol coordinador, posgrado
+asignado en `/reuniones/coordinadores` o puesto vigente, no de asistente, en una Coordinación de Docencia, «Coordinadores de
+Docencia» o la Coordinación de Estudios Avanzados). A quien no puede, ni el botón ni la ruta le aparecen.
+
+- Periodo y horas comunes a todo el lote (misma cuadrícula: omitir fines de semana, «en todos los días», hasta 31 días y 120 horas).
+- Tabla: cada fila es una reunión (hasta 20): asunto, presidente (siempre con cuenta) y columnas de convocados (se agregan y quitan).
+  Cada celda busca por nombre o correo entre las cuentas activas; si la persona no tiene cuenta, un modal pide nombre y correo y
+  queda como **externo**. Si el correo capturado ya es de una cuenta, se usa la cuenta.
+- **Importar CSV**: una reunión por renglón (asunto, correo del presidente, correos de convocados); coma o punto y coma, UTF-8 o
+  Latin-1, encabezado opcional; hasta 512 KB. Se lee en el navegador y **no se sube ni se guarda**. Los correos sin cuenta quedan en
+  amarillo hasta que se corrigen o se captura el nombre del externo; con celdas amarillas no se puede crear. «Descargar plantilla
+  CSV» se genera en el navegador con correos ficticios.
+- Antes de crear: revisión (filas incompletas, personas repetidas en la fila, presidente entre los convocados) y resumen. El
+  servidor repite todas las validaciones. Se crean como borrador y `Despues` envía las convocatorias tras responder
+  (`ConvocatoriaService`: un correo por persona con todas sus reuniones; el presidente, el aviso de que preside).
+- Si el envío falla, las reuniones quedan como borrador en «Enviar convocatorias pendientes».
+
+## Invitados externos: solo disponibilidad
+
+El enlace con token (`/reuniones/invitacion/{token}`, 32 bytes aleatorios guardados como SHA-256, vence a los 30 días) le muestra
+al externo (participante sin cuenta) el asunto, la descripción, su cuadrícula de disponibilidad y, una vez confirmada, la fecha y el
+ICS. No ve ni escribe en el chat (`mensajesExternos` y `guardarMensajeExterno` lo rechazan) ni ve a los demás participantes. Las
+personas con cuenta que abren el mismo tipo de enlace desde su correo conservan el chat.
+
 ## Responder disponibilidad
 
 Cuadrícula única (`views/_cuadricula_disponibilidad.php`, la misma para cuentas y para enlaces externos): se marcan las franjas en las que **sí** se

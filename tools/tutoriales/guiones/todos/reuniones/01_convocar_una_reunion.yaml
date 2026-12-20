@@ -27,10 +27,12 @@ antes:
 pasos:
   - decir: >-
       Supongamos que Juan Ejemplo, con correo {convoca}, quiere reunirse con Mary Ejemplo.
-      Abre «Mi espacio» y elige «Reuniones».
+      En el menú, abre «Avisos y agenda», elige «Mi agenda» y luego la pestaña «Reuniones».
     hacer:
       - actor: [Juan Ejemplo, Convoca y preside]
-      - menu: ["Mi espacio", "Reuniones"]
+      - menu: ["Avisos y agenda", "Mi agenda"]
+      - texto: Reuniones
+      - cargar: ""
   - decir: >-
       Hay dos pestañas: «Mis reuniones», con las que convocaste o en las que participas, y «Responder disponibilidad»,
       con las invitaciones que te faltan contestar. Para convocar, presiona «Convocar reuniones».
@@ -74,8 +76,8 @@ pasos:
       Elige la fecha inicial y la final del periodo en el que podría ser. Con «Omitir sábados y domingos» marcado, solo
       aparecen días hábiles.
     hacer:
-      - escribir: ["[data-f='inicio']", "{fecha_inicio}"]
-      - escribir: ["[data-f='fin']", "{fecha_fin}"]
+      - escribir: ["[data-f='inicio']", "{fecha_inicio_tecla}"]
+      - escribir: ["[data-f='fin']", "{fecha_fin_tecla}"]
       - resaltar: "[data-f='finde']"
   - decir: >-
       En la cuadrícula marcas las horas que propones. Puedes hacer clic hora por hora, hacer clic en el día para marcarlo
@@ -129,7 +131,9 @@ pasos:
     hacer:
       - sesion: ["{convoca}", "{clave}"]
       - actor: [Juan Ejemplo, Convoca y preside]
-      - menu: ["Mi espacio", "Reuniones"]
+      - menu: ["Avisos y agenda", "Mi agenda"]
+      - texto: Reuniones
+      - cargar: ""
       - clic: "main a:has-text('{asunto}')"
       - cargar: ""
       - resaltar: "section:has-text('Tú decides el horario')"
@@ -146,11 +150,13 @@ pasos:
       - cargar: ""
   - decir: >-
       Al confirmar, Traza FI avisa por correo a todas las personas con la fecha y la hora, y la reunión aparece en el
-      calendario de cada una, en «Mi Calendario».
+      calendario de cada una, en «Mi agenda».
     hacer:
       - resaltar: "h4:has-text('Reunión Confirmada')"
-      - menu: ["Mi espacio", "Mi Calendario"]
-      - resaltar: "main :text('{asunto}')"
+      - menu: ["Avisos y agenda", "Mi agenda"]
+      - clic: "main button:has-text('Agenda')"
+      - esperar: 1
+      - resaltar: "main :text('{asunto}') >> visible=true"
   - decir: >-
       Para tenerla también en Teams, en la reunión presiona «Descargar calendario ICS» y abre el archivo: se agrega a tu
       calendario de Outlook, que es el mismo que muestra Teams.

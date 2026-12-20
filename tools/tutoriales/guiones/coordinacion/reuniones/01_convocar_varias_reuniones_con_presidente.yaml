@@ -62,8 +62,8 @@ pasos:
       periodo.
     hacer:
       - escribir: ["#rn-lista .rn-card >> nth=0 >> [data-f='asunto']", "{asunto1}"]
-      - escribir: ["#rn-lista .rn-card >> nth=0 >> [data-f='inicio']", "{fecha_inicio}"]
-      - escribir: ["#rn-lista .rn-card >> nth=0 >> [data-f='fin']", "{fecha_fin}"]
+      - escribir: ["#rn-lista .rn-card >> nth=0 >> [data-f='inicio']", "{fecha_inicio_tecla}"]
+      - escribir: ["#rn-lista .rn-card >> nth=0 >> [data-f='fin']", "{fecha_fin_tecla}"]
       - elegir: ["#rn-lista .rn-card >> nth=0 >> [data-f='h0']", "10:00"]
       - elegir: ["#rn-lista .rn-card >> nth=0 >> [data-f='h1']", "13:00"]
       - clic: "#rn-lista .rn-card >> nth=0 >> [data-aplicar]"
@@ -135,7 +135,7 @@ pasos:
       - clic: "button:has-text('Confirmar este horario')"
       - cargar: ""
   - decir: >-
-      Todas las personas reciben un correo con la fecha y la hora, la reunión aparece en su «Mi Calendario», y con
+      Todas las personas reciben un correo con la fecha y la hora, la reunión aparece en su «Mi agenda», y con
       «Descargar calendario ICS» la agregan a Outlook y Teams.
     hacer:
       - resaltar: "h4:has-text('Reunión Confirmada')"

@@ -262,7 +262,7 @@ final class ReunionRepository
         return Database::una(
             'SELECT r.id, r.asunto, r.descripcion, r.estado, r.rango_inicio, r.rango_fin,
                     r.organizador_id, u.email AS organizador_correo,
-                    p.id AS participante_id, p.correo, p.nombre,
+                    p.id AS participante_id, p.usuario_id, p.correo, p.nombre,
                     (SELECT COUNT(*) FROM reuniones_participantes WHERE reunion_id = r.id) AS participantes
                FROM reuniones_participantes p JOIN reuniones r ON r.id = p.reunion_id
                JOIN usuarios u ON u.id = r.organizador_id
@@ -364,6 +364,6 @@ final class ReunionRepository
         Database::ejecutar('UPDATE reuniones_participantes SET respondio_en = NOW() WHERE id = ?', [(int) $base['participante_id']]);
         return true;
     }
-    public function mensajesExternos(string $token): array { $base = $this->invitacionExterna($token); return $base ? $this->mensajes((int) $base['id']) : []; }
-    public function guardarMensajeExterno(string $token, string $contenido, string $tipo = 'normal'): bool { $base = $this->invitacionExterna($token); if (!$base || trim($contenido) === '' || !in_array($tipo, ['normal', 'urgente'], true) || in_array($base['estado'], ['finalizada', 'cancelada'], true)) return false; $this->guardarMensaje((int) $base['id'], (int) $base['participante_id'], trim($contenido), $tipo); return true; }
+    public function mensajesExternos(string $token): array { $base = $this->invitacionExterna($token); return $base && !empty($base['usuario_id']) ? $this->mensajes((int) $base['id']) : []; }
+    public function guardarMensajeExterno(string $token, string $contenido, string $tipo = 'normal'): bool { $base = $this->invitacionExterna($token); if (!$base || empty($base['usuario_id']) || trim($contenido) === '' || !in_array($tipo, ['normal', 'urgente'], true) || in_array($base['estado'], ['finalizada', 'cancelada'], true)) return false; $this->guardarMensaje((int) $base['id'], (int) $base['participante_id'], trim($contenido), $tipo); return true; }
 }
