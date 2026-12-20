@@ -145,7 +145,7 @@ class VozChatterbox:
                 p.stdin.write(json.dumps({'texto': para_voz(texto), 'salida': tmp, 'semilla': semilla}) + '\n')
                 p.stdin.flush()
                 if 'duracion' not in self._respuesta():
-                    raise RuntimeError('Chatterbox no generó: ' + texto)
+                    raise RuntimeError('La voz no generó: ' + texto)
                 v = self._verificador()
                 if not v:
                     mejor = (1.0, tmp)
@@ -170,10 +170,34 @@ class VozChatterbox:
             return ruta, w.getnframes() / w.getframerate()
 
 
+class VozQwen(VozChatterbox):
+    """Voz clonada con Qwen3-TTS (voz_qwen.py, entorno qwen_env). Elegida por el Subdirector Académico el 2026-12-20:
+    es la única que le suena a español de México; Chatterbox y las demás le sonaron con acento extranjero."""
+
+    def __init__(self):
+        super().__init__()
+        self.py = os.environ.get('TUTORIALES_QWEN_PY', os.path.join(VOCES, 'qwen_env', 'Scripts', 'python.exe'))
+        self.env.setdefault('TUTORIALES_QWEN_REFERENCIA', os.path.join(VOCES, 'referencia_qwen.wav'))
+        self.env.setdefault('TUTORIALES_QWEN_TEXTO', os.path.join(VOCES, 'referencia_qwen.txt'))
+        self.env.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1')
+        self.id = 'qwen06|' + os.path.basename(self.env['TUTORIALES_QWEN_REFERENCIA'])
+
+    def _proceso(self):
+        if self.proc is None:
+            self.proc = subprocess.Popen([self.py, os.path.join(AQUI, 'voz_qwen.py')], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                         stderr=subprocess.DEVNULL, text=True, encoding='utf-8', env=self.env)
+            if 'listo' not in self._respuesta():
+                raise RuntimeError('No arrancó la voz Qwen (' + self.py + ').')
+        return self.proc
+
+
 def nueva_voz():
-    """Voz de los tutoriales: Chatterbox es-mx-latam a 16 bits con la voz clonada (elegida por el usuario).
-    TUTORIALES_MOTOR_VOZ=piper solo para pruebas rápidas que no se publican."""
-    return Voz() if os.environ.get('TUTORIALES_MOTOR_VOZ', '').lower() == 'piper' else VozChatterbox()
+    """Voz de los tutoriales: Qwen3-TTS con la voz clonada del Subdirector Académico (decisión del 2026-12-20).
+    TUTORIALES_MOTOR_VOZ=chatterbox usa la voz anterior; =piper solo para pruebas rápidas que no se publican."""
+    motor_voz = os.environ.get('TUTORIALES_MOTOR_VOZ', '').lower()
+    if motor_voz == 'piper':
+        return Voz()
+    return VozChatterbox() if motor_voz == 'chatterbox' else VozQwen()
 
 
 # ------------------------------------------------------------------------------------------------ preparar

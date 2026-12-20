@@ -27,7 +27,17 @@ Para grabar en otras fechas, `app/config.local.php` (no se versiona ni se sube) 
 
 ## Voz clonada (Chatterbox, español de México)
 
-**Voz de todos los tutoriales** (decisión del 2026-12-13): voz clonada con Chatterbox a 16 bits; es la voz por
+**Voz de todos los tutoriales desde el 2026-12-20: Qwen3-TTS** (`Qwen/Qwen3-TTS-12Hz-0.6B-Base`, licencia Apache 2.0).
+El Subdirector Académico comparó voces y solo esta le suena a español de México; Chatterbox y las demás, con acento
+extranjero. Corre en `tools/tutoriales/voz_qwen.py` con su entorno `../trazafi-tutoriales-voces/qwen_env/` (Python 3.13,
+`torch==2.6.0 torchaudio==2.6.0` del índice cu124 y `qwen-tts`); usa 2.6 GB de GPU en bfloat16 y tarda unos 20 s por
+frase. Clona con `referencia_qwen.wav` (0.3 a 12.6 s de `referencia_voz_nueva.wav`, terminado en silencio) y su
+transcripción exacta `referencia_qwen.txt`: si el texto no coincide con el audio, se come el principio de las frases.
+La verificación con Whisper, los reintentos con otras semillas, la caché por frase (llave `qwen06|referencia_qwen.wav`)
+y la limpieza de pausas son los mismos. `TUTORIALES_MOTOR_VOZ=chatterbox` vuelve a la voz anterior. Rutas:
+`TUTORIALES_QWEN_PY`, `TUTORIALES_QWEN_MODELO`, `TUTORIALES_QWEN_REFERENCIA`, `TUTORIALES_QWEN_TEXTO`.
+
+**Voz anterior (opción secundaria)** (decisión del 2026-12-13): voz clonada con Chatterbox a 16 bits; es la voz por
 omisión. No se usa Piper, ni para pruebas (la clase sigue en `motor.py` solo como respaldo técnico). Usa el ajuste
 `ResembleAI/Chatterbox-Multilingual-es-mx-latam` (licencia MIT, es-419 / es-MX) y corre en un proceso aparte
 (`tools/tutoriales/voz_chatterbox.py`) con su propio entorno, todo fuera del repositorio en `../trazafi-tutoriales-voces/`:
