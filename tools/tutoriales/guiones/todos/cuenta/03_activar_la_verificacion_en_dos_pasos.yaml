@@ -4,7 +4,7 @@ subtitulo: Protege tu cuenta con una aplicación autenticadora en tu celular.
 descripcion: >
   Cómo vincular Microsoft Authenticator o Google Authenticator a tu cuenta de Traza FI para que, además de tu
   contraseña, se pida un código de tu celular al entrar.
-intro: En este video aprenderás a proteger tu cuenta con la verificación en dos pasos, usando una aplicación autenticadora en tu celular.
+pregunta: ¿Cómo proteger tu cuenta con la verificación en dos pasos, usando una aplicación autenticadora en tu celular?
 datos:
   correo: sofia.ejemplo@uaemex.mx
   clave: Tutorial-2026!

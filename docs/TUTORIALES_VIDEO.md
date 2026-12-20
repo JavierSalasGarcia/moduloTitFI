@@ -77,8 +77,12 @@ todos los tramos de un video muestran el mismo folio.
 
 Campos del guion:
 
-- `titulo`, `subtitulo`, `descripcion`, `modulo_titulo`, `cursos` (lista, para las listas de reproducción), `intro` y
-  `cierre` (opcionales).
+- `titulo`, `subtitulo`, `descripcion`, `modulo_titulo`, `cursos` (lista, para las listas de reproducción) y `cierre`
+  (opcional).
+- `pregunta`: la primera frase del video es la pregunta que resuelve, sin «En este video…»: «¿Cómo registrar una
+  reunión?» (decisión del Subdirector Académico, 2026-12-20). Si el título empieza con un verbo en infinitivo, el motor la
+  arma sola («Registrar una reunión» → «¿Cómo registrar una reunión?»); si no («Tu agenda», «Examen previo: …»), el guion
+  debe traer `pregunta:` o `generar.py` se detiene. Ya no se usa `intro`.
 - `datos`: valores que los pasos usan como `{correo}`.
 - `antes`: acciones sin grabar (preparar la base, iniciar sesión, abrir la página).
 - `pasos`: cada uno con `decir` (narración; también es el subtítulo) y `hacer` (acciones). El paso dura lo que su voz, más
@@ -145,7 +149,8 @@ Así se hicieron todos los videos; seguirlo al pie de la letra mantiene el forma
 
 ```yaml
 modulo_titulo: Primeros pasos                 # nombre de la serie en la portada
-titulo: Revisar tus notificaciones            # verbo en infinitivo o «Tu …»; sale en portada y en YouTube
+titulo: Revisar tus notificaciones            # verbo en infinitivo; sale en portada y en YouTube
+# pregunta: ¿Cómo revisar tus notificaciones?  # primera frase; se deduce del título si empieza con verbo
 subtitulo: Lo que tienes por hacer y los mensajes que te llegaron.
 descripcion: Dónde ver tus pendientes y tu bandeja de notificaciones en Traza FI.   # una frase, para YouTube
 cursos: [Introducción a Traza FI]             # una o más rutas de capacitación o listas de reproducción

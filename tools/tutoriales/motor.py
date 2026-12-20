@@ -429,6 +429,21 @@ def _subtitulos(texto):
     return partes + ([actual] if actual else [])
 
 
+# Terminaciones de infinitivo, con o sin pronombre: registrar, revisarla, inscribirte, consultarlos…
+_INFINITIVO = re.compile(r'^[a-záéíóúñ]+(ar|er|ir|ír)(te|se|me|lo|la|los|las|le|les|nos)?$')
+
+
+def pregunta_inicial(guion):
+    """El video empieza con la pregunta que resuelve: «¿Cómo registrar una reunión?», sin «En este video…».
+    Se toma `pregunta` del guion; si no la trae y el título empieza con un verbo en infinitivo, se arma con él."""
+    if guion.get('pregunta'):
+        return guion['pregunta'].strip()
+    titulo = guion['titulo'].strip()
+    if _INFINITIVO.match(titulo.split()[0].lower()):
+        return '¿Cómo ' + titulo[0].lower() + titulo[1:].rstrip('.') + '?'
+    raise ValueError('El guion %s necesita «pregunta:» (su título no empieza con un verbo): p. ej. «¿Cómo consultar tu agenda?»' % guion.get('id', titulo))
+
+
 def montar(nombre, cuadros, frases, duracion, portada, cierre, t_portada, t_cierre):
     """Une portada + pantalla + cierre (video) con la voz colocada en su tiempo; escribe el .srt."""
     lista = os.path.join(TRABAJO, os.path.basename(nombre) + '_cuadros.txt')
@@ -742,7 +757,7 @@ def generar(ruta_guion, solo_voz=False):
     for parte in partes:
         parte['audios'] = [voz.frase(_con_datos(p['decir'], parte['datos'])) if p.get('decir') else (None, 0.0) for p in parte['pasos']]
         parte['a_titulo'] = voz.frase(parte['titulo_tramo'] + '.') if compuesto else None
-    intro = guion.get('intro') or ('En este video aprenderás a ' + guion['titulo'][0].lower() + guion['titulo'][1:] + '.')
+    intro = pregunta_inicial(guion)
     a_intro = voz.frase(intro)
     a_cierre = voz.frase(a_cierre_texto(guion))
     if solo_voz:
