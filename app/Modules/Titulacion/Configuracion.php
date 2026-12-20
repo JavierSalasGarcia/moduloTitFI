@@ -67,7 +67,6 @@ final class Configuracion
         $d['activo'] = (bool) self::resolver($modalidad, $c, 'activo', true);
         $d['fisico'] = (bool) self::resolver($modalidad, $c, 'fisico', $d['fisico'] ?? false);
         $d['cotejo'] = (bool) self::resolver($modalidad, $c, 'cotejo', $d['cotejo'] ?? false);
-        $d['firma_cotejo'] = (string) self::resolver($modalidad, $c, 'firma_cotejo', $d['firma_cotejo'] ?? 'sello');
         $d['nombre'] = (string) (self::resolver($modalidad, $c, 'nombre', null) ?: $d['nombre']);
         $nota = self::resolver($modalidad, $c, 'nota', null);
         $d['nota'] = $nota !== null && $nota !== '' ? (string) $nota : (string) ($d['nota'] ?? '');
@@ -145,7 +144,7 @@ final class Configuracion
      */
     public static function guardarDocumento(string $modalidad, string $clave, array $nuevo, array $base, int $usuarioId): void
     {
-        $columnas = ['activo', 'fisico', 'cotejo', 'firma_cotejo', 'nombre', 'nota'];
+        $columnas = ['activo', 'fisico', 'cotejo', 'nombre', 'nota'];
         $valores = [];
         foreach ($columnas as $c) {
             $her = self::heredado($modalidad, $clave, $c, $base[$c] ?? null);
@@ -154,19 +153,19 @@ final class Configuracion
                 $valores[$c] = ($v === '' || $v === (string) ($base[$c] ?? '')) ? null : $v;
                 continue;
             }
-            $v = $c === 'firma_cotejo' ? (string) $nuevo[$c] : (int) (bool) $nuevo[$c];
-            $hv = $c === 'firma_cotejo' ? (string) $her : (int) (bool) $her;
+            $v = (int) (bool) $nuevo[$c];
+            $hv = (int) (bool) $her;
             $valores[$c] = $v === $hv ? null : $v;
         }
         if (array_filter($valores, static fn($v): bool => $v !== null) === []) {
             Database::ejecutar('DELETE FROM tit_docs_cfg WHERE modalidad = ? AND clave = ?', [$modalidad, $clave]);
         } else {
             Database::ejecutar(
-                'INSERT INTO tit_docs_cfg (modalidad, clave, activo, fisico, cotejo, firma_cotejo, nombre, nota, actualizado_por)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                'INSERT INTO tit_docs_cfg (modalidad, clave, activo, fisico, cotejo, nombre, nota, actualizado_por)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                  ON DUPLICATE KEY UPDATE activo = VALUES(activo), fisico = VALUES(fisico), cotejo = VALUES(cotejo),
-                    firma_cotejo = VALUES(firma_cotejo), nombre = VALUES(nombre), nota = VALUES(nota), actualizado_por = VALUES(actualizado_por)',
-                [$modalidad, $clave, $valores['activo'], $valores['fisico'], $valores['cotejo'], $valores['firma_cotejo'], $valores['nombre'], $valores['nota'], $usuarioId]
+                    nombre = VALUES(nombre), nota = VALUES(nota), actualizado_por = VALUES(actualizado_por)',
+                [$modalidad, $clave, $valores['activo'], $valores['fisico'], $valores['cotejo'], $valores['nombre'], $valores['nota'], $usuarioId]
             );
         }
         self::reiniciar();

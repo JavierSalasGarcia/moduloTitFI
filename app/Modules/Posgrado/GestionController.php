@@ -336,11 +336,16 @@ final class GestionController extends PosgradoBase
         if ($d['estado'] === 'borrador') {
             $this->noEncontrado();
         }
-        if (!in_array($decision, ['validado', 'devuelto', 'cotejado'], true)) {
+        if (!in_array($decision, ['validado', 'devuelto', 'cotejado', 'quitar_cotejo'], true)) {
             flash('error', 'Elige validar, cotejar o devolver el documento.');
             redirigir($volver);
         }
-        if ($decision !== 'devuelto' && $d['clave'] === 'acta_nacimiento' && $this->post('qr') !== '1') {
+        if (in_array($decision, ['cotejado', 'quitar_cotejo'], true)
+            && (empty(Catalogo::requisitos()[$d['clave']]['cotejo']) || !in_array($d['estado'], ['subido', 'validado'], true))) {
+            flash('error', 'Ese documento no se puede cotejar: no lleva cotejo o se devolvió y falta que suban el corregido.');
+            redirigir($volver);
+        }
+        if ($decision === 'validado' && $d['clave'] === 'acta_nacimiento' && $this->post('qr') !== '1') {
             flash('error', 'Confirma que el acta de nacimiento tiene código QR; si no lo tiene, devuélvela.');
             redirigir($volver);
         }
@@ -367,10 +372,18 @@ final class GestionController extends PosgradoBase
             flash('exito', 'Cotejo del documento registrado.');
             redirigir($volver);
         }
+        if ($decision === 'quitar_cotejo') {
+            PosgradoRepository::quitarCotejo((int) $d['id']);
+            PosgradoRepository::evento((int) $t['id'], Auth::id(), 'cotejo', 'Cotejo retirado: ' . $nombre);
+            Audit::record('posgrado::cotejar', 'correcto', 'Documento ' . (int) $d['id'] . ' retirado');
+            $this->sincronizar((int) $t['id']);
+            flash('exito', 'Cotejo retirado.');
+            redirigir($volver);
+        }
         PosgradoRepository::revisarDocumento((int) $d['id'], $decision, $comentario !== '' ? mb_substr($comentario, 0, 900) : null, Auth::id());
         PosgradoRepository::asignarResponsable((int) $t['id'], Auth::id());
         PosgradoRepository::evento((int) $t['id'], Auth::id(), $decision === 'validado' ? 'validacion' : 'observacion',
-            ($decision === 'validado' ? 'Documento validado: ' : 'Documento devuelto con observaciones: ') . $nombre . ($comentario !== '' ? ' — ' . $comentario : ''));
+            ($decision === 'validado' ? 'Formato correcto y legible: ' : 'Documento devuelto con observaciones: ') . $nombre . ($comentario !== '' ? ' — ' . $comentario : ''));
         Audit::record('posgrado::revisar', 'correcto', 'Documento ' . (int) $d['id'] . ' ' . $decision);
         $t = $this->sincronizar((int) $t['id']);
         Aviso::egresado($t, $decision === 'validado' ? 'Documento validado: ' . $nombre : 'Corrige tu documento: ' . $nombre,
@@ -430,10 +443,10 @@ final class GestionController extends PosgradoBase
         if (!$ev['requisitosCompletos']) {
             $faltan = array_map(static fn(string $c): string => $ev['requisitos'][$c]['nombre'], array_merge($ev['porSubir'], $ev['porEnviar'], $ev['devueltos'], $ev['fisicosPend'], $ev['sinGenerar']));
             $porValidar = $ev['enRevision'] > 0 ? ' Hay ' . $ev['enRevision'] . ' documento(s) por validar.' : '';
-            if ($ev['porSello']) {
-                $porValidar .= ' Falta la copia cotejada con sello de: ' . implode('; ', array_map(static fn(string $c): string => $ev['requisitos'][$c]['nombre'], $ev['porSello'])) . '.';
+            if ($ev['porCotejar']) {
+                $porValidar .= ' Falta cotejar con el original: ' . implode('; ', array_map(static fn(string $c): string => $ev['requisitos'][$c]['nombre'], $ev['porCotejar'])) . '.';
             }
-            flash('error', 'Aún no se puede cotejar.' . ($ev['faltanDatos'] ? ' Faltan datos del interesado.' : '') . $porValidar . ($faltan ? ' Pendiente: ' . implode('; ', array_slice($faltan, 0, 5)) . (count($faltan) > 5 ? '…' : '') . '.' : ''));
+            flash('error', 'Aún no se puede emitir el oficio de cotejo.' . ($ev['faltanDatos'] ? ' Faltan datos del interesado.' : '') . $porValidar . ($faltan ? ' Pendiente: ' . implode('; ', array_slice($faltan, 0, 5)) . (count($faltan) > 5 ? '…' : '') . '.' : ''));
             redirigir($volver);
         }
         // Apoyo a Grado confirma contra el certificado la fecha de la que dependen los plazos del Art. 53.
@@ -465,7 +478,6 @@ final class GestionController extends PosgradoBase
             redirigir($volver);
         }
         PosgradoRepository::guardarHito((int) $t['id'], 'cotejo', ['fecha' => $fecha, 'hora' => $hora], Auth::id());
-        PosgradoRepository::cotejarValidados((int) $t['id'], Auth::id());
         PosgradoRepository::asignarResponsable((int) $t['id'], Auth::id());
         PosgradoRepository::evento((int) $t['id'], Auth::id(), 'cotejo', 'Cotejo de originales registrado.');
         Audit::record('posgrado::cotejo', 'correcto', 'Trámite ' . (int) $t['id']);

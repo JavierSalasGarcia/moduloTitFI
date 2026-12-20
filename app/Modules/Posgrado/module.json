@@ -94,16 +94,6 @@
       "orden": 26,
       "condicion": "App\\Modules\\Posgrado\\PosgradoAccess::menuComites",
       "descripcion": "La Coordinación registra a cada egresado con su comité de tesis (asesor, coasesor y tutor) y sube el protocolo registrado ante la Secretaría de Ciencias."
-    },
-    {
-      "seccion": "TITULACIÓN",
-      "titulo": "Posgrado: copias cotejadas",
-      "ruta": "posgrado/copias",
-      "grupo": "Gestión del departamento",
-      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
-      "orden": 25,
-      "condicion": "App\\Modules\\Posgrado\\PosgradoAccess::menuCopias",
-      "descripcion": "Sube las copias con sello y firma de cotejo de certificados y cédulas de egresados de posgrado."
     }
   ],
   "rutas": {
@@ -187,9 +177,6 @@
     ],
     "POST /posgrado/tramite/{id}/enviar": ["App\\Modules\\Posgrado\\TramiteController", "enviar"],
     "GET /posgrado/personas": ["App\\Modules\\Posgrado\\TramiteController", "personas"],
-    "GET /posgrado/copias": ["App\\Modules\\Posgrado\\CopiasController", "index"],
-    "POST /posgrado/copias/{id}/{clave}": ["App\\Modules\\Posgrado\\CopiasController", "subir"],
-    "GET /posgrado/copias/documento/{id}": ["App\\Modules\\Posgrado\\CopiasController", "documento"],
     "POST /posgrado/tramite/{id}/documento/{clave}": [
       "App\\Modules\\Posgrado\\TramiteController",
       "subir"

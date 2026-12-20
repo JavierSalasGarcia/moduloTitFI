@@ -19,7 +19,7 @@ $csrfDoc = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . 
 <li class="pos-doc" id="<?= e($prefijo . $fila['clave']) ?>">
   <span class="pos-icono <?= e($clase) ?>" aria-hidden="true"><?= $ico !== '' ? icono($ico, 18) : '' ?></span>
   <div>
-    <h4><?= e($fila['nombre']) ?> <span class="pos-estado <?= e($clase) ?>"><?= e($texto) ?></span></h4>
+    <h4><?= e($fila['nombre']) ?> <span class="pos-estado <?= e($clase) ?>"><?= e($texto) ?></span><?php if (!empty($fila['cotejo'])): ?> <span class="pos-estado <?= !empty($doc['cotejado_en']) ? 'pos-e-ok' : 'pos-e-pend' ?>"><?= !empty($doc['cotejado_en']) ? 'Original cotejado' : 'Falta cotejar el original' ?></span><?php endif; ?></h4>
     <p class="pos-ayuda"><?= e($fila['ayuda']) ?></p>
     <?php if ($fila['clave'] === 'donacion_libro'): ?><p class="pos-ayuda"><a href="<?= url('titulacion/libros') ?>">Ver los libros que puedes donar</a></p><?php endif; ?>
     <?php if (!empty($fila['nota'])): ?><p class="pos-legal"><?= e($fila['nota']) ?></p><?php endif; ?>
@@ -67,14 +67,6 @@ $csrfDoc = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . 
     <?php endif; ?>
     <?php if ($doc && !empty($doc['ruta'])): ?>
       <a class="btn btn-mini" href="<?= url('posgrado/documento/' . (int) $doc['id']) ?>" target="_blank" rel="noopener">Ver lo que subí</a>
-    <?php endif; ?>
-    <?php if (!empty($fila['sello'])): ?>
-      <?php if (!empty($fila['copia']['ruta'])): ?>
-        <a class="btn btn-mini" href="<?= url('posgrado/documento/' . (int) $fila['copia']['id']) ?>" target="_blank" rel="noopener">Ver copia cotejada con sello</a>
-        <span class="texto-secundario">La agregó Apoyo a Grado; solo la consultas.</span>
-      <?php else: ?>
-        <span class="texto-secundario">Copia cotejada con sello: la agrega Apoyo a Grado el día de tu examen previo, cuando lleves el original y una copia.</span>
-      <?php endif; ?>
     <?php endif; ?>
     <?php if ($tipo === 'pdf' && $puedeSubir && $fila['estado'] !== 'validado'): $plegar = in_array($fila['estado'], ['subido', 'borrador'], true); ?>
       <?php if ($plegar): ?><details class="pos-reemplazar"><summary>Reemplazar el PDF</summary><?php endif; ?>

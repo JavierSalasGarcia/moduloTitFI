@@ -53,8 +53,9 @@ $porEnviar = count($lista['enviar']);
       </ul>
     </details>
   <?php endforeach; ?>
-  <?php if (!empty($ev['porSello'])): ?>
-    <p class="pos-legal" style="margin:10px 0 0">El día de tu examen previo lleva el original y una copia de: <?= e(implode('; ', array_map(static fn(string $c): string => $ev['requisitos'][$c]['nombre'], $ev['porSello']))) ?>. Apoyo a Grado coteja, sella y agrega la copia cotejada a tu trámite; tú solo la consultas.</p>
+  <?php if (!empty($ev['porCotejar'])): ?>
+    <div class="pos-nota" id="cotejo-originales" style="margin-top:10px"><strong>Originales por cotejar (<?= count($ev['porCotejar']) ?>):</strong> <?= e(implode('; ', array_map(static fn(string $c): string => $ev['requisitos'][$c]['nombre'], $ev['porCotejar']))) ?>.
+      <br><?= e(\App\Modules\Posgrado\Catalogo::AVISO_COTEJO) ?></div>
   <?php endif; ?>
   <?php if ($captura && $porEnviar): ?>
     <form method="post" action="<?= url($base . '/enviar') ?>" style="margin-top:10px"><?= $csrf ?>

@@ -310,7 +310,7 @@ $puedeRecordar = $puedeRecordar ?? false;
           <strong><?= (int) $ev['listos'] ?> de <?= (int) $ev['total'] ?> listos</strong>
           <div class="pos-barra" role="progressbar" aria-label="Requisitos listos" aria-valuemin="0" aria-valuemax="<?= (int) $ev['total'] ?>" aria-valuenow="<?= (int) $ev['listos'] ?>"><i style="width:<?= $ev['total'] > 0 ? round(100 * $ev['listos'] / $ev['total']) : 0 ?>%"></i></div>
         </div>
-        <p class="texto-secundario" style="margin:0 0 8px">Sube cada documento escaneado en PDF. El día de tu examen previo llevas tus originales a Apoyo a Grado y, de certificados y cédulas, además una copia: la cotejan y sellan ahí mismo, sin que vuelvas otro día. El voto aprobatorio y tu formato de datos se firman en línea.</p>
+        <p class="texto-secundario" style="margin:0 0 8px">Sube cada documento escaneado en PDF. <?= $cotejado ? '' : e(Catalogo::AVISO_COTEJO) ?> El voto aprobatorio y tu formato de datos se firman en línea.</p>
         <?php
         $porGrupo = [];
         foreach ($ev['requisitos'] as $r) {
@@ -347,7 +347,7 @@ $puedeRecordar = $puedeRecordar ?? false;
         <p class="pos-nota">Tu examen definitivo anterior quedó aplazado. Propón una nueva fecha y envíala a firma: tu director y tu sínodo firmarán otra vez en línea.</p>
       <?php endif; ?>
         <?php if (!$ev['hecho'][1]): ?>
-          <p class="pos-nota">Puedes ir capturando tu sínodo y guardarlo como borrador. Se envía a firma cuando Apoyo a Grado coteje tus originales y la Coordinación firme el oficio de cotejo.</p>
+          <p class="pos-nota">Puedes ir capturando tu sínodo y guardarlo como borrador. Se envía a firma cuando todos tus documentos estén validados y cotejados con el original y la Coordinación firme el oficio de cotejo.</p>
         <?php endif; ?>
         <?php if ($ev['hecho'][2]): ?>
           <div class="pos-ok"><strong>Examen definitivo programado:</strong> <?= e(Flujo::fechaLarga((string) ($prog['fecha'] ?? ''))) ?> a las <?= e((string) ($prog['hora'] ?? '')) ?> horas, <?= ($prog['modalidad'] ?? '') === 'virtual' ? 'modalidad virtual' : 'modalidad presencial' ?>, en <?= e((string) ($prog['lugar'] ?? '')) ?>.</div>

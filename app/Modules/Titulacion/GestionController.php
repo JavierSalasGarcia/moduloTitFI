@@ -115,7 +115,7 @@ final class GestionController extends TitulacionBase
             (int) $t['id'],
             Auth::id(),
             $estado === 'aprobado' ? 'validacion' : 'observacion',
-            ($estado === 'aprobado' ? 'Documento validado: ' : 'Documento con observaciones: ') . $nombre . ($comentario !== '' ? ' — ' . $comentario : '')
+            ($estado === 'aprobado' ? 'Formato correcto y legible: ' : 'Documento con observaciones: ') . $nombre . ($comentario !== '' ? ' — ' . $comentario : '')
         );
         if ($estado === 'aprobado' && $d['clave'] === 'solicitud_prorroga') {
             try {
@@ -160,12 +160,13 @@ final class GestionController extends TitulacionBase
         }
     }
 
+    /** Segunda validación: el personal comparó el PDF con el original. No depende de la de formato y no estampa nada en el PDF. */
     public function cotejo(string $id, string $docId): void
     {
         $t = $this->tramite($id, true);
         $this->noEnPausa($t);
         $d = ctype_digit($docId) ? TitulacionRepository::documento((int) $docId) : null;
-        if ($d === null || (int) $d['tramite_id'] !== (int) $t['id'] || $d['origen'] !== 'alumno' || $d['estado'] !== 'aprobado' || empty($d['ruta'])) {
+        if ($d === null || (int) $d['tramite_id'] !== (int) $t['id'] || $d['origen'] !== 'alumno' || !in_array($d['estado'], ['en_revision', 'aprobado'], true) || empty($d['ruta'])) {
             $this->noEncontrado();
         }
         $volver = 'titulacion/gestion/' . $t['id'] . '#doc-' . $d['id'];
@@ -176,32 +177,32 @@ final class GestionController extends TitulacionBase
             redirigir($volver);
         }
         if ($this->post('accion') === 'quitar') {
+            if (isset(TitulacionRepository::hitos((int) $t['id'])['fecha'])) {
+                flash('error', 'El examen o la toma de protesta ya tiene fecha: reabre primero esa etapa.');
+                redirigir($volver);
+            }
             TitulacionRepository::quitarCotejo((int) $d['id']);
             TitulacionRepository::evento((int) $t['id'], Auth::id(), 'cotejo', 'Cotejo retirado: ' . $def['nombre']);
             $this->sincronizar((int) $t['id']);
             flash('exito', 'Cotejo retirado.');
             redirigir($volver);
         }
-        $tipo = ($def['firma_cotejo'] ?? 'sello') === 'pades' ? 'pades' : 'sello';
-        try {
-            if ($tipo === 'pades') {
-                [$hash, $ruta] = Services\Cotejo::pades($t, $d, Auth::id(), $this->post('codigo_2fa'));
-            } else {
-                [$hash, $ruta] = Services\Cotejo::sello($t, $d, Auth::usuario());
-            }
-        } catch (Throwable $e) {
-            if (!$e instanceof \RuntimeException) {
-                error_log('Titulación: error de cotejo: ' . $e->getMessage());
-            }
-            flash('error', $e instanceof \RuntimeException ? $e->getMessage() : 'No se pudo registrar el cotejo.');
+        if (!empty($d['cotejo_en'])) {
+            flash('error', 'Ese documento ya está cotejado.');
             redirigir($volver);
         }
-        TitulacionRepository::registrarCotejo((int) $d['id'], $tipo, Auth::id(), $hash, $ruta);
+        try {
+            $hash = Services\Cotejo::huella($d);
+        } catch (\RuntimeException $e) {
+            flash('error', $e->getMessage());
+            redirigir($volver);
+        }
+        TitulacionRepository::registrarCotejo((int) $d['id'], Auth::id(), $hash);
         \App\Core\FirmaAusencia::registrar('titulacion_cotejo', (int) $d['id'], Auth::id(), $hash);
-        TitulacionRepository::evento((int) $t['id'], Auth::id(), 'cotejo', 'Original cotejado: ' . $def['nombre'] . ' (' . ($tipo === 'pades' ? 'firma PAdES' : 'sello de cotejo') . ')');
-        Audit::record('titulacion::cotejo', 'correcto', 'Documento ' . (int) $d['id'] . ' ' . $tipo);
+        TitulacionRepository::evento((int) $t['id'], Auth::id(), 'cotejo', 'Cotejado con el original: ' . $def['nombre']);
+        Audit::record('titulacion::cotejo', 'correcto', 'Documento ' . (int) $d['id']);
         $this->sincronizar((int) $t['id']);
-        flash('exito', 'Cotejo registrado con tu ' . ($tipo === 'pades' ? 'firma electrónica PAdES.' : 'sello de cotejo.'));
+        flash('exito', 'Cotejo con el original registrado.');
         redirigir($volver);
     }
 
@@ -240,6 +241,10 @@ final class GestionController extends TitulacionBase
         }
         if (!$etapa['propia_ok'] || !$etapa['docs_ok']) {
             flash('error', 'Antes de completar esta etapa, el pasante debe terminar su captura y todos sus documentos deben estar validados.');
+            redirigir($volver);
+        }
+        if ($etapa['sin_cotejo']) {
+            flash('error', Flujo::textoSinCotejo($etapa));
             redirigir($volver);
         }
         $entrada = $_POST['h'] ?? [];

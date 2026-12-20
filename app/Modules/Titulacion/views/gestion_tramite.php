@@ -67,27 +67,20 @@ include __DIR__ . '/_aviso_coasesoria.php'; ?>
     if ($verDocs): foreach ($verDocs as $dc => $info): $d = $info['def']; $fila = $info['fila']; $est = $info['estado']; if ($est === 'borrador') { $est = 'pendiente'; $fila = null; } [$cl, $et] = $chips[$est] ?? ['pend', $est]; ?>
       <div class="tit-doc" id="doc-<?= $fila ? (int) $fila['id'] : e($dc) ?>">
         <div>
-          <h4><?= e($d['nombre']) ?><?= !empty($d['fisico']) || !empty($d['cotejo']) ? ' *' : '' ?> <span class="tit-chip <?= $cl ?>"><?= e($et) ?></span><?= !empty($d['cotejo']) ? ' <span class="tit-chip na">Cotejo de original</span>' : '' ?></h4>
+          <h4><?= e($d['nombre']) ?><?= !empty($d['fisico']) ? ' *' : '' ?> <span class="tit-chip <?= $cl ?>"><?= e($et) ?></span><?php if (!empty($d['cotejo']) && $est !== 'no_aplica'): ?> <span class="tit-chip <?= !empty($fila['cotejo_en']) ? 'ok' : 'pend' ?>"><?= !empty($fila['cotejo_en']) ? 'Original cotejado' : 'Original sin cotejar' ?></span><?php endif; ?></h4>
           <?php if ($d['nota']): ?><p class="nota"><?= e($d['nota']) ?></p><?php endif; ?>
           <?php if ($fila && $fila['ruta']): ?>
             <p class="nota"><a href="<?= url(\App\Modules\Titulacion\Services\Archivos::url('tramite_doc', (int) $t['id'], (int) $fila['id']) . '?ver=1') ?>" target="_blank" rel="noopener">Abrir PDF</a> · <?= e((string) $fila['nombre_original']) ?> · <?= e(fecha_corta($fila['creado_en'])) ?></p>
           <?php endif; ?>
           <?php if ($fila && $fila['comentario']): ?><div class="<?= $est === 'rechazado' ? 'tit-obs' : 'tit-ok' ?>"><?= e((string) $fila['comentario']) ?><?= $fila['revisor_nombre'] ? ' — ' . e($fila['revisor_nombre']) : '' ?></div><?php endif; ?>
-          <?php if (!empty($d['cotejo']) && $est === 'aprobado' && $fila): ?>
+          <?php if (!empty($d['cotejo']) && $fila && in_array($est, ['en_revision', 'aprobado'], true)): ?>
             <?php if ($fila['cotejo_en']): ?>
-              <div class="tit-ok">Cotejado con el original por <?= e((string) $fila['cotejo_nombre']) ?> · <?= e(fecha_corta($fila['cotejo_en'])) ?> · <?= $fila['cotejo_tipo'] === 'pades' ? 'firma PAdES' : 'sello de cotejo' ?>
-                <br><small>Huella SHA-256: <code><?= e(substr((string) $fila['cotejo_hash'], 0, 24)) ?>…</code><?= $fila['cotejo_ruta'] ? ' · <a href="' . e(url(\App\Modules\Titulacion\Services\Archivos::url('tramite_doc', (int) $t['id'], (int) $fila['id']) . '?cotejo=1')) . '" target="_blank" rel="noopener">PDF con sello</a>' : '' ?></small></div>
-              <form method="post" action="<?= url($base . '/cotejo/' . (int) $fila['id']) ?>" style="margin-top:4px" onsubmit="return confirm('¿Retirar el cotejo?')"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="accion" value="quitar"><button class="btn btn-mini" type="submit">Retirar cotejo</button></form>
-            <?php else: ?>
-              <form class="formulario" method="post" action="<?= url($base . '/cotejo/' . (int) $fila['id']) ?>" style="margin-top:8px">
+              <div class="tit-ok">Cotejado con el original por <?= e((string) $fila['cotejo_nombre']) ?> · <?= e(fecha_corta($fila['cotejo_en'])) ?></div>
+              <?php if ($t['estado'] === 'abierto'): ?><form method="post" action="<?= url($base . '/cotejo/' . (int) $fila['id']) ?>" style="margin-top:4px" onsubmit="return confirm('¿Retirar el cotejo?')"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="accion" value="quitar"><button class="btn btn-mini" type="submit">Retirar cotejo</button></form><?php endif; ?>
+            <?php elseif ($t['estado'] === 'abierto'): ?>
+              <form method="post" action="<?= url($base . '/cotejo/' . (int) $fila['id']) ?>" style="margin-top:8px">
                 <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
-                <span class="tit-chip rev">Pendiente: original para cotejo</span>
-                <?php if (($d['firma_cotejo'] ?? 'sello') === 'pades'): ?>
-                  <input type="text" name="codigo_2fa" inputmode="numeric" maxlength="6" placeholder="Código de 6 dígitos (TOTP)" required style="max-width:200px">
-                  <button class="btn btn-mini btn-primario" type="submit">Cotejar y firmar (PAdES)</button>
-                <?php else: ?>
-                  <button class="btn btn-mini btn-primario" type="submit">Cotejado con el original · sellar</button>
-                <?php endif; ?>
+                <button class="btn btn-mini btn-primario" type="submit">Cotejado con el original</button>
               </form>
             <?php endif; ?>
           <?php endif; ?>
@@ -99,7 +92,7 @@ include __DIR__ . '/_aviso_coasesoria.php'; ?>
             <form class="formulario" method="post" action="<?= url($base . '/documento/' . (int) $fila['id']) ?>" style="margin-top:8px">
               <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
               <input type="text" name="comentario" maxlength="900" placeholder="Observaciones (obligatorias si lo devuelves)" style="min-width:260px">
-              <button class="btn btn-mini btn-primario" name="decision" value="aprobado" type="submit">Validar</button>
+              <button class="btn btn-mini btn-primario" name="decision" value="aprobado" type="submit">Formato correcto y legible</button>
               <button class="btn btn-mini btn-peligro" name="decision" value="rechazado" type="submit">Devolver</button>
             </form>
           <?php endif; ?>
@@ -135,7 +128,9 @@ include __DIR__ . '/_aviso_coasesoria.php'; ?>
         </div>
         <form method="post" action="<?= url($base . '/reabrir/' . $e['clave']) ?>" onsubmit="return confirm('<?= !empty($e['agenda']) ? '¿Reabrir esta etapa? Se libera el espacio apartado y el pasante podrá elegir otra fecha.' : '¿Reabrir esta etapa?' ?>')" style="margin-top:8px"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><button class="btn btn-mini" type="submit">Reabrir etapa</button></form>
       <?php elseif ($e['situacion'] === 'actual' && $t['estado'] === 'abierto'): ?>
-        <?php if (!empty($e['agenda'])): ?>
+        <?php if ($e['sin_cotejo']): ?>
+          <p class="tit-aviso"><?= e(\App\Modules\Titulacion\Flujo::textoSinCotejo($e)) ?></p>
+        <?php elseif (!empty($e['agenda'])): ?>
           <p class="tit-aviso">El pasante elige la fecha y hora del examen y propone su sínodo; al enviarlo, la solicitud llega al Coordinador de Docencia.</p>
         <?php elseif (!$e['propia_ok'] || !$e['docs_ok']): ?>
           <p class="tit-aviso">Podrás completar esto cuando el pasante termine su captura y todos sus documentos estén validados.</p>

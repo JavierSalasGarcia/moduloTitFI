@@ -735,6 +735,10 @@ final class TramiteController extends TitulacionBase
             flash('error', 'Antes de elegir la fecha, completa los datos y sube todos los documentos de esta etapa.');
             redirigir($volver);
         }
+        if ($etapa['sin_cotejo']) {
+            flash('error', Flujo::textoSinCotejo($etapa));
+            redirigir($volver);
+        }
         if (!empty($etapa['hito'])) {
             flash('error', 'Ya enviaste tu solicitud.');
             redirigir($volver);

@@ -354,7 +354,7 @@ final class TramiteController extends PosgradoBase
         if (!empty($_POST['enviar']) && !$ev['hecho'][1]) {
             flash('error', !$ev['hecho'][0]
                 ? 'No puedes solicitar el examen de grado todavía: primero envía los requisitos del examen previo, preséntalo y espera a que Apoyo a Grado lo registre.'
-                : 'Primero termina tus requisitos: la propuesta se envía a firma después del cotejo de originales y de que la Coordinación firme el oficio de cotejo.');
+                : 'Primero termina tus requisitos: la propuesta se envía a firma cuando todos tus documentos estén validados y cotejados con el original y la Coordinación firme el oficio de cotejo.');
             redirigir($volver);
         }
         if ($ev['hecho'][2]) {
@@ -682,7 +682,6 @@ final class TramiteController extends PosgradoBase
         // Mientras va en el previo, sus requisitos se suben desde «Examen previo» (los tres compartidos cuentan después).
         $dePrevio = !$ev['hecho'][0] && isset($ev['previo']['requisitos'][$clave]);
         $req = $dePrevio ? $ev['previo']['requisitos'][$clave] : ($ev['requisitos'][$clave] ?? null);
-        // Las copias con sello de cotejo las sube el responsable de titulación (CopiasController).
         if ($req === null || $req['tipo'] !== 'pdf') {
             $this->noEncontrado();
         }
@@ -867,10 +866,8 @@ final class TramiteController extends PosgradoBase
             if (empty($d['ruta']) || $d['estado'] === 'borrador') {
                 continue;
             }
-            $conSello = str_ends_with((string) $clave, '@sello');
-            $claveBase = $conSello ? substr((string) $clave, 0, -6) : (string) $clave;
-            $n = (string) ($reqs[$claveBase]['n'] ?? '0');
-            $entradas['requisitos/' . (ctype_digit($n) ? str_pad($n, 2, '0', STR_PAD_LEFT) : $n) . ' ' . ($conSello ? 'Copia cotejada con sello de ' : '') . $nombre(Catalogo::nombreDocumento($claveBase))
+            $n = (string) ($reqs[$clave]['n'] ?? '0');
+            $entradas['requisitos/' . (ctype_digit($n) ? str_pad($n, 2, '0', STR_PAD_LEFT) : $n) . ' ' . $nombre(Catalogo::nombreDocumento((string) $clave))
                 . ($d['estado'] === 'validado' ? '' : ' (sin validar)') . '.pdf'] = (string) $d['ruta'];
         }
         $firmas = Firmas::estado((int) $t['id']);

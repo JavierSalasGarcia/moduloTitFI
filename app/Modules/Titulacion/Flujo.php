@@ -112,7 +112,7 @@ final class Flujo
      * @param array $tramite  fila de tit_tramites con 'datos' ya decodificado
      * @param array $docs     TitulacionRepository::documentosVigentes()
      * @param array $hitos    TitulacionRepository::hitos()
-     * @return array{etapas: array<int,array<string,mixed>>, actual: ?string, completo: bool}
+     * @return array{etapas: array<int,array<string,mixed>>, por_cotejar: string[], actual: ?string, completo: bool}
      */
     public static function evaluar(array $tramite, array $docs, array $hitos): array
     {
@@ -120,12 +120,13 @@ final class Flujo
         $resultado = [];
         $bloquea = false;
         $actual = null;
+        $sinCotejo = [];   // documentos de cualquier etapa cuyo original falta cotejar
 
         foreach ($etapas as $e) {
             $clave = $e['clave'];
             $e['captura_ok'] = self::capturaCompleta($e, $tramite['datos']);
             $e['docs_estado'] = [];
-            $porValidar = $rechazados = $faltan = $porCotejar = $porFirmar = $porFirmasExt = $porEnviar = 0;
+            $porValidar = $rechazados = $faltan = $porFirmar = $porFirmasExt = $porEnviar = 0;
             $vencido = self::protocoloVencido($hitos);
             foreach ($e['documentos'] ?? [] as $d) {
                 if (($d['solo_si'] ?? '') === 'protocolo_vencido' && !$vencido) {
@@ -141,16 +142,17 @@ final class Flujo
                 }
                 $fila = $docs[$clave . '|' . $d['clave']] ?? null;
                 $estado = !empty($fila['pendiente_firmas']) ? 'firmas' : ($fila['estado'] ?? 'pendiente');
-                // El cotejo del original se hace el día del examen previo: solo cuenta para avanzar cuando ya hay fecha de previo.
-                $cotejado = empty($d['cotejo']) || !empty($fila['cotejo_en']) || !isset($hitos['revision']);
+                // El cotejo con el original es otra validación: puede hacerse en cualquier momento y no detiene las etapas, pero
+                // sin él no se programa el examen definitivo ni la toma de protesta (sin_cotejo, en la etapa «fecha»).
+                if (!empty($d['cotejo']) && $estado !== 'no_aplica' && empty($fila['cotejo_en'])) {
+                    $sinCotejo[$d['clave']] = (string) $d['nombre'];
+                }
                 $firmado = SubdireccionFirma::tipoDeDocumento($d) === null || !empty($fila['subdir_en']);
-                $ok = ($estado === 'aprobado' && $cotejado && $firmado) || ($estado === 'no_aplica' && $d['condicion'] !== null);
+                $ok = ($estado === 'aprobado' && $firmado) || ($estado === 'no_aplica' && $d['condicion'] !== null);
                 if ($estado === 'firmas') {
                     $porFirmasExt++;
                 } elseif ($estado === 'aprobado' && !$firmado) {
                     $porFirmar++;
-                } elseif ($estado === 'aprobado' && !$cotejado) {
-                    $porCotejar++;
                 } elseif ($estado === 'en_revision') {
                     $porValidar++;
                 } elseif ($estado === 'borrador') {
@@ -164,7 +166,6 @@ final class Flujo
             }
             $e['por_validar'] = $porValidar;
             $e['por_enviar'] = $porEnviar;
-            $e['por_cotejar'] = $porCotejar;
             $e['por_firmar'] = $porFirmar;
             $e['por_firmas_ext'] = $porFirmasExt;
             $e['rechazados'] = $rechazados;
@@ -173,6 +174,7 @@ final class Flujo
 
             $hito = $hitos[$clave] ?? null;
             $e['hito'] = $hito;
+            $e['sin_cotejo'] = $clave === 'fecha' && $hito === null ? array_values($sinCotejo) : [];
             $entrega = $e['personal']['entrega'] ?? null;
             $filaEntrega = $entrega ? ($docs[$clave . '|' . $entrega['clave']] ?? null) : null;
             $entregaOk = $entrega === null
@@ -209,7 +211,14 @@ final class Flujo
             }
             $resultado[] = $e;
         }
-        return ['etapas' => $resultado, 'actual' => $actual, 'completo' => $actual === null && $resultado !== []];
+        return ['etapas' => $resultado, 'por_cotejar' => array_values($sinCotejo), 'actual' => $actual, 'completo' => $actual === null && $resultado !== []];
+    }
+
+    /** Por qué no se puede programar todavía: originales sin cotejar. */
+    public static function textoSinCotejo(array $etapa): string
+    {
+        return 'Para programar ' . (!empty($etapa['agenda']) ? 'el examen definitivo' : 'la toma de protesta') . ' falta cotejar con el original: '
+            . implode('; ', $etapa['sin_cotejo']) . '. Los originales se llevan al Departamento de Titulación; también puede llevarlos un amigo o familiar.';
     }
 
     /** Qué sigue en la etapa actual, y de quién es el turno. */
@@ -237,6 +246,9 @@ final class Flujo
         if ($e['faltan'] > 0) {
             return ['turno' => 'alumno', 'texto' => 'Sube ' . $e['faltan'] . ' documento(s) pendiente(s).'];
         }
+        if (!empty($e['sin_cotejo'])) {
+            return ['turno' => 'alumno', 'texto' => self::textoSinCotejo($e)];
+        }
         if (!empty($e['agenda']) && empty($e['hito'])) {
             return ['turno' => 'alumno', 'texto' => 'Elige la fecha y hora de tu ' . ($e['agenda'] === 'previo' ? 'examen previo' : 'examen definitivo') . ', propón a tu sínodo y envía la solicitud al Coordinador de Docencia.'];
         }
@@ -247,9 +259,6 @@ final class Flujo
         }
         if ($e['por_firmar'] > 0) {
             return ['turno' => 'personal', 'texto' => 'Documento validado: esperando la firma electrónica de la Subdirección Académica.'];
-        }
-        if ($e['por_cotejar'] > 0) {
-            return ['turno' => 'personal', 'texto' => 'Lleva a Apoyo a Titulación el original de ' . $e['por_cotejar'] . ' documento(s) para su cotejo.'];
         }
         if (!$e['personal_ok'] && !empty($e['hito']) && !empty($e['entrega_asignacion'])) {
             return ['turno' => 'personal', 'texto' => 'Solicitud enviada: esperando que el Coordinador de Docencia ratifique o modifique tu sínodo y firme (le llegó un correo con su enlace).'];

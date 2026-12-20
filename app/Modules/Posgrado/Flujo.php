@@ -71,7 +71,7 @@ final class Flujo
         $f = '';
         foreach ($docs as $d) {
             if (($d['estado'] ?? '') === 'validado') {
-                $f = max($f, substr((string) (($d['cotejado_en'] ?? '') ?: ($d['revisado_en'] ?? '')), 0, 10));
+                $f = max($f, substr((string) ($d['cotejado_en'] ?? ''), 0, 10), substr((string) ($d['revisado_en'] ?? ''), 0, 10));
             }
         }
         return $f;
@@ -347,7 +347,7 @@ final class Flujo
         $total = 0;
         $porSubir = [];
         $porEnviar = [];
-        $porSello = [];
+        $porCotejar = [];
         $devueltos = [];
         $enRevision = 0;
         $fisicosPend = [];
@@ -396,12 +396,11 @@ final class Flujo
                     };
                 }
             }
-            // Certificados y cédulas: el egresado sube el escaneo; el personal agrega después la copia cotejada con sello.
-            $copia = !empty($r['sello']) ? ($docs[$clave . '@sello'] ?? null) : null;
-            if (!empty($r['sello']) && $cuenta && $copia === null) {
-                $porSello[] = $clave;
+            // El cotejo con el original es otra validación: no depende de la de formato y puede hacerse en cualquier momento.
+            if (!empty($r['cotejo']) && $cuenta && empty($doc['cotejado_en'])) {
+                $porCotejar[] = $clave;
             }
-            $reqs[$clave] = $r + ['clave' => $clave, 'estado' => $estado, 'doc' => $doc, 'listo' => $listo, 'copia' => $copia];
+            $reqs[$clave] = $r + ['clave' => $clave, 'estado' => $estado, 'doc' => $doc, 'listo' => $listo];
         }
 
         $faltanSinodo = self::faltantesSinodo($t);
@@ -435,8 +434,8 @@ final class Flujo
 
         $ev = [
             'requisitos' => $reqs, 'listos' => $listos, 'total' => $total, 'faltanDatos' => $faltanDatos,
-            'porSubir' => $porSubir, 'porEnviar' => $porEnviar, 'porSello' => $porSello, 'devueltos' => $devueltos, 'enRevision' => $enRevision, 'fisicosPend' => $fisicosPend,
-            'sinGenerar' => $sinGenerar, 'enFirma' => $enFirma, 'requisitosCompletos' => $listos === $total && !$faltanDatos && !$porSello,
+            'porSubir' => $porSubir, 'porEnviar' => $porEnviar, 'porCotejar' => $porCotejar, 'devueltos' => $devueltos, 'enRevision' => $enRevision, 'fisicosPend' => $fisicosPend,
+            'sinGenerar' => $sinGenerar, 'enFirma' => $enFirma, 'requisitosCompletos' => $listos === $total && !$faltanDatos && !$porCotejar,
             'faltanSinodo' => $faltanSinodo, 'externos' => $externos, 'externosAlta' => isset($hitos['externos']),
             'propuestaEnviada' => $propuestaEnviada, 'firmasM2' => $firmasM2, 'vigencias' => $vigencias, 'respuestasNo' => $respuestasNo,
             'avisosVigencia' => Services\Firmas::avisosVigencia($firmas, $fechaExamen), 'fechaExamen' => $fechaExamen,
@@ -507,18 +506,25 @@ final class Flujo
                     return $p($espera($f), 'Cada firmante del voto aprobatorio recibió por correo su enlace. Si no lo encuentra, revisa que su correo esté bien escrito o reenvíale el enlace.', 'espera', 'req-voto_aprobatorio', null, (int) $f['id']);
                 }
                 if ($ev['enRevision'] > 0) {
-                    return $p('Apoyo a Grado revisa tus documentos', 'Ya subiste todo. Mientras los validan, prepara tus originales y las fotografías para el cotejo.', 'personal', 'requisitos');
+                    return $p('Apoyo a Grado revisa tus documentos', 'Ya subiste todo. Mientras los validan puedes llevar tus originales a cotejo y entregar las fotografías en Estudios Avanzados; también puede llevarlos un amigo o familiar.', 'personal', 'requisitos');
                 }
                 if (($reqs['no_adeudo_mobiliario']['estado'] ?? '') === 'en_firma') {
                     return $p('La Coordinación firma tu constancia de no adeudo', 'Apoyo a Grado ya emitió tu constancia de no adeudo de mobiliario y equipo; aparecerá aquí en cuanto la firme la Coordinación de Estudios Avanzados.', 'personal', 'requisitos');
                 }
                 if (in_array('no_adeudo_mobiliario', $ev['sinGenerar'], true)) {
-                    return $p('Pide tu constancia de no adeudo', 'Tus PDF están validados. Pide a Apoyo a Grado tu constancia de no adeudo de mobiliario y equipo y lleva tus originales para el cotejo.', 'personal', 'requisitos');
+                    return $p('Pide tu constancia de no adeudo', 'Tus PDF están validados. Pide a Apoyo a Grado tu constancia de no adeudo de mobiliario y equipo' . ($ev['porCotejar'] ? ' y lleva tus originales a cotejo.' : '.'), 'personal', 'requisitos');
                 }
                 if (isset($ev['hitos']['cotejo'])) {
                     return $p('La Coordinación firma tu oficio de cotejo', 'Apoyo a Grado ya cotejó tus originales. En cuanto la Coordinación de Estudios Avanzados firme el oficio de cotejo podrás proponer tu sínodo.', 'personal', 'requisitos');
                 }
-                return $p('Lleva tus originales para el cotejo', 'Tus documentos están validados. Lleva a Apoyo a Grado tus originales y las fotografías.', 'tuyo', 'requisitos');
+                if ($ev['porCotejar']) {
+                    return $p('Lleva tus originales a cotejo', 'Tus documentos están validados. Falta cotejar con el original: ' . implode('; ', array_map(static fn(string $c): string => $reqs[$c]['nombre'], $ev['porCotejar']))
+                        . '. Llévalos a Estudios Avanzados; también puede llevarlos un amigo o familiar. Al completarse podrás proponer tu sínodo.', 'tuyo', 'requisitos');
+                }
+                if ($ev['fisicosPend']) {
+                    return $p('Entrega lo que falta en persona', 'Tus originales ya están cotejados. Falta entregar en Estudios Avanzados: ' . implode('; ', array_map(static fn(string $c): string => $reqs[$c]['nombre'], $ev['fisicosPend'])) . '.', 'tuyo', 'requisitos');
+                }
+                return $p('Apoyo a Grado emite tu oficio de cotejo', 'Tus documentos están validados y cotejados con el original. En cuanto la Coordinación de Estudios Avanzados firme el oficio de cotejo podrás proponer tu sínodo.', 'personal', 'requisitos');
             case 2:
                 if ($ev['faltanSinodo']) {
                     return $p('Propón tu sínodo y la fecha de tu examen definitivo', 'Captura a los cinco propietarios y los dos suplentes con su correo, la fecha y la hora. Elige una fecha con al menos ' . Catalogo::DIAS_MINIMOS . ' días hábiles de anticipación (te sugerimos ' . Catalogo::DIAS_SUGERIDOS . ').', 'tuyo', 'sinodo', 'Proponer sínodo y fecha');

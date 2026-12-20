@@ -184,11 +184,11 @@ final class TitulacionRepository
         return $n;
     }
 
-    public static function registrarCotejo(int $docId, string $tipo, int $usuarioId, string $hash, ?string $ruta): void
+    public static function registrarCotejo(int $docId, int $usuarioId, string $hash): void
     {
         Database::ejecutar(
-            'UPDATE tit_documentos SET cotejo_tipo = ?, cotejo_por = ?, cotejo_en = NOW(), cotejo_hash = ?, cotejo_ruta = ? WHERE id = ?',
-            [$tipo, $usuarioId, $hash, $ruta, $docId]
+            "UPDATE tit_documentos SET cotejo_tipo = 'registro', cotejo_por = ?, cotejo_en = NOW(), cotejo_hash = ?, cotejo_ruta = NULL WHERE id = ?",
+            [$usuarioId, $hash, $docId]
         );
     }
 

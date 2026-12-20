@@ -6,7 +6,7 @@ $csrf = e(Auth::csrfToken());
 <div class="tit-cabecera">
   <div>
     <p class="texto-secundario" style="margin:0"><a href="<?= url('titulacion/configuracion') ?>">← Formatos</a></p>
-    <p class="texto-secundario">Desmarca <strong>Se pide</strong> para retirar un documento. <strong>Físico (*)</strong> lo marca con asterisco para entregarse en Apoyo a Titulación; <strong>Original para cotejo</strong> exige que el personal lo compare y registre el cotejo con su firma electrónica antes de cerrar la etapa.</p>
+    <p class="texto-secundario">Desmarca <strong>Se pide</strong> para retirar un documento. <strong>Físico (*)</strong> lo marca con asterisco para entregarse en Apoyo a Titulación; <strong>Original para cotejo</strong> pide que el personal compare el PDF con el original, en cualquier momento del trámite; es obligatorio para programar el examen definitivo o la toma de protesta.</p>
   </div>
 </div>
 
@@ -30,7 +30,7 @@ $csrf = e(Auth::csrfToken());
     <h2 style="font-size:17px"><?= e($etapaTitulo) ?></h2>
     <div class="tabla-contenedor">
     <table class="tabla">
-      <thead><tr><th>Documento</th><th>Se pide</th><th>Físico *</th><th>Original para cotejo</th><th>Firma del cotejo</th></tr></thead>
+      <thead><tr><th>Documento</th><th>Se pide</th><th>Físico *</th><th>Original para cotejo</th></tr></thead>
       <tbody>
       <?php foreach ($docs as $clave => $x): $d = $x['actual']; $n = 'd[' . $clave . ']'; ?>
         <tr id="fila-<?= (int) ($x['extra'] ?? 0) ?>" style="<?= $d['activo'] ? '' : 'opacity:.6' ?>">
@@ -44,14 +44,8 @@ $csrf = e(Auth::csrfToken());
             <?php endif; ?>
           </td>
           <td><input type="checkbox" name="<?= e($n) ?>[activo]" value="1" <?= $d['activo'] ? 'checked' : '' ?> aria-label="Se pide"></td>
-          <td><input type="checkbox" name="<?= e($n) ?>[fisico]" value="1" <?= $d['fisico'] || $d['cotejo'] ? 'checked' : '' ?> aria-label="Entrega en físico"></td>
+          <td><input type="checkbox" name="<?= e($n) ?>[fisico]" value="1" <?= $d['fisico'] ? 'checked' : '' ?> aria-label="Entrega en físico"></td>
           <td><input type="checkbox" name="<?= e($n) ?>[cotejo]" value="1" <?= $d['cotejo'] ? 'checked' : '' ?> <?= !empty($x['solo_fisico']) ? 'disabled' : '' ?> aria-label="Original para cotejo"></td>
-          <td>
-            <select name="<?= e($n) ?>[firma_cotejo]" aria-label="Tipo de firma del cotejo">
-              <option value="sello" <?= $d['firma_cotejo'] === 'sello' ? 'selected' : '' ?>>Sello de cotejo</option>
-              <option value="pades" <?= $d['firma_cotejo'] === 'pades' ? 'selected' : '' ?> <?= $pki ? '' : 'disabled' ?>>Firma PAdES<?= $pki ? '' : ' (PKI inactiva)' ?></option>
-            </select>
-          </td>
         </tr>
       <?php endforeach; ?>
       </tbody>

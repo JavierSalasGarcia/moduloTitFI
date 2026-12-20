@@ -132,12 +132,6 @@ final class PosgradoAccess
         return Auth::usuario() !== null && self::publicado() && Services\Comites::esCoordinacion();
     }
 
-    /** El responsable de titulación sube las copias con sello y firma de cotejo. */
-    public static function menuCopias(): bool
-    {
-        return Auth::usuario() !== null && self::publicado() && \App\Modules\Titulacion\TitulacionAccess::esPersonal();
-    }
-
     /** Condición de menú de la bandeja del personal. */
     public static function menuGestion(): bool
     {

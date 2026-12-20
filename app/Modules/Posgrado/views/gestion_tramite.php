@@ -262,7 +262,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
         <div class="pos-ok">Cotejo registrado: <?= e(Flujo::fechaLarga((string) ($c['datos']['fecha'] ?? ''))) ?>, <?= e((string) ($c['datos']['hora'] ?? '')) ?> horas, por <?= e((string) $c['completado_nombre']) ?>.</div>
         <p><?= $emitir('cotejo', 'Oficio de cotejo') ?></p>
       <?php elseif ($abierto): ?>
-        <?php if (!$ev['requisitosCompletos']): ?><p class="pos-nota">Para cotejar deben estar completos los datos, firmados el voto aprobatorio y el formato de datos, validados todos los PDF, marcadas las entregas en físico y firmada por la Coordinación la constancia de no adeudo.</p><?php endif; ?>
+        <?php if (!$ev['requisitosCompletos']): ?><p class="pos-nota">Marca «Cotejado con el original» en cada documento, en cualquier momento. Para registrar el total y emitir el oficio de cotejo deben estar completos los datos, firmados el voto aprobatorio y el formato de datos, validados todos los PDF y cotejados los que llevan original<?= $ev['porCotejar'] ? ' (faltan ' . count($ev['porCotejar']) . ')' : '' ?>, marcadas las entregas en físico y firmada por la Coordinación la constancia de no adeudo.</p><?php endif; ?>
         <form class="formulario" method="post" action="<?= url($gbase . '/cotejo') ?>">
           <?= $csrf ?>
           <div class="pos-campos">

@@ -242,7 +242,7 @@ final class ConfiguracionController extends TitulacionBase
                 continue;
             }
             $base = ['clave' => $x['clave'], 'nombre' => $x['nombre'], 'nota' => (string) $x['nota'], 'condicion' => $x['condicion'] ?: null,
-                'formato' => $x['formato'] ?: null, 'activo' => true, 'fisico' => (int) $x['solo_fisico'] === 1, 'cotejo' => false, 'firma_cotejo' => 'sello'];
+                'formato' => $x['formato'] ?: null, 'activo' => true, 'fisico' => (int) $x['solo_fisico'] === 1, 'cotejo' => false];
             $lista[$x['clave']] = ['etapa' => $x['etapa'], 'etapa_titulo' => $this->etapasDisponibles()[$x['etapa']] ?? $x['etapa'], 'base' => $base,
                 'en' => [$x['modalidad'] === '*' ? 'Todas las opciones' : (Catalogo::modalidad($x['modalidad'])['nombre'] ?? $x['modalidad'])],
                 'extra' => (int) $x['id'], 'solo_fisico' => (int) $x['solo_fisico'] === 1];
@@ -270,7 +270,6 @@ final class ConfiguracionController extends TitulacionBase
             'filas' => $filas,
             'etapas' => $this->etapasDisponibles(),
             'formatos' => $formatos,
-            'pki' => \App\Modules\Firmas\PadesSigner::habilitado(),
         ]);
     }
 
@@ -288,10 +287,9 @@ final class ConfiguracionController extends TitulacionBase
             if (!is_array($f) || !isset($f['_'])) {
                 continue;
             }
-            $firma = ($f['firma_cotejo'] ?? 'sello') === 'pades' ? 'pades' : 'sello';
             Configuracion::guardarDocumento($ambito, $clave, [
-                'activo' => !empty($f['activo']), 'fisico' => !empty($f['fisico']) || !empty($f['cotejo']),
-                'cotejo' => !empty($f['cotejo']), 'firma_cotejo' => $firma,
+                'activo' => !empty($f['activo']), 'fisico' => !empty($f['fisico']),
+                'cotejo' => !empty($f['cotejo']),
                 'nombre' => mb_substr((string) ($f['nombre'] ?? ''), 0, 250), 'nota' => mb_substr((string) ($f['nota'] ?? ''), 0, 500),
             ], $x['base'], Auth::id());
             $cambios++;

@@ -52,7 +52,7 @@ $porEnviar = count($grupos['enviar']);
         <div class="tit-doc">
           <div>
             <a href="<?= url($base . '?etapa=' . $x['etapa']) ?>#doc-<?= e($x['doc']) ?>"><?= e($d['nombre']) ?></a>
-            <?php if (!empty($d['cotejo'])): ?> <span class="tit-chip rev">Original: el día de tu examen previo</span><?php endif; ?>
+            <?php if (!empty($d['cotejo'])): ?> <span class="tit-chip <?= !empty($x['fila']['cotejo_en']) ? 'ok' : 'rev' ?>"><?= !empty($x['fila']['cotejo_en']) ? 'Original cotejado' : 'Falta cotejar el original' ?></span><?php endif; ?>
             <?php if (!empty($d['condicion'])): ?><p class="nota"><em><?= e($d['condicion']) ?></em></p><?php endif; ?>
             <?php if ($g === 'devueltos' && !empty($x['fila']['comentario'])): ?><div class="tit-obs"><strong>Por qué se devolvió:</strong> <?= e((string) $x['fila']['comentario']) ?></div><?php endif; ?>
             <?php if ($g === 'enviar'): ?><p class="nota"><?= e((string) $x['fila']['nombre_original']) ?> · subido por <?= e((string) $x['fila']['subido_nombre']) ?></p><?php endif; ?>
@@ -70,6 +70,10 @@ $porEnviar = count($grupos['enviar']);
       <?php endforeach; ?>
     </details>
   <?php endforeach; ?>
+  <?php if (!empty($flujo['por_cotejar'])): ?>
+    <div class="tit-aviso" id="cotejo-originales"><strong>Originales por cotejar (<?= count($flujo['por_cotejar']) ?>):</strong> <?= e(implode('; ', $flujo['por_cotejar'])) ?>.
+      <br><?= e(\App\Modules\Titulacion\Catalogo::AVISO_COTEJO) ?></div>
+  <?php endif; ?>
   <?php if ($presenciales): ?>
     <details style="margin-bottom:6px"><summary><strong>Entregas en persona (no se suben)</strong></summary>
       <ul class="tit-lista-simple"><?php foreach (array_unique($presenciales) as $l): ?><li><?= e($l) ?></li><?php endforeach; ?></ul></details>

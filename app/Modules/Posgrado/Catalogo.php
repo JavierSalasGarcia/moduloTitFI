@@ -98,7 +98,7 @@ final class Catalogo
     {
         return [
             0 => ['titulo' => 'Examen previo', 'breve' => 'Examen previo', 'texto' => 'Sube los requisitos del previo; tu director solicita la evaluación previa y cada integrante del sínodo da su visto bueno en línea. Apoyo a Grado la programa, la Coordinación firma las invitaciones y cada sinodal acusa de recibido en línea. Mientras el previo no quede registrado no se puede solicitar el examen de grado.'],
-            1 => ['titulo' => 'Reúne tus requisitos', 'breve' => 'Requisitos', 'texto' => 'Con tu examen previo aprobado y sus observaciones atendidas: captura tus datos (con la fecha del previo), pide el voto aprobatorio a tu director, sube tus documentos en PDF y lleva los originales a Apoyo a Grado para el cotejo.'],
+            1 => ['titulo' => 'Reúne tus requisitos', 'breve' => 'Requisitos', 'texto' => 'Con tu examen previo aprobado y sus observaciones atendidas: captura tus datos (con la fecha del previo), pide el voto aprobatorio a tu director, sube tus documentos en PDF y lleva los originales a cotejo a Estudios Avanzados, en cualquier momento del trámite.'],
             2 => ['titulo' => 'Propón sínodo y fecha del examen definitivo', 'breve' => 'Sínodo y fecha', 'texto' => 'Propón a los siete integrantes de tu sínodo y la fecha de tu examen definitivo; tu director y tu sínodo firman en línea desde su correo.'],
             3 => ['titulo' => 'Invitaciones al sínodo', 'breve' => 'Invitaciones', 'texto' => 'La Coordinación firma las invitaciones a tu examen definitivo; cada integrante recibe la suya por correo y acusa de recibido en línea.'],
             4 => ['titulo' => 'Examen definitivo y cierre', 'breve' => 'Examen definitivo', 'texto' => 'Presentas tu examen definitivo (examen de grado), registras tu grado en el SICDE y Apoyo a Grado integra tu expediente.'],
@@ -163,27 +163,30 @@ final class Catalogo
         ];
     }
 
+    /** Leyenda para el egresado sobre el cotejo de originales. */
+    public const AVISO_COTEJO = 'Puedes llevar tus originales a cotejo en cualquier momento del trámite, después de enviar tus PDF; no tienes que esperar al día de tu examen previo. También puede llevarlos un amigo o familiar a Estudios Avanzados, con la Auxiliar de Estudios Avanzados. Solo se comparan con tu PDF y se te devuelven: no se sellan ni necesitas copias. Para proponer tu sínodo y programar tu examen definitivo, todos deben estar validados y cotejados.';
+
     /**
      * Requisitos para examen de grado (26, más la evidencia de publicación del doctorado).
-     * aplica: todos | doctorado | art53 | art53_suficiencia. tipo: pdf | fisico | generado. cuenta=false: no lo entrega el egresado antes del cotejo.
+     * aplica: todos | doctorado | art53 | art53_suficiencia. tipo: pdf | fisico | generado. cuenta=false: no lo entrega el egresado antes del cotejo. cotejo=true: además se compara con el original.
      * @return array<string,array{n:string,grupo:string,nombre:string,ayuda:string,aplica:string,tipo:string,formato?:string,cuenta?:bool,nota?:string}>
      */
     public static function requisitos(): array
     {
         $c = self::COSTOS;
-        $originales = 'Súbelo escaneado: legible, en tamaño carta y por ambos lados cuando corresponda. El día de tu examen previo lleva el original.';
+        $originales = 'Súbelo escaneado: legible, en tamaño carta y por ambos lados cuando corresponda. El original se coteja en Estudios Avanzados, en cualquier momento del trámite.';
         return [
             'acta_nacimiento' => ['n' => '1', 'grupo' => 'identidad', 'nombre' => 'Acta de nacimiento', 'ayuda' => 'Sube el PDF con código QR, tal como lo descargas (no hay original ni copia que cotejar). Su fecha de expedición no debe ser de más de 6 meses.', 'aplica' => 'todos', 'tipo' => 'pdf'],
-            'certificado_parcial' => ['n' => '2', 'grupo' => 'identidad', 'nombre' => 'Certificado parcial del posgrado', 'ayuda' => $originales, 'aplica' => 'todos', 'tipo' => 'pdf'],
-            'certificado_licenciatura' => ['n' => '3', 'grupo' => 'identidad', 'nombre' => 'Certificado total de licenciatura', 'ayuda' => 'Sube el escaneo en PDF. El día de tu examen previo lleva el original y una copia: Apoyo a Grado la coteja, la sella y agrega aquí la copia cotejada (tú solo la ves).', 'aplica' => 'todos', 'tipo' => 'pdf', 'sello' => true],
-            'certificado_maestria' => ['n' => '4', 'grupo' => 'identidad', 'nombre' => 'Certificado total de maestría', 'ayuda' => 'Sube el escaneo en PDF. El día de tu examen previo lleva el original y una copia: Apoyo a Grado la coteja, la sella y agrega aquí la copia cotejada (tú solo la ves).', 'aplica' => 'doctorado', 'tipo' => 'pdf', 'sello' => true],
-            'cedula_licenciatura' => ['n' => '5', 'grupo' => 'identidad', 'nombre' => 'Cédula profesional de licenciatura', 'ayuda' => 'Sube el escaneo en PDF. El día de tu examen previo lleva el original y una copia: Apoyo a Grado la coteja, la sella y agrega aquí la copia cotejada (tú solo la ves).', 'aplica' => 'todos', 'tipo' => 'pdf', 'sello' => true],
-            'cedula_maestria' => ['n' => '6', 'grupo' => 'identidad', 'nombre' => 'Cédula profesional de maestría', 'ayuda' => 'Sube el escaneo en PDF. El día de tu examen previo lleva el original y una copia: Apoyo a Grado la coteja, la sella y agrega aquí la copia cotejada (tú solo la ves).', 'aplica' => 'doctorado', 'tipo' => 'pdf', 'sello' => true],
+            'certificado_parcial' => ['n' => '2', 'grupo' => 'identidad', 'nombre' => 'Certificado parcial del posgrado', 'ayuda' => $originales, 'aplica' => 'todos', 'tipo' => 'pdf', 'cotejo' => true],
+            'certificado_licenciatura' => ['n' => '3', 'grupo' => 'identidad', 'nombre' => 'Certificado total de licenciatura', 'ayuda' => $originales, 'aplica' => 'todos', 'tipo' => 'pdf', 'cotejo' => true],
+            'certificado_maestria' => ['n' => '4', 'grupo' => 'identidad', 'nombre' => 'Certificado total de maestría', 'ayuda' => $originales, 'aplica' => 'doctorado', 'tipo' => 'pdf', 'cotejo' => true],
+            'cedula_licenciatura' => ['n' => '5', 'grupo' => 'identidad', 'nombre' => 'Cédula profesional de licenciatura', 'ayuda' => $originales, 'aplica' => 'todos', 'tipo' => 'pdf', 'cotejo' => true],
+            'cedula_maestria' => ['n' => '6', 'grupo' => 'identidad', 'nombre' => 'Cédula profesional de maestría', 'ayuda' => $originales, 'aplica' => 'doctorado', 'tipo' => 'pdf', 'cotejo' => true],
             'curp' => ['n' => '22', 'grupo' => 'identidad', 'nombre' => 'CURP', 'ayuda' => 'Impresión actual con la leyenda «Verificada por el Registro Civil».', 'aplica' => 'todos', 'tipo' => 'pdf'],
 
-            'pago_examen' => ['n' => '9', 'grupo' => 'pagos', 'nombre' => 'Pago de derechos de examen recepcional', 'ayuda' => 'Recibo de ' . $c['examen'] . '. La referencia se pide en Control Escolar de la F.I. ' . $originales, 'aplica' => 'todos', 'tipo' => 'pdf', 'nota' => 'Los pagos solo valen para presentar el examen en el mismo año en que se expiden y pagan.'],
-            'pago_titulo' => ['n' => '10', 'grupo' => 'pagos', 'nombre' => 'Pago de expedición de título de grado', 'ayuda' => 'Recibo de ' . $c['titulo'] . '. La referencia se pide en Control Escolar de la F.I. ' . $originales, 'aplica' => 'todos', 'tipo' => 'pdf'],
-            'pago_certificado' => ['n' => '11', 'grupo' => 'pagos', 'nombre' => 'Hoja de referencia de pago del certificado total', 'ayuda' => 'Recibo de ' . $c['certificado'] . '. La referencia se pide en Control Escolar de la F.I. ' . $originales, 'aplica' => 'todos', 'tipo' => 'pdf'],
+            'pago_examen' => ['n' => '9', 'grupo' => 'pagos', 'nombre' => 'Pago de derechos de examen recepcional', 'ayuda' => 'Recibo de ' . $c['examen'] . '. La referencia se pide en Control Escolar de la F.I. ' . $originales, 'aplica' => 'todos', 'tipo' => 'pdf', 'cotejo' => true, 'nota' => 'Los pagos solo valen para presentar el examen en el mismo año en que se expiden y pagan.'],
+            'pago_titulo' => ['n' => '10', 'grupo' => 'pagos', 'nombre' => 'Pago de expedición de título de grado', 'ayuda' => 'Recibo de ' . $c['titulo'] . '. La referencia se pide en Control Escolar de la F.I. ' . $originales, 'aplica' => 'todos', 'tipo' => 'pdf', 'cotejo' => true],
+            'pago_certificado' => ['n' => '11', 'grupo' => 'pagos', 'nombre' => 'Hoja de referencia de pago del certificado total', 'ayuda' => 'Recibo de ' . $c['certificado'] . '. La referencia se pide en Control Escolar de la F.I. ' . $originales, 'aplica' => 'todos', 'tipo' => 'pdf', 'cotejo' => true],
 
             'registro_protocolo' => ['n' => '21', 'grupo' => 'trabajo', 'nombre' => 'Oficio-constancia de registro de protocolo de tesis', 'ayuda' => 'El título de tu trabajo debe ser igual al de esta constancia.', 'aplica' => 'todos', 'tipo' => 'pdf'],
             'certificado_autenticidad' => ['n' => '19', 'grupo' => 'trabajo', 'nombre' => 'Certificado de autenticidad del trabajo', 'ayuda' => 'Lo emite el coordinador de tu programa.', 'aplica' => 'todos', 'tipo' => 'pdf'],

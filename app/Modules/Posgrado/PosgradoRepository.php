@@ -267,25 +267,15 @@ final class PosgradoRepository
         return $claves;
     }
 
-    /** Registra quién comparó el documento con su original (y lo da por validado si aún no lo estaba). */
+    /** Segunda validación: registra quién comparó el documento con su original. No cambia la de formato. */
     public static function cotejarDocumento(int $id, int $usuarioId): void
     {
-        Database::ejecutar(
-            "UPDATE pos_documentos SET cotejado_por = ?, cotejado_en = NOW(), revisado_por = IF(estado = 'validado', revisado_por, ?), revisado_en = IF(estado = 'validado', revisado_en, NOW()), estado = 'validado', comentario = NULL WHERE id = ?",
-            [$usuarioId, $usuarioId, $id]
-        );
-    }
-
-    /** Con el cotejo de originales, lo validado que no se marcó uno por uno queda cotejado por quien lo registra. */
-    public static function cotejarValidados(int $tramiteId, int $usuarioId): void
-    {
-        Database::ejecutar("UPDATE pos_documentos SET cotejado_por = ?, cotejado_en = NOW() WHERE tramite_id = ? AND estado = 'validado' AND tipo = 'pdf' AND cotejado_en IS NULL", [$usuarioId, $tramiteId]);
-    }
-
-    /** Copias con sello y firma de cotejo que sube el personal de Titulación: entran ya cotejadas. */
-    public static function marcarCopiaCotejada(int $id, int $usuarioId): void
-    {
         Database::ejecutar('UPDATE pos_documentos SET cotejado_por = ?, cotejado_en = NOW() WHERE id = ?', [$usuarioId, $id]);
+    }
+
+    public static function quitarCotejo(int $id): void
+    {
+        Database::ejecutar('UPDATE pos_documentos SET cotejado_por = NULL, cotejado_en = NULL WHERE id = ?', [$id]);
     }
 
     // --------------------------------------------------------------------- hitos

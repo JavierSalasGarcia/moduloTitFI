@@ -70,7 +70,7 @@ if ($act === null) {
             $sig['titulo'] = $docAccion[1]['def']['nombre'];
             $sig['boton'] = $docAccion[1]['estado'] === 'rechazado' ? 'Corregir este documento' : (!empty($docAccion[1]['def']['generado']) ? 'Generar y firmar' : 'Subir el PDF');
             $sig['href'] = $urlEtapa($act['clave'], '#doc-' . $docAccion[0]);
-        } elseif ($act['propia_ok'] && !empty($act['agenda']) && empty($act['hito'])) {
+        } elseif ($act['propia_ok'] && !empty($act['agenda']) && empty($act['hito']) && !$act['sin_cotejo']) {
             $sig['boton'] = 'Elegir fecha y hora'; $sig['href'] = $urlEtapa($act['clave'], '#etapa-' . $act['clave']);
         } else {
             $sig['boton'] = 'Ver esta etapa'; $sig['href'] = $urlEtapa($act['clave'], '#etapa-' . $act['clave']);
@@ -285,13 +285,13 @@ if ($t['estado'] === 'abierto') {
       <?php foreach ($etapa['docs_estado'] as $dc => $info): $d = $info['def']; $fila = $info['fila']; $est = $info['estado']; [$cl, $et] = $chips[$est] ?? ['pend', $est]; ?>
         <div class="tit-doc" id="doc-<?= e($dc) ?>">
           <div>
-            <h4><?= e($d['nombre']) ?><?= !empty($d['fisico']) || !empty($d['cotejo']) ? ' <span title="Entrega en físico" aria-label="Entrega en físico">*</span>' : '' ?> <span class="tit-chip <?= $cl ?>"><?= e($et) ?></span>
-              <?php if (!empty($d['cotejo'])): ?>
+            <h4><?= e($d['nombre']) ?><?= !empty($d['fisico']) ? ' <span title="Entrega en físico" aria-label="Entrega en físico">*</span>' : '' ?> <span class="tit-chip <?= $cl ?>"><?= e($et) ?></span>
+              <?php if (!empty($d['cotejo']) && $est !== 'no_aplica'): ?>
                 <?php if ($fila && $fila['cotejo_en']): ?><span class="tit-chip ok">Original cotejado</span>
-                <?php else: ?><span class="tit-chip rev">Original: el día de tu examen previo</span><?php endif; ?>
+                <?php else: ?><span class="tit-chip rev">Falta cotejar el original</span><?php endif; ?>
               <?php endif; ?></h4>
             <?php if (!empty($d['cotejo']) && $fila && $fila['cotejo_en']): ?>
-              <p class="nota">Cotejado por <?= e((string) $fila['cotejo_nombre']) ?> el <?= e(fecha_corta($fila['cotejo_en'])) ?><?= $fila['cotejo_ruta'] ? ' · <a href="' . e(url(\App\Modules\Titulacion\Services\Archivos::url('tramite_doc', (int) $t['id'], (int) $fila['id']) . '?cotejo=1')) . '" target="_blank" rel="noopener">PDF con sello de cotejo</a>' : '' ?></p>
+              <p class="nota">Cotejado por <?= e((string) $fila['cotejo_nombre']) ?> el <?= e(fecha_corta($fila['cotejo_en'])) ?></p>
             <?php endif; ?>
             <?php if ($d['nota']): ?><p class="nota"><?= e($d['nota']) ?></p><?php endif; ?>
             <?php if ($dc === 'contra_recibo_donacion'): ?><p class="nota"><a href="<?= url('titulacion/libros') ?>">Ver los libros que puedes donar</a></p><?php endif; ?>
@@ -364,8 +364,8 @@ if ($t['estado'] === 'abierto') {
       <?php endforeach; ?>
     <?php endif; ?>
 
-    <?php if (!$bloqueada && array_filter($etapa['docs_estado'] ?? [], static fn(array $x): bool => !empty($x['def']['fisico']) || !empty($x['def']['cotejo']))): ?>
-      <p class="texto-secundario" style="font-size:13px">* Este documento también se entrega en físico en Apoyo a Titulación. Cuando se indica «original el día de tu examen previo», lo llevas con una copia ese día: el personal la coteja contra el PDF que subiste, la sella y registra el cotejo con su firma electrónica; no necesitas ir antes.</p>
+    <?php if (!$bloqueada && array_filter($etapa['docs_estado'] ?? [], static fn(array $x): bool => !empty($x['def']['fisico']))): ?>
+      <p class="texto-secundario" style="font-size:13px">* Este documento también se entrega en físico en el Departamento de Titulación.</p>
     <?php endif; ?>
 
     <?php if (!$bloqueada && !empty($etapa['presencial'])): ?>
@@ -384,7 +384,9 @@ if ($t['estado'] === 'abierto') {
       <?php endif; ?>
     <?php endif; ?>
 
-    <?php if (!$bloqueada && !empty($etapa['agenda']) && empty($etapa['hito'])): include __DIR__ . '/_agenda.php'; endif; ?>
+    <?php if (!$bloqueada && $etapa['sin_cotejo']): ?>
+      <p class="tit-aviso"><?= e(\App\Modules\Titulacion\Flujo::textoSinCotejo($etapa)) ?></p>
+    <?php elseif (!$bloqueada && !empty($etapa['agenda']) && empty($etapa['hito'])): include __DIR__ . '/_agenda.php'; endif; ?>
 
     <?php if (!$bloqueada && isset($etapa['personal'])): $hito = $etapa['hito']; ?>
       <h3><?= e($etapa['personal']['titulo']) ?></h3>

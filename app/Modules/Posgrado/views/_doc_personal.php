@@ -14,7 +14,7 @@ $generado = $formato !== '' ? ($ev['generados'][$formato] ?? null) : null;
 $gbase = 'posgrado/gestion/' . (int) $t['id'];
 $docFirmas = $formato !== '' ? ($ev['firmas'][$formato] ?? null) : null;
 $opera = \App\Modules\Posgrado\PosgradoAccess::esPersonalOperativo();
-$deTitulacion = !empty($fila['sello']);
+$conCotejo = !empty($fila['cotejo']);
 if ($fila['estado'] === 'borrador') {   // aún no se envía a validación
     $doc = null;
     $fila['estado'] = 'pendiente';
@@ -25,38 +25,30 @@ $esActa = ($fila['clave'] ?? '') === 'acta_nacimiento';
 <li class="pos-doc" id="<?= e($prefijo . $fila['clave']) ?>">
   <span class="pos-icono <?= e($clase) ?>" aria-hidden="true"><?= $ico !== '' ? icono($ico, 18) : '' ?></span>
   <div>
-    <h4><?= isset($fila['n']) ? '<small class="texto-secundario">' . e((string) $fila['n']) . '.</small> ' : '' ?><?= e($fila['nombre']) ?> <span class="pos-estado <?= e($clase) ?>"><?= e($texto) ?></span></h4>
+    <h4><?= isset($fila['n']) ? '<small class="texto-secundario">' . e((string) $fila['n']) . '.</small> ' : '' ?><?= e($fila['nombre']) ?> <span class="pos-estado <?= e($clase) ?>"><?= e($texto) ?></span><?php if ($conCotejo): ?> <span class="pos-estado <?= !empty($doc['cotejado_en']) ? 'pos-e-ok' : 'pos-e-pend' ?>"><?= !empty($doc['cotejado_en']) ? 'Original cotejado' : 'Original sin cotejar' ?></span><?php endif; ?></h4>
     <?php if ($doc && !empty($doc['revisor_nombre']) && in_array($fila['estado'], ['validado', 'devuelto', 'recibido'], true)): ?>
-      <p class="pos-legal"><?= e(['validado' => 'Validado', 'devuelto' => 'Devuelto', 'recibido' => 'Recibido'][$fila['estado']]) ?> por <?= e((string) $doc['revisor_nombre']) ?> · <?= e(fecha_corta((string) $doc['revisado_en'])) ?></p>
+      <p class="pos-legal"><?= e(['validado' => 'Formato correcto y legible: validado', 'devuelto' => 'Devuelto', 'recibido' => 'Recibido'][$fila['estado']]) ?> por <?= e((string) $doc['revisor_nombre']) ?> · <?= e(fecha_corta((string) $doc['revisado_en'])) ?></p>
     <?php endif; ?>
     <?php if ($doc && !empty($doc['ruta'])): ?><p class="pos-legal">Subido por <?= e((string) ($doc['subido_nombre'] ?? '')) ?> · <?= e(fecha_corta((string) $doc['creado_en'])) ?></p><?php endif; ?>
-    <?php if ($doc && !empty($doc['cotejado_en'])): ?><p class="pos-legal"><strong><?= $esActa ? 'Código QR verificado por' : 'Cotejado por' ?> <?= e((string) $doc['cotejo_nombre']) ?> · <?= e(fecha_corta((string) $doc['cotejado_en'])) ?></strong></p><?php endif; ?>
+    <?php if ($doc && !empty($doc['cotejado_en'])): ?><p class="pos-legal"><strong>Cotejado con el original por <?= e((string) $doc['cotejo_nombre']) ?> · <?= e(fecha_corta((string) $doc['cotejado_en'])) ?></strong></p><?php endif; ?>
   </div>
   <?php if (!empty($doc['comentario'])): ?><div class="pos-obs"><?= e((string) $doc['comentario']) ?></div><?php endif; ?>
   <?php if ($docFirmas && in_array($tipo, ['firma', 'generado'], true)): ?>
     <div style="grid-column:2"><?php $gestiona = $opera && $t['estado'] === 'abierto'; $volver = $prefijo . $fila['clave']; $fechaExamen = ''; include __DIR__ . '/_firmantes.php'; ?></div>
   <?php endif; ?>
   <div class="pos-doc-acciones">
-    <?php if ($deTitulacion && $doc && !empty($doc['ruta']) && !$bloqueado && $t['estado'] === 'abierto' && !\App\Modules\Posgrado\PosgradoAccess::esDueno($t) && (\App\Modules\Titulacion\TitulacionAccess::esPersonal() || $opera)): ?>
-      <form method="post" enctype="multipart/form-data" action="<?= url('posgrado/copias/' . (int) $t['id'] . '/' . $fila['clave']) ?>">
-        <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="volver" value="gestion">
-        <input type="file" name="archivo" accept=".pdf,application/pdf" data-sin-mejora required aria-label="Copia cotejada: <?= e($fila['nombre']) ?>">
-        <button class="btn btn-mini" type="submit"><?= !empty($fila['copia']) ? 'Reemplazar copia cotejada' : 'Agregar copia cotejada con sello' ?></button>
-      </form>
-    <?php endif; ?>
     <?php if ($doc && !empty($doc['ruta'])): ?>
       <a class="btn btn-mini" href="<?= url('posgrado/documento/' . (int) $doc['id']) ?>" target="_blank" rel="noopener">Ver PDF</a>
     <?php endif; ?>
-    <?php if ($deTitulacion && !empty($fila['copia']['ruta'])): ?>
-      <a class="btn btn-mini" href="<?= url('posgrado/documento/' . (int) $fila['copia']['id']) ?>" target="_blank" rel="noopener">Ver copia cotejada</a>
-    <?php endif; ?>
     <?php if ($tipo === 'pdf' && $doc && !$bloqueado && $opera && in_array($fila['estado'], ['subido', 'validado', 'devuelto'], true)): ?>
-      <?php foreach (array_filter(['validado' => $fila['estado'] !== 'validado' ? 'Validar' : null, 'cotejado' => !$esActa && empty($doc['cotejado_en']) ? 'Cotejado con el original' : null]) as $decision => $boton): ?>
+      <?php foreach (array_filter(['validado' => $fila['estado'] !== 'validado' ? 'Formato correcto y legible' : null,
+          'cotejado' => $conCotejo && $fila['estado'] !== 'devuelto' && empty($doc['cotejado_en']) ? 'Cotejado con el original' : null,
+          'quitar_cotejo' => $conCotejo && $fila['estado'] !== 'devuelto' && !empty($doc['cotejado_en']) ? 'Retirar cotejo' : null]) as $decision => $boton): ?>
         <form method="post" action="<?= url($gbase . '/documento/' . (int) $doc['id']) ?>">
           <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
           <input type="hidden" name="decision" value="<?= e($decision) ?>">
           <?php if ($esActa): ?><label class="pos-check"><input type="checkbox" name="qr" value="1" required> Tiene código QR</label><?php endif; ?>
-          <button class="btn btn-mini <?= $decision === 'validado' ? 'btn-primario' : '' ?>" type="submit"><?= e($boton) ?></button>
+          <button class="btn btn-mini <?= $decision !== 'quitar_cotejo' ? 'btn-primario' : '' ?>" type="submit"><?= e($boton) ?></button>
         </form>
       <?php endforeach; ?>
       <form method="post" action="<?= url($gbase . '/documento/' . (int) $doc['id']) ?>">
@@ -67,7 +59,7 @@ $esActa = ($fila['clave'] ?? '') === 'acta_nacimiento';
         <button class="btn btn-mini btn-peligro" type="submit">Devolver</button>
       </form>
     <?php elseif ($tipo === 'pdf' && !$doc): ?>
-      <span class="texto-secundario"><?= $deTitulacion ? 'La sube el responsable de titulación.' : 'El egresado aún no la envía.' ?></span>
+      <span class="texto-secundario">El egresado aún no lo envía.</span>
     <?php elseif ($tipo === 'fisico' && !$bloqueado && $opera): ?>
       <form method="post" action="<?= url($gbase . '/fisico/' . $fila['clave']) ?>">
         <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
