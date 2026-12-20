@@ -314,7 +314,7 @@ final class ReinscripcionesController extends Controller
     private function solicitudRevisor(string $id): array
     {
         $s = $this->solicitudOVacio($id);
-        if (!Reinscripciones::puedeRevisar($s, Auth::id()) || isset($_SESSION['impersonador'])) {
+        if (!Reinscripciones::puedeRevisar($s, Auth::id())) {
             $this->negar('Revisar solicitud #' . (int) $s['id']);
         }
         return $s;

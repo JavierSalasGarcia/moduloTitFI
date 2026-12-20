@@ -540,6 +540,7 @@ final class Reinscripciones
                 throw new RuntimeException('No se pudo guardar el formato.');
             }
             Database::ejecutar("UPDATE reins_solicitudes SET estado = 'autorizada', pdf = ?, sha256 = ? WHERE id = ?", [$nombre, hash('sha256', $pdf), (int) $s['id']]);
+            \App\Core\FirmaAusencia::registrar('reinscripcion', (int) $s['id'], $revisorId, hash('sha256', $pdf));
             $pdo->commit();
             return true;
         } catch (Throwable $e) {

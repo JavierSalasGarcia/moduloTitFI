@@ -197,6 +197,7 @@ final class GestionController extends TitulacionBase
             redirigir($volver);
         }
         TitulacionRepository::registrarCotejo((int) $d['id'], $tipo, Auth::id(), $hash, $ruta);
+        \App\Core\FirmaAusencia::registrar('titulacion_cotejo', (int) $d['id'], Auth::id(), $hash);
         TitulacionRepository::evento((int) $t['id'], Auth::id(), 'cotejo', 'Original cotejado: ' . $def['nombre'] . ' (' . ($tipo === 'pades' ? 'firma PAdES' : 'sello de cotejo') . ')');
         Audit::record('titulacion::cotejo', 'correcto', 'Documento ' . (int) $d['id'] . ' ' . $tipo);
         $this->sincronizar((int) $t['id']);

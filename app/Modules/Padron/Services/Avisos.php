@@ -242,6 +242,7 @@ final class Avisos
     public static function acusar(int $id): void
     {
         Database::ejecutar("UPDATE padron_avisos SET acuse_en = NOW() WHERE id = ? AND usuario_id = ? AND estado = 'enviado' AND acuse_en IS NULL", [$id, Auth::id()]);
+        \App\Core\FirmaAusencia::registrar('padron_acuse', $id, Auth::id());
         Audit::record('padron::aviso_acuse', 'correcto', 'Aviso ' . $id);
     }
 

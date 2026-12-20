@@ -246,12 +246,8 @@ final class PadronController extends Controller
     public function acusar(string $id): void
     {
         $a = $this->avisoPropio($id);
-        if (isset($_SESSION['impersonador'])) {
-            flash('error', 'Solo el alumno puede acusar de recibido.');
-        } else {
-            Avisos::acusar((int) $a['id']);
-            flash('exito', 'Gracias: quedó registrado tu acuse de recibido.');
-        }
+        Avisos::acusar((int) $a['id']);
+        flash('exito', 'Gracias: quedó registrado tu acuse de recibido.');
         redirigir('padron/acuse/' . $id);
     }
 

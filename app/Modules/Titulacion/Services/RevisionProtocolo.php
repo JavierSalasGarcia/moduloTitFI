@@ -289,7 +289,7 @@ final class RevisionProtocolo
                 FirmaElectronica::pades((int) $usuarioId, $codigo, $sinFirma, FirmaElectronica::almacen() . '/' . $relFinal, $folio, 'Revisión de protocolo');
                 $hash = hash_file('sha256', FirmaElectronica::almacen() . '/' . $relFinal) ?: '';
             } else {
-                $hash = FirmaElectronica::sellar($sinFirma, FirmaElectronica::almacen() . '/' . $relFinal, ['etiqueta' => $etiqueta, 'nombre' => $nombreFirmante, 'folio' => $folio]);
+                $hash = FirmaElectronica::sellar($sinFirma, FirmaElectronica::almacen() . '/' . $relFinal, ['etiqueta' => $etiqueta, 'nombre' => \App\Core\FirmaAusencia::nombre($nombreFirmante, $usuarioId), 'folio' => $folio]);
             }
         } finally {
             @unlink($sinFirma);
@@ -317,11 +317,12 @@ final class RevisionProtocolo
         // El PDF de cada revisor no revela al pasante: la identidad se restituye en el dictamen del comité.
         $v = ['nombre' => 'Reservado (doble ciego)', 'cuenta' => '—'] + self::valores($ronda) + [
             'dictamen' => $asig['propuesta'], 'requiere_coord' => (int) $asig['requiere_coord'] === 1 ? 'si' : 'no',
-            'observaciones' => $obs, 'firmante' => mb_strtoupper((string) $asig['miembro_nombre']),
+            'observaciones' => $obs, 'firmante' => \App\Core\FirmaAusencia::nombre(mb_strtoupper((string) $asig['miembro_nombre']), (int) $usuario['id']),
         ];
         $nivel = FirmaElectronica::nivelRevisores();
         [$ruta, $hash, $tipo] = self::firmarPdf($ronda, 'revision-' . (int) $ronda['id'] . '-a' . (int) $asig['id'], $v, (string) $usuario['nombre'], 'Firma', (int) $usuario['id'], $codigo, $nivel, (int) $asig['id']);
         RevisionRepository::marcarFirmada((int) $asig['id'], $tipo, (int) $usuario['id'], $ruta, $hash);
+        \App\Core\FirmaAusencia::registrar('titulacion_revision', (int) $asig['id'], (int) $usuario['id'], $hash);
         TitulacionRepository::evento((int) $ronda['tramite_id'], (int) $usuario['id'], 'revision', 'Revisión firmada por ' . $asig['miembro_nombre'] . ' (' . ($asig['propuesta'] === 'aprobado' ? 'propone aprobar' : 'propone no aprobar') . ').', false);
         Audit::record('titulacion::revision_firma', 'correcto', 'Asignación ' . (int) $asig['id']);
 
@@ -551,7 +552,7 @@ final class RevisionProtocolo
         $obsPdf = mb_strlen($obs) > 1900 ? mb_substr($obs, 0, 1850) . '… (texto completo en Traza FI)' : $obs;
         $v = self::valores($ronda) + [
             'dictamen' => $dictamen, 'requiere_coord' => $coord, 'observaciones' => $obsPdf,
-            'firmante' => mb_strtoupper(Persona::tratamiento($usuario)),
+            'firmante' => \App\Core\FirmaAusencia::nombre(mb_strtoupper(Persona::tratamiento($usuario)), (int) $usuario['id']),
         ];
         $nivel = FirmaElectronica::nivelRevisores();
         [$ruta, $hash, $tipo] = self::firmarPdf($ronda, 'dictamen-' . (int) $ronda['id'], $v, (string) $usuario['nombre'], 'Firma electrónica', (int) $usuario['id'], $codigo, $nivel);
@@ -574,6 +575,7 @@ final class RevisionProtocolo
             'obs_oficio' => $dictamen === 'aprobado' ? $obsOficio : null,
             'dictaminado_por' => (int) $usuario['id'], 'dictaminado_en' => date('Y-m-d H:i:s'), 'firma_tipo' => $tipo, 'dictamen_ruta' => $ruta, 'dictamen_hash' => $hash,
         ]);
+        \App\Core\FirmaAusencia::registrar('titulacion_dictamen', (int) $ronda['id'], (int) $usuario['id'], $hash);
         if (!empty($ronda['documento_id'])) {
             TitulacionRepository::revisarDocumento(
                 (int) $ronda['documento_id'], $dictamen === 'aprobado' ? 'aprobado' : 'rechazado',

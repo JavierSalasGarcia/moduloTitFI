@@ -246,10 +246,14 @@ final class OficiosSub
     public static function pdf(array $o, bool $borrador, ?array $sello = null, ?array &$marcas = null): string
     {
         $codigo = (string) ($o['codigo'] ?: 'SINCODIGO');
+        $firmante = self::firmante((string) $o['serie']);
+        if (!$borrador) {
+            $firmante['nombre'] = \App\Core\FirmaAusencia::nombre($firmante['nombre'], (int) (Areas::de((string) $o['serie'])['firmante']['id'] ?? 0));
+        }
         $base = OficioPdf::generar([
             'numero_texto' => $o['numero_texto'], 'numero_borrador' => str_replace(['{n}', '{AAAA}'], ['___', substr((string) ($o['fecha'] ?: date('Y-m-d')), 0, 4)], Areas::de((string) $o['serie'])['formato'] ?? 'ACAD/FI/{n}/{AAAA}'), 'fecha' => (string) ($o['fecha'] ?: date('Y-m-d')), 'asunto' => $o['asunto'], 'destinatarios' => $o['dest'],
             'cuerpo_html' => $o['cuerpo_html'], 'ccp' => (string) ($o['ccp'] ?? ''), 'codigo' => $codigo, 'url' => self::urlVerificacion($codigo), 'borrador' => $borrador,
-            'firmante' => self::firmante((string) $o['serie']), 'sello' => $sello,
+            'firmante' => $firmante, 'sello' => $sello,
         ], $marcas);
         // El justificante lleva sus anexos (PDF o imagen) al final del mismo PDF.
         return ($o['plantilla'] ?? 'libre') === Plantillas::JUSTIFICANTE ? Plantillas::unirAnexos($base, (int) $o['id']) : $base;

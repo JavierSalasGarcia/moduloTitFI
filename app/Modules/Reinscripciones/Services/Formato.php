@@ -210,7 +210,8 @@ final class Formato
         $pdf->SetFont('Helvetica', 'B', 8);
         $r = $s['revisor'] ?? [];
         $nombre = trim(((string) ($r['grado'] ?? '')) . ' ' . ((string) ($r['nombre'] ?? '')));
-        $pdf->Cell(80, 3.8, mb_strimwidth($nombre, 0, 60, '…'), 0, 2, 'C');
+        $nombre = \App\Core\FirmaAusencia::nombre(mb_strimwidth($nombre, 0, 60, '…'), (int) ($r['id'] ?? 0));
+        $pdf->Cell(80, 3.8, $nombre, 0, 2, 'C');
         $pdf->SetFont('Helvetica', '', 7);
         $cargo = isset(Reinscripciones::ESPECIALES[$s['ambito']]) ? 'Autorizó · ' . $s['ambito_nombre'] : 'Autorizó · Coordinación de ' . $s['ambito_nombre'];
         $pdf->Cell(80, 3.4, $cargo, 0, 0, 'C');

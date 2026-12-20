@@ -504,6 +504,7 @@ final class SubdireccionController extends Controller
                 "UPDATE ofs_oficios SET estado = 'firmado', firmado_por = ?, firmado_en = NOW(), pdf_firmado = ?, pdf_preparado = NULL, sha256 = ?, cadena_estado = ? WHERE id = ? AND estado = 'en_firma'",
                 [(int) Auth::id(), $nombre, hash('sha256', $final), $cadena['detalle'], (int) $o['id']]
             );
+            \App\Core\FirmaAusencia::registrar('oficio', (int) $o['id'], Auth::id(), hash('sha256', $final));
             OficiosSub::anotar((int) $o['id'], 'firmado', 'Certificado No. ' . $cert['serie']);
             try {
                 Destinatarios::indexar((int) $o['id'], Destinatarios::conCopias($o));   // queda en «Avisos y eventos → Oficios» de sus destinatarios
@@ -580,6 +581,7 @@ final class SubdireccionController extends Controller
             if ($trazoId > 0) {
                 Database::ejecutar('DELETE FROM ofs_trazos WHERE id = ?', [$trazoId]);
             }
+            \App\Core\FirmaAusencia::registrar('oficio', (int) $o['id'], Auth::id(), hash('sha256', $pdf));
             OficiosSub::anotar((int) $o['id'], 'firmado', 'Firma autógrafa');
             try {
                 Destinatarios::indexar((int) $o['id'], Destinatarios::conCopias($o));

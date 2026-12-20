@@ -46,7 +46,7 @@ final class FirmaElectronica
         }
         PdfFirmador::estampar($origenAbs, $salidaAbs, [
             'pagina' => $datos['pagina'] ?? 'ultima', 'posicion' => $datos['posicion'] ?? 'abajo_centro', 'nivel' => 0, 'imagen' => null,
-            'nombre' => $datos['etiqueta'] . ': ' . mb_strimwidth($datos['nombre'], 0, 26, '…'),
+            'nombre' => $datos['etiqueta'] . ': ' . mb_strimwidth($datos['nombre'], 0, str_starts_with($datos['nombre'], '.') ? 27 : 26, '…'),
             'fecha' => date('d/m/Y H:i'), 'folio' => $datos['folio'] . ' ' . substr($hashOrigen, 0, 8),
         ]);
         return hash_file('sha256', $salidaAbs) ?: '';
@@ -81,7 +81,7 @@ final class FirmaElectronica
             'input_pdf' => $origenAbs, 'output_pdf' => $salidaAbs,
             'pfx_path' => $cert['pfx_path'], 'wrapped_secret' => $cert['secreto_envuelto'],
             'field_name' => 'TrazaFI_Tit_' . bin2hex(random_bytes(4)),
-            'signer_name' => $u['nombre'], 'folio' => $folio, 'reason' => $motivo,
+            'signer_name' => \App\Core\FirmaAusencia::nombre((string) $u['nombre'], $usuarioId), 'folio' => $folio, 'reason' => $motivo,
             'page' => 'ultima', 'position' => 'abajo_centro', 'level' => 0,
         ]);
         return (string) $r['sha256_before'];

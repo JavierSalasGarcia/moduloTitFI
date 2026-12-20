@@ -188,6 +188,7 @@ final class SolicitudController extends ConsejosBase
             Database::ejecutar("INSERT INTO consejos_solicitud_obs (solicitud_id, ronda, tipo, autor_id, texto) VALUES (?, ?, 'respuesta', ?, ?)", [$id, max(1, Solicitudes::ronda($id)), (int) Auth::id(), $respuesta]);
         }
         Database::ejecutar("UPDATE consejos_solicitudes SET estado = 'enviada', enviado_en = NOW(), modo_solicitante = ?, comentario = NULL WHERE id = ?", [FirmaConfig::efectivo('solicitud_solicitante'), $id]);
+        \App\Core\FirmaAusencia::registrar('consejos_solicitud', $id, Auth::id());
         $s = Database::una('SELECT * FROM consejos_solicitudes WHERE id = ?', [$id]);
         try {
             SolicitudOficio::regenerar($s);
@@ -210,6 +211,7 @@ final class SolicitudController extends ConsejosBase
         }
         $tipo = $this->post('tipo') === 'enterado' ? 'enterado' : 'vobo';
         Database::ejecutar("UPDATE consejos_solicitudes SET estado = 'visto_bueno', vobo_tipo = ?, vobo_por = ?, vobo_en = NOW(), modo_vobo = ? WHERE id = ?", [$tipo, (int) Auth::id(), FirmaConfig::efectivo('solicitud_vobo'), (int) $s['id']]);
+        \App\Core\FirmaAusencia::registrar('consejos_vobo', (int) $s['id'], Auth::id());
         $s = Database::una('SELECT * FROM consejos_solicitudes WHERE id = ?', [(int) $s['id']]);
         try {
             SolicitudOficio::regenerar($s);

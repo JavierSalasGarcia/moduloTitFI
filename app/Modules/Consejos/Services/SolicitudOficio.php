@@ -34,12 +34,12 @@ final class SolicitudOficio
         $actual = $base;
         if (!empty($s['enviado_en']) && ($s['modo_solicitante'] ?? '') === 'interna') {
             $sal = $abs . '/solicitante.pdf';
-            FirmaElectronica::sellar($actual, $sal, ['etiqueta' => 'Solicita', 'nombre' => Solicitudes::nombreCompleto((int) $s['solicitante_id']), 'folio' => (string) $s['folio'], 'posicion' => 'abajo_izquierda', 'pagina' => 'ultima']);
+            FirmaElectronica::sellar($actual, $sal, ['etiqueta' => 'Solicita', 'nombre' => self::quien('consejos_solicitud', $s, 'solicitante_id', 'enviado_en'), 'folio' => (string) $s['folio'], 'posicion' => 'abajo_izquierda', 'pagina' => 'ultima']);
             $actual = $sal;
         }
         if (!empty($s['vobo_en']) && ($s['modo_vobo'] ?? '') === 'interna') {
             $sal = $abs . '/vobo.pdf';
-            FirmaElectronica::sellar($actual, $sal, ['etiqueta' => $s['vobo_tipo'] === 'enterado' ? 'Enterado' : 'Vo. Bo.', 'nombre' => Solicitudes::nombreCompleto((int) $s['vobo_por']), 'folio' => (string) $s['folio'], 'posicion' => 'abajo_derecha', 'pagina' => 'ultima']);
+            FirmaElectronica::sellar($actual, $sal, ['etiqueta' => $s['vobo_tipo'] === 'enterado' ? 'Enterado' : 'Vo. Bo.', 'nombre' => self::quien('consejos_vobo', $s, 'vobo_por', 'vobo_en'), 'folio' => (string) $s['folio'], 'posicion' => 'abajo_derecha', 'pagina' => 'ultima']);
             $actual = $sal;
         }
         $final = $abs . '/oficio-' . bin2hex(random_bytes(4)) . '.pdf';
@@ -52,6 +52,13 @@ final class SolicitudOficio
         $rel = $dir . '/' . basename($final);
         Database::ejecutar('UPDATE consejos_solicitudes SET oficio_ruta = ? WHERE id = ?', [$rel, (int) $s['id']]);
         return $rel;
+    }
+
+    /** Nombre de quien firmó; con un punto antes si la administración firmó por su ausencia en esta vuelta. */
+    private static function quien(string $contexto, array $s, string $persona, string $cuando): string
+    {
+        $nombre = Solicitudes::nombreCompleto((int) $s[$persona]);
+        return \App\Core\FirmaAusencia::hubo($contexto, (int) $s['id'], (string) $s[$cuando]) ? \App\Core\FirmaAusencia::conPunto($nombre) : $nombre;
     }
 
     private static function pdf(array $s): string

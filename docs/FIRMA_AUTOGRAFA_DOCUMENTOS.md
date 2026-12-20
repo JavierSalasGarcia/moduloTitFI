@@ -66,7 +66,18 @@ uno guardado se carga solo. Es una conveniencia: el estampado, el código y la h
   dueño lo lee (`GET /firmas/mi-garabato`) y puede guardarlo o quitarlo (`POST /firmas/mi-garabato[/quitar]`, con CSRF y auditoría).
 - No aplica a firmas por enlace sin cuenta ni a las páginas del celular (`sinGuardado: true`).
 
+## Firma por ausencia («Entrar como…»)
+
+La administración puede firmar y acusar por otra persona con «Entrar como…» (decisión de la Subdirección Académica, 2026-12-20: hay
+profesores a quienes se les dificulta hacer el trámite). No se bloquea en ningún módulo. `App\Core\FirmaAusencia` concentra las dos reglas:
+
+- **En el documento** lo único que cambia es un punto antes del nombre de quien firma («.DRA. FULANA»): `FirmaAusencia::nombre($nombre, $firmanteId)`.
+  No se agrega ninguna leyenda. Las firmas automáticas o de otra persona no llevan punto aunque haya una sesión así abierta.
+- **En la base** queda la nota en `firma_ausencias` (migración 114): módulo y registro de la firma, por quién se firmó, quién lo hizo,
+  fecha y huella del PDF: `FirmaAusencia::registrar(...)`, además de la bitácora (`firma::por_ausencia`).
+
 ## Reglas para quien agregue otra pantalla de firma
+- Estampa el nombre con `FirmaAusencia::nombre` y llama a `FirmaAusencia::registrar` al guardar la firma (ver «Firma por ausencia»).
 
 - Muestra siempre las dos opciones; la electrónica deshabilitada con `FirmaElectronica::AVISO` mientras no esté autorizada.
 - Reutiliza el lienzo (`public/assets/js/oficios-trazo.js`) y el relevo por QR; no guardes el garabato por tu cuenta: la única copia guardada es la de abajo.

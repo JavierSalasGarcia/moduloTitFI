@@ -303,7 +303,7 @@ final class FirmasController extends Controller
                 $resultado = PadesSigner::firmar([
                     'input_pdf' => $fuente, 'output_pdf' => $storage . '/' . $relSalida,
                     'pfx_path' => $certificado['pfx_path'], 'wrapped_secret' => $certificado['secreto_envuelto'],
-                    'field_name' => $campo, 'signer_name' => $usuario['nombre'], 'folio' => $s['folio'],
+                    'field_name' => $campo, 'signer_name' => \App\Core\FirmaAusencia::nombre((string) $usuario['nombre'], (int) $usuario['id']), 'folio' => $s['folio'],
                     'reason' => 'Firma institucional en Traza FI', 'page' => $pagina,
                     'position' => $posicion, 'level' => $nivel,
                 ]);
@@ -331,6 +331,7 @@ final class FirmasController extends Controller
             }
             Database::ejecutar(
                 "UPDATE firma_firmantes SET estado = 'firmado', respondido_en = NOW() WHERE id = ?", [$mio['id']]);
+            \App\Core\FirmaAusencia::registrar('firmas', (int) $mio['id'], Auth::id());
             Database::ejecutar(
                 "INSERT INTO firma_eventos (solicitud_id, usuario_id, tipo, contenido) VALUES (?, ?, 'firma', ?)",
                 [$s['id'], Auth::id(), 'Documento(s) firmado(s) mediante PAdES con certificado individual y segundo factor.']);
@@ -462,6 +463,7 @@ final class FirmasController extends Controller
                 throw new \RuntimeException('El trazo del celular venció o no ha llegado. Vuelve a capturarlo.');
             }
             $usuario = Database::una('SELECT nombre FROM usuarios WHERE id = ?', [Auth::id()]);
+            $usuario['nombre'] = \App\Core\FirmaAusencia::nombre((string) $usuario['nombre'], Auth::id());
             $docs = Database::todas("SELECT * FROM firma_documentos WHERE solicitud_id = ? AND tipo <> 'hoja_firmas' ORDER BY id", [$s['id']]);
             if (!$docs) {
                 throw new \RuntimeException('La solicitud no tiene documentos por firmar.');
@@ -497,6 +499,7 @@ final class FirmasController extends Controller
                 Database::ejecutar('UPDATE firma_documentos SET archivo_firmado = ?, estampable = 1 WHERE id = ?', [$n['rel'], $n['d']['id']]);
             }
             Database::ejecutar("UPDATE firma_firmantes SET estado = 'firmado', respondido_en = NOW() WHERE id = ?", [$mio['id']]);
+            \App\Core\FirmaAusencia::registrar('firmas', (int) $mio['id'], Auth::id(), count($nuevos) === 1 ? $nuevos[0]['despues'] : '');
             Database::ejecutar("INSERT INTO firma_eventos (solicitud_id, usuario_id, tipo, contenido) VALUES (?, ?, 'firma', ?)",
                 [$s['id'], Auth::id(), 'Documento(s) firmado(s) con firma autógrafa (garabato). Códigos: ' . implode(', ', array_column($nuevos, 'codigo')) . '.']);
             $pdo->commit();
@@ -815,6 +818,9 @@ final class FirmasController extends Controller
 
         $firmantes = array_map(function (array $f) use ($storage): array {
             $f['imagen'] = $f['imagen'] ? $storage . '/' . $f['imagen'] : null;
+            if ($f['estado'] === 'firmado' && \App\Core\FirmaAusencia::hubo('firmas', (int) $f['id'])) {
+                $f['nombre'] = \App\Core\FirmaAusencia::conPunto((string) $f['nombre']);
+            }
             return $f;
         }, Database::todas(
             'SELECT f.*, u.nombre, u.email, uf.imagen

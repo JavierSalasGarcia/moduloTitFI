@@ -253,6 +253,7 @@ final class FirmasExternas
         $relativa = 'titulacion/' . (int) $t['id'] . '/' . preg_replace('/[^a-z_]/', '', (string) $doc['clave']) . '_' . bin2hex(random_bytes(8)) . '.pdf';
         $destino = FirmaElectronica::almacen() . '/' . $relativa;
         $persona = mb_strtoupper(\App\Core\Persona::tratamiento(\App\Core\Persona::completar(['nombre' => $f['nombre'], 'grado' => $f['grado'], 'genero' => $f['genero']], (string) $f['email'])));
+        $persona = \App\Core\FirmaAusencia::nombre($persona, (int) $usuario['id']);
         $rol = \App\Core\Persona::f(['genero' => $f['genero']], self::etiquetaRol((string) $f['rol']), self::etiquetaRol((string) $f['rol']) . 'a');
         $codigo = null;
         if ($metodo === 'autografa') {
@@ -260,7 +261,7 @@ final class FirmasExternas
             if ($copia !== null && ($sugerida = FirmaArea::sugerida($copia)) !== null) {
                 $area['copia'] = $sugerida;
             }
-            $codigo = FirmaArea::estampar($origen, $destino, $area, $png, [$persona, $rol . ' · ' . $t['folio']], (string) $t['folio'], (int) $doc['id'], (int) $f['id'], (int) $usuario['id'], (string) $f['nombre']);
+            $codigo = FirmaArea::estampar($origen, $destino, $area, $png, [$persona, $rol . ' · ' . $t['folio']], (string) $t['folio'], (int) $doc['id'], (int) $f['id'], (int) $usuario['id'], \App\Core\FirmaAusencia::nombre((string) $f['nombre'], (int) $usuario['id']));
         } else {
             $mm = 25.4 / 72;
             SelloPdf::estampar($origen, $destino, (int) $area['p'], ((float) $area['x'] + (float) $area['w'] / 2) * $mm, ((float) $area['y'] + (float) $area['h']) * $mm,
@@ -270,6 +271,7 @@ final class FirmasExternas
         Database::ejecutar('UPDATE tit_documentos SET ruta = ? WHERE id = ?', [$relativa, (int) $doc['id']]);
         Database::ejecutar("UPDATE tit_firmas_externas SET estado = 'firmada', firmada_en = ?, firmante_id = ?, hash_firmado = ?, area = ?, metodo = ?, codigo = ? WHERE id = ?",
             [date('Y-m-d H:i:s'), (int) $usuario['id'], $hash, json_encode($area), $metodo, $codigo, (int) $f['id']]);
+        \App\Core\FirmaAusencia::registrar('titulacion_firma', (int) $f['id'], (int) $usuario['id'], $hash);
         TitulacionRepository::evento((int) $t['id'], (int) $usuario['id'], 'firma', ucfirst(self::queSeFirma((string) $doc['clave'])[0]) . ': firmó ' . mb_strtolower(self::etiquetaRol((string) $f['rol'])) . ' ' . $f['nombre'] . ($metodo === 'autografa' ? ' (firma autógrafa, código ' . $codigo . ')' : ''), true);
         Audit::record('titulacion::firma_externa', 'correcto', $f['rol'] . ' · ' . $metodo . ' · ' . $t['folio'] . ' · ' . substr($hash, 0, 12));
         if ($f['rol'] === 'pasante') {

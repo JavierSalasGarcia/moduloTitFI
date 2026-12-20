@@ -245,7 +245,7 @@ final class SubdireccionFirma
         }
         $relativa = 'titulacion/' . (int) $t['id'] . '/subdireccion/' . $s['formato'] . ($rol === 'jefe_titulacion' ? '_vobo' : '') . '_' . bin2hex(random_bytes(6)) . '.pdf';
         $destino = FirmaElectronica::almacen() . '/' . $relativa;
-        self::estampar($origen, $destino, $caja, $capacidad, (string) $t['folio'], $rol, (string) $s['formato']);
+        self::estampar($origen, $destino, $caja, $capacidad, (string) $t['folio'], $rol, (string) $s['formato'], $usuarioId);
         $hash = hash_file('sha256', $destino) ?: '';
         $ahora = date('Y-m-d H:i:s');
         $st = Database::pdo()->prepare(
@@ -257,6 +257,7 @@ final class SubdireccionFirma
             @unlink($destino);
             return;
         }
+        \App\Core\FirmaAusencia::registrar('titulacion_subdireccion', $solicitudId, $usuarioId, $hash);
         if ($rol === 'jefe_titulacion' && $s['formato'] === 'oficio_aprobacion_tema') {
             // El Vo. Bo. no concluye el documento: la firma de la Subdirección se estampa sobre esta versión.
             Database::ejecutar('UPDATE tit_documentos SET ruta = ? WHERE id = ?', [$relativa, (int) $doc['id']]);
@@ -295,7 +296,7 @@ final class SubdireccionFirma
     }
 
     /** Sello visible sobre el nombre impreso: nombre y cargo de quien firma, folio y huella; leyenda solo si no firmó en persona. */
-    private static function estampar(string $origenAbs, string $salidaAbs, array $caja, string $capacidad, string $folio, string $rol, string $formato = ''): void
+    private static function estampar(string $origenAbs, string $salidaAbs, array $caja, string $capacidad, string $folio, string $rol, string $formato = '', ?int $usuarioId = null): void
     {
         $mm = 25.4 / 72;
         $huella = substr(hash_file('sha256', $origenAbs) ?: '', 0, 8);
@@ -308,7 +309,7 @@ final class SubdireccionFirma
         SelloPdf::estampar(
             $origenAbs, $salidaAbs, (int) ($caja['p'] ?? 0),
             ((float) $caja['x'] + (float) $caja['w'] / 2) * $mm, (float) $caja['y'] * $mm - 1.5,
-            $etiqueta, [$nombre, 'Firmado el ' . date('d/m/Y H:i') . ' · ' . $folio . ' ' . $huella],
+            $etiqueta, [\App\Core\FirmaAusencia::nombre($nombre, $usuarioId), 'Firmado el ' . date('d/m/Y H:i') . ' · ' . $folio . ' ' . $huella],
             self::LEYENDAS[$capacidad] ?? ''
         );
     }

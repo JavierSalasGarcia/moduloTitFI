@@ -83,7 +83,7 @@ final class ProtocoloRegistrado
             SelloPdf::estampar(
                 $unido, FirmaElectronica::almacen() . '/' . $relFinal, (int) $c['p'], ((float) $c['x'] + (float) $c['w'] / 2) * $mm, (float) $c['y'] * $mm - 1.0,
                 'FIRMA ELECTRÓNICA · RESPONSABLE DEL COMITÉ',
-                [mb_strtoupper($responsable), 'Firmado el ' . date('d/m/Y H:i') . ' · ' . $tramite['folio']]
+                [\App\Core\FirmaAusencia::nombre(mb_strtoupper($responsable), (int) $usuario['id']), 'Firmado el ' . date('d/m/Y H:i') . ' · ' . $tramite['folio']]
             );
         } finally {
             @unlink($portada);

@@ -347,7 +347,7 @@ final class Solicitudes
             // Cabecera corta para que quepa en el sello; SelloPdf la rotula «CONFORMIDAD» mientras no se apruebe la firma electrónica.
             $cabecera = 'FIRMA ELECTRÓNICA · CONSTANCIA ' . Folio::siglas((int) $s['departamento_id']);
             SelloPdf::estampar($origen, $destino, (int) $caja['p'], (float) $caja['x'], (float) $caja['y'], $cabecera,
-                [mb_strtoupper((string) $s['firmante_nombre']), 'Firmado el ' . date('d/m/Y H:i', strtotime($ahora)) . ' · ' . $s['folio']]);
+                [\App\Core\FirmaAusencia::nombre(mb_strtoupper((string) $s['firmante_nombre']), $firmanteId), 'Firmado el ' . date('d/m/Y H:i', strtotime($ahora)) . ' · ' . $s['folio']]);
             $hash = (string) hash_file('sha256', $destino);
             $n = self::afectadas(
                 "UPDATE cst_solicitudes SET estado = 'firmada', firmada_en = ?, ruta_firmado = ?, huella_firmado = ?, firmada_ip = ?, firmada_agente = ? WHERE id = ? AND estado = 'en_firma'",
@@ -357,6 +357,7 @@ final class Solicitudes
                 @unlink($destino);
                 throw new RuntimeException('Esta constancia ya no está esperando tu firma.');
             }
+            \App\Core\FirmaAusencia::registrar('constancia', $id, $firmanteId, $hash);
             self::anotar($id, $firmanteId, 'firmada');
         } finally {
             Database::valor('SELECT RELEASE_LOCK(?)', [$lock]);

@@ -22,7 +22,7 @@ final class Cotejo
         }
         $rel = 'titulacion/' . (int) $tramite['id'] . '/cotejo-' . (int) $doc['id'] . '-' . bin2hex(random_bytes(4)) . '.pdf';
         try {
-            FirmaElectronica::sellar($origen, FirmaElectronica::almacen() . '/' . $rel, ['etiqueta' => 'Cotejo', 'nombre' => (string) $usuario['nombre'], 'folio' => (string) $tramite['folio'], 'posicion' => 'abajo_derecha']);
+            FirmaElectronica::sellar($origen, FirmaElectronica::almacen() . '/' . $rel, ['etiqueta' => 'Cotejo', 'nombre' => \App\Core\FirmaAusencia::nombre((string) $usuario['nombre'], (int) $usuario['id']), 'folio' => (string) $tramite['folio'], 'posicion' => 'abajo_derecha']);
             return [$hash, $rel];
         } catch (Throwable) {
             // Algunos PDF no se pueden estampar; el cotejo igual queda registrado con su huella.

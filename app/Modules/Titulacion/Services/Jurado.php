@@ -162,7 +162,7 @@ final class Jurado
             SelloPdf::estampar(
                 $origen, FirmaElectronica::almacen() . '/' . $relativa, (int) $caja['p'], ((float) $caja['x'] + (float) $caja['w'] / 2) * $mm, (float) $caja['y'] * $mm - 1.0,
                 'FIRMA ELECTRÓNICA · COORDINACIÓN DE DOCENCIA',
-                [mb_strtoupper((string) $a['coord_nombre']), 'Firmado el ' . date('d/m/Y H:i') . ' · ' . $t['folio'] . ' ' . substr(hash('sha256', $bytes), 0, 8)]
+                [\App\Core\FirmaAusencia::nombre(mb_strtoupper((string) $a['coord_nombre']), (int) $usuario['id']), 'Firmado el ' . date('d/m/Y H:i') . ' · ' . $t['folio'] . ' ' . substr(hash('sha256', $bytes), 0, 8)]
             );
         } finally {
             @unlink($origen);
@@ -174,6 +174,7 @@ final class Jurado
         if ($st->rowCount() === 0) {
             return;
         }
+        \App\Core\FirmaAusencia::registrar('titulacion_jurado', (int) $a['id'], (int) $usuario['id'], hash_file('sha256', FirmaElectronica::almacen() . '/' . $relativa) ?: '');
         // Oficios individuales: pasan a la firma de la Subdirección.
         foreach ($sin as $s) {
             $s['id'] = Database::ejecutar(
@@ -293,10 +294,11 @@ final class Jurado
             FirmaElectronica::almacen() . '/' . $origenRel, FirmaElectronica::almacen() . '/' . $relativa, (int) $caja['p'], 38.0, (float) $caja['y'] * $mm - 1.0,
             'ACUSE DE RECIBIDO · SINODAL',
             // Vale la fecha en que se le notificó, no la del clic: el plazo del pasante no depende de cuándo abra el correo.
-            [mb_strtoupper((string) $s['nombre']), 'Notificado el ' . date('d/m/Y', strtotime((string) ($s['enviado_en'] ?: 'now'))) . ' · ' . $t['folio']]
+            [\App\Core\FirmaAusencia::nombre(mb_strtoupper((string) $s['nombre']), (int) $usuario['id']), 'Notificado el ' . date('d/m/Y', strtotime((string) ($s['enviado_en'] ?: 'now'))) . ' · ' . $t['folio']]
         );
         $hash = hash_file('sha256', FirmaElectronica::almacen() . '/' . $relativa) ?: '';
         Database::ejecutar("UPDATE tit_sinodales SET estado = 'acuse', acuse_en = ?, firmante_id = ?, ruta_acuse = ?, hash_acuse = ? WHERE id = ?", [date('Y-m-d H:i:s'), (int) $usuario['id'], $relativa, $hash, (int) $s['id']]);
+        \App\Core\FirmaAusencia::registrar('titulacion_acuse_sinodal', (int) $s['id'], (int) $usuario['id'], $hash);
         Database::ejecutar('UPDATE tit_documentos SET subdir_ruta = ? WHERE id = ?', [$relativa, (int) $doc['id']]);
         TitulacionRepository::evento((int) $t['id'], (int) $usuario['id'], 'jurado', 'Acuse de recibido del oficio por ' . $s['nombre'] . '.', true);
         Audit::record('titulacion::acuse_sinodal', 'correcto', $t['folio'] . ' · ' . substr($hash, 0, 12));

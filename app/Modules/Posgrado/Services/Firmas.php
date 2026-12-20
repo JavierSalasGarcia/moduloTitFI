@@ -623,6 +623,8 @@ final class Firmas
         }
         $ahora = date('Y-m-d H:i:s');
         [$cabecera, $lineas] = self::textoSello($f, $t, $ahora);
+        $firmante = (int) ($ctx['usuario_id'] ?? 0);
+        $lineas[0] = \App\Core\FirmaAusencia::nombre((string) $lineas[0], $firmante);
         // Si el documento repite la firma en varias hojas, el recuadro marcado se usa en todas ellas.
         $paginas = array_values(array_unique(array_map(static fn(array $s): int => (int) $s['p'], $caja['sellos'])));
         if (count($paginas) > 1) {
@@ -655,6 +657,7 @@ final class Firmas
             [$ahora, $ctx['usuario_id'] ?? null, mb_substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45), mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255), $hash,
                 $respuestas !== null ? json_encode($respuestas) : null, $ahora, self::venceVistoBueno($t), (int) $f['id']]
         );
+        \App\Core\FirmaAusencia::registrar('posgrado_firma', (int) $f['id'], $firmante, $hash);
         $nombreDoc = self::nombreDocumento((string) $f['documento']);
         $accion = in_array($f['documento'], ['acuse', 'acuse_previo'], true) && $f['rol'] === 'sinodal' ? 'acusó de recibido' : 'firmó';
         PosgradoRepository::evento((int) $t['id'], (int) ($ctx['usuario_id'] ?? 0) ?: (int) $t['alumno_id'], 'firma',
