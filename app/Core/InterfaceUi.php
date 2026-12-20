@@ -11,7 +11,7 @@ final class InterfaceUi
         'foro'=>'Foro','comisiones'=>'Comisiones de trabajo','encuestas'=>'Encuestas','grupos-destinatarios'=>'Grupos de destinatarios',
         'busqueda'=>'Buscar en Traza FI','directorio'=>'Directorio','funciones'=>'Mis funciones',
         'teams'=>'Carpetas de Teams','enlaces'=>'Mis enlaces','recursos'=>'Recursos','ajustes'=>'Ajustes','seguridad'=>'Acceso seguro',
-        'alumnos'=>'Alumnos','usuarios'=>'Usuarios y coordinadores','accesos'=>'Cuentas y acceso','auditoria'=>'Registro de acciones','cuenta'=>'Mi cuenta','verificar'=>'Verificar correo','plan'=>'Plan de Desarrollo FI','posgrado'=>'Obtención de grado','titulacion'=>'Titulación','constancias'=>'Constancias firmadas','consejos'=>'Consejos'];
+        'alumnos'=>'Alumnos','usuarios'=>'Usuarios y coordinadores','accesos'=>'Cuentas y acceso','auditoria'=>'Registro de acciones','cuenta'=>'Mi cuenta','verificar'=>'Verificar correo','plan'=>'Plan de Desarrollo FI','posgrado'=>'Obtención de grado','titulacion'=>'Titulación','constancias'=>'Constancias firmadas','consejos'=>'Consejos','herramientas'=>'Herramientas'];
 
     /** Un enlace por grupo en el menú lateral; las páginas de entrada viven en `seccion/<slug>`. */
     public const GRUPOS = [
@@ -23,6 +23,7 @@ final class InterfaceUi
         'Avisos y agenda' => ['slug' => 'agenda', 'icono' => 'reloj', 'frase' => 'Avisos y eventos de la Facultad, tu calendario y reuniones, y la ocupación de auditorios y salas.'],
         'Comunidad' => ['slug' => 'comunidad', 'icono' => 'usuarios', 'frase' => 'Directorio, estructura académica, foro, encuestas y comisiones para conocer y participar con la comunidad.', 'directo' => true],
         'Documentos' => ['slug' => 'documentos', 'icono' => 'lista', 'frase' => 'Planes de estudio, archivo documental, biblioteca de PDF y enlaces, carpetas de Teams, documentos de la Facultad y tus enlaces.'],
+        'Herramientas' => ['slug' => 'herramientas', 'icono' => 'herramienta', 'frase' => 'Utilerías rápidas para tu día a día. Funcionan en tu dispositivo y no guardan nada en Traza FI.', 'siempre' => true],
         'Gestión de mi área' => ['slug' => 'gestion', 'icono' => 'edificio', 'frase' => 'Lo que administras para tu área: seguimiento de casos, profesores, formularios, accesos especiales y el Plan de Desarrollo.'],
         'Administración' => ['slug' => 'administracion', 'icono' => 'engrane', 'frase' => 'Personas y permisos, ajustes y registro de acciones de la plataforma.'],
     ];
@@ -168,6 +169,7 @@ final class InterfaceUi
             'foro', 'encuestas', 'comisiones', 'concursos', 'directorio' => 'Comunidad',
             'asuntos', 'profesores', 'formularios', 'concesiones', 'padron' => 'Gestión de mi área',
             'ajustes' => 'Administración',
+            'herramientas' => 'Herramientas',
             'recursos' => empty($item['dinamico']) ? 'Administración' : 'Documentos',
             default => 'Documentos',
         };
@@ -209,7 +211,7 @@ final class InterfaceUi
             unset($item);
             // «Inicio» y las cuentas de egresado (cuyo alcance es solo Titulación, sin página de entrada) se pintan entrada por entrada.
             $suelto = $nombre === 'Inicio' || $egresado;
-            $grupos[$nombre] = $grupo + $meta + ['nombre' => $nombre, 'contador' => $total, 'pagina' => !$suelto && count($grupo['items']) > 1];
+            $grupos[$nombre] = $grupo + $meta + ['nombre' => $nombre, 'contador' => $total, 'pagina' => !$suelto && (count($grupo['items']) > 1 || !empty($meta['siempre']))];
             if ($suelto) {
                 // «Mi perfil» es un grupo desplegable: sus apartados (según el rol) y la seguridad de la cuenta.
                 $acordeones = $nombre === 'Inicio' ? ['perfil' => ['Mi perfil', 'usuario', 'Resumen de mi cuenta']] : [];
@@ -240,7 +242,7 @@ final class InterfaceUi
                         'contador' => $item['contador'], 'grupo' => $nombre, 'slug' => $meta['slug'], 'items' => [$item], 'pagina' => false];
                 }
             } else {
-                $unico = count($grupo['items']) === 1;
+                $unico = count($grupo['items']) === 1 && empty($meta['siempre']);   // «siempre»: el grupo conserva su nombre aunque tenga una sola opción
                 $enlaces[] = ['etiqueta' => $unico ? $grupo['items'][0]['titulo'] : ($meta['etiqueta'] ?? $nombre), 'ruta' => $unico ? $grupo['items'][0]['ruta'] : 'seccion/' . $meta['slug'],
                     'icono' => $meta['icono'], 'contador' => $total, 'grupo' => $nombre, 'slug' => $meta['slug'], 'items' => $grupo['items'], 'pagina' => !$unico, 'directo' => !empty($meta['directo'])];
             }

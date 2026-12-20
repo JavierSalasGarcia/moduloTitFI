@@ -271,3 +271,43 @@ button.consulta-notificacion { cursor:pointer; font:inherit; }
 .centro-ayuda { margin:-6px 0 14px; }
 [data-panel][hidden] { display:none !important; }
 @media (max-width:700px) { .centro-pestanas { margin-left:-12px; margin-right:-12px; padding:0 12px; } .centro-pestanas a { padding:0 12px; font-size:14px; } }
+
+/* ── Herramientas: generador de QR ──────────────── */
+.qr-intro { max-width:760px; margin:-8px 0 18px; color:var(--ux-muted); }
+.qr-columnas { display:grid; grid-template-columns:minmax(0,1fr) minmax(280px,380px); gap:20px; align-items:start; }
+.ux-app .qr-tarjeta { padding:20px; margin:0 0 20px; }
+.ux-app .qr-tarjeta .qr-paso { margin:0 0 12px; }
+.qr-paso,.qr-tipos legend,.qr-diseno > summary { font-size:17px; font-weight:650; color:var(--verde-900,#2C5234); margin:0 0 12px; padding:0; }
+.qr-diseno > summary { cursor:pointer; margin:0; min-height:28px; }
+.qr-diseno[open] > summary { margin-bottom:14px; }
+.qr-tipos { border:0; padding:0; margin:0 0 22px; display:flex; flex-wrap:wrap; gap:8px; }
+.qr-tipos label { position:relative; cursor:pointer; }
+.ux-app .qr-tipos input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.qr-tipos span { display:flex; align-items:center; min-height:44px; padding:8px 16px; border:1px solid #8a9a90; border-radius:999px; background:#fff; font-size:14px; }
+.qr-tipos input:checked + span { background:var(--ux-accent); border-color:var(--ux-accent); color:#fff; font-weight:650; }
+.qr-tipos input:focus-visible + span { outline:3px solid #327547; outline-offset:3px; }
+.qr-panel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 16px; align-items:start; }
+.qr-ancho { grid-column:1/-1; }
+.qr-sin-margen { margin:0; }
+.qr-campo { display:block; min-width:0; }
+.qr-campo > span { display:block; margin-bottom:4px; font-size:14px; font-weight:600; }
+.qr-campo input,.qr-campo select,.qr-campo textarea { width:100%; margin:0; font-size:16px; }
+.ux-app .qr-campo input[type=color] { height:44px; padding:4px; cursor:pointer; }
+.qr-campo small { display:block; margin-top:4px; font-size:13px; line-height:1.4; color:var(--ux-muted); }
+.ux-app .qr-campo [aria-invalid] { border-color:#b91c1c; }
+.qr-casilla { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; }
+.qr-resultado { position:sticky; top:80px; }
+.qr-vista { display:flex; align-items:center; justify-content:center; min-height:240px; padding:12px; border:1px solid var(--ux-line); border-radius:10px; background:#fff; text-align:center; color:var(--ux-muted); }
+.qr-vista svg { display:block; width:100%; max-width:300px; height:auto; }
+.qr-vista.qr-cuadricula { background:repeating-conic-gradient(#eef1ee 0 25%,#fff 0 50%) 0 0/20px 20px; }
+.qr-estado { min-height:22px; margin:8px 0; font-size:14px; font-weight:600; color:var(--verde-900,#2C5234); }
+.qr-estado.qr-mal { color:#b91c1c; }
+.qr-avisos { margin:0 0 12px; padding:0; list-style:none; display:grid; gap:6px; }
+.qr-avisos li { padding:8px 12px; border-radius:8px; background:#fff8e6; border:1px solid #f3d27a; color:#5c4400; font-size:13px; }
+.qr-botones { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+.qr-botones .btn { flex:1 1 130px; justify-content:center; text-align:center; }
+.qr-botones .btn-primario { flex-basis:100%; }
+.qr-botones .btn:disabled { opacity:.5; cursor:not-allowed; }
+.qr-consejo { margin:0; font-size:13px; }
+@media(max-width:900px) { .qr-columnas { grid-template-columns:minmax(0,1fr); gap:0; } .qr-resultado { position:static; } }
+@media(max-width:520px) { .qr-panel { grid-template-columns:minmax(0,1fr); } .ux-app .qr-tarjeta { padding:16px; } .qr-tipos span { padding:8px 13px; } }

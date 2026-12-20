@@ -1,0 +1,29 @@
+{
+  "clave": "herramientas",
+  "nombre": "Herramientas",
+  "version": "1.0.0",
+  "descripcion": "Utilerías para todas las cuentas que funcionan en el navegador y no guardan nada en la plataforma.",
+  "roles": [],
+  "consulta": [
+    {
+      "ruta": "herramientas/qr",
+      "titulo": "Generador de QR",
+      "descripcion": "Crea y descarga códigos QR para enlaces, Wi-Fi, contactos, WhatsApp, correo, eventos y más. No se guardan en la plataforma.",
+      "palabras": "qr codigo codigos generar crear descargar enlace url wifi contacto vcard whatsapp sms telefono ubicacion evento herramienta herramientas"
+    }
+  ],
+  "menu": [
+    {
+      "seccion": "RECURSOS",
+      "titulo": "Generador de QR",
+      "ruta": "herramientas/qr",
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
+      "orden": 40,
+      "descripcion": "Crea y descarga códigos QR para enlaces, Wi-Fi, contactos, WhatsApp, eventos y más."
+    }
+  ],
+  "rutas": {
+    "GET /herramientas": ["App\\Modules\\Herramientas\\HerramientasController", "index"],
+    "GET /herramientas/qr": ["App\\Modules\\Herramientas\\HerramientasController", "qr"]
+  }
+}

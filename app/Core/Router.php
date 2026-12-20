@@ -92,7 +92,7 @@ final class Router
                         }
                         redirigir('login');
                     }
-                    if ($egresado && !in_array($r['modulo'], ['titulacion', 'libros', 'auth', 'seguridad'], true)) {
+                    if ($egresado && !in_array($r['modulo'], ['titulacion', 'libros', 'auth', 'seguridad', 'herramientas'], true)) {
                         Audit::record($r['modulo'].'::acceso','denegado','Cuenta de egresado: solo Titulación');
                         http_response_code(403);
                         View::render('errores/403', ['titulo' => 'Acceso restringido']);
