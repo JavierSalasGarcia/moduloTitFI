@@ -55,7 +55,7 @@ $csrf = e(Auth::csrfToken());
       <label>Sinodales propietarios <input type="number" name="propietarios" min="1" max="5" value="<?= (int) $param['examen']['propietarios'] ?>" required></label>
       <label>Sinodales suplentes <input type="number" name="suplentes" min="0" max="5" value="<?= (int) $param['examen']['suplentes'] ?>" required></label>
     </div>
-    <label style="display:block;margin-top:14px">Días no laborables (AAAA-MM-DD, uno por línea; no cuentan como hábiles)
+    <label style="display:block;margin-top:14px">Días no laborables adicionales (AAAA-MM-DD, uno por línea). Las suspensiones y vacaciones del Calendario Escolar ya no cuentan como hábiles; no hace falta repetirlas.
       <textarea name="inhabiles" rows="4" placeholder="2026-11-02&#10;2026-11-16"><?= e($param['inhabiles']) ?></textarea></label>
     <div class="acciones-formulario"><button class="btn btn-primario" type="submit">Guardar parámetros</button></div>
   </form>

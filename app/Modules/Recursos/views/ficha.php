@@ -1,6 +1,4 @@
 <?php use App\Core\Auth; ?>
-<?php $calendarioEscolar=(int)$r['id']===1 && $r['titulo']==='Calendario Escolar'; ?>
-<?php if ($calendarioEscolar) require __DIR__.'/calendario_2026_b.php'; ?>
 <div class="rejilla-detalle">
   <section class="card">
     <header class="tarjeta-cabecera columna-movil">
@@ -22,10 +20,8 @@
     <?php endif; ?>
 
     <?php if ($r['notas_admin']): ?>
-      <?php if ($calendarioEscolar): ?><details><summary>Ver todas las fechas en texto</summary><?php endif; ?>
       <h3 class="subtitulo">Notas del administrador</h3>
       <div class="ruta-flujo" style="display:block"><?= nl2br(e($r['notas_admin'])) ?></div>
-      <?php if ($calendarioEscolar): ?></details><?php endif; ?>
     <?php endif; ?>
 
     <h3 class="subtitulo">Mis notas personales</h3>

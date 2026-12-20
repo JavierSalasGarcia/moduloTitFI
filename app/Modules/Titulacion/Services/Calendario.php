@@ -5,7 +5,7 @@ namespace App\Modules\Titulacion\Services;
 
 use DateTimeImmutable;
 
-/** Días hábiles (lunes a viernes, sin las fechas no laborables de Ajustes) y semáforo de plazos. */
+/** Días hábiles (lunes a viernes, sin los días sin labores del calendario escolar ni los adicionales de Ajustes) y semáforo de plazos. */
 final class Calendario
 {
     private static ?array $inhabiles = null;
@@ -14,7 +14,7 @@ final class Calendario
     private static function inhabiles(): array
     {
         if (self::$inhabiles === null) {
-            self::$inhabiles = [];
+            self::$inhabiles = array_fill_keys(array_keys(\App\Core\CalendarioEscolar::sinLabores()), true);
             $texto = function_exists('ajuste') ? \ajuste('titulacion_dias_inhabiles', '') : '';
             foreach (preg_split('/[\s,;]+/', $texto, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $f) {
                 $d = DateTimeImmutable::createFromFormat('!Y-m-d', $f);

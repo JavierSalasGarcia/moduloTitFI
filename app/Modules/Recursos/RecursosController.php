@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Modules\Recursos;
 
 use App\Core\Auth;
+use App\Core\CalendarioEscolar;
 use App\Core\Controller;
 use App\Core\Database;
 use App\Core\View;
@@ -29,7 +30,25 @@ final class RecursosController extends Controller
             'SELECT * FROM recurso_notas WHERE recurso_id = ? AND usuario_id = ? ORDER BY creado_en',
             [$r['id'], Auth::id()]);
 
+        if ((int) $r['id'] === 1 && $r['titulo'] === 'Calendario Escolar') {
+            $sem = (string) (is_string($_GET['semestre'] ?? null) ? $_GET['semestre'] : '');
+            $this->vista('calendario_escolar', ['titulo' => $r['titulo'], 'r' => $r, 'notas' => $notas,
+                'sem' => CalendarioEscolar::semestre($sem) ? $sem : CalendarioEscolar::vigente()]);
+            return;
+        }
         $this->vista('ficha', ['titulo' => $r['titulo'], 'r' => $r, 'notas' => $notas]);
+    }
+
+    /** PDF oficial del calendario escolar de un semestre. */
+    public function calendarioPdf(string $semestre): void
+    {
+        $s = CalendarioEscolar::semestre($semestre);
+        if ($s === null) {
+            http_response_code(404);
+            View::render('errores/404', ['titulo' => 'Página no encontrada']);
+            return;
+        }
+        descargar_archivo($s['pdf']);
     }
 
     public function archivo(string $id): void
