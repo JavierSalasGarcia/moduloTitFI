@@ -141,6 +141,9 @@ final class PadronController extends Controller
         $motivo = $this->post('motivo');
         $id = (int) $this->post('usuario_id');
         $antes = Avisos::foto($id);
+        if (in_array($this->post('decision'), ['unificar', 'unificar_otra'], true)) {
+            $this->unificar($id, $this->post('decision') === 'unificar');
+        }
         if ($this->post('decision') === 'pasar') {
             try {
                 $otras = PadronAlumnos::conNumeroValidado($id);
@@ -167,6 +170,23 @@ final class PadronController extends Controller
             PadronAlumnos::resolver($id, $aceptar, (int) Auth::id(), $motivo);
             $correo = Avisos::preparar($id, $antes, $aceptar ? '' : 'Motivo: ' . $motivo . "\nPuedes corregir tu número en Mi perfil.");
             flash('exito', ($aceptar ? 'El número de cuenta quedó validado.' : 'El número de cuenta quedó rechazado.') . ($correo ? self::REVISA : ''));
+        } catch (\InvalidArgumentException $e) {
+            flash('error', $e->getMessage());
+        }
+        redirigir('padron/validar');
+    }
+
+    /** Dos cuentas de la misma persona: conserva la que está en revisión ($esta) o la otra, deshabilita la repetida y prepara el correo. */
+    private function unificar(int $id, bool $esta): never
+    {
+        try {
+            $otra = PadronAlumnos::conNumeroValidado($id)[0] ?? throw new \InvalidArgumentException('Ninguna otra cuenta tiene ya ese número.');
+            [$queda, $baja] = $esta ? [$id, $otra] : [$otra, $id];
+            $antes = Avisos::foto($queda);
+            $correoBaja = Avisos::foto($baja)['Correo'];
+            PadronAlumnos::unificar($queda, $baja, (int) Auth::id());
+            $correo = Avisos::preparar($queda, $antes, Avisos::notaUnificada($antes['Correo'], $correoBaja), true);
+            flash('exito', 'Quedó una sola cuenta activa, con el número validado; la otra se deshabilitó.' . ($correo ? self::REVISA : ''));
         } catch (\InvalidArgumentException $e) {
             flash('error', $e->getMessage());
         }

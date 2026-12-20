@@ -53,8 +53,10 @@ número se pide el motivo, que el alumno ve en su perfil para corregirlo.
 
 Cada número en revisión se muestra con `Padron\Services\Detalle`: qué pasó, qué conviene hacer, la comparación de la cuenta con el padrón
 (palabras distintas marcadas), la otra cuenta que ya tiene el número y, si no coincide, los registros parecidos del padrón por nombre o por
-número. Cuando la persona tiene dos cuentas, «Pasar el número a esta cuenta» (`PadronAlumnos::pasarNumero`) lo valida en la que está en
-revisión y deja la otra como rechazada con su motivo; no borra ni desactiva cuentas.
+número. **Una persona, una cuenta:** si las dos cuentas tienen el mismo número y nombre, `PadronAlumnos::unificar`
+conserva la que se elija, deshabilita la otra (`usuarios.activo = 0`, sin borrarla) y prepara el correo; se niega si la que se deshabilitaría tiene
+trámites u otros registros, que deben pasarse antes a mano. Si los nombres difieren solo se ofrece «Pasar el número a esta cuenta»
+(`pasarNumero`), que no deshabilita a nadie. El registro rechaza un número que ya tiene validado una cuenta activa y verificada (`titularDelNumero`).
 
 **Emparejamiento por nombre (20 dic 2026, a petición del Subdirector Académico).** A las cuentas de alumno con correo verificado y sin número se
 les cargó el del padrón cuando el nombre coincidía completo con un solo número, nadie más lo tenía y el correo concordaba con el nombre. Fue una

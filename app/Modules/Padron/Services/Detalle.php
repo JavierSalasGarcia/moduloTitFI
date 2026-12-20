@@ -45,7 +45,7 @@ final class Detalle
         return $u;
     }
 
-    /** @return array{problema:string,consejo:string,recomendada:string} recomendada: 'pasar', 'validar', 'sugerencia' o '' */
+    /** @return array{problema:string,consejo:string,recomendada:string,mismo?:bool} recomendada: 'unificar', 'unificar_otra', 'validar', 'sugerencia' o ''; `mismo` si las dos cuentas son de la misma persona */
     private static function diagnostico(array $f): array
     {
         if ($f['otra']) {
@@ -62,12 +62,12 @@ final class Detalle
             if ($f['propia']['verificado'] && !$o['verificado']) {
                 return ['problema' => $problema,
                     'consejo' => 'La otra cuenta nunca verificó su correo' . ($parecido ? ' y la dirección es casi igual a esta: parece un registro repetido con el correo mal escrito' : '')
-                        . '. Esta sí está verificada, así que lo recomendable es pasar el número a esta cuenta.', 'recomendada' => $f['coincide'] ? 'pasar' : ''];
+                        . '. Esta sí está verificada, así que lo recomendable es conservar esta y deshabilitar la otra.', 'mismo' => true, 'recomendada' => $f['coincide'] ? 'unificar' : ''];
             }
             return ['problema' => $problema,
-                'consejo' => !$f['propia']['verificado'] && $o['verificado'] ? 'La otra cuenta sí verificó su correo y esta no: lo recomendable es rechazar esta y pedirle que use la otra.'
-                    : 'Pregunta a la persona con cuál de los dos correos quiere seguir. Si es con este, pasa el número; si no, rechaza y pídele que use la otra cuenta.',
-                'recomendada' => ''];
+                'consejo' => !$f['propia']['verificado'] && $o['verificado'] ? 'La otra cuenta sí verificó su correo y esta no: lo recomendable es conservar la otra y deshabilitar esta.'
+                    : 'Pregunta a la persona con cuál de los dos correos quiere seguir. Conserva esa cuenta y deshabilita la otra.',
+                'mismo' => true, 'recomendada' => !$f['propia']['verificado'] && $o['verificado'] ? 'unificar_otra' : ''];
         }
         if ($f['coincide']) {
             return ['problema' => 'El número y el nombre ya coinciden con el padrón.', 'consejo' => 'Puedes validarlo.', 'recomendada' => 'validar'];

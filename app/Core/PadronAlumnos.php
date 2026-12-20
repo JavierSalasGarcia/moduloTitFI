@@ -325,6 +325,91 @@ final class PadronAlumnos
         }
     }
 
+    /**
+     * Una persona, una cuenta: deja activa la cuenta $conservar con el número validado y deshabilita la repetida (no se borra; la
+     * administración puede reactivarla). Exige mismo número y mismo nombre, y que la repetida no tenga trámites ni otros registros: esos
+     * se pasan antes, a mano. @throws InvalidArgumentException
+     */
+    public static function unificar(int $conservar, int $deshabilitar, int $revisorId): void
+    {
+        $pdo = Database::pdo();
+        $propia = !$pdo->inTransaction();
+        if ($propia) {
+            $pdo->beginTransaction();
+        }
+        try {
+            $c = self::deUsuario($conservar);
+            $d = self::deUsuario($deshabilitar);
+            $u = [];
+            foreach (Database::todas('SELECT id, nombre, rol FROM usuarios WHERE id IN (?, ?) AND activo = 1 FOR UPDATE', [$conservar, $deshabilitar]) as $f) {
+                $u[(int) $f['id']] = $f;
+            }
+            if ($conservar === $deshabilitar || count($u) !== 2 || !$c || !$d || $c['cuenta_indice'] !== $d['cuenta_indice']) {
+                throw new InvalidArgumentException('Esas dos cuentas ya no comparten el mismo número.');
+            }
+            if ($u[$conservar]['rol'] !== 'alumno' || $u[$deshabilitar]['rol'] !== 'alumno'
+                || self::huellaNombre((string) $u[$conservar]['nombre']) !== self::huellaNombre((string) $u[$deshabilitar]['nombre'])) {
+                throw new InvalidArgumentException('Solo se unifican dos cuentas de alumno con el mismo nombre.');
+            }
+            if ($n = self::registrosPropios($deshabilitar)) {
+                throw new InvalidArgumentException('La cuenta que se deshabilitaría tiene registros propios (' . $n . '), como trámites o solicitudes. Hay que pasarlos a la otra cuenta antes de unificar; no se cambió nada.');
+            }
+            Database::ejecutar(
+                "UPDATE alumno_cuentas SET estado = 'rechazada', motivo = 'Cuenta repetida: se conserva la otra cuenta de la misma persona.', revisado_por = ?, revisado_en = NOW() WHERE usuario_id = ?",
+                [$revisorId, $deshabilitar]
+            );
+            if ($c['estado'] === 'pendiente') {
+                self::resolver($conservar, true, $revisorId);
+            } elseif ($c['estado'] !== 'validada') {
+                throw new InvalidArgumentException('La cuenta que se conserva no tiene un número por validar.');
+            }
+            Database::ejecutar('UPDATE usuarios SET activo = 0 WHERE id = ?', [$deshabilitar]);
+            if ($propia) {
+                $pdo->commit();
+            }
+            Audit::record('padron::cuentas_unificadas', 'correcto', 'Se conserva la cuenta ' . $conservar . '; se deshabilitó la ' . $deshabilitar);
+        } catch (\Throwable $e) {
+            if ($propia && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    /** Registros de una cuenta fuera de los que deja el solo hecho de registrarse y navegar. */
+    private static function registrosPropios(int $usuarioId): int
+    {
+        $ajenos = ['alumno_cuentas', 'usuario_correos', 'cuenta_verificacion', 'cuenta_activaciones', 'auditoria_acciones', 'aviso_lecturas',
+            'aviso_visitas', 'aviso_preferencias', 'push_suscripciones', 'padron_avisos', 'usuarios'];
+        $n = 0;
+        foreach (Database::todas(
+            "SELECT DISTINCT c.TABLE_NAME AS t, c.COLUMN_NAME AS col FROM information_schema.COLUMNS c
+               JOIN information_schema.TABLES b ON b.TABLE_SCHEMA = c.TABLE_SCHEMA AND b.TABLE_NAME = c.TABLE_NAME AND b.TABLE_TYPE = 'BASE TABLE'
+               LEFT JOIN information_schema.KEY_COLUMN_USAGE k ON k.TABLE_SCHEMA = c.TABLE_SCHEMA AND k.TABLE_NAME = c.TABLE_NAME
+                 AND k.COLUMN_NAME = c.COLUMN_NAME AND k.REFERENCED_TABLE_NAME = 'usuarios'
+              WHERE c.TABLE_SCHEMA = DATABASE() AND (k.COLUMN_NAME IS NOT NULL OR c.COLUMN_NAME IN ('usuario_id', 'alumno_id', 'creado_por'))"
+        ) as $c) {
+            if (!in_array($c['t'], $ajenos, true) && !str_starts_with((string) $c['t'], 'zz_bak_')) {
+                $n += (int) Database::valor('SELECT COUNT(*) FROM `' . $c['t'] . '` WHERE `' . $c['col'] . '` = ?', [$usuarioId]);
+            }
+        }
+        return $n;
+    }
+
+    /** Cuenta activa y con correo verificado que ya tiene validado ese número: no se registra otra. @return ?array{id:int,nombre:string,email:string} */
+    public static function titularDelNumero(string $cuenta): ?array
+    {
+        foreach (Database::todas(
+            "SELECT u.id, u.nombre, u.email FROM alumno_cuentas c JOIN usuarios u ON u.id = c.usuario_id AND u.activo = 1 WHERE c.cuenta_indice = ? AND c.estado = 'validada'",
+            [self::indice($cuenta)]
+        ) as $u) {
+            if (Identidad::verificado((int) $u['id'])) {
+                return $u;
+            }
+        }
+        return null;
+    }
+
     /** @return array<int,array<string,mixed>> números de cuenta por revisar, con el nombre de la cuenta y lo que dice el padrón */
     public static function pendientesDeRevision(): array
     {

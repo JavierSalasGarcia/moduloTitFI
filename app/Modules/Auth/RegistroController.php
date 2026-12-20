@@ -59,6 +59,15 @@ final class RegistroController extends Controller
         if ($previa!==null) {
             flash('error','Ya tienes una cuenta con el correo '.\App\Core\Identidad::enmascarar($previa).'. Inicia sesión con ella y, si cambió tu correo institucional, actualízalo en «Mi perfil».'); redirigir('login');
         }
+        // Una persona, una cuenta: el número ya es de una cuenta activa y verificada.
+        $titular = $cuenta !== '' ? AccessControl::internal(fn() => \App\Core\PadronAlumnos::titularDelNumero($cuenta)) : null;
+        if ($titular !== null) {
+            $suya = \App\Core\PadronAlumnos::huellaNombre((string) $titular['nombre']) === \App\Core\PadronAlumnos::huellaNombre($nombre);
+            flash('error', $suya
+                ? 'Ya tienes una cuenta en Traza FI con el correo ' . \App\Core\Identidad::enmascarar((string) $titular['email']) . '. Solo se permite una por persona: inicia sesión con ella. Si ya no usas ese correo, acude a la Subdirección Académica.'
+                : 'Ese número de cuenta ya está registrado en Traza FI. Revisa que lo hayas escrito bien; si es el tuyo, acude a la Subdirección Académica.');
+            redirigir($suya ? 'login' : 'registro');
+        }
         try {
             $id=AccessControl::internal(function() use($nombre,$email,$password,$genero,$grado,$fichaId,$posgradoId): int {
                 $pdo=Database::pdo(); $pdo->beginTransaction();

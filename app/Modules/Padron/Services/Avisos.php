@@ -47,7 +47,7 @@ final class Avisos
      * Prepara (o completa, si ya hay uno sin enviar) el borrador con lo que cambió desde la foto. Nunca impide el cambio ya hecho.
      * @param array<string,string> $antes @return bool si quedó un borrador
      */
-    public static function preparar(int $usuarioId, array $antes, string $nota = ''): bool
+    public static function preparar(int $usuarioId, array $antes, string $nota = '', bool $aunqueIgual = false): bool
     {
         try {
             $lineas = [];
@@ -56,7 +56,7 @@ final class Avisos
                     $lineas[$campo] = [$antes[$campo] ?? '', $valor];
                 }
             }
-            if (!$lineas) {
+            if (!$lineas && !$aunqueIgual) {
                 return false;
             }
             $previo = Database::una("SELECT * FROM padron_avisos WHERE usuario_id = ? AND estado = 'borrador' AND creado_por = ? ORDER BY id DESC LIMIT 1", [$usuarioId, Auth::id()]);
@@ -85,6 +85,12 @@ final class Avisos
         }
     }
 
+    public static function notaUnificada(string $queda, string $baja): string
+    {
+        return 'Tenías dos cuentas en Traza FI y solo se permite una por persona, así que se unificaron. Tu única cuenta activa es la del correo ' . $queda
+            . '; entra siempre con ella. La cuenta con el correo ' . $baja . ' quedó deshabilitada y ya no se puede usar.';
+    }
+
     /** Quien hizo el cambio, con su nombre y su cargo. Solo quien ocupa la Subdirección firma como tal. */
     private static function firma(): string
     {
@@ -98,7 +104,7 @@ final class Avisos
     /** @param array{cuenta?:string,lineas?:array<string,array{0:string,1:string}>,notas?:string[]} $d */
     private static function redactar(array $d, string $firma): string
     {
-        $t = "Te informamos que se hizo el siguiente cambio en tu registro de Traza FI:\n";
+        $t = 'Te informamos que se hizo el siguiente cambio en tu registro de Traza FI:' . (empty($d['lineas']) ? '' : "\n");
         foreach ($d['lineas'] ?? [] as $campo => [$a, $b]) {
             $t .= "\n• " . $campo . ($campo === 'Estado del número de cuenta' && ($d['cuenta'] ?? '') !== '' ? ' ' . $d['cuenta'] : '') . ': ' . ($a !== '' ? $a : 'sin registrar') . ' → ' . ($b !== '' ? $b : 'sin registrar');
         }

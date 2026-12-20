@@ -123,7 +123,12 @@ $csrf = e(\App\Core\Auth::csrfToken());
     <?php endif; ?>
 
     <div class="val-decidir">
-      <?php if ($otra): ?>
+      <?php if ($otra && !empty($a['mismo'])): ?>
+        <form method="post" action="<?= url('padron/validar/alumno') ?>" data-confirm="¿Conservar <?= e($yo['email']) ?> y deshabilitar <?= e($otra['email']) ?>? La cuenta deshabilitada ya no podrá entrar.">
+          <?= $ocultos ?><button class="btn<?= $a['recomendada'] === 'unificar' ? ' btn-primario' : '' ?>" type="submit" name="decision" value="unificar">Conservar esta cuenta y deshabilitar la otra</button></form>
+        <form method="post" action="<?= url('padron/validar/alumno') ?>" data-confirm="¿Conservar <?= e($otra['email']) ?> y deshabilitar <?= e($yo['email']) ?>? La cuenta deshabilitada ya no podrá entrar.">
+          <?= $ocultos ?><button class="btn<?= $a['recomendada'] === 'unificar_otra' ? ' btn-primario' : '' ?>" type="submit" name="decision" value="unificar_otra">Conservar la otra y deshabilitar esta</button></form>
+      <?php elseif ($otra): ?>
         <form method="post" action="<?= url('padron/validar/alumno') ?>" data-confirm="¿Pasar el número <?= e($a['cuenta']) ?> a esta cuenta? La otra cuenta se queda sin número validado.">
           <?= $ocultos ?><button class="btn<?= $a['recomendada'] === 'pasar' ? ' btn-primario' : '' ?>" type="submit" name="decision" value="pasar">Pasar el número a esta cuenta</button></form>
       <?php else: ?>
