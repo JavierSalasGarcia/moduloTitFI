@@ -96,9 +96,6 @@ button.consulta-notificacion { cursor:pointer; font:inherit; }
 .ux-app .grupo-chips .chip { white-space:normal; overflow-wrap:anywhere; max-width:100%; }
 .ux-app .tabla td { overflow-wrap:anywhere; }
 .ux-app [data-ux-card] h2 { margin:0; }
-.ux-resource-actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
-.ux-resource-list { list-style:none; padding:0; }
-.ux-resource-list a { display:block; padding:10px 0; }
 .ux-app .auth-marca p { max-width:34ch; margin-inline:auto; }
 @media(min-width:900px) {
  .ux-form-grid { display:grid; grid-template-columns:minmax(0,1fr) 260px; gap:24px; align-items:start; }
