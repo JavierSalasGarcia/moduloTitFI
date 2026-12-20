@@ -82,6 +82,12 @@ class Voz:
             return ruta, w.getnframes() / w.getframerate()
 
 
+# Muestra de la voz (decisión del Subdirector Académico, 2026-12-20): tramo de 11.8 s de su grabación nueva, con varias
+# «r», elegido porque la voz que genera es la que menos errores tiene al verificarla con Whisper. La anterior era
+# referencia_voz.wav. El nombre entra en la llave de la caché: al cambiar de muestra, toda la voz se vuelve a generar.
+REFERENCIA = 'referencia_voz_nueva_a.wav'
+
+
 class VozChatterbox:
     """Voz clonada con Chatterbox (español de México) en un proceso aparte con su propio entorno de Python."""
 
@@ -89,7 +95,7 @@ class VozChatterbox:
         py = os.environ.get('TUTORIALES_CHATTERBOX_PY', os.path.join(VOCES, 'chatterbox_env', 'Scripts', 'python.exe'))
         env = dict(os.environ)
         env.setdefault('TUTORIALES_CHATTERBOX_MODELO', os.path.join(VOCES, 'modelo_es_mx'))
-        env.setdefault('TUTORIALES_CHATTERBOX_REFERENCIA', os.path.join(VOCES, 'referencia_voz.wav'))
+        env.setdefault('TUTORIALES_CHATTERBOX_REFERENCIA', os.path.join(VOCES, REFERENCIA))
         env['PYTHONIOENCODING'] = 'utf-8'
         self.id = 'chatterbox|' + os.path.basename(env['TUTORIALES_CHATTERBOX_REFERENCIA'])
         self.cache = os.path.join(TRABAJO, 'voz')

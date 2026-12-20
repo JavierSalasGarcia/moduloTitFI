@@ -36,7 +36,9 @@ omisión. No se usa Piper, ni para pruebas (la clase sigue en `motor.py` solo co
 - `modelo_es_mx/`: `ve.pt`, `conds.pt`, `Cangjie5_TC.json` y `grapheme_mtl_merged_expanded_v1.json` de
   `ResembleAI/chatterbox`; `t3_es_mx_latam.safetensors` renombrado `t3_mtl23ls_v2.safetensors`; `s3gen_v3.pt`
   renombrado `s3gen.pt`, al que se le copian los búferes `tokenizer._mel_filters` y `tokenizer.window` del `s3gen.pt` base.
-- `referencia_voz.wav`: muestra de la voz, con autorización de la persona. Solo se usan los primeros 10 s (6 s para el
+- `referencia_voz_nueva_a.wav` (desde 2026-12-20; antes `referencia_voz.wav`, que se conserva): tramo de 11.8 s (0.4 a 12.2 s), con varias «r», de
+  la grabación del Subdirector Académico (`referencia_voz_nueva.wav`, original en `referencia_voz_nueva_original.m4a`);
+  se eligió porque su voz tiene menos errores al verificarla con Whisper. Muestra de la voz, con autorización de la persona. Solo se usan los primeros 10 s (6 s para el
   estilo): conviene un tramo continuo, limpio, sin otras voces y con ritmo de explicación tranquila.
 
 Cada frase se comprueba con Whisper (`tools/tutoriales/verificar_voz.py`, en CPU, con el Python de
