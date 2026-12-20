@@ -582,10 +582,10 @@ INSERT IGNORE INTO esp_espacios (nombre, ubicacion, orden) VALUES
 ('Auditorio 120-A', 'Edificio A', 10),
 ('Sala Multimedia', NULL, 20),
 ('Sala de usos múltiples', NULL, 30),
-('Sala de juntas', NULL, 40),
 ('Sala de la Dirección', NULL, 50),
 ('Sala 1 Edificio G', 'Edificio G', 60),
 ('Sala 2 Edificio G', 'Edificio G', 70),
+('Sala 3 Edificio G', 'Edificio G', 75),
 ('Sala de profesores', NULL, 80);
 
 -- Horario inicial: lunes a viernes de 8:00 a 20:00 (el administrador del módulo lo ajusta).
