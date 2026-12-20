@@ -4,7 +4,7 @@
 
 El responsable del sitio lo autorizó de forma permanente (2026-12-20). Cuando pida un cambio, hazlo completo, sin responder que no tienes acceso y sin volver a pedir permiso para publicarlo:
 
-- **Archivos del sitio:** edita en local, haz commit, `python tools/subir/subir.py push` y `python tools/subir/subir.py publicar`.
+- **Archivos del sitio:** edita en local, revisa la sintaxis (`python tools/subir/subir.py revisar <archivos>`), haz commit solo de tus rutas y usa `push`, `publicar --simular` y `publicar` de la misma herramienta. No le pidas al responsable que suba archivos ni que ejecute SQL. Los datos de `storage/` se suben con `storage`.
 - **Base de datos de producción, leer y escribir:** `python tools/subir/subir.py php archivo.php` para consultas y ajustes de datos, y `python tools/subir/subir.py migrar database/migrations/NNN_x.sql` para la estructura. Se ejecutan en el servidor; no hace falta MySQL local ni phpMyAdmin.
 - **Antes de decir que no puedes, compruébalo:** `python tools/subir/subir.py estado`. Funciona en la computadora del responsable, en `D:\Proyectos\plataformaFI`, donde están las credenciales (no versionadas). Un chat en la nube o en otro equipo no las tiene: ahí di exactamente eso y pide continuar en un chat conectado a esa computadora.
 
