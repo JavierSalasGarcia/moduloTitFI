@@ -240,7 +240,7 @@ final class PadronController extends Controller
     public function acuse(string $id): void
     {
         header('Cache-Control: no-store, private');
-        $this->vista('acuse', ['titulo' => 'Cambio en tus datos', 'a' => $this->avisoPropio($id)]);
+        $this->vista('acuse', ['titulo' => 'Cambio en tus datos', 'a' => $this->avisoPropio($id), 'ref' => $id]);
     }
 
     public function acusar(string $id): void
@@ -252,12 +252,12 @@ final class PadronController extends Controller
             Avisos::acusar((int) $a['id']);
             flash('exito', 'Gracias: quedó registrado tu acuse de recibido.');
         }
-        redirigir('padron/acuse/' . (int) $a['id']);
+        redirigir('padron/acuse/' . $id);
     }
 
     private function avisoPropio(string $id): array
     {
-        $a = ctype_digit($id) ? Avisos::propio((int) $id) : null;
+        $a = Avisos::propio($id);
         if ($a === null) {
             http_response_code(404);
             View::render('errores/404', ['titulo' => 'Página no encontrada']);

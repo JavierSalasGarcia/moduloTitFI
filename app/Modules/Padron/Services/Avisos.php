@@ -184,13 +184,14 @@ final class Avisos
         if (!str_contains($mensaje, (string) $f['firma'])) {
             $mensaje .= "\n\nHizo el cambio: " . $f['firma'] . '.';
         }
+        $token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
         // Se aparta antes de enviar: dos clics no mandan dos correos.
-        $st = Database::pdo()->prepare("UPDATE padron_avisos SET estado = 'enviado', enviado_en = NOW(), mensaje = ?, destinatario = ?, copia = ? WHERE id = ? AND estado = 'borrador'");
-        $st->execute([self::cerrar($mensaje, 'mensaje', $uid), self::cerrar((string) $f['email'], 'destinatario', $uid), $cc ? implode(', ', $cc) : null, $id]);
+        $st = Database::pdo()->prepare("UPDATE padron_avisos SET estado = 'enviado', enviado_en = NOW(), mensaje = ?, destinatario = ?, copia = ?, token_hash = ? WHERE id = ? AND estado = 'borrador'");
+        $st->execute([self::cerrar($mensaje, 'mensaje', $uid), self::cerrar((string) $f['email'], 'destinatario', $uid), $cc ? implode(', ', $cc) : null, hash('sha256', $token), $id]);
         if ($st->rowCount() !== 1) {
             throw new InvalidArgumentException('Ese correo ya se envió o se omitió.');
         }
-        $url = Correo::enlace('padron/acuse/' . $id);
+        $url = Correo::enlace('padron/acuse/' . $token);
         $persona = Persona::completar(['nombre' => (string) $f['nombre']], (string) $f['email']);
         $persona['grado'] = null;   // en el alumnado el grado dice «Estudiante»: no va en el saludo
         $saludo = Persona::saludo($persona);
@@ -210,7 +211,7 @@ final class Avisos
             error_log('Padrón: error al enviar el correo al alumno: ' . $e->getMessage());
         }
         if (!$ok) {
-            Database::ejecutar("UPDATE padron_avisos SET estado = 'borrador', enviado_en = NULL, mensaje = NULL, destinatario = NULL, copia = NULL WHERE id = ?", [$id]);
+            Database::ejecutar("UPDATE padron_avisos SET estado = 'borrador', enviado_en = NULL, mensaje = NULL, destinatario = NULL, copia = NULL, token_hash = NULL WHERE id = ?", [$id]);
             throw new InvalidArgumentException('El correo no se pudo enviar. El borrador sigue aquí: intenta de nuevo en unos minutos.');
         }
         Audit::record('padron::aviso_enviado', 'correcto', 'Aviso ' . $id . ' · cuenta ' . $uid);
@@ -218,10 +219,20 @@ final class Avisos
 
     // ------------------------------------------------------------------ acuse del alumno
 
-    /** El correo enviado, solo para la cuenta a la que se dirigió. */
-    public static function propio(int $id): ?array
+    /**
+     * El correo enviado, por el código de su enlace y solo para la cuenta a la que se dirigió. El número consecutivo solo sirve para los
+     * que se enviaron antes de que hubiera código (migración 113).
+     */
+    public static function propio(string $ref): ?array
     {
-        $f = self::filas("a.estado = 'enviado' AND a.id = " . $id . ' AND a.usuario_id = ' . (int) Auth::id())[0] ?? null;
+        if (preg_match('/^[A-Za-z0-9_-]{43}$/D', $ref)) {
+            $cual = "a.token_hash = '" . hash('sha256', $ref) . "'";
+        } elseif (preg_match('/^\d{1,9}$/D', $ref)) {
+            $cual = 'a.token_hash IS NULL AND a.id = ' . (int) $ref;
+        } else {
+            return null;
+        }
+        $f = self::filas("a.estado = 'enviado' AND " . $cual . ' AND a.usuario_id = ' . (int) Auth::id())[0] ?? null;
         if ($f) {
             $f['mensaje'] = (string) Cifrado::descifrar((string) $f['mensaje'], 'padron_avisos.mensaje#' . $f['usuario_id']);
         }
