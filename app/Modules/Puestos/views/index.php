@@ -65,7 +65,7 @@ $csrf = e(Auth::csrfToken());
       <td data-label="Acciones">
         <details>
           <summary class="btn btn-mini">Asignar o relevar</summary>
-          <form method="post" action="<?= url($base . '/asignar') ?>" class="formulario" style="margin-top:8px;min-width:260px">
+          <form method="post" action="<?= url($base . '/asignar') ?>" class="formulario" style="margin-top:8px;min-width:min(260px,100%)">
             <input type="hidden" name="_csrf" value="<?= $csrf ?>">
             <input type="hidden" name="departamento_id" value="<?= $did ?>">
             <label>Puesto
@@ -88,7 +88,7 @@ $csrf = e(Auth::csrfToken());
             <small class="texto-secundario">En titular, jefatura, coordinación, encargo y secretaría hay una sola persona a la vez: la anterior termina el día anterior.</small>
             <button class="btn btn-primario" type="submit">Guardar</button>
           </form>
-          <form method="post" action="<?= url($base . '/pendiente') ?>" class="formulario" style="margin-top:10px;min-width:260px">
+          <form method="post" action="<?= url($base . '/pendiente') ?>" class="formulario" style="margin-top:10px;min-width:min(260px,100%)">
             <input type="hidden" name="_csrf" value="<?= $csrf ?>">
             <input type="hidden" name="departamento_id" value="<?= $did ?>">
             <strong>Si aún no tiene cuenta</strong>

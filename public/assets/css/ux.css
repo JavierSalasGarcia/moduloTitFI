@@ -311,3 +311,15 @@ button.consulta-notificacion { cursor:pointer; font:inherit; }
 .qr-consejo { margin:0; font-size:13px; }
 @media(max-width:900px) { .qr-columnas { grid-template-columns:minmax(0,1fr); gap:0; } .qr-resultado { position:static; } }
 @media(max-width:520px) { .qr-panel { grid-template-columns:minmax(0,1fr); } .ux-app .qr-tarjeta { padding:16px; } .qr-tipos span { padding:8px 13px; } }
+
+/* ── Lectura cómoda en celular (auditoría a 390 px, 2026-12-20): texto de 14 px como mínimo y casillas fáciles de tocar ── */
+@media(max-width:640px) {
+  .ux-app .texto-suave, .ux-app .ayuda-form, .ux-app .formulario label, .ux-app form label, .ux-app .seguridad-resumen,
+  .ux-app .breadcrumbs, .ux-app .enlace, .ux-app .btn-mini, .ux-app .tabla.ux-card-table td::before, .ux-app .evento-meta,
+  .ux-app .foro-meta, .ux-app .evento-card-desc, .ux-app .stat-etiqueta, .ux-app .texto-secundario, .ux-app p small,
+  .ux-app li small, .ux-app .inicio-bloque header a, .ux-app .inicio-bloque li small, .ux-app .inicio-mas, .ux-app .inicio-vacio,
+  .ux-app .qr-consejo, .ux-app .sec-biombo-cuenta, .ux-app .ux-draft, .ux-app .ux-toolbar .ux-count { font-size:14px; }
+  .ux-app .inicio-bloque li a, .ux-app .evento-card-fecha { font-size:15px; }
+  .ux-app label:has(> input[type=checkbox]), .ux-app label:has(> input[type=radio]) { display:flex; align-items:center; gap:10px; min-height:44px; margin-bottom:4px; }
+  .ux-app label:has(> input[type=checkbox]) > input, .ux-app label:has(> input[type=radio]) > input { margin:0; }
+}
