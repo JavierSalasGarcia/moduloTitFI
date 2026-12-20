@@ -272,6 +272,47 @@ final class PadronAlumnos
         Audit::record('padron::cuenta_' . ($aceptar ? 'aceptada' : 'rechazada'), 'correcto');
     }
 
+    /**
+     * Quien valida decide que el número es de la cuenta en revisión y no de la que ya lo tenía validado (registro repetido): esta queda
+     * validada y la otra, rechazada con su motivo. No se borra ni se desactiva ninguna cuenta. @throws InvalidArgumentException
+     */
+    public static function pasarNumero(int $usuarioId, int $revisorId): void
+    {
+        $pdo = Database::pdo();
+        $propia = !$pdo->inTransaction();
+        if ($propia) {
+            $pdo->beginTransaction();
+        }
+        try {
+            $c = self::deUsuario($usuarioId);
+            if (!$c || $c['estado'] !== 'pendiente') {
+                throw new InvalidArgumentException('Esa solicitud ya no está pendiente.');
+            }
+            $otras = array_map('intval', array_column(Database::todas(
+                "SELECT usuario_id FROM alumno_cuentas WHERE cuenta_indice = ? AND estado = 'validada' AND usuario_id <> ? FOR UPDATE", [$c['cuenta_indice'], $usuarioId]
+            ), 'usuario_id'));
+            if (!$otras) {
+                throw new InvalidArgumentException('Ninguna otra cuenta tiene ya ese número: puedes validarlo directamente.');
+            }
+            foreach ($otras as $otra) {
+                Database::ejecutar(
+                    "UPDATE alumno_cuentas SET estado = 'rechazada', motivo = ?, revisado_por = ?, revisado_en = NOW() WHERE usuario_id = ?",
+                    ['Este número de cuenta quedó en otra cuenta de Traza FI. Si tienes dos, usa la otra; si es un error, acude a la Subdirección Académica.', $revisorId, $otra]
+                );
+            }
+            self::resolver($usuarioId, true, $revisorId);
+            Audit::record('padron::cuenta_pasada', 'correcto', 'De la cuenta ' . implode(', ', $otras) . ' a la ' . $usuarioId);
+            if ($propia) {
+                $pdo->commit();
+            }
+        } catch (\Throwable $e) {
+            if ($propia && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
+    }
+
     /** @return array<int,array<string,mixed>> números de cuenta por revisar, con el nombre de la cuenta y lo que dice el padrón */
     public static function pendientesDeRevision(): array
     {

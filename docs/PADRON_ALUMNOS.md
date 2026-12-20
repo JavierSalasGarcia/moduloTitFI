@@ -48,6 +48,11 @@ pendientes (con lo que dice el padrón para comparar) y registros de profesores 
 (`CargaRrhh::cuentasPorEnlazar`, la misma lista de «Directorio de profesores», que sigue funcionando). Al rechazar un
 número se pide el motivo, que el alumno ve en su perfil para corregirlo.
 
+Cada número en revisión se muestra con `Padron\Services\Detalle`: qué pasó, qué conviene hacer, la comparación de la cuenta con el padrón
+(palabras distintas marcadas), la otra cuenta que ya tiene el número y, si no coincide, los registros parecidos del padrón por nombre o por
+número. Cuando la persona tiene dos cuentas, «Pasar el número a esta cuenta» (`PadronAlumnos::pasarNumero`) lo valida en la que está en
+revisión y deja la otra como rechazada con su motivo; no borra ni desactiva cuentas.
+
 ## Cambio del número de cuenta (migración 107)
 
 El alumno puede cambiar una sola vez un número ya registrado (validado o en revisión), desde Mi perfil; corregir un número rechazado no

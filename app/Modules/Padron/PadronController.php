@@ -9,6 +9,7 @@ use App\Core\Controller;
 use App\Core\Database;
 use App\Core\PadronAlumnos;
 use App\Core\View;
+use App\Modules\Padron\Services\Detalle;
 use App\Modules\Profesores\Services\CargaRrhh;
 use App\Modules\Reinscripciones\Services\Citas;
 use App\Modules\Titulacion\Services\SubdireccionFirma;
@@ -116,9 +117,10 @@ final class PadronController extends Controller
         } catch (\Throwable $e) {
             error_log('Padrón, profesores por enlazar: ' . $e->getMessage());
         }
+        header('Cache-Control: no-store, private');
         $this->vista('validar', [
             'titulo' => 'Validar registros',
-            'alumnos' => PadronAlumnos::pendientesDeRevision(),
+            'alumnos' => array_map(Detalle::completar(...), PadronAlumnos::pendientesDeRevision()),
             'revisiones' => Citas::porAtender(),
             'programas' => Database::todas('SELECT id, siglas, nombre FROM programas ORDER BY nivel, nombre'),
             'profesores' => $profesores,
@@ -131,6 +133,15 @@ final class PadronController extends Controller
         $this->autorizar();
         $aceptar = $this->post('decision') === 'aceptar';
         $motivo = $this->post('motivo');
+        if ($this->post('decision') === 'pasar') {
+            try {
+                PadronAlumnos::pasarNumero((int) $this->post('usuario_id'), (int) Auth::id());
+                flash('exito', 'El número de cuenta quedó validado en esta cuenta y se retiró de la otra.');
+            } catch (\InvalidArgumentException $e) {
+                flash('error', $e->getMessage());
+            }
+            redirigir('padron/validar');
+        }
         if (!$aceptar && $motivo === '') {
             flash('error', 'Escribe el motivo del rechazo: el alumno lo verá en su perfil.');
             redirigir('padron/validar');
@@ -159,7 +170,7 @@ final class PadronController extends Controller
         try {
             $estado = PadronAlumnos::corregirRegistro($id, $this->post('nombre'), $this->post('email'), $esAlumno ? $this->post('cuenta') : '',
                 $pideRevision ? (int) $this->post('programa_id') : 0);
-            flash('exito', $estado === 'validada' ? 'Datos corregidos: el número de cuenta coincidió con el padrón y quedó validado.' : 'Datos corregidos.');
+            flash('exito', $estado === 'validada' ? 'Datos corregidos: el número de cuenta coincidió con el padrón y quedó validado.' : ($estado === 'pendiente' ? 'Datos guardados, pero el caso sigue en revisión: mira el motivo.' : 'Datos corregidos.'));
         } catch (\InvalidArgumentException $e) {
             flash('error', $e->getMessage());
         }
