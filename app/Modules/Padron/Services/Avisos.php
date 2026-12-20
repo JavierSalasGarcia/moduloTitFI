@@ -72,7 +72,7 @@ final class Avisos
             if ($nota !== '') {
                 $notas[] = $nota;
             }
-            $datos = self::cerrar((string) json_encode(['lineas' => $lineas, 'notas' => array_values(array_unique($notas))], JSON_UNESCAPED_UNICODE), 'cambios', $usuarioId);
+            $datos = self::cerrar((string) json_encode(['cuenta' => self::foto($usuarioId)['Número de cuenta'], 'lineas' => $lineas, 'notas' => array_values(array_unique($notas))], JSON_UNESCAPED_UNICODE), 'cambios', $usuarioId);
             if ($previo) {
                 Database::ejecutar("UPDATE padron_avisos SET cambios = ?, firma = ?, creado_en = NOW() WHERE id = ? AND estado = 'borrador'", [$datos, self::firma(), (int) $previo['id']]);
             } else {
@@ -95,12 +95,12 @@ final class Avisos
         return Persona::tratamiento(Auth::usuario() ?? []) . ', Administración de Traza FI, Facultad de Ingeniería';
     }
 
-    /** @param array{lineas?:array<string,array{0:string,1:string}>,notas?:string[]} $d */
+    /** @param array{cuenta?:string,lineas?:array<string,array{0:string,1:string}>,notas?:string[]} $d */
     private static function redactar(array $d, string $firma): string
     {
         $t = "Te informamos que se hizo el siguiente cambio en tu registro de Traza FI:\n";
         foreach ($d['lineas'] ?? [] as $campo => [$a, $b]) {
-            $t .= "\n• " . $campo . ': ' . ($a !== '' ? $a : 'sin registrar') . ' → ' . ($b !== '' ? $b : 'sin registrar');
+            $t .= "\n• " . $campo . ($campo === 'Estado del número de cuenta' && ($d['cuenta'] ?? '') !== '' ? ' ' . $d['cuenta'] : '') . ': ' . ($a !== '' ? $a : 'sin registrar') . ' → ' . ($b !== '' ? $b : 'sin registrar');
         }
         foreach ($d['notas'] ?? [] as $n) {
             $t .= "\n\n" . $n;
@@ -185,7 +185,9 @@ final class Avisos
             throw new InvalidArgumentException('Ese correo ya se envió o se omitió.');
         }
         $url = Correo::enlace('padron/acuse/' . $id);
-        $saludo = Persona::saludo(Persona::completar(['nombre' => (string) $f['nombre']], (string) $f['email']));
+        $persona = Persona::completar(['nombre' => (string) $f['nombre']], (string) $f['email']);
+        $persona['grado'] = null;   // en el alumnado el grado dice «Estudiante»: no va en el saludo
+        $saludo = Persona::saludo($persona);
         $esc = static fn(string $t): string => htmlspecialchars($t, ENT_QUOTES, 'UTF-8');
         $html = "<div style='font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:8px'>"
             . "<h2 style='color:#2C5234;margin-top:0'>Subdirección Académica · Facultad de Ingeniería</h2><p style='color:#334155;font-size:14px'><strong>" . $esc($saludo) . '</strong>:</p>'
