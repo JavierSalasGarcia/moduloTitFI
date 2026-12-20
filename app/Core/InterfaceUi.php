@@ -214,7 +214,8 @@ final class InterfaceUi
             $grupos[$nombre] = $grupo + $meta + ['nombre' => $nombre, 'contador' => $total, 'pagina' => !$suelto && (count($grupo['items']) > 1 || !empty($meta['siempre']))];
             if ($suelto) {
                 // «Mi perfil» es un grupo desplegable: sus apartados (según el rol) y la seguridad de la cuenta.
-                $acordeones = $nombre === 'Inicio' ? ['perfil' => ['Mi perfil', 'usuario', 'Resumen de mi cuenta']] : [];
+                // «Notificaciones» también, cuando la persona tiene más de una entrada (administración: «Envíos de notificaciones»).
+                $acordeones = $nombre === 'Inicio' ? ['perfil' => ['Mi perfil', 'usuario', 'Resumen de mi cuenta'], 'notificaciones' => ['Notificaciones', 'campana', 'Mis notificaciones']] : [];
                 $claveDe = static function (array $i): string {
                     $r = explode('#', (string) $i['ruta'])[0];
                     $raiz = explode('/', $r)[0];
