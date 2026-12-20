@@ -17,6 +17,9 @@ final class PorFirmar
     /** @return array<int,array{origen:string,tipo:string,texto:string,enlace:string,fecha:?string}> las más antiguas primero */
     public static function lista(): array
     {
+        if (AccessControl::sinDocumentos()) {
+            return [];
+        }
         $nombres = [];
         foreach (ModuleManager::descubrir() as $m) {
             $nombres[(string) $m['clave']] = (string) ($m['nombre'] ?? InterfaceUi::NAMES[$m['clave']] ?? ucfirst((string) $m['clave']));

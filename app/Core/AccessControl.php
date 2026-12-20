@@ -7,6 +7,12 @@ final class AccessControl
     /** Días para verificar el correo, contados desde que la cuenta ve el aviso por primera vez. */
     public const PLAZO_DIAS = 7;
 
+    /** Módulos con documentos o trámites de personas: no se abren sin correo verificado (docs/CUENTAS_SIN_VERIFICAR.md). */
+    public const CON_DOCUMENTOS = ['alumnos','asuntos','calendario','comisiones','concesiones','consejos','constancias','fila','firmas','formularios',
+        'ingesta','justificantes','libros','notificaciones','oficios','padron','posgrado','profesores','puestos','reinscripciones','reuniones','solicitudes','teams','tickets','titulacion'];
+    /** Partes con documentos de módulos que sí se abren (avisos, concursos, perfil). */
+    public const RUTAS_CON_DOCUMENTOS = '#^/(eventos/(oficios|expediente|acreditacion|evidencia|asistencia|estadisticas)|concursos/(gestion|[^/]+/recibos)|perfil/cambios)(/|$)#D';
+
     private static int $internal = 0;
     private static ?bool $ready = null;
     private static array $pending = [];
@@ -24,7 +30,14 @@ final class AccessControl
     public static function pending(): bool
     {
         $id=Auth::id(); if (!$id || !self::ready()) return false;
+        if (isset($_SESSION['impersonador'])) return false;   // «Entrar como…»: actúa la administración, que ya está identificada
         return self::$pending[$id] ??= (bool) Database::valor('SELECT COUNT(*) FROM cuenta_verificacion WHERE usuario_id=? AND verificado_en IS NULL',[$id]);
+    }
+    /** ¿La cuenta en sesión aún no puede ver sus documentos por no haber verificado el correo? */
+    public static function sinDocumentos(string $modulo = '', string $ruta = ''): bool
+    {
+        if ($modulo !== '' && ($ruta === '/notificaciones/app' || (!in_array($modulo, self::CON_DOCUMENTOS, true) && !preg_match(self::RUTAS_CON_DOCUMENTOS, $ruta)))) return false;
+        return self::pending();
     }
     /** Fin del plazo (marca de tiempo) de la cuenta en sesión sin verificar; null si ya verificó o aún no ha visto el aviso. */
     public static function plazo(): ?int

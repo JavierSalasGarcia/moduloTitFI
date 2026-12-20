@@ -15,6 +15,9 @@ final class Pendientes
     /** @return array<string,array{nombre:string,items:array<int,array<string,mixed>>}> pendientes por módulo (solo los que tienen algo). */
     public static function agrupados(): array
     {
+        if (AccessControl::sinDocumentos()) {
+            return [];
+        }
         $nombres = [];
         foreach (ModuleManager::descubrir() as $m) {
             $nombres[(string) $m['clave']] = (string) ($m['nombre'] ?? InterfaceUi::NAMES[$m['clave']] ?? ucfirst((string) $m['clave']));

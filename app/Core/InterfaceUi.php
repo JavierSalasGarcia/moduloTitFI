@@ -262,6 +262,7 @@ final class InterfaceUi
     /** Pendientes que se muestran como contador (reuniones por responder, notificaciones, solicitudes abiertas). */
     private static function contador(string $clave, array $usuario): int
     {
+        if ($clave !== 'eventos' && AccessControl::sinDocumentos()) return 0;
         if ($clave === 'reuniones') {
             return (int) Database::valor(
                 'SELECT COUNT(*) FROM reuniones r

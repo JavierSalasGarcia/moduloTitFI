@@ -3,6 +3,10 @@
 .cuenta-franja { display:flex; align-items:center; justify-content:center; gap:8px 16px; flex-wrap:wrap; padding:8px 16px; background:#eef4ee; border-bottom:1px solid var(--ux-line); color:var(--ux-ink); font-size:13px; }
 .cuenta-franja a { font-weight:650; text-decoration:underline; }
 .cuenta-franja form { margin:0; }
+.verifica-card { max-width:680px; padding:24px; border-top:4px solid #d9a400; }
+.verifica-pasos { margin:16px 0; padding-left:22px; display:grid; gap:10px; }
+.verifica-acciones { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 18px; }
+.verifica-acciones form { margin:0; }
 .cuenta-plazo { background:#fff8e6; border-bottom-color:#f3d27a; color:#5c4400; }
 .reins-banner { font-size:14px; }
 .reins-banner a.btn { text-decoration:none; }

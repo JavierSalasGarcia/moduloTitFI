@@ -210,11 +210,11 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
     </div>
     <?php endif; ?>
   <?php elseif (\App\Core\AccessControl::pending()): $plazo = \App\Core\AccessControl::verAviso(); ?>
-    <div class="cuenta-franja cuenta-plazo" role="alert">
-      <strong>Verifica tu correo<?= $plazo ? ' antes del ' . e(date('d/m/Y \a \l\a\s H:i', $plazo)) : '' ?>.</strong>
-      <span>Tienes <?= \App\Core\AccessControl::PLAZO_DIAS ?> días desde que viste este aviso; después ya no podrás entrar sin verificarlo. Mientras tanto solo puedes consultar, no escribir.</span>
-      <span>Cómo: abre el correo de <?= e($usuario['email']) ?>, busca el código de 6 dígitos de Traza FI (revisa spam) y escríbelo en la pantalla de verificación. Ahí también puedes pedir otro código.</span>
-      <a href="<?= url('cuenta/verificar') ?>">Verificar mi correo →</a>
+    <div class="cuenta-franja cuenta-plazo verifica-franja" role="alert">
+      <strong>Verifica tu correo<?= $plazo ? ' antes del ' . e(date('d/m/Y \a \l\a\s H:i', $plazo)) : '' ?> para ver tus documentos y trámites.</strong>
+      <span>1. Pide tu código. 2. Búscalo en <?= e($usuario['email']) ?> (también en spam). 3. Escríbelo en Traza FI.<?= $plazo ? ' Después de esa fecha ya no podrás entrar sin verificarlo.' : '' ?></span>
+      <form method="post" action="<?= url('cuenta/reenviar') ?>"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><button class="btn btn-mini">Reenviar correo de verificación</button></form>
+      <a href="<?= url('cuenta/verificar') ?>">Escribir mi código y ver los pasos →</a>
     </div>
   <?php elseif (\App\Modules\Reinscripciones\Services\Citas::banner() === null && \App\Core\PadronAlumnos::faltaEnSesion()): ?>
     <div class="cuenta-franja" role="status">

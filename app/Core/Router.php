@@ -115,6 +115,15 @@ final class Router
                     Audit::record($r['modulo'].'::acceso','denegado','Correo sin verificar: plazo vencido');
                     redirigir('cuenta/verificar');
                 }
+                // Sin correo verificado no se ven documentos ni trámites: se explica cómo verificarlo (docs/CUENTAS_SIN_VERIFICAR.md).
+                if (!$r['publico'] && $metodo === 'GET' && AccessControl::sinDocumentos((string) $r['modulo'], $ruta)) {
+                    Audit::record($r['modulo'].'::acceso','denegado','Correo sin verificar: documentos');
+                    if (!Auth::esNavegacion()) AccessControl::deny();
+                    AccessControl::verAviso();
+                    http_response_code(403);
+                    View::render('errores/sin_verificar', ['titulo' => 'Verifica tu correo'], 'app');
+                    return;
+                }
                 // Sin correo verificado no se consulta el directorio: un correo inventado no debe dar nombres ni correos de nadie.
                 if (AccessControl::pending() && preg_match('#^/(tickets/nuevo|teams|grupos-destinatarios|firmas/nuevo|reuniones(?!/(invitacion|historial)/)|ajustes|ca_dsyc)(/|$)|/(personas|profesores|buscar-profesores|destinatarios)$#D', $ruta)) {
                     Audit::record($r['modulo'].'::acceso','denegado','Correo sin verificar: directorio de personas');

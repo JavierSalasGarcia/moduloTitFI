@@ -32,7 +32,7 @@ final class Resumen
         }
         $u = Auth::usuario();
         $correos = array_merge(Identidad::correosDeUsuario((int) $u['id']), [(string) $u['email']]);
-        $sinLeer = self::seguro(static fn(): array => array_values(array_filter(Notificaciones::de($correos, 100), static fn(array $n): bool => $n['leida_en'] === null)));
+        $sinLeer = \App\Core\AccessControl::sinDocumentos() ? [] : self::seguro(static fn(): array => array_values(array_filter(Notificaciones::de($correos, 100), static fn(array $n): bool => $n['leida_en'] === null)));
         return [
             'pendientes' => $pend,
             'total_pendientes' => $total,
