@@ -47,6 +47,16 @@ Docencia» o la Coordinación de Estudios Avanzados). A quien no puede, ni el bo
   (`ConvocatoriaService`: un correo por persona con todas sus reuniones; el presidente, el aviso de que preside).
 - Si el envío falla, las reuniones quedan como borrador en «Enviar convocatorias pendientes».
 
+## Al confirmar el horario
+
+`ConfirmacionNotifier` avisa por correo a todos los participantes y, a los que tienen cuenta (presidente y quien convoca
+incluidos), crea la notificación «Reunión confirmada: <asunto>» con fecha, hora y enlace a la reunión en el panel de
+Notificaciones; `Notificaciones::crear` la manda además por push a sus dispositivos suscritos (solo a esas personas).
+La reunión confirmada aparece en «Mi agenda». En la reunión (y en el enlace del externo) hay dos botones: «Descargar
+calendario ICS» y «Agregar a Outlook / Teams», que abre en Outlook web (cuenta institucional) un evento nuevo ya lleno
+(`IcsReunion::enlaceOutlook`: asunto, inicio y fin con zona horaria, descripción y enlace a Traza FI); ahí la persona puede
+activar «Reunión de Teams» y guardarlo. Traza FI no escribe en la cuenta de Microsoft de nadie.
+
 ## Invitados externos: solo disponibilidad
 
 El enlace con token (`/reuniones/invitacion/{token}`, 32 bytes aleatorios guardados como SHA-256, vence a los 30 días) le muestra

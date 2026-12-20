@@ -149,25 +149,42 @@ pasos:
       - clic: "button:has-text('Confirmar este horario')"
       - cargar: ""
   - decir: >-
-      Al confirmar, Traza FI avisa por correo a todas las personas con la fecha y la hora, y la reunión aparece en el
-      calendario de cada una, en «Mi agenda».
+      Al confirmar, Traza FI avisa por correo a todas las personas con la fecha y la hora.
     hacer:
       - resaltar: "h4:has-text('Reunión Confirmada')"
+  - decir: >-
+      Y a quienes tienen cuenta les llega además la notificación «Reunión confirmada» en su panel de «Notificaciones», y
+      en el teléfono si activaron los avisos. Así lo ve Mary.
+    hacer:
+      - sesion: ["{invitada}", "{clave}"]
+      - actor: [Mary Ejemplo, Invitada]
+      - ir: notificaciones
+      - resaltar: "main :text('Reunión confirmada') >> visible=true"
+  - decir: >-
+      La reunión aparece también en el calendario de cada persona, en «Mi agenda».
+    hacer:
       - menu: ["Avisos y agenda", "Mi agenda"]
       - clic: "main button:has-text('Agenda')"
       - esperar: 1
       - resaltar: "main :text('{asunto}') >> visible=true"
   - decir: >-
-      Para tenerla también en Teams, en la reunión presiona «Descargar calendario ICS» y abre el archivo: se agrega a tu
-      calendario de Outlook, que es el mismo que muestra Teams.
+      Para tenerla en Outlook y en Teams, en la reunión presiona «Agregar a Outlook / Teams»: se abre Outlook con el
+      evento ya lleno; ahí puedes activar «Reunión de Teams» y guardarlo. Si usas otro calendario, «Descargar
+      calendario ICS» baja el archivo para abrirlo ahí.
     hacer:
       - ir: "reuniones"
       - clic: "main a:has-text('{asunto}')"
       - cargar: ""
+      - resaltar: "a:has-text('Agregar a Outlook')"
       - resaltar: "a:has-text('Descargar calendario ICS')"
   - decir: >-
       En la misma página están el chat y los archivos de la reunión. Al terminar, quien preside presiona «Finalizar
       reunión» para cerrar el asunto, y puede compartir la minuta con los asistentes.
     hacer:
+      - sesion: ["{convoca}", "{clave}"]
+      - actor: [Juan Ejemplo, Convoca y preside]
+      - ir: "reuniones"
+      - clic: "main a:has-text('{asunto}')"
+      - cargar: ""
       - resaltar: "button:has-text('Finalizar reunión')"
       - resaltar: "a:has-text('Compartir minuta')"

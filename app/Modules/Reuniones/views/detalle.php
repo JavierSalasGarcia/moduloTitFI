@@ -12,6 +12,7 @@
   <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; padding: 12px 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; align-items: center;">
     <?php if ($reunion['fecha_confirmada']): ?>
       <a class="btn btn-oro" href="<?= url_archivo('reuniones/' . $reunion['id'] . '/calendario.ics') ?>" style="background: #856e0d; color: #ffffff; border-color: #6e5d0d;">📅 Descargar calendario ICS</a>
+      <a class="btn" href="<?= e(\App\Modules\Reuniones\Services\IcsReunion::enlaceOutlook($reunion, 'reuniones/' . (int) $reunion['id'])) ?>" target="_blank" rel="noopener" title="Abre Outlook con el evento listo para guardarlo; ahí puedes activar «Reunión de Teams»">Agregar a Outlook / Teams</a>
     <?php endif; ?>
     
     <?php if ($reunion['estado'] === 'finalizada'): ?>

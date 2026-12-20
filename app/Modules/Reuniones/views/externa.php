@@ -14,7 +14,10 @@
             · Horario: <?= date('H:i', strtotime($invitacion['fecha_confirmada'] . ' ' . $invitacion['hora_confirmada_inicio'])) ?> a <?= date('H:i', strtotime($invitacion['fecha_confirmada'] . ' ' . $invitacion['hora_confirmada_fin'])) ?>
           </p>
         </div>
-      <a class="btn btn-oro" href="<?= url('reuniones/invitacion/' . rawurlencode($token) . '/calendario.ics') ?>" style="background: #856e0d; color: #ffffff; border-color: #6e5d0d;">📅 Descargar calendario ICS</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn btn-oro" href="<?= url('reuniones/invitacion/' . rawurlencode($token) . '/calendario.ics') ?>" style="background: #856e0d; color: #ffffff; border-color: #6e5d0d;">📅 Descargar calendario ICS</a>
+        <a class="btn" href="<?= e(\App\Modules\Reuniones\Services\IcsReunion::enlaceOutlook($invitacion, 'reuniones/invitacion/' . rawurlencode($token))) ?>" target="_blank" rel="noopener">Agregar a Outlook / Teams</a>
+      </div>
     </div>
   <?php endif; ?>
 
