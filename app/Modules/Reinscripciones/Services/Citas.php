@@ -3,11 +3,14 @@ declare(strict_types=1);
 
 namespace App\Modules\Reinscripciones\Services;
 
+use App\Core\AccessControl;
 use App\Core\Audit;
 use App\Core\Auth;
 use App\Core\Cifrado;
 use App\Core\Database;
+use App\Core\Identidad;
 use App\Core\PadronAlumnos;
+use App\Core\Profesores;
 use App\Modules\Notificaciones\Notificaciones;
 use App\Modules\Perfil\DatosRequeridos;
 use InvalidArgumentException;
@@ -34,12 +37,12 @@ final class Citas
 
     /**
      * Datos del banner para la sesión, o null si no es alumno, no hay periodo o ya cerró. Ante un fallo no se muestra: nunca tumba la página.
-     * @return ?array{estado:string,periodo:string,cuenta:string,nombre:string,plan:string,fecha:?string,abierta:bool}
+     * @return ?array{estado:string,periodo:string,cuenta:string,nombre:string,plan:string,fecha:?string,verificado:bool,abierta:bool}
      */
     public static function banner(): ?array
     {
         try {
-            if (DatosRequeridos::tipo() !== 'alumno' || !($p = Reinscripciones::periodo()) || date('Y-m-d') > (string) $p['fin']) {
+            if ((DatosRequeridos::tipo() !== 'alumno' && !self::alumnoSinVerificar()) || !($p = Reinscripciones::periodo()) || date('Y-m-d') > (string) $p['fin']) {
                 return null;
             }
             return self::deAlumno((int) Auth::id(), (string) (Auth::usuario()['nombre'] ?? ''), $p);
@@ -49,13 +52,25 @@ final class Citas
         }
     }
 
-    /** estado: 'sin_cuenta' (no la ha dado o se rechazó), 'en_revision' o 'validada'. */
+    /** Alumno que aún no verifica su correo: DatosRequeridos no lo cuenta, pero debe saber qué le falta para ver su fecha. */
+    private static function alumnoSinVerificar(): bool
+    {
+        $u = Auth::usuario() ?? [];
+        return AccessControl::pending() && Auth::rol() === 'alumno' && empty($u['egresado_externo'])
+            && !Auth::tieneRol('admin', 'titular', 'operativo', 'profesor')
+            && (Identidad::esCorreoDeAlumno((string) $u['email']) || (Profesores::declaracion((int) $u['id'])['estado'] ?? '') !== 'pendiente');
+    }
+
+    /**
+     * estado del número de cuenta: 'sin_cuenta' (no lo ha dado o se rechazó), 'en_revision' o 'validada'. La fecha solo se entrega a quien
+     * cumple los dos requisitos: correo verificado y número de cuenta validado.
+     */
     public static function deAlumno(int $usuarioId, string $nombre, array $periodo): array
     {
         $c = PadronAlumnos::deUsuario($usuarioId);
         $r = ['estado' => ['validada' => 'validada', 'pendiente' => 'en_revision'][$c['estado'] ?? ''] ?? 'sin_cuenta', 'periodo' => (string) $periodo['clave'],
-            'cuenta' => (string) ($c['cuenta'] ?? ''), 'nombre' => $nombre, 'plan' => (string) ($c['plan_version'] ?? ''), 'fecha' => null, 'abierta' => self::abierta($usuarioId) !== null];
-        if ($r['estado'] === 'validada') {
+            'cuenta' => (string) ($c['cuenta'] ?? ''), 'nombre' => $nombre, 'plan' => (string) ($c['plan_version'] ?? ''), 'fecha' => null, 'verificado' => Identidad::verificado($usuarioId), 'abierta' => self::abierta($usuarioId) !== null];
+        if ($r['estado'] === 'validada' && $r['verificado']) {
             // Nombre y plan como están en el padrón: son los que el alumno debe confirmar.
             $fila = PadronAlumnos::porCuenta($r['cuenta'])[0] ?? null;
             if ($fila) {
@@ -159,7 +174,7 @@ final class Citas
         foreach (array_chunk(array_map('strval', array_keys($avisar)), 500) as $grupo) {
             foreach (Database::todas(
                 "SELECT c.cuenta_indice, u.email FROM alumno_cuentas c JOIN usuarios u ON u.id = c.usuario_id AND u.activo = 1
-                  WHERE c.estado = 'validada' AND c.cuenta_indice IN (" . implode(',', array_fill(0, count($grupo), '?')) . ')', $grupo
+                  WHERE c.estado = 'validada' AND NOT EXISTS (SELECT 1 FROM cuenta_verificacion v WHERE v.usuario_id = u.id AND v.verificado_en IS NULL) AND c.cuenta_indice IN (" . implode(',', array_fill(0, count($grupo), '?')) . ')', $grupo
             ) as $a) {
                 $i = (string) $a['cuenta_indice'];
                 $n += Notificaciones::crear((string) $a['email'], $avisar[$i] ? 'Cambió tu fecha y hora de reinscripción' : 'Tu fecha y hora de reinscripción',

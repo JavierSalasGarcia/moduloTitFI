@@ -3,7 +3,13 @@
 $cita = \App\Modules\Reinscripciones\Services\Citas::banner();
 if ($cita === null) return;
 ?>
-<?php if ($cita['estado'] === 'validada'): ?>
+<?php if (!$cita['verificado']): ?>
+<div class="cuenta-franja reins-banner reins-urgente" role="alert">
+  <span><strong>Fecha de reinscripción <?= e($cita['periodo']) ?></strong> de <strong><?= e($cita['nombre']) ?></strong>: <strong class="reins-valor">Pendiente</strong></span>
+  <span>Para ver la fecha y hora de tu reinscripción te falta verificar tu correo<?= ['sin_cuenta' => ' y después registrar tu número de cuenta', 'en_revision' => '; tu número de cuenta está en revisión'][$cita['estado']] ?? '' ?>.</span>
+  <a class="btn btn-mini reins-boton" href="<?= url('cuenta/verificar') ?>">Urgente: verifica tu correo</a>
+</div>
+<?php elseif ($cita['estado'] === 'validada'): ?>
 <div class="cuenta-franja reins-banner" role="status">
   <span><strong>Fecha de reinscripción <?= e($cita['periodo']) ?></strong> de <strong><?= e($cita['cuenta']) ?> · <?= e($cita['nombre']) ?></strong><?= $cita['plan'] !== '' ? ' (' . e($cita['plan']) . ')' : '' ?>:
     <strong class="reins-valor<?= $cita['fecha'] ? ' lista' : '' ?>"><?= $cita['fecha'] ? e(\App\Modules\Reinscripciones\Services\Citas::texto((string) $cita['fecha'])) : 'Pendiente' ?></strong></span>

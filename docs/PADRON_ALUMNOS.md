@@ -53,6 +53,10 @@ Cada número en revisión se muestra con `Padron\Services\Detalle`: qué pasó, 
 número. Cuando la persona tiene dos cuentas, «Pasar el número a esta cuenta» (`PadronAlumnos::pasarNumero`) lo valida en la que está en
 revisión y deja la otra como rechazada con su motivo; no borra ni desactiva cuentas.
 
+**Emparejamiento por nombre (20 dic 2026, a petición del Subdirector Académico).** A las cuentas de alumno con correo verificado y sin número se
+les cargó el del padrón cuando el nombre coincidía completo con un solo número, nadie más lo tenía y el correo concordaba con el nombre. Fue una
+carga única; cada una quedó en la bitácora como `padron::cuenta_emparejada`. Las cuentas sin verificar no se cargaron: registran su número al verificar.
+
 ### Correo al alumno (migración 112)
 
 Validar, pasar, corregir o rechazar prepara en `padron_avisos` un borrador para el alumno (`Padron\Services\Avisos`) con lo que cambió, antes y
