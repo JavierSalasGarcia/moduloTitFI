@@ -57,6 +57,23 @@ renglón por curso y video para filtrar y compartir rutas por actor. El orden pe
 `tools/tutoriales/CAPACITACION.md`. La carpeta no se versiona. `tutoriales_youtube/_trabajo/` guarda la voz
 en caché (por texto: si la frase no cambia no se vuelve a sintetizar) y los cuadros de la última grabación.
 
+## Estructura de todo video (decisión del Subdirector Académico, 2026-12-20)
+
+1. **La pregunta que resuelve**, y nada antes: «¿Cómo convocar una reunión?». Sin «En este video…» y sin una
+   situación o problema de entrada.
+2. **El procedimiento.** En cada pantalla se explican las opciones que de verdad tiene (botones, pestañas, filtros, tipos,
+   casillas), leídas del código de esa vista, para que la persona sepa cuál usar y cuándo; no solo el camino feliz.
+3. **Varias personas en el flujo**: cada una aparece con un nombre ficticio evidente y su papel en un rótulo fijo (acción
+   `actor`, justo después de `sesion`), y la narración la nombra: «Supongamos que Juan Ejemplo, con correo
+   juan.ejemplo@uaemex.mx, convoca a una reunión con Mary Ejemplo…». Se muestran los avisos donde le llegan a cada quien
+   (Pendientes, Notificaciones, Mi Calendario) y lo que pasa después (correo, calendario, Outlook o Teams).
+4. **Básico y avanzado** cuando el flujo lo amerite: el básico, con quien convoca o hace el trámite y quienes responden;
+   el avanzado, con todos los papeles (p. ej. la coordinación que programa varias reuniones y otra persona que preside).
+
+Nombres ficticios: solo con apellido «Ejemplo» y sin parecido con personas reales. Las cuentas que entran a Traza FI
+deben ser de uaemex.mx (el inicio de sesión no admite otro dominio), así que usan `nombre.ejemplo@uaemex.mx`; un invitado
+sin cuenta usa `@ejemplo.com` o `@ejemplo.mx`.
+
 ## Guiones
 
 `tools/tutoriales/guiones/<actor>/<serie>/<NN_video>.yaml` (plan y avance en `tools/tutoriales/CATALOGO.md`), en **tú** e
@@ -93,7 +110,9 @@ Acciones: `sesion: [correo, clave]` (entra fuera de cámara), `subir: [elemento,
 `elegir_primera: select` (la primera opción con valor, p. ej. la primera hora libre del auditorio),
 `rellenar: formulario` (llena los campos `c[...]` que existan con el dato `campos`: un mismo tramo sirve a protocolos con
 apartados distintos), `cronograma: formulario` (actividades y bimestres del dato `actividades`),
-`garabato: lienzo` (dibuja una firma con el ratón en la firma autógrafa) y `preparar: [acción, …]`
+`garabato: lienzo` (dibuja una firma con el ratón en la firma autógrafa), `actor: [nombre, papel]` (rótulo fijo abajo a
+la izquierda con quien actúa, p. ej. `[Mary Ejemplo, Invitada]`; se conserva al navegar y se quita con un valor vacío) y
+`preparar: [acción, …]`
 (`tools/tutoriales/preparar.php`; su respuesta JSON queda como datos, p. ej. `{tramite}` y `{fecha_examen}`).
 
 `preparar.php` para titulación de licenciatura: `sin_tramite <correo>`, `profesor <correo> <nombre> <género> <grado>`

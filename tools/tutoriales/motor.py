@@ -200,6 +200,10 @@ CURSOR_JS = r"""
     .tut-resalte{outline:4px solid #E0A800!important;outline-offset:4px!important;border-radius:6px;
       box-shadow:0 0 0 9999px rgba(0,0,0,.18)!important;position:relative;z-index:5}
     .seguridad-resumen{display:none!important}
+    #tut-actor{position:fixed;left:24px;bottom:24px;z-index:2147483645;pointer-events:none;background:#1f2937;color:#fff;
+      border-left:6px solid #9C8412;border-radius:8px;padding:10px 18px;font:600 20px/1.25 'DM Sans',system-ui,sans-serif;
+      box-shadow:0 6px 18px rgba(0,0,0,.28)}
+    #tut-actor small{display:block;font-weight:500;font-size:15px;color:#E5D9A0}
     *{caret-color:transparent}`;
   document.documentElement.appendChild(css);
   const c = document.createElement('div');
@@ -213,6 +217,15 @@ CURSOR_JS = r"""
   document.addEventListener('mousedown', e => { const o = document.createElement('div'); o.className = 'tut-onda';
     o.style.left = e.clientX + 'px'; o.style.top = e.clientY + 'px'; document.documentElement.appendChild(o);
     setTimeout(() => o.remove(), 600); }, true);
+    window.__tutActor = () => {           // rótulo de quien actúa (acción «actor»), se conserva al navegar
+      document.getElementById('tut-actor')?.remove();
+      const a = JSON.parse(sessionStorage.getItem('tutActor') || 'null');
+      if (!a) return;
+      const r = document.createElement('div'); r.id = 'tut-actor';
+      r.textContent = a[0]; const s = document.createElement('small'); s.textContent = a[1]; r.appendChild(s);
+      document.documentElement.appendChild(r);
+    };
+    window.__tutActor();
     // La copia local no envía correos: su aviso de «no pudimos confirmar el envío» no es parte del procedimiento real.
     document.querySelectorAll('.flash').forEach(f => { if (/no pudimos confirmar el envío/i.test(f.textContent)) f.remove(); });
   };
@@ -522,7 +535,16 @@ ACCIONES = {
     'subir': lambda g, v: subir(g, v),
     'texto': lambda g, v: g.clic('main :is(a,button,summary,label,[role=tab]):has-text("%s") >> visible=true' % v),
     'garabato': lambda g, v: garabato(g, v or '#pad-firma'),
+    'actor': lambda g, v: actor(g, v),
 }
+
+
+def actor(g, v):
+    """Rótulo fijo abajo a la izquierda con el nombre ficticio y el papel de quien actúa: [«Juan Ejemplo», «Coordinador»].
+    Se conserva al cambiar de página; con un valor vacío se quita. En flujos de varias personas va justo después de `sesion`."""
+    dato = json.dumps([str(v[0]), str(v[1])], ensure_ascii=False) if v else ''
+    g.pg.evaluate('d => { d ? sessionStorage.setItem("tutActor", d) : sessionStorage.removeItem("tutActor"); window.__tutActor && window.__tutActor(); }', dato)
+    g.pausa(0.2)
 
 
 def garabato(g, sel):

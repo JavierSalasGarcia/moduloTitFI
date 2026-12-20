@@ -1,0 +1,151 @@
+modulo_titulo: Reuniones
+titulo: Convocar varias reuniones con otra persona como presidente
+pregunta: ¿Cómo programar varias reuniones de una vez y que otra persona las presida?
+subtitulo: La coordinación convoca, las personas responden y el presidente fija el horario con más coincidencias.
+descripcion: >-
+  Para coordinaciones y responsables de un posgrado: convocar varias reuniones con las mismas personas en un periodo,
+  designar presidente, enviar todas las convocatorias en un solo correo por persona y dejar que el presidente confirme el
+  horario con más coincidencias.
+cursos: [Coordinaciones]
+datos:
+  coordina: rocio.ejemplo@uaemex.mx
+  preside: juan.ejemplo@uaemex.mx
+  participa1: mary.ejemplo@uaemex.mx
+  participa2: pedro.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+  asunto1: Academia de enero
+  asunto2: Revisión de programas
+  inicio: "+7"
+  fin: "+18"
+antes:
+  # PENDIENTE en preparar.php: «rol <correo> coordinador» da el rol que permite designar presidente, y
+  # «reuniones_limpiar» borra las reuniones previas de las cuentas ficticias y devuelve {fecha_inicio, fecha_fin}.
+  - preparar: [profesor, "{coordina}", Rocío Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [rol, "{coordina}", coordinador]
+  - preparar: [profesor, "{preside}", Juan Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [profesor, "{participa1}", Mary Ejemplo, femenino, Mtra., "{clave}"]
+  - preparar: [profesor, "{participa2}", Pedro Ejemplo, masculino, Ing., "{clave}"]
+  - preparar: [reuniones_limpiar, "{coordina}", "{preside}", "{participa1}", "{participa2}", "{inicio}", "{fin}"]
+  - sesion: ["{coordina}", "{clave}"]
+  - ir: reuniones/nueva
+pasos:
+  - decir: >-
+      Supongamos que Rocío Ejemplo, coordinadora, necesita programar dos reuniones en las próximas semanas con Juan, Mary y
+      Pedro Ejemplo, y quiere que las presida Juan. En «Reuniones», presiona «Convocar reuniones».
+    hacer:
+      - actor: [Rocío Ejemplo, Coordinadora · convoca]
+      - resaltar: "#sp-invitados"
+  - decir: >-
+      Agrega a las personas escribiendo su nombre o su correo; Traza FI las encuentra y completa el nombre. Si siempre
+      convocas al mismo equipo, guárdalo como grupo y agrégalo completo con «Agregar un grupo guardado completo».
+    hacer:
+      - escribir: ["#sp-invitados .sp-q", "Juan Ejemplo"]
+      - esperar_a: "#sp-invitados .sp-op"
+      - clic: "#sp-invitados .sp-op"
+      - escribir: ["#sp-invitados .sp-q", "mary.ejemplo"]
+      - esperar_a: "#sp-invitados .sp-op"
+      - clic: "#sp-invitados .sp-op"
+      - escribir: ["#sp-invitados .sp-q", "pedro.ejemplo"]
+      - esperar_a: "#sp-invitados .sp-op"
+      - clic: "#sp-invitados .sp-op"
+  - decir: >-
+      Como coordinadora, Rocío puede elegir quién preside entre las personas invitadas. Elige a Juan Ejemplo. Esta opción
+      la tienen administradores, coordinaciones y responsables de un posgrado; los demás presiden lo que convocan.
+    hacer:
+      - elegir: ["#presidente", "Juan Ejemplo"]
+  - decir: Si las reuniones son de un posgrado, puedes indicarlo; es opcional. Presiona «Continuar».
+    hacer:
+      - resaltar: "select[name='posgrado_id']"
+      - texto: Continuar
+  - decir: >-
+      Captura la primera reunión: asunto, periodo y horas que propones. Aquí, de diez a una en todos los días hábiles del
+      periodo.
+    hacer:
+      - escribir: ["#rn-lista .rn-card >> nth=0 >> [data-f='asunto']", "{asunto1}"]
+      - escribir: ["#rn-lista .rn-card >> nth=0 >> [data-f='inicio']", "{fecha_inicio}"]
+      - escribir: ["#rn-lista .rn-card >> nth=0 >> [data-f='fin']", "{fecha_fin}"]
+      - elegir: ["#rn-lista .rn-card >> nth=0 >> [data-f='h0']", "10:00"]
+      - elegir: ["#rn-lista .rn-card >> nth=0 >> [data-f='h1']", "13:00"]
+      - clic: "#rn-lista .rn-card >> nth=0 >> [data-aplicar]"
+  - decir: >-
+      «Agregar otra reunión» copia las fechas y los horarios de la anterior, así solo cambias el asunto. Puedes capturar
+      hasta veinte reuniones, de hasta treinta y un días cada una, y cada una puede tener otro presidente en «Preside esta
+      reunión».
+    hacer:
+      - clic: "#rn-agregar"
+      - escribir: ["#rn-lista .rn-card >> nth=1 >> [data-f='asunto']", "{asunto2}"]
+      - resaltar: "#rn-lista .rn-card >> nth=1 >> [data-f='presidente']"
+  - decir: Presiona «Continuar», revisa el resumen y presiona «Crear reuniones».
+    hacer:
+      - texto: Continuar
+      - esperar: 1.5
+      - clic: "form button[type=submit]:has-text('Crear reuniones')"
+      - cargar: ""
+  - decir: >-
+      Las reuniones se crean como borradores y llegas a esta lista. Marca las que quieres convocar y presiona «Enviar
+      convocatorias seleccionadas». Cada persona recibe un solo correo con todas sus reuniones, y Juan, el aviso de que
+      preside.
+    hacer:
+      - resaltar: "table"
+      - clic: "button:has-text('Enviar convocatorias seleccionadas')"
+      - cargar: ""
+  - decir: >-
+      Ahora Mary Ejemplo. En «Reuniones», la pestaña «Responder disponibilidad» muestra sus dos invitaciones. Presiona
+      «Elegir horarios» en la primera.
+    hacer:
+      - sesion: ["{participa1}", "{clave}"]
+      - actor: [Mary Ejemplo, Participante]
+      - ir: "reuniones?tab=disponibilidad"
+      - clic: "article:has-text('{asunto1}') >> a:has-text('Elegir horarios')"
+      - cargar: ""
+  - decir: >-
+      Marca las franjas en las que puede, con clic en cada una o con «día» para el día completo, y presiona «Guardar mi
+      disponibilidad».
+    hacer:
+      - clic: ".disp-dia >> nth=0 >> [data-disp-dia]"
+      - clic: ".disp-dia >> nth=2 >> .disp-franja >> nth=1"
+      - clic: "button:has-text('Guardar mi disponibilidad')"
+      - cargar: ""
+  - decir: Pedro Ejemplo hace lo mismo desde su cuenta.
+    hacer:
+      - sesion: ["{participa2}", "{clave}"]
+      - actor: [Pedro Ejemplo, Participante]
+      - ir: "reuniones?tab=disponibilidad"
+      - clic: "article:has-text('{asunto1}') >> a:has-text('Elegir horarios')"
+      - cargar: ""
+      - clic: ".disp-dia >> nth=0 >> .disp-franja >> nth=0"
+      - clic: ".disp-dia >> nth=0 >> .disp-franja >> nth=1"
+      - clic: "button:has-text('Guardar mi disponibilidad')"
+      - cargar: ""
+  - decir: >-
+      Juan Ejemplo, el presidente, abre la reunión. Solo él ve «Tú decides el horario»: la mejor opción es la franja con más
+      coincidencias, con quién puede, quién no y quién falta por responder.
+    hacer:
+      - sesion: ["{preside}", "{clave}"]
+      - actor: [Juan Ejemplo, Presidente]
+      - ir: reuniones
+      - clic: "main a:has-text('{asunto1}')"
+      - cargar: ""
+      - resaltar: "section:has-text('Tú decides el horario')"
+  - decir: >-
+      En el ranking compara los mejores horarios. Puede confirmar aunque no coincidan todas las personas; Traza FI le pide
+      confirmarlo. Presiona «Confirmar este horario».
+    hacer:
+      - resaltar: "details:has-text('Ranking de horarios')"
+      - clic: "button:has-text('Confirmar este horario')"
+      - cargar: ""
+  - decir: >-
+      Todas las personas reciben un correo con la fecha y la hora, la reunión aparece en su «Mi Calendario», y con
+      «Descargar calendario ICS» la agregan a Outlook y Teams.
+    hacer:
+      - resaltar: "h4:has-text('Reunión Confirmada')"
+      - resaltar: "a:has-text('Descargar calendario ICS')"
+  - decir: >-
+      Rocío, que convocó sin presidir, sigue viendo las reuniones y su avance en «Mis reuniones»: estado, respuestas y
+      cuántas personas coinciden en el mejor horario. Con «Crear reuniones similares» repite el ejercicio con las mismas
+      personas y el mismo presidente.
+    hacer:
+      - sesion: ["{coordina}", "{clave}"]
+      - actor: [Rocío Ejemplo, Coordinadora · convoca]
+      - ir: reuniones
+      - resaltar: "table.tabla-reuniones"

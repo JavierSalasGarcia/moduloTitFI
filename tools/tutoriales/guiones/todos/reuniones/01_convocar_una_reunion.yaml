@@ -1,0 +1,167 @@
+modulo_titulo: Reuniones
+titulo: Convocar una reunión y elegir el horario
+pregunta: ¿Cómo convocar una reunión y elegir el horario en el que todos pueden?
+subtitulo: Quien convoca propone horarios, las personas responden y el presidente confirma.
+descripcion: >-
+  Cómo convocar una reunión en Traza FI: buscar a las personas, proponer fechas y horas, responder la disponibilidad,
+  confirmar el horario con más coincidencias, verla en Mi Calendario y llevarla a Outlook y Teams.
+cursos: [Introducción a Traza FI]
+# Personas ficticias: el apellido «Ejemplo» se nota a simple vista. Las cuentas de Traza FI solo admiten correos de
+# uaemex.mx, por eso quienes entran usan nombre.ejemplo en uaemex.mx; el invitado externo usa un dominio ejemplo.com.
+datos:
+  convoca: juan.ejemplo@uaemex.mx
+  invitada: mary.ejemplo@uaemex.mx
+  externo: pedro@ejemplo.com
+  clave: Tutorial-2026!
+  asunto: Revisión del plan de trabajo
+  inicio: "+7"
+  fin: "+11"
+antes:
+  # PENDIENTE en preparar.php (coordinar con los cambios sin guardar de esa herramienta): «reuniones_limpiar» borra las
+  # reuniones previas de estas cuentas ficticias y devuelve {fecha_inicio, fecha_fin} hábiles a partir de hoy.
+  - preparar: [profesor, "{convoca}", Juan Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [profesor, "{invitada}", Mary Ejemplo, femenino, Mtra., "{clave}"]
+  - preparar: [reuniones_limpiar, "{convoca}", "{invitada}", "{inicio}", "{fin}"]
+  - sesion: ["{convoca}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Supongamos que Juan Ejemplo, con correo {convoca}, quiere reunirse con Mary Ejemplo.
+      Abre «Mi espacio» y elige «Reuniones».
+    hacer:
+      - actor: [Juan Ejemplo, Convoca y preside]
+      - menu: ["Mi espacio", "Reuniones"]
+  - decir: >-
+      Hay dos pestañas: «Mis reuniones», con las que convocaste o en las que participas, y «Responder disponibilidad»,
+      con las invitaciones que te faltan contestar. Para convocar, presiona «Convocar reuniones».
+    hacer:
+      - resaltar: "a:has-text('Mis reuniones')"
+      - resaltar: "a:has-text('Responder disponibilidad')"
+      - clic: "a:has-text('Convocar reuniones')"
+      - cargar: ""
+  - decir: >-
+      Primero eliges a las personas. Puedes agregar de un jalón un grupo guardado, o buscarlas una por una en este
+      cuadro.
+    hacer:
+      - resaltar: "#sp-invitados"
+  - decir: >-
+      Escribimos el correo de Mary, {invitada}, y Traza FI encuentra su nombre y lo completa
+      automáticamente. También puedes buscar por nombre o apellido.
+    hacer:
+      - escribir: ["#sp-invitados .sp-q", "mary.ejemplo"]
+      - esperar_a: "#sp-invitados .sp-op"
+      - clic: "#sp-invitados .sp-op"
+  - decir: >-
+      Si escribes un correo que no tiene cuenta en Traza FI, como {externo}, se agrega como invitado externo:
+      responde desde el enlace que le llega por correo. Para este ejemplo lo quitamos con la equis.
+    hacer:
+      - escribir: ["#sp-invitados .sp-q", "{externo}"]
+      - esperar_a: "#sp-invitados .sp-op"
+      - clic: "#sp-invitados .sp-op"
+      - esperar: 1
+      - clic: "#sp-invitados .sp-externo .sp-x"
+  - decir: >-
+      Abajo dice quién preside. Por omisión preside quien convoca: es la persona que ve las respuestas y elige el horario
+      definitivo. Presiona «Continuar».
+    hacer:
+      - resaltar: ".rn-pres"
+      - texto: Continuar
+  - decir: Ahora capturas la reunión. Escribe el asunto y, si quieres, una descripción, que se envía en la invitación.
+    hacer:
+      - escribir: ["[data-f='asunto']", "{asunto}"]
+      - escribir: ["[data-f='descripcion']", "Traer los avances del semestre."]
+  - decir: >-
+      Elige la fecha inicial y la final del periodo en el que podría ser. Con «Omitir sábados y domingos» marcado, solo
+      aparecen días hábiles.
+    hacer:
+      - escribir: ["[data-f='inicio']", "{fecha_inicio}"]
+      - escribir: ["[data-f='fin']", "{fecha_fin}"]
+      - resaltar: "[data-f='finde']"
+  - decir: >-
+      En la cuadrícula marcas las horas que propones. Puedes hacer clic hora por hora, hacer clic en el día para marcarlo
+      completo, o elegir un horario, por ejemplo de diez a una, y presionar «en todos los días». «Limpiar horarios» borra
+      la selección.
+    hacer:
+      - elegir: ["[data-f='h0']", "10:00"]
+      - elegir: ["[data-f='h1']", "13:00"]
+      - clic: "[data-aplicar]"
+      - resaltar: "[data-cuenta]"
+  - decir: >-
+      «Agregar otra reunión» sirve para capturar varias con las mismas personas; aquí basta una. Presiona «Continuar»,
+      revisa el resumen y presiona «Crear reuniones».
+    hacer:
+      - resaltar: "#rn-agregar"
+      - texto: Continuar
+      - esperar: 1.5
+      - clic: "form button[type=submit]:has-text('Crear reuniones')"
+      - cargar: ""
+  - decir: >-
+      La reunión queda como borrador, para que la revises con calma. Cuando esté lista, presiona «Enviar convocatoria»:
+      cada persona recibe un correo con el enlace para responder.
+    hacer:
+      - clic: "button:has-text('Enviar convocatoria')"
+      - cargar: ""
+  - decir: >-
+      Veamos ahora lo que ve Mary Ejemplo. La invitación le aparece en «Notificaciones», en «Pendientes por hacer»:
+      «Indicar tu disponibilidad». Al abrirla llega a la reunión.
+    hacer:
+      - sesion: ["{invitada}", "{clave}"]
+      - actor: [Mary Ejemplo, Invitada]
+      - ir: notificaciones
+      - resaltar: "main a:has-text('{asunto}')"
+      - clic: "main a:has-text('{asunto}')"
+      - cargar: ""
+  - decir: >-
+      Mary marca las franjas en las que sí puede. «Puedo en todas» las marca todas, «día» marca o quita un día completo y
+      «Limpiar» desmarca todo. Lo que no marque se guarda como «no puedo».
+    hacer:
+      - clic: ".disp-dia >> nth=1 >> [data-disp-dia]"
+      - clic: ".disp-dia >> nth=3 >> .disp-franja >> nth=0"
+  - decir: >-
+      El número de cada franja dice cuántas personas pueden, y el borde verde, que coinciden todas. Presiona
+      «Guardar mi disponibilidad».
+    hacer:
+      - clic: "button:has-text('Guardar mi disponibilidad')"
+      - cargar: ""
+  - decir: >-
+      De regreso con Juan, que preside. En «Tú decides el horario» ve cuántas personas respondieron y la mejor opción, con
+      quién puede, quién no y quién falta.
+    hacer:
+      - sesion: ["{convoca}", "{clave}"]
+      - actor: [Juan Ejemplo, Convoca y preside]
+      - menu: ["Mi espacio", "Reuniones"]
+      - clic: "main a:has-text('{asunto}')"
+      - cargar: ""
+      - resaltar: "section:has-text('Tú decides el horario')"
+  - decir: >-
+      Si alguien no ha respondido, «Recordar» le manda un correo, como máximo uno cada dos horas. En el ranking están los
+      mejores horarios, cada uno con su botón «Confirmar». Para una reunión de varias horas, se seleccionan bloques
+      seguidos en la cuadrícula de abajo.
+    hacer:
+      - desplazar: "details:has-text('Ranking de horarios')"
+      - resaltar: "details:has-text('Ranking de horarios')"
+  - decir: Aquí basta presionar «Confirmar este horario».
+    hacer:
+      - clic: "button:has-text('Confirmar este horario')"
+      - cargar: ""
+  - decir: >-
+      Al confirmar, Traza FI avisa por correo a todas las personas con la fecha y la hora, y la reunión aparece en el
+      calendario de cada una, en «Mi Calendario».
+    hacer:
+      - resaltar: "h4:has-text('Reunión Confirmada')"
+      - menu: ["Mi espacio", "Mi Calendario"]
+      - resaltar: "main :text('{asunto}')"
+  - decir: >-
+      Para tenerla también en Teams, en la reunión presiona «Descargar calendario ICS» y abre el archivo: se agrega a tu
+      calendario de Outlook, que es el mismo que muestra Teams.
+    hacer:
+      - ir: "reuniones"
+      - clic: "main a:has-text('{asunto}')"
+      - cargar: ""
+      - resaltar: "a:has-text('Descargar calendario ICS')"
+  - decir: >-
+      En la misma página están el chat y los archivos de la reunión. Al terminar, quien preside presiona «Finalizar
+      reunión» para cerrar el asunto, y puede compartir la minuta con los asistentes.
+    hacer:
+      - resaltar: "button:has-text('Finalizar reunión')"
+      - resaltar: "a:has-text('Compartir minuta')"
