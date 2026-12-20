@@ -7,6 +7,9 @@ $hoy = date('Y-m-d');
 $info = Cal::semestre($sem);
 $meses = Cal::porMes($sem);
 $estado = Cal::estado($sem);
+// El mes actual y los siguientes van primero; los que ya pasaron, al final y en gris (en un semestre concluido todos van en su orden).
+$pasados = $estado === 'concluido' ? [] : array_filter($meses, static fn(string $m): bool => $m < substr($hoy, 0, 7), ARRAY_FILTER_USE_KEY);
+$meses = array_diff_key($meses, $pasados) + $pasados;
 $proximos = Cal::proximos(4);
 $en = static fn(int $n): string => $n === 0 ? 'hoy' : ($n === 1 ? 'mañana' : 'en ' . $n . ' días');
 ?>
@@ -44,12 +47,12 @@ $en = static fn(int $n): string => $n === 0 ? 'hoy' : ($n === 1 ? 'mañana' : 'e
 
     <?php foreach ($meses as $mes => $lista):
         $primero = new DateTimeImmutable($mes . '-01');
-        $ultimo = $primero->format('Y-m-t');
+        $paso = isset($pasados[$mes]);
         $tipoDia = [];
         foreach ($lista as $ev) { foreach ($ev['dias'] as $d) { $tipoDia[$d][] = $ev; } }
     ?>
-      <details class="cesc-mes" <?= $estado === 'concluido' || $ultimo >= $hoy ? 'open' : '' ?>>
-        <summary><?= e(ucfirst(Cal::mes($mes))) ?><?= $ultimo < $hoy && $estado !== 'concluido' ? ' <small>ya pasó</small>' : '' ?></summary>
+      <details class="cesc-mes<?= $paso ? ' inactivo' : '' ?>" <?= $paso ? '' : 'open' ?>>
+        <summary><?= e(ucfirst(Cal::mes($mes))) ?><?= $paso ? ' <small>ya pasó</small>' : '' ?></summary>
         <div class="cesc-cuerpo">
           <div class="cesc-mini" aria-hidden="true">
             <?php foreach (['L', 'M', 'M', 'J', 'V', 'S', 'D'] as $n): ?><b><?= $n ?></b><?php endforeach; ?>
@@ -89,7 +92,7 @@ $en = static fn(int $n): string => $n === 0 ? 'hoy' : ($n === 1 ? 'mañana' : 'e
   </details>
 </div>
 <style>
-.cesc{display:grid;gap:16px;max-width:1000px;--ev:#1f5fa8;--tr:#8a5a00;--cl:#2C5234;--su:#a3322b;--va:#6b3fa0}
+.cesc{display:grid;gap:16px;max-width:1000px;--ev:#1f5fa8;--tr:#8a5a00;--cl:#2C5234;--su:#111;--va:#6b3fa0}
 .cesc .card{margin:0}
 .c-evaluacion{--c:var(--ev)}.c-tramites{--c:var(--tr)}.c-clases{--c:var(--cl)}.c-suspension{--c:var(--su)}.c-vacaciones{--c:var(--va)}
 .cesc-sem{display:flex;flex-wrap:wrap;gap:10px}
@@ -109,11 +112,14 @@ $en = static fn(int $n): string => $n === 0 ? 'hoy' : ($n === 1 ? 'mañana' : 'e
 .cesc-mes{border-top:1px solid #e1e7e2}
 .cesc-mes>summary{cursor:pointer;font-weight:700;font-size:1.05rem;padding:14px 0;min-height:44px}
 .cesc-mes>summary small{font-weight:400;color:#536258}
+.cesc-mes.inactivo{background:#eeefee;border-top-color:#fff;border-radius:8px;padding:0 12px;margin-top:4px}
+.cesc-mes.inactivo>summary,.cesc-mes.inactivo>summary small{color:#5c635f}.cesc-mes.inactivo>summary{font-weight:600}
+.cesc-mes.inactivo .cesc-cuerpo{filter:grayscale(1)}.cesc-mes.inactivo .cesc-lista li{opacity:.8}
 .cesc-cuerpo{display:grid;grid-template-columns:238px minmax(0,1fr);gap:20px;align-items:start;padding-bottom:18px}
 .cesc-mini{display:grid;grid-template-columns:repeat(7,32px);gap:2px;text-align:center;font-size:.85rem}
 .cesc-mini b{color:#536258;font-size:.75rem}.cesc-mini span{height:30px;line-height:30px;border-radius:7px}
 .cesc-mini .con{background:var(--c);color:#fff;font-weight:700}.cesc-mini .con.apagado{background:none;color:inherit;font-weight:400}
-.cesc-mini .hoy{outline:2px solid #203b2b;outline-offset:-1px}
+.cesc-mini .hoy{outline:2px solid #203b2b;outline-offset:1px}
 .cesc-lista{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .cesc-lista li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;border-left:5px solid var(--c);padding:7px 12px;background:#fafbfa;border-radius:6px}
 .cesc-lista li b{color:var(--c)}.cesc-lista li.pasado{opacity:.6}
