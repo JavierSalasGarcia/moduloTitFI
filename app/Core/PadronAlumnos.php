@@ -272,6 +272,14 @@ final class PadronAlumnos
         Audit::record('padron::cuenta_' . ($aceptar ? 'aceptada' : 'rechazada'), 'correcto');
     }
 
+    /** Otras cuentas que ya tienen validado el número de esta. @return int[] */
+    public static function conNumeroValidado(int $usuarioId): array
+    {
+        return array_map('intval', array_column(Database::todas(
+            "SELECT o.usuario_id FROM alumno_cuentas c JOIN alumno_cuentas o ON o.cuenta_indice = c.cuenta_indice AND o.usuario_id <> c.usuario_id AND o.estado = 'validada' WHERE c.usuario_id = ?", [$usuarioId]
+        ), 'usuario_id'));
+    }
+
     /**
      * Quien valida decide que el número es de la cuenta en revisión y no de la que ya lo tenía validado (registro repetido): esta queda
      * validada y la otra, rechazada con su motivo. No se borra ni se desactiva ninguna cuenta. @throws InvalidArgumentException

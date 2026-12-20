@@ -12,6 +12,30 @@ $csrf = e(\App\Core\Auth::csrfToken());
 @media(max-width:700px){.val-comparar{min-width:0}.val-comparar thead,.val-comparar .val-nada{display:none}.val-comparar tr,.val-comparar th,.val-comparar td{display:block}.val-comparar tbody tr{border-bottom:1px solid #c9d5cd;padding:8px 0}.val-comparar tbody th,.val-comparar tbody td{border:0;padding:2px 0}.val-comparar tbody td{padding-left:118px;position:relative}
 .val-comparar td::before{position:absolute;left:0;width:110px;font-size:.8rem;color:#536258}.val-comparar td:nth-child(2)::before{content:'Esta cuenta'}.val-comparar td:nth-child(3)::before{content:'Padrón'}.val-comparar td:nth-child(4)::before{content:'La otra cuenta'}}</style>
 
+<?php if ($borradores): ?>
+<section class="card" style="padding:20px;margin-bottom:18px;border:2px solid #2C5234">
+  <h3 style="margin-top:0">Correo<?= count($borradores) > 1 ? 's' : '' ?> por enviar al alumno</h3>
+  <p class="texto-suave">El cambio ya está hecho; falta avisarle. Revisa el texto y envíalo, u omítelo.</p>
+  <?php foreach ($borradores as $b): ?>
+  <article class="val-caso" aria-labelledby="av-<?= (int) $b['id'] ?>">
+    <h4 id="av-<?= (int) $b['id'] ?>"><?= e($b['nombre']) ?></h4>
+    <form method="post" action="<?= url('padron/validar/aviso') ?>" class="formulario">
+      <input type="hidden" name="_csrf" value="<?= $csrf ?>"><input type="hidden" name="id" value="<?= (int) $b['id'] ?>">
+      <?php if ($b['para'] !== ''): ?><p class="val-correo" style="margin:0 0 8px"><strong>Para:</strong> <?= e($b['para']) ?> <span class="val-si">✓ verificado</span><br><strong>Asunto:</strong> <?= e(\App\Modules\Padron\Services\Avisos::ASUNTO) ?></p>
+      <label>Con copia a<input type="text" name="copia" maxlength="255" value="<?= e(\App\Modules\Padron\Services\Avisos::copiaPorDefecto()) ?>"></label>
+      <label>Mensaje<textarea name="mensaje" rows="14" maxlength="5000" required><?= e($b['mensaje']) ?></textarea></label>
+      <p class="texto-suave" style="margin:4px 0">El saludo y el botón «Acusar de recibido» se agregan solos.</p>
+      <?php else: ?><div class="val-problema"><strong>Este alumno no tiene un correo verificado.</strong><br>No se le puede enviar el correo. Cuando lo verifique, podrás enviarlo desde aquí.</div><?php endif; ?>
+      <div class="val-acciones">
+        <?php if ($b['para'] !== ''): ?><button class="btn btn-primario" type="submit" name="decision" value="enviar">Enviar</button><?php endif; ?>
+        <button class="btn" type="submit" name="decision" value="omitir" formnovalidate>No enviar</button>
+      </div>
+    </form>
+  </article>
+  <?php endforeach; ?>
+</section>
+<?php endif; ?>
+
 <?php if ($revisiones): $estadosCuenta = ['validada' => 'validado', 'pendiente' => 'en revisión', 'rechazada' => 'rechazado']; ?>
 <section class="card" style="padding:20px;margin-bottom:18px">
   <h3 style="margin-top:0">Alumnos que piden corregir sus datos</h3>
@@ -147,3 +171,16 @@ $csrf = e(\App\Core\Auth::csrfToken());
   </tbody></table>
   <?php endif; ?>
 </section>
+
+<?php if ($enviados): ?>
+<details class="card" style="padding:16px 20px;margin-top:18px">
+  <summary><strong>Correos enviados a alumnos (<?= count($enviados) ?>)</strong></summary>
+  <?php foreach ($enviados as $v): ?>
+  <details class="val-sugerencia" style="display:block">
+    <summary><?= e($v['nombre']) ?> · enviado el <?= e(date('d/m/Y H:i', strtotime((string) $v['enviado_en']))) ?> · <?= $v['acuse_en'] ? '<span class="val-si">✓ acusó de recibido el ' . e(date('d/m/Y H:i', strtotime((string) $v['acuse_en']))) . '</span>' : '<span class="val-no">sin acuse todavía</span>' ?></summary>
+    <p class="val-correo"><small class="texto-suave">Para: <?= e($v['para']) ?><?= $v['copia'] ? ' · Copia: ' . e($v['copia']) : '' ?></small></p>
+    <div><?= texto_enlazado($v['mensaje']) ?></div>
+  </details>
+  <?php endforeach; ?>
+</details>
+<?php endif; ?>

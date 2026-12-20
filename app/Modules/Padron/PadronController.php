@@ -7,8 +7,10 @@ use App\Core\Audit;
 use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\Database;
+use App\Core\Identidad;
 use App\Core\PadronAlumnos;
 use App\Core\View;
+use App\Modules\Padron\Services\Avisos;
 use App\Modules\Padron\Services\Detalle;
 use App\Modules\Profesores\Services\CargaRrhh;
 use App\Modules\Reinscripciones\Services\Citas;
@@ -20,6 +22,8 @@ use App\Modules\Titulacion\Services\SubdireccionFirma;
  */
 final class PadronController extends Controller
 {
+    private const REVISA = ' Revisa abajo el correo para el alumno y envíalo.';
+
     /** Subdirector Académico (sin suplantación) o la administración. */
     public static function puedeValidar(): bool
     {
@@ -122,6 +126,8 @@ final class PadronController extends Controller
             'titulo' => 'Validar registros',
             'alumnos' => array_map(Detalle::completar(...), PadronAlumnos::pendientesDeRevision()),
             'revisiones' => Citas::porAtender(),
+            'borradores' => Avisos::borradores(),
+            'enviados' => Avisos::enviados(),
             'programas' => Database::todas('SELECT id, siglas, nombre FROM programas ORDER BY nivel, nombre'),
             'profesores' => $profesores,
             'hayPadron' => PadronAlumnos::cargado(),
@@ -133,10 +139,21 @@ final class PadronController extends Controller
         $this->autorizar();
         $aceptar = $this->post('decision') === 'aceptar';
         $motivo = $this->post('motivo');
+        $id = (int) $this->post('usuario_id');
+        $antes = Avisos::foto($id);
         if ($this->post('decision') === 'pasar') {
             try {
-                PadronAlumnos::pasarNumero((int) $this->post('usuario_id'), (int) Auth::id());
-                flash('exito', 'El número de cuenta quedó validado en esta cuenta y se retiró de la otra.');
+                $otras = PadronAlumnos::conNumeroValidado($id);
+                $fotos = array_map(Avisos::foto(...), array_combine($otras, $otras));
+                PadronAlumnos::pasarNumero($id, (int) Auth::id());
+                $correo = Avisos::preparar($id, $antes, 'Tu número estaba registrado en otra cuenta de Traza FI; ahora es válido en esta, que es la que debes usar.');
+                // La otra cuenta solo recibe aviso si comprobó su correo: si no, el buzón puede ser de otra persona.
+                foreach ($fotos as $otra => $foto) {
+                    if (Identidad::verificado($otra)) {
+                        Avisos::preparar($otra, $foto, 'Este número quedó registrado en otra cuenta de Traza FI.');
+                    }
+                }
+                flash('exito', 'El número de cuenta quedó validado en esta cuenta y se retiró de la otra.' . ($correo ? self::REVISA : ''));
             } catch (\InvalidArgumentException $e) {
                 flash('error', $e->getMessage());
             }
@@ -147,8 +164,9 @@ final class PadronController extends Controller
             redirigir('padron/validar');
         }
         try {
-            PadronAlumnos::resolver((int) $this->post('usuario_id'), $aceptar, (int) Auth::id(), $motivo);
-            flash('exito', $aceptar ? 'El número de cuenta quedó validado.' : 'El número de cuenta quedó rechazado.');
+            PadronAlumnos::resolver($id, $aceptar, (int) Auth::id(), $motivo);
+            $correo = Avisos::preparar($id, $antes, $aceptar ? '' : 'Motivo: ' . $motivo . "\nPuedes corregir tu número en Mi perfil.");
+            flash('exito', ($aceptar ? 'El número de cuenta quedó validado.' : 'El número de cuenta quedó rechazado.') . ($correo ? self::REVISA : ''));
         } catch (\InvalidArgumentException $e) {
             flash('error', $e->getMessage());
         }
@@ -168,13 +186,64 @@ final class PadronController extends Controller
             redirigir('padron/validar');
         }
         try {
+            $antes = Avisos::foto($id);
             $estado = PadronAlumnos::corregirRegistro($id, $this->post('nombre'), $this->post('email'), $esAlumno ? $this->post('cuenta') : '',
                 $pideRevision ? (int) $this->post('programa_id') : 0);
-            flash('exito', $estado === 'validada' ? 'Datos corregidos: el número de cuenta coincidió con el padrón y quedó validado.' : ($estado === 'pendiente' ? 'Datos guardados, pero el caso sigue en revisión: mira el motivo.' : 'Datos corregidos.'));
+            flash('exito', ($estado === 'validada' ? 'Datos corregidos: el número de cuenta coincidió con el padrón y quedó validado.' : ($estado === 'pendiente' ? 'Datos guardados, pero el caso sigue en revisión: mira el motivo.' : 'Datos corregidos.'))
+                . ($esAlumno && Avisos::preparar($id, $antes) ? self::REVISA : ''));
         } catch (\InvalidArgumentException $e) {
             flash('error', $e->getMessage());
         }
         redirigir('padron/validar');
+    }
+
+    /** Envía u omite el correo preparado para el alumno. */
+    public function resolverAviso(): void
+    {
+        $this->autorizar();
+        $id = (int) $this->post('id');
+        try {
+            if ($this->post('decision') === 'omitir') {
+                Avisos::omitir($id);
+                flash('exito', 'No se enviará ese correo.');
+            } else {
+                Avisos::enviar($id, $this->post('mensaje'), $this->post('copia'));
+                flash('exito', 'Correo enviado. Aquí verás cuando el alumno acuse de recibido.');
+            }
+        } catch (\InvalidArgumentException $e) {
+            flash('error', $e->getMessage());
+        }
+        redirigir('padron/validar');
+    }
+
+    /** El alumno abre, con su sesión, el correo que se le envió. */
+    public function acuse(string $id): void
+    {
+        header('Cache-Control: no-store, private');
+        $this->vista('acuse', ['titulo' => 'Cambio en tus datos', 'a' => $this->avisoPropio($id)]);
+    }
+
+    public function acusar(string $id): void
+    {
+        $a = $this->avisoPropio($id);
+        if (isset($_SESSION['impersonador'])) {
+            flash('error', 'Solo el alumno puede acusar de recibido.');
+        } else {
+            Avisos::acusar((int) $a['id']);
+            flash('exito', 'Gracias: quedó registrado tu acuse de recibido.');
+        }
+        redirigir('padron/acuse/' . (int) $a['id']);
+    }
+
+    private function avisoPropio(string $id): array
+    {
+        $a = ctype_digit($id) ? Avisos::propio((int) $id) : null;
+        if ($a === null) {
+            http_response_code(404);
+            View::render('errores/404', ['titulo' => 'Página no encontrada']);
+            exit;
+        }
+        return $a;
     }
 
     /** Marca como atendida la revisión de datos que pidió un alumno y le avisa. */

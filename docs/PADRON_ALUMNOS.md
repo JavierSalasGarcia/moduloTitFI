@@ -53,6 +53,14 @@ Cada número en revisión se muestra con `Padron\Services\Detalle`: qué pasó, 
 número. Cuando la persona tiene dos cuentas, «Pasar el número a esta cuenta» (`PadronAlumnos::pasarNumero`) lo valida en la que está en
 revisión y deja la otra como rechazada con su motivo; no borra ni desactiva cuentas.
 
+### Correo al alumno (migración 112)
+
+Validar, pasar, corregir o rechazar prepara en `padron_avisos` un borrador para el alumno (`Padron\Services\Avisos`) con lo que cambió, antes y
+después, y quién lo hizo: quien ocupa la Subdirección Académica firma con su nombre y cargo; otra persona de la administración, con los suyos.
+Quien valida lo revisa y lo envía u omite en la misma pantalla; nada sale solo. Va únicamente al correo verificado, con copia al ajuste
+`padron_correo_copia` (editable en cada envío). El alumno acusa de recibido en `/padron/acuse/{id}` con su sesión, para que la copia no pueda
+acusar por él. Mensaje, cambios y destinatario se guardan cifrados.
+
 ## Cambio del número de cuenta (migración 107)
 
 El alumno puede cambiar una sola vez un número ya registrado (validado o en revisión), desde Mi perfil; corregir un número rechazado no
