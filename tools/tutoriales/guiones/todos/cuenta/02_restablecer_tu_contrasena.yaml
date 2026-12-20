@@ -35,6 +35,6 @@ pasos:
       - clic: "#btn-reset-confirmar"
       - esperar: 0.3
       - resaltar: "#reset-msg"
-  - decir: Listo. Ya puedes entrar con tu correo y tu contraseña nueva.
+  - decir: Ya puedes entrar con tu correo y tu contraseña nueva.
     hacer:
       - cargar: ""

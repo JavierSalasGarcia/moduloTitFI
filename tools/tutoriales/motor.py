@@ -459,6 +459,40 @@ def pregunta_inicial(guion):
     raise ValueError('El guion %s necesita «pregunta:» (su título no empieza con un verbo): p. ej. «¿Cómo consultar tu agenda?»' % guion.get('id', titulo))
 
 
+def limpiar_voz(datos, tasa, umbral_db=-45.0, pausa_min=0.12, rampa=0.015):
+    """Quita el ruido que la voz clonada deja en las pausas (soplidos, zumbidos, respiraciones) y en los bordes.
+
+    Cada pausa de al menos `pausa_min` s por debajo de `umbral_db` (respecto a escala completa) se vuelve silencio digital,
+    con rampas cortas para no dar chasquidos; también el principio y el final de la frase. La voz no se toca. Se aplica al
+    montar, así la voz en caché no se vuelve a sintetizar.
+    """
+    import numpy as np
+    x = np.frombuffer(datos, dtype='<i2').astype(np.float32)
+    paso = max(1, int(tasa * 0.01))
+    n = len(x) // paso
+    if n < 3:
+        return datos
+    nivel = 10 * np.log10(((x[: n * paso].reshape(n, paso) / 32768.0) ** 2).mean(1) + 1e-12)
+    voz = nivel > umbral_db
+    ganancia = np.ones(n, dtype=np.float32)
+    i = 0
+    while i < n:
+        if voz[i]:
+            i += 1
+            continue
+        j = i
+        while j < n and not voz[j]:
+            j += 1
+        if (j - i) * 0.01 >= pausa_min or i == 0 or j == n:   # huecos cortos dentro de una palabra se respetan
+            ganancia[i:j] = 0.0
+        i = j
+    g = np.repeat(ganancia, paso)
+    g = np.concatenate([g, np.full(len(x) - len(g), ganancia[-1], dtype=np.float32)])
+    r = max(1, int(tasa * rampa))
+    g = np.convolve(g, np.ones(r, dtype=np.float32) / r, mode='same')     # rampas suaves en cada corte
+    return np.clip(x * g, -32768, 32767).astype('<i2').tobytes()
+
+
 def montar(nombre, cuadros, frases, duracion, portada, cierre, t_portada, t_cierre):
     """Une portada + pantalla + cierre (video) con la voz colocada en su tiempo; escribe el .srt."""
     lista = os.path.join(TRABAJO, os.path.basename(nombre) + '_cuadros.txt')
@@ -474,7 +508,7 @@ def montar(nombre, cuadros, frases, duracion, portada, cierre, t_portada, t_cier
     for inicio, ruta, _texto in frases:
         with wave.open(ruta) as w:
             tasa = tasa or w.getframerate()
-            datos = w.readframes(w.getnframes())
+            datos = limpiar_voz(w.readframes(w.getnframes()), w.getframerate())
         pos = int(inicio * tasa) * 2
         if len(muestras) < pos:
             muestras.extend(b'\0' * (pos - len(muestras)))
@@ -781,18 +815,18 @@ def generar(ruta_guion, solo_voz=False):
     for parte in partes:
         parte['audios'] = [voz.frase(_con_datos(p['decir'], parte['datos'])) if p.get('decir') else (None, 0.0) for p in parte['pasos']]
         parte['a_titulo'] = voz.frase(parte['titulo_tramo'] + '.') if compuesto else None
+    sin_frase_de_cierre(guion)
     intro = pregunta_inicial(guion)
     a_intro = voz.frase(intro)
-    a_cierre = voz.frase(a_cierre_texto(guion))
     if solo_voz:
         return None
     os.makedirs(os.path.join(SALIDA, guion['serie_carpeta']), exist_ok=True)
     portada = os.path.join(TRABAJO, guion['id'] + '_portada.jpg')
     cierre = os.path.join(TRABAJO, guion['id'] + '_cierre.jpg')
     tarjeta(portada, guion['titulo'], guion.get('subtitulo', ''), guion['serie'])
-    tarjeta(cierre, '¡Listo!', guion['titulo'], guion['serie'], cierre=True)
+    tarjeta(cierre, guion['titulo'], '', guion['serie'], cierre=True)
     t_portada = a_intro[1] + 1.2
-    t_cierre = a_cierre[1] + 1.5
+    t_cierre = 2.5                  # tarjeta final sin voz: el video termina con el último paso
     frases = [(0.6, a_intro[0], intro)]
     cuadros, capitulos, desfase = [], [], 0.0
     with sync_playwright() as pw:
@@ -833,7 +867,6 @@ def generar(ruta_guion, solo_voz=False):
                 raise RuntimeError(('tramo %s: ' % parte['id_tramo'] if compuesto else '') + str(e)) from None
             finally:
                 g.cerrar()
-    frases.append((t_portada + desfase + 0.5, a_cierre[0], a_cierre_texto(guion)))
     salida = montar(nombre, cuadros, frases, desfase, portada, cierre, t_portada, t_cierre)
     escribir_descripcion(guion, nombre, t_portada, capitulos)
     return salida
@@ -863,8 +896,14 @@ def completar_guion(guion, ruta):
     guion.setdefault('serie', guion['actor_titulo'] + ' · ' + guion['modulo_titulo'])
 
 
-def a_cierre_texto(guion):
-    return guion.get('cierre') or 'Listo. Ya sabes cómo hacerlo en Traza FI.'
+def sin_frase_de_cierre(guion):
+    """Regla del Subdirector Académico (2026-12-20): ningún video termina con «Listo, ya sabes…» ni otra frase de cierre."""
+    if guion.get('cierre'):
+        raise ValueError('El guion trae «cierre:»; los videos no llevan frase de cierre (docs/TUTORIALES_VIDEO.md).')
+    pasos = guion.get('pasos') or []
+    ultimo = str((pasos[-1] or {}).get('decir', '')) if pasos else ''
+    if re.match(r'\s*(¡?listo\b|ya sabes\b)', ultimo, re.I) or re.search(r'\bya sabes c[oó]mo\b', ultimo, re.I):
+        raise ValueError('El último paso termina con una frase de cierre («Listo», «Ya sabes…»); quítala.')
 
 
 def escribir_descripcion(guion, nombre, t_portada, capitulos=()):

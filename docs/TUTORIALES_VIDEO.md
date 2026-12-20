@@ -44,7 +44,9 @@ Cada frase se comprueba con Whisper (`tools/tutoriales/verificar_voz.py`, en CPU
 (palabras comidas o cortadas), se genera otra vez con otra semilla, hasta cuatro, y se queda la mejor.
 
 En una GPU de 4 GB el modelo se carga en float16 (a 32 bits desborda la memoria y es unas 50 veces más lento). Chatterbox
-a veces sigue generando ruido al terminar el texto: `recortar_cola` lo corta en la última pausa larga. El audio lleva la
+a veces sigue generando ruido al terminar el texto: `recortar_cola` lo corta en la última pausa larga. Al montar, `limpiar_voz` vuelve silencio
+digital cada pausa de 0.12 s o más por debajo de −45 dB y los bordes de cada frase (con rampas de 15 ms), para quitar
+soplidos y zumbidos que la voz clonada deja en los silencios; la voz en caché no se resintetiza. El audio lleva la
 marca de agua inaudible de Resemble AI (Perth). Rutas: `TUTORIALES_CHATTERBOX_PY`, `TUTORIALES_CHATTERBOX_MODELO`,
 `TUTORIALES_CHATTERBOX_REFERENCIA`.
 
@@ -66,9 +68,12 @@ en caché (por texto: si la frase no cambia no se vuelve a sintetizar) y los cua
 3. **Varias personas en el flujo**: cada una aparece con un nombre ficticio evidente y su papel en un rótulo fijo (acción
    `actor`, justo después de `sesion`), y la narración la nombra: «Supongamos que Juan Ejemplo, con correo
    juan.ejemplo@uaemex.mx, convoca a una reunión con Mary Ejemplo…». Se muestran los avisos donde le llegan a cada quien
-   (Pendientes, Notificaciones, Mi Calendario) y lo que pasa después (correo, calendario, Outlook o Teams).
+   (Pendientes, Notificaciones, Mi agenda) y lo que pasa después (correo, calendario, Outlook o Teams).
 4. **Básico y avanzado** cuando el flujo lo amerite: el básico, con quien convoca o hace el trámite y quienes responden;
    el avanzado, con todos los papeles (p. ej. la coordinación que programa varias reuniones y otra persona que preside).
+5. **Sin frase de cierre.** El video termina con el último paso del procedimiento y una tarjeta final sin voz. Nunca
+   «Listo, ya sabes…», «¡Listo!» ni otra despedida: el último paso tampoco empieza con «Listo». `motor.py` se niega a
+   generar un guion que traiga `cierre:` o cuyo último paso empiece así.
 
 Nombres ficticios: solo con apellido «Ejemplo» y sin parecido con personas reales. Las cuentas que entran a Traza FI
 deben ser de uaemex.mx (el inicio de sesión no admite otro dominio), así que usan `nombre.ejemplo@uaemex.mx`; un invitado
@@ -94,8 +99,8 @@ todos los tramos de un video muestran el mismo folio.
 
 Campos del guion:
 
-- `titulo`, `subtitulo`, `descripcion`, `modulo_titulo`, `cursos` (lista, para las listas de reproducción) y `cierre`
-  (opcional).
+- `titulo`, `subtitulo`, `descripcion`, `modulo_titulo`, `cursos` (lista, para las listas de reproducción). No
+  existe `cierre`: los videos no llevan frase de cierre.
 - `pregunta`: la primera frase del video es la pregunta que resuelve, sin «En este video…»: «¿Cómo registrar una
   reunión?» (decisión del Subdirector Académico, 2026-12-20). Si el título empieza con un verbo en infinitivo, el motor la
   arma sola («Registrar una reunión» → «¿Cómo registrar una reunión?»); si no («Tu agenda», «Examen previo: …»), el guion
@@ -274,7 +279,7 @@ se agrega a `POR_TIPO` y, si hace falta, su video a `ACTORES`.
 ## Redacción
 
 Sin la dirección ni el dominio del sitio (los videos deben servir si cambia), «correo institucional» sin detallar
-subdominios, sin remitir a una oficina para pedir ayuda. Cierre por omisión: «Listo. Ya sabes cómo hacerlo en Traza FI.»
+subdominios, sin remitir a una oficina para pedir ayuda. Sin frase de cierre (ver «Estructura de todo video»).
 
 ## Subir documentos
 

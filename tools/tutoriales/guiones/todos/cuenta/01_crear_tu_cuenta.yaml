@@ -48,6 +48,6 @@ pasos:
     hacer:
       - clic: "button:has-text('Guardar y continuar')"
       - cargar: ""
-  - decir: ¡Listo! Ya tienes tu cuenta. Desde el menú puedes entrar a todas las funciones que te corresponden.
+  - decir: Ya tienes tu cuenta. Desde el menú puedes entrar a todas las funciones que te corresponden.
     hacer:
       - esperar: 1

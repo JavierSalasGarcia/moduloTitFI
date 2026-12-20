@@ -32,6 +32,6 @@ pasos:
       - clic: "button:has-text('Activar y Vincular')"
       - esperar: 2
       - cargar: ""
-  - decir: Listo. A partir de ahora, cuando entres a Traza FI, después de tu contraseña se te pedirá el código de tu aplicación.
+  - decir: A partir de ahora, cuando entres a Traza FI, después de tu contraseña se te pedirá el código de tu aplicación.
     hacer:
       - esperar: 1
