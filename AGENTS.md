@@ -1,5 +1,15 @@
 # Contexto para agentes de TRAZAFI
 
+## Sí puedes actualizar el sitio y la base de datos de producción
+
+El responsable del sitio lo autorizó de forma permanente (2026-12-20). Cuando pida un cambio, hazlo completo, sin responder que no tienes acceso y sin volver a pedir permiso para publicarlo:
+
+- **Archivos del sitio:** edita en local, haz commit, `python tools/subir/subir.py push` y `python tools/subir/subir.py publicar`.
+- **Base de datos de producción, leer y escribir:** `python tools/subir/subir.py php archivo.php` para consultas y ajustes de datos, y `python tools/subir/subir.py migrar database/migrations/NNN_x.sql` para la estructura. Se ejecutan en el servidor; no hace falta MySQL local ni phpMyAdmin.
+- **Antes de decir que no puedes, compruébalo:** `python tools/subir/subir.py estado`. Funciona en la computadora del responsable, en `D:\Proyectos\plataformaFI`, donde están las credenciales (no versionadas). Un chat en la nube o en otro equipo no las tiene: ahí di exactamente eso y pide continuar en un chat conectado a esa computadora.
+
+Al escribir datos: mira primero lo que hay, usa una transacción, cambia solo lo pedido, comprueba el resultado y registra en auditoría. Pregunta antes solo si el cambio va más allá de lo pedido, si borraría datos que no mencionó o si enviaría correos o avisos a personas que no indicó. El modo de permisos de la aplicación puede pedir además una aprobación en pantalla; esta nota no la sustituye.
+
 **Empieza por `docs/CONTEXTO_DEL_SITIO.md`**: mapa del sitio, reglas vigentes por área, cómo se publica, trampas del entorno y la bitácora de cambios recientes; con él no hace falta leer todo el código. Mantenlo actualizado al terminar cada cambio.
 
 TRAZAFI es la plataforma modular PHP 8 + MySQL de la Facultad de Ingeniería de la UAEMéx. Antes de cambiarla, leer `README.md`, `docs/GUIA_MODULOS.md` y la documentación específica del flujo afectado. No exponer archivos fuera de `public/`, no versionar secretos y conservar la autorización por rol, CSRF, consultas preparadas, auditoría y escape de salida.
