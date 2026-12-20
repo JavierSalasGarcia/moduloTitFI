@@ -58,8 +58,6 @@ final class EspaciosController extends Controller
             'delDia' => $porDia[$f] ?? [],
             'puedeRegistrar' => $puede,
             'admin' => $admin,
-            // El alumnado ve la ocupación, pero no los datos del pasante en los exámenes apartados por Titulación.
-            'reservaDatosExamen' => !$puede && Auth::tieneRol('alumno'),
             'programas' => $puede ? Database::todas("SELECT id, nombre, nivel FROM programas ORDER BY nivel, nombre") : [],
             'eventos' => $puede ? Database::todas('SELECT id, titulo, inicio FROM eventos WHERE COALESCE(fin, inicio) >= CURDATE() ORDER BY DATE(inicio) = ? DESC, inicio LIMIT 150', [$f]) : [],
             'yo' => ['id' => Auth::id(), 'nombre' => (string) ($yo['nombre'] ?? ''), 'email' => (string) ($yo['email'] ?? '')],

@@ -20,6 +20,8 @@ final class Agenda
         'evento'   => ['nombre' => 'Evento académico', 'hasta' => '+8 days', 'plazo' => 'de 0 a 8 días antes'],
         'coloquio' => ['nombre' => 'Coloquio, congreso o taller', 'hasta' => '+1 month', 'plazo' => 'hasta un mes antes'],
         'clase'    => ['nombre' => 'Clase', 'hasta' => '+2 days', 'plazo' => 'de 0 a 2 días antes'],
+        // Plazo corto a propósito: que no sustituya a los demás tipos.
+        'otro'     => ['nombre' => 'Otros', 'hasta' => '+2 days', 'plazo' => 'de 0 a 2 días antes'],
     ];
 
     /** Última fecha que hoy puede apartarse para un tipo. */
@@ -202,7 +204,7 @@ final class Agenda
         $descripcion = trim((string) $r['descripcion']);
         $responsable = trim((string) $r['responsable']);
         if (mb_strlen($descripcion) < 3 || mb_strlen($responsable) < 3) {
-            throw new RuntimeException('Describe el evento e indica a la persona responsable que lo solicitó.');
+            throw new RuntimeException('Escribe el detalle del evento e indica a la persona responsable que lo solicitó.');
         }
         $email = strtolower(trim((string) ($r['responsable_email'] ?? '')));
         if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {

@@ -27,11 +27,9 @@ foreach ($delDia as $r) {
     }
     $titulacion = $r['origen'] === 'titulacion';
     $editable = $puedeRegistrar && $f >= $hoy && EspaciosAccess::puedeCancelar($r) && (!$titulacion || $admin);
-    $oculto = $titulacion && $reservaDatosExamen;
-    $bloques[] = $r + ['a' => $a, 'b' => $b, 'editable' => $editable,
-        'texto' => $oculto ? 'Examen profesional de titulación' : (string) $r['descripcion'],
-        'quien' => $oculto ? 'Departamento de Titulación' : (string) $r['responsable'],
-        'registro' => $oculto ? '' : (string) $r['registro_nombre']];
+    // El tipo es público; el detalle solo lo ven quienes pueden apartar este espacio (y quien registró la ocupación).
+    $detalle = $puedeRegistrar || (int) $r['registrado_por'] === Auth::id();
+    $bloques[] = $r + ['a' => $a, 'b' => $b, 'editable' => $editable, 'detalle' => $detalle];
 }
 $abiertos = array_filter(array_keys(Agenda::TIPOS), static fn(string $t): bool => $f <= Agenda::fechaLimite($t));
 $arrastra = $puedeRegistrar && $f >= $hoy;
@@ -56,7 +54,6 @@ $opcionEvento = static fn(array $ev): string => date('d/m', strtotime((string) $
   <ul class="esp-leyenda" aria-label="Colores">
     <li class="libre"><i></i> Libre</li>
     <?php foreach (Agenda::TIPOS as $k => $t): ?><li class="t-<?= e($k) ?>"><i></i> <?= e($t['nombre']) ?></li><?php endforeach; ?>
-    <li class="t-otro"><i></i> Otra ocupación</li>
   </ul>
 
   <div class="esp-rejilla">
@@ -96,7 +93,7 @@ $opcionEvento = static fn(array $ev): string => date('d/m', strtotime((string) $
         <?php foreach ($bloques as $r): ?>
           <div class="esp-bloque <?= e($clase($r['tipo'])) ?><?= $r['editable'] ? ' mio' : '' ?>" style="grid-row:<?= $r['a'] + 1 ?> / <?= $r['b'] + 1 ?>" data-id="<?= (int) $r['id'] ?>" data-desde="<?= $r['a'] ?>" data-hasta="<?= $r['b'] ?>">
             <button type="button" class="esp-tipo"><?= e(Agenda::nombreTipo($r['tipo'])) ?></button><b><?= e($hm((string) $r['hora_inicio']) . '–' . $hm((string) $r['hora_fin'])) ?></b>
-            <div>Reservó: <?= e($r['quien']) ?></div>
+            <?php if ($r['detalle']): ?><div><?= e($r['descripcion']) ?> · <?= e($r['responsable']) ?></div><?php endif; ?>
           </div>
         <?php endforeach; ?>
       </div>
@@ -131,7 +128,8 @@ $opcionEvento = static fn(array $ev): string => date('d/m', strtotime((string) $
               <option value="<?= e($k) ?>" <?= $fuera && !$admin ? 'disabled' : '' ?>><?= e($t['nombre']) ?> (se reserva <?= e($t['plazo']) ?><?= $fuera ? '; esta fecha aún no' : '' ?>)</option>
             <?php endforeach; ?>
           </select></label>
-        <label class="ancho">Descripción de la actividad <input type="text" name="descripcion" maxlength="500" minlength="3" required></label>
+        <label class="ancho">Detalle del evento <input type="text" name="descripcion" maxlength="500" minlength="3" required aria-describedby="esp-privado">
+          <small class="texto-secundario" id="esp-privado" style="font-weight:400">El detalle y la persona responsable solo los ven quienes pueden apartar este espacio. Los demás ven únicamente el tipo de actividad y el horario.</small></label>
         <label class="ancho" id="esp-programa" hidden>Programa de estudios del examen
           <select name="programa_id">
             <option value="">Elige el programa…</option>
@@ -147,7 +145,7 @@ $opcionEvento = static fn(array $ev): string => date('d/m', strtotime((string) $
             </select></label>
         <?php endforeach; ?>
         <p class="ancho" style="margin:0"><button class="btn btn-mini" type="button" id="esp-borrar" hidden>Quitar selección</button></p>
-        <label class="ancho">Publicación en Avisos y eventos (opcional)
+        <label class="ancho">Publicación en Avisos y eventos (opcional; la ven todas las personas)
           <select name="evento_id">
             <option value="">Sin publicación ligada</option>
             <?php foreach ($eventos as $ev): ?><option value="<?= (int) $ev['id'] ?>" data-titulo="<?= e($ev['titulo']) ?>"><?= e($opcionEvento($ev)) ?></option><?php endforeach; ?>
@@ -167,9 +165,11 @@ $opcionEvento = static fn(array $ev): string => date('d/m', strtotime((string) $
     <dialog id="esp-d<?= $rid ?>" class="<?= e($clase($r['tipo'])) ?>" aria-labelledby="esp-t<?= $rid ?>">
       <span class="esp-tipo"><?= e(Agenda::nombreTipo($r['tipo'])) ?></span>
       <h3 id="esp-t<?= $rid ?>"><?= e($espacio['nombre']) ?> · <?= e(date('d/m/Y', strtotime($f))) ?>, <?= e($hm((string) $r['hora_inicio']) . '–' . $hm((string) $r['hora_fin'])) ?></h3>
-      <p style="margin:6px 0"><?= e($r['texto']) ?></p>
+      <?php if ($r['detalle']): ?>
+      <p style="margin:6px 0"><?= e($r['descripcion']) ?></p>
       <?php if ($r['programa_nombre']): ?><p style="margin:6px 0">Programa: <?= e($r['programa_nombre']) ?></p><?php endif; ?>
-      <p class="texto-secundario" style="margin:6px 0">Reservó: <?= e($r['quien']) ?><?= $r['registro'] !== '' && $r['registro'] !== $r['quien'] ? ' · Registró: ' . e($r['registro']) : '' ?><?= !empty($r['serie_id']) ? ' · Se repite cada semana' : '' ?></p>
+      <p class="texto-secundario" style="margin:6px 0">Reservó: <?= e($r['responsable']) ?><?= $r['registro_nombre'] !== $r['responsable'] ? ' · Registró: ' . e($r['registro_nombre']) : '' ?><?= !empty($r['serie_id']) ? ' · Se repite cada semana' : '' ?></p>
+      <?php endif; ?>
 
       <?php if ($r['evento_id'] && $r['evento_titulo'] !== null): ?>
         <p style="margin:10px 0 0">Publicación: <a href="<?= url('eventos/' . (int) $r['evento_id']) ?>"><?= e($r['evento_titulo']) ?></a></p>

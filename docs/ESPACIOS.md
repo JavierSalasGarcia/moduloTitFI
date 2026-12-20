@@ -4,7 +4,8 @@ Una sola pantalla: selector del lugar, calendario del mes, horas del día (07:00
 
 ## Quién hace qué
 
-- **Toda persona con cuenta** (alumnado incluido) ve la ocupación, el tipo, quién reservó, la descripción y la publicación ligada, y puede añadir ese evento a su agenda. El alumnado no ve los datos del pasante en los exámenes que aparta Titulación.
+- **Toda persona con cuenta** (alumnado incluido) ve el horario ocupado, el tipo y, si la hay, la publicación ligada (que ya es pública en Avisos y eventos), y puede añadir ese evento a su agenda.
+- **El detalle no es público**: la descripción, la persona responsable, quién registró y el programa solo se envían a la página de quienes pueden apartar ese lugar (y de quien registró la ocupación). También vale para los exámenes de Titulación.
 - **Editores de un lugar**: los autoriza quien administra, de tres maneras que se suman:
   - por nombre (`esp_autorizados`);
   - por función (`esp_permisos`): todo el personal de una dependencia, solo su titular, o la coordinación de un programa. `Permisos` lo
@@ -27,8 +28,9 @@ A quien no puede algo, ese control no le aparece; las rutas responden «Página 
 | Evento académico | de 0 a 8 días antes | |
 | Coloquio, congreso o taller | de 0 días a 1 mes antes | |
 | Clase | de 0 a 2 días antes | |
+| Otros | de 0 a 2 días antes | plazo corto a propósito, para que no sustituya a los demás |
 
-En todos se elige primero el tipo y la descripción de la actividad es obligatoria. No hay reservas periódicas: cada ocupación se aparta por separado (las series que hubiera de antes todavía se pueden cancelar completas). Excepción a los plazos: **Titulación** (`origen = 'titulacion'`) aparta los exámenes con sus propias reglas (`Titulacion\Services\AgendaExamen`); el pasante elige el lugar entre los permitidos en Titulación → Configuración (ajuste `titulacion_examen_espacio`, uno o varios ids separados por comas) y los oficios y avisos llevan el lugar elegido; esas ocupaciones se marcan como `examen` y solo la administración las libera, completas.
+En todos se elige primero el tipo y el detalle del evento es obligatorio. No hay reservas periódicas: cada ocupación se aparta por separado (las series que hubiera de antes todavía se pueden cancelar completas). Excepción a los plazos: **Titulación** (`origen = 'titulacion'`) aparta los exámenes con sus propias reglas (`Titulacion\Services\AgendaExamen`); el pasante elige el lugar entre los permitidos en Titulación → Configuración (ajuste `titulacion_examen_espacio`, uno o varios ids separados por comas) y los oficios y avisos llevan el lugar elegido; esas ocupaciones se marcan como `examen` y solo la administración las libera, completas.
 
 ## Datos
 
