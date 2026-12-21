@@ -19,13 +19,13 @@ datos:
   correo: "{usuario}@uaemex.mx"
   clave: Tutorial-2026!
   persona: Regina Ejemplo Montiel
-  director: pedro.t.ejemplo@{dominio}
-  auxiliar: mary.t.ejemplo@{dominio}
-  coordinacion: rocio.t.ejemplo@{dominio}
+  director: "pedro.t.ejemplo@{dominio}"
+  auxiliar: "mary.t.ejemplo@{dominio}"
+  coordinacion: "rocio.t.ejemplo@{dominio}"
   # NAB de la Maestría en Movilidad y Transporte (programa que admite al director en el sínodo) y sínodo propuesto:
   # director, tres del NAB y un profesor externo al programa como propietarios; uno del NAB y uno externo como suplentes.
-  nab: victor.ejemplo@{dominio},irene.ejemplo@{dominio},mauricio.ejemplo@{dominio},noemi.ejemplo@{dominio}
-  sinodales: pedro.t.ejemplo@{dominio},victor.ejemplo@{dominio},irene.ejemplo@{dominio},mauricio.ejemplo@{dominio},oscar.ejemplo@{dominio},noemi.ejemplo@{dominio},ana.ejemplo@{dominio}
+  nab: "victor.ejemplo@{dominio},irene.ejemplo@{dominio},mauricio.ejemplo@{dominio},noemi.ejemplo@{dominio}"
+  sinodales: "pedro.t.ejemplo@{dominio},victor.ejemplo@{dominio},irene.ejemplo@{dominio},mauricio.ejemplo@{dominio},oscar.ejemplo@{dominio},noemi.ejemplo@{dominio},ana.ejemplo@{dominio}"
   campos:
     nombre: Regina Ejemplo Montiel
     cuenta: "1912345"

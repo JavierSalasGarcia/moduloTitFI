@@ -1,0 +1,24 @@
+{
+  "clave": "voztutoriales",
+  "nombre": "Voz de los tutoriales",
+  "version": "1.0.0",
+  "descripcion": "El Subdirector Académico graba, párrafo por párrafo, la narración de los videos tutoriales; el motor de los videos usa su voz.",
+  "roles": [],
+  "menu": [
+    {
+      "seccion": "RECURSOS",
+      "titulo": "Grabar la voz de los tutoriales",
+      "ruta": "tutoriales/voz",
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor"],
+      "orden": 90,
+      "descripcion": "Lee y graba la narración de cada video tutorial, párrafo por párrafo.",
+      "condicion": "App\\Modules\\VozTutoriales\\Services\\Voz::puede"
+    }
+  ],
+  "rutas": {
+    "GET /tutoriales/voz": ["App\\Modules\\VozTutoriales\\VozController", "index"],
+    "GET /tutoriales/voz/video/{n}": ["App\\Modules\\VozTutoriales\\VozController", "video"],
+    "POST /tutoriales/voz/grabar": ["App\\Modules\\VozTutoriales\\VozController", "grabar"],
+    "GET /tutoriales/voz/audio/{clave}": ["App\\Modules\\VozTutoriales\\VozController", "audio"]
+  }
+}

@@ -232,6 +232,34 @@ class VozQwen(VozChatterbox):
         return self.proc
 
 
+def clave_voz(texto):
+    """Clave de un párrafo de narración grabado por el Subdirector Académico: la misma en narraciones.json (lo que él lee
+    en Traza FI) y aquí. Si el texto cambia, cambia la clave y hay que volver a grabarlo."""
+    return hashlib.sha256(' '.join(str(texto).split()).encode('utf-8')).hexdigest()[:16]
+
+
+# Voz grabada por el Subdirector Académico (decisión del 2026-12-21: no le gustó la pronunciación de la voz sintética).
+# tools/tutoriales/voz_grabada.py baja sus tomas de Traza FI (/tutoriales/voz) y deja aquí cada párrafo limpio:
+# <clave>.wav, 48 kHz, mono, 16 bits.
+VOZ_GRABADA = os.environ.get('TUTORIALES_VOZ_GRABADA', os.path.join(VOCES, 'grabada'))
+
+
+class FaltaGrabacion(RuntimeError):
+    pass
+
+
+class VozGrabada:
+    """La narración del video con la voz grabada del Subdirector Académico. Si falta un párrafo, el video no se graba."""
+
+    def frase(self, texto):
+        ruta = os.path.join(VOZ_GRABADA, clave_voz(texto) + '.wav')
+        if not os.path.exists(ruta):
+            raise FaltaGrabacion('Falta la grabación del párrafo «%s» (clave %s): grábalo en Traza FI, /tutoriales/voz, y corre '
+                                 'python tools/tutoriales/voz_grabada.py' % (texto[:80], clave_voz(texto)))
+        with wave.open(ruta) as w:
+            return ruta, w.getnframes() / w.getframerate()
+
+
 def acelerar(ruta):
     """Copia de la frase a VELOCIDAD con el mismo tono (se guarda junto a la original y se reutiliza)."""
     if abs(VELOCIDAD - 1.0) < 0.001:
@@ -244,12 +272,15 @@ def acelerar(ruta):
 
 
 def nueva_voz():
-    """Voz de los tutoriales: Qwen3-TTS con la voz clonada del Subdirector Académico (decisión del 2026-12-20).
-    TUTORIALES_MOTOR_VOZ=chatterbox usa la voz anterior; =piper solo para pruebas rápidas que no se publican."""
-    motor_voz = os.environ.get('TUTORIALES_MOTOR_VOZ', '').lower()
+    """Voz de los tutoriales: la grabada por el Subdirector Académico, párrafo por párrafo (decisión del 2026-12-21).
+    TUTORIALES_MOTOR_VOZ=qwen usa la voz clonada (Qwen3-TTS), =chatterbox la anterior y =piper solo pruebas que no se
+    publican."""
+    motor_voz = os.environ.get('TUTORIALES_MOTOR_VOZ', 'grabada').lower()
     if motor_voz == 'piper':
         return Voz()
-    return VozChatterbox() if motor_voz == 'chatterbox' else VozQwen()
+    if motor_voz == 'chatterbox':
+        return VozChatterbox()
+    return VozQwen() if motor_voz == 'qwen' else VozGrabada()
 
 
 # ------------------------------------------------------------------------------------------------ preparar

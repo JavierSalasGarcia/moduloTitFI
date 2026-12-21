@@ -25,7 +25,37 @@ Para grabar en otras fechas, `app/config.local.php` (no se versiona ni se sube) 
 `'titulacion' => ['recepcion_protocolos_siempre' => true]`; el ajuste solo vale con el servidor de desarrollo de PHP
 (`php -S`, `PHP_SAPI === 'cli-server'`), así que en producción no tiene efecto aunque alguien lo pusiera.
 
+## Voz grabada por el Subdirector Académico (desde el 2026-12-21)
+
+**Los videos se narran con la voz grabada del Subdirector Académico**, no con voz sintética: no le gustó la pronunciación
+de la voz clonada. Mientras un video no tenga todos sus párrafos grabados, **no se graba** (el motor se detiene antes de
+abrir el navegador con `FaltaGrabacion`).
+
+1. **Texto a grabar:** `python tools/tutoriales/narraciones.py` escribe `app/Modules/VozTutoriales/narraciones.json` con
+   los 13 videos (el 13 en 13-A y 13-B) y, por video, cada párrafo en el orden en que se oye: la pregunta inicial, el
+   título de cada capítulo y el `decir` de cada paso, con sus `{datos}` ya puestos. La clave del párrafo es
+   `motor.clave_voz(texto)` (SHA-256 del texto, 16 caracteres): **si cambias un `decir` o un dato que aparece en la
+   narración, corre este script, haz commit y publica**; el párrafo cambiado aparece en la página como «El texto cambió:
+   vuelve a grabarlo».
+2. **Grabación:** en Traza FI, `/tutoriales/voz` (menú «Grabar la voz de los tutoriales», solo para quien ocupa la
+   Subdirección Académica, `SubdireccionFirma::esSubdirector`). Por párrafo: «Grabar» (cuenta de 3 s), «Detener»,
+   «Escuchar» y «Volver a grabar»; desde celular o computadora. El navegador graba WebM/Opus (Safari, MP4/AAC) sin
+   cancelación de eco, supresión de ruido ni ganancia automática. Se guarda solo la última toma en
+   `storage/tutoriales_voz/<clave>.<ext>` con su `<clave>.json` (texto, guion, párrafo, fecha); `storage/` no se versiona.
+   El sitio niega el micrófono en todas sus páginas (`Permissions-Policy`); solo la página de grabación lo permite.
+3. **Traerla a la computadora:** `python tools/tutoriales/voz_grabada.py` baja por FTP las tomas nuevas a
+   `../trazafi-tutoriales-voces/grabada/crudo/`, las limpia con ffmpeg (paso alto de 70 Hz, `afftdn` contra el ruido de
+   fondo, recorte del silencio inicial y final, `loudnorm` a −18 LUFS) a `grabada/<clave>.wav` (48 kHz, mono, 16 bits),
+   verifica con Whisper que se dijo el texto (avisa «REVISAR» si coincide menos de 85 %) e informa qué videos están
+   completos. `--local` usa `storage/tutoriales_voz` de esta copia (pruebas).
+4. **Video:** `generar.py <video>` como siempre; `motor.VozGrabada` toma cada párrafo de `grabada/` y cada paso dura lo
+   que su toma, así las acciones en pantalla siguen el ritmo de la voz. Los subtítulos usan la duración de cada toma.
+   `TUTORIALES_MOTOR_VOZ=qwen` vuelve a la voz clonada (no se publica sin permiso del Subdirector). Ruta de las tomas
+   limpias: `TUTORIALES_VOZ_GRABADA`.
+
 ## Voz clonada (Chatterbox, español de México)
+
+**Ya no es la voz de los videos (ver «Voz grabada»).**
 
 **Voz de todos los tutoriales desde el 2026-12-20: Qwen3-TTS** (`Qwen/Qwen3-TTS-12Hz-0.6B-Base`, licencia Apache 2.0).
 El Subdirector Académico comparó voces y solo esta le suena a español de México; Chatterbox y las demás, con acento

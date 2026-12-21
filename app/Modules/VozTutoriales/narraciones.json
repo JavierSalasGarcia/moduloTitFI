@@ -1,0 +1,1132 @@
+{
+ "videos": [
+  {
+   "numero": "1",
+   "guion": "alumno/reinscripcion/01_activar_tu_cuenta",
+   "titulo": "¿Cómo activar tu cuenta de Traza FI?",
+   "parrafos": [
+    {
+     "clave": "d36069584720277b",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo activar tu cuenta de Traza FI?"
+    },
+    {
+     "clave": "bead1d5bd6de2387",
+     "tipo": "",
+     "texto": "Abre Traza FI en tu navegador y presiona «Crear mi cuenta»."
+    },
+    {
+     "clave": "217408e387a6604e",
+     "tipo": "",
+     "texto": "Escribe tu nombre completo como aparece en tu credencial y tu número de cuenta de la UAEMéx. Con él, Traza FI busca en el padrón de Control Escolar tu carrera y tu plan."
+    },
+    {
+     "clave": "42278d14383f0771",
+     "tipo": "",
+     "texto": "Elige tu género, escribe tu correo institucional de la UAEMéx y una contraseña de al menos diez caracteres. Confírmala y presiona «Crear cuenta»."
+    },
+    {
+     "clave": "6513667a195f4801",
+     "tipo": "",
+     "texto": "Te llega un código a tu correo. Escríbelo y presiona «Verificar mi correo». Si no llega, revisa tu correo no deseado o presiona «Reenviar correo de verificación». Sin este paso no verás tu fecha de reinscripción ni tus documentos."
+    },
+    {
+     "clave": "d041b0a12c57c546",
+     "tipo": "",
+     "texto": "Revisa tu carrera, que ya viene del padrón, elige el semestre más avanzado que cursas y presiona «Guardar y continuar». Estos datos se guardan una sola vez; el semestre sí lo puedes cambiar después."
+    },
+    {
+     "clave": "d286ef55a3907e68",
+     "tipo": "",
+     "texto": "Arriba aparece «Fecha de reinscripción 2027A» con tu número de cuenta y tu nombre. Mientras diga «Pendiente», ahí mismo aparecerán la fecha y la hora en cuanto se publiquen."
+    },
+    {
+     "clave": "aa8699164d03cf18",
+     "tipo": "",
+     "texto": "Si al crear tu cuenta no escribiste tu número de cuenta, el aviso rojo «Urgente: valida tu número de cuenta» te lleva a «Mi número de cuenta», en tu perfil. Escríbelo y presiona «Guardar»."
+    },
+    {
+     "clave": "d708f683908339b6",
+     "tipo": "",
+     "texto": "Para recibir los avisos en tu teléfono, en tu perfil abre «Avisos y teléfono» y presiona «Cómo instalarla y activar notificaciones». En Android presiona «Instalar Traza FI». En iPhone, desde Safari, presiona «Compartir» y luego «Agregar a pantalla de inicio»."
+    },
+    {
+     "clave": "5f9b1d49befc1c24",
+     "tipo": "",
+     "texto": "Abre Traza FI desde su ícono y presiona «Activar notificaciones en este dispositivo»."
+    }
+   ]
+  },
+  {
+   "numero": "2",
+   "guion": "alumno/reinscripcion/02_consultar_tu_fecha_y_tu_plan",
+   "titulo": "¿Cómo consultar tu fecha de reinscripción y tu plan de estudios?",
+   "parrafos": [
+    {
+     "clave": "512256f8345be178",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo consultar tu fecha de reinscripción y tu plan de estudios?"
+    },
+    {
+     "clave": "6f925842ca6edc09",
+     "tipo": "",
+     "texto": "Al entrar a Traza FI, el aviso de arriba muestra tu número de cuenta, tu nombre, tu plan y tu fecha y hora de reinscripción. Cuando se publiquen o cambien, también te llega un aviso por correo y al teléfono."
+    },
+    {
+     "clave": "77f1878b952f8746",
+     "tipo": "",
+     "texto": "Para ver tu plan, abre el menú y entra a «Planes de estudio». Solo aparece el plan en el que estás inscrita, según Control Escolar."
+    },
+    {
+     "clave": "003c5861a668e451",
+     "tipo": "",
+     "texto": "Abre un semestre: junto a cada unidad de aprendizaje están su programa y sus guías. Con el buscador encuentras cualquier asignatura por nombre, y «Abrir todos» despliega todos los semestres."
+    },
+    {
+     "clave": "932f2b67830753e7",
+     "tipo": "",
+     "texto": "Si tu número de cuenta, tu nombre o tu carrera están mal, presiona «¿Tus datos no son correctos?» en el aviso."
+    },
+    {
+     "clave": "e19b68e631da4edc",
+     "tipo": "",
+     "texto": "En «¿Qué está mal?» marca lo que no corresponde: número de cuenta, nombre, carrera o plan, u otro problema."
+    },
+    {
+     "clave": "ce88fb7936c09dbe",
+     "tipo": "",
+     "texto": "Explica el problema, escribe el dato correcto y presiona «Enviar a la Subdirección Académica»."
+    },
+    {
+     "clave": "dc572ee9b0afd126",
+     "tipo": "",
+     "texto": "La Subdirección Académica revisa tu caso y lo corrige. Te avisa por correo con el cambio y te pide confirmar que lo recibiste. El aviso de arriba se actualiza con tus datos correctos."
+    }
+   ]
+  },
+  {
+   "numero": "3",
+   "guion": "alumno/reinscripcion/03_solicitar_altas_y_bajas",
+   "titulo": "¿Cómo solicitar altas y bajas de unidades de aprendizaje?",
+   "parrafos": [
+    {
+     "clave": "5c169c0d31c8dce7",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo solicitar altas y bajas de unidades de aprendizaje?"
+    },
+    {
+     "clave": "f3f4b8c5bf42889a",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Trámites» y luego a «Altas y bajas (reinscripción)». Arriba ves las fechas en que está abierta la captura."
+    },
+    {
+     "clave": "3ae82ce36dea771f",
+     "tipo": "",
+     "texto": "Aparece una solicitud para tu licenciatura. Las unidades de Inglés y de Propedéuticas se piden aparte, cada una con su propio botón. Presiona «Capturar»."
+    },
+    {
+     "clave": "026a5d2d4376549e",
+     "tipo": "",
+     "texto": "Elige el tipo, «Altas y bajas de unidades de aprendizaje» o «Baja temporal»."
+    },
+    {
+     "clave": "9183c89b478ce17e",
+     "tipo": "",
+     "texto": "En «Alta de unidades de aprendizaje» escribe la clave o el nombre de la materia y elígela de la lista. Solo aparecen las de tu plan. Escribe el grupo."
+    },
+    {
+     "clave": "ede1bd194e87d5c3",
+     "tipo": "",
+     "texto": "En «Baja de unidades de aprendizaje» haz lo mismo con las que vas a dejar. Con la «×» quitas una materia que agregaste por error."
+    },
+    {
+     "clave": "51f4126e82f9b47e",
+     "tipo": "",
+     "texto": "Si quieres, deja un comentario para la Coordinación. «Guardar borrador» la guarda para terminarla después. Cuando esté completa, presiona «Enviar a revisión»."
+    },
+    {
+     "clave": "5d38bc9c607a3ae1",
+     "tipo": "",
+     "texto": "Ahora Rocío Ejemplo, de la Coordinación, abre «Revisar reinscripciones» y la solicitud de Regina. Marca en cada materia si procede o no, o usa «Todos proceden»."
+    },
+    {
+     "clave": "6d2ef6cedfdefba4",
+     "tipo": "",
+     "texto": "Si algo no procede, puede presionar «Devolver al alumno con observaciones», pero solo una vez. Si está correcta, firma y presiona «Registrar decisión final»."
+    },
+    {
+     "clave": "7b72f3e9160308f9",
+     "tipo": "",
+     "texto": "Regina recibe el aviso. Si su solicitud volvió, presiona «Corregir y reenviar», ajusta lo que le indicaron y presiona «Reenviar para decisión final»."
+    },
+    {
+     "clave": "d3a05de3b54d496a",
+     "tipo": "",
+     "texto": "Cuando la solicitud queda autorizada, presiona «Formato para imprimir». Imprime la hoja y entrega a Control Escolar la mitad que dice «Copia para Control Escolar»; la otra mitad es para ti. El código QR permite verificar que el formato es auténtico."
+    }
+   ]
+  },
+  {
+   "numero": "4",
+   "guion": "todos/reuniones/01_convocar_una_reunion",
+   "titulo": "¿Cómo convocar una reunión?",
+   "parrafos": [
+    {
+     "clave": "112c05968b4dcdb6",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo convocar una reunión?"
+    },
+    {
+     "clave": "6b12df81a16d10e2",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Avisos y agenda», «Mi agenda», abre la pestaña «Reuniones» y presiona «Convocar reuniones»."
+    },
+    {
+     "clave": "6b111237846737a7",
+     "tipo": "",
+     "texto": "Escribe el correo o el nombre de cada participante; Traza FI completa su nombre. También puedes agregar de un jalón un grupo guardado. Un correo sin cuenta queda como invitado externo y responde desde el enlace que le llega."
+    },
+    {
+     "clave": "adcf56ec30736f6f",
+     "tipo": "",
+     "texto": "Abajo dice quién preside: por omisión tú, que ves las respuestas y eliges el horario. Presiona «Continuar»."
+    },
+    {
+     "clave": "b29967f6de7ed73b",
+     "tipo": "",
+     "texto": "Escribe el asunto y, si quieres, una descripción, que va en la invitación. Elige la fecha inicial y la final del periodo; con «Omitir sábados y domingos» solo aparecen días hábiles."
+    },
+    {
+     "clave": "1177eb93bfc1d6e4",
+     "tipo": "",
+     "texto": "En la cuadrícula marca las horas que propones: hora por hora, el día completo, o un horario y «en todos los días». «Limpiar horarios» borra la selección."
+    },
+    {
+     "clave": "9a7ce81caae39d33",
+     "tipo": "",
+     "texto": "«Agregar otra reunión» captura varias con las mismas personas. Presiona «Continuar», revisa el resumen y presiona «Crear reuniones»."
+    },
+    {
+     "clave": "dab9e1103586fe11",
+     "tipo": "",
+     "texto": "La reunión queda como borrador. Cuando esté lista, presiona «Enviar convocatoria»: cada persona recibe un correo para responder."
+    },
+    {
+     "clave": "acde3064469e1423",
+     "tipo": "",
+     "texto": "Ahora Mary Ejemplo, invitada, ve en «Notificaciones» «Indicar tu disponibilidad» y abre la reunión."
+    },
+    {
+     "clave": "f5f396c616de6007",
+     "tipo": "",
+     "texto": "Marca las franjas en que puede; «Puedo en todas» las marca todas, y lo que no marque cuenta como «no puedo». Presiona «Guardar mi disponibilidad»."
+    },
+    {
+     "clave": "3c6769ae5adb9aba",
+     "tipo": "",
+     "texto": "De regreso con Juan: en «Tú decides el horario» ve quién respondió y la mejor opción. «Recordar» manda un correo a quien falta, como máximo uno cada dos horas."
+    },
+    {
+     "clave": "bd08543024072a63",
+     "tipo": "",
+     "texto": "Presiona «Confirmar este horario». Todos reciben un correo con la fecha y la hora; quienes tienen cuenta, además, la notificación «Reunión confirmada», y la reunión entra a su «Mi agenda»."
+    },
+    {
+     "clave": "be748090c9af3a3b",
+     "tipo": "",
+     "texto": "Para tenerla en Outlook o Teams presiona «Agregar a Outlook / Teams»; con «Descargar calendario ICS» la abres en otro calendario. Al terminar, quien preside presiona «Finalizar reunión»."
+    }
+   ]
+  },
+  {
+   "numero": "5",
+   "guion": "coordinacion/reuniones/01_convocar_varias_reuniones_con_presidente",
+   "titulo": "¿Cómo programar varias reuniones de una vez y que otra persona las presida?",
+   "parrafos": [
+    {
+     "clave": "88642505334f5a1b",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo programar varias reuniones de una vez y que otra persona las presida?"
+    },
+    {
+     "clave": "c97f9406d7cb0d8e",
+     "tipo": "",
+     "texto": "Supongamos que Rocío Ejemplo, coordinadora, necesita programar varias reuniones en las próximas semanas, cada una con su presidente y sus convocados. En «Mi agenda», presiona «Convocar varias en tabla»."
+    },
+    {
+     "clave": "f5f597f4beadf8db",
+     "tipo": "",
+     "texto": "Primero elige el periodo y las horas que propones para todas las reuniones; aquí, de diez a una en los días hábiles. Presiona «en todos los días»."
+    },
+    {
+     "clave": "593844ab17cbd1ea",
+     "tipo": "",
+     "texto": "En la tabla, cada renglón es una reunión: el asunto en la primera columna, quien la preside en la segunda y los convocados en las demás. En cada celda escribes el nombre o el correo y Traza FI completa la persona."
+    },
+    {
+     "clave": "178527a7564f3e26",
+     "tipo": "",
+     "texto": "Si ya tienes la lista en una hoja de cálculo, guárdala como CSV con ese mismo orden y presiona «Importar CSV». El archivo se lee en tu navegador y no se guarda en el servidor."
+    },
+    {
+     "clave": "0e701f5ed6454289",
+     "tipo": "",
+     "texto": "Los correos que Traza FI no encuentra quedan en amarillo. El primero está mal escrito: haz clic, corrige el correo y presiona «Agregar»; como es de una cuenta, aparece Pedro Ejemplo."
+    },
+    {
+     "clave": "6d7fce70cc532b44",
+     "tipo": "",
+     "texto": "El otro es de una persona sin cuenta: escribe su nombre completo y presiona «Agregar». Recibirá un enlace por correo solo para responder su disponibilidad."
+    },
+    {
+     "clave": "2c6f93df2917dca8",
+     "tipo": "",
+     "texto": "Ya no hay celdas en amarillo. Presiona «Revisar y crear reuniones», revisa el resumen y presiona «Crear y enviar convocatorias». Cada persona recibe un solo correo con todas sus reuniones, y Juan, el aviso de que preside."
+    },
+    {
+     "clave": "04890d8b114ba7ea",
+     "tipo": "",
+     "texto": "Ahora Mary Ejemplo. En «Reuniones», la pestaña «Responder disponibilidad» muestra sus dos invitaciones. Presiona «Elegir horarios» en la primera."
+    },
+    {
+     "clave": "d51cfcbefa3fe5d2",
+     "tipo": "",
+     "texto": "Marca las franjas en las que puede, con clic en cada una o con «día» para el día completo, y presiona «Guardar mi disponibilidad»."
+    },
+    {
+     "clave": "ad071e2bf8e82c4b",
+     "tipo": "",
+     "texto": "Pedro Ejemplo hace lo mismo desde su cuenta."
+    },
+    {
+     "clave": "64c38222ddc4c6eb",
+     "tipo": "",
+     "texto": "Juan Ejemplo, el presidente, abre la reunión. Solo él ve «Tú decides el horario»: la mejor opción es la franja con más coincidencias, con quién puede, quién no y quién falta por responder."
+    },
+    {
+     "clave": "3d933c40ececf9a4",
+     "tipo": "",
+     "texto": "En el ranking compara los mejores horarios. Puede confirmar aunque no coincidan todas las personas; Traza FI le pide confirmarlo. Presiona «Confirmar este horario»."
+    },
+    {
+     "clave": "37deb279cbb7cc69",
+     "tipo": "",
+     "texto": "Todas las personas reciben un correo con la fecha y la hora, la reunión aparece en su «Mi agenda», y con «Descargar calendario ICS» la agregan a Outlook y Teams."
+    },
+    {
+     "clave": "778148013d09c4d4",
+     "tipo": "",
+     "texto": "Rocío, que convocó sin presidir, sigue viendo las reuniones y su avance en «Mis reuniones»: estado, respuestas y cuántas personas coinciden en el mejor horario. Con «Crear reuniones similares» repite el ejercicio con las mismas personas y el mismo presidente."
+    }
+   ]
+  },
+  {
+   "numero": "6",
+   "guion": "profesor/espacios/01_apartar_un_auditorio_o_una_sala",
+   "titulo": "¿Cómo apartar un auditorio o una sala?",
+   "parrafos": [
+    {
+     "clave": "3e247e67815b030a",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo apartar un auditorio o una sala?"
+    },
+    {
+     "clave": "254c3f1e9a1b91e7",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Auditorios y salas» y en «Lugar» elige el espacio. Los colores de la leyenda indican qué tipo de actividad ocupa cada horario."
+    },
+    {
+     "clave": "714a96e6bc2ec5a0",
+     "tipo": "",
+     "texto": "En el calendario toca el día que necesitas. Con «‹» y «›» cambias de mes y con «Hoy» regresas a la fecha actual. Al lado aparecen las horas de ese día, de 7:00 a 22:00."
+    },
+    {
+     "clave": "40a417827ad34e78",
+     "tipo": "",
+     "texto": "Arrastra sobre las horas libres; en el celular, mantén presionada una hora y desliza. Las horas marcadas llenan solas «Hora de inicio» y «Hora de término»; también puedes elegirlas en esas listas."
+    },
+    {
+     "clave": "5e6f9e7638ab84f7",
+     "tipo": "",
+     "texto": "Si te equivocas, vuelve a arrastrar y la marca anterior se reemplaza. Para borrarla, toca la «×» de la franja o presiona «Quitar selección»."
+    },
+    {
+     "clave": "a2e9d605d7ffe2d9",
+     "tipo": "",
+     "texto": "En «Tipo de actividad» elige qué harás. Cada tipo tiene su anticipación: «Examen profesional» hasta dos meses antes, «Coloquio, congreso o taller» hasta un mes, «Evento académico» hasta 8 días, y «Clase» y «Otros» solo de 0 a 2 días antes. Los que aún no se pueden apartar para esa fecha aparecen desactivados."
+    },
+    {
+     "clave": "d09e9cc61f28901c",
+     "tipo": "",
+     "texto": "Si eliges «Examen profesional», elige también el «Programa de estudios del examen»; sin él la reserva no se guarda."
+    },
+    {
+     "clave": "fcb3edad2be5d6d9",
+     "tipo": "",
+     "texto": "En «Detalle del evento» escribe qué se hará. El detalle y el responsable solo los ven quienes pueden apartar este espacio; los demás ven el tipo de actividad y el horario."
+    },
+    {
+     "clave": "8a51311831562528",
+     "tipo": "",
+     "texto": "Si el evento ya está publicado, elígelo en «Publicación en Avisos y eventos», para que quien vea el horario pueda abrirlo y añadirlo a su agenda."
+    },
+    {
+     "clave": "ff408f02e7de5e61",
+     "tipo": "",
+     "texto": "En «Persona responsable» ya apareces tú; si apartas para otra persona, escribe su nombre o correo y elígela. Presiona «Reservar». La reserva queda firme en ese momento; si alguien apartó antes esas horas, Traza FI te avisa que el espacio ya está ocupado."
+    },
+    {
+     "clave": "fea3adf3d7f99205",
+     "tipo": "",
+     "texto": "Para liberar una parte, arrastra sobre tu reserva las horas que ya no usarás y presiona «Liberar». Para cancelarla completa, tócala y presiona «Liberar todo el horario»."
+    }
+   ]
+  },
+  {
+   "numero": "7",
+   "guion": "todos/firmas/01_firmar_y_verificar_un_pdf",
+   "titulo": "¿Cómo firmar documentos y verificar un PDF firmado?",
+   "parrafos": [
+    {
+     "clave": "1c5c39c045b4d304",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo firmar documentos y verificar un PDF firmado?"
+    },
+    {
+     "clave": "9cea235532d6a488",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Firmas de documentos» y quédate en «Por firmar». Arriba están las constancias y trámites de cualquier departamento que esperan tu firma; abajo, las solicitudes de firma, y las tuyas dicen «te toca firmar»."
+    },
+    {
+     "clave": "989cec312119a27c",
+     "tipo": "",
+     "texto": "Presiona el título de la solicitud. En «Documentos» abre cada archivo con «original»; junto al nombre está su huella SHA-256, que permite saber si alguien cambió el archivo."
+    },
+    {
+     "clave": "e35ee4be6ad4a844",
+     "tipo": "",
+     "texto": "En «¿Cómo vas a firmar?», la «Firma electrónica» todavía dice «Aún no autorizada», así que queda marcada «Firma autógrafa (garabato)»."
+    },
+    {
+     "clave": "7a368d2933300b5f",
+     "tipo": "",
+     "texto": "Elige «Página de la firma» y «Posición». Si no cambias nada, la firma va en la última página, abajo a la derecha."
+    },
+    {
+     "clave": "022c52525f31388b",
+     "tipo": "",
+     "texto": "Traza tu firma en «Dibuja tu firma aquí (dedo, lápiz o ratón)». Si no te gustó, presiona «Borrar». También puedes presionar «Capturarla con mi celular (QR)» y firmar en el teléfono; ese código sirve una vez y vence en 10 minutos."
+    },
+    {
+     "clave": "5723d126edcd6e32",
+     "tipo": "",
+     "texto": "Presiona «Firmar con mi garabato». Tu firma se estampa de una vez en todos los documentos de la solicitud. Si no estás de acuerdo, escribe el motivo en «Rechazar con motivo» y presiona «Rechazar»."
+    },
+    {
+     "clave": "3dad4882b2e784ca",
+     "tipo": "",
+     "texto": "Aparece «Firmado.». En «Firmantes» tu estado cambia a «firmado» y cada documento tiene su enlace «firmado»; la solicitud pasa a quien sigue o queda completa."
+    },
+    {
+     "clave": "a1a0f9012f82d569",
+     "tipo": "",
+     "texto": "Ahora Juan Ejemplo, que recibió el PDF, entra a «Verificar un PDF». No necesita iniciar sesión. Elige el archivo tal como lo recibió y presiona «Verificar»; el archivo no se guarda."
+    },
+    {
+     "clave": "b2feb9f12ccf893e",
+     "tipo": "",
+     "texto": "Si nadie lo cambió, ve «✔ El archivo es íntegro», con quién firmó, cuándo y con qué código. Si alguien lo alteró, ve «✖ El archivo fue modificado»; y si no salió de Traza FI, «El archivo no está en el registro»."
+    }
+   ]
+  },
+  {
+   "numero": "8",
+   "guion": "personal/avisos/01_publicar_un_aviso_o_un_evento",
+   "titulo": "¿Cómo publicar un aviso o un evento?",
+   "parrafos": [
+    {
+     "clave": "6aadd6411062c320",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo publicar un aviso o un evento?"
+    },
+    {
+     "clave": "bce8fa12a132b429",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Avisos y eventos», baja a «Publicar y editar» y presiona «+ Publicar evento»."
+    },
+    {
+     "clave": "3e61b12fa6e27d3a",
+     "tipo": "",
+     "texto": "En «1. El aviso» escribe «Título» y «Descripción». Una dirección completa que empiece con https:// se vuelve enlace. «Sugerir clasificación» propone tema, formato, público y semestres; revísalos."
+    },
+    {
+     "clave": "32bc44587ac89b54",
+     "tipo": "",
+     "texto": "En «2. A quién va dirigido» marca el «Público» («Alumnos», «Egresados», «Profesores»), las «Carreras» y, si aplica, los semestres. Lo que dejes sin marcar no restringe."
+    },
+    {
+     "clave": "22bbebb72c5d341b",
+     "tipo": "",
+     "texto": "En «3. Cuándo y dónde» indica «Inicio», «Fin», «Lugar» y «Modalidad». Si es «En línea» o «Híbrida», escribe el enlace para conectarse; sin él no se publica."
+    },
+    {
+     "clave": "048d52ecb1b0fc79",
+     "tipo": "",
+     "texto": "En «4. Publicación en Facebook» sube la «Imagen del post», JPG o PNG de hasta 5 MB, y pega el «Enlace del post». Los dos son obligatorios."
+    },
+    {
+     "clave": "f5755c2d982ab3c7",
+     "tipo": "",
+     "texto": "Si cuenta para la formación integral, márcalo en «5. Asistencia y evidencias para acreditación» y completa horas, puntos y «Palabra clave de la sesión»; si la dejas vacía, Traza FI genera una."
+    },
+    {
+     "clave": "273d1bfb5049a84e",
+     "tipo": "",
+     "texto": "Deja marcada «Avisar en su bandeja…» y presiona «Publicar aviso». Le llega la notificación a quien sigue ese tema y está en el público, y el aviso al celular a quien está en el público. Sin la casilla, se publica sin avisar."
+    },
+    {
+     "clave": "291bddaedde62f87",
+     "tipo": "",
+     "texto": "Para un aviso oficial, una convocatoria o exámenes, abre «+ Publicar aviso oficial, convocatoria o exámenes». No lleva imagen."
+    },
+    {
+     "clave": "6681968f8d69e998",
+     "tipo": "",
+     "texto": "Elige el «Tipo» y escribe el «Título». En «Dirigido a» elige «Alumnos y profesores», «Solo alumnos» o «Solo profesores», y en «Alcance» los programas."
+    },
+    {
+     "clave": "3905ee693a202e00",
+     "tipo": "",
+     "texto": "Escribe el «Contenido». «Vigente hasta» lo manda al archivo después de esa fecha. Marca «Se puede consultar sin iniciar sesión» si también es para quien no tiene cuenta."
+    },
+    {
+     "clave": "2d6cbc040fead835",
+     "tipo": "",
+     "texto": "Si llevará PDF, marca «Guardar como borrador…» y presiona «Guardar». En «Gestión del aviso» escribe la «Etiqueta del archivo», elige el PDF y presiona «+ Agregar archivo», una vez por archivo."
+    },
+    {
+     "clave": "6f6aa6619203741e",
+     "tipo": "",
+     "texto": "Revisa con «Ver como visitante» y presiona «✓ Publicar». Llega al celular solo de quien corresponde: uno «Solo alumnos» no llega a profesores, y uno «Solo profesores» no llega a alumnos."
+    }
+   ]
+  },
+  {
+   "numero": "9",
+   "guion": "alumno/titulacion/01_titularte_con_trabajo_escrito",
+   "titulo": "¿Cómo titularte con trabajo escrito?",
+   "parrafos": [
+    {
+     "clave": "1bbe364a67f8166c",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo titularte con trabajo escrito?"
+    },
+    {
+     "clave": "c15843663bba014e",
+     "tipo": "Capítulo",
+     "texto": "Eliges tu modalidad y abres tu trámite."
+    },
+    {
+     "clave": "d03ce40aa3a66ae9",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Mi trámite de licenciatura» y despliega «Con trabajo escrito»: tesis, tesina, ensayo, memoria, artículo y los reportes. Elige la tuya; en «Ver todos los requisitos» ves los requisitos y las etapas."
+    },
+    {
+     "clave": "6a2a7f2e7013d8e7",
+     "tipo": "",
+     "texto": "Marca el aviso de privacidad, presiona «Iniciar mi trámite» y confirma con «Sí, iniciar mi trámite». Solo puedes tener una modalidad activa, y cada trabajo tiene un solo autor."
+    },
+    {
+     "clave": "c346d56ce86efcbd",
+     "tipo": "",
+     "texto": "En «Tus datos» escribe tu nombre con acentos tal como irá en tu título, tu número de cuenta, tu plan de estudios, años de ingreso y egreso, teléfono y correos: con ellos se llenan todos tus formatos. Presiona «Guardar datos»."
+    },
+    {
+     "clave": "fcce4178e2f242c5",
+     "tipo": "",
+     "texto": "Arriba, «Tu siguiente paso» siempre dice qué sigue y a quién le toca; su botón te lleva directo."
+    },
+    {
+     "clave": "6b4e430f9d3508aa",
+     "tipo": "Capítulo",
+     "texto": "Protocolo, asesor y comité de revisión."
+    },
+    {
+     "clave": "1d3885f1f9460862",
+     "tipo": "",
+     "texto": "En «Protocolo y aprobación del tema» escribe el título y las secciones de tu modalidad. No pongas tu nombre ni el de tu asesor en el texto: la revisión es doble ciego."
+    },
+    {
+     "clave": "98194b31d6aca4a0",
+     "tipo": "",
+     "texto": "En «Asesor» escribe el nombre o el correo de Juan Ejemplo; si tiene cuenta, sus datos se llenan solos. En tesis, artículo y residencia puedes agregar un coasesor: firma el protocolo, pero no da Vo. Bo. ni puede ser sinodal, y necesita el aval de los H.H. Consejos."
+    },
+    {
+     "clave": "e63b08ae839dc411",
+     "tipo": "",
+     "texto": "Llena el «Cronograma de actividades», presiona «Guardar datos» y luego «Generar el protocolo y firmarlo»: dibuja tu firma y presiona «Firmar»."
+    },
+    {
+     "clave": "5354512af8039681",
+     "tipo": "",
+     "texto": "Ahora Juan Ejemplo, tu asesor, recibe un correo, presiona «Revisar y firmar» y firma. Si no le llegó, presiona «Reenviar el correo a quienes faltan»."
+    },
+    {
+     "clave": "ac181fb3becae86a",
+     "tipo": "",
+     "texto": "El protocolo llega al comité de tu licenciatura. Cada revisor lo recibe sin nombres, marca «Se aprueba» o «No se aprueba», escribe sus recomendaciones y presiona «Firmar y enviar»."
+    },
+    {
+     "clave": "e667001a5bd9ddcc",
+     "tipo": "",
+     "texto": "Si hay correcciones, las lees como «Revisor 1, 2…», corriges y presionas «Generar la versión corregida y firmarla». Con el protocolo aprobado recibes el oficio de aprobación del tema y dos años de exclusividad."
+    },
+    {
+     "clave": "8db209816325441f",
+     "tipo": "Capítulo",
+     "texto": "Documentos: validación y cotejo con el original."
+    },
+    {
+     "clave": "3645127b95a56cbd",
+     "tipo": "",
+     "texto": "En «Documentos que te faltan» presiona «Subir PDF» en cada uno: PDF escaneado, legible, a color, de máximo 5 MB. Si alguno no te corresponde, presiona «No me aplica»."
+    },
+    {
+     "clave": "acb99eab68765d14",
+     "tipo": "",
+     "texto": "Presiona «Enviar a validación»; mientras no lo hagas, Titulación no los revisa."
+    },
+    {
+     "clave": "42b30f9efe2ede99",
+     "tipo": "",
+     "texto": "Ahora Laura Ejemplo, de Titulación, revisa cada PDF y presiona «Formato correcto y legible», o «Devolver» con la observación. Lo devuelto aparece en «Corrige y vuelve a subir» y te llega por correo."
+    },
+    {
+     "clave": "a91a5073e6158678",
+     "tipo": "",
+     "texto": "Los certificados y la constancia de inglés también se cotejan con el original. Llévalos al Departamento de Titulación cuando quieras; también puede llevarlos un amigo o familiar. Solo se comparan y se te devuelven."
+    },
+    {
+     "clave": "06708e2843632ff5",
+     "tipo": "",
+     "texto": "Laura presiona «Cotejado con el original» y en tu lista cambia a «Original cotejado». Sin todos los cotejos no podrás programar tu examen definitivo."
+    },
+    {
+     "clave": "ff5011417f5425a0",
+     "tipo": "Capítulo",
+     "texto": "Examen previo y voto aprobatorio."
+    },
+    {
+     "clave": "02cd8364fb5babf7",
+     "tipo": "",
+     "texto": "Cuando Juan avale tu trabajo, presiona «Concluí el trabajo escrito y mi asesor lo avala para revisión». En «Solicitud de revisión del trabajo escrito» presiona «Generar y firmar»; Juan da su Vo. Bo. por correo."
+    },
+    {
+     "clave": "9ac29c137555f65f",
+     "tipo": "",
+     "texto": "Sube tu reporte de similitud de iThenticate y tu trabajo en PDF, y envíalos a validación."
+    },
+    {
+     "clave": "88bc05663b3196ff",
+     "tipo": "",
+     "texto": "Con todos los documentos validados aparece «Elegir fecha y hora»; si falta alguno, la pantalla dice cuál. Elige fecha, lugar y hora, propone tres propietarios y dos suplentes, y presiona «Enviar solicitud al Coordinador de Docencia»."
+    },
+    {
+     "clave": "2cd3a840ba3e7940",
+     "tipo": "",
+     "texto": "El Coordinador de Docencia ratifica o cambia el sínodo y presiona «Firmar asignación». Cada sinodal presiona «Firmar de recibido»; en «Oficios a tus sinodales» ves quién falta y puedes «Enviar recordatorio»."
+    },
+    {
+     "clave": "2c5b34d4f348510a",
+     "tipo": "",
+     "texto": "Después del previo, atiende las correcciones, escribe tu «Estructura capitular» y presiona «Generar el voto y pedir las firmas»: Juan y tus revisores lo firman."
+    },
+    {
+     "clave": "d8cbc3307c3fe3cb",
+     "tipo": "",
+     "texto": "Con el voto firmado, genera tu solicitud de sustentación; Titulación registra la autorización de impresión."
+    },
+    {
+     "clave": "7b8b148f419fa8b5",
+     "tipo": "Capítulo",
+     "texto": "Examen definitivo y resultado."
+    },
+    {
+     "clave": "77655dc0b8c28587",
+     "tipo": "",
+     "texto": "En «Documentación para la evaluación profesional» sube tu trabajo final con el oficio de autorización de impresión, el resumen, la carta del Repositorio Institucional y tus recibos de pago."
+    },
+    {
+     "clave": "757dd9b9967eb68c",
+     "tipo": "",
+     "texto": "Genera y firma la solicitud de evaluación profesional y el formato de datos para tu título. Fotografías y memorias USB se entregan en persona."
+    },
+    {
+     "clave": "6820be1baa98ec9b",
+     "tipo": "",
+     "texto": "Con todo validado y cotejado, presiona «Elegir fecha y hora», propone tu jurado y envíalo al Coordinador de Docencia. Si falta un cotejo, la pantalla te dice cuál."
+    },
+    {
+     "clave": "69037542e3cfda1e",
+     "tipo": "",
+     "texto": "Presentas tu examen. Laura registra el resultado y el número de acta, y en tu trámite aparece «Completaste todas las etapas»."
+    },
+    {
+     "clave": "2fbe87650746be44",
+     "tipo": "",
+     "texto": "Si el resultado es «Aplazado», tu trámite regresa a «Elegir fecha y hora», con tu sínodo anterior ya propuesto; tus documentos validados y cotejados se conservan."
+    }
+   ]
+  },
+  {
+   "numero": "10",
+   "guion": "alumno/titulacion/02_titularte_sin_trabajo_escrito",
+   "titulo": "¿Cómo titularte sin trabajo escrito?",
+   "parrafos": [
+    {
+     "clave": "d3c351e5a8bfd56d",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo titularte sin trabajo escrito?"
+    },
+    {
+     "clave": "4458bec3cfd49f8c",
+     "tipo": "Capítulo",
+     "texto": "Eliges tu opción."
+    },
+    {
+     "clave": "bdb47149f09ace67",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Mi trámite de licenciatura» y despliega «Sin trabajo escrito»: «Aprovechamiento académico», «Examen General de Egreso (EGEL)» y «Créditos en estudios avanzados»."
+    },
+    {
+     "clave": "21e6e7787b3c1184",
+     "tipo": "",
+     "texto": "Aprovechamiento pide promedio de 8.5 o más, sin materias reprobadas, dentro del primer año después de concluir. El EGEL es para Civil, Mecánica, Computación y Electrónica. Créditos se pide antes de inscribirte a los estudios avanzados."
+    },
+    {
+     "clave": "c6f7ce917725f012",
+     "tipo": "",
+     "texto": "Si eliges el EGEL, marca la «Convocatoria»: «Pagando menos» o nacional. Solo cuenta si lo presentas en sede UAEM."
+    },
+    {
+     "clave": "9dc0a28bfc1c437a",
+     "tipo": "",
+     "texto": "Marca el aviso de privacidad, presiona «Iniciar mi trámite», confirma, llena «Tus datos» y presiona «Guardar datos»."
+    },
+    {
+     "clave": "d5a355c4eade0fa3",
+     "tipo": "Capítulo",
+     "texto": "Solicitud de tu opción."
+    },
+    {
+     "clave": "91946665bb68377e",
+     "tipo": "",
+     "texto": "En aprovechamiento, en «Solicitud de la opción» presiona «Generar y firmar», firma, y sube tu certificado, tu historial académico sellado y tu certificado de servicio social. Envíalos a validación."
+    },
+    {
+     "clave": "313475fa1178eb79",
+     "tipo": "",
+     "texto": "En el EGEL elige «Primera vez» o «Segunda vez», genera y firma tu solicitud. Después de presentarlo, en «Registro y resultado del EGEL» captura la fecha y tu testimonio y sube tu reporte del CENEVAL. Si obtienes «Aún no satisfactorio», presiona «Presentar el EGEL por segunda vez»: genera y firma tu nueva solicitud y, al presentarlo, sube tu nuevo comprobante y tu nuevo reporte."
+    },
+    {
+     "clave": "bab5a9000398d6f6",
+     "tipo": "",
+     "texto": "En créditos escribe los estudios avanzados que cursarás y presiona «Generar y firmar»: debe quedar fechada antes de iniciarlos. Titulación registra la autorización y recibes tu «Carta de afinidad»."
+    },
+    {
+     "clave": "e2a1a8afff7d03ff",
+     "tipo": "",
+     "texto": "Al concluir, en «Estudios avanzados cursados» sube la carta de aceptación, el dictamen de equivalencia y el certificado de créditos."
+    },
+    {
+     "clave": "8c41dc251a63c8c2",
+     "tipo": "Capítulo",
+     "texto": "Documentos para la toma de protesta."
+    },
+    {
+     "clave": "111c74231f8f8454",
+     "tipo": "",
+     "texto": "En «Documentación para la toma de protesta» sube tus documentos y recibos. El «Formato de datos personales (para el título)» no se sube: presiona «Generar y firmar»."
+    },
+    {
+     "clave": "dbdef58531404e47",
+     "tipo": "",
+     "texto": "Presiona «Enviar a validación». Laura Ejemplo, de Titulación, presiona «Formato correcto y legible» o «Devolver»; lo devuelto lo corriges en «Corrige y vuelve a subir»."
+    },
+    {
+     "clave": "a742af4b1abef81e",
+     "tipo": "",
+     "texto": "Los certificados, el historial y la constancia de inglés se cotejan con el original: llévalos al Departamento de Titulación cuando quieras, tú o un amigo o familiar. En tu lista aparece «Original cotejado»."
+    },
+    {
+     "clave": "1e64baa3b571cfc6",
+     "tipo": "Capítulo",
+     "texto": "Toma de protesta."
+    },
+    {
+     "clave": "28eb79dd80202e00",
+     "tipo": "",
+     "texto": "Con todo validado y cotejado, Titulación te cita: en «Fecha, hora y lugar de la toma de protesta» ves la cita; preside el Director y es secretario el Subdirector Académico."
+    },
+    {
+     "clave": "5a791f6b2c1e0060",
+     "tipo": "",
+     "texto": "Preséntate puntualmente. Laura registra el resultado y el número de acta, y tu trámite queda «Concluido». Si el resultado es «Aplazado», Titulación te cita de nuevo; tus documentos se conservan."
+    }
+   ]
+  },
+  {
+   "numero": "11",
+   "guion": "posgrado_alumno/grado/01_obtener_el_grado",
+   "titulo": "¿Cómo obtener tu grado de posgrado?",
+   "parrafos": [
+    {
+     "clave": "625ff1fed787b05e",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo obtener tu grado de posgrado?"
+    },
+    {
+     "clave": "820f9f55de70430e",
+     "tipo": "Capítulo",
+     "texto": "¿Cómo empezar tu trámite de grado y tu examen previo?."
+    },
+    {
+     "clave": "bbfcefbf03c854fb",
+     "tipo": "",
+     "texto": "Abre el menú y, en «Titulación», entra a «Posgrado: obtener mi grado». Marca el aviso de privacidad y presiona «Comenzar mi trámite de grado». Arriba siempre aparece «Tu siguiente paso» con un solo botón: síguelo."
+    },
+    {
+     "clave": "e56c809dc862bf80",
+     "tipo": "",
+     "texto": "En «Tus datos y los de tu director» captura tu nombre como irá en tu grado, tu número de cuenta, programa, título y modalidad, y el «Correo (obligatorio)» de tu director: ahí le llega su enlace para firmar. Presiona «Guardar mis datos»."
+    },
+    {
+     "clave": "e0529523961da21f",
+     "tipo": "",
+     "texto": "En «Requisitos del examen previo» presiona «Subir PDF» en cada documento y luego «Enviar a validación». Estos también cuentan para el examen definitivo."
+    },
+    {
+     "clave": "1cfbb23a51d2f18e",
+     "tipo": "",
+     "texto": "Ahora Mary Ejemplo, Auxiliar de Estudios Avanzados, abre «Posgrado: validar trámites» y en cada documento presiona «Formato correcto y legible», o escribe qué corregir y presiona «Devolver». Si te devuelven uno, presiona «Reemplazar» y vuelve a enviarlo."
+    },
+    {
+     "clave": "ec6c23fc080688ca",
+     "tipo": "",
+     "texto": "En «Propuesta del examen previo», con tu director, elige cinco propietarios y dos suplentes, cada uno con su correo; a lo más un externo al NAB entre propietarios y uno entre suplentes."
+    },
+    {
+     "clave": "ec84b9bfa7738fca",
+     "tipo": "",
+     "texto": "Elige «Fecha propuesta» y «Hora propuesta», con al menos 10 días hábiles, el «Modelo de tesis» y si es «Presencial» o «En línea». Presiona «Guardar y enviar a firma». En «Firmas de la propuesta» ves quién falta y puedes «Reenviar enlace»."
+    },
+    {
+     "clave": "caf7780a56718181",
+     "tipo": "",
+     "texto": "Mary presiona «Programar el examen previo»; Rocío Ejemplo firma las invitaciones y cada sinodal acusa de recibido. Entrega tu tesis a cada integrante."
+    },
+    {
+     "clave": "ff906810dbb30541",
+     "tipo": "",
+     "texto": "Después de tu examen previo, Mary presiona «Registrar el examen previo» y se abre tu examen definitivo."
+    },
+    {
+     "clave": "08e266485ea07b11",
+     "tipo": "Capítulo",
+     "texto": "¿Cómo reunir tus requisitos y cotejar tus originales?."
+    },
+    {
+     "clave": "ae447c5e190dadf6",
+     "tipo": "",
+     "texto": "En «1. Reúne tus requisitos» captura la «Fecha de registro de tu última calificación»: de ella dependen los plazos; si pasaron más de 6 meses, se pide autorización de la Comisión Académica."
+    },
+    {
+     "clave": "22af98d89f8b9110",
+     "tipo": "",
+     "texto": "Presiona «Pedir el voto aprobatorio»: tu director lo firma en línea con su enlace. Luego «Revisar mi formato» y «Firmar mi formato» de datos del interesado."
+    },
+    {
+     "clave": "116cc1cebff77706",
+     "tipo": "",
+     "texto": "Sube tus PDF por grupo, incluida tu tesis final, y presiona «Enviar a validación». Mary valida cada uno con «Formato correcto y legible»."
+    },
+    {
+     "clave": "60e22aa491729117",
+     "tipo": "",
+     "texto": "En cualquier momento después, lleva tus originales a Estudios Avanzados, con la Auxiliar de Estudios Avanzados; también puede llevarlos un amigo o familiar. Solo se comparan y se devuelven: no se sellan ni se piden copias."
+    },
+    {
+     "clave": "c4a224042a6cd26b",
+     "tipo": "",
+     "texto": "Mary presiona «Cotejado con el original» en cada documento. Con todo completo, captura las fechas y presiona «Registrar cotejo y emitir oficio»."
+    },
+    {
+     "clave": "493f7885f57baeed",
+     "tipo": "",
+     "texto": "Rocío Ejemplo firma el oficio de cotejo. Sin ese oficio firmado no puedes enviar tu propuesta de sínodo."
+    },
+    {
+     "clave": "11859d3abaa8fca6",
+     "tipo": "Capítulo",
+     "texto": "¿Cómo proponer tu sínodo y la fecha de tu examen de grado?."
+    },
+    {
+     "clave": "96a008cab2054513",
+     "tipo": "",
+     "texto": "En «2. Propón sínodo y fecha del examen definitivo» aparece el sínodo de tu previo; ajústalo si hace falta."
+    },
+    {
+     "clave": "aad6be6f41dc33e8",
+     "tipo": "",
+     "texto": "Elige «Fecha» y «Hora», con al menos 10 días hábiles, y la «Modalidad del examen». La firma electrónica UAEMéx de cada sinodal debe estar vigente al menos un mes después del examen. Presiona «Guardar y enviar a firma»."
+    },
+    {
+     "clave": "e548aefd9ce2b1e8",
+     "tipo": "",
+     "texto": "Ahora Pedro Ejemplo, sinodal, abre su enlace: responde «Tesis concluida», «Tesis entregada a usted» y «Revisión en el periodo solicitado», confirma la vigencia de su firma, que aparece si ya está en su perfil o la escribe si falta, y firma."
+    },
+    {
+     "clave": "6cd6e89324e24628",
+     "tipo": "",
+     "texto": "En «Firmas de tu propuesta» ves quién falta y una alerta si la firma de alguien vence antes. Si alguien contesta «No», Estudios Avanzados decide si la valida o la devuelve."
+    },
+    {
+     "clave": "3a9671c3a6c7f556",
+     "tipo": "Capítulo",
+     "texto": "¿Qué sigue cuando tu sínodo ya firmó?."
+    },
+    {
+     "clave": "28c72dc56f0c4c8c",
+     "tipo": "",
+     "texto": "Mary llena el formato de revisión y captura fecha, hora y lugar; preside quien tiene más antigüedad. Presiona «Registrar programación»."
+    },
+    {
+     "clave": "5a42f392222e0f6b",
+     "tipo": "",
+     "texto": "Rocío firma las invitaciones y cada sinodal presiona «Acusar de recibido». Entrega tu trabajo final a cada uno."
+    },
+    {
+     "clave": "0bd84e575d31e375",
+     "tipo": "",
+     "texto": "Después del examen, Mary registra el resultado: «Aprobado por unanimidad», «Aprobado por mayoría» o «Aplazado»."
+    },
+    {
+     "clave": "171e1a3fa7b8b250",
+     "tipo": "",
+     "texto": "En las 48 horas siguientes registra tu grado en el SICDE, escribe el «Folio de seguimiento del SICDE» y presiona «Guardar folio»."
+    },
+    {
+     "clave": "2bf550c91046f804",
+     "tipo": "",
+     "texto": "Con las constancias firmadas, Mary concluye el expediente y ves «¡Felicidades! Tu trámite concluyó»."
+    }
+   ]
+  },
+  {
+   "numero": "12",
+   "guion": "profesor/titulacion/01_revisor_asesor_y_sinodal",
+   "titulo": "¿Qué hacer si te designan asesor, revisor o sinodal?",
+   "parrafos": [
+    {
+     "clave": "45764ef9dd9aa821",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Qué hacer si te designan asesor, revisor o sinodal?"
+    },
+    {
+     "clave": "c6f05e6565b1bb68",
+     "tipo": "Capítulo",
+     "texto": "¿Qué hacer si te designan asesor o director de tesis?."
+    },
+    {
+     "clave": "2353df2498e9ad2e",
+     "tipo": "",
+     "texto": "Cuando te piden una firma te llega un correo con tu enlace. Con sesión, también la ves en «Firmas de documentos» → «Por firmar» y, en licenciatura, en «Mis pendientes» con el botón «Atender»."
+    },
+    {
+     "clave": "85640011080da8ac",
+     "tipo": "",
+     "texto": "En licenciatura firmas el protocolo y das tu Vo. Bo. a las solicitudes del pasante. Si ves «Aún no es tu turno: primero firma el pasante», espera su correo."
+    },
+    {
+     "clave": "7a34a4eb6fb60c40",
+     "tipo": "",
+     "texto": "Abre el documento, revisa el recuadro de tu firma, dibuja tu garabato o usa «Firmar desde mi celular (QR)» y presiona «Firmar». En licenciatura necesitas una cuenta con ese mismo correo."
+    },
+    {
+     "clave": "4114e80845cc6daf",
+     "tipo": "",
+     "texto": "En «Mis asesorados» ves en qué etapa va cada estudiante y qué le falta."
+    },
+    {
+     "clave": "2182a51d9530c4e2",
+     "tipo": "",
+     "texto": "Si eres coasesor, firmas el protocolo y el aval de coasesoría, pero no das Vo. Bo., no firmas el voto aprobatorio y no formas parte del jurado."
+    },
+    {
+     "clave": "69c3ac020feb3d97",
+     "tipo": "",
+     "texto": "En posgrado, como director, firmas el voto aprobatorio y las solicitudes de examen previo y definitivo desde tu enlace, sin cuenta: «He leído el documento», tu firma y «Firmar»."
+    },
+    {
+     "clave": "c167ea00b8928791",
+     "tipo": "Capítulo",
+     "texto": "¿Qué hacer si te designan revisor?."
+    },
+    {
+     "clave": "379848ec92e17f62",
+     "tipo": "",
+     "texto": "Entra a «Protocolos por revisar»: ves la fecha límite y el semáforo. Presiona «Evaluar»."
+    },
+    {
+     "clave": "834b933e80713e5d",
+     "tipo": "",
+     "texto": "Presiona «Abrir el protocolo (PDF)». La revisión es doble ciego: el pasante recibirá tus observaciones como «Revisor N»."
+    },
+    {
+     "clave": "75614e388a84502a",
+     "tipo": "",
+     "texto": "Elige «Se aprueba» o «No se aprueba» y si «Requiere revisión del coordinador». Escribe tus recomendaciones de forma y de fondo; con «Subir anexo» agregas tu archivo comentado, y la plataforma borra el autor."
+    },
+    {
+     "clave": "bb81b0817e9bb73d",
+     "tipo": "",
+     "texto": "Presiona «Guardar borrador» para seguir después, o «Firmar y enviar»."
+    },
+    {
+     "clave": "4c8301b2c36791d5",
+     "tipo": "",
+     "texto": "Los propietarios del examen previo son revisores del trabajo escrito: cuando el pasante genera el voto aprobatorio, te llega el correo para firmarlo."
+    },
+    {
+     "clave": "3e00922280524576",
+     "tipo": "Capítulo",
+     "texto": "¿Qué hacer si te designan sinodal?."
+    },
+    {
+     "clave": "8d2ff7787f8fb8ba",
+     "tipo": "",
+     "texto": "En licenciatura, en «Mis pendientes» presiona «Atender», revisa «Ver mi oficio (PDF)» y «Descargar el trabajo escrito (PDF)», y presiona «Firmar de recibido». El examen entra a tu calendario."
+    },
+    {
+     "clave": "8b3ca55a759fd468",
+     "tipo": "",
+     "texto": "En posgrado abres el enlace del visto bueno y respondes las tres preguntas; un «No» detiene la programación hasta que Estudios Avanzados decida."
+    },
+    {
+     "clave": "d1ce1fbfd2822707",
+     "tipo": "",
+     "texto": "Si ya registraste en tu perfil la vigencia de tu firma electrónica UAEMéx, con la que se firma el acta en el SICDE, aquí aparece esa fecha; si no, escríbela. Escribe también tu fecha de ingreso a la Universidad: preside quien tiene más antigüedad. Firma."
+    },
+    {
+     "clave": "2245a2b390f9c037",
+     "tipo": "",
+     "texto": "Al programarse el examen recibes la invitación; presiona «Acusar de recibido»."
+    },
+    {
+     "clave": "972fb53815b03b0b",
+     "tipo": "",
+     "texto": "En «Mi perfil», registra «Vigencia de mi firma electrónica UAEMéx» y presiona «Guardar». Si falta, el personal puede enviarte un recordatorio, y si al programar un examen tu firma no está vigente, recibes un aviso urgente."
+    }
+   ]
+  },
+  {
+   "numero": "13-A",
+   "guion": "personal/titulacion/01_validar_y_cotejar_documentos",
+   "titulo": "¿Cómo validar y cotejar documentos?",
+   "parrafos": [
+    {
+     "clave": "9225ddaf6304d621",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo validar y cotejar documentos?"
+    },
+    {
+     "clave": "52bfc3cd5cb47de2",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Validar trámites», marca «Solo con documentos por validar» y presiona «Filtrar». La columna «Por validar» dice cuántos esperan revisión."
+    },
+    {
+     "clave": "c5c0938cf44b2e15",
+     "tipo": "",
+     "texto": "Presiona el folio del trámite de Regina Ejemplo. Si nadie lo atiende, presiona «Asignarme» para quedar como responsable."
+    },
+    {
+     "clave": "85df49f190d9e20c",
+     "tipo": "",
+     "texto": "En los documentos «Por validar» presiona «Abrir PDF». Primera validación: si el formato es correcto y se lee bien, presiona «Formato correcto y legible» y el documento queda «Validado»."
+    },
+    {
+     "clave": "135d327a495f7690",
+     "tipo": "",
+     "texto": "Si algo está mal, escribe qué debe corregir en «Observaciones» y presiona «Devolver». Regina recibe un correo y una notificación, ve el documento «Con observaciones», sube el corregido y lo envía otra vez."
+    },
+    {
+     "clave": "5215457680cfd9f8",
+     "tipo": "",
+     "texto": "Segunda validación: los documentos que piden original dicen «Original sin cotejar». Regina, o un amigo o familiar, lleva los originales al Departamento de Titulación en cualquier momento del trámite; no se sellan."
+    },
+    {
+     "clave": "7db48e143cec52fe",
+     "tipo": "",
+     "texto": "Compara el original con el PDF y presiona «Cotejado con el original». Queda «Cotejado con el original por Laura Ejemplo» con la fecha. Si te equivocaste, presiona «Retirar cotejo», antes de que el examen tenga fecha."
+    },
+    {
+     "clave": "ba441d152495cc84",
+     "tipo": "",
+     "texto": "Ahora Regina ve «Original cotejado» en cada documento; mientras falte alguno, ve «Falta cotejar el original»."
+    },
+    {
+     "clave": "152bf2f045fbea10",
+     "tipo": "",
+     "texto": "Solo con todos los documentos validados y cotejados puede elegir la fecha de su examen definitivo; si falta alguno, Traza FI le dice cuál."
+    }
+   ]
+  },
+  {
+   "numero": "13-B",
+   "guion": "personal/posgrado/01_validar_y_cotejar_documentos",
+   "titulo": "¿Cómo validar y cotejar documentos?",
+   "parrafos": [
+    {
+     "clave": "9225ddaf6304d621",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo validar y cotejar documentos?"
+    },
+    {
+     "clave": "0c8166836edffdc8",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Validar trámites de grado» y presiona «Documentos por validar»."
+    },
+    {
+     "clave": "e91eb30c9d3d734c",
+     "tipo": "",
+     "texto": "Presiona el folio del trámite de Pedro Ejemplo y abre «1. Requisitos y cotejo». Revisa cada documento «En revisión» con «Ver PDF»."
+    },
+    {
+     "clave": "2f299f77903af415",
+     "tipo": "",
+     "texto": "Primera validación: presiona «Formato correcto y legible». En el acta de nacimiento marca antes «Tiene código QR»."
+    },
+    {
+     "clave": "e0af88dc9816f3af",
+     "tipo": "",
+     "texto": "Si algo está mal, escribe por qué se devuelve y presiona «Devolver». Pedro lo ve en «Corregir» con tu observación."
+    },
+    {
+     "clave": "fd0eb241459b5b3a",
+     "tipo": "",
+     "texto": "Segunda validación: Pedro, o un amigo o familiar, lleva los originales a Estudios Avanzados en cualquier momento. Compáralos y presiona «Cotejado con el original»; con «Retirar cotejo» lo deshaces."
+    },
+    {
+     "clave": "9dfa1042bca1ba43",
+     "tipo": "",
+     "texto": "Cuando todo esté validado y cotejado, en «Cotejo de originales» captura las fechas y la hora y presiona «Registrar cotejo y emitir oficio». El botón está desactivado mientras falte algo."
+    },
+    {
+     "clave": "9f3b95235233fdd7",
+     "tipo": "",
+     "texto": "El oficio pasa a firma de la Coordinación de Estudios Avanzados. Pedro recibe «Cotejo realizado» y, con el oficio firmado, ya puede proponer su sínodo."
+    }
+   ]
+  }
+ ]
+}

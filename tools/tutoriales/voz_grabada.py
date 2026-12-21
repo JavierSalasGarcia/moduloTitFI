@@ -1,0 +1,123 @@
+"""Trae de Traza FI las tomas de voz del Subdirector Académico y las deja listas para el motor (docs/TUTORIALES_VIDEO.md).
+
+Las tomas se graban en /tutoriales/voz (módulo VozTutoriales) y quedan en storage/tutoriales_voz/<clave>.<webm|m4a|ogg>
+del servidor. Este script:
+  1. baja por FTP (con tools/subir/subir.py) las tomas nuevas o cambiadas a ../trazafi-tutoriales-voces/grabada/crudo/;
+  2. limpia cada una con ffmpeg: quita graves y ruido de fondo, recorta el silencio del principio y del final y empareja el
+     volumen (−18 LUFS); la deja en grabada/<clave>.wav, 48 kHz, mono, 16 bits (motor.VozGrabada la usa);
+  3. con Whisper comprueba que lo dicho coincide con el texto del párrafo y avisa si falta o sobra algo;
+  4. dice, por video, si ya está completo (todos sus párrafos grabados) o qué párrafos faltan.
+
+  python tools/tutoriales/voz_grabada.py            baja, limpia, verifica e informa
+  python tools/tutoriales/voz_grabada.py --local    lo mismo con storage/tutoriales_voz de esta copia (pruebas)
+"""
+import json
+import os
+import subprocess
+import sys
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI)
+import motor  # noqa: E402
+
+CRUDO = os.path.join(motor.VOZ_GRABADA, 'crudo')
+CATALOGO = os.path.join(motor.RAIZ, 'app', 'Modules', 'VozTutoriales', 'narraciones.json')
+FILTROS = ('highpass=f=70,lowpass=f=12000,afftdn=nr=12:nf=-40:tn=1,'
+           'silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.08,areverse,'
+           'silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.15,areverse,'
+           'loudnorm=I=-18:TP=-1.5:LRA=11')
+
+
+def traer(local):
+    """Copia a CRUDO las tomas cuyo .json cambió. Devuelve {clave: metadatos}."""
+    os.makedirs(CRUDO, exist_ok=True)
+    if local:
+        carpeta = os.path.join(motor.RAIZ, 'storage', 'tutoriales_voz')
+        nombres = os.listdir(carpeta) if os.path.isdir(carpeta) else []
+        leer = lambda n: open(os.path.join(carpeta, n), 'rb').read()  # noqa: E731
+        f = None
+    else:
+        sys.path.insert(0, os.path.join(motor.RAIZ, 'tools', 'subir'))
+        import subir
+        f = subir.conectar()
+        try:
+            nombres = [n for n, at in f.mlsd('storage/tutoriales_voz') if at.get('type') == 'file']
+        except Exception:
+            nombres = []
+        leer = lambda n: subir.leer_remoto(f, 'storage/tutoriales_voz/' + n)  # noqa: E731
+    tomas, nuevas = {}, 0
+    for n in sorted(x for x in nombres if x.endswith('.json')):
+        clave = n[:-5]
+        meta_txt = leer(n)
+        if not meta_txt:
+            continue
+        meta = json.loads(meta_txt.decode('utf-8'))
+        tomas[clave] = meta
+        local_meta = os.path.join(CRUDO, n)
+        crudo = os.path.join(CRUDO, clave + '.' + meta['ext'])
+        if os.path.exists(local_meta) and os.path.exists(crudo) and open(local_meta, 'rb').read() == meta_txt:
+            continue
+        datos = leer(clave + '.' + meta['ext'])
+        if not datos:
+            print('  no pude bajar la toma ' + clave)
+            continue
+        open(crudo, 'wb').write(datos)
+        open(local_meta, 'wb').write(meta_txt)
+        wav = os.path.join(motor.VOZ_GRABADA, clave + '.wav')
+        if os.path.exists(wav):
+            os.remove(wav)                     # la toma cambió: se vuelve a limpiar
+        nuevas += 1
+    if f:
+        f.quit()
+    print('%d tomas en Traza FI, %d nuevas o cambiadas' % (len(tomas), nuevas))
+    return tomas
+
+
+def limpiar(clave, meta):
+    wav = os.path.join(motor.VOZ_GRABADA, clave + '.wav')
+    if os.path.exists(wav):
+        return wav, False
+    crudo = os.path.join(CRUDO, clave + '.' + meta['ext'])
+    subprocess.run([motor.FFMPEG, '-y', '-loglevel', 'error', '-i', crudo, '-af', FILTROS, '-ar', '48000', '-ac', '1',
+                    '-c:a', 'pcm_s16le', wav + '.tmp.wav'], check=True)
+    os.replace(wav + '.tmp.wav', wav)
+    return wav, True
+
+
+def main(argv):
+    os.makedirs(motor.VOZ_GRABADA, exist_ok=True)
+    tomas = traer('--local' in argv)
+    verificador = motor.VozChatterbox.__new__(motor.VozChatterbox)
+    verificador.whisper, verificador.env = None, dict(os.environ, PYTHONIOENCODING='utf-8')
+    revisar = []
+    for clave, meta in tomas.items():
+        try:
+            wav, nueva = limpiar(clave, meta)
+        except subprocess.CalledProcessError:
+            print('  AVISO: no pude limpiar la toma de «%s»; grábala de nuevo' % meta['texto'][:70])
+            continue
+        if nueva:
+            revisar.append((wav, meta['texto']))
+    v = verificador._verificador() if revisar else None
+    for wav, texto in revisar:
+        if not v:
+            break
+        v.stdin.write(json.dumps({'wav': wav, 'textos': [texto, motor.para_voz(texto)]}) + '\n')
+        v.stdin.flush()
+        r = motor.VozChatterbox._leer(v)
+        sim = float(r.get('similitud', 0))
+        if sim < 0.85:
+            print('  REVISAR (%.0f %%) «%s»\n      se oyó «%s»' % (sim * 100, texto[:90], r.get('oido', '')[:90]))
+    if revisar and not v:
+        print('  (sin Whisper: no se verificó lo dicho)')
+    catalogo = json.load(open(CATALOGO, encoding='utf-8'))['videos']
+    for video in catalogo:
+        faltan = [i + 1 for i, p in enumerate(video['parrafos'])
+                  if not os.path.exists(os.path.join(motor.VOZ_GRABADA, p['clave'] + '.wav'))]
+        print('%-5s %-70s %s' % (video['numero'], video['titulo'][:70],
+                                 'COMPLETO: ' + video['guion'] if not faltan else 'faltan párrafos ' + ', '.join(map(str, faltan))))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
