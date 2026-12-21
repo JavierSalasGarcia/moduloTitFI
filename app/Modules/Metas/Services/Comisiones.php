@@ -421,7 +421,7 @@ final class Comisiones
 
     // ------------------------------------------------------------------ utilidades
 
-    /** Primer y último día de la vigencia: del inicio del primer trimestre con entrega a la última fecha límite. @return array{0:string,1:string} */
+    /** Primer y último día de la vigencia: del inicio del primer trimestre con entrega (febrero, si es el 1.º) a la última fecha límite. @return array{0:string,1:string} */
     public static function vigencia(array $anio): array
     {
         if (!$anio) {
@@ -429,7 +429,8 @@ final class Comisiones
         }
         $t = min(array_map(static fn($p) => (int) $p['trimestre'], $anio));
         $y = (int) $anio[0]['anio'];
-        return [sprintf('%04d-%02d-01', $y, ($t - 1) * 3 + 1), max(array_column($anio, 'fecha_limite'))];
+        // Las comisiones del 1.er trimestre empiezan a trabajar en febrero, tras la sesión extraordinaria de los Consejos.
+        return [sprintf('%04d-%02d-01', $y, $t === 1 ? 2 : ($t - 1) * 3 + 1), max(array_column($anio, 'fecha_limite'))];
     }
 
     public static function fechaLarga(string $iso): string

@@ -132,7 +132,7 @@ final class Fichas
             $pdf->Ln(1);
 
             self::rotulo($pdf, 'Lo que se pide durante el año');
-            $w = [26, 52, 24, 46, 18];
+            $w = [22, 46, 24, 52, 22];
             $pdf->SetFont('Helvetica', 'B', 8.5);
             $pdf->SetFillColor(232, 240, 233);
             foreach (['Trimestre', 'Meses', 'Meta', 'Se requiere', 'Fecha límite'] as $k => $h) {
