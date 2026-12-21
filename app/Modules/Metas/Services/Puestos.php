@@ -155,6 +155,43 @@ final class Puestos
     /** ¿Hay algo que mostrarle a la sesión? (condición del menú). */
     public static function disponible(): bool
     {
-        return self::mios() !== [] || self::esAdmin();
+        return self::mios() !== [] || self::esAdmin() || Comisiones::mias() !== [];
+    }
+
+    /**
+     * Puesto que valida las evidencias de una tarea sin comisión: la Subdirección Académica si es de una coordinación de
+     * docencia o de Estudios Avanzados (Posgrado); Planeación si es de cualquier otra área (y la Dirección, las de Planeación).
+     */
+    public static function validador(string $p): string
+    {
+        if (in_array($p, array_merge(self::DOCENCIA, ['CEA']), true)) {
+            return 'SA';
+        }
+        return $p === 'PLA' ? 'DIR' : 'PLA';
+    }
+
+    /**
+     * ¿La sesión acepta o regresa esta entrega? Con comisión aprobada, quien ocupa el puesto (la coordinación); sin ella,
+     * el validador del puesto. La administración, siempre.
+     */
+    public static function revisaEntrega(array $e): bool
+    {
+        if (self::esAdmin()) {
+            return true;
+        }
+        $quien = Comisiones::aprobada($e) ? $e['puesto'] : self::validador($e['puesto']);
+        return in_array($quien, self::mios(), true);
+    }
+
+    /** Titular de quien valida la entrega (para avisarle que hay evidencia por revisar). */
+    public static function quienRevisa(array $e): ?array
+    {
+        return self::titular(Comisiones::aprobada($e) ? $e['puesto'] : self::validador($e['puesto'])) ?? self::supervisor($e['puesto']);
+    }
+
+    /** ¿Ve todas las comisiones? (Subdirección Académica, quienes ven todo y administración). */
+    public static function veComisiones(): bool
+    {
+        return self::veTodo() || in_array('SA', self::mios(), true);
     }
 }

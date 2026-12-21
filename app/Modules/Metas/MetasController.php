@@ -9,6 +9,7 @@ use App\Core\View;
 use App\Core\BuscadorPersonas;
 use App\Modules\Metas\Services\Avisos;
 use App\Modules\Metas\Services\Comisiones;
+use App\Modules\Metas\Services\Fichas;
 use App\Modules\Metas\Services\Metas;
 use App\Modules\Metas\Services\Puestos;
 
@@ -27,15 +28,29 @@ final class MetasController extends Controller
     {
         Avisos::revisar();
         $mios = Puestos::mios();
-        if (!$mios) {
-            return [];
-        }
         $r = [];
         $hoy = date('Y-m-d');
+        foreach (Comisiones::mias() as $c) {
+            if ($c['mi_estado'] === 'invitado' && $c['estado'] === 'abierta') {
+                $r[] = ['tipo' => 'Invitación a una comisión', 'texto' => $c['metas'] . ' (' . $c['anio'] . '): ' . mb_strimwidth((string) $c['actividad'], 0, 90, '…'),
+                    'enlace' => 'metas/proponer/' . (int) $c['entrega_id'], 'fecha' => date('Y-m-d H:i:s')];
+            } elseif ($c['mi_estado'] === 'aceptado' && $c['estado'] === 'aprobada' && ($e = Metas::entrega((int) $c['entrega_id']))) {
+                foreach (Metas::delAnio($e) as $p) {
+                    if (in_array($p['estado'], ['pendiente', 'observaciones'], true) && ((int) $p['trimestre'] === Metas::trimestre() || $p['fecha_limite'] < $hoy) && (int) $p['anio'] === (int) date('Y')) {
+                        $r[] = ['tipo' => 'Tu comisión del Plan de Desarrollo', 'texto' => $p['meta_id'] . ' (' . $p['anio'] . '-T' . $p['trimestre'] . '): ' . mb_strimwidth((string) $c['actividad'], 0, 90, '…'),
+                            'enlace' => 'metas/entrega/' . (int) $p['id'], 'fecha' => $p['fecha_limite'] . ' 00:00:00'];
+                        break;
+                    }
+                }
+            }
+        }
+        if (!$mios) {
+            return $r;
+        }
         $vistas = [];
         foreach (Metas::entregas($mios, ['tipo' => 'anio', 'valor' => date('Y')]) as $e) {
-            if (isset($vistas[Metas::claveTarea($e)])) {
-                continue;   // misma tarea para varias metas
+            if (isset($vistas[Metas::claveTarea($e)]) || Comisiones::aprobada($e)) {
+                continue;   // misma tarea para varias metas, o la atiende una comisión
             }
             $vistas[Metas::claveTarea($e)] = true;
             $enCurso = (int) $e['trimestre'] === Metas::trimestre();
@@ -85,32 +100,136 @@ final class MetasController extends Controller
             'e' => $e,
             'anio' => Metas::delAnio($e),
             'comision' => $c,
+            'propuestos' => Comisiones::propuestos($e),
             'solicitudes' => $sol,
-            'puedeComision' => self::formaComision($e),
+            'administra' => self::administra($e),
+            'apruebaSA' => self::apruebaSA(),
+            'envioDesde' => Comisiones::envioDesde($e),
         ]);
     }
 
-    private static function formaComision(array $e): bool
+    /** Quien ocupa el puesto (o la administración) forma la comisión y la envía a los Consejos. */
+    private static function administra(array $e): bool
     {
-        return in_array($e['puesto'], Puestos::mios(), true) || Puestos::esAdmin() || Puestos::configura() || Puestos::revisa($e['puesto']);
+        return in_array($e['puesto'], Puestos::mios(), true) || Puestos::esAdmin();
+    }
+
+    /** El Subdirector Académico (Secretario de los HH. Consejos) aprueba las comisiones y emite las constancias. */
+    private static function apruebaSA(): bool
+    {
+        return in_array('SA', Puestos::mios(), true) || Puestos::esAdmin();
     }
 
     public function comision(string $id): void
     {
         $e = $this->entregaVisible($id);
-        if (!self::formaComision($e)) {
-            $this->noEncontrado();
-        }
-        $ids = array_map('intval', (array) ($_POST['integrantes'] ?? []));
+        $accion = (string) ($_POST['accion'] ?? '');
+        $volver = 'metas/tarea/' . (int) $e['id'] . '#comision';
         try {
-            $msg = Comisiones::guardar($e, $ids);
+            if (in_array($accion, ['aprobar', 'constancia'], true)) {
+                if (!self::apruebaSA()) {
+                    $this->noEncontrado();
+                }
+                $msg = $accion === 'aprobar' ? Comisiones::aprobar($e) : Comisiones::emitirConstancia($e);
+            } else {
+                if (!self::administra($e)) {
+                    $this->noEncontrado();
+                }
+                $msg = match ($accion) {
+                    'invitar' => 'Invitación enviada a ' . Comisiones::invitar($e, array_map('intval', (array) ($_POST['integrantes'] ?? []))) . ' persona(s).',
+                    'quitar' => (function () use ($e): string { Comisiones::quitar($e, (int) ($_POST['usuario'] ?? 0)); return 'Se quitó de la comisión.'; })(),
+                    'enviar' => Comisiones::enviar($e),
+                    default => throw new \InvalidArgumentException('Acción no válida.'),
+                };
+            }
         } catch (\InvalidArgumentException $ex) {
             flash('error', $ex->getMessage());
-            redirigir('metas/tarea/' . (int) $e['id']);
+            redirigir($volver);
         }
-        Audit::record('metas::comision', 'correcto', $e['puesto'] . ' ' . $e['anio'] . ' ' . $e['meta_id'] . ': ' . count($ids) . ' integrante(s)');
+        Audit::record('metas::comision', 'correcto', $accion . ' · ' . $e['puesto'] . ' ' . $e['anio'] . ' ' . $e['meta_id']);
         flash('exito', $msg);
-        redirigir('metas/tarea/' . (int) $e['id']);
+        redirigir($volver);
+    }
+
+    /** Catálogo de comisiones: un PDF por área y, para quien las ve todas, las comisiones formadas. */
+    public function catalogo(): void
+    {
+        $this->vista('catalogo', [
+            'titulo' => 'Catálogo de comisiones ' . Fichas::ANIO,
+            'areas' => Fichas::areas(),
+            'comisiones' => Puestos::veComisiones() ? Comisiones::todas() : [],
+            'mias' => Comisiones::mias(),
+        ]);
+    }
+
+    public function catalogoPdf(string $puesto): never
+    {
+        if (!isset(Puestos::PUESTOS[$puesto]) || !Fichas::catalogo($puesto)) {
+            $this->noEncontrado();
+        }
+        $pdf = Fichas::pdf($puesto);
+        $nombre = 'Catalogo_comisiones_' . Fichas::ANIO . '_' . $puesto . '.pdf';
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: inline; filename="' . $nombre . '"');
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Length: ' . strlen($pdf));
+        echo $pdf;
+        exit;
+    }
+
+    /** Página del QR de la ficha: cualquier persona con cuenta se propone; la invitada acepta o rechaza. */
+    public function proponer(string $id): void
+    {
+        $e = Metas::entrega((int) $id);
+        if (!$e) {
+            $this->noEncontrado();
+        }
+        $c = Comisiones::de($e);
+        $uid = (int) \App\Core\Auth::id();
+        $mi = null;
+        foreach ($c['miembros'] ?? [] as $m) {
+            if ((int) $m['id'] === $uid) {
+                $mi = $m['estado'];
+            }
+        }
+        $this->vista('proponer', [
+            'titulo' => 'Comisión del Plan de Desarrollo',
+            'e' => $e,
+            'anio' => Metas::delAnio($e),
+            'comision' => $c,
+            'disponible' => Comisiones::disponible($c),
+            'propuesto' => Comisiones::sePropuso($e, $uid),
+            'mi' => $mi,
+            'administra' => self::administra($e),
+        ]);
+    }
+
+    public function proponerAccion(string $id): void
+    {
+        $e = Metas::entrega((int) $id);
+        if (!$e) {
+            $this->noEncontrado();
+        }
+        $uid = (int) \App\Core\Auth::id();
+        $accion = (string) ($_POST['accion'] ?? '');
+        try {
+            match ($accion) {
+                'proponer' => Comisiones::proponer($e, $uid),
+                'retirar' => Comisiones::proponer($e, $uid, true),
+                'aceptar' => Comisiones::responder($e, $uid, true),
+                'rechazar' => Comisiones::responder($e, $uid, false),
+                default => throw new \InvalidArgumentException('Acción no válida.'),
+            };
+        } catch (\InvalidArgumentException $ex) {
+            flash('error', $ex->getMessage());
+            redirigir('metas/proponer/' . (int) $e['id']);
+        }
+        Audit::record('metas::comision', 'correcto', $accion . ' · ' . $e['puesto'] . ' ' . $e['anio'] . ' ' . $e['meta_id']);
+        unset($_SESSION['_pendientes']);
+        flash('exito', ['proponer' => 'Listo, te propusiste. La coordinación verá tu propuesta y, si te elige, te llegará la invitación.',
+            'retirar' => 'Retiraste tu propuesta.', 'aceptar' => 'Aceptaste la invitación. Ya formas parte de la comisión.',
+            'rechazar' => 'Rechazaste la invitación.'][$accion]);
+        redirigir('metas/proponer/' . (int) $e['id']);
     }
 
     /** Buscador de profesores para la comisión (SelectorPersonas). */
@@ -174,8 +293,9 @@ final class MetasController extends Controller
             'visibles' => $visibles,
             'filtro' => $filtro,
             'tableros' => $tableros,
-            'porRevisar' => self::unaPorTarea(array_filter(Metas::entregas(array_values(array_filter($filtro !== '' ? [$filtro] : $visibles, [Puestos::class, 'revisa'])), ['tipo' => 'todo', 'valor' => '']),
-                static fn(array $e): bool => $e['estado'] === 'enviada')),
+            'porRevisar' => self::unaPorTarea(array_filter(Metas::entregas($filtro !== '' ? [$filtro] : array_keys(Puestos::PUESTOS), ['tipo' => 'todo', 'valor' => '']),
+                static fn(array $e): bool => $e['estado'] === 'enviada' && Puestos::revisaEntrega($e))),
+            'misComisiones' => Comisiones::mias(),
             'configura' => Puestos::configura(),
         ]);
     }
@@ -183,10 +303,19 @@ final class MetasController extends Controller
     private function entregaVisible(string $id): array
     {
         $e = Metas::entrega((int) $id);
-        if (!$e || !in_array($e['puesto'], Puestos::visibles(), true)) {
+        if (!$e || !(in_array($e['puesto'], Puestos::visibles(), true) || Puestos::veComisiones() || Comisiones::esIntegrante($e) || Puestos::revisaEntrega($e))) {
             $this->noEncontrado();
         }
         return $e;
+    }
+
+    /** Sube la evidencia: con comisión aprobada, sus integrantes; sin ella, quien ocupa el puesto. */
+    private static function sube(array $e): bool
+    {
+        if (Puestos::esAdmin()) {
+            return true;
+        }
+        return Comisiones::aprobada($e) ? Comisiones::esIntegrante($e) : in_array($e['puesto'], Puestos::mios(), true);
     }
 
     public function entrega(string $id): void
@@ -199,8 +328,10 @@ final class MetasController extends Controller
             'hermanas' => Metas::hermanas($e),
             'programacion' => Metas::programacionDe((int) $e['asignacion_id']),
             'bitacora' => Metas::bitacora(null, (int) $e['id']),
-            'puedeEnviar' => in_array($e['puesto'], Puestos::mios(), true) || Puestos::esAdmin(),
-            'puedeRevisar' => Puestos::revisa($e['puesto']),
+            'puedeEnviar' => self::sube($e),
+            'puedeRevisar' => Puestos::revisaEntrega($e),
+            'comision' => Comisiones::de($e),
+            'revisa' => Comisiones::aprobada($e) ? Puestos::nombre($e['puesto']) : Puestos::nombre(Puestos::validador($e['puesto'])),
             'configura' => Puestos::configura(),
         ]);
     }
@@ -208,7 +339,7 @@ final class MetasController extends Controller
     public function enviar(string $id): void
     {
         $e = $this->entregaVisible($id);
-        if (!in_array($e['puesto'], Puestos::mios(), true) && !Puestos::esAdmin()) {
+        if (!self::sube($e)) {
             $this->noEncontrado();
         }
         try {
@@ -218,21 +349,21 @@ final class MetasController extends Controller
             redirigir('metas/entrega/' . (int) $e['id']);
         }
         Audit::record('metas::enviar', 'correcto', $e['meta_id'] . ' ' . $e['anio'] . '-T' . $e['trimestre'] . ' (' . $e['puesto'] . ')');
-        $t = Puestos::supervisor($e['puesto']);
+        $t = Puestos::quienRevisa($e);
         if ($t && !empty($t['email'])) {
             \App\Modules\Notificaciones\Notificaciones::crear($t['email'], 'Evidencia por revisar: meta ' . $e['meta_id'],
-                Puestos::nombre($e['puesto']) . ' envió la evidencia de ' . $e['anio'] . '-T' . $e['trimestre'] . '. Revísala y acéptala o regrésala con observaciones.',
+                (Comisiones::aprobada($e) ? 'La comisión de ' : '') . Puestos::nombre($e['puesto']) . ' envió la evidencia de ' . $e['anio'] . '-T' . $e['trimestre'] . '. Revísala y acéptala o regrésala con observaciones.',
                 'metas/entrega/' . (int) $e['id'], 'metas');
         }
         unset($_SESSION['_pendientes']);
-        flash('exito', 'Evidencia enviada. Quien supervisa tu área la revisará.');
+        flash('exito', 'Evidencia enviada. ' . (Comisiones::aprobada($e) ? 'La coordinación la revisará.' : 'La ' . Puestos::nombre(Puestos::validador($e['puesto'])) . ' la revisará.'));
         redirigir('metas/entrega/' . (int) $e['id']);
     }
 
     public function revisar(string $id): void
     {
         $e = $this->entregaVisible($id);
-        if (!Puestos::revisa($e['puesto'])) {
+        if (!Puestos::revisaEntrega($e)) {
             $this->noEncontrado();
         }
         $acepta = ($_POST['decision'] ?? '') === 'aceptar';
@@ -246,8 +377,14 @@ final class MetasController extends Controller
             Comisiones::revisarCumplimiento($e);
         }
         Audit::record('metas::revisar', 'correcto', $e['meta_id'] . ' ' . $e['anio'] . '-T' . $e['trimestre'] . ': ' . ($acepta ? 'aceptada' : 'con observaciones'));
-        $t = Puestos::titular($e['puesto']);
-        if ($t && !empty($t['email'])) {
+        $avisar = [Puestos::titular($e['puesto'])];
+        if (Comisiones::aprobada($e)) {
+            $avisar = array_merge($avisar, Comisiones::de($e)['aceptados']);
+        }
+        foreach (array_filter($avisar) as $t) {
+            if (empty($t['email']) || (int) $t['id'] === (int) \App\Core\Auth::id()) {
+                continue;
+            }
             \App\Modules\Notificaciones\Notificaciones::crear($t['email'],
                 ($acepta ? 'Evidencia aceptada: meta ' : 'Evidencia con observaciones: meta ') . $e['meta_id'],
                 $acepta ? 'Se aceptó la evidencia de ' . $e['anio'] . '-T' . $e['trimestre'] . '.'

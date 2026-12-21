@@ -71,7 +71,7 @@ final class Avisos
                 $clave = 'inicio|' . $puesto . '|' . $anio . 'T' . $tri;
                 if (self::una($clave, $t['email'])) {
                     $enviados[] = self::enviar($t['email'], 'Metas del Plan de Desarrollo: inicia el ' . $tri . '.º trimestre de ' . $anio,
-                        'Al ' . Puestos::nombre($puesto) . " le toca ejecutar y registrar en los dos primeros meses del trimestre, con su .zip de evidencias:\n\n"
+                        'Al ' . Puestos::nombre($puesto) . ' le toca ejecutar y registrar ' . ($anio === 2027 && $tri === 1 ? 'a más tardar el 19 de marzo' : 'en los dos primeros meses del trimestre') . ", con su .zip de evidencias:\n\n"
                         . self::lista($grupos['inicio']));
                 }
             }
@@ -79,7 +79,7 @@ final class Avisos
                 // Al cerrar el 2.º mes (primer aviso de cada entrega) y después una vez por semana.
                 $clave = 'atraso|' . $puesto . '|' . $semana;
                 if (self::una($clave, $t['email'])) {
-                    $texto = 'El ' . Puestos::nombre($puesto) . " tiene entregas cuya fecha límite ya pasó sin evidencia aceptada. La regla es ejecutar y registrar en los dos primeros meses del trimestre:\n\n"
+                    $texto = 'El ' . Puestos::nombre($puesto) . " tiene entregas cuya fecha límite ya pasó sin evidencia aceptada. La regla es ejecutar y registrar en los dos primeros meses del trimestre (en el 1.er trimestre de 2027, a más tardar el 19 de marzo):\n\n"
                         . self::lista($grupos['atraso']);
                     $enviados[] = self::enviar($t['email'], 'Metas del Plan de Desarrollo: entregas atrasadas', $texto);
                     // Copia al superior si alguna lleva dos semanas o más de atraso.

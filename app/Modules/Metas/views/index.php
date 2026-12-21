@@ -47,8 +47,10 @@ $q = static fn(array $extra): string => url('metas') . '?' . http_build_query(ar
 </style>
 
 <section class="tarjeta">
-  <p class="texto-suave" style="margin-top:0">Cada tarea se hace y se registra en los <strong>dos primeros meses del trimestre</strong>, subiendo
-    sus evidencias en un .zip; quien supervisa tu área la acepta o te la regresa con observaciones.
+  <p class="texto-suave" style="margin-top:0">Cada tarea se hace y se registra en los <strong>dos primeros meses del trimestre</strong>
+    (en el 1.er trimestre de 2027, <strong>a más tardar el 19 de marzo</strong>), subiendo sus evidencias en un .zip. Si la atiende una comisión,
+    ella las sube y la coordinación las acepta o las regresa con observaciones; si no, las sube la coordinación y las valida la Subdirección Académica
+    (coordinaciones de docencia y Posgrado) o Planeación (las demás áreas).
     «PD02-04» = Plan de Desarrollo, proyecto 2, meta 4.
     <?php if ($mios): ?>Tu puesto: <strong><?= e(implode(' · ', array_map([Puestos::class, 'nombre'], $mios))) ?></strong>.<?php endif; ?></p>
   <form method="get" action="<?= e(url('metas')) ?>" class="mt-filtros">
@@ -66,6 +68,20 @@ $q = static fn(array $extra): string => url('metas') . '?' . http_build_query(ar
     <?php endif; ?>
     <noscript><button class="btn">Ver</button></noscript>
   </form>
+</section>
+
+<section class="tarjeta" style="margin-top:16px">
+  <h2 style="margin-top:0">Comisiones <?= \App\Modules\Metas\Services\Fichas::ANIO ?></h2>
+  <p style="margin:0">Hasta tres profesores pueden atender una tarea durante el año.
+    <a href="<?= e(url('metas/catalogo')) ?>"><strong>Catálogo de comisiones por área (PDF con QR para proponerse)</strong></a></p>
+  <?php if ($misComisiones): ?>
+    <h3>Mis comisiones</h3>
+    <?php foreach ($misComisiones as $c): ?>
+      <div class="mt-fila"><div><a href="<?= e(url($c['mi_estado'] === 'invitado' ? 'metas/proponer/' . (int) $c['entrega_id'] : 'metas/tarea/' . (int) $c['entrega_id'])) ?>"><strong><?= e((string) $c['metas']) ?></strong></a>
+        (<?= (int) $c['anio'] ?>) <?= e(mb_strimwidth((string) $c['actividad'], 0, 140, '…')) ?></div>
+        <span class="mt-estado" style="background:#eef4ee"><?= e($c['mi_estado'] === 'invitado' ? 'Invitación por responder' : (\App\Modules\Metas\Services\Comisiones::ESTADOS[$c['estado']] ?? $c['estado'])) ?></span></div>
+    <?php endforeach; ?>
+  <?php endif; ?>
 </section>
 
 <?php if ($porRevisar): ?>

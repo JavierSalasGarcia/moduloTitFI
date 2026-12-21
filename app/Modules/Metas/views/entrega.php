@@ -44,6 +44,10 @@ $atraso = $e['fecha_limite'] < date('Y-m-d') && in_array($e['estado'], ['pendien
     <strong<?= $atraso ? ' style="color:#a33"' : '' ?>><?= e(date('d/m/Y', strtotime($e['fecha_limite']))) ?></strong><?= $atraso ? ' (atrasada)' : '' ?> ·
     Estado: <span style="padding:2px 8px;border-radius:10px;background:<?= $colores[$e['estado']] ?>"><?= e(Metas::ESTADOS[$e['estado']]) ?></span></p>
 
+  <p class="texto-suave" style="margin-top:0"><small><?php if (in_array($comision['estado'] ?? '', ['aprobada', 'cumplida', 'constancia'], true)): ?>
+    La atiende la comisión (<?= e(implode(', ', array_column($comision['aceptados'], 'nombre'))) ?>): ella sube la evidencia y la revisa la <?= e($revisa) ?>.
+  <?php else: ?>Sube la evidencia la <?= e(Puestos::nombre($e['puesto'])) ?> y la valida la <?= e($revisa) ?>.<?php endif; ?></small></p>
+
   <?php if ($e['evidencia_archivo']): ?>
     <p>Evidencia: <a href="<?= e(url('metas/entrega/' . (int) $e['id'] . '/evidencia')) ?>"><?= e((string) $e['evidencia_nombre']) ?></a>
       (<?= e((string) round(((int) $e['evidencia_tamano']) / 1048576, 1)) ?> MB<?= $e['enviada_en'] ? ', ' . e(date('d/m/Y H:i', strtotime($e['enviada_en']))) : '' ?>)

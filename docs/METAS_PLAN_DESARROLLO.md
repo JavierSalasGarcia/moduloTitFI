@@ -25,10 +25,11 @@ coordinador vigente de la carrera; si cambia la persona, el sucesor hereda todo.
 
 ## Quién ve y quién revisa
 
-- Cada puesto ve lo suyo; quien supervisa (campo `superior`) ve y **revisa** lo de sus puestos: la Subdirección Académica a
-  docencia, Tutoría, Evaluación Profesional, Inglés y Propedéuticas; el titular de Investigación y Estudios Avanzados a esas
-  dos coordinaciones; el de Difusión Cultural, Extensión y Vinculación a sus tres; la Subdirección Administrativa a TIC; la
-  Dirección a las subdirecciones y coordinaciones generales (y puede revisar cualquiera).
+- Cada puesto ve lo suyo y lo de los puestos que supervisa (campo `superior`).
+- **Quién valida las evidencias** (`Puestos::validador`, `Puestos::revisaEntrega`): si la tarea tiene comisión aprobada, la
+  sube la comisión y la acepta o regresa con observaciones quien ocupa el puesto (la coordinación). Sin comisión, la sube la
+  coordinación y la valida la **Subdirección Académica** si es una coordinación de docencia o Estudios Avanzados (Posgrado), y
+  **Planeación** si es cualquier otra área (las de Planeación, la Dirección). La administración puede revisar cualquiera.
 - **Tablero de la Subdirección Académica:** avance de las seis coordinaciones de docencia solo en metas cuya área del plan es
   la Subdirección Académica.
 - **Planeación, Dirección y Subdirección Administrativa** (y administración) ven todas las metas de todas las áreas.
@@ -37,6 +38,7 @@ coordinador vigente de la carrera; si cambia la persona, el sucesor hereda todo.
 ## Entregas y evidencias
 
 Regla: cada entrega se ejecuta y registra en los dos primeros meses del trimestre (fecha límite = último día del 2.º mes).
+Excepción: en el 1.er trimestre de 2027 la fecha límite es el **19 de marzo** (las comisiones empiezan a trabajar en febrero).
 Se sube un solo `.zip` de hasta 50 MB (se valida la firma ZIP) a `storage/metas/<id>/`, fuera de `public/`; se descarga solo
 con la misma autorización. Estados: pendiente → enviada → aceptada, o con observaciones (se reenvía). Enviar avisa al
 superior; revisar avisa al puesto. Todo queda en `pdm_bitacora` y en auditoría.
@@ -65,11 +67,31 @@ entregas enviadas o revisadas. Los cambios posteriores se hacen en `/metas/progr
   (PD02-03 y PD02-04; PD09-03 y PD09-05), es una sola tarea: la evidencia se sube y se revisa una vez para todas
   (`Metas::claveTarea`, `Metas::hermanas`). Lleva una barra de los trimestres del año en que se repite.
 - Tableros con barras de planeado contra completado (completadas, por revisar, con observaciones, por hacer).
-- `/metas/tarea/{id}`: lo que implica la tarea en el año (trimestre por trimestre) y su **comisión** de hasta tres
-  profesores (`pdm_comisiones`, `pdm_comision_miembros`; SelectorPersonas con `/metas/personas`). La forma quien ocupa el
-  puesto, quien lo supervisa, quien configura la programación o administración. Sus nombres salen en todas las tarjetas del año.
-- Al formarla, `Metas\Services\Comisiones` envía a la **cartera de los HH. Consejos** la solicitud de asignación (plantilla
-  `metas_comision`, profesores mencionados por id); mientras siga en la cartera se actualiza al cambiar integrantes. Cuando
-  todas las entregas del año de la tarea quedan aceptadas, envía la de **constancia de cumplimiento** (`metas_cumplimiento`).
-  El dictamen y la constancia los emiten los Consejos con su flujo (`docs/CONSEJOS.md`) y los profesores los ven en
-  «Menciones en Consejo».
+- `/metas/tarea/{id}`: lo que implica la tarea en el año (trimestre por trimestre) y el panel de su **comisión**.
+
+## Comisiones (migraciones 122 y 123)
+
+Una comisión de hasta tres profesores atiende una tarea durante un año (`pdm_comisiones`, `pdm_comision_miembros`,
+`pdm_propuestas`; `Metas\Services\Comisiones`). El módulo `/comisiones` es otro y sigue para los demás casos.
+
+1. **Catálogo** (`/metas/catalogo`, `Metas\Services\Fichas`): un PDF por área en hoja membretada, una página por tarea de 2027
+   con qué se hace, evidencia, vigencia, lo que se pide cada trimestre, metas y un QR en la esquina inferior derecha a
+   `/metas/proponer/{id}`. Los catálogos de cada carrera y el de Posgrado (Estudios Avanzados) incluyen las tareas de otras
+   áreas en las metas que comparten (Educación Continua, Inglés, Investigación…). Quien ocupa el puesto decide cuáles saca a
+   comisión.
+2. **Propuesta:** con cuenta de Traza FI (obligatoria), cualquiera se propone desde el QR; a la coordinación le llega aviso.
+   Cuando la comisión ya está integrada (enviada a los Consejos o con tres aceptados), la página dice que ya no está disponible.
+3. **Invitación:** quien ocupa el puesto invita a propuestos o a quien no se propuso (SelectorPersonas, `/metas/personas`);
+   cada invitado acepta o rechaza en la misma página del QR y el panel lo refleja; si alguien rechaza, se invita a otro.
+4. **Consejos:** desde un mes antes del primer trimestre de la tarea (`Comisiones::envioDesde`), la coordinación firma y
+   envía la solicitud (una por comisión, plantilla `metas_comision`) a la cartera de los HH. Consejos; las del 1.er trimestre
+   de 2027 van a la sesión extraordinaria de enero o principios de febrero. Desde ahí no cambian sus integrantes y se avisa
+   (bandeja y correo, con el enlace a los catálogos) a quienes se propusieron y no quedaron.
+5. **Aprobación:** con el aval de los Consejos, el Subdirector Académico la aprueba en el panel; queda bloqueada hasta
+   concluir y se genera el **oficio de comisión** (un oficio con los tres nombres) que va a «Por firmar»: firma el Subdirector
+   Académico como Secretario y luego el Director como Presidente de los H.H. Consejos Académico y de Gobierno.
+6. **Cumplimiento:** la comisión sube las evidencias y la coordinación las acepta o regresa. Al aceptarse todas las del año
+   va sola a la cartera la solicitud de **constancia** (`metas_cumplimiento`); con la validación de los Consejos, el Subdirector
+   Académico la emite y va a firma con las mismas dos firmas.
+
+La Subdirección Académica (y quienes ven todo) ve todas las comisiones en el catálogo.

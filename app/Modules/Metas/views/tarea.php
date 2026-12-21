@@ -1,5 +1,6 @@
 <?php
 use App\Core\Auth;
+use App\Modules\Metas\Services\Comisiones;
 use App\Modules\Metas\Services\Metas;
 use App\Modules\Metas\Services\Puestos;
 
@@ -57,28 +58,75 @@ $estadoSol = ['visto_bueno' => 'en la cartera de los Consejos', 'incorporada' =>
 </section>
 
 <section class="tarjeta" id="comision" style="margin-top:16px">
-  <h2>Comisión de <?= (int) $e['anio'] ?></h2>
-  <p class="texto-suave" style="margin-top:0">Hasta tres profesores atienden esta tarea durante todo el año; sus nombres aparecen en cada trimestre.
-    Al guardarla, la asignación de la comisión va a la cartera de los HH. Consejos Académico y de Gobierno, y cuando se acepten todas las entregas del año
-    se les pide la constancia de cumplimiento.</p>
+  <?php
+  $est = $comision['estado'] ?? 'abierta';
+  $etq = ['invitado' => ['Invitación enviada', '#e6eefb'], 'aceptado' => ['Aceptó', '#e5f3e8'], 'rechazado' => ['Rechazó', '#fbe7e5']];
+  $activos = $comision ? count(array_filter($comision['miembros'], static fn($m) => $m['estado'] !== 'rechazado')) : 0;
+  $ids = array_map('intval', array_column($comision['miembros'] ?? [], 'id'));
+  ?>
+  <h2>Comisión de <?= (int) $e['anio'] ?> <small class="texto-suave">· <?= e(Comisiones::ESTADOS[$est]) ?></small></h2>
+  <p class="texto-suave" style="margin-top:0">Hasta tres profesores atienden esta tarea durante el año. Los profesores se proponen con el QR de la ficha
+    (<a href="<?= e(url('metas/proponer/' . (int) $e['id'])) ?>">página de la ficha</a>); la coordinación elige e invita, ellos confirman y la solicitud entra
+    a los HH. Consejos un mes antes del inicio (a partir del <?= e(date('d/m/Y', strtotime($envioDesde))) ?>). Con la comisión aprobada, ella sube las evidencias y la
+    coordinación las acepta o regresa; al aceptarse todas, va a los Consejos la constancia de cumplimiento.</p>
+
   <?php if ($comision && $comision['miembros']): ?>
-    <p>Integrantes: <strong><?= e(implode(', ', array_column($comision['miembros'], 'nombre'))) ?></strong></p>
+    <h3>Integrantes</h3>
+    <?php foreach ($comision['miembros'] as $m): ?>
+      <div class="ta-fila" style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #eef1ee">
+        <span><?= e((string) $m['nombre']) ?> <span style="padding:1px 8px;border-radius:8px;font-size:12px;background:<?= $etq[$m['estado']][1] ?>"><?= e($etq[$m['estado']][0]) ?></span></span>
+        <?php if ($administra && $est === 'abierta'): ?>
+          <form method="post" action="<?= e(url('metas/tarea/' . (int) $e['id'] . '/comision')) ?>">
+            <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="accion" value="quitar"><input type="hidden" name="usuario" value="<?= (int) $m['id'] ?>">
+            <button class="btn" style="padding:2px 10px">Quitar</button></form>
+        <?php endif; ?>
+      </div>
+    <?php endforeach; ?>
   <?php endif; ?>
-  <?php foreach (['asignacion' => 'Asignación de la comisión', 'cumplimiento' => 'Constancia de cumplimiento'] as $k => $txt): if (!empty($solicitudes[$k])): ?>
-    <p><?= e($txt) ?>: solicitud <?= e((string) $solicitudes[$k]['folio']) ?>, <?= e($estadoSol[$solicitudes[$k]['estado']] ?? $solicitudes[$k]['estado']) ?>.</p>
-  <?php endif; endforeach; ?>
-  <?php if ($puedeComision): ?>
-    <form method="post" action="<?= e(url('metas/tarea/' . (int) $e['id'] . '/comision')) ?>" style="display:grid;gap:10px;max-width:560px">
-      <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
-      <?php
-      $campo = 'integrantes[]'; $url = url('metas/personas'); $seleccion = $comision['miembros'] ?? []; $id = 'integrantes'; $max = 3; $libre = false; $valor = 'id';
-      $placeholder = 'Escribe el nombre o correo del profesor…'; $etiqueta = 'Integrantes (hasta 3)';
-      include dirname(__DIR__, 3) . '/Views/selector_personas.php';
-      ?>
-      <div><button class="btn btn-primario"><?= $comision ? 'Guardar cambios' : 'Formar la comisión' ?></button></div>
-      <?php if ($comision): ?><p class="texto-suave" style="margin:0"><small>Para quitar la comisión, quita a sus integrantes y guarda.</small></p><?php endif; ?>
-    </form>
+
+  <?php if ($administra && $est === 'abierta'): ?>
+    <h3>Se propusieron (<?= count($propuestos) ?>)</h3>
+    <?php if (!$propuestos): ?><div class="ux-empty">Nadie se ha propuesto todavía.</div><?php endif; ?>
+    <?php foreach ($propuestos as $p): ?>
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #eef1ee">
+        <span><?= e((string) $p['nombre']) ?> <small class="texto-suave"><?= e(date('d/m/Y', strtotime((string) $p['creado_en']))) ?></small></span>
+        <?php if (!in_array((int) $p['id'], $ids, true) && $activos < Comisiones::MAX): ?>
+          <form method="post" action="<?= e(url('metas/tarea/' . (int) $e['id'] . '/comision')) ?>">
+            <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="accion" value="invitar"><input type="hidden" name="integrantes[]" value="<?= (int) $p['id'] ?>">
+            <button class="btn btn-primario" style="padding:2px 10px">Invitar</button></form>
+        <?php endif; ?>
+      </div>
+    <?php endforeach; ?>
+    <?php if ($activos < Comisiones::MAX): ?>
+      <form method="post" action="<?= e(url('metas/tarea/' . (int) $e['id'] . '/comision')) ?>" style="display:grid;gap:10px;max-width:560px;margin-top:12px">
+        <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="accion" value="invitar">
+        <?php
+        $campo = 'integrantes[]'; $url = url('metas/personas'); $seleccion = []; $id = 'integrantes'; $max = Comisiones::MAX - $activos; $libre = false; $valor = 'id';
+        $placeholder = 'Escribe el nombre o correo del profesor…'; $etiqueta = 'Invitar a alguien que no se propuso';
+        include dirname(__DIR__, 3) . '/Views/selector_personas.php';
+        ?>
+        <div><button class="btn">Enviar invitación</button></div>
+      </form>
+    <?php endif; ?>
+    <?php if ($comision && $comision['aceptados']): ?>
+      <form method="post" action="<?= e(url('metas/tarea/' . (int) $e['id'] . '/comision')) ?>" style="margin-top:14px">
+        <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="accion" value="enviar">
+        <button class="btn btn-primario"<?= date('Y-m-d') < $envioDesde ? ' disabled' : '' ?>>Firmar y enviar la solicitud a los HH. Consejos</button>
+        <p class="texto-suave" style="margin:4px 0 0"><small>Ya no cambian sus integrantes. Se avisa a quienes se propusieron y no quedaron, con el enlace a los catálogos.</small></p>
+      </form>
+    <?php endif; ?>
   <?php elseif (!$comision): ?>
     <div class="ux-empty">Aún no hay comisión.</div>
+  <?php endif; ?>
+
+  <?php foreach (['asignacion' => 'Solicitud de la comisión', 'cumplimiento' => 'Constancia de cumplimiento'] as $k => $txt): if (!empty($solicitudes[$k])): ?>
+    <p><?= e($txt) ?>: solicitud <?= e((string) $solicitudes[$k]['folio']) ?>, <?= e($estadoSol[$solicitudes[$k]['estado']] ?? $solicitudes[$k]['estado']) ?>.</p>
+  <?php endif; endforeach; ?>
+  <?php if ($apruebaSA && in_array($est, ['enviada', 'cumplida'], true)): ?>
+    <form method="post" action="<?= e(url('metas/tarea/' . (int) $e['id'] . '/comision')) ?>" style="margin-top:10px">
+      <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="accion" value="<?= $est === 'enviada' ? 'aprobar' : 'constancia' ?>">
+      <button class="btn btn-primario"><?= $est === 'enviada' ? 'Aprobar la comisión (avalada por los HH. Consejos)' : 'Emitir la constancia (validada por los HH. Consejos)' ?></button>
+      <p class="texto-suave" style="margin:4px 0 0"><small>Genera el oficio con los nombres y lo manda a «Por firmar»: firma el Subdirector Académico como Secretario y después el Director como Presidente.</small></p>
+    </form>
   <?php endif; ?>
 </section>
