@@ -1,0 +1,31 @@
+# Coordinación de Docencia: ratificar o cambiar el sínodo del examen previo (igual en el jurado del definitivo).
+titulo: Ratificar el sínodo
+antes:
+  - preparar: [personal, "{alumno}", sinodo_previo]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Cuando el pasante elige la fecha de su examen y propone su sínodo, te llega otro pendiente. Ábrelo desde
+      «Notificaciones»: ves la fecha, la hora, el lugar y su trabajo escrito.
+    hacer:
+      - actor: [Claudia Ejemplo, Coordinación]
+      - menu: [Notificaciones]
+      - clic: "main a[href*='/titulacion/jurado/mia/']"
+      - cargar: ""
+      - resaltar: "main p:has-text('solicitó su')"
+  - decir: >-
+      Revisa a los propietarios y a los suplentes. El orden define quién es presidente, secretario y vocal. Para cambiar a
+      alguien, escribe el nombre o el correo de otro profesor y elígelo de la lista.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "form[action$='/firmar']"
+      - resaltar: "input[name='s[3][nombre]']"
+  - decir: >-
+      Presiona «Firmar asignación». Los oficios de los sinodales pasan a la firma de la Subdirección Académica y después le
+      llegan a cada uno. En el examen profesional ratificas el jurado de la misma manera.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "form[action$='/firmar'] button:has-text('Firmar asignación')"
+      - cargar: ""
+      - resaltar: ".flash"

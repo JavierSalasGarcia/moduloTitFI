@@ -1,0 +1,20 @@
+modulo_titulo: Titulación de licenciatura
+titulo: Atender protocolos y sínodos desde la Coordinación
+pregunta: ¿Cómo atender los protocolos y los sínodos de titulación de tu licenciatura?
+subtitulo: Turna el protocolo a sus revisores, envía el resultado y ratifica el sínodo.
+descripcion: >-
+  Para Coordinaciones de Docencia: enviar un protocolo a revisión en doble ciego, dar seguimiento a los revisores, enviar el
+  resultado al pasante y ratificar o cambiar el sínodo del examen previo y el jurado del examen profesional.
+cursos: [Coordinaciones, Titulación de licenciatura]
+participantes:
+  - {actor: [Claudia Ejemplo, Coordinación], genero: [Claudia Ejemplo, femenino]}
+# Claudia Ejemplo coordina Ingeniería Civil y encarga su Comité de Revisión de Protocolos; Lorena Ejemplo es la pasante.
+datos:
+  correo: claudia.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+  alumno: lorena.ejemplo@uaemex.mx
+  miembros: victor.ejemplo@uaemex.mx,irene.ejemplo@uaemex.mx,mauricio.ejemplo@uaemex.mx
+tramos:
+  - coordinacion/turnar_protocolo
+  - coordinacion/enviar_resultado
+  - coordinacion/ratificar_sinodo

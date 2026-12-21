@@ -1127,6 +1127,187 @@
      "texto": "El oficio pasa a firma de la Coordinación de Estudios Avanzados. Pedro recibe «Cotejo realizado» y, con el oficio firmado, ya puede proponer su sínodo."
     }
    ]
+  },
+  {
+   "numero": "14",
+   "guion": "profesor/primeros_pasos/01_activar_tu_cuenta_y_ver_tus_oficios",
+   "titulo": "¿Cómo activar tu cuenta de profesor y consultar tus oficios?",
+   "parrafos": [
+    {
+     "clave": "904a22300fe7891f",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo activar tu cuenta de profesor y consultar tus oficios?"
+    },
+    {
+     "clave": "bead1d5bd6de2387",
+     "tipo": "",
+     "texto": "Abre Traza FI en tu navegador y presiona «Crear mi cuenta»."
+    },
+    {
+     "clave": "766beeecbdc35d9a",
+     "tipo": "",
+     "texto": "Escribe tu nombre completo, como aparece en tus oficios. Si coincide con el directorio de profesores, aparece un recuadro: marca «Soy profesor(a) de la Facultad de Ingeniería» y ya no te pide número de cuenta."
+    },
+    {
+     "clave": "a83c26b16410416c",
+     "tipo": "",
+     "texto": "Elige tu género y escribe tu correo institucional de la UAEMéx, no uno de alumno. Crea una contraseña de al menos diez caracteres, distinta de la de tu correo, confírmala y presiona «Crear cuenta»."
+    },
+    {
+     "clave": "66688537f3e6a4df",
+     "tipo": "",
+     "texto": "Te llega un código a ese correo. Escríbelo antes de diez minutos y presiona «Verificar mi correo». Si no llega, revisa tu correo no deseado o presiona «Reenviar correo de verificación»."
+    },
+    {
+     "clave": "3f75d0069bd7e3f3",
+     "tipo": "",
+     "texto": "Completa tu perfil: si tienes SNII y PRODEP, los programas en los que impartes clases, tu plaza y tu número de empleado. Presiona «Guardar y continuar». Después puedes cambiar estos datos en «Mi perfil»."
+    },
+    {
+     "clave": "9cd4e9463f56a4a6",
+     "tipo": "",
+     "texto": "Para ver tus oficios, abre el menú, entra a «Avisos y agenda» y luego a «Oficios». Aquí aparecen los que están dirigidos a ti o a un grupo al que perteneces, con su fecha, número y asunto."
+    },
+    {
+     "clave": "95e8636a18712e4e",
+     "tipo": "",
+     "texto": "Con el buscador encuentras uno por su número o su asunto. Presiona el número de oficio para abrir el PDF firmado; ahí puedes imprimirlo o guardarlo."
+    }
+   ]
+  },
+  {
+   "numero": "15",
+   "guion": "coordinacion/reinscripcion/01_revisar_altas_y_bajas",
+   "titulo": "¿Cómo revisar las solicitudes de altas y bajas de tus alumnos?",
+   "parrafos": [
+    {
+     "clave": "e01e16037a2c4cca",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo revisar las solicitudes de altas y bajas de tus alumnos?"
+    },
+    {
+     "clave": "15cd7b64608a6426",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Trámites» y luego a «Revisar reinscripciones». Cada renglón es una solicitud, con sus altas, sus bajas y su estado. Con «Mostrar» puedes ver solo las que están en revisión."
+    },
+    {
+     "clave": "5afb2be03b967c62",
+     "tipo": "",
+     "texto": "Presiona «Revisar» en la solicitud de Bruno Ejemplo. Ves su plan, su comentario y, en cada unidad de aprendizaje, el grupo que pide y con qué materias está seriada."
+    },
+    {
+     "clave": "694309e847d7ec45",
+     "tipo": "",
+     "texto": "Marca «Procede» o «No procede» en cada una. Si casi todas tienen la misma respuesta, usa «Todos proceden» o «Ninguno procede» y cambia solo la diferente. En la nota le explicas al alumno el motivo."
+    },
+    {
+     "clave": "ff5e504a73382609",
+     "tipo": "",
+     "texto": "Si el alumno debe corregir algo, escribe las «Observaciones» y presiona «Devolver al alumno con observaciones». Solo puedes hacerlo una vez; cuando la reenvíe, te corresponde la decisión final."
+    },
+    {
+     "clave": "edc435ca98aed757",
+     "tipo": "",
+     "texto": "Para decidir de una vez, dibuja tu firma con el dedo, un lápiz o el ratón, y presiona «Registrar decisión final». Basta con que proceda un movimiento para que se pida tu firma."
+    },
+    {
+     "clave": "9d765fb332c26129",
+     "tipo": "",
+     "texto": "Traza FI genera el formato con tu firma y un código QR, y le avisa al alumno para que lo imprima y lo entregue a Control Escolar. Lo que no procede sale tachado."
+    },
+    {
+     "clave": "de93bbe5c0e4d77b",
+     "tipo": "",
+     "texto": "En una baja temporal, lees el motivo y respondes una sola pregunta para toda la solicitud: «¿Procede la baja temporal?». Aquí, la de Clara Ejemplo."
+    },
+    {
+     "clave": "6e669d88840b2c45",
+     "tipo": "",
+     "texto": "Si marcas «Procede», firmas igual que antes. Si marcas «No procede», no se pide firma: la solicitud queda como no autorizada y sin formato."
+    }
+   ]
+  },
+  {
+   "numero": "16",
+   "guion": "coordinacion/titulacion/01_protocolos_y_sinodos",
+   "titulo": "¿Cómo atender los protocolos y los sínodos de titulación de tu licenciatura?",
+   "parrafos": [
+    {
+     "clave": "3576cfac47688435",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo atender los protocolos y los sínodos de titulación de tu licenciatura?"
+    },
+    {
+     "clave": "8215e47c0b21ebdb",
+     "tipo": "Capítulo",
+     "texto": "Enviar un protocolo a revisión."
+    },
+    {
+     "clave": "d514d339aad99ad1",
+     "tipo": "",
+     "texto": "Cuando un pasante envía su protocolo firmado por su asesor, te llega un correo y un pendiente. Abre «Notificaciones» y entra al protocolo."
+    },
+    {
+     "clave": "e628db867e18d63c",
+     "tipo": "",
+     "texto": "Con «Ver protocolo» abres el PDF completo. La revisión es de doble ciego: los revisores reciben una copia sin el nombre del pasante ni el de su asesor."
+    },
+    {
+     "clave": "24988ca412be9959",
+     "tipo": "",
+     "texto": "Traza FI propone por sorteo a quienes llevan menos revisiones. Puedes aceptar la propuesta, cambiar las casillas o presionar «Sortear otra propuesta»."
+    },
+    {
+     "clave": "4859dc6d67fa0277",
+     "tipo": "",
+     "texto": "Presiona «Enviar a revisión». Cada revisor recibe su aviso con la fecha límite, y en la tabla sigues su avance. Si alguien se atrasa, usa «Enviar recordatorio»."
+    },
+    {
+     "clave": "0c85e15bc4c87161",
+     "tipo": "Capítulo",
+     "texto": "Enviar el resultado al pasante."
+    },
+    {
+     "clave": "00b762d773af8993",
+     "tipo": "",
+     "texto": "Cuando todos los revisores firman, te llega otro aviso. En la tabla ves qué propone cada uno y puedes abrir su revisión."
+    },
+    {
+     "clave": "8af6e63f664f9571",
+     "tipo": "",
+     "texto": "Al pasante le llegan las observaciones como «Revisor 1», «Revisor 2» y «Revisor 3», sin nombres. Con «Editar» las ajustas, y abajo puedes agregar las tuyas."
+    },
+    {
+     "clave": "938e74ad125c0ecd",
+     "tipo": "",
+     "texto": "Elige el resultado. Con «Debe atender las observaciones», el pasante sube una versión corregida y se revisa otra vez. Con «Se aprueba el protocolo», sigue el oficio de aprobación del tema."
+    },
+    {
+     "clave": "01102fad5805ffb0",
+     "tipo": "",
+     "texto": "Indica si requiere la revisión del coordinador, revisa las observaciones del oficio y presiona «Enviar». El pasante recibe el resultado, y el oficio pasa a las firmas que le corresponden."
+    },
+    {
+     "clave": "14f7f9225c765ca1",
+     "tipo": "Capítulo",
+     "texto": "Ratificar el sínodo."
+    },
+    {
+     "clave": "a798a12b392a0546",
+     "tipo": "",
+     "texto": "Cuando el pasante elige la fecha de su examen y propone su sínodo, te llega otro pendiente. Ábrelo desde «Notificaciones»: ves la fecha, la hora, el lugar y su trabajo escrito."
+    },
+    {
+     "clave": "253e875e03b708a2",
+     "tipo": "",
+     "texto": "Revisa a los propietarios y a los suplentes. El orden define quién es presidente, secretario y vocal. Para cambiar a alguien, escribe el nombre o el correo de otro profesor y elígelo de la lista."
+    },
+    {
+     "clave": "dfe2bce966087d16",
+     "tipo": "",
+     "texto": "Presiona «Firmar asignación». Los oficios de los sinodales pasan a la firma de la Subdirección Académica y después le llegan a cada uno. En el examen profesional ratificas el jurado de la misma manera."
+    }
+   ]
   }
  ]
 }

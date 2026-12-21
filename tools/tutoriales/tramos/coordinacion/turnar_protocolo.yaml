@@ -1,0 +1,41 @@
+# Coordinación de carrera: el protocolo que llegó al comité se envía a sus revisores. Datos: correo, clave, alumno, miembros.
+titulo: Enviar un protocolo a revisión
+antes:
+  - preparar: [profesor, "{correo}", Claudia Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [comite, "{correo}", civil, "{miembros}"]
+  - preparar: [personal, "{alumno}", en_comision]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Cuando un pasante envía su protocolo firmado por su asesor, te llega un correo y un pendiente. Abre «Notificaciones»
+      y entra al protocolo.
+    hacer:
+      - actor: [Claudia Ejemplo, Coordinación]
+      - menu: [Notificaciones]
+      - resaltar: "main a[href*='/titulacion/comision/']"
+      - clic: "main a[href*='/titulacion/comision/']"
+      - cargar: ""
+  - decir: >-
+      Con «Ver protocolo» abres el PDF completo. La revisión es de doble ciego: los revisores reciben una copia sin el
+      nombre del pasante ni el de su asesor.
+    hacer:
+      - resaltar: "main a:has-text('Ver protocolo')"
+      - resaltar: "main p:has-text('Doble ciego')"
+  - decir: >-
+      Traza FI propone por sorteo a quienes llevan menos revisiones. Puedes aceptar la propuesta, cambiar las casillas o
+      presionar «Sortear otra propuesta».
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "form[action$='/asignar']"
+      - resaltar: "form[action$='/asignar']"
+      - resaltar: "button:has-text('Sortear otra propuesta')"
+  - decir: >-
+      Presiona «Enviar a revisión». Cada revisor recibe su aviso con la fecha límite, y en la tabla sigues su avance. Si
+      alguien se atrasa, usa «Enviar recordatorio».
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "form[action$='/asignar'] button:has-text('Enviar a revisión')"
+      - cargar: ""
+      - desplazar: "main table"
+      - resaltar: "main table"

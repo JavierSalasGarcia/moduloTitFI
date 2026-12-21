@@ -1,0 +1,90 @@
+modulo_titulo: Reinscripción
+titulo: Revisar las solicitudes de altas y bajas
+pregunta: ¿Cómo revisar las solicitudes de altas y bajas de tus alumnos?
+subtitulo: Marca qué procede, devuelve con observaciones si hace falta y firma la decisión final.
+descripcion: >-
+  Para coordinaciones: abrir la bandeja de reinscripciones, marcar qué movimientos proceden, devolver una sola vez con
+  observaciones, firmar la decisión final y resolver una baja temporal.
+cursos: [Coordinaciones]
+# Bruno Ejemplo pide altas y bajas y Clara Ejemplo, una baja temporal; Rocío Ejemplo revisa Ingeniería en Computación.
+datos:
+  revisa: rocio.ejemplo@uaemex.mx
+  alumno1: bruno.ejemplo@uaemex.mx
+  alumno2: clara.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [profesor, "{revisa}", Rocío Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [reins_revisor, "{revisa}", ICO]
+  - preparar: [cuenta, "{alumno1}", Bruno Ejemplo Soto, masculino, "{clave}", ICO, 5]
+  - preparar: [reins_alumno, "{alumno1}", "9912351", Bruno, Ejemplo, Soto, ICO-F19]
+  - preparar: [cuenta, "{alumno2}", Clara Ejemplo Mora, femenino, "{clave}", ICO, 5]
+  - preparar: [reins_alumno, "{alumno2}", "9912352", Clara, Ejemplo, Mora, ICO-F19]
+  - preparar: [reins_periodo, "{alumno1}"]
+  - preparar: [gui_reins_solicitud, "{alumno1}", movimientos, "Me cambiaron el horario de trabajo."]
+  - preparar: [gui_reins_solicitud, "{alumno2}", baja_temporal, "Tendré una estancia de trabajo fuera de la ciudad este semestre."]
+  - sesion: ["{revisa}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú, entra a «Trámites» y luego a «Revisar reinscripciones». Cada renglón es una solicitud, con sus altas,
+      sus bajas y su estado. Con «Mostrar» puedes ver solo las que están en revisión.
+    hacer:
+      - actor: [Rocío Ejemplo, Coordinación]
+      - menu: [Trámites, Revisar reinscripciones]
+      - resaltar: "table.rei-tabla"
+      - elegir: ["#f-estado", "En revisión"]
+      - clic: "main button:has-text('Filtrar')"
+      - cargar: ""
+  - decir: >-
+      Presiona «Revisar» en la solicitud de Bruno Ejemplo. Ves su plan, su comentario y, en cada unidad de aprendizaje, el
+      grupo que pide y con qué materias está seriada.
+    hacer:
+      - clic: "tr:has-text('Bruno Ejemplo') >> a:has-text('Revisar')"
+      - cargar: ""
+      - resaltar: "table.rei-tabla >> nth=0"
+  - decir: >-
+      Marca «Procede» o «No procede» en cada una. Si casi todas tienen la misma respuesta, usa «Todos proceden» o «Ninguno
+      procede» y cambia solo la diferente. En la nota le explicas al alumno el motivo.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "button:has-text('Todos proceden')"
+      - marcar: "input[value=no_procede] >> nth=1"
+      - escribir: ["input[aria-label^='Nota sobre'] >> nth=1", "El grupo ya no tiene lugar."]
+  - decir: >-
+      Si el alumno debe corregir algo, escribe las «Observaciones» y presiona «Devolver al alumno con observaciones». Solo
+      puedes hacerlo una vez; cuando la reenvíe, te corresponde la decisión final.
+    hacer:
+      - escribir: ["textarea[name=observaciones]", "Elige otro grupo para la unidad de aprendizaje que no procede."]
+      - resaltar: "button:has-text('Devolver al alumno con observaciones')"
+  - decir: >-
+      Para decidir de una vez, dibuja tu firma con el dedo, un lápiz o el ratón, y presiona «Registrar decisión final».
+      Basta con que proceda un movimiento para que se pida tu firma.
+    hacer:
+      - quitar_resaltes: ""
+      - garabato: "#pad-firma"
+      - clic: "#btn-decidir"
+      - esperar_a: "#dec-estado:has-text('Decisión registrada')"
+      - cargar: ""
+  - decir: >-
+      Traza FI genera el formato con tu firma y un código QR, y le avisa al alumno para que lo imprima y lo entregue a
+      Control Escolar. Lo que no procede sale tachado.
+    hacer:
+      - resaltar: "main section.card >> nth=0"
+  - decir: >-
+      En una baja temporal, lees el motivo y respondes una sola pregunta para toda la solicitud: «¿Procede la baja
+      temporal?». Aquí, la de Clara Ejemplo.
+    hacer:
+      - quitar_resaltes: ""
+      - menu: [Trámites, Revisar reinscripciones]
+      - clic: "tr:has-text('Clara Ejemplo') >> a:has-text('Revisar')"
+      - cargar: ""
+      - resaltar: "fieldset:has-text('¿Procede la baja temporal?')"
+  - decir: >-
+      Si marcas «Procede», firmas igual que antes. Si marcas «No procede», no se pide firma: la solicitud queda como no
+      autorizada y sin formato.
+    hacer:
+      - marcar: "input[name=global][value=procede]"
+      - garabato: "#pad-firma"
+      - clic: "#btn-decidir"
+      - esperar_a: "#dec-estado:has-text('Decisión registrada')"
+      - cargar: ""

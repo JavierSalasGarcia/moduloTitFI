@@ -24,7 +24,8 @@ guion = yaml.safe_load(open(ruta, encoding='utf-8'))
 motor.completar_guion(guion, ruta)
 motor.revisar_texto_prohibido(guion)
 motor.PAUSA = 0
-FOTOS = os.path.join(motor.TRABAJO, 'ensayo')
+# Cada guion guarda sus fotos en su carpeta: así se pueden ensayar varios a la vez (con cuentas distintas).
+FOTOS = os.path.join(motor.TRABAJO, 'ensayo', os.path.basename(os.path.dirname(ruta)) + '_' + os.path.splitext(os.path.basename(ruta))[0])
 os.makedirs(FOTOS, exist_ok=True)
 fallas = 0
 with sync_playwright() as pw:
@@ -33,6 +34,7 @@ with sync_playwright() as pw:
             continue
         g = motor.Grabador(pw, os.path.join(FOTOS, 'cuadros'))
         g.pausa = lambda s: time.sleep(min(float(s), 0.5))
+        g.t0 = time.monotonic()                # el reloj de la grabación, que aquí no se inicia
         ctx = parte['datos']
         accion = None
         try:

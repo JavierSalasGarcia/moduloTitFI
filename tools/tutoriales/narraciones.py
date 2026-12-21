@@ -1,4 +1,4 @@
-"""Exporta la narración de los 13 videos para que el Subdirector Académico la grabe con su voz (docs/TUTORIALES_VIDEO.md).
+"""Exporta la narración de los videos aprobados para que el Subdirector Académico la grabe con su voz (docs/TUTORIALES_VIDEO.md).
 
 Escribe app/Modules/VozTutoriales/narraciones.json: por video, cada párrafo en el orden en que se oye (la pregunta inicial,
 el título de cada tramo y el «decir» de cada paso, con sus {datos} ya puestos). La clave de cada párrafo es la misma que
@@ -14,7 +14,7 @@ import yaml
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import motor  # noqa: E402
 
-# Orden y número de los 13 videos aprobados (docs/TUTORIALES_VIDEO.md, «Generación limpia»); el 13 son dos videos.
+# Orden y número de los videos aprobados (docs/TUTORIALES_VIDEO.md, «Generación limpia»); el 13 son dos videos.
 VIDEOS = [
     ('1', 'alumno/reinscripcion/01_activar_tu_cuenta'),
     ('2', 'alumno/reinscripcion/02_consultar_tu_fecha_y_tu_plan'),
@@ -30,6 +30,10 @@ VIDEOS = [
     ('12', 'profesor/titulacion/01_revisor_asesor_y_sinodal'),
     ('13-A', 'personal/titulacion/01_validar_y_cotejar_documentos'),
     ('13-B', 'personal/posgrado/01_validar_y_cotejar_documentos'),
+    # Segunda tanda, pedida por el Subdirector Académico el 2026-12-21, en orden de urgencia.
+    ('14', 'profesor/primeros_pasos/01_activar_tu_cuenta_y_ver_tus_oficios'),
+    ('15', 'coordinacion/reinscripcion/01_revisar_altas_y_bajas'),
+    ('16', 'coordinacion/titulacion/01_protocolos_y_sinodos'),
 ]
 SALIDA = os.path.join(motor.RAIZ, 'app', 'Modules', 'VozTutoriales', 'narraciones.json')
 

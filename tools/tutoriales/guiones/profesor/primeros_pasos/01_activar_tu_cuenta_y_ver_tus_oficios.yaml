@@ -1,0 +1,79 @@
+modulo_titulo: Primeros pasos
+titulo: Activar tu cuenta de profesor y consultar tus oficios
+pregunta: ¿Cómo activar tu cuenta de profesor y consultar tus oficios?
+subtitulo: Crea tu cuenta con tu correo institucional, verifícala y encuentra los oficios dirigidos a ti.
+descripcion: >-
+  Para profesores: crear la cuenta con el correo institucional de personal, identificarse como profesor del directorio,
+  verificar el correo con el código, completar el perfil y abrir los oficios firmados que la Facultad les dirige.
+cursos: [Profesores]
+# Elena Ejemplo está en el directorio de profesores, sin cuenta, y ya tiene un oficio firmado a su nombre.
+datos:
+  correo: elena.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+  codigo: "482915"
+  numero: ACAD/FI/900/2027
+  asunto: Comisión para un curso de actualización docente
+antes:
+  - preparar: [limpiar, "{correo}"]
+  - preparar: [gui_directorio, "{correo}", Elena, Ejemplo, Rivas, femenino, Dra., ptc]
+  - preparar: [gui_oficio, "{correo}", "{numero}", "{asunto}"]
+  - ir: login
+pasos:
+  - decir: Abre Traza FI en tu navegador y presiona «Crear mi cuenta».
+    hacer:
+      - actor: [Elena Ejemplo, Profesora]
+      - clic: "a:has-text('Crear mi cuenta') >> visible=true"
+      - cargar: ""
+  - decir: >-
+      Escribe tu nombre completo, como aparece en tus oficios. Si coincide con el directorio de profesores, aparece un
+      recuadro: marca «Soy profesor(a) de la Facultad de Ingeniería» y ya no te pide número de cuenta.
+    hacer:
+      - escribir: ["input[name=nombre]", "Elena Ejemplo Rivas"]
+      - esperar_a: "#bloque-profesor:not([hidden])"
+      - resaltar: "#bloque-profesor"
+      - marcar: "#es-profesor"
+  - decir: >-
+      Elige tu género y escribe tu correo institucional de la UAEMéx, no uno de alumno. Crea una contraseña de al menos
+      diez caracteres, distinta de la de tu correo, confírmala y presiona «Crear cuenta».
+    hacer:
+      - quitar_resaltes: ""
+      - escribir: ["input[name=grado]", "Dra."]
+      - elegir: ["select[name=genero]", "Femenino"]
+      - escribir: ["input[name=email]", "{correo}"]
+      - escribir: ["input[name=clave]", "{clave}"]
+      - escribir: ["input[name=confirmacion]", "{clave}"]
+      - clic: "form button[type=submit]:has-text('Crear cuenta')"
+      - cargar: ""
+  - decir: >-
+      Te llega un código a ese correo. Escríbelo antes de diez minutos y presiona «Verificar mi correo». Si no llega,
+      revisa tu correo no deseado o presiona «Reenviar correo de verificación».
+    hacer:
+      - preparar: [codigo_registro, "{correo}", "{codigo}"]
+      - escribir: ["input[name=codigo]", "{codigo}"]
+      - resaltar: "button:has-text('Reenviar correo de verificación')"
+      - clic: "button:has-text('Verificar mi correo')"
+      - cargar: ""
+  - decir: >-
+      Completa tu perfil: si tienes SNII y PRODEP, los programas en los que impartes clases, tu plaza y tu número de
+      empleado. Presiona «Guardar y continuar». Después puedes cambiar estos datos en «Mi perfil».
+    hacer:
+      - elegir: ["select[name=snii_tiene]", "No"]
+      - elegir: ["select[name=prodep_tiene]", "No"]
+      - marcar: "input[name='programas[]'] >> nth=0"
+      - elegir: ["select[name=categoria]", "Profesor de Tiempo Completo (PTC)"]
+      - escribir: ["input[name=num_empleado]", "99001"]
+      - clic: "button:has-text('Guardar y continuar')"
+      - cargar: ""
+  - decir: >-
+      Para ver tus oficios, abre el menú, entra a «Avisos y agenda» y luego a «Oficios». Aquí aparecen los que están
+      dirigidos a ti o a un grupo al que perteneces, con su fecha, número y asunto.
+    hacer:
+      - menu: ["Avisos y agenda", "Oficios"]
+      - resaltar: "#of-tabla"
+  - decir: >-
+      Con el buscador encuentras uno por su número o su asunto. Presiona el número de oficio para abrir el PDF firmado; ahí
+      puedes imprimirlo o guardarlo.
+    hacer:
+      - quitar_resaltes: ""
+      - escribir: ["#of-filtro", "actualización"]
+      - resaltar: "#of-tabla a:has-text('{numero}')"

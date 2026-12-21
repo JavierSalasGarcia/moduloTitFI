@@ -297,6 +297,8 @@ def preparar(*args):
         script = 'preparar_grado.php'
     if args and str(args[0]).startswith('tit2_'):
         script = 'preparar_titulacion2.php'
+    if args and str(args[0]).startswith('gui_'):
+        script = 'preparar_guiones.php'
     if args and str(args[0]).startswith('pos_'):
         script = 'preparar_posgrado.php'
     if args and str(args[0]).split('_')[0] in ('esp', 'firma', 'aviso'):
