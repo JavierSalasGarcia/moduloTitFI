@@ -1,0 +1,1022 @@
+{
+ "c1419190238a2285ad2baf25c33fef217b24fd72": {
+  "meta": "PD02-03,PD02-04",
+  "trimestres": {
+   "1": {
+    "enfoque": "Preparación de la autoevaluación CACEI",
+    "acciones": [
+     "Integrar con el comité de acreditación de la carrera el calendario de trabajo para la reacreditación (fecha de entrega de la autoevaluación y de la visita, antes de junio de 2027).",
+     "Repartir entre los integrantes los criterios del marco CACEI y reunir la evidencia de cada indicador con las academias de la carrera.",
+     "Revisar el estado de cada recomendación del dictamen anterior y marcar las que siguen abiertas.",
+     "Entregar a la coordinación el borrador de la autoevaluación con la evidencia faltante señalada (a más tardar el 19 de marzo)."
+    ],
+    "zip": [
+     "Calendario de reacreditación",
+     "Matriz criterio–evidencia con responsables",
+     "Estado de las recomendaciones del dictamen anterior",
+     "Borrador de la autoevaluación"
+    ]
+   },
+   "2": {
+    "enfoque": "Entrega y visita",
+    "acciones": [
+     "Completar la evidencia faltante y entregar la autoevaluación por los medios que indique CACEI.",
+     "Preparar la visita: agenda, carpetas por criterio, salas y grupos de profesores, alumnos y egresados que el organismo solicite.",
+     "Acompañar la visita y levantar la minuta de las observaciones orales del equipo evaluador.",
+     "Entregar a la coordinación el informe de la visita a más tardar el 31 de mayo."
+    ],
+    "zip": [
+     "Acuse de entrega de la autoevaluación",
+     "Agenda y minuta de la visita",
+     "Informe de la visita"
+    ]
+   },
+   "3": {
+    "enfoque": "Dictamen y plan de atención",
+    "acciones": [
+     "Recibir el dictamen y clasificar sus recomendaciones por criterio y por responsable (academia, coordinación o Facultad).",
+     "Elaborar el plan de atención de recomendaciones con acciones, responsables y fechas para el periodo de vigencia.",
+     "Presentar el plan a las academias de la carrera al iniciar el semestre 2027B."
+    ],
+    "zip": [
+     "Dictamen o constancia del organismo",
+     "Plan de atención de recomendaciones",
+     "Lista de asistencia de la presentación a academias"
+    ]
+   },
+   "4": {
+    "enfoque": "Seguimiento semestral y cierre",
+    "acciones": [
+     "Medir el avance de cada recomendación con su evidencia (porcentaje de cumplimiento por recomendación).",
+     "Elaborar el informe semestral de avance y proponer ajustes para 2028.",
+     "Confirmar que la constancia de acreditación vigente quedó registrada como evidencia del programa."
+    ],
+    "zip": [
+     "Informe de avance de recomendaciones (PDF)",
+     "Constancia de acreditación vigente"
+    ]
+   }
+  },
+  "coordina": [],
+  "resultado": "Ingeniería Civil reacreditada por CACEI con su plan de atención de recomendaciones en marcha y un informe de avance al cierre del año."
+ },
+ "9ea95fa574b7a62e7e6a3387e7e006a2b20c8511": {
+  "meta": "PD02-05",
+  "trimestres": {
+   "1": {
+    "enfoque": "Diagnóstico por área del examen",
+    "acciones": [
+     "Obtener los resultados EGEL de las últimas aplicaciones de Ingeniería Civil y ordenarlos por área del examen.",
+     "Identificar las 2 áreas más débiles y los temas con menor desempeño.",
+     "Diseñar con profesores de esas áreas un simulacro diagnóstico de 40 a 60 reactivos.",
+     "Entregar el informe de resultados por área a la coordinación (19 de marzo)."
+    ],
+    "zip": [
+     "Informe de resultados EGEL por área (PDF)",
+     "Simulacro diagnóstico (versión 1)"
+    ]
+   },
+   "2": {
+    "enfoque": "Simulacro antes de la aplicación",
+    "acciones": [
+     "Aplicar el simulacro a los sustentantes inscritos a la siguiente aplicación del EGEL.",
+     "Devolver a cada sustentante su resultado por área con recomendaciones de estudio.",
+     "Compartir con el programa de preparación (ficha PD02-06) las áreas que requieren refuerzo."
+    ],
+    "zip": [
+     "Resultados del simulacro (Excel)",
+     "Formato de retroalimentación por sustentante"
+    ]
+   },
+   "3": {
+    "enfoque": "Comparación con resultados reales",
+    "acciones": [
+     "Comparar los resultados del simulacro con los testimonios obtenidos por los sustentantes.",
+     "Ajustar los reactivos del simulacro según los temas que no predijeron bien el resultado.",
+     "Aplicar el simulacro ajustado a los sustentantes de la aplicación de fin de año."
+    ],
+    "zip": [
+     "Comparativo simulacro–EGEL",
+     "Simulacro ajustado (versión 2) y resultados"
+    ]
+   },
+   "4": {
+    "enfoque": "Cierre anual",
+    "acciones": [
+     "Calcular el porcentaje anual de sustentantes con testimonio sobresaliente o satisfactorio de Ingeniería Civil.",
+     "Elaborar el informe anual con la evolución por área y las recomendaciones para 2028."
+    ],
+    "zip": [
+     "Informe anual de resultados EGEL de Ingeniería Civil"
+    ]
+   }
+  },
+  "coordina": [
+   {
+    "metas": "PD02-06",
+    "para": "pasar las áreas débiles al programa de preparación, que es quien da las asesorías"
+   }
+  ],
+  "resultado": "Resultados EGEL analizados por área, un simulacro probado en dos aplicaciones y el porcentaje de testimonios satisfactorios o sobresalientes medido contra la meta de 68 %."
+ },
+ "e99b59b61111bdc4a0ecfb60055e67178219dcc4": {
+  "meta": "PD02-06",
+  "trimestres": {
+   "1": {
+    "enfoque": "Programa de preparación EGEL",
+    "acciones": [
+     "Definir con los profesores de cada área del examen el calendario de al menos 8 sesiones de asesoría (febrero y marzo), priorizando las áreas débiles del diagnóstico.",
+     "Convocar a los alumnos de los últimos semestres y egresados inscritos al EGEL.",
+     "Impartir las sesiones y llevar lista de asistencia por sesión.",
+     "Aplicar una evaluación breve al cierre del programa sobre la utilidad de cada sesión."
+    ],
+    "zip": [
+     "Programa y calendario",
+     "Listas de asistencia por sesión",
+     "Resultados de la evaluación de las sesiones"
+    ]
+   }
+  },
+  "coordina": [
+   {
+    "metas": "PD02-05",
+    "para": "recibir el diagnóstico por área y no aplicar simulacros por separado"
+   }
+  ],
+  "resultado": "Un programa de preparación EGEL de al menos 8 sesiones operado en el primer trimestre, con asistencia registrada."
+ },
+ "45e43f99117d3d8ebff21d820290c12c52b1c575": {
+  "meta": "PD02-08",
+  "trimestres": {
+   "1": {
+    "enfoque": "Asignación del semestre 2027A",
+    "acciones": [
+     "Cotejar la matrícula inscrita de Ingeniería Civil contra la asignación de tutores del sistema de tutoría y detectar alumnos sin tutor.",
+     "Solicitar al Departamento de Tutoría Académica la asignación de los alumnos faltantes.",
+     "Calcular la razón alumnos por tutor de la carrera."
+    ],
+    "zip": [
+     "Reporte de asignación tutor–alumno 2027A",
+     "Lista de alumnos sin tutor y su asignación"
+    ]
+   },
+   "2": {
+    "enfoque": "Nuevos tutores",
+    "acciones": [
+     "Identificar profesores de la carrera que aún no son tutores y tienen disposición.",
+     "Elaborar el oficio de propuesta de al menos 2 nuevos tutores para la Subdirección Académica.",
+     "Verificar que el 100 % de la matrícula sigue con tutor al cierre de 2027A."
+    ],
+    "zip": [
+     "Oficio de propuesta de tutores",
+     "Corte de asignación al cierre de 2027A"
+    ]
+   },
+   "3": {
+    "enfoque": "Asignación del semestre 2027B",
+    "acciones": [
+     "Asignar tutor a los alumnos de nuevo ingreso de 2027B y reasignar a los que cambiaron de tutor.",
+     "Incorporar a los nuevos tutores y repartir la carga para bajar la razón alumnos por tutor."
+    ],
+    "zip": [
+     "Reporte de asignación tutor–alumno 2027B",
+     "Razón alumnos por tutor actualizada"
+    ]
+   },
+   "4": {
+    "enfoque": "Cierre anual",
+    "acciones": [
+     "Verificar la cobertura de tutoría al 100 % en el corte de noviembre.",
+     "Elaborar el informe anual con la cobertura y la razón alumnos por tutor de inicio y fin de año."
+    ],
+    "zip": [
+     "Informe anual de cobertura de tutoría"
+    ]
+   }
+  },
+  "coordina": [
+   {
+    "metas": "PD02-20",
+    "para": "que esa comisión dé el seguimiento a alumnos en riesgo; aquí solo se asegura que todos tengan tutor"
+   }
+  ],
+  "resultado": "100 % de la matrícula de Ingeniería Civil con tutor asignado en los dos semestres y al menos 2 tutores nuevos propuestos."
+ },
+ "63cfebff5fba88432049fdc7a18e9f0e33818358": {
+  "meta": "PD02-12",
+  "trimestres": {
+   "1": {
+    "enfoque": "Inventario de GEI",
+    "acciones": [
+     "Obtener la lista de guías de estudio independiente (GEI) disponibles en SEDUCA para las unidades de aprendizaje de Ingeniería Civil.",
+     "Cruzarla con la programación 2027A para saber qué docente imparte cada UA con GEI.",
+     "Enviar a cada docente su GEI asignada con una guía breve de uso."
+    ],
+    "zip": [
+     "Inventario de GEI y asignación por docente (Excel)",
+     "Guía breve de uso enviada"
+    ]
+   },
+   "2": {
+    "enfoque": "Uso en 2027A",
+    "acciones": [
+     "Verificar en SEDUCA qué docentes usaron la GEI asignada en su grupo.",
+     "Acompañar a los docentes que no la han usado (sesión breve o asesoría individual).",
+     "Reportar el porcentaje de GEI usadas al cierre del semestre."
+    ],
+    "zip": [
+     "Reporte de uso de GEI 2027A"
+    ]
+   },
+   "3": {
+    "enfoque": "Asignación 2027B",
+    "acciones": [
+     "Actualizar la asignación de GEI con la programación 2027B.",
+     "Identificar las UA de la carrera sin GEI y proponerlas para su elaboración."
+    ],
+    "zip": [
+     "Asignación de GEI 2027B",
+     "Lista de UA sin GEI"
+    ]
+   },
+   "4": {
+    "enfoque": "Cierre anual",
+    "acciones": [
+     "Medir el porcentaje anual de GEI usadas (meta: 80 %).",
+     "Elaborar el informe anual con los docentes que las usan y las UA pendientes."
+    ],
+    "zip": [
+     "Informe anual de uso de GEI"
+    ]
+   }
+  },
+  "coordina": [
+   {
+    "metas": "PD02-13",
+    "para": "que esa comisión inscriba a los alumnos en las comunidades; aquí se trabaja con los docentes y las guías"
+   }
+  ],
+  "resultado": "80 % de las GEI disponibles de Ingeniería Civil en uso y la lista de UA que aún necesitan guía."
+ },
+ "ad926005e0c0b1b4cb797fd148a1b0f5cd8913e7": {
+  "meta": "PD02-13",
+  "trimestres": {
+   "1": {
+    "enfoque": "Comunidades 2027A",
+    "acciones": [
+     "Pedir a los docentes de UA con GEI que abran su comunidad en SEDUCA.",
+     "Inscribir a los grupos de cada comunidad y verificar el número de alumnos inscritos.",
+     "Reportar el corte de alumnos de Ingeniería Civil en SEDUCA (meta: 338)."
+    ],
+    "zip": [
+     "Listado de comunidades y alumnos inscritos (corte de marzo)"
+    ]
+   },
+   "2": {
+    "enfoque": "Seguimiento 2027A",
+    "acciones": [
+     "Verificar que las comunidades sigan activas y detectar grupos sin inscribir.",
+     "Apoyar a los grupos con problemas de acceso y reportar el corte de mayo."
+    ],
+    "zip": [
+     "Corte de alumnos inscritos (mayo)",
+     "Lista de incidencias atendidas"
+    ]
+   },
+   "3": {
+    "enfoque": "Comunidades 2027B",
+    "acciones": [
+     "Abrir o renovar las comunidades del semestre 2027B, incluyendo a los alumnos de nuevo ingreso.",
+     "Reportar el corte de agosto."
+    ],
+    "zip": [
+     "Listado de comunidades 2027B (corte de agosto)"
+    ]
+   },
+   "4": {
+    "enfoque": "Cierre anual",
+    "acciones": [
+     "Reportar el corte de noviembre y el número de alumnos distintos que usaron SEDUCA en el año."
+    ],
+    "zip": [
+     "Informe anual de alumnos de Ingeniería Civil en SEDUCA"
+    ]
+   }
+  },
+  "coordina": [
+   {
+    "metas": "PD02-12",
+    "para": "usar la asignación de GEI que hace esa comisión"
+   }
+  ],
+  "resultado": "Al menos 338 alumnos de Ingeniería Civil inscritos en comunidades activas de SEDUCA en cada corte."
+ },
+ "b5ee8df7404d70337be372b33e66f1fe79cc2893": {
+  "meta": "PD02-14",
+  "trimestres": {
+   "1": {
+    "enfoque": "Primera actividad",
+    "acciones": [
+     "Elegir con las academias los temas de las 5 actividades del año (cursos, talleres o diplomados) dirigidas a egresados, profesionales o docentes.",
+     "Registrar la primera actividad con el Departamento de Educación Continua y ejecutarla.",
+     "Entregar constancias y lista de participantes."
+    ],
+    "zip": [
+     "Programa anual de 5 actividades",
+     "Registro, lista y constancias de la actividad 1"
+    ]
+   },
+   "2": {
+    "enfoque": "Dos actividades",
+    "acciones": [
+     "Ejecutar las actividades 2 y 3 registradas con Educación Continua.",
+     "Aplicar una encuesta de satisfacción a los participantes."
+    ],
+    "zip": [
+     "Registro, listas y constancias de las actividades 2 y 3",
+     "Resultados de la encuesta"
+    ]
+   },
+   "3": {
+    "enfoque": "Cuarta actividad",
+    "acciones": [
+     "Ejecutar la actividad 4 (puede ser en línea por SEDUCA durante el periodo intersemestral)."
+    ],
+    "zip": [
+     "Registro, lista y constancias de la actividad 4"
+    ]
+   },
+   "4": {
+    "enfoque": "Quinta actividad y cierre",
+    "acciones": [
+     "Ejecutar la actividad 5.",
+     "Elaborar el resumen anual (participantes y satisfacción) y proponer los temas de 2028."
+    ],
+    "zip": [
+     "Registro, lista y constancias de la actividad 5",
+     "Resumen anual"
+    ]
+   }
+  },
+  "coordina": [
+   {
+    "metas": "PD02-14|EC",
+    "para": "registrar cada actividad en el catálogo de Educación Continua, que la administra"
+   }
+  ],
+  "resultado": "5 actividades de educación continua impartidas por docentes de Ingeniería Civil, registradas y con constancias."
+ },
+ "8d8e6361d9863a2825c0442944a115274e115df5": {
+  "meta": "PD02-15",
+  "trimestres": {
+   "1": {
+    "enfoque": "Candidatos",
+    "acciones": [
+     "Pedir a la Coordinación de Inglés los resultados de nivel de los alumnos de Ingeniería Civil.",
+     "Identificar a los alumnos con nivel B1+ o superior y entrevistarlos para conocer su interés en certificarse.",
+     "Canalizar al primer alumno a la convocatoria de certificación vigente."
+    ],
+    "zip": [
+     "Lista de candidatos con nivel",
+     "Comprobante de canalización del alumno 1"
+    ]
+   },
+   "2": {
+    "enfoque": "Certificación",
+    "acciones": [
+     "Acompañar a dos alumnos más en el registro y la preparación (materiales de práctica de la Coordinación de Inglés).",
+     "Dar seguimiento a la presentación del examen."
+    ],
+    "zip": [
+     "Comprobantes de registro",
+     "Constancias o certificados obtenidos"
+    ]
+   },
+   "3": {
+    "enfoque": "Seguimiento",
+    "acciones": [
+     "Registrar los resultados de los alumnos que presentaron y canalizar a uno más."
+    ],
+    "zip": [
+     "Constancias o certificados obtenidos"
+    ]
+   },
+   "4": {
+    "enfoque": "Cierre",
+    "acciones": [
+     "Canalizar al quinto alumno y consolidar la lista anual de certificados de Ingeniería Civil."
+    ],
+    "zip": [
+     "Lista anual de alumnos certificados con su comprobante"
+    ]
+   }
+  },
+  "coordina": [],
+  "resultado": "5 alumnos de Ingeniería Civil con certificación en segunda lengua en el año."
+ },
+ "a1abd8d5ad9e83afd2599759723c512b945e2d53": {
+  "meta": "PD02-16",
+  "trimestres": {
+   "1": {
+    "enfoque": "Diagnóstico de matrícula",
+    "acciones": [
+     "Obtener de Control Escolar la matrícula de Ingeniería Civil 2027A por semestre y compararla con el nivel asignado (782).",
+     "Identificar los semestres con mayor pérdida de alumnos respecto al año anterior."
+    ],
+    "zip": [
+     "Reporte de matrícula 2027A por semestre",
+     "Comparativo con 2026"
+    ]
+   },
+   "2": {
+    "enfoque": "Promoción de la carrera",
+    "acciones": [
+     "Preparar material de promoción de la carrera (presentación y video corto con alumnos y egresados).",
+     "Participar con la Facultad en las actividades de difusión para aspirantes (ferias y visitas de bachillerato) que ya estén programadas."
+    ],
+    "zip": [
+     "Material de promoción",
+     "Registro de las actividades de difusión en que se participó"
+    ]
+   },
+   "3": {
+    "enfoque": "Ingreso 2027B",
+    "acciones": [
+     "Registrar el ingreso de 2027B y el número de alumnos reinscritos.",
+     "Compartir con la comisión de abandono (PD02-20) la lista de alumnos que no se reinscribieron."
+    ],
+    "zip": [
+     "Reporte de matrícula 2027B",
+     "Lista de no reinscritos enviada"
+    ]
+   },
+   "4": {
+    "enfoque": "Cierre",
+    "acciones": [
+     "Reportar la matrícula al corte de noviembre y el balance anual (ingreso, egreso, bajas)."
+    ],
+    "zip": [
+     "Informe anual de matrícula de Ingeniería Civil"
+    ]
+   }
+  },
+  "coordina": [
+   {
+    "metas": "PD02-20",
+    "para": "que esa comisión atienda a los no reinscritos; aquí solo se mide y se promueve"
+   }
+  ],
+  "resultado": "Matrícula de Ingeniería Civil sostenida en 782 alumnos, con su balance anual documentado."
+ },
+ "e4933c2a4ceb545709e73920c227e385f52e9f63": {
+  "meta": "PD02-17",
+  "trimestres": {
+   "1": {
+    "enfoque": "Base de egresados sin título",
+    "acciones": [
+     "Obtener de Evaluación Profesional y Control Escolar la lista de egresados de las cohortes recientes de Ingeniería Civil sin título.",
+     "Integrar una base con su modalidad posible y su contacto institucional.",
+     "Calcular la tasa de titulación por cohorte de partida."
+    ],
+    "zip": [
+     "Base de egresados no titulados (Excel)",
+     "Tasa de titulación de partida"
+    ]
+   },
+   "2": {
+    "enfoque": "Contacto y sesión de modalidades",
+    "acciones": [
+     "Contactar a los egresados de la base por correo institucional y redes de la carrera.",
+     "Realizar la sesión semestral de modalidades de titulación (EGEL, tesis, artículo, memoria, etc.) con Evaluación Profesional."
+    ],
+    "zip": [
+     "Registro de contactos",
+     "Lista de asistencia y presentación de la sesión"
+    ]
+   },
+   "3": {
+    "enfoque": "Acompañamiento",
+    "acciones": [
+     "Dar seguimiento a los egresados que iniciaron trámite y canalizarlos al programa de fomento (PD02-18) o al EGEL (PD02-06).",
+     "Actualizar la base con el estado de cada caso."
+    ],
+    "zip": [
+     "Base actualizada con estado por egresado"
+    ]
+   },
+   "4": {
+    "enfoque": "Segunda sesión y cierre",
+    "acciones": [
+     "Realizar la segunda sesión semestral de modalidades.",
+     "Calcular la tasa de titulación por cohorte del año (meta: 2.59 %)."
+    ],
+    "zip": [
+     "Lista de asistencia de la sesión",
+     "Informe anual de titulación por cohorte"
+    ]
+   }
+  },
+  "coordina": [
+   {
+    "metas": "PD02-18",
+    "para": "canalizar a los egresados interesados al programa de fomento, sin organizar uno propio"
+   }
+  ],
+  "resultado": "Base de egresados no titulados actualizada, dos sesiones de modalidades y la tasa de titulación por cohorte medida contra la meta de 2.59 %."
+ },
+ "f2cb0722e6d1e26c023e4de7e6453b247b81335d": {
+  "meta": "PD02-19",
+  "trimestres": {
+   "1": {
+    "enfoque": "UA críticas",
+    "acciones": [
+     "Obtener los índices de reprobación por unidad de aprendizaje de 2026 y elegir las 3 UA críticas de Ingeniería Civil.",
+     "Acordar con las academias un asesor disciplinar y un horario por cada UA crítica.",
+     "Abrir las asesorías del semestre 2027A y llevar registro de asistentes."
+    ],
+    "zip": [
+     "Lista de UA críticas con su índice",
+     "Registro de asesorías 2027A"
+    ]
+   },
+   "2": {
+    "enfoque": "Egreso en tiempo",
+    "acciones": [
+     "Revisar la trayectoria de los alumnos de los dos últimos semestres y detectar a quienes les faltan créditos para egresar en tiempo.",
+     "Proponer a cada uno su ruta de regularización (exámenes, cursos intersemestrales, inscripción).",
+     "Comparar la reprobación de las UA críticas con la del año anterior."
+    ],
+    "zip": [
+     "Lista de alumnos por regularizar con su ruta",
+     "Comparativo de reprobación"
+    ]
+   },
+   "3": {
+    "enfoque": "Asesorías 2027B",
+    "acciones": [
+     "Abrir las asesorías de las UA críticas del semestre 2027B (pueden cambiar según el índice).",
+     "Dar seguimiento a los alumnos en ruta de regularización."
+    ],
+    "zip": [
+     "Registro de asesorías 2027B",
+     "Seguimiento de regularización"
+    ]
+   },
+   "4": {
+    "enfoque": "Cierre",
+    "acciones": [
+     "Calcular la eficiencia terminal por cohorte de la carrera (meta: 5.19 %) y el número de alumnos regularizados."
+    ],
+    "zip": [
+     "Reporte de alumnos regularizados",
+     "Informe anual de eficiencia terminal"
+    ]
+   }
+  },
+  "coordina": [
+   {
+    "metas": "PD02-20",
+    "para": "que esa comisión haga el seguimiento por tutoría y el contacto de no reinscritos; aquí se atiende la reprobación y el egreso"
+   }
+  ],
+  "resultado": "3 UA críticas con asesoría en cada semestre, alumnos de últimos semestres regularizados y la eficiencia terminal medida contra la meta."
+ },
+ "3d81d52689a0ca7c2794a55b2bbc6e72f0839cff": {
+  "meta": "PD02-20",
+  "trimestres": {
+   "1": {
+    "enfoque": "Alerta temprana",
+    "acciones": [
+     "Identificar a los alumnos en riesgo de abandono: con 2 o más UA reprobadas, rezago o baja asistencia.",
+     "Enviar la lista a sus tutores con una guía breve para la entrevista de seguimiento.",
+     "Canalizar los casos que lo requieran a los servicios de apoyo de la Facultad (psicopedagógico, becas)."
+    ],
+    "zip": [
+     "Lista de alumnos en riesgo 2027A",
+     "Registro de canalizaciones"
+    ]
+   },
+   "2": {
+    "enfoque": "Seguimiento por tutoría",
+    "acciones": [
+     "Recabar de los tutores el resultado de las entrevistas y las acciones acordadas con cada alumno.",
+     "Elaborar el reporte semestral de alumnos en riesgo atendidos."
+    ],
+    "zip": [
+     "Reporte semestral de alumnos en riesgo atendidos"
+    ]
+   },
+   "3": {
+    "enfoque": "No reinscritos",
+    "acciones": [
+     "Contactar a los alumnos que no se reinscribieron en 2027B (lista de la ficha PD02-16) y documentar sus causas.",
+     "Ofrecer a cada uno las opciones de reingreso o regularización que correspondan."
+    ],
+    "zip": [
+     "Registro de casos con causa y acción",
+     "Lista de alumnos que regresaron"
+    ]
+   },
+   "4": {
+    "enfoque": "Cierre",
+    "acciones": [
+     "Calcular la tasa de abandono de la carrera del año (meta: 8.03 %) y resumir las causas principales."
+    ],
+    "zip": [
+     "Informe anual de abandono con causas"
+    ]
+   }
+  },
+  "coordina": [
+   {
+    "metas": "PD02-19",
+    "para": "dejar a esa comisión las asesorías de UA críticas"
+   },
+   {
+    "metas": "PD02-08",
+    "para": "usar la asignación tutor–alumno vigente"
+   }
+  ],
+  "resultado": "Alumnos en riesgo atendidos por sus tutores, no reinscritos contactados con causas documentadas y la tasa de abandono medida contra la meta."
+ },
+ "2ee68f6d8af40809db6574aa7b2d843e29cc8844": {
+  "meta": "PD09-01",
+  "trimestres": {
+   "1": {
+    "enfoque": "Diagnóstico de necesidades",
+    "acciones": [
+     "Aplicar a los docentes de Ingeniería Civil un cuestionario breve de necesidades de formación (pedagógica, disciplinar, digital y del modelo educativo).",
+     "Elaborar el diagnóstico y repartirlo a las comisiones de las fichas PD09-02, PD09-03 y PD09-04.",
+     "Llevar el registro único de constancias de formación de los docentes de la carrera."
+    ],
+    "zip": [
+     "Diagnóstico de necesidades de formación",
+     "Registro de constancias (Excel)"
+    ]
+   },
+   "2": {
+    "enfoque": "Formación general",
+    "acciones": [
+     "Inscribir a docentes en la oferta institucional de formación que no corresponde a las otras tres fichas (por ejemplo, tutoría, inclusión, ética).",
+     "Actualizar el registro único de constancias."
+    ],
+    "zip": [
+     "Constancias de los cursos",
+     "Registro de constancias actualizado"
+    ]
+   },
+   "3": {
+    "enfoque": "Oferta intersemestral",
+    "acciones": [
+     "Difundir entre los docentes la oferta intersemestral y dar seguimiento a su conclusión."
+    ],
+    "zip": [
+     "Constancias del periodo intersemestral"
+    ]
+   },
+   "4": {
+    "enfoque": "Cierre",
+    "acciones": [
+     "Calcular el porcentaje de docentes de la carrera que participaron en formación (meta: 10.13 %) con el registro único."
+    ],
+    "zip": [
+     "Informe anual de participación en formación"
+    ]
+   }
+  },
+  "coordina": [
+   {
+    "metas": "PD09-02",
+    "para": "no duplicar la formación disciplinar"
+   },
+   {
+    "metas": "PD09-03,PD09-05",
+    "para": "no duplicar la formación didáctica y digital"
+   },
+   {
+    "metas": "PD09-04",
+    "para": "no duplicar la capacitación en el nuevo modelo"
+   }
+  ],
+  "resultado": "Diagnóstico de necesidades compartido, registro único de constancias de la carrera y 10.13 % de los docentes en formación."
+ },
+ "15c49f682531a09037becf1a31954c57fb3d575f": {
+  "meta": "PD09-02",
+  "trimestres": {
+   "1": {
+    "enfoque": "Curso disciplinar",
+    "acciones": [
+     "Elegir con las academias el tema del curso disciplinar de actualización según el diagnóstico (ficha PD09-01).",
+     "Diseñar el programa del curso con un docente de la carrera como instructor."
+    ],
+    "zip": [
+     "Programa del curso disciplinar"
+    ]
+   },
+   "2": {
+    "enfoque": "Impartición",
+    "acciones": [
+     "Impartir el curso disciplinar a los docentes de Ingeniería Civil y emitir constancias.",
+     "Inscribir a otros docentes en cursos disciplinares de la oferta institucional."
+    ],
+    "zip": [
+     "Lista de asistencia y constancias del curso",
+     "Constancias de cursos externos"
+    ]
+   },
+   "3": {
+    "enfoque": "Oferta intersemestral",
+    "acciones": [
+     "Dar seguimiento a la conclusión de cursos disciplinares del periodo intersemestral."
+    ],
+    "zip": [
+     "Constancias del periodo"
+    ]
+   },
+   "4": {
+    "enfoque": "Cierre",
+    "acciones": [
+     "Calcular el porcentaje de docentes actualizados en su disciplina (meta: 10.13 %)."
+    ],
+    "zip": [
+     "Informe anual de actualización disciplinar"
+    ]
+   }
+  },
+  "coordina": [
+   {
+    "metas": "PD09-01",
+    "para": "usar el diagnóstico y entregar las constancias al registro único"
+   }
+  ],
+  "resultado": "Un curso disciplinar impartido y 10.13 % de los docentes actualizados en su disciplina."
+ },
+ "ac27c975a6467294cde81ec4f1cdd1f44549d10f": {
+  "meta": "PD09-03,PD09-05",
+  "trimestres": {
+   "1": {
+    "enfoque": "Plan de capacitación didáctica y digital",
+    "acciones": [
+     "Identificar con el diagnóstico (ficha PD09-01) a los docentes que requieren competencias didácticas y digitales.",
+     "Seleccionar de la oferta institucional los cursos de didáctica y de herramientas digitales (SEDUCA, recursos en línea) e inscribir a los docentes."
+    ],
+    "zip": [
+     "Lista de docentes inscritos y cursos"
+    ]
+   },
+   "2": {
+    "enfoque": "Conclusión 2027A",
+    "acciones": [
+     "Dar seguimiento a la conclusión de los cursos y recabar constancias.",
+     "Organizar una sesión breve de intercambio de buenas prácticas digitales entre docentes de la carrera."
+    ],
+    "zip": [
+     "Constancias",
+     "Lista de asistencia de la sesión"
+    ]
+   },
+   "3": {
+    "enfoque": "Oferta intersemestral",
+    "acciones": [
+     "Inscribir a un segundo grupo de docentes en la oferta intersemestral."
+    ],
+    "zip": [
+     "Constancias del periodo"
+    ]
+   },
+   "4": {
+    "enfoque": "Cierre",
+    "acciones": [
+     "Calcular los porcentajes de docentes capacitados en competencias didácticas y digitales (metas: 14.24 % y 25 %)."
+    ],
+    "zip": [
+     "Informe anual de capacitación didáctica y digital"
+    ]
+   }
+  },
+  "coordina": [
+   {
+    "metas": "PD09-01",
+    "para": "usar el diagnóstico y entregar las constancias al registro único"
+   },
+   {
+    "metas": "PD02-12",
+    "para": "apoyar el uso de las GEI en SEDUCA"
+   }
+  ],
+  "resultado": "Docentes de Ingeniería Civil capacitados en competencias didácticas y digitales conforme a las metas del año."
+ },
+ "9d394c7747b4e854ae8c7d6405e67a02b6e07500": {
+  "meta": "PD09-04",
+  "trimestres": {
+   "1": {
+    "enfoque": "Lista acumulada",
+    "acciones": [
+     "Integrar la lista acumulada de docentes de la carrera capacitados en el nuevo modelo educativo.",
+     "Definir el 25 % de docentes a capacitar en 2027 y su calendario."
+    ],
+    "zip": [
+     "Lista acumulada (Excel)",
+     "Calendario de capacitación"
+    ]
+   },
+   "2": {
+    "enfoque": "Primer grupo",
+    "acciones": [
+     "Inscribir al primer grupo en la capacitación institucional del nuevo modelo y dar seguimiento a su conclusión."
+    ],
+    "zip": [
+     "Constancias del primer grupo"
+    ]
+   },
+   "3": {
+    "enfoque": "Segundo grupo",
+    "acciones": [
+     "Inscribir al segundo grupo en la oferta intersemestral o de 2027B."
+    ],
+    "zip": [
+     "Constancias del segundo grupo"
+    ]
+   },
+   "4": {
+    "enfoque": "Cierre",
+    "acciones": [
+     "Actualizar la lista acumulada y verificar que se alcanzó el 25 % del año."
+    ],
+    "zip": [
+     "Lista acumulada actualizada"
+    ]
+   }
+  },
+  "coordina": [
+   {
+    "metas": "PD09-01",
+    "para": "entregar las constancias al registro único"
+   }
+  ],
+  "resultado": "25 % de los docentes de Ingeniería Civil capacitados en el nuevo modelo educativo en 2027, con lista acumulada."
+ },
+ "5603e42bb0cb2f9038055635591676f716860ea3": {
+  "meta": "PD02-01",
+  "trimestres": {
+   "2": {
+    "enfoque": "Matriz SEAES y actividades",
+    "acciones": [
+     "Revisar con el comité curricular la matriz de criterios transversales SEAES por unidad de aprendizaje del plan de Ingeniería Civil y actualizarla.",
+     "Organizar dos actividades académicas (conferencia, taller o proyecto de aula) sobre criterios transversales, por ejemplo responsabilidad social e inclusión.",
+     "Recabar la firma del comité curricular en la matriz."
+    ],
+    "zip": [
+     "Matriz SEAES firmada (PDF)",
+     "Programa, listas y fotografías de las 2 actividades"
+    ]
+   }
+  },
+  "coordina": [],
+  "resultado": "Matriz SEAES de Ingeniería Civil actualizada y dos actividades transversales realizadas."
+ },
+ "094ba0cb69e160198f8b700df69932b7cef8242a": {
+  "meta": "PD02-02",
+  "trimestres": {
+   "2": {
+    "enfoque": "Cotejo bibliográfico",
+    "acciones": [
+     "Elegir con la academia la unidad de aprendizaje a revisar (de preferencia una UA crítica).",
+     "Cotejar su bibliografía básica con el acervo de la biblioteca y la Biblioteca Digital UAEMEX.",
+     "Elaborar la solicitud de los títulos faltantes o de su acceso digital y entregarla a la coordinación para su trámite."
+    ],
+    "zip": [
+     "Cotejo bibliográfico de la UA (Excel o PDF)",
+     "Solicitud de títulos faltantes"
+    ]
+   }
+  },
+  "coordina": [
+   {
+    "metas": "PD02-19",
+    "para": "elegir una de las UA críticas"
+   }
+  ],
+  "resultado": "Una unidad de aprendizaje con su bibliografía básica cotejada y la solicitud de faltantes entregada."
+ },
+ "8195b3b70020eafc56f8777698a966d9b4401318": {
+  "meta": "PD02-10",
+  "trimestres": {
+   "2": {
+    "enfoque": "Proyecto de beneficio social",
+    "acciones": [
+     "Identificar con la coordinación una necesidad de la comunidad atendible con conocimientos de Ingeniería Civil (por ejemplo, diagnóstico estructural básico o levantamiento topográfico).",
+     "Formular el proyecto con alumnos participantes, objetivos y alcance; la coordinación gestiona la carta compromiso con la asociación.",
+     "Ejecutar el proyecto y entregar el informe de resultados."
+    ],
+    "zip": [
+     "Proyecto formulado",
+     "Carta compromiso (la tramita la coordinación)",
+     "Informe final con fotografías"
+    ]
+   }
+  },
+  "coordina": [],
+  "resultado": "Un proyecto con beneficio social ejecutado con alumnos de Ingeniería Civil e informe de resultados."
+ },
+ "f5b87a61a85c28aa1101055b37e215282c5fe95e": {
+  "meta": "PD02-18",
+  "trimestres": {
+   "2": {
+    "enfoque": "Programa de fomento a la titulación",
+    "acciones": [
+     "Elegir la modalidad del programa (seminario de titulación por tesis o artículo, o acompañamiento de trabajos escritos), distinta de la preparación EGEL.",
+     "Convocar a egresados y alumnos de último semestre, en particular a los de la base de la ficha PD02-17.",
+     "Operar el programa con sesiones de avance y registrar a los participantes y los registros de tema resultantes."
+    ],
+    "zip": [
+     "Programa y calendario",
+     "Lista de participantes",
+     "Registros de tema o titulados resultantes"
+    ]
+   }
+  },
+  "coordina": [
+   {
+    "metas": "PD02-17",
+    "para": "recibir a los egresados canalizados"
+   },
+   {
+    "metas": "PD02-06",
+    "para": "no duplicar la preparación EGEL"
+   }
+  ],
+  "resultado": "Un programa de fomento a la titulación operado, con participantes y avances de titulación documentados."
+ },
+ "dcaeec460130f35eb240074747d734c418e48b16": {
+  "meta": "PD18-07",
+  "trimestres": {
+   "2": {
+    "enfoque": "Taller de bienestar integral",
+    "acciones": [
+     "Definir el tema del taller con los resultados de tutoría (por ejemplo, manejo del estrés en periodo de evaluaciones).",
+     "Invitar a un ponente de los servicios de la Facultad o la Universidad y programar el taller.",
+     "Impartir el taller y aplicar una evaluación breve a los asistentes."
+    ],
+    "zip": [
+     "Programa del taller",
+     "Lista de asistencia y fotografías",
+     "Resultados de la evaluación"
+    ]
+   }
+  },
+  "coordina": [],
+  "resultado": "Un taller de bienestar integral para alumnos de Ingeniería Civil, evaluado por los asistentes."
+ },
+ "e70007bee499ea7c43559ba219296b43a8f98ac9": {
+  "meta": "PD02-14|EC",
+  "trimestres": {
+   "1": {
+    "enfoque": "Catálogo anual",
+    "acciones": [
+     "Integrar el catálogo anual de educación continua con las propuestas de Educación Continua y de las coordinaciones de docencia.",
+     "Publicar y operar las primeras 5 actividades (presenciales y en SEDUCA)."
+    ],
+    "zip": [
+     "Catálogo anual",
+     "Registro y constancias de las 5 actividades"
+    ]
+   },
+   "2": {
+    "enfoque": "Operación",
+    "acciones": [
+     "Operar 8 actividades y registrar participantes y constancias."
+    ],
+    "zip": [
+     "Registro y constancias de las 8 actividades"
+    ]
+   },
+   "3": {
+    "enfoque": "Intersemestral",
+    "acciones": [
+     "Operar 2 actividades en línea durante el periodo intersemestral."
+    ],
+    "zip": [
+     "Registro y constancias"
+    ]
+   },
+   "4": {
+    "enfoque": "Cierre",
+    "acciones": [
+     "Operar 7 actividades e integrar el informe anual del catálogo."
+    ],
+    "zip": [
+     "Registro y constancias",
+     "Informe anual del catálogo"
+    ]
+   }
+  },
+  "coordina": [
+   {
+    "metas": "PD02-14",
+    "para": "incluir en el catálogo las 5 actividades de Ingeniería Civil sin contarlas dos veces"
+   }
+  ],
+  "resultado": "Catálogo de educación continua operado con 22 actividades propias en el año."
+ }
+}

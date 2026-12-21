@@ -78,110 +78,233 @@ final class Fichas
         return $r;
     }
 
+    /** Caracteres de los códigos: sin 0/O ni 1/I/L para que no se confundan al teclearlos. */
+    private const ALFABETO = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+
+    /** Código de 4 caracteres de la ficha de la tarea anual de esta entrega (se crea la primera vez). */
+    public static function codigo(array $e): string
+    {
+        $tarea = Comisiones::clave($e);
+        $c = Database::valor('SELECT codigo FROM pdm_fichas WHERE tarea = ?', [$tarea]);
+        if ($c) {
+            return (string) $c;
+        }
+        $primera = Metas::delAnio($e)[0] ?? $e;
+        for ($i = 0; $i < 20; $i++) {
+            $cod = '';
+            for ($k = 0; $k < 4; $k++) {
+                $cod .= self::ALFABETO[random_int(0, strlen(self::ALFABETO) - 1)];
+            }
+            $st = Database::pdo()->prepare('INSERT IGNORE INTO pdm_fichas (codigo, tarea, entrega_id, puesto, anio) VALUES (?, ?, ?, ?, ?)');
+            $st->execute([$cod, $tarea, (int) $primera['id'], (string) $e['puesto'], (int) $e['anio']]);
+            if ($st->rowCount() === 1) {
+                return $cod;
+            }
+            $c = Database::valor('SELECT codigo FROM pdm_fichas WHERE tarea = ?', [$tarea]);
+            if ($c) {
+                return (string) $c;   // otro proceso la creó al mismo tiempo
+            }
+        }
+        throw new \RuntimeException('No se pudo asignar el código de la ficha.');
+    }
+
+    /** Entrega de la ficha con ese código, o null. */
+    public static function porCodigo(string $codigo): ?array
+    {
+        $codigo = strtoupper(trim($codigo));
+        if (!preg_match('/^[' . self::ALFABETO . ']{4}$/D', $codigo)) {
+            return null;
+        }
+        $id = Database::valor('SELECT entrega_id FROM pdm_fichas WHERE codigo = ?', [$codigo]);
+        return $id ? Metas::entrega((int) $id) : null;
+    }
+
+    public static function ruta(array $e): string
+    {
+        return 'metas/c/' . self::codigo($e);
+    }
+
+    public static function rutaComision(array $c): string
+    {
+        $codigo = Database::valor('SELECT codigo FROM pdm_fichas WHERE tarea = ?', [(string) $c['tarea']]);
+        if ($codigo) {
+            return 'metas/c/' . $codigo;
+        }
+        $e = Metas::entrega((int) $c['entrega_id']);
+        return $e ? self::ruta($e) : 'metas/catalogo';
+    }
+
+    /** Planes de acción del catálogo (solo van en el PDF), por clave de tarea. */
+    public static function planes(): array
+    {
+        static $p = null;
+        if ($p === null) {
+            $f = dirname(__DIR__) . '/datos/planes_' . self::ANIO . '.json';
+            $p = is_file($f) ? (json_decode((string) file_get_contents($f), true) ?: []) : [];
+        }
+        return $p;
+    }
+
     /** PDF del catálogo de un área. */
     public static function pdf(string $puesto, int $anio = self::ANIO): string
     {
-        return self::armar(self::nombreCatalogo($puesto), $anio, self::catalogo($puesto, $anio), static fn(array $e): string => Comisiones::url('metas/proponer/' . (int) $e['id']));
+        $fichas = self::catalogo($puesto, $anio);
+        foreach ($fichas as &$e) {
+            $e['codigo'] = self::codigo($e);
+            $e['plan'] = self::planes()[Comisiones::clave($e)] ?? null;
+        }
+        unset($e);
+        return self::armar(self::nombreCatalogo($puesto), $anio, $fichas, static fn(array $e): string => Comisiones::url('metas/c/' . $e['codigo']));
     }
 
-    /** Arma el PDF con las fichas ya reunidas (sin base de datos: también sirve para la copia local). @param callable(array):string $enlace */
+    /**
+     * Arma el PDF con las fichas ya reunidas (sin base de datos). Cada ficha empieza en página nueva y ocupa hasta dos; el QR
+     * va al final de su última página. @param callable(array):string $enlace
+     */
     public static function armar(string $area, int $anio, array $fichas, callable $enlace): string
     {
         $pdf = Hoja::nueva('', true);
-        $pdf->SetAutoPageBreak(false);
+        $pdf->SetAutoPageBreak(true, 26);
         $l1 = [Hoja::class, 'l1'];
         $total = count($fichas);
+        // Para «Se coordina con…»: código de cada ficha del catálogo por sus metas.
+        $codigos = [];
+        foreach ($fichas as $f) {
+            $k = implode(',', array_values(array_unique(array_column($f['anio_entregas'], 'meta_id'))));
+            $codigos[$k . ($f['relacionada'] ? '|' . $f['relacionada'] : '')] = $f['codigo'] ?? '';
+            foreach (explode(',', $k) as $m) {
+                $codigos[$m] ??= $f['codigo'] ?? '';
+            }
+        }
+        $meses = ['', 'enero a marzo', 'abril a junio', 'julio a septiembre', 'octubre a diciembre'];
         foreach ($fichas as $i => $e) {
             if ($i > 0) {
                 $pdf->AddPage();
             }
             $pdf->SetY(36);
             $pdf->titulo('Catálogo de comisiones ' . $anio, $area);
+            $pdf->SetFont('Helvetica', 'B', 9.5);
+            $pdf->Cell(0, 5, $l1('Ficha ' . ($e['codigo'] ?? '') . '   ·   ' . ($i + 1) . ' de ' . $total), 0, 1);
             $pdf->SetFont('Helvetica', '', 8.5);
             $pdf->SetTextColor(90, 90, 90);
-            $pdf->Cell(0, 4, $l1('Ficha ' . ($i + 1) . ' de ' . $total . ' · Responsable: ' . Puestos::nombre($e['puesto'])
-                . ($e['relacionada'] ? ' (tarea de otra área relacionada con este catálogo)' : '')), 0, 1);
+            $pdf->Cell(0, 4, $l1('Responsable: ' . Puestos::nombre($e['puesto']) . ($e['relacionada'] ? ' (tarea de otra área relacionada con este catálogo)' : '')), 0, 1);
             $pdf->SetTextColor(25, 25, 25);
-            $pdf->Ln(1.5);
+            $pdf->Ln(1);
 
             $acts = json_decode((string) $e['actividades'], true) ?: [['descripcion' => (string) $e['texto'], 'evidencia' => '']];
-            $largo = array_sum(array_map(static fn($a) => mb_strlen((string) ($a['descripcion'] ?? '') . (string) ($a['evidencia'] ?? '')), $acts));
-            $t = $largo > 700 ? 9.0 : ($largo > 380 ? 9.8 : 10.5);
             self::rotulo($pdf, 'Qué se hace');
             foreach ($acts as $a) {
-                $pdf->SetFont('Helvetica', 'B', $t);
+                $pdf->SetFont('Helvetica', 'B', 10);
                 $pdf->SetX(27);
-                $pdf->MultiCell(164, $t * 0.48, $l1('• ' . trim((string) ($a['descripcion'] ?? ''))), 0, 'L');
+                $pdf->MultiCell(164, 4.7, $l1('• ' . trim((string) ($a['descripcion'] ?? ''))), 0, 'L');
                 if (trim((string) ($a['evidencia'] ?? '')) !== '') {
-                    $pdf->SetFont('Helvetica', '', $t - 0.8);
+                    $pdf->SetFont('Helvetica', '', 9);
                     $pdf->SetX(31);
-                    $pdf->MultiCell(160, ($t - 0.8) * 0.46, $l1('Evidencia de cumplimiento: ' . trim((string) $a['evidencia'])), 0, 'L');
+                    $pdf->MultiCell(160, 4.2, $l1('Evidencia de cumplimiento: ' . trim((string) $a['evidencia'])), 0, 'L');
                 }
-                $pdf->Ln(0.8);
+                $pdf->Ln(0.6);
             }
 
             $anioE = $e['anio_entregas'];
             [$ini, $fin] = Comisiones::vigencia($anioE);
             $tris = array_values(array_unique(array_map('intval', array_column($anioE, 'trimestre'))));
             $nT = $anio === Metas::FIN ? 3 : 4;
-            $pdf->Ln(1);
+            $pdf->Ln(0.6);
             self::rotulo($pdf, 'Vigencia');
-            $pdf->SetFont('Helvetica', '', 10);
-            $pdf->MultiCell(0, 4.8, $l1('Del ' . Comisiones::fechaLarga($ini) . ' al ' . Comisiones::fechaLarga($fin) . '. Se trabaja en ' . count($tris) . ' de ' . $nT
+            $pdf->SetFont('Helvetica', '', 9.5);
+            $pdf->MultiCell(0, 4.5, $l1('Del ' . Comisiones::fechaLarga($ini) . ' al ' . Comisiones::fechaLarga($fin) . '. Se trabaja en ' . count($tris) . ' de ' . $nT
                 . ' trimestres (' . implode(', ', array_map(static fn($t) => $t . '.º', $tris)) . ').'), 0, 'L');
-            $pdf->Ln(1);
+            $pdf->Ln(0.6);
 
             self::rotulo($pdf, 'Lo que se pide durante el año');
             $w = [22, 46, 24, 52, 22];
             $pdf->SetFont('Helvetica', 'B', 8.5);
             $pdf->SetFillColor(232, 240, 233);
             foreach (['Trimestre', 'Meses', 'Meta', 'Se requiere', 'Fecha límite'] as $k => $h) {
-                $pdf->Cell($w[$k], 5.5, $l1($h), 1, 0, 'C', true);
+                $pdf->Cell($w[$k], 5.2, $l1($h), 1, 0, 'C', true);
             }
             $pdf->Ln();
-            $meses = ['', 'enero a marzo', 'abril a junio', 'julio a septiembre', 'octubre a diciembre'];
             $pdf->SetFont('Helvetica', '', 8.5);
             foreach ($anioE as $p) {
                 $fila = [(int) $p['trimestre'] . '.º', $meses[(int) $p['trimestre']], (string) $p['meta_id'], mb_strimwidth(Metas::cantidad($p), 0, 34, '…'), date('d/m/Y', strtotime((string) $p['fecha_limite']))];
                 foreach ($fila as $k => $v) {
-                    $pdf->Cell($w[$k], 5, $l1($v), 1, 0, $k === 3 ? 'L' : 'C');
+                    $pdf->Cell($w[$k], 4.8, $l1($v), 1, 0, $k === 3 ? 'L' : 'C');
                 }
                 $pdf->Ln();
-                if ($pdf->GetY() > 200) {
-                    break;
-                }
             }
-            $pdf->Ln(2);
-
+            $pdf->Ln(1.5);
             self::rotulo($pdf, 'Metas del Plan de Desarrollo 2026-2030');
             $pdf->SetFont('Helvetica', '', 8.5);
             foreach (array_unique(array_map(static fn($p) => $p['meta_id'] . ': ' . $p['texto'], $anioE)) as $m) {
-                if ($pdf->GetY() > 214) {
-                    break;
-                }
-                $pdf->MultiCell(0, 4, $l1(mb_strimwidth((string) $m, 0, 260, '…')), 0, 'L');
+                $pdf->MultiCell(0, 3.9, $l1(mb_strimwidth((string) $m, 0, 260, '…')), 0, 'L');
             }
 
-            // Cómo participar y QR (esquina inferior derecha).
+            $plan = $e['plan'] ?? null;
+            if ($plan) {
+                $pdf->Ln(1.5);
+                self::rotulo($pdf, 'Plan de acción');
+                $limites = [];
+                foreach ($anioE as $p) {
+                    $limites[(int) $p['trimestre']] = date('d/m/Y', strtotime((string) $p['fecha_limite']));
+                }
+                foreach ($plan['trimestres'] ?? [] as $t => $bloque) {
+                    if ($pdf->GetY() > 240) {
+                        $pdf->AddPage();
+                    }
+                    $pdf->SetFont('Helvetica', 'B', 9.5);
+                    $pdf->SetFillColor(244, 247, 244);
+                    $pdf->MultiCell(0, 5, $l1((['', '1.er', '2.º', '3.er', '4.º'][(int) $t] ?? $t) . ' trimestre · ' . ($bloque['enfoque'] ?? '') . (isset($limites[(int) $t]) ? '   (entrega: ' . $limites[(int) $t] . ')' : '')), 0, 'L', true);
+                    $pdf->SetFont('Helvetica', '', 9);
+                    foreach ($bloque['acciones'] ?? [] as $n => $a) {
+                        $pdf->SetX(27);
+                        $pdf->MultiCell(164, 4.2, $l1(($n + 1) . '. ' . $a), 0, 'L');
+                    }
+                    if (!empty($bloque['zip'])) {
+                        $pdf->SetFont('Helvetica', 'I', 8.5);
+                        $pdf->SetX(27);
+                        $pdf->MultiCell(164, 4, $l1('En el .zip: ' . implode('; ', $bloque['zip']) . '.'), 0, 'L');
+                    }
+                    $pdf->Ln(1);
+                }
+                foreach ($plan['coordina'] ?? [] as $c) {
+                    $cod = $codigos[$c['metas']] ?? ($codigos[explode('|', (string) $c['metas'])[0]] ?? '');
+                    $pdf->SetFont('Helvetica', '', 8.8);
+                    $pdf->MultiCell(0, 4.2, $l1('Se coordina con la ficha ' . ($cod !== '' ? $cod . ' ' : '') . '(' . str_replace([',', '|EC'], [', ', ''], (string) $c['metas']) . ') para ' . $c['para'] . '.'), 0, 'L');
+                }
+                if (!empty($plan['resultado'])) {
+                    $pdf->Ln(0.5);
+                    $pdf->SetFont('Helvetica', 'B', 9);
+                    $pdf->MultiCell(0, 4.3, $l1('Resultado esperado al cierre del año: ') , 0, 'L');
+                    $pdf->SetFont('Helvetica', '', 9);
+                    $pdf->MultiCell(0, 4.3, $l1((string) $plan['resultado']), 0, 'L');
+                }
+            }
+
+            // Cómo participar y QR al final de la última página de la ficha (esquina inferior derecha).
             $lado = 30.0;
-            $x = $pdf->GetPageWidth() - 25 - $lado;
             $y = 279.4 - 30 - $lado;
+            if ($pdf->GetY() > $y - 6) {
+                $pdf->AddPage();
+            }
+            $x = $pdf->GetPageWidth() - 25 - $lado;
             $pdf->SetDrawColor(...Hoja::VERDE);
             $pdf->SetLineWidth(0.3);
             $pdf->Line(25, $y - 3, 191, $y - 3);
             $pdf->SetXY(25, $y);
             $pdf->SetFont('Helvetica', 'B', 9.5);
-            $pdf->Cell(130, 4.8, $l1('Comisión de hasta tres profesores · Proponte con el código'), 0, 2);
+            $pdf->Cell(130, 4.8, $l1('Comisión de hasta tres profesores · Ficha ' . ($e['codigo'] ?? '')), 0, 2);
             $pdf->SetFont('Helvetica', '', 8.3);
             $pdf->MultiCell(128, 3.9, $l1('Cualquier profesor con cuenta en Traza FI puede proponerse escaneando el código. La coordinación responsable elige '
                 . 'a los integrantes y les envía la invitación; al confirmarla, la comisión entra a los H.H. Consejos Académico y de Gobierno un mes antes '
                 . 'de su inicio (las del primer trimestre, en la sesión extraordinaria de enero o principios de febrero). La comisión sube las evidencias '
                 . 'de cada trimestre en Traza FI y, en el mes en que concluye, los Consejos validan su cumplimiento y emiten la constancia.'), 0, 'J');
             $url = $enlace($e);
+            $pdf->SetAutoPageBreak(false);
             Qr::dibujar($pdf, $url, $x, $y, $lado);
             $pdf->SetFont('Helvetica', '', 6.5);
             $pdf->SetXY($x - 10, $y + $lado + 0.5);
             $pdf->Cell($lado + 10, 3, $l1(preg_replace('~^https?://~', '', $url)), 0, 0, 'C');
+            $pdf->SetAutoPageBreak(true, 26);
         }
         return $pdf->Output('S');
     }

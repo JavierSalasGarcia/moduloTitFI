@@ -77,7 +77,7 @@ $q = static fn(array $extra): string => url('metas') . '?' . http_build_query(ar
   <?php if ($misComisiones): ?>
     <h3>Mis comisiones</h3>
     <?php foreach ($misComisiones as $c): ?>
-      <div class="mt-fila"><div><a href="<?= e(url($c['mi_estado'] === 'invitado' ? 'metas/proponer/' . (int) $c['entrega_id'] : 'metas/tarea/' . (int) $c['entrega_id'])) ?>"><strong><?= e((string) $c['metas']) ?></strong></a>
+      <div class="mt-fila"><div><a href="<?= e(url($c['mi_estado'] === 'invitado' ? \App\Modules\Metas\Services\Fichas::rutaComision($c) : 'metas/tarea/' . (int) $c['entrega_id'])) ?>"><strong><?= e((string) $c['metas']) ?></strong></a>
         (<?= (int) $c['anio'] ?>) <?= e(mb_strimwidth((string) $c['actividad'], 0, 140, '…')) ?></div>
         <span class="mt-estado" style="background:#eef4ee"><?= e($c['mi_estado'] === 'invitado' ? 'Invitación por responder' : (\App\Modules\Metas\Services\Comisiones::ESTADOS[$c['estado']] ?? $c['estado'])) ?></span></div>
     <?php endforeach; ?>

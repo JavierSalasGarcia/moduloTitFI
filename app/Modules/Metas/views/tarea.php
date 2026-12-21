@@ -66,7 +66,7 @@ $estadoSol = ['visto_bueno' => 'en la cartera de los Consejos', 'incorporada' =>
   ?>
   <h2>Comisión de <?= (int) $e['anio'] ?> <small class="texto-suave">· <?= e(Comisiones::ESTADOS[$est]) ?></small></h2>
   <p class="texto-suave" style="margin-top:0">Hasta tres profesores atienden esta tarea durante el año. Los profesores se proponen con el QR de la ficha
-    (<a href="<?= e(url('metas/proponer/' . (int) $e['id'])) ?>">página de la ficha</a>); la coordinación elige e invita, ellos confirman y la solicitud entra
+    (<a href="<?= e(url($rutaFicha)) ?>">página de la ficha</a>); la coordinación elige e invita, ellos confirman y la solicitud entra
     a los HH. Consejos un mes antes del inicio (a partir del <?= e(date('d/m/Y', strtotime($envioDesde))) ?>). Con la comisión aprobada, ella sube las evidencias y la
     coordinación las acepta o regresa; al aceptarse todas, va a los Consejos la constancia de cumplimiento.</p>
 

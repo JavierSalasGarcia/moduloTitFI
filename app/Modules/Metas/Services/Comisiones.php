@@ -70,6 +70,7 @@ final class Comisiones
             mb_substr($acts ? implode('; ', array_map(static fn($a) => trim((string) ($a['descripcion'] ?? '')), $acts)) : (string) $e['texto'], 0, 1000),
             Auth::id() ?: null,
         ]);
+        Fichas::codigo($e);
         return self::de($e);
     }
 
@@ -212,8 +213,8 @@ final class Comisiones
             $n++;
             $txt = Puestos::nombre($e['puesto']) . ' te invita a la comisión que atenderá en ' . (int) $e['anio'] . ' «' . $c['actividad'] . '» (metas ' . $c['metas']
                 . ' del Plan de Desarrollo). Revisa lo que implica y acepta o rechaza la invitación.';
-            Notificaciones::crear((string) $u['email'], 'Invitación a una comisión del Plan de Desarrollo', $txt, 'metas/proponer/' . (int) $c['entrega_id'], 'metas');
-            self::correo((string) $u['email'], 'Invitación a una comisión del Plan de Desarrollo', $txt . "\n\n" . self::url('metas/proponer/' . (int) $c['entrega_id']));
+            Notificaciones::crear((string) $u['email'], 'Invitación a una comisión del Plan de Desarrollo', $txt, Fichas::rutaComision($c), 'metas');
+            self::correo((string) $u['email'], 'Invitación a una comisión del Plan de Desarrollo', $txt . "\n\n" . self::url(Fichas::rutaComision($c)));
             Metas::registrar(null, (int) $c['entrega_id'], 'comision', 'Invitación a ' . $u['nombre']);
         }
         return $n;

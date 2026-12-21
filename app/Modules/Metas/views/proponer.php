@@ -12,7 +12,7 @@ $metas = array_values(array_unique(array_map(static fn($p) => $p['meta_id'] . ':
 <p><a href="<?= e(url('metas/catalogo')) ?>">← Catálogo de comisiones</a></p>
 
 <section class="tarjeta">
-  <small class="texto-suave">Comisión <?= (int) $e['anio'] ?> · <?= e(Puestos::nombre($e['puesto'])) ?></small>
+  <small class="texto-suave">Ficha <?= e($codigo) ?> · Comisión <?= (int) $e['anio'] ?> · <?= e(Puestos::nombre($e['puesto'])) ?></small>
   <?php if ($acts): foreach ($acts as $a): ?>
     <h2 style="margin:8px 0 2px"><?= e((string) ($a['descripcion'] ?? '')) ?></h2>
     <?php if (!empty($a['evidencia'])): ?><p class="texto-suave" style="margin:0">Evidencia de cumplimiento: <?= e((string) $a['evidencia']) ?></p><?php endif; ?>
@@ -35,7 +35,7 @@ $metas = array_values(array_unique(array_map(static fn($p) => $p['meta_id'] . ':
     <h2 style="margin-top:0">Te invitaron a esta comisión</h2>
     <p>La <?= e(Puestos::nombre($e['puesto'])) ?> te invita a formar parte de la comisión. Al aceptar, la solicitud irá a los HH. Consejos Académico y de Gobierno;
       con su aprobación recibirás el oficio de comisión y, al concluir, la constancia de cumplimiento.</p>
-    <form method="post" action="<?= e(url('metas/proponer/' . (int) $e['id'])) ?>" style="display:flex;gap:8px;flex-wrap:wrap">
+    <form method="post" action="<?= e(url($ruta)) ?>" style="display:flex;gap:8px;flex-wrap:wrap">
       <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
       <button class="btn btn-primario" name="accion" value="aceptar">Aceptar la invitación</button>
       <button class="btn" name="accion" value="rechazar">Rechazar</button>
@@ -50,13 +50,13 @@ $metas = array_values(array_unique(array_map(static fn($p) => $p['meta_id'] . ':
   <?php elseif ($propuesto): ?>
     <h2 style="margin-top:0">Ya te propusiste</h2>
     <p>La <?= e(Puestos::nombre($e['puesto'])) ?> verá tu propuesta; si te elige, te llegará la invitación para confirmarla.</p>
-    <form method="post" action="<?= e(url('metas/proponer/' . (int) $e['id'])) ?>">
+    <form method="post" action="<?= e(url($ruta)) ?>">
       <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><button class="btn" name="accion" value="retirar">Retirar mi propuesta</button>
     </form>
   <?php else: ?>
     <h2 style="margin-top:0">¿Quieres formar parte de esta comisión?</h2>
     <p>Es de hasta tres profesores. La <?= e(Puestos::nombre($e['puesto'])) ?> elige a los integrantes entre quienes se propongan y les envía la invitación.</p>
-    <form method="post" action="<?= e(url('metas/proponer/' . (int) $e['id'])) ?>">
+    <form method="post" action="<?= e(url($ruta)) ?>">
       <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><button class="btn btn-primario" name="accion" value="proponer">Proponerme para esta comisión</button>
     </form>
   <?php endif; ?>

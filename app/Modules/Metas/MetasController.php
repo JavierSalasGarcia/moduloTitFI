@@ -33,7 +33,7 @@ final class MetasController extends Controller
         foreach (Comisiones::mias() as $c) {
             if ($c['mi_estado'] === 'invitado' && $c['estado'] === 'abierta') {
                 $r[] = ['tipo' => 'Invitación a una comisión', 'texto' => $c['metas'] . ' (' . $c['anio'] . '): ' . mb_strimwidth((string) $c['actividad'], 0, 90, '…'),
-                    'enlace' => 'metas/proponer/' . (int) $c['entrega_id'], 'fecha' => date('Y-m-d H:i:s')];
+                    'enlace' => Fichas::rutaComision($c), 'fecha' => date('Y-m-d H:i:s')];
             } elseif ($c['mi_estado'] === 'aceptado' && $c['estado'] === 'aprobada' && ($e = Metas::entrega((int) $c['entrega_id']))) {
                 foreach (Metas::delAnio($e) as $p) {
                     if (in_array($p['estado'], ['pendiente', 'observaciones'], true) && ((int) $p['trimestre'] === Metas::trimestre() || $p['fecha_limite'] < $hoy) && (int) $p['anio'] === (int) date('Y')) {
@@ -105,6 +105,7 @@ final class MetasController extends Controller
             'administra' => self::administra($e),
             'apruebaSA' => self::apruebaSA(),
             'envioDesde' => Comisiones::envioDesde($e),
+            'rutaFicha' => Fichas::ruta($e),
         ]);
     }
 
@@ -178,9 +179,9 @@ final class MetasController extends Controller
     }
 
     /** Página del QR de la ficha: cualquier persona con cuenta se propone; la invitada acepta o rechaza. */
-    public function proponer(string $id): void
+    public function proponer(string $codigo): void
     {
-        $e = Metas::entrega((int) $id);
+        $e = Fichas::porCodigo($codigo);
         if (!$e) {
             $this->noEncontrado();
         }
@@ -201,12 +202,14 @@ final class MetasController extends Controller
             'propuesto' => Comisiones::sePropuso($e, $uid),
             'mi' => $mi,
             'administra' => self::administra($e),
+            'ruta' => Fichas::ruta($e),
+            'codigo' => Fichas::codigo($e),
         ]);
     }
 
-    public function proponerAccion(string $id): void
+    public function proponerAccion(string $codigo): void
     {
-        $e = Metas::entrega((int) $id);
+        $e = Fichas::porCodigo($codigo);
         if (!$e) {
             $this->noEncontrado();
         }
@@ -222,14 +225,14 @@ final class MetasController extends Controller
             };
         } catch (\InvalidArgumentException $ex) {
             flash('error', $ex->getMessage());
-            redirigir('metas/proponer/' . (int) $e['id']);
+            redirigir(Fichas::ruta($e));
         }
         Audit::record('metas::comision', 'correcto', $accion . ' · ' . $e['puesto'] . ' ' . $e['anio'] . ' ' . $e['meta_id']);
         unset($_SESSION['_pendientes']);
         flash('exito', ['proponer' => 'Listo, te propusiste. La coordinación verá tu propuesta y, si te elige, te llegará la invitación.',
             'retirar' => 'Retiraste tu propuesta.', 'aceptar' => 'Aceptaste la invitación. Ya formas parte de la comisión.',
             'rechazar' => 'Rechazaste la invitación.'][$accion]);
-        redirigir('metas/proponer/' . (int) $e['id']);
+        redirigir(Fichas::ruta($e));
     }
 
     /** Buscador de profesores para la comisión (SelectorPersonas). */

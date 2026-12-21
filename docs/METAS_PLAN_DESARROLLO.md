@@ -95,3 +95,10 @@ Una comisión de hasta tres profesores atiende una tarea durante un año (`pdm_c
    Académico la emite y va a firma con las mismas dos firmas.
 
 La Subdirección Académica (y quienes ven todo) ve todas las comisiones en el catálogo.
+
+**Código y plan de acción de las fichas (migración 124).** Cada ficha tiene un código aleatorio de 4 caracteres
+(`pdm_fichas`, sin 0/O ni 1/I/L) impreso en ella; el QR y las invitaciones llevan a `/metas/c/CODIGO` (no hay direcciones con
+consecutivo). El **plan de acción** por trimestre (enfoque, acciones, qué va en el .zip, «Se coordina con la ficha…» y
+resultado esperado) vive en `app/Modules/Metas/datos/planes_2027.json`, por clave de tarea (`Comisiones::clave`), y solo se
+imprime en el PDF; el sitio y la página del QR muestran lo básico. Las acciones de tareas parecidas se reparten para que dos
+comisiones no hagan lo mismo. Cada ficha ocupa hasta dos páginas y el QR va al final de la última.

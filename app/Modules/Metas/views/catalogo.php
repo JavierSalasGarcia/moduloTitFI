@@ -24,7 +24,7 @@ use App\Modules\Metas\Services\Puestos;
 <section class="tarjeta" style="margin-top:16px">
   <h2 style="margin-top:0">Mis comisiones</h2>
   <?php foreach ($mias as $c): ?>
-    <p><a href="<?= e(url('metas/proponer/' . (int) $c['entrega_id'])) ?>"><strong><?= e((string) $c['metas']) ?></strong></a> (<?= (int) $c['anio'] ?>):
+    <p><a href="<?= e(url(Fichas::rutaComision($c))) ?>"><strong><?= e((string) $c['metas']) ?></strong></a> (<?= (int) $c['anio'] ?>):
       <?= e(mb_strimwidth((string) $c['actividad'], 0, 140, '…')) ?> · <?= e($c['mi_estado'] === 'invitado' ? 'invitación por responder' : (Comisiones::ESTADOS[$c['estado']] ?? '')) ?></p>
   <?php endforeach; ?>
 </section>
