@@ -1270,7 +1270,7 @@ def _buscar(palabras, texto, desde):
         if not parecido(palabras[k]['n'], objetivo[0]):
             continue
         # Las siguientes palabras significativas de la etiqueta deben aparecer poco después.
-        resto, j, ok = objetivo[1:3], k + 1, True
+        resto, j, ok, iguales = objetivo[1:3], k + 1, True, 0
         for t in resto:
             while j < len(palabras) and j < k + 6 and not parecido(palabras[j]['n'], t):
                 j += 1
@@ -1278,9 +1278,13 @@ def _buscar(palabras, texto, desde):
                 ok = False
                 break
             j += 1
+            iguales += 1
         if ok:
             return k
-        mejor = mejor if mejor is not None else k
+        # Mención parcial: sirve solo si coinciden al menos dos palabras de la etiqueta («Examen profesional (…)»);
+        # una sola palabra parecida («salas» por «Sala Multimedia») ancla la acción donde no se menciona.
+        if mejor is None and (iguales >= 1 or len(objetivo) == 1):
+            mejor = k
     return mejor
 
 

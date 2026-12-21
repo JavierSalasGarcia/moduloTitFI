@@ -16,6 +16,9 @@ antes:
   - preparar: [profesor, "{correo}", Juan Ejemplo, masculino, Dr., "{clave}"]
   - preparar: [esp_autorizar, "{correo}", "{espacio_nombre}"]
   - sesion: ["{correo}", "{clave}"]
+  # Precarga Auditorios y salas (fuera de cuadro), para que al grabar la página abra al momento y
+  # «Sala Multimedia» se elija en cuanto se menciona.
+  - ir: "espacios"
   - ir: ""
 pasos:
   - decir: >-
