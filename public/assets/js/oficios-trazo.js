@@ -77,12 +77,12 @@
         im.src = src;
       }
     };
-    if (!opc.sinGuardado) garabatoGuardado(canvas, api);
+    if (!opc.sinGuardado && !document.querySelector('[data-sin-garabato-guardado]')) garabatoGuardado(canvas, api);
     return api;
   }
 
-  /* Garabato guardado (coordinadores de carrera, Subdirector, Director): solo aparece si el servidor lo permite a esta sesión
-   * (GET /firmas/mi-garabato). Carga solo el guardado; permite guardar el que se acaba de dibujar o quitarlo. */
+  /* Garabato guardado (toda persona con cuenta; no al firmar por ausencia ni por enlace sin cuenta, que marcan la página
+   * con data-sin-garabato-guardado): solo aparece si el servidor lo permite a esta sesión (GET /firmas/mi-garabato). Carga solo el guardado; permite guardar el que se acaba de dibujar o quitarlo. */
   function garabatoGuardado(canvas, api) {
     var base = (document.body && document.body.getAttribute('data-base')) || '/';
     if (base.slice(-1) !== '/') base += '/';

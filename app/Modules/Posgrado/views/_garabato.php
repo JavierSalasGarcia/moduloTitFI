@@ -40,6 +40,7 @@ $js = static fn(string $a): string => url('assets/js/' . $a . '?v=' . (string) f
   <p class="texto-secundario" style="font-size:13px;margin:8px 0 0">Tu garabato se descarta al firmar, salvo que uses «Guardar este garabato» (si esa opción aparece bajo el lienzo).</p>
 </div>
 <p id="firma-error" role="alert" style="color:#b91c1c;font-weight:600;margin:10px 0 0"></p>
+<?php if (empty($conQr)): ?><div data-sin-garabato-guardado hidden></div><?php endif; ?>
 <script src="<?= e(url('assets/vendor/pdfjs/pdf.min.js')) ?>"></script>
 <script src="<?= e($js('oficios-trazo.js')) ?>"></script>
 <script src="<?= e($js('titulacion-firma-area.js')) ?>"></script>

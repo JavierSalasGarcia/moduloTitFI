@@ -3,13 +3,12 @@ declare(strict_types=1);
 
 namespace App\Core;
 
-use App\Modules\Eventos\Clasificacion;
-use App\Modules\Posgrado\PosgradoAccess;
 
 /**
  * Garabato guardado para reutilizarlo en las firmas autógrafas (docs/FIRMA_AUTOGRAFA_DOCUMENTOS.md).
- * Solo lo pueden guardar quienes firman muchos documentos: coordinadores de carrera, coordinación de posgrado, Subdirector
- * Académico y Director (los mismos de `Clasificacion::recibenTodo()`) y administración. Se guarda cifrado; solo su dueño lo lee.
+ * Lo puede guardar toda persona con cuenta (decisión del Subdirector Académico, 2026-12-21). No se ofrece cuando la
+ * administración firma por ausencia con «Entrar como…»: ahí se dibuja, para no usar el garabato real de la otra persona.
+ * Quien firma por enlace sin cuenta lo dibuja cada vez. Se guarda cifrado; solo su dueño lo lee.
  */
 final class GarabatoGuardado
 {
@@ -21,17 +20,7 @@ final class GarabatoGuardado
         if (!$usuario) {
             return false;
         }
-        if (($usuario['rol'] ?? '') === 'admin') {
-            return true;
-        }
-        try {
-            if (in_array((int) $usuario['id'], Clasificacion::recibenTodo(), true)) {
-                return true;
-            }
-            return (int) ($usuario['id'] ?? 0) === (int) Auth::id() && PosgradoAccess::puedeFirmarCoordinacion();
-        } catch (\Throwable) {
-            return false;
-        }
+        return (int) ($usuario['id'] ?? 0) > 0 && empty($_SESSION['impersonador']['id']);
     }
 
     /** Garabato guardado como «data:image/png;base64,…», o null. */

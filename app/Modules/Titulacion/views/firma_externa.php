@@ -85,6 +85,7 @@ $electronica = FirmaElectronica::autorizada();
   <?php endif; ?>
 </section>
 <?php if ($puedeFirmar && $pdfUrl && $f['estado'] === 'pendiente'): ?>
+<div data-sin-garabato-guardado hidden></div>
 <script src="<?= e(url('assets/vendor/pdfjs/pdf.min.js')) ?>"></script>
 <script src="<?= e(url('assets/js/oficios-trazo.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/oficios-trazo.js'))) ?>"></script>
 <script src="<?= e(url('assets/js/titulacion-firma-area.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/titulacion-firma-area.js'))) ?>"></script>
