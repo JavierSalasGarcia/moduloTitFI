@@ -428,7 +428,15 @@ para que la lista de reproducción cuente un solo caso. Los avisos entre actores
 Cada acción de un paso espera a que la narración nombre su botón u opción (el texto de `has-text(…)`, de `texto`, de la
 opción elegida o la última opción de `menu`). Los tiempos por palabra salen de Whisper (`palabras_voz.py`, una vez por
 toma, en `<clave>.palabras.json`); las acciones sin nombre se reparten entre las ancladas. Si la pantalla no alcanza una
-mención (carga de página, cambio de sesión, escritura larga), el motor inserta silencio en la voz entre dos palabras,
-justo antes de la mención, y vuelve a grabar (hasta `TUTORIALES_INTENTOS_SYNC`, 3). Las pausas aprendidas quedan en
-`_trabajo/sincronia_pausas.json`. Cada video deja `<nombre>_sincronia.json` con el desfase de cada acción anclada y el
-motor avisa si alguno pasa de `TUTORIALES_TOLERANCIA_SYNC` (0.3 s). No hace falta revisar el video cuadro por cuadro.
+mención (carga de página, cambio de sesión, escritura larga), el motor inserta silencio en la voz **solo antes de que
+empiece el párrafo**, nunca dentro de él ni a mitad de una palabra, y vuelve a grabar (hasta `TUTORIALES_INTENTOS_SYNC`,
+3). Las pausas aprendidas quedan en `_trabajo/sincronia_pausas.json`. Un retraso dentro del párrafo que no se arregla con
+la pausa previa (p. ej. una página lenta justo después de la mención anterior) se queda y se reporta. Cada video deja
+`<nombre>_sincronia.json` con el desfase de cada acción anclada y el motor avisa si alguno pasa de
+`TUTORIALES_TOLERANCIA_SYNC` (0.3 s). No hace falta revisar el video cuadro por cuadro.
+
+Comprobaciones automáticas: `voz_grabada.py` deja 0.25 s antes de la primera palabra y 0.4 s después de la última
+(`--relimpiar` vuelve a limpiar todas las tomas); `revisar_bordes` detiene el video si una toma empieza a menos de 0.1 s
+de voz (medido por el volumen, −40 dB) o si su última palabra acaba a menos de 0.2 s del final, y `montar` lo detiene si
+dos párrafos se enciman. Si una acción falla, la pantalla de ese momento queda en `_trabajo/falla.png`. En los campos de
+fecha el clic va al inicio del campo, para que lo tecleado empiece en el primer segmento aunque el campo sea angosto.

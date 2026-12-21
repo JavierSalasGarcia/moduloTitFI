@@ -484,7 +484,21 @@ class Grabador:
         self.pausa(0.2 if rapido else 0.35)
 
     def escribir(self, sel, texto, rapido=False):
-        self.clic(sel)
+        loc = self.pg.locator(sel).first
+        loc.wait_for(state='visible')
+        if loc.get_attribute('type') in ('date', 'time', 'datetime-local'):
+            # Un campo de fecha angosto recibe el clic al centro en el segmento del mes o del año y lo tecleado queda
+            # corrido; se hace clic al inicio del campo para empezar en el primer segmento.
+            loc.scroll_into_view_if_needed()
+            b = loc.bounding_box()
+            self.mover(b['x'] + 14, b['y'] + b['height'] / 2)
+            self.pausa(0.15)
+            self.efecto = self.ahora()
+            self.pg.mouse.down()
+            self.pg.mouse.up()
+            self.pausa(0.35)
+        else:
+            self.clic(sel)
         self.pg.locator(sel).first.fill('')
         self.pg.locator(sel).first.press_sequentially(texto, delay=25 if rapido else 55)
         self.pausa(0.25)
@@ -886,7 +900,14 @@ def montar(nombre, cuadros, frases, duracion, portada, cierre, t_portada, t_cier
             fin = cuadros[i + 1][0] if i + 1 < len(cuadros) else duracion
             f.write("file '%s'\nduration %.3f\n" % (ruta.replace('\\', '/'), max(0.001, fin - t)))
         f.write("file '%s'\n" % cuadros[-1][1].replace('\\', '/'))
-    # Pista de voz: cada frase en su segundo exacto.
+    # Pista de voz: cada frase en su segundo exacto. Dos párrafos nunca se enciman.
+    previo = None
+    for inicio, ruta, _texto in sorted(frases):
+        with wave.open(ruta) as w:
+            largo = w.getnframes() / w.getframerate()
+        if previo and inicio < previo[0] + previo[1] - 0.01:
+            raise RuntimeError('Dos párrafos de la voz se enciman en %.2f s («%s…»)' % (inicio, _texto[:50]))
+        previo = (inicio, largo)
     total = t_portada + duracion + t_cierre
     tasa = None
     muestras = bytearray()
@@ -1083,6 +1104,10 @@ def ejecutar(g, acciones, contexto):
         try:
             _ejecutar_una(g, accion, contexto)
         except Exception as e:
+            try:   # captura de la pantalla en el momento de la falla, para diagnosticarla sin volver a grabar
+                g.pg.screenshot(path=os.path.join(TRABAJO, 'falla.png'), full_page=True)
+            except Exception:
+                pass
             raise RuntimeError('%s → %s' % (json.dumps(accion, ensure_ascii=False), str(e).splitlines()[0])) from None
 
 
@@ -1106,9 +1131,10 @@ def _norm(t):
     return re.findall(r'[a-z0-9]+', t)
 
 
-# Silencios que se insertan en la voz justo antes de una mención que la pantalla no alcanza a tiempo (cargas de página,
-# cambio de sesión, escritura): {clave del párrafo: {índice de palabra: segundos}}. Se aprenden de la medición de una
-# grabación y se aplican en la siguiente; generar() repite la grabación hasta que el desfase queda en tolerancia.
+# Silencio antes de un párrafo cuando la pantalla no alcanza a tiempo una de sus menciones (cargas de página, cambio de
+# sesión, escritura): {clave del párrafo: {"0": segundos}}. Regla del Subdirector Académico (2026-12-21): la voz nunca se
+# corta dentro de un párrafo; las pausas van solo entre un párrafo y otro. Se aprenden de la medición de una grabación y
+# se aplican en la siguiente; generar() repite la grabación hasta que el desfase queda en tolerancia.
 PAUSAS_VOZ = os.path.join(TRABAJO, 'sincronia_pausas.json')
 
 
@@ -1120,7 +1146,7 @@ def voz_con_pausas(wav, dur):
     """La toma con los silencios aprendidos insertados entre palabras (nunca dentro de una) y sus tiempos por palabra
     corridos; sin pausas, la toma original."""
     clave = os.path.splitext(os.path.basename(wav))[0]
-    pausas = {int(k): float(v) for k, v in _pausas().get(clave, {}).items() if float(v) > 0}
+    pausas = {int(k): float(v) for k, v in _pausas().get(clave, {}).items() if float(v) > 0 and int(k) == 0}
     palabras = palabras_de(wav)
     if not pausas or not palabras:
         return wav, dur
@@ -1132,12 +1158,7 @@ def voz_con_pausas(wav, dur):
         tasa, datos = w.getframerate(), w.readframes(w.getnframes())
     cortes = []
     for k, seg in sorted(pausas.items()):
-        if 0 < k < len(palabras):
-            corte = (palabras[k - 1]['f'] + palabras[k]['i']) / 2      # en el hueco entre las dos palabras
-        elif k == 0:
-            corte = max(0.0, palabras[0]['i'] - 0.05)
-        else:
-            continue
+        corte = 0.0                                     # siempre antes del párrafo, nunca entre sus palabras
         cortes.append((corte, seg, k))
     salida, previo, nuevas, extra = bytearray(), 0, [dict(p) for p in palabras], 0.0
     for corte, seg, k in cortes:
@@ -1163,15 +1184,43 @@ def voz_con_pausas(wav, dur):
 def aprender_pausas(mediciones):
     """Suma, a las pausas de cada párrafo, el retraso medido de la pantalla frente a la voz. Devuelve si cambió algo."""
     pausas, cambio = _pausas(), False
+    retraso = {}
     for m in mediciones:
         if m['desfase'] > TOLERANCIA_SYNC:
-            d = pausas.setdefault(m['clave'], {})
-            d[str(m['palabra'])] = round(float(d.get(str(m['palabra']), 0.0)) + m['desfase'] + 0.1, 2)
-            cambio = True
+            retraso[m['clave']] = max(retraso.get(m['clave'], 0.0), m['desfase'])
+    for clave, r in retraso.items():
+        d = pausas.setdefault(clave, {})
+        d['0'] = round(float(d.get('0', 0.0)) + r + 0.1, 2)
+        cambio = True
     if cambio:
         with open(PAUSAS_VOZ, 'w', encoding='utf-8') as f:
             json.dump(pausas, f, ensure_ascii=False, indent=1)
     return cambio
+
+
+def revisar_bordes(wavs):
+    """Comprueba que ninguna toma esté cortada: la primera palabra empieza al menos 0.1 s después del inicio y la última
+    termina al menos 0.2 s antes del final (tiempos de Whisper). Si alguna falla, el video no se graba."""
+    malas = []
+    for wav in wavs:
+        palabras = palabras_de(wav)
+        if not palabras:
+            continue
+        import numpy as np
+        with wave.open(wav) as w:
+            tasa = w.getframerate()
+            x = np.frombuffer(w.readframes(w.getnframes()), dtype='<i2').astype(np.float32) / 32768.0
+        dur = len(x) / tasa
+        # Whisper pone la primera palabra en 0 s aunque haya silencio; el inicio se mide por la energía (-40 dB).
+        paso = max(1, int(tasa * 0.01))
+        nivel = 10 * np.log10((x[: len(x) // paso * paso].reshape(-1, paso) ** 2).mean(1) + 1e-12)
+        voz = np.nonzero(nivel > -40)[0]
+        inicio = voz[0] * 0.01 if len(voz) else 0.0
+        if inicio < 0.1 or dur - palabras[-1]['f'] < 0.2:
+            malas.append('%s (la voz empieza en %.2f s; la última palabra «%s» acaba a %.2f s del final)'
+                         % (os.path.basename(wav), inicio, palabras[-1]['p'], dur - palabras[-1]['f']))
+    if malas:
+        raise RuntimeError('Tomas posiblemente cortadas en el borde: ' + '; '.join(malas))
 
 
 def palabras_de(wav):
@@ -1439,6 +1488,7 @@ def generar(ruta_guion, solo_voz=False, formatos=('horizontal', 'vertical')):
         parte['a_titulo'] = voz.frase(parte['titulo_tramo'] + '.') if compuesto else None
     if isinstance(voz, VozGrabada):
         preparar_palabras([w for parte in partes for w, _ in parte['audios']])
+        revisar_bordes([w for parte in partes for w, _ in parte['audios'] if w])
         originales = [list(parte['audios']) for parte in partes]
         for parte, orig in zip(partes, originales):
             parte['audios'] = [voz_con_pausas(w, d) if w else (w, d) for w, d in orig]

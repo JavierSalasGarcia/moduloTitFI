@@ -23,8 +23,10 @@ import motor  # noqa: E402
 CRUDO = os.path.join(motor.VOZ_GRABADA, 'crudo')
 CATALOGO = os.path.join(motor.RAIZ, 'app', 'Modules', 'VozTutoriales', 'narraciones.json')
 FILTROS = ('highpass=f=70,lowpass=f=12000,afftdn=nr=12:nf=-40:tn=1,'
-           'silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.08,areverse,'
-           'silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.15,areverse,'
+           # Solo se quita el silencio largo de los bordes, con margen (0.25 s antes de la primera palabra y 0.4 s
+           # después de la última) para no comerse consonantes suaves; dentro del párrafo no se corta nada.
+           'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.25,areverse,'
+           'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.4,areverse,'
            'loudnorm=I=-18:TP=-1.5:LRA=11')
 
 
@@ -73,10 +75,16 @@ def traer(local):
     return tomas
 
 
+RELIMPIAR = '--relimpiar' in sys.argv     # vuelve a limpiar todas las tomas (p. ej. al cambiar FILTROS)
+
+
 def limpiar(clave, meta):
     wav = os.path.join(motor.VOZ_GRABADA, clave + '.wav')
-    if os.path.exists(wav):
+    if os.path.exists(wav) and not RELIMPIAR:
         return wav, False
+    palabras = os.path.join(motor.VOZ_GRABADA, clave + '.palabras.json')
+    if os.path.exists(palabras):
+        os.remove(palabras)                    # los tiempos por palabra eran de la toma anterior
     crudo = os.path.join(CRUDO, clave + '.' + meta['ext'])
     subprocess.run([motor.FFMPEG, '-y', '-loglevel', 'error', '-i', crudo, '-af', FILTROS, '-ar', '48000', '-ac', '1',
                     '-c:a', 'pcm_s16le', wav + '.tmp.wav'], check=True)
