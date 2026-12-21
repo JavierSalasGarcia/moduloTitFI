@@ -39,7 +39,7 @@ def catalogo():
     filas = []
     for m in sorted(glob.glob(os.path.join(motor.SALIDA, '**', '*.json'), recursive=True)):
         relativo = os.path.relpath(m, motor.SALIDA)
-        if any(parte.startswith('_') for parte in relativo.split(os.sep)):
+        if any(parte.startswith('_') for parte in relativo.split(os.sep)) or m.endswith('_sincronia.json'):
             continue
         d = json.load(open(m, encoding='utf-8'))
         d['archivo'] = os.path.relpath(m[:-5] + '.mp4', motor.SALIDA).replace('\\', '/')

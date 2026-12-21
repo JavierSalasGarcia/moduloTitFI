@@ -393,6 +393,7 @@ class Grabador:
         self.grabando = False
         self.cdp = None
         self.x, self.y = ANCHO / 2, ALTO / 2
+        self.efecto = None        # segundo en que la última acción se vio en pantalla (clic, resalte, casilla, lista)
 
     # -- grabación
     def _cuadro(self, ev):
@@ -471,13 +472,14 @@ class Grabador:
             self.pg.wait_for_timeout(int(dur * 1000 / pasos))
         self.x, self.y = x, y
 
-    def clic(self, sel):
+    def clic(self, sel, rapido=False):
         loc, x, y = self._centro(sel)
-        self.mover(x, y)
-        self.pausa(0.15)
+        self.mover(x, y, 0.3 if rapido else 0.55)
+        self.pausa(0.08 if rapido else 0.15)
+        self.efecto = self.ahora()
         self.pg.mouse.down()
         self.pg.mouse.up()
-        self.pausa(0.35)
+        self.pausa(0.2 if rapido else 0.35)
 
     def escribir(self, sel, texto, rapido=False):
         self.clic(sel)
@@ -489,6 +491,7 @@ class Grabador:
         loc, x, y = self._centro(sel)
         self.mover(x, y)
         self.pausa(0.2)
+        self.efecto = self.ahora()
         try:
             loc.select_option(label=valor)
         except Exception:
@@ -498,12 +501,14 @@ class Grabador:
     def marcar(self, sel):
         loc, x, y = self._centro(sel)
         self.mover(x, y)
+        self.efecto = self.ahora()
         loc.check()
         self.pausa(0.35)
 
     def resaltar(self, sel):
         loc, x, y = self._centro(sel)
         loc.evaluate("e => e.classList.add('tut-resalte')")
+        self.efecto = self.ahora()
         self.mover(x, y, 0.4)
 
     def quitar_resaltes(self):
@@ -1058,14 +1063,14 @@ def menu(g, etiquetas):
     # Con el menú plegado, se abre con su botón (si ya está abierto, otro clic lo cerraría).
     boton = g.pg.locator('#btn-menu-movil')
     if boton.is_visible() and boton.get_attribute('aria-expanded') != 'true':
-        g.clic('#btn-menu-movil')
-        g.pausa(0.4)
+        g.clic('#btn-menu-movil', rapido=True)
+        g.pausa(0.25)
     for i, t in enumerate(etiquetas):
         sel = '#menu-lateral :is(summary,a):has-text("%s") >> visible=true' % t
         es_grupo = g.pg.locator(sel).first.evaluate('e => e.tagName') == 'SUMMARY'
         if es_grupo and g.pg.locator(sel).first.evaluate('e => e.parentElement.open'):
             continue        # el grupo ya está abierto: un clic lo cerraría
-        g.clic(sel)
+        g.clic(sel, rapido=True)
         if i == len(etiquetas) - 1 and not es_grupo:
             g.pg.wait_for_load_state('networkidle')
             g.pausa(0.3)
@@ -1077,6 +1082,198 @@ def ejecutar(g, acciones, contexto):
             _ejecutar_una(g, accion, contexto)
         except Exception as e:
             raise RuntimeError('%s → %s' % (json.dumps(accion, ensure_ascii=False), str(e).splitlines()[0])) from None
+
+
+# ------------------------------------------------------------------------------------- pantalla al ritmo de la voz
+# Decisión del Subdirector Académico (2026-12-21): la pantalla iba adelantada a su voz porque cada paso hacía todas sus
+# acciones al empezar el párrafo. Ahora cada acción espera a que la voz mencione su botón o su opción (tiempos por
+# palabra de Whisper sobre la toma, palabras_voz.py); las acciones sin nombre se reparten entre las que sí lo tienen.
+# La pantalla espera a la voz, nunca al revés.
+VISIBLES = {'clic', 'texto', 'menu', 'resaltar', 'marcar', 'escribir', 'elegir', 'elegir_primera', 'subir', 'garabato',
+            'arrastrar', 'desplazar', 'ir'}
+# Segundos entre que empieza la acción y que se ve su efecto (el cursor viaja antes del clic).
+ADELANTO = {'clic': 0.95, 'texto': 0.95, 'menu': 0.7, 'escribir': 0.95, 'marcar': 0.6, 'elegir': 1.0, 'elegir_primera': 1.0,
+            'resaltar': 0.15, 'subir': 0.7, 'garabato': 0.7, 'arrastrar': 0.7, 'desplazar': 0.1, 'ir': 0.0}
+TOLERANCIA_SYNC = float(os.environ.get('TUTORIALES_TOLERANCIA_SYNC', '0.3'))
+
+
+def _norm(t):
+    import unicodedata
+    t = unicodedata.normalize('NFD', str(t).lower())
+    t = ''.join(c for c in t if unicodedata.category(c) != 'Mn')
+    return re.findall(r'[a-z0-9]+', t)
+
+
+# Silencios que se insertan en la voz justo antes de una mención que la pantalla no alcanza a tiempo (cargas de página,
+# cambio de sesión, escritura): {clave del párrafo: {índice de palabra: segundos}}. Se aprenden de la medición de una
+# grabación y se aplican en la siguiente; generar() repite la grabación hasta que el desfase queda en tolerancia.
+PAUSAS_VOZ = os.path.join(TRABAJO, 'sincronia_pausas.json')
+
+
+def _pausas():
+    return json.load(open(PAUSAS_VOZ, encoding='utf-8')) if os.path.exists(PAUSAS_VOZ) else {}
+
+
+def voz_con_pausas(wav, dur):
+    """La toma con los silencios aprendidos insertados entre palabras (nunca dentro de una) y sus tiempos por palabra
+    corridos; sin pausas, la toma original."""
+    clave = os.path.splitext(os.path.basename(wav))[0]
+    pausas = {int(k): float(v) for k, v in _pausas().get(clave, {}).items() if float(v) > 0}
+    palabras = palabras_de(wav)
+    if not pausas or not palabras:
+        return wav, dur
+    destino = os.path.join(TRABAJO, 'voz_sync')
+    os.makedirs(destino, exist_ok=True)
+    firma = hashlib.sha256(json.dumps(sorted(pausas.items())).encode()).hexdigest()[:8]
+    ruta = os.path.join(destino, '%s_%s.wav' % (clave, firma))
+    with wave.open(wav) as w:
+        tasa, datos = w.getframerate(), w.readframes(w.getnframes())
+    cortes = []
+    for k, seg in sorted(pausas.items()):
+        if 0 < k < len(palabras):
+            corte = (palabras[k - 1]['f'] + palabras[k]['i']) / 2      # en el hueco entre las dos palabras
+        elif k == 0:
+            corte = max(0.0, palabras[0]['i'] - 0.05)
+        else:
+            continue
+        cortes.append((corte, seg, k))
+    salida, previo, nuevas, extra = bytearray(), 0, [dict(p) for p in palabras], 0.0
+    for corte, seg, k in cortes:
+        pos = int(corte * tasa) * 2
+        salida += datos[previo:pos] + b'\0' * (int(seg * tasa) * 2)
+        previo = pos
+        for p in nuevas[k:]:
+            p['i'] += seg
+            p['f'] += seg
+        extra += seg
+    salida += datos[previo:]
+    if not os.path.exists(ruta):
+        with wave.open(ruta, 'wb') as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(tasa)
+            w.writeframes(bytes(salida))
+    with open(os.path.splitext(ruta)[0] + '.palabras.json', 'w', encoding='utf-8') as f:
+        json.dump([{'p': p['p'], 'i': round(p['i'], 3), 'f': round(p['f'], 3)} for p in nuevas], f, ensure_ascii=False)
+    return ruta, dur + extra
+
+
+def aprender_pausas(mediciones):
+    """Suma, a las pausas de cada párrafo, el retraso medido de la pantalla frente a la voz. Devuelve si cambió algo."""
+    pausas, cambio = _pausas(), False
+    for m in mediciones:
+        if m['desfase'] > TOLERANCIA_SYNC:
+            d = pausas.setdefault(m['clave'], {})
+            d[str(m['palabra'])] = round(float(d.get(str(m['palabra']), 0.0)) + m['desfase'] + 0.1, 2)
+            cambio = True
+    if cambio:
+        with open(PAUSAS_VOZ, 'w', encoding='utf-8') as f:
+            json.dump(pausas, f, ensure_ascii=False, indent=1)
+    return cambio
+
+
+def palabras_de(wav):
+    ruta = os.path.splitext(wav)[0] + '.palabras.json'
+    if not os.path.exists(ruta):
+        return None
+    return [dict(w, n=(_norm(w['p']) or [''])[0]) for w in json.load(open(ruta, encoding='utf-8'))]
+
+
+def preparar_palabras(wavs):
+    """Calcula con Whisper los tiempos por palabra de las tomas que aún no los tienen (una sola vez por toma)."""
+    faltan = sorted({w for w in wavs if w and not os.path.exists(os.path.splitext(w)[0] + '.palabras.json')})
+    if not faltan:
+        return
+    py = os.environ.get('TUTORIALES_WHISPER_PY', os.path.expanduser(r'~\.conda\envs\audiovisual\python.exe'))
+    if not os.path.exists(py):
+        raise RuntimeError('Para sincronizar la pantalla con la voz hace falta Whisper (TUTORIALES_WHISPER_PY).')
+    subprocess.run([py, os.path.join(AQUI, 'palabras_voz.py'), *faltan], check=True,
+                   env=dict(os.environ, PYTHONIOENCODING='utf-8'), stdout=subprocess.DEVNULL)
+
+
+def etiqueta(accion, contexto):
+    """Texto visible que la voz nombra al pedir la acción: el de has-text(…), el de `texto`, la opción elegida o la
+    última opción del menú. None si la acción no lo tiene."""
+    (clave, valor), = accion.items()
+    if clave == 'menu':
+        valor = valor if isinstance(valor, list) else [valor]
+        return str(valor[-1]).format(**contexto)
+    if clave == 'texto':
+        return str(valor).format(**contexto)
+    if clave in ('elegir',) and isinstance(valor, list):
+        return str(valor[1]).format(**contexto)
+    sel = valor[0] if isinstance(valor, list) and valor else valor
+    m = re.search(r"has-text\((['\"])(.+?)\1\)", str(sel))
+    return m.group(2).format(**contexto) if m else None
+
+
+def _buscar(palabras, texto, desde):
+    """Índice de la palabra donde la voz empieza a decir `texto` (a partir de `desde`), o None."""
+    import difflib
+    objetivo = [t for t in _norm(texto) if len(t) > 2] or _norm(texto)
+    if not objetivo or not palabras:
+        return None
+    parecido = lambda a, b: a == b or difflib.SequenceMatcher(None, a, b).ratio() >= 0.8
+    mejor = None
+    for k in range(desde, len(palabras)):
+        if not parecido(palabras[k]['n'], objetivo[0]):
+            continue
+        # Las siguientes palabras significativas de la etiqueta deben aparecer poco después.
+        resto, j, ok = objetivo[1:3], k + 1, True
+        for t in resto:
+            while j < len(palabras) and j < k + 6 and not parecido(palabras[j]['n'], t):
+                j += 1
+            if j >= len(palabras) or j >= k + 6:
+                ok = False
+                break
+            j += 1
+        if ok:
+            return k
+        mejor = mejor if mejor is not None else k
+    return mejor
+
+
+def programar(acciones, palabras, dur, contexto):
+    """Segundo del párrafo en que debe VERSE cada acción visible (None para las demás) y cuáles están ancladas a una
+    mención de la voz."""
+    n = len(acciones)
+    t = [None] * n
+    ancla = [None] * n         # índice de la palabra de la voz a la que quedó anclada (None: sin mención)
+    cursor = 0
+    for i, a in enumerate(acciones):
+        clave = next(iter(a))
+        if clave not in VISIBLES:
+            continue
+        e = etiqueta(a, contexto)
+        k = _buscar(palabras, e, cursor) if e and palabras else None
+        if k is not None:
+            t[i], ancla[i], cursor = palabras[k]['i'], k, k + 1
+    vis = [i for i, a in enumerate(acciones) if next(iter(a)) in VISIBLES]
+    # Las visibles sin mención se reparten entre la anterior anclada (o el inicio) y la siguiente (o el final de la voz).
+    fin = max(0.0, dur - 0.4)
+    j = 0
+    while j < len(vis):
+        if t[vis[j]] is not None:
+            j += 1
+            continue
+        k = j
+        while k < len(vis) and t[vis[k]] is None:
+            k += 1
+        a0 = t[vis[j - 1]] if j > 0 else None
+        b0 = t[vis[k]] if k < len(vis) else fin
+        hueco = k - j
+        for m in range(hueco):
+            if a0 is None:
+                t[vis[j + m]] = (b0 * m / hueco) if k < len(vis) else (b0 * m / max(1, hueco))
+            else:
+                t[vis[j + m]] = a0 + (b0 - a0) * (m + 1) / (hueco + 1)
+        j = k
+    # Nunca hacia atrás en el tiempo.
+    ultimo = 0.0
+    for i in vis:
+        t[i] = max(t[i], ultimo)
+        ultimo = t[i]
+    return t, ancla
 
 
 def _ejecutar_una(g, accion, contexto):
@@ -1238,6 +1435,11 @@ def generar(ruta_guion, solo_voz=False, formatos=('horizontal', 'vertical')):
     for parte in partes:
         parte['audios'] = [voz.frase(_con_datos(p['decir'], parte['datos'])) if p.get('decir') else (None, 0.0) for p in parte['pasos']]
         parte['a_titulo'] = voz.frase(parte['titulo_tramo'] + '.') if compuesto else None
+    if isinstance(voz, VozGrabada):
+        preparar_palabras([w for parte in partes for w, _ in parte['audios']])
+        originales = [list(parte['audios']) for parte in partes]
+        for parte, orig in zip(partes, originales):
+            parte['audios'] = [voz_con_pausas(w, d) if w else (w, d) for w, d in orig]
     sin_frase_de_cierre(guion)
     intro = pregunta_inicial(guion)
     a_intro = voz.frase(intro)
@@ -1245,10 +1447,20 @@ def generar(ruta_guion, solo_voz=False, formatos=('horizontal', 'vertical')):
         return None
     os.makedirs(os.path.join(SALIDA, guion['serie_carpeta']), exist_ok=True)
     salidas = []
+    intentos = int(os.environ.get('TUTORIALES_INTENTOS_SYNC', '3'))
     for formato in formatos:
         sufijo = usar_formato(formato)['sufijo']
         try:
-            salidas.append(_grabar_y_montar(guion, nombre + sufijo, partes, compuesto, intro, a_intro, formato))
+            for intento in range(intentos):
+                salida = _grabar_y_montar(guion, nombre + sufijo, partes, compuesto, intro, a_intro, formato)
+                medido = json.load(open(os.path.join(SALIDA, nombre + sufijo + '_sincronia.json'), encoding='utf-8'))
+                # La pantalla no alcanzó alguna mención: se agrega silencio antes de ella y se vuelve a grabar.
+                if not isinstance(voz, VozGrabada) or intento == intentos - 1 or not aprender_pausas(medido):
+                    break
+                print('  sincronía: agrego pausas en la voz y vuelvo a grabar (%s, intento %d)' % (formato, intento + 2), flush=True)
+                for parte, orig in zip(partes, originales):
+                    parte['audios'] = [voz_con_pausas(w, d) if w else (w, d) for w, d in orig]
+            salidas.append(salida)
         finally:
             usar_formato('horizontal')
     meta = os.path.join(SALIDA, nombre + '.json')
@@ -1274,6 +1486,7 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
     gente = participantes(guion)
     con_panel = len(gente) >= 2 or formato == 'vertical'   # en vertical la captura siempre va reducida a la zona segura
     linea = []                      # (segundo del tramo de pantalla, quién actúa)
+    sincronia, sincronia_pasos = [], []     # desfase entre la mención en la voz y la acción en pantalla
     with sync_playwright() as pw:
         for n, parte in enumerate(partes, 1):
             contexto = parte['datos']
@@ -1294,7 +1507,26 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
                     inicio = g.ahora()
                     if wav:
                         frases.append((t_portada + desfase + inicio, wav, _con_datos(paso['decir'], contexto)))
-                    ejecutar(g, paso.get('hacer', []), contexto)
+                    acciones = paso.get('hacer', []) or []
+                    tiempos, ancla = programar(acciones, palabras_de(wav) if wav else None, dur, contexto)
+                    for accion, objetivo, anclada in zip(acciones, tiempos, ancla):
+                        clave = next(iter(accion))
+                        if objetivo is not None:
+                            adelanto = ADELANTO.get(clave, 0.0)
+                            if clave == 'menu':     # abre el menú y cada grupo antes de llegar a la opción nombrada
+                                v = accion['menu']
+                                adelanto = 0.75 * len(v if isinstance(v, list) else [v]) + 1.05
+                            espera = objetivo - adelanto - (g.ahora() - inicio)
+                            if espera > 0:
+                                g.pausa(espera)
+                        g.efecto = None
+                        ejecutar(g, [accion], contexto)
+                        if anclada is not None and g.efecto is not None:
+                            sincronia.append({'paso': len(sincronia_pasos), 'clave': os.path.basename(wav).split('_')[0][:16],
+                                              'palabra': anclada, 'accion': clave, 'etiqueta': etiqueta(accion, contexto),
+                                              'voz': round(objetivo, 2), 'pantalla': round(g.efecto - inicio, 2),
+                                              'desfase': round(g.efecto - inicio - objetivo, 2)})
+                    sincronia_pasos.append(1)
                     avisar_dominio_en_pantalla(g, paso.get('decir') or '')
                     resto = dur - (g.ahora() - inicio)
                     if resto > 0:
@@ -1315,6 +1547,11 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
                 raise RuntimeError(('tramo %s: ' % parte['id_tramo'] if compuesto else '') + str(e)) from None
             finally:
                 g.cerrar()
+    with open(os.path.join(SALIDA, nombre + '_sincronia.json'), 'w', encoding='utf-8') as f:
+        json.dump(sincronia, f, ensure_ascii=False, indent=1)
+    peor = max([abs(x['desfase']) for x in sincronia] or [0.0])
+    print('  sincronía %s: %d acciones ancladas a la voz, desfase máximo %.2f s%s' % (
+        formato, len(sincronia), peor, '' if peor <= TOLERANCIA_SYNC else '  (REVISAR: mayor que %.1f s)' % TOLERANCIA_SYNC), flush=True)
     salida = montar(nombre, cuadros, frases, desfase, portada, cierre, t_portada, t_cierre,
                     (gente, linea) if con_panel else None)
     if formato == 'horizontal':
