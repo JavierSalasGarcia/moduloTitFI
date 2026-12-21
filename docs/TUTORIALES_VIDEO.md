@@ -96,9 +96,48 @@ en caché (por texto: si la frase no cambia no se vuelve a sintetizar) y los cua
    «Listo, ya sabes…», «¡Listo!» ni otra despedida: el último paso tampoco empieza con «Listo». `motor.py` se niega a
    generar un guion que traiga `cierre:` o cuyo último paso empiece así.
 
+6. **Una función completa por video, de punta a punta** (aprobado por el Subdirector Académico el 2026-12-21). No se
+   parte un trámite en varios videos: quien lo ve se pierde y serían demasiados. Lo más corto posible sin saltarse pasos;
+   menos de un minuto es deseable, no obligatorio. El catálogo vigente son 13 videos (ver «Generación limpia» abajo).
+7. **Estilo de la narración** (las de reinscripción del 2026-12-21 son el modelo):
+   - Pasos numerados, una frase o dos por paso, en segunda persona y en presente: «Abre el menú, entra a … y presiona …».
+   - Cada botón, pestaña o casilla se nombra entre comillas latinas con su texto exacto en pantalla: «Crear cuenta»,
+     «¿Qué está mal?», «Enviar a revisión».
+   - Se dice para qué sirve cada dato cuando no es obvio («con él, Traza FI busca en el padrón tu carrera y tu plan») y la
+     consecuencia de no hacerlo («sin este paso no verás tu fecha de reinscripción»).
+   - Las alternativas reales de la pantalla en una frase: «Si no llega, revisa tu correo no deseado o presiona …»,
+     «"Guardar borrador" la guarda para terminarla después».
+   - Cuando interviene otra persona se cambia de rótulo y se dice quién es y qué hace («Ahora Rocío Ejemplo, de la
+     Coordinación, abre …»), y se regresa a quien hace el trámite para mostrar lo que le llega.
+   - Sin muletillas ni introducciones; el último paso es una acción o un resultado concreto.
+   - La voz va a 1.15× (`TUTORIALES_VELOCIDAD`), con el mismo tono.
+   - Antes de grabar, la narración se manda al Subdirector Académico para su visto bueno.
+
 Nombres ficticios: solo con apellido «Ejemplo» y sin parecido con personas reales. Las cuentas que entran a Traza FI
 deben ser de uaemex.mx (el inicio de sesión no admite otro dominio), así que usan `nombre.ejemplo@uaemex.mx`; un invitado
 sin cuenta usa `@ejemplo.com` o `@ejemplo.mx`.
+
+## Generación limpia (2026-12-21)
+
+Se retiraron todos los guiones anteriores salvo los de Reuniones (respaldo en `D:\Proyectos\_respaldo_guiones_2026-12-20.zip`
+y lo generado en `D:\Proyectos\trazafi-backups\tutoriales_desechados_2026-12-20`). Los 13 videos aprobados, cada uno en
+vertical y horizontal:
+
+| # | Pregunta | Para |
+|---|---|---|
+| 1 | ¿Cómo activar tu cuenta de Traza FI? | alumnos |
+| 2 | ¿Cómo consultar tu fecha de reinscripción y tu plan de estudios? | alumnos |
+| 3 | ¿Cómo solicitar altas y bajas de unidades de aprendizaje? | alumnos y coordinación |
+| 4 | ¿Cómo convocar una reunión? | todos |
+| 5 | ¿Cómo convocar varias reuniones con una tabla o un CSV? | coordinaciones |
+| 6 | ¿Cómo apartar un auditorio o una sala? | profesores y personal |
+| 7 | ¿Cómo firmar documentos y verificar un PDF firmado? | firmantes |
+| 8 | ¿Cómo publicar un aviso o un evento? | quien publica |
+| 9 | Titulación con trabajo escrito | alumnos y quienes intervienen |
+| 10 | Titulación sin trabajo escrito | alumnos y quienes intervienen |
+| 11 | Obtención de grado en posgrado | alumnos de posgrado y Estudios Avanzados |
+| 12 | Revisor, asesor y sinodal | profesores |
+| 13 | Validar y cotejar documentos | personal de Titulación y de Estudios Avanzados |
 
 ## Guiones
 

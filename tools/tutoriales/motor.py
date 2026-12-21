@@ -60,7 +60,7 @@ VERDE, VERDE_CLARO, ORO = (44, 82, 52), (238, 244, 239), (156, 132, 18)
 FUENTE = os.path.join(RAIZ, 'lib', 'fpdf', 'font', 'unifont', 'DMSans-{}.ttf')
 PAUSA = 0.45                                   # silencio entre frases (s)
 # Velocidad de la voz sin cambiar el tono (atempo de ffmpeg sobre cada frase guardada); 1.0 = como la genera el modelo.
-VELOCIDAD = float(os.environ.get('TUTORIALES_VELOCIDAD', '1.0'))
+VELOCIDAD = float(os.environ.get('TUTORIALES_VELOCIDAD', '1.15'))   # 1.15× aprobado el 2026-12-21
 
 # Cómo debe leer la voz algunas palabras; el subtítulo conserva la escritura original.
 PRONUNCIACION = [
