@@ -41,7 +41,7 @@ FORMATOS = {
     'horizontal': {'ancho': 1280, 'alto': 720, 'escala': 1.5, 'movil': False, 'sufijo': '', 'video': (1920, 1080)},
     # Vertical para Reels de Instagram y Facebook: la pantalla del teléfono (414 de ancho) se captura más baja para que
     # quepa, con los avatares y los subtítulos, dentro de la zona segura (ZONA_SEGURA) del video de 1080 × 1920.
-    'vertical': {'ancho': 414, 'alto': 428, 'escala': 880 / 414, 'movil': True, 'sufijo': '_vertical', 'video': (1080, 1920)},
+    'vertical': {'ancho': 414, 'alto': 458, 'escala': 880 / 414, 'movil': True, 'sufijo': '_vertical', 'video': (1080, 1920)},
 }
 UA_MOVIL = ('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) '
             'Version/17.0 Mobile/15E148 Safari/604.1')
@@ -67,9 +67,9 @@ def _captura():
 
 # Zona segura del vertical en Reels de Instagram y Facebook (px del video 1080 × 1920): arriba el encabezado, abajo el
 # nombre de la cuenta y el texto de la publicación, a la derecha los íconos (me gusta, comentar, compartir).
-ZONA_SEGURA = {'arriba': 250, 'abajo': 450, 'izquierda': 60, 'derecha': 140}
-FILA_AVATARES = 165       # alto del renglón de avatares (vertical), justo debajo de la franja libre de arriba
-ALTO_SUBTITULOS = 140     # espacio de dos renglones de subtítulos, debajo de la captura (vertical)
+ZONA_SEGURA = {'arriba': 250, 'abajo': 320, 'izquierda': 60, 'derecha': 140}
+FILA_AVATARES = 245       # alto del renglón de avatares (vertical), justo debajo de la franja libre de arriba
+ALTO_SUBTITULOS = 130     # espacio de dos renglones de subtítulos, debajo de la captura (vertical)
 FPS = 30
 VERDE, VERDE_CLARO, ORO = (44, 82, 52), (238, 244, 239), (156, 132, 18)
 FUENTE = os.path.join(RAIZ, 'lib', 'fpdf', 'font', 'unifont', 'DMSans-{}.ttf')
@@ -768,28 +768,32 @@ def dibujar_panel(ruta, gente, activo):
         if vertical:
             util = W - z['izquierda'] - z['derecha']
             celda = util / n
-            cx, cy = z['izquierda'] + celda * i + celda / 2, z['arriba'] + 54
+            cx, cy = z['izquierda'] + celda * i + celda / 2, z['arriba'] + 60
             ancho_txt = celda - 10
         else:
             celda = min(210, H / n)
             cx, cy = W - PANEL / 2, (H - celda * n) / 2 + celda * i + 62
             ancho_txt = PANEL - 16
-        r = (42 if es else 33) if vertical else (58 if es else 46)
+        r = (56 if es else 46) if vertical else (58 if es else 46)
         color = COLORES_AVATAR[i % len(COLORES_AVATAR)] if es else ('#5B6B5E' if vertical else '#374151')
         if es:
             d.rounded_rectangle((cx - r - 7, cy - r - 7, cx + r + 7, cy + r + 7), radius=int(r * 0.55), fill='#E0A800')
         icono = icono_personaje(int(2 * r), i, femenino, es)
         img.paste(icono, (int(cx - r), int(cy - r)), icono)
-        gris = ('#A3B1A6', '#8A9A8D', '#7D8C80') if vertical else ('#9CA3AF', '#6B7280', '#4B5563')
-        y = cy + r + (12 if es else 10) if not vertical else cy + 42 + 13
-        for texto, peso, tam, col in ((nombre, 'Bold', (23 if es else 20) if vertical else (26 if es else 22), '#FFFFFF' if es else gris[1]),
-                                      (papel, 'Regular', (18 if es else 16) if vertical else (21 if es else 18), '#E5D9A0' if es else gris[2])):
+        # Texto con buen contraste también en gris: en vertical, nombre de pila grande y el papel en hasta dos renglones.
+        gris = ('#C9D3CB', '#B7C4BA') if vertical else ('#C3C8D0', '#A8AFBA')
+        y = cy + r + (12 if es else 10) if not vertical else cy + 56 + 10
+        renglones = [(nombre.split()[0] if vertical else nombre, 'Bold', 40 if vertical else 32, '#FFFFFF' if es else gris[0])]
+        fu_p = _fuente('Regular', 28 if vertical else 25)
+        for parte in (_ajustar(d, papel, fu_p, ancho_txt)[:2] if vertical else [papel]):
+            renglones.append((parte, 'Regular', 28 if vertical else 25, '#F0DC8C' if es else gris[1]))
+        for texto, peso, tam, col in renglones:
             fu = _fuente(peso, tam)
-            while d.textlength(texto, font=fu) > ancho_txt and tam > 12:
+            while d.textlength(texto, font=fu) > ancho_txt and tam > 22:
                 tam -= 1
                 fu = _fuente(peso, tam)
             d.text((cx, y), texto, font=fu, fill=col, anchor='ma')
-            y += tam + (3 if vertical else 6)
+            y += tam + (4 if vertical else 6)
     img.save(ruta)
 
 
