@@ -20,7 +20,7 @@
       "condicion": "App\\Modules\\Padron\\PadronController::puedeValidar"
     },
     {
-      "seccion": "Gestión de mi área",
+      "seccion": "Gestión",
       "titulo": "Padrón de alumnos",
       "ruta": "padron",
       "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],

@@ -74,7 +74,7 @@ final class Pestanas
             ['teams', 'Carpetas de Teams'],
             ['ingesta/nueva', 'Agregar a la biblioteca'],
         ]],
-        // La primera pestaña visible decide el grupo: con las de la administración va en «Administración»; sin ellas, en «Gestión de mi área».
+        // La primera pestaña visible decide el grupo: con las de la administración va en «Administración»; sin ellas, en «Gestión».
         'personas' => ['titulo' => 'Personas y permisos', 'descripcion' => 'Cuentas, permisos y coordinaciones, puestos y relevos, accesos especiales, adscripciones de profesores y cambios de perfil por validar.', 'pestanas' => [
             ['ajustes/usuarios', 'Permisos y coordinaciones'],
             ['ajustes/accesos', 'Cuentas y acceso'],

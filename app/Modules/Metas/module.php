@@ -14,7 +14,7 @@ return [
     'menu' => [
         ['seccion' => 'RECURSOS', 'titulo' => 'Metas del Plan de Desarrollo', 'ruta' => 'metas', 'icono' => 'lista',
          'roles' => ['admin', 'titular', 'operativo', 'coordinador', 'profesor'], 'orden' => 31,
-         'descripcion' => 'Lo que tu área debe ejecutar y registrar cada trimestre, con sus evidencias y su revisión.',
+         'descripcion' => 'Lo que tu área debe ejecutar cada trimestre y, para los profesores, los catálogos de comisiones y el seguimiento de las suyas.',
          'condicion' => 'App\\Modules\\Metas\\Services\\Puestos::disponible'],
     ],
     'rutas' => [

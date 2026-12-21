@@ -32,7 +32,7 @@
       "condicion": "App\\Modules\\Reinscripciones\\ReinscripcionesController::esRevisor"
     },
     {
-      "seccion": "Gestión de mi área",
+      "seccion": "Gestión",
       "titulo": "Reinscripciones: configuración",
       "ruta": "reinscripciones/configuracion",
       "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],

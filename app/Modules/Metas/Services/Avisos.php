@@ -128,7 +128,7 @@ final class Avisos
         if (count($entregas) > 30) {
             $l[] = '- y ' . (count($entregas) - 30) . ' más.';
         }
-        return implode("\n", $l) . "\n\nRegístralas en Traza FI: Gestión de mi área → Metas del Plan de Desarrollo.";
+        return implode("\n", $l) . "\n\nRegístralas en Traza FI: Gestión → Metas del Plan de Desarrollo.";
     }
 
     private static function enviar(string $email, string $titulo, string $cuerpo): string

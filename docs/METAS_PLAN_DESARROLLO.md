@@ -8,9 +8,9 @@ reparto entre coordinaciones y supuestos están en ese resumen.
 
 ## Dónde está
 
-- **Gestión de mi área → Metas del Plan de Desarrollo** (`/metas`): lo que le toca al puesto de la sesión, con filtro por
+- **Gestión → Metas del Plan de Desarrollo** (`/metas`): lo que le toca al puesto de la sesión, con filtro por
   semestre (por omisión, el semestre en curso o 2027A si aún no empieza), año o toda la administración, y por área.
-- **Gestión de mi área → Funciones de mi área** (`/funciones`): funciones del manual y proyectos del Anexo 1 que atiende el
+- **Gestión → Funciones de mi área** (`/funciones`): funciones del manual y proyectos del Anexo 1 que atiende el
   área (migración 120). Ya no es pestaña de «Mi perfil».
 - `/metas/entrega/{id}`: una entrega programada (meta, actividades, evidencia esperada, envío del .zip, revisión, historial).
 - `/metas/programacion/{id}`: cambiar puesto responsable, cantidades y fechas límite de una asignación, con bitácora.
@@ -116,3 +116,11 @@ comisiones no hagan lo mismo. Cada ficha ocupa hasta dos páginas y el QR va al 
 - Planes de acción de las 193 fichas de 2027 en `app/Modules/Metas/datos/planes_2027.json` (solo para el PDF). Fichas de
   acreditación: ICI CACEI (prórroga a junio de 2027); IME CACEI y ICO CONAIC vencen en diciembre de 2027 (visita y dictamen antes);
   IEL y ISES CIEES vigentes a 2029 (en 2027 solo seguimiento de recomendaciones); IA, carpeta de evaluabilidad sin organismo definido.
+
+### Profesores sin puesto de área
+
+- El menú «Gestión» (antes «Gestión de mi área») muestra «Metas del Plan de Desarrollo» a toda cuenta con rol de profesor
+  (`Puestos::disponible`). Quien no tiene puesto ni administración (`Puestos::soloComisiones`) ve en `/metas` solo la vista
+  `profesor`: «Mis comisiones» (`Comisiones::delProfesor`: postulaciones, invitaciones e integraciones con su papel, estado,
+  entregas y enlace al panel) y los catálogos con sus PDF. No ve tableros de áreas ni metas de otros.
+- La vista agrupa por tipo de meta; hoy el único es el Plan de Desarrollo 2026-2030. Otro tipo se agrega como otra entrada de `$tipos`.

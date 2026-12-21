@@ -254,6 +254,15 @@ final class MetasController extends Controller
         if (!Puestos::disponible()) {
             $this->noEncontrado();
         }
+        if (Puestos::soloComisiones()) {
+            // Profesor sin puesto de área: solo los catálogos de comisiones y el seguimiento de las suyas.
+            $this->vista('profesor', [
+                'titulo' => 'Metas del Plan de Desarrollo',
+                'areas' => Fichas::areas(),
+                'mias' => Comisiones::delProfesor((int) \App\Core\Auth::id()),
+            ]);
+            return;
+        }
         $periodo = Metas::periodo($_GET);
         $visibles = Puestos::visibles();
         $mios = Puestos::mios();

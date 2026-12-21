@@ -24,7 +24,7 @@ final class InterfaceUi
         'Comunidad' => ['slug' => 'comunidad', 'icono' => 'usuarios', 'frase' => 'Directorio, estructura académica, foro, encuestas y comisiones para conocer y participar con la comunidad.', 'directo' => true],
         'Documentos' => ['slug' => 'documentos', 'icono' => 'lista', 'frase' => 'Planes de estudio, archivo documental, biblioteca de PDF y enlaces, carpetas de Teams, documentos de la Facultad y tus enlaces.'],
         'Herramientas' => ['slug' => 'herramientas', 'icono' => 'herramienta', 'frase' => 'Utilerías rápidas para tu día a día. Funcionan en tu dispositivo y no guardan nada en Traza FI.', 'siempre' => true],
-        'Gestión de mi área' => ['slug' => 'gestion', 'icono' => 'edificio', 'frase' => 'Lo que administras para tu área: seguimiento de casos, profesores, formularios, accesos especiales y el Plan de Desarrollo.'],
+        'Gestión' => ['slug' => 'gestion', 'icono' => 'edificio', 'frase' => 'Lo que administras para tu área (seguimiento de casos, profesores, formularios, accesos especiales) y las metas del Plan de Desarrollo, con sus comisiones.'],
         'Administración' => ['slug' => 'administracion', 'icono' => 'engrane', 'frase' => 'Personas y permisos, ajustes y registro de acciones de la plataforma.'],
     ];
 
@@ -73,10 +73,10 @@ final class InterfaceUi
         'ingesta/grafo' => ['', '', 'Programas, órganos académicos, estudiantes, protocolos y documentos ligados a tu cuenta.'],
         'teams' => ['', '', 'Equipos y canales de Teams de la Facultad.'],
         'enlaces' => ['', '', 'Tu lista personal de enlaces y documentos compartidos, con buscador.'],
-        // Gestión de mi área
+        // Gestión
         'asuntos' => ['', '', 'Avances, archivos y cierre de los casos de la Subdirección.', 'Seguimiento de casos'],
         'funciones' => ['', '', 'Funciones oficiales de tu área según el Manual de Organización y los proyectos del Plan de Desarrollo que atiende.', 'Funciones de mi área'],
-        'metas' => ['', '', 'Lo que tu área debe ejecutar y registrar cada trimestre del Plan de Desarrollo, con sus evidencias y su revisión.', 'Metas del Plan de Desarrollo'],
+        'metas' => ['', '', 'Lo que tu área debe ejecutar cada trimestre del Plan de Desarrollo y los catálogos de comisiones con el seguimiento de las tuyas.', 'Metas del Plan de Desarrollo'],
         'profesores/rrhh' => ['', '', 'Para Recursos Humanos: adscripción y cuenta de cada profesor.', 'Profesores: adscripciones y cuentas'],
         'concesiones' => ['', '', 'Accesos especiales por persona, con vigencia.'],
         'formularios' => ['', '', 'Formularios con enlace privado para recabar datos de personas identificadas y descargarlos en Excel.'],
@@ -151,16 +151,16 @@ final class InterfaceUi
 
     /**
      * Grupo del menú de una entrada, por su ruta (para un centro con pestañas, la de su primera pestaña visible).
-     * Una tarea va en un solo grupo: oficios y constancias en Trámites; lo que se administra para un área, en «Gestión de mi área».
+     * Una tarea va en un solo grupo: oficios y constancias en Trámites; lo que se administra para un área, en «Gestión».
      */
     private static function grupoDe(array $item): string
     {
         $ruta = explode('?', explode('#', (string) $item['ruta'])[0])[0];
         $root = explode('/', $ruta)[0];
         if (($item['centro'] ?? '') === 'oficios' || $ruta === 'eventos/oficios') return 'Trámites y seguimiento';
-        if ($ruta === 'perfil/cambios' || $ruta === 'fila/plan' || str_starts_with($ruta, 'fila/plan/')) return 'Gestión de mi área';
+        if ($ruta === 'perfil/cambios' || $ruta === 'fila/plan' || str_starts_with($ruta, 'fila/plan/')) return 'Gestión';
         if ($ruta === 'padron/validar') return 'Trámites y seguimiento';
-        if ($ruta === 'reinscripciones/configuracion') return 'Gestión de mi área';
+        if ($ruta === 'reinscripciones/configuracion') return 'Gestión';
         return match ($root) {
             '', 'notificaciones', 'seguridad', 'perfil' => 'Inicio',
             'tickets', 'solicitudes', 'firmas', 'grupos-destinatarios', 'verificar-pdf', 'fila', 'constancias', 'oficios', 'reinscripciones' => 'Trámites y seguimiento',
@@ -169,7 +169,7 @@ final class InterfaceUi
             'posgrado' => 'Obtención de grado',
             'consejos' => 'Consejos',
             'foro', 'encuestas', 'comisiones', 'concursos', 'directorio' => 'Comunidad',
-            'asuntos', 'profesores', 'formularios', 'concesiones', 'padron', 'funciones', 'metas' => 'Gestión de mi área',
+            'asuntos', 'profesores', 'formularios', 'concesiones', 'padron', 'funciones', 'metas' => 'Gestión',
             'ajustes' => 'Administración',
             'herramientas' => 'Herramientas',
             'recursos' => empty($item['dinamico']) ? 'Administración' : 'Documentos',

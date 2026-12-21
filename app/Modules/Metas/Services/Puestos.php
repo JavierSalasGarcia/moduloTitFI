@@ -155,7 +155,13 @@ final class Puestos
     /** ¿Hay algo que mostrarle a la sesión? (condición del menú). */
     public static function disponible(): bool
     {
-        return self::mios() !== [] || self::esAdmin() || Comisiones::mias() !== [];
+        return self::mios() !== [] || self::esAdmin() || Comisiones::mias() !== [] || \App\Core\Auth::tieneRol('profesor');
+    }
+
+    /** Sin puesto de área ni administración: solo ve los catálogos y sus propias comisiones. */
+    public static function soloComisiones(): bool
+    {
+        return self::mios() === [] && !self::esAdmin() && !self::veTodo();
     }
 
     /**

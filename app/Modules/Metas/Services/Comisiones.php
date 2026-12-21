@@ -111,6 +111,41 @@ final class Comisiones
         });
     }
 
+    /**
+     * Seguimiento de un profesor: comisiones donde fue invitado o es integrante (con su papel) y aquellas a las que se postuló
+     * sin estar todavía invitado. Cada fila trae entregas del año y el enlace a su panel.
+     */
+    public static function delProfesor(int $uid): array
+    {
+        $r = [];
+        try {
+            foreach (Database::todas("SELECT c.*, m.estado AS mi_estado, m.papel AS mi_papel FROM pdm_comisiones c JOIN pdm_comision_miembros m ON m.comision_id = c.id
+                WHERE m.usuario_id = ? AND m.estado <> 'rechazado' ORDER BY c.anio, c.id", [$uid]) as $c) {
+                $e = Metas::entrega((int) $c['entrega_id']);
+                if (!$e) {
+                    continue;
+                }
+                $panel = in_array($c['estado'], ['aprobada', 'cumplida', 'constancia'], true) && $c['mi_estado'] === 'aceptado';
+                $r[] = $c + ['ficha' => Fichas::identificador($e), 'entregas' => Metas::delAnio($e),
+                    'enlace' => $panel ? 'metas/tarea/' . (int) $e['id'] : Fichas::ruta($e),
+                    'situacion' => $c['mi_estado'] === 'invitado' ? 'Invitación por responder' : (self::ESTADOS[$c['estado']] ?? '')];
+            }
+            foreach (Database::todas('SELECT p.tarea, p.papel FROM pdm_propuestas p WHERE p.usuario_id = ?', [$uid]) as $p) {
+                $f = Database::una('SELECT entrega_id FROM pdm_fichas WHERE tarea = ?', [$p['tarea']]);
+                $e = $f ? Metas::entrega((int) $f['entrega_id']) : null;
+                if (!$e || array_filter($r, static fn($x) => self::clave($e) === $x['tarea'])) {
+                    continue;
+                }
+                $c = self::de($e);
+                $r[] = ['tarea' => self::clave($e), 'metas' => $c['metas'] ?? $e['meta_id'], 'anio' => (int) $e['anio'], 'actividad' => $c['actividad'] ?? self::titulo($e),
+                    'mi_papel' => $p['papel'], 'mi_estado' => 'postulado', 'ficha' => Fichas::identificador($e), 'entregas' => Metas::delAnio($e), 'enlace' => Fichas::ruta($e),
+                    'situacion' => self::disponible($c) ? 'Postulación enviada' : 'La comisión ya se integró'];
+            }
+        } catch (\Throwable) {
+        }
+        return $r;
+    }
+
     /** Todas las comisiones (vista de la Subdirección Académica), con sus integrantes. */
     public static function todas(?int $anio = null): array
     {

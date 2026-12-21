@@ -16,7 +16,7 @@ de 200 en 200 y se recorre página por página. El CSV lleva las columnas `cuent
 nombre, plan_version, programa, plan, periodo_inicio, periodo_termino, periodo_baja, fecha_baja`. SICDE no expone el
 correo del alumno. El archivo es dato personal: vive fuera del repositorio (`database/datos_privados/padron/`).
 
-La carga se hace en **Gestión de mi área → Padrón de alumnos** (`/padron`), solo Subdirector Académico o administración.
+La carga se hace en **Gestión → Padrón de alumnos** (`/padron`), solo Subdirector Académico o administración.
 Es repetible: actualiza por número de cuenta y Plan-Versión y nunca borra.
 
 ## Cómo se guarda
