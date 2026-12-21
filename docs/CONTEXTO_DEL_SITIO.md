@@ -507,3 +507,7 @@ En la pantalla de sesión de ambos Consejos, la solicitud y los antecedentes se 
 
 ### Cuentas repetidas en «Validar registros» (2026-12-21)
 - Cada cuenta se nombra por su correo y se recomienda cuál conservar. Siempre se conserva la del correo verificado, valen los datos de SICDE y hay una sola cuenta por estudiante (`Padron/views/_conciliar.php`, `docs/PADRON_ALUMNOS.md`).
+
+### Insignia de notificaciones y guiones 14 a 26 (2026-12-21)
+- La insignia de Notificaciones usa el mismo conteo que la lista y se recalcula después de cada acción (`Router::despachar` borra `$_SESSION['_pendientes']` en cada POST).
+- Tutoriales: el catálogo vigente son 26 videos (27 guiones, el 13 en 13-A y 13-B), en `tools/tutoriales/CATALOGO.md`; sustituye al plan de unos 125. Los textos se leen y graban en `/herramientas/voz-tutoriales`.

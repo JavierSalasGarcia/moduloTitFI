@@ -32,7 +32,7 @@ de la voz clonada. Mientras un video no tenga todos sus párrafos grabados, **no
 abrir el navegador con `FaltaGrabacion`).
 
 1. **Texto a grabar:** `python tools/tutoriales/narraciones.py` escribe `app/Modules/VozTutoriales/narraciones.json` con
-   los 13 videos (el 13 en 13-A y 13-B) y, por video, cada párrafo en el orden en que se oye: la pregunta inicial, el
+   los videos del catálogo (el 13 en 13-A y 13-B) y, por video, cada párrafo en el orden en que se oye: la pregunta inicial, el
    título de cada capítulo y el `decir` de cada paso, con sus `{datos}` ya puestos. La clave del párrafo es
    `motor.clave_voz(texto)` (SHA-256 del texto, 16 caracteres): **si cambias un `decir` o un dato que aparece en la
    narración, corre este script, haz commit y publica**; el párrafo cambiado aparece en la página como «El texto cambió:
@@ -128,7 +128,7 @@ en caché (por texto: si la frase no cambia no se vuelve a sintetizar) y los cua
 
 6. **Una función completa por video, de punta a punta** (aprobado por el Subdirector Académico el 2026-12-21). No se
    parte un trámite en varios videos: quien lo ve se pierde y serían demasiados. Lo más corto posible sin saltarse pasos;
-   menos de un minuto es deseable, no obligatorio. El catálogo vigente son 13 videos (ver «Generación limpia» abajo).
+   menos de un minuto es deseable, no obligatorio. El catálogo vigente son 26 (ver «Generación limpia» abajo).
 7. **Estilo de la narración** (las de reinscripción del 2026-12-21 son el modelo):
    - Pasos numerados, una frase o dos por paso, en segunda persona y en presente: «Abre el menú, entra a … y presiona …».
    - Cada botón, pestaña o casilla se nombra entre comillas latinas con su texto exacto en pantalla: «Crear cuenta»,
@@ -171,7 +171,7 @@ Aprobado por el Subdirector Académico; lo arma `tools/tutoriales/motor.py`, sin
 ## Generación limpia (2026-12-21)
 
 Se retiraron todos los guiones anteriores salvo los de Reuniones (respaldo en `D:\Proyectos\_respaldo_guiones_2026-12-20.zip`
-y lo generado en `D:\Proyectos\trazafi-backups\tutoriales_desechados_2026-12-20`). Los 13 videos aprobados, cada uno en
+y lo generado en `D:\Proyectos\trazafi-backups\tutoriales_desechados_2026-12-20`). Los 13 primeros aprobados y la segunda tanda (14 a 26), cada uno en
 vertical y horizontal:
 
 | # | Pregunta | Para |
@@ -189,6 +189,22 @@ vertical y horizontal:
 | 11 | Obtención de grado en posgrado | alumnos de posgrado y Estudios Avanzados |
 | 12 | Revisor, asesor y sinodal | profesores |
 | 13 | Validar y cotejar documentos | personal de Titulación y de Estudios Avanzados |
+| 14 | ¿Cómo activar tu cuenta de profesor y consultar tus oficios? | profesores |
+| 15 | ¿Cómo revisar las solicitudes de altas y bajas de tus alumnos? | coordinaciones |
+| 16 | ¿Cómo atender los protocolos y los sínodos de titulación de tu licenciatura? | coordinaciones |
+| 17 | ¿Cómo postularte a una comisión del Plan de Desarrollo? | profesores |
+| 18 | ¿Cómo subir la evidencia de tu comisión y reunir a sus integrantes? | integrantes de una comisión |
+| 19 | ¿Cómo formar una comisión del Plan de Desarrollo y enviarla a los Consejos? | coordinaciones |
+| 20 | ¿Cómo capturar tu Plan Horario? | profesores con plaza PTC, MT, TA o IxM |
+| 21 | ¿Cómo guardar tu garabato de firma para no dibujarlo cada vez? | quien firma |
+| 22 | ¿Cómo tener Traza FI en tu teléfono y recibir sus notificaciones? | todos |
+| 23 | ¿Cómo pedir una constancia y consultar las que ya tienes? | todos; pedirla, personal y coordinaciones |
+| 24 | ¿Cómo seguir y firmar el trámite de grado de tus asesorados de posgrado? | directores de tesis, sinodales y Coordinación de Estudios Avanzados |
+| 25 | ¿Cómo presentar un asunto a los Consejos y consultar el acuerdo? | profesores y coordinaciones |
+| 26 | ¿Cómo emitir, firmar y dar seguimiento a un oficio de tu área? | coordinaciones y departamentos |
+
+Los escenarios de la segunda tanda se preparan con `tools/tutoriales/preparar_guiones.php` (acciones `gui_*`), solo en local.
+La firma de oficios y constancias necesita Ghostscript: al ensayar, el servidor local se inicia con `TRAZAFI_GS`.
 
 ## Guiones
 
