@@ -504,3 +504,6 @@ En la pantalla de sesión de ambos Consejos, la solicitud y los antecedentes se 
 ### Enlaces compartidos a páginas con sesión (2026-12-17)
 - Quien abre sin sesión un enlace a cualquier página protegida ve en el inicio de sesión «Para ver la sección «X» necesitas iniciar sesión…» y, al entrar (contraseña, código, biometría o activación de cuenta), vuelve a esa misma página con su consulta (`Router::despachar`, `Auth::recordarDestino`). Solo se recuerdan rutas internas y aperturas de página (`Auth::esNavegacion`), nunca llamadas en segundo plano ni URL externas.
 - Planes de estudio: lo ve toda cuenta registrada con cualquier rol; las cuentas de egresado con correo personal (`egresado_externo`) quedan fuera, como en todo módulo distinto de Titulación.
+
+### Cuentas repetidas en «Validar registros» (2026-12-21)
+- Cada cuenta se nombra por su correo y se recomienda cuál conservar. Siempre se conserva la del correo verificado, valen los datos de SICDE y hay una sola cuenta por estudiante (`Padron/views/_conciliar.php`, `docs/PADRON_ALUMNOS.md`).
