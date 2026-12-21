@@ -193,7 +193,7 @@ final class Jurado
         if ($a['tipo'] === 'definitivo') {
             try {
                 $fuera = \App\Modules\Perfil\FirmaUaemex::revisarParaExamen(
-                    array_map(static fn(array $s): array => ['nombre' => trim(($s['grado'] ?? '') . ' ' . $s['nombre']), 'email' => (string) $s['email']], $sin),
+                    array_map(static fn(array $s): array => ['nombre' => \App\Core\Persona::conGrado((string) ($s['grado'] ?? ''), (string) $s['nombre']), 'email' => (string) $s['email']], $sin),
                     (string) $a['fecha'], trim((string) ($t['datos']['datos']['nombre'] ?? '')), 'examen definitivo'
                 );
                 if ($fuera) {

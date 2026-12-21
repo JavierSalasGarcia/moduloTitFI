@@ -24,7 +24,7 @@ $recordatorios = $recordatorios ?? [];
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
 $chk = static fn(bool $b): string => $b ? ' checked' : '';
 $valor = static fn(string $k): string => trim((string) ($i[$k] ?? '')) !== '' ? (string) $i[$k] : '—';
-$persona = static fn(string $rol): string => trim(($i[$rol . '_grado'] ?? '') . ' ' . ($i[$rol . '_nombre'] ?? '')) . (($i[$rol . '_correo'] ?? '') !== '' ? ' · ' . $i[$rol . '_correo'] : '');
+$persona = static fn(string $rol): string => \App\Core\Persona::conGrado((string) ($i[$rol . '_grado'] ?? ''), (string) ($i[$rol . '_nombre'] ?? '')) . (($i[$rol . '_correo'] ?? '') !== '' ? ' · ' . $i[$rol . '_correo'] : '');
 $emitir = static function (string $clave, string $texto, bool $primario = true) use ($gbase, $csrf, $ev, $abierto): string {
     $g = $ev['generados'][$clave] ?? null;
     $h = '';

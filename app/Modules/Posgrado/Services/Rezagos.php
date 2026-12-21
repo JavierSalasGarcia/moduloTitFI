@@ -68,7 +68,7 @@ final class Rezagos
             $filas[] = [
                 'id' => (int) $t['id'], 'folio' => (string) $t['folio'], 'nivel' => (string) $t['nivel'],
                 'nombre' => trim((string) ($i['nombre'] ?? '')) !== '' ? (string) $i['nombre'] : (string) $t['alumno_nombre'],
-                'programa' => (string) ($i['programa'] ?? ''), 'director' => trim(($i['director_grado'] ?? '') . ' ' . ($i['director_nombre'] ?? '')),
+                'programa' => (string) ($i['programa'] ?? ''), 'director' => \App\Core\Persona::conGrado((string) ($i['director_grado'] ?? ''), (string) ($i['director_nombre'] ?? '')),
                 'momento' => (int) $ev['actual'], 'paso' => (string) ($ev['paso']['titulo'] ?? ''),
                 'manos' => self::MANOS[$turno] ?? '—', 'turno' => $turno, 'dias' => $dias, 'semaforo' => $sem,
                 'resultado' => (string) ($t['resultado'] ?? ''), 'ultimo' => (string) $f['ultimo'],

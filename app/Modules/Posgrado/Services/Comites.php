@@ -401,7 +401,7 @@ final class Comites
             $ficha = (int) Database::valor('SELECT id FROM profesores WHERE usuario_id = ?', [(int) $p['usuario_id']]) ?: null;
             $pdo->prepare('INSERT INTO pos_comite_miembros (comite_id, rol, orden, nombre, profesor_id, usuario_id, externo) VALUES (?, ?, 1, ?, ?, ?, 0)
                            ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), profesor_id = VALUES(profesor_id), usuario_id = VALUES(usuario_id), externo = 0')
-                ->execute([$id, $rol, trim($p['grado'] . ' ' . $p['nombre']), $ficha, (int) $p['usuario_id']]);
+                ->execute([$id, $rol, \App\Core\Persona::conGrado((string) $p['grado'], (string) $p['nombre']), $ficha, (int) $p['usuario_id']]);
         }
         return $id;
     }

@@ -165,7 +165,7 @@ include __DIR__ . '/_aviso_coasesoria.php'; ?>
     <p class="texto-secundario" style="margin:0 0 8px">De aquí salen las constancias de director y codirector. Si el Comité o los Consejos autorizaron un cambio, regístralo; la solicitud del pasante por sí sola no cambia nada.</p>
     <?php foreach (['asesor' => 'Asesor (director)', 'coasesor' => 'Coasesor (codirector)'] as $rol => $rotulo): ?>
       <details style="margin-bottom:6px">
-        <summary><strong><?= e($rotulo) ?>:</strong> <?= e(trim((string) ($pr[$rol . '_grado'] ?? '') . ' ' . (string) ($pr[$rol] ?? '')) ?: '—') ?></summary>
+        <summary><strong><?= e($rotulo) ?>:</strong> <?= e(\App\Core\Persona::conGrado((string) ($pr[$rol . '_grado'] ?? ''), (string) ($pr[$rol] ?? '')) ?: '—') ?></summary>
         <?php if ($sugerido[$rol] !== ''): ?><p class="texto-secundario">El pasante propuso: «<?= e($sugerido[$rol]) ?>».</p><?php endif; ?>
         <form method="post" action="<?= url('titulacion/gestion/' . (int) $t['id'] . '/profesor/' . $rol) ?>" style="display:flex;flex-direction:column;gap:6px"
               onsubmit="return confirm('¿Registrar este cambio? Si ya hay constancias de este profesor, se rehacen y vuelven a firma.')">

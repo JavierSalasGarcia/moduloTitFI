@@ -60,7 +60,7 @@ final class Aviso
                 continue;
             }
             $vistos[$para] = true;
-            $nombre = trim(($i[$rol . '_grado'] ?? '') . ' ' . ($i[$rol . '_nombre'] ?? ''));
+            $nombre = \App\Core\Persona::conGrado((string) ($i[$rol . '_grado'] ?? ''), (string) ($i[$rol . '_nombre'] ?? ''));
             try {
                 if (class_exists(\App\Modules\Notificaciones\Notificaciones::class)) {
                     \App\Modules\Notificaciones\Notificaciones::crear($para, $asunto, $texto, $enlace, 'posgrado', null);

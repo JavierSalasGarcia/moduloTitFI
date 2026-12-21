@@ -12,7 +12,7 @@ $tipoActual = (string) ($m['tipo'] ?? '');
     <select name="m[<?= $n ?>][tipo]" data-tipo><option value="">Elige…</option><?php foreach (\App\Modules\Posgrado\Catalogo::tiposSinodo() as $k => $v): ?><option value="<?= e($k) ?>"<?= $sel($k, $tipoActual) ?>><?= e($v) ?></option><?php endforeach; ?></select></label>
   <div>
     <label data-caja-nab hidden>Integrante del NAB (elige)
-      <select data-nab><option value="">Elige…</option><?php foreach ($nabLista as $x): ?><option value="<?= e($x['email']) ?>" data-nombre="<?= e(trim($x['grado'] . ' ' . $x['nombre'])) ?>"><?= e(trim($x['grado'] . ' ' . $x['nombre'])) ?></option><?php endforeach; ?></select></label>
+      <select data-nab><option value="">Elige…</option><?php foreach ($nabLista as $x): ?><option value="<?= e($x['email']) ?>" data-nombre="<?= e(\App\Core\Persona::conGrado((string) $x['grado'], (string) $x['nombre'])) ?>"><?= e(\App\Core\Persona::conGrado((string) $x['grado'], (string) $x['nombre'])) ?></option><?php endforeach; ?></select></label>
     <label data-caja-nombre>Nombre con grado<input type="text" name="m[<?= $n ?>][nombre]" maxlength="150" value="<?= e((string) ($m['nombre'] ?? '')) ?>" data-prof="<?= e($pref . $n) ?>" data-prof-con-grado autocomplete="off" placeholder="Escribe el nombre o correo…"></label>
   </div>
   <label>Correo (obligatorio)<input type="email" name="m[<?= $n ?>][correo]" maxlength="120" value="<?= e((string) ($m['correo'] ?? '')) ?>" data-prof-correo="<?= e($pref . $n) ?>" autocomplete="off"></label>

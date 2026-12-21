@@ -47,16 +47,52 @@ final class Persona
         return in_array($g, ['masculino', 'femenino'], true) ? $g : null;
     }
 
+    /** Grados que alguien puede escribir al inicio de su nombre («Dr.», «Dra.», «M. en C.», «Mtro.», «Ing.», «Lic.»…). */
+    private const GRADO_AL_INICIO = '/^\s*((?:Dra?|Mtra?|Mtr[oa]|M\.?\s*en\s*[A-ZÁÉÍÓÚ][\p{L}]*\.?(?:\s*y\s*[A-Z][\p{L}]*\.?)?|M\.\s*C\.|M\.\s*I\.|Ing|Lic|Arq|C\.\s*P|L\.\s*A\.\s*E|Prof[a]?|Doctora?|Maestra?|Ingeniera?|Licenciada?)\.?)\s+(?=\p{L})/iu';
+
+    /**
+     * Separa un grado escrito al inicio del nombre: «Dr. Javier Salas García» → ['Dr.', 'Javier Salas García'].
+     * El nombre nunca se guarda con el grado (decisión del Subdirector Académico, 2026-12-21): el grado va en su campo.
+     * @return array{0:string,1:string} [grado ('' si no traía), nombre sin grado]
+     */
+    public static function separarGrado(string $nombre): array
+    {
+        $nombre = trim(preg_replace('/\s+/u', ' ', $nombre) ?? $nombre);
+        $grado = '';
+        while (preg_match(self::GRADO_AL_INICIO, $nombre, $m)) {
+            $grado = $grado === '' ? self::normalizarGrado($m[1]) : $grado;
+            $nombre = trim(mb_substr($nombre, mb_strlen($m[0])));
+        }
+        return [$grado, $nombre];
+    }
+
+    private static function normalizarGrado(string $g): string
+    {
+        $g = trim($g);
+        $base = mb_strtolower(rtrim($g, '.'));
+        return match ($base) {
+            'dr', 'doctor' => 'Dr.', 'dra', 'doctora' => 'Dra.', 'mtro', 'maestro' => 'Mtro.', 'mtra', 'maestra' => 'Mtra.',
+            'ing', 'ingeniero', 'ingeniera' => 'Ing.', 'lic', 'licenciado', 'licenciada' => 'Lic.', 'arq' => 'Arq.',
+            default => str_ends_with($g, '.') ? $g : $g . '.',
+        };
+    }
+
+    /** Grado y nombre para mostrar: el grado una sola vez, aunque el nombre ya lo traiga. */
+    public static function conGrado(?string $grado, ?string $nombre): string
+    {
+        [$enNombre, $limpio] = self::separarGrado((string) $nombre);
+        $grado = trim((string) $grado) !== '' ? trim((string) $grado) : $enNombre;
+        return trim($grado . ' ' . $limpio);
+    }
+
     /** «Dr. Javier Salas García» (grado y nombre; no repite el grado si el nombre ya lo trae). */
     public static function tratamiento(array $p, bool $mayusculas = false): string
     {
         $nombre = trim((string) ($p['nombre'] ?? ''));
         $grado = self::abreviarGrado(trim((string) ($p['grado'] ?? '')), self::genero($p));
-        // No antepone el grado si el nombre ya trae cualquier tratamiento («DR. JUAN…», «M. en C. Ana…»).
-        $yaTrae = preg_match('/^(DRA?|MTRA?|M\.?\s*EN\s*[A-Z]|LIC|ING|ARQ|C\.\s*P|L\.\s*A\.\s*E|DOCTORA?|MAESTRA?|LICENCIADA?|INGENIERA?)\b\.?/iu', $nombre);
-        if ($grado !== '' && !$yaTrae && !preg_match('/^' . preg_quote(rtrim($grado, '.'), '/') . '\b/iu', $nombre)) {
-            $nombre = $grado . ' ' . $nombre;
-        }
+        // El grado va una sola vez: si el nombre ya trae un tratamiento («DR. JUAN…», «M. en C. Ana…»), se respeta ese.
+        [$enNombre, $limpio] = self::separarGrado($nombre);
+        $nombre = $enNombre !== '' ? $nombre : trim($grado . ' ' . $limpio);
         return $mayusculas ? mb_strtoupper($nombre) : $nombre;
     }
 

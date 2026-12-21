@@ -82,7 +82,7 @@ final class TramiteController extends PosgradoBase
         $programa = (string) ($u['programa'] ?? '');
         $nivel = preg_match('/^Doctorado/iu', $programa) ? 'doctorado' : (preg_match('/^Especialidad/iu', $programa) ? 'especialidad' : 'maestria');
         $id = PosgradoRepository::crear(Auth::id(), $nivel, ['interesado' => [
-            'nombre' => (string) ($u['nombre'] ?? ''),
+            'nombre' => \App\Core\Persona::separarGrado((string) ($u['nombre'] ?? ''))[1],   // el grado nunca va en el nombre
             'correo' => (string) ($u['email'] ?? ''),
             'programa' => $programa,
             'programa_siglas' => (string) ($u['programa_siglas'] ?? ''),

@@ -5,7 +5,7 @@ include __DIR__ . '/_estilos.php';
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
 $nom = static fn(?string $g, ?string $n): string => $n ? trim((string) $g . ' ' . $n) : '—';
 $sel = static function (?array $p): array {
-    return $p && $p['email'] !== '' ? [['id' => $p['email'], 'nombre' => trim($p['grado'] . ' ' . $p['nombre']), 'email' => $p['email']]] : [];
+    return $p && $p['email'] !== '' ? [['id' => $p['email'], 'nombre' => \App\Core\Persona::conGrado((string) $p['grado'], (string) $p['nombre']), 'email' => $p['email']]] : [];
 };
 ?>
 <div class="pos-cabecera"><div>

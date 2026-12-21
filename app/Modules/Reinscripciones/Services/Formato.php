@@ -209,7 +209,7 @@ final class Formato
         $pdf->SetXY($x0, $yl + 0.6);
         $pdf->SetFont('Helvetica', 'B', 8);
         $r = $s['revisor'] ?? [];
-        $nombre = trim(((string) ($r['grado'] ?? '')) . ' ' . ((string) ($r['nombre'] ?? '')));
+        $nombre = \App\Core\Persona::conGrado((string) ($r['grado'] ?? ''), (string) ($r['nombre'] ?? ''));
         $nombre = \App\Core\FirmaAusencia::nombre(mb_strimwidth($nombre, 0, 60, '…'), (int) ($r['id'] ?? 0));
         $pdf->Cell(80, 3.8, $nombre, 0, 2, 'C');
         $pdf->SetFont('Helvetica', '', 7);

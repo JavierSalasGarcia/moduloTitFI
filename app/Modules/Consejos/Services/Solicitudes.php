@@ -74,9 +74,7 @@ final class Solicitudes
     /** «Dr. Nombre»: el grado solo se antepone si el nombre registrado no lo trae ya. */
     public static function conGrado(array $u): string
     {
-        $nombre = trim((string) $u['nombre']);
-        $grado = trim((string) ($u['grado'] ?? ''));
-        return $grado !== '' && !str_starts_with(mb_strtolower($nombre), mb_strtolower(rtrim($grado, '.'))) ? $grado . ' ' . $nombre : $nombre;
+        return \App\Core\Persona::conGrado((string) ($u['grado'] ?? ''), (string) $u['nombre']);
     }
 
     /** Reunión a la que llegan las solicitudes con Vo. Bo.: la próxima que aún no empieza. */

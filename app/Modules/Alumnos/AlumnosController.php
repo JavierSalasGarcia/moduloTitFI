@@ -59,7 +59,7 @@ final class AlumnosController extends Controller
             redirigir('alumnos');
         }
 
-        $nombre = $this->post('nombre');
+        $nombre = \App\Core\Persona::separarGrado($this->post('nombre'))[1];
         $email  = strtolower($this->post('email'));
         $programa = Database::una('SELECT * FROM programas WHERE id = ?', [(int) $this->post('programa')]);
 

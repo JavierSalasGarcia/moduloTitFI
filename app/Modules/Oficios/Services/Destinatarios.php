@@ -50,7 +50,7 @@ final class Destinatarios
             }
             foreach ($filas as $f) {
                 $r[] = ['id' => 0, 'profesor_id' => (int) $f['id'], 'tipo' => 'persona',
-                    'nombre' => trim(self::titulo((string) $f['grado'], (string) $f['genero']) . ' ' . Profesores::nombreCompleto($f)),
+                    'nombre' => \App\Core\Persona::conGrado(self::titulo((string) $f['grado'], (string) $f['genero']), Profesores::nombreCompleto($f)),
                     'cargo' => ($f['genero'] === 'femenino' ? 'Profesora' : 'Profesor') . ' de la Facultad de Ingeniería', 'dependencia' => ''];
             }
         }
@@ -199,7 +199,7 @@ final class Destinatarios
             $f = Database::una('SELECT id, grado, nombre, apellido1, apellido2, genero FROM profesores WHERE usuario_id = ?', [$usuarioId]);
             if ($f) {
                 $profesorId = (int) $f['id'];
-                $nombre = trim(self::titulo((string) $f['grado'], (string) $f['genero']) . ' ' . Profesores::nombreCompleto($f));
+                $nombre = \App\Core\Persona::conGrado(self::titulo((string) $f['grado'], (string) $f['genero']), Profesores::nombreCompleto($f));
                 $cargo = ($f['genero'] === 'femenino' ? 'Profesora' : 'Profesor') . ' de la Facultad de Ingeniería';
             } elseif ($u['rol'] === 'alumno') {
                 $cargo = 'Alumno(a) de la Facultad de Ingeniería';

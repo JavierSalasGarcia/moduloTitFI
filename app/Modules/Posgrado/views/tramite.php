@@ -31,7 +31,7 @@ $nabLista = $progSinodo ? \App\Modules\Posgrado\Services\Comites::nab($progSinod
 $comiteJs = [];
 foreach (['director', 'codirector', 'tutor'] as $rolC) {
     if (trim((string) ($i[$rolC . '_nombre'] ?? '')) !== '') {
-        $comiteJs[$rolC] = ['nombre' => trim((string) ($i[$rolC . '_grado'] ?? '') . ' ' . $i[$rolC . '_nombre']), 'correo' => (string) ($i[$rolC . '_correo'] ?? '')];
+        $comiteJs[$rolC] = ['nombre' => \App\Core\Persona::conGrado((string) ($i[$rolC . '_grado'] ?? ''), (string) $i[$rolC . '_nombre']), 'correo' => (string) ($i[$rolC . '_correo'] ?? '')];
     }
 }
 $comiteJs = json_encode($comiteJs, JSON_UNESCAPED_UNICODE | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_HEX_TAG);
@@ -155,7 +155,7 @@ $puedeRecordar = $puedeRecordar ?? false;
         if (!$mp) {
             foreach (['director', 'codirector'] as $rol) {
                 if (trim((string) ($i[$rol . '_nombre'] ?? '')) !== '') {
-                    $mp[] = ['nombre' => trim(($i[$rol . '_grado'] ?? '') . ' ' . $i[$rol . '_nombre']), 'tipo' => $rol, 'correo' => (string) ($i[$rol . '_correo'] ?? ''), 'externo' => 0];
+                    $mp[] = ['nombre' => \App\Core\Persona::conGrado((string) ($i[$rol . '_grado'] ?? ''), (string) $i[$rol . '_nombre']), 'tipo' => $rol, 'correo' => (string) ($i[$rol . '_correo'] ?? ''), 'externo' => 0];
                 }
             }
         }
@@ -363,7 +363,7 @@ $puedeRecordar = $puedeRecordar ?? false;
             $pre = [];
             foreach (['director', 'codirector', 'tutor'] as $rol) {
                 if (trim((string) ($i[$rol . '_nombre'] ?? '')) !== '') {
-                    $pre[] = ['nombre' => trim(($i[$rol . '_grado'] ?? '') . ' ' . $i[$rol . '_nombre']), 'tipo' => $rol, 'correo' => (string) ($i[$rol . '_correo'] ?? ''), 'externo' => 0];
+                    $pre[] = ['nombre' => \App\Core\Persona::conGrado((string) ($i[$rol . '_grado'] ?? ''), (string) $i[$rol . '_nombre']), 'tipo' => $rol, 'correo' => (string) ($i[$rol . '_correo'] ?? ''), 'externo' => 0];
                 }
             }
             $miembros = $pre;

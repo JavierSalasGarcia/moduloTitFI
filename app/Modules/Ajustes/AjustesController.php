@@ -126,12 +126,17 @@ final class AjustesController extends Controller
 
     public function crearUsuario(): void
     {
-        $nombre = $this->post('nombre');
+        // El grado nunca forma parte del nombre: si lo escribieron al inicio, pasa a su campo.
+        [$gradoEnNombre, $nombre] = \App\Core\Persona::separarGrado($this->post('nombre'));
         $email = $this->post('email');
         $password = $this->post('password');
         $deptoId = (isset($_POST['departamento_id']) && $_POST['departamento_id'] !== '') ? (int)$_POST['departamento_id'] : null;
         $rol = $this->post('rol');
         [$grado, $genero] = $this->tratamiento();
+        $grado ??= $gradoEnNombre !== '' ? $gradoEnNombre : null;
+        if ($gradoEnNombre !== '') {
+            flash('info', 'El grado «' . $gradoEnNombre . '» se guardó en su campo, no en el nombre.');
+        }
         $permiteContrasena = isset($_POST['permite_contrasena']) ? 1 : 0;
         
         $tipoContratacion = ($rol === 'profesor') ? $this->post('tipo_contratacion') : null;
@@ -196,12 +201,17 @@ final class AjustesController extends Controller
 
     public function actualizarUsuario(string $id): void
     {
-        $nombre = $this->post('nombre');
+        // El grado nunca forma parte del nombre: si lo escribieron al inicio, pasa a su campo.
+        [$gradoEnNombre, $nombre] = \App\Core\Persona::separarGrado($this->post('nombre'));
         $email = $this->post('email');
         $password = $this->post('password');
         $deptoId = (isset($_POST['departamento_id']) && $_POST['departamento_id'] !== '') ? (int)$_POST['departamento_id'] : null;
         $rol = $this->post('rol');
         [$grado, $genero] = $this->tratamiento();
+        $grado ??= $gradoEnNombre !== '' ? $gradoEnNombre : null;
+        if ($gradoEnNombre !== '') {
+            flash('info', 'El grado «' . $gradoEnNombre . '» se guardó en su campo, no en el nombre.');
+        }
         $activo = isset($_POST['activo']) ? 1 : 0;
         $permiteContrasena = isset($_POST['permite_contrasena']) ? 1 : 0;
         

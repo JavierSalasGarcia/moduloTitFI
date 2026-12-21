@@ -252,12 +252,7 @@ final class Formatos
 
     private static function persona(string $grado, string $nombre): string
     {
-        $grado = trim($grado);
-        $nombre = trim($nombre);
-        if ($grado !== '' && !preg_match('/^' . preg_quote(rtrim($grado, '.'), '/') . '\b/iu', $nombre)) {
-            return $grado . ' ' . $nombre;
-        }
-        return $nombre;
+        return \App\Core\Persona::conGrado($grado, $nombre);
     }
 
     /** Datos comunes ya armados para la redacción. */

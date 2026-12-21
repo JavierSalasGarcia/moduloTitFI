@@ -9,7 +9,7 @@ use App\Modules\Reinscripciones\Services\Formato;
     <p style="margin:0 0 10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px"><strong>Formato auténtico.</strong> Compara cada dato con el papel: si algo no coincide, el formato fue alterado.</p>
     <p style="margin:0 0 4px"><strong><?= e(Formato::titulo($s)) ?></strong> · <?= e($s['ambito_nombre']) ?></p>
     <p style="margin:0 0 4px">Alumno: <strong><?= e($s['alumno']) ?></strong> · Cuenta <strong><?= e($s['cuenta']) ?></strong> · Plan <?= e($s['plan_version']) ?></p>
-    <p style="margin:0 0 4px">Consecutivo <strong><?= e(Formato::folio($s)) ?></strong> · Autorizó <?= e(trim(($s['revisor']['grado'] ?? '') . ' ' . ($s['revisor']['nombre'] ?? ''))) ?> el <?= e(date('d/m/Y', strtotime((string) $s['resuelta_en']) ?: 0)) ?></p>
+    <p style="margin:0 0 4px">Consecutivo <strong><?= e(Formato::folio($s)) ?></strong> · Autorizó <?= e(\App\Core\Persona::conGrado((string) ($s['revisor']['grado'] ?? ''), (string) ($s['revisor']['nombre'] ?? ''))) ?> el <?= e(date('d/m/Y', strtotime((string) $s['resuelta_en']) ?: 0)) ?></p>
     <?php include __DIR__ . '/_movimientos.php'; ?>
     <?php if ($s['observaciones'] !== ''): ?><p style="margin:12px 0 0"><strong>Observaciones:</strong> <?= e($s['observaciones']) ?></p><?php endif; ?>
   <?php else: ?>

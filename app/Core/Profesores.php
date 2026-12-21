@@ -287,7 +287,7 @@ final class Profesores
     public static function corregirNombre(int $usuarioId, string $nombre, string $apellido1, string $apellido2): void
     {
         $p = Database::una('SELECT * FROM profesores WHERE usuario_id = ?', [$usuarioId]) ?? throw new \InvalidArgumentException('Tu cuenta no está enlazada al directorio de profesores.');
-        $nuevo = ['nombre' => $nombre, 'apellido1' => $apellido1, 'apellido2' => $apellido2];
+        $nuevo = ['nombre' => Persona::separarGrado($nombre)[1], 'apellido1' => $apellido1, 'apellido2' => $apellido2];
         foreach ($nuevo as $k => $v) {
             $v = trim(preg_replace('/\s+/u', ' ', $v) ?? '');
             $nuevo[$k] = $v;

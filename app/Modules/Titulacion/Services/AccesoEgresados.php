@@ -257,7 +257,7 @@ final class AccesoEgresados
                 $uid = (int) Database::ejecutar(
                     "INSERT INTO usuarios (nombre,genero,email,password_hash,programa_id,rol,activo,permite_contrasena,logins_contrasena_restantes,egresado_externo,egresado_vence,egresado_cuenta,egresado_carrera,egresado_validado_por,egresado_validado_en)
                      VALUES (?,?,?,?,?,'alumno',1,1,20,1,?,?,?,?,NOW())",
-                    [$s['nombre'], $s['genero'], $s['email'], password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT), $programa,
+                    [\App\Core\Persona::separarGrado((string) $s['nombre'])[1], $s['genero'], $s['email'], password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT), $programa,
                         date('Y-m-d', strtotime('+' . self::VIGENCIA_MESES . ' months')), $s['cuenta'], $s['carrera'], $personalId]
                 );
                 $ahora = date('Y-m-d H:i:s');

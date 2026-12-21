@@ -137,7 +137,7 @@ final class TramiteController extends TitulacionBase
         }
         $u = Auth::usuario();
         $inicial = ['datos' => [
-            'nombre' => (string) ($u['nombre'] ?? ''),
+            'nombre' => \App\Core\Persona::separarGrado((string) ($u['nombre'] ?? ''))[1],   // el grado nunca va en el nombre
             'correo_inst' => (string) ($u['email'] ?? ''),
             'carrera' => Catalogo::carreraPorSiglas($u['programa_siglas'] ?? null),
             'sistema' => 'fi',
