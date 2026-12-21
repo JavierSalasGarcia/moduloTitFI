@@ -9,7 +9,7 @@ use App\Core\Database;
 
 /**
  * Metas del Plan de Desarrollo y su programación trimestral (docs/METAS_PLAN_DESARROLLO.md). Cada entrega programada se
- * ejecuta y registra en los dos primeros meses del trimestre (fecha límite = último día del 2.º mes), con un .zip de
+ * ejecuta y registra a más tardar el día 19 del mes en que termina el trimestre (el 4.º, el 1 de diciembre), con un .zip de
  * evidencias que revisa el superior del puesto: pendiente → enviada → aceptada o con observaciones (que se vuelve a enviar).
  */
 final class Metas
