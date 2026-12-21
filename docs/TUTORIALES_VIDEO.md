@@ -117,6 +117,23 @@ Nombres ficticios: solo con apellido «Ejemplo» y sin parecido con personas rea
 deben ser de uaemex.mx (el inicio de sesión no admite otro dominio), así que usan `nombre.ejemplo@uaemex.mx`; un invitado
 sin cuenta usa `@ejemplo.com` o `@ejemplo.mx`.
 
+## Diseño de pantalla aprobado (2026-12-21)
+
+Aprobado por el Subdirector Académico; lo arma `tools/tutoriales/motor.py`, sin pasos manuales:
+
+- **Fondo negro** fuera de la captura (el verde cansaba la vista). Solo el rótulo «Traza FI · Facultad de Ingeniería» y la
+  línea inferior van en dorado.
+- **Avatares de participantes** como ícono de personaje de videojuego, dibujados por el motor (marco redondeado, rostro,
+  peinado y ropa distintos por persona; el peinado largo o corto sale del género del `preparar` del guion). Debajo, el
+  nombre y el papel. Quien actúa va en color con marco dorado; los demás en gris. La línea de tiempo sale de cada acción
+  `actor` del guion; con el panel ya no se pone el rótulo sobre la página.
+- **Vertical (Reels de Instagram y Facebook, 1080 × 1920):** todo lo importante va en la zona segura (`ZONA_SEGURA`:
+  250 px libres arriba, 320 abajo, 60 a la izquierda y 140 a la derecha, donde la plataforma pone encabezado, texto de la
+  publicación e íconos). De arriba abajo: renglón de avatares (nombre de pila en 40 px y papel en 28 px), captura del
+  celular (414 × 458 px de pantalla, para que quepa) y subtítulos justo debajo, sin tapar la captura. Siempre lleva panel.
+- **Horizontal (YouTube, 1920 × 1080):** columna de avatares a la derecha solo si hay dos o más participantes; con uno, la
+  captura va a pantalla completa como antes.
+
 ## Generación limpia (2026-12-21)
 
 Se retiraron todos los guiones anteriores salvo los de Reuniones (respaldo en `D:\Proyectos\_respaldo_guiones_2026-12-20.zip`
