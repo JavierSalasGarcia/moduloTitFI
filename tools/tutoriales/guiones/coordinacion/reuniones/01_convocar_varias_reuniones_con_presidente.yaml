@@ -3,8 +3,8 @@ titulo: Convocar varias reuniones con otra persona como presidente
 pregunta: ¿Cómo programar varias reuniones de una vez y que otra persona las presida?
 subtitulo: La coordinación convoca, las personas responden y el presidente fija el horario con más coincidencias.
 descripcion: >-
-  Para coordinaciones y responsables de un posgrado: convocar varias reuniones con las mismas personas en un periodo,
-  designar presidente, enviar todas las convocatorias en un solo correo por persona y dejar que el presidente confirme el
+  Para coordinaciones y responsables de un posgrado: convocar varias reuniones en una tabla o desde un CSV,
+  cada una con su presidente, corregir los correos en amarillo, enviar todas las convocatorias en un solo correo por persona y dejar que el presidente confirme el
   horario con más coincidencias.
 cursos: [Coordinaciones]
 datos:
@@ -12,14 +12,15 @@ datos:
   preside: juan.ejemplo@uaemex.mx
   participa1: mary.ejemplo@uaemex.mx
   participa2: pedro.ejemplo@uaemex.mx
+  # Correos del CSV sin cuenta (en amarillo): uno mal escrito y uno de una persona externa ficticia.
+  mal_escrito: pedro.ejmplo
+  externa: laura.externa
   clave: Tutorial-2026!
   asunto1: Academia de enero
   asunto2: Revisión de programas
   inicio: "+7"
   fin: "+18"
 antes:
-  # PENDIENTE en preparar.php: «rol <correo> coordinador» da el rol que permite designar presidente, y
-  # «reuniones_limpiar» borra las reuniones previas de las cuentas ficticias y devuelve {fecha_inicio, fecha_fin}.
   - preparar: [profesor, "{coordina}", Rocío Ejemplo, femenino, Dra., "{clave}"]
   - preparar: [rol, "{coordina}", coordinador]
   - preparar: [profesor, "{preside}", Juan Ejemplo, masculino, Dr., "{clave}"]
@@ -27,67 +28,68 @@ antes:
   - preparar: [profesor, "{participa2}", Pedro Ejemplo, masculino, Ing., "{clave}"]
   - preparar: [reuniones_limpiar, "{coordina}", "{preside}", "{participa1}", "{participa2}", "{inicio}", "{fin}"]
   - sesion: ["{coordina}", "{clave}"]
-  - ir: reuniones/nueva
+  - ir: reuniones
 pasos:
   - decir: >-
-      Supongamos que Rocío Ejemplo, coordinadora, necesita programar dos reuniones en las próximas semanas con Juan, Mary y
-      Pedro Ejemplo, y quiere que las presida Juan. En «Reuniones», presiona «Convocar reuniones».
+      Supongamos que Rocío Ejemplo, coordinadora, necesita programar varias reuniones en las próximas semanas, cada una
+      con su presidente y sus convocados. En «Mi agenda», presiona «Convocar varias en tabla».
     hacer:
       - actor: [Rocío Ejemplo, Coordinadora · convoca]
-      - resaltar: "#sp-invitados"
-  - decir: >-
-      Agrega a las personas escribiendo su nombre o su correo; Traza FI las encuentra y completa el nombre. Si siempre
-      convocas al mismo equipo, guárdalo como grupo y agrégalo completo con «Agregar un grupo guardado completo».
-    hacer:
-      - escribir: ["#sp-invitados .sp-q", "Juan Ejemplo"]
-      - esperar_a: "#sp-invitados .sp-op"
-      - clic: "#sp-invitados .sp-op"
-      - escribir: ["#sp-invitados .sp-q", "mary.ejemplo"]
-      - esperar_a: "#sp-invitados .sp-op"
-      - clic: "#sp-invitados .sp-op"
-      - escribir: ["#sp-invitados .sp-q", "pedro.ejemplo"]
-      - esperar_a: "#sp-invitados .sp-op"
-      - clic: "#sp-invitados .sp-op"
-  - decir: >-
-      Como coordinadora, Rocío puede elegir quién preside entre las personas invitadas. Elige a Juan Ejemplo. Esta opción
-      la tienen administradores, coordinaciones y responsables de un posgrado; los demás presiden lo que convocan.
-    hacer:
-      - elegir: ["#presidente", "Juan Ejemplo"]
-  - decir: Si las reuniones son de un posgrado, puedes indicarlo; es opcional. Presiona «Continuar».
-    hacer:
-      - resaltar: "select[name='posgrado_id']"
-      - texto: Continuar
-  - decir: >-
-      Captura la primera reunión: asunto, periodo y horas que propones. Aquí, de diez a una en todos los días hábiles del
-      periodo.
-    hacer:
-      - escribir: ["#rn-lista .rn-card >> nth=0 >> [data-f='asunto']", "{asunto1}"]
-      - escribir: ["#rn-lista .rn-card >> nth=0 >> [data-f='inicio']", "{fecha_inicio_tecla}"]
-      - escribir: ["#rn-lista .rn-card >> nth=0 >> [data-f='fin']", "{fecha_fin_tecla}"]
-      - elegir: ["#rn-lista .rn-card >> nth=0 >> [data-f='h0']", "10:00"]
-      - elegir: ["#rn-lista .rn-card >> nth=0 >> [data-f='h1']", "13:00"]
-      - clic: "#rn-lista .rn-card >> nth=0 >> [data-aplicar]"
-  - decir: >-
-      «Agregar otra reunión» copia las fechas y los horarios de la anterior, así solo cambias el asunto. Puedes capturar
-      hasta veinte reuniones, de hasta treinta y un días cada una, y cada una puede tener otro presidente en «Preside esta
-      reunión».
-    hacer:
-      - clic: "#rn-agregar"
-      - escribir: ["#rn-lista .rn-card >> nth=1 >> [data-f='asunto']", "{asunto2}"]
-      - resaltar: "#rn-lista .rn-card >> nth=1 >> [data-f='presidente']"
-  - decir: Presiona «Continuar», revisa el resumen y presiona «Crear reuniones».
-    hacer:
-      - texto: Continuar
-      - esperar: 1.5
-      - clic: "form button[type=submit]:has-text('Crear reuniones')"
+      - texto: Convocar varias en tabla
       - cargar: ""
   - decir: >-
-      Las reuniones se crean como borradores y llegas a esta lista. Marca las que quieres convocar y presiona «Enviar
-      convocatorias seleccionadas». Cada persona recibe un solo correo con todas sus reuniones, y Juan, el aviso de que
-      preside.
+      Primero elige el periodo y las horas que propones para todas las reuniones; aquí, de diez a una en los días hábiles.
+      Presiona «en todos los días».
     hacer:
-      - resaltar: "table"
-      - clic: "button:has-text('Enviar convocatorias seleccionadas')"
+      - escribir: ["#rt-inicio", "{fecha_inicio_tecla}"]
+      - escribir: ["#rt-fin", "{fecha_fin_tecla}"]
+      - elegir: ["#rt-h0", "10:00"]
+      - elegir: ["#rt-h1", "13:00"]
+      - clic: "#rt-aplicar"
+      - resaltar: "#rt-cal"
+  - decir: >-
+      En la tabla, cada renglón es una reunión: el asunto en la primera columna, quien la preside en la segunda y los
+      convocados en las demás. En cada celda escribes el nombre o el correo y Traza FI completa la persona.
+    hacer:
+      - resaltar: "#rt-tabla"
+  - decir: >-
+      Si ya tienes la lista en una hoja de cálculo, guárdala como CSV con ese mismo orden y presiona «Importar CSV». El
+      archivo se lee en tu navegador y no se guarda en el servidor.
+    hacer:
+      - subir:
+          - "label[for='rt-csv']"
+          - reuniones_enero.csv
+          - |
+            asunto,presidente,convocado 1,convocado 2,convocado 3
+            {asunto1},{preside},{participa1},{mal_escrito}@uaemex.mx,
+            {asunto2},{preside},{participa1},{participa2},{externa}@ejemplo.com
+      - esperar: 1
+      - resaltar: "#rt-filas-cuenta"
+  - decir: >-
+      Los correos que Traza FI no encuentra quedan en amarillo. El primero está mal escrito: haz clic, corrige el correo y
+      presiona «Agregar»; como es de una cuenta, aparece Pedro Ejemplo.
+    hacer:
+      - resaltar: ".rt-chip.rt-pend >> nth=0"
+      - clic: ".rt-chip.rt-pend >> nth=0"
+      - escribir: ["#rt-ext-correo", "{participa2}"]
+      - clic: "#rt-ext-ok"
+      - esperar: 0.6
+  - decir: >-
+      El otro es de una persona sin cuenta: escribe su nombre completo y presiona «Agregar». Recibirá un enlace por correo
+      solo para responder su disponibilidad.
+    hacer:
+      - clic: ".rt-chip.rt-pend >> nth=0"
+      - escribir: ["#rt-ext-nombre", "Laura Ejemplo"]
+      - clic: "#rt-ext-ok"
+      - esperar: 0.6
+  - decir: >-
+      Ya no hay celdas en amarillo. Presiona «Revisar y crear reuniones», revisa el resumen y presiona «Crear y enviar
+      convocatorias». Cada persona recibe un solo correo con todas sus reuniones, y Juan, el aviso de que preside.
+    hacer:
+      - clic: "#rt-revisar"
+      - esperar_a: "#rt-resumen"
+      - resaltar: "#rt-res-lista"
+      - clic: "#rt-res-crear"
       - cargar: ""
   - decir: >-
       Ahora Mary Ejemplo. En «Reuniones», la pestaña «Responder disponibilidad» muestra sus dos invitaciones. Presiona

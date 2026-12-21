@@ -742,7 +742,8 @@ EXPLORADOR_JS = r"""([nombre, tam]) => {
 
 
 def subir(g, valor):
-    """Sube un PDF de ejemplo: [elemento que abre el selector, nombre.pdf, título del documento, persona ficticia].
+    """Sube un PDF de ejemplo: [elemento que abre el selector, nombre.pdf, título del documento, persona ficticia], o un
+    CSV: [elemento que abre el selector, nombre.csv, contenido del archivo].
 
     Muestra un explorador de archivos simulado con el MISMO nombre del archivo que se sube (si no coincidiera,
     confundiría en lugar de ilustrar) y entrega ese archivo al selector real del navegador.
@@ -751,7 +752,12 @@ def subir(g, valor):
     titulo = valor[2] if len(valor) > 2 else os.path.splitext(nombre)[0].replace('_', ' ')
     persona = valor[3] if len(valor) > 3 else 'Persona Ejemplo'
     ruta = os.path.join(TRABAJO, 'archivos', nombre)
-    if not os.path.exists(ruta):
+    if nombre.lower().endswith('.csv'):
+        # CSV de ejemplo: el tercer valor es su contenido (con datos ficticios), escrito tal cual.
+        os.makedirs(os.path.dirname(ruta), exist_ok=True)
+        with open(ruta, 'w', encoding='utf-8', newline='') as f:
+            f.write(str(valor[2]))
+    elif not os.path.exists(ruta):
         r = subprocess.run([PHP, os.path.join(AQUI, 'archivo_ejemplo.php'), ruta, titulo, persona], capture_output=True, text=True, encoding='utf-8', cwd=RAIZ)
         if r.returncode != 0:
             raise RuntimeError('archivo_ejemplo.php: ' + (r.stdout + r.stderr).strip())
