@@ -12,7 +12,8 @@ $metas = array_values(array_unique(array_map(static fn($p) => $p['meta_id'] . ':
 <p><a href="<?= e(url('metas/catalogo')) ?>">← Catálogo de comisiones</a></p>
 
 <section class="tarjeta">
-  <small class="texto-suave">Ficha <?= e($codigo) ?> · Comisión <?= (int) $e['anio'] ?> · <?= e(Puestos::nombre($e['puesto'])) ?></small>
+  <?php if (!empty($numero)): ?><span style="display:inline-block;background:#1f5c3a;color:#fff;font-weight:700;font-size:22px;padding:4px 14px;border-radius:8px;margin:4px 0"><?= e($numero) ?></span><br><?php endif; ?>
+  <small class="texto-suave">Ficha <?= e($numero ?? '') ?> · código <?= e($codigo) ?> · Comisión <?= (int) $e['anio'] ?> · <?= e(Puestos::nombre($e['puesto'])) ?></small>
   <?php if ($acts): foreach ($acts as $a): ?>
     <h2 style="margin:8px 0 2px"><?= e((string) ($a['descripcion'] ?? '')) ?></h2>
     <?php if (!empty($a['evidencia'])): ?><p class="texto-suave" style="margin:0">Evidencia de cumplimiento: <?= e((string) $a['evidencia']) ?></p><?php endif; ?>

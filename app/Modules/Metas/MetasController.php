@@ -105,6 +105,8 @@ final class MetasController extends Controller
             'administra' => self::administra($e),
             'apruebaSA' => self::apruebaSA(),
             'envioDesde' => Comisiones::envioDesde($e),
+            'responsable' => Comisiones::esResponsable($e),
+            'numeroFicha' => Fichas::identificador($e),
             'rutaFicha' => Fichas::ruta($e),
         ]);
     }
@@ -206,6 +208,7 @@ final class MetasController extends Controller
             'administra' => self::administra($e),
             'ruta' => Fichas::ruta($e),
             'codigo' => Fichas::codigo($e),
+            'numero' => Fichas::numero($e),
         ]);
     }
 
@@ -336,6 +339,7 @@ final class MetasController extends Controller
             'puedeEnviar' => self::sube($e),
             'puedeRevisar' => Puestos::revisaEntrega($e),
             'comision' => Comisiones::de($e),
+            'responsable' => Comisiones::esResponsable($e),
             'revisa' => Comisiones::aprobada($e) ? Puestos::nombre($e['puesto']) : Puestos::nombre(Puestos::validador($e['puesto'])),
             'configura' => Puestos::configura(),
         ]);
@@ -348,6 +352,9 @@ final class MetasController extends Controller
             $this->noEncontrado();
         }
         try {
+            if (mb_strlen(trim($this->post('nota'))) < 10) {
+                throw new \InvalidArgumentException('Describe qué contienen los archivos que subes; quien revisa lo verá junto a la evidencia.');
+            }
             Metas::enviar($e, $_FILES['evidencia'] ?? [], $_POST['logrado'] ?? null, $this->post('nota'));
         } catch (\InvalidArgumentException $ex) {
             flash('error', $ex->getMessage());

@@ -261,6 +261,11 @@ final class Comisiones
         }
         Database::ejecutar("DELETE FROM pdm_comision_miembros WHERE comision_id = ? AND estado <> 'aceptado'", [(int) $c['id']]);
         Database::ejecutar("UPDATE pdm_comisiones SET estado = 'cerrada', cerrada_en = NOW() WHERE id = ?", [(int) $c['id']]);
+        try {
+            self::crearGrupo($e, $c);
+        } catch (\Throwable $ex) {
+            error_log('Metas: grupo de la comisión ' . (int) $c['id'] . ': ' . $ex->getMessage());
+        }
         Metas::registrar(null, (int) $c['entrega_id'], 'comision', 'Comisión cerrada: ' . self::integrantesTexto($c, false));
         // A quienes se propusieron y no quedaron: aviso con el enlace a los catálogos.
         $quedaron = array_map('intval', array_column($c['aceptados'], 'id'));
@@ -275,6 +280,66 @@ final class Comisiones
             Database::ejecutar('UPDATE pdm_propuestas SET avisado_en = NOW() WHERE tarea = ? AND usuario_id = ?', [self::clave($e), (int) $p['id']]);
         }
         return 'Comisión cerrada. El QR ya no acepta postulaciones' . (date('Y-m-d') >= self::envioDesde($e) ? '; ya puedes enviarla a los HH. Consejos.' : '; podrás enviarla a los HH. Consejos a partir del ' . date('d/m/Y', strtotime(self::envioDesde($e))) . '.');
+    }
+
+    /**
+     * Grupo de destinatarios (el mismo mecanismo de «Convocar reuniones») con solo los integrantes de la comisión.
+     * Lo crea a nombre del Responsable y lo ve cada integrante; la coordinación no queda dentro.
+     */
+    private static function crearGrupo(array $e, array $c): void
+    {
+        if (!\App\Core\RecipientGroups::ready() || !empty($c['grupo_id'])) {
+            return;
+        }
+        $resp = array_values(array_filter($c['aceptados'], static fn($m) => $m['papel'] === 'responsable'));
+        $nombre = mb_substr('Comisión ' . Fichas::identificador($e) . ' · ' . $c['metas'] . ' (' . (int) $c['anio'] . ')', 0, 160);
+        $gid = Database::ejecutar("INSERT INTO destinatario_grupos (nombre, creador_id, visibilidad, version, creado_en, actualizado_en) VALUES (?, ?, 'publico', 1, NOW(), NOW())",
+            [$nombre, (int) $resp[0]['id']]);
+        foreach ($c['aceptados'] as $m) {
+            Database::ejecutar('INSERT IGNORE INTO destinatario_grupo_miembros (grupo_id, usuario_id) VALUES (?, ?)', [(int) $gid, (int) $m['id']]);
+            Database::ejecutar("INSERT IGNORE INTO destinatario_grupo_acceso (grupo_id, tipo, clave) VALUES (?, 'usuario', ?)", [(int) $gid, (string) (int) $m['id']]);
+        }
+        Database::ejecutar('UPDATE pdm_comisiones SET grupo_id = ? WHERE id = ?', [(int) $gid, (int) $c['id']]);
+    }
+
+    /** ¿La sesión es el Responsable (aceptado) de la comisión ya cerrada de esta entrega? */
+    public static function esResponsable(array $e, ?int $uid = null): bool
+    {
+        $uid ??= (int) Auth::id();
+        $c = self::de($e);
+        if (!$c || $c['estado'] === 'abierta') {
+            return false;
+        }
+        foreach ($c['aceptados'] as $m) {
+            if ((int) $m['id'] === $uid && $m['papel'] === 'responsable') {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Datos para prellenar «Convocar reuniones» desde la comisión: sus integrantes como invitados y el asunto a partir de la ficha.
+     * Solo para el Responsable; si no lo es, null.
+     */
+    public static function datosReunion(int $comisionId): ?array
+    {
+        $c = Database::una('SELECT * FROM pdm_comisiones WHERE id = ?', [$comisionId]);
+        $e = $c ? Metas::entrega((int) $c['entrega_id']) : null;
+        if (!$e || !self::esResponsable($e)) {
+            return null;
+        }
+        $c = self::de($e);
+        $hoy = (int) date('Y') === (int) $c['anio'] ? (int) ceil((int) date('n') / 3) : 1;
+        $tris = array_map(static fn($p) => (int) $p['trimestre'], Metas::delAnio($e));
+        $t = $tris ? (array_values(array_filter($tris, static fn($x) => $x >= $hoy))[0] ?? max($tris)) : $hoy;
+        $personas = array_map(static fn($m) => ['usuario_id' => (int) $m['id'], 'nombre' => $m['nombre'], 'correo' => $m['email'], 'tipo' => 'interno'], $c['aceptados']);
+        return [
+            'asunto' => mb_substr('Comisión ' . Fichas::identificador($e) . ': ' . $t . '.º trimestre de ' . (int) $c['anio'], 0, 200),
+            'descripcion' => 'Reunión de la comisión de la ficha ' . Fichas::identificador($e) . ' (metas ' . $c['metas'] . ' del Plan de Desarrollo): «' . $c['actividad'] . '». '
+                . 'Trimestre en curso: ' . $t . '.º de ' . (int) $c['anio'] . '. ' . self::integrantesTexto($c, false) . '.',
+            'presidente_id' => (int) Auth::id(), 'posgrado_id' => null, 'personas' => $personas,
+        ];
     }
 
     /** Quita a un invitado o integrante mientras la comisión siga abierta. */

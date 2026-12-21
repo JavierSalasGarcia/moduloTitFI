@@ -12,3 +12,8 @@ ALTER TABLE pdm_comisiones MODIFY estado ENUM('abierta','cerrada','enviada','apr
 SET @s = (SELECT IF(COUNT(*) = 0, "ALTER TABLE pdm_comisiones ADD COLUMN cerrada_en DATETIME NULL AFTER estado", 'DO 0')
   FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pdm_comisiones' AND COLUMN_NAME = 'cerrada_en');
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- Grupo de destinatarios de la comisión (Responsable y colaboradores) para convocar a sus reuniones.
+SET @s = (SELECT IF(COUNT(*) = 0, "ALTER TABLE pdm_comisiones ADD COLUMN grupo_id INT UNSIGNED NULL AFTER cerrada_en", 'DO 0')
+  FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pdm_comisiones' AND COLUMN_NAME = 'grupo_id');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;

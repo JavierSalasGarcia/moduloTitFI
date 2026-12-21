@@ -56,6 +56,10 @@ final class ReunionesController extends Controller
             return;
         }
         $copia = ctype_digit((string) ($_GET['copiar'] ?? '')) ? $this->repositorio->datosParaCopiar((int) $_GET['copiar'], Auth::id()) : null;
+        // Desde una comisión de Metas: su Responsable la convoca con los integrantes y el asunto de la ficha.
+        if (!$copia && ctype_digit((string) ($_GET['comision'] ?? '')) && class_exists(\App\Modules\Metas\Services\Comisiones::class)) {
+            $copia = \App\Modules\Metas\Services\Comisiones::datosReunion((int) $_GET['comision']);
+        }
         $this->vista('nueva', [
             'titulo' => 'Convocar reuniones',
             'posgrados' => Auth::tieneRol('admin') ? $this->repositorio->posgrados() : $this->repositorio->posgradosDe(Auth::id()),

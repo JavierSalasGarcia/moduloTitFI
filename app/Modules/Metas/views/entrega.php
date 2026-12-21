@@ -48,11 +48,14 @@ $atraso = $e['fecha_limite'] < date('Y-m-d') && in_array($e['estado'], ['pendien
     La atiende la comisión (<?= e(implode(', ', array_column($comision['aceptados'], 'nombre'))) ?>): ella sube la evidencia y la revisa la <?= e($revisa) ?>.
   <?php else: ?>Sube la evidencia la <?= e(Puestos::nombre($e['puesto'])) ?> y la valida la <?= e($revisa) ?>.<?php endif; ?></small></p>
 
+  <?php if (!empty($responsable) && $comision): ?>
+    <p><a class="btn" href="<?= e(url('reuniones/nueva?comision=' . (int) $comision['id'])) ?>">Convocar a reunión a la comisión</a></p>
+  <?php endif; ?>
   <?php if ($e['evidencia_archivo']): ?>
     <p>Evidencia: <a href="<?= e(url('metas/entrega/' . (int) $e['id'] . '/evidencia')) ?>"><?= e((string) $e['evidencia_nombre']) ?></a>
       (<?= e((string) round(((int) $e['evidencia_tamano']) / 1048576, 1)) ?> MB<?= $e['enviada_en'] ? ', ' . e(date('d/m/Y H:i', strtotime($e['enviada_en']))) : '' ?>)
       <?php if ($e['logrado'] !== null): ?> · Logrado: <strong><?= e(rtrim(rtrim((string) $e['logrado'], '0'), '.')) ?></strong><?php endif; ?></p>
-    <?php if (trim((string) $e['nota_envio']) !== ''): ?><p class="texto-suave">Nota: <?= texto_enlazado((string) $e['nota_envio']) ?></p><?php endif; ?>
+    <?php if (trim((string) $e['nota_envio']) !== ''): ?><p style="padding:8px 12px;border-radius:6px;background:#f4f6f4"><strong>Qué contienen los archivos:</strong><br><?= texto_enlazado((string) $e['nota_envio']) ?></p><?php endif; ?>
   <?php endif; ?>
   <?php if ($e['estado'] === 'observaciones' && trim((string) $e['observaciones']) !== ''): ?>
     <p style="padding:8px 12px;border-radius:6px;background:#fdf0dc"><strong>Observaciones:</strong><br><?= texto_enlazado((string) $e['observaciones']) ?></p>
@@ -66,8 +69,8 @@ $atraso = $e['fecha_limite'] < date('Y-m-d') && in_array($e['estado'], ['pendien
         <input type="file" name="evidencia" accept=".zip,application/zip" required></label>
       <label>Lo logrado en el trimestre (opcional<?= str_starts_with((string) $e['unidad'], '%') ? ', en %' : '' ?>)
         <input type="text" name="logrado" inputmode="decimal" maxlength="12" value="<?= $e['logrado'] !== null ? e(rtrim(rtrim((string) $e['logrado'], '0'), '.')) : '' ?>"></label>
-      <label>Nota para quien revisa (opcional)
-        <textarea name="nota" rows="2" maxlength="1000"><?= e((string) $e['nota_envio']) ?></textarea></label>
+      <label>Qué contienen los archivos (obligatorio: describe cada documento del .zip)
+        <textarea name="nota" rows="3" maxlength="1000" required minlength="10"><?= e((string) $e['nota_envio']) ?></textarea></label>
       <div><button class="btn btn-primario">Enviar evidencia</button></div>
     </form>
   <?php endif; ?>

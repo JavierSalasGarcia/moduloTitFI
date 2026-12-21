@@ -27,6 +27,24 @@ final class Fichas
         return self::PREFIJO[$p] ?? $p;
     }
 
+    /** Número de la ficha en el catálogo de su área (p. ej. «ICI-07»), el mismo que se imprime en el PDF. */
+    public static function numero(array $e): string
+    {
+        $clave = Metas::claveAnual($e);
+        foreach (self::catalogo((string) $e['puesto']) as $i => $f) {
+            if (Metas::claveAnual($f) === $clave) {
+                return self::prefijo((string) $e['puesto']) . '-' . str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT);
+            }
+        }
+        return '';
+    }
+
+    /** «ICI-07 · XK6C»: número y código de la ficha. */
+    public static function identificador(array $e): string
+    {
+        return trim(self::numero($e) . ' · ' . self::codigo($e), ' ·');
+    }
+
     public static function nombreCatalogo(string $p): string
     {
         return self::NOMBRE_CATALOGO[$p] ?? Puestos::nombre($p);

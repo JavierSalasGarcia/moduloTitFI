@@ -84,7 +84,8 @@ Una comisión (un **Responsable** y los colaboradores que decida la coordinació
 3. **Invitación:** quien ocupa el puesto invita a propuestos o a quien no se propuso (SelectorPersonas, `/metas/personas`);
    cada invitado acepta o rechaza en la misma página del QR y el panel lo refleja; si alguien rechaza, se invita a otro. Cuando a su
    juicio ya aceptaron suficientes, pulsa **«Cerrar comisión»** (exige exactamente un Responsable que aceptó): se retiran las
-   invitaciones sin respuesta, el QR deja de aceptar postulaciones y muestra a los integrantes con su papel y correo
+   invitaciones sin respuesta, se crea un **grupo de destinatarios** con solo los integrantes (a nombre del Responsable, visible
+   para cada integrante; `pdm_comisiones.grupo_id`), el QR deja de aceptar postulaciones y muestra a los integrantes con su papel y correo
    institucional, y se avisa (bandeja y correo, con el enlace a los catálogos) a quienes se postularon y no quedaron.
 4. **Consejos:** desde un mes antes del primer trimestre de la tarea (`Comisiones::envioDesde`), la coordinación firma y
    envía la solicitud (una por comisión, plantilla `metas_comision`) a la cartera de los HH. Consejos; las del 1.er trimestre
@@ -104,3 +105,13 @@ consecutivo). El **plan de acción** por trimestre (enfoque, acciones, qué va e
 resultado esperado) vive en `app/Modules/Metas/datos/planes_2027.json`, por clave de tarea (`Comisiones::clave`), y solo se
 imprime en el PDF; el sitio y la página del QR muestran lo básico. Las acciones de tareas parecidas se reparten para que dos
 comisiones no hagan lo mismo. Cada ficha ocupa hasta dos páginas y el QR va al final de la última.
+
+### Reuniones y evidencias de la comisión
+
+- El Responsable ve «Convocar a reunión» en la tarea y en cada entrega: abre `/reuniones/nueva?comision=ID` prellenado con los
+  integrantes, el asunto «Comisión ICI-07 · XK6C: n.º trimestre» y la descripción de la ficha (`Comisiones::datosReunion`; a quien no
+  es el Responsable no se le prellena nada).
+- Todos los integrantes de una comisión aprobada suben evidencias. Al subir, la descripción de lo que contienen los archivos es
+  obligatoria (`nota_envio`, mínimo 10 caracteres) y se muestra en la entrega a la comisión y a quien revisa.
+- Planes de acción de las 193 fichas de 2027 en `app/Modules/Metas/datos/planes_2027.json` (solo para el PDF). Las fichas de
+  acreditación de IME (CACEI) e ICO (CONAIC) dicen «antes del vencimiento de la acreditación (2027)» hasta que se confirme el mes.

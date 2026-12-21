@@ -68,7 +68,11 @@ $estadoSol = ['visto_bueno' => 'en la cartera de los Consejos', 'incorporada' =>
       . '<button class="' . e($clase) . '" style="padding:2px 10px;margin:2px">' . e($texto) . '</button></form>';
   $hayResp = (bool) array_filter($comision['aceptados'] ?? [], static fn($m) => $m['papel'] === 'responsable');
   ?>
-  <h2>Comisión de <?= (int) $e['anio'] ?> <small class="texto-suave">· <?= e(Comisiones::ESTADOS[$est]) ?></small></h2>
+  <h2>Comisión de <?= (int) $e['anio'] ?> <small class="texto-suave">· Ficha <?= e($numeroFicha ?? '') ?> · <?= e(Comisiones::ESTADOS[$est]) ?></small></h2>
+  <?php if (!empty($responsable) && $comision): ?>
+    <p><a class="btn btn-primario" href="<?= e(url('reuniones/nueva?comision=' . (int) $comision['id'])) ?>">Convocar a reunión</a>
+      <small class="texto-suave">con los integrantes de la comisión (su grupo ya está en tus grupos de destinatarios).</small></p>
+  <?php endif; ?>
   <p class="texto-suave" style="margin-top:0">Un Responsable y los colaboradores que la coordinación considere necesarios. Los profesores se postulan con el QR de la ficha
     (<a href="<?= e(url($rutaFicha)) ?>">página de la ficha</a>) como Responsable o colaborador; la coordinación decide el papel, invita, y cuando ya aceptaron
     suficientes pulsa «Cerrar comisión» (el QR deja de aceptar postulaciones). Después la envía a los HH. Consejos, desde el <?= e(date('d/m/Y', strtotime($envioDesde))) ?>.</p>
