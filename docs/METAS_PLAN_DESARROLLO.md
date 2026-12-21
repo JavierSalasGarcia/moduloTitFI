@@ -71,7 +71,7 @@ entregas enviadas o revisadas. Los cambios posteriores se hacen en `/metas/progr
 
 ## Comisiones (migraciones 122 y 123)
 
-Una comisión de hasta tres profesores atiende una tarea durante un año (`pdm_comisiones`, `pdm_comision_miembros`,
+Una comisión (un **Responsable** y los colaboradores que decida la coordinación, sin máximo) atiende una tarea durante un año (`pdm_comisiones`, `pdm_comision_miembros`,
 `pdm_propuestas`; `Metas\Services\Comisiones`). El módulo `/comisiones` es otro y sigue para los demás casos.
 
 1. **Catálogo** (`/metas/catalogo`, `Metas\Services\Fichas`): un PDF por área en hoja membretada, una página por tarea de 2027
@@ -79,16 +79,18 @@ Una comisión de hasta tres profesores atiende una tarea durante un año (`pdm_c
    `/metas/proponer/{id}`. Los catálogos de cada carrera y el de Posgrado (Estudios Avanzados) incluyen las tareas de otras
    áreas en las metas que comparten (Educación Continua, Inglés, Investigación…). Quien ocupa el puesto decide cuáles saca a
    comisión.
-2. **Propuesta:** con cuenta de Traza FI (obligatoria), cualquiera se propone desde el QR; a la coordinación le llega aviso.
-   Cuando la comisión ya está integrada (enviada a los Consejos o con tres aceptados), la página dice que ya no está disponible.
+2. **Postulación:** con cuenta de Traza FI (obligatoria), cualquiera se postula desde el QR como Responsable o colaborador; a la
+   coordinación le llega aviso. La coordinación decide el papel final (migración 125: `papel` en propuestas y miembros).
 3. **Invitación:** quien ocupa el puesto invita a propuestos o a quien no se propuso (SelectorPersonas, `/metas/personas`);
-   cada invitado acepta o rechaza en la misma página del QR y el panel lo refleja; si alguien rechaza, se invita a otro.
+   cada invitado acepta o rechaza en la misma página del QR y el panel lo refleja; si alguien rechaza, se invita a otro. Cuando a su
+   juicio ya aceptaron suficientes, pulsa **«Cerrar comisión»** (exige exactamente un Responsable que aceptó): se retiran las
+   invitaciones sin respuesta, el QR deja de aceptar postulaciones y muestra a los integrantes con su papel y correo
+   institucional, y se avisa (bandeja y correo, con el enlace a los catálogos) a quienes se postularon y no quedaron.
 4. **Consejos:** desde un mes antes del primer trimestre de la tarea (`Comisiones::envioDesde`), la coordinación firma y
    envía la solicitud (una por comisión, plantilla `metas_comision`) a la cartera de los HH. Consejos; las del 1.er trimestre
-   de 2027 van a la sesión extraordinaria de enero o principios de febrero. Desde ahí no cambian sus integrantes y se avisa
-   (bandeja y correo, con el enlace a los catálogos) a quienes se propusieron y no quedaron.
+   de 2027 van a la sesión extraordinaria de enero o principios de febrero. Solo se envía una comisión cerrada.
 5. **Aprobación:** con el aval de los Consejos, el Subdirector Académico la aprueba en el panel; queda bloqueada hasta
-   concluir y se genera el **oficio de comisión** (un oficio con los tres nombres) que va a «Por firmar»: firma el Subdirector
+   concluir y se genera el **oficio de comisión** (un oficio con «Responsable: …» y «Colaboradores: …») que va a «Por firmar»: firma el Subdirector
    Académico como Secretario y luego el Director como Presidente de los H.H. Consejos Académico y de Gobierno.
 6. **Cumplimiento:** la comisión sube las evidencias y la coordinación las acepta o regresa. Al aceptarse todas las del año
    va sola a la cartera la solicitud de **constancia** (`metas_cumplimiento`); con la validación de los Consejos, el Subdirector
@@ -96,9 +98,9 @@ Una comisión de hasta tres profesores atiende una tarea durante un año (`pdm_c
 
 La Subdirección Académica (y quienes ven todo) ve todas las comisiones en el catálogo.
 
-**Código y plan de acción de las fichas (migración 124).** Cada ficha tiene un código aleatorio de 4 caracteres
+**Código y plan de acción de las fichas (migración 124).** Cada ficha lleva un número grande con el prefijo del área (ICI, IME, ICO, IEL, ISES, IA; Posgrado POS; las demás áreas, las siglas de su puesto: DIF, EXT, EC, ING, INV, SAD) y su consecutivo en el catálogo (p. ej. «ICI-07»), y un código aleatorio de 4 caracteres
 (`pdm_fichas`, sin 0/O ni 1/I/L) impreso en ella; el QR y las invitaciones llevan a `/metas/c/CODIGO` (no hay direcciones con
-consecutivo). El **plan de acción** por trimestre (enfoque, acciones, qué va en el .zip, «Se coordina con la ficha…» y
+consecutivo). El **plan de acción** por trimestre (enfoque, acciones, qué va en el .zip, «Se coordina con la ficha ICI-07 · XK6C…»; las menciones «ficha PDxx-xx» del texto se convierten igual y
 resultado esperado) vive en `app/Modules/Metas/datos/planes_2027.json`, por clave de tarea (`Comisiones::clave`), y solo se
 imprime en el PDF; el sitio y la página del QR muestran lo básico. Las acciones de tareas parecidas se reparten para que dos
 comisiones no hagan lo mismo. Cada ficha ocupa hasta dos páginas y el QR va al final de la última.

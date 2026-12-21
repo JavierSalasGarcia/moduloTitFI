@@ -72,7 +72,7 @@ $q = static fn(array $extra): string => url('metas') . '?' . http_build_query(ar
 
 <section class="tarjeta" style="margin-top:16px">
   <h2 style="margin-top:0">Comisiones <?= \App\Modules\Metas\Services\Fichas::ANIO ?></h2>
-  <p style="margin:0">Hasta tres profesores pueden atender una tarea durante el año.
+  <p style="margin:0">Una comisión (un Responsable y colaboradores) puede atender una tarea durante el año.
     <a href="<?= e(url('metas/catalogo')) ?>"><strong>Catálogo de comisiones por área (PDF con QR para proponerse)</strong></a></p>
   <?php if ($misComisiones): ?>
     <h3>Mis comisiones</h3>

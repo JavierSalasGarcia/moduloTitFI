@@ -137,7 +137,9 @@ final class MetasController extends Controller
                     $this->noEncontrado();
                 }
                 $msg = match ($accion) {
-                    'invitar' => 'Invitación enviada a ' . Comisiones::invitar($e, array_map('intval', (array) ($_POST['integrantes'] ?? []))) . ' persona(s).',
+                    'invitar' => 'Invitación enviada a ' . Comisiones::invitar($e, array_map('intval', (array) ($_POST['integrantes'] ?? [])), (string) ($_POST['papel'] ?? 'colaborador')) . ' persona(s).',
+                    'papel' => (function () use ($e): string { Comisiones::cambiarPapel($e, (int) ($_POST['usuario'] ?? 0), (string) ($_POST['papel'] ?? '')); return 'Papel actualizado.'; })(),
+                    'cerrar' => Comisiones::cerrar($e),
                     'quitar' => (function () use ($e): string { Comisiones::quitar($e, (int) ($_POST['usuario'] ?? 0)); return 'Se quitó de la comisión.'; })(),
                     'enviar' => Comisiones::enviar($e),
                     default => throw new \InvalidArgumentException('Acción no válida.'),
@@ -217,7 +219,7 @@ final class MetasController extends Controller
         $accion = (string) ($_POST['accion'] ?? '');
         try {
             match ($accion) {
-                'proponer' => Comisiones::proponer($e, $uid),
+                'proponer' => Comisiones::proponer($e, $uid, false, (string) ($_POST['papel'] ?? 'colaborador')),
                 'retirar' => Comisiones::proponer($e, $uid, true),
                 'aceptar' => Comisiones::responder($e, $uid, true),
                 'rechazar' => Comisiones::responder($e, $uid, false),
@@ -229,8 +231,8 @@ final class MetasController extends Controller
         }
         Audit::record('metas::comision', 'correcto', $accion . ' · ' . $e['puesto'] . ' ' . $e['anio'] . ' ' . $e['meta_id']);
         unset($_SESSION['_pendientes']);
-        flash('exito', ['proponer' => 'Listo, te propusiste. La coordinación verá tu propuesta y, si te elige, te llegará la invitación.',
-            'retirar' => 'Retiraste tu propuesta.', 'aceptar' => 'Aceptaste la invitación. Ya formas parte de la comisión.',
+        flash('exito', ['proponer' => 'Listo, te postulaste. La coordinación verá tu postulación, decidirá tu papel y, si te elige, te llegará la invitación.',
+            'retirar' => 'Retiraste tu postulación.', 'aceptar' => 'Aceptaste la invitación. Ya formas parte de la comisión.',
             'rechazar' => 'Rechazaste la invitación.'][$accion]);
         redirigir(Fichas::ruta($e));
     }

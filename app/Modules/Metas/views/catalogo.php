@@ -6,7 +6,7 @@ use App\Modules\Metas\Services\Puestos;
 <p><a href="<?= e(url('metas')) ?>">← Metas del Plan de Desarrollo</a></p>
 
 <section class="tarjeta">
-  <p style="margin-top:0">Cada ficha es una tarea del Plan de Desarrollo que puede atender durante <?= Fichas::ANIO ?> una comisión de hasta tres profesores:
+  <p style="margin-top:0">Cada ficha es una tarea del Plan de Desarrollo que puede atender durante <?= Fichas::ANIO ?> una comisión con un Responsable y colaboradores:
     qué se hace, su vigencia, la evidencia y lo que se pide cada trimestre. Escanea el QR de la ficha (o ábrela aquí) para proponerte; la coordinación responsable
     elige a los integrantes y les envía la invitación. Cada catálogo de carrera y el de Posgrado incluyen también tareas de otras áreas relacionadas.</p>
   <table class="mt-tabla" style="width:100%;border-collapse:collapse;font-size:14px">

@@ -11,13 +11,21 @@ use App\Modules\Titulacion\Services\Qr;
  * Catálogo de comisiones: una ficha por tarea anual en hoja membretada, con su descripción, metas, vigencia, evidencia,
  * lo que se pide cada trimestre y un QR para proponerse (docs/METAS_PLAN_DESARROLLO.md). Un PDF por área; el de cada
  * carrera y el de Posgrado traen también las tareas de otras áreas en las metas que comparten. Y los oficios de comisión y
- * de constancia de cumplimiento (tres nombres; firman el Secretario y el Presidente de los HH. Consejos).
+ * de constancia de cumplimiento (Responsable y colaboradores; firman el Secretario y el Presidente de los HH. Consejos).
  */
 final class Fichas
 {
     public const ANIO = 2027;
     /** Áreas con catálogo propio: carreras y Posgrado primero. */
     public const NOMBRE_CATALOGO = ['CEA' => 'Posgrado (Coordinación de Estudios Avanzados)'];
+
+    /** Prefijo del número de ficha: las siglas de las carreras que usa el sitio y, para las demás áreas, las de su puesto. */
+    public const PREFIJO = ['IIA' => 'IA', 'CEA' => 'POS'];
+
+    public static function prefijo(string $p): string
+    {
+        return self::PREFIJO[$p] ?? $p;
+    }
 
     public static function nombreCatalogo(string $p): string
     {
@@ -154,6 +162,10 @@ final class Fichas
             $e['plan'] = self::planes()[Comisiones::clave($e)] ?? null;
         }
         unset($e);
+        foreach ($fichas as $i => &$e) {
+            $e['numero'] = self::prefijo($puesto) . '-' . str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT);
+        }
+        unset($e);
         return self::armar(self::nombreCatalogo($puesto), $anio, $fichas, static fn(array $e): string => Comisiones::url('metas/c/' . $e['codigo']));
     }
 
@@ -171,11 +183,19 @@ final class Fichas
         $codigos = [];
         foreach ($fichas as $f) {
             $k = implode(',', array_values(array_unique(array_column($f['anio_entregas'], 'meta_id'))));
-            $codigos[$k . ($f['relacionada'] ? '|' . $f['relacionada'] : '')] = $f['codigo'] ?? '';
+            $id = trim(($f['numero'] ?? '') . ' · ' . ($f['codigo'] ?? ''), ' ·');
+            $codigos[$k . ($f['relacionada'] ? '|' . $f['relacionada'] : '')] = $id;
             foreach (explode(',', $k) as $m) {
-                $codigos[$m] ??= $f['codigo'] ?? '';
+                $codigos[$m] ??= $id;
             }
         }
+        // «ficha PD02-06» o «fichas PD09-02 y PD09-04» en el texto del plan → número y código de la ficha del catálogo.
+        $ref = static function (string $t) use (&$codigos): string {
+            return (string) preg_replace_callback('/\bfichas? ((?:PD\d\d-\d\d(?:\/\d\d)?(?:, | y )?)+)/u', static function (array $m) use (&$codigos): string {
+                $r = preg_replace_callback('/PD\d\d-\d\d/', static fn(array $x): string => isset($codigos[$x[0]]) ? $codigos[$x[0]] . ' (' . $x[0] . ')' : $x[0], $m[1]);
+                return explode(' ', $m[0])[0] . ' ' . $r;
+            }, $t);
+        };
         $meses = ['', 'enero a marzo', 'abril a junio', 'julio a septiembre', 'octubre a diciembre'];
         foreach ($fichas as $i => $e) {
             if ($i > 0) {
@@ -183,11 +203,22 @@ final class Fichas
             }
             $pdf->SetY(36);
             $pdf->titulo('Catálogo de comisiones ' . $anio, $area);
-            $pdf->SetFont('Helvetica', 'B', 9.5);
-            $pdf->Cell(0, 5, $l1('Ficha ' . ($e['codigo'] ?? '') . '   ·   ' . ($i + 1) . ' de ' . $total), 0, 1);
+            // Identificador muy visible: número de ficha con prefijo del área y código para el QR.
+            $y0 = $pdf->GetY();
+            $pdf->SetFillColor(...Hoja::VERDE);
+            $pdf->SetTextColor(255, 255, 255);
+            $pdf->SetFont('Helvetica', 'B', 24);
+            $pdf->SetXY(25, $y0);
+            $pdf->Cell(52, 13, $l1((string) ($e['numero'] ?? ($i + 1))), 0, 0, 'C', true);
+            $pdf->SetTextColor(...Hoja::VERDE);
+            $pdf->SetFont('Helvetica', 'B', 15);
+            $pdf->SetXY(80, $y0 + 0.5);
+            $pdf->Cell(60, 7, $l1('Código ' . ($e['codigo'] ?? '')), 0, 2, 'L');
             $pdf->SetFont('Helvetica', '', 8.5);
             $pdf->SetTextColor(90, 90, 90);
-            $pdf->Cell(0, 4, $l1('Responsable: ' . Puestos::nombre($e['puesto']) . ($e['relacionada'] ? ' (tarea de otra área relacionada con este catálogo)' : '')), 0, 1);
+            $pdf->Cell(110, 5, $l1('Ficha ' . ($i + 1) . ' de ' . $total . ' del catálogo'), 0, 0, 'L');
+            $pdf->SetXY(25, $y0 + 15);
+            $pdf->Cell(0, 4, $l1('Área responsable: ' . Puestos::nombre($e['puesto']) . ($e['relacionada'] ? ' (tarea de otra área relacionada con este catálogo)' : '')), 0, 1);
             $pdf->SetTextColor(25, 25, 25);
             $pdf->Ln(1);
 
@@ -257,7 +288,7 @@ final class Fichas
                     $pdf->SetFont('Helvetica', '', 9);
                     foreach ($bloque['acciones'] ?? [] as $n => $a) {
                         $pdf->SetX(27);
-                        $pdf->MultiCell(164, 4.2, $l1(($n + 1) . '. ' . $a), 0, 'L');
+                        $pdf->MultiCell(164, 4.2, $l1(($n + 1) . '. ' . $ref((string) $a)), 0, 'L');
                     }
                     if (!empty($bloque['zip'])) {
                         $pdf->SetFont('Helvetica', 'I', 8.5);
@@ -269,7 +300,11 @@ final class Fichas
                 foreach ($plan['coordina'] ?? [] as $c) {
                     $cod = $codigos[$c['metas']] ?? ($codigos[explode('|', (string) $c['metas'])[0]] ?? '');
                     $pdf->SetFont('Helvetica', '', 8.8);
-                    $pdf->MultiCell(0, 4.2, $l1('Se coordina con la ficha ' . ($cod !== '' ? $cod . ' ' : '') . '(' . str_replace([',', '|EC'], [', ', ''], (string) $c['metas']) . ') para ' . $c['para'] . '.'), 0, 'L');
+                    $pdf->SetFont('Helvetica', 'B', 8.8);
+                    $pdf->Write(4.2, $l1('Se coordina con la ficha ' . ($cod !== '' ? $cod . ' ' : '') . '(' . str_replace([',', '|EC'], [', ', ''], (string) $c['metas']) . ')'));
+                    $pdf->SetFont('Helvetica', '', 8.8);
+                    $pdf->Write(4.2, $l1(' para ' . $ref((string) $c['para']) . '.'));
+                    $pdf->Ln(4.6);
                 }
                 if (!empty($plan['resultado'])) {
                     $pdf->Ln(0.5);
@@ -292,10 +327,10 @@ final class Fichas
             $pdf->Line(25, $y - 3, 191, $y - 3);
             $pdf->SetXY(25, $y);
             $pdf->SetFont('Helvetica', 'B', 9.5);
-            $pdf->Cell(130, 4.8, $l1('Comisión de hasta tres profesores · Ficha ' . ($e['codigo'] ?? '')), 0, 2);
+            $pdf->Cell(130, 4.8, $l1('Comisión: un Responsable y colaboradores · Ficha ' . trim(($e['numero'] ?? '') . ' · ' . ($e['codigo'] ?? ''), ' ·')), 0, 2);
             $pdf->SetFont('Helvetica', '', 8.3);
-            $pdf->MultiCell(128, 3.9, $l1('Cualquier profesor con cuenta en Traza FI puede proponerse escaneando el código. La coordinación responsable elige '
-                . 'a los integrantes y les envía la invitación; al confirmarla, la comisión entra a los H.H. Consejos Académico y de Gobierno un mes antes '
+            $pdf->MultiCell(128, 3.9, $l1('Cualquier profesor con cuenta en Traza FI puede postularse como Responsable o como colaborador escaneando el código. '
+                . 'La coordinación elige a los integrantes, decide el papel de cada uno, les envía la invitación y cierra la comisión cuando tiene suficientes; entonces entra a los H.H. Consejos Académico y de Gobierno un mes antes '
                 . 'de su inicio (las del primer trimestre, en la sesión extraordinaria de enero o principios de febrero). La comisión sube las evidencias '
                 . 'de cada trimestre en Traza FI y, en el mes en que concluye, los Consejos validan su cumplimiento y emiten la constancia.'), 0, 'J');
             $url = $enlace($e);
@@ -327,7 +362,7 @@ final class Fichas
             $f = Database::una('SELECT nombre, grado FROM usuarios WHERE id = ?', [(int) $u['id']]) ?: $u;
             return \App\Modules\Consejos\Services\Solicitudes::conGrado($f);
         };
-        $nombres = array_map($grado, $c['aceptados']);
+        $nombres = array_map($grado, array_merge(array_filter($c['aceptados'], static fn($m) => $m['papel'] === 'responsable'), array_filter($c['aceptados'], static fn($m) => $m['papel'] !== 'responsable')));
         [$ini, $fin] = Comisiones::vigencia($anio);
         $pdf = Hoja::nueva('', true);
         $pdf->lugarFecha(date('Y-m-d'));
@@ -347,6 +382,8 @@ final class Fichas
                 . Comisiones::fechaLarga($ini) . ' al ' . Comisiones::fechaLarga($fin) . ', la actividad ' . $act . ', con todas sus entregas aceptadas por la '
                 . Puestos::nombre($c['puesto']) . '.');
         }
+        $pdf->Ln(2);
+        $pdf->texto(Comisiones::integrantesTexto($c) . '.', 'B', 10, 'L');
         $pdf->Ln(2);
         $pdf->SetFont('Helvetica', 'B', 8.5);
         $pdf->SetFillColor(232, 240, 233);

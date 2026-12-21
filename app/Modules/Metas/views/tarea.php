@@ -61,60 +61,66 @@ $estadoSol = ['visto_bueno' => 'en la cartera de los Consejos', 'incorporada' =>
   <?php
   $est = $comision['estado'] ?? 'abierta';
   $etq = ['invitado' => ['Invitación enviada', '#e6eefb'], 'aceptado' => ['Aceptó', '#e5f3e8'], 'rechazado' => ['Rechazó', '#fbe7e5']];
-  $activos = $comision ? count(array_filter($comision['miembros'], static fn($m) => $m['estado'] !== 'rechazado')) : 0;
   $ids = array_map('intval', array_column($comision['miembros'] ?? [], 'id'));
+  $accion = static fn(string $a, array $extra, string $texto, string $clase = 'btn') => '<form method="post" action="' . e(url('metas/tarea/' . (int) $e['id'] . '/comision')) . '" style="display:inline">'
+      . '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '"><input type="hidden" name="accion" value="' . e($a) . '">'
+      . implode('', array_map(static fn($k, $v) => '<input type="hidden" name="' . e($k) . '" value="' . e((string) $v) . '">', array_keys($extra), $extra))
+      . '<button class="' . e($clase) . '" style="padding:2px 10px;margin:2px">' . e($texto) . '</button></form>';
+  $hayResp = (bool) array_filter($comision['aceptados'] ?? [], static fn($m) => $m['papel'] === 'responsable');
   ?>
   <h2>Comisión de <?= (int) $e['anio'] ?> <small class="texto-suave">· <?= e(Comisiones::ESTADOS[$est]) ?></small></h2>
-  <p class="texto-suave" style="margin-top:0">Hasta tres profesores atienden esta tarea durante el año. Los profesores se proponen con el QR de la ficha
-    (<a href="<?= e(url($rutaFicha)) ?>">página de la ficha</a>); la coordinación elige e invita, ellos confirman y la solicitud entra
-    a los HH. Consejos un mes antes del inicio (a partir del <?= e(date('d/m/Y', strtotime($envioDesde))) ?>). Con la comisión aprobada, ella sube las evidencias y la
-    coordinación las acepta o regresa; al aceptarse todas, va a los Consejos la constancia de cumplimiento.</p>
+  <p class="texto-suave" style="margin-top:0">Un Responsable y los colaboradores que la coordinación considere necesarios. Los profesores se postulan con el QR de la ficha
+    (<a href="<?= e(url($rutaFicha)) ?>">página de la ficha</a>) como Responsable o colaborador; la coordinación decide el papel, invita, y cuando ya aceptaron
+    suficientes pulsa «Cerrar comisión» (el QR deja de aceptar postulaciones). Después la envía a los HH. Consejos, desde el <?= e(date('d/m/Y', strtotime($envioDesde))) ?>.</p>
 
   <?php if ($comision && $comision['miembros']): ?>
     <h3>Integrantes</h3>
     <?php foreach ($comision['miembros'] as $m): ?>
-      <div class="ta-fila" style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #eef1ee">
-        <span><?= e((string) $m['nombre']) ?> <span style="padding:1px 8px;border-radius:8px;font-size:12px;background:<?= $etq[$m['estado']][1] ?>"><?= e($etq[$m['estado']][0]) ?></span></span>
-        <?php if ($administra && $est === 'abierta'): ?>
-          <form method="post" action="<?= e(url('metas/tarea/' . (int) $e['id'] . '/comision')) ?>">
-            <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="accion" value="quitar"><input type="hidden" name="usuario" value="<?= (int) $m['id'] ?>">
-            <button class="btn" style="padding:2px 10px">Quitar</button></form>
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed #eef1ee">
+        <span><strong><?= e(Comisiones::PAPELES[$m['papel']]) ?>:</strong> <?= e((string) $m['nombre']) ?> <small class="texto-suave"><?= e((string) $m['email']) ?></small>
+          <span style="padding:1px 8px;border-radius:8px;font-size:12px;background:<?= $etq[$m['estado']][1] ?>"><?= e($etq[$m['estado']][0]) ?></span></span>
+        <?php if ($administra && $est === 'abierta'): ?><span>
+          <?= $accion('papel', ['usuario' => (int) $m['id'], 'papel' => $m['papel'] === 'responsable' ? 'colaborador' : 'responsable'], $m['papel'] === 'responsable' ? 'Hacer colaborador' : 'Hacer Responsable') ?>
+          <?= $accion('quitar', ['usuario' => (int) $m['id']], 'Quitar') ?></span>
         <?php endif; ?>
       </div>
     <?php endforeach; ?>
   <?php endif; ?>
 
   <?php if ($administra && $est === 'abierta'): ?>
-    <h3>Se propusieron (<?= count($propuestos) ?>)</h3>
-    <?php if (!$propuestos): ?><div class="ux-empty">Nadie se ha propuesto todavía.</div><?php endif; ?>
+    <h3>Se postularon (<?= count($propuestos) ?>)</h3>
+    <?php if (!$propuestos): ?><div class="ux-empty">Nadie se ha postulado todavía.</div><?php endif; ?>
     <?php foreach ($propuestos as $p): ?>
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #eef1ee">
-        <span><?= e((string) $p['nombre']) ?> <small class="texto-suave"><?= e(date('d/m/Y', strtotime((string) $p['creado_en']))) ?></small></span>
-        <?php if (!in_array((int) $p['id'], $ids, true) && $activos < Comisiones::MAX): ?>
-          <form method="post" action="<?= e(url('metas/tarea/' . (int) $e['id'] . '/comision')) ?>">
-            <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="accion" value="invitar"><input type="hidden" name="integrantes[]" value="<?= (int) $p['id'] ?>">
-            <button class="btn btn-primario" style="padding:2px 10px">Invitar</button></form>
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed #eef1ee">
+        <span><?= e((string) $p['nombre']) ?> <small class="texto-suave">se postuló como <?= e(mb_strtolower(Comisiones::PAPELES[$p['papel']])) ?> · <?= e(date('d/m/Y', strtotime((string) $p['creado_en']))) ?></small></span>
+        <?php if (!in_array((int) $p['id'], $ids, true)): ?><span>
+          <?= $accion('invitar', ['integrantes[]' => (int) $p['id'], 'papel' => 'responsable'], 'Invitar como Responsable', $p['papel'] === 'responsable' ? 'btn btn-primario' : 'btn') ?>
+          <?= $accion('invitar', ['integrantes[]' => (int) $p['id'], 'papel' => 'colaborador'], 'Invitar como colaborador', $p['papel'] === 'colaborador' ? 'btn btn-primario' : 'btn') ?></span>
         <?php endif; ?>
       </div>
     <?php endforeach; ?>
-    <?php if ($activos < Comisiones::MAX): ?>
-      <form method="post" action="<?= e(url('metas/tarea/' . (int) $e['id'] . '/comision')) ?>" style="display:grid;gap:10px;max-width:560px;margin-top:12px">
-        <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="accion" value="invitar">
-        <?php
-        $campo = 'integrantes[]'; $url = url('metas/personas'); $seleccion = []; $id = 'integrantes'; $max = Comisiones::MAX - $activos; $libre = false; $valor = 'id';
-        $placeholder = 'Escribe el nombre o correo del profesor…'; $etiqueta = 'Invitar a alguien que no se propuso';
-        include dirname(__DIR__, 3) . '/Views/selector_personas.php';
-        ?>
-        <div><button class="btn">Enviar invitación</button></div>
-      </form>
-    <?php endif; ?>
+    <form method="post" action="<?= e(url('metas/tarea/' . (int) $e['id'] . '/comision')) ?>" style="display:grid;gap:10px;max-width:560px;margin-top:12px">
+      <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="accion" value="invitar">
+      <?php
+      $campo = 'integrantes[]'; $url = url('metas/personas'); $seleccion = []; $id = 'integrantes'; $max = 10; $libre = false; $valor = 'id';
+      $placeholder = 'Escribe el nombre o correo del profesor…'; $etiqueta = 'Invitar a alguien que no se postuló';
+      include dirname(__DIR__, 3) . '/Views/selector_personas.php';
+      ?>
+      <label>Papel <select name="papel" data-sin-filtro><option value="colaborador">Colaborador</option><option value="responsable">Responsable</option></select></label>
+      <div><button class="btn">Enviar invitación</button></div>
+    </form>
     <?php if ($comision && $comision['aceptados']): ?>
-      <form method="post" action="<?= e(url('metas/tarea/' . (int) $e['id'] . '/comision')) ?>" style="margin-top:14px">
-        <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="accion" value="enviar">
-        <button class="btn btn-primario"<?= date('Y-m-d') < $envioDesde ? ' disabled' : '' ?>>Firmar y enviar la solicitud a los HH. Consejos</button>
-        <p class="texto-suave" style="margin:4px 0 0"><small>Ya no cambian sus integrantes. Se avisa a quienes se propusieron y no quedaron, con el enlace a los catálogos.</small></p>
-      </form>
+      <div style="margin-top:14px">
+        <?= $accion('cerrar', [], 'Cerrar comisión', 'btn btn-primario') ?>
+        <p class="texto-suave" style="margin:4px 0 0"><small><?= $hayResp ? 'Ciérrala cuando a tu juicio ya aceptaron suficientes.' : 'Para cerrarla, un Responsable debe haber aceptado.' ?>
+          Se retiran las invitaciones sin respuesta, el QR deja de aceptar postulaciones y se avisa a quienes se postularon y no quedaron.</small></p>
+      </div>
     <?php endif; ?>
+  <?php elseif ($administra && $est === 'cerrada'): ?>
+    <form method="post" action="<?= e(url('metas/tarea/' . (int) $e['id'] . '/comision')) ?>" style="margin-top:14px">
+      <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>"><input type="hidden" name="accion" value="enviar">
+      <button class="btn btn-primario"<?= date('Y-m-d') < $envioDesde ? ' disabled' : '' ?>>Firmar y enviar la solicitud a los HH. Consejos</button>
+    </form>
   <?php elseif (!$comision): ?>
     <div class="ux-empty">Aún no hay comisión.</div>
   <?php endif; ?>

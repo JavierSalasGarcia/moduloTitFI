@@ -13,13 +13,13 @@ use App\Modules\Notificaciones\Notificaciones;
 use App\Modules\Titulacion\Services\Autoridades;
 
 /**
- * Comisiones de hasta tres profesores que atienden en un año una tarea de las metas (docs/METAS_PLAN_DESARROLLO.md).
+ * Comisiones (un Responsable y colaboradores, sin máximo) que atienden en un año una tarea de las metas (docs/METAS_PLAN_DESARROLLO.md).
  *
  * abierta: cualquier persona con cuenta se propone (QR de la ficha); quien ocupa el puesto invita a propuestos o a otros,
  *          y cada invitado acepta o rechaza (si rechaza, se invita a otro).
  * enviada: desde un mes antes de que empiece la tarea, quien ocupa el puesto firma y envía la solicitud a la cartera de
  *          los HH. Consejos; ya no cambian sus integrantes. A quienes se propusieron y no quedaron se les avisa.
- * aprobada: con el aval de los Consejos, el Subdirector Académico la aprueba; se genera el oficio de comisión (tres nombres)
+ * aprobada: con el aval de los Consejos, el Subdirector Académico la aprueba; se genera el oficio de comisión (Responsable y colaboradores)
  *          que firman el Subdirector Académico (Secretario) y el Director (Presidente) en Firmas. Los integrantes suben
  *          las evidencias y quien ocupa el puesto las acepta o regresa.
  * cumplida: todas las entregas del año aceptadas; la solicitud de constancia va sola a la cartera de los Consejos.
@@ -27,8 +27,8 @@ use App\Modules\Titulacion\Services\Autoridades;
  */
 final class Comisiones
 {
-    public const MAX = 3;
-    public const ESTADOS = ['abierta' => 'Formándose', 'enviada' => 'En los HH. Consejos', 'aprobada' => 'Aprobada', 'cumplida' => 'Cumplida, constancia en los Consejos', 'constancia' => 'Con constancia'];
+    public const PAPELES = ['responsable' => 'Responsable', 'colaborador' => 'Colaborador'];
+    public const ESTADOS = ['abierta' => 'Formándose', 'cerrada' => 'Integrada, por enviar a los Consejos', 'enviada' => 'En los HH. Consejos', 'aprobada' => 'Aprobada', 'cumplida' => 'Cumplida, constancia en los Consejos', 'constancia' => 'Con constancia'];
 
     public static function clave(array $e): string
     {
@@ -40,8 +40,8 @@ final class Comisiones
         if (!$c) {
             return null;
         }
-        $c['miembros'] = Database::todas('SELECT u.id, u.nombre, u.email, m.estado FROM pdm_comision_miembros m JOIN usuarios u ON u.id = m.usuario_id
-            WHERE m.comision_id = ? ORDER BY FIELD(m.estado, \'aceptado\', \'invitado\', \'rechazado\'), u.nombre', [(int) $c['id']]);
+        $c['miembros'] = Database::todas('SELECT u.id, u.nombre, u.email, m.estado, m.papel FROM pdm_comision_miembros m JOIN usuarios u ON u.id = m.usuario_id
+            WHERE m.comision_id = ? ORDER BY FIELD(m.estado, \'aceptado\', \'invitado\', \'rechazado\'), FIELD(m.papel, \'responsable\', \'colaborador\'), u.nombre', [(int) $c['id']]);
         $c['aceptados'] = array_values(array_filter($c['miembros'], static fn($m) => $m['estado'] === 'aceptado'));
         return $c;
     }
@@ -122,10 +122,19 @@ final class Comisiones
         return array_map([self::class, 'conMiembros'], $filas);
     }
 
-    /** ¿Se puede todavía proponer o invitar? (abierta y sin los tres confirmados). */
+    /** ¿Se puede todavía proponer o invitar? (hasta que la coordinación cierre la comisión). */
     public static function disponible(?array $c): bool
     {
-        return !$c || ($c['estado'] === 'abierta' && count($c['aceptados']) < self::MAX);
+        return !$c || $c['estado'] === 'abierta';
+    }
+
+    /** «Responsable: …. Colaboradores: …» con grado, para la solicitud, el oficio y la constancia. */
+    public static function integrantesTexto(array $c, bool $conGrado = true): string
+    {
+        $nom = static fn(array $m): string => $conGrado ? Solicitudes::conGrado(Database::una('SELECT nombre, grado FROM usuarios WHERE id = ?', [(int) $m['id']]) ?: $m) : (string) $m['nombre'];
+        $resp = array_map($nom, array_filter($c['aceptados'], static fn($m) => $m['papel'] === 'responsable'));
+        $col = array_map($nom, array_filter($c['aceptados'], static fn($m) => $m['papel'] !== 'responsable'));
+        return 'Responsable: ' . implode(', ', $resp) . ($col ? '. Colaboradores: ' . implode(', ', $col) : '');
     }
 
     /** ¿La sesión es integrante (aceptado) de la comisión de esta entrega? */
@@ -156,19 +165,21 @@ final class Comisiones
     public static function propuestos(array $e): array
     {
         try {
-            return Database::todas('SELECT u.id, u.nombre, u.email, p.creado_en FROM pdm_propuestas p JOIN usuarios u ON u.id = p.usuario_id WHERE p.tarea = ? ORDER BY p.creado_en', [self::clave($e)]);
+            return Database::todas('SELECT u.id, u.nombre, u.email, p.papel, p.creado_en FROM pdm_propuestas p JOIN usuarios u ON u.id = p.usuario_id WHERE p.tarea = ? ORDER BY p.creado_en', [self::clave($e)]);
         } catch (\Throwable) {
             return [];
         }
     }
 
-    public static function sePropuso(array $e, int $uid): bool
+    /** Papel con que se postuló la persona, o null. */
+    public static function sePropuso(array $e, int $uid): ?string
     {
-        return (bool) Database::valor('SELECT 1 FROM pdm_propuestas WHERE tarea = ? AND usuario_id = ?', [self::clave($e), $uid]);
+        $p = Database::valor('SELECT papel FROM pdm_propuestas WHERE tarea = ? AND usuario_id = ?', [self::clave($e), $uid]);
+        return $p ? (string) $p : null;
     }
 
     /** @throws \InvalidArgumentException */
-    public static function proponer(array $e, int $uid, bool $retirar = false): void
+    public static function proponer(array $e, int $uid, bool $retirar = false, string $papel = 'colaborador'): void
     {
         if (!self::disponible(self::de($e))) {
             throw new \InvalidArgumentException('Esta comisión ya no está disponible.');
@@ -177,47 +188,93 @@ final class Comisiones
             Database::ejecutar('DELETE FROM pdm_propuestas WHERE tarea = ? AND usuario_id = ?', [self::clave($e), $uid]);
             return;
         }
-        Database::ejecutar('INSERT IGNORE INTO pdm_propuestas (tarea, usuario_id) VALUES (?, ?)', [self::clave($e), $uid]);
+        $papel = isset(self::PAPELES[$papel]) ? $papel : 'colaborador';
+        Database::ejecutar('INSERT INTO pdm_propuestas (tarea, usuario_id, papel) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE papel = VALUES(papel)', [self::clave($e), $uid, $papel]);
         $t = Puestos::titular($e['puesto']);
         if ($t && !empty($t['email'])) {
             Notificaciones::crear($t['email'], 'Alguien se propuso para una comisión de metas',
-                Solicitudes::nombreCompleto($uid) . ' se propuso para la comisión de ' . self::titulo($e) . '. Revísalo y, si quieres, invítalo.',
+                Solicitudes::nombreCompleto($uid) . ' se propuso como ' . mb_strtolower(self::PAPELES[$papel]) . ' para la comisión de ' . self::titulo($e) . '. Revísalo y, si quieres, invítalo.',
                 'metas/tarea/' . (int) $e['id'] . '#comision', 'metas');
         }
     }
 
-    /** Invita a estas personas (hasta completar tres entre invitados y aceptados). @param int[] $ids @throws \InvalidArgumentException */
-    public static function invitar(array $e, array $ids): int
+    /** Invita a estas personas con un papel (Responsable o colaborador). @param int[] $ids @throws \InvalidArgumentException */
+    public static function invitar(array $e, array $ids, string $papel = 'colaborador'): int
     {
         $c = self::asegurar($e);
         if ($c['estado'] !== 'abierta') {
-            throw new \InvalidArgumentException('La comisión ya se envió a los Consejos; sus integrantes ya no cambian.');
+            throw new \InvalidArgumentException('La comisión ya está cerrada; sus integrantes ya no cambian.');
         }
-        $ocupados = count(array_filter($c['miembros'], static fn($m) => $m['estado'] !== 'rechazado'));
+        $papel = isset(self::PAPELES[$papel]) ? $papel : 'colaborador';
         $ya = array_map('intval', array_column($c['miembros'], 'id'));
         $n = 0;
         foreach (array_values(array_unique(array_filter(array_map('intval', $ids)))) as $id) {
-            if ($ocupados >= self::MAX) {
-                throw new \InvalidArgumentException('La comisión es de hasta tres profesores' . ($n ? ' (se invitó a ' . $n . ')' : '') . '.');
-            }
             $u = Database::una("SELECT id, nombre, email FROM usuarios WHERE id = ? AND activo = 1 AND rol <> 'alumno'", [$id]);
             if (!$u) {
                 throw new \InvalidArgumentException('Elige a las personas de la lista.');
             }
             if (in_array($id, $ya, true)) {
-                Database::ejecutar("UPDATE pdm_comision_miembros SET estado = 'invitado', invitado_en = NOW(), respondido_en = NULL WHERE comision_id = ? AND usuario_id = ? AND estado = 'rechazado'", [(int) $c['id'], $id]);
+                Database::ejecutar("UPDATE pdm_comision_miembros SET estado = 'invitado', papel = ?, invitado_en = NOW(), respondido_en = NULL WHERE comision_id = ? AND usuario_id = ? AND estado = 'rechazado'", [$papel, (int) $c['id'], $id]);
             } else {
-                Database::ejecutar('INSERT INTO pdm_comision_miembros (comision_id, usuario_id, estado) VALUES (?, ?, ?)', [(int) $c['id'], $id, 'invitado']);
+                Database::ejecutar('INSERT INTO pdm_comision_miembros (comision_id, usuario_id, papel, estado) VALUES (?, ?, ?, ?)', [(int) $c['id'], $id, $papel, 'invitado']);
             }
-            $ocupados++;
             $n++;
-            $txt = Puestos::nombre($e['puesto']) . ' te invita a la comisión que atenderá en ' . (int) $e['anio'] . ' «' . $c['actividad'] . '» (metas ' . $c['metas']
+            $txt = Puestos::nombre($e['puesto']) . ' te invita como ' . mb_strtolower(self::PAPELES[$papel]) . ' a la comisión que atenderá en ' . (int) $e['anio'] . ' «' . $c['actividad'] . '» (metas ' . $c['metas']
                 . ' del Plan de Desarrollo). Revisa lo que implica y acepta o rechaza la invitación.';
             Notificaciones::crear((string) $u['email'], 'Invitación a una comisión del Plan de Desarrollo', $txt, Fichas::rutaComision($c), 'metas');
             self::correo((string) $u['email'], 'Invitación a una comisión del Plan de Desarrollo', $txt . "\n\n" . self::url(Fichas::rutaComision($c)));
-            Metas::registrar(null, (int) $c['entrega_id'], 'comision', 'Invitación a ' . $u['nombre']);
+            Metas::registrar(null, (int) $c['entrega_id'], 'comision', 'Invitación a ' . $u['nombre'] . ' (' . mb_strtolower(self::PAPELES[$papel]) . ')');
         }
         return $n;
+    }
+
+    /** La coordinación cambia el papel de un invitado o integrante mientras la comisión siga abierta. */
+    public static function cambiarPapel(array $e, int $uid, string $papel): void
+    {
+        $c = self::de($e);
+        if (!$c || $c['estado'] !== 'abierta' || !isset(self::PAPELES[$papel])) {
+            throw new \InvalidArgumentException('La comisión ya está cerrada; sus integrantes ya no cambian.');
+        }
+        Database::ejecutar('UPDATE pdm_comision_miembros SET papel = ? WHERE comision_id = ? AND usuario_id = ?', [$papel, (int) $c['id'], $uid]);
+        Metas::registrar(null, (int) $c['entrega_id'], 'comision', Solicitudes::nombreCompleto($uid) . ': ' . mb_strtolower(self::PAPELES[$papel]));
+    }
+
+    /**
+     * La coordinación cierra la comisión cuando a su juicio hay suficientes aceptados: exactamente un Responsable que aceptó.
+     * Se retiran las invitaciones sin respuesta y el QR deja de aceptar postulaciones; se avisa a quienes no quedaron.
+     */
+    public static function cerrar(array $e): string
+    {
+        $c = self::de($e);
+        if (!$c || $c['estado'] !== 'abierta') {
+            throw new \InvalidArgumentException('Esta comisión ya está cerrada.');
+        }
+        $resp = array_filter($c['aceptados'], static fn($m) => $m['papel'] === 'responsable');
+        if (count($resp) !== 1) {
+            throw new \InvalidArgumentException(count($resp) ? 'Solo puede haber un Responsable: cambia a los demás a colaboradores.' : 'Para cerrarla debe haber un Responsable que haya aceptado la invitación.');
+        }
+        foreach ($c['miembros'] as $m) {
+            if ($m['estado'] === 'invitado') {
+                Notificaciones::crear((string) $m['email'], 'La comisión ya quedó integrada', 'La comisión de ' . $c['metas'] . ' (' . (int) $c['anio'] . ') ya quedó integrada; tu invitación ya no está vigente. '
+                    . 'Puedes buscar otra comisión en los catálogos.', 'metas/catalogo', 'metas');
+            }
+        }
+        Database::ejecutar("DELETE FROM pdm_comision_miembros WHERE comision_id = ? AND estado <> 'aceptado'", [(int) $c['id']]);
+        Database::ejecutar("UPDATE pdm_comisiones SET estado = 'cerrada', cerrada_en = NOW() WHERE id = ?", [(int) $c['id']]);
+        Metas::registrar(null, (int) $c['entrega_id'], 'comision', 'Comisión cerrada: ' . self::integrantesTexto($c, false));
+        // A quienes se propusieron y no quedaron: aviso con el enlace a los catálogos.
+        $quedaron = array_map('intval', array_column($c['aceptados'], 'id'));
+        foreach (self::propuestos($e) as $p) {
+            if (in_array((int) $p['id'], $quedaron, true)) {
+                continue;
+            }
+            $txt = 'La comisión de ' . $c['metas'] . ' (' . (int) $c['anio'] . ', «' . $c['actividad'] . '») ya quedó integrada. Gracias por proponerte. '
+                . 'Puedes buscar otra comisión en los catálogos: ' . self::url('metas/catalogo');
+            Notificaciones::crear((string) $p['email'], 'La comisión a la que te propusiste ya quedó integrada', $txt, 'metas/catalogo', 'metas');
+            self::correo((string) $p['email'], 'La comisión a la que te propusiste ya quedó integrada', $txt);
+            Database::ejecutar('UPDATE pdm_propuestas SET avisado_en = NOW() WHERE tarea = ? AND usuario_id = ?', [self::clave($e), (int) $p['id']]);
+        }
+        return 'Comisión cerrada. El QR ya no acepta postulaciones' . (date('Y-m-d') >= self::envioDesde($e) ? '; ya puedes enviarla a los HH. Consejos.' : '; podrás enviarla a los HH. Consejos a partir del ' . date('d/m/Y', strtotime(self::envioDesde($e))) . '.');
     }
 
     /** Quita a un invitado o integrante mientras la comisión siga abierta. */
@@ -225,7 +282,7 @@ final class Comisiones
     {
         $c = self::de($e);
         if (!$c || $c['estado'] !== 'abierta') {
-            throw new \InvalidArgumentException('La comisión ya se envió a los Consejos; sus integrantes ya no cambian.');
+            throw new \InvalidArgumentException('La comisión ya está cerrada; sus integrantes ya no cambian.');
         }
         Database::ejecutar('DELETE FROM pdm_comision_miembros WHERE comision_id = ? AND usuario_id = ?', [(int) $c['id'], $uid]);
         Metas::registrar(null, (int) $c['entrega_id'], 'comision', 'Se quitó a ' . Solicitudes::nombreCompleto($uid));
@@ -263,24 +320,17 @@ final class Comisiones
     public static function enviar(array $e): string
     {
         $c = self::de($e);
-        if (!$c || $c['estado'] !== 'abierta') {
-            throw new \InvalidArgumentException('Esta comisión no está para enviarse.');
-        }
-        if (!$c['aceptados']) {
-            throw new \InvalidArgumentException('Al menos un profesor debe haber aceptado la invitación.');
-        }
-        if (array_filter($c['miembros'], static fn($m) => $m['estado'] === 'invitado')) {
-            throw new \InvalidArgumentException('Hay invitaciones sin respuesta: espera a que respondan o quítalas.');
+        if (!$c || $c['estado'] !== 'cerrada') {
+            throw new \InvalidArgumentException('Primero cierra la comisión con sus integrantes.');
         }
         if (date('Y-m-d') < self::envioDesde($e)) {
             throw new \InvalidArgumentException('Se envía a los Consejos a partir del ' . date('d/m/Y', strtotime(self::envioDesde($e))) . ', un mes antes de que empiece la tarea.');
         }
         $anio = Metas::delAnio($e);
         $esc = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
-        $nombres = implode(', ', array_map(static fn($m) => Solicitudes::conGrado(Database::una('SELECT nombre, grado FROM usuarios WHERE id = ?', [(int) $m['id']]) ?: $m), $c['aceptados']));
         [$ini, $fin] = self::vigencia($anio);
         $solicitud = '<p>' . $esc(Puestos::nombre($c['puesto'])) . ' solicita a los H.H. Consejos Académico y de Gobierno el aval para <b>asignar la comisión</b> integrada por '
-            . $esc($nombres) . ' para atender, del ' . $esc(self::fechaLarga($ini)) . ' al ' . $esc(self::fechaLarga($fin)) . ', la actividad «' . $esc((string) $c['actividad'])
+            . $esc(self::integrantesTexto($c)) . ', para atender, del ' . $esc(self::fechaLarga($ini)) . ' al ' . $esc(self::fechaLarga($fin)) . ', la actividad «' . $esc((string) $c['actividad'])
             . '», correspondiente a las metas ' . $esc((string) $c['metas']) . ' del Plan de Desarrollo 2026-2030 de la Facultad.</p>';
         $ante = '<ul><li>Lo que se requiere en ' . (int) $c['anio'] . ':</li></ul>' . self::tabla($anio)
             . '<p><i>Solicitud generada en Traza FI desde Metas del Plan de Desarrollo; los integrantes aceptaron la invitación en la plataforma.</i></p>';
@@ -300,24 +350,11 @@ final class Comisiones
             error_log('Metas: oficio de la solicitud de comisión: ' . $ex->getMessage());
         }
         Database::ejecutar("UPDATE pdm_comisiones SET estado = 'enviada', enviada_en = NOW(), solicitud_asignacion_id = ? WHERE id = ?", [(int) $sid, (int) $c['id']]);
-        Database::ejecutar("DELETE FROM pdm_comision_miembros WHERE comision_id = ? AND estado = 'rechazado'", [(int) $c['id']]);
         Metas::registrar(null, (int) $c['entrega_id'], 'comision', 'Solicitud ' . $folio . ' a los HH. Consejos');
         foreach (Solicitudes::destinatariosCartera() as $d) {
             Solicitudes::avisar((int) $d['id'], 'Nueva solicitud en cartera: ' . $folio,
                 Puestos::nombre($c['puesto']) . ' envió la solicitud de asignación de una comisión de las metas del Plan de Desarrollo (' . $c['metas'] . ', ' . (int) $c['anio'] . '). Ya está en la cartera de casos para el Consejo.',
                 'consejos/solicitudes/' . (int) $sid, 'Ver la solicitud');
-        }
-        // A quienes se propusieron y no quedaron: aviso con el enlace a los catálogos.
-        $quedaron = array_map('intval', array_column($c['aceptados'], 'id'));
-        foreach (self::propuestos($e) as $p) {
-            if (in_array((int) $p['id'], $quedaron, true)) {
-                continue;
-            }
-            $txt = 'La comisión de ' . $c['metas'] . ' (' . (int) $c['anio'] . ', «' . $c['actividad'] . '») ya quedó integrada. Gracias por proponerte. '
-                . 'Puedes buscar otra comisión en los catálogos: ' . self::url('metas/catalogo');
-            Notificaciones::crear((string) $p['email'], 'La comisión a la que te propusiste ya quedó integrada', $txt, 'metas/catalogo', 'metas');
-            self::correo((string) $p['email'], 'La comisión a la que te propusiste ya quedó integrada', $txt);
-            Database::ejecutar('UPDATE pdm_propuestas SET avisado_en = NOW() WHERE tarea = ? AND usuario_id = ?', [self::clave($e), (int) $p['id']]);
         }
         return 'Solicitud ' . $folio . ' enviada a la cartera de los HH. Consejos' . ($modo === 'autografa' ? '. Imprime el oficio, fírmalo y sube el escaneado en la solicitud.' : '.');
     }
@@ -356,7 +393,7 @@ final class Comisiones
             }
             $esc = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
             $solicitud = '<p>' . $esc(Puestos::nombre($c['puesto'])) . ' solicita a los H.H. Consejos Académico y de Gobierno la validación y la <b>constancia de cumplimiento</b> de la comisión integrada por '
-                . $esc(implode(', ', array_column($c['aceptados'], 'nombre'))) . ', que atendió en ' . (int) $c['anio'] . ' la actividad «' . $esc((string) $c['actividad'])
+                . $esc(self::integrantesTexto($c)) . ', que atendió en ' . (int) $c['anio'] . ' la actividad «' . $esc((string) $c['actividad'])
                 . '» de las metas ' . $esc((string) $c['metas']) . ' del Plan de Desarrollo 2026-2030 de la Facultad.</p>';
             $ante = '<ul><li>Todas las entregas del año fueron aceptadas en Traza FI por ' . $esc(Puestos::nombre($c['puesto'])) . ':</li></ul>' . self::tabla($anio)
                 . '<p><i>Solicitud generada en Traza FI desde Metas del Plan de Desarrollo.</i></p>';
