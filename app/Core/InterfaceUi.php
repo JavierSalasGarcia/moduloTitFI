@@ -16,11 +16,11 @@ final class InterfaceUi
     /** Un enlace por grupo en el menú lateral; las páginas de entrada viven en `seccion/<slug>`. */
     public const GRUPOS = [
         'Inicio' => ['slug' => 'inicio', 'icono' => 'panel', 'frase' => 'Tu portada y los avisos que requieren tu atención.'],
-        'Trámites y seguimiento' => ['etiqueta' => 'Trámites', 'slug' => 'tramites', 'icono' => 'flujo', 'frase' => 'Apoyo de otras áreas, turnos de atención, firmas, constancias y oficios: lo que envías y lo que te toca atender.'],
+        'Trámites y seguimiento' => ['etiqueta' => 'Trámites', 'slug' => 'tramites', 'icono' => 'flujo', 'frase' => 'Apoyo de otras áreas, turnos de atención, firmas y constancias: lo que envías y lo que te toca atender.'],
         'Titulación de licenciatura' => ['slug' => 'titulacion', 'icono' => 'academia', 'frase' => 'Titulación de licenciatura (Departamento de Titulación): tu trámite, protocolos, validación, constancias y oficios.'],
         'Obtención de grado' => ['slug' => 'posgrado', 'icono' => 'premio', 'frase' => 'Maestría, doctorado y especialidad (Coordinación de Estudios Avanzados): tu trámite de grado y, para su personal, la validación y la configuración.'],
         'Consejos' => ['slug' => 'consejos', 'icono' => 'portafolio', 'frase' => 'Solicitudes a los HH. Consejos, comisiones, reuniones, actas y dictámenes.'],
-        'Avisos y agenda' => ['slug' => 'agenda', 'icono' => 'reloj', 'frase' => 'Avisos y eventos de la Facultad, tu calendario y reuniones, y la ocupación de auditorios y salas.'],
+        'Avisos y agenda' => ['slug' => 'agenda', 'icono' => 'reloj', 'frase' => 'Avisos y eventos de la Facultad, oficios, tu calendario y reuniones, y la ocupación de auditorios y salas.'],
         'Comunidad' => ['slug' => 'comunidad', 'icono' => 'usuarios', 'frase' => 'Directorio, estructura académica, foro, encuestas y comisiones para conocer y participar con la comunidad.', 'directo' => true],
         'Documentos' => ['slug' => 'documentos', 'icono' => 'lista', 'frase' => 'Planes de estudio, archivo documental, biblioteca de PDF y enlaces, carpetas de Teams, documentos de la Facultad y tus enlaces.'],
         'Herramientas' => ['slug' => 'herramientas', 'icono' => 'herramienta', 'frase' => 'Utilerías rápidas para tu día a día. Funcionan en tu dispositivo y no guardan nada en Traza FI.', 'siempre' => true],
@@ -83,7 +83,7 @@ final class InterfaceUi
         // Comunidad: Concursos y Directorio son centros con pestañas (App\Core\Pestanas).
         'concursos' => ['', '', 'Convocatorias vigentes, concursos anteriores con sus resultados y, si organizas alguno, su gestión.'],
         'directorio' => ['', '', 'Titulares de cada área con sus correos y funciones, y la estructura académica de la Facultad.'],
-        // Emitir oficio y el archivo anterior son pestañas de «Oficios» (Trámites); para quien solo tiene una, conservan su nombre.
+        // Emitir oficio y el archivo anterior son pestañas de «Oficios» (Avisos y agenda); para quien solo tiene una, conservan su nombre.
         'oficios' => ['', '', 'Oficios enviados antes de la firma en línea, con su folio y sus archivos.', 'Archivo de oficios anteriores'],
         'oficios/subdireccion' => ['', '', 'Redacta, numera y firma los oficios de tu área: Subdirección, Coordinaciones y Departamentos.', 'Emitir oficio'],
     ];
@@ -151,20 +151,19 @@ final class InterfaceUi
 
     /**
      * Grupo del menú de una entrada, por su ruta (para un centro con pestañas, la de su primera pestaña visible).
-     * Una tarea va en un solo grupo: oficios y constancias en Trámites; lo que se administra para un área, en «Gestión».
+     * Una tarea va en un solo grupo: constancias en Trámites; oficios (recibidos, emitir y archivo) junto a Avisos y eventos; lo que se administra para un área, en «Gestión».
      */
     private static function grupoDe(array $item): string
     {
         $ruta = explode('?', explode('#', (string) $item['ruta'])[0])[0];
         $root = explode('/', $ruta)[0];
-        if (($item['centro'] ?? '') === 'oficios' || $ruta === 'eventos/oficios') return 'Trámites y seguimiento';
         if ($ruta === 'perfil/cambios' || $ruta === 'fila/plan' || str_starts_with($ruta, 'fila/plan/')) return 'Gestión';
         if ($ruta === 'padron/validar') return 'Trámites y seguimiento';
         if ($ruta === 'reinscripciones/configuracion') return 'Gestión';
         return match ($root) {
             '', 'notificaciones', 'seguridad', 'perfil' => 'Inicio',
-            'tickets', 'solicitudes', 'firmas', 'grupos-destinatarios', 'verificar-pdf', 'fila', 'constancias', 'oficios', 'reinscripciones' => 'Trámites y seguimiento',
-            'calendario', 'reuniones', 'eventos', 'espacios' => 'Avisos y agenda',
+            'tickets', 'solicitudes', 'firmas', 'grupos-destinatarios', 'verificar-pdf', 'fila', 'constancias', 'reinscripciones' => 'Trámites y seguimiento',
+            'calendario', 'reuniones', 'eventos', 'oficios', 'espacios' => 'Avisos y agenda',
             'titulacion' => 'Titulación de licenciatura',
             'posgrado' => 'Obtención de grado',
             'consejos' => 'Consejos',
