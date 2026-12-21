@@ -8,11 +8,12 @@ use App\Core\Auth;
 use App\Core\Cifrado;
 use App\Core\Database;
 use App\Core\Profesores;
+use App\Modules\Titulacion\Services\SubdireccionFirma;
 use InvalidArgumentException;
 
 /**
  * WhatsApp opcional de alumnado y profesorado («Mi perfil»). Se pide SOLO para notificaciones académicas: no usarlo para otra cosa,
- * no mostrarlo a otras personas ni incluirlo en directorios, búsquedas o exportaciones. Se guarda cifrado y la persona lo cambia o
+ * solo lo ve la Subdirección Académica (puedeVer) y no se incluye en directorios, búsquedas o exportaciones. Se guarda cifrado y la persona lo cambia o
  * lo borra cuando quiera. La plataforma todavía no envía mensajes por WhatsApp.
  */
 final class Whatsapp
@@ -25,6 +26,32 @@ final class Whatsapp
             return false;
         }
         return Auth::tieneRol('alumno', 'profesor') || Profesores::deUsuario((int) $u['id']) !== null;
+    }
+
+    /** Solo la Subdirección Académica: quien ocupa la Subdirección y su asistente, con su propia sesión. La administración no. */
+    public static function puedeVer(): bool
+    {
+        if (Auth::usuario() === null || isset($_SESSION['impersonador'])) {
+            return false;
+        }
+        try {
+            return SubdireccionFirma::esSubdirector() || SubdireccionFirma::esAsistente();
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /** Registrados de cuentas activas, por nombre. Quien llama ya comprobó puedeVer(). @return array<int,array<string,string>> */
+    public static function registrados(): array
+    {
+        $r = [];
+        foreach (Database::todas("SELECT w.usuario_id, w.numero, w.acepta_en, u.nombre, u.email, u.rol FROM usuario_whatsapp w JOIN usuarios u ON u.id = w.usuario_id AND u.activo = 1 ORDER BY u.nombre") as $f) {
+            $n = Cifrado::descifrar((string) $f['numero'], self::contexto((int) $f['usuario_id']));
+            if ($n !== null && $n !== '') {
+                $r[] = ['nombre' => (string) $f['nombre'], 'email' => (string) $f['email'], 'tipo' => $f['rol'] === 'alumno' ? 'Alumno' : 'Profesor', 'numero' => self::visible($n), 'acepta_en' => (string) $f['acepta_en']];
+            }
+        }
+        return $r;
     }
 
     /** Número en formato internacional (+527221234567) o null. */

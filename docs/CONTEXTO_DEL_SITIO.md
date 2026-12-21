@@ -90,7 +90,7 @@ Bash/Python se **pierden las barras invertidas** (`\App\…`, `\b`, `\1`): escri
   donde participa (`Perfil\Adscripciones`; las responsabilidades académicas asignadas no se quitan ahí).
 - **WhatsApp opcional** (`Perfil\Whatsapp`, tabla `usuario_whatsapp`, migración 126, 2026-12-21): alumnado y profesorado lo registran en «Mi perfil» con casilla de aceptación
   y fecha; cifrado; borrar el número retira el consentimiento. Solo para notificaciones académicas: no va en directorio, búsquedas, exportaciones ni
-  «Entrar como», y nunca es obligatorio. Aún no se envía nada por WhatsApp.
+  «Entrar como», y nunca es obligatorio. Solo lo ve la Subdirección Académica (titular y asistente, no la administración) en Gestión → «WhatsApp registrados» (`/perfil/whatsapp`). Aún no se envía nada por WhatsApp.
 
 **Consejos** (`docs/CONSEJOS.md`)
 - Administración, el Subdirector Académico, su asistente y quien tenga la concesión `consejos.gestor` ven «Consejos» y «Buscar en

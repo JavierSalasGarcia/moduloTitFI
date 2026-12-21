@@ -231,6 +231,20 @@ final class PerfilController extends Controller
         redirigir('perfil#firma-uaemex');
     }
 
+    /** WhatsApp registrados: solo la Subdirección Académica. */
+    public function whatsappRegistrados(): void
+    {
+        if (!Whatsapp::puedeVer()) {
+            http_response_code(404);
+            \App\Core\View::render('errores/404', ['titulo' => 'Página no encontrada']);
+            return;
+        }
+        header('Cache-Control: no-store, private');
+        $filas = Whatsapp::registrados();
+        Audit::record('perfil::whatsapp', 'correcto', 'Consulta de ' . count($filas) . ' número(s)');
+        $this->vista('whatsapp', ['titulo' => 'WhatsApp registrados', 'filas' => $filas]);
+    }
+
     /** WhatsApp opcional de alumnado y profesorado, solo para notificaciones académicas; vacío o «Borrar» lo elimina. */
     public function whatsapp(): void
     {

@@ -120,7 +120,7 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
 <?php if (!empty($whatsappAplica)): ?>
 <section class="card" style="padding:20px;margin-bottom:18px" id="whatsapp">
   <h3 style="margin-top:0">Mi WhatsApp (opcional)</h3>
-  <p class="texto-suave">Si quieres, déjanos tu número. Lo usaremos <strong>solamente para notificaciones académicas</strong> de la Facultad, como trámites, exámenes y avisos que te corresponden. No aparece en el directorio ni lo ven otros profesores o alumnos, y puedes cambiarlo o borrarlo cuando quieras. Si no lo registras, tus avisos te siguen llegando igual.</p>
+  <p class="texto-suave">Si quieres, déjanos tu número. Lo usaremos <strong>solamente para notificaciones académicas</strong> de la Facultad, como trámites, exámenes y avisos que te corresponden. Solo lo puede ver la Subdirección Académica: no aparece en el directorio ni lo ven otras personas. Puedes cambiarlo o borrarlo cuando quieras. Si no lo registras, tus avisos te siguen llegando igual.</p>
   <form method="post" action="<?= url('perfil/whatsapp') ?>" class="formulario" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
     <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>">
     <label>Número de WhatsApp<input type="tel" name="whatsapp" inputmode="tel" autocomplete="tel" maxlength="25" value="<?= e(\App\Modules\Perfil\Whatsapp::visible($whatsapp ?? null)) ?>" placeholder="722 123 4567" aria-describedby="whatsapp-ayuda">

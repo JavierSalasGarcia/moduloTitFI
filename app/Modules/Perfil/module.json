@@ -30,6 +30,21 @@
     },
     {
       "seccion": "MI ESPACIO",
+      "titulo": "WhatsApp registrados",
+      "ruta": "perfil/whatsapp",
+      "descripcion": "Números que alumnado y profesorado registraron para recibir notificaciones académicas.",
+      "roles": [
+        "admin",
+        "titular",
+        "operativo",
+        "coordinador",
+        "profesor"
+      ],
+      "orden": 99,
+      "condicion": "App\\Modules\\Perfil\\Whatsapp::puedeVer"
+    },
+    {
+      "seccion": "MI ESPACIO",
       "titulo": "Mi perfil",
       "ruta": "perfil",
       "roles": [
@@ -210,6 +225,10 @@
     "POST /perfil/firma-uaemex": [
       "App\\Modules\\Perfil\\PerfilController",
       "firmaUaemex"
+    ],
+    "GET /perfil/whatsapp": [
+      "App\\Modules\\Perfil\\PerfilController",
+      "whatsappRegistrados"
     ],
     "POST /perfil/whatsapp": [
       "App\\Modules\\Perfil\\PerfilController",
