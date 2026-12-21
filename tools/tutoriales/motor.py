@@ -1065,6 +1065,15 @@ def subir(g, valor):
         os.makedirs(os.path.dirname(ruta), exist_ok=True)
         with open(ruta, 'w', encoding='utf-8', newline='') as f:
             f.write(str(valor[2]))
+    elif nombre.lower().endswith('.zip'):
+        # .zip de ejemplo con un PDF ficticio dentro (evidencias de una comisión).
+        import zipfile
+        pdf = os.path.splitext(ruta)[0] + '.pdf'
+        r = subprocess.run([PHP, os.path.join(AQUI, 'archivo_ejemplo.php'), pdf, titulo, persona], capture_output=True, text=True, encoding='utf-8', cwd=RAIZ)
+        if r.returncode != 0:
+            raise RuntimeError('archivo_ejemplo.php: ' + (r.stdout + r.stderr).strip())
+        with zipfile.ZipFile(ruta, 'w') as z:
+            z.write(pdf, os.path.basename(pdf))
     elif not os.path.exists(ruta):
         r = subprocess.run([PHP, os.path.join(AQUI, 'archivo_ejemplo.php'), ruta, titulo, persona], capture_output=True, text=True, encoding='utf-8', cwd=RAIZ)
         if r.returncode != 0:

@@ -1,0 +1,107 @@
+modulo_titulo: Obtención de grado
+titulo: Seguir y firmar el trámite de grado de tus asesorados
+pregunta: ¿Cómo seguir y firmar el trámite de grado de tus asesorados de posgrado?
+subtitulo: El expediente, tu voto, el visto bueno del sínodo y las firmas de la Coordinación.
+descripcion: >-
+  Para directores y codirectores de tesis, sinodales y la Coordinación de Estudios Avanzados: consultar el avance de un
+  egresado, completar su expediente, firmar el voto aprobatorio y el visto bueno, y firmar los oficios de la Coordinación.
+cursos: [Profesores, Obtención de grado]
+# Regina Ejemplo es la egresada; Pedro Ejemplo dirige su tesis y es sinodal; Rocío Ejemplo coordina Estudios Avanzados.
+datos:
+  dominio: uaemex.mx
+  correo: "regina.p.ejemplo@{dominio}"
+  persona: Regina Ejemplo Montiel
+  director: "pedro.ejemplo@{dominio}"
+  auxiliar: "mary.ejemplo@{dominio}"
+  coordinacion: "rocio.ejemplo@{dominio}"
+  sinodales: "pedro.ejemplo@{dominio},victor.ejemplo@{dominio},irene.ejemplo@{dominio},mauricio.ejemplo@{dominio},oscar.ejemplo@{dominio},noemi.ejemplo@{dominio},ana.ejemplo@{dominio}"
+  nab: "victor.ejemplo@{dominio},irene.ejemplo@{dominio},mauricio.ejemplo@{dominio},noemi.ejemplo@{dominio}"
+  clave: Tutorial-2026!
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", femenino, "{clave}", "-", "0"]
+  - preparar: [grado_egresada, "{correo}", "{persona}", MMT]
+  - preparar: [profesor, "{director}", Pedro Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [profesor, "{auxiliar}", Mary Ejemplo, femenino, Mtra., "{clave}"]
+  - preparar: [profesor, "{coordinacion}", Rocío Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [grado_personal, "{auxiliar}"]
+  - preparar: [grado_coordinacion, "{coordinacion}", Dra. Rocío Ejemplo, Mtra. Mary Ejemplo]
+  - preparar: [grado_nab, "{correo}", "{nab}"]
+  - preparar: [grado_tramite, "{correo}", previo_hecho, "{director}", "{sinodales}"]
+  - preparar: [grado_actual, "{correo}"]
+  - sesion: ["{director}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Si diriges o codiriges una tesis de posgrado, abre el menú y entra a «Mis asesorados». Ves en
+      qué momento va cada egresado, cuántos requisitos lleva y lo que le falta.
+    hacer:
+      - actor: [Pedro Ejemplo, Director de tesis y sinodal]
+      - menu: [Mis asesorados]
+      - resaltar: "main table >> nth=0"
+  - decir: >-
+      Presiona su nombre para abrir el expediente. Puedes capturar sus datos y subir sus archivos PDF. Pedir las firmas y
+      proponer el sínodo le corresponde al egresado.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "main a[href*='/posgrado/tramite/{tramite}']"
+      - cargar: ""
+  - decir: >-
+      Cuando el egresado pide tu voto aprobatorio, te llega un correo y aparece en «Trámites», en «Firmas de documentos». Ahí
+      mismo están los demás documentos de posgrado que esperan tu firma.
+    hacer:
+      - preparar: [grado_pedir_voto, "{correo}"]
+      - menu: [Trámites, Firmas de documentos]
+      - clic: "main a[href*='/posgrado/firma']:has-text('Voto') >> nth=0"
+      - cargar: ""
+  - decir: >-
+      Abre el PDF y léelo. Marca «He leído el documento», revisa el recuadro donde va tu firma, dibújala y presiona
+      «Firmar».
+    hacer:
+      - resaltar: "main a:has-text('Abrir o descargar el PDF')"
+      - quitar_resaltes: ""
+      - desplazar: "#form-firma input[name=leido]"
+      - marcar: "#form-firma input[name=leido]"
+      - desplazar: "#pad-firma"
+      - garabato: "#pad-firma"
+      - clic: "#form-firma > button[type=submit]"
+      - cargar: ""
+  - decir: >-
+      La Coordinación de Estudios Avanzados firma igual, desde «Firmas de documentos»: revisa cada PDF, como el oficio de
+      cotejo, y presiona «Firmar» en su renglón.
+    hacer:
+      - preparar: [grado_tramite, "{correo}", cotejo, "{director}", "{sinodales}"]
+      - preparar: [grado_actual, "{correo}"]
+      - sesion: ["{coordinacion}", "{clave}"]
+      - actor: [Rocío Ejemplo, Coordinación de Estudios Avanzados]
+      - ir: "posgrado/firmas"
+      - clic: "main tr:has-text('{folio}'):has-text('Oficio de cotejo') a:has-text('Firmar')"
+      - cargar: ""
+      - desplazar: "#form-firma input[name=leido]"
+      - marcar: "#form-firma input[name=leido]"
+      - desplazar: "#pad-firma"
+      - garabato: "#pad-firma"
+      - clic: "#form-firma > button[type=submit]"
+      - cargar: ""
+  - decir: >-
+      Si formas parte del sínodo, se te pide el visto bueno. Responde las tres preguntas sobre la tesis y confirma hasta
+      cuándo está vigente tu firma electrónica de la UAEMéx: la necesitas para firmar el acta.
+    hacer:
+      - preparar: [grado_tramite, "{correo}", sinodo, "{director}", "{sinodales}"]
+      - preparar: [grado_enlace, "{correo}", visto_bueno, "{director}"]
+      - sesion: ["{director}", "{clave}"]
+      - actor: [Pedro Ejemplo, Director de tesis y sinodal]
+      - ir: "{enlace}"
+      - desplazar: "#form-firma input[name=r_concluida][value=si]"
+      - marcar: "#form-firma input[name=r_concluida][value=si]"
+      - marcar: "#form-firma input[name=r_entregada][value=si]"
+      - marcar: "#form-firma input[name=r_periodo][value=si]"
+      - desplazar: "#form-firma fieldset:has-text('Vigencia de su firma')"
+      - resaltar: "#form-firma fieldset:has-text('Vigencia de su firma')"
+  - decir: >-
+      Fírmalo de la misma manera. En «Mis asesorados» compruebas el avance de tus egresados y qué sigue después de cada firma.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#pad-firma"
+      - garabato: "#pad-firma"
+      - ir: posgrado/asesorados
+      - resaltar: "main table >> nth=0"

@@ -1,0 +1,78 @@
+modulo_titulo: Comisiones del Plan de Desarrollo
+titulo: Postularte a una comisión del Plan de Desarrollo
+pregunta: ¿Cómo postularte a una comisión del Plan de Desarrollo?
+subtitulo: Elige una ficha del catálogo, postúlate y sigue tu comisión en Traza FI.
+descripcion: >-
+  Para profesores: abrir los catálogos de comisiones, leer una ficha, postularse como Responsable o colaborador, responder
+  la invitación de la coordinación y dar seguimiento en «Mis comisiones».
+cursos: [Profesores]
+# Silvia Ejemplo se postula a una comisión de Ingeniería Civil (meta PD02-06), que coordina Claudia Ejemplo.
+datos:
+  correo: silvia.ejemplo@uaemex.mx
+  coordina: claudia.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+  meta: PD02-06
+antes:
+  - preparar: [profesor, "{coordina}", Claudia Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [gui_coordina, "{coordina}", ICI]
+  - preparar: [profesor, "{correo}", Silvia Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [gui_comision, "{correo}", "{meta}", libre]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú, entra a «Gestión» y luego a «Metas del Plan de Desarrollo». En «Catálogos de comisiones 2027», presiona
+      «PDF» en el área que te interese.
+    hacer:
+      - actor: [Silvia Ejemplo, Profesora]
+      - menu: [Gestión, Metas del Plan de Desarrollo]
+      - desplazar: "main h3:has-text('Catálogos de comisiones')"
+      - resaltar: "main a.btn:has-text('PDF') >> nth=0"
+  - decir: >-
+      Cada ficha del catálogo es una tarea que una comisión atiende durante el año. Cuando encuentres la tuya, escanea su
+      código QR con tu teléfono, o presiónalo si lees el PDF en la computadora.
+    hacer:
+      - quitar_resaltes: ""
+      - ir: "metas/c/{codigo_ficha}"
+      - resaltar: "main section.tarjeta >> nth=0"
+  - decir: >-
+      Se abre la página de la ficha. Revisa la actividad, la evidencia que se pide, la vigencia y la fecha límite de cada
+      trimestre.
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "main table.tabla"
+  - decir: >-
+      Presiona «Postularme como Responsable» si quieres encabezar la comisión, o «Postularme como colaborador» si quieres
+      participar en ella. La coordinación decide el papel de cada integrante.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "button[value=responsable]"
+      - resaltar: "button[value=colaborador]"
+      - clic: "button[value=responsable]"
+      - cargar: ""
+  - decir: >-
+      Si cambias de opinión, presiona «Retirar mi postulación» en esta misma página.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "button:has-text('Retirar mi postulación')"
+      - resaltar: "button:has-text('Retirar mi postulación')"
+  - decir: >-
+      Si la coordinación te elige, te llega una invitación con el papel que te propone. Ábrela desde «Notificaciones» y
+      presiona «Aceptar la invitación» o «Rechazar».
+    hacer:
+      - quitar_resaltes: ""
+      - preparar: [gui_comision_invitar, "{correo}", "{meta}", responsable]
+      - menu: [Notificaciones]
+      - clic: "main a:has-text('Invitación a una comisión') >> nth=0"
+      - cargar: ""
+      - desplazar: "button[value=aceptar]"
+      - resaltar: "button[value=rechazar]"
+      - clic: "button[value=aceptar]"
+      - cargar: ""
+  - decir: >-
+      Regresa a «Metas del Plan de Desarrollo». En «Mis comisiones» ves tu papel y en qué va: formándose, en los Consejos o
+      aprobada. Cuando se aprueba, ahí mismo entras a subir las evidencias.
+    hacer:
+      - quitar_resaltes: ""
+      - menu: [Gestión, Metas del Plan de Desarrollo]
+      - resaltar: "main section.tarjeta:has-text('Mis comisiones')"

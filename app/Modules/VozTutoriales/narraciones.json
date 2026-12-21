@@ -1308,6 +1308,496 @@
      "texto": "Presiona «Firmar asignación». Los oficios de los sinodales pasan a la firma de la Subdirección Académica y después le llegan a cada uno. En el examen profesional ratificas el jurado de la misma manera."
     }
    ]
+  },
+  {
+   "numero": "17",
+   "guion": "profesor/comisiones/01_postularte_a_una_comision",
+   "titulo": "¿Cómo postularte a una comisión del Plan de Desarrollo?",
+   "parrafos": [
+    {
+     "clave": "13df601ef15c0ffb",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo postularte a una comisión del Plan de Desarrollo?"
+    },
+    {
+     "clave": "ce54c0ddf7935acc",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Gestión» y luego a «Metas del Plan de Desarrollo». En «Catálogos de comisiones 2027», presiona «PDF» en el área que te interese."
+    },
+    {
+     "clave": "ef49a5149e32f102",
+     "tipo": "",
+     "texto": "Cada ficha del catálogo es una tarea que una comisión atiende durante el año. Cuando encuentres la tuya, escanea su código QR con tu teléfono, o presiónalo si lees el PDF en la computadora."
+    },
+    {
+     "clave": "8760ebea57a04be2",
+     "tipo": "",
+     "texto": "Se abre la página de la ficha. Revisa la actividad, la evidencia que se pide, la vigencia y la fecha límite de cada trimestre."
+    },
+    {
+     "clave": "003c6ea2aab463dc",
+     "tipo": "",
+     "texto": "Presiona «Postularme como Responsable» si quieres encabezar la comisión, o «Postularme como colaborador» si quieres participar en ella. La coordinación decide el papel de cada integrante."
+    },
+    {
+     "clave": "3d202e60606b55d4",
+     "tipo": "",
+     "texto": "Si cambias de opinión, presiona «Retirar mi postulación» en esta misma página."
+    },
+    {
+     "clave": "1544b7e13d8664b7",
+     "tipo": "",
+     "texto": "Si la coordinación te elige, te llega una invitación con el papel que te propone. Ábrela desde «Notificaciones» y presiona «Aceptar la invitación» o «Rechazar»."
+    },
+    {
+     "clave": "7dbdcd61696d5d77",
+     "tipo": "",
+     "texto": "Regresa a «Metas del Plan de Desarrollo». En «Mis comisiones» ves tu papel y en qué va: formándose, en los Consejos o aprobada. Cuando se aprueba, ahí mismo entras a subir las evidencias."
+    }
+   ]
+  },
+  {
+   "numero": "18",
+   "guion": "profesor/comisiones/02_subir_la_evidencia_de_tu_comision",
+   "titulo": "¿Cómo subir la evidencia de tu comisión y reunir a sus integrantes?",
+   "parrafos": [
+    {
+     "clave": "bdb9bf14f1c81209",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo subir la evidencia de tu comisión y reunir a sus integrantes?"
+    },
+    {
+     "clave": "8a094c8d21c42809",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Gestión» y luego a «Metas del Plan de Desarrollo». En «Mis comisiones», presiona «Panel de seguimiento» en la comisión aprobada."
+    },
+    {
+     "clave": "2f9673c550b78f33",
+     "tipo": "",
+     "texto": "Aquí ves los trimestres del año, con su fecha límite y su estado. Presiona la clave de la meta en el trimestre que vas a entregar."
+    },
+    {
+     "clave": "c01b4cecadae8770",
+     "tipo": "",
+     "texto": "Reúne todas las evidencias en un solo archivo .zip, de hasta 50 megabytes, y elígelo en «Enviar la evidencia». Lo puede subir cualquier integrante de la comisión."
+    },
+    {
+     "clave": "e4d9ed7d5cafd2f4",
+     "tipo": "",
+     "texto": "Escribe cuánto lograron en el trimestre, si quieres. En «Qué contienen los archivos», describe cada documento: es obligatorio, y así quien revisa sabe qué está viendo."
+    },
+    {
+     "clave": "0eff31f679397aa9",
+     "tipo": "",
+     "texto": "Presiona «Enviar evidencia». El estado cambia a enviada y la coordinación recibe un aviso para revisarla."
+    },
+    {
+     "clave": "16db6a22b5b78080",
+     "tipo": "",
+     "texto": "Si falta algo, la coordinación la regresa con observaciones, que ves en esta misma página. Corrige el .zip y mándalo de nuevo en «Volver a enviar la evidencia»."
+    },
+    {
+     "clave": "0e0fa3265169bfd3",
+     "tipo": "",
+     "texto": "Si eres Responsable, presiona «Convocar a reunión a la comisión». Los integrantes y el asunto ya vienen puestos; solo propones cuándo reunirse y envías la convocatoria."
+    }
+   ]
+  },
+  {
+   "numero": "19",
+   "guion": "coordinacion/comisiones/01_formar_y_cerrar_una_comision",
+   "titulo": "¿Cómo formar una comisión del Plan de Desarrollo y enviarla a los Consejos?",
+   "parrafos": [
+    {
+     "clave": "19a005b0a0940172",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo formar una comisión del Plan de Desarrollo y enviarla a los Consejos?"
+    },
+    {
+     "clave": "ccf1b17598cccfe0",
+     "tipo": "",
+     "texto": "Cada vez que un profesor se postula, te llega una notificación. Ábrela en «Notificaciones» para ir a la tarea, o búscala en «Gestión», en «Metas del Plan de Desarrollo»."
+    },
+    {
+     "clave": "efbf3f323d25c904",
+     "tipo": "",
+     "texto": "En «Se postularon» ves a cada persona y el papel que prefiere. Tú decides: presiona «Invitar como Responsable» o «Invitar como colaborador»."
+    },
+    {
+     "clave": "864f2e6644eb58c5",
+     "tipo": "",
+     "texto": "Para sumar a alguien que no se postuló, escribe su nombre o su correo, elígelo de la lista, escoge su papel y presiona «Enviar invitación»."
+    },
+    {
+     "clave": "06a6036f90e8f373",
+     "tipo": "",
+     "texto": "Cada persona acepta o rechaza en Traza FI, y aquí ves su respuesta. Mientras la comisión siga abierta puedes cambiar papeles con «Hacer Responsable» o «Hacer colaborador», o quitar a alguien."
+    },
+    {
+     "clave": "f891f8d7d621857c",
+     "tipo": "",
+     "texto": "Cuando ya aceptaron suficientes, presiona «Cerrar comisión». Debe haber un solo Responsable. Las invitaciones sin respuesta se retiran, y se avisa a quienes no quedaron."
+    },
+    {
+     "clave": "d89bb018d3b4f2e8",
+     "tipo": "",
+     "texto": "Presiona «Firmar y enviar la solicitud a los Consejos». El botón se activa un mes antes de que empiece la tarea, y la solicitud ya lleva los nombres, la actividad y las fechas."
+    },
+    {
+     "clave": "3eee6b2ba53f691f",
+     "tipo": "",
+     "texto": "Aquí queda el folio de la solicitud. Con el aval de los Consejos, la Subdirección Académica aprueba la comisión, se firma su oficio y los integrantes ya pueden subir evidencias."
+    }
+   ]
+  },
+  {
+   "numero": "20",
+   "guion": "profesor/horario/01_capturar_tu_plan_horario",
+   "titulo": "¿Cómo capturar tu Plan Horario?",
+   "parrafos": [
+    {
+     "clave": "4bfb0b00f2ec5fb8",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo capturar tu Plan Horario?"
+    },
+    {
+     "clave": "338863e4446bae04",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Documentos» y luego a «Plan Horario». La opción aparece si tu plaza es de tiempo completo, medio tiempo, técnico académico o Investigador por México."
+    },
+    {
+     "clave": "a1b336256d25c45d",
+     "tipo": "",
+     "texto": "En «Tus datos», escribe tu edificio y tu cubículo, y elige la coordinación que firma como jefe de tu área académica."
+    },
+    {
+     "clave": "f5658f67c0679393",
+     "tipo": "",
+     "texto": "En «Marca tus horas», elige primero la actividad; por ejemplo, «Docencia». Después toca una media hora, o arrastra sobre varias, en el día que corresponda."
+    },
+    {
+     "clave": "26aea77c1b701bd5",
+     "tipo": "",
+     "texto": "Cada día se marca por separado, porque tu horario puede cambiar de un día a otro. Elige otra actividad, como «Tutoría», y repite lo mismo."
+    },
+    {
+     "clave": "6ed18682c4a14686",
+     "tipo": "",
+     "texto": "Si te equivocas, presiona «Deshacer el último trazo», o elige «Borrar» y pasa sobre las horas que quieras quitar."
+    },
+    {
+     "clave": "08d07a1fc44f0d2c",
+     "tipo": "",
+     "texto": "Los totales por actividad, por día y de toda la semana se suman solos. Revísalos antes de terminar y, si hace falta, escribe una nota."
+    },
+    {
+     "clave": "9d8edbe2bb0bc20b",
+     "tipo": "",
+     "texto": "Con «Guardar» conservas tu avance para seguir después. Con «Guardar y descargar el PDF» obtienes la hoja para imprimirla y firmarla en papel."
+    },
+    {
+     "clave": "7c57b5c820bfd988",
+     "tipo": "",
+     "texto": "Puedes volver a entrar y corregirlo hasta que la Subdirección Académica cierre el periodo. Después solo podrás descargar el PDF."
+    }
+   ]
+  },
+  {
+   "numero": "21",
+   "guion": "todos/firmas/02_guardar_tu_garabato",
+   "titulo": "¿Cómo guardar tu garabato de firma para no dibujarlo cada vez?",
+   "parrafos": [
+    {
+     "clave": "14215407a18f11f7",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo guardar tu garabato de firma para no dibujarlo cada vez?"
+    },
+    {
+     "clave": "a3946bc170739fa4",
+     "tipo": "",
+     "texto": "Tu garabato se guarda al firmar. Abre el menú, entra a «Trámites», luego a «Firmas de documentos», y en «Por firmar» presiona cualquier documento que espere tu firma."
+    },
+    {
+     "clave": "b2e4f51b6540abcf",
+     "tipo": "",
+     "texto": "Dibuja tu firma en el recuadro, con el dedo, un lápiz o el ratón. Si no te gusta, presiona «Borrar» y vuelve a dibujarla."
+    },
+    {
+     "clave": "cef69b5c000984a0",
+     "tipo": "",
+     "texto": "Debajo del recuadro, presiona «Guardar este garabato para próximas firmas». Se guarda cifrado y solo tú lo ves. El documento no se firma hasta que tú lo confirmes."
+    },
+    {
+     "clave": "3e8075454c0669cd",
+     "tipo": "",
+     "texto": "La próxima vez, tu garabato ya aparece en el recuadro al abrir el documento. Si dibujaste otro y quieres el guardado, presiona «Usar mi garabato guardado»."
+    },
+    {
+     "clave": "3366d54e2cd78a59",
+     "tipo": "",
+     "texto": "Funciona igual en los demás documentos que firmas con tu cuenta, como oficios, formatos de titulación y de posgrado."
+    },
+    {
+     "clave": "ece9f6548b7fc841",
+     "tipo": "",
+     "texto": "Para cambiarlo, dibuja otro y guárdalo de nuevo. Para eliminarlo, presiona «Quitar el garabato guardado»; lo que ya firmaste no cambia."
+    }
+   ]
+  },
+  {
+   "numero": "22",
+   "guion": "todos/telefono/01_traza_fi_en_tu_telefono",
+   "titulo": "¿Cómo tener Traza FI en tu teléfono y recibir sus notificaciones?",
+   "parrafos": [
+    {
+     "clave": "83b013454a8862c8",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo tener Traza FI en tu teléfono y recibir sus notificaciones?"
+    },
+    {
+     "clave": "ace74b4080a2f505",
+     "tipo": "",
+     "texto": "Abre Traza FI en el navegador de tu teléfono: Chrome si es Android, Safari si es iPhone. Entra a «Mi perfil», presiona «Avisos y teléfono» y luego «Cómo instalarla y activar notificaciones»."
+    },
+    {
+     "clave": "322cc65d93ffef02",
+     "tipo": "",
+     "texto": "En Android, presiona «Instalar Traza FI» y confirma. En iPhone, presiona «Compartir» en Safari, elige «Agregar a pantalla de inicio» y presiona «Agregar»."
+    },
+    {
+     "clave": "7f7e059cc149bdb0",
+     "tipo": "",
+     "texto": "Abre Traza FI desde su icono nuevo y regresa a esta página. Presiona «Activar notificaciones en este dispositivo» y permite las notificaciones cuando el teléfono te lo pregunte."
+    },
+    {
+     "clave": "058f3903fd08ef93",
+     "tipo": "",
+     "texto": "El número en el icono te dice cuántos pendientes tienes. Si no aparece, presiona «Probar el número en el icono» y revisa los permisos que te indica la página."
+    },
+    {
+     "clave": "3f989ce88a7bc7c5",
+     "tipo": "",
+     "texto": "Para elegir qué te interesa, regresa a «Mi perfil», a «Avisos y teléfono». En «Temas que me interesan», marca los que quieras y presiona «Guardar preferencias»."
+    },
+    {
+     "clave": "83d64a14013cb1e9",
+     "tipo": "",
+     "texto": "Si quieres, registra también tu WhatsApp en «Mis datos». Escribe tu número, marca que aceptas recibir notificaciones académicas y presiona «Guardar»."
+    },
+    {
+     "clave": "ac25df3d56987de4",
+     "tipo": "",
+     "texto": "Es opcional y solo se usa para notificaciones académicas. Tu número solo lo ve la Subdirección Académica, y puedes quitarlo cuando quieras con «Borrar mi número»."
+    }
+   ]
+  },
+  {
+   "numero": "23",
+   "guion": "todos/constancias/01_pedir_y_consultar_constancias",
+   "titulo": "¿Cómo pedir una constancia y consultar las que ya tienes?",
+   "parrafos": [
+    {
+     "clave": "9945b2735a9f9f2e",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo pedir una constancia y consultar las que ya tienes?"
+    },
+    {
+     "clave": "7ce92b221755a26e",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Trámites» y luego a «Constancias», o a «Constancias firmadas» si así te aparece. Ahí están las que ya se te extendieron."
+    },
+    {
+     "clave": "b93593307b9e1801",
+     "tipo": "",
+     "texto": "Si eres personal, coordinador o titular de un área, también ves «Pedir una constancia». Ábrela: la constancia se extiende a tu nombre."
+    },
+    {
+     "clave": "eb264f7e1d35a2ed",
+     "tipo": "",
+     "texto": "Escribe a quién va dirigida y el asunto. En «Texto», redacta lo que debe decir, o sube un archivo de Word; el membrete, el folio y la firma los agrega Traza FI."
+    },
+    {
+     "clave": "3f52f2afaa3da65b",
+     "tipo": "",
+     "texto": "En «Firma», elige quién la firma. Si hace falta, adjunta la evidencia que respalde lo que pides, y presiona «Ver la vista previa»."
+    },
+    {
+     "clave": "958fdd835ff77c04",
+     "tipo": "",
+     "texto": "Revisa los datos y el texto. Con «Corregir» lo cambias; cuando esté bien, presiona «Enviar a firma». En ese momento se le asigna su folio."
+    },
+    {
+     "clave": "e69e6c104c448c70",
+     "tipo": "",
+     "texto": "Quien firma la encuentra en «Firmas de documentos». La revisa, marca que está conforme y presiona «Firmar constancia». También puede devolverla para pedir evidencia o más datos."
+    },
+    {
+     "clave": "f747e483e0633dbe",
+     "tipo": "",
+     "texto": "Cuando se firma, la constancia aparece en «Constancias firmadas». Presiona su nombre para descargar el PDF, que lleva un código QR para comprobar que es auténtica."
+    }
+   ]
+  },
+  {
+   "numero": "24",
+   "guion": "profesor/posgrado/01_seguir_y_firmar_el_tramite_de_grado",
+   "titulo": "¿Cómo seguir y firmar el trámite de grado de tus asesorados de posgrado?",
+   "parrafos": [
+    {
+     "clave": "a20a7623c8cca967",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo seguir y firmar el trámite de grado de tus asesorados de posgrado?"
+    },
+    {
+     "clave": "e8b2dea5e6c18135",
+     "tipo": "",
+     "texto": "Si diriges o codiriges una tesis de posgrado, abre el menú y entra a «Mis asesorados». Ves en qué momento va cada egresado, cuántos requisitos lleva y lo que le falta."
+    },
+    {
+     "clave": "914810696ef7071c",
+     "tipo": "",
+     "texto": "Presiona su nombre para abrir el expediente. Puedes capturar sus datos y subir sus archivos PDF. Pedir las firmas y proponer el sínodo le corresponde al egresado."
+    },
+    {
+     "clave": "4d5b4e20e01449f6",
+     "tipo": "",
+     "texto": "Cuando el egresado pide tu voto aprobatorio, te llega un correo y aparece en «Trámites», en «Firmas de documentos». Ahí mismo están los demás documentos de posgrado que esperan tu firma."
+    },
+    {
+     "clave": "7ecfdba358d8035a",
+     "tipo": "",
+     "texto": "Abre el PDF y léelo. Marca «He leído el documento», revisa el recuadro donde va tu firma, dibújala y presiona «Firmar»."
+    },
+    {
+     "clave": "1b54fa49622b9083",
+     "tipo": "",
+     "texto": "La Coordinación de Estudios Avanzados firma igual, desde «Firmas de documentos»: revisa cada PDF, como el oficio de cotejo, y presiona «Firmar» en su renglón."
+    },
+    {
+     "clave": "92f6818dab31bd91",
+     "tipo": "",
+     "texto": "Si formas parte del sínodo, se te pide el visto bueno. Responde las tres preguntas sobre la tesis y confirma hasta cuándo está vigente tu firma electrónica de la UAEMéx: la necesitas para firmar el acta."
+    },
+    {
+     "clave": "214063e019423f87",
+     "tipo": "",
+     "texto": "Fírmalo de la misma manera. En «Mis asesorados» compruebas el avance de tus egresados y qué sigue después de cada firma."
+    }
+   ]
+  },
+  {
+   "numero": "25",
+   "guion": "coordinacion/consejos/01_presentar_un_asunto_a_los_consejos",
+   "titulo": "¿Cómo presentar un asunto a los Consejos y consultar el acuerdo?",
+   "parrafos": [
+    {
+     "clave": "12d2ad22bb083d27",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo presentar un asunto a los Consejos y consultar el acuerdo?"
+    },
+    {
+     "clave": "b313856a9b1bcd9d",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Consejos» y luego a «Presentar un asunto a los Consejos». Presiona «Nueva solicitud»."
+    },
+    {
+     "clave": "44e631dd218b472f",
+     "tipo": "",
+     "texto": "Elige el «Tipo de trámite» y Traza FI escribe la redacción que se usa en las actas. Si ninguno corresponde, deja «Escribir libremente»."
+    },
+    {
+     "clave": "5c1c0417a8a09dc9",
+     "tipo": "",
+     "texto": "En «Solicitud», cambia lo que está entre corchetes por tus datos, o escribe quién solicita, qué pide y para qué."
+    },
+    {
+     "clave": "28fd46f5c55636b8",
+     "tipo": "",
+     "texto": "En «Anexos» puedes subir los documentos que respaldan tu solicitud, cada uno con una descripción breve."
+    },
+    {
+     "clave": "5b404473fdab7bbb",
+     "tipo": "",
+     "texto": "Elige la coordinación que da el visto bueno: la de Docencia de tu licenciatura o la de Estudios Avanzados. En «Profesores mencionados» busca a quienes incluye el asunto, para que después puedan consultarlo."
+    },
+    {
+     "clave": "6b43d138936321dd",
+     "tipo": "",
+     "texto": "Presiona «Guardar y enviar a la coordinación». Si todavía no terminas, usa «Guardar borrador»."
+    },
+    {
+     "clave": "3178c7ceb51ce809",
+     "tipo": "",
+     "texto": "La coordinación la abre en la misma opción del menú, en «Esperan tu visto bueno». Puede regresarla con observaciones, o aprobarla con «Está bien: dar visto bueno y pasar a cartera»."
+    },
+    {
+     "clave": "410c8fdf2033e077",
+     "tipo": "",
+     "texto": "En «Mis solicitudes» sigues el estado de la tuya. Con el visto bueno queda en la cartera de casos, y de ahí pasa a la siguiente reunión. Si te piden correcciones, las haces aquí y la reenvías."
+    },
+    {
+     "clave": "b59e5c55d3419d58",
+     "tipo": "",
+     "texto": "Después de la sesión, entra a «Consejos» y luego a «Menciones en Consejo». Ahí están el acuerdo y, cuando ya está firmado, el dictamen para verlo o descargarlo."
+    }
+   ]
+  },
+  {
+   "numero": "26",
+   "guion": "personal/oficios/01_emitir_firmar_y_seguir_un_oficio",
+   "titulo": "¿Cómo emitir, firmar y dar seguimiento a un oficio de tu área?",
+   "parrafos": [
+    {
+     "clave": "89244302b1708d3b",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo emitir, firmar y dar seguimiento a un oficio de tu área?"
+    },
+    {
+     "clave": "164cea734a7f19d8",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Avisos y agenda», luego a «Oficios», y elige la pestaña «Emitir oficio». Aquí están los oficios de tu área. Presiona «Emitir oficio» para hacer uno nuevo."
+    },
+    {
+     "clave": "7faa894efb8e5d45",
+     "tipo": "",
+     "texto": "En «Destinatario», escribe el nombre como debe aparecer, su cargo y su correo. Si la persona ya está en Traza FI, elígela de la lista y su correo se llena solo."
+    },
+    {
+     "clave": "dc900cb703e81376",
+     "tipo": "",
+     "texto": "Escribe el asunto y el contenido. Puedes usar negritas y cursivas, o pegar una tabla de Word o Excel. Si alguien más debe conocerlo, agrégalo en «Con copia para»."
+    },
+    {
+     "clave": "ec1416df56bf6387",
+     "tipo": "",
+     "texto": "Presiona «Guardar borrador». Revisa cómo quedó con «Ver la vista previa» y corrígelo con «Editar» las veces que necesites."
+    },
+    {
+     "clave": "cbfa6f4baf2fa35a",
+     "tipo": "",
+     "texto": "Presiona «Enviar a firma» y confirma. En ese momento el oficio toma el siguiente número de tu área y le llega al titular."
+    },
+    {
+     "clave": "f21afdd3e6a107c0",
+     "tipo": "",
+     "texto": "El titular lo encuentra en «Firmas de documentos». Lee el oficio; si hay algo que corregir, escribe qué y presiona «Devolver a quien lo redactó»."
+    },
+    {
+     "clave": "c56b8f8dfeb022d3",
+     "tipo": "",
+     "texto": "Si está bien, dibuja tu firma, o captúrala con tu celular, y presiona «Estampar firma y sello, y firmar»."
+    },
+    {
+     "clave": "effff3f9885fc74a",
+     "tipo": "",
+     "texto": "Al firmarse, se envía por correo al destinatario y aparece en sus oficios recibidos. En «Envío» compruebas que salió; si no se pudo mandar, ahí mismo te lo indica para que lo entregues por otro medio."
+    },
+    {
+     "clave": "733e72e679f43941",
+     "tipo": "",
+     "texto": "Para darle seguimiento, regresa a «Emitir oficio»: filtra por estado, busca por número, asunto o destinatario, y abre cualquiera para ver su historial o descargar el PDF."
+    }
+   ]
   }
  ]
 }

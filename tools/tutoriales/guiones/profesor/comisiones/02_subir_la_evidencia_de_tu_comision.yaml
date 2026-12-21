@@ -1,0 +1,76 @@
+modulo_titulo: Comisiones del Plan de Desarrollo
+titulo: Subir la evidencia de tu comisión
+pregunta: ¿Cómo subir la evidencia de tu comisión y reunir a sus integrantes?
+subtitulo: Un archivo .zip por trimestre, con la descripción de lo que contiene.
+descripcion: >-
+  Para integrantes de una comisión aprobada: abrir la entrega del trimestre, subir el .zip con su descripción, atender las
+  observaciones de la coordinación y, como Responsable, convocar a reunión.
+cursos: [Profesores]
+# Samuel Ejemplo es Responsable y Tomás Ejemplo, colaborador de una comisión ya aprobada de Ingeniería Civil (meta PD02-08).
+datos:
+  correo: samuel.ejemplo@uaemex.mx
+  colabora: tomas.ejemplo@uaemex.mx
+  coordina: claudia.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+  meta: PD02-08
+antes:
+  - preparar: [profesor, "{coordina}", Claudia Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [gui_coordina, "{coordina}", ICI]
+  - preparar: [profesor, "{correo}", Samuel Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [profesor, "{colabora}", Tomás Ejemplo Rendón, masculino, Mtro., "{clave}"]
+  - preparar: [gui_comision, "{correo}", "{meta}", aprobada, "{colabora}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú, entra a «Gestión» y luego a «Metas del Plan de Desarrollo». En «Mis comisiones», presiona «Panel de
+      seguimiento» en la comisión aprobada.
+    hacer:
+      - actor: [Samuel Ejemplo, Responsable de la comisión]
+      - menu: [Gestión, Metas del Plan de Desarrollo]
+      - clic: "main a:has-text('Panel de seguimiento') >> nth=0"
+      - cargar: ""
+  - decir: >-
+      Aquí ves los trimestres del año, con su fecha límite y su estado. Presiona la clave de la meta en el trimestre que vas a
+      entregar.
+    hacer:
+      - resaltar: ".ta-tris"
+      - clic: ".ta-tri a[href$='/metas/entrega/{entrega}']"
+      - cargar: ""
+  - decir: >-
+      Reúne todas las evidencias en un solo archivo .zip, de hasta 50 megabytes, y elígelo en «Enviar la evidencia». Lo
+      puede subir cualquier integrante de la comisión.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "h3:has-text('Enviar la evidencia')"
+      - subir: ["input[name=evidencia]", Evidencias_primer_trimestre.zip, Reporte de asignación de tutores, Samuel Ejemplo]
+  - decir: >-
+      Escribe cuánto lograron en el trimestre, si quieres. En «Qué contienen los archivos», describe cada documento: es
+      obligatorio, y así quien revisa sabe qué está viendo.
+    hacer:
+      - escribir: ["input[name=logrado]", "100"]
+      - escribir: ["textarea[name=nota]", "Reporte de asignación de tutores y oficio con la propuesta de dos tutores nuevos."]
+  - decir: >-
+      Presiona «Enviar evidencia». El estado cambia a enviada y la coordinación recibe un aviso para revisarla.
+    hacer:
+      - clic: "button:has-text('Enviar evidencia')"
+      - cargar: ""
+      - resaltar: "main p:has-text('Estado:')"
+  - decir: >-
+      Si falta algo, la coordinación la regresa con observaciones, que ves en esta misma página. Corrige el .zip y mándalo de
+      nuevo en «Volver a enviar la evidencia».
+    hacer:
+      - quitar_resaltes: ""
+      - preparar: [gui_comision_regresar, "{correo}", "{meta}", "Falta el oficio firmado con la propuesta de tutores."]
+      - ir: "metas/entrega/{entrega}"
+      - desplazar: "main p:has-text('Observaciones:')"
+      - resaltar: "main p:has-text('Observaciones:')"
+      - resaltar: "h3:has-text('Volver a enviar la evidencia')"
+  - decir: >-
+      Si eres Responsable, presiona «Convocar a reunión a la comisión». Los integrantes y el asunto ya vienen puestos; solo
+      propones cuándo reunirse y envías la convocatoria.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "main a:has-text('Convocar a reunión a la comisión')"
+      - cargar: ""
+      - resaltar: "#sp-invitados"

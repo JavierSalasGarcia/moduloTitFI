@@ -34,6 +34,16 @@ VIDEOS = [
     ('14', 'profesor/primeros_pasos/01_activar_tu_cuenta_y_ver_tus_oficios'),
     ('15', 'coordinacion/reinscripcion/01_revisar_altas_y_bajas'),
     ('16', 'coordinacion/titulacion/01_protocolos_y_sinodos'),
+    ('17', 'profesor/comisiones/01_postularte_a_una_comision'),
+    ('18', 'profesor/comisiones/02_subir_la_evidencia_de_tu_comision'),
+    ('19', 'coordinacion/comisiones/01_formar_y_cerrar_una_comision'),
+    ('20', 'profesor/horario/01_capturar_tu_plan_horario'),
+    ('21', 'todos/firmas/02_guardar_tu_garabato'),
+    ('22', 'todos/telefono/01_traza_fi_en_tu_telefono'),
+    ('23', 'todos/constancias/01_pedir_y_consultar_constancias'),
+    ('24', 'profesor/posgrado/01_seguir_y_firmar_el_tramite_de_grado'),
+    ('25', 'coordinacion/consejos/01_presentar_un_asunto_a_los_consejos'),
+    ('26', 'personal/oficios/01_emitir_firmar_y_seguir_un_oficio'),
 ]
 SALIDA = os.path.join(motor.RAIZ, 'app', 'Modules', 'VozTutoriales', 'narraciones.json')
 

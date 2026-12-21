@@ -1,0 +1,100 @@
+modulo_titulo: Oficios
+titulo: Emitir, firmar y dar seguimiento a un oficio
+pregunta: ¿Cómo emitir, firmar y dar seguimiento a un oficio de tu área?
+subtitulo: Se redacta, toma su número al enviarse a firma y llega solo al destinatario.
+descripcion: >-
+  Para coordinaciones y departamentos: redactar un oficio, enviarlo a firma con su número, firmarlo o devolverlo, y
+  comprobar que se envió al destinatario.
+cursos: [Coordinaciones, Personal]
+# Julia Ejemplo redacta en la Coordinación de Ingeniería Civil; Claudia Ejemplo, coordinadora, firma; va dirigido a Laura Ejemplo.
+datos:
+  correo: julia.ejemplo@uaemex.mx
+  firma: claudia.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [profesor, "{firma}", Claudia Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [gui_coordina, "{firma}", ICI]
+  - preparar: [rol, "{firma}", coordinador]
+  - preparar: [profesor, "{correo}", Julia Ejemplo, femenino, Lic., "{clave}"]
+  - preparar: [gui_asistente, "{correo}", coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_civil]
+  - preparar: [gui_sin, "{correo}", oficios]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú, entra a «Avisos y agenda», luego a «Oficios», y elige la pestaña «Emitir oficio». Aquí están los oficios
+      de tu área. Presiona «Emitir oficio» para hacer uno nuevo.
+    hacer:
+      - actor: [Julia Ejemplo, Redacta el oficio]
+      - menu: [Avisos y agenda, Oficios]
+      - clic: "nav.centro-pestanas a:has-text('Emitir oficio')"
+      - cargar: ""
+      - clic: "main a:has-text('+ Emitir oficio')"
+      - cargar: ""
+  - decir: >-
+      En «Destinatario», escribe el nombre como debe aparecer, su cargo y su correo. Si la persona ya está en Traza FI,
+      elígela de la lista y su correo se llena solo.
+    hacer:
+      - escribir: ["#dest-nombre", "Dra. Laura Ejemplo Quintero"]
+      - escribir: ["#dest-cargo", "Profesora de la Facultad de Ingeniería"]
+      - escribir: ["#dest-correo", "laura.ejemplo@uaemex.mx"]
+  - decir: >-
+      Escribe el asunto y el contenido. Puedes usar negritas y cursivas, o pegar una tabla de Word o Excel. Si alguien más
+      debe conocerlo, agrégalo en «Con copia para».
+    hacer:
+      - escribir: ["#asunto", "Invitación a la reunión de academia"]
+      - escribir: ["#lienzo", "Por este medio le invito a la reunión de academia del 15 de enero de 2027, a las 10:00 horas, en la sala de la Coordinación."]
+      - resaltar: "#ccp-agregar"
+  - decir: >-
+      Presiona «Guardar borrador». Revisa cómo quedó con «Ver la vista previa» y corrígelo con «Editar» las veces que
+      necesites.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "button:has-text('Guardar borrador')"
+      - cargar: ""
+      - resaltar: "main a:has-text('Ver la vista previa')"
+      - resaltar: "main a.btn:has-text('Editar')"
+  - decir: >-
+      Presiona «Enviar a firma» y confirma. En ese momento el oficio toma el siguiente número de tu área y le llega al
+      titular.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "button:has-text('Enviar a firma')"
+      - cargar: ""
+      - resaltar: "main section h2 >> nth=0"
+  - decir: >-
+      El titular lo encuentra en «Firmas de documentos». Lee el oficio; si hay algo que corregir, escribe qué y presiona
+      «Devolver a quien lo redactó».
+    hacer:
+      - quitar_resaltes: ""
+      - sesion: ["{firma}", "{clave}"]
+      - actor: [Claudia Ejemplo, Coordinación]
+      - ir: ""
+      - menu: [Trámites, Firmas de documentos]
+      - clic: "main a:has-text('Invitación a la reunión de academia') >> nth=-1"
+      - cargar: ""
+      - desplazar: "button:has-text('Devolver a quien lo redactó')"
+      - resaltar: "button:has-text('Devolver a quien lo redactó')"
+  - decir: >-
+      Si está bien, dibuja tu firma, o captúrala con tu celular, y presiona «Estampar firma y sello, y firmar».
+    hacer:
+      - quitar_resaltes: ""
+      - garabato: "#pad-firma"
+      - resaltar: "#btn-celular"
+      - clic: "#btn-autografa"
+      - esperar_a: "#auto-estado:has-text('Oficio firmado')"
+      - cargar: ""
+  - decir: >-
+      Al firmarse, se envía por correo al destinatario y aparece en sus oficios recibidos. En «Envío» compruebas que salió; si
+      no se pudo mandar, ahí mismo te lo indica para que lo entregues por otro medio.
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "dl.datos-lista dd >> nth=3"
+  - decir: >-
+      Para darle seguimiento, regresa a «Emitir oficio»: filtra por estado, busca por número, asunto o destinatario, y abre
+      cualquiera para ver su historial o descargar el PDF.
+    hacer:
+      - quitar_resaltes: ""
+      - ir: "oficios/subdireccion"
+      - resaltar: "nav.grupo-chips[aria-label=Estado]"
+      - resaltar: "#of-q"

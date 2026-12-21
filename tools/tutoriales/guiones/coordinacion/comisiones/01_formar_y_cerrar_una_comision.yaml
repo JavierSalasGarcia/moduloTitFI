@@ -1,0 +1,84 @@
+modulo_titulo: Comisiones del Plan de Desarrollo
+titulo: Formar y cerrar una comisión
+pregunta: ¿Cómo formar una comisión del Plan de Desarrollo y enviarla a los Consejos?
+subtitulo: Invita a los postulados, define sus papeles, cierra la comisión y firma la solicitud.
+descripcion: >-
+  Para coordinaciones: abrir la tarea del año, revisar a quienes se postularon, invitar como Responsable o colaborador,
+  invitar a alguien más, cerrar la comisión y enviar la solicitud a los HH. Consejos.
+cursos: [Coordinaciones]
+# Claudia Ejemplo coordina Ingeniería Civil (meta PD02-12). Víctor e Irene Ejemplo se postularon; invita también a Noemí.
+datos:
+  correo: claudia.ejemplo@uaemex.mx
+  resp: victor.ejemplo@uaemex.mx
+  colabora: irene.ejemplo@uaemex.mx
+  otra: noemi.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+  meta: PD02-12
+antes:
+  - preparar: [profesor, "{correo}", Claudia Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [gui_coordina, "{correo}", ICI]
+  - preparar: [gui_comision, "{resp}", "{meta}", postulados, "{colabora}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Cada vez que un profesor se postula, te llega una notificación. Ábrela en «Notificaciones» para ir a la tarea, o búscala
+      en «Gestión», en «Metas del Plan de Desarrollo».
+    hacer:
+      - actor: [Claudia Ejemplo, Coordinación]
+      - menu: [Notificaciones]
+      - resaltar: "main a:has-text('se propuso para una comisión') >> nth=0"
+      - ir: "metas/tarea/{tarea}#comision"
+  - decir: >-
+      En «Se postularon» ves a cada persona y el papel que prefiere. Tú decides: presiona «Invitar como Responsable» o
+      «Invitar como colaborador».
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#comision h3:has-text('Se postularon')"
+      - resaltar: "#comision h3:has-text('Se postularon')"
+      - clic: "#comision div:has(> span:has-text('Víctor Ejemplo')) button:has-text('Invitar como Responsable')"
+      - cargar: ""
+      - clic: "#comision div:has(> span:has-text('Irene Ejemplo')) button:has-text('Invitar como colaborador')"
+      - cargar: ""
+  - decir: >-
+      Para sumar a alguien que no se postuló, escribe su nombre o su correo, elígelo de la lista, escoge su papel y presiona
+      «Enviar invitación».
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#integrantes"
+      - escribir: ["#integrantes .sp-q", "noemi.ejemplo"]
+      - esperar_a: "#integrantes .sp-op"
+      - clic: "#integrantes .sp-op"
+      - clic: "#comision button:has-text('Enviar invitación')"
+      - cargar: ""
+  - decir: >-
+      Cada persona acepta o rechaza en Traza FI, y aquí ves su respuesta. Mientras la comisión siga abierta puedes cambiar
+      papeles con «Hacer Responsable» o «Hacer colaborador», o quitar a alguien.
+    hacer:
+      - quitar_resaltes: ""
+      - preparar: [gui_comision_aceptar, "{resp}", "{meta}"]
+      - preparar: [gui_comision_aceptar, "{colabora}", "{meta}"]
+      - ir: "metas/tarea/{tarea}"
+      - desplazar: "#comision h3:has-text('Integrantes')"
+      - resaltar: "#comision button:has-text('Hacer Responsable') >> nth=0"
+  - decir: >-
+      Cuando ya aceptaron suficientes, presiona «Cerrar comisión». Debe haber un solo Responsable. Las invitaciones sin
+      respuesta se retiran, y se avisa a quienes no quedaron.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#comision button:has-text('Cerrar comisión')"
+      - clic: "#comision button:has-text('Cerrar comisión')"
+      - cargar: ""
+  - decir: >-
+      Presiona «Firmar y enviar la solicitud a los Consejos». El botón se activa un mes antes de que empiece la tarea, y la
+      solicitud ya lleva los nombres, la actividad y las fechas.
+    hacer:
+      - desplazar: "#comision button:has-text('Firmar y enviar la solicitud')"
+      - clic: "#comision button:has-text('Firmar y enviar la solicitud')"
+      - cargar: ""
+  - decir: >-
+      Aquí queda el folio de la solicitud. Con el aval de los Consejos, la Subdirección Académica aprueba la comisión, se
+      firma su oficio y los integrantes ya pueden subir evidencias.
+    hacer:
+      - desplazar: "#comision p:has-text('Solicitud de la comisión')"
+      - resaltar: "#comision p:has-text('Solicitud de la comisión')"

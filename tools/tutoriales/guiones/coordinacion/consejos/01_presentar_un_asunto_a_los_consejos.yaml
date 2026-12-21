@@ -1,0 +1,93 @@
+modulo_titulo: Consejos
+titulo: Presentar un asunto a los Consejos
+pregunta: ¿Cómo presentar un asunto a los Consejos y consultar el acuerdo?
+subtitulo: Redacta la solicitud, obtén el visto bueno de la coordinación y consulta el dictamen.
+descripcion: >-
+  Para profesores y coordinaciones: redactar una solicitud para los HH. Consejos Académico y de Gobierno, obtener el visto
+  bueno de la coordinación, atender observaciones y consultar el acuerdo y el dictamen.
+cursos: [Profesores, Coordinaciones]
+# Raúl Ejemplo presenta la solicitud; Claudia Ejemplo, coordinadora de Ingeniería Civil, da el visto bueno.
+datos:
+  correo: raul.ejemplo@uaemex.mx
+  coordina: claudia.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+  asunto: "El Dr. Raúl Ejemplo Medina solicita a los H.H. Consejos Académico y de Gobierno el aval para impartir un taller de análisis estructural a estudiantes de Ingeniería Civil."
+antes:
+  - preparar: [profesor, "{coordina}", Claudia Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [gui_coordina, "{coordina}", ICI]
+  - preparar: [profesor, "{correo}", Raúl Ejemplo Medina, masculino, Dr., "{clave}"]
+  - preparar: [gui_consejo_limpiar, "{correo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú, entra a «Consejos» y luego a «Presentar un asunto a los Consejos». Presiona «Nueva solicitud».
+    hacer:
+      - actor: [Raúl Ejemplo, Profesor]
+      - menu: [Consejos, Presentar un asunto a los Consejos]
+      - clic: "main a:has-text('Nueva solicitud')"
+      - cargar: ""
+  - decir: >-
+      Elige el «Tipo de trámite» y Traza FI escribe la redacción que se usa en las actas. Si ninguno corresponde, deja
+      «Escribir libremente».
+    hacer:
+      - resaltar: "#plantilla"
+  - decir: >-
+      En «Solicitud», cambia lo que está entre corchetes por tus datos, o escribe quién solicita, qué pide y para qué.
+    hacer:
+      - quitar_resaltes: ""
+      - escribir: ["#ed-solicitud", "{asunto}"]
+  - decir: >-
+      En «Anexos» puedes subir los documentos que respaldan tu solicitud, cada uno con una descripción breve.
+    hacer:
+      - desplazar: "label:has-text('Anexos (opcional)')"
+      - resaltar: "label:has-text('Anexos (opcional)')"
+  - decir: >-
+      Elige la coordinación que da el visto bueno: la de Docencia de tu licenciatura o la de Estudios Avanzados. En
+      «Profesores mencionados» busca a quienes incluye el asunto, para que después puedan consultarlo.
+    hacer:
+      - quitar_resaltes: ""
+      - elegir: ["select[name=coordinacion]", "Coordinación de Docencia de la Licenciatura en Ingeniería Civil — Dra. Claudia Ejemplo"]
+      - desplazar: "#personas"
+      - escribir: ["#personas .sp-q", "raul.ejemplo"]
+      - esperar_a: "#personas .sp-op"
+      - clic: "#personas .sp-op"
+  - decir: >-
+      Presiona «Guardar y enviar a la coordinación». Si todavía no terminas, usa «Guardar borrador».
+    hacer:
+      - resaltar: "button[value=borrador]"
+      - clic: "button[value=enviar]"
+      - cargar: ""
+  - decir: >-
+      La coordinación la abre en la misma opción del menú, en «Esperan tu visto bueno». Puede regresarla con observaciones, o
+      aprobarla con «Está bien: dar visto bueno y pasar a cartera».
+    hacer:
+      - quitar_resaltes: ""
+      - sesion: ["{coordina}", "{clave}"]
+      - actor: [Claudia Ejemplo, Coordinación]
+      - ir: ""
+      - menu: [Consejos, Presentar un asunto a los Consejos]
+      - clic: "main tr:has-text('Raúl Ejemplo') a:has-text('Revisar')"
+      - cargar: ""
+      - desplazar: "textarea[name=comentario]"
+      - resaltar: "button:has-text('Hacer observaciones y regresarla')"
+      - clic: "button:has-text('Está bien: dar Vo. Bo.')"
+      - cargar: ""
+  - decir: >-
+      En «Mis solicitudes» sigues el estado de la tuya. Con el visto bueno queda en la cartera de casos, y de ahí pasa a la
+      siguiente reunión. Si te piden correcciones, las haces aquí y la reenvías.
+    hacer:
+      - quitar_resaltes: ""
+      - sesion: ["{correo}", "{clave}"]
+      - actor: [Raúl Ejemplo, Profesor]
+      - ir: ""
+      - menu: [Consejos, Presentar un asunto a los Consejos]
+      - resaltar: "section:has-text('Mis solicitudes') table >> nth=0"
+  - decir: >-
+      Después de la sesión, entra a «Consejos» y luego a «Menciones en Consejo». Ahí están el acuerdo y, cuando ya está
+      firmado, el dictamen para verlo o descargarlo.
+    hacer:
+      - quitar_resaltes: ""
+      - preparar: [gui_consejo_acuerdo, "{correo}", "{asunto}"]
+      - menu: [Consejos, Menciones en Consejo]
+      - resaltar: "article.cns-res >> nth=0"

@@ -1,0 +1,76 @@
+modulo_titulo: Plan Horario
+titulo: Capturar tu Plan Horario
+pregunta: ¿Cómo capturar tu Plan Horario?
+subtitulo: Marca tus actividades por medias horas y descarga el PDF para firmarlo.
+descripcion: >-
+  Para profesores de tiempo completo, medio tiempo, técnicos académicos e Investigadores por México: capturar los datos,
+  marcar las actividades de cada día por medias horas, revisar los totales, guardar y descargar el PDF.
+cursos: [Profesores]
+datos:
+  correo: marcos.ejemplo@uaemex.mx
+  coordina: claudia.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [profesor, "{coordina}", Claudia Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [gui_coordina, "{coordina}", ICI]
+  - preparar: [profesor, "{correo}", Marcos Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [gui_directorio, "{correo}", Marcos, Ejemplo, Lira, masculino, Dr., ptc]
+  - preparar: [gui_sin, "{correo}", plan]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú, entra a «Documentos» y luego a «Plan Horario». La opción aparece si tu plaza es de tiempo completo, medio
+      tiempo, técnico académico o Investigador por México.
+    hacer:
+      - actor: [Marcos Ejemplo, Profesor]
+      - menu: [Documentos, Plan Horario]
+  - decir: >-
+      En «Tus datos», escribe tu edificio y tu cubículo, y elige la coordinación que firma como jefe de tu área académica.
+    hacer:
+      - escribir: ["input[name=edificio]", "Edificio A"]
+      - escribir: ["input[name=cubiculo]", "12"]
+      - elegir_primera: "select[name=firmante]"
+  - decir: >-
+      En «Marca tus horas», elige primero la actividad; por ejemplo, «Docencia». Después toca una media hora, o arrastra
+      sobre varias, en el día que corresponda.
+    hacer:
+      - desplazar: ".ph-paleta"
+      - clic: "button[data-cat=DOC]"
+      - arrastrar: [".ph-celda[data-k='0-2']", ".ph-celda[data-k='0-5']"]
+  - decir: >-
+      Cada día se marca por separado, porque tu horario puede cambiar de un día a otro. Elige otra actividad, como «Tutoría»,
+      y repite lo mismo.
+    hacer:
+      - arrastrar: [".ph-celda[data-k='2-2']", ".ph-celda[data-k='2-5']"]
+      - clic: "button[data-cat=TUT]"
+      - arrastrar: [".ph-celda[data-k='1-4']", ".ph-celda[data-k='1-7']"]
+  - decir: >-
+      Si te equivocas, presiona «Deshacer el último trazo», o elige «Borrar» y pasa sobre las horas que quieras quitar.
+    hacer:
+      - desplazar: "#ph-deshacer"
+      - resaltar: "#ph-deshacer"
+      - resaltar: ".ph-paleta button[data-cat='']"
+  - decir: >-
+      Los totales por actividad, por día y de toda la semana se suman solos. Revísalos antes de terminar y, si hace falta,
+      escribe una nota.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "div.ph-totales"
+      - resaltar: "div.ph-totales"
+  - decir: >-
+      Con «Guardar» conservas tu avance para seguir después. Con «Guardar y descargar el PDF» obtienes la hoja para
+      imprimirla y firmarla en papel.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "button[name=accion][value=pdf]"
+      - resaltar: "button[name=accion][value=pdf]"
+      - clic: "button[name=accion][value=guardar]"
+      - cargar: ""
+  - decir: >-
+      Puedes volver a entrar y corregirlo hasta que la Subdirección Académica cierre el periodo. Después solo podrás descargar
+      el PDF.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "p:has-text('Guardado por última vez')"
+      - resaltar: "p:has-text('Guardado por última vez')"

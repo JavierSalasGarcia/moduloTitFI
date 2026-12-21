@@ -1,0 +1,83 @@
+modulo_titulo: Constancias
+titulo: Pedir y consultar constancias
+pregunta: ¿Cómo pedir una constancia y consultar las que ya tienes?
+subtitulo: Redacta el texto, elige quién la firma y descarga el PDF firmado.
+descripcion: >-
+  Consultar y descargar las constancias firmadas y, para el personal y las coordinaciones, redactar una constancia, enviarla
+  a firma, atender una devolución y firmarla.
+cursos: [Introducción a Traza FI, Coordinaciones]
+# Marta Ejemplo, del personal de la Coordinación de Ingeniería Civil, pide una constancia; la firma Claudia Ejemplo.
+datos:
+  correo: marta.ejemplo@uaemex.mx
+  firma: claudia.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [profesor, "{firma}", Claudia Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [gui_coordina, "{firma}", ICI]
+  - preparar: [profesor, "{correo}", Marta Ejemplo, femenino, Lic., "{clave}"]
+  - preparar: [gui_asistente, "{correo}", coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_civil]
+  - preparar: [gui_sin, "{correo}", constancias]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú, entra a «Trámites» y luego a «Constancias», o a «Constancias firmadas» si así te aparece. Ahí están las
+      que ya se te extendieron.
+    hacer:
+      - actor: [Marta Ejemplo, Personal de la Coordinación]
+      - menu: [Trámites, Constancias]
+      - resaltar: "nav.centro-pestanas a:has-text('Constancias firmadas')"
+  - decir: >-
+      Si eres personal, coordinador o titular de un área, también ves «Pedir una constancia». Ábrela: la constancia se
+      extiende a tu nombre.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "nav.centro-pestanas a:has-text('Pedir una constancia')"
+      - cargar: ""
+  - decir: >-
+      Escribe a quién va dirigida y el asunto. En «Texto», redacta lo que debe decir, o sube un archivo de Word; el membrete,
+      el folio y la firma los agrega Traza FI.
+    hacer:
+      - escribir: ["input[name=asunto]", "Constancia de participación"]
+      - escribir: ["textarea[name=texto]", "Quien suscribe hace constar que Marta Ejemplo colaboró en la organización del Coloquio de Ingeniería 2026."]
+  - decir: >-
+      En «Firma», elige quién la firma. Si hace falta, adjunta la evidencia que respalde lo que pides, y presiona «Ver la
+      vista previa».
+    hacer:
+      - elegir: ["select[name=firmante]", "Dra. Claudia Ejemplo — Coordinadora de la Licenciatura en Ingeniería Civil"]
+      - resaltar: "fieldset:has-text('Evidencia (opcional)')"
+      - clic: "button:has-text('Ver la vista previa')"
+      - cargar: ""
+  - decir: >-
+      Revisa los datos y el texto. Con «Corregir» lo cambias; cuando esté bien, presiona «Enviar a firma». En ese momento se
+      le asigna su folio.
+    hacer:
+      - resaltar: "main a:has-text('Corregir')"
+      - clic: "button:has-text('Enviar a firma')"
+      - cargar: ""
+  - decir: >-
+      Quien firma la encuentra en «Firmas de documentos». La revisa, marca que está conforme y presiona «Firmar constancia».
+      También puede devolverla para pedir evidencia o más datos.
+    hacer:
+      - quitar_resaltes: ""
+      - sesion: ["{firma}", "{clave}"]
+      - actor: [Claudia Ejemplo, Coordinación]
+      - ir: ""
+      - menu: [Trámites, Firmas de documentos]
+      - clic: "main a[href*='/constancias/firmar']:has-text('Firmar') >> nth=0"
+      - cargar: ""
+      - desplazar: "input[name=revisada]"
+      - marcar: "input[name=revisada]"
+      - resaltar: "button:has-text('Devolver sin firmar')"
+      - clic: "button:has-text('Firmar constancia')"
+      - cargar: ""
+  - decir: >-
+      Cuando se firma, la constancia aparece en «Constancias firmadas». Presiona su nombre para descargar el PDF, que lleva un
+      código QR para comprobar que es auténtica.
+    hacer:
+      - quitar_resaltes: ""
+      - sesion: ["{correo}", "{clave}"]
+      - actor: [Marta Ejemplo, Personal de la Coordinación]
+      - ir: ""
+      - menu: [Trámites, Constancias]
+      - resaltar: "main table a[href*='/constancias/descargar/'] >> nth=0"

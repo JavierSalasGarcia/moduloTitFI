@@ -1,0 +1,73 @@
+modulo_titulo: Traza FI en tu teléfono
+titulo: Traza FI en tu teléfono
+pregunta: ¿Cómo tener Traza FI en tu teléfono y recibir sus notificaciones?
+subtitulo: Instálala, activa las notificaciones y elige los temas que te interesan.
+descripcion: >-
+  Para toda la comunidad: instalar Traza FI como app en Android o iPhone, activar las notificaciones, elegir los temas de
+  los avisos y registrar, si se quiere, un número de WhatsApp.
+cursos: [Introducción a Traza FI]
+datos:
+  correo: nora.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [profesor, "{correo}", Nora Ejemplo, femenino, Mtra., "{clave}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre Traza FI en el navegador de tu teléfono: Chrome si es Android, Safari si es iPhone. Entra a «Mi perfil», presiona
+      «Avisos y teléfono» y luego «Cómo instalarla y activar notificaciones».
+    hacer:
+      - actor: [Nora Ejemplo, Profesora]
+      - menu: [Mi perfil]
+      - clic: "main a[href$='#p-avisos'] >> visible=true"
+      - desplazar: "#app"
+      - clic: "#app a:has-text('Cómo instalarla y activar notificaciones')"
+      - cargar: ""
+  - decir: >-
+      En Android, presiona «Instalar Traza FI» y confirma. En iPhone, presiona «Compartir» en Safari, elige «Agregar a
+      pantalla de inicio» y presiona «Agregar».
+    hacer:
+      - resaltar: "#instalar"
+  - decir: >-
+      Abre Traza FI desde su icono nuevo y regresa a esta página. Presiona «Activar notificaciones en este dispositivo» y
+      permite las notificaciones cuando el teléfono te lo pregunte.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#activar-push"
+      - resaltar: "#activar-push"
+  - decir: >-
+      El número en el icono te dice cuántos pendientes tienes. Si no aparece, presiona «Probar el número en el icono» y
+      revisa los permisos que te indica la página.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#insignia"
+      - resaltar: "#insignia"
+  - decir: >-
+      Para elegir qué te interesa, regresa a «Mi perfil», a «Avisos y teléfono». En «Temas que me interesan», marca los que
+      quieras y presiona «Guardar preferencias».
+    hacer:
+      - quitar_resaltes: ""
+      - menu: [Mi perfil]
+      - clic: "main a[href$='#p-avisos'] >> visible=true"
+      - marcar: "input[name='temas[]'] >> nth=0"
+      - marcar: "input[name='temas[]'] >> nth=2"
+      - clic: "button:has-text('Guardar preferencias')"
+      - cargar: ""
+  - decir: >-
+      Si quieres, registra también tu WhatsApp en «Mis datos». Escribe tu número, marca que aceptas recibir notificaciones
+      académicas y presiona «Guardar».
+    hacer:
+      - ir: "perfil#p-datos"
+      - desplazar: "#whatsapp"
+      - escribir: ["input[name=whatsapp]", "7221234567"]
+      - marcar: "input[name=acepta]"
+      - clic: "#whatsapp button:has-text('Guardar')"
+      - cargar: ""
+  - decir: >-
+      Es opcional y solo se usa para notificaciones académicas. Tu número solo lo ve la Subdirección Académica, y puedes
+      quitarlo cuando quieras con «Borrar mi número».
+    hacer:
+      - ir: "perfil#p-datos"
+      - desplazar: "#whatsapp"
+      - resaltar: "#whatsapp button:has-text('Borrar mi número')"

@@ -162,6 +162,14 @@ $r = AccessControl::internal(function () use ($accion, $correo, $argv): array {
         case 'grado_validar':
             return gradoValidar(tramiteGrado($id));
 
+        case 'grado_pedir_voto':
+            // La egresada pide el voto aprobatorio y queda pendiente de la firma de su director.
+            $t = tramiteGrado($id);
+            $c = (array) ($t['datos']['interesado'] ?? []);
+            llamar($correo, 'Tramite', 'datos', [(string) $t['id']], ['c' => ['ultima_calificacion' => date('Y-m-d', strtotime('-2 months'))] + $c]);
+            llamar($correo, 'Tramite', 'pedirVoto', [(string) $t['id']]);
+            return ['tramite' => (int) $t['id']];
+
         case 'grado_enlace':
             return gradoEnlace(tramiteGrado($id), (string) ($argv[3] ?? ''), strtolower((string) ($argv[4] ?? '')));
 

@@ -1,0 +1,64 @@
+modulo_titulo: Firmas de documentos
+titulo: Guardar tu garabato de firma
+pregunta: ¿Cómo guardar tu garabato de firma para no dibujarlo cada vez?
+subtitulo: Se guarda una vez, cifrado, y lo usas en los documentos que firmes después.
+descripcion: >-
+  Para quienes firman en Traza FI: guardar el garabato desde un documento por firmar, usarlo en el siguiente y quitarlo
+  cuando ya no se quiera conservar.
+cursos: [Introducción a Traza FI]
+# Nadia Ejemplo firma dos documentos que le pide Juan Ejemplo.
+datos:
+  firma: nadia.ejemplo@uaemex.mx
+  pide: juan.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+  uno: Lista de asistencia al taller de docencia
+  dos: Minuta de la reunión de academia
+antes:
+  - preparar: [profesor, "{firma}", Nadia Ejemplo, femenino, Mtra., "{clave}"]
+  - preparar: [profesor, "{pide}", Juan Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [gui_sin, "{firma}", garabato]
+  - preparar: [firma_solicitud, "{firma}", "{pide}", "{uno}", Lista_de_asistencia.pdf]
+  - preparar: [firma_solicitud, "{firma}", "{pide}", "{dos}", Minuta_de_academia.pdf]
+  - sesion: ["{firma}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Tu garabato se guarda al firmar. Abre el menú, entra a «Trámites», luego a «Firmas de documentos», y en «Por firmar»
+      presiona cualquier documento que espere tu firma.
+    hacer:
+      - actor: [Nadia Ejemplo, Firma documentos]
+      - menu: [Trámites, Firmas de documentos]
+      - clic: "main a:has-text('{uno}')"
+      - cargar: ""
+  - decir: >-
+      Dibuja tu firma en el recuadro, con el dedo, un lápiz o el ratón. Si no te gusta, presiona «Borrar» y vuelve a
+      dibujarla.
+    hacer:
+      - garabato: "#pad-firma-doc"
+  - decir: >-
+      Debajo del recuadro, presiona «Guardar este garabato para próximas firmas». Se guarda cifrado y solo tú lo ves. El
+      documento no se firma hasta que tú lo confirmes.
+    hacer:
+      - clic: "button:has-text('Guardar este garabato para próximas firmas')"
+      - esperar_a: "button:has-text('Usar mi garabato guardado') >> visible=true"
+  - decir: >-
+      La próxima vez, tu garabato ya aparece en el recuadro al abrir el documento. Si dibujaste otro y quieres el guardado,
+      presiona «Usar mi garabato guardado».
+    hacer:
+      - menu: [Trámites, Firmas de documentos]
+      - clic: "main a:has-text('{dos}')"
+      - cargar: ""
+      - desplazar: "#pad-firma-doc"
+      - resaltar: "#pad-firma-doc"
+      - resaltar: "button:has-text('Usar mi garabato guardado')"
+  - decir: >-
+      Funciona igual en los demás documentos que firmas con tu cuenta, como oficios, formatos de titulación y de posgrado.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#pad-firma-doc"
+  - decir: >-
+      Para cambiarlo, dibuja otro y guárdalo de nuevo. Para eliminarlo, presiona «Quitar el garabato guardado»; lo que ya
+      firmaste no cambia.
+    hacer:
+      - resaltar: "button:has-text('Guardar este garabato para próximas firmas')"
+      - resaltar: "button:has-text('Quitar el garabato guardado')"
