@@ -83,6 +83,8 @@ $colores = ['DOC' => '#cfe3d4', 'GAC' => '#d6e4f5', 'TUT' => '#f6e3c3', 'GA' => 
       <div class="ph-pie">Total</div>
       <?php for ($d = 0; $d < count(Horario::DIAS); $d++): ?><div class="ph-pie" data-dia="<?= $d ?>"><?= e(Horario::horas($tot['dias'][$d])) ?></div><?php endfor; ?>
     </div>
+    <p class="texto-suave" style="margin:8px 0 0;line-height:1.6"><strong>Qué significan las letras:</strong>
+      <?= e(implode(' · ', array_map(static fn(string $c, string $n): string => $c . ' = ' . preg_replace('/^[IVX]+\. /', '', $n), array_keys(Horario::CATEGORIAS), Horario::CATEGORIAS))) ?></p>
     <div class="ph-acciones">
       <button type="button" class="btn btn-mini" id="ph-deshacer" disabled>Deshacer el último trazo</button>
       <button type="button" class="btn btn-mini" id="ph-limpiar">Borrar todo</button>
