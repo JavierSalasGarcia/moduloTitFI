@@ -9,8 +9,12 @@ $csrf = e(\App\Core\Auth::csrfToken());
 .val-si{color:#1d6b3a;font-weight:600;font-size:.875rem}.val-no{color:#a3322b;font-weight:600;font-size:.875rem}
 .val-sugerencia{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #e1e7e2;border-radius:8px;padding:8px 12px;margin:6px 0}
 .val-decidir{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-top:14px}.val-decidir form{margin:0}.val-decidir .val-editar{margin-top:10px}.val-decidir summary{cursor:pointer}.val-decidir .val-editar[open]{flex:1 1 300px}
+.val-sicde{border:1px solid #2C5234;border-radius:8px;padding:10px 14px;margin-bottom:12px}.val-sicde h5,.val-cuenta h5{margin:0 0 4px}.val-sicde p{margin:0}
+.val-cuentas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.val-cuenta{border:1px solid #c9d5cd;border-radius:8px;padding:12px}.val-queda{border:2px solid #1d6b3a}.val-baja{background:#f6f6f6}
+.val-destino{margin:0 0 6px;font-weight:700;color:#536258}.val-queda .val-destino{color:#1d6b3a}.val-cuenta dl{margin:0}.val-cuenta dt{font-size:.8rem;color:#536258;margin-top:8px}.val-cuenta dd{margin:0;overflow-wrap:anywhere}.val-boton{white-space:normal;height:auto;text-align:left;overflow-wrap:anywhere}
+@media(max-width:400px){.val-cuentas{grid-template-columns:1fr}}
 @media(max-width:700px){.val-comparar{min-width:0}.val-comparar thead,.val-comparar .val-nada{display:none}.val-comparar tr,.val-comparar th,.val-comparar td{display:block}.val-comparar tbody tr{border-bottom:1px solid #c9d5cd;padding:8px 0}.val-comparar tbody th,.val-comparar tbody td{border:0;padding:2px 0}.val-comparar tbody td{padding-left:118px;position:relative}
-.val-comparar td::before{position:absolute;left:0;width:110px;font-size:.8rem;color:#536258}.val-comparar td:nth-child(2)::before{content:'Esta cuenta'}.val-comparar td:nth-child(3)::before{content:'Padrón'}.val-comparar td:nth-child(4)::before{content:'La otra cuenta'}}</style>
+.val-comparar td::before{position:absolute;left:0;width:110px;font-size:.8rem;color:#536258}.val-comparar td:nth-child(2)::before{content:'Traza FI'}.val-comparar td:nth-child(3)::before{content:'Padrón'}}</style>
 
 <?php if ($borradores): ?>
 <section class="card" style="padding:20px;margin-bottom:18px;border:2px solid #2C5234">
@@ -83,33 +87,35 @@ $csrf = e(\App\Core\Auth::csrfToken());
       $ocultos = '<input type="hidden" name="_csrf" value="' . $csrf . '"><input type="hidden" name="usuario_id" value="' . $uid . '">'; ?>
   <article class="val-caso" aria-labelledby="val-<?= $uid ?>">
     <h4 id="val-<?= $uid ?>"><?= e($a['nombre']) ?></h4>
+    <?php if ($otra): require __DIR__ . '/_conciliar.php'; else: ?>
     <div class="val-problema"><strong><?= e($a['problema']) ?></strong><br><?= e($a['consejo']) ?></div>
     <div style="overflow-x:auto"><table class="val-comparar">
-      <thead><tr><th>Dato</th><th>Esta cuenta</th><th>Padrón de SICDE</th><?php if ($otra): ?><th>La otra cuenta</th><?php endif; ?></tr></thead>
+      <thead><tr><th>Dato</th><th>Cuenta en Traza FI</th><th>Padrón de SICDE</th></tr></thead>
       <tbody>
         <tr><th>Nombre</th>
           <td><?= $p ? \App\Modules\Padron\Services\Detalle::marcar((string) $a['nombre'], (string) $p['nombre']) : e($a['nombre']) ?></td>
           <td><?php if ($p): ?><?= \App\Modules\Padron\Services\Detalle::marcar((string) $p['nombre'], (string) $a['nombre']) ?><br><?= $marca($a['coincide']) ?><?php else: ?><span class="val-no">Sin registro con ese número</span><?php endif; ?></td>
-          <?php if ($otra): ?><td><?= \App\Modules\Padron\Services\Detalle::marcar((string) $otra['nombre'], (string) $a['nombre']) ?></td><?php endif; ?></tr>
+          </tr>
         <tr><th>Número de cuenta</th>
           <td><?= e($a['cuenta']) ?><?= $yo['anterior'] !== '' ? '<br><small class="texto-suave">Antes había puesto ' . e($yo['anterior']) . '</small>' : '' ?></td>
           <td><?= $p ? e($p['cuenta']) : '—' ?></td>
-          <?php if ($otra): ?><td><?= e($a['cuenta']) ?><br><small class="texto-suave">ya validado aquí</small></td><?php endif; ?></tr>
+          </tr>
         <tr><th>Carrera</th>
           <td><?= !empty($yo['siglas']) ? e($yo['siglas'] . ' · ' . $yo['programa']) : 'Sin registrar' ?></td>
           <td><?php if ($p): foreach ($a['padron'] as $x): ?><?= e($x['plan_version']) ?><br><?php endforeach; if ($p['programa_id'] && $yo['programa_id']): ?><?= $marca((int) $p['programa_id'] === (int) $yo['programa_id']) ?><?php endif; else: ?>—<?php endif; ?></td>
-          <?php if ($otra): ?><td><?= !empty($otra['siglas']) ? e($otra['siglas'] . ' · ' . $otra['programa']) : 'Sin registrar' ?></td><?php endif; ?></tr>
+          </tr>
         <tr><th>Situación</th><td class="val-nada">—</td>
           <td><?php if ($p): foreach ($a['padron'] as $x): ?>Ingreso <?= e($x['periodo_inicio']) ?> · <?= e($situacion($x)) ?><br><?php endforeach; else: ?>—<?php endif; ?></td>
-          <?php if ($otra): ?><td class="val-nada">—</td><?php endif; ?></tr>
+          </tr>
         <tr><th>Correo</th>
           <td class="val-correo"><?= e($a['email']) ?><br><?= $yo['verificado'] ? '<span class="val-si">✓ verificado</span>' : '<span class="val-no">sin verificar</span>' ?></td>
           <td><small class="texto-suave">El padrón no trae correo</small></td>
-          <?php if ($otra): ?><td class="val-correo"><?= e($otra['email']) ?><br><?= $otra['verificado'] ? '<span class="val-si">✓ verificado</span>' : '<span class="val-no">sin verificar</span>' ?></td><?php endif; ?></tr>
-        <tr><th>Cuenta creada</th><td><?= e($fecha($yo['creado_en'])) ?></td><td class="val-nada">—</td><?php if ($otra): ?><td><?= e($fecha($otra['creado_en'])) ?></td><?php endif; ?></tr>
-        <tr><th>Registró el número</th><td><?= e($fecha($yo['registro_numero'])) ?></td><td class="val-nada">—</td><?php if ($otra): ?><td><?= e($fecha($otra['registro_numero'])) ?></td><?php endif; ?></tr>
-        <tr><th>Última actividad</th><td><?= e($fecha($yo['actividad'])) ?></td><td class="val-nada">—</td><?php if ($otra): ?><td><?= e($fecha($otra['actividad'])) ?></td><?php endif; ?></tr>
+          </tr>
+        <tr><th>Cuenta creada</th><td><?= e($fecha($yo['creado_en'])) ?></td><td class="val-nada">—</td></tr>
+        <tr><th>Registró el número</th><td><?= e($fecha($yo['registro_numero'])) ?></td><td class="val-nada">—</td></tr>
+        <tr><th>Última actividad</th><td><?= e($fecha($yo['actividad'])) ?></td><td class="val-nada">—</td></tr>
       </tbody></table></div>
+    <?php endif; ?>
 
     <?php if ($a['sugerencias']): ?>
       <h5>Registros parecidos en el padrón</h5>
@@ -123,25 +129,17 @@ $csrf = e(\App\Core\Auth::csrfToken());
     <?php endif; ?>
 
     <div class="val-decidir">
-      <?php if ($otra && !empty($a['mismo'])): ?>
-        <form method="post" action="<?= url('padron/validar/alumno') ?>" data-confirm="¿Conservar <?= e($yo['email']) ?> y deshabilitar <?= e($otra['email']) ?>? La cuenta deshabilitada ya no podrá entrar.">
-          <?= $ocultos ?><button class="btn<?= $a['recomendada'] === 'unificar' ? ' btn-primario' : '' ?>" type="submit" name="decision" value="unificar">Conservar esta cuenta y deshabilitar la otra</button></form>
-        <form method="post" action="<?= url('padron/validar/alumno') ?>" data-confirm="¿Conservar <?= e($otra['email']) ?> y deshabilitar <?= e($yo['email']) ?>? La cuenta deshabilitada ya no podrá entrar.">
-          <?= $ocultos ?><button class="btn<?= $a['recomendada'] === 'unificar_otra' ? ' btn-primario' : '' ?>" type="submit" name="decision" value="unificar_otra">Conservar la otra y deshabilitar esta</button></form>
-      <?php elseif ($otra): ?>
-        <form method="post" action="<?= url('padron/validar/alumno') ?>" data-confirm="¿Pasar el número <?= e($a['cuenta']) ?> a esta cuenta? La otra cuenta se queda sin número validado.">
-          <?= $ocultos ?><button class="btn<?= $a['recomendada'] === 'pasar' ? ' btn-primario' : '' ?>" type="submit" name="decision" value="pasar">Pasar el número a esta cuenta</button></form>
-      <?php else: ?>
-        <form method="post" action="<?= url('padron/validar/alumno') ?>"><?= $ocultos ?><button class="btn<?= $a['recomendada'] === 'validar' ? ' btn-primario' : '' ?>" type="submit" name="decision" value="aceptar">Validar como está</button></form>
+      <?php if ($otra): require __DIR__ . '/_conciliar_decidir.php'; else: ?>
+      <form method="post" action="<?= url('padron/validar/alumno') ?>"><?= $ocultos ?><button class="btn<?= $a['recomendada'] === 'validar' ? ' btn-primario' : '' ?>" type="submit" name="decision" value="aceptar">Validar como está</button></form>
       <?php endif; ?>
-      <details class="val-editar"><summary>Corregir datos</summary>
+      <details class="val-editar"><summary><?= $otra ? 'Corregir datos de ' . e($yo['email']) : 'Corregir datos' ?></summary>
         <form method="post" action="<?= url('padron/validar/corregir') ?>"><?= $ocultos ?>
           <label>Nombre<input type="text" name="nombre" maxlength="120" required value="<?= e($a['nombre']) ?>"></label>
           <label>Correo institucional<input type="email" name="email" maxlength="75" required value="<?= e($a['email']) ?>"></label>
           <label>Número de cuenta<input type="text" name="cuenta" maxlength="12" inputmode="numeric" value="<?= e($a['cuenta']) ?>"></label>
           <div><button class="btn btn-mini" type="submit">Guardar y comparar con el padrón</button></div>
         </form></details>
-      <details class="val-editar"><summary>Rechazar</summary>
+      <details class="val-editar"><summary><?= $otra ? 'Rechazar el número en ' . e($yo['email']) : 'Rechazar' ?></summary>
         <form method="post" action="<?= url('padron/validar/alumno') ?>"><?= $ocultos ?>
           <label>Motivo (el alumno lo verá en su perfil)<input type="text" name="motivo" maxlength="300" required></label>
           <div><button class="btn btn-mini btn-peligro" type="submit" name="decision" value="rechazar">Rechazar</button></div>

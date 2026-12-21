@@ -156,7 +156,7 @@ final class PadronController extends Controller
                         Avisos::preparar($otra, $foto, 'Este número quedó registrado en otra cuenta de Traza FI.');
                     }
                 }
-                flash('exito', 'El número de cuenta quedó validado en esta cuenta y se retiró de la otra.' . ($correo ? self::REVISA : ''));
+                flash('exito', 'El número de cuenta quedó validado en la cuenta de ' . $antes['Correo'] . ' y se retiró de ' . implode(', ', array_column($fotos, 'Correo')) . '.' . ($correo ? self::REVISA : ''));
             } catch (\InvalidArgumentException $e) {
                 flash('error', $e->getMessage());
             }
@@ -186,7 +186,7 @@ final class PadronController extends Controller
             $correoBaja = Avisos::foto($baja)['Correo'];
             PadronAlumnos::unificar($queda, $baja, (int) Auth::id());
             $correo = Avisos::preparar($queda, $antes, Avisos::notaUnificada($antes['Correo'], $correoBaja), true);
-            flash('exito', 'Quedó una sola cuenta activa, con el número validado; la otra se deshabilitó.' . ($correo ? self::REVISA : ''));
+            flash('exito', 'Se conservó la cuenta de ' . $antes['Correo'] . ', con el número validado, y se deshabilitó la de ' . $correoBaja . '.' . ($correo ? self::REVISA : ''));
         } catch (\InvalidArgumentException $e) {
             flash('error', $e->getMessage());
         }

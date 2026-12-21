@@ -25,6 +25,14 @@ final class Detalle
         foreach ($f['padron'] as $p) {
             $f['coincide'] = $f['coincide'] || PadronAlumnos::huellaNombre((string) $p['nombre']) === PadronAlumnos::huellaNombre((string) $f['nombre']);
         }
+        if ($f['otra']) {
+            $carreras = array_filter(array_map('intval', array_column($f['padron'], 'programa_id')));
+            foreach (['propia', 'otra'] as $k) {
+                $f[$k]['registros'] = PadronAlumnos::registrosPropios((int) $f[$k]['id']);
+                $f[$k]['nombre_sicde'] = in_array(PadronAlumnos::huellaNombre((string) $f[$k]['nombre']), array_map(static fn(array $p): string => PadronAlumnos::huellaNombre((string) $p['nombre']), $f['padron']), true);
+                $f[$k]['carrera_sicde'] = $carreras ? in_array((int) $f[$k]['programa_id'], $carreras, true) : null;
+            }
+        }
         $f['sugerencias'] = $f['coincide'] ? [] : self::parecidos((string) $f['nombre'], (string) $f['cuenta']);
         return array_merge($f, self::diagnostico($f));
     }
@@ -45,29 +53,33 @@ final class Detalle
         return $u;
     }
 
-    /** @return array{problema:string,consejo:string,recomendada:string,mismo?:bool} recomendada: 'unificar', 'unificar_otra', 'validar', 'sugerencia' o ''; `mismo` si las dos cuentas son de la misma persona */
+    /** @return array{problema:string,consejo:string,recomendada:string,mismo?:bool,conservar?:?string} recomendada: 'unificar', 'unificar_otra', 'validar', 'sugerencia' o ''; `mismo` si las dos cuentas son de la misma persona; `conservar`: 'propia' u 'otra', la del único correo verificado */
     private static function diagnostico(array $f): array
     {
         if ($f['otra']) {
             $o = $f['otra'];
             $mismo = PadronAlumnos::huellaNombre((string) $o['nombre']) === PadronAlumnos::huellaNombre((string) $f['nombre']);
             if (!$mismo) {
-                return ['problema' => 'Otra cuenta de Traza FI, con un nombre distinto, ya tiene validado este número.',
-                    'consejo' => $f['coincide'] ? 'El padrón dice que el número es de quien lo pide aquí. Antes de pasarlo, confirma con la persona de la otra cuenta.'
-                        : 'El nombre de esta cuenta tampoco coincide con el padrón. Pide la credencial o el historial académico antes de decidir.',
+                return ['problema' => 'Dos cuentas de Traza FI, con nombres distintos, tienen el mismo número.', 'conservar' => null,
+                    'consejo' => $f['coincide'] ? 'SICDE dice que el número es de ' . $f['nombre'] . ' (' . $f['propia']['email'] . '). Antes de pasarlo, confirma con ' . $o['nombre'] . ' (' . $o['email'] . ').'
+                        : 'El nombre de ' . $f['propia']['email'] . ' no coincide con SICDE. Pide la credencial o el historial académico antes de decidir.',
                     'recomendada' => ''];
             }
-            $parecido = levenshtein(substr(strtolower((string) $o['email']), 0, 200), substr(strtolower((string) $f['email']), 0, 200)) <= 3;
-            $problema = 'La misma persona tiene dos cuentas en Traza FI y el número quedó validado en la otra.';
-            if ($f['propia']['verificado'] && !$o['verificado']) {
-                return ['problema' => $problema,
-                    'consejo' => 'La otra cuenta nunca verificó su correo' . ($parecido ? ' y la dirección es casi igual a esta: parece un registro repetido con el correo mal escrito' : '')
-                        . '. Esta sí está verificada, así que lo recomendable es conservar esta y deshabilitar la otra.', 'mismo' => true, 'recomendada' => $f['coincide'] ? 'unificar' : ''];
+            // Reglas del Subdirector Académico: una cuenta por estudiante, manda el correo verificado y valen los datos de SICDE.
+            $problema = 'La misma persona tiene dos cuentas en Traza FI y solo puede haber una por estudiante.';
+            $yo = $f['propia'];
+            $sicde = $f['coincide'] ? '' : ' Antes revisa el número: el nombre de estas cuentas no coincide con el de SICDE.';
+            if ($yo['verificado'] === $o['verificado']) {
+                return ['problema' => $problema, 'conservar' => null, 'mismo' => true, 'recomendada' => '',
+                    'consejo' => ($yo['verificado'] ? 'Los dos correos están verificados' : 'Ninguno de los dos correos está verificado')
+                        . ': pregunta a la persona con cuál quiere seguir y conserva esa cuenta.' . $sicde];
             }
-            return ['problema' => $problema,
-                'consejo' => !$f['propia']['verificado'] && $o['verificado'] ? 'La otra cuenta sí verificó su correo y esta no: lo recomendable es conservar la otra y deshabilitar esta.'
-                    : 'Pregunta a la persona con cuál de los dos correos quiere seguir. Conserva esa cuenta y deshabilita la otra.',
-                'mismo' => true, 'recomendada' => !$f['propia']['verificado'] && $o['verificado'] ? 'unificar_otra' : ''];
+            [$queda, $baja] = $yo['verificado'] ? [$yo, $o] : [$o, $yo];
+            $parecido = levenshtein(substr(strtolower((string) $o['email']), 0, 200), substr(strtolower((string) $yo['email']), 0, 200)) <= 3;
+            return ['problema' => $problema, 'conservar' => $yo['verificado'] ? 'propia' : 'otra', 'mismo' => true,
+                'consejo' => 'Por qué: ' . $queda['email'] . ' es el correo verificado; ' . $baja['email'] . ' nunca se verificó'
+                    . ($parecido ? ' y es casi igual, así que parece un error al escribirlo.' : '.') . $sicde,
+                'recomendada' => !$f['coincide'] ? '' : ($yo['verificado'] ? 'unificar' : 'unificar_otra')];
         }
         if ($f['coincide']) {
             return ['problema' => 'El número y el nombre ya coinciden con el padrón.', 'consejo' => 'Puedes validarlo.', 'recomendada' => 'validar'];

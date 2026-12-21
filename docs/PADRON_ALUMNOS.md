@@ -55,7 +55,9 @@ Cada número en revisión se muestra con `Padron\Services\Detalle`: qué pasó, 
 (palabras distintas marcadas), la otra cuenta que ya tiene el número y, si no coincide, los registros parecidos del padrón por nombre o por
 número. **Una persona, una cuenta:** si las dos cuentas tienen el mismo número y nombre, `PadronAlumnos::unificar`
 conserva la que se elija, deshabilita la otra (`usuarios.activo = 0`, sin borrarla) y prepara el correo; se niega si la que se deshabilitaría tiene
-trámites u otros registros, que deben pasarse antes a mano. Si los nombres difieren solo se ofrece «Pasar el número a esta cuenta»
+trámites u otros registros, que deben pasarse antes a mano. La pantalla nombra cada cuenta por su correo (nunca «esta» o «la otra»), recomienda cuál conservar y sigue tres reglas del
+Subdirector Académico (21 dic 2026): manda el correo verificado (el servidor se niega a conservar uno sin verificar si el otro sí lo está), valen los
+datos de SICDE (al unificar corrige la carrera) y hay una sola cuenta por estudiante. Si los nombres difieren solo se ofrece «Pasar el número a [correo]»
 (`pasarNumero`), que no deshabilita a nadie. El registro rechaza un número que ya tiene validado una cuenta activa y verificada (`titularDelNumero`).
 
 **Emparejamiento por nombre (20 dic 2026, a petición del Subdirector Académico).** A las cuentas de alumno con correo verificado y sin número se

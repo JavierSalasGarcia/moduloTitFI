@@ -327,7 +327,7 @@ final class PadronAlumnos
 
     /**
      * Una persona, una cuenta: deja activa la cuenta $conservar con el número validado y deshabilita la repetida (no se borra; la
-     * administración puede reactivarla). Exige mismo número y mismo nombre, y que la repetida no tenga trámites ni otros registros: esos
+     * administración puede reactivarla). Nunca conserva un correo sin verificar si el otro sí lo está. Exige mismo número y mismo nombre, y que la repetida no tenga trámites ni otros registros: esos
      * se pasan antes, a mano. @throws InvalidArgumentException
      */
     public static function unificar(int $conservar, int $deshabilitar, int $revisorId): void
@@ -351,6 +351,9 @@ final class PadronAlumnos
                 || self::huellaNombre((string) $u[$conservar]['nombre']) !== self::huellaNombre((string) $u[$deshabilitar]['nombre'])) {
                 throw new InvalidArgumentException('Solo se unifican dos cuentas de alumno con el mismo nombre.');
             }
+            if (!Identidad::verificado($conservar) && Identidad::verificado($deshabilitar)) {
+                throw new InvalidArgumentException('Se conserva siempre la cuenta con el correo verificado; no se cambió nada.');
+            }
             if ($n = self::registrosPropios($deshabilitar)) {
                 throw new InvalidArgumentException('La cuenta que se deshabilitaría tiene registros propios (' . $n . '), como trámites o solicitudes. Hay que pasarlos a la otra cuenta antes de unificar; no se cambió nada.');
             }
@@ -364,6 +367,11 @@ final class PadronAlumnos
                 throw new InvalidArgumentException('La cuenta que se conserva no tiene un número por validar.');
             }
             Database::ejecutar('UPDATE usuarios SET activo = 0 WHERE id = ?', [$deshabilitar]);
+            // Valen los datos de SICDE: si la carrera de la cuenta que queda no es ninguna de las del padrón, se corrige.
+            $carreras = array_values(array_filter(array_map('intval', array_column(self::porCuenta($c['cuenta']), 'programa_id'))));
+            if ($carreras) {
+                Database::ejecutar('UPDATE usuarios SET programa_id = ? WHERE id = ? AND (programa_id IS NULL OR programa_id NOT IN (' . implode(',', $carreras) . '))', [$carreras[0], $conservar]);
+            }
             if ($propia) {
                 $pdo->commit();
             }
@@ -377,7 +385,7 @@ final class PadronAlumnos
     }
 
     /** Registros de una cuenta fuera de los que deja el solo hecho de registrarse y navegar. */
-    private static function registrosPropios(int $usuarioId): int
+    public static function registrosPropios(int $usuarioId): int
     {
         $ajenos = ['alumno_cuentas', 'usuario_correos', 'cuenta_verificacion', 'cuenta_activaciones', 'auditoria_acciones', 'aviso_lecturas',
             'aviso_visitas', 'aviso_preferencias', 'push_suscripciones', 'padron_avisos', 'usuarios'];
