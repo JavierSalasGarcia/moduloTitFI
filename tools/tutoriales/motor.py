@@ -1422,7 +1422,9 @@ def partes_del_video(guion):
     """
     import yaml
     if 'tramos' not in guion:
-        return [dict(guion, datos=dict(guion.get('datos', {})), titulo_tramo=None)]
+        datos = dict(guion.get('datos', {}))
+        datos = {k: _con_datos(v, datos) if isinstance(v, str) else v for k, v in datos.items()}
+        return [dict(guion, datos=datos, titulo_tramo=None)]
     partes = []
     for entrada in guion['tramos']:
         entrada = {'tramo': entrada} if isinstance(entrada, str) else dict(entrada)

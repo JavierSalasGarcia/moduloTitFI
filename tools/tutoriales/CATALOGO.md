@@ -37,81 +37,39 @@ crea `tutoriales_youtube/capacitacion.csv`, con un renglón por curso y video pa
     (oficio de citación), `autoridad.firmas` (Jefatura y Subdirección: oficio de aprobación del tema) y
     `personal.protocolos` / `personal.seguimiento` (Titulación).
 
-Estado: ✅ hecho · 🔧 en curso · ⬜ pendiente.
+## Catálogo vigente (2026-12-21): 27 guiones
 
-## todos · Para todos (videos por función; ya independientes)
-- cuenta: ✅ 01 crear tu cuenta · ✅ 02 restablecer tu contraseña · ✅ 03 verificación en dos pasos ·
-  ✅ 04 iniciar sesión · ⬜ 05 entrar con huella o rostro (passkey) · ⬜ 06 cerrar sesión en otros dispositivos
-- perfil: ✅ 01 tus datos · ⬜ 02 preferencias de avisos · ⬜ 03 Traza FI en tu teléfono · ⬜ 04 tu correo institucional adicional
-- inicio: ✅ 01 tu página de inicio y el menú · ✅ 02 preguntar qué necesitas · ✅ 03 notificaciones
-- avisos: ✅ 01 avisos y eventos · ✅ 02 tu agenda · ✅ 03 auditorios y salas
-- apoyo: ✅ 01 pedir apoyo a un área · ⬜ 02 ¿a dónde acudir?
-- firmas: ⬜ 01 firmar un documento pendiente · ⬜ 02 verificar un PDF firmado
-- constancias: ⬜ 01 pedir una constancia · ⬜ 02 consultar tus constancias firmadas
-- comunidad: ✅ 01 directorio · ✅ 02 encuestas · ✅ 03 foro · documentos: ✅ 01 tus enlaces
-- otros: ⬜ reuniones · ⬜ formularios · ⬜ fila (turno)
+Sustituye al plan anterior de unos 125 videos, cuyos guiones se retiraron. Todos están en la herramienta para grabar la voz
+(`/herramientas/voz-tutoriales`), que toma los textos de `narraciones.py`: un guion nuevo se agrega a su lista `VIDEOS`, se
+corre el script, se hace commit y se publica. Del 14 en adelante son la segunda tanda, en orden de urgencia; todos se
+ensayaron completos en el sitio local (`ensayo.py`) y su video se genera cuando esté grabada la voz.
 
-## alumno · Titulación de licenciatura: una serie por modalidad, un video por hito (32 videos)
-
-Tramos (`tramos/titulacion/`), todos ensayados: iniciar · solicitud_aprovechamiento · documentos_toma_de_protesta ·
-atender_observacion · toma_de_protesta_y_resultado · solicitud_egel · resultado_egel · solicitud_creditos ·
-estudios_avanzados · protocolo (capturar, cronograma, firmar) · revision_del_protocolo (observaciones del comité y versión
-corregida) · aprobacion_del_tema · solicitud_de_revision (conclusión, coasesoría si aplica, similitud y trabajo) ·
-fecha_y_sinodo (previo o definitivo, según datos) · sinodo_asignado · voto_y_sustentacion · documentacion_final (con las
-evidencias propias de la modalidad) · examen_definitivo_y_resultado.
-
-Sin trabajo escrito:
-- titulacion_aprovechamiento: ✅ 01 iniciar tu trámite y presentar tu solicitud · ✅ 02 documentación y toma de protesta
-- titulacion_egel: 🔧 01 iniciar y solicitar el EGEL · 🔧 02 registrar tu examen y tu resultado · 🔧 03 documentación y
-  toma de protesta
-- titulacion_creditos: 🔧 01 iniciar y solicitar la opción · 🔧 02 acreditar tus estudios avanzados · 🔧 03 documentación
-  y toma de protesta
-
-Con trabajo escrito, tres videos por modalidad (mismos tramos; cambian los datos del guion: protocolo, similitud, campo a
-corregir, coasesoría, evidencias del examen definitivo):
-- titulacion_tesis: ✅ 01 tu protocolo, entrega y revisión · 🔧 02 trámite para tu examen previo · 🔧 03 trámite para tu
-  examen definitivo
-- titulacion_tesina · titulacion_articulo · titulacion_ensayo · titulacion_memoria · titulacion_aplicacion ·
-  titulacion_autoempleo · titulacion_residencia: 🔧 01 · 🔧 02 · 🔧 03 (guiones listos y ensayados; en generación)
-
-Otros del alumno (una serie aparte): ⬜ justificantes · ⬜ expediente de formación integral · ⬜ cambiar de modalidad o dejar
-el trámite.
-
-## egresado · ⬜ registrarte sin correo institucional · ⬜ seguir tu trámite de titulación
-
-## Personal de titulación: por hito, para todas las modalidades
-
-Videos publicados que acompañan a los avisos (clave de aviso entre paréntesis). Se graban con su propio escenario
-(`preparar.php comite` y `personal`): Ingeniería Civil, la alumna Lorena y profesores «Ejemplo» que no usan los videos de
-alumnos, para poder generarse sin cruzarse con ellos:
-- coordinacion/titulacion (Coordinación de carrera): 🔧 01 protocolos: enviar a revisores y dar el resultado
-  (`coordinador.1`) · 🔧 02 examen previo: ratificar el sínodo (`coordinador.2`) · 🔧 03 examen definitivo: ratificar el
-  jurado (`coordinador.3`)
-- profesor/titulacion: 🔧 01 revisar un protocolo en doble ciego (`revisor.1`) · 🔧 02 firmar como asesor
-  (`firmante.firmar`) · 🔧 03 tu oficio de sinodal (`sinodal.oficio`)
-- subdireccion/titulacion: 🔧 01 firmar los documentos de titulación en «Por firmar» (`autoridad.firmas`), con el
-  nombre real del Subdirector Académico, que autorizó usarlo (va en `autoridades.local.json`, no versionado)
-- profesor (otros): ⬜ mis asesorados y pendientes
-- direccion/titulacion: 🔧 01 firmar en «Por firmar» lo que lleva la firma del Director (guion ensayado; nombre real autorizado)
-- Jefatura de Evaluación Profesional: 🔧 01 Vo. Bo. del oficio de aprobación del tema (guion ensayado; nombre ficticio «Ejemplo»)
-- titulacion (personal): ⬜ protocolos recibidos y dictámenes que requieren al coordinador (`personal.protocolos`) ·
-  ⬜ seguimiento y rezagos (`personal.seguimiento`) · ⬜ validar documentos y atender trámites · ⬜ cotejo de originales ·
-  ⬜ fecha de toma de protesta y resultado · ⬜ oficios · ⬜ constancias (e históricas) · ⬜ expedientes a Servicios
-  Escolares · ⬜ accesos de egresados
-- subdireccion / direccion: ⬜ firmar oficios y constancias por lote · ⬜ emitir un oficio · ⬜ grupos de destinatarios ·
-  ⬜ seguimiento de asuntos · ⬜ aviso oficial con adjuntos
-
-## posgrado_alumno · Graduación de posgrado: una serie por modalidad, un video por hito (12 videos)
-Modalidades: proyecto_terminal, tesis, trabajo_terminal, articulos. Cada una: ⬜ 01 reúne tus requisitos (hasta el oficio de
-cotejo) · ⬜ 02 propón tu sínodo y la fecha · ⬜ 03 invitaciones, examen y cierre.
-- posgrado_tutor: ⬜ mis asesorados · ⬜ voto y firmas · posgrado_coordinacion: ⬜ validar trámites · ⬜ firmas ·
-  ⬜ configuración
-
-## profesor · personal · administracion · consejos
-- ⬜ perfil académico · ⬜ oficios recibidos · ⬜ comisiones · ⬜ presentar un asunto a los Consejos · ⬜ mis comisiones de Consejos
-- ⬜ cuentas y acceso · ⬜ permisos y coordinaciones · ⬜ accesos especiales · ⬜ puestos y relevos · ⬜ estructura académica ·
-  ⬜ registro de acciones · ⬜ Consejos: actas y comisiones · ⬜ ingesta de documentos · ⬜ concursos
-
-## Total estimado: unos 125 videos
-Para todos 29 · licenciatura alumno 32 (+3 otros) · egresado 2 · personal de titulación 23 · posgrado 12 + 5 ·
-profesores, administración y Consejos 14.
+| # | Pregunta | Para | Guion (`guiones/…yaml`) | Párrafos |
+|---|---|---|---|---|
+| 1 | ¿Cómo activar tu cuenta de Traza FI? | alumnos | `alumno/reinscripcion/01_activar_tu_cuenta` | 10 |
+| 2 | ¿Cómo consultar tu fecha de reinscripción y tu plan de estudios? | alumnos | `alumno/reinscripcion/02_consultar_tu_fecha_y_tu_plan` | 8 |
+| 3 | ¿Cómo solicitar altas y bajas de unidades de aprendizaje? | alumnos y coordinaciones | `alumno/reinscripcion/03_solicitar_altas_y_bajas` | 11 |
+| 4 | ¿Cómo convocar una reunión? | todos | `todos/reuniones/01_convocar_una_reunion` | 13 |
+| 5 | ¿Cómo programar varias reuniones de una vez y que otra persona las presida? | coordinaciones | `coordinacion/reuniones/01_convocar_varias_reuniones_con_presidente` | 15 |
+| 6 | ¿Cómo apartar un auditorio o una sala? | profesores y personal | `profesor/espacios/01_apartar_un_auditorio_o_una_sala` | 11 |
+| 7 | ¿Cómo firmar documentos y verificar un PDF firmado? | quien firma | `todos/firmas/01_firmar_y_verificar_un_pdf` | 10 |
+| 8 | ¿Cómo publicar un aviso o un evento? | quien publica | `personal/avisos/01_publicar_un_aviso_o_un_evento` | 13 |
+| 9 | ¿Cómo titularte con trabajo escrito? | alumnos y quienes intervienen | `alumno/titulacion/01_titularte_con_trabajo_escrito` | 32 |
+| 10 | ¿Cómo titularte sin trabajo escrito? | alumnos y quienes intervienen | `alumno/titulacion/02_titularte_sin_trabajo_escrito` | 18 |
+| 11 | ¿Cómo obtener tu grado de posgrado? | alumnos de posgrado y Estudios Avanzados | `posgrado_alumno/grado/01_obtener_el_grado` | 28 |
+| 12 | ¿Qué hacer si te designan asesor, revisor o sinodal? | profesores | `profesor/titulacion/01_revisor_asesor_y_sinodal` | 20 |
+| 13-A | ¿Cómo validar y cotejar documentos? | personal de Titulación | `personal/titulacion/01_validar_y_cotejar_documentos` | 9 |
+| 13-B | ¿Cómo validar y cotejar documentos? | personal de Estudios Avanzados | `personal/posgrado/01_validar_y_cotejar_documentos` | 8 |
+| 14 | ¿Cómo activar tu cuenta de profesor y consultar tus oficios? | profesores | `profesor/primeros_pasos/01_activar_tu_cuenta_y_ver_tus_oficios` | 8 |
+| 15 | ¿Cómo revisar las solicitudes de altas y bajas de tus alumnos? | coordinaciones | `coordinacion/reinscripcion/01_revisar_altas_y_bajas` | 9 |
+| 16 | ¿Cómo atender los protocolos y los sínodos de titulación de tu licenciatura? | coordinaciones | `coordinacion/titulacion/01_protocolos_y_sinodos` | 15 |
+| 17 | ¿Cómo postularte a una comisión del Plan de Desarrollo? | profesores | `profesor/comisiones/01_postularte_a_una_comision` | 8 |
+| 18 | ¿Cómo subir la evidencia de tu comisión y reunir a sus integrantes? | integrantes de una comisión | `profesor/comisiones/02_subir_la_evidencia_de_tu_comision` | 8 |
+| 19 | ¿Cómo formar una comisión del Plan de Desarrollo y enviarla a los Consejos? | coordinaciones | `coordinacion/comisiones/01_formar_y_cerrar_una_comision` | 8 |
+| 20 | ¿Cómo capturar tu Plan Horario? | profesores con plaza PTC, MT, TA o IxM | `profesor/horario/01_capturar_tu_plan_horario` | 9 |
+| 21 | ¿Cómo guardar tu garabato de firma para no dibujarlo cada vez? | quien firma | `todos/firmas/02_guardar_tu_garabato` | 7 |
+| 22 | ¿Cómo tener Traza FI en tu teléfono y recibir sus notificaciones? | todos | `todos/telefono/01_traza_fi_en_tu_telefono` | 8 |
+| 23 | ¿Cómo pedir una constancia y consultar las que ya tienes? | todos; pedirla, personal y coordinaciones | `todos/constancias/01_pedir_y_consultar_constancias` | 8 |
+| 24 | ¿Cómo seguir y firmar el trámite de grado de tus asesorados de posgrado? | directores de tesis, sinodales y Coordinación de Estudios Avanzados | `profesor/posgrado/01_seguir_y_firmar_el_tramite_de_grado` | 8 |
+| 25 | ¿Cómo presentar un asunto a los Consejos y consultar el acuerdo? | profesores y coordinaciones | `coordinacion/consejos/01_presentar_un_asunto_a_los_consejos` | 10 |
+| 26 | ¿Cómo emitir, firmar y dar seguimiento a un oficio de tu área? | coordinaciones y departamentos | `personal/oficios/01_emitir_firmar_y_seguir_un_oficio` | 10 |
