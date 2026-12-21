@@ -477,7 +477,7 @@ final class FirmasController extends Controller
                 if (!is_file($fuente)) {
                     throw new \RuntimeException('No se encontró el documento ' . $d['nombre'] . '.');
                 }
-                $previas = Database::todas('SELECT codigo, nombre_firmante AS nombre, creado_en AS fecha, sha256_antes AS sha FROM firma_autografas WHERE documento_id = ? ORDER BY id', [$d['id']]);
+                $previas = Database::todas('SELECT codigo, nombre_firmante AS nombre, creado_en AS fecha, sha256_antes AS sha FROM firma_autografas WHERE documento_id = ? AND contexto IS NULL ORDER BY id', [$d['id']]);
                 $codigo = FirmaAutografaPdf::codigoNuevo();
                 $rel = 'firmas/firmados/doc' . $d['id'] . '-g' . bin2hex(random_bytes(5)) . '.pdf';
                 $antes = hash_file('sha256', $fuente) ?: '';
