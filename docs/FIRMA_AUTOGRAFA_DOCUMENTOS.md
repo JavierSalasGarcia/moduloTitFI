@@ -62,8 +62,9 @@ uno guardado se carga solo. Es una conveniencia: el estampado, el código y la h
 - Quién puede: toda persona con sesión propia (profesores, alumnos, personal; decisión del Subdirector Académico, 2026-12-21;
   `GarabatoGuardado::permitido`). La primera vez dibuja y elige «Guardar este garabato…»; después se carga solo y puede limpiarlo y
   dibujar otro.
-- No se ofrece: al firmar por ausencia con «Entrar como…» (la administración dibuja; no usa el garabato real de la otra persona;
-  la ruta responde 404), ni en las firmas por enlace sin cuenta (Titulación `firma_externa`, Posgrado `firma/t/{token}`), que marcan
+- Firma por ausencia con «Entrar como…»: se ofrece el garabato guardado de la persona; si no tiene, la administración lo dibuja.
+  El punto antes del nombre y el registro en `firma_ausencias` se mantienen.
+- No se ofrece en las firmas por enlace sin cuenta (Titulación `firma_externa`, Posgrado `firma/t/{token}`), que marcan
   la página con `data-sin-garabato-guardado` para que el lienzo no lo pida aunque el navegador tenga otra sesión abierta.
 - Dónde: `usuario_garabatos` (migración 100), **cifrado** con `App\Core\Cifrado` (contexto `usuario_garabatos.png#<usuario>`); solo su
   dueño lo lee (`GET /firmas/mi-garabato`) y puede guardarlo o quitarlo (`POST /firmas/mi-garabato[/quitar]`, con CSRF y auditoría).

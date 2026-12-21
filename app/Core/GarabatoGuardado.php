@@ -6,8 +6,9 @@ namespace App\Core;
 
 /**
  * Garabato guardado para reutilizarlo en las firmas autógrafas (docs/FIRMA_AUTOGRAFA_DOCUMENTOS.md).
- * Lo puede guardar toda persona con cuenta (decisión del Subdirector Académico, 2026-12-21). No se ofrece cuando la
- * administración firma por ausencia con «Entrar como…»: ahí se dibuja, para no usar el garabato real de la otra persona.
+ * Lo puede guardar toda persona con cuenta (decisión del Subdirector Académico, 2026-12-21). Cuando la administración firma
+ * por ausencia con «Entrar como…» se ofrece el garabato guardado de esa persona (si no tiene, se dibuja); el punto antes del
+ * nombre y `firma_ausencias` siguen distinguiendo esa firma.
  * Quien firma por enlace sin cuenta lo dibuja cada vez. Se guarda cifrado; solo su dueño lo lee.
  */
 final class GarabatoGuardado
@@ -20,7 +21,7 @@ final class GarabatoGuardado
         if (!$usuario) {
             return false;
         }
-        return (int) ($usuario['id'] ?? 0) > 0 && empty($_SESSION['impersonador']['id']);
+        return (int) ($usuario['id'] ?? 0) > 0;
     }
 
     /** Garabato guardado como «data:image/png;base64,…», o null. */
