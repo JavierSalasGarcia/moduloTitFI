@@ -4,7 +4,7 @@
     {
       "ruta": "perfil",
       "descripcion": "Tus datos, adscripciones, correos y preferencias de la cuenta.",
-      "palabras": "perfil nombre correo datos cuenta grado"
+      "palabras": "perfil nombre correo datos cuenta grado whatsapp celular teléfono"
     }
   ],
   "nombre": "Mi perfil",
@@ -210,6 +210,10 @@
     "POST /perfil/firma-uaemex": [
       "App\\Modules\\Perfil\\PerfilController",
       "firmaUaemex"
+    ],
+    "POST /perfil/whatsapp": [
+      "App\\Modules\\Perfil\\PerfilController",
+      "whatsapp"
     ],
     "POST /perfil/nombre": [
       "App\\Modules\\Perfil\\PerfilController",

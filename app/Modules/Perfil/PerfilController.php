@@ -40,6 +40,8 @@ final class PerfilController extends Controller
             'grupoAvisos' => \App\Modules\Eventos\Clasificacion::grupo(Auth::roles()),
             'fiseVigencia' => FirmaUaemex::aplica() ? FirmaUaemex::deUsuario((int) $id) : null,
             'fiseAplica' => FirmaUaemex::aplica(),
+            'whatsappAplica' => $waAplica = Whatsapp::aplica(),
+            'whatsapp' => $waAplica ? Whatsapp::de((int) $id) : null,
             'catalogoCa' => Database::todas("SELECT id, nombre FROM firma_grupos WHERE tipo = 'cuerpo_academico' ORDER BY nombre"),
             'organosPosgrado' => Database::todas("SELECT po.id, po.tipo, p.siglas, p.nombre AS programa,
                     EXISTS(SELECT 1 FROM programa_organo_miembros m WHERE m.organo_id = po.id AND m.usuario_id = ? AND m.activo = 1 AND (m.fecha_fin IS NULL OR m.fecha_fin >= CURDATE())) AS soy
@@ -227,6 +229,23 @@ final class PerfilController extends Controller
         unset($_SESSION['_fise_aviso_en']);
         flash('exito', $borrar ? 'Borramos la vigencia de tu firma electrónica UAEMéx.' : 'Guardamos la vigencia de tu firma electrónica UAEMéx: ' . FirmaUaemex::fechaLarga($fecha) . '.');
         redirigir('perfil#firma-uaemex');
+    }
+
+    /** WhatsApp opcional de alumnado y profesorado, solo para notificaciones académicas; vacío o «Borrar» lo elimina. */
+    public function whatsapp(): void
+    {
+        if (!Whatsapp::aplica()) {
+            http_response_code(404);
+            \App\Core\View::render('errores/404', ['titulo' => 'Página no encontrada']);
+            return;
+        }
+        try {
+            $quedo = Whatsapp::guardar((int) Auth::id(), ($_POST['accion'] ?? '') === 'borrar' ? '' : $this->post('whatsapp'), ($_POST['acepta'] ?? '') === '1');
+            flash('exito', $quedo ? 'Guardamos tu WhatsApp. Lo usaremos solamente para notificaciones académicas.' : 'No tienes un WhatsApp registrado.');
+        } catch (\InvalidArgumentException $e) {
+            flash('error', $e->getMessage());
+        }
+        redirigir('perfil#whatsapp');
     }
 
     /** El profesor del directorio corrige acentos y mayúsculas de su nombre. */

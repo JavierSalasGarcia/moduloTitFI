@@ -117,6 +117,20 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
   </form>
   <?php endif; ?>
 </section>
+<?php if (!empty($whatsappAplica)): ?>
+<section class="card" style="padding:20px;margin-bottom:18px" id="whatsapp">
+  <h3 style="margin-top:0">Mi WhatsApp (opcional)</h3>
+  <p class="texto-suave">Si quieres, déjanos tu número. Lo usaremos <strong>solamente para notificaciones académicas</strong> de la Facultad, como trámites, exámenes y avisos que te corresponden. No aparece en el directorio ni lo ven otros profesores o alumnos, y puedes cambiarlo o borrarlo cuando quieras. Si no lo registras, tus avisos te siguen llegando igual.</p>
+  <form method="post" action="<?= url('perfil/whatsapp') ?>" class="formulario" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+    <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>">
+    <label>Número de WhatsApp<input type="tel" name="whatsapp" inputmode="tel" autocomplete="tel" maxlength="25" value="<?= e(\App\Modules\Perfil\Whatsapp::visible($whatsapp ?? null)) ?>" placeholder="722 123 4567" aria-describedby="whatsapp-ayuda">
+      <small id="whatsapp-ayuda" class="texto-suave" style="display:block;font-weight:400">10 dígitos. Si es de otro país, empieza con + y su clave.</small></label>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:400;flex-basis:100%"><input type="checkbox" name="acepta" value="1" <?= !empty($whatsapp) ? 'checked' : '' ?>> Acepto recibir por WhatsApp notificaciones académicas de la Facultad</label>
+    <button class="btn btn-primario" type="submit" name="accion" value="guardar">Guardar</button>
+    <?php if (!empty($whatsapp)): ?><button class="btn" type="submit" name="accion" value="borrar">Borrar mi número</button><?php endif; ?>
+  </form>
+</section>
+<?php endif; ?>
 <?php if (!empty($declaracion)): ?>
 <section class="card" style="padding:20px;margin-bottom:18px">
   <h3 style="margin-top:0">Mis asociaciones en la Facultad</h3>

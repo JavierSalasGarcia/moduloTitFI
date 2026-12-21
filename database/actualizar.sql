@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-17 11:17)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-21 22:04)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (89 fuentes, en orden).
+-- a partir de las migraciones (90 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -1172,10 +1172,10 @@ INSERT IGNORE INTO esp_espacios (nombre, ubicacion, orden) VALUES
 ('Auditorio 120-A', 'Edificio A', 10),
 ('Sala Multimedia', NULL, 20),
 ('Sala de usos múltiples', NULL, 30),
-('Sala de juntas', NULL, 40),
 ('Sala de la Dirección', NULL, 50),
 ('Sala 1 Edificio G', 'Edificio G', 60),
 ('Sala 2 Edificio G', 'Edificio G', 70),
+('Sala 3 Edificio G', 'Edificio G', 75),
 ('Sala de profesores', NULL, 80);
 
 -- Horario inicial: lunes a viernes de 8:00 a 20:00 (el administrador del módulo lo ajusta).
@@ -4316,4 +4316,19 @@ SET @sql = IF(
   NOT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'plan_estudios' AND column_name = 'nombre'),
   'ALTER TABLE plan_estudios ADD COLUMN nombre VARCHAR(80) NULL AFTER anio', 'DO 0'
 ); PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/126_perfil_whatsapp.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- WhatsApp opcional de alumnado y profesorado («Mi perfil»), solo para notificaciones académicas. El número se guarda
+-- cifrado (App\Core\Cifrado, contexto usuario_whatsapp.numero#<usuario_id>); borrarlo elimina la fila y, con ella, el consentimiento. Solo estructura. Repetible.
+
+CREATE TABLE IF NOT EXISTS usuario_whatsapp (
+  usuario_id INT UNSIGNED NOT NULL,
+  numero VARCHAR(255) NOT NULL,
+  acepta_en DATETIME NOT NULL,   -- cuándo aceptó recibir notificaciones académicas por WhatsApp
+  actualizado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (usuario_id),
+  CONSTRAINT fk_usuario_whatsapp_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
