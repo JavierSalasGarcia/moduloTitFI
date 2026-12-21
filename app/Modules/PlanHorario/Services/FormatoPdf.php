@@ -147,7 +147,7 @@ final class FormatoPdf
         $sub = Autoridades::subdirector();
         $cols = [
             ['FIRMA DEL PROFESOR', Horario::nombreConGrado($profesor), ''],
-            ['FIRMA DEL JEFE DEL ÁREA ACADÉMICA', $jefe ? Horario::nombreConGrado($jefe['persona']) : '', $jefe['cargo'] ?? ''],
+            ['FIRMA DEL JEFE DEL ÁREA ACADÉMICA', '', $jefe['cargo'] ?? ''],   // solo el cargo, igual en todas las coordinaciones
             ['SUBDIRECCIÓN ACADÉMICA', Horario::nombreConGrado($sub), 'Subdirección Académica'],
         ];
         $wf = self::ANCHO / 3;

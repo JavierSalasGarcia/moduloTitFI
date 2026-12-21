@@ -50,7 +50,7 @@ $colores = ['DOC' => '#cfe3d4', 'GAC' => '#d6e4f5', 'TUT' => '#f6e3c3', 'GA' => 
         <select name="firmante" required>
           <option value="">Elige la coordinación</option>
           <?php foreach ($firmantes as $clave => $f): ?>
-            <option value="<?= e($clave) ?>"<?= $plan['firmante'] === $clave ? ' selected' : '' ?>><?= e($f['cargo'] . ($f['persona'] ? ' · ' . Horario::nombreConGrado($f['persona']) : '')) ?></option>
+            <option value="<?= e($clave) ?>"<?= $plan['firmante'] === $clave ? ' selected' : '' ?>><?= e($f['cargo']) ?></option>
           <?php endforeach; ?>
         </select>
       </label>
@@ -88,7 +88,10 @@ $colores = ['DOC' => '#cfe3d4', 'GAC' => '#d6e4f5', 'TUT' => '#f6e3c3', 'GA' => 
       <button type="button" class="btn btn-mini" id="ph-limpiar">Borrar todo</button>
     </div>
     <div class="ph-totales" aria-live="polite">
-      <div><span>Total de horas</span><strong id="ph-total"><?= e(Horario::horas($tot['total'])) ?></strong></div>
+      <?php foreach (Horario::CATEGORIAS as $clave => $nombre): ?>
+        <div style="border-left:6px solid <?= e($colores[$clave]) ?>"><span><?= e(preg_replace('/^[IVX]+\. /', '', $nombre)) ?></span><strong data-total="<?= e($clave) ?>"><?= e(Horario::horas($tot['categorias'][$clave])) ?> h</strong></div>
+      <?php endforeach; ?>
+      <div style="background:#eef4ef"><span>Total de horas</span><strong id="ph-total"><?= e(Horario::horas($tot['total'])) ?></strong></div>
     </div>
   </section>
 
