@@ -32,13 +32,16 @@ PHP = os.environ.get('TUTORIALES_PHP', 'C:/xampp/php/php.exe' if os.path.exists(
 FFMPEG = shutil.which('ffmpeg') or 'ffmpeg'
 
 ANCHO, ALTO, ESCALA = 1280, 720, 1.5          # 1920 × 1080 en el video
+VIDEO = (1920, 1080)
 MOVIL = False
 # Cada guion sale en dos versiones (decisión del Subdirector Académico, 2026-12-20): horizontal, con la vista de computadora,
 # y vertical, con la vista de celular (414 × 736, como un iPhone de 5.5"), para que el sitio muestre la que corresponde al
 # dispositivo. La voz se genera una vez; solo la grabación de pantalla se repite.
 FORMATOS = {
-    'horizontal': {'ancho': 1280, 'alto': 720, 'escala': 1.5, 'movil': False, 'sufijo': ''},
-    'vertical': {'ancho': 414, 'alto': 736, 'escala': 1080 / 414, 'movil': True, 'sufijo': '_vertical'},
+    'horizontal': {'ancho': 1280, 'alto': 720, 'escala': 1.5, 'movil': False, 'sufijo': '', 'video': (1920, 1080)},
+    # Vertical para Reels de Instagram y Facebook: la pantalla del teléfono (414 de ancho) se captura más baja para que
+    # quepa, con los avatares y los subtítulos, dentro de la zona segura (ZONA_SEGURA) del video de 1080 × 1920.
+    'vertical': {'ancho': 414, 'alto': 428, 'escala': 880 / 414, 'movil': True, 'sufijo': '_vertical', 'video': (1080, 1920)},
 }
 UA_MOVIL = ('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) '
             'Version/17.0 Mobile/15E148 Safari/604.1')
@@ -46,15 +49,27 @@ UA_MOVIL = ('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/
 
 def usar_formato(nombre):
     """Fija el tamaño de pantalla y de video del formato (horizontal o vertical)."""
-    global ANCHO, ALTO, ESCALA, MOVIL
+    global ANCHO, ALTO, ESCALA, MOVIL, VIDEO
     f = FORMATOS[nombre]
-    ANCHO, ALTO, ESCALA, MOVIL = f['ancho'], f['alto'], f['escala'], f['movil']
+    ANCHO, ALTO, ESCALA, MOVIL, VIDEO = f['ancho'], f['alto'], f['escala'], f['movil'], f['video']
     return f
 
 
 def _tam():
     """Tamaño del video en píxeles: 1920 × 1080 (horizontal) o 1080 × 1920 (vertical)."""
+    return VIDEO
+
+
+def _captura():
+    """Tamaño en píxeles de cada cuadro de la pantalla grabada."""
     return round(ANCHO * ESCALA), round(ALTO * ESCALA)
+
+
+# Zona segura del vertical en Reels de Instagram y Facebook (px del video 1080 × 1920): arriba el encabezado, abajo el
+# nombre de la cuenta y el texto de la publicación, a la derecha los íconos (me gusta, comentar, compartir).
+ZONA_SEGURA = {'arriba': 250, 'abajo': 450, 'izquierda': 60, 'derecha': 140}
+FILA_AVATARES = 165       # alto del renglón de avatares (vertical), justo debajo de la franja libre de arriba
+ALTO_SUBTITULOS = 140     # espacio de dos renglones de subtítulos, debajo de la captura (vertical)
 FPS = 30
 VERDE, VERDE_CLARO, ORO = (44, 82, 52), (238, 244, 239), (156, 132, 18)
 FUENTE = os.path.join(RAIZ, 'lib', 'fpdf', 'font', 'unifont', 'DMSans-{}.ttf')
@@ -359,8 +374,8 @@ class Grabador:
         self.cdp = self.ctx.new_cdp_session(self.pg)
         self.cdp.on('Page.screencastFrame', self._cuadro)
         self.grabando = True
-        self.cdp.send('Page.startScreencast', {'format': 'jpeg', 'quality': 92, 'maxWidth': _tam()[0],
-                                               'maxHeight': _tam()[1], 'everyNthFrame': 1})
+        self.cdp.send('Page.startScreencast', {'format': 'jpeg', 'quality': 92, 'maxWidth': _captura()[0],
+                                               'maxHeight': _captura()[1], 'everyNthFrame': 1})
         self.t0 = time.monotonic()
         self.refrescar()
 
@@ -494,11 +509,12 @@ def tarjeta(ruta, titulo, subtitulo, serie, cierre=False):
     d.text((x0, yl + 190) if vertical else (320, 245), 'Facultad de Ingeniería · UAEMéx', font=_fuente('Regular', 34), fill=(220, 232, 222))
     x0, y = (100, 820) if vertical else (140, 470)
     d.text((x0, y - 70), serie.upper(), font=_fuente('Bold', 30), fill=(232, 208, 110))
-    for linea in _ajustar(d, titulo, _fuente('Bold', 76), W - 2 * x0):
+    der = ZONA_SEGURA['derecha'] + 20 if vertical else x0
+    for linea in _ajustar(d, titulo, _fuente('Bold', 76), W - x0 - der):
         d.text((x0, y), linea, font=_fuente('Bold', 76), fill='white')
         y += 92
     if subtitulo:
-        for linea in _ajustar(d, subtitulo, _fuente('Regular', 38), W - 2 * x0):
+        for linea in _ajustar(d, subtitulo, _fuente('Regular', 38), W - x0 - der):
             d.text((x0, y + 24), linea, font=_fuente('Regular', 38), fill=(220, 232, 222))
             y += 50
     if cierre:
@@ -608,7 +624,11 @@ def subtitulos_en_imagen(ruta, frases):
     máximo, legibles en un celular. El .srt aparte sigue sirviendo para YouTube."""
     W, H = _tam()
     vertical = H > W
-    tam, margen, abajo, maximo = (54, 60, 150, 60) if vertical else (46, 170, 48, 84)
+    if vertical:   # debajo de la captura, dentro de la zona segura de Reels
+        z = ZONA_SEGURA
+        tam, izq, der, abajo, maximo = 44, z['izquierda'], z['derecha'], z['abajo'], 64
+    else:
+        tam, izq, der, abajo, maximo = 46, 170, 170, 48, 84
     with open(ruta, 'w', encoding='utf-8') as f:
         f.write('[Script Info]\nScriptType: v4.00+\nPlayResX: %d\nPlayResY: %d\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n' % (W, H))
         f.write('[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, '
@@ -616,7 +636,7 @@ def subtitulos_en_imagen(ruta, frases):
                 'MarginR, MarginV, Encoding\n')
         # BorderStyle 3: caja detrás del texto con OutlineColour (&H50 = ~70 % opaca); Outline es el relleno de la caja.
         f.write('Style: Default,DM Sans,%d,&H00FFFFFF,&H00FFFFFF,&H50101810,&H50101810,-1,0,0,0,100,100,0,0,3,14,0,2,%d,%d,%d,1\n\n'
-                % (tam, margen, margen, abajo))
+                % (tam, izq, der, abajo))
         f.write('[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n')
         for t0, t1, texto in _tramos_subtitulo(frases, maximo):
             f.write('Dialogue: 0,%s,%s,Default,,0,0,0,,%s\n' % (_ass_tiempo(t0), _ass_tiempo(t1), texto.replace('\n', ' ')))
@@ -648,9 +668,10 @@ def zona_pantalla():
     """(x, y, ancho, alto) de la captura reducida dentro del cuadro, dejando la franja de los avatares."""
     W, H = _tam()
     if H > W:
-        alto = H - PANEL
-        ancho = round(W * alto / H / 2) * 2
-        return (W - ancho) // 2, PANEL, ancho, alto
+        z = ZONA_SEGURA
+        ancho = W - z['izquierda'] - z['derecha']
+        alto = round(ancho * ALTO / ANCHO / 2) * 2
+        return z['izquierda'], z['arriba'] + FILA_AVATARES, ancho, alto
     ancho = W - PANEL
     alto = round(H * ancho / W / 2) * 2
     return 0, (H - alto) // 2, ancho, alto
@@ -660,37 +681,44 @@ def dibujar_panel(ruta, gente, activo):
     """Fondo del cuadro con los avatares: quien actúa en color y resaltado; los demás en gris."""
     from PIL import Image, ImageDraw
     W, H = _tam()
-    img = Image.new('RGB', (W, H), '#111827')
-    d = ImageDraw.Draw(img)
     vertical = H > W
+    img = Image.new('RGB', (W, H), VERDE if vertical else '#111827')
+    d = ImageDraw.Draw(img)
+    z = ZONA_SEGURA
+    if vertical:
+        # Franjas fuera de la zona segura: solo identidad (si la plataforma las tapa no se pierde nada).
+        d.rectangle([0, H - 14, W, H], fill=ORO)
+        d.text((z['izquierda'], z['arriba'] - 95), 'Traza FI · Facultad de Ingeniería', font=_fuente('Bold', 34), fill=(232, 208, 110))
     n = max(1, len(gente))
     for i, (nombre, papel) in enumerate(gente):
         es = nombre == activo
         if vertical:
-            celda = W / n
-            cx, cy = celda * i + celda / 2, 78
-            ancho_txt = celda - 12
+            util = W - z['izquierda'] - z['derecha']
+            celda = util / n
+            cx, cy = z['izquierda'] + celda * i + celda / 2, z['arriba'] + 54
+            ancho_txt = celda - 10
         else:
             celda = min(210, H / n)
             cx, cy = W - PANEL / 2, (H - celda * n) / 2 + celda * i + 62
             ancho_txt = PANEL - 16
-        r = 58 if es else 46
-        color = COLORES_AVATAR[i % len(COLORES_AVATAR)] if es else '#374151'
+        r = (42 if es else 33) if vertical else (58 if es else 46)
+        color = COLORES_AVATAR[i % len(COLORES_AVATAR)] if es else ('#5B6B5E' if vertical else '#374151')
         if es:
-            d.ellipse((cx - r - 9, cy - r - 9, cx + r + 9, cy + r + 9), fill='#E0A800')
+            d.ellipse((cx - r - 7, cy - r - 7, cx + r + 7, cy + r + 7), fill='#E0A800')
         d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=color)
         iniciales = ''.join(p[0] for p in nombre.split()[:2]).upper()
-        f = _fuente('Bold', 44 if es else 34)
-        d.text((cx, cy), iniciales, font=f, fill='#FFFFFF' if es else '#9CA3AF', anchor='mm')
-        y = cy + r + (16 if es else 12)
-        for texto, peso, tam, col in ((nombre, 'Bold', 26 if es else 22, '#FFFFFF' if es else '#6B7280'),
-                                      (papel, 'Regular', 21 if es else 18, '#E5D9A0' if es else '#4B5563')):
+        f = _fuente('Bold', (34 if es else 27) if vertical else (44 if es else 34))
+        gris = ('#A3B1A6', '#8A9A8D', '#7D8C80') if vertical else ('#9CA3AF', '#6B7280', '#4B5563')
+        d.text((cx, cy), iniciales, font=f, fill='#FFFFFF' if es else gris[0], anchor='mm')
+        y = cy + r + (12 if es else 10) if not vertical else cy + 42 + 13
+        for texto, peso, tam, col in ((nombre, 'Bold', (23 if es else 20) if vertical else (26 if es else 22), '#FFFFFF' if es else gris[1]),
+                                      (papel, 'Regular', (18 if es else 16) if vertical else (21 if es else 18), '#E5D9A0' if es else gris[2])):
             fu = _fuente(peso, tam)
             while d.textlength(texto, font=fu) > ancho_txt and tam > 12:
                 tam -= 1
                 fu = _fuente(peso, tam)
             d.text((cx, y), texto, font=fu, fill=col, anchor='ma')
-            y += tam + 6
+            y += tam + (3 if vertical else 6)
     img.save(ruta)
 
 
@@ -764,9 +792,9 @@ def montar(nombre, cuadros, frases, duracion, portada, cierre, t_portada, t_cier
         # Captura reducida sobre el fondo de avatares: el panel no tapa ningún menú de la pantalla.
         x, y, an, al = zona_pantalla()
         filtro = filtro.replace('[1:v]%s,trim=duration=%.3f,setpts=PTS-STARTPTS[b]' % (norma, duracion),
-                                '[1:v]%s,trim=duration=%.3f,setpts=PTS-STARTPTS,scale=%d:%d:flags=lanczos[b0];'
+                                '[1:v]scale=%d:%d:flags=lanczos,setsar=1,fps=%d,format=yuv420p,trim=duration=%.3f,setpts=PTS-STARTPTS[b0];'
                                 '[4:v]%s,trim=duration=%.3f,setpts=PTS-STARTPTS[p];[p][b0]overlay=%d:%d[b]'
-                                % (norma, duracion, an, al, norma, duracion, x, y))
+                                % (an, al, FPS, duracion, norma, duracion, x, y))
         extra = ['-f', 'concat', '-safe', '0', '-i', lista_panel(nombre, panel[0], panel[1], duracion)]
     cmd = [FFMPEG, '-y', '-loglevel', 'error', '-loop', '1', '-t', '%.3f' % t_portada, '-i', portada,
            '-f', 'concat', '-safe', '0', '-i', lista, '-loop', '1', '-t', '%.3f' % t_cierre, '-i', cierre, '-i', voz, *extra,
@@ -1087,7 +1115,7 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
     frases = [(0.6, a_intro[0], intro)]
     cuadros, capitulos, desfase = [], [], 0.0
     gente = participantes(guion)
-    con_panel = len(gente) >= 2
+    con_panel = len(gente) >= 2 or formato == 'vertical'   # en vertical la captura siempre va reducida a la zona segura
     linea = []                      # (segundo del tramo de pantalla, quién actúa)
     with sync_playwright() as pw:
         for n, parte in enumerate(partes, 1):
