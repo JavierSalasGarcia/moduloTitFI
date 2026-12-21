@@ -21,7 +21,7 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
     <label>Género<select name="genero" <?= $fijo('genero') ?>><option value="">Sin indicar</option><option value="masculino" <?= ($usuarioPerfil['genero'] ?? '') === 'masculino' ? 'selected' : '' ?>>Masculino</option><option value="femenino" <?= ($usuarioPerfil['genero'] ?? '') === 'femenino' ? 'selected' : '' ?>>Femenino</option><option value="no_binario" <?= ($usuarioPerfil['genero'] ?? '') === 'no_binario' ? 'selected' : '' ?>>No binario</option></select></label>
     <?php if (!empty($profesor)): ?>
     <label>Número de empleado<input type="text" name="num_empleado" <?= $fijo('num_empleado') ?> inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" value="<?= e((string) ($profesor['num_empleado'] ?? '')) ?>"></label>
-    <label>Categoría<select name="categoria" <?= $fijo('categoria') ?>><option value="">Sin indicar</option><?php foreach (\App\Core\Profesores::CATEGORIAS as $k => $n): ?><option value="<?= e($k) ?>" <?= ($profesor['categoria'] ?? '') === $k ? 'selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?></select></label>
+    <label>Plaza<select name="categoria" <?= $fijo('categoria') ?>><option value="">Sin indicar</option><?php foreach (\App\Core\Profesores::CATEGORIAS as $k => $n): ?><option value="<?= e($k) ?>" <?= ($profesor['categoria'] ?? '') === $k ? 'selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?></select></label>
     <?php endif; ?>
     <button class="btn btn-primario" type="submit">Guardar</button>
     <datalist id="grados-lista"><?php foreach (\App\Core\Persona::GRADOS as $g): ?><option value="<?= e($g) ?>"><?php endforeach; ?></datalist>

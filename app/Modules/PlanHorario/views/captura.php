@@ -6,11 +6,13 @@ $tot = Horario::totales($plan['celdas']);
 $colores = ['DOC' => '#cfe3d4', 'GAC' => '#d6e4f5', 'TUT' => '#f6e3c3', 'GA' => '#e8d8f0', 'FDP' => '#f5d4d4', 'OA' => '#e4e4e4'];
 ?>
 <style>
-.ph-paleta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.ph-paleta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;position:sticky;top:56px;z-index:5;background:#fff;padding:8px 0;border-bottom:1px solid #e3e8e2}
 .ph-paleta button{display:flex;align-items:center;gap:8px;border:2px solid #c9d3c9;background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;font:600 14px 'DM Sans',sans-serif;text-align:left}
-.ph-paleta button[aria-pressed="true"]{border-color:var(--verde,#2f5d3a);box-shadow:0 0 0 2px #2f5d3a33}
+.ph-paleta button[aria-pressed="true"]{border-color:var(--verde,#2f5d3a);border-width:3px;box-shadow:0 0 0 3px #2f5d3a33;background:#f3f8f3}
+.ph-paleta button[aria-pressed="true"] .ph-n::after{content:' ✓';font-weight:800;color:var(--verde,#2f5d3a)}
 .ph-paleta .ph-c{display:inline-grid;place-items:center;min-width:42px;height:26px;border-radius:6px;font-weight:800;font-size:12px}
 .ph-paleta small{display:block;font-weight:400;font-size:12px;color:#55645a}
+.ph-activa{display:none;width:100%;font-size:14px;padding:2px 4px}
 .ph-rejilla{display:grid;grid-template-columns:76px repeat(6,minmax(0,1fr));border:1px solid #c9d3c9;border-radius:8px;overflow:hidden;user-select:none;-webkit-user-select:none;max-width:860px}
 .ph-rejilla>div{border-bottom:1px solid #e3e8e2;border-right:1px solid #e3e8e2;height:28px;display:grid;place-items:center;font-size:12px}
 .ph-cab{background:#f1f4f0;font-weight:700}
@@ -20,17 +22,22 @@ $colores = ['DOC' => '#cfe3d4', 'GAC' => '#d6e4f5', 'TUT' => '#f6e3c3', 'GA' => 
 .ph-celda{cursor:pointer;touch-action:none;font-weight:800;font-size:11px;color:#24342a}
 .ph-celda:hover{outline:2px solid #2f5d3a55;outline-offset:-2px}
 .ph-pie{font-weight:700;background:#f1f4f0}
+.ph-suma{float:right;font-size:16px;font-weight:600;background:#f6eee0;color:#4b3a1a;border-radius:20px;padding:2px 12px}
 .ph-totales{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
 .ph-totales div{border:1px solid #dfe6df;border-radius:8px;padding:8px 10px;background:#fff}
 .ph-totales strong{font-size:20px;display:block}
 .ph-acciones{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .ph-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .ph-campos label{display:flex;flex-direction:column;gap:4px;font-weight:600}
-@media (max-width:600px){.ph-largo{display:none}.ph-corto{display:inline}.ph-rejilla{grid-template-columns:54px repeat(6,minmax(0,1fr))}.ph-rejilla>div{height:30px;font-size:11px}.ph-paleta button{flex:1 1 45%}}
+@media (max-width:600px){.ph-largo{display:none}.ph-corto{display:inline}.ph-rejilla{grid-template-columns:50px repeat(6,minmax(0,1fr))}.ph-rejilla>div{height:36px;font-size:11px}.ph-paleta{gap:6px}.ph-paleta button{flex:1 1 22%;justify-content:center;padding:6px 4px}.ph-n{display:none}.ph-activa{display:block}.ph-paleta .ph-c{min-width:36px}}
 </style>
-<p class="texto-suave">Distribución horaria de actividades académicas. Elige una actividad y toca o arrastra sobre las medias horas para marcarlas. Al terminar, guarda y descarga el PDF: se imprime en una hoja y se firma en papel.</p>
+<?php if ($cerrado): ?>
+<div class="flash flash-info" role="status">La Subdirección Académica cerró el periodo <?= e(Horario::PERIODO) ?>: tu plan horario ya no se puede cambiar. Puedes descargarlo para imprimirlo.
+  <a class="btn btn-mini" href="<?= e(url('plan-horario/pdf')) ?>" target="_blank" rel="noopener">Descargar el PDF</a></div>
+<?php endif; ?>
+<p class="texto-suave">Plaza: <strong><?= e(\App\Core\Profesores::CATEGORIAS[$plaza] ?? '') ?></strong>. Distribución horaria de actividades académicas. Elige una actividad y toca o arrastra sobre las medias horas para marcarlas; tocar una media hora ya marcada con esa actividad la quita. Al terminar, guarda y descarga el PDF: se imprime en una hoja y se firma en papel.</p>
 
-<form method="post" action="<?= e(url('plan-horario')) ?>" id="ph-forma">
+<form method="post" action="<?= e(url('plan-horario')) ?>" id="ph-forma"<?= $cerrado ? ' inert style="opacity:.75"' : '' ?>>
   <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
   <input type="hidden" name="celdas" id="ph-celdas">
 
@@ -52,15 +59,16 @@ $colores = ['DOC' => '#cfe3d4', 'GAC' => '#d6e4f5', 'TUT' => '#f6e3c3', 'GA' => 
   </section>
 
   <section class="tarjeta" style="margin-top:16px">
-    <h2>2. Marca tus horas</h2>
+    <h2>2. Marca tus horas <span class="ph-suma">Total: <strong id="ph-total-arriba"><?= e(Horario::horas($tot['total'])) ?></strong> h</span></h2>
     <div class="ph-paleta" role="group" aria-label="Actividad para marcar">
       <?php $primera = true; foreach (Horario::CATEGORIAS as $clave => $nombre): ?>
         <button type="button" data-cat="<?= e($clave) ?>" aria-pressed="<?= $primera ? 'true' : 'false' ?>">
           <span class="ph-c" style="background:<?= e($colores[$clave]) ?>"><?= e($clave) ?></span>
-          <span><?= e(preg_replace('/^[IVX]+\. /', '', $nombre)) ?><small data-total="<?= e($clave) ?>"><?= e(Horario::horas($tot['categorias'][$clave])) ?> h</small></span>
+          <span class="ph-n"><?= e(preg_replace('/^[IVX]+\. /', '', $nombre)) ?><small data-total="<?= e($clave) ?>"><?= e(Horario::horas($tot['categorias'][$clave])) ?> h</small></span>
         </button>
       <?php $primera = false; endforeach; ?>
-      <button type="button" data-cat="" aria-pressed="false"><span class="ph-c" style="background:#fff;border:1px dashed #98a69b">✕</span><span>Borrar<small>Quita la marca</small></span></button>
+      <button type="button" data-cat="" aria-pressed="false"><span class="ph-c" style="background:#fff;border:1px dashed #98a69b">✕</span><span class="ph-n">Borrar<small>Quita la marca</small></span></button>
+      <div class="ph-activa" aria-live="polite">Marcando: <strong id="ph-activa">Docencia</strong></div>
     </div>
 
     <div class="ph-rejilla" id="ph-rejilla" aria-label="Horario de lunes a sábado por medias horas">
@@ -76,7 +84,7 @@ $colores = ['DOC' => '#cfe3d4', 'GAC' => '#d6e4f5', 'TUT' => '#f6e3c3', 'GA' => 
       <?php for ($d = 0; $d < count(Horario::DIAS); $d++): ?><div class="ph-pie" data-dia="<?= $d ?>"><?= e(Horario::horas($tot['dias'][$d])) ?></div><?php endfor; ?>
     </div>
     <div class="ph-acciones">
-      <button type="button" class="btn btn-mini" id="ph-copiar">Copiar el lunes de martes a viernes</button>
+      <button type="button" class="btn btn-mini" id="ph-deshacer" disabled>Deshacer el último trazo</button>
       <button type="button" class="btn btn-mini" id="ph-limpiar">Borrar todo</button>
     </div>
     <div class="ph-totales" aria-live="polite">
@@ -99,13 +107,15 @@ $colores = ['DOC' => '#cfe3d4', 'GAC' => '#d6e4f5', 'TUT' => '#f6e3c3', 'GA' => 
 <script>
 (function () {
   var colores = <?= json_encode($colores) ?>;
+  var nombres = <?= json_encode(array_map(static fn(string $n): string => preg_replace('/^[IVX]+\. /', '', $n), Horario::CATEGORIAS), JSON_UNESCAPED_UNICODE) ?>;
   var celdas = <?= json_encode((object) $plan['celdas']) ?>;
-  var actual = 'DOC', pintando = false, valorTrazo = null;
+  var actual = 'DOC', pintando = false, valorTrazo = null, ultimo = null;
   var rejilla = document.getElementById('ph-rejilla');
   var botones = document.querySelectorAll('.ph-paleta button');
   botones.forEach(function (b) {
     b.addEventListener('click', function () {
       actual = b.getAttribute('data-cat');
+      document.getElementById('ph-activa').textContent = actual ? nombres[actual] : 'Borrar (quita la marca)';
       botones.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
     });
   });
@@ -120,11 +130,14 @@ $colores = ['DOC' => '#cfe3d4', 'GAC' => '#d6e4f5', 'TUT' => '#f6e3c3', 'GA' => 
     document.querySelectorAll('[data-total]').forEach(function (s) { s.textContent = (cat[s.getAttribute('data-total')] || 0) + ' h'; });
     document.querySelectorAll('[data-dia]').forEach(function (s) { s.textContent = dias[+s.getAttribute('data-dia')]; });
     document.getElementById('ph-total').textContent = total;
+    document.getElementById('ph-total-arriba').textContent = total;
   }
   function celdaEn(x, y) { var el = document.elementFromPoint(x, y); return el && el.classList.contains('ph-celda') ? el : null; }
   rejilla.addEventListener('pointerdown', function (e) {
     var el = e.target.closest('.ph-celda'); if (!el) return;
     e.preventDefault();
+    recordar();
+    ultimo = { x: e.clientX, y: e.clientY };
     if (el.hasPointerCapture && el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);   // con el dedo, el arrastre debe llegar a las demás celdas
     pintando = true;
     // Tocar una media hora que ya tiene esa actividad la quita; si no, la marca. Arrastrar sigue igual.
@@ -133,18 +146,28 @@ $colores = ['DOC' => '#cfe3d4', 'GAC' => '#d6e4f5', 'TUT' => '#f6e3c3', 'GA' => 
   });
   rejilla.addEventListener('pointermove', function (e) {
     if (!pintando) return;
-    var el = celdaEn(e.clientX, e.clientY); if (el) { pintar(el, valorTrazo); totales(); }
+    // Recorre el tramo desde el punto anterior para no saltarse medias horas si el dedo o el ratón van rápido.
+    var pasos = Math.max(1, Math.ceil(Math.hypot(e.clientX - ultimo.x, e.clientY - ultimo.y) / 8));
+    for (var i = 1; i <= pasos; i++) {
+      var el = celdaEn(ultimo.x + (e.clientX - ultimo.x) * i / pasos, ultimo.y + (e.clientY - ultimo.y) * i / pasos);
+      if (el) pintar(el, valorTrazo);
+    }
+    ultimo = { x: e.clientX, y: e.clientY };
+    totales();
   });
   ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function () { pintando = false; }); });
-  document.getElementById('ph-copiar').addEventListener('click', function () {
-    document.querySelectorAll('.ph-celda').forEach(function (el) {
-      var p = el.getAttribute('data-k').split('-');
-      if (+p[0] >= 1 && +p[0] <= 4) pintar(el, celdas['0-' + p[1]] || '');
-    });
+  var historial = [], botonDeshacer = document.getElementById('ph-deshacer');
+  function recordar() { historial.push(JSON.stringify(celdas)); if (historial.length > 50) historial.shift(); botonDeshacer.disabled = false; }
+  botonDeshacer.addEventListener('click', function () {
+    if (!historial.length) return;
+    var antes = JSON.parse(historial.pop());
+    document.querySelectorAll('.ph-celda').forEach(function (el) { pintar(el, antes[el.getAttribute('data-k')] || ''); });
+    botonDeshacer.disabled = !historial.length;
     totales();
   });
   document.getElementById('ph-limpiar').addEventListener('click', function () {
     if (!confirm('¿Borrar todas las marcas del horario?')) return;
+    recordar();
     document.querySelectorAll('.ph-celda').forEach(function (el) { pintar(el, ''); });
     totales();
   });

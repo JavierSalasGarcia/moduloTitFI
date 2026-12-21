@@ -11,8 +11,8 @@ use App\Modules\Titulacion\Services\Autoridades;
 use App\Modules\Titulacion\Services\SubdireccionFirma;
 
 /**
- * Plan horario (distribución horaria de actividades académicas) de los profesores de tiempo completo (docs/PLAN_HORARIO.md).
- * Cada PTC marca, por medias horas de lunes a sábado, a qué categoría dedica cada franja; el formato se imprime en PDF y se
+ * Plan horario (distribución horaria de actividades académicas) de los profesores con plaza PTC, TA, MT o IxM
+ * (docs/PLAN_HORARIO.md). Cada profesor marca, por medias horas de lunes a sábado, a qué categoría dedica cada franja; el formato se imprime en PDF y se
  * firma en papel (profesor, la coordinación que él elige y la Subdirección Académica). No se envía a nadie para su aval.
  */
 final class Horario
@@ -34,6 +34,9 @@ final class Horario
     public const FIN = 21 * 60;        // 21:00
     public const PASO = 30;
 
+    /** Plazas (`profesores.categoria`) que llenan el plan horario; Asignatura y plaza vacía, no. */
+    public const PLAZAS = ['ptc', 'tecnico_academico', 'medio_tiempo', 'ixm'];
+
     public static function franjas(): int
     {
         return intdiv(self::FIN - self::INICIO, self::PASO);
@@ -45,18 +48,43 @@ final class Horario
         return intdiv($m, 60) . ':' . str_pad((string) ($m % 60), 2, '0', STR_PAD_LEFT);
     }
 
-    /** ¿La cuenta es de un profesor de tiempo completo (categoría «ptc» de su ficha del directorio)? */
-    public static function esPtc(?int $usuarioId = null): bool
+    /** Plaza de la cuenta (clave de `Profesores::CATEGORIAS`) según su ficha del directorio, o '' si no tiene. */
+    public static function plaza(?int $usuarioId = null): string
     {
         $usuarioId ??= Auth::id();
         if (!$usuarioId) {
-            return false;
+            return '';
         }
         try {
-            return (bool) Database::valor("SELECT 1 FROM profesores WHERE usuario_id = ? AND categoria = 'ptc' LIMIT 1", [$usuarioId]);
+            return (string) (Database::valor('SELECT categoria FROM profesores WHERE usuario_id = ? AND categoria IS NOT NULL ORDER BY id LIMIT 1', [$usuarioId]) ?: '');
+        } catch (\Throwable) {
+            return '';
+        }
+    }
+
+    /** ¿La cuenta llena plan horario? Plaza PTC, TA, MT o IxM (no Asignatura ni plaza vacía). */
+    public static function disponible(?int $usuarioId = null): bool
+    {
+        return in_array(self::plaza($usuarioId), self::PLAZAS, true);
+    }
+
+    /** ¿La Subdirección Académica ya cerró el periodo? Cerrado, el profesor ya no puede cambiar su plan (sí descargarlo). */
+    public static function cerrado(string $periodo = self::PERIODO): bool
+    {
+        try {
+            return (bool) Database::valor('SELECT cerrado FROM plan_horario_periodos WHERE periodo = ?', [$periodo]);
         } catch (\Throwable) {
             return false;
         }
+    }
+
+    public static function cerrar(bool $cerrar, string $periodo = self::PERIODO): void
+    {
+        Database::ejecutar(
+            'INSERT INTO plan_horario_periodos (periodo, cerrado, cambiado_por) VALUES (?, ?, ?)
+             ON DUPLICATE KEY UPDATE cerrado = VALUES(cerrado), cambiado_por = VALUES(cambiado_por)',
+            [$periodo, $cerrar ? 1 : 0, Auth::id() ?: null]
+        );
     }
 
     /** La Subdirección Académica (titular y su asistente) y Administración ven la distribución de todos los PTC. */
@@ -165,14 +193,14 @@ final class Horario
         return rtrim(rtrim(number_format($h, 1, '.', ''), '0'), '.');
     }
 
-    /** Todos los PTC con cuenta y, si ya lo capturaron, su plan del periodo. */
+    /** Todos los profesores con plaza PTC, TA, MT o IxM y cuenta y, si ya lo capturaron, su plan del periodo. */
     public static function lista(string $periodo = self::PERIODO): array
     {
         $filas = Database::todas(
-            "SELECT u.id, u.nombre, u.grado, u.email, h.edificio, h.cubiculo, h.firmante, h.celdas, h.actualizado_en
+            "SELECT u.id, u.nombre, u.grado, u.email, (SELECT categoria FROM profesores WHERE usuario_id = u.id AND categoria IS NOT NULL ORDER BY id LIMIT 1) AS plaza, h.edificio, h.cubiculo, h.firmante, h.celdas, h.actualizado_en
                FROM usuarios u
                LEFT JOIN plan_horario h ON h.usuario_id = u.id AND h.periodo = ?
-              WHERE u.activo = 1 AND u.id IN (SELECT usuario_id FROM profesores WHERE categoria = 'ptc' AND usuario_id IS NOT NULL)
+              WHERE u.activo = 1 AND u.id IN (SELECT usuario_id FROM profesores WHERE categoria IN ('ptc', 'tecnico_academico', 'medio_tiempo', 'ixm') AND usuario_id IS NOT NULL)
               ORDER BY u.nombre",
             [$periodo]
         );

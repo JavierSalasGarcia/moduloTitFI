@@ -171,7 +171,7 @@ final class DatosRequeridos
             $categoria = $texto('categoria') ?: (string) ($ficha['categoria'] ?? '');
             $numero = $texto('num_empleado') ?: (string) ($ficha['num_empleado'] ?? '');
             if ($ficha !== null && (!isset(Profesores::CATEGORIAS[$categoria]) || $numero === '')) {
-                throw new InvalidArgumentException('Indica tu categoría y tu número de empleado.');
+                throw new InvalidArgumentException('Indica tu plaza y tu número de empleado.');
             }
             Profesores::guardarDatos($id, (string) (($u['grado'] ?? '') ?: ($ficha['grado'] ?? '')), $genero, $numero, $categoria);
             Reconocimientos::guardar($id, $recon);

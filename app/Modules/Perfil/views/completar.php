@@ -47,7 +47,7 @@ $semestre = $estudios['concluido'] ? 'concluido' : ($estudios['vigente'] ? (stri
         <p class="ayuda-form">Impartes en: <?= e(implode(', ', $mios)) ?>. Puedes actualizarlos en «Mi perfil».</p>
       <?php endif; ?>
       <?php if ($ficha !== null): ?>
-        <label>Categoría<select name="categoria" required data-sin-filtro><option value="">Elige…</option>
+        <label>Plaza<select name="categoria" required data-sin-filtro><option value="">Elige…</option>
           <?php foreach (Profesores::CATEGORIAS as $k => $n): ?><option value="<?= e($k) ?>" <?= ($ficha['categoria'] ?? '') === $k ? 'selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?>
         </select></label>
         <label>Número de empleado<input type="text" name="num_empleado" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" required value="<?= e((string) ($ficha['num_empleado'] ?? '')) ?>"></label>

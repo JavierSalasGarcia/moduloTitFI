@@ -246,8 +246,12 @@ final class Profesores
         }
     }
 
-    public const CATEGORIAS = ['ptc' => 'Profesor de tiempo completo (PTC)', 'medio_tiempo' => 'Profesor de medio tiempo',
-        'asignatura' => 'Profesor de asignatura', 'tecnico_academico' => 'Técnico académico'];
+    /** Plaza del profesor (columna `profesores.categoria`; en pantalla se llama «Plaza»). */
+    public const CATEGORIAS = ['ptc' => 'Profesor de Tiempo Completo (PTC)', 'tecnico_academico' => 'Técnico Académico (TA)',
+        'medio_tiempo' => 'Medio tiempo (MT)', 'ixm' => 'Investigadores por México (IxM)', 'asignatura' => 'Asignatura (Asig)'];
+
+    /** Siglas de la plaza para formatos. */
+    public const SIGLAS_PLAZA = ['ptc' => 'PTC', 'tecnico_academico' => 'TA', 'medio_tiempo' => 'MT', 'ixm' => 'IxM', 'asignatura' => 'Asig'];
 
     /**
      * El profesor completa o corrige sus datos en su ficha del directorio: grado, género, número de empleado y categoría.

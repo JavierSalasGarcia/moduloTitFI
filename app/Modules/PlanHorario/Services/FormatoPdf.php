@@ -43,7 +43,7 @@ final class FormatoPdf
         $y = 28.0;
         $campos = [
             ['PROFESOR:', Horario::nombreConGrado($profesor), 150],
-            ['SEMESTRE:', Horario::PERIODO, 0],
+            ['SEMESTRE:', Horario::PERIODO . (isset(\App\Core\Profesores::SIGLAS_PLAZA[$profesor['plaza'] ?? '']) ? '        PLAZA: ' . \App\Core\Profesores::SIGLAS_PLAZA[$profesor['plaza']] : ''), 0],
             ['EDIFICIO:', $plan['edificio'] !== '' ? $plan['edificio'] : '', 150],
             ['NO. CUBÍCULO:', $plan['cubiculo'], 0],
         ];
@@ -124,15 +124,22 @@ final class FormatoPdf
         $pdf->SetFont('Helvetica', 'B', 10);
         $pdf->Cell(13, 6, Horario::horas($tot['total']), 1, 2, 'C');
 
-        // Nota
-        $yn = $pdf->GetY() + 5;
+        // Nota (breve)
+        $yn = $pdf->GetY() + 3;
         $pdf->SetXY(self::X, $yn);
         $pdf->SetFont('Helvetica', 'B', 8);
-        $pdf->Cell(94, 5, 'NOTA:', 'LTR', 2);
-        $pdf->SetFont('Helvetica', '', 8.5);
-        $alto = $finRejilla - $yn - 5;
-        $pdf->MultiCell(94, 4.2, $plan['nota'], 0, 'L');
-        $pdf->Rect(self::X, $yn + 5, 94, $alto);
+        $pdf->Cell(94, 4.5, 'NOTA:', 'LTR', 2);
+        $pdf->SetFont('Helvetica', '', 7.5);
+        $pdf->MultiCell(94, 3.5, mb_strimwidth($plan['nota'], 0, 300, '…'), 0, 'L');
+        $pdf->Rect(self::X, $yn + 4.5, 94, 13.5);
+
+        // Sello de aprobación de los HH. Consejos: espacio en blanco de 6 × 6 cm (el sello mide unos 5 × 5 cm).
+        $ys = $yn + 21;
+        $pdf->SetXY(self::X, $ys);
+        $pdf->SetFont('Helvetica', 'B', 7);
+        $pdf->MultiCell(94, 3.4, 'FECHA DE APROBACIÓN DE LOS HH. CONSEJOS ACADÉMICO Y DE GOBIERNO (SELLO)', 'LTR', 'C');
+        $altoSello = max(60.0, $finRejilla - $pdf->GetY());
+        $pdf->Rect(self::X, $pdf->GetY(), 94, $altoSello);
 
         // Firmas
         $firmantes = Horario::firmantes();
@@ -144,7 +151,7 @@ final class FormatoPdf
             ['SUBDIRECCIÓN ACADÉMICA', Horario::nombreConGrado($sub), 'Subdirección Académica'],
         ];
         $wf = self::ANCHO / 3;
-        $yf = 191.0;
+        $yf = 199.0;
         foreach ($cols as $i => [$titulo, $nombre, $cargo]) {
             $x = self::X + $i * $wf;
             $pdf->Line($x + 10, $yf, $x + $wf - 10, $yf);
@@ -158,9 +165,6 @@ final class FormatoPdf
                 $pdf->Cell($wf, 3.4, $cargo, 0, 2, 'C');
             }
         }
-        $pdf->SetXY(self::X, 206);
-        $pdf->SetFont('Helvetica', '', 8);
-        $pdf->Cell(self::ANCHO, 5, 'FECHA DE APROBACIÓN DE LOS HH. CONSEJOS ACADÉMICO Y DE GOBIERNO: ______________________', 1, 0, 'L');
         return (string) $pdf->Output('S');
     }
 }

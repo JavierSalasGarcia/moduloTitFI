@@ -2,15 +2,15 @@
   "clave": "planhorario",
   "nombre": "Plan horario",
   "version": "1.0.0",
-  "descripcion": "Distribución horaria de actividades académicas de los profesores de tiempo completo, por medias horas, en PDF para firmar en papel.",
+  "descripcion": "Distribución horaria de actividades académicas de los profesores con plaza PTC, TA, MT o IxM, por medias horas, en PDF para firmar en papel.",
   "roles": [],
   "consulta": [
     {
       "ruta": "plan-horario",
       "titulo": "Plan horario",
-      "descripcion": "Para profesores de tiempo completo: llena tu distribución horaria del semestre por medias horas y descárgala en PDF para firmarla.",
+      "descripcion": "Para profesores con plaza PTC, TA, MT o IxM: llena tu distribución horaria del semestre por medias horas y descárgala en PDF para firmarla.",
       "palabras": "plan horario distribucion horaria actividades academicas ptc tiempo completo docencia tutoria gestion cubiculo formato semestre",
-      "condicion": "App\\Modules\\PlanHorario\\Services\\Horario::esPtc"
+      "condicion": "App\\Modules\\PlanHorario\\Services\\Horario::disponible"
     }
   ],
   "menu": [
@@ -18,26 +18,61 @@
       "seccion": "RECURSOS",
       "titulo": "Plan Horario",
       "ruta": "plan-horario",
-      "roles": ["admin", "titular", "operativo", "coordinador", "profesor"],
+      "roles": [
+        "admin",
+        "titular",
+        "operativo",
+        "coordinador",
+        "profesor"
+      ],
       "orden": 38,
       "descripcion": "Tu distribución horaria de actividades académicas del semestre, en PDF para firmar.",
-      "condicion": "App\\Modules\\PlanHorario\\Services\\Horario::esPtc"
+      "condicion": "App\\Modules\\PlanHorario\\Services\\Horario::disponible"
     },
     {
       "seccion": "RECURSOS",
-      "titulo": "Plan horario de los PTC",
+      "titulo": "Plan horario de los profesores",
       "ruta": "plan-horario/ptc",
-      "roles": ["admin", "titular", "operativo", "coordinador", "profesor"],
+      "roles": [
+        "admin",
+        "titular",
+        "operativo",
+        "coordinador",
+        "profesor"
+      ],
       "orden": 39,
-      "descripcion": "Distribución horaria de cada profesor de tiempo completo, con sus horas por categoría.",
+      "descripcion": "Distribución horaria de cada profesor (PTC, TA, MT, IxM), con sus horas por categoría; cierre del periodo.",
       "condicion": "App\\Modules\\PlanHorario\\Services\\Horario::veTodos"
     }
   ],
   "rutas": {
-    "GET /plan-horario": ["App\\Modules\\PlanHorario\\PlanHorarioController", "index"],
-    "POST /plan-horario": ["App\\Modules\\PlanHorario\\PlanHorarioController", "guardar"],
-    "GET /plan-horario/pdf": ["App\\Modules\\PlanHorario\\PlanHorarioController", "pdf"],
-    "GET /plan-horario/ptc": ["App\\Modules\\PlanHorario\\PlanHorarioController", "concentrado"],
-    "GET /plan-horario/ptc/{id}/pdf": ["App\\Modules\\PlanHorario\\PlanHorarioController", "pdfDe"]
+    "GET /plan-horario": [
+      "App\\Modules\\PlanHorario\\PlanHorarioController",
+      "index"
+    ],
+    "POST /plan-horario": [
+      "App\\Modules\\PlanHorario\\PlanHorarioController",
+      "guardar"
+    ],
+    "GET /plan-horario/pdf": [
+      "App\\Modules\\PlanHorario\\PlanHorarioController",
+      "pdf"
+    ],
+    "GET /plan-horario/ptc": [
+      "App\\Modules\\PlanHorario\\PlanHorarioController",
+      "concentrado"
+    ],
+    "GET /plan-horario/ptc/{id}/pdf": [
+      "App\\Modules\\PlanHorario\\PlanHorarioController",
+      "pdfDe"
+    ],
+    "POST /plan-horario/ptc/periodo": [
+      "App\\Modules\\PlanHorario\\PlanHorarioController",
+      "periodo"
+    ],
+    "GET /plan-horario/ptc/excel": [
+      "App\\Modules\\PlanHorario\\PlanHorarioController",
+      "excel"
+    ]
   }
 }
