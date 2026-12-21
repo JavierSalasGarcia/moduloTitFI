@@ -59,6 +59,8 @@ FPS = 30
 VERDE, VERDE_CLARO, ORO = (44, 82, 52), (238, 244, 239), (156, 132, 18)
 FUENTE = os.path.join(RAIZ, 'lib', 'fpdf', 'font', 'unifont', 'DMSans-{}.ttf')
 PAUSA = 0.45                                   # silencio entre frases (s)
+# Velocidad de la voz sin cambiar el tono (atempo de ffmpeg sobre cada frase guardada); 1.0 = como la genera el modelo.
+VELOCIDAD = float(os.environ.get('TUTORIALES_VELOCIDAD', '1.0'))
 
 # Cómo debe leer la voz algunas palabras; el subtítulo conserva la escritura original.
 PRONUNCIACION = [
@@ -189,6 +191,7 @@ class VozChatterbox:
             if mejor[0] < 0.75:
                 print('  AVISO voz: la mejor versión de «%s» coincide %.0f %%; revisar de oído' % (texto[:60], mejor[0] * 100))
             os.replace(mejor[1], ruta)
+        ruta = acelerar(ruta)
         with wave.open(ruta) as w:
             return ruta, w.getnframes() / w.getframerate()
 
@@ -212,6 +215,17 @@ class VozQwen(VozChatterbox):
             if 'listo' not in self._respuesta():
                 raise RuntimeError('No arrancó la voz Qwen (' + self.py + ').')
         return self.proc
+
+
+def acelerar(ruta):
+    """Copia de la frase a VELOCIDAD con el mismo tono (se guarda junto a la original y se reutiliza)."""
+    if abs(VELOCIDAD - 1.0) < 0.001:
+        return ruta
+    rapida = '%s_x%.2f.wav' % (ruta[:-4], VELOCIDAD)
+    if not os.path.exists(rapida):
+        subprocess.run([FFMPEG, '-y', '-loglevel', 'error', '-i', ruta, '-af', 'atempo=%.3f' % VELOCIDAD, '-c:a', 'pcm_s16le', rapida],
+                       check=True)
+    return rapida
 
 
 def nueva_voz():
