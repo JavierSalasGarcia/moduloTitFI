@@ -1023,59 +1023,59 @@
   "meta": "PD02-03,PD02-04",
   "trimestres": {
    "1": {
-    "enfoque": "Autoevaluación CACEI",
+    "enfoque": "Solicitud y arranque de la autoevaluación",
     "acciones": [
-     "Acordar con el comité de acreditación de la carrera el calendario de la reacreditación nacional e internacional ante CACEI, para entregar la autoevaluación y recibir la visita antes del vencimiento de la acreditación (2027).",
-     "Repartir entre los integrantes el Marco de Referencia de CACEI (criterios e indicadores) y reunir con las academias la evidencia de cada indicador.",
-     "Revisar el estado de cada recomendación del dictamen CACEI anterior y marcar las que siguen abiertas.",
-     "Entregar a la coordinación el borrador de la autoevaluación con la evidencia faltante señalada (19 de marzo)."
+     "La acreditación nacional e internacional de CACEI vigente (enero de 2023 a diciembre de 2027) vence en diciembre de 2027: acordar con el comité de acreditación el calendario para que la visita y el dictamen queden antes de esa fecha.",
+     "Preparar con la coordinación la solicitud de reacreditación ante CACEI (la coordinación la firma y la tramita).",
+     "Repartir entre los integrantes el Marco de Referencia de CACEI (criterios e indicadores) y revisar el estado de cada recomendación del dictamen anterior.",
+     "Entregar a la coordinación el calendario, la matriz criterio–evidencia con responsables y el estado de las recomendaciones (19 de marzo)."
     ],
     "zip": [
      "Calendario de reacreditación",
-     "Matriz criterio–evidencia con responsables",
-     "Estado de las recomendaciones del dictamen anterior",
-     "Borrador de la autoevaluación"
+     "Solicitud preparada para la coordinación",
+     "Matriz criterio–evidencia",
+     "Estado de las recomendaciones del dictamen anterior"
     ]
    },
    "2": {
-    "enfoque": "Entrega y visita de evaluadores",
+    "enfoque": "Autoevaluación",
     "acciones": [
-     "Completar la evidencia faltante y entregar la autoevaluación en la plataforma o el medio que indique CACEI.",
-     "Preparar la visita de los evaluadores de CACEI: agenda, carpetas por criterio, instalaciones y grupos de profesores, alumnos, egresados y empleadores.",
-     "Acompañar la visita y levantar la minuta de las observaciones del equipo evaluador."
+     "Reunir con las academias la evidencia de cada indicador y redactar la autoevaluación.",
+     "Revisarla con la coordinación y entregarla en la plataforma o el medio que indique CACEI (a más tardar el 31 de mayo)."
     ],
     "zip": [
-     "Acuse de entrega de la autoevaluación",
-     "Agenda y minuta de la visita"
+     "Autoevaluación",
+     "Acuse de entrega"
     ]
    },
    "3": {
+    "enfoque": "Visita de evaluadores",
+    "acciones": [
+     "Preparar la visita de CACEI: agenda, carpetas por criterio, instalaciones y grupos de profesores, alumnos, egresados y empleadores.",
+     "Acompañar la visita (de preferencia en septiembre) y levantar la minuta de las observaciones del equipo evaluador.",
+     "Atender de inmediato las observaciones que se puedan resolver antes del dictamen."
+    ],
+    "zip": [
+     "Agenda y minuta de la visita",
+     "Evidencia de las observaciones atendidas"
+    ]
+   },
+   "4": {
     "enfoque": "Dictamen y plan de mejora",
     "acciones": [
-     "Recibir el dictamen de CACEI y clasificar sus recomendaciones por criterio y por responsable.",
-     "Elaborar el plan de mejora con acciones, responsables y fechas para el periodo de vigencia.",
-     "Presentar el plan a las academias al iniciar el semestre 2027B."
+     "Recibir el dictamen de CACEI antes de diciembre y clasificar sus recomendaciones por criterio y responsable.",
+     "Elaborar el plan de mejora para el nuevo periodo de vigencia y presentarlo a las academias.",
+     "Registrar la nueva constancia de acreditación como evidencia del programa."
     ],
     "zip": [
      "Dictamen de CACEI",
      "Plan de mejora",
-     "Lista de asistencia de la presentación a academias"
-    ]
-   },
-   "4": {
-    "enfoque": "Seguimiento y cierre",
-    "acciones": [
-     "Medir el avance de cada recomendación con su evidencia y elaborar el informe de seguimiento que pide CACEI.",
-     "Confirmar que la constancia de acreditación vigente quedó registrada como evidencia del programa."
-    ],
-    "zip": [
-     "Informe de seguimiento de recomendaciones (PDF)",
      "Constancia de acreditación vigente"
     ]
    }
   },
   "coordina": [],
-  "resultado": "Ingeniería Mecánica reacreditada por CACEI nacional e internacional antes del vencimiento, con su plan de mejora en marcha y un informe de seguimiento al cierre del año."
+  "resultado": "Ingeniería Mecánica reacreditada por CACEI nacional e internacional antes de que venza su acreditación en diciembre de 2027, con su plan de mejora para el nuevo periodo."
  },
  "a0791df9951678f2b8f2754f76f66dd537be8a99": {
   "meta": "PD02-05",
@@ -1993,59 +1993,59 @@
   "meta": "PD02-03,PD02-04",
   "trimestres": {
    "1": {
-    "enfoque": "Autoevaluación CONAIC",
+    "enfoque": "Solicitud y arranque de la autoevaluación",
     "acciones": [
-     "Acordar con el comité de acreditación de la carrera el calendario de la reacreditación ante CONAIC, para entregar la autoevaluación y recibir la visita antes del vencimiento de la acreditación (2027).",
-     "Repartir entre los integrantes el marco de referencia CONAIC (categorías y criterios) y reunir con las academias la evidencia de cada indicador.",
-     "Revisar el estado de cada recomendación del dictamen CONAIC anterior y marcar las que siguen abiertas.",
-     "Entregar a la coordinación el borrador de la autoevaluación con la evidencia faltante señalada (19 de marzo)."
+     "La acreditación de CONAIC vigente (diciembre de 2022 a diciembre de 2027) vence en diciembre de 2027: acordar con el comité de acreditación el calendario para que la visita y el dictamen queden antes de esa fecha.",
+     "Preparar con la coordinación la solicitud de reacreditación ante CONAIC (la coordinación la firma y la tramita).",
+     "Repartir entre los integrantes el marco de referencia CONAIC (categorías y criterios) y revisar el estado de cada recomendación del dictamen anterior.",
+     "Entregar a la coordinación el calendario, la matriz categoría–evidencia con responsables y el estado de las recomendaciones (19 de marzo)."
     ],
     "zip": [
      "Calendario de reacreditación",
-     "Matriz criterio–evidencia con responsables",
-     "Estado de las recomendaciones del dictamen anterior",
-     "Borrador de la autoevaluación"
+     "Solicitud preparada para la coordinación",
+     "Matriz categoría–evidencia",
+     "Estado de las recomendaciones del dictamen anterior"
     ]
    },
    "2": {
-    "enfoque": "Entrega y visita de evaluadores",
+    "enfoque": "Autoevaluación",
     "acciones": [
-     "Completar la evidencia faltante y entregar la autoevaluación en la plataforma o el medio que indique CONAIC.",
-     "Preparar la visita de los evaluadores de CONAIC: agenda, carpetas por categoría, instalaciones y grupos de profesores, alumnos, egresados y empleadores.",
-     "Acompañar la visita y levantar la minuta de las observaciones del equipo evaluador."
+     "Reunir con las academias la evidencia de cada indicador y redactar la autoevaluación.",
+     "Revisarla con la coordinación y entregarla en la plataforma o el medio que indique CONAIC (a más tardar el 31 de mayo)."
     ],
     "zip": [
-     "Acuse de entrega de la autoevaluación",
-     "Agenda y minuta de la visita"
+     "Autoevaluación",
+     "Acuse de entrega"
     ]
    },
    "3": {
+    "enfoque": "Visita de evaluadores",
+    "acciones": [
+     "Preparar la visita de CONAIC: agenda, carpetas por categoría, instalaciones y grupos de profesores, alumnos, egresados y empleadores.",
+     "Acompañar la visita (de preferencia en septiembre) y levantar la minuta de las observaciones del equipo evaluador.",
+     "Atender de inmediato las observaciones que se puedan resolver antes del dictamen."
+    ],
+    "zip": [
+     "Agenda y minuta de la visita",
+     "Evidencia de las observaciones atendidas"
+    ]
+   },
+   "4": {
     "enfoque": "Dictamen y plan de mejora",
     "acciones": [
-     "Recibir el dictamen de CONAIC y clasificar sus recomendaciones por categoría y por responsable.",
-     "Elaborar el plan de mejora con acciones, responsables y fechas para el periodo de vigencia.",
-     "Presentar el plan a las academias al iniciar el semestre 2027B."
+     "Recibir el dictamen de CONAIC antes de diciembre y clasificar sus recomendaciones por categoría y responsable.",
+     "Elaborar el plan de mejora para el nuevo periodo de vigencia y presentarlo a las academias.",
+     "Registrar la nueva constancia de acreditación como evidencia del programa."
     ],
     "zip": [
      "Dictamen de CONAIC",
      "Plan de mejora",
-     "Lista de asistencia de la presentación a academias"
-    ]
-   },
-   "4": {
-    "enfoque": "Seguimiento y cierre",
-    "acciones": [
-     "Medir el avance de cada recomendación con su evidencia y elaborar el informe de seguimiento que pide CONAIC.",
-     "Confirmar que la constancia de acreditación vigente quedó registrada como evidencia del programa."
-    ],
-    "zip": [
-     "Informe de seguimiento de recomendaciones (PDF)",
      "Constancia de acreditación vigente"
     ]
    }
   },
   "coordina": [],
-  "resultado": "Ingeniería en Computación reacreditada por CONAIC antes del vencimiento, con su plan de mejora en marcha y un informe de seguimiento al cierre del año."
+  "resultado": "Ingeniería en Computación reacreditada por CONAIC antes de que venza su acreditación en diciembre de 2027, con su plan de mejora para el nuevo periodo."
  },
  "dbb049f00e08235133e59f3a580056e037652bf8": {
   "meta": "PD02-05",
@@ -2901,7 +2901,7 @@
    "1": {
     "enfoque": "Estado de las recomendaciones CIEES",
     "acciones": [
-     "Reunir el informe de evaluación CIEES 2024 de la carrera y clasificar sus recomendaciones por eje, categoría y responsable (academia, coordinación o Facultad).",
+     "Reunir el informe de evaluación CIEES de la carrera (reconocimiento vigente a mayo de 2029) y clasificar sus recomendaciones por eje, categoría y responsable (academia, coordinación o Facultad).",
      "Revisar con las academias el avance de cada recomendación y la evidencia que ya existe.",
      "Entregar a la coordinación la matriz recomendación–avance–evidencia (19 de marzo)."
     ],
@@ -2921,13 +2921,13 @@
     ]
    },
    "3": {
-    "enfoque": "Ruta hacia la acreditación CACEI",
+    "enfoque": "Evidencia para la siguiente evaluación",
     "acciones": [
-     "Comparar los ejes y categorías CIEES atendidos con el Marco de Referencia de CACEI e identificar lo que faltaría para solicitar la acreditación.",
-     "Presentar a las academias la ruta de trabajo para la siguiente evaluación."
+     "Organizar por eje y categoría la evidencia que genera la carrera cada semestre (trayectoria, academias, infraestructura), para no reconstruirla al acercarse el vencimiento en 2029.",
+     "Presentar a las academias el avance de las recomendaciones y lo que falta."
     ],
     "zip": [
-     "Comparativo de criterios y faltantes",
+     "Carpeta de evidencia por eje y categoría",
      "Lista de asistencia de la presentación a academias"
     ]
    },
@@ -2944,7 +2944,7 @@
    }
   },
   "coordina": [],
-  "resultado": "Ingeniería en Electrónica con el reconocimiento CIEES vigente, dos informes de avance de recomendaciones y la ruta hacia la acreditación."
+  "resultado": "Ingeniería en Electrónica con su reconocimiento CIEES vigente, dos informes de seguimiento de recomendaciones y la evidencia ordenada para la evaluación de 2029."
  },
  "553e2ef10f73314061d0d4e20815b7e6e9103b97": {
   "meta": "PD02-05",
@@ -3760,7 +3760,7 @@
    "1": {
     "enfoque": "Estado de las recomendaciones CIEES",
     "acciones": [
-     "Reunir el informe de evaluación CIEES 2024 de la carrera y clasificar sus recomendaciones por eje, categoría y responsable (academia, coordinación o Facultad).",
+     "Reunir el informe de evaluación CIEES de la carrera (reconocimiento vigente a enero de 2029) y clasificar sus recomendaciones por eje, categoría y responsable (academia, coordinación o Facultad).",
      "Revisar con las academias el avance de cada recomendación y la evidencia que ya existe.",
      "Entregar a la coordinación la matriz recomendación–avance–evidencia (19 de marzo)."
     ],
@@ -3780,13 +3780,13 @@
     ]
    },
    "3": {
-    "enfoque": "Ruta hacia la acreditación CACEI",
+    "enfoque": "Evidencia para la siguiente evaluación",
     "acciones": [
-     "Comparar los ejes y categorías CIEES atendidos con el Marco de Referencia de CACEI e identificar lo que faltaría para solicitar la acreditación.",
-     "Presentar a las academias la ruta de trabajo para la siguiente evaluación."
+     "Organizar por eje y categoría la evidencia que genera la carrera cada semestre (trayectoria, academias, infraestructura), para no reconstruirla al acercarse el vencimiento en 2029.",
+     "Presentar a las academias el avance de las recomendaciones y lo que falta."
     ],
     "zip": [
-     "Comparativo de criterios y faltantes",
+     "Carpeta de evidencia por eje y categoría",
      "Lista de asistencia de la presentación a academias"
     ]
    },
@@ -3803,7 +3803,7 @@
    }
   },
   "coordina": [],
-  "resultado": "Ingeniería en Sistemas Energéticos Sustentables con el reconocimiento CIEES vigente, dos informes de avance de recomendaciones y la ruta hacia la acreditación."
+  "resultado": "Ingeniería en Sistemas Energéticos Sustentables con su reconocimiento CIEES vigente, dos informes de seguimiento de recomendaciones y la evidencia ordenada para la evaluación de 2029."
  },
  "011b3dc4e4c6dd79c04dfca1403113047346631f": {
   "meta": "PD02-05",
@@ -4608,7 +4608,7 @@
    "1": {
     "enfoque": "Requisitos de evaluabilidad",
     "acciones": [
-     "Revisar los requisitos de CIEES y de CACEI para evaluar un programa de reciente creación (primera cohorte de egreso) y elegir con la coordinación el organismo de la primera evaluación.",
+     "Revisar los requisitos generales para evaluar un programa de reciente creación (primera cohorte de egreso); el organismo de la primera evaluación lo definirá la Facultad.",
      "Hacer la lista de la evidencia que ya existe (plan de estudios, planta docente, infraestructura) y la que falta.",
      "Entregar a la coordinación la lista de requisitos y faltantes (19 de marzo)."
     ],

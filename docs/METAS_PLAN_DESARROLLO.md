@@ -113,5 +113,6 @@ comisiones no hagan lo mismo. Cada ficha ocupa hasta dos páginas y el QR va al 
   es el Responsable no se le prellena nada).
 - Todos los integrantes de una comisión aprobada suben evidencias. Al subir, la descripción de lo que contienen los archivos es
   obligatoria (`nota_envio`, mínimo 10 caracteres) y se muestra en la entrega a la comisión y a quien revisa.
-- Planes de acción de las 193 fichas de 2027 en `app/Modules/Metas/datos/planes_2027.json` (solo para el PDF). Las fichas de
-  acreditación de IME (CACEI) e ICO (CONAIC) dicen «antes del vencimiento de la acreditación (2027)» hasta que se confirme el mes.
+- Planes de acción de las 193 fichas de 2027 en `app/Modules/Metas/datos/planes_2027.json` (solo para el PDF). Fichas de
+  acreditación: ICI CACEI (prórroga a junio de 2027); IME CACEI y ICO CONAIC vencen en diciembre de 2027 (visita y dictamen antes);
+  IEL y ISES CIEES vigentes a 2029 (en 2027 solo seguimiento de recomendaciones); IA, carpeta de evaluabilidad sin organismo definido.
