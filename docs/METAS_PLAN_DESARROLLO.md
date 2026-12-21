@@ -1,0 +1,56 @@
+# Metas del Plan de Desarrollo (módulo `Metas`, migración 121)
+
+Seguimiento de las 112 metas del Plan de Desarrollo 2026-2030 (Apertura Programática), con su programación trimestral de
+2027-T1 a 2030-T3. Fuente: `docs/plan_desarrollo/desglose_metas.json` (y su resumen `desglose_metas.md`); reglas de holgura,
+reparto entre coordinaciones y supuestos están en ese resumen.
+
+## Dónde está
+
+- **Gestión de mi área → Metas del Plan de Desarrollo** (`/metas`): lo que le toca al puesto de la sesión, con filtro por
+  semestre (por omisión, el semestre en curso o 2027A si aún no empieza), año o toda la administración, y por área.
+- **Gestión de mi área → Funciones de mi área** (`/funciones`): funciones del manual y proyectos del Anexo 1 que atiende el
+  área (migración 120). Ya no es pestaña de «Mi perfil».
+- `/metas/entrega/{id}`: una entrega programada (meta, actividades, evidencia esperada, envío del .zip, revisión, historial).
+- `/metas/programacion/{id}`: cambiar puesto responsable, cantidades y fechas límite de una asignación, con bitácora.
+
+## Puestos, no personas
+
+Las metas se asignan a **puestos** (`Metas\Services\Puestos::PUESTOS`): las seis coordinaciones de docencia, Tutoría,
+Evaluación Profesional, Inglés, Propedéuticas, Subdirección Académica, Investigación, Estudios Avanzados, Difusión Cultural,
+Extensión y Vinculación, Educación Continua, TIC, Subdirección Administrativa, Planeación, Dirección y los dos titulares de
+coordinación general. Ocupa el puesto quien es hoy su titular (Organización / Ajustes → Puestos) o, en docencia, el
+coordinador vigente de la carrera; si cambia la persona, el sucesor hereda todo. La sola adscripción no basta.
+
+## Quién ve y quién revisa
+
+- Cada puesto ve lo suyo; quien supervisa (campo `superior`) ve y **revisa** lo de sus puestos: la Subdirección Académica a
+  docencia, Tutoría, Evaluación Profesional, Inglés y Propedéuticas; el titular de Investigación y Estudios Avanzados a esas
+  dos coordinaciones; el de Difusión Cultural, Extensión y Vinculación a sus tres; la Subdirección Administrativa a TIC; la
+  Dirección a las subdirecciones y coordinaciones generales (y puede revisar cualquiera).
+- **Tablero de la Subdirección Académica:** avance de las seis coordinaciones de docencia solo en metas cuya área del plan es
+  la Subdirección Académica.
+- **Planeación, Dirección y Subdirección Administrativa** (y administración) ven todas las metas de todas las áreas.
+- **Configuran la programación:** Planeación, Subdirección Académica, Dirección y Subdirección Administrativa.
+
+## Entregas y evidencias
+
+Regla: cada entrega se ejecuta y registra en los dos primeros meses del trimestre (fecha límite = último día del 2.º mes).
+Se sube un solo `.zip` de hasta 50 MB (se valida la firma ZIP) a `storage/metas/<id>/`, fuera de `public/`; se descarga solo
+con la misma autorización. Estados: pendiente → enviada → aceptada, o con observaciones (se reenvía). Enviar avisa al
+superior; revisar avisa al puesto. Todo queda en `pdm_bitacora` y en auditoría.
+
+## Avisos
+
+`Metas\Services\Avisos` (notificación de Traza con push, y correo), sin cron: se revisa una vez al día con las visitas
+(manifiesto `pendientes`, a partir de las 7:00) y se envía después de responder. Al iniciar cada trimestre, lo programado;
+desde la fecha límite, si sigue pendiente o con observaciones, un aviso por semana; con dos semanas o más de atraso, copia al
+superior. `pdm_avisos` evita repetirlos. Nada se envía antes de 2027.
+
+## Metas por confirmar
+
+Las metas con `revisar = 1` (PD03-05, PD12-01, PD18-02, PD20-05) se señalan en pantalla con su nota.
+
+## Recargar el desglose
+
+`tools/cargar_metas_plan.php` (ver su encabezado) reemplaza metas, asignaciones y programación; se niega si ya hay
+entregas enviadas o revisadas. Los cambios posteriores se hacen en `/metas/programacion/{id}`.

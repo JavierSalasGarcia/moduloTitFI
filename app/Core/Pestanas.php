@@ -23,12 +23,11 @@ final class Pestanas
      * El orden de las pestañas es el que se ve; la primera visible es la página a la que lleva el menú.
      */
     public const CENTROS = [
-        'perfil' => ['titulo' => 'Mi perfil', 'descripcion' => 'Tus datos, tu información académica, tus avisos y el teléfono, la seguridad de tu cuenta y las funciones de tu área.', 'pestanas' => [
+        'perfil' => ['titulo' => 'Mi perfil', 'descripcion' => 'Tus datos, tu información académica, tus avisos y el teléfono, y la seguridad de tu cuenta.', 'pestanas' => [
             ['perfil#p-datos', 'Mis datos', '', ['perfil']],
             ['perfil#p-academico', 'Académico', '', ['perfil#programas', 'perfil#reconocimientos', 'perfil#academico']],
             ['perfil#p-avisos', 'Avisos y teléfono', '', ['perfil']],
             ['seguridad', 'Seguridad de mi cuenta'],
-            ['funciones', 'Funciones de mi área'],
         ]],
         'avisos' => ['titulo' => 'Avisos y eventos', 'descripcion' => 'Avisos oficiales, convocatorias, exámenes y eventos de la Facultad; tu expediente de formación integral.', 'pestanas' => [
             ['eventos', 'Avisos y eventos'],

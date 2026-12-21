@@ -27,7 +27,7 @@ final class FuncionesController extends Controller
 
         $todo = ($_GET['plan'] ?? '') === 'todo';
         $this->vista('index', [
-            'titulo'    => 'Mis Funciones',
+            'titulo'    => 'Funciones de mi área',
             'depto'     => $depto,
             'funciones' => $funciones,
             'q'         => $q,

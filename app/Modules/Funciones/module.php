@@ -10,7 +10,7 @@ return [
     ],
     'roles' => ['admin', 'titular', 'operativo', 'profesor'],
     'menu'  => [
-        ['seccion' => 'MI ESPACIO', 'titulo' => 'Mis Funciones', 'ruta' => 'funciones',
+        ['seccion' => 'RECURSOS', 'titulo' => 'Funciones de mi área', 'ruta' => 'funciones',
          'roles' => ['admin', 'titular', 'operativo', 'profesor'], 'orden' => 2],
     ],
     'rutas' => [

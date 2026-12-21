@@ -1,0 +1,343 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Modules\Metas\Services;
+
+use App\Core\App;
+use App\Core\Auth;
+use App\Core\Database;
+
+/**
+ * Metas del Plan de Desarrollo y su programación trimestral (docs/METAS_PLAN_DESARROLLO.md). Cada entrega programada se
+ * ejecuta y registra en los dos primeros meses del trimestre (fecha límite = último día del 2.º mes), con un .zip de
+ * evidencias que revisa el superior del puesto: pendiente → enviada → aceptada o con observaciones (que se vuelve a enviar).
+ */
+final class Metas
+{
+    public const ESTADOS = ['pendiente' => 'Pendiente', 'enviada' => 'Enviada, por revisar', 'aceptada' => 'Aceptada', 'observaciones' => 'Con observaciones'];
+    public const MAX_ZIP = 50 * 1024 * 1024;
+    public const INICIO = 2027;
+    public const FIN = 2030;
+
+    /** Trimestre (1-4) de una fecha. */
+    public static function trimestre(?string $fecha = null): int
+    {
+        return intdiv((int) date('n', $fecha ? strtotime($fecha) : time()) - 1, 3) + 1;
+    }
+
+    /** Semestre en curso con la convención del desglose: A = T1-T2, B = T3-T4 (p. ej. «2027A»). */
+    public static function semestreActual(): string
+    {
+        return date('Y') . (self::trimestre() <= 2 ? 'A' : 'B');
+    }
+
+    /** Semestres de la administración, para el filtro. @return string[] */
+    public static function semestres(): array
+    {
+        $r = [];
+        for ($a = self::INICIO; $a <= self::FIN; $a++) {
+            $r[] = $a . 'A';
+            $r[] = $a . 'B';
+        }
+        return $r;
+    }
+
+    /**
+     * Normaliza el filtro de periodo: ['tipo' => semestre|anio|todo, 'valor' => '2027A'|'2027'|''].
+     * Sin filtro: el semestre en curso, o el primero de la administración si aún no empieza.
+     */
+    public static function periodo(array $get): array
+    {
+        $tipo = (string) ($get['periodo'] ?? 'semestre');
+        if ($tipo === 'todo') {
+            return ['tipo' => 'todo', 'valor' => ''];
+        }
+        if ($tipo === 'anio') {
+            $a = (int) ($get['anio'] ?? date('Y'));
+            return ['tipo' => 'anio', 'valor' => (string) min(self::FIN, max(self::INICIO, $a))];
+        }
+        $s = (string) ($get['semestre'] ?? '');
+        if (!in_array($s, self::semestres(), true)) {
+            $s = self::semestreActual();
+            if (strcmp($s, self::INICIO . 'A') < 0) {
+                $s = self::INICIO . 'A';
+            }
+            if (strcmp($s, self::FIN . 'B') > 0) {
+                $s = self::FIN . 'B';
+            }
+        }
+        return ['tipo' => 'semestre', 'valor' => $s];
+    }
+
+    private static function condicionPeriodo(array $periodo, array &$params): string
+    {
+        if ($periodo['tipo'] === 'anio') {
+            $params[] = (int) $periodo['valor'];
+            return ' AND p.anio = ?';
+        }
+        if ($periodo['tipo'] === 'semestre') {
+            $a = (int) substr($periodo['valor'], 0, 4);
+            $params[] = $a;
+            return substr($periodo['valor'], 4) === 'A' ? ' AND p.anio = ? AND p.trimestre IN (1, 2)' : ' AND p.anio = ? AND p.trimestre IN (3, 4)';
+        }
+        return '';
+    }
+
+    /**
+     * Entregas programadas de esos puestos en el periodo, con su meta. `$soloArea` limita a las metas de un área del plan.
+     * @param string[] $puestos
+     */
+    public static function entregas(array $puestos, array $periodo, ?string $soloArea = null): array
+    {
+        if (!$puestos) {
+            return [];
+        }
+        $params = $puestos;
+        $sql = 'SELECT p.*, a.puesto, a.rol, a.meta_id, a.actividades, a.meta_asignada, m.texto, m.objetivo, m.proyecto, m.revisar, m.nota,
+                       m.area_plan, m.tipo AS tipo_meta, m.numero
+                  FROM pdm_programacion p
+                  JOIN pdm_asignaciones a ON a.id = p.asignacion_id
+                  JOIN pdm_metas m ON m.id = a.meta_id
+                 WHERE a.puesto IN (' . implode(',', array_fill(0, count($puestos), '?')) . ')';
+        $sql .= self::condicionPeriodo($periodo, $params);
+        if ($soloArea !== null) {
+            $sql .= ' AND m.area_plan = ?';
+            $params[] = $soloArea;
+        }
+        try {
+            return Database::todas($sql . ' ORDER BY p.anio, p.trimestre, a.meta_id, a.puesto', $params);
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    /**
+     * Resumen por puesto: total de entregas del periodo, vencidas (fecha límite pasada), aceptadas, por revisar y con
+     * observaciones. Avance = aceptadas / vencidas (lo que ya debía estar).
+     * @param string[] $puestos
+     */
+    public static function tablero(array $puestos, array $periodo, ?string $soloArea = null): array
+    {
+        $hoy = date('Y-m-d');
+        $r = [];
+        foreach ($puestos as $p) {
+            $r[$p] = ['puesto' => $p, 'total' => 0, 'vencidas' => 0, 'aceptada' => 0, 'enviada' => 0, 'observaciones' => 0, 'pendiente' => 0, 'atrasadas' => 0];
+        }
+        foreach (self::entregas($puestos, $periodo, $soloArea) as $e) {
+            $f = &$r[$e['puesto']];
+            $f['total']++;
+            $f[$e['estado']]++;
+            if ($e['fecha_limite'] < $hoy) {
+                $f['vencidas']++;
+                if (in_array($e['estado'], ['pendiente', 'observaciones'], true)) {
+                    $f['atrasadas']++;
+                }
+            }
+            unset($f);
+        }
+        return array_values(array_filter($r, static fn(array $f): bool => $f['total'] > 0));
+    }
+
+    public static function entrega(int $id): ?array
+    {
+        try {
+            return Database::una(
+                'SELECT p.*, a.puesto, a.rol, a.meta_id, a.actividades, a.meta_asignada, a.cantidad_total, m.texto, m.objetivo, m.eje, m.proyecto,
+                        m.revisar, m.nota, m.area_plan, m.tipo AS tipo_meta, m.valores, m.holgura, m.medicion, m.numero
+                   FROM pdm_programacion p JOIN pdm_asignaciones a ON a.id = p.asignacion_id JOIN pdm_metas m ON m.id = a.meta_id
+                  WHERE p.id = ?',
+                [$id]
+            );
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /** Las demás asignaciones de la meta (para ver quién más participa). */
+    public static function participantes(string $metaId): array
+    {
+        return Database::todas('SELECT id, puesto, rol FROM pdm_asignaciones WHERE meta_id = ? ORDER BY rol DESC, puesto', [$metaId]);
+    }
+
+    public static function asignacion(int $id): ?array
+    {
+        return Database::una(
+            'SELECT a.*, m.texto, m.objetivo, m.revisar, m.nota, m.area_plan, m.tipo AS tipo_meta, m.valores FROM pdm_asignaciones a
+               JOIN pdm_metas m ON m.id = a.meta_id WHERE a.id = ?',
+            [$id]
+        );
+    }
+
+    public static function programacionDe(int $asignacionId): array
+    {
+        return Database::todas('SELECT * FROM pdm_programacion WHERE asignacion_id = ? ORDER BY anio, trimestre', [$asignacionId]);
+    }
+
+    public static function bitacora(?int $asignacionId, ?int $programacionId = null): array
+    {
+        $ids = $asignacionId !== null
+            ? array_map('intval', array_column(Database::todas('SELECT id FROM pdm_programacion WHERE asignacion_id = ?', [$asignacionId]), 'id'))
+            : [(int) $programacionId];
+        $sql = 'SELECT b.*, u.nombre FROM pdm_bitacora b LEFT JOIN usuarios u ON u.id = b.usuario_id WHERE ';
+        $params = [];
+        $cond = [];
+        if ($asignacionId !== null) {
+            $cond[] = 'b.asignacion_id = ?';
+            $params[] = $asignacionId;
+        }
+        if ($ids) {
+            $cond[] = 'b.programacion_id IN (' . implode(',', $ids) . ')';
+        }
+        return Database::todas($sql . implode(' OR ', $cond) . ' ORDER BY b.id DESC LIMIT 200', $params);
+    }
+
+    public static function registrar(?int $asignacionId, ?int $programacionId, string $accion, string $detalle): void
+    {
+        Database::ejecutar('INSERT INTO pdm_bitacora (asignacion_id, programacion_id, usuario_id, accion, detalle) VALUES (?, ?, ?, ?, ?)',
+            [$asignacionId, $programacionId, Auth::id() ?: null, $accion, mb_substr($detalle, 0, 1000)]);
+    }
+
+    private static function carpeta(): string
+    {
+        return rtrim((string) App::config('archivos.storage'), '/\\') . DIRECTORY_SEPARATOR . 'metas';
+    }
+
+    /** Ruta absoluta del .zip guardado, solo si sigue dentro de storage/metas. */
+    public static function rutaEvidencia(array $e): ?string
+    {
+        if (empty($e['evidencia_archivo'])) {
+            return null;
+        }
+        $base = realpath(self::carpeta());
+        $ruta = $base === false ? false : realpath($base . DIRECTORY_SEPARATOR . $e['evidencia_archivo']);
+        return $ruta !== false && is_file($ruta) && str_starts_with($ruta, $base . DIRECTORY_SEPARATOR) ? $ruta : null;
+    }
+
+    /**
+     * Envía (o reenvía) la evidencia de una entrega. @param array $archivo entrada de $_FILES
+     * @throws \InvalidArgumentException
+     */
+    public static function enviar(array $e, array $archivo, ?string $logrado, string $nota): void
+    {
+        if (!in_array($e['estado'], ['pendiente', 'observaciones', 'enviada'], true)) {
+            throw new \InvalidArgumentException('Esta entrega ya fue aceptada.');
+        }
+        if (($archivo['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            throw new \InvalidArgumentException(($archivo['error'] ?? 0) === UPLOAD_ERR_INI_SIZE || ($archivo['error'] ?? 0) === UPLOAD_ERR_FORM_SIZE
+                ? 'El archivo pasa de 50 MB.' : 'Adjunta las evidencias en un solo archivo .zip.');
+        }
+        $tam = (int) $archivo['size'];
+        if ($tam <= 0 || $tam > self::MAX_ZIP) {
+            throw new \InvalidArgumentException('El archivo .zip debe pesar hasta 50 MB.');
+        }
+        $nombre = basename((string) $archivo['name']);
+        $fh = fopen((string) $archivo['tmp_name'], 'rb');
+        $firma = $fh ? fread($fh, 4) : '';
+        if ($fh) {
+            fclose($fh);
+        }
+        if (strtolower(pathinfo($nombre, PATHINFO_EXTENSION)) !== 'zip' || !in_array($firma, ["PK\x03\x04", "PK\x05\x06"], true)) {
+            throw new \InvalidArgumentException('Las evidencias van en un archivo .zip (comprime la carpeta antes de subirla).');
+        }
+        $valor = null;
+        if ($logrado !== null && trim($logrado) !== '') {
+            if (!is_numeric(str_replace(',', '.', trim($logrado)))) {
+                throw new \InvalidArgumentException('Lo logrado debe ser un número.');
+            }
+            $valor = round((float) str_replace(',', '.', trim($logrado)), 2);
+        }
+        $dir = self::carpeta() . DIRECTORY_SEPARATOR . (int) $e['id'];
+        if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) {
+            throw new \RuntimeException('No se pudo preparar la carpeta de evidencias.');
+        }
+        $relativo = (int) $e['id'] . '/' . bin2hex(random_bytes(12)) . '.zip';
+        if (!move_uploaded_file((string) $archivo['tmp_name'], self::carpeta() . DIRECTORY_SEPARATOR . $relativo)) {
+            throw new \RuntimeException('No se pudo guardar el archivo.');
+        }
+        $anterior = self::rutaEvidencia($e);
+        Database::ejecutar(
+            "UPDATE pdm_programacion SET estado = 'enviada', logrado = ?, nota_envio = ?, evidencia_archivo = ?, evidencia_nombre = ?, evidencia_tamano = ?,
+                    enviada_por = ?, enviada_en = NOW() WHERE id = ?",
+            [$valor, mb_substr(trim($nota), 0, 1000), $relativo, mb_substr($nombre, 0, 255), $tam, Auth::id(), (int) $e['id']]
+        );
+        if ($anterior !== null) {
+            @unlink($anterior);
+        }
+        self::registrar(null, (int) $e['id'], 'envio', 'Evidencia ' . $nombre . ' (' . round($tam / 1048576, 1) . ' MB)' . ($valor !== null ? '; logrado ' . $valor : ''));
+    }
+
+    /** Acepta o regresa con observaciones. @throws \InvalidArgumentException */
+    public static function revisar(array $e, bool $acepta, string $observaciones): void
+    {
+        if ($e['estado'] !== 'enviada') {
+            throw new \InvalidArgumentException('Solo se revisa una entrega enviada.');
+        }
+        $observaciones = trim($observaciones);
+        if (!$acepta && $observaciones === '') {
+            throw new \InvalidArgumentException('Escribe las observaciones para que sepan qué corregir.');
+        }
+        Database::ejecutar('UPDATE pdm_programacion SET estado = ?, revisada_por = ?, revisada_en = NOW(), observaciones = ? WHERE id = ?',
+            [$acepta ? 'aceptada' : 'observaciones', Auth::id(), mb_substr($observaciones, 0, 2000), (int) $e['id']]);
+        self::registrar(null, (int) $e['id'], $acepta ? 'aceptada' : 'observaciones', $observaciones);
+    }
+
+    /**
+     * Cambia la programación de una asignación: puesto responsable y, por trimestre, cantidad y fecha límite. Cada cambio
+     * queda en la bitácora. @param array<int,array{cantidad:string,fecha_limite:string}> $filas por id de programación
+     * @throws \InvalidArgumentException
+     */
+    public static function reprogramar(array $asig, string $puesto, array $filas): int
+    {
+        if (!isset(Puestos::PUESTOS[$puesto])) {
+            throw new \InvalidArgumentException('Elige un puesto de la lista.');
+        }
+        $cambios = 0;
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            if ($puesto !== $asig['puesto']) {
+                Database::ejecutar('UPDATE pdm_asignaciones SET puesto = ? WHERE id = ?', [$puesto, (int) $asig['id']]);
+                self::registrar((int) $asig['id'], null, 'responsable', Puestos::nombre($asig['puesto']) . ' → ' . Puestos::nombre($puesto));
+                $cambios++;
+            }
+            foreach (self::programacionDe((int) $asig['id']) as $p) {
+                $f = $filas[(int) $p['id']] ?? null;
+                if (!$f) {
+                    continue;
+                }
+                $cant = trim((string) ($f['cantidad'] ?? ''));
+                $cant = $cant === '' ? null : str_replace(',', '.', $cant);
+                if ($cant !== null && !is_numeric($cant)) {
+                    throw new \InvalidArgumentException('Las cantidades deben ser números.');
+                }
+                $fecha = (string) ($f['fecha_limite'] ?? '');
+                if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $fecha) || !strtotime($fecha)) {
+                    throw new \InvalidArgumentException('Revisa las fechas límite.');
+                }
+                $antes = [$p['cantidad'] === null ? null : (float) $p['cantidad'], $p['fecha_limite']];
+                $despues = [$cant === null ? null : round((float) $cant, 2), $fecha];
+                if ($antes !== $despues) {
+                    Database::ejecutar('UPDATE pdm_programacion SET cantidad = ?, fecha_limite = ? WHERE id = ?', [$despues[0], $fecha, (int) $p['id']]);
+                    self::registrar((int) $asig['id'], (int) $p['id'], 'programacion',
+                        $p['anio'] . '-T' . $p['trimestre'] . ': cantidad ' . ($antes[0] ?? '—') . ' → ' . ($despues[0] ?? '—') . ', fecha límite ' . $antes[1] . ' → ' . $fecha);
+                    $cambios++;
+                }
+            }
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+        return $cambios;
+    }
+
+    /** Cantidad con su unidad, legible. */
+    public static function cantidad(array $p): string
+    {
+        if ($p['cantidad'] === null) {
+            return '—';
+        }
+        $n = rtrim(rtrim(number_format((float) $p['cantidad'], 2, '.', ','), '0'), '.');
+        return str_starts_with((string) $p['unidad'], '%') ? $n . ' %' : $n . ' ' . $p['unidad'];
+    }
+}

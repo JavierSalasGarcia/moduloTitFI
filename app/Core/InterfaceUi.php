@@ -9,7 +9,7 @@ final class InterfaceUi
         'solicitudes'=>'Gestión entre áreas','firmas'=>'Firmas de documentos','reuniones'=>'Reuniones',
         'calendario'=>'Calendario','eventos'=>'Avisos y eventos','comunicados'=>'Avisos oficiales','fila'=>'Fila',
         'foro'=>'Foro','comisiones'=>'Comisiones de trabajo','encuestas'=>'Encuestas','grupos-destinatarios'=>'Grupos de destinatarios',
-        'busqueda'=>'Buscar en Traza FI','directorio'=>'Directorio','funciones'=>'Mis funciones',
+        'busqueda'=>'Buscar en Traza FI','directorio'=>'Directorio','funciones'=>'Funciones de mi área','metas'=>'Metas del Plan de Desarrollo',
         'teams'=>'Carpetas de Teams','enlaces'=>'Mis enlaces','recursos'=>'Recursos','ajustes'=>'Ajustes','seguridad'=>'Acceso seguro',
         'alumnos'=>'Alumnos','usuarios'=>'Usuarios y coordinadores','accesos'=>'Cuentas y acceso','auditoria'=>'Registro de acciones','cuenta'=>'Mi cuenta','verificar'=>'Verificar correo','plan'=>'Plan de Desarrollo FI','posgrado'=>'Obtención de grado','titulacion'=>'Titulación','constancias'=>'Constancias firmadas','consejos'=>'Consejos','herramientas'=>'Herramientas'];
 
@@ -75,6 +75,8 @@ final class InterfaceUi
         'enlaces' => ['', '', 'Tu lista personal de enlaces y documentos compartidos, con buscador.'],
         // Gestión de mi área
         'asuntos' => ['', '', 'Avances, archivos y cierre de los casos de la Subdirección.', 'Seguimiento de casos'],
+        'funciones' => ['', '', 'Funciones oficiales de tu área según el Manual de Organización y los proyectos del Plan de Desarrollo que atiende.', 'Funciones de mi área'],
+        'metas' => ['', '', 'Lo que tu área debe ejecutar y registrar cada trimestre del Plan de Desarrollo, con sus evidencias y su revisión.', 'Metas del Plan de Desarrollo'],
         'profesores/rrhh' => ['', '', 'Para Recursos Humanos: adscripción y cuenta de cada profesor.', 'Profesores: adscripciones y cuentas'],
         'concesiones' => ['', '', 'Accesos especiales por persona, con vigencia.'],
         'formularios' => ['', '', 'Formularios con enlace privado para recabar datos de personas identificadas y descargarlos en Excel.'],
@@ -161,13 +163,13 @@ final class InterfaceUi
         if ($ruta === 'reinscripciones/configuracion') return 'Gestión de mi área';
         return match ($root) {
             '', 'notificaciones', 'seguridad', 'perfil' => 'Inicio',
-            'tickets', 'solicitudes', 'firmas', 'funciones', 'grupos-destinatarios', 'verificar-pdf', 'fila', 'constancias', 'oficios', 'reinscripciones' => 'Trámites y seguimiento',
+            'tickets', 'solicitudes', 'firmas', 'grupos-destinatarios', 'verificar-pdf', 'fila', 'constancias', 'oficios', 'reinscripciones' => 'Trámites y seguimiento',
             'calendario', 'reuniones', 'eventos', 'espacios' => 'Avisos y agenda',
             'titulacion' => 'Titulación de licenciatura',
             'posgrado' => 'Obtención de grado',
             'consejos' => 'Consejos',
             'foro', 'encuestas', 'comisiones', 'concursos', 'directorio' => 'Comunidad',
-            'asuntos', 'profesores', 'formularios', 'concesiones', 'padron' => 'Gestión de mi área',
+            'asuntos', 'profesores', 'formularios', 'concesiones', 'padron', 'funciones', 'metas' => 'Gestión de mi área',
             'ajustes' => 'Administración',
             'herramientas' => 'Herramientas',
             'recursos' => empty($item['dinamico']) ? 'Administración' : 'Documentos',
