@@ -16,7 +16,7 @@
         <tr data-texto="<?= e(mb_strtolower($f['nombre'] . ' ' . $f['email'] . ' ' . $f['numero'])) ?>">
           <td><?= e($f['nombre']) ?><br><small class="texto-suave"><?= e($f['email']) ?></small></td>
           <td class="monoespacio" style="white-space:nowrap"><?= e($f['numero']) ?></td>
-          <td><?= e($f['tipo']) ?></td>
+          <td style="white-space:nowrap"><?= e($f['tipo']) ?></td>
           <td style="white-space:nowrap"><?= e(date('d/m/Y', strtotime($f['acepta_en']))) ?></td>
         </tr>
       <?php endforeach; ?>
