@@ -243,6 +243,8 @@ def preparar(*args):
     """Ajusta la base local para el video (tools/tutoriales/preparar.php). Devuelve su JSON."""
     # Las acciones de Reuniones viven en su propio archivo (preparar_reuniones.php), con las mismas protecciones.
     script = 'preparar_reuniones.php' if args and args[0] in ('rol', 'reuniones_limpiar') else 'preparar.php'
+    if args and str(args[0]).startswith('reins_'):
+        script = 'preparar_reinscripcion.php'
     r = subprocess.run([PHP, os.path.join(AQUI, script), *map(str, args)], capture_output=True, text=True, encoding='utf-8', cwd=RAIZ)
     if r.returncode != 0:
         raise RuntimeError(script + ' ' + ' '.join(map(str, args)) + ': ' + (r.stdout + r.stderr).strip())

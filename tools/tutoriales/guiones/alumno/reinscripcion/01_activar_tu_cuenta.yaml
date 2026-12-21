@@ -1,0 +1,79 @@
+modulo_titulo: Reinscripción
+titulo: Activar tu cuenta de Traza FI
+pregunta: ¿Cómo activar tu cuenta de Traza FI?
+subtitulo: Crea tu cuenta, verifica tu correo, registra tu número de cuenta y recibe los avisos en tu teléfono.
+descripcion: >-
+  Para alumnos: crear la cuenta con el correo institucional y el número de cuenta, verificar el correo con el código,
+  completar el perfil, ver la fecha de reinscripción e instalar Traza FI en el teléfono para recibir los avisos.
+cursos: [Alumnos]
+datos:
+  correo: regina.ejemplo@uaemex.mx
+  cuenta: "9912345"
+  clave: Tutorial-2026!
+  codigo: "482915"
+antes:
+  - preparar: [limpiar, "{correo}"]
+  - preparar: [reins_alumno, "{correo}", "{cuenta}", Regina, Ejemplo, Montiel, ICO-F19]
+  - ir: login
+pasos:
+  - decir: Entra a fingenieria.mx y presiona «Crear mi cuenta».
+    hacer:
+      - actor: [Regina Ejemplo, Alumna]
+      - clic: "a:has-text('Crear mi cuenta') >> visible=true"
+      - cargar: ""
+  - decir: >-
+      Escribe tu nombre completo como aparece en tu credencial y tu número de cuenta de la UAEMéx. Con él, Traza FI busca
+      en el padrón de Control Escolar tu carrera y tu plan.
+    hacer:
+      - escribir: ["input[name=nombre]", "Regina Ejemplo Montiel"]
+      - escribir: ["#cuenta", "{cuenta}"]
+  - decir: >-
+      Elige tu género, escribe tu correo institucional de la UAEMéx y una contraseña de al menos diez caracteres.
+      Confírmala y presiona «Crear cuenta».
+    hacer:
+      - elegir: ["select[name=genero]", "Femenino"]
+      - escribir: ["input[name=email]", "{correo}"]
+      - escribir: ["input[name=clave]", "{clave}"]
+      - escribir: ["input[name=confirmacion]", "{clave}"]
+      - clic: "form button[type=submit]:has-text('Crear cuenta')"
+      - cargar: ""
+  - decir: >-
+      Te llega un código a tu correo. Escríbelo y presiona «Verificar mi correo». Si no llega, revisa tu correo no deseado
+      o presiona «Reenviar correo de verificación». Sin este paso no verás tu fecha de reinscripción ni tus documentos.
+    hacer:
+      - preparar: [codigo_registro, "{correo}", "{codigo}"]
+      - escribir: ["input[name=codigo]", "{codigo}"]
+      - resaltar: "button:has-text('Reenviar correo de verificación')"
+      - clic: "button:has-text('Verificar mi correo')"
+      - cargar: ""
+  - decir: >-
+      Revisa tu carrera, que ya viene del padrón, elige el semestre más avanzado que cursas y presiona «Guardar y
+      continuar». Estos datos se guardan una sola vez; el semestre sí lo puedes cambiar después.
+    hacer:
+      - elegir: ["select[name=semestre]", "6.°"]
+      - clic: "button:has-text('Guardar y continuar')"
+      - cargar: ""
+  - decir: >-
+      Arriba aparece «Fecha de reinscripción 2027A» con tu número de cuenta y tu nombre. Mientras diga «Pendiente», ahí
+      mismo aparecerán la fecha y la hora en cuanto se publiquen.
+    hacer:
+      - resaltar: ".reins-banner"
+  - decir: >-
+      Si al crear tu cuenta no escribiste tu número de cuenta, el aviso rojo «Urgente: valida tu número de cuenta» te lleva
+      a «Mi número de cuenta», en tu perfil. Escríbelo y presiona «Guardar».
+    hacer:
+      - menu: [Mi perfil]
+      - resaltar: "#numero-cuenta"
+  - decir: >-
+      Para recibir los avisos en tu teléfono, en tu perfil abre «Avisos y teléfono» y presiona «Cómo instalarla y activar
+      notificaciones». En Android presiona «Instalar Traza FI». En iPhone, desde Safari, presiona «Compartir» y
+      luego «Agregar a pantalla de inicio».
+    hacer:
+      - clic: "a[href$='#p-avisos'] >> visible=true"
+      - resaltar: "#app"
+      - clic: "#app a:has-text('Cómo instalarla')"
+      - cargar: ""
+      - resaltar: "#instalar"
+  - decir: Abre Traza FI desde su ícono y presiona «Activar notificaciones en este dispositivo».
+    hacer:
+      - resaltar: "#activar-push"

@@ -1,0 +1,57 @@
+modulo_titulo: Reinscripción
+titulo: Consultar tu fecha de reinscripción y tu plan de estudios
+pregunta: ¿Cómo consultar tu fecha de reinscripción y tu plan de estudios?
+subtitulo: Tu fecha y hora, tu plan y cómo pedir que se corrijan tus datos.
+descripcion: >-
+  Para alumnos: dónde aparece la fecha y hora de reinscripción, cómo consultar el plan de estudios y los documentos de
+  cada unidad de aprendizaje, y cómo pedir a la Subdirección Académica que corrija el número de cuenta, el nombre o la
+  carrera.
+cursos: [Alumnos]
+datos:
+  correo: regina.ejemplo@uaemex.mx
+  cuenta: "9912345"
+  clave: Tutorial-2026!
+antes:
+  - preparar: [cuenta, "{correo}", Regina Ejemplo Montiel, femenino, "{clave}", ICO, 6]
+  - preparar: [reins_alumno, "{correo}", "{cuenta}", Regina, Ejemplo, Montiel, ICO-F19]
+  - preparar: [reins_cita, "{correo}", "{cuenta}", "+17", "09:30"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Al entrar a Traza FI, el aviso de arriba muestra tu número de cuenta, tu nombre, tu plan y tu fecha y hora de
+      reinscripción. Cuando se publiquen o cambien, también te llega un aviso por correo y al teléfono.
+    hacer:
+      - actor: [Regina Ejemplo, Alumna]
+      - resaltar: ".reins-banner"
+  - decir: >-
+      Para ver tu plan, abre el menú y entra a «Planes de estudio». Solo aparece el plan en el que estás inscrita, según
+      Control Escolar.
+    hacer:
+      - menu: [Documentos, Planes de estudio]
+      - resaltar: "main h1"
+  - decir: >-
+      Abre un semestre: junto a cada unidad de aprendizaje están su programa y sus guías. Con el buscador encuentras
+      cualquier asignatura por nombre, y «Abrir todos» despliega todos los semestres.
+    hacer:
+      - clic: "details.pln-periodo >> nth=0 >> summary"
+      - resaltar: "details.pln-periodo >> nth=0 >> .pln-fila >> nth=0"
+      - resaltar: "#pln-contenido >> xpath=preceding::input[1]"
+  - decir: Si tu número de cuenta, tu nombre o tu carrera están mal, presiona «¿Tus datos no son correctos?» en el aviso.
+    hacer:
+      - clic: ".reins-banner a:has-text('¿Tus datos no son correctos?')"
+      - cargar: ""
+  - decir: >-
+      En «¿Qué está mal?» marca lo que no corresponde: número de cuenta, nombre, carrera o plan, u otro problema.
+    hacer:
+      - marcar: "input[name='datos[]'][value=nombre]"
+  - decir: Explica el problema, escribe el dato correcto y presiona «Enviar a la Subdirección Académica».
+    hacer:
+      - escribir: ["textarea[name=mensaje]", "Mi nombre en el padrón está como Regina Ejemplo Montiel; es Regina Ejemplo Montiel de la Cruz."]
+      - clic: "button:has-text('Enviar a la Subdirección Académica')"
+      - cargar: ""
+  - decir: >-
+      La Subdirección Académica revisa tu caso y lo corrige. Te avisa por correo con el cambio y te pide confirmar que lo
+      recibiste. El aviso de arriba se actualiza con tus datos correctos.
+    hacer:
+      - resaltar: ".reins-banner"
