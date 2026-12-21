@@ -52,6 +52,9 @@ $capturados = array_filter($lista, static fn(array $f): bool => $f['celdas'] !==
   <?php endforeach; ?>
   </tbody>
 </table>
+<p class="texto-suave" style="margin-top:10px;line-height:1.6"><strong>Categorías:</strong>
+  <?= e(implode(' · ', array_map(static fn(string $c, string $n): string => $c . ' = ' . preg_replace('/^[IVX]+\. /', '', $n), array_keys(Horario::CATEGORIAS), Horario::CATEGORIAS))) ?><br>
+  <strong>Plazas:</strong> PTC = Profesor de Tiempo Completo · TA = Técnico Académico · MT = Medio tiempo · IxM = Investigadores por México</p>
 </div>
 <script>
 document.getElementById('ph-filtro').addEventListener('input', function () {

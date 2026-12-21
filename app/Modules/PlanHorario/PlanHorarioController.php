@@ -88,11 +88,12 @@ final class PlanHorarioController extends Controller
         $firmantes = Horario::firmantes();
         $filas = [['Plan horario ' . Horario::PERIODO . ' · Facultad de Ingeniería'],
             array_merge(['Profesor', 'Correo', 'Plaza', 'Estado', 'Edificio', 'No. cubículo', 'Firma como jefe del área académica'],
-                array_keys(Horario::CATEGORIAS), ['Total de horas', 'Última modificación'])];
+                array_map(static fn(string $c, string $n): string => $c . ' · ' . preg_replace('/^[IVX]+\. /', '', $n), array_keys(Horario::CATEGORIAS), Horario::CATEGORIAS),
+                ['Total de horas', 'Última modificación'])];
         foreach (Horario::lista() as $f) {
             $t = $f['totales'];
             $filas[] = array_merge(
-                [Horario::nombreConGrado($f), (string) $f['email'], \App\Core\Profesores::SIGLAS_PLAZA[(string) $f['plaza']] ?? '',
+                [Horario::nombreConGrado($f), (string) $f['email'], \App\Core\Profesores::CATEGORIAS[(string) $f['plaza']] ?? '',
                  $f['celdas'] === null ? 'Sin capturar' : 'Capturado', (string) $f['edificio'], (string) $f['cubiculo'],
                  $firmantes[(string) $f['firmante']]['cargo'] ?? ''],
                 array_map(static fn(float $h): string => Horario::horas($h), array_values($t['categorias'])),
