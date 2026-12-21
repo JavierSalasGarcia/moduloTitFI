@@ -76,7 +76,7 @@ final class Aviso
         }
     }
 
-    /** Aviso en la bandeja y por correo al personal de Apoyo a Grado, con el enlace al expediente. */
+    /** Aviso en la bandeja y por correo a la Auxiliar de Estudios Avanzados, con el enlace al expediente. */
     public static function apoyo(array $t, string $asunto, string $texto): void
     {
         try {
@@ -88,7 +88,7 @@ final class Aviso
                 self::personal((string) $email, (string) $nombre, $asunto, $texto, $enlace);
             }
         } catch (Throwable $e) {
-            error_log('Posgrado: no se avisó a Apoyo a Grado: ' . $e->getMessage());
+            error_log('Posgrado: no se avisó a la Auxiliar de Estudios Avanzados: ' . $e->getMessage());
         }
     }
 
@@ -120,7 +120,7 @@ final class Aviso
         }
     }
 
-    /** Correo al personal de Apoyo a Grado con el enlace al expediente (la notificación de la bandeja la deja quien llama). */
+    /** Correo a la Auxiliar de Estudios Avanzados con el enlace al expediente (la notificación de la bandeja la deja quien llama). */
     public static function personal(string $para, string $nombre, string $asunto, string $texto, string $enlace): void
     {
         try {

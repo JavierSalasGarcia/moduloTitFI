@@ -2,7 +2,7 @@
 include __DIR__ . '/_estilos.php';
 $enCurso = array_values(array_filter($filas, static fn(array $f): bool => $f['t']['estado'] === 'abierto'));
 $otros = array_values(array_filter($filas, static fn(array $f): bool => $f['t']['estado'] !== 'abierto'));
-$turnos = ['tuyo' => 'Le toca al egresado', 'personal' => 'Le toca a Apoyo a Grado', 'espera' => 'En espera de firmas', 'nadie' => ''];
+$turnos = ['tuyo' => 'Le toca al egresado', 'personal' => 'Le toca a la Auxiliar de Estudios Avanzados', 'espera' => 'En espera de firmas', 'nadie' => ''];
 $nombres = static fn(array $claves): array => array_map(static fn(string $c): string => (string) ($requisitos[$c]['nombre'] ?? $c), $claves);
 ?>
 <p class="texto-secundario">Egresados de posgrado cuya tesis diriges o codiriges (según el correo que capturaron para su director o codirector). Abre su expediente para ver lo que falta, capturar sus datos y subir sus PDF. Pedir el voto, firmar y proponer el sínodo le corresponden al egresado.</p>

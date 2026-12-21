@@ -6,7 +6,14 @@
   document.querySelectorAll('.esp dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
 
   const editable = linea.classList.contains('esp-editable');
+  // Día sin labores del Calendario Escolar: las horas libres no se eligen; tocarlas resalta el motivo.
+  const sinLabores = linea.dataset.sinLabores || '';
+  const avisoSinLabores = document.querySelector('.esp-sin-labores-aviso');
   linea.addEventListener('click', (e) => {
+    if (sinLabores && e.target.closest('.esp-libre') && avisoSinLabores) {
+      avisoSinLabores.classList.remove('destello'); void avisoSinLabores.offsetWidth; avisoSinLabores.classList.add('destello');
+      avisoSinLabores.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
     const bloque = e.target.closest('.esp-bloque');
     // En una ocupación propia el toque lo resuelve el arrastre; aquí solo el botón del tipo y las ajenas.
     if (bloque && (e.target.closest('.esp-tipo') || !editable || !bloque.classList.contains('mio'))) abrir(bloque.dataset.id);
@@ -16,7 +23,7 @@
   const total = Number(linea.dataset.total);
   const inicio = Number(linea.dataset.inicio); // minutos desde la medianoche
   const hora = (i) => { const m = inicio + i * 30; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
-  const libres = new Set([...linea.querySelectorAll('.esp-libre')].map((c) => Number(c.dataset.i)));
+  const libres = new Set(sinLabores ? [] : [...linea.querySelectorAll('.esp-libre')].map((c) => Number(c.dataset.i)));
   const forma = document.getElementById('esp-forma');
   const barra = document.getElementById('esp-liberar');
   let marca = null, gesto = null;

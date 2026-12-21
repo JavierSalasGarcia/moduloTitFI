@@ -609,6 +609,13 @@ final class Catalogo
         return $etapas;
     }
 
+    /** Nombre del resultado de la evaluación para mostrarlo (se guarda su clave: «unanimidad», «aplazado»…). */
+    public static function nombreResultado(string $clave): string
+    {
+        $nombres = self::etapaResultado(true)['personal']['campos'][0]['opciones'] + self::etapaResultado(false)['personal']['campos'][0]['opciones'];
+        return $nombres[$clave] ?? $clave;
+    }
+
     private static function etapaResultado(bool $conTrabajo): array
     {
         $opciones = $conTrabajo

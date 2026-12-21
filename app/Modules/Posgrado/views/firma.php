@@ -98,5 +98,5 @@ $ayudaFise = 'Puedes verificar la fecha de validez de tu firma entrando a ';
       <button class="btn btn-primario" type="submit"><?= $esAcuse ? 'Acusar de recibido' : 'Firmar' ?></button>
     </form>
   <?php endif; ?>
-  <p class="texto-secundario" style="font-size:12px;margin-top:16px">Este enlace es personal; no lo comparta. Dudas: Apoyo a Grado de la Coordinación de Estudios Avanzados, Facultad de Ingeniería.</p>
+  <p class="texto-secundario" style="font-size:12px;margin-top:16px">Este enlace es personal; no lo comparta. Dudas: la Auxiliar de Estudios Avanzados, Facultad de Ingeniería.</p>
 </section>

@@ -14,7 +14,7 @@ $nombreMod = static fn(array $m): string => ($m['modalidad'] ?? '') !== '' ? (Ca
   <section class="tarjeta">
     <h2>Dos exámenes: el previo y el definitivo</h2>
     <ol class="pos-lista" style="margin:0 0 10px">
-      <li><strong>Examen previo</strong> (evaluación previa). Tu sínodo revisa la tesis concluida y te hace observaciones. También se tramita aquí: tú o tu director proponen fecha y sínodo, tu director firma en línea la solicitud y cada sinodal su visto bueno; Apoyo a Grado lo programa, la Coordinación firma las invitaciones y cada sinodal acusa de recibido en línea. Sin él no se puede solicitar el examen de grado.</li>
+      <li><strong>Examen previo</strong> (evaluación previa). Tu sínodo revisa la tesis concluida y te hace observaciones. También se tramita aquí: tú o tu director proponen fecha y sínodo, tu director firma en línea la solicitud y cada sinodal su visto bueno; la Auxiliar de Estudios Avanzados lo programa, la Coordinación firma las invitaciones y cada sinodal acusa de recibido en línea. Sin él no se puede solicitar el examen de grado.</li>
       <li><strong>Examen definitivo</strong> (examen de grado). Después del previo y de atender sus observaciones, tu director (y tu codirector y tutor, si tienes) firma tu <strong>voto aprobatorio</strong> y sigues los momentos 1 a 4; al aprobarlo obtienes el grado.</li>
     </ol>
     <h3 class="pos-sub">Tu trámite, paso a paso</h3>

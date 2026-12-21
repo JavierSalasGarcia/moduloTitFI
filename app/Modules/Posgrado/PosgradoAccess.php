@@ -7,7 +7,7 @@ use App\Core\Acceso;
 use App\Core\App;
 use App\Core\Auth;
 
-/** Autorización del módulo: personal de Apoyo a Grado frente a egresados de posgrado. */
+/** Autorización del módulo: la Auxiliar de Estudios Avanzados frente a egresados de posgrado. */
 final class PosgradoAccess
 {
     /**
@@ -159,7 +159,7 @@ final class PosgradoAccess
         }
     }
 
-    /** Personal de Apoyo a Grado que opera trámites (valida, coteja, emite); incluye a la administración. */
+    /** Auxiliar de Estudios Avanzados que opera trámites (valida, coteja, emite); incluye a la administración. */
     public static function esPersonalOperativo(): bool
     {
         $u = Auth::usuario();
@@ -175,7 +175,7 @@ final class PosgradoAccess
             return true;
         }
         $deptos = (array) App::config('posgrado.departamentos', []);
-        // Papel «Apoyo a Grado»: cualquier rol adscrito a esa dependencia (no da firma ni otros permisos).
+        // Papel «Auxiliar de Estudios Avanzados»: cualquier rol adscrito a esa dependencia (no da firma ni otros permisos).
         $apoyo = (array) App::config('posgrado.apoyo', []);
         if (in_array((string) ($u['depto_clave'] ?? ''), $apoyo, true) || array_intersect(array_column($u['roles_extra'] ?? [], 'depto_clave'), $apoyo)) {
             return true;
@@ -194,7 +194,7 @@ final class PosgradoAccess
         return false;
     }
 
-    /** Ve la bandeja y los expedientes: personal de Apoyo a Grado o supervisión. */
+    /** Ve la bandeja y los expedientes: la Auxiliar de Estudios Avanzados o supervisión. */
     public static function esPersonal(): bool
     {
         return self::esPersonalOperativo() || self::esSupervision();
@@ -212,7 +212,7 @@ final class PosgradoAccess
         return Auth::id() > 0 && (int) $tramite['alumno_id'] === Auth::id();
     }
 
-    /** Egresado, personal de Apoyo a Grado (y supervisión) y su director o codirector de tesis: ven el expediente. */
+    /** Egresado, la Auxiliar de Estudios Avanzados (y supervisión) y su director o codirector de tesis: ven el expediente. */
     public static function puedeVer(array $tramite): bool
     {
         return self::esDueno($tramite) || self::esPersonal() || self::rolDireccion($tramite) !== null;
@@ -282,7 +282,7 @@ final class PosgradoAccess
     }
 
     /**
-     * Entrada «Posgrado: obtener mi grado»: solo sus actores (alumnos de posgrado y personal de Apoyo a Grado) y la
+     * Entrada «Posgrado: obtener mi grado»: solo sus actores (alumnos de posgrado y la Auxiliar de Estudios Avanzados) y la
      * supervisión. Un profesor o personal de otra área sin participación no la ve; un alumno de licenciatura tampoco.
      */
     public static function veTramite(): bool

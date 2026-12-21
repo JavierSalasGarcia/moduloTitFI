@@ -669,7 +669,7 @@ final class Firmas
                 self::actualizarCuenta((string) $f['email'], (string) $respuestas['vigencia'], 'Visto bueno ' . $t['folio']);
             }
             if (array_filter(array_intersect_key($respuestas, Catalogo::preguntasVistoBueno()), static fn($v): bool => $v === 'no')) {
-                PosgradoRepository::evento((int) $t['id'], (int) $t['alumno_id'], 'atencion', 'Visto bueno: ' . $f['nombre'] . ' contestó «No» a alguna pregunta; Apoyo a Grado revisará la propuesta.');
+                PosgradoRepository::evento((int) $t['id'], (int) $t['alumno_id'], 'atencion', 'Visto bueno: ' . $f['nombre'] . ' contestó «No» a alguna pregunta; la Auxiliar de Estudios Avanzados revisará la propuesta.');
             }
         }
         self::alCompletar((int) $t['id'], (string) $f['documento']);
@@ -830,7 +830,7 @@ final class Firmas
             Aviso::egresado($t, $nombre . ' firmado', $texto . ' Trámite ' . $t['folio'] . '.', in_array($doc, ['voto', 'cotejo', 'acuse', 'acuse_previo'], true));
             Aviso::direccion($t, $nombre . ' firmado', $texto . ' Trámite ' . $t['folio'] . ' de ' . trim((string) ($t['datos']['interesado']['nombre'] ?? $t['alumno_nombre'] ?? '')) . '.');
         }
-        // Propuesta del previo completa: Apoyo a Grado ya puede revisar y programar.
+        // Propuesta del previo completa: la Auxiliar de Estudios Avanzados ya puede revisar y programar.
         if (in_array($doc, ['solicitud_previo', 'vb_previo'], true) && !empty($estado['solicitud_previo']['completo']) && !empty($estado['vb_previo']['completo'])) {
             Aviso::apoyo($t, 'Examen previo listo para revisar · ' . $t['folio'], 'Ya firmaron el director y todo el sínodo la propuesta del examen previo del trámite ' . $t['folio'] . '. Revisa los requisitos y prográmalo (mínimo ' . Catalogo::PREVIO_DIAS_MINIMOS . ' días hábiles desde la recepción total).');
         }

@@ -28,7 +28,7 @@ Para pedir otro dato del perfil, agrégalo a `RecordatoriosPerfil::DATOS` y a la
 
 El formato 26 es el «Formato de revisión para autorización de evaluación de grado», de la Dirección de Control Escolar.
 
-- Apoyo a Grado marca sus nueve casillas en el renglón 26 de los requisitos (`POST /posgrado/gestion/{id}/revision`).
+- La Auxiliar de Estudios Avanzados marca sus nueve casillas en el renglón 26 de los requisitos (`POST /posgrado/gestion/{id}/revision`).
 - Traza FI sugiere las que ya respaldan sus registros (`Catalogo::revisionSugerida`):
   - certificado parcial y documentos del nivel anterior validados y cotejados;
   - CURP validada;

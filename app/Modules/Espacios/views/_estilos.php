@@ -19,6 +19,14 @@
 .esp-mes a.hoy{border-color:#2C5234}
 .esp-mes a.sel{background:#2C5234;color:#fff}
 .esp-mes a.pasado{opacity:.5}
+.esp-mes a.sin-labores{background:#e5e7eb;color:#4b5563;text-decoration:line-through}
+.esp-mes a.sin-labores.sel{background:#4b5563;color:#fff}
+.esp-leyenda li.sin-labores i{background:#e5e7eb;border:1px solid #9ca3af}
+.esp-linea.esp-sin-labores .esp-libre{background:repeating-linear-gradient(135deg,#f3f4f6 0 6px,#e5e7eb 6px 12px);cursor:not-allowed}
+.esp-sin-labores-aviso{margin:0 0 8px;padding:8px 12px;border-radius:8px;background:#f3f4f6;border-left:5px solid #4b5563;font-weight:600}
+.esp-sin-labores-aviso.destello{animation:esp-destello .9s ease}
+@keyframes esp-destello{0%,60%{background:#fde68a}100%{background:#f3f4f6}}
+@media (prefers-reduced-motion:reduce){.esp-sin-labores-aviso.destello{animation:none}}
 .esp-puntos{display:flex;gap:2px;height:7px;margin-top:2px}
 .esp-puntos i{width:7px;height:7px;border-radius:50%;background:var(--c)}
 .esp-mes a.sel .esp-puntos i{box-shadow:0 0 0 1px #fff}

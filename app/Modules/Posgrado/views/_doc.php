@@ -26,7 +26,7 @@ $csrfDoc = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . 
     <?php if ($doc && !empty($doc['ruta'])): ?><p class="pos-legal">Subido por <?= e((string) ($doc['subido_nombre'] ?? '')) ?> · <?= e(fecha_corta((string) $doc['creado_en'])) ?><?= !empty($doc['cotejado_en']) ? ' · cotejado por ' . e((string) $doc['cotejo_nombre']) . ' el ' . e(fecha_corta((string) $doc['cotejado_en'])) : '' ?></p><?php endif; ?>
   </div>
   <?php if ($fila['estado'] === 'devuelto' && !empty($doc['comentario'])): ?>
-    <div class="pos-obs" role="note"><strong>Observación de Apoyo a Grado:</strong> <?= e((string) $doc['comentario']) ?></div>
+    <div class="pos-obs" role="note"><strong>Observación de la Auxiliar de Estudios Avanzados:</strong> <?= e((string) $doc['comentario']) ?></div>
   <?php endif; ?>
   <?php if ($fila['estado'] === 'devuelto' && $tipo === 'pdf'): ?>
     <p class="pos-legal" style="grid-column:2">Sube el PDF corregido y vuelve a pulsar «Enviar a validación».</p>
@@ -63,7 +63,7 @@ $csrfDoc = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . 
         <span class="texto-secundario">En firma de la Coordinación; aparecerá aquí al firmarse.</span>
       <?php endif; ?>
     <?php elseif ($tipo === 'fisico'): ?>
-      <span class="texto-secundario"><?= $fila['estado'] === 'recibido' ? 'Apoyo a Grado ya lo recibió.' : 'Lo entregas en persona; Apoyo a Grado lo marca al recibirlo.' ?></span>
+      <span class="texto-secundario"><?= $fila['estado'] === 'recibido' ? 'La Auxiliar de Estudios Avanzados ya lo recibió.' : 'Lo entregas en persona; la Auxiliar de Estudios Avanzados lo marca al recibirlo.' ?></span>
     <?php endif; ?>
     <?php if ($doc && !empty($doc['ruta'])): ?>
       <a class="btn btn-mini" href="<?= url('posgrado/documento/' . (int) $doc['id']) ?>" target="_blank" rel="noopener">Ver lo que subí</a>

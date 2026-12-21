@@ -20,7 +20,7 @@ $opera = \App\Modules\Posgrado\PosgradoAccess::esPersonalOperativo();
     </div>
     </fieldset>
     <?php if ($opera): ?><div class="acciones-formulario"><button class="btn btn-primario" type="submit">Guardar</button></div>
-    <?php else: ?><p class="texto-secundario">Consulta: solo el personal de Apoyo a Grado cambia estos datos.</p><?php endif; ?>
+    <?php else: ?><p class="texto-secundario">Consulta: solo la Auxiliar de Estudios Avanzados cambia estos datos.</p><?php endif; ?>
   </form>
 </section>
 

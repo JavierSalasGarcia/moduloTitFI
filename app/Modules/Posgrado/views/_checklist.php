@@ -32,7 +32,7 @@ $titulos = [
     'devueltos' => 'Corrige y vuelve a subir',
     'subir' => 'Te falta subir',
     'enviar' => 'Subidos, sin enviar',
-    'fisico' => 'Entregas en persona a Apoyo a Grado (no se suben)',
+    'fisico' => 'Entregas en persona a la Auxiliar de Estudios Avanzados (no se suben)',
     'linea' => 'Se firman en línea o los genera la plataforma',
     'revision' => 'En revisión',
 ];
@@ -41,7 +41,7 @@ $porEnviar = count($lista['enviar']);
 ?>
 <section class="tarjeta" id="checklist" aria-labelledby="chk-titulo">
   <h2 id="chk-titulo" style="font-size:16px">Documentos que te faltan <span class="texto-secundario" style="font-weight:400"><?= $faltan ?></span></h2>
-  <p class="texto-secundario" style="margin:0 0 8px">Súbelos en el orden que quieras, conforme los tengas. Apoyo a Grado los revisa cuando pulses «Enviar a validación»; si alguno tiene algo mal, te dirá por qué, lo corriges y lo envías de nuevo.</p>
+  <p class="texto-secundario" style="margin:0 0 8px">Súbelos en el orden que quieras, conforme los tengas. La Auxiliar de Estudios Avanzados los revisa cuando pulses «Enviar a validación»; si alguno tiene algo mal, te dirá por qué, lo corriges y lo envías de nuevo.</p>
   <?php if (!$faltan): ?><div class="pos-ok">No te falta ningún documento.</div><?php endif; ?>
   <?php foreach ($titulos as $g => $titulo): if (!$lista[$g]) { continue; } ?>
     <details class="pos-grupo" <?= in_array($g, ['devueltos', 'enviar', 'subir'], true) ? 'open' : '' ?>>

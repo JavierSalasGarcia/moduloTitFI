@@ -15,5 +15,5 @@ $pp = $x['plan'];
   <ul><?php foreach ($pp['conserva'] as $c): ?><li><?= e($c) ?></li><?php endforeach; ?></ul>
 <?php endif; ?>
 <?php if ($pp['examen']): ?>
-  <p class="pos-alerta" style="margin-top:14px"><strong>Ya tienes fecha de examen.</strong> Tienes programado <?= e($pp['examen']['texto']) ?> y el sínodo ya fue convocado. Avisaremos a Apoyo a Grado para que lo atienda.</p>
+  <p class="pos-alerta" style="margin-top:14px"><strong>Ya tienes fecha de examen.</strong> Tienes programado <?= e($pp['examen']['texto']) ?> y el sínodo ya fue convocado. Avisaremos a la Auxiliar de Estudios Avanzados para que lo atienda.</p>
 <?php endif; ?>

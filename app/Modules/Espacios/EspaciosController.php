@@ -56,6 +56,8 @@ final class EspaciosController extends Controller
             'dia' => $dia,
             'porDia' => $porDia,
             'delDia' => $porDia[$f] ?? [],
+            // Días sin labores del Calendario Escolar (AAAA-MM-DD => motivo): se marcan en el mes y no se apartan.
+            'sinLabores' => \App\Core\CalendarioEscolar::sinLabores(),
             'puedeRegistrar' => $puede,
             'admin' => $admin,
             'programas' => $puede ? Database::todas("SELECT id, nombre, nivel FROM programas ORDER BY nivel, nombre") : [],

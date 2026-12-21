@@ -33,6 +33,8 @@ foreach ($delDia as $r) {
 }
 $abiertos = array_filter(array_keys(Agenda::TIPOS), static fn(string $t): bool => $f <= Agenda::fechaLimite($t));
 $arrastra = $puedeRegistrar && $f >= $hoy;
+// Día sin labores: se ven las ocupaciones (y quien puede, las libera), pero no se aparta nada.
+$motivoDia = $sinLabores[$f] ?? null;
 $opcionEvento = static fn(array $ev): string => date('d/m', strtotime((string) $ev['inicio'])) . ' · ' . $ev['titulo'];
 ?>
 <div class="esp">
@@ -54,6 +56,7 @@ $opcionEvento = static fn(array $ev): string => date('d/m', strtotime((string) $
   <ul class="esp-leyenda" aria-label="Colores">
     <li class="libre"><i></i> Libre</li>
     <?php foreach (Agenda::TIPOS as $k => $t): ?><li class="t-<?= e($k) ?>"><i></i> <?= e($t['nombre']) ?></li><?php endforeach; ?>
+    <li class="sin-labores"><i></i> Sin labores (no se aparta)</li>
   </ul>
 
   <div class="esp-rejilla">
@@ -69,9 +72,11 @@ $opcionEvento = static fn(array $ev): string => date('d/m', strtotime((string) $
         for ($i = 1; $i < (int) $primero->format('N'); $i++): ?><span></span><?php endfor;
         for ($d = $primero; $d->format('m') === $dia->format('m'); $d = $d->modify('+1 day')):
             $k = $d->format('Y-m-d');
-            $tipos = array_values(array_unique(array_map(static fn(array $r): string => $clase($r['tipo']), $porDia[$k] ?? []))); ?>
-          <a href="<?= $enlace($k) ?>" class="<?= $k === $f ? 'sel ' : '' ?><?= $k === $hoy ? 'hoy ' : '' ?><?= $k < $hoy ? 'pasado' : '' ?>"<?= $k === $f ? ' aria-current="date"' : '' ?>
-             aria-label="<?= (int) $d->format('j') ?> de <?= e($meses[(int) $d->format('n')]) ?>, <?= count($porDia[$k] ?? []) ?> ocupaciones">
+            $tipos = array_values(array_unique(array_map(static fn(array $r): string => $clase($r['tipo']), $porDia[$k] ?? [])));
+            $motivo = $sinLabores[$k] ?? null; ?>
+          <a href="<?= $enlace($k) ?>" class="<?= $k === $f ? 'sel ' : '' ?><?= $k === $hoy ? 'hoy ' : '' ?><?= $k < $hoy ? 'pasado ' : '' ?><?= $motivo !== null ? 'sin-labores' : '' ?>"<?= $k === $f ? ' aria-current="date"' : '' ?>
+             <?= $motivo !== null ? 'title="' . e($motivo . ': no se puede apartar') . '"' : '' ?>
+             aria-label="<?= (int) $d->format('j') ?> de <?= e($meses[(int) $d->format('n')]) ?>, <?= $motivo !== null ? e($motivo) . ', no se puede apartar, ' : '' ?><?= count($porDia[$k] ?? []) ?> ocupaciones">
             <?= (int) $d->format('j') ?>
             <span class="esp-puntos"><?php foreach (array_slice($tipos, 0, 4) as $c): ?><i class="<?= e($c) ?>"></i><?php endforeach; ?></span>
           </a>
@@ -82,10 +87,12 @@ $opcionEvento = static fn(array $ev): string => date('d/m', strtotime((string) $
 
     <section class="tarjeta" aria-label="Horas del día">
       <h2 style="margin-top:0;font-size:17px"><?= e(Agenda::DIAS[(int) $dia->format('N')] . ' ' . $dia->format('j') . ' de ' . $meses[(int) $dia->format('n')]) ?></h2>
-      <?php if ($arrastra): ?>
+      <?php if ($motivoDia !== null): ?>
+        <p class="esp-sin-labores-aviso" role="note"><?= e(Agenda::avisoSinLabores($f, $motivoDia)) ?> Es día sin labores según el Calendario Escolar.</p>
+      <?php elseif ($arrastra): ?>
         <p class="texto-secundario" style="margin-top:0;font-size:13px">En el celular, mantén presionada una hora libre y arrastra para apartarla (con ratón, solo arrastra). Para deshacer la selección toca la ×. Igual sobre una ocupación tuya para liberar horas.</p>
       <?php endif; ?>
-      <div class="esp-linea<?= $arrastra ? ' esp-editable' : '' ?>" id="esp-linea" data-total="<?= $total ?>" data-inicio="<?= $primerMinuto ?>">
+      <div class="esp-linea<?= $arrastra ? ' esp-editable' : '' ?><?= $motivoDia !== null ? ' esp-sin-labores' : '' ?>" id="esp-linea" data-total="<?= $total ?>" data-inicio="<?= $primerMinuto ?>"<?= $motivoDia !== null ? ' data-sin-labores="' . e(Agenda::avisoSinLabores($f, $motivoDia)) . '"' : '' ?>>
         <?php for ($i = 0; $i < $total; $i++): $m = $primerMinuto + $i * 30; ?>
           <?php if ($m % 60 === 0): ?><div class="esp-hora" style="grid-row:<?= $i + 1 ?>"><?= e(Agenda::hhmm($m)) ?></div><?php endif; ?>
           <?php if (empty($ocupados[$i])): ?><div class="esp-libre<?= $m % 60 === 0 ? ' en-punto' : '' ?>" data-i="<?= $i ?>" style="grid-row:<?= $i + 1 ?>"></div><?php endif; ?>
@@ -113,7 +120,9 @@ $opcionEvento = static fn(array $ev): string => date('d/m', strtotime((string) $
   <?php if ($arrastra): ?>
   <section class="tarjeta" id="esp-nueva" style="margin-top:16px">
     <h2 style="margin-top:0">Nueva reserva · <?= e($espacio['nombre']) ?> · <?= e(date('d/m/Y', strtotime($f))) ?></h2>
-    <?php if (!$abiertos && !$admin): ?>
+    <?php if ($motivoDia !== null): ?>
+      <p class="esp-sin-labores-aviso"><?= e(Agenda::avisoSinLabores($f, $motivoDia)) ?> Elige otro día en el calendario.</p>
+    <?php elseif (!$abiertos && !$admin): ?>
       <p class="texto-secundario">Esta fecha todavía no se puede reservar. Lo más anticipado es un examen profesional, hasta el <?= e(date('d/m/Y', strtotime(Agenda::fechaLimite('examen')))) ?>.</p>
     <?php else: ?>
     <form class="formulario" id="esp-forma" method="post" action="<?= url('espacios/registrar') ?>">

@@ -7,7 +7,7 @@ use App\Core\Database;
 
 /**
  * Ajustes del módulo guardados en la tabla `ajustes` (claves posgrado_*): quién firma los oficios de la Coordinación de
- * Estudios Avanzados y los datos de contacto de Apoyo a Grado que van en la notificación al director.
+ * Estudios Avanzados y los datos de contacto de la Auxiliar de Estudios Avanzados que van en la notificación al director.
  */
 final class Configuracion
 {
@@ -17,9 +17,9 @@ final class Configuracion
         'posgrado_coordinador_cargo' => ['Cargo de quien firma', 'Coordinadora de Estudios Avanzados F.I.', 'Por ejemplo «Coordinadora de Estudios Avanzados F.I.».'],
         'posgrado_coordinador_correo' => ['Correo de la cuenta que firma en línea por la Coordinación', '', 'Opcional. Esa cuenta firma los oficios y constancias en «Posgrado: firmas». También firma quien tenga rol titular en la Coordinación de Estudios Avanzados.'],
         'posgrado_token_dias' => ['Vigencia de los enlaces de firma (días)', '14', 'Días que dura el enlace personal que reciben el director y el sínodo; al reenviarlo se cuenta de nuevo.'],
-        'posgrado_apoyo_nombre' => ['Nombre de la persona de Apoyo a Grado', '', 'Con grado. Si lo dejas vacío, los oficios dicen «el personal de Apoyo a Grado F.I.».'],
-        'posgrado_apoyo_correos' => ['Correos de contacto de Apoyo a Grado', 'apoyoagraduacionfi@gmail.com y cea_fi@uaemex.mx', 'Como se escriben en la notificación al director, separados por «y».'],
-        'posgrado_apoyo_telefono' => ['Teléfono de Apoyo a Grado', '722 2 14 08 55 extensión 1124', 'Como se escribe en la notificación al director.'],
+        'posgrado_apoyo_nombre' => ['Nombre de la Auxiliar de Estudios Avanzados', '', 'Con grado. Si lo dejas vacío, los oficios dicen «la Auxiliar de Estudios Avanzados de la F.I.».'],
+        'posgrado_apoyo_correos' => ['Correos de contacto de la Auxiliar de Estudios Avanzados', 'apoyoagraduacionfi@gmail.com y cea_fi@uaemex.mx', 'Como se escriben en la notificación al director, separados por «y».'],
+        'posgrado_apoyo_telefono' => ['Teléfono de la Auxiliar de Estudios Avanzados', '722 2 14 08 55 extensión 1124', 'Como se escribe en la notificación al director.'],
     ];
 
     public static function valor(string $clave): string

@@ -731,8 +731,12 @@ final class TramiteController extends TitulacionBase
         }
         $sinodo = is_array($_POST['s'] ?? null) ? array_values($_POST['s']) : [];
         $_SESSION['_agenda_borrador'][$t['id']] = $sinodo;
-        if (!$etapa['propia_ok'] || $etapa['faltan'] > 0 || $etapa['rechazados'] > 0 || $etapa['por_firmas_ext'] > 0) {
-            flash('error', 'Antes de elegir la fecha, completa los datos y sube todos los documentos de esta etapa.');
+        if (!$etapa['propia_ok']) {
+            flash('error', 'Antes de elegir la fecha, completa los datos de esta etapa.');
+            redirigir($volver);
+        }
+        if (Flujo::sinValidar($etapa)) {
+            flash('error', Flujo::textoSinValidar($etapa));
             redirigir($volver);
         }
         if ($etapa['sin_cotejo']) {
@@ -818,6 +822,41 @@ final class TramiteController extends TitulacionBase
         $this->sincronizar((int) $t['id']);
         flash('exito', 'Listo. Continúa con la siguiente etapa.');
         redirigir('titulacion/licenciatura/tramite/' . $t['id']);
+    }
+
+    /**
+     * EGEL «Aún no satisfactorio» (cuenta como evaluación aplazada): el pasante pide presentarlo una segunda y última vez.
+     * Queda el registro del intento, la solicitud pasa a «Segunda vez» y se piden de nuevo la solicitud firmada, el
+     * comprobante de registro y el reporte del CENEVAL; los certificados validados se conservan.
+     */
+    public function egelSegunda(string $id): void
+    {
+        $t = $this->tramite($id);
+        if (!TitulacionAccess::puedeEditar($t) || ($t['modalidad'] ?? '') !== 'egel') {
+            $this->prohibido('Segunda vez del EGEL en trámite ajeno, cerrado o de otra modalidad');
+        }
+        [$flujo] = $this->evaluar($t);
+        $etapa = $this->actual($flujo, 'ceneval', (int) $t['id']);
+        if (empty($etapa['egel_aun_no']) || !empty($etapa['egel_segunda'])) {
+            flash('error', 'Esta opción solo aplica después de un primer resultado «Aún no satisfactorio».');
+            redirigir('titulacion/licenciatura/tramite/' . $t['id']);
+        }
+        $datos = $t['datos'];
+        $datos['_egel_intentos'][] = ($datos['ceneval'] ?? []) + ['registrado_en' => date('Y-m-d H:i:s')];
+        $datos['solicitud']['vez'] = 'segunda';
+        unset($datos['ceneval']);
+        TitulacionRepository::guardarDatos((int) $t['id'], $datos);
+        $docs = TitulacionRepository::documentosVigentes((int) $t['id']);
+        foreach (['solicitud|solicitud_firmada', 'ceneval|comprobante_registro_egel', 'ceneval|reporte_ceneval'] as $k) {
+            if (!empty($docs[$k]['id'])) {
+                TitulacionRepository::revisarDocumento((int) $docs[$k]['id'], 'rechazado', 'Segunda vez del EGEL: este documento debe ser el de tu nueva presentación.', Auth::id());
+            }
+        }
+        TitulacionRepository::evento((int) $t['id'], Auth::id(), 'egel', 'Resultado «Aún no satisfactorio» (evaluación aplazada). Solicitaste presentar el EGEL por segunda y última vez.');
+        Audit::record('titulacion::egel_segunda', 'correcto', 'Trámite ' . $t['id']);
+        $this->sincronizar((int) $t['id']);
+        flash('exito', 'Tu solicitud ahora es por segunda vez. Genera y firma la nueva solicitud; cuando presentes el EGEL, sube tu nuevo comprobante y tu nuevo reporte.');
+        redirigir('titulacion/licenciatura/tramite/' . $t['id'] . '?etapa=solicitud');
     }
 
     /** La etapa debe existir y estar abierta; con $permitirCompleta también acepta una ya terminada. */

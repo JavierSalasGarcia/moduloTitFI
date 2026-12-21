@@ -24,7 +24,7 @@ final class Manuales
         'director' => ['Director(a) de tesis', 'Manual del director de tesis'],
         'sinodal' => ['Sinodal', 'Manual del sinodal'],
         'coordinacion' => ['Coordinación de Estudios Avanzados', 'Manual de la Coordinación de Estudios Avanzados'],
-        'apoyo_grado' => ['Apoyo a Grado', 'Manual de Apoyo a Grado'],
+        'apoyo_grado' => ['Auxiliar de Estudios Avanzados', 'Manual de la Auxiliar de Estudios Avanzados'],
         'supervision' => ['Supervisión', 'Manual de supervisión (administración y Subdirección)'],
     ];
 

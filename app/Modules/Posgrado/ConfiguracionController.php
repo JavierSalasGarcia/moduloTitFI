@@ -7,7 +7,7 @@ use App\Core\Audit;
 use App\Core\Auth;
 use App\Modules\Posgrado\Services\Comites;
 
-/** Quién firma los oficios y los datos de contacto de Apoyo a Grado (tabla ajustes, claves posgrado_*). */
+/** Quién firma los oficios y los datos de contacto de la Auxiliar de Estudios Avanzados (tabla ajustes, claves posgrado_*). */
 final class ConfiguracionController extends PosgradoBase
 {
     public function index(): void

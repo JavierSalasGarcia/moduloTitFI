@@ -8,7 +8,7 @@ use App\Core\Database;
 use Throwable;
 
 /**
- * Observaciones sin atender: cuando el personal de Titulación (licenciatura) o de Apoyo a Grado (posgrado) devuelve un documento,
+ * Observaciones sin atender: cuando el personal de Titulación (licenciatura) o la Auxiliar de Estudios Avanzados (posgrado) devuelve un documento,
  * la razón le llega al pasante o egresado por correo y como notificación de Traza FI, queda en sus pendientes y, mientras no
  * lo subsane, se le recuerda cada DIAS días (columna recordado_en). Corre como máximo una vez al día, con la primera visita.
  */
@@ -69,7 +69,7 @@ final class Observaciones
                 }
                 $nombre = \App\Modules\Posgrado\GestionController::nombreDocumento((string) $d['clave']);
                 \App\Modules\Posgrado\Services\Aviso::egresado($t, 'Recordatorio: corrige tu documento ' . $nombre,
-                    'Sigue pendiente la observación de Apoyo a Grado sobre «' . $nombre . "»:\n\n" . $d['comentario'] . "\n\nTu trámite " . $t['folio'] . ' no avanza en ese paso hasta que la atiendas.');
+                    'Sigue pendiente la observación de la Auxiliar de Estudios Avanzados sobre «' . $nombre . "»:\n\n" . $d['comentario'] . "\n\nTu trámite " . $t['folio'] . ' no avanza en ese paso hasta que la atiendas.');
                 $n++;
             }
         }

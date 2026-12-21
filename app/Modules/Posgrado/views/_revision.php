@@ -1,6 +1,6 @@
 <?php
 /**
- * Formato 26 (revisión para autorización de evaluación de grado): casillas que marca Apoyo a Grado. Traza FI sugiere las
+ * Formato 26 (revisión para autorización de evaluación de grado): casillas que marca la Auxiliar de Estudios Avanzados. Traza FI sugiere las
  * que ya respaldan sus registros. Espera: $t, $ev, $generado, $opera.
  */
 use App\Core\Auth;

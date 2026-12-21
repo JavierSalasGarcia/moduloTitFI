@@ -125,6 +125,12 @@ final class Flujo
         foreach ($etapas as $e) {
             $clave = $e['clave'];
             $e['captura_ok'] = self::capturaCompleta($e, $tramite['datos']);
+            // EGEL «Aún no satisfactorio»: cuenta como evaluación aplazada; la etapa no se completa y se abre la segunda vez.
+            $e['egel_aun_no'] = $clave === 'ceneval' && ($tramite['datos']['ceneval']['testimonio'] ?? '') === 'aun_no';
+            $e['egel_segunda'] = ($tramite['datos']['solicitud']['vez'] ?? '') === 'segunda';
+            if ($e['egel_aun_no']) {
+                $e['captura_ok'] = false;
+            }
             $e['docs_estado'] = [];
             $porValidar = $rechazados = $faltan = $porFirmar = $porFirmasExt = $porEnviar = 0;
             $vencido = self::protocoloVencido($hitos);
@@ -214,6 +220,32 @@ final class Flujo
         return ['etapas' => $resultado, 'por_cotejar' => array_values($sinCotejo), 'actual' => $actual, 'completo' => $actual === null && $resultado !== []];
     }
 
+    /**
+     * Documentos de la etapa que todavía no están validados (por subir, sin enviar, en validación, con observaciones o
+     * esperando las firmas del pasante y su asesor): sin todos validados no se elige la fecha del examen.
+     * Devuelve «nombre (situación)».
+     */
+    public static function sinValidar(array $etapa): array
+    {
+        $situacion = ['pendiente' => 'por subir', 'borrador' => 'sin enviar a validación', 'en_revision' => 'en validación',
+            'rechazado' => 'con observaciones', 'firmas' => 'esperando firmas'];
+        $faltan = [];
+        foreach ($etapa['docs_estado'] ?? [] as $x) {
+            // Validado y solo en espera de la firma de la Subdirección: no detiene la fecha (así era antes).
+            if (!$x['ok'] && $x['estado'] !== 'aprobado') {
+                $faltan[] = (string) $x['def']['nombre'] . ' (' . ($situacion[$x['estado']] ?? 'pendiente') . ')';
+            }
+        }
+        return $faltan;
+    }
+
+    /** Por qué no se puede elegir la fecha: documentos sin validar. */
+    public static function textoSinValidar(array $etapa): string
+    {
+        return 'Para elegir la fecha de tu ' . ($etapa['agenda'] === 'previo' ? 'examen previo' : 'examen definitivo')
+            . ' todos los documentos deben estar validados por Titulación. Falta: ' . implode('; ', self::sinValidar($etapa)) . '.';
+    }
+
     /** Por qué no se puede programar todavía: originales sin cotejar. */
     public static function textoSinCotejo(array $etapa): string
     {
@@ -224,6 +256,11 @@ final class Flujo
     /** Qué sigue en la etapa actual, y de quién es el turno. */
     private static function paso(array $e): array
     {
+        if (!empty($e['egel_aun_no'])) {
+            return ['turno' => 'alumno', 'texto' => $e['egel_segunda']
+                ? 'Obtuviste «Aún no satisfactorio» en tu segunda y última presentación del EGEL: acude al Departamento de Titulación para elegir otra opción de titulación.'
+                : 'Obtuviste «Aún no satisfactorio»: cuenta como evaluación aplazada. Puedes presentar el EGEL una segunda y última vez (después de seis meses): pulsa «Presentar el EGEL por segunda vez».'];
+        }
         if (!$e['propia_ok'] && $e['tipo'] === 'confirmacion' && isset($e['docs_estado']['solicitud_coasesoria']) && !$e['docs_estado']['solicitud_coasesoria']['ok']) {
             return ['turno' => 'alumno', 'texto' => 'Tu trabajo tiene coasesor: envía la solicitud de aval de coasesoría a los H.H. Consejos (antes de solicitar la fecha de tu examen previo) y confirma cuando tu trabajo esté listo.'];
         }

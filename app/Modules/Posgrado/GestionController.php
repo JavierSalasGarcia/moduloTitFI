@@ -10,7 +10,7 @@ use App\Modules\Posgrado\Services\Firmas;
 use App\Modules\Posgrado\Services\Formatos;
 use Throwable;
 
-/** Bandeja y validación para el personal de Apoyo a Grado (Coordinación de Estudios Avanzados). */
+/** Bandeja y validación para la Auxiliar de Estudios Avanzados (Coordinación de Estudios Avanzados). */
 final class GestionController extends PosgradoBase
 {
     public function bandeja(): void
@@ -177,13 +177,13 @@ final class GestionController extends PosgradoBase
         $t = PosgradoRepository::obtener((int) $t['id']);
         $ok = $this->emitirClave($t, 'invitaciones_previo') && $this->emitirClave($t, 'acuse_previo');
         $t = $this->sincronizar((int) $t['id']);
-        $texto = 'Apoyo a Grado ' . ($reprograma ? 'reprogramó' : 'programó') . ' el examen previo para el ' . Flujo::fechaLarga($fecha) . ' a las ' . $hora . ' horas, ' . $donde
+        $texto = 'La Auxiliar de Estudios Avanzados ' . ($reprograma ? 'reprogramó' : 'programó') . ' el examen previo para el ' . Flujo::fechaLarga($fecha) . ' a las ' . $hora . ' horas, ' . $donde
             . '. La Coordinación firmará los oficios de invitación y cada integrante del sínodo recibirá el suyo por correo para acusar de recibido en línea. El egresado entrega a cada uno su tesis; los acuses deben quedar al menos ' . Catalogo::PREVIO_ACUSE_DIAS_ANTES . ' días antes del examen.'
             . ($modalidad === 'en_linea' ? ' Por ser en línea, el director programa la reunión en la plataforma y la envía al sínodo, graba el examen en una USB y entrega el reporte final de observaciones firmado por el sínodo a más tardar ' . Catalogo::PREVIO_REPORTE_DIAS . ' días hábiles después.' : '')
             . ' Trámite ' . $t['folio'] . '.';
         Aviso::egresado($t, 'Tu examen previo está programado', $texto);
         Aviso::direccion($t, 'Examen previo programado · ' . $t['folio'], $texto);
-        Aviso::coordinacion('Por firmar: invitaciones al examen previo · ' . $t['folio'], 'Apoyo a Grado emitió los oficios de invitación y el acuse del examen previo del trámite ' . $t['folio'] . '. Esperan su firma en «Posgrado: firmas» o en «Firmas → Por firmar».');
+        Aviso::coordinacion('Por firmar: invitaciones al examen previo · ' . $t['folio'], 'La Auxiliar de Estudios Avanzados emitió los oficios de invitación y el acuse del examen previo del trámite ' . $t['folio'] . '. Esperan su firma en «Posgrado: firmas» o en «Firmas → Por firmar».');
         flash($ok ? 'exito' : 'error', $ok ? 'Examen previo programado. Las invitaciones y el acuse quedaron en firma de la Coordinación.' : 'Se programó el examen previo, pero no se pudieron emitir las invitaciones; emítelas de nuevo.');
         redirigir($volver);
     }
@@ -205,12 +205,12 @@ final class GestionController extends PosgradoBase
             redirigir($volver);
         }
         foreach (['solicitud_previo', 'vb_previo'] as $doc) {
-            Firmas::cancelarDocumento((int) $t['id'], $doc, Auth::id(), 'Apoyo a Grado devolvió la propuesta del examen previo');
+            Firmas::cancelarDocumento((int) $t['id'], $doc, Auth::id(), 'La Auxiliar de Estudios Avanzados devolvió la propuesta del examen previo');
         }
         PosgradoRepository::evento((int) $t['id'], Auth::id(), 'observacion', 'Propuesta del examen previo devuelta: ' . mb_substr($comentario, 0, 400));
         Audit::record('posgrado::devolver_previo', 'correcto', 'Trámite ' . (int) $t['id']);
         $t = $this->sincronizar((int) $t['id']);
-        $texto = "Apoyo a Grado devolvió la propuesta del examen previo con esta observación:\n\n" . $comentario . "\n\nAjústenla y envíenla de nuevo a firma en el trámite " . $t['folio'] . '.';
+        $texto = "La Auxiliar de Estudios Avanzados devolvió la propuesta del examen previo con esta observación:\n\n" . $comentario . "\n\nAjústenla y envíenla de nuevo a firma en el trámite " . $t['folio'] . '.';
         Aviso::egresado($t, 'Ajusta la propuesta de tu examen previo', $texto);
         Aviso::direccion($t, 'Propuesta del examen previo devuelta · ' . $t['folio'], $texto);
         flash('exito', 'Propuesta devuelta; se cancelaron sus firmas.');
@@ -284,12 +284,12 @@ final class GestionController extends PosgradoBase
         PosgradoRepository::guardarHito((int) $t['id'], 'resultado_previo', ['fecha' => $fecha, 'libro' => 1, 'observaciones' => $obs]
             + ($externo ? ['externo' => 1, 'justificacion' => mb_substr($justificacion, 0, 900)] : []), Auth::id());
         if ($externo) {
-            PosgradoRepository::evento((int) $t['id'], Auth::id(), 'justificacion', 'Examen previo presentado antes de Traza FI, registrado por Apoyo a Grado. ' . $justificacion, false);
+            PosgradoRepository::evento((int) $t['id'], Auth::id(), 'justificacion', 'Examen previo presentado antes de Traza FI, registrado por la Auxiliar de Estudios Avanzados. ' . $justificacion, false);
         }
         $datos = $t['datos'];
         $datos['interesado']['fecha_previo'] = $fecha;
         PosgradoRepository::guardarDatos((int) $t['id'], $datos);
-        PosgradoRepository::evento((int) $t['id'], Auth::id(), 'resultado', 'Examen previo realizado el ' . Flujo::fechaLarga($fecha) . '; Apoyo a Grado revisó el Libro de Exámenes Previos. Sigue el examen definitivo.');
+        PosgradoRepository::evento((int) $t['id'], Auth::id(), 'resultado', 'Examen previo realizado el ' . Flujo::fechaLarga($fecha) . '; la Auxiliar de Estudios Avanzados revisó el Libro de Exámenes Previos. Sigue el examen definitivo.');
         Audit::record('posgrado::resultado_previo', 'correcto', 'Trámite ' . (int) $t['id']);
         Firmas::sincronizarDatos((int) $t['id'], Auth::id());
         $t = $this->sincronizar((int) $t['id']);
@@ -388,8 +388,8 @@ final class GestionController extends PosgradoBase
         $t = $this->sincronizar((int) $t['id']);
         Aviso::egresado($t, $decision === 'validado' ? 'Documento validado: ' . $nombre : 'Corrige tu documento: ' . $nombre,
             $decision === 'validado'
-                ? 'Apoyo a Grado validó «' . $nombre . '» en tu trámite de evaluación de grado ' . $t['folio'] . '.'
-                : 'Apoyo a Grado te devolvió «' . $nombre . "» con esta observación:\n\n" . $comentario . "\n\n" . 'Corrígelo, súbelo de nuevo en tu trámite ' . $t['folio'] . ' y pulsa «Enviar a validación».',
+                ? 'La Auxiliar de Estudios Avanzados validó «' . $nombre . '» en tu trámite de evaluación de grado ' . $t['folio'] . '.'
+                : 'La Auxiliar de Estudios Avanzados te devolvió «' . $nombre . "» con esta observación:\n\n" . $comentario . "\n\n" . 'Corrígelo, súbelo de nuevo en tu trámite ' . $t['folio'] . ' y pulsa «Enviar a validación».',
             $decision === 'devuelto');
         flash('exito', $decision === 'validado' ? 'Documento validado.' : 'Documento devuelto al egresado con tu observación.');
         redirigir($volver);
@@ -449,7 +449,7 @@ final class GestionController extends PosgradoBase
             flash('error', 'Aún no se puede emitir el oficio de cotejo.' . ($ev['faltanDatos'] ? ' Faltan datos del interesado.' : '') . $porValidar . ($faltan ? ' Pendiente: ' . implode('; ', array_slice($faltan, 0, 5)) . (count($faltan) > 5 ? '…' : '') . '.' : ''));
             redirigir($volver);
         }
-        // Apoyo a Grado confirma contra el certificado la fecha de la que dependen los plazos del Art. 53.
+        // La Auxiliar de Estudios Avanzados confirma contra el certificado la fecha de la que dependen los plazos del Art. 53.
         $ultima = self::linea($_POST['ultima_calificacion'] ?? '', 10);
         if (!self::fechaValida($ultima) || $ultima > date('Y-m-d')) {
             flash('error', 'Confirma la fecha de registro de la última calificación que consta en el certificado.');
@@ -459,7 +459,7 @@ final class GestionController extends PosgradoBase
             $datos = $t['datos'];
             $datos['interesado']['ultima_calificacion'] = $ultima;
             PosgradoRepository::guardarDatos((int) $t['id'], $datos);
-            PosgradoRepository::evento((int) $t['id'], Auth::id(), 'captura', 'Apoyo a Grado corrigió la fecha de la última calificación: ' . Flujo::fechaLarga($ultima) . '.');
+            PosgradoRepository::evento((int) $t['id'], Auth::id(), 'captura', 'La Auxiliar de Estudios Avanzados corrigió la fecha de la última calificación: ' . Flujo::fechaLarga($ultima) . '.');
             $t = $this->sincronizar((int) $t['id']);
             [$ev] = $this->evaluar($t);
             if ($ev['art53'] !== 3 && !$ev['requisitosCompletos']) {
@@ -483,7 +483,7 @@ final class GestionController extends PosgradoBase
         Audit::record('posgrado::cotejo', 'correcto', 'Trámite ' . (int) $t['id']);
         $emitido = $this->emitirClave($t, 'cotejo');
         $t = $this->sincronizar((int) $t['id']);
-        Aviso::egresado($t, 'Cotejo realizado', 'Apoyo a Grado cotejó tus originales y emitió el oficio de cotejo para tu director. En cuanto lo firme la Coordinación de Estudios Avanzados podrás proponer tu sínodo y la fecha de tu examen en tu trámite ' . $t['folio'] . '.');
+        Aviso::egresado($t, 'Cotejo realizado', 'La Auxiliar de Estudios Avanzados cotejó tus originales y emitió el oficio de cotejo para tu director. En cuanto lo firme la Coordinación de Estudios Avanzados podrás proponer tu sínodo y la fecha de tu examen en tu trámite ' . $t['folio'] . '.');
         flash($emitido ? 'exito' : 'error', $emitido ? 'Cotejo registrado. El oficio de cotejo quedó en firma de la Coordinación.' : 'Cotejo registrado, pero no se pudo emitir el oficio; intenta emitirlo de nuevo.');
         redirigir($volver);
     }
@@ -551,7 +551,7 @@ final class GestionController extends PosgradoBase
         } elseif ($pend = Flujo::art53Pendiente($t, PosgradoRepository::documentosVigentes((int) $t['id']), $fecha)) {
             $faltas[] = 'para esa fecha el Art. 53 del REA pide validar: ' . implode(' y ', $pend);
         }
-        // Art. 65 del REA: antigüedad de cada integrante (la declara en su visto bueno; Apoyo a Grado la confirma).
+        // Art. 65 del REA: antigüedad de cada integrante (la declara en su visto bueno; la Auxiliar de Estudios Avanzados la confirma).
         $miembros = $t['datos']['sinodo']['miembros'] ?? [];
         $ingreso = [];
         foreach ($miembros as $n => $m) {
@@ -581,7 +581,7 @@ final class GestionController extends PosgradoBase
         PosgradoRepository::evento((int) $t['id'], Auth::id(), 'programacion', 'Examen programado para el ' . Flujo::fechaLarga($fecha) . ' a las ' . $hora . ' horas. ' . Services\Presidencia::texto($miembros, $cargos));
         Audit::record('posgrado::programacion', 'correcto', 'Trámite ' . (int) $t['id']);
         $t = $this->sincronizar((int) $t['id']);
-        Aviso::egresado($t, 'Tu examen definitivo está programado', 'Apoyo a Grado programó tu examen definitivo (examen de grado) para el ' . Flujo::fechaLarga($fecha) . ' a las ' . $hora . ' horas, ' . ($modalidad === 'virtual' ? 'en modalidad virtual' : 'en ' . $lugar) . '. Después la Coordinación firmará tus invitaciones y cada integrante de tu sínodo recibirá la suya por correo. Trámite ' . $t['folio'] . '.');
+        Aviso::egresado($t, 'Tu examen definitivo está programado', 'La Auxiliar de Estudios Avanzados programó tu examen definitivo (examen de grado) para el ' . Flujo::fechaLarga($fecha) . ' a las ' . $hora . ' horas, ' . ($modalidad === 'virtual' ? 'en modalidad virtual' : 'en ' . $lugar) . '. Después la Coordinación firmará tus invitaciones y cada integrante de tu sínodo recibirá la suya por correo. Trámite ' . $t['folio'] . '.');
         $fise = self::revisarFise($t, $fecha);
         flash('exito', 'Examen programado. Ahora emite las invitaciones, el acuse y la notificación al director; quedan en firma de la Coordinación.'
             . ($fise ? ' Firma UAEMéx no vigente a la fecha del examen: ' . implode(' ', $fise) : ''));
@@ -605,12 +605,12 @@ final class GestionController extends PosgradoBase
             redirigir($volver);
         }
         foreach (['solicitud', 'visto_bueno'] as $doc) {
-            Firmas::cancelarDocumento((int) $t['id'], $doc, Auth::id(), 'Apoyo a Grado devolvió la propuesta');
+            Firmas::cancelarDocumento((int) $t['id'], $doc, Auth::id(), 'La Auxiliar de Estudios Avanzados devolvió la propuesta');
         }
         PosgradoRepository::evento((int) $t['id'], Auth::id(), 'observacion', 'Propuesta de sínodo y fecha devuelta: ' . mb_substr($comentario, 0, 400));
         Audit::record('posgrado::devolver', 'correcto', 'Trámite ' . (int) $t['id']);
         $t = $this->sincronizar((int) $t['id']);
-        Aviso::egresado($t, 'Ajusta tu propuesta de sínodo y fecha', "Apoyo a Grado te devolvió tu propuesta con esta observación:\n\n" . $comentario . "\n\nAjústala y envíala de nuevo a firma en tu trámite " . $t['folio'] . '.');
+        Aviso::egresado($t, 'Ajusta tu propuesta de sínodo y fecha', "La Auxiliar de Estudios Avanzados te devolvió tu propuesta con esta observación:\n\n" . $comentario . "\n\nAjústala y envíala de nuevo a firma en tu trámite " . $t['folio'] . '.');
         flash('exito', 'Propuesta devuelta al egresado; se cancelaron las firmas pendientes y hechas.');
         redirigir($volver);
     }
@@ -633,10 +633,10 @@ final class GestionController extends PosgradoBase
             flash('error', 'Escribe por qué se anula (mínimo 10 caracteres).');
             redirigir($volver);
         }
-        Firmas::cancelarDocumento((int) $t['id'], $doc, Auth::id(), 'anulado por Apoyo a Grado: ' . mb_substr($justificacion, 0, 300));
+        Firmas::cancelarDocumento((int) $t['id'], $doc, Auth::id(), 'anulado por la Auxiliar de Estudios Avanzados: ' . mb_substr($justificacion, 0, 300));
         Audit::record('posgrado::anular', 'correcto', 'Trámite ' . (int) $t['id'] . ' · ' . $doc);
         $t = $this->sincronizar((int) $t['id']);
-        Aviso::egresado($t, 'Puedes corregir tus datos', 'Apoyo a Grado anuló «' . Firmas::nombreDocumento($doc) . '» para que corrijas tus datos: ' . $justificacion . ' Después vuelve a pedir la firma en tu trámite ' . $t['folio'] . '.');
+        Aviso::egresado($t, 'Puedes corregir tus datos', 'La Auxiliar de Estudios Avanzados anuló «' . Firmas::nombreDocumento($doc) . '» para que corrijas tus datos: ' . $justificacion . ' Después vuelve a pedir la firma en tu trámite ' . $t['folio'] . '.');
         flash('exito', 'Documento anulado; el egresado puede corregir sus datos y pedir de nuevo la firma.');
         redirigir($volver);
     }
@@ -659,7 +659,7 @@ final class GestionController extends PosgradoBase
         }
         PosgradoRepository::guardarHito((int) $t['id'], 'acuse_cierre', ['justificacion' => mb_substr($justificacion, 0, 900)], Auth::id());
         PosgradoRepository::evento((int) $t['id'], Auth::id(), 'justificacion', 'Invitaciones cerradas sin todos los acuses. Justificación: ' . $justificacion, false);
-        PosgradoRepository::evento((int) $t['id'], Auth::id(), 'acuse', 'Apoyo a Grado cerró las invitaciones al sínodo.');
+        PosgradoRepository::evento((int) $t['id'], Auth::id(), 'acuse', 'La Auxiliar de Estudios Avanzados cerró las invitaciones al sínodo.');
         Audit::record('posgrado::cerrar_acuse', 'correcto', 'Trámite ' . (int) $t['id']);
         $this->sincronizar((int) $t['id']);
         flash('exito', 'Invitaciones cerradas.');
@@ -740,7 +740,7 @@ final class GestionController extends PosgradoBase
         PosgradoRepository::evento((int) $t['id'], Auth::id(), 'expediente', 'Expediente integrado. Trámite concluido.');
         Audit::record('posgrado::expediente', 'correcto', 'Trámite ' . (int) $t['id']);
         $t = $this->sincronizar((int) $t['id']);
-        Aviso::egresado($t, 'Tu trámite de evaluación de grado concluyó', 'Apoyo a Grado integró tu expediente (' . $t['folio'] . '). ¡Felicidades por tu grado!');
+        Aviso::egresado($t, 'Tu trámite de evaluación de grado concluyó', 'La Auxiliar de Estudios Avanzados integró tu expediente (' . $t['folio'] . '). ¡Felicidades por tu grado!');
         flash('exito', 'Expediente integrado: el trámite quedó concluido.');
         redirigir($volver);
     }
@@ -773,7 +773,7 @@ final class GestionController extends PosgradoBase
     }
 
     /**
-     * Formato 26: guarda las casillas que marcó Apoyo a Grado y lo emite para la firma en línea de la Coordinación.
+     * Formato 26: guarda las casillas que marcó la Auxiliar de Estudios Avanzados y lo emite para la firma en línea de la Coordinación.
      * Puede llenarse con casillas pendientes (se vuelve a emitir al completarlas), pero sin todas no se programa el examen.
      */
     public function revision(string $id): void

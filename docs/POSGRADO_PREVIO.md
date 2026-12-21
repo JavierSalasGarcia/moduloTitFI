@@ -29,8 +29,8 @@ propuesta de sínodo y la programación.
    suplentes, a lo más un propietario externo al programa; la misma regla vale para el definitivo). «Guardar y enviar a firma» emite la solicitud
    (firma el director) y el visto bueno (firma cada sinodal), cada quien con su enlace personal por correo. Si cambian
    nombres, fecha u hora antes de que firmen todos, los documentos se regeneran y se piden de nuevo las firmas.
-2. **Requisitos**: el egresado o su dirección suben los PDF; Apoyo a Grado los valida o devuelve.
-3. **Programación** (`POST posgrado/gestion/{id}/previo/programar`, Apoyo a Grado): pide requisitos validados, la firma del
+2. **Requisitos**: el egresado o su dirección suben los PDF; la Auxiliar de Estudios Avanzados los valida o devuelve.
+3. **Programación** (`POST posgrado/gestion/{id}/previo/programar`, la Auxiliar de Estudios Avanzados): pide requisitos validados, la firma del
    director y de todo el sínodo, sin respuestas «No», y la fecha a 10 días hábiles o más de la **recepción total** (la última
    validación o firma). **No hay salvedades**: con una falta no se programa. El definitivo tampoco admite salvedades y su
    fecha queda a 10 días hábiles o más (Art. 66). Al programar se emiten los
@@ -38,13 +38,13 @@ propuesta de sínodo y la programación.
    egresado, al director y codirector y a la Coordinación. Se puede reprogramar; también devolver la propuesta
    (`…/previo/devolver`), lo que cancela la solicitud, el visto bueno y sus firmas.
 4. **Invitaciones**: firmadas por la Coordinación, cada sinodal recibe por correo su invitación y acusa de recibido en
-   línea. El egresado le entrega la tesis. Los acuses deben quedar al menos 2 días antes; Apoyo a Grado puede cerrar sin
+   línea. El egresado le entrega la tesis. Los acuses deben quedar al menos 2 días antes; la Auxiliar de Estudios Avanzados puede cerrar sin
    todos con justificación (`…/previo/cerrar-acuse`).
-5. **Registro** (`…/previo/resultado`): Apoyo a Grado registra la fecha en que se realizó y confirma que revisó el Libro de
+5. **Registro** (`…/previo/resultado`): la Auxiliar de Estudios Avanzados registra la fecha en que se realizó y confirma que revisó el Libro de
    Exámenes Previos (el acta se llena a mano). En línea, primero valida el reporte final de observaciones. La fecha queda
    como `fecha_previo` del interesado (va en el voto aprobatorio) y el trámite pasa al momento 1.
 
-**Previo presentado antes de Traza FI**: el egresado no puede declararlo. Sube los requisitos, Apoyo a Grado los valida y
+**Previo presentado antes de Traza FI**: el egresado no puede declararlo. Sube los requisitos, la Auxiliar de Estudios Avanzados los valida y
 registra el previo (`…/previo/resultado` con `externo=1`): confirma que tiene el oficio del director y el visto bueno
 firmado, que revisó el Libro de Exámenes Previos y anota de dónde consta.
 
@@ -54,11 +54,11 @@ firmado, que revisó el Libro de Exámenes Previos y anota de dónde consta.
   quien con su enlace. El requisito queda listo cuando firman todos (`Firmas::POR_ENLACE`, migración 097).
 - **Art. 53, plazos** (`Flujo::tramoArt53`): de la fecha de registro de la última calificación a la del examen. Hasta
   6 meses no se pide nada; hasta 24, autorización de la Comisión Académica del Programa; hasta 48, además la constancia
-  del examen de suficiencia académica; después no procede. El egresado captura la fecha y Apoyo a Grado la confirma en el
+  del examen de suficiencia académica; después no procede. El egresado captura la fecha y la Auxiliar de Estudios Avanzados la confirma en el
   cotejo. El último tramo de 2 años se cuenta corrido desde el fin del anterior.
 - **Art. 65, presidente y secretario** (`Services\Presidencia`): preside quien tenga mayor antigüedad en la UAEMéx (el
   Director de la Facultad, si está en el sínodo) y es secretario quien tenga la menor, sin que pueda serlo alguien
-  externo al programa. Cada sinodal de la UAEMéx declara su fecha de ingreso al firmar el visto bueno y Apoyo a Grado la
+  externo al programa. Cada sinodal de la UAEMéx declara su fecha de ingreso al firmar el visto bueno y la Auxiliar de Estudios Avanzados la
   confirma al programar. El Rector no se detecta solo.
 
 No automatizado: el Art. 77 encarga al Comité de Tutores determinar que el trabajo está listo y proponer el sínodo; en la
@@ -66,11 +66,11 @@ plataforma la propuesta la capturan el egresado y su dirección.
 
 ## Quién ve qué y recordatorios
 
-- El egresado, su director y codirector (por correo, `PosgradoAccess::rolDireccion`) y Apoyo a Grado ven el mismo flujo:
+- El egresado, su director y codirector (por correo, `PosgradoAccess::rolDireccion`) y la Auxiliar de Estudios Avanzados ven el mismo flujo:
   requisitos, firmas por persona, programación, invitaciones y acuses.
 - **Recordatorios** (`POST posgrado/tramite/{id}/recordar`, `Posgrado\Services\Recordatorios`): la tarjeta «Quién falta y
   recordatorios» lista a quien tiene algo pendiente: firmantes por enlace (se les reenvía un enlace nuevo), la Coordinación
-  (documentos por firmar), Apoyo a Grado (cuando el paso le toca) y el egresado (lo recuerdan su dirección o el personal).
+  (documentos por firmar), la Auxiliar de Estudios Avanzados (cuando el paso le toca) y el egresado (lo recuerdan su dirección o el personal).
   Cada destinatario recibe a lo más un recordatorio cada 12 horas por trámite (`pos_eventos` tipo `rec:<clave>`); queda en
   la bitácora quién lo mandó. Sirve también para los firmantes del definitivo.
 - Avisos: `Aviso::direccion` (director y codirector), `Aviso::apoyo` (personal de `posgrado.departamentos`/`gestores`),

@@ -6,8 +6,9 @@ $cfg = AgendaExamen::config();
 $espacios = AgendaExamen::espacios();
 $lugares = implode(' o ', array_map(static fn(array $x): string => (string) $x['nombre'], $espacios));
 $minima = AgendaExamen::fechaMinima()->format('Y-m-d');
-$borradorAg = $_SESSION['_agenda_borrador'][$t['id']] ?? [];
-$listo = $etapa['propia_ok'] && $etapa['faltan'] === 0 && $etapa['rechazados'] === 0 && $etapa['por_firmas_ext'] === 0;
+$borradorAg = $_SESSION['_agenda_borrador'][$t['id']] ?? ($etapa['agenda'] === 'definitivo' ? \App\Modules\Titulacion\Services\Aplazamiento::sinodoPropuesto($t) : []);
+$sinValidar = \App\Modules\Titulacion\Flujo::sinValidar($etapa);
+$listo = $etapa['propia_ok'] && !$sinValidar;
 $examen = $etapa['agenda'] === 'previo' ? 'examen previo' : 'examen definitivo';
 $etqs = [];
 for ($i = 1; $i <= $cfg['propietarios']; $i++) { $etqs[] = 'Propietario · ' . \App\Modules\Titulacion\Services\AgendaExamen::FUNCIONES[\App\Modules\Titulacion\Services\AgendaExamen::funcion($i, (int) $cfg['propietarios'])]; }
@@ -17,7 +18,7 @@ for ($i = 1; $i <= $cfg['suplentes']; $i++) { $etqs[] = 'Suplente' . ($cfg['supl
 <p class="texto-secundario">El examen se realiza en <strong><?= e($lugares !== '' ? $lugares : 'el lugar que defina Titulación') ?></strong><?= count($espacios) > 1 ? ', el que tú elijas,' : '' ?> y se apartan <?= (int) round($cfg['duracion'] / 60 * 10) / 10 ?> horas. Puedes elegir a partir del <strong><?= e(date('d/m/Y', strtotime($minima))) ?></strong> (<?= (int) $cfg['dias'] ?> días hábiles después de hoy), en horario de <?= e($cfg['inicio']) ?> a <?= e($cfg['fin']) ?> h. Solo puedes apartar el espacio una vez para este examen.</p>
 <?php if (!$editable): ?>
 <?php elseif (!$listo): ?>
-  <p class="tit-aviso">Completa los datos y sube todos los documentos de esta etapa para elegir la fecha.</p>
+  <p class="tit-aviso"><?= $etapa['propia_ok'] ? e(\App\Modules\Titulacion\Flujo::textoSinValidar($etapa)) : 'Completa los datos de esta etapa y sube sus documentos para elegir la fecha.' ?></p>
 <?php elseif (!$espacios): ?>
   <p class="tit-aviso">Titulación aún no configura el lugar de los exámenes. Avisa al Departamento de Evaluación Profesional.</p>
 <?php else: ?>

@@ -227,7 +227,7 @@
   "movil": false,
   "opcion": "tesis",
   "orden": 15,
-  "pie": "Bandeja de Apoyo a Grado: trámites por momento y documentos por validar.",
+  "pie": "Bandeja de la Auxiliar de Estudios Avanzados: trámites por momento y documentos por validar.",
   "tarea": "bandeja"
  },
  "tesis_apoyo_grado_02_expediente": {
@@ -557,7 +557,7 @@
   "movil": false,
   "opcion": "tesis",
   "orden": 11,
-  "pie": "Con todo subido, el siguiente paso es de Apoyo a Grado: revisar tus documentos.",
+  "pie": "Con todo subido, el siguiente paso es de la Auxiliar de Estudios Avanzados: revisar tus documentos.",
   "tarea": "siguiente"
  },
  "tesis_egresado_12_movil_tramite": {
@@ -579,7 +579,7 @@
   "movil": false,
   "opcion": "tesis",
   "orden": 19,
-  "pie": "Si Apoyo a Grado te devuelve un documento, tu siguiente paso te lleva a corregirlo.",
+  "pie": "Si la Auxiliar de Estudios Avanzados te devuelve un documento, tu siguiente paso te lleva a corregirlo.",
   "tarea": "devuelto"
  },
  "tesis_egresado_14_corregir": {
@@ -590,7 +590,7 @@
   "movil": false,
   "opcion": "tesis",
   "orden": 20,
-  "pie": "Documento devuelto: lees la observación de Apoyo a Grado, eliges el PDF corregido y pulsas «Reemplazar».",
+  "pie": "Documento devuelto: lees la observación de la Auxiliar de Estudios Avanzados, eliges el PDF corregido y pulsas «Reemplazar».",
   "tarea": "corregir"
  },
  "tesis_egresado_15_siguiente_sinodo": {
@@ -799,7 +799,7 @@
   "movil": false,
   "opcion": "tesis",
   "orden": 51,
-  "pie": "Supervisión: la misma bandeja de Apoyo a Grado, para consultar.",
+  "pie": "Supervisión: la misma bandeja de la Auxiliar de Estudios Avanzados, para consultar.",
   "tarea": "bandeja"
  },
  "tesis_supervision_02_tramite_admin": {

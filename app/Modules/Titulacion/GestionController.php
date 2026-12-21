@@ -160,6 +160,23 @@ final class GestionController extends TitulacionBase
         }
     }
 
+    /** Aviso al pasante de que su evaluación quedó aplazada y qué sigue. */
+    private static function avisarAplazamiento(array $t): void
+    {
+        $nombre = (string) ($t['datos']['datos']['nombre'] ?? $t['alumno_nombre'] ?? '');
+        $conTrabajo = ($t['tipo'] ?? '') === 'con_trabajo';
+        try {
+            Services\Correo::enviar((string) $t['alumno_email'], $nombre, 'Evaluación aplazada · ' . $t['folio'],
+                'Titulación registró tu evaluación como aplazada. Tu trámite ' . $t['folio'] . ' sigue abierto: se conservan tus documentos validados y cotejados. '
+                . ($conTrabajo
+                    ? 'Qué hacer: abre tu trámite y elige la fecha de tu nuevo examen definitivo; tu sínodo anterior aparece como propuesta y puedes ajustarlo.'
+                    : 'Titulación te citará de nuevo para la toma de protesta.'),
+                'Abrir mi trámite', Services\Correo::enlace('titulacion/licenciatura/tramite/' . (int) $t['id']), 'aplazado', (int) $t['id']);
+        } catch (Throwable $e) {
+            error_log('Titulación: no se avisó el aplazamiento: ' . $e->getMessage());
+        }
+    }
+
     /** Segunda validación: el personal comparó el PDF con el original. No depende de la de formato y no estampa nada en el PDF. */
     public function cotejo(string $id, string $docId): void
     {
@@ -318,6 +335,16 @@ final class GestionController extends TitulacionBase
             }
             $idX = TitulacionRepository::registrarDocumento((int) $t['id'], $etapaClave, $extra['clave'], 'personal', 'aprobado', $rutaX, $extra['clave'] . '_' . $t['folio'] . '.pdf', Auth::id());
             SubdireccionFirma::solicitar($t, $idX, (string) $extra['clave'], (string) $extra['nombre'], $cajaX);
+        }
+        if ($etapaClave === 'resultado' && ($datos['resultado'] ?? '') === 'aplazado') {
+            // Aplazado no concluye el trámite: queda el acta y el trámite regresa a programar un nuevo examen.
+            Services\Actas::registrar($t, (string) ($datos['acta'] ?? ''), true, (string) ($datos['fecha'] ?? ''));
+            Services\Aplazamiento::registrar($t, $datos, Auth::id());
+            Audit::record('titulacion::aplazado', 'correcto', 'Trámite ' . $t['id']);
+            $this->sincronizar((int) $t['id']);
+            self::avisarAplazamiento($t);
+            flash('exito', 'Evaluación aplazada registrada. El trámite regresó a la programación de un nuevo examen; se conservan los documentos validados y cotejados.');
+            redirigir('titulacion/gestion/' . $t['id']);
         }
         TitulacionRepository::guardarHito((int) $t['id'], $etapaClave, $datos, Auth::id());
         if ($etapaClave === 'resultado') {

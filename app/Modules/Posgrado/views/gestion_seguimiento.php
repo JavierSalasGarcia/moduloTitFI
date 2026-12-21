@@ -23,7 +23,7 @@ $enlace = static fn(array $extra): string => url($base . '?' . http_build_query(
     <a class="pos-contador <?= $sem === $k ? 'activo' : '' ?>" href="<?= e($enlace(['sem' => $sem === $k ? '' : $k])) ?>"><b><span class="sem <?= e($k) ?>" aria-hidden="true"></span><?= (int) $resumen[$k] ?></b><span><?= e($t) ?></span></a>
   <?php endforeach; ?>
 </div>
-<p class="texto-secundario" style="font-size:13px">Verde: menos de <?= (int) $umbrales['ambar'] ?> días hábiles sin movimiento. Ámbar: desde <?= (int) $umbrales['ambar'] ?>. Rojo: desde <?= (int) $umbrales['rojo'] ?>. Si el siguiente paso le toca a Apoyo a Grado o a la Coordinación, ámbar desde 3 y rojo desde 6. Los umbrales se cambian en Ajustes (<code>posgrado_traza_ambar</code>, <code>posgrado_traza_rojo</code>).</p>
+<p class="texto-secundario" style="font-size:13px">Verde: menos de <?= (int) $umbrales['ambar'] ?> días hábiles sin movimiento. Ámbar: desde <?= (int) $umbrales['ambar'] ?>. Rojo: desde <?= (int) $umbrales['rojo'] ?>. Si el siguiente paso le toca a la Auxiliar de Estudios Avanzados o a la Coordinación, ámbar desde 3 y rojo desde 6. Los umbrales se cambian en Ajustes (<code>posgrado_traza_ambar</code>, <code>posgrado_traza_rojo</code>).</p>
 <?php endif; ?>
 
 <section class="tarjeta">

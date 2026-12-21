@@ -141,7 +141,7 @@ final class Flujo
             $faltan[] = $problema;
         }
         if (($s['fecha'] ?? '') !== '' && self::art53($t, [], (string) $s['fecha']) === 3) {
-            $faltan[] = 'una fecha dentro de los plazos del Art. 53 del REA (ya vencieron: comunícate con Apoyo a Grado)';
+            $faltan[] = 'una fecha dentro de los plazos del Art. 53 del REA (ya vencieron: comunícate con la Auxiliar de Estudios Avanzados)';
         }
         return $faltan;
     }
@@ -236,7 +236,7 @@ final class Flujo
     public static function evaluarPrevio(array $t, array $docs, array $hitos, array $firmas): array
     {
         $p = $t['datos']['previo'] ?? [];
-        // Solo Apoyo a Grado puede registrar un previo presentado antes de Traza FI, y con los requisitos ya validados.
+        // Solo la Auxiliar de Estudios Avanzados puede registrar un previo presentado antes de Traza FI, y con los requisitos ya validados.
         $externo = !empty($hitos['resultado_previo']['datos']['externo']);
         $enLinea = ($p['modalidad'] ?? '') === 'en_linea' || (($hitos['programacion_previo']['datos']['modalidad'] ?? '') === 'en_linea');
         $reqs = [];
@@ -469,13 +469,13 @@ final class Flujo
         $espera = static fn(array $f): string => Services\Firmas::espera($f);
 
         if ($t['estado'] === 'cancelado') {
-            return $p('Trámite cancelado', 'Este trámite ya no está activo. Si necesitas retomarlo, comunícate con Apoyo a Grado.', 'nadie');
+            return $p('Trámite cancelado', 'Este trámite ya no está activo. Si necesitas retomarlo, comunícate con la Auxiliar de Estudios Avanzados.', 'nadie');
         }
         if ($t['estado'] === 'abandonado') {
             return $p('Trámite en pausa', 'El egresado dejó este trámite en pausa. Se conserva todo y puede retomarlo donde se quedó; mientras tanto nadie puede firmar en él.', 'nadie');
         }
         if ($ev['completo']) {
-            return $p('¡Felicidades! Tu trámite concluyó', 'Apoyo a Grado integró tu expediente. Recuerda que tu director debe subir tu tesis al Repositorio Institucional.', 'nadie');
+            return $p('¡Felicidades! Tu trámite concluyó', 'La Auxiliar de Estudios Avanzados integró tu expediente. Recuerda que tu director debe subir tu tesis al Repositorio Institucional.', 'nadie');
         }
         switch ($ev['actual']) {
             case 0:
@@ -486,7 +486,7 @@ final class Flujo
                 }
                 if ($ev['devueltos']) {
                     $r = $reqs[$ev['devueltos'][0]];
-                    return $p('Corrige: ' . $r['nombre'], 'Apoyo a Grado te devolvió este documento con una observación. Léela, corrígelo y vuelve a subirlo.', 'tuyo', 'req-' . $r['clave'], 'Ver la observación');
+                    return $p('Corrige: ' . $r['nombre'], 'La Auxiliar de Estudios Avanzados te devolvió este documento con una observación. Léela, corrígelo y vuelve a subirlo.', 'tuyo', 'req-' . $r['clave'], 'Ver la observación');
                 }
                 if ($ev['porEnviar']) {
                     return $p('Envía tus documentos a validación', self::sinEnviar($ev['porEnviar']), 'tuyo', 'checklist', 'Ir a enviar');
@@ -506,16 +506,16 @@ final class Flujo
                     return $p($espera($f), 'Cada firmante del voto aprobatorio recibió por correo su enlace. Si no lo encuentra, revisa que su correo esté bien escrito o reenvíale el enlace.', 'espera', 'req-voto_aprobatorio', null, (int) $f['id']);
                 }
                 if ($ev['enRevision'] > 0) {
-                    return $p('Apoyo a Grado revisa tus documentos', 'Ya subiste todo. Mientras los validan puedes llevar tus originales a cotejo y entregar las fotografías en Estudios Avanzados; también puede llevarlos un amigo o familiar.', 'personal', 'requisitos');
+                    return $p('La Auxiliar de Estudios Avanzados revisa tus documentos', 'Ya subiste todo. Mientras los validan puedes llevar tus originales a cotejo y entregar las fotografías en Estudios Avanzados; también puede llevarlos un amigo o familiar.', 'personal', 'requisitos');
                 }
                 if (($reqs['no_adeudo_mobiliario']['estado'] ?? '') === 'en_firma') {
-                    return $p('La Coordinación firma tu constancia de no adeudo', 'Apoyo a Grado ya emitió tu constancia de no adeudo de mobiliario y equipo; aparecerá aquí en cuanto la firme la Coordinación de Estudios Avanzados.', 'personal', 'requisitos');
+                    return $p('La Coordinación firma tu constancia de no adeudo', 'La Auxiliar de Estudios Avanzados ya emitió tu constancia de no adeudo de mobiliario y equipo; aparecerá aquí en cuanto la firme la Coordinación de Estudios Avanzados.', 'personal', 'requisitos');
                 }
                 if (in_array('no_adeudo_mobiliario', $ev['sinGenerar'], true)) {
-                    return $p('Pide tu constancia de no adeudo', 'Tus PDF están validados. Pide a Apoyo a Grado tu constancia de no adeudo de mobiliario y equipo' . ($ev['porCotejar'] ? ' y lleva tus originales a cotejo.' : '.'), 'personal', 'requisitos');
+                    return $p('Pide tu constancia de no adeudo', 'Tus PDF están validados. Pide a la Auxiliar de Estudios Avanzados tu constancia de no adeudo de mobiliario y equipo' . ($ev['porCotejar'] ? ' y lleva tus originales a cotejo.' : '.'), 'personal', 'requisitos');
                 }
                 if (isset($ev['hitos']['cotejo'])) {
-                    return $p('La Coordinación firma tu oficio de cotejo', 'Apoyo a Grado ya cotejó tus originales. En cuanto la Coordinación de Estudios Avanzados firme el oficio de cotejo podrás proponer tu sínodo.', 'personal', 'requisitos');
+                    return $p('La Coordinación firma tu oficio de cotejo', 'La Auxiliar de Estudios Avanzados ya cotejó tus originales. En cuanto la Coordinación de Estudios Avanzados firme el oficio de cotejo podrás proponer tu sínodo.', 'personal', 'requisitos');
                 }
                 if ($ev['porCotejar']) {
                     return $p('Lleva tus originales a cotejo', 'Tus documentos están validados. Falta cotejar con el original: ' . implode('; ', array_map(static fn(string $c): string => $reqs[$c]['nombre'], $ev['porCotejar']))
@@ -524,7 +524,7 @@ final class Flujo
                 if ($ev['fisicosPend']) {
                     return $p('Entrega lo que falta en persona', 'Tus originales ya están cotejados. Falta entregar en Estudios Avanzados: ' . implode('; ', array_map(static fn(string $c): string => $reqs[$c]['nombre'], $ev['fisicosPend'])) . '.', 'tuyo', 'requisitos');
                 }
-                return $p('Apoyo a Grado emite tu oficio de cotejo', 'Tus documentos están validados y cotejados con el original. En cuanto la Coordinación de Estudios Avanzados firme el oficio de cotejo podrás proponer tu sínodo.', 'personal', 'requisitos');
+                return $p('La Auxiliar de Estudios Avanzados emite tu oficio de cotejo', 'Tus documentos están validados y cotejados con el original. En cuanto la Coordinación de Estudios Avanzados firme el oficio de cotejo podrás proponer tu sínodo.', 'personal', 'requisitos');
             case 2:
                 if ($ev['faltanSinodo']) {
                     return $p('Propón tu sínodo y la fecha de tu examen definitivo', 'Captura a los cinco propietarios y los dos suplentes con su correo, la fecha y la hora. Elige una fecha con al menos ' . Catalogo::DIAS_MINIMOS . ' días hábiles de anticipación (te sugerimos ' . Catalogo::DIAS_SUGERIDOS . ').', 'tuyo', 'sinodo', 'Proponer sínodo y fecha');
@@ -539,15 +539,15 @@ final class Flujo
                     return $p($f ? $espera($f) : 'Esperando firmas', 'Aún esperan firmar: ' . implode(', ', array_unique($faltan)) . '. Cada quien recibió su enlace por correo; puedes reenviarlo o corregir su correo abajo.', 'espera', 'firmas-m2', null, $f ? (int) $f['id'] : null);
                 }
                 if ($ev['respuestasNo']) {
-                    return $p('Apoyo a Grado revisa tu propuesta', $ev['respuestasNo'][0]['nombre'] . ' contestó «No» en el visto bueno. Apoyo a Grado decidirá si la valida o te la devuelve para ajustarla.', 'personal', 'firmas-m2');
+                    return $p('La Auxiliar de Estudios Avanzados revisa tu propuesta', $ev['respuestasNo'][0]['nombre'] . ' contestó «No» en el visto bueno. La Auxiliar de Estudios Avanzados decidirá si la valida o te la devuelve para ajustarla.', 'personal', 'firmas-m2');
                 }
                 if ($ev['externos'] && !$ev['externosAlta']) {
-                    return $p('Apoyo a Grado verifica a tus sinodales externos', 'Revisan que estén dados de alta en Control Escolar. Si falta algún documento del profesor, te lo pedirán a ti y a tu director.', 'personal', 'sinodo');
+                    return $p('La Auxiliar de Estudios Avanzados verifica a tus sinodales externos', 'Revisan que estén dados de alta en Control Escolar. Si falta algún documento del profesor, te lo pedirán a ti y a tu director.', 'personal', 'sinodo');
                 }
-                return $p('Apoyo a Grado programa tu examen definitivo', 'Ya firmaron tu director y tu sínodo. Apoyo a Grado confirmará la fecha, la hora y el lugar.', 'personal', 'sinodo');
+                return $p('La Auxiliar de Estudios Avanzados programa tu examen definitivo', 'Ya firmaron tu director y tu sínodo. La Auxiliar de Estudios Avanzados confirmará la fecha, la hora y el lugar.', 'personal', 'sinodo');
             case 3:
                 if (!$ev['invitacionesListas']) {
-                    return $p('Apoyo a Grado prepara tus invitaciones', 'Tu examen definitivo ya está programado. Apoyo a Grado emitirá los oficios de invitación, el acuse y la notificación a tu director.', 'personal', 'invitaciones');
+                    return $p('La Auxiliar de Estudios Avanzados prepara tus invitaciones', 'Tu examen definitivo ya está programado. La Auxiliar de Estudios Avanzados emitirá los oficios de invitación, el acuse y la notificación a tu director.', 'personal', 'invitaciones');
                 }
                 if (!$ev['invitacionesFirmadas']) {
                     return $p('La Coordinación firma tus invitaciones', 'En cuanto la Coordinación de Estudios Avanzados firme los oficios, cada integrante de tu sínodo recibirá el suyo por correo para acusar de recibido en línea.', 'personal', 'invitaciones');
@@ -557,7 +557,7 @@ final class Flujo
                     return $p('Esperando el acuse de recibido de ' . $f['nombre'] . ($f['enviada_en'] ? ' (enviada el ' . date('d/m/Y', strtotime((string) $f['enviada_en'])) . ')' : ''),
                         'Cada integrante recibió su invitación por correo y acusa de recibido en línea. Entrégales tu trabajo final; puedes reenviarles el enlace abajo.', 'espera', 'invitaciones', null, (int) $f['id']);
                 }
-                return $p('Apoyo a Grado cierra las invitaciones', 'Tu sínodo ya recibió sus invitaciones.', 'personal', 'invitaciones');
+                return $p('La Auxiliar de Estudios Avanzados cierra las invitaciones', 'Tu sínodo ya recibió sus invitaciones.', 'personal', 'invitaciones');
             default:
                 $prog = $ev['hitos']['programacion']['datos'] ?? [];
                 if (!isset($ev['hitos']['resultado'])) {
@@ -566,13 +566,13 @@ final class Flujo
                 if ($ev['aprobado'] && $ev['folioSicde'] === '') {
                     return $p('Registra tu grado en el SICDE', 'Tienes 48 horas después del examen para registrar tu grado electrónico en el portal de alumnos de Control Escolar. Después captura aquí el folio de seguimiento.', 'tuyo', 'cierre', 'Capturar mi folio');
                 }
-                return $p('Apoyo a Grado integra tu expediente', 'Emitirán las constancias de tu sínodo y el formato de integración de expediente; la Coordinación las firma en línea y aparecerán aquí. Te avisaremos al concluir.', 'personal', 'cierre');
+                return $p('La Auxiliar de Estudios Avanzados integra tu expediente', 'Emitirán las constancias de tu sínodo y el formato de integración de expediente; la Coordinación las firma en línea y aparecerán aquí. Te avisaremos al concluir.', 'personal', 'cierre');
         }
     }
 
     private static function sinEnviar(array $claves): string
     {
-        return (count($claves) === 1 ? 'Tienes 1 documento subido sin enviar.' : 'Tienes ' . count($claves) . ' documentos subidos sin enviar.') . ' Apoyo a Grado los ve cuando pulses «Enviar a validación»; puedes seguir subiendo los demás después.';
+        return (count($claves) === 1 ? 'Tienes 1 documento subido sin enviar.' : 'Tienes ' . count($claves) . ' documentos subidos sin enviar.') . ' La Auxiliar de Estudios Avanzados los ve cuando pulses «Enviar a validación»; puedes seguir subiendo los demás después.';
     }
 
     /** Siguiente paso mientras va en el examen previo. */
@@ -584,7 +584,7 @@ final class Flujo
         }
         if ($pv['devueltos']) {
             $r = $reqs[$pv['devueltos'][0]];
-            return $p('Corrige: ' . $r['nombre'], 'Apoyo a Grado te devolvió este documento con una observación. Léela, corrígelo y vuelve a subirlo.', 'tuyo', 'prev-' . $r['clave'], 'Ver la observación');
+            return $p('Corrige: ' . $r['nombre'], 'La Auxiliar de Estudios Avanzados te devolvió este documento con una observación. Léela, corrígelo y vuelve a subirlo.', 'tuyo', 'prev-' . $r['clave'], 'Ver la observación');
         }
         if ($pv['porEnviar']) {
             return $p('Envía tus documentos a validación', self::sinEnviar($pv['porEnviar']), 'tuyo', 'checklist', 'Ir a enviar');
@@ -606,17 +606,17 @@ final class Flujo
                 return $p($f ? $espera($f) : 'Esperando firmas', 'Aún esperan firmar: ' . implode(', ', array_unique($faltan)) . '. Cada quien recibió su enlace por correo; puedes enviarle un recordatorio o corregir su correo.', 'espera', 'previo-firmas', null, $f ? (int) $f['id'] : null);
             }
             if ($pv['enRevision'] > 0) {
-                return $p('Apoyo a Grado revisa tus requisitos del previo', 'Ya subiste todo y firmaron tu director y tu sínodo. En cuanto validen tus documentos programarán tu examen previo.', 'personal', 'previo-requisitos');
+                return $p('La Auxiliar de Estudios Avanzados revisa tus requisitos del previo', 'Ya subiste todo y firmaron tu director y tu sínodo. En cuanto validen tus documentos programarán tu examen previo.', 'personal', 'previo-requisitos');
             }
             if ($pv['respuestasNo']) {
-                return $p('Apoyo a Grado revisa tu propuesta del previo', $pv['respuestasNo'][0]['nombre'] . ' contestó «No» en el visto bueno. Apoyo a Grado decidirá si la programa o te la devuelve para ajustarla.', 'personal', 'previo-firmas');
+                return $p('La Auxiliar de Estudios Avanzados revisa tu propuesta del previo', $pv['respuestasNo'][0]['nombre'] . ' contestó «No» en el visto bueno. La Auxiliar de Estudios Avanzados decidirá si la programa o te la devuelve para ajustarla.', 'personal', 'previo-firmas');
             }
-            return $p('Apoyo a Grado programa tu examen previo', 'Recibimos el total de tus requisitos' . ($pv['recepcion'] !== '' ? ' (' . self::fechaLarga($pv['recepcion']) . ')' : '') . '. Apoyo a Grado confirmará la fecha, la hora y el lugar o la plataforma.', 'personal', 'previo-programacion');
+            return $p('La Auxiliar de Estudios Avanzados programa tu examen previo', 'Recibimos el total de tus requisitos' . ($pv['recepcion'] !== '' ? ' (' . self::fechaLarga($pv['recepcion']) . ')' : '') . '. La Auxiliar de Estudios Avanzados confirmará la fecha, la hora y el lugar o la plataforma.', 'personal', 'previo-programacion');
         }
         $prog = $pv['prog'];
         $cuando = self::fechaLarga((string) ($prog['fecha'] ?? '')) . ' a las ' . ($prog['hora'] ?? '') . ' horas';
         if (!$pv['invitacionesListas']) {
-            return $p('Apoyo a Grado prepara las invitaciones de tu previo', 'Tu examen previo quedó programado para el ' . $cuando . '. Apoyo a Grado emitirá los oficios de invitación y el acuse.', 'personal', 'previo-invitaciones');
+            return $p('La Auxiliar de Estudios Avanzados prepara las invitaciones de tu previo', 'Tu examen previo quedó programado para el ' . $cuando . '. La Auxiliar de Estudios Avanzados emitirá los oficios de invitación y el acuse.', 'personal', 'previo-invitaciones');
         }
         if (!$pv['invitacionesFirmadas']) {
             return $p('La Coordinación firma las invitaciones de tu previo', 'En cuanto la Coordinación de Estudios Avanzados las firme, cada integrante de tu sínodo recibirá la suya por correo para acusar de recibido en línea.', 'personal', 'previo-invitaciones');
@@ -631,7 +631,7 @@ final class Flujo
         if (($prog['fecha'] ?? '9999') > date('Y-m-d')) {
             return $p('Presenta tu examen previo', 'Tu examen previo es el ' . $cuando . ', ' . (($prog['modalidad'] ?? '') === 'en_linea' ? 'en línea (' . ($prog['plataforma'] ?? '') . ')' : 'en ' . ($prog['lugar'] ?? 'el lugar indicado')) . '. ¡Mucho éxito!', 'tuyo', 'previo-invitaciones');
         }
-        return $p('Apoyo a Grado registra tu examen previo', 'Revisarán el Libro de Exámenes Previos e integrarán tu expediente. Después sigue tu examen definitivo.', 'personal', 'previo-resultado');
+        return $p('La Auxiliar de Estudios Avanzados registra tu examen previo', 'Revisarán el Libro de Exámenes Previos e integrarán tu expediente. Después sigue tu examen definitivo.', 'personal', 'previo-resultado');
     }
 
     /** «viernes 2 de octubre de 2026» */

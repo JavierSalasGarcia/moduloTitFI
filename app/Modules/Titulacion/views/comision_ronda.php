@@ -27,7 +27,7 @@ $vuelta = Mensajes::ordinal((int) $r['numero']);
   </section>
 <?php endif; ?>
 
-<p class="tit-aviso"><strong>Doble ciego.</strong> Los revisores solo reciben una copia del protocolo sin el nombre del pasante ni de su asesoría (<a href="<?= url(\App\Modules\Titulacion\Services\Archivos::url('protocolo', (int) $r['id'])) ?>" target="_blank" rel="noopener">tú ves el documento completo</a>). El pasante sí conocerá a sus revisores cuando reciba el resultado. Al aprobarse, la plataforma le agrega la portada con los nombres y firmas y lo entrega al pasante, a la asesoría y a ti.</p>
+<p class="tit-aviso"><strong>Doble ciego.</strong> Los revisores solo reciben una copia del protocolo sin el nombre del pasante ni de su asesoría (<a href="<?= url(\App\Modules\Titulacion\Services\Archivos::url('protocolo', (int) $r['id'])) ?>" target="_blank" rel="noopener">tú ves el documento completo</a>). El pasante y su asesoría nunca conocen a los revisores: las observaciones les llegan como «Revisor 1, 2…». Al aprobarse, la plataforma le agrega la portada con el folio, los nombres del pasante y de la asesoría y tu sello, y lo entrega al pasante, a la asesoría y a ti.</p>
 
 <?php if ($correccion && $r['estado'] === 'en_comision'): ?>
   <p class="tit-aviso">Es la versión corregida del protocolo. Si atiende las observaciones de la vuelta anterior, resuélvela abajo sin enviarla a revisión; si no, envíala a una nueva vuelta (los revisores tendrán de nuevo <?= (int) $dias ?> días hábiles).</p>

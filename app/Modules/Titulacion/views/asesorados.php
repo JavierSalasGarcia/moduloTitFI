@@ -52,7 +52,7 @@ $turnos = ['alumno' => 'Le toca al estudiante', 'personal' => 'Le toca a Titulac
         <td><a href="<?= url('titulacion/licenciatura/tramite/' . (int) $t['id']) ?>"><?= e((string) ($t['datos']['datos']['nombre'] ?? $t['alumno_nombre'])) ?></a>
           <br><span class="texto-secundario" style="font-size:12px"><?= e($t['folio']) ?> · <?= $f['rol'] === 'coasesor' ? 'Coasesoría' : 'Asesoría' ?></span></td>
         <td><?= e($modalidades[$t['modalidad']]['nombre'] ?? $t['modalidad']) ?></td>
-        <td><?= e($estados[$t['estado']] ?? ($t['estado'] === 'abandonado' ? 'En pausa' : $t['estado'])) ?><?= $t['resultado'] ? ' · ' . e((string) $t['resultado']) : '' ?></td>
+        <td><?= e($estados[$t['estado']] ?? ($t['estado'] === 'abandonado' ? 'En pausa' : $t['estado'])) ?><?= $t['resultado'] ? ' · ' . e(\App\Modules\Titulacion\Catalogo::nombreResultado((string) $t['resultado'])) : '' ?></td>
         <td><?= e(date('d/m/Y', strtotime((string) $t['actualizado_en']))) ?></td>
       </tr>
     <?php endforeach; ?>

@@ -12,7 +12,7 @@ use RuntimeException;
 
 /**
  * Protocolo registrado. Los revisores solo leen la copia anónima (doble ciego); cuando el comité aprueba, el sistema le
- * antepone una portada con el folio, los nombres del pasante, la asesoría y los revisores, y el sello del responsable del
+ * antepone una portada con el folio, los nombres del pasante, y la asesoría (nunca los de los revisores) y el sello del responsable del
  * comité, y entrega el documento al pasante, a la asesoría y al responsable.
  */
 final class ProtocoloRegistrado

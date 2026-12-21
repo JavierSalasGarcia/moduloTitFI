@@ -9,12 +9,12 @@ use App\Modules\Posgrado\PosgradoRepository;
 use RuntimeException;
 
 /**
- * Recordatorios a quien no ha hecho su parte: el egresado, su director o codirector y el personal de Apoyo a Grado (la
+ * Recordatorios a quien no ha hecho su parte: el egresado, su director o codirector y la Auxiliar de Estudios Avanzados (la
  * Coordinación de Estudios Avanzados) ven quién falta y le mandan un recordatorio con un botón.
  *
  * - A un firmante por enlace (director o sinodal): se le reenvía su enlace personal (el anterior deja de servir).
  * - A la Coordinación: aviso de los documentos que esperan su firma.
- * - A Apoyo a Grado: aviso del paso que le toca.
+ * - A la Auxiliar de Estudios Avanzados: aviso del paso que le toca.
  * - Al egresado (lo mandan su dirección de tesis o el personal): aviso del paso que le toca.
  *
  * Cada destinatario recibe a lo más un recordatorio cada HORAS horas por trámite; queda en la bitácora quién lo mandó.
@@ -53,7 +53,7 @@ final class Recordatorios
         }
         $paso = $ev['paso'];
         if ($paso['turno'] === 'personal' && $quien !== 'personal') {
-            $r['apoyo'] = ['a' => 'Apoyo a Grado', 'que' => $paso['titulo']];
+            $r['apoyo'] = ['a' => 'Auxiliar de Estudios Avanzados', 'que' => $paso['titulo']];
         }
         if ($paso['turno'] === 'tuyo' && $quien !== 'egresado') {
             $r['egresado'] = ['a' => trim((string) ($t['datos']['interesado']['nombre'] ?? $t['alumno_nombre'] ?? 'El egresado')) . ' (egresado)', 'que' => $paso['titulo']];

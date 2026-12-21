@@ -18,13 +18,13 @@ $paso(0, 'Sube y envía los requisitos del previo', $pv['hecho'] || $pv['requisi
 $paso(0, 'Presenta tu examen previo', $pv['hecho']);
 $paso(1, 'Captura tus datos y los de tu director', !$ev['faltanDatos']);
 $paso(1, 'Sube tus documentos y envíalos a validación', $ev['hecho'][1] || $ev['requisitosCompletos'], $docs($ev['requisitos']));
-$paso(1, 'Cotejo de originales con Apoyo a Grado', isset($ev['hitos']['cotejo']));
+$paso(1, 'Cotejo de originales con la Auxiliar de Estudios Avanzados', isset($ev['hitos']['cotejo']));
 $paso(2, 'Propón tu sínodo y la fecha del examen', $ev['hecho'][2] || $ev['propuestaEnviada']);
 $paso(2, 'Firmas de tu director y tu sínodo', $ev['hecho'][2] || $ev['firmasM2']);
-$paso(2, 'Apoyo a Grado programa tu examen', $ev['hecho'][2]);
+$paso(2, 'La Auxiliar de Estudios Avanzados programa tu examen', $ev['hecho'][2]);
 $paso(3, 'Invitaciones firmadas y acuses del sínodo', $ev['hecho'][3]);
 $paso(4, 'Presenta tu examen de grado', isset($ev['hitos']['resultado']));
-$paso(4, 'Apoyo a Grado integra tu expediente', $ev['hecho'][4]);
+$paso(4, 'La Auxiliar de Estudios Avanzados integra tu expediente', $ev['hecho'][4]);
 foreach ($pasos as $k => $p) {
     if ($p['estado'] !== 'hecho') {
         $pasos[$k]['estado'] = 'actual';

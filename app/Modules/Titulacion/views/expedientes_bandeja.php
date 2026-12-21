@@ -27,7 +27,7 @@ $listos = array_filter($filas, static fn(array $f): bool => in_array($f['exp_est
           <td><?= e($f['folio']) ?></td>
           <td><?= e((string) $f['alumno_nombre']) ?></td>
           <td><?= e($m) ?></td>
-          <td><?= e((string) $f['resultado']) ?></td>
+          <td><?= e(\App\Modules\Titulacion\Catalogo::nombreResultado((string) $f['resultado'])) ?></td>
           <td><span class="tit-chip <?= $cl ?>"><?= e($et) ?></span><?php if ($f['enviado_en']): ?> <span class="texto-secundario"><?= e(fecha_corta($f['enviado_en'])) ?></span><?php endif; ?></td>
           <td><a class="btn btn-mini" href="<?= url('titulacion/expedientes/' . (int) $f['id']) ?>"><?= $apto ? 'Ver' : 'Verificar' ?></a></td>
         </tr>

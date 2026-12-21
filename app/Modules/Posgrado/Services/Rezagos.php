@@ -10,17 +10,17 @@ use App\Modules\Titulacion\Services\Calendario;
 use DateTimeImmutable;
 
 /**
- * Seguimiento de todos los trámites de grado con un semáforo de rezago, para Apoyo a Grado y la Coordinación de Estudios
+ * Seguimiento de todos los trámites de grado con un semáforo de rezago, para la Auxiliar de Estudios Avanzados y la Coordinación de Estudios
  * Avanzados (y supervisión). Es solo consulta: no cambia nada del trámite.
  *
  * Días hábiles sin movimiento desde lo último que pasó (documento, evento, firma o cambio del trámite):
  *   verde  menos de `posgrado_traza_ambar` (10 por omisión)     ámbar  desde ese umbral     rojo  desde `posgrado_traza_rojo` (20)
- * Si el siguiente paso le toca a Apoyo a Grado o a la Coordinación, los umbrales son 3 y 6 días hábiles.
+ * Si el siguiente paso le toca a la Auxiliar de Estudios Avanzados o a la Coordinación, los umbrales son 3 y 6 días hábiles.
  */
 final class Rezagos
 {
     private const ORDEN = ['rojo' => 0, 'ambar' => 1, 'verde' => 2, 'cancelada' => 3, 'listo' => 4];
-    private const MANOS = ['tuyo' => 'Egresado', 'personal' => 'Apoyo a Grado / Coordinación', 'espera' => 'Firmas pendientes', 'nadie' => '—'];
+    private const MANOS = ['tuyo' => 'Egresado', 'personal' => 'Auxiliar de Estudios Avanzados / Coordinación', 'espera' => 'Firmas pendientes', 'nadie' => '—'];
 
     /** @return array{ambar:int,rojo:int} */
     public static function umbrales(): array

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Espacios;
 
+use App\Core\CalendarioEscolar;
 use App\Core\Database;
 use DateTimeImmutable;
 use RuntimeException;
@@ -28,6 +29,18 @@ final class Agenda
     public static function fechaLimite(string $tipo): string
     {
         return (new DateTimeImmutable('today'))->modify(self::TIPOS[$tipo]['hasta'] ?? '+0 days')->format('Y-m-d');
+    }
+
+    /** Motivo por el que esa fecha no se aparta (suspensión de labores o vacaciones del Calendario Escolar), o null si se puede. */
+    public static function sinLabores(string $fecha): ?string
+    {
+        return CalendarioEscolar::sinLabores()[$fecha] ?? null;
+    }
+
+    /** «El 24/12/2026 no se puede apartar: vacaciones.» */
+    public static function avisoSinLabores(string $fecha, string $motivo): string
+    {
+        return 'El ' . date('d/m/Y', strtotime($fecha)) . ' no se puede apartar: ' . mb_strtolower(mb_substr($motivo, 0, 1)) . mb_substr($motivo, 1) . '.';
     }
 
     public static function nombreTipo(?string $tipo): string
@@ -182,6 +195,10 @@ final class Agenda
         }
         if ($fecha < date('Y-m-d')) {
             throw new RuntimeException('No se puede registrar una fecha pasada.');
+        }
+        // Días sin labores del Calendario Escolar: no se aparta ninguno, venga de la captura a mano, de una serie o de Titulación.
+        if (($motivo = self::sinLabores($fecha)) !== null) {
+            throw new RuntimeException(self::avisoSinLabores($fecha, $motivo));
         }
         if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $inicio) || !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $fin) || $inicio >= $fin) {
             throw new RuntimeException('Revisa la hora de inicio y de término.');

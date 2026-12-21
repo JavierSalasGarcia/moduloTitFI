@@ -50,7 +50,7 @@ abstract class PosgradoBase extends Controller
         exit;
     }
 
-    /** Ver: personal de Apoyo a Grado o supervisión. Cambiar (POST): solo el personal que opera. */
+    /** Ver: la Auxiliar de Estudios Avanzados o supervisión. Cambiar (POST): solo el personal que opera. */
     protected function soloPersonal(): void
     {
         if (!PosgradoAccess::esPersonal()) {

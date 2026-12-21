@@ -34,7 +34,7 @@ de la comunidad (avisos, eventos, directorio, tickets, etc.).
   (`Libros::deUsuario($id, 'licenciatura'|'posgrado')`); la de licenciatura no sirve para el grado.
 - **En el expediente**: el registro de la Biblioteca aparece en el trámite de licenciatura (lo ven el pasante, su asesor y
   su coasesor) y en el de posgrado (el egresado, su director y su codirector), con libro, programa, fecha, nombre y número
-  de cuenta; también en las pantallas de validación de Titulación y de Apoyo a Grado, para cotejarlo con el comprobante
+  de cuenta; también en las pantallas de validación de Titulación y de la Auxiliar de Estudios Avanzados, para cotejarlo con el comprobante
   (`Libros/views/_aviso_tramite.php`).
 - La Biblioteca emite su comprobante **en otra plataforma que no se conecta con Traza FI**: lo entrega en papel y el
   egresado lo escanea y lo sube a su trámite. El requisito que detiene el trámite es ese documento

@@ -70,7 +70,7 @@ if ($act === null) {
             $sig['titulo'] = $docAccion[1]['def']['nombre'];
             $sig['boton'] = $docAccion[1]['estado'] === 'rechazado' ? 'Corregir este documento' : (!empty($docAccion[1]['def']['generado']) ? 'Generar y firmar' : 'Subir el PDF');
             $sig['href'] = $urlEtapa($act['clave'], '#doc-' . $docAccion[0]);
-        } elseif ($act['propia_ok'] && !empty($act['agenda']) && empty($act['hito']) && !$act['sin_cotejo']) {
+        } elseif ($act['propia_ok'] && !empty($act['agenda']) && empty($act['hito']) && !$act['sin_cotejo'] && !\App\Modules\Titulacion\Flujo::sinValidar($act)) {
             $sig['boton'] = 'Elegir fecha y hora'; $sig['href'] = $urlEtapa($act['clave'], '#etapa-' . $act['clave']);
         } else {
             $sig['boton'] = 'Ver esta etapa'; $sig['href'] = $urlEtapa($act['clave'], '#etapa-' . $act['clave']);
@@ -113,7 +113,7 @@ $resumenEtapa = static function (array $x, int $i) use ($nEtapas, $frase, $urlEt
   </div>
   <div style="text-align:right">
     <span class="estado estado-<?= e($t['estado']) ?>"><?= e(Catalogo::estadosTramite()[$t['estado']] ?? $t['estado']) ?></span>
-    <?php if ($t['resultado']): ?><div class="texto-secundario" style="margin-top:4px">Resultado: <strong><?= e($t['resultado']) ?></strong></div><?php endif; ?>
+    <?php if ($t['resultado']): ?><div class="texto-secundario" style="margin-top:4px">Resultado: <strong><?= e(\App\Modules\Titulacion\Catalogo::nombreResultado((string) $t['resultado'])) ?></strong></div><?php endif; ?>
     <?php if ($esPersonal && !$esDueno): ?><div style="margin-top:6px"><a class="btn btn-mini" href="<?= url('titulacion/gestion/' . (int) $t['id']) ?>">Abrir en validación</a></div><?php endif; ?>
   </div>
 </div>
@@ -384,6 +384,19 @@ if ($t['estado'] === 'abierto') {
       <?php endif; ?>
     <?php endif; ?>
 
+    <?php if (!$bloqueada && !empty($etapa['egel_aun_no'])): ?>
+      <div class="tit-aviso">
+        <?php if ($etapa['egel_segunda']): ?>
+          <p style="margin:0">Obtuviste «Aún no satisfactorio» en tu segunda y última presentación del EGEL. Acude al Departamento de Titulación para elegir otra opción de titulación.</p>
+        <?php else: ?>
+          <p style="margin:0 0 8px">Obtuviste «Aún no satisfactorio»: cuenta como evaluación aplazada. Puedes presentar el EGEL una segunda y última vez, después de seis meses. Al continuar, tu solicitud pasa a «Segunda vez»: genera y firma la nueva solicitud y, cuando presentes el examen, sube tu nuevo comprobante y tu nuevo reporte. Tus certificados validados se conservan.</p>
+          <form method="post" action="<?= url($base . '/egel-segunda') ?>" onsubmit="return confirm('¿Presentar el EGEL por segunda y última vez?')">
+            <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
+            <button class="btn btn-primario" type="submit">Presentar el EGEL por segunda vez</button>
+          </form>
+        <?php endif; ?>
+      </div>
+    <?php endif; ?>
     <?php if (!$bloqueada && $etapa['sin_cotejo']): ?>
       <p class="tit-aviso"><?= e(\App\Modules\Titulacion\Flujo::textoSinCotejo($etapa)) ?></p>
     <?php elseif (!$bloqueada && !empty($etapa['agenda']) && empty($etapa['hito'])): include __DIR__ . '/_agenda.php'; endif; ?>

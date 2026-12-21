@@ -1,6 +1,6 @@
 <?php
 /**
- * Renglón de un documento para el personal de Apoyo a Grado.
+ * Renglón de un documento para la Auxiliar de Estudios Avanzados.
  * Espera: $fila (clave, nombre, ayuda, estado, doc, tipo?, formato?), $t, $ev, $prefijo, $bloqueado (bool: ya cotejado o cerrado).
  */
 use App\Core\Auth;

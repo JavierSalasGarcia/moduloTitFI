@@ -22,7 +22,7 @@ use Throwable;
  */
 final class Abandono
 {
-    /** Hitos que registra Apoyo a Grado, en palabras del egresado. */
+    /** Hitos que registra la Auxiliar de Estudios Avanzados, en palabras del egresado. */
     private const HITOS = [
         'cotejo' => 'el cotejo de tus originales',
         'externos' => 'el alta de tus sinodales externos',
@@ -72,10 +72,10 @@ final class Abandono
         ) as $d) {
             $n = '«' . (Catalogo::requisitos()[$d['clave']]['nombre'] ?? $d['clave']) . '»';
             $m[] = match (true) {
-                $d['tipo'] === 'fisico' => 'Apoyo a Grado registró que entregaste en físico ' . $n . self::el($d['creado_en']) . '.',
-                $d['estado'] === 'validado' => 'Apoyo a Grado validó ' . $n . self::el($d['revisado_en']) . '.',
-                $d['estado'] === 'devuelto' => 'Apoyo a Grado te devolvió ' . $n . ' con una observación' . self::el($d['revisado_en']) . '.',
-                default => 'Apoyo a Grado revisó ' . $n . self::el($d['revisado_en'] ?? $d['creado_en']) . '.',
+                $d['tipo'] === 'fisico' => 'La Auxiliar de Estudios Avanzados registró que entregaste en físico ' . $n . self::el($d['creado_en']) . '.',
+                $d['estado'] === 'validado' => 'La Auxiliar de Estudios Avanzados validó ' . $n . self::el($d['revisado_en']) . '.',
+                $d['estado'] === 'devuelto' => 'La Auxiliar de Estudios Avanzados te devolvió ' . $n . ' con una observación' . self::el($d['revisado_en']) . '.',
+                default => 'La Auxiliar de Estudios Avanzados revisó ' . $n . self::el($d['revisado_en'] ?? $d['creado_en']) . '.',
             };
         }
         foreach (Database::todas(
@@ -92,13 +92,13 @@ final class Abandono
             $m[] = $quien . ' firmó ' . (Catalogo::firmables()[$f['documento']]['que'] ?? 'un documento') . self::el($f['firmada_en']) . '.';
         }
         foreach (Database::todas('SELECT clave, completado_en FROM pos_hitos WHERE tramite_id = ? AND completado_por <> ? ORDER BY completado_en', [$tid, $yo]) as $h) {
-            $m[] = 'Apoyo a Grado registró ' . (self::HITOS[$h['clave']] ?? '«' . $h['clave'] . '»') . self::el($h['completado_en']) . '.';
+            $m[] = 'La Auxiliar de Estudios Avanzados registró ' . (self::HITOS[$h['clave']] ?? '«' . $h['clave'] . '»') . self::el($h['completado_en']) . '.';
         }
         foreach (Database::todas('SELECT clave, nombre, generado_en FROM pos_generados WHERE tramite_id = ? AND generado_por <> ? ORDER BY id', [$tid, $yo]) as $g) {
-            $m[] = 'Apoyo a Grado emitió «' . $g['nombre'] . '»' . self::el($g['generado_en']) . '.';
+            $m[] = 'La Auxiliar de Estudios Avanzados emitió «' . $g['nombre'] . '»' . self::el($g['generado_en']) . '.';
         }
         if ($m === [] && !empty($t['responsable_id']) && (int) $t['responsable_id'] !== $yo) {
-            $m[] = 'Apoyo a Grado ya tomó tu trámite para atenderlo.';
+            $m[] = 'La Auxiliar de Estudios Avanzados ya tomó tu trámite para atenderlo.';
         }
         if ($m === [] && ($ultimo = Database::valor('SELECT MAX(creado_en) FROM pos_eventos WHERE tramite_id = ? AND usuario_id <> ?', [$tid, $yo]))) {
             $m[] = 'Otras personas registraron movimientos en tu trámite (el último' . self::el((string) $ultimo) . ').';
@@ -265,7 +265,7 @@ final class Abandono
             'El egresado retomó su trámite de grado ' . $t['folio'] . ' (' . self::nombreModalidad($t) . ') donde se había quedado. Vuelve a aparecer en tu bandeja y sus firmas pendientes vuelven a funcionar si no vencieron.');
     }
 
-    /** Aviso en la bandeja y por correo al personal de Apoyo a Grado. */
+    /** Aviso en la bandeja y por correo a la Auxiliar de Estudios Avanzados. */
     private static function avisarPersonal(array $t, string $asunto, string $texto): void
     {
         try {

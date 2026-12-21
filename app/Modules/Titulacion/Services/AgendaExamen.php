@@ -128,7 +128,9 @@ final class AgendaExamen
     public static function solicitar(array $tramite, string $etapa, string $tipo, string $fecha, string $hora, int $espacioId, array $sinodoEntrada, int $usuarioId): void
     {
         $tid = (int) $tramite['id'];
-        if (Agenda::reservaExamen($tid, $tipo) !== null) {
+        // Una vez por examen; tras un aplazamiento, la reserva del examen ya presentado (fecha pasada) no cuenta.
+        $previa = Agenda::reservaExamen($tid, $tipo);
+        if ($previa !== null && !($tipo === 'definitivo' && !empty($tramite['datos']['_aplazamientos']) && (string) $previa['fecha'] < date('Y-m-d'))) {
             throw new RuntimeException('Ya apartaste el espacio para tu ' . (Oficios::EXAMEN[$tipo] ?? 'examen') . '; solo se permite una vez. Si necesitas cambiarlo, pídelo al Departamento de Evaluación Profesional.');
         }
         if (($e = self::errorFecha($fecha)) !== null) {

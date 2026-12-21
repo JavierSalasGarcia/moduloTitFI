@@ -1071,9 +1071,9 @@ final class Formatos
         }
         $items = [
             'La plataforma Traza FI verifica la fecha de vigencia de la firma electrónica UAEMéx que cada sinodal declaró al firmar el visto bueno, la cual debe cubrir al menos un mes posterior al examen; no es necesario que Usted envíe comprobantes. Si la plataforma indica que la firma de algún sinodal, en especial la de los externos, debe renovarse, apóyelo para que lo haga en https://fise.uaemex.mx/ y actualice la fecha desde su enlace.',
-            'Cinco minutos previos del comienzo del examen de grado, deberá indicar o notificar al personal de apoyo de Apoyo a Grado la conformación definitiva del Sínodo; posterior a ello (durante la deliberación) deberá notificar el resultado del examen (veredicto) y los datos necesarios para la captura del acta correspondiente. Al mismo tiempo el departamento le entregará el acta para proceder con la lectura correspondiente.',
+            'Cinco minutos previos del comienzo del examen de grado, deberá indicar o notificar a la Auxiliar de Estudios Avanzados la conformación definitiva del Sínodo; posterior a ello (durante la deliberación) deberá notificar el resultado del examen (veredicto) y los datos necesarios para la captura del acta correspondiente. Al mismo tiempo la Auxiliar le entregará el acta para proceder con la lectura correspondiente.',
             'Todos los sinodales deberán firmar electrónicamente el acta dentro de las 24 horas después de concluido el examen.',
-            'Recordar al Tesista que deberá registrar su grado electrónico en el portal de alumnos de Control Escolar en máximo 48 horas después de concluido el examen, y entregar o enviar vía correo electrónico el número de folio de seguimiento que le arroja el SICDE al Departamento de Apoyo a Grado.',
+            'Recordar al Tesista que deberá registrar su grado electrónico en el portal de alumnos de Control Escolar en máximo 48 horas después de concluido el examen, y entregar o enviar vía correo electrónico el número de folio de seguimiento que le arroja el SICDE a la Auxiliar de Estudios Avanzados.',
         ];
         foreach ($items as $it) {
             $pdf->SetFont('Helvetica', '', $tam);
@@ -1085,7 +1085,7 @@ final class Formatos
         $pdf->Ln(1);
         $apoyo = Configuracion::apoyoNombre();
         self::parrafo($pdf, 'Para agilizar el procedimiento y resolver cualquier duda al respecto, puede ponerse en contacto a través del correo electrónico: ' . Configuracion::apoyoCorreos()
-            . ' con ' . ($apoyo !== '' ? $apoyo : 'el personal') . ' de Apoyo a Grado F.I. o al número telefónico ' . Configuracion::apoyoTelefono() . ', dentro del horario de lunes a viernes, de 08:00 a 15:00 horas.', $tam, 2);
+            . ' con ' . ($apoyo !== '' ? $apoyo . ', Auxiliar de Estudios Avanzados de la F.I.,' : 'la Auxiliar de Estudios Avanzados de la F.I.') . ' o al número telefónico ' . Configuracion::apoyoTelefono() . ', dentro del horario de lunes a viernes, de 08:00 a 15:00 horas.', $tam, 2);
         self::parrafo($pdf, 'Sin más por el momento, agradezco de antemano su compromiso y apoyo para realizar la evaluación de grado en tiempo, en forma y con apego a las directrices definidas. Quedo a sus órdenes para cualquier aclaración.', $tam, 0);
         self::firmaCoordinacion($pdf, $x, 8.0);
         self::ccp($pdf, ['c.c.p. ' . $nombre . '. /Egresado (a).', 'c.c.p. Archivo.']);
@@ -1181,7 +1181,7 @@ final class Formatos
     /** 25 · Formato de integración de expediente con las casillas según modalidad y nivel. */
     /**
      * Formato 26 de la Dirección de Control Escolar: revisión para autorización de evaluación de grado. Las casillas las
-     * marca Apoyo a Grado (Traza FI sugiere las que ya respaldan sus registros) y lo firma en línea quien firma por la
+     * marca la Auxiliar de Estudios Avanzados (Traza FI sugiere las que ya respaldan sus registros) y lo firma en línea quien firma por la
      * Coordinación de Estudios Avanzados como responsable de la evaluación.
      * @param array<string,mixed> $marcas clave => true
      */

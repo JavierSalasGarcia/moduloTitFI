@@ -164,7 +164,7 @@ final class TramiteController extends PosgradoBase
         $volver = 'posgrado/tramite/' . (int) $t['id'] . '#datos';
         $hitos = PosgradoRepository::hitos((int) $t['id']);
         if (isset($hitos['cotejo'])) {
-            flash('error', 'Tus datos ya se cotejaron con tus originales. Si necesitas corregir algo, pídelo a Apoyo a Grado.');
+            flash('error', 'Tus datos ya se cotejaron con tus originales. Si necesitas corregir algo, pídelo a la Auxiliar de Estudios Avanzados.');
             redirigir($volver);
         }
         $c = is_array($_POST['c'] ?? null) ? $_POST['c'] : [];
@@ -248,7 +248,7 @@ final class TramiteController extends PosgradoBase
         $datos['interesado'] = $i;
         $bloqueos = Firmas::bloqueos(['datos' => $datos] + $t, $hitos);
         if ($bloqueos) {
-            flash('error', 'No guardamos los cambios: ya está firmado por todos «' . implode('», «', $bloqueos) . '» y esos datos quedaron fijos. Si hay un error, pídele a Apoyo a Grado que lo anule para corregirlo.');
+            flash('error', 'No guardamos los cambios: ya está firmado por todos «' . implode('», «', $bloqueos) . '» y esos datos quedaron fijos. Si hay un error, pídele a la Auxiliar de Estudios Avanzados que lo anule para corregirlo.');
             redirigir($volver);
         }
         PosgradoRepository::guardarDatos((int) $t['id'], $datos);
@@ -280,7 +280,7 @@ final class TramiteController extends PosgradoBase
         $volver = 'posgrado/tramite/' . (int) $t['id'] . '#req-voto_aprobatorio';
         [$ev] = $this->evaluar($t);
         if (!$ev['hecho'][0]) {
-            flash('error', 'El voto aprobatorio se pide después del examen previo: primero envía sus requisitos y espera a que Apoyo a Grado lo registre.');
+            flash('error', 'El voto aprobatorio se pide después del examen previo: primero envía sus requisitos y espera a que la Auxiliar de Estudios Avanzados lo registre.');
             redirigir('posgrado/tramite/' . (int) $t['id'] . '#momento-0');
         }
         if (isset($ev['hitos']['cotejo']) || ($ev['requisitos']['voto_aprobatorio']['estado'] ?? '') !== 'por_pedir') {
@@ -353,12 +353,12 @@ final class TramiteController extends PosgradoBase
         // Antes del cotejo la propuesta se puede ir capturando como borrador, pero no enviarse a firma.
         if (!empty($_POST['enviar']) && !$ev['hecho'][1]) {
             flash('error', !$ev['hecho'][0]
-                ? 'No puedes solicitar el examen de grado todavía: primero envía los requisitos del examen previo, preséntalo y espera a que Apoyo a Grado lo registre.'
+                ? 'No puedes solicitar el examen de grado todavía: primero envía los requisitos del examen previo, preséntalo y espera a que la Auxiliar de Estudios Avanzados lo registre.'
                 : 'Primero termina tus requisitos: la propuesta se envía a firma cuando todos tus documentos estén validados y cotejados con el original y la Coordinación firme el oficio de cotejo.');
             redirigir($volver);
         }
         if ($ev['hecho'][2]) {
-            flash('error', 'Tu examen ya está programado. Si necesitas un cambio, pídelo a Apoyo a Grado.');
+            flash('error', 'Tu examen ya está programado. Si necesitas un cambio, pídelo a la Auxiliar de Estudios Avanzados.');
             redirigir($volver);
         }
         $entrada = is_array($_POST['m'] ?? null) ? $_POST['m'] : [];
@@ -420,7 +420,7 @@ final class TramiteController extends PosgradoBase
         $hitos = PosgradoRepository::hitos((int) $t['id']);
         $bloqueos = Firmas::bloqueos(['datos' => $datos] + $t, $hitos);
         if ($bloqueos) {
-            flash('error', 'No guardamos los cambios: tu director y tu sínodo ya firmaron «' . implode('», «', $bloqueos) . '». Si necesitas cambiar algo, pídele a Apoyo a Grado que te devuelva la propuesta.');
+            flash('error', 'No guardamos los cambios: tu director y tu sínodo ya firmaron «' . implode('», «', $bloqueos) . '». Si necesitas cambiar algo, pídele a la Auxiliar de Estudios Avanzados que te devuelva la propuesta.');
             redirigir($volver);
         }
         PosgradoRepository::guardarDatos((int) $t['id'], $datos);
@@ -475,7 +475,7 @@ final class TramiteController extends PosgradoBase
         [$ev] = $this->evaluar($t);
         $pv = $ev['previo'];
         if ($pv['hecho'] || $pv['programado']) {
-            flash('error', $pv['programado'] ? 'Tu examen previo ya está programado. Si necesitas un cambio, pídelo a Apoyo a Grado.' : 'Tu examen previo ya quedó registrado.');
+            flash('error', $pv['programado'] ? 'Tu examen previo ya está programado. Si necesitas un cambio, pídelo a la Auxiliar de Estudios Avanzados.' : 'Tu examen previo ya quedó registrado.');
             redirigir($volver);
         }
         $entrada = is_array($_POST['m'] ?? null) ? $_POST['m'] : [];
@@ -541,7 +541,7 @@ final class TramiteController extends PosgradoBase
         $hitos = PosgradoRepository::hitos((int) $t['id']);
         $bloqueos = Firmas::bloqueos(['datos' => $datos] + $t, $hitos);
         if ($bloqueos) {
-            flash('error', 'No guardamos los cambios: ya firmaron todos «' . implode('», «', $bloqueos) . '». Si hay que cambiar algo, pide a Apoyo a Grado que devuelva la propuesta.');
+            flash('error', 'No guardamos los cambios: ya firmaron todos «' . implode('», «', $bloqueos) . '». Si hay que cambiar algo, pide a la Auxiliar de Estudios Avanzados que devuelva la propuesta.');
             redirigir($volver);
         }
         PosgradoRepository::guardarDatos((int) $t['id'], $datos);
@@ -578,7 +578,7 @@ final class TramiteController extends PosgradoBase
         redirigir($volver);
     }
 
-    /** Recordatorio a quien no ha hecho su parte (firmante, Coordinación, Apoyo a Grado o el egresado). */
+    /** Recordatorio a quien no ha hecho su parte (firmante, Coordinación, la Auxiliar de Estudios Avanzados o el egresado). */
     public function recordar(string $id): void
     {
         $t = $this->tramite($id);
@@ -597,7 +597,7 @@ final class TramiteController extends PosgradoBase
         $remitente = match ($quien) {
             'egresado' => trim((string) ($t['datos']['interesado']['nombre'] ?? $u['nombre'] ?? '')) . ' (egresado)',
             'direccion' => trim((string) ($u['nombre'] ?? '')) . ' (' . ($rolDireccion === 'codirector' ? 'codirector' : 'director') . ' de tesis)',
-            default => trim((string) ($u['nombre'] ?? '')) . ' (Apoyo a Grado, Coordinación de Estudios Avanzados)',
+            default => trim((string) ($u['nombre'] ?? '')) . ' (Auxiliar de Estudios Avanzados)',
         };
         try {
             flash('exito', Recordatorios::enviar($t, $ev, $quien, preg_replace('/[^a-z0-9]/', '', (string) $this->post('a')) ?? '', Auth::id(), $remitente));
@@ -722,11 +722,11 @@ final class TramiteController extends PosgradoBase
         PosgradoRepository::evento((int) $t['id'], Auth::id(), 'documento', 'Documento subido (por enviar): ' . $req['nombre']);
         Audit::record('posgrado::subir', 'correcto', 'Trámite ' . (int) $t['id'] . ' · ' . $clave);
         $this->sincronizar((int) $t['id']);
-        flash('exito', 'Guardamos «' . $req['nombre'] . '». Cuando quieras, pulsa «Enviar a validación» para que lo revise Apoyo a Grado.');
+        flash('exito', 'Guardamos «' . $req['nombre'] . '». Cuando quieras, pulsa «Enviar a validación» para que lo revise la Auxiliar de Estudios Avanzados.');
         redirigir($volver);
     }
 
-    /** Manda a Apoyo a Grado todo lo que está «por enviar». */
+    /** Manda a la Auxiliar de Estudios Avanzados todo lo que está «por enviar». */
     /** Buscador de profesores para el sínodo y la dirección de tesis (SelectorPersonas). */
     public function personas(): void
     {
@@ -793,7 +793,7 @@ final class TramiteController extends PosgradoBase
         PosgradoRepository::evento((int) $t['id'], Auth::id(), 'sicde', 'Folio de seguimiento del SICDE registrado.');
         Audit::record('posgrado::sicde', 'correcto', 'Trámite ' . (int) $t['id']);
         $this->sincronizar((int) $t['id']);
-        flash('exito', 'Folio registrado. Apoyo a Grado integrará tu expediente.');
+        flash('exito', 'Folio registrado. La Auxiliar de Estudios Avanzados integrará tu expediente.');
         redirigir($volver);
     }
 

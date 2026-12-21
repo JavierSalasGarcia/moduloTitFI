@@ -394,6 +394,10 @@
       "App\\Modules\\Titulacion\\TramiteController",
       "noAplica"
     ],
+    "POST /titulacion/licenciatura/tramite/{id}/egel-segunda": [
+      "App\\Modules\\Titulacion\\TramiteController",
+      "egelSegunda"
+    ],
     "POST /titulacion/licenciatura/tramite/{id}/confirmar/{etapa}": [
       "App\\Modules\\Titulacion\\TramiteController",
       "confirmar"

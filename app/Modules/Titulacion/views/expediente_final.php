@@ -12,7 +12,7 @@ $chips = ['ok' => ['ok', 'Cumple'], 'no_aplica' => ['na', 'No aplica'], 'falta' 
   <div>
     <p class="texto-secundario" style="margin:0"><a href="<?= url('titulacion/expedientes') ?>">← Expedientes para Servicios Escolares</a></p>
     <h1>Verificación final · <?= e($t['folio']) ?></h1>
-    <p class="texto-secundario"><?= e((string) $t['alumno_nombre']) ?> · <?= e($modalidad['nombre'] ?? $t['modalidad']) ?> · Resultado: <strong><?= e((string) $t['resultado']) ?></strong>
+    <p class="texto-secundario"><?= e((string) $t['alumno_nombre']) ?> · <?= e($modalidad['nombre'] ?? $t['modalidad']) ?> · Resultado: <strong><?= e(\App\Modules\Titulacion\Catalogo::nombreResultado((string) $t['resultado'])) ?></strong>
       · <a href="<?= url('titulacion/gestion/' . (int) $t['id']) ?>">Ver el trámite</a></p>
   </div>
   <div style="text-align:right">

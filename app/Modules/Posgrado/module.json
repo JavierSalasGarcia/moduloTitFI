@@ -2,7 +2,7 @@
   "clave": "posgrado",
   "nombre": "Posgrado: evaluación de grado",
   "version": "1.1.0",
-  "descripcion": "Trámite de evaluación de grado de maestría, doctorado y especialidad: el egresado captura sus datos, su sínodo y la fecha; director, sínodo y Coordinación de Estudios Avanzados firman en línea (el director y el sínodo desde un enlace personal, sin cuenta) y Apoyo a Grado valida, coteja y programa.",
+  "descripcion": "Trámite de evaluación de grado de maestría, doctorado y especialidad: el egresado captura sus datos, su sínodo y la fecha; director, sínodo y Coordinación de Estudios Avanzados firman en línea (el director y el sínodo desde un enlace personal, sin cuenta) y la Auxiliar de Estudios Avanzados valida, coteja y programa.",
   "roles": [],
   "pendientes": "App\\Modules\\Posgrado\\FirmaController::pendientesDeSesion",
   "por_firmar": "App\\Modules\\Posgrado\\FirmaController::porFirmar",
@@ -17,8 +17,8 @@
     {
       "ruta": "posgrado/gestion",
       "titulo": "Posgrado: validar trámites",
-      "descripcion": "Bandeja de Apoyo a Grado: valida documentos de evaluación de grado, coteja originales, programa exámenes y emite oficios y constancias.",
-      "palabras": "apoyo a grado estudios avanzados validar cotejo oficios constancias sínodo",
+      "descripcion": "Bandeja de la Auxiliar de Estudios Avanzados: valida documentos de evaluación de grado, coteja originales, programa exámenes y emite oficios y constancias.",
+      "palabras": "auxiliar estudios avanzados validar cotejo oficios constancias sínodo",
       "condicion": "App\\Modules\\Posgrado\\PosgradoAccess::menuGestion"
     },
     {

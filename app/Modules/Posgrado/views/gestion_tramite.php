@@ -72,7 +72,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
   </nav>
 
   <section class="pos-paso <?= $ev['paso']['turno'] === 'personal' ? '' : 'personal' ?>">
-    <p class="pos-paso-etiqueta"><?= $ev['paso']['turno'] === 'personal' ? 'Le toca a Apoyo a Grado' : ($ev['paso']['turno'] === 'tuyo' ? 'Le toca al egresado' : 'Estado') ?></p>
+    <p class="pos-paso-etiqueta"><?= $ev['paso']['turno'] === 'personal' ? 'Le toca a la Auxiliar de Estudios Avanzados' : ($ev['paso']['turno'] === 'tuyo' ? 'Le toca al egresado' : 'Estado') ?></p>
     <h2><?= e($ev['paso']['titulo']) ?></h2>
     <p style="margin:0"><?= e($ev['paso']['texto']) ?></p>
   </section>
