@@ -110,7 +110,7 @@ en caché (por texto: si la frase no cambia no se vuelve a sintetizar) y los cua
    - Cuando interviene otra persona se cambia de rótulo y se dice quién es y qué hace («Ahora Rocío Ejemplo, de la
      Coordinación, abre …»), y se regresa a quien hace el trámite para mostrar lo que le llega.
    - Sin muletillas ni introducciones; el último paso es una acción o un resultado concreto.
-   - La voz va a 1.15× (`TUTORIALES_VELOCIDAD`), con el mismo tono.
+   - La voz va a velocidad normal (1.0; el Subdirector Académico descartó 1.15× el 2026-12-21). `TUTORIALES_VELOCIDAD` la cambia sin alterar el tono.
    - Antes de grabar, la narración se manda al Subdirector Académico para su visto bueno.
 
 Nombres ficticios: solo con apellido «Ejemplo» y sin parecido con personas reales. Las cuentas que entran a Traza FI

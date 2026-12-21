@@ -75,7 +75,7 @@ VERDE, VERDE_CLARO, ORO = (44, 82, 52), (238, 244, 239), (156, 132, 18)
 FUENTE = os.path.join(RAIZ, 'lib', 'fpdf', 'font', 'unifont', 'DMSans-{}.ttf')
 PAUSA = 0.45                                   # silencio entre frases (s)
 # Velocidad de la voz sin cambiar el tono (atempo de ffmpeg sobre cada frase guardada); 1.0 = como la genera el modelo.
-VELOCIDAD = float(os.environ.get('TUTORIALES_VELOCIDAD', '1.15'))   # 1.15× aprobado el 2026-12-21
+VELOCIDAD = float(os.environ.get('TUTORIALES_VELOCIDAD', '1.0'))   # 1.0: el Subdirector Académico prefirió la voz sin acelerar (2026-12-21)
 
 # Cómo debe leer la voz algunas palabras; el subtítulo conserva la escritura original.
 PRONUNCIACION = [
@@ -648,8 +648,81 @@ COLORES_AVATAR = ['#2563EB', '#DB2777', '#059669', '#D97706', '#7C3AED', '#0891B
 PANEL = 250        # franja (px del video) reservada a los avatares: columna derecha (horizontal) o renglón superior (vertical)
 
 
+FEMENINOS = {'mary', 'rocío', 'rocio', 'regina', 'laura', 'claudia', 'ana', 'sofía', 'lucía', 'elena', 'tania'}
+PIELES = ['#F2C9A0', '#D9A273', '#B97E52', '#E8B98E', '#8D5A3B', '#F5D3B3']
+PELOS = ['#3B2416', '#121212', '#7A4A21', '#C98B2E', '#5B3A29', '#2E2E3A']
+
+
+def es_femenino(guion, nombre):
+    """Por el «preparar» del guion (… nombre, femenino …) o, si no aparece, por el nombre de pila."""
+    hallado = []
+    def recorrer(x):
+        if isinstance(x, list):
+            if nombre in [str(v) for v in x] and any(str(v) in ('femenino', 'masculino') for v in x):
+                hallado.append('femenino' in [str(v) for v in x])
+            for v in x:
+                recorrer(v)
+        elif isinstance(x, dict):
+            for v in x.values():
+                recorrer(v)
+    recorrer(guion)
+    return hallado[0] if hallado else nombre.split()[0].lower() in FEMENINOS
+
+
+def icono_personaje(lado, i, femenino, activo):
+    """Retrato plano estilo ícono de videojuego (sin imágenes externas): marco redondeado, fondo de color, busto con
+    rostro, peinado y ropa distintos por participante. Inactivo: en gris y apagado."""
+    from PIL import Image, ImageDraw, ImageOps
+    k = 4
+    L = lado * k
+    im = Image.new('RGBA', (L, L), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    fondo = COLORES_AVATAR[i % len(COLORES_AVATAR)]
+    piel, pelo = PIELES[i % len(PIELES)], PELOS[(i * 2 + 1) % len(PELOS)]
+    ropa = ['#1F2937', '#F9FAFB', '#2C5234', '#7C2D12', '#1E3A8A', '#9C8412'][i % 6]
+    radio = L * 0.22
+    d.rounded_rectangle([0, 0, L - 1, L - 1], radius=radio, fill=fondo)
+    d.rounded_rectangle([0, L * 0.62, L - 1, L - 1], radius=radio, fill=tuple(int(int(fondo[k:k + 2], 16) * 0.78) for k in (1, 3, 5)))
+    cx = L / 2
+    # pelo largo por detrás
+    if femenino:
+        d.rounded_rectangle([cx - L * 0.25, L * 0.20, cx + L * 0.25, L * 0.74], radius=L * 0.12, fill=pelo)
+    # hombros y cuello
+    d.rounded_rectangle([cx - L * 0.36, L * 0.70, cx + L * 0.36, L * 1.10], radius=L * 0.16, fill=ropa)
+    d.rectangle([cx - L * 0.07, L * 0.58, cx + L * 0.07, L * 0.74], fill=piel)
+    d.polygon([(cx - L * 0.09, L * 0.70), (cx + L * 0.09, L * 0.70), (cx, L * 0.80)], fill=piel)
+    # cabeza
+    d.ellipse([cx - L * 0.19, L * 0.22, cx + L * 0.19, L * 0.66], fill=piel)
+    d.ellipse([cx - L * 0.225, L * 0.40, cx - L * 0.16, L * 0.50], fill=piel)
+    d.ellipse([cx + L * 0.16, L * 0.40, cx + L * 0.225, L * 0.50], fill=piel)
+    # peinado (copete)
+    d.chord([cx - L * 0.21, L * 0.16, cx + L * 0.21, L * 0.50], 180, 360, fill=pelo)
+    if femenino:
+        d.pieslice([cx - L * 0.24, L * 0.18, cx + L * 0.06, L * 0.48], 180, 300, fill=pelo)
+    else:
+        d.rectangle([cx - L * 0.21, L * 0.30, cx - L * 0.17, L * 0.42], fill=pelo)
+        d.rectangle([cx + L * 0.17, L * 0.30, cx + L * 0.21, L * 0.42], fill=pelo)
+    # ojos, cejas, mejillas y sonrisa
+    for s_ in (-1, 1):
+        ox = cx + s_ * L * 0.075
+        d.ellipse([ox - L * 0.024, L * 0.415, ox + L * 0.024, L * 0.465], fill='#1B1B1B')
+        d.ellipse([ox - L * 0.008, L * 0.420, ox + L * 0.004, L * 0.434], fill='#FFFFFF')
+        d.line([ox - L * 0.035, L * 0.385, ox + L * 0.03, L * 0.378 if s_ < 0 else L * 0.385], fill=pelo, width=max(2, int(L * 0.014)))
+        d.ellipse([ox + s_ * L * 0.03 - L * 0.025, L * 0.49, ox + s_ * L * 0.03 + L * 0.025, L * 0.52], fill='#F08F8F')
+    d.arc([cx - L * 0.06, L * 0.47, cx + L * 0.06, L * 0.56], 20, 160, fill='#7A2E2E', width=max(2, int(L * 0.018)))
+    # recorte al marco redondeado
+    mascara = Image.new('L', (L, L), 0)
+    ImageDraw.Draw(mascara).rounded_rectangle([0, 0, L - 1, L - 1], radius=radio, fill=255)
+    im.putalpha(mascara)
+    if not activo:
+        gris = ImageOps.grayscale(im.convert('RGB')).point(lambda v: int(v * 0.55 + 30)).convert('RGB')
+        gris.putalpha(mascara)
+        im = gris
+    return im.resize((lado, lado), Image.LANCZOS)
+
+
 def participantes(guion):
-    """[(nombre, papel)] en orden de aparición, de todas las acciones «actor» del guion (y de sus tramos)."""
+    """[(nombre, papel, femenino)] en orden de aparición, de todas las acciones «actor» del guion (y de sus tramos)."""
     vistos = {}
     def recorrer(x):
         if isinstance(x, dict):
@@ -661,7 +734,7 @@ def participantes(guion):
             for v in x:
                 recorrer(v)
     recorrer(guion)
-    return list(vistos.items())
+    return [(n, p, es_femenino(guion, n)) for n, p in vistos.items()]
 
 
 def zona_pantalla():
@@ -690,7 +763,7 @@ def dibujar_panel(ruta, gente, activo):
         d.rectangle([0, H - 14, W, H], fill=ORO)
         d.text((z['izquierda'], z['arriba'] - 95), 'Traza FI · Facultad de Ingeniería', font=_fuente('Bold', 34), fill=(232, 208, 110))
     n = max(1, len(gente))
-    for i, (nombre, papel) in enumerate(gente):
+    for i, (nombre, papel, femenino) in enumerate(gente):
         es = nombre == activo
         if vertical:
             util = W - z['izquierda'] - z['derecha']
@@ -704,12 +777,10 @@ def dibujar_panel(ruta, gente, activo):
         r = (42 if es else 33) if vertical else (58 if es else 46)
         color = COLORES_AVATAR[i % len(COLORES_AVATAR)] if es else ('#5B6B5E' if vertical else '#374151')
         if es:
-            d.ellipse((cx - r - 7, cy - r - 7, cx + r + 7, cy + r + 7), fill='#E0A800')
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=color)
-        iniciales = ''.join(p[0] for p in nombre.split()[:2]).upper()
-        f = _fuente('Bold', (34 if es else 27) if vertical else (44 if es else 34))
+            d.rounded_rectangle((cx - r - 7, cy - r - 7, cx + r + 7, cy + r + 7), radius=int(r * 0.55), fill='#E0A800')
+        icono = icono_personaje(int(2 * r), i, femenino, es)
+        img.paste(icono, (int(cx - r), int(cy - r)), icono)
         gris = ('#A3B1A6', '#8A9A8D', '#7D8C80') if vertical else ('#9CA3AF', '#6B7280', '#4B5563')
-        d.text((cx, cy), iniciales, font=f, fill='#FFFFFF' if es else gris[0], anchor='mm')
         y = cy + r + (12 if es else 10) if not vertical else cy + 42 + 13
         for texto, peso, tam, col in ((nombre, 'Bold', (23 if es else 20) if vertical else (26 if es else 22), '#FFFFFF' if es else gris[1]),
                                       (papel, 'Regular', (18 if es else 16) if vertical else (21 if es else 18), '#E5D9A0' if es else gris[2])):
