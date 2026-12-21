@@ -8,17 +8,35 @@
     {
       "seccion": "RECURSOS",
       "titulo": "Grabar la voz de los tutoriales",
-      "ruta": "tutoriales/voz",
-      "roles": ["admin", "titular", "operativo", "coordinador", "profesor"],
-      "orden": 90,
+      "ruta": "herramientas/voz-tutoriales",
+      "roles": [
+        "admin",
+        "titular",
+        "operativo",
+        "coordinador",
+        "profesor"
+      ],
+      "orden": 45,
       "descripcion": "Lee y graba la narración de cada video tutorial, párrafo por párrafo.",
       "condicion": "App\\Modules\\VozTutoriales\\Services\\Voz::puede"
     }
   ],
   "rutas": {
-    "GET /tutoriales/voz": ["App\\Modules\\VozTutoriales\\VozController", "index"],
-    "GET /tutoriales/voz/video/{n}": ["App\\Modules\\VozTutoriales\\VozController", "video"],
-    "POST /tutoriales/voz/grabar": ["App\\Modules\\VozTutoriales\\VozController", "grabar"],
-    "GET /tutoriales/voz/audio/{clave}": ["App\\Modules\\VozTutoriales\\VozController", "audio"]
+    "GET /herramientas/voz-tutoriales": [
+      "App\\Modules\\VozTutoriales\\VozController",
+      "index"
+    ],
+    "GET /herramientas/voz-tutoriales/video/{n}": [
+      "App\\Modules\\VozTutoriales\\VozController",
+      "video"
+    ],
+    "POST /herramientas/voz-tutoriales/grabar": [
+      "App\\Modules\\VozTutoriales\\VozController",
+      "grabar"
+    ],
+    "GET /herramientas/voz-tutoriales/audio/{clave}": [
+      "App\\Modules\\VozTutoriales\\VozController",
+      "audio"
+    ]
   }
 }

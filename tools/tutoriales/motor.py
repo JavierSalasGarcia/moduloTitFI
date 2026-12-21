@@ -239,7 +239,7 @@ def clave_voz(texto):
 
 
 # Voz grabada por el Subdirector Académico (decisión del 2026-12-21: no le gustó la pronunciación de la voz sintética).
-# tools/tutoriales/voz_grabada.py baja sus tomas de Traza FI (/tutoriales/voz) y deja aquí cada párrafo limpio:
+# tools/tutoriales/voz_grabada.py baja sus tomas de Traza FI (/herramientas/voz-tutoriales) y deja aquí cada párrafo limpio:
 # <clave>.wav, 48 kHz, mono, 16 bits.
 VOZ_GRABADA = os.environ.get('TUTORIALES_VOZ_GRABADA', os.path.join(VOCES, 'grabada'))
 
@@ -254,7 +254,7 @@ class VozGrabada:
     def frase(self, texto):
         ruta = os.path.join(VOZ_GRABADA, clave_voz(texto) + '.wav')
         if not os.path.exists(ruta):
-            raise FaltaGrabacion('Falta la grabación del párrafo «%s» (clave %s): grábalo en Traza FI, /tutoriales/voz, y corre '
+            raise FaltaGrabacion('Falta la grabación del párrafo «%s» (clave %s): grábalo en Traza FI, /herramientas/voz-tutoriales, y corre '
                                  'python tools/tutoriales/voz_grabada.py' % (texto[:80], clave_voz(texto)))
         with wave.open(ruta) as w:
             return ruta, w.getnframes() / w.getframerate()

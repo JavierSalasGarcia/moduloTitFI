@@ -4,7 +4,7 @@ use App\Core\Auth;
 $hechos = count(array_filter($estados, static fn(string $x): bool => $x === 'grabado'));
 $etiquetas = ['grabado' => 'Grabado', 'falta' => 'Falta', 'cambio' => 'El texto cambió: vuelve a grabarlo'];
 ?>
-<p><a href="<?= e(url('tutoriales/voz')) ?>">← Todos los videos</a></p>
+<p><a href="<?= e(url('herramientas/voz-tutoriales')) ?>">← Todos los videos</a></p>
 <div class="vt-avance tarjeta" id="vt-avance">
   <strong><span id="vt-hechos"><?= $hechos ?></span> de <?= count($video['parrafos']) ?> párrafos grabados</strong>
   <span class="texto-suave">Lee con calma y a tu ritmo; al presionar «Grabar» hay una cuenta de 3 segundos. Presiona «Detener» al terminar el párrafo.</span>
@@ -28,8 +28,8 @@ $etiquetas = ['grabado' => 'Grabado', 'falta' => 'Falta', 'cambio' => 'El texto 
 <?php endforeach; ?>
 </ol>
 <p class="vt-nav">
-  <?php if ($n > 0): ?><a class="btn" href="<?= e(url('tutoriales/voz/video/' . ($n - 1))) ?>">← Video anterior</a><?php endif; ?>
-  <?php if ($n < $total - 1): ?><a class="btn" href="<?= e(url('tutoriales/voz/video/' . ($n + 1))) ?>">Video siguiente →</a><?php endif; ?>
+  <?php if ($n > 0): ?><a class="btn" href="<?= e(url('herramientas/voz-tutoriales/video/' . ($n - 1))) ?>">← Video anterior</a><?php endif; ?>
+  <?php if ($n < $total - 1): ?><a class="btn" href="<?= e(url('herramientas/voz-tutoriales/video/' . ($n + 1))) ?>">Video siguiente →</a><?php endif; ?>
 </p>
 <div class="vt-cuenta" id="vt-cuenta" hidden><span></span></div>
 <style>
@@ -57,7 +57,7 @@ $etiquetas = ['grabado' => 'Grabado', 'falta' => 'Falta', 'cambio' => 'El texto 
 <script>
 (function () {
   var csrf = document.getElementById('vt-csrf').value;
-  var base = <?= json_encode(url('tutoriales/voz')) ?>;
+  var base = <?= json_encode(url('herramientas/voz-tutoriales')) ?>;
   var flujo = null, grabadora = null, actual = null, contexto = null;
   var tipo = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].filter(function (t) {
     return window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t);

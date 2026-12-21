@@ -1,6 +1,6 @@
 """Trae de Traza FI las tomas de voz del Subdirector Académico y las deja listas para el motor (docs/TUTORIALES_VIDEO.md).
 
-Las tomas se graban en /tutoriales/voz (módulo VozTutoriales) y quedan en storage/tutoriales_voz/<clave>.<webm|m4a|ogg>
+Las tomas se graban en /herramientas/voz-tutoriales (módulo VozTutoriales) y quedan en storage/tutoriales_voz/<clave>.<webm|m4a|ogg>
 del servidor. Este script:
   1. baja por FTP (con tools/subir/subir.py) las tomas nuevas o cambiadas a ../trazafi-tutoriales-voces/grabada/crudo/;
   2. limpia cada una con ffmpeg: quita graves y ruido de fondo, recorta el silencio del principio y del final y empareja el

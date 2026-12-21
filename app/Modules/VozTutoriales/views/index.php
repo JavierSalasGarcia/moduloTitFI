@@ -11,7 +11,7 @@ computadora y repetir solo el párrafo que no te guste; se conserva la última t
     $total = count($v['parrafos']);
     $cambios = count(array_filter($e, static fn(string $x): bool => $x === 'cambio'));
 ?>
-  <a class="tarjeta vt-video<?= $hechos === $total ? ' vt-listo' : '' ?>" href="<?= e(url('tutoriales/voz/video/' . $i)) ?>">
+  <a class="tarjeta vt-video<?= $hechos === $total ? ' vt-listo' : '' ?>" href="<?= e(url('herramientas/voz-tutoriales/video/' . $i)) ?>">
     <span class="vt-num"><?= e($v['numero']) ?></span>
     <span class="vt-tit"><?= e($v['titulo']) ?>
       <small><?= $hechos === $total ? 'Completo' : $hechos . ' de ' . $total . ' párrafos grabados' ?><?= $cambios ? ' · ' . $cambios . ' con texto nuevo' : '' ?></small>

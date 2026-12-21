@@ -37,7 +37,7 @@ abrir el navegador con `FaltaGrabacion`).
    `motor.clave_voz(texto)` (SHA-256 del texto, 16 caracteres): **si cambias un `decir` o un dato que aparece en la
    narración, corre este script, haz commit y publica**; el párrafo cambiado aparece en la página como «El texto cambió:
    vuelve a grabarlo».
-2. **Grabación:** en Traza FI, `/tutoriales/voz` (menú «Grabar la voz de los tutoriales», solo para quien ocupa la
+2. **Grabación:** en Traza FI, `/herramientas/voz-tutoriales` (menú Herramientas → «Grabar la voz de los tutoriales», solo para quien ocupa la
    Subdirección Académica, `SubdireccionFirma::esSubdirector`). Por párrafo: «Grabar» (cuenta de 3 s), «Detener»,
    «Escuchar» y «Volver a grabar»; desde celular o computadora. El navegador graba WebM/Opus (Safari, MP4/AAC) sin
    cancelación de eco, supresión de ruido ni ganancia automática. Se guarda solo la última toma en
