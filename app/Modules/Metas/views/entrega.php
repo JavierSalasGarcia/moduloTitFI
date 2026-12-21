@@ -8,7 +8,7 @@ $valores = json_decode((string) $e['valores'], true) ?: [];
 $colores = ['pendiente' => '#f4f4f0', 'enviada' => '#e6eefb', 'aceptada' => '#e5f3e8', 'observaciones' => '#fdf0dc'];
 $atraso = $e['fecha_limite'] < date('Y-m-d') && in_array($e['estado'], ['pendiente', 'observaciones'], true);
 ?>
-<p><a href="<?= e(url('metas')) ?>">← Metas del Plan de Desarrollo</a></p>
+<p><a href="<?= e(url('metas')) ?>">← Metas del Plan de Desarrollo</a> · <a href="<?= e(url('metas/tarea/' . (int) $e['id'])) ?>">Ver todo el año y la comisión</a></p>
 
 <section class="tarjeta">
   <small class="texto-suave"><?= e($e['eje']) ?> · <?= e($e['objetivo']) ?></small>

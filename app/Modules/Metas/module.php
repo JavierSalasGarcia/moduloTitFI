@@ -20,6 +20,9 @@ return [
     'rutas' => [
         'GET /metas' => [MetasController::class, 'index'],
         'GET /metas/entrega/{id}' => [MetasController::class, 'entrega'],
+        'GET /metas/tarea/{id}' => [MetasController::class, 'tarea'],
+        'POST /metas/tarea/{id}/comision' => [MetasController::class, 'comision'],
+        'GET /metas/personas' => [MetasController::class, 'personas'],
         'POST /metas/entrega/{id}/enviar' => [MetasController::class, 'enviar'],
         'POST /metas/entrega/{id}/revisar' => [MetasController::class, 'revisar'],
         'GET /metas/entrega/{id}/evidencia' => [MetasController::class, 'evidencia'],

@@ -188,6 +188,27 @@ final class Metas
         return array_values(array_filter($r, static fn(array $f): bool => $f['total'] > 0));
     }
 
+    /** Avance de un puesto desglosado por meta (mismas columnas que el tablero; `meta` y `texto` en lugar de `puesto`). */
+    public static function porMeta(string $puesto, array $periodo): array
+    {
+        $hoy = date('Y-m-d');
+        $r = [];
+        foreach (self::entregas([$puesto], $periodo) as $e) {
+            $f = &$r[$e['meta_id']];
+            $f ??= ['meta' => $e['meta_id'], 'texto' => (string) $e['texto'], 'total' => 0, 'vencidas' => 0, 'aceptada' => 0, 'enviada' => 0, 'observaciones' => 0, 'pendiente' => 0, 'atrasadas' => 0];
+            $f['total']++;
+            $f[$e['estado']]++;
+            if ($e['fecha_limite'] < $hoy) {
+                $f['vencidas']++;
+                if (in_array($e['estado'], ['pendiente', 'observaciones'], true)) {
+                    $f['atrasadas']++;
+                }
+            }
+            unset($f);
+        }
+        return array_values($r);
+    }
+
     public static function entrega(int $id): ?array
     {
         try {
@@ -221,6 +242,28 @@ final class Metas
         $acts = json_decode((string) $e['actividades'], true) ?: [];
         $a = $acts ? implode('|', array_map(static fn($x) => self::normal((string) ($x['descripcion'] ?? '')) . '#' . self::normal((string) ($x['evidencia'] ?? '')), $acts)) : 'meta:' . $e['meta_id'];
         return $e['puesto'] . '|' . $e['anio'] . '-' . $e['trimestre'] . '|' . $a;
+    }
+
+    /** Clave de la tarea en el año (todos sus trimestres): puesto, año y actividades con su evidencia. */
+    public static function claveAnual(array $e): string
+    {
+        $k = explode('|', self::claveTarea($e), 3);
+        return $k[0] . '|' . (int) $e['anio'] . '|' . $k[2];
+    }
+
+    /** Entregas de la tarea en todo el año, ordenadas por trimestre y meta. */
+    public static function delAnio(array $e): array
+    {
+        $r = [];
+        foreach (Database::todas(
+            'SELECT p.*, a.puesto, a.actividades, a.meta_id, a.rol, m.texto, m.revisar, m.nota FROM pdm_programacion p JOIN pdm_asignaciones a ON a.id = p.asignacion_id
+               JOIN pdm_metas m ON m.id = a.meta_id WHERE a.puesto = ? AND p.anio = ? ORDER BY p.trimestre, a.meta_id',
+            [$e['puesto'], (int) $e['anio']]) as $h) {
+            if (self::claveAnual($h) === self::claveAnual($e)) {
+                $r[] = $h;
+            }
+        }
+        return $r;
     }
 
     /** Entregas de la misma tarea (incluida esta). */

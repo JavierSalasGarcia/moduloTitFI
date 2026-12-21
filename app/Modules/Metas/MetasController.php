@@ -6,7 +6,9 @@ namespace App\Modules\Metas;
 use App\Core\Audit;
 use App\Core\Controller;
 use App\Core\View;
+use App\Core\BuscadorPersonas;
 use App\Modules\Metas\Services\Avisos;
+use App\Modules\Metas\Services\Comisiones;
 use App\Modules\Metas\Services\Metas;
 use App\Modules\Metas\Services\Puestos;
 
@@ -55,6 +57,71 @@ final class MetasController extends Controller
         return array_values($r);
     }
 
+    /** Trimestres en que se repite cada tarea en su año: clave anual => [trimestre => estado]. */
+    private static function anual(array $lista, array $entregas): array
+    {
+        $r = [];
+        foreach (array_unique(array_map('intval', array_column($entregas, 'anio'))) as $anio) {
+            foreach (Metas::entregas($lista, ['tipo' => 'anio', 'valor' => (string) $anio]) as $e) {
+                $r[Metas::claveAnual($e)][(int) $e['trimestre']] = $e['estado'];
+            }
+        }
+        return $r;
+    }
+
+    /** Vista del año de una tarea: qué implica, en cuántos trimestres se repite, la comisión y su paso por los Consejos. */
+    public function tarea(string $id): void
+    {
+        $e = $this->entregaVisible($id);
+        $c = Comisiones::de($e);
+        $sol = [];
+        foreach (['solicitud_asignacion_id' => 'asignacion', 'solicitud_cumplimiento_id' => 'cumplimiento'] as $col => $k) {
+            if ($c && $c[$col]) {
+                $sol[$k] = \App\Core\Database::una('SELECT id, folio, estado FROM consejos_solicitudes WHERE id = ?', [(int) $c[$col]]);
+            }
+        }
+        $this->vista('tarea', [
+            'titulo' => 'La tarea en ' . (int) $e['anio'],
+            'e' => $e,
+            'anio' => Metas::delAnio($e),
+            'comision' => $c,
+            'solicitudes' => $sol,
+            'puedeComision' => self::formaComision($e),
+        ]);
+    }
+
+    private static function formaComision(array $e): bool
+    {
+        return in_array($e['puesto'], Puestos::mios(), true) || Puestos::esAdmin() || Puestos::configura() || Puestos::revisa($e['puesto']);
+    }
+
+    public function comision(string $id): void
+    {
+        $e = $this->entregaVisible($id);
+        if (!self::formaComision($e)) {
+            $this->noEncontrado();
+        }
+        $ids = array_map('intval', (array) ($_POST['integrantes'] ?? []));
+        try {
+            $msg = Comisiones::guardar($e, $ids);
+        } catch (\InvalidArgumentException $ex) {
+            flash('error', $ex->getMessage());
+            redirigir('metas/tarea/' . (int) $e['id']);
+        }
+        Audit::record('metas::comision', 'correcto', $e['puesto'] . ' ' . $e['anio'] . ' ' . $e['meta_id'] . ': ' . count($ids) . ' integrante(s)');
+        flash('exito', $msg);
+        redirigir('metas/tarea/' . (int) $e['id']);
+    }
+
+    /** Buscador de profesores para la comisión (SelectorPersonas). */
+    public function personas(): never
+    {
+        if (!Puestos::disponible()) {
+            $this->noEncontrado();
+        }
+        BuscadorPersonas::responder([]);
+    }
+
     public function index(): void
     {
         if (!Puestos::disponible()) {
@@ -64,13 +131,19 @@ final class MetasController extends Controller
         $visibles = Puestos::visibles();
         $mios = Puestos::mios();
         $filtro = (string) ($_GET['puesto'] ?? '');
-        $lista = $filtro !== '' && in_array($filtro, $visibles, true) ? [$filtro] : ($mios ?: $visibles);
+        if ($filtro !== '' && !in_array($filtro, $visibles, true)) {
+            $filtro = '';
+        }
+        $lista = $filtro !== '' ? [$filtro] : ($mios ?: $visibles);
         $tableros = [];
-        if (Puestos::veTodo()) {
+        if ($filtro !== '') {
+            // Con un área elegida solo se ve esa área, desglosada por meta.
+            $tableros[] = ['titulo' => 'Avance de ' . Puestos::nombre($filtro), 'nota' => 'Por meta del plan.', 'filas' => Metas::porMeta($filtro, $periodo), 'porMeta' => true];
+        } elseif (Puestos::veTodo()) {
             $tableros[] = ['titulo' => 'Todas las áreas', 'nota' => 'Todas las metas del plan, por puesto responsable.',
                 'filas' => Metas::tablero(array_keys(Puestos::PUESTOS), $periodo)];
         }
-        if (in_array('SA', $mios, true) || Puestos::esAdmin()) {
+        if ($filtro === '' && (in_array('SA', $mios, true) || Puestos::esAdmin())) {
             $tableros[] = ['titulo' => 'Coordinaciones de docencia', 'nota' => 'Avance de las seis coordinaciones solo en las metas de la Subdirección Académica.',
                 'filas' => Metas::tablero(Puestos::DOCENCIA, $periodo, 'Subdirección Académica')];
         }
@@ -82,19 +155,26 @@ final class MetasController extends Controller
                 }
             }
         }
-        if ($supervisados && !Puestos::veTodo()) {
+        if ($filtro === '' && $mios) {
+            foreach ($mios as $p) {
+                $tableros[] = ['titulo' => 'Avance de ' . Puestos::nombre($p), 'nota' => 'Por meta del plan.', 'filas' => Metas::porMeta($p, $periodo), 'porMeta' => true];
+            }
+        }
+        if ($filtro === '' && $supervisados && !Puestos::veTodo()) {
             $tableros[] = ['titulo' => 'Áreas que supervisas', 'nota' => 'Puestos cuyas evidencias revisas.', 'filas' => Metas::tablero(array_values(array_unique($supervisados)), $periodo)];
         }
         $this->vista('index', [
             'titulo' => 'Metas del Plan de Desarrollo',
             'periodo' => $periodo,
-            'entregas' => Metas::entregas($lista, $periodo),
+            'entregas' => $entregas = Metas::entregas($lista, $periodo),
+            'anual' => self::anual($lista, $entregas),
+            'comisiones' => Comisiones::nombres($lista, array_values(array_unique(array_map('intval', array_column($entregas, 'anio'))))),
             'lista' => $lista,
             'mios' => $mios,
             'visibles' => $visibles,
             'filtro' => $filtro,
             'tableros' => $tableros,
-            'porRevisar' => self::unaPorTarea(array_filter(Metas::entregas(array_values(array_filter($visibles, [Puestos::class, 'revisa'])), ['tipo' => 'todo', 'valor' => '']),
+            'porRevisar' => self::unaPorTarea(array_filter(Metas::entregas(array_values(array_filter($filtro !== '' ? [$filtro] : $visibles, [Puestos::class, 'revisa'])), ['tipo' => 'todo', 'valor' => '']),
                 static fn(array $e): bool => $e['estado'] === 'enviada')),
             'configura' => Puestos::configura(),
         ]);
@@ -161,6 +241,9 @@ final class MetasController extends Controller
         } catch (\InvalidArgumentException $ex) {
             flash('error', $ex->getMessage());
             redirigir('metas/entrega/' . (int) $e['id']);
+        }
+        if ($acepta) {
+            Comisiones::revisarCumplimiento($e);
         }
         Audit::record('metas::revisar', 'correcto', $e['meta_id'] . ' ' . $e['anio'] . '-T' . $e['trimestre'] . ': ' . ($acepta ? 'aceptada' : 'con observaciones'));
         $t = Puestos::titular($e['puesto']);

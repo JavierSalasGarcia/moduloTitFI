@@ -27,6 +27,12 @@ $q = static fn(array $extra): string => url('metas') . '?' . http_build_query(ar
 .mt-meta{display:block;margin:2px 0;font-size:13px;color:#5a6b5d}
 .mt-cuenta{font-size:13px;color:#5a6b5d;margin:8px 0 2px;border-top:1px solid #eef1ee;padding-top:6px}
 .mt-fila{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed #eef1ee}
+.mt-leyenda{font-size:13px;color:#5a6b5d;margin:0 0 10px}.mt-leyenda span{margin-left:10px;white-space:nowrap}.mt-leyenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.mt-barra-fila{margin:0 0 12px}.mt-barra-et{font-size:14px;margin-bottom:3px}
+.mt-barra2{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#eef1ee;min-width:24px}.mt-barra2 span{display:block;height:100%}
+.mt-trim{display:inline-flex;gap:3px;vertical-align:middle;margin-right:6px}.mt-trim b{display:inline-block;width:22px;height:8px;border-radius:4px;background:#eef1ee}
+.mt-trim b.si{background:#9bb89f}.mt-trim b.hoy{background:#2f6b3a}.mt-trim b.ok{background:#2f6b3a;opacity:.55}
+.mt-comision{font-size:13px;background:#f3f7f3;border-radius:6px;padding:4px 8px;margin:6px 0}
 .mt-acc2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .mt-pie{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:14px}
 @media (max-width:700px){
@@ -118,6 +124,14 @@ foreach ($entregas as $e) {
       <?php endforeach; ?>
       <?php if (count($lista) > 1): ?><span class="mt-meta"><?= e(Puestos::nombre($e['puesto'])) ?></span><?php endif; ?>
     </div>
+    <?php $ca = Metas::claveAnual($e); $trs = $anual[$ca] ?? [(int) $e['trimestre'] => $e['estado']]; $nT = (int) $e['anio'] === Metas::FIN ? 3 : 4;
+          $com = $comisiones[sha1($ca)] ?? []; ?>
+    <div class="mt-meta" style="margin-top:6px">
+      <span class="mt-trim" title="Trimestres de <?= (int) $e['anio'] ?> en que se repite"><?php for ($i = 1; $i <= $nT; $i++): ?><b class="<?= isset($trs[$i]) ? ($i === (int) $e['trimestre'] ? 'hoy' : ($trs[$i] === 'aceptada' ? 'ok' : 'si')) : '' ?>"></b><?php endfor; ?></span>
+      Se repite en <?= count($trs) ?> de <?= $nT ?> trimestres de <?= (int) $e['anio'] ?> · <a href="<?= e(url('metas/tarea/' . (int) $e['id'])) ?>">Ver todo el año</a>
+    </div>
+    <div class="mt-comision"><?php if ($com): ?>Comisión <?= (int) $e['anio'] ?>: <strong><?= e(implode(', ', $com)) ?></strong>
+      <?php else: ?>Sin comisión. <a href="<?= e(url('metas/tarea/' . (int) $e['id'])) ?>#comision">Formar una comisión de hasta 3 profesores</a><?php endif; ?></div>
     <div class="mt-pie">
       <span<?= $atraso ? ' style="color:#a33;font-weight:600"' : '' ?>>Fecha límite: <?= e(date('d/m/Y', strtotime($e['fecha_limite']))) ?><?= $atraso ? ' (atrasada)' : '' ?></span>
       <span class="mt-acc2">
@@ -130,20 +144,26 @@ foreach ($entregas as $e) {
   <?php endforeach; ?>
 <?php endforeach; ?>
 
-<?php foreach ($tableros as $t): ?>
+<?php foreach ($tableros as $t): $maxT = max(1, ...array_map(static fn($f) => (int) $f['total'], $t['filas'] ?: [['total' => 1]])); ?>
 <section class="tarjeta" style="margin-top:16px">
-  <h2><?= e($t['titulo']) ?></h2>
-  <p class="texto-suave" style="margin-top:0"><?= e($t['nota']) ?> Avance = aceptadas entre las que ya vencieron en el periodo.</p>
+  <h2 style="margin-bottom:4px"><?= e($t['titulo']) ?></h2>
+  <p class="mt-leyenda"><?= e($t['nota']) ?>
+    <span><i style="background:#2f6b3a"></i>Completadas</span><span><i style="background:#7fa2d9"></i>Por revisar</span>
+    <span><i style="background:#e3a64a"></i>Con observaciones</span><span><i style="background:#dfe4df"></i>Por hacer</span></p>
   <?php if (!$t['filas']): ?><div class="ux-empty">Nada programado en este periodo.</div><?php else: ?>
-  <div class="mt-envoltura" style="overflow-x:auto"><table class="mt-tabla"><thead><tr><th>Área</th><th class="n">Programadas</th><th class="n">Vencidas</th><th class="n">Aceptadas</th>
-    <th class="n">Por revisar</th><th class="n">Con observaciones</th><th class="n">Atrasadas</th><th>Avance</th></tr></thead><tbody>
-  <?php foreach ($t['filas'] as $f): $av = $f['vencidas'] ? (int) round(100 * $f['aceptada'] / $f['vencidas']) : null; ?>
-    <tr><td class="mt-principal"><a href="<?= e($q(['puesto' => $f['puesto']])) ?>"><?= e(Puestos::nombre($f['puesto'])) ?></a></td>
-      <td class="n"><?= $f['total'] ?></td><td class="n"><?= $f['vencidas'] ?></td><td class="n"><?= $f['aceptada'] ?></td><td class="n"><?= $f['enviada'] ?></td>
-      <td class="n"><?= $f['observaciones'] ?></td><td class="n"<?= $f['atrasadas'] ? ' style="color:#a33;font-weight:600"' : '' ?>><?= $f['atrasadas'] ?></td>
-      <td><?php if ($av === null): ?><small class="texto-suave">Aún no vence nada</small><?php else: ?><div class="mt-barra" title="<?= $av ?> %"><span style="width:<?= $av ?>%"></span></div><small><?= $av ?> %</small><?php endif; ?></td></tr>
+  <?php foreach ($t['filas'] as $f): $tot = max(1, (int) $f['total']);
+      $seg = ['#2f6b3a' => $f['aceptada'], '#7fa2d9' => $f['enviada'], '#e3a64a' => $f['observaciones'], '#dfe4df' => $f['pendiente']]; ?>
+    <div class="mt-barra-fila">
+      <div class="mt-barra-et">
+        <?php if (!empty($t['porMeta'])): ?><strong><?= e($f['meta']) ?></strong> <span class="mt-meta" style="display:inline"><?= e(mb_strimwidth($f['texto'], 0, 90, '…')) ?></span>
+        <?php else: ?><a href="<?= e($q(['puesto' => $f['puesto']])) ?>"><?= e(Puestos::nombre($f['puesto'])) ?></a><?php endif; ?>
+      </div>
+      <div class="mt-barra2" style="width:<?= max(8, (int) round(100 * $f['total'] / $maxT)) ?>%" title="<?= (int) $f['aceptada'] ?> de <?= (int) $f['total'] ?> completadas">
+        <?php foreach ($seg as $color => $n): if ($n > 0): ?><span style="width:<?= 100 * $n / $tot ?>%;background:<?= $color ?>"></span><?php endif; endforeach; ?>
+      </div>
+      <div class="mt-meta">Completadas <strong><?= (int) $f['aceptada'] ?></strong> de <?= (int) $f['total'] ?> planeadas<?= $f['enviada'] ? ' · ' . (int) $f['enviada'] . ' por revisar' : '' ?><?= $f['atrasadas'] ? ' · <strong style="color:#a33">' . (int) $f['atrasadas'] . ' atrasadas</strong>' : '' ?></div>
+    </div>
   <?php endforeach; ?>
-  </tbody></table></div>
   <?php endif; ?>
 </section>
 <?php endforeach; ?>

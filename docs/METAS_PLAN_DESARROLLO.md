@@ -56,3 +56,20 @@ Las metas con `revisar = 1` (PD03-05, PD12-01, PD18-02, PD20-05) se señalan en 
 
 `tools/cargar_metas_plan.php` (ver su encabezado) reemplaza metas, asignaciones y programación; se niega si ya hay
 entregas enviadas o revisadas. Los cambios posteriores se hacen en `/metas/programacion/{id}`.
+
+## Pantalla, tareas y comisiones (migración 122)
+
+- `/metas`: un solo selector «Ver» (trimestre en curso por omisión; trimestre, semestre, año o toda la administración) y,
+  si se ve más de un área, «Área». Con un área elegida solo se muestra esa área, desglosada por meta.
+- Cada tarjeta es una **tarea**: la actividad con su evidencia. Si varias metas piden la misma actividad con la misma evidencia
+  (PD02-03 y PD02-04; PD09-03 y PD09-05), es una sola tarea: la evidencia se sube y se revisa una vez para todas
+  (`Metas::claveTarea`, `Metas::hermanas`). Lleva una barra de los trimestres del año en que se repite.
+- Tableros con barras de planeado contra completado (completadas, por revisar, con observaciones, por hacer).
+- `/metas/tarea/{id}`: lo que implica la tarea en el año (trimestre por trimestre) y su **comisión** de hasta tres
+  profesores (`pdm_comisiones`, `pdm_comision_miembros`; SelectorPersonas con `/metas/personas`). La forma quien ocupa el
+  puesto, quien lo supervisa, quien configura la programación o administración. Sus nombres salen en todas las tarjetas del año.
+- Al formarla, `Metas\Services\Comisiones` envía a la **cartera de los HH. Consejos** la solicitud de asignación (plantilla
+  `metas_comision`, profesores mencionados por id); mientras siga en la cartera se actualiza al cambiar integrantes. Cuando
+  todas las entregas del año de la tarea quedan aceptadas, envía la de **constancia de cumplimiento** (`metas_cumplimiento`).
+  El dictamen y la constancia los emiten los Consejos con su flujo (`docs/CONSEJOS.md`) y los profesores los ven en
+  «Menciones en Consejo».
