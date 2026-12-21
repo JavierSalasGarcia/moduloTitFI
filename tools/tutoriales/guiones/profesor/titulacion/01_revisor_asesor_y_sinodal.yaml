@@ -1,0 +1,31 @@
+modulo_titulo: Titulación de licenciatura
+titulo: Revisor, asesor y sinodal
+pregunta: ¿Qué hacer si te designan asesor, revisor o sinodal?
+subtitulo: Firmar como asesor o director, revisar protocolos en doble ciego y atender tu designación como sinodal.
+descripcion: >-
+  Para profesores de licenciatura y de posgrado: dónde aparecen las firmas que te tocan y cómo firmarlas como asesor o
+  director de tesis; cómo evaluar un protocolo del Comité de Revisión sin conocer al pasante; y qué hacer como sinodal, del
+  oficio de licenciatura al visto bueno, la vigencia de tu firma electrónica UAEMéx y el acuse de la invitación en posgrado.
+cursos: [Profesores, Titulación de licenciatura]
+# Quiénes aparecen (panel de participantes): Juan Ejemplo, profesor, en los tres capítulos.
+participantes:
+  - {actor: [Juan Ejemplo, Profesor], genero: [Juan Ejemplo, masculino]}
+datos:
+  correo: juan.ejemplo@uaemex.mx
+  persona: Juan Ejemplo
+  actor: Juan Ejemplo
+  clave: Tutorial-2026!
+  # Pasante de Mecánica (licenciatura) y egresada de la Maestría en Ciencias de la Ingeniería (posgrado), ambos ficticios.
+  alumno: andres.ejemplo@uaemex.mx
+  alumno_nombre: Andrés Ejemplo Lara
+  alumno_corto: Andrés Ejemplo
+  titulo_trabajo: Diseño de un brazo robótico de bajo costo para laboratorios de manufactura
+  titulo_corto: brazo robótico
+  egresado: fernanda.ejemplo@uaemex.mx
+  egresado_nombre: Fernanda Ejemplo Ríos
+  # Comité de Revisión de Protocolos de Mecánica: Ernesto Ejemplo lo encarga y Juan Ejemplo es integrante.
+  encargado: ernesto.ejemplo@uaemex.mx
+tramos:
+  - profesor/asesor_o_director
+  - profesor/revisor_del_comite
+  - profesor/sinodal

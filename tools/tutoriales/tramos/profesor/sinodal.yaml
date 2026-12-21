@@ -1,0 +1,92 @@
+# Profesor sinodal: en licenciatura firma de recibido su oficio de citación; en posgrado da su visto bueno por enlace (con la
+# vigencia de su firma electrónica UAEMéx y su fecha de ingreso) y acusa de recibido la invitación; y registra la vigencia en
+# su perfil. Fuera de cámara: el sínodo del pasante ya ratificado con este profesor y su oficio firmado por la Subdirección;
+# en posgrado, la propuesta de sínodo enviada (y después, el examen programado y las invitaciones firmadas).
+titulo: ¿Qué hacer si te designan sinodal?
+antes:
+  - preparar: [profesor, "{correo}", "{persona}", masculino, Dr., "{clave}"]
+  - preparar: [tit2_fuera_comite, "{correo}"]
+  - preparar: [tit2_vigencia, "{correo}", vacia]
+  - preparar: [cuenta, "{alumno}", "{alumno_nombre}", masculino, "{clave}", IME, "10"]
+  - preparar: [personal, "{alumno}", sinodo_previo]
+  - preparar: [tit2_sinodal, "{alumno}", "{correo}"]
+  - preparar: [pos_egresado, "{egresado}", "{egresado_nombre}", femenino, "{clave}", MCI]
+  - preparar: [pos_tramite, "{egresado}", visto_bueno, "{correo}", "{persona}", Dr.]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      En licenciatura, en «Mis pendientes» presiona «Atender», revisa «Ver mi oficio (PDF)» y «Descargar el trabajo escrito
+      (PDF)», y presiona «Firmar de recibido». El examen entra a tu calendario.
+    hacer:
+      - actor: ["{actor}", Profesor]
+      - menu: ["Me toca atender"]
+      - resaltar: "main tr:has(a[href*='/titulacion/sinodal/']) a:has-text('Atender')"
+      - esperar: 1
+      - clic: "main tr:has(a[href*='/titulacion/sinodal/']) a:has-text('Atender')"
+      - cargar: ""
+      - resaltar: "main a:has-text('Ver mi oficio (PDF)')"
+      - resaltar: "main a:has-text('Descargar el trabajo escrito (PDF)')"
+      - esperar: 1.5
+      - quitar_resaltes: ""
+      - clic: "form[action$='/firmar'] button:has-text('Firmar de recibido')"
+      - cargar: ""
+      - resaltar: ".flash"
+  - decir: >-
+      En posgrado abres el enlace del visto bueno y respondes las tres preguntas; un «No» detiene la programación hasta que
+      Estudios Avanzados decida.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "button.sesion-salir"
+      - cargar: ""
+      - ir: "posgrado/firma/t/{token}"
+      - resaltar: "p:has-text('Se le pide firmar')"
+      - esperar: 1
+      - quitar_resaltes: ""
+      - desplazar: "input[name=r_concluida]"
+      - marcar: "input[name=r_concluida][value=si]"
+      - marcar: "input[name=r_entregada][value=si]"
+      - marcar: "input[name=r_periodo][value=si]"
+  - decir: >-
+      Si ya registraste en tu perfil la vigencia de tu firma electrónica UAEMéx, con la que se firma el acta en el SICDE, aquí
+      aparece esa fecha; si no, escríbela. Escribe también tu fecha de ingreso a la Universidad: preside quien tiene más
+      antigüedad. Firma.
+    hacer:
+      - desplazar: "input[name=vigencia]"
+      - escribir: ["input[name=vigencia]", "15082028"]
+      - escribir: ["input[name=ingreso]", "16082005"]
+      - marcar: "input[name=leido]"
+      - desplazar: "#pad-firma"
+      - garabato: "#pad-firma"
+      - clic: "form[action$='/firmar'] button[type=submit]:has-text('Firmar')"
+      - cargar: ""
+      - resaltar: ".flash"
+  - decir: >-
+      Al programarse el examen recibes la invitación; presiona «Acusar de recibido».
+    hacer:
+      - quitar_resaltes: ""
+      - preparar: [pos_tramite, "{egresado}", acuse, "{correo}", "{persona}", Dr.]
+      - ir: "posgrado/firma/t/{token}"
+      - resaltar: "main a:has-text('Ver mi oficio de invitación')"
+      - esperar: 1
+      - quitar_resaltes: ""
+      - marcar: "input[name=leido]"
+      - desplazar: "#pad-firma"
+      - garabato: "#pad-firma"
+      - clic: "form[action$='/firmar'] button:has-text('Acusar de recibido')"
+      - cargar: ""
+      - resaltar: ".flash"
+  - decir: >-
+      En «Mi perfil», registra «Vigencia de mi firma electrónica UAEMéx» y presiona «Guardar». Si falta, el personal puede
+      enviarte un recordatorio, y si al programar un examen tu firma no está vigente, recibes un aviso urgente.
+    hacer:
+      - quitar_resaltes: ""
+      - sesion: ["{correo}", "{clave}"]
+      - ir: ""
+      - menu: [Mi perfil]
+      - desplazar: "#firma-uaemex"
+      - escribir: ["#firma-uaemex input[name=fise_vigencia]", "15082028"]
+      - clic: "#firma-uaemex button[value=guardar]"
+      - cargar: ""
+      - desplazar: "#firma-uaemex"
+      - resaltar: "#firma-uaemex"

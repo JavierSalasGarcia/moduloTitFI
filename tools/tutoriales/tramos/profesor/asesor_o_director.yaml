@@ -1,0 +1,121 @@
+# Profesor asesor de licenciatura o director de tesis de posgrado: dónde encuentra lo que le toca firmar y cómo lo firma.
+# Fuera de cámara, el pasante (licenciatura) captura su protocolo con este profesor de asesor y lo firma, y el egresado
+# (posgrado) pide el voto aprobatorio a su director; el enlace del voto se abre con un token propio.
+titulo: ¿Qué hacer si te designan asesor o director de tesis?
+datos:
+  campos:
+    area: Diseño mecánico
+    periodo: Enero de 2024 a diciembre de 2025
+    investigador: Dr. Juan Ejemplo
+    proyecto: Robótica de bajo costo para la enseñanza
+    clave_proyecto: "1234/2026CIB"
+    fecha_inicio: "02022026"
+    fecha_fin: "30112026"
+    revista: Revista Mexicana de Ingeniería
+    indice: Scopus
+    unidad: Taller de manufactura de la región
+    planteamiento: Los laboratorios de manufactura no cuentan con brazos robóticos por su alto costo.
+    descripcion: Se describe el diseño de un brazo robótico de cuatro grados de libertad con piezas impresas.
+    resumen: Se diseña y construye un brazo robótico de bajo costo para prácticas de manufactura.
+    justificacion: Un brazo de bajo costo permite que más estudiantes practiquen la automatización.
+    hipotesis: Un brazo de piezas impresas alcanza una repetibilidad menor a un milímetro.
+    objetivo: Diseñar y construir un brazo robótico de bajo costo para laboratorios de manufactura.
+    metodologia: Diseño asistido por computadora, impresión de piezas, ensamble y pruebas de repetibilidad.
+    referencias: Craig, J. J. (2018). Introduction to Robotics. Pearson.
+  actividades:
+    - [Revisión bibliográfica, [1, 2]]
+    - [Diseño y construcción del brazo, [3, 4, 5]]
+    - [Redacción del trabajo escrito, [5, 6]]
+antes:
+  - preparar: [profesor, "{correo}", "{persona}", masculino, Dr., "{clave}"]
+  - preparar: [tit2_fuera_comite, "{correo}"]
+  - preparar: [cuenta, "{alumno}", "{alumno_nombre}", masculino, "{clave}", IME, "10"]
+  - preparar: [tramite, "{alumno}", tesis, protocolo, vacia, "", "{titulo_trabajo}"]
+  - preparar: [pos_egresado, "{egresado}", "{egresado_nombre}", femenino, "{clave}", MCI]
+  - preparar: [pos_tramite, "{egresado}", voto, "{correo}", "{persona}", Dr.]
+  - sesion: ["{alumno}", "{clave}"]
+  - ir: "titulacion/licenciatura"
+  - clic: "main a:has-text('Continuar')"
+  - cargar: ""
+  - escribir: ["form[action*='/captura/protocolo'] [name='c[titulo]']", "{titulo_trabajo}"]
+  - escribir: ["input[name='c[asesor]']", "{correo}"]
+  - esperar_a: "li.sp-op"
+  - clic: "li.sp-op >> nth=0"
+  - rellenar: "form[action*='/captura/protocolo']"
+  - cronograma: "form[action*='/captura/protocolo']"
+  - clic: "form[action*='/captura/protocolo'] button:has-text('Guardar datos')"
+  - cargar: ""
+  - clic: "form[action*='/generar/protocolo/'] button"
+  - cargar: ""
+  - garabato: "#pad-firma"
+  - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+  - cargar: ""
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Cuando te piden una firma te llega un correo con tu enlace. Con sesión, también la ves en «Firmas de documentos» →
+      «Por firmar» y, en licenciatura, en «Mis pendientes» con el botón «Atender».
+    hacer:
+      - actor: ["{actor}", Profesor]
+      - menu: [Trámites, Firmas de documentos]
+      - resaltar: "main tr:has-text('Firmar el protocolo') >> nth=0"
+      - esperar: 1
+      - quitar_resaltes: ""
+      - menu: ["Me toca atender"]
+      - resaltar: "main tr:has-text('Firmar el protocolo') a:has-text('Atender') >> nth=0"
+  - decir: >-
+      En licenciatura firmas el protocolo y das tu Vo. Bo. a las solicitudes del pasante. Si ves «Aún no es tu turno:
+      primero firma el pasante», espera su correo.
+    hacer:
+      - clic: "main tr:has-text('Firmar el protocolo') a:has-text('Atender') >> nth=0"
+      - cargar: ""
+      - resaltar: "p:has-text('Se te pide firmar')"
+  - decir: >-
+      Abre el documento, revisa el recuadro de tu firma, dibuja tu garabato o usa «Firmar desde mi celular (QR)» y presiona
+      «Firmar». En licenciatura necesitas una cuenta con ese mismo correo.
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "main a:has-text('Abrir el documento')"
+      - esperar: 1
+      - quitar_resaltes: ""
+      - desplazar: "#visor"
+      - esperar: 1.5
+      - desplazar: "#pad-firma"
+      - resaltar: "#pad-celular"
+      - esperar: 1
+      - quitar_resaltes: ""
+      - garabato: "#pad-firma"
+      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+      - cargar: ""
+      - resaltar: ".flash"
+  - decir: >-
+      En «Mis asesorados» ves en qué etapa va cada estudiante y qué le falta.
+    hacer:
+      - quitar_resaltes: ""
+      - menu: ["Me toca atender"]
+      - texto: Mis asesorados
+      - cargar: ""
+      - resaltar: "main tr:has-text('{alumno_corto}')"
+  - decir: >-
+      Si eres coasesor, firmas el protocolo y el aval de coasesoría, pero no das Vo. Bo., no firmas el voto aprobatorio y no
+      formas parte del jurado.
+    hacer:
+      - resaltar: "main tr:has-text('{alumno_corto}') :text-matches('Asesoría|Coasesoría')"
+      - esperar: 2
+  - decir: >-
+      En posgrado, como director, firmas el voto aprobatorio y las solicitudes de examen previo y definitivo desde tu enlace,
+      sin cuenta: «He leído el documento», tu firma y «Firmar».
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "button.sesion-salir"
+      - cargar: ""
+      - ir: "posgrado/firma/t/{token}"
+      - resaltar: "p:has-text('Se le pide firmar')"
+      - esperar: 1
+      - quitar_resaltes: ""
+      - marcar: "input[name=leido]"
+      - garabato: "#pad-firma"
+      - clic: "form[action$='/firmar'] button[type=submit]:has-text('Firmar')"
+      - cargar: ""
+      - resaltar: ".flash"

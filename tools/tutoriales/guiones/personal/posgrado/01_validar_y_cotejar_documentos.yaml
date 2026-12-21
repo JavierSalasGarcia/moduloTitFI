@@ -1,0 +1,106 @@
+modulo_titulo: Obtención de grado
+titulo: Validar y cotejar documentos
+pregunta: ¿Cómo validar y cotejar documentos?
+subtitulo: Primera validación, formato correcto y legible; segunda, cotejo con el original y oficio de cotejo.
+descripcion: >-
+  Para la Auxiliar de Estudios Avanzados: abrir los documentos por validar, validar o devolver cada PDF, cotejar los
+  originales sin sellarlos, registrar el cotejo total y emitir el oficio que firma la Coordinación de Estudios Avanzados.
+cursos: [Personal de Estudios Avanzados]
+# Pedro Ejemplo (egresado de la Maestría en Ciencias de la Ingeniería, examen previo ya registrado) envió sus requisitos del
+# examen definitivo; Mary Ejemplo, Auxiliar de Estudios Avanzados (concesión «posgrado.personal»), los valida y coteja.
+datos:
+  egresado: pedro.ejemplo@uaemex.mx
+  auxiliar: mary.ejemplo@uaemex.mx
+  director: juan.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [pos_egresado, "{egresado}", Pedro Ejemplo Rosales, masculino, "{clave}", MCI]
+  - preparar: [pos_tramite, "{egresado}", requisitos, "{director}", Juan Ejemplo, Dr.]
+  - preparar: [profesor, "{auxiliar}", Mary Ejemplo, femenino, Mtra., "{clave}"]
+  - preparar: [pos_personal, "{auxiliar}"]
+  - sesion: ["{auxiliar}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú, entra a «Validar trámites de grado» y presiona «Documentos por validar».
+    hacer:
+      - actor: [Mary Ejemplo, Auxiliar de Estudios Avanzados]
+      - menu: ["Obtención de grado", "Validar trámites de grado"]
+      - resaltar: "main a.pos-contador:has-text('Documentos por validar')"
+      - esperar: 1
+      - clic: "main a.pos-contador:has-text('Documentos por validar')"
+      - cargar: ""
+  - decir: >-
+      Presiona el folio del trámite de Pedro Ejemplo y abre «1. Requisitos y cotejo». Revisa cada documento «En revisión»
+      con «Ver PDF».
+    hacer:
+      - clic: "main tr:has-text('Pedro Ejemplo') a[href*='/posgrado/gestion/']"
+      - cargar: ""
+      - desplazar: "#momento-1 > summary"
+      - resaltar: "#momento-1 > summary"
+      - esperar: 1
+      - quitar_resaltes: ""
+      - desplazar: "#req-acta_nacimiento"
+      - resaltar: "#req-acta_nacimiento a:has-text('Ver PDF')"
+  - decir: >-
+      Primera validación: presiona «Formato correcto y legible». En el acta de nacimiento marca antes «Tiene código QR».
+    hacer:
+      - quitar_resaltes: ""
+      - marcar: "#req-acta_nacimiento input[name=qr]"
+      - clic: "#req-acta_nacimiento button:has-text('Formato correcto y legible')"
+      - cargar: ""
+      - desplazar: "#req-acta_nacimiento"
+      - resaltar: "#req-acta_nacimiento h4"
+  - decir: >-
+      Si algo está mal, escribe por qué se devuelve y presiona «Devolver». Pedro lo ve en «Corregir» con tu observación.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#req-curp"
+      - escribir: ["#req-curp textarea[name=comentario]", "La CURP no tiene la leyenda «Verificada por el Registro Civil»: descárgala de nuevo."]
+      - clic: "#req-curp button:has-text('Devolver')"
+      - cargar: ""
+      - sesion: ["{egresado}", "{clave}"]
+      - actor: [Pedro Ejemplo, Egresado]
+      - ir: "posgrado/tramite/{tramite_pos}"
+      - desplazar: "#req-curp h4"
+      - resaltar: "#req-curp h4 .pos-estado"
+      - esperar: 1
+      - resaltar: "#req-curp .pos-obs"
+  - decir: >-
+      Segunda validación: Pedro, o un amigo o familiar, lleva los originales a Estudios Avanzados en cualquier momento.
+      Compáralos y presiona «Cotejado con el original»; con «Retirar cotejo» lo deshaces.
+    hacer:
+      - sesion: ["{auxiliar}", "{clave}"]
+      - actor: [Mary Ejemplo, Auxiliar de Estudios Avanzados]
+      - ir: "posgrado/gestion/{tramite_pos}"
+      - desplazar: "#req-certificado_parcial"
+      - resaltar: "#req-certificado_parcial .pos-estado:has-text('Original sin cotejar')"
+      - esperar: 1
+      - quitar_resaltes: ""
+      - clic: "#req-certificado_parcial button:has-text('Cotejado con el original')"
+      - cargar: ""
+      - desplazar: "#req-certificado_parcial"
+      - resaltar: "#req-certificado_parcial button:has-text('Retirar cotejo')"
+  - decir: >-
+      Cuando todo esté validado y cotejado, en «Cotejo de originales» captura las fechas y la hora y presiona «Registrar
+      cotejo y emitir oficio». El botón está desactivado mientras falte algo.
+    hacer:
+      - quitar_resaltes: ""
+      - preparar: [pos_completar, "{egresado}", "{auxiliar}"]
+      - ir: "posgrado/gestion/{tramite_pos}"
+      - desplazar: "#momento-1 h3.pos-sub:has-text('Cotejo de originales')"
+      - resaltar: "#momento-1 form[action$='/cotejo'] .pos-campos"
+      - esperar: 1.5
+      - quitar_resaltes: ""
+      - clic: "#momento-1 form[action$='/cotejo'] button:has-text('Registrar cotejo y emitir oficio')"
+      - cargar: ""
+      - resaltar: ".flash"
+  - decir: >-
+      El oficio pasa a firma de la Coordinación de Estudios Avanzados. Pedro recibe «Cotejo realizado» y, con el oficio
+      firmado, ya puede proponer su sínodo.
+    hacer:
+      - sesion: ["{egresado}", "{clave}"]
+      - actor: [Pedro Ejemplo, Egresado]
+      - ir: ""
+      - menu: [Notificaciones]
+      - resaltar: "main :is(li,article,div,a):has-text('Cotejo realizado') >> nth=-1"

@@ -1,0 +1,104 @@
+modulo_titulo: Auditorios y salas
+titulo: Apartar un auditorio o una sala
+pregunta: ¿Cómo apartar un auditorio o una sala?
+subtitulo: Elige el lugar, el día y las horas libres, el tipo de actividad y reserva; la reserva queda firme al momento.
+descripcion: >-
+  Para profesores y personal autorizado: elegir el espacio y el día en el calendario, marcar las horas libres, el tipo de
+  actividad con su anticipación, el detalle, la publicación ligada y la persona responsable, reservar y liberar horas.
+cursos: [Profesores, Personal administrativo]
+# Juan Ejemplo está autorizado en la Sala Multimedia (esp_autorizar, que también borra lo que dejó un ensayo anterior y
+# elige {fecha}: el primer día hábil libre del mes siguiente, dentro del plazo de un examen profesional).
+datos:
+  correo: juan.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+  espacio_nombre: Sala Multimedia
+antes:
+  - preparar: [profesor, "{correo}", Juan Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [esp_autorizar, "{correo}", "{espacio_nombre}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú, entra a «Auditorios y salas» y en «Lugar» elige el espacio. Los colores de la leyenda indican qué tipo
+      de actividad ocupa cada horario.
+    hacer:
+      - actor: [Juan Ejemplo, Profesor autorizado]
+      - menu: ["Avisos y agenda", "Auditorios y salas"]
+      - elegir: ["select[name=s]", "{espacio_nombre}"]
+      - cargar: ""
+      - resaltar: ".esp-leyenda"
+  - decir: >-
+      En el calendario toca el día que necesitas. Con «‹» y «›» cambias de mes y con «Hoy» regresas a la fecha actual. Al
+      lado aparecen las horas de ese día, de 7:00 a 22:00.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "a[aria-label='Mes siguiente']"
+      - cargar: ""
+      - clic: ".esp-mes a[href*='f={fecha}']"
+      - cargar: ""
+      - resaltar: ".esp-mes-cab"
+      - resaltar: ".esp-rejilla a:has-text('Hoy')"
+      - resaltar: "section[aria-label='Horas del día']"
+  - decir: >-
+      Arrastra sobre las horas libres; en el celular, mantén presionada una hora y desliza. Las horas marcadas llenan
+      solas «Hora de inicio» y «Hora de término»; también puedes elegirlas en esas listas.
+    hacer:
+      - quitar_resaltes: ""
+      - arrastrar: [".esp-libre.en-punto >> nth=4", ".esp-libre.en-punto >> nth=5"]
+      - resaltar: ".esp-marca"
+      - resaltar: "select[name=inicio]"
+      - resaltar: "select[name=fin]"
+  - decir: >-
+      Si te equivocas, vuelve a arrastrar y la marca anterior se reemplaza. Para borrarla, toca la «×» de la franja o
+      presiona «Quitar selección».
+    hacer:
+      - quitar_resaltes: ""
+      - arrastrar: [".esp-libre.en-punto >> nth=3", ".esp-libre.en-punto >> nth=4"]
+      - resaltar: ".esp-marca .esp-quitar"
+      - resaltar: "#esp-borrar"
+  - decir: >-
+      En «Tipo de actividad» elige qué harás. Cada tipo tiene su anticipación: «Examen profesional» hasta dos meses antes,
+      «Coloquio, congreso o taller» hasta un mes, «Evento académico» hasta 8 días, y «Clase» y «Otros» solo de 0 a 2 días
+      antes. Los que aún no se pueden apartar para esa fecha aparecen desactivados.
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "select[name=tipo]"
+      - elegir: ["select[name=tipo]", "Examen profesional (se reserva hasta dos meses antes)"]
+  - decir: >-
+      Si eliges «Examen profesional», elige también el «Programa de estudios del examen»; sin él la reserva no se guarda.
+    hacer:
+      - quitar_resaltes: ""
+      - elegir: ["select[name=programa_id]", "Ingeniería Mecánica"]
+  - decir: >-
+      En «Detalle del evento» escribe qué se hará. El detalle y el responsable solo los ven quienes pueden apartar este
+      espacio; los demás ven el tipo de actividad y el horario.
+    hacer:
+      - escribir: ["input[name=descripcion]", "Examen profesional de Martín Ejemplo"]
+      - resaltar: "#esp-privado"
+  - decir: >-
+      Si el evento ya está publicado, elígelo en «Publicación en Avisos y eventos», para que quien vea el horario pueda
+      abrirlo y añadirlo a su agenda.
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "select[name=evento_id]"
+  - decir: >-
+      En «Persona responsable» ya apareces tú; si apartas para otra persona, escribe su nombre o correo y elígela. Presiona
+      «Reservar». La reserva queda firme en ese momento; si alguien apartó antes esas horas, Traza FI te avisa que el
+      espacio ya está ocupado.
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "#esp-responsable"
+      - clic: "#esp-forma button[type=submit]"
+      - cargar: ""
+      - resaltar: ".flash"
+  - decir: >-
+      Para liberar una parte, arrastra sobre tu reserva las horas que ya no usarás y presiona «Liberar». Para cancelarla
+      completa, tócala y presiona «Liberar todo el horario».
+    hacer:
+      - quitar_resaltes: ""
+      - arrastrar: [".esp-bloque.mio", ".esp-hora >> nth=4"]
+      - resaltar: "#esp-liberar"
+      - quitar_resaltes: ""
+      - clic: "#esp-liberar [data-cancelar]"
+      - clic: ".esp-bloque.mio .esp-tipo"
+      - resaltar: "dialog[open] button:has-text('Liberar todo el horario')"

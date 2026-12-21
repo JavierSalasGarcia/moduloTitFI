@@ -1,0 +1,116 @@
+modulo_titulo: Titulación de licenciatura
+titulo: Validar y cotejar documentos
+pregunta: ¿Cómo validar y cotejar documentos?
+subtitulo: Primera validación, formato correcto y legible; segunda, cotejo con el original.
+descripcion: >-
+  Para el personal del Departamento de Titulación: filtrar los trámites con documentos por validar, asignarse un trámite,
+  validar o devolver cada PDF con observaciones, cotejar los originales sin sellarlos y lo que ve el pasante en cada caso.
+cursos: [Personal de Titulación]
+# Regina Ejemplo (pasante de Computación, Tesis) envió los documentos de la etapa final; Laura Ejemplo, del Departamento de
+# Titulación, los valida y coteja. Laura entra con su cuenta de profesora y la función «titulacion.personal» (concesión).
+datos:
+  alumno: regina.ejemplo@uaemex.mx
+  personal: laura.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+  cert: "Certificado de estudios de licenciatura"
+  acta: "Acta de nacimiento"
+antes:
+  - preparar: [cuenta, "{alumno}", Regina Ejemplo Montiel, femenino, "{clave}", ICO, "10"]
+  - preparar: [tramite, "{alumno}", tesis, final, enviados]
+  - preparar: [tit2_sin_responsable, "{alumno}"]
+  - preparar: [profesor, "{personal}", Laura Ejemplo Quintero, femenino, Dra., "{clave}"]
+  - preparar: [tit2_personal, "{personal}"]
+  - sesion: ["{personal}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú, entra a «Validar trámites», marca «Solo con documentos por validar» y presiona «Filtrar». La columna
+      «Por validar» dice cuántos esperan revisión.
+    hacer:
+      - actor: [Laura Ejemplo, Departamento de Titulación]
+      - menu: ["Titulación de licenciatura", "Validar trámites"]
+      - marcar: "input[name=pendientes]"
+      - clic: "main form[action$='/titulacion/gestion'] button:has-text('Filtrar')"
+      - cargar: ""
+      - resaltar: "main tr:has-text('Regina Ejemplo')"
+  - decir: >-
+      Presiona el folio del trámite de Regina Ejemplo. Si nadie lo atiende, presiona «Asignarme» para quedar como
+      responsable.
+    hacer:
+      - clic: "main tr:has-text('Regina Ejemplo') a[href*='/titulacion/gestion/']"
+      - cargar: ""
+      - resaltar: "main form[action$='/tomar'] button"
+      - esperar: 1
+      - clic: "main form[action$='/tomar'] button"
+      - cargar: ""
+  - decir: >-
+      En los documentos «Por validar» presiona «Abrir PDF». Primera validación: si el formato es correcto y se lee bien,
+      presiona «Formato correcto y legible» y el documento queda «Validado».
+    hacer:
+      - desplazar: "main .tit-doc:has(h4:has-text('{cert}'))"
+      - resaltar: "main .tit-doc:has(h4:has-text('{cert}')) a:has-text('Abrir PDF')"
+      - esperar: 1.5
+      - quitar_resaltes: ""
+      - clic: "main .tit-doc:has(h4:has-text('{cert}')) button:has-text('Formato correcto y legible')"
+      - cargar: ""
+      - desplazar: "main .tit-doc:has(h4:has-text('{cert}'))"
+      - resaltar: "main .tit-doc:has(h4:has-text('{cert}')) h4 .tit-chip >> nth=0"
+  - decir: >-
+      Si algo está mal, escribe qué debe corregir en «Observaciones» y presiona «Devolver». Regina recibe un correo y una
+      notificación, ve el documento «Con observaciones», sube el corregido y lo envía otra vez.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "main .tit-doc:has(h4:has-text('{acta}'))"
+      - escribir: ["main .tit-doc:has(h4:has-text('{acta}')) input[name=comentario]", "El acta no se lee completa: escanéala de nuevo, a color."]
+      - clic: "main .tit-doc:has(h4:has-text('{acta}')) button:has-text('Devolver')"
+      - cargar: ""
+      - sesion: ["{alumno}", "{clave}"]
+      - actor: [Regina Ejemplo, Pasante]
+      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=final"
+      - desplazar: "#doc-acta_nacimiento"
+      - resaltar: "#doc-acta_nacimiento"
+      - esperar: 1
+      - subir: ["#doc-acta_nacimiento input[type=file]", Acta_de_nacimiento.pdf, Acta de nacimiento, Regina Ejemplo Montiel]
+      - clic: "#doc-acta_nacimiento button:has-text('Reemplazar')"
+      - cargar: ""
+      - desplazar: "main button:has-text('Enviar a validación')"
+      - clic: "main button:has-text('Enviar a validación')"
+      - cargar: ""
+  - decir: >-
+      Segunda validación: los documentos que piden original dicen «Original sin cotejar». Regina, o un amigo o familiar,
+      lleva los originales al Departamento de Titulación en cualquier momento del trámite; no se sellan.
+    hacer:
+      - sesion: ["{personal}", "{clave}"]
+      - actor: [Laura Ejemplo, Departamento de Titulación]
+      - ir: "titulacion/gestion/{tramite}"
+      - desplazar: "main .tit-doc:has(h4:has-text('{cert}'))"
+      - resaltar: "main .tit-doc:has(h4:has-text('{cert}')) .tit-chip:has-text('Original sin cotejar')"
+  - decir: >-
+      Compara el original con el PDF y presiona «Cotejado con el original». Queda «Cotejado con el original por Laura
+      Ejemplo» con la fecha. Si te equivocaste, presiona «Retirar cotejo», antes de que el examen tenga fecha.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "main .tit-doc:has(h4:has-text('{cert}')) button:has-text('Cotejado con el original')"
+      - cargar: ""
+      - desplazar: "main .tit-doc:has(h4:has-text('{cert}'))"
+      - resaltar: "main .tit-doc:has(h4:has-text('{cert}')) .tit-ok:has-text('Cotejado con el original por')"
+      - esperar: 1.5
+      - resaltar: "main .tit-doc:has(h4:has-text('{cert}')) button:has-text('Retirar cotejo')"
+  - decir: >-
+      Ahora Regina ve «Original cotejado» en cada documento; mientras falte alguno, ve «Falta cotejar el original».
+    hacer:
+      - sesion: ["{alumno}", "{clave}"]
+      - actor: [Regina Ejemplo, Pasante]
+      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=final"
+      - desplazar: "#doc-cert_licenciatura"
+      - resaltar: "#doc-cert_licenciatura .tit-chip:has-text('Original cotejado')"
+      - esperar: 1.5
+      - desplazar: "#doc-cert_servicio_social"
+      - resaltar: "#doc-cert_servicio_social .tit-chip:has-text('Falta cotejar el original')"
+  - decir: >-
+      Solo con todos los documentos validados y cotejados puede elegir la fecha de su examen definitivo; si falta alguno,
+      Traza FI le dice cuál.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#cotejo-originales"
+      - resaltar: "#cotejo-originales"

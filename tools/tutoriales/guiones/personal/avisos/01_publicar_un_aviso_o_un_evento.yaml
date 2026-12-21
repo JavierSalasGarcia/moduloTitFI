@@ -1,0 +1,127 @@
+modulo_titulo: Avisos y eventos
+titulo: Publicar un aviso o un evento
+pregunta: ¿Cómo publicar un aviso o un evento?
+subtitulo: Un evento con su cartel y su público, o un aviso oficial con sus PDF, y a quién le llega cada uno.
+descripcion: >-
+  Para el personal que publica: el aviso de un evento (público, fechas, cartel y enlace del post, formación integral y
+  aviso en la bandeja) y el aviso oficial, convocatoria o exámenes (destinatarios, alcance, vigencia, borrador con PDF
+  adjuntos, vista como visitante y publicación).
+cursos: [Personal administrativo]
+# Marta Ejemplo es personal (operativo) de la Coordinación de Difusión Cultural, que puede publicar eventos y avisos
+# oficiales. aviso_publicador borra lo que publicó en un ensayo anterior y da las fechas que se teclean ({inicio_tecla},
+# {fin_tecla}, {vence_tecla}); aviso_cartel dibuja la imagen del post. En la base local no salen correos ni push.
+datos:
+  correo: marta.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+  evento: "Conferencia: Puentes que resisten sismos"
+  cartel: Cartel_conferencia.png
+  aviso: "Convocatoria: Coloquio de Ingeniería Mecánica"
+antes:
+  - preparar: [aviso_publicador, "{correo}", Marta Ejemplo, femenino, "{clave}", coordinacion_de_difusion_cultural]
+  - preparar: [aviso_cartel, "{correo}", "{cartel}", "{evento}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú, entra a «Avisos y eventos», baja a «Publicar y editar» y presiona «+ Publicar evento».
+    hacer:
+      - actor: [Marta Ejemplo, Difusión Cultural]
+      - menu: ["Avisos y agenda", "Avisos y eventos"]
+      - desplazar: "main h2:has-text('Publicar y editar')"
+      - clic: "main a:has-text('+ Publicar evento')"
+      - cargar: ""
+  - decir: >-
+      En «1. El aviso» escribe «Título» y «Descripción». Una dirección completa que empiece con https:// se vuelve enlace.
+      «Sugerir clasificación» propone tema, formato, público y semestres; revísalos.
+    hacer:
+      - escribir: ["input[name=titulo]", "{evento}"]
+      - escribir: ["textarea[name=descripcion]", "Conferencia sobre diseño sísmico de puentes. Regístrate en https://ejemplo.com/registro"]
+      - clic: "#btn-sugerir"
+      - esperar_a: "#sugerir-estado:has-text('Sugerencia aplicada')"
+      - resaltar: "#sugerir-estado"
+      - elegir: ["select[name=categoria]", "Conferencias"]
+  - decir: >-
+      En «2. A quién va dirigido» marca el «Público» («Alumnos», «Egresados», «Profesores»), las «Carreras» y, si aplica,
+      los semestres. Lo que dejes sin marcar no restringe.
+    hacer:
+      - quitar_resaltes: ""
+      - marcar: "input[name='publico[]'][value=alumno]"
+      - marcar: "input[name='programas[]'][value='4']"
+      - elegir: ["select[name=semestre_min]", "5.°"]
+      - elegir: ["select[name=semestre_max]", "10.°"]
+  - decir: >-
+      En «3. Cuándo y dónde» indica «Inicio», «Fin», «Lugar» y «Modalidad». Si es «En línea» o «Híbrida», escribe el
+      enlace para conectarse; sin él no se publica.
+    hacer:
+      - escribir: ["label:has(> input[name=inicio])", "{inicio_tecla}"]
+      - escribir: ["label:has(> input[name=fin])", "{fin_tecla}"]
+      - escribir: ["input[name=lugar]", "Auditorio 120-A"]
+      - elegir: ["select[name=modalidad]", "Presencial"]
+      - resaltar: "input[name=enlace_evento]"
+  - decir: >-
+      En «4. Publicación en Facebook» sube la «Imagen del post», JPG o PNG de hasta 5 MB, y pega el «Enlace del post». Los
+      dos son obligatorios.
+    hacer:
+      - quitar_resaltes: ""
+      - subir: ["input[name=post_imagen]", "{cartel}"]
+      - escribir: ["input[name=post_url]", "https://www.facebook.com/ejemplo/posts/1"]
+  - decir: >-
+      Si cuenta para la formación integral, márcalo en «5. Asistencia y evidencias para acreditación» y completa horas,
+      puntos y «Palabra clave de la sesión»; si la dejas vacía, Traza FI genera una.
+    hacer:
+      - marcar: "#chk-formacion"
+      - escribir: ["input[name=horas]", "2"]
+      - escribir: ["input[name=puntos]", "10"]
+      - resaltar: "input[name=clave_asistencia]"
+  - decir: >-
+      Deja marcada «Avisar en su bandeja…» y presiona «Publicar aviso». Le llega la notificación a quien sigue ese tema y
+      está en el público, y el aviso al celular a quien está en el público. Sin la casilla, se publica sin avisar.
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "label:has(input[name=notificar])"
+      - clic: "#form-aviso button[type=submit]"
+      - cargar: ""
+      - resaltar: ".flash"
+  - decir: >-
+      Para un aviso oficial, una convocatoria o exámenes, abre «+ Publicar aviso oficial, convocatoria o exámenes». No
+      lleva imagen.
+    hacer:
+      - quitar_resaltes: ""
+      - menu: ["Avisos y agenda", "Avisos y eventos"]
+      - desplazar: "main h2:has-text('Publicar y editar')"
+      - clic: "main summary:has-text('+ Publicar aviso oficial')"
+  - decir: >-
+      Elige el «Tipo» y escribe el «Título». En «Dirigido a» elige «Alumnos y profesores», «Solo alumnos» o «Solo
+      profesores», y en «Alcance» los programas.
+    hacer:
+      - elegir: ["select[name=clase]", "Convocatoria"]
+      - escribir: ["form[action$='/comunicados'] input[name=titulo]", "{aviso}"]
+      - elegir: ["select[name=destinatarios]", "Solo alumnos"]
+      - elegir: ["select[name=alcance]", "Uno o varios programas específicos…"]
+      - marcar: "#carrera-select-wrapper input[value='4']"
+  - decir: >-
+      Escribe el «Contenido». «Vigente hasta» lo manda al archivo después de esa fecha. Marca «Se puede consultar sin
+      iniciar sesión» si también es para quien no tiene cuenta.
+    hacer:
+      - escribir: ["textarea[name=contenido]", "Se invita a presentar trabajos en el Coloquio. Consulta las bases en el PDF."]
+      - escribir: ["label:has(> input[name=vence_en])", "{vence_tecla}"]
+      - marcar: "form[action$='/comunicados'] input[name=publico]"
+  - decir: >-
+      Si llevará PDF, marca «Guardar como borrador…» y presiona «Guardar». En «Gestión del aviso» escribe la «Etiqueta del
+      archivo», elige el PDF y presiona «+ Agregar archivo», una vez por archivo.
+    hacer:
+      - marcar: "input[name=borrador]"
+      - clic: "form[action$='/comunicados'] button[type=submit]"
+      - cargar: ""
+      - escribir: ["input[name=etiqueta]", "Bases de la convocatoria"]
+      - subir: ["input[name=archivo]", "Bases_de_la_convocatoria.pdf", "Bases de la convocatoria", "Marta Ejemplo"]
+      - clic: "form[action$='/adjuntos'] button[type=submit]"
+      - cargar: ""
+  - decir: >-
+      Revisa con «Ver como visitante» y presiona «✓ Publicar». Llega al celular solo de quien corresponde: uno «Solo
+      alumnos» no llega a profesores, y uno «Solo profesores» no llega a alumnos.
+    hacer:
+      - resaltar: "main a:has-text('Ver como visitante')"
+      - clic: "main button:has-text('✓ Publicar')"
+      - cargar: ""
+      - resaltar: ".flash"

@@ -260,6 +260,12 @@ def preparar(*args):
     script = 'preparar_reuniones.php' if args and args[0] in ('rol', 'reuniones_limpiar') else 'preparar.php'
     if args and str(args[0]).startswith('reins_'):
         script = 'preparar_reinscripcion.php'
+    if args and str(args[0]).startswith('tit2_'):
+        script = 'preparar_titulacion2.php'
+    if args and str(args[0]).startswith('pos_'):
+        script = 'preparar_posgrado.php'
+    if args and str(args[0]).split('_')[0] in ('esp', 'firma', 'aviso'):
+        script = 'preparar_' + {'esp': 'espacios', 'firma': 'firmas', 'aviso': 'avisos'}[str(args[0]).split('_')[0]] + '.php'
     r = subprocess.run([PHP, os.path.join(AQUI, script), *map(str, args)], capture_output=True, text=True, encoding='utf-8', cwd=RAIZ)
     if r.returncode != 0:
         raise RuntimeError(script + ' ' + ' '.join(map(str, args)) + ': ' + (r.stdout + r.stderr).strip())
@@ -410,6 +416,17 @@ class Grabador:
         self.pausa(0.15)
         b = loc.bounding_box()
         return loc, b['x'] + b['width'] / 2, b['y'] + min(b['height'] / 2, 22)
+
+    def arrastrar(self, desde, hasta):
+        """Presiona sobre un elemento y arrastra hasta otro (p. ej. marcar horas en Auditorios y salas)."""
+        _, x0, y0 = self._centro(desde)
+        self.mover(x0, y0)
+        self.pg.mouse.down()
+        self.pausa(0.25)
+        b = self.pg.locator(hasta).first.bounding_box()
+        self.mover(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2, dur=0.9)
+        self.pg.mouse.up()
+        self.pausa(0.3)
 
     def mover(self, x, y, dur=0.55):
         pasos = max(8, int(dur * FPS))
@@ -904,6 +921,7 @@ ACCIONES = {
     'texto': lambda g, v: g.clic('main :is(a,button,summary,label,[role=tab]):has-text("%s") >> visible=true' % v),
     'garabato': lambda g, v: garabato(g, v or '#pad-firma'),
     'actor': lambda g, v: actor(g, v),
+    'arrastrar': lambda g, v: g.arrastrar(v[0], v[1]),
 }
 
 

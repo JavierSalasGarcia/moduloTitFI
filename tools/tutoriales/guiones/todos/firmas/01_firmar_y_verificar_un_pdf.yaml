@@ -1,0 +1,99 @@
+modulo_titulo: Firmas de documentos
+titulo: Firmar documentos y verificar un PDF firmado
+pregunta: ¿Cómo firmar documentos y verificar un PDF firmado?
+subtitulo: Lo que espera tu firma está en «Por firmar»; quien recibe el PDF comprueba en Traza FI que nadie lo cambió.
+descripcion: >-
+  Para quienes firman: abrir la solicitud en «Por firmar», revisar los documentos y su huella SHA-256, elegir página y
+  posición, trazar la firma autógrafa (o capturarla con el celular), firmar o rechazar con motivo, y verificar después un
+  PDF firmado en «Verificar un PDF».
+cursos: [Introducción a Traza FI]
+# Juan Ejemplo pide la firma (firma_solicitud crea la solicitud con un PDF de ejemplo y borra la de un ensayo anterior);
+# Mary Ejemplo firma. Después, firma_copiar deja el PDF firmado como {archivo_firmado} para que Juan lo suba a verificar.
+datos:
+  firma: mary.ejemplo@uaemex.mx
+  recibe: juan.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+  titulo_solicitud: Constancia de participación en el Coloquio de Ingeniería
+  documento: Constancia_de_participacion.pdf
+  recibido: Constancia_de_participacion_firmada.pdf
+antes:
+  - preparar: [profesor, "{firma}", Mary Ejemplo, femenino, Mtra., "{clave}"]
+  - preparar: [profesor, "{recibe}", Juan Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [firma_solicitud, "{firma}", "{recibe}", "{titulo_solicitud}", "{documento}"]
+  - sesion: ["{firma}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú, entra a «Firmas de documentos» y quédate en «Por firmar». Arriba están las constancias y trámites de
+      cualquier departamento que esperan tu firma; abajo, las solicitudes de firma, y las tuyas dicen «te toca firmar».
+    hacer:
+      - actor: [Mary Ejemplo, Firma el documento]
+      - menu: ["Trámites", "Firmas de documentos"]
+      - resaltar: "nav.centro-pestanas a:has-text('Por firmar')"
+      - resaltar: "main tr:has-text('{titulo_solicitud}') .chip:has-text('te toca firmar')"
+  - decir: >-
+      Presiona el título de la solicitud. En «Documentos» abre cada archivo con «original»; junto al nombre está su huella
+      SHA-256, que permite saber si alguien cambió el archivo.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "main a:has-text('{titulo_solicitud}')"
+      - cargar: ""
+      - resaltar: "main td:has-text('{documento}') small"
+      - resaltar: "main td a:has-text('original')"
+  - decir: >-
+      En «¿Cómo vas a firmar?», la «Firma electrónica» todavía dice «Aún no autorizada», así que queda marcada «Firma
+      autógrafa (garabato)».
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "[role=radiogroup][aria-label='Tipo de firma']"
+  - decir: >-
+      Elige «Página de la firma» y «Posición». Si no cambias nada, la firma va en la última página, abajo a la derecha.
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "#aut-pagina"
+      - resaltar: "#aut-posicion"
+  - decir: >-
+      Traza tu firma en «Dibuja tu firma aquí (dedo, lápiz o ratón)». Si no te gustó, presiona «Borrar». También puedes
+      presionar «Capturarla con mi celular (QR)» y firmar en el teléfono; ese código sirve una vez y vence en 10 minutos.
+    hacer:
+      - quitar_resaltes: ""
+      - garabato: "#pad-firma-doc"
+      - resaltar: "#pad-borrar-doc"
+      - resaltar: "#btn-celular-doc"
+  - decir: >-
+      Presiona «Firmar con mi garabato». Tu firma se estampa de una vez en todos los documentos de la solicitud. Si no estás
+      de acuerdo, escribe el motivo en «Rechazar con motivo» y presiona «Rechazar».
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "#btn-autografa-doc"
+      - resaltar: "form[action$='/rechazar']"
+  - decir: >-
+      Aparece «Firmado.». En «Firmantes» tu estado cambia a «firmado» y cada documento tiene su enlace «firmado»; la
+      solicitud pasa a quien sigue o queda completa.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "#btn-autografa-doc"
+      - esperar_a: "#auto-estado-doc:has-text('Firmado.')"
+      - esperar: 1.5
+      - cargar: ""
+      - resaltar: "main tr:has-text('Mary Ejemplo') .chip:has-text('firmado')"
+      - resaltar: "main td a:has-text('firmado')"
+  - decir: >-
+      Ahora Juan Ejemplo, que recibió el PDF, entra a «Verificar un PDF». No necesita iniciar sesión. Elige el archivo tal
+      como lo recibió y presiona «Verificar»; el archivo no se guarda.
+    hacer:
+      - preparar: [firma_copiar, "{recibe}", "{titulo_solicitud}", "{recibido}"]
+      - sesion: ["{recibe}", "{clave}"]
+      - actor: [Juan Ejemplo, Recibe el PDF]
+      - ir: ""
+      - menu: ["Trámites", "Firmas de documentos"]
+      - texto: Verificar un PDF
+      - cargar: ""
+      - subir: ["input[name=pdf]", "{recibido}"]
+      - clic: "main form[action$='/verificar-pdf'] button[type=submit]"
+      - cargar: ""
+  - decir: >-
+      Si nadie lo cambió, ve «✔ El archivo es íntegro», con quién firmó, cuándo y con qué código. Si alguien lo alteró, ve
+      «✖ El archivo fue modificado»; y si no salió de Traza FI, «El archivo no está en el registro».
+    hacer:
+      - resaltar: "main section[role=status]"

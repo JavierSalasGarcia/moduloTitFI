@@ -1,0 +1,65 @@
+# Profesor integrante del Comité de Revisión de Protocolos (licenciatura): evaluar en doble ciego el protocolo que le
+# asignaron. Fuera de cámara se integra el comité de Mecánica con este profesor y el responsable del comité le asigna el
+# protocolo del pasante (cuyo nombre nunca aparece en pantalla).
+titulo: ¿Qué hacer si te designan revisor?
+antes:
+  - preparar: [profesor, "{correo}", "{persona}", masculino, Dr., "{clave}"]
+  - preparar: [profesor, "{encargado}", Ernesto Ejemplo Ibarra, masculino, Mtro.]
+  - preparar: [comite, "{encargado}", mecanica, "{correo}"]
+  - preparar: [cuenta, "{alumno}", "{alumno_nombre}", masculino, "{clave}", IME, "10"]
+  - preparar: [personal, "{alumno}", revision, "{correo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Entra a «Protocolos por revisar»: ves la fecha límite y el semáforo. Presiona «Evaluar».
+    hacer:
+      - actor: ["{actor}", Profesor]
+      - menu: ["Titulación de licenciatura", "Me toca atender"]
+      - texto: Protocolos por revisar
+      - cargar: ""
+      - resaltar: "main table.tabla tbody tr >> nth=0"
+      - esperar: 1.5
+      - quitar_resaltes: ""
+      - clic: "main a:has-text('Evaluar') >> nth=0"
+      - cargar: ""
+  - decir: >-
+      Presiona «Abrir el protocolo (PDF)». La revisión es doble ciego: el pasante recibirá tus observaciones como «Revisor N».
+    hacer:
+      - resaltar: "main a:has-text('Abrir el protocolo (PDF)')"
+      - esperar: 1
+      - resaltar: "main p:has-text('doble ciego')"
+  - decir: >-
+      Elige «Se aprueba» o «No se aprueba» y si «Requiere revisión del coordinador». Escribe tus recomendaciones de forma y
+      de fondo; con «Subir anexo» agregas tu archivo comentado, y la plataforma borra el autor.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "input[name=propuesta]"
+      - marcar: "input[name=propuesta][value=aprobado]"
+      - marcar: "input[name=requiere_coord][value=no]"
+      - escribir: ["textarea[name=forma]", "Uniforma el formato de las referencias (APA, 7.ª edición) y numera las figuras."]
+      - escribir: ["textarea[name=fondo]", "Precisa cuántas pruebas harás y con qué equipo comercial compararás los resultados."]
+      - clic: "main form button:has-text('Guardar borrador')"
+      - cargar: ""
+      - desplazar: "form[action$='/anexo']"
+      - subir: ["form[action$='/anexo'] input[type=file]", Protocolo_con_comentarios.pdf, Protocolo con comentarios del revisor, Comité de Revisión de Protocolos]
+      - clic: "form[action$='/anexo'] button:has-text('Subir anexo')"
+      - cargar: ""
+      - desplazar: "form[action$='/anexo']"
+      - resaltar: "main :is(li,div,form):has(> form[action*='/quitar']) >> nth=0"
+  - decir: >-
+      Presiona «Guardar borrador» para seguir después, o «Firmar y enviar».
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "main button:has-text('Guardar borrador')"
+      - resaltar: "main button:has-text('Guardar borrador')"
+      - esperar: 1
+      - quitar_resaltes: ""
+      - clic: "main button:has-text('Firmar y enviar')"
+      - cargar: ""
+      - resaltar: ".flash"
+  - decir: >-
+      Los propietarios del examen previo son revisores del trabajo escrito: cuando el pasante genera el voto aprobatorio, te
+      llega el correo para firmarlo.
+    hacer:
+      - esperar: 1
