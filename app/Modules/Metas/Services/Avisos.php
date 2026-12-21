@@ -84,8 +84,7 @@ final class Avisos
                     $enviados[] = self::enviar($t['email'], 'Metas del Plan de Desarrollo: entregas atrasadas', $texto);
                     // Copia al superior si alguna lleva dos semanas o más de atraso.
                     $graves = array_filter($grupos['atraso'], static fn(array $e): bool => strtotime($e['fecha_limite']) <= strtotime($hoy . ' -14 days'));
-                    $sup = Puestos::PUESTOS[$puesto]['superior'] ?? null;
-                    $ts = $sup ? Puestos::titular($sup) : null;
+                    $ts = Puestos::supervisor($puesto);
                     if ($graves && $ts && !empty($ts['email']) && strtolower($ts['email']) !== strtolower($t['email'])
                         && self::una('copia|' . $puesto . '|' . $semana, $ts['email'])) {
                         $enviados[] = self::enviar($ts['email'], 'Metas del Plan de Desarrollo: atraso de ' . Puestos::nombre($puesto),

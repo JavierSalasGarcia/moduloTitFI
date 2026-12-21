@@ -61,8 +61,10 @@ final class MetasController extends Controller
         }
         $supervisados = [];
         foreach ($mios as $p) {
-            foreach (Puestos::subordinados($p) as $s) {
-                $supervisados[] = $s;
+            foreach (Puestos::visibles() as $s) {
+                if ($s !== $p && in_array($p, Puestos::cadena($s), true)) {
+                    $supervisados[] = $s;
+                }
             }
         }
         if ($supervisados && !Puestos::veTodo()) {
@@ -120,8 +122,7 @@ final class MetasController extends Controller
             redirigir('metas/entrega/' . (int) $e['id']);
         }
         Audit::record('metas::enviar', 'correcto', $e['meta_id'] . ' ' . $e['anio'] . '-T' . $e['trimestre'] . ' (' . $e['puesto'] . ')');
-        $sup = Puestos::PUESTOS[$e['puesto']]['superior'] ?? null;
-        $t = $sup ? Puestos::titular($sup) : null;
+        $t = Puestos::supervisor($e['puesto']);
         if ($t && !empty($t['email'])) {
             \App\Modules\Notificaciones\Notificaciones::crear($t['email'], 'Evidencia por revisar: meta ' . $e['meta_id'],
                 Puestos::nombre($e['puesto']) . ' envió la evidencia de ' . $e['anio'] . '-T' . $e['trimestre'] . '. Revísala y acéptala o regrésala con observaciones.',

@@ -113,19 +113,43 @@ final class Puestos
         $r = [];
         foreach (self::mios() as $p) {
             $r[] = $p;
-            foreach (self::subordinados($p) as $s) {
-                $r[] = $s;
+            foreach (array_keys(self::PUESTOS) as $s) {
+                if (in_array($p, self::cadena($s), true)) {
+                    $r[] = $s;   // todo lo que supervisa, directa o indirectamente
+                }
             }
         }
         return array_values(array_unique($r));
     }
 
-    /** ¿La sesión revisa (acepta o regresa) las evidencias de este puesto? Su superior directo, la Dirección o administración. */
+    /** Cadena de superiores del puesto, del inmediato a la Dirección. @return string[] */
+    public static function cadena(string $p): array
+    {
+        $r = [];
+        while (($p = self::PUESTOS[$p]['superior'] ?? null) !== null && !in_array($p, $r, true)) {
+            $r[] = $p;
+        }
+        return $r;
+    }
+
+    /** Quien supervisa el puesto: el primer superior de la cadena que tiene titular registrado. */
+    public static function supervisor(string $p): ?array
+    {
+        foreach (self::cadena($p) as $s) {
+            if ($t = self::titular($s)) {
+                return $t;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * ¿La sesión revisa (acepta o regresa) las evidencias de este puesto? Cualquier superior de su cadena (si el inmediato
+     * no tiene titular registrado, revisa el siguiente), la Dirección o administración.
+     */
     public static function revisa(string $p): bool
     {
-        $sup = self::PUESTOS[$p]['superior'] ?? null;
-        $mios = self::mios();
-        return self::esAdmin() || in_array('DIR', $mios, true) || ($sup !== null && in_array($sup, $mios, true));
+        return self::esAdmin() || (bool) array_intersect(self::cadena($p), self::mios());
     }
 
     /** ¿Hay algo que mostrarle a la sesión? (condición del menú). */
