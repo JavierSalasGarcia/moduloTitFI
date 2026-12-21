@@ -45,3 +45,9 @@ CREATE TABLE IF NOT EXISTS pd_asignaciones (
   CONSTRAINT fk_pd_asig_proyecto FOREIGN KEY (proyecto_id) REFERENCES pd_proyectos(id) ON DELETE CASCADE,
   CONSTRAINT fk_pd_asig_apartado FOREIGN KEY (apartado_id) REFERENCES pd_apartados(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Sustento de cada asignación: números de las funciones del Manual de Organización (departamento.función) que la respaldan;
+-- vacío cuando el manual no da a esa área una función clara para el proyecto (hueco).
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE pd_asignaciones ADD COLUMN sustento VARCHAR(255) NOT NULL DEFAULT '''' AFTER departamento_id', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pd_asignaciones' AND COLUMN_NAME = 'sustento');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;

@@ -41,8 +41,20 @@
       <h3 style="margin:18px 0 6px">Pilar <?= e($romanos[$pr['pilar']] ?? (string) $pr['pilar']) ?>. <?= e($pr['pilar_nombre']) ?></h3>
     <?php endif; ?>
     <details style="border:1px solid #dfe6df;border-radius:8px;padding:8px 12px;margin:6px 0;background:#fff">
-      <summary style="cursor:pointer"><strong><?= (int) $pr['id'] ?>. <?= e($pr['nombre']) ?></strong>
-        <?php if ($planTodo): ?><br><small class="texto-suave"><?= $pr['responsables'] !== '' ? e($pr['responsables']) : 'Sin área asignada' ?></small><?php endif; ?></summary>
+      <summary style="cursor:pointer"><strong><?= (int) $pr['id'] ?>. <?= e($pr['nombre']) ?></strong></summary>
+      <?php if ($planTodo): ?>
+        <?php if (!$pr['responsables']): ?><p class="texto-suave" style="margin:8px 0">Sin área asignada.</p><?php endif; ?>
+        <ul style="margin:8px 0 8px 18px">
+          <?php foreach ($pr['responsables'] as $r): ?>
+            <li><strong><?= e($r['quien']) ?></strong>: <?= $r['sustento'] !== '' ? 'funciones ' . e($r['sustento']) : '<em>hueco: el manual no le da una función clara</em>' ?></li>
+          <?php endforeach; ?>
+        </ul>
+      <?php else: ?>
+        <?php foreach ($pr['sustentos'] as $sus): ?>
+          <p style="margin:8px 0;padding:6px 10px;border-radius:6px;background:<?= $sus !== '' ? '#eef4ef' : '#fdf3e2' ?>">
+            <?= $sus !== '' ? 'Sustento en el manual: funciones ' . e($sus) : 'Hueco: el manual no da a tu área una función clara para este proyecto.' ?></p>
+        <?php endforeach; ?>
+      <?php endif; ?>
       <?php foreach ($pr['apartados'] as $ap): ?>
         <?php if ($ap['nombre'] !== ''): ?><p style="margin:10px 0 4px"><strong><?= e($ap['nombre']) ?></strong></p><?php endif; ?>
         <?php if ($ap['lineas']): ?>

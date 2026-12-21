@@ -162,19 +162,41 @@ $anexo = [
     ]],
 ];
 
-// Asignación decidida por el Subdirector Académico (21/12/2026), según sus marcas sobre el Anexo 1.
-// Acad = área 2, Invest = área 3, Admin = área 5, D.F. = área 1 (Dirección), Ext = depto. 13, Difus = depto. 5;
-// Ext y Difus también los ve el titular de Difusión Cultural, Extensión y Vinculación (depto. 26).
-// Proyectos 1, 14, 15 y 17 sin área.
+// Asignación decidida por el Subdirector Académico (21/12/2026): sus marcas sobre el Anexo 1 como guía, cruzadas con las
+// funciones del Manual de Organización («Funciones de mi área»). Acad = área 2, Invest = área 3, Admin = área 5,
+// DF = área 1 (Dirección), Ext = depto. 13, Difus = depto. 5, EdCont = depto. 17 (Educación Continua); los tres
+// departamentos también los ve el titular de Difusión Cultural, Extensión y Vinculación (depto. 26).
+// Cada asignación lleva su sustento (departamento.función); vacío = el manual no da una función clara (hueco).
+// El proyecto 1 (bachillerato) no aplica a la Facultad.
 $siglas = ['Acad' => ['area' => 2], 'Invest' => ['area' => 3], 'Admin' => ['area' => 5], 'DF' => ['area' => 1],
-    'Ext' => ['deptos' => [13, 26]], 'Difus' => ['deptos' => [5, 26]]];
+    'Ext' => ['deptos' => [13, 26]], 'Difus' => ['deptos' => [5, 26]], 'EdCont' => ['deptos' => [17, 26]]];
 $asignacion = [
-    2 => ['Acad'], 3 => ['Acad', 'Invest'], 4 => ['Invest'], 5 => ['Invest'], 6 => ['Invest'], 7 => ['Difus'], 8 => ['Ext'],
-    9 => ['Acad'], 10 => ['Admin'], 11 => ['Admin'], 12 => ['Admin'], 13 => ['Acad', 'Admin', 'DF'], 16 => ['Admin'],
-    18 => ['Acad', 'DF'], 19 => ['Acad', 'DF'], 21 => ['DF'], 22 => ['Admin'],
+    2 => ['Acad' => '24.6, 24.11, 24.17 (planes, matrícula, acreditación); 22.3 (tutoría); 19.5 (abandono); 18.4 (titulación)',
+          'Ext' => '13.4 (seguro de salud), 13.6, 13.8, 13.10 (servicio social y prácticas), 13.9 (brigadas), 13.12 (becas), 13.13 (movilidad), 13.14 a 13.17 (egresados y empleabilidad)',
+          'EdCont' => '17.4 a 17.7 (educación continua)'],
+    3 => ['Invest' => '12.6 a 12.13 (planes, evaluadores externos, movilidad, ingreso y egreso, grado)', 'Acad' => '18.6, 18.13 (registro de tesis y actas de grado)'],
+    4 => ['Invest' => '14.6, 14.9 a 14.11, 14.13, 14.20 (proyectos, cuerpos académicos, líneas, financiamiento)'],
+    5 => ['Invest' => '14.6, 14.16, 14.17 (proyectos y recursos externos)', 'Ext' => '13.5 (convenios con los sectores, para la vinculación con la industria)'],
+    6 => ['Invest' => '14.22, 14.23 (publicaciones y repositorio institucional)'],
+    7 => ['Difus' => '5.3 a 5.6 (actividades culturales y patrimonio), 5.12 (crónica)'],
+    8 => ['Difus' => '5.3 (actividades deportivas); 26.4 (titular: educación física y deporte)', 'Ext' => ''],
+    9 => ['Acad' => '24.19 a 24.21 (capacitación docente y PROED), 24.24 (concursos y juicios de promoción)', 'Invest' => '14.5 (perfil PROMEP)'],
+    10 => ['Admin' => '25.6, 25.9 (personal), 25.12 (capacitación del personal administrativo)', 'DF' => '23.29, 23.30 (recategorización y Nota al Servicio)'],
+    11 => ['Admin' => '25.13, 25.16 (infraestructura e inventario), 25.17 (transporte); 15.9 (Planeación: manuales de organización)'],
+    12 => ['Admin' => '21.3 a 21.11 (Departamento de TIC)'],
+    13 => ['DF' => '23.1 a 23.4 (Consejos), 23.31 (atención a la comunidad)', 'Acad' => '24.3 a 24.5 (secretaría de los Consejos)',
+           'Admin' => '25.20 (seguridad y protección universitaria)', 'Difus' => '5.8, 5.12 (identidad universitaria), 5.11 (difusión de la seguridad)'],
+    14 => ['DF' => ''],
+    15 => ['Admin' => '15.2 a 15.11 (Coordinación de Planeación: plan, seguimiento, estadística, rankings e informe)'],
+    16 => ['Admin' => '25.3, 25.4 (presupuesto), 25.19 (recursos alternos)', 'DF' => '23.7 (fuentes alternas de financiamiento), 23.33 (transparencia)'],
+    17 => ['DF' => '23.34 (auditorías; sin función sobre el Servicio Universitario Ético)'],
+    18 => ['Acad' => '22.11 (Tutoría: seguimiento a estudiantes; sin función sobre género ni necesidades educativas especiales)', 'DF' => ''],
+    19 => ['Acad' => '', 'DF' => '23.32 (ambiente propicio; sin función sobre cultura de paz)'],
+    20 => ['Ext' => '13.5, 13.6 (convenios), 13.9 (servicio comunitario y brigadas); 13.4 (salud: solo el seguro estudiantil)',
+           'EdCont' => '17.3, 17.13 (programas con instituciones y empresas)'],
+    21 => ['DF' => '23.31 (comunicación con la comunidad)', 'Difus' => '5.7, 5.9 (difusión de las actividades de las áreas)', 'Admin' => '21.6 (TIC: página web)'],
+    22 => ['Admin' => '25.20 (protección al ambiente; sin función sobre residuos, agua ni energía)', 'Difus' => '5.11 (difusión de las actividades al ambiente)'],
 ];
-// Proyecto 20: Ext en sus apartados, salvo «Salud física, mental o social responsable», que va solo a la Dirección.
-$porApartado = [20 => ['Salud física, mental o social responsable' => ['DF'], '*' => ['Ext']]];
 
 $db = \App\Core\Database::class;
 $antes = [];
@@ -200,22 +222,17 @@ try {
             }
         }
     }
-    $asignar = static function (int $p, ?int $ap, string $s) use ($db, $siglas): void {
+    $asignar = static function (int $p, string $s, string $sustento) use ($db, $siglas): void {
         $d = $siglas[$s];
         if (isset($d['area'])) {
-            $db::ejecutar('INSERT INTO pd_asignaciones (proyecto_id, apartado_id, area_id) VALUES (?, ?, ?)', [$p, $ap, $d['area']]);
+            $db::ejecutar('INSERT INTO pd_asignaciones (proyecto_id, area_id, sustento) VALUES (?, ?, ?)', [$p, $d['area'], $sustento]);
         }
         foreach ($d['deptos'] ?? [] as $dep) {
-            $db::ejecutar('INSERT INTO pd_asignaciones (proyecto_id, apartado_id, departamento_id) VALUES (?, ?, ?)', [$p, $ap, $dep]);
+            $db::ejecutar('INSERT INTO pd_asignaciones (proyecto_id, departamento_id, sustento) VALUES (?, ?, ?)', [$p, $dep, $sustento]);
         }
     };
     foreach ($asignacion as $p => $ss) {
-        foreach ($ss as $s) { $asignar($p, null, $s); }
-    }
-    foreach ($porApartado as $p => $reglas) {
-        foreach ($apartadoId[$p] as $ap => $id) {
-            foreach ($reglas[$ap] ?? $reglas['*'] as $s) { $asignar($p, $id, $s); }
-        }
+        foreach ($ss as $s => $sustento) { $asignar($p, $s, $sustento); }
     }
     $pdo->commit();
 } catch (\Throwable $e) {
@@ -223,7 +240,7 @@ try {
     return ['error' => $e->getMessage()];
 }
 \App\Core\Audit::record('funciones::plan_desarrollo', 'correcto',
-    'Carga del Anexo 1 del Plan de Desarrollo (22 proyectos) y su asignación a las áreas, por indicación del Subdirector Académico');
+    'Carga del Anexo 1 del Plan de Desarrollo (22 proyectos) y su asignación a las áreas con sustento en el Manual de Organización, por indicación del Subdirector Académico');
 return ['antes' => $antes, 'despues' => [
     'proyectos' => (int) $db::valor('SELECT COUNT(*) FROM pd_proyectos'),
     'apartados' => (int) $db::valor('SELECT COUNT(*) FROM pd_apartados'),
