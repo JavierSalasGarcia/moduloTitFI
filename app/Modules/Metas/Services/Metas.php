@@ -42,35 +42,79 @@ final class Metas
         return $r;
     }
 
+    public const TRIMESTRES = [1 => 'enero-marzo', 2 => 'abril-junio', 3 => 'julio-septiembre', 4 => 'octubre-diciembre'];
+
+    /** «1.er trimestre de 2027 (enero-marzo)». */
+    public static function nombreTrimestre(int $anio, int $t): string
+    {
+        return [1 => '1.er', 2 => '2.º', 3 => '3.er', 4 => '4.º'][$t] . ' trimestre de ' . $anio . ' (' . self::TRIMESTRES[$t] . ')';
+    }
+
     /**
-     * Normaliza el filtro de periodo: ['tipo' => semestre|anio|todo, 'valor' => '2027A'|'2027'|''].
-     * Sin filtro: el semestre en curso, o el primero de la administración si aún no empieza.
+     * Qué ver, en un solo valor (`?ver=`): un trimestre «2027-T1», un semestre «2027A» (trimestres 1 y 2) o «2027B»
+     * (3 y 4), un año «2027» o «todo». Sin valor: el trimestre en curso (o 2027-T1 si la administración aún no empieza).
+     * @return array{tipo:string,valor:string}
      */
     public static function periodo(array $get): array
     {
-        $tipo = (string) ($get['periodo'] ?? 'semestre');
-        if ($tipo === 'todo') {
+        $v = (string) ($get['ver'] ?? '');
+        if ($v === 'todo') {
             return ['tipo' => 'todo', 'valor' => ''];
         }
-        if ($tipo === 'anio') {
-            $a = (int) ($get['anio'] ?? date('Y'));
-            return ['tipo' => 'anio', 'valor' => (string) min(self::FIN, max(self::INICIO, $a))];
+        if (preg_match('/^(\d{4})-T([1-4])$/', $v, $m) && (int) $m[1] >= self::INICIO && (int) $m[1] <= self::FIN) {
+            return ['tipo' => 'trimestre', 'valor' => $v];
         }
-        $s = (string) ($get['semestre'] ?? '');
-        if (!in_array($s, self::semestres(), true)) {
-            $s = self::semestreActual();
-            if (strcmp($s, self::INICIO . 'A') < 0) {
-                $s = self::INICIO . 'A';
+        if (in_array($v, self::semestres(), true)) {
+            return ['tipo' => 'semestre', 'valor' => $v];
+        }
+        if (preg_match('/^\d{4}$/', $v) && (int) $v >= self::INICIO && (int) $v <= self::FIN) {
+            return ['tipo' => 'anio', 'valor' => $v];
+        }
+        $actual = date('Y') . '-T' . self::trimestre();
+        if (strcmp($actual, self::INICIO . '-T1') < 0) {
+            $actual = self::INICIO . '-T1';
+        } elseif (strcmp($actual, self::FIN . '-T3') > 0) {
+            $actual = self::FIN . '-T3';
+        }
+        return ['tipo' => 'trimestre', 'valor' => $actual];
+    }
+
+    /** Opciones del selector «Ver», agrupadas. @return array<string,array<string,string>> */
+    public static function opcionesVer(): array
+    {
+        $tri = $sem = $anios = [];
+        for ($a = self::INICIO; $a <= self::FIN; $a++) {
+            foreach ([1, 2, 3, 4] as $t) {
+                if ($a === self::FIN && $t === 4) {
+                    break;
+                }
+                $tri[$a . '-T' . $t] = self::nombreTrimestre($a, $t);
             }
-            if (strcmp($s, self::FIN . 'B') > 0) {
-                $s = self::FIN . 'B';
+            $sem[$a . 'A'] = 'Primer semestre de ' . $a . ' (trimestres 1 y 2)';
+            $sem[$a . 'B'] = 'Segundo semestre de ' . $a . ' (trimestres 3 y 4)';
+            $anios[(string) $a] = 'Todo ' . $a;
+        }
+        return ['Por trimestre' => $tri, 'Por semestre' => $sem, 'Por año' => $anios, 'Completo' => ['todo' => 'Toda la administración 2027-2030']];
+    }
+
+    /** Texto del periodo elegido. */
+    public static function nombrePeriodo(array $periodo): string
+    {
+        foreach (self::opcionesVer() as $grupo) {
+            if (isset($grupo[$periodo['valor'] === '' ? 'todo' : $periodo['valor']])) {
+                return $grupo[$periodo['valor'] === '' ? 'todo' : $periodo['valor']];
             }
         }
-        return ['tipo' => 'semestre', 'valor' => $s];
+        return '';
     }
 
     private static function condicionPeriodo(array $periodo, array &$params): string
     {
+        if ($periodo['tipo'] === 'trimestre') {
+            $params[] = (int) substr($periodo['valor'], 0, 4);
+            $params[] = (int) substr($periodo['valor'], -1);
+            return ' AND p.anio = ? AND p.trimestre = ?';
+        }
         if ($periodo['tipo'] === 'anio') {
             $params[] = (int) $periodo['valor'];
             return ' AND p.anio = ?';

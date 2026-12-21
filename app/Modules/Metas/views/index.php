@@ -7,8 +7,7 @@ $hoy = date('Y-m-d');
 // «Proyecto 2. Estudios profesionales…» → «Proyecto 2 · Estudios profesionales…»
 $proyecto = static fn(array $e): string => mb_strimwidth((string) preg_replace('/^Proyecto\s+(\d+)\.\s*/u', 'Proyecto $1 · ', (string) $e['objetivo']), 0, 80, '…');
 $q = static fn(array $extra): string => url('metas') . '?' . http_build_query(array_filter(array_merge(
-    ['periodo' => $periodo['tipo'], 'semestre' => $periodo['tipo'] === 'semestre' ? $periodo['valor'] : null,
-     'anio' => $periodo['tipo'] === 'anio' ? $periodo['valor'] : null, 'puesto' => $filtro ?: null], $extra), static fn($v) => $v !== null && $v !== ''));
+    ['ver' => $periodo['valor'] === '' ? 'todo' : $periodo['valor'], 'puesto' => $filtro ?: null], $extra), static fn($v) => $v !== null && $v !== ''));
 ?>
 <style>
 .mt-filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
@@ -21,6 +20,12 @@ $q = static fn(array $extra): string => url('metas') . '?' . http_build_query(ar
 .mt-barra{height:8px;background:#e8ece8;border-radius:4px;overflow:hidden;min-width:80px}
 .mt-barra span{display:block;height:100%;background:#2f6b3a}
 .mt-proy{display:block;font-size:12px;color:#5a6b5d;margin:1px 0 3px}
+.mt-tri{margin:18px 0 8px;font-size:16px}.mt-tri small{font-weight:400;color:#5a6b5d}
+.mt-carta{background:#fff;border:1px solid #e3e8e3;border-radius:10px;padding:12px 14px;margin:0 0 10px}
+.mt-carta-cab{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.mt-hacer{margin:8px 0 4px}.mt-acts{margin:0 0 6px;padding-left:20px}.mt-acts li{margin:2px 0}.mt-acts small{color:#5a6b5d}
+.mt-meta{margin:4px 0;font-size:13px;color:#5a6b5d}
+.mt-pie{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:14px}
 @media (max-width:700px){
   .mt-envoltura{overflow-x:visible!important}
   .mt-tabla thead{display:none}
@@ -33,29 +38,20 @@ $q = static fn(array $extra): string => url('metas') . '?' . http_build_query(ar
 </style>
 
 <section class="tarjeta">
-  <p class="texto-suave" style="margin-top:0">La administración arranca en enero de 2027 (2026 fue de diagnóstico y planeación). Cada entrega se <strong>ejecuta y registra en los dos primeros meses del trimestre</strong>: la fecha límite es el último día
-    del 2.º mes. Sube las evidencias en un solo <strong>.zip</strong> (hasta 50 MB); quien supervisa tu área las acepta o te las regresa con observaciones.
-    <br><strong>Claves:</strong> «PD02-04» = Plan de Desarrollo, proyecto 2, meta 4 (el número de la meta en la tabla de ese proyecto).
+  <p class="texto-suave" style="margin-top:0">Cada tarea se hace y se registra en los <strong>dos primeros meses del trimestre</strong>, subiendo
+    sus evidencias en un .zip; quien supervisa tu área la acepta o te la regresa con observaciones.
+    «PD02-04» = Plan de Desarrollo, proyecto 2, meta 4.
     <?php if ($mios): ?>Tu puesto: <strong><?= e(implode(' · ', array_map([Puestos::class, 'nombre'], $mios))) ?></strong>.<?php endif; ?></p>
   <form method="get" action="<?= e(url('metas')) ?>" class="mt-filtros">
-    <label>Periodo
-      <select name="periodo" onchange="this.form.submit()">
-        <option value="semestre"<?= $periodo['tipo'] === 'semestre' ? ' selected' : '' ?>>Semestre</option>
-        <option value="anio"<?= $periodo['tipo'] === 'anio' ? ' selected' : '' ?>>Año</option>
-        <option value="todo"<?= $periodo['tipo'] === 'todo' ? ' selected' : '' ?>>Toda la administración 2027-2030</option>
+    <label>Ver
+      <select name="ver" onchange="this.form.submit()">
+        <?php foreach (Metas::opcionesVer() as $grupo => $ops): ?><optgroup label="<?= e($grupo) ?>">
+          <?php foreach ($ops as $valor => $texto): ?><option value="<?= e($valor) ?>"<?= $valor === ($periodo['valor'] === '' ? 'todo' : $periodo['valor']) ? ' selected' : '' ?>><?= e($texto) ?></option><?php endforeach; ?>
+        </optgroup><?php endforeach; ?>
       </select></label>
-    <?php if ($periodo['tipo'] === 'semestre'): ?>
-      <label>Semestre <select name="semestre" onchange="this.form.submit()">
-        <?php foreach (Metas::semestres() as $s): ?><option<?= $s === $periodo['valor'] ? ' selected' : '' ?>><?= e($s) ?></option><?php endforeach; ?>
-      </select></label>
-    <?php elseif ($periodo['tipo'] === 'anio'): ?>
-      <label>Año <select name="anio" onchange="this.form.submit()">
-        <?php for ($a = Metas::INICIO; $a <= Metas::FIN; $a++): ?><option<?= (string) $a === $periodo['valor'] ? ' selected' : '' ?>><?= $a ?></option><?php endfor; ?>
-      </select></label>
-    <?php endif; ?>
     <?php if (count($visibles) > 1): ?>
       <label>Área <select name="puesto" onchange="this.form.submit()">
-        <option value=""><?= $mios ? 'Las de mi puesto' : 'Todas' ?></option>
+        <option value=""><?= $mios ? 'La mía' : 'Todas' ?></option>
         <?php foreach ($visibles as $p): ?><option value="<?= e($p) ?>"<?= $p === $filtro ? ' selected' : '' ?>><?= e(Puestos::nombre($p)) ?></option><?php endforeach; ?>
       </select></label>
     <?php endif; ?>
@@ -76,6 +72,57 @@ $q = static fn(array $extra): string => url('metas') . '?' . http_build_query(ar
 </section>
 <?php endif; ?>
 
+
+<?php
+// Entregas agrupadas por trimestre.
+$porTri = [];
+foreach ($entregas as $e) {
+    $porTri[$e['anio'] . '-T' . $e['trimestre']][] = $e;
+}
+$queHacer = static function (array $e): string {
+    $c = Metas::cantidad($e);
+    if (str_contains((string) $e['registro'], 'ejecuci')) {
+        return 'Realizar en este trimestre: ' . $c;
+    }
+    return (str_contains((string) $e['registro'], 'cierre') ? 'Reportar el cierre del año' : 'Reportar el avance') . ' hacia la meta anual de ' . $c;
+};
+?>
+<h2 style="margin:20px 0 4px"><?= $filtro !== '' ? e(Puestos::nombre($filtro)) : ($mios ? 'Lo que le toca a tu área' : 'Entregas programadas') ?></h2>
+<p class="texto-suave" style="margin:0 0 8px"><?= e(Metas::nombrePeriodo($periodo)) ?> · <?= count($entregas) ?> entrega(s)</p>
+<?php if (!$entregas): ?>
+  <section class="tarjeta"><div class="ux-empty">No hay nada programado en este periodo.</div></section>
+<?php endif; ?>
+<?php foreach ($porTri as $clave => $grupo): $a0 = (int) $grupo[0]['anio']; $t0 = (int) $grupo[0]['trimestre']; ?>
+  <h3 class="mt-tri"><?= e(Metas::nombreTrimestre($a0, $t0)) ?>
+    <small>· ejecutar y registrar a más tardar el <?= e(date('d/m/Y', strtotime($grupo[0]['fecha_limite']))) ?></small></h3>
+  <?php foreach ($grupo as $e): $atraso = $e['fecha_limite'] < $hoy && in_array($e['estado'], ['pendiente', 'observaciones'], true);
+      $acts = json_decode((string) $e['actividades'], true) ?: []; ?>
+  <article class="mt-carta">
+    <div class="mt-carta-cab">
+      <div><a href="<?= e(url('metas/entrega/' . (int) $e['id'])) ?>"><strong><?= e($e['meta_id']) ?></strong></a>
+        <?php if ($e['revisar']): ?><span class="mt-revisar" title="<?= e((string) $e['nota']) ?>">por confirmar</span><?php endif; ?>
+        <?php if ($e['rol'] === 'apoyo'): ?><span class="mt-revisar" style="background:#eef1f6;color:#334">apoyo</span><?php endif; ?>
+        <span class="mt-proy"><?= e($proyecto($e)) ?><?= count($lista) > 1 ? ' · ' . e(Puestos::nombre($e['puesto'])) : '' ?></span></div>
+      <span class="mt-estado" style="background:<?= $colores[$e['estado']] ?>"><?= e(Metas::ESTADOS[$e['estado']]) ?></span>
+    </div>
+    <p class="mt-hacer"><strong><?= e($queHacer($e)) ?></strong></p>
+    <?php if ($acts): ?>
+      <ul class="mt-acts">
+        <?php foreach ($acts as $ac): ?><li><?= e((string) ($ac['descripcion'] ?? '')) ?><?php if (!empty($ac['evidencia'])): ?><br><small>Evidencia: <?= e((string) $ac['evidencia']) ?></small><?php endif; ?></li><?php endforeach; ?>
+      </ul>
+    <?php endif; ?>
+    <p class="mt-meta">Meta del plan: <?= e((string) $e['texto']) ?></p>
+    <div class="mt-pie">
+      <span<?= $atraso ? ' style="color:#a33;font-weight:600"' : '' ?>>Fecha límite: <?= e(date('d/m/Y', strtotime($e['fecha_limite']))) ?><?= $atraso ? ' (atrasada)' : '' ?></span>
+      <span>
+        <?php if ($configura): ?><a href="<?= e(url('metas/programacion/' . (int) $e['asignacion_id'])) ?>">Programación</a> · <?php endif; ?>
+        <a class="btn btn-mini<?= in_array($e['estado'], ['pendiente', 'observaciones'], true) && in_array($e['puesto'], $mios, true) ? ' btn-primario' : '' ?>" href="<?= e(url('metas/entrega/' . (int) $e['id'])) ?>"><?= in_array($e['estado'], ['pendiente', 'observaciones'], true) && in_array($e['puesto'], $mios, true) ? 'Subir evidencia' : 'Abrir' ?></a>
+      </span>
+    </div>
+  </article>
+  <?php endforeach; ?>
+<?php endforeach; ?>
+
 <?php foreach ($tableros as $t): ?>
 <section class="tarjeta" style="margin-top:16px">
   <h2><?= e($t['titulo']) ?></h2>
@@ -93,32 +140,6 @@ $q = static fn(array $extra): string => url('metas') . '?' . http_build_query(ar
   <?php endif; ?>
 </section>
 <?php endforeach; ?>
-
-<section class="tarjeta" style="margin-top:16px">
-  <h2><?= $filtro !== '' ? e(Puestos::nombre($filtro)) : ($mios ? 'Lo que le toca a tu área' : 'Entregas programadas') ?>
-    <small class="texto-suave">· <?= $periodo['tipo'] === 'todo' ? '2027-2030' : e($periodo['valor']) ?></small></h2>
-  <?php if (!$entregas): ?>
-    <div class="ux-empty">No hay entregas programadas en este periodo. La programación empieza en el primer trimestre de <?= Metas::INICIO ?>.</div>
-  <?php else: ?>
-  <div class="mt-envoltura" style="overflow-x:auto"><table class="mt-tabla"><thead><tr><th>Trimestre</th><th>Meta</th><?php if (count($lista) > 1): ?><th>Área</th><?php endif; ?>
-    <th class="n">Programado</th><th>Fecha límite</th><th>Estado</th></tr></thead><tbody>
-  <?php foreach ($entregas as $e): $atraso = $e['fecha_limite'] < $hoy && in_array($e['estado'], ['pendiente', 'observaciones'], true); ?>
-    <tr>
-      <td><?= (int) $e['anio'] ?>-T<?= (int) $e['trimestre'] ?><br><small class="texto-suave"><?= e($e['registro']) ?></small></td>
-      <td class="mt-principal"><a href="<?= e(url('metas/entrega/' . (int) $e['id'])) ?>"><strong><?= e($e['meta_id']) ?></strong></a>
-        <?php if ($e['revisar']): ?><span class="mt-revisar" title="<?= e((string) $e['nota']) ?>">por confirmar</span><?php endif; ?>
-        <?php if ($e['rol'] === 'apoyo'): ?><span class="mt-revisar" style="background:#eef1f6;color:#334">apoyo</span><?php endif; ?>
-        <span class="mt-proy"><?= e($proyecto($e)) ?></span><?= e(mb_strimwidth((string) $e['texto'], 0, 160, '…')) ?></td>
-      <?php if (count($lista) > 1): ?><td><?= e(Puestos::nombre($e['puesto'])) ?></td><?php endif; ?>
-      <td class="n"><?= e(Metas::cantidad($e)) ?></td>
-      <td<?= $atraso ? ' style="color:#a33;font-weight:600"' : '' ?>><?= e(date('d/m/Y', strtotime($e['fecha_limite']))) ?><?= $atraso ? '<br><small>atrasada</small>' : '' ?></td>
-      <td><span class="mt-estado" style="background:<?= $colores[$e['estado']] ?>"><?= e(Metas::ESTADOS[$e['estado']]) ?></span>
-        <?php if ($configura): ?><br><a href="<?= e(url('metas/programacion/' . (int) $e['asignacion_id'])) ?>"><small>Programación</small></a><?php endif; ?></td>
-    </tr>
-  <?php endforeach; ?>
-  </tbody></table></div>
-  <?php endif; ?>
-</section>
 <script>
 // En pantallas angostas cada fila se ve como tarjeta: cada celda lleva el nombre de su columna.
 document.querySelectorAll('.mt-tabla').forEach(function (t) {
