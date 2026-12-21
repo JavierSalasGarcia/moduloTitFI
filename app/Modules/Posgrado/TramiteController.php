@@ -189,7 +189,8 @@ final class TramiteController extends PosgradoBase
         } else {
             $errores[] = 'Elige tu programa de la lista.';
         }
-        $i['plan'] = $txt('plan', 120);
+        // El plan no se escribe: sale del padrón de SICDE de su cuenta validada. Sin él, los formatos imprimen el programa.
+        $i['plan'] = \App\Modules\Posgrado\Catalogo::planDelPadron((int) $t['alumno_id']);
         $i['telefono'] = $txt('telefono', 30);
         if ($i['telefono'] !== '' && !preg_match('/^[0-9 ()+\-.]{8,30}$/D', $i['telefono'])) {
             $errores[] = 'Escribe tu teléfono solo con números (10 dígitos).';

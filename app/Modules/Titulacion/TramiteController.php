@@ -141,7 +141,11 @@ final class TramiteController extends TitulacionBase
             'correo_inst' => (string) ($u['email'] ?? ''),
             'carrera' => Catalogo::carreraPorSiglas($u['programa_siglas'] ?? null),
             'sistema' => 'fi',
+            'plan' => Catalogo::planDelPadron((int) Auth::id()),   // del padrón de SICDE, si su cuenta está validada
         ]];
+        if ($inicial['datos']['plan'] !== '') {
+            $inicial['datos']['carrera'] = Catalogo::carreraDePlan($inicial['datos']['plan']);
+        }
         $id = TitulacionRepository::crear(Auth::id(), $m['tipo'], $clave, $variante, $inicial);
         TitulacionRepository::evento($id, Auth::id(), 'creacion', 'Trámite iniciado: ' . $m['nombre']);
         Audit::record('titulacion::crear', 'correcto', 'Trámite ' . $id);
@@ -284,6 +288,15 @@ final class TramiteController extends TitulacionBase
                 $errores[] = $error;
             }
             $guardado[$k] = $valor;
+        }
+        if ($etapaClave === 'datos') {
+            // Solo se atiende a la Facultad de Ingeniería, y el plan debe ser uno del catálogo de la licenciatura elegida.
+            $guardado['sistema'] = 'fi';
+            $guardado['incorporada'] = '';
+            if (($guardado['plan'] ?? '') !== '' && Catalogo::carreraDePlan((string) $guardado['plan']) !== ($guardado['carrera'] ?? '')) {
+                $errores[] = 'El plan de estudios no corresponde a la licenciatura elegida.';
+                $guardado['plan'] = '';
+            }
         }
         $datos[$etapaClave] = $guardado;
         $titulo = null;

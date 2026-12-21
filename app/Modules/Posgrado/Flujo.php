@@ -14,7 +14,7 @@ final class Flujo
     /** Campos obligatorios de «datos del interesado»: clave => etiqueta. */
     public const OBLIGATORIOS = [
         'nombre' => 'nombre', 'acentos' => '¿lleva acentos?', 'cuenta' => 'número de cuenta', 'programa' => 'programa',
-        'nivel' => 'nivel', 'plan' => 'plan de estudios', 'telefono' => 'teléfono', 'correo' => 'correo',
+        'nivel' => 'nivel', 'telefono' => 'teléfono', 'correo' => 'correo',
         'ocupacion' => 'ocupación', 'periodo_inicio' => 'periodo de inicio', 'titulo' => 'título del trabajo',
         'modalidad' => 'modalidad', 'fecha_previo' => 'fecha del examen previo', 'director_nombre' => 'nombre del director',
         'director_grado' => 'grado del director', 'director_correo' => 'correo del director', 'ultima_calificacion' => 'fecha de registro de tu última calificación',

@@ -19,6 +19,20 @@ final class Catalogo
     public const DIAS_MINIMOS = 10;
     public const DIAS_SUGERIDOS = 15;
 
+    /**
+     * Plan de estudios de posgrado del padrón de SICDE (p. ej. MSCING-02) para la cuenta validada de la persona; '' si no
+     * lo hay o si su registro es de licenciatura. El catálogo de Planes de estudio aún no tiene los planes de posgrado.
+     */
+    public static function planDelPadron(int $usuarioId): string
+    {
+        $c = $usuarioId > 0 ? \App\Core\PadronAlumnos::deUsuario($usuarioId) : null;
+        if (($c['estado'] ?? '') !== 'validada' || in_array((string) ($c['programa_sicde'] ?? ''), ['ICI', 'ICO', 'IEL', 'IME', 'ISES', 'IIA'], true)
+            || str_starts_with((string) ($c['programa_sicde'] ?? ''), 'PME')) {
+            return '';
+        }
+        return (string) ($c['plan_version'] ?? '');
+    }
+
     public static function niveles(): array
     {
         return ['maestria' => 'Maestría', 'doctorado' => 'Doctorado', 'especialidad' => 'Especialidad'];

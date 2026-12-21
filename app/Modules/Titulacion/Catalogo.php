@@ -68,6 +68,59 @@ final class Catalogo
         return ['fi' => 'FI-UAEMéx', 'ui' => 'UI-CUI', 'cesu' => 'CESU', 'cutv' => 'CUTV', 'uif' => 'UIF'];
     }
 
+    /**
+     * Planes de estudio de las licenciaturas, del catálogo de Planes de estudio del sitio, con la clave que usa SICDE
+     * (ICO-F19, ICO-F3…): clave => «ICO-F19 · plan 2019 (vigente)». Se corresponden por antigüedad, como en Planes\Acceso:
+     * la clave más reciente del padrón es el plan vigente y las demás, los anteriores del más reciente al más antiguo.
+     * @return array<string,string>
+     */
+    public static function planes(?string $carrera = null): array
+    {
+        static $cache = null;
+        if ($cache === null) {
+            $cache = [];
+            $num = static fn(string $c): int => (int) preg_replace('/\D+/', '', (string) strrchr('-' . $c, '-'));
+            foreach (self::carreras() as $clave => $c) {
+                $siglas = $c['siglas'][0];
+                try {
+                    $anios = \App\Core\Database::todas(
+                        'SELECT pl.anio, pl.vigente FROM plan_estudios pl JOIN programas p ON p.id = pl.programa_id WHERE p.siglas = ? ORDER BY pl.vigente DESC, pl.anio DESC', [$siglas]);
+                    $codigos = array_column(\App\Core\Database::todas('SELECT DISTINCT plan_version FROM alumnos_padron WHERE programa_sicde = ?', [$siglas]), 'plan_version');
+                } catch (\Throwable) {
+                    $anios = $codigos = [];
+                }
+                usort($codigos, static fn(string $a, string $b): int => $num($b) <=> $num($a));
+                foreach ($anios as $i => $a) {
+                    $codigo = $codigos[$i] ?? ($siglas . '-' . $a['anio']);
+                    $cache[$clave][$codigo] = $codigo . ' · plan ' . $a['anio'] . ((int) $a['vigente'] === 1 ? ' (vigente)' : '');
+                }
+            }
+        }
+        if ($carrera !== null) {
+            return $cache[$carrera] ?? [];
+        }
+        return $cache ? array_merge(...array_values($cache)) : [];
+    }
+
+    /** Licenciatura a la que pertenece un plan de estudios del catálogo, o '' si no es de ninguna. */
+    public static function carreraDePlan(string $plan): string
+    {
+        foreach (array_keys(self::carreras()) as $c) {
+            if (isset(self::planes($c)[$plan])) {
+                return $c;
+            }
+        }
+        return '';
+    }
+
+    /** Plan del padrón de SICDE para la cuenta validada de la persona, si está en el catálogo; '' si no lo hay. */
+    public static function planDelPadron(int $usuarioId): string
+    {
+        $c = \App\Core\PadronAlumnos::deUsuario($usuarioId);
+        $plan = ($c['estado'] ?? '') === 'validada' ? (string) ($c['plan_version'] ?? '') : '';
+        return $plan !== '' && self::carreraDePlan($plan) !== '' ? $plan : '';
+    }
+
     public static function carreraPorSiglas(?string $siglas): string
     {
         foreach (self::carreras() as $clave => $c) {
@@ -304,9 +357,10 @@ final class Catalogo
             ['k' => 'nombre', 'label' => 'Nombre completo (con acentos, tal como aparecerá en el título)', 'tipo' => 'texto', 'max' => 120, 'req' => true],
             ['k' => 'cuenta', 'label' => 'Número de cuenta', 'tipo' => 'texto', 'max' => 12, 'req' => true, 'patron' => '^[0-9]{6,10}$', 'ayuda' => 'Solo dígitos.'],
             ['k' => 'carrera', 'label' => 'Licenciatura', 'tipo' => 'select', 'opciones' => $carreras, 'req' => true],
-            ['k' => 'sistema', 'label' => 'Sistema', 'tipo' => 'select', 'opciones' => self::sistemas(), 'req' => true, 'ayuda' => 'Facultad (FI-UAEMéx), unidad incorporada o centro universitario.'],
-            ['k' => 'plan', 'label' => 'Plan de estudios (clave y versión)', 'tipo' => 'texto', 'max' => 12, 'req' => true, 'patron' => '^[A-Za-z]{2,5}-?[A-Za-z0-9]{1,4}$', 'ayuda' => 'Como aparece en tu historial académico, por ejemplo ICO-F2.'],
-            ['k' => 'incorporada', 'label' => 'Escuela incorporada a la UAEM donde cursaste la licenciatura', 'tipo' => 'texto', 'max' => 160, 'req' => false, 'ayuda' => 'Déjalo vacío si estudiaste en la Facultad o en un centro universitario de la UAEM.'],
+            // Solo se atiende a la Facultad de Ingeniería: el sistema es fijo («fi») y no se captura (TramiteController lo guarda).
+            ['k' => 'plan', 'label' => 'Plan de estudios', 'tipo' => 'select', 'opciones' => self::planes(), 'req' => true, 'filtrar_por' => 'carrera',
+             'grupos' => array_map(static fn(string $p): string => self::carreraDePlan($p), array_combine(array_keys(self::planes()), array_keys(self::planes()))),
+             'ayuda' => 'Elige el de tu licenciatura, como aparece en SICDE. Si tu cuenta ya está validada, viene seleccionado.'],
             ['k' => 'anio_ingreso', 'label' => 'Año de ingreso', 'tipo' => 'texto', 'max' => 4, 'req' => true, 'patron' => '^(19|20)[0-9]{2}$'],
             ['k' => 'anio_egreso', 'label' => 'Año de egreso', 'tipo' => 'texto', 'max' => 4, 'req' => true, 'patron' => '^(19|20)[0-9]{2}$', 'ayuda' => 'Si todavía cursas tu último semestre, escribe el año en que prevés concluir.'],
             ['k' => 'telefono', 'label' => 'Teléfono', 'tipo' => 'tel', 'max' => 20, 'req' => true],

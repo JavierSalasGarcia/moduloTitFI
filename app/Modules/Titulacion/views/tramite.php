@@ -234,6 +234,7 @@ if ($t['estado'] === 'abierto') {
             <?php $valor = $datosEtapa[$campo['k']] ?? ($campo['tipo'] === 'cronograma' ? [] : '');
                   if ($valor === '' && $etapa['clave'] === 'revision' && $campo['k'] === 'fecha_protocolo') { $valor = $flujo['hitos']['protocolo']['datos']['fecha'] ?? ''; }
                   if ($valor === '' && $etapa['clave'] === 'revision' && $campo['k'] === 'titulo') { $valor = (string) ($t['titulo'] ?? ''); }
+                  if ($valor === '' && $etapa['clave'] === 'datos' && $campo['k'] === 'plan' && (int) ($t['alumno_id'] ?? 0) > 0) { $valor = \App\Modules\Titulacion\Catalogo::planDelPadron((int) $t['alumno_id']); }
                   $nombre = 'c[' . $campo['k'] . ']'; ?>
             <?php if ($editaCaptura && !($rolAsesoria && \App\Modules\Titulacion\Services\Asesorias::campoDeAsesoria($campo))): include __DIR__ . '/_campo.php'; else: ?>
               <div class="tit-campo <?= $campo['tipo'] === 'area' ? 'ancho' : '' ?>"><strong><?= e($campo['label']) ?></strong><br>

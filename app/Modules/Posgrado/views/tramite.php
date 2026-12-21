@@ -265,7 +265,9 @@ $puedeRecordar = $puedeRecordar ?? false;
               <label class="ancho">Programa de posgrado
                 <select name="c[programa_id]" required><option value="">Elige tu programa…</option><?php foreach (\App\Modules\Posgrado\Services\Comites::programas() as $pg): ?><option value="<?= (int) $pg['id'] ?>"<?= $progActual && $progActual['id'] === $pg['id'] ? ' selected' : '' ?>><?= e($pg['nombre']) ?></option><?php endforeach; ?></select>
                 <small>Los programas que oferta la Facultad; el nivel (maestría o doctorado) se toma de tu elección.</small></label>
-              <label>Plan de estudios<input type="text" name="c[plan]" maxlength="120" value="<?= e((string) ($i['plan'] ?? '')) ?>"></label>
+              <?php $planPadron = \App\Modules\Posgrado\Catalogo::planDelPadron((int) $t['alumno_id']); ?>
+              <div class="pos-dato-fijo"><strong>Plan de estudios</strong><br><?= e($planPadron !== '' ? $planPadron : 'El de tu programa') ?>
+                <small style="display:block"><?= $planPadron !== '' ? 'Tomado de SICDE con tu número de cuenta.' : 'Se toma de SICDE en cuanto tu número de cuenta esté validado; mientras, los formatos muestran tu programa.' ?></small></div>
               <label>Periodo en que iniciaste tus estudios<input type="text" name="c[periodo_inicio]" maxlength="5" placeholder="2024B" value="<?= e((string) ($i['periodo_inicio'] ?? '')) ?>"></label>
               <label>Teléfono<input type="tel" name="c[telefono]" maxlength="30" value="<?= e((string) ($i['telefono'] ?? '')) ?>" autocomplete="tel"></label>
               <label>Correo electrónico<input type="email" name="c[correo]" maxlength="120" value="<?= e((string) ($i['correo'] ?? '')) ?>" autocomplete="email"></label>
