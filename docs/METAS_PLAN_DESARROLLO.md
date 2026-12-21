@@ -1,7 +1,9 @@
 # Metas del Plan de Desarrollo (módulo `Metas`, migración 121)
 
 Seguimiento de las 112 metas del Plan de Desarrollo 2026-2030 (Apertura Programática), con su programación trimestral de
-2027-T1 a 2030-T3. Fuente: `docs/plan_desarrollo/desglose_metas.json` (y su resumen `desglose_metas.md`); reglas de holgura,
+2027-T1 a 2030-T3: la administración arranca en enero de 2027 (2026 fue de diagnóstico y planeación). Los valores de
+una meta nunca bajan de un año a otro (salvo metas de reducir); las tareas del Departamento de TIC las atiende la
+Subdirección Administrativa. Fuente: `docs/plan_desarrollo/desglose_metas.json` (y su resumen `desglose_metas.md`); reglas de holgura,
 reparto entre coordinaciones y supuestos están en ese resumen.
 
 ## Dónde está

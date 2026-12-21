@@ -21,7 +21,7 @@ $q = static fn(array $extra): string => url('metas') . '?' . http_build_query(ar
 </style>
 
 <section class="tarjeta">
-  <p class="texto-suave" style="margin-top:0">Cada entrega se <strong>ejecuta y registra en los dos primeros meses del trimestre</strong>: la fecha límite es el último día
+  <p class="texto-suave" style="margin-top:0">La administración arranca en enero de 2027 (2026 fue de diagnóstico y planeación). Cada entrega se <strong>ejecuta y registra en los dos primeros meses del trimestre</strong>: la fecha límite es el último día
     del 2.º mes. Sube las evidencias en un solo <strong>.zip</strong> (hasta 50 MB); quien supervisa tu área las acepta o te las regresa con observaciones.
     <?php if ($mios): ?>Tu puesto: <strong><?= e(implode(' · ', array_map([Puestos::class, 'nombre'], $mios))) ?></strong>.<?php endif; ?></p>
   <form method="get" action="<?= e(url('metas')) ?>" class="mt-filtros">
@@ -29,7 +29,7 @@ $q = static fn(array $extra): string => url('metas') . '?' . http_build_query(ar
       <select name="periodo" onchange="this.form.submit()">
         <option value="semestre"<?= $periodo['tipo'] === 'semestre' ? ' selected' : '' ?>>Semestre</option>
         <option value="anio"<?= $periodo['tipo'] === 'anio' ? ' selected' : '' ?>>Año</option>
-        <option value="todo"<?= $periodo['tipo'] === 'todo' ? ' selected' : '' ?>>Toda la administración 2026-2030</option>
+        <option value="todo"<?= $periodo['tipo'] === 'todo' ? ' selected' : '' ?>>Toda la administración 2027-2030</option>
       </select></label>
     <?php if ($periodo['tipo'] === 'semestre'): ?>
       <label>Semestre <select name="semestre" onchange="this.form.submit()">

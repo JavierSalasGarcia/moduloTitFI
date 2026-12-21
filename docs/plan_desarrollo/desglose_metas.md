@@ -27,11 +27,10 @@ Una meta puede tener varios responsables principales (las de Subdirección Acad�
 | Coordinación de Ingeniería en Sistemas Energéticos Sustentables | 24 |
 | Coordinación de Ingeniería en Inteligencia Artificial | 24 |
 | Coordinación de Difusión Cultural | 21 |
-| Subdirección Administrativa | 21 |
+| Subdirección Administrativa | 23 |
 | Coordinación de Extensión y Vinculación | 18 |
 | Coordinación de Investigación | 16 |
 | Coordinación de Estudios Avanzados | 7 |
-| Departamento de TIC | 2 |
 | Coordinación de Planeación | 2 |
 | Departamento de Educación Continua | 1 |
 | Coordinación de Inglés (Lenguas) | 1 |
@@ -40,10 +39,10 @@ Metas sin responsable: 0.
 
 ## Metas marcadas «revisar»
 
-- **PD03-05** (Estudios avanzados de excelencia y pertinencia social, meta 5): El texto dice «incrementar» pero los valores bajan en 2028-2029 (equivale a 2 graduados por año sobre 15, 16 y 17). Confirmar.
-- **PD12-01** (Fortalecimiento tecnológico, meta 1): Columnas desalineadas en el PDF (pág. 126): se leyó Ref. vacío, 2027 «-», 2028-2030 = 1. Confirmar si la primera GEI es 2027.
-- **PD18-02** (Reconocimiento de la diversidad social en la universidad, meta 2): La tabla salta de la meta 2 a la 4 (no hay meta 3 en el PDF, pág. 127). Confirmar si falta una meta.
-- **PD20-05** (Retribución social a través de trabajos colaborativos con la sociedad mexiquense, meta 5): Sin valor 2027 y el valor baja de 5.00 % (2028) a 4.76 % (2029) aunque la meta dice «incrementar». Confirmar.
+- **PD12-01** (Fortalecimiento tecnológico, meta 1): Columnas desalineadas en el PDF (pág. 126): se leyó Ref. vacío, 2027 «-», 2028-2030 = 1. Falta confirmar si la primera GEI es 2027; con la regla de que los valores no bajan sigue igual (no hay año anterior que copiar).
+- **PD18-02** (Reconocimiento de la diversidad social en la universidad, meta 2): La tabla salta de la meta 2 a la 4 (no hay meta 3 en el PDF, pág. 127). Falta confirmar si existe una meta 3; no se resuelve con la regla de valores.
+
+Resueltas el 2026-12-21 con la regla «los valores nunca bajan» (cada año al menos igual al anterior): **PD03-05** (13.33 % en 2028 y 2029, 15 % en 2030) y **PD20-05** (5.00 % en 2029; el plan no da valor 2027, así que su programación empieza en 2028). Con la misma regla, **PD07-01** y **PD20-02** («4 cada año») pasan de 2 a 4 en 2030 (6 con holgura). No se aplica a metas de reducir (PD02-20, abandono) ni a metas de entrega única o total en la administración (PD02-02, PD02-11, PD09-06, PD09-09, PD09-10, PD11-01, PD11-02, PD13-08, PD20-03), donde los valores son entregas de ese año.
 
 ## Supuestos
 
@@ -52,7 +51,7 @@ Metas sin responsable: 0.
 - Las metas de la Subdirección Académica se asignan a las 6 Coordinaciones de Docencia: porcentajes con la misma meta por carrera; cantidades repartidas por matrícula (758/618/656/374/369/139) o rotando entre carreras. Tutoría, Titulación y Grado (Evaluación Profesional), Propedéuticas y Lenguas figuran como apoyo.
 - Excepciones dentro de SA: SNII y PRODEP (9.7 y 9.8) las opera la Coordinación de Investigación (función 14.5 del manual); certificación C1 de profesores de lengua (9.6) la Coordinación de Inglés; internacionalización de posgrado (9.9 y 9.10) Estudios Avanzados e Investigación; 2.14 educación continua se reparte entre el Departamento de Educación Continua (22) y las coordinaciones (5 c/u).
 - Investigación y Estudios Avanzados se mantienen como dos coordinaciones, como en el directorio del plan; en Traza ambas caen en el área «Investigación y Estudios Avanzados».
-- Las metas del plan asignadas a Subdirección Administrativa sobre TIC (10.3 capacitación TIC, 12.2 mantenimiento de cómputo) se asignan al Departamento de TIC; las GEI (12.1) las elaboran las carreras y TIC las publica.
+- Las metas del plan asignadas a Subdirección Administrativa sobre TIC (10.3 capacitación TIC, 12.2 mantenimiento de cómputo) las atiende la Subdirección Administrativa (antes Departamento de TIC, reasignado el 2026-12-21); las GEI (12.1) las elaboran las carreras y la Subdirección Administrativa las publica.
 - Se respeta el área del plan aunque el manual diga otra cosa (deporte en Extensión y Vinculación; atención psicológica en Difusión Cultural). La Dirección no tiene metas propias en el plan: supervisa todas y apoya en 16.1.
 - Trimestres: T1 ene-mar, T2 abr-jun, T3 jul-sep, T4 oct-dic; fecha límite sugerida = último día del 2.º mes (28/29 feb, 31 may, 31 ago, 30 nov). Semestre A = T1-T2, B = T3-T4. Las metas unitarias se colocan de preferencia en T2 o T4 (periodo de clases). Porcentajes y niveles tienen un registro de avance cada trimestre y cierre en T4 (T3 en 2030).
 - Bases del diagnóstico usadas: eficiencia terminal por cohorte 4.2 %, abandono 8.1 %, titulación por cohorte 2.29 %, 46 alumnos por tutor, EGEL como vía principal de titulación, 56 UA con GEI, nivel B1- de inglés al egreso. Inconsistencia: PTC 84, 74 o 70 según la sección.

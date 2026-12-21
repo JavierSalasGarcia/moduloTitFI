@@ -14,7 +14,8 @@
    "IEL": "Coordinación de Ingeniería en Electrónica",
    "ISES": "Coordinación de Ingeniería en Sistemas Energéticos Sustentables",
    "IIA": "Coordinación de Ingeniería en Inteligencia Artificial"
-  }
+  },
+  "valores": "Los valores nunca bajan: cada año al menos igual al anterior (máximo acumulado), salvo metas de reducir (p. ej. abandono). Metas de entrega única o total en la administración no se repiten."
  },
  "metas": [
   {
@@ -15274,8 +15275,8 @@
    "valores": {
     "ref_2026": "13.33%",
     "2027": "13.33%",
-    "2028": "12.50%",
-    "2029": "11.76%",
+    "2028": "13.33%",
+    "2029": "13.33%",
     "ago_2030": "15%"
    },
    "tipo": "porcentaje",
@@ -15288,8 +15289,8 @@
      "cantidad_total": null,
      "meta_asignada": {
       "2027": 13.33,
-      "2028": 12.5,
-      "2029": 11.76,
+      "2028": 13.33,
+      "2029": 13.33,
       "2030": 15.0
      },
      "actividades": [
@@ -15338,7 +15339,7 @@
       {
        "anio": 2028,
        "trimestre": 1,
-       "cantidad": 12.5,
+       "cantidad": 13.33,
        "unidad": "% meta anual",
        "registro": "avance",
        "fecha_limite": "2028-02-29",
@@ -15347,7 +15348,7 @@
       {
        "anio": 2028,
        "trimestre": 2,
-       "cantidad": 12.5,
+       "cantidad": 13.33,
        "unidad": "% meta anual",
        "registro": "avance",
        "fecha_limite": "2028-05-31",
@@ -15356,7 +15357,7 @@
       {
        "anio": 2028,
        "trimestre": 3,
-       "cantidad": 12.5,
+       "cantidad": 13.33,
        "unidad": "% meta anual",
        "registro": "avance",
        "fecha_limite": "2028-08-31",
@@ -15365,7 +15366,7 @@
       {
        "anio": 2028,
        "trimestre": 4,
-       "cantidad": 12.5,
+       "cantidad": 13.33,
        "unidad": "% meta anual",
        "registro": "cierre anual",
        "fecha_limite": "2028-11-30",
@@ -15374,7 +15375,7 @@
       {
        "anio": 2029,
        "trimestre": 1,
-       "cantidad": 11.76,
+       "cantidad": 13.33,
        "unidad": "% meta anual",
        "registro": "avance",
        "fecha_limite": "2029-02-28",
@@ -15383,7 +15384,7 @@
       {
        "anio": 2029,
        "trimestre": 2,
-       "cantidad": 11.76,
+       "cantidad": 13.33,
        "unidad": "% meta anual",
        "registro": "avance",
        "fecha_limite": "2029-05-31",
@@ -15392,7 +15393,7 @@
       {
        "anio": 2029,
        "trimestre": 3,
-       "cantidad": 11.76,
+       "cantidad": 13.33,
        "unidad": "% meta anual",
        "registro": "avance",
        "fecha_limite": "2029-08-31",
@@ -15401,7 +15402,7 @@
       {
        "anio": 2029,
        "trimestre": 4,
-       "cantidad": 11.76,
+       "cantidad": 13.33,
        "unidad": "% meta anual",
        "registro": "cierre anual",
        "fecha_limite": "2029-11-30",
@@ -15437,8 +15438,8 @@
      ]
     }
    ],
-   "revisar": true,
-   "nota": "El texto dice «incrementar» pero los valores bajan en 2028-2029 (equivale a 2 graduados por año sobre 15, 16 y 17). Confirmar."
+   "revisar": false,
+   "nota": "Los valores del PDF bajaban en 2028-2029 (12.50 %, 11.76 %); se dejó cada año al menos igual al anterior: 13.33 % hasta 2029 y 15 % en 2030."
   },
   {
    "id": "PD04-01",
@@ -17660,7 +17661,7 @@
     "2027": 4,
     "2028": 4,
     "2029": 4,
-    "ago_2030": 2
+    "ago_2030": 4
    },
    "tipo": "cantidad",
    "holgura": "Meta por año inflada 30 % y redondeada hacia arriba (p. ej. 4 → 6).",
@@ -17669,12 +17670,12 @@
      "responsable": "Coordinación de Difusión Cultural",
      "area_traza": "Difusión Cultural (área 4, depto. 5)",
      "rol": "principal",
-     "cantidad_total": 21,
+     "cantidad_total": 24,
      "meta_asignada": {
       "2027": 6,
       "2028": 6,
       "2029": 6,
-      "2030": 3
+      "2030": 6
      },
      "actividades": [
       {
@@ -17794,7 +17795,7 @@
       {
        "anio": 2030,
        "trimestre": 1,
-       "cantidad": 1,
+       "cantidad": 2,
        "unidad": "acciones o personas",
        "registro": "ejecución",
        "fecha_limite": "2030-02-28",
@@ -17803,7 +17804,7 @@
       {
        "anio": 2030,
        "trimestre": 2,
-       "cantidad": 1,
+       "cantidad": 2,
        "unidad": "acciones o personas",
        "registro": "ejecución",
        "fecha_limite": "2030-05-31",
@@ -17812,7 +17813,7 @@
       {
        "anio": 2030,
        "trimestre": 3,
-       "cantidad": 1,
+       "cantidad": 2,
        "unidad": "acciones o personas",
        "registro": "ejecución",
        "fecha_limite": "2030-08-31",
@@ -17822,7 +17823,7 @@
     }
    ],
    "revisar": false,
-   "nota": ""
+   "nota": "El PDF daba 2 para enero-agosto de 2030; como la meta es anual, se dejó en 4 (6 con holgura, 2 por trimestre)."
   },
   {
    "id": "PD07-02",
@@ -24815,7 +24816,7 @@
    "holgura": "Porcentaje o tasa: no se infla; se registra avance trimestral y cierre anual.",
    "asignaciones": [
     {
-     "responsable": "Departamento de TIC",
+     "responsable": "Subdirección Administrativa",
      "area_traza": "Subdirección Administrativa",
      "rol": "principal",
      "cantidad_total": null,
@@ -25085,7 +25086,7 @@
     "ago_2030": 1
    },
    "tipo": "cantidad",
-   "holgura": "Meta 3 GEI; se programan 6 (2 por año). El contenido lo hacen las carreras; TIC las publica.",
+   "holgura": "Meta 3 GEI; se programan 6 (2 por año). El contenido lo hacen las carreras; la Subdirección Administrativa las publica.",
    "asignaciones": [
     {
      "responsable": "Coordinación de Ingeniería en Computación",
@@ -25244,7 +25245,7 @@
      ]
     },
     {
-     "responsable": "Departamento de TIC",
+     "responsable": "Subdirección Administrativa",
      "area_traza": "Subdirección Administrativa",
      "rol": "apoyo",
      "cantidad_total": null,
@@ -25280,7 +25281,7 @@
    "holgura": "Meta 1; se programan 2 rondas (intersemestrales, T3 y T1).",
    "asignaciones": [
     {
-     "responsable": "Departamento de TIC",
+     "responsable": "Subdirección Administrativa",
      "area_traza": "Subdirección Administrativa",
      "rol": "principal",
      "cantidad_total": 8,
@@ -28144,7 +28145,7 @@
     "2027": 4,
     "2028": 4,
     "2029": 4,
-    "ago_2030": 2
+    "ago_2030": 4
    },
    "tipo": "cantidad",
    "holgura": "Meta por año inflada 30 % y redondeada hacia arriba (p. ej. 4 → 6).",
@@ -28153,12 +28154,12 @@
      "responsable": "Coordinación de Extensión y Vinculación",
      "area_traza": "Extensión y Vinculación (área 4, depto. 13)",
      "rol": "principal",
-     "cantidad_total": 21,
+     "cantidad_total": 24,
      "meta_asignada": {
       "2027": 6,
       "2028": 6,
       "2029": 6,
-      "2030": 3
+      "2030": 6
      },
      "actividades": [
       {
@@ -28278,7 +28279,7 @@
       {
        "anio": 2030,
        "trimestre": 1,
-       "cantidad": 1,
+       "cantidad": 2,
        "unidad": "acciones o personas",
        "registro": "ejecución",
        "fecha_limite": "2030-02-28",
@@ -28287,7 +28288,7 @@
       {
        "anio": 2030,
        "trimestre": 2,
-       "cantidad": 1,
+       "cantidad": 2,
        "unidad": "acciones o personas",
        "registro": "ejecución",
        "fecha_limite": "2030-05-31",
@@ -28296,7 +28297,7 @@
       {
        "anio": 2030,
        "trimestre": 3,
-       "cantidad": 1,
+       "cantidad": 2,
        "unidad": "acciones o personas",
        "registro": "ejecución",
        "fecha_limite": "2030-08-31",
@@ -28306,7 +28307,7 @@
     }
    ],
    "revisar": false,
-   "nota": ""
+   "nota": "El PDF daba 2 para enero-agosto de 2030; como la meta es anual, se dejó en 4 (6 con holgura, 2 por trimestre)."
   },
   {
    "id": "PD20-03",
@@ -28446,7 +28447,7 @@
     "ref_2026": null,
     "2027": null,
     "2028": "5.00%",
-    "2029": "4.76%",
+    "2029": "5.00%",
     "ago_2030": "5.30%"
    },
    "tipo": "porcentaje",
@@ -28459,7 +28460,7 @@
      "cantidad_total": null,
      "meta_asignada": {
       "2028": 5.0,
-      "2029": 4.76,
+      "2029": 5.0,
       "2030": 5.3
      },
      "actividades": [
@@ -28508,7 +28509,7 @@
       {
        "anio": 2029,
        "trimestre": 1,
-       "cantidad": 4.76,
+       "cantidad": 5.0,
        "unidad": "% meta anual",
        "registro": "avance",
        "fecha_limite": "2029-02-28",
@@ -28517,7 +28518,7 @@
       {
        "anio": 2029,
        "trimestre": 2,
-       "cantidad": 4.76,
+       "cantidad": 5.0,
        "unidad": "% meta anual",
        "registro": "avance",
        "fecha_limite": "2029-05-31",
@@ -28526,7 +28527,7 @@
       {
        "anio": 2029,
        "trimestre": 3,
-       "cantidad": 4.76,
+       "cantidad": 5.0,
        "unidad": "% meta anual",
        "registro": "avance",
        "fecha_limite": "2029-08-31",
@@ -28535,7 +28536,7 @@
       {
        "anio": 2029,
        "trimestre": 4,
-       "cantidad": 4.76,
+       "cantidad": 5.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
        "fecha_limite": "2029-11-30",
@@ -28571,8 +28572,8 @@
      ]
     }
    ],
-   "revisar": true,
-   "nota": "Sin valor 2027 y el valor baja de 5.00 % (2028) a 4.76 % (2029) aunque la meta dice «incrementar». Confirmar."
+   "revisar": false,
+   "nota": "El PDF no da valor 2027 (la programación empieza en 2028) y bajaba de 5.00 % (2028) a 4.76 % (2029); se dejó 2029 en 5.00 %."
   },
   {
    "id": "PD20-06",
