@@ -1,0 +1,44 @@
+<?php
+use App\Modules\PlanHorario\Services\Horario;
+
+$capturados = array_filter($lista, static fn(array $f): bool => $f['celdas'] !== null);
+?>
+<p class="texto-suave">Distribución horaria <?= e(Horario::PERIODO) ?> de cada profesor de tiempo completo, con sus horas por categoría. <?= count($capturados) ?> de <?= count($lista) ?> la han capturado. El PDF es el mismo que imprime el profesor para firmarlo en papel.</p>
+<p>
+  <label for="ph-filtro">Buscar profesor</label>
+  <input id="ph-filtro" type="search" placeholder="Nombre" style="max-width:320px">
+</p>
+<div style="overflow-x:auto">
+<table class="tabla" id="ph-tabla">
+  <thead>
+    <tr>
+      <th>Profesor</th>
+      <?php foreach (array_keys(Horario::CATEGORIAS) as $c): ?><th title="<?= e(Horario::CATEGORIAS[$c]) ?>" style="text-align:right"><?= e($c) ?></th><?php endforeach; ?>
+      <th style="text-align:right">Total</th>
+      <th>Firma</th>
+      <th>Cubículo</th>
+      <th>PDF</th>
+    </tr>
+  </thead>
+  <tbody>
+  <?php foreach ($lista as $f): $t = $f['totales']; ?>
+    <tr data-nombre="<?= e(mb_strtolower((string) $f['nombre'])) ?>">
+      <td><?= e(Horario::nombreConGrado($f)) ?><?php if ($f['celdas'] === null): ?><br><small class="texto-suave">Sin capturar</small><?php endif; ?></td>
+      <?php foreach (array_keys(Horario::CATEGORIAS) as $c): ?><td style="text-align:right"><?= $t['categorias'][$c] > 0 ? e(Horario::horas($t['categorias'][$c])) : '' ?></td><?php endforeach; ?>
+      <td style="text-align:right"><strong><?= $f['celdas'] !== null ? e(Horario::horas($t['total'])) : '' ?></strong></td>
+      <td><?= e($firmantes[(string) $f['firmante']]['cargo'] ?? '') ?></td>
+      <td><?= e(trim((string) $f['edificio'] . ((string) $f['cubiculo'] !== '' ? ' · ' . $f['cubiculo'] : ''))) ?></td>
+      <td><?php if ($f['celdas'] !== null): ?><a href="<?= e(url('plan-horario/ptc/' . (int) $f['id'] . '/pdf')) ?>" target="_blank" rel="noopener">Ver PDF</a><?php endif; ?></td>
+    </tr>
+  <?php endforeach; ?>
+  </tbody>
+</table>
+</div>
+<script>
+document.getElementById('ph-filtro').addEventListener('input', function () {
+  var q = this.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  document.querySelectorAll('#ph-tabla tbody tr').forEach(function (tr) {
+    tr.hidden = q !== '' && tr.getAttribute('data-nombre').normalize('NFD').replace(/[\u0300-\u036f]/g, '').indexOf(q) < 0;
+  });
+});
+</script>
