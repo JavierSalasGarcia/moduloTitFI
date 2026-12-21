@@ -36,7 +36,7 @@ $colorEstado = ['aceptada' => '#e5f3e8', 'enviada' => '#e6eefb', 'observaciones'
       <span class="pf-chip"><?= e($c['situacion']) ?></span>
       <?php if (in_array($c['estado'] ?? '', ['aprobada', 'cumplida', 'constancia'], true) && $c['mi_estado'] === 'aceptado'): ?>
         <div style="margin-top:6px"><small class="texto-suave">Entregas:</small>
-          <?php foreach ($c['entregas'] as $p): ?>
+          <?php $vistos = []; foreach ($c['entregas'] as $p): if (isset($vistos[(int) $p['trimestre']])) { continue; } $vistos[(int) $p['trimestre']] = true; ?>
             <span class="pf-chip" style="background:<?= $colorEstado[$p['estado']] ?? '#f4f4f4' ?>">T<?= (int) $p['trimestre'] ?> · <?= e(Metas::ESTADOS[$p['estado']] ?? '') ?></span>
           <?php endforeach; ?>
           <a href="<?= e(url($c['enlace'])) ?>">Panel de seguimiento →</a></div>
