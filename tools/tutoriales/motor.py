@@ -755,7 +755,7 @@ def dibujar_panel(ruta, gente, activo):
     from PIL import Image, ImageDraw
     W, H = _tam()
     vertical = H > W
-    img = Image.new('RGB', (W, H), VERDE if vertical else '#111827')
+    img = Image.new('RGB', (W, H), '#000000' if vertical else '#111827')   # negro: el verde cansaba la vista
     d = ImageDraw.Draw(img)
     z = ZONA_SEGURA
     if vertical:
