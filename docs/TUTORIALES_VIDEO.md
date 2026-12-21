@@ -68,7 +68,7 @@ y la limpieza de pausas son los mismos. `TUTORIALES_MOTOR_VOZ=chatterbox` vuelve
 `TUTORIALES_QWEN_PY`, `TUTORIALES_QWEN_MODELO`, `TUTORIALES_QWEN_REFERENCIA`, `TUTORIALES_QWEN_TEXTO`.
 
 **Dos versiones de cada video (2026-12-20):** `generar.py` graba cada guion en horizontal (`nombre.mp4`, 1920 × 1080,
-vista de computadora 1280 × 720) y en vertical (`nombre_vertical.mp4`, 1080 × 1920, vista de celular 414 × 736 con
+vista de computadora 1280 × 720) y en vertical (`nombre_vertical.mp4`, 1080 × 1920, vista de celular 520 × 575 con
 agente de iPhone y pantalla táctil). La voz se genera una vez; solo la grabación se repite (unos 9 min por video con la
 voz ya guardada, contra 4.5 min de una sola versión). `--horizontal` o `--vertical` generan solo una. En vertical el
 rótulo de quien actúa va bajo la barra superior y el cursor es un círculo de toque. Ambas llevan los subtítulos quemados
@@ -164,7 +164,7 @@ Aprobado por el Subdirector Académico; lo arma `tools/tutoriales/motor.py`, sin
 - **Vertical (Reels de Instagram y Facebook, 1080 × 1920):** todo lo importante va en la zona segura (`ZONA_SEGURA`:
   250 px libres arriba, 320 abajo, 60 a la izquierda y 140 a la derecha, donde la plataforma pone encabezado, texto de la
   publicación e íconos). De arriba abajo: renglón de avatares (nombre de pila en 40 px y papel en 28 px), captura del
-  celular (414 × 458 px de pantalla, para que quepa) y subtítulos justo debajo, sin tapar la captura. Siempre lleva panel.
+  celular (520 × 575 px de pantalla: decisión del Subdirector Académico del 2026-12-21, letras un 20 % más pequeñas para que quepa más de la página sin salir de la zona segura) y subtítulos justo debajo, sin tapar la captura. Siempre lleva panel.
 - **Horizontal (YouTube, 1920 × 1080):** columna de avatares a la derecha solo si hay dos o más participantes; con uno, la
   captura va a pantalla completa como antes.
 
@@ -422,3 +422,13 @@ para que la lista de reproducción cuente un solo caso. Los avisos entre actores
 - **Personal** (asesoría, coordinación, Titulación, Subdirección, Dirección): por función, porque sirve a todas las modalidades.
   Los videos dan por hecho que ya iniciaste sesión.
 - Otra voz (Azure, ElevenLabs) es otra clase con `frase(texto) -> (wav, duración)` en `motor.py`, elegida en `nueva_voz()`.
+
+## Pantalla al ritmo de la voz
+
+Cada acción de un paso espera a que la narración nombre su botón u opción (el texto de `has-text(…)`, de `texto`, de la
+opción elegida o la última opción de `menu`). Los tiempos por palabra salen de Whisper (`palabras_voz.py`, una vez por
+toma, en `<clave>.palabras.json`); las acciones sin nombre se reparten entre las ancladas. Si la pantalla no alcanza una
+mención (carga de página, cambio de sesión, escritura larga), el motor inserta silencio en la voz entre dos palabras,
+justo antes de la mención, y vuelve a grabar (hasta `TUTORIALES_INTENTOS_SYNC`, 3). Las pausas aprendidas quedan en
+`_trabajo/sincronia_pausas.json`. Cada video deja `<nombre>_sincronia.json` con el desfase de cada acción anclada y el
+motor avisa si alguno pasa de `TUTORIALES_TOLERANCIA_SYNC` (0.3 s). No hace falta revisar el video cuadro por cuadro.

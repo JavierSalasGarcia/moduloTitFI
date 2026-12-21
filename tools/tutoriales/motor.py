@@ -35,13 +35,15 @@ ANCHO, ALTO, ESCALA = 1280, 720, 1.5          # 1920 × 1080 en el video
 VIDEO = (1920, 1080)
 MOVIL = False
 # Cada guion sale en dos versiones (decisión del Subdirector Académico, 2026-12-20): horizontal, con la vista de computadora,
-# y vertical, con la vista de celular (414 × 736, como un iPhone de 5.5"), para que el sitio muestre la que corresponde al
+# y vertical, con la vista de celular, para que el sitio muestre la que corresponde al
 # dispositivo. La voz se genera una vez; solo la grabación de pantalla se repite.
 FORMATOS = {
     'horizontal': {'ancho': 1280, 'alto': 720, 'escala': 1.5, 'movil': False, 'sufijo': '', 'video': (1920, 1080)},
     # Vertical para Reels de Instagram y Facebook: la pantalla del teléfono (414 de ancho) se captura más baja para que
     # quepa, con los avatares y los subtítulos, dentro de la zona segura (ZONA_SEGURA) del video de 1080 × 1920.
-    'vertical': {'ancho': 414, 'alto': 458, 'escala': 880 / 414, 'movil': True, 'sufijo': '_vertical', 'video': (1080, 1920)},
+    # Ancho de 520 (decisión del Subdirector Académico, 2026-12-21): letras un 20 % más pequeñas para que quepa más de la
+    # página; el recuadro que ocupa en el video y la zona segura no cambian.
+    'vertical': {'ancho': 520, 'alto': 575, 'escala': 880 / 520, 'movil': True, 'sufijo': '_vertical', 'video': (1080, 1920)},
 }
 UA_MOVIL = ('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) '
             'Version/17.0 Mobile/15E148 Safari/604.1')
