@@ -335,6 +335,8 @@ class Grabador:
         self.pg.set_default_timeout(20000)
         self.pg.on('dialog', lambda d: d.accept())
         self.cuadros = []          # (tiempo, archivo)
+        self.actores = []          # (tiempo, nombre): quién actúa desde ese momento (panel de participantes)
+        self.panel = False         # con dos o más participantes, el rótulo va en el panel y no sobre la página
         self.grabando = False
         self.cdp = None
         self.x, self.y = ANCHO / 2, ALTO / 2
@@ -620,7 +622,103 @@ def subtitulos_en_imagen(ruta, frases):
             f.write('Dialogue: 0,%s,%s,Default,,0,0,0,,%s\n' % (_ass_tiempo(t0), _ass_tiempo(t1), texto.replace('\n', ' ')))
 
 
-def montar(nombre, cuadros, frases, duracion, portada, cierre, t_portada, t_cierre):
+# ------------------------------------------------------------------------------------------------- panel de participantes
+
+COLORES_AVATAR = ['#2563EB', '#DB2777', '#059669', '#D97706', '#7C3AED', '#0891B2']
+PANEL = 250        # franja (px del video) reservada a los avatares: columna derecha (horizontal) o renglón superior (vertical)
+
+
+def participantes(guion):
+    """[(nombre, papel)] en orden de aparición, de todas las acciones «actor» del guion (y de sus tramos)."""
+    vistos = {}
+    def recorrer(x):
+        if isinstance(x, dict):
+            if 'actor' in x and isinstance(x['actor'], list) and len(x['actor']) >= 2:
+                vistos.setdefault(str(x['actor'][0]), str(x['actor'][1]))
+            for v in x.values():
+                recorrer(v)
+        elif isinstance(x, list):
+            for v in x:
+                recorrer(v)
+    recorrer(guion)
+    return list(vistos.items())
+
+
+def zona_pantalla():
+    """(x, y, ancho, alto) de la captura reducida dentro del cuadro, dejando la franja de los avatares."""
+    W, H = _tam()
+    if H > W:
+        alto = H - PANEL
+        ancho = round(W * alto / H / 2) * 2
+        return (W - ancho) // 2, PANEL, ancho, alto
+    ancho = W - PANEL
+    alto = round(H * ancho / W / 2) * 2
+    return 0, (H - alto) // 2, ancho, alto
+
+
+def dibujar_panel(ruta, gente, activo):
+    """Fondo del cuadro con los avatares: quien actúa en color y resaltado; los demás en gris."""
+    from PIL import Image, ImageDraw
+    W, H = _tam()
+    img = Image.new('RGB', (W, H), '#111827')
+    d = ImageDraw.Draw(img)
+    vertical = H > W
+    n = max(1, len(gente))
+    for i, (nombre, papel) in enumerate(gente):
+        es = nombre == activo
+        if vertical:
+            celda = W / n
+            cx, cy = celda * i + celda / 2, 78
+            ancho_txt = celda - 12
+        else:
+            celda = min(210, H / n)
+            cx, cy = W - PANEL / 2, (H - celda * n) / 2 + celda * i + 62
+            ancho_txt = PANEL - 16
+        r = 58 if es else 46
+        color = COLORES_AVATAR[i % len(COLORES_AVATAR)] if es else '#374151'
+        if es:
+            d.ellipse((cx - r - 9, cy - r - 9, cx + r + 9, cy + r + 9), fill='#E0A800')
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=color)
+        iniciales = ''.join(p[0] for p in nombre.split()[:2]).upper()
+        f = _fuente('Bold', 44 if es else 34)
+        d.text((cx, cy), iniciales, font=f, fill='#FFFFFF' if es else '#9CA3AF', anchor='mm')
+        y = cy + r + (16 if es else 12)
+        for texto, peso, tam, col in ((nombre, 'Bold', 26 if es else 22, '#FFFFFF' if es else '#6B7280'),
+                                      (papel, 'Regular', 21 if es else 18, '#E5D9A0' if es else '#4B5563')):
+            fu = _fuente(peso, tam)
+            while d.textlength(texto, font=fu) > ancho_txt and tam > 12:
+                tam -= 1
+                fu = _fuente(peso, tam)
+            d.text((cx, y), texto, font=fu, fill=col, anchor='ma')
+            y += tam + 6
+    img.save(ruta)
+
+
+def lista_panel(nombre, gente, linea, duracion):
+    """Archivo concat de ffmpeg con un fondo de avatares por cada cambio de quién actúa."""
+    tramos, actual = [], ''
+    for t, quien in sorted(linea):
+        if tramos and abs(tramos[-1][0] - t) < 1e-3:
+            tramos[-1] = (t, quien)
+        elif quien != actual or not tramos:
+            tramos.append((max(0.0, t), quien))
+        actual = quien
+    if not tramos or tramos[0][0] > 0:
+        tramos.insert(0, (0.0, ''))
+    lista = os.path.join(TRABAJO, os.path.basename(nombre) + '_panel.txt')
+    hechos = {}
+    with open(lista, 'w', encoding='utf-8') as f:
+        for i, (t, quien) in enumerate(tramos):
+            if quien not in hechos:
+                hechos[quien] = os.path.join(TRABAJO, '%s_panel%d.png' % (os.path.basename(nombre), len(hechos)))
+                dibujar_panel(hechos[quien], gente, quien)
+            fin = tramos[i + 1][0] if i + 1 < len(tramos) else duracion
+            f.write("file '%s'\nduration %.3f\n" % (hechos[quien].replace('\\', '/'), max(0.001, fin - t)))
+        f.write("file '%s'\n" % hechos[tramos[-1][1]].replace('\\', '/'))
+    return lista
+
+
+def montar(nombre, cuadros, frases, duracion, portada, cierre, t_portada, t_cierre, panel=None):
     """Une portada + pantalla + cierre (video) con la voz colocada en su tiempo y los subtítulos en la imagen; escribe
     el .srt."""
     lista = os.path.join(TRABAJO, os.path.basename(nombre) + '_cuadros.txt')
@@ -661,8 +759,17 @@ def montar(nombre, cuadros, frases, duracion, portada, cierre, t_portada, t_cier
     filtro = ('[0:v]%s,trim=duration=%.3f[a];[1:v]%s,trim=duration=%.3f,setpts=PTS-STARTPTS[b];[2:v]%s,trim=duration=%.3f[c];'
               '[a][b][c]concat=n=3:v=1:a=0[v0];[v0]ass=%s:fontsdir=%s[v]') % (norma, t_portada, norma, duracion, norma, t_cierre,
                                                                          ass, fuentes)
+    extra = []
+    if panel:
+        # Captura reducida sobre el fondo de avatares: el panel no tapa ningún menú de la pantalla.
+        x, y, an, al = zona_pantalla()
+        filtro = filtro.replace('[1:v]%s,trim=duration=%.3f,setpts=PTS-STARTPTS[b]' % (norma, duracion),
+                                '[1:v]%s,trim=duration=%.3f,setpts=PTS-STARTPTS,scale=%d:%d:flags=lanczos[b0];'
+                                '[4:v]%s,trim=duration=%.3f,setpts=PTS-STARTPTS[p];[p][b0]overlay=%d:%d[b]'
+                                % (norma, duracion, an, al, norma, duracion, x, y))
+        extra = ['-f', 'concat', '-safe', '0', '-i', lista_panel(nombre, panel[0], panel[1], duracion)]
     cmd = [FFMPEG, '-y', '-loglevel', 'error', '-loop', '1', '-t', '%.3f' % t_portada, '-i', portada,
-           '-f', 'concat', '-safe', '0', '-i', lista, '-loop', '1', '-t', '%.3f' % t_cierre, '-i', cierre, '-i', voz,
+           '-f', 'concat', '-safe', '0', '-i', lista, '-loop', '1', '-t', '%.3f' % t_cierre, '-i', cierre, '-i', voz, *extra,
            '-filter_complex', filtro, '-map', '[v]', '-map', '3:a',
            '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000',
            '-movflags', '+faststart', '-shortest', salida]
@@ -701,7 +808,8 @@ ACCIONES = {
 def actor(g, v):
     """Rótulo fijo arriba, en la barra superior, con el nombre ficticio y el papel de quien actúa: [«Juan Ejemplo», «Coordinador»].
     Se conserva al cambiar de página; con un valor vacío se quita. En flujos de varias personas va justo después de `sesion`."""
-    dato = json.dumps([str(v[0]), str(v[1])], ensure_ascii=False) if v else ''
+    g.actores.append((g.ahora() if g.grabando else 0.0, str(v[0]) if v else ''))
+    dato = json.dumps([str(v[0]), str(v[1])], ensure_ascii=False) if v and not g.panel else ''
     g.pg.evaluate('d => { d ? sessionStorage.setItem("tutActor", d) : sessionStorage.removeItem("tutActor"); window.__tutActor && window.__tutActor(); }', dato)
     g.pausa(0.2)
 
@@ -978,6 +1086,9 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
     t_cierre = 2.5                  # tarjeta final sin voz: el video termina con el último paso
     frases = [(0.6, a_intro[0], intro)]
     cuadros, capitulos, desfase = [], [], 0.0
+    gente = participantes(guion)
+    con_panel = len(gente) >= 2
+    linea = []                      # (segundo del tramo de pantalla, quién actúa)
     with sync_playwright() as pw:
         for n, parte in enumerate(partes, 1):
             contexto = parte['datos']
@@ -989,6 +1100,7 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
                 cuadros.append((desfase, img))
                 desfase += parte['a_titulo'][1] + 1.3
             g = Grabador(pw, os.path.join(TRABAJO, '%s_%s_cuadros%d' % (guion['id'], formato, n)))
+            g.panel = con_panel
             try:
                 ejecutar(g, parte.get('antes', []), contexto)     # sin grabar: datos, sesión y página inicial
                 g.iniciar()
@@ -1011,12 +1123,14 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
                     capitulo(img, n, parte['titulo_tramo'], guion.get('modulo_titulo', guion['serie']),
                              Image.open(g.cuadros[0][1]).size if g.cuadros else None)
                 cuadros += [(desfase + t - g.t0, r) for t, r in g.cuadros]
+                linea += [(desfase + max(0.0, t), quien) for t, quien in g.actores]
                 desfase += duracion
             except Exception as e:
                 raise RuntimeError(('tramo %s: ' % parte['id_tramo'] if compuesto else '') + str(e)) from None
             finally:
                 g.cerrar()
-    salida = montar(nombre, cuadros, frases, desfase, portada, cierre, t_portada, t_cierre)
+    salida = montar(nombre, cuadros, frases, desfase, portada, cierre, t_portada, t_cierre,
+                    (gente, linea) if con_panel else None)
     if formato == 'horizontal':
         escribir_descripcion(guion, nombre, t_portada, capitulos)
     return salida
