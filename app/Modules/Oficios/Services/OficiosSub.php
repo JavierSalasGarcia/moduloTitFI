@@ -171,14 +171,16 @@ final class OficiosSub
         $pdo = Database::pdo();
         $pdo->beginTransaction();
         try {
+            // Los oficios por lote pueden llevar una fecha fija posterior (Lote): el número sale del contador de ese año.
+            $fecha = Lote::fecha($o) ?? date('Y-m-d');
             if ($o['numero'] === null) {
-                $anio = (int) date('Y');
+                $anio = (int) substr($fecha, 0, 4);
                 [$n, $texto] = NumeroOficio::reservar((string) $o['serie'], $anio);
                 Database::ejecutar('UPDATE ofs_oficios SET anio = ?, numero = ?, numero_texto = ? WHERE id = ?', [$anio, $n, $texto, $id]);
             }
             Database::ejecutar(
-                "UPDATE ofs_oficios SET estado = 'en_firma', enviado_en = NOW(), fecha = CURDATE(), codigo = COALESCE(codigo, ?), observacion = NULL WHERE id = ?",
-                [Verificacion::nuevoCodigo(), $id]
+                "UPDATE ofs_oficios SET estado = 'en_firma', enviado_en = NOW(), fecha = ?, codigo = COALESCE(codigo, ?), observacion = NULL WHERE id = ?",
+                [$fecha, Verificacion::nuevoCodigo(), $id]
             );
             self::anotar($id, 'enviado');
             $pdo->commit();
@@ -247,13 +249,15 @@ final class OficiosSub
     {
         $codigo = (string) ($o['codigo'] ?: 'SINCODIGO');
         $firmante = self::firmante((string) $o['serie']);
+        $lote = Lote::datos($o);
+        $fecha = (string) ($o['fecha'] ?: (Lote::fecha($o) ?? date('Y-m-d')));
         if (!$borrador) {
             $firmante['nombre'] = \App\Core\FirmaAusencia::nombre($firmante['nombre'], (int) (Areas::de((string) $o['serie'])['firmante']['id'] ?? 0));
         }
         $base = OficioPdf::generar([
-            'numero_texto' => $o['numero_texto'], 'numero_borrador' => str_replace(['{n}', '{AAAA}'], ['___', substr((string) ($o['fecha'] ?: date('Y-m-d')), 0, 4)], Areas::de((string) $o['serie'])['formato'] ?? 'ACAD/FI/{n}/{AAAA}'), 'fecha' => (string) ($o['fecha'] ?: date('Y-m-d')), 'asunto' => $o['asunto'], 'destinatarios' => $o['dest'],
+            'numero_texto' => $o['numero_texto'], 'numero_borrador' => str_replace(['{n}', '{AAAA}'], ['___', substr($fecha, 0, 4)], Areas::de((string) $o['serie'])['formato'] ?? 'ACAD/FI/{n}/{AAAA}'), 'fecha' => $fecha, 'asunto' => $o['asunto'], 'destinatarios' => $o['dest'],
             'cuerpo_html' => $o['cuerpo_html'], 'ccp' => (string) ($o['ccp'] ?? ''), 'codigo' => $codigo, 'url' => self::urlVerificacion($codigo), 'borrador' => $borrador,
-            'firmante' => $firmante, 'sello' => $sello,
+            'firmante' => $firmante, 'sello' => $sello, 'compacto' => !empty($lote['compacto']), 'tabla_pesos' => (array) ($lote['tabla_pesos'] ?? []),
         ], $marcas);
         // El justificante lleva sus anexos (PDF o imagen) al final del mismo PDF.
         return ($o['plantilla'] ?? 'libre') === Plantillas::JUSTIFICANTE ? Plantillas::unirAnexos($base, (int) $o['id']) : $base;
@@ -269,11 +273,12 @@ final class OficiosSub
         $base = self::pdf($o, false, null, $marcas);
         $yn = (float) $marcas['y_nombre'];
         $ancho = (float) $marcas['ancho'];
+        $alto = !empty($marcas['compacto']) ? 21.0 : 26.0;     // en el formato de una página el garabato no debe tapar la leyenda del año
         return FirmaAutografa::estampar($base, [
             'semilla' => (string) ($o['numero_texto'] ?: ('oficio-' . $o['id'])) . '|' . (string) $o['codigo'],
             'pagina_firma' => (int) $marcas['pagina'],
             'firma' => $trazoPng,
-            'firma_caja' => ['x' => $ancho / 2 - 33, 'y' => $yn - 24, 'w' => 66.0, 'h' => 26.0],
+            'firma_caja' => ['x' => $ancho / 2 - 33, 'y' => $yn + 2 - $alto, 'w' => 66.0, 'h' => $alto],
             // El sello de la Subdirección solo se estampa en sus oficios; las demás áreas aún no tienen sello propio.
             'sello' => $o['serie'] === Areas::SUBDIRECCION ? Sello::cargar() : null,
             // El sello se estampa a medias sobre el garabato y a medias sobre la leyenda del año, como un sello de goma real.

@@ -468,7 +468,7 @@ final class Destinatarios
         return ['(' . $sql . ')', $p];
     }
 
-    /** Oficios firmados dirigidos a la persona con sesión (más recientes primero). */
+    /** Oficios firmados dirigidos a la persona con sesión (más recientes primero). Uno con fecha posterior (Lote) aparece hasta ese día. */
     public static function recibidos(): array
     {
         if (!Auth::id()) {
@@ -477,7 +477,7 @@ final class Destinatarios
         [$c, $p] = self::condicionRecibidos();
         return Database::todas(
             "SELECT DISTINCT o.id, o.fecha, o.numero, o.numero_texto, o.asunto FROM ofs_oficios o JOIN ofs_oficio_destinos d ON d.oficio_id = o.id
-              WHERE o.estado = 'firmado' AND o.pdf_firmado IS NOT NULL AND {$c} ORDER BY o.fecha DESC, o.numero DESC",
+              WHERE o.estado = 'firmado' AND o.pdf_firmado IS NOT NULL AND (o.fecha IS NULL OR o.fecha <= CURDATE()) AND {$c} ORDER BY o.fecha DESC, o.numero DESC",
             $p
         );
     }
@@ -489,7 +489,7 @@ final class Destinatarios
         }
         [$c, $p] = self::condicionRecibidos();
         return (bool) Database::valor(
-            "SELECT o.id FROM ofs_oficios o JOIN ofs_oficio_destinos d ON d.oficio_id = o.id WHERE o.id = ? AND o.estado = 'firmado' AND {$c} LIMIT 1",
+            "SELECT o.id FROM ofs_oficios o JOIN ofs_oficio_destinos d ON d.oficio_id = o.id WHERE o.id = ? AND o.estado = 'firmado' AND (o.fecha IS NULL OR o.fecha <= CURDATE()) AND {$c} LIMIT 1",
             [$oficioId, ...$p]
         );
     }

@@ -3,7 +3,7 @@
 use App\Core\Auth;
 use App\Modules\Oficios\Services\OficiosSub;
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
-$acciones = ['creado' => 'Creado', 'editado' => 'Editado', 'enviado' => 'Enviado a firma', 'anexo' => 'Anexo agregado', 'devuelto' => 'Devuelto por el titular', 'firmado' => 'Firmado', 'cancelado' => 'Cancelado'];
+$acciones = ['creado' => 'Creado', 'editado' => 'Editado', 'enviado' => 'Enviado a firma', 'anexo' => 'Anexo agregado', 'devuelto' => 'Devuelto por el titular', 'firmado' => 'Firmado', 'entrega_externa' => 'Sin envío automático', 'cancelado' => 'Cancelado'];
 $edita = in_array($o['estado'], ['borrador', 'en_firma'], true);
 ?>
 <p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion')) ?>">← Oficios</a></p>
@@ -24,7 +24,8 @@ $edita = in_array($o['estado'], ['borrador', 'en_firma'], true);
     <dt><strong>Envío</strong></dt><dd style="margin:0">
       <?php if ($correoDest !== ""): ?>
         <?= e($correoDest) ?>
-        <?php if ($envio && $envio['accion'] === 'correo'): ?> · <span style="color:#166534">enviado por correo el <?= e(date('d/m/Y H:i', strtotime((string) $envio['creado_en']))) ?> y en su bandeja de Oficios</span>
+        <?php if (\App\Modules\Oficios\Services\Lote::entregaExterna($o)): ?> · <strong>no se envía al firmarse</strong>: ni correo ni aviso; el envío se hace por fuera de la plataforma. Aparece en su bandeja de Oficios a partir de la fecha del oficio.
+        <?php elseif ($envio && $envio['accion'] === 'correo'): ?> · <span style="color:#166534">enviado por correo el <?= e(date('d/m/Y H:i', strtotime((string) $envio['creado_en']))) ?> y en su bandeja de Oficios</span>
         <?php elseif ($envio && $envio['accion'] === 'correo_fallo'): ?><br><span style="color:#b91c1c"><strong>No se pudo enviar el correo:</strong> hazle llegar el oficio por otro medio.</span>
         <?php elseif ($o['estado'] !== 'firmado'): ?> · se enviará por correo y a su bandeja de Oficios al firmarse<?php endif; ?>
       <?php else: ?>

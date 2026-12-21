@@ -33,10 +33,15 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
     private string $url = '';
     private string $pie = '';
     private bool $borrador = false;
+    private bool $compacto = false;         // una sola página: letra de 10 pt, tablas de 8 pt y menos aire (oficios por lote)
+    private float $cuerpoPt = self::CUERPO_PT;
+    private float $tablaPt = 10.0;
+    /** @var float[] proporción de las columnas de la tabla; vacío = según el texto */
+    private array $pesosTabla = [];
 
     /**
      * @param array{numero_texto:?string,fecha:string,asunto:string,destinatarios:array,cuerpo_html:string,codigo:string,url:string,borrador:bool,
-     *              firmante:array{nombre:string,cargo:string[]},sello:?string[]} $o
+     *              firmante:array{nombre:string,cargo:string[]},sello:?string[],compacto?:bool,tabla_pesos?:float[]} $o
      */
     public static function generar(array $o, ?array &$marcas = null): string
     {
@@ -46,7 +51,14 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
         $pdf->url = (string) $o['url'];
         $pdf->borrador = (bool) $o['borrador'];
         $pdf->pie = 'Oficio ' . ($o['numero_texto'] ?: 'sin número');
-        $pdf->SetMargins(25, 36, 25);
+        $c = $pdf->compacto = !empty($o['compacto']);
+        if ($c) {
+            $pdf->cuerpoPt = 10.0;
+            $pdf->tablaPt = 8.0;
+            $pdf->pesosTabla = array_map('floatval', array_values((array) ($o['tabla_pesos'] ?? [])));
+        }
+        $margen = $c ? 20.0 : 25.0;
+        $pdf->SetMargins($margen, 36, $margen);
         $pdf->SetAutoPageBreak(true, 26);
         $pdf->AddPage();
         $pdf->SetTextColor(25, 25, 25);
@@ -54,11 +66,11 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
         $pdf->SetAuthor((string) $o['firmante']['nombre'], true);
         $pdf->SetCreator('Traza FI · Facultad de Ingeniería', true);
 
-        $pdf->SetY(40);
+        $pdf->SetY($c ? 34 : 40);
         $pdf->linea('Toluca, Estado de México, a ' . self::fechaLarga((string) $o['fecha']), '', 11, 'R');
         $pdf->linea('Oficio No. ' . ($o['numero_texto'] ?: ($o['numero_borrador'] ?? 'ACAD/FI/___/' . substr((string) $o['fecha'], 0, 4))), 'B', 11, 'R');
         $pdf->parrafo([['Asunto: ', 'B'], [(string) $o['asunto'], 'B']], 11, 'L', self::DESPUES_PT, 85.0);
-        $pdf->Ln(4);
+        $pdf->Ln($c ? 2 : 4);
 
         foreach ($o['destinatarios'] as $d) {
             $pdf->linea(mb_strtoupper((string) $d['nombre']), 'B');
@@ -73,13 +85,13 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
             $pdf->Ln(2);
         }
         $pdf->linea(count($o['destinatarios']) > 1 ? 'P R E S E N T E S' : 'P R E S E N T E', 'B');
-        $pdf->Ln(3);
+        $pdf->Ln($c ? 1.5 : 3);
 
         $pdf->cuerpo((string) $o['cuerpo_html']);
 
         // Cierre: no se parte entre páginas.
-        $pdf->Ln(5);
-        if ($pdf->GetY() > 175) {
+        $pdf->Ln($c ? 3 : 5);
+        if ($pdf->GetY() > ($c ? 204 : 175)) {
             $pdf->AddPage();
             $pdf->SetY(40);
         }
@@ -95,10 +107,10 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
                 $pdf->linea($l, $estilo, $puntos, 'C');
             }
         }
-        $pdf->Ln(8);
+        $pdf->Ln($c ? 2 : 8);
         $y = $pdf->GetY();
         // Dónde quedó el bloque de firma (mm): lo usa la firma autógrafa para estampar el garabato y el sello.
-        $marcas = ['pagina' => $pdf->PageNo(), 'y_nombre' => $y + 17, 'ancho' => $pdf->w, 'margen' => 25.0];
+        $marcas = ['pagina' => $pdf->PageNo(), 'y_nombre' => $y + 17, 'ancho' => $pdf->w, 'margen' => $margen, 'compacto' => $c];
         if (!empty($o['sello'])) {
             $pdf->SetFont('DMSans', '', 7);
             $pdf->SetTextColor(70, 70, 70);
@@ -168,8 +180,9 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
     }
 
     /** Una línea (sin ajuste) con 0.8 pt después. */
-    public function linea(string $texto, string $est = '', float $pt = 11, string $alinea = 'L'): void
+    public function linea(string $texto, string $est = '', ?float $pt = null, string $alinea = 'L'): void
     {
+        $pt ??= $this->cuerpoPt;
         $this->SetFont('DMSans', $est, $pt);
         $lh = $this->alto($pt);
         if ($this->GetY() + $lh > $this->PageBreakTrigger) {
@@ -285,8 +298,9 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
     }
 
     /** Tabla pegada: la primera fila va en negritas y con fondo suave. @param array<int,array<int,string>> $filas */
-    public function tabla(array $filas, float $pt = 10.0): void
+    public function tabla(array $filas, ?float $pt = null): void
     {
+        $pt ??= $this->tablaPt;
         $filas = array_values(array_filter($filas, static fn($f) => $f !== []));
         if (!$filas) {
             return;
@@ -300,9 +314,13 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
                 $pesos[$c] = max($pesos[$c], min(3.0, mb_strlen((string) $t) / 12));
             }
         }
+        if (count($this->pesosTabla) === $cols && min($this->pesosTabla) > 0) {
+            $pesos = $this->pesosTabla;
+        }
         $suma = array_sum($pesos);
         $anchos = array_map(static fn($p) => $ancho * $p / $suma, $pesos);
         $pad = 1.6;
+        $padV = $pad * ($this->compacto ? 0.35 : 0.6);
         $this->SetDrawColor(120, 120, 120);
         $this->SetLineWidth(0.2);
         foreach ($filas as $n => $fila) {
@@ -314,7 +332,7 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
                 $partidas[$c] = $this->partir((string) $t, $anchos[$c] - 2 * $pad, $est, $pt);
                 $maxl = max($maxl, count($partidas[$c]));
             }
-            $alto = $maxl * $lh + 2 * $pad * 0.6;
+            $alto = $maxl * $lh + 2 * $padV;
             if ($this->GetY() + $alto > $this->PageBreakTrigger) {
                 $this->AddPage();
             }
@@ -329,7 +347,7 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
                 }
                 $this->SetFont('DMSans', $est, $pt);
                 foreach ($partidas[$c] as $k => $l) {
-                    $this->SetXY($x + $pad, $y + $pad * 0.6 + $k * $lh);
+                    $this->SetXY($x + $pad, $y + $padV + $k * $lh);
                     $this->Cell($anchos[$c] - 2 * $pad, $lh, $l, 0, 0, 'L');
                 }
                 $x += $anchos[$c];
@@ -387,7 +405,7 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
             if (trim(implode('', array_column($runs, 0))) === '') {
                 continue;
             }
-            $this->parrafo($runs, self::CUERPO_PT, 'J', $i === $ultimo ? self::DESPUES_PT : 0.0);
+            $this->parrafo($runs, $this->cuerpoPt, 'J', $i === $ultimo ? self::DESPUES_PT : 0.0);
         }
     }
 

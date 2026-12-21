@@ -9,6 +9,13 @@ Una sola entrada de menú, **«Emitir oficio»** (`/oficios/subdireccion`, la UR
 - Los oficios en firma aparecen en `/firmas` → «Por firmar» de quien los firma.
 - Lógica en `app/Modules/Oficios/Services/Areas.php` y `OficiosAccess`. Migración 091: `ofs_oficios.plantilla` (`libre`, `justificante`) y `datos` (campos de la plantilla).
 
+## Oficios por lote (un mismo asunto, un oficio por persona)
+- `Services/Lote::crear($lote, $opciones, $personas, $usuarioId)` crea los borradores (plantilla interna `lote`, no se elige en el formulario; opciones en `ofs_oficios.datos`, sin migración). Es todo o nada y se puede repetir: quien ya tiene un oficio no cancelado de ese lote no recibe otro. No aparta números: eso ocurre al enviar a firma.
+- Opciones: `fecha` fija (también decide el año del número y la leyenda), `compacto` (una página: letra de 10 pt y tablas de 8 pt; `tabla_pesos` = proporción de columnas) y `entrega_externa` (**al firmarse no sale correo ni notificación**; `Entrega::enviar` devuelve `externa`).
+- Tratamiento (`Lote::tratamiento`): título si lo hay; si no, «Profr.» o «Profra.» según el sexo registrado; sin ninguno, solo el nombre. **Nunca «Profr(a).»**. En el cuerpo, `{comisionado}` concuerda en género.
+- Un oficio firmado con fecha posterior no aparece en la bandeja de Oficios del destinatario hasta ese día.
+- Revisión, envío a firma y firma en lote (con sello y trama) son los de siempre.
+
 ## Plantillas y justificantes
 - Al emitir se elige la plantilla (`Plantillas`): **Oficio libre** o **Justificante de faltas de alumnos** (periodo, motivo, lista «nombre; cuenta; grupo» y anexos PDF/JPG/PNG, hasta 6). El texto del justificante ya viene redactado; los anexos se pegan al final del mismo PDF (`Plantillas::unirAnexos`), así que la firma los cubre. Se guardan en `ofs_adjuntos`; los campos capturados, en `ofs_oficios.datos`.
 - El módulo `Justificantes` ya no tiene menú ni pantallas: `/justificantes` y `/justificantes/nuevo` redirigen a la plantilla; solo se conserva la descarga de los PDF viejos (`jus_oficios`, sin registros en producción).

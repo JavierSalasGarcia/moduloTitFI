@@ -16,10 +16,14 @@ use Throwable;
  */
 final class Entrega
 {
-    /** @return string 'enviado' | 'sin_correo' | 'fallo' */
+    /** @return string 'enviado' | 'sin_correo' | 'fallo' | 'externa' (oficio por lote que se entrega por fuera: ni correo ni notificación) */
     public static function enviar(array $o): string
     {
         $id = (int) $o['id'];
+        if (Lote::entregaExterna($o)) {
+            OficiosSub::anotar($id, 'entrega_externa', 'Firmado sin enviar correo ni notificación: el envío se hace por fuera de la plataforma.');
+            return 'externa';
+        }
         $d = $o['dest'][0] ?? null;
         $correo = $d ? strtolower(Destinatarios::correoDe($d)) : '';
         $nombre = (string) ($d['nombre'] ?? '');
