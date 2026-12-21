@@ -260,6 +260,8 @@ def preparar(*args):
     script = 'preparar_reuniones.php' if args and args[0] in ('rol', 'reuniones_limpiar') else 'preparar.php'
     if args and str(args[0]).startswith('reins_'):
         script = 'preparar_reinscripcion.php'
+    if args and str(args[0]).startswith('grado_'):
+        script = 'preparar_grado.php'
     if args and str(args[0]).startswith('tit2_'):
         script = 'preparar_titulacion2.php'
     if args and str(args[0]).startswith('pos_'):

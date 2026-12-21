@@ -1,0 +1,118 @@
+# Video 11, capítulo 4: formato de revisión y programación del examen definitivo, invitaciones y acuses, resultado, folio
+# del SICDE y conclusión del expediente. Parte de la propuesta firmada por el director y todo el sínodo
+# (preparar_grado.php «grado_tramite … sinodo_firmado»).
+titulo: ¿Qué sigue cuando tu sínodo ya firmó?
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", femenino, "{clave}", "-", "0"]
+  - preparar: [grado_egresada, "{correo}", "{persona}", MMT]
+  - preparar: [profesor, "{director}", Pedro Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [profesor, "{auxiliar}", Mary Ejemplo, femenino, Mtra., "{clave}"]
+  - preparar: [profesor, "{coordinacion}", Rocío Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [grado_personal, "{auxiliar}"]
+  - preparar: [grado_coordinacion, "{coordinacion}", Dra. Rocío Ejemplo, Mtra. Mary Ejemplo]
+  - preparar: [grado_nab, "{correo}", "{nab}"]
+  - preparar: [grado_tramite, "{correo}", sinodo_firmado, "{director}", "{sinodales}"]
+  - sesion: ["{auxiliar}", "{clave}"]
+  - ir: "posgrado/gestion/{tramite}#req-formato_revision"
+pasos:
+  - decir: >-
+      Mary llena el formato de revisión y captura fecha, hora y lugar; preside quien tiene más antigüedad. Presiona
+      «Registrar programación».
+    hacer:
+      - actor: [Mary Ejemplo, Auxiliar de Estudios Avanzados]
+      - desplazar: "#req-formato_revision form[action$='/revision']"
+      - marcar: "#req-formato_revision input[name='casilla[creditos]']"
+      - marcar: "#req-formato_revision input[name='casilla[certificado]']"
+      - marcar: "#req-formato_revision input[name='casilla[nombre]']"
+      - marcar: "#req-formato_revision input[name='casilla[nacimiento]']"
+      - marcar: "#req-formato_revision input[name='casilla[genero]']"
+      - marcar: "#req-formato_revision input[name='casilla[curp]']"
+      - marcar: "#req-formato_revision input[name='casilla[solicitud]']"
+      - marcar: "#req-formato_revision input[name='casilla[anterior]']"
+      - marcar: "#req-formato_revision input[name='casilla[tiempo]']"
+      - clic: "#req-formato_revision form[action$='/revision'] button[type=submit]"
+      - cargar: ""
+      - preparar: [grado_firmar, "{correo}", revision]
+      - ir: "posgrado/gestion/{tramite}#momento-2"
+      - desplazar: "form[action$='/programacion'] [name=lugar]"
+      - escribir: ["form[action$='/programacion'] [name=lugar]", "el Auditorio 120 de la Facultad de Ingeniería"]
+      - desplazar: "form[action$='/programacion'] [name^=ingreso] >> nth=0"
+      - resaltar: "form[action$='/programacion'] label:has([name^=ingreso]) >> nth=0"
+      - esperar: 1
+      - quitar_resaltes: ""
+      - desplazar: "form[action$='/programacion'] button:has-text('Registrar programación')"
+      - clic: "form[action$='/programacion'] button:has-text('Registrar programación')"
+      - cargar: ""
+  - decir: >-
+      Rocío firma las invitaciones y cada sinodal presiona «Acusar de recibido». Entrega tu trabajo final a cada uno.
+    hacer:
+      - preparar: [grado_emitir, "{correo}", "invitaciones,acuse,notificacion"]
+      - preparar: [grado_firmar, "{correo}", notificacion]
+      - preparar: [grado_firmar, "{correo}", acuse, coordinacion]
+      - sesion: ["{coordinacion}", "{clave}"]
+      - actor: [Rocío Ejemplo, Coordinación de Estudios Avanzados]
+      - ir: ""
+      - menu: [Trámites, Firmas de documentos]
+      - clic: "main a[href$='/posgrado/firmas']:has-text('Firmar')"
+      - cargar: ""
+      - clic: "main tr:has-text('{folio}'):has-text('Oficios de invitación al sínodo') a:has-text('Firmar')"
+      - cargar: ""
+      - desplazar: "#form-firma input[name=leido]"
+      - marcar: "#form-firma input[name=leido]"
+      - desplazar: "#pad-firma"
+      - garabato: "#pad-firma"
+      - clic: "#form-firma > button[type=submit]"
+      - cargar: ""
+      - preparar: [grado_enlace, "{correo}", acuse, "{director}"]
+      - sesion: ["{director}", "{clave}"]
+      - actor: [Pedro Ejemplo, Director y sinodal]
+      - ir: "{enlace}"
+      - desplazar: "#form-firma input[name=leido]"
+      - marcar: "#form-firma input[name=leido]"
+      - desplazar: "#pad-firma"
+      - garabato: "#pad-firma"
+      - clic: "#form-firma > button:has-text('Acusar de recibido')"
+      - cargar: ""
+  - decir: >-
+      Después del examen, Mary registra el resultado: «Aprobado por unanimidad», «Aprobado por mayoría» o «Aplazado».
+    hacer:
+      - preparar: [grado_firmar, "{correo}", acuse]
+      - sesion: ["{auxiliar}", "{clave}"]
+      - actor: [Mary Ejemplo, Auxiliar de Estudios Avanzados]
+      - ir: "posgrado/gestion/{tramite}#momento-4"
+      - desplazar: "form[action$='/resultado'] .pos-radios"
+      - resaltar: "form[action$='/resultado'] .pos-radios"
+      - marcar: "form[action$='/resultado'] input[name=resultado][value=unanimidad]"
+      - esperar: 0.6
+      - quitar_resaltes: ""
+      - desplazar: "form[action$='/resultado'] button:has-text('Registrar resultado')"
+      - clic: "form[action$='/resultado'] button:has-text('Registrar resultado')"
+      - cargar: ""
+  - decir: >-
+      En las 48 horas siguientes registra tu grado en el SICDE, escribe el «Folio de seguimiento del SICDE» y presiona
+      «Guardar folio».
+    hacer:
+      - sesion: ["{correo}", "{clave}"]
+      - actor: [Regina Ejemplo, Egresada]
+      - ir: "posgrado/tramite/{tramite}#cierre"
+      - desplazar: "form[action$='/sicde'] [name=folio_sicde]"
+      - escribir: ["form[action$='/sicde'] [name=folio_sicde]", "SICDE-2026-0412"]
+      - clic: "form[action$='/sicde'] button:has-text('Guardar folio')"
+      - cargar: ""
+  - decir: >-
+      Con las constancias firmadas, Mary concluye el expediente y ves «¡Felicidades! Tu trámite concluyó».
+    hacer:
+      - preparar: [grado_emitir, "{correo}", "constancias_revisores,constancias_direccion,integracion"]
+      - preparar: [grado_firmar, "{correo}", constancias_revisores]
+      - preparar: [grado_firmar, "{correo}", constancias_direccion]
+      - preparar: [grado_firmar, "{correo}", integracion]
+      - sesion: ["{auxiliar}", "{clave}"]
+      - actor: [Mary Ejemplo, Auxiliar de Estudios Avanzados]
+      - ir: "posgrado/gestion/{tramite}#momento-4"
+      - desplazar: "form[action$='/expediente'] button"
+      - clic: "form[action$='/expediente'] button"
+      - cargar: ""
+      - sesion: ["{correo}", "{clave}"]
+      - actor: [Regina Ejemplo, Egresada]
+      - ir: "posgrado/tramite/{tramite}"
+      - resaltar: "section.pos-paso"

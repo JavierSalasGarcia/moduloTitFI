@@ -1,0 +1,38 @@
+modulo_titulo: Titulación de licenciatura
+titulo: Titularte con trabajo escrito
+pregunta: ¿Cómo titularte con trabajo escrito?
+subtitulo: Tesis, tesina, ensayo, memoria, artículo y reportes, del protocolo al examen definitivo.
+descripcion: >-
+  Para pasantes de licenciatura y quienes intervienen: elegir la modalidad y abrir el trámite, el protocolo con el asesor y
+  el comité de revisión (doble ciego), la validación de documentos y el cotejo con el original, el examen previo y el voto
+  aprobatorio, y el examen definitivo con su resultado.
+cursos: [Alumnos, Titulación de licenciatura]
+# Quiénes aparecen (panel de participantes): el motor los toma de las acciones «actor» del guion; los tramos viven en otros
+# archivos, así que se declaran aquí en el orden en que aparecen, con su género para el avatar.
+participantes:
+  - {actor: [Regina Ejemplo, Pasante], genero: [Regina Ejemplo, femenino]}
+  - {actor: [Juan Ejemplo, Asesor], genero: [Juan Ejemplo, masculino]}
+  - {actor: [Revisor 1, Comité de revisión], genero: [Revisor 1, masculino]}
+  - {actor: [Laura Ejemplo, Titulación], genero: [Laura Ejemplo, femenino]}
+  - {actor: [Víctor Ejemplo, Sinodal], genero: [Víctor Ejemplo, masculino]}
+datos:
+  dominio: uaemex.mx
+  usuario: regina.t.ejemplo
+  correo: "{usuario}@uaemex.mx"
+  clave: Tutorial-2026!
+  persona: Regina Ejemplo Montiel
+  genero: femenino
+  cuenta: "2012345"
+  plan: ICO-F2
+  modalidad: tesis
+  modalidad_nombre: Tesis
+  titulo_trabajo: Sistema de visión por computadora para clasificar residuos reciclables
+  asesor: juan.t.ejemplo@uaemex.mx
+  revisor: sergio.ejemplo@uaemex.mx
+  personal: laura.ejemplo@uaemex.mx
+tramos:
+  - titulacion_escrito/01_modalidad_y_tramite
+  - titulacion_escrito/02_protocolo_y_comite
+  - titulacion_escrito/03_documentos_y_cotejo
+  - titulacion_escrito/04_previo_y_voto
+  - titulacion_escrito/05_definitivo_y_resultado

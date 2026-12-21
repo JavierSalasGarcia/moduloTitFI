@@ -1,0 +1,71 @@
+# Video 10, capítulo 1 (titulación sin trabajo escrito): las tres opciones, sus requisitos, la convocatoria del EGEL e
+# iniciar el trámite con «Tus datos». Datos: correo, clave, persona, genero, cuenta, plan.
+titulo: Eliges tu opción
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [sin_tramite, "{correo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú, entra a «Mi trámite de licenciatura» y despliega «Sin trabajo escrito»: «Aprovechamiento académico»,
+      «Examen General de Egreso (EGEL)» y «Créditos en estudios avanzados».
+    hacer:
+      - actor: [Regina Ejemplo, Pasante]
+      - menu: [Titulación de licenciatura, Mi trámite de licenciatura]
+      - clic: "summary:has-text('Sin trabajo escrito')"
+      - esperar: 0.8
+      - resaltar: "details:has(summary:has-text('Sin trabajo escrito'))"
+  - decir: >-
+      Aprovechamiento pide promedio de 8.5 o más, sin materias reprobadas, dentro del primer año después de concluir. El
+      EGEL es para Civil, Mecánica, Computación y Electrónica. Créditos se pide antes de inscribirte a los estudios
+      avanzados.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "a[href$='modalidad/aprovechamiento']"
+      - cargar: ""
+      - desplazar: "summary:has-text('Ver todos los requisitos')"
+      - clic: "summary:has-text('Ver todos los requisitos')"
+      - resaltar: "details:has(summary:has-text('Ver todos los requisitos')) ul.tit-lista-simple"
+      - esperar: 1.5
+      - ir: "titulacion/licenciatura/modalidad/egel"
+      - desplazar: "summary:has-text('Ver todos los requisitos')"
+      - clic: "summary:has-text('Ver todos los requisitos')"
+      - resaltar: "details:has(summary:has-text('Ver todos los requisitos')) ul.tit-lista-simple li >> nth=0"
+      - esperar: 1.5
+      - ir: "titulacion/licenciatura/modalidad/creditos"
+      - desplazar: "summary:has-text('Ver todos los requisitos')"
+      - clic: "summary:has-text('Ver todos los requisitos')"
+      - resaltar: "details:has(summary:has-text('Ver todos los requisitos')) ul.tit-lista-simple li >> nth=0"
+  - decir: >-
+      Si eliges el EGEL, marca la «Convocatoria»: «Pagando menos» o nacional. Solo cuenta si lo presentas en sede UAEM.
+    hacer:
+      - quitar_resaltes: ""
+      - ir: "titulacion/licenciatura/modalidad/egel"
+      - desplazar: "legend:has-text('Convocatoria')"
+      - marcar: "input[name=variante][value=pagando_menos]"
+      - resaltar: "fieldset:has(legend:has-text('Convocatoria'))"
+  - decir: >-
+      Marca el aviso de privacidad, presiona «Iniciar mi trámite», confirma, llena «Tus datos» y presiona «Guardar datos».
+    hacer:
+      - quitar_resaltes: ""
+      - marcar: "input[name=acepto]"
+      - clic: "button:has-text('Iniciar mi trámite')"
+      - cargar: ""
+      - clic: "button:has-text('Sí, iniciar mi trámite')"
+      - cargar: ""
+      - clic: "a.tit-boton:has-text('Completar mis datos')"
+      - esperar: 0.6
+      - escribir: ["input[name='c[nombre]']", "{persona}"]
+      - escribir: ["input[name='c[cuenta]']", "{cuenta}"]
+      - elegir: ["select[name='c[carrera]']", Ingeniería en Computación]
+      - elegir: ["select[name='c[sistema]']", FI-UAEMéx]
+      - escribir: ["input[name='c[plan]']", "{plan}"]
+      - escribir: ["input[name='c[anio_ingreso]']", "2021"]
+      - escribir: ["input[name='c[anio_egreso]']", "2026"]
+      - escribir: ["input[name='c[telefono]']", "7220000000"]
+      - escribir: ["input[name='c[correo_pers]']", "{usuario}@gmail.com"]
+      - escribir: ["input[name='c[fecha_nacimiento]']", "21042003"]
+      - elegir: ["select[name='c[acentos]']", "No"]
+      - clic: "form[action*='/captura/datos'] button:has-text('Guardar datos')"
+      - cargar: ""

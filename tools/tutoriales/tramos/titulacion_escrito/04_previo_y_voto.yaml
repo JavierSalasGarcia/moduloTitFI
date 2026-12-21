@@ -1,0 +1,135 @@
+# Video 9, capítulo 4: concluir el trabajo, solicitud de revisión (examen previo), fecha y sínodo, oficios a los
+# sinodales, voto aprobatorio y solicitud de sustentación. Datos: correo, clave, persona, genero, modalidad, titulo_trabajo,
+# asesor y sinodal (cuenta ficticia del primer propietario, que firma de recibido en pantalla).
+titulo: Examen previo y voto aprobatorio
+datos:
+  sinodal: victor.ejemplo@uaemex.mx
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [profesor, "{asesor}", Juan Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [profesor, "{sinodal}", Víctor Ejemplo Arriaga, masculino, Dr., "{clave}"]
+  - preparar: [profesor, irene.ejemplo@uaemex.mx, Irene Ejemplo Soto, femenino, Dra.]
+  - preparar: [profesor, mauricio.ejemplo@uaemex.mx, Mauricio Ejemplo Mejía, masculino, M. en I.]
+  - preparar: [profesor, noemi.ejemplo@uaemex.mx, Noemí Ejemplo Rangel, femenino, M. en C.]
+  - preparar: [profesor, oscar.ejemplo@uaemex.mx, Óscar Ejemplo Valdés, masculino, Mtro.]
+  - preparar: [tramite, "{correo}", "{modalidad}", desarrollo, vacia, "", "{titulo_trabajo}"]
+  - preparar: [grado_lic_asesor, "{correo}", "{asesor}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=desarrollo"
+pasos:
+  - decir: >-
+      Cuando Juan avale tu trabajo, presiona «Concluí el trabajo escrito y mi asesor lo avala para revisión». En «Solicitud
+      de revisión del trabajo escrito» presiona «Generar y firmar»; Juan da su Vo. Bo. por correo.
+    hacer:
+      - actor: [Regina Ejemplo, Pasante]
+      - desplazar: "form[action*='/confirmar/desarrollo'] button"
+      - clic: "form[action*='/confirmar/desarrollo'] button"
+      - cargar: ""
+      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=revision"
+      - desplazar: "form[action*='/captura/revision']"
+      - escribir: ["form[action*='/captura/revision'] [name='c[titulo]']", "{titulo_trabajo}"]
+      - clic: "form[action*='/captura/revision'] button:has-text('Guardar datos')"
+      - cargar: ""
+      - desplazar: "#doc-revision_firmada"
+      - clic: "form[action*='/generar/revision/revision_firmada'] button"
+      - cargar: ""
+      - desplazar: "#pad-firma"
+      - garabato: "#pad-firma"
+      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+      - cargar: ""
+      - desplazar: "#doc-revision_firmada"
+      - resaltar: "#doc-revision_firmada"
+  - decir: Sube tu reporte de similitud de iThenticate y tu trabajo en PDF, y envíalos a validación.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#doc-similitud_previo"
+      - subir: ["form[action*='/documento/revision/similitud_previo'] input[type=file] >> nth=-1", "Reporte_de_similitud.pdf", "Reporte de porcentaje de similitud (iThenticate)", "{persona}"]
+      - clic: "#doc-similitud_previo button:has-text('Subir PDF')"
+      - cargar: ""
+      - desplazar: "#doc-trabajo_previo"
+      - subir: ["form[action*='/documento/revision/trabajo_previo'] input[type=file] >> nth=-1", "Trabajo_escrito.pdf", "{titulo_trabajo}", "{persona}"]
+      - clic: "#doc-trabajo_previo button:has-text('Subir PDF')"
+      - cargar: ""
+      - desplazar: "#checklist form[action$='/enviar'] button"
+      - clic: "#checklist form[action$='/enviar'] button"
+      - cargar: ""
+  - decir: >-
+      Con todos los documentos validados aparece «Elegir fecha y hora»; si falta alguno, la pantalla dice cuál. Elige fecha,
+      lugar y hora, propone tres propietarios y dos suplentes, y presiona «Enviar solicitud al Coordinador de Docencia».
+    hacer:
+      - preparar: [tramite, "{correo}", "{modalidad}", revision, validados, "", "{titulo_trabajo}"]
+      - preparar: [grado_lic_asesor, "{correo}", "{asesor}"]
+      - preparar: [grado_lic_fecha, "{correo}", "2"]
+      - ir: "titulacion/licenciatura/tramite/{tramite}"
+      - resaltar: ".tit-siguiente a.tit-boton"
+      - esperar: 1
+      - clic: ".tit-siguiente a.tit-boton"
+      - cargar: ""
+      - desplazar: "#form-agenda"
+      - escribir: ["#form-agenda [name=fecha]", "{fecha_examen}"]
+      - esperar: 2
+      - elegir_primera: "#form-agenda [name=espacio]"
+      - esperar: 1
+      - elegir_primera: "#form-agenda [name=hora]"
+      - escribir: ["#form-agenda [name='s[0][nombre]']", "victor.ejemplo"]
+      - clic: "li.sp-op >> visible=true >> nth=0"
+      - escribir: ["#form-agenda [name='s[1][nombre]']", "irene.ejemplo"]
+      - clic: "li.sp-op >> visible=true >> nth=0"
+      - escribir: ["#form-agenda [name='s[2][nombre]']", "mauricio.ejemplo"]
+      - clic: "li.sp-op >> visible=true >> nth=0"
+      - escribir: ["#form-agenda [name='s[3][nombre]']", "noemi.ejemplo"]
+      - clic: "li.sp-op >> visible=true >> nth=0"
+      - escribir: ["#form-agenda [name='s[4][nombre]']", "oscar.ejemplo"]
+      - clic: "li.sp-op >> visible=true >> nth=0"
+      - desplazar: "#form-agenda button[type=submit]"
+      - clic: "#form-agenda button[type=submit]"
+      - cargar: ""
+  - decir: >-
+      El Coordinador de Docencia ratifica o cambia el sínodo y presiona «Firmar asignación». Cada sinodal presiona «Firmar de
+      recibido»; en «Oficios a tus sinodales» ves quién falta y puedes «Enviar recordatorio».
+    hacer:
+      - preparar: [grado_lic_ratificar, "{correo}", "{sinodal}"]
+      - sesion: ["{sinodal}", "{clave}"]
+      - actor: [Víctor Ejemplo, Sinodal]
+      - ir: "notificaciones"
+      - clic: "main a[href$='/titulacion/sinodal/mio/{sinodal_id}']"
+      - cargar: ""
+      - desplazar: "form[action$='/firmar'] button"
+      - clic: "form[action$='/firmar'] button"
+      - cargar: ""
+      - sesion: ["{correo}", "{clave}"]
+      - actor: [Regina Ejemplo, Pasante]
+      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=revision"
+      - desplazar: "h4:has-text('Oficios a tus sinodales')"
+      - resaltar: "main table:has(th:has-text('Calidad'))"
+      - esperar: 1
+      - resaltar: "main table:has(th:has-text('Calidad')) .tit-chip:has-text('Sin firmar') >> nth=0"
+  - decir: >-
+      Después del previo, atiende las correcciones, escribe tu «Estructura capitular» y presiona «Generar el voto y pedir las
+      firmas»: Juan y tus revisores lo firman.
+    hacer:
+      - quitar_resaltes: ""
+      - preparar: [tramite, "{correo}", "{modalidad}", sustentacion, vacia, "", "{titulo_trabajo}"]
+      - preparar: [grado_lic_asesor, "{correo}", "{asesor}"]
+      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=sustentacion"
+      - desplazar: "[name='c[capitulado]']"
+      - escribir: ["[name='c[capitulado]']", "Introducción\nMarco teórico\nMetodología\nResultados\nConclusiones"]
+      - clic: "form[action*='/captura/sustentacion'] button:has-text('Guardar datos')"
+      - cargar: ""
+      - desplazar: "#doc-voto_aprobatorio"
+      - clic: "form[action*='/generar/sustentacion/voto_aprobatorio'] button"
+      - cargar: ""
+  - decir: Con el voto firmado, genera tu solicitud de sustentación; Titulación registra la autorización de impresión.
+    hacer:
+      - preparar: [tramite, "{correo}", "{modalidad}", sustentacion, "con:voto_aprobatorio", "", "{titulo_trabajo}"]
+      - preparar: [grado_lic_asesor, "{correo}", "{asesor}"]
+      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=sustentacion"
+      - desplazar: "#doc-sustentacion_firmada"
+      - clic: "form[action*='/generar/sustentacion/sustentacion_firmada'] button"
+      - cargar: ""
+      - desplazar: "#pad-firma"
+      - garabato: "#pad-firma"
+      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+      - cargar: ""
+      - desplazar: "h3:has-text('Autorización de impresión')"
+      - resaltar: "h3:has-text('Autorización de impresión')"

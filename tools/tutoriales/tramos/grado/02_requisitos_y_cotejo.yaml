@@ -1,0 +1,124 @@
+# Video 11, capítulo 2: requisitos del examen definitivo (fecha de la última calificación, voto aprobatorio, formato de
+# datos, PDF por grupo), su validación, el cotejo de originales y el oficio de cotejo. Parte del examen previo ya
+# registrado (preparar_grado.php «grado_tramite … previo_hecho»); los PDF que no se suben en pantalla ya están por enviar.
+titulo: ¿Cómo reunir tus requisitos y cotejar tus originales?
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", femenino, "{clave}", "-", "0"]
+  - preparar: [grado_egresada, "{correo}", "{persona}", MMT]
+  - preparar: [profesor, "{director}", Pedro Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [profesor, "{auxiliar}", Mary Ejemplo, femenino, Mtra., "{clave}"]
+  - preparar: [profesor, "{coordinacion}", Rocío Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [grado_personal, "{auxiliar}"]
+  - preparar: [grado_coordinacion, "{coordinacion}", Dra. Rocío Ejemplo, Mtra. Mary Ejemplo]
+  - preparar: [grado_nab, "{correo}", "{nab}"]
+  - preparar: [grado_tramite, "{correo}", previo_hecho, "{director}", "{sinodales}"]
+  - preparar: [grado_subir, "{correo}", "trabajo_digital,resumen"]
+  - preparar: [grado_actual, "{correo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "posgrado/tramite/{tramite}"
+pasos:
+  - decir: >-
+      En «1. Reúne tus requisitos» captura la «Fecha de registro de tu última calificación»: de ella dependen los plazos;
+      si pasaron más de 6 meses, se pide autorización de la Comisión Académica.
+    hacer:
+      - actor: [Regina Ejemplo, Egresada]
+      - resaltar: "#momento-1 > summary"
+      - esperar: 0.8
+      - quitar_resaltes: ""
+      - clic: "section.pos-paso a.btn-primario"
+      - esperar: 0.6
+      - desplazar: "form[action$='/datos'] [name='c[ultima_calificacion]']"
+      - escribir: ["form[action$='/datos'] [name='c[ultima_calificacion]']", "{fecha_ultima_dmy}"]
+      - resaltar: "form[action$='/datos'] label:has([name='c[ultima_calificacion]'])"
+      - esperar: 1
+      - clic: "form[action$='/datos'] button:has-text('Guardar mis datos')"
+      - cargar: ""
+  - decir: >-
+      Presiona «Pedir el voto aprobatorio»: tu director lo firma en línea con su enlace. Luego «Revisar mi formato» y
+      «Firmar mi formato» de datos del interesado.
+    hacer:
+      - quitar_resaltes: ""
+      - ir: "posgrado/tramite/{tramite}#req-voto_aprobatorio"
+      - desplazar: "#req-voto_aprobatorio"
+      - clic: "#req-voto_aprobatorio button:has-text('Pedir el voto aprobatorio')"
+      - cargar: ""
+      - preparar: [grado_firmar, "{correo}", voto]
+      - ir: "posgrado/tramite/{tramite}#req-datos_interesado"
+      - desplazar: "#req-datos_interesado"
+      - resaltar: "#req-datos_interesado a:has-text('Revisar mi formato')"
+      - esperar: 1
+      - clic: "#req-datos_interesado button:has-text('Firmar mi formato')"
+      - cargar: ""
+      - desplazar: "#form-firma input[name=leido]"
+      - marcar: "#form-firma input[name=leido]"
+      - desplazar: "#pad-firma"
+      - garabato: "#pad-firma"
+      - clic: "#form-firma > button[type=submit]"
+      - cargar: ""
+  - decir: >-
+      Sube tus PDF por grupo, incluida tu tesis final, y presiona «Enviar a validación». Mary valida cada uno con «Formato
+      correcto y legible».
+    hacer:
+      - ir: "posgrado/tramite/{tramite}#req-trabajo_digital"
+      - desplazar: "#req-trabajo_digital"
+      - subir: ["#req-trabajo_digital input[type=file]", "Tesis_final.pdf", "Modelo de demanda de transporte público para la zona metropolitana de Toluca", "{persona}"]
+      - clic: "#req-trabajo_digital button:has-text('Subir PDF')"
+      - cargar: ""
+      - desplazar: "#req-resumen"
+      - subir: ["#req-resumen input[type=file]", "Resumen_de_tesis.pdf", "Resumen del trabajo", "{persona}"]
+      - clic: "#req-resumen button:has-text('Subir PDF')"
+      - cargar: ""
+      - desplazar: "#checklist form[action$='/enviar'] button"
+      - clic: "#checklist form[action$='/enviar'] button"
+      - cargar: ""
+      - sesion: ["{auxiliar}", "{clave}"]
+      - actor: [Mary Ejemplo, Auxiliar de Estudios Avanzados]
+      - ir: "posgrado/gestion/{tramite}#req-trabajo_digital"
+      - desplazar: "#momento-1 #req-trabajo_digital"
+      - clic: "#momento-1 #req-trabajo_digital button:has-text('Formato correcto y legible')"
+      - cargar: ""
+  - decir: >-
+      En cualquier momento después, lleva tus originales a Estudios Avanzados, con la Auxiliar de Estudios Avanzados;
+      también puede llevarlos un amigo o familiar. Solo se comparan y se devuelven: no se sellan ni se piden copias.
+    hacer:
+      - sesion: ["{correo}", "{clave}"]
+      - actor: [Regina Ejemplo, Egresada]
+      - ir: "posgrado/tramite/{tramite}#checklist"
+      - desplazar: "#cotejo-originales"
+      - resaltar: "#cotejo-originales"
+  - decir: >-
+      Mary presiona «Cotejado con el original» en cada documento. Con todo completo, captura las fechas y presiona
+      «Registrar cotejo y emitir oficio».
+    hacer:
+      - quitar_resaltes: ""
+      - sesion: ["{auxiliar}", "{clave}"]
+      - actor: [Mary Ejemplo, Auxiliar de Estudios Avanzados]
+      - ir: "posgrado/gestion/{tramite}#req-certificado_licenciatura"
+      - desplazar: "#momento-1 #req-certificado_licenciatura"
+      - clic: "#momento-1 #req-certificado_licenciatura button:has-text('Cotejado con el original')"
+      - cargar: ""
+      - preparar: [grado_validar, "{correo}"]
+      - ir: "posgrado/gestion/{tramite}"
+      - desplazar: "form[action$='/cotejo'] [name=ultima_calificacion]"
+      - resaltar: "form[action$='/cotejo'] .pos-campos"
+      - esperar: 1
+      - clic: "form[action$='/cotejo'] button:has-text('Registrar cotejo y emitir oficio')"
+      - cargar: ""
+  - decir: >-
+      Rocío Ejemplo firma el oficio de cotejo. Sin ese oficio firmado no puedes enviar tu propuesta de sínodo.
+    hacer:
+      - quitar_resaltes: ""
+      - sesion: ["{coordinacion}", "{clave}"]
+      - actor: [Rocío Ejemplo, Coordinación de Estudios Avanzados]
+      - ir: ""
+      - menu: [Trámites, Firmas de documentos]
+      - clic: "main a[href$='/posgrado/firmas']:has-text('Firmar')"
+      - cargar: ""
+      - clic: "main tr:has-text('{folio}'):has-text('Oficio de cotejo') a:has-text('Firmar')"
+      - cargar: ""
+      - desplazar: "#form-firma input[name=leido]"
+      - marcar: "#form-firma input[name=leido]"
+      - desplazar: "#pad-firma"
+      - garabato: "#pad-firma"
+      - clic: "#form-firma > button[type=submit]"
+      - cargar: ""

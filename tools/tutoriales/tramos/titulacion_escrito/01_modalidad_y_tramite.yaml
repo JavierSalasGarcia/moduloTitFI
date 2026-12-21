@@ -1,0 +1,62 @@
+# Video 9, capítulo 1 (titulación con trabajo escrito): elegir la modalidad, iniciar el trámite y capturar «Tus datos».
+# Datos del video: correo, clave, persona, genero, modalidad (tesis), cuenta, plan.
+titulo: Eliges tu modalidad y abres tu trámite
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [sin_tramite, "{correo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú, entra a «Mi trámite de licenciatura» y despliega «Con trabajo escrito»: tesis, tesina, ensayo, memoria,
+      artículo y los reportes. Elige la tuya; en «Ver todos los requisitos» ves los requisitos y las etapas.
+    hacer:
+      - actor: [Regina Ejemplo, Pasante]
+      - menu: [Titulación de licenciatura, Mi trámite de licenciatura]
+      - clic: "summary:has-text('Con trabajo escrito')"
+      - esperar: 0.8
+      - resaltar: "details:has(summary:has-text('Con trabajo escrito'))"
+      - esperar: 1
+      - quitar_resaltes: ""
+      - clic: "a[href$='modalidad/{modalidad}']"
+      - cargar: ""
+      - desplazar: "summary:has-text('Ver todos los requisitos')"
+      - clic: "summary:has-text('Ver todos los requisitos')"
+      - esperar: 1
+  - decir: >-
+      Marca el aviso de privacidad, presiona «Iniciar mi trámite» y confirma con «Sí, iniciar mi trámite». Solo puedes tener
+      una modalidad activa, y cada trabajo tiene un solo autor.
+    hacer:
+      - desplazar: "button:has-text('Iniciar mi trámite')"
+      - marcar: "input[name=acepto]"
+      - clic: "button:has-text('Iniciar mi trámite')"
+      - cargar: ""
+      - resaltar: "main :text('Solo puedes tener una modalidad activa')"
+      - esperar: 1
+      - clic: "button:has-text('Sí, iniciar mi trámite')"
+      - cargar: ""
+  - decir: >-
+      En «Tus datos» escribe tu nombre con acentos tal como irá en tu título, tu número de cuenta, tu plan de estudios, años
+      de ingreso y egreso, teléfono y correos: con ellos se llenan todos tus formatos. Presiona «Guardar datos».
+    hacer:
+      - clic: "a.tit-boton:has-text('Completar mis datos')"
+      - esperar: 0.6
+      - escribir: ["input[name='c[nombre]']", "{persona}"]
+      - escribir: ["input[name='c[cuenta]']", "{cuenta}"]
+      - elegir: ["select[name='c[carrera]']", Ingeniería en Computación]
+      - elegir: ["select[name='c[sistema]']", FI-UAEMéx]
+      - escribir: ["input[name='c[plan]']", "{plan}"]
+      - escribir: ["input[name='c[anio_ingreso]']", "2021"]
+      - escribir: ["input[name='c[anio_egreso]']", "2026"]
+      - escribir: ["input[name='c[telefono]']", "7220000000"]
+      - escribir: ["input[name='c[correo_pers]']", "{usuario}@gmail.com"]
+      - escribir: ["input[name='c[fecha_nacimiento]']", "21042003"]
+      - elegir: ["select[name='c[acentos]']", "No"]
+      - clic: "form[action*='/captura/datos'] button:has-text('Guardar datos')"
+      - cargar: ""
+  - decir: Arriba, «Tu siguiente paso» siempre dice qué sigue y a quién le toca; su botón te lleva directo.
+    hacer:
+      - desplazar: ".tit-siguiente"
+      - resaltar: ".tit-siguiente"
+      - esperar: 1
+      - resaltar: ".tit-siguiente a.tit-boton"

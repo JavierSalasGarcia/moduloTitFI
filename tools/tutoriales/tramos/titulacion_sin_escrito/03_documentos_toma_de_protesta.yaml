@@ -1,0 +1,82 @@
+# Video 10, capítulo 3: documentos para la toma de protesta (EGEL), su validación y devolución por Titulación (Laura
+# Ejemplo) y el cotejo con el original. Datos: correo, clave, persona, genero, personal (correo de Laura Ejemplo).
+titulo: Documentos para la toma de protesta
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [profesor, "{personal}", Laura Ejemplo Quintero, femenino, Dra., "{clave}"]
+  - preparar: [grado_titulacion_personal, "{personal}"]
+  - preparar: [tramite, "{correo}", egel, protesta, vacia]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=protesta"
+pasos:
+  - decir: >-
+      En «Documentación para la toma de protesta» sube tus documentos y recibos. El «Formato de datos personales (para el
+      título)» no se sube: presiona «Generar y firmar».
+    hacer:
+      - actor: [Regina Ejemplo, Pasante]
+      - desplazar: "#doc-cert_bachillerato"
+      - subir: ["#doc-cert_bachillerato input[type=file]", "Certificado_de_bachillerato.pdf", "Certificado de estudios de bachillerato", "{persona}"]
+      - clic: "#doc-cert_bachillerato button:has-text('Subir PDF')"
+      - cargar: ""
+      - desplazar: "#doc-acta_nacimiento"
+      - subir: ["#doc-acta_nacimiento input[type=file]", "Acta_de_nacimiento.pdf", "Acta de nacimiento", "{persona}"]
+      - clic: "#doc-acta_nacimiento button:has-text('Subir PDF')"
+      - cargar: ""
+      - desplazar: "#doc-curp"
+      - subir: ["#doc-curp input[type=file]", "CURP.pdf", "CURP", "{persona}"]
+      - clic: "#doc-curp button:has-text('Subir PDF')"
+      - cargar: ""
+      - desplazar: "#doc-datos_titulo"
+      - clic: "form[action*='/generar/protesta/datos_titulo'] button"
+      - cargar: ""
+      - desplazar: "#pad-firma"
+      - garabato: "#pad-firma"
+      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+      - cargar: ""
+  - decir: >-
+      Presiona «Enviar a validación». Laura Ejemplo, de Titulación, presiona «Formato correcto y legible» o «Devolver»; lo
+      devuelto lo corriges en «Corrige y vuelve a subir».
+    hacer:
+      - desplazar: "#checklist form[action$='/enviar'] button"
+      - clic: "#checklist form[action$='/enviar'] button"
+      - cargar: ""
+      - sesion: ["{personal}", "{clave}"]
+      - actor: [Laura Ejemplo, Titulación]
+      - menu: [Titulación de licenciatura, Validar trámites]
+      - clic: "main a[href$='/titulacion/gestion/{tramite}']"
+      - cargar: ""
+      - desplazar: ".tit-doc:has(h4:has-text('Certificado de estudios de bachillerato'))"
+      - clic: ".tit-doc:has(h4:has-text('Certificado de estudios de bachillerato')) button:has-text('Formato correcto y legible')"
+      - cargar: ""
+      - desplazar: ".tit-doc:has(h4:has-text('Acta de nacimiento'))"
+      - clic: ".tit-doc:has(h4:has-text('Acta de nacimiento')) button:has-text('Formato correcto y legible')"
+      - cargar: ""
+      - desplazar: ".tit-doc:has(h4:text-is('CURP'))"
+      - escribir: [".tit-doc:has(h4:text-is('CURP')) input[name=comentario]", "La CURP debe ser la versión certificada, descargada del sitio oficial."]
+      - clic: ".tit-doc:has(h4:text-is('CURP')) button:has-text('Devolver')"
+      - cargar: ""
+      - sesion: ["{correo}", "{clave}"]
+      - actor: [Regina Ejemplo, Pasante]
+      - ir: "titulacion/licenciatura/tramite/{tramite}"
+      - desplazar: "#checklist summary:has-text('Corrige y vuelve a subir')"
+      - resaltar: "#checklist details:has(summary:has-text('Corrige y vuelve a subir'))"
+  - decir: >-
+      Los certificados, el historial y la constancia de inglés se cotejan con el original: llévalos al Departamento de
+      Titulación cuando quieras, tú o un amigo o familiar. En tu lista aparece «Original cotejado».
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#cotejo-originales"
+      - resaltar: "#cotejo-originales"
+      - esperar: 1
+      - quitar_resaltes: ""
+      - sesion: ["{personal}", "{clave}"]
+      - actor: [Laura Ejemplo, Titulación]
+      - ir: "titulacion/gestion/{tramite}"
+      - desplazar: ".tit-doc:has(h4:has-text('Certificado de estudios de bachillerato'))"
+      - clic: ".tit-doc:has(h4:has-text('Certificado de estudios de bachillerato')) button:has-text('Cotejado con el original')"
+      - cargar: ""
+      - sesion: ["{correo}", "{clave}"]
+      - actor: [Regina Ejemplo, Pasante]
+      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=protesta"
+      - desplazar: "#doc-cert_bachillerato"
+      - resaltar: "#doc-cert_bachillerato .tit-chip:has-text('Original cotejado')"

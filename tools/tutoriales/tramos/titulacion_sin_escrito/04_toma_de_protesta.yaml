@@ -1,0 +1,38 @@
+# Video 10, capítulo 4: la cita para la toma de protesta y el registro del resultado por Titulación (Laura Ejemplo).
+# Datos: correo, clave, persona, genero, personal (correo de Laura Ejemplo).
+titulo: Toma de protesta
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [profesor, "{personal}", Laura Ejemplo Quintero, femenino, Dra., "{clave}"]
+  - preparar: [grado_titulacion_personal, "{personal}"]
+  - preparar: [tramite, "{correo}", egel, resultado, vacia]
+  - preparar: [grado_lic_fecha, "{correo}", "0"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=fecha"
+pasos:
+  - decir: >-
+      Con todo validado y cotejado, Titulación te cita: en «Fecha, hora y lugar de la toma de protesta» ves la cita; preside
+      el Director y es secretario el Subdirector Académico.
+    hacer:
+      - actor: [Regina Ejemplo, Pasante]
+      - desplazar: "h3:has-text('Fecha y lugar de la toma de protesta')"
+      - resaltar: "h3:has-text('Fecha y lugar de la toma de protesta') + div"
+  - decir: >-
+      Preséntate puntualmente. Laura registra el resultado y el número de acta, y tu trámite queda «Concluido». Si el
+      resultado es «Aplazado», Titulación te cita de nuevo; tus documentos se conservan.
+    hacer:
+      - quitar_resaltes: ""
+      - sesion: ["{personal}", "{clave}"]
+      - actor: [Laura Ejemplo, Titulación]
+      - ir: "titulacion/gestion/{tramite}"
+      - desplazar: "#etapa-resultado"
+      - resaltar: "#etapa-resultado [name='h[resultado]']"
+      - elegir: ["#etapa-resultado [name='h[resultado]']", Aprobado (toma de protesta)]
+      - escribir: ["#etapa-resultado [name='h[fecha]']", "{fecha_hoy}"]
+      - escribir: ["#etapa-resultado [name='h[acta]']", "5{tramite}"]
+      - clic: "#etapa-resultado button:has-text('Registrar y completar etapa')"
+      - cargar: ""
+      - sesion: ["{correo}", "{clave}"]
+      - actor: [Regina Ejemplo, Pasante]
+      - ir: "titulacion/licenciatura/tramite/{tramite}"
+      - resaltar: "main .estado:has-text('Concluido') >> nth=0"

@@ -1,0 +1,186 @@
+# Video 11, capítulo 1: comenzar el trámite de grado, datos del egresado y del director, requisitos del examen previo, su
+# validación, la propuesta del previo (sínodo, fecha y modalidad) con sus firmas, la programación, las invitaciones y el
+# registro del previo. Datos: correo, clave, persona, director, auxiliar, coordinacion, nab, sinodales y campos.
+# El trámite y las firmas fuera de cámara los deja preparar_grado.php (acciones grado_*).
+titulo: ¿Cómo empezar tu trámite de grado y tu examen previo?
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", femenino, "{clave}", "-", "0"]
+  - preparar: [grado_egresada, "{correo}", "{persona}", MMT]
+  - preparar: [profesor, "{director}", Pedro Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [profesor, "{auxiliar}", Mary Ejemplo, femenino, Mtra., "{clave}"]
+  - preparar: [profesor, "{coordinacion}", Rocío Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [grado_personal, "{auxiliar}"]
+  - preparar: [grado_coordinacion, "{coordinacion}", Dra. Rocío Ejemplo, Mtra. Mary Ejemplo]
+  - preparar: [grado_nab, "{correo}", "{nab}"]
+  - preparar: [grado_sin_tramite, "{correo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú y, en «Titulación», entra a «Posgrado: obtener mi grado». Marca el aviso de privacidad y presiona
+      «Comenzar mi trámite de grado». Arriba siempre aparece «Tu siguiente paso» con un solo botón: síguelo.
+    hacer:
+      - actor: [Regina Ejemplo, Egresada]
+      - menu: [Mi trámite de grado]
+      - desplazar: "input[name=acepto]"
+      - marcar: "input[name=acepto]"
+      - clic: "button:has-text('Comenzar mi trámite de grado')"
+      - cargar: ""
+      - preparar: [grado_actual, "{correo}"]
+      - ir: "posgrado/tramite/{tramite}"
+      - desplazar: "section.pos-paso"
+      - resaltar: "section.pos-paso a.btn-primario"
+  - decir: >-
+      En «Tus datos y los de tu director» captura tu nombre como irá en tu grado, tu número de cuenta, programa, título y
+      modalidad, y el «Correo (obligatorio)» de tu director: ahí le llega su enlace para firmar. Presiona «Guardar mis
+      datos».
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "section.pos-paso a.btn-primario"
+      - esperar: 0.6
+      - rellenar: "form[action$='/datos']"
+      - marcar: "form[action$='/datos'] [name='c[acentos]'][value='si']"
+      - desplazar: "form[action$='/datos'] [name='c[director_correo]']"
+      - escribir: ["form[action$='/datos'] [name='c[director_correo]']", "{director}"]
+      - clic: "li.sp-op >> visible=true >> nth=0"
+      - resaltar: "form[action$='/datos'] label:has([name='c[director_correo]'])"
+      - esperar: 1
+      - clic: "form[action$='/datos'] button:has-text('Guardar mis datos')"
+      - cargar: ""
+  - decir: >-
+      En «Requisitos del examen previo» presiona «Subir PDF» en cada documento y luego «Enviar a validación». Estos
+      también cuentan para el examen definitivo.
+    hacer:
+      - quitar_resaltes: ""
+      - ir: "posgrado/tramite/{tramite}#previo-requisitos"
+      - desplazar: "#prev-registro_protocolo"
+      - subir: ["#prev-registro_protocolo input[type=file]", "Registro_de_protocolo.pdf", "Constancia de registro de protocolo", "{persona}"]
+      - clic: "#prev-registro_protocolo button:has-text('Subir PDF')"
+      - cargar: ""
+      - desplazar: "#prev-certificado_autenticidad"
+      - subir: ["#prev-certificado_autenticidad input[type=file]", "Constancia_de_autenticidad.pdf", "Constancia de análisis de autenticidad", "{persona}"]
+      - clic: "#prev-certificado_autenticidad button:has-text('Subir PDF')"
+      - cargar: ""
+      - desplazar: "#prev-folio_egresados"
+      - subir: ["#prev-folio_egresados input[type=file]", "Folio_de_egresados.pdf", "Folio del Sistema de Seguimiento de Egresados", "{persona}"]
+      - clic: "#prev-folio_egresados button:has-text('Subir PDF')"
+      - cargar: ""
+      - desplazar: "#checklist form[action$='/enviar'] button"
+      - clic: "#checklist form[action$='/enviar'] button"
+      - cargar: ""
+  - decir: >-
+      Ahora Mary Ejemplo, Auxiliar de Estudios Avanzados, abre «Posgrado: validar trámites» y en cada documento presiona
+      «Formato correcto y legible», o escribe qué corregir y presiona «Devolver». Si te devuelven uno, presiona «Reemplazar»
+      y vuelve a enviarlo.
+    hacer:
+      - sesion: ["{auxiliar}", "{clave}"]
+      - actor: [Mary Ejemplo, Auxiliar de Estudios Avanzados]
+      - ir: ""
+      - menu: [Obtención de grado, Validar trámites de grado]
+      - clic: "main a[href$='/posgrado/gestion/{tramite}']"
+      - cargar: ""
+      - desplazar: "#momento-0 #doc-registro_protocolo"
+      - clic: "#momento-0 #doc-registro_protocolo button:has-text('Formato correcto y legible')"
+      - cargar: ""
+      - desplazar: "#momento-0 #doc-certificado_autenticidad"
+      - clic: "#momento-0 #doc-certificado_autenticidad button:has-text('Formato correcto y legible')"
+      - cargar: ""
+      - desplazar: "#momento-0 #doc-folio_egresados"
+      - resaltar: "#momento-0 #doc-folio_egresados form:has(button:has-text('Devolver'))"
+      - esperar: 1.5
+      - quitar_resaltes: ""
+      - clic: "#momento-0 #doc-folio_egresados button:has-text('Formato correcto y legible')"
+      - cargar: ""
+  - decir: >-
+      En «Propuesta del examen previo», con tu director, elige cinco propietarios y dos suplentes, cada uno con su correo;
+      a lo más un externo al NAB entre propietarios y uno entre suplentes.
+    hacer:
+      - sesion: ["{correo}", "{clave}"]
+      - actor: [Regina Ejemplo, Egresada]
+      - ir: "posgrado/tramite/{tramite}#previo-propuesta"
+      - desplazar: "form[action$='/previo'] [name='m[1][tipo]']"
+      - elegir: ["form[action$='/previo'] [name='m[1][tipo]']", "Miembro del NAB del programa"]
+      - elegir: ["form[action$='/previo'] [data-miembro]:has([name='m[1][tipo]']) [data-nab]", "Dr. Víctor Ejemplo Arriaga"]
+      - elegir: ["form[action$='/previo'] [name='m[2][tipo]']", "Miembro del NAB del programa"]
+      - elegir: ["form[action$='/previo'] [data-miembro]:has([name='m[2][tipo]']) [data-nab]", "Dra. Irene Ejemplo Soto"]
+      - desplazar: "form[action$='/previo'] [name='m[3][tipo]']"
+      - elegir: ["form[action$='/previo'] [name='m[3][tipo]']", "Miembro del NAB del programa"]
+      - elegir: ["form[action$='/previo'] [data-miembro]:has([name='m[3][tipo]']) [data-nab]", "M. en I. Mauricio Ejemplo Mejía"]
+      - elegir: ["form[action$='/previo'] [name='m[4][tipo]']", "Profesor de la UAEMéx externo al programa"]
+      - escribir: ["form[action$='/previo'] [name='m[4][nombre]']", "oscar.ejemplo"]
+      - clic: "li.sp-op >> visible=true >> nth=0"
+      - desplazar: "form[action$='/previo'] [name='m[5][tipo]']"
+      - elegir: ["form[action$='/previo'] [name='m[5][tipo]']", "Miembro del NAB del programa"]
+      - elegir: ["form[action$='/previo'] [data-miembro]:has([name='m[5][tipo]']) [data-nab]", "M. en C. Noemí Ejemplo Rangel"]
+      - elegir: ["form[action$='/previo'] [name='m[6][tipo]']", "Profesor de la UAEMéx externo al programa"]
+      - escribir: ["form[action$='/previo'] [name='m[6][nombre]']", "ana.ejemplo"]
+      - clic: "li.sp-op >> visible=true >> nth=0"
+  - decir: >-
+      Elige «Fecha propuesta» y «Hora propuesta», con al menos 10 días hábiles, el «Modelo de tesis» y si es «Presencial» o
+      «En línea». Presiona «Guardar y enviar a firma». En «Firmas de la propuesta» ves quién falta y puedes «Reenviar
+      enlace».
+    hacer:
+      - desplazar: "form[action$='/previo'] [name=fecha]"
+      - escribir: ["form[action$='/previo'] [name=fecha]", "{fecha_previo_dmy}"]
+      - escribir: ["form[action$='/previo'] [name=hora]", "1000a"]
+      - elegir: ["form[action$='/previo'] [name=modelo]", "Tesis tradicional"]
+      - marcar: "form[action$='/previo'] input[name=modalidad][value=presencial]"
+      - desplazar: "form[action$='/previo'] button[name=enviar]"
+      - clic: "form[action$='/previo'] button[name=enviar]"
+      - cargar: ""
+      - desplazar: "#previo-firmas"
+      - resaltar: "#previo-firmas button:has-text('Reenviar enlace') >> nth=0"
+  - decir: >-
+      Mary presiona «Programar el examen previo»; Rocío Ejemplo firma las invitaciones y cada sinodal acusa de recibido.
+      Entrega tu tesis a cada integrante.
+    hacer:
+      - quitar_resaltes: ""
+      - preparar: [grado_firmar, "{correo}", solicitud_previo]
+      - preparar: [grado_firmar, "{correo}", vb_previo]
+      - sesion: ["{auxiliar}", "{clave}"]
+      - actor: [Mary Ejemplo, Auxiliar de Estudios Avanzados]
+      - ir: "posgrado/gestion/{tramite}"
+      - desplazar: "form[action$='/previo/programar'] [name=fecha]"
+      - escribir: ["form[action$='/previo/programar'] [name=fecha]", "{fecha_previo_dmy}"]
+      - escribir: ["form[action$='/previo/programar'] [name=hora]", "1000a"]
+      - marcar: "form[action$='/previo/programar'] input[name=modalidad][value=presencial]"
+      - escribir: ["form[action$='/previo/programar'] [name=lugar]", "la Sala de Usos Múltiples de la Coordinación de Estudios Avanzados"]
+      - clic: "form[action$='/previo/programar'] button:has-text('Programar el examen previo')"
+      - cargar: ""
+      - sesion: ["{coordinacion}", "{clave}"]
+      - actor: [Rocío Ejemplo, Coordinación de Estudios Avanzados]
+      - ir: ""
+      - menu: [Trámites, Firmas de documentos]
+      - clic: "main a[href$='/posgrado/firmas']:has-text('Firmar')"
+      - cargar: ""
+      - clic: "main tr:has-text('{folio}'):has-text('Oficios de invitación al examen previo') a:has-text('Firmar')"
+      - cargar: ""
+      - desplazar: "#form-firma input[name=leido]"
+      - marcar: "#form-firma input[name=leido]"
+      - desplazar: "#pad-firma"
+      - garabato: "#pad-firma"
+      - clic: "#form-firma > button[type=submit]"
+      - cargar: ""
+      - preparar: [grado_firmar, "{correo}", acuse_previo]
+      - sesion: ["{correo}", "{clave}"]
+      - actor: [Regina Ejemplo, Egresada]
+      - ir: "posgrado/tramite/{tramite}#previo-invitaciones"
+      - desplazar: "#previo-invitaciones"
+      - resaltar: "#previo-invitaciones"
+  - decir: >-
+      Después de tu examen previo, Mary presiona «Registrar el examen previo» y se abre tu examen definitivo.
+    hacer:
+      - quitar_resaltes: ""
+      - sesion: ["{auxiliar}", "{clave}"]
+      - actor: [Mary Ejemplo, Auxiliar de Estudios Avanzados]
+      - ir: "posgrado/gestion/{tramite}"
+      - desplazar: "form[action$='/previo/resultado'] [name=fecha]"
+      - escribir: ["form[action$='/previo/resultado'] [name=fecha]", "{fecha_hoy_dmy}"]
+      - marcar: "form[action$='/previo/resultado'] input[name=libro]"
+      - clic: "form[action$='/previo/resultado'] button:has-text('Registrar el examen previo')"
+      - cargar: ""
+      - sesion: ["{correo}", "{clave}"]
+      - actor: [Regina Ejemplo, Egresada]
+      - ir: "posgrado/tramite/{tramite}"
+      - desplazar: "section.pos-paso"
+      - resaltar: "#momento-1 > summary"

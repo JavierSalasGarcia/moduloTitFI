@@ -1,0 +1,77 @@
+# Video 11, capítulo 3: propuesta del sínodo y la fecha del examen definitivo, el visto bueno de un sinodal desde su
+# enlace personal y el seguimiento de las firmas. Parte del oficio de cotejo ya firmado (preparar_grado.php
+# «grado_tramite … cotejo_firmado»). Pedro Ejemplo es director y propietario del sínodo (MMT lo permite).
+titulo: ¿Cómo proponer tu sínodo y la fecha de tu examen de grado?
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", femenino, "{clave}", "-", "0"]
+  - preparar: [grado_egresada, "{correo}", "{persona}", MMT]
+  - preparar: [profesor, "{director}", Pedro Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [profesor, "{auxiliar}", Mary Ejemplo, femenino, Mtra., "{clave}"]
+  - preparar: [profesor, "{coordinacion}", Rocío Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [grado_personal, "{auxiliar}"]
+  - preparar: [grado_coordinacion, "{coordinacion}", Dra. Rocío Ejemplo, Mtra. Mary Ejemplo]
+  - preparar: [grado_nab, "{correo}", "{nab}"]
+  - preparar: [grado_tramite, "{correo}", cotejo_firmado, "{director}", "{sinodales}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "posgrado/tramite/{tramite}"
+pasos:
+  - decir: >-
+      En «2. Propón sínodo y fecha del examen definitivo» aparece el sínodo de tu previo; ajústalo si hace falta.
+    hacer:
+      - actor: [Regina Ejemplo, Egresada]
+      - clic: "section.pos-paso a.btn-primario"
+      - esperar: 0.6
+      - desplazar: "form[action$='/sinodo'] fieldset >> nth=0"
+      - resaltar: "form[action$='/sinodo'] fieldset >> nth=0"
+  - decir: >-
+      Elige «Fecha» y «Hora», con al menos 10 días hábiles, y la «Modalidad del examen». La firma electrónica UAEMéx de
+      cada sinodal debe estar vigente al menos un mes después del examen. Presiona «Guardar y enviar a firma».
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "form[action$='/sinodo'] [name=fecha]"
+      - escribir: ["form[action$='/sinodo'] [name=fecha]", "{fecha_examen_dmy}"]
+      - escribir: ["form[action$='/sinodo'] [name=hora]", "1100a"]
+      - marcar: "form[action$='/sinodo'] input[name=modalidad][value=presencial]"
+      - desplazar: "#sinodo p:has-text('vigente al menos un mes')"
+      - resaltar: "#sinodo p:has-text('vigente al menos un mes')"
+      - esperar: 1
+      - desplazar: "form[action$='/sinodo'] button[name=enviar]"
+      - clic: "form[action$='/sinodo'] button[name=enviar]"
+      - cargar: ""
+  - decir: >-
+      Ahora Pedro Ejemplo, sinodal, abre su enlace: responde «Tesis concluida», «Tesis entregada a usted» y «Revisión en el
+      periodo solicitado», confirma la vigencia de su firma, que aparece si ya está en su perfil o la escribe si falta, y
+      firma.
+    hacer:
+      - quitar_resaltes: ""
+      - preparar: [grado_enlace, "{correo}", visto_bueno, "{director}"]
+      - sesion: ["{director}", "{clave}"]
+      - actor: [Pedro Ejemplo, Director y sinodal]
+      - ir: "{enlace}"
+      - desplazar: "#form-firma input[name=r_concluida][value=si]"
+      - marcar: "#form-firma input[name=r_concluida][value=si]"
+      - marcar: "#form-firma input[name=r_entregada][value=si]"
+      - marcar: "#form-firma input[name=r_periodo][value=si]"
+      - desplazar: "#form-firma fieldset:has-text('Vigencia de su firma')"
+      - resaltar: "#form-firma fieldset:has-text('Vigencia de su firma')"
+      - esperar: 1
+      - quitar_resaltes: ""
+      - escribir: ["#form-firma [name=ingreso]", "16082004"]
+      - marcar: "#form-firma input[name=leido]"
+      - desplazar: "#pad-firma"
+      - garabato: "#pad-firma"
+      - clic: "#form-firma > button[type=submit]"
+      - cargar: ""
+  - decir: >-
+      En «Firmas de tu propuesta» ves quién falta y una alerta si la firma de alguien vence antes. Si alguien contesta «No»,
+      Estudios Avanzados decide si la valida o la devuelve.
+    hacer:
+      - preparar: [grado_firmar, "{correo}", solicitud]
+      - preparar: [grado_firmar, "{correo}", visto_bueno, "", ana.ejemplo@uaemex.mx]
+      - sesion: ["{correo}", "{clave}"]
+      - actor: [Regina Ejemplo, Egresada]
+      - ir: "posgrado/tramite/{tramite}#firmas-m2"
+      - desplazar: "#firmas-m2 h3"
+      - esperar: 0.8
+      - desplazar: "#firmas-m2 ul.pos-firmantes > li:has-text('ana.ejemplo@uaemex.mx')"
+      - resaltar: "#firmas-m2 ul.pos-firmantes > li:has-text('ana.ejemplo@uaemex.mx')"

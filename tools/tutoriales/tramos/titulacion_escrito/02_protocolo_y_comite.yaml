@@ -1,0 +1,119 @@
+# Video 9, capítulo 2: capturar el protocolo con su asesor, firmarlo, la firma del asesor, la revisión doble ciego del comité
+# y las correcciones hasta la aprobación del tema. Datos: correo, clave, persona, genero, modalidad, titulo_trabajo, asesor
+# (correo de Juan Ejemplo), revisor (cuenta ficticia que hace de «Revisor 1»), campos y actividades.
+titulo: Protocolo, asesor y comité de revisión
+datos:
+  campos:
+    area: Inteligencia artificial
+    planteamiento: Los centros de acopio separan los residuos a mano, con errores y a un costo alto.
+    justificacion: Clasificar automáticamente reduce costos y errores, y aumenta lo que se recicla.
+    hipotesis: Una red neuronal clasifica los residuos con más del 90 % de exactitud.
+    objetivo: Desarrollar un sistema de visión por computadora que clasifique residuos reciclables.
+    metodologia: Recolección de imágenes, entrenamiento y validación del modelo.
+    referencias: Goodfellow, I., Bengio, Y. y Courville, A. (2016). Deep Learning. MIT Press.
+  actividades:
+    - [Revisión bibliográfica, [1, 2]]
+    - [Desarrollo del sistema, [3, 4, 5]]
+    - [Redacción del trabajo escrito, [5, 6]]
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [profesor, "{asesor}", Juan Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [profesor, "{revisor}", Sergio Ejemplo Cárdenas, masculino, Dr., "{clave}"]
+  - preparar: [tramite, "{correo}", "{modalidad}", protocolo, vacia, "", "{titulo_trabajo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura/tramite/{tramite}"
+pasos:
+  - decir: >-
+      En «Protocolo y aprobación del tema» escribe el título y las secciones de tu modalidad. No pongas tu nombre ni el de
+      tu asesor en el texto: la revisión es doble ciego.
+    hacer:
+      - actor: [Regina Ejemplo, Pasante]
+      - clic: "a.tit-boton:has-text('Completar mis datos')"
+      - esperar: 0.6
+      - escribir: ["form[action*='/captura/protocolo'] [name='c[titulo]']", "{titulo_trabajo}"]
+      - rellenar: "form[action*='/captura/protocolo']"
+  - decir: >-
+      En «Asesor» escribe el nombre o el correo de Juan Ejemplo; si tiene cuenta, sus datos se llenan solos. En tesis,
+      artículo y residencia puedes agregar un coasesor: firma el protocolo, pero no da Vo. Bo. ni puede ser sinodal, y
+      necesita el aval de los H.H. Consejos.
+    hacer:
+      - escribir: ["input[name='c[asesor]']", "{asesor}"]
+      - esperar_a: "li.sp-op"
+      - clic: "li.sp-op >> visible=true >> nth=0"
+      - resaltar: "input[name='c[asesor_correo]']"
+      - esperar: 1
+      - quitar_resaltes: ""
+      - resaltar: "input[name='c[coasesor]']"
+      - esperar: 1.5
+  - decir: >-
+      Llena el «Cronograma de actividades», presiona «Guardar datos» y luego «Generar el protocolo y firmarlo»: dibuja tu
+      firma y presiona «Firmar».
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "input[name='crono_a[0]']"
+      - cronograma: "form[action*='/captura/protocolo']"
+      - clic: "form[action*='/captura/protocolo'] button:has-text('Guardar datos')"
+      - cargar: ""
+      - desplazar: "#doc-protocolo_firmado"
+      - clic: "form[action*='/generar/protocolo/'] button"
+      - cargar: ""
+      - desplazar: "#pad-firma"
+      - garabato: "#pad-firma"
+      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+      - cargar: ""
+  - decir: >-
+      Ahora Juan Ejemplo, tu asesor, recibe un correo, presiona «Revisar y firmar» y firma. Si no le llegó, presiona
+      «Reenviar el correo a quienes faltan».
+    hacer:
+      - desplazar: "#doc-protocolo_firmado"
+      - resaltar: "#doc-protocolo_firmado button:has-text('Reenviar el correo a quienes faltan')"
+      - esperar: 1.5
+      - sesion: ["{asesor}", "{clave}"]
+      - actor: [Juan Ejemplo, Asesor]
+      - ir: "notificaciones"
+      - clic: "main a[href*='/titulacion/firma/mia/'] >> nth=0"
+      - cargar: ""
+      - desplazar: "#pad-firma"
+      - garabato: "#pad-firma"
+      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+      - cargar: ""
+  - decir: >-
+      El protocolo llega al comité de tu licenciatura. Cada revisor lo recibe sin nombres, marca «Se aprueba» o «No se
+      aprueba», escribe sus recomendaciones y presiona «Firmar y enviar».
+    hacer:
+      - preparar: [grado_lic_revisor, "{correo}", "{revisor}"]
+      - sesion: ["{revisor}", "{clave}"]
+      - actor: [Revisor 1, Comité de revisión]
+      - ir: "titulacion/revision"
+      - clic: "main a:has-text('Evaluar') >> nth=0"
+      - cargar: ""
+      - desplazar: "input[name=propuesta]"
+      - marcar: "input[name=propuesta][value=aprobado]"
+      - marcar: "input[name=requiere_coord][value=no]"
+      - escribir: ["textarea[name=fondo]", "Precisa cuántas imágenes usarás y cómo medirás la exactitud del modelo."]
+      - desplazar: "button:has-text('Firmar y enviar')"
+      - clic: "button:has-text('Firmar y enviar')"
+      - cargar: ""
+  - decir: >-
+      Si hay correcciones, las lees como «Revisor 1, 2…», corriges y presionas «Generar la versión corregida y firmarla».
+      Con el protocolo aprobado recibes el oficio de aprobación del tema y dos años de exclusividad.
+    hacer:
+      - preparar: [tramite, "{correo}", "{modalidad}", protocolo, observado, "", "{titulo_trabajo}"]
+      - preparar: [grado_lic_asesor, "{correo}", "{asesor}"]
+      - sesion: ["{correo}", "{clave}"]
+      - actor: [Regina Ejemplo, Pasante]
+      - ir: "notificaciones"
+      - clic: "a.ntf-item:has-text('Observaciones a tu protocolo')"
+      - cargar: ""
+      - resaltar: "main :text('Revisor 1') >> nth=0"
+      - esperar: 1.5
+      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=protocolo"
+      - desplazar: "#doc-protocolo_firmado"
+      - resaltar: "form[action*='/generar/protocolo/'] button"
+      - esperar: 1.5
+      - quitar_resaltes: ""
+      - preparar: [tramite, "{correo}", "{modalidad}", desarrollo, vacia, "", "{titulo_trabajo}"]
+      - preparar: [grado_lic_asesor, "{correo}", "{asesor}"]
+      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=protocolo"
+      - desplazar: "h3:has-text('Aprobación del protocolo y oficio')"
+      - resaltar: "h3:has-text('Aprobación del protocolo y oficio') + div"

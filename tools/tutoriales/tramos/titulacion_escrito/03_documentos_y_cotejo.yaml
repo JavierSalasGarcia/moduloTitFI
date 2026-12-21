@@ -1,0 +1,80 @@
+# Video 9, capítulo 3: subir documentos desde «Documentos que te faltan», enviarlos a validación, la validación y la
+# devolución por Titulación (Laura Ejemplo) y el cotejo con el original. Datos: correo, clave, persona, genero, modalidad,
+# titulo_trabajo, asesor, personal (correo de Laura Ejemplo).
+titulo: "Documentos: validación y cotejo con el original"
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [profesor, "{asesor}", Juan Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [profesor, "{personal}", Laura Ejemplo Quintero, femenino, Dra., "{clave}"]
+  - preparar: [grado_titulacion_personal, "{personal}"]
+  - preparar: [tramite, "{correo}", "{modalidad}", final, vacia, "", "{titulo_trabajo}"]
+  - preparar: [grado_lic_asesor, "{correo}", "{asesor}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura/tramite/{tramite}"
+pasos:
+  - decir: >-
+      En «Documentos que te faltan» presiona «Subir PDF» en cada uno: PDF escaneado, legible, a color, de máximo 5 MB. Si
+      alguno no te corresponde, presiona «No me aplica».
+    hacer:
+      - actor: [Regina Ejemplo, Pasante]
+      - desplazar: "#checklist"
+      - subir: ["#checklist form[action*='/documento/final/cert_licenciatura'] input[type=file]", "Certificado_de_licenciatura.pdf", "Certificado de estudios de licenciatura", "{persona}"]
+      - clic: "#checklist form[action*='/documento/final/cert_licenciatura'] button:has-text('Subir PDF')"
+      - cargar: ""
+      - desplazar: "#checklist form[action*='/documento/final/cert_servicio_social']"
+      - subir: ["#checklist form[action*='/documento/final/cert_servicio_social'] input[type=file]", "Certificado_de_servicio_social.pdf", "Certificado de servicio social", "{persona}"]
+      - clic: "#checklist form[action*='/documento/final/cert_servicio_social'] button:has-text('Subir PDF')"
+      - cargar: ""
+      - desplazar: "#doc-const_autenticacion"
+      - resaltar: "form[action*='/noaplica/final/const_autenticacion'] button"
+      - esperar: 1
+  - decir: Presiona «Enviar a validación»; mientras no lo hagas, Titulación no los revisa.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#checklist form[action$='/enviar'] button"
+      - clic: "#checklist form[action$='/enviar'] button"
+      - cargar: ""
+  - decir: >-
+      Ahora Laura Ejemplo, de Titulación, revisa cada PDF y presiona «Formato correcto y legible», o «Devolver» con la
+      observación. Lo devuelto aparece en «Corrige y vuelve a subir» y te llega por correo.
+    hacer:
+      - sesion: ["{personal}", "{clave}"]
+      - actor: [Laura Ejemplo, Titulación]
+      - menu: [Titulación de licenciatura, Validar trámites]
+      - clic: "main a[href$='/titulacion/gestion/{tramite}']"
+      - cargar: ""
+      - desplazar: ".tit-doc:has(h4:has-text('Certificado de estudios de licenciatura'))"
+      - clic: ".tit-doc:has(h4:has-text('Certificado de estudios de licenciatura')) button:has-text('Formato correcto y legible')"
+      - cargar: ""
+      - desplazar: ".tit-doc:has(h4:has-text('Certificado de servicio social'))"
+      - escribir: [".tit-doc:has(h4:has-text('Certificado de servicio social')) input[name=comentario]", "El PDF está cortado: falta la parte inferior con el sello."]
+      - clic: ".tit-doc:has(h4:has-text('Certificado de servicio social')) button:has-text('Devolver')"
+      - cargar: ""
+      - sesion: ["{correo}", "{clave}"]
+      - actor: [Regina Ejemplo, Pasante]
+      - ir: "titulacion/licenciatura/tramite/{tramite}"
+      - desplazar: "#checklist summary:has-text('Corrige y vuelve a subir')"
+      - resaltar: "#checklist details:has(summary:has-text('Corrige y vuelve a subir'))"
+  - decir: >-
+      Los certificados y la constancia de inglés también se cotejan con el original. Llévalos al Departamento de Titulación
+      cuando quieras; también puede llevarlos un amigo o familiar. Solo se comparan y se te devuelven.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#cotejo-originales"
+      - resaltar: "#cotejo-originales"
+  - decir: >-
+      Laura presiona «Cotejado con el original» y en tu lista cambia a «Original cotejado». Sin todos los cotejos no podrás
+      programar tu examen definitivo.
+    hacer:
+      - quitar_resaltes: ""
+      - sesion: ["{personal}", "{clave}"]
+      - actor: [Laura Ejemplo, Titulación]
+      - ir: "titulacion/gestion/{tramite}"
+      - desplazar: ".tit-doc:has(h4:has-text('Certificado de estudios de licenciatura'))"
+      - clic: ".tit-doc:has(h4:has-text('Certificado de estudios de licenciatura')) button:has-text('Cotejado con el original')"
+      - cargar: ""
+      - sesion: ["{correo}", "{clave}"]
+      - actor: [Regina Ejemplo, Pasante]
+      - ir: "titulacion/licenciatura/tramite/{tramite}"
+      - desplazar: "#doc-cert_licenciatura"
+      - resaltar: "#doc-cert_licenciatura .tit-chip:has-text('Original cotejado')"

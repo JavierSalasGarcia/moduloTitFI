@@ -1,0 +1,28 @@
+modulo_titulo: Titulación de licenciatura
+titulo: Titularte sin trabajo escrito
+pregunta: ¿Cómo titularte sin trabajo escrito?
+subtitulo: Aprovechamiento académico, EGEL y créditos en estudios avanzados, de la solicitud a la toma de protesta.
+descripcion: >-
+  Para pasantes de licenciatura: las tres opciones sin trabajo escrito y sus requisitos, la solicitud de cada una (incluida
+  la segunda presentación del EGEL y la carta de afinidad de créditos), los documentos para la toma de protesta con su
+  validación y cotejo con el original, y la toma de protesta con su resultado.
+cursos: [Alumnos, Titulación de licenciatura]
+# Quiénes aparecen (panel de participantes): los tramos viven en otros archivos, así que se declaran aquí.
+participantes:
+  - {actor: [Regina Ejemplo, Pasante], genero: [Regina Ejemplo, femenino]}
+  - {actor: [Laura Ejemplo, Titulación], genero: [Laura Ejemplo, femenino]}
+datos:
+  usuario: regina.t.ejemplo
+  correo: "{usuario}@uaemex.mx"
+  clave: Tutorial-2026!
+  persona: Regina Ejemplo Montiel
+  genero: femenino
+  cuenta: "2012345"
+  plan: ICO-F2
+  fecha_egel: "14112026"
+  personal: laura.ejemplo@uaemex.mx
+tramos:
+  - titulacion_sin_escrito/01_eliges_tu_opcion
+  - titulacion_sin_escrito/02_solicitud_de_tu_opcion
+  - titulacion_sin_escrito/03_documentos_toma_de_protesta
+  - titulacion_sin_escrito/04_toma_de_protesta
