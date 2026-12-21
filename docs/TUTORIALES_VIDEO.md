@@ -113,6 +113,10 @@ en caché (por texto: si la frase no cambia no se vuelve a sintetizar) y los cua
    - La voz va a velocidad normal (1.0; el Subdirector Académico descartó 1.15× el 2026-12-21). `TUTORIALES_VELOCIDAD` la cambia sin alterar el tono.
    - Antes de grabar, la narración se manda al Subdirector Académico para su visto bueno.
 
+**Nunca se menciona el dominio del sitio** (está en prueba y puede cambiar; decisión del Subdirector Académico, 2026-12-21):
+se dice «Abre Traza FI en tu navegador». `motor.revisar_texto_prohibido` hace fallar el ensayo y la grabación si la
+narración, la pregunta o los títulos lo contienen, y `avisar_dominio_en_pantalla` avisa si aparece en el texto visible.
+
 Nombres ficticios: solo con apellido «Ejemplo» y sin parecido con personas reales. Las cuentas que entran a Traza FI
 deben ser de uaemex.mx (el inicio de sesión no admite otro dominio), así que usan `nombre.ejemplo@uaemex.mx`; un invitado
 sin cuenta usa `@ejemplo.com` o `@ejemplo.mx`.

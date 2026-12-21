@@ -79,7 +79,6 @@ VELOCIDAD = float(os.environ.get('TUTORIALES_VELOCIDAD', '1.0'))   # 1.0: el Sub
 
 # Cómo debe leer la voz algunas palabras; el subtítulo conserva la escritura original.
 PRONUNCIACION = [
-    (r'\bfingenieria\.mx\b', 'efe ingeniería punto eme equis'),
     (r'\bTraza FI\b', 'Traza efe i'),
     (r'\bUAEMéx\b|\bUAEMEX\b|\bUAEM\b', 'uaem'),
     (r'\b2FA\b', 'verificación en dos pasos'),
@@ -1142,6 +1141,37 @@ def capitulo(ruta, numero, titulo, serie, tam=None):
     im.save(ruta, 'JPEG', quality=92, subsampling=2)
 
 
+# Los videos nunca nombran el dominio del sitio: está en prueba y puede cambiar (decisión del Subdirector Académico, 2026-12-21).
+PROHIBIDO = re.compile(r'fingenieria', re.I)
+
+
+def revisar_texto_prohibido(guion):
+    """Falla si la narración, la pregunta, los títulos o la descripción mencionan el dominio del sitio."""
+    malos = []
+    def recorrer(x, ruta):
+        if isinstance(x, str) and PROHIBIDO.search(x):
+            malos.append(ruta)
+        elif isinstance(x, dict):
+            for k, v in x.items():
+                if k not in ('datos', 'antes', 'hacer'):
+                    recorrer(v, ruta + '.' + str(k))
+        elif isinstance(x, list):
+            for i, v in enumerate(x):
+                recorrer(v, '%s[%d]' % (ruta, i))
+    recorrer(guion, 'guion')
+    if malos:
+        raise RuntimeError('El guion menciona el dominio del sitio (nunca debe decirse en los videos): ' + ', '.join(malos))
+
+
+def avisar_dominio_en_pantalla(g, paso):
+    """Avisa si el texto visible de la página muestra el dominio del sitio."""
+    try:
+        if PROHIBIDO.search(g.pg.evaluate('() => document.body ? document.body.innerText : ""')):
+            print('  AVISO: la pantalla muestra el dominio del sitio en el paso «%s…»' % paso[:50], flush=True)
+    except Exception:
+        pass
+
+
 def generar(ruta_guion, solo_voz=False, formatos=('horizontal', 'vertical')):
     """Genera los videos de un guion YAML (simple o compuesto por tramos), uno por formato: horizontal (nombre.mp4) y
     vertical (nombre_vertical.mp4). La voz se sintetiza una sola vez. Devuelve las rutas de los .mp4."""
@@ -1149,6 +1179,7 @@ def generar(ruta_guion, solo_voz=False, formatos=('horizontal', 'vertical')):
     from playwright.sync_api import sync_playwright
     guion = yaml.safe_load(open(ruta_guion, encoding='utf-8'))
     completar_guion(guion, ruta_guion)
+    revisar_texto_prohibido(guion)
     nombre = guion['serie_carpeta'] + '/' + guion['id']
     voz = nueva_voz()
     partes = partes_del_video(guion)
@@ -1213,6 +1244,7 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
                     if wav:
                         frases.append((t_portada + desfase + inicio, wav, _con_datos(paso['decir'], contexto)))
                     ejecutar(g, paso.get('hacer', []), contexto)
+                    avisar_dominio_en_pantalla(g, paso.get('decir') or '')
                     resto = dur - (g.ahora() - inicio)
                     if resto > 0:
                         g.pausa(resto)

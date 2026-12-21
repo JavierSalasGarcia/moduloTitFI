@@ -21,7 +21,7 @@
     </ol>
     <p class="texto-suave" style="margin:8px 0 0;font-size:13px">Si tu Safari muestra el botón <strong>Compartir</strong> directamente en la barra (iPad o versiones anteriores a iOS 26), tócalo y continúa con «Agregar a pantalla de inicio». Si no ves «Agregar a pantalla de inicio», desliza hacia abajo la lista de opciones.</p>
   </div>
-  <div id="inst-safari" hidden><p style="margin:0">En iPhone y iPad abre <strong>fingenieria.mx</strong> en <strong>Safari</strong> para poder instalarla (requiere iOS 16.4 o posterior).</p></div>
+  <div id="inst-safari" hidden><p style="margin:0">En iPhone y iPad abre esta página en <strong>Safari</strong> para poder instalarla (requiere iOS 16.4 o posterior).</p></div>
   <div id="inst-manual" hidden>
     <p style="margin:0 0 6px">Tu navegador no ofrece la instalación directa en este momento. Ábrela en <strong>Google Chrome</strong> (Android o computadora) o <strong>Microsoft Edge</strong>:</p>
     <p style="margin:0 0 6px"><a class="btn" href="<?= e(url('notificaciones/app')) ?>" target="_blank" rel="noopener">Abrir esta página en una ventana nueva</a></p>

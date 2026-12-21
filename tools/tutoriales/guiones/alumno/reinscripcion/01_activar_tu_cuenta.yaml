@@ -16,7 +16,7 @@ antes:
   - preparar: [reins_alumno, "{correo}", "{cuenta}", Regina, Ejemplo, Montiel, ICO-F19]
   - ir: login
 pasos:
-  - decir: Entra a fingenieria.mx y presiona «Crear mi cuenta».
+  - decir: Abre Traza FI en tu navegador y presiona «Crear mi cuenta».
     hacer:
       - actor: [Regina Ejemplo, Alumna]
       - clic: "a:has-text('Crear mi cuenta') >> visible=true"

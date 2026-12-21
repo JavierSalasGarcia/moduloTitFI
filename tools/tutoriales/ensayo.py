@@ -22,6 +22,7 @@ ruta = os.path.abspath(sys.argv[1])
 solo = int(sys.argv[2]) if len(sys.argv) > 2 else None
 guion = yaml.safe_load(open(ruta, encoding='utf-8'))
 motor.completar_guion(guion, ruta)
+motor.revisar_texto_prohibido(guion)
 motor.PAUSA = 0
 FOTOS = os.path.join(motor.TRABAJO, 'ensayo')
 os.makedirs(FOTOS, exist_ok=True)
@@ -40,6 +41,7 @@ with sync_playwright() as pw:
             for i, p in enumerate(parte['pasos'], 1):
                 for accion in p.get('hacer', []):
                     motor.ejecutar(g, [accion], ctx)
+                motor.avisar_dominio_en_pantalla(g, p.get('decir') or '')
                 print('  ok', n, i, (p.get('decir') or '')[:70])
             g.pg.screenshot(path=os.path.join(FOTOS, 'tramo_%d.png' % n))
             print('TRAMO OK', n, parte.get('id_tramo') or '')
