@@ -37,21 +37,18 @@ final class Pendientes
                 $r[$clave] = ['nombre' => $nombres[$clave] ?? $clave, 'items' => $items];
             }
         }
+        // La insignia del menú usa este mismo conteo: así nunca marca algo que la lista ya no muestra.
+        $_SESSION['_pendientes'] = ['t' => time(), 'u' => (int) Auth::id(), 'n' => array_sum(array_map(static fn(array $g): int => count($g['items']), $r))];
         return $r;
     }
 
-    /** Total para la insignia del menú; se recalcula como máximo cada 90 segundos por sesión. */
+    /** Total para la insignia del menú; se recalcula cada 90 segundos por sesión y después de cada acción (Router). */
     public static function total(): int
     {
         $c = $_SESSION['_pendientes'] ?? null;
         if (is_array($c) && ($c['t'] ?? 0) > time() - 90 && ($c['u'] ?? 0) === (int) Auth::id()) {
             return (int) $c['n'];
         }
-        $n = 0;
-        foreach (self::agrupados() as $g) {
-            $n += count($g['items']);
-        }
-        $_SESSION['_pendientes'] = ['t' => time(), 'u' => (int) Auth::id(), 'n' => $n];
-        return $n;
+        return array_sum(array_map(static fn(array $g): int => count($g['items']), self::agrupados()));
     }
 }

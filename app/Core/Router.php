@@ -47,6 +47,9 @@ final class Router
         Auth::validarVigencia();
         AccessControl::refresh();
         $metodo = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+        if ($metodo === 'POST') {
+            unset($_SESSION['_pendientes']);   // una acción puede atender un pendiente: la insignia se vuelve a contar
+        }
         $base   = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
         $ruta   = rawurldecode(parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?? '/');
         if (str_contains($ruta, "\0") || str_contains($ruta, '\\')) {
