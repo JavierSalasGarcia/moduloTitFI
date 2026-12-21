@@ -39,7 +39,8 @@ coordinador vigente de la carrera; si cambia la persona, el sucesor hereda todo.
 
 Regla (acuerdo del 2026-12-21): la fecha límite es el **día 19 del mes en que termina el trimestre** (19 de marzo, 19 de junio,
 19 de septiembre), para que dé tiempo de integrar los resultados; la del 4.º trimestre es el **1 de diciembre**, porque en diciembre
-todo termina el día 12. Se aplicó a las 2,676 entregas 2027-2030 con registro en `pdm_bitacora` (`accion = 'fecha'`).
+todo termina el día 12. En 2030 el 3.er trimestre, último de la administración, vence el **19 de agosto** (recordatorio el 11 de
+agosto). Se aplicó a las 2,676 entregas 2027-2030 con registro en `pdm_bitacora` (`accion = 'fecha'`).
 Ocho días antes (11 de marzo, junio y septiembre; 23 de noviembre) `Avisos` manda un recordatorio con lo que sigue sin evidencia
 al titular del puesto o, si la tarea tiene comisión aprobada, a su Responsable y colaboradores.
 Se sube un solo `.zip` de hasta 50 MB (se valida la firma ZIP) a `storage/metas/<id>/`, fuera de `public/`; se descarga solo

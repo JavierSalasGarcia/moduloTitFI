@@ -48,7 +48,7 @@ $q = static fn(array $extra): string => url('metas') . '?' . http_build_query(ar
 
 <section class="tarjeta">
   <p class="texto-suave" style="margin-top:0">Cada tarea se hace y se registra <strong>a más tardar el día 19 del mes en que termina el trimestre</strong>
-    (19 de marzo, 19 de junio y 19 de septiembre; el 4.º trimestre, <strong>el 1 de diciembre</strong>), subiendo sus evidencias en un .zip.
+    (19 de marzo, 19 de junio y 19 de septiembre; el 4.º trimestre, <strong>el 1 de diciembre</strong>; en 2030 el 3.er trimestre, último de la administración, vence el 19 de agosto), subiendo sus evidencias en un .zip.
     Ocho días antes llega un recordatorio. Si la atiende una comisión,
     ella las sube y la coordinación las acepta o las regresa con observaciones; si no, las sube la coordinación y las valida la Subdirección Académica
     (coordinaciones de docencia y Posgrado) o Planeación (las demás áreas).

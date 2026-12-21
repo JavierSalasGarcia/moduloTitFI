@@ -4,7 +4,7 @@
  "generado": "2026-12-21",
  "reglas": {
   "holgura": "Metas de cantidad: +30 % redondeado hacia arriba al repartir. Porcentajes/tasas y niveles (matrícula, padrones): no se inflan.",
-  "trimestres": "T1 ene-mar, T2 abr-jun, T3 jul-sep, T4 oct-dic. Fecha límite = día 19 del mes en que termina el trimestre (19 mar, 19 jun, 19 sep) para integrar los resultados; el 4.º trimestre, 1 de diciembre (todo termina el 12 de diciembre). Recordatorio 8 días antes.",
+  "trimestres": "T1 ene-mar, T2 abr-jun, T3 jul-sep, T4 oct-dic. Fecha límite = día 19 del mes en que termina el trimestre (19 mar, 19 jun, 19 sep) para integrar los resultados; el 4.º trimestre, 1 de diciembre (todo termina el 12 de diciembre). En 2030 el 3.er trimestre vence el 19 de agosto. Recordatorio 8 días antes.",
   "semestre": "A = feb-jul (T1, T2); B = ago-ene (T3, T4).",
   "registro": "'ejecución' = acciones por realizar en el trimestre; 'corte'/'avance' = reporte del nivel o porcentaje; 'cierre' = último corte del año.",
   "coordinaciones_docencia": {
@@ -792,7 +792,7 @@
        "cantidad": 100.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -955,7 +955,7 @@
        "cantidad": 100.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -1118,7 +1118,7 @@
        "cantidad": 100.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -1277,7 +1277,7 @@
        "cantidad": 100.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -1436,7 +1436,7 @@
        "cantidad": 100.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -1599,7 +1599,7 @@
        "cantidad": 100.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -1784,7 +1784,7 @@
        "cantidad": 100.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -1947,7 +1947,7 @@
        "cantidad": 100.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -2110,7 +2110,7 @@
        "cantidad": 100.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -2269,7 +2269,7 @@
        "cantidad": 100.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -2428,7 +2428,7 @@
        "cantidad": 100.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -2591,7 +2591,7 @@
        "cantidad": 100.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -2772,7 +2772,7 @@
        "cantidad": 71.57,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -2931,7 +2931,7 @@
        "cantidad": 71.57,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -3090,7 +3090,7 @@
        "cantidad": 71.57,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -3249,7 +3249,7 @@
        "cantidad": 71.57,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -3408,7 +3408,7 @@
        "cantidad": 71.57,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -3567,7 +3567,7 @@
        "cantidad": 71.57,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -4130,7 +4130,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -4311,7 +4311,7 @@
        "cantidad": 100.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -4470,7 +4470,7 @@
        "cantidad": 100.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -4629,7 +4629,7 @@
        "cantidad": 100.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -4788,7 +4788,7 @@
        "cantidad": 100.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -4947,7 +4947,7 @@
        "cantidad": 100.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -5106,7 +5106,7 @@
        "cantidad": 100.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -5297,7 +5297,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -5774,7 +5774,7 @@
        "cantidad": 80.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -5933,7 +5933,7 @@
        "cantidad": 80.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -6092,7 +6092,7 @@
        "cantidad": 80.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -6251,7 +6251,7 @@
        "cantidad": 80.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -6410,7 +6410,7 @@
        "cantidad": 80.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -6569,7 +6569,7 @@
        "cantidad": 80.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -6746,7 +6746,7 @@
        "cantidad": 338,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -6901,7 +6901,7 @@
        "cantidad": 276,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -7056,7 +7056,7 @@
        "cantidad": 293,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -7211,7 +7211,7 @@
        "cantidad": 167,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -7366,7 +7366,7 @@
        "cantidad": 164,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -7521,7 +7521,7 @@
        "cantidad": 62,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -7698,7 +7698,7 @@
        "cantidad": 3,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -7853,7 +7853,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -8008,7 +8008,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -8163,7 +8163,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -8318,7 +8318,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -8473,7 +8473,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -8628,7 +8628,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -8809,7 +8809,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -8968,7 +8968,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -9127,7 +9127,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -9259,7 +9259,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -9606,7 +9606,7 @@
        "cantidad": 793,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -9761,7 +9761,7 @@
        "cantidad": 647,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -9916,7 +9916,7 @@
        "cantidad": 686,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -10071,7 +10071,7 @@
        "cantidad": 391,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -10226,7 +10226,7 @@
        "cantidad": 386,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -10381,7 +10381,7 @@
        "cantidad": 146,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -10562,7 +10562,7 @@
        "cantidad": 3.49,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -10721,7 +10721,7 @@
        "cantidad": 3.49,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -10880,7 +10880,7 @@
        "cantidad": 3.49,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -11039,7 +11039,7 @@
        "cantidad": 3.49,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -11198,7 +11198,7 @@
        "cantidad": 3.49,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -11357,7 +11357,7 @@
        "cantidad": 3.49,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -11808,7 +11808,7 @@
        "cantidad": 8.21,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -11971,7 +11971,7 @@
        "cantidad": 8.21,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -12134,7 +12134,7 @@
        "cantidad": 8.21,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -12297,7 +12297,7 @@
        "cantidad": 8.21,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -12460,7 +12460,7 @@
        "cantidad": 8.21,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -12623,7 +12623,7 @@
        "cantidad": 8.21,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -12836,7 +12836,7 @@
        "cantidad": 7.81,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -12999,7 +12999,7 @@
        "cantidad": 7.81,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -13162,7 +13162,7 @@
        "cantidad": 7.81,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -13325,7 +13325,7 @@
        "cantidad": 7.81,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -13488,7 +13488,7 @@
        "cantidad": 7.81,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -13651,7 +13651,7 @@
        "cantidad": 7.81,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -13856,7 +13856,7 @@
        "cantidad": 1350,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -14033,7 +14033,7 @@
        "cantidad": 93.28,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -14210,7 +14210,7 @@
        "cantidad": 38,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -14387,7 +14387,7 @@
        "cantidad": 19,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -14720,7 +14720,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -14897,7 +14897,7 @@
        "cantidad": 80,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -15074,7 +15074,7 @@
        "cantidad": 4,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -15255,7 +15255,7 @@
        "cantidad": 4,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -15432,7 +15432,7 @@
        "cantidad": 15.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -15609,7 +15609,7 @@
        "cantidad": 7,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -15786,7 +15786,7 @@
        "cantidad": 100.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -15963,7 +15963,7 @@
        "cantidad": 50.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -16140,7 +16140,7 @@
        "cantidad": 50.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -16308,7 +16308,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -16577,7 +16577,7 @@
        "cantidad": 36.36,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -16754,7 +16754,7 @@
        "cantidad": 25.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -16931,7 +16931,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -17108,7 +17108,7 @@
        "cantidad": 2,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -17285,7 +17285,7 @@
        "cantidad": 2,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -17462,7 +17462,7 @@
        "cantidad": 4,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -17639,7 +17639,7 @@
        "cantidad": 2,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -17816,7 +17816,7 @@
        "cantidad": 2,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -17966,7 +17966,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -18272,7 +18272,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -18449,7 +18449,7 @@
        "cantidad": 10.44,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -18626,7 +18626,7 @@
        "cantidad": 31.75,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -18803,7 +18803,7 @@
        "cantidad": 25.67,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -18980,7 +18980,7 @@
        "cantidad": 8,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -19161,7 +19161,7 @@
        "cantidad": 10.13,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -19320,7 +19320,7 @@
        "cantidad": 10.13,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -19479,7 +19479,7 @@
        "cantidad": 10.13,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -19638,7 +19638,7 @@
        "cantidad": 10.13,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -19797,7 +19797,7 @@
        "cantidad": 10.13,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -19956,7 +19956,7 @@
        "cantidad": 10.13,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -20151,7 +20151,7 @@
        "cantidad": 10.13,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -20310,7 +20310,7 @@
        "cantidad": 10.13,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -20469,7 +20469,7 @@
        "cantidad": 10.13,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -20628,7 +20628,7 @@
        "cantidad": 10.13,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -20787,7 +20787,7 @@
        "cantidad": 10.13,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -20946,7 +20946,7 @@
        "cantidad": 10.13,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -21123,7 +21123,7 @@
        "cantidad": 14.24,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -21278,7 +21278,7 @@
        "cantidad": 14.24,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -21433,7 +21433,7 @@
        "cantidad": 14.24,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -21588,7 +21588,7 @@
        "cantidad": 14.24,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -21743,7 +21743,7 @@
        "cantidad": 14.24,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -21898,7 +21898,7 @@
        "cantidad": 14.24,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -22079,7 +22079,7 @@
        "cantidad": 25.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -22238,7 +22238,7 @@
        "cantidad": 25.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -22397,7 +22397,7 @@
        "cantidad": 25.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -22556,7 +22556,7 @@
        "cantidad": 25.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -22715,7 +22715,7 @@
        "cantidad": 25.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -22874,7 +22874,7 @@
        "cantidad": 25.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -23051,7 +23051,7 @@
        "cantidad": 25.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -23206,7 +23206,7 @@
        "cantidad": 25.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -23361,7 +23361,7 @@
        "cantidad": 25.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -23516,7 +23516,7 @@
        "cantidad": 25.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -23671,7 +23671,7 @@
        "cantidad": 25.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -23826,7 +23826,7 @@
        "cantidad": 25.0,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -24135,7 +24135,7 @@
        "cantidad": 29,
        "unidad": "nivel al corte",
        "registro": "cierre",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -24312,7 +24312,7 @@
        "cantidad": 48.57,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -24611,7 +24611,7 @@
        "cantidad": 15.87,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -24788,7 +24788,7 @@
        "cantidad": 23.81,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -24965,7 +24965,7 @@
        "cantidad": 19.44,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -25367,7 +25367,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -25595,7 +25595,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -25751,7 +25751,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -26006,7 +26006,7 @@
        "cantidad": 93,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -26183,7 +26183,7 @@
        "cantidad": 74,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -26514,7 +26514,7 @@
        "cantidad": 16.24,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -27229,7 +27229,7 @@
        "cantidad": 2,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -27406,7 +27406,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -27556,7 +27556,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -27889,7 +27889,7 @@
        "cantidad": 24.98,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -28300,7 +28300,7 @@
        "cantidad": 2,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -28566,7 +28566,7 @@
        "cantidad": 5.3,
        "unidad": "% meta anual",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -28743,7 +28743,7 @@
        "cantidad": 1,
        "unidad": "servicio operando (1=sí)",
        "registro": "cierre anual",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -29055,7 +29055,7 @@
        "cantidad": 1,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -29466,7 +29466,7 @@
        "cantidad": 6,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -29643,7 +29643,7 @@
        "cantidad": 2,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]
@@ -29820,7 +29820,7 @@
        "cantidad": 2,
        "unidad": "acciones o personas",
        "registro": "ejecución",
-       "fecha_limite": "2030-09-19",
+       "fecha_limite": "2030-08-19",
        "semestre": "2030B"
       }
      ]

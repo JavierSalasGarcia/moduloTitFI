@@ -127,6 +127,9 @@ final class Avisos
     /** Fecha límite del trimestre en texto: «19 de junio», «1 de diciembre». */
     public static function limite(int $anio, int $tri): string
     {
+        if ($anio === 2030 && $tri === 3) {
+            return '19 de agosto';   // último trimestre de la administración
+        }
         return [1 => '19 de marzo', 2 => '19 de junio', 3 => '19 de septiembre', 4 => '1 de diciembre'][$tri] ?? '';
     }
 
