@@ -64,6 +64,7 @@ VELOCIDAD = float(os.environ.get('TUTORIALES_VELOCIDAD', '1.15'))   # 1.15× apr
 
 # Cómo debe leer la voz algunas palabras; el subtítulo conserva la escritura original.
 PRONUNCIACION = [
+    (r'\bfingenieria\.mx\b', 'efe ingeniería punto eme equis'),
     (r'\bTraza FI\b', 'Traza efe i'),
     (r'\bUAEMéx\b|\bUAEMEX\b|\bUAEM\b', 'uaem'),
     (r'\b2FA\b', 'verificación en dos pasos'),

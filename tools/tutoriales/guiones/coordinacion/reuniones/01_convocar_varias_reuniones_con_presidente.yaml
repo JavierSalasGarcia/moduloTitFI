@@ -18,8 +18,8 @@ datos:
   clave: Tutorial-2026!
   asunto1: Academia de enero
   asunto2: Revisión de programas
-  inicio: "+7"
-  fin: "+18"
+  inicio: "+17"
+  fin: "+28"
 antes:
   - preparar: [profesor, "{coordina}", Rocío Ejemplo, femenino, Dra., "{clave}"]
   - preparar: [rol, "{coordina}", coordinador]
@@ -105,7 +105,7 @@ pasos:
       disponibilidad».
     hacer:
       - clic: ".disp-dia >> nth=0 >> [data-disp-dia]"
-      - clic: ".disp-dia >> nth=2 >> .disp-franja >> nth=1"
+      - clic: ".disp-dia >> nth=-1 >> .disp-franja >> nth=0"
       - clic: "button:has-text('Guardar mi disponibilidad')"
       - cargar: ""
   - decir: Pedro Ejemplo hace lo mismo desde su cuenta.
