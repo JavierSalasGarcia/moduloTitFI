@@ -35,6 +35,11 @@ $atraso = $e['fecha_limite'] < date('Y-m-d') && in_array($e['estado'], ['pendien
 
 <section class="tarjeta" style="margin-top:16px">
   <h2><?= (int) $e['anio'] ?>, <?= (int) $e['trimestre'] ?>.º trimestre <small class="texto-suave">· <?= e($e['registro']) ?></small></h2>
+  <?php $otras = array_filter($hermanas, static fn($h) => (int) $h['id'] !== (int) $e['id']); if ($otras): ?>
+    <p style="padding:8px 12px;border-radius:6px;background:#eef4ee">Esta misma tarea cuenta también para
+      <?= implode(', ', array_map(static fn($h) => '<a href="' . e(url('metas/entrega/' . (int) $h['id'])) . '"><strong>' . e($h['meta_id']) . '</strong></a>', $otras)) ?>:
+      la evidencia se sube y se revisa una sola vez para todas.</p>
+  <?php endif; ?>
   <p>Programado: <strong><?= e(Metas::cantidad($e)) ?></strong> · Fecha límite:
     <strong<?= $atraso ? ' style="color:#a33"' : '' ?>><?= e(date('d/m/Y', strtotime($e['fecha_limite']))) ?></strong><?= $atraso ? ' (atrasada)' : '' ?> ·
     Estado: <span style="padding:2px 8px;border-radius:10px;background:<?= $colores[$e['estado']] ?>"><?= e(Metas::ESTADOS[$e['estado']]) ?></span></p>

@@ -5,7 +5,7 @@ use App\Modules\Metas\Services\Puestos;
 $colores = ['pendiente' => '#f4f4f0', 'enviada' => '#e6eefb', 'aceptada' => '#e5f3e8', 'observaciones' => '#fdf0dc'];
 $hoy = date('Y-m-d');
 // «Proyecto 2. Estudios profesionales…» → «Proyecto 2 · Estudios profesionales…»
-$proyecto = static fn(array $e): string => mb_strimwidth((string) preg_replace('/^Proyecto\s+(\d+)\.\s*/u', 'Proyecto $1 · ', (string) $e['objetivo']), 0, 80, '…');
+$proyecto = static fn(array $e): string => preg_match('/^Proyecto\s+(\d+)/u', (string) $e['objetivo'], $m) ? 'Proyecto ' . $m[1] : '';
 $q = static fn(array $extra): string => url('metas') . '?' . http_build_query(array_filter(array_merge(
     ['ver' => $periodo['valor'] === '' ? 'todo' : $periodo['valor'], 'puesto' => $filtro ?: null], $extra), static fn($v) => $v !== null && $v !== ''));
 ?>
@@ -27,7 +27,7 @@ $q = static fn(array $extra): string => url('metas') . '?' . http_build_query(ar
 .mt-meta{display:block;margin:2px 0;font-size:13px;color:#5a6b5d}
 .mt-cuenta{font-size:13px;color:#5a6b5d;margin:8px 0 2px;border-top:1px solid #eef1ee;padding-top:6px}
 .mt-fila{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed #eef1ee}
-.mt-fila:last-child{border-bottom:0}.mt-acc{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.mt-acc2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .mt-pie{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:14px}
 @media (max-width:700px){
   .mt-envoltura{overflow-x:visible!important}
@@ -82,13 +82,6 @@ $porTri = [];
 foreach ($entregas as $e) {
     $porTri[$e['anio'] . '-T' . $e['trimestre']][] = $e;
 }
-$queHacer = static function (array $e): string {
-    $c = Metas::cantidad($e);
-    if (str_contains((string) $e['registro'], 'ejecuci')) {
-        return 'Realizar en este trimestre: ' . $c;
-    }
-    return (str_contains((string) $e['registro'], 'cierre') ? 'Reportar el cierre del año' : 'Reportar el avance') . ' hacia la meta anual de ' . $c;
-};
 ?>
 <h2 style="margin:20px 0 4px"><?= $filtro !== '' ? e(Puestos::nombre($filtro)) : ($mios ? 'Lo que le toca a tu área' : 'Entregas programadas') ?></h2>
 <p class="texto-suave" style="margin:0 0 8px"><?= e(Metas::nombrePeriodo($periodo)) ?> · <?= count($entregas) ?> registro(s)</p>
@@ -96,44 +89,43 @@ $queHacer = static function (array $e): string {
   <section class="tarjeta"><div class="ux-empty">No hay nada programado en este periodo.</div></section>
 <?php endif; ?>
 <?php foreach ($porTri as $clave => $grupo): $a0 = (int) $grupo[0]['anio']; $t0 = (int) $grupo[0]['trimestre'];
-    // Una tarjeta por tarea: si varias metas piden la misma actividad (p. ej. PD02-03 y PD02-04), se muestra una vez.
+    // Una tarjeta por tarea: si varias metas piden la misma actividad con la misma evidencia (p. ej. PD02-03 y PD02-04),
+    // se muestran juntas y la evidencia se sube una vez para todas.
     $tareas = [];
     foreach ($grupo as $e) {
-        $acts = json_decode((string) $e['actividades'], true) ?: [];
-        $k = $e['puesto'] . '|' . ($acts ? mb_strtolower(implode('|', array_map(static fn($a) => trim((string) ($a['descripcion'] ?? '')), $acts))) : $e['meta_id']);
-        $tareas[$k]['acts'] = $acts;
-        $tareas[$k]['puesto'] = $e['puesto'];
-        $tareas[$k]['metas'][] = $e;
+        $tareas[Metas::claveTarea($e)][] = $e;
     } ?>
-  <h3 class="mt-tri"><?= e(Metas::nombreTrimestre($a0, $t0)) ?>
-    <small>· hacer y registrar a más tardar el <?= e(date('d/m/Y', strtotime($grupo[0]['fecha_limite']))) ?></small></h3>
-  <?php foreach ($tareas as $ta): ?>
+  <h3 class="mt-tri"><?= e(Metas::nombreTrimestre($a0, $t0)) ?></h3>
+  <?php foreach ($tareas as $metas): $e = $metas[0]; $acts = json_decode((string) $e['actividades'], true) ?: [];
+      $pend = in_array($e['estado'], ['pendiente', 'observaciones'], true); $atraso = $e['fecha_limite'] < $hoy && $pend;
+      $estados = array_unique(array_column($metas, 'estado')); ?>
   <article class="mt-carta">
-    <?php if ($ta['acts']): ?>
-      <?php foreach ($ta['acts'] as $ac): ?>
-        <p class="mt-hacer"><strong><?= e((string) ($ac['descripcion'] ?? '')) ?></strong>
-          <?php if (!empty($ac['evidencia'])): ?><br><small class="texto-suave">Evidencia: <?= e((string) $ac['evidencia']) ?></small><?php endif; ?></p>
-      <?php endforeach; ?>
-    <?php else: ?>
-      <p class="mt-hacer"><strong><?= e((string) $ta['metas'][0]['texto']) ?></strong></p>
+    <?php if ($acts): foreach ($acts as $ac): ?>
+      <p class="mt-hacer"><strong><?= e((string) ($ac['descripcion'] ?? '')) ?></strong>
+        <?php if (!empty($ac['evidencia'])): ?><span class="mt-meta">Evidencia: <?= e((string) $ac['evidencia']) ?></span><?php endif; ?></p>
+    <?php endforeach; else: ?>
+      <p class="mt-hacer"><strong><?= e((string) $e['texto']) ?></strong></p>
     <?php endif; ?>
-    <?php if (count($lista) > 1): ?><p class="mt-meta"><?= e(Puestos::nombre($ta['puesto'])) ?></p><?php endif; ?>
-    <div class="mt-cuenta"><?= count($ta['metas']) > 1 ? 'Cuenta para estas metas del plan:' : 'Meta del plan:' ?></div>
-    <?php foreach ($ta['metas'] as $e): $pend = in_array($e['estado'], ['pendiente', 'observaciones'], true); $atraso = $e['fecha_limite'] < $hoy && $pend; ?>
-      <div class="mt-fila">
-        <div>
-          <a href="<?= e(url('metas/entrega/' . (int) $e['id'])) ?>"><strong><?= e($e['meta_id']) ?></strong></a>
-          <?php if ($e['revisar']): ?><span class="mt-revisar" title="<?= e((string) $e['nota']) ?>">por confirmar</span><?php endif; ?>
-          <?php if ($e['rol'] === 'apoyo'): ?><span class="mt-revisar" style="background:#eef1f6;color:#334">apoyo</span><?php endif; ?>
-          <span class="mt-meta"><?= e(mb_strimwidth((string) $e['texto'], 0, 150, '…')) ?></span>
-          <span class="mt-meta"><?= e($queHacer($e)) ?><?= $atraso ? ' · <strong style="color:#a33">atrasada</strong>' : '' ?></span>
-        </div>
-        <div class="mt-acc">
-          <span class="mt-estado" style="background:<?= $colores[$e['estado']] ?>"><?= e(Metas::ESTADOS[$e['estado']]) ?></span>
-          <a class="btn btn-mini<?= $pend && in_array($e['puesto'], $mios, true) ? ' btn-primario' : '' ?>" href="<?= e(url('metas/entrega/' . (int) $e['id'])) ?>"><?= $pend && in_array($e['puesto'], $mios, true) ? 'Subir evidencia' : 'Abrir' ?></a>
-        </div>
-      </div>
-    <?php endforeach; ?>
+    <div class="mt-cuenta">
+      <strong><?= e(implode(' · ', array_column($metas, 'meta_id'))) ?></strong>
+      <?php foreach ($metas as $m): ?>
+        <?php if ($m['revisar']): ?><span class="mt-revisar" title="<?= e((string) $m['nota']) ?>"><?= e($m['meta_id']) ?> por confirmar</span><?php endif; ?>
+      <?php endforeach; ?>
+      <?php if ($e['rol'] === 'apoyo'): ?><span class="mt-revisar" style="background:#eef1f6;color:#334">apoyo</span><?php endif; ?>
+      <?php foreach ($metas as $m): ?>
+        <span class="mt-meta"><?= count($metas) > 1 ? e($m['meta_id']) . ': ' : '' ?><?= e(mb_strimwidth((string) $m['texto'], 0, 110, '…')) ?>
+          <?= str_contains((string) $m['registro'], 'ejecuci') ? ' — ' . e(Metas::cantidad($m)) . ' en este trimestre' : '' ?></span>
+      <?php endforeach; ?>
+      <?php if (count($lista) > 1): ?><span class="mt-meta"><?= e(Puestos::nombre($e['puesto'])) ?></span><?php endif; ?>
+    </div>
+    <div class="mt-pie">
+      <span<?= $atraso ? ' style="color:#a33;font-weight:600"' : '' ?>>Fecha límite: <?= e(date('d/m/Y', strtotime($e['fecha_limite']))) ?><?= $atraso ? ' (atrasada)' : '' ?></span>
+      <span class="mt-acc2">
+        <?php if (count($estados) === 1): ?><span class="mt-estado" style="background:<?= $colores[$e['estado']] ?>"><?= e(Metas::ESTADOS[$e['estado']]) ?></span>
+        <?php else: foreach ($metas as $m): ?><span class="mt-estado" style="background:<?= $colores[$m['estado']] ?>"><?= e($m['meta_id']) ?>: <?= e(Metas::ESTADOS[$m['estado']]) ?></span><?php endforeach; endif; ?>
+        <a class="btn btn-mini<?= $pend && in_array($e['puesto'], $mios, true) ? ' btn-primario' : '' ?>" href="<?= e(url('metas/entrega/' . (int) $e['id'])) ?>"><?= $pend && in_array($e['puesto'], $mios, true) ? 'Subir evidencia' : 'Abrir' ?></a>
+      </span>
+    </div>
   </article>
   <?php endforeach; ?>
 <?php endforeach; ?>

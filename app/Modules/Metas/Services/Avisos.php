@@ -48,14 +48,14 @@ final class Avisos
 
         // Inicio de trimestre: todo lo programado en el trimestre en curso.
         foreach (Database::todas(
-            "SELECT p.*, a.puesto, a.meta_id, m.texto FROM pdm_programacion p JOIN pdm_asignaciones a ON a.id = p.asignacion_id
+            "SELECT p.*, a.puesto, a.meta_id, a.actividades, m.texto FROM pdm_programacion p JOIN pdm_asignaciones a ON a.id = p.asignacion_id
                JOIN pdm_metas m ON m.id = a.meta_id WHERE p.anio = ? AND p.trimestre = ? AND p.estado IN ('pendiente','observaciones')
               ORDER BY a.meta_id", [$anio, $tri]) as $e) {
             $porPersona[$e['puesto']]['inicio'][] = $e;
         }
         // Atrasadas: pasó la fecha límite y no hay evidencia aceptada ni enviada.
         foreach (Database::todas(
-            "SELECT p.*, a.puesto, a.meta_id, m.texto FROM pdm_programacion p JOIN pdm_asignaciones a ON a.id = p.asignacion_id
+            "SELECT p.*, a.puesto, a.meta_id, a.actividades, m.texto FROM pdm_programacion p JOIN pdm_asignaciones a ON a.id = p.asignacion_id
                JOIN pdm_metas m ON m.id = a.meta_id WHERE p.fecha_limite < ? AND p.estado IN ('pendiente','observaciones')
               ORDER BY p.fecha_limite, a.meta_id", [$hoy]) as $e) {
             $porPersona[$e['puesto']]['atraso'][] = $e;
@@ -109,6 +109,17 @@ final class Avisos
 
     private static function lista(array $entregas): string
     {
+        // Una línea por tarea: las metas que comparten actividad y evidencia van juntas («PD02-03 · PD02-04»).
+        $tareas = [];
+        foreach ($entregas as $e) {
+            $k = Metas::claveTarea($e);
+            if (isset($tareas[$k])) {
+                $tareas[$k]['meta_id'] .= ' · ' . $e['meta_id'];
+            } else {
+                $tareas[$k] = $e;
+            }
+        }
+        $entregas = array_values($tareas);
         $l = [];
         foreach (array_slice($entregas, 0, 30) as $e) {
             $l[] = '- ' . $e['meta_id'] . ' (' . $e['anio'] . '-T' . $e['trimestre'] . ', fecha límite ' . date('d/m/Y', strtotime($e['fecha_limite'])) . '): '

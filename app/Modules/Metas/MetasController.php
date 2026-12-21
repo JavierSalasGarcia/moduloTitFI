@@ -30,7 +30,12 @@ final class MetasController extends Controller
         }
         $r = [];
         $hoy = date('Y-m-d');
+        $vistas = [];
         foreach (Metas::entregas($mios, ['tipo' => 'anio', 'valor' => date('Y')]) as $e) {
+            if (isset($vistas[Metas::claveTarea($e)])) {
+                continue;   // misma tarea para varias metas
+            }
+            $vistas[Metas::claveTarea($e)] = true;
             $enCurso = (int) $e['trimestre'] === Metas::trimestre();
             if (in_array($e['estado'], ['pendiente', 'observaciones'], true) && ($enCurso || $e['fecha_limite'] < $hoy)) {
                 $r[] = ['tipo' => 'Meta del Plan de Desarrollo', 'texto' => $e['meta_id'] . ' (' . $e['anio'] . '-T' . $e['trimestre'] . '): '
@@ -38,6 +43,16 @@ final class MetasController extends Controller
             }
         }
         return $r;
+    }
+
+    /** Deja una entrega por tarea (las metas que comparten actividad y evidencia se revisan juntas). */
+    private static function unaPorTarea(array $entregas): array
+    {
+        $r = [];
+        foreach ($entregas as $e) {
+            $r[Metas::claveTarea($e)] ??= $e;
+        }
+        return array_values($r);
     }
 
     public function index(): void
@@ -79,7 +94,7 @@ final class MetasController extends Controller
             'visibles' => $visibles,
             'filtro' => $filtro,
             'tableros' => $tableros,
-            'porRevisar' => array_values(array_filter(Metas::entregas(array_values(array_filter($visibles, [Puestos::class, 'revisa'])), ['tipo' => 'todo', 'valor' => '']),
+            'porRevisar' => self::unaPorTarea(array_filter(Metas::entregas(array_values(array_filter($visibles, [Puestos::class, 'revisa'])), ['tipo' => 'todo', 'valor' => '']),
                 static fn(array $e): bool => $e['estado'] === 'enviada')),
             'configura' => Puestos::configura(),
         ]);
@@ -101,6 +116,7 @@ final class MetasController extends Controller
             'titulo' => 'Meta ' . $e['meta_id'],
             'e' => $e,
             'participantes' => Metas::participantes($e['meta_id']),
+            'hermanas' => Metas::hermanas($e),
             'programacion' => Metas::programacionDe((int) $e['asignacion_id']),
             'bitacora' => Metas::bitacora(null, (int) $e['id']),
             'puedeEnviar' => in_array($e['puesto'], Puestos::mios(), true) || Puestos::esAdmin(),

@@ -167,7 +167,13 @@ final class Metas
         foreach ($puestos as $p) {
             $r[$p] = ['puesto' => $p, 'total' => 0, 'vencidas' => 0, 'aceptada' => 0, 'enviada' => 0, 'observaciones' => 0, 'pendiente' => 0, 'atrasadas' => 0];
         }
+        $vistas = [];
         foreach (self::entregas($puestos, $periodo, $soloArea) as $e) {
+            $k = self::claveTarea($e);
+            if (isset($vistas[$k])) {
+                continue;   // misma tarea para varias metas: cuenta una vez
+            }
+            $vistas[$k] = true;
             $f = &$r[$e['puesto']];
             $f['total']++;
             $f[$e['estado']]++;
@@ -195,6 +201,41 @@ final class Metas
         } catch (\Throwable) {
             return null;
         }
+    }
+
+    /** Texto en minúsculas, sin acentos ni signos, para comparar actividades. */
+    public static function normal(string $t): string
+    {
+        $t = mb_strtolower($t);
+        $t = strtr($t, ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n']);
+        return trim((string) preg_replace('/[^a-z0-9]+/', ' ', $t));
+    }
+
+    /**
+     * Clave de la tarea concreta de una entrega: mismo puesto, mismo trimestre y mismas actividades con la misma evidencia.
+     * Dos metas con la misma clave (p. ej. PD02-03 y PD02-04) son una sola tarea: se muestran juntas y la evidencia se
+     * sube y se revisa una vez para todas.
+     */
+    public static function claveTarea(array $e): string
+    {
+        $acts = json_decode((string) $e['actividades'], true) ?: [];
+        $a = $acts ? implode('|', array_map(static fn($x) => self::normal((string) ($x['descripcion'] ?? '')) . '#' . self::normal((string) ($x['evidencia'] ?? '')), $acts)) : 'meta:' . $e['meta_id'];
+        return $e['puesto'] . '|' . $e['anio'] . '-' . $e['trimestre'] . '|' . $a;
+    }
+
+    /** Entregas de la misma tarea (incluida esta). */
+    public static function hermanas(array $e): array
+    {
+        $r = [];
+        foreach (Database::todas(
+            'SELECT p.*, a.puesto, a.actividades, a.meta_id, m.texto FROM pdm_programacion p JOIN pdm_asignaciones a ON a.id = p.asignacion_id
+               JOIN pdm_metas m ON m.id = a.meta_id WHERE a.puesto = ? AND p.anio = ? AND p.trimestre = ? ORDER BY a.meta_id',
+            [$e['puesto'], (int) $e['anio'], (int) $e['trimestre']]) as $h) {
+            if (self::claveTarea($h) === self::claveTarea($e)) {
+                $r[] = $h;
+            }
+        }
+        return $r ?: [$e];
     }
 
     /** Las demás asignaciones de la meta (para ver quién más participa). */
@@ -298,16 +339,29 @@ final class Metas
         if (!move_uploaded_file((string) $archivo['tmp_name'], self::carpeta() . DIRECTORY_SEPARATOR . $relativo)) {
             throw new \RuntimeException('No se pudo guardar el archivo.');
         }
-        $anterior = self::rutaEvidencia($e);
-        Database::ejecutar(
-            "UPDATE pdm_programacion SET estado = 'enviada', logrado = ?, nota_envio = ?, evidencia_archivo = ?, evidencia_nombre = ?, evidencia_tamano = ?,
-                    enviada_por = ?, enviada_en = NOW() WHERE id = ?",
-            [$valor, mb_substr(trim($nota), 0, 1000), $relativo, mb_substr($nombre, 0, 255), $tam, Auth::id(), (int) $e['id']]
-        );
-        if ($anterior !== null) {
-            @unlink($anterior);
+        // La misma evidencia cuenta para todas las metas de la tarea que aún no están aceptadas.
+        $anteriores = [];
+        foreach (self::hermanas($e) as $h) {
+            if ($h['estado'] === 'aceptada') {
+                continue;
+            }
+            if (!empty($h['evidencia_archivo'])) {
+                $anteriores[$h['evidencia_archivo']] = $h;
+            }
+            Database::ejecutar(
+                "UPDATE pdm_programacion SET estado = 'enviada', logrado = ?, nota_envio = ?, evidencia_archivo = ?, evidencia_nombre = ?, evidencia_tamano = ?,
+                        enviada_por = ?, enviada_en = NOW() WHERE id = ?",
+                [$valor, mb_substr(trim($nota), 0, 1000), $relativo, mb_substr($nombre, 0, 255), $tam, Auth::id(), (int) $h['id']]
+            );
+            self::registrar(null, (int) $h['id'], 'envio', 'Evidencia ' . $nombre . ' (' . round($tam / 1048576, 1) . ' MB)' . ($valor !== null ? '; logrado ' . $valor : '')
+                . ((int) $h['id'] !== (int) $e['id'] ? ' (misma tarea que ' . $e['meta_id'] . ')' : ''));
         }
-        self::registrar(null, (int) $e['id'], 'envio', 'Evidencia ' . $nombre . ' (' . round($tam / 1048576, 1) . ' MB)' . ($valor !== null ? '; logrado ' . $valor : ''));
+        foreach ($anteriores as $archivo => $h) {
+            $ruta = self::rutaEvidencia($h);
+            if ($ruta !== null && !Database::valor('SELECT 1 FROM pdm_programacion WHERE evidencia_archivo = ? LIMIT 1', [$archivo])) {
+                @unlink($ruta);   // ya nadie la usa
+            }
+        }
     }
 
     /** Acepta o regresa con observaciones. @throws \InvalidArgumentException */
@@ -320,9 +374,15 @@ final class Metas
         if (!$acepta && $observaciones === '') {
             throw new \InvalidArgumentException('Escribe las observaciones para que sepan qué corregir.');
         }
-        Database::ejecutar('UPDATE pdm_programacion SET estado = ?, revisada_por = ?, revisada_en = NOW(), observaciones = ? WHERE id = ?',
-            [$acepta ? 'aceptada' : 'observaciones', Auth::id(), mb_substr($observaciones, 0, 2000), (int) $e['id']]);
-        self::registrar(null, (int) $e['id'], $acepta ? 'aceptada' : 'observaciones', $observaciones);
+        // Se revisa una vez para todas las metas de la tarea que comparten esta evidencia.
+        foreach (self::hermanas($e) as $h) {
+            if ($h['estado'] !== 'enviada' || (string) $h['evidencia_archivo'] !== (string) $e['evidencia_archivo']) {
+                continue;
+            }
+            Database::ejecutar('UPDATE pdm_programacion SET estado = ?, revisada_por = ?, revisada_en = NOW(), observaciones = ? WHERE id = ?',
+                [$acepta ? 'aceptada' : 'observaciones', Auth::id(), mb_substr($observaciones, 0, 2000), (int) $h['id']]);
+            self::registrar(null, (int) $h['id'], $acepta ? 'aceptada' : 'observaciones', $observaciones);
+        }
     }
 
     /**
