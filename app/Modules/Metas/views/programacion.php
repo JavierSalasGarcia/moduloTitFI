@@ -13,7 +13,7 @@ use App\Modules\Metas\Services\Puestos;
   <form method="post" action="<?= e(url('metas/programacion/' . (int) $a['id'])) ?>">
     <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
     <label>Puesto responsable (<?= $a['rol'] === 'apoyo' ? 'apoyo' : 'principal' ?>)
-      <select name="puesto">
+      <select name="puesto" data-sin-filtro>
         <?php foreach (Puestos::PUESTOS as $clave => $d): ?><option value="<?= e($clave) ?>"<?= $clave === $a['puesto'] ? ' selected' : '' ?>><?= e($d['nombre']) ?></option><?php endforeach; ?>
       </select></label>
     <div style="overflow-x:auto;margin-top:12px"><table class="tabla"><thead><tr><th>Trimestre</th><th>Registro</th><th>Cantidad (<?= e($filas[0]['unidad'] ?? '') ?>)</th><th>Fecha límite</th><th>Estado</th></tr></thead><tbody>
