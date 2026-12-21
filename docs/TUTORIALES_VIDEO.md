@@ -37,6 +37,15 @@ La verificación con Whisper, los reintentos con otras semillas, la caché por f
 y la limpieza de pausas son los mismos. `TUTORIALES_MOTOR_VOZ=chatterbox` vuelve a la voz anterior. Rutas:
 `TUTORIALES_QWEN_PY`, `TUTORIALES_QWEN_MODELO`, `TUTORIALES_QWEN_REFERENCIA`, `TUTORIALES_QWEN_TEXTO`.
 
+**Dos versiones de cada video (2026-12-20):** `generar.py` graba cada guion en horizontal (`nombre.mp4`, 1920 × 1080,
+vista de computadora 1280 × 720) y en vertical (`nombre_vertical.mp4`, 1080 × 1920, vista de celular 414 × 736 con
+agente de iPhone y pantalla táctil). La voz se genera una vez; solo la grabación se repite (unos 9 min por video con la
+voz ya guardada, contra 4.5 min de una sola versión). `--horizontal` o `--vertical` generan solo una. En vertical el
+rótulo de quien actúa va bajo la barra superior y el cursor es un círculo de toque. Ambas llevan los subtítulos quemados
+en la imagen (DM Sans, fondo semitransparente, dos renglones como máximo; `subtitulos_en_imagen`), y además su `.srt`
+para YouTube. El `.json` del video registra ambas rutas en `formatos`. En YouTube, un video vertical de 3 min o menos se
+clasifica como Short.
+
 **Voz anterior (opción secundaria)** (decisión del 2026-12-13): voz clonada con Chatterbox a 16 bits; es la voz por
 omisión. No se usa Piper, ni para pruebas (la clase sigue en `motor.py` solo como respaldo técnico). Usa el ajuste
 `ResembleAI/Chatterbox-Multilingual-es-mx-latam` (licencia MIT, es-419 / es-MX) y corre en un proceso aparte

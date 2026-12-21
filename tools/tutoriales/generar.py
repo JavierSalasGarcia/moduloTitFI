@@ -4,6 +4,7 @@
     python tools/tutoriales/generar.py todos              genera todos
     python tools/tutoriales/generar.py 01_crear 02_res    genera los guiones cuyo nombre empiece así
     python tools/tutoriales/generar.py --solo-voz todos   solo sintetiza las voces (para escuchar el guion)
+    python tools/tutoriales/generar.py --vertical 01_x     solo la versión vertical (sin la opción salen horizontal y vertical)
 
 Necesita el sitio local en marcha (TUTORIALES_BASE) con su base de pruebas. Los videos quedan en tutoriales_youtube/.
 """
@@ -79,6 +80,8 @@ def catalogo():
 
 def main(args):
     solo_voz = '--solo-voz' in args
+    # --horizontal o --vertical generan solo esa versión; sin ellas salen las dos.
+    formatos = [f for f in ('horizontal', 'vertical') if '--' + f in args] or ['horizontal', 'vertical']
     args = [a for a in args if not a.startswith('--')]
     todos = guiones()
     if not args:
@@ -94,8 +97,8 @@ def main(args):
         t = time.time()
         nombre = os.path.relpath(g, GUIONES)
         try:
-            salida = motor.generar(g, solo_voz=solo_voz)
-            print('ok   %-55s %5.0f s  %s' % (nombre, time.time() - t, salida or '(solo voz)'))
+            salida = motor.generar(g, solo_voz=solo_voz, formatos=formatos)
+            print('ok   %-55s %5.0f s  %s' % (nombre, time.time() - t, ' · '.join(salida) if salida else '(solo voz)'))
         except Exception as e:  # un guion roto no detiene a los demás; el mensaje dice qué paso falló
             fallas += 1
             print('FALLA %s: %s' % (nombre, e))

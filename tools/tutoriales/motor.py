@@ -32,6 +32,29 @@ PHP = os.environ.get('TUTORIALES_PHP', 'C:/xampp/php/php.exe' if os.path.exists(
 FFMPEG = shutil.which('ffmpeg') or 'ffmpeg'
 
 ANCHO, ALTO, ESCALA = 1280, 720, 1.5          # 1920 × 1080 en el video
+MOVIL = False
+# Cada guion sale en dos versiones (decisión del Subdirector Académico, 2026-12-20): horizontal, con la vista de computadora,
+# y vertical, con la vista de celular (414 × 736, como un iPhone de 5.5"), para que el sitio muestre la que corresponde al
+# dispositivo. La voz se genera una vez; solo la grabación de pantalla se repite.
+FORMATOS = {
+    'horizontal': {'ancho': 1280, 'alto': 720, 'escala': 1.5, 'movil': False, 'sufijo': ''},
+    'vertical': {'ancho': 414, 'alto': 736, 'escala': 1080 / 414, 'movil': True, 'sufijo': '_vertical'},
+}
+UA_MOVIL = ('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) '
+            'Version/17.0 Mobile/15E148 Safari/604.1')
+
+
+def usar_formato(nombre):
+    """Fija el tamaño de pantalla y de video del formato (horizontal o vertical)."""
+    global ANCHO, ALTO, ESCALA, MOVIL
+    f = FORMATOS[nombre]
+    ANCHO, ALTO, ESCALA, MOVIL = f['ancho'], f['alto'], f['escala'], f['movil']
+    return f
+
+
+def _tam():
+    """Tamaño del video en píxeles: 1920 × 1080 (horizontal) o 1080 × 1920 (vertical)."""
+    return round(ANCHO * ESCALA), round(ALTO * ESCALA)
 FPS = 30
 VERDE, VERDE_CLARO, ORO = (44, 82, 52), (238, 244, 239), (156, 132, 18)
 FUENTE = os.path.join(RAIZ, 'lib', 'fpdf', 'font', 'unifont', 'DMSans-{}.ttf')
@@ -236,6 +259,11 @@ CURSOR_JS = r"""
       border-left:6px solid #9C8412;border-radius:8px;padding:6px 14px;font:600 17px/1.2 'DM Sans',system-ui,sans-serif;
       box-shadow:0 6px 18px rgba(0,0,0,.28)}
     #tut-actor small{display:block;font-weight:500;font-size:13px;color:#E5D9A0}
+    @media(max-width:640px){#tut-actor{left:auto;right:6px;top:56px;padding:5px 11px;font-size:15px}
+      #tut-actor small{font-size:12px}
+      #tut-cursor{width:30px;height:30px;transform:translate(-15px,-15px);border-radius:50%;
+        background:rgba(156,132,18,.35);border:2px solid rgba(255,255,255,.95);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+      #tut-cursor svg{display:none}}
     *{caret-color:transparent}`;
   document.documentElement.appendChild(css);
   const c = document.createElement('div');
@@ -282,8 +310,9 @@ class Grabador:
                 continue
         if self.nav is None:
             raise RuntimeError('No hay navegador para Playwright: instala Chrome o Edge, o ejecuta «playwright install chromium».')
+        movil = {'is_mobile': True, 'has_touch': True, 'user_agent': UA_MOVIL} if MOVIL else {}
         self.ctx = self.nav.new_context(viewport={'width': ANCHO, 'height': ALTO}, device_scale_factor=ESCALA, locale='es-MX',
-                                        timezone_id='America/Mexico_City', accept_downloads=True)
+                                        timezone_id='America/Mexico_City', accept_downloads=True, **movil)
         self.ctx.add_init_script(CURSOR_JS)
         self.pg = self.ctx.new_page()
         self.pg.set_default_timeout(20000)
@@ -311,8 +340,8 @@ class Grabador:
         self.cdp = self.ctx.new_cdp_session(self.pg)
         self.cdp.on('Page.screencastFrame', self._cuadro)
         self.grabando = True
-        self.cdp.send('Page.startScreencast', {'format': 'jpeg', 'quality': 92, 'maxWidth': int(ANCHO * ESCALA),
-                                               'maxHeight': int(ALTO * ESCALA), 'everyNthFrame': 1})
+        self.cdp.send('Page.startScreencast', {'format': 'jpeg', 'quality': 92, 'maxWidth': _tam()[0],
+                                               'maxHeight': _tam()[1], 'everyNthFrame': 1})
         self.t0 = time.monotonic()
         self.refrescar()
 
@@ -432,27 +461,29 @@ def _ajustar(draw, texto, fuente, ancho):
 def tarjeta(ruta, titulo, subtitulo, serie, cierre=False):
     """Portada o cierre con la identidad gráfica (verde institucional, oro y DM Sans)."""
     from PIL import Image, ImageDraw
-    W, H = int(ANCHO * ESCALA), int(ALTO * ESCALA)
+    W, H = _tam()
     im = Image.new('RGB', (W, H), VERDE)
     d = ImageDraw.Draw(im)
     d.rectangle([0, H - 18, W, H], fill=ORO)
     logo = os.path.join(RAIZ, 'public', 'assets', 'img', 'icono-512.png')
+    vertical = H > W
+    x0, yl = (100, 260) if vertical else (140, 140)
     if os.path.exists(logo):
         lg = Image.open(logo).convert('RGBA').resize((150, 150))
-        im.paste(lg, (140, 140), lg)
-    d.text((320, 165), 'Traza FI', font=_fuente('Bold', 64), fill='white')
-    d.text((320, 245), 'Facultad de Ingeniería · UAEMéx', font=_fuente('Regular', 34), fill=(220, 232, 222))
-    y = 470
-    d.text((140, y - 70), serie.upper(), font=_fuente('Bold', 30), fill=(232, 208, 110))
-    for linea in _ajustar(d, titulo, _fuente('Bold', 76), W - 280):
-        d.text((140, y), linea, font=_fuente('Bold', 76), fill='white')
+        im.paste(lg, (x0, yl), lg)
+    d.text((x0 + 180, yl + 25), 'Traza FI', font=_fuente('Bold', 64), fill='white')
+    d.text((x0, yl + 190) if vertical else (320, 245), 'Facultad de Ingeniería · UAEMéx', font=_fuente('Regular', 34), fill=(220, 232, 222))
+    x0, y = (100, 820) if vertical else (140, 470)
+    d.text((x0, y - 70), serie.upper(), font=_fuente('Bold', 30), fill=(232, 208, 110))
+    for linea in _ajustar(d, titulo, _fuente('Bold', 76), W - 2 * x0):
+        d.text((x0, y), linea, font=_fuente('Bold', 76), fill='white')
         y += 92
     if subtitulo:
-        for linea in _ajustar(d, subtitulo, _fuente('Regular', 38), W - 280):
-            d.text((140, y + 24), linea, font=_fuente('Regular', 38), fill=(220, 232, 222))
+        for linea in _ajustar(d, subtitulo, _fuente('Regular', 38), W - 2 * x0):
+            d.text((x0, y + 24), linea, font=_fuente('Regular', 38), fill=(220, 232, 222))
             y += 50
     if cierre:
-        d.text((140, H - 120), 'Facultad de Ingeniería · UAEMéx', font=_fuente('Regular', 32), fill=(220, 232, 222))
+        d.text((x0, H - 120), 'Facultad de Ingeniería · UAEMéx', font=_fuente('Regular', 32), fill=(220, 232, 222))
     im.save(ruta, 'JPEG', quality=95)
 
 
@@ -461,11 +492,20 @@ def _srt_tiempo(s):
     return '%02d:%02d:%02d,%03d' % (ms // 3600000, ms // 60000 % 60, ms // 1000 % 60, ms % 1000)
 
 
-def _subtitulos(texto):
-    """Parte una frase larga en trozos de hasta ~84 caracteres (dos renglones de subtítulo)."""
-    partes, actual = [], ''
+def _subtitulos(texto, maximo=84):
+    """Parte una frase larga en trozos de hasta `maximo` caracteres (dos renglones de subtítulo): primero en los signos
+    de puntuación y, si un tramo sigue siendo largo, entre palabras."""
+    trozos = []
     for trozo in re.split(r'(?<=[,.;:])\s+', texto):
-        if len(actual) + len(trozo) + 1 <= 84:
+        while len(trozo) > maximo:
+            corte = trozo.rfind(' ', 0, maximo)
+            corte = corte if corte > 0 else maximo
+            trozos.append(trozo[:corte])
+            trozo = trozo[corte:].strip()
+        trozos.append(trozo)
+    partes, actual = [], ''
+    for trozo in trozos:
+        if len(actual) + len(trozo) + 1 <= maximo:
             actual = (actual + ' ' + trozo).strip()
         else:
             if actual:
@@ -523,8 +563,49 @@ def limpiar_voz(datos, tasa, umbral_db=-45.0, pausa_min=0.12, rampa=0.015):
     return np.clip(x * g, -32768, 32767).astype('<i2').tobytes()
 
 
+def _tramos_subtitulo(frases, maximo):
+    """(inicio, fin, texto) de cada subtítulo: la frase se reparte en trozos según su número de letras."""
+    tramos = []
+    for inicio, ruta, texto in frases:
+        with wave.open(ruta) as w:
+            dur = w.getnframes() / w.getframerate()
+        partes = _subtitulos(texto, maximo)
+        letras = sum(len(p) for p in partes) or 1
+        t = inicio
+        for p in partes:
+            d = dur * len(p) / letras
+            tramos.append((t, t + d, p))
+            t += d
+    return tramos
+
+
+def _ass_tiempo(s):
+    cs = int(round(s * 100))
+    return '%d:%02d:%02d.%02d' % (cs // 360000, cs // 6000 % 60, cs // 100 % 60, cs % 100)
+
+
+def subtitulos_en_imagen(ruta, frases):
+    """Subtítulos para quemar en el video (formato ASS): DM Sans, letra grande, fondo semitransparente y dos renglones como
+    máximo, legibles en un celular. El .srt aparte sigue sirviendo para YouTube."""
+    W, H = _tam()
+    vertical = H > W
+    tam, margen, abajo, maximo = (54, 60, 150, 60) if vertical else (46, 170, 48, 84)
+    with open(ruta, 'w', encoding='utf-8') as f:
+        f.write('[Script Info]\nScriptType: v4.00+\nPlayResX: %d\nPlayResY: %d\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n' % (W, H))
+        f.write('[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, '
+                'Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, '
+                'MarginR, MarginV, Encoding\n')
+        # BorderStyle 3: caja detrás del texto con OutlineColour (&H50 = ~70 % opaca); Outline es el relleno de la caja.
+        f.write('Style: Default,DM Sans,%d,&H00FFFFFF,&H00FFFFFF,&H50101810,&H50101810,-1,0,0,0,100,100,0,0,3,14,0,2,%d,%d,%d,1\n\n'
+                % (tam, margen, margen, abajo))
+        f.write('[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n')
+        for t0, t1, texto in _tramos_subtitulo(frases, maximo):
+            f.write('Dialogue: 0,%s,%s,Default,,0,0,0,,%s\n' % (_ass_tiempo(t0), _ass_tiempo(t1), texto.replace('\n', ' ')))
+
+
 def montar(nombre, cuadros, frases, duracion, portada, cierre, t_portada, t_cierre):
-    """Une portada + pantalla + cierre (video) con la voz colocada en su tiempo; escribe el .srt."""
+    """Une portada + pantalla + cierre (video) con la voz colocada en su tiempo y los subtítulos en la imagen; escribe
+    el .srt."""
     lista = os.path.join(TRABAJO, os.path.basename(nombre) + '_cuadros.txt')
     with open(lista, 'w', encoding='utf-8') as f:
         for i, (t, ruta) in enumerate(cuadros):
@@ -555,29 +636,24 @@ def montar(nombre, cuadros, frases, duracion, portada, cierre, t_portada, t_cier
     salida = os.path.join(SALIDA, nombre + '.mp4')
     os.makedirs(os.path.dirname(salida), exist_ok=True)
     # Portada, pantalla y cierre como tres tramos que se normalizan por separado (sus JPEG no tienen el mismo formato).
-    norma = 'scale=%d:%d:flags=lanczos,setsar=1,fps=%d,format=yuv420p' % (int(ANCHO * ESCALA), int(ALTO * ESCALA), FPS)
+    norma = 'scale=%d:%d:flags=lanczos,setsar=1,fps=%d,format=yuv420p' % (_tam() + (FPS,))
+    # Los subtítulos se queman con rutas relativas a _trabajo/ (el filtro de ffmpeg no acepta bien «D:» en Windows).
+    ass = os.path.basename(nombre) + '_sub.ass'
+    subtitulos_en_imagen(os.path.join(TRABAJO, ass), frases)
+    fuentes = os.path.relpath(os.path.dirname(FUENTE), TRABAJO).replace('\\', '/')
     filtro = ('[0:v]%s,trim=duration=%.3f[a];[1:v]%s,trim=duration=%.3f,setpts=PTS-STARTPTS[b];[2:v]%s,trim=duration=%.3f[c];'
-              '[a][b][c]concat=n=3:v=1:a=0[v]') % (norma, t_portada, norma, duracion, norma, t_cierre)
+              '[a][b][c]concat=n=3:v=1:a=0[v0];[v0]ass=%s:fontsdir=%s[v]') % (norma, t_portada, norma, duracion, norma, t_cierre,
+                                                                         ass, fuentes)
     cmd = [FFMPEG, '-y', '-loglevel', 'error', '-loop', '1', '-t', '%.3f' % t_portada, '-i', portada,
            '-f', 'concat', '-safe', '0', '-i', lista, '-loop', '1', '-t', '%.3f' % t_cierre, '-i', cierre, '-i', voz,
            '-filter_complex', filtro, '-map', '[v]', '-map', '3:a',
            '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000',
            '-movflags', '+faststart', '-shortest', salida]
-    subprocess.run(cmd, check=True)
-    # Subtítulos (YouTube los acepta tal cual).
-    n = 0
+    subprocess.run(cmd, check=True, cwd=TRABAJO)
+    # Subtítulos aparte (YouTube los acepta tal cual).
     with open(os.path.join(SALIDA, nombre + '.srt'), 'w', encoding='utf-8') as f:
-        for inicio, ruta, texto in frases:
-            with wave.open(ruta) as w:
-                dur = w.getnframes() / w.getframerate()
-            partes = _subtitulos(texto)
-            letras = sum(len(p) for p in partes) or 1
-            t = inicio
-            for p in partes:
-                d = dur * len(p) / letras
-                n += 1
-                f.write('%d\n%s --> %s\n%s\n\n' % (n, _srt_tiempo(t), _srt_tiempo(t + d), p))
-                t += d
+        for n, (t0, t1, p) in enumerate(_tramos_subtitulo(frases, 84), 1):
+            f.write('%d\n%s --> %s\n%s\n\n' % (n, _srt_tiempo(t0), _srt_tiempo(t1), p))
     return salida
 
 
@@ -818,22 +894,23 @@ def capitulo(ruta, numero, titulo, serie, tam=None):
     """Tarjeta de capítulo entre tramos, del mismo tamaño y formato que los cuadros de la pantalla (tam): ffmpeg se atora
     si el tamaño de las imágenes cambia a media lista."""
     from PIL import Image, ImageDraw
-    W, H = int(ANCHO * ESCALA), int(ALTO * ESCALA)
+    W, H = _tam()
     im = Image.new('RGB', (W, H), VERDE_CLARO)
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, 28, H], fill=VERDE)
-    d.text((160, 330), (serie + ' · parte %d' % numero).upper(), font=_fuente('Bold', 30), fill=ORO)
-    y = 400
-    for linea in _ajustar(d, titulo, _fuente('Bold', 80), W - 320):
-        d.text((160, y), linea, font=_fuente('Bold', 80), fill=VERDE)
+    x0, y = (100, 800) if H > W else (160, 400)
+    d.text((x0, y - 70), (serie + ' · parte %d' % numero).upper(), font=_fuente('Bold', 30), fill=ORO)
+    for linea in _ajustar(d, titulo, _fuente('Bold', 80), W - 2 * x0):
+        d.text((x0, y), linea, font=_fuente('Bold', 80), fill=VERDE)
         y += 96
     if tam and tuple(tam) != im.size:
         im = im.resize(tuple(tam), Image.LANCZOS)
     im.save(ruta, 'JPEG', quality=92, subsampling=2)
 
 
-def generar(ruta_guion, solo_voz=False):
-    """Genera el video de un guion YAML (simple o compuesto por tramos). Devuelve la ruta del .mp4."""
+def generar(ruta_guion, solo_voz=False, formatos=('horizontal', 'vertical')):
+    """Genera los videos de un guion YAML (simple o compuesto por tramos), uno por formato: horizontal (nombre.mp4) y
+    vertical (nombre_vertical.mp4). La voz se sintetiza una sola vez. Devuelve las rutas de los .mp4."""
     import yaml
     from playwright.sync_api import sync_playwright
     guion = yaml.safe_load(open(ruta_guion, encoding='utf-8'))
@@ -851,8 +928,27 @@ def generar(ruta_guion, solo_voz=False):
     if solo_voz:
         return None
     os.makedirs(os.path.join(SALIDA, guion['serie_carpeta']), exist_ok=True)
-    portada = os.path.join(TRABAJO, guion['id'] + '_portada.jpg')
-    cierre = os.path.join(TRABAJO, guion['id'] + '_cierre.jpg')
+    salidas = []
+    for formato in formatos:
+        sufijo = usar_formato(formato)['sufijo']
+        try:
+            salidas.append(_grabar_y_montar(guion, nombre + sufijo, partes, compuesto, intro, a_intro, formato))
+        finally:
+            usar_formato('horizontal')
+    meta = os.path.join(SALIDA, nombre + '.json')
+    if os.path.exists(meta):
+        d = json.load(open(meta, encoding='utf-8'))
+        d['formatos'] = {f: os.path.relpath(r, SALIDA).replace('\\', '/') for f, r in zip(formatos, salidas)}
+        with open(meta, 'w', encoding='utf-8') as f:
+            json.dump(d, f, ensure_ascii=False, indent=1)
+    return salidas
+
+
+def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
+    """Graba la pantalla en el formato vigente (usar_formato) y monta el video con la voz ya generada."""
+    from playwright.sync_api import sync_playwright
+    portada = os.path.join(TRABAJO, guion['id'] + '_' + formato + '_portada.jpg')
+    cierre = os.path.join(TRABAJO, guion['id'] + '_' + formato + '_cierre.jpg')
     tarjeta(portada, guion['titulo'], guion.get('subtitulo', ''), guion['serie'])
     tarjeta(cierre, guion['titulo'], '', guion['serie'], cierre=True)
     t_portada = a_intro[1] + 1.2
@@ -864,12 +960,12 @@ def generar(ruta_guion, solo_voz=False):
             contexto = parte['datos']
             if compuesto:
                 # Tarjeta de capítulo: se ve mientras la voz dice el nombre del tramo.
-                img = os.path.join(TRABAJO, '%s_capitulo%d.jpg' % (guion['id'], n))   # se dibuja al terminar el tramo
+                img = os.path.join(TRABAJO, '%s_%s_capitulo%d.jpg' % (guion['id'], formato, n))   # se dibuja al terminar el tramo
                 capitulos.append((t_portada + desfase, parte['titulo_tramo']))
                 frases.append((t_portada + desfase + 0.4, parte['a_titulo'][0], parte['titulo_tramo'] + '.'))
                 cuadros.append((desfase, img))
                 desfase += parte['a_titulo'][1] + 1.3
-            g = Grabador(pw, os.path.join(TRABAJO, '%s_cuadros%d' % (guion['id'], n)))
+            g = Grabador(pw, os.path.join(TRABAJO, '%s_%s_cuadros%d' % (guion['id'], formato, n)))
             try:
                 ejecutar(g, parte.get('antes', []), contexto)     # sin grabar: datos, sesión y página inicial
                 g.iniciar()
@@ -898,7 +994,8 @@ def generar(ruta_guion, solo_voz=False):
             finally:
                 g.cerrar()
     salida = montar(nombre, cuadros, frases, desfase, portada, cierre, t_portada, t_cierre)
-    escribir_descripcion(guion, nombre, t_portada, capitulos)
+    if formato == 'horizontal':
+        escribir_descripcion(guion, nombre, t_portada, capitulos)
     return salida
 
 
