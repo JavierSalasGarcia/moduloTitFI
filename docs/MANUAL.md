@@ -1,0 +1,64 @@
+# Manuales de TRAZAFI: cómo están hechos y cómo se mantienen
+
+Hay dos manuales, hechos con las mismas piezas: el **manual del sitio** (por rol y por actor de trámite) y el **manual del
+MCP** (con Antigravity). Se leen dentro del sitio en `/manual` y en PDF. Código: `app/Modules/Manual/` y `tools/manual_sitio/`.
+
+## Principio: cada dato vive en un solo lugar
+
+| Qué | De dónde sale | Dónde se corrige |
+|---|---|---|
+| Qué funciones hay, su título y su descripción | Manifiestos de los módulos (`menu`, `consulta`) e `InterfaceUi` | En el manifiesto del módulo |
+| Dónde está cada función en el menú | Se calcula al mostrar el manual, con el menú de quien lee | En ningún lado: se actualiza solo |
+| El paso a paso de cada tarea | Guiones de los tutoriales (`tools/tutoriales/guiones/*.yaml`) → `narraciones.json` → `datos/guias.json` | En el guion |
+| La pantalla de cada paso | `public/assets/manual/pasos/<clave>.jpg`, tomada con el motor de los tutoriales | Se vuelve a tomar con `capturas.py` |
+| Qué hace cada rol o actor, ejemplos, MCP | `app/Modules/Manual/contenido/*.md` | En ese archivo |
+| Nota propia de una función (opcional) | `app/Modules/Manual/contenido/funciones/<ruta-con-guiones>.md` | En ese archivo |
+
+En los textos escritos a mano **nunca se escribe el grupo del menú**: se pone `{{menu:ruta}}` (por ejemplo `{{menu:tickets}}`)
+y el manual escribe «Menú → Trámites → Pedir apoyo a un área» con el menú vigente. Si la ruta es una pestaña de un centro
+(`App\Core\Pestanas`), escribe el centro y avisa que es una de sus pestañas.
+
+## Piezas
+
+- `Manual.php`: junta el menú de la persona, las guías de sus roles y los temas que puede leer. `Markdown.php`: Markdown mínimo
+  y seguro (escapa todo; títulos, listas, notas, tablas, código, enlaces, capturas). `ManualController.php`: `/manual`,
+  `/manual/guia/{n}`, `/manual/tema/{slug}`, `/manual/pdf/{clave}`.
+- Encabezado de cada tema (entre `---`): `titulo`, `resumen`, `roles` (quién lo ve en el sitio; vacío = todos), `orden`,
+  `pdf` (en qué PDF entra: un rol, `todos`, o la clave de un actor), `guias` (números de las guías que acompañan al PDF de un
+  actor) y `requiere: mcp` (solo cuentas autorizadas para el MCP).
+- Roles: `rol-<rol>.md`. Actores de trámite: `actor-<clave>.md` (egresado, sinodal-externo, jefatura-titulacion, subdireccion).
+  MCP: `mcp.md`. Para todos: `primeros-pasos.md`.
+- Capturas del manual del MCP (pantallas de Antigravity): se guardan a mano como `public/assets/manual/mcp/<nombre>.jpg` con
+  los nombres que usa `mcp.md`; mientras no existan, el manual simplemente no las muestra.
+
+## Qué hacer cuando algo cambia
+
+| Cambio | Qué hacer |
+|---|---|
+| Una opción cambia de grupo o de nombre en el menú | Nada en el sitio. Para los PDF: `python tools/manual_sitio/generar.py --catalogo --publicar`. |
+| Cambia una vista (botones, campos, aspecto) | `python tools/manual_sitio/capturas.py <número de guía>`. Si el recorrido falla, corregir el guion. |
+| Cambia el texto de un paso | Editar el guion → `python tools/tutoriales/narraciones.py` → `python tools/manual_sitio/guias.py` → `capturas.py --faltantes`. |
+| Módulo o función nueva | Describirla en `consulta` del manifiesto: aparece sola en «Tu menú, opción por opción». Agregarla a la tabla del rol que la use y, si amerita, escribir su guion. |
+| Se retira una función | `python tools/manual_sitio/generar.py --verificar` señala cada `{{menu:…}}` y cada guía que la mencionaba. |
+| Rol o actor nuevo | Crear `rol-<rol>.md` o `actor-<clave>.md` y agregarlo a `ROLES` o `ACTORES` en `generar.py` (y `Manual::ROLES`). |
+
+Después de cualquier cambio de contenido: `python tools/manual_sitio/generar.py --verificar` (0 errores), commit de
+`app/Modules/Manual` y `public/assets/manual`, publicar, y `generar.py --publicar` para rehacer y subir los PDF.
+
+## Herramientas (`tools/manual_sitio/`)
+
+- `guias.py`: arma `datos/guias.json` desde `narraciones.json` y los guiones (público por carpeta y `cursos`; ruta por
+  `RUTA_MODULO` y `RUTA_GUION`). Solo PyYAML.
+- `capturas.py [números] [--faltantes] [--limpiar]`: recorre los guiones con `tools/tutoriales/motor.py` en el **sitio local**
+  (`http://127.0.0.1:8090/`, base de pruebas; nunca producción) y guarda una captura por paso, con la clave del párrafo. Si el
+  texto de un paso cambia, su clave cambia y la captura vieja deja de usarse: nunca queda una imagen que no corresponde.
+- `exportar_catalogo.php` + `generar.py --catalogo`: exporta del servidor el menú por rol a `catalogo.json` (sin datos de personas).
+- `generar.py [claves] [--verificar] [--publicar]`: verifica y genera los PDF (pandoc + xelatex, fuente DM Sans) en
+  `docs/manuales/sitio/pdf/` (no se versionan) y los sube a `storage/manuales/sitio/`, de donde los sirve `/manual/pdf/{clave}`.
+
+## Reglas
+
+- El manual no repite reglas de acceso: muestra a cada quien su menú con la misma comprobación del sitio. Un tema restringido
+  responde «Página no encontrada» a quien no le corresponde.
+- Las capturas salen solo de la base local de pruebas, con personas ficticias («Ejemplo»). Nunca capturas de producción.
+- Sin HTML en los `.md`: el intérprete lo escapa.

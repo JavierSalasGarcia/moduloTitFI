@@ -1,0 +1,31 @@
+{
+  "clave": "manual",
+  "nombre": "Manual de uso",
+  "version": "1.0.0",
+  "descripcion": "Manual de Traza FI dentro del sitio: guías paso a paso y todas las funciones del menú de cada persona.",
+  "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
+  "consulta": [
+    {
+      "ruta": "manual",
+      "titulo": "Manual de uso",
+      "descripcion": "Manual de Traza FI: guías paso a paso para tu rol, para qué sirve cada opción de tu menú y el manual en PDF.",
+      "palabras": "manual ayuda guia guias instrucciones como usar tutorial paso a paso pdf funciones menu mcp"
+    }
+  ],
+  "menu": [
+    {
+      "seccion": "RECURSOS",
+      "titulo": "Manual de uso",
+      "ruta": "manual",
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
+      "orden": 41,
+      "descripcion": "Guías paso a paso para tu rol y para qué sirve cada opción de tu menú."
+    }
+  ],
+  "rutas": {
+    "GET /manual": ["App\\Modules\\Manual\\ManualController", "index"],
+    "GET /manual/guia/{numero}": ["App\\Modules\\Manual\\ManualController", "guia"],
+    "GET /manual/tema/{slug}": ["App\\Modules\\Manual\\ManualController", "tema"],
+    "GET /manual/pdf/{rol}": ["App\\Modules\\Manual\\ManualController", "pdf"]
+  }
+}

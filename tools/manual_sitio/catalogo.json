@@ -1,0 +1,4042 @@
+{
+ "generado": "2026-12-22 07:20",
+ "grupos": {
+  "Inicio": {
+   "etiqueta": "Inicio",
+   "frase": "Tu portada y los avisos que requieren tu atención."
+  },
+  "Trámites y seguimiento": {
+   "etiqueta": "Trámites",
+   "frase": "Apoyo de otras áreas, turnos de atención, firmas y constancias: lo que envías y lo que te toca atender."
+  },
+  "Titulación de licenciatura": {
+   "etiqueta": "Titulación de licenciatura",
+   "frase": "Titulación de licenciatura (Departamento de Titulación): tu trámite, protocolos, validación, constancias y oficios."
+  },
+  "Obtención de grado": {
+   "etiqueta": "Obtención de grado",
+   "frase": "Maestría, doctorado y especialidad (Coordinación de Estudios Avanzados): tu trámite de grado y, para su personal, la validación y la configuración."
+  },
+  "Consejos": {
+   "etiqueta": "Consejos",
+   "frase": "Solicitudes a los HH. Consejos, comisiones, reuniones, actas y dictámenes."
+  },
+  "Avisos y agenda": {
+   "etiqueta": "Avisos y agenda",
+   "frase": "Avisos y eventos de la Facultad, oficios, tu calendario y reuniones, y la ocupación de auditorios y salas."
+  },
+  "Comunidad": {
+   "etiqueta": "Comunidad",
+   "frase": "Directorio, estructura académica, foro, encuestas y comisiones para conocer y participar con la comunidad."
+  },
+  "Documentos": {
+   "etiqueta": "Documentos",
+   "frase": "Planes de estudio, archivo documental, biblioteca de PDF y enlaces, carpetas de Teams, documentos de la Facultad y tus enlaces."
+  },
+  "Herramientas": {
+   "etiqueta": "Herramientas",
+   "frase": "Utilerías rápidas para tu día a día. Funcionan en tu dispositivo y no guardan nada en Traza FI."
+  },
+  "Gestión": {
+   "etiqueta": "Gestión",
+   "frase": "Lo que administras para tu área (seguimiento de casos, profesores, formularios, accesos especiales) y las metas del Plan de Desarrollo, con sus comisiones."
+  },
+  "Administración": {
+   "etiqueta": "Administración",
+   "frase": "Personas y permisos, ajustes y registro de acciones de la plataforma."
+  }
+ },
+ "roles": {
+  "admin": [
+   {
+    "grupo": "Inicio",
+    "titulo": "Envíos de notificaciones",
+    "ruta": "notificaciones/envios/avance",
+    "clave": "notificaciones",
+    "modulo": "Notificaciones",
+    "condicional": false,
+    "descripcion": "",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Inicio",
+    "titulo": "Notificaciones",
+    "ruta": "notificaciones",
+    "clave": "notificaciones",
+    "modulo": "Notificaciones",
+    "condicional": false,
+    "descripcion": "Bandeja con todo lo que tienes pendiente en la plataforma.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Inicio",
+    "titulo": "Mi perfil",
+    "ruta": "perfil",
+    "clave": "perfil",
+    "modulo": "Mi perfil",
+    "condicional": false,
+    "descripcion": "Tus datos, adscripciones, correos y preferencias de la cuenta.",
+    "centro": "perfil",
+    "rutas_centro": [
+     "perfil",
+     "seguridad"
+    ]
+   },
+   {
+    "grupo": "Inicio",
+    "titulo": "Inicio",
+    "ruta": "",
+    "clave": "portal",
+    "modulo": "Inicio",
+    "condicional": false,
+    "descripcion": "",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Administración",
+    "titulo": "Ajustes",
+    "ruta": "ajustes",
+    "clave": "ajustes",
+    "modulo": "Ajustes",
+    "condicional": false,
+    "descripcion": "Ajustes generales de la plataforma: correo, avisos, seguridad y servicios.",
+    "centro": "ajustes",
+    "rutas_centro": [
+     "ajustes",
+     "ajustes/ia",
+     "recursos",
+     "ajustes/organizacion"
+    ]
+   },
+   {
+    "grupo": "Administración",
+    "titulo": "Personas y permisos",
+    "ruta": "ajustes/usuarios",
+    "clave": "ajustes",
+    "modulo": "Ajustes",
+    "condicional": false,
+    "descripcion": "Usuarios de la plataforma: crea, edita o elimina cuentas y asigna roles, permisos y coordinaciones.",
+    "centro": "personas",
+    "rutas_centro": [
+     "ajustes/usuarios",
+     "ajustes/accesos",
+     "ajustes/puestos",
+     "concesiones",
+     "profesores/rrhh",
+     "perfil/cambios"
+    ]
+   },
+   {
+    "grupo": "Administración",
+    "titulo": "Registro de acciones",
+    "ruta": "ajustes/auditoria",
+    "clave": "ajustes",
+    "modulo": "Ajustes",
+    "condicional": false,
+    "descripcion": "Registro de acciones de la plataforma: quién hizo qué y cuándo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Auditorios y salas",
+    "ruta": "espacios",
+    "clave": "espacios",
+    "modulo": "Auditorios y salas",
+    "condicional": false,
+    "descripcion": "Ocupación del auditorio y las salas de la Facultad por día y hora, quién los reservó y cómo apartarlos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Avisos y eventos",
+    "ruta": "eventos",
+    "clave": "eventos",
+    "modulo": "Avisos y eventos",
+    "condicional": false,
+    "descripcion": "Avisos, convocatorias, calendarios de exámenes y eventos de la Facultad, con registro de asistencia.",
+    "centro": "avisos",
+    "rutas_centro": [
+     "eventos",
+     "eventos/expediente",
+     "eventos/acreditacion"
+    ]
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Mi agenda",
+    "ruta": "calendario",
+    "clave": "calendario",
+    "modulo": "Calendario",
+    "condicional": false,
+    "descripcion": "Tu calendario personal con reuniones y eventos; se puede vincular con Outlook.",
+    "centro": "agenda",
+    "rutas_centro": [
+     "calendario",
+     "reuniones"
+    ]
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Oficios",
+    "ruta": "eventos/oficios",
+    "clave": "eventos",
+    "modulo": "Avisos y eventos",
+    "condicional": false,
+    "descripcion": "Oficios firmados por las áreas de la Facultad dirigidos a ti o a un grupo al que perteneces (todos los profesores, tiempo completo…): fecha, número de oficio y asunto, con el PDF firmado.",
+    "centro": "oficios",
+    "rutas_centro": [
+     "eventos/oficios",
+     "oficios/subdireccion",
+     "oficios"
+    ]
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Comisiones de trabajo",
+    "ruta": "comisiones",
+    "clave": "comisiones",
+    "modulo": "Comisiones de trabajo",
+    "condicional": false,
+    "descripcion": "Comisiones académicas y administrativas: integrantes, encargos y evidencias.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Concursos",
+    "ruta": "concursos",
+    "clave": "concursos",
+    "modulo": "Concursos",
+    "condicional": false,
+    "descripcion": "Concursos y convocatorias vigentes; registro de participación.",
+    "centro": "concursos",
+    "rutas_centro": [
+     "concursos",
+     "concursos/pasados",
+     "concursos/gestion"
+    ]
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Directorio",
+    "ruta": "directorio",
+    "clave": "directorio",
+    "modulo": "Directorio",
+    "condicional": false,
+    "descripcion": "Directorio de áreas, titulares y contactos de la Facultad.",
+    "centro": "directorio",
+    "rutas_centro": [
+     "directorio",
+     "directorio/estructura"
+    ]
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Encuestas",
+    "ruta": "encuestas",
+    "clave": "encuestas",
+    "modulo": "Encuestas",
+    "condicional": false,
+    "descripcion": "Responde encuestas y votaciones abiertas y consulta sus resultados.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Foro",
+    "ruta": "foro",
+    "clave": "foro",
+    "modulo": "Foro",
+    "condicional": false,
+    "descripcion": "Foro de la comunidad: preguntas, propuestas y discusiones.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Consejos",
+    "titulo": "Menciones en Consejo",
+    "ruta": "consejos/comisiones",
+    "clave": "consejos",
+    "modulo": "Consejos",
+    "condicional": false,
+    "descripcion": "Menciones en Consejo: dictámenes y asuntos de los HH. Consejos Académico y de Gobierno en los que se te menciona, con el escaneado firmado y las actas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Consejos",
+    "titulo": "Presentar un asunto a los Consejos",
+    "ruta": "consejos/solicitudes",
+    "clave": "consejos",
+    "modulo": "Consejos",
+    "condicional": false,
+    "descripcion": "Redactar una solicitud para los HH. Consejos Académico y de Gobierno y darle seguimiento al Vo. Bo. de la Coordinación de Docencia o de Estudios Avanzados.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Consejos",
+    "titulo": "Sesiones y actas",
+    "ruta": "consejos",
+    "clave": "consejos",
+    "modulo": "Consejos",
+    "condicional": true,
+    "descripcion": "Gestión de los Consejos: reuniones, casos, sesiones, actas y dictámenes.",
+    "centro": "consejos",
+    "rutas_centro": [
+     "consejos",
+     "consejos/buscar"
+    ]
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Archivo y biblioteca",
+    "ruta": "documentos",
+    "clave": "teams",
+    "modulo": "Carpetas de Teams",
+    "condicional": false,
+    "descripcion": "Archivo documental: busca oficios y documentos por palabras clave, área, programa y fecha, dentro de tus permisos.",
+    "centro": "documentos",
+    "rutas_centro": [
+     "documentos",
+     "ingesta",
+     "teams",
+     "ingesta/nueva"
+    ]
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Calendario Escolar",
+    "ruta": "recursos/1",
+    "clave": "recursos",
+    "modulo": "Recursos",
+    "condicional": false,
+    "descripcion": "Calendario escolar vigente de la UAEMéx.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Mi grafo de relaciones",
+    "ruta": "ingesta/grafo",
+    "clave": "ingesta",
+    "modulo": "Documentos indizados",
+    "condicional": false,
+    "descripcion": "Tu grafo de relaciones: programas, órganos académicos, estudiantes, protocolos, constancias y documentos ligados a tu cuenta.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Mis enlaces",
+    "ruta": "enlaces",
+    "clave": "enlaces",
+    "modulo": "Mis enlaces",
+    "condicional": false,
+    "descripcion": "Mis enlaces: tu lista personal de enlaces (documentos compartidos, sitios web) con descripción y buscador.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Plan Horario",
+    "ruta": "plan-horario",
+    "clave": "planhorario",
+    "modulo": "Plan horario",
+    "condicional": true,
+    "descripcion": "Para profesores con plaza PTC, TA, MT o IxM: llena tu distribución horaria del semestre por medias horas y descárgala en PDF para firmarla.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Plan horario de los profesores",
+    "ruta": "plan-horario/ptc",
+    "clave": "planhorario",
+    "modulo": "Plan horario",
+    "condicional": true,
+    "descripcion": "Distribución horaria de cada profesor (PTC, TA, MT, IxM), con sus horas por categoría; cierre del periodo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Planes de estudio",
+    "ruta": "planes",
+    "clave": "planes",
+    "modulo": "Planes de estudio",
+    "condicional": false,
+    "descripcion": "Plan curricular de cada licenciatura y los programas y guías de cada asignatura, con buscador por asignatura.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Formularios",
+    "ruta": "formularios",
+    "clave": "formularios",
+    "modulo": "Formularios",
+    "condicional": true,
+    "descripcion": "Formularios de registro por enlace privado: creación y consulta de respuestas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Funciones de mi área",
+    "ruta": "funciones",
+    "clave": "funciones",
+    "modulo": "Funciones de mi área",
+    "condicional": false,
+    "descripcion": "Funciones oficiales de tu área según el Manual de Organización.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Metas del Plan de Desarrollo",
+    "ruta": "metas",
+    "clave": "metas",
+    "modulo": "Metas del Plan de Desarrollo",
+    "condicional": true,
+    "descripcion": "Metas del Plan de Desarrollo de tu área: lo programado por trimestre, sus evidencias y su revisión.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Padrón de alumnos",
+    "ruta": "padron",
+    "clave": "padron",
+    "modulo": "Padrón de alumnos",
+    "condicional": true,
+    "descripcion": "Carga el padrón de alumnos exportado de SICDE.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Plan de Desarrollo FI",
+    "ruta": "fila/plan",
+    "clave": "plan",
+    "modulo": "Plan de Desarrollo FI",
+    "condicional": false,
+    "descripcion": "Plan de Desarrollo de la Facultad: proyectos, metas e indicadores.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Reinscripciones: configuración",
+    "ruta": "reinscripciones/configuracion",
+    "clave": "reinscripciones",
+    "modulo": "Movimientos de reinscripción",
+    "condicional": true,
+    "descripcion": "Fechas de captura de los movimientos de reinscripción y revisores de Inglés y Propedéuticas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Seguimiento de casos",
+    "ruta": "asuntos",
+    "clave": "asuntos",
+    "modulo": "Asuntos",
+    "condicional": true,
+    "descripcion": "Seguimiento de los casos de la Subdirección: avances, archivos y cierre.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "WhatsApp registrados",
+    "ruta": "perfil/whatsapp",
+    "clave": "perfil",
+    "modulo": "Mi perfil",
+    "condicional": true,
+    "descripcion": "Números que alumnado y profesorado registraron para recibir notificaciones académicas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Generador de QR",
+    "ruta": "herramientas/qr",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": false,
+    "descripcion": "Crea y descarga códigos QR para enlaces, Wi-Fi, contactos, WhatsApp, correo, eventos y más. No se guardan en la plataforma.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Grabar la voz de los tutoriales",
+    "ruta": "herramientas/voz-tutoriales",
+    "clave": "voztutoriales",
+    "modulo": "Voz de los tutoriales",
+    "condicional": true,
+    "descripcion": "Lee y graba la narración de cada video tutorial, párrafo por párrafo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Estado de mi trámite de grado",
+    "ruta": "posgrado/estado",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Por etapas: en qué va tu trámite de grado y qué sigue.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Mi trámite de grado",
+    "ruta": "posgrado",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Inicia y continúa tu trámite de evaluación de grado de maestría, doctorado o especialidad (examen previo y examen definitivo): requisitos, sínodo, fechas, firmas en línea, invitaciones y recordatorios a quien falte.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Mis asesorados",
+    "ruta": "posgrado/asesorados",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Cómo va el trámite de grado de cada egresado cuya tesis diriges o codiriges y lo que falta de su expediente.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Posgrado: comités y protocolos",
+    "ruta": "posgrado/comites",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "La Coordinación registra a cada egresado con su comité de tesis (asesor, coasesor y tutor) y sube el protocolo registrado ante la Secretaría de Ciencias.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Validar trámites de grado",
+    "ruta": "posgrado/gestion",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Bandeja de la Auxiliar de Estudios Avanzados: valida documentos de evaluación de grado, coteja originales, programa exámenes y emite oficios y constancias.",
+    "centro": "pos-validar",
+    "rutas_centro": [
+     "posgrado/gestion",
+     "posgrado/seguimiento",
+     "posgrado/configuracion"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Capturar y generar constancias",
+    "ruta": "titulacion/constancias/captura",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Registra a una persona, completa sus datos y genera las constancias de sus profesores.",
+    "centro": "tit-capturar",
+    "rutas_centro": [
+     "titulacion/constancias/captura",
+     "titulacion/constancias/historial"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Configuración",
+    "ruta": "titulacion/configuracion",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": false,
+    "descripcion": "Plazos y ajustes del módulo, comités y estructura de revisión de protocolos y textos de las constancias.",
+    "centro": "tit-configurar",
+    "rutas_centro": [
+     "titulacion/configuracion",
+     "titulacion/estructura",
+     "titulacion/constancias/textos"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Consultar constancias y registros",
+    "ruta": "titulacion/constancias/busqueda",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Busca las constancias de un profesor, el archivo histórico y los oficios de titulación.",
+    "centro": "tit-consultar",
+    "rutas_centro": [
+     "titulacion/constancias/busqueda",
+     "titulacion/constancias/registros",
+     "titulacion/oficios"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Libros para donación",
+    "ruta": "titulacion/libros",
+    "clave": "libros",
+    "modulo": "Libros para donación",
+    "condicional": true,
+    "descripcion": "Lista de libros que se pueden donar a la Biblioteca para titularse u obtener el grado, por licenciatura o posgrado.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Me toca atender",
+    "ruta": "titulacion/pendientes",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Lo que te toca hacer en titulación: revisiones, firmas y acuses.",
+    "centro": "tit-atender",
+    "rutas_centro": [
+     "titulacion/pendientes",
+     "titulacion/asesorados",
+     "titulacion/seguimiento",
+     "titulacion/revision",
+     "titulacion/comision"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Mi trámite",
+    "ruta": "titulacion/licenciatura",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Inicia y continúa tu trámite de titulación de licenciatura: opciones, requisitos y documentos.",
+    "centro": "tit-tramite",
+    "rutas_centro": [
+     "titulacion/licenciatura",
+     "titulacion/estado"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Protocolos",
+    "ruta": "titulacion/protocolos",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Protocolos recibidos y su revisión, todos los que siguen en curso y los registrados, y el seguimiento con semáforo de todos los trámites para detectar rezagos.",
+    "centro": "tit-protocolos",
+    "rutas_centro": [
+     "titulacion/protocolos",
+     "titulacion/protocolos/todos",
+     "titulacion/trazabilidad"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Validar trámites",
+    "ruta": "titulacion/gestion",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Trámites de titulación por validar, expedientes para Servicios Escolares y accesos de egresados.",
+    "centro": "tit-validar",
+    "rutas_centro": [
+     "titulacion/gestion",
+     "titulacion/expedientes",
+     "titulacion/accesos-egresados"
+    ]
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Constancias",
+    "ruta": "constancias",
+    "clave": "constancias",
+    "modulo": "Constancias",
+    "condicional": false,
+    "descripcion": "Constancias firmadas: las que recibiste y, si eres personal, las que emitió tu departamento; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
+    "centro": "constancias",
+    "rutas_centro": [
+     "constancias",
+     "constancias/solicitar"
+    ]
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Firmas de documentos",
+    "ruta": "firmas",
+    "clave": "firmas",
+    "modulo": "Firmas de documentos",
+    "condicional": false,
+    "descripcion": "Bandeja única por firmar: documentos, constancias y trámites de cualquier departamento que esperan tu firma, y firma electrónica de documentos.",
+    "centro": "firmas",
+    "rutas_centro": [
+     "firmas",
+     "firmas/grupos",
+     "grupos-destinatarios",
+     "firmas/mi-firma",
+     "verificar-pdf"
+    ]
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Pedir apoyo a un área",
+    "ruta": "tickets",
+    "clave": "tickets",
+    "modulo": "Pedir apoyo a un área",
+    "condicional": false,
+    "descripcion": "Crea y da seguimiento a tus solicitudes a las áreas de la Facultad; consulta su estado y las respuestas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Revisar reinscripciones",
+    "ruta": "reinscripciones/revision",
+    "clave": "reinscripciones",
+    "modulo": "Movimientos de reinscripción",
+    "condicional": true,
+    "descripcion": "Revisa y firma las solicitudes de movimientos de reinscripción de tus alumnos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Turnos de atención",
+    "ruta": "fila",
+    "clave": "fila",
+    "modulo": "Fila",
+    "condicional": false,
+    "descripcion": "Fila de atención de las áreas: toma turno y consulta horarios de atención.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Validar registros",
+    "ruta": "padron/validar",
+    "clave": "padron",
+    "modulo": "Padrón de alumnos",
+    "condicional": true,
+    "descripcion": "Valida los números de cuenta de alumnos que no coincidieron con el padrón y los registros de profesores.",
+    "centro": null,
+    "rutas_centro": []
+   }
+  ],
+  "titular": [
+   {
+    "grupo": "Inicio",
+    "titulo": "Notificaciones",
+    "ruta": "notificaciones",
+    "clave": "notificaciones",
+    "modulo": "Notificaciones",
+    "condicional": false,
+    "descripcion": "Bandeja con todo lo que tienes pendiente en la plataforma.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Inicio",
+    "titulo": "Mi perfil",
+    "ruta": "perfil",
+    "clave": "perfil",
+    "modulo": "Mi perfil",
+    "condicional": false,
+    "descripcion": "Tus datos, adscripciones, correos y preferencias de la cuenta.",
+    "centro": "perfil",
+    "rutas_centro": [
+     "perfil",
+     "seguridad"
+    ]
+   },
+   {
+    "grupo": "Inicio",
+    "titulo": "Inicio",
+    "ruta": "",
+    "clave": "portal",
+    "modulo": "Inicio",
+    "condicional": false,
+    "descripcion": "",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Auditorios y salas",
+    "ruta": "espacios",
+    "clave": "espacios",
+    "modulo": "Auditorios y salas",
+    "condicional": false,
+    "descripcion": "Ocupación del auditorio y las salas de la Facultad por día y hora, quién los reservó y cómo apartarlos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Avisos y eventos",
+    "ruta": "eventos",
+    "clave": "eventos",
+    "modulo": "Avisos y eventos",
+    "condicional": false,
+    "descripcion": "Avisos, convocatorias, calendarios de exámenes y eventos de la Facultad, con registro de asistencia.",
+    "centro": "avisos",
+    "rutas_centro": [
+     "eventos",
+     "eventos/expediente",
+     "eventos/acreditacion"
+    ]
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Mi agenda",
+    "ruta": "calendario",
+    "clave": "calendario",
+    "modulo": "Calendario",
+    "condicional": false,
+    "descripcion": "Tu calendario personal con reuniones y eventos; se puede vincular con Outlook.",
+    "centro": "agenda",
+    "rutas_centro": [
+     "calendario",
+     "reuniones"
+    ]
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Oficios",
+    "ruta": "eventos/oficios",
+    "clave": "eventos",
+    "modulo": "Avisos y eventos",
+    "condicional": false,
+    "descripcion": "Oficios firmados por las áreas de la Facultad dirigidos a ti o a un grupo al que perteneces (todos los profesores, tiempo completo…): fecha, número de oficio y asunto, con el PDF firmado.",
+    "centro": "oficios",
+    "rutas_centro": [
+     "eventos/oficios",
+     "oficios/subdireccion",
+     "oficios"
+    ]
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Comisiones de trabajo",
+    "ruta": "comisiones",
+    "clave": "comisiones",
+    "modulo": "Comisiones de trabajo",
+    "condicional": false,
+    "descripcion": "Comisiones académicas y administrativas: integrantes, encargos y evidencias.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Concursos",
+    "ruta": "concursos",
+    "clave": "concursos",
+    "modulo": "Concursos",
+    "condicional": false,
+    "descripcion": "Concursos y convocatorias vigentes; registro de participación.",
+    "centro": "concursos",
+    "rutas_centro": [
+     "concursos",
+     "concursos/pasados",
+     "concursos/gestion"
+    ]
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Directorio",
+    "ruta": "directorio",
+    "clave": "directorio",
+    "modulo": "Directorio",
+    "condicional": false,
+    "descripcion": "Directorio de áreas, titulares y contactos de la Facultad.",
+    "centro": "directorio",
+    "rutas_centro": [
+     "directorio",
+     "directorio/estructura"
+    ]
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Encuestas",
+    "ruta": "encuestas",
+    "clave": "encuestas",
+    "modulo": "Encuestas",
+    "condicional": false,
+    "descripcion": "Responde encuestas y votaciones abiertas y consulta sus resultados.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Foro",
+    "ruta": "foro",
+    "clave": "foro",
+    "modulo": "Foro",
+    "condicional": false,
+    "descripcion": "Foro de la comunidad: preguntas, propuestas y discusiones.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Consejos",
+    "titulo": "Menciones en Consejo",
+    "ruta": "consejos/comisiones",
+    "clave": "consejos",
+    "modulo": "Consejos",
+    "condicional": false,
+    "descripcion": "Menciones en Consejo: dictámenes y asuntos de los HH. Consejos Académico y de Gobierno en los que se te menciona, con el escaneado firmado y las actas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Consejos",
+    "titulo": "Presentar un asunto a los Consejos",
+    "ruta": "consejos/solicitudes",
+    "clave": "consejos",
+    "modulo": "Consejos",
+    "condicional": false,
+    "descripcion": "Redactar una solicitud para los HH. Consejos Académico y de Gobierno y darle seguimiento al Vo. Bo. de la Coordinación de Docencia o de Estudios Avanzados.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Consejos",
+    "titulo": "Sesiones y actas",
+    "ruta": "consejos",
+    "clave": "consejos",
+    "modulo": "Consejos",
+    "condicional": true,
+    "descripcion": "Gestión de los Consejos: reuniones, casos, sesiones, actas y dictámenes.",
+    "centro": "consejos",
+    "rutas_centro": [
+     "consejos",
+     "consejos/buscar"
+    ]
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Archivo y biblioteca",
+    "ruta": "documentos",
+    "clave": "teams",
+    "modulo": "Carpetas de Teams",
+    "condicional": false,
+    "descripcion": "Archivo documental: busca oficios y documentos por palabras clave, área, programa y fecha, dentro de tus permisos.",
+    "centro": "documentos",
+    "rutas_centro": [
+     "documentos",
+     "ingesta",
+     "teams",
+     "ingesta/nueva"
+    ]
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Calendario Escolar",
+    "ruta": "recursos/1",
+    "clave": "recursos",
+    "modulo": "Recursos",
+    "condicional": false,
+    "descripcion": "Calendario escolar vigente de la UAEMéx.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Mi grafo de relaciones",
+    "ruta": "ingesta/grafo",
+    "clave": "ingesta",
+    "modulo": "Documentos indizados",
+    "condicional": false,
+    "descripcion": "Tu grafo de relaciones: programas, órganos académicos, estudiantes, protocolos, constancias y documentos ligados a tu cuenta.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Mis enlaces",
+    "ruta": "enlaces",
+    "clave": "enlaces",
+    "modulo": "Mis enlaces",
+    "condicional": false,
+    "descripcion": "Mis enlaces: tu lista personal de enlaces (documentos compartidos, sitios web) con descripción y buscador.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Plan Horario",
+    "ruta": "plan-horario",
+    "clave": "planhorario",
+    "modulo": "Plan horario",
+    "condicional": true,
+    "descripcion": "Para profesores con plaza PTC, TA, MT o IxM: llena tu distribución horaria del semestre por medias horas y descárgala en PDF para firmarla.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Plan horario de los profesores",
+    "ruta": "plan-horario/ptc",
+    "clave": "planhorario",
+    "modulo": "Plan horario",
+    "condicional": true,
+    "descripcion": "Distribución horaria de cada profesor (PTC, TA, MT, IxM), con sus horas por categoría; cierre del periodo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Planes de estudio",
+    "ruta": "planes",
+    "clave": "planes",
+    "modulo": "Planes de estudio",
+    "condicional": false,
+    "descripcion": "Plan curricular de cada licenciatura y los programas y guías de cada asignatura, con buscador por asignatura.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Formularios",
+    "ruta": "formularios",
+    "clave": "formularios",
+    "modulo": "Formularios",
+    "condicional": true,
+    "descripcion": "Formularios de registro por enlace privado: creación y consulta de respuestas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Funciones de mi área",
+    "ruta": "funciones",
+    "clave": "funciones",
+    "modulo": "Funciones de mi área",
+    "condicional": false,
+    "descripcion": "Funciones oficiales de tu área según el Manual de Organización.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Metas del Plan de Desarrollo",
+    "ruta": "metas",
+    "clave": "metas",
+    "modulo": "Metas del Plan de Desarrollo",
+    "condicional": true,
+    "descripcion": "Metas del Plan de Desarrollo de tu área: lo programado por trimestre, sus evidencias y su revisión.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Padrón de alumnos",
+    "ruta": "padron",
+    "clave": "padron",
+    "modulo": "Padrón de alumnos",
+    "condicional": true,
+    "descripcion": "Carga el padrón de alumnos exportado de SICDE.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Personas y permisos",
+    "ruta": "concesiones",
+    "clave": "concesiones",
+    "modulo": "Accesos especiales",
+    "condicional": false,
+    "descripcion": "Cuentas, permisos y coordinaciones, puestos y relevos, accesos especiales, adscripciones de profesores y cambios de perfil por validar.",
+    "centro": "personas",
+    "rutas_centro": [
+     "concesiones",
+     "profesores/rrhh",
+     "perfil/cambios"
+    ]
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Plan de Desarrollo FI",
+    "ruta": "fila/plan",
+    "clave": "plan",
+    "modulo": "Plan de Desarrollo FI",
+    "condicional": false,
+    "descripcion": "Plan de Desarrollo de la Facultad: proyectos, metas e indicadores.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Reinscripciones: configuración",
+    "ruta": "reinscripciones/configuracion",
+    "clave": "reinscripciones",
+    "modulo": "Movimientos de reinscripción",
+    "condicional": true,
+    "descripcion": "Fechas de captura de los movimientos de reinscripción y revisores de Inglés y Propedéuticas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Seguimiento de casos",
+    "ruta": "asuntos",
+    "clave": "asuntos",
+    "modulo": "Asuntos",
+    "condicional": true,
+    "descripcion": "Seguimiento de los casos de la Subdirección: avances, archivos y cierre.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "WhatsApp registrados",
+    "ruta": "perfil/whatsapp",
+    "clave": "perfil",
+    "modulo": "Mi perfil",
+    "condicional": true,
+    "descripcion": "Números que alumnado y profesorado registraron para recibir notificaciones académicas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Generador de QR",
+    "ruta": "herramientas/qr",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": false,
+    "descripcion": "Crea y descarga códigos QR para enlaces, Wi-Fi, contactos, WhatsApp, correo, eventos y más. No se guardan en la plataforma.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Grabar la voz de los tutoriales",
+    "ruta": "herramientas/voz-tutoriales",
+    "clave": "voztutoriales",
+    "modulo": "Voz de los tutoriales",
+    "condicional": true,
+    "descripcion": "Lee y graba la narración de cada video tutorial, párrafo por párrafo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Mi trámite de grado",
+    "ruta": "posgrado",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Inicia y continúa tu trámite de evaluación de grado de maestría, doctorado o especialidad (examen previo y examen definitivo): requisitos, sínodo, fechas, firmas en línea, invitaciones y recordatorios a quien falte.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Mis asesorados",
+    "ruta": "posgrado/asesorados",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Cómo va el trámite de grado de cada egresado cuya tesis diriges o codiriges y lo que falta de su expediente.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Posgrado: comités y protocolos",
+    "ruta": "posgrado/comites",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "La Coordinación registra a cada egresado con su comité de tesis (asesor, coasesor y tutor) y sube el protocolo registrado ante la Secretaría de Ciencias.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Validar trámites de grado",
+    "ruta": "posgrado/gestion",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Bandeja de la Auxiliar de Estudios Avanzados: valida documentos de evaluación de grado, coteja originales, programa exámenes y emite oficios y constancias.",
+    "centro": "pos-validar",
+    "rutas_centro": [
+     "posgrado/gestion",
+     "posgrado/seguimiento",
+     "posgrado/configuracion"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Capturar y generar constancias",
+    "ruta": "titulacion/constancias/captura",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Registra a una persona, completa sus datos y genera las constancias de sus profesores.",
+    "centro": "tit-capturar",
+    "rutas_centro": [
+     "titulacion/constancias/captura",
+     "titulacion/constancias/historial"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Consultar constancias y registros",
+    "ruta": "titulacion/constancias/busqueda",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Busca las constancias de un profesor, el archivo histórico y los oficios de titulación.",
+    "centro": "tit-consultar",
+    "rutas_centro": [
+     "titulacion/constancias/busqueda",
+     "titulacion/constancias/registros",
+     "titulacion/oficios"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Libros para donación",
+    "ruta": "titulacion/libros",
+    "clave": "libros",
+    "modulo": "Libros para donación",
+    "condicional": true,
+    "descripcion": "Lista de libros que se pueden donar a la Biblioteca para titularse u obtener el grado, por licenciatura o posgrado.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Me toca atender",
+    "ruta": "titulacion/pendientes",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Lo que te toca hacer en titulación: revisiones, firmas y acuses.",
+    "centro": "tit-atender",
+    "rutas_centro": [
+     "titulacion/pendientes",
+     "titulacion/asesorados",
+     "titulacion/seguimiento",
+     "titulacion/revision",
+     "titulacion/comision"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Mi trámite de licenciatura",
+    "ruta": "titulacion/licenciatura",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Inicia y continúa tu trámite de titulación de licenciatura: opciones, requisitos y documentos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Protocolos",
+    "ruta": "titulacion/protocolos",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Protocolos recibidos y su revisión, todos los que siguen en curso y los registrados, y el seguimiento con semáforo de todos los trámites para detectar rezagos.",
+    "centro": "tit-protocolos",
+    "rutas_centro": [
+     "titulacion/protocolos",
+     "titulacion/protocolos/todos",
+     "titulacion/trazabilidad"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Textos de constancias",
+    "ruta": "titulacion/constancias/textos",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Redacción de cada tipo de constancia.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Validar trámites",
+    "ruta": "titulacion/gestion",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Trámites de titulación por validar, expedientes para Servicios Escolares y accesos de egresados.",
+    "centro": "tit-validar",
+    "rutas_centro": [
+     "titulacion/gestion",
+     "titulacion/expedientes",
+     "titulacion/accesos-egresados"
+    ]
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Constancias",
+    "ruta": "constancias",
+    "clave": "constancias",
+    "modulo": "Constancias",
+    "condicional": false,
+    "descripcion": "Constancias firmadas: las que recibiste y, si eres personal, las que emitió tu departamento; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
+    "centro": "constancias",
+    "rutas_centro": [
+     "constancias",
+     "constancias/solicitar"
+    ]
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Firmas de documentos",
+    "ruta": "firmas",
+    "clave": "firmas",
+    "modulo": "Firmas de documentos",
+    "condicional": false,
+    "descripcion": "Bandeja única por firmar: documentos, constancias y trámites de cualquier departamento que esperan tu firma, y firma electrónica de documentos.",
+    "centro": "firmas",
+    "rutas_centro": [
+     "firmas",
+     "firmas/grupos",
+     "grupos-destinatarios",
+     "firmas/mi-firma",
+     "verificar-pdf"
+    ]
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Pedir apoyo a un área",
+    "ruta": "tickets",
+    "clave": "tickets",
+    "modulo": "Pedir apoyo a un área",
+    "condicional": false,
+    "descripcion": "Crea y da seguimiento a tus solicitudes a las áreas de la Facultad; consulta su estado y las respuestas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Revisar reinscripciones",
+    "ruta": "reinscripciones/revision",
+    "clave": "reinscripciones",
+    "modulo": "Movimientos de reinscripción",
+    "condicional": true,
+    "descripcion": "Revisa y firma las solicitudes de movimientos de reinscripción de tus alumnos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Turnos de atención",
+    "ruta": "fila",
+    "clave": "fila",
+    "modulo": "Fila",
+    "condicional": false,
+    "descripcion": "Fila de atención de las áreas: toma turno y consulta horarios de atención.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Validar registros",
+    "ruta": "padron/validar",
+    "clave": "padron",
+    "modulo": "Padrón de alumnos",
+    "condicional": true,
+    "descripcion": "Valida los números de cuenta de alumnos que no coincidieron con el padrón y los registros de profesores.",
+    "centro": null,
+    "rutas_centro": []
+   }
+  ],
+  "operativo": [
+   {
+    "grupo": "Inicio",
+    "titulo": "Notificaciones",
+    "ruta": "notificaciones",
+    "clave": "notificaciones",
+    "modulo": "Notificaciones",
+    "condicional": false,
+    "descripcion": "Bandeja con todo lo que tienes pendiente en la plataforma.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Inicio",
+    "titulo": "Mi perfil",
+    "ruta": "perfil",
+    "clave": "perfil",
+    "modulo": "Mi perfil",
+    "condicional": false,
+    "descripcion": "Tus datos, adscripciones, correos y preferencias de la cuenta.",
+    "centro": "perfil",
+    "rutas_centro": [
+     "perfil",
+     "seguridad"
+    ]
+   },
+   {
+    "grupo": "Inicio",
+    "titulo": "Inicio",
+    "ruta": "",
+    "clave": "portal",
+    "modulo": "Inicio",
+    "condicional": false,
+    "descripcion": "",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Auditorios y salas",
+    "ruta": "espacios",
+    "clave": "espacios",
+    "modulo": "Auditorios y salas",
+    "condicional": false,
+    "descripcion": "Ocupación del auditorio y las salas de la Facultad por día y hora, quién los reservó y cómo apartarlos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Avisos y eventos",
+    "ruta": "eventos",
+    "clave": "eventos",
+    "modulo": "Avisos y eventos",
+    "condicional": false,
+    "descripcion": "Avisos, convocatorias, calendarios de exámenes y eventos de la Facultad, con registro de asistencia.",
+    "centro": "avisos",
+    "rutas_centro": [
+     "eventos",
+     "eventos/expediente",
+     "eventos/acreditacion"
+    ]
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Mi agenda",
+    "ruta": "calendario",
+    "clave": "calendario",
+    "modulo": "Calendario",
+    "condicional": false,
+    "descripcion": "Tu calendario personal con reuniones y eventos; se puede vincular con Outlook.",
+    "centro": "agenda",
+    "rutas_centro": [
+     "calendario",
+     "reuniones"
+    ]
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Oficios",
+    "ruta": "eventos/oficios",
+    "clave": "eventos",
+    "modulo": "Avisos y eventos",
+    "condicional": false,
+    "descripcion": "Oficios firmados por las áreas de la Facultad dirigidos a ti o a un grupo al que perteneces (todos los profesores, tiempo completo…): fecha, número de oficio y asunto, con el PDF firmado.",
+    "centro": "oficios",
+    "rutas_centro": [
+     "eventos/oficios",
+     "oficios/subdireccion",
+     "oficios"
+    ]
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Comisiones de trabajo",
+    "ruta": "comisiones",
+    "clave": "comisiones",
+    "modulo": "Comisiones de trabajo",
+    "condicional": false,
+    "descripcion": "Comisiones académicas y administrativas: integrantes, encargos y evidencias.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Concursos",
+    "ruta": "concursos",
+    "clave": "concursos",
+    "modulo": "Concursos",
+    "condicional": false,
+    "descripcion": "Concursos y convocatorias vigentes; registro de participación.",
+    "centro": "concursos",
+    "rutas_centro": [
+     "concursos",
+     "concursos/pasados",
+     "concursos/gestion"
+    ]
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Directorio",
+    "ruta": "directorio",
+    "clave": "directorio",
+    "modulo": "Directorio",
+    "condicional": false,
+    "descripcion": "Directorio de áreas, titulares y contactos de la Facultad.",
+    "centro": "directorio",
+    "rutas_centro": [
+     "directorio",
+     "directorio/estructura"
+    ]
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Encuestas",
+    "ruta": "encuestas",
+    "clave": "encuestas",
+    "modulo": "Encuestas",
+    "condicional": false,
+    "descripcion": "Responde encuestas y votaciones abiertas y consulta sus resultados.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Foro",
+    "ruta": "foro",
+    "clave": "foro",
+    "modulo": "Foro",
+    "condicional": false,
+    "descripcion": "Foro de la comunidad: preguntas, propuestas y discusiones.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Consejos",
+    "titulo": "Menciones en Consejo",
+    "ruta": "consejos/comisiones",
+    "clave": "consejos",
+    "modulo": "Consejos",
+    "condicional": false,
+    "descripcion": "Menciones en Consejo: dictámenes y asuntos de los HH. Consejos Académico y de Gobierno en los que se te menciona, con el escaneado firmado y las actas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Consejos",
+    "titulo": "Presentar un asunto a los Consejos",
+    "ruta": "consejos/solicitudes",
+    "clave": "consejos",
+    "modulo": "Consejos",
+    "condicional": false,
+    "descripcion": "Redactar una solicitud para los HH. Consejos Académico y de Gobierno y darle seguimiento al Vo. Bo. de la Coordinación de Docencia o de Estudios Avanzados.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Consejos",
+    "titulo": "Sesiones y actas",
+    "ruta": "consejos",
+    "clave": "consejos",
+    "modulo": "Consejos",
+    "condicional": true,
+    "descripcion": "Gestión de los Consejos: reuniones, casos, sesiones, actas y dictámenes.",
+    "centro": "consejos",
+    "rutas_centro": [
+     "consejos",
+     "consejos/buscar"
+    ]
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Archivo y biblioteca",
+    "ruta": "documentos",
+    "clave": "teams",
+    "modulo": "Carpetas de Teams",
+    "condicional": false,
+    "descripcion": "Archivo documental: busca oficios y documentos por palabras clave, área, programa y fecha, dentro de tus permisos.",
+    "centro": "documentos",
+    "rutas_centro": [
+     "documentos",
+     "ingesta",
+     "teams",
+     "ingesta/nueva"
+    ]
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Calendario Escolar",
+    "ruta": "recursos/1",
+    "clave": "recursos",
+    "modulo": "Recursos",
+    "condicional": false,
+    "descripcion": "Calendario escolar vigente de la UAEMéx.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Mi grafo de relaciones",
+    "ruta": "ingesta/grafo",
+    "clave": "ingesta",
+    "modulo": "Documentos indizados",
+    "condicional": false,
+    "descripcion": "Tu grafo de relaciones: programas, órganos académicos, estudiantes, protocolos, constancias y documentos ligados a tu cuenta.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Mis enlaces",
+    "ruta": "enlaces",
+    "clave": "enlaces",
+    "modulo": "Mis enlaces",
+    "condicional": false,
+    "descripcion": "Mis enlaces: tu lista personal de enlaces (documentos compartidos, sitios web) con descripción y buscador.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Plan Horario",
+    "ruta": "plan-horario",
+    "clave": "planhorario",
+    "modulo": "Plan horario",
+    "condicional": true,
+    "descripcion": "Para profesores con plaza PTC, TA, MT o IxM: llena tu distribución horaria del semestre por medias horas y descárgala en PDF para firmarla.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Plan horario de los profesores",
+    "ruta": "plan-horario/ptc",
+    "clave": "planhorario",
+    "modulo": "Plan horario",
+    "condicional": true,
+    "descripcion": "Distribución horaria de cada profesor (PTC, TA, MT, IxM), con sus horas por categoría; cierre del periodo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Planes de estudio",
+    "ruta": "planes",
+    "clave": "planes",
+    "modulo": "Planes de estudio",
+    "condicional": false,
+    "descripcion": "Plan curricular de cada licenciatura y los programas y guías de cada asignatura, con buscador por asignatura.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Formularios",
+    "ruta": "formularios",
+    "clave": "formularios",
+    "modulo": "Formularios",
+    "condicional": true,
+    "descripcion": "Formularios de registro por enlace privado: creación y consulta de respuestas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Funciones de mi área",
+    "ruta": "funciones",
+    "clave": "funciones",
+    "modulo": "Funciones de mi área",
+    "condicional": false,
+    "descripcion": "Funciones oficiales de tu área según el Manual de Organización.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Metas del Plan de Desarrollo",
+    "ruta": "metas",
+    "clave": "metas",
+    "modulo": "Metas del Plan de Desarrollo",
+    "condicional": true,
+    "descripcion": "Metas del Plan de Desarrollo de tu área: lo programado por trimestre, sus evidencias y su revisión.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Padrón de alumnos",
+    "ruta": "padron",
+    "clave": "padron",
+    "modulo": "Padrón de alumnos",
+    "condicional": true,
+    "descripcion": "Carga el padrón de alumnos exportado de SICDE.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Personas y permisos",
+    "ruta": "profesores/rrhh",
+    "clave": "profesores",
+    "modulo": "Profesores",
+    "condicional": true,
+    "descripcion": "Directorio de profesores para Recursos Humanos: adscripciones y cuentas.",
+    "centro": "personas",
+    "rutas_centro": [
+     "profesores/rrhh",
+     "perfil/cambios"
+    ]
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Plan de Desarrollo FI",
+    "ruta": "fila/plan",
+    "clave": "plan",
+    "modulo": "Plan de Desarrollo FI",
+    "condicional": false,
+    "descripcion": "Plan de Desarrollo de la Facultad: proyectos, metas e indicadores.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Reinscripciones: configuración",
+    "ruta": "reinscripciones/configuracion",
+    "clave": "reinscripciones",
+    "modulo": "Movimientos de reinscripción",
+    "condicional": true,
+    "descripcion": "Fechas de captura de los movimientos de reinscripción y revisores de Inglés y Propedéuticas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Seguimiento de casos",
+    "ruta": "asuntos",
+    "clave": "asuntos",
+    "modulo": "Asuntos",
+    "condicional": true,
+    "descripcion": "Seguimiento de los casos de la Subdirección: avances, archivos y cierre.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "WhatsApp registrados",
+    "ruta": "perfil/whatsapp",
+    "clave": "perfil",
+    "modulo": "Mi perfil",
+    "condicional": true,
+    "descripcion": "Números que alumnado y profesorado registraron para recibir notificaciones académicas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Generador de QR",
+    "ruta": "herramientas/qr",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": false,
+    "descripcion": "Crea y descarga códigos QR para enlaces, Wi-Fi, contactos, WhatsApp, correo, eventos y más. No se guardan en la plataforma.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Grabar la voz de los tutoriales",
+    "ruta": "herramientas/voz-tutoriales",
+    "clave": "voztutoriales",
+    "modulo": "Voz de los tutoriales",
+    "condicional": true,
+    "descripcion": "Lee y graba la narración de cada video tutorial, párrafo por párrafo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Mi trámite de grado",
+    "ruta": "posgrado",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Inicia y continúa tu trámite de evaluación de grado de maestría, doctorado o especialidad (examen previo y examen definitivo): requisitos, sínodo, fechas, firmas en línea, invitaciones y recordatorios a quien falte.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Mis asesorados",
+    "ruta": "posgrado/asesorados",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Cómo va el trámite de grado de cada egresado cuya tesis diriges o codiriges y lo que falta de su expediente.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Posgrado: comités y protocolos",
+    "ruta": "posgrado/comites",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "La Coordinación registra a cada egresado con su comité de tesis (asesor, coasesor y tutor) y sube el protocolo registrado ante la Secretaría de Ciencias.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Validar trámites de grado",
+    "ruta": "posgrado/gestion",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Bandeja de la Auxiliar de Estudios Avanzados: valida documentos de evaluación de grado, coteja originales, programa exámenes y emite oficios y constancias.",
+    "centro": "pos-validar",
+    "rutas_centro": [
+     "posgrado/gestion",
+     "posgrado/seguimiento",
+     "posgrado/configuracion"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Capturar y generar constancias",
+    "ruta": "titulacion/constancias/captura",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Registra a una persona, completa sus datos y genera las constancias de sus profesores.",
+    "centro": "tit-capturar",
+    "rutas_centro": [
+     "titulacion/constancias/captura",
+     "titulacion/constancias/historial"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Consultar constancias y registros",
+    "ruta": "titulacion/constancias/busqueda",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Busca las constancias de un profesor, el archivo histórico y los oficios de titulación.",
+    "centro": "tit-consultar",
+    "rutas_centro": [
+     "titulacion/constancias/busqueda",
+     "titulacion/constancias/registros",
+     "titulacion/oficios"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Libros para donación",
+    "ruta": "titulacion/libros",
+    "clave": "libros",
+    "modulo": "Libros para donación",
+    "condicional": true,
+    "descripcion": "Lista de libros que se pueden donar a la Biblioteca para titularse u obtener el grado, por licenciatura o posgrado.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Me toca atender",
+    "ruta": "titulacion/pendientes",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Lo que te toca hacer en titulación: revisiones, firmas y acuses.",
+    "centro": "tit-atender",
+    "rutas_centro": [
+     "titulacion/pendientes",
+     "titulacion/asesorados",
+     "titulacion/seguimiento",
+     "titulacion/revision",
+     "titulacion/comision"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Mi trámite de licenciatura",
+    "ruta": "titulacion/licenciatura",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Inicia y continúa tu trámite de titulación de licenciatura: opciones, requisitos y documentos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Protocolos",
+    "ruta": "titulacion/protocolos",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Protocolos recibidos y su revisión, todos los que siguen en curso y los registrados, y el seguimiento con semáforo de todos los trámites para detectar rezagos.",
+    "centro": "tit-protocolos",
+    "rutas_centro": [
+     "titulacion/protocolos",
+     "titulacion/protocolos/todos",
+     "titulacion/trazabilidad"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Textos de constancias",
+    "ruta": "titulacion/constancias/textos",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Redacción de cada tipo de constancia.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Validar trámites",
+    "ruta": "titulacion/gestion",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Trámites de titulación por validar, expedientes para Servicios Escolares y accesos de egresados.",
+    "centro": "tit-validar",
+    "rutas_centro": [
+     "titulacion/gestion",
+     "titulacion/expedientes",
+     "titulacion/accesos-egresados"
+    ]
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Constancias",
+    "ruta": "constancias",
+    "clave": "constancias",
+    "modulo": "Constancias",
+    "condicional": false,
+    "descripcion": "Constancias firmadas: las que recibiste y, si eres personal, las que emitió tu departamento; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
+    "centro": "constancias",
+    "rutas_centro": [
+     "constancias",
+     "constancias/solicitar"
+    ]
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Firmas de documentos",
+    "ruta": "firmas",
+    "clave": "firmas",
+    "modulo": "Firmas de documentos",
+    "condicional": false,
+    "descripcion": "Bandeja única por firmar: documentos, constancias y trámites de cualquier departamento que esperan tu firma, y firma electrónica de documentos.",
+    "centro": "firmas",
+    "rutas_centro": [
+     "firmas",
+     "firmas/grupos",
+     "grupos-destinatarios",
+     "firmas/mi-firma",
+     "verificar-pdf"
+    ]
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Pedir apoyo a un área",
+    "ruta": "tickets",
+    "clave": "tickets",
+    "modulo": "Pedir apoyo a un área",
+    "condicional": false,
+    "descripcion": "Crea y da seguimiento a tus solicitudes a las áreas de la Facultad; consulta su estado y las respuestas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Revisar reinscripciones",
+    "ruta": "reinscripciones/revision",
+    "clave": "reinscripciones",
+    "modulo": "Movimientos de reinscripción",
+    "condicional": true,
+    "descripcion": "Revisa y firma las solicitudes de movimientos de reinscripción de tus alumnos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Turnos de atención",
+    "ruta": "fila",
+    "clave": "fila",
+    "modulo": "Fila",
+    "condicional": false,
+    "descripcion": "Fila de atención de las áreas: toma turno y consulta horarios de atención.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Validar registros",
+    "ruta": "padron/validar",
+    "clave": "padron",
+    "modulo": "Padrón de alumnos",
+    "condicional": true,
+    "descripcion": "Valida los números de cuenta de alumnos que no coincidieron con el padrón y los registros de profesores.",
+    "centro": null,
+    "rutas_centro": []
+   }
+  ],
+  "coordinador": [
+   {
+    "grupo": "Inicio",
+    "titulo": "Notificaciones",
+    "ruta": "notificaciones",
+    "clave": "notificaciones",
+    "modulo": "Notificaciones",
+    "condicional": false,
+    "descripcion": "Bandeja con todo lo que tienes pendiente en la plataforma.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Inicio",
+    "titulo": "Mi perfil",
+    "ruta": "perfil",
+    "clave": "perfil",
+    "modulo": "Mi perfil",
+    "condicional": false,
+    "descripcion": "Tus datos, adscripciones, correos y preferencias de la cuenta.",
+    "centro": "perfil",
+    "rutas_centro": [
+     "perfil",
+     "seguridad"
+    ]
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Auditorios y salas",
+    "ruta": "espacios",
+    "clave": "espacios",
+    "modulo": "Auditorios y salas",
+    "condicional": false,
+    "descripcion": "Ocupación del auditorio y las salas de la Facultad por día y hora, quién los reservó y cómo apartarlos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Avisos y eventos",
+    "ruta": "eventos",
+    "clave": "eventos",
+    "modulo": "Avisos y eventos",
+    "condicional": false,
+    "descripcion": "Avisos, convocatorias, calendarios de exámenes y eventos de la Facultad, con registro de asistencia.",
+    "centro": "avisos",
+    "rutas_centro": [
+     "eventos",
+     "eventos/expediente",
+     "eventos/acreditacion"
+    ]
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Oficios",
+    "ruta": "eventos/oficios",
+    "clave": "eventos",
+    "modulo": "Avisos y eventos",
+    "condicional": false,
+    "descripcion": "Oficios firmados por las áreas de la Facultad dirigidos a ti o a un grupo al que perteneces (todos los profesores, tiempo completo…): fecha, número de oficio y asunto, con el PDF firmado.",
+    "centro": "oficios",
+    "rutas_centro": [
+     "eventos/oficios",
+     "oficios/subdireccion",
+     "oficios"
+    ]
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Reuniones",
+    "ruta": "reuniones",
+    "clave": "reuniones",
+    "modulo": "Reuniones",
+    "condicional": false,
+    "descripcion": "Convoca reuniones, responde invitaciones con tu disponibilidad y consulta minutas y acuerdos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Concursos",
+    "ruta": "concursos",
+    "clave": "concursos",
+    "modulo": "Concursos",
+    "condicional": false,
+    "descripcion": "Concursos y convocatorias vigentes; registro de participación.",
+    "centro": "concursos",
+    "rutas_centro": [
+     "concursos",
+     "concursos/pasados",
+     "concursos/gestion"
+    ]
+   },
+   {
+    "grupo": "Consejos",
+    "titulo": "Menciones en Consejo",
+    "ruta": "consejos/comisiones",
+    "clave": "consejos",
+    "modulo": "Consejos",
+    "condicional": false,
+    "descripcion": "Menciones en Consejo: dictámenes y asuntos de los HH. Consejos Académico y de Gobierno en los que se te menciona, con el escaneado firmado y las actas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Consejos",
+    "titulo": "Presentar un asunto a los Consejos",
+    "ruta": "consejos/solicitudes",
+    "clave": "consejos",
+    "modulo": "Consejos",
+    "condicional": false,
+    "descripcion": "Redactar una solicitud para los HH. Consejos Académico y de Gobierno y darle seguimiento al Vo. Bo. de la Coordinación de Docencia o de Estudios Avanzados.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Consejos",
+    "titulo": "Sesiones y actas",
+    "ruta": "consejos",
+    "clave": "consejos",
+    "modulo": "Consejos",
+    "condicional": true,
+    "descripcion": "Gestión de los Consejos: reuniones, casos, sesiones, actas y dictámenes.",
+    "centro": "consejos",
+    "rutas_centro": [
+     "consejos",
+     "consejos/buscar"
+    ]
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Archivo y biblioteca",
+    "ruta": "documentos",
+    "clave": "teams",
+    "modulo": "Carpetas de Teams",
+    "condicional": false,
+    "descripcion": "Archivo documental: busca oficios y documentos por palabras clave, área, programa y fecha, dentro de tus permisos.",
+    "centro": "documentos",
+    "rutas_centro": [
+     "documentos",
+     "ingesta",
+     "ingesta/nueva"
+    ]
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Mi grafo de relaciones",
+    "ruta": "ingesta/grafo",
+    "clave": "ingesta",
+    "modulo": "Documentos indizados",
+    "condicional": false,
+    "descripcion": "Tu grafo de relaciones: programas, órganos académicos, estudiantes, protocolos, constancias y documentos ligados a tu cuenta.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Mis enlaces",
+    "ruta": "enlaces",
+    "clave": "enlaces",
+    "modulo": "Mis enlaces",
+    "condicional": false,
+    "descripcion": "Mis enlaces: tu lista personal de enlaces (documentos compartidos, sitios web) con descripción y buscador.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Plan Horario",
+    "ruta": "plan-horario",
+    "clave": "planhorario",
+    "modulo": "Plan horario",
+    "condicional": true,
+    "descripcion": "Para profesores con plaza PTC, TA, MT o IxM: llena tu distribución horaria del semestre por medias horas y descárgala en PDF para firmarla.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Plan horario de los profesores",
+    "ruta": "plan-horario/ptc",
+    "clave": "planhorario",
+    "modulo": "Plan horario",
+    "condicional": true,
+    "descripcion": "Distribución horaria de cada profesor (PTC, TA, MT, IxM), con sus horas por categoría; cierre del periodo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Planes de estudio",
+    "ruta": "planes",
+    "clave": "planes",
+    "modulo": "Planes de estudio",
+    "condicional": false,
+    "descripcion": "Plan curricular de cada licenciatura y los programas y guías de cada asignatura, con buscador por asignatura.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Formularios",
+    "ruta": "formularios",
+    "clave": "formularios",
+    "modulo": "Formularios",
+    "condicional": true,
+    "descripcion": "Formularios de registro por enlace privado: creación y consulta de respuestas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Metas del Plan de Desarrollo",
+    "ruta": "metas",
+    "clave": "metas",
+    "modulo": "Metas del Plan de Desarrollo",
+    "condicional": true,
+    "descripcion": "Metas del Plan de Desarrollo de tu área: lo programado por trimestre, sus evidencias y su revisión.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Padrón de alumnos",
+    "ruta": "padron",
+    "clave": "padron",
+    "modulo": "Padrón de alumnos",
+    "condicional": true,
+    "descripcion": "Carga el padrón de alumnos exportado de SICDE.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Personas y permisos",
+    "ruta": "profesores/rrhh",
+    "clave": "profesores",
+    "modulo": "Profesores",
+    "condicional": true,
+    "descripcion": "Directorio de profesores para Recursos Humanos: adscripciones y cuentas.",
+    "centro": "personas",
+    "rutas_centro": [
+     "profesores/rrhh",
+     "perfil/cambios"
+    ]
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Reinscripciones: configuración",
+    "ruta": "reinscripciones/configuracion",
+    "clave": "reinscripciones",
+    "modulo": "Movimientos de reinscripción",
+    "condicional": true,
+    "descripcion": "Fechas de captura de los movimientos de reinscripción y revisores de Inglés y Propedéuticas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Seguimiento de casos",
+    "ruta": "asuntos",
+    "clave": "asuntos",
+    "modulo": "Asuntos",
+    "condicional": true,
+    "descripcion": "Seguimiento de los casos de la Subdirección: avances, archivos y cierre.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "WhatsApp registrados",
+    "ruta": "perfil/whatsapp",
+    "clave": "perfil",
+    "modulo": "Mi perfil",
+    "condicional": true,
+    "descripcion": "Números que alumnado y profesorado registraron para recibir notificaciones académicas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Generador de QR",
+    "ruta": "herramientas/qr",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": false,
+    "descripcion": "Crea y descarga códigos QR para enlaces, Wi-Fi, contactos, WhatsApp, correo, eventos y más. No se guardan en la plataforma.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Grabar la voz de los tutoriales",
+    "ruta": "herramientas/voz-tutoriales",
+    "clave": "voztutoriales",
+    "modulo": "Voz de los tutoriales",
+    "condicional": true,
+    "descripcion": "Lee y graba la narración de cada video tutorial, párrafo por párrafo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Mi trámite de grado",
+    "ruta": "posgrado",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Inicia y continúa tu trámite de evaluación de grado de maestría, doctorado o especialidad (examen previo y examen definitivo): requisitos, sínodo, fechas, firmas en línea, invitaciones y recordatorios a quien falte.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Mis asesorados",
+    "ruta": "posgrado/asesorados",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Cómo va el trámite de grado de cada egresado cuya tesis diriges o codiriges y lo que falta de su expediente.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Posgrado: comités y protocolos",
+    "ruta": "posgrado/comites",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "La Coordinación registra a cada egresado con su comité de tesis (asesor, coasesor y tutor) y sube el protocolo registrado ante la Secretaría de Ciencias.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Validar trámites de grado",
+    "ruta": "posgrado/gestion",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Bandeja de la Auxiliar de Estudios Avanzados: valida documentos de evaluación de grado, coteja originales, programa exámenes y emite oficios y constancias.",
+    "centro": "pos-validar",
+    "rutas_centro": [
+     "posgrado/gestion",
+     "posgrado/seguimiento",
+     "posgrado/configuracion"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Capturar y generar constancias",
+    "ruta": "titulacion/constancias/captura",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Registra a una persona, completa sus datos y genera las constancias de sus profesores.",
+    "centro": "tit-capturar",
+    "rutas_centro": [
+     "titulacion/constancias/captura",
+     "titulacion/constancias/historial"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Consultar constancias y registros",
+    "ruta": "titulacion/constancias/busqueda",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Busca las constancias de un profesor, el archivo histórico y los oficios de titulación.",
+    "centro": "tit-consultar",
+    "rutas_centro": [
+     "titulacion/constancias/busqueda",
+     "titulacion/constancias/registros",
+     "titulacion/oficios"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Libros para donación",
+    "ruta": "titulacion/libros",
+    "clave": "libros",
+    "modulo": "Libros para donación",
+    "condicional": true,
+    "descripcion": "Lista de libros que se pueden donar a la Biblioteca para titularse u obtener el grado, por licenciatura o posgrado.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Me toca atender",
+    "ruta": "titulacion/pendientes",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Lo que te toca hacer en titulación: revisiones, firmas y acuses.",
+    "centro": "tit-atender",
+    "rutas_centro": [
+     "titulacion/pendientes",
+     "titulacion/asesorados",
+     "titulacion/seguimiento",
+     "titulacion/revision",
+     "titulacion/comision"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Mi trámite de licenciatura",
+    "ruta": "titulacion/licenciatura",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Inicia y continúa tu trámite de titulación de licenciatura: opciones, requisitos y documentos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Protocolos",
+    "ruta": "titulacion/protocolos",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Protocolos recibidos y su revisión, todos los que siguen en curso y los registrados, y el seguimiento con semáforo de todos los trámites para detectar rezagos.",
+    "centro": "tit-protocolos",
+    "rutas_centro": [
+     "titulacion/protocolos",
+     "titulacion/protocolos/todos",
+     "titulacion/trazabilidad"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Textos de constancias",
+    "ruta": "titulacion/constancias/textos",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Redacción de cada tipo de constancia.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Validar trámites",
+    "ruta": "titulacion/gestion",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Trámites de titulación por validar, expedientes para Servicios Escolares y accesos de egresados.",
+    "centro": "tit-validar",
+    "rutas_centro": [
+     "titulacion/gestion",
+     "titulacion/expedientes",
+     "titulacion/accesos-egresados"
+    ]
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Constancias",
+    "ruta": "constancias",
+    "clave": "constancias",
+    "modulo": "Constancias",
+    "condicional": false,
+    "descripcion": "Constancias firmadas: las que recibiste y, si eres personal, las que emitió tu departamento; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
+    "centro": "constancias",
+    "rutas_centro": [
+     "constancias",
+     "constancias/solicitar"
+    ]
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Firmas de documentos",
+    "ruta": "firmas",
+    "clave": "firmas",
+    "modulo": "Firmas de documentos",
+    "condicional": false,
+    "descripcion": "Bandeja única por firmar: documentos, constancias y trámites de cualquier departamento que esperan tu firma, y firma electrónica de documentos.",
+    "centro": "firmas",
+    "rutas_centro": [
+     "firmas",
+     "firmas/grupos",
+     "grupos-destinatarios",
+     "firmas/mi-firma",
+     "verificar-pdf"
+    ]
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Revisar reinscripciones",
+    "ruta": "reinscripciones/revision",
+    "clave": "reinscripciones",
+    "modulo": "Movimientos de reinscripción",
+    "condicional": true,
+    "descripcion": "Revisa y firma las solicitudes de movimientos de reinscripción de tus alumnos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Validar registros",
+    "ruta": "padron/validar",
+    "clave": "padron",
+    "modulo": "Padrón de alumnos",
+    "condicional": true,
+    "descripcion": "Valida los números de cuenta de alumnos que no coincidieron con el padrón y los registros de profesores.",
+    "centro": null,
+    "rutas_centro": []
+   }
+  ],
+  "profesor": [
+   {
+    "grupo": "Inicio",
+    "titulo": "Notificaciones",
+    "ruta": "notificaciones",
+    "clave": "notificaciones",
+    "modulo": "Notificaciones",
+    "condicional": false,
+    "descripcion": "Bandeja con todo lo que tienes pendiente en la plataforma.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Inicio",
+    "titulo": "Mi perfil",
+    "ruta": "perfil",
+    "clave": "perfil",
+    "modulo": "Mi perfil",
+    "condicional": false,
+    "descripcion": "Tus datos, adscripciones, correos y preferencias de la cuenta.",
+    "centro": "perfil",
+    "rutas_centro": [
+     "perfil",
+     "seguridad"
+    ]
+   },
+   {
+    "grupo": "Inicio",
+    "titulo": "Inicio",
+    "ruta": "",
+    "clave": "portal",
+    "modulo": "Inicio",
+    "condicional": false,
+    "descripcion": "",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Auditorios y salas",
+    "ruta": "espacios",
+    "clave": "espacios",
+    "modulo": "Auditorios y salas",
+    "condicional": false,
+    "descripcion": "Ocupación del auditorio y las salas de la Facultad por día y hora, quién los reservó y cómo apartarlos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Avisos y eventos",
+    "ruta": "eventos",
+    "clave": "eventos",
+    "modulo": "Avisos y eventos",
+    "condicional": false,
+    "descripcion": "Avisos, convocatorias, calendarios de exámenes y eventos de la Facultad, con registro de asistencia.",
+    "centro": "avisos",
+    "rutas_centro": [
+     "eventos",
+     "eventos/expediente"
+    ]
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Mi agenda",
+    "ruta": "calendario",
+    "clave": "calendario",
+    "modulo": "Calendario",
+    "condicional": false,
+    "descripcion": "Tu calendario personal con reuniones y eventos; se puede vincular con Outlook.",
+    "centro": "agenda",
+    "rutas_centro": [
+     "calendario",
+     "reuniones"
+    ]
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Oficios",
+    "ruta": "eventos/oficios",
+    "clave": "eventos",
+    "modulo": "Avisos y eventos",
+    "condicional": false,
+    "descripcion": "Oficios firmados por las áreas de la Facultad dirigidos a ti o a un grupo al que perteneces (todos los profesores, tiempo completo…): fecha, número de oficio y asunto, con el PDF firmado.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Comisiones de trabajo",
+    "ruta": "comisiones",
+    "clave": "comisiones",
+    "modulo": "Comisiones de trabajo",
+    "condicional": false,
+    "descripcion": "Comisiones académicas y administrativas: integrantes, encargos y evidencias.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Concursos",
+    "ruta": "concursos",
+    "clave": "concursos",
+    "modulo": "Concursos",
+    "condicional": false,
+    "descripcion": "Concursos y convocatorias vigentes; registro de participación.",
+    "centro": "concursos",
+    "rutas_centro": [
+     "concursos",
+     "concursos/pasados",
+     "concursos/gestion"
+    ]
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Directorio",
+    "ruta": "directorio",
+    "clave": "directorio",
+    "modulo": "Directorio",
+    "condicional": false,
+    "descripcion": "Directorio de áreas, titulares y contactos de la Facultad.",
+    "centro": "directorio",
+    "rutas_centro": [
+     "directorio",
+     "directorio/estructura"
+    ]
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Encuestas",
+    "ruta": "encuestas",
+    "clave": "encuestas",
+    "modulo": "Encuestas",
+    "condicional": false,
+    "descripcion": "Responde encuestas y votaciones abiertas y consulta sus resultados.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Foro",
+    "ruta": "foro",
+    "clave": "foro",
+    "modulo": "Foro",
+    "condicional": false,
+    "descripcion": "Foro de la comunidad: preguntas, propuestas y discusiones.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Consejos",
+    "titulo": "Menciones en Consejo",
+    "ruta": "consejos/comisiones",
+    "clave": "consejos",
+    "modulo": "Consejos",
+    "condicional": false,
+    "descripcion": "Menciones en Consejo: dictámenes y asuntos de los HH. Consejos Académico y de Gobierno en los que se te menciona, con el escaneado firmado y las actas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Consejos",
+    "titulo": "Presentar un asunto a los Consejos",
+    "ruta": "consejos/solicitudes",
+    "clave": "consejos",
+    "modulo": "Consejos",
+    "condicional": false,
+    "descripcion": "Redactar una solicitud para los HH. Consejos Académico y de Gobierno y darle seguimiento al Vo. Bo. de la Coordinación de Docencia o de Estudios Avanzados.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Consejos",
+    "titulo": "Sesiones y actas",
+    "ruta": "consejos",
+    "clave": "consejos",
+    "modulo": "Consejos",
+    "condicional": true,
+    "descripcion": "Gestión de los Consejos: reuniones, casos, sesiones, actas y dictámenes.",
+    "centro": "consejos",
+    "rutas_centro": [
+     "consejos",
+     "consejos/buscar"
+    ]
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Archivo y biblioteca",
+    "ruta": "documentos",
+    "clave": "teams",
+    "modulo": "Carpetas de Teams",
+    "condicional": false,
+    "descripcion": "Archivo documental: busca oficios y documentos por palabras clave, área, programa y fecha, dentro de tus permisos.",
+    "centro": "documentos",
+    "rutas_centro": [
+     "documentos",
+     "ingesta",
+     "teams",
+     "ingesta/nueva"
+    ]
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Calendario Escolar",
+    "ruta": "recursos/1",
+    "clave": "recursos",
+    "modulo": "Recursos",
+    "condicional": false,
+    "descripcion": "Calendario escolar vigente de la UAEMéx.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Mi grafo de relaciones",
+    "ruta": "ingesta/grafo",
+    "clave": "ingesta",
+    "modulo": "Documentos indizados",
+    "condicional": false,
+    "descripcion": "Tu grafo de relaciones: programas, órganos académicos, estudiantes, protocolos, constancias y documentos ligados a tu cuenta.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Mis enlaces",
+    "ruta": "enlaces",
+    "clave": "enlaces",
+    "modulo": "Mis enlaces",
+    "condicional": false,
+    "descripcion": "Mis enlaces: tu lista personal de enlaces (documentos compartidos, sitios web) con descripción y buscador.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Plan Horario",
+    "ruta": "plan-horario",
+    "clave": "planhorario",
+    "modulo": "Plan horario",
+    "condicional": true,
+    "descripcion": "Para profesores con plaza PTC, TA, MT o IxM: llena tu distribución horaria del semestre por medias horas y descárgala en PDF para firmarla.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Plan horario de los profesores",
+    "ruta": "plan-horario/ptc",
+    "clave": "planhorario",
+    "modulo": "Plan horario",
+    "condicional": true,
+    "descripcion": "Distribución horaria de cada profesor (PTC, TA, MT, IxM), con sus horas por categoría; cierre del periodo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Planes de estudio",
+    "ruta": "planes",
+    "clave": "planes",
+    "modulo": "Planes de estudio",
+    "condicional": false,
+    "descripcion": "Plan curricular de cada licenciatura y los programas y guías de cada asignatura, con buscador por asignatura.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Formularios",
+    "ruta": "formularios",
+    "clave": "formularios",
+    "modulo": "Formularios",
+    "condicional": true,
+    "descripcion": "Formularios de registro por enlace privado: creación y consulta de respuestas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Funciones de mi área",
+    "ruta": "funciones",
+    "clave": "funciones",
+    "modulo": "Funciones de mi área",
+    "condicional": false,
+    "descripcion": "Funciones oficiales de tu área según el Manual de Organización.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Metas del Plan de Desarrollo",
+    "ruta": "metas",
+    "clave": "metas",
+    "modulo": "Metas del Plan de Desarrollo",
+    "condicional": true,
+    "descripcion": "Metas del Plan de Desarrollo de tu área: lo programado por trimestre, sus evidencias y su revisión.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Padrón de alumnos",
+    "ruta": "padron",
+    "clave": "padron",
+    "modulo": "Padrón de alumnos",
+    "condicional": true,
+    "descripcion": "Carga el padrón de alumnos exportado de SICDE.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Personas y permisos",
+    "ruta": "profesores/rrhh",
+    "clave": "profesores",
+    "modulo": "Profesores",
+    "condicional": true,
+    "descripcion": "Directorio de profesores para Recursos Humanos: adscripciones y cuentas.",
+    "centro": "personas",
+    "rutas_centro": [
+     "profesores/rrhh",
+     "perfil/cambios"
+    ]
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Reinscripciones: configuración",
+    "ruta": "reinscripciones/configuracion",
+    "clave": "reinscripciones",
+    "modulo": "Movimientos de reinscripción",
+    "condicional": true,
+    "descripcion": "Fechas de captura de los movimientos de reinscripción y revisores de Inglés y Propedéuticas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Seguimiento de casos",
+    "ruta": "asuntos",
+    "clave": "asuntos",
+    "modulo": "Asuntos",
+    "condicional": true,
+    "descripcion": "Seguimiento de los casos de la Subdirección: avances, archivos y cierre.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "WhatsApp registrados",
+    "ruta": "perfil/whatsapp",
+    "clave": "perfil",
+    "modulo": "Mi perfil",
+    "condicional": true,
+    "descripcion": "Números que alumnado y profesorado registraron para recibir notificaciones académicas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Generador de QR",
+    "ruta": "herramientas/qr",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": false,
+    "descripcion": "Crea y descarga códigos QR para enlaces, Wi-Fi, contactos, WhatsApp, correo, eventos y más. No se guardan en la plataforma.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Grabar la voz de los tutoriales",
+    "ruta": "herramientas/voz-tutoriales",
+    "clave": "voztutoriales",
+    "modulo": "Voz de los tutoriales",
+    "condicional": true,
+    "descripcion": "Lee y graba la narración de cada video tutorial, párrafo por párrafo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Mi trámite de grado",
+    "ruta": "posgrado",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Inicia y continúa tu trámite de evaluación de grado de maestría, doctorado o especialidad (examen previo y examen definitivo): requisitos, sínodo, fechas, firmas en línea, invitaciones y recordatorios a quien falte.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Mis asesorados",
+    "ruta": "posgrado/asesorados",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Cómo va el trámite de grado de cada egresado cuya tesis diriges o codiriges y lo que falta de su expediente.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Posgrado: comités y protocolos",
+    "ruta": "posgrado/comites",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "La Coordinación registra a cada egresado con su comité de tesis (asesor, coasesor y tutor) y sube el protocolo registrado ante la Secretaría de Ciencias.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Validar trámites de grado",
+    "ruta": "posgrado/gestion",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Bandeja de la Auxiliar de Estudios Avanzados: valida documentos de evaluación de grado, coteja originales, programa exámenes y emite oficios y constancias.",
+    "centro": "pos-validar",
+    "rutas_centro": [
+     "posgrado/gestion",
+     "posgrado/seguimiento",
+     "posgrado/configuracion"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Capturar y generar constancias",
+    "ruta": "titulacion/constancias/captura",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Registra a una persona, completa sus datos y genera las constancias de sus profesores.",
+    "centro": "tit-capturar",
+    "rutas_centro": [
+     "titulacion/constancias/captura",
+     "titulacion/constancias/historial"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Consultar constancias y registros",
+    "ruta": "titulacion/constancias/busqueda",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Busca las constancias de un profesor, el archivo histórico y los oficios de titulación.",
+    "centro": "tit-consultar",
+    "rutas_centro": [
+     "titulacion/constancias/busqueda",
+     "titulacion/constancias/registros",
+     "titulacion/oficios"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Libros para donación",
+    "ruta": "titulacion/libros",
+    "clave": "libros",
+    "modulo": "Libros para donación",
+    "condicional": true,
+    "descripcion": "Lista de libros que se pueden donar a la Biblioteca para titularse u obtener el grado, por licenciatura o posgrado.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Me toca atender",
+    "ruta": "titulacion/pendientes",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Lo que te toca hacer en titulación: revisiones, firmas y acuses.",
+    "centro": "tit-atender",
+    "rutas_centro": [
+     "titulacion/pendientes",
+     "titulacion/asesorados",
+     "titulacion/seguimiento",
+     "titulacion/revision",
+     "titulacion/comision"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Mi trámite de licenciatura",
+    "ruta": "titulacion/licenciatura",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Inicia y continúa tu trámite de titulación de licenciatura: opciones, requisitos y documentos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Protocolos",
+    "ruta": "titulacion/protocolos",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Protocolos recibidos y su revisión, todos los que siguen en curso y los registrados, y el seguimiento con semáforo de todos los trámites para detectar rezagos.",
+    "centro": "tit-protocolos",
+    "rutas_centro": [
+     "titulacion/protocolos",
+     "titulacion/protocolos/todos",
+     "titulacion/trazabilidad"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Textos de constancias",
+    "ruta": "titulacion/constancias/textos",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Redacción de cada tipo de constancia.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Validar trámites",
+    "ruta": "titulacion/gestion",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Trámites de titulación por validar, expedientes para Servicios Escolares y accesos de egresados.",
+    "centro": "tit-validar",
+    "rutas_centro": [
+     "titulacion/gestion",
+     "titulacion/expedientes",
+     "titulacion/accesos-egresados"
+    ]
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Constancias firmadas",
+    "ruta": "constancias",
+    "clave": "constancias",
+    "modulo": "Constancias",
+    "condicional": false,
+    "descripcion": "Constancias firmadas: las que recibiste y, si eres personal, las que emitió tu departamento; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Firmas de documentos",
+    "ruta": "firmas",
+    "clave": "firmas",
+    "modulo": "Firmas de documentos",
+    "condicional": false,
+    "descripcion": "Bandeja única por firmar: documentos, constancias y trámites de cualquier departamento que esperan tu firma, y firma electrónica de documentos.",
+    "centro": "firmas",
+    "rutas_centro": [
+     "firmas",
+     "firmas/grupos",
+     "grupos-destinatarios",
+     "firmas/mi-firma",
+     "verificar-pdf"
+    ]
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Pedir apoyo a un área",
+    "ruta": "tickets",
+    "clave": "tickets",
+    "modulo": "Pedir apoyo a un área",
+    "condicional": false,
+    "descripcion": "Crea y da seguimiento a tus solicitudes a las áreas de la Facultad; consulta su estado y las respuestas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Revisar reinscripciones",
+    "ruta": "reinscripciones/revision",
+    "clave": "reinscripciones",
+    "modulo": "Movimientos de reinscripción",
+    "condicional": true,
+    "descripcion": "Revisa y firma las solicitudes de movimientos de reinscripción de tus alumnos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Turnos de atención",
+    "ruta": "fila",
+    "clave": "fila",
+    "modulo": "Fila",
+    "condicional": false,
+    "descripcion": "Fila de atención de las áreas: toma turno y consulta horarios de atención.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Validar registros",
+    "ruta": "padron/validar",
+    "clave": "padron",
+    "modulo": "Padrón de alumnos",
+    "condicional": true,
+    "descripcion": "Valida los números de cuenta de alumnos que no coincidieron con el padrón y los registros de profesores.",
+    "centro": null,
+    "rutas_centro": []
+   }
+  ],
+  "alumno": [
+   {
+    "grupo": "Inicio",
+    "titulo": "Notificaciones",
+    "ruta": "notificaciones",
+    "clave": "notificaciones",
+    "modulo": "Notificaciones",
+    "condicional": false,
+    "descripcion": "Bandeja con todo lo que tienes pendiente en la plataforma.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Inicio",
+    "titulo": "Mi perfil",
+    "ruta": "perfil",
+    "clave": "perfil",
+    "modulo": "Mi perfil",
+    "condicional": false,
+    "descripcion": "Tus datos, adscripciones, correos y preferencias de la cuenta.",
+    "centro": "perfil",
+    "rutas_centro": [
+     "perfil",
+     "seguridad"
+    ]
+   },
+   {
+    "grupo": "Inicio",
+    "titulo": "Inicio",
+    "ruta": "",
+    "clave": "portal",
+    "modulo": "Inicio",
+    "condicional": false,
+    "descripcion": "",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Auditorios y salas",
+    "ruta": "espacios",
+    "clave": "espacios",
+    "modulo": "Auditorios y salas",
+    "condicional": false,
+    "descripcion": "Ocupación del auditorio y las salas de la Facultad por día y hora, quién los reservó y cómo apartarlos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Avisos y eventos",
+    "ruta": "eventos",
+    "clave": "eventos",
+    "modulo": "Avisos y eventos",
+    "condicional": false,
+    "descripcion": "Avisos, convocatorias, calendarios de exámenes y eventos de la Facultad, con registro de asistencia.",
+    "centro": "avisos",
+    "rutas_centro": [
+     "eventos",
+     "eventos/expediente"
+    ]
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Mi agenda",
+    "ruta": "calendario",
+    "clave": "calendario",
+    "modulo": "Calendario",
+    "condicional": false,
+    "descripcion": "Tu calendario personal con reuniones y eventos; se puede vincular con Outlook.",
+    "centro": "agenda",
+    "rutas_centro": [
+     "calendario",
+     "reuniones"
+    ]
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Oficios",
+    "ruta": "eventos/oficios",
+    "clave": "eventos",
+    "modulo": "Avisos y eventos",
+    "condicional": false,
+    "descripcion": "Oficios firmados por las áreas de la Facultad dirigidos a ti o a un grupo al que perteneces (todos los profesores, tiempo completo…): fecha, número de oficio y asunto, con el PDF firmado.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Comisiones de trabajo",
+    "ruta": "comisiones",
+    "clave": "comisiones",
+    "modulo": "Comisiones de trabajo",
+    "condicional": false,
+    "descripcion": "Comisiones académicas y administrativas: integrantes, encargos y evidencias.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Concursos",
+    "ruta": "concursos",
+    "clave": "concursos",
+    "modulo": "Concursos",
+    "condicional": false,
+    "descripcion": "Concursos y convocatorias vigentes; registro de participación.",
+    "centro": "concursos",
+    "rutas_centro": [
+     "concursos",
+     "concursos/pasados",
+     "concursos/gestion"
+    ]
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Directorio",
+    "ruta": "directorio",
+    "clave": "directorio",
+    "modulo": "Directorio",
+    "condicional": false,
+    "descripcion": "Directorio de áreas, titulares y contactos de la Facultad.",
+    "centro": "directorio",
+    "rutas_centro": [
+     "directorio",
+     "directorio/estructura"
+    ]
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Encuestas",
+    "ruta": "encuestas",
+    "clave": "encuestas",
+    "modulo": "Encuestas",
+    "condicional": false,
+    "descripcion": "Responde encuestas y votaciones abiertas y consulta sus resultados.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Foro",
+    "ruta": "foro",
+    "clave": "foro",
+    "modulo": "Foro",
+    "condicional": false,
+    "descripcion": "Foro de la comunidad: preguntas, propuestas y discusiones.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Archivo y biblioteca",
+    "ruta": "documentos",
+    "clave": "teams",
+    "modulo": "Carpetas de Teams",
+    "condicional": false,
+    "descripcion": "Archivo documental: busca oficios y documentos por palabras clave, área, programa y fecha, dentro de tus permisos.",
+    "centro": "documentos",
+    "rutas_centro": [
+     "documentos",
+     "ingesta",
+     "teams",
+     "ingesta/nueva"
+    ]
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Calendario Escolar",
+    "ruta": "recursos/1",
+    "clave": "recursos",
+    "modulo": "Recursos",
+    "condicional": false,
+    "descripcion": "Calendario escolar vigente de la UAEMéx.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Mi grafo de relaciones",
+    "ruta": "ingesta/grafo",
+    "clave": "ingesta",
+    "modulo": "Documentos indizados",
+    "condicional": false,
+    "descripcion": "Tu grafo de relaciones: programas, órganos académicos, estudiantes, protocolos, constancias y documentos ligados a tu cuenta.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Mis enlaces",
+    "ruta": "enlaces",
+    "clave": "enlaces",
+    "modulo": "Mis enlaces",
+    "condicional": false,
+    "descripcion": "Mis enlaces: tu lista personal de enlaces (documentos compartidos, sitios web) con descripción y buscador.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Planes de estudio",
+    "ruta": "planes",
+    "clave": "planes",
+    "modulo": "Planes de estudio",
+    "condicional": false,
+    "descripcion": "Plan curricular de cada licenciatura y los programas y guías de cada asignatura, con buscador por asignatura.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Padrón de alumnos",
+    "ruta": "padron",
+    "clave": "padron",
+    "modulo": "Padrón de alumnos",
+    "condicional": true,
+    "descripcion": "Carga el padrón de alumnos exportado de SICDE.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Reinscripciones: configuración",
+    "ruta": "reinscripciones/configuracion",
+    "clave": "reinscripciones",
+    "modulo": "Movimientos de reinscripción",
+    "condicional": true,
+    "descripcion": "Fechas de captura de los movimientos de reinscripción y revisores de Inglés y Propedéuticas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Generador de QR",
+    "ruta": "herramientas/qr",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": false,
+    "descripcion": "Crea y descarga códigos QR para enlaces, Wi-Fi, contactos, WhatsApp, correo, eventos y más. No se guardan en la plataforma.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Estado de mi trámite de grado",
+    "ruta": "posgrado/estado",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Por etapas: en qué va tu trámite de grado y qué sigue.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Mi trámite de grado",
+    "ruta": "posgrado",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Inicia y continúa tu trámite de evaluación de grado de maestría, doctorado o especialidad (examen previo y examen definitivo): requisitos, sínodo, fechas, firmas en línea, invitaciones y recordatorios a quien falte.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Posgrado: comités y protocolos",
+    "ruta": "posgrado/comites",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "La Coordinación registra a cada egresado con su comité de tesis (asesor, coasesor y tutor) y sube el protocolo registrado ante la Secretaría de Ciencias.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Validar trámites de grado",
+    "ruta": "posgrado/gestion",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Bandeja de la Auxiliar de Estudios Avanzados: valida documentos de evaluación de grado, coteja originales, programa exámenes y emite oficios y constancias.",
+    "centro": "pos-validar",
+    "rutas_centro": [
+     "posgrado/gestion",
+     "posgrado/seguimiento",
+     "posgrado/configuracion"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Capturar y generar constancias",
+    "ruta": "titulacion/constancias/captura",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Registra a una persona, completa sus datos y genera las constancias de sus profesores.",
+    "centro": "tit-capturar",
+    "rutas_centro": [
+     "titulacion/constancias/captura",
+     "titulacion/constancias/historial"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Consultar constancias y registros",
+    "ruta": "titulacion/constancias/busqueda",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Busca las constancias de un profesor, el archivo histórico y los oficios de titulación.",
+    "centro": "tit-consultar",
+    "rutas_centro": [
+     "titulacion/constancias/busqueda",
+     "titulacion/constancias/registros",
+     "titulacion/oficios"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Libros para donación",
+    "ruta": "titulacion/libros",
+    "clave": "libros",
+    "modulo": "Libros para donación",
+    "condicional": true,
+    "descripcion": "Lista de libros que se pueden donar a la Biblioteca para titularse u obtener el grado, por licenciatura o posgrado.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Me toca atender",
+    "ruta": "titulacion/pendientes",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Lo que te toca hacer en titulación: revisiones, firmas y acuses.",
+    "centro": "tit-atender",
+    "rutas_centro": [
+     "titulacion/pendientes",
+     "titulacion/revision",
+     "titulacion/comision"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Mi trámite",
+    "ruta": "titulacion/licenciatura",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Inicia y continúa tu trámite de titulación de licenciatura: opciones, requisitos y documentos.",
+    "centro": "tit-tramite",
+    "rutas_centro": [
+     "titulacion/licenciatura",
+     "titulacion/estado"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Protocolos",
+    "ruta": "titulacion/protocolos",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Protocolos recibidos y su revisión, todos los que siguen en curso y los registrados, y el seguimiento con semáforo de todos los trámites para detectar rezagos.",
+    "centro": "tit-protocolos",
+    "rutas_centro": [
+     "titulacion/protocolos",
+     "titulacion/protocolos/todos",
+     "titulacion/trazabilidad"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Textos de constancias",
+    "ruta": "titulacion/constancias/textos",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Redacción de cada tipo de constancia.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Validar trámites",
+    "ruta": "titulacion/gestion",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Trámites de titulación por validar, expedientes para Servicios Escolares y accesos de egresados.",
+    "centro": "tit-validar",
+    "rutas_centro": [
+     "titulacion/gestion",
+     "titulacion/expedientes",
+     "titulacion/accesos-egresados"
+    ]
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Altas y bajas (reinscripción)",
+    "ruta": "reinscripciones",
+    "clave": "reinscripciones",
+    "modulo": "Movimientos de reinscripción",
+    "condicional": false,
+    "descripcion": "Solicita altas y bajas de unidades de aprendizaje o una baja temporal para el siguiente periodo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Constancias firmadas",
+    "ruta": "constancias",
+    "clave": "constancias",
+    "modulo": "Constancias",
+    "condicional": false,
+    "descripcion": "Constancias firmadas: las que recibiste y, si eres personal, las que emitió tu departamento; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Pedir apoyo a un área",
+    "ruta": "tickets",
+    "clave": "tickets",
+    "modulo": "Pedir apoyo a un área",
+    "condicional": false,
+    "descripcion": "Crea y da seguimiento a tus solicitudes a las áreas de la Facultad; consulta su estado y las respuestas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Revisar reinscripciones",
+    "ruta": "reinscripciones/revision",
+    "clave": "reinscripciones",
+    "modulo": "Movimientos de reinscripción",
+    "condicional": true,
+    "descripcion": "Revisa y firma las solicitudes de movimientos de reinscripción de tus alumnos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Turnos de atención",
+    "ruta": "fila",
+    "clave": "fila",
+    "modulo": "Fila",
+    "condicional": false,
+    "descripcion": "Fila de atención de las áreas: toma turno y consulta horarios de atención.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Validar registros",
+    "ruta": "padron/validar",
+    "clave": "padron",
+    "modulo": "Padrón de alumnos",
+    "condicional": true,
+    "descripcion": "Valida los números de cuenta de alumnos que no coincidieron con el padrón y los registros de profesores.",
+    "centro": null,
+    "rutas_centro": []
+   }
+  ],
+  "bibliotecario": [
+   {
+    "grupo": "Inicio",
+    "titulo": "Notificaciones",
+    "ruta": "notificaciones",
+    "clave": "notificaciones",
+    "modulo": "Notificaciones",
+    "condicional": false,
+    "descripcion": "Bandeja con todo lo que tienes pendiente en la plataforma.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Inicio",
+    "titulo": "Mi perfil",
+    "ruta": "perfil",
+    "clave": "perfil",
+    "modulo": "Mi perfil",
+    "condicional": false,
+    "descripcion": "Tus datos, adscripciones, correos y preferencias de la cuenta.",
+    "centro": "perfil",
+    "rutas_centro": [
+     "perfil",
+     "seguridad"
+    ]
+   },
+   {
+    "grupo": "Inicio",
+    "titulo": "Inicio",
+    "ruta": "",
+    "clave": "portal",
+    "modulo": "Inicio",
+    "condicional": false,
+    "descripcion": "",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Auditorios y salas",
+    "ruta": "espacios",
+    "clave": "espacios",
+    "modulo": "Auditorios y salas",
+    "condicional": false,
+    "descripcion": "Ocupación del auditorio y las salas de la Facultad por día y hora, quién los reservó y cómo apartarlos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Avisos y eventos",
+    "ruta": "eventos",
+    "clave": "eventos",
+    "modulo": "Avisos y eventos",
+    "condicional": false,
+    "descripcion": "Avisos, convocatorias, calendarios de exámenes y eventos de la Facultad, con registro de asistencia.",
+    "centro": "avisos",
+    "rutas_centro": [
+     "eventos",
+     "eventos/expediente"
+    ]
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Mi agenda",
+    "ruta": "calendario",
+    "clave": "calendario",
+    "modulo": "Calendario",
+    "condicional": false,
+    "descripcion": "Tu calendario personal con reuniones y eventos; se puede vincular con Outlook.",
+    "centro": "agenda",
+    "rutas_centro": [
+     "calendario",
+     "reuniones"
+    ]
+   },
+   {
+    "grupo": "Avisos y agenda",
+    "titulo": "Oficios",
+    "ruta": "eventos/oficios",
+    "clave": "eventos",
+    "modulo": "Avisos y eventos",
+    "condicional": false,
+    "descripcion": "Oficios firmados por las áreas de la Facultad dirigidos a ti o a un grupo al que perteneces (todos los profesores, tiempo completo…): fecha, número de oficio y asunto, con el PDF firmado.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Comisiones de trabajo",
+    "ruta": "comisiones",
+    "clave": "comisiones",
+    "modulo": "Comisiones de trabajo",
+    "condicional": false,
+    "descripcion": "Comisiones académicas y administrativas: integrantes, encargos y evidencias.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Concursos",
+    "ruta": "concursos",
+    "clave": "concursos",
+    "modulo": "Concursos",
+    "condicional": false,
+    "descripcion": "Concursos y convocatorias vigentes; registro de participación.",
+    "centro": "concursos",
+    "rutas_centro": [
+     "concursos",
+     "concursos/pasados",
+     "concursos/gestion"
+    ]
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Directorio",
+    "ruta": "directorio",
+    "clave": "directorio",
+    "modulo": "Directorio",
+    "condicional": false,
+    "descripcion": "Directorio de áreas, titulares y contactos de la Facultad.",
+    "centro": "directorio",
+    "rutas_centro": [
+     "directorio",
+     "directorio/estructura"
+    ]
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Encuestas",
+    "ruta": "encuestas",
+    "clave": "encuestas",
+    "modulo": "Encuestas",
+    "condicional": false,
+    "descripcion": "Responde encuestas y votaciones abiertas y consulta sus resultados.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Comunidad",
+    "titulo": "Foro",
+    "ruta": "foro",
+    "clave": "foro",
+    "modulo": "Foro",
+    "condicional": false,
+    "descripcion": "Foro de la comunidad: preguntas, propuestas y discusiones.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Archivo y biblioteca",
+    "ruta": "documentos",
+    "clave": "teams",
+    "modulo": "Carpetas de Teams",
+    "condicional": false,
+    "descripcion": "Archivo documental: busca oficios y documentos por palabras clave, área, programa y fecha, dentro de tus permisos.",
+    "centro": "documentos",
+    "rutas_centro": [
+     "documentos",
+     "ingesta",
+     "teams",
+     "ingesta/nueva"
+    ]
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Calendario Escolar",
+    "ruta": "recursos/1",
+    "clave": "recursos",
+    "modulo": "Recursos",
+    "condicional": false,
+    "descripcion": "Calendario escolar vigente de la UAEMéx.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Mi grafo de relaciones",
+    "ruta": "ingesta/grafo",
+    "clave": "ingesta",
+    "modulo": "Documentos indizados",
+    "condicional": false,
+    "descripcion": "Tu grafo de relaciones: programas, órganos académicos, estudiantes, protocolos, constancias y documentos ligados a tu cuenta.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Mis enlaces",
+    "ruta": "enlaces",
+    "clave": "enlaces",
+    "modulo": "Mis enlaces",
+    "condicional": false,
+    "descripcion": "Mis enlaces: tu lista personal de enlaces (documentos compartidos, sitios web) con descripción y buscador.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Planes de estudio",
+    "ruta": "planes",
+    "clave": "planes",
+    "modulo": "Planes de estudio",
+    "condicional": false,
+    "descripcion": "Plan curricular de cada licenciatura y los programas y guías de cada asignatura, con buscador por asignatura.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Padrón de alumnos",
+    "ruta": "padron",
+    "clave": "padron",
+    "modulo": "Padrón de alumnos",
+    "condicional": true,
+    "descripcion": "Carga el padrón de alumnos exportado de SICDE.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Reinscripciones: configuración",
+    "ruta": "reinscripciones/configuracion",
+    "clave": "reinscripciones",
+    "modulo": "Movimientos de reinscripción",
+    "condicional": true,
+    "descripcion": "Fechas de captura de los movimientos de reinscripción y revisores de Inglés y Propedéuticas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Generador de QR",
+    "ruta": "herramientas/qr",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": false,
+    "descripcion": "Crea y descarga códigos QR para enlaces, Wi-Fi, contactos, WhatsApp, correo, eventos y más. No se guardan en la plataforma.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Mi trámite de grado",
+    "ruta": "posgrado",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Inicia y continúa tu trámite de evaluación de grado de maestría, doctorado o especialidad (examen previo y examen definitivo): requisitos, sínodo, fechas, firmas en línea, invitaciones y recordatorios a quien falte.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Mis asesorados",
+    "ruta": "posgrado/asesorados",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Cómo va el trámite de grado de cada egresado cuya tesis diriges o codiriges y lo que falta de su expediente.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Posgrado: comités y protocolos",
+    "ruta": "posgrado/comites",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "La Coordinación registra a cada egresado con su comité de tesis (asesor, coasesor y tutor) y sube el protocolo registrado ante la Secretaría de Ciencias.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Obtención de grado",
+    "titulo": "Validar trámites de grado",
+    "ruta": "posgrado/gestion",
+    "clave": "posgrado",
+    "modulo": "Posgrado: evaluación de grado",
+    "condicional": true,
+    "descripcion": "Bandeja de la Auxiliar de Estudios Avanzados: valida documentos de evaluación de grado, coteja originales, programa exámenes y emite oficios y constancias.",
+    "centro": "pos-validar",
+    "rutas_centro": [
+     "posgrado/gestion",
+     "posgrado/seguimiento",
+     "posgrado/configuracion"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Capturar y generar constancias",
+    "ruta": "titulacion/constancias/captura",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Registra a una persona, completa sus datos y genera las constancias de sus profesores.",
+    "centro": "tit-capturar",
+    "rutas_centro": [
+     "titulacion/constancias/captura",
+     "titulacion/constancias/historial"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Consultar constancias y registros",
+    "ruta": "titulacion/constancias/busqueda",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Busca las constancias de un profesor, el archivo histórico y los oficios de titulación.",
+    "centro": "tit-consultar",
+    "rutas_centro": [
+     "titulacion/constancias/busqueda",
+     "titulacion/constancias/registros",
+     "titulacion/oficios"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Libros para donación",
+    "ruta": "titulacion/libros",
+    "clave": "libros",
+    "modulo": "Libros para donación",
+    "condicional": true,
+    "descripcion": "Lista de libros que se pueden donar a la Biblioteca para titularse u obtener el grado, por licenciatura o posgrado.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Me toca atender",
+    "ruta": "titulacion/pendientes",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Lo que te toca hacer en titulación: revisiones, firmas y acuses.",
+    "centro": "tit-atender",
+    "rutas_centro": [
+     "titulacion/pendientes",
+     "titulacion/asesorados",
+     "titulacion/revision",
+     "titulacion/comision"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Mi trámite de licenciatura",
+    "ruta": "titulacion/licenciatura",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Inicia y continúa tu trámite de titulación de licenciatura: opciones, requisitos y documentos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Protocolos",
+    "ruta": "titulacion/protocolos",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Protocolos recibidos y su revisión, todos los que siguen en curso y los registrados, y el seguimiento con semáforo de todos los trámites para detectar rezagos.",
+    "centro": "tit-protocolos",
+    "rutas_centro": [
+     "titulacion/protocolos",
+     "titulacion/protocolos/todos",
+     "titulacion/trazabilidad"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Textos de constancias",
+    "ruta": "titulacion/constancias/textos",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Redacción de cada tipo de constancia.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Validar trámites",
+    "ruta": "titulacion/gestion",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Trámites de titulación por validar, expedientes para Servicios Escolares y accesos de egresados.",
+    "centro": "tit-validar",
+    "rutas_centro": [
+     "titulacion/gestion",
+     "titulacion/expedientes",
+     "titulacion/accesos-egresados"
+    ]
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Constancias firmadas",
+    "ruta": "constancias",
+    "clave": "constancias",
+    "modulo": "Constancias",
+    "condicional": false,
+    "descripcion": "Constancias firmadas: las que recibiste y, si eres personal, las que emitió tu departamento; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Pedir apoyo a un área",
+    "ruta": "tickets",
+    "clave": "tickets",
+    "modulo": "Pedir apoyo a un área",
+    "condicional": false,
+    "descripcion": "Crea y da seguimiento a tus solicitudes a las áreas de la Facultad; consulta su estado y las respuestas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Revisar reinscripciones",
+    "ruta": "reinscripciones/revision",
+    "clave": "reinscripciones",
+    "modulo": "Movimientos de reinscripción",
+    "condicional": true,
+    "descripcion": "Revisa y firma las solicitudes de movimientos de reinscripción de tus alumnos.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Turnos de atención",
+    "ruta": "fila",
+    "clave": "fila",
+    "modulo": "Fila",
+    "condicional": false,
+    "descripcion": "Fila de atención de las áreas: toma turno y consulta horarios de atención.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Trámites y seguimiento",
+    "titulo": "Validar registros",
+    "ruta": "padron/validar",
+    "clave": "padron",
+    "modulo": "Padrón de alumnos",
+    "condicional": true,
+    "descripcion": "Valida los números de cuenta de alumnos que no coincidieron con el padrón y los registros de profesores.",
+    "centro": null,
+    "rutas_centro": []
+   }
+  ]
+ }
+}

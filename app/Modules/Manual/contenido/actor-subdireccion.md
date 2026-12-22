@@ -1,0 +1,41 @@
+---
+titulo: Subdirección Académica
+resumen: Firma de oficios y autorizaciones, emisión de oficios, Consejos, metas y seguimiento.
+roles: titular
+orden: 33
+pdf: subdireccion
+guias: 26, 7, 21, 25
+---
+# Subdirección Académica
+
+La Subdirección Académica firma oficios y autorizaciones de titulación y de grado, emite los oficios académicos y coordina los asuntos para los HH. Consejos.
+
+## Sus pantallas
+
+| Tarea | Dónde |
+|---|---|
+| Firmar oficios, autorizaciones y constancias | {{menu:firmas}}, «Por firmar» |
+| Redactar, numerar, enviar a firma y firmar oficios | {{menu:oficios/subdireccion}} |
+| Oficios en lote (misma fecha y formato) | {{menu:oficios/subdireccion}} |
+| Sesiones, actas y dictámenes de los Consejos | {{menu:consejos}} |
+| Seguimiento de casos y de oficios recibidos | {{menu:asuntos}} |
+| Metas del Plan de Desarrollo y comisiones | {{menu:metas}} |
+| Plan horario de los profesores | {{menu:plan-horario/ptc}} |
+| Avisos oficiales y eventos | {{menu:eventos}} |
+
+## Oficios
+
+1. En {{menu:oficios/subdireccion}} se redacta el oficio: asunto, destinatarios y cuerpo. Los destinatarios pueden ser personas o grupos (por ejemplo, todos los profesores).
+2. Al enviarlo a firma se reserva el siguiente número de la serie.
+3. El titular lo firma o lo devuelve con observaciones.
+4. Firmado, llega a sus destinatarios en «Oficios» y queda en el archivo.
+
+La guía «¿Cómo emitir, firmar y dar seguimiento a un oficio de tu área?» lo muestra completo.
+
+## Titulación y grado
+
+Titulación de licenciatura y Obtención de grado están siempre a la vista de la Subdirección. Los documentos que requieren su firma (por ejemplo, el oficio de aprobación del tema) llegan a «Por firmar» igual que cualquier otro.
+
+## Asistencia por MCP
+
+La cuenta de la Subdirección puede operar el sitio en lenguaje natural con un asistente de IA: ver el tema «Usar Traza FI con un asistente de IA (MCP)».
