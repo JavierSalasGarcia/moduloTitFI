@@ -1,7 +1,7 @@
 {
   "clave": "acreditaciones",
   "nombre": "Acreditaciones",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "descripcion": "Organismo acreditador de cada carrera, perfiles (CACEI, CONAIC, CIEES), alineación con el SEAES y seguimiento continuo de cada criterio con evidencias y cortes semestrales.",
   "roles": [
     "admin",
@@ -74,6 +74,20 @@
       ],
       "orden": 30,
       "descripcion": "Qué criterios de cada organismo atienden cada criterio transversal del SEAES."
+    },
+    {
+      "seccion": "ACREDITACIONES",
+      "titulo": "Catálogo de comisiones",
+      "ruta": "acreditaciones/catalogo",
+      "roles": [
+        "admin",
+        "titular",
+        "operativo",
+        "coordinador",
+        "profesor"
+      ],
+      "orden": 15,
+      "descripcion": "Fichas por criterio: qué pide el organismo, qué información se necesita y qué hace cada participante. Para postularse a una comisión."
     }
   ],
   "rutas": {
@@ -140,6 +154,26 @@
     "POST /acreditaciones/evidencia/{id}/revisar": [
       "App\\Modules\\Acreditaciones\\SeguimientoController",
       "revisar"
+    ],
+    "GET /acreditaciones/catalogo": [
+      "App\\Modules\\Acreditaciones\\CatalogoController",
+      "index"
+    ],
+    "GET /acreditaciones/catalogo/{id}/{perfil}": [
+      "App\\Modules\\Acreditaciones\\CatalogoController",
+      "pdf"
+    ],
+    "GET /acreditaciones/c/{codigo}": [
+      "App\\Modules\\Acreditaciones\\CatalogoController",
+      "ficha"
+    ],
+    "POST /acreditaciones/c/{codigo}/postular": [
+      "App\\Modules\\Acreditaciones\\CatalogoController",
+      "postular"
+    ],
+    "POST /acreditaciones/c/{codigo}/decidir": [
+      "App\\Modules\\Acreditaciones\\CatalogoController",
+      "decidir"
     ]
   }
 }

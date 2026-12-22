@@ -18,6 +18,12 @@ $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">
 <?php foreach ($criterio['seaes'] as $s): ?><span class="acr-chip" title="Criterio transversal del SEAES"><?= e(Perfiles::SEAES[$s] ?? $s) ?></span><?php endforeach; ?></p>
 <?php if ($formatos): ?><p class="acr-intro">Formatos que pide este criterio: <?php foreach ($formatos as $k => $n): ?><span class="acr-chip gris"><?= e($k) ?> <?= e($n) ?></span><?php endforeach; ?></p><?php endif; ?>
 
+<?php $ficha = \App\Modules\Acreditaciones\Catalogo::ficha($perfil['clave'], $criterio['num']); if ($ficha): $perfilFicha = $perfil; $papelFicha = $papel; ?>
+<details open><summary><strong>Qué te toca en este criterio</strong> · ficha <?= e($programa['siglas'] . ' ' . $criterio['num']) ?>, código <a class="enlace" href="<?= e(url('acreditaciones/c/' . \App\Modules\Acreditaciones\Catalogo::codigo($programa['id'], $perfil['clave'], $criterio['num']))) ?>"><?= e(\App\Modules\Acreditaciones\Catalogo::codigo($programa['id'], $perfil['clave'], $criterio['num'])) ?></a></summary>
+<?php require __DIR__ . '/_ficha.php'; ?>
+</details>
+<?php endif; ?>
+
 <div class="acr-caja">
   <h3>Encargados · comisión de febrero de <?= (int) $anio ?> a enero de <?= (int) $anio + 1 ?></h3>
   <p class="acr-linea"><?php foreach (Seguimiento::anios() as $a): ?><a class="btn btn-mini<?= $a === $anio ? ' btn-primario' : '' ?>" href="<?= e(url($base . '?periodo=' . $periodo . '&anio=' . $a)) ?>"><?= (int) $a ?></a><?php endforeach; ?></p>

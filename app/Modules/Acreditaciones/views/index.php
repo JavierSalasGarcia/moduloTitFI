@@ -5,7 +5,7 @@ use App\Modules\Acreditaciones\Perfiles;
 require __DIR__ . '/_estilos.php';
 ?>
 <p class="acr-intro">Cada carrera se evalúa con el marco de un organismo acreditador. Aquí se ve cuál tiene vigente, cuándo vence y con cuál se está preparando; una carrera puede prepararse con más de un organismo a la vez.</p>
-<p><a class="btn" href="<?= e(url('acreditaciones/mis')) ?>">Me toca</a> <a class="btn" href="<?= e(url('acreditaciones/marcos')) ?>">Marcos de referencia</a> <a class="btn" href="<?= e(url('acreditaciones/seaes')) ?>">Alineación con el SEAES</a></p>
+<p><a class="btn" href="<?= e(url('acreditaciones/mis')) ?>">Me toca</a> <a class="btn" href="<?= e(url('acreditaciones/catalogo')) ?>">Catálogo de comisiones</a> <a class="btn" href="<?= e(url('acreditaciones/marcos')) ?>">Marcos de referencia</a> <a class="btn" href="<?= e(url('acreditaciones/seaes')) ?>">Alineación con el SEAES</a></p>
 
 <div class="acr-rejilla">
 <?php foreach ($programas as $pr): $a = $asignaciones[$pr['id']] ?? ['vigente' => '', 'preparacion' => [], 'vence' => '']; ?>
@@ -47,4 +47,4 @@ require __DIR__ . '/_estilos.php';
 <?php endforeach; ?>
 </div>
 
-<div class="acr-nota">Ya funcionan los encargados por criterio, las evidencias y los cortes semestrales. Faltan el oficio de comisión por Consejo, la constancia anual, las cédulas como registros y el consolidado.</div>
+<div class="acr-nota">Ya funcionan el catálogo de comisiones con postulación por código, los encargados por criterio, las evidencias y los cortes semestrales. Faltan el oficio de comisión por Consejo, la constancia anual, las cédulas como registros y el consolidado.</div>
