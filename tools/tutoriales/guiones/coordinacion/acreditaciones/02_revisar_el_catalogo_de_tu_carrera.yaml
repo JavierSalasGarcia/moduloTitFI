@@ -1,0 +1,127 @@
+modulo_titulo: Acreditaciones
+titulo: Revisar el catálogo de acreditación de tu carrera
+pregunta: ¿Qué necesitamos que revises del catálogo de acreditación de tu carrera?
+subtitulo: Qué está definido, qué puede cambiar y cómo llenar el cuestionario y el libro de fichas.
+descripcion: >-
+  Para las coordinaciones de docencia de Ingeniería Mecánica y de Ingeniería en Computación: qué se les pide confirmar
+  o corregir del catálogo de comisiones de acreditación, cómo llenar el libro de Excel y el cuestionario en Word, y qué
+  pasa con sus respuestas.
+cursos: [Coordinaciones de Docencia]
+# Video explicativo con láminas (acción `lamina`). Solo horizontal. Acompaña a los archivos de pendientesCoordinaciones/.
+# Escenario del sitio: el mismo del video 1 (Marcela Ejemplo coordina Ingeniería Mecánica).
+datos:
+  coordina: marcela.ejemplo@uaemex.mx
+  correo: ruben.ejemplo@uaemex.mx
+  colabora: elisa.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [profesor, "{coordina}", Marcela Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [gui_coordina, "{coordina}", IME]
+  - preparar: [profesor, "{correo}", Rubén Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [profesor, "{colabora}", Elisa Ejemplo, femenino, Mtra., "{clave}"]
+  - preparar: [acr_escenario, "{coordina}", "{correo}", "{colabora}", libre]
+  - sesion: ["{coordina}", "{clave}"]
+  - lamina: [acreditacion, R1-1]
+pasos:
+  # Pantalla: lámina «Lo que te pedimos revisar», con el lema «Antes de formar las comisiones, necesitamos que lo revises».
+  - decir: >-
+      El catálogo de comisiones de tu carrera se escribió a partir del marco oficial del organismo, pero sin conocer
+      cómo trabaja tu coordinación. Por eso, antes de formar las comisiones, necesitamos que lo revises.
+    hacer:
+      - lamina: [acreditacion, R1-1]
+  # Pantalla: lámina «Qué está definido y qué puede cambiar»: columna verde «Ya está definido».
+  - decir: >-
+      Hay cosas que ya están definidas y no necesitas revisar: una comisión por criterio, el año de febrero a enero,
+      los dos cortes y que siempre valida otra persona.
+    hacer:
+      - lamina: [acreditacion, R5-1]
+  # Pantalla: aparece la columna dorada «Tú nos dices si es así».
+  - decir: >-
+      Lo que sí puede cambiar es el contenido de las fichas: qué área entrega cada dato y cuándo, qué hace cada
+      participante, qué se entrega en cada corte y si conviene juntar varios criterios en una sola comisión.
+    hacer:
+      - lamina: [acreditacion, R5-2]
+  # Pantalla: lámina con los tres archivos: PDF, Word y Excel.
+  - decir: >-
+      Recibiste tres archivos. El catálogo en PDF es para que lo conozcas. El cuestionario en Word y el libro de Excel
+      son los que nos devuelves.
+    hacer:
+      - lamina: [acreditacion, R1-2]
+      - lamina: [acreditacion, R1-3]
+  # Pantalla: Traza FI, sesión de Marcela Ejemplo: la ficha del criterio 1.5, con «Información de entrada» resaltada.
+  - decir: >-
+      Cada ficha del catálogo está también en Traza FI. Fíjate en «Información de entrada»: cada dato dice quién lo
+      entrega y cuándo. Eso lo supusimos nosotros, y es lo primero que te pedimos corregir.
+    hacer:
+      - actor: [Marcela Ejemplo, Coordinación de docencia]
+      - ir: "acreditaciones/c/{codigo}"
+      - desplazar: "h3:has-text('Información de entrada')"
+      - resaltar: "h3:has-text('Información de entrada')"
+  # Pantalla: lámina «Cómo se llena el libro de Excel»: tres filas de ejemplo con columnas grises.
+  - decir: >-
+      En el libro de Excel, las columnas grises son lo que supusimos. No las cambies.
+    hacer:
+      - quitar_resaltes: ""
+      - actor: ["", ""]
+      - lamina: [acreditacion, R2-1]
+  # Pantalla: se llenan las celdas amarillas de las dos primeras filas: «Sí» y «No» con su corrección.
+  - decir: >-
+      Las amarillas son las tuyas. Si el supuesto es correcto, elige «Sí». Si no, escribe al lado qué área entrega
+      el dato en realidad y cuándo está disponible.
+    hacer:
+      - lamina: [acreditacion, R2-2]
+  # Pantalla: tercera fila con «No sé» y el aviso de no cambiar el orden de las filas.
+  - decir: >-
+      Si no sabes algo, escribe «No sé», o a quién preguntarle: también nos sirve. No cambies el orden de las filas
+      ni las columnas «Ficha» y «N», porque con ellas cargamos tus respuestas.
+    hacer:
+      - lamina: [acreditacion, R2-3]
+  # Pantalla: lámina «Las cuatro hojas del libro»: aparece la hoja Entradas.
+  - decir: >-
+      El libro tiene cuatro hojas. Empieza por «Entradas»: tiene una fila por cada dato que una comisión necesita, y
+      es la más importante.
+    hacer:
+      - lamina: [acreditacion, R3-1]
+  # Pantalla: aparece la hoja Areas.
+  - decir: >-
+      La hoja de áreas reúne los nombres de las áreas tal como los escribimos. Dinos el nombre correcto de cada una y
+      con quién se trata.
+    hacer:
+      - lamina: [acreditacion, R3-2]
+  # Pantalla: aparece la hoja Fichas.
+  - decir: >-
+      En «Fichas» hay una fila por criterio. Dinos si las tareas y las entregas son realistas, a quién propones como
+      responsable y si juntarías esa ficha con otra.
+    hacer:
+      - lamina: [acreditacion, R3-3]
+  # Pantalla: aparece la hoja Evidencias.
+  - decir: >-
+      Y en «Evidencias» está lo que cada ficha sugiere reunir. Dinos si ya lo tienen y dónde está.
+    hacer:
+      - lamina: [acreditacion, R3-4]
+  # Pantalla: lámina «El cuestionario en Word»: secciones A y B.
+  - decir: >-
+      El cuestionario en Word tiene siete secciones. Las dos primeras tratan de la situación de tu carrera ante el
+      organismo y de lo que pide su portal, que nosotros no podemos ver.
+    hacer:
+      - lamina: [acreditacion, R4-1]
+  # Pantalla: aparecen las secciones C, D y E.
+  - decir: >-
+      Las siguientes preguntan por el plan de estudios y la mejora continua, por cómo organizar las comisiones y por
+      la evidencia que ya tienes.
+    hacer:
+      - lamina: [acreditacion, R4-2]
+  # Pantalla: aparecen las secciones F y G y el aviso «Sin datos personales de estudiantes».
+  - decir: >-
+      Al final te pedimos adjuntar algunos documentos, si los tienes, como el último dictamen y el plan de mejora. No
+      incluyas datos personales de estudiantes.
+    hacer:
+      - lamina: [acreditacion, R4-3]
+  # Pantalla: lámina «Qué pasa con tus respuestas»: devuelves → ajustamos las fichas → formas tus comisiones.
+  - decir: >-
+      Devuelve el Word y el Excel sin cambiarles el nombre. Con tus respuestas ajustamos las fichas de tu carrera, y
+      con el catálogo ya corregido formas tus comisiones, que empiezan a trabajar en febrero.
+    hacer:
+      - lamina: [acreditacion, R6-1]
+      - lamina: [acreditacion, R6-2]
+      - lamina: [acreditacion, R6-3]

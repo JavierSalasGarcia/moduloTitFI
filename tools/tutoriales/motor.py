@@ -14,6 +14,7 @@ SOLO contra una base local con personas ficticias. Variables de entorno (sin rut
 import base64
 import hashlib
 import json
+import pathlib
 import os
 import re
 import shutil
@@ -301,6 +302,8 @@ def preparar(*args):
         script = 'preparar_guiones.php'
     if args and str(args[0]).startswith('pos_'):
         script = 'preparar_posgrado.php'
+    if args and str(args[0]).startswith('acr_'):
+        script = 'preparar_acreditaciones.php'
     if args and str(args[0]).split('_')[0] in ('esp', 'firma', 'aviso'):
         script = 'preparar_' + {'esp': 'espacios', 'firma': 'firmas', 'aviso': 'avisos'}[str(args[0]).split('_')[0]] + '.php'
     r = subprocess.run([PHP, os.path.join(AQUI, script), *map(str, args)], capture_output=True, text=True, encoding='utf-8', cwd=RAIZ)
@@ -536,6 +539,15 @@ class Grabador:
         self.pg.goto(BASE + ruta.lstrip('/'))
         self.pg.wait_for_load_state('networkidle')
         self.pausa(0.3)
+
+    def lamina(self, archivo, paso):
+        """Lámina animada de tools/tutoriales/laminas/<archivo>.html en el paso «A-3» (lámina A, paso 3)."""
+        url = pathlib.Path(AQUI, 'laminas', archivo + '.html').resolve().as_uri()
+        if self.pg.url.split('#')[0] == url:
+            self.pg.evaluate('h => { location.hash = h; }', paso)
+        else:
+            self.pg.goto(url + '#' + paso)
+        self.pausa(0.9)
 
     def desplazar(self, sel):
         self.pg.locator(sel).first.evaluate("e => e.scrollIntoView({behavior: 'smooth', block: 'center'})")
@@ -967,6 +979,7 @@ def montar(nombre, cuadros, frases, duracion, portada, cierre, t_portada, t_cier
 
 ACCIONES = {
     'ir': lambda g, v: g.ir(v),
+    'lamina': lambda g, v: g.lamina(v[0], v[1]),
     'clic': lambda g, v: g.clic(v),
     'escribir': lambda g, v: g.escribir(v[0], v[1]),
     'elegir': lambda g, v: g.elegir(v[0], v[1]),
@@ -1128,10 +1141,10 @@ def ejecutar(g, acciones, contexto):
 # palabra de Whisper sobre la toma, palabras_voz.py); las acciones sin nombre se reparten entre las que sí lo tienen.
 # La pantalla espera a la voz, nunca al revés.
 VISIBLES = {'clic', 'texto', 'menu', 'resaltar', 'marcar', 'escribir', 'elegir', 'elegir_primera', 'subir', 'garabato',
-            'arrastrar', 'desplazar', 'ir'}
+            'arrastrar', 'desplazar', 'ir', 'lamina'}
 # Segundos entre que empieza la acción y que se ve su efecto (el cursor viaja antes del clic).
 ADELANTO = {'clic': 0.95, 'texto': 0.95, 'menu': 0.7, 'escribir': 0.95, 'marcar': 0.6, 'elegir': 1.0, 'elegir_primera': 1.0,
-            'resaltar': 0.15, 'subir': 0.7, 'garabato': 0.7, 'arrastrar': 0.7, 'desplazar': 0.1, 'ir': 0.0}
+            'resaltar': 0.15, 'subir': 0.7, 'garabato': 0.7, 'arrastrar': 0.7, 'desplazar': 0.1, 'ir': 0.0, 'lamina': 0.0}
 TOLERANCIA_SYNC = float(os.environ.get('TUTORIALES_TOLERANCIA_SYNC', '0.3'))
 
 

@@ -1,0 +1,252 @@
+modulo_titulo: Acreditaciones
+titulo: Trabajar la acreditación entre todos, durante todo el año
+pregunta: ¿Cómo trabajamos la acreditación entre todos, durante todo el año?
+subtitulo: Una comisión por criterio, evidencia cada semestre y siempre una segunda revisión.
+descripcion: >-
+  Para coordinaciones de docencia y profesores: por qué la evidencia de la acreditación se reúne y se valida cada
+  semestre, cómo se reparte el trabajo en comisiones por criterio, qué hace cada participante, dónde quedan los archivos
+  y cómo se ve el avance de la carrera.
+cursos: [Coordinaciones de Docencia, Profesores]
+# Video explicativo (decisión del Subdirector Académico, 2026-12-22): más largo que los de procedimiento y con láminas
+# animadas (acción `lamina`, tools/tutoriales/laminas/acreditacion.html). Solo se genera en horizontal: --horizontal.
+# Solo afirma lo ya decidido del esquema; el contenido de las fichas (áreas, tareas) está en revisión y no se lee en voz.
+# Escenario: Ingeniería Mecánica (IME) con el CACEI, criterio 1.5, comisión 2027. Marcela Ejemplo coordina,
+# Rubén Ejemplo es responsable y Elisa Ejemplo, colaboradora.
+datos:
+  coordina: marcela.ejemplo@uaemex.mx
+  correo: ruben.ejemplo@uaemex.mx
+  colabora: elisa.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [profesor, "{coordina}", Marcela Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [gui_coordina, "{coordina}", IME]
+  - preparar: [profesor, "{correo}", Rubén Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [profesor, "{colabora}", Elisa Ejemplo, femenino, Mtra., "{clave}"]
+  - preparar: [acr_escenario, "{coordina}", "{correo}", "{colabora}", libre]
+  - sesion: ["{coordina}", "{clave}"]
+  - lamina: [acreditacion, A-1]
+pasos:
+  # Pantalla: lámina «Dos formas de preparar una acreditación»: línea de tiempo vacía y un montón de trabajo junto a la visita.
+  - decir: >-
+      Una acreditación suele prepararse al final: unos meses antes de la visita, unas cuantas personas reúnen de prisa
+      lo que la carrera hizo durante años.
+    hacer:
+      - lamina: [acreditacion, A-1]
+  # Pantalla: aparecen tres recuadros: se pierde evidencia, el trabajo cae en pocos, la mejora continua no se demuestra.
+  - decir: >-
+      Así se pierde evidencia que nadie guardó y el trabajo cae en pocas manos. Y lo que más pesa en la evaluación, la
+      mejora continua, no se puede demostrar con documentos reunidos al final.
+    hacer:
+      - lamina: [acreditacion, A-2]
+  # Pantalla: segunda línea de tiempo, con una palomita por semestre hasta la visita.
+  - decir: >-
+      En Traza FI lo hacemos de otra forma: cada semestre se reúne y se valida la evidencia de ese semestre. Cuando
+      llegue la evaluación, el expediente ya estará formado.
+    hacer:
+      - lamina: [acreditacion, A-3]
+  # Pantalla: lámina «Del marco del organismo a las comisiones»: marco → categorías → criterios.
+  - decir: >-
+      El punto de partida es el marco del organismo que evalúa a tu carrera. Ese marco se divide en categorías, y cada
+      categoría, en criterios: lo que la carrera debe demostrar.
+    hacer:
+      - lamina: [acreditacion, B-1]
+  # Pantalla: dos recuadros con cuadritos: Mecánica (30 criterios) y Computación (46 criterios).
+  - decir: >-
+      Ingeniería Mecánica se evalúa con el marco del CACEI: ocho categorías y treinta criterios. Ingeniería en
+      Computación, con el del CONAIC: diez categorías y cuarenta y seis criterios.
+    hacer:
+      - lamina: [acreditacion, B-2]
+  # Pantalla: lema «Un criterio = una comisión de profesores durante un año».
+  - decir: >-
+      Cada criterio queda a cargo de una comisión de profesores durante un año. Nadie carga con todo el marco: cada
+      quien se ocupa del criterio que mejor conoce.
+    hacer:
+      - lamina: [acreditacion, B-3]
+  # Pantalla: lámina «Quién participa y qué hace»: aparece el avatar de los colaboradores.
+  - decir: >-
+      En cada comisión hay un responsable y uno o más colaboradores. Los colaboradores reúnen la evidencia del
+      criterio y la suben a Traza FI.
+    hacer:
+      - lamina: [acreditacion, C-1]
+  # Pantalla: aparece el avatar del responsable del criterio.
+  - decir: >-
+      El responsable organiza a su comisión y revisa lo que suben sus colaboradores. Al terminar cada periodo, escribe
+      una nota con lo que cambió y lo que se encontró.
+    hacer:
+      - lamina: [acreditacion, C-2]
+  # Pantalla: aparecen la coordinación de docencia y la Subdirección Académica.
+  - decir: >-
+      La coordinación de docencia forma las comisiones, revisa el trabajo de los responsables y ve el avance de toda
+      la carrera. La Subdirección Académica revisa lo que sube la coordinación.
+    hacer:
+      - lamina: [acreditacion, C-3]
+      - lamina: [acreditacion, C-4]
+  # Pantalla: lema «El trabajo sale mejor cuando suma la experiencia de varios».
+  - decir: >-
+      La idea de fondo es que colaboramos todos. Quien da la clase, quien lleva la academia y quien coordina la
+      carrera saben cosas distintas, y el expediente sale mejor cuando suma la experiencia de todos.
+    hacer:
+      - lamina: [acreditacion, C-5]
+  # Pantalla: lámina «Siempre revisa otra persona»: cadena colaborador → responsable → coordinación → Subdirección.
+  - decir: >-
+      Hay una regla que no cambia: nadie valida lo propio. Lo que sube un colaborador lo revisa el responsable; lo
+      del responsable, la coordinación; y lo de la coordinación, la Subdirección Académica.
+    hacer:
+      - lamina: [acreditacion, D-1]
+      - lamina: [acreditacion, D-2]
+      - lamina: [acreditacion, D-3]
+      - lamina: [acreditacion, D-4]
+  # Pantalla: lámina «El año de una comisión»: línea de febrero a enero con los periodos A y B.
+  - decir: >-
+      La comisión dura un año, de febrero a enero, y tiene dos periodos: el primero, de febrero a julio; el segundo,
+      de agosto a enero.
+    hacer:
+      - lamina: [acreditacion, E-1]
+      - lamina: [acreditacion, E-2]
+  # Pantalla: aparece la marca del corte del 30 de septiembre y los recuadros del segundo corte y del porqué.
+  - decir: >-
+      Cada periodo termina con un corte, dos meses después de que acaba el semestre: el 30 de septiembre y el 31 de
+      marzo. Esos dos meses dan tiempo a que cierren las calificaciones y se procesen los datos.
+    hacer:
+      - lamina: [acreditacion, E-3]
+  # Pantalla: recuadros dorados «Antes de iniciar: oficio de comisión» y «Al terminar el año: constancia».
+  - decir: >-
+      Antes de iniciar, cada comisión tendrá su oficio de comisión, aprobado por los Consejos. Y al terminar el año,
+      con sus dos cortes validados, su constancia de cumplimiento. Estos dos documentos se activarán más adelante en
+      Traza FI.
+    hacer:
+      - lamina: [acreditacion, E-4]
+  # Pantalla: Traza FI con la sesión de Marcela Ejemplo (coordinación de Mecánica): menú Acreditaciones → Catálogo de comisiones.
+  - decir: >-
+      Veámoslo en Traza FI, con Ingeniería Mecánica. Marcela Ejemplo coordina la carrera. En el menú, entra a
+      «Acreditaciones» y luego a «Catálogo de comisiones»: hay una ficha por cada criterio.
+    hacer:
+      - ir: ""
+      - actor: [Marcela Ejemplo, Coordinación de docencia]
+      - menu: [Acreditaciones, Catálogo de comisiones]
+  # Pantalla: la ficha del criterio 1.5; se resaltan los títulos de sus apartados, sin leer su contenido.
+  - decir: >-
+      Cada ficha tiene un código, que también viene como código QR en el catálogo en PDF. La ficha dice qué pide el
+      organismo, qué información se necesita, qué hace cada participante y qué se entrega en cada corte.
+    hacer:
+      - ir: "acreditaciones/c/{codigo}"
+      - desplazar: "h3:has-text('Qué pide el organismo')"
+      - resaltar: "h3:has-text('Qué pide el organismo')"
+      - resaltar: "h3:has-text('Información de entrada')"
+      - resaltar: "h3:has-text('Qué hace cada participante')"
+      - resaltar: "h3:has-text('Lo que se entrega en cada corte')"
+  # Pantalla: ahora la sesión es de Rubén Ejemplo, profesor; en la misma ficha elige su papel y presiona «Postularme».
+  - decir: >-
+      Si eres profesor y quieres participar en un criterio, abre su ficha, elige si te propones como responsable o
+      como colaborador y presiona «Postularme».
+    hacer:
+      - quitar_resaltes: ""
+      - sesion: ["{correo}", "{clave}"]
+      - actor: [Rubén Ejemplo, Profesor]
+      - ir: "acreditaciones/c/{codigo}"
+      - desplazar: "h3:has-text('Postulación abierta')"
+      - elegir: ["#pos-papel", "Responsable del criterio"]
+      - clic: "button:has-text('Postularme')"
+      - cargar: ""
+  # Pantalla: vuelve Marcela; en la ficha ve la postulación de Rubén y presiona «Aceptar como responsable».
+  - decir: >-
+      La coordinación ve quién se postuló y decide. Aquí Marcela presiona «Aceptar como responsable». También puede
+      encargar un criterio directamente a una persona, sin esperar postulaciones.
+    hacer:
+      - sesion: ["{coordina}", "{clave}"]
+      - actor: [Marcela Ejemplo, Coordinación de docencia]
+      - ir: "acreditaciones/c/{codigo}"
+      - desplazar: "h3:has-text('Integración de la comisión')"
+      - clic: "button:has-text('Aceptar como responsable')"
+      - cargar: ""
+  # Pantalla: Marcela presiona «Cerrar la postulación»; la ficha muestra a los integrantes de la comisión.
+  - decir: >-
+      Cuando la comisión está completa, presiona «Cerrar la postulación». Desde ese momento, el mismo código muestra
+      quiénes integran la comisión y con qué otras comisiones se relaciona.
+    hacer:
+      - desplazar: "h3:has-text('Integración de la comisión')"
+      - clic: "button:has-text('Cerrar la postulación')"
+      - cargar: ""
+      - resaltar: "h3:has-text('Integrantes de la comisión')"
+  # Pantalla: sesión de Elisa Ejemplo, colaboradora: menú Acreditaciones → «Me toca», con los criterios a su cargo.
+  - decir: >-
+      Elisa Ejemplo es colaboradora de esta comisión. En «Acreditaciones» entra a «Me toca»: ahí están los criterios
+      en los que participa y lo que tiene pendiente.
+    hacer:
+      - quitar_resaltes: ""
+      - preparar: [acr_escenario, "{coordina}", "{correo}", "{colabora}", comision]
+      - sesion: ["{colabora}", "{clave}"]
+      - actor: [Elisa Ejemplo, Colaboradora]
+      - ir: ""
+      - menu: [Acreditaciones, Me toca]
+      - resaltar: "h2:has-text('Criterios a mi cargo')"
+  # Pantalla: la página del criterio 1.5 en el periodo 2027A: «Qué te toca en este criterio» y los encargados.
+  - decir: >-
+      La página del criterio es el lugar de trabajo de la comisión. Arriba dice qué te toca según tu papel; luego,
+      quiénes son los encargados de este año.
+    hacer:
+      - quitar_resaltes: ""
+      - ir: "acreditaciones/programa/{programa}/{perfil}/{criterio_ruta}?periodo={periodo}"
+      - resaltar: "summary:has-text('Qué te toca en este criterio')"
+      - desplazar: "h3:has-text('Encargados')"
+      - resaltar: "h3:has-text('Encargados')"
+  # Pantalla: la tabla «Evidencias» del periodo, con quién subió cada archivo y su estado.
+  - decir: >-
+      Aquí están los archivos. La evidencia no se queda en la computadora ni en la nube de cada quien: se guarda en
+      esta página, ordenada por criterio y por periodo, con quién la subió, cuándo y en qué estado está.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "h3:has-text('Evidencias')"
+      - resaltar: "table.acr-tabla"
+  # Pantalla: Elisa llena «Subir evidencia»: escribe qué es, elige el archivo y presiona «Subir».
+  - decir: >-
+      Para agregar una, ve a «Subir evidencia»: escribe en una frase qué es, elige el archivo y presiona «Subir».
+      Queda como subida, en espera de que otra persona la revise.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "h3:has-text('Subir evidencia')"
+      - escribir: ["#acr-titulo", "Indicadores de trayectoria escolar del periodo"]
+      - subir: ["#acr-archivo", IME_1-5_Indicadores_2027A.pdf, Indicadores de trayectoria escolar del periodo, Elisa Ejemplo]
+      - clic: "form[action$='/subir'] button:has-text('Subir')"
+      - cargar: ""
+  # Pantalla: sesión de Rubén Ejemplo, responsable: en la misma página presiona «Validar» en la evidencia de Elisa.
+  - decir: >-
+      Rubén Ejemplo, responsable del criterio, revisa lo que subió Elisa. Con «Validar» la acepta. Con «Devolver» la
+      regresa con una observación, para que se corrija.
+    hacer:
+      - sesion: ["{correo}", "{clave}"]
+      - actor: [Rubén Ejemplo, Responsable del criterio]
+      - ir: "acreditaciones/programa/{programa}/{perfil}/{criterio_ruta}?periodo={periodo}"
+      - desplazar: "h3:has-text('Evidencias')"
+      - clic: "button:has-text('Validar') >> nth=0"
+      - cargar: ""
+  # Pantalla: apartado «Nota y cierre del corte» de la misma página.
+  - decir: >-
+      Al terminar el periodo, el responsable escribe en «Nota y cierre del corte» qué cambió y qué se encontró, y
+      cierra el corte. Esas notas, semestre a semestre, son la base de la autoevaluación.
+    hacer:
+      - desplazar: "h3:has-text('Nota y cierre del corte')"
+      - resaltar: "h3:has-text('Nota y cierre del corte')"
+  # Pantalla: sesión de Marcela: tablero de Ingeniería Mecánica, un renglón por criterio.
+  - decir: >-
+      La coordinación ve a toda la carrera en un tablero: un renglón por criterio, con su responsable, sus evidencias
+      y un color.
+    hacer:
+      - quitar_resaltes: ""
+      - sesion: ["{coordina}", "{clave}"]
+      - actor: [Marcela Ejemplo, Coordinación de docencia]
+      - ir: "acreditaciones/programa/{programa}?periodo={periodo}"
+  # Pantalla: lámina «Los colores del tablero».
+  - decir: >-
+      Verde: el corte está validado. Azul: está cerrado y espera validación. Ámbar: está en plazo y tiene responsable.
+      Rojo: venció el plazo o tiene observaciones. Gris: todavía no tiene responsable.
+    hacer:
+      - actor: ["", ""]
+      - lamina: [acreditacion, F-1]
+      - lamina: [acreditacion, F-2]
+  # Pantalla: regresa la primera lámina, completa, con el lema final.
+  - decir: >-
+      Al final del año, cada criterio tiene sus evidencias validadas y sus dos notas de corte. Con eso, la
+      autoevaluación se escribe a partir de lo que ya está, y no desde cero.
+    hacer:
+      - lamina: [acreditacion, A-4]

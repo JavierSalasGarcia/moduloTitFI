@@ -44,6 +44,8 @@ VIDEOS = [
     ('24', 'profesor/posgrado/01_seguir_y_firmar_el_tramite_de_grado'),
     ('25', 'coordinacion/consejos/01_presentar_un_asunto_a_los_consejos'),
     ('26', 'personal/oficios/01_emitir_firmar_y_seguir_un_oficio'),
+    ('27', 'coordinacion/acreditaciones/01_trabajar_la_acreditacion_entre_todos'),
+    ('28', 'coordinacion/acreditaciones/02_revisar_el_catalogo_de_tu_carrera'),
 ]
 SALIDA = os.path.join(motor.RAIZ, 'app', 'Modules', 'VozTutoriales', 'narraciones.json')
 

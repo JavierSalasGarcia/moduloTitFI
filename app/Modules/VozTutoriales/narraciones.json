@@ -1798,6 +1798,250 @@
      "texto": "Para darle seguimiento, regresa a «Emitir oficio»: filtra por estado, busca por número, asunto o destinatario, y abre cualquiera para ver su historial o descargar el PDF."
     }
    ]
+  },
+  {
+   "numero": "27",
+   "guion": "coordinacion/acreditaciones/01_trabajar_la_acreditacion_entre_todos",
+   "titulo": "¿Cómo trabajamos la acreditación entre todos, durante todo el año?",
+   "parrafos": [
+    {
+     "clave": "5d66208abff39be2",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo trabajamos la acreditación entre todos, durante todo el año?"
+    },
+    {
+     "clave": "e3635157d7b75b12",
+     "tipo": "",
+     "texto": "Una acreditación suele prepararse al final: unos meses antes de la visita, unas cuantas personas reúnen de prisa lo que la carrera hizo durante años."
+    },
+    {
+     "clave": "0535d773f4cefc00",
+     "tipo": "",
+     "texto": "Así se pierde evidencia que nadie guardó y el trabajo cae en pocas manos. Y lo que más pesa en la evaluación, la mejora continua, no se puede demostrar con documentos reunidos al final."
+    },
+    {
+     "clave": "924db0c9dba9fc79",
+     "tipo": "",
+     "texto": "En Traza FI lo hacemos de otra forma: cada semestre se reúne y se valida la evidencia de ese semestre. Cuando llegue la evaluación, el expediente ya estará formado."
+    },
+    {
+     "clave": "86a7bc933af48508",
+     "tipo": "",
+     "texto": "El punto de partida es el marco del organismo que evalúa a tu carrera. Ese marco se divide en categorías, y cada categoría, en criterios: lo que la carrera debe demostrar."
+    },
+    {
+     "clave": "8a5891cd8f09acad",
+     "tipo": "",
+     "texto": "Ingeniería Mecánica se evalúa con el marco del CACEI: ocho categorías y treinta criterios. Ingeniería en Computación, con el del CONAIC: diez categorías y cuarenta y seis criterios."
+    },
+    {
+     "clave": "64f74913357c8717",
+     "tipo": "",
+     "texto": "Cada criterio queda a cargo de una comisión de profesores durante un año. Nadie carga con todo el marco: cada quien se ocupa del criterio que mejor conoce."
+    },
+    {
+     "clave": "af492fc2862e1d41",
+     "tipo": "",
+     "texto": "En cada comisión hay un responsable y uno o más colaboradores. Los colaboradores reúnen la evidencia del criterio y la suben a Traza FI."
+    },
+    {
+     "clave": "884ff98c3f23475c",
+     "tipo": "",
+     "texto": "El responsable organiza a su comisión y revisa lo que suben sus colaboradores. Al terminar cada periodo, escribe una nota con lo que cambió y lo que se encontró."
+    },
+    {
+     "clave": "e37a3f420435c820",
+     "tipo": "",
+     "texto": "La coordinación de docencia forma las comisiones, revisa el trabajo de los responsables y ve el avance de toda la carrera. La Subdirección Académica revisa lo que sube la coordinación."
+    },
+    {
+     "clave": "7aff38f213c1299c",
+     "tipo": "",
+     "texto": "La idea de fondo es que colaboramos todos. Quien da la clase, quien lleva la academia y quien coordina la carrera saben cosas distintas, y el expediente sale mejor cuando suma la experiencia de todos."
+    },
+    {
+     "clave": "b9d0bdb22b6223ea",
+     "tipo": "",
+     "texto": "Hay una regla que no cambia: nadie valida lo propio. Lo que sube un colaborador lo revisa el responsable; lo del responsable, la coordinación; y lo de la coordinación, la Subdirección Académica."
+    },
+    {
+     "clave": "0a75e448966d8d83",
+     "tipo": "",
+     "texto": "La comisión dura un año, de febrero a enero, y tiene dos periodos: el primero, de febrero a julio; el segundo, de agosto a enero."
+    },
+    {
+     "clave": "3144a5bca0df0b4b",
+     "tipo": "",
+     "texto": "Cada periodo termina con un corte, dos meses después de que acaba el semestre: el 30 de septiembre y el 31 de marzo. Esos dos meses dan tiempo a que cierren las calificaciones y se procesen los datos."
+    },
+    {
+     "clave": "568481b8a07a08db",
+     "tipo": "",
+     "texto": "Antes de iniciar, cada comisión tendrá su oficio de comisión, aprobado por los Consejos. Y al terminar el año, con sus dos cortes validados, su constancia de cumplimiento. Estos dos documentos se activarán más adelante en Traza FI."
+    },
+    {
+     "clave": "b4db71bd2eac3322",
+     "tipo": "",
+     "texto": "Veámoslo en Traza FI, con Ingeniería Mecánica. Marcela Ejemplo coordina la carrera. En el menú, entra a «Acreditaciones» y luego a «Catálogo de comisiones»: hay una ficha por cada criterio."
+    },
+    {
+     "clave": "6773e49c1b2da11f",
+     "tipo": "",
+     "texto": "Cada ficha tiene un código, que también viene como código QR en el catálogo en PDF. La ficha dice qué pide el organismo, qué información se necesita, qué hace cada participante y qué se entrega en cada corte."
+    },
+    {
+     "clave": "5be86c0a14a8cdb6",
+     "tipo": "",
+     "texto": "Si eres profesor y quieres participar en un criterio, abre su ficha, elige si te propones como responsable o como colaborador y presiona «Postularme»."
+    },
+    {
+     "clave": "8177439a425e95a3",
+     "tipo": "",
+     "texto": "La coordinación ve quién se postuló y decide. Aquí Marcela presiona «Aceptar como responsable». También puede encargar un criterio directamente a una persona, sin esperar postulaciones."
+    },
+    {
+     "clave": "e314a136129ac40e",
+     "tipo": "",
+     "texto": "Cuando la comisión está completa, presiona «Cerrar la postulación». Desde ese momento, el mismo código muestra quiénes integran la comisión y con qué otras comisiones se relaciona."
+    },
+    {
+     "clave": "dbdc34a35fe8aabc",
+     "tipo": "",
+     "texto": "Elisa Ejemplo es colaboradora de esta comisión. En «Acreditaciones» entra a «Me toca»: ahí están los criterios en los que participa y lo que tiene pendiente."
+    },
+    {
+     "clave": "c6e07cc0fc109418",
+     "tipo": "",
+     "texto": "La página del criterio es el lugar de trabajo de la comisión. Arriba dice qué te toca según tu papel; luego, quiénes son los encargados de este año."
+    },
+    {
+     "clave": "cfa2f03158fc8fc2",
+     "tipo": "",
+     "texto": "Aquí están los archivos. La evidencia no se queda en la computadora ni en la nube de cada quien: se guarda en esta página, ordenada por criterio y por periodo, con quién la subió, cuándo y en qué estado está."
+    },
+    {
+     "clave": "648b08b63b3e10e9",
+     "tipo": "",
+     "texto": "Para agregar una, ve a «Subir evidencia»: escribe en una frase qué es, elige el archivo y presiona «Subir». Queda como subida, en espera de que otra persona la revise."
+    },
+    {
+     "clave": "35919abf6df1d8c6",
+     "tipo": "",
+     "texto": "Rubén Ejemplo, responsable del criterio, revisa lo que subió Elisa. Con «Validar» la acepta. Con «Devolver» la regresa con una observación, para que se corrija."
+    },
+    {
+     "clave": "55a0e984cb951661",
+     "tipo": "",
+     "texto": "Al terminar el periodo, el responsable escribe en «Nota y cierre del corte» qué cambió y qué se encontró, y cierra el corte. Esas notas, semestre a semestre, son la base de la autoevaluación."
+    },
+    {
+     "clave": "acf125f2676474fe",
+     "tipo": "",
+     "texto": "La coordinación ve a toda la carrera en un tablero: un renglón por criterio, con su responsable, sus evidencias y un color."
+    },
+    {
+     "clave": "2a2c6192e8457ed5",
+     "tipo": "",
+     "texto": "Verde: el corte está validado. Azul: está cerrado y espera validación. Ámbar: está en plazo y tiene responsable. Rojo: venció el plazo o tiene observaciones. Gris: todavía no tiene responsable."
+    },
+    {
+     "clave": "35ec595735fc6aaf",
+     "tipo": "",
+     "texto": "Al final del año, cada criterio tiene sus evidencias validadas y sus dos notas de corte. Con eso, la autoevaluación se escribe a partir de lo que ya está, y no desde cero."
+    }
+   ]
+  },
+  {
+   "numero": "28",
+   "guion": "coordinacion/acreditaciones/02_revisar_el_catalogo_de_tu_carrera",
+   "titulo": "¿Qué necesitamos que revises del catálogo de acreditación de tu carrera?",
+   "parrafos": [
+    {
+     "clave": "f74f31edf0a45cfa",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Qué necesitamos que revises del catálogo de acreditación de tu carrera?"
+    },
+    {
+     "clave": "5bd3afcd07c34c78",
+     "tipo": "",
+     "texto": "El catálogo de comisiones de tu carrera se escribió a partir del marco oficial del organismo, pero sin conocer cómo trabaja tu coordinación. Por eso, antes de formar las comisiones, necesitamos que lo revises."
+    },
+    {
+     "clave": "bdd7e04407d5b7f9",
+     "tipo": "",
+     "texto": "Hay cosas que ya están definidas y no necesitas revisar: una comisión por criterio, el año de febrero a enero, los dos cortes y que siempre valida otra persona."
+    },
+    {
+     "clave": "d6a41cb022c38cb4",
+     "tipo": "",
+     "texto": "Lo que sí puede cambiar es el contenido de las fichas: qué área entrega cada dato y cuándo, qué hace cada participante, qué se entrega en cada corte y si conviene juntar varios criterios en una sola comisión."
+    },
+    {
+     "clave": "98217966962fe09b",
+     "tipo": "",
+     "texto": "Recibiste tres archivos. El catálogo en PDF es para que lo conozcas. El cuestionario en Word y el libro de Excel son los que nos devuelves."
+    },
+    {
+     "clave": "97e16844b245a87c",
+     "tipo": "",
+     "texto": "Cada ficha del catálogo está también en Traza FI. Fíjate en «Información de entrada»: cada dato dice quién lo entrega y cuándo. Eso lo supusimos nosotros, y es lo primero que te pedimos corregir."
+    },
+    {
+     "clave": "555b3e85c31e3e7e",
+     "tipo": "",
+     "texto": "En el libro de Excel, las columnas grises son lo que supusimos. No las cambies."
+    },
+    {
+     "clave": "813675049ceb3945",
+     "tipo": "",
+     "texto": "Las amarillas son las tuyas. Si el supuesto es correcto, elige «Sí». Si no, escribe al lado qué área entrega el dato en realidad y cuándo está disponible."
+    },
+    {
+     "clave": "97e9e7f1eeef7db0",
+     "tipo": "",
+     "texto": "Si no sabes algo, escribe «No sé», o a quién preguntarle: también nos sirve. No cambies el orden de las filas ni las columnas «Ficha» y «N», porque con ellas cargamos tus respuestas."
+    },
+    {
+     "clave": "a58ac4a4e3c8120b",
+     "tipo": "",
+     "texto": "El libro tiene cuatro hojas. Empieza por «Entradas»: tiene una fila por cada dato que una comisión necesita, y es la más importante."
+    },
+    {
+     "clave": "f87fbec7a98b0f0a",
+     "tipo": "",
+     "texto": "La hoja de áreas reúne los nombres de las áreas tal como los escribimos. Dinos el nombre correcto de cada una y con quién se trata."
+    },
+    {
+     "clave": "f979c288c2b8cd99",
+     "tipo": "",
+     "texto": "En «Fichas» hay una fila por criterio. Dinos si las tareas y las entregas son realistas, a quién propones como responsable y si juntarías esa ficha con otra."
+    },
+    {
+     "clave": "eb75fbcd9e5c6589",
+     "tipo": "",
+     "texto": "Y en «Evidencias» está lo que cada ficha sugiere reunir. Dinos si ya lo tienen y dónde está."
+    },
+    {
+     "clave": "d52d2dc6d970af5a",
+     "tipo": "",
+     "texto": "El cuestionario en Word tiene siete secciones. Las dos primeras tratan de la situación de tu carrera ante el organismo y de lo que pide su portal, que nosotros no podemos ver."
+    },
+    {
+     "clave": "86669a58deeae21a",
+     "tipo": "",
+     "texto": "Las siguientes preguntan por el plan de estudios y la mejora continua, por cómo organizar las comisiones y por la evidencia que ya tienes."
+    },
+    {
+     "clave": "be7d910c292bdb3d",
+     "tipo": "",
+     "texto": "Al final te pedimos adjuntar algunos documentos, si los tienes, como el último dictamen y el plan de mejora. No incluyas datos personales de estudiantes."
+    },
+    {
+     "clave": "713f7b32fdd68ffc",
+     "tipo": "",
+     "texto": "Devuelve el Word y el Excel sin cambiarles el nombre. Con tus respuestas ajustamos las fichas de tu carrera, y con el catálogo ya corregido formas tus comisiones, que empiezan a trabajar en febrero."
+    }
+   ]
   }
  ]
 }

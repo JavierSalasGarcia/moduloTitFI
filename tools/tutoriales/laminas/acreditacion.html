@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Láminas · Acreditación en Traza FI</title>
+<!--
+  Láminas animadas de los videos de Acreditaciones (tools/tutoriales/guiones/coordinacion/acreditaciones/).
+  El motor las abre con la acción  lamina: [acreditacion, A-3]  → este archivo con #A-3 (lámina A, paso 3).
+  Cada elemento con data-p="n" aparece cuando el paso es n o mayor; el del paso actual entra con animación.
+  Para verlas a mano: abrir el archivo y usar las flechas derecha e izquierda.
+  Solo contienen lo ya decidido del esquema; nada de lo que las coordinaciones están revisando.
+-->
+<style>
+:root{--verde:#2F5233;--verde2:#4d7a52;--oro:#B8860B;--tinta:#1f2a21;--gris:#6b756d;--fondo:#f6f4ee;--caja:#fff;--rojo:#b3392f;--azul:#2563EB;--ambar:#D97706;--linea:#d9d6cb}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--fondo);color:var(--tinta);font-family:"DM Sans","Segoe UI",Arial,sans-serif}
+.lamina{display:none;position:absolute;left:0;top:0;width:985px;height:554px;transform:scale(1.3);transform-origin:0 0;padding:30px 44px 26px}
+.lamina.ver{display:block}
+h1{font-size:34px;margin:0 0 6px;color:var(--verde);letter-spacing:-.3px}
+.sub{font-size:19px;color:var(--gris);margin:0 0 22px}
+[data-p]{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+[data-p].on{opacity:1;transform:none}
+[data-p].nuevo{animation:entra .7s ease both}
+@keyframes entra{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.fila{display:flex;gap:18px;align-items:stretch}
+.caja{background:var(--caja);border:2px solid var(--linea);border-radius:16px;padding:16px 18px}
+.caja h2{font-size:21px;margin:0 0 6px;color:var(--verde)}
+.caja p{font-size:17px;line-height:1.35;margin:0}
+.grande{font-size:24px;line-height:1.35}
+.lema{margin-top:20px;text-align:center;font-size:27px;font-weight:700;color:var(--verde);background:#e8efe3;border-radius:14px;padding:14px}
+.pie{position:absolute;left:44px;bottom:12px;font-size:13px;color:var(--oro);letter-spacing:.4px}
+/* personas */
+.per{display:flex;flex-direction:column;align-items:center;text-align:center;flex:1}
+.per svg{width:84px;height:84px}
+.per b{font-size:19px;margin-top:6px}
+.per span{font-size:15.5px;color:var(--gris);line-height:1.3;margin-top:4px;max-width:210px}
+.flecha{align-self:center;font-size:34px;color:var(--oro);font-weight:700;flex:0 0 auto}
+.flecha small{display:block;font-size:13px;color:var(--gris);font-weight:400;text-align:center}
+/* líneas de tiempo */
+.tl{position:relative;height:92px;margin:8px 0 6px}
+.tl .eje{position:absolute;left:0;right:0;top:44px;height:6px;background:var(--linea);border-radius:3px}
+.tl .marca{position:absolute;top:26px;width:42px;height:42px;border-radius:50%;margin-left:-21px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:20px}
+.tl .txt{position:absolute;top:72px;transform:translateX(-50%);font-size:14px;color:var(--gris);white-space:nowrap}
+.tl .tramo{position:absolute;top:36px;height:22px;border-radius:11px;font-size:13px;color:#fff;display:flex;align-items:center;justify-content:center}
+.rot{font-size:20px;font-weight:700;margin:14px 0 0}
+.monton{position:absolute;right:0;top:0;display:flex;gap:3px;align-items:flex-end;height:60px}
+.monton i{display:block;width:13px;background:var(--rojo);border-radius:3px 3px 0 0}
+/* árbol */
+.arbol{display:flex;gap:16px;align-items:center}
+.nodo{background:var(--verde);color:#fff;border-radius:14px;padding:14px 16px;font-size:19px;font-weight:700;text-align:center}
+.nodo small{display:block;font-weight:400;font-size:14px;opacity:.9;margin-top:3px}
+.nodo.claro{background:#e8efe3;color:var(--verde)}
+.mini{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:8px}
+.mini i{height:16px;border-radius:4px;background:var(--verde2)}
+/* semáforo */
+.sem{display:flex;align-items:center;gap:16px;margin:9px 0;font-size:22px}
+.sem i{width:38px;height:38px;border-radius:50%;flex:0 0 auto}
+/* hoja de cálculo simulada */
+table.hoja{border-collapse:collapse;width:100%;font-size:15px}
+.hoja th{background:var(--verde);color:#fff;padding:8px 9px;border:1px solid #fff;font-weight:700;text-align:left}
+.hoja td{padding:9px;border:1px solid #c9c9c9;vertical-align:top;height:54px}
+.hoja td.g{background:#f2f2f2}.hoja td.a{background:#fff4c2}
+.hoja td.a em{font-style:normal;color:#7a5b00;font-weight:700}
+.doc{flex:1;text-align:center}
+.doc .ico{width:108px;height:132px;margin:0 auto 10px;border-radius:10px;color:#fff;font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.lista{font-size:21px;line-height:1.5;margin:0;padding-left:0;list-style:none}
+.lista li{margin:7px 0;padding:10px 14px;background:var(--caja);border:2px solid var(--linea);border-radius:12px}
+.lista b{color:var(--verde)}
+.col{flex:1}
+.lamina[data-l=A] .tl{height:80px;margin:0}.lamina[data-l=A] .lema{margin-top:6px;font-size:20px;padding:9px}.lamina[data-l=A] .caja{padding:9px 14px}.lamina[data-l=A] .sub{margin-bottom:6px}.lamina[data-l=A] .rot{margin-top:8px}.lamina[data-l=A] .caja p{font-size:16px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="p" viewBox="0 0 84 84"><rect x="3" y="3" width="78" height="78" rx="18" fill="currentColor"/><circle cx="42" cy="32" r="14" fill="#fde7cf"/><path d="M16 78c2-18 13-27 26-27s24 9 26 27z" fill="#fff" opacity=".92"/><circle cx="37" cy="31" r="1.8" fill="#333"/><circle cx="47" cy="31" r="1.8" fill="#333"/><path d="M37 37q5 4 10 0" stroke="#333" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<!-- ============ VIDEO 1 ============ -->
+<section class="lamina" data-l="A">
+  <h1>Dos formas de preparar una acreditación</h1>
+  <p class="sub">La evaluación llega cada varios años. La diferencia está en cuándo se reúne la evidencia.</p>
+  <div data-p="1">
+    <p class="rot" style="color:var(--rojo)">Integrar todo al final</p>
+    <div class="tl"><div class="eje"></div>
+      <div class="txt" style="left:4%">Año 1</div><div class="txt" style="left:27%">Año 2</div><div class="txt" style="left:50%">Año 3</div><div class="txt" style="left:73%">Año 4</div>
+      <div class="monton"><i style="height:22px"></i><i style="height:36px"></i><i style="height:48px"></i><i style="height:60px"></i><i style="height:52px"></i><i style="height:60px"></i></div>
+      <div class="txt" style="left:95%;color:var(--rojo);font-weight:700">Visita</div></div>
+  </div>
+  <div class="fila" data-p="2" style="margin-top:12px">
+    <div class="caja col"><p>Se pierde evidencia que nadie guardó.</p></div>
+    <div class="caja col"><p>El trabajo cae en unas cuantas personas.</p></div>
+    <div class="caja col"><p>La mejora continua no se puede demostrar.</p></div>
+  </div>
+  <div data-p="3">
+    <p class="rot" style="color:var(--verde)">Seguimiento continuo en Traza FI</p>
+    <div class="tl"><div class="eje"></div>
+      <div class="marca" style="left:6%;background:var(--verde2)">✓</div><div class="marca" style="left:17%;background:var(--verde2)">✓</div><div class="marca" style="left:28%;background:var(--verde2)">✓</div><div class="marca" style="left:39%;background:var(--verde2)">✓</div><div class="marca" style="left:50%;background:var(--verde2)">✓</div><div class="marca" style="left:61%;background:var(--verde2)">✓</div><div class="marca" style="left:72%;background:var(--verde2)">✓</div><div class="marca" style="left:83%;background:var(--verde2)">✓</div>
+      <div class="txt" style="left:44%">Cada semestre se reúne y se valida la evidencia de ese semestre</div>
+      <div class="txt" style="left:95%;color:var(--verde);font-weight:700">Visita</div></div>
+  </div>
+  <div class="lema" data-p="4">Al final del año, cada criterio tiene sus evidencias validadas y sus dos notas de corte.</div>
+  <div class="pie">TRAZA FI · FACULTAD DE INGENIERÍA</div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>Del marco del organismo a las comisiones</h1>
+  <p class="sub">El trabajo se reparte siguiendo la misma estructura con la que el organismo evalúa.</p>
+  <div class="arbol" data-p="1">
+    <div class="nodo">Marco del organismo<small>el documento con el que se evalúa la carrera</small></div><div class="flecha">→</div>
+    <div class="nodo claro">Categorías<small>los grandes temas</small></div><div class="flecha">→</div>
+    <div class="nodo claro">Criterios<small>lo que se debe demostrar</small></div>
+  </div>
+  <div class="fila" data-p="2" style="margin-top:22px">
+    <div class="caja col"><h2>Ingeniería Mecánica · CACEI</h2><p>8 categorías · 30 criterios</p><div class="mini" id="m30"></div></div>
+    <div class="caja col"><h2>Ingeniería en Computación · CONAIC</h2><p>10 categorías · 46 criterios</p><div class="mini" id="m46"></div></div>
+  </div>
+  <div class="lema" data-p="3">Un criterio = una comisión de profesores durante un año</div>
+  <div class="pie">TRAZA FI · FACULTAD DE INGENIERÍA</div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>Quién participa y qué hace</h1>
+  <p class="sub">Cada quien aporta desde lo que conoce. Nadie carga con todo el marco.</p>
+  <div class="fila" style="margin-top:26px">
+    <div class="per" data-p="1" style="color:#0891B2"><svg><use href="#p"/></svg><b>Colaboradores</b><span>Reúnen la evidencia del criterio y la suben.</span></div>
+    <div class="per" data-p="2" style="color:#7C3AED"><svg><use href="#p"/></svg><b>Responsable del criterio</b><span>Organiza a su comisión, revisa lo que suben los colaboradores y cierra cada corte con una nota.</span></div>
+    <div class="per" data-p="3" style="color:#DB2777"><svg><use href="#p"/></svg><b>Coordinación de docencia</b><span>Forma las comisiones, revisa a los responsables y ve el avance de toda la carrera.</span></div>
+    <div class="per" data-p="4" style="color:#2F5233"><svg><use href="#p"/></svg><b>Subdirección Académica</b><span>Revisa lo que sube la coordinación.</span></div>
+  </div>
+  <div class="lema" data-p="5">El trabajo sale mejor cuando suma la experiencia de varios.</div>
+  <div class="pie">TRAZA FI · FACULTAD DE INGENIERÍA</div>
+</section>
+
+<section class="lamina" data-l="D">
+  <h1>Siempre revisa otra persona</h1>
+  <p class="sub">Cada evidencia pasa por dos miradas: la de quien la sube y la de quien la valida.</p>
+  <div class="fila" style="margin-top:34px">
+    <div class="per" data-p="1" style="color:#0891B2"><svg><use href="#p"/></svg><b>Colaborador</b><span>sube</span></div>
+    <div class="flecha" data-p="1">→<small>valida</small></div>
+    <div class="per" data-p="1" style="color:#7C3AED"><svg><use href="#p"/></svg><b>Responsable</b><span>sube</span></div>
+    <div class="flecha" data-p="2">→<small>valida</small></div>
+    <div class="per" data-p="2" style="color:#DB2777"><svg><use href="#p"/></svg><b>Coordinación</b><span>sube</span></div>
+    <div class="flecha" data-p="3">→<small>valida</small></div>
+    <div class="per" data-p="3" style="color:#2F5233"><svg><use href="#p"/></svg><b>Subdirección Académica</b><span>&nbsp;</span></div>
+  </div>
+  <div class="lema" data-p="4">Nadie valida lo propio.</div>
+  <div class="pie">TRAZA FI · FACULTAD DE INGENIERÍA</div>
+</section>
+
+<section class="lamina" data-l="E">
+  <h1>El año de una comisión</h1>
+  <p class="sub">De febrero a enero, con dos periodos y dos cortes.</p>
+  <div class="tl" style="height:150px;margin-top:40px">
+    <div class="eje" style="top:64px" data-p="1"></div>
+    <div class="txt" style="left:3%;top:96px;font-size:16px" data-p="1">Febrero</div>
+    <div class="txt" style="left:97%;top:96px;font-size:16px" data-p="1">Enero</div>
+    <div class="tramo" style="left:3%;width:46%;top:53px;height:28px;background:var(--verde2);font-size:16px" data-p="2">Periodo A · febrero a julio</div>
+    <div class="tramo" style="left:51%;width:46%;top:53px;height:28px;background:var(--verde);font-size:16px" data-p="2">Periodo B · agosto a enero</div>
+    <div class="marca" style="left:66%;top:0;background:var(--oro)" data-p="3">1</div>
+    <div class="txt" style="left:66%;top:-26px;font-size:16px;color:var(--oro);font-weight:700" data-p="3">Corte del periodo A · 30 de septiembre</div>
+  </div>
+  <div class="fila" data-p="3" style="margin-top:2px">
+    <div class="caja col"><p><b>Segundo corte:</b> el del periodo B, el 31 de marzo del año siguiente.</p></div>
+    <div class="caja col"><p><b>¿Por qué dos meses después?</b> Uno para que cierren las calificaciones y otro para procesar los datos.</p></div>
+  </div>
+  <div class="fila" data-p="4" style="margin-top:16px">
+    <div class="caja col" style="border-color:var(--oro)"><h2>Antes de iniciar</h2><p>Oficio de comisión, aprobado por los Consejos.</p></div>
+    <div class="caja col" style="border-color:var(--oro)"><h2>Al terminar el año</h2><p>Constancia de cumplimiento, con los dos cortes validados.</p></div>
+  </div>
+  <div class="pie">TRAZA FI · FACULTAD DE INGENIERÍA</div>
+</section>
+
+<section class="lamina" data-l="F">
+  <h1>Los colores del tablero</h1>
+  <p class="sub">Un renglón por criterio. El color dice cómo va el corte.</p>
+  <div style="margin-top:22px">
+    <div class="sem" data-p="1"><i style="background:#3f8f4a"></i><span><b>Verde.</b> El corte está validado.</span></div>
+    <div class="sem" data-p="1"><i style="background:var(--azul)"></i><span><b>Azul.</b> El corte está cerrado y espera validación.</span></div>
+    <div class="sem" data-p="2"><i style="background:var(--ambar)"></i><span><b>Ámbar.</b> Está en plazo y tiene responsable.</span></div>
+    <div class="sem" data-p="2"><i style="background:var(--rojo)"></i><span><b>Rojo.</b> Venció el plazo o tiene observaciones.</span></div>
+    <div class="sem" data-p="2"><i style="background:#9aa39c"></i><span><b>Gris.</b> Todavía no tiene responsable.</span></div>
+  </div>
+  <div class="pie">TRAZA FI · FACULTAD DE INGENIERÍA</div>
+</section>
+
+<!-- ============ VIDEO 2 ============ -->
+<section class="lamina" data-l="R1">
+  <h1>Lo que te pedimos revisar</h1>
+  <p class="sub">El catálogo de tu carrera salió del marco oficial del organismo, sin conocer cómo trabaja tu coordinación.</p>
+  <div class="fila" style="margin-top:30px">
+    <div class="doc" data-p="2"><div class="ico" style="background:#b3392f">PDF</div><b class="grande">Catálogo</b><p class="sub">Para conocerlo. No se devuelve.</p></div>
+    <div class="doc" data-p="3"><div class="ico" style="background:#2b579a">W</div><b class="grande">Cuestionario</b><p class="sub">Se contesta y se devuelve.</p></div>
+    <div class="doc" data-p="3"><div class="ico" style="background:#1e7145">X</div><b class="grande">Libro de fichas</b><p class="sub">Se llena y se devuelve.</p></div>
+  </div>
+  <div class="lema" data-p="1">Antes de formar las comisiones, necesitamos que lo revises.</div>
+  <div class="pie">TRAZA FI · FACULTAD DE INGENIERÍA</div>
+</section>
+
+<section class="lamina" data-l="R5">
+  <h1>Qué está definido y qué puede cambiar</h1>
+  <p class="sub">&nbsp;</p>
+  <div class="fila">
+    <div class="caja col" data-p="1" style="border-color:var(--verde)"><h2>Ya está definido</h2>
+      <ul class="lista"><li>Una comisión por criterio</li><li>El año va de febrero a enero</li><li>Dos cortes: 30 de septiembre y 31 de marzo</li><li>Siempre valida otra persona</li></ul></div>
+    <div class="caja col" data-p="2" style="border-color:var(--oro)"><h2 style="color:var(--oro)">Tú nos dices si es así</h2>
+      <ul class="lista"><li>Qué área entrega cada dato y cuándo</li><li>Qué hace cada participante</li><li>Qué se entrega en cada corte</li><li>Si conviene juntar criterios en una comisión</li></ul></div>
+  </div>
+  <div class="pie">TRAZA FI · FACULTAD DE INGENIERÍA</div>
+</section>
+
+<section class="lamina" data-l="R2">
+  <h1>Cómo se llena el libro de Excel</h1>
+  <p class="sub">Hoja «Entradas»: una fila por cada dato que una comisión necesita.</p>
+  <table class="hoja">
+    <tr><th>Ficha</th><th>N</th><th>Dato que se necesita</th><th>Quién lo entrega (supuesto)</th><th>Cuándo (supuesto)</th><th>¿Es correcto?</th><th>Quién lo entrega en realidad</th><th>Cuándo está disponible</th></tr>
+    <tr data-p="1"><td class="g">1.5</td><td class="g">1</td><td class="g">Dato de ejemplo que la comisión necesita</td><td class="g">Área que supusimos</td><td class="g">Cada corte</td><td class="a"><span data-p="2"><em>Sí</em></span></td><td class="a"></td><td class="a"></td></tr>
+    <tr data-p="1"><td class="g">1.5</td><td class="g">2</td><td class="g">Otro dato de ejemplo</td><td class="g">Área que supusimos</td><td class="g">Corte de marzo</td><td class="a"><span data-p="2"><em>No</em></span></td><td class="a"><span data-p="2">El área que de verdad lo tiene</span></td><td class="a"><span data-p="2">En junio</span></td></tr>
+    <tr data-p="1"><td class="g">1.5</td><td class="g">3</td><td class="g">Un dato más</td><td class="g">Área que supusimos</td><td class="g">Una vez al año</td><td class="a"><span data-p="3"><em>No sé</em></span></td><td class="a"><span data-p="3">Preguntar a…</span></td><td class="a"></td></tr>
+  </table>
+  <div class="fila" style="margin-top:18px">
+    <div class="caja col" data-p="1"><p><b>Gris:</b> lo que supusimos. No lo cambies.</p></div>
+    <div class="caja col" data-p="2" style="background:#fff4c2"><p><b>Amarillo:</b> lo tuyo. Confirma o corrige.</p></div>
+    <div class="caja col" data-p="3"><p>No cambies el orden de las filas ni las columnas «Ficha» y «N».</p></div>
+  </div>
+  <div class="pie">TRAZA FI · FACULTAD DE INGENIERÍA</div>
+</section>
+
+<section class="lamina" data-l="R3">
+  <h1>Las cuatro hojas del libro</h1>
+  <p class="sub">En este orden.</p>
+  <ul class="lista">
+    <li data-p="1"><b>1. Entradas.</b> Qué área entrega cada dato y cuándo. Es la más importante.</li>
+    <li data-p="2"><b>2. Areas.</b> El nombre correcto de cada área y con quién se trata.</li>
+    <li data-p="3"><b>3. Fichas.</b> Si las tareas y entregas son realistas, a quién propones como responsable y si juntarías la ficha con otra.</li>
+    <li data-p="4"><b>4. Evidencias.</b> Si ya tienen lo que la ficha sugiere reunir, y dónde está.</li>
+  </ul>
+  <div class="pie">TRAZA FI · FACULTAD DE INGENIERÍA</div>
+</section>
+
+<section class="lamina" data-l="R4">
+  <h1>El cuestionario en Word</h1>
+  <p class="sub">Siete secciones. Se contesta en la columna «Respuesta».</p>
+  <ul class="lista" style="font-size:19.5px">
+    <li data-p="1"><b>A.</b> Situación de tu carrera ante el organismo &nbsp;·&nbsp; <b>B.</b> Lo que pide su portal</li>
+    <li data-p="2"><b>C.</b> Plan de estudios y mejora continua</li>
+    <li data-p="2"><b>D.</b> Organización de las comisiones &nbsp;·&nbsp; <b>E.</b> Evidencias que ya tienes</li>
+    <li data-p="3"><b>F.</b> Documentos que te pedimos adjuntar &nbsp;·&nbsp; <b>G.</b> Comentarios</li>
+  </ul>
+  <div class="lema" data-p="3" style="font-size:21px">Sin datos personales de estudiantes.</div>
+  <div class="pie">TRAZA FI · FACULTAD DE INGENIERÍA</div>
+</section>
+
+<section class="lamina" data-l="R6">
+  <h1>Qué pasa con tus respuestas</h1>
+  <p class="sub">&nbsp;</p>
+  <div class="arbol" style="margin-top:40px">
+    <div class="nodo claro" data-p="1" style="flex:1">Devuelves el Word y el Excel<small>sin cambiarles el nombre</small></div><div class="flecha" data-p="2">→</div>
+    <div class="nodo claro" data-p="2" style="flex:1">Ajustamos las fichas<small>de tu carrera</small></div><div class="flecha" data-p="3">→</div>
+    <div class="nodo" data-p="3" style="flex:1">Formas tus comisiones<small>con el catálogo ya corregido</small></div>
+  </div>
+  <div class="lema" data-p="3">Las comisiones empiezan a trabajar en febrero.</div>
+  <div class="pie">TRAZA FI · FACULTAD DE INGENIERÍA</div>
+</section>
+
+<script>
+(function () {
+  function llenar(id, n) { var e = document.getElementById(id); for (var i = 0; i < n; i++) e.appendChild(document.createElement('i')); }
+  llenar('m30', 30); llenar('m46', 46);
+  var orden = [].map.call(document.querySelectorAll('.lamina'), function (s) { return s.dataset.l; });
+  function maximo(l) { var m = 1; document.querySelectorAll('.lamina[data-l="' + l + '"] [data-p]').forEach(function (e) { m = Math.max(m, +e.dataset.p); }); return m; }
+  function pintar() {
+    var h = (location.hash || '#A-1').slice(1).split('-'), l = h[0], p = parseInt(h[1] || '1', 10);
+    document.querySelectorAll('.lamina').forEach(function (s) { s.classList.toggle('ver', s.dataset.l === l); });
+    document.querySelectorAll('.lamina[data-l="' + l + '"] [data-p]').forEach(function (e) {
+      var n = +e.dataset.p; e.classList.toggle('on', n <= p); e.classList.remove('nuevo');
+      if (n === p) { void e.offsetWidth; e.classList.add('nuevo'); }
+    });
+  }
+  window.addEventListener('hashchange', pintar); pintar();
+  document.addEventListener('keydown', function (ev) {
+    var h = (location.hash || '#A-1').slice(1).split('-'), l = h[0], p = parseInt(h[1] || '1', 10), i = orden.indexOf(l);
+    if (ev.key === 'ArrowRight') { if (p < maximo(l)) p++; else if (i < orden.length - 1) { l = orden[i + 1]; p = 1; } }
+    else if (ev.key === 'ArrowLeft') { if (p > 1) p--; else if (i > 0) { l = orden[i - 1]; p = maximo(l); } }
+    else return;
+    location.hash = l + '-' + p;
+  });
+})();
+</script>
+</body>
+</html>
