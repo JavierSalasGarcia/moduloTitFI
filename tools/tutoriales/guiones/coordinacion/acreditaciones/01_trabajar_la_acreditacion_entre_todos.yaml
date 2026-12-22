@@ -124,11 +124,13 @@ pasos:
       - ir: ""
       - actor: [Marcela Ejemplo, Coordinación de docencia]
       - menu: [Acreditaciones, Catálogo de comisiones]
-  # Pantalla: la ficha del criterio 1.5; se resaltan los títulos de sus apartados, sin leer su contenido.
+  # Pantalla: lámina «De la ficha a la comisión» (código QR → ficha → comisión) y luego la ficha del criterio 1.5; se resaltan los títulos de sus apartados, sin leer su contenido.
   - decir: >-
       Cada ficha tiene un código, que también viene como código QR en el catálogo en PDF. La ficha dice qué pide el
       organismo, qué información se necesita, qué hace cada participante y qué se entrega en cada corte.
     hacer:
+      - lamina: [acreditacion, H-1]
+      - lamina: [acreditacion, H-2]
       - ir: "acreditaciones/c/{codigo}"
       - desplazar: "h3:has-text('Qué pide el organismo')"
       - resaltar: "h3:has-text('Qué pide el organismo')"
@@ -190,12 +192,15 @@ pasos:
       - resaltar: "summary:has-text('Qué te toca en este criterio')"
       - desplazar: "h3:has-text('Encargados')"
       - resaltar: "h3:has-text('Encargados')"
-  # Pantalla: la tabla «Evidencias» del periodo, con quién subió cada archivo y su estado.
+  # Pantalla: lámina «Dónde están los archivos» (documentos dispersos que vuelan a un solo lugar) y luego la tabla «Evidencias» del periodo, con quién subió cada archivo y su estado.
   - decir: >-
       Aquí están los archivos. La evidencia no se queda en la computadora ni en la nube de cada quien: se guarda en
       esta página, ordenada por criterio y por periodo, con quién la subió, cuándo y en qué estado está.
     hacer:
       - quitar_resaltes: ""
+      - lamina: [acreditacion, G-1]
+      - lamina: [acreditacion, G-2]
+      - ir: "acreditaciones/programa/{programa}/{perfil}/{criterio_ruta}?periodo={periodo}"
       - desplazar: "h3:has-text('Evidencias')"
       - resaltar: "table.acr-tabla"
   # Pantalla: Elisa llena «Subir evidencia»: escribe qué es, elige el archivo y presiona «Subir».
