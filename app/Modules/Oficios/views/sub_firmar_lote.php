@@ -90,8 +90,8 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
 <script src="<?= e(url('assets/js/oficios-firma.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/oficios-firma.js'))) ?>"></script>
 <script>
 (function () {
-  var csrf = <?= json_encode(Auth::csrfToken()) ?>;
-  var base = <?= json_encode(url('oficios/subdireccion/')) ?>;
+  var csrf = <?= json_js(Auth::csrfToken()) ?>;
+  var base = <?= json_js(url('oficios/subdireccion/')) ?>;
   var filas = Array.prototype.slice.call(document.querySelectorAll('tbody tr[data-id]'));
   var estado = document.getElementById('firma-estado'), btn = document.getElementById('btn-firmar'), stop = document.getElementById('btn-detener');
   var barra = document.getElementById('lt-barra'), cuenta = document.getElementById('lt-cuenta'), detener = false;

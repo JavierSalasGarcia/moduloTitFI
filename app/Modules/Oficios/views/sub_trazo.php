@@ -27,7 +27,7 @@ use App\Core\Auth;
     document.getElementById('borrar').addEventListener('click', function () { pad.limpiar(); msg.textContent = ''; });
     enviar.addEventListener('click', function () {
       enviar.disabled = true; msg.textContent = 'Enviando…'; msg.style.color = '';
-      var c = new URLSearchParams(); c.set('_csrf', <?= json_encode(Auth::csrfToken()) ?>); c.set('trazo_png', pad.png());
+      var c = new URLSearchParams(); c.set('_csrf', <?= json_js(Auth::csrfToken()) ?>); c.set('trazo_png', pad.png());
       fetch(location.pathname, { method: 'POST', credentials: 'same-origin', body: c, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
         .then(function (r) { return r.json().then(function (d) { if (!r.ok || !d.ok) throw new Error(d.error || 'No se pudo enviar.'); }); })
         .then(function () { document.getElementById('pad').style.display = 'none'; document.getElementById('borrar').style.display = 'none'; enviar.style.display = 'none'; msg.style.color = '#166534'; msg.textContent = 'Listo. Regresa a la computadora para confirmar la firma.'; })

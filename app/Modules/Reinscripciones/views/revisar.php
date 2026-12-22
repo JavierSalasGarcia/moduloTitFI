@@ -81,7 +81,7 @@ $bt = $s['tipo'] === 'baja_temporal';
 (function () {
   var form = document.getElementById('form-rev'), pad = OficioTrazo.montar(document.getElementById('pad-firma'), {});
   var est = document.getElementById('dec-estado'), btn = document.getElementById('btn-decidir');
-  var url = <?= json_encode(url('reinscripciones/revision/' . $id . '/resolver')) ?>, bt = <?= $bt ? 'true' : 'false' ?>;
+  var url = <?= json_js(url('reinscripciones/revision/' . $id . '/resolver')) ?>, bt = <?= $bt ? 'true' : 'false' ?>;
   function msg(t, error) { est.textContent = t; est.style.color = error ? '#b91c1c' : ''; }
   document.getElementById('pad-borrar').addEventListener('click', function () { pad.limpiar(); });
   document.querySelectorAll('[data-todos]').forEach(function (b) {

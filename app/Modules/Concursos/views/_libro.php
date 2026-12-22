@@ -159,7 +159,7 @@ $total = count($obras);
 <?php if ($puedeMarcar): ?>
   var titulos = {};
   hojas.forEach(function (h, k) { titulos[h.dataset.n] = { i: k, t: h.querySelector('h3').textContent }; });
-  var url = <?= json_encode(url($baseUrl . '/favorito')) ?>, csrf = <?= json_encode((string) $csrf) ?>, puedeVotar = <?= $puedeVotar ? 'true' : 'false' ?>, base = <?= json_encode(url($baseUrl . '/votar')) ?>;
+  var url = <?= json_js(url($baseUrl . '/favorito')) ?>, csrf = <?= json_js((string) $csrf) ?>, puedeVotar = <?= $puedeVotar ? 'true' : 'false' ?>, base = <?= json_js(url($baseUrl . '/votar')) ?>;
   function pintarFavs(lista) {
     var cont = document.getElementById('lb-lista-favs'); cont.innerHTML = '';
     lista.forEach(function (n) {

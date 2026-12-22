@@ -97,7 +97,7 @@
 <script>
 // Muestra solo el campo de alcance que corresponde a la función elegida (sin JavaScript se ven los tres).
 (function () {
-  const tipos = <?= json_encode($conRecurso) ?>, funcion = document.querySelector('select[name="funcion"]'), caja = document.querySelector('[data-recursos]');
+  const tipos = <?= json_js($conRecurso) ?>, funcion = document.querySelector('select[name="funcion"]'), caja = document.querySelector('[data-recursos]');
   if (!funcion || !caja) return;
   const ver = () => {
     const t = tipos[funcion.value] || '';

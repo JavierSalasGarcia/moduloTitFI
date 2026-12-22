@@ -210,7 +210,7 @@ $formExamen = static function (array $d, bool $homonimo, array $modalidades) use
 (function () {
   var b = document.getElementById('gen-lote'), est = document.getElementById('gen-estado');
   if (!b) { return; }
-  var ids = <?= json_encode($pendientes) ?>, csrf = <?= json_encode(Auth::csrfToken()) ?>, base = <?= json_encode(url('titulacion/constancias/captura/protocolo/')) ?>;
+  var ids = <?= json_js($pendientes) ?>, csrf = <?= json_js(Auth::csrfToken()) ?>, base = <?= json_js(url('titulacion/constancias/captura/protocolo/')) ?>;
   b.addEventListener('click', function () {
     if (!ids.length || !confirm('¿Generar las constancias de ' + ids.length + ' protocolos? Cada uno genera una constancia por revisor y todas pasan a la cola de firmas. Puede tardar varios minutos: no cierres la página.')) { return; }
     b.disabled = true;

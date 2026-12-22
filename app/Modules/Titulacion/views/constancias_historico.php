@@ -142,7 +142,7 @@ $enlaceOrden = static function (string $col, string $rotulo) use ($f, $qs): stri
     cont.addEventListener('scroll', function () { if (!sync) { sync = true; arriba.scrollLeft = cont.scrollLeft; } sync = false; });
     window.addEventListener('resize', medir); medir();
   }
-  var csrf = <?= json_encode(Auth::csrfToken()) ?>, base = <?= json_encode(url('titulacion/constancias/historial/')) ?>;
+  var csrf = <?= json_js(Auth::csrfToken()) ?>, base = <?= json_js(url('titulacion/constancias/historial/')) ?>;
   function enviar(url, datos) {
     var fd = new FormData(); fd.append('_csrf', csrf);
     Object.keys(datos).forEach(function (k) { fd.append(k, datos[k]); });

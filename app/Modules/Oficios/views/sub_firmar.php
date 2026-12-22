@@ -84,9 +84,9 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
 <script src="<?= e(url('assets/js/oficios-firma.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/oficios-firma.js'))) ?>"></script>
 <script>
 (function () {
-  var csrf = <?= json_encode(Auth::csrfToken()) ?>;
-  var urlPreparar = <?= json_encode(url('oficios/subdireccion/' . $id . '/firma/preparar')) ?>;
-  var urlGuardar = <?= json_encode(url('oficios/subdireccion/' . $id . '/firma/guardar')) ?>;
+  var csrf = <?= json_js(Auth::csrfToken()) ?>;
+  var urlPreparar = <?= json_js(url('oficios/subdireccion/' . $id . '/firma/preparar')) ?>;
+  var urlGuardar = <?= json_js(url('oficios/subdireccion/' . $id . '/firma/guardar')) ?>;
   var estado = document.getElementById('firma-estado'), btn = document.getElementById('btn-firmar');
   function msg(t, error) { estado.textContent = t; estado.style.color = error ? '#b91c1c' : ''; }
   function post(url, datos) {
@@ -128,7 +128,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
 <script src="<?= e(url('assets/js/oficios-trazo.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/oficios-trazo.js'))) ?>"></script>
 <script>
 (function () {
-  var csrf = <?= json_encode(Auth::csrfToken()) ?>, base = <?= json_encode(url('oficios/subdireccion/' . $id)) ?>;
+  var csrf = <?= json_js(Auth::csrfToken()) ?>, base = <?= json_js(url('oficios/subdireccion/' . $id)) ?>;
   var bEf = document.getElementById('bloque-firma'), bAu = document.getElementById('bloque-autografa');
   var pad = null, trazoId = 0, sondeo = null;
   document.querySelectorAll('input[name=tipo-firma]').forEach(function (r) {

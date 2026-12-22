@@ -47,12 +47,12 @@ $js = static fn(string $a): string => url('assets/js/' . $a . '?v=' . (string) f
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   FirmaArea.iniciar({
-    pdf: <?= json_encode(url($base . '/pdf')) ?>,
-    worker: <?= json_encode(url('assets/vendor/pdfjs/pdf.worker.min.js')) ?>,
-    sugerida: <?= json_encode($sugerida) ?>,
-    ocupadas: <?= json_encode($ocupadas, JSON_UNESCAPED_UNICODE) ?>,
-    base: <?= json_encode(url($base)) ?>,
-    csrf: <?= json_encode(Auth::csrfToken()) ?>
+    pdf: <?= json_js(url($base . '/pdf')) ?>,
+    worker: <?= json_js(url('assets/vendor/pdfjs/pdf.worker.min.js')) ?>,
+    sugerida: <?= json_js($sugerida) ?>,
+    ocupadas: <?= json_js($ocupadas) ?>,
+    base: <?= json_js(url($base)) ?>,
+    csrf: <?= json_js(Auth::csrfToken()) ?>
   });
 });
 </script>

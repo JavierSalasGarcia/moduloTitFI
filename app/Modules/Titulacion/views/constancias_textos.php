@@ -125,7 +125,7 @@ $csrf = e(Auth::csrfToken());
   var cont = document.getElementById('pl-marcs');
   var tpl = document.getElementById('pl-tpl');
   if (!form || !cont || !tpl) return;
-  var autos = <?= json_encode(array_keys(Plantillas::AUTOMATICOS)) ?>;
+  var autos = <?= json_js(array_keys(Plantillas::AUTOMATICOS)) ?>;
   var valido = /^[a-z0-9_]{2,40}$/;
   function tipos(raiz) {
     raiz.querySelectorAll('.pl-tipo').forEach(function (s) {

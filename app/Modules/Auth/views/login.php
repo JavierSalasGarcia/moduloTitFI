@@ -106,18 +106,18 @@
 
 <script>
 (() => {
-  const csrf = <?= json_encode($csrf) ?>;
+  const csrf = <?= json_js($csrf) ?>;
   const endpoints = {
-    correo: <?= json_encode(url('login/consultar-permiso-contrasena')) ?>,
-    clave: <?= json_encode(url('login/verificar-primer-paso')) ?>,
-    challenge: <?= json_encode(url('login/biometria-challenge')) ?>,
-    passkey: <?= json_encode(url('login/biometria')) ?>,
-    solicitarOtp: <?= json_encode(url('login/solicitar-otp')) ?>,
-    verificarOtp: <?= json_encode(url('login/verificar-otp')) ?>,
-    totp: <?= json_encode(url('login/totp')) ?>,
-    resetSolicitar: <?= json_encode(url('login/solicitar-restablecimiento')) ?>,
-    resetVerificar: <?= json_encode(url('login/verificar-restablecimiento')) ?>,
-    resetGuardar: <?= json_encode(url('login/restablecer-contrasena')) ?>
+    correo: <?= json_js(url('login/consultar-permiso-contrasena')) ?>,
+    clave: <?= json_js(url('login/verificar-primer-paso')) ?>,
+    challenge: <?= json_js(url('login/biometria-challenge')) ?>,
+    passkey: <?= json_js(url('login/biometria')) ?>,
+    solicitarOtp: <?= json_js(url('login/solicitar-otp')) ?>,
+    verificarOtp: <?= json_js(url('login/verificar-otp')) ?>,
+    totp: <?= json_js(url('login/totp')) ?>,
+    resetSolicitar: <?= json_js(url('login/solicitar-restablecimiento')) ?>,
+    resetVerificar: <?= json_js(url('login/verificar-restablecimiento')) ?>,
+    resetGuardar: <?= json_js(url('login/restablecer-contrasena')) ?>
   };
   let emailCanonico = '';
   let tipoCodigo = '';
@@ -158,7 +158,7 @@
     mensaje();
   }
   function entrar(resultado) {
-    window.location.assign(resultado.redirect || <?= json_encode(url('')) ?>);
+    window.location.assign(resultado.redirect || <?= json_js(url('')) ?>);
   }
 
   $('form-correo').addEventListener('submit', async event => {

@@ -78,7 +78,7 @@
 .icono-ios{display:inline-flex;vertical-align:middle;border:1px solid #cbd5e1;border-radius:6px;padding:2px 4px;color:#1d4ed8}
 </style>
 <script>
-window.trazaPush = {clave: <?= json_encode($clavePush) ?>, csrf: <?= json_encode(Auth::csrfToken()) ?>,
-  suscribir: <?= json_encode(url('notificaciones/push/suscribir')) ?>, cancelar: <?= json_encode(url('notificaciones/push/cancelar')) ?>};
+window.trazaPush = {clave: <?= json_js($clavePush) ?>, csrf: <?= json_js(Auth::csrfToken()) ?>,
+  suscribir: <?= json_js(url('notificaciones/push/suscribir')) ?>, cancelar: <?= json_js(url('notificaciones/push/cancelar')) ?>};
 </script>
 <script src="<?= e(url('assets/js/push.js?v=' . filemtime(dirname(__DIR__, 4) . '/public/assets/js/push.js'))) ?>"></script>

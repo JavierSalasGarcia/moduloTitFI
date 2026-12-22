@@ -110,7 +110,7 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
       var b = document.getElementById('btn-buscar'), f = document.getElementById('busqueda-barra'), q = document.getElementById('busqueda-q'), p = document.getElementById('busqueda-sugerencias');
       if (!b || !f || !q || !p) return;
       var cache = null, activo = -1, temporizador = null, peticion = 0;
-      var urlSug = <?= json_encode(url('busqueda/sugerencias')) ?>;
+      var urlSug = <?= json_js(url('busqueda/sugerencias')) ?>;
       function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
       // «Comandos»: todo lo que la persona puede abrir según su menú (ya filtrado por rol y condiciones).
       function opciones() {

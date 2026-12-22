@@ -209,7 +209,7 @@
 <?php if ($meToca): ?><script src="<?= e(url('assets/js/oficios-trazo.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/oficios-trazo.js'))) ?>"></script>
 <script>
 (function () {
-  var csrf = <?= json_encode(Auth::csrfToken()) ?>, base = <?= json_encode(url('firmas/' . (int) $s['id'])) ?>;
+  var csrf = <?= json_js(Auth::csrfToken()) ?>, base = <?= json_js(url('firmas/' . (int) $s['id'])) ?>;
   var bAu = document.getElementById('bloque-autografa-doc'), bEl = document.getElementById('bloque-electronica-doc'), pad = null, trazoId = 0, sondeo = null;
   function mostrar() {
     var sel = document.querySelector('input[name=tipo-firma-doc]:checked'), aut = !sel || sel.value === 'autografa';

@@ -175,7 +175,7 @@ $csrf = \App\Core\Auth::csrfToken();
   const form = document.getElementById('enl-form');
   const accionNueva = form.action;
   document.querySelectorAll('[data-editar]').forEach(b => b.addEventListener('click', () => {
-    form.action = <?= json_encode(url('enlaces')) ?> + '/' + b.dataset.id + '/editar';
+    form.action = <?= json_js(url('enlaces')) ?> + '/' + b.dataset.id + '/editar';
     document.getElementById('enl-f-titulo').value = b.dataset.titulo;
     document.getElementById('enl-f-url').value = b.dataset.url;
     document.getElementById('enl-f-desc').value = b.dataset.descripcion;

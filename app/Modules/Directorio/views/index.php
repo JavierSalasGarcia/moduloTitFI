@@ -91,7 +91,7 @@ use App\Core\Auth;
 <?php if ($esAdmin): ?>
 <script>
 (function () {
-  var csrf = <?= json_encode(Auth::csrfToken()) ?>, url = <?= json_encode(url('directorio/modulos')) ?>;
+  var csrf = <?= json_js(Auth::csrfToken()) ?>, url = <?= json_js(url('directorio/modulos')) ?>;
   document.querySelectorAll('.dir-mod').forEach(function (d) {
     var estado = d.querySelector('.dir-estado'), n = d.querySelector('.dir-n');
     d.addEventListener('change', function (e) {

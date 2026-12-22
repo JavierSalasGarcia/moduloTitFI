@@ -36,7 +36,7 @@
             <span style="font-size: 14px; display: block; margin-top: 4px; font-weight: bold;"><?= e(basename($carpeta['ruta_relativa'])) ?></span>
             <span style="font-size: 11px; display: block; word-break: break-all; color: var(--gris-600); margin-top: 2px; font-weight: normal;"><?= e($carpeta['ruta_relativa']) ?></span>
           </div>
-          <a href="<?= $urlCarpetaFinal ?>" target="_blank" class="btn btn-mini btn-primario" style="display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; font-weight: bold; height: 32px;">
+          <a href="<?= url_externa($urlCarpetaFinal) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-mini btn-primario" style="display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; font-weight: bold; height: 32px;">
             Abrir Carpeta ↗
           </a>
         </div>

@@ -11,6 +11,27 @@ function e(?string $texto): string
 }
 
 /**
+ * Valor de PHP listo para insertarse dentro de un <script> o de un atributo: JSON con <, >, &, ' y " en forma \uXXXX,
+ * de modo que ningún texto escrito por personas pueda cerrar la etiqueta ni abrir un comentario HTML.
+ * Usar SIEMPRE en lugar de json_encode() al imprimir datos en JavaScript en línea.
+ */
+function json_js(mixed $valor): string
+{
+    return (string) json_encode($valor, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+}
+
+/**
+ * Dirección externa lista para un atributo href: solo http:// o https://, escapada. Cualquier otra cosa (javascript:,
+ * data:, texto con comillas) se sustituye por «#». Usar al enlazar direcciones que capturan las personas.
+ */
+function url_externa(?string $url): string
+{
+    $url = trim((string) $url);
+    return preg_match('~^https?://[^\s<>"\']+$~i', $url) ? e($url) : '#';
+}
+
+
+/**
  * Texto libre de un aviso o evento listo para HTML: escapa todo, conserva saltos de línea y convierte en enlaces
  * clicables las direcciones que empiezan con http:// o https:// (se abren en otra pestaña). Úsese en lugar de
  * nl2br(e(...)) para descripciones y contenidos que escriben las personas.

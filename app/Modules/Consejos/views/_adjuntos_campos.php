@@ -17,7 +17,7 @@ $idAdj = 'adj' . substr(md5((string) microtime(true) . random_int(0, 9999)), 0, 
 </style>
 <script>
 (() => {
-  const raiz = document.getElementById(<?= json_encode($idAdj) ?>), filas = raiz.querySelector('.cns-adj-filas'), OFICIO = <?= $admiteOficio ? 'true' : 'false' ?>;
+  const raiz = document.getElementById(<?= json_js($idAdj) ?>), filas = raiz.querySelector('.cns-adj-filas'), OFICIO = <?= $admiteOficio ? 'true' : 'false' ?>;
   const nueva = () => {
     const f = document.createElement('div'); f.className = 'cns-adj-fila';
     f.innerHTML = '<input type="file" name="adjuntos[]" accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx" aria-label="Archivo">'

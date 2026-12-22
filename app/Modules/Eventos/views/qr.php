@@ -17,5 +17,5 @@
 </div>
 <script src="<?= url('assets/vendor/qrcode/qrcode.js') ?>"></script>
 <script>
-(function () { var q = qrcode(0, 'M'); q.addData(<?= json_encode($enlace) ?>); q.make(); document.getElementById('qr').innerHTML = q.createSvgTag(8, 0); })();
+(function () { var q = qrcode(0, 'M'); q.addData(<?= json_js($enlace) ?>); q.make(); document.getElementById('qr').innerHTML = q.createSvgTag(8, 0); })();
 </script>

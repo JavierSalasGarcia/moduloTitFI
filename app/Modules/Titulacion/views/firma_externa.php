@@ -91,12 +91,12 @@ $electronica = FirmaElectronica::autorizada();
 <script src="<?= e(url('assets/js/titulacion-firma-area.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/titulacion-firma-area.js'))) ?>"></script>
 <script>
 FirmaArea.iniciar({
-  pdf: <?= json_encode($pdfUrl) ?>,
-  worker: <?= json_encode(url('assets/vendor/pdfjs/pdf.worker.min.js')) ?>,
-  sugerida: <?= json_encode($sugerida) ?>,
-  ocupadas: <?= json_encode($ocupadas, JSON_UNESCAPED_UNICODE) ?>,
-  base: <?= json_encode(url($base)) ?>,
-  csrf: <?= json_encode(Auth::csrfToken()) ?>
+  pdf: <?= json_js($pdfUrl) ?>,
+  worker: <?= json_js(url('assets/vendor/pdfjs/pdf.worker.min.js')) ?>,
+  sugerida: <?= json_js($sugerida) ?>,
+  ocupadas: <?= json_js($ocupadas) ?>,
+  base: <?= json_js(url($base)) ?>,
+  csrf: <?= json_js(Auth::csrfToken()) ?>
 });
 </script>
 <?php endif; ?>

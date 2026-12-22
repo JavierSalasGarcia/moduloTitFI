@@ -111,9 +111,9 @@ $colores = ['DOC' => '#cfe3d4', 'GAC' => '#d6e4f5', 'TUT' => '#f6e3c3', 'GA' => 
 
 <script>
 (function () {
-  var colores = <?= json_encode($colores) ?>;
-  var nombres = <?= json_encode(array_map(static fn(string $n): string => preg_replace('/^[IVX]+\. /', '', $n), Horario::CATEGORIAS), JSON_UNESCAPED_UNICODE) ?>;
-  var celdas = <?= json_encode((object) $plan['celdas']) ?>;
+  var colores = <?= json_js($colores) ?>;
+  var nombres = <?= json_js(array_map(static fn(string $n): string => preg_replace('/^[IVX]+\. /', '', $n), Horario::CATEGORIAS)) ?>;
+  var celdas = <?= json_js((object) $plan['celdas']) ?>;
   var actual = 'DOC', pintando = false, valorTrazo = null, ultimo = null;
   var rejilla = document.getElementById('ph-rejilla');
   var botones = document.querySelectorAll('.ph-paleta button');

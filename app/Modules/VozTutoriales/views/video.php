@@ -57,7 +57,7 @@ $etiquetas = ['grabado' => 'Grabado', 'falta' => 'Falta', 'cambio' => 'El texto 
 <script>
 (function () {
   var csrf = document.getElementById('vt-csrf').value;
-  var base = <?= json_encode(url('herramientas/voz-tutoriales')) ?>;
+  var base = <?= json_js(url('herramientas/voz-tutoriales')) ?>;
   var flujo = null, grabadora = null, actual = null, contexto = null;
   var tipo = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].filter(function (t) {
     return window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t);

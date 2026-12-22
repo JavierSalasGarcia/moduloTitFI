@@ -182,8 +182,8 @@
                 </td>
                 <td data-label="Acciones" class="celda-acciones" style="padding: 12px 10px; text-align: right; white-space: nowrap;">
                   <div style="display: inline-flex; gap: 10px; align-items: center;">
-                    <input type="checkbox" class="select-carpeta-eliminar" value="<?= $c['id'] ?>" style="width: 16px; height: 16px; cursor: pointer;" title="Seleccionar para desindexar">
-                    <a href="<?= $urlFinal ?>" target="_blank" class="btn btn-mini btn-primario" style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0;" title="Abrir carpeta en Teams/SharePoint">
+                    <input type="checkbox" class="select-carpeta-eliminar" value="<?= (int) $c['id'] ?>" style="width: 16px; height: 16px; cursor: pointer;" title="Seleccionar para desindexar">
+                    <a href="<?= url_externa($urlFinal) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-mini btn-primario" style="display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0;" title="Abrir carpeta en Teams/SharePoint">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                     </a>
                   </div>
@@ -246,7 +246,7 @@
 
 <script>
 // Lista de carpetas indexadas en el servidor
-const carpetasIndexadas = <?= json_encode($carpetas) ?>;
+const carpetasIndexadas = <?= json_js($carpetas) ?>;
 
 // Detección de soporte para File System Access API
 const soportePicker = typeof window.showDirectoryPicker === 'function';

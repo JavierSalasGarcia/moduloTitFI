@@ -48,7 +48,7 @@ document.getElementById('probar-nvidia').addEventListener('click', async functio
  const form=document.getElementById('ajustes-form'),result=document.getElementById('resultado-nvidia'),data=new FormData();
  data.set('_csrf',form.elements['_csrf'].value);data.set('api_key',form.elements['valor[ia_nvidia_api_key]'].value);data.set('modelo',form.elements['valor[ia_nvidia_modelo]'].value);
  this.disabled=true;result.textContent='Comprobando conexión…';
- try {const response=await fetch(<?= json_encode(url('ajustes/probar-nvidia')) ?>,{method:'POST',body:data});const body=await response.json();result.textContent=body.mensaje||'No fue posible comprobar la conexión.';}
+ try {const response=await fetch(<?= json_js(url('ajustes/probar-nvidia')) ?>,{method:'POST',body:data});const body=await response.json();result.textContent=body.mensaje||'No fue posible comprobar la conexión.';}
  catch {result.textContent='No se pudo conectar. Intenta de nuevo.';}finally{this.disabled=false;}
 });
 </script>

@@ -280,7 +280,7 @@ foreach ($sitios as $s) {
 </style>
 
 <script>
-const sitiosData = <?= json_encode($sitiosJson) ?>;
+const sitiosData = <?= json_js($sitiosJson) ?>;
 
 function copiarEnlace(url, btn) {
   navigator.clipboard.writeText(url).then(() => {

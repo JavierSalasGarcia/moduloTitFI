@@ -460,9 +460,9 @@ function cerrarModalCrear() {
   document.getElementById('modal-crear').style.display = 'none';
 }
 
-const OPCIONES_ROL = <?= json_encode(['profesor' => 'Profesor', 'alumno' => 'Alumno', 'titular' => 'Titular', 'operativo' => 'Operativo (personal)', 'bibliotecario' => 'Bibliotecario', 'coordinador' => 'Coordinador de Posgrado', 'admin' => 'Administrador'], JSON_UNESCAPED_UNICODE) ?>;
-const OPCIONES_DEPTO = <?= json_encode(array_map(fn($d) => [$d['id'], $d['nombre']], $departamentos), JSON_UNESCAPED_UNICODE) ?>;
-const OPCIONES_PROG = <?= json_encode(array_map(fn($p) => [$p['id'], $p['siglas'] . ' · ' . $p['nombre']], $programas), JSON_UNESCAPED_UNICODE) ?>;
+const OPCIONES_ROL = <?= json_js(['profesor' => 'Profesor', 'alumno' => 'Alumno', 'titular' => 'Titular', 'operativo' => 'Operativo (personal)', 'bibliotecario' => 'Bibliotecario', 'coordinador' => 'Coordinador de Posgrado', 'admin' => 'Administrador']) ?>;
+const OPCIONES_DEPTO = <?= json_js(array_map(fn($d) => [$d['id'], $d['nombre']], $departamentos)) ?>;
+const OPCIONES_PROG = <?= json_js(array_map(fn($p) => [$p['id'], $p['siglas'] . ' · ' . $p['nombre']], $programas)) ?>;
 let contadorExtra = 0;
 function agregarRolExtra(x) {
   x = x && x.rol ? x : {};

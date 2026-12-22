@@ -277,7 +277,7 @@ document.querySelectorAll('[data-copiar-token]').forEach(button => {
     const manual = controls.querySelector('.copia-cita-manual');
     try {
       const datos = new FormData();
-      datos.append('_csrf', <?= json_encode(\App\Core\Auth::csrfToken()) ?>);
+      datos.append('_csrf', <?= json_js(\App\Core\Auth::csrfToken()) ?>);
       const respuesta = await fetch(button.dataset.copiarToken, {method:'POST', body:datos, credentials:'same-origin'});
       const json = await respuesta.json();
       if (!json.ok) throw new Error(json.error || 'No se pudo generar el token.');
