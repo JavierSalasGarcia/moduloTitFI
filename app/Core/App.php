@@ -31,6 +31,9 @@ final class App
         if (\App\Modules\Notificaciones\ApiResumen::dispatch()) return;
         if (\App\Modules\Asuntos\ApiCasos::dispatch()) return;
 
+        // Servidor MCP (docs/MCP.md): llave por persona; toda lectura y acción pasa por el Router con sus mismos permisos.
+        if (\App\Modules\Mcp\Servidor::dispatch()) return;
+
         $modulos = ModuleManager::descubrir();
         \App\Modules\Notificaciones\ColaPush::alPasar();   // notificaciones push escalonadas o por reintentar
         $router  = new Router();

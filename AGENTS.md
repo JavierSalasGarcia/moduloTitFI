@@ -32,6 +32,8 @@ Los secretos y datos personales nuevos se cifran en reposo con `App\Core\Cifrado
 
 El acceso se decide por rol del módulo y, para casos especiales, por concesiones por persona con vigencia (`App\Core\Acceso`); leer `docs/CONCESIONES_DE_ACCESO.md`.
 
+**Servidor MCP (`/mcp`, `app/Modules/Mcp/`):** permite a una persona autorizada operar el sitio en lenguaje natural con su propia llave; toda lectura y acción pasa por el `Router` con sus mismos permisos, las acciones exigen confirmación en dos pasos y las pantallas de acceso y seguridad quedan fuera. Leer `docs/MCP.md` antes de tocarlo; no agregar herramientas que consulten la base o salten el `Router`. Al imprimir datos dentro de `<script>` usar `json_js()` (nunca `json_encode()` sin banderas) y, al enlazar direcciones capturadas por personas, `url_externa()`. Después de un cambio amplio, correr `python tools/prueba_e2e.py`.
+
 El asistente de la página de inicio usa Jev como árbitro y Gemini para orientar; leer `docs/ASISTENTE_JEV_GEMINI.md`. Los prompts viven solo en `app/Modules/Portal/Prompts.php` y las claves solo se leen con `App\Core\SecretosIa`. Ningún modelo recibe registros, esquema ni permisos, ni arma consultas SQL. Un módulo nuevo se integra con la clave `consulta` de su manifiesto.
 
 Todo cuadro donde se capturen personas (por nombre o correo) usa el componente `SelectorPersonas`, al estilo de Teams: chips con «×» y coincidencias mientras se teclea; leer `docs/SELECTOR_DE_PERSONAS.md` y usar `app/Views/selector_personas.php`, sin cajas de texto libres para nombres.

@@ -75,6 +75,10 @@ $config = [
         'apoyo' => ['apoyo_a_grado'],
         'gestores' => ['jsalasg@uaemex.mx'],
     ],
+    // Cuentas que pueden tener llave del servidor MCP (docs/MCP.md). Se amplía aquí o con el ajuste «mcp_cuentas».
+    'mcp' => [
+        'cuentas' => ['jsalasg@uaemex.mx'],
+    ],
     'asuntos' => [
         // Se aceptan el dominio exacto y sus subdominios institucionales.
         'dominios_correo' => ['uaemex.mx', 'fingenieria.mx'],
