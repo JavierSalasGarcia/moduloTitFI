@@ -15,7 +15,7 @@ Este manual usa **Antigravity**, el entorno de Google, porque es gratuito con un
 
 ## 1. Qué necesitas
 
-- Una cuenta de Traza FI **autorizada para MCP**. Hoy solo algunas cuentas lo están; la autorización la da la administración de la plataforma (sección 9).
+- Una cuenta de Traza FI **autorizada para MCP**. Hoy solo algunas cuentas lo están; la autorización la da la administración de la plataforma (sección 10).
 - Tu **llave MCP**: un texto que empieza con `mcp_` y que te entrega la administración una sola vez. Equivale a tu sesión sin segundo factor: guárdala como una contraseña.
 - Antigravity instalado en tu computadora.
 
@@ -48,11 +48,11 @@ Este manual usa **Antigravity**, el entorno de Google, porque es gratuito con un
 }
 ```
 
-4. Guarda el archivo y presiona **Refresh** en la lista de servidores. Debe aparecer **trazafi** con cinco herramientas.
+4. Guarda el archivo y presiona **Refresh** en la lista de servidores. Debe aparecer **trazafi** con siete herramientas.
 
 ![Archivo mcp_config.json con el servidor trazafi](captura:mcp/antigravity-config)
 
-![Lista de servidores MCP con trazafi activo y sus cinco herramientas](captura:mcp/antigravity-servidores)
+![Lista de servidores MCP con trazafi activo y sus siete herramientas](captura:mcp/antigravity-servidores)
 
 ### Alternativa: el puente local
 
@@ -69,7 +69,7 @@ Si tu red no permite la conexión directa, o prefieres no escribir la llave en e
 }
 ```
 
-## 4. Las cinco herramientas
+## 4. Las siete herramientas
 
 No necesitas nombrarlas: el asistente elige cuál usar. Sirve conocerlas para entender lo que te muestra.
 
@@ -78,6 +78,8 @@ No necesitas nombrarlas: el asistente elige cuál usar. Sirve conocerlas para en
 | `trazafi_inicio` | Dice quién eres, tu menú y tus pendientes. | No |
 | `trazafi_buscar` | Encuentra una función por palabras. | No |
 | `trazafi_rutas` | Lista todas las páginas y acciones de un módulo. | No |
+| `trazafi_personas` | Encuentra personas por nombre y por datos complementarios; también áreas y programas. | No |
+| `trazafi_receta` | Indica cómo armar una reunión, un mensaje o un aviso. | No |
 | `trazafi_abrir` | Lee una página: datos, tablas, enlaces y formularios. | No |
 | `trazafi_enviar` | Envía un formulario: crear, guardar, firmar, publicar, eliminar. | Sí, con confirmación |
 
@@ -156,15 +158,108 @@ El código vale 10 minutos, una sola vez y solo para esa acción con esos datos.
 
 > Lee el resumen antes de aceptar, sobre todo en lo que no se puede deshacer: firmar, publicar un aviso, enviar un oficio a firma, eliminar.
 
-## 8. Lo que no se puede hacer por MCP
+## 8. Tareas con personas y grupos
+
+Aquí es donde el asistente ahorra más trabajo: tareas que a mano exigen buscar a cada persona, abrir varias pantallas y capturar lo mismo muchas veces.
+
+### Cómo identifica a una persona
+
+Cuando nombras a alguien, el asistente busca en Traza FI y te muestra **todas** las coincidencias con su adscripción. Si hay más de una, te pregunta cuál; nunca elige por su cuenta. Puedes acotar desde el principio con un dato complementario:
+
+| Dato | Ejemplos de cómo decirlo |
+|---|---|
+| Rol | «el profesor…», «la alumna…», «el coordinador…» |
+| Nivel | «de posgrado», «de licenciatura» (por el programa en que estudia o imparte clases) |
+| Programa | «de Ingeniería en Computación», «de la MIAA» |
+| Área | «de Control Escolar», «de la Coordinación de Docencia de Ingeniería Mecánica» |
+| Cargo | «el titular de…», «el coordinador de…», «la asistente de…» |
+| Contratación | «PTC» (profesor de tiempo completo), «de asignatura», «técnico académico» |
+| Semestre | «de sexto semestre» (solo quienes lo declararon en su perfil) |
+
+Al alumnado solo lo puede buscar el personal (administración, titulares, personal operativo y coordinaciones). La contratación y el semestre también son solo para el personal.
+
+### Ejemplo 1: una reunión con una persona que tiene homónimos
+
+```
+Tú:        Agenda una reunión con Juan Ejemplo en algún momento del próximo jueves, de 9 am a 2 pm,
+           para revisar el plan de trabajo.
+Asistente: Encontré 3 cuentas con ese nombre:
+           1. Juan Ejemplo Pérez · Profesor · Titular de Coordinación de Docencia de Ingeniería Mecánica · PTC
+           2. Juan Ejemplo Ruiz · Profesor · docente en ICO
+           3. Juan Ejemplo Soto · Alumno · programa IEL
+           ¿Con cuál?
+Tú:        Con el PTC.
+Asistente: Voy a crear este borrador de reunión:
+           Asunto: Revisión del plan de trabajo
+           Invitado: Juan Ejemplo Pérez
+           Horarios posibles: jueves 24 de diciembre, 9-10, 10-11, 11-12, 12-13 y 13-14
+           Presides tú. ¿Lo confirmo?
+Tú:        Sí.
+Asistente: Borrador creado. Todavía no se avisa a nadie. ¿Envío la convocatoria?
+Tú:        Sí, envíala.
+Asistente: Convocatoria enviada. El invitado marcará en qué horas puede y tú fijas la definitiva.
+```
+
+Si hubieras dicho desde el inicio «con Juan Ejemplo, el PTC» o «con Juan Ejemplo, de posgrado», el asistente habría encontrado una sola coincidencia y solo te pediría confirmarla. El intervalo se convierte en franjas de una hora: los invitados responden en cuáles pueden.
+
+### Ejemplo 2: escribirle a quien ocupa un cargo
+
+```
+Tú:        Escribe un mensaje al coordinador de Ingeniería Mecánica: necesito la lista de grupos
+           del próximo semestre antes del viernes.
+Asistente: El titular de la Coordinación de Docencia de la Licenciatura en Ingeniería Mecánica es
+           Juan Ejemplo Pérez. En Traza FI esto se envía como solicitud de apoyo, con folio y seguimiento:
+           Para: Juan Ejemplo Pérez
+           Asunto: Lista de grupos del próximo semestre
+           Descripción: Necesito la lista de grupos del próximo semestre antes del viernes.
+           Prioridad: media
+           ¿La envío?
+Tú:        Sí.
+Asistente: Solicitud enviada. Su respuesta te llegará a Notificaciones.
+```
+
+Traza FI no tiene mensajes privados: escribirle a alguien es abrir una solicitud en «Pedir apoyo a un área», que se canaliza al área de esa persona. No hace falta saber quién ocupa el cargo hoy; el asistente lo consulta.
+
+### Ejemplo 3: un aviso para un público
+
+```
+Tú:        Manda un aviso a todos los alumnos de Ingeniería en Computación: el laboratorio de redes
+           estará cerrado el lunes por mantenimiento.
+Asistente: Preparé este aviso oficial como borrador:
+           Título: Laboratorio de redes cerrado el lunes
+           Para: solo alumnos · programa Ingeniería en Computación
+           ¿Lo guardo como borrador para que lo revises?
+Tú:        Sí.
+Asistente: Borrador guardado. Al publicarlo se notificará a los alumnos de ese programa. ¿Lo publico?
+```
+
+> **Límite comprobado:** un aviso oficial se dirige por tipo de persona (alumnos, profesores o ambos), por nivel y por programa, pero **no por semestre**. «A los alumnos de sexto semestre de Ingeniería en Computación» no se puede enviar como aviso oficial: el asistente te lo dirá y te propondrá dirigirlo a todo el programa indicando el semestre en el texto. El filtro por semestre solo existe en los eventos, que exigen subir un cartel y por eso se publican en el navegador. Solo pueden emitir avisos los titulares y el personal de un área y la administración.
+
+### Más tareas que a mano son engorrosas
+
+Todas se resuelven igual: el asistente arma la lista, te la muestra y actúa solo cuando la apruebas.
+
+- «Convoca a los profesores de tiempo completo que dan clase en posgrado a una reunión el viernes de 10 a 12.»
+- «¿Qué profesores de tiempo completo imparten clase en la Maestría en Inteligencia Artificial Aplicada?»
+- «Agenda tres reuniones con los titulares de las coordinaciones de docencia: lunes, miércoles y viernes de la próxima semana, de 12 a 14, una por tema: horarios, tutorías y titulación.»
+- «Abre una solicitud a Control Escolar con copia al coordinador de Ingeniería Civil sobre las actas pendientes.»
+- «¿Quién es el titular de cada coordinación de docencia? Dame nombre y correo.»
+- «Lista a los alumnos de Ingeniería en Electrónica que declararon estar en octavo semestre.»
+- «Invita a esa misma lista a una reunión informativa el martes de 13 a 14.»
+- «Publica como borrador un aviso solo para profesores de posgrado sobre la entrega de planes de trabajo.»
+
+Una búsqueda devuelve hasta 25 personas y, si se lo pides, hasta 100. Para grupos mayores conviene un aviso dirigido al público completo o un grupo de destinatarios guardado en Traza FI.
+
+## 9. Lo que no se puede hacer por MCP
 
 - Cambiar tu contraseña, tu segundo factor o cualquier ajuste de seguridad de la cuenta.
 - Entrar como otra persona.
 - Subir archivos. Se suben en el navegador.
 - Descargar archivos. El asistente te da la dirección para abrirlos en el navegador.
+- Dirigir un aviso oficial por semestre, o publicar un evento con cartel.
 - Firmar con garabato: el trazo de la firma se dibuja en el navegador o en el teléfono.
 
-## 9. Administración de llaves
+## 10. Administración de llaves
 
 Solo la administración de la plataforma, desde la computadora del proyecto.
 
@@ -177,7 +272,7 @@ Solo la administración de la plataforma, desde la computadora del proyecto.
 
 La llave se muestra una sola vez, al crearla; en la base solo queda su huella. Entrégala a su dueño por un medio seguro y con la vigencia más corta que sirva. Cada llamada queda en el registro de acciones con el prefijo `mcp::`.
 
-## 10. Si algo falla
+## 11. Si algo falla
 
 | Lo que ves | Causa y solución |
 |---|---|
@@ -189,7 +284,7 @@ La llave se muestra una sola vez, al crearla; en la base solo queda su huella. E
 | «El código no corresponde a esta acción o ya venció» | Pasaron más de 10 minutos o cambiaron los datos. Pide la acción de nuevo. |
 | El asistente dice que no puede abrir una pantalla de seguridad | Es intencional: se hace en el navegador. |
 
-## 11. Buenas prácticas
+## 12. Buenas prácticas
 
 - Pide primero que te **muestre** y después que **haga**.
 - Para tareas largas, pide un borrador y revísalo en el navegador antes de enviarlo.

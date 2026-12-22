@@ -13,7 +13,7 @@ dueña de la llave pueda hacer en el navegador. Código: `app/Modules/Mcp/` (`Se
 - La llave actúa como su dueño. Cada lectura y cada acción se ejecuta con el mismo `Router` del sitio: roles, concesiones,
   reglas internas de cada módulo, CSRF y auditoría son los de siempre. El MCP no tiene consultas propias a la base ni
   permisos propios: lo que la persona no ve en el navegador tampoco lo ve aquí.
-- Cinco herramientas: `trazafi_inicio` (cuenta, menú y pendientes), `trazafi_buscar` (encontrar una función),
+- Siete herramientas: `trazafi_personas` y `trazafi_receta` (ver «Personas y grupos» y «Recetas»), `trazafi_inicio` (cuenta, menú y pendientes), `trazafi_buscar` (encontrar una función),
   `trazafi_rutas` (todas las rutas de un módulo), `trazafi_abrir` (leer una página: texto, tablas, enlaces y formularios con
   sus campos) y `trazafi_enviar` (ejecutar una acción, es decir, enviar un formulario).
 - Confirmación en dos pasos: la primera llamada a `trazafi_enviar` no ejecuta nada y devuelve un código de seis caracteres
@@ -25,6 +25,28 @@ dueña de la llave pueda hacer en el navegador. Código: `app/Modules/Mcp/` (`Se
 - Auditoría: cada llamada queda como `mcp::inicio`, `mcp::buscar`, `mcp::rutas`, `mcp::abrir`, `mcp::enviar` (pendiente o
   confirmada) o `mcp::vedado`, además del registro normal de la ruta ejecutada.
 - Límites: 20 intentos fallidos por dirección IP cada 15 minutos y 900 llamadas por llave cada 15 minutos.
+
+## Personas y grupos (`trazafi_personas`, `Personas.php`)
+
+Resuelve a quién se refiere la persona antes de una acción: «Javier Salas, de posgrado», «el coordinador de Ingeniería Mecánica»,
+«los PTC (profesores de tiempo completo) de posgrado». Filtros: nombre, rol, programa, nivel, área, cargo, contratación y semestre
+declarado; `que="areas"` y `que="programas"` devuelven ids de departamentos (con su titular) y de programas. Siempre devuelve
+todas las coincidencias con su adscripción y le indica al asistente que pregunte cuando hay más de una.
+
+Es la única herramienta que consulta la base sin pasar por una ruta, porque el sitio no tiene una búsqueda de personas con
+estos filtros. Sus reglas: correo verificado; al alumnado solo lo encuentra el personal (admin, titular, operativo,
+coordinador); contratación y semestre, solo el personal; devuelve nombre, correo, rol, área, cargos vigentes y programas, nunca
+expedientes ni trámites; en auditoría (`mcp::personas`) quedan los filtros usados, no el nombre buscado. De 25 a 100 resultados.
+
+## Recetas (`trazafi_receta`, `Recetas.php`)
+
+Los formularios que en el navegador se arman con JavaScript (selector de personas, tarjetas de reuniones) no muestran sus campos
+al leer la página. Cada receta da la ruta, los campos que espera el controlador y sus reglas: `reunion` (`POST /reuniones`),
+`mensaje` (`POST /tickets`) y `aviso` (`POST /comunicados`). Al cambiar los campos de uno de esos controladores hay que
+actualizar su receta; `tools/prueba_e2e.py` falla si un campo de la receta ya no aparece en el controlador. Para agregar una
+tarea compuesta nueva: una entrada en `Recetas::todas()`, su clave en el esquema de `trazafi_receta` y un ejemplo en el manual.
+
+Límite conocido: un aviso oficial no se segmenta por semestre (solo los eventos, que requieren cartel).
 
 ## Llaves
 
@@ -50,7 +72,7 @@ dueña de la llave pueda hacer en el navegador. Código: `app/Modules/Mcp/` (`Se
 - Los formularios deben seguir siendo formularios HTML normales (campos con `name`): así el MCP puede leerlos y enviarlos.
 - La regla de `docs/ASISTENTE_JEV_GEMINI.md` (ningún modelo recibe registros) sigue vigente para el asistente de la página de
   inicio. El MCP es la excepción deliberada: el modelo lo usa una persona autorizada, con su propia llave y sus propios permisos.
-- No agregar herramientas que consulten la base directamente ni que salten el `Router`.
+- No agregar más herramientas que consulten la base directamente ni que salten el `Router`; `trazafi_personas` es la excepción documentada arriba.
 
 ## Prueba de punta a punta
 

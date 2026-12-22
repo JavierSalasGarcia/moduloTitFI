@@ -105,11 +105,27 @@ class Mcp:
             return c, {"error": {"message": "respuesta no JSON (%d bytes)" % len(datos)}}
 
     def usar(self, nombre, **args):
+        return self.rpc_herramienta(nombre, args)
+
+    def rpc_herramienta(self, nombre, args):
         c, r = self.rpc("tools/call", {"name": nombre, "arguments": args})
         if "result" not in r:
             return c, "", True, r.get("error", {}).get("message", "sin resultado")
         texto = "\n".join(x.get("text", "") for x in r["result"].get("content", []))
         return c, texto, bool(r["result"].get("isError")), ""
+
+
+def recetas_locales():
+    """Cada receta del MCP nombra un controlador y sus campos: se comprueba en el código que sigan existiendo."""
+    raiz = os.path.dirname(AQUI)
+    archivo = os.path.join(raiz, "app", "Modules", "Mcp", "Recetas.php")
+    if not os.path.isfile(archivo):
+        return
+    fuente = open(archivo, encoding="utf-8").read()
+    for clave, ruta, controlador, campos in re.findall(r"'(\w+)' => \[\s*'titulo' => '[^']*',\s*'ruta' => '([^']+)',\s*'controlador' => '([^']+)',\s*'campos' => \[([^\]]*)\]", fuente):
+        codigo = open(os.path.join(raiz, controlador), encoding="utf-8", errors="replace").read() if os.path.isfile(os.path.join(raiz, controlador)) else ""
+        faltan = [c for c in re.findall(r"'(\w+)'", campos) if "'" + c + "'" not in codigo]
+        anota(bool(codigo) and not faltan, "MCP · recetas", "La receta «%s» (%s) coincide con su controlador" % (clave, ruta), "faltan: " + ", ".join(faltan) if faltan else "")
 
 
 def con_llave(base, llave, limite):
@@ -121,12 +137,25 @@ def con_llave(base, llave, limite):
     anota(c == 200 and "result" in r, s, "ping")
     c, r = m.rpc("tools/list")
     nombres = sorted(t["name"] for t in r.get("result", {}).get("tools", []))
-    anota(nombres == ["trazafi_abrir", "trazafi_buscar", "trazafi_enviar", "trazafi_inicio", "trazafi_rutas"], s, "tools/list ofrece las cinco herramientas", ", ".join(nombres))
+    anota(nombres == ["trazafi_abrir", "trazafi_buscar", "trazafi_enviar", "trazafi_inicio", "trazafi_personas", "trazafi_receta", "trazafi_rutas"], s, "tools/list ofrece las siete herramientas", ", ".join(nombres))
     c, texto, err, det = m.usar("trazafi_inicio")
-    anota(not err and "# Menú" in texto, s, "trazafi_inicio: cuenta, menú y pendientes", det or texto.split("\n")[0][:60].split("(")[0] + "(cuenta identificada)")
+    anota(not err and "# Menú" in texto, s, "trazafi_inicio: cuenta, menú y pendientes", det or "cuenta identificada")
+    texto0 = texto
     menu = [("/" + x.strip().lstrip("/")) for x in re.findall(r"^- .+ → (\S+)$", texto.split("# Pendientes")[0], re.M)]
     c, texto, err, det = m.usar("trazafi_buscar", texto="titulación constancias")
     anota(not err and "→" in texto, s, "trazafi_buscar encuentra secciones", det)
+    yo = re.search(r"Sesión de (.+?) \(", texto0)
+    c, texto, err, det = m.rpc_herramienta("trazafi_personas", {"nombre": yo.group(1) if yo else "a"})
+    anota(not err and "coincidencia" in texto and "id " in texto, s, "trazafi_personas encuentra a la propia cuenta por nombre", texto.split("\n")[0][:40])
+    c, texto, err, det = m.rpc_herramienta("trazafi_personas", {"que": "programas", "texto": ""})
+    anota(not err and "programa id" in texto, s, "trazafi_personas lista los programas")
+    c, texto, err, det = m.rpc_herramienta("trazafi_personas", {"que": "areas", "texto": "Coordinación"})
+    anota(not err and "área id" in texto, s, "trazafi_personas lista áreas con su titular")
+    c, texto, err, det = m.rpc_herramienta("trazafi_personas", {})
+    anota("Indica al menos un dato" in texto, s, "trazafi_personas no devuelve a nadie sin un criterio")
+    for tarea, ruta in (("reunion", "POST /reuniones"), ("mensaje", "POST /tickets"), ("aviso", "POST /comunicados")):
+        c, texto, err, det = m.rpc_herramienta("trazafi_receta", {"tarea": tarea})
+        anota(not err and ruta in texto, s, "trazafi_receta «%s»" % tarea, ruta)
     c, texto, err, det = m.usar("trazafi_rutas")
     modulos = re.findall(r"^- ([a-z0-9_-]+): ", texto, re.M)
     anota(not err and len(modulos) > 5, s, "trazafi_rutas lista los módulos de la cuenta", "%d módulos" % len(modulos))
@@ -202,6 +231,7 @@ def main():
     base = a.url.rstrip("/")
     print("Prueba de punta a punta · %s · %s\n" % (base, time.strftime("%Y-%m-%d %H:%M")))
     publica(base)
+    recetas_locales()
     cuenta = None
     llave = os.environ.get("TRAZAFI_MCP_LLAVE", "").strip()
     archivo = os.path.join(AQUI, "mcp", "llave.local.txt")

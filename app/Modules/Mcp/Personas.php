@@ -77,6 +77,7 @@ final class Personas
         $contratacion = strtolower(trim((string) ($a['contratacion'] ?? '')));
         $contratacion = ['tiempo completo' => 'ptc', 'profesor de tiempo completo' => 'ptc', 'técnico académico' => 'tecnico_academico', 'tecnico academico' => 'tecnico_academico'][$contratacion] ?? $contratacion;
         $semestre = (int) ($a['semestre'] ?? 0);
+        $limite = max(1, min(100, (int) ($a['limite'] ?? 25)));
         if ($nombre === '' && $rol === '' && $programa === '' && $nivel === '' && $area === '' && $cargo === '' && $contratacion === '' && !$semestre) {
             return 'Indica al menos un dato: nombre, rol, programa, nivel (licenciatura o posgrado), área, cargo (titular o asistente), contratación (PTC, asignatura) o semestre.';
         }
@@ -149,7 +150,7 @@ final class Personas
             return 'Nadie coincide con esos datos' . ($personal ? '' : ' (esta cuenta no busca alumnado)') . '. Prueba con menos filtros o con otra forma del nombre.';
         }
         $filas = Database::todas('SELECT DISTINCT u.id, u.nombre, u.email, u.rol, u.cargo, d.nombre AS area, g.siglas AS programa, COALESCE(pr.categoria, LOWER(u.tipo_contratacion)) AS categoria'
-            . $desde . ' ORDER BY u.nombre LIMIT 25', $p);
+            . $desde . ' ORDER BY u.nombre LIMIT ' . $limite, $p);
         $ids = implode(',', array_map(static fn(array $f): int => (int) $f['id'], $filas));
         $puestos = [];
         foreach (Database::todas("SELECT r.usuario_id, r.cargo, dd.nombre FROM departamento_responsables r JOIN departamentos dd ON dd.id = r.departamento_id WHERE r.usuario_id IN ($ids) AND " . self::VIGENTE) as $r) {
@@ -165,7 +166,7 @@ final class Personas
                 $semestres[(int) $r['usuario_id']] = (int) $r['semestre'];
             }
         }
-        $t = $total . ($total === 1 ? ' coincidencia' : ' coincidencias') . ($total > 25 ? ' (se muestran 25: pide un dato más para acotar)' : '') . ":\n";
+        $t = $total . ($total === 1 ? ' coincidencia' : ' coincidencias') . ($total > $limite ? ' (se muestran ' . $limite . ': acota con otro dato o pide hasta 100 con «limite»)' : '') . ":\n";
         foreach ($filas as $f) {
             $id = (int) $f['id'];
             $datos = [ucfirst((string) $f['rol'])];
