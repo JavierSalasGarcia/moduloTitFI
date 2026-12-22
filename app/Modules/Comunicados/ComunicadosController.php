@@ -97,6 +97,8 @@ final class ComunicadosController extends Controller
             flash('error', 'Solo el departamento emisor puede retirar el comunicado.');
         } else {
             Database::ejecutar('DELETE FROM comunicados WHERE id = ?', [$c['id']]);
+            // Sus ajustes (vigencia y semestres) se retiran con él.
+            Database::ejecutar('DELETE FROM ajustes WHERE clave IN (?, ?)', ['comunicado_vence_' . $c['id'], 'comunicado_semestres_' . $c['id']]);
             flash('exito', 'Comunicado retirado.');
         }
         redirigir('eventos');
