@@ -1,0 +1,48 @@
+{
+  "clave": "acreditaciones",
+  "nombre": "Acreditaciones",
+  "version": "0.1.0",
+  "descripcion": "Perfiles de los organismos acreditadores (CACEI, CONAIC, CIEES), su correspondencia con el SEAES y el organismo de cada carrera.",
+  "roles": ["admin", "titular", "operativo", "coordinador", "profesor"],
+  "consulta": [
+    {
+      "ruta": "acreditaciones",
+      "titulo": "Acreditaciones",
+      "descripcion": "Organismo acreditador de cada carrera, marcos de referencia y correspondencia con los criterios del SEAES.",
+      "palabras": "acreditacion acreditaciones cacei conaic ciees seaes marco de referencia cedulas criterios organismo acreditador mejora continua"
+    }
+  ],
+  "menu": [
+    {
+      "seccion": "ACREDITACIONES",
+      "titulo": "Carreras y organismos",
+      "ruta": "acreditaciones",
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor"],
+      "orden": 10,
+      "descripcion": "Qué organismo acredita cada carrera, cuándo vence y con cuál se prepara."
+    },
+    {
+      "seccion": "ACREDITACIONES",
+      "titulo": "Marcos de referencia",
+      "ruta": "acreditaciones/marcos",
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor"],
+      "orden": 20,
+      "descripcion": "Estructura, formatos y reglas de captura de cada organismo, con sus documentos oficiales."
+    },
+    {
+      "seccion": "ACREDITACIONES",
+      "titulo": "Alineación con el SEAES",
+      "ruta": "acreditaciones/seaes",
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor"],
+      "orden": 30,
+      "descripcion": "Qué criterios de cada organismo atienden cada criterio transversal del SEAES."
+    }
+  ],
+  "rutas": {
+    "GET /acreditaciones": ["App\\Modules\\Acreditaciones\\AcreditacionesController", "index"],
+    "POST /acreditaciones/asignar": ["App\\Modules\\Acreditaciones\\AcreditacionesController", "asignar"],
+    "GET /acreditaciones/marcos": ["App\\Modules\\Acreditaciones\\AcreditacionesController", "marcos"],
+    "GET /acreditaciones/marcos/{clave}": ["App\\Modules\\Acreditaciones\\AcreditacionesController", "perfil"],
+    "GET /acreditaciones/seaes": ["App\\Modules\\Acreditaciones\\AcreditacionesController", "seaes"]
+  }
+}

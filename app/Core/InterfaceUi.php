@@ -16,6 +16,7 @@ final class InterfaceUi
     /** Un enlace por grupo en el menú lateral; las páginas de entrada viven en `seccion/<slug>`. */
     public const GRUPOS = [
         'Inicio' => ['slug' => 'inicio', 'icono' => 'panel', 'frase' => 'Tu portada y los avisos que requieren tu atención.'],
+        'Acreditaciones' => ['slug' => 'acreditaciones', 'icono' => 'premio', 'frase' => 'Organismo acreditador de cada carrera, marcos de referencia y alineación con el SEAES.'],
         'Trámites y seguimiento' => ['etiqueta' => 'Trámites', 'slug' => 'tramites', 'icono' => 'flujo', 'frase' => 'Apoyo de otras áreas, turnos de atención, firmas y constancias: lo que envías y lo que te toca atender.'],
         'Titulación de licenciatura' => ['slug' => 'titulacion', 'icono' => 'academia', 'frase' => 'Titulación de licenciatura (Departamento de Titulación): tu trámite, protocolos, validación, constancias y oficios.'],
         'Obtención de grado' => ['slug' => 'posgrado', 'icono' => 'premio', 'frase' => 'Maestría, doctorado y especialidad (Coordinación de Estudios Avanzados): tu trámite de grado y, para su personal, la validación y la configuración.'],
@@ -167,6 +168,7 @@ final class InterfaceUi
             'titulacion' => 'Titulación de licenciatura',
             'posgrado' => 'Obtención de grado',
             'consejos' => 'Consejos',
+            'acreditaciones' => 'Acreditaciones',
             'foro', 'encuestas', 'comisiones', 'concursos', 'directorio' => 'Comunidad',
             'asuntos', 'profesores', 'formularios', 'concesiones', 'padron', 'funciones', 'metas' => 'Gestión',
             'ajustes' => 'Administración',

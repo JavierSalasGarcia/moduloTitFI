@@ -1,0 +1,553 @@
+{
+ "clave": "cacei-mr2025",
+ "siglas": "CACEI",
+ "organismo": "Consejo de Acreditación de la Enseñanza de la Ingeniería",
+ "marco": "Marco de Referencia 2025",
+ "version": "DAC-02-v01-2024",
+ "aplica": "Programas de ingeniería",
+ "niveles": [
+  "Categoría",
+  "Criterio"
+ ],
+ "estructura": [
+  {
+   "num": "1",
+   "nombre": "Estudiantes",
+   "hijos": [
+    {
+     "num": "1.1",
+     "nombre": "Admisión",
+     "seaes": [
+      "ESG",
+      "INC",
+      "INT"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "1.2",
+     "nombre": "Revalidación, equivalencia y reconocimiento de otros estudios",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "1.3",
+     "nombre": "Privacidad de los datos del estudiante",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "1.4",
+     "nombre": "Integridad académica",
+     "seaes": [
+      "CRS",
+      "EXC"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "1.5",
+     "nombre": "Trayectoria escolar",
+     "seaes": [
+      "ESG",
+      "INC",
+      "INT"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "1.6",
+     "nombre": "Asesoría y tutoría",
+     "seaes": [
+      "ESG",
+      "INC"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "1.7",
+     "nombre": "Titulación",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "1.8",
+     "nombre": "Comportamientos apropiados",
+     "seaes": [
+      "ESG",
+      "INC"
+     ],
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "2",
+   "nombre": "Plan de estudios",
+   "hijos": [
+    {
+     "num": "2.1",
+     "nombre": "Organización curricular",
+     "seaes": [
+      "CRS",
+      "ESG",
+      "INC",
+      "EXC",
+      "VAN",
+      "INSO",
+      "INT"
+     ],
+     "formatos": [
+      "2.1.1",
+      "2.1.2"
+     ]
+    },
+    {
+     "num": "2.2",
+     "nombre": "Problemas de ingeniería complejos",
+     "seaes": [
+      "CRS",
+      "ESG",
+      "INC",
+      "EXC",
+      "VAN",
+      "INSO"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "2.3",
+     "nombre": "Experiencia en diseño",
+     "seaes": [
+      "CRS",
+      "ESG",
+      "INC",
+      "EXC",
+      "VAN",
+      "INSO"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "2.4",
+     "nombre": "Flexibilidad curricular",
+     "seaes": [],
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "3",
+   "nombre": "Objetivos educacionales",
+   "hijos": [
+    {
+     "num": "3.1",
+     "nombre": "Definición y difusión",
+     "seaes": [
+      "CRS",
+      "EXC",
+      "INSO",
+      "INT"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "3.2",
+     "nombre": "Valoración",
+     "seaes": [
+      "CRS",
+      "EXC",
+      "INSO",
+      "INT"
+     ],
+     "formatos": [
+      "3.2.1"
+     ]
+    }
+   ]
+  },
+  {
+   "num": "4",
+   "nombre": "Atributos de egreso",
+   "hijos": [
+    {
+     "num": "4.1",
+     "nombre": "Definición y difusión",
+     "seaes": [
+      "CRS",
+      "ESG",
+      "INC",
+      "EXC",
+      "VAN",
+      "INSO",
+      "INT"
+     ],
+     "formatos": [
+      "4.1.b",
+      "4.1.c"
+     ]
+    },
+    {
+     "num": "4.2",
+     "nombre": "Valoración",
+     "seaes": [
+      "CRS",
+      "ESG",
+      "INC",
+      "EXC",
+      "VAN",
+      "INSO",
+      "INT"
+     ],
+     "formatos": [
+      "4.2.1",
+      "4.2.2"
+     ]
+    },
+    {
+     "num": "4.3",
+     "nombre": "Logro",
+     "seaes": [
+      "CRS",
+      "ESG",
+      "INC",
+      "EXC",
+      "VAN",
+      "INSO",
+      "INT"
+     ],
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "5",
+   "nombre": "Personal académico",
+   "hijos": [
+    {
+     "num": "5.1",
+     "nombre": "Perfil",
+     "seaes": [],
+     "formatos": [
+      "5.1.0",
+      "5.1.1"
+     ]
+    },
+    {
+     "num": "5.2",
+     "nombre": "Suficiencia",
+     "seaes": [
+      "CRS",
+      "ESG",
+      "INC",
+      "EXC",
+      "VAN",
+      "INSO",
+      "INT"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "5.3",
+     "nombre": "Distribución de actividades sustantivas",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "5.4",
+     "nombre": "Evaluación y desarrollo",
+     "seaes": [
+      "CRS",
+      "ESG",
+      "INC",
+      "EXC",
+      "VAN",
+      "INSO",
+      "INT"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "5.5",
+     "nombre": "Autoridad y responsabilidad del personal académico del plan de estudios",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "5.6",
+     "nombre": "Selección, permanencia y retención",
+     "seaes": [],
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "6",
+   "nombre": "Soporte institucional",
+   "hijos": [
+    {
+     "num": "6.1",
+     "nombre": "Infraestructura y equipamiento",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "6.2",
+     "nombre": "Liderazgo institucional",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "6.3",
+     "nombre": "Recursos financieros",
+     "seaes": [],
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "7",
+   "nombre": "Mejora continua",
+   "hijos": [
+    {
+     "num": "7.1",
+     "nombre": "Definición y justificación de los grupos de interés del programa educativo",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "7.2",
+     "nombre": "Proceso de mejora",
+     "seaes": [],
+     "formatos": [
+      "7.2.1"
+     ]
+    }
+   ]
+  },
+  {
+   "num": "8",
+   "nombre": "Área disciplinar",
+   "hijos": [
+    {
+     "num": "8.1",
+     "nombre": "Actividades experimentales en el programa educativo",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "8.2",
+     "nombre": "Contenidos de las áreas disciplinares del programa educativo",
+     "seaes": [],
+     "formatos": []
+    }
+   ]
+  }
+ ],
+ "portal": {
+  "nombre": "Sistema Integral para la Gestión de la Acreditación",
+  "siglas": "SIGA",
+  "limites": {
+   "evidencia_mb": 50,
+   "nombre_archivo": 70
+  },
+  "captura": [
+   "Respuestas a las preguntas o aspectos a valorar del criterio",
+   "Un documento de argumentación por criterio, que cita cada evidencia por su nombre",
+   "Las evidencias del criterio en un solo archivo comprimido",
+   "Las cédulas del criterio, cuando las pide"
+  ],
+  "reglas": [
+   "Cada evidencia pesa 50 MB como máximo.",
+   "El nombre de cada archivo tiene 70 caracteres como máximo.",
+   "Solo se incluyen evidencias citadas en la argumentación, con el mismo nombre.",
+   "Una evidencia validada ya no se puede reemplazar sin reabrir el criterio.",
+   "El avance se mide como porcentaje de evidencias validadas por criterio."
+  ]
+ },
+ "formatos": [
+  {
+   "clave": "2.1.1",
+   "nombre": "Programa del curso, asignatura o unidad de aprendizaje",
+   "criterio": "2.1",
+   "tipo": "docx",
+   "campos": []
+  },
+  {
+   "clave": "2.1.2",
+   "nombre": "Organización curricular por eje",
+   "criterio": "2.1",
+   "tipo": "xlsx",
+   "campos": []
+  },
+  {
+   "clave": "3.2.1",
+   "nombre": "Valoración de los objetivos educacionales",
+   "criterio": "3.2",
+   "tipo": "docx",
+   "campos": [
+    "1. Enunciado del objetivo educacional",
+    "2. Criterios de desempeño",
+    "3. Indicadores",
+    "4. Herramienta(s) de valoración",
+    "5. Reactivo",
+    "6. Período de valoración",
+    "7. Resultado (%)",
+    "8. Meta (%)"
+   ]
+  },
+  {
+   "clave": "4.1.b",
+   "nombre": "Mapa de equivalencia de los atributos de egreso",
+   "criterio": "4.1",
+   "tipo": "docx",
+   "campos": [
+    "1. Atributos de egreso (AE)",
+    "2. Nombre abreviado",
+    "3. Atributos de egreso del CACEI *",
+    "4. Justificación de la relación entre los atributos del PE y los de CACEI",
+    "5. Uso de Herramientas",
+    "6. El Ingeniero y el Mundo",
+    "7. Ética",
+    "8. Trabajo en Equipo",
+    "9. Comunicación",
+    "10. Gestión de Proyectos",
+    "11. Aprendizaje para la vida"
+   ]
+  },
+  {
+   "clave": "4.1.c",
+   "nombre": "Mapa de contribución de los atributos a los objetivos educacionales",
+   "criterio": "4.1",
+   "tipo": "docx",
+   "campos": [
+    "1. Atributos de egreso del PE",
+    "2. Objetivos educacionales del PE",
+    "3. Justificación de la aportación de los AE a los OE del PE"
+   ]
+  },
+  {
+   "clave": "4.2.1",
+   "nombre": "Mapa de contribución de los cursos a los atributos de egreso",
+   "criterio": "4.2",
+   "tipo": "docx",
+   "campos": [
+    "1. Cursos que aportan",
+    "2. Atributos de Egreso del PE",
+    "1.a Clave",
+    "1.b. Nombre del curso"
+   ]
+  },
+  {
+   "clave": "4.2.2",
+   "nombre": "Herramientas de valoración de los atributos por cursos",
+   "criterio": "4.2",
+   "tipo": "docx",
+   "campos": [
+    "1. Enunciado del atributo de egreso",
+    "2 Criterios de desempeño",
+    "3. Indicadores",
+    "4. Curso",
+    "5. Grupo o sección",
+    "6. Instrumento(s)",
+    "7. Periodo en el que se evaluó",
+    "8. Responsable(s) de aplicar el instrumento y reportar resultados",
+    "9. Valoración de los resultados",
+    "10. Meta",
+    "4.a Clave",
+    "4.b Nombre"
+   ]
+  },
+  {
+   "clave": "5.1.0",
+   "nombre": "Currículum vitae sintético",
+   "criterio": "5.1",
+   "tipo": "docx",
+   "campos": [
+    "1. Número de profesor",
+    "2. Nombre del profesor (ver la pestaña de instrucciones de llenado)",
+    "3. Datos básicos (ver la pestaña de instrucciones de llenado)",
+    "4. Formación académica (ver la pestaña de instrucciones de llenado)",
+    "5. Capacitación docente en los últimos cinco años (ver la pestaña de instr",
+    "6. Actualización disciplinar en los últimos cinco años (ver la pestaña de",
+    "7. Gestión académica (ver la pestaña de instrucciones de llenado)",
+    "8. Productos académicos relevantes en los últimos cinco (5) años, relacion",
+    "9. Experiencia profesional no académica (ver la pestaña de instrucciones d",
+    "10. Experiencia en diseño ingenieril (ver la pestaña de instrucciones de ll",
+    "11. Logros profesionales (no académicos) relevantes en los últimos cinco (5",
+    "12. Participación en colegios, cámaras, asociaciones científicas o algún ot",
+    "13. Premios, distinciones o reconocimientos recibidos (ver la pestaña de in",
+    "14. Aportaciones relevantes a la mejora del PE (ver la pestaña de instrucci"
+   ]
+  },
+  {
+   "clave": "5.1.1",
+   "nombre": "Resumen del personal académico",
+   "criterio": "5.1",
+   "tipo": "xlsx",
+   "campos": []
+  },
+  {
+   "clave": "7.2.1",
+   "nombre": "Plan de mejora",
+   "criterio": "7.2",
+   "tipo": "docx",
+   "campos": [
+    "1. Hallazgo",
+    "1.b No. de hallazgo",
+    "1.a Descripción del hallazgo",
+    "1.c OE",
+    "1.d AE",
+    "1.e IR",
+    "1.f Indicador MR 2025",
+    "1.b. No. de hallazgo",
+    "2. Acciones de mejora",
+    "3. Resultado(s) esperado(s)",
+    "4. Meta",
+    "5. Fecha para alcanzar la meta",
+    "6. Responsable de la(s) acción(es)"
+   ]
+  }
+ ],
+ "ciclo": [
+  "Registro de la solicitud",
+  "Revisión preliminar de la autoevaluación",
+  "Autoevaluación",
+  "Visita de evaluación",
+  "Predictamen y aclaraciones",
+  "Dictamen",
+  "Plan de mejora",
+  "Reporte de medio término"
+ ],
+ "seaes_fuente": "Tabla G.2 del manual del marco",
+ "fuentes": [
+  {
+   "titulo": "Manual del Marco de Referencia 2025",
+   "url": "https://cacei.org.mx/nv/nvdocs/marco_ing_2025.pdf"
+  },
+  {
+   "titulo": "Cédulas para la autoevaluación",
+   "url": "https://cacei.org.mx/nv/nvdocs/ced_marco_ing_2025.zip"
+  },
+  {
+   "titulo": "Manual del SIGA: llenado de la autoevaluación",
+   "url": "https://cacei.org.mx/nv/nvdocs/man_auto.pdf"
+  },
+  {
+   "titulo": "Manual del SIGA: llenado del plan de mejora",
+   "url": "https://cacei.org.mx/nv/nvdocs/man_pmejora.pdf"
+  },
+  {
+   "titulo": "Manual del SIGA: reporte de medio término",
+   "url": "https://cacei.org.mx/nv/nvdocs/man_medt.pdf"
+  },
+  {
+   "titulo": "Documentos de interés del CACEI",
+   "url": "https://cacei.org.mx/nv/nv05/nv0503.html"
+  }
+ ],
+ "pendiente": [
+  "Preguntas o aspectos a valorar de cada criterio, tal como aparecen en el SIGA.",
+  "Criterios del área disciplinar de cada familia de ingeniería."
+ ]
+}

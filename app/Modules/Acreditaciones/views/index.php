@@ -1,0 +1,49 @@
+<?php
+/** @var array $programas @var array $asignaciones @var array $perfiles @var bool $puede */
+use App\Core\Auth;
+use App\Modules\Acreditaciones\Perfiles;
+require __DIR__ . '/_estilos.php';
+?>
+<p class="acr-intro">Cada carrera se evalúa con el marco de un organismo acreditador. Aquí se ve cuál tiene vigente, cuándo vence y con cuál se está preparando; una carrera puede prepararse con más de un organismo a la vez.</p>
+<p><a class="btn" href="<?= e(url('acreditaciones/marcos')) ?>">Marcos de referencia</a> <a class="btn" href="<?= e(url('acreditaciones/seaes')) ?>">Alineación con el SEAES</a></p>
+
+<div class="acr-rejilla">
+<?php foreach ($programas as $pr): $a = $asignaciones[$pr['id']] ?? ['vigente' => '', 'preparacion' => [], 'vence' => '']; ?>
+  <div class="acr-tarjeta">
+    <strong><?= e($pr['nombre']) ?></strong>
+    <small>
+      <?php if ($a['vigente'] !== ''): $v = $perfiles[$a['vigente']]; ?>
+        Vigente: <a class="enlace" href="<?= e(url('acreditaciones/marcos/' . $a['vigente'])) ?>"><?= e($v['siglas']) ?></a><?= $a['vence'] !== '' ? ' · vence en ' . e(Perfiles::mes($a['vence'])) : '' ?>
+      <?php else: ?>
+        Sin organismo vigente
+      <?php endif; ?>
+    </small>
+    <?php if ($a['preparacion']): ?>
+    <small>En preparación:
+      <?php foreach ($a['preparacion'] as $k): ?><a class="acr-chip prep" href="<?= e(url('acreditaciones/marcos/' . $k)) ?>"><?= e($perfiles[$k]['siglas']) ?></a><?php endforeach; ?>
+    </small>
+    <?php endif; ?>
+    <?php if ($puede): ?>
+    <details style="margin-top:8px">
+      <summary>Cambiar</summary>
+      <form class="acr-form" method="post" action="<?= e(url('acreditaciones/asignar')) ?>">
+        <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
+        <input type="hidden" name="programa_id" value="<?= (int) $pr['id'] ?>">
+        <div><label for="vig-<?= (int) $pr['id'] ?>">Organismo vigente</label>
+          <select id="vig-<?= (int) $pr['id'] ?>" name="vigente">
+            <option value="">Ninguno</option>
+            <?php foreach ($perfiles as $k => $p): ?><option value="<?= e($k) ?>"<?= $a['vigente'] === $k ? ' selected' : '' ?>><?= e($p['siglas']) ?></option><?php endforeach; ?>
+          </select></div>
+        <div><label for="ven-<?= (int) $pr['id'] ?>">Vence (mes)</label>
+          <input id="ven-<?= (int) $pr['id'] ?>" type="month" name="vence" value="<?= e($a['vence']) ?>"></div>
+        <div><span style="display:block;font-size:12px;color:#4b5563">En preparación</span>
+          <?php foreach ($perfiles as $k => $p): ?><label style="display:inline;font-size:14px;color:inherit;margin-right:10px"><input type="checkbox" name="preparacion[]" value="<?= e($k) ?>"<?= in_array($k, $a['preparacion'], true) ? ' checked' : '' ?>> <?= e($p['siglas']) ?></label><?php endforeach; ?></div>
+        <button class="btn" type="submit">Guardar</button>
+      </form>
+    </details>
+    <?php endif; ?>
+  </div>
+<?php endforeach; ?>
+</div>
+
+<div class="acr-nota">Esta es la primera etapa del módulo: los perfiles de los organismos y su alineación con el SEAES. La carga de evidencias, las tareas por responsable y la bitácora de mejora llegan en las etapas siguientes.</div>

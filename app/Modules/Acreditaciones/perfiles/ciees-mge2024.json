@@ -1,0 +1,375 @@
+{
+ "clave": "ciees-mge2024",
+ "siglas": "CIEES",
+ "organismo": "Comités Interinstitucionales para la Evaluación de la Educación Superior",
+ "marco": "Marco General de Evaluación 2024, marco específico de licenciatura escolarizada",
+ "version": "Octubre de 2024",
+ "aplica": "Programas de técnico superior universitario y licenciatura en modalidad escolarizada",
+ "niveles": [
+  "Categoría",
+  "Indicador"
+ ],
+ "estructura": [
+  {
+   "num": "1",
+   "nombre": "Contexto y propósito",
+   "grupo": "Eje I. Fundamento y diseño",
+   "hijos": [
+    {
+     "num": "1.1",
+     "nombre": "Pertinencia para la operación",
+     "seaes": [
+      "CRS",
+      "EXC",
+      "VAN",
+      "INSO",
+      "INT"
+     ],
+     "estandares": 3,
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "2",
+   "nombre": "Condiciones generales para la operación",
+   "grupo": "Eje I. Fundamento y diseño",
+   "hijos": [
+    {
+     "num": "2.1",
+     "nombre": "Efectividad de las disposiciones específicas que regulan su desarrollo",
+     "seaes": [
+      "CRS",
+      "ESG",
+      "EXC"
+     ],
+     "estandares": 4,
+     "formatos": []
+    },
+    {
+     "num": "2.2",
+     "nombre": "Efectividad de la gestión de los recursos para el cumplimiento de las metas operativas del programa",
+     "seaes": [
+      "INC"
+     ],
+     "estandares": 1,
+     "formatos": []
+    },
+    {
+     "num": "2.3",
+     "nombre": "Pertinencia de la estructura organizacional para la El plan de estudios es la pieza fundame en el estudiante, ya que el diseño curr estableciendo los objetivos, contenidos se utilizarán para lograr los aprendiza congruente con el modelo educativo inst conducen al cumplimiento del perfil de procesos de enseñanza y aprendizaje. El modelo educativo es un marco concept principios, enfoques y estrategias que proceso de enseñanza y aprendizaje en u define la filosofía subyacente, los obj enseñanza, la evaluación del aprendizaj estudiantes, y la relación entre la teo",
+     "seaes": [
+      "EXC",
+      "INSO",
+      "INT"
+     ],
+     "estandares": 2,
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "3",
+   "nombre": "Plan de estudios",
+   "grupo": "Eje II. Estrategia de formación",
+   "hijos": [
+    {
+     "num": "3.1",
+     "nombre": "Congruencia del perfil de egreso con el modelo educativo institucional",
+     "seaes": [
+      "CRS",
+      "EXC",
+      "VAN",
+      "INSO",
+      "INT"
+     ],
+     "estandares": 3,
+     "formatos": []
+    },
+    {
+     "num": "3.2",
+     "nombre": "Gestión del aprendizaje del estudiante",
+     "seaes": [
+      "EXC",
+      "INSO",
+      "INT"
+     ],
+     "estandares": 2,
+     "formatos": []
+    },
+    {
+     "num": "3.3",
+     "nombre": "Pertinencia y logro de los propósitos del plan de estudios",
+     "seaes": [
+      "CRS",
+      "VAN",
+      "INSO",
+      "INT"
+     ],
+     "estandares": 1,
+     "formatos": []
+    },
+    {
+     "num": "3.4",
+     "nombre": "Efectividad de las acciones para el desarrollo humano integral del estudiante",
+     "seaes": [
+      "CRS",
+      "ESG",
+      "VAN",
+      "INSO",
+      "INT"
+     ],
+     "estandares": 3,
+     "formatos": []
+    },
+    {
+     "num": "3.5",
+     "nombre": "Compromiso con la responsabilidad social",
+     "seaes": [
+      "CRS",
+      "EXC",
+      "VAN",
+      "INSO"
+     ],
+     "estandares": 2,
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "4",
+   "nombre": "Trayectoria de formación",
+   "grupo": "Eje II. Estrategia de formación",
+   "hijos": [
+    {
+     "num": "4.1",
+     "nombre": "Relevancia del sistema de información",
+     "seaes": [
+      "CRS",
+      "ESG",
+      "EXC",
+      "VAN",
+      "INT"
+     ],
+     "estandares": 3,
+     "formatos": []
+    },
+    {
+     "num": "4.2",
+     "nombre": "Relevancia del apoyo académico a los estudiantes durante su",
+     "seaes": [
+      "CRS",
+      "ESG",
+      "EXC",
+      "INSO"
+     ],
+     "estandares": 2,
+     "formatos": []
+    },
+    {
+     "num": "4.3",
+     "nombre": "Efectividad de las prácticas y las estancias profesionales",
+     "seaes": [
+      "VAN"
+     ],
+     "estandares": 2,
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "5",
+   "nombre": "Personal académico",
+   "grupo": "Eje III. Gestión de la formación",
+   "hijos": [
+    {
+     "num": "5.1",
+     "nombre": "Efectividad de las disposiciones específicas que regulan el perfil y el desarrollo del personal académico",
+     "seaes": [
+      "CRS",
+      "ESG",
+      "INC",
+      "EXC",
+      "VAN",
+      "INSO"
+     ],
+     "estandares": 2,
+     "formatos": []
+    },
+    {
+     "num": "5.2",
+     "nombre": "Efectividad del proceso de evaluación del personal académico",
+     "seaes": [
+      "CRS",
+      "ESG",
+      "INC",
+      "EXC",
+      "VAN",
+      "INSO",
+      "INT"
+     ],
+     "estandares": 3,
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "6",
+   "nombre": "Infraestructura académica",
+   "grupo": "Eje III. Gestión de la formación",
+   "hijos": [
+    {
+     "num": "6.1",
+     "nombre": "Eficacia de la gestión de los recursos y servicios de aprendizaje",
+     "seaes": [
+      "ESG",
+      "INC",
+      "EXC"
+     ],
+     "estandares": 3,
+     "formatos": []
+    },
+    {
+     "num": "6.2",
+     "nombre": "Idoneidad de los escenarios del proceso de enseñanza y aprendizaje para la formación de los estudiantes",
+     "seaes": [
+      "CRS",
+      "INC",
+      "EXC",
+      "VAN",
+      "INSO"
+     ],
+     "estandares": 1,
+     "formatos": []
+    },
+    {
+     "num": "6.3",
+     "nombre": "Efectividad de la biblioteca o centro de información",
+     "seaes": [],
+     "estandares": 1,
+     "formatos": []
+    },
+    {
+     "num": "6.4",
+     "nombre": "Efectividad de los espacios para el desarrollo humano integral",
+     "seaes": [
+      "INSO"
+     ],
+     "estandares": 1,
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "7",
+   "nombre": "Servicios de apoyo",
+   "grupo": "Eje III. Gestión de la formación",
+   "hijos": [
+    {
+     "num": "7.1",
+     "nombre": "Efectividad de los servicios de administración escolar",
+     "seaes": [
+      "INC"
+     ],
+     "estandares": 1,
+     "formatos": []
+    },
+    {
+     "num": "7.2",
+     "nombre": "Idoneidad de la movilidad estudiantil y de personal académico nacional e internacional. de bienestar estudiantil Los resultados del aprendizaje de los e de cumplimiento del perfil de egreso de educativo busca la excelencia de los es así como a su desempeño en diferentes á vez egresado. A partir de los objetivos egreso, su desempeño académico durante empleabilidad, se obtiene información v de los estudiantes y egresados para la",
+     "seaes": [
+      "VAN",
+      "INSO"
+     ],
+     "estandares": 3,
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "8",
+   "nombre": "Resultados de aprendizaje de los estudiantes y los egresados",
+   "grupo": "Eje IV. Resultados del programa educativo",
+   "hijos": [
+    {
+     "num": "8.1",
+     "nombre": "Logro del perfil de egreso",
+     "seaes": [
+      "INC",
+      "EXC",
+      "VAN",
+      "INT"
+     ],
+     "estandares": 3,
+     "formatos": []
+    },
+    {
+     "num": "8.2",
+     "nombre": "Desempeño sobresaliente de los estudiantes",
+     "seaes": [],
+     "estandares": 2,
+     "formatos": []
+    },
+    {
+     "num": "8.3",
+     "nombre": "Pertinencia del desempeño profesional de los egresados y titulados",
+     "seaes": [
+      "CRS",
+      "ESG",
+      "INC",
+      "EXC",
+      "VAN",
+      "INSO",
+      "INT"
+     ],
+     "estandares": 3,
+     "formatos": []
+    }
+   ]
+  }
+ ],
+ "portal": {
+  "nombre": "Guía para la Autoevaluación de Programas de Educación Superior",
+  "siglas": "GAPES",
+  "limites": {},
+  "captura": [
+   "Valoración de cada estándar del indicador",
+   "Evidencias de cada indicador, en el espacio compartido de la plataforma",
+   "Fortalezas y áreas de mejora",
+   "Acciones para mantener las fortalezas o atender las áreas de mejora"
+  ],
+  "reglas": [
+   "La plataforma trabaja en la nube, con usuario y contraseña del programa.",
+   "El informe de autoevaluación es la salida de la plataforma.",
+   "El informe de evaluación es la base del plan de mejora."
+  ]
+ },
+ "formatos": [],
+ "ciclo": [
+  "Solicitud",
+  "Autoevaluación en la GAPES",
+  "Visita de evaluación",
+  "Informe de evaluación",
+  "Dictamen",
+  "Plan de mejora"
+ ],
+ "seaes_fuente": "Estándares relacionados con cada criterio orientador (anexo del marco general)",
+ "fuentes": [
+  {
+   "titulo": "Marco General de Evaluación 2024",
+   "url": "https://www.ciees.edu.mx/documentos/MGE2024/MGE%202024.pdf"
+  },
+  {
+   "titulo": "Marco específico de licenciatura escolarizada",
+   "url": "https://www.ciees.edu.mx/documentos/MGE2024/anexos/Marco%20especifico%20TSU%20y%20licenciatura%20escolarizada.pdf"
+  },
+  {
+   "titulo": "Consideración de los criterios orientadores",
+   "url": "https://ciees.edu.mx/documentos/MGE2024/anexos/Consideraci%C3%B3n%20de%20los%20Criterios%20Orientadores%20de%20la%20PNEAES.pdf"
+  }
+ ],
+ "pendiente": [
+  "Pantallas de captura de la GAPES: solo se ven con cuenta del programa.",
+  "Límites de tamaño y nombre de archivos de la plataforma."
+ ]
+}

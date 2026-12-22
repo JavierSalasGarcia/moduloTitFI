@@ -1,0 +1,490 @@
+{
+ "clave": "conaic-mri2024",
+ "siglas": "CONAIC",
+ "organismo": "Consejo Nacional de Acreditación en Informática y Computación",
+ "marco": "Marco de Referencia Integral 2024",
+ "version": "Marzo de 2024",
+ "aplica": "Programas de informática y computación",
+ "niveles": [
+  "Categoría",
+  "Criterio"
+ ],
+ "estructura": [
+  {
+   "num": "1",
+   "nombre": "Plan de estudios",
+   "grupo": "Dimensión 1. Gestión del programa académico",
+   "hijos": [
+    {
+     "num": "1.1",
+     "nombre": "Fundamentación",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "1.2",
+     "nombre": "Perfil de ingreso",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "1.3",
+     "nombre": "Normativa para la permanencia, egreso y revalidación",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "1.4",
+     "nombre": "Programas de las asignaturas",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "1.5",
+     "nombre": "Contenidos",
+     "seaes": [
+      "CRS"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "1.6",
+     "nombre": "Flexibilidad curricular",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "1.7",
+     "nombre": "Evaluación y actualización",
+     "seaes": [
+      "VAN"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "1.8",
+     "nombre": "Definición, planeación y justificación de las competencias (Perfil) de egreso y su congruencia con los objetivos del programa",
+     "seaes": [
+      "EXC",
+      "INSO"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "1.9",
+     "nombre": "Difusión",
+     "seaes": [],
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "2",
+   "nombre": "Estudiantes",
+   "grupo": "Dimensión 1. Gestión del programa académico",
+   "hijos": [
+    {
+     "num": "2.1",
+     "nombre": "Selección",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "2.2",
+     "nombre": "Ingreso (estudiantes de nuevo ingreso)",
+     "seaes": [
+      "ESG",
+      "INC"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "2.3",
+     "nombre": "Trayectoria Escolar",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "2.4",
+     "nombre": "Obtención del Grado",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "2.5",
+     "nombre": "Movilidad Internacional de los estudiantes",
+     "seaes": [
+      "VAN",
+      "INSO"
+     ],
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "3",
+   "nombre": "Formación integral",
+   "grupo": "Dimensión 1. Gestión del programa académico",
+   "hijos": [
+    {
+     "num": "3.1",
+     "nombre": "Cultura de paz, equidad de género, sustentabilidad y formación integral de estudiantes",
+     "seaes": [
+      "ESG"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "3.2",
+     "nombre": "Impacto en la formación integral del estudiante",
+     "seaes": [],
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "4",
+   "nombre": "Gestión y operación",
+   "grupo": "Dimensión 1. Gestión del programa académico",
+   "hijos": [
+    {
+     "num": "4.1",
+     "nombre": "Planeación",
+     "seaes": [
+      "EXC"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "4.2",
+     "nombre": "Gestión",
+     "seaes": [
+      "EXC"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "4.3",
+     "nombre": "Operación",
+     "seaes": [
+      "EXC"
+     ],
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "5",
+   "nombre": "Sistema interno de calidad",
+   "grupo": "Dimensión 1. Gestión del programa académico",
+   "hijos": [
+    {
+     "num": "5.1",
+     "nombre": "Implementación y revisión periódica del Sistema Interno de Calidad (SIC)",
+     "seaes": [
+      "EXC"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "5.2",
+     "nombre": "Proceso de seguimiento, modificación y acreditación del programa académico",
+     "seaes": [],
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "6",
+   "nombre": "Personal académico",
+   "grupo": "Dimensión 2. Recursos",
+   "hijos": [
+    {
+     "num": "6.1",
+     "nombre": "Reclutamiento, Selección, Contratación y Reemplazo de Personal Académico",
+     "seaes": [
+      "ESG"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "6.2",
+     "nombre": "Desarrollo",
+     "seaes": [
+      "VAN",
+      "INSO",
+      "INT"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "6.3",
+     "nombre": "Categorización y nivel de estudios",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "6.4",
+     "nombre": "Distribución de la carga académica de los docentes de tiempo completo o equivalente",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "6.5",
+     "nombre": "Evaluación al personal académico",
+     "seaes": [
+      "INSO",
+      "INT"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "6.6",
+     "nombre": "Promoción del personal académico",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "6.7",
+     "nombre": "Movilidad Internacional del personal académico",
+     "seaes": [
+      "VAN",
+      "INSO"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "6.8",
+     "nombre": "Competencias digitales del personal académico",
+     "seaes": [
+      "VAN",
+      "INSO"
+     ],
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "7",
+   "nombre": "Servicios de apoyo para el aprendizaje",
+   "grupo": "Dimensión 2. Recursos",
+   "hijos": [
+    {
+     "num": "7.1",
+     "nombre": "Tutorías",
+     "seaes": [
+      "INSO"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "7.2",
+     "nombre": "Asesorías académicas",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "7.3",
+     "nombre": "Biblioteca – acceso a la información",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "7.4",
+     "nombre": "Plataforma tecnológica y de aprendizaje",
+     "seaes": [
+      "EXC"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "7.5",
+     "nombre": "Material y Recursos de Aprendizaje utilizando tecnología educativa",
+     "seaes": [
+      "EXC",
+      "VAN"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "7.6",
+     "nombre": "Integración de los actores del aprendizaje",
+     "seaes": [
+      "EXC"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "7.7",
+     "nombre": "Agenda digital y modelo educativo híbrido",
+     "seaes": [
+      "VAN"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "7.8",
+     "nombre": "Acceso universal del aprendizaje",
+     "seaes": [
+      "INC",
+      "EXC",
+      "INT"
+     ],
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "8",
+   "nombre": "Infraestructura y equipamiento",
+   "grupo": "Dimensión 2. Recursos",
+   "hijos": [
+    {
+     "num": "8.1",
+     "nombre": "Infraestructura",
+     "seaes": [
+      "EXC"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "8.2",
+     "nombre": "Equipamiento",
+     "seaes": [
+      "EXC"
+     ],
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "9",
+   "nombre": "Resultados de aprendizaje",
+   "grupo": "Dimensión 3. Resultados del programa académico",
+   "hijos": [
+    {
+     "num": "9.1",
+     "nombre": "Sistema de garantía de resultados a través del cumplimiento del perfil de egreso",
+     "seaes": [
+      "EXC",
+      "VAN",
+      "INSO"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "9.2",
+     "nombre": "Estímulos al rendimiento académico para mejora del desempeño del estudiante",
+     "seaes": [],
+     "formatos": []
+    }
+   ]
+  },
+  {
+   "num": "10",
+   "nombre": "Resultados de gestión",
+   "grupo": "Dimensión 3. Resultados del programa académico",
+   "hijos": [
+    {
+     "num": "10.1",
+     "nombre": "Responsabilidad social universitaria (RSU)",
+     "seaes": [
+      "CRS"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "10.2",
+     "nombre": "Vinculación con los sectores público, privado y social",
+     "seaes": [
+      "VAN",
+      "INSO"
+     ],
+     "formatos": []
+    },
+    {
+     "num": "10.3",
+     "nombre": "Seguimiento de egresados",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "10.4",
+     "nombre": "Bolsa de trabajo",
+     "seaes": [],
+     "formatos": []
+    },
+    {
+     "num": "10.5",
+     "nombre": "Impacto de proyectos de trabajos recepcionales",
+     "seaes": [
+      "VAN",
+      "INSO"
+     ],
+     "formatos": []
+    }
+   ]
+  }
+ ],
+ "portal": {
+  "nombre": "Sistema en línea del CONAIC",
+  "siglas": "",
+  "limites": {},
+  "captura": [
+   "Respuesta de cada criterio en el instrumento de evaluación",
+   "Evidencias documentales de cada criterio",
+   "Al cierre de cada categoría: fortalezas, debilidades y plan de trabajo",
+   "Registro de quienes participaron en la autoevaluación"
+  ],
+  "reglas": [
+   "El informe de autoevaluación se entrega al menos 30 días naturales antes de la visita.",
+   "Las recomendaciones del dictamen se integran en un plan de mejora con plazos."
+  ]
+ },
+ "formatos": [
+  {
+   "clave": "FA",
+   "nombre": "Formato para la autoevaluación",
+   "criterio": "",
+   "tipo": "pdf",
+   "campos": []
+  },
+  {
+   "clave": "CV",
+   "nombre": "Currículum vitae resumido",
+   "criterio": "6.3",
+   "tipo": "docx",
+   "campos": []
+  },
+  {
+   "clave": "CT",
+   "nombre": "Competencias transversales y específicas por perfil",
+   "criterio": "1.8",
+   "tipo": "xlsx",
+   "campos": []
+  }
+ ],
+ "ciclo": [
+  "Solicitud de acreditación",
+  "Autoevaluación",
+  "Visita de evaluación",
+  "Dictamen",
+  "Seguimiento para la mejora continua"
+ ],
+ "seaes_fuente": "Figura de inclusión de criterios transversales del marco",
+ "fuentes": [
+  {
+   "titulo": "Marco de Referencia Integral 2024",
+   "url": "https://conaic.net/publicaciones/1.%20Marco%20de%20Referencia%20integrado%20de%20CONAIC%202024.pdf"
+  },
+  {
+   "titulo": "Formatos y documentos del CONAIC",
+   "url": "https://conaic.net/formatos.html"
+  }
+ ],
+ "pendiente": [
+  "Indicadores de cada criterio, tal como aparecen en el formato de autoevaluación 2024.",
+  "Límites de tamaño y nombre de archivos del sistema en línea.",
+  "Competencias específicas por perfil: los enlaces del sitio oficial no responden."
+ ]
+}
