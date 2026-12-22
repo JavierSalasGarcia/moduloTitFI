@@ -68,7 +68,7 @@ ul.lista b{color:var(--verde)}
 .lamina[data-paso="1"] .viaja{left:330px}.lamina[data-paso="2"] .viaja{left:568px}.lamina[data-paso="3"] .viaja,.lamina[data-paso="4"] .viaja{left:806px}
 /* E: marcador del año */
 .hoy{position:absolute;top:92px;left:3%;width:4px;height:58px;background:var(--rojo);border-radius:2px;transition:left 1.6s ease}
-.lamina[data-l=E][data-paso="2"] .hoy{left:50%}.lamina[data-l=E][data-paso="3"] .hoy{left:66%}.lamina[data-l=E][data-paso="4"] .hoy{left:97%}
+.lamina[data-l=E][data-paso="2"] .hoy{left:50%}.lamina[data-l=E][data-paso="3"] .hoy{left:97%}.lamina[data-l=E][data-paso="4"] .hoy{left:97%}
 .tramo{position:absolute;height:30px;border-radius:15px;font-size:15px;color:#fff;display:flex;align-items:center;justify-content:center}
 /* F: tablero */
 table.tab{border-collapse:collapse;width:100%;font-size:14.5px;background:#fff;border-radius:12px;overflow:hidden}
@@ -197,11 +197,11 @@ table.hoja{border-collapse:collapse;width:100%;font-size:13.5px}
   <div class="abs" style="left:44px;right:44px;top:70px;height:190px">
     <div data-p="1"><div class="eje crece" style="left:0;right:0;top:118px"></div><div class="et" style="left:3%;top:154px;font-size:15px">Febrero</div><div class="et" style="left:97%;top:154px;font-size:15px">Enero</div></div>
     <div data-p="2"><div class="tramo crece" style="left:3%;width:46%;top:106px;background:var(--verde2)">Periodo A · febrero a julio</div><div class="tramo crece" style="left:51%;width:46%;top:106px;background:var(--verde)">Periodo B · agosto a enero</div></div>
-    <div data-p="3"><div class="abs ok pop late" style="left:calc(66% - 18px);top:52px;background:var(--oro)">1</div><div class="et" style="left:66%;top:28px;font-size:15px;color:var(--oro);font-weight:700">Corte del periodo A · 30 de septiembre</div></div>
+    <div data-p="3"><div class="abs ok pop late" style="left:calc(50% - 18px);top:52px;background:var(--oro)">1</div><div class="et" style="left:50%;top:28px;font-size:15px;color:var(--oro);font-weight:700">Corte del periodo A · 1 de agosto</div><div class="abs ok pop late" style="--i:8;left:calc(97% - 18px);top:52px;background:var(--oro)">2</div><div class="et" style="left:87%;top:28px;font-size:15px;color:var(--oro);font-weight:700">Corte del periodo B · 1 de febrero</div></div>
     <div class="hoy" data-p="1"></div>
   </div>
   <div class="fila abs" data-p="3" style="left:44px;right:44px;top:262px">
-    <div class="caja col pop" style="--i:3"><p><b style="color:var(--oro)">2.º corte:</b> el del periodo B, el 31 de marzo del año siguiente.</p></div>
+    <div class="caja col pop" style="--i:3"><p><b style="color:var(--oro)">Las clases acaban en junio y en diciembre.</b> Cada corte llega dos meses después.</p></div>
     <div class="caja col pop" style="--i:6"><p><b>¿Por qué dos meses después?</b> Uno para que cierren las calificaciones y otro para procesar los datos.</p></div>
   </div>
   <div class="fila abs" data-p="4" style="left:44px;right:44px;top:352px">
@@ -294,7 +294,7 @@ table.hoja{border-collapse:collapse;width:100%;font-size:13.5px}
   <p class="sub">&nbsp;</p>
   <div class="fila">
     <div class="caja col" data-p="1" style="border-color:var(--verde)"><h2>🔒 Ya está definido</h2>
-      <ul class="lista"><li class="pop" style="--i:1">Una comisión por criterio</li><li class="pop" style="--i:5">El año va de febrero a enero</li><li class="pop" style="--i:9">Dos cortes: 30 de septiembre y 31 de marzo</li><li class="pop" style="--i:13">Siempre valida otra persona</li></ul></div>
+      <ul class="lista"><li class="pop" style="--i:1">Una comisión por criterio</li><li class="pop" style="--i:5">El año va de febrero a enero</li><li class="pop" style="--i:9">Dos cortes: 1 de agosto y 1 de febrero</li><li class="pop" style="--i:13">Siempre valida otra persona</li></ul></div>
     <div class="caja col" data-p="2" style="border-color:var(--oro)"><h2 style="color:var(--oro)">✎ Tú nos dices si es así</h2>
       <ul class="lista"><li class="pop" style="--i:1">Qué área entrega cada dato y cuándo</li><li class="pop" style="--i:6">Qué hace cada participante</li><li class="pop" style="--i:11">Qué se entrega en cada corte</li><li class="pop" style="--i:16">Si conviene juntar criterios en una comisión</li></ul></div>
   </div>
@@ -307,7 +307,7 @@ table.hoja{border-collapse:collapse;width:100%;font-size:13.5px}
   <table class="hoja">
     <tr><th>Ficha</th><th>N</th><th>Dato que se necesita</th><th>Quién lo entrega (supuesto)</th><th>Cuándo (supuesto)</th><th>¿Es correcto?</th><th>Quién lo entrega en realidad</th><th>Cuándo está disponible</th></tr>
     <tr data-p="1"><td class="g">1.5</td><td class="g">1</td><td class="g">Dato de ejemplo que la comisión necesita</td><td class="g">Área que supusimos</td><td class="g">Cada corte</td><td class="a"><span data-p="2"><em class="teclea">Sí</em></span></td><td class="a"></td><td class="a"></td></tr>
-    <tr data-p="1"><td class="g">1.5</td><td class="g">2</td><td class="g">Otro dato de ejemplo</td><td class="g">Área que supusimos</td><td class="g">Corte de marzo</td><td class="a"><span data-p="2"><em class="teclea" style="--i:2">No</em></span></td><td class="a"><span data-p="2"><span class="teclea" style="--i:3">El área que de verdad lo tiene</span></span></td><td class="a"><span data-p="2"><span class="teclea" style="--i:5">En junio</span></span></td></tr>
+    <tr data-p="1"><td class="g">1.5</td><td class="g">2</td><td class="g">Otro dato de ejemplo</td><td class="g">Área que supusimos</td><td class="g">Corte de febrero</td><td class="a"><span data-p="2"><em class="teclea" style="--i:2">No</em></span></td><td class="a"><span data-p="2"><span class="teclea" style="--i:3">El área que de verdad lo tiene</span></span></td><td class="a"><span data-p="2"><span class="teclea" style="--i:5">En junio</span></span></td></tr>
     <tr data-p="1"><td class="g">1.5</td><td class="g">3</td><td class="g">Un dato más</td><td class="g">Área que supusimos</td><td class="g">Una vez al año</td><td class="a"><span data-p="3"><em class="teclea">No sé</em></span></td><td class="a"><span data-p="3"><span class="teclea" style="--i:2">Preguntar a…</span></span></td><td class="a"></td></tr>
   </table>
   <div class="fila" style="margin-top:14px">

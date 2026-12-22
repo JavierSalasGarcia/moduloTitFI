@@ -16,7 +16,7 @@
     {
      "dato": "Estadística de aspirantes, aceptados e inscritos por sexo y procedencia",
      "fuente": "Control Escolar",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     },
     {
      "dato": "Materiales de promoción de la carrera y quién los aprobó",
@@ -26,7 +26,7 @@
     {
      "dato": "Casos de excepción a los requisitos, si los hubo",
      "fuente": "Control Escolar",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -81,7 +81,7 @@
     {
      "dato": "Casos atendidos en el año (revalidaciones, equivalencias, movilidad)",
      "fuente": "Control Escolar",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -125,7 +125,7 @@
     {
      "dato": "Constancias de capacitación del personal académico y administrativo en datos personales",
      "fuente": "Subdirección Administrativa",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -174,7 +174,7 @@
     {
      "dato": "Uso de herramientas de detección de similitud y casos atendidos",
      "fuente": "Titulación y academias",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -231,7 +231,7 @@
     {
      "dato": "Resultados de exámenes integradores de egreso, si se aplican",
      "fuente": "Titulación",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     },
     {
      "dato": "Medidas de respaldo y seguridad de la información escolar",
@@ -303,12 +303,12 @@
     {
      "dato": "Estadística de uso de servicios médicos y psicológicos por estudiantes de la carrera",
      "fuente": "El área que presta el servicio",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     },
     {
      "dato": "Lista de tutores y asesores con su formación y capacitación",
      "fuente": "Tutoría académica",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -370,7 +370,7 @@
     {
      "dato": "Cumplimiento y tipo de actividades de servicio social",
      "fuente": "Extensión y Vinculación",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -431,7 +431,7 @@
     {
      "dato": "Estadística de aplicación de los protocolos, sin datos personales",
      "fuente": "La instancia que los aplica",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -665,7 +665,7 @@
     {
      "dato": "Estudiantes en movilidad y cursos tomados fuera de la carrera",
      "fuente": "Control Escolar",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     },
     {
      "dato": "Optativas ofertadas y su demanda",
@@ -721,7 +721,7 @@
     {
      "dato": "Minutas con grupos de interés donde se revisaron los objetivos",
      "fuente": "Responsable de la ficha 7.1",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     },
     {
      "dato": "Actividades de difusión hacia estudiantes, profesores y externos",
@@ -1246,7 +1246,7 @@
     {
      "dato": "Evaluación por pares o por la academia",
      "fuente": "Academias",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     },
     {
      "dato": "Cursos de formación docente y disciplinar tomados por la planta",
@@ -1365,12 +1365,12 @@
     {
      "dato": "Convocatorias, concursos de oposición y sus actas",
      "fuente": "Subdirección Académica",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     },
     {
      "dato": "Programas de estímulos y promociones obtenidas por la planta",
      "fuente": "Subdirección Administrativa",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -1660,7 +1660,7 @@
     {
      "dato": "Resultados de valoración de objetivos educacionales",
      "fuente": "Responsable de la ficha 3.2",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     },
     {
      "dato": "Índices de rendimiento escolar por cohorte",

@@ -10,8 +10,8 @@ use App\Modules\Metas\Services\Puestos;
  * Seguimiento continuo de cada criterio: encargados, evidencias y cortes semestrales.
  *
  * Periodos: «2027A» (febrero a julio) y «2027B» (agosto a enero). El corte de cada periodo vence dos meses
- * después de terminar el semestre (30 de septiembre y 31 de marzo): un mes para el cierre de calificaciones y
- * otro para procesar los datos. La comisión del año N corre de febrero de N a enero de N+1 y cubre NA y NB.
+ * después de terminar las clases (acaban en junio y en diciembre): el 1 de agosto y el 1 de febrero. Un mes para
+ * el cierre de calificaciones y otro para procesar los datos. La comisión del año N corre de febrero de N a enero de N+1 y cubre NA y NB.
  * Nadie valida lo suyo: valida quien tiene un papel superior y es otra persona.
  */
 final class Seguimiento
@@ -44,7 +44,7 @@ final class Seguimiento
     public static function vence(string $periodo): string
     {
         $a = (int) substr($periodo, 0, 4);
-        return $periodo[4] === 'A' ? $a . '-09-30' : ($a + 1) . '-03-31';
+        return $periodo[4] === 'A' ? $a . '-08-01' : ($a + 1) . '-02-01';
     }
 
     public static function vencido(string $periodo): bool

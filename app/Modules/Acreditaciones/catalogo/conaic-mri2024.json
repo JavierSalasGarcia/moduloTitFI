@@ -73,7 +73,7 @@
     {
      "dato": "Resultados del examen de admisión y de diagnóstico de nuevo ingreso",
      "fuente": "Control Escolar",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -270,7 +270,7 @@
     {
      "dato": "Estudiantes en estancias o prácticas con valor curricular",
      "fuente": "Extensión y Vinculación",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     },
     {
      "dato": "Normativa que permite la flexibilidad",
@@ -484,7 +484,7 @@
     {
      "dato": "Estadística de aspirantes y aceptados",
      "fuente": "Control Escolar",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -523,17 +523,17 @@
     {
      "dato": "Diagnóstico o caracterización de nuevo ingreso",
      "fuente": "Tutoría académica y Control Escolar",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     },
     {
      "dato": "Programa del curso de inducción y lista de asistencia",
      "fuente": "Coordinación de la carrera",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     },
     {
      "dato": "Programas de inclusión y estudiantes atendidos",
      "fuente": "El área de apoyo al estudiante",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -657,7 +657,7 @@
     {
      "dato": "Egresados sin título por cohorte",
      "fuente": "Control Escolar y Titulación",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -703,7 +703,7 @@
     {
      "dato": "Estudiantes en movilidad internacional, presencial o virtual",
      "fuente": "El área de cooperación o movilidad",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     },
     {
      "dato": "Convenios internacionales vigentes",
@@ -713,7 +713,7 @@
     {
      "dato": "Estudiantes extranjeros recibidos",
      "fuente": "Control Escolar",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -1008,7 +1008,7 @@
     {
      "dato": "Resultados de seguimiento de egresados y empleadores",
      "fuente": "Responsable de la ficha 10.3",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     },
     {
      "dato": "Hallazgos de las demás fichas",
@@ -1123,7 +1123,7 @@
     {
      "dato": "Convocatorias, concursos y actas del año",
      "fuente": "Subdirección Académica",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     },
     {
      "dato": "Normativa de ingreso del personal académico",
@@ -1345,7 +1345,7 @@
     {
      "dato": "Profesores beneficiados con estímulos",
      "fuente": "Subdirección Administrativa",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -1392,7 +1392,7 @@
     {
      "dato": "Promociones obtenidas por la planta",
      "fuente": "Subdirección Administrativa",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -1432,12 +1432,12 @@
     {
      "dato": "Estancias, sabáticos y ponencias internacionales de la planta",
      "fuente": "Cada profesor y la Coordinación de Investigación",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     },
     {
      "dato": "Profesores visitantes recibidos",
      "fuente": "Coordinación de la carrera",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -1527,12 +1527,12 @@
     {
      "dato": "Capacitación de tutores",
      "fuente": "Tutoría académica",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     },
     {
      "dato": "Evaluación del programa por los estudiantes",
      "fuente": "Tutoría académica",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -1867,17 +1867,17 @@
     {
      "dato": "Becas y apoyos por tipo",
      "fuente": "El área de becas",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     },
     {
      "dato": "Estudiantes con discapacidad atendidos y adecuaciones",
      "fuente": "El área de apoyo al estudiante",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     },
     {
      "dato": "Proyectos de servicio a la comunidad",
      "fuente": "Extensión y Vinculación",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -2055,7 +2055,7 @@
     {
      "dato": "Opinión de egresados y empleadores sobre las competencias",
      "fuente": "Responsable de la ficha 10.3",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -2114,7 +2114,7 @@
     {
      "dato": "Reconocimientos y premiaciones",
      "fuente": "Coordinación de la carrera",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     },
     {
      "dato": "Difusión de convocatorias",
@@ -2222,7 +2222,7 @@
     {
      "dato": "Actas del consejo de vinculación o su equivalente",
      "fuente": "Coordinación de la carrera",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [
@@ -2390,7 +2390,7 @@
     {
      "dato": "Proyectos con empresas o instituciones",
      "fuente": "Extensión y Vinculación y asesores",
-     "cuando": "Corte de marzo"
+     "cuando": "Corte de febrero"
     }
    ],
    "responsable": [

@@ -236,8 +236,8 @@ final class Catalogo
             $pdf->MultiCell(0, 4.5, $l1('De febrero de ' . $anio . ' a enero de ' . ($anio + 1) . '. Dos cortes: el del periodo de febrero a julio y el de agosto a enero.'), 0, 'L');
 
             self::rotulo($pdf, 'Lo que se entrega en cada corte');
-            self::bloque($pdf, 'Corte del periodo ' . $anio . 'A · fecha límite 30/09/' . $anio, $f['cortes']['A'] ?: ['Sin entrega en este corte; solo la nota del periodo si hubo cambios.']);
-            self::bloque($pdf, 'Corte del periodo ' . $anio . 'B · fecha límite 31/03/' . ($anio + 1), $f['cortes']['B'] ?: ['Sin entrega en este corte; solo la nota del periodo si hubo cambios.']);
+            self::bloque($pdf, 'Corte del periodo ' . $anio . 'A · fecha límite 01/08/' . $anio, $f['cortes']['A'] ?: ['Sin entrega en este corte; solo la nota del periodo si hubo cambios.']);
+            self::bloque($pdf, 'Corte del periodo ' . $anio . 'B · fecha límite 01/02/' . ($anio + 1), $f['cortes']['B'] ?: ['Sin entrega en este corte; solo la nota del periodo si hubo cambios.']);
             $pdf->SetFont('Helvetica', 'I', 8.5);
             $pdf->SetX(27);
             $pdf->MultiCell(164, 4, $l1('En cada corte el responsable escribe una nota de lo que cambió y lo que se encontró. Lo que se sube después de la fecha queda marcado como extemporáneo.'), 0, 'L');

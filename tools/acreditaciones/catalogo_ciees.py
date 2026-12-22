@@ -18,7 +18,7 @@ def ficha(pide, entradas, responsable, colaborador, areas, a, b, estandares, coo
 
 UNA = 'Una vez; se actualiza si cambia'
 ANUAL = 'Una vez al año'
-MAR = 'Corte de marzo'
+MAR = 'Corte de febrero'
 F = {}
 
 F['1.1'] = ficha('Que la misión, la visión y los objetivos de la carrera sean claros, conocidos, aprobados en grupo colegiado y congruentes con los institucionales, y que un estudio de pertinencia muestre cómo la carrera responde a las necesidades de las partes interesadas y a las tendencias de la disciplina.',

@@ -103,10 +103,10 @@ pasos:
     hacer:
       - lamina: [acreditacion, E-1]
       - lamina: [acreditacion, E-2]
-  # Pantalla: aparece la marca del corte del 30 de septiembre y los recuadros del segundo corte y del porqué.
+  # Pantalla: aparecen las marcas de los cortes del 1 de agosto y del 1 de febrero y los recuadros del segundo corte y del porqué.
   - decir: >-
-      Cada periodo termina con un corte, dos meses después de que acaba el semestre: el 30 de septiembre y el 31 de
-      marzo. Esos dos meses dan tiempo a que cierren las calificaciones y se procesen los datos.
+      Cada periodo termina con un corte, dos meses después de que acaban las clases: el 1 de agosto y el 1 de
+      febrero. Esos dos meses dan tiempo a que cierren las calificaciones y se procesen los datos.
     hacer:
       - lamina: [acreditacion, E-3]
   # Pantalla: recuadros dorados «Antes de iniciar: oficio de comisión» y «Al terminar el año: constancia».

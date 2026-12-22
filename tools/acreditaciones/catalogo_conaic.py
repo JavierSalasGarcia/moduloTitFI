@@ -19,7 +19,7 @@ def ficha(pide, entradas, responsable, colaborador, areas, a, b, evidencias, coo
 
 UNA = 'Una vez; se actualiza si cambia'
 ANUAL = 'Una vez al año'
-MAR = 'Corte de marzo'
+MAR = 'Corte de febrero'
 F = {}
 
 # ---------------------------------------------------------------- 1. Plan de estudios
