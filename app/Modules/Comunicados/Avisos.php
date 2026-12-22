@@ -74,6 +74,13 @@ final class Avisos
         $programas = array_values(array_unique(array_filter(array_map('intval', (array) ($datos['programas'] ?? [])))));
         $vence = (string) ($datos['vence_en'] ?? '');
         $deptoId = (int) ($datos['depto_id'] ?? 0);
+        // Semestres a los que va dirigido (opcional, solo aplica al alumnado): mismo criterio que los eventos.
+        $semestre = static fn(mixed $v): ?int => ((int) $v >= 1 && (int) $v <= \App\Modules\Eventos\Clasificacion::SEMESTRE_MAX) ? (int) $v : null;
+        $semMin = $destinatarios === 'profesor' ? null : $semestre($datos['semestre_min'] ?? null);
+        $semMax = $destinatarios === 'profesor' ? null : $semestre($datos['semestre_max'] ?? null);
+        if ($semMin !== null && $semMax !== null && $semMin > $semMax) {
+            [$semMin, $semMax] = [$semMax, $semMin];
+        }
         if ($titulo === '' || $contenido === '' || !in_array($alcance, ['todos', 'licenciatura', 'posgrado', 'programa'], true) || !isset(self::DESTINATARIOS[$destinatarios])) {
             throw new \InvalidArgumentException('Completa título, contenido, destinatarios y alcance.');
         }
@@ -108,6 +115,10 @@ final class Avisos
         if ($vence !== '') {
             Database::ejecutar('INSERT INTO ajustes (clave,valor,descripcion) VALUES (?,?,?)', ['comunicado_vence_' . $id, $vence, 'Vigencia del aviso']);
         }
+        if ($semMin !== null || $semMax !== null) {
+            Database::ejecutar('INSERT INTO ajustes (clave,valor,descripcion) VALUES (?,?,?)',
+                ['comunicado_semestres_' . $id, ($semMin ?? 1) . '-' . ($semMax ?? \App\Modules\Eventos\Clasificacion::SEMESTRE_MAX), 'Semestres a los que va dirigido el aviso']);
+        }
         return $id;
     }
 
@@ -140,6 +151,16 @@ final class Avisos
             $params = array_merge($params, $programas);
         }
         $sql = "(c.destinatarios = 'todos' OR c.destinatarios IN (" . implode(',', array_fill(0, count($roles), '?')) . ')) AND (' . implode(' OR ', $alcance) . ')';
+        // Aviso dirigido a ciertos semestres: no lo ve el alumno que declaró otro semestre en su perfil. Quien no lo ha declarado sí lo ve
+        // (igual que en los eventos), porque no se puede saber si le corresponde.
+        if ($roles === ['alumno']) {
+            $s = \App\Modules\Eventos\Clasificacion::preferencias(Auth::id())['semestre'];
+            if ($s !== null) {
+                $sql .= " AND NOT EXISTS (SELECT 1 FROM ajustes sa WHERE sa.clave = CONCAT('comunicado_semestres_', c.id)"
+                    . " AND (? < CAST(SUBSTRING_INDEX(sa.valor, '-', 1) AS UNSIGNED) OR ? > CAST(SUBSTRING_INDEX(sa.valor, '-', -1) AS UNSIGNED)))";
+                array_push($params, $s, $s);
+            }
+        }
         return [$sql, $params];
     }
 
@@ -147,7 +168,8 @@ final class Avisos
     public static function visibles(bool $puedeEmitir): array
     {
         $sql = 'SELECT c.*, d.nombre AS depto, u2.nombre AS autor, p.siglas,
-                   (SELECT a.valor FROM ajustes a WHERE a.clave = CONCAT(\'comunicado_vence_\', c.id)) AS vence_en
+                   (SELECT a.valor FROM ajustes a WHERE a.clave = CONCAT(\'comunicado_vence_\', c.id)) AS vence_en,
+                   (SELECT a.valor FROM ajustes a WHERE a.clave = CONCAT(\'comunicado_semestres_\', c.id)) AS semestres
                    FROM comunicados c
                    JOIN departamentos d ON d.id = c.depto_id
                    JOIN usuarios u2 ON u2.id = c.autor_id
@@ -185,6 +207,15 @@ final class Avisos
             'posgrado' => 'de Posgrado',
             default => 'de todos los programas',
         };
-        return $quien . ' ' . $donde;
+        return $quien . ' ' . $donde . self::semestres($c);
+    }
+
+    /** « · 6.° semestre» o « · 6.° a 8.° semestre» si el aviso se dirige a ciertos semestres (no aplica a avisos solo para profesores). */
+    public static function semestres(array $c): string
+    {
+        if (($c['destinatarios'] ?? '') === 'profesor' || !preg_match('/^(\d{1,2})-(\d{1,2})$/D', (string) ($c['semestres'] ?? ''), $m)) {
+            return '';
+        }
+        return ' · ' . ((int) $m[1] === (int) $m[2] ? (int) $m[1] . '.° semestre' : (int) $m[1] . '.° a ' . (int) $m[2] . '.° semestre');
     }
 }

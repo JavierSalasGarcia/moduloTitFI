@@ -81,7 +81,8 @@ final class AvisoController extends Controller
         }
         return Database::una(
             "SELECT c.*, d.nombre AS depto, u.nombre AS autor, p.siglas,
-                    (SELECT a.valor FROM ajustes a WHERE a.clave = CONCAT('comunicado_vence_', c.id)) AS vence_en
+                    (SELECT a.valor FROM ajustes a WHERE a.clave = CONCAT('comunicado_vence_', c.id)) AS vence_en,
+                    (SELECT a.valor FROM ajustes a WHERE a.clave = CONCAT('comunicado_semestres_', c.id)) AS semestres
                FROM comunicados c JOIN departamentos d ON d.id = c.depto_id JOIN usuarios u ON u.id = c.autor_id
                LEFT JOIN programas p ON p.id = c.programa_id WHERE c.token = ?", [$token]);
     }

@@ -66,6 +66,7 @@ final class ComunicadosController extends Controller
                 'titulo' => $this->post('titulo'), 'contenido' => $this->post('contenido'), 'alcance' => $this->post('alcance'),
                 'destinatarios' => $this->post('destinatarios') ?: 'todos', 'programas' => $_POST['programas'] ?? [],
                 'vence_en' => $this->post('vence_en'), 'depto_id' => (int) $this->post('depto_id'),
+                'semestre_min' => $this->post('semestre_min'), 'semestre_max' => $this->post('semestre_max'),
             ]);
         } catch (\InvalidArgumentException $e) {
             flash('error', $e->getMessage());

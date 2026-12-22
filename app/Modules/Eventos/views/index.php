@@ -112,6 +112,12 @@ if (!$visitante) {
         <legend>Programas a los que aplica</legend>
         <?php foreach ($programas as $p): ?><label style="display:block;font-weight:400"><input type="checkbox" name="programas[]" value="<?= (int) $p['id'] ?>"> <?= e($p['siglas']) ?> · <?= e($p['nombre']) ?></label><?php endforeach; ?>
       </fieldset>
+      <fieldset style="border:1px solid var(--gris-200);border-radius:6px;padding:8px 12px">
+        <legend>Semestres (opcional, solo para alumnos)</legend>
+        <label style="display:inline-block;font-weight:400;margin-right:14px">Desde <select name="semestre_min"><option value="">Cualquiera</option><?php for ($s = 1; $s <= \App\Modules\Eventos\Clasificacion::SEMESTRE_MAX; $s++): ?><option value="<?= $s ?>"><?= $s ?>.°</option><?php endfor; ?></select></label>
+        <label style="display:inline-block;font-weight:400">Hasta <select name="semestre_max"><option value="">Cualquiera</option><?php for ($s = 1; $s <= \App\Modules\Eventos\Clasificacion::SEMESTRE_MAX; $s++): ?><option value="<?= $s ?>"><?= $s ?>.°</option><?php endfor; ?></select></label>
+        <small class="ayuda-form">Para un solo semestre elige el mismo en ambos. No lo ven los alumnos que declararon otro semestre en su perfil; quienes no lo han declarado sí lo reciben.</small>
+      </fieldset>
       <label>Contenido <span class="req">*</span><textarea name="contenido" rows="5" required></textarea></label>
       <label>Vigente hasta (opcional)<input type="date" name="vence_en"><small class="ayuda-form">Después de esta fecha pasa al archivo.</small></label>
       <label style="font-weight:400"><input type="checkbox" name="publico" value="1"> Se puede consultar sin iniciar sesión (página pública de avisos)</label>

@@ -46,7 +46,7 @@ al leer la página. Cada receta da la ruta, los campos que espera el controlador
 actualizar su receta; `tools/prueba_e2e.py` falla si un campo de la receta ya no aparece en el controlador. Para agregar una
 tarea compuesta nueva: una entrada en `Recetas::todas()`, su clave en el esquema de `trazafi_receta` y un ejemplo en el manual.
 
-Límite conocido: un aviso oficial no se segmenta por semestre (solo los eventos, que requieren cartel).
+Los avisos oficiales se segmentan también por semestre (`semestre_min`, `semestre_max`, guardados en el ajuste `comunicado_semestres_<id>`): no los ve el alumno que declaró otro semestre; quien no lo ha declarado sí.
 
 ## Llaves
 

@@ -55,10 +55,10 @@ Traza FI no tiene mensajes privados: escribirle a alguien es abrir una solicitud
 T,
             ],
             'aviso' => [
-                'titulo' => 'Publicar un aviso oficial para un público (alumnos o profesores, por nivel o por programa)',
+                'titulo' => 'Publicar un aviso oficial para un público (alumnos o profesores, por nivel, programa y semestre)',
                 'ruta' => 'POST /comunicados',
                 'controlador' => 'app/Modules/Comunicados/ComunicadosController.php',
-                'campos' => ['titulo', 'contenido', 'alcance', 'destinatarios', 'programas', 'vence_en', 'depto_id', 'clase', 'borrador', 'publico'],
+                'campos' => ['titulo', 'contenido', 'alcance', 'destinatarios', 'programas', 'vence_en', 'depto_id', 'clase', 'borrador', 'publico', 'semestre_min', 'semestre_max'],
                 'texto' => <<<'T'
 Solo cuentas que pueden emitir avisos (titulares y personal de un área, y la administración).
 1. Si el aviso es para uno o varios programas, obtén sus ids con trazafi_personas que="programas".
@@ -67,12 +67,14 @@ Solo cuentas que pueden emitir avisos (titulares y personal de un área, y la ad
    - destinatarios: "alumno" (solo alumnos), "profesor" (solo profesores) o "todos"
    - alcance: "todos", "licenciatura", "posgrado" o "programa"
    - programas: lista de ids de programa (obligatoria si alcance es "programa")
+   - semestre_min y semestre_max: del 1 al 10, opcionales y solo para alumnado; para un solo semestre, el mismo número en ambos
    - clase: "aviso", "convocatoria" o "examenes"
    - vence_en: AAAA-MM-DD (opcional)
    - borrador: "1" para guardarlo sin publicar (recomendado: se revisa antes); sin este campo se publica y se notifica de inmediato
    - publico: "1" si puede consultarse sin sesión
 3. Con borrador="1" el sitio redirige a la página del aviso. Para publicarlo: ábrela con trazafi_abrir y envía su formulario de estado (POST …/estado con accion="publicar"). Publicar manda notificaciones al público elegido: confírmalo aparte.
-LÍMITES: un aviso oficial NO se puede dirigir por semestre; se dirige por tipo de persona, nivel y programa. El filtro por semestre solo existe en los eventos («Avisos y eventos», publicar evento), que exigen subir un cartel y por eso se publican en el navegador. Los adjuntos en PDF también se agregan en el navegador.
+SEMESTRE: el aviso deja de mostrarse a los alumnos que declararon OTRO semestre en su perfil; quienes no han declarado su semestre sí lo reciben, porque no se sabe si les corresponde. Dilo al confirmar: «llegará a los alumnos de 6.° y a quienes no han indicado su semestre».
+LÍMITES: los adjuntos en PDF se agregan en el navegador. Los eventos con cartel también se publican en el navegador.
 T,
             ],
         ];

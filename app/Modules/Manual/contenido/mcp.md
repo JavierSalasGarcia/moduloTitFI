@@ -220,20 +220,21 @@ Asistente: Solicitud enviada. Su respuesta te llegará a Notificaciones.
 
 Traza FI no tiene mensajes privados: escribirle a alguien es abrir una solicitud en «Pedir apoyo a un área», que se canaliza al área de esa persona. No hace falta saber quién ocupa el cargo hoy; el asistente lo consulta.
 
-### Ejemplo 3: un aviso para un público
+### Ejemplo 3: un aviso para un público, hasta por semestre
 
 ```
-Tú:        Manda un aviso a todos los alumnos de Ingeniería en Computación: el laboratorio de redes
-           estará cerrado el lunes por mantenimiento.
+Tú:        Manda un aviso a todos los alumnos de sexto semestre de Ingeniería en Computación:
+           el laboratorio de redes estará cerrado el lunes por mantenimiento.
 Asistente: Preparé este aviso oficial como borrador:
            Título: Laboratorio de redes cerrado el lunes
-           Para: solo alumnos · programa Ingeniería en Computación
-           ¿Lo guardo como borrador para que lo revises?
+           Para: solo alumnos · programa Ingeniería en Computación · 6.° semestre
+           Lo verán los alumnos de ese programa que declararon 6.° semestre en su perfil y también
+           quienes no han indicado su semestre. ¿Lo guardo como borrador para que lo revises?
 Tú:        Sí.
-Asistente: Borrador guardado. Al publicarlo se notificará a los alumnos de ese programa. ¿Lo publico?
+Asistente: Borrador guardado. Al publicarlo se notificará a ese público. ¿Lo publico?
 ```
 
-> **Límite comprobado:** un aviso oficial se dirige por tipo de persona (alumnos, profesores o ambos), por nivel y por programa, pero **no por semestre**. «A los alumnos de sexto semestre de Ingeniería en Computación» no se puede enviar como aviso oficial: el asistente te lo dirá y te propondrá dirigirlo a todo el programa indicando el semestre en el texto. El filtro por semestre solo existe en los eventos, que exigen subir un cartel y por eso se publican en el navegador. Solo pueden emitir avisos los titulares y el personal de un área y la administración.
+Un aviso oficial se dirige por tipo de persona (alumnos, profesores o ambos), por nivel, por programa y, para el alumnado, por semestre. El semestre es el que cada alumno declara en {{menu:perfil}}: quien declaró otro semestre no recibe el aviso; quien no lo ha declarado sí, porque no se puede saber si le corresponde. Solo pueden emitir avisos los titulares y el personal de un área y la administración.
 
 ### Más tareas que a mano son engorrosas
 
@@ -256,7 +257,7 @@ Una búsqueda devuelve hasta 25 personas y, si se lo pides, hasta 100. Para grup
 - Entrar como otra persona.
 - Subir archivos. Se suben en el navegador.
 - Descargar archivos. El asistente te da la dirección para abrirlos en el navegador.
-- Dirigir un aviso oficial por semestre, o publicar un evento con cartel.
+- Publicar un evento con cartel, o adjuntar PDF a un aviso.
 - Firmar con garabato: el trazo de la firma se dibuja en el navegador o en el teléfono.
 
 ## 10. Administración de llaves
