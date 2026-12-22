@@ -34,6 +34,7 @@ filtrarlos por curso.
 5. ¿Cómo subir la evidencia de tu comisión y reunir a sus integrantes? (18)
 6. ¿Cómo presentar un asunto a los Consejos y consultar el acuerdo? (25)
 7. ¿Qué hacer si te designan asesor, revisor o sinodal? (12)
+8. ¿Cómo trabajamos la acreditación entre todos, durante todo el año? (27)
 
 ## Directores de tesis y sinodales de posgrado
 
@@ -48,6 +49,8 @@ filtrarlos por curso.
 5. ¿Cómo emitir, firmar y dar seguimiento a un oficio de tu área? (26)
 6. ¿Cómo programar varias reuniones de una vez y que otra persona las presida? (5)
 7. ¿Cómo publicar un aviso o un evento? (8)
+8. ¿Cómo trabajamos la acreditación entre todos, durante todo el año? (27)
+9. ¿Qué necesitamos que revises del catálogo de acreditación de tu carrera? (28; solo Mecánica y Computación)
 
 ## Coordinación de Estudios Avanzados
 

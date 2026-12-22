@@ -37,7 +37,7 @@ crea `tutoriales_youtube/capacitacion.csv`, con un renglón por curso y video pa
     (oficio de citación), `autoridad.firmas` (Jefatura y Subdirección: oficio de aprobación del tema) y
     `personal.protocolos` / `personal.seguimiento` (Titulación).
 
-## Catálogo vigente (2026-12-21): 27 guiones
+## Catálogo vigente (2026-12-22): 29 guiones
 
 Sustituye al plan anterior de unos 125 videos, cuyos guiones se retiraron. Todos están en la herramienta para grabar la voz
 (`/herramientas/voz-tutoriales`), que toma los textos de `narraciones.py`: un guion nuevo se agrega a su lista `VIDEOS`, se
@@ -73,3 +73,9 @@ ensayaron completos en el sitio local (`ensayo.py`) y su video se genera cuando 
 | 24 | ¿Cómo seguir y firmar el trámite de grado de tus asesorados de posgrado? | directores de tesis, sinodales y Coordinación de Estudios Avanzados | `profesor/posgrado/01_seguir_y_firmar_el_tramite_de_grado` | 8 |
 | 25 | ¿Cómo presentar un asunto a los Consejos y consultar el acuerdo? | profesores y coordinaciones | `coordinacion/consejos/01_presentar_un_asunto_a_los_consejos` | 10 |
 | 26 | ¿Cómo emitir, firmar y dar seguimiento a un oficio de tu área? | coordinaciones y departamentos | `personal/oficios/01_emitir_firmar_y_seguir_un_oficio` | 10 |
+| 27 | ¿Cómo trabajamos la acreditación entre todos, durante todo el año? | coordinaciones y profesores | `coordinacion/acreditaciones/01_trabajar_la_acreditacion_entre_todos` | 29 |
+| 28 | ¿Qué necesitamos que revises del catálogo de acreditación de tu carrera? | coordinaciones de Mecánica y de Computación | `coordinacion/acreditaciones/02_revisar_el_catalogo_de_tu_carrera` | 17 |
+
+El 27 y el 28 son videos explicativos con láminas animadas (`docs/TUTORIALES_VIDEO.md`, «Láminas animadas»), solo en
+horizontal (`generar.py --horizontal`). **Todavía no se han ensayado** en el sitio local: falta correr `ensayo.py`, corregir
+selectores y `preparar_acreditaciones.php`, y comprobar la acción `lamina` del motor.

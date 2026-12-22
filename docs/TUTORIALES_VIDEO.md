@@ -242,7 +242,7 @@ Acciones: `sesion: [correo, clave]` (entra fuera de cámara), `subir: [elemento,
 `elegir_primera: select` (la primera opción con valor, p. ej. la primera hora libre del auditorio),
 `rellenar: formulario` (llena los campos `c[...]` que existan con el dato `campos`: un mismo tramo sirve a protocolos con
 apartados distintos), `cronograma: formulario` (actividades y bimestres del dato `actividades`),
-`garabato: lienzo` (dibuja una firma con el ratón en la firma autógrafa), `actor: [nombre, papel]` (rótulo fijo arriba, en
+`garabato: lienzo` (dibuja una firma con el ratón en la firma autógrafa), `lamina: [archivo, lámina-paso]` (lámina animada; ver «Láminas animadas»), `actor: [nombre, papel]` (rótulo fijo arriba, en
 la barra superior, con quien actúa, p. ej. `[Mary Ejemplo, Invitada]`; se conserva al navegar y se quita con un valor vacío) y
 `preparar: [acción, …]`
 (`tools/tutoriales/preparar.php`; su respuesta JSON queda como datos, p. ej. `{tramite}` y `{fecha_examen}`).
@@ -389,6 +389,56 @@ pasos:
 - Escenarios separados: los videos de alumnos usan Computación (ICO) y sus cuentas; los del personal, Ingeniería Civil
   (ICI), la alumna Lorena y los profesores «Ejemplo» propios. Un video nuevo no reutiliza cuentas de otra serie si puede
   generarse a la vez que ella.
+
+## Láminas animadas (estilo aprobado el 2026-12-22)
+
+Los videos explicativos (por qué y cómo se organiza un proceso, no solo dónde hacer clic) intercalan **láminas animadas**
+con las pantallas del sitio. El Subdirector Académico aprobó su estilo el 22 de diciembre de 2026 y pidió usarlo en
+**todos** los videos que se generen: no se cambia por video.
+
+**Archivos** (`tools/tutoriales/laminas/`):
+
+- `estilo.css`: el estilo común. Ahí están la paleta, la tipografía, los componentes y las animaciones. No se copia ni se
+  redefine en cada lámina.
+- `laminas.js`: muestra la lámina y el paso que pide la dirección (`#A-3`: lámina A, paso 3) y permite recorrerlas a mano
+  con las flechas derecha e izquierda.
+- `_plantilla.html`: punto de partida de un archivo de láminas nuevo (se copia como `<tema>.html`).
+- `acreditacion.html`: las láminas de los videos 27 y 28; sirven de modelo.
+
+**Acción del guion:** `lamina: [archivo, lámina-paso]`, por ejemplo `- lamina: [acreditacion, E-3]`. Abre
+`laminas/<archivo>.html` en ese paso; si ya está abierto, solo avanza el paso, y lo que entra lo hace con animación. Un
+párrafo puede llevar varias (`E-1`, `E-2`) y después volver al sitio con `ir`. Cada párrafo que cambia de idea cambia
+de paso o de lámina: la pantalla no se queda quieta mientras se habla.
+
+**Identidad gráfica** (Manual de Identidad Gráfica UAEMéx 2025-2029; la misma de los avisos de la Facultad):
+
+- Colores: verde oscuro `#384033`, verde `#526855`, dorado `#CA9E52`, ocre `#A15C17`, gris claro `#F2F2F2`, blanco y línea
+  `#DCE3DC`. Ningún otro, salvo cuando la lámina reproduce algo real (los colores del tablero, las celdas amarillas de un
+  Excel).
+- Tipografía: solo DM Sans, en normal o negrita. Sin cursivas.
+- Sin sombras, degradados, emojis ni esquinas muy redondeadas (3 px). Los recuadros llevan un filete dorado a la izquierda;
+  la idea final va en una banda verde oscuro con letra blanca; cada título lleva una barra dorada debajo.
+- En cada lámina: escudos de la UAEMéx y de la Facultad arriba a la derecha (`public/assets/img/identidad/`), y al pie
+  «TRAZA FI · FACULTAD DE INGENIERÍA · ADMINISTRACIÓN 2026-2030», el logo FI 360 y un filete dorado.
+- Personas: el avatar cuadrado `#p` (o `#ps`, preocupado), con el color del papel: `--c1` verde, `--c2` dorado, `--c3` ocre y
+  `--verde` para la autoridad. Se nombran por su papel, no por nombre propio.
+
+**Tamaños mínimos** (la lámina mide 985 × 554 y se amplía 1.3 veces a 1280 × 720): título 32 px, subtítulo 19 px, texto de
+recuadros y listas 18 a 20 px, descripciones bajo un avatar 16.5 px, etiquetas de una línea de tiempo 15 px. Si no cabe,
+se quita texto o se divide en dos láminas; no se reduce la letra.
+
+**Movimiento:** todo entra animado y nada aparece de golpe. `data-p="n"` hace aparecer un bloque en el paso n; dentro de
+él, `class="pop" style="--i:n"` hace entrar las piezas una tras otra. Clases listas: `crece` (líneas y barras que se
+dibujan), `sube` (columnas), `late` y `pulso` (llamar la atención), `cae` (algo que se pierde), `teclea` (texto que se
+escribe), `escanea` (línea que recorre), `flecha` (se mueve sola). Para mover una pieza entre pasos, la sección recibe
+`data-paso="n"` y la clase `pN`: la posición se escribe en el `<style>` de ese archivo con `.lamina[data-l=X][data-paso="n"]`.
+
+**Contenido:** una idea por lámina y frases cortas; la lámina acompaña a la voz, no la repite completa. Solo afirma lo que
+ya está decidido. Sin dominio del sitio ni nombres de personas reales.
+
+**Revisión:** antes de ensayar, abrir el archivo en el navegador y recorrer todos los pasos con las flechas, a 1280 × 720:
+sin texto encimado ni cortado. Las láminas se abren como archivo local, así que el ensayo (`ensayo.py`) debe confirmar que
+el panel de avatares y los subtítulos se ven bien sobre ellas.
 
 ## Videos que acompañan a los avisos
 
