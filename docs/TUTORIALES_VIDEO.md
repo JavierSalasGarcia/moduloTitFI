@@ -403,7 +403,8 @@ con las pantallas del sitio. El Subdirector Académico aprobó su estilo el 22 d
 - `laminas.js`: muestra la lámina y el paso que pide la dirección (`#A-3`: lámina A, paso 3) y permite recorrerlas a mano
   con las flechas derecha e izquierda.
 - `_plantilla.html`: punto de partida de un archivo de láminas nuevo (se copia como `<tema>.html`).
-- `acreditacion.html`: las láminas de los videos 27 y 28; sirven de modelo.
+- `acreditacion.html`: las láminas de los videos 27 y 28 (solo horizontal).
+- `reinscripcion.html`: las del video 3; sirven de modelo para videos que salen en horizontal y en vertical.
 
 **Acción del guion:** `lamina: [archivo, lámina-paso]`, por ejemplo `- lamina: [acreditacion, E-3]`. Abre
 `laminas/<archivo>.html` en ese paso; si ya está abierto, solo avanza el paso, y lo que entra lo hace con animación. Un
@@ -426,6 +427,11 @@ de paso o de lámina: la pantalla no se queda quieta mientras se habla.
 **Tamaños mínimos** (la lámina mide 985 × 554 y se amplía 1.3 veces a 1280 × 720): título 32 px, subtítulo 19 px, texto de
 recuadros y listas 18 a 20 px, descripciones bajo un avatar 16.5 px, etiquetas de una línea de tiempo 15 px. Si no cabe,
 se quita texto o se divide en dos láminas; no se reduce la letra.
+
+**Videos que también salen en vertical** (vista de celular de 520 × 575): ahí la lámina mide 400 × 442 y `estilo.css` ajusta
+los tamaños solo. Sus láminas se arman con rejillas y porcentajes (`.trio`, `.duo` y la pieza que viaja de
+`reinscripcion.html` son el modelo), nunca con posiciones fijas en píxeles, y se revisan en los dos tamaños. Las de
+`acreditacion.html` solo sirven en horizontal.
 
 **Movimiento:** todo entra animado y nada aparece de golpe. `data-p="n"` hace aparecer un bloque en el paso n; dentro de
 él, `class="pop" style="--i:n"` hace entrar las piezas una tras otra. Clases listas: `crece` (líneas y barras que se

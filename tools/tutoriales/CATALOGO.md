@@ -48,7 +48,7 @@ ensayaron completos en el sitio local (`ensayo.py`) y su video se genera cuando 
 |---|---|---|---|---|
 | 1 | ¿Cómo activar tu cuenta de Traza FI? | alumnos | `alumno/reinscripcion/01_activar_tu_cuenta` | 10 |
 | 2 | ¿Cómo consultar tu fecha de reinscripción y tu plan de estudios? | alumnos | `alumno/reinscripcion/02_consultar_tu_fecha_y_tu_plan` | 8 |
-| 3 | ¿Cómo solicitar altas y bajas de unidades de aprendizaje? | alumnos y coordinaciones | `alumno/reinscripcion/03_solicitar_altas_y_bajas` | 11 |
+| 3 | ¿Cómo solicitar altas y bajas de unidades de aprendizaje? | alumnos y coordinaciones | `alumno/reinscripcion/03_solicitar_altas_y_bajas` | 12 |
 | 4 | ¿Cómo convocar una reunión? | todos | `todos/reuniones/01_convocar_una_reunion` | 13 |
 | 5 | ¿Cómo programar varias reuniones de una vez y que otra persona las presida? | coordinaciones | `coordinacion/reuniones/01_convocar_varias_reuniones_con_presidente` | 15 |
 | 6 | ¿Cómo apartar un auditorio o una sala? | profesores y personal | `profesor/espacios/01_apartar_un_auditorio_o_una_sala` | 11 |
@@ -77,5 +77,6 @@ ensayaron completos en el sitio local (`ensayo.py`) y su video se genera cuando 
 | 28 | ¿Qué necesitamos que revises del catálogo de acreditación de tu carrera? | coordinaciones de Mecánica y de Computación | `coordinacion/acreditaciones/02_revisar_el_catalogo_de_tu_carrera` | 17 |
 
 El 27 y el 28 son videos explicativos con láminas animadas (`docs/TUTORIALES_VIDEO.md`, «Láminas animadas»), solo en
-horizontal (`generar.py --horizontal`). **Todavía no se han ensayado** en el sitio local: falta correr `ensayo.py`, corregir
+horizontal (`generar.py --horizontal`). El 3 lleva desde el 2026-12-22 un párrafo inicial y láminas del recorrido de la solicitud (`laminas/reinscripcion.html`); hay que
+volver a ensayarlo y regenerarlo en sus dos formatos. **El 27 y el 28 todavía no se han ensayado** en el sitio local: falta correr `ensayo.py`, corregir
 selectores y `preparar_acreditaciones.php`, y comprobar la acción `lamina` del motor.

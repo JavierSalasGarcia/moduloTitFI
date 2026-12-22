@@ -133,3 +133,24 @@ ul.lista li{border:0;border-left:6px solid var(--oro);border-radius:3px;backgrou
 @keyframes pulso{0%{box-shadow:0 0 0 0 rgba(202,158,82,.7)}100%{box-shadow:0 0 0 16px rgba(202,158,82,0)}}
 @keyframes fila{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
 .cuad i{border-radius:2px}
+/* ===== Video vertical (vista de celular, 520 × 575): la lámina mide 400 × 442 y se amplía 1.3 veces.
+   Las láminas de un video que también se genera en vertical se arman con rejillas y porcentajes, no con posiciones fijas. ===== */
+@media (max-width:700px){
+.lamina{width:400px;height:442px;padding:14px 16px}
+h1{font-size:21px;max-width:262px;padding-bottom:7px;letter-spacing:-.5px}
+h1:after{width:80px;height:5px}
+.sub{font-size:14.5px;max-width:none;margin-bottom:8px}
+.identidad{right:12px;top:10px;gap:6px}
+.identidad img{height:24px}
+.pie{left:16px;font-size:7.5px;bottom:9px}
+.fi360{height:22px;right:12px;bottom:7px}
+.per svg{width:54px;height:54px}
+.per b{font-size:14.5px}
+.per span{font-size:12.5px;max-width:112px}
+.caja{padding:8px 10px}
+.caja h2{font-size:15.5px}
+.caja p{font-size:14px}
+.lema{font-size:16px!important;padding:8px}
+.nodo{font-size:15px;padding:8px 10px}
+.fila{gap:8px}
+}
