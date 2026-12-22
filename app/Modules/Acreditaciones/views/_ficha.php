@@ -22,7 +22,7 @@ $ver = static fn(string $p): bool => $papelFicha === '' || $papelFicha === $p ||
   <ul><?php foreach (($ficha['cortes']['A'] ?: ['Sin entrega; solo la nota del periodo si hubo cambios.']) as $t): ?><li><?= e($t) ?></li><?php endforeach; ?></ul>
   <p><strong>Corte de agosto a enero (vence el 31 de marzo)</strong></p>
   <ul><?php foreach (($ficha['cortes']['B'] ?: ['Sin entrega; solo la nota del periodo si hubo cambios.']) as $t): ?><li><?= e($t) ?></li><?php endforeach; ?></ul>
-  <?php if (!empty($ficha['cedulas'])): ?><p><strong>Cédulas del organismo:</strong> <?php foreach ($ficha['cedulas'] as $k): ?><span class="acr-chip gris"><?= e($k . ' ' . ($nombresCed[$k] ?? '')) ?></span><?php endforeach; ?></p><?php endif; ?>
-  <details><summary>Evidencias que el organismo da como ejemplo</summary><ul><?php foreach ($ficha['evidencias'] as $t): ?><li><?= e($t) ?></li><?php endforeach; ?></ul></details>
+  <?php if (!empty($ficha['cedulas'])): ?><p><strong>Cédulas y formatos del organismo:</strong> <?php foreach ($ficha['cedulas'] as $k): ?><span class="acr-chip gris"><?= e((preg_match('/^\d/', (string) $k) ? $k . ' ' : '') . ($nombresCed[$k] ?? $k)) ?></span><?php endforeach; ?></p><?php endif; ?>
+  <details><summary><?= e((string) (\App\Modules\Acreditaciones\Catalogo::de($perfilFicha['clave'])['rotulo_evidencias'] ?? 'Evidencias que el organismo da como ejemplo')) ?></summary><ul><?php foreach ($ficha['evidencias'] as $t): ?><li><?= e($t) ?></li><?php endforeach; ?></ul></details>
   <p style="margin-top:10px"><strong>Resultado esperado al cierre del año:</strong> <?= e($ficha['resultado']) ?></p>
 </div>

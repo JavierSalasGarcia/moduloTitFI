@@ -1,0 +1,2434 @@
+{
+ "perfil": "conaic-mri2024",
+ "metas_plan": [
+  "PD02-03",
+  "PD02-04"
+ ],
+ "rotulo_evidencias": "Lo que el organismo evalúa en el criterio",
+ "fichas": {
+  "1.1": {
+   "pide": "Que el plan se sustente en un modelo educativo, sea congruente con la misión y visión de la institución y de la Facultad, y cuente con estudios de pertinencia que consideren a la sociedad, el mercado laboral, el avance tecnológico y la participación de los sectores productivos.",
+   "entradas": [
+    {
+     "dato": "Modelo educativo y proyecto curricular vigente",
+     "fuente": "Coordinación de la carrera",
+     "cuando": "Una vez; se actualiza si cambia"
+    },
+    {
+     "dato": "Estudios de pertinencia, de empleadores y de mercado laboral",
+     "fuente": "Extensión y Vinculación y el Comité de Currículo",
+     "cuando": "Una vez al año"
+    },
+    {
+     "dato": "Misión y visión institucional y de la Facultad",
+     "fuente": "Planeación",
+     "cuando": "Una vez; se actualiza si cambia"
+    }
+   ],
+   "responsable": [
+    "Mantiene el expediente de fundamentación del plan.",
+    "Redacta la congruencia de los objetivos del plan con las misiones.",
+    "Pide cada año la actualización de los estudios de pertinencia y anota qué cambió."
+   ],
+   "colaborador": [
+    "Reúne los estudios y sus fuentes."
+   ],
+   "areas": [
+    "Extensión y Vinculación aporta los estudios de empleadores."
+   ],
+   "cortes": {
+    "A": [],
+    "B": [
+     "Estudios de pertinencia vigentes.",
+     "Documento de congruencia, si hubo cambios."
+    ]
+   },
+   "evidencias": [
+    "Modelo educativo que sustenta el plan.",
+    "Congruencia con misión, visión y objetivos.",
+    "Estudios de pertinencia y relevancia.",
+    "Participación de los sectores productivos."
+   ],
+   "coordina": [
+    {
+     "ficha": "1.7",
+     "para": "usar los mismos diagnósticos para la actualización del plan"
+    },
+    {
+     "ficha": "10.2",
+     "para": "documentar la participación de los sectores productivos"
+    }
+   ],
+   "resultado": "Fundamentación vigente y estudios de pertinencia con no más de un año de antigüedad.",
+   "cedulas": []
+  },
+  "1.2": {
+   "pide": "Que el perfil de ingreso considere los conocimientos y habilidades que deben reunir los aspirantes en función del objetivo de la carrera.",
+   "entradas": [
+    {
+     "dato": "Perfil de ingreso publicado",
+     "fuente": "Coordinación de la carrera",
+     "cuando": "Una vez; se actualiza si cambia"
+    },
+    {
+     "dato": "Resultados del examen de admisión y de diagnóstico de nuevo ingreso",
+     "fuente": "Control Escolar",
+     "cuando": "Corte de marzo"
+    }
+   ],
+   "responsable": [
+    "Verifica que el perfil esté publicado y sea congruente con el objetivo de la carrera.",
+    "Contrasta cada año el perfil con el diagnóstico de los estudiantes que ingresan."
+   ],
+   "colaborador": [
+    "Prepara la tabla del diagnóstico de nuevo ingreso."
+   ],
+   "areas": [
+    "Control Escolar entrega los resultados de admisión."
+   ],
+   "cortes": {
+    "A": [],
+    "B": [
+     "Perfil de ingreso vigente.",
+     "Contraste anual con el diagnóstico de nuevo ingreso."
+    ]
+   },
+   "evidencias": [
+    "Perfil de ingreso con conocimientos y habilidades requeridos."
+   ],
+   "coordina": [
+    {
+     "ficha": "2.2",
+     "para": "compartir la caracterización de nuevo ingreso"
+    }
+   ],
+   "resultado": "Perfil vigente y un contraste anual con los estudiantes que ingresan.",
+   "cedulas": []
+  },
+  "1.3": {
+   "pide": "Normativa clara de permanencia, egreso, equivalencia y revalidación, difundida entre los estudiantes.",
+   "entradas": [
+    {
+     "dato": "Reglamentos de permanencia, egreso, equivalencia y revalidación",
+     "fuente": "Control Escolar",
+     "cuando": "Una vez; se actualiza si cambia"
+    },
+    {
+     "dato": "Medios y actividades de difusión",
+     "fuente": "Coordinación de la carrera",
+     "cuando": "Cada corte"
+    }
+   ],
+   "responsable": [
+    "Mantiene los enlaces a la normativa vigente.",
+    "Documenta su difusión en el curso de inducción y en la página de la carrera."
+   ],
+   "colaborador": [
+    "Reúne la evidencia de difusión."
+   ],
+   "areas": [
+    "Control Escolar informa cambios a la normativa."
+   ],
+   "cortes": {
+    "A": [
+     "Difusión del semestre."
+    ],
+    "B": [
+     "Difusión del semestre.",
+     "Normativa vigente."
+    ]
+   },
+   "evidencias": [
+    "Normativa de permanencia, egreso, equivalencia y revalidación.",
+    "Difusión entre la comunidad estudiantil."
+   ],
+   "coordina": [
+    {
+     "ficha": "2.2",
+     "para": "usar el programa de inducción como medio de difusión"
+    }
+   ],
+   "resultado": "Normativa localizable y difusión documentada en ambos semestres.",
+   "cedulas": []
+  },
+  "1.4": {
+   "pide": "Que los programas de asignatura cubran las unidades mínimas por área de conocimiento: 300 de ciencias sociales, humanidades y otras, 420 de matemáticas y ciencias básicas y 1,000 de informática y computación, estas últimas repartidas en ocho áreas según el perfil elegido. Una unidad equivale a una hora de teoría o a tres de práctica frente a grupo.",
+   "entradas": [
+    {
+     "dato": "Programa vigente de cada asignatura con horas de teoría y práctica",
+     "fuente": "Academias",
+     "cuando": "Una vez; se actualiza cuando cambia un programa"
+    },
+    {
+     "dato": "Perfil del CONAIC con el que se acredita la carrera",
+     "fuente": "Coordinación de la carrera",
+     "cuando": "Una vez"
+    },
+    {
+     "dato": "Clasificación de cada asignatura en las áreas de conocimiento",
+     "fuente": "Academias",
+     "cuando": "Una vez; se revisa cada año"
+    }
+   ],
+   "responsable": [
+    "Calcula las unidades de cada asignatura y las suma por área general y por área de informática y computación.",
+    "Compara los totales con los mínimos del perfil elegido y señala los faltantes.",
+    "Verifica que cada programa tenga objetivo, contenido, metodología, evaluación, bibliografía y perfil del docente."
+   ],
+   "colaborador": [
+    "Captura la tabla de unidades por asignatura.",
+    "Revisa los programas de su área de conocimiento."
+   ],
+   "areas": [
+    "Las academias entregan los programas vigentes."
+   ],
+   "cortes": {
+    "A": [
+     "Programas que cambiaron en el semestre."
+    ],
+    "B": [
+     "Tabla de unidades por área contra los mínimos.",
+     "Programas vigentes revisados."
+    ]
+   },
+   "evidencias": [
+    "Unidades por área general de conocimiento.",
+    "Unidades por área de informática y computación según el perfil.",
+    "Elementos de cada programa de asignatura.",
+    "Revisión colegiada de los programas."
+   ],
+   "coordina": [
+    {
+     "ficha": "1.5",
+     "para": "ubicar los contenidos transversales en los programas"
+    },
+    {
+     "ficha": "1.8",
+     "para": "relacionar las asignaturas con las competencias de egreso"
+    }
+   ],
+   "resultado": "Tabla de unidades que demuestre los mínimos del perfil y todos los programas vigentes.",
+   "cedulas": []
+  },
+  "1.5": {
+   "pide": "Que el plan incluya contenidos transversales, como ética, responsabilidad social, investigación, comunicación oral y escrita, segundo idioma, trabajo en equipo, cuidado del ambiente y educación para la paz, además de los contenidos propios de la disciplina.",
+   "entradas": [
+    {
+     "dato": "Asignaturas o temas donde se desarrolla cada contenido transversal",
+     "fuente": "Academias",
+     "cuando": "Una vez; se revisa cada año"
+    },
+    {
+     "dato": "Actividades y productos de estudiantes que los evidencian",
+     "fuente": "Docentes",
+     "cuando": "Cada corte"
+    }
+   ],
+   "responsable": [
+    "Elabora la matriz de contenidos transversales contra asignaturas.",
+    "Reúne cada semestre una muestra de productos que los evidencien.",
+    "Señala los contenidos sin cobertura."
+   ],
+   "colaborador": [
+    "Reúne los productos por asignatura."
+   ],
+   "areas": [],
+   "cortes": {
+    "A": [
+     "Muestra de productos del semestre."
+    ],
+    "B": [
+     "Muestra de productos del semestre.",
+     "Matriz de contenidos transversales actualizada."
+    ]
+   },
+   "evidencias": [
+    "Contenidos transversales ubicados en el currículo.",
+    "Contenidos específicos de la disciplina."
+   ],
+   "coordina": [
+    {
+     "ficha": "1.4",
+     "para": "usar los programas de asignatura"
+    },
+    {
+     "ficha": "3.1",
+     "para": "compartir las actividades de paz, género y sustentabilidad"
+    }
+   ],
+   "resultado": "Matriz completa y productos de ambos semestres.",
+   "cedulas": []
+  },
+  "1.6": {
+   "pide": "Mecanismos de flexibilidad: optativas, salidas laterales, formación dual o acreditación parcial en empresas, y la posibilidad de que el estudiante construya su trayectoria.",
+   "entradas": [
+    {
+     "dato": "Optativas ofertadas y su demanda",
+     "fuente": "Coordinación de la carrera",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Estudiantes en estancias o prácticas con valor curricular",
+     "fuente": "Extensión y Vinculación",
+     "cuando": "Corte de marzo"
+    },
+    {
+     "dato": "Normativa que permite la flexibilidad",
+     "fuente": "Control Escolar",
+     "cuando": "Una vez; se actualiza si cambia"
+    }
+   ],
+   "responsable": [
+    "Describe los mecanismos de flexibilidad vigentes.",
+    "Lleva el registro de optativas y de estancias con valor curricular."
+   ],
+   "colaborador": [
+    "Prepara las tablas del año."
+   ],
+   "areas": [
+    "Extensión y Vinculación informa las estancias."
+   ],
+   "cortes": {
+    "A": [
+     "Optativas del semestre."
+    ],
+    "B": [
+     "Optativas del semestre.",
+     "Estancias del año.",
+     "Descripción vigente de la flexibilidad."
+    ]
+   },
+   "evidencias": [
+    "Formación dual o acreditación en empresas.",
+    "Optativas y salidas laterales.",
+    "Marcos curriculares flexibles."
+   ],
+   "coordina": [
+    {
+     "ficha": "10.2",
+     "para": "usar los convenios de prácticas y estancias"
+    }
+   ],
+   "resultado": "Mecanismos descritos y con datos de uso del año.",
+   "cedulas": []
+  },
+  "1.7": {
+   "pide": "Una metodología ágil para actualizar el plan, a más tardar cada cinco años, con participación colegiada de los docentes y sustentada en diagnósticos de las demandas sociales, tecnológicas y laborales; incluye el impulso a modalidades y recursos tecnológicos.",
+   "entradas": [
+    {
+     "dato": "Fecha y alcance de la última actualización del plan",
+     "fuente": "Coordinación de la carrera",
+     "cuando": "Una vez"
+    },
+    {
+     "dato": "Actas del Comité de Currículo y de academias",
+     "fuente": "Presidentes de academia",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Diagnósticos y estudios prospectivos",
+     "fuente": "Responsable de la ficha 1.1",
+     "cuando": "Una vez al año"
+    }
+   ],
+   "responsable": [
+    "Lleva el calendario de evaluación y actualización del plan.",
+    "Reúne las actas donde se discuten cambios al plan.",
+    "Registra cada propuesta de cambio y su estado."
+   ],
+   "colaborador": [
+    "Lleva el índice de actas y acuerdos."
+   ],
+   "areas": [],
+   "cortes": {
+    "A": [
+     "Actas del semestre."
+    ],
+    "B": [
+     "Actas del semestre.",
+     "Estado de las propuestas de cambio.",
+     "Calendario de actualización."
+    ]
+   },
+   "evidencias": [
+    "Metodología de actualización y su periodicidad.",
+    "Participación colegiada de los docentes.",
+    "Diagnósticos que fundamentan la actualización.",
+    "Impulso a nuevas modalidades y recursos tecnológicos."
+   ],
+   "coordina": [
+    {
+     "ficha": "1.1",
+     "para": "recibir los diagnósticos"
+    },
+    {
+     "ficha": "5.2",
+     "para": "atender las recomendaciones de la acreditación anterior"
+    }
+   ],
+   "resultado": "Calendario vigente y actas de ambos semestres. Este criterio alimenta directamente la reestructuración del plan.",
+   "cedulas": []
+  },
+  "1.8": {
+   "pide": "Que el perfil de egreso sea pertinente y congruente con los objetivos del plan, y que sus competencias se justifiquen contra las definidas por la ANIEI (Asociación Nacional de Instituciones de Educación en Tecnologías de la Información) para el perfil elegido, con una matriz que indique en qué asignaturas cada competencia se inicia, se desarrolla y se evalúa.",
+   "entradas": [
+    {
+     "dato": "Perfil de egreso y objetivos del plan",
+     "fuente": "Coordinación de la carrera",
+     "cuando": "Una vez; se actualiza si cambia"
+    },
+    {
+     "dato": "Competencias de la ANIEI para el perfil elegido",
+     "fuente": "Documentos del CONAIC",
+     "cuando": "Una vez"
+    },
+    {
+     "dato": "Asignaturas donde cada competencia se inicia, desarrolla y evalúa",
+     "fuente": "Academias",
+     "cuando": "Una vez; se revisa cada año"
+    }
+   ],
+   "responsable": [
+    "Construye la matriz de competencias contra asignaturas con los tres niveles.",
+    "Justifica el perfil elegido y la congruencia con los objetivos del plan.",
+    "Revisa la matriz cuando cambia un programa."
+   ],
+   "colaborador": [
+    "Captura la matriz.",
+    "Verifica con cada academia el nivel declarado."
+   ],
+   "areas": [
+    "Las academias validan la matriz."
+   ],
+   "cortes": {
+    "A": [],
+    "B": [
+     "Matriz de competencias vigente.",
+     "Justificación del perfil."
+    ]
+   },
+   "evidencias": [
+    "Congruencia del perfil de egreso con los objetivos del plan.",
+    "Justificación contra referentes nacionales e internacionales.",
+    "Matriz de competencias con nivel de adquisición."
+   ],
+   "coordina": [
+    {
+     "ficha": "9.1",
+     "para": "entregar las competencias cuyo logro se evalúa"
+    },
+    {
+     "ficha": "1.4",
+     "para": "usar la clasificación de asignaturas"
+    }
+   ],
+   "resultado": "Matriz de competencias completa y validada por las academias.",
+   "cedulas": [
+    "CT"
+   ]
+  },
+  "1.9": {
+   "pide": "Mecanismos de difusión del plan de estudios: actividades en instituciones de educación media superior, redes sociales, página web, medios y orientación a quien pide información.",
+   "entradas": [
+    {
+     "dato": "Actividades de difusión realizadas y su alcance",
+     "fuente": "Coordinación de la carrera y Difusión",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Materiales de difusión vigentes",
+     "fuente": "Difusión",
+     "cuando": "Una vez al año"
+    }
+   ],
+   "responsable": [
+    "Lleva el registro de actividades de difusión con fecha, lugar y asistentes.",
+    "Verifica que los materiales coincidan con el plan vigente."
+   ],
+   "colaborador": [
+    "Reúne fotografías, listas y materiales."
+   ],
+   "areas": [
+    "Difusión Cultural aporta los materiales."
+   ],
+   "cortes": {
+    "A": [
+     "Actividades del semestre."
+    ],
+    "B": [
+     "Actividades del semestre.",
+     "Materiales vigentes."
+    ]
+   },
+   "evidencias": [
+    "Campañas y medios de difusión del plan.",
+    "Orientación a los interesados."
+   ],
+   "coordina": [
+    {
+     "ficha": "2.1",
+     "para": "difundir también el proceso de selección"
+    }
+   ],
+   "resultado": "Difusión documentada en ambos semestres.",
+   "cedulas": []
+  },
+  "2.1": {
+   "pide": "Normas y procesos transparentes de selección de estudiantes, con guías que orienten a los aspirantes sobre los trámites y el examen de admisión.",
+   "entradas": [
+    {
+     "dato": "Convocatoria, normas de selección y guías para aspirantes",
+     "fuente": "Control Escolar",
+     "cuando": "Una vez al año"
+    },
+    {
+     "dato": "Estadística de aspirantes y aceptados",
+     "fuente": "Control Escolar",
+     "cuando": "Corte de marzo"
+    }
+   ],
+   "responsable": [
+    "Reúne convocatoria y guías del año.",
+    "Analiza la relación de aspirantes y aceptados."
+   ],
+   "colaborador": [
+    "Prepara la tabla de admisión."
+   ],
+   "areas": [
+    "Control Escolar entrega la información."
+   ],
+   "cortes": {
+    "A": [],
+    "B": [
+     "Convocatoria y guías del año.",
+     "Tabla de admisión con análisis."
+    ]
+   },
+   "evidencias": [
+    "Normas y procesos de selección.",
+    "Guías para aspirantes."
+   ],
+   "coordina": [
+    {
+     "ficha": "1.2",
+     "para": "contrastar con el perfil de ingreso"
+    }
+   ],
+   "resultado": "Proceso de selección documentado cada año.",
+   "cedulas": []
+  },
+  "2.2": {
+   "pide": "Que se caracterice a los estudiantes de nuevo ingreso para prevenir reprobación y abandono, que haya un programa de inducción al que asista la totalidad y que existan programas de inclusión para grupos desfavorecidos.",
+   "entradas": [
+    {
+     "dato": "Diagnóstico o caracterización de nuevo ingreso",
+     "fuente": "Tutoría académica y Control Escolar",
+     "cuando": "Corte de marzo"
+    },
+    {
+     "dato": "Programa del curso de inducción y lista de asistencia",
+     "fuente": "Coordinación de la carrera",
+     "cuando": "Corte de marzo"
+    },
+    {
+     "dato": "Programas de inclusión y estudiantes atendidos",
+     "fuente": "El área de apoyo al estudiante",
+     "cuando": "Corte de marzo"
+    }
+   ],
+   "responsable": [
+    "Integra la caracterización de la generación que ingresa.",
+    "Documenta la inducción y calcula el porcentaje de asistencia.",
+    "Entrega a tutoría la lista de estudiantes en riesgo."
+   ],
+   "colaborador": [
+    "Reúne programa, listas y fotografías de la inducción."
+   ],
+   "areas": [
+    "Tutoría académica aplica el diagnóstico."
+   ],
+   "cortes": {
+    "A": [],
+    "B": [
+     "Caracterización de nuevo ingreso.",
+     "Inducción con porcentaje de asistencia.",
+     "Programas de inclusión del año."
+    ]
+   },
+   "evidencias": [
+    "Caracterización de estudiantes de nuevo ingreso.",
+    "Programa de inducción con asistencia total.",
+    "Programas de inclusión."
+   ],
+   "coordina": [
+    {
+     "ficha": "7.1",
+     "para": "entregar la lista de estudiantes en riesgo"
+    },
+    {
+     "ficha": "2.3",
+     "para": "dar seguimiento a la generación"
+    }
+   ],
+   "resultado": "Caracterización e inducción documentadas para cada generación.",
+   "cedulas": []
+  },
+  "2.3": {
+   "pide": "Un sistema de información de trayectoria escolar y su uso para acciones que reduzcan reprobación y deserción. Pide índices por cohorte: rezago, deserción, eficiencia terminal y titulación, de los últimos tres periodos o cinco años según el nivel de acreditación.",
+   "entradas": [
+    {
+     "dato": "Ingreso, bajas, egreso y titulación por cohorte",
+     "fuente": "Control Escolar",
+     "cuando": "Cada corte, un mes después del cierre de calificaciones"
+    },
+    {
+     "dato": "Reprobación por asignatura",
+     "fuente": "Control Escolar",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Acciones remediales aplicadas",
+     "fuente": "Tutoría académica y academias",
+     "cuando": "Cada corte"
+    }
+   ],
+   "responsable": [
+    "Calcula por cohorte deserción, rezago, eficiencia terminal y titulación con las fórmulas del marco.",
+    "Presenta el análisis a las academias y registra los acuerdos.",
+    "Mide en el corte siguiente si las acciones remediales tuvieron efecto."
+   ],
+   "colaborador": [
+    "Calcula y grafica los índices.",
+    "Identifica las asignaturas con mayor reprobación."
+   ],
+   "areas": [
+    "Control Escolar entrega los datos un mes después del cierre del semestre."
+   ],
+   "cortes": {
+    "A": [
+     "Índices por cohorte del periodo.",
+     "Análisis y acuerdos."
+    ],
+    "B": [
+     "Índices por cohorte del periodo.",
+     "Análisis y acuerdos.",
+     "Resultado de las acciones del año."
+    ]
+   },
+   "evidencias": [
+    "Sistema de información de trayectoria escolar.",
+    "Índices de rezago, deserción, eficiencia terminal y titulación por cohorte.",
+    "Programas para disminuir rezago y deserción y su impacto."
+   ],
+   "coordina": [
+    {
+     "ficha": "2.4",
+     "para": "compartir el índice de titulación"
+    },
+    {
+     "ficha": "7.1",
+     "para": "dirigir la tutoría"
+    },
+    {
+     "ficha": "7.2",
+     "para": "dirigir las asesorías"
+    },
+    {
+     "ficha": "5.1",
+     "para": "aportar los índices al sistema interno de calidad"
+    }
+   ],
+   "resultado": "Serie de índices al día y al menos una acción con efecto medido.",
+   "cedulas": []
+  },
+  "2.4": {
+   "pide": "Un sistema eficiente para la obtención del título, acorde con la propuesta institucional, que considere el impacto en el entorno y la calidad de los trabajos recepcionales, y acciones para reducir a los egresados sin título.",
+   "entradas": [
+    {
+     "dato": "Titulados por opción y por cohorte",
+     "fuente": "Titulación (Traza FI ya lo registra)",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Normativa y opciones de titulación",
+     "fuente": "Titulación",
+     "cuando": "Una vez; se actualiza si cambia"
+    },
+    {
+     "dato": "Egresados sin título por cohorte",
+     "fuente": "Control Escolar y Titulación",
+     "cuando": "Corte de marzo"
+    }
+   ],
+   "responsable": [
+    "Analiza la titulación por opción y el tiempo que toma.",
+    "Propone acciones para los egresados sin título."
+   ],
+   "colaborador": [
+    "Prepara las tablas por cohorte y opción."
+   ],
+   "areas": [
+    "Titulación entrega la estadística."
+   ],
+   "cortes": {
+    "A": [
+     "Titulados del semestre."
+    ],
+    "B": [
+     "Titulados del semestre.",
+     "Análisis anual y acciones para egresados sin título."
+    ]
+   },
+   "evidencias": [
+    "Sistema de obtención del título.",
+    "Calidad e impacto de los trabajos recepcionales.",
+    "Programas para disminuir egresados no titulados."
+   ],
+   "coordina": [
+    {
+     "ficha": "2.3",
+     "para": "aportar el índice de titulación"
+    },
+    {
+     "ficha": "10.5",
+     "para": "compartir los trabajos recepcionales"
+    }
+   ],
+   "resultado": "Análisis anual de titulación con una acción aplicada.",
+   "cedulas": []
+  },
+  "2.5": {
+   "pide": "Estrategias de movilidad internacional de estudiantes, presencial o virtual, y recepción de estudiantes extranjeros. Es obligatorio para los niveles consolidado e internacional.",
+   "entradas": [
+    {
+     "dato": "Estudiantes en movilidad internacional, presencial o virtual",
+     "fuente": "El área de cooperación o movilidad",
+     "cuando": "Corte de marzo"
+    },
+    {
+     "dato": "Convenios internacionales vigentes",
+     "fuente": "Extensión y Vinculación",
+     "cuando": "Una vez al año"
+    },
+    {
+     "dato": "Estudiantes extranjeros recibidos",
+     "fuente": "Control Escolar",
+     "cuando": "Corte de marzo"
+    }
+   ],
+   "responsable": [
+    "Lleva el registro de movilidad de la carrera.",
+    "Documenta las acciones para promoverla, incluidas las virtuales."
+   ],
+   "colaborador": [
+    "Reúne constancias y convocatorias."
+   ],
+   "areas": [
+    "Extensión y Vinculación informa los convenios."
+   ],
+   "cortes": {
+    "A": [],
+    "B": [
+     "Registro anual de movilidad.",
+     "Convenios vigentes y acciones de promoción."
+    ]
+   },
+   "evidencias": [
+    "Estrategias de movilidad de estudiantes al extranjero.",
+    "Recepción de estudiantes internacionales.",
+    "Cooperación entre instituciones."
+   ],
+   "coordina": [
+    {
+     "ficha": "6.7",
+     "para": "compartir los convenios internacionales"
+    }
+   ],
+   "resultado": "Registro anual y al menos una acción de promoción.",
+   "cedulas": []
+  },
+  "3.1": {
+   "pide": "La operación de un programa institucional de formación en cultura de paz, equidad de género y sustentabilidad, con estrategias, personal formado, políticas y medición de su impacto.",
+   "entradas": [
+    {
+     "dato": "Actividades de paz, género y sustentabilidad con estudiantes de la carrera",
+     "fuente": "Difusión Cultural y la instancia de género",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Políticas y reglamentos institucionales",
+     "fuente": "Planeación",
+     "cuando": "Una vez; se actualiza si cambia"
+    },
+    {
+     "dato": "Participación de estudiantes por actividad",
+     "fuente": "Traza FI ya registra los eventos de formación integral",
+     "cuando": "Cada corte"
+    }
+   ],
+   "responsable": [
+    "Integra el reporte semestral de actividades y participación.",
+    "Relaciona las actividades con los Objetivos de Desarrollo Sostenible que atienden."
+   ],
+   "colaborador": [
+    "Reúne programas y listas."
+   ],
+   "areas": [
+    "Difusión Cultural informa las actividades."
+   ],
+   "cortes": {
+    "A": [
+     "Reporte del semestre."
+    ],
+    "B": [
+     "Reporte del semestre.",
+     "Medición anual de participación."
+    ]
+   },
+   "evidencias": [
+    "Estrategias institucionales.",
+    "Grupos de profesionistas formados.",
+    "Políticas y reglamentos.",
+    "Medición del impacto."
+   ],
+   "coordina": [
+    {
+     "ficha": "3.2",
+     "para": "entregar la participación para medir el impacto"
+    },
+    {
+     "ficha": "10.1",
+     "para": "compartir las acciones de responsabilidad social"
+    }
+   ],
+   "resultado": "Dos reportes semestrales y una medición anual.",
+   "cedulas": []
+  },
+  "3.2": {
+   "pide": "Medir el impacto de las actividades de formación integral en el estudiante, correlacionando los diagnósticos de rendimiento escolar con los resultados de esas actividades.",
+   "entradas": [
+    {
+     "dato": "Participación de cada estudiante en actividades de formación integral",
+     "fuente": "Responsable de la ficha 3.1",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Indicadores de rendimiento escolar",
+     "fuente": "Responsable de la ficha 2.3",
+     "cuando": "Cada corte"
+    }
+   ],
+   "responsable": [
+    "Cruza la participación con el rendimiento escolar, sin exhibir a personas.",
+    "Redacta el análisis anual y sus limitaciones."
+   ],
+   "colaborador": [
+    "Prepara los datos para el cruce."
+   ],
+   "areas": [],
+   "cortes": {
+    "A": [],
+    "B": [
+     "Análisis anual de la relación entre participación y rendimiento."
+    ]
+   },
+   "evidencias": [
+    "Diagnósticos de rendimiento escolar.",
+    "Resultados de las acciones de formación integral.",
+    "Correlación entre ambos."
+   ],
+   "coordina": [
+    {
+     "ficha": "3.1",
+     "para": "recibir la participación"
+    },
+    {
+     "ficha": "2.3",
+     "para": "recibir los índices"
+    }
+   ],
+   "resultado": "Un análisis anual de impacto.",
+   "cedulas": []
+  },
+  "4.1": {
+   "pide": "Una estructura organizacional y un marco normativo que permitan planear con agilidad para asegurar la calidad.",
+   "entradas": [
+    {
+     "dato": "Organigrama, manual de organización y normativa",
+     "fuente": "Planeación",
+     "cuando": "Una vez; se actualiza si cambia"
+    },
+    {
+     "dato": "Plan de Desarrollo y su avance",
+     "fuente": "Planeación (Traza FI ya lo registra)",
+     "cuando": "Cada corte"
+    }
+   ],
+   "responsable": [
+    "Mantiene los documentos de organización vigentes.",
+    "Resume el avance de las metas del Plan que tocan a la carrera."
+   ],
+   "colaborador": [
+    "Prepara el resumen de avance."
+   ],
+   "areas": [
+    "Planeación entrega el avance."
+   ],
+   "cortes": {
+    "A": [
+     "Avance de metas."
+    ],
+    "B": [
+     "Avance de metas.",
+     "Documentos de organización vigentes."
+    ]
+   },
+   "evidencias": [
+    "Estructura organizacional.",
+    "Marco normativo.",
+    "Planeación para el aseguramiento de la calidad."
+   ],
+   "coordina": [
+    {
+     "ficha": "5.1",
+     "para": "mostrar que la planeación usa los resultados del sistema de calidad"
+    }
+   ],
+   "resultado": "Documentos vigentes y avance del Plan en ambos cortes.",
+   "cedulas": []
+  },
+  "4.2": {
+   "pide": "Mecanismos de gestión administrativa y académica para acompañar y apoyar a estudiantes y profesores con servicios de calidad.",
+   "entradas": [
+    {
+     "dato": "Servicios y trámites para estudiantes y profesores, con tiempos de atención",
+     "fuente": "Subdirección Administrativa y Control Escolar (Traza FI registra trámites y turnos)",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Encuestas de satisfacción con los servicios",
+     "fuente": "Planeación",
+     "cuando": "Una vez al año"
+    }
+   ],
+   "responsable": [
+    "Reúne los indicadores de atención de trámites del semestre.",
+    "Analiza la satisfacción y propone mejoras."
+   ],
+   "colaborador": [
+    "Prepara las tablas de atención."
+   ],
+   "areas": [
+    "Subdirección Administrativa entrega los indicadores."
+   ],
+   "cortes": {
+    "A": [
+     "Indicadores de atención del semestre."
+    ],
+    "B": [
+     "Indicadores de atención del semestre.",
+     "Resultados de satisfacción y acciones."
+    ]
+   },
+   "evidencias": [
+    "Mecanismos de gestión administrativa.",
+    "Mecanismos de gestión académica.",
+    "Calidad de los servicios."
+   ],
+   "coordina": [
+    {
+     "ficha": "5.1",
+     "para": "registrar las mejoras a los servicios"
+    }
+   ],
+   "resultado": "Indicadores de ambos semestres y una encuesta anual analizada.",
+   "cedulas": []
+  },
+  "4.3": {
+   "pide": "Recursos financieros que permitan operar con eficiencia, con políticas de transparencia y rendición de cuentas.",
+   "entradas": [
+    {
+     "dato": "Presupuesto ejercido por rubro",
+     "fuente": "Subdirección Administrativa",
+     "cuando": "Una vez al año"
+    },
+    {
+     "dato": "Informes de rendición de cuentas",
+     "fuente": "Dirección",
+     "cuando": "Una vez al año"
+    }
+   ],
+   "responsable": [
+    "Solicita el reporte anual y construye la tendencia.",
+    "Relaciona el gasto con las necesidades de las fichas 8.1 y 8.2."
+   ],
+   "colaborador": [
+    "Prepara la tabla de tendencia."
+   ],
+   "areas": [
+    "Subdirección Administrativa entrega el reporte."
+   ],
+   "cortes": {
+    "A": [],
+    "B": [
+     "Reporte anual por rubro.",
+     "Informe de rendición de cuentas."
+    ]
+   },
+   "evidencias": [
+    "Suficiencia de recursos financieros.",
+    "Transparencia y rendición de cuentas."
+   ],
+   "coordina": [
+    {
+     "ficha": "8.1",
+     "para": "atender necesidades de infraestructura"
+    },
+    {
+     "ficha": "8.2",
+     "para": "atender necesidades de equipo"
+    }
+   ],
+   "resultado": "Reporte anual con tendencia.",
+   "cedulas": []
+  },
+  "5.1": {
+   "pide": "Un sistema interno de calidad implantado y revisado periódicamente, que obtenga y analice de forma continua los resultados de la carrera: valoración de objetivos educacionales, logro del perfil de egreso e índices de rendimiento escolar, con participación de los grupos de interés.",
+   "entradas": [
+    {
+     "dato": "Logro del perfil de egreso",
+     "fuente": "Responsable de la ficha 9.1",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Índices de rendimiento escolar",
+     "fuente": "Responsable de la ficha 2.3",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Resultados de seguimiento de egresados y empleadores",
+     "fuente": "Responsable de la ficha 10.3",
+     "cuando": "Corte de marzo"
+    },
+    {
+     "dato": "Hallazgos de las demás fichas",
+     "fuente": "Cada responsable, en su nota de corte",
+     "cuando": "Cada corte"
+    }
+   ],
+   "responsable": [
+    "Convoca la reunión de análisis del semestre y, una vez al año, con los grupos de interés.",
+    "Registra cada hallazgo con su dato, la acción acordada, su responsable y su fecha.",
+    "Verifica en el corte siguiente si la acción funcionó.",
+    "Describe cómo opera el sistema y quién vigila cada indicador."
+   ],
+   "colaborador": [
+    "Lleva la bitácora de hallazgos y acciones.",
+    "Prepara las tendencias para la reunión."
+   ],
+   "areas": [
+    "Cada área de servicio informa sus acciones de mejora."
+   ],
+   "cortes": {
+    "A": [
+     "Minuta de análisis con acuerdos.",
+     "Bitácora de hallazgos actualizada."
+    ],
+    "B": [
+     "Minuta de análisis con grupos de interés.",
+     "Bitácora actualizada con ciclos cerrados.",
+     "Descripción vigente del sistema."
+    ]
+   },
+   "evidencias": [
+    "Sistema interno de calidad implantado.",
+    "Revisión periódica.",
+    "Análisis continuo de resultados.",
+    "Participación de los grupos de interés."
+   ],
+   "coordina": [
+    {
+     "ficha": "9.1",
+     "para": "recibir el logro del perfil de egreso"
+    },
+    {
+     "ficha": "2.3",
+     "para": "recibir los índices"
+    },
+    {
+     "ficha": "10.3",
+     "para": "recibir la opinión de egresados y empleadores"
+    },
+    {
+     "ficha": "5.2",
+     "para": "dar seguimiento a las recomendaciones"
+    }
+   ],
+   "resultado": "Dos reuniones de análisis al año y al menos un ciclo de mejora cerrado.",
+   "cedulas": []
+  },
+  "5.2": {
+   "pide": "Un proceso ágil de seguimiento, modificación y acreditación que garantice la mejora a partir de indicadores y de las recomendaciones de acreditaciones anteriores.",
+   "entradas": [
+    {
+     "dato": "Dictamen y recomendaciones de la acreditación anterior",
+     "fuente": "Coordinación de la carrera",
+     "cuando": "Una vez"
+    },
+    {
+     "dato": "Avance de cada recomendación con su evidencia",
+     "fuente": "Quien tenga asignada la recomendación",
+     "cuando": "Cada corte"
+    }
+   ],
+   "responsable": [
+    "Carga cada recomendación con responsable, acción y fecha.",
+    "Pide el avance en cada corte y reúne la evidencia.",
+    "Reporta las recomendaciones atendidas y las pendientes."
+   ],
+   "colaborador": [
+    "Da seguimiento a los responsables de cada recomendación."
+   ],
+   "areas": [],
+   "cortes": {
+    "A": [
+     "Avance de recomendaciones."
+    ],
+    "B": [
+     "Avance de recomendaciones.",
+     "Reporte anual de atención."
+    ]
+   },
+   "evidencias": [
+    "Proceso sistemático de evaluación.",
+    "Uso de resultados para definir estrategias y acciones.",
+    "Seguimiento a recomendaciones de acreditaciones anteriores."
+   ],
+   "coordina": [
+    {
+     "ficha": "5.1",
+     "para": "integrar las recomendaciones a la bitácora de mejora"
+    },
+    {
+     "ficha": "1.7",
+     "para": "llevar al plan de estudios las recomendaciones curriculares"
+    }
+   ],
+   "resultado": "Todas las recomendaciones con responsable y avance documentado.",
+   "cedulas": []
+  },
+  "6.1": {
+   "pide": "Reclutamiento abierto por convocatoria, selección que considere experiencia y grado, con examen de oposición o clase modelo y participación colegiada, atención a la equidad de género y estrategias de reemplazo que den continuidad.",
+   "entradas": [
+    {
+     "dato": "Convocatorias, concursos y actas del año",
+     "fuente": "Subdirección Académica",
+     "cuando": "Corte de marzo"
+    },
+    {
+     "dato": "Normativa de ingreso del personal académico",
+     "fuente": "Subdirección Administrativa",
+     "cuando": "Una vez; se actualiza si cambia"
+    },
+    {
+     "dato": "Plan de reemplazo por jubilaciones",
+     "fuente": "Coordinación de la carrera",
+     "cuando": "Una vez al año"
+    }
+   ],
+   "responsable": [
+    "Documenta cada contratación con convocatoria y acta.",
+    "Identifica asignaturas en riesgo por jubilación y propone reemplazo."
+   ],
+   "colaborador": [
+    "Reúne convocatorias y actas."
+   ],
+   "areas": [
+    "Subdirección Administrativa informa la normativa."
+   ],
+   "cortes": {
+    "A": [],
+    "B": [
+     "Contrataciones del año documentadas.",
+     "Plan de reemplazo."
+    ]
+   },
+   "evidencias": [
+    "Reclutamiento abierto.",
+    "Selección por experiencia y grado.",
+    "Exámenes de oposición con participación colegiada.",
+    "Estrategias de reemplazo."
+   ],
+   "coordina": [
+    {
+     "ficha": "6.3",
+     "para": "usar la tabla de la planta"
+    }
+   ],
+   "resultado": "Contrataciones documentadas y plan de reemplazo vigente.",
+   "cedulas": []
+  },
+  "6.2": {
+   "pide": "Mecanismos permanentes de formación y actualización docente en lo pedagógico, lo disciplinar y el uso de tecnologías, basados en la detección de necesidades y con medición de su impacto en la práctica docente y en el aprendizaje.",
+   "entradas": [
+    {
+     "dato": "Cursos tomados por la planta, por tipo",
+     "fuente": "Educación Continua y cada profesor",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Detección de necesidades de formación",
+     "fuente": "Academias y evaluación docente",
+     "cuando": "Una vez al año"
+    },
+    {
+     "dato": "Programa anual de formación",
+     "fuente": "Subdirección Académica",
+     "cuando": "Una vez al año"
+    }
+   ],
+   "responsable": [
+    "Lleva el registro de formación por profesor.",
+    "Relaciona la formación con las necesidades detectadas.",
+    "Mide el efecto con la evaluación docente posterior."
+   ],
+   "colaborador": [
+    "Captura el registro de cursos."
+   ],
+   "areas": [
+    "Educación Continua entrega cursos y asistentes."
+   ],
+   "cortes": {
+    "A": [
+     "Formación del semestre."
+    ],
+    "B": [
+     "Formación del semestre.",
+     "Programa anual y análisis de impacto."
+    ]
+   },
+   "evidencias": [
+    "Formación pedagógica, disciplinar y tecnológica.",
+    "Programas permanentes basados en necesidades.",
+    "Impacto en la práctica docente."
+   ],
+   "coordina": [
+    {
+     "ficha": "6.5",
+     "para": "recibir la evaluación docente"
+    },
+    {
+     "ficha": "6.8",
+     "para": "compartir la formación en competencias digitales"
+    }
+   ],
+   "resultado": "Registro de ambos semestres y un análisis anual de impacto.",
+   "cedulas": []
+  },
+  "6.3": {
+   "pide": "Equilibrio entre profesores de tiempo completo y de asignatura conforme al plan, con preparación afín a lo que imparten. Pide una tabla de docentes por tipo de contratación, sustentada en la normativa de categorías.",
+   "entradas": [
+    {
+     "dato": "Planta del año por categoría, dedicación y grado",
+     "fuente": "Subdirección Administrativa y la coordinación",
+     "cuando": "Una vez al año"
+    },
+    {
+     "dato": "Asignaturas que imparte cada profesor",
+     "fuente": "Plan horario (Traza FI ya lo registra)",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Currículum resumido de cada profesor",
+     "fuente": "Cada profesor",
+     "cuando": "Una vez al año"
+    }
+   ],
+   "responsable": [
+    "Integra la tabla de la planta por categoría y grado.",
+    "Verifica la afinidad entre formación y asignaturas.",
+    "Pide a cada profesor su currículum resumido."
+   ],
+   "colaborador": [
+    "Da seguimiento a los currículum faltantes."
+   ],
+   "areas": [
+    "Subdirección Administrativa entrega categorías y contratación."
+   ],
+   "cortes": {
+    "A": [
+     "Planta del semestre."
+    ],
+    "B": [
+     "Tabla anual de la planta.",
+     "Currículum resumidos.",
+     "Análisis de afinidad."
+    ]
+   },
+   "evidencias": [
+    "Equilibrio entre tiempo completo y asignatura.",
+    "Afinidad de la formación.",
+    "Normativa de categorías."
+   ],
+   "coordina": [
+    {
+     "ficha": "6.4",
+     "para": "compartir la planta de tiempo completo"
+    },
+    {
+     "ficha": "6.1",
+     "para": "sustentar necesidades de contratación"
+    }
+   ],
+   "resultado": "Tabla anual completa con currículum de toda la planta.",
+   "cedulas": [
+    "CV"
+   ]
+  },
+  "6.4": {
+   "pide": "La distribución del tiempo de los profesores de tiempo completo entre docencia, investigación y vinculación o extensión, expresada en horas y porcentajes.",
+   "entradas": [
+    {
+     "dato": "Programa e informe semestral de actividades de cada profesor de tiempo completo",
+     "fuente": "Cada profesor",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Horas frente a grupo",
+     "fuente": "Plan horario",
+     "cuando": "Cada corte"
+    }
+   ],
+   "responsable": [
+    "Calcula las horas totales de la planta y su reparto porcentual por actividad.",
+    "Señala desequilibrios."
+   ],
+   "colaborador": [
+    "Captura la tabla de distribución."
+   ],
+   "areas": [],
+   "cortes": {
+    "A": [
+     "Tabla de distribución del semestre."
+    ],
+    "B": [
+     "Tabla de distribución del semestre.",
+     "Análisis anual."
+    ]
+   },
+   "evidencias": [
+    "Horas dedicadas a docencia, investigación y vinculación.",
+    "Participación porcentual."
+   ],
+   "coordina": [
+    {
+     "ficha": "6.3",
+     "para": "usar la misma planta"
+    }
+   ],
+   "resultado": "Distribución documentada en ambos semestres.",
+   "cedulas": []
+  },
+  "6.5": {
+   "pide": "Reglamentos y procedimientos transparentes de evaluación del desempeño y estímulos, con participación de estudiantes y cuerpos colegiados, que consideren todas las actividades del profesor y se difundan oportunamente.",
+   "entradas": [
+    {
+     "dato": "Resultados de la evaluación docente por estudiantes",
+     "fuente": "Subdirección Académica",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Reglamento y convocatorias de estímulos",
+     "fuente": "Subdirección Administrativa",
+     "cuando": "Una vez al año"
+    },
+    {
+     "dato": "Profesores beneficiados con estímulos",
+     "fuente": "Subdirección Administrativa",
+     "cuando": "Corte de marzo"
+    }
+   ],
+   "responsable": [
+    "Integra los resultados de evaluación a nivel carrera, sin exhibir nombres.",
+    "Documenta la difusión de convocatorias y los beneficiados."
+   ],
+   "colaborador": [
+    "Prepara las tablas de resultados."
+   ],
+   "areas": [
+    "Subdirección Administrativa informa los estímulos."
+   ],
+   "cortes": {
+    "A": [
+     "Evaluación docente del semestre."
+    ],
+    "B": [
+     "Evaluación docente del semestre.",
+     "Convocatorias y beneficiados del año."
+    ]
+   },
+   "evidencias": [
+    "Reglamentos de estímulos.",
+    "Instrumentos con participación de estudiantes y cuerpos colegiados.",
+    "Difusión de normativa y convocatorias."
+   ],
+   "coordina": [
+    {
+     "ficha": "6.2",
+     "para": "orientar la formación docente"
+    }
+   ],
+   "resultado": "Evaluación de ambos semestres y reporte anual de estímulos.",
+   "cedulas": []
+  },
+  "6.6": {
+   "pide": "Reglamentos y mecanismos de promoción del personal docente con participación colegiada, que consideren las actividades sustantivas y de apoyo y la experiencia laboral, y que se difundan.",
+   "entradas": [
+    {
+     "dato": "Reglamento de promoción y sus convocatorias",
+     "fuente": "Subdirección Administrativa",
+     "cuando": "Una vez al año"
+    },
+    {
+     "dato": "Promociones obtenidas por la planta",
+     "fuente": "Subdirección Administrativa",
+     "cuando": "Corte de marzo"
+    }
+   ],
+   "responsable": [
+    "Mantiene la normativa vigente.",
+    "Reporta las promociones del año."
+   ],
+   "colaborador": [
+    "Reúne convocatorias."
+   ],
+   "areas": [
+    "Subdirección Administrativa entrega la relación."
+   ],
+   "cortes": {
+    "A": [],
+    "B": [
+     "Normativa y convocatorias.",
+     "Promociones del año."
+    ]
+   },
+   "evidencias": [
+    "Reglamentos de promoción.",
+    "Participación de cuerpos colegiados.",
+    "Difusión."
+   ],
+   "coordina": [
+    {
+     "ficha": "6.5",
+     "para": "compartir la normativa de estímulos"
+    }
+   ],
+   "resultado": "Normativa vigente y promociones del año documentadas.",
+   "cedulas": []
+  },
+  "6.7": {
+   "pide": "Estrategias de movilidad internacional del personal académico, presencial o virtual, y recepción de pares extranjeros. Se requiere para los niveles consolidado e internacional.",
+   "entradas": [
+    {
+     "dato": "Estancias, sabáticos y ponencias internacionales de la planta",
+     "fuente": "Cada profesor y la Coordinación de Investigación",
+     "cuando": "Corte de marzo"
+    },
+    {
+     "dato": "Profesores visitantes recibidos",
+     "fuente": "Coordinación de la carrera",
+     "cuando": "Corte de marzo"
+    }
+   ],
+   "responsable": [
+    "Lleva el registro anual de movilidad de profesores.",
+    "Documenta la colaboración derivada: proyectos y publicaciones conjuntas."
+   ],
+   "colaborador": [
+    "Reúne constancias."
+   ],
+   "areas": [],
+   "cortes": {
+    "A": [],
+    "B": [
+     "Registro anual de movilidad y sus productos."
+    ]
+   },
+   "evidencias": [
+    "Movilidad del personal académico al extranjero.",
+    "Recepción de pares internacionales.",
+    "Cooperación entre instituciones."
+   ],
+   "coordina": [
+    {
+     "ficha": "2.5",
+     "para": "compartir los convenios internacionales"
+    }
+   ],
+   "resultado": "Registro anual con sus productos.",
+   "cedulas": []
+  },
+  "6.8": {
+   "pide": "Que la planta cuente con competencias digitales, de preferencia certificadas, en cuatro dimensiones: manejo de información y colaboración, creación de contenido digital, seguridad, y software y equipo especializado.",
+   "entradas": [
+    {
+     "dato": "Certificaciones y cursos en competencias digitales por profesor",
+     "fuente": "Cada profesor y Educación Continua",
+     "cuando": "Una vez al año"
+    },
+    {
+     "dato": "Uso de la plataforma educativa por asignatura",
+     "fuente": "El área de cómputo",
+     "cuando": "Cada corte"
+    }
+   ],
+   "responsable": [
+    "Lleva la relación de certificaciones por profesor y dimensión.",
+    "Identifica a quienes faltan y propone su formación."
+   ],
+   "colaborador": [
+    "Captura la relación."
+   ],
+   "areas": [
+    "Educación Continua informa los cursos."
+   ],
+   "cortes": {
+    "A": [],
+    "B": [
+     "Relación anual de competencias digitales.",
+     "Plan para cubrir faltantes."
+    ]
+   },
+   "evidencias": [
+    "Certificación de profesores en competencias digitales.",
+    "Cobertura de las cuatro dimensiones."
+   ],
+   "coordina": [
+    {
+     "ficha": "6.2",
+     "para": "incluir estas competencias en el programa de formación"
+    },
+    {
+     "ficha": "7.7",
+     "para": "sustentar el modelo híbrido"
+    }
+   ],
+   "resultado": "Relación anual con el porcentaje de la planta certificada.",
+   "cedulas": []
+  },
+  "7.1": {
+   "pide": "La operación del programa institucional de tutorías: capacitación de tutores, participación de los profesores de tiempo completo y evaluación del programa por los estudiantes y por su efecto en deserción, reprobación, eficiencia terminal y titulación.",
+   "entradas": [
+    {
+     "dato": "Tutores, tutorados y sesiones del semestre",
+     "fuente": "Tutoría académica",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Capacitación de tutores",
+     "fuente": "Tutoría académica",
+     "cuando": "Corte de marzo"
+    },
+    {
+     "dato": "Evaluación del programa por los estudiantes",
+     "fuente": "Tutoría académica",
+     "cuando": "Corte de marzo"
+    }
+   ],
+   "responsable": [
+    "Integra el reporte semestral de tutoría.",
+    "Cruza la atención con los índices de la ficha 2.3.",
+    "Propone ajustes cuando no hay efecto."
+   ],
+   "colaborador": [
+    "Reúne una muestra de registros sin datos personales."
+   ],
+   "areas": [
+    "Tutoría académica entrega el reporte."
+   ],
+   "cortes": {
+    "A": [
+     "Reporte del semestre."
+    ],
+    "B": [
+     "Reporte del semestre.",
+     "Evaluación por estudiantes.",
+     "Análisis anual de impacto."
+    ]
+   },
+   "evidencias": [
+    "Capacitación de tutores.",
+    "Participación de profesores de tiempo completo.",
+    "Evaluación del programa y su impacto."
+   ],
+   "coordina": [
+    {
+     "ficha": "2.3",
+     "para": "recibir los índices por cohorte"
+    },
+    {
+     "ficha": "2.2",
+     "para": "recibir a los estudiantes en riesgo"
+    }
+   ],
+   "resultado": "Dos reportes y un análisis anual de impacto.",
+   "cedulas": []
+  },
+  "7.2": {
+   "pide": "Mecanismos de asesoría académica para resolver problemas de aprendizaje y medición de su impacto en la reprobación.",
+   "entradas": [
+    {
+     "dato": "Asesorías impartidas por asignatura y profesor",
+     "fuente": "Academias",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Reprobación por asignatura",
+     "fuente": "Responsable de la ficha 2.3",
+     "cuando": "Cada corte"
+    }
+   ],
+   "responsable": [
+    "Lleva el registro de asesorías del semestre.",
+    "Compara la reprobación de las asignaturas con y sin asesoría."
+   ],
+   "colaborador": [
+    "Captura el registro."
+   ],
+   "areas": [],
+   "cortes": {
+    "A": [
+     "Registro del semestre."
+    ],
+    "B": [
+     "Registro del semestre.",
+     "Análisis anual de impacto."
+    ]
+   },
+   "evidencias": [
+    "Mecanismos de asesoría académica.",
+    "Impacto en los índices de reprobación."
+   ],
+   "coordina": [
+    {
+     "ficha": "2.3",
+     "para": "recibir las asignaturas críticas"
+    }
+   ],
+   "resultado": "Registro de ambos semestres y su efecto medido.",
+   "cedulas": []
+  },
+  "7.3": {
+   "pide": "La calidad de los servicios bibliotecarios, con prioridad a los acervos digitales: suficiencia del acervo frente a los programas, programa de adquisiciones con participación colegiada, suscripciones, servicios digitales, accesibilidad y opinión de los usuarios.",
+   "entradas": [
+    {
+     "dato": "Acervo por asignatura, bases de datos y suscripciones",
+     "fuente": "Biblioteca",
+     "cuando": "Una vez al año"
+    },
+    {
+     "dato": "Estadística de uso y encuesta a usuarios",
+     "fuente": "Biblioteca",
+     "cuando": "Una vez al año"
+    },
+    {
+     "dato": "Bibliografía de los programas de asignatura",
+     "fuente": "Academias",
+     "cuando": "Una vez al año"
+    }
+   ],
+   "responsable": [
+    "Contrasta la bibliografía de los programas con el acervo disponible.",
+    "Lleva a las academias la solicitud de adquisiciones."
+   ],
+   "colaborador": [
+    "Prepara el contraste por asignatura."
+   ],
+   "areas": [
+    "Biblioteca entrega acervo y estadística."
+   ],
+   "cortes": {
+    "A": [],
+    "B": [
+     "Contraste de bibliografía contra acervo.",
+     "Solicitud de adquisiciones.",
+     "Estadística y encuesta de usuarios."
+    ]
+   },
+   "evidencias": [
+    "Acervo suficiente y actualizado.",
+    "Programa de adquisiciones.",
+    "Servicios digitales.",
+    "Adaptaciones de accesibilidad.",
+    "Opinión de los usuarios."
+   ],
+   "coordina": [
+    {
+     "ficha": "1.4",
+     "para": "usar la bibliografía de los programas"
+    }
+   ],
+   "resultado": "Contraste anual y solicitud de adquisiciones documentada.",
+   "cedulas": []
+  },
+  "7.4": {
+   "pide": "La plataforma tecnológica de aprendizaje con la que se crean, administran y da seguimiento a contenidos y actividades. Es indispensable para programas a distancia o mixtos y para los niveles consolidado e internacional.",
+   "entradas": [
+    {
+     "dato": "Plataforma en uso, funciones y asignaturas que la usan",
+     "fuente": "El área de cómputo",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Soporte, disponibilidad e incidentes",
+     "fuente": "El área de cómputo",
+     "cuando": "Una vez al año"
+    }
+   ],
+   "responsable": [
+    "Lleva la relación de asignaturas que usan la plataforma.",
+    "Documenta sus funciones y su disponibilidad."
+   ],
+   "colaborador": [
+    "Reúne capturas y reportes de uso."
+   ],
+   "areas": [
+    "El área de cómputo entrega los reportes."
+   ],
+   "cortes": {
+    "A": [
+     "Uso del semestre."
+    ],
+    "B": [
+     "Uso del semestre.",
+     "Reporte anual de disponibilidad."
+    ]
+   },
+   "evidencias": [
+    "Gestión de usuarios, contenidos y actividades.",
+    "Seguimiento y evaluación en la plataforma."
+   ],
+   "coordina": [
+    {
+     "ficha": "7.5",
+     "para": "compartir los materiales alojados"
+    }
+   ],
+   "resultado": "Uso documentado en ambos semestres.",
+   "cedulas": []
+  },
+  "7.5": {
+   "pide": "Que el material y los recursos de aprendizaje tengan una estructura didáctica funcional, apoyen el aprendizaje autónomo y permitan interacción.",
+   "entradas": [
+    {
+     "dato": "Materiales digitales por asignatura",
+     "fuente": "Docentes",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Criterios institucionales de diseño de materiales",
+     "fuente": "Subdirección Académica",
+     "cuando": "Una vez; se actualiza si cambia"
+    }
+   ],
+   "responsable": [
+    "Reúne una muestra de materiales por área de conocimiento.",
+    "Verifica su estructura didáctica."
+   ],
+   "colaborador": [
+    "Clasifica los materiales por asignatura."
+   ],
+   "areas": [],
+   "cortes": {
+    "A": [
+     "Muestra del semestre."
+    ],
+    "B": [
+     "Muestra del semestre.",
+     "Inventario de materiales."
+    ]
+   },
+   "evidencias": [
+    "Estructura didáctica de los materiales.",
+    "Apoyo al aprendizaje autónomo."
+   ],
+   "coordina": [
+    {
+     "ficha": "7.4",
+     "para": "usar la plataforma"
+    }
+   ],
+   "resultado": "Muestra de ambos semestres e inventario anual.",
+   "cedulas": []
+  },
+  "7.6": {
+   "pide": "El perfil y la actuación de quienes intervienen en el aprendizaje con tecnología: profesores, tutores, estudiantes y personal de soporte de la plataforma.",
+   "entradas": [
+    {
+     "dato": "Roles definidos y personal de soporte",
+     "fuente": "El área de cómputo",
+     "cuando": "Una vez al año"
+    },
+    {
+     "dato": "Capacitación de cada actor en la plataforma",
+     "fuente": "Educación Continua",
+     "cuando": "Una vez al año"
+    }
+   ],
+   "responsable": [
+    "Describe los roles y su capacitación."
+   ],
+   "colaborador": [
+    "Reúne las constancias."
+   ],
+   "areas": [
+    "El área de cómputo describe el soporte."
+   ],
+   "cortes": {
+    "A": [],
+    "B": [
+     "Descripción de roles y capacitación del año."
+    ]
+   },
+   "evidencias": [
+    "Perfil de los actores del aprendizaje.",
+    "Soporte técnico de la plataforma."
+   ],
+   "coordina": [
+    {
+     "ficha": "6.8",
+     "para": "usar la relación de competencias digitales"
+    }
+   ],
+   "resultado": "Roles descritos y capacitación documentada.",
+   "cedulas": []
+  },
+  "7.7": {
+   "pide": "La agenda digital y el modelo híbrido: ancho de banda, cursos virtuales, repositorios de recursos, metodologías innovadoras, certificación docente, seguridad de la infraestructura y sistemas de gestión del aprendizaje.",
+   "entradas": [
+    {
+     "dato": "Ancho de banda y cobertura de red",
+     "fuente": "El área de cómputo",
+     "cuando": "Una vez al año"
+    },
+    {
+     "dato": "Cursos en modalidad virtual o híbrida",
+     "fuente": "Coordinación de la carrera",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Repositorios y licencias vigentes",
+     "fuente": "El área de cómputo",
+     "cuando": "Una vez al año"
+    }
+   ],
+   "responsable": [
+    "Integra el estado anual de la agenda digital.",
+    "Lleva la relación de cursos virtuales o híbridos."
+   ],
+   "colaborador": [
+    "Reúne los datos de red y licencias."
+   ],
+   "areas": [
+    "El área de cómputo entrega los datos."
+   ],
+   "cortes": {
+    "A": [
+     "Cursos virtuales o híbridos del semestre."
+    ],
+    "B": [
+     "Cursos virtuales o híbridos del semestre.",
+     "Estado anual de la agenda digital."
+    ]
+   },
+   "evidencias": [
+    "Conectividad.",
+    "Cursos virtuales.",
+    "Repositorios.",
+    "Metodologías innovadoras.",
+    "Seguridad y licencias."
+   ],
+   "coordina": [
+    {
+     "ficha": "6.8",
+     "para": "recibir la certificación docente"
+    },
+    {
+     "ficha": "8.2",
+     "para": "compartir el inventario de equipo y red"
+    }
+   ],
+   "resultado": "Estado anual documentado.",
+   "cedulas": []
+  },
+  "7.8": {
+   "pide": "Estrategias para garantizar el acceso al aprendizaje a todas las poblaciones: prevención del abandono, certificación de competencias, proyectos de servicio a la comunidad, inclusión de personas con discapacidad y proyectos sociales con beneficio para estudiantes y entorno.",
+   "entradas": [
+    {
+     "dato": "Becas y apoyos por tipo",
+     "fuente": "El área de becas",
+     "cuando": "Corte de marzo"
+    },
+    {
+     "dato": "Estudiantes con discapacidad atendidos y adecuaciones",
+     "fuente": "El área de apoyo al estudiante",
+     "cuando": "Corte de marzo"
+    },
+    {
+     "dato": "Proyectos de servicio a la comunidad",
+     "fuente": "Extensión y Vinculación",
+     "cuando": "Corte de marzo"
+    }
+   ],
+   "responsable": [
+    "Integra el reporte anual de inclusión y acceso.",
+    "Señala las adecuaciones pendientes."
+   ],
+   "colaborador": [
+    "Reúne los datos de cada área."
+   ],
+   "areas": [
+    "El área de becas y Extensión y Vinculación entregan sus reportes."
+   ],
+   "cortes": {
+    "A": [],
+    "B": [
+     "Reporte anual de inclusión, apoyos y proyectos sociales."
+    ]
+   },
+   "evidencias": [
+    "Prevención del abandono.",
+    "Certificación de competencias.",
+    "Proyectos de servicio a la comunidad.",
+    "Inclusión de personas con discapacidad."
+   ],
+   "coordina": [
+    {
+     "ficha": "9.2",
+     "para": "compartir las becas"
+    },
+    {
+     "ficha": "10.1",
+     "para": "compartir los proyectos sociales"
+    }
+   ],
+   "resultado": "Reporte anual con adecuaciones atendidas.",
+   "cedulas": []
+  },
+  "8.1": {
+   "pide": "Suficiencia y uso eficiente de aulas, laboratorios, talleres y cubículos según la matrícula, con accesibilidad, mantenimiento preventivo y correctivo y programas de seguridad, higiene y protección civil.",
+   "entradas": [
+    {
+     "dato": "Inventario de espacios y su capacidad",
+     "fuente": "Subdirección Administrativa",
+     "cuando": "Una vez al año"
+    },
+    {
+     "dato": "Bitácoras de mantenimiento",
+     "fuente": "Jefes de laboratorio y servicios generales",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Programa de protección civil y simulacros",
+     "fuente": "Protección civil",
+     "cuando": "Una vez al año"
+    }
+   ],
+   "responsable": [
+    "Relaciona los espacios con la matrícula y los horarios.",
+    "Reúne las bitácoras de mantenimiento.",
+    "Señala lo que falta."
+   ],
+   "colaborador": [
+    "Reúne bitácoras y programas."
+   ],
+   "areas": [
+    "Subdirección Administrativa entrega el inventario."
+   ],
+   "cortes": {
+    "A": [
+     "Bitácoras del semestre."
+    ],
+    "B": [
+     "Bitácoras del semestre.",
+     "Inventario anual y análisis de suficiencia.",
+     "Programa de protección civil."
+    ]
+   },
+   "evidencias": [
+    "Aulas, laboratorios y talleres suficientes.",
+    "Cubículos para el profesorado.",
+    "Accesibilidad.",
+    "Mantenimiento.",
+    "Seguridad e higiene."
+   ],
+   "coordina": [
+    {
+     "ficha": "8.2",
+     "para": "compartir el inventario de equipo"
+    },
+    {
+     "ficha": "4.3",
+     "para": "sustentar la inversión"
+    }
+   ],
+   "resultado": "Inventario anual y bitácoras de ambos semestres.",
+   "cedulas": []
+  },
+  "8.2": {
+   "pide": "Equipo de cómputo, audiovisual y de comunicaciones adecuado para estudiantes, profesores y personal, red en los espacios de estudio, software con licencia vigente o libre y mantenimiento que mantenga los equipos en servicio.",
+   "entradas": [
+    {
+     "dato": "Inventario de equipo de cómputo por laboratorio y su antigüedad",
+     "fuente": "El área de cómputo",
+     "cuando": "Una vez al año"
+    },
+    {
+     "dato": "Software y licencias",
+     "fuente": "El área de cómputo",
+     "cuando": "Una vez al año"
+    },
+    {
+     "dato": "Mantenimiento y equipos fuera de servicio",
+     "fuente": "El área de cómputo",
+     "cuando": "Cada corte"
+    }
+   ],
+   "responsable": [
+    "Calcula la relación de estudiantes por equipo.",
+    "Contrasta el software disponible con el que piden los programas.",
+    "Reporta el porcentaje de equipos en servicio."
+   ],
+   "colaborador": [
+    "Reúne inventarios y licencias."
+   ],
+   "areas": [
+    "El área de cómputo entrega los inventarios."
+   ],
+   "cortes": {
+    "A": [
+     "Equipos en servicio en el semestre."
+    ],
+    "B": [
+     "Equipos en servicio en el semestre.",
+     "Inventario anual, licencias y análisis."
+    ]
+   },
+   "evidencias": [
+    "Equipo de cómputo adecuado.",
+    "Equipo audiovisual.",
+    "Red e internet.",
+    "Software con licencia.",
+    "Mantenimiento."
+   ],
+   "coordina": [
+    {
+     "ficha": "8.1",
+     "para": "compartir los espacios"
+    },
+    {
+     "ficha": "7.7",
+     "para": "aportar a la agenda digital"
+    }
+   ],
+   "resultado": "Inventario anual y porcentaje de equipos en servicio en cada corte.",
+   "cedulas": []
+  },
+  "9.1": {
+   "pide": "Un proceso sistemático para evaluar el logro del perfil de egreso durante la trayectoria, con competencias genéricas y específicas, la opinión de los grupos de interés y acciones de mejora basadas en sus resultados.",
+   "entradas": [
+    {
+     "dato": "Competencias de egreso y asignaturas donde se evalúan",
+     "fuente": "Responsable de la ficha 1.8",
+     "cuando": "Una vez; se revisa cada año"
+    },
+    {
+     "dato": "Instrumento y resultados por asignatura que evalúa",
+     "fuente": "Docentes",
+     "cuando": "Cada corte, al cierre de calificaciones"
+    },
+    {
+     "dato": "Muestra de trabajos de estudiantes por nivel de desempeño",
+     "fuente": "Docentes",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Opinión de egresados y empleadores sobre las competencias",
+     "fuente": "Responsable de la ficha 10.3",
+     "cuando": "Corte de marzo"
+    }
+   ],
+   "responsable": [
+    "Publica al inicio del semestre qué asignaturas evalúan qué competencia y con qué instrumento.",
+    "Recoge resultados y muestras al cierre del semestre.",
+    "Consolida el logro por competencia contra su meta y lo lleva a análisis colegiado.",
+    "Entrega los hallazgos al sistema interno de calidad."
+   ],
+   "colaborador": [
+    "A cargo de una o más competencias: reúne los resultados de sus asignaturas.",
+    "Revisa que las rúbricas distingan niveles de desempeño."
+   ],
+   "areas": [
+    "Los docentes entregan instrumento, resultados y muestra."
+   ],
+   "cortes": {
+    "A": [
+     "Resultados por competencia del semestre con muestra de trabajos."
+    ],
+    "B": [
+     "Resultados por competencia del semestre con muestra de trabajos.",
+     "Reporte anual de logro del perfil de egreso.",
+     "Minuta de análisis."
+    ]
+   },
+   "evidencias": [
+    "Evaluación del logro del perfil de egreso.",
+    "Opinión de los grupos de interés.",
+    "Pertinencia de las intervenciones de mejora."
+   ],
+   "coordina": [
+    {
+     "ficha": "1.8",
+     "para": "recibir la matriz de competencias"
+    },
+    {
+     "ficha": "5.1",
+     "para": "entregar los hallazgos"
+    },
+    {
+     "ficha": "10.3",
+     "para": "recibir la opinión de egresados y empleadores"
+    }
+   ],
+   "resultado": "Todas las competencias evaluadas en el año y su análisis colegiado.",
+   "cedulas": []
+  },
+  "9.2": {
+   "pide": "Estrategias de apoyo al desempeño: becas para alto rendimiento y para estudiantes de escasos recursos, difusión de becas externas, reconocimientos y difusión de los procedimientos.",
+   "entradas": [
+    {
+     "dato": "Becas otorgadas por tipo y estudiantes beneficiados",
+     "fuente": "El área de becas",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Reconocimientos y premiaciones",
+     "fuente": "Coordinación de la carrera",
+     "cuando": "Corte de marzo"
+    },
+    {
+     "dato": "Difusión de convocatorias",
+     "fuente": "El área de becas y Difusión",
+     "cuando": "Cada corte"
+    }
+   ],
+   "responsable": [
+    "Lleva el registro de becas y reconocimientos.",
+    "Documenta la difusión de convocatorias."
+   ],
+   "colaborador": [
+    "Reúne convocatorias y listas, sin datos personales."
+   ],
+   "areas": [
+    "El área de becas entrega la estadística."
+   ],
+   "cortes": {
+    "A": [
+     "Becas y difusión del semestre."
+    ],
+    "B": [
+     "Becas y difusión del semestre.",
+     "Reconocimientos del año."
+    ]
+   },
+   "evidencias": [
+    "Programas de becas.",
+    "Difusión de becas externas.",
+    "Estímulos y reconocimientos."
+   ],
+   "coordina": [
+    {
+     "ficha": "7.8",
+     "para": "aportar a la prevención del abandono"
+    }
+   ],
+   "resultado": "Registro de ambos semestres.",
+   "cedulas": []
+  },
+  "10.1": {
+   "pide": "Una definición y estrategia institucional de responsabilidad social universitaria aplicada en la carrera, con resultados medibles.",
+   "entradas": [
+    {
+     "dato": "Política institucional de responsabilidad social",
+     "fuente": "Planeación",
+     "cuando": "Una vez; se actualiza si cambia"
+    },
+    {
+     "dato": "Proyectos y acciones de la carrera con impacto social",
+     "fuente": "Extensión y Vinculación y docentes",
+     "cuando": "Cada corte"
+    }
+   ],
+   "responsable": [
+    "Lleva el registro de acciones con su beneficiario y resultado.",
+    "Relaciona cada acción con la estrategia institucional."
+   ],
+   "colaborador": [
+    "Reúne la evidencia de cada acción."
+   ],
+   "areas": [
+    "Extensión y Vinculación informa los proyectos."
+   ],
+   "cortes": {
+    "A": [
+     "Acciones del semestre."
+    ],
+    "B": [
+     "Acciones del semestre.",
+     "Resultados medibles del año."
+    ]
+   },
+   "evidencias": [
+    "Definición y estrategia de responsabilidad social.",
+    "Aplicación en la carrera.",
+    "Resultados medibles."
+   ],
+   "coordina": [
+    {
+     "ficha": "3.1",
+     "para": "compartir las acciones de sustentabilidad"
+    },
+    {
+     "ficha": "7.8",
+     "para": "compartir los proyectos sociales"
+    }
+   ],
+   "resultado": "Acciones documentadas en ambos semestres con sus resultados.",
+   "cedulas": []
+  },
+  "10.2": {
+   "pide": "Convenios con los sectores productivo y social para visitas, prácticas y estadías, con normativa, becas de empresas, un consejo de vinculación que participe en la actualización del plan y medición del alcance de la vinculación.",
+   "entradas": [
+    {
+     "dato": "Convenios vigentes y actividades realizadas",
+     "fuente": "Extensión y Vinculación",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Estudiantes y profesores en visitas, prácticas y estadías",
+     "fuente": "Extensión y Vinculación",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Actas del consejo de vinculación o su equivalente",
+     "fuente": "Coordinación de la carrera",
+     "cuando": "Corte de marzo"
+    }
+   ],
+   "responsable": [
+    "Lleva la relación de convenios con sus actividades y productos.",
+    "Convoca al consejo de vinculación y registra sus aportaciones al plan."
+   ],
+   "colaborador": [
+    "Reúne convenios y constancias."
+   ],
+   "areas": [
+    "Extensión y Vinculación entrega la relación."
+   ],
+   "cortes": {
+    "A": [
+     "Actividades de vinculación del semestre."
+    ],
+    "B": [
+     "Actividades de vinculación del semestre.",
+     "Convenios vigentes.",
+     "Acta del consejo de vinculación."
+    ]
+   },
+   "evidencias": [
+    "Convenios y su aprovechamiento.",
+    "Normativa de prácticas y estadías.",
+    "Becas de empresas.",
+    "Consejo de vinculación.",
+    "Medición del alcance."
+   ],
+   "coordina": [
+    {
+     "ficha": "1.1",
+     "para": "aportar la participación de los sectores productivos"
+    },
+    {
+     "ficha": "1.6",
+     "para": "sustentar la flexibilidad"
+    },
+    {
+     "ficha": "10.5",
+     "para": "vincular los trabajos recepcionales"
+    }
+   ],
+   "resultado": "Convenios vigentes con actividad documentada y una sesión anual del consejo.",
+   "cedulas": []
+  },
+  "10.3": {
+   "pide": "Bases de datos actualizadas de egresados, encuestas periódicas a egresados y empleadores, análisis de sus resultados y su uso para actualizar el plan; además, participación de los egresados en la mejora de la carrera.",
+   "entradas": [
+    {
+     "dato": "Padrón de egresados con datos de contacto",
+     "fuente": "Control Escolar y Titulación",
+     "cuando": "Una vez al año"
+    },
+    {
+     "dato": "Encuestas a egresados y a empleadores",
+     "fuente": "Extensión y Vinculación",
+     "cuando": "Una vez al año"
+    },
+    {
+     "dato": "Actividades con egresados: conferencias, cursos",
+     "fuente": "Coordinación de la carrera",
+     "cuando": "Cada corte"
+    }
+   ],
+   "responsable": [
+    "Coordina la aplicación anual de las encuestas.",
+    "Redacta el análisis y lo entrega al Comité de Currículo.",
+    "Documenta la participación de egresados."
+   ],
+   "colaborador": [
+    "Procesa las encuestas.",
+    "Mantiene el padrón."
+   ],
+   "areas": [
+    "Extensión y Vinculación aplica las encuestas."
+   ],
+   "cortes": {
+    "A": [
+     "Actividades con egresados."
+    ],
+    "B": [
+     "Actividades con egresados.",
+     "Resultados y análisis de las encuestas.",
+     "Padrón actualizado."
+    ]
+   },
+   "evidencias": [
+    "Base de datos de egresados.",
+    "Encuestas a empleadores y egresados.",
+    "Análisis y uso para actualizar el plan.",
+    "Participación de egresados."
+   ],
+   "coordina": [
+    {
+     "ficha": "5.1",
+     "para": "entregar los resultados al sistema interno de calidad"
+    },
+    {
+     "ficha": "9.1",
+     "para": "aportar la opinión sobre competencias"
+    },
+    {
+     "ficha": "1.7",
+     "para": "sustentar la actualización del plan"
+    }
+   ],
+   "resultado": "Encuestas aplicadas y analizadas una vez al año.",
+   "cedulas": []
+  },
+  "10.4": {
+   "pide": "La operación de un área de bolsa de trabajo: su lugar en el organigrama, quién la opera, estudiantes y egresados atendidos y empresas con las que se mantiene relación.",
+   "entradas": [
+    {
+     "dato": "Estudiantes y egresados atendidos y vacantes difundidas",
+     "fuente": "Extensión y Vinculación",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Empresas con relación vigente",
+     "fuente": "Extensión y Vinculación",
+     "cuando": "Una vez al año"
+    }
+   ],
+   "responsable": [
+    "Integra el reporte de la bolsa de trabajo para la carrera."
+   ],
+   "colaborador": [
+    "Reúne las listas."
+   ],
+   "areas": [
+    "Extensión y Vinculación entrega el reporte."
+   ],
+   "cortes": {
+    "A": [
+     "Atención del semestre."
+    ],
+    "B": [
+     "Atención del semestre.",
+     "Empresas vigentes y colocación del año."
+    ]
+   },
+   "evidencias": [
+    "Área de bolsa de trabajo.",
+    "Estudiantes y egresados atendidos.",
+    "Empresas vinculadas."
+   ],
+   "coordina": [
+    {
+     "ficha": "10.3",
+     "para": "compartir el padrón de egresados"
+    }
+   ],
+   "resultado": "Reporte de ambos semestres.",
+   "cedulas": []
+  },
+  "10.5": {
+   "pide": "La calidad e impacto de los trabajos recepcionales: su vinculación con empresas e instituciones, con áreas prioritarias y con el plan de estudios, y el fomento de proyectos conjuntos con los sectores productivo y social.",
+   "entradas": [
+    {
+     "dato": "Trabajos recepcionales concluidos, su modalidad y su vínculo externo",
+     "fuente": "Titulación (Traza FI ya lo registra)",
+     "cuando": "Cada corte"
+    },
+    {
+     "dato": "Proyectos con empresas o instituciones",
+     "fuente": "Extensión y Vinculación y asesores",
+     "cuando": "Corte de marzo"
+    }
+   ],
+   "responsable": [
+    "Clasifica los trabajos por vínculo externo y área prioritaria.",
+    "Selecciona ejemplos con impacto demostrable."
+   ],
+   "colaborador": [
+    "Prepara la tabla de trabajos del año."
+   ],
+   "areas": [
+    "Titulación entrega la relación."
+   ],
+   "cortes": {
+    "A": [
+     "Trabajos del semestre."
+    ],
+    "B": [
+     "Trabajos del semestre.",
+     "Análisis anual de vinculación e impacto."
+    ]
+   },
+   "evidencias": [
+    "Vinculación de los trabajos con empresas.",
+    "Relación con áreas prioritarias y con el plan.",
+    "Proyectos conjuntos con el sector productivo y social."
+   ],
+   "coordina": [
+    {
+     "ficha": "2.4",
+     "para": "compartir la titulación por opción"
+    },
+    {
+     "ficha": "10.2",
+     "para": "usar los convenios"
+    }
+   ],
+   "resultado": "Análisis anual con ejemplos de impacto.",
+   "cedulas": []
+  }
+ }
+}

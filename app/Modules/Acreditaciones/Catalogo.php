@@ -243,11 +243,11 @@ final class Catalogo
             $pdf->MultiCell(164, 4, $l1('En cada corte el responsable escribe una nota de lo que cambió y lo que se encontró. Lo que se sube después de la fecha queda marcado como extemporáneo.'), 0, 'L');
 
             if (!empty($f['cedulas'])) {
-                self::rotulo($pdf, 'Cédulas del organismo');
+                self::rotulo($pdf, 'Cédulas y formatos del organismo');
                 $nombres = array_column($perfil['formatos'], 'nombre', 'clave');
-                self::vinetas($pdf, array_map(static fn(string $k): string => 'Cédula ' . $k . ': ' . ($nombres[$k] ?? ''), $f['cedulas']));
+                self::vinetas($pdf, array_map(static fn(string $k): string => (preg_match('/^\d/', $k) ? 'Cédula ' . $k . ': ' : '') . ($nombres[$k] ?? $k), $f['cedulas']));
             }
-            self::rotulo($pdf, 'Evidencias que el organismo da como ejemplo');
+            self::rotulo($pdf, (string) ($cat['rotulo_evidencias'] ?? 'Evidencias que el organismo da como ejemplo'));
             self::vinetas($pdf, $f['evidencias'], 8.8);
             if (!empty($crit['seaes'])) {
                 self::rotulo($pdf, 'Criterios transversales del SEAES que atiende');
