@@ -15,42 +15,10 @@ use App\Core\Database;
  */
 final class ComunicadosController extends Controller
 {
+    /** Los avisos oficiales se consultan en «Avisos y eventos»; esta dirección solo redirige. */
     public function index(): void
     {
         redirigir('eventos');
-        $u = Auth::usuario();
-        $puedeEmitir = $this->puedeEmitir();
-
-        $sql = 'SELECT c.*, d.nombre AS depto, u2.nombre AS autor, p.siglas
-                  FROM comunicados c
-                  JOIN departamentos d ON d.id = c.depto_id
-                  JOIN usuarios u2 ON u2.id = c.autor_id
-                  LEFT JOIN programas p ON p.id = c.programa_id';
-        
-        $conds = [];
-        $params = [];
-        if ($u['rol'] === 'alumno' && $u['programa_id']) {
-            $nivel = $u['programa_nivel'] === 'posgrado' ? 'posgrado' : 'licenciatura';
-            $conds[] = "(c.alcance = 'todos' OR c.alcance = ? OR (c.alcance = 'programa' AND c.programa_id = ?))";
-            $params[] = $nivel;
-            $params[] = $u['programa_id'];
-        }
-        
-        if (!$puedeEmitir) {
-            $conds[] = "c.categoria != 'Ocultar'";
-        }
-
-        if (!empty($conds)) {
-            $sql .= ' WHERE ' . implode(' AND ', $conds);
-        }
-
-        $comunicados = Database::todas($sql . ' ORDER BY CASE WHEN c.categoria = \'Importantes\' THEN 1 ELSE 2 END, c.creado_en DESC LIMIT 100', $params);
-
-        $this->vista('index', [
-            'titulo'      => 'Comunicados',
-            'comunicados' => $comunicados,
-            'puedeEmitir' => $puedeEmitir,
-        ]);
     }
 
     public function actualizarCategoria(string $id): void
