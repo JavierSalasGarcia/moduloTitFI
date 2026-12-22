@@ -66,7 +66,9 @@ final class ManualController extends Controller
         if (!isset($temas[$slug])) {
             $this->noExiste();
         }
-        $this->vista('tema', ['titulo' => $temas[$slug]['titulo'], 'html' => Markdown::html($temas[$slug]['cuerpo'], Manual::camino(...))]);
+        // El título del tema ya lo pone la página: se omite el primer «# Título» del archivo.
+        $cuerpo = (string) preg_replace('/\A\s*#\s+[^\n]*\n/u', '', $temas[$slug]['cuerpo'], 1);
+        $this->vista('tema', ['titulo' => $temas[$slug]['titulo'], 'html' => Markdown::html($cuerpo, Manual::camino(...))]);
     }
 
     public function pdf(string $rol): void
