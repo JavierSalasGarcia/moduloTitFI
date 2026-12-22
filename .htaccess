@@ -16,10 +16,6 @@ RewriteRule ^public(?:/(.*))?$ /$1 [R=301,L,NE]
 # el front controller integrado y nunca ejecutar ese index.php directamente.
 RewriteRule ^fila/publico(?:/.*)?$ index.php [L,QSA]
 
-# Entorno de pruebas aislado. Su propio .htaccess aplica el front controller y
-# las mismas protecciones dentro de /pruebas/.
-RewriteRule ^pruebas(?:/.*)?$ - [L]
-
 # Visor CA-DSyC: solo con sesion, asi que pasa por la aplicacion. Directo se atienden unicamente los
 # ejecutores temporales de tools/subir/subir.py (nombre aleatorio y testigo).
 RewriteRule ^ca_dsyc/_x_[a-f0-9]{16}\.php$ - [L]

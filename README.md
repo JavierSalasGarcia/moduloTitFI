@@ -106,10 +106,6 @@ C:\xampp\php\php.exe -S localhost:8090 -t public
 En el clon de pruebas de Windows también puede ejecutarse `INICIAR_PRUEBAS.cmd`;
 si XAMPP está instalado usa su PHP y publica exclusivamente la carpeta `public/`.
 
-El procedimiento de staging y promoción está documentado en
-`docs/ENTORNO-PRUEBAS.md`. La publicación se repite con
-`.\tools\deploy_test_clone.ps1`.
-
 **Cuentas demo**: ver `demo.txt` en la raíz del proyecto (no se muestran en el login
 ni deben subirse a la carpeta pública). Las contraseñas de las cuentas demo no se escriben en el repositorio.
 
