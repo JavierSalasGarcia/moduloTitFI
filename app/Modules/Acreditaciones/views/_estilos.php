@@ -20,3 +20,17 @@ a.acr-tarjeta:hover, a.acr-tarjeta:focus-visible { border-color: var(--verde-700
 .acr-form label { display: block; font-size: 12px; color: var(--gris-600, #4b5563); }
 .acr-desliza { overflow-x: auto; }
 </style>
+<style>
+.acr-sem { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; background: #9ca3af; }
+.acr-sem.verde { background: #2f8f4e; } .acr-sem.azul { background: #2563eb; } .acr-sem.ambar { background: #d99a1c; } .acr-sem.rojo { background: #c0392b; }
+.acr-chip.rojo { background: #fdecea; color: #8a1f14; border-color: #f5c6c0; }
+.acr-chip.azul { background: #e8f0fe; color: #1e40af; border-color: #c7d7fb; }
+.acr-caja { max-width: 860px; padding: 14px 16px; margin: 12px 0; border: 1px solid var(--gris-200, #e5e7eb); border-radius: 12px; background: #fff; }
+.acr-caja h3 { margin: 0 0 8px; font-size: 16px; }
+.acr-campo { display: grid; gap: 4px; margin-bottom: 10px; max-width: 560px; }
+.acr-campo label { font-size: 13px; color: var(--gris-600, #4b5563); }
+.acr-campo input[type=text], .acr-campo textarea, .acr-campo select { width: 100%; }
+.acr-linea { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.acr-leyenda { font-size: 13px; color: var(--gris-600, #4b5563); margin: 8px 0 14px; }
+.acr-leyenda span { margin-right: 14px; white-space: nowrap; }
+</style>

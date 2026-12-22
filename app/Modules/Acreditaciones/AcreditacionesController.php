@@ -16,6 +16,7 @@ final class AcreditacionesController extends Controller
             'asignaciones' => Perfiles::asignaciones(),
             'perfiles' => Perfiles::todos(),
             'puede' => Perfiles::puedeAsignar(),
+            'visibles' => array_column(Seguimiento::programasVisibles(), 'id'),
         ]);
     }
 

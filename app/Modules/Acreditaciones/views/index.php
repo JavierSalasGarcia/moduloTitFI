@@ -1,11 +1,11 @@
 <?php
-/** @var array $programas @var array $asignaciones @var array $perfiles @var bool $puede */
+/** @var array $programas @var array $asignaciones @var array $perfiles @var bool $puede @var int[] $visibles */
 use App\Core\Auth;
 use App\Modules\Acreditaciones\Perfiles;
 require __DIR__ . '/_estilos.php';
 ?>
 <p class="acr-intro">Cada carrera se evalúa con el marco de un organismo acreditador. Aquí se ve cuál tiene vigente, cuándo vence y con cuál se está preparando; una carrera puede prepararse con más de un organismo a la vez.</p>
-<p><a class="btn" href="<?= e(url('acreditaciones/marcos')) ?>">Marcos de referencia</a> <a class="btn" href="<?= e(url('acreditaciones/seaes')) ?>">Alineación con el SEAES</a></p>
+<p><a class="btn" href="<?= e(url('acreditaciones/mis')) ?>">Me toca</a> <a class="btn" href="<?= e(url('acreditaciones/marcos')) ?>">Marcos de referencia</a> <a class="btn" href="<?= e(url('acreditaciones/seaes')) ?>">Alineación con el SEAES</a></p>
 
 <div class="acr-rejilla">
 <?php foreach ($programas as $pr): $a = $asignaciones[$pr['id']] ?? ['vigente' => '', 'preparacion' => [], 'vence' => '']; ?>
@@ -23,6 +23,7 @@ require __DIR__ . '/_estilos.php';
       <?php foreach ($a['preparacion'] as $k): ?><a class="acr-chip prep" href="<?= e(url('acreditaciones/marcos/' . $k)) ?>"><?= e($perfiles[$k]['siglas']) ?></a><?php endforeach; ?>
     </small>
     <?php endif; ?>
+    <?php if (in_array($pr['id'], $visibles, true)): ?><small><a class="enlace" href="<?= e(url('acreditaciones/programa/' . $pr['id'])) ?>">Ver tablero de criterios</a></small><?php endif; ?>
     <?php if ($puede): ?>
     <details style="margin-top:8px">
       <summary>Cambiar</summary>
@@ -46,4 +47,4 @@ require __DIR__ . '/_estilos.php';
 <?php endforeach; ?>
 </div>
 
-<div class="acr-nota">Esta es la primera etapa del módulo: los perfiles de los organismos y su alineación con el SEAES. La carga de evidencias, las tareas por responsable y la bitácora de mejora llegan en las etapas siguientes.</div>
+<div class="acr-nota">Ya funcionan los encargados por criterio, las evidencias y los cortes semestrales. Faltan el oficio de comisión por Consejo, la constancia anual, las cédulas como registros y el consolidado.</div>
