@@ -63,18 +63,25 @@ def cacei() -> dict:
             continue
         if f.suffix == '.docx':
             t = subprocess.run(['pandoc', '-t', 'plain', '--wrap=none', str(f)], capture_output=True, text=True).stdout
-            t = re.split(r'INSTRUCCIONES|Instrucciones de llenado', t)[0]
+            t = re.split(r'INSTRUCCIONES PARA EL LLENADO|Instrucciones de llenado', t)[0]
+            celdas = re.split(r'[|\n]', t)
         else:
-            with zipfile.ZipFile(f) as z:
-                t = re.sub(r'<[^>]+>', '|', z.read('xl/sharedStrings.xml').decode('utf-8', 'ignore'))
-            t = re.split(r'INSTRUCCIONES|Instrucciones', t)[0]
+            import openpyxl
+            celdas = []
+            for hoja in openpyxl.load_workbook(f):
+                if hoja.title.lower().startswith('instrucciones') or len(hoja.title) < 3:
+                    continue
+                for fila in hoja.iter_rows():
+                    celdas += [str(c.value) for c in fila if isinstance(c.value, str)]
         vistos, lista = set(), []
-        for c in re.findall(r'(?:^|\|)\s*(\d{1,2}(?:\.[a-z])?\.?\s+[A-ZÁÉÍÓÚÑ][^|\n]{2,70})', t, flags=re.M):
-            c = limpio(c)
-            k = c.split(' ')[0]
-            if k not in vistos:
-                vistos.add(k)
-                lista.append(c)
+        for c in celdas:
+            c = re.sub(r'([a-záéíóú])-([a-záéíóú])', r'\1\2', limpio(re.sub(r'\(ver la pestaña[^)]*\)?', '', c)))
+            m2 = re.match(r'^(\d{1,2}(?:\.[a-z])?)\.?\s+[A-ZÁÉÍÓÚÑ].+', c)
+            if m2 and m2.group(1) not in vistos:
+                vistos.add(m2.group(1))
+                lista.append(c[:80])
+        if f.suffix == '.xlsx':
+            lista.sort(key=lambda x: (int(re.match(r'\d+', x).group()), x))
         campos[m.group(1)] = lista
     estructura = []
     for num, nombre, crits in cats:
