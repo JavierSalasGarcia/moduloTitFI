@@ -1,7 +1,7 @@
 {
   "clave": "acreditaciones",
   "nombre": "Acreditaciones",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "descripcion": "Organismo acreditador de cada carrera, perfiles (CACEI, CONAIC, CIEES), alineación con el SEAES y seguimiento continuo de cada criterio con evidencias y cortes semestrales.",
   "roles": [
     "admin",
@@ -15,7 +15,8 @@
       "ruta": "acreditaciones",
       "titulo": "Acreditaciones",
       "descripcion": "Organismo acreditador de cada carrera, marcos de referencia y correspondencia con los criterios del SEAES.",
-      "palabras": "acreditacion acreditaciones cacei conaic ciees seaes marco de referencia cedulas criterios organismo acreditador mejora continua"
+      "palabras": "acreditacion acreditaciones cacei conaic ciees seaes marco de referencia cedulas criterios organismo acreditador mejora continua",
+      "condicion": "App\\Modules\\Acreditaciones\\Seguimiento::puedeEntrar"
     }
   ],
   "menu": [
@@ -31,7 +32,8 @@
         "profesor"
       ],
       "orden": 5,
-      "descripcion": "Los criterios que tienes a tu cargo, lo que debes subir en el corte y lo que te toca validar."
+      "descripcion": "Los criterios que tienes a tu cargo, lo que debes subir en el corte y lo que te toca validar.",
+      "condicion": "App\\Modules\\Acreditaciones\\Seguimiento::puedeEntrar"
     },
     {
       "seccion": "ACREDITACIONES",
@@ -45,7 +47,8 @@
         "profesor"
       ],
       "orden": 10,
-      "descripcion": "Qué organismo acredita cada carrera, cuándo vence y con cuál se prepara."
+      "descripcion": "Qué organismo acredita cada carrera, cuándo vence y con cuál se prepara.",
+      "condicion": "App\\Modules\\Acreditaciones\\Seguimiento::puedeEntrar"
     },
     {
       "seccion": "ACREDITACIONES",
@@ -59,7 +62,8 @@
         "profesor"
       ],
       "orden": 20,
-      "descripcion": "Estructura, formatos y reglas de captura de cada organismo, con sus documentos oficiales."
+      "descripcion": "Estructura, formatos y reglas de captura de cada organismo, con sus documentos oficiales.",
+      "condicion": "App\\Modules\\Acreditaciones\\Seguimiento::puedeEntrar"
     },
     {
       "seccion": "ACREDITACIONES",
@@ -73,7 +77,8 @@
         "profesor"
       ],
       "orden": 30,
-      "descripcion": "Qué criterios de cada organismo atienden cada criterio transversal del SEAES."
+      "descripcion": "Qué criterios de cada organismo atienden cada criterio transversal del SEAES.",
+      "condicion": "App\\Modules\\Acreditaciones\\Seguimiento::puedeEntrar"
     },
     {
       "seccion": "ACREDITACIONES",
@@ -87,7 +92,8 @@
         "profesor"
       ],
       "orden": 15,
-      "descripcion": "Fichas por criterio: qué pide el organismo, qué información se necesita y qué hace cada participante. Para postularse a una comisión."
+      "descripcion": "Fichas por criterio: qué pide el organismo, qué información se necesita y qué hace cada participante. Para postularse a una comisión.",
+      "condicion": "App\\Modules\\Acreditaciones\\Seguimiento::puedeEntrar"
     }
   ],
   "rutas": {

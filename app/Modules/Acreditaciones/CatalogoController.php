@@ -8,6 +8,17 @@ use App\Core\{Audit, Auth, Controller, Database, View};
 /** Catálogo de comisiones de acreditación: PDF por carrera y página del QR de cada ficha (postulación y comisión). */
 final class CatalogoController extends Controller
 {
+    public function __construct(string $modulo)
+    {
+        parent::__construct($modulo);
+        // El profesorado sin encargo todavía no ve el módulo (Seguimiento::puedeEntrar).
+        if (!Seguimiento::puedeEntrar()) {
+            http_response_code(404);
+            View::render('errores/404', ['titulo' => 'Página no encontrada'], 'app');
+            exit;
+        }
+    }
+
     private function noExiste(): never
     {
         http_response_code(404);

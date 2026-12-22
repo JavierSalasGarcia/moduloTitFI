@@ -326,6 +326,28 @@ final class Seguimiento
     }
 
     /** Carreras cuyo tablero puede ver la sesión. @return list<array> */
+    /**
+     * Quién entra al módulo. Mientras las coordinaciones revisan el catálogo, el profesorado todavía no lo ve
+     * (decisión del Subdirector Académico, 2026-12-22): entra la administración, la Subdirección Académica, el
+     * personal con otro papel, quien coordina una carrera y quien ya tiene un encargo. Para abrirlo a todo el
+     * profesorado basta con devolver true aquí.
+     */
+    public static function puedeEntrar(): bool
+    {
+        if (Auth::tieneRol('admin') || self::esSubdireccion()) {
+            return true;
+        }
+        if (array_diff(Auth::roles(), ['profesor', 'alumno', ''])) {
+            return true;
+        }
+        foreach (Perfiles::programas() as $p) {
+            if (self::esCoordinador($p)) {
+                return true;
+            }
+        }
+        return (bool) Database::valor('SELECT 1 FROM acr_encargos WHERE usuario_id = ? LIMIT 1', [Auth::id()]);
+    }
+
     public static function programasVisibles(): array
     {
         $todo = Auth::tieneRol('admin') || self::esSubdireccion();

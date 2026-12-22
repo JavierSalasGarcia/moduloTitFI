@@ -8,6 +8,17 @@ use App\Core\{Audit, Auth, BuscadorPersonas, Controller, View};
 /** Seguimiento continuo: «Me toca», tablero de la carrera y página de cada criterio (encargados, evidencias y corte). */
 final class SeguimientoController extends Controller
 {
+    public function __construct(string $modulo)
+    {
+        parent::__construct($modulo);
+        // El profesorado sin encargo todavía no ve el módulo (Seguimiento::puedeEntrar).
+        if (!Seguimiento::puedeEntrar()) {
+            http_response_code(404);
+            View::render('errores/404', ['titulo' => 'Página no encontrada'], 'app');
+            exit;
+        }
+    }
+
     private function noExiste(): never
     {
         http_response_code(404);

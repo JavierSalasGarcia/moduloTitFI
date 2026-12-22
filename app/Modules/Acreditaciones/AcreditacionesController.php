@@ -8,6 +8,17 @@ use App\Core\{Audit, Controller, View};
 /** Acreditaciones: perfiles de organismos, alineación con el SEAES y organismo de cada carrera. */
 final class AcreditacionesController extends Controller
 {
+    public function __construct(string $modulo)
+    {
+        parent::__construct($modulo);
+        // El profesorado sin encargo todavía no ve el módulo (Seguimiento::puedeEntrar).
+        if (!Seguimiento::puedeEntrar()) {
+            http_response_code(404);
+            View::render('errores/404', ['titulo' => 'Página no encontrada'], 'app');
+            exit;
+        }
+    }
+
     public function index(): void
     {
         $this->vista('index', [
