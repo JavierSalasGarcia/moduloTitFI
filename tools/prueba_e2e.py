@@ -158,6 +158,9 @@ def con_llave(base, llave, limite):
         elif cab.startswith("HTTP 200"):
             cuenta["ok"] += 1
             anota(True, "Recorrido", ruta, "%d caracteres, %.1f s" % (len(texto), seg))
+        elif cab.startswith("HTTP 503"):
+            cuenta["no_disponible"] += 1
+            anota(None, "Recorrido", ruta, "función deshabilitada en este entorno (HTTP 503)")
         elif cab.startswith("HTTP 404") or cab.startswith("HTTP 403"):
             cuenta["no_disponible"] += 1
             anota(None, "Recorrido", ruta, "no disponible para esta cuenta (regla interna del módulo)")
