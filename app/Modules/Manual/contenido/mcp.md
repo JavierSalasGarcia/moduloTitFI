@@ -15,7 +15,7 @@ Este manual usa **Antigravity**, el entorno de Google, porque es gratuito con un
 
 ## 1. Qué necesitas
 
-- Una cuenta de Traza FI **autorizada para MCP**. Hoy solo algunas cuentas lo están; la autorización la da la administración de la plataforma (sección 8).
+- Una cuenta de Traza FI **autorizada para MCP**. Hoy solo algunas cuentas lo están; la autorización la da la administración de la plataforma (sección 9).
 - Tu **llave MCP**: un texto que empieza con `mcp_` y que te entrega la administración una sola vez. Equivale a tu sesión sin segundo factor: guárdala como una contraseña.
 - Antigravity instalado en tu computadora.
 
