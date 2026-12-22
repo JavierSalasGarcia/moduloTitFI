@@ -150,7 +150,7 @@ def ciees() -> dict:
     ind, est, actual, corte = {}, {}, None, 0
     for l in L:
         e = re.search(r'(\d\.\d\.\d)\.\s', l)
-        m = re.match(r'^\s+(\d\.\d)\.\s+(\S.*)$', l)
+        m = re.match(r'^\s+(\d\.\d)\.?\s+([A-ZÁÉÍÓÚ].*)$', l)
         if m and not re.match(r'^\s+\d\.\d\.\d', l):
             actual = m.group(1)
             corte = e.start() if e else len(l)

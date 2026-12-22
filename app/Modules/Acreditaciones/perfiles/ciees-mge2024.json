@@ -276,10 +276,21 @@
     },
     {
      "num": "7.2",
-     "nombre": "Idoneidad de la movilidad estudiantil y de personal académico nacional e internacional. de bienestar estudiantil Los resultados del aprendizaje de los e de cumplimiento del perfil de egreso de educativo busca la excelencia de los es así como a su desempeño en diferentes á vez egresado. A partir de los objetivos egreso, su desempeño académico durante empleabilidad, se obtiene información v de los estudiantes y egresados para la",
+     "nombre": "Idoneidad de la movilidad estudiantil y de personal académico nacional e internacional",
      "seaes": [
       "VAN",
       "INSO"
+     ],
+     "estandares": 3,
+     "formatos": []
+    },
+    {
+     "num": "7.3",
+     "nombre": "Efectividad de los servicios de bienestar estudiantil Los resultados del aprendizaje de los e de cumplimiento del perfil de egreso de educativo busca la excelencia de los es así como a su desempeño en diferentes á vez egresado. A partir de los objetivos egreso, su desempeño académico durante empleabilidad, se obtiene información v de los estudiantes y egresados para la",
+     "seaes": [
+      "CRS",
+      "INC",
+      "EXC"
      ],
      "estandares": 3,
      "formatos": []
