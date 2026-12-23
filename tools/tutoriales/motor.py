@@ -1333,9 +1333,12 @@ def voz_con_pausas(wav, dur):
 def aprender_pausas(mediciones):
     """Suma, a las pausas de cada párrafo, el retraso medido de la pantalla frente a la voz. Devuelve si cambió algo."""
     pausas, cambio = _pausas(), False
-    retraso = {}
+    retraso, previa = {}, None
     for m in mediciones:
-        if m['desfase'] > TOLERANCIA_SYNC:
+        # Una lámina que espera el tiempo mínimo de la anterior del mismo párrafo no mejora con silencio al inicio.
+        encadenada = m['accion'] == 'lamina' and previa is not None and previa['accion'] == 'lamina' and previa['clave'] == m['clave']
+        previa = m
+        if m['desfase'] > TOLERANCIA_SYNC and not encadenada:
             retraso[m['clave']] = max(retraso.get(m['clave'], 0.0), m['desfase'])
     for clave, r in retraso.items():
         d = pausas.setdefault(clave, {})
