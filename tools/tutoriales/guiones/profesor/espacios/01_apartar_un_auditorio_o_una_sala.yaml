@@ -21,6 +21,14 @@ antes:
   - ir: "espacios"
   - ir: ""
 pasos:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      Los auditorios y las salas se comparten entre muchas actividades. En un solo calendario ves qué está ocupado, y
+      tu reserva queda firme al momento, para que dos eventos no se encimen.
+    hacer:
+      - lamina: [espacios, A-1]
+      - lamina: [espacios, A-2, "calendario"]
+      - lamina: [espacios, A-3, "reserva"]
   - decir: >-
       Abre el menú, entra a «Auditorios y salas» y en «Lugar» elige el espacio. Los colores de la leyenda indican qué tipo
       de actividad ocupa cada horario.
@@ -66,6 +74,11 @@ pasos:
     hacer:
       - quitar_resaltes: ""
       - resaltar: "select[name=tipo]"
+      - lamina: [espacios, B-1, "Examen profesional"]
+      - lamina: [espacios, B-2, "Coloquio"]
+      - lamina: [espacios, B-3, "Evento académico"]
+      - lamina: [espacios, B-4, "Clase"]
+      - sitio: "no se pueden apartar"
       - elegir: ["select[name=tipo]", "Examen profesional (se reserva hasta dos meses antes)"]
   - decir: >-
       Si eliges «Examen profesional», elige también el «Programa de estudios del examen»; sin él la reserva no se guarda.

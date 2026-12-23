@@ -95,6 +95,8 @@ pasos:
       - sesion: ["{correo}", "{clave}"]
       - actor: [Regina Ejemplo, Egresada]
       - ir: "posgrado/tramite/{tramite}#cierre"
+      - lamina: [grado, C-1]
+      - sitio: "Folio"
       - desplazar: "form[action$='/sicde'] [name=folio_sicde]"
       - escribir: ["form[action$='/sicde'] [name=folio_sicde]", "SICDE-2026-0412"]
       - clic: "form[action$='/sicde'] button:has-text('Guardar folio')"

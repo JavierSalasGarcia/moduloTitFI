@@ -14,6 +14,17 @@ datos:
   clave: Tutorial-2026!
   alumno: lorena.ejemplo@uaemex.mx
   miembros: victor.ejemplo@uaemex.mx,irene.ejemplo@uaemex.mx,mauricio.ejemplo@uaemex.mx
+# Pasos que van antes del primer capítulo, sin tarjeta propia.
+panorama:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      La Coordinación conecta al pasante con sus revisores y con su sínodo. Tú envías el protocolo a revisión,
+      comunicas el resultado y, más adelante, ratificas a quienes lo examinarán.
+    hacer:
+      - lamina: [titulacion, H-1]
+      - lamina: [titulacion, H-2, "envías"]
+      - lamina: [titulacion, H-3, "resultado"]
+      - lamina: [titulacion, H-4, "ratificas"]
 tramos:
   - coordinacion/turnar_protocolo
   - coordinacion/enviar_resultado

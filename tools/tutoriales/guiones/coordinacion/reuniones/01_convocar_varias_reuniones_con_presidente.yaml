@@ -35,6 +35,11 @@ pasos:
       con su presidente y sus convocados. En «Mi agenda», presiona «Convocar varias en tabla».
     hacer:
       - actor: [Rocío Ejemplo, Coordinadora · convoca]
+      - lamina: [reuniones, C-1]
+      - lamina: [reuniones, C-2, "reuniones"]
+      - lamina: [reuniones, C-3, "presidente"]
+      - lamina: [reuniones, C-4, "convocados"]
+      - sitio: "Mi agenda"
       - texto: Convocar varias en tabla
       - cargar: ""
   - decir: >-
@@ -91,6 +96,8 @@ pasos:
       - resaltar: "#rt-res-lista"
       - clic: "#rt-res-crear"
       - cargar: ""
+      - lamina: [reuniones, D-1, "Cada persona"]
+      - lamina: [reuniones, D-2, "Juan"]
   - decir: >-
       Ahora Mary Ejemplo. En «Reuniones», la pestaña «Responder disponibilidad» muestra sus dos invitaciones. Presiona
       «Elegir horarios» en la primera.

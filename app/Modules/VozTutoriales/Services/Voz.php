@@ -55,8 +55,10 @@ final class Voz
      */
     public static function estados(array $video, array $tomas): array
     {
+        // Una toma que sigue vigente en otra posición (se insertó un párrafo antes) no indica que este texto cambió.
+        $vigentes = array_flip(array_column($video['parrafos'], 'clave'));
         $previas = [];
-        foreach ($tomas as $m) {
+        foreach (array_diff_key($tomas, $vigentes) as $m) {
             $previas[($m['guion'] ?? '') . '|' . ($m['indice'] ?? '')] = true;
         }
         $r = [];

@@ -27,8 +27,9 @@ pasos:
       Presiona «Abrir el protocolo (PDF)». La revisión es doble ciego: el pasante recibirá tus observaciones como «Revisor N».
     hacer:
       - resaltar: "main a:has-text('Abrir el protocolo (PDF)')"
-      - esperar: 1
-      - resaltar: "main p:has-text('doble ciego')"
+      - lamina: [titulacion, B-1, "doble ciego"]
+      - lamina: [titulacion, B-2, "pasante"]
+      - lamina: [titulacion, B-3, "Revisor"]
   - decir: >-
       Elige «Se aprueba» o «No se aprueba» y si «Requiere revisión del coordinador». Escribe tus recomendaciones de forma y
       de fondo; con «Subir anexo» agregas tu archivo comentado, y la plataforma borra el autor.

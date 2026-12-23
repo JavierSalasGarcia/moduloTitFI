@@ -23,6 +23,15 @@ antes:
   - sesion: ["{firma}", "{clave}"]
   - ir: ""
 pasos:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      Al firmar en Traza FI, cada documento queda registrado con una huella única. Si después alguien cambia una sola
+      letra, la huella ya no coincide, y cualquiera puede comprobarlo.
+    hacer:
+      - lamina: [firmas, A-1]
+      - lamina: [firmas, A-2, "huella"]
+      - lamina: [firmas, A-3, "cambia"]
+      - lamina: [firmas, A-4, "coincide"]
   - decir: >-
       Abre el menú, entra a «Firmas de documentos» y quédate en «Por firmar». Arriba están las constancias y trámites de
       cualquier departamento que esperan tu firma; abajo, las solicitudes de firma, y las tuyas dicen «te toca firmar».
@@ -97,3 +106,5 @@ pasos:
       «✖ El archivo fue modificado»; y si no salió de Traza FI, «El archivo no está en el registro».
     hacer:
       - resaltar: "main section[role=status]"
+      - lamina: [firmas, B-1, "alteró"]
+      - lamina: [firmas, B-2, "salió"]

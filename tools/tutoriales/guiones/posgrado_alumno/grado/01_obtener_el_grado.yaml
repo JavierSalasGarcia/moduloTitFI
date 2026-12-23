@@ -36,6 +36,18 @@ datos:
     ocupacion: Ingeniera de tránsito
     titulo: Modelo de demanda de transporte público para la zona metropolitana de Toluca
     modalidad: Tesis
+# Pasos que van antes del primer capítulo, sin tarjeta propia.
+panorama:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      Obtener tu grado tiene cuatro momentos: el examen previo, el cotejo de tus originales, la propuesta de tu sínodo
+      y el examen de grado. Cada uno abre el siguiente.
+    hacer:
+      - lamina: [grado, A-1]
+      - lamina: [grado, A-2, "cotejo"]
+      - lamina: [grado, A-3, "propuesta"]
+      - lamina: [grado, A-4, "examen de grado"]
+      - lamina: [grado, A-5, "Cada uno"]
 tramos:
   - grado/01_tramite_y_examen_previo
   - grado/02_requisitos_y_cotejo

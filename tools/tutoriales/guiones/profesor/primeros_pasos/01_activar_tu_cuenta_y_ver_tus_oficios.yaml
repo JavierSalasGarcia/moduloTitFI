@@ -19,6 +19,14 @@ antes:
   - preparar: [gui_oficio, "{correo}", "{numero}", "{asunto}"]
   - ir: login
 pasos:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      Con tu cuenta de profesor encuentras en un solo lugar los oficios dirigidos a ti, con su fecha, su número y su
+      PDF firmado, sin buscarlos entre tus correos.
+    hacer:
+      - lamina: [cuenta, D-1]
+      - lamina: [cuenta, D-2, "solo lugar"]
+      - lamina: [cuenta, D-3, "PDF firmado"]
   - decir: Abre Traza FI en tu navegador y presiona «Crear mi cuenta».
     hacer:
       - actor: [Elena Ejemplo, Profesora]

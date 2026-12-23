@@ -14,6 +14,14 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      Con Traza FI en tu teléfono, los avisos te llegan al momento, aunque no la tengas abierta, y el número en el
+      ícono te dice si tienes algo pendiente.
+    hacer:
+      - lamina: [cuenta, E-1]
+      - lamina: [cuenta, E-2, "avisos"]
+      - lamina: [cuenta, E-3, "número"]
   - decir: >-
       Abre Traza FI en el navegador de tu teléfono: Chrome si es Android, Safari si es iPhone. Entra a «Mi perfil», presiona
       «Avisos y teléfono» y luego «Cómo instalarla y activar notificaciones».
@@ -69,5 +77,7 @@ pasos:
       quitarlo cuando quieras con «Borrar mi número».
     hacer:
       - ir: "perfil#p-datos"
+      - lamina: [cuenta, F-1, "opcional"]
+      - lamina: [cuenta, F-2, "Subdirección"]
       - desplazar: "#whatsapp"
       - resaltar: "#whatsapp button:has-text('Borrar mi número')"

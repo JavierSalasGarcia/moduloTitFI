@@ -20,6 +20,16 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      El Plan de Desarrollo de la Facultad se cumple con metas, y cada meta, con tareas. De cada tarea se encarga una
+      comisión de profesores, y tú puedes proponerte para participar.
+    hacer:
+      - lamina: [comisiones, A-1]
+      - lamina: [comisiones, A-2, "metas"]
+      - lamina: [comisiones, A-3, "tareas"]
+      - lamina: [comisiones, A-4, "comisión"]
+      - lamina: [comisiones, A-5, "proponerte"]
   - decir: >-
       Abre el menú, entra a «Gestión» y luego a «Metas del Plan de Desarrollo». En «Catálogos de comisiones 2027», presiona
       «PDF» en el área que te interese.
@@ -76,3 +86,7 @@ pasos:
       - quitar_resaltes: ""
       - menu: [Gestión, Metas del Plan de Desarrollo]
       - resaltar: "main section.tarjeta:has-text('Mis comisiones')"
+      - lamina: [comisiones, B-1, "formándose"]
+      - lamina: [comisiones, B-2, "Consejos"]
+      - lamina: [comisiones, B-3, "aprobada"]
+      - lamina: [comisiones, B-4, "evidencias"]

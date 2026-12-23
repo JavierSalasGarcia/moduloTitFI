@@ -83,6 +83,9 @@ pasos:
     hacer:
       - preparar: [grado_lic_revisor, "{correo}", "{revisor}"]
       - sesion: ["{revisor}", "{clave}"]
+      - ir: ""
+      - lamina: [titulacion, B-1]
+      - lamina: [titulacion, B-2, "sin nombres"]
       - actor: [Revisor 1, Comité de revisión]
       - ir: "titulacion/revision"
       - clic: "main a:has-text('Evaluar') >> nth=0"

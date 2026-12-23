@@ -25,6 +25,14 @@ antes:
   - sesion: ["{revisa}", "{clave}"]
   - ir: ""
 pasos:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      La solicitud del alumno llega a ti antes que a Control Escolar. Tú revisas cada movimiento, y tu firma es la que
+      autoriza el formato que el alumno va a entregar.
+    hacer:
+      - lamina: [reinscripcion, E-1]
+      - lamina: [reinscripcion, E-2, "revisas"]
+      - lamina: [reinscripcion, E-3, "autoriza"]
   - decir: >-
       Abre el menú, entra a «Trámites» y luego a «Revisar reinscripciones». Cada renglón es una solicitud, con sus altas,
       sus bajas y su estado. Con «Mostrar» puedes ver solo las que están en revisión.
@@ -56,6 +64,9 @@ pasos:
     hacer:
       - escribir: ["textarea[name=observaciones]", "Elige otro grupo para la unidad de aprendizaje que no procede."]
       - resaltar: "button:has-text('Devolver al alumno con observaciones')"
+      - lamina: [reinscripcion, F-1, "Solo puedes"]
+      - lamina: [reinscripcion, F-2, "reenvíe"]
+      - lamina: [reinscripcion, F-3, "decisión final"]
   - decir: >-
       Para decidir de una vez, dibuja tu firma con el dedo, un lápiz o el ratón, y presiona «Registrar decisión final».
       Basta con que proceda un movimiento para que se pida tu firma.

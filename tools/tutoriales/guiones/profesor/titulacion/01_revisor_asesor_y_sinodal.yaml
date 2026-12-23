@@ -25,6 +25,16 @@ datos:
   egresado_nombre: Fernanda Ejemplo Ríos
   # Comité de Revisión de Protocolos de Mecánica: Ernesto Ejemplo lo encarga y Juan Ejemplo es integrante.
   encargado: ernesto.ejemplo@uaemex.mx
+# Pasos que van antes del primer capítulo, sin tarjeta propia.
+panorama:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      Puedes participar en una titulación con tres papeles: como asesor acompañas y das tu visto bueno; como revisor
+      evalúas el trabajo; como sinodal formas parte del jurado.
+    hacer:
+      - lamina: [titulacion, G-1]
+      - lamina: [titulacion, G-2, "revisor"]
+      - lamina: [titulacion, G-3, "sinodal"]
 tramos:
   - profesor/asesor_o_director
   - profesor/revisor_del_comite

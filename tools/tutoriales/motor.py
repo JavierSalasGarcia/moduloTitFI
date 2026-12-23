@@ -392,6 +392,7 @@ class Grabador:
         self.ctx = self.nav.new_context(viewport={'width': ANCHO, 'height': ALTO}, device_scale_factor=ESCALA, locale='es-MX',
                                         timezone_id='America/Mexico_City', accept_downloads=True, **movil)
         self.ctx.add_init_script(CURSOR_JS)
+        self.ctx.route('**/__laminas/**', self._servir_lamina)
         self.pg = self.ctx.new_page()
         self.pg.set_default_timeout(20000)
         self.pg.on('dialog', lambda d: d.accept())
@@ -543,13 +544,32 @@ class Grabador:
 
     def lamina(self, archivo, paso):
         """Lámina animada de tools/tutoriales/laminas/<archivo>.html en el paso «A-3» (lámina A, paso 3)."""
-        url = pathlib.Path(AQUI, 'laminas', archivo + '.html').resolve().as_uri()
-        if self.pg.url.split('#')[0] == url:
-            self.pg.evaluate('h => { location.hash = h; }', paso)
-        else:
-            self.pg.goto(url + '#' + paso)
+        # Va encima de la página, en un marco del mismo origen que el sitio: al quitarla, lo capturado sigue ahí.
+        self.pg.evaluate("""([src, paso]) => new Promise(listo => {
+            let f = document.getElementById('tut-lamina');
+            if (f && f.dataset.src === src) { f.contentWindow.location.hash = paso; listo(); return; }
+            f && f.remove();
+            f = document.createElement('iframe'); f.id = 'tut-lamina'; f.dataset.src = src;
+            f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:#fff';
+            f.onload = () => listo(); f.src = src + '#' + paso;
+            document.documentElement.appendChild(f);
+        })""", ['/__laminas/tools/tutoriales/laminas/%s.html' % archivo, paso])
         self.efecto = self.ahora()             # ya se ve: entra en el reporte de sincronía
         self.pausa(0.9)
+
+    def quitar_lamina(self):
+        """Vuelve al sitio tras una lámina (acción `sitio`, o sola antes de la siguiente acción en la página)."""
+        self.pg.evaluate("() => document.getElementById('tut-lamina')?.remove()")
+        self.efecto = self.ahora()
+
+    def _servir_lamina(self, ruta):
+        """Las láminas y sus imágenes se leen de esta copia y no del servidor (/__laminas/… no existe en el sitio)."""
+        rel = ruta.request.url.split('/__laminas/', 1)[1].split('?')[0].split('#')[0]
+        archivo = pathlib.Path(RAIZ, rel).resolve()
+        if pathlib.Path(RAIZ).resolve() not in archivo.parents or not archivo.is_file():
+            ruta.fulfill(status=404, body='')
+        else:
+            ruta.fulfill(path=str(archivo))
 
     def desplazar(self, sel):
         self.pg.locator(sel).first.evaluate("e => e.scrollIntoView({behavior: 'smooth', block: 'center'})")
@@ -982,6 +1002,7 @@ def montar(nombre, cuadros, frases, duracion, portada, cierre, t_portada, t_cier
 ACCIONES = {
     'ir': lambda g, v: g.ir(v),
     'lamina': lambda g, v: g.lamina(v[0], v[1]),
+    'sitio': lambda g, v: g.quitar_lamina(),      # quita la lámina; su valor es la palabra de la voz con la que ocurre
     'clic': lambda g, v: g.clic(v),
     'escribir': lambda g, v: g.escribir(v[0], v[1]),
     'elegir': lambda g, v: g.elegir(v[0], v[1]),
@@ -1143,10 +1164,10 @@ def ejecutar(g, acciones, contexto):
 # palabra de Whisper sobre la toma, palabras_voz.py); las acciones sin nombre se reparten entre las que sí lo tienen.
 # La pantalla espera a la voz, nunca al revés.
 VISIBLES = {'clic', 'texto', 'menu', 'resaltar', 'marcar', 'escribir', 'elegir', 'elegir_primera', 'subir', 'garabato',
-            'arrastrar', 'desplazar', 'ir', 'lamina'}
+            'arrastrar', 'desplazar', 'ir', 'lamina', 'sitio'}
 # Segundos entre que empieza la acción y que se ve su efecto (el cursor viaja antes del clic).
 ADELANTO = {'clic': 0.95, 'texto': 0.95, 'menu': 0.7, 'escribir': 0.95, 'marcar': 0.6, 'elegir': 1.0, 'elegir_primera': 1.0,
-            'resaltar': 0.15, 'subir': 0.7, 'garabato': 0.7, 'arrastrar': 0.7, 'desplazar': 0.1, 'ir': 0.0, 'lamina': 0.0}
+            'resaltar': 0.15, 'subir': 0.7, 'garabato': 0.7, 'arrastrar': 0.7, 'desplazar': 0.1, 'ir': 0.0, 'lamina': 0.0, 'sitio': 0.0}
 TOLERANCIA_SYNC = float(os.environ.get('TUTORIALES_TOLERANCIA_SYNC', '0.3'))
 
 
@@ -1275,7 +1296,7 @@ def etiqueta(accion, contexto):
     if clave == 'menu':
         valor = valor if isinstance(valor, list) else [valor]
         return str(valor[-1]).format(**contexto)
-    if clave == 'texto':
+    if clave in ('texto', 'sitio'):
         return str(valor).format(**contexto)
     if clave in ('elegir',) and isinstance(valor, list):
         return str(valor[1]).format(**contexto)
@@ -1388,6 +1409,8 @@ def _ejecutar_una(g, accion, contexto):
         elif clave == 'cronograma':
             cronograma(g, valor, contexto.get('actividades') or [])
         else:
+            if clave in VISIBLES - {'lamina', 'sitio'}:
+                g.quitar_lamina()
             ACCIONES[clave](g, valor)
 
 
@@ -1443,6 +1466,10 @@ def partes_del_video(guion):
         datos = {k: _con_datos(v, datos) if isinstance(v, str) else v for k, v in datos.items()}
         return [dict(guion, datos=datos, titulo_tramo=None)]
     partes = []
+    if guion.get('panorama'):      # pasos antes del primer capítulo, sin tarjeta ni voz de capítulo
+        datos = {k: _con_datos(v, guion['datos']) if isinstance(v, str) else v for k, v in guion.get('datos', {}).items()}
+        partes.append({'datos': datos, 'antes': [{'ir': 'login'}], 'pasos': guion['panorama'], 'id_tramo': 'panorama',
+                       'titulo_tramo': None})
     for entrada in guion['tramos']:
         entrada = {'tramo': entrada} if isinstance(entrada, str) else dict(entrada)
         ruta = os.path.join(TRAMOS, entrada['tramo'] + '.yaml')
@@ -1519,7 +1546,7 @@ def generar(ruta_guion, solo_voz=False, formatos=('horizontal', 'vertical')):
     compuesto = 'tramos' in guion
     for parte in partes:
         parte['audios'] = [voz.frase(_con_datos(p['decir'], parte['datos'])) if p.get('decir') else (None, 0.0) for p in parte['pasos']]
-        parte['a_titulo'] = voz.frase(parte['titulo_tramo'] + '.') if compuesto else None
+        parte['a_titulo'] = voz.frase(parte['titulo_tramo'] + '.') if parte['titulo_tramo'] else None
     if isinstance(voz, VozGrabada):
         preparar_palabras([w for parte in partes for w, _ in parte['audios']])
         revisar_bordes([w for parte in partes for w, _ in parte['audios'] if w])
@@ -1576,7 +1603,7 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
     with sync_playwright() as pw:
         for n, parte in enumerate(partes, 1):
             contexto = parte['datos']
-            if compuesto:
+            if parte['titulo_tramo']:
                 # Tarjeta de capítulo: se ve mientras la voz dice el nombre del tramo.
                 img = os.path.join(TRABAJO, '%s_%s_capitulo%d.jpg' % (guion['id'], formato, n))   # se dibuja al terminar el tramo
                 capitulos.append((t_portada + desfase, parte['titulo_tramo']))
@@ -1624,9 +1651,9 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
                         g.quitar_resaltes()
                 g.pausa(0.8)
                 duracion = g.detener()
-                if compuesto:
+                if parte['titulo_tramo']:
                     from PIL import Image
-                    capitulo(img, n, parte['titulo_tramo'], guion.get('modulo_titulo', guion['serie']),
+                    capitulo(img, sum(1 for p in partes[:n] if p['titulo_tramo']), parte['titulo_tramo'], guion.get('modulo_titulo', guion['serie']),
                              Image.open(g.cuadros[0][1]).size if g.cuadros else None)
                 cuadros += [(desfase + t - g.t0, r) for t, r in g.cuadros]
                 linea += [(desfase + max(0.0, t), quien) for t, quien in g.actores]

@@ -30,6 +30,18 @@ datos:
   asesor: juan.t.ejemplo@uaemex.mx
   revisor: sergio.ejemplo@uaemex.mx
   personal: laura.ejemplo@uaemex.mx
+# Pasos que van antes del primer capítulo, sin tarjeta propia.
+panorama:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      Tu trámite tiene cuatro momentos: el protocolo, tus documentos, el examen previo y el examen definitivo. En cada
+      uno, Traza FI te dice qué sigue y a quién le toca.
+    hacer:
+      - lamina: [titulacion, A-1]
+      - lamina: [titulacion, A-2, "documentos"]
+      - lamina: [titulacion, A-3, "previo"]
+      - lamina: [titulacion, A-4, "definitivo"]
+      - lamina: [titulacion, A-5, "En cada uno"]
 tramos:
   - titulacion_escrito/01_modalidad_y_tramite
   - titulacion_escrito/02_protocolo_y_comite

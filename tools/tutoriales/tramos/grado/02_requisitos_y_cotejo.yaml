@@ -122,3 +122,5 @@ pasos:
       - garabato: "#pad-firma"
       - clic: "#form-firma > button[type=submit]"
       - cargar: ""
+      - lamina: [grado, B-1]
+      - lamina: [grado, B-2, "propuesta"]

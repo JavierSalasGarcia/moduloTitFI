@@ -31,6 +31,14 @@ antes:
   - sesion: ["{director}", "{clave}"]
   - ir: ""
 pasos:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      En el trámite de grado, el egresado avanza y tú firmas en momentos precisos. Si una firma se queda pendiente, el
+      trámite se detiene; por eso conviene saber cuándo te toca.
+    hacer:
+      - lamina: [grado, F-1]
+      - lamina: [grado, F-2, "firmas"]
+      - lamina: [grado, F-3, "detiene"]
   - decir: >-
       Si diriges o codiriges una tesis de posgrado, abre el menú y entra a «Mis asesorados». Ves en
       qué momento va cada egresado, cuántos requisitos lleva y lo que le falta.
@@ -97,6 +105,8 @@ pasos:
       - marcar: "#form-firma input[name=r_periodo][value=si]"
       - desplazar: "#form-firma fieldset:has-text('Vigencia de su firma')"
       - resaltar: "#form-firma fieldset:has-text('Vigencia de su firma')"
+      - lamina: [grado, G-1, "vigente"]
+      - lamina: [grado, G-2, "acta"]
   - decir: >-
       Fírmalo de la misma manera. En «Mis asesorados» compruebas el avance de tus egresados y qué sigue después de cada firma.
     hacer:

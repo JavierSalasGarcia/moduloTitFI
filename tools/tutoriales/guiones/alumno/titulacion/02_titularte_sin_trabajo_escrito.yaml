@@ -21,6 +21,17 @@ datos:
   plan: ICO-F2
   fecha_egel: "14112026"
   personal: laura.ejemplo@uaemex.mx
+# Pasos que van antes del primer capítulo, sin tarjeta propia.
+panorama:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      Sin trabajo escrito hay tres opciones: aprovechamiento académico, EGEL y créditos en estudios avanzados. Cambian
+      los requisitos del principio; todas terminan en la toma de protesta.
+    hacer:
+      - lamina: [titulacion, E-1]
+      - lamina: [titulacion, E-2, "EGEL"]
+      - lamina: [titulacion, E-3, "créditos"]
+      - lamina: [titulacion, E-4, "terminan"]
 tramos:
   - titulacion_sin_escrito/01_eliges_tu_opcion
   - titulacion_sin_escrito/02_solicitud_de_tu_opcion

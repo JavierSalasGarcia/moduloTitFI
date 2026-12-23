@@ -59,6 +59,9 @@ pasos:
       Los certificados y la constancia de inglés también se cotejan con el original. Llévalos al Departamento de Titulación
       cuando quieras; también puede llevarlos un amigo o familiar. Solo se comparan y se te devuelven.
     hacer:
+      - lamina: [titulacion, C-1]
+      - lamina: [titulacion, C-2, "cotejan"]
+      - lamina: [titulacion, C-3, "devuelven"]
       - quitar_resaltes: ""
       - desplazar: "#cotejo-originales"
       - resaltar: "#cotejo-originales"

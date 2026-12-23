@@ -23,6 +23,14 @@ antes:
   - sesion: ["{personal}", "{clave}"]
   - ir: ""
 pasos:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      Cada documento se revisa dos veces. Primero validas que el PDF sea correcto y legible. Después lo cotejas: lo
+      comparas con el original, que se devuelve en ese momento.
+    hacer:
+      - lamina: [titulacion, C-1]
+      - lamina: [titulacion, C-2, "Después"]
+      - lamina: [titulacion, C-3, "devuelve"]
   - decir: >-
       Abre el menú, entra a «Validar trámites», marca «Solo con documentos por validar» y presiona «Filtrar». La columna
       «Por validar» dice cuántos esperan revisión.
@@ -111,6 +119,8 @@ pasos:
       Solo con todos los documentos validados y cotejados puede elegir la fecha de su examen definitivo; si falta alguno,
       Traza FI le dice cuál.
     hacer:
+      - lamina: [titulacion, D-1]
+      - lamina: [titulacion, D-2, "fecha"]
       - quitar_resaltes: ""
       - desplazar: "#cotejo-originales"
       - resaltar: "#cotejo-originales"

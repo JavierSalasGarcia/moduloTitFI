@@ -30,6 +30,8 @@ pasos:
       - quitar_resaltes: ""
       - desplazar: "input[name=dictamen]"
       - marcar: "input[name=dictamen][value=aprobado]"
+      - lamina: [titulacion, I-1, "Debe atender"]
+      - lamina: [titulacion, I-2, "Se aprueba"]
   - decir: >-
       Indica si requiere la revisión del coordinador, revisa las observaciones del oficio y presiona «Enviar». El pasante
       recibe el resultado, y el oficio pasa a las firmas que le corresponden.

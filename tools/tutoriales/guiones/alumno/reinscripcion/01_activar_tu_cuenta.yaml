@@ -16,6 +16,16 @@ antes:
   - preparar: [reins_alumno, "{correo}", "{cuenta}", Regina, Ejemplo, Montiel, ICO-F19]
   - ir: login
 pasos:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      Tu cuenta une tu número de cuenta con el padrón de Control Escolar. Con ella, Traza FI te muestra tu plan, tu
+      fecha de reinscripción y los avisos que te corresponden.
+    hacer:
+      - lamina: [cuenta, A-1]
+      - lamina: [cuenta, A-2, "padrón"]
+      - lamina: [cuenta, A-3, "plan"]
+      - lamina: [cuenta, A-4, "fecha"]
+      - lamina: [cuenta, A-5, "avisos"]
   - decir: Abre Traza FI en tu navegador y presiona «Crear mi cuenta».
     hacer:
       - actor: [Regina Ejemplo, Alumna]

@@ -22,6 +22,14 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      Hay dos formas de publicar. Un evento lleva fecha, lugar, imagen y el enlace de su post. Un aviso oficial, una
+      convocatoria o exámenes van sin imagen y pueden llevar archivos PDF.
+    hacer:
+      - lamina: [avisos, A-1]
+      - lamina: [avisos, A-2, "evento"]
+      - lamina: [avisos, A-3, "aviso oficial"]
   - decir: >-
       Abre el menú, entra a «Avisos y eventos», baja a «Publicar y editar» y presiona «+ Publicar evento».
     hacer:
@@ -125,3 +133,6 @@ pasos:
       - clic: "main button:has-text('✓ Publicar')"
       - cargar: ""
       - resaltar: ".flash"
+      - lamina: [avisos, B-1, "Llega al celular"]
+      - lamina: [avisos, B-2, "Solo alumnos"]
+      - lamina: [avisos, B-3, "Solo profesores"]

@@ -21,6 +21,14 @@ antes:
   - sesion: ["{auxiliar}", "{clave}"]
   - ir: ""
 pasos:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      Cada documento se revisa dos veces. Primero validas que el PDF sea correcto y legible. Después lo cotejas con el
+      original. Con todo cotejado, se emite el oficio.
+    hacer:
+      - lamina: [grado, D-1]
+      - lamina: [grado, D-2, "Después"]
+      - lamina: [grado, D-3, "oficio"]
   - decir: >-
       Abre el menú, entra a «Validar trámites de grado» y presiona «Documentos por validar».
     hacer:
@@ -102,5 +110,7 @@ pasos:
       - sesion: ["{egresado}", "{clave}"]
       - actor: [Pedro Ejemplo, Egresado]
       - ir: ""
+      - lamina: [grado, E-1]
       - menu: [Notificaciones]
       - resaltar: "main :is(li,article,div,a):has-text('Cotejo realizado') >> nth=-1"
+      - lamina: [grado, E-2, "proponer"]

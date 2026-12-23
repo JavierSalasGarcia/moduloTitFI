@@ -29,3 +29,6 @@ pasos:
       - clic: "form[action$='/firmar'] button:has-text('Firmar asignación')"
       - cargar: ""
       - resaltar: ".flash"
+      - lamina: [titulacion, J-1, "oficios"]
+      - lamina: [titulacion, J-2, "Subdirección"]
+      - lamina: [titulacion, J-3, "llegan"]

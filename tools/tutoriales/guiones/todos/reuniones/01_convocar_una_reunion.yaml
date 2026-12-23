@@ -23,6 +23,15 @@ antes:
   - sesion: ["{convoca}", "{clave}"]
   - ir: ""
 pasos:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      Acordar una hora por mensajes toma muchas vueltas. Aquí propones varios horarios, cada persona marca cuándo
+      puede, y quien preside elige el que más conviene.
+    hacer:
+      - lamina: [reuniones, A-1]
+      - lamina: [reuniones, A-2, "propones"]
+      - lamina: [reuniones, A-3, "marca"]
+      - lamina: [reuniones, A-4, "elige"]
   - decir: >-
       Abre el menú, entra a «Avisos y agenda», «Mi agenda», abre la pestaña «Reuniones» y presiona «Convocar reuniones».
     hacer:
@@ -111,7 +120,10 @@ pasos:
     hacer:
       - clic: "button:has-text('Confirmar este horario')"
       - cargar: ""
-      - resaltar: "h4:has-text('Reunión Confirmada')"
+      - esperar_a: "h4:has-text('Reunión Confirmada')"
+      - lamina: [reuniones, B-1, "correo"]
+      - lamina: [reuniones, B-2, "notificación"]
+      - lamina: [reuniones, B-3, "agenda"]
   - decir: >-
       Para tenerla en Outlook o Teams presiona «Agregar a Outlook / Teams»; con «Descargar calendario ICS» la abres en
       otro calendario. Al terminar, quien preside presiona «Finalizar reunión».

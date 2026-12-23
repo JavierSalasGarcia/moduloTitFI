@@ -22,6 +22,14 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      Una comisión aprobada entrega evidencia cada trimestre. Así se demuestra lo que avanzó la meta durante el año, y
+      nada se queda para reunirlo al final.
+    hacer:
+      - lamina: [comisiones, C-1]
+      - lamina: [comisiones, C-2, "trimestre"]
+      - lamina: [comisiones, C-3, "final"]
   - decir: >-
       Abre el menú, entra a «Gestión» y luego a «Metas del Plan de Desarrollo». En «Mis comisiones», presiona «Panel de
       seguimiento» en la comisión aprobada.
@@ -62,6 +70,7 @@ pasos:
     hacer:
       - quitar_resaltes: ""
       - preparar: [gui_comision_regresar, "{correo}", "{meta}", "Falta el oficio firmado con la propuesta de tutores."]
+      - lamina: [comisiones, D-1]
       - ir: "metas/entrega/{entrega}"
       - desplazar: "main p:has-text('Observaciones:')"
       - resaltar: "main p:has-text('Observaciones:')"

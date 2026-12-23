@@ -18,6 +18,14 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      Antes de reinscribirte, revisa que tu número de cuenta, tu nombre y tu carrera estén bien. Si un dato está mal,
+      aquí aprendes a reportarlo para que se corrija a tiempo.
+    hacer:
+      - lamina: [cuenta, B-1]
+      - lamina: [cuenta, B-2, "está mal"]
+      - lamina: [cuenta, B-3, "corrija"]
   - decir: >-
       Al entrar a Traza FI, el aviso de arriba muestra tu número de cuenta, tu nombre, tu plan y tu fecha y hora de
       reinscripción. Cuando se publiquen o cambien, también te llega un aviso por correo y al teléfono.
@@ -54,4 +62,7 @@ pasos:
       La Subdirección Académica revisa tu caso y lo corrige. Te avisa por correo con el cambio y te pide confirmar que lo
       recibiste. El aviso de arriba se actualiza con tus datos correctos.
     hacer:
+      - lamina: [cuenta, C-1]
+      - lamina: [cuenta, C-2, "correo"]
+      - lamina: [cuenta, C-3, "confirmar"]
       - resaltar: ".reins-banner"

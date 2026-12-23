@@ -13,11 +13,15 @@
    "rutas": [
     "reinscripciones"
    ],
-   "pasos": 9,
+   "pasos": 10,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "92688a9971cff286",
+       "texto": "Tu cuenta une tu número de cuenta con el padrón de Control Escolar. Con ella, Traza FI te muestra tu plan, tu fecha de reinscripción y los avisos que te corresponden."
+      },
       {
        "clave": "bead1d5bd6de2387",
        "texto": "Abre Traza FI en tu navegador y presiona «Crear mi cuenta»."
@@ -71,11 +75,15 @@
    "rutas": [
     "reinscripciones"
    ],
-   "pasos": 7,
+   "pasos": 8,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "305527ff1f25bc4d",
+       "texto": "Antes de reinscribirte, revisa que tu número de cuenta, tu nombre y tu carrera estén bien. Si un dato está mal, aquí aprendes a reportarlo para que se corrija a tiempo."
+      },
       {
        "clave": "6f925842ca6edc09",
        "texto": "Al entrar a Traza FI, el aviso de arriba muestra tu número de cuenta, tu nombre, tu plan y tu fecha y hora de reinscripción. Cuando se publiquen o cambien, también te llega un aviso por correo y al teléfono."
@@ -122,11 +130,15 @@
    "rutas": [
     "reinscripciones"
    ],
-   "pasos": 10,
+   "pasos": 11,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "f1da76017ddbc826",
+       "texto": "Tu solicitud pasa por tres manos: tú la capturas y la envías; la Coordinación la revisa y la firma, y puede devolvértela una sola vez; y tú imprimes el formato autorizado y lo entregas a Control Escolar."
+      },
       {
        "clave": "f3f4b8c5bf42889a",
        "texto": "Abre el menú, entra a «Trámites» y luego a «Altas y bajas (reinscripción)». Arriba ves las fechas en que está abierta la captura."
@@ -190,11 +202,15 @@
    "rutas": [
     "reuniones"
    ],
-   "pasos": 12,
+   "pasos": 13,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "38f1bf4e52b2b986",
+       "texto": "Acordar una hora por mensajes toma muchas vueltas. Aquí propones varios horarios, cada persona marca cuándo puede, y quien preside elige el que más conviene."
+      },
       {
        "clave": "6b12df81a16d10e2",
        "texto": "Abre el menú, entra a «Avisos y agenda», «Mi agenda», abre la pestaña «Reuniones» y presiona «Convocar reuniones»."
@@ -340,11 +356,15 @@
    "rutas": [
     "espacios"
    ],
-   "pasos": 10,
+   "pasos": 11,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "0dc0b61e1c12c710",
+       "texto": "Los auditorios y las salas se comparten entre muchas actividades. En un solo calendario ves qué está ocupado, y tu reserva queda firme al momento, para que dos eventos no se encimen."
+      },
       {
        "clave": "254c3f1e9a1b91e7",
        "texto": "Abre el menú, entra a «Auditorios y salas» y en «Lugar» elige el espacio. Los colores de la leyenda indican qué tipo de actividad ocupa cada horario."
@@ -408,11 +428,15 @@
    "rutas": [
     "firmas"
    ],
-   "pasos": 9,
+   "pasos": 10,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "a3149fbd2bac8a11",
+       "texto": "Al firmar en Traza FI, cada documento queda registrado con una huella única. Si después alguien cambia una sola letra, la huella ya no coincide, y cualquiera puede comprobarlo."
+      },
       {
        "clave": "9cea235532d6a488",
        "texto": "Abre el menú, entra a «Firmas de documentos» y quédate en «Por firmar». Arriba están las constancias y trámites de cualquier departamento que esperan tu firma; abajo, las solicitudes de firma, y las tuyas dicen «te toca firmar»."
@@ -467,11 +491,15 @@
    "rutas": [
     "eventos"
    ],
-   "pasos": 12,
+   "pasos": 13,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "bd48e16f2a873b06",
+       "texto": "Hay dos formas de publicar. Un evento lleva fecha, lugar, imagen y el enlace de su post. Un aviso oficial, una convocatoria o exámenes van sin imagen y pueden llevar archivos PDF."
+      },
       {
        "clave": "bce8fa12a132b429",
        "texto": "Abre el menú, entra a «Avisos y eventos», baja a «Publicar y editar» y presiona «+ Publicar evento»."
@@ -537,8 +565,17 @@
    "rutas": [
     "titulacion/licenciatura"
    ],
-   "pasos": 26,
+   "pasos": 27,
    "tramos": [
+    {
+     "titulo": "",
+     "pasos": [
+      {
+       "clave": "ea6773cd38d5f29b",
+       "texto": "Tu trámite tiene cuatro momentos: el protocolo, tus documentos, el examen previo y el examen definitivo. En cada uno, Traza FI te dice qué sigue y a quién le toca."
+      }
+     ]
+    },
     {
      "titulo": "Eliges tu modalidad y abres tu trámite",
      "pasos": [
@@ -683,8 +720,17 @@
    "rutas": [
     "titulacion/licenciatura"
    ],
-   "pasos": 13,
+   "pasos": 14,
    "tramos": [
+    {
+     "titulo": "",
+     "pasos": [
+      {
+       "clave": "8f336ea356a8901c",
+       "texto": "Sin trabajo escrito hay tres opciones: aprovechamiento académico, EGEL y créditos en estudios avanzados. Cambian los requisitos del principio; todas terminan en la toma de protesta."
+      }
+     ]
+    },
     {
      "titulo": "Eliges tu opción",
      "pasos": [
@@ -772,8 +818,17 @@
    "rutas": [
     "posgrado"
    ],
-   "pasos": 23,
+   "pasos": 24,
    "tramos": [
+    {
+     "titulo": "",
+     "pasos": [
+      {
+       "clave": "1f8872d38517efd9",
+       "texto": "Obtener tu grado tiene cuatro momentos: el examen previo, el cotejo de tus originales, la propuesta de tu sínodo y el examen de grado. Cada uno abre el siguiente."
+      }
+     ]
+    },
     {
      "titulo": "¿Cómo empezar tu trámite de grado y tu examen previo?",
      "pasos": [
@@ -901,8 +956,17 @@
    "rutas": [
     "titulacion/pendientes"
    ],
-   "pasos": 16,
+   "pasos": 17,
    "tramos": [
+    {
+     "titulo": "",
+     "pasos": [
+      {
+       "clave": "bbe7582937e8aa66",
+       "texto": "Puedes participar en una titulación con tres papeles: como asesor acompañas y das tu visto bueno; como revisor evalúas el trabajo; como sinodal formas parte del jurado."
+      }
+     ]
+    },
     {
      "titulo": "¿Qué hacer si te designan asesor o director de tesis?",
      "pasos": [
@@ -998,11 +1062,15 @@
    "rutas": [
     "titulacion/gestion"
    ],
-   "pasos": 8,
+   "pasos": 9,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "592b2a39ed8cda95",
+       "texto": "Cada documento se revisa dos veces. Primero validas que el PDF sea correcto y legible. Después lo cotejas: lo comparas con el original, que se devuelve en ese momento."
+      },
       {
        "clave": "52bfc3cd5cb47de2",
        "texto": "Abre el menú, entra a «Validar trámites», marca «Solo con documentos por validar» y presiona «Filtrar». La columna «Por validar» dice cuántos esperan revisión."
@@ -1053,11 +1121,15 @@
    "rutas": [
     "posgrado/gestion"
    ],
-   "pasos": 7,
+   "pasos": 8,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "d01959057c6ecb0c",
+       "texto": "Cada documento se revisa dos veces. Primero validas que el PDF sea correcto y legible. Después lo cotejas con el original. Con todo cotejado, se emite el oficio."
+      },
       {
        "clave": "0c8166836edffdc8",
        "texto": "Abre el menú, entra a «Validar trámites de grado» y presiona «Documentos por validar»."
@@ -1103,11 +1175,15 @@
    "rutas": [
     "eventos/oficios"
    ],
-   "pasos": 7,
+   "pasos": 8,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "ec247b904f1a3035",
+       "texto": "Con tu cuenta de profesor encuentras en un solo lugar los oficios dirigidos a ti, con su fecha, su número y su PDF firmado, sin buscarlos entre tus correos."
+      },
       {
        "clave": "bead1d5bd6de2387",
        "texto": "Abre Traza FI en tu navegador y presiona «Crear mi cuenta»."
@@ -1153,11 +1229,15 @@
    "rutas": [
     "reinscripciones/revision"
    ],
-   "pasos": 8,
+   "pasos": 9,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "0abdcdf75b717eb1",
+       "texto": "La solicitud del alumno llega a ti antes que a Control Escolar. Tú revisas cada movimiento, y tu firma es la que autoriza el formato que el alumno va a entregar."
+      },
       {
        "clave": "15cd7b64608a6426",
        "texto": "Abre el menú, entra a «Trámites» y luego a «Revisar reinscripciones». Cada renglón es una solicitud, con sus altas, sus bajas y su estado. Con «Mostrar» puedes ver solo las que están en revisión."
@@ -1207,8 +1287,17 @@
    "rutas": [
     "titulacion/protocolos"
    ],
-   "pasos": 11,
+   "pasos": 12,
    "tramos": [
+    {
+     "titulo": "",
+     "pasos": [
+      {
+       "clave": "a86b4b48c4e63f83",
+       "texto": "La Coordinación conecta al pasante con sus revisores y con su sínodo. Tú envías el protocolo a revisión, comunicas el resultado y, más adelante, ratificas a quienes lo examinarán."
+      }
+     ]
+    },
     {
      "titulo": "Enviar un protocolo a revisión",
      "pasos": [
@@ -1283,11 +1372,15 @@
    "rutas": [
     "metas"
    ],
-   "pasos": 7,
+   "pasos": 8,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "20f583aabba07de9",
+       "texto": "El Plan de Desarrollo de la Facultad se cumple con metas, y cada meta, con tareas. De cada tarea se encarga una comisión de profesores, y tú puedes proponerte para participar."
+      },
       {
        "clave": "ce54c0ddf7935acc",
        "texto": "Abre el menú, entra a «Gestión» y luego a «Metas del Plan de Desarrollo». En «Catálogos de comisiones 2027», presiona «PDF» en el área que te interese."
@@ -1333,11 +1426,15 @@
    "rutas": [
     "metas"
    ],
-   "pasos": 7,
+   "pasos": 8,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "ae9be5de74c947bd",
+       "texto": "Una comisión aprobada entrega evidencia cada trimestre. Así se demuestra lo que avanzó la meta durante el año, y nada se queda para reunirlo al final."
+      },
       {
        "clave": "8a094c8d21c42809",
        "texto": "Abre el menú, entra a «Gestión» y luego a «Metas del Plan de Desarrollo». En «Mis comisiones», presiona «Panel de seguimiento» en la comisión aprobada."
@@ -1383,11 +1480,15 @@
    "rutas": [
     "metas"
    ],
-   "pasos": 7,
+   "pasos": 8,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "a315fb86b8ee6739",
+       "texto": "Formar una comisión tiene cinco pasos: los profesores se postulan, tú los invitas, ellos aceptan, cierras la comisión y los Consejos dan su aval."
+      },
       {
        "clave": "ccf1b17598cccfe0",
        "texto": "Cada vez que un profesor se postula, te llega una notificación. Ábrela en «Notificaciones» para ir a la tarea, o búscala en «Gestión», en «Metas del Plan de Desarrollo»."
@@ -1433,11 +1534,15 @@
    "rutas": [
     "plan-horario"
    ],
-   "pasos": 8,
+   "pasos": 9,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "44fc98c50ceb22a2",
+       "texto": "El Plan Horario muestra cómo repartes tu semana entre docencia, tutoría y tus demás actividades. Lo marcas una vez por periodo, y Traza FI suma las horas por ti."
+      },
       {
        "clave": "338863e4446bae04",
        "texto": "Abre el menú, entra a «Documentos» y luego a «Plan Horario». La opción aparece si tu plaza es de tiempo completo, medio tiempo, técnico académico o Investigador por México."
@@ -1545,11 +1650,15 @@
    "rutas": [
     "perfil"
    ],
-   "pasos": 7,
+   "pasos": 8,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "e472ff4dc540def8",
+       "texto": "Con Traza FI en tu teléfono, los avisos te llegan al momento, aunque no la tengas abierta, y el número en el ícono te dice si tienes algo pendiente."
+      },
       {
        "clave": "ace74b4080a2f505",
        "texto": "Abre Traza FI en el navegador de tu teléfono: Chrome si es Android, Safari si es iPhone. Entra a «Mi perfil», presiona «Avisos y teléfono» y luego «Cómo instalarla y activar notificaciones»."
@@ -1601,11 +1710,15 @@
    "rutas": [
     "constancias"
    ],
-   "pasos": 7,
+   "pasos": 8,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "21cc90a5dcee8e91",
+       "texto": "Una constancia pasa por dos personas: tú escribes lo que debe decir, y quien la firma la revisa. Al firmarse, queda guardada en Traza FI y puedes descargarla cuando la necesites."
+      },
       {
        "clave": "7ce92b221755a26e",
        "texto": "Abre el menú, entra a «Trámites» y luego a «Constancias», o a «Constancias firmadas» si así te aparece. Ahí están las que ya se te extendieron."
@@ -1651,11 +1764,15 @@
    "rutas": [
     "firmas"
    ],
-   "pasos": 7,
+   "pasos": 8,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "7478353df5373804",
+       "texto": "En el trámite de grado, el egresado avanza y tú firmas en momentos precisos. Si una firma se queda pendiente, el trámite se detiene; por eso conviene saber cuándo te toca."
+      },
       {
        "clave": "e8b2dea5e6c18135",
        "texto": "Si diriges o codiriges una tesis de posgrado, abre el menú y entra a «Mis asesorados». Ves en qué momento va cada egresado, cuántos requisitos lleva y lo que le falta."
@@ -1702,11 +1819,15 @@
    "rutas": [
     "consejos/solicitudes"
    ],
-   "pasos": 9,
+   "pasos": 10,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "e6760490aab52978",
+       "texto": "Un asunto llega a los Consejos en cuatro pasos: escribes la solicitud, tu coordinación da el visto bueno, pasa a la cartera de casos y se atiende en la siguiente reunión."
+      },
       {
        "clave": "b313856a9b1bcd9d",
        "texto": "Abre el menú, entra a «Consejos» y luego a «Presentar un asunto a los Consejos». Presiona «Nueva solicitud»."
@@ -1762,11 +1883,15 @@
    "rutas": [
     "oficios/subdireccion"
    ],
-   "pasos": 9,
+   "pasos": 10,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
+      {
+       "clave": "88b5d87ba9bdfabe",
+       "texto": "Un oficio lo trabajan dos personas: quien lo redacta y el titular que lo firma. Traza FI le asigna el número, lo envía por correo y guarda su historial."
+      },
       {
        "clave": "164cea734a7f19d8",
        "texto": "Abre el menú, entra a «Avisos y agenda», luego a «Oficios», y elige la pestaña «Emitir oficio». Aquí están los oficios de tu área. Presiona «Emitir oficio» para hacer uno nuevo."
@@ -1802,6 +1927,223 @@
       {
        "clave": "733e72e679f43941",
        "texto": "Para darle seguimiento, regresa a «Emitir oficio»: filtra por estado, busca por número, asunto o destinatario, y abre cualquiera para ver su historial o descargar el PDF."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "numero": "27",
+   "guion": "coordinacion/acreditaciones/01_trabajar_la_acreditacion_entre_todos",
+   "titulo": "¿Cómo trabajamos la acreditación entre todos, durante todo el año?",
+   "modulo": "Acreditaciones",
+   "resumen": "Una comisión por criterio, evidencia cada semestre y siempre una segunda revisión.",
+   "para": "profesorado",
+   "roles": [
+    "coordinador",
+    "profesor"
+   ],
+   "rutas": [],
+   "pasos": 28,
+   "tramos": [
+    {
+     "titulo": "",
+     "pasos": [
+      {
+       "clave": "e3635157d7b75b12",
+       "texto": "Una acreditación suele prepararse al final: unos meses antes de la visita, unas cuantas personas reúnen de prisa lo que la carrera hizo durante años."
+      },
+      {
+       "clave": "0535d773f4cefc00",
+       "texto": "Así se pierde evidencia que nadie guardó y el trabajo cae en pocas manos. Y lo que más pesa en la evaluación, la mejora continua, no se puede demostrar con documentos reunidos al final."
+      },
+      {
+       "clave": "924db0c9dba9fc79",
+       "texto": "En Traza FI lo hacemos de otra forma: cada semestre se reúne y se valida la evidencia de ese semestre. Cuando llegue la evaluación, el expediente ya estará formado."
+      },
+      {
+       "clave": "86a7bc933af48508",
+       "texto": "El punto de partida es el marco del organismo que evalúa a tu carrera. Ese marco se divide en categorías, y cada categoría, en criterios: lo que la carrera debe demostrar."
+      },
+      {
+       "clave": "8a5891cd8f09acad",
+       "texto": "Ingeniería Mecánica se evalúa con el marco del CACEI: ocho categorías y treinta criterios. Ingeniería en Computación, con el del CONAIC: diez categorías y cuarenta y seis criterios."
+      },
+      {
+       "clave": "64f74913357c8717",
+       "texto": "Cada criterio queda a cargo de una comisión de profesores durante un año. Nadie carga con todo el marco: cada quien se ocupa del criterio que mejor conoce."
+      },
+      {
+       "clave": "af492fc2862e1d41",
+       "texto": "En cada comisión hay un responsable y uno o más colaboradores. Los colaboradores reúnen la evidencia del criterio y la suben a Traza FI."
+      },
+      {
+       "clave": "884ff98c3f23475c",
+       "texto": "El responsable organiza a su comisión y revisa lo que suben sus colaboradores. Al terminar cada periodo, escribe una nota con lo que cambió y lo que se encontró."
+      },
+      {
+       "clave": "e37a3f420435c820",
+       "texto": "La coordinación de docencia forma las comisiones, revisa el trabajo de los responsables y ve el avance de toda la carrera. La Subdirección Académica revisa lo que sube la coordinación."
+      },
+      {
+       "clave": "7aff38f213c1299c",
+       "texto": "La idea de fondo es que colaboramos todos. Quien da la clase, quien lleva la academia y quien coordina la carrera saben cosas distintas, y el expediente sale mejor cuando suma la experiencia de todos."
+      },
+      {
+       "clave": "b9d0bdb22b6223ea",
+       "texto": "Hay una regla que no cambia: nadie valida lo propio. Lo que sube un colaborador lo revisa el responsable; lo del responsable, la coordinación; y lo de la coordinación, la Subdirección Académica."
+      },
+      {
+       "clave": "0a75e448966d8d83",
+       "texto": "La comisión dura un año, de febrero a enero, y tiene dos periodos: el primero, de febrero a julio; el segundo, de agosto a enero."
+      },
+      {
+       "clave": "e390c07e3eda47e3",
+       "texto": "Cada periodo termina con un corte, dos meses después de que acaban las clases: el 1 de agosto y el 1 de febrero. Esos dos meses dan tiempo a que cierren las calificaciones y se procesen los datos."
+      },
+      {
+       "clave": "568481b8a07a08db",
+       "texto": "Antes de iniciar, cada comisión tendrá su oficio de comisión, aprobado por los Consejos. Y al terminar el año, con sus dos cortes validados, su constancia de cumplimiento. Estos dos documentos se activarán más adelante en Traza FI."
+      },
+      {
+       "clave": "b4db71bd2eac3322",
+       "texto": "Veámoslo en Traza FI, con Ingeniería Mecánica. Marcela Ejemplo coordina la carrera. En el menú, entra a «Acreditaciones» y luego a «Catálogo de comisiones»: hay una ficha por cada criterio."
+      },
+      {
+       "clave": "6773e49c1b2da11f",
+       "texto": "Cada ficha tiene un código, que también viene como código QR en el catálogo en PDF. La ficha dice qué pide el organismo, qué información se necesita, qué hace cada participante y qué se entrega en cada corte."
+      },
+      {
+       "clave": "5be86c0a14a8cdb6",
+       "texto": "Si eres profesor y quieres participar en un criterio, abre su ficha, elige si te propones como responsable o como colaborador y presiona «Postularme»."
+      },
+      {
+       "clave": "8177439a425e95a3",
+       "texto": "La coordinación ve quién se postuló y decide. Aquí Marcela presiona «Aceptar como responsable». También puede encargar un criterio directamente a una persona, sin esperar postulaciones."
+      },
+      {
+       "clave": "e314a136129ac40e",
+       "texto": "Cuando la comisión está completa, presiona «Cerrar la postulación». Desde ese momento, el mismo código muestra quiénes integran la comisión y con qué otras comisiones se relaciona."
+      },
+      {
+       "clave": "dbdc34a35fe8aabc",
+       "texto": "Elisa Ejemplo es colaboradora de esta comisión. En «Acreditaciones» entra a «Me toca»: ahí están los criterios en los que participa y lo que tiene pendiente."
+      },
+      {
+       "clave": "c6e07cc0fc109418",
+       "texto": "La página del criterio es el lugar de trabajo de la comisión. Arriba dice qué te toca según tu papel; luego, quiénes son los encargados de este año."
+      },
+      {
+       "clave": "cfa2f03158fc8fc2",
+       "texto": "Aquí están los archivos. La evidencia no se queda en la computadora ni en la nube de cada quien: se guarda en esta página, ordenada por criterio y por periodo, con quién la subió, cuándo y en qué estado está."
+      },
+      {
+       "clave": "648b08b63b3e10e9",
+       "texto": "Para agregar una, ve a «Subir evidencia»: escribe en una frase qué es, elige el archivo y presiona «Subir». Queda como subida, en espera de que otra persona la revise."
+      },
+      {
+       "clave": "35919abf6df1d8c6",
+       "texto": "Rubén Ejemplo, responsable del criterio, revisa lo que subió Elisa. Con «Validar» la acepta. Con «Devolver» la regresa con una observación, para que se corrija."
+      },
+      {
+       "clave": "55a0e984cb951661",
+       "texto": "Al terminar el periodo, el responsable escribe en «Nota y cierre del corte» qué cambió y qué se encontró, y cierra el corte. Esas notas, semestre a semestre, son la base de la autoevaluación."
+      },
+      {
+       "clave": "acf125f2676474fe",
+       "texto": "La coordinación ve a toda la carrera en un tablero: un renglón por criterio, con su responsable, sus evidencias y un color."
+      },
+      {
+       "clave": "2a2c6192e8457ed5",
+       "texto": "Verde: el corte está validado. Azul: está cerrado y espera validación. Ámbar: está en plazo y tiene responsable. Rojo: venció el plazo o tiene observaciones. Gris: todavía no tiene responsable."
+      },
+      {
+       "clave": "35ec595735fc6aaf",
+       "texto": "Al final del año, cada criterio tiene sus evidencias validadas y sus dos notas de corte. Con eso, la autoevaluación se escribe a partir de lo que ya está, y no desde cero."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "numero": "28",
+   "guion": "coordinacion/acreditaciones/02_revisar_el_catalogo_de_tu_carrera",
+   "titulo": "¿Qué necesitamos que revises del catálogo de acreditación de tu carrera?",
+   "modulo": "Acreditaciones",
+   "resumen": "Qué está definido, qué puede cambiar y cómo llenar el cuestionario y el libro de fichas.",
+   "para": "quien interviene en el trámite",
+   "roles": [
+    "coordinador"
+   ],
+   "rutas": [],
+   "pasos": 16,
+   "tramos": [
+    {
+     "titulo": "",
+     "pasos": [
+      {
+       "clave": "5bd3afcd07c34c78",
+       "texto": "El catálogo de comisiones de tu carrera se escribió a partir del marco oficial del organismo, pero sin conocer cómo trabaja tu coordinación. Por eso, antes de formar las comisiones, necesitamos que lo revises."
+      },
+      {
+       "clave": "bdd7e04407d5b7f9",
+       "texto": "Hay cosas que ya están definidas y no necesitas revisar: una comisión por criterio, el año de febrero a enero, los dos cortes y que siempre valida otra persona."
+      },
+      {
+       "clave": "d6a41cb022c38cb4",
+       "texto": "Lo que sí puede cambiar es el contenido de las fichas: qué área entrega cada dato y cuándo, qué hace cada participante, qué se entrega en cada corte y si conviene juntar varios criterios en una sola comisión."
+      },
+      {
+       "clave": "98217966962fe09b",
+       "texto": "Recibiste tres archivos. El catálogo en PDF es para que lo conozcas. El cuestionario en Word y el libro de Excel son los que nos devuelves."
+      },
+      {
+       "clave": "97e16844b245a87c",
+       "texto": "Cada ficha del catálogo está también en Traza FI. Fíjate en «Información de entrada»: cada dato dice quién lo entrega y cuándo. Eso lo supusimos nosotros, y es lo primero que te pedimos corregir."
+      },
+      {
+       "clave": "555b3e85c31e3e7e",
+       "texto": "En el libro de Excel, las columnas grises son lo que supusimos. No las cambies."
+      },
+      {
+       "clave": "813675049ceb3945",
+       "texto": "Las amarillas son las tuyas. Si el supuesto es correcto, elige «Sí». Si no, escribe al lado qué área entrega el dato en realidad y cuándo está disponible."
+      },
+      {
+       "clave": "97e9e7f1eeef7db0",
+       "texto": "Si no sabes algo, escribe «No sé», o a quién preguntarle: también nos sirve. No cambies el orden de las filas ni las columnas «Ficha» y «N», porque con ellas cargamos tus respuestas."
+      },
+      {
+       "clave": "a58ac4a4e3c8120b",
+       "texto": "El libro tiene cuatro hojas. Empieza por «Entradas»: tiene una fila por cada dato que una comisión necesita, y es la más importante."
+      },
+      {
+       "clave": "f87fbec7a98b0f0a",
+       "texto": "La hoja de áreas reúne los nombres de las áreas tal como los escribimos. Dinos el nombre correcto de cada una y con quién se trata."
+      },
+      {
+       "clave": "f979c288c2b8cd99",
+       "texto": "En «Fichas» hay una fila por criterio. Dinos si las tareas y las entregas son realistas, a quién propones como responsable y si juntarías esa ficha con otra."
+      },
+      {
+       "clave": "eb75fbcd9e5c6589",
+       "texto": "Y en «Evidencias» está lo que cada ficha sugiere reunir. Dinos si ya lo tienen y dónde está."
+      },
+      {
+       "clave": "d52d2dc6d970af5a",
+       "texto": "El cuestionario en Word tiene siete secciones. Las dos primeras tratan de la situación de tu carrera ante el organismo y de lo que pide su portal, que nosotros no podemos ver."
+      },
+      {
+       "clave": "86669a58deeae21a",
+       "texto": "Las siguientes preguntan por el plan de estudios y la mejora continua, por cómo organizar las comisiones y por la evidencia que ya tienes."
+      },
+      {
+       "clave": "be7d910c292bdb3d",
+       "texto": "Al final te pedimos adjuntar algunos documentos, si los tienes, como el último dictamen y el plan de mejora. No incluyas datos personales de estudiantes."
+      },
+      {
+       "clave": "713f7b32fdd68ffc",
+       "texto": "Devuelve el Word y el Excel sin cambiarles el nombre. Con tus respuestas ajustamos las fichas de tu carrera, y con el catálogo ya corregido formas tus comisiones, que empiezan a trabajar en febrero."
       }
      ]
     }

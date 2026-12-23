@@ -1,12 +1,12 @@
 # Propuesta de animaciones para los videos tutoriales
 
-Análisis del 22 de diciembre de 2026, pedido por el Subdirector Académico. **Es una propuesta: ningún guion ha cambiado.**
+Análisis del 22 de diciembre de 2026, pedido por el Subdirector Académico. El mismo día aprobó agregar los 24 párrafos: ya están en los guiones y en la herramienta para grabar la voz.
 
 Modelo: el inicio del video 27, que explica por qué se hace el procedimiento antes de mostrar el primer clic.
 
 ## Cómo leerla
 
-- Los párrafos llevan el número que se ve en la herramienta para grabar la voz; el 1 es siempre la pregunta.
+- Los párrafos llevan el número que tenían en la herramienta para grabar la voz antes del cambio; el 1 es siempre la pregunta.
 - **Inicio** es un párrafo nuevo entre la pregunta y el párrafo 2 actual. Hay que grabarlo.
 - **Sobre el párrafo N** es una animación mientras se oye un párrafo que ya existe. Su texto no cambia ni se vuelve a grabar.
 - **Ninguna propuesta cambia un texto existente**, así que las grabaciones hechas se conservan.
@@ -57,7 +57,7 @@ La regla de anticipación es difícil de seguir solo de oído.
 
 - **Inicio.** Dos actividades caen en la misma hora y chocan; entra el calendario único, una queda firme y la otra se mueve a una hora libre.
   - Párrafo nuevo (32 palabras): «Los auditorios y las salas se comparten entre muchas actividades. En un solo calendario ves qué está ocupado, y tu reserva queda firme al momento, para que dos eventos no se encimen.»
-- **Sobre el párrafo 6.** Línea de tiempo hacia la fecha del evento: dos meses (examen profesional), un mes (coloquio, congreso o taller), 8 días (evento académico), 0 a 2 días (clase y otros). **A mitad de captura: ver la nota técnica.**
+- **Sobre el párrafo 6.** Línea de tiempo hacia la fecha del evento: dos meses (examen profesional), un mes (coloquio, congreso o taller), 8 días (evento académico), 0 a 2 días (clase y otros).
   - Sin párrafo nuevo.
 
 ### 7. ¿Cómo firmar documentos y verificar un PDF firmado?
@@ -149,7 +149,7 @@ El recorrido de la solicitud ya está dibujado en el video 3; aquí se ve desde 
 
 - **Inicio.** Variante de la lámina A del video 3, con la Coordinación resaltada.
   - Párrafo nuevo (31 palabras): «La solicitud del alumno llega a ti antes que a Control Escolar. Tú revisas cada movimiento, y tu firma es la que autoriza el formato que el alumno va a entregar.»
-- **Sobre el párrafo 5.** Dos salidas: devolver, una sola vez, o decidir. Al regresar la solicitud, solo queda decidir. **A mitad de captura: ver la nota técnica.**
+- **Sobre el párrafo 5.** Dos salidas: devolver, una sola vez, o decidir. Al regresar la solicitud, solo queda decidir.
   - Sin párrafo nuevo.
 
 ### 16. ¿Cómo atender los protocolos y los sínodos de titulación de tu licenciatura?
@@ -158,7 +158,7 @@ Tiene tres capítulos con varios participantes.
 
 - **Inicio.** El protocolo sale del pasante, pasa por la Coordinación, se abre a los revisores, regresa a la Coordinación y vuelve al pasante.
   - Párrafo nuevo (29 palabras): «La Coordinación conecta al pasante con sus revisores y con su sínodo. Tú envías el protocolo a revisión, comunicas el resultado y, más adelante, ratificas a quienes lo examinarán.»
-- **Sobre el párrafo 11.** Dos resultados: con observaciones, el protocolo da otra vuelta; aprobado, sigue al oficio. **A mitad de captura: ver la nota técnica.**
+- **Sobre el párrafo 10.** Dos resultados: con observaciones, el protocolo da otra vuelta; aprobado, sigue al oficio.
   - Sin párrafo nuevo.
 - **Sobre el párrafo 15, después del clic.** Los oficios pasan por la Subdirección Académica y de ahí a cada sinodal.
   - Sin párrafo nuevo.
@@ -266,10 +266,7 @@ Redacta una persona y firma otra; el número se toma a la mitad.
 
 ## Nota técnica
 
-- Hoy la acción `lamina` abre la animación en lugar de la página del sitio. Si se usa a mitad de una captura, al volver se
-  pierde lo escrito. Afecta a los videos 6 (párrafo 6), 15 (párrafo 5) y 16 (párrafo 11). Antes de hacerlos hay que ajustar
-  `motor.py` para que la muestre encima de la página.
+- La acción `lamina` muestra la animación encima de la página: al quitarla, lo capturado sigue ahí.
 - «Después del clic» y «antes de volver al sitio» indican dónde la animación no interrumpe una captura.
 - Las láminas de videos con versión vertical siguen el modelo de `laminas/reinscripcion.html`.
-- Un párrafo nuevo recorre los siguientes. En un video ya grabado, la herramienta puede mostrarlo como «El texto cambió»
-  en vez de «Falta»; las demás tomas no se pierden, porque se guardan por el texto y no por su posición.
+- Los números de párrafo son los que había antes de insertar los nuevos; ahora, cada uno se recorre un lugar.

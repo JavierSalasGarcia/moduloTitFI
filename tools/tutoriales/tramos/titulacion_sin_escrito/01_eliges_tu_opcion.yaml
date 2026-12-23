@@ -22,21 +22,9 @@ pasos:
       avanzados.
     hacer:
       - quitar_resaltes: ""
-      - clic: "a[href$='modalidad/aprovechamiento']"
-      - cargar: ""
-      - desplazar: "summary:has-text('Ver todos los requisitos')"
-      - clic: "summary:has-text('Ver todos los requisitos')"
-      - resaltar: "details:has(summary:has-text('Ver todos los requisitos')) ul.tit-lista-simple"
-      - esperar: 1.5
-      - ir: "titulacion/licenciatura/modalidad/egel"
-      - desplazar: "summary:has-text('Ver todos los requisitos')"
-      - clic: "summary:has-text('Ver todos los requisitos')"
-      - resaltar: "details:has(summary:has-text('Ver todos los requisitos')) ul.tit-lista-simple li >> nth=0"
-      - esperar: 1.5
-      - ir: "titulacion/licenciatura/modalidad/creditos"
-      - desplazar: "summary:has-text('Ver todos los requisitos')"
-      - clic: "summary:has-text('Ver todos los requisitos')"
-      - resaltar: "details:has(summary:has-text('Ver todos los requisitos')) ul.tit-lista-simple li >> nth=0"
+      - lamina: [titulacion, F-1]
+      - lamina: [titulacion, F-2, "EGEL"]
+      - lamina: [titulacion, F-3, "Créditos"]
   - decir: >-
       Si eliges el EGEL, marca la «Convocatoria»: «Pagando menos» o nacional. Solo cuenta si lo presentas en sede UAEM.
     hacer:

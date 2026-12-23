@@ -55,7 +55,10 @@ pasos:
       Funciona igual en los demás documentos que firmas con tu cuenta, como oficios, formatos de titulación y de posgrado.
     hacer:
       - quitar_resaltes: ""
-      - desplazar: "#pad-firma-doc"
+      - lamina: [firmas, C-1]
+      - lamina: [firmas, C-2, "oficios"]
+      - lamina: [firmas, C-3, "titulación"]
+      - lamina: [firmas, C-4, "posgrado"]
   - decir: >-
       Para cambiarlo, dibuja otro y guárdalo de nuevo. Para eliminarlo, presiona «Quitar el garabato guardado»; lo que ya
       firmaste no cambia.

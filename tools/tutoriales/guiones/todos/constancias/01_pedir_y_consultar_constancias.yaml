@@ -20,6 +20,14 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      Una constancia pasa por dos personas: tú escribes lo que debe decir, y quien la firma la revisa. Al firmarse,
+      queda guardada en Traza FI y puedes descargarla cuando la necesites.
+    hacer:
+      - lamina: [tramites, A-1]
+      - lamina: [tramites, A-2, "quien"]
+      - lamina: [tramites, A-3, "guardada"]
   - decir: >-
       Abre el menú, entra a «Trámites» y luego a «Constancias», o a «Constancias firmadas» si así te aparece. Ahí están las
       que ya se te extendieron.

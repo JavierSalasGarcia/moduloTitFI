@@ -21,6 +21,16 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      Formar una comisión tiene cinco pasos: los profesores se postulan, tú los invitas, ellos aceptan, cierras la
+      comisión y los Consejos dan su aval.
+    hacer:
+      - lamina: [comisiones, E-1]
+      - lamina: [comisiones, E-2, "invitas"]
+      - lamina: [comisiones, E-3, "aceptan"]
+      - lamina: [comisiones, E-4, "cierras"]
+      - lamina: [comisiones, E-5, "Consejos"]
   - decir: >-
       Cada vez que un profesor se postula, te llega una notificación. Ábrela en «Notificaciones» para ir a la tarea, o búscala
       en «Gestión», en «Metas del Plan de Desarrollo».
@@ -82,3 +92,7 @@ pasos:
     hacer:
       - desplazar: "#comision p:has-text('Solicitud de la comisión')"
       - resaltar: "#comision p:has-text('Solicitud de la comisión')"
+      - lamina: [comisiones, F-1, "aval"]
+      - lamina: [comisiones, F-2, "Subdirección"]
+      - lamina: [comisiones, F-3, "oficio"]
+      - lamina: [comisiones, F-4, "evidencias"]

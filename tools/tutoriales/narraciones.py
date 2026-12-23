@@ -54,10 +54,9 @@ def parrafos(ruta):
     """Lo que se dice en el video, en orden, igual que en motor.generar."""
     guion = yaml.safe_load(open(ruta, encoding='utf-8'))
     motor.completar_guion(guion, ruta)
-    compuesto = 'tramos' in guion
     textos = [('Pregunta inicial', motor.pregunta_inicial(guion))]
     for parte in motor.partes_del_video(guion):
-        if compuesto:
+        if parte['titulo_tramo']:
             textos.append(('Capítulo', parte['titulo_tramo'] + '.'))
         for p in parte['pasos']:
             if p.get('decir'):

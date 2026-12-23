@@ -20,6 +20,15 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      Un asunto llega a los Consejos en cuatro pasos: escribes la solicitud, tu coordinación da el visto bueno, pasa a
+      la cartera de casos y se atiende en la siguiente reunión.
+    hacer:
+      - lamina: [tramites, B-1]
+      - lamina: [tramites, B-2, "coordinación"]
+      - lamina: [tramites, B-3, "cartera"]
+      - lamina: [tramites, B-4, "reunión"]
   - decir: >-
       Abre el menú, entra a «Consejos» y luego a «Presentar un asunto a los Consejos». Presiona «Nueva solicitud».
     hacer:
@@ -83,6 +92,9 @@ pasos:
       - ir: ""
       - menu: [Consejos, Presentar un asunto a los Consejos]
       - resaltar: "section:has-text('Mis solicitudes') table >> nth=0"
+      - lamina: [tramites, C-1, "visto bueno"]
+      - lamina: [tramites, C-2, "reunión"]
+      - lamina: [tramites, C-3, "correcciones"]
   - decir: >-
       Después de la sesión, entra a «Consejos» y luego a «Menciones en Consejo». Ahí están el acuerdo y, cuando ya está
       firmado, el dictamen para verlo o descargarlo.

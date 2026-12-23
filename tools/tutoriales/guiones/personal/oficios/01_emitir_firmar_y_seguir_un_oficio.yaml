@@ -21,6 +21,16 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      Un oficio lo trabajan dos personas: quien lo redacta y el titular que lo firma. Traza FI le asigna el número, lo
+      envía por correo y guarda su historial.
+    hacer:
+      - lamina: [tramites, D-1]
+      - lamina: [tramites, D-2, "titular"]
+      - lamina: [tramites, D-3, "número"]
+      - lamina: [tramites, D-4, "correo"]
+      - lamina: [tramites, D-5, "historial"]
   - decir: >-
       Abre el menú, entra a «Avisos y agenda», luego a «Oficios», y elige la pestaña «Emitir oficio». Aquí están los oficios
       de tu área. Presiona «Emitir oficio» para hacer uno nuevo.
@@ -61,7 +71,8 @@ pasos:
       - quitar_resaltes: ""
       - clic: "button:has-text('Enviar a firma')"
       - cargar: ""
-      - resaltar: "main section h2 >> nth=0"
+      - lamina: [tramites, E-1, "siguiente número"]
+      - lamina: [tramites, E-2, "titular"]
   - decir: >-
       El titular lo encuentra en «Firmas de documentos». Lee el oficio; si hay algo que corregir, escribe qué y presiona
       «Devolver a quien lo redactó».

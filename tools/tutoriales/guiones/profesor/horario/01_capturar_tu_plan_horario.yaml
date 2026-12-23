@@ -19,6 +19,16 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
+  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
+  - decir: >-
+      El Plan Horario muestra cómo repartes tu semana entre docencia, tutoría y tus demás actividades. Lo marcas una
+      vez por periodo, y Traza FI suma las horas por ti.
+    hacer:
+      - lamina: [horario, A-1]
+      - lamina: [horario, A-2, "docencia"]
+      - lamina: [horario, A-3, "tutoría"]
+      - lamina: [horario, A-4, "demás"]
+      - lamina: [horario, A-5, "suma"]
   - decir: >-
       Abre el menú, entra a «Documentos» y luego a «Plan Horario». La opción aparece si tu plaza es de tiempo completo, medio
       tiempo, técnico académico o Investigador por México.
