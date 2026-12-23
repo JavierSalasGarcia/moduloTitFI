@@ -128,6 +128,26 @@ $tablero = static function (string $id, string $titulo, string $ayuda = ''): voi
       ?>
     </div>
 
+    <section class="card vac-contexto" id="vac-contexto" hidden>
+      <h2>Tamaño del campo profesional</h2>
+      <p class="texto-suave" id="vac-ctx-nota"></p>
+      <div class="vac-tabla-desliza">
+        <table class="vac-tabla" id="vac-ctx-carreras">
+          <caption>Por carrera</caption>
+          <thead><tr><th scope="col">Carrera</th><th scope="col" class="num">Vacantes filtradas</th><th scope="col" class="num">Personas ocupadas</th><th scope="col" class="num">Egresados</th><th scope="col">Ocupaciones que se cuentan</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="vac-tabla-desliza">
+        <table class="vac-tabla" id="vac-ctx-sectores">
+          <caption>Empresas por sector</caption>
+          <thead><tr><th scope="col">Sector</th><th scope="col" class="num">Establecimientos</th><th scope="col" class="num">Personal ocupado (estimado)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="texto-suave">Fuente: Data México, de la Secretaría de Economía, con la Encuesta Nacional de Ocupación y Empleo y el Directorio de Unidades Económicas de INEGI y los egresados de ANUIES. «Sin dato» significa que la encuesta tiene muy pocos casos en ese lugar. Mecatrónica se cuenta en Electrónica y en Mecánica.</p>
+    </section>
+
     <section class="card vac-notas">
       <h2>Cómo leer estos datos</h2>
       <ul>

@@ -194,6 +194,34 @@
     else cs.append(el('p', 'texto-suave', 'Sin datos con estos filtros.'));
 
     estado.descarga = { porReq, n };
+    contexto(filas);
+  }
+
+  /** Contexto de Data México: ocupados, egresados y empresas en la zona que se está viendo (a nivel de entidad). */
+  function contexto(filas) {
+    const C = D.contexto, caja = $('#vac-contexto');
+    if (!C || !caja) return;
+    caja.hidden = false;
+    let ents = alcance();
+    if (!porMunicipio() && estado.sel.size) ents = [...estado.sel];
+    const suma = (nacional, porEnt) => { if (!ents) return nacional; let t = 0, hay = false; for (const e of ents) if (porEnt[e] !== undefined) { t += porEnt[e]; hay = true; } return hay ? t : null; };
+    const num = x => x === null || x === undefined ? 'Sin dato' : nf.format(x);
+    $('#vac-ctx-nota').textContent = (ents ? 'En ' + ents.map(e => (D.estados[e] || [e])[0]).join(', ') : 'En todo el país') + '. Personas ocupadas: promedio de ' + C.trimestres[0] + ' a ' + C.trimestres[1] + '. Empresas: ' + C.denue + '. No son vacantes: dicen cuánta gente trabaja y egresa en cada campo.';
+    const car = valor('carrera'), tb = $('#vac-ctx-carreras tbody'); tb.textContent = '';
+    for (const c of Object.keys(D.carreras)) {
+      if (car && car !== c) continue;
+      const o = C.ocupacion[c], g = C.egresados[c], tr = el('tr');
+      tr.append(el('td', '', D.carreras[c]), el('td', 'num', nf.format(filas.filter(v => v[F.carreras].split(',').includes(c)).length)),
+        el('td', 'num', o ? num(suma(o.nacional, o.entidades)) : 'Sin dato'), el('td', 'num', g ? num(suma(g.nacional, g.entidades)) : '—'),
+        el('td', 'vac-ctx-ocup', o ? o.ocupaciones.join('; ') : ''));
+      tb.append(tr);
+    }
+    const ts = $('#vac-ctx-sectores tbody'); ts.textContent = '';
+    for (const s of Object.keys(C.sectores)) {
+      const e = C.empresas[s] || {}, claves = ents || Object.keys(e), tr = el('tr');
+      let emp = 0, per = 0; for (const k of claves) if (e[k]) { emp += e[k][0]; per += e[k][1]; }
+      tr.append(el('td', '', C.sectores[s]), el('td', 'num', nf.format(emp)), el('td', 'num', nf.format(per))); ts.append(tr);
+    }
   }
 
   async function actualizar() {

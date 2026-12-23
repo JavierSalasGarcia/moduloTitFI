@@ -56,3 +56,9 @@
 .vac-notas ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; }
 @media (max-width: 900px) { .vac-dos { grid-template-columns: minmax(0, 1fr); } .vac-tabla-caja { max-height: 380px; } }
 @media (max-width: 480px) { .vac-rejilla { grid-template-columns: minmax(0, 1fr); } .vac-barras li { grid-template-columns: minmax(0, 1fr) auto; } .vac-barra { grid-column: 1 / -1; order: 3; } }
+.vac-contexto { margin-top: 16px; }
+.vac-contexto > p { margin: 6px 0 10px; }
+.vac-tabla-desliza { overflow-x: auto; margin-bottom: 12px; }
+.vac-contexto .vac-tabla caption { padding-left: 0; font-size: 14px; }
+.vac-contexto .vac-tabla th:first-child, .vac-contexto .vac-tabla td:first-child { padding-left: 0; }
+.vac-ctx-ocup { font-size: 12px; color: var(--gris-600); min-width: 220px; }
