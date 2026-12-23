@@ -38,7 +38,7 @@ $resaltar = static fn(string $t): string => preg_replace('/\[([^\[\]]+)\]/u', '<
   <section class="tarjeta">
     <div class="cns-cab">
       <div>
-        <p class="cns-sub" style="margin:0"><a href="<?= e(url('consejos')) ?>">← Consejos</a></p>
+        <?php if (\App\Core\ModuleManager::enlazable('consejos')): ?><p class="cns-sub" style="margin:0"><a href="<?= e(url('consejos')) ?>">← Consejos</a></p><?php endif; ?>
         <h1>Manual de captura de casos</h1>
         <p class="cns-sub">Guía para profesores, coordinaciones y la Subdirección Académica: cómo llega un caso al H. Consejo Académico y al H. Consejo de Gobierno, y cómo se captura con la redacción que usan las actas de 2026.</p>
       </div>

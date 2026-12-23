@@ -9,10 +9,10 @@ $semestre = $estudios['concluido'] ? 'concluido' : ($estudios['vigente'] ? (stri
 ?>
 <div class="auth-pantalla"><section class="auth-tarjeta">
   <h1>Completa tu perfil</h1>
+  <?php $flash = flash_leer(); if ($flash): ?><p role="<?= in_array($flash['tipo'], ['error', 'danger'], true) ? 'alert' : 'status' ?>" class="flash flash-<?= e($flash['tipo']) ?>"><?= e($flash['mensaje']) ?></p><?php endif; ?>
   <p>Con estos datos te mostramos las funciones que te corresponden. Son necesarios para usar la plataforma.</p>
   <?php if ($tipo === 'alumno'): ?><p class="flash flash-alerta" role="note"><strong>Atención: estos datos solo se pueden ingresar una vez.</strong> Revísalos antes de guardar: cualquier cambio posterior lo tendrá que validar la Administración o la Subdirección Académica. El semestre sí lo puedes actualizar tú.</p>
   <?php else: ?><p class="texto-suave">Puedes cambiarlos cuando quieras en «Mi perfil».</p><?php endif; ?>
-  <?php if (!empty($flash)): ?><p role="status" class="flash flash-<?= e($flash['tipo']) ?>"><?= e($flash['mensaje']) ?></p><?php endif; ?>
   <form method="post" action="<?= url('perfil/completar') ?>" class="formulario">
     <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
     <?php if ($tipo === 'profesor'): $exigir = true; require __DIR__ . '/reconocimientos_campos.php'; endif; ?>

@@ -41,7 +41,7 @@ final class FilaGateway
         if ($path !== $prefix && !str_starts_with($path, $prefix.'/')) return false;
         $route = trim(substr($path, strlen($prefix)), '/');
         header('Cache-Control: no-store');
-        if (in_array($route, ['estatico/estilo.css','estatico/kiosco.css','estatico/identidad.js'], true)) {
+        if (in_array($route, ['estatico/estilo.css','estatico/kiosco.css','estatico/identidad.js','estatico/qrcode.js'], true)) {
             header('Content-Type: '.(str_ends_with($route,'.js')?'application/javascript':'text/css').'; charset=utf-8');
             readfile(dirname(APP_RAIZ).'/fila/publico/'.$route);
             return true;

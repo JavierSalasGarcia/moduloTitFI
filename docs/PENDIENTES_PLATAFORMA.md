@@ -7,6 +7,11 @@ se hace cuando el responsable del sitio lo pide.
 
 ## Por programar
 
+- **Defectos de la auditoría QA del 2026-12-23** (informe local en `output/auditoria_qa_2026-12-23.md`, no versionado).
+  Corregido y publicado el 2026-12-23: QR de la pantalla pública de la Fila, palabra larga que desbordaba el Foro y la
+  búsqueda, mensaje de error en «Completa tu perfil» y migas de pan que llevaban a 404. Falta: desborde del Plan de
+  Desarrollo, botón «Descargar certificado» con 503, un oficio de titulación sin archivo (HIS-IEL-387) y los menores del informe.
+
 - **Reestructuraciones de planes de estudio** (2026-12-23). Falta una vista de seguimiento como las del Plan de Desarrollo
   y Acreditaciones. Antes de programarla hay que definir con el responsable las etapas, quién captura y quién valida.
   No se ha escrito nada.

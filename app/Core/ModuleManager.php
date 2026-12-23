@@ -107,6 +107,35 @@ final class ModuleManager
         return null;
     }
 
+    /**
+     * ¿Se puede enlazar esta ruta para la persona con sesión? Lo usan las migas de pan y los enlaces «← volver»:
+     * la ruta debe existir como página y, si es una entrada de menú, la persona debe tenerla en el suyo.
+     * Así nadie recibe un enlace que termina en «Página no encontrada».
+     */
+    public static function enlazable(string $ruta): bool
+    {
+        $ruta = trim($ruta, '/');
+        if ($ruta === '') return true;
+        $existe = false;
+        $enMenu = false;
+        foreach (self::descubrir() as $m) {
+            foreach (array_keys($m['rutas'] ?? []) as $patron) {
+                if (strcasecmp(rtrim((string) $patron, '/'), 'GET /' . $ruta) === 0) { $existe = true; break; }
+            }
+            foreach ($m['menu'] ?? [] as $item) {
+                if ((string) $item['ruta'] === $ruta) { $enMenu = true; break; }
+            }
+        }
+        if (!$existe) return false;
+        if (!$enMenu) return true;
+        foreach (self::menu(Auth::roles()) as $s) {
+            foreach ($s['items'] as $item) {
+                if ((string) $item['ruta'] === $ruta) return true;
+            }
+        }
+        return false;
+    }
+
     /** Menú agrupado por secciones y filtrado por el rol autenticado. */
     public static function menu(string|array|null $rol): array
     {

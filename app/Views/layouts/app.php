@@ -357,7 +357,7 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
           $h1Texto = $noEncontrada ? $titulo : ($centroActual ? $centroActual['titulo'] : ($rutaActual === $raizRuta ? $nombreRaiz : $titulo));
           $miga = [['url' => url(''), 'texto' => 'Inicio']];
           if ($grupoVolver) { $miga[] = ['url' => url('seccion/' . $grupoVolver['slug']), 'texto' => $grupoVolver['etiqueta']]; }
-          elseif ($rutaActual !== $raizRuta && empty($migaPadre)) { $miga[] = ['url' => url($raizRuta), 'texto' => $nombreRaiz]; }
+          elseif ($rutaActual !== $raizRuta && empty($migaPadre) && \App\Core\ModuleManager::enlazable($raizRuta)) { $miga[] = ['url' => url($raizRuta), 'texto' => $nombreRaiz]; }
           if (!empty($migaPadre)) { $miga[] = ['url' => url($migaPadre['ruta']), 'texto' => $migaPadre['texto']]; }
           $actualMiga = ($centroActual || $noEncontrada) ? $h1Texto : ($rutaActual === $raizRuta && !$grupoVolver ? $nombreRaiz : $titulo);
         ?>

@@ -123,3 +123,4 @@ body.kiosco { background:#f3f5ef; color:#142b1b; }
 :fullscreen .hall-now { min-height:16vh; }
 :fullscreen .hall-waiting,:fullscreen .hall-list li { min-height:0; }
 :fullscreen .hall-footer { display:flex; }
+.hall-qr svg { width:100%; height:100%; display:block; shape-rendering:crispEdges; }

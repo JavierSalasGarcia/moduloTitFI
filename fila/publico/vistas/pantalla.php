@@ -54,13 +54,19 @@ $iconoActual=$noDisponible?'📷':($estado['actual']?'🧑‍💼':'✅');
 </div>
 <footer class="hall-footer"><span><span aria-hidden="true">ℹ️</span> Las horas son aproximadas y pueden cambiar.</span><span id="hall-connection"><span id="hall-connection-icon" aria-hidden="true">🔄</span> <span id="hall-connection-text">Actualización automática cada 5 segundos</span></span></footer>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="<?= u_escapar(ruta('estatico/qrcode.js')) ?>?v=<?= filemtime(__DIR__.'/../estatico/qrcode.js') ?>"></script>
 <script>
 (() => {
   const destination=<?= json_encode($destino,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;
   const qr=document.getElementById('hall-qr');
-  if (window.QRCode) new QRCode(qr,{text:destination,width:512,height:512,colorDark:'#142b1b',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
-  else qr.textContent='Toca aquí para tomar turno';
+  // El QR se dibuja con la biblioteca del propio sitio: la política de contenido no permite cargar código de otros dominios.
+  try {
+    const q=qrcode(0,'M'); q.addData(destination,'Byte'); q.make();
+    qr.innerHTML=q.createSvgTag({cellSize:8,margin:0,scalable:true});
+    const dibujo=qr.querySelector('svg');
+    dibujo.setAttribute('role','img'); dibujo.setAttribute('aria-label','Código QR para tomar turno');
+    dibujo.querySelector('path').setAttribute('fill','#142b1b');
+  } catch (e) { qr.textContent='Toca aquí para tomar turno'; }
   let waiting=<?= json_encode($publicos,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;
   let walkInAvailable=<?= $paseDirecto?'true':'false' ?>;
   let hasCurrent=<?= $estado['actual']?'true':'false' ?>;

@@ -40,7 +40,11 @@ body {
   background: var(--gris-bg);
   font-size: 14px;
   line-height: 1.5;
+  overflow-wrap: break-word;   /* una palabra más larga que su renglón se parte en vez de ensanchar la página */
 }
+/* Texto escrito por personas (títulos, párrafos, enlaces): una cadena sin espacios tampoco ensancha las cajas flexibles. Las tablas conservan su ancho de columna. */
+.contenido :is(h1, h2, h3, h4, p, li, dd, blockquote) { overflow-wrap: anywhere; }
+.contenido table :is(h1, h2, h3, h4, p, li, dd, blockquote) { overflow-wrap: break-word; }
 
 a { color: var(--verde-700); text-decoration: none; }
 a:hover { text-decoration: underline; }
