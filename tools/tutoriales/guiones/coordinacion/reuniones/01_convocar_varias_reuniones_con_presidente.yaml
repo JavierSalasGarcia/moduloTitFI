@@ -39,7 +39,7 @@ pasos:
       - lamina: [reuniones, C-2, "reuniones"]
       - lamina: [reuniones, C-3, "presidente"]
       - lamina: [reuniones, C-4, "convocados"]
-      - sitio: "Mi agenda"
+      - sitio: "presiona"
       - texto: Convocar varias en tabla
       - cargar: ""
   - decir: >-

@@ -28,7 +28,7 @@ pasos:
     hacer:
       - lamina: [espacios, A-1]
       - lamina: [espacios, A-2, "calendario"]
-      - lamina: [espacios, A-3, "reserva"]
+      - lamina: [espacios, A-3, "momento"]
   - decir: >-
       Abre el menú, entra a «Auditorios y salas» y en «Lugar» elige el espacio. Los colores de la leyenda indican qué tipo
       de actividad ocupa cada horario.

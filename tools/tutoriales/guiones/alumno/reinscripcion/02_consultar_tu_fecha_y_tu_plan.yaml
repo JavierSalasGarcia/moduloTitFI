@@ -25,7 +25,7 @@ pasos:
     hacer:
       - lamina: [cuenta, B-1]
       - lamina: [cuenta, B-2, "está mal"]
-      - lamina: [cuenta, B-3, "corrija"]
+      - lamina: [cuenta, B-3, "tiempo"]
   - decir: >-
       Al entrar a Traza FI, el aviso de arriba muestra tu número de cuenta, tu nombre, tu plan y tu fecha y hora de
       reinscripción. Cuando se publiquen o cambien, también te llega un aviso por correo y al teléfono.
