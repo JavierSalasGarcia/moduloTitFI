@@ -13,14 +13,14 @@ use App\Core\{AccessControl, Auth, Database};
  *  - al alumnado solo lo encuentra el personal (admin, titular, operativo, coordinador);
  *  - la categoría de contratación (PTC, asignatura…) y el semestre declarado solo los ve el personal;
  *  - el alumnado encuentra a quien ya ve en el Directorio y en Estructura académica (profesorado y titulares), 25 por consulta;
- *  - los papeles internos de la plataforma (administración, operativo, biblioteca) ni se filtran ni se muestran a quien no es personal.
+ *  - los papeles internos de la plataforma (administración, operativo, biblioteca) ni se filtran ni se muestran al alumnado.
  * Devuelve datos de identificación y adscripción; nunca expedientes, trámites ni datos de contacto distintos del correo.
  */
 final class Personas
 {
     private const PERSONAL = ['admin', 'titular', 'operativo', 'coordinador'];
     private const ROLES = ['alumno', 'profesor', 'coordinador', 'operativo', 'titular', 'bibliotecario', 'admin'];
-    private const VISIBLES = ['profesor', 'coordinador', 'titular'];      // papeles que se dicen a quien no es personal
+    private const VISIBLES = ['profesor', 'coordinador', 'titular'];      // papeles que se dicen al alumnado
     private const CATEGORIAS = ['ptc' => 'PTC (profesor de tiempo completo)', 'asignatura' => 'Profesor de asignatura', 'tecnico_academico' => 'Técnico académico'];
     private const VIGENTE = 'r.activo = 1 AND (r.fecha_fin IS NULL OR r.fecha_fin >= CURDATE())';
 
@@ -85,8 +85,8 @@ final class Personas
         if ($nombre === '' && $rol === '' && $programa === '' && $nivel === '' && $area === '' && $cargo === '' && $contratacion === '' && !$semestre) {
             return 'Indica al menos un dato: nombre, rol, programa, nivel (licenciatura o posgrado), área, cargo (titular o asistente), contratación (PTC, asignatura) o semestre.';
         }
-        if ($rol !== '' && !in_array($rol, $personal ? self::ROLES : ['alumno', ...self::VISIBLES], true)) {
-            return 'Rol no reconocido. Usa: ' . implode(', ', $personal ? self::ROLES : self::VISIBLES) . '.';
+        if ($rol !== '' && !in_array($rol, !$alumnado ? self::ROLES : ['alumno', ...self::VISIBLES], true)) {
+            return 'Rol no reconocido. Usa: ' . implode(', ', !$alumnado ? self::ROLES : self::VISIBLES) . '.';
         }
         if (!$personal && ($rol === 'alumno' || $semestre || $contratacion !== '')) {
             return 'Esta cuenta no puede buscar alumnado ni filtrar por contratación o semestre; eso corresponde al personal de la Facultad.';
@@ -176,7 +176,7 @@ final class Personas
         $t = $total . ($total === 1 ? ' coincidencia' : ' coincidencias') . ($total > $limite ? ' (se muestran ' . $limite . ': acota con otro dato o pide hasta 100 con «limite»)' : '') . ":\n";
         foreach ($filas as $f) {
             $id = (int) $f['id'];
-            $datos = [$personal || in_array($f['rol'], self::VISIBLES, true) ? ucfirst((string) $f['rol']) : 'Personal de la Facultad'];
+            $datos = [!$alumnado || in_array($f['rol'], self::VISIBLES, true) ? ucfirst((string) $f['rol']) : 'Personal de la Facultad'];
             if (!empty($puestos[$id])) {
                 $datos[] = implode('; ', array_unique($puestos[$id]));
             } elseif (!empty($f['area'])) {

@@ -113,7 +113,7 @@ verifica los vedados y la confirmación en dos pasos. La única escritura es un 
 - **Dar compañeros al alumnado.** `App\Core\BuscadorPersonas::soloAlumno()` y `::sinCompaneros()` son la regla de todo el sitio: el alumnado no recibe
   nombres ni correos de otros alumnos en listas, buscadores ni fichas de áreas (tickets, reuniones, grupos de destinatarios, grupos de firma,
   carpetas de Teams y directorio). A un compañero se le invita a una reunión con su correo completo. Toda lista nueva de personas usa esa regla.
-- **Enumerar papeles internos.** Quien no es personal no filtra ni ve los roles de administración, operativo o biblioteca; el alumnado encuentra a
+- **Enumerar papeles internos.** El alumnado no filtra ni ve los roles de administración, operativo o biblioteca; encuentra a
   profesorado y titulares, 25 por consulta. `trazafi_receta` solo ofrece las recetas de secciones a las que la cuenta entra.
 
 - **Obedecer textos ajenos.** Todo contenido del sitio va entre marcas con un número al azar que lo declaran dato y no instrucción. Los permisos no dependen

@@ -190,6 +190,8 @@ def con_llave(base, llave, limite):
         elif "redirige a" in cab:
             cuenta["redirige"] += 1
             anota(True, "Recorrido", ruta, cab[:80])
+        elif "garabato" in ruta and "solo se ve y se cambia en el navegador" in cab:
+            anota(True, "Recorrido", ruta, "vedada a propósito")
         elif cab.startswith("HTTP 200"):
             cuenta["ok"] += 1
             anota(True, "Recorrido", ruta, "%d caracteres, %.1f s" % (len(texto), seg))
