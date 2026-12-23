@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-23 13:58",
+ "generado": "2026-12-23 14:40",
  "grupos": {
   "Inicio": {
    "etiqueta": "Inicio",
@@ -619,6 +619,17 @@
     "modulo": "Mis clases",
     "condicional": true,
     "descripcion": "Los grupos del profesor: pasar asistencia (QR, lista o reporte de Teams), planeación didáctica con temas y fechas, parciales, acuerdo de evaluación, evidencias del curso y disponibilidad del próximo semestre.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Observatorio de vacantes",
+    "ruta": "herramientas/vacantes",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": false,
+    "descripcion": "Qué piden los empleadores a quienes egresan de ingeniería: requisitos más demandados por carrera, salarios y mapa por estado y municipio. Son estadísticas, no una bolsa de trabajo.",
     "centro": null,
     "rutas_centro": []
    },
@@ -1404,6 +1415,17 @@
     "rutas_centro": []
    },
    {
+    "grupo": "Herramientas",
+    "titulo": "Observatorio de vacantes",
+    "ruta": "herramientas/vacantes",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": false,
+    "descripcion": "Qué piden los empleadores a quienes egresan de ingeniería: requisitos más demandados por carrera, salarios y mapa por estado y municipio. Son estadísticas, no una bolsa de trabajo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Obtención de grado",
     "titulo": "Mi trámite de grado",
     "ruta": "posgrado",
@@ -2166,6 +2188,17 @@
     "rutas_centro": []
    },
    {
+    "grupo": "Herramientas",
+    "titulo": "Observatorio de vacantes",
+    "ruta": "herramientas/vacantes",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": false,
+    "descripcion": "Qué piden los empleadores a quienes egresan de ingeniería: requisitos más demandados por carrera, salarios y mapa por estado y municipio. Son estadísticas, no una bolsa de trabajo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Obtención de grado",
     "titulo": "Mi trámite de grado",
     "ruta": "posgrado",
@@ -2829,6 +2862,17 @@
     "modulo": "Mis clases",
     "condicional": true,
     "descripcion": "Los grupos del profesor: pasar asistencia (QR, lista o reporte de Teams), planeación didáctica con temas y fechas, parciales, acuerdo de evaluación, evidencias del curso y disponibilidad del próximo semestre.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Observatorio de vacantes",
+    "ruta": "herramientas/vacantes",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": false,
+    "descripcion": "Qué piden los empleadores a quienes egresan de ingeniería: requisitos más demandados por carrera, salarios y mapa por estado y municipio. Son estadísticas, no una bolsa de trabajo.",
     "centro": null,
     "rutas_centro": []
    },
@@ -3560,6 +3604,17 @@
     "rutas_centro": []
    },
    {
+    "grupo": "Herramientas",
+    "titulo": "Observatorio de vacantes",
+    "ruta": "herramientas/vacantes",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": false,
+    "descripcion": "Qué piden los empleadores a quienes egresan de ingeniería: requisitos más demandados por carrera, salarios y mapa por estado y municipio. Son estadísticas, no una bolsa de trabajo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Obtención de grado",
     "titulo": "Mi trámite de grado",
     "ruta": "posgrado",
@@ -4076,6 +4131,17 @@
     "rutas_centro": []
    },
    {
+    "grupo": "Herramientas",
+    "titulo": "Observatorio de vacantes",
+    "ruta": "herramientas/vacantes",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": false,
+    "descripcion": "Qué piden los empleadores a quienes egresan de ingeniería: requisitos más demandados por carrera, salarios y mapa por estado y municipio. Son estadísticas, no una bolsa de trabajo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Obtención de grado",
     "titulo": "Estado de mi trámite de grado",
     "ruta": "posgrado/estado",
@@ -4572,6 +4638,17 @@
     "modulo": "Acceso seguro",
     "condicional": true,
     "descripcion": "Llave MCP: solicita y genera tu llave para usar Traza FI con un asistente de IA.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Observatorio de vacantes",
+    "ruta": "herramientas/vacantes",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": false,
+    "descripcion": "Qué piden los empleadores a quienes egresan de ingeniería: requisitos más demandados por carrera, salarios y mapa por estado y municipio. Son estadísticas, no una bolsa de trabajo.",
     "centro": null,
     "rutas_centro": []
    },
