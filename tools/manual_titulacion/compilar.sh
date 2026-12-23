@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Compila los manuales LaTeX (dos pasadas de pdflatex) a docs/manuales/<nivel>/pdf/<actor>/<opción>.pdf
+# Compila los manuales LaTeX (dos pasadas de xelatex, por la fuente DM Sans) a docs/manuales/<nivel>/pdf/<actor>/<opción>.pdf
 # Uso: bash tools/manual_titulacion/compilar.sh [titulacion|posgrado] [actor] [opción]   (sin argumentos: titulacion, todos)
-# Requiere pdflatex en el PATH (TeX Live o MiKTeX). Variable opcional: MANUAL_JOBS (compilaciones en paralelo, por omisión 4).
+# Requiere xelatex en el PATH (TeX Live o MiKTeX). Variable opcional: MANUAL_JOBS (compilaciones en paralelo, por omisión 4).
 set -euo pipefail
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 NIVEL="${1:-titulacion}"
@@ -14,7 +14,7 @@ uno() {
   f="$1"; actor="$(basename "$(dirname "$f")")"; nombre="$(basename "$f" .tex)"
   mkdir -p "$PDFS/$actor" ".build/$actor"
   for i in 1 2; do
-    if ! pdflatex -interaction=nonstopmode -halt-on-error -output-directory ".build/$actor" "$f" > ".build/$actor/$nombre.salida" 2>&1; then
+    if ! xelatex -interaction=nonstopmode -halt-on-error -output-directory ".build/$actor" "$f" > ".build/$actor/$nombre.salida" 2>&1; then
       echo "FALLÓ $actor/$nombre (ver $LATEX/.build/$actor/$nombre.log)"; return 1
     fi
   done

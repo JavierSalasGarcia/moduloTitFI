@@ -63,4 +63,4 @@ $enlace = static function (array $cambios) use ($filtros): string {
   </div>
   <?php endif; ?>
 </section>
-<p class="texto-secundario" style="font-size:13px"><?php foreach (\App\Modules\Posgrado\Services\Manuales::deLaSesion() as $manA => $manT): ?><a href="<?= url(\App\Modules\Posgrado\Services\Manuales::url($manA, 'consolidado')) ?>" download><?= e($manT) ?> (PDF)</a> · <?php endforeach; ?><a href="<?= url('posgrado/manuales') ?>">Todos los manuales</a></p>
+<p class="texto-secundario" style="font-size:13px"><?php foreach (\App\Modules\Posgrado\Services\Manuales::deLaSesion() as $man): ?><a href="<?= url($man['url']) ?>"<?= $man['pdf'] ? ' download' : '' ?>><?= e($man['titulo']) ?><?= $man['pdf'] ? ' (PDF)' : '' ?></a> · <?php endforeach; ?><a href="<?= url('posgrado/manuales') ?>">Todos los manuales</a></p>

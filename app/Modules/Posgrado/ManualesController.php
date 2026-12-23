@@ -39,17 +39,24 @@ final class ManualesController extends PosgradoBase
         ]);
     }
 
-    /** GET /posgrado/manuales: tabla modalidad × actor. */
+    /** GET /posgrado/manuales: uno por modalidad para quien se gradúa y uno general por cada otro papel. */
     public function index(): void
     {
         $this->soloActores();
         $this->vista('manuales', ['titulo' => 'Manuales de evaluación de grado', 'modalidades' => Catalogo::modalidades()]);
     }
 
-    /** GET /posgrado/manual/{actor}/{modalidad} (modalidad puede ser «consolidado»). */
+    /**
+     * GET /posgrado/manual/{actor}/{modalidad}. Los papeles con manual general usan «consolidado»; las direcciones anteriores
+     * por papel y modalidad llevan al manual que las reemplazó.
+     */
     public function descargar(string $actor, string $modalidad): void
     {
         $this->soloActores();
+        $reemplazo = Manuales::reemplazo($actor, $modalidad);
+        if ($reemplazo !== null) {
+            redirigir($reemplazo);
+        }
         $ruta = Manuales::archivo($actor, $modalidad);
         if ($ruta === null) {
             $this->noEncontrado();

@@ -33,7 +33,7 @@ $nombreMod = static fn(array $m): string => ($m['modalidad'] ?? '') !== '' ? (Ca
         <li style="padding:3px 0"><a href="<?= url('posgrado/modalidad/' . $clave) ?>"><?= e($nombre) ?></a></li>
       <?php endforeach; ?>
     </ul>
-    <p class="texto-secundario" style="margin:6px 0 0;font-size:13px"><a href="<?= url('posgrado/manuales') ?>">Compara las modalidades: descarga sus manuales</a><?php foreach (\App\Modules\Posgrado\Services\Manuales::deLaSesion() as $manA => $manT): ?> · <a href="<?= url(\App\Modules\Posgrado\Services\Manuales::url($manA, 'consolidado')) ?>" download><?= e($manT) ?> (PDF)</a><?php endforeach; ?></p>
+    <p class="texto-secundario" style="margin:6px 0 0;font-size:13px"><a href="<?= url('posgrado/manuales') ?>">Manuales de cada modalidad</a><?php foreach (\App\Modules\Posgrado\Services\Manuales::deLaSesion() as $man): ?> · <a href="<?= url($man['url']) ?>"<?= $man['pdf'] ? ' download' : '' ?>><?= e($man['titulo']) ?><?= $man['pdf'] ? ' (PDF)' : '' ?></a><?php endforeach; ?></p>
   </section>
 
   <?php if (count($abiertos) > 1): ?>

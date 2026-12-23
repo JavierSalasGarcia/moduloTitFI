@@ -8,7 +8,7 @@ $porGrupo = [];
 foreach ($requisitos as $k => $r) {
     $porGrupo[$r['grupo']][] = $r['nombre'] . ($r['aplica'] === 'doctorado' ? ' (solo doctorado)' : (str_starts_with($r['aplica'], 'art53') ? ' (según los plazos del art. 53 del REA)' : ''));
 }
-$otros = array_values(array_filter(array_keys(Manuales::ACTORES), static fn(string $a): bool => $a !== 'egresado' && Manuales::existe($a, $clave)));
+$otros = array_values(array_filter(array_keys(Manuales::ACTORES), static fn(string $a): bool => !Manuales::porModalidad($a) && Manuales::existe($a)));
 ?>
 <div class="pos-pila">
   <div class="pos-cabecera">
@@ -31,12 +31,12 @@ $otros = array_values(array_filter(array_keys(Manuales::ACTORES), static fn(stri
       <summary>Manuales para otros participantes</summary>
       <ul class="pos-lista">
         <?php foreach ($otros as $a): ?>
-          <li style="padding:4px 0"><a href="<?= url(Manuales::url($a, $clave)) ?>" download><?= e(Manuales::ACTORES[$a][1]) ?> (PDF)</a></li>
+          <li style="padding:4px 0"><a href="<?= url(Manuales::url($a)) ?>" download><?= e(Manuales::ACTORES[$a][1]) ?> (PDF)</a></li>
         <?php endforeach; ?>
       </ul>
     </details>
     <?php endif; ?>
-    <p class="texto-secundario" style="margin:10px 0 0;font-size:13px"><a href="<?= url('posgrado/manuales') ?>">Compara las modalidades: descarga sus manuales</a></p>
+    <p class="texto-secundario" style="margin:10px 0 0;font-size:13px"><a href="<?= url('posgrado/manuales') ?>">Todos los manuales</a></p>
   </section>
 
   <section class="tarjeta">

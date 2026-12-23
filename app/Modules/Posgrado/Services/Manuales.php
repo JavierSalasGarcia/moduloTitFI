@@ -8,16 +8,22 @@ use App\Core\Auth;
 use App\Core\Database;
 use App\Modules\Posgrado\Catalogo;
 use App\Modules\Posgrado\PosgradoAccess;
+use App\Modules\Posgrado\PosgradoRepository;
 
 /**
- * Manuales en PDF de la evaluación de grado (posgrado): uno por actor y modalidad y uno consolidado por actor.
+ * Manuales en PDF de la evaluación de grado (posgrado): uno general por papel y, solo para quien se gradúa, uno por modalidad.
  *
  * Los produce `tools/manuales_publicar.sh` (fuentes en docs/manuales/posgrado/latex) y viven fuera de public/, en
- * storage/manuales/posgrado/<actor>/<modalidad>.pdf y .../<actor>/consolidado.pdf. Actor y modalidad se validan contra
- * estas listas antes de armar cualquier ruta.
+ * storage/manuales/posgrado/<actor>/consolidado.pdf (general) y storage/manuales/posgrado/egresado/<modalidad>.pdf. Actor y
+ * modalidad se validan contra estas listas antes de armar cualquier ruta.
  */
 final class Manuales
 {
+    /** Clave del manual general de un papel (y nombre de su archivo). */
+    public const GENERAL = 'consolidado';
+    /** Papeles cuyo manual es por modalidad: no tienen general. */
+    private const POR_MODALIDAD = ['egresado'];
+
     /** [nombre corto, título del manual] */
     public const ACTORES = [
         'egresado' => ['Egresado(a)', 'Manual del egresado'],
@@ -50,7 +56,29 @@ final class Manuales
 
     public static function valido(string $actor, string $modalidad): bool
     {
-        return self::esActor($actor) && ($modalidad === 'consolidado' || array_key_exists($modalidad, Catalogo::modalidades()));
+        return self::esActor($actor)
+            && (self::porModalidad($actor) ? array_key_exists($modalidad, Catalogo::modalidades()) : $modalidad === self::GENERAL);
+    }
+
+    /** ¿El manual de este papel depende de la modalidad? */
+    public static function porModalidad(string $actor): bool
+    {
+        return in_array($actor, self::POR_MODALIDAD, true);
+    }
+
+    /**
+     * A dónde llevan las direcciones que ya no tienen PDF propio: papel con modalidad → su manual general; el general de quien
+     * se gradúa → la lista por modalidad. Null si la dirección nunca existió.
+     */
+    public static function reemplazo(string $actor, string $modalidad): ?string
+    {
+        if (!self::esActor($actor)) {
+            return null;
+        }
+        if (self::porModalidad($actor)) {
+            return $modalidad === self::GENERAL ? 'posgrado/manuales' : null;
+        }
+        return array_key_exists($modalidad, Catalogo::modalidades()) ? self::url($actor) : null;
     }
 
     public static function archivo(string $actor, string $modalidad): ?string
@@ -62,20 +90,19 @@ final class Manuales
         return is_file($ruta) ? $ruta : null;
     }
 
-    public static function existe(string $actor, string $modalidad): bool
+    public static function existe(string $actor, string $modalidad = self::GENERAL): bool
     {
         return self::archivo($actor, $modalidad) !== null;
     }
 
-    public static function url(string $actor, string $modalidad): string
+    public static function url(string $actor, string $modalidad = self::GENERAL): string
     {
         return 'posgrado/manual/' . $actor . '/' . $modalidad;
     }
 
     public static function nombreArchivo(string $actor, string $modalidad): string
     {
-        $que = $modalidad === 'consolidado' ? 'todas las modalidades' : (Catalogo::modalidades()[$modalidad] ?? $modalidad);
-        return (self::ACTORES[$actor][1] ?? 'Manual') . ' - ' . $que . '.pdf';
+        return (self::ACTORES[$actor][1] ?? 'Manual') . ($modalidad === self::GENERAL ? '' : ' - ' . (Catalogo::modalidades()[$modalidad] ?? $modalidad)) . '.pdf';
     }
 
     /** Quién puede ver y descargar los manuales: la misma visibilidad del módulo (sus actores y la supervisión). */
@@ -84,7 +111,11 @@ final class Manuales
         return PosgradoAccess::veTramite() || PosgradoAccess::tieneFirmas();
     }
 
-    /** @return array<string,string> actor => título, de los papeles que tiene la persona con sesión. */
+    /**
+     * Manuales de los papeles que tiene la persona con sesión. A quien se gradúa se le da el de la modalidad de su trámite; si
+     * aún no la elige, la lista por modalidad.
+     * @return array<string,array{titulo:string,url:string,pdf:bool}> por actor
+     */
     public static function deLaSesion(): array
     {
         if (!Auth::usuario()) {
@@ -118,10 +149,25 @@ final class Manuales
         }
         $res = [];
         foreach (array_keys(self::ACTORES) as $a) {
-            if (in_array($a, $out, true) && self::existe($a, 'consolidado')) {
-                $res[$a] = self::ACTORES[$a][1];
+            if (!in_array($a, $out, true)) {
+                continue;
+            }
+            if (self::porModalidad($a)) {
+                $m = self::modalidadDeLaSesion();
+                $pdf = $m !== '' && self::existe($a, $m);
+                $res[$a] = ['titulo' => self::ACTORES[$a][1] . ($pdf ? ': ' . Catalogo::modalidades()[$m] : ''), 'url' => $pdf ? self::url($a, $m) : 'posgrado/manuales', 'pdf' => $pdf];
+            } elseif (self::existe($a)) {
+                $res[$a] = ['titulo' => self::ACTORES[$a][1], 'url' => self::url($a), 'pdf' => true];
             }
         }
         return $res;
+    }
+
+    /** Modalidad del trámite de la persona con sesión (el abierto o, si no hay, el más reciente que la tenga); '' si no la ha elegido. */
+    private static function modalidadDeLaSesion(): string
+    {
+        $mis = array_filter(PosgradoRepository::delAlumno(Auth::id()), static fn(array $t): bool => ($t['modalidad'] ?? '') !== '' && in_array($t['estado'], ['abierto', 'concluido'], true));
+        usort($mis, static fn(array $a, array $b): int => ($b['estado'] === 'abierto') <=> ($a['estado'] === 'abierto'));
+        return $mis && array_key_exists((string) $mis[0]['modalidad'], Catalogo::modalidades()) ? (string) $mis[0]['modalidad'] : '';
     }
 }

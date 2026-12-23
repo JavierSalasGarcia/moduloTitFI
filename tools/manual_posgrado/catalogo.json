@@ -25,12 +25,12 @@
         {
             "titulo": "Examen previo",
             "breve": "Examen previo",
-            "texto": "Sube los requisitos del previo; tu director solicita la evaluación previa y cada integrante del sínodo da su visto bueno en línea. Apoyo a Grado la programa, la Coordinación firma las invitaciones y cada sinodal acusa de recibido en línea. Mientras el previo no quede registrado no se puede solicitar el examen de grado."
+            "texto": "Sube los requisitos del previo; tu director solicita la evaluación previa y cada integrante del sínodo da su visto bueno en línea. La Auxiliar de Estudios Avanzados la programa, la Coordinación firma las invitaciones y cada sinodal acusa de recibido en línea. Mientras el previo no quede registrado no se puede solicitar el examen de grado."
         },
         {
             "titulo": "Reúne tus requisitos",
             "breve": "Requisitos",
-            "texto": "Con tu examen previo aprobado y sus observaciones atendidas: captura tus datos (con la fecha del previo), pide el voto aprobatorio a tu director, sube tus documentos en PDF y lleva los originales a Apoyo a Grado para el cotejo."
+            "texto": "Con tu examen previo aprobado y sus observaciones atendidas: captura tus datos (con la fecha del previo), pide el voto aprobatorio a tu director, sube tus documentos en PDF y lleva los originales a cotejo a Estudios Avanzados, en cualquier momento del trámite."
         },
         {
             "titulo": "Propón sínodo y fecha del examen definitivo",
@@ -45,7 +45,7 @@
         {
             "titulo": "Examen definitivo y cierre",
             "breve": "Examen definitivo",
-            "texto": "Presentas tu examen definitivo (examen de grado), registras tu grado en el SICDE y Apoyo a Grado integra tu expediente."
+            "texto": "Presentas tu examen definitivo (examen de grado), registras tu grado en el SICDE y la Auxiliar de Estudios Avanzados integra tu expediente."
         }
     ],
     "grupos": {
@@ -61,7 +61,7 @@
             "n": "1",
             "grupo": "identidad",
             "nombre": "Acta de nacimiento",
-            "ayuda": "Con fecha de expedición no mayor a 6 meses. Al cotejo lleva 2 copias.",
+            "ayuda": "Sube el PDF con código QR, tal como lo descargas (no hay original ni copia que cotejar). Su fecha de expedición no debe ser de más de 6 meses.",
             "aplica": "todos",
             "tipo": "pdf"
         },
@@ -69,41 +69,46 @@
             "n": "2",
             "grupo": "identidad",
             "nombre": "Certificado parcial del posgrado",
-            "ayuda": "Al cotejo lleva el original y 2 copias.",
+            "ayuda": "Súbelo escaneado: legible, en tamaño carta y por ambos lados cuando corresponda. El original se coteja en Estudios Avanzados, en cualquier momento del trámite.",
             "aplica": "todos",
-            "tipo": "pdf"
+            "tipo": "pdf",
+            "cotejo": true
         },
         "certificado_licenciatura": {
             "n": "3",
             "grupo": "identidad",
             "nombre": "Certificado total de licenciatura",
-            "ayuda": "Al cotejo lleva el original y 2 copias.",
+            "ayuda": "Súbelo escaneado: legible, en tamaño carta y por ambos lados cuando corresponda. El original se coteja en Estudios Avanzados, en cualquier momento del trámite.",
             "aplica": "todos",
-            "tipo": "pdf"
+            "tipo": "pdf",
+            "cotejo": true
         },
         "certificado_maestria": {
             "n": "4",
             "grupo": "identidad",
             "nombre": "Certificado total de maestría",
-            "ayuda": "Al cotejo lleva el original y 2 copias.",
+            "ayuda": "Súbelo escaneado: legible, en tamaño carta y por ambos lados cuando corresponda. El original se coteja en Estudios Avanzados, en cualquier momento del trámite.",
             "aplica": "doctorado",
-            "tipo": "pdf"
+            "tipo": "pdf",
+            "cotejo": true
         },
         "cedula_licenciatura": {
             "n": "5",
             "grupo": "identidad",
             "nombre": "Cédula profesional de licenciatura",
-            "ayuda": "Al cotejo lleva el original y 2 copias.",
+            "ayuda": "Súbelo escaneado: legible, en tamaño carta y por ambos lados cuando corresponda. El original se coteja en Estudios Avanzados, en cualquier momento del trámite.",
             "aplica": "todos",
-            "tipo": "pdf"
+            "tipo": "pdf",
+            "cotejo": true
         },
         "cedula_maestria": {
             "n": "6",
             "grupo": "identidad",
             "nombre": "Cédula profesional de maestría",
-            "ayuda": "Al cotejo lleva el original y 2 copias.",
+            "ayuda": "Súbelo escaneado: legible, en tamaño carta y por ambos lados cuando corresponda. El original se coteja en Estudios Avanzados, en cualquier momento del trámite.",
             "aplica": "doctorado",
-            "tipo": "pdf"
+            "tipo": "pdf",
+            "cotejo": true
         },
         "curp": {
             "n": "22",
@@ -117,26 +122,29 @@
             "n": "9",
             "grupo": "pagos",
             "nombre": "Pago de derechos de examen recepcional",
-            "ayuda": "Recibo de $5,710.00. La referencia se pide en Control Escolar de la F.I. Al cotejo lleva el original y 2 copias.",
+            "ayuda": "Recibo de $5,710.00. La referencia se pide en Control Escolar de la F.I. Súbelo escaneado: legible, en tamaño carta y por ambos lados cuando corresponda. El original se coteja en Estudios Avanzados, en cualquier momento del trámite.",
             "aplica": "todos",
             "tipo": "pdf",
+            "cotejo": true,
             "nota": "Los pagos solo valen para presentar el examen en el mismo año en que se expiden y pagan."
         },
         "pago_titulo": {
             "n": "10",
             "grupo": "pagos",
             "nombre": "Pago de expedición de título de grado",
-            "ayuda": "Recibo de $1,787.00. La referencia se pide en Control Escolar de la F.I. Al cotejo lleva el original y 2 copias.",
+            "ayuda": "Recibo de $1,787.00. La referencia se pide en Control Escolar de la F.I. Súbelo escaneado: legible, en tamaño carta y por ambos lados cuando corresponda. El original se coteja en Estudios Avanzados, en cualquier momento del trámite.",
             "aplica": "todos",
-            "tipo": "pdf"
+            "tipo": "pdf",
+            "cotejo": true
         },
         "pago_certificado": {
             "n": "11",
             "grupo": "pagos",
             "nombre": "Hoja de referencia de pago del certificado total",
-            "ayuda": "Recibo de $589.00. La referencia se pide en Control Escolar de la F.I. Al cotejo lleva el original y 2 copias.",
+            "ayuda": "Recibo de $589.00. La referencia se pide en Control Escolar de la F.I. Súbelo escaneado: legible, en tamaño carta y por ambos lados cuando corresponda. El original se coteja en Estudios Avanzados, en cualquier momento del trámite.",
             "aplica": "todos",
-            "tipo": "pdf"
+            "tipo": "pdf",
+            "cotejo": true
         },
         "registro_protocolo": {
             "n": "21",
@@ -151,6 +159,22 @@
             "grupo": "trabajo",
             "nombre": "Certificado de autenticidad del trabajo",
             "ayuda": "Lo emite el coordinador de tu programa.",
+            "aplica": "todos",
+            "tipo": "pdf"
+        },
+        "trabajo_digital": {
+            "n": "12",
+            "grupo": "trabajo",
+            "nombre": "Tu tesis o trabajo terminal (versión final, PDF)",
+            "ayuda": "El documento completo que evaluará tu sínodo. La fecha de tu examen se cuenta desde que la Auxiliar de Estudios Avanzados lo valida.",
+            "aplica": "todos",
+            "tipo": "pdf"
+        },
+        "resumen": {
+            "n": "13",
+            "grupo": "trabajo",
+            "nombre": "Resumen del trabajo (PDF)",
+            "ayuda": "De no más de cinco cuartillas.",
             "aplica": "todos",
             "tipo": "pdf"
         },
@@ -201,7 +225,7 @@
             "n": "18",
             "grupo": "constancias",
             "nombre": "Constancia de no adeudo de mobiliario y equipo",
-            "ayuda": "La emite Apoyo a Grado y la firma en línea la Coordinación de Estudios Avanzados; aparecerá aquí cuando esté firmada.",
+            "ayuda": "La emite la Auxiliar de Estudios Avanzados y la firma en línea la Coordinación de Estudios Avanzados; aparecerá aquí cuando esté firmada.",
             "aplica": "todos",
             "tipo": "generado",
             "formato": "no_adeudo"
@@ -221,22 +245,6 @@
             "ayuda": "Se obtiene en alumniversitario.uaemex.mx\/posgrado. Si el sistema falla, pide por correo a la Dirección de Alumniversitario una constancia de la falla.",
             "aplica": "todos",
             "tipo": "pdf"
-        },
-        "usb": {
-            "n": "12",
-            "grupo": "fisico",
-            "nombre": "3 memorias USB con tu trabajo de grado",
-            "ayuda": "Cada USB con la tesis o trabajo terminal y tus requisitos escaneados, cada uno en un PDF por separado.",
-            "aplica": "todos",
-            "tipo": "fisico"
-        },
-        "resumen": {
-            "n": "13",
-            "grupo": "fisico",
-            "nombre": "Resumen impreso del trabajo",
-            "ayuda": "De no más de cinco cuartillas.",
-            "aplica": "todos",
-            "tipo": "fisico"
         },
         "fotos_ovalo": {
             "n": "14",
@@ -275,16 +283,18 @@
         "formato_revision": {
             "n": "26",
             "grupo": "formatos",
-            "nombre": "Formato de revisión para autorización de evaluación",
-            "ayuda": "Te lo proporciona y lo llena Apoyo a Grado durante el cotejo.",
+            "nombre": "Formato de revisión para autorización de evaluación de grado",
+            "ayuda": "Lo llena la Auxiliar de Estudios Avanzados y lo firma en línea la Coordinación de Estudios Avanzados antes de programar tu examen definitivo; no tienes que hacer nada.",
             "aplica": "todos",
-            "tipo": "fisico"
+            "tipo": "generado",
+            "formato": "revision",
+            "cuenta": false
         },
         "integracion": {
             "n": "25",
             "grupo": "formatos",
             "nombre": "Formato de integración de expediente",
-            "ayuda": "Lo prepara Apoyo a Grado al final, al integrar tu expediente.",
+            "ayuda": "Lo prepara la Auxiliar de Estudios Avanzados al final, al integrar tu expediente.",
             "aplica": "todos",
             "tipo": "generado",
             "formato": "integracion",
@@ -401,6 +411,13 @@
                 "coordinacion"
             ]
         },
+        "revision": {
+            "nombre": "Formato de revisión para autorización de evaluación de grado",
+            "que": "el formato de revisión para autorización de evaluación de grado",
+            "firman": [
+                "coordinacion"
+            ]
+        },
         "integracion": {
             "nombre": "Formato de integración de expediente",
             "que": "el formato de integración de expediente",
@@ -445,6 +462,10 @@
         "no_adeudo": {
             "nombre": "Constancia de no adeudo de equipo y mobiliario",
             "momento": 1
+        },
+        "revision": {
+            "nombre": "Formato de revisión para autorización de evaluación de grado",
+            "momento": 2
         },
         "integracion": {
             "nombre": "Formato de integración de expediente",

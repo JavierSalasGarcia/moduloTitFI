@@ -1,13 +1,15 @@
 """Arnés de capturas de los manuales (Playwright): sesión por actor, navegación y capturas con resaltado y pie.
 
-SOLO contra una base local o de pruebas. Variables de entorno (sin rutas personales en el código):
-  MANUAL_BASE     URL del sitio local                     (por omisión http://127.0.0.1:8090/)
-  MANUAL_CHROME   ejecutable de Chrome/Chromium            (por omisión /usr/bin/google-chrome si existe;
-                                                            si no, el Chromium que trae Playwright)
-  MANUAL_LOGIN    «dev» (por omisión): usa /__dev_login?email=..., que solo existe en el router local de pruebas;
-                  «clave»: inicio de sesión real con las contraseñas de cred_titulacion_pruebas.txt (no se versiona).
-  MANUAL_IMG      carpeta de las capturas                  (por omisión docs/manuales/titulacion/img)
+SOLO contra una copia local del sitio con la base «plataforma_fi_manuales» (ver semilla_manuales.php). Variables de entorno
+(sin rutas personales en el código):
+  MANUAL_BASE     URL del sitio local                     (por omisión http://127.0.0.1:8095/)
+  MANUAL_CLAVE    contraseña de las cuentas de ejemplo, la misma con la que corrió la semilla. Se entra por la pantalla de
+                  inicio de sesión, como cualquier persona.
+  MANUAL_STORAGE  carpeta storage/ de esa copia (de su bitácora de correos salen los enlaces de firma)
+  MANUAL_CHROME   ejecutable de Chrome/Chromium            (por omisión el Chrome instalado; si no, el de Playwright)
+  MANUAL_IMG      carpeta de las capturas                  (por omisión docs/manuales/<nivel>/img)
 
+Ninguna captura puede mostrar el dominio del sitio: foto() se detiene si aparece en la pantalla.
 Cada captura se guarda en JPEG (calidad 80, máximo 1600 px de ancho) y se registra en <img>/_capturas.json con su pie
 de foto, actor, opción, etapa y orden; de ahí las toma el generador de LaTeX.
 """
@@ -19,29 +21,33 @@ import re
 from playwright.sync_api import sync_playwright  # noqa: F401  (lo reexportan los scripts)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-BASE = os.environ.get('MANUAL_BASE', os.environ.get('TIT_BASE', 'http://127.0.0.1:8090/')).rstrip('/') + '/'
-_CH = os.environ.get('MANUAL_CHROME', os.environ.get('TIT_CHROME', '/usr/bin/google-chrome'))
-CHROME = _CH if _CH and os.path.exists(_CH) else None
-LOGIN = os.environ.get('MANUAL_LOGIN', 'dev')
+BASE = os.environ.get('MANUAL_BASE', os.environ.get('TIT_BASE', 'http://127.0.0.1:8095/')).rstrip('/') + '/'
+CHROME = os.environ.get('MANUAL_CHROME', '')
+CLAVE = os.environ.get('MANUAL_CLAVE', '')
+STORAGE = os.environ.get('MANUAL_STORAGE', os.path.join(RAIZ, 'storage'))
 IMG = os.environ.get('MANUAL_IMG', os.path.join(RAIZ, 'docs', 'manuales', 'titulacion', 'img'))
-LOG = os.path.join(RAIZ, 'storage', 'logs', 'titulacion-correos.log')
-LOG_POS = os.path.join(RAIZ, 'storage', 'logs', 'posgrado-correos.log')
+LOG = os.path.join(STORAGE, 'logs', 'titulacion-correos.log')
+LOG_POS = os.path.join(STORAGE, 'logs', 'posgrado-correos.log')
 PDF = os.path.join(RAIZ, 'tools', 'manual_titulacion', 'muestra.pdf')
 
 RESALTE = '#E0A800'
+DOMINIO = 'fingenieria'
+# Garabato de ejemplo (fracciones del lienzo): un trazo tipo rúbrica y su subrayado.
+GARABATO = [
+    [(.18, .62), (.22, .30), (.27, .22), (.29, .40), (.25, .72), (.31, .55), (.35, .45), (.37, .62), (.41, .47), (.44, .62), (.48, .44),
+     (.51, .63), (.55, .30), (.57, .24), (.56, .66), (.61, .50), (.65, .62), (.70, .46), (.78, .52)],
+    [(.24, .80), (.45, .74), (.76, .70), (.52, .84)],
+]
 _ORDEN = [0]
 
 
-def credenciales():
-    c = {}
-    ruta = os.path.join(RAIZ, 'cred_titulacion_pruebas.txt')
-    if not os.path.exists(ruta):
-        return c
-    for linea in open(ruta, encoding='utf-8'):
-        m = re.search(r'(prueba\.[\w.-]+@[\w.-]+)\s+(\S+)\s*$', linea)
-        if m and not linea.lstrip().startswith('→'):
-            c[m.group(1)] = m.group(2)
-    return c
+def abrir_navegador(pw):
+    if CHROME:
+        return pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
+    try:
+        return pw.chromium.launch(channel='chrome')
+    except Exception:
+        return pw.chromium.launch()
 
 
 def _manifiesto_ruta(img):
@@ -107,7 +113,7 @@ class Sesion:
         self.email = email
         self.img = img or IMG
         self.movil = movil
-        self.nav = pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox']) if CHROME else pw.chromium.launch()
+        self.nav = abrir_navegador(pw)
         opciones = dict(viewport={'width': ancho, 'height': alto}, accept_downloads=True, locale='es-MX', timezone_id='America/Mexico_City')
         if movil:
             opciones.update(device_scale_factor=2, is_mobile=True, has_touch=True)
@@ -119,19 +125,37 @@ class Sesion:
             self.entrar()
 
     def entrar(self):
+        if not CLAVE:
+            raise RuntimeError('Define MANUAL_CLAVE: la contraseña de las cuentas de ejemplo.')
         pg = self.pg
-        if LOGIN == 'dev':
-            r = pg.goto(BASE + '__dev_login?email=' + self.email)
-            if not r or r.status != 200:
-                raise RuntimeError('Sin cuenta local para ' + self.email)
-            return
         pg.goto(BASE + 'login')
         pg.fill('#email-login', self.email)
         pg.click('#btn-correo')
-        pg.fill('#clave-login', credenciales()[self.email])
+        pg.locator('#clave-login').wait_for(state='visible')
+        pg.fill('#clave-login', CLAVE)
         pg.click('#btn-clave')
-        pg.wait_for_timeout(1500)
+        pg.wait_for_url(lambda u: not u.rstrip('/').endswith('/login'))
         pg.wait_for_load_state('networkidle')
+
+    def garabato(self, trazos=None, lienzo='#pad-firma'):
+        """Dibuja un garabato de ejemplo en el lienzo; en la pantalla de firma, espera antes al documento y al recuadro sugerido."""
+        pg = self.pg
+        if lienzo == '#pad-firma':
+            pg.locator('#visor canvas').first.wait_for()
+            pg.wait_for_function("() => document.querySelector('#area-estado').textContent.trim() !== ''")
+            pg.wait_for_timeout(300)
+            pg.click('#pad-borrar')
+        lienzo = pg.locator(lienzo).first
+        lienzo.scroll_into_view_if_needed()
+        pg.wait_for_timeout(150)
+        c = lienzo.bounding_box()
+        for trazo in trazos or GARABATO:
+            pts = [(c['x'] + x * c['width'], c['y'] + y * c['height']) for x, y in trazo]
+            pg.mouse.move(*pts[0])
+            pg.mouse.down()
+            for x, y in pts[1:]:
+                pg.mouse.move(x, y, steps=3)
+            pg.mouse.up()
 
     def ir(self, ruta):
         ruta = re.sub(r'^https?://[^/]+/', '', ruta)
@@ -158,6 +182,8 @@ class Sesion:
         pg.evaluate("""() => { const b = document.body; if (!b) return; while (b.firstChild && !(b.firstChild.nodeType === 1 && (b.firstChild.matches('a.skip-link, header, main, div, section')))) b.removeChild(b.firstChild); }""")
         # Sin el aviso de segundo factor de las cuentas de prueba ni animaciones a medias.
         pg.add_style_tag(content='.seguridad-resumen{display:none!important}.pos-visor{display:none!important}*{transition:none!important;animation:none!important;caret-color:transparent!important}')
+        if DOMINIO in pg.inner_text('body').lower():
+            raise RuntimeError(f'La pantalla de «{nombre}» muestra el dominio del sitio.')
         if resaltar and pg.locator(resaltar).count():
             self.abrir_detalles(resaltar)
             pg.locator(resaltar).first.evaluate("""(e, c) => { e.setAttribute('data-manual-resalte', '1'); e.style.outline = '4px solid ' + c;
