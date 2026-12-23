@@ -1,7 +1,9 @@
 <?php
 /** @var string $q @var string $modo @var string $campo @var ?int $reunionSel @var string $grupo @var array $reuniones @var array $res */
+use App\Modules\Consejos\ConsejosAccess;
 use App\Modules\Consejos\Services\Html;
 include __DIR__ . '/_estilos.php';
+$abreCasos = ConsejosAccess::esGestor(); // el Director busca y lee, pero la reunión y el caso son de quien gestiona
 ?>
 <div class="cns-pila">
   <section class="tarjeta">
@@ -23,13 +25,13 @@ include __DIR__ . '/_estilos.php';
     <?php foreach ($res['filas'] as $f): ?>
       <article class="cns-res">
         <div class="cns-cab" style="gap:6px">
-          <strong><a href="<?= e(url('consejos/reunion/' . $f['reunion_id'])) ?>"><?= e($f['etiqueta']) ?></a> · <span class="cns-clave"><?= e($f['clave']) ?></span></strong>
+          <strong><?php if ($abreCasos): ?><a href="<?= e(url('consejos/reunion/' . $f['reunion_id'])) ?>"><?= e($f['etiqueta']) ?></a><?php else: ?><?= e($f['etiqueta']) ?><?php endif; ?> · <span class="cns-clave"><?= e($f['clave']) ?></span></strong>
           <small><?= $f['gobierno_fecha'] ? e(date('d/m/Y', strtotime($f['gobierno_fecha']))) : '' ?></small>
         </div>
         <?php foreach ($f['fragmentos'] as $fr): ?>
           <p><small><?= e($fr['campo']) ?>:</small> <?= $fr['html'] /* ya escapado y con <mark> */ ?></p>
         <?php endforeach; ?>
-        <p><a class="btn btn-mini" href="<?= e(url('consejos/asunto/' . $f['id'] . '/editar')) ?>"><?= !empty($f['cerrada']) ? 'Ver el caso (cerrado)' : 'Abrir el caso' ?></a></p>
+        <?php if ($abreCasos): ?><p><a class="btn btn-mini" href="<?= e(url('consejos/asunto/' . $f['id'] . '/editar')) ?>"><?= !empty($f['cerrada']) ? 'Ver el caso (cerrado)' : 'Abrir el caso' ?></a></p><?php endif; ?>
       </article>
     <?php endforeach; ?>
   <?php endif; ?>
