@@ -295,7 +295,7 @@ final class Flujo
                 : ['turno' => 'personal', 'texto' => 'Personal de Titulación está validando ' . $e['por_validar'] . ' documento(s).'];
         }
         if ($e['por_firmar'] > 0) {
-            return ['turno' => 'personal', 'texto' => 'Documento validado: esperando la firma electrónica de la Subdirección Académica.'];
+            return ['turno' => 'personal', 'texto' => 'Documento validado: esperando la firma de la Subdirección Académica.'];
         }
         if (!$e['personal_ok'] && !empty($e['hito']) && !empty($e['entrega_asignacion'])) {
             return ['turno' => 'personal', 'texto' => 'Solicitud enviada: esperando que el Coordinador de Docencia ratifique o modifique tu sínodo y firme (le llegó un correo con su enlace).'];
@@ -303,7 +303,7 @@ final class Flujo
         if (!$e['personal_ok'] && !empty($e['entrega_por_firmar'])) {
             return $e['clave'] === 'protocolo'
                 ? ['turno' => 'personal', 'texto' => 'Protocolo aprobado: el oficio de aprobación del tema está en proceso de firmas (Vo. Bo. de la Jefatura de Evaluación Profesional y firma de la Subdirección Académica).']
-                : ['turno' => 'personal', 'texto' => 'Oficio generado: esperando la firma electrónica de la Subdirección Académica.'];
+                : ['turno' => 'personal', 'texto' => 'Oficio generado: esperando la firma de la Subdirección Académica.'];
         }
         if (!$e['personal_ok']) {
             return ['turno' => 'personal', 'texto' => 'Pendiente: ' . ($e['personal']['titulo'] ?? 'trámite del departamento') . '.'];

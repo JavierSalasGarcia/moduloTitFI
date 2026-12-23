@@ -18,6 +18,7 @@ se hace cuando el responsable del sitio lo pide.
 ## Por decidir
 
 - Qué ven los alumnos dentro de «Recursos» de Titulación.
+- Fotografías de semitítulo: 3 con fondo blanco (lo que se le pide al pasante) o 2 con fondo gris claro (formato de integración del expediente). El Subdirector Académico lo verifica; después corregir sitio y manuales.
 
 ## Depende de otros o de una fecha
 

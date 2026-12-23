@@ -504,7 +504,7 @@ final class Catalogo
         $d[] = self::doc('contra_recibo_donacion', 'Contra-recibo de la donación de libros a la Biblioteca de la Facultad', 'Dona un ejemplar de la lista «Libros para donación». Cómpralo con tiempo: puedes donarlo antes, aunque no te titules ese año; la Biblioteca guarda el registro y no caduca. La Biblioteca te entrega el documento en papel: escanéalo y súbelo aquí.');
         $d[] = self::doc('no_adeudo_control_escolar', 'Constancia de no adeudo a la Dirección de Control Escolar de la UAEM', 'Se solicita en el Portal de alumnos: controlescolar.uaemex.mx.');
         $d[] = self::doc('recibo_no_adeudo_uaem', 'Recibo de no adeudo a la UAEM', 'Se solicita en el Portal de alumnos de Control Escolar.');
-        $d[] = self::doc('datos_titulo', 'Formato de datos personales (para el título)', 'La plataforma lo llena con tus datos; lo firmas electrónicamente.', null, 'datos_titulo');
+        $d[] = self::doc('datos_titulo', 'Formato de datos personales (para el título)', 'La plataforma lo llena con tus datos; lo firmas con tu garabato.', null, 'datos_titulo');
         $d[] = self::doc('comprobante_egresados', 'Comprobante del sistema de Seguimiento de Egresados', 'Se obtiene en alumniversitario.uaemex.mx/1dae.php.');
         if ($dictamen) {
             $d[] = self::doc('cv_art5', 'Currículum vitae (anexo de la solicitud del Art. 5)', 'Se entrega junto con la solicitud para continuar con la evaluación profesional (Art. 5), para que los HH. Consejos la dictaminen.', 'Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).');
@@ -568,7 +568,7 @@ final class Catalogo
                 'campos' => [],
                 'formatos' => ['aprovechamiento'],
                 'documentos' => [
-                    self::doc('solicitud_firmada', 'Solicitud firmada por el pasante', 'La plataforma lo genera con tus datos; lo firmas electrónicamente.', null, 'aprovechamiento'),
+                    self::doc('solicitud_firmada', 'Solicitud firmada por el pasante', 'La plataforma lo genera con tus datos; lo firmas con tu garabato.', null, 'aprovechamiento'),
                     self::doc('cert_licenciatura', 'Certificado de estudios de licenciatura', 'Descargado del Portal de alumnos.'),
                     self::doc('historial_academico', 'Historial académico (trayectoria)', 'Firmado y sellado por el Jefe del Departamento de Control Escolar.'),
                     self::doc('cert_servicio_social', 'Certificado de servicio social'),
@@ -639,7 +639,7 @@ final class Catalogo
         $titulo = self::doc('recibo_titulo', 'Recibo de pago: expedición de título ($' . number_format(self::COSTOS['titulo']) . ')', 'Se solicita en Control Escolar de la Facultad.');
         $etapas[] = [
             'clave' => 'protesta', 'titulo' => 'Documentación para la toma de protesta', 'tipo' => 'captura',
-            'descripcion' => 'Sube cada documento en PDF, legible y a color. Cuando todo esté validado, Apoyo a Titulación te citará para entregar originales y copias y fijar la fecha.',
+            'descripcion' => 'Sube cada documento en PDF, legible y a color. Tus originales se cotejan en cualquier momento del trámite y no necesitas copias. Cuando todo esté validado, Apoyo a Titulación te citará para fijar la fecha.',
             'campos' => [],
             'formatos' => ['datos_titulo', 'requisitos'],
             'documentos' => [...$documentos, $derechos, $titulo],
@@ -699,7 +699,7 @@ final class Catalogo
 
         $etapas[] = [
             'clave' => 'protocolo', 'titulo' => 'Protocolo y aprobación del tema', 'tipo' => 'captura',
-            'descripcion' => 'Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. La Facultad recibe protocolos del 7 de enero al 20 de noviembre y el comité entrega el dictamen en un máximo de 20 días hábiles. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo. La revisión es de doble ciego: tus revisores no verán tu nombre ni el de tu asesoría (la copia que reciben omite esos datos) y tú no sabrás quiénes te revisaron: sus observaciones llegan como «Revisor 1, 2…». No escribas tu nombre ni el de tu asesoría dentro del texto: los campos que los piden se omiten solos de la copia que reciben los revisores. Cuando el comité lo apruebe, la plataforma le agrega su portada con los nombres y firmas y te lo entrega, junto con tu asesoría, como protocolo registrado. Si tu trabajo tendrá coasesor: después de aprobado el protocolo y antes de solicitar la fecha de tu examen previo deberás ingresar la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno; la plataforma te la pide en la etapa siguiente.',
+            'descripcion' => 'Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo. Lo firmas tú primero, con tu garabato; la plataforma le pide la firma a tu asesor por correo y, con todas las firmas, lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. La Facultad recibe protocolos del 7 de enero al 20 de noviembre y el comité entrega el dictamen en un máximo de 20 días hábiles. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo. La revisión es de doble ciego: tus revisores no verán tu nombre ni el de tu asesoría (la copia que reciben omite esos datos) y tú no sabrás quiénes te revisaron: sus observaciones llegan como «Revisor 1, 2…». No escribas tu nombre ni el de tu asesoría dentro del texto: los campos que los piden se omiten solos de la copia que reciben los revisores. Cuando el comité lo apruebe, la plataforma le agrega su portada con los nombres y firmas y te lo entrega, junto con tu asesoría, como protocolo registrado. Si tu trabajo tendrá coasesor: después de aprobado el protocolo y antes de solicitar la fecha de tu examen previo deberás ingresar la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno; la plataforma te la pide en la etapa siguiente.',
             'campos' => $proto['campos'] ?? [],
             'formatos' => ['protocolo'],
             'documentos' => [
@@ -775,7 +775,7 @@ final class Catalogo
 
         $evidencias = self::evidenciasModalidad($modalidad);
         $docsFinal = [
-            self::doc('solicitud_eval', 'Solicitud para presentar la evaluación profesional (trabajo escrito)', 'La plataforma lo genera con tus datos; lo firmas electrónicamente y la Subdirección lo autoriza.', null, 'trabajo_eval'),
+            self::doc('solicitud_eval', 'Solicitud para presentar la evaluación profesional (trabajo escrito)', 'La plataforma lo genera con tus datos; lo firmas con tu garabato y la Subdirección lo autoriza.', null, 'trabajo_eval'),
             self::doc('trabajo_final', 'Trabajo escrito final en PDF', 'Con oficio de autorización de impresión, resumen y carta de autorización para el Repositorio Institucional.'),
             // En Artículo los requisitos oficiales sustituyen este reporte por la constancia de índices de la revista.
             ...($modalidad === 'articulo' ? [] : [self::doc('similitud_final', 'Reporte de porcentaje de similitud (iThenticate)', 'No mayor al ' . $limite . ' %.')]),
@@ -791,7 +791,7 @@ final class Catalogo
         ];
         $etapas[] = [
             'clave' => 'final', 'titulo' => 'Documentación para la evaluación profesional', 'tipo' => 'captura',
-            'descripcion' => 'Reúne y sube cada documento en PDF. Cuando todos estén validados, Apoyo a Titulación te cita para entregar originales, copias y ejemplares, y fijar el jurado.',
+            'descripcion' => 'Reúne y sube cada documento en PDF. Tus originales se cotejan en cualquier momento del trámite y no necesitas copias. Cuando todos estén validados, Apoyo a Titulación te cita para entregar los ejemplares y fijar el jurado.',
             'campos' => [],
             'formatos' => ['trabajo_eval', 'datos_titulo', 'requisitos'],
             'blanco' => ['rep'],

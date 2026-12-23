@@ -252,7 +252,7 @@ if ($t['estado'] === 'abierto') {
 
     <?php if (!$bloqueada && $formatos): ?>
       <h3>Formatos de esta etapa</h3>
-      <p class="texto-secundario">Se llenan con los datos que capturaste. Puedes descargar una copia de consulta; la plataforma los firma y los envía por ti en la sección de documentos.</p>
+      <p class="texto-secundario">Se llenan con los datos que capturaste. Puedes descargar una copia de consulta; en la sección de documentos los firmas con tu garabato y la plataforma los envía.</p>
       <?php foreach ($formatos as $clave => $f): ?>
         <div class="tit-doc" <?= $clave === 'art5' ? 'id="art5"' : '' ?>>
           <div>

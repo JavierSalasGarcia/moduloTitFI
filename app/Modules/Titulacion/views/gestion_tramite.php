@@ -146,7 +146,7 @@ include __DIR__ . '/_aviso_coasesoria.php'; ?>
               <?php foreach ($e['personal']['campos'] ?? [] as $campo): $valor = ''; $nombre = 'h[' . $campo['k'] . ']'; include __DIR__ . '/_campo.php'; endforeach; ?>
             </div>
             <?php if ($ent): ?>
-              <p class="texto-secundario"><?= !empty($ent['asignacion']) ? 'Al registrar, se envía por correo al Coordinador de Docencia de la licenciatura la solicitud para asignar a los sinodales y firmar.' : 'Al registrar, la plataforma genera «' . e($ent['nombre']) . '» con estos datos y lo envía a la firma electrónica correspondiente.' ?></p>
+              <p class="texto-secundario"><?= !empty($ent['asignacion']) ? 'Al registrar, se envía por correo al Coordinador de Docencia de la licenciatura la solicitud para asignar a los sinodales y firmar.' : 'Al registrar, la plataforma genera «' . e($ent['nombre']) . '» con estos datos y lo envía a la firma que corresponde.' ?></p>
             <?php endif; ?>
             <div class="acciones-formulario"><button class="btn btn-primario" type="submit">Registrar y completar etapa</button></div>
           </form>
