@@ -4,7 +4,7 @@ use App\Core\Auth;
 $hechos = count(array_filter($estados, static fn(string $x): bool => $x === 'grabado'));
 $etiquetas = ['grabado' => 'Grabado', 'falta' => 'Falta', 'cambio' => 'El texto cambió: vuelve a grabarlo'];
 ?>
-<p><a href="<?= e(url('herramientas/voz-tutoriales')) ?>">← Todos los videos</a></p>
+<p><a class="btn btn-primario vt-regresar" href="<?= e(url('herramientas/voz-tutoriales')) ?>">← Regresar</a></p>
 <div class="vt-avance tarjeta" id="vt-avance">
   <strong><span id="vt-hechos"><?= $hechos ?></span> de <?= count($video['parrafos']) ?> párrafos grabados</strong>
   <span class="texto-suave">Lee con calma y a tu ritmo; al presionar «Grabar» hay una cuenta de 3 segundos. Presiona «Detener» al terminar el párrafo.</span>
