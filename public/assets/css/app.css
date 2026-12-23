@@ -1246,3 +1246,47 @@ body.portal-minimal::before { opacity: .06; }
   .identidad-marcas .marca-360, .contenido .identidad-marcas .marca-360 { height: 44px; }
 }
 @media print { .identidad, .cuerpo-auth::before, .cuerpo-publico::before, body.portal-minimal::before { display: none !important; } }
+
+/* ══ Transiciones y apariciones suaves (2026-12-22) ════════════════════════════════════════════════════════════
+   Pedido del Subdirector Académico: que el sitio luzca más cuidado sin costo en su funcionamiento. Reglas:
+   solo opacidad y transform (no se mueve el diseño), 220 ms como máximo, nada retrasa un clic ni un envío,
+   y todo queda apagado para quien pide menos movimiento en su sistema. Complementa el bloque «Animaciones». */
+@media (prefers-reduced-motion: no-preference) {
+
+  /* Cambio de página: fundido corto entre una pantalla y la siguiente. La barra y el menú no parpadean.
+     Los navegadores que no lo admiten simplemente lo ignoran. */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation-duration: 110ms; }
+  ::view-transition-new(root) { animation-duration: 170ms; }
+  .barra-superior { view-transition-name: fi-barra; }
+  @media (min-width: 900px) { .menu-lateral { view-transition-name: fi-menu; } }
+
+  @keyframes fi-aparece   { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fi-despliega { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fi-dialogo   { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+
+  /* Opciones que se despliegan: grupos del menú y cualquier <details> */
+  details[open] > *:not(summary) { animation: fi-despliega 180ms var(--ease-out-fuerte) both; }
+  .menu-grupo[open] > .menu-item:nth-of-type(2) { animation-delay: 20ms; }
+  .menu-grupo[open] > .menu-item:nth-of-type(3) { animation-delay: 40ms; }
+  .menu-grupo[open] > .menu-item:nth-of-type(4) { animation-delay: 60ms; }
+  .menu-grupo[open] > .menu-item:nth-of-type(n+5) { animation-delay: 80ms; }
+
+  /* Listas que aparecen al escribir (buscador de personas, sugerencias, autocompletar) y paneles de pestañas */
+  .sp-lista:not([hidden]), .busqueda-sugerencias:not([hidden]), ul.rei-ua-lista:not([hidden]) {
+    animation: fi-despliega 140ms var(--ease-out-fuerte) both;
+  }
+  [data-panel]:not([hidden]) { animation: fi-aparece 180ms ease both; }
+
+  /* Ventanas de diálogo y su fondo */
+  dialog[open] { animation: fi-dialogo 200ms var(--ease-out-fuerte) both; }
+  dialog[open]::backdrop { animation: fi-aparece 200ms ease both; }
+
+  /* Respuesta suave al pasar el cursor o enfocar: enlaces, filas, campos, fichas y chips */
+  a, .chip, .card, .tarjeta, .menu-grupo > summary { transition: color 130ms ease, background-color 130ms ease, border-color 130ms ease, box-shadow 160ms ease; }
+  .tabla tbody tr { transition: background-color 120ms ease; }
+  input, select, textarea { transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease; }
+
+  /* Lo que se inserta después de cargar (resultados de búsqueda, filas nuevas, avisos en línea) */
+  .lista-simple > li, .tabla tbody tr.nueva, .consulta-respuesta, .evento-card { animation: fi-aparece 200ms ease both; }
+}
