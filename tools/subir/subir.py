@@ -103,6 +103,12 @@ def conectar():
     return f
 
 
+def reconectar(f):
+    """Renueva la conexión en el mismo objeto: el servidor la corta tras unos cientos de operaciones."""
+    f.close()
+    f.__dict__.update(conectar().__dict__)
+
+
 def rel(ruta):
     """Ruta relativa a la raíz del proyecto, con '/'."""
     a = os.path.abspath(os.path.join(RAIZ, ruta)) if not os.path.isabs(ruta) else os.path.abspath(ruta)
@@ -117,8 +123,11 @@ def leer_remoto(f, ruta):
     try:
         f.retrbinary("RETR " + ruta, b.write)
         return b.getvalue()
-    except ftplib.all_errors:
-        return None
+    except ftplib.error_perm as e:
+        # Solo 550 quiere decir «no existe»; un corte de conexión debe detener la publicación, no saltarse el respaldo.
+        if str(e).startswith("550"):
+            return None
+        raise
 
 
 def crear_dirs(f, carpeta, hechos):
@@ -274,7 +283,9 @@ def publicar_rutas(f, rutas, simular, desde_git=False):
         sys.exit("No se publicó nada.")
     resp = nueva_carpeta_respaldo() if not simular else "(simulación)"
     hechos, nuevos, reemplazados, iguales = set(), [], [], []
-    for r in rutas:
+    for n, r in enumerate(rutas):
+        if n and n % 60 == 0:
+            reconectar(f)
         datos = (subprocess.run(["git", "show", f"HEAD:{r}"], cwd=RAIZ, capture_output=True).stdout
                  if desde_git else open(os.path.join(RAIZ, r), "rb").read())
         actual = leer_remoto(f, r)
@@ -292,6 +303,8 @@ def publicar_rutas(f, rutas, simular, desde_git=False):
         if not simular:
             subir_bytes(f, r, datos, hechos)
         print(("  (simular) " if simular else "  subido ") + r + ("  [nuevo]" if actual is None else ""))
+    if len(rutas) > 60:
+        reconectar(f)
     print(f"Reemplazados {len(reemplazados)}, nuevos {len(nuevos)}, sin cambios {len(iguales)}.")
     if reemplazados and not simular:
         print(f"Respaldo de lo reemplazado: {resp}")
@@ -364,7 +377,8 @@ def cmd_publicar(a):
     base, subir, borrados = pendientes(f, a.desde)
     if not subir:
         print("No hay nada que publicar.")
-    sucios = [r for r in subir if git("status", "--porcelain", "--", r)]
+    cambiados = set(git("-c", "core.quotepath=off", "diff", "--name-only", "HEAD").splitlines())
+    sucios = [r for r in subir if r in cambiados]
     if sucios:
         print("AVISO: estos archivos tienen cambios sin commit; se publica la versión de HEAD:")
         for r in sucios:
