@@ -1679,10 +1679,12 @@ def capitulo(ruta, numero, titulo, serie, tam=None):
     si el tamaño de las imágenes cambia a media lista."""
     from PIL import Image, ImageDraw
     W, H = _tam()
+    if tam:                         # la proporción es la de los cuadros: en vertical no es la del video y las letras se estirarían
+        H = round(W * tam[1] / tam[0])
     im = Image.new('RGB', (W, H), VERDE_CLARO)
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, 28, H], fill=VERDE)
-    x0, y = (100, 800) if H > W else (160, 400)
+    x0, y = (100, round(H * 0.42)) if H > W else (160, 400)
     d.text((x0, y - 70), (serie + ' · parte %d' % numero).upper(), font=_fuente('Bold', 30), fill=ORO)
     for linea in _ajustar(d, titulo, _fuente('Bold', 80), W - 2 * x0):
         d.text((x0, y), linea, font=_fuente('Bold', 80), fill=VERDE)
