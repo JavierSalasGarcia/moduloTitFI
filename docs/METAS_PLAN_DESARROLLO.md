@@ -128,3 +128,17 @@ comisiones no hagan lo mismo. Cada ficha ocupa hasta dos páginas y el QR va al 
   `profesor`: «Mis comisiones» (`Comisiones::delProfesor`: postulaciones, invitaciones e integraciones con su papel, estado,
   entregas y enlace al panel) y los catálogos con sus PDF. No ve tableros de áreas ni metas de otros.
 - La vista agrupa por tipo de meta; hoy el único es el Plan de Desarrollo 2026-2030. Otro tipo se agrega como otra entrada de `$tipos`.
+
+## Tablero
+
+`/metas/tablero` y `/metas/tablero/{codigo}` (`Services/Tablero.php`, `views/tablero*.php`). Lo ven Planeación, la Subdirección
+Académica, la Dirección y la administración (`Puestos::veTablero`); a los demás no les aparece. Va de los ejes y proyectos (o las
+áreas) a la meta, y de la meta a sus entregas y evidencias.
+
+- **Avance = logrado ÷ programado a la fecha.** Lo programado son las entregas cuya fecha límite ya pasó; lo logrado, solo evidencias
+  aceptadas. Una aceptada sin cantidad cuenta como lo programado.
+- **Semáforo:** verde 90 % o más, amarillo de 70 a 89 %, rojo menos de 70 %. Gris: todavía no vence nada.
+- **Metas de cantidad:** se suman. **De porcentaje o nivel:** vale el último dato aceptado, promediado entre las áreas. **De reducir**
+  (PD02-20): la razón se invierte.
+- Las asignaciones de apoyo se muestran, pero no suman.
+- Proyecto, eje y área: promedio de sus metas ya iniciadas, cada una con tope de 100 %, para que una muy adelantada no tape a otra.

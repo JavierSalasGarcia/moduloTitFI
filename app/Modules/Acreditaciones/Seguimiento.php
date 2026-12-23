@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Modules\Acreditaciones;
 
 use App\Core\{App, Auth, Database};
-use App\Modules\Metas\Services\Puestos;
+use App\Modules\Metas\Services\{Puestos, Tablero};
 
 /**
  * Seguimiento continuo de cada criterio: encargados, evidencias y cortes semestrales.
@@ -17,7 +17,7 @@ use App\Modules\Metas\Services\Puestos;
 final class Seguimiento
 {
     public const EXTENSIONES = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'jpg', 'jpeg', 'png', 'zip'];
-    public const PAPELES = ['colaborador' => 'Colaborador', 'responsable' => 'Responsable', 'coordinador' => 'Coordinación', 'subdireccion' => 'Subdirección Académica', 'admin' => 'Administración'];
+    public const PAPELES = ['colaborador' => 'Colaborador', 'responsable' => 'Responsable', 'coordinador' => 'Coordinación', 'subdireccion' => 'Subdirección Académica', 'admin' => 'Administración', 'consulta' => 'Consulta'];
     private const RANGO = ['' => 0, 'colaborador' => 1, 'responsable' => 2, 'coordinador' => 3, 'subdireccion' => 4, 'admin' => 5];
 
     // ------------------------------------------------------------------ periodos
@@ -110,7 +110,7 @@ final class Seguimiento
         return in_array('SA', Puestos::mios(), true);
     }
 
-    /** Papel más alto de la sesión en el criterio: admin, subdireccion, coordinador, responsable, colaborador o ''. */
+    /** Papel más alto de la sesión en el criterio: admin, subdireccion, coordinador, responsable, colaborador, consulta (Planeación y Dirección: ve, no actúa) o ''. */
     public static function papel(array $programa, string $perfil = '', string $criterio = '', int $anio = 0): string
     {
         if (Auth::tieneRol('admin')) {
@@ -133,7 +133,7 @@ final class Seguimiento
             $p[] = $anio;
         }
         $f = Database::una($sql, $p);
-        return !$f || (int) $f['n'] === 0 ? '' : ((int) $f['r'] === 1 ? 'responsable' : 'colaborador');
+        return !$f || (int) $f['n'] === 0 ? (Puestos::veTablero() ? 'consulta' : '') : ((int) $f['r'] === 1 ? 'responsable' : 'colaborador');
     }
 
     public static function rango(string $papel): int
@@ -318,6 +318,44 @@ final class Seguimiento
         return $r;
     }
 
+    /**
+     * Avance de cada carrera y organismo en el periodo, para el tablero general. El avance son los cortes validados entre los
+     * criterios del organismo. El semáforo (90 / 70) se aplica cuando el corte ya venció; antes, el avance se muestra «en plazo».
+     * @return list<array<string,mixed>>
+     */
+    public static function general(string $periodo): array
+    {
+        $asig = Perfiles::asignaciones();
+        $r = [];
+        foreach (Perfiles::programas() as $p) {
+            $claves = self::perfilesDe($p['id']);
+            $r[$p['id']] = ['programa' => $p, 'vence' => (string) ($asig[$p['id']]['vence'] ?? ''), 'perfiles' => []];
+            foreach ($claves as $clave) {
+                $perfil = Perfiles::uno($clave);
+                if (!$perfil) {
+                    continue;
+                }
+                $t = self::tablero($p['id'], $perfil, $periodo);
+                $n = count($t);
+                $f = ['perfil' => $perfil, 'preparacion' => $clave !== ($asig[$p['id']]['vigente'] ?? ''), 'criterios' => $n, 'responsable' => 0, 'validados' => 0, 'cerrados' => 0,
+                    'evidencias' => 0, 'validadas' => 0, 'colores' => array_fill_keys(['verde', 'azul', 'ambar', 'rojo', 'gris'], 0)];
+                foreach ($t as $c) {
+                    $f['responsable'] += array_filter($c['encargados'], static fn(array $e): bool => $e['papel'] === 'responsable') ? 1 : 0;
+                    $f['validados'] += $c['corte'] === 'validado' ? 1 : 0;
+                    $f['cerrados'] += $c['corte'] === 'cerrado' ? 1 : 0;
+                    $f['evidencias'] += $c['total'];
+                    $f['validadas'] += $c['validadas'];
+                    $f['colores'][$c['semaforo']]++;
+                }
+                $f['pct'] = $n ? (int) round(100 * $f['validados'] / $n) : 0;
+                $f['pct_responsable'] = $n ? (int) round(100 * $f['responsable'] / $n) : 0;
+                $f['color'] = self::vencido($periodo) ? Tablero::color($f['pct']) : 'gris';
+                $r[$p['id']]['perfiles'][] = $f;
+            }
+        }
+        return array_values($r);
+    }
+
     /** Encargos de la sesión en el año de comisión que corre y en el siguiente. @return list<array> */
     public static function mios(): array
     {
@@ -334,7 +372,7 @@ final class Seguimiento
      */
     public static function puedeEntrar(): bool
     {
-        if (Auth::tieneRol('admin') || self::esSubdireccion()) {
+        if (Puestos::veTablero()) {   // administración, Subdirección Académica, Planeación y Dirección
             return true;
         }
         if (array_diff(Auth::roles(), ['profesor', 'alumno', ''])) {
@@ -350,7 +388,7 @@ final class Seguimiento
 
     public static function programasVisibles(): array
     {
-        $todo = Auth::tieneRol('admin') || self::esSubdireccion();
+        $todo = Puestos::veTablero();   // Planeación y Dirección entran solo de consulta
         $con = array_map('intval', array_column(Database::todas('SELECT DISTINCT programa_id FROM acr_encargos WHERE usuario_id = ?', [Auth::id()]), 'programa_id'));
         return array_values(array_filter(Perfiles::programas(), static fn(array $p): bool => $todo || in_array($p['id'], $con, true) || self::esCoordinador($p)));
     }

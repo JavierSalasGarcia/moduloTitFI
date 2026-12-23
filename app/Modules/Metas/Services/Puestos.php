@@ -43,6 +43,8 @@ final class Puestos
     /** Puestos que ven todas las metas de todas las áreas y configuran la programación (con la Subdirección Académica). */
     public const VEN_TODO = ['DIR', 'PLA', 'SAD'];
     public const CONFIGURAN = ['DIR', 'PLA', 'SAD', 'SA'];
+    /** Quienes ven el tablero general del plan: Planeación, Subdirección Académica y Dirección. */
+    public const TABLERO = ['PLA', 'SA', 'DIR'];
     /** Coordinaciones de docencia: el tablero de la Subdirección Académica. */
     public const DOCENCIA = ['ICI', 'IME', 'ICO', 'IEL', 'ISES', 'IIA'];
 
@@ -88,6 +90,12 @@ final class Puestos
     public static function veTodo(): bool
     {
         return self::esAdmin() || (bool) array_intersect(self::VEN_TODO, self::mios());
+    }
+
+    /** Tablero general del Plan de Desarrollo y de Acreditaciones (condición del menú y de sus rutas). */
+    public static function veTablero(): bool
+    {
+        return self::esAdmin() || (bool) array_intersect(self::TABLERO, self::mios());
     }
 
     public static function configura(): bool

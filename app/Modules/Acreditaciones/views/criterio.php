@@ -83,7 +83,7 @@ $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">
 </table></div>
 <?php endif; ?>
 
-<?php if (!$validado): ?>
+<?php if (!$validado && $rango >= 1): ?>
 <div class="acr-caja">
   <h3>Subir evidencia</h3>
   <form method="post" enctype="multipart/form-data" action="<?= e(url($base . '/subir')) ?>">

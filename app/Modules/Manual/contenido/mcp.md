@@ -79,7 +79,7 @@ No necesitas nombrarlas: el asistente elige cuál usar. Sirve conocerlas para en
 | `trazafi_buscar` | Encuentra una función por palabras. | No |
 | `trazafi_rutas` | Lista todas las páginas y acciones de un módulo. | No |
 | `trazafi_personas` | Encuentra personas por nombre y por datos complementarios; también áreas y programas. | No |
-| `trazafi_receta` | Indica cómo armar una reunión, un mensaje o un aviso. | No |
+| `trazafi_receta` | Indica cómo armar una reunión, un mensaje, un aviso o un oficio, formar comisiones, revisar metas y acreditaciones, y atender lo que tienes por firmar. | No |
 | `trazafi_abrir` | Lee una página: datos, tablas, enlaces y formularios. | No |
 | `trazafi_enviar` | Envía un formulario: crear, guardar, firmar, publicar, eliminar. | Sí, con confirmación |
 
@@ -262,7 +262,13 @@ Una búsqueda devuelve hasta 25 personas y, si se lo pides, hasta 100. Para grup
 
 ## 10. Administración de llaves
 
-Solo la administración de la plataforma, desde la computadora del proyecto.
+Solo la administración de la plataforma, en **{{menu:seguridad/llaves-mcp}}**:
+
+1. Elige la cuenta autorizada y presiona **Generar llave de 90 días**.
+2. Copia la llave o la configuración de Antigravity en ese momento: no se vuelve a mostrar.
+3. En **Llaves emitidas** ves cuándo vence cada una y cuándo se usó por última vez; **Revocar** la cancela de inmediato.
+
+También se puede desde la computadora del proyecto:
 
 | Tarea | Comando |
 |---|---|

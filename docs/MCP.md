@@ -42,9 +42,11 @@ expedientes ni trámites; en auditoría (`mcp::personas`) quedan los filtros usa
 
 Los formularios que en el navegador se arman con JavaScript (selector de personas, tarjetas de reuniones) no muestran sus campos
 al leer la página. Cada receta da la ruta, los campos que espera el controlador y sus reglas: `reunion` (`POST /reuniones`),
-`mensaje` (`POST /tickets`) y `aviso` (`POST /comunicados`). Al cambiar los campos de uno de esos controladores hay que
-actualizar su receta; `tools/prueba_e2e.py` falla si un campo de la receta ya no aparece en el controlador. Para agregar una
-tarea compuesta nueva: una entrada en `Recetas::todas()`, su clave en el esquema de `trazafi_receta` y un ejemplo en el manual.
+`mensaje` (`POST /tickets`), `aviso` (`POST /comunicados`), `metas` (consultar el tablero y revisar evidencias), `comision`
+(comisiones del Plan de Desarrollo), `acreditacion`, `oficio` (redactar y mandar a firma) y `firma` (consultar y rechazar; firmar
+se hace en el navegador). **Regla: cada función nueva o cambiada del sitio se revisa también aquí.** Al cambiar los campos de uno de esos controladores hay que
+actualizar su receta; `tools/prueba_e2e.py` falla si un campo de la receta ya no aparece en el controlador o si su ruta no existe. Para agregar una
+tarea compuesta nueva: una entrada en `Recetas::todas()` (el esquema toma las claves de ahí), su mención en la descripción de `trazafi_receta`, un ejemplo en el manual y subir `version` en `Servidor`.
 
 Los avisos oficiales se segmentan también por semestre (`semestre_min`, `semestre_max`, guardados en el ajuste `comunicado_semestres_<id>`): no los ve el alumno que declaró otro semestre; quien no lo ha declarado sí.
 
@@ -53,7 +55,10 @@ Los avisos oficiales se segmentan también por semestre (`semestre_min`, `semest
 - Formato `mcp_` + 48 hexadecimales; en la base solo su SHA-256 (`oficios_api_tokens`, nombre `MCP`). Se muestra una vez.
 - Solo para cuentas autorizadas: `mcp.cuentas` en `app/config.php` o el ajuste `mcp_cuentas` (correos separados por coma).
   Una llave equivale a una sesión sin segundo factor: se autoriza a pocas personas y con vigencia corta.
-- Crear (90 días por omisión, máximo 365), guardándola sin mostrarla en pantalla:
+- **Administración → Llaves MCP** (`/seguridad/llaves-mcp`, `LlavesController`, solo rol admin y nunca «como otra persona»):
+  genera llaves de 90 días, las lista y las revoca. La llave sale una sola vez, en la respuesta del formulario (`no-store`), con la
+  configuración de Antigravity lista para copiar; exige haber iniciado sesión hace poco. Está en el módulo `seguridad`, vedado al MCP.
+- Por consola, crear (90 días por omisión, máximo 365), guardándola sin mostrarla en pantalla:
   `python tools/subir/subir.py php -e "return App\Modules\Mcp\Llaves::crear(<usuario_id>, 90);"`
   y copiar el valor de `llave` a `tools/mcp/llave.local.txt` (no versionado).
 - Listar: `…php -e "return App\Modules\Mcp\Llaves::listar();"`. Revocar: `…php -e "App\Modules\Mcp\Llaves::revocar(<id>); return 'ok';"`.

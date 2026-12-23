@@ -1,0 +1,31 @@
+# Pendientes de la plataforma
+
+Lista única de lo que falta por hacer en Traza FI. **La IA la lee al empezar cada chat**, junto con `docs/CONTEXTO_DEL_SITIO.md`.
+Al terminar un pendiente, quítalo de aquí y anótalo en la bitácora de CONTEXTO; al surgir uno nuevo, agrégalo con su fecha.
+El repositorio es público: sin nombres, correos ni datos de personas. Estar en esta lista no autoriza a programarlo:
+se hace cuando el responsable del sitio lo pide.
+
+## Por programar
+
+- **Reestructuraciones de planes de estudio** (2026-12-23). Falta una vista de seguimiento como las del Plan de Desarrollo
+  y Acreditaciones. Antes de programarla hay que definir con el responsable las etapas, quién captura y quién valida.
+  No se ha escrito nada.
+- **Insignia exacta con la app cerrada.** Hoy `sw.js` suma uno por cada push. El número exacto exige calcular los pendientes
+  de cada persona en el servidor y mandarlos en el push (`badge`).
+- **Titulación y Posgrado conservan sus propias pantallas de firma**, aunque sus pendientes ya aparecen en `/firmas`.
+- **Títulos `h1` repetidos** en algunas vistas de módulos: el layout ya pone el suyo.
+
+## Por decidir
+
+- Qué ven los alumnos dentro de «Recursos» de Titulación.
+- Video 27 (acreditaciones): cómo termina el guion, porque el módulo no le aparece al profesorado sin encargo.
+- Guías «Comisiones» y «Acreditaciones» del manual: falta el visto bueno al texto de introducción.
+
+## Depende de otros o de una fecha
+
+- **6 de enero de 2027:** enviar los oficios de la comisión de cursos ya firmados, por Outlook, cuando el responsable lo pida.
+  Nada se envía al profesorado en vacaciones.
+- **Tutoriales:** faltan párrafos por grabar en los videos 7, 9, 21 y 26 (`/herramientas/voz-tutoriales`).
+- **Firma electrónica de la Facultad:** sin aprobar; `FirmaElectronica::autorizada()` sigue en falso.
+- **e.firma del SAT:** falta la primera firma real, registrar el RFC del titular y cargar los certificados.
+- **Histórico de Consejos:** no se publica; requiere otro servidor.

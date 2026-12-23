@@ -47,7 +47,7 @@ final class SeguimientoController extends Controller
             $anio = Seguimiento::anioDe($periodo);
         }
         $papel = Seguimiento::papel($programa, $clave, $criterio['num']);
-        if ($papel === '') {
+        if ($papel === '' || ($papel === 'consulta' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET')) {
             $this->noExiste();
         }
         return [$programa, $perfil, $criterio, $periodo, $anio, $papel];
@@ -76,6 +76,19 @@ final class SeguimientoController extends Controller
             }
         }
         $this->vista('mis', ['titulo' => 'Me toca', 'encargos' => Seguimiento::mios(), 'porRevisar' => $porRevisar, 'programas' => Seguimiento::programasVisibles(), 'perfiles' => Perfiles::todos()]);
+    }
+
+    /** Avance de todas las carreras: para Planeación, Subdirección Académica y Dirección. */
+    public function tablero(): void
+    {
+        if (!\App\Modules\Metas\Services\Puestos::veTablero()) {
+            $this->noExiste();
+        }
+        $periodo = (string) ($_GET['periodo'] ?? '');
+        if (!Seguimiento::valido($periodo)) {
+            $periodo = Seguimiento::periodo();
+        }
+        $this->vista('tablero', ['titulo' => 'Tablero de Acreditaciones', 'periodo' => $periodo, 'carreras' => Seguimiento::general($periodo)]);
     }
 
     public function programa(string $id): void

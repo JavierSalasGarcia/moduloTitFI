@@ -10,6 +10,8 @@ El responsable del sitio lo autorizó de forma permanente (2026-12-20). Cuando p
 
 Al escribir datos: mira primero lo que hay, usa una transacción, cambia solo lo pedido, comprueba el resultado y registra en auditoría. Pregunta antes solo si el cambio va más allá de lo pedido, si borraría datos que no mencionó o si enviaría correos o avisos a personas que no indicó. El modo de permisos de la aplicación puede pedir además una aprobación en pantalla; esta nota no la sustituye.
 
+**Al iniciar lee también `docs/PENDIENTES_PLATAFORMA.md`**: lo que falta por hacer y por decidir. Mantenlo al día.
+
 **Empieza por `docs/CONTEXTO_DEL_SITIO.md`**: mapa del sitio, reglas vigentes por área, cómo se publica, trampas del entorno y la bitácora de cambios recientes; con él no hace falta leer todo el código. Mantenlo actualizado al terminar cada cambio.
 
 TRAZAFI es la plataforma modular PHP 8 + MySQL de la Facultad de Ingeniería de la UAEMéx. Antes de cambiarla, leer `README.md`, `docs/GUIA_MODULOS.md` y la documentación específica del flujo afectado. No exponer archivos fuera de `public/`, no versionar secretos y conservar la autorización por rol, CSRF, consultas preparadas, auditoría y escape de salida.
@@ -32,7 +34,7 @@ Los secretos y datos personales nuevos se cifran en reposo con `App\Core\Cifrado
 
 El acceso se decide por rol del módulo y, para casos especiales, por concesiones por persona con vigencia (`App\Core\Acceso`); leer `docs/CONCESIONES_DE_ACCESO.md`.
 
-**Servidor MCP (`/mcp`, `app/Modules/Mcp/`):** permite a una persona autorizada operar el sitio en lenguaje natural con su propia llave; toda lectura y acción pasa por el `Router` con sus mismos permisos, las acciones exigen confirmación en dos pasos y las pantallas de acceso y seguridad quedan fuera. Leer `docs/MCP.md` antes de tocarlo; no agregar herramientas que consulten la base o salten el `Router`. Al imprimir datos dentro de `<script>` usar `json_js()` (nunca `json_encode()` sin banderas) y, al enlazar direcciones capturadas por personas, `url_externa()`. Después de un cambio amplio, correr `python tools/prueba_e2e.py`.
+**Servidor MCP (`/mcp`, `app/Modules/Mcp/`):** permite a una persona autorizada operar el sitio en lenguaje natural con su propia llave; toda lectura y acción pasa por el `Router` con sus mismos permisos, las acciones exigen confirmación en dos pasos y las pantallas de acceso y seguridad quedan fuera. **Cada función nueva o cambiada actualiza también el MCP** (receta en `Recetas.php`, versión de `Servidor.php`, `docs/MCP.md` y manual). Leer `docs/MCP.md` antes de tocarlo; no agregar herramientas que consulten la base o salten el `Router`. Al imprimir datos dentro de `<script>` usar `json_js()` (nunca `json_encode()` sin banderas) y, al enlazar direcciones capturadas por personas, `url_externa()`. Después de un cambio amplio, correr `python tools/prueba_e2e.py`.
 
 **Manuales (`/manual`, `app/Modules/Manual/`, `tools/manual_sitio/`):** el manual del sitio y el del MCP se arman con el menú de quien lee, las guías de los guiones de tutoriales y los temas de `contenido/*.md`; la ubicación en el menú se escribe con `{{menu:ruta}}`, nunca a mano. Leer `docs/MANUAL.md`; tras cambiar un módulo, una vista o un guion, seguir su tabla «Qué hacer cuando algo cambia» y correr `python tools/manual_sitio/generar.py --verificar`.
 

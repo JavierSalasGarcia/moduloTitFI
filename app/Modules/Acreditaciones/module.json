@@ -22,6 +22,15 @@
   "menu": [
     {
       "seccion": "ACREDITACIONES",
+      "titulo": "Tablero de Acreditaciones",
+      "ruta": "acreditaciones/tablero",
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor"],
+      "orden": 1,
+      "descripcion": "Avance de todas las carreras en el corte del semestre: criterios con responsable, evidencias y cortes validados.",
+      "condicion": "App\\Modules\\Metas\\Services\\Puestos::veTablero"
+    },
+    {
+      "seccion": "ACREDITACIONES",
       "titulo": "Me toca",
       "ruta": "acreditaciones/mis",
       "roles": [
@@ -97,6 +106,10 @@
     }
   ],
   "rutas": {
+    "GET /acreditaciones/tablero": [
+      "App\\Modules\\Acreditaciones\\SeguimientoController",
+      "tablero"
+    ],
     "GET /acreditaciones": [
       "App\\Modules\\Acreditaciones\\AcreditacionesController",
       "index"

@@ -39,7 +39,7 @@ final class Llaves
     public static function listar(): array
     {
         return Database::todas(
-            'SELECT t.id, u.email, t.creado_en, t.vence_en, t.ultimo_uso, t.revocado_en FROM oficios_api_tokens t
+            'SELECT t.id, u.nombre, u.email, t.creado_en, t.vence_en, t.ultimo_uso, t.revocado_en FROM oficios_api_tokens t
                JOIN usuarios u ON u.id = t.usuario_id WHERE t.nombre = ? ORDER BY t.id DESC', [self::NOMBRE]
         );
     }
@@ -51,9 +51,21 @@ final class Llaves
         ));
     }
 
+    /** Cuentas activas autorizadas para tener llave. @return list<array{id:int,nombre:string,email:string}> */
+    public static function cuentas(): array
+    {
+        $lista = array_values(array_unique(self::autorizados()));
+        return $lista ? Database::todas('SELECT id, nombre, email FROM usuarios WHERE activo = 1 AND LOWER(email) IN (' . implode(',', array_fill(0, count($lista), '?')) . ') ORDER BY nombre', $lista) : [];
+    }
+
     public static function permitida(string $email): bool
     {
-        $email = strtolower(trim($email));
+        return in_array(strtolower(trim($email)), self::autorizados(), true);
+    }
+
+    /** Correos de `mcp.cuentas` (config) y del ajuste `mcp_cuentas`. @return list<string> */
+    private static function autorizados(): array
+    {
         $lista = array_map('strtolower', (array) App::config('mcp.cuentas', []));
         try {
             $extra = (string) Database::valor('SELECT valor FROM ajustes WHERE clave = ?', ['mcp_cuentas']);
@@ -65,7 +77,7 @@ final class Llaves
                 $lista[] = strtolower(trim($e));
             }
         }
-        return $email !== '' && in_array($email, $lista, true);
+        return $lista;
     }
 
     /** @return array{token_id:int,id:int,email:string,huella:string}|null */

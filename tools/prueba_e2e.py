@@ -15,6 +15,7 @@ Solo usa la biblioteca estándar. Código de salida 0 si no hubo fallas.
 """
 import argparse
 import json
+import glob
 import os
 import re
 import sys
@@ -126,6 +127,8 @@ def recetas_locales():
         codigo = open(os.path.join(raiz, controlador), encoding="utf-8", errors="replace").read() if os.path.isfile(os.path.join(raiz, controlador)) else ""
         faltan = [c for c in re.findall(r"'(\w+)'", campos) if "'" + c + "'" not in codigo]
         anota(bool(codigo) and not faltan, "MCP · recetas", "La receta «%s» (%s) coincide con su controlador" % (clave, ruta), "faltan: " + ", ".join(faltan) if faltan else "")
+        manifiestos = "".join(open(m, encoding="utf-8", errors="replace").read().replace("\\/", "/") for m in glob.glob(os.path.join(raiz, "app", "Modules", "*", "module.*")))
+        anota('"%s"' % ruta in manifiestos or "'%s'" % ruta in manifiestos, "MCP · recetas", "La ruta de la receta «%s» existe" % clave, ruta)
 
 
 def con_llave(base, llave, limite):
@@ -153,7 +156,9 @@ def con_llave(base, llave, limite):
     anota(not err and "área id" in texto, s, "trazafi_personas lista áreas con su titular")
     c, texto, err, det = m.rpc_herramienta("trazafi_personas", {})
     anota("Indica al menos un dato" in texto, s, "trazafi_personas no devuelve a nadie sin un criterio")
-    for tarea, ruta in (("reunion", "POST /reuniones"), ("mensaje", "POST /tickets"), ("aviso", "POST /comunicados")):
+    for tarea, ruta in (("reunion", "POST /reuniones"), ("mensaje", "POST /tickets"), ("aviso", "POST /comunicados"),
+                        ("metas", "POST /metas/entrega"), ("comision", "POST /metas/tarea"), ("acreditacion", "POST /acreditaciones/c"),
+                        ("oficio", "POST /oficios/subdireccion"), ("firma", "POST /firmas/")):
         c, texto, err, det = m.rpc_herramienta("trazafi_receta", {"tarea": tarea})
         anota(not err and ruta in texto, s, "trazafi_receta «%s»" % tarea, ruta)
     c, texto, err, det = m.usar("trazafi_rutas")

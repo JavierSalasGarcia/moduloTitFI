@@ -1,7 +1,7 @@
 # Contexto del sitio (TRAZAFI) para empezar un chat sin leer todo el código
 
 Documento de arranque para una IA (o persona) que va a modificar el sitio. **Léelo primero**; después lee solo la guía del módulo que
-toques (tabla del §7). Actualízalo al terminar cualquier cambio que altere navegación, permisos, reglas o archivos clave.
+toques (tabla del §7). **Lee también `docs/PENDIENTES_PLATAFORMA.md`** (lo que falta y lo que está por decidir). Actualízalo al terminar cualquier cambio que altere navegación, permisos, reglas o archivos clave.
 Última actualización: 2026-11-23 (recoge todos los cambios hechos en la sesión de noviembre de 2026).
 
 ## 1. Qué es y cómo está armado
@@ -27,6 +27,10 @@ toques (tabla del §7). Actualízalo al terminar cualquier cambio que altere nav
 Trampas de entorno (Windows): el PHP local **no tiene mbstring** (no ejecutes vistas con `mb_*` en local; usa `php -l`); en heredocs de
 Bash/Python se **pierden las barras invertidas** (`\App\…`, `\b`, `\1`): escribe esos archivos con la herramienta Write o arma las `\` con
 `chr(92)`; no lances `python -` sin script (abre un REPL y bloquea); los archivos mezclan LF/CRLF, respeta el que ya tengan.
+
+**El MCP va al día con el sitio (regla, 2026-12-23).** Toda función nueva o cambiada se revisa también en `app/Modules/Mcp`: una tarea
+de varios pasos lleva su receta en `Recetas::todas()`, se sube la versión de `Servidor` y se actualizan `docs/MCP.md` y el manual
+del MCP. Escribir por MCP siempre pide confirmación y nunca permite más que la cuenta dueña de la llave.
 
 ## 3. Navegación y menú (dónde se decide qué ve cada persona)
 
@@ -160,6 +164,8 @@ QR de verificación.
 - La vista del grafo de relaciones es más ancha que la pantalla en celular (desplazamiento horizontal); pendiente si molesta.
 
 ## 6. Pendientes y decisiones abiertas
+
+La lista vigente está en `docs/PENDIENTES_PLATAFORMA.md`; lo de abajo es el detalle anterior.
 
 - Titulación y Posgrado conservan pantallas de firma propias (se abren desde la bandeja única).
 - Las vistas con un h1 propio distinto del título del diseño conservan dos h1 (mejorable para lectores de pantalla).
@@ -515,3 +521,9 @@ En la pantalla de sesión de ambos Consejos, la solicitud y los antecedentes se 
 ### Garabato en el perfil, lugar de la firma y corrección de oficios (2026-12-22)
 - «Mi garabato de firma» en Mi perfil; lo dibujado en el celular llega al mismo lienzo en todas las pantallas (`OficioTrazo.celular`), también en oficios por lote y altas y bajas.
 - «Firmas de documentos»: cada firmante coloca su recuadro en cada PDF (`firma_autografas.area`, migración 129). Oficios por lote: miniaturas y casilla obligatoria. «Corregir firma» y «Emitir de nuevo en sustitución», sin envíos automáticos. Ver `docs/FIRMA_AUTOGRAFA_DOCUMENTOS.md`.
+
+### Tableros, llaves MCP y MCP 1.2.0 (2026-12-23)
+- `/metas/tablero` (Planeación, Subdirección Académica, Dirección y administración): avance logrado contra lo programado a la fecha, con semáforo, por eje, área y meta. Reglas en `docs/METAS_PLAN_DESARROLLO.md`, «Tablero». `/acreditaciones/tablero`: lo mismo por carrera; esos puestos entran al módulo solo a consultar.
+- `/seguridad/llaves-mcp` (solo administración): generar, ver y revocar llaves MCP de 90 días. La llave se muestra una vez. Vive en `seguridad` porque el MCP tiene vedado ese módulo.
+- Recetas nuevas del MCP: `metas`, `comision`, `acreditacion`, `oficio` y `firma`.
+- Tutoriales: ninguna lámina dura menos de lo que se tarda en leer (`docs/TUTORIALES_VIDEO.md`, «Ritmo»).

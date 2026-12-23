@@ -12,6 +12,7 @@ use App\Modules\Metas\Services\Comisiones;
 use App\Modules\Metas\Services\Fichas;
 use App\Modules\Metas\Services\Metas;
 use App\Modules\Metas\Services\Puestos;
+use App\Modules\Metas\Services\Tablero;
 
 /** Seguimiento de las metas del Plan de Desarrollo (docs/METAS_PLAN_DESARROLLO.md). */
 final class MetasController extends Controller
@@ -315,6 +316,47 @@ final class MetasController extends Controller
             'misComisiones' => Comisiones::mias(),
             'configura' => Puestos::configura(),
         ]);
+    }
+
+    /** Tablero general: por eje y proyecto, por área o la lista de metas con filtros. */
+    public function tablero(): void
+    {
+        if (!Puestos::veTablero()) {
+            $this->noEncontrado();
+        }
+        $puesto = (string) ($_GET['area'] ?? '');
+        $puesto = isset(Puestos::PUESTOS[$puesto]) ? $puesto : '';
+        $color = (string) ($_GET['color'] ?? '');
+        $color = isset(Tablero::COLORES[$color]) ? $color : '';
+        $proyecto = ctype_digit((string) ($_GET['proyecto'] ?? '')) ? (int) $_GET['proyecto'] : 0;
+        $vista = in_array($_GET['vista'] ?? '', ['ejes', 'areas', 'metas'], true) ? (string) $_GET['vista'] : 'ejes';
+        $metas = Tablero::metas($puesto !== '' ? $puesto : null);
+        if ($proyecto) {
+            $metas = array_filter($metas, static fn(array $m): bool => (int) $m['proyecto'] === $proyecto);
+        }
+        $filtra = $puesto !== '' || $proyecto || $color !== '';
+        $areas = [];
+        if ($vista === 'areas' && !$filtra) {
+            foreach (array_keys(Puestos::PUESTOS) as $p) {
+                if ($suyas = Tablero::metas($p)) {
+                    $areas[$p] = $suyas;
+                }
+            }
+        }
+        $this->vista('tablero', [
+            'titulo' => 'Tablero del Plan de Desarrollo', 'modo' => $filtra ? 'metas' : $vista,
+            'metas' => $metas, 'areas' => $areas, 'puesto' => $puesto, 'proyecto' => $proyecto, 'color' => $color,
+        ]);
+    }
+
+    /** Una meta del tablero: avance por área y por trimestre, con sus entregas. */
+    public function tableroMeta(string $meta): void
+    {
+        $m = Puestos::veTablero() ? (Tablero::metas()[strtoupper($meta)] ?? null) : null;
+        if (!$m) {
+            $this->noEncontrado();
+        }
+        $this->vista('tablero_meta', ['titulo' => 'Meta ' . $m['id'], 'm' => $m, 'trimestres' => Tablero::trimestres($m)]);
     }
 
     private function entregaVisible(string $id): array

@@ -77,6 +77,89 @@ SEMESTRE: el aviso deja de mostrarse a los alumnos que declararon OTRO semestre 
 LÍMITES: los adjuntos en PDF se agregan en el navegador. Los eventos con cartel también se publican en el navegador.
 T,
             ],
+            'metas' => [
+                'titulo' => 'Metas del Plan de Desarrollo: avance, evidencias por revisar y fechas',
+                'ruta' => 'POST /metas/entrega/{id}/revisar',
+                'controlador' => 'app/Modules/Metas/MetasController.php',
+                'campos' => ['decision', 'observaciones'],
+                'texto' => <<<'T'
+CONSULTAR (trazafi_abrir):
+- metas/tablero: avance general con semáforo (solo Planeación, Subdirección Académica y Dirección). Filtros: ?vista=areas, ?vista=metas, ?proyecto=2, ?color=rojo (verde, amarillo, rojo, gris), ?area=ICO. Detalle de una meta: metas/tablero/PD02-05.
+- metas: lo que toca a los puestos de la persona, por trimestre (?ver=2027-T1). Cada entrega: metas/entrega/{id}.
+REVISAR UNA EVIDENCIA (solo quien la valida):
+1. Abre metas/entrega/{id} y muestra a la persona qué se programó, qué se logró y la nota de envío. El archivo .zip se descarga en el navegador: pregunta si ya lo revisó antes de aceptar.
+2. trazafi_enviar con ruta "metas/entrega/{id}/revisar" y campos: decision ("aceptar" o "regresar") y observaciones (obligatorias al regresarla).
+3. Aceptar cuenta para el avance del plan; regresarla avisa a quien la envió.
+LÍMITES: la evidencia (.zip) se sube en el navegador, en metas/entrega/{id}.
+T,
+            ],
+            'comision' => [
+                'titulo' => 'Formar una comisión del Plan de Desarrollo: invitar integrantes y enviarla',
+                'ruta' => 'POST /metas/tarea/{id}/comision',
+                'controlador' => 'app/Modules/Metas/MetasController.php',
+                'campos' => ['accion', 'integrantes', 'papel', 'usuario'],
+                'texto' => <<<'T'
+Lo hace la coordinación responsable de la tarea. {id} es el número de la tarea que aparece en metas.
+1. Abre metas/tarea/{id}: qué pide, postulaciones, integrantes y si ya se envió.
+2. Identifica a cada profesor con trazafi_personas (rol="profesor"); si hay varias coincidencias, pregunta.
+3. trazafi_enviar con ruta "metas/tarea/{id}/comision" y accion:
+   - "invitar": integrantes (lista de ids) y papel ("responsable" o "colaborador"). Manda la invitación: confírmalo.
+   - "papel": usuario (id) y papel nuevo
+   - "quitar": usuario (id)
+   - "cerrar": cierra las postulaciones
+   - "enviar": la manda a aprobación
+   - "aprobar" y "constancia": solo la Subdirección Académica
+POSTULARSE O RESPONDER (profesorado): abre la ficha metas/c/{codigo} y envía a esa misma ruta accion "proponer" (con papel), "retirar", "aceptar" o "rechazar".
+T,
+            ],
+            'acreditacion' => [
+                'titulo' => 'Acreditaciones: avance de las carreras, comisiones por criterio y postulaciones',
+                'ruta' => 'POST /acreditaciones/c/{codigo}/decidir',
+                'controlador' => 'app/Modules/Acreditaciones/CatalogoController.php',
+                'campos' => ['accion', 'postulacion_id'],
+                'texto' => <<<'T'
+CONSULTAR (trazafi_abrir):
+- acreditaciones/tablero: todas las carreras en el corte del semestre (Planeación, Subdirección Académica y Dirección); ?periodo=2026B.
+- acreditaciones/mis: lo que la persona tiene a su cargo. acreditaciones/catalogo: fichas por criterio.
+INTEGRAR UNA COMISIÓN (coordinación de la carrera, Subdirección Académica o administración):
+1. Abre la ficha acreditaciones/c/{codigo}: muestra las postulaciones con su postulacion_id.
+2. trazafi_enviar a la ruta del formulario de esa página con accion: "responsable" o "colaborador" (acepta la postulación con ese papel) o "rechazar", y postulacion_id; "cerrar" o "reabrir" (sin postulacion_id) para la convocatoria.
+VALIDAR evidencias y cortes: abre el criterio (acreditaciones/programa/{id}/{perfil}/{num}) y envía el formulario que muestre; nadie valida lo que subió.
+LÍMITES: las evidencias se suben en el navegador.
+T,
+            ],
+            'oficio' => [
+                'titulo' => 'Redactar un oficio del área y mandarlo a firma',
+                'ruta' => 'POST /oficios/subdireccion',
+                'controlador' => 'app/Modules/Oficios/SubdireccionController.php',
+                'campos' => ['serie', 'plantilla', 'asunto', 'cuerpo_html', 'dest_nombre', 'dest_cargo', 'dest_correo', 'ccp'],
+                'texto' => <<<'T'
+1. Abre oficios/subdireccion/nuevo: el formulario muestra las series (áreas) en las que la persona puede redactar.
+2. Identifica al destinatario con trazafi_personas para no equivocar nombre, cargo ni correo.
+3. trazafi_enviar con ruta "oficios/subdireccion" y campos:
+   - serie: el área que emite, con el valor que muestra el formulario
+   - plantilla: "libre"
+   - asunto
+   - cuerpo_html: el texto en párrafos <p>…</p> (admite <strong> y listas)
+   - dest_nombre (con su grado), dest_cargo y dest_correo
+   - ccp: lista de copias, cada una {"nombre":"…","cargo":"…"} (opcional)
+4. Resultado: queda como BORRADOR sin número y redirige a oficios/subdireccion/{id}. Muéstralo completo a la persona.
+5. Para mandarlo a firma: trazafi_enviar con ruta "oficios/subdireccion/{id}/enviar", sin campos. Ahí toma su número; confírmalo aparte.
+LÍMITES: el justificante de faltas (lleva PDF anexos) y la firma se hacen en el navegador.
+T,
+            ],
+            'firma' => [
+                'titulo' => 'Documentos por firmar: consultarlos y rechazar uno',
+                'ruta' => 'POST /firmas/{id}/rechazar',
+                'controlador' => 'app/Modules/Firmas/FirmasController.php',
+                'campos' => ['motivo'],
+                'texto' => <<<'T'
+1. trazafi_abrir firmas: «Por firmar» reúne todo lo que espera la firma de la persona, de cualquier área.
+2. Abre cada documento con su enlace y resume de qué trata, quién lo envía y qué se firma.
+3. FIRMAR se hace en el navegador: la persona ve el PDF, coloca su firma y la dibuja o usa su garabato guardado. Dale la dirección de la página; no intentes firmar por ella.
+4. RECHAZAR un documento de Firmas: trazafi_enviar con ruta "firmas/{id}/rechazar" y motivo (obligatorio). Avisa a quien lo envió: confírmalo.
+T,
+            ],
         ];
     }
 
