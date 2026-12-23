@@ -2244,14 +2244,14 @@
      "texto": "En resumen: ganas tiempo de clase, el porcentaje siempre está al día, no guardas listas en papel, y cada alumno sabe cómo va desde las primeras semanas."
     },
     {
-     "clave": "7c2b036c47e0065b",
+     "clave": "a11903d3880b4c9b",
      "tipo": "",
-     "texto": "Primero reúne a tu grupo. Abre el menú, entra a «Documentos» y a «Acuerdos de Evaluación», y elige tu materia. Si no aparece, créala con «Agregar grupo»."
+     "texto": "Primero reúne a tu grupo. Abre el menú, entra a «Herramientas» y a «Mis clases», y busca la tarjeta de tu materia. Si no aparece, créala con «Agregar otro grupo»."
     },
     {
-     "clave": "c494b764f9092aa3",
+     "clave": "8b2fb7ff599a0cf4",
      "tipo": "",
-     "texto": "Presiona «Mostrar QR» y proyéctalo en el salón. Tus alumnos lo escanean con su celular, o escriben el código de seis caracteres, y piden unirse."
+     "texto": "En el paso tres, «Acuerdo de evaluación», abre tu grupo. Presiona «Mostrar QR» y proyéctalo en el salón. Tus alumnos lo escanean con su celular, o escriben el código de seis caracteres, y piden unirse."
     },
     {
      "clave": "5d3a5e0594513a2c",
@@ -2264,9 +2264,9 @@
      "texto": "Cada alumno encuentra su código en «Herramientas», «Mis asistencias», con el botón «Mi QR». Si lo quiere en papel, presiona «Imprimir»."
     },
     {
-     "clave": "8d5bc72097ec2491",
+     "clave": "2b27fe3ead8872d9",
      "tipo": "",
-     "texto": "El día de la clase, desde tu celular, entra a «Herramientas» y a «Pasar asistencia». Revisa la fecha y la hora de tu grupo, y presiona el botón «Pasar asistencia»."
+     "texto": "El día de la clase, desde tu celular, entra a «Herramientas» y a «Mis clases». En el paso uno de tu grupo, revisa la fecha y la hora, y presiona el botón «Pasar asistencia»."
     },
     {
      "clave": "0da982edb9030a2c",
@@ -2282,6 +2282,11 @@
      "clave": "1f81b4211ebe9b78",
      "tipo": "",
      "texto": "A quien no trajo su código lo marcas en «Lista a mano». Al terminar, presiona «Guardar lista»."
+    },
+    {
+     "clave": "e2cee90637f0196f",
+     "tipo": "",
+     "texto": "Traza FI te pregunta qué se vio en la sesión. Deja marcado el tema de tu planeación o, si viste otro, elígelo de la lista del programa, y presiona «Confirmar»."
     },
     {
      "clave": "ca792ca5ea0aed54",
@@ -2418,9 +2423,9 @@
      "texto": "Se aceptan tres casos: eventos de la UAEMéx, eventos académicos externos, y enfermedad o accidente. El alumno lo pide con sus documentos, a más tardar siete días después."
     },
     {
-     "clave": "63bbbb303c335a9c",
+     "clave": "9807f16f02013b21",
      "tipo": "",
-     "texto": "Veamos un caso. En «Documentos», «Acuerdos de Evaluación», abre tu grupo de Termodinámica. En la lista de alumnos, Paula tiene seis faltas y setenta por ciento de asistencia."
+     "texto": "Veamos un caso. En «Herramientas», «Mis clases», abre tu grupo de Termodinámica desde el paso tres. En la lista de alumnos, Paula tiene seis faltas y setenta por ciento de asistencia."
     },
     {
      "clave": "bf781abd3f12438e",
@@ -2535,9 +2540,9 @@
      "texto": "Cuando lleva firma, tus alumnos tienen ocho días. Quien no firma queda registrado así, sin detener a los demás, y el acuerdo se cierra con las firmas que haya."
     },
     {
-     "clave": "a53d0f787e7e2d36",
+     "clave": "696e14bab231f340",
      "tipo": "",
-     "texto": "Vamos a hacerlo. Abre el menú, entra a «Documentos» y a «Acuerdos de Evaluación», y elige tu grupo. Si va a llevar firma, primero acepta a tus alumnos; después presiona «Agregar acuerdo»."
+     "texto": "Vamos a hacerlo. Abre el menú, entra a «Herramientas» y a «Mis clases». En el paso tres de tu grupo, presiona «Hacer el acuerdo». Si va a llevar firma, primero acepta a tus alumnos; después presiona «Agregar acuerdo»."
     },
     {
      "clave": "30f8bba6384ce3f5",
@@ -2590,9 +2595,254 @@
      "texto": "Para elegir, hazte una pregunta. ¿Empiezas de cero? Ármalo aquí. ¿Ya tienes tu formato? Sube tu PDF a firma. ¿Solo quieres informar? Publícalo sin firma. Si dudas, prefiere una con firma."
     },
     {
-     "clave": "c5f24c24a25a1246",
+     "clave": "3c4ccb8c1c2ef5b3",
      "tipo": "",
-     "texto": "En «Acuerdos de Evaluación», cada grupo dice «Con acuerdo» o «Sin acuerdo», y de un vistazo sabes cuáles te faltan."
+     "texto": "En «Mis clases», el paso tres de cada grupo dice si su acuerdo ya está publicado, y de un vistazo sabes cuáles te faltan."
+    }
+   ]
+  },
+  {
+   "numero": "33",
+   "guion": "profesor/grupos/05_planeacion_didactica",
+   "titulo": "¿Cómo revisar y ajustar tu planeación didáctica?",
+   "parrafos": [
+    {
+     "clave": "4b550851aab20fea",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo revisar y ajustar tu planeación didáctica?"
+    },
+    {
+     "clave": "b1af63103b23d249",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Herramientas» y a «Mis clases». En el paso dos de tu grupo, «Planeación didáctica», presiona «Ver temas y fechas»."
+    },
+    {
+     "clave": "a39af1ee81fe854e",
+     "tipo": "",
+     "texto": "La primera vez, captura tu horario: un renglón por cada día que das clase, con la hora en que empieza y la hora en que termina. Presiona «Guardar horario»."
+    },
+    {
+     "clave": "f5e8754fb4639d46",
+     "tipo": "",
+     "texto": "En «Temas y fechas» ya están los temas del programa de estudios de tu asignatura, repartidos por semana. Es la planeación que propone la Facultad, y te dice qué tema ves cada semana."
+    },
+    {
+     "clave": "f4a6795c71985c67",
+     "tipo": "",
+     "texto": "Las fechas salen de tu horario y del calendario escolar: ya descuentan los días festivos y las vacaciones, y dejan libres las semanas de los exámenes parciales."
+    },
+    {
+     "clave": "be6d02c1e9832450",
+     "tipo": "",
+     "texto": "En «Exámenes», elige en cuál de tus clases aplicas el primer parcial y presiona «Fijar fecha y avisar». Tus alumnos reciben un aviso en Traza FI y lo ven en su calendario. Si después cambias la fecha, se les avisa otra vez."
+    },
+    {
+     "clave": "10ed374b4a051d7f",
+     "tipo": "",
+     "texto": "El ordinario, el extraordinario y el título de suficiencia los publica la Subdirección Académica, con la misma fecha y hora para todos los grupos de la asignatura."
+    },
+    {
+     "clave": "fc49023ac4184079",
+     "tipo": "",
+     "texto": "Para ajustar la planeación, baja a «Editar mi planeación». En cada tema escribe en qué semana lo empiezas y en cuál lo terminas. Las semanas de parcial no se cuentan."
+    },
+    {
+     "clave": "06527032fdcaa8d4",
+     "tipo": "",
+     "texto": "En «Observaciones» anota si faltó o sobró tiempo. Esas notas sirven en la próxima reestructuración del plan de estudios: muestran si los contenidos se cubren en el tiempo planeado y ayudan a la comisión a decidir qué modificar."
+    },
+    {
+     "clave": "eed025a11c1a5436",
+     "tipo": "",
+     "texto": "Presiona «Guardar mi planeación». Desde ese momento es solo tuya: no cambia la de la Facultad ni la de otros profesores, y te sirve de patrón para los próximos semestres."
+    },
+    {
+     "clave": "b4a8274ce7fe0f21",
+     "tipo": "",
+     "texto": "Si prefieres empezar de nuevo, «Volver a la planeación de la Facultad» descarta tus cambios."
+    },
+    {
+     "clave": "4bea6209069b0fa1",
+     "tipo": "",
+     "texto": "Cada vez que pasas lista, Traza FI te pregunta qué se vio en la sesión. Deja marcado el tema de tu planeación o, si viste otro, elígelo de la lista del programa, sin escribir nada, y presiona «Confirmar»."
+    },
+    {
+     "clave": "2e7e4e648c35526d",
+     "tipo": "",
+     "texto": "Con eso, en tu planeación se llena solo «Planeado contra lo que has visto». «Descargar planeado contra ejecutado» te da el reporte para revisar tu planeación antes del siguiente semestre."
+    }
+   ]
+  },
+  {
+   "numero": "34",
+   "guion": "profesor/grupos/06_evidencias_del_curso",
+   "titulo": "¿Cómo entregar las evidencias de tu curso?",
+   "parrafos": [
+    {
+     "clave": "29dfb1b6a0526191",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo entregar las evidencias de tu curso?"
+    },
+    {
+     "clave": "36c86bf5b36121c0",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Herramientas» y a «Mis clases». En el paso cuatro de tu grupo, «Evidencias del curso», presiona «Subir evidencias»."
+    },
+    {
+     "clave": "fc9d913a2683e5a0",
+     "tipo": "",
+     "texto": "Las evidencias son el folder bolsa que entregas en Servicios Escolares, pero en digital: exámenes, tareas, proyectos y listas. Sirven para las acreditaciones y para cuando un alumno solicita una revisión."
+    },
+    {
+     "clave": "791a2cee9327a038",
+     "tipo": "",
+     "texto": "Si las tienes en digital, junta tus archivos en una sola carpeta comprimida, en ZIP, de hasta diez megabytes, y selecciónala en «Carpeta ZIP»."
+    },
+    {
+     "clave": "870d36a98b6b1233",
+     "tipo": "",
+     "texto": "Si pesa más, súbela a tu nube y pega aquí el enlace. Revisa que dé permiso de lectura a cualquier persona que tenga el enlace; de otro modo no se podrá abrir."
+    },
+    {
+     "clave": "1eee56867708bf37",
+     "tipo": "",
+     "texto": "Si el resto está en papel, marca la casilla y describe brevemente qué contiene; por ejemplo, exámenes parciales en papel. Ese folder bolsa lo entregas sellado en Servicios Escolares."
+    },
+    {
+     "clave": "1be600b2f955a7c2",
+     "tipo": "",
+     "texto": "Presiona «Guardar evidencias». Puedes volver cuando quieras para reemplazar la carpeta o cambiar la descripción."
+    }
+   ]
+  },
+  {
+   "numero": "35",
+   "guion": "profesor/grupos/07_disponibilidad_proximo_semestre",
+   "titulo": "¿Cómo registrar tu disponibilidad para el próximo semestre?",
+   "parrafos": [
+    {
+     "clave": "efc8686265e38d62",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo registrar tu disponibilidad para el próximo semestre?"
+    },
+    {
+     "clave": "e27579fdec2b0633",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Herramientas» y a «Mis clases», y baja hasta el final, a «Disponibilidad próximo semestre». Mientras el registro esté abierto, presiona «Llenar mi disponibilidad»."
+    },
+    {
+     "clave": "69d77e5311b694ff",
+     "tipo": "",
+     "texto": "En el paso uno, escribe el nombre de una asignatura que puedas impartir, elígela de la lista y presiona «Agregar». Repite con cada una."
+    },
+    {
+     "clave": "a471657750cb0d1a",
+     "tipo": "",
+     "texto": "Si en una asignatura tienes definitividad, marca su casilla «Tengo definitividad»."
+    },
+    {
+     "clave": "aa4646d0efdf6b15",
+     "tipo": "",
+     "texto": "En el paso dos, toca cada bloque de dos horas en que puedes dar clase; queda en verde. Hay bloques de lunes a sábado, de las siete de la mañana a las nueve de la noche. El sábado, el último es de una a tres de la tarde."
+    },
+    {
+     "clave": "33616b7f707cccbd",
+     "tipo": "",
+     "texto": "Si solo marcas horarios de siete de la mañana a una de la tarde, aparece un aviso: son las horas de mayor demanda, y conviene ofrecer más para que sea más fácil asignarte grupos."
+    },
+    {
+     "clave": "c4e341b48a4c97c0",
+     "tipo": "",
+     "texto": "Si necesitas aclarar algo, escríbelo en «Observaciones». Presiona «Enviar mi disponibilidad». Puedes cambiarla mientras el registro siga abierto."
+    }
+   ]
+  },
+  {
+   "numero": "36",
+   "guion": "alumno/clases/01_temas_examenes_y_parciales",
+   "titulo": "¿Cómo ver los temas y las fechas de examen de tus materias?",
+   "parrafos": [
+    {
+     "clave": "65776a42cf7c2baf",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo ver los temas y las fechas de examen de tus materias?"
+    },
+    {
+     "clave": "525897b8aa250fe6",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Herramientas» y a «Mis asistencias», y elige tu materia."
+    },
+    {
+     "clave": "33e7ebfacd1e7086",
+     "tipo": "",
+     "texto": "En «Exámenes» están la fecha y la hora de cada examen. Los parciales los fija tu profesor; el ordinario, el extraordinario y el título de suficiencia los publica la Subdirección Académica. Si una fecha cambia, te llega un aviso en Traza FI."
+    },
+    {
+     "clave": "1eceea984868a2f7",
+     "tipo": "",
+     "texto": "Cuando te entreguen un parcial, anota aquí cuánto sacaste y presiona «Guardar». Es voluntario. Solo lo ven tú y el área de tutoría, para ofrecerte apoyo durante el semestre y no esperar al final."
+    },
+    {
+     "clave": "b187d34b3bcf565f",
+     "tipo": "",
+     "texto": "Más abajo, «Temas y fechas del curso» te dice qué tema toca cada semana, según la planeación de tu profesor."
+    },
+    {
+     "clave": "c268583c616c044b",
+     "tipo": "",
+     "texto": "Tus exámenes también aparecen en «Mi Calendario», marcados con la palabra «Examen», junto con tus demás actividades."
+    }
+   ]
+  },
+  {
+   "numero": "37",
+   "guion": "personal/clases/01_administrar_las_clases",
+   "titulo": "¿Cómo administrar las clases del semestre desde la Subdirección Académica?",
+   "parrafos": [
+    {
+     "clave": "bd90ebdc86910b3e",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo administrar las clases del semestre desde la Subdirección Académica?"
+    },
+    {
+     "clave": "151c2b1b07a5273b",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Herramientas» y a «Clases», y elige el semestre. «Avance del semestre» muestra, por carrera, cuántos grupos tienen ya horario, planeación, acuerdo y evidencias."
+    },
+    {
+     "clave": "7adeab52709a2ce4",
+     "tipo": "",
+     "texto": "Toca una carrera para ver sus asignaturas, y una asignatura para ver a cada profesor: si capturó su horario, si usa la planeación de la Facultad o una propia, si publicó su acuerdo y si subió evidencias."
+    },
+    {
+     "clave": "efd55a32c9a2e33a",
+     "tipo": "",
+     "texto": "En «Disponibilidad de profesores» escribes el semestre que se planea y las fechas en que se abre y se cierra el registro. Mientras esté abierto, cada profesor ve el formulario al final de «Mis clases». Presiona «Guardar periodo»."
+    },
+    {
+     "clave": "fb54ef54fee5c454",
+     "tipo": "",
+     "texto": "Debajo aparecen las respuestas recibidas: las asignaturas que cada profesor puede impartir, si tiene definitividad y sus horarios. Con «Descargar en Excel» te llevas la lista para armar los horarios."
+    },
+    {
+     "clave": "32b5115d81135032",
+     "tipo": "",
+     "texto": "En «Exámenes ordinario, extraordinario y a título» cargas las fechas con un archivo de Excel. Descarga la «Plantilla», llénala con un renglón por asignatura y por examen, y presiona «Cargar exámenes». Si un renglón está mal, no se guarda ninguno."
+    },
+    {
+     "clave": "fec976edcf739c52",
+     "tipo": "",
+     "texto": "También puedes capturar uno: elige la asignatura, el examen, la fecha y la hora, y presiona «Guardar y avisar». La fecha y la hora son las mismas para todos los grupos de la asignatura."
+    },
+    {
+     "clave": "706903d7aa5128d7",
+     "tipo": "",
+     "texto": "Cada vez que cargas o cambias un examen, los alumnos y los profesores de esos grupos reciben un aviso en Traza FI y lo ven en su calendario."
+    },
+    {
+     "clave": "abd7cdaba37a1bb1",
+     "tipo": "",
+     "texto": "Arriba, «Parciales para tutoría» reúne lo que los alumnos anotaron de sus parciales, de la calificación más baja a la más alta, para ofrecerles apoyo durante el semestre."
     }
    ]
   }

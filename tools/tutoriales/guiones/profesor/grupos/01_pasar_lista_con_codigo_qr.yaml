@@ -90,20 +90,20 @@ pasos:
       - lamina: [asistencia, H-3, "guardas"]
       - lamina: [asistencia, H-4, "cada alumno"]
   - decir: >-
-      Primero reúne a tu grupo. Abre el menú, entra a «Documentos» y a «Acuerdos de Evaluación», y elige tu materia. Si no
-      aparece, créala con «Agregar grupo».
+      Primero reúne a tu grupo. Abre el menú, entra a «Herramientas» y a «Mis clases», y busca la tarjeta de tu materia. Si
+      no aparece, créala con «Agregar otro grupo».
     hacer:
       - sitio: "Abre"
       - actor: [Gabriel Ejemplo, Profesor]
-      - menu: [Documentos, "Acuerdos de Evaluación"]
-      - resaltar: "main .tarjeta-depto:has-text('Termodinámica')"
-      - resaltar: "main a:has-text('Agregar grupo')"
+      - menu: [Herramientas, "Mis clases"]
+      - resaltar: "#grupo-{g_id} .mc-cab"
+      - resaltar: "main a:has-text('Agregar otro grupo')"
   - decir: >-
-      Presiona «Mostrar QR» y proyéctalo en el salón. Tus alumnos lo escanean con su celular, o escriben el código de seis
-      caracteres, y piden unirse.
+      En el paso tres, «Acuerdo de evaluación», abre tu grupo. Presiona «Mostrar QR» y proyéctalo en el salón. Tus alumnos
+      lo escanean con su celular, o escriben el código de seis caracteres, y piden unirse.
     hacer:
       - quitar_resaltes: ""
-      - clic: "main .tarjeta-depto >> nth=0"
+      - clic: "#grupo-{g_id} .mc-paso:has-text('Acuerdo de evaluación') a.btn"
       - cargar: ""
       - clic: "main a:has-text('Mostrar QR')"
       - cargar: ""
@@ -132,16 +132,16 @@ pasos:
       - cargar: ""
       - resaltar: "main button:has-text('Imprimir')"
   - decir: >-
-      El día de la clase, desde tu celular, entra a «Herramientas» y a «Pasar asistencia». Revisa la fecha y la hora de tu
-      grupo, y presiona el botón «Pasar asistencia».
+      El día de la clase, desde tu celular, entra a «Herramientas» y a «Mis clases». En el paso uno de tu grupo, revisa la
+      fecha y la hora, y presiona el botón «Pasar asistencia».
     hacer:
       - sesion: ["{correo}", "{clave}"]
       - ir: ""
       - actor: [Gabriel Ejemplo, Profesor]
-      - menu: [Herramientas, "Pasar asistencia"]
-      - resaltar: "main input[name=fecha]"
-      - resaltar: "main input[name=hora]"
-      - clic: "main button:has-text('Pasar asistencia')"
+      - menu: [Herramientas, "Mis clases"]
+      - resaltar: "#grupo-{g_id} input[name=fecha]"
+      - resaltar: "#grupo-{g_id} input[name=hora]"
+      - clic: "#grupo-{g_id} button:has-text('Pasar asistencia')"
       - cargar: ""
   - decir: >-
       Presiona «Abrir la cámara» y acerca el código de cada alumno. Aparece su nombre, suena un aviso y queda marcado en la
@@ -169,6 +169,17 @@ pasos:
       - clic: "#es-lista button:has-text('Guardar lista')"
       - cargar: ""
       - resaltar: ".flash"
+  - decir: >-
+      Traza FI te pregunta qué se vio en la sesión. Deja marcado el tema de tu planeación o, si viste otro, elígelo de la
+      lista del programa, y presiona «Confirmar».
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#tema"
+      - clic: "#tema summary"
+      - marcar: "#tema details input[name='temas[]'] >> nth=0"
+      - clic: "#es-tema button.btn-primario"
+      - cargar: ""
+      - resaltar: "#tema .chip"
   # Pantalla: barras del tiempo conectado y la línea de la mitad del promedio.
   - decir: >-
       Si la clase fue en Teams, no pasas lista: descargas su reporte de asistencia. Cuenta como presente quien estuvo

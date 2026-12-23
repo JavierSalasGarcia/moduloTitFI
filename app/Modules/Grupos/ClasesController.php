@@ -1,0 +1,230 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Modules\Grupos;
+
+use App\Core\Audit;
+use App\Core\Auth;
+use App\Modules\Grupos\Services\Asistencias;
+use App\Modules\Grupos\Services\Clases;
+use App\Modules\Grupos\Services\Disponibilidad;
+use App\Modules\Grupos\Services\Evidencias;
+use App\Modules\Grupos\Services\Grupos;
+
+/** «Mis clases»: asistencia, planeación didáctica, exámenes y tema visto de cada grupo del profesor (docs/MIS_CLASES.md). */
+final class ClasesController extends Base
+{
+    private function grupo(string $id): array
+    {
+        return Grupos::propio((int) $id) ?? $this->noEncontrado();
+    }
+
+    /** Entrada del menú: los grupos del profesor con sus tres funciones, en el orden en que se usan. */
+    public function index(): void
+    {
+        if (!Grupos::esPersonal()) {
+            $this->noEncontrado();
+        }
+        \App\Modules\Grupos\Services\ClasesAdmin::vincularPorNombre(Auth::id());
+        $grupos = array_values(array_filter(Grupos::lista(Auth::id()), static fn(array $g): bool => (bool) $g['activo']));
+        foreach ($grupos as &$g) {
+            $g['horario'] = Clases::horario((int) $g['id']);
+            $g['esta_semana'] = [];
+            if ((int) ($g['asignatura_id'] ?? 0) > 0) {
+                $semanas = Clases::semanas($g);
+                $n = Clases::semanaDe($semanas, date('Y-m-d'));
+                // Solo si hoy cae en esa semana: en vacaciones o al terminar el semestre no se muestra una semana pasada.
+                $g['esta_semana'] = $n !== null && date('Y-m-d') <= date('Y-m-d', strtotime($semanas[$n]['lunes'] . ' +6 days')) ? (Clases::programa($g)['filas'][$n] ?? []) : [];
+            }
+            $g['evidencias'] = Evidencias::de((int) $g['id']);
+        }
+        unset($g);
+        $v = Disponibilidad::ventana();
+        $this->vista('clases', ['titulo' => 'Mis clases', 'grupos' => $grupos, 'ventana' => $v, 'mia' => Disponibilidad::de(Auth::id(), $v['periodo'])]);
+    }
+
+    public function planeacion(string $id): void
+    {
+        $g = $this->grupo($id);
+        header('Cache-Control: no-store, private');
+        $aid = (int) ($g['asignatura_id'] ?? 0);
+        $this->vista('planeacion', ['titulo' => 'Planeación didáctica', 'g' => $g, 'asignatura' => Clases::asignatura($aid), 'temas' => Clases::temas($aid),
+            'horario' => Clases::horario((int) $g['id']), 'programa' => Clases::programa($g), 'planes' => Clases::planes(),
+            'reporte' => $aid ? Clases::reporte($g) : null]);
+    }
+
+    public function asignatura(string $id): void
+    {
+        $g = $this->grupo($id);
+        $this->intentar(fn() => Clases::vincular($g, (int) $this->post('asignatura_id')), "clases/{$g['id']}/planeacion");
+        Audit::record('clases::asignatura', 'correcto', 'Grupo #' . $g['id'] . ' → asignatura #' . (int) $this->post('asignatura_id'));
+        flash('exito', 'Listo: ya están los temas del programa de estudios. Revisa la planeación.');
+        redirigir("clases/{$g['id']}/planeacion");
+    }
+
+    public function horario(string $id): void
+    {
+        $g = $this->grupo($id);
+        $filas = [];
+        foreach ((array) ($_POST['dia'] ?? []) as $i => $dia) {
+            $filas[] = ['dia' => $dia, 'inicio' => $_POST['inicio'][$i] ?? '', 'fin' => $_POST['fin'][$i] ?? '', 'salon' => $_POST['salon'][$i] ?? ''];
+        }
+        $this->intentar(fn() => Clases::guardarHorario($g, $filas), "clases/{$g['id']}/planeacion#horario");
+        Audit::record('clases::horario', 'correcto', 'Grupo #' . $g['id']);
+        flash('exito', 'Horario guardado. Las fechas de la planeación ya consideran tus días de clase.');
+        redirigir("clases/{$g['id']}/planeacion");
+    }
+
+    /** Guarda la planeación del profesor del grupo; no cambia la de la Facultad ni la de otros profesores. */
+    public function guardarPlaneacion(string $id): void
+    {
+        $g = $this->grupo($id);
+        $this->intentar(fn() => Clases::guardarPlaneacion((int) $g['asignatura_id'], (int) $g['profesor_id'], $_POST), "clases/{$g['id']}/planeacion#editar");
+        Audit::record('clases::planeacion', 'correcto', 'Asignatura #' . (int) $g['asignatura_id'] . ' · profesor #' . (int) $g['profesor_id']);
+        flash('exito', 'Tu planeación quedó guardada. Es solo tuya y sirve para tus próximos semestres.');
+        redirigir("clases/{$g['id']}/planeacion");
+    }
+
+    public function restaurar(string $id): void
+    {
+        $g = $this->grupo($id);
+        Clases::restaurar((int) $g['asignatura_id'], (int) $g['profesor_id']);
+        Audit::record('clases::planeacion_restaurada', 'correcto', 'Asignatura #' . (int) $g['asignatura_id'] . ' · profesor #' . (int) $g['profesor_id']);
+        flash('exito', 'Volviste a la planeación de la Facultad.');
+        redirigir("clases/{$g['id']}/planeacion");
+    }
+
+    /** Parciales: el profesor elige la clase en que se aplican, dentro del periodo oficial. Los demás exámenes los carga la Subdirección por asignatura. */
+    public function examen(string $id): void
+    {
+        $g = $this->grupo($id);
+        $tipo = $this->post('tipo');
+        [$fecha, $hora] = array_pad(explode('|', $this->post('clase'), 2), 2, '');
+        $cambio = $this->intentar(fn(): bool => Clases::fijarParcial($g, $tipo, $fecha, $hora, $this->post('salon')), "clases/{$g['id']}/planeacion#examenes");
+        if ($cambio) {
+            Audit::record('clases::examen', 'correcto', 'Grupo #' . $g['id'] . ' · ' . $tipo . ' · ' . $fecha . ' ' . $hora);
+        }
+        flash('exito', $cambio ? 'Fecha guardada. Tus alumnos ya recibieron el aviso en Traza.' : 'La fecha ya estaba así; no se envió ningún aviso.');
+        redirigir("clases/{$g['id']}/planeacion#examenes");
+    }
+    /** Al pasar lista: el profesor confirma el tema visto eligiéndolo de la lista del programa. */
+    public function confirmarSesion(string $id): void
+    {
+        $s = Asistencias::sesion((int) $id);
+        $g = $s ? Grupos::propio((int) $s['grupo_id']) : null;
+        if (!$g) {
+            $this->noEncontrado();
+        }
+        $this->intentar(fn() => Clases::confirmarSesion($g, $s, $this->post('actividad'), (array) ($_POST['temas'] ?? [])), 'herramientas/asistencia/' . (int) $s['id']);
+        Audit::record('clases::tema_visto', 'correcto', 'Sesión #' . $s['id']);
+        flash('exito', 'Quedó registrado lo que se vio en la sesión.');
+        redirigir('herramientas/asistencia/' . (int) $s['id']);
+    }
+
+    /** Planeado contra ejecutado en CSV, para ajustar la planeación del siguiente semestre. */
+    public function reporte(string $id): void
+    {
+        $g = $this->grupo($id);
+        $r = Clases::reporte($g);
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="planeado_vs_ejecutado_grupo_' . (int) $g['id'] . '.csv"');
+        header('Cache-Control: no-store, private');
+        $f = fopen('php://output', 'w');
+        fwrite($f, "\xEF\xBB\xBF");
+        fputcsv($f, csv_fila([$g['materia'], 'Grupo ' . $g['grupo'], $g['periodo'], $g['profesor']]), ',', '"', '');
+        fputcsv($f, ['Unidad', 'Tema', 'Título', 'Semana planeada', 'Fechas planeadas', 'Fechas en que se vio', 'Sesiones', 'Resultado', 'Observaciones del profesor'], ',', '"', '');
+        foreach ($r['temas'] as $t) {
+            fputcsv($f, csv_fila([$t['unidad'], $t['clave'], $t['titulo'], $t['semana'] === null ? '' : ($t['semana'] === $t['hasta'] ? $t['semana'] : $t['semana'] . ' a ' . $t['hasta']),
+                $t['planeado'], $t['visto'], $t['sesiones'], ucfirst($t['estado']), $t['nota']]), ',', '"', '');
+        }
+        fputcsv($f, [], ',', '"', '');
+        $s = $r['sesiones'];
+        fputcsv($f, ['Sesiones registradas', $s['total'], 'Clases', $s['clase'], 'Exámenes', $s['examen'], 'Revisiones', $s['revision'], 'Sin clase', $s['sin_clase'], 'Sin confirmar tema', $s['sin_confirmar']], ',', '"', '');
+        fclose($f);
+        Audit::record('clases::reporte', 'correcto', 'Grupo #' . $g['id']);
+        exit;
+    }
+
+    // ------------------------------------------------------------------ evidencias del curso
+
+    public function evidencias(string $id): void
+    {
+        $g = $this->grupo($id);
+        header('Cache-Control: no-store, private');
+        $this->vista('evidencias', ['titulo' => 'Evidencias del curso', 'g' => $g, 'e' => Evidencias::de((int) $g['id'])]);
+    }
+
+    public function guardarEvidencias(string $id): void
+    {
+        $g = $this->grupo($id);
+        $this->intentar(fn() => Evidencias::guardar($g, $_FILES['carpeta'] ?? null, $_POST), "clases/{$g['id']}/evidencias");
+        Audit::record('clases::evidencias', 'correcto', 'Grupo #' . $g['id']);
+        flash('exito', 'Evidencias guardadas. Puedes actualizarlas cuando quieras.');
+        redirigir("clases/{$g['id']}/evidencias");
+    }
+
+    public function quitarEvidencias(string $id): void
+    {
+        $g = $this->grupo($id);
+        Evidencias::quitarArchivo($g);
+        Audit::record('clases::evidencias_quitadas', 'correcto', 'Grupo #' . $g['id']);
+        flash('exito', 'Se quitó la carpeta ZIP.');
+        redirigir("clases/{$g['id']}/evidencias");
+    }
+
+    /** Descarga de la carpeta ZIP: el profesor del grupo y la Subdirección Académica. */
+    public function carpetaEvidencias(string $id): void
+    {
+        $g = $this->grupo($id);
+        $e = Evidencias::de((int) $g['id']);
+        $f = Evidencias::ruta($e) ?? $this->noEncontrado();
+        Audit::record('clases::evidencias_descarga', 'correcto', 'Grupo #' . $g['id']);
+        header('Content-Type: application/zip');
+        header('Content-Length: ' . filesize($f));
+        header('Content-Disposition: attachment; filename="evidencias_grupo_' . (int) $g['id'] . '.zip"');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: no-store, private');
+        readfile($f);
+        exit;
+    }
+
+    // ------------------------------------------------------------------ disponibilidad del próximo semestre
+
+    public function disponibilidad(): void
+    {
+        if (!Grupos::esPersonal()) {
+            $this->noEncontrado();
+        }
+        $v = Disponibilidad::ventana();
+        header('Cache-Control: no-store, private');
+        $this->vista('disponibilidad', ['titulo' => 'Disponibilidad próximo semestre', 'v' => $v, 'mia' => Disponibilidad::de(Auth::id(), $v['periodo']), 'catalogo' => Disponibilidad::catalogo()]);
+    }
+
+    public function guardarDisponibilidad(): void
+    {
+        $v = Disponibilidad::ventana();
+        if (!Grupos::esPersonal() || !$v['abierta']) {
+            $this->noEncontrado();
+        }
+        $this->intentar(fn() => Disponibilidad::guardar(Auth::id(), $v['periodo'], $_POST), 'clases/disponibilidad');
+        Audit::record('clases::disponibilidad', 'correcto', 'Semestre ' . $v['periodo']);
+        $mia = Disponibilidad::de(Auth::id(), $v['periodo']);
+        flash(Disponibilidad::soloAltaDemanda($mia['bloques']) ? 'alerta' : 'exito', Disponibilidad::soloAltaDemanda($mia['bloques'])
+            ? 'Guardamos tu disponibilidad. Solo marcaste horarios de 7 a 13 h, que son los de mayor demanda: te recomendamos agregar más horas para que sea más fácil asignarte grupos.'
+            : 'Guardamos tu disponibilidad. Puedes cambiarla hasta el ' . date('d/m/Y', (int) strtotime($v['hasta'])) . '.');
+        redirigir('clases/disponibilidad');
+    }
+
+    /** El alumno anota lo que sacó en un parcial para que tutoría pueda apoyarlo durante el semestre. */
+    public function calificacion(string $id): void
+    {
+        $gid = (int) $id;
+        if (!Grupos::esAlumno() || !Grupos::esDelGrupo($gid, Auth::id())) {
+            $this->noEncontrado();
+        }
+        $this->intentar(fn() => Clases::registrarCalificacion($gid, Auth::id(), $this->post('tipo'), $this->post('calificacion')), "acuerdos-evaluacion/materia/$gid#examenes");
+        Audit::record('clases::calificacion_parcial', 'correcto', 'Grupo #' . $gid . ' · ' . $this->post('tipo'));
+        flash('exito', 'Guardamos tu calificación. Solo la ven tú y el área de tutoría.');
+        redirigir("acuerdos-evaluacion/materia/$gid#examenes");
+    }
+}

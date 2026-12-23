@@ -13,10 +13,13 @@ Tu cuenta de profesora o profesor concentra lo que la Facultad te dirige (oficio
 
 | Necesito… | Dónde | Guía paso a paso |
 |---|---|---|
-| Llevar mis grupos y su acuerdo de evaluación | {{menu:acuerdos-evaluacion}} | — |
-| Pasar asistencia con el celular | {{menu:herramientas/asistencias}} | — |
-| Registrar la asistencia de una clase en Teams | {{menu:acuerdos-evaluacion}} | — |
-| Ver los justificantes de mis alumnos | {{menu:acuerdos-evaluacion}} | — |
+| Pasar asistencia con el celular | {{menu:herramientas/asistencias}} | ¿Cómo pasar lista con código QR y qué ganas al usarlo? |
+| Ver qué tema toca cada semana y fijar mis parciales | {{menu:herramientas/asistencias}} | ¿Cómo revisar y ajustar tu planeación didáctica? |
+| Publicar el acuerdo de evaluación de un grupo | {{menu:herramientas/asistencias}} | ¿Para qué sirve el acuerdo de evaluación y cuál de sus tres modalidades te conviene? |
+| Entregar las evidencias de mi curso | {{menu:herramientas/asistencias}} | ¿Cómo entregar las evidencias de tu curso? |
+| Decir qué puedo impartir el próximo semestre y en qué horarios | {{menu:herramientas/asistencias}} | ¿Cómo registrar tu disponibilidad para el próximo semestre? |
+| Registrar la asistencia de una clase en Teams | {{menu:herramientas/asistencias}} | ¿Cómo pasar lista con código QR y qué ganas al usarlo? |
+| Ver los justificantes de mis alumnos | {{menu:herramientas/asistencias}} | ¿Qué pasa con un justificante si pasas lista con Traza FI? |
 | Activar mi cuenta y ver mis oficios | {{menu:eventos/oficios}} | ¿Cómo activar tu cuenta de profesor y consultar tus oficios? |
 | Capturar mi plan horario | {{menu:plan-horario}} | ¿Cómo capturar tu Plan Horario? |
 | Firmar lo que espera mi firma | {{menu:firmas}} | ¿Cómo firmar documentos y verificar un PDF firmado? |

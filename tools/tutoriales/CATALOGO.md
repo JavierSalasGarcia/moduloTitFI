@@ -79,6 +79,15 @@ ensayaron completos en el sitio local (`ensayo.py`) y su video se genera cuando 
 | 30 | ¿Qué haces con un justificante si no pasas lista con Traza FI? | profesores | `profesor/grupos/02_justificantes_sin_pasar_lista` | 16 |
 | 31 | ¿Qué pasa con un justificante si pasas lista con Traza FI? | profesores | `profesor/grupos/03_justificantes_si_pasas_lista` | 14 |
 | 32 | ¿Para qué sirve el acuerdo de evaluación y cuál de sus tres modalidades te conviene? | profesores | `profesor/grupos/04_acuerdo_de_evaluacion` | 23 |
+| 33 | ¿Cómo revisar y ajustar tu planeación didáctica? | profesores | `profesor/grupos/05_planeacion_didactica` | 12 |
+| 34 | ¿Cómo entregar las evidencias de tu curso? | profesores | `profesor/grupos/06_evidencias_del_curso` | 6 |
+| 35 | ¿Cómo registrar tu disponibilidad para el próximo semestre? | profesores | `profesor/grupos/07_disponibilidad_proximo_semestre` | 6 |
+| 36 | ¿Cómo ver los temas y las fechas de examen de tus materias? | alumnos | `alumno/clases/01_temas_examenes_y_parciales` | 5 |
+| 37 | ¿Cómo administrar las clases del semestre desde la Subdirección Académica? | Subdirección Académica | `personal/clases/01_administrar_las_clases` | 8 |
+
+Del 33 al 37 (2026-12-23) son de «Mis clases»: sin láminas; sus datos de ejemplo los arma el caso `gru_clases` de `preparar_grupos.php`. Se recorrieron en el
+sitio local con `tools/manual_sitio/capturas.py`; falta el ensayo con tiempos (`ensayo.py`) y grabar la voz. El 29, el 31 y el 32 cambiaron con el menú
+«Mis clases»: sus párrafos nuevos hay que grabarlos.
 
 Del 29 al 32 (2026-12-23) son del módulo Grupos: llevan muchas láminas (`laminas/asistencia.html`, `justificantes.html` y `acuerdo.html`), sus datos de ejemplo
 los arma `preparar_grupos.php` y ya se ensayaron completos en horizontal y en vertical. La cámara del 29 es simulada (acción `camara`).

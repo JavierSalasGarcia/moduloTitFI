@@ -33,6 +33,8 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 
 - **Listas largas: un solo cuadro** donde se escribe y se elige. Jamás un «Filtrar…» aparte (`combo()` en `ux.js`).
 - **Nada de «acceso restringido»:** lo que la persona no puede usar no le aparece.
+- **Profesores: interfaz sumamente intuitiva.** No están familiarizados con estas herramientas: pasos numerados, una frase que
+  diga qué hacer, botones grandes y nada que se escriba si se puede elegir (así quedó «Mis clases», `docs/MIS_CLASES.md`).
 - **Mostrar solo lo que toca:** un formulario aparece cuando se eligió la opción que lo necesita (así quedó el acuerdo de evaluación).
 - El WhatsApp del perfil es opcional y, con la casilla de consentimiento, solo lo ve la Subdirección Académica.
 - «Buscar en las actas» de los Consejos: quien los gestiona y quien es titular de la Dirección.
@@ -59,6 +61,10 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 
 | Función | Qué hace | Qué no hace |
 |---|---|---|
+| Mis clases: fecha de un examen | Al fijarla o cambiarla avisa dentro de Traza solo a los alumnos de esos grupos (y al profesor si la puso la Subdirección); aparece en «Mi Calendario» | No manda correo ni push; si la fecha queda igual no avisa |
+| Mis clases: planeación del profesor | La que guarda es solo suya por asignatura y le sirve de patrón en otros semestres; los parciales van donde marca el calendario escolar | No cambia la planeación de la Facultad ni la de otros profesores |
+| Mis clases: evidencias | Una carpeta ZIP de hasta 10 MB o un enlace de lectura, más el aviso de lo que va en papel al folder bolsa | No las ven los alumnos |
+| Mis clases: calificación del parcial | La anota el alumno si quiere; la ve tutoría (Subdirección) para apoyarlo durante el semestre | No es la calificación oficial ni la ve el profesor |
 | Reunión con un grupo de destinatarios | Invita a todos los miembros. Queda en borrador; al confirmar la convocatoria, les envía correo | No avisa a nadie mientras es borrador |
 | Solicitud (`/tickets`) a un grupo | Registra a todos como destinatarios | **No envía correo.** Se rechaza si ningún destinatario tiene área; se resuelve agregando un área en «Para» |
 | Grupos de destinatarios | Se crean una vez y se reutilizan, en el sitio y por MCP | No se llenan solos con el NAB o el CAP registrados en Estructura académica |

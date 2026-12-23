@@ -54,13 +54,13 @@ pasos:
       - lamina: [justificantes, B-2, "externos"]
       - lamina: [justificantes, B-3, "enfermedad"]
   - decir: >-
-      Veamos un caso. En «Documentos», «Acuerdos de Evaluación», abre tu grupo de Termodinámica. En la lista de alumnos,
-      Paula tiene seis faltas y setenta por ciento de asistencia.
+      Veamos un caso. En «Herramientas», «Mis clases», abre tu grupo de Termodinámica desde el paso tres. En la lista de
+      alumnos, Paula tiene seis faltas y setenta por ciento de asistencia.
     hacer:
       - sitio: "Veamos"
       - actor: [Gabriel Ejemplo, Profesor]
-      - menu: [Documentos, "Acuerdos de Evaluación"]
-      - clic: "main .tarjeta-depto:has-text('Termodinámica')"
+      - menu: [Herramientas, "Mis clases"]
+      - clic: "#grupo-{g_id} .mc-paso:has-text('Acuerdo de evaluación') a.btn"
       - cargar: ""
       - resaltar: "#alumnos tr:has-text('Paula')"
   - decir: >-

@@ -1,28 +1,13 @@
 {
   "clave": "grupos",
-  "nombre": "Acuerdos de Evaluación",
+  "nombre": "Mis clases",
   "version": "1.0.0",
-  "descripcion": "Grupos de los profesores, acuerdo de evaluación con firma de los alumnos, asistencia con QR o con el reporte de Teams y justificantes de inasistencia.",
+  "descripcion": "Mis clases: grupos de los profesores, asistencia con QR o con el reporte de Teams, planeación didáctica con los temas del programa de estudios, exámenes, acuerdo de evaluación con firma de los alumnos, evidencias del curso, disponibilidad para el próximo semestre y justificantes de inasistencia.",
   "roles": [],
   "menu": [
     {
-      "seccion": "DOCUMENTOS",
-      "titulo": "Acuerdos de Evaluación",
-      "ruta": "acuerdos-evaluacion",
-      "roles": [
-        "admin",
-        "titular",
-        "operativo",
-        "coordinador",
-        "profesor"
-      ],
-      "orden": 35,
-      "descripcion": "Tus grupos, el acuerdo de evaluación que firman tus alumnos y su asistencia.",
-      "condicion": "App\\Modules\\Grupos\\Services\\Grupos::esPersonal"
-    },
-    {
       "seccion": "RECURSOS",
-      "titulo": "Pasar asistencia",
+      "titulo": "Mis clases",
       "ruta": "herramientas/asistencias",
       "roles": [
         "admin",
@@ -32,8 +17,23 @@
         "profesor"
       ],
       "orden": 41,
-      "descripcion": "Escanea con tu celular el QR de tus alumnos o marca la lista a mano.",
+      "descripcion": "Cada uno de tus grupos: pasar asistencia, planeación didáctica, acuerdo de evaluación y evidencias; y tu disponibilidad para el próximo semestre.",
       "condicion": "App\\Modules\\Grupos\\Services\\Grupos::esPersonal"
+    },
+    {
+      "seccion": "RECURSOS",
+      "titulo": "Clases",
+      "ruta": "clases/administracion",
+      "roles": [
+        "admin",
+        "titular",
+        "operativo",
+        "coordinador",
+        "profesor"
+      ],
+      "orden": 42,
+      "descripcion": "Subdirección Académica: abre la disponibilidad de profesores, carga exámenes por asignatura y revisa quién ya tiene horario, planeación, acuerdo y evidencias.",
+      "condicion": "App\\Modules\\Grupos\\Services\\Grupos::administra"
     },
     {
       "seccion": "RECURSOS",
@@ -43,7 +43,7 @@
         "alumno"
       ],
       "orden": 41,
-      "descripcion": "Tu porcentaje de asistencia por materia, tu QR y tus justificantes.",
+      "descripcion": "Tus materias: temas y fechas del curso, exámenes, tu asistencia, tu QR y tus justificantes.",
       "condicion": "App\\Modules\\Grupos\\Services\\Grupos::esAlumno"
     },
     {
@@ -66,22 +66,22 @@
     {
       "ruta": "acuerdos-evaluacion",
       "titulo": "Acuerdos de Evaluación",
-      "descripcion": "Grupos del profesor, acuerdo de evaluación con firma de los alumnos, código para unirse y asistencia.",
+      "descripcion": "Acuerdo de evaluación de cada grupo con firma de los alumnos, código para unirse y alumnos del grupo. Se abre desde «Mis clases».",
       "palabras": "acuerdo evaluacion rubros grupo grupos materia codigo unirse alumnos firma calificar criterios porcentaje",
       "condicion": "App\\Modules\\Grupos\\Services\\Grupos::esPersonal"
     },
     {
       "ruta": "herramientas/asistencias",
-      "titulo": "Pasar asistencia",
-      "descripcion": "Escanear el QR de los alumnos, marcar la lista a mano o importar el reporte de asistencia de Teams.",
-      "palabras": "asistencia lista pasar escanear qr teams reporte faltas",
+      "titulo": "Mis clases",
+      "descripcion": "Los grupos del profesor: pasar asistencia (QR, lista o reporte de Teams), planeación didáctica con temas y fechas, parciales, acuerdo de evaluación, evidencias del curso y disponibilidad del próximo semestre.",
+      "palabras": "mis clases asistencia lista pasar escanear qr teams reporte faltas planeacion didactica temas programa semanas parcial examen evidencias folder bolsa disponibilidad horario definitividad proximo semestre grupo",
       "condicion": "App\\Modules\\Grupos\\Services\\Grupos::esPersonal"
     },
     {
       "ruta": "herramientas/mis-asistencias",
       "titulo": "Mis asistencias",
-      "descripcion": "Porcentaje de asistencia por materia, QR del semestre, unirse a un grupo y justificantes.",
-      "palabras": "asistencia faltas porcentaje qr justificante justificar inasistencia grupo codigo unirme acuerdo evaluacion",
+      "descripcion": "Temas y fechas de cada materia, fechas de exámenes, calificación de parciales, porcentaje de asistencia, QR del semestre, unirse a un grupo y justificantes.",
+      "palabras": "asistencia faltas porcentaje qr justificante justificar inasistencia grupo codigo unirme acuerdo evaluacion materias temas fechas examen examenes parcial ordinario extraordinario titulo calificacion programacion curso",
       "condicion": "App\\Modules\\Grupos\\Services\\Grupos::esAlumno"
     },
     {
@@ -97,6 +97,13 @@
       "descripcion": "Aprobar o negar solicitudes de alumnos y emitir justificantes.",
       "palabras": "justificante faltas inasistencia aprobar negar alumno oficio coordinacion",
       "condicion": "App\\Modules\\Grupos\\Services\\Justificantes::resuelve"
+    },
+    {
+      "ruta": "clases/administracion",
+      "titulo": "Clases (administración)",
+      "descripcion": "Panel de la Subdirección Académica: periodo de disponibilidad de profesores, exámenes ordinario, extraordinario y título por asignatura (captura o Excel), avance por carrera, asignatura y profesor, y parciales que anotan los alumnos para tutoría.",
+      "palabras": "clases administracion disponibilidad abrir cerrar examenes ordinario extraordinario titulo excel avance planeaciones evidencias horarios acuerdos tutoria parciales calificaciones",
+      "condicion": "App\\Modules\\Grupos\\Services\\Grupos::administra"
     }
   ],
   "pendientes": "App\\Modules\\Grupos\\Services\\Grupos::pendientes",
@@ -207,7 +214,7 @@
       "guardarLote"
     ],
     "GET /herramientas/asistencias": [
-      "App\\Modules\\Grupos\\AsistenciasController",
+      "App\\Modules\\Grupos\\ClasesController",
       "index"
     ],
     "GET /herramientas/asistencia/{id}": [
@@ -289,6 +296,94 @@
     "GET /justificantes-inasistencia/{id}/oficio": [
       "App\\Modules\\Grupos\\JustificantesController",
       "oficio"
+    ],
+    "POST /herramientas/asistencia/{id}/tema": [
+      "App\\Modules\\Grupos\\ClasesController",
+      "confirmarSesion"
+    ],
+    "GET /clases/disponibilidad": [
+      "App\\Modules\\Grupos\\ClasesController",
+      "disponibilidad"
+    ],
+    "POST /clases/disponibilidad": [
+      "App\\Modules\\Grupos\\ClasesController",
+      "guardarDisponibilidad"
+    ],
+    "GET /clases/administracion": [
+      "App\\Modules\\Grupos\\ClasesAdminController",
+      "index"
+    ],
+    "POST /clases/administracion/disponibilidad": [
+      "App\\Modules\\Grupos\\ClasesAdminController",
+      "ventana"
+    ],
+    "POST /clases/administracion/examen": [
+      "App\\Modules\\Grupos\\ClasesAdminController",
+      "examen"
+    ],
+    "GET /clases/administracion/examenes/plantilla": [
+      "App\\Modules\\Grupos\\ClasesAdminController",
+      "plantillaExamenes"
+    ],
+    "POST /clases/administracion/examenes": [
+      "App\\Modules\\Grupos\\ClasesAdminController",
+      "importarExamenes"
+    ],
+    "GET /clases/administracion/disponibilidad/exportar": [
+      "App\\Modules\\Grupos\\ClasesAdminController",
+      "exportarDisponibilidad"
+    ],
+    "GET /clases/administracion/tutoria": [
+      "App\\Modules\\Grupos\\ClasesAdminController",
+      "calificaciones"
+    ],
+    "GET /clases/{id}/planeacion": [
+      "App\\Modules\\Grupos\\ClasesController",
+      "planeacion"
+    ],
+    "POST /clases/{id}/planeacion": [
+      "App\\Modules\\Grupos\\ClasesController",
+      "guardarPlaneacion"
+    ],
+    "POST /clases/{id}/planeacion/restaurar": [
+      "App\\Modules\\Grupos\\ClasesController",
+      "restaurar"
+    ],
+    "POST /clases/{id}/asignatura": [
+      "App\\Modules\\Grupos\\ClasesController",
+      "asignatura"
+    ],
+    "POST /clases/{id}/horario": [
+      "App\\Modules\\Grupos\\ClasesController",
+      "horario"
+    ],
+    "POST /clases/{id}/examen": [
+      "App\\Modules\\Grupos\\ClasesController",
+      "examen"
+    ],
+    "GET /clases/{id}/reporte": [
+      "App\\Modules\\Grupos\\ClasesController",
+      "reporte"
+    ],
+    "GET /clases/{id}/evidencias": [
+      "App\\Modules\\Grupos\\ClasesController",
+      "evidencias"
+    ],
+    "POST /clases/{id}/evidencias": [
+      "App\\Modules\\Grupos\\ClasesController",
+      "guardarEvidencias"
+    ],
+    "POST /clases/{id}/evidencias/quitar": [
+      "App\\Modules\\Grupos\\ClasesController",
+      "quitarEvidencias"
+    ],
+    "GET /clases/{id}/evidencias/carpeta": [
+      "App\\Modules\\Grupos\\ClasesController",
+      "carpetaEvidencias"
+    ],
+    "POST /clases/materia/{id}/calificacion": [
+      "App\\Modules\\Grupos\\ClasesController",
+      "calificacion"
     ]
   }
 }

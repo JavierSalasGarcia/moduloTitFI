@@ -9,6 +9,35 @@ $sid = (int) $s['id']; ?>
 </style>
 <p><a href="<?= url('acuerdos-evaluacion/' . (int) $g['id']) ?>#asistencia">← <?= e($g['materia'] . ' · ' . $g['grupo']) ?></a></p>
 <p><strong><?= e(date('d/m/Y', (int) strtotime($s['fecha']))) ?>, <?= e(substr($s['hora'], 0, 5)) ?> h</strong><?= $s['tema'] ? ' · ' . e($s['tema']) : '' ?> · <span id="es-total"><?= count($presentes) ?></span> de <?= count($alumnos) ?> presentes</p>
+<?php // Tema visto: el profesor lo confirma eligiéndolo de la lista del programa (planeado contra ejecutado).
+$clTemas = \App\Modules\Grupos\Services\Clases::temas((int) ($g['asignatura_id'] ?? 0));
+$clVisto = \App\Modules\Grupos\Services\Clases::vistoEn($s);
+$clPlan = \App\Modules\Grupos\Services\Clases::temasPlaneados($g, (string) $s['fecha']);
+$clMarcados = $clVisto['actividad'] !== null ? $clVisto['temas'] : $clPlan;
+$clAct = $clVisto['actividad'] ?? 'clase'; ?>
+<section class="card" style="padding:18px;margin-bottom:16px;border-left:4px solid <?= $clVisto['actividad'] === null ? 'var(--oro)' : 'var(--verde-700)' ?>" id="tema">
+  <h3 style="margin-top:0">¿Qué se vio en esta sesión? <?= $clVisto['actividad'] !== null ? '<span class="chip estado-resuelto">Confirmado</span>' : '<span class="chip estado-pendiente">Falta confirmar</span>' ?></h3>
+  <form method="post" action="<?= url("herramientas/asistencia/$sid/tema") ?>" id="es-tema"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
+    <div style="display:flex;gap:8px 18px;flex-wrap:wrap;margin-bottom:10px"><?php foreach (\App\Modules\Grupos\Services\Clases::ACTIVIDADES as $k => $txt): ?>
+      <label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:400"><input type="radio" name="actividad" value="<?= $k ?>"<?= $clAct === $k ? ' checked' : '' ?> style="width:20px;height:20px;margin:0"> <?= e($txt) ?></label><?php endforeach; ?></div>
+    <div id="es-temas">
+    <?php if (!$clTemas): ?><p class="texto-suave">Este grupo aún no tiene los temas del programa. <a href="<?= url('clases/' . (int) $g['id'] . '/planeacion') ?>">Elige la asignatura en la planeación</a> para poder marcar el tema.</p>
+    <?php else: ?>
+      <p style="margin:0 0 4px"><?= $clPlan ? 'Según tu planeación, esta semana toca lo que está marcado. Confírmalo o cambia la selección.' : 'Marca el tema que viste.' ?></p>
+      <?php foreach ($clTemas as $t): if (!in_array((int) $t['id'], $clPlan, true) && !in_array((int) $t['id'], $clMarcados, true)) { continue; } ?>
+        <label class="es-al"><input type="checkbox" name="temas[]" value="<?= (int) $t['id'] ?>"<?= in_array((int) $t['id'], $clMarcados, true) ? ' checked' : '' ?>><span><strong><?= e($t['clave']) ?></strong> <?= e($t['titulo']) ?></span></label>
+      <?php endforeach; ?>
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600;padding:6px 0">Vi otro tema: elegirlo de la lista del programa</summary>
+      <?php foreach ($clTemas as $t): if (in_array((int) $t['id'], $clPlan, true) || in_array((int) $t['id'], $clMarcados, true)) { continue; } ?>
+        <label class="es-al"><input type="checkbox" name="temas[]" value="<?= (int) $t['id'] ?>"><span><strong><?= e($t['clave']) ?></strong> <?= e($t['titulo']) ?></span></label>
+      <?php endforeach; ?>
+      </details>
+    <?php endif; ?>
+    </div>
+    <div class="acciones-formulario"><button class="btn btn-primario"><?= $clVisto['actividad'] !== null ? 'Guardar cambio' : 'Confirmar' ?></button></div>
+  </form>
+</section>
+<script>(function(){var f=document.getElementById('es-tema'),t=document.getElementById('es-temas');function v(){t.hidden=f.actividad.value!=='clase'}f.addEventListener('change',v);v()})();</script>
 <div class="rejilla-2col">
 <section class="card" style="padding:18px">
   <h3 style="margin-top:0">Escanear</h3>

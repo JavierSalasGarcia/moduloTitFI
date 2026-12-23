@@ -19,6 +19,7 @@ Con tu cuenta de alumna o alumno llevas en línea tus trámites escolares y reci
 | Enterarme de avisos, convocatorias y eventos | {{menu:eventos}} | — |
 | Consultar las constancias que me extendieron | {{menu:constancias}} | ¿Cómo pedir una constancia y consultar las que ya tienes? |
 | Ver mi asistencia, unirme a un grupo o pedir un justificante | {{menu:herramientas/mis-asistencias}} | — |
+| Ver los temas y las fechas de examen de mis materias | {{menu:herramientas/mis-asistencias}} | ¿Cómo ver los temas y las fechas de examen de tus materias? |
 | Pedir apoyo a un área | {{menu:tickets}} | — |
 | Tomar turno para que me atiendan | {{menu:fila}} | — |
 | Titularme | {{menu:titulacion/licenciatura}} | ¿Cómo titularte con trabajo escrito? / ¿Cómo titularte sin trabajo escrito? |

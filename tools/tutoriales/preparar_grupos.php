@@ -12,6 +12,8 @@
  *        clases: 11 aceptados y 20 sesiones, en las que la alumna faltó a 6 (dos de ellas hace 3 y 2 días); alumnos: 11 aceptados.
  *        Devuelve <prefijo>_id, <prefijo>_codigo, <prefijo>_qr1 a _qr4, inicio_tecla y fin_tecla (hace 3 días y hoy), justo_tecla
  *        (hace 2 días) y teams_csv (reporte de Teams de ayer).
+ *   php tools/tutoriales/preparar_grupos.php gru_clases <profesor> <grupo> [etapas] [alumna]   «Mis clases» (etapas: sin_horario, parcial, disponible, calificacion; se unen con +): enlaza la asignatura, quita planeación propia,
+ *        exámenes, evidencias y disponibilidad de ensayos, pone horario (lunes y miércoles de 9 a 11) y abre la disponibilidad. Devuelve c_id
  *   php tools/tutoriales/preparar_grupos.php gru_fechas <alumno>             inicio_tecla, justo_tecla y fin_tecla
  *   php tools/tutoriales/preparar_grupos.php gru_oficio <alumno>             oficio_codigo del último justificante firmado
  *   php tools/tutoriales/preparar_grupos.php gru_firmas <profesor> <grupo> <cuántos> [alumna]   firman los primeros alumnos, menos la alumna
@@ -135,6 +137,45 @@ $r = AccessControl::internal(function () use ($accion, $argv): array {
                 $r[$pre . '_qr' . $n] = Asistencias::qr((int) $al[$n - 1]['id'], $periodo);
             }
             return $r;
+
+        case 'gru_clases':
+            // «Mis clases»: deja el grupo enlazado con su asignatura, sin planeación propia, exámenes, evidencias ni disponibilidad
+            // de ensayos anteriores; con «horario» le pone lunes y miércoles de 9 a 11, y con una alumna, su parcial sin anotar.
+            // Abre el registro de disponibilidad del próximo semestre (de hace 5 días a dentro de 20).
+            [$grupo, $etapa] = array_map('strval', array_slice($argv, 3, 2) + ['', '']);
+            $gid = (int) Database::valor('SELECT id FROM gru_grupos WHERE profesor_id = ? AND grupo = ? ORDER BY id DESC LIMIT 1', [$id, $grupo]) ?: throw new RuntimeException('Falta el grupo ' . $grupo);
+            \App\Modules\Grupos\Services\ClasesAdmin::vincularPorNombre($id);
+            Database::ejecutar('DELETE FROM cls_planeaciones WHERE profesor_id = ?', [$id]);
+            Database::ejecutar('DELETE FROM cls_disponibilidad WHERE profesor_id = ?', [$id]);
+            foreach (['cls_horarios', 'cls_examenes', 'cls_evidencias', 'cls_calificaciones'] as $t) {
+                Database::ejecutar("DELETE FROM $t WHERE grupo_id = ?", [$gid]);
+            }
+            $periodo = CalendarioEscolar::vigente();
+            Database::ejecutar('DELETE x FROM cls_examenes_asignatura x JOIN gru_grupos g ON g.asignatura_id = x.asignatura_id WHERE g.id = ? AND x.periodo = ?', [$gid, $periodo]);
+            if (!str_contains($etapa, 'sin_horario')) {
+                foreach ([1, 3] as $dia) {
+                    Database::ejecutar("INSERT INTO cls_horarios (grupo_id, dia, inicio, fin, salon) VALUES (?, ?, '09:00:00', '11:00:00', 'A-12')", [$gid, $dia]);
+                }
+            }
+            $prox = \App\Modules\Grupos\Services\Disponibilidad::siguiente($periodo);
+            \App\Modules\Grupos\Services\Disponibilidad::fijarVentana($prox, date('Y-m-d', strtotime('-5 days')), date('Y-m-d', strtotime('+20 days')));
+            $r = [];
+            if (str_contains($etapa, 'parcial')) {         // el primer parcial ya fijado en la primera clase del periodo oficial
+                $ops = array_keys(\App\Modules\Grupos\Services\Clases::clasesParaExamen(Grupos::obtener($gid), 'parcial1'));
+                if ($ops) {
+                    [$f, $h] = explode('|', $ops[0]);
+                    Database::ejecutar("INSERT INTO cls_examenes (grupo_id, tipo, fecha, hora, salon, actualizado_por) VALUES (?, 'parcial1', ?, ?, 'A-12', ?)", [$gid, $f, $h, $id]);
+                    $r['c_mes'] = substr($f, 0, 7);
+                }
+            }
+            if (str_contains($etapa, 'disponible')) {      // el profesor ya envió su disponibilidad
+                \App\Modules\Grupos\Services\Disponibilidad::guardar($id, $prox, ['asignaturas' => [(int) Database::valor('SELECT asignatura_id FROM gru_grupos WHERE id = ?', [$gid])],
+                    'definitividad' => [], 'bloques' => ['1-07', '1-09', '3-07', '3-09', '2-17', '4-17']]);
+            }
+            if (str_contains($etapa, 'calificacion') && ($argv[5] ?? '') !== '') {   // la alumna ya anotó su primer parcial
+                \App\Modules\Grupos\Services\Clases::registrarCalificacion($gid, (int) $cuenta((string) $argv[5])['id'], 'parcial1', '5.5');
+            }
+            return $r + ['c_id' => $gid, 'c_periodo' => $periodo, 'c_proximo' => $prox, 'c_cierre_tecla' => date('dmY', strtotime('+30 days')), 'c_examen_tecla' => date('dmY', strtotime('+40 days'))];
 
         case 'gru_fechas':
             return ['inicio_tecla' => date('dmY', strtotime('-3 days')), 'justo_tecla' => date('dmY', strtotime('-2 days')), 'fin_tecla' => date('dmY')];

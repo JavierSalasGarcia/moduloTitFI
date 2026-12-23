@@ -31,7 +31,7 @@ final class AsistenciasController extends Base
         if (!Grupos::esPersonal()) {
             $this->noEncontrado();
         }
-        $this->vista('pasar', ['titulo' => 'Pasar asistencia', 'grupos' => array_values(array_filter(Grupos::lista(Auth::id()), static fn(array $g): bool => (bool) $g['activo']))]);
+        $this->vista('pasar', ['titulo' => 'Mis clases', 'grupos' => array_values(array_filter(Grupos::lista(Auth::id()), static fn(array $g): bool => (bool) $g['activo']))]);
     }
 
     public function crearSesion(string $id): void
@@ -71,8 +71,12 @@ final class AsistenciasController extends Base
         [$g, $s] = $this->sesion($id);
         Asistencias::lista($g, (int) $s['id'], (array) ($_POST['presente'] ?? []));
         Audit::record('grupos::asistencia_manual', 'correcto', 'Sesión #' . $s['id']);
+        if (($s['actividad'] ?? null) === null) {
+            flash('exito', 'Lista guardada. Solo falta confirmar qué se vio en la sesión.');
+            redirigir('herramientas/asistencia/' . (int) $s['id'] . '#tema');
+        }
         flash('exito', 'Lista guardada.');
-        redirigir('acuerdos-evaluacion/' . $g['id'] . '#asistencia');
+        redirigir('herramientas/asistencias#grupo-' . (int) $g['id']);
     }
 
     public function eliminar(string $id): void

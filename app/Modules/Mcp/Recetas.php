@@ -240,6 +240,31 @@ Un alumno con justificante aprobado queda sin asistencia, pero su falta cuenta c
 LÍMITES: escanear los códigos QR se hace con el celular en herramientas/asistencias.
 T,
             ],
+            'clases' => [
+                'titulo' => 'Mis clases: planeación didáctica, fecha de parciales, tema visto, evidencias y disponibilidad',
+                'ruta' => 'POST /clases/{id}/examen',
+                'controlador' => 'app/Modules/Grupos/ClasesController.php',
+                'campos' => ['tipo', 'clase', 'salon', 'actividad', 'temas'],
+                'texto' => <<<'T'
+«Mis clases» (herramientas/asistencias) reúne, por cada grupo del profesor: 1) pasar asistencia, 2) planeación didáctica, 3) acuerdo de evaluación y 4) evidencias del curso; al final, su disponibilidad para el próximo semestre.
+CONSULTAR (trazafi_abrir):
+- herramientas/asistencias: los grupos con su {id}, el tema de la semana y si ya hay evidencias.
+- clases/{id}/planeacion: «Temas y fechas» (cada tema del programa de estudios con sus fechas reales, sin días festivos y con las semanas de parcial del calendario escolar), los exámenes y «Planeado contra lo que has visto». Sirve para responder «¿qué tema me toca esta semana?» o «¿voy atrasado?».
+- clases/{id}/reporte: el reporte planeado contra ejecutado (CSV).
+- Alumnos: acuerdos-evaluacion/materia/{id} muestra temas y fechas del curso y las fechas de examen; también salen en calendario.
+FIJAR O CAMBIAR UN PARCIAL (lo hace el profesor del grupo): trazafi_enviar con ruta "clases/{id}/examen" y campos:
+   - tipo: "parcial1" o "parcial2"
+   - clase: "AAAA-MM-DD|HH:MM" de una clase del grupo dentro del periodo oficial de parciales; las opciones válidas están en la lista «Elige la clase…» de clases/{id}/planeacion. No inventes una fecha fuera de esa lista
+   - salon: opcional
+   Antes de confirmar dile a la persona que los alumnos del grupo reciben un aviso dentro de Traza. Si la fecha no cambia, no se avisa.
+CONFIRMAR EL TEMA VISTO en una sesión ya pasada: trazafi_enviar con ruta "herramientas/asistencia/{sesion}/tema" y campos:
+   - actividad: "clase", "examen", "revision" o "sin_clase"
+   - temas: lista con los números de los temas vistos (solo con "clase"); salen de las casillas de herramientas/asistencia/{sesion}. Se eligen de la lista del programa; no se escriben
+ORDINARIO, EXTRAORDINARIO Y TÍTULO: los carga la Subdirección Académica en clases/administracion (misma fecha y hora para todos los grupos de la asignatura). El profesor solo los consulta.
+SUBDIRECCIÓN ACADÉMICA: clases/administracion muestra el avance por carrera, asignatura y profesor (horario, planeación, acuerdo, evidencias), la disponibilidad recibida y los exámenes cargados; clases/administracion/tutoria, lo que los alumnos anotaron de sus parciales.
+LÍMITES (se hacen en el navegador): editar la planeación semana por semana y el horario del grupo (clases/{id}/planeacion), subir las evidencias (una carpeta ZIP de hasta 10 MB o un enlace de lectura, en clases/{id}/evidencias), llenar la disponibilidad del próximo semestre (clases/disponibilidad) y cargar exámenes con Excel. La calificación de un parcial la anota solo el propio alumno.
+T,
+            ],
             'firma' => [
                 'titulo' => 'Documentos por firmar: consultarlos y rechazar uno',
                 'ruta' => 'POST /firmas/{id}/rechazar',
@@ -260,7 +285,7 @@ T,
     {
         $personal = ['admin', 'titular', 'operativo', 'coordinador'];
         $para = ['aviso' => $personal, 'oficio' => $personal, 'metas' => [...$personal, 'profesor'], 'comision' => [...$personal, 'profesor'], 'acreditacion' => [...$personal, 'profesor'],
-            'justificante' => $personal, 'grupo' => [...$personal, 'profesor'], 'acuerdo' => [...$personal, 'profesor'], 'asistencia' => [...$personal, 'profesor']];
+            'justificante' => $personal, 'grupo' => [...$personal, 'profesor'], 'acuerdo' => [...$personal, 'profesor'], 'asistencia' => [...$personal, 'profesor'], 'clases' => [...$personal, 'profesor']];
         return array_filter(self::todas(), static fn(string $k): bool => !isset($para[$k]) || Auth::tieneRol(...$para[$k]), ARRAY_FILTER_USE_KEY);
     }
 

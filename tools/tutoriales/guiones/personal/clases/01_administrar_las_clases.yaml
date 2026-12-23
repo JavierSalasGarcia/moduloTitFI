@@ -1,0 +1,105 @@
+modulo_titulo: Acuerdos de Evaluación, asistencia y justificantes
+titulo: Administrar las clases del semestre
+pregunta: ¿Cómo administrar las clases del semestre desde la Subdirección Académica?
+subtitulo: Avance por carrera, disponibilidad de profesores, fechas de examen y parciales para tutoría.
+descripcion: >-
+  Para la Subdirección Académica: revisar quién ya tiene horario, planeación, acuerdo y evidencias, abrir y cerrar el
+  registro de disponibilidad de profesores, cargar las fechas de ordinario, extraordinario y título, y consultar los
+  parciales que anotan los alumnos.
+cursos: [Personal]
+# Sonia Ejemplo es asistente de la Subdirección Académica. Gabriel Ejemplo da Termodinámica: ya tiene horario, envió su
+# disponibilidad y su alumna Paula Ejemplo anotó su primer parcial (gru_clases con parcial+disponible+calificacion).
+datos:
+  correo: sonia.ejemplo@uaemex.mx
+  profesor: gabriel.ejemplo@uaemex.mx
+  alumna: paula.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [profesor, "{correo}", Sonia Ejemplo, femenino, Lic., "{clave}"]
+  - preparar: [gui_asistente, "{correo}", subdireccion_academica]
+  - preparar: [profesor, "{profesor}", Gabriel Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [cuenta, "{alumna}", Paula Ejemplo, femenino, "{clave}", IME, 5]
+  - preparar: [gru_limpiar, "{profesor}"]
+  - preparar: [gru_grupo, "{profesor}", Termodinámica, TE-01, alumnos, g, "{alumna}"]
+  - preparar: [gru_clases, "{profesor}", TE-01, parcial+disponible+calificacion, "{alumna}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú, entra a «Herramientas» y a «Clases», y elige el semestre. «Avance del semestre» muestra, por carrera,
+      cuántos grupos tienen ya horario, planeación, acuerdo y evidencias.
+    hacer:
+      - actor: [Sonia Ejemplo, Subdirección Académica]
+      - menu: [Herramientas, Clases]
+      - elegir: ["main select[name=periodo]", "{c_periodo}"]
+      - cargar: ""
+      - resaltar: "#avance table"
+  - decir: >-
+      Toca una carrera para ver sus asignaturas, y una asignatura para ver a cada profesor: si capturó su horario, si usa
+      la planeación de la Facultad o una propia, si publicó su acuerdo y si subió evidencias.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "#avance tbody a:has-text('IME')"
+      - cargar: ""
+      - clic: "#avance tbody a:has-text('Termodinámica')"
+      - cargar: ""
+      - resaltar: "#avance table"
+  - decir: >-
+      En «Disponibilidad de profesores» escribes el semestre que se planea y las fechas en que se abre y se cierra el
+      registro. Mientras esté abierto, cada profesor ve el formulario al final de «Mis clases». Presiona «Guardar periodo».
+    hacer:
+      - quitar_resaltes: ""
+      # Sin elegir semestre, el panel abre en el que se planea: ahí están las respuestas de disponibilidad.
+      - ir: "clases/administracion"
+      - desplazar: "#disponibilidad h2"
+      - resaltar: "#disponibilidad input[name=semestre]"
+      - escribir: ["#disponibilidad input[name=hasta]", "{c_cierre_tecla}"]
+      - clic: "#disponibilidad button:has-text('Guardar periodo')"
+      - cargar: ""
+      - resaltar: ".flash"
+  - decir: >-
+      Debajo aparecen las respuestas recibidas: las asignaturas que cada profesor puede impartir, si tiene definitividad y
+      sus horarios. Con «Descargar en Excel» te llevas la lista para armar los horarios.
+    hacer:
+      - quitar_resaltes: ""
+      - ir: "clases/administracion"
+      - desplazar: "#disponibilidad table"
+      - resaltar: "#disponibilidad table"
+      - resaltar: "#disponibilidad a:has-text('Descargar en Excel')"
+  - decir: >-
+      En «Exámenes ordinario, extraordinario y a título» cargas las fechas con un archivo de Excel. Descarga la
+      «Plantilla», llénala con un renglón por asignatura y por examen, y presiona «Cargar exámenes». Si un renglón está
+      mal, no se guarda ninguno.
+    hacer:
+      - quitar_resaltes: ""
+      - ir: "clases/administracion?periodo={c_periodo}"
+      - desplazar: "#examenes h2"
+      - resaltar: "#examenes a:has-text('Plantilla')"
+      - resaltar: "#examenes input[name=archivo]"
+  - decir: >-
+      También puedes capturar uno: elige la asignatura, el examen, la fecha y la hora, y presiona «Guardar y avisar». La
+      fecha y la hora son las mismas para todos los grupos de la asignatura.
+    hacer:
+      - quitar_resaltes: ""
+      - elegir_primera: "#examenes select[name=asignatura_id]"
+      - escribir: ["#examenes input[name=fecha]", "{c_examen_tecla}"]
+      - escribir: ["#examenes input[name=hora]", "0900a"]
+      - clic: "#examenes button:has-text('Guardar y avisar')"
+      - cargar: ""
+      - resaltar: ".flash"
+  - decir: >-
+      Cada vez que cargas o cambias un examen, los alumnos y los profesores de esos grupos reciben un aviso en Traza FI y
+      lo ven en su calendario.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#examenes table"
+      - resaltar: "#examenes table"
+  - decir: >-
+      Arriba, «Parciales para tutoría» reúne lo que los alumnos anotaron de sus parciales, de la calificación más baja a
+      la más alta, para ofrecerles apoyo durante el semestre.
+    hacer:
+      - quitar_resaltes: ""
+      - ir: "clases/administracion?periodo={c_periodo}"
+      - clic: "main a:has-text('Parciales para tutoría')"
+      - cargar: ""
+      - resaltar: "main table"

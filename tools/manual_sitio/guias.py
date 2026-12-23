@@ -35,7 +35,8 @@ RUTA_MODULO = {'Reinscripción': 'reinscripciones', 'Reuniones': 'reuniones', 'A
                'Constancias': 'constancias', 'Oficios': 'oficios/subdireccion', 'Traza FI en tu teléfono': 'perfil'}
 RUTA_GUION = {'profesor/titulacion': 'titulacion/pendientes', 'coordinacion/titulacion': 'titulacion/protocolos', 'personal/titulacion': 'titulacion/gestion',
               'personal/posgrado': 'posgrado/gestion', 'profesor/posgrado': 'firmas', 'coordinacion/reinscripcion': 'reinscripciones/revision',
-              'profesor/primeros_pasos': 'eventos/oficios'}
+              'profesor/primeros_pasos': 'eventos/oficios', 'profesor/grupos': 'herramientas/asistencias', 'alumno/clases': 'herramientas/mis-asistencias',
+              'personal/clases': 'clases/administracion'}
 # Actores de trámite (capítulos del PDF por actor, contenido/actor-*.md): se asignan por la carpeta y el módulo del guion.
 PUBLICO = {'Alumnos': 'alumnado', 'Profesores': 'profesorado', 'Coordinaciones': 'coordinaciones', 'Personal administrativo': 'personal administrativo',
            'Personal': 'personal', 'Personal de Titulación': 'personal de Titulación', 'Personal de Estudios Avanzados': 'personal de Estudios Avanzados',

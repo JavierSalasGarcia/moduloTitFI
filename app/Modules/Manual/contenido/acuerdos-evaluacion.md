@@ -7,11 +7,11 @@ pdf: profesor, coordinador, titular
 ---
 # Acuerdos de evaluación y asistencia
 
-En {{menu:acuerdos-evaluacion}} llevas tus grupos: el acuerdo con el que evalúas, los alumnos y su asistencia. Usar la asistencia es opcional.
+En {{menu:herramientas/asistencias}} llevas tus grupos. En la tarjeta de cada grupo, el paso 3, «Acuerdo de evaluación», abre la página del grupo: el acuerdo con el que evalúas, los alumnos y su asistencia. Usar la asistencia es opcional. La planeación didáctica, las evidencias y la disponibilidad están en el tema «Mis clases».
 
 ## Tus grupos
 
-La Subdirección Académica puede cargar tus grupos al empezar el semestre. También puedes agregarlos y corregirlos tú, con «Agregar grupo» y «Editar».
+La Subdirección Académica puede cargar tus grupos al empezar el semestre. También puedes agregarlos tú, con «Agregar otro grupo», y corregirlos con «Editar» en la página del grupo.
 
 Cada grupo tiene un código de 6 letras y números, y un QR. Compártelo o proyéctalo con «Mostrar QR». Los alumnos piden unirse y tú los aceptas o los rechazas. Con «Cerrar el código» dejas de recibir solicitudes; puedes abrirlo de nuevo cuando quieras.
 
@@ -29,9 +29,10 @@ Los alumnos tienen 8 días para firmar. Al terminar el plazo se cierra, y quien 
 
 ## Pasar asistencia
 
-1. En tu celular abre {{menu:herramientas/asistencias}}, elige el grupo y presiona «Pasar asistencia».
+1. En tu celular abre {{menu:herramientas/asistencias}} y, en el paso 1 de tu grupo, presiona «Pasar asistencia».
 2. Presiona «Abrir la cámara» y acerca el QR de cada alumno. Verás su nombre y oirás un tono.
 3. A quien no lleve su QR márcalo en «Lista a mano» y presiona «Guardar lista».
+4. Confirma qué se vio en la sesión: deja marcado el tema de tu planeación o elige otro de la lista, y presiona «Confirmar».
 
 El QR del alumno es el mismo todo el semestre y sirve con todos sus profesores. Cada lectura cuenta una sola vez por sesión.
 

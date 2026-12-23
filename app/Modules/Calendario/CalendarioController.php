@@ -79,6 +79,22 @@ final class CalendarioController extends Controller
             $agendaMes[] = $item;
         }
 
+        // 5. Exámenes de «Mis clases»: parciales, ordinario, extraordinario y título de las materias del alumno o de los grupos del profesor.
+        try {
+            $deClase = \App\Modules\Grupos\Services\Clases::examenesDe((int) Auth::id(), Auth::tieneRol('alumno'), $primerDia, sprintf('%04d-%02d-%02d', $anio, $numMes, $diasEnMes));
+        } catch (\Throwable) {
+            $deClase = [];
+        }
+        foreach ($deClase as $x) {
+            $item = [
+                'id' => null, 'titulo' => '📝 [Examen] ' . \App\Modules\Grupos\Services\Clases::EXAMENES[$x['tipo']] . ': ' . $x['materia'],
+                'inicio' => $x['fecha'] . ' ' . $x['hora'], 'lugar' => $x['salon'] !== '' ? $x['salon'] : 'Por confirmar', 'depto' => 'Exámenes',
+                'tipo' => 'interno', 'descripcion' => 'Grupo ' . $x['grupo'],
+            ];
+            $porDia[(int) date('j', strtotime($x['fecha']))][] = $item;
+            $agendaMes[] = $item;
+        }
+
         // Guardamos los títulos internos para este mes indexados por día para desduplicar
         $titulosInternosPorDia = [];
 

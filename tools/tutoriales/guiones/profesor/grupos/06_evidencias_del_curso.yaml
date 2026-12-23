@@ -1,0 +1,58 @@
+modulo_titulo: Acuerdos de Evaluación, asistencia y justificantes
+titulo: Entregar las evidencias de tu curso
+pregunta: ¿Cómo entregar las evidencias de tu curso?
+subtitulo: El folder bolsa de Servicios Escolares, en digital, en papel o de las dos formas.
+descripcion: >-
+  Para profesores: qué son las evidencias del curso, cómo subirlas en una carpeta ZIP o con un enlace, y cómo avisar que
+  una parte se entrega en papel en Servicios Escolares.
+cursos: [Profesores]
+# Gabriel Ejemplo da Termodinámica en Ingeniería Mecánica; gru_clases deja el grupo sin evidencias.
+datos:
+  correo: gabriel.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [profesor, "{correo}", Gabriel Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [gru_limpiar, "{correo}"]
+  - preparar: [gru_grupo, "{correo}", Termodinámica, TE-01, alumnos, g]
+  - preparar: [gru_clases, "{correo}", TE-01]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú, entra a «Herramientas» y a «Mis clases». En el paso cuatro de tu grupo, «Evidencias del curso»,
+      presiona «Subir evidencias».
+    hacer:
+      - actor: [Gabriel Ejemplo, Profesor]
+      - menu: [Herramientas, "Mis clases"]
+      - resaltar: "#grupo-{g_id} .mc-paso:has-text('Evidencias del curso')"
+      - clic: "#grupo-{g_id} a:has-text('Subir evidencias')"
+      - cargar: ""
+  - decir: >-
+      Las evidencias son el folder bolsa que entregas en Servicios Escolares, pero en digital: exámenes, tareas, proyectos
+      y listas. Sirven para las acreditaciones y para cuando un alumno solicita una revisión.
+    hacer:
+      - resaltar: "main section.card > p >> nth=0"
+  - decir: >-
+      Si las tienes en digital, junta tus archivos en una sola carpeta comprimida, en ZIP, de hasta diez megabytes, y
+      selecciónala en «Carpeta ZIP».
+    hacer:
+      - quitar_resaltes: ""
+      - subir: ["main input[name=carpeta]", Evidencias_Termodinamica.zip, Evidencias del curso. Termodinámica, Gabriel Ejemplo]
+  - decir: >-
+      Si pesa más, súbela a tu nube y pega aquí el enlace. Revisa que dé permiso de lectura a cualquier persona que tenga
+      el enlace; de otro modo no se podrá abrir.
+    hacer:
+      - resaltar: "main input[name=enlace]"
+  - decir: >-
+      Si el resto está en papel, marca la casilla y describe brevemente qué contiene; por ejemplo, exámenes parciales en
+      papel. Ese folder bolsa lo entregas sellado en Servicios Escolares.
+    hacer:
+      - quitar_resaltes: ""
+      - marcar: "#ev-papel"
+      - escribir: ["main input[name=descripcion_papel]", "Exámenes parciales en papel"]
+  - decir: >-
+      Presiona «Guardar evidencias». Puedes volver cuando quieras para reemplazar la carpeta o cambiar la descripción.
+    hacer:
+      - clic: "main button:has-text('Guardar evidencias')"
+      - cargar: ""
+      - resaltar: ".flash"

@@ -1,13 +1,13 @@
 ---
 titulo: Mis asistencias y justificantes
-resumen: Unirte a un grupo, firmar el acuerdo de evaluación, tu QR del semestre, tu porcentaje de asistencia y cómo pedir un justificante.
+resumen: Unirte a un grupo, los temas y exámenes de tus materias, el acuerdo de evaluación, tu QR del semestre, tu asistencia y cómo pedir un justificante.
 roles: alumno
 orden: 42
 pdf: alumno
 ---
 # Mis asistencias y justificantes
 
-En {{menu:herramientas/mis-asistencias}} ves tus materias, tu porcentaje de asistencia y tus justificantes.
+En {{menu:herramientas/mis-asistencias}} ves tus materias, sus temas y exámenes, tu porcentaje de asistencia y tus justificantes.
 
 ## Únete a tu grupo
 
@@ -16,6 +16,21 @@ Tu profesor te da un código de 6 letras y números, o un QR que escaneas con la
 ## Firma el acuerdo de evaluación
 
 Si tu profesor lo envía a firma, te llega un aviso. Léelo y dibuja tu firma; se coloca en el recuadro con tu nombre. Tienes 8 días: después se cierra y quedas como «no firmó».
+
+## Exámenes y temas de tu materia
+
+Elige tu materia. En «Exámenes» están la fecha y la hora de cada examen:
+
+- **Parciales:** los fija tu profesor, dentro del periodo que marca el calendario escolar.
+- **Ordinario, extraordinario y título de suficiencia:** los publica la Subdirección Académica.
+
+Si una fecha se publica o cambia, te llega un aviso en Traza FI. Tus exámenes también aparecen en {{menu:calendario}}, marcados con la palabra «Examen».
+
+Más abajo, «Temas y fechas del curso» te dice qué tema toca cada semana, según la planeación de tu profesor.
+
+## Anota lo que sacaste en tus parciales
+
+Junto a cada parcial puedes escribir tu calificación, de 0 a 10, y presionar «Guardar». Es voluntario. Solo la ven tú y el área de tutoría, para ofrecerte apoyo durante el semestre y no esperar al final. No es tu calificación oficial.
 
 ## Tu QR
 

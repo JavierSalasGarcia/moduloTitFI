@@ -150,6 +150,30 @@ final class CalendarioEscolar
         return $salida;
     }
 
+    /**
+     * Fechas de un semestre que usa «Mis clases»: primer y último día de clases y los periodos oficiales de evaluación.
+     * @return array{inicio:string,fin:string,parcial1:string[],parcial2:string[],ordinario:string[],extraordinario:string[],titulo:string[]}|null
+     */
+    public static function periodoDeClases(string $clave): ?array
+    {
+        $s = self::SEMESTRES[$clave] ?? null;
+        if ($s === null) {
+            return null;
+        }
+        $r = ['inicio' => '', 'fin' => '', 'parcial1' => [], 'parcial2' => [], 'ordinario' => [], 'extraordinario' => [], 'titulo' => []];
+        $claves = ['Inicio de clases' => 'inicio', 'Fin de clases' => 'fin', 'Primer periodo de evaluaciones parciales' => 'parcial1', 'Último periodo de evaluaciones parciales' => 'parcial2',
+            'Evaluación ordinaria' => 'ordinario', 'Evaluación extraordinaria' => 'extraordinario', 'Evaluación a título' => 'titulo'];
+        foreach ($s['eventos'] as [, $texto, $fechas]) {
+            foreach ($claves as $inicio => $k) {
+                if (str_starts_with($texto, $inicio)) {
+                    $f = self::fechas($fechas);
+                    $r[$k] = in_array($k, ['inicio', 'fin'], true) ? ($f[0] ?? '') : $f;
+                }
+            }
+        }
+        return $r['inicio'] !== '' && $r['fin'] !== '' ? $r : null;
+    }
+
     /** @param array<string,int[]> $fechas @return string[] */
     private static function fechas(array $fechas): array
     {

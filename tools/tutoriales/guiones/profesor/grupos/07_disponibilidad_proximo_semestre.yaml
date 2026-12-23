@@ -1,0 +1,67 @@
+modulo_titulo: Acuerdos de Evaluación, asistencia y justificantes
+titulo: Registrar tu disponibilidad para el próximo semestre
+pregunta: ¿Cómo registrar tu disponibilidad para el próximo semestre?
+subtitulo: Las asignaturas que puedes impartir y los horarios en que puedes dar clase.
+descripcion: >-
+  Para profesores: indicar qué asignaturas puedes impartir el próximo semestre, en cuáles tienes definitividad y en qué
+  bloques de dos horas estás disponible, de lunes a sábado.
+cursos: [Profesores]
+# Gabriel Ejemplo da Termodinámica en Ingeniería Mecánica; gru_clases abre el registro de disponibilidad y borra la que hubiera enviado.
+datos:
+  correo: gabriel.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [profesor, "{correo}", Gabriel Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [gru_limpiar, "{correo}"]
+  - preparar: [gru_grupo, "{correo}", Termodinámica, TE-01, alumnos, g]
+  - preparar: [gru_clases, "{correo}", TE-01]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú, entra a «Herramientas» y a «Mis clases», y baja hasta el final, a «Disponibilidad próximo semestre».
+      Mientras el registro esté abierto, presiona «Llenar mi disponibilidad».
+    hacer:
+      - actor: [Gabriel Ejemplo, Profesor]
+      - menu: [Herramientas, "Mis clases"]
+      - desplazar: "#disponibilidad"
+      - resaltar: "#disponibilidad h2"
+      - clic: "#disponibilidad a:has-text('Llenar mi disponibilidad')"
+      - cargar: ""
+  - decir: >-
+      En el paso uno, escribe el nombre de una asignatura que puedas impartir, elígela de la lista y presiona «Agregar».
+      Repite con cada una.
+    hacer:
+      - elegir: ["#dp-catalogo", "Termodinámica — IME 2019"]
+      - clic: "#dp-agregar"
+      - elegir: ["#dp-catalogo", "Mecánica de fluidos — IME 2019"]
+      - clic: "#dp-agregar"
+  - decir: >-
+      Si en una asignatura tienes definitividad, marca su casilla «Tengo definitividad».
+    hacer:
+      - marcar: "#dp-lista .dp-asig >> nth=0 >> input[type=checkbox]"
+  - decir: >-
+      En el paso dos, toca cada bloque de dos horas en que puedes dar clase; queda en verde. Hay bloques de lunes a
+      sábado, de las siete de la mañana a las nueve de la noche. El sábado, el último es de una a tres de la tarde.
+    hacer:
+      - desplazar: ".dp-tabla"
+      - clic: ".dp-b:has(input[value='1-07']) span"
+      - clic: ".dp-b:has(input[value='3-07']) span"
+      - clic: ".dp-b:has(input[value='1-09']) span"
+      - clic: ".dp-b:has(input[value='3-09']) span"
+  - decir: >-
+      Si solo marcas horarios de siete de la mañana a una de la tarde, aparece un aviso: son las horas de mayor demanda, y
+      conviene ofrecer más para que sea más fácil asignarte grupos.
+    hacer:
+      - resaltar: "#dp-demanda"
+      - clic: ".dp-b:has(input[value='2-17']) span"
+      - clic: ".dp-b:has(input[value='4-17']) span"
+  - decir: >-
+      Si necesitas aclarar algo, escríbelo en «Observaciones». Presiona «Enviar mi disponibilidad». Puedes cambiarla
+      mientras el registro siga abierto.
+    hacer:
+      - quitar_resaltes: ""
+      - escribir: ["main input[name=observaciones]", "Los jueves solo puedo después de las 11 h."]
+      - clic: "main button:has-text('Enviar mi disponibilidad')"
+      - cargar: ""
+      - resaltar: ".flash"

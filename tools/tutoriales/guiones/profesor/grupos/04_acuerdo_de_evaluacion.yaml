@@ -115,14 +115,15 @@ pasos:
       - lamina: [acuerdo, K-2, "registrado"]
       - lamina: [acuerdo, K-3, "cierra"]
   - decir: >-
-      Vamos a hacerlo. Abre el menú, entra a «Documentos» y a «Acuerdos de Evaluación», y elige tu grupo. Si va a llevar
-      firma, primero acepta a tus alumnos; después presiona «Agregar acuerdo».
+      Vamos a hacerlo. Abre el menú, entra a «Herramientas» y a «Mis clases». En el paso tres de tu grupo, presiona «Hacer
+      el acuerdo». Si va a llevar firma, primero acepta a tus alumnos; después presiona «Agregar acuerdo».
     hacer:
       - sitio: "Abre"
       - actor: [Gabriel Ejemplo, Profesor]
-      - menu: [Documentos, "Acuerdos de Evaluación"]
-      - clic: "main .tarjeta-depto:has-text('Termodinámica')"
+      - menu: [Herramientas, "Mis clases"]
+      - clic: "#grupo-{g_id} a:has-text('Hacer el acuerdo')"
       - cargar: ""
+      - desplazar: "main a:has-text('Agregar acuerdo')"
       - clic: "main a:has-text('Agregar acuerdo')"
       - cargar: ""
   - decir: >-
@@ -230,8 +231,9 @@ pasos:
       - lamina: [acuerdo, M-3, "informar"]
       - lamina: [acuerdo, M-4, "dudas"]
   - decir: >-
-      En «Acuerdos de Evaluación», cada grupo dice «Con acuerdo» o «Sin acuerdo», y de un vistazo sabes cuáles te faltan.
+      En «Mis clases», el paso tres de cada grupo dice si su acuerdo ya está publicado, y de un vistazo sabes cuáles te
+      faltan.
     hacer:
-      - ir: "acuerdos-evaluacion"
-      - resaltar: "main .chip:has-text('Con acuerdo') >> nth=0"
-      - resaltar: "main .tarjeta-depto:has-text('Transferencia')"
+      - ir: "herramientas/asistencias"
+      - resaltar: "#grupo-{g_id} .mc-paso:has-text('Acuerdo de evaluación')"
+      - resaltar: "#grupo-{c_id} .mc-paso:has-text('Acuerdo de evaluación')"

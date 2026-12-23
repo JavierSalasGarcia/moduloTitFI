@@ -1,0 +1,123 @@
+modulo_titulo: Acuerdos de Evaluación, asistencia y justificantes
+titulo: Revisar y ajustar tu planeación didáctica
+pregunta: ¿Cómo revisar y ajustar tu planeación didáctica?
+subtitulo: Los temas del programa ya vienen repartidos por semana; tú los ajustas y fijas tus parciales.
+descripcion: >-
+  Para profesores: capturar el horario del grupo, ver qué tema toca cada semana con sus fechas, fijar la fecha de los
+  parciales, ajustar la planeación y anotar observaciones, confirmar el tema al pasar lista y descargar el reporte de lo
+  planeado contra lo ejecutado.
+cursos: [Profesores]
+# Gabriel Ejemplo da Termodinámica en Ingeniería Mecánica. gru_clases enlaza el grupo con su asignatura (por el nombre) y lo deja
+# sin horario, sin planeación propia y sin parciales fijados; los temas vienen del catálogo de la Facultad.
+datos:
+  correo: gabriel.ejemplo@uaemex.mx
+  alumna: paula.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [profesor, "{correo}", Gabriel Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [cuenta, "{alumna}", Paula Ejemplo, femenino, "{clave}", IME, 5]
+  - preparar: [gru_limpiar, "{correo}"]
+  - preparar: [gru_grupo, "{correo}", Termodinámica, TE-01, alumnos, g, "{alumna}"]
+  - preparar: [gru_clases, "{correo}", TE-01, sin_horario]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú, entra a «Herramientas» y a «Mis clases». En el paso dos de tu grupo, «Planeación didáctica», presiona
+      «Ver temas y fechas».
+    hacer:
+      - actor: [Gabriel Ejemplo, Profesor]
+      - menu: [Herramientas, "Mis clases"]
+      - resaltar: "#grupo-{g_id} .mc-paso:has-text('Planeación didáctica')"
+      - clic: "#grupo-{g_id} a:has-text('Ver temas y fechas')"
+      - cargar: ""
+  - decir: >-
+      La primera vez, captura tu horario: un renglón por cada día que das clase, con la hora en que empieza y la hora en
+      que termina. Presiona «Guardar horario».
+    hacer:
+      - elegir: ["#horario select[name='dia[]'] >> nth=0", Lunes]
+      - escribir: ["#horario input[name='inicio[]'] >> nth=0", "0900a"]
+      - escribir: ["#horario input[name='fin[]'] >> nth=0", "1100a"]
+      - elegir: ["#horario select[name='dia[]'] >> nth=1", Miércoles]
+      - escribir: ["#horario input[name='inicio[]'] >> nth=1", "0900a"]
+      - escribir: ["#horario input[name='fin[]'] >> nth=1", "1100a"]
+      - clic: "#horario button:has-text('Guardar horario')"
+      - cargar: ""
+  - decir: >-
+      En «Temas y fechas» ya están los temas del programa de estudios de tu asignatura, repartidos por semana. Es la
+      planeación que propone la Facultad, y te dice qué tema ves cada semana.
+    hacer:
+      - desplazar: "#planeacion h2"
+      - resaltar: "#planeacion table"
+  - decir: >-
+      Las fechas salen de tu horario y del calendario escolar: ya descuentan los días festivos y las vacaciones, y dejan
+      libres las semanas de los exámenes parciales.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#planeacion .pl-ex >> nth=0"
+      - resaltar: "#planeacion .pl-ex >> nth=0"
+  - decir: >-
+      En «Exámenes», elige en cuál de tus clases aplicas el primer parcial y presiona «Fijar fecha y avisar». Tus alumnos
+      reciben un aviso en Traza FI y lo ven en su calendario. Si después cambias la fecha, se les avisa otra vez.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#examenes h2"
+      - elegir_primera: "#examenes select[name=clase] >> nth=0"
+      - clic: "#examenes form >> nth=0 >> button"
+      - cargar: ""
+      - resaltar: ".flash"
+  - decir: >-
+      El ordinario, el extraordinario y el título de suficiencia los publica la Subdirección Académica, con la misma fecha
+      y hora para todos los grupos de la asignatura.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#examenes ul"
+      - resaltar: "#examenes ul"
+  - decir: >-
+      Para ajustar la planeación, baja a «Editar mi planeación». En cada tema escribe en qué semana lo empiezas y en cuál
+      lo terminas. Las semanas de parcial no se cuentan.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#editar h2"
+      - escribir: ["#editar .pl-tema >> nth=1 >> input[name^='hasta']", "2"]
+  - decir: >-
+      En «Observaciones» anota si faltó o sobró tiempo. Esas notas sirven en la próxima reestructuración del plan de
+      estudios: muestran si los contenidos se cubren en el tiempo planeado y ayudan a la comisión a decidir qué modificar.
+    hacer:
+      - escribir: ["#editar .pl-tema >> nth=1 >> input[name^='nota']", "Faltó tiempo: necesita dos semanas."]
+  - decir: >-
+      Presiona «Guardar mi planeación». Desde ese momento es solo tuya: no cambia la de la Facultad ni la de otros
+      profesores, y te sirve de patrón para los próximos semestres.
+    hacer:
+      - clic: "#editar button:has-text('Guardar mi planeación')"
+      - cargar: ""
+      - resaltar: ".flash"
+  - decir: >-
+      Si prefieres empezar de nuevo, «Volver a la planeación de la Facultad» descarta tus cambios.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#editar button:has-text('Volver a la planeación de la Facultad')"
+      - resaltar: "#editar button:has-text('Volver a la planeación de la Facultad')"
+  - decir: >-
+      Cada vez que pasas lista, Traza FI te pregunta qué se vio en la sesión. Deja marcado el tema de tu planeación o, si
+      viste otro, elígelo de la lista del programa, sin escribir nada, y presiona «Confirmar».
+    hacer:
+      - quitar_resaltes: ""
+      - ir: "herramientas/asistencias"
+      - clic: "#grupo-{g_id} button:has-text('Pasar asistencia')"
+      - cargar: ""
+      - desplazar: "#tema"
+      - clic: "#tema summary"
+      - marcar: "#tema details input[name='temas[]'] >> nth=0"
+      - clic: "#es-tema button.btn-primario"
+      - cargar: ""
+      - resaltar: "#tema .chip"
+  - decir: >-
+      Con eso, en tu planeación se llena solo «Planeado contra lo que has visto». «Descargar planeado contra ejecutado» te
+      da el reporte para revisar tu planeación antes del siguiente semestre.
+    hacer:
+      - quitar_resaltes: ""
+      - ir: "clases/{g_id}/planeacion"
+      - desplazar: "#avance h2"
+      - clic: "#avance summary"
+      - resaltar: "#avance a:has-text('Descargar planeado contra ejecutado')"

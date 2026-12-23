@@ -287,7 +287,7 @@ Asistente: Asistencia guardada.
 
 El archivo no se sube a Traza FI: el asistente lo lee en tu computadora y envía el nombre, el correo y el tiempo de cada participante. Traza FI aplica la regla de la mitad del tiempo promedio y reconoce a los alumnos por su correo. Compara los totales con tu reporte antes de aceptar. El mismo reporte no se registra dos veces.
 
-> El contenido del reporte pasa por el proveedor del asistente. Si prefieres que no salga de la plataforma, súbelo directamente en la página del grupo, en {{menu:acuerdos-evaluacion}}, con «Importar el reporte de Teams».
+> El contenido del reporte pasa por el proveedor del asistente. Si prefieres que no salga de la plataforma, súbelo directamente en la página del grupo (en {{menu:herramientas/asistencias}}, paso 3 de tu grupo), con «Importar el reporte de Teams».
 
 ### Ejemplo 6: justificantes de inasistencia
 

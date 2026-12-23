@@ -7,6 +7,10 @@ se hace cuando el responsable del sitio lo pide.
 
 ## Por programar
 
+- **Mis clases** (`docs/MIS_CLASES.md`, publicado el 2026-12-23). Falta: importar los grupos **con su horario** desde Excel
+  cuando la Subdirección los tenga (finales de enero de 2027; hoy el horario lo captura el profesor), editar en pantalla la
+  planeación por defecto de la Facultad, y cargar los temas de los 79 programas de estudios que faltan en los planes vigentes
+  (lista en `output/programas_faltantes_planes_vigentes.md`) y de las 14 asignaturas cuyo PDF no se pudo leer o quedó «por revisar».
 - **Defectos de la auditoría QA del 2026-12-23** (informe local en `output/auditoria_qa_2026-12-23.md`, no versionado).
   Corregido y publicado el 2026-12-23: QR de la pantalla pública de la Fila, palabra larga que desbordaba el Foro y la
   búsqueda, mensaje de error en «Completa tu perfil» y migas de pan que llevaban a 404. Falta: desborde del Plan de
@@ -39,6 +43,9 @@ se hace cuando el responsable del sitio lo pide.
 
 ## Depende de otros o de una fecha
 
+- **Finales de enero de 2027:** con los grupos y horarios del semestre 2027-A, cargarlos (Excel) y cargar las fechas de
+  ordinario, extraordinario y título por asignatura en «Clases» (plantilla de Excel ahí mismo). Antes, abrir el periodo de
+  disponibilidad de profesores cuando el responsable lo indique.
 - **Acuerdos de evaluación** (`docs/ACUERDOS_DE_EVALUACION.md`): cargar los grupos con el CSV al cerrar las inscripciones, probar el escáner de asistencia con un celular real y registrar al titular de la Coordinación de Sistemas Energéticos Sustentables (mientras tanto, sus solicitudes de justificante llegan a la Subdirección).
 - **6 de enero de 2027:** enviar los oficios de la comisión de cursos ya firmados, por Outlook, cuando el responsable lo pida.
   Nada se envía al profesorado en vacaciones.

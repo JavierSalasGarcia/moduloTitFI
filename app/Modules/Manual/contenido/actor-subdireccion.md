@@ -4,7 +4,7 @@ resumen: Firma de oficios y autorizaciones, emisión de oficios, Consejos, metas
 roles: titular
 orden: 33
 pdf: subdireccion
-guias: 26, 7, 21, 25
+guias: 26, 7, 21, 25, 37
 ---
 # Subdirección Académica
 
@@ -21,6 +21,7 @@ La Subdirección Académica firma oficios y autorizaciones de titulación y de g
 | Seguimiento de casos y de oficios recibidos | {{menu:asuntos}} |
 | Metas del Plan de Desarrollo y comisiones | {{menu:metas}} |
 | Plan horario de los profesores | {{menu:plan-horario/ptc}} |
+| Clases del semestre: avance, disponibilidad de profesores, fechas de examen y parciales para tutoría | {{menu:clases/administracion}} |
 | Avisos oficiales y eventos | {{menu:eventos}} |
 
 ## Oficios

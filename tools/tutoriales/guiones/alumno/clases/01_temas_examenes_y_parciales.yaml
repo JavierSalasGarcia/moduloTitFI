@@ -1,0 +1,57 @@
+modulo_titulo: Acuerdos de Evaluación, asistencia y justificantes
+titulo: Ver los temas, las fechas de examen y anotar tus parciales
+pregunta: ¿Cómo ver los temas y las fechas de examen de tus materias?
+subtitulo: Qué tema toca cada semana, cuándo son tus exámenes y cómo anotar lo que sacaste.
+descripcion: >-
+  Para alumnos: dónde están las fechas de los exámenes de cada materia, los temas del curso por semana, los exámenes en
+  «Mi Calendario» y cómo anotar la calificación de un parcial para recibir apoyo de tutoría.
+cursos: [Alumnos]
+# Paula Ejemplo cursa Termodinámica con Gabriel Ejemplo, que ya capturó su horario y fijó el primer parcial (gru_clases, parcial).
+datos:
+  correo: paula.ejemplo@uaemex.mx
+  profesor: gabriel.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [profesor, "{profesor}", Gabriel Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [cuenta, "{correo}", Paula Ejemplo, femenino, "{clave}", IME, 5]
+  - preparar: [gru_limpiar, "{profesor}"]
+  - preparar: [gru_grupo, "{profesor}", Termodinámica, TE-01, alumnos, g, "{correo}"]
+  - preparar: [gru_clases, "{profesor}", TE-01, parcial]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Abre el menú, entra a «Herramientas» y a «Mis asistencias», y elige tu materia.
+    hacer:
+      - actor: [Paula Ejemplo, Alumna]
+      - menu: [Herramientas, "Mis asistencias"]
+      - clic: "main a[href*='acuerdos-evaluacion/materia/{g_id}']"
+      - cargar: ""
+  - decir: >-
+      En «Exámenes» están la fecha y la hora de cada examen. Los parciales los fija tu profesor; el ordinario, el
+      extraordinario y el título de suficiencia los publica la Subdirección Académica. Si una fecha cambia, te llega un
+      aviso en Traza FI.
+    hacer:
+      - desplazar: "#examenes h3"
+      - resaltar: "#examenes"
+  - decir: >-
+      Cuando te entreguen un parcial, anota aquí cuánto sacaste y presiona «Guardar». Es voluntario. Solo lo ven tú y el
+      área de tutoría, para ofrecerte apoyo durante el semestre y no esperar al final.
+    hacer:
+      - quitar_resaltes: ""
+      - escribir: ["#examenes input[name=calificacion] >> nth=0", "6.5"]
+      - clic: "#examenes form >> nth=0 >> button"
+      - cargar: ""
+      - resaltar: ".flash"
+  - decir: >-
+      Más abajo, «Temas y fechas del curso» te dice qué tema toca cada semana, según la planeación de tu profesor.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#programacion h3"
+      - resaltar: "#programacion table"
+  - decir: >-
+      Tus exámenes también aparecen en «Mi Calendario», marcados con la palabra «Examen», junto con tus demás actividades.
+    hacer:
+      - quitar_resaltes: ""
+      - ir: "calendario?m={c_mes}"
+      - resaltar: "main :text('[Examen]') >> nth=0"
