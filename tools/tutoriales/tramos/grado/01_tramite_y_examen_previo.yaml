@@ -17,8 +17,8 @@ antes:
   - ir: ""
 pasos:
   - decir: >-
-      Abre el menú y, en «Titulación», entra a «Posgrado: obtener mi grado». Marca el aviso de privacidad y presiona
-      «Comenzar mi trámite de grado». Arriba siempre aparece «Tu siguiente paso» con un solo botón: síguelo.
+      Abre el menú y entra a «Mi trámite de grado»; cuando ya lo hayas comenzado, lo encontrarás dentro de «Obtención de
+      grado». Marca el aviso de privacidad y presiona «Comenzar mi trámite de grado». Arriba siempre aparece «Tu siguiente paso» con un solo botón: síguelo.
     hacer:
       - actor: [Regina Ejemplo, Egresada]
       - menu: [Mi trámite de grado]
@@ -69,7 +69,8 @@ pasos:
       - clic: "#checklist form[action$='/enviar'] button"
       - cargar: ""
   - decir: >-
-      Ahora Mary Ejemplo, Auxiliar de Estudios Avanzados, abre «Posgrado: validar trámites» y en cada documento presiona
+      Ahora Mary Ejemplo, Auxiliar de Estudios Avanzados, entra a «Obtención de grado» y luego a «Validar trámites de
+      grado», abre tu trámite y en cada documento presiona
       «Formato correcto y legible», o escribe qué corregir y presiona «Devolver». Si te devuelven uno, presiona «Reemplazar»
       y vuelve a enviarlo.
     hacer:

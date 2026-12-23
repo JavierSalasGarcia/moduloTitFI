@@ -1,9 +1,13 @@
 {
- "generado": "2026-12-22 07:20",
+ "generado": "2026-12-23 00:19",
  "grupos": {
   "Inicio": {
    "etiqueta": "Inicio",
    "frase": "Tu portada y los avisos que requieren tu atención."
+  },
+  "Acreditaciones": {
+   "etiqueta": "Acreditaciones",
+   "frase": "Organismo acreditador de cada carrera, marcos de referencia y alineación con el SEAES."
   },
   "Trámites y seguimiento": {
    "etiqueta": "Trámites",
@@ -96,6 +100,72 @@
     "rutas_centro": []
    },
    {
+    "grupo": "Acreditaciones",
+    "titulo": "Alineación con el SEAES",
+    "ruta": "acreditaciones/seaes",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Qué criterios de cada organismo atienden cada criterio transversal del SEAES.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Carreras y organismos",
+    "ruta": "acreditaciones",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Organismo acreditador de cada carrera, marcos de referencia y correspondencia con los criterios del SEAES.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Catálogo de comisiones",
+    "ruta": "acreditaciones/catalogo",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Fichas por criterio: qué pide el organismo, qué información se necesita y qué hace cada participante. Para postularse a una comisión.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Marcos de referencia",
+    "ruta": "acreditaciones/marcos",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Estructura, formatos y reglas de captura de cada organismo, con sus documentos oficiales.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Me toca",
+    "ruta": "acreditaciones/mis",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Los criterios que tienes a tu cargo, lo que debes subir en el corte y lo que te toca validar.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Tablero de Acreditaciones",
+    "ruta": "acreditaciones/tablero",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Avance de todas las carreras en el corte del semestre: criterios con responsable, evidencias y cortes validados.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Administración",
     "titulo": "Ajustes",
     "ruta": "ajustes",
@@ -110,6 +180,17 @@
      "recursos",
      "ajustes/organizacion"
     ]
+   },
+   {
+    "grupo": "Administración",
+    "titulo": "Llaves MCP",
+    "ruta": "seguridad/llaves-mcp",
+    "clave": "seguridad",
+    "modulo": "Acceso seguro",
+    "condicional": false,
+    "descripcion": "Llaves MCP: genera, consulta y revoca las llaves con las que un asistente de IA usa Traza FI.",
+    "centro": null,
+    "rutas_centro": []
    },
    {
     "grupo": "Administración",
@@ -322,6 +403,17 @@
    },
    {
     "grupo": "Documentos",
+    "titulo": "Manual de uso",
+    "ruta": "manual",
+    "clave": "manual",
+    "modulo": "Manual de uso",
+    "condicional": false,
+    "descripcion": "Manual de Traza FI: guías paso a paso para tu rol, para qué sirve cada opción de tu menú y el manual en PDF.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
     "titulo": "Mi grafo de relaciones",
     "ruta": "ingesta/grafo",
     "clave": "ingesta",
@@ -449,6 +541,17 @@
     "modulo": "Asuntos",
     "condicional": true,
     "descripcion": "Seguimiento de los casos de la Subdirección: avances, archivos y cierre.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Tablero del Plan de Desarrollo",
+    "ruta": "metas/tablero",
+    "clave": "metas",
+    "modulo": "Metas del Plan de Desarrollo",
+    "condicional": true,
+    "descripcion": "Tablero del Plan de Desarrollo: avance de las metas por eje, proyecto y área, con semáforo de lo logrado contra lo programado.",
     "centro": null,
     "rutas_centro": []
    },
@@ -774,6 +877,72 @@
     "rutas_centro": []
    },
    {
+    "grupo": "Acreditaciones",
+    "titulo": "Alineación con el SEAES",
+    "ruta": "acreditaciones/seaes",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Qué criterios de cada organismo atienden cada criterio transversal del SEAES.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Carreras y organismos",
+    "ruta": "acreditaciones",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Organismo acreditador de cada carrera, marcos de referencia y correspondencia con los criterios del SEAES.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Catálogo de comisiones",
+    "ruta": "acreditaciones/catalogo",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Fichas por criterio: qué pide el organismo, qué información se necesita y qué hace cada participante. Para postularse a una comisión.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Marcos de referencia",
+    "ruta": "acreditaciones/marcos",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Estructura, formatos y reglas de captura de cada organismo, con sus documentos oficiales.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Me toca",
+    "ruta": "acreditaciones/mis",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Los criterios que tienes a tu cargo, lo que debes subir en el corte y lo que te toca validar.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Tablero de Acreditaciones",
+    "ruta": "acreditaciones/tablero",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Avance de todas las carreras en el corte del semestre: criterios con responsable, evidencias y cortes validados.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Avisos y agenda",
     "titulo": "Auditorios y salas",
     "ruta": "espacios",
@@ -955,6 +1124,17 @@
    },
    {
     "grupo": "Documentos",
+    "titulo": "Manual de uso",
+    "ruta": "manual",
+    "clave": "manual",
+    "modulo": "Manual de uso",
+    "condicional": false,
+    "descripcion": "Manual de Traza FI: guías paso a paso para tu rol, para qué sirve cada opción de tu menú y el manual en PDF.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
     "titulo": "Mi grafo de relaciones",
     "ruta": "ingesta/grafo",
     "clave": "ingesta",
@@ -1097,6 +1277,17 @@
     "modulo": "Asuntos",
     "condicional": true,
     "descripcion": "Seguimiento de los casos de la Subdirección: avances, archivos y cierre.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Tablero del Plan de Desarrollo",
+    "ruta": "metas/tablero",
+    "clave": "metas",
+    "modulo": "Metas del Plan de Desarrollo",
+    "condicional": true,
+    "descripcion": "Tablero del Plan de Desarrollo: avance de las metas por eje, proyecto y área, con semáforo de lo logrado contra lo programado.",
     "centro": null,
     "rutas_centro": []
    },
@@ -1404,6 +1595,72 @@
     "rutas_centro": []
    },
    {
+    "grupo": "Acreditaciones",
+    "titulo": "Alineación con el SEAES",
+    "ruta": "acreditaciones/seaes",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Qué criterios de cada organismo atienden cada criterio transversal del SEAES.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Carreras y organismos",
+    "ruta": "acreditaciones",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Organismo acreditador de cada carrera, marcos de referencia y correspondencia con los criterios del SEAES.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Catálogo de comisiones",
+    "ruta": "acreditaciones/catalogo",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Fichas por criterio: qué pide el organismo, qué información se necesita y qué hace cada participante. Para postularse a una comisión.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Marcos de referencia",
+    "ruta": "acreditaciones/marcos",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Estructura, formatos y reglas de captura de cada organismo, con sus documentos oficiales.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Me toca",
+    "ruta": "acreditaciones/mis",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Los criterios que tienes a tu cargo, lo que debes subir en el corte y lo que te toca validar.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Tablero de Acreditaciones",
+    "ruta": "acreditaciones/tablero",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Avance de todas las carreras en el corte del semestre: criterios con responsable, evidencias y cortes validados.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Avisos y agenda",
     "titulo": "Auditorios y salas",
     "ruta": "espacios",
@@ -1585,6 +1842,17 @@
    },
    {
     "grupo": "Documentos",
+    "titulo": "Manual de uso",
+    "ruta": "manual",
+    "clave": "manual",
+    "modulo": "Manual de uso",
+    "condicional": false,
+    "descripcion": "Manual de Traza FI: guías paso a paso para tu rol, para qué sirve cada opción de tu menú y el manual en PDF.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
     "titulo": "Mi grafo de relaciones",
     "ruta": "ingesta/grafo",
     "clave": "ingesta",
@@ -1726,6 +1994,17 @@
     "modulo": "Asuntos",
     "condicional": true,
     "descripcion": "Seguimiento de los casos de la Subdirección: avances, archivos y cierre.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Tablero del Plan de Desarrollo",
+    "ruta": "metas/tablero",
+    "clave": "metas",
+    "modulo": "Metas del Plan de Desarrollo",
+    "condicional": true,
+    "descripcion": "Tablero del Plan de Desarrollo: avance de las metas por eje, proyecto y área, con semáforo de lo logrado contra lo programado.",
     "centro": null,
     "rutas_centro": []
    },
@@ -2022,6 +2301,72 @@
     ]
    },
    {
+    "grupo": "Acreditaciones",
+    "titulo": "Alineación con el SEAES",
+    "ruta": "acreditaciones/seaes",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Qué criterios de cada organismo atienden cada criterio transversal del SEAES.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Carreras y organismos",
+    "ruta": "acreditaciones",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Organismo acreditador de cada carrera, marcos de referencia y correspondencia con los criterios del SEAES.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Catálogo de comisiones",
+    "ruta": "acreditaciones/catalogo",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Fichas por criterio: qué pide el organismo, qué información se necesita y qué hace cada participante. Para postularse a una comisión.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Marcos de referencia",
+    "ruta": "acreditaciones/marcos",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Estructura, formatos y reglas de captura de cada organismo, con sus documentos oficiales.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Me toca",
+    "ruta": "acreditaciones/mis",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Los criterios que tienes a tu cargo, lo que debes subir en el corte y lo que te toca validar.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Tablero de Acreditaciones",
+    "ruta": "acreditaciones/tablero",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Avance de todas las carreras en el corte del semestre: criterios con responsable, evidencias y cortes validados.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Avisos y agenda",
     "titulo": "Auditorios y salas",
     "ruta": "espacios",
@@ -2138,6 +2483,17 @@
      "ingesta",
      "ingesta/nueva"
     ]
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Manual de uso",
+    "ruta": "manual",
+    "clave": "manual",
+    "modulo": "Manual de uso",
+    "condicional": false,
+    "descripcion": "Manual de Traza FI: guías paso a paso para tu rol, para qué sirve cada opción de tu menú y el manual en PDF.",
+    "centro": null,
+    "rutas_centro": []
    },
    {
     "grupo": "Documentos",
@@ -2260,6 +2616,17 @@
     "modulo": "Asuntos",
     "condicional": true,
     "descripcion": "Seguimiento de los casos de la Subdirección: avances, archivos y cierre.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Tablero del Plan de Desarrollo",
+    "ruta": "metas/tablero",
+    "clave": "metas",
+    "modulo": "Metas del Plan de Desarrollo",
+    "condicional": true,
+    "descripcion": "Tablero del Plan de Desarrollo: avance de las metas por eje, proyecto y área, con semáforo de lo logrado contra lo programado.",
     "centro": null,
     "rutas_centro": []
    },
@@ -2545,6 +2912,72 @@
     "rutas_centro": []
    },
    {
+    "grupo": "Acreditaciones",
+    "titulo": "Alineación con el SEAES",
+    "ruta": "acreditaciones/seaes",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Qué criterios de cada organismo atienden cada criterio transversal del SEAES.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Carreras y organismos",
+    "ruta": "acreditaciones",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Organismo acreditador de cada carrera, marcos de referencia y correspondencia con los criterios del SEAES.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Catálogo de comisiones",
+    "ruta": "acreditaciones/catalogo",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Fichas por criterio: qué pide el organismo, qué información se necesita y qué hace cada participante. Para postularse a una comisión.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Marcos de referencia",
+    "ruta": "acreditaciones/marcos",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Estructura, formatos y reglas de captura de cada organismo, con sus documentos oficiales.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Me toca",
+    "ruta": "acreditaciones/mis",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Los criterios que tienes a tu cargo, lo que debes subir en el corte y lo que te toca validar.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Acreditaciones",
+    "titulo": "Tablero de Acreditaciones",
+    "ruta": "acreditaciones/tablero",
+    "clave": "acreditaciones",
+    "modulo": "Acreditaciones",
+    "condicional": true,
+    "descripcion": "Avance de todas las carreras en el corte del semestre: criterios con responsable, evidencias y cortes validados.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Avisos y agenda",
     "titulo": "Auditorios y salas",
     "ruta": "espacios",
@@ -2721,6 +3154,17 @@
    },
    {
     "grupo": "Documentos",
+    "titulo": "Manual de uso",
+    "ruta": "manual",
+    "clave": "manual",
+    "modulo": "Manual de uso",
+    "condicional": false,
+    "descripcion": "Manual de Traza FI: guías paso a paso para tu rol, para qué sirve cada opción de tu menú y el manual en PDF.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
     "titulo": "Mi grafo de relaciones",
     "ruta": "ingesta/grafo",
     "clave": "ingesta",
@@ -2851,6 +3295,17 @@
     "modulo": "Asuntos",
     "condicional": true,
     "descripcion": "Seguimiento de los casos de la Subdirección: avances, archivos y cierre.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Gestión",
+    "titulo": "Tablero del Plan de Desarrollo",
+    "ruta": "metas/tablero",
+    "clave": "metas",
+    "modulo": "Metas del Plan de Desarrollo",
+    "condicional": true,
+    "descripcion": "Tablero del Plan de Desarrollo: avance de las metas por eje, proyecto y área, con semáforo de lo logrado contra lo programado.",
     "centro": null,
     "rutas_centro": []
    },
@@ -3290,6 +3745,17 @@
     "modulo": "Recursos",
     "condicional": false,
     "descripcion": "Calendario escolar vigente de la UAEMéx.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Manual de uso",
+    "ruta": "manual",
+    "clave": "manual",
+    "modulo": "Manual de uso",
+    "condicional": false,
+    "descripcion": "Manual de Traza FI: guías paso a paso para tu rol, para qué sirve cada opción de tu menú y el manual en PDF.",
     "centro": null,
     "rutas_centro": []
    },
@@ -3757,6 +4223,17 @@
     "modulo": "Recursos",
     "condicional": false,
     "descripcion": "Calendario escolar vigente de la UAEMéx.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Manual de uso",
+    "ruta": "manual",
+    "clave": "manual",
+    "modulo": "Manual de uso",
+    "condicional": false,
+    "descripcion": "Manual de Traza FI: guías paso a paso para tu rol, para qué sirve cada opción de tu menú y el manual en PDF.",
     "centro": null,
     "rutas_centro": []
    },

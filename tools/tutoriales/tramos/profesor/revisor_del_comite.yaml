@@ -12,7 +12,8 @@ antes:
   - ir: ""
 pasos:
   - decir: >-
-      Entra a «Protocolos por revisar»: ves la fecha límite y el semáforo. Presiona «Evaluar».
+      Abre el menú, entra a «Titulación de licenciatura», luego a «Me toca atender», y abre la pestaña «Protocolos por
+      revisar»: ves la fecha límite y el semáforo. Presiona «Evaluar».
     hacer:
       - actor: ["{actor}", Profesor]
       - menu: ["Titulación de licenciatura", "Me toca atender"]

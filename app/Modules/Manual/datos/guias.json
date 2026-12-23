@@ -833,8 +833,8 @@
      "titulo": "¿Cómo empezar tu trámite de grado y tu examen previo?",
      "pasos": [
       {
-       "clave": "bbfcefbf03c854fb",
-       "texto": "Abre el menú y, en «Titulación», entra a «Posgrado: obtener mi grado». Marca el aviso de privacidad y presiona «Comenzar mi trámite de grado». Arriba siempre aparece «Tu siguiente paso» con un solo botón: síguelo."
+       "clave": "843fe7697bc3aad3",
+       "texto": "Abre el menú y entra a «Mi trámite de grado»; cuando ya lo hayas comenzado, lo encontrarás dentro de «Obtención de grado». Marca el aviso de privacidad y presiona «Comenzar mi trámite de grado». Arriba siempre aparece «Tu siguiente paso» con un solo botón: síguelo."
       },
       {
        "clave": "e56c809dc862bf80",
@@ -845,8 +845,8 @@
        "texto": "En «Requisitos del examen previo» presiona «Subir PDF» en cada documento y luego «Enviar a validación». Estos también cuentan para el examen definitivo."
       },
       {
-       "clave": "1cfbb23a51d2f18e",
-       "texto": "Ahora Mary Ejemplo, Auxiliar de Estudios Avanzados, abre «Posgrado: validar trámites» y en cada documento presiona «Formato correcto y legible», o escribe qué corregir y presiona «Devolver». Si te devuelven uno, presiona «Reemplazar» y vuelve a enviarlo."
+       "clave": "443ffd2a0474fb79",
+       "texto": "Ahora Mary Ejemplo, Auxiliar de Estudios Avanzados, entra a «Obtención de grado» y luego a «Validar trámites de grado», abre tu trámite y en cada documento presiona «Formato correcto y legible», o escribe qué corregir y presiona «Devolver». Si te devuelven uno, presiona «Reemplazar» y vuelve a enviarlo."
       },
       {
        "clave": "ec6c23fc080688ca",
@@ -971,8 +971,8 @@
      "titulo": "¿Qué hacer si te designan asesor o director de tesis?",
      "pasos": [
       {
-       "clave": "2353df2498e9ad2e",
-       "texto": "Cuando te piden una firma te llega un correo con tu enlace. Con sesión, también la ves en «Firmas de documentos» → «Por firmar» y, en licenciatura, en «Mis pendientes» con el botón «Atender»."
+       "clave": "62889fb9bc22166c",
+       "texto": "Cuando te piden una firma te llega un correo con tu enlace. Con sesión, también la ves en «Trámites», en «Firmas de documentos», y, en licenciatura, en «Me toca atender», con el botón «Atender»."
       },
       {
        "clave": "85640011080da8ac",
@@ -983,8 +983,8 @@
        "texto": "Abre el documento, revisa el recuadro de tu firma, dibuja tu garabato o usa «Firmar desde mi celular (QR)» y presiona «Firmar». En licenciatura necesitas una cuenta con ese mismo correo."
       },
       {
-       "clave": "4114e80845cc6daf",
-       "texto": "En «Mis asesorados» ves en qué etapa va cada estudiante y qué le falta."
+       "clave": "bc435d0f5a4add14",
+       "texto": "En «Me toca atender», abre la pestaña «Mis asesorados»: ves en qué etapa va cada estudiante de licenciatura y qué le falta."
       },
       {
        "clave": "2182a51d9530c4e2",
@@ -1000,8 +1000,8 @@
      "titulo": "¿Qué hacer si te designan revisor?",
      "pasos": [
       {
-       "clave": "379848ec92e17f62",
-       "texto": "Entra a «Protocolos por revisar»: ves la fecha límite y el semáforo. Presiona «Evaluar»."
+       "clave": "3a4015e57b5edabd",
+       "texto": "Abre el menú, entra a «Titulación de licenciatura», luego a «Me toca atender», y abre la pestaña «Protocolos por revisar»: ves la fecha límite y el semáforo. Presiona «Evaluar»."
       },
       {
        "clave": "834b933e80713e5d",
@@ -1025,8 +1025,8 @@
      "titulo": "¿Qué hacer si te designan sinodal?",
      "pasos": [
       {
-       "clave": "8d2ff7787f8fb8ba",
-       "texto": "En licenciatura, en «Mis pendientes» presiona «Atender», revisa «Ver mi oficio (PDF)» y «Descargar el trabajo escrito (PDF)», y presiona «Firmar de recibido». El examen entra a tu calendario."
+       "clave": "d12c2ebf1f37a951",
+       "texto": "En licenciatura, en «Me toca atender» presiona «Atender», revisa «Ver mi oficio (PDF)» y «Descargar el trabajo escrito (PDF)», y presiona «Firmar de recibido». El examen entra a tu calendario."
       },
       {
        "clave": "8b3ca55a759fd468",
@@ -1072,8 +1072,8 @@
        "texto": "Cada documento se revisa dos veces. Primero validas que el PDF sea correcto y legible. Después lo cotejas: lo comparas con el original, que se devuelve en ese momento."
       },
       {
-       "clave": "52bfc3cd5cb47de2",
-       "texto": "Abre el menú, entra a «Validar trámites», marca «Solo con documentos por validar» y presiona «Filtrar». La columna «Por validar» dice cuántos esperan revisión."
+       "clave": "49ce426fafe82c92",
+       "texto": "Abre el menú, entra a «Titulación de licenciatura» y luego a «Validar trámites», marca «Solo con documentos por validar» y presiona «Filtrar». La columna «Por validar» dice cuántos esperan revisión."
       },
       {
        "clave": "c5c0938cf44b2e15",
@@ -1131,8 +1131,8 @@
        "texto": "Cada documento se revisa dos veces. Primero validas que el PDF sea correcto y legible. Después lo cotejas con el original. Con todo cotejado, se emite el oficio."
       },
       {
-       "clave": "0c8166836edffdc8",
-       "texto": "Abre el menú, entra a «Validar trámites de grado» y presiona «Documentos por validar»."
+       "clave": "40ccbd297df6f9e0",
+       "texto": "Abre el menú, entra a «Obtención de grado» y luego a «Validar trámites de grado», y presiona «Documentos por validar»."
       },
       {
        "clave": "e91eb30c9d3d734c",

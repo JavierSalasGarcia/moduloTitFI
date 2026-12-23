@@ -54,8 +54,8 @@ antes:
   - ir: ""
 pasos:
   - decir: >-
-      Cuando te piden una firma te llega un correo con tu enlace. Con sesión, también la ves en «Firmas de documentos» →
-      «Por firmar» y, en licenciatura, en «Mis pendientes» con el botón «Atender».
+      Cuando te piden una firma te llega un correo con tu enlace. Con sesión, también la ves en «Trámites», en «Firmas de
+      documentos», y, en licenciatura, en «Me toca atender», con el botón «Atender».
     hacer:
       - actor: ["{actor}", Profesor]
       - menu: [Trámites, Firmas de documentos]
@@ -90,7 +90,8 @@ pasos:
       - cargar: ""
       - resaltar: ".flash"
   - decir: >-
-      En «Mis asesorados» ves en qué etapa va cada estudiante y qué le falta.
+      En «Me toca atender», abre la pestaña «Mis asesorados»: ves en qué etapa va cada estudiante de licenciatura y qué le
+      falta.
     hacer:
       - quitar_resaltes: ""
       - menu: ["Me toca atender"]

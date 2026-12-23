@@ -33,13 +33,13 @@ Este manual usa **Antigravity**, el entorno de Google, porque es gratuito con un
 
 1. En el panel del agente presiona **…** (arriba a la derecha) y elige **MCP Servers**. En la aplicación Antigravity 2.0 está en **Settings → Customizations → Installed MCP Servers**.
 2. Elige **Manage MCP Servers** y después **View raw config**. Se abre el archivo `mcp_config.json`.
-3. Deja el archivo así, poniendo tu llave en lugar de `mcp_TU_LLAVE`. Si ya tenía otros servidores, agrega solo el bloque `"trazafi"` dentro de `"mcpServers"`.
+3. Deja el archivo así, poniendo tu llave en lugar de `mcp_TU_LLAVE` y, en lugar de `DIRECCION_DE_TRAZA_FI`, la dirección con la que abres Traza FI en tu navegador, sin `https://` y solo hasta antes de la primera diagonal. Si ya tenía otros servidores, agrega solo el bloque `"trazafi"` dentro de `"mcpServers"`.
 
 ```
 {
   "mcpServers": {
     "trazafi": {
-      "serverUrl": "https://fingenieria.mx/mcp",
+      "serverUrl": "https://DIRECCION_DE_TRAZA_FI/mcp",
       "headers": {
         "Authorization": "Bearer mcp_TU_LLAVE"
       }

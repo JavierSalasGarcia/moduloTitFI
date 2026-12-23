@@ -30,7 +30,7 @@ pasos:
       - lamina: [grado, D-2, "Después"]
       - lamina: [grado, D-3, "oficio"]
   - decir: >-
-      Abre el menú, entra a «Validar trámites de grado» y presiona «Documentos por validar».
+      Abre el menú, entra a «Obtención de grado» y luego a «Validar trámites de grado», y presiona «Documentos por validar».
     hacer:
       - actor: [Mary Ejemplo, Auxiliar de Estudios Avanzados]
       - menu: ["Obtención de grado", "Validar trámites de grado"]

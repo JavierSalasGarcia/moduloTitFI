@@ -16,7 +16,7 @@ antes:
   - ir: ""
 pasos:
   - decir: >-
-      En licenciatura, en «Mis pendientes» presiona «Atender», revisa «Ver mi oficio (PDF)» y «Descargar el trabajo escrito
+      En licenciatura, en «Me toca atender» presiona «Atender», revisa «Ver mi oficio (PDF)» y «Descargar el trabajo escrito
       (PDF)», y presiona «Firmar de recibido». El examen entra a tu calendario.
     hacer:
       - actor: ["{actor}", Profesor]

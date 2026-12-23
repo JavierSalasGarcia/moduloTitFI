@@ -527,3 +527,4 @@ En la pantalla de sesión de ambos Consejos, la solicitud y los antecedentes se 
 - `/seguridad/llaves-mcp` (solo administración): generar, ver y revocar llaves MCP de 90 días. La llave se muestra una vez. Vive en `seguridad` porque el MCP tiene vedado ese módulo.
 - Recetas nuevas del MCP: `metas`, `comision`, `acreditacion`, `oficio` y `firma`.
 - Tutoriales: ninguna lámina dura menos de lo que se tarda en leer (`docs/TUTORIALES_VIDEO.md`, «Ritmo»).
+- **Rutas de menú en los guiones y manual del sitio** (2026-12-23): ocho párrafos de los videos 11, 12, 13-A y 13-B corregidos según el menú real; un grupo con una sola opción se ve con el nombre de esa opción (`InterfaceUi::navegacion`) y «Mi trámite de grado» solo queda dentro de «Obtención de grado» cuando ya hay trámite. Tras cambiar un guion: `narraciones.py`, `tools/manual_sitio/guias.py` y renombrar o repetir las capturas de `public/assets/manual/pasos/`. Los 12 PDF del manual se regeneraron con capturas.

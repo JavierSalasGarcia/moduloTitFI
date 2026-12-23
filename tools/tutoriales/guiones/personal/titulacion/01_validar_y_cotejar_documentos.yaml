@@ -32,7 +32,7 @@ pasos:
       - lamina: [titulacion, C-2, "Después"]
       - lamina: [titulacion, C-3, "devuelve"]
   - decir: >-
-      Abre el menú, entra a «Validar trámites», marca «Solo con documentos por validar» y presiona «Filtrar». La columna
+      Abre el menú, entra a «Titulación de licenciatura» y luego a «Validar trámites», marca «Solo con documentos por validar» y presiona «Filtrar». La columna
       «Por validar» dice cuántos esperan revisión.
     hacer:
       - actor: [Laura Ejemplo, Departamento de Titulación]
