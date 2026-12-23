@@ -98,8 +98,8 @@ $firmados = count(array_filter($acuerdo['firmantes'] ?? [], static fn(array $f):
 <section class="card gr-sec" id="justificantes">
   <h3>Justificantes</h3>
   <p class="texto-suave" style="margin-top:0">Los aprobó la coordinación o la Subdirección Académica y ya cuentan en el porcentaje. No eximen de exámenes, trabajos ni prácticas: acuerda la entrega con cada alumno.</p>
-  <div class="tabla-contenedor"><table class="tabla" data-no-cards data-no-sort><thead><tr><th>Alumno</th><th>Fechas</th><th>Motivo</th><th></th></tr></thead><tbody>
-    <?php foreach ($justificantes as $j): ?><tr><td><?= e($j['alumno']) ?></td><td><?= e(Justificantes::fechas($j)) ?></td><td><?= e($j['caso'] === 'salud' ? 'Salud' : Justificantes::CASOS[$j['caso']][0]) ?></td><td><?php if ($j['oficio_estado'] === 'firmado'): ?><a class="btn btn-mini" target="_blank" href="<?= url('justificantes-inasistencia/' . (int) $j['id'] . '/oficio') ?>">Ver oficio</a><?php else: ?><span class="texto-suave">Oficio en firma</span><?php endif; ?></td></tr><?php endforeach; ?>
+  <div class="tabla-contenedor"><table class="tabla" data-no-sort><thead><tr><th>Alumno</th><th>Fechas</th><th>Motivo</th><th></th></tr></thead><tbody>
+    <?php foreach ($justificantes as $j): ?><tr><td><?= e($j['alumno']) ?></td><td><?= e(Justificantes::fechas($j)) ?></td><td><?= e($j['caso'] === 'salud' ? 'Salud' : Justificantes::CASOS[$j['caso']][0]) ?></td><td><?php if ($j['oficio_estado'] === 'firmado'): ?><a class="btn btn-mini" style="white-space:nowrap" target="_blank" href="<?= url('justificantes-inasistencia/' . (int) $j['id'] . '/oficio') ?>">Ver oficio</a><?php else: ?><span class="texto-suave">Oficio en firma</span><?php endif; ?></td></tr><?php endforeach; ?>
   </tbody></table></div>
 </section>
 <?php endif; ?>
