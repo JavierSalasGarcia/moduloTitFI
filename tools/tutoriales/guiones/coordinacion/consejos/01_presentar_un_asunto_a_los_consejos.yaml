@@ -64,7 +64,10 @@ pasos:
   - decir: >-
       Presiona «Guardar y enviar a la coordinación». Si todavía no terminas, usa «Guardar borrador».
     hacer:
+      - resaltar: "button[value=enviar]"
+      - quitar_resaltes: ""
       - resaltar: "button[value=borrador]"
+      - quitar_resaltes: ""
       - clic: "button[value=enviar]"
       - cargar: ""
   - decir: >-

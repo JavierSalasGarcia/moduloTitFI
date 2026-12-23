@@ -535,7 +535,8 @@ empiece el párrafo**, nunca dentro de él ni a mitad de una palabra, y vuelve a
 3). Las pausas aprendidas quedan en `_trabajo/sincronia_pausas.json`. Un retraso dentro del párrafo que no se arregla con
 la pausa previa (p. ej. una página lenta justo después de la mención anterior) se queda y se reporta. En `menu`, el
 botón del menú, cada grupo y la opción esperan cada uno a su propia palabra; un grupo que la voz no nombra se abre a lo más 0.3 s antes de
-la opción. Ninguna acción se ve antes de su palabra: `Grabador.visto()` espera justo antes de cada efecto visible. Cada video deja
+la opción. Si la acción usa solo un selector (`button[value=…]`), el
+motor lee en la página el texto del botón o la etiqueta del campo y espera a que la voz lo diga; ninguna acción se adelanta a la anterior. Ninguna acción se ve antes de su palabra: `Grabador.visto()` espera justo antes de cada efecto visible. Cada video deja
 `<nombre>_sincronia.json` con el desfase de **todas** las acciones (`palabra: null` si la voz no la nombra; los pasos del menú salen como
 «(paso previo)») y el motor nombra cada una que pase de `TUTORIALES_TOLERANCIA_SYNC` (0.3 s). No hace falta revisar el video cuadro por cuadro.
 

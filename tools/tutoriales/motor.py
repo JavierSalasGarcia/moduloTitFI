@@ -1532,6 +1532,29 @@ def etiqueta(accion, contexto):
     return m.group(2).format(**contexto) if m else None
 
 
+def nombre_en_pantalla(g, accion, contexto):
+    """Cómo se llama en la página lo que la acción toca, cuando el guion solo da su selector: el texto del botón o enlace, o la
+    etiqueta del campo. Así también espera a que la voz lo diga. '' si no está en la página o no tiene nombre."""
+    clave, valor = next(iter(accion.items()))
+    if clave in ('menu', 'texto', 'sitio', 'lamina', 'ir'):
+        return ''
+    sel = str(valor[0] if isinstance(valor, list) and valor else valor).format(**contexto)
+    try:
+        e = g.pg.locator(sel)
+        return e.first.evaluate("""e => {
+            const t = x => (x ? (x.innerText || x.textContent || '') : '').replace(/\\s+/g, ' ').replace(/\\(.*?\\)|\\*/g, '').trim();
+            const b = e.closest('button,a,summary,[role=button],input[type=submit]');
+            if (b) return (t(b) || b.value || b.getAttribute('aria-label') || '').slice(0, 80);
+            const c = e.matches('input,select,textarea,[contenteditable]') ? e : e.querySelector('input,select,textarea');
+            const l = (e.id && document.querySelector('label[for="' + CSS.escape(e.id) + '"]')) || (c && c.id && document.querySelector('label[for="' + CSS.escape(c.id) + '"]')) || e.closest('label');
+            if (l) return t(l).slice(0, 80);
+            for (let p = e, n = 0; p && n < 3; p = p.parentElement, n++) for (let h = p.previousElementSibling, m = 0; h && m < 3; h = h.previousElementSibling, m++)
+                if (h.matches('label,legend,h2,h3,h4')) return t(h).slice(0, 80);
+            return (e.getAttribute('aria-label') || '').slice(0, 80); }""") if e.count() else ''
+    except Exception:
+        return ''
+
+
 def _buscar(palabras, texto, desde):
     """Índice de la palabra donde la voz empieza a decir `texto` (a partir de `desde`), o None."""
     import difflib
@@ -1857,8 +1880,17 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
                     palabras, previa = palabras_de(wav) if wav else None, 0
                     propias = []                        # (entrada del reporte, segundo real del efecto)
                     libre = inicio                      # desde aquí la pantalla puede acelerarse sin tocar una mención ya vista
-                    for accion, objetivo, anclada in zip(acciones, tiempos, ancla):
+                    minimo = 0.0                        # ninguna acción se adelanta a la anterior
+                    for i, (accion, objetivo, anclada) in enumerate(zip(acciones, tiempos, ancla)):
                         clave = next(iter(accion))
+                        nombre_visto = ''
+                        if objetivo is not None and anclada is None and palabras:      # el guion no dice su nombre: se lee en la página
+                            nombre_visto = nombre_en_pantalla(g, accion, contexto)
+                            k = _buscar(palabras[:next((x for x in ancla[i + 1:] if x is not None), len(palabras))], nombre_visto, previa) if nombre_visto else None
+                            if k is not None:
+                                objetivo, anclada = palabras[k]['i'], k
+                        if objetivo is not None:
+                            objetivo = minimo = max(objetivo, minimo)
                         # Lo que dice la voz entre la mención anterior y esta: ahí se buscan los pasos previos (grupos del menú).
                         tramo = palabras[previa:anclada] if palabras and anclada is not None else []
                         def voz_de(texto, tramo=tramo):
@@ -1885,7 +1917,7 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
                             propias.append((dict(base, palabra=0 if nombrado is not None else None, accion=clave + ' (paso previo)',
                                                  etiqueta=texto, voz=round(previsto - inicio, 2)), real))
                         if objetivo is not None and g.efecto is not None:
-                            propias.append((dict(base, palabra=anclada, accion=clave, etiqueta=etiqueta(accion, contexto) or str(accion[clave])[:70],
+                            propias.append((dict(base, palabra=anclada, accion=clave, etiqueta=etiqueta(accion, contexto) or (nombre_visto if anclada is not None else '') or str(accion[clave])[:70],
                                                  voz=round(objetivo, 2)), g.real))
                         if anclada is not None and g.efecto is not None:
                             for _, nombrado, _, real in g.previos:      # lo ya nombrado queda donde está
