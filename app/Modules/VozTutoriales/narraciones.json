@@ -1623,6 +1623,11 @@
      "texto": "Dibuja tu firma en el recuadro, con el dedo, un lápiz o el ratón. Si no te gusta, presiona «Borrar» y vuelve a dibujarla."
     },
     {
+     "clave": "65eb64e63813250b",
+     "tipo": "",
+     "texto": "¿Lees el documento en la computadora y prefieres firmar con el dedo? Presiona «Capturarla con mi celular (QR)», escanea el código con tu teléfono y dibuja ahí tu firma. En unos segundos aparece en la computadora, lista para guardarla. El código sirve una vez y vence en 10 minutos."
+    },
+    {
      "clave": "cef69b5c000984a0",
      "tipo": "",
      "texto": "Debajo del recuadro, presiona «Guardar este garabato para próximas firmas». Se guarda cifrado y solo tú lo ves. El documento no se firma hasta que tú lo confirmes."
@@ -1636,6 +1641,11 @@
      "clave": "3e8075454c0669cd",
      "tipo": "",
      "texto": "La próxima vez, tu garabato ya aparece en el recuadro al abrir el documento. Si dibujaste otro y quieres el guardado, presiona «Usar mi garabato guardado»."
+    },
+    {
+     "clave": "62b1b2785180bb07",
+     "tipo": "",
+     "texto": "Tu garabato va en el lugar del PDF que tú elijas. En «Dónde va tu firma», arrastra el recuadro verde hasta ese lugar y cambia su tamaño desde la esquina."
     },
     {
      "clave": "3366d54e2cd78a59",

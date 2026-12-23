@@ -77,7 +77,7 @@ def main():
             motor.completar_guion(guion, ruta)
             hechas = 0
             for n, parte in enumerate(motor.partes_del_video(guion), 1):
-                g = motor.Grabador(pw, os.path.join(motor.TRABAJO, 'manual', 'cuadros'))
+                g = motor.Grabador(pw, os.path.join(motor.TRABAJO, 'manual', 'cuadros_%d' % os.getpid()))
                 g.pausa = lambda s: time.sleep(min(float(s), 0.4))
                 g.t0 = time.monotonic()
                 ctx = parte['datos']

@@ -3,8 +3,8 @@ titulo: Guardar tu garabato de firma
 pregunta: ¿Cómo guardar tu garabato de firma para no dibujarlo cada vez?
 subtitulo: Se guarda una vez, cifrado, y lo usas en los documentos que firmes después.
 descripcion: >-
-  Para quienes firman en Traza FI: guardar el garabato desde un documento por firmar, usarlo en el siguiente y quitarlo
-  cuando ya no se quiera conservar.
+  Para quienes firman en Traza FI: guardar el garabato desde un documento por firmar, trazarlo en el teléfono con un
+  código QR, colocarlo en el lugar y el tamaño que se quiera, usarlo en el siguiente documento y quitarlo.
 cursos: [Introducción a Traza FI]
 # Nadia Ejemplo firma dos documentos que le pide Juan Ejemplo.
 datos:
@@ -36,9 +36,18 @@ pasos:
     hacer:
       - garabato: "#pad-firma-doc"
   - decir: >-
+      ¿Lees el documento en la computadora y prefieres firmar con el dedo? Presiona «Capturarla con mi celular (QR)»,
+      escanea el código con tu teléfono y dibuja ahí tu firma. En unos segundos aparece en la computadora, lista para
+      guardarla. El código sirve una vez y vence en 10 minutos.
+    hacer:
+      - clic: "#btn-celular-doc"
+      - esperar_a: ".trazo-celular"
+      - resaltar: ".trazo-celular"
+  - decir: >-
       Debajo del recuadro, presiona «Guardar este garabato para próximas firmas». Se guarda cifrado y solo tú lo ves. El
       documento no se firma hasta que tú lo confirmes.
     hacer:
+      - quitar_resaltes: ""
       - clic: "button:has-text('Guardar este garabato para próximas firmas')"
       - esperar_a: "button:has-text('Usar mi garabato guardado') >> visible=true"
   - decir: >-
@@ -60,6 +69,16 @@ pasos:
       - desplazar: "#pad-firma-doc"
       - resaltar: "#pad-firma-doc"
       - resaltar: "button:has-text('Usar mi garabato guardado')"
+  - decir: >-
+      Tu garabato va en el lugar del PDF que tú elijas. En «Dónde va tu firma», arrastra el recuadro verde hasta ese lugar
+      y cambia su tamaño desde la esquina.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#lugar-firma"
+      - esperar_a: ".visor-firma [aria-label='Área de tu firma']"
+      - desplazar: ".visor-firma [aria-label='Área de tu firma']"
+      - arrastrar: [".visor-firma [aria-label='Área de tu firma']", ".visor-firma canvas"]
+      - arrastrar: [".visor-firma .asa", ".visor-firma [aria-label='Área de tu firma']"]
   - decir: >-
       Funciona igual en los demás documentos que firmas con tu cuenta, como oficios, formatos de titulación y de posgrado.
     hacer:
