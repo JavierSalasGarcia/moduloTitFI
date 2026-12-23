@@ -47,4 +47,6 @@ require __DIR__ . '/_estilos.php';
 <?php endforeach; ?>
 </div>
 
+<?php if ($puede): ?>
 <div class="acr-nota">Ya funcionan el catálogo de comisiones con postulación por código, los encargados por criterio, las evidencias y los cortes semestrales. Faltan el oficio de comisión por Consejo, la constancia anual, las cédulas como registros y el consolidado.</div>
+<?php endif; ?>

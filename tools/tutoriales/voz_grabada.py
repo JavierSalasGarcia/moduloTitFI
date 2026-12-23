@@ -46,7 +46,14 @@ def traer(local):
             nombres = [n for n, at in f.mlsd('storage/tutoriales_voz') if at.get('type') == 'file']
         except Exception:
             nombres = []
-        leer = lambda n: subir.leer_remoto(f, 'storage/tutoriales_voz/' + n)  # noqa: E731
+        leidos = [0]
+
+        def leer(n):
+            # El servidor corta la conexión tras unos cientos de operaciones: se renueva antes.
+            leidos[0] += 1
+            if leidos[0] % 60 == 0:
+                subir.reconectar(f)
+            return subir.leer_remoto(f, 'storage/tutoriales_voz/' + n)
     tomas, nuevas = {}, 0
     for n in sorted(x for x in nombres if x.endswith('.json')):
         clave = n[:-5]

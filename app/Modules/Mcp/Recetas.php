@@ -121,6 +121,7 @@ T,
 CONSULTAR (trazafi_abrir):
 - acreditaciones/tablero: todas las carreras en el corte del semestre (Planeación, Subdirección Académica y Dirección); ?periodo=2026B.
 - acreditaciones/mis: lo que la persona tiene a su cargo. acreditaciones/catalogo: fichas por criterio.
+POSTULARSE (todo el profesorado): abre la ficha acreditaciones/c/{codigo} y envía su formulario a acreditaciones/c/{codigo}/postular con papel "colaborador" o "responsable"; para retirarse, accion "retirar".
 INTEGRAR UNA COMISIÓN (coordinación de la carrera, Subdirección Académica o administración):
 1. Abre la ficha acreditaciones/c/{codigo}: muestra las postulaciones con su postulacion_id.
 2. trazafi_enviar a la ruta del formulario de esa página con accion: "responsable" o "colaborador" (acepta la postulación con ese papel) o "rechazar", y postulacion_id; "cerrar" o "reabrir" (sin postulacion_id) para la convocatoria.

@@ -365,17 +365,16 @@ final class Seguimiento
 
     /** Carreras cuyo tablero puede ver la sesión. @return list<array> */
     /**
-     * Quién entra al módulo. Mientras las coordinaciones revisan el catálogo, el profesorado todavía no lo ve
-     * (decisión del Subdirector Académico, 2026-12-22): entra la administración, la Subdirección Académica, el
-     * personal con otro papel, quien coordina una carrera y quien ya tiene un encargo. Para abrirlo a todo el
-     * profesorado basta con devolver true aquí.
+     * Quién entra al módulo: todo el profesorado (decisión del Subdirector Académico, 2026-12-23), para que consulte el
+     * catálogo y se postule, además del personal con otro papel. El alumnado no lo ve. El tablero de cada carrera, sus
+     * evidencias y sus cortes siguen siendo solo de quien participa (programasVisibles y papel).
      */
     public static function puedeEntrar(): bool
     {
         if (Puestos::veTablero()) {   // administración, Subdirección Académica, Planeación y Dirección
             return true;
         }
-        if (array_diff(Auth::roles(), ['profesor', 'alumno', ''])) {
+        if (array_diff(Auth::roles(), ['alumno', ''])) {
             return true;
         }
         foreach (Perfiles::programas() as $p) {

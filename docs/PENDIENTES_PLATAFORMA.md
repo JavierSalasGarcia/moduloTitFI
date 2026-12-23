@@ -18,8 +18,6 @@ se hace cuando el responsable del sitio lo pide.
 ## Por decidir
 
 - Qué ven los alumnos dentro de «Recursos» de Titulación.
-- Video 27 (acreditaciones): cómo termina el guion, porque el módulo no le aparece al profesorado sin encargo.
-- Guías «Comisiones» y «Acreditaciones» del manual: falta el visto bueno al texto de introducción.
 
 ## Depende de otros o de una fecha
 

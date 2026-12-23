@@ -11,7 +11,7 @@ final class CatalogoController extends Controller
     public function __construct(string $modulo)
     {
         parent::__construct($modulo);
-        // El profesorado sin encargo todavía no ve el módulo (Seguimiento::puedeEntrar).
+        // Lo ve todo el profesorado; el alumnado no (Seguimiento::puedeEntrar).
         if (!Seguimiento::puedeEntrar()) {
             http_response_code(404);
             View::render('errores/404', ['titulo' => 'Página no encontrada'], 'app');
