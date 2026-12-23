@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS gru_acuerdos (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   grupo_id INT UNSIGNED NOT NULL,
   version SMALLINT UNSIGNED NOT NULL DEFAULT 1,
-  modo ENUM('libre','plataforma','pdf') NOT NULL COMMENT 'libre: archivo sin firma; plataforma: con rubros, a firma; pdf: archivo propio, a firma',
+  modo ENUM('libre','plataforma','pdf') NOT NULL COMMENT 'libre: archivo sin firma. plataforma: con rubros, a firma. pdf: archivo propio, a firma',
   notas TEXT NULL,
   archivo VARCHAR(255) NULL,
   nombre_archivo VARCHAR(200) NULL,

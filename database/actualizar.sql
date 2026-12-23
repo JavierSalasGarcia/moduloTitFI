@@ -1,5 +1,5 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-23 13:44)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-23 13:46)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
@@ -4391,7 +4391,7 @@ CREATE TABLE IF NOT EXISTS gru_acuerdos (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   grupo_id INT UNSIGNED NOT NULL,
   version SMALLINT UNSIGNED NOT NULL DEFAULT 1,
-  modo ENUM('libre','plataforma','pdf') NOT NULL COMMENT 'libre: archivo sin firma; plataforma: con rubros, a firma; pdf: archivo propio, a firma',
+  modo ENUM('libre','plataforma','pdf') NOT NULL COMMENT 'libre: archivo sin firma. plataforma: con rubros, a firma. pdf: archivo propio, a firma',
   notas TEXT NULL,
   archivo VARCHAR(255) NULL,
   nombre_archivo VARCHAR(200) NULL,
