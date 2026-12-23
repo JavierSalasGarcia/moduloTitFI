@@ -16,7 +16,7 @@ Este manual usa **Antigravity**, el entorno de Google, porque es gratuito con un
 ## 1. Qué necesitas
 
 - Tu cuenta de Traza FI con el correo verificado.
-- Tu **llave MCP**: un texto que empieza con `mcp_`. La solicitas y la generas tú en **{{menu:seguridad/mi-llave-mcp}}**:
+- Tu **llave MCP**: un texto que empieza con `mcp_`. La solicitas y la generas tú en {{menu:seguridad/mi-llave-mcp}}:
   1. Escribe para qué la usarás y presiona **Solicitar llave MCP**.
   2. La administración o la Subdirección Académica responde; te llega una notificación.
   3. Si se aprobó, entra de nuevo y presiona **Generar mi llave**. Se muestra una sola vez y dura 90 días.
@@ -332,7 +332,7 @@ Una búsqueda devuelve hasta 25 personas y, si se lo pides, hasta 100. Para grup
 
 ## 10. Administración de llaves
 
-En **{{menu:seguridad/llaves-mcp}}**, la administración de la plataforma y la Subdirección Académica responden las **Solicitudes**: leen el motivo y presionan **Aprobar** o **Negar**, con una nota opcional. La persona genera después su propia llave; nadie más la ve.
+En {{menu:seguridad/llaves-mcp}}, la administración de la plataforma y la Subdirección Académica responden las **Solicitudes**: leen el motivo y presionan **Aprobar** o **Negar**, con una nota opcional. La persona genera después su propia llave; nadie más la ve.
 
 La administración, además, puede generar una llave para una cuenta autorizada y revocar cualquiera. Si revoca una, la persona tiene que solicitarla de nuevo.
 

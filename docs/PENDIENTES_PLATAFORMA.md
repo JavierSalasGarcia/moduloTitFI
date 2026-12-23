@@ -27,7 +27,7 @@ se hace cuando el responsable del sitio lo pide.
 - **MCP con el profesorado** (2026-12-23): cada persona solicita su llave en Herramientas → «Llave MCP». Falta probar con un reporte real de Teams
   en Antigravity y repetir la prueba de permisos del sistema de fila, que en la copia local no tiene base.
 
-- **PDF del manual:** regenerarlos para que incluyan «Llave MCP» (2026-12-23).
+- **PDF del manual:** al publicar «Mis clases», correr `python tools/manual_sitio/generar.py --catalogo --publicar` para que los 12 incluyan ese módulo y «Llave MCP». Antes no: describirían opciones que aún no están en el sitio (2026-12-23).
 
 ## Por decidir
 

@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-23 07:57",
+ "generado": "2026-12-23 12:49",
  "grupos": {
   "Inicio": {
    "etiqueta": "Inicio",
@@ -187,7 +187,7 @@
     "ruta": "seguridad/llaves-mcp",
     "clave": "seguridad",
     "modulo": "Acceso seguro",
-    "condicional": false,
+    "condicional": true,
     "descripcion": "Llaves MCP: genera, consulta y revoca las llaves con las que un asistente de IA usa Traza FI.",
     "centro": null,
     "rutas_centro": []
@@ -602,6 +602,17 @@
    },
    {
     "grupo": "Herramientas",
+    "titulo": "Llave MCP",
+    "ruta": "seguridad/mi-llave-mcp",
+    "clave": "seguridad",
+    "modulo": "Acceso seguro",
+    "condicional": true,
+    "descripcion": "Llave MCP: solicita y genera tu llave para usar Traza FI con un asistente de IA.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
     "titulo": "Pasar asistencia",
     "ruta": "herramientas/asistencias",
     "clave": "grupos",
@@ -962,6 +973,17 @@
     "modulo": "Acreditaciones",
     "condicional": true,
     "descripcion": "Avance de todas las carreras en el corte del semestre: criterios con responsable, evidencias y cortes validados.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Administración",
+    "titulo": "Llaves MCP",
+    "ruta": "seguridad/llaves-mcp",
+    "clave": "seguridad",
+    "modulo": "Acceso seguro",
+    "condicional": true,
+    "descripcion": "Llaves MCP: genera, consulta y revoca las llaves con las que un asistente de IA usa Traza FI.",
     "centro": null,
     "rutas_centro": []
    },
@@ -1361,6 +1383,17 @@
    },
    {
     "grupo": "Herramientas",
+    "titulo": "Llave MCP",
+    "ruta": "seguridad/mi-llave-mcp",
+    "clave": "seguridad",
+    "modulo": "Acceso seguro",
+    "condicional": true,
+    "descripcion": "Llave MCP: solicita y genera tu llave para usar Traza FI con un asistente de IA.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
     "titulo": "Pasar asistencia",
     "ruta": "herramientas/asistencias",
     "clave": "grupos",
@@ -1703,6 +1736,17 @@
     "modulo": "Acreditaciones",
     "condicional": true,
     "descripcion": "Avance de todas las carreras en el corte del semestre: criterios con responsable, evidencias y cortes validados.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Administración",
+    "titulo": "Llaves MCP",
+    "ruta": "seguridad/llaves-mcp",
+    "clave": "seguridad",
+    "modulo": "Acceso seguro",
+    "condicional": true,
+    "descripcion": "Llaves MCP: genera, consulta y revoca las llaves con las que un asistente de IA usa Traza FI.",
     "centro": null,
     "rutas_centro": []
    },
@@ -2101,6 +2145,17 @@
    },
    {
     "grupo": "Herramientas",
+    "titulo": "Llave MCP",
+    "ruta": "seguridad/mi-llave-mcp",
+    "clave": "seguridad",
+    "modulo": "Acceso seguro",
+    "condicional": true,
+    "descripcion": "Llave MCP: solicita y genera tu llave para usar Traza FI con un asistente de IA.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
     "titulo": "Pasar asistencia",
     "ruta": "herramientas/asistencias",
     "clave": "grupos",
@@ -2436,6 +2491,17 @@
     "rutas_centro": []
    },
    {
+    "grupo": "Administración",
+    "titulo": "Llaves MCP",
+    "ruta": "seguridad/llaves-mcp",
+    "clave": "seguridad",
+    "modulo": "Acceso seguro",
+    "condicional": true,
+    "descripcion": "Llaves MCP: genera, consulta y revoca las llaves con las que un asistente de IA usa Traza FI.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Avisos y agenda",
     "titulo": "Auditorios y salas",
     "ruta": "espacios",
@@ -2741,6 +2807,17 @@
     "modulo": "Voz de los tutoriales",
     "condicional": true,
     "descripcion": "Lee y graba la narración de cada video tutorial, párrafo por párrafo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Llave MCP",
+    "ruta": "seguridad/mi-llave-mcp",
+    "clave": "seguridad",
+    "modulo": "Acceso seguro",
+    "condicional": true,
+    "descripcion": "Llave MCP: solicita y genera tu llave para usar Traza FI con un asistente de IA.",
     "centro": null,
     "rutas_centro": []
    },
@@ -3066,6 +3143,17 @@
     "modulo": "Acreditaciones",
     "condicional": true,
     "descripcion": "Avance de todas las carreras en el corte del semestre: criterios con responsable, evidencias y cortes validados.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Administración",
+    "titulo": "Llaves MCP",
+    "ruta": "seguridad/llaves-mcp",
+    "clave": "seguridad",
+    "modulo": "Acceso seguro",
+    "condicional": true,
+    "descripcion": "Llaves MCP: genera, consulta y revoca las llaves con las que un asistente de IA usa Traza FI.",
     "centro": null,
     "rutas_centro": []
    },
@@ -3451,6 +3539,17 @@
    },
    {
     "grupo": "Herramientas",
+    "titulo": "Llave MCP",
+    "ruta": "seguridad/mi-llave-mcp",
+    "clave": "seguridad",
+    "modulo": "Acceso seguro",
+    "condicional": true,
+    "descripcion": "Llave MCP: solicita y genera tu llave para usar Traza FI con un asistente de IA.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
     "titulo": "Pasar asistencia",
     "ruta": "herramientas/asistencias",
     "clave": "grupos",
@@ -3728,6 +3827,17 @@
     "rutas_centro": []
    },
    {
+    "grupo": "Administración",
+    "titulo": "Llaves MCP",
+    "ruta": "seguridad/llaves-mcp",
+    "clave": "seguridad",
+    "modulo": "Acceso seguro",
+    "condicional": true,
+    "descripcion": "Llaves MCP: genera, consulta y revoca las llaves con las que un asistente de IA usa Traza FI.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Avisos y agenda",
     "titulo": "Auditorios y salas",
     "ruta": "espacios",
@@ -3940,6 +4050,17 @@
     "modulo": "Herramientas",
     "condicional": false,
     "descripcion": "Crea y descarga códigos QR para enlaces, Wi-Fi, contactos, WhatsApp, correo, eventos y más. No se guardan en la plataforma.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Llave MCP",
+    "ruta": "seguridad/mi-llave-mcp",
+    "clave": "seguridad",
+    "modulo": "Acceso seguro",
+    "condicional": true,
+    "descripcion": "Llave MCP: solicita y genera tu llave para usar Traza FI con un asistente de IA.",
     "centro": null,
     "rutas_centro": []
    },
@@ -4217,6 +4338,17 @@
     "rutas_centro": []
    },
    {
+    "grupo": "Administración",
+    "titulo": "Llaves MCP",
+    "ruta": "seguridad/llaves-mcp",
+    "clave": "seguridad",
+    "modulo": "Acceso seguro",
+    "condicional": true,
+    "descripcion": "Llaves MCP: genera, consulta y revoca las llaves con las que un asistente de IA usa Traza FI.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Avisos y agenda",
     "titulo": "Auditorios y salas",
     "ruta": "espacios",
@@ -4429,6 +4561,17 @@
     "modulo": "Herramientas",
     "condicional": false,
     "descripcion": "Crea y descarga códigos QR para enlaces, Wi-Fi, contactos, WhatsApp, correo, eventos y más. No se guardan en la plataforma.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Llave MCP",
+    "ruta": "seguridad/mi-llave-mcp",
+    "clave": "seguridad",
+    "modulo": "Acceso seguro",
+    "condicional": true,
+    "descripcion": "Llave MCP: solicita y genera tu llave para usar Traza FI con un asistente de IA.",
     "centro": null,
     "rutas_centro": []
    },
