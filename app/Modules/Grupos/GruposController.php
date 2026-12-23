@@ -211,7 +211,12 @@ final class GruposController extends Base
         $this->intentar(fn() => Acuerdos::guardar($g, $this->post('modo'), $_POST, $_FILES['archivo'] ?? null), 'acuerdos-evaluacion/' . $g['id'] . '/acuerdo');
         unset($_SESSION['acuerdo_previo']);
         Audit::record('grupos::acuerdo', 'correcto', 'Grupo #' . $g['id'] . ' · ' . $this->post('modo'));
-        flash('exito', $this->post('modo') === 'libre' ? 'Acuerdo publicado para tus alumnos.' : 'Acuerdo enviado a firma. Tus alumnos tienen 8 días para firmarlo.');
+        $a = Acuerdos::vigente((int) $g['id']);
+        if (($a['solicitud_id'] ?? null) && (int) $g['profesor_id'] === Auth::id()) {
+            flash('exito', 'Acuerdo enviado a firma. Tus alumnos ya recibieron el aviso y tienen 8 días. Falta tu firma: dibújala aquí.');
+            redirigir('firmas/' . $a['solicitud_id']);
+        }
+        flash('exito', $this->post('modo') === 'libre' ? 'Acuerdo publicado para tus alumnos.' : 'Acuerdo enviado a firma del profesor y de sus alumnos. Tienen 8 días para firmarlo.');
         redirigir('acuerdos-evaluacion/' . $g['id']);
     }
 

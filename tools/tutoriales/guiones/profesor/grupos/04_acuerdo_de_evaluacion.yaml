@@ -76,7 +76,7 @@ pasos:
   # Pantalla: rubros que suman 100 y se vuelven un documento con recuadros.
   - decir: >-
       La primera conviene si empiezas de cero. Escribes cada rubro con su valor, Traza FI revisa que sumen cien y arma el
-      documento, con un recuadro de firma para cada alumno.
+      documento, con un recuadro para tu firma y uno para cada alumno.
     hacer:
       - lamina: [acuerdo, G-1, "rubro"]
       - lamina: [acuerdo, G-2, "sumen"]
@@ -126,8 +126,8 @@ pasos:
       - clic: "main a:has-text('Agregar acuerdo')"
       - cargar: ""
   - decir: >-
-      Primera modalidad: elige «Armarlo aquí y enviarlo a firma». Escribe cada rubro, su descripción y su valor. Abajo se ve
-      la suma, que debe llegar a cien.
+      Lo primero es elegir la forma. Con «Armarlo aquí y enviarlo a firma» aparece el formulario. Escribe cada rubro, su
+      descripción y su valor. Abajo se ve la suma, que debe llegar a cien.
     hacer:
       - clic: "main label.md:has-text('Armarlo aquí')"
       - escribir: ["#rubros .rb:nth-child(1) [name='rubro[]']", "Exámenes"]
@@ -149,6 +149,17 @@ pasos:
       - clic: "#ac-enviar:has-text('Enviar a firma')"
       - cargar: ""
       - resaltar: ".flash"
+  - decir: >-
+      Tú también lo firmas. Traza FI te lleva al documento, con tu recuadro ya marcado. Dibuja tu firma y presiona «Firmar
+      con mi garabato».
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#pad-firma-doc"
+      - garabato: "#pad-firma-doc"
+      - clic: "#btn-autografa-doc:has-text('Firmar con mi garabato')"
+      - esperar_a: "#auto-estado-doc:has-text('Firmado.')"
+      - esperar_a: "body:not(:has(#pad-firma-doc)) main h1"
+      - cargar: ""
   - decir: >-
       Cada alumno recibe una notificación. En «Mis asistencias» abre la materia, lee los rubros y presiona «Firmar el
       acuerdo».
@@ -172,17 +183,18 @@ pasos:
       - cargar: ""
   - decir: >-
       En tu grupo ves cuántos han firmado y hasta cuándo pueden hacerlo. Con «Ver quién firmó» sabes quién falta, y con
-      «Descargar» obtienes el documento con las firmas.
+      «Descargar con las firmas» obtienes el PDF con tu firma y las de quienes ya firmaron.
     hacer:
       - preparar: [gru_firmas, "{correo}", TE-01, 7, "{alumna}"]
       - sesion: ["{correo}", "{clave}"]
       - ir: "acuerdos-evaluacion/{g_id}#acuerdo"
       - actor: [Gabriel Ejemplo, Profesor]
       - clic: "#acuerdo summary:has-text('Ver quién firmó')"
-      - resaltar: "#acuerdo a:has-text('Descargar')"
+      - desplazar: "#acuerdo a:has-text('Descargar con las firmas')"
+      - resaltar: "#acuerdo a:has-text('Descargar con las firmas')"
   - decir: >-
-      Segunda modalidad: en otro grupo, elige «Subir mi PDF y enviarlo a firma». Selecciona tu archivo, de hasta 3 MB, y
-      presiona «Enviar a firma».
+      Segunda modalidad: en otro grupo, elige «Subir mi PDF y enviarlo a firma». Ya no aparece el formulario, solo el campo
+      para adjuntar tu archivo, de hasta 3 MB. Presiona «Enviar a firma» y fírmalo igual que el anterior.
     hacer:
       - ir: "acuerdos-evaluacion/{b_id}/acuerdo"
       - clic: "main label.md:has-text('Subir mi PDF')"

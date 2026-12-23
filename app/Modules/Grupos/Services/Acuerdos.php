@@ -38,7 +38,10 @@ final class Acuerdos
             return null;
         }
         $a['rubros'] = Database::todas('SELECT rubro, descripcion, valor FROM gru_rubros WHERE acuerdo_id = ? ORDER BY orden', [$a['id']]);
-        $a['firmantes'] = $a['solicitud_id'] ? Database::todas('SELECT f.usuario_id, f.estado, f.respondido_en, u.nombre FROM firma_firmantes f JOIN usuarios u ON u.id = f.usuario_id WHERE f.solicitud_id = ? ORDER BY f.id', [$a['solicitud_id']]) : [];
+        $a['firmantes'] = $a['solicitud_id'] ? Database::todas('SELECT f.usuario_id, f.usuario_id = s.creador_id AS profesor, f.estado, f.respondido_en, u.nombre FROM firma_firmantes f JOIN firma_solicitudes s ON s.id = f.solicitud_id JOIN usuarios u ON u.id = f.usuario_id WHERE f.solicitud_id = ? ORDER BY f.id', [$a['solicitud_id']]) : [];
+        // El profesor también firma, en el primer recuadro; «firmantes» son solo los alumnos.
+        $a['firma_profesor'] = array_values(array_filter($a['firmantes'], static fn(array $f): bool => (bool) $f['profesor']))[0]['estado'] ?? null;
+        $a['firmantes'] = array_values(array_filter($a['firmantes'], static fn(array $f): bool => !$f['profesor']));
         $a['abierto'] = $a['solicitud_id'] && $a['firma_estado'] === 'en_ruta' && strtotime((string) $a['vence_en']) > time();
         return $a;
     }
@@ -85,8 +88,9 @@ final class Acuerdos
         if (!isset(self::MODOS[$modo])) {
             throw new InvalidArgumentException('Elige cómo quieres entregar el acuerdo.');
         }
-        $rubros = self::rubros($post, $modo === 'plataforma');
-        $notas = mb_substr(trim((string) ($post['notas'] ?? '')), 0, 3000);
+        // Los rubros y las notas son del formulario que arma el PDF; con un documento adjunto, las reglas son las del documento.
+        $rubros = $modo === 'plataforma' ? self::rubros($post, true) : [];
+        $notas = $modo === 'plataforma' ? mb_substr(trim((string) ($post['notas'] ?? '')), 0, 3000) : '';
         $alumnos = $modo === 'libre' ? [] : Grupos::alumnos((int) $g['id']);
         if ($modo !== 'libre' && !$alumnos) {
             throw new InvalidArgumentException('Para enviarlo a firma necesitas al menos un alumno aceptado en el grupo.');
@@ -131,6 +135,9 @@ final class Acuerdos
             }
             throw $e;
         }
+        if ($solicitud && (int) $g['profesor_id'] !== Auth::id()) {
+            Notificaciones::crear((string) $g['profesor_email'], 'Firma el acuerdo de evaluación de ' . $g['materia'], 'La Subdirección Académica envió a firma el acuerdo de evaluación de ' . $g['materia'] . ', grupo ' . $g['grupo'] . '. Falta tu firma.', 'firmas/' . $solicitud, 'grupos');
+        }
         foreach ($modo === 'libre' ? Grupos::alumnos((int) $g['id']) : $alumnos as $a) {
             self::avisar($g, (string) $a['email'], $solicitud, $vence);
         }
@@ -162,11 +169,11 @@ final class Acuerdos
         }
         Database::ejecutar("INSERT INTO firma_documentos (solicitud_id, usuario_id, tipo, nombre, archivo, estampable) VALUES (?, ?, 'original', ?, ?, ?)",
             [$id, $creador, mb_strimwidth('Acuerdo de evaluación ' . $g['materia'] . ' ' . $g['grupo'], 0, 150, '…') . '.pdf', $rel, PdfFirmador::esEstampable(self::storage() . '/' . $rel) ? 1 : 0]);
-        foreach (array_values($alumnos) as $i => $a) {
-            Database::ejecutar('INSERT INTO firma_firmantes (solicitud_id, usuario_id, orden, area) VALUES (?, ?, 1, ?)', [$id, $a['usuario_id'], $pdf['areas'][$i] ?? null]);
+        foreach (array_merge([$creador], array_column($alumnos, 'usuario_id')) as $i => $u) {      // el primer recuadro es del profesor
+            Database::ejecutar('INSERT INTO firma_firmantes (solicitud_id, usuario_id, orden, area) VALUES (?, ?, 1, ?)', [$id, $u, $pdf['areas'][$i] ?? null]);
         }
         Database::ejecutar("INSERT INTO firma_eventos (solicitud_id, usuario_id, tipo, contenido) VALUES (?, ?, 'creacion', ?)",
-            [$id, Auth::id(), 'Acuerdo de evaluación enviado a firma de ' . count($alumnos) . ' alumno(s). Plazo: ' . $vence . '.']);
+            [$id, Auth::id(), 'Acuerdo de evaluación enviado a firma del profesor y de ' . count($alumnos) . ' alumno(s). Plazo: ' . $vence . '.']);
         return $id;
     }
 

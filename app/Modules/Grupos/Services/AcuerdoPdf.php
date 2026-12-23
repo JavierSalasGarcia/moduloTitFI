@@ -7,8 +7,8 @@ use App\Modules\Titulacion\Services\Hoja;
 use InvalidArgumentException;
 
 /**
- * PDF del acuerdo de evaluación que va a firma: el que se arma con los rubros o el que sube el profesor, y al final las hojas de firmas del
- * alumnado, con un recuadro numerado por persona. El garabato de cada quien cae en su recuadro (firma_firmantes.area).
+ * PDF del acuerdo de evaluación que va a firma: el que se arma con los rubros o el que sube el profesor, y al final las hojas de firmas,
+ * con el recuadro del profesor y uno numerado por alumno. El garabato de cada quien cae en su recuadro (firma_firmantes.area).
  */
 final class AcuerdoPdf
 {
@@ -25,7 +25,7 @@ final class AcuerdoPdf
      * @param array $rubros [rubro, descripcion, valor]
      * @param string[] $alumnos nombres en el orden de los recuadros
      * @param ?string $propio ruta del PDF del profesor; null = se arma con los rubros
-     * @return array{bytes:string,areas:string[]} áreas en JSON (puntos PDF), una por recuadro
+     * @return array{bytes:string,areas:string[]} áreas en JSON (puntos PDF), una por recuadro; la primera es del profesor
      */
     public static function generar(array $g, array $rubros, string $notas, array $alumnos, string $limite, ?string $propio = null): array
     {
@@ -37,7 +37,7 @@ final class AcuerdoPdf
             $pdf = self::conPaginas($propio);   // las hojas de firmas van en blanco, sin membrete, después de las páginas del profesor
         }
         $paginas = $pdf->PageNo();
-        $total = count($alumnos) + self::LIBRES;
+        $total = 1 + count($alumnos) + self::LIBRES;
         $porHoja = self::COLUMNAS * self::FILAS;
         $total = (int) ceil($total / $porHoja) * $porHoja;
         $areas = [];
@@ -49,7 +49,7 @@ final class AcuerdoPdf
                 $paginas++;
                 $pdf->SetXY(self::X, 33);
                 $pdf->SetFont('Helvetica', 'B', 11);
-                $pdf->Cell(174, 5, Hoja::l1('Firmas del alumnado · ' . self::corto($g['materia'], 60) . ' · grupo ' . $g['grupo']), 0, 2);
+                $pdf->Cell(174, 5, Hoja::l1('Firmas · ' . self::corto($g['materia'], 60) . ' · grupo ' . $g['grupo']), 0, 2);
                 $pdf->SetFont('Helvetica', '', 8);
                 $pdf->Cell(174, 4, Hoja::l1('Plazo para firmar: antes del ' . $limite . '. Un recuadro vacío indica que esa persona no firmó.'), 0, 0);
             }
@@ -60,7 +60,7 @@ final class AcuerdoPdf
             $pdf->Rect($x, $y, self::ANCHO, self::ALTO);
             $pdf->SetXY($x + 1, $y + 0.8);
             $pdf->SetFont('Helvetica', '', 6.5);
-            $pdf->Cell(self::ANCHO - 2, 3, Hoja::l1(($i + 1) . '. ' . self::corto((string) ($alumnos[$i] ?? ''), 46)), 0, 0);
+            $pdf->Cell(self::ANCHO - 2, 3, Hoja::l1($i === 0 ? 'Profesor: ' . self::corto((string) $g['profesor'], 40) : $i . '. ' . self::corto((string) ($alumnos[$i - 1] ?? ''), 46)), 0, 0);
             $areas[] = self::area($paginas - 1, $n);
         }
         $pdf->SetTitle('Acuerdo de evaluación · ' . $g['materia'] . ' · ' . $g['grupo'], true);

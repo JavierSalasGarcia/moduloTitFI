@@ -37,7 +37,7 @@ $firmados = count(array_filter($acuerdo['firmantes'] ?? [], static fn(array $f):
 <section class="card gr-sec" id="acuerdo">
   <div class="gr-cab"><h3>Acuerdo de evaluación</h3>
     <div class="gr-acc">
-      <?php if ($acuerdo && ($acuerdo['archivo'] || $acuerdo['solicitud_id'])): ?><a class="btn" href="<?= url("acuerdos-evaluacion/$id/archivo") ?>"><?= icono('descargar') ?> Descargar</a><?php endif; ?>
+      <?php if ($acuerdo && ($acuerdo['archivo'] || $acuerdo['solicitud_id'])): ?><a class="btn" href="<?= url("acuerdos-evaluacion/$id/archivo") ?>"><?= icono('descargar') ?> <?= $acuerdo['solicitud_id'] ? 'Descargar con las firmas' : 'Descargar' ?></a><?php endif; ?>
       <a class="btn <?= $acuerdo ? '' : 'btn-primario' ?>" href="<?= url("acuerdos-evaluacion/$id/acuerdo") ?>"><?= $acuerdo ? 'Reemplazar' : 'Agregar acuerdo' ?></a>
     </div></div>
   <?php if (!$acuerdo): ?><p class="texto-suave" style="margin:0">Todavía no hay acuerdo. Ármalo con tus rubros y envíalo a firma, o sube tu archivo.</p>
@@ -45,7 +45,8 @@ $firmados = count(array_filter($acuerdo['firmantes'] ?? [], static fn(array $f):
     <?php if ($acuerdo['rubros']) { require __DIR__ . '/_rubros.php'; } ?>
     <?php if (!$acuerdo['solicitud_id']): ?><p class="texto-suave" style="margin:8px 0 0">Archivo publicado: <?= e((string) $acuerdo['nombre_archivo']) ?>. No pide firma.</p>
     <?php else: ?>
-      <p style="margin:10px 0 0"><strong><?= $firmados ?> de <?= count($acuerdo['firmantes']) ?></strong> firmaron. <?php if ($acuerdo['firma_estado'] !== 'en_ruta' && strtotime((string) $acuerdo['vence_en']) > time()): ?>Ya respondieron todos.<?php else: ?><?= $acuerdo['abierto'] ? 'Se puede firmar hasta el ' : 'El plazo terminó el ' ?><?= e(date('d/m/Y H:i', (int) strtotime((string) $acuerdo['vence_en']))) ?> h.<?php endif; ?></p>
+      <p style="margin:10px 0 0"><strong><?= $firmados ?> de <?= count($acuerdo['firmantes']) ?></strong> alumnos firmaron. <?php if ($acuerdo['firma_estado'] !== 'en_ruta' && strtotime((string) $acuerdo['vence_en']) > time()): ?>Ya respondieron todos.<?php else: ?><?= $acuerdo['abierto'] ? 'Se puede firmar hasta el ' : 'El plazo terminó el ' ?><?= e(date('d/m/Y H:i', (int) strtotime((string) $acuerdo['vence_en']))) ?> h.<?php endif; ?></p>
+      <?php if ($acuerdo['firma_profesor'] !== null): ?><p style="margin:6px 0 0"><?php if ($acuerdo['firma_profesor'] === 'pendiente' && $acuerdo['abierto']): ?>Falta la firma del profesor.<?php if ((int) $g['profesor_id'] === Auth::id()): ?> <a class="btn btn-mini btn-primario" href="<?= url('firmas/' . (int) $acuerdo['solicitud_id']) ?>">Firmar el acuerdo</a><?php endif; ?><?php else: ?><?= $acuerdo['firma_profesor'] === 'firmado' ? 'El profesor ya firmó.' : 'El profesor no firmó.' ?><?php endif; ?></p><?php endif; ?>
       <details><summary>Ver quién firmó</summary><ul style="columns:2 240px;margin:6px 0;padding-left:18px">
         <?php foreach ($acuerdo['firmantes'] as $f): ?><li><?= e($f['nombre']) ?> <span class="texto-suave">· <?= $f['estado'] === 'firmado' ? 'firmó' : ($f['estado'] === 'rechazado' ? 'rechazó' : ($acuerdo['abierto'] ? 'pendiente' : 'no firmó')) ?></span></li><?php endforeach; ?></ul></details>
     <?php endif; ?>

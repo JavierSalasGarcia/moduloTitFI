@@ -2436,7 +2436,7 @@
     "profesor"
    ],
    "rutas": [],
-   "pasos": 22,
+   "pasos": 23,
    "tramos": [
     {
      "titulo": "",
@@ -2466,8 +2466,8 @@
        "texto": "Puedes hacerlo de tres formas: armarlo en Traza FI y enviarlo a firma, subir tu propio PDF y enviarlo a firma, o subir tu archivo sin firma. Veamos cuándo conviene cada una."
       },
       {
-       "clave": "f7620c7a383a4854",
-       "texto": "La primera conviene si empiezas de cero. Escribes cada rubro con su valor, Traza FI revisa que sumen cien y arma el documento, con un recuadro de firma para cada alumno."
+       "clave": "2ec4fa02768772ed",
+       "texto": "La primera conviene si empiezas de cero. Escribes cada rubro con su valor, Traza FI revisa que sumen cien y arma el documento, con un recuadro para tu firma y uno para cada alumno."
       },
       {
        "clave": "719d8e02845b80ce",
@@ -2490,12 +2490,16 @@
        "texto": "Vamos a hacerlo. Abre el menú, entra a «Documentos» y a «Acuerdos de Evaluación», y elige tu grupo. Si va a llevar firma, primero acepta a tus alumnos; después presiona «Agregar acuerdo»."
       },
       {
-       "clave": "7f622d5f651261d1",
-       "texto": "Primera modalidad: elige «Armarlo aquí y enviarlo a firma». Escribe cada rubro, su descripción y su valor. Abajo se ve la suma, que debe llegar a cien."
+       "clave": "30f8bba6384ce3f5",
+       "texto": "Lo primero es elegir la forma. Con «Armarlo aquí y enviarlo a firma» aparece el formulario. Escribe cada rubro, su descripción y su valor. Abajo se ve la suma, que debe llegar a cien."
       },
       {
        "clave": "80fa186642345da6",
        "texto": "En «Notas para tus alumnos» escribe las reglas que no llevan porcentaje, como qué pasa con una entrega tardía. Después presiona «Enviar a firma»."
+      },
+      {
+       "clave": "a025301081a6c718",
+       "texto": "Tú también lo firmas. Traza FI te lleva al documento, con tu recuadro ya marcado. Dibuja tu firma y presiona «Firmar con mi garabato»."
       },
       {
        "clave": "42c9413250cc4246",
@@ -2506,12 +2510,12 @@
        "texto": "Su firma va en el recuadro que ya lleva su nombre. La dibuja y presiona «Firmar con mi garabato»."
       },
       {
-       "clave": "e81e57eee69240fa",
-       "texto": "En tu grupo ves cuántos han firmado y hasta cuándo pueden hacerlo. Con «Ver quién firmó» sabes quién falta, y con «Descargar» obtienes el documento con las firmas."
+       "clave": "22973ed7b1d57c49",
+       "texto": "En tu grupo ves cuántos han firmado y hasta cuándo pueden hacerlo. Con «Ver quién firmó» sabes quién falta, y con «Descargar con las firmas» obtienes el PDF con tu firma y las de quienes ya firmaron."
       },
       {
-       "clave": "b7ee22c890f72627",
-       "texto": "Segunda modalidad: en otro grupo, elige «Subir mi PDF y enviarlo a firma». Selecciona tu archivo, de hasta 3 MB, y presiona «Enviar a firma»."
+       "clave": "8c7d3d19af279dcd",
+       "texto": "Segunda modalidad: en otro grupo, elige «Subir mi PDF y enviarlo a firma». Ya no aparece el formulario, solo el campo para adjuntar tu archivo, de hasta 3 MB. Presiona «Enviar a firma» y fírmalo igual que el anterior."
       },
       {
        "clave": "484efe9569867dea",

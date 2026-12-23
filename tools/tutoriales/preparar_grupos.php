@@ -14,7 +14,7 @@
  *        (hace 2 días) y teams_csv (reporte de Teams de ayer).
  *   php tools/tutoriales/preparar_grupos.php gru_fechas <alumno>             inicio_tecla, justo_tecla y fin_tecla
  *   php tools/tutoriales/preparar_grupos.php gru_oficio <alumno>             oficio_codigo del último justificante firmado
- *   php tools/tutoriales/preparar_grupos.php gru_firmas <profesor> <grupo> <cuántos> [alumna]   firman los primeros, menos la alumna
+ *   php tools/tutoriales/preparar_grupos.php gru_firmas <profesor> <grupo> <cuántos> [alumna]   firman los primeros alumnos, menos la alumna
  */
 declare(strict_types=1);
 
@@ -146,7 +146,7 @@ $r = AccessControl::internal(function () use ($accion, $argv): array {
         case 'gru_firmas':
             $sid = (int) Database::valor('SELECT a.solicitud_id FROM gru_acuerdos a JOIN gru_grupos g ON g.id = a.grupo_id WHERE g.profesor_id = ? AND g.grupo = ? AND a.vigente = 1', [$id, (string) ($argv[3] ?? '')]);
             $menos = ($argv[5] ?? '') !== '' ? (int) $cuenta((string) $argv[5])['id'] : 0;
-            Database::ejecutar("UPDATE firma_firmantes SET estado = 'firmado', respondido_en = NOW() WHERE solicitud_id = ? AND usuario_id <> ? ORDER BY id LIMIT " . (int) ($argv[4] ?? 0), [$sid, $menos]);
+            Database::ejecutar("UPDATE firma_firmantes SET estado = 'firmado', respondido_en = NOW() WHERE solicitud_id = ? AND usuario_id NOT IN (?, ?) ORDER BY id LIMIT " . (int) ($argv[4] ?? 0), [$sid, $menos, $id]);
             return ['solicitud' => $sid];
     }
     throw new InvalidArgumentException('Acción desconocida: ' . $accion);

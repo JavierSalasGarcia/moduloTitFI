@@ -17,13 +17,15 @@ Cada grupo tiene un código de 6 letras y números, y un QR. Compártelo o proy�
 
 ## El acuerdo de evaluación
 
-Abre el grupo y presiona «Agregar acuerdo». Hay tres formas:
+Abre el grupo y presiona «Agregar acuerdo». Lo primero es elegir cómo lo harás; después aparece solo lo que esa forma necesita:
 
-- **Armarlo aquí y enviarlo a firma:** escribes cada rubro, su descripción y su valor. Los valores deben sumar 100. La plataforma arma el PDF con un recuadro de firma para cada alumno.
-- **Subir mi PDF y enviarlo a firma:** a tu documento se le agrega la hoja de firmas. Puede pesar hasta 3 MB.
-- **Subir mi archivo, sin firma:** un PDF o un .zip que tus alumnos solo consultan.
+- **Armarlo aquí y enviarlo a firma:** aparece un formulario para escribir cada rubro, su descripción y su valor. Los valores deben sumar 100. La plataforma arma el PDF con un recuadro para tu firma y uno para cada alumno.
+- **Subir mi PDF y enviarlo a firma:** adjuntas tu documento, de hasta 3 MB, y se le agrega la hoja de firmas.
+- **Subir mi archivo, sin firma:** adjuntas un PDF o un .zip que tus alumnos solo consultan.
 
-Los alumnos tienen 8 días para firmar. Al terminar el plazo se cierra, y quien no firmó queda como «no firmó». En la página del grupo ves quién ya firmó y descargas el documento con las firmas. Si reemplazas el acuerdo, el anterior se cancela y todos firman el nuevo.
+En las dos primeras formas firmas tú también: al enviarlo se abre el documento con tu recuadro marcado. Si lo dejas para después, lo encuentras en «Por firmar» o en la página del grupo.
+
+Los alumnos tienen 8 días para firmar. Al terminar el plazo se cierra, y quien no firmó queda como «no firmó». En la página del grupo ves quién ya firmó, y con «Descargar con las firmas» obtienes el PDF con tu firma y las de tus alumnos, en cualquier momento. Tus alumnos también lo pueden descargar. Si reemplazas el acuerdo, el anterior se cancela y todos firman el nuevo.
 
 ## Pasar asistencia
 

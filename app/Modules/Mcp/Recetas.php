@@ -190,7 +190,7 @@ LÍMITES: la carga de grupos con CSV y las descargas se hacen en el navegador.
 T,
             ],
             'acuerdo' => [
-                'titulo' => 'Acuerdo de evaluación: armarlo con sus rubros y enviarlo a firma de los alumnos',
+                'titulo' => 'Acuerdo de evaluación: armarlo con sus rubros y enviarlo a firma del profesor y de los alumnos',
                 'ruta' => 'POST /acuerdos-evaluacion/{id}/acuerdo',
                 'controlador' => 'app/Modules/Grupos/GruposController.php',
                 'campos' => ['modo', 'rubro', 'descripcion', 'valor', 'notas'],
@@ -202,8 +202,10 @@ T,
    - descripcion: lista con la descripción de cada uno, en el mismo orden (puede ir vacía: "")
    - valor: lista con el porcentaje de cada uno; deben sumar 100
    - notas: condiciones generales (opcional)
-3. Se avisa a los alumnos y tienen 8 días para firmar. Muestra los rubros y la suma antes de confirmar.
-LÍMITES: subir un PDF propio o un .zip se hace en el navegador.
+3. Muestra los rubros y la suma antes de confirmar. Al guardar se avisa a los alumnos y tienen 8 días para firmar.
+4. El profesor también firma: dile que falta su firma y dónde está (Firmas → «Por firmar», o el botón «Firmar el acuerdo» de su grupo). Se firma en el navegador.
+DESCARGAR: el PDF con las firmas del profesor y de los alumnos que ya firmaron está en la página del grupo, en «Descargar con las firmas».
+LÍMITES: subir un PDF propio o un .zip se hace en el navegador; con un documento adjunto no se capturan rubros.
 T,
             ],
             'asistencia' => [

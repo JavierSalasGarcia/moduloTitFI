@@ -9,7 +9,7 @@
     <p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 0">
       <?php if ($mio && $mio['estado'] === 'pendiente' && $acuerdo['abierto']): ?><a class="btn btn-primario" href="<?= url('firmas/' . (int) $acuerdo['solicitud_id']) ?>">Firmar el acuerdo</a><span>Tienes hasta el <?= e(date('d/m/Y H:i', (int) strtotime((string) $acuerdo['vence_en']))) ?> h.</span>
       <?php elseif ($mio): ?><span class="chip <?= $mio['estado'] === 'firmado' ? 'estado-resuelto' : 'estado-cerrado' ?>"><?= $mio['estado'] === 'firmado' ? 'Ya lo firmaste' : ($mio['estado'] === 'rechazado' ? 'Lo rechazaste' : 'No lo firmaste') ?></span><?php endif; ?>
-      <a class="btn" href="<?= url('acuerdos-evaluacion/' . (int) $g['id'] . '/archivo') ?>"><?= icono('descargar') ?> Descargar</a>
+      <a class="btn" href="<?= url('acuerdos-evaluacion/' . (int) $g['id'] . '/archivo') ?>"><?= icono('descargar') ?> <?= $acuerdo['solicitud_id'] ? 'Descargar con las firmas' : 'Descargar' ?></a>
     </p>
   <?php endif; ?>
 </section>
