@@ -2192,6 +2192,404 @@
      "texto": "Devuelve el Word y el Excel sin cambiarles el nombre. Con tus respuestas ajustamos las fichas de tu carrera, y con el catálogo ya corregido formas tus comisiones, que empiezan a trabajar en febrero."
     }
    ]
+  },
+  {
+   "numero": "29",
+   "guion": "profesor/grupos/01_pasar_lista_con_codigo_qr",
+   "titulo": "¿Cómo pasar lista con código QR y qué ganas al usarlo?",
+   "parrafos": [
+    {
+     "clave": "03aadc45cdad186f",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo pasar lista con código QR y qué ganas al usarlo?"
+    },
+    {
+     "clave": "c2619dc6a61f5618",
+     "tipo": "",
+     "texto": "Nombrar a cada alumno ocupa minutos de todas tus clases, y al final hay que sumar las faltas a mano. Con Traza FI escaneas un código por alumno y la suma se hace sola."
+    },
+    {
+     "clave": "3edd0d83898f1af1",
+     "tipo": "",
+     "texto": "Usarlo es opcional. Puedes hacerlo en todos tus grupos, en algunos o en ninguno, y combinar tres formas: el código QR, la lista a mano y el reporte de Teams."
+    },
+    {
+     "clave": "04a344ec6e0c81dd",
+     "tipo": "",
+     "texto": "Cada alumno tiene un solo código QR para todo el semestre. Sirve con todos sus profesores, así que no genera uno distinto en cada clase."
+    },
+    {
+     "clave": "9d62a244b010404a",
+     "tipo": "",
+     "texto": "Lo puede llevar en el celular o impreso en papel. Si un día no trae ninguno de los dos, lo marcas a mano y su asistencia vale igual."
+    },
+    {
+     "clave": "77f7f7a21de86064",
+     "tipo": "",
+     "texto": "Cada código cuenta una sola vez por clase. Si lo pasan dos veces, Traza FI te avisa que ya estaba registrado, y si el alumno no es de tu grupo, no lo registra."
+    },
+    {
+     "clave": "557161fe5dfd4073",
+     "tipo": "",
+     "texto": "El porcentaje se calcula solo: las asistencias más las faltas justificadas, entre el total de clases. Tú ves el de todo el grupo, y cada alumno ve únicamente el suyo."
+    },
+    {
+     "clave": "c3b5e00df3f108b1",
+     "tipo": "",
+     "texto": "También los justificantes se aplican solos. Cuando la coordinación aprueba uno, la falta se corrige en tu lista sin que guardes papeles ni vuelvas a sumar."
+    },
+    {
+     "clave": "598364a39a0ae5fe",
+     "tipo": "",
+     "texto": "En resumen: ganas tiempo de clase, el porcentaje siempre está al día, no guardas listas en papel, y cada alumno sabe cómo va desde las primeras semanas."
+    },
+    {
+     "clave": "7c2b036c47e0065b",
+     "tipo": "",
+     "texto": "Primero reúne a tu grupo. Abre el menú, entra a «Documentos» y a «Acuerdos de Evaluación», y elige tu materia. Si no aparece, créala con «Agregar grupo»."
+    },
+    {
+     "clave": "c494b764f9092aa3",
+     "tipo": "",
+     "texto": "Presiona «Mostrar QR» y proyéctalo en el salón. Tus alumnos lo escanean con su celular, o escriben el código de seis caracteres, y piden unirse."
+    },
+    {
+     "clave": "5d3a5e0594513a2c",
+     "tipo": "",
+     "texto": "Regresa con «Volver al grupo». En «Solicitudes para unirse» revisa los nombres y presiona «Aceptar marcados». Cuando estén todos, usa «Cerrar el código» para que nadie más lo pida."
+    },
+    {
+     "clave": "d25c56712d5ddcea",
+     "tipo": "",
+     "texto": "Cada alumno encuentra su código en «Herramientas», «Mis asistencias», con el botón «Mi QR». Si lo quiere en papel, presiona «Imprimir»."
+    },
+    {
+     "clave": "8d5bc72097ec2491",
+     "tipo": "",
+     "texto": "El día de la clase, desde tu celular, entra a «Herramientas» y a «Pasar asistencia». Revisa la fecha y la hora de tu grupo, y presiona el botón «Pasar asistencia»."
+    },
+    {
+     "clave": "0da982edb9030a2c",
+     "tipo": "",
+     "texto": "Presiona «Abrir la cámara» y acerca el código de cada alumno. Aparece su nombre, suena un aviso y queda marcado en la lista, uno tras otro."
+    },
+    {
+     "clave": "6067a5b906c87b43",
+     "tipo": "",
+     "texto": "Si un código está arrugado y no se lee, escribe los caracteres que lleva impresos debajo y presiona «Registrar»."
+    },
+    {
+     "clave": "1f81b4211ebe9b78",
+     "tipo": "",
+     "texto": "A quien no trajo su código lo marcas en «Lista a mano». Al terminar, presiona «Guardar lista»."
+    },
+    {
+     "clave": "ca792ca5ea0aed54",
+     "tipo": "",
+     "texto": "Si la clase fue en Teams, no pasas lista: descargas su reporte de asistencia. Cuenta como presente quien estuvo conectado al menos la mitad del tiempo promedio."
+    },
+    {
+     "clave": "6db8ca10c0dd68db",
+     "tipo": "",
+     "texto": "En tu grupo, abre «Importar el reporte de Teams», elige el archivo y presiona «Revisar reporte». Primero ves quién estuvo, quién se conectó poco tiempo y quién no aparece."
+    },
+    {
+     "clave": "cb28830e06e53cae",
+     "tipo": "",
+     "texto": "Nada se guarda hasta que lo confirmas. Revisa la fecha y presiona el botón «Guardar», que dice cuántas asistencias se van a registrar."
+    },
+    {
+     "clave": "ac0bf34b05f409cd",
+     "tipo": "",
+     "texto": "En «Alumnos» ya está el porcentaje de cada uno, con sus asistencias, sus faltas y las justificadas. Con «Descargar asistencia» te llevas tu propia copia."
+    }
+   ]
+  },
+  {
+   "numero": "30",
+   "guion": "profesor/grupos/02_justificantes_sin_pasar_lista",
+   "titulo": "¿Qué haces con un justificante si no pasas lista con Traza FI?",
+   "parrafos": [
+    {
+     "clave": "2114abc1f526f11f",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Qué haces con un justificante si no pasas lista con Traza FI?"
+    },
+    {
+     "clave": "02549de948430596",
+     "tipo": "",
+     "texto": "El alumno no tiene que convencer a cada profesor. Solicita el justificante una sola vez, su coordinación lo revisa y la decisión vale en todas sus materias, uses o no Traza FI para pasar lista."
+    },
+    {
+     "clave": "1870352a07eb3bca",
+     "tipo": "",
+     "texto": "Hay tres casos: un evento de la UAEMéx, un evento académico externo, y una enfermedad o accidente. Cada uno se comprueba con documentos."
+    },
+    {
+     "clave": "89e848b083d932f3",
+     "tipo": "",
+     "texto": "Los plazos son cortos. El alumno lo pide a más tardar siete días después del evento o del alta médica, y la coordinación responde en otros siete. Solo cubre ausencias menores a dos semanas."
+    },
+    {
+     "clave": "16ce3d56c75e802e",
+     "tipo": "",
+     "texto": "El justificante solo corrige el porcentaje de asistencia. No exime de exámenes, trabajos ni prácticas: tú acuerdas con el alumno cuándo y cómo los entrega."
+    },
+    {
+     "clave": "6eb5eac2cf9a41cc",
+     "tipo": "",
+     "texto": "Así lo pide el alumno: abre el menú, entra a «Herramientas» y a «Mis asistencias», y presiona «Solicitar justificante»."
+    },
+    {
+     "clave": "ea5ecabc147488cf",
+     "tipo": "",
+     "texto": "Elige su caso, escribe el nombre del evento y pone el primer y el último día de su ausencia."
+    },
+    {
+     "clave": "9277598b68550bf8",
+     "tipo": "",
+     "texto": "Adjunta los documentos que lo comprueban y presiona «Enviar solicitud». La página le dice qué coordinación la revisa y hasta cuándo tiene para responder."
+    },
+    {
+     "clave": "bd3862f94b09d767",
+     "tipo": "",
+     "texto": "La coordinación la recibe en «Avisos y agenda», «Oficios», en la pestaña «Justificantes». Abre la solicitud y revisa los documentos."
+    },
+    {
+     "clave": "8e26555cdd541506",
+     "tipo": "",
+     "texto": "Si todo está en orden, presiona «Aprobar». Traza FI redacta el oficio con su fundamento, y la coordinación lo firma en ese momento."
+    },
+    {
+     "clave": "77ea2dfc6b5491d0",
+     "tipo": "",
+     "texto": "Si lo niega, tiene que explicar por qué. El alumno puede corregir su solicitud una sola vez, en los siguientes siete días, y la segunda respuesta es definitiva."
+    },
+    {
+     "clave": "0d67ceb9ff60988d",
+     "tipo": "",
+     "texto": "Con el oficio firmado, el alumno entra a «Mis asistencias», abre su justificante, presiona «Ver el oficio» y te lo entrega, impreso o en PDF."
+    },
+    {
+     "clave": "b877600b8220edc7",
+     "tipo": "",
+     "texto": "El oficio dice las fechas y el motivo general, nunca un diagnóstico. Los documentos médicos quedan cifrados y solo los ven el alumno y quien resuelve la solicitud."
+    },
+    {
+     "clave": "471b521a9cf1d5f8",
+     "tipo": "",
+     "texto": "Para saber si es auténtico, escanea con tu celular el código QR del oficio. Se abre una página con el número, el asunto y quién lo firmó, y ahí mismo puedes comprobar tu copia del PDF."
+    },
+    {
+     "clave": "f0bd1faaf4a6edfa",
+     "tipo": "",
+     "texto": "Después corrige tu propia lista. Por ejemplo: si asistió a catorce de veinte clases y le justificaron dos, cuentas dieciséis, y su asistencia sube de setenta a ochenta por ciento."
+    },
+    {
+     "clave": "4608cd036af221f8",
+     "tipo": "",
+     "texto": "Por último, acuerda con el alumno la fecha del examen o del trabajo que quedó pendiente, y déjala por escrito, para que los dos tengan claro qué falta y cuándo se entrega."
+    }
+   ]
+  },
+  {
+   "numero": "31",
+   "guion": "profesor/grupos/03_justificantes_si_pasas_lista",
+   "titulo": "¿Qué pasa con un justificante si pasas lista con Traza FI?",
+   "parrafos": [
+    {
+     "clave": "463715baa03f092c",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Qué pasa con un justificante si pasas lista con Traza FI?"
+    },
+    {
+     "clave": "658b7c4dfbd6175c",
+     "tipo": "",
+     "texto": "Si pasas lista con Traza FI, no tienes que hacer nada para justificar una falta. Cuando la coordinación aprueba el justificante, el porcentaje de tu alumno se corrige solo."
+    },
+    {
+     "clave": "dfe578f6336b9f05",
+     "tipo": "",
+     "texto": "Una sola aprobación vale en todas sus materias. Si faltó a cinco clases esos días, las cinco quedan justificadas al mismo tiempo, contigo y con los demás profesores que pasan lista aquí."
+    },
+    {
+     "clave": "4ae1f88f977ecdfc",
+     "tipo": "",
+     "texto": "Se aceptan tres casos: eventos de la UAEMéx, eventos académicos externos, y enfermedad o accidente. El alumno lo pide con sus documentos, a más tardar siete días después."
+    },
+    {
+     "clave": "63bbbb303c335a9c",
+     "tipo": "",
+     "texto": "Veamos un caso. En «Documentos», «Acuerdos de Evaluación», abre tu grupo de Termodinámica. En la lista de alumnos, Paula tiene seis faltas y setenta por ciento de asistencia."
+    },
+    {
+     "clave": "bf781abd3f12438e",
+     "tipo": "",
+     "texto": "Paula fue a un congreso. Entra a «Herramientas», «Mis asistencias», y presiona «Solicitar justificante»."
+    },
+    {
+     "clave": "ecadbec533723c4d",
+     "tipo": "",
+     "texto": "Elige el caso, escribe el evento y las fechas, adjunta su constancia y presiona «Enviar solicitud»."
+    },
+    {
+     "clave": "533361639c615b98",
+     "tipo": "",
+     "texto": "La coordinación abre la solicitud en «Oficios», pestaña «Justificantes», revisa los documentos y presiona «Aprobar». En ese momento firma el oficio que Traza FI ya redactó."
+    },
+    {
+     "clave": "173b60c8903bf8ae",
+     "tipo": "",
+     "texto": "Al aprobar pasan cuatro cosas a la vez: se redacta el oficio, se corrigen los porcentajes, se avisa al alumno y se avisa a sus profesores."
+    },
+    {
+     "clave": "3b45eaf16308b27f",
+     "tipo": "",
+     "texto": "A ti te llega una notificación. En tu grupo, baja a «Justificantes»: ahí están el alumno, las fechas y el motivo, y con «Ver oficio» lees el documento firmado."
+    },
+    {
+     "clave": "433b3430bb17cb1b",
+     "tipo": "",
+     "texto": "Arriba, en la lista de alumnos, dos faltas de Paula ahora cuentan como justificadas, y su asistencia subió de setenta a ochenta por ciento."
+    },
+    {
+     "clave": "e635970214d1dcc6",
+     "tipo": "",
+     "texto": "La cuenta es sencilla: catorce asistencias más dos justificadas son dieciséis, entre veinte clases. Tú no sumas ni corriges nada."
+    },
+    {
+     "clave": "47e04fdfbc09e407",
+     "tipo": "",
+     "texto": "Si la ausencia todavía sigue, también funciona. Al presionar «Pasar asistencia», Paula aparece en «Lista a mano» con la marca «Justificado», y no tienes que marcarla como presente."
+    },
+    {
+     "clave": "e963f596f77dc92f",
+     "tipo": "",
+     "texto": "Recuerda que solo se corrige la asistencia. No exime de exámenes, trabajos ni prácticas: tú acuerdas con el alumno cuándo y cómo los entrega."
+    }
+   ]
+  },
+  {
+   "numero": "32",
+   "guion": "profesor/grupos/04_acuerdo_de_evaluacion",
+   "titulo": "¿Para qué sirve el acuerdo de evaluación y cuál de sus tres modalidades te conviene?",
+   "parrafos": [
+    {
+     "clave": "3bedbb9d4a0080b7",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Para qué sirve el acuerdo de evaluación y cuál de sus tres modalidades te conviene?"
+    },
+    {
+     "clave": "705ff30377f761e9",
+     "tipo": "",
+     "texto": "Al final del semestre aparecen las dudas: cuánto valía el proyecto, si el examen final era obligatorio. Cuando las reglas solo se dijeron en clase, cada quien las recuerda distinto."
+    },
+    {
+     "clave": "0d48826aee5a01fe",
+     "tipo": "",
+     "texto": "El acuerdo de evaluación las deja por escrito desde el inicio: qué se evalúa, cuánto vale cada parte y con qué condiciones. La firma de tus alumnos muestra que lo conocieron."
+    },
+    {
+     "clave": "a633743f82568f88",
+     "tipo": "",
+     "texto": "Es también un instrumento legal para evitar malentendidos. Protege al alumno de un cambio de reglas a mitad del curso, y te respalda a ti si alguien pide revisar su calificación."
+    },
+    {
+     "clave": "a9d16de94747f7d1",
+     "tipo": "",
+     "texto": "Además, es evidencia para las acreditaciones. Muestra cómo se evalúa cada materia, que los alumnos lo supieron desde el principio, y en qué fecha lo firmaron."
+    },
+    {
+     "clave": "0f465af42a4fc56f",
+     "tipo": "",
+     "texto": "Si cada profesor lo hace al empezar el semestre, la evidencia se reúne poco a poco. Así nadie tiene que reconstruirla a las prisas antes de una visita."
+    },
+    {
+     "clave": "6c72aa7ffa5d1041",
+     "tipo": "",
+     "texto": "Puedes hacerlo de tres formas: armarlo en Traza FI y enviarlo a firma, subir tu propio PDF y enviarlo a firma, o subir tu archivo sin firma. Veamos cuándo conviene cada una."
+    },
+    {
+     "clave": "f7620c7a383a4854",
+     "tipo": "",
+     "texto": "La primera conviene si empiezas de cero. Escribes cada rubro con su valor, Traza FI revisa que sumen cien y arma el documento, con un recuadro de firma para cada alumno."
+    },
+    {
+     "clave": "719d8e02845b80ce",
+     "tipo": "",
+     "texto": "La segunda conviene si ya tienes un formato, tuyo o de tu academia. Tu PDF queda como lo hiciste, y al final se le agrega una hoja con los recuadros de firma."
+    },
+    {
+     "clave": "1af6bcb254a171e1",
+     "tipo": "",
+     "texto": "La tercera sirve cuando solo quieres que lo consulten. Acepta un PDF o un archivo .zip, pero no queda constancia de quién lo aceptó. Como evidencia, es la más débil."
+    },
+    {
+     "clave": "4b029c231b5fad0d",
+     "tipo": "",
+     "texto": "Compáralas. Las dos primeras llevan firma, un plazo y una huella que permite comprobar que nadie cambió el documento. La tercera solo se publica."
+    },
+    {
+     "clave": "969044ca852f108b",
+     "tipo": "",
+     "texto": "Cuando lleva firma, tus alumnos tienen ocho días. Quien no firma queda registrado así, sin detener a los demás, y el acuerdo se cierra con las firmas que haya."
+    },
+    {
+     "clave": "a53d0f787e7e2d36",
+     "tipo": "",
+     "texto": "Vamos a hacerlo. Abre el menú, entra a «Documentos» y a «Acuerdos de Evaluación», y elige tu grupo. Si va a llevar firma, primero acepta a tus alumnos; después presiona «Agregar acuerdo»."
+    },
+    {
+     "clave": "7f622d5f651261d1",
+     "tipo": "",
+     "texto": "Primera modalidad: elige «Armarlo aquí y enviarlo a firma». Escribe cada rubro, su descripción y su valor. Abajo se ve la suma, que debe llegar a cien."
+    },
+    {
+     "clave": "80fa186642345da6",
+     "tipo": "",
+     "texto": "En «Notas para tus alumnos» escribe las reglas que no llevan porcentaje, como qué pasa con una entrega tardía. Después presiona «Enviar a firma»."
+    },
+    {
+     "clave": "42c9413250cc4246",
+     "tipo": "",
+     "texto": "Cada alumno recibe una notificación. En «Mis asistencias» abre la materia, lee los rubros y presiona «Firmar el acuerdo»."
+    },
+    {
+     "clave": "0f57eb900db075dc",
+     "tipo": "",
+     "texto": "Su firma va en el recuadro que ya lleva su nombre. La dibuja y presiona «Firmar con mi garabato»."
+    },
+    {
+     "clave": "e81e57eee69240fa",
+     "tipo": "",
+     "texto": "En tu grupo ves cuántos han firmado y hasta cuándo pueden hacerlo. Con «Ver quién firmó» sabes quién falta, y con «Descargar» obtienes el documento con las firmas."
+    },
+    {
+     "clave": "b7ee22c890f72627",
+     "tipo": "",
+     "texto": "Segunda modalidad: en otro grupo, elige «Subir mi PDF y enviarlo a firma». Selecciona tu archivo, de hasta 3 MB, y presiona «Enviar a firma»."
+    },
+    {
+     "clave": "484efe9569867dea",
+     "tipo": "",
+     "texto": "Tercera modalidad: elige «Subir mi archivo, sin firma», selecciona tu PDF o tu .zip y presiona «Publicar». Tus alumnos lo consultan de inmediato, sin firmar."
+    },
+    {
+     "clave": "433ce0e44966b120",
+     "tipo": "",
+     "texto": "Si necesitas cambiarlo, usa «Reemplazar» en tu grupo. El anterior se cancela y todos firman el nuevo, para que nadie se quede con reglas distintas."
+    },
+    {
+     "clave": "285824bbf8f39e90",
+     "tipo": "",
+     "texto": "Para elegir, hazte una pregunta. ¿Empiezas de cero? Ármalo aquí. ¿Ya tienes tu formato? Sube tu PDF a firma. ¿Solo quieres informar? Publícalo sin firma. Si dudas, prefiere una con firma."
+    },
+    {
+     "clave": "c5f24c24a25a1246",
+     "tipo": "",
+     "texto": "En «Acuerdos de Evaluación», cada grupo dice «Con acuerdo» o «Sin acuerdo», y de un vistazo sabes cuáles te faltan."
+    }
+   ]
   }
  ]
 }

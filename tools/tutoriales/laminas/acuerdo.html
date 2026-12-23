@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · acuerdo de evaluación</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+.globos{display:grid;gap:14px}.globos div{background:var(--caja);border-radius:3px;padding:14px 20px;font-size:23px;font-weight:600;width:max-content;max-width:86%}
+.globos .de{justify-self:end;background:var(--verde2);color:#fff}
+.hojas{background:#fff;border:3px solid var(--verde);border-radius:3px;padding:16px 24px;font-size:22px;font-weight:500;color:var(--verde)}
+.hojas .f{display:grid;grid-template-columns:1fr 130px;padding:8px 0;border-bottom:2px solid var(--linea)}.hojas .f b{text-align:right}
+.hojas .q{padding:12px 0 0}
+.gar{display:flex;gap:14px;margin-top:12px}.gar>span{flex:1;border:2px solid var(--linea);height:62px;border-radius:3px;display:flex;align-items:center;justify-content:center}
+.gar path{fill:none;stroke:var(--verde);stroke-width:4;stroke-linecap:round;stroke-dasharray:300;stroke-dashoffset:0}.nuevo.gar path,.nuevo .gar path{animation:traza 1.6s ease both}
+@keyframes traza{from{stroke-dashoffset:300}to{stroke-dashoffset:0}}
+.gar svg{width:110px;height:46px}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;align-items:end;height:230px;border-bottom:4px solid var(--verde)}
+.cols div{display:flex;flex-direction:column-reverse;gap:5px}.cols i{height:30px;background:var(--verde2);border-radius:2px;display:block}.cols div:nth-child(even) i{background:var(--oro)}
+.semes{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;font-size:20px;font-weight:700;text-align:center;color:var(--verde);margin-top:-8px!important}
+.suma{display:flex;height:76px;gap:4px}.suma i{display:flex;flex-direction:column;align-items:center;justify-content:center;font-style:normal;color:#fff;font-weight:800;font-size:22px;border-radius:2px}
+.docs{display:flex;align-items:center;justify-content:center;gap:26px}
+.pagi{width:190px;height:225px;border:3px solid var(--verde);border-radius:3px;background:#fff;padding:16px;font-size:18px;font-weight:700;color:var(--verde);position:relative}
+.pagi u{display:block;height:9px;background:var(--linea);margin:12px 0;border-radius:2px;text-decoration:none}
+.pagi.oro{border-color:var(--oro)}.pagi .rc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.pagi .rc i{height:36px;border:2px solid var(--oro);border-radius:2px}
+.lamina[data-l=L] .vieja{transition:border-color .6s ease,color .6s ease}
+.lamina[data-l=I] .pagi{height:112px;width:240px;padding:12px 16px}.lamina[data-l=I] .pagi u{margin:9px 0}.lamina[data-l=L]:is(.p2,.p3) .vieja{border-color:#cfd6cd;color:#9aa596}
+.tachon{position:absolute;left:-12px;right:-12px;top:48%;background:var(--rojo);color:#fff;text-align:center;padding:6px;font-size:20px;transform:rotate(-14deg)}
+.comp{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:7px}.comp>*{font-style:normal;min-height:56px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--verde);background:var(--caja);border-radius:3px;text-align:center;padding:4px 8px}
+.comp .t{background:var(--verde);color:#fff}.comp .l{justify-content:flex-start;border-left:6px solid var(--oro)}.comp .z{background:none}.comp .no{color:var(--rojo)}
+.dias{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}.dias i{font-style:normal;height:70px;display:flex;align-items:center;justify-content:center;background:var(--verde2);color:#fff;font-size:28px;font-weight:800;border-radius:3px}.dias i:last-child{background:var(--c3)}
+.flojo{border-style:dashed}
+@media(max-width:700px){.lamina[data-l=I] .pagi{height:84px;width:180px;padding:8px 12px}.lamina[data-l=I] .pagi u{margin:7px 0}.globos{gap:9px}.globos div{font-size:15px;padding:9px 12px}.hojas{font-size:15px;padding:10px 14px}.hojas .f{grid-template-columns:1fr 60px;padding:5px 0}.gar>span{height:42px}.gar svg{width:74px;height:32px}
+.cols{height:150px;gap:10px}.cols i{height:19px}.semes{font-size:14px;gap:10px}.suma{height:58px}.suma i{font-size:14px}
+.docs{gap:12px}.pagi{width:128px;height:156px;font-size:13px;padding:10px}.pagi u{height:6px;margin:8px 0}.pagi .rc i{height:22px}.pagi .rc{gap:5px;margin-top:8px}.tachon{font-size:14px}
+.comp{gap:4px;grid-template-columns:1.25fr 1fr 1fr 1fr}.comp>*{font-size:13px;min-height:42px;padding:3px 4px}.dias{gap:4px}.dias i{height:44px;font-size:18px}
+.lamina[data-l=F] .caja .per{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="qr" viewBox="0 0 84 84"><rect x="3" y="3" width="78" height="78" rx="6" fill="#fff" stroke="currentColor" stroke-width="5"/><g fill="currentColor"><path d="M14 14h20v20H14zm5 5v10h10V19zM50 14h20v20H50zm5 5v10h10V19zM14 50h20v20H14zm5 5v10h10V55z" fill-rule="evenodd"/><path d="M39 14h6v8h-6zM39 27h6v12h-6zM14 39h9v6h-9zM28 39h7v6h-7zM50 39h7v6h-7zM62 39h8v9h-8zM39 45h7v7h-7zM50 51h6v7h-6zM60 54h10v6H60zM39 58h6v12h-6zM50 64h7v6h-7zM63 65h7v5h-7z"/></g></symbol>
+  <symbol id="papel" viewBox="0 0 84 84"><path d="M16 8h36l16 16v52H16z" fill="#fff" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M52 8v16h16" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M27 38h30M27 49h30M27 60h18" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<section class="lamina" data-l="A">
+  <h1>¿En qué habíamos quedado?</h1>
+  <p class="sub">Fin de semestre: cada quien recuerda algo distinto.</p>
+  <div class="cuerpo">
+  <div class="globos"><div data-p="1">El proyecto valía 40, ¿no?</div><div class="de pop" data-p="1" style="--i:10">Eran 20 puntos.</div><div data-p="2">¿El examen final era obligatorio?</div><div class="de pop" data-p="2" style="--i:10">Lo dije el primer día.</div></div>
+  <div class="lema" data-p="3">Solo se dijo en clase</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>Por escrito desde el inicio</h1>
+  <p class="sub">Lo mismo para todo el grupo.</p>
+  <div class="cuerpo">
+  <div class="hojas"><div class="f"><span data-p="1">Exámenes</span><b data-p="2">50 %</b></div><div class="f"><span data-p="1">Proyecto</span><b data-p="2">30 %</b></div><div class="f"><span data-p="1">Tareas</span><b data-p="2">20 %</b></div><div class="q" data-p="3">Las entregas tardías valen la mitad.</div><div class="gar" data-p="4"><span><svg viewBox="0 0 110 46"><path d="M6 32C20 2 32 4 28 24s-12 14 2 4 18-14 20-2 12 8 22-4 12 14 24 4"/></svg></span><span><svg viewBox="0 0 110 46"><path d="M6 32C20 2 32 4 28 24s-12 14 2 4 18-14 20-2 12 8 22-4 12 14 24 4"/></svg></span><span><svg viewBox="0 0 110 46"><path d="M6 32C20 2 32 4 28 24s-12 14 2 4 18-14 20-2 12 8 22-4 12 14 24 4"/></svg></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>Protege a las dos partes</h1>
+  <p class="sub">Un documento firmado, las mismas reglas.</p>
+  <div class="cuerpo">
+  <div class="lema" data-p="1">Un instrumento legal contra los malentendidos</div>
+  <div class="est " style="--n:2">
+    <div class="per" data-p="2" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Al alumno</b><span>Nadie cambia las reglas a mitad del curso.</span></div>
+    <div class="per" data-p="3" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>A ti</b><span>Muestra las reglas con las que calificaste.</span></div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="D">
+  <h1>Evidencia para la acreditación</h1>
+  <p class="sub">Lo que tu acuerdo demuestra.</p>
+  <div class="cuerpo">
+  <div class="reng">
+    <div data-p="2"><span class="marca">1</span><span><b>Cómo se evalúa</b> cada materia.</span></div>
+    <div data-p="3"><span class="marca">2</span><span><b>Que los alumnos lo supieron</b> desde el principio.</span></div>
+    <div data-p="4"><span class="marca">3</span><span><b>Cuándo</b> lo firmó cada uno.</span></div>
+  </div>
+  <div class="lema" data-p="1">Un acuerdo por grupo, cada semestre</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="E">
+  <h1>La evidencia se reúne poco a poco</h1>
+  <p class="sub">Cada grupo suma un acuerdo.</p>
+  <div class="cuerpo">
+  <div class="cols" data-p="1"><div data-p="1"><i class="pop" style="--i:0"></i><i class="pop" style="--i:2"></i></div><div data-p="2"><i class="pop" style="--i:5"></i><i class="pop" style="--i:7"></i><i class="pop" style="--i:9"></i></div><div data-p="2"><i class="pop" style="--i:10"></i><i class="pop" style="--i:12"></i><i class="pop" style="--i:14"></i><i class="pop" style="--i:16"></i><i class="pop" style="--i:18"></i></div><div data-p="2"><i class="pop" style="--i:15"></i><i class="pop" style="--i:17"></i><i class="pop" style="--i:19"></i><i class="pop" style="--i:21"></i><i class="pop" style="--i:23"></i><i class="pop" style="--i:25"></i></div></div>
+  <div class="semes"><span>1.er semestre</span><span>2.º</span><span>3.º</span><span>4.º</span></div>
+  <div class="lema" data-p="3">Sin prisas antes de la visita</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="F">
+  <h1>Tres modalidades</h1>
+  <p class="sub">Tú eliges, grupo por grupo.</p>
+  <div class="cuerpo">
+  <div class="tarj " style="--n:3">
+    <div class="caja pop" data-p="1" style="--i:0"><div class="per" style="color:var(--c1)"><svg><use href="#lista"/></svg></div><h2>Armarlo aquí y enviarlo a firma</h2><p>Escribes tus rubros.</p></div>
+    <div class="caja pop" data-p="2" style="--i:0"><div class="per" style="color:var(--c2)"><svg><use href="#hoja"/></svg></div><h2>Subir mi PDF y enviarlo a firma</h2><p>Usas tu formato.</p></div>
+    <div class="caja pop" data-p="3" style="--i:0"><div class="per" style="color:var(--c3)"><svg><use href="#abierto"/></svg></div><h2>Subir mi archivo, sin firma</h2><p>Solo se consulta.</p></div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="G">
+  <h1>1. Armarlo aquí y enviarlo a firma</h1>
+  <p class="sub">Si empiezas de cero.</p>
+  <div class="cuerpo">
+  <div class="suma" data-p="1"><i class="pop" style="width:50%;background:var(--c1)">Exámenes 50</i><i class="pop" style="--i:5;width:30%;background:var(--c2)">Proyecto 30</i><i class="pop" style="--i:10;width:20%;background:var(--c3)">Tareas 20</i></div>
+  <div class="docs"><div class="porc num" data-p="2">= 100</div><span class="flecha" data-p="3">→</span><div class="pagi" data-p="3">Tu acuerdo<u></u><u></u><div class="rc"><i></i><i></i><i></i><i></i></div></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="H">
+  <h1>2. Subir mi PDF y enviarlo a firma</h1>
+  <p class="sub">Si ya tienes un formato.</p>
+  <div class="cuerpo">
+  <div class="docs"><div class="pagi" data-p="1">Tu PDF<u></u><u></u><u></u><u></u></div><span class="num" data-p="2">+</span><div class="pagi oro" data-p="2">Hoja de firmas<div class="rc" data-p="3"><i class="pop"></i><i class="pop" style="--i:2"></i><i class="pop" style="--i:4"></i><i class="pop" style="--i:6"></i><i class="pop" style="--i:8"></i><i class="pop" style="--i:10"></i></div></div></div>
+  <div class="lema" data-p="3">Un recuadro por alumno</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="I">
+  <h1>3. Subir mi archivo, sin firma</h1>
+  <p class="sub">Si solo quieres informar.</p>
+  <div class="cuerpo">
+  <div class="docs"><div class="pagi flojo" data-p="1">PDF o .zip<u></u><u></u><u></u></div></div>
+  <div class="reng">
+    <div data-p="1"><span class="marca">✓</span><span><b>Tus alumnos lo consultan</b> en Traza FI.</span></div>
+    <div data-p="2" class=no><span class="marca x">✕</span><span><b>No queda constancia</b> de quién lo aceptó.</span></div>
+  </div>
+  <div class="lema" data-p="3">La evidencia más débil</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="J">
+  <h1>Compara las tres</h1>
+  <p class="sub">Las dos primeras dejan constancia.</p>
+  <div class="cuerpo">
+  <div class="comp"><i class="z"></i><i class="t">Armarlo aquí</i><i class="t">Mi PDF</i><i class="t">Sin firma</i><i class="l" data-p="1">Firma de alumnos</i><i data-p="1">Sí</i><i data-p="1">Sí</i><i data-p="1" class=no>No</i><i class="l" data-p="2">Plazo de 8 días</i><i data-p="2">Sí</i><i data-p="2">Sí</i><i data-p="2" class=no>No</i><i class="l" data-p="3">Huella verificable</i><i data-p="3">Sí</i><i data-p="3">Sí</i><i data-p="3" class=no>No</i></div>
+  <div class="lema" data-p="4">Sin firma, solo se publica</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="K">
+  <h1>Ocho días para firmar</h1>
+  <p class="sub">Cuentan desde que lo envías.</p>
+  <div class="cuerpo">
+  <div class="dias" data-p="1"><i class="pop" style="--i:0">1</i><i class="pop" style="--i:3">2</i><i class="pop" style="--i:6">3</i><i class="pop" style="--i:9">4</i><i class="pop" style="--i:12">5</i><i class="pop" style="--i:15">6</i><i class="pop" style="--i:18">7</i><i class="pop" style="--i:21">8</i></div>
+  <div class="reng">
+    <div data-p="2"><span class="marca">✓</span><span><b>Firmó</b> Su firma queda en su recuadro.</span></div>
+    <div data-p="2" class=no><span class="marca x">✕</span><span><b>No firmó</b> Queda registrado, sin detener a los demás.</span></div>
+  </div>
+  <div class="lema" data-p="3">El acuerdo se cierra con las firmas que haya</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="L">
+  <h1>Si necesitas cambiarlo</h1>
+  <p class="sub">Usa «Reemplazar» en tu grupo.</p>
+  <div class="cuerpo">
+  <div class="docs"><div class="pagi vieja" data-p="1">Acuerdo anterior<u></u><u></u><u></u><div class="tachon" data-p="2">Cancelado</div></div><span class="flecha" data-p="3">→</span><div class="pagi oro" data-p="3">Acuerdo nuevo<u></u><u></u><div class="rc"><i></i><i></i><i></i><i></i></div></div></div>
+  <div class="lema" data-p="3">Todos firman el nuevo</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="M">
+  <h1>¿Cuál te conviene?</h1>
+  <p class="sub">Responde una pregunta.</p>
+  <div class="cuerpo">
+  <div class="reng">
+    <div data-p="1"><span class="marca">1</span><span><b>¿Empiezas de cero?</b></span><span class=der>Ármalo aquí</span></div>
+    <div data-p="2"><span class="marca">2</span><span><b>¿Ya tienes tu formato?</b></span><span class=der>Sube tu PDF a firma</span></div>
+    <div data-p="3"><span class="marca">3</span><span><b>¿Solo quieres informar?</b></span><span class=der>Publícalo sin firma</span></div>
+  </div>
+  <div class="lema" data-p="4">Si dudas, elige una con firma</div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

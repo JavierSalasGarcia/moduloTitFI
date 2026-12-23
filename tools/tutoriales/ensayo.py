@@ -1,6 +1,7 @@
 """Ensayo en seco de un guion: ejecuta sus `antes` y `pasos` (tramo por tramo) en el sitio local, sin voz ni video.
 
-Uso: python tools/tutoriales/ensayo.py <guion.yaml> [n_tramo]
+Uso: python tools/tutoriales/ensayo.py <guion.yaml> [n_tramo] [--vertical] [--fotos]
+--vertical ensaya con la vista de celular; --fotos deja además una foto al final de cada párrafo (p_<n>.png).
 
 Imprime «TRAMO OK n» o «FALLA tramo n · acción → error» y deja una foto al final de cada tramo (o al fallar) en
 tutoriales_youtube/_trabajo/ensayo/. Se hace siempre antes de generar con voz: un selector que falla se descubre en
@@ -18,14 +19,18 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import motor  # noqa: E402
 
-ruta = os.path.abspath(sys.argv[1])
-solo = int(sys.argv[2]) if len(sys.argv) > 2 else None
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
+ruta = os.path.abspath(args[0])
+solo = int(args[1]) if len(args) > 1 else None
 guion = yaml.safe_load(open(ruta, encoding='utf-8'))
 motor.completar_guion(guion, ruta)
 motor.revisar_texto_prohibido(guion)
 motor.PAUSA = 0
 # Cada guion guarda sus fotos en su carpeta: así se pueden ensayar varios a la vez (con cuentas distintas).
 FOTOS = os.path.join(motor.TRABAJO, 'ensayo', os.path.basename(os.path.dirname(ruta)) + '_' + os.path.splitext(os.path.basename(ruta))[0])
+if '--vertical' in sys.argv:
+    FOTOS += '_vertical'
+    motor.usar_formato('vertical')
 os.makedirs(FOTOS, exist_ok=True)
 fallas = 0
 with sync_playwright() as pw:
@@ -44,6 +49,8 @@ with sync_playwright() as pw:
                 for accion in p.get('hacer', []):
                     motor.ejecutar(g, [accion], ctx)
                 motor.avisar_dominio_en_pantalla(g, p.get('decir') or '')
+                if '--fotos' in sys.argv:
+                    g.pg.screenshot(path=os.path.join(FOTOS, 'p_%02d_%02d.png' % (n, i)))
                 print('  ok', n, i, (p.get('decir') or '')[:70])
             g.pg.screenshot(path=os.path.join(FOTOS, 'tramo_%d.png' % n))
             print('TRAMO OK', n, parte.get('id_tramo') or '')

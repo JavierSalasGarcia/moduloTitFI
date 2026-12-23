@@ -1,0 +1,225 @@
+modulo_titulo: Acuerdos de Evaluación, asistencia y justificantes
+titulo: Acuerdo de evaluación y sus tres modalidades
+pregunta: ¿Para qué sirve el acuerdo de evaluación y cuál de sus tres modalidades te conviene?
+subtitulo: Deja por escrito cómo evalúas, evita malentendidos y es evidencia para las acreditaciones.
+descripcion: >-
+  Para profesores: por qué conviene dejar por escrito el acuerdo de evaluación, su valor como evidencia para las
+  acreditaciones y como instrumento legal, y cómo elegir entre armarlo en Traza FI, subir tu PDF a firma o publicarlo sin firma.
+cursos: [Profesores]
+# Gabriel Ejemplo tiene tres grupos con 11 alumnos aceptados, uno por modalidad. Paula Ejemplo firma de verdad; gru_firmas deja
+# firmados a otros siete para que se vea el avance.
+datos:
+  correo: gabriel.ejemplo@uaemex.mx
+  alumna: paula.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [profesor, "{correo}", Gabriel Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [cuenta, "{alumna}", Paula Ejemplo, femenino, "{clave}", IME, 5]
+  - preparar: [gru_limpiar, "{correo}"]
+  - preparar: [gru_justificantes, "{alumna}"]
+  - preparar: [gru_grupo, "{correo}", Transferencia de Calor, TC-03, alumnos, c, "{alumna}"]
+  - preparar: [gru_grupo, "{correo}", Mecánica de Fluidos, MF-02, alumnos, b, "{alumna}"]
+  - preparar: [gru_grupo, "{correo}", Termodinámica, TE-01, alumnos, g, "{alumna}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  # Pantalla: recuerdos distintos de lo mismo.
+  - decir: >-
+      Al final del semestre aparecen las dudas: cuánto valía el proyecto, si el examen final era obligatorio. Cuando las
+      reglas solo se dijeron en clase, cada quien las recuerda distinto.
+    hacer:
+      - lamina: [acuerdo, A-1, "proyecto"]
+      - lamina: [acuerdo, A-2, "examen"]
+      - lamina: [acuerdo, A-3, "reglas"]
+  # Pantalla: la hoja del acuerdo se llena: qué, cuánto, reglas y firma.
+  - decir: >-
+      El acuerdo de evaluación las deja por escrito desde el inicio: qué se evalúa, cuánto vale cada parte y con qué
+      condiciones. La firma de tus alumnos muestra que lo conocieron.
+    hacer:
+      - lamina: [acuerdo, B-1, "qué se evalúa"]
+      - lamina: [acuerdo, B-2, "cuánto"]
+      - lamina: [acuerdo, B-3, "condiciones"]
+      - lamina: [acuerdo, B-4, "firma"]
+  # Pantalla: alumno y profesor, cada uno con lo que le protege.
+  - decir: >-
+      Es también un instrumento legal para evitar malentendidos. Protege al alumno de un cambio de reglas a mitad del curso,
+      y te respalda a ti si alguien pide revisar su calificación.
+    hacer:
+      - lamina: [acuerdo, C-1]
+      - lamina: [acuerdo, C-2, "Protege"]
+      - lamina: [acuerdo, C-3, "respalda"]
+  # Pantalla: lo que se busca en una acreditación y cómo lo muestra el acuerdo.
+  - decir: >-
+      Además, es evidencia para las acreditaciones. Muestra cómo se evalúa cada materia, que los alumnos lo supieron desde el
+      principio, y en qué fecha lo firmaron.
+    hacer:
+      - lamina: [acuerdo, D-1]
+      - lamina: [acuerdo, D-2, "cómo se evalúa"]
+      - lamina: [acuerdo, D-3, "supieron"]
+      - lamina: [acuerdo, D-4, "fecha"]
+  # Pantalla: acuerdos que se acumulan semestre a semestre.
+  - decir: >-
+      Si cada profesor lo hace al empezar el semestre, la evidencia se reúne poco a poco. Así nadie tiene que reconstruirla
+      a las prisas antes de una visita.
+    hacer:
+      - lamina: [acuerdo, E-1]
+      - lamina: [acuerdo, E-2, "poco a poco"]
+      - lamina: [acuerdo, E-3, "prisas"]
+  # Pantalla: las tres modalidades con su nombre exacto.
+  - decir: >-
+      Puedes hacerlo de tres formas: armarlo en Traza FI y enviarlo a firma, subir tu propio PDF y enviarlo a firma, o subir
+      tu archivo sin firma. Veamos cuándo conviene cada una.
+    hacer:
+      - lamina: [acuerdo, F-1, "armarlo"]
+      - lamina: [acuerdo, F-2, "propio PDF"]
+      - lamina: [acuerdo, F-3, "sin firma"]
+  # Pantalla: rubros que suman 100 y se vuelven un documento con recuadros.
+  - decir: >-
+      La primera conviene si empiezas de cero. Escribes cada rubro con su valor, Traza FI revisa que sumen cien y arma el
+      documento, con un recuadro de firma para cada alumno.
+    hacer:
+      - lamina: [acuerdo, G-1, "rubro"]
+      - lamina: [acuerdo, G-2, "sumen"]
+      - lamina: [acuerdo, G-3, "documento"]
+  # Pantalla: el PDF propio, intacto, y la hoja de firmas que se agrega.
+  - decir: >-
+      La segunda conviene si ya tienes un formato, tuyo o de tu academia. Tu PDF queda como lo hiciste, y al final se le
+      agrega una hoja con los recuadros de firma.
+    hacer:
+      - lamina: [acuerdo, H-1, "formato"]
+      - lamina: [acuerdo, H-2, "agrega"]
+      - lamina: [acuerdo, H-3, "recuadros"]
+  # Pantalla: el archivo que solo se consulta y lo que le falta.
+  - decir: >-
+      La tercera sirve cuando solo quieres que lo consulten. Acepta un PDF o un archivo .zip, pero no queda constancia de
+      quién lo aceptó. Como evidencia, es la más débil.
+    hacer:
+      - lamina: [acuerdo, I-1, "consulten"]
+      - lamina: [acuerdo, I-2, "constancia"]
+      - lamina: [acuerdo, I-3, "débil"]
+  # Pantalla: tabla que compara las tres.
+  - decir: >-
+      Compáralas. Las dos primeras llevan firma, un plazo y una huella que permite comprobar que nadie cambió el documento.
+      La tercera solo se publica.
+    hacer:
+      - lamina: [acuerdo, J-1, "firma"]
+      - lamina: [acuerdo, J-2, "plazo"]
+      - lamina: [acuerdo, J-3, "huella"]
+      - lamina: [acuerdo, J-4, "publica"]
+  # Pantalla: ocho días; al terminar, cada quien queda como «firmó» o «no firmó».
+  - decir: >-
+      Cuando lleva firma, tus alumnos tienen ocho días. Quien no firma queda registrado así, sin detener a los demás, y el
+      acuerdo se cierra con las firmas que haya.
+    hacer:
+      - lamina: [acuerdo, K-1, "ocho"]
+      - lamina: [acuerdo, K-2, "registrado"]
+      - lamina: [acuerdo, K-3, "cierra"]
+  - decir: >-
+      Vamos a hacerlo. Abre el menú, entra a «Documentos» y a «Acuerdos de Evaluación», y elige tu grupo. Si va a llevar
+      firma, primero acepta a tus alumnos; después presiona «Agregar acuerdo».
+    hacer:
+      - sitio: "Abre"
+      - actor: [Gabriel Ejemplo, Profesor]
+      - menu: [Documentos, "Acuerdos de Evaluación"]
+      - clic: "main .tarjeta-depto:has-text('Termodinámica')"
+      - cargar: ""
+      - clic: "main a:has-text('Agregar acuerdo')"
+      - cargar: ""
+  - decir: >-
+      Primera modalidad: elige «Armarlo aquí y enviarlo a firma». Escribe cada rubro, su descripción y su valor. Abajo se ve
+      la suma, que debe llegar a cien.
+    hacer:
+      - clic: "main label.md:has-text('Armarlo aquí')"
+      - escribir: ["#rubros .rb:nth-child(1) [name='rubro[]']", "Exámenes"]
+      - escribir: ["#rubros .rb:nth-child(1) [name='descripcion[]']", "Dos parciales"]
+      - escribir: ["#rubros .rb:nth-child(1) [name='valor[]']", "50"]
+      - escribir: ["#rubros .rb:nth-child(2) [name='rubro[]']", "Proyecto"]
+      - escribir: ["#rubros .rb:nth-child(2) [name='descripcion[]']", "En equipo"]
+      - escribir: ["#rubros .rb:nth-child(2) [name='valor[]']", "30"]
+      - escribir: ["#rubros .rb:nth-child(3) [name='rubro[]']", "Tareas"]
+      - escribir: ["#rubros .rb:nth-child(3) [name='descripcion[]']", "Una por semana"]
+      - escribir: ["#rubros .rb:nth-child(3) [name='valor[]']", "20"]
+      - resaltar: "#suma"
+  - decir: >-
+      En «Notas para tus alumnos» escribe las reglas que no llevan porcentaje, como qué pasa con una entrega tardía.
+      Después presiona «Enviar a firma».
+    hacer:
+      - quitar_resaltes: ""
+      - escribir: ["main label:has-text('Notas para tus alumnos') textarea", "Las entregas tardías valen la mitad."]
+      - clic: "#ac-enviar:has-text('Enviar a firma')"
+      - cargar: ""
+      - resaltar: ".flash"
+  - decir: >-
+      Cada alumno recibe una notificación. En «Mis asistencias» abre la materia, lee los rubros y presiona «Firmar el
+      acuerdo».
+    hacer:
+      - sesion: ["{alumna}", "{clave}"]
+      - ir: ""
+      - actor: [Paula Ejemplo, Alumna]
+      - menu: [Herramientas, "Mis asistencias"]
+      - clic: "main a.tarjeta-depto:has-text('Termodinámica')"
+      - cargar: ""
+      - clic: "main a:has-text('Firmar el acuerdo')"
+      - cargar: ""
+  - decir: >-
+      Su firma va en el recuadro que ya lleva su nombre. La dibuja y presiona «Firmar con mi garabato».
+    hacer:
+      - desplazar: "#pad-firma-doc"
+      - garabato: "#pad-firma-doc"
+      - clic: "#btn-autografa-doc:has-text('Firmar con mi garabato')"
+      - esperar_a: "#auto-estado-doc:has-text('Firmado.')"
+      - esperar_a: "body:not(:has(#pad-firma-doc)) main h1"
+      - cargar: ""
+  - decir: >-
+      En tu grupo ves cuántos han firmado y hasta cuándo pueden hacerlo. Con «Ver quién firmó» sabes quién falta, y con
+      «Descargar» obtienes el documento con las firmas.
+    hacer:
+      - preparar: [gru_firmas, "{correo}", TE-01, 7, "{alumna}"]
+      - sesion: ["{correo}", "{clave}"]
+      - ir: "acuerdos-evaluacion/{g_id}#acuerdo"
+      - actor: [Gabriel Ejemplo, Profesor]
+      - clic: "#acuerdo summary:has-text('Ver quién firmó')"
+      - resaltar: "#acuerdo a:has-text('Descargar')"
+  - decir: >-
+      Segunda modalidad: en otro grupo, elige «Subir mi PDF y enviarlo a firma». Selecciona tu archivo, de hasta 3 MB, y
+      presiona «Enviar a firma».
+    hacer:
+      - ir: "acuerdos-evaluacion/{b_id}/acuerdo"
+      - clic: "main label.md:has-text('Subir mi PDF')"
+      - subir: ["main input[name=archivo]", Acuerdo_Mecanica_de_Fluidos.pdf, Acuerdo de evaluación. Mecánica de Fluidos, Gabriel Ejemplo]
+      - clic: "#ac-enviar:has-text('Enviar a firma')"
+      - cargar: ""
+      - resaltar: ".flash"
+  - decir: >-
+      Tercera modalidad: elige «Subir mi archivo, sin firma», selecciona tu PDF o tu .zip y presiona «Publicar». Tus alumnos
+      lo consultan de inmediato, sin firmar.
+    hacer:
+      - ir: "acuerdos-evaluacion/{c_id}/acuerdo"
+      - clic: "main label.md:has-text('Subir mi archivo')"
+      - subir: ["main input[name=archivo]", Acuerdo_Transferencia_de_Calor.zip, Acuerdo de evaluación. Transferencia de Calor, Gabriel Ejemplo]
+      - clic: "#ac-enviar:has-text('Publicar')"
+      - cargar: ""
+      - resaltar: ".flash"
+  # Pantalla: el acuerdo anterior se cancela y todos firman el nuevo.
+  - decir: >-
+      Si necesitas cambiarlo, usa «Reemplazar» en tu grupo. El anterior se cancela y todos firman el nuevo, para que nadie
+      se quede con reglas distintas.
+    hacer:
+      - lamina: [acuerdo, L-1]
+      - lamina: [acuerdo, L-2, "cancela"]
+      - lamina: [acuerdo, L-3, "nuevo"]
+  # Pantalla: tres preguntas para elegir.
+  - decir: >-
+      Para elegir, hazte una pregunta. ¿Empiezas de cero? Ármalo aquí. ¿Ya tienes tu formato? Sube tu PDF a firma. ¿Solo
+      quieres informar? Publícalo sin firma. Si dudas, prefiere una con firma.
+    hacer:
+      - lamina: [acuerdo, M-1, "Empiezas"]
+      - lamina: [acuerdo, M-2, "tienes tu formato"]
+      - lamina: [acuerdo, M-3, "informar"]
+      - lamina: [acuerdo, M-4, "dudas"]
+  - decir: >-
+      En «Acuerdos de Evaluación», cada grupo dice «Con acuerdo» o «Sin acuerdo», y de un vistazo sabes cuáles te faltan.
+    hacer:
+      - ir: "acuerdos-evaluacion"
+      - resaltar: "main .chip:has-text('Con acuerdo') >> nth=0"
+      - resaltar: "main .tarjeta-depto:has-text('Transferencia')"

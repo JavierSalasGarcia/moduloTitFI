@@ -79,6 +79,7 @@ FUENTE = os.path.join(RAIZ, 'lib', 'fpdf', 'font', 'unifont', 'DMSans-{}.ttf')
 PAUSA = 0.45                                   # silencio entre frases (s)
 LAMINA_MINIMO = 3.0                            # tiempo mínimo que se ve una lámina (s); más si su texto lo pide
 LAMINA_LECTURA = 4.0                           # palabras por segundo para calcular ese tiempo
+ACELERA_MAXIMO = 8                              # veces que puede acelerarse la pantalla para alcanzar a la voz
 PAUSA_LAMINA = 1.2                             # respiro adicional tras un párrafo que muestra una lámina (s)
 # Velocidad de la voz sin cambiar el tono (atempo de ffmpeg sobre cada frase guardada); 1.0 = como la genera el modelo.
 VELOCIDAD = float(os.environ.get('TUTORIALES_VELOCIDAD', '1.0'))   # 1.0: el Subdirector Académico prefirió la voz sin acelerar (2026-12-21)
@@ -307,6 +308,8 @@ def preparar(*args):
         script = 'preparar_posgrado.php'
     if args and str(args[0]).startswith('acr_'):
         script = 'preparar_acreditaciones.php'
+    if args and str(args[0]).startswith('gru_'):
+        script = 'preparar_grupos.php'
     if args and str(args[0]).split('_')[0] in ('esp', 'firma', 'aviso'):
         script = 'preparar_' + {'esp': 'espacios', 'firma': 'firmas', 'aviso': 'avisos'}[str(args[0]).split('_')[0]] + '.php'
     r = subprocess.run([PHP, os.path.join(AQUI, script), *map(str, args)], capture_output=True, text=True, encoding='utf-8', cwd=RAIZ)
@@ -410,6 +413,7 @@ class Grabador:
         self.cdp = None
         self.x, self.y = ANCHO / 2, ALTO / 2
         self.efecto = None        # segundo en que la última acción se vio en pantalla (clic, resalte, casilla, lista)
+        self.recortes = []        # (desde, hasta, factor): tramos de pantalla que se reproducen más rápido
 
     # -- grabación
     def _cuadro(self, ev):
@@ -442,10 +446,47 @@ class Grabador:
             self.cdp.send('Page.stopScreencast')
         except Exception:
             pass
-        return time.monotonic() - self.t0
+        return self.ahora()
+
+    @staticmethod
+    def _recorrer(t, desde, hasta, factor):
+        if t <= desde:
+            return t
+        return desde + (t - desde) * factor if t <= hasta else t - (hasta - desde) * (1 - factor)
+
+    def en_video(self, t):
+        """Segundo del video que corresponde a un segundo real de la grabación (descuenta lo acelerado)."""
+        for corte in self.recortes:
+            t = self._recorrer(t, *corte)
+        return t
 
     def ahora(self):
-        return time.monotonic() - self.t0
+        return self.en_video(time.monotonic() - self.t0)
+
+    def acelerar(self, desde, hasta, objetivo):
+        """Reproduce más rápido la pantalla entre dos segundos para que la acción ocurra cuando la voz la nombra. Nunca toca
+        una lámina (tiene su mínimo de lectura) ni pasa de ACELERA_MAXIMO veces."""
+        if self.lamina_visible:
+            return
+        if self.laminas:
+            desde = max(desde, self.laminas[-1]['desde'] + self.laminas[-1]['visible'] + 0.1)
+        if hasta - desde < 0.2:
+            return
+        corte = (desde, hasta, min(1.0, max(1.0 / ACELERA_MAXIMO, (objetivo - desde) / (hasta - desde))))
+        self.recortes.append(corte)
+        self.actores = [(self._recorrer(t, *corte), quien) for t, quien in self.actores]
+        self.efecto = self._recorrer(self.efecto, *corte)
+
+    def cuadros_en_video(self):
+        """Los cuadros con su segundo en el video; donde se aceleró, no más de los que el video puede mostrar."""
+        salida = []
+        for t, ruta in self.cuadros:
+            t = self.en_video(t - self.t0)
+            if self.recortes and salida and t < salida[-1][0] + 0.02:
+                salida[-1] = (salida[-1][0], ruta)
+            else:
+                salida.append((t, ruta))
+        return salida
 
     def pausa(self, s):
         """Espera dejando que lleguen cuadros (el screencast solo manda cuadros cuando algo cambia)."""
@@ -697,8 +738,10 @@ def tarjeta(ruta, titulo, subtitulo, serie, cierre=False):
     d.text((x0 + 180, yl + 25), 'Traza FI', font=_fuente('Bold', 64), fill='white')
     d.text((x0, yl + 190) if vertical else (320, 245), 'Facultad de Ingeniería · UAEMéx', font=_fuente('Regular', 34), fill=(220, 232, 222))
     x0, y = (100, 820) if vertical else (140, 470)
-    d.text((x0, y - 70), serie.upper(), font=_fuente('Bold', 30), fill=(232, 208, 110))
     der = ZONA_SEGURA['derecha'] + 20 if vertical else x0
+    rotulo = _ajustar(d, serie.upper(), _fuente('Bold', 30), W - x0 - der)      # si no cabe, crece hacia arriba
+    for n, linea in enumerate(rotulo):
+        d.text((x0, y - 70 - 40 * (len(rotulo) - 1 - n)), linea, font=_fuente('Bold', 30), fill=(232, 208, 110))
     for linea in _ajustar(d, titulo, _fuente('Bold', 76), W - x0 - der):
         d.text((x0, y), linea, font=_fuente('Bold', 76), fill='white')
         y += 92
@@ -1119,6 +1162,7 @@ ACCIONES = {
     'texto': lambda g, v: g.clic('main :is(a,button,summary,label,[role=tab]):has-text("%s") >> visible=true' % v),
     'garabato': lambda g, v: garabato(g, v or '#pad-firma'),
     'actor': lambda g, v: actor(g, v),
+    'camara': lambda g, v: camara(g, v),
     'arrastrar': lambda g, v: g.arrastrar(v[0], v[1]),
 }
 
@@ -1133,6 +1177,40 @@ def actor(g, v):
     dato = json.dumps([str(v[0]), str(v[1])], ensure_ascii=False) if v and not g.panel else ''
     g.pg.evaluate('d => { d ? sessionStorage.setItem("tutActor", d) : sessionStorage.removeItem("tutActor"); window.__tutActor && window.__tutActor(); }', dato)
     g.pausa(0.2)
+
+
+CAMARA_JS = r"""(codigos) => {
+  // Imagen simulada: una mano acerca, uno tras otro, los QR impresos. La página los lee con su lector de siempre.
+  const l = document.createElement('canvas'); l.width = 960; l.height = 720;
+  const x = l.getContext('2d'), CADA = 3000, dibujos = codigos.map(c => {
+    const q = qrcode(1, 'Q'); q.addData(c, 'Alphanumeric'); q.make(); return q;
+  });
+  let t0 = null;
+  const pinta = () => {
+    if (t0 === null) t0 = performance.now();
+    const t = performance.now() - t0 - 500, n = Math.max(0, Math.floor(t / CADA)), f = Math.max(0, t - n * CADA) / CADA;
+    x.fillStyle = '#7d8a80'; x.fillRect(0, 0, 960, 720);
+    x.fillStyle = '#6b776e'; x.fillRect(0, 560, 960, 160);
+    if (t > 0 && n < dibujos.length) {
+      const suave = v => 1 - Math.pow(1 - Math.min(1, v), 3);
+      const dx = f < .2 ? (1 - suave(f / .2)) * 900 : (f > .85 ? -suave((f - .85) / .15) * 900 : 0);
+      const q = dibujos[n], m = q.getModuleCount(), u = 14, lado = (m + 8) * u, cx = 480 - lado / 2 + dx, cy = 330 - lado / 2;
+      x.fillStyle = '#fff'; x.fillRect(cx - 10, cy - 30, lado + 20, lado + 80);
+      x.fillStyle = '#111';
+      for (let a = 0; a < m; a++) for (let b = 0; b < m; b++) if (q.isDark(a, b)) x.fillRect(cx + (b + 4) * u, cy + (a + 4) * u, u, u);
+      x.fillStyle = '#fde7cf'; x.beginPath(); x.ellipse(cx + lado - 30, cy + lado + 60, 48, 70, -.3, 0, 7); x.fill();
+    }
+    requestAnimationFrame(pinta);
+  };
+  navigator.mediaDevices.getUserMedia = async () => { pinta(); return l.captureStream(25); };
+}"""
+
+
+def camara(g, codigos):
+    """Prepara una cámara simulada para «Pasar asistencia»: mostrará los QR de esos códigos, uno cada 3 s, al abrirse."""
+    if not g.pg.evaluate("() => typeof qrcode === 'function'"):
+        g.pg.add_script_tag(url=BASE + 'assets/vendor/qrcode/qrcode.js')
+    g.pg.evaluate(CAMARA_JS, codigos if isinstance(codigos, list) else [codigos])
 
 
 def garabato(g, sel):
@@ -1333,13 +1411,16 @@ def voz_con_pausas(wav, dur):
 def aprender_pausas(mediciones):
     """Suma, a las pausas de cada párrafo, el retraso medido de la pantalla frente a la voz. Devuelve si cambió algo."""
     pausas, cambio = _pausas(), False
-    retraso, previa = {}, None
+    retraso, previa, vistas = {}, None, set()
     for m in mediciones:
         # Una lámina que espera el tiempo mínimo de la anterior del mismo párrafo no mejora con silencio al inicio.
         encadenada = m['accion'] == 'lamina' and previa is not None and previa['accion'] == 'lamina' and previa['clave'] == m['clave']
         previa = m
-        if m['desfase'] > TOLERANCIA_SYNC and not encadenada:
-            retraso[m['clave']] = max(retraso.get(m['clave'], 0.0), m['desfase'])
+        # Solo sirve para la primera mención del párrafo: las siguientes esperan a su palabra y se retrasarían igual.
+        primera = m['clave'] not in vistas
+        vistas.add(m['clave'])
+        if primera and m['desfase'] > TOLERANCIA_SYNC and not encadenada:
+            retraso[m['clave']] = m['desfase']
     for clave, r in retraso.items():
         d = pausas.setdefault(clave, {})
         d['0'] = round(float(d.get('0', 0.0)) + r + 0.1, 2)
@@ -1363,10 +1444,11 @@ def revisar_bordes(wavs):
             tasa = w.getframerate()
             x = np.frombuffer(w.readframes(w.getnframes()), dtype='<i2').astype(np.float32) / 32768.0
         dur = len(x) / tasa
-        # Whisper pone la primera palabra en 0 s aunque haya silencio; el inicio se mide por la energía (-40 dB).
+        # Whisper pone la primera palabra en 0 s aunque haya silencio; el inicio se mide por la energía.
         paso = max(1, int(tasa * 0.01))
         nivel = 10 * np.log10((x[: len(x) // paso * paso].reshape(-1, paso) ** 2).mean(1) + 1e-12)
-        voz = np.nonzero(nivel > -40)[0]
+        # La voz se separa del ruido de fondo de la toma: cuenta desde 14 dB por debajo de sus partes más fuertes.
+        voz = np.nonzero(nivel > max(-40.0, float(np.percentile(nivel, 90)) - 14))[0]
         inicio = voz[0] * 0.01 if len(voz) else 0.0
         if inicio < 0.1 or dur - palabras[-1]['f'] < 0.2:
             malas.append('%s (la voz empieza en %.2f s; la última palabra «%s» acaba a %.2f s del final)'
@@ -1732,6 +1814,7 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
                         frases.append((t_portada + desfase + inicio, wav, _con_datos(paso['decir'], contexto)))
                     acciones = paso.get('hacer', []) or []
                     tiempos, ancla = programar(acciones, palabras_de(wav) if wav else None, dur, contexto)
+                    libre = inicio                      # desde aquí la pantalla puede acelerarse sin tocar una mención ya vista
                     for accion, objetivo, anclada in zip(acciones, tiempos, ancla):
                         clave = next(iter(accion))
                         if objetivo is not None:
@@ -1745,6 +1828,9 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
                         g.efecto = None
                         ejecutar(g, [accion], contexto)
                         if anclada is not None and g.efecto is not None:
+                            if clave != 'lamina' and g.efecto - inicio - objetivo > 0.1:
+                                g.acelerar(libre, g.efecto, inicio + objetivo)
+                            libre = g.efecto + 0.4
                             sincronia.append({'paso': len(sincronia_pasos), 'clave': os.path.basename(wav).split('_')[0][:16],
                                               'palabra': anclada, 'accion': clave, 'etiqueta': etiqueta(accion, contexto),
                                               'voz': round(objetivo, 2), 'pantalla': round(g.efecto - inicio, 2),
@@ -1767,7 +1853,7 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
                     from PIL import Image
                     capitulo(img, sum(1 for p in partes[:n] if p['titulo_tramo']), parte['titulo_tramo'], guion.get('modulo_titulo', guion['serie']),
                              Image.open(g.cuadros[0][1]).size if g.cuadros else None)
-                cuadros += [(desfase + t - g.t0, r) for t, r in g.cuadros]
+                cuadros += [(desfase + t, r) for t, r in g.cuadros_en_video()]
                 linea += [(desfase + max(0.0, t), quien) for t, quien in g.actores]
                 desfase += duracion
             except Exception as e:

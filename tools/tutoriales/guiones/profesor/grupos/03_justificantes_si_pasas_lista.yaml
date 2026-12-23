@@ -1,0 +1,152 @@
+modulo_titulo: Acuerdos de Evaluación, asistencia y justificantes
+titulo: Justificantes si pasas lista con Traza FI
+pregunta: ¿Qué pasa con un justificante si pasas lista con Traza FI?
+subtitulo: La falta se justifica sola en todos los grupos del alumno y su porcentaje se corrige.
+descripcion: >-
+  Para profesores que pasan lista con Traza FI: cómo una sola aprobación de la coordinación justifica las faltas en todas
+  las materias del alumno, dónde ves el oficio y cómo cambia el porcentaje de asistencia.
+cursos: [Profesores, Coordinaciones, Alumnos]
+# Paula Ejemplo está en Termodinámica (Gabriel Ejemplo) y en Dinámica (Alma Ejemplo), con 14 asistencias en 20 sesiones; el
+# justificante cubre desde hace 3 días hasta hoy. Marcela Ejemplo coordina Ingeniería Mecánica.
+datos:
+  correo: gabriel.ejemplo@uaemex.mx
+  otra: alma.ejemplo@uaemex.mx
+  alumna: paula.ejemplo@uaemex.mx
+  coordina: marcela.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [profesor, "{correo}", Gabriel Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [profesor, "{otra}", Alma Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [cuenta, "{alumna}", Paula Ejemplo, femenino, "{clave}", IME, 5]
+  - preparar: [profesor, "{coordina}", Marcela Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [gui_coordina, "{coordina}", IME]
+  - preparar: [rol, "{coordina}", coordinador]
+  - preparar: [gru_limpiar, "{correo}"]
+  - preparar: [gru_limpiar, "{otra}"]
+  - preparar: [gru_justificantes, "{alumna}"]
+  - preparar: [gru_grupo, "{otra}", Dinámica, DI-02, clases, d, "{alumna}"]
+  - preparar: [gru_grupo, "{correo}", Termodinámica, TE-01, clases, g, "{alumna}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  # Pantalla: el profesor sin nada que hacer mientras el porcentaje cambia solo.
+  - decir: >-
+      Si pasas lista con Traza FI, no tienes que hacer nada para justificar una falta. Cuando la coordinación aprueba el
+      justificante, el porcentaje de tu alumno se corrige solo.
+    hacer:
+      - lamina: [justificantes, I-1]
+      - lamina: [justificantes, I-2, "aprueba"]
+      - lamina: [justificantes, I-3, "porcentaje"]
+  # Pantalla: horario de tres materias; cinco clases cambian de falta a justificada.
+  - decir: >-
+      Una sola aprobación vale en todas sus materias. Si faltó a cinco clases esos días, las cinco quedan justificadas al
+      mismo tiempo, contigo y con los demás profesores que pasan lista aquí.
+    hacer:
+      - lamina: [justificantes, J-1]
+      - lamina: [justificantes, J-2, "faltó"]
+      - lamina: [justificantes, J-3, "justificadas"]
+  # Pantalla: los tres casos.
+  - decir: >-
+      Se aceptan tres casos: eventos de la UAEMéx, eventos académicos externos, y enfermedad o accidente. El alumno lo pide
+      con sus documentos, a más tardar siete días después.
+    hacer:
+      - lamina: [justificantes, B-1, "eventos de la"]
+      - lamina: [justificantes, B-2, "externos"]
+      - lamina: [justificantes, B-3, "enfermedad"]
+  - decir: >-
+      Veamos un caso. En «Documentos», «Acuerdos de Evaluación», abre tu grupo de Termodinámica. En la lista de alumnos,
+      Paula tiene seis faltas y setenta por ciento de asistencia.
+    hacer:
+      - sitio: "Veamos"
+      - actor: [Gabriel Ejemplo, Profesor]
+      - menu: [Documentos, "Acuerdos de Evaluación"]
+      - clic: "main .tarjeta-depto:has-text('Termodinámica')"
+      - cargar: ""
+      - resaltar: "#alumnos tr:has-text('Paula')"
+  - decir: >-
+      Paula fue a un congreso. Entra a «Herramientas», «Mis asistencias», y presiona «Solicitar justificante».
+    hacer:
+      - sesion: ["{alumna}", "{clave}"]
+      - ir: ""
+      - actor: [Paula Ejemplo, Alumna]
+      - menu: [Herramientas, "Mis asistencias"]
+      - clic: "main a:has-text('Solicitar justificante')"
+      - cargar: ""
+  - decir: >-
+      Elige el caso, escribe el evento y las fechas, adjunta su constancia y presiona «Enviar solicitud».
+    hacer:
+      - marcar: "main input[name=caso][value=externo]"
+      - escribir: ["main input[name=evento]", "Congreso Estudiantil"]
+      - escribir: ["main input[name=inicio]", "{inicio_tecla}"]
+      - escribir: ["main input[name=fin]", "{fin_tecla}"]
+      - subir: ["main input[name='documentos[]']", Constancia_del_congreso.pdf, Constancia de participación, Paula Ejemplo]
+      - clic: "main button:has-text('Enviar solicitud')"
+      - cargar: ""
+  - decir: >-
+      La coordinación abre la solicitud en «Oficios», pestaña «Justificantes», revisa los documentos y presiona «Aprobar».
+      En ese momento firma el oficio que Traza FI ya redactó.
+    hacer:
+      - sesion: ["{coordina}", "{clave}"]
+      - ir: ""
+      - actor: [Marcela Ejemplo, Coordina la carrera]
+      - menu: [Avisos y agenda, Oficios]
+      - clic: "nav.centro-pestanas a:has-text('Justificantes')"
+      - cargar: ""
+      - clic: "main a.fila-solicitud:has-text('Paula Ejemplo')"
+      - cargar: ""
+      - clic: "main button:has-text('Aprobar')"
+      - cargar: ""
+      - garabato: "#pad-firma"
+      - clic: "#btn-autografa"
+      - esperar_a: "body:not(:has(#pad-firma)) main h1"
+      - cargar: ""
+  # Pantalla: del «Aprobar» salen cuatro efectos.
+  - decir: >-
+      Al aprobar pasan cuatro cosas a la vez: se redacta el oficio, se corrigen los porcentajes, se avisa al alumno y se
+      avisa a sus profesores.
+    hacer:
+      - lamina: [justificantes, K-1, "redacta"]
+      - lamina: [justificantes, K-2, "corrigen"]
+      - lamina: [justificantes, K-3, "avisa al alumno"]
+      - lamina: [justificantes, K-4, "profesores"]
+  - decir: >-
+      A ti te llega una notificación. En tu grupo, baja a «Justificantes»: ahí están el alumno, las fechas y el motivo, y con
+      «Ver oficio» lees el documento firmado.
+    hacer:
+      - sesion: ["{correo}", "{clave}"]
+      - ir: "acuerdos-evaluacion/{g_id}"
+      - actor: [Gabriel Ejemplo, Profesor]
+      - desplazar: "#justificantes h3:has-text('Justificantes')"
+      - resaltar: "#justificantes a:has-text('Ver oficio')"
+  - decir: >-
+      Arriba, en la lista de alumnos, dos faltas de Paula ahora cuentan como justificadas, y su asistencia subió de setenta
+      a ochenta por ciento.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#alumnos"
+      - resaltar: "#alumnos tr:has-text('Paula')"
+  # Pantalla: la cuenta con 20 cuadros.
+  - decir: >-
+      La cuenta es sencilla: catorce asistencias más dos justificadas son dieciséis, entre veinte clases. Tú no sumas ni
+      corriges nada.
+    hacer:
+      - lamina: [justificantes, G-1]
+      - lamina: [justificantes, G-2, "justificadas"]
+      - lamina: [justificantes, G-3, "veinte"]
+  - decir: >-
+      Si la ausencia todavía sigue, también funciona. Al presionar «Pasar asistencia», Paula aparece en «Lista a mano» con la
+      marca «Justificado», y no tienes que marcarla como presente.
+    hacer:
+      - desplazar: "#asistencia"
+      - clic: "#asistencia button:has-text('Pasar asistencia')"
+      - cargar: ""
+      - resaltar: "main h3:has-text('Lista a mano')"
+      - resaltar: "#es-lista .chip:has-text('Justificado')"
+  # Pantalla: sí corrige el porcentaje, no exime de lo demás.
+  - decir: >-
+      Recuerda que solo se corrige la asistencia. No exime de exámenes, trabajos ni prácticas: tú acuerdas con el alumno
+      cuándo y cómo los entrega.
+    hacer:
+      - lamina: [justificantes, D-1]
+      - lamina: [justificantes, D-2, "exime"]
+      - lamina: [justificantes, D-3, "acuerdas"]

@@ -37,7 +37,7 @@ crea `tutoriales_youtube/capacitacion.csv`, con un renglón por curso y video pa
     (oficio de citación), `autoridad.firmas` (Jefatura y Subdirección: oficio de aprobación del tema) y
     `personal.protocolos` / `personal.seguimiento` (Titulación).
 
-## Catálogo vigente (2026-12-22): 29 guiones
+## Catálogo vigente (2026-12-23): 33 guiones
 
 Sustituye al plan anterior de unos 125 videos, cuyos guiones se retiraron. Todos están en la herramienta para grabar la voz
 (`/herramientas/voz-tutoriales`), que toma los textos de `narraciones.py`: un guion nuevo se agrega a su lista `VIDEOS`, se
@@ -75,6 +75,13 @@ ensayaron completos en el sitio local (`ensayo.py`) y su video se genera cuando 
 | 26 | ¿Cómo emitir, firmar y dar seguimiento a un oficio de tu área? | coordinaciones y departamentos | `personal/oficios/01_emitir_firmar_y_seguir_un_oficio` | 10 |
 | 27 | ¿Cómo trabajamos la acreditación entre todos, durante todo el año? | coordinaciones y profesores | `coordinacion/acreditaciones/01_trabajar_la_acreditacion_entre_todos` | 29 |
 | 28 | ¿Qué necesitamos que revises del catálogo de acreditación de tu carrera? | coordinaciones de Mecánica y de Computación | `coordinacion/acreditaciones/02_revisar_el_catalogo_de_tu_carrera` | 17 |
+| 29 | ¿Cómo pasar lista con código QR y qué ganas al usarlo? | profesores | `profesor/grupos/01_pasar_lista_con_codigo_qr` | 21 |
+| 30 | ¿Qué haces con un justificante si no pasas lista con Traza FI? | profesores | `profesor/grupos/02_justificantes_sin_pasar_lista` | 16 |
+| 31 | ¿Qué pasa con un justificante si pasas lista con Traza FI? | profesores | `profesor/grupos/03_justificantes_si_pasas_lista` | 14 |
+| 32 | ¿Para qué sirve el acuerdo de evaluación y cuál de sus tres modalidades te conviene? | profesores | `profesor/grupos/04_acuerdo_de_evaluacion` | 23 |
+
+Del 29 al 32 (2026-12-23) son del módulo Grupos: llevan muchas láminas (`laminas/asistencia.html`, `justificantes.html` y `acuerdo.html`), sus datos de ejemplo
+los arma `preparar_grupos.php` y ya se ensayaron completos en horizontal y en vertical. La cámara del 29 es simulada (acción `camara`).
 
 El 27 y el 28 son videos explicativos con láminas animadas (`docs/TUTORIALES_VIDEO.md`, «Láminas animadas»), solo en
 horizontal (`generar.py --horizontal`). El 3 lleva desde el 2026-12-22 un párrafo inicial y láminas del recorrido de la solicitud (`laminas/reinscripcion.html`); hay que

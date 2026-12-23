@@ -284,7 +284,8 @@ Así se hicieron todos los videos; seguirlo al pie de la letra mantiene el forma
    (órdenes en el propio archivo). Da selectores, formularios y textos visibles. Si la cuenta o el caso no existen, se crean
    primero con `preparar.php` (nunca a mano en la base, para que el guion los vuelva a crear igual).
 3. **Escribir el tramo o el guion** con las plantillas de abajo y las reglas de narración.
-4. **Ensayo en seco**: `python tools/tutoriales/ensayo.py <guion.yaml> [n_tramo]`. Ejecuta cada tramo sin voz y dice
+4. **Ensayo en seco**: `python tools/tutoriales/ensayo.py <guion.yaml> [n_tramo] [--vertical] [--fotos]` (`--vertical`: vista de celular; `--fotos`: una
+   foto por párrafo). Ejecuta cada tramo sin voz y dice
    `TRAMO OK` o `FALLA tramo n · acción → error`, con foto en `tutoriales_youtube/_trabajo/ensayo/`. Se repite hasta que
    todos pasen y se mira la foto final de cada tramo.
 5. **Generar** con voz: `python tools/tutoriales/generar.py <prefijo>` (en segundo plano si son varios; uno a la vez, porque
@@ -405,6 +406,7 @@ con las pantallas del sitio. El Subdirector Académico aprobó su estilo el 22 d
 - `_plantilla.html`: punto de partida de un archivo de láminas nuevo (se copia como `<tema>.html`).
 - `acreditacion.html`: las láminas de los videos 27 y 28 (solo horizontal).
 - `reinscripcion.html`: las de los videos 3 y 15; sirven de modelo para videos que salen en horizontal y en vertical.
+- `asistencia.html`, `justificantes.html` y `acuerdo.html`: las de los videos 29 a 32 (módulo Grupos), en los dos formatos.
 - `cuenta`, `reuniones`, `espacios`, `firmas`, `avisos`, `titulacion`, `grado`, `comisiones`, `horario`, `tramites` (`.html`): las
   de los demás videos (qué lámina va en cada uno: `propuesta_animaciones.md`). Se arman con las «Piezas comunes» de `estilo.css`:
   `.cuerpo` (centra y agranda el contenido), `.est` (estaciones con `.via`, la línea por la que avanza el documento), `.reng`
@@ -418,6 +420,12 @@ párrafo puede llevar varias (`E-1`, `E-2`). La lámina se quita sola con la sig
 exacta con `- sitio: "palabra"`; lo capturado en un formulario sigue ahí. En los videos por tramos, los pasos que van antes del
 primer capítulo se escriben en `panorama:` (sin tarjeta ni voz de capítulo). Cada párrafo que cambia de idea cambia
 de paso o de lámina: la pantalla no se queda quieta mientras se habla.
+
+**Cámara simulada:** `camara: [código, código…]` sustituye la cámara de la página por una imagen que acerca un QR impreso cada 3 s;
+la página los lee con su lector de siempre. Va antes de presionar «Abrir la cámara».
+
+**Datos del módulo Grupos:** las acciones `preparar: [gru_…]` están en `tools/tutoriales/preparar_grupos.php` (grupos, clases con
+asistencias, firmas y justificantes de cuentas de ejemplo; solo en bases locales).
 
 **Identidad gráfica** (Manual de Identidad Gráfica UAEMéx 2025-2029; la misma de los avisos de la Facultad):
 

@@ -1,0 +1,165 @@
+modulo_titulo: Acuerdos de Evaluación, asistencia y justificantes
+titulo: Justificantes si no pasas lista con Traza FI
+pregunta: ¿Qué haces con un justificante si no pasas lista con Traza FI?
+subtitulo: El alumno lo solicita, su coordinación lo resuelve y tú recibes un oficio firmado que puedes comprobar.
+descripcion: >-
+  Para profesores que llevan su propia lista: cómo solicita el alumno un justificante de inasistencia, cómo lo resuelve la
+  coordinación, cómo comprobar que el oficio es auténtico y cómo tomarlo en cuenta en el porcentaje.
+cursos: [Profesores, Coordinaciones, Alumnos]
+# Paula Ejemplo solicita; Marcela Ejemplo coordina Ingeniería Mecánica y firma; Gabriel Ejemplo no tiene grupos en Traza FI.
+datos:
+  correo: gabriel.ejemplo@uaemex.mx
+  alumna: paula.ejemplo@uaemex.mx
+  coordina: marcela.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [profesor, "{correo}", Gabriel Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [cuenta, "{alumna}", Paula Ejemplo, femenino, "{clave}", IME, 5]
+  - preparar: [profesor, "{coordina}", Marcela Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [gui_coordina, "{coordina}", IME]
+  - preparar: [rol, "{coordina}", coordinador]
+  - preparar: [gru_limpiar, "{correo}"]
+  - preparar: [gru_justificantes, "{alumna}"]
+  - preparar: [gru_fechas, "{alumna}"]
+  - sesion: ["{alumna}", "{clave}"]
+  - ir: ""
+pasos:
+  # Pantalla: la solicitud viaja del alumno a la coordinación y de ahí a todas sus materias.
+  - decir: >-
+      El alumno no tiene que convencer a cada profesor. Solicita el justificante una sola vez, su coordinación lo revisa y
+      la decisión vale en todas sus materias, uses o no Traza FI para pasar lista.
+    hacer:
+      - lamina: [justificantes, A-1, "Solicita"]
+      - lamina: [justificantes, A-2, "coordinación"]
+      - lamina: [justificantes, A-3, "decisión"]
+  # Pantalla: los tres casos y el documento que pide cada uno.
+  - decir: >-
+      Hay tres casos: un evento de la UAEMéx, un evento académico externo, y una enfermedad o accidente. Cada uno se
+      comprueba con documentos.
+    hacer:
+      - lamina: [justificantes, B-1, "evento de la"]
+      - lamina: [justificantes, B-2, "externo"]
+      - lamina: [justificantes, B-3, "enfermedad"]
+  # Pantalla: línea de tiempo con los dos plazos de 7 días.
+  - decir: >-
+      Los plazos son cortos. El alumno lo pide a más tardar siete días después del evento o del alta médica, y la
+      coordinación responde en otros siete. Solo cubre ausencias menores a dos semanas.
+    hacer:
+      - lamina: [justificantes, C-1]
+      - lamina: [justificantes, C-2, "siete"]
+      - lamina: [justificantes, C-3, "responde"]
+      - lamina: [justificantes, C-4, "ausencias"]
+  # Pantalla: lo que sí corrige y lo que no.
+  - decir: >-
+      El justificante solo corrige el porcentaje de asistencia. No exime de exámenes, trabajos ni prácticas: tú acuerdas
+      con el alumno cuándo y cómo los entrega.
+    hacer:
+      - lamina: [justificantes, D-1]
+      - lamina: [justificantes, D-2, "exime"]
+      - lamina: [justificantes, D-3, "acuerdas"]
+  - decir: >-
+      Así lo pide el alumno: abre el menú, entra a «Herramientas» y a «Mis asistencias», y presiona «Solicitar
+      justificante».
+    hacer:
+      - sitio: "abre"
+      - actor: [Paula Ejemplo, Alumna]
+      - menu: [Herramientas, "Mis asistencias"]
+      - clic: "main a:has-text('Solicitar justificante')"
+      - cargar: ""
+  - decir: >-
+      Elige su caso, escribe el nombre del evento y pone el primer y el último día de su ausencia.
+    hacer:
+      - marcar: "main input[name=caso][value=externo]"
+      - escribir: ["main input[name=evento]", "Congreso Estudiantil"]
+      - escribir: ["main input[name=inicio]", "{inicio_tecla}"]
+      - escribir: ["main input[name=fin]", "{justo_tecla}"]
+  - decir: >-
+      Adjunta los documentos que lo comprueban y presiona «Enviar solicitud». La página le dice qué coordinación la revisa
+      y hasta cuándo tiene para responder.
+    hacer:
+      - subir: ["main input[name='documentos[]']", Constancia_del_congreso.pdf, Constancia de participación, Paula Ejemplo]
+      - clic: "main button:has-text('Enviar solicitud')"
+      - cargar: ""
+      - desplazar: "main .flash >> nth=0"
+  - decir: >-
+      La coordinación la recibe en «Avisos y agenda», «Oficios», en la pestaña «Justificantes». Abre la solicitud y revisa
+      los documentos.
+    hacer:
+      - sesion: ["{coordina}", "{clave}"]
+      - ir: ""
+      - actor: [Marcela Ejemplo, Coordina la carrera]
+      - menu: [Avisos y agenda, Oficios]
+      - clic: "nav.centro-pestanas a:has-text('Justificantes')"
+      - cargar: ""
+      - clic: "main a.fila-solicitud:has-text('Paula Ejemplo')"
+      - cargar: ""
+      - resaltar: "main ul a >> nth=0"
+  - decir: >-
+      Si todo está en orden, presiona «Aprobar». Traza FI redacta el oficio con su fundamento, y la coordinación lo firma en
+      ese momento.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "main button:has-text('Aprobar')"
+      - cargar: ""
+      - desplazar: "#pad-firma"
+      - garabato: "#pad-firma"
+      - clic: "#btn-autografa"
+      - esperar_a: "body:not(:has(#pad-firma)) main h1"
+      - cargar: ""
+  # Pantalla: el camino cuando se niega.
+  - decir: >-
+      Si lo niega, tiene que explicar por qué. El alumno puede corregir su solicitud una sola vez, en los siguientes siete
+      días, y la segunda respuesta es definitiva.
+    hacer:
+      - lamina: [justificantes, E-1, "explicar"]
+      - lamina: [justificantes, E-2, "corregir"]
+      - lamina: [justificantes, E-3, "segunda"]
+  - decir: >-
+      Con el oficio firmado, el alumno entra a «Mis asistencias», abre su justificante, presiona «Ver el oficio» y te lo
+      entrega, impreso o en PDF.
+    hacer:
+      - sesion: ["{alumna}", "{clave}"]
+      - ir: "herramientas/mis-asistencias"
+      - actor: [Paula Ejemplo, Alumna]
+      - desplazar: "#justificantes"
+      - clic: "#justificantes a.fila-solicitud"
+      - cargar: ""
+      - resaltar: "main a:has-text('Ver el oficio')"
+  # Pantalla: qué dice el oficio y qué queda bajo llave.
+  - decir: >-
+      El oficio dice las fechas y el motivo general, nunca un diagnóstico. Los documentos médicos quedan cifrados y solo los
+      ven el alumno y quien resuelve la solicitud.
+    hacer:
+      - lamina: [justificantes, F-1, "fechas"]
+      - lamina: [justificantes, F-2, "motivo"]
+      - lamina: [justificantes, F-3, "médicos"]
+  # La página del código del oficio, la misma que abre su QR.
+  - decir: >-
+      Para saber si es auténtico, escanea con tu celular el código QR del oficio. Se abre una página con el número, el
+      asunto y quién lo firmó, y ahí mismo puedes comprobar tu copia del PDF.
+    hacer:
+      - sesion: ["{correo}", "{clave}"]
+      - actor: [Gabriel Ejemplo, Profesor]
+      - preparar: [gru_oficio, "{alumna}"]
+      - lamina: [justificantes, L-1]
+      - ir: "oficios/verificar/{oficio_codigo}"
+      - resaltar: "main h2:has-text('Oficio')"
+      - resaltar: "main dt:has-text('Firmó')"
+      - quitar_resaltes: ""
+      - resaltar: "main h3:has-text('Comprobar tu copia')"
+  # Pantalla: 20 clases; dos faltas cambian a justificadas y el porcentaje pasa de 70 a 80.
+  - decir: >-
+      Después corrige tu propia lista. Por ejemplo: si asistió a catorce de veinte clases y le justificaron dos, cuentas
+      dieciséis, y su asistencia sube de setenta a ochenta por ciento.
+    hacer:
+      - lamina: [justificantes, G-1]
+      - lamina: [justificantes, G-2, "justificaron"]
+      - lamina: [justificantes, G-3, "ochenta"]
+  # Pantalla: lo pendiente con su fecha acordada.
+  - decir: >-
+      Por último, acuerda con el alumno la fecha del examen o del trabajo que quedó pendiente, y déjala por escrito, para
+      que los dos tengan claro qué falta y cuándo se entrega.
+    hacer:
+      - lamina: [justificantes, H-1, "examen"]
+      - lamina: [justificantes, H-2, "trabajo"]
+      - lamina: [justificantes, H-3, "escrito"]

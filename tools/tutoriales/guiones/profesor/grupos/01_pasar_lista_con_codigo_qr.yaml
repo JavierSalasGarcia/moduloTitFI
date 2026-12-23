@@ -1,0 +1,210 @@
+modulo_titulo: Acuerdos de Evaluación, asistencia y justificantes
+titulo: Pasar lista con código QR
+pregunta: ¿Cómo pasar lista con código QR y qué ganas al usarlo?
+subtitulo: Es opcional. Escaneas un código por alumno y el porcentaje se calcula solo.
+descripcion: >-
+  Para profesores: qué ventajas tiene pasar lista con Traza FI, cómo reunir a tu grupo con un código, cómo escanear el QR
+  de cada alumno, marcar la lista a mano e importar el reporte de asistencia de Teams.
+cursos: [Profesores]
+# Gabriel Ejemplo da Termodinámica en Ingeniería Mecánica; Paula Ejemplo es su alumna. gru_grupo deja 8 alumnos aceptados, 3 por
+# aceptar y 6 sesiones. La cámara es simulada (acción `camara`): muestra los QR de tres alumnos y la página los lee de verdad.
+datos:
+  correo: gabriel.ejemplo@uaemex.mx
+  alumna: paula.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [profesor, "{correo}", Gabriel Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [cuenta, "{alumna}", Paula Ejemplo, femenino, "{clave}", IME, 5]
+  - preparar: [gru_limpiar, "{correo}"]
+  - preparar: [gru_justificantes, "{alumna}"]
+  - preparar: [gru_grupo, "{correo}", Termodinámica, TE-01, solicitudes, g, "{alumna}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  # Pantalla: a la izquierda, nombres que se llaman uno por uno y faltas sumadas a mano; a la derecha, el código y el total solo.
+  - decir: >-
+      Nombrar a cada alumno ocupa minutos de todas tus clases, y al final hay que sumar las faltas a mano. Con Traza FI
+      escaneas un código por alumno y la suma se hace sola.
+    hacer:
+      - lamina: [asistencia, A-1]
+      - lamina: [asistencia, A-2, "sumar"]
+      - lamina: [asistencia, A-3, "escaneas"]
+      - lamina: [asistencia, A-4, "suma se hace"]
+  # Pantalla: «Tú decides», y entran las tres formas de registrar la asistencia.
+  - decir: >-
+      Usarlo es opcional. Puedes hacerlo en todos tus grupos, en algunos o en ninguno, y combinar tres formas: el código QR,
+      la lista a mano y el reporte de Teams.
+    hacer:
+      - lamina: [asistencia, B-1]
+      - lamina: [asistencia, B-2, "código"]
+      - lamina: [asistencia, B-3, "lista a mano"]
+      - lamina: [asistencia, B-4, "reporte"]
+  # Pantalla: un alumno con su código y, alrededor, sus profesores.
+  - decir: >-
+      Cada alumno tiene un solo código QR para todo el semestre. Sirve con todos sus profesores, así que no genera uno
+      distinto en cada clase.
+    hacer:
+      - lamina: [asistencia, C-1]
+      - lamina: [asistencia, C-2, "profesores"]
+      - lamina: [asistencia, C-3, "distinto"]
+  # Pantalla: el código en un celular y en una tarjeta de papel; después, la casilla que se marca a mano.
+  - decir: >-
+      Lo puede llevar en el celular o impreso en papel. Si un día no trae ninguno de los dos, lo marcas a mano y su
+      asistencia vale igual.
+    hacer:
+      - lamina: [asistencia, D-1, "celular"]
+      - lamina: [asistencia, D-2, "impreso"]
+      - lamina: [asistencia, D-3, "marcas"]
+  # Pantalla: los tres avisos que da el lector.
+  - decir: >-
+      Cada código cuenta una sola vez por clase. Si lo pasan dos veces, Traza FI te avisa que ya estaba registrado, y si el
+      alumno no es de tu grupo, no lo registra.
+    hacer:
+      - lamina: [asistencia, E-1]
+      - lamina: [asistencia, E-2, "dos veces"]
+      - lamina: [asistencia, E-3, "no es de tu grupo"]
+  # Pantalla: 14 asistencias + 2 justificadas, entre 20 sesiones: 80 %.
+  - decir: >-
+      El porcentaje se calcula solo: las asistencias más las faltas justificadas, entre el total de clases. Tú ves el de
+      todo el grupo, y cada alumno ve únicamente el suyo.
+    hacer:
+      - lamina: [asistencia, F-1, "asistencias"]
+      - lamina: [asistencia, F-2, "justificadas"]
+      - lamina: [asistencia, F-3, "total"]
+      - lamina: [asistencia, F-4, "todo el grupo"]
+  # Pantalla: dos faltas que cambian solas a justificadas y el porcentaje que sube.
+  - decir: >-
+      También los justificantes se aplican solos. Cuando la coordinación aprueba uno, la falta se corrige en tu lista sin
+      que guardes papeles ni vuelvas a sumar.
+    hacer:
+      - lamina: [asistencia, G-1]
+      - lamina: [asistencia, G-2, "aprueba"]
+      - lamina: [asistencia, G-3, "corrige"]
+  # Pantalla: cuatro ventajas, una por una.
+  - decir: >-
+      En resumen: ganas tiempo de clase, el porcentaje siempre está al día, no guardas listas en papel, y cada alumno sabe
+      cómo va desde las primeras semanas.
+    hacer:
+      - lamina: [asistencia, H-1, "ganas"]
+      - lamina: [asistencia, H-2, "porcentaje"]
+      - lamina: [asistencia, H-3, "guardas"]
+      - lamina: [asistencia, H-4, "cada alumno"]
+  - decir: >-
+      Primero reúne a tu grupo. Abre el menú, entra a «Documentos» y a «Acuerdos de Evaluación», y elige tu materia. Si no
+      aparece, créala con «Agregar grupo».
+    hacer:
+      - sitio: "Abre"
+      - actor: [Gabriel Ejemplo, Profesor]
+      - menu: [Documentos, "Acuerdos de Evaluación"]
+      - resaltar: "main .tarjeta-depto:has-text('Termodinámica')"
+      - resaltar: "main a:has-text('Agregar grupo')"
+  - decir: >-
+      Presiona «Mostrar QR» y proyéctalo en el salón. Tus alumnos lo escanean con su celular, o escriben el código de seis
+      caracteres, y piden unirse.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "main .tarjeta-depto >> nth=0"
+      - cargar: ""
+      - clic: "main a:has-text('Mostrar QR')"
+      - cargar: ""
+      - resaltar: "main .cg b"
+  - decir: >-
+      Regresa con «Volver al grupo». En «Solicitudes para unirse» revisa los nombres y presiona «Aceptar marcados». Cuando
+      estén todos, usa «Cerrar el código» para que nadie más lo pida.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "main a:has-text('Volver al grupo')"
+      - cargar: ""
+      - resaltar: "#alumnos h3:has-text('Solicitudes para unirse')"
+      - clic: "main button:has-text('Aceptar marcados')"
+      - cargar: ""
+      - resaltar: "main button:has-text('Cerrar el código')"
+  # Cambia a la alumna: el corte ocurre entre párrafos.
+  - decir: >-
+      Cada alumno encuentra su código en «Herramientas», «Mis asistencias», con el botón «Mi QR». Si lo quiere en papel,
+      presiona «Imprimir».
+    hacer:
+      - sesion: ["{alumna}", "{clave}"]
+      - ir: ""
+      - actor: [Paula Ejemplo, Alumna]
+      - menu: [Herramientas, "Mis asistencias"]
+      - clic: "main a:has-text('Mi QR')"
+      - cargar: ""
+      - resaltar: "main button:has-text('Imprimir')"
+  - decir: >-
+      El día de la clase, desde tu celular, entra a «Herramientas» y a «Pasar asistencia». Revisa la fecha y la hora de tu
+      grupo, y presiona el botón «Pasar asistencia».
+    hacer:
+      - sesion: ["{correo}", "{clave}"]
+      - ir: ""
+      - actor: [Gabriel Ejemplo, Profesor]
+      - menu: [Herramientas, "Pasar asistencia"]
+      - resaltar: "main input[name=fecha]"
+      - resaltar: "main input[name=hora]"
+      - clic: "main button:has-text('Pasar asistencia')"
+      - cargar: ""
+  - decir: >-
+      Presiona «Abrir la cámara» y acerca el código de cada alumno. Aparece su nombre, suena un aviso y queda marcado en la
+      lista, uno tras otro.
+    hacer:
+      - camara: ["{g_qr1}", "{g_qr2}", "{g_qr3}"]
+      - clic: "#es-camara:has-text('Abrir la cámara')"
+      - esperar_a: ".es-msg.ok"
+      - resaltar: "#es-msg"
+      - esperar: 5
+  - decir: >-
+      Si un código está arrugado y no se lee, escribe los caracteres que lleva impresos debajo y presiona «Registrar».
+    hacer:
+      - quitar_resaltes: ""
+      - escribir: ["#es-codigo", "{g_qr4}"]
+      - clic: "#es-teclear button:has-text('Registrar')"
+      - resaltar: "#es-msg"
+  - decir: >-
+      A quien no trajo su código lo marcas en «Lista a mano». Al terminar, presiona «Guardar lista».
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: "main h3:has-text('Lista a mano')"
+      - marcar: "#es-lista input[name='presente[]'] >> nth=5"
+      - marcar: "#es-lista input[name='presente[]'] >> nth=6"
+      - clic: "#es-lista button:has-text('Guardar lista')"
+      - cargar: ""
+      - resaltar: ".flash"
+  # Pantalla: barras del tiempo conectado y la línea de la mitad del promedio.
+  - decir: >-
+      Si la clase fue en Teams, no pasas lista: descargas su reporte de asistencia. Cuenta como presente quien estuvo
+      conectado al menos la mitad del tiempo promedio.
+    hacer:
+      - lamina: [asistencia, I-1]
+      - lamina: [asistencia, I-2, "presente"]
+      - lamina: [asistencia, I-3, "mitad"]
+  - decir: >-
+      En tu grupo, abre «Importar el reporte de Teams», elige el archivo y presiona «Revisar reporte». Primero ves quién
+      estuvo, quién se conectó poco tiempo y quién no aparece.
+    hacer:
+      - ir: "acuerdos-evaluacion/{g_id}#asistencia"
+      - clic: "main summary:has-text('Importar el reporte de Teams')"
+      - subir: ["main input[name=reporte]", Asistencia_Termodinamica.csv, "{teams_csv}"]
+      - clic: "main button:has-text('Revisar reporte')"
+      - cargar: ""
+      - desplazar: "main h3:has-text('Estuvieron menos')"
+      - desplazar: "main h3:has-text('No aparecen')"
+  - decir: >-
+      Nada se guarda hasta que lo confirmas. Revisa la fecha y presiona el botón «Guardar», que dice cuántas asistencias
+      se van a registrar.
+    hacer:
+      - desplazar: "main input[name=fecha]"
+      - resaltar: "main input[name=fecha]"
+      - clic: "main button.btn-primario:has-text('Guardar')"
+      - esperar_a: ".flash-exito"
+      - resaltar: ".flash-exito"
+  - decir: >-
+      En «Alumnos» ya está el porcentaje de cada uno, con sus asistencias, sus faltas y las justificadas. Con «Descargar
+      asistencia» te llevas tu propia copia.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "main a[href*='acuerdos-evaluacion/{g_id}']"
+      - cargar: ""
+      - desplazar: "#alumnos h3:has-text('Alumnos')"
+      - resaltar: "#alumnos table.tabla"
+      - quitar_resaltes: ""
+      - resaltar: "#alumnos a:has-text('Descargar asistencia')"

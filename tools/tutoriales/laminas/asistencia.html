@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · asistencia</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+.clases{display:grid;grid-template-columns:repeat(10,1fr);gap:8px}
+.clases i{font-style:normal;font-weight:800;font-size:22px;height:56px;display:flex;align-items:center;justify-content:center;border-radius:3px;background:var(--verde2);color:#fff;transition:background .7s ease}
+.clases .f,.clases .j{background:var(--caja);color:var(--rojo)}
+.clases .j:before{content:"✕"}
+.lamina[data-l=G]:is(.p2,.p3) .clases .j{background:var(--oro);color:#fff}.lamina[data-l=G]:is(.p2,.p3) .clases .j:before{content:"J"}
+.porc{display:flex;align-items:center;justify-content:center;gap:26px;font-weight:800;color:var(--verde)}
+.porc>*{font-size:58px;line-height:1.1}.porc small{display:block;font-size:19px;font-weight:500;color:var(--gris)}
+@media(max-width:700px){.clases{gap:4px}.clases i{height:32px;font-size:15px}.porc{gap:14px}.porc>*{font-size:34px}.porc small{font-size:13.5px}}
+.lista{display:grid;gap:7px;margin-top:8px;font-size:19px;font-weight:500}
+.lista span{background:#fff;padding:6px 12px;border-radius:3px}
+.cent{text-align:center}.cent svg{width:120px;height:120px;color:var(--verde)}
+.lamina[data-l=A] .tarj .caja{min-height:250px}
+.total{display:flex;justify-content:space-between;font-size:21px;font-weight:800;margin-top:12px;color:var(--rojo)}
+.lector{position:relative;width:120px;margin:0 auto}
+.lector .escanea{animation:barre 1.8s ease-in-out infinite}
+@keyframes barre{0%,100%{top:6px}50%{top:108px}}
+.centro{display:flex;justify-content:center;align-items:center;gap:22px}.centro svg{width:130px;height:130px}
+.formula{display:flex;align-items:stretch;justify-content:center;gap:14px}
+.formula>div{background:var(--caja);border-left:6px solid var(--oro);border-radius:3px;padding:12px 20px;font-size:52px;font-weight:800;color:var(--verde);line-height:1.1;text-align:center}
+.formula small{display:block;font-size:19px;font-weight:500;color:var(--gris);line-height:1.3}
+.formula>b{align-self:center;font-size:40px;color:var(--oro)}
+.medio{position:relative;height:42px;background:var(--caja);border-radius:3px;overflow:hidden}.medio i{position:absolute;left:0;top:0;bottom:0;background:var(--verde2)}
+.medio b{position:absolute;right:16px;top:7px;font-size:22px;color:var(--verde)}
+.tel{width:140px;height:210px;border:9px solid var(--verde);border-radius:14px;display:flex;align-items:center;justify-content:center;background:#fff;margin:0 auto}
+.tel svg{width:104px;height:104px;color:var(--verde)}
+.impreso{width:180px;height:210px;border:3px dashed var(--oro);display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;font-weight:700;font-size:18px;margin:0 auto;color:var(--verde)}.impreso svg{width:110px;height:110px}
+.lamina[data-l=D] .par>div{text-align:center;font-size:20px;font-weight:700;color:var(--verde)}
+.barras{display:grid;gap:12px;position:relative}
+.barras>div{display:grid;grid-template-columns:120px 1fr;align-items:center;font-size:20px;font-weight:700;color:var(--verde)}
+.barras i{display:block;height:36px;background:#cfd6cd;border-radius:2px;transition:background .6s ease}
+.lamina[data-l=I]:is(.p2,.p3) .barras .si{background:var(--verde2)}.lamina[data-l=I]:is(.p2,.p3) .barras .noo{background:var(--rojo)}
+.corte{position:absolute;top:-8px;bottom:-8px;left:calc(120px + (100% - 120px)*.42);border-left:4px dashed var(--oro)}
+@media(max-width:700px){.lista{font-size:14px;gap:4px}.lista span{padding:4px 8px}.total{font-size:14px;margin-top:6px}.lamina[data-l=A] .tarj .caja{min-height:216px}.lamina[data-l=A] .lista .z{display:none}
+.lector,.cent svg{width:88px!important}.cent svg{height:88px}@keyframes barre{0%,100%{top:4px}50%{top:80px}}
+.centro svg{width:84px;height:84px}.formula{gap:6px}.formula>div{font-size:28px;padding:9px 8px}.formula small{font-size:12px}.formula>b{font-size:22px}
+.tel{width:88px;height:134px;border-width:6px}.tel svg{width:64px;height:64px}.impreso{width:116px;height:134px;font-size:12.5px}.impreso svg{width:70px;height:70px}
+.lamina[data-l=D] .par>div{font-size:15px}.barras{gap:8px}.barras>div{grid-template-columns:74px 1fr;font-size:14.5px}.barras i{height:28px}.corte{left:calc(74px + (100% - 74px)*.42)}
+.medio{height:32px}.medio b{font-size:16px;top:5px}.lamina[data-l=H] .caja .per{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="qr" viewBox="0 0 84 84"><rect x="3" y="3" width="78" height="78" rx="6" fill="#fff" stroke="currentColor" stroke-width="5"/><g fill="currentColor"><path d="M14 14h20v20H14zm5 5v10h10V19zM50 14h20v20H50zm5 5v10h10V19zM14 50h20v20H14zm5 5v10h10V55z" fill-rule="evenodd"/><path d="M39 14h6v8h-6zM39 27h6v12h-6zM14 39h9v6h-9zM28 39h7v6h-7zM50 39h7v6h-7zM62 39h8v9h-8zM39 45h7v7h-7zM50 51h6v7h-6zM60 54h10v6H60zM39 58h6v12h-6zM50 64h7v6h-7zM63 65h7v5h-7z"/></g></symbol>
+  <symbol id="papel" viewBox="0 0 84 84"><path d="M16 8h36l16 16v52H16z" fill="#fff" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M52 8v16h16" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M27 38h30M27 49h30M27 60h18" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<section class="lamina" data-l="A">
+  <h1>Dos maneras de pasar lista</h1>
+  <p class="sub">El mismo grupo, la misma clase.</p>
+  <div class="cuerpo">
+  <div class="tarj par" style="--n:2">
+    <div class="caja no" data-p="1"><h2>Nombre por nombre</h2><div class="lista"><span class="pop" style="--i:4">Alan… presente</span><span class="pop" style="--i:10">Brenda… presente</span><span class="pop" style="--i:16">Darío… Darío…</span><span class="pop z" style="--i:22">Estela… presente</span></div><div class="total" data-p="2"><span>Faltas por sumar</span><span class="late">? + ? + ?</span></div></div>
+    <div class="caja" data-p="3"><h2>Con código QR</h2><div class="cent" style="margin-top:14px"><div class="lector"><svg><use href="#qr"/></svg><div class="escanea"></div></div></div><div data-p="4"><p class="cent" style="margin-top:14px"><b>Se registra y se suma solo.</b></p></div></div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>Tú decides si lo usas</h1>
+  <p class="sub">En todos tus grupos, en algunos o en ninguno.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3">
+    <div class="per" data-p="2" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#qr"/></svg><b>Código QR</b><span>Lo escaneas con tu celular.</span></div>
+    <div class="per" data-p="3" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Lista a mano</b><span>Marcas a quien está.</span></div>
+    <div class="per" data-p="4" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#reloj"/></svg><b>Reporte de Teams</b><span>Para clases en línea.</span></div>
+  </div>
+  <div class="lema" data-p="1">Es opcional</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>Un código para todo el semestre</h1>
+  <p class="sub">El mismo con todos sus profesores.</p>
+  <div class="cuerpo">
+  <div class="centro" data-p="1"><svg class="pop" style="color:var(--c1)"><use href="#p"/></svg><span class="flecha">→</span><svg class="pop" style="--i:5;color:var(--verde)"><use href="#qr"/></svg></div>
+  <div class="est chico" style="--n:3">
+    <div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Termodinámica</b></div>
+    <div class="per" data-p="2" style="color:var(--c3)"><svg class="pop" style="--i:4"><use href="#p"/></svg><b>Dinámica</b></div>
+    <div class="per" data-p="2" style="color:var(--c1)"><svg class="pop" style="--i:8"><use href="#p"/></svg><b>Inglés</b></div>
+  </div>
+  <div class="lema" data-p="3">No genera uno distinto en cada clase</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="D">
+  <h1>En el celular o en papel</h1>
+  <p class="sub">Impreso, no depende de la batería.</p>
+  <div class="cuerpo">
+  <div class="tarj par" style="--n:2">
+    <div data-p="1"><div class="tel pop"><svg><use href="#qr"/></svg></div>En su celular</div>
+    <div data-p="2"><div class="impreso pop"><svg><use href="#qr"/></svg>Mi QR</div>Impreso</div>
+  </div>
+  <div class="lema" data-p="3">¿No trae ninguno? Lo marcas a mano y vale igual</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="E">
+  <h1>Cada código cuenta una vez</h1>
+  <p class="sub">Traza FI te avisa qué pasó con cada lectura.</p>
+  <div class="cuerpo">
+  <div class="reng">
+    <div data-p="1"><span class="marca">✓</span><span><b>Asistencia registrada</b> Primera lectura de la clase.</span></div>
+    <div data-p="2"><span class="marca v">!</span><span><b>Ya estaba registrada</b> No se cuenta dos veces.</span></div>
+    <div data-p="3" class=no><span class="marca x">✕</span><span><b>No está en este grupo</b> No se registra.</span></div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="F">
+  <h1>El porcentaje se calcula solo</h1>
+  <p class="sub">Asistencias más justificadas, entre el total de clases.</p>
+  <div class="cuerpo">
+  <div class="formula"><b data-p="2">(</b><div data-p="1">14<small>asistencias</small></div><b data-p="2">+</b><div data-p="2">2<small>justificadas</small></div><b data-p="2">)</b><b data-p="3">÷</b><div data-p="3">20<small>clases</small></div></div>
+  <div class="medio" data-p="3"><i class="crece" style="width:80%"></i><b>80 %</b></div>
+  <div class="tarj par" style="--n:2">
+    <div class="caja" data-p="4" style="min-height:0"><h2>Tú</h2><p>Ves a todo el grupo.</p></div>
+    <div class="caja" data-p="4" style="min-height:0"><h2>Cada alumno</h2><p>Ve únicamente el suyo.</p></div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="G">
+  <h1>Los justificantes se aplican solos</h1>
+  <p class="sub">Sin papeles y sin volver a sumar.</p>
+  <div class="cuerpo">
+  <div data-p="1">  <div class="clases"><i class="a" style="--i:0">✓</i><i class="a" style="--i:1">✓</i><i class="a" style="--i:2">✓</i><i class="f" style="--i:3">✕</i><i class="a" style="--i:4">✓</i><i class="a" style="--i:5">✓</i><i class="a" style="--i:6">✓</i><i class="j" style="--i:7"></i><i class="j" style="--i:8"></i><i class="a" style="--i:9">✓</i><i class="a" style="--i:10">✓</i><i class="a" style="--i:11">✓</i><i class="f" style="--i:12">✕</i><i class="a" style="--i:13">✓</i><i class="a" style="--i:14">✓</i><i class="f" style="--i:15">✕</i><i class="a" style="--i:16">✓</i><i class="a" style="--i:17">✓</i><i class="f" style="--i:18">✕</i><i class="a" style="--i:19">✓</i></div></div>
+  <div class="pila"><div class="porc" data-p="1" data-h="2"><span>70 %<small>de asistencia</small></span></div><div class="porc" data-p="3"><span>70 %</span><span class="flecha">→</span><span class="late" style="color:var(--c3)">80 %</span></div></div>
+  <div class="lema" data-p="2">La coordinación aprobó: J, falta justificada</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="H">
+  <h1>Lo que ganas</h1>
+  <p class="sub">Tú y tus alumnos, durante todo el semestre.</p>
+  <div class="cuerpo">
+  <div class="tarj par" style="--n:2">
+    <div class="caja pop" data-p="1" style="--i:0"><div class="per" style="color:var(--c1)"><svg><use href="#reloj"/></svg></div><h2>Tiempo de clase</h2><p>Pasar lista deja de ocupar minutos.</p></div>
+    <div class="caja pop" data-p="2" style="--i:0"><div class="per" style="color:var(--c2)"><svg><use href="#sello"/></svg></div><h2>Porcentaje al día</h2><p>Sin sumas al final.</p></div>
+    <div class="caja pop" data-p="3" style="--i:0"><div class="per" style="color:var(--c3)"><svg><use href="#hoja"/></svg></div><h2>Sin listas en papel</h2><p>El registro queda guardado.</p></div>
+    <div class="caja pop" data-p="4" style="--i:0"><div class="per" style="color:var(--c1)"><svg><use href="#p"/></svg></div><h2>Menos dudas</h2><p>Cada alumno sabe cómo va.</p></div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="I">
+  <h1>Clases en Teams</h1>
+  <p class="sub">Cuenta el tiempo que cada quien estuvo conectado.</p>
+  <div class="cuerpo">
+  <div class="barras" data-p="1"><div><span>Paula</span><i class="crece si" style="width:92%"></i></div><div><span>Alan</span><i class="crece si" style="width:84%"></i></div><div><span>Brenda</span><i class="crece si" style="width:62%"></i></div><div><span>Gloria</span><i class="crece noo" style="width:14%"></i></div><div class="corte" data-p="3"></div></div>
+  <div class="pila"><div class="lema" data-p="2" data-h="2">Verde: presente. Ocre: con falta</div><div class="lema" data-p="3">La línea marca la mitad del tiempo promedio</div></div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

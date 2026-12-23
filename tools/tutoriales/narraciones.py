@@ -46,6 +46,11 @@ VIDEOS = [
     ('26', 'personal/oficios/01_emitir_firmar_y_seguir_un_oficio'),
     ('27', 'coordinacion/acreditaciones/01_trabajar_la_acreditacion_entre_todos'),
     ('28', 'coordinacion/acreditaciones/02_revisar_el_catalogo_de_tu_carrera'),
+    # Módulo Grupos, pedida por el Subdirector Académico el 2026-12-23.
+    ('29', 'profesor/grupos/01_pasar_lista_con_codigo_qr'),
+    ('30', 'profesor/grupos/02_justificantes_sin_pasar_lista'),
+    ('31', 'profesor/grupos/03_justificantes_si_pasas_lista'),
+    ('32', 'profesor/grupos/04_acuerdo_de_evaluacion'),
 ]
 SALIDA = os.path.join(motor.RAIZ, 'app', 'Modules', 'VozTutoriales', 'narraciones.json')
 

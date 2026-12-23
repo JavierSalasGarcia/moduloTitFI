@@ -35,6 +35,10 @@ filtrarlos por curso.
 6. ¿Cómo presentar un asunto a los Consejos y consultar el acuerdo? (25)
 7. ¿Qué hacer si te designan asesor, revisor o sinodal? (12)
 8. ¿Cómo trabajamos la acreditación entre todos, durante todo el año? (27)
+9. ¿Para qué sirve el acuerdo de evaluación y cuál de sus tres modalidades te conviene? (32)
+10. ¿Cómo pasar lista con código QR y qué ganas al usarlo? (29; opcional)
+11. ¿Qué pasa con un justificante si pasas lista con Traza FI? (31)
+12. ¿Qué haces con un justificante si no pasas lista con Traza FI? (30)
 
 ## Directores de tesis y sinodales de posgrado
 
