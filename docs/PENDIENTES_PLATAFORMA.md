@@ -27,10 +27,7 @@ se hace cuando el responsable del sitio lo pide.
 - **MCP con el profesorado** (2026-12-23): cada persona solicita su llave en Herramientas → «Llave MCP». Falta probar con un reporte real de Teams
   en Antigravity y repetir la prueba de permisos del sistema de fila, que en la copia local no tiene base.
 
-- **Tutoriales: sincronía** (2026-12-23). Se regeneran 12 videos anteriores con tolerancia de 0.3 s; falta revisar sus reportes y dar la lista
-  final. En «Convocar varias reuniones», paso 1, la hora de inicio se elige 0.78 s antes de que la voz la diga, y en «Solicitar altas y
-  bajas», paso 7, el menú se adelanta 0.4 s. `motor.py` acepta `voz: "palabra"` junto a una acción para fijar cuál espera: falta
-  probarlo, usarlo en esos guiones y volver a grabar. Después, regenerar los PDF del manual, que aún no traen «Llave MCP».
+- **PDF del manual:** regenerarlos para que incluyan «Llave MCP» (2026-12-23).
 
 ## Por decidir
 

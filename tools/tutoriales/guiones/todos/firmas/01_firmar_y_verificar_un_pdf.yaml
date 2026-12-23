@@ -101,6 +101,7 @@ pasos:
       - texto: Verificar un PDF
       - cargar: ""
       - subir: ["input[name=pdf]", "{recibido}"]
+        voz: "archivo"
       - clic: "main form[action$='/verificar-pdf'] button[type=submit]"
       - cargar: ""
   - decir: >-

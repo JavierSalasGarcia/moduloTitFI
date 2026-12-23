@@ -51,6 +51,7 @@ pasos:
     hacer:
       - quitar_resaltes: ""
       - desplazar: "input[name='crono_a[0]']"
+        voz: "cronograma"
       - cronograma: "form[action*='/captura/protocolo']"
       - clic: "form[action*='/captura/protocolo'] button:has-text('Guardar datos')"
       - cargar: ""
@@ -83,13 +84,11 @@ pasos:
     hacer:
       - preparar: [grado_lic_revisor, "{correo}", "{revisor}"]
       - sesion: ["{revisor}", "{clave}"]
-      - ir: ""
-      - lamina: [titulacion, B-1]
-      - lamina: [titulacion, B-2, "sin nombres"]
       - actor: [Revisor 1, Comité de revisión]
-      - ir: "titulacion/revision"
-      - clic: "main a:has-text('Evaluar') >> nth=0"
-      - cargar: ""
+      - ir: ""
+      - lamina: [titulacion, B-1, "el"]
+      - lamina: [titulacion, B-2, "cada"]
+      - ir: "titulacion/revision/{asignada}"   # carga detrás de la lámina
       - desplazar: "input[name=propuesta]"
       - marcar: "input[name=propuesta][value=aprobado]"
       - marcar: "input[name=requiere_coord][value=no]"

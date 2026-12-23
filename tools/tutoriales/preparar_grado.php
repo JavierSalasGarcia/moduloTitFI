@@ -309,7 +309,8 @@ function licRevisor(int $alumnoId, string $revisor): array
     }
     $encargada = Database::una('SELECT id, nombre, email, grado, genero FROM usuarios WHERE email = ?', [(string) $Repo::encargados($carrera)[0]['email']]);
     $Rev::asignar($Repo::ronda((int) $ronda['id']), [$fila], (int) ($encargada['id'] ?? personal()));
-    return ['tramite' => (int) $t['id'], 'ronda' => (int) $ronda['id']];
+    $asignada = (int) Database::valor('SELECT id FROM tit_revision_asignaciones WHERE revision_id = ? AND miembro_id = ? ORDER BY id DESC LIMIT 1', [(int) $ronda['id'], $fila]);
+    return ['tramite' => (int) $t['id'], 'ronda' => (int) $ronda['id'], 'asignada' => $asignada];
 }
 
 function licValidar(int $alumnoId, array $claves, bool $cotejar): array

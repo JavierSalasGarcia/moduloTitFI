@@ -545,3 +545,9 @@ Comprobaciones automáticas: `voz_grabada.py` deja 0.25 s antes de la primera pa
 de voz (medido por el volumen, −40 dB) o si su última palabra acaba a menos de 0.2 s del final, y `montar` lo detiene si
 dos párrafos se enciman. Si una acción falla, la pantalla de ese momento queda en `_trabajo/falla.png`. En los campos de
 fecha el clic va al inicio del campo, para que lo tecleado empiece en el primer segmento aunque el campo sea angosto.
+
+**Fijar la palabra que espera una acción (2026-12-23):** si la voz no dice el nombre del control, se agrega `voz: "palabra"` debajo de la acción
+(`- elegir: ["#rt-h0", "10:00"]` y, alineado con `elegir`, `voz: "10"`, como la escribe la transcripción). Las palabras de hasta tres letras deben
+coincidir exactas. En `menu`, la opción se busca después del nombre de sus grupos («Avisos y agenda» → «Mi agenda»). Una página que tarda se
+carga detrás de una lámina con `ir` justo después de ella. Al revisar el reporte, mirar también las acciones con `palabra: null`: pueden adelantarse
+sin contar en el máximo.

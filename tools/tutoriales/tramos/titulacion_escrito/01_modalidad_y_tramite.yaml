@@ -46,9 +46,13 @@ pasos:
       - elegir: ["select[name='c[carrera]']", Ingeniería en Computación]
       - elegir: ["select[name='c[plan]']", "{plan}"]
       - escribir: ["input[name='c[anio_ingreso]']", "2021"]
+        voz: "ingreso"
       - escribir: ["input[name='c[anio_egreso]']", "2026"]
+        voz: "egreso"
       - escribir: ["input[name='c[telefono]']", "7220000000"]
+        voz: "teléfono"
       - escribir: ["input[name='c[correo_pers]']", "{usuario}@gmail.com"]
+        voz: "correos"
       - escribir: ["input[name='c[fecha_nacimiento]']", "21042003"]
       - elegir: ["select[name='c[acentos]']", "No"]
       - clic: "form[action*='/captura/datos'] button:has-text('Guardar datos')"

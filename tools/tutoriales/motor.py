@@ -582,9 +582,10 @@ class Grabador:
         self.mover(x, y)
         self.pausa(0.2)
         self.visto()
-        try:
+        # Por su texto o por su valor, sin esperar a que falle uno: esa espera retrasaba lo que sigue.
+        if loc.evaluate("(s, v) => [...s.options].some(o => o.label.trim() === v)", valor):
             loc.select_option(label=valor)
-        except Exception:
+        else:
             loc.select_option(valor)
         self.pausa(0.4)
 
@@ -1516,8 +1517,10 @@ def preparar_palabras(wavs):
 
 def etiqueta(accion, contexto):
     """Texto visible que la voz nombra al pedir la acción: el de has-text(…), el de `texto`, la opción elegida o la
-    última opción del menú. None si la acción no lo tiene."""
-    (clave, valor), = accion.items()
+    última opción del menú. None si la acción no lo tiene. `voz: "palabra"` junto a la acción lo dice expresamente."""
+    clave, valor = next(iter(accion.items()))
+    if accion.get('voz'):
+        return str(accion['voz']).format(**contexto)
     if clave == 'menu':
         valor = valor if isinstance(valor, list) else [valor]
         return str(valor[-1]).format(**contexto)
@@ -1561,7 +1564,8 @@ def _buscar(palabras, texto, desde):
     objetivo = [t for t in _norm(texto) if len(t) > 2] or _norm(texto)
     if not objetivo or not palabras:
         return None
-    parecido = lambda a, b: a == b or difflib.SequenceMatcher(None, a, b).ratio() >= 0.8
+    # Las palabras de hasta tres letras deben ser iguales: «No» no es «año» ni «con».
+    parecido = lambda a, b: a == b or min(len(a), len(b)) > 3 and difflib.SequenceMatcher(None, a, b).ratio() >= 0.8
     mejor = None
     for k in range(desde, len(palabras)):
         if not parecido(palabras[k]['n'], objetivo[0]):
@@ -1598,6 +1602,15 @@ def programar(acciones, palabras, dur, contexto):
             continue
         e = etiqueta(a, contexto)
         k = _buscar(palabras, e, cursor) if e and palabras else None
+        if k is not None and clave == 'menu' and isinstance(a['menu'], list) and not a.get('voz'):
+            # «Avisos y agenda» → «Mi agenda»: la opción se busca después del nombre de sus grupos, no dentro de él.
+            desde = cursor
+            for grupo in a['menu'][:-1]:
+                kg = _buscar(palabras, str(grupo).format(**contexto), desde)
+                if kg is not None:
+                    desde = kg + len(_norm(str(grupo).format(**contexto)))
+            k2 = _buscar(palabras, e, desde) if desde > cursor else None
+            k = k if k2 is None else k2
         if k is not None:
             t[i], ancla[i], cursor = palabras[k]['i'], k, k + 1
     vis = [i for i, a in enumerate(acciones) if next(iter(a)) in VISIBLES]
@@ -1630,7 +1643,7 @@ def programar(acciones, palabras, dur, contexto):
 
 def _ejecutar_una(g, accion, contexto):
     for _ in (0,):
-        (clave, valor), = accion.items()
+        clave, valor = next(iter(accion.items()))
         if isinstance(valor, str):
             valor = valor.format(**contexto)
         elif isinstance(valor, list):

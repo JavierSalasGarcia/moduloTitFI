@@ -47,9 +47,12 @@ pasos:
       Presiona «en todos los días».
     hacer:
       - escribir: ["#rt-inicio", "{fecha_inicio_tecla}"]
+        voz: "periodo"
       - escribir: ["#rt-fin", "{fecha_fin_tecla}"]
       - elegir: ["#rt-h0", "10:00"]
+        voz: "10"   # así la escribe la transcripción de la voz
       - elegir: ["#rt-h1", "13:00"]
+        voz: "1"
       - clic: "#rt-aplicar"
       - resaltar: "#rt-cal"
   - decir: >-
