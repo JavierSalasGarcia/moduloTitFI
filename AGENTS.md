@@ -42,6 +42,8 @@ El asistente de la página de inicio usa Jev como árbitro y Gemini para orienta
 
 Todo cuadro donde se capturen personas (por nombre o correo) usa el componente `SelectorPersonas`, al estilo de Teams: chips con «×» y coincidencias mientras se teclea; leer `docs/SELECTOR_DE_PERSONAS.md` y usar `app/Views/selector_personas.php`, sin cajas de texto libres para nombres.
 
+**Listas largas: un solo cuadro (regla de todo el sitio).** Nunca se pone un cuadro «Filtrar opciones…» arriba de una lista desplegable: es un solo control donde se escribe y se elige en el mismo campo. Lo hace solo `combo()` de `public/assets/js/ux.js` con todo `<select>` de más de 12 opciones (teclado, celular y lectores de pantalla; el `<select>` sigue ahí y es lo que se envía). No escribas otro ni agregues librerías; `data-sin-filtro` solo cuando la vista ya trae su propio buscador en el mismo campo.
+
 Los registros de personas sin cuenta se vinculan solo por correo verificado, nunca por nombre, mediante `Identidad::vincularDatos`; leer `docs/VINCULACION_DE_CUENTAS.md`.
 
 Actas y dictámenes de los HH. Consejos Académico y de Gobierno (`/consejos`, dentro de Constancias): leer `docs/CONSEJOS.md`. Los casos, nombres y escaneados nunca se versionan; los profesores se mencionan a mano en cada caso, nunca por coincidencia de nombre. Prueba: `php tools/prueba_consejos.php <carpeta>`. Las solicitudes de profesores y coordinadores llevan el Vo. Bo. de la Coordinación de Docencia o de Estudios Avanzados (acuerdo AG28) y la firma se configura en `/consejos/firmas`; ambos están en el mismo documento.

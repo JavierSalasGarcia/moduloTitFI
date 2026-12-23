@@ -68,7 +68,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     const sel = document.getElementById('personas');
     if (!sel || !window.SelectorPersonas) return;
-    ['ed-solicitud', 'ed-antecedentes'].forEach(i => SelectorPersonas.mencionar(document.getElementById(i), sel));
+    ['ed-solicitud', 'ed-antecedentes'].map(i => document.getElementById(i)).filter(Boolean).forEach(l => SelectorPersonas.mencionar(l, sel));
   });
 })();
 </script>

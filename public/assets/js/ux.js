@@ -46,7 +46,94 @@
  });
  // Searchable multi-select with normal touch targets; native select remains the form value.
  all('select[multiple]').forEach(select=>{const root=el('div'),search=el('input');search.type='search';search.placeholder='Buscar personas o programas';search.setAttribute('aria-label',search.placeholder);const list=el('div',undefined,'ux-check-options'),count=el('p','', 'ayuda-form');select.after(root);root.append(search,list,count);const pairs=[...select.options].map(opt=>{const label=el('label'),cb=el('input');cb.type='checkbox';cb.checked=opt.selected;label.append(cb,el('span',opt.text));list.append(label);cb.addEventListener('change',()=>{opt.selected=cb.checked;select.dispatchEvent(new Event('change',{bubbles:true}));update();});return{opt,label,cb};});function update(){pairs.forEach(p=>p.cb.checked=p.opt.selected);count.textContent=pairs.filter(p=>p.opt.selected).length+' seleccionados';}search.addEventListener('input',()=>pairs.forEach(p=>p.label.hidden=!normal(p.opt.text).includes(normal(search.value))));select.hidden=true;select.addEventListener('change',update);update();});
- all('select:not([multiple]):not([data-sin-filtro])').filter(n=>n.options.length>12&&!n.closest('[id^=modal]')).forEach(select=>{const s=el('input');s.type='search';s.placeholder='Filtrar opciones…';s.setAttribute('aria-label','Filtrar '+(select.labels?.[0]?.childNodes[0]?.textContent?.trim()||'opciones'));select.before(s);s.addEventListener('input',()=>[...select.options].forEach(o=>o.hidden=!!o.value&&!o.selected&&!normal(o.text).includes(normal(s.value))));});
+ // Listas largas (más de 12 opciones): UN SOLO control. Se escribe en el propio campo y ahí mismo se filtran las opciones; nunca se agrega
+ // un cuadro de búsqueda aparte. El <select> sigue en el formulario, invisible debajo del campo: es el valor que se envía y se valida.
+ function combo(select){
+   const box=el('span',undefined,'ux-combo'),input=el('input'),list=el('div',undefined,'ux-combo-lista'),status=el('span','','sr-only');
+   const n=combo.n=(combo.n||0)+1,name=select.getAttribute('aria-label')||[...(select.labels?.[0]?.childNodes||[])].filter(x=>x.nodeType===3||(x.nodeType===1&&!x.contains(select)&&!x.matches('small,p'))).map(x=>x.textContent).join(' ').replace(/\s+/g,' ').trim()||'Opciones';
+   // El ancho se conserva: completo si la lista ocupaba su contenedor; si no, el que tenía.
+   const w=select.offsetWidth,pw=select.parentElement.clientWidth;if(w&&w<pw*.9)box.style.width=Math.max(w,180)+'px';
+   ['minWidth','maxWidth','flex'].forEach(p=>{if(select.style[p])box.style[p]=select.style[p];});
+   input.type='text';input.autocomplete='off';input.spellcheck=false;input.setAttribute('autocapitalize','off');input.setAttribute('enterkeyhint','done');
+   list.id='ux-combo-'+n;list.hidden=true;list.setAttribute('role','listbox');list.setAttribute('aria-label',name);status.setAttribute('role','status');
+   for(const [k,v] of Object.entries({role:'combobox','aria-autocomplete':'list','aria-expanded':'false','aria-controls':list.id,'aria-label':name}))input.setAttribute(k,v);
+   if(select.id){all('label[for="'+CSS.escape(select.id)+'"]').forEach(l=>{input.id='ux-combo-campo-'+n;l.htmlFor=input.id;});}
+   if(select.hasAttribute('autofocus'))input.autofocus=true;
+   select.before(box);box.append(input,select);(select.closest('dialog')||document.body).append(list,status);
+   select.tabIndex=-1;select.setAttribute('aria-hidden','true');
+   let items=[],active=-1,typed=false;
+   const current=()=>select.selectedIndex>=0?select.options[select.selectedIndex]:null;
+   const label=o=>o?o.text.replace(/\s+/g,' ').trim():'';
+   const usable=o=>!o.hidden&&o.style.display!=='none'&&!o.closest('optgroup[hidden]');
+   function sync(){
+     const o=current(),empty=[...select.options].find(x=>x.value==='');
+     if(list.hidden){input.value=o&&o.value!==''?label(o):'';input.title=input.value;}
+     input.placeholder=empty?label(empty)||'Elige una opción':'Elige una opción';
+     input.disabled=select.matches(':disabled');input.toggleAttribute('aria-required',select.required);if(select.required)input.setAttribute('aria-required','true');
+     box.hidden=select.hidden||select.style.display==='none';
+   }
+   function place(){
+     if(list.hidden)return;const r=input.getBoundingClientRect(),vh=window.visualViewport?visualViewport.height+visualViewport.offsetTop:innerHeight;
+     if(!r.width||r.bottom<0||r.top>innerHeight){close();return;}
+     const below=vh-r.bottom-10,above=r.top-10,up=below<180&&above>below;
+     list.style.maxHeight=Math.max(120,Math.min(320,up?above:below))+'px';list.style.left=Math.max(6,Math.min(r.left,innerWidth-r.width-6))+'px';list.style.width=r.width+'px';
+     list.style.top=up?'auto':r.bottom+3+'px';list.style.bottom=up?innerHeight-r.top+3+'px':'auto';
+   }
+   function mark(i,scroll=true){
+     active=i;items.forEach((x,j)=>x.node.classList.toggle('activa',j===i));
+     if(i>=0){input.setAttribute('aria-activedescendant',items[i].node.id);if(scroll)items[i].node.scrollIntoView({block:'nearest'});}else input.removeAttribute('aria-activedescendant');
+   }
+   function open(){
+     if(input.disabled)return;const words=typed?normal(input.value).split(/\s+/).filter(Boolean):[];list.replaceChildren();items=[];let group=null;
+     [...select.options].forEach(o=>{
+       if(!usable(o))return;const g=o.parentElement.tagName==='OPTGROUP'?o.parentElement:null,text=normal(o.text+' '+(g?g.label:''));
+       if(!words.every(p=>text.includes(p))||(words.length&&o.value===''))return;
+       if(g&&g!==group)list.append(el('div',g.label,'ux-combo-grupo'));group=g;
+       const node=el('div',label(o)||'—','ux-combo-opcion');node.id=list.id+'-'+items.length;node.setAttribute('role','option');node.setAttribute('aria-selected',String(o.selected));
+       if(o.disabled||g?.disabled)node.setAttribute('aria-disabled','true');else node.addEventListener('click',()=>choose(o));
+       items.push({o,node,off:o.disabled||!!g?.disabled});list.append(node);
+     });
+     if(!items.length)list.append(el('div','Ninguna opción coincide','ux-combo-grupo'));
+     status.textContent=typed?(items.length===1?'1 opción':items.length+' opciones'):'';
+     list.hidden=false;input.setAttribute('aria-expanded','true');list.scrollTop=0;place();
+     mark(words.length?items.findIndex(x=>!x.off):items.findIndex(x=>x.o.selected));
+   }
+   function close(){list.hidden=true;typed=false;active=-1;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');status.textContent='';sync();}
+   function choose(o){
+     const changed=!o.selected;if(changed)select.selectedIndex=[...select.options].indexOf(o);close();input.focus();close();
+     if(changed){select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));}
+   }
+   // Al salir sin elegir: si lo escrito es una opción completa se toma; si se borró todo, queda la opción vacía; si no, vuelve lo que había.
+   function leave(){
+     if(!typed){close();return;}const t=normal(input.value).replace(/\s+/g,' ').trim(),o=[...select.options].find(x=>usable(x)&&!x.disabled&&(t===''?x.value==='':normal(label(x))===t));
+     const changed=o&&!o.selected;if(changed)select.selectedIndex=[...select.options].indexOf(o);close();
+     if(changed){select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));}
+   }
+   const step=d=>{if(!items.some(x=>!x.off))return;let i=active;do{i=(i+d+items.length)%items.length;}while(items[i].off);mark(i);};
+   input.addEventListener('focus',()=>input.select());
+   input.addEventListener('click',()=>{if(list.hidden)open();});
+   input.addEventListener('input',e=>{e.stopPropagation();typed=true;open();});
+   input.addEventListener('change',e=>e.stopPropagation());
+   input.addEventListener('blur',leave);
+   input.addEventListener('keydown',e=>{
+     if(e.isComposing)return;const shown=!list.hidden;
+     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!shown)open();else step(e.key==='ArrowDown'?1:-1);}
+     else if(e.key==='Enter'){e.preventDefault();if(!shown)open();else if(active>=0&&!items[active].off)choose(items[active].o);}
+     else if(e.key==='Escape'&&shown){e.preventDefault();e.stopPropagation();close();input.select();}
+     else if(e.key==='Tab'&&shown&&typed&&active>=0&&input.value.trim()!==''&&items.length===1)choose(items[0].o);
+   });
+   list.addEventListener('mousedown',e=>e.preventDefault());   // el campo conserva el foco al tocar la lista
+   // Si el navegador enfoca la lista para avisar que falta elegir, lo que se teclee va al campo.
+   select.addEventListener('keydown',()=>input.focus());
+   select.addEventListener('change',sync);select.addEventListener('ux:restore',sync);select.form?.addEventListener('reset',()=>setTimeout(sync));
+   // Los scripts de las páginas cambian el valor, las opciones o el estado de la lista: el campo los sigue.
+   ['value','selectedIndex'].forEach(p=>{const d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,p);Object.defineProperty(select,p,{configurable:true,get(){return d.get.call(this);},set(v){d.set.call(this,v);sync();}});});
+   new MutationObserver(sync).observe(select,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','required','hidden','style','selected','label']});
+   addEventListener('scroll',e=>{if(e.target!==list)place();},{capture:true,passive:true});addEventListener('resize',place);window.visualViewport?.addEventListener('resize',place);addEventListener('pageshow',sync);
+   document.addEventListener('change',()=>setTimeout(sync));
+   sync();
+ }
+ all('select:not([multiple]):not([data-sin-filtro])').filter(n=>n.options.length>12&&!n.closest('[id^=modal]')).forEach(combo);
  // Buttons for notifications preserve their original destination as a real link.
  all('[data-notification]').forEach(b=>b.addEventListener('click',()=>{const old=one('.ux-notification-panel');if(old?.dataset.owner===b.id){old.remove();b.setAttribute('aria-expanded','false');return;}old?.remove();all('[data-notification]').forEach(n=>n.setAttribute('aria-expanded','false'));const panel=el('div',undefined,'ux-notification-panel');panel.dataset.owner=b.id;panel.setAttribute('role','region');panel.setAttribute('aria-label',b.dataset.label);const link=el('a','Ver '+b.dataset.label.toLowerCase(),'btn btn-primario');link.href=b.dataset.href;panel.append(el('strong',b.dataset.label),el('p',b.dataset.count==='0'?'Estás al día. No hay elementos pendientes.':b.dataset.count+' '+b.dataset.description),link);b.parentElement.append(panel);b.setAttribute('aria-expanded','true');link.focus();}));
  document.addEventListener('click',e=>{if(!e.target.closest('.consulta-notificaciones')){one('.ux-notification-panel')?.remove();all('[data-notification]').forEach(n=>n.setAttribute('aria-expanded','false'));}});
