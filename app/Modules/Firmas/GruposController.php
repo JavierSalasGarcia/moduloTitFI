@@ -56,7 +56,7 @@ final class GruposController extends Controller
             'grupos'          => $visibles,
             'miembros'        => $miembros,
             'usuarios'        => Database::todas(
-                'SELECT nombre, email FROM usuarios WHERE activo = 1 ORDER BY nombre'),
+                'SELECT nombre, email FROM usuarios WHERE activo = 1' . \App\Core\BuscadorPersonas::sinCompaneros() . ' ORDER BY nombre'),
             'puedeCrearCuerpo'=> $this->esCoordInvestigacion(),
         ]);
     }

@@ -8,7 +8,7 @@ use App\Core\{AccessControl, App, Database};
 /**
  * Llaves del servidor MCP (docs/MCP.md). Viven en `oficios_api_tokens` con nombre «MCP»: en la base solo queda su
  * huella SHA-256, tienen vigencia y se revocan. Una llave actúa como su dueño (mismos roles y concesiones) sin segundo
- * factor, por eso solo se emiten para las cuentas de `mcp.cuentas` (config) o del ajuste `mcp_cuentas`.
+ * factor, por eso solo se emiten para las cuentas de `mcp.cuentas` (config), del ajuste `mcp_cuentas` o con solicitud aprobada (Solicitudes).
  */
 final class Llaves
 {
@@ -22,7 +22,7 @@ final class Llaves
             throw new \InvalidArgumentException('La cuenta no existe o no está activa.');
         }
         if (!self::permitida((string) $u['email'])) {
-            throw new \InvalidArgumentException('Esa cuenta no está autorizada para usar el MCP (mcp.cuentas o ajuste mcp_cuentas).');
+            throw new \InvalidArgumentException('Esa cuenta no está autorizada para usar el MCP (mcp.cuentas, ajuste mcp_cuentas o solicitud aprobada).');
         }
         $dias = max(1, min(365, $dias));
         $llave = 'mcp_' . bin2hex(random_bytes(24));
@@ -33,6 +33,37 @@ final class Llaves
         self::auditar((int) $u['id'], (string) $u['email'], 'mcp_llave_creada', 'Vigencia: ' . $dias . ' días');
         return ['llave' => $llave, 'cuenta' => $u['email'], 'dias' => $dias,
             'url' => rtrim((string) App::config('app.url_publica', ''), '/') . '/mcp'];
+    }
+
+    /** Llave nueva de la persona; las que tenía dejan de servir en la misma operación. */
+    public static function reemplazar(int $usuarioId, int $dias): array
+    {
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            Database::una('SELECT id FROM usuarios WHERE id = ? FOR UPDATE', [$usuarioId]);
+            self::revocarDe($usuarioId);
+            $nueva = self::crear($usuarioId, $dias);
+            $pdo->commit();
+            return $nueva;
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+    }
+
+    public static function revocarDe(int $usuarioId): void
+    {
+        AccessControl::internal(fn () => Database::ejecutar(
+            'UPDATE oficios_api_tokens SET revocado_en = NOW() WHERE usuario_id = ? AND nombre = ? AND revocado_en IS NULL', [$usuarioId, self::NOMBRE]
+        ));
+    }
+
+    /** La llave que hoy sirve a esa persona, sin su valor. */
+    public static function vigenteDe(int $usuarioId): ?array
+    {
+        return Database::una('SELECT id, creado_en, vence_en, ultimo_uso, vence_en < CURDATE() AS vencida FROM oficios_api_tokens WHERE usuario_id = ? AND nombre = ? AND revocado_en IS NULL ORDER BY id DESC LIMIT 1',
+            [$usuarioId, self::NOMBRE]);
     }
 
     /** Llaves vigentes o revocadas (sin su valor, que no se guarda). */
@@ -60,7 +91,15 @@ final class Llaves
 
     public static function permitida(string $email): bool
     {
-        return in_array(strtolower(trim($email)), self::autorizados(), true);
+        $email = strtolower(trim($email));
+        if ($email === '' || in_array($email, self::autorizados(), true)) {
+            return $email !== '';
+        }
+        try {
+            return Database::valor('SELECT s.estado FROM mcp_solicitudes s JOIN usuarios u ON u.id = s.usuario_id WHERE LOWER(u.email) = ? ORDER BY s.id DESC LIMIT 1', [$email]) === 'aprobada';
+        } catch (\Throwable) {      // la tabla aún no existe
+            return false;
+        }
     }
 
     /** Correos de `mcp.cuentas` (config) y del ajuste `mcp_cuentas`. @return list<string> */

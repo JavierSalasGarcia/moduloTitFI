@@ -26,7 +26,7 @@ final class DestinatariosController extends Controller
     public function personas(): void
     {
         header('Content-Type: application/json; charset=utf-8'); $q=mb_substr(trim((string)($_GET['q']??'')),0,120);
-        echo json_encode(['personas'=>mb_strlen($q)<2?[]:Database::todas('SELECT id,nombre,email FROM usuarios WHERE activo=1 AND (nombre LIKE ? OR email LIKE ?) ORDER BY nombre LIMIT 20',['%'.$q.'%','%'.$q.'%'])]);
+        echo json_encode(['personas'=>mb_strlen($q)<2?[]:Database::todas('SELECT id,nombre,email FROM usuarios WHERE activo=1'.\App\Core\BuscadorPersonas::sinCompaneros().' AND (nombre LIKE ? OR email LIKE ?) ORDER BY nombre LIMIT 20',['%'.$q.'%','%'.$q.'%'])]);
     }
     public function crear(): void { $this->save(0); }
     public function actualizar(string $id): void { $this->save((int)$id); }

@@ -63,7 +63,7 @@ foreach ($departamentos as $d) {
     $opcionesList[] = ['tipo' => 'departamento', 'id' => (int) $d['id'], 'nombre' => $d['nombre'], 'sub' => 'Departamento / Coordinación'];
 }
 foreach ($usuarios as $u) {
-    $opcionesList[] = ['tipo' => 'usuario', 'id' => (int) $u['id'], 'nombre' => $u['nombre'], 'email' => (string) $u['email'], 'sub' => 'Usuario · ' . ucfirst($u['rol']) . ($u['email'] ? ' (' . $u['email'] . ')' : '')];
+    $opcionesList[] = ['tipo' => 'usuario', 'id' => (int) $u['id'], 'nombre' => $u['nombre'], 'email' => (string) $u['email'], 'sub' => ($soloAlumno ? 'Personal de la Facultad' : 'Usuario · ' . ucfirst($u['rol'])) . ($u['email'] ? ' (' . $u['email'] . ')' : '')];
 }
 ?>
 <script>

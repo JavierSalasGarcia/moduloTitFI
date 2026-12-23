@@ -117,6 +117,9 @@ final class ReunionesController extends Controller
         $internos = [];   // id => fila (solo cuentas activas)
         foreach ($guestIds as $gid) {
             $invitado = Database::una('SELECT id, nombre, email FROM usuarios WHERE id = ? AND activo = 1', [(int) $gid]);
+            // A un compañero se le invita con su correo completo; por número, solo si ya estuvo en una reunión de quien convoca (al copiarla).
+            if ($invitado && \App\Core\BuscadorPersonas::soloAlumno() && Database::valor('SELECT rol FROM usuarios WHERE id = ?', [(int) $gid]) === 'alumno' && (int) $gid !== $uid
+                && !Database::valor('SELECT 1 FROM reuniones_participantes p JOIN reuniones r ON r.id = p.reunion_id WHERE p.usuario_id = ? AND r.organizador_id = ? LIMIT 1', [(int) $gid, $uid])) $falla('Invita a tus compañeros escribiendo su correo completo.');
             if ($invitado) $internos[(int) $invitado['id']] = $invitado;
         }
         $externos = [];

@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Mcp;
 
+use App\Core\Auth;
+
 /**
  * Recetas del MCP (docs/MCP.md, «Recetas»): cómo se arma el envío de los formularios que en el navegador dependen de
  * JavaScript (selector de personas, tarjetas, tablas), cuyos campos no se ven al leer la página. Cada receta nombra la
@@ -253,9 +255,18 @@ T,
         ];
     }
 
+    /** Las de la persona de la llave: una receta de una sección a la que no entra no le sirve ni se le muestra. @return array<string,array> */
+    private static function disponibles(): array
+    {
+        $personal = ['admin', 'titular', 'operativo', 'coordinador'];
+        $para = ['aviso' => $personal, 'oficio' => $personal, 'metas' => [...$personal, 'profesor'], 'comision' => [...$personal, 'profesor'], 'acreditacion' => [...$personal, 'profesor'],
+            'justificante' => $personal, 'grupo' => [...$personal, 'profesor'], 'acuerdo' => [...$personal, 'profesor'], 'asistencia' => [...$personal, 'profesor']];
+        return array_filter(self::todas(), static fn(string $k): bool => !isset($para[$k]) || Auth::tieneRol(...$para[$k]), ARRAY_FILTER_USE_KEY);
+    }
+
     public static function responder(string $tarea): string
     {
-        $r = self::todas();
+        $r = self::disponibles();
         $tarea = strtolower(trim($tarea));
         if (!isset($r[$tarea])) {
             $t = "Recetas disponibles (pide una con trazafi_receta y su clave):\n";

@@ -15,11 +15,16 @@ Este manual usa **Antigravity**, el entorno de Google, porque es gratuito con un
 
 ## 1. Qué necesitas
 
-- Una cuenta de Traza FI **autorizada para MCP**. Hoy solo algunas cuentas lo están; la autorización la da la administración de la plataforma (sección 10).
-- Tu **llave MCP**: un texto que empieza con `mcp_` y que te entrega la administración una sola vez. Equivale a tu sesión sin segundo factor: guárdala como una contraseña.
+- Tu cuenta de Traza FI con el correo verificado.
+- Tu **llave MCP**: un texto que empieza con `mcp_`. La solicitas y la generas tú en **{{menu:seguridad/mi-llave-mcp}}**:
+  1. Escribe para qué la usarás y presiona **Solicitar llave MCP**.
+  2. La administración o la Subdirección Académica responde; te llega una notificación.
+  3. Si se aprobó, entra de nuevo y presiona **Generar mi llave**. Se muestra una sola vez y dura 90 días.
+- Equivale a tu sesión sin segundo factor: guárdala como una contraseña.
+- **No actives la aprobación automática** en tu asistente. Lo que lee en el sitio puede traer textos escritos por otras personas; revisa cada acción antes de aceptarla.
 - Antigravity instalado en tu computadora.
 
-> La llave no se pega en chats, documentos ni correos. Si crees que alguien la vio, pide que la revoquen y que te den otra.
+> La llave no se pega en chats, documentos ni correos. Si crees que alguien la vio, revócala en esa misma página y genera otra. Al generar otra, la anterior deja de servir; no necesitas una nueva aprobación.
 
 ## 2. Instalar Antigravity
 
@@ -327,7 +332,9 @@ Una búsqueda devuelve hasta 25 personas y, si se lo pides, hasta 100. Para grup
 
 ## 10. Administración de llaves
 
-Solo la administración de la plataforma, en **{{menu:seguridad/llaves-mcp}}**:
+En **{{menu:seguridad/llaves-mcp}}**, la administración de la plataforma y la Subdirección Académica responden las **Solicitudes**: leen el motivo y presionan **Aprobar** o **Negar**, con una nota opcional. La persona genera después su propia llave; nadie más la ve.
+
+La administración, además, puede generar una llave para una cuenta autorizada y revocar cualquiera. Si revoca una, la persona tiene que solicitarla de nuevo.
 
 1. Elige la cuenta autorizada y presiona **Generar llave de 90 días**.
 2. Copia la llave o la configuración de Antigravity en ese momento: no se vuelve a mostrar.
@@ -349,7 +356,7 @@ La llave se muestra una sola vez, al crearla; en la base solo queda su huella. E
 | Lo que ves | Causa y solución |
 |---|---|
 | El servidor no aparece o marca error al conectar | Revisa que `mcp_config.json` sea JSON válido (comillas y comas) y presiona Refresh. |
-| «Llave ausente, vencida, revocada o de una cuenta no autorizada» (401) | La llave está mal copiada, venció o tu cuenta no está autorizada. Pide una nueva. |
+| «Llave ausente, vencida, revocada o de una cuenta no autorizada» (401) | La llave está mal copiada, venció o tu cuenta no está autorizada. Genera otra, o solicítala de nuevo si la administración la revocó. |
 | «Demasiados intentos» (429) | Hubo varios intentos con una llave incorrecta. Espera 15 minutos. |
 | «Límite de uso de la llave alcanzado» (429) | El asistente hizo demasiadas llamadas seguidas. Espera unos minutos. |
 | «Página no encontrada» | Esa función no existe o tu cuenta no tiene acceso a ella, igual que en el navegador. |

@@ -11,13 +11,16 @@ use App\Core\{AccessControl, Auth, Database};
  * la persona elija antes de cualquier acción. Reglas de quién encuentra a quién (las mismas ideas que SelectorPersonas):
  *  - hace falta correo verificado;
  *  - al alumnado solo lo encuentra el personal (admin, titular, operativo, coordinador);
- *  - la categoría de contratación (PTC, asignatura…) y el semestre declarado solo los ve el personal.
+ *  - la categoría de contratación (PTC, asignatura…) y el semestre declarado solo los ve el personal;
+ *  - el alumnado encuentra a quien ya ve en el Directorio y en Estructura académica (profesorado y titulares), 25 por consulta;
+ *  - los papeles internos de la plataforma (administración, operativo, biblioteca) ni se filtran ni se muestran a quien no es personal.
  * Devuelve datos de identificación y adscripción; nunca expedientes, trámites ni datos de contacto distintos del correo.
  */
 final class Personas
 {
     private const PERSONAL = ['admin', 'titular', 'operativo', 'coordinador'];
     private const ROLES = ['alumno', 'profesor', 'coordinador', 'operativo', 'titular', 'bibliotecario', 'admin'];
+    private const VISIBLES = ['profesor', 'coordinador', 'titular'];      // papeles que se dicen a quien no es personal
     private const CATEGORIAS = ['ptc' => 'PTC (profesor de tiempo completo)', 'asignatura' => 'Profesor de asignatura', 'tecnico_academico' => 'Técnico académico'];
     private const VIGENTE = 'r.activo = 1 AND (r.fecha_fin IS NULL OR r.fecha_fin >= CURDATE())';
 
@@ -77,12 +80,13 @@ final class Personas
         $contratacion = strtolower(trim((string) ($a['contratacion'] ?? '')));
         $contratacion = ['tiempo completo' => 'ptc', 'profesor de tiempo completo' => 'ptc', 'técnico académico' => 'tecnico_academico', 'tecnico academico' => 'tecnico_academico'][$contratacion] ?? $contratacion;
         $semestre = (int) ($a['semestre'] ?? 0);
-        $limite = max(1, min(100, (int) ($a['limite'] ?? 25)));
+        $alumnado = !$personal && !Auth::tieneRol('profesor', 'bibliotecario');
+        $limite = max(1, min($alumnado ? 25 : 100, (int) ($a['limite'] ?? 25)));
         if ($nombre === '' && $rol === '' && $programa === '' && $nivel === '' && $area === '' && $cargo === '' && $contratacion === '' && !$semestre) {
             return 'Indica al menos un dato: nombre, rol, programa, nivel (licenciatura o posgrado), área, cargo (titular o asistente), contratación (PTC, asignatura) o semestre.';
         }
-        if ($rol !== '' && !in_array($rol, self::ROLES, true)) {
-            return 'Rol no reconocido. Usa: ' . implode(', ', self::ROLES) . '.';
+        if ($rol !== '' && !in_array($rol, $personal ? self::ROLES : ['alumno', ...self::VISIBLES], true)) {
+            return 'Rol no reconocido. Usa: ' . implode(', ', $personal ? self::ROLES : self::VISIBLES) . '.';
         }
         if (!$personal && ($rol === 'alumno' || $semestre || $contratacion !== '')) {
             return 'Esta cuenta no puede buscar alumnado ni filtrar por contratación o semestre; eso corresponde al personal de la Facultad.';
@@ -91,6 +95,9 @@ final class Personas
         $p = [];
         if (!$personal) {
             $donde[] = "u.rol <> 'alumno'";
+        }
+        if ($alumnado) {
+            $donde[] = "(u.rol IN ('profesor','coordinador','titular') OR pr.usuario_id IS NOT NULL OR u.tipo_contratacion IS NOT NULL OR EXISTS (SELECT 1 FROM departamento_responsables r WHERE r.usuario_id = u.id AND " . self::VIGENTE . '))';
         }
         foreach (array_slice(preg_split('/\s+/u', $nombre, -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 6) as $w) {
             $donde[] = '(u.nombre LIKE ? OR u.email LIKE ?)';
@@ -169,7 +176,7 @@ final class Personas
         $t = $total . ($total === 1 ? ' coincidencia' : ' coincidencias') . ($total > $limite ? ' (se muestran ' . $limite . ': acota con otro dato o pide hasta 100 con «limite»)' : '') . ":\n";
         foreach ($filas as $f) {
             $id = (int) $f['id'];
-            $datos = [ucfirst((string) $f['rol'])];
+            $datos = [$personal || in_array($f['rol'], self::VISIBLES, true) ? ucfirst((string) $f['rol']) : 'Personal de la Facultad'];
             if (!empty($puestos[$id])) {
                 $datos[] = implode('; ', array_unique($puestos[$id]));
             } elseif (!empty($f['area'])) {

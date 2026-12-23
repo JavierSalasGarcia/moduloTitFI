@@ -56,7 +56,7 @@ final class ReunionRepository
     }
     public function usuariosActivos(): array
     {
-        return Database::todas('SELECT id, nombre, email, rol FROM usuarios WHERE activo = 1 ORDER BY nombre');
+        return Database::todas('SELECT id, nombre, email, rol FROM usuarios WHERE activo = 1' . \App\Core\BuscadorPersonas::sinCompaneros() . ' ORDER BY nombre');
     }
 
     public function registrarArchivo(int $reunionId, int $usuarioId, array $archivo, string $ruta): void

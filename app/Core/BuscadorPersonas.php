@@ -10,6 +10,18 @@ namespace App\Core;
  */
 final class BuscadorPersonas
 {
+    /** Regla del sitio: el alumnado no recibe nombres ni correos de otros alumnos, tampoco en listas, buscadores o fichas de áreas. */
+    public static function soloAlumno(): bool
+    {
+        return !Auth::tieneRol('admin', 'titular', 'operativo', 'coordinador', 'profesor', 'bibliotecario');
+    }
+
+    /** Condición para el WHERE de una consulta a `usuarios` según quién mira: vacía, o sin alumnado. */
+    public static function sinCompaneros(string $columnaRol = 'rol'): string
+    {
+        return self::soloAlumno() ? " AND $columnaRol <> 'alumno'" : '';
+    }
+
     /** @param string[] $roles si se indican, solo cuentas con esos roles @return array<int,array{id:int,nombre:string,email:string}> */
     public static function buscar(string $q, array $roles = [], bool $alumnos = false, int $limite = 15): array
     {

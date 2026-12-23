@@ -64,10 +64,18 @@ si uno coincide con dos, la vista previa los muestra con su correo y no permite 
 ## Llaves
 
 - Formato `mcp_` + 48 hexadecimales; en la base solo su SHA-256 (`oficios_api_tokens`, nombre `MCP`). Se muestra una vez.
-- Solo para cuentas autorizadas: `mcp.cuentas` en `app/config.php` o el ajuste `mcp_cuentas` (correos separados por coma).
-  Una llave equivale a una sesión sin segundo factor: se autoriza a pocas personas y con vigencia corta.
-- **Administración → Llaves MCP** (`/seguridad/llaves-mcp`, `LlavesController`, solo rol admin y nunca «como otra persona»):
-  genera llaves de 90 días, las lista y las revoca. La llave sale una sola vez, en la respuesta del formulario (`no-store`), con la
+- **Herramientas → Llave MCP** (`/seguridad/mi-llave-mcp`, `MiLlaveController`): la persona la **solicita** diciendo para qué la usará; la
+  administración o la Subdirección Académica la **aprueba o niega** en Llaves MCP (les llega notificación y pendiente); al aprobarse, la
+  persona **genera su propia llave** de 90 días, que ve una sola vez. «Generar otra» revoca la anterior en la misma operación y no pide otra
+  aprobación. Ve cuándo vence y su último uso, y puede revocarla. Generar exige haber iniciado sesión hace poco (`Auth::recienAutenticado`).
+- Quién puede solicitarla: el ajuste `mcp_roles_solicitud` (roles separados por coma); sin él, todas las cuentas, también el alumnado.
+  Nunca las de egresado externo, las de correo sin verificar ni «como otra persona»: a ellas no les aparece la opción.
+- Solicitudes en `mcp_solicitudes` (migración 131, `Solicitudes.php`): manda la última de cada persona. Si la administración revoca una llave,
+  la solicitud pasa a «retirada» y la persona debe pedirla de nuevo.
+- También valen, sin solicitud, `mcp.cuentas` en `app/config.php` y el ajuste `mcp_cuentas` (correos separados por coma).
+  Una llave equivale a una sesión sin segundo factor.
+- **Administración → Llaves MCP** (`/seguridad/llaves-mcp`, `LlavesController`, rol admin y nunca «como otra persona»):
+  genera llaves de 90 días, las lista y las revoca; quien ocupa la Subdirección Académica entra solo a responder solicitudes. La llave sale una sola vez, en la respuesta del formulario (`no-store`), con la
   configuración de Antigravity lista para copiar; exige haber iniciado sesión hace poco. Está en el módulo `seguridad`, vedado al MCP.
 - Por consola, crear (90 días por omisión, máximo 365), guardándola sin mostrarla en pantalla:
   `python tools/subir/subir.py php -e "return App\Modules\Mcp\Llaves::crear(<usuario_id>, 90);"`
@@ -96,3 +104,26 @@ si uno coincide con dos, la vista previa los muestra con su correo y no permite 
 seguridad, archivos internos no servidos, rutas que piden sesión, rechazo sin CSRF, módulos retirados y rechazo de llaves.
 Con la llave recorre por MCP todas las opciones del menú y todas las páginas sin parámetros de los módulos de la cuenta, y
 verifica los vedados y la confirmación en dos pasos. La única escritura es un comentario vacío a un ticket inexistente.
+
+## Lo que una llave nunca hace (auditoría de 2026-12-23)
+
+- **Firmar.** Toda ruta `…/firmar` y todo campo con una firma dibujada (`trazo…`) o una imagen incrustada se rechaza: la persona firma en el navegador.
+  Tampoco ve ni cambia el garabato guardado ni pide enlaces para dibujarlo (`mi-garabato`, `trazo`, `trazo-enlace`, `trazo-estado`).
+- **Abrir lo vedado con otra escritura.** La dirección se decodifica antes de revisarla y se vuelve a codificar al despachar; con `%` sobrante se rechaza.
+- **Dar compañeros al alumnado.** `App\Core\BuscadorPersonas::soloAlumno()` y `::sinCompaneros()` son la regla de todo el sitio: el alumnado no recibe
+  nombres ni correos de otros alumnos en listas, buscadores ni fichas de áreas (tickets, reuniones, grupos de destinatarios, grupos de firma,
+  carpetas de Teams y directorio). A un compañero se le invita a una reunión con su correo completo. Toda lista nueva de personas usa esa regla.
+- **Enumerar papeles internos.** Quien no es personal no filtra ni ve los roles de administración, operativo o biblioteca; el alumnado encuentra a
+  profesorado y titulares, 25 por consulta. `trazafi_receta` solo ofrece las recetas de secciones a las que la cuenta entra.
+
+- **Obedecer textos ajenos.** Todo contenido del sitio va entre marcas con un número al azar que lo declaran dato y no instrucción. Los permisos no dependen
+  de eso (los aplica el servidor), pero el asistente de alguien con más permisos podría leer un texto malicioso: el código de confirmación pasa por el
+  asistente, así que la última barrera es que la persona lea y apruebe cada acción en su programa, sin aprobación automática.
+
+## Prueba de permisos
+
+`python tools/prueba_mcp_permisos.py --bases … --bd … --admin … --cuenta … --clave …` contra una **copia** local del sitio y de la base (se niega con
+otra cosa). Con la cuenta de administración reúne direcciones reales de todos los módulos y, con la llave de `--cuenta`: `reglas` (lo de arriba,
+llave revocada y vencida), `lectura` (cada dirección se abre con la llave y con la sesión web; la llave no puede abrir de más ni entregar datos de
+otros alumnos) y `acciones` (envía confirmado cada formulario; ninguna fila ajena puede cambiar). Correrla con una cuenta de alumno y otra de
+profesor después de tocar el MCP, los permisos o una lista de personas.

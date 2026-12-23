@@ -127,7 +127,8 @@ final class TicketsController extends Controller
             'departamentos' => Database::todas('SELECT id, nombre FROM departamentos ORDER BY nombre'),
             'deptoDirecto'  => $deptoDirecto,
             'carpetaVinculada' => $carpetaVinculada,
-            'usuarios'      => Database::todas("SELECT id, nombre, email, rol FROM usuarios WHERE activo = 1 ORDER BY nombre"),
+            'usuarios'      => Database::todas('SELECT id, nombre, email, rol FROM usuarios WHERE activo = 1' . \App\Core\BuscadorPersonas::sinCompaneros() . ' ORDER BY nombre'),
+            'soloAlumno'    => \App\Core\BuscadorPersonas::soloAlumno(),
             'ref'           => trim((string) ($_GET['ref'] ?? '')),
         ]);
     }
@@ -152,6 +153,13 @@ final class TicketsController extends Controller
             foreach (\App\Core\RecipientGroups::recipients('grupos_cc') as $person) { $ccType[]='usuario'; $ccId[]=$person; }
             $seen=[]; $clean=static function(array $types,array $ids) use (&$seen): array { $t=[];$values=[];foreach($ids as $i=>$id){$type=$types[$i]??'';if(!in_array($type,['usuario','departamento'],true)||!is_scalar($id)||!ctype_digit((string)$id)||(int)$id<1)throw new \InvalidArgumentException('Revisa los destinatarios seleccionados.');$key=$type.':'.(int)$id;if(isset($seen[$key]))continue;$seen[$key]=true;$t[]=$type;$values[]=(int)$id;}return [$t,$values];};
             [$paraType,$paraId]=$clean((array)$paraType,(array)$paraId);[$ccType,$ccId]=$clean((array)$ccType,(array)$ccId);
+            if (\App\Core\BuscadorPersonas::soloAlumno()) {
+                foreach ([[$paraType, $paraId], [$ccType, $ccId]] as [$tipos, $ids]) {
+                    foreach ($ids as $i => $x) {
+                        if ($tipos[$i] === 'usuario' && !Database::valor("SELECT 1 FROM usuarios WHERE id = ? AND activo = 1 AND rol <> 'alumno'", [$x])) throw new \InvalidArgumentException('Revisa los destinatarios seleccionados.');
+                    }
+                }
+            }
         } catch (\InvalidArgumentException $ex) { flash('error',$ex->getMessage()); redirigir('tickets/nuevo'); }
 
         if (empty($paraId)) {

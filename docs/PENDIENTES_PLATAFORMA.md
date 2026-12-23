@@ -15,8 +15,8 @@ se hace cuando el responsable del sitio lo pide.
 - **Titulación y Posgrado conservan sus propias pantallas de firma**, aunque sus pendientes ya aparecen en `/firmas`.
 - **Títulos `h1` repetidos** en algunas vistas de módulos: el layout ya pone el suyo.
 
-- **MCP con el profesorado** (2026-12-23): ya pasa lista, pero solo lo usan las cuentas autorizadas (`mcp_cuentas`). Falta decidir a
-  qué profesores se les da llave y probar con un reporte real de Teams en Antigravity.
+- **MCP con el profesorado** (2026-12-23): cada persona solicita su llave en Herramientas → «Llave MCP». Falta probar con un reporte real de Teams
+  en Antigravity y repetir la prueba de permisos del sistema de fila, que en la copia local no tiene base.
 
 ## Por decidir
 

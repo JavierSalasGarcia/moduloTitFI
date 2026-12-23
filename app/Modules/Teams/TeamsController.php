@@ -82,7 +82,7 @@ final class TeamsController extends Controller
             'resultados' => $resultados,
             'cuentas' => $cuentas,
             'activeEmail' => $activeEmail,
-            'usuarios' => Database::todas("SELECT id, nombre, email, rol FROM usuarios WHERE activo = 1 ORDER BY nombre"),
+            'usuarios' => Database::todas("SELECT id, nombre, email, rol FROM usuarios WHERE activo = 1" . \App\Core\BuscadorPersonas::sinCompaneros() . " ORDER BY nombre"),
             'ticketsRecibidos' => Database::todas(
                 "SELECT t.*, c.ruta_relativa, s.nombre AS sitio_nombre, s.url_base, 
                         u.nombre AS creador_nombre, td.completado, td.archivo_subido, 

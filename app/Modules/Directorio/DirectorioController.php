@@ -170,7 +170,7 @@ final class DirectorioController extends Controller
         $funciones = Database::todas(
             'SELECT numero, descripcion FROM funciones WHERE departamento_id = ? ORDER BY numero', [$d['id']]);
         $titulares = Database::todas(
-            "SELECT nombre, email, rol FROM usuarios WHERE departamento_id = ? AND activo = 1", [$d['id']]);
+            "SELECT nombre, email, rol FROM usuarios WHERE departamento_id = ? AND activo = 1" . \App\Core\BuscadorPersonas::sinCompaneros(), [$d['id']]);
         $canalesSalida = Database::todas(
             'SELECT r.descripcion, x.id, x.nombre FROM relaciones r JOIN departamentos x ON x.id = r.depto_destino_id
               WHERE r.depto_origen_id = ? AND r.activa = 1 ORDER BY x.nombre', [$d['id']]);

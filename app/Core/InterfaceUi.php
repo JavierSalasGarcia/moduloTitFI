@@ -160,6 +160,7 @@ final class InterfaceUi
         $root = explode('/', $ruta)[0];
         if ($ruta === 'perfil/cambios' || $ruta === 'perfil/whatsapp' || $ruta === 'fila/plan' || str_starts_with($ruta, 'fila/plan/')) return 'Gestión';
         if ($ruta === 'seguridad/llaves-mcp') return 'Administración';
+        if ($ruta === 'seguridad/mi-llave-mcp') return 'Herramientas';
         if ($ruta === 'padron/validar') return 'Trámites y seguimiento';
         if ($ruta === 'reinscripciones/configuracion') return 'Gestión';
         return match ($root) {
