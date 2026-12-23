@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Titulación de licenciatura</title>
+<!-- Láminas de los videos 9, 10, 12, 13-A y 16. Sirven en horizontal y en vertical. Estilo y piezas comunes: estilo.css; motor: laminas.js.
+     Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<style>
+.t1{display:inline-block;padding:0 4px;transition:background .8s ease,color .8s ease}
+.lamina[data-l=B].p2 .t1,.lamina[data-l=B].p3 .t1{background:var(--verde);color:var(--verde)}
+</style>
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>Tu trámite completo</h1>
+  <p class="sub">Cuatro momentos.</p>
+  <div class="cuerpo">
+  <div class="est muchas" style="--n:4">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Protocolo</b><span>Tema y asesor.</span></div>
+    <div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Documentos</b><span>Validados y cotejados.</span></div>
+    <div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Examen previo</b><span>Revisan tu trabajo.</span></div>
+    <div class="per" data-p="4" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#sello"/></svg><b>Examen definitivo</b><span>Y su resultado.</span></div>
+  </div>
+  <div class="via" data-p="1" style="--n:4"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  <div class="lema" data-p="5">Traza FI te dice qué sigue y a quién le toca.</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>Revisión doble ciego</h1>
+  <p class="sub">Nadie sabe de quién es el trabajo ni quién lo revisa.</p>
+  <div class="cuerpo">
+  <div class="tarj par" style="--n:2">
+    <div class="caja" data-p="1"><h2>Protocolo</h2><p>Pasante: <span class="t1">Regina Ejemplo</span></p><p>Asesor: <span class="t1">Juan Ejemplo</span></p></div>
+    <div class="caja" data-p="1"><h2>Comité de revisión</h2><div class="fila chico" style="justify-content:center"><div class="per" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg></div><div class="per" style="color:var(--c2)"><svg class="pop" style="--i:4"><use href="#p"/></svg></div><div class="per" style="color:var(--c3)"><svg class="pop" style="--i:8"><use href="#p"/></svg></div></div></div>
+  </div>
+  <div class="reng">
+    <div data-p="2"><span class="doc"></span><b>El revisor recibe una copia sin nombres.</b></div>
+    <div data-p="3"><span class="doc"></span><b>El pasante lee «Revisor 1», «Revisor 2»…</b></div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>Cada documento, dos revisiones</h1>
+  <p class="sub">Una en pantalla y otra con el original.</p>
+  <div class="cuerpo">
+  <div class="est" style="--n:2">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>1. Validar</b><span>El PDF es correcto y se lee bien.</span></div>
+    <div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#sello"/></svg><b>2. Cotejar</b><span>Se compara con el original.</span></div>
+  </div>
+  <div class="lema" data-p="3">El original se devuelve en ese momento.</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="D">
+  <h1>Cuándo se puede elegir la fecha</h1>
+  <p class="sub">Todo validado y todo cotejado.</p>
+  <div class="cuerpo">
+  <div class="reng" data-p="1">
+    <div class="pop" style="--i:0"><b>Certificado</b><span class="der"><span class="marca">✓</span> <span class="marca">✓</span></span></div>
+    <div class="pop" style="--i:3"><b>Servicio social</b><span class="der"><span class="marca">✓</span> <span class="marca">✓</span></span></div>
+    <div class="pop" style="--i:6"><b>Constancia de inglés</b><span class="der"><span class="marca">✓</span> <span class="marca">✓</span></span></div>
+  </div>
+  <div class="est chico" style="--n:1">
+    <div class="per" data-p="2" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#abierto"/></svg><b>Ya puede elegir la fecha de su examen</b></div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="E">
+  <h1>Tres opciones, un mismo final</h1>
+  <p class="sub">Titulación sin trabajo escrito.</p>
+  <div class="cuerpo">
+  <div class="est" style="--n:3">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#sello"/></svg><b>Aprovechamiento académico</b></div>
+    <div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>EGEL</b></div>
+    <div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Créditos en estudios avanzados</b></div>
+  </div>
+  <div class="lema" data-p="4">Todas terminan en la toma de protesta.</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="F">
+  <h1>¿Cuál es para ti?</h1>
+  <p class="sub">Cada opción pide algo distinto.</p>
+  <div class="cuerpo">
+  <div class="tarj" style="--n:3">
+    <div class="caja" data-p="1"><h2>Aprovechamiento</h2><p>Promedio de 8.5 o más, sin materias reprobadas, dentro del primer año.</p></div>
+    <div class="caja" data-p="2"><h2>EGEL</h2><p>Civil, Mecánica, Computación y Electrónica.</p></div>
+    <div class="caja" data-p="3"><h2>Créditos</h2><p>Se pide antes de inscribirte a los estudios avanzados.</p></div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="G">
+  <h1>Tres papeles en una titulación</h1>
+  <p class="sub">Puedes tener uno o varios.</p>
+  <div class="cuerpo">
+  <div class="est" style="--n:3">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Asesor</b><span>Acompaña y da su visto bueno.</span></div>
+    <div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Revisor</b><span>Evalúa el trabajo.</span></div>
+    <div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Sinodal</b><span>Forma parte del jurado.</span></div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="H">
+  <h1>La Coordinación conecta</h1>
+  <p class="sub">Entre el pasante, los revisores y el sínodo.</p>
+  <div class="cuerpo">
+  <div class="est" style="--n:3">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Pasante</b></div>
+    <div class="per" data-p="1" style="color:var(--verde)"><svg class="pop" style="--i:4"><use href="#p"/></svg><b>Coordinación</b><span>Tú</span></div>
+    <div class="per" data-p="1" style="color:var(--c2)"><svg class="pop" style="--i:8"><use href="#p"/></svg><b>Revisores</b></div>
+  </div>
+  <div class="reng">
+    <div data-p="2"><b>1</b> Envías el protocolo a revisión.</div>
+    <div data-p="3"><b>2</b> Comunicas el resultado.</div>
+    <div data-p="4"><b>3</b> Ratificas a quienes lo examinarán.</div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="I">
+  <h1>Dos resultados posibles</h1>
+  <p class="sub">Lo que sigue depende de lo que elijas.</p>
+  <div class="cuerpo">
+  <div class="tarj par" style="--n:2">
+    <div class="caja no" data-p="1"><h2>Debe atender las observaciones</h2><p><span style="color:var(--oro);font-weight:800">↩</span> El pasante corrige y se revisa otra vez.</p></div>
+    <div class="caja" data-p="2"><h2>Se aprueba el protocolo</h2><p><span style="color:var(--oro);font-weight:800">→</span> Sigue el oficio de aprobación del tema.</p></div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="J">
+  <h1>El camino de los oficios</h1>
+  <p class="sub">Después de tu firma.</p>
+  <div class="cuerpo">
+  <div class="est" style="--n:3">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#sello"/></svg><b>Tu asignación</b><span>Ya está firmada.</span></div>
+    <div class="per" data-p="2" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>Subdirección Académica</b><span>Firma los oficios.</span></div>
+    <div class="per" data-p="3" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Cada sinodal</b><span>Recibe el suyo.</span></div>
+  </div>
+  <div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

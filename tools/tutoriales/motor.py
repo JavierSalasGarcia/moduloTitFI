@@ -358,7 +358,7 @@ CURSOR_JS = r"""
     window.__tutActor = () => {           // rótulo de quien actúa (acción «actor»), se conserva al navegar
       document.getElementById('tut-actor')?.remove();
       const a = JSON.parse(sessionStorage.getItem('tutActor') || 'null');
-      if (!a) return;
+      if (!a || window.top !== window) return;   // no sobre una lámina (va en un marco)
       const r = document.createElement('div'); r.id = 'tut-actor';
       r.textContent = a[0]; const s = document.createElement('small'); s.textContent = a[1]; r.appendChild(s);
       document.documentElement.appendChild(r);
@@ -458,6 +458,10 @@ class Grabador:
         loc.scroll_into_view_if_needed()
         self.pausa(0.15)
         b = loc.bounding_box()
+        # Un enlace partido en dos renglones deja un hueco al centro: se usa su primer renglón.
+        r = loc.evaluate("e => { const c = e.getClientRects(); return c.length > 1 && getComputedStyle(e).display === 'inline'"
+                         " ? {x: c[0].x, y: c[0].y, width: c[0].width, height: c[0].height} : null; }")
+        b = r or b
         return loc, b['x'] + b['width'] / 2, b['y'] + min(b['height'] / 2, 22)
 
     def arrastrar(self, desde, hasta):
@@ -550,7 +554,7 @@ class Grabador:
             if (f && f.dataset.src === src) { f.contentWindow.location.hash = paso; listo(); return; }
             f && f.remove();
             f = document.createElement('iframe'); f.id = 'tut-lamina'; f.dataset.src = src;
-            f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;background:#fff';
+            f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#fff';
             f.onload = () => listo(); f.src = src + '#' + paso;
             document.documentElement.appendChild(f);
         })""", ['/__laminas/tools/tutoriales/laminas/%s.html' % archivo, paso])
@@ -559,7 +563,14 @@ class Grabador:
 
     def quitar_lamina(self):
         """Vuelve al sitio tras una lámina (acción `sitio`, o sola antes de la siguiente acción en la página)."""
-        self.pg.evaluate("() => document.getElementById('tut-lamina')?.remove()")
+        for intento in range(3):
+            try:
+                self.pg.evaluate("() => document.getElementById('tut-lamina')?.remove()")
+                break
+            except Exception:      # un clic anterior está cambiando de página: la lámina se va con ella
+                if intento == 2:
+                    raise
+                self.pg.wait_for_load_state('domcontentloaded')
         self.efecto = self.ahora()
 
     def _servir_lamina(self, ruta):

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Auditorios y salas</title>
+<!-- Láminas de los videos 6. Sirven en horizontal y en vertical. Estilo y piezas comunes: estilo.css; motor: laminas.js.
+     Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<style>
+.lamina[data-l=B] .plazo{margin-top:16px}
+</style>
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>Un calendario para todos</h1>
+  <p class="sub">Los espacios se comparten.</p>
+  <div class="cuerpo">
+  <div class="pila">
+  <div class="reng" data-p="1" data-h="1">
+    <div class="pop no" style="--i:0"><b>10:00</b> Coloquio<span class="der mal">misma hora</span></div>
+    <div class="pop no" style="--i:3"><b>10:00</b> Examen profesional<span class="der mal">misma hora</span></div>
+  </div>
+  <div class="reng" data-p="2"><div><b>9:00</b> Clase<span class="der">Ocupado</span></div><div><b>10:00</b> Coloquio<span class="der">Ocupado</span></div></div>
+  </div>
+  <div class="pila">
+  <div class="reng" data-p="2" data-h="2"><div><b>12:00</b><span class="der">Libre</span></div></div>
+  <div class="reng" data-p="3"><div style="background:var(--verde2);color:#fff"><b style="color:#fff">12:00</b> Tu reserva<span class="der" style="color:#fff">Firme ✓</span></div></div>
+  </div>
+  <div class="lema" data-p="3">Dos eventos no se enciman.</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>¿Con cuánta anticipación?</h1>
+  <p class="sub">Depende del tipo de actividad.</p>
+  <div class="cuerpo">
+  <div class="plazo" data-p="1"><span>Examen profesional</span><div><i style="width:100%;">2 meses</i></div></div>
+  <div class="plazo" data-p="2"><span>Coloquio, congreso o taller</span><div><i style="width:50%;background:var(--c2)">1 mes</i></div></div>
+  <div class="plazo" data-p="3"><span>Evento académico</span><div><i style="width:14%;background:var(--c3)"></i><em style="right:calc(14% + 8px)">8 días</em></div></div>
+  <div class="plazo" data-p="4"><span>Clase y otros</span><div><i style="width:4%;background:var(--verde)"></i><em style="right:calc(4% + 8px)">0 a 2 días</em></div></div>
+  <p class="sub" data-p="1" style="text-align:right;margin-top:10px">Día del evento ↑</p>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

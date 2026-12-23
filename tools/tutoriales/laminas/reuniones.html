@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Reuniones</title>
+<!-- Láminas de los videos 4 y 5. Sirven en horizontal y en vertical. Estilo y piezas comunes: estilo.css; motor: laminas.js.
+     Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<style>
+.globos{display:grid;gap:10px;margin-top:16px}
+.globos div{background:var(--caja);border-radius:3px;padding:10px 16px;font-size:20px;font-weight:600;width:max-content;max-width:80%}
+.globos div:nth-child(even){justify-self:end;background:var(--verde2);color:#fff}
+.m{opacity:0}.lamina[data-l=A].p3 .m,.lamina[data-l=A].p4 .m{animation:pop .5s ease both;animation-delay:calc(var(--i,0)*90ms)}
+.lamina[data-l=A].p4 .gana{background:var(--c2);color:#fff}
+@media(max-width:700px){.lamina[data-l=C] .caja p{display:inline-block;margin-right:12px}.lamina[data-l=C] .caja{padding:7px 11px}.globos div{font-size:15px;padding:8px 11px}}
+</style>
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>Una hora para todos</h1>
+  <p class="sub">Sin ir y venir con mensajes.</p>
+  <div class="cuerpo">
+  <div class="pila">
+  <div class="globos" data-p="1" data-h="1"><div class="pop">¿El martes a las 10?</div><div class="pop" style="--i:6">No puedo.</div><div class="pop" style="--i:12">¿Y el jueves?</div><div class="pop" style="--i:18">Tengo clase.</div></div>
+  <div class="reja " data-p="2" style="grid-template-columns:1.5fr 1fr 1fr 1fr">
+    <i class="c"></i><i class="c">Mary</i><i class="c">Pedro</i><i class="c">Irene</i>
+    <i class="c ">Martes 10:00</i><i class=""><b class="m" style="--i:0">✓</b></i><i class=""></i><i class=""><b class="m" style="--i:2">✓</b></i>
+    <i class="c gana">Miércoles 11:00</i><i class="gana"><b class="m" style="--i:3">✓</b></i><i class="gana"><b class="m" style="--i:4">✓</b></i><i class="gana"><b class="m" style="--i:5">✓</b></i>
+    <i class="c ">Jueves 12:00</i><i class=""></i><i class=""><b class="m" style="--i:7">✓</b></i><i class=""></i>
+  </div>
+  </div>
+  <div class="lema" data-p="4">Miércoles 11:00: pueden todos.</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>Al confirmar el horario</h1>
+  <p class="sub">Traza FI avisa por ti.</p>
+  <div class="cuerpo">
+  <div class="est" style="--n:3">
+    <div class="per" data-p="1" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#correo"/></svg><b>Correo</b><span>Con la fecha y la hora.</span></div>
+    <div class="per" data-p="2" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#campana"/></svg><b>Notificación</b><span>«Reunión confirmada».</span></div>
+    <div class="per" data-p="3" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#cal"/></svg><b>Mi agenda</b><span>La reunión ya aparece.</span></div>
+  </div>
+  <div class="lema" data-p="3">No tienes que avisar a nadie.</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>Varias reuniones juntas</h1>
+  <p class="sub">Una persona convoca; otra preside.</p>
+  <div class="cuerpo">
+  <div class="est chico" style="--n:1">
+    <div class="per" data-p="1" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Rocío</b><span>Convoca.</span></div>
+  </div>
+  <div class="tarj" data-p="2" style="--n:3">
+    <div class="caja pop" style="--i:0;min-height:0"><h2>Academia</h2><p data-p="3"><b>Preside:</b> Juan</p><p data-p="4"><b>Convocados:</b> 3 personas</p></div>
+    <div class="caja pop" style="--i:4;min-height:0"><h2>Tutorías</h2><p data-p="3"><b>Preside:</b> Irene</p><p data-p="4"><b>Convocados:</b> 5 personas</p></div>
+    <div class="caja pop" style="--i:8;min-height:0"><h2>Laboratorios</h2><p data-p="3"><b>Preside:</b> Pedro</p><p data-p="4"><b>Convocados:</b> 4 personas</p></div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="D">
+  <h1>Un correo por persona</h1>
+  <p class="sub">Aunque tenga varias reuniones.</p>
+  <div class="cuerpo">
+  <div class="est" style="--n:2">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#correo"/></svg><b>Cada persona</b><span>Un solo correo con todas sus reuniones.</span></div>
+    <div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Juan</b><span>Además, el aviso de que preside.</span></div>
+  </div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

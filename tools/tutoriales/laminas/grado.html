@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Obtención de grado</title>
+<!-- Láminas de los videos 11, 13-B y 24. Sirven en horizontal y en vertical. Estilo y piezas comunes: estilo.css; motor: laminas.js.
+     Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<style>
+[data-lugar]{grid-column:2;grid-row:1}
+.linea48{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin-top:26px}
+.linea48 .b{height:16px;background:var(--caja);border-radius:3px;overflow:hidden}
+.linea48 .b i{display:block;height:100%;background:var(--c2);transform-origin:left;animation:crece 3s linear both}
+</style>
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>El camino a tu grado</h1>
+  <p class="sub">Cuatro momentos.</p>
+  <div class="cuerpo">
+  <div class="est muchas" style="--n:4">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Examen previo</b><span>Revisan tu tesis.</span></div>
+    <div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#sello"/></svg><b>Cotejo</b><span>De tus originales.</span></div>
+    <div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Propuesta</b><span>Sínodo y fecha.</span></div>
+    <div class="per" data-p="4" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Examen de grado</b><span>Y su resultado.</span></div>
+  </div>
+  <div class="via" data-p="1" style="--n:4"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  <div class="lema" data-p="5">Cada uno abre el siguiente.</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>El oficio abre el siguiente paso</h1>
+  <p class="sub">Primero el cotejo; después, tu sínodo.</p>
+  <div class="cuerpo">
+  <div class="est" style="--n:2">
+    <div class="per" data-p="1" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Oficio de cotejo</b><span>Firmado por la Coordinación.</span></div>
+    <div class="per" data-p="1" data-h="1" data-lugar style="color:var(--c3)"><svg class="pop" style="--i:4"><use href="#candado"/></svg><b>Proponer sínodo</b><span>Cerrado sin el oficio.</span></div>
+    <div class="per" data-p="2" data-lugar style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#abierto"/></svg><b>Proponer sínodo</b><span>Con el oficio firmado.</span></div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>Tienes 48 horas</h1>
+  <p class="sub">Para registrar tu grado en el SICDE.</p>
+  <div class="cuerpo">
+  <div class="linea48" data-p="1">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Tu examen</b></div>
+    <div class="b"><i></i></div>
+    <div class="per" data-p="1" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#reloj"/></svg><b>48 horas</b></div>
+  </div>
+  <div class="lema" data-p="1">Registras tu grado y guardas el folio.</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="D">
+  <h1>Cada documento, dos revisiones</h1>
+  <p class="sub">Una en pantalla y otra con el original.</p>
+  <div class="cuerpo">
+  <div class="est" style="--n:3">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>1. Validar</b><span>El PDF es correcto y se lee bien.</span></div>
+    <div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#sello"/></svg><b>2. Cotejar</b><span>Se compara con el original.</span></div>
+    <div class="per" data-p="3" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>Oficio de cotejo</b><span>Con todo cotejado.</span></div>
+  </div>
+  <div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="E">
+  <h1>Después del cotejo</h1>
+  <p class="sub">El oficio firmado abre el siguiente paso.</p>
+  <div class="cuerpo">
+  <div class="est" style="--n:2">
+    <div class="per" data-p="1" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>Coordinación de Estudios Avanzados</b><span>Firma el oficio.</span></div>
+    <div class="per" data-p="2" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#abierto"/></svg><b>Pedro</b><span>Ya puede proponer su sínodo.</span></div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="F">
+  <h1>Cuándo te toca firmar</h1>
+  <p class="sub">El egresado avanza; tú firmas en momentos precisos.</p>
+  <div class="cuerpo">
+  <div class="est muchas" style="--n:4">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Egresado</b><span>Avanza en su trámite.</span></div>
+    <div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>Examen previo</b><span>Firmas la propuesta.</span></div>
+    <div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:4"><use href="#firma"/></svg><b>Voto aprobatorio</b><span>Lo firmas en línea.</span></div>
+    <div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:8"><use href="#firma"/></svg><b>Examen de grado</b><span>Firmas la propuesta.</span></div>
+  </div>
+  <div class="lema" data-p="3">Si falta una firma, el trámite se detiene.</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="G">
+  <h1>Tu firma electrónica, vigente</h1>
+  <p class="sub">La de la UAEMéx.</p>
+  <div class="cuerpo">
+  <div class="est" style="--n:2">
+    <div class="per" data-p="1" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#cal"/></svg><b>Vigencia</b><span>Confirma hasta cuándo.</span></div>
+    <div class="per" data-p="2" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>Acta</b><span>Con ella la firmas.</span></div>
+  </div>
+  <div class="lema" data-p="2">Debe seguir vigente el día del acta.</div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

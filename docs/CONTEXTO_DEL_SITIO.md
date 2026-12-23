@@ -510,4 +510,4 @@ En la pantalla de sesión de ambos Consejos, la solicitud y los antecedentes se 
 
 ### Insignia de notificaciones y guiones 14 a 26 (2026-12-21)
 - La insignia de Notificaciones usa el mismo conteo que la lista y se recalcula después de cada acción (`Router::despachar` borra `$_SESSION['_pendientes']` en cada POST).
-- Tutoriales: el catálogo vigente son 26 videos (27 guiones, el 13 en 13-A y 13-B), en `tools/tutoriales/CATALOGO.md`; sustituye al plan de unos 125. Los textos se leen y graban en `/herramientas/voz-tutoriales`. Ahí salen en gris los videos con todos sus párrafos grabados. Propuesta de animaciones por video (sin aplicar): `tools/tutoriales/propuesta_animaciones.md`.
+- Tutoriales: el catálogo vigente son 26 videos (27 guiones, el 13 en 13-A y 13-B), en `tools/tutoriales/CATALOGO.md`; sustituye al plan de unos 125. Los textos se leen y graban en `/herramientas/voz-tutoriales`. Ahí salen en gris los videos con todos sus párrafos grabados. Los 26 llevan láminas animadas que explican el procedimiento (cuáles y dónde: `tools/tutoriales/propuesta_animaciones.md`); todos los guiones se ensayaron el 2026-12-22.

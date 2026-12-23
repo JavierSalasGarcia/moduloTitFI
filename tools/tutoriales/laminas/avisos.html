@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Avisos y eventos</title>
+<!-- Láminas de los videos 8. Sirven en horizontal y en vertical. Estilo y piezas comunes: estilo.css; motor: laminas.js.
+     Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<style>
+@media(max-width:700px){.lamina[data-l=B] .reng>div{flex-wrap:wrap}.lamina[data-l=B] .reng b{width:100%}.lamina[data-l=B] .der{margin-left:0}}
+</style>
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>Dos formas de publicar</h1>
+  <p class="sub">Elige según lo que quieras difundir.</p>
+  <div class="cuerpo">
+  <div class="est" data-p="1" style="--n:1;margin-top:0">
+    <div class="per" data-p="1" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#campana"/></svg><b>¿Qué vas a publicar?</b></div>
+  </div>
+  <div class="tarj par" style="--n:2">
+    <div class="caja" data-p="2"><h2>Evento</h2><p>Fecha y lugar<br>Imagen<br>Enlace de su post</p></div>
+    <div class="caja" data-p="3"><h2>Aviso oficial</h2><p>Convocatorias y exámenes<br>Sin imagen<br>Puede llevar PDF</p></div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>Solo a quien le corresponde</h1>
+  <p class="sub">El público que elegiste decide a quién le llega.</p>
+  <div class="cuerpo">
+  <div class="est" style="--n:2">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#tel"/></svg><b>Alumnos</b></div>
+    <div class="per" data-p="1" style="color:var(--c2)"><svg class="pop" style="--i:4"><use href="#tel"/></svg><b>Profesores</b></div>
+  </div>
+  <div class="reng">
+    <div data-p="2"><b>Solo alumnos</b><span class="der">Alumnos <span class="marca">✓</span> &nbsp; Profesores <span class="marca v"></span></span></div>
+    <div data-p="3"><b>Solo profesores</b><span class="der">Alumnos <span class="marca v"></span> &nbsp; Profesores <span class="marca">✓</span></span></div>
+  </div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Cuenta, datos y teléfono</title>
+<!-- Láminas de los videos 1, 2, 14 y 22. Sirven en horizontal y en vertical. Estilo y piezas comunes: estilo.css; motor: laminas.js.
+     Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<style>
+.doscol{display:grid;grid-template-columns:1fr 60px 1fr;align-items:center;margin-top:6px}
+.app{width:120px;height:120px;border-radius:22px;background:var(--verde);color:#fff;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:26px auto 14px;position:relative}
+.app i{position:absolute;right:-14px;top:-14px;width:44px;height:44px;border-radius:50%;background:var(--c3);font-style:normal;font-size:23px;display:flex;align-items:center;justify-content:center}
+.sueltos{display:flex;justify-content:space-around;margin:34px 0}
+@media(max-width:700px){.app{width:84px;height:84px;font-size:22px;margin:16px auto 10px;border-radius:16px}.app i{width:34px;height:34px;font-size:17px}.doscol{grid-template-columns:1fr 30px 1fr}}
+</style>
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>Para qué sirve tu cuenta</h1>
+  <p class="sub">Une tu número de cuenta con tus datos escolares.</p>
+  <div class="cuerpo">
+  <div class="doscol">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Tu número de cuenta</b></div>
+    <div class="flecha" data-p="2">→</div>
+    <div class="per" data-p="2" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Padrón de Control Escolar</b></div>
+  </div>
+  <div class="est" style="--n:3">
+    <div class="per" data-p="3" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Tu plan</b></div>
+    <div class="per" data-p="4" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#cal"/></svg><b>Tu fecha de reinscripción</b></div>
+    <div class="per" data-p="5" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#campana"/></svg><b>Tus avisos</b></div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>Revisa tus datos a tiempo</h1>
+  <p class="sub">Antes de tu reinscripción.</p>
+  <div class="cuerpo">
+  <div class="reng" data-p="1">
+    <div class="pop" style="--i:0"><b>Número de cuenta</b><span class="der"><span class="marca">✓</span></span></div>
+    <div class="pop" style="--i:3"><b>Nombre</b><span class="der"><span class="marca">✓</span></span></div>
+  </div>
+  <div class="pila">
+  <div class="reng" data-p="1" data-h="1"><div><b>Carrera</b><span class="der"><span class="marca v"></span></span></div></div>
+  <div class="reng" data-p="2" data-h="2"><div class="no"><b>Carrera</b><span class="mal">Este dato no corresponde</span><span class="der"><span class="marca x">✕</span></span></div></div>
+  <div class="reng" data-p="3"><div><b>Carrera</b><span>Corregida</span><span class="der"><span class="marca">✓</span></span></div></div>
+  </div>
+  <div class="lema" data-p="3">Lo reportas y se corrige.</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>Qué pasa con tu reporte</h1>
+  <p class="sub">Lo atiende la Subdirección Académica.</p>
+  <div class="cuerpo">
+  <div class="est" style="--n:3">
+    <div class="per" data-p="1" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Subdirección Académica</b><span>Revisa y corrige.</span></div>
+    <div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#correo"/></svg><b>Correo</b><span>Te dice qué cambió.</span></div>
+    <div class="per" data-p="3" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Tú</b><span>Confirmas que lo recibiste.</span></div>
+  </div>
+  <div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="D">
+  <h1>Tus oficios, en un solo lugar</h1>
+  <p class="sub">Con tu cuenta de profesor.</p>
+  <div class="cuerpo">
+  <div class="pila">
+  <div class="sueltos" data-p="1" data-h="1"><span class="doc cae" style="--i:0"></span><span class="doc cae" style="--i:1"></span><span class="doc cae" style="--i:2"></span><span class="doc cae" style="--i:3"></span><span class="doc cae" style="--i:4"></span><span class="doc cae" style="--i:5"></span></div>
+  <div class="reng" data-p="2">
+    <div class="pop" style="--i:0"><span class="doc"></span><b>Oficio 101</b><span class="der">12 de enero</span></div>
+    <div class="pop" style="--i:3"><span class="doc"></span><b>Oficio 118</b><span class="der">3 de febrero</span></div>
+    <div class="pop" style="--i:6"><span class="doc"></span><b>Oficio 140</b><span class="der">20 de febrero</span></div>
+  </div>
+  </div>
+  <div class="lema" data-p="3">Cada uno, con su PDF firmado.</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="E">
+  <h1>Traza FI en tu teléfono</h1>
+  <p class="sub">Te enteras en el momento.</p>
+  <div class="cuerpo">
+  <div data-p="1"><div class="app pop">Traza<i class="pop late" data-p="3">2</i></div></div>
+  <div class="reng" data-p="2">
+    <div class="pop" style="--i:0"><b>Aviso nuevo</b><span class="der">ahora</span></div>
+  </div>
+  <div class="lema" data-p="3">El número te dice cuántos pendientes tienes.</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="F">
+  <h1>Tu WhatsApp es opcional</h1>
+  <p class="sub">Tú decides si lo registras.</p>
+  <div class="cuerpo">
+  <div class="est" style="--n:2">
+    <div class="per" data-p="1" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#campana"/></svg><b>Solo notificaciones académicas</b><span>Para nada más.</span></div>
+    <div class="per" data-p="2" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#candado"/></svg><b>Solo lo ve la Subdirección Académica</b><span>Nadie más tiene acceso.</span></div>
+  </div>
+  <div class="lema" data-p="2">Puedes borrarlo cuando quieras.</div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

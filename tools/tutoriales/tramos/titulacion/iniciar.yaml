@@ -55,7 +55,7 @@ pasos:
     hacer:
       - quitar_resaltes: ""
       - escribir: ["input[name='c[cuenta]']", "2012345"]
-      - escribir: ["input[name='c[plan]']", "ICO-F2"]
+      - elegir: ["select[name='c[plan]']", ICO-F19]
   - decir: Escribe tus años de ingreso y de egreso, tu teléfono y tu correo personal.
     hacer:
       - escribir: ["input[name='c[anio_ingreso]']", "2021"]

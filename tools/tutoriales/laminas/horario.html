@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Plan Horario</title>
+<!-- Láminas de los videos 20. Sirven en horizontal y en vertical. Estilo y piezas comunes: estilo.css; motor: laminas.js.
+     Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<style>
+.lamina[data-l=A] .reja{grid-template-columns:repeat(5,1fr)}
+.lamina[data-l=A]:not(.p1) .d{background:var(--c1)}
+.lamina[data-l=A]:is(.p3,.p4,.p5) .tu{background:var(--c2)}
+.lamina[data-l=A]:is(.p4,.p5) .o{background:var(--c3)}
+.sumas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.sumas .nodo{padding:8px}
+</style>
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>Tu semana, por actividad</h1>
+  <p class="sub">Marcas las horas y se suman solas.</p>
+  <div class="cuerpo">
+  <div class="reja " data-p="1" style="grid-template-columns:repeat(5,1fr)">
+    <i class="c">Lun</i><i class="c">Mar</i><i class="c">Mié</i><i class="c">Jue</i><i class="c">Vie</i>
+    <i class="d"></i><i class="d"></i><i class="tu"></i><i class="d"></i><i class="d"></i>
+    <i class="d"></i><i class="d"></i><i class="tu"></i><i class="d"></i><i class="d"></i>
+    <i class="d"></i><i class="o"></i><i class="d"></i><i class="o"></i><i class="d"></i>
+    <i class="o"></i><i class="o"></i><i class="d"></i><i class="o"></i><i class="tu"></i>
+    <i class="o"></i><i class="tu"></i><i class="o"></i><i class="o"></i><i class="tu"></i>
+  </div>
+  <div class="sumas"><div class="nodo" data-p="2" style="background:var(--c1)">Docencia<small data-p="5">12 horas</small></div><div class="nodo" data-p="3" style="background:var(--c2)">Tutoría<small data-p="5">5 horas</small></div><div class="nodo" data-p="4" style="background:var(--c3)">Otras<small data-p="5">8 horas</small></div></div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

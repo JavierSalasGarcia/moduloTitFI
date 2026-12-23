@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Firmas de documentos</title>
+<!-- Láminas de los videos 7 y 21. Sirven en horizontal y en vertical. Estilo y piezas comunes: estilo.css; motor: laminas.js.
+     Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<style>
+.lamina[data-l=A] .tarj{align-items:start}
+.lamina[data-l=A] .tarj p{margin:8px 0 0;font-weight:700}
+.lamina[data-l=A] .escanea{animation:escanea 2.2s ease-in-out infinite}
+.garab{display:block;margin:8px auto 0;width:220px;height:80px}
+.garab path{fill:none;stroke:var(--verde);stroke-width:4;stroke-linecap:round;stroke-dasharray:600;animation:traza 2s ease both}
+@keyframes traza{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@media(max-width:700px){.garab{width:150px;height:55px}}
+</style>
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>La huella de un documento</h1>
+  <p class="sub">Permite saber si alguien lo cambió.</p>
+  <div class="cuerpo">
+  <div class="tarj par" style="--n:2">
+    <div data-p="1"><div class="hoja3">Se autoriza el uso del laboratorio <b>5</b>.<div class="escanea" data-p="2"></div></div><div data-p="2"><p>Huella</p><span class="huella"><span class="teclea">7F3A 91C2</span></span></div></div>
+    <div data-p="3"><div class="hoja3">Se autoriza el uso del laboratorio <b class="mal late" style="display:inline-block">8</b>.</div><p>Huella</p><span class="huella mal"><span class="teclea" style="--i:1">D04E 6B18</span></span></div>
+  </div>
+  <div class="lema" data-p="4">No coincide: el archivo cambió.</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>Qué responde la verificación</h1>
+  <p class="sub">Hay tres resultados posibles.</p>
+  <div class="cuerpo">
+  <div class="reng">
+    <div data-p="1"><span class="marca">✓</span><b>Es íntegro</b><span>Nadie lo cambió.</span></div>
+    <div data-p="1" class="no"><span class="marca x">✕</span><b>Fue modificado</b><span>Alguien lo alteró.</span></div>
+    <div data-p="2"><span class="marca v">?</span><b>No está en el registro</b><span>No salió de Traza FI.</span></div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>Un garabato para todas tus firmas</h1>
+  <p class="sub">Lo dibujas una vez y queda guardado.</p>
+  <div class="cuerpo">
+  <div data-p="1"><svg class="garab" viewBox="0 0 220 80"><path d="M10 55C40 0 62 0 55 40s-25 30 0 8 32-26 34-2 20 14 38-6 20 26 40 6 24-10 40-14M20 70h170"/></svg></div>
+  <div class="est" style="--n:3">
+    <div class="per" data-p="2" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Oficios</b></div>
+    <div class="per" data-p="3" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Titulación</b></div>
+    <div class="per" data-p="4" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Posgrado</b></div>
+  </div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

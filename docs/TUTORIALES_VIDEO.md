@@ -404,11 +404,19 @@ con las pantallas del sitio. El Subdirector Académico aprobó su estilo el 22 d
   con las flechas derecha e izquierda.
 - `_plantilla.html`: punto de partida de un archivo de láminas nuevo (se copia como `<tema>.html`).
 - `acreditacion.html`: las láminas de los videos 27 y 28 (solo horizontal).
-- `reinscripcion.html`: las del video 3; sirven de modelo para videos que salen en horizontal y en vertical.
+- `reinscripcion.html`: las de los videos 3 y 15; sirven de modelo para videos que salen en horizontal y en vertical.
+- `cuenta`, `reuniones`, `espacios`, `firmas`, `avisos`, `titulacion`, `grado`, `comisiones`, `horario`, `tramites` (`.html`): las
+  de los demás videos (qué lámina va en cada uno: `propuesta_animaciones.md`). Se arman con las «Piezas comunes» de `estilo.css`:
+  `.cuerpo` (centra y agranda el contenido), `.est` (estaciones con `.via`, la línea por la que avanza el documento), `.reng`
+  (renglones), `.tarj` y `.caja` (recuadros), `.reja` (cuadrícula), `.plazo` (barras de tiempo) y `.pila` (bloques que se relevan
+  en el mismo lugar). `laminas.js` pone solo los escudos, el pie y los símbolos (`p`, `candado`, `abierto`, `tel`, `correo`,
+  `campana`, `cal`, `hoja`, `lista`, `reloj`, `sello`, `firma`).
 
-**Acción del guion:** `lamina: [archivo, lámina-paso]`, por ejemplo `- lamina: [acreditacion, E-3]`. Abre
-`laminas/<archivo>.html` en ese paso; si ya está abierto, solo avanza el paso, y lo que entra lo hace con animación. Un
-párrafo puede llevar varias (`E-1`, `E-2`) y después volver al sitio con `ir`. Cada párrafo que cambia de idea cambia
+**Acción del guion:** `lamina: [archivo, lámina-paso]`, por ejemplo `- lamina: [acreditacion, E-3]`. Pone
+`laminas/<archivo>.html` encima de la página del sitio, en ese paso; si ya está puesta, solo avanza el paso, y lo que entra lo hace con animación. Un
+párrafo puede llevar varias (`E-1`, `E-2`). La lámina se quita sola con la siguiente acción visible en el sitio, o en una palabra
+exacta con `- sitio: "palabra"`; lo capturado en un formulario sigue ahí. En los videos por tramos, los pasos que van antes del
+primer capítulo se escriben en `panorama:` (sin tarjeta ni voz de capítulo). Cada párrafo que cambia de idea cambia
 de paso o de lámina: la pantalla no se queda quieta mientras se habla.
 
 **Identidad gráfica** (Manual de Identidad Gráfica UAEMéx 2025-2029; la misma de los avisos de la Facultad):
@@ -440,7 +448,8 @@ los tamaños solo. Sus láminas se arman con rejillas y porcentajes (`.trio`, `.
 `acreditacion.html` solo sirven en horizontal. El archivo debe llevar `<meta name="viewport" content="width=device-width, initial-scale=1">`
 (ya está en `_plantilla.html`); sin él, en vertical la lámina sale diminuta.
 
-**Movimiento:** todo entra animado y nada aparece de golpe. `data-p="n"` hace aparecer un bloque en el paso n; dentro de
+**Movimiento:** todo entra animado y nada aparece de golpe. `data-p="n"` hace aparecer un bloque en el paso n y `data-h="n"` lo
+oculta después de ese paso; dentro de
 él, `class="pop" style="--i:n"` hace entrar las piezas una tras otra. Clases listas: `crece` (líneas y barras que se
 dibujan), `sube` (columnas), `late` y `pulso` (llamar la atención), `cae` (algo que se pierde), `teclea` (texto que se
 escribe), `escanea` (línea que recorre), `flecha` (se mueve sola). Para mover una pieza entre pasos, la sección recibe
@@ -450,7 +459,7 @@ escribe), `escanea` (línea que recorre), `flecha` (se mueve sola). Para mover u
 ya está decidido. Sin dominio del sitio ni nombres de personas reales.
 
 **Revisión:** antes de ensayar, abrir el archivo en el navegador y recorrer todos los pasos con las flechas, a 1280 × 720:
-sin texto encimado ni cortado. Las láminas se abren como archivo local, así que el ensayo (`ensayo.py`) debe confirmar que
+sin texto encimado ni cortado. El ensayo (`ensayo.py`) debe confirmar que
 el panel de avatares y los subtítulos se ven bien sobre ellas.
 
 ## Videos que acompañan a los avisos

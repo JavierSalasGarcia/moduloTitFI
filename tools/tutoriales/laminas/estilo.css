@@ -154,3 +154,93 @@ h1:after{width:80px;height:5px}
 .nodo{font-size:15px;padding:8px 10px}
 .fila{gap:8px}
 }
+/* ===== Piezas comunes de las láminas que salen en horizontal y en vertical =====
+   .est  línea de estaciones: <div class="est" style="--n:4"> con un .per por estación. Con 4 o más lleva .muchas: en vertical
+         se vuelve lista. La .via que la sigue mueve el documento a la estación del paso actual (--paso lo pone laminas.js).
+   .tarj tarjetas en columnas (--n); en vertical, una debajo de otra. .reng renglones que entran en cascada.
+   .cuerpo envuelve el contenido: lo centra y lo agranda para llenar el cuadro.
+   data-h="n" oculta un bloque después del paso n (lo contrario de data-p); .pila encima en el mismo lugar lo que se releva. */
+.fin{visibility:hidden!important}
+.pila{display:grid;align-items:center}.pila>*{grid-area:1/1;margin:0!important;min-width:0}
+[data-p]:not(.on){opacity:0!important;animation:none!important}
+.cuerpo{position:absolute;left:44px;right:44px;top:112px;bottom:46px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.cuerpo>*{margin:0!important}
+.cuerpo .est .per svg{width:112px;height:112px}
+.cuerpo .est .per b{font-size:23px}.cuerpo .est .per span{font-size:18.5px}
+.cuerpo .est.chico .per svg{width:76px;height:76px}
+.cuerpo .nuevo svg.pop,.cuerpo svg.pop{animation-delay:calc(var(--i,0)*85ms)}
+.cuerpo :is(.ciclo,.doscol) .per svg{width:100px;height:100px}
+.cuerpo :is(.ciclo,.doscol) .per b{font-size:22px}.cuerpo :is(.ciclo,.doscol) .per span{font-size:18px}
+.cuerpo .lema{font-size:26px;padding:15px}
+.cuerpo .reng{gap:11px}.cuerpo .reng>div{font-size:22px;padding:14px 18px}
+.cuerpo .caja{padding:16px 18px}.cuerpo .caja h2{font-size:23px}.cuerpo .caja p{font-size:20px}
+.cuerpo .marca{width:32px;height:32px;flex-basis:32px;font-size:18px}
+.cuerpo .reja i{min-height:42px;font-size:18px}
+.cuerpo .plazo{font-size:20px}.cuerpo .plazo div{height:48px}.cuerpo .plazo div i,.cuerpo .plazo em{font-size:18px}.cuerpo .plazo em{top:12px}
+.cuerpo .hoja3{font-size:22px;padding:20px}.cuerpo .huella{font-size:28px}
+.est,.tarj{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px;margin-top:14px}
+.est .per span{max-width:none;padding:0 4px}
+.via{position:relative;height:62px;margin:8px 0 4px}
+.via .eje{left:calc(50%/var(--n));right:calc(50%/var(--n));top:28px}
+.viaja{position:absolute;top:9px;left:calc((min(var(--paso),var(--n)) - .5)/var(--n)*100%);margin-left:-15px;transition:left 1.1s cubic-bezier(.5,0,.3,1)}
+.tarj .caja{min-height:120px}
+.tarj .caja .per{margin-bottom:6px}
+.chico svg{width:52px;height:52px}
+.lema{margin-top:14px}
+.reng{display:grid;gap:8px;margin-top:12px}
+.reng>div{background:var(--caja);border-left:6px solid var(--oro);border-radius:3px;padding:9px 14px;font-size:18px;font-weight:500;display:flex;align-items:center;gap:12px}
+.reng b{color:var(--verde)}
+.der{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--verde2)}
+.mal{color:var(--rojo)!important}
+.reng>div.no,.caja.no{border-left-color:var(--rojo)}
+.marca{display:inline-flex;width:26px;height:26px;flex:0 0 26px;border-radius:50%;background:var(--verde2);color:#fff;font-size:15px;font-weight:800;align-items:center;justify-content:center}
+.marca.x{background:var(--rojo)}.marca.v{background:#cfd6cd}
+.tacha{background:var(--verde);color:var(--verde)!important;border-radius:2px;transition:background .6s ease}
+.reja{display:grid;gap:4px;margin-top:10px}
+.reja i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;font-weight:700;color:var(--verde);background:var(--caja);min-height:30px;border-radius:2px;transition:background .6s ease,color .6s ease}
+.reja .c{background:none;font-weight:800}
+.reja .s1{background:var(--c1);color:#fff}.reja .s2{background:var(--c2);color:#fff}.reja .s3{background:var(--c3);color:#fff}
+.plazo{display:grid;grid-template-columns:250px 1fr;gap:12px;align-items:center;margin-top:12px;font-size:18px;font-weight:700;color:var(--verde)}
+.plazo div{position:relative;height:36px;border-right:4px solid var(--verde)}
+.plazo div i{position:absolute;right:0;top:0;bottom:0;background:var(--verde2);color:#fff;font-style:normal;font-size:15px;display:flex;align-items:center;justify-content:center;transform-origin:right center;border-radius:2px 0 0 2px}
+.nuevo .plazo i,.plazo.nuevo i{animation:crece 1s ease both}
+.plazo em{position:absolute;font-style:normal;font-size:15px;top:7px;white-space:nowrap}
+.huella{font-family:inherit;font-weight:800;font-size:23px;letter-spacing:1.5px;color:var(--verde);background:var(--caja);padding:8px 12px;border-radius:3px;display:inline-block}
+.hoja3{background:#fff;border:2px solid var(--verde);border-radius:3px;padding:14px 16px;position:relative;overflow:hidden;font-size:18px;font-weight:500;line-height:1.5}
+@media (max-width:700px){
+.est,.tarj{gap:6px;margin-top:8px}
+.est.muchas{grid-template-columns:1fr;gap:7px}
+.est.muchas .per{display:grid;grid-template-columns:50px 1fr;column-gap:10px;text-align:left;align-items:center}
+.est.muchas .per svg{width:46px;height:46px;grid-row:span 2}
+.est.muchas .per b{align-self:end;margin:0}
+.est.muchas .per span{align-self:start;margin:0;padding:0}
+.est.muchas+.via{display:none}
+.est.cinco .per svg{width:40px;height:40px}
+.via{height:50px;margin:4px 0 2px}.via .eje{top:22px}.viaja{top:3px}
+.tarj{grid-template-columns:1fr}
+.tarj.par{grid-template-columns:repeat(2,1fr)}
+.tarj .caja{min-height:0}
+.lema{margin-top:8px}
+.reng{gap:6px;margin-top:8px}.reng>div{font-size:14px;padding:7px 10px;gap:8px}
+.marca{width:21px;height:21px;flex-basis:21px;font-size:12px}
+.reja i{font-size:12px;min-height:25px}
+.plazo{grid-template-columns:118px 1fr;font-size:13px;margin-top:9px;gap:8px}.plazo div i,.plazo em{font-size:12px}
+.huella{font-size:16px;padding:6px 8px}
+.hoja3{font-size:14px;padding:10px 12px}
+.cuerpo{left:16px;right:16px;top:84px;bottom:32px;gap:11px}
+.cuerpo .est .per svg{width:74px;height:74px}
+.cuerpo .est .per b{font-size:15.5px}.cuerpo .est .per span{font-size:13.5px}
+.cuerpo .est.chico .per svg{width:54px;height:54px}
+.cuerpo :is(.ciclo,.doscol) .per svg{width:64px;height:64px}
+.cuerpo :is(.ciclo,.doscol) .per b{font-size:14.5px}.cuerpo :is(.ciclo,.doscol) .per span{font-size:13px}
+.cuerpo .est.muchas{gap:10px}.cuerpo .est.muchas .per svg{width:50px;height:50px}
+.cuerpo .est.muchas .per b{font-size:17px}.cuerpo .est.muchas .per span{font-size:14.5px}
+.cuerpo .est.cinco{gap:8px}.cuerpo .est.cinco .per svg{width:46px;height:46px}
+.cuerpo .lema{font-size:17px!important;padding:10px}
+.cuerpo .reng{gap:8px}.cuerpo .reng>div{font-size:15.5px;padding:10px 11px}
+.cuerpo .caja{padding:10px 11px}.cuerpo .caja h2{font-size:17px}.cuerpo .caja p{font-size:15px}
+.cuerpo .marca{width:23px;height:23px;flex-basis:23px;font-size:13px}
+.cuerpo .reja i{min-height:32px;font-size:13px}
+.cuerpo .plazo{font-size:14.5px}.cuerpo .plazo div{height:40px}.cuerpo .plazo div i,.cuerpo .plazo em{font-size:13.5px}
+.cuerpo .hoja3{font-size:16px;padding:12px}.cuerpo .huella{font-size:19px;letter-spacing:.8px}
+}

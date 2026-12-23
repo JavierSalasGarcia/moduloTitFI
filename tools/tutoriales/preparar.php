@@ -520,7 +520,7 @@ function tramiteEnEtapa(int $alumnoId, string $correo, string $modalidad, string
     $R::evento($id, $alumnoId, 'creacion', 'Trámite iniciado: ' . $m['nombre']);
     $fijos = [
         'nombre' => $nombre, 'cuenta' => '2012345', 'carrera' => \App\Modules\Titulacion\Catalogo::carreraPorSiglas($u['siglas'] ?? 'ICO'),
-        'sistema' => 'fi', 'plan' => 'ICO-F2', 'incorporada' => '', 'anio_ingreso' => '2021', 'anio_egreso' => '2026',
+        'sistema' => 'fi', 'plan' => 'ICO-F19', 'incorporada' => '', 'anio_ingreso' => '2021', 'anio_egreso' => '2026',
         'telefono' => '7220000000', 'correo_inst' => $correo, 'correo_pers' => str_replace('@uaemex.mx', '@gmail.com', $correo),
         'ocupacion' => '', 'fecha_nacimiento' => '2003-04-21', 'acentos' => 'No', 'vez' => 'primera',
         'lugar' => 'Sala de exámenes profesionales, edificio A', 'resultado' => $m['tipo'] === 'sin_trabajo' ? 'aprobado' : 'unanimidad', 'acta' => '1234',

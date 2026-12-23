@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Constancias, Consejos y oficios</title>
+<!-- Láminas de los videos 23, 25 y 26. Sirven en horizontal y en vertical. Estilo y piezas comunes: estilo.css; motor: laminas.js.
+     Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<style>
+.numero{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px;text-align:center}
+.numero .nodo.sig{background:var(--c2)}
+</style>
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>El camino de una constancia</h1>
+  <p class="sub">La trabajan dos personas.</p>
+  <div class="cuerpo">
+  <div class="est" style="--n:3">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Tú</b><span>Escribes lo que debe decir.</span></div>
+    <div class="per" data-p="2" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>Quien firma</b><span>La revisa y la firma.</span></div>
+    <div class="per" data-p="3" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Tu lista</b><span>Ahí queda para descargarla.</span></div>
+  </div>
+  <div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>De tu solicitud al acuerdo</h1>
+  <p class="sub">Cuatro pasos.</p>
+  <div class="cuerpo">
+  <div class="est muchas" style="--n:4">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Solicitud</b><span>La escribes tú.</span></div>
+    <div class="per" data-p="2" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Coordinación</b><span>Da el visto bueno.</span></div>
+    <div class="per" data-p="3" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Cartera</b><span>Espera su turno.</span></div>
+    <div class="per" data-p="4" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Reunión</b><span>Los Consejos la atienden.</span></div>
+  </div>
+  <div class="via" data-p="1" style="--n:4"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>Después del visto bueno</h1>
+  <p class="sub">Tu solicitud sigue avanzando.</p>
+  <div class="cuerpo">
+  <div class="est" style="--n:2">
+    <div class="per" data-p="1" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Cartera de casos</b><span>Ya tiene visto bueno.</span></div>
+    <div class="per" data-p="2" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Siguiente reunión</b><span>Ahí se atiende.</span></div>
+  </div>
+  <div class="caja no" data-p="3" style="margin-top:16px"><p><b>↩ ¿Te piden correcciones?</b> Las haces y la reenvías.</p></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="D">
+  <h1>El camino de un oficio</h1>
+  <p class="sub">Dos personas y Traza FI.</p>
+  <div class="cuerpo">
+  <div class="est muchas cinco" style="--n:5">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Quien redacta</b><span>Escribe el oficio.</span></div>
+    <div class="per" data-p="2" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>Titular</b><span>Lo firma.</span></div>
+    <div class="per" data-p="3" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Número</b><span>Se asigna solo.</span></div>
+    <div class="per" data-p="4" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#correo"/></svg><b>Correo</b><span>Sale al destinatario.</span></div>
+    <div class="per" data-p="5" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#reloj"/></svg><b>Historial</b><span>Queda guardado.</span></div>
+  </div>
+  <div class="via" data-p="1" style="--n:5"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="E">
+  <h1>El número se toma al enviar</h1>
+  <p class="sub">El siguiente de tu área.</p>
+  <div class="cuerpo">
+  <div class="numero" data-p="1"><div class="nodo claro pop" style="--i:0">41</div><div class="nodo claro pop" style="--i:4">42</div><div class="nodo claro pop" style="--i:8">43</div><div class="nodo sig late pop" style="--i:12">44</div></div>
+  <div class="est" style="--n:1;margin-top:20px">
+    <div class="per" data-p="2" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>Titular</b><span>Le llega para firmarlo.</span></div>
+  </div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

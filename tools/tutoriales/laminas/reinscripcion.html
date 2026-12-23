@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
 <title>Láminas · Altas y bajas (reinscripción)</title>
 <!--
-  Láminas del video 3, «¿Cómo solicitar altas y bajas de unidades de aprendizaje?»
+  Láminas de los videos 3 (A a D) y 15 (E y F). Video 3: «¿Cómo solicitar altas y bajas de unidades de aprendizaje?»
   (tools/tutoriales/guiones/alumno/reinscripcion/03_solicitar_altas_y_bajas.yaml). Muestran por dónde pasa la solicitud.
   Este video se genera en horizontal y en vertical: todo va con rejillas y porcentajes para que sirva en los dos.
   Estilo común: estilo.css; motor: laminas.js. Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas».
@@ -24,6 +24,7 @@
 .lamina[data-l=A] .viaja .sello{opacity:0;transition:opacity .4s ease 1s}
 .lamina[data-l=A][data-paso="2"] .viaja .sello,.lamina[data-l=A][data-paso="3"] .viaja .sello{opacity:1}
 .lamina[data-l=B] .viaja{left:25%;animation:llega 1.7s cubic-bezier(.5,0,.3,1) .5s both}
+.via.libre .viaja{left:calc((var(--paso) - .5)/3*100%)}
 @keyframes llega{from{left:25%}to{left:75%}}
 .vuelta{font-size:26px;color:var(--rojo);font-weight:800;vertical-align:-3px;display:inline-block;animation:gira 1.6s ease-in-out infinite}
 @keyframes gira{50%{transform:translateX(-5px)}}
@@ -101,6 +102,33 @@
   </div>
   <div class="lema" data-p="2" style="margin-top:10px">El código QR permite verificar que es auténtico.</div>
   <div class="identidad"><img src="../../../public/assets/img/identidad/escudo-uaemex.png" alt=""><img src="../../../public/assets/img/identidad/escudo-fi.png" alt=""></div><div class="pie">TRAZA FI · FACULTAD DE INGENIERÍA · ADMINISTRACIÓN 2026-2030</div><img class="fi360" src="../../../public/assets/img/identidad/fi360.png" alt=""><div class="filete"></div>
+</section>
+
+<section class="lamina" data-l="E">
+  <h1>La solicitud llega a ti</h1>
+  <p class="sub">Tú decides antes que Control Escolar.</p>
+  <div class="cuerpo">
+  <div class="est" style="--n:3">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Alumno</b><span>Pide altas y bajas.</span></div>
+    <div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Coordinación</b><span>Revisas cada movimiento.</span></div>
+    <div class="per" data-p="3" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Control Escolar</b><span>Recibe el formato autorizado.</span></div>
+  </div>
+  <div class="via libre" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  <div class="lema" data-p="3">Tu firma autoriza el formato.</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="F">
+  <h1>Solo hay una devolución</h1>
+  <p class="sub">Después sigue la decisión final.</p>
+  <div class="cuerpo">
+  <div class="est" style="--n:3">
+    <div class="per" data-p="1" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>La devuelves</b><span>Una sola vez.</span></div>
+    <div class="per" data-p="2" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>El alumno</b><span>Corrige y la reenvía.</span></div>
+    <div class="per" data-p="3" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>Tú decides</b><span>Es la decisión final.</span></div>
+  </div>
+  <div class="via libre" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
 </section>
 
 <script src="laminas.js"></script>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Comisiones del Plan de Desarrollo</title>
+<!-- Láminas de los videos 17, 18 y 19. Sirven en horizontal y en vertical. Estilo y piezas comunes: estilo.css; motor: laminas.js.
+     Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<style>
+.niveles{display:grid;gap:9px;margin-top:8px}
+.niveles .f{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:9px}
+.anio{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px;text-align:center}
+.anio .nodo{min-height:110px}
+.zip{display:inline-block;background:#fff;color:var(--verde);border-radius:3px;font-size:15px;font-weight:800;padding:4px 9px;margin-top:10px}
+.ciclo{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr;align-items:center;margin-top:20px}
+@media(max-width:700px){.niveles{gap:6px}.anio{gap:6px;margin-top:12px}.anio .nodo{font-size:13px;padding:8px 3px;min-height:80px}.zip{font-size:12px;padding:3px 6px}.ciclo{grid-template-columns:1fr 20px 1fr 20px 1fr;margin-top:12px}}
+</style>
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>Del Plan a tu comisión</h1>
+  <p class="sub">Así se reparte el trabajo.</p>
+  <div class="cuerpo">
+  <div class="niveles">
+    <div class="nodo" data-p="1">Plan de Desarrollo de la Facultad</div>
+    <div class="f" data-p="2" style="--n:3"><div class="nodo pop" style="--i:0;background:var(--c1)">Meta</div><div class="nodo pop" style="--i:3;background:var(--c1)">Meta</div><div class="nodo pop" style="--i:6;background:var(--c1)">Meta</div></div>
+    <div class="f" data-p="3" style="--n:6"><div class="nodo claro pop" style="--i:0;padding-left:4px;padding-right:4px">Tarea</div><div class="nodo claro pop" style="--i:2;padding-left:4px;padding-right:4px">Tarea</div><div class="nodo claro pop" style="--i:4;padding-left:4px;padding-right:4px">Tarea</div><div class="nodo claro pop" style="--i:6;padding-left:4px;padding-right:4px">Tarea</div><div class="nodo claro pop" style="--i:8;padding-left:4px;padding-right:4px">Tarea</div><div class="nodo claro pop" style="--i:10;padding-left:4px;padding-right:4px">Tarea</div></div>
+  </div>
+  <div class="est chico fija" style="--n:4;margin-top:12px">
+    <div class="per" data-p="4" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Responsable</b></div>
+    <div class="per" data-p="4" style="color:var(--c1)"><svg class="pop" style="--i:4"><use href="#p"/></svg><b>Colaborador</b></div>
+    <div class="per" data-p="4" style="color:var(--c1)"><svg class="pop" style="--i:8"><use href="#p"/></svg><b>Colaborador</b></div>
+    <div class="per" data-p="5" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Tú</b></div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>En qué va tu comisión</h1>
+  <p class="sub">Tres estados y un resultado.</p>
+  <div class="cuerpo">
+  <div class="est muchas" style="--n:4">
+    <div class="per" data-p="1" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Formándose</b><span>Se integran las personas.</span></div>
+    <div class="per" data-p="2" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>En los Consejos</b><span>Esperan su aval.</span></div>
+    <div class="per" data-p="3" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#sello"/></svg><b>Aprobada</b><span>Ya es oficial.</span></div>
+    <div class="per" data-p="4" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Evidencias</b><span>Ya puedes subirlas.</span></div>
+  </div>
+  <div class="via" data-p="1" style="--n:4"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>Una entrega cada trimestre</h1>
+  <p class="sub">Durante todo el año.</p>
+  <div class="cuerpo">
+  <div class="anio" data-p="1"><div class="nodo pop" style="--i:0">Trimestre 1<br><span class="zip" data-p="2"><span class="pop" style="--i:0;display:inline-block">.zip ✓</span></span></div><div class="nodo pop" style="--i:3">Trimestre 2<br><span class="zip" data-p="2"><span class="pop" style="--i:5;display:inline-block">.zip ✓</span></span></div><div class="nodo pop" style="--i:6">Trimestre 3<br><span class="zip" data-p="2"><span class="pop" style="--i:10;display:inline-block">.zip ✓</span></span></div><div class="nodo pop" style="--i:9">Trimestre 4<br><span class="zip" data-p="2"><span class="pop" style="--i:15;display:inline-block">.zip ✓</span></span></div></div>
+  <div class="lema" data-p="3">Nada se queda para el final.</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="D">
+  <h1>Si falta algo, se corrige</h1>
+  <p class="sub">La entrega regresa y la vuelves a enviar.</p>
+  <div class="cuerpo">
+  <div class="ciclo" data-p="1">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Tu comisión</b><span>Envía la evidencia.</span></div>
+    <div class="flecha">→</div>
+    <div class="per" data-p="1" style="color:var(--verde)"><svg class="pop" style="--i:5"><use href="#p"/></svg><b>Coordinación</b><span>La revisa y anota qué falta.</span></div>
+    <div class="flecha">→</div>
+    <div class="per" data-p="1" style="color:var(--c2)"><svg class="pop" style="--i:10"><use href="#hoja"/></svg><b>Corriges</b><span>Y la envías otra vez.</span></div>
+  </div>
+  </div>
+</section>
+
+<section class="lamina" data-l="E">
+  <h1>Formar una comisión</h1>
+  <p class="sub">Cinco pasos.</p>
+  <div class="cuerpo">
+  <div class="est muchas cinco" style="--n:5">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Se postulan</b><span>Los profesores.</span></div>
+    <div class="per" data-p="2" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#correo"/></svg><b>Invitas</b><span>Tú decides.</span></div>
+    <div class="per" data-p="3" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#sello"/></svg><b>Aceptan</b><span>Cada persona.</span></div>
+    <div class="per" data-p="4" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#candado"/></svg><b>Cierras</b><span>La comisión.</span></div>
+    <div class="per" data-p="5" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Consejos</b><span>Dan su aval.</span></div>
+  </div>
+  <div class="via" data-p="1" style="--n:5"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="F">
+  <h1>Lo que sigue</h1>
+  <p class="sub">Después de enviar la solicitud.</p>
+  <div class="cuerpo">
+  <div class="est muchas" style="--n:4">
+    <div class="per" data-p="1" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Consejos</b><span>Dan su aval.</span></div>
+    <div class="per" data-p="2" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#sello"/></svg><b>Subdirección Académica</b><span>Aprueba la comisión.</span></div>
+    <div class="per" data-p="3" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>Oficio</b><span>Queda firmado.</span></div>
+    <div class="per" data-p="4" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Evidencias</b><span>Ya se pueden subir.</span></div>
+  </div>
+  <div class="via" data-p="1" style="--n:4"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>
