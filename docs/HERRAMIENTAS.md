@@ -6,6 +6,10 @@ entra directo a la herramienta.
 
 Una herramienta nueva es una ruta `herramientas/<nombre>` en `app/Modules/Herramientas/module.json` (entrada de `menu`, de `consulta` y ruta).
 
+## Asistencias
+
+`herramientas/asistencias` (personal) y `herramientas/mis-asistencias` (alumnado) son del módulo Grupos y sí guardan datos: `docs/ACUERDOS_DE_EVALUACION.md`.
+
 ## Generador de QR (`/herramientas/qr`)
 
 - Se genera en el navegador con `public/assets/js/herramienta-qr.js` y `public/assets/vendor/qrcode/qrcode.js` (MIT, copia local).

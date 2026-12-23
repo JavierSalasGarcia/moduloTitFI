@@ -76,7 +76,7 @@ final class Servidor
                 case 'initialize':
                     $v = in_array($p['protocolVersion'] ?? '', self::VERSIONES, true) ? $p['protocolVersion'] : self::VERSIONES[0];
                     return self::ok($id, ['protocolVersion' => $v, 'capabilities' => ['tools' => new \stdClass()],
-                        'serverInfo' => ['name' => 'trazafi', 'title' => 'Traza FI · Facultad de Ingeniería UAEMéx', 'version' => '1.2.1'],
+                        'serverInfo' => ['name' => 'trazafi', 'title' => 'Traza FI · Facultad de Ingeniería UAEMéx', 'version' => '1.3.0'],
                         'instructions' => self::instrucciones()]);
                 case 'ping':
                     return self::ok($id, new \stdClass());
@@ -139,7 +139,7 @@ final class Servidor
                     'limite' => ['type' => 'integer', 'description' => 'Cuántas personas devolver (25 por omisión, 100 como máximo), para subconjuntos grandes.']]],
                 'annotations' => ['readOnlyHint' => true, 'openWorldHint' => false]],
             ['name' => 'trazafi_receta', 'title' => 'Cómo armar una acción compuesta',
-                'description' => 'Devuelve los campos exactos para las acciones cuyo formulario depende de JavaScript y no se ve completo con trazafi_abrir: "reunion" (convocar una reunión con personas y horas posibles), "mensaje" (escribir a una persona o a un área), "aviso" (aviso oficial a un público), "metas" (avance del Plan de Desarrollo y revisión de evidencias), "comision" (comisiones del Plan), "acreditacion", "oficio" (redactar y mandar a firma) y "firma" (documentos por firmar). Sin argumento lista las recetas. Úsala antes de trazafi_enviar en esas tareas.',
+                'description' => 'Devuelve los campos exactos para las acciones cuyo formulario depende de JavaScript y no se ve completo con trazafi_abrir: "reunion" (convocar una reunión con personas y horas posibles), "mensaje" (escribir a una persona o a un área), "aviso" (aviso oficial a un público), "metas" (avance del Plan de Desarrollo y revisión de evidencias), "comision" (comisiones del Plan), "acreditacion", "oficio" (redactar y mandar a firma), "justificante" (resolver las solicitudes de justificante de inasistencia) y "firma" (documentos por firmar). Sin argumento lista las recetas. Úsala antes de trazafi_enviar en esas tareas.',
                 'inputSchema' => ['type' => 'object', 'properties' => ['tarea' => ['type' => 'string', 'enum' => array_keys(Recetas::todas())]]],
                 'annotations' => ['readOnlyHint' => true, 'openWorldHint' => false]],
             ['name' => 'trazafi_abrir', 'title' => 'Abrir una página',

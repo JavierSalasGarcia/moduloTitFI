@@ -27,6 +27,7 @@ final class FirmasController extends Controller
 
     public function index(): void
     {
+        self::cerrarVencidas();
         $bandeja = ($_GET['bandeja'] ?? '') === 'mias' ? 'mias' : 'firmar';
         $vista   = ($_GET['vista'] ?? '') === 'terminadas' ? 'terminadas' : 'activas';
         $filtroEstado = $vista === 'activas' ? "s.estado = 'en_ruta'" : "s.estado <> 'en_ruta'";
@@ -199,7 +200,7 @@ final class FirmasController extends Controller
                   && ($s['modo'] === 'paralela' || (int) $mio['orden'] === (int) $s['paso_actual']);
         $maxOrden = $firmantes ? max(array_map(fn($f) => (int) $f['orden'], $firmantes)) : 1;
         $esCreador = (int) $s['creador_id'] === Auth::id();
-        $puedeAnexar = $s['estado'] === 'en_ruta'
+        $puedeAnexar = $s['estado'] === 'en_ruta' && ($esCreador || !$s['vence_en'])
             && ($esCreador || ($mio && (int) $mio['orden'] <= (int) $s['paso_actual']))
             && ($s['modo'] === 'paralela' || (int) $s['paso_actual'] < $maxOrden);
         $usuarioFirma = Database::una('SELECT totp_secret FROM usuarios WHERE id = ?', [Auth::id()]);
@@ -226,6 +227,7 @@ final class FirmasController extends Controller
             'meToca'      => $meToca,
             'esCreador'   => $esCreador,
             'puedeAnexar' => $puedeAnexar,
+            'miArea' => json_decode((string) ($mio['area'] ?? ''), true),
             'puedeCancelar' => $s['estado'] === 'en_ruta' && ($esCreador || Auth::tieneRol('admin')),
             'tengoSello'  => (bool) Database::una(
                 'SELECT 1 FROM usuario_firmas WHERE usuario_id = ?', [Auth::id()]),
@@ -375,6 +377,7 @@ final class FirmasController extends Controller
     /** Solicitud propia en ruta y firmante al que le toca; responde JSON de error en otro caso. */
     private function turnoJson(string $id): array
     {
+        self::cerrarVencidas();
         $s = Database::una('SELECT * FROM firma_solicitudes WHERE id = ?', [(int) $id]);
         $mio = $s ? Database::una("SELECT * FROM firma_firmantes WHERE solicitud_id = ? AND usuario_id = ? AND estado = 'pendiente'", [$s['id'], Auth::id()]) : null;
         $toca = $s && $mio && $s['estado'] === 'en_ruta' && ($s['modo'] === 'paralela' || (int) $mio['orden'] === (int) $s['paso_actual']);
@@ -472,7 +475,8 @@ final class FirmasController extends Controller
             $areas = is_array($areas) ? $areas : [];
             $ahora = new \DateTimeImmutable('now', new \DateTimeZone('America/Mexico_City'));
             foreach ($docs as $d) {
-                $a = $areas[(string) $d['id']] ?? null;
+                // Con un recuadro asignado en el documento (acuerdos de evaluación) la firma va siempre ahí.
+                $a = json_decode((string) ($mio['area'] ?? ''), true) ?: ($areas[(string) $d['id']] ?? null);
                 $area = is_array($a) ? \App\Modules\Titulacion\Services\FirmaArea::area($a['p'] ?? null, $a['x'] ?? null, $a['y'] ?? null, $a['w'] ?? null, $a['h'] ?? null) : null;
                 $fuente = $storage . '/' . ($d['archivo_firmado'] ?: $d['archivo']);
                 if (!is_file($fuente)) {
@@ -505,6 +509,14 @@ final class FirmasController extends Controller
             Database::ejecutar("INSERT INTO firma_eventos (solicitud_id, usuario_id, tipo, contenido) VALUES (?, ?, 'firma', ?)",
                 [$s['id'], Auth::id(), 'Documento(s) firmado(s) con firma autógrafa (garabato). Códigos: ' . implode(', ', array_column($nuevos, 'codigo')) . '.']);
             $pdo->commit();
+            if ($s['vence_en']) {
+                // Acuerdos que firma todo un grupo: solo se conserva la copia con todas las firmas; la huella de cada una queda en firma_autografas.
+                foreach ($nuevos as $n) {
+                    if ($n['d']['archivo_firmado']) {
+                        @unlink($storage . '/' . $n['d']['archivo_firmado']);
+                    }
+                }
+            }
         } catch (\RuntimeException $ex) {
             if (isset($pdo) && $pdo->inTransaction()) {
                 $pdo->rollBack();
@@ -576,7 +588,7 @@ final class FirmasController extends Controller
         $maxOrden = (int) Database::valor(
             'SELECT MAX(orden) FROM firma_firmantes WHERE solicitud_id = ?', [$s['id']]);
 
-        $puede = $s['estado'] === 'en_ruta'
+        $puede = $s['estado'] === 'en_ruta' && ((int) $s['creador_id'] === Auth::id() || !$s['vence_en'])
             && ((int) $s['creador_id'] === Auth::id() || ($mio && (int) $mio['orden'] <= (int) $s['paso_actual']))
             && ($s['modo'] === 'paralela' || (int) $s['paso_actual'] < $maxOrden);
         if (!$puede) {
@@ -804,6 +816,14 @@ final class FirmasController extends Controller
         }
     }
 
+    /** Solicitudes con plazo (vence_en): al terminar se cierran como «vencida» y quien no firmó queda sin firma. */
+    private static function cerrarVencidas(): void
+    {
+        if (!\App\Core\AccessControl::pending() && Database::valor("SELECT 1 FROM firma_solicitudes WHERE estado = 'en_ruta' AND vence_en <= NOW() LIMIT 1")) {
+            Database::ejecutar("UPDATE firma_solicitudes SET estado = 'vencida' WHERE estado = 'en_ruta' AND vence_en <= NOW()");
+        }
+    }
+
     /** Regenera la hoja de firmas (PDF de respaldo, solo FPDF). */
     private function regenerarHoja(int $solicitudId): void
     {
@@ -946,6 +966,7 @@ final class FirmasController extends Controller
     /** Solo el creador, los firmantes o admin ven la solicitud. */
     private function obtenerPropia(int $id): array
     {
+        self::cerrarVencidas();
         $s = Database::una(
             'SELECT s.*, u.nombre AS creador FROM firma_solicitudes s
                JOIN usuarios u ON u.id = s.creador_id WHERE s.id = ?', [$id]);

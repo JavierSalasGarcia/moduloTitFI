@@ -1,0 +1,53 @@
+---
+titulo: Acuerdos de evaluación y asistencia
+resumen: Tus grupos, el acuerdo de evaluación que firman los alumnos, la asistencia con QR o con Teams y los justificantes.
+roles: profesor, coordinador, titular, admin
+orden: 42
+pdf: profesor, coordinador, titular
+---
+# Acuerdos de evaluación y asistencia
+
+En {{menu:acuerdos-evaluacion}} llevas tus grupos: el acuerdo con el que evalúas, los alumnos y su asistencia. Usar la asistencia es opcional.
+
+## Tus grupos
+
+La Subdirección Académica puede cargar tus grupos al empezar el semestre. También puedes agregarlos y corregirlos tú, con «Agregar grupo» y «Editar».
+
+Cada grupo tiene un código de 6 letras y números, y un QR. Compártelo o proyéctalo con «Mostrar QR». Los alumnos piden unirse y tú los aceptas o los rechazas. Con «Cerrar el código» dejas de recibir solicitudes; puedes abrirlo de nuevo cuando quieras.
+
+## El acuerdo de evaluación
+
+Abre el grupo y presiona «Agregar acuerdo». Hay tres formas:
+
+- **Armarlo aquí y enviarlo a firma:** escribes cada rubro, su descripción y su valor. Los valores deben sumar 100. La plataforma arma el PDF con un recuadro de firma para cada alumno.
+- **Subir mi PDF y enviarlo a firma:** a tu documento se le agrega la hoja de firmas. Puede pesar hasta 3 MB.
+- **Subir mi archivo, sin firma:** un PDF o un .zip que tus alumnos solo consultan.
+
+Los alumnos tienen 8 días para firmar. Al terminar el plazo se cierra, y quien no firmó queda como «no firmó». En la página del grupo ves quién ya firmó y descargas el documento con las firmas. Si reemplazas el acuerdo, el anterior se cancela y todos firman el nuevo.
+
+## Pasar asistencia
+
+1. En tu celular abre {{menu:herramientas/asistencias}}, elige el grupo y presiona «Pasar asistencia».
+2. Presiona «Abrir la cámara» y acerca el QR de cada alumno. Verás su nombre y oirás un tono.
+3. A quien no lleve su QR márcalo en «Lista a mano» y presiona «Guardar lista».
+
+El QR del alumno es el mismo todo el semestre y sirve con todos sus profesores. Cada lectura cuenta una sola vez por sesión.
+
+## Sesiones en Teams
+
+En Teams abre la reunión, entra a «Asistencia» y descarga el reporte. En la página del grupo elige «Importar el reporte de Teams». Se cuenta como presente quien estuvo conectado al menos la mitad del tiempo promedio de los participantes. Primero ves el resultado; se guarda hasta que lo confirmas. Los alumnos se reconocen por su correo.
+
+## Justificantes
+
+Cuando la coordinación o la Subdirección Académica aprueba un justificante, las faltas de esas fechas se justifican solas en tus grupos y recibes un aviso. El justificante solo corrige el porcentaje de asistencia: no exime de exámenes, trabajos ni prácticas, y la forma de entregarlos la acuerdas con el alumno. No verás documentos médicos.
+
+## Si coordinas un programa
+
+En {{menu:oficios-justificantes}} llegan las solicitudes de tus alumnos. Lee la solicitud y sus documentos, y decide:
+
+- **Aprobar:** el oficio se redacta solo, con la base legal que aprobaron los HH. Consejos en diciembre de 2026, y pasas a firmarlo.
+- **Negar:** explica por qué. El alumno puede corregir una sola vez; si la niegas de nuevo, es definitivo.
+
+Tienes una semana para responder. Con «Emitir un justificante» lo generas para uno o varios alumnos sin que lo soliciten, por ejemplo para un equipo que va a un torneo.
+
+Una ausencia de dos semanas o más no se justifica por esta vía: la valora cada profesor junto con la coordinación.

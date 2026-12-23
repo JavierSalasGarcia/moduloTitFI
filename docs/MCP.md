@@ -43,7 +43,7 @@ expedientes ni trámites; en auditoría (`mcp::personas`) quedan los filtros usa
 Los formularios que en el navegador se arman con JavaScript (selector de personas, tarjetas de reuniones) no muestran sus campos
 al leer la página. Cada receta da la ruta, los campos que espera el controlador y sus reglas: `reunion` (`POST /reuniones`),
 `mensaje` (`POST /tickets`), `aviso` (`POST /comunicados`), `metas` (consultar el tablero y revisar evidencias), `comision`
-(comisiones del Plan de Desarrollo), `acreditacion`, `oficio` (redactar y mandar a firma) y `firma` (consultar y rechazar; firmar
+(comisiones del Plan de Desarrollo), `acreditacion`, `oficio` (redactar y mandar a firma), `justificante` (negar o emitir justificantes de inasistencia) y `firma` (consultar y rechazar; firmar
 se hace en el navegador). **Regla: cada función nueva o cambiada del sitio se revisa también aquí.** Al cambiar los campos de uno de esos controladores hay que
 actualizar su receta; `tools/prueba_e2e.py` falla si un campo de la receta ya no aparece en el controlador o si su ruta no existe. Para agregar una
 tarea compuesta nueva: una entrada en `Recetas::todas()` (el esquema toma las claves de ahí), su mención en la descripción de `trazafi_receta`, un ejemplo en el manual y subir `version` en `Servidor`.

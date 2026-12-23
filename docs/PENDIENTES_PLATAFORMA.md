@@ -22,6 +22,7 @@ se hace cuando el responsable del sitio lo pide.
 
 ## Depende de otros o de una fecha
 
+- **Acuerdos de evaluación** (`docs/ACUERDOS_DE_EVALUACION.md`): cargar los grupos con el CSV al cerrar las inscripciones, probar el escáner de asistencia con un celular real y registrar al titular de la Coordinación de Sistemas Energéticos Sustentables (mientras tanto, sus solicitudes de justificante llegan a la Subdirección).
 - **6 de enero de 2027:** enviar los oficios de la comisión de cursos ya firmados, por Outlook, cuando el responsable lo pida.
   Nada se envía al profesorado en vacaciones.
 - **Tutoriales:** faltan párrafos por grabar en los videos 7, 9, 21 y 26 (`/herramientas/voz-tutoriales`).

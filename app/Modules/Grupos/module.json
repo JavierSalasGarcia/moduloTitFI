@@ -1,0 +1,285 @@
+{
+  "clave": "grupos",
+  "nombre": "Acuerdos de Evaluación",
+  "version": "1.0.0",
+  "descripcion": "Grupos de los profesores, acuerdo de evaluación con firma de los alumnos, asistencia con QR o con el reporte de Teams y justificantes de inasistencia.",
+  "roles": [],
+  "menu": [
+    {
+      "seccion": "DOCUMENTOS",
+      "titulo": "Acuerdos de Evaluación",
+      "ruta": "acuerdos-evaluacion",
+      "roles": [
+        "admin",
+        "titular",
+        "operativo",
+        "coordinador",
+        "profesor"
+      ],
+      "orden": 35,
+      "descripcion": "Tus grupos, el acuerdo de evaluación que firman tus alumnos y su asistencia.",
+      "condicion": "App\\Modules\\Grupos\\Services\\Grupos::esPersonal"
+    },
+    {
+      "seccion": "RECURSOS",
+      "titulo": "Pasar asistencia",
+      "ruta": "herramientas/asistencias",
+      "roles": [
+        "admin",
+        "titular",
+        "operativo",
+        "coordinador",
+        "profesor"
+      ],
+      "orden": 41,
+      "descripcion": "Escanea con tu celular el QR de tus alumnos o marca la lista a mano.",
+      "condicion": "App\\Modules\\Grupos\\Services\\Grupos::esPersonal"
+    },
+    {
+      "seccion": "RECURSOS",
+      "titulo": "Mis asistencias",
+      "ruta": "herramientas/mis-asistencias",
+      "roles": [
+        "alumno"
+      ],
+      "orden": 41,
+      "descripcion": "Tu porcentaje de asistencia por materia, tu QR y tus justificantes.",
+      "condicion": "App\\Modules\\Grupos\\Services\\Grupos::esAlumno"
+    },
+    {
+      "seccion": "RECURSOS",
+      "titulo": "Justificantes de inasistencia",
+      "ruta": "oficios-justificantes",
+      "roles": [
+        "admin",
+        "titular",
+        "operativo",
+        "coordinador",
+        "profesor"
+      ],
+      "orden": 42,
+      "descripcion": "Solicitudes de los alumnos por aprobar o negar, y justificantes que emite tu área.",
+      "condicion": "App\\Modules\\Grupos\\Services\\Justificantes::resuelve"
+    }
+  ],
+  "consulta": [
+    {
+      "ruta": "acuerdos-evaluacion",
+      "titulo": "Acuerdos de Evaluación",
+      "descripcion": "Grupos del profesor, acuerdo de evaluación con firma de los alumnos, código para unirse y asistencia.",
+      "palabras": "acuerdo evaluacion rubros grupo grupos materia codigo unirse alumnos firma calificar criterios porcentaje",
+      "condicion": "App\\Modules\\Grupos\\Services\\Grupos::esPersonal"
+    },
+    {
+      "ruta": "herramientas/asistencias",
+      "titulo": "Pasar asistencia",
+      "descripcion": "Escanear el QR de los alumnos, marcar la lista a mano o importar el reporte de asistencia de Teams.",
+      "palabras": "asistencia lista pasar escanear qr teams reporte faltas",
+      "condicion": "App\\Modules\\Grupos\\Services\\Grupos::esPersonal"
+    },
+    {
+      "ruta": "herramientas/mis-asistencias",
+      "titulo": "Mis asistencias",
+      "descripcion": "Porcentaje de asistencia por materia, QR del semestre, unirse a un grupo y justificantes.",
+      "palabras": "asistencia faltas porcentaje qr justificante justificar inasistencia grupo codigo unirme acuerdo evaluacion",
+      "condicion": "App\\Modules\\Grupos\\Services\\Grupos::esAlumno"
+    },
+    {
+      "ruta": "herramientas/mis-asistencias/justificante",
+      "titulo": "Solicitar un justificante",
+      "descripcion": "Pide a tu coordinación que justifique inasistencias por eventos o por salud, con tus documentos.",
+      "palabras": "justificante justificar faltas inasistencia enfermedad medico evento deportivo congreso coordinador",
+      "condicion": "App\\Modules\\Grupos\\Services\\Grupos::esAlumno"
+    },
+    {
+      "ruta": "oficios-justificantes",
+      "titulo": "Justificantes de inasistencia",
+      "descripcion": "Aprobar o negar solicitudes de alumnos y emitir justificantes.",
+      "palabras": "justificante faltas inasistencia aprobar negar alumno oficio coordinacion",
+      "condicion": "App\\Modules\\Grupos\\Services\\Justificantes::resuelve"
+    }
+  ],
+  "pendientes": "App\\Modules\\Grupos\\Services\\Grupos::pendientes",
+  "rutas": {
+    "GET /acuerdos-evaluacion": [
+      "App\\Modules\\Grupos\\GruposController",
+      "index"
+    ],
+    "GET /acuerdos-evaluacion/nuevo": [
+      "App\\Modules\\Grupos\\GruposController",
+      "nuevo"
+    ],
+    "POST /acuerdos-evaluacion/nuevo": [
+      "App\\Modules\\Grupos\\GruposController",
+      "crear"
+    ],
+    "GET /acuerdos-evaluacion/cargar": [
+      "App\\Modules\\Grupos\\GruposController",
+      "cargar"
+    ],
+    "POST /acuerdos-evaluacion/cargar": [
+      "App\\Modules\\Grupos\\GruposController",
+      "importar"
+    ],
+    "GET /acuerdos-evaluacion/plantilla": [
+      "App\\Modules\\Grupos\\GruposController",
+      "plantilla"
+    ],
+    "GET /acuerdos-evaluacion/personas": [
+      "App\\Modules\\Grupos\\GruposController",
+      "personas"
+    ],
+    "GET /acuerdos-evaluacion/unirse": [
+      "App\\Modules\\Grupos\\GruposController",
+      "unirse"
+    ],
+    "POST /acuerdos-evaluacion/unirse": [
+      "App\\Modules\\Grupos\\GruposController",
+      "pedirUnirse"
+    ],
+    "GET /acuerdos-evaluacion/materia/{id}": [
+      "App\\Modules\\Grupos\\GruposController",
+      "materia"
+    ],
+    "GET /acuerdos-evaluacion/{id}": [
+      "App\\Modules\\Grupos\\GruposController",
+      "ver"
+    ],
+    "GET /acuerdos-evaluacion/{id}/editar": [
+      "App\\Modules\\Grupos\\GruposController",
+      "editar"
+    ],
+    "POST /acuerdos-evaluacion/{id}/editar": [
+      "App\\Modules\\Grupos\\GruposController",
+      "actualizar"
+    ],
+    "POST /acuerdos-evaluacion/{id}/archivar": [
+      "App\\Modules\\Grupos\\GruposController",
+      "archivar"
+    ],
+    "GET /acuerdos-evaluacion/{id}/codigo": [
+      "App\\Modules\\Grupos\\GruposController",
+      "codigo"
+    ],
+    "POST /acuerdos-evaluacion/{id}/abrir": [
+      "App\\Modules\\Grupos\\GruposController",
+      "abrir"
+    ],
+    "POST /acuerdos-evaluacion/{id}/resolver": [
+      "App\\Modules\\Grupos\\GruposController",
+      "resolver"
+    ],
+    "GET /acuerdos-evaluacion/{id}/acuerdo": [
+      "App\\Modules\\Grupos\\GruposController",
+      "acuerdo"
+    ],
+    "POST /acuerdos-evaluacion/{id}/acuerdo": [
+      "App\\Modules\\Grupos\\GruposController",
+      "guardarAcuerdo"
+    ],
+    "GET /acuerdos-evaluacion/{id}/archivo": [
+      "App\\Modules\\Grupos\\GruposController",
+      "archivoAcuerdo"
+    ],
+    "GET /acuerdos-evaluacion/{id}/asistencia/exportar": [
+      "App\\Modules\\Grupos\\AsistenciasController",
+      "exportar"
+    ],
+    "POST /acuerdos-evaluacion/{id}/sesion": [
+      "App\\Modules\\Grupos\\AsistenciasController",
+      "crearSesion"
+    ],
+    "POST /acuerdos-evaluacion/{id}/teams": [
+      "App\\Modules\\Grupos\\AsistenciasController",
+      "teams"
+    ],
+    "POST /acuerdos-evaluacion/{id}/teams/guardar": [
+      "App\\Modules\\Grupos\\AsistenciasController",
+      "guardarTeams"
+    ],
+    "GET /herramientas/asistencias": [
+      "App\\Modules\\Grupos\\AsistenciasController",
+      "index"
+    ],
+    "GET /herramientas/asistencia/{id}": [
+      "App\\Modules\\Grupos\\AsistenciasController",
+      "ver"
+    ],
+    "POST /herramientas/asistencia/{id}/escanear": [
+      "App\\Modules\\Grupos\\AsistenciasController",
+      "escanear"
+    ],
+    "POST /herramientas/asistencia/{id}/lista": [
+      "App\\Modules\\Grupos\\AsistenciasController",
+      "lista"
+    ],
+    "POST /herramientas/asistencia/{id}/eliminar": [
+      "App\\Modules\\Grupos\\AsistenciasController",
+      "eliminar"
+    ],
+    "GET /herramientas/mis-asistencias": [
+      "App\\Modules\\Grupos\\AsistenciasController",
+      "mias"
+    ],
+    "GET /herramientas/mi-qr": [
+      "App\\Modules\\Grupos\\AsistenciasController",
+      "miQr"
+    ],
+    "GET /herramientas/mis-asistencias/justificante": [
+      "App\\Modules\\Grupos\\JustificantesController",
+      "solicitud"
+    ],
+    "POST /herramientas/mis-asistencias/justificante": [
+      "App\\Modules\\Grupos\\JustificantesController",
+      "solicitar"
+    ],
+    "GET /herramientas/mis-asistencias/justificante/{id}": [
+      "App\\Modules\\Grupos\\JustificantesController",
+      "miJustificante"
+    ],
+    "POST /herramientas/mis-asistencias/justificante/{id}/corregir": [
+      "App\\Modules\\Grupos\\JustificantesController",
+      "subsanar"
+    ],
+    "POST /herramientas/mis-asistencias/justificante/{id}/enviar": [
+      "App\\Modules\\Grupos\\JustificantesController",
+      "enviar"
+    ],
+    "GET /oficios-justificantes": [
+      "App\\Modules\\Grupos\\JustificantesController",
+      "index"
+    ],
+    "GET /oficios-justificantes/nuevo": [
+      "App\\Modules\\Grupos\\JustificantesController",
+      "nuevo"
+    ],
+    "POST /oficios-justificantes/nuevo": [
+      "App\\Modules\\Grupos\\JustificantesController",
+      "emitir"
+    ],
+    "GET /oficios-justificantes/personas": [
+      "App\\Modules\\Grupos\\JustificantesController",
+      "personas"
+    ],
+    "GET /oficios-justificantes/{id}": [
+      "App\\Modules\\Grupos\\JustificantesController",
+      "ver"
+    ],
+    "POST /oficios-justificantes/{id}/aprobar": [
+      "App\\Modules\\Grupos\\JustificantesController",
+      "aprobar"
+    ],
+    "POST /oficios-justificantes/{id}/negar": [
+      "App\\Modules\\Grupos\\JustificantesController",
+      "negar"
+    ],
+    "GET /justificantes-inasistencia/{id}/documento/{aid}": [
+      "App\\Modules\\Grupos\\JustificantesController",
+      "archivo"
+    ],
+    "GET /justificantes-inasistencia/{id}/oficio": [
+      "App\\Modules\\Grupos\\JustificantesController",
+      "oficio"
+    ]
+  }
+}

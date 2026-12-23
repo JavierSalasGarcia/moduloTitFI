@@ -19,6 +19,8 @@ final class Plantillas
     public const LIBRE = 'libre';
     public const JUSTIFICANTE = 'justificante';
     public const NOMBRES = [self::LIBRE => 'Oficio libre', self::JUSTIFICANTE => 'Justificante de faltas de alumnos'];
+    /** Oficio que se arma solo al aprobar un justificante (docs/ACUERDOS_DE_EVALUACION.md); no se elige en «Emitir oficio». */
+    public const JUSTIFICANTE_ACUERDO = 'justificante_acuerdo';
     public const MAX_ANEXOS = 6;
     private const EXT_ANEXOS = ['pdf', 'jpg', 'jpeg', 'png'];
 
@@ -77,6 +79,42 @@ final class Plantillas
             . $tabla . '<p>' . self::PARRAFO_2 . '</p><p>' . self::PARRAFO_3 . '</p>';
         $asunto = trim((string) ($in['asunto'] ?? '')) !== '' ? (string) $in['asunto'] : self::ASUNTO_JUSTIFICANTE;
         return ['asunto' => $asunto, 'cuerpo' => $cuerpo, 'datos' => ['periodo' => $periodo, 'motivo' => $motivo, 'alumnos' => $alumnos]];
+    }
+
+    /**
+     * Oficio del justificante de inasistencias con la base legal de los criterios que aprobaron los HH. Consejos (sesiones ordinarias del 16 y
+     * 17 de diciembre de 2026). No menciona diagnósticos ni lleva anexos: los documentos los revisó el área y quedan en la solicitud.
+     * @param array{alumno:string,genero:?string,cuenta:string,programa:string,nivel:string,caso:string,evento:string,fechas:string} $d
+     * @return array{asunto:string,cargo:string,cuerpo:string}
+     */
+    public static function justificanteAcuerdo(array $d): array
+    {
+        $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+        $alumno = match ($d['genero']) { 'femenino' => 'la alumna', 'masculino' => 'el alumno', default => 'la persona estudiante' };
+        $posgrado = $d['nivel'] === 'posgrado';
+        $motivo = match ($d['caso']) {
+            'institucional' => 'su participación en «' . $e($d['evento']) . '», evento organizado, promovido o avalado institucionalmente por la Universidad Autónoma del Estado de México',
+            'externo' => 'su participación en «' . $e($d['evento']) . '», evento académico externo que cuenta con el visto bueno de esta área por su pertinencia y su contribución a la formación',
+            default => 'motivos de salud, con documentación médica expedida o convalidada por una institución pública de salud, que esta área tuvo a la vista',
+        };
+        $caso = match ($d['caso']) {
+            'institucional' => 'eventos institucionales y deportivos',
+            'externo' => 'eventos académicos externos',
+            default => 'enfermedad o accidente',
+        };
+        $fechas = str_starts_with($d['fechas'], 'del ') ? $d['fechas'] : 'del ' . $d['fechas'];
+        $reglas = $posgrado
+            ? 'los artículos 44 a 51 del Reglamento de los Estudios Avanzados'
+            : 'los artículos 107, 108, 110 y 111 del Reglamento de Facultades y Escuelas Profesionales';
+        $cuerpo = '<p>Por medio del presente se hace constar que se <b>justifican las inasistencias</b> de ' . $alumno . ' <b>' . $e($d['alumno']) . '</b>'
+            . ($d['cuenta'] !== '' ? ', con número de cuenta ' . $e($d['cuenta']) : '') . ($d['programa'] !== '' ? ', de ' . $e($d['programa']) : '')
+            . ', ' . $fechas . ', por ' . $motivo . '.</p>'
+            . '<p>Lo anterior con fundamento en los «Criterios para la justificación de inasistencias de los alumnos de Estudios Profesionales y de Estudios Avanzados», en el supuesto de ' . $caso
+            . ', que obtuvieron el aval del H. Consejo Académico en su sesión ordinaria del 16 de diciembre de 2026 y fueron aprobados por el H. Consejo de Gobierno de la Facultad de Ingeniería en su sesión ordinaria del 17 de diciembre de 2026.</p>'
+            . '<p>Este justificante es válido en todas las asignaturas que se cursan en esas fechas y tiene efectos exclusivamente en el cómputo del porcentaje de asistencia, conforme al artículo sexto transitorio de la Ley de la Universidad Autónoma del Estado de México y a '
+            . $reglas . '. No exime de presentar exámenes, trabajos ni prácticas, ni implica una calificación automática: corresponde acordar con cada profesor la forma y la fecha de entregarlos.</p>'
+            . '<p>Sin otro particular, se extiende el presente para los fines académicos a que haya lugar.</p>';
+        return ['asunto' => 'Justificante de inasistencias', 'cargo' => match ($d['genero']) { 'femenino' => 'Alumna', 'masculino' => 'Alumno', default => 'Estudiante' } . ' de la Facultad de Ingeniería', 'cuerpo' => $cuerpo];
     }
 
     // ------------------------------------------------------------------ anexos

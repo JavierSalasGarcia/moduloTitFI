@@ -17,6 +17,7 @@ Las coordinaciones de docencia y de posgrado atienden lo que sus alumnos y profe
 | Turnar protocolos y ratificar sínodos | {{menu:titulacion/protocolos}} | ¿Cómo atender los protocolos y los sínodos de titulación? |
 | Formar y cerrar una comisión | {{menu:metas}} | ¿Cómo formar una comisión del Plan de Desarrollo y enviarla a los Consejos? |
 | Programar varias reuniones con quien las preside | {{menu:reuniones}} | ¿Cómo programar varias reuniones de una vez y que otra persona las presida? |
+| Aprobar o negar justificantes de inasistencia | {{menu:oficios-justificantes}} | — |
 | Emitir, firmar y seguir un oficio | {{menu:oficios/subdireccion}} | ¿Cómo emitir, firmar y dar seguimiento a un oficio de tu área? |
 | Presentar un asunto a los HH. Consejos | {{menu:consejos/solicitudes}} | ¿Cómo presentar un asunto a los Consejos y consultar el dictamen? |
 | Publicar un aviso para mi programa | {{menu:eventos}} | ¿Cómo publicar un aviso o un evento? |

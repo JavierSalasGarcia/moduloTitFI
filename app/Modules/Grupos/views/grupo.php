@@ -1,0 +1,109 @@
+<?php /** @var array $g @var array $alumnos @var array $pendientes @var ?array $acuerdo @var array $cuentas @var array $sesiones @var array $justificantes @var string $enlace @var string $programa */
+use App\Core\Auth;
+use App\Modules\Grupos\Services\Acuerdos;
+use App\Modules\Grupos\Services\Justificantes;
+$id = (int) $g['id'];
+$csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
+$firmados = count(array_filter($acuerdo['firmantes'] ?? [], static fn(array $f): bool => $f['estado'] === 'firmado'));
+?>
+<style>
+.gr-cod{font:700 30px/1.1 ui-monospace,Consolas,monospace;letter-spacing:.14em;color:var(--verde-900)}
+.gr-sec{padding:20px;margin-bottom:18px}.gr-sec>h3{margin-top:0}
+.gr-cab{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.gr-cab h3{margin:0}
+.gr-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.gr-sec summary{cursor:pointer;font-weight:600;padding:8px 0}
+@media(max-width:620px){.gr-num{display:none}}
+</style>
+<p><a href="<?= url('acuerdos-evaluacion') ?>">← Mis grupos</a></p>
+<section class="card gr-sec">
+  <div class="gr-cab">
+    <div><strong><?= e($programa) ?></strong><br><span class="texto-suave">Grupo <?= e($g['grupo']) ?> · <?= e($g['periodo']) ?><?= $g['clave'] ? ' · ' . e($g['clave']) : '' ?><?= (int) $g['profesor_id'] !== Auth::id() ? ' · ' . e($g['profesor']) : '' ?><?= $g['activo'] ? '' : ' · Archivado' ?></span></div>
+    <div class="gr-acc">
+      <a class="btn btn-mini" href="<?= url("acuerdos-evaluacion/$id/editar") ?>">Editar</a>
+      <form method="post" action="<?= url("acuerdos-evaluacion/$id/archivar") ?>"><?= $csrf ?><input type="hidden" name="activo" value="<?= $g['activo'] ? 0 : 1 ?>"><button class="btn btn-mini"><?= $g['activo'] ? 'Archivar' : 'Reactivar' ?></button></form>
+    </div>
+  </div>
+  <div class="gr-cab" style="margin:0">
+    <div><span class="texto-suave">Código para unirse</span><br><span class="gr-cod"><?= e($g['codigo']) ?></span>
+      <span class="chip <?= $g['abierto'] ? 'estado-resuelto' : 'estado-cerrado' ?>"><?= $g['abierto'] ? 'Abierto' : 'Cerrado' ?></span></div>
+    <div class="gr-acc">
+      <a class="btn" href="<?= url("acuerdos-evaluacion/$id/codigo") ?>">Mostrar QR</a>
+      <button class="btn" type="button" data-copiar="<?= e($enlace) ?>">Copiar enlace</button>
+      <form method="post" action="<?= url("acuerdos-evaluacion/$id/abrir") ?>"><?= $csrf ?><input type="hidden" name="abierto" value="<?= $g['abierto'] ? 0 : 1 ?>"><button class="btn"><?= $g['abierto'] ? 'Cerrar el código' : 'Abrir el código' ?></button></form>
+    </div>
+  </div>
+</section>
+
+<section class="card gr-sec" id="acuerdo">
+  <div class="gr-cab"><h3>Acuerdo de evaluación</h3>
+    <div class="gr-acc">
+      <?php if ($acuerdo && ($acuerdo['archivo'] || $acuerdo['solicitud_id'])): ?><a class="btn" href="<?= url("acuerdos-evaluacion/$id/archivo") ?>"><?= icono('descargar') ?> Descargar</a><?php endif; ?>
+      <a class="btn <?= $acuerdo ? '' : 'btn-primario' ?>" href="<?= url("acuerdos-evaluacion/$id/acuerdo") ?>"><?= $acuerdo ? 'Reemplazar' : 'Agregar acuerdo' ?></a>
+    </div></div>
+  <?php if (!$acuerdo): ?><p class="texto-suave" style="margin:0">Todavía no hay acuerdo. Ármalo con tus rubros y envíalo a firma, o sube tu archivo.</p>
+  <?php else: ?>
+    <?php if ($acuerdo['rubros']) { require __DIR__ . '/_rubros.php'; } ?>
+    <?php if (!$acuerdo['solicitud_id']): ?><p class="texto-suave" style="margin:8px 0 0">Archivo publicado: <?= e((string) $acuerdo['nombre_archivo']) ?>. No pide firma.</p>
+    <?php else: ?>
+      <p style="margin:10px 0 0"><strong><?= $firmados ?> de <?= count($acuerdo['firmantes']) ?></strong> firmaron. <?php if ($acuerdo['firma_estado'] !== 'en_ruta' && strtotime((string) $acuerdo['vence_en']) > time()): ?>Ya respondieron todos.<?php else: ?><?= $acuerdo['abierto'] ? 'Se puede firmar hasta el ' : 'El plazo terminó el ' ?><?= e(date('d/m/Y H:i', (int) strtotime((string) $acuerdo['vence_en']))) ?> h.<?php endif; ?></p>
+      <details><summary>Ver quién firmó</summary><ul style="columns:2 240px;margin:6px 0;padding-left:18px">
+        <?php foreach ($acuerdo['firmantes'] as $f): ?><li><?= e($f['nombre']) ?> <span class="texto-suave">· <?= $f['estado'] === 'firmado' ? 'firmó' : ($f['estado'] === 'rechazado' ? 'rechazó' : ($acuerdo['abierto'] ? 'pendiente' : 'no firmó')) ?></span></li><?php endforeach; ?></ul></details>
+    <?php endif; ?>
+  <?php endif; ?>
+</section>
+
+<section class="card gr-sec" id="alumnos">
+  <?php if ($pendientes): ?>
+  <h3>Solicitudes para unirse (<?= count($pendientes) ?>)</h3>
+  <form method="post" action="<?= url("acuerdos-evaluacion/$id/resolver") ?>"><?= $csrf ?>
+    <?php foreach ($pendientes as $a): ?><label class="fila-solicitud" style="font-weight:400;margin:0"><input type="checkbox" name="alumno[]" value="<?= (int) $a['id'] ?>" checked style="width:20px;height:20px"><span class="fila-cuerpo"><strong><?= e($a['nombre']) ?></strong><span class="texto-suave"><?= e($a['email']) ?></span></span></label><?php endforeach; ?>
+    <div class="acciones-formulario" style="margin-bottom:20px"><button class="btn" name="accion" value="rechazar">Rechazar marcados</button><button class="btn btn-primario" name="accion" value="aceptar">Aceptar marcados</button></div>
+  </form>
+  <?php endif; ?>
+  <div class="gr-cab"><h3>Alumnos (<?= count($alumnos) ?>)</h3><?php if ($alumnos && $sesiones): ?><a class="btn btn-mini" href="<?= url("acuerdos-evaluacion/$id/asistencia/exportar") ?>"><?= icono('descargar') ?> Descargar asistencia</a><?php endif; ?></div>
+  <?php if (!$alumnos): ?><p class="texto-suave" style="margin:0">Nadie se ha unido todavía. Comparte el código o proyecta el QR.</p>
+  <?php else: ?>
+  <form method="post" action="<?= url("acuerdos-evaluacion/$id/resolver") ?>"><?= $csrf ?>
+  <div class="tabla-contenedor"><table class="tabla" data-no-cards data-no-sort><thead><tr><th style="width:34px"></th><th>Alumno</th><th class="gr-num">Asistencias</th><th class="gr-num">Justificadas</th><th class="gr-num">Faltas</th><th>Asistencia</th></tr></thead><tbody>
+    <?php foreach ($alumnos as $a): $c = $cuentas[(int) $a['usuario_id']]; ?><tr><td><input type="checkbox" name="alumno[]" value="<?= (int) $a['id'] ?>" aria-label="Marcar a <?= e($a['nombre']) ?>"></td><td><?= e($a['nombre']) ?></td><td class="gr-num"><?= $c['presentes'] ?></td><td class="gr-num"><?= $c['justificadas'] ?></td><td class="gr-num"><?= $c['faltas'] ?></td><td><?= $c['porcentaje'] === null ? '—' : '<strong>' . e((string) $c['porcentaje']) . ' %</strong>' ?></td></tr><?php endforeach; ?>
+  </tbody></table></div>
+  <div class="acciones-formulario"><button class="btn btn-mini" name="accion" value="rechazar" data-confirmar="¿Quitar del grupo a los alumnos marcados? Sus asistencias se conservan.">Quitar marcados</button></div>
+  </form>
+  <?php endif; ?>
+</section>
+
+<section class="card gr-sec" id="asistencia">
+  <h3>Asistencia</h3>
+  <?php if ($alumnos): ?>
+  <form method="post" action="<?= url("acuerdos-evaluacion/$id/sesion") ?>" class="gr-acc" style="align-items:end;margin-bottom:8px"><?= $csrf ?>
+    <label>Fecha<input type="date" name="fecha" required max="<?= date('Y-m-d') ?>" value="<?= date('Y-m-d') ?>"></label>
+    <label>Hora<input type="time" class="campo-hora" name="hora" required value="<?= date('H:00') ?>"></label>
+    <label style="flex:1;min-width:160px">Tema (opcional)<input type="text" name="tema" maxlength="160"></label>
+    <button class="btn btn-primario">Pasar asistencia</button>
+  </form>
+  <details><summary>Importar el reporte de Teams</summary>
+    <form method="post" enctype="multipart/form-data" action="<?= url("acuerdos-evaluacion/$id/teams") ?>"><?= $csrf ?>
+      <p class="texto-suave" style="margin-top:0">En Teams abre la reunión, entra a «Asistencia» y descarga el reporte. Cuenta como presente quien estuvo conectado al menos la mitad del tiempo promedio. Verás el resultado antes de guardar.</p>
+      <div class="gr-acc"><input type="file" name="reporte" data-max-mb="3" accept=".csv,.xlsx,.txt,.tsv" required aria-label="Reporte de Teams"><button class="btn">Revisar reporte</button></div>
+    </form></details>
+  <?php else: ?><p class="texto-suave">Para pasar asistencia primero acepta alumnos en el grupo.</p><?php endif; ?>
+  <?php if ($sesiones): ?>
+  <div class="tabla-contenedor" style="margin-top:12px"><table class="tabla" data-no-cards data-no-sort><thead><tr><th>Sesión</th><th>Tema</th><th>Presentes</th><th></th></tr></thead><tbody>
+    <?php foreach ($sesiones as $s): ?><tr><td><?= e(date('d/m/Y', (int) strtotime($s['fecha']))) ?> <span class="texto-suave"><?= e(substr($s['hora'], 0, 5)) ?></span></td><td><?= e($s['tema']) ?><?= $s['modalidad'] === 'teams' ? ' <span class="chip">Teams</span>' : '' ?></td><td><?= (int) $s['presentes'] ?></td><td><a class="btn btn-mini" href="<?= url('herramientas/asistencia/' . (int) $s['id']) ?>">Abrir</a></td></tr><?php endforeach; ?>
+  </tbody></table></div>
+  <?php endif; ?>
+</section>
+
+<?php if ($justificantes): ?>
+<section class="card gr-sec" id="justificantes">
+  <h3>Justificantes</h3>
+  <p class="texto-suave" style="margin-top:0">Los aprobó la coordinación o la Subdirección Académica y ya cuentan en el porcentaje. No eximen de exámenes, trabajos ni prácticas: acuerda la entrega con cada alumno.</p>
+  <div class="tabla-contenedor"><table class="tabla" data-no-cards data-no-sort><thead><tr><th>Alumno</th><th>Fechas</th><th>Motivo</th><th></th></tr></thead><tbody>
+    <?php foreach ($justificantes as $j): ?><tr><td><?= e($j['alumno']) ?></td><td><?= e(Justificantes::fechas($j)) ?></td><td><?= e($j['caso'] === 'salud' ? 'Salud' : Justificantes::CASOS[$j['caso']][0]) ?></td><td><?php if ($j['oficio_estado'] === 'firmado'): ?><a class="btn btn-mini" target="_blank" href="<?= url('justificantes-inasistencia/' . (int) $j['id'] . '/oficio') ?>">Ver oficio</a><?php else: ?><span class="texto-suave">Oficio en firma</span><?php endif; ?></td></tr><?php endforeach; ?>
+  </tbody></table></div>
+</section>
+<?php endif; ?>
+<script>
+document.querySelectorAll('[data-copiar]').forEach(function(b){b.addEventListener('click',function(){navigator.clipboard.writeText(b.dataset.copiar).then(function(){var t=b.textContent;b.textContent='Copiado';setTimeout(function(){b.textContent=t},1500)})})});
+document.querySelectorAll('[data-confirmar]').forEach(function(b){b.addEventListener('click',function(e){if(!confirm(b.dataset.confirmar))e.preventDefault()})});
+</script>

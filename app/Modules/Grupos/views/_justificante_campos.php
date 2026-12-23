@@ -1,0 +1,10 @@
+<?php /** Campos comunes de la solicitud y la emisión. @var array $previo */
+use App\Modules\Grupos\Services\Justificantes;
+$caso = (string) ($previo['caso'] ?? ''); ?>
+<style>.jc{display:flex!important;gap:10px;align-items:flex-start;border:1px solid var(--gris-100);border-radius:8px;padding:12px;margin:0 0 8px!important;cursor:pointer}.jc:has(:checked){border-color:var(--verde-700);background:var(--verde-050)}.jc input{width:auto;margin-top:3px}.jc small{display:block;font-weight:400}</style>
+<fieldset style="border:0;padding:0;margin:0 0 14px"><legend style="font-weight:600;margin-bottom:6px">Caso</legend>
+<?php foreach (Justificantes::CASOS as $k => $c): ?><label class="jc"><input type="radio" name="caso" value="<?= $k ?>" required data-docs="<?= e($c[2]) ?>"<?= $caso === $k ? ' checked' : '' ?>><span><?= e($c[0]) ?><small class="texto-suave"><?= e($c[1]) ?></small></span></label><?php endforeach; ?></fieldset>
+<label><span id="jc-evento">Nombre del evento</span><input type="text" name="evento" required maxlength="200" value="<?= e($previo['evento'] ?? '') ?>"></label>
+<div class="rejilla-2col"><label>Primer día de ausencia<input type="date" name="inicio" required value="<?= e($previo['inicio'] ?? '') ?>"></label><label>Último día<input type="date" name="fin" required value="<?= e($previo['fin'] ?? '') ?>"></label></div>
+<p class="ayuda-form" style="margin-top:-6px">Menos de dos semanas. Se solicita a más tardar 7 días después del evento, o del alta o el fin del reposo. Una ausencia más larga la valora cada profesor con la coordinación.</p>
+<script>(function(){function v(){var c=document.querySelector('[name=caso]:checked');if(!c)return;document.getElementById('jc-evento').textContent=c.value==='salud'?'Institución de salud que expidió o convalidó los documentos':'Nombre del evento';var d=document.getElementById('jc-docs');if(d)d.textContent=c.dataset.docs}document.querySelectorAll('[name=caso]').forEach(function(r){r.addEventListener('change',v)});document.addEventListener('DOMContentLoaded',v)})();</script>

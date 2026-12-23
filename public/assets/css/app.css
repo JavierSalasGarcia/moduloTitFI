@@ -356,7 +356,7 @@ li:last-child > .fila-solicitud { border-bottom: none; }
 .formulario label, form label { display: block; font-size: 13px; font-weight: 600; color: var(--texto); margin-bottom: 12px; }
 
 input[type="text"], input[type="email"], input[type="password"], input[type="number"],
-input[type="date"], input[type="datetime-local"], input[type="search"], input[type="file"],
+input[type="date"], input[type="time"].campo-hora, input[type="datetime-local"], input[type="search"], input[type="file"],
 select, textarea {
   width: 100%;
   padding: 8px 10px;

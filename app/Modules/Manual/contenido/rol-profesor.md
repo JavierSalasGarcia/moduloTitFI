@@ -13,6 +13,8 @@ Tu cuenta de profesora o profesor concentra lo que la Facultad te dirige (oficio
 
 | Necesito… | Dónde | Guía paso a paso |
 |---|---|---|
+| Llevar mis grupos y su acuerdo de evaluación | {{menu:acuerdos-evaluacion}} | — |
+| Pasar asistencia con el celular | {{menu:herramientas/asistencias}} | — |
 | Activar mi cuenta y ver mis oficios | {{menu:eventos/oficios}} | ¿Cómo activar tu cuenta de profesor y consultar tus oficios? |
 | Capturar mi plan horario | {{menu:plan-horario}} | ¿Cómo capturar tu Plan Horario? |
 | Firmar lo que espera mi firma | {{menu:firmas}} | ¿Cómo firmar documentos y verificar un PDF firmado? |

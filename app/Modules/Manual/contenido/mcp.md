@@ -79,7 +79,7 @@ No necesitas nombrarlas: el asistente elige cuál usar. Sirve conocerlas para en
 | `trazafi_buscar` | Encuentra una función por palabras. | No |
 | `trazafi_rutas` | Lista todas las páginas y acciones de un módulo. | No |
 | `trazafi_personas` | Encuentra personas por nombre y por datos complementarios; también áreas y programas. | No |
-| `trazafi_receta` | Indica cómo armar una reunión, un mensaje, un aviso o un oficio, formar comisiones, revisar metas y acreditaciones, y atender lo que tienes por firmar. | No |
+| `trazafi_receta` | Indica cómo armar una reunión, un mensaje, un aviso o un oficio, resolver una solicitud de justificante, formar comisiones, revisar metas y acreditaciones, y atender lo que tienes por firmar. | No |
 | `trazafi_abrir` | Lee una página: datos, tablas, enlaces y formularios. | No |
 | `trazafi_enviar` | Envía un formulario: crear, guardar, firmar, publicar, eliminar. | Sí, con confirmación |
 
@@ -119,6 +119,7 @@ Las frases son ejemplos; escribe como hablas.
 - «Lista las solicitudes de altas y bajas que siguen en revisión.»
 - «¿Qué protocolos de mi carrera esperan que los turne a revisores?»
 - «Prepara una solicitud a los Consejos con este texto y enséñamela antes de enviarla.»
+- «¿Qué solicitudes de justificante tengo por resolver?»
 
 ### Personal y titulares
 

@@ -18,6 +18,7 @@ Con tu cuenta de alumna o alumno llevas en línea tus trámites escolares y reci
 | Pedir altas y bajas de unidades de aprendizaje | {{menu:reinscripciones}} | ¿Cómo solicitar altas y bajas de unidades de aprendizaje? |
 | Enterarme de avisos, convocatorias y eventos | {{menu:eventos}} | — |
 | Consultar las constancias que me extendieron | {{menu:constancias}} | ¿Cómo pedir una constancia y consultar las que ya tienes? |
+| Ver mi asistencia, unirme a un grupo o pedir un justificante | {{menu:herramientas/mis-asistencias}} | — |
 | Pedir apoyo a un área | {{menu:tickets}} | — |
 | Tomar turno para que me atiendan | {{menu:fila}} | — |
 | Titularme | {{menu:titulacion/licenciatura}} | ¿Cómo titularte con trabajo escrito? / ¿Cómo titularte sin trabajo escrito? |

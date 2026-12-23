@@ -12,13 +12,14 @@ return [
         ['ruta' => 'oficios/subdireccion', 'descripcion' => 'Emitir oficio: redactar, numerar, enviar a firma y firmar los oficios de tu área (Subdirección, Coordinaciones y Departamentos).', 'palabras' => 'oficio emitir redactar firmar número de oficio coordinación subdirección justificante',
          'condicion' => 'App\\Modules\\Oficios\\OficiosAccess::puedeRedactar'],
     ],
-    'roles' => ['admin', 'titular', 'coordinador', 'operativo'],
+    // «profesor»: las coordinaciones suelen tener esa cuenta. Cada ruta comprueba el área; el archivo anterior no se abre a profesores (OficiosController).
+    'roles' => ['admin', 'titular', 'coordinador', 'operativo', 'profesor'],
     'menu'  => [
         ['seccion' => 'MI ESPACIO', 'titulo' => 'Archivo de oficios anteriores', 'ruta' => 'oficios',
          'roles' => ['admin', 'titular', 'coordinador', 'operativo'], 'orden' => 36],
         ['seccion' => 'MI ESPACIO', 'titulo' => 'Emitir oficio', 'ruta' => 'oficios/subdireccion',
          'descripcion' => 'Redacta, numera y firma los oficios de tu área: Subdirección, Coordinaciones y Departamentos.',
-         'roles' => ['admin', 'titular', 'operativo', 'coordinador'], 'condicion' => 'App\\Modules\\Oficios\\OficiosAccess::puedeRedactar', 'orden' => 35],
+         'roles' => ['admin', 'titular', 'operativo', 'coordinador', 'profesor'], 'condicion' => 'App\\Modules\\Oficios\\OficiosAccess::puedeRedactar', 'orden' => 35],
     ],
     'rutas' => [
         // Las rutas literales van antes que /oficios/{id}.

@@ -37,6 +37,7 @@ final class Pestanas
         'oficios' => ['titulo' => 'Oficios', 'descripcion' => 'Oficios firmados que recibes y, si tu área emite, los que redactas, firmas y archivas.', 'pestanas' => [
             ['eventos/oficios', 'Recibidos'],
             ['oficios/subdireccion', 'Emitir oficio', 'Redacta, numera y firma los oficios de tu área.'],
+            ['oficios-justificantes', 'Justificantes', 'Aprueba o niega las solicitudes de los alumnos y emite justificantes de inasistencia.'],
             ['oficios', 'Archivo de oficios anteriores'],
         ]],
         'agenda' => ['titulo' => 'Mi agenda', 'descripcion' => 'Tu calendario y tus reuniones: convoca, responde disponibilidad y comparte minutas.', 'pestanas' => [

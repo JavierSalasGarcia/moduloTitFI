@@ -149,6 +149,26 @@ T,
 LÍMITES: el justificante de faltas (lleva PDF anexos) y la firma se hacen en el navegador.
 T,
             ],
+            'justificante' => [
+                'titulo' => 'Justificantes de inasistencia: negar una solicitud o emitir uno para alumnos',
+                'ruta' => 'POST /oficios-justificantes/nuevo',
+                'controlador' => 'app/Modules/Grupos/JustificantesController.php',
+                'campos' => ['serie', 'alumnos', 'caso', 'evento', 'inicio', 'fin', 'descripcion'],
+                'texto' => <<<'T'
+Solo quien firma los oficios de una coordinación y el Subdirector Académico.
+1. SOLICITUDES: trazafi_abrir oficios-justificantes y abre cada una. Los documentos probatorios los revisa la persona en el navegador: no decidas por ella.
+2. APROBAR: trazafi_enviar con ruta "oficios-justificantes/{id}/aprobar". Justifica de inmediato las faltas en todas las materias del alumno, avisa a sus profesores y deja el oficio por firmar: confírmalo.
+3. NEGAR: ruta "oficios-justificantes/{id}/negar" y motivo (obligatorio; lo lee el alumno). La primera vez puede corregir; la segunda es definitiva.
+4. EMITIR sin solicitud: ruta "oficios-justificantes/nuevo" y campos:
+   - alumnos: lista de ids (trazafi_personas); un oficio por alumno, hasta 60
+   - caso: "institucional" (evento de la UAEMéx), "externo" (evento académico externo) o "salud"
+   - evento: nombre del evento o, en salud, la institución que expidió los documentos. No escribas diagnósticos
+   - inicio y fin: AAAA-MM-DD, menos de dos semanas y a más tardar 7 días después de terminar
+   - serie: área que lo emite, si la persona firma en más de una (está en el formulario)
+   - descripcion: nota interna, opcional
+5. Los oficios se firman en el navegador, en «Por firmar».
+T,
+            ],
             'firma' => [
                 'titulo' => 'Documentos por firmar: consultarlos y rechazar uno',
                 'ruta' => 'POST /firmas/{id}/rechazar',

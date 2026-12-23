@@ -34,6 +34,8 @@ final class Areas
         'ia' => 'coordinacion_de_docencia_de_la_licenciatura_en_ingenieria_en_inteligencia_artificial',
     ];
 
+    private const ESTUDIOS_AVANZADOS = 'coordinacion_de_estudios_avanzados';
+
     /** Series que ya existían antes de las áreas (comparten contador con Titulación y los Consejos). */
     private const SERIES_PROPIAS = ['subdireccion_academica' => 'subdireccion', 'departamento_de_evaluacion_profesional_y_grado' => 'jefatura'];
 
@@ -90,6 +92,24 @@ final class Areas
     public static function de(string $serie): ?array
     {
         return self::todas()[$serie] ?? null;
+    }
+
+    /** Área que atiende a los alumnos de un programa: su Coordinación de Docencia o, en posgrado, la Coordinación de Estudios Avanzados. */
+    public static function dePrograma(string $siglas, string $nivel): ?array
+    {
+        $clave = $nivel === 'posgrado' ? self::ESTUDIOS_AVANZADOS : (self::DOCENCIA[Catalogo::carreraPorSiglas($siglas)] ?? '');
+        foreach ($clave !== '' ? self::todas() : [] as $a) {
+            if ($a['clave'] === $clave) {
+                return $a;
+            }
+        }
+        return null;
+    }
+
+    /** ¿El área atiende alumnos (Subdirección, Coordinaciones de Docencia o Estudios Avanzados)? */
+    public static function atiendeAlumnos(array $a): bool
+    {
+        return $a['serie'] === self::SUBDIRECCION || $a['clave'] === self::ESTUDIOS_AVANZADOS || in_array($a['clave'], self::DOCENCIA, true);
     }
 
     /** Formato del número de la serie: el que haya fijado la administración, el histórico o «prefijo/{n}/{AAAA}». */

@@ -1,0 +1,168 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Modules\Grupos;
+
+use App\Core\AccessControl;
+use App\Core\Audit;
+use App\Core\Auth;
+use App\Core\Database;
+use App\Modules\Grupos\Services\Asistencias;
+use App\Modules\Grupos\Services\Grupos;
+use App\Modules\Grupos\Services\Justificantes;
+use App\Modules\Grupos\Services\ReporteTeams;
+
+/** «Herramientas → Pasar asistencia» (profesor) y «Herramientas → Mis asistencias» (alumno). */
+final class AsistenciasController extends Base
+{
+    /** @return array{0:array,1:array} grupo y sesión del profesor */
+    private function sesion(string $id): array
+    {
+        $s = Asistencias::sesion((int) $id);
+        $g = $s ? Grupos::propio((int) $s['grupo_id']) : null;
+        return $g ? [$g, $s] : $this->noEncontrado();
+    }
+
+    // ------------------------------------------------------------------ profesor
+
+    public function index(): void
+    {
+        if (!Grupos::esPersonal()) {
+            $this->noEncontrado();
+        }
+        $this->vista('pasar', ['titulo' => 'Pasar asistencia', 'grupos' => array_values(array_filter(Grupos::lista(Auth::id()), static fn(array $g): bool => (bool) $g['activo']))]);
+    }
+
+    public function crearSesion(string $id): void
+    {
+        $g = Grupos::propio((int) $id) ?? $this->noEncontrado();
+        $s = $this->intentar(fn(): int => Asistencias::crearSesion($g, $this->post('fecha'), $this->post('hora'), $this->post('tema')), 'acuerdos-evaluacion/' . $g['id'] . '#asistencia');
+        Audit::record('grupos::sesion', 'correcto', 'Sesión #' . $s . ' del grupo #' . $g['id']);
+        redirigir('herramientas/asistencia/' . $s);
+    }
+
+    /** Lista de la sesión y lector de QR. Solo esta página puede pedir la cámara. */
+    public function ver(string $id): void
+    {
+        [$g, $s] = $this->sesion($id);
+        header('Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), publickey-credentials-get=(self), publickey-credentials-create=(self)');
+        header('Cache-Control: no-store, private');
+        $this->vista('sesion', ['titulo' => 'Asistencia', 'g' => $g, 's' => $s, 'alumnos' => Grupos::alumnos((int) $g['id']),
+            'presentes' => array_column(Database::todas('SELECT usuario_id, metodo FROM gru_asistencias WHERE sesion_id = ?', [$s['id']]), 'metodo', 'usuario_id'),
+            'justificados' => Asistencias::justificadosEl((int) $g['id'], (string) $s['fecha'])]);
+    }
+
+    public function escanear(string $id): void
+    {
+        [$g, $s] = $this->sesion($id);
+        if (AccessControl::limited('grupos_escaner:' . Auth::id(), 400, 600)) {
+            $this->json(['ok' => false, 'mensaje' => 'Demasiadas lecturas. Espera unos minutos.'], 429);
+        }
+        $r = Asistencias::escanear($g, $s, $this->post('codigo'));
+        if ($r['nuevo']) {
+            Audit::record('grupos::asistencia_qr', 'correcto', 'Sesión #' . $s['id']);
+        }
+        $this->json($r + ['total' => (int) Database::valor('SELECT COUNT(*) FROM gru_asistencias WHERE sesion_id = ?', [$s['id']])]);
+    }
+
+    public function lista(string $id): void
+    {
+        [$g, $s] = $this->sesion($id);
+        Asistencias::lista($g, (int) $s['id'], (array) ($_POST['presente'] ?? []));
+        Audit::record('grupos::asistencia_manual', 'correcto', 'Sesión #' . $s['id']);
+        flash('exito', 'Lista guardada.');
+        redirigir('acuerdos-evaluacion/' . $g['id'] . '#asistencia');
+    }
+
+    public function eliminar(string $id): void
+    {
+        [$g, $s] = $this->sesion($id);
+        Database::ejecutar('DELETE FROM gru_sesiones WHERE id = ?', [$s['id']]);
+        Audit::record('grupos::sesion_eliminada', 'correcto', 'Sesión del ' . $s['fecha'] . ' del grupo #' . $g['id']);
+        flash('exito', 'Sesión eliminada con sus asistencias.');
+        redirigir('acuerdos-evaluacion/' . $g['id'] . '#asistencia');
+    }
+
+    /** Vista previa del reporte de Teams: no guarda nada todavía. */
+    public function teams(string $id): void
+    {
+        $g = Grupos::propio((int) $id) ?? $this->noEncontrado();
+        $r = $this->intentar(function (): array {
+            $a = $_FILES['reporte'] ?? null;
+            $ext = strtolower(pathinfo((string) ($a['name'] ?? ''), PATHINFO_EXTENSION));
+            if (!$a || $a['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($a['tmp_name']) || !in_array($ext, ['csv', 'txt', 'tsv', 'xlsx'], true) || $a['size'] > 3145728) {
+                throw new \InvalidArgumentException('Selecciona el reporte de asistencia que descargas de Teams (CSV o Excel, hasta 3 MB).');
+            }
+            $bytes = (string) file_get_contents($a['tmp_name']);
+            return ['reporte' => ReporteTeams::leer($bytes, $ext === 'xlsx'), 'huella' => hash('sha256', $bytes)];
+        }, 'acuerdos-evaluacion/' . $g['id'] . '#asistencia');
+        $_SESSION['reporte_teams'] = ['grupo' => (int) $g['id'], 't' => time()] + $r;
+        $this->vista('teams', ['titulo' => 'Reporte de Teams', 'g' => $g, 'reporte' => $r['reporte'], 'cruce' => Asistencias::cruzarTeams($g, $r['reporte'])]);
+    }
+
+    public function guardarTeams(string $id): void
+    {
+        $g = Grupos::propio((int) $id) ?? $this->noEncontrado();
+        $r = $_SESSION['reporte_teams'] ?? null;
+        unset($_SESSION['reporte_teams']);
+        $s = $this->intentar(function () use ($g, $r): int {
+            if (!$r || $r['grupo'] !== (int) $g['id'] || $r['t'] < time() - 3600) {
+                throw new \InvalidArgumentException('Vuelve a subir el reporte de Teams.');
+            }
+            return Asistencias::importarTeams($g, $r['reporte'], $r['huella'], $this->post('fecha'), $this->post('hora'));
+        }, 'acuerdos-evaluacion/' . $g['id'] . '#asistencia');
+        Audit::record('grupos::asistencia_teams', 'correcto', 'Sesión #' . $s . ' del grupo #' . $g['id']);
+        flash('exito', 'Asistencias de Teams guardadas. Puedes corregirlas a mano.');
+        redirigir('herramientas/asistencia/' . $s);
+    }
+
+    /** Concentrado de asistencia del grupo en CSV. */
+    public function exportar(string $id): void
+    {
+        $g = Grupos::propio((int) $id) ?? $this->noEncontrado();
+        $cuentas = Asistencias::cuentas((int) $g['id']);
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="asistencia_grupo_' . (int) $g['id'] . '.csv"');
+        header('Cache-Control: no-store, private');
+        $f = fopen('php://output', 'w');
+        fwrite($f, "\xEF\xBB\xBF");
+        fputcsv($f, ['Alumno', 'Correo', 'Asistencias', 'Justificadas', 'Faltas', 'Sesiones', 'Porcentaje'], ',', '"', '');
+        foreach (Grupos::alumnos((int) $g['id']) as $a) {
+            $c = $cuentas[(int) $a['usuario_id']];
+            fputcsv($f, csv_fila([$a['nombre'], $a['email'], $c['presentes'], $c['justificadas'], $c['faltas'], $c['total'], $c['porcentaje'] ?? '']), ',', '"', '');
+        }
+        fclose($f);
+        Audit::record('grupos::exportar', 'correcto', 'Grupo #' . $g['id']);
+        exit;
+    }
+
+    // ------------------------------------------------------------------ alumno
+
+    private function alumno(): int
+    {
+        return Grupos::esAlumno() ? Auth::id() : $this->noEncontrado();
+    }
+
+    public function mias(): void
+    {
+        $id = $this->alumno();
+        header('Cache-Control: no-store, private');
+        $materias = Grupos::deAlumno($id, ['aceptado', 'pendiente']);
+        foreach ($materias as &$m) {
+            $m['cuenta'] = $m['mi_estado'] === 'aceptado' ? Asistencias::cuentas((int) $m['id'], $id)[$id] ?? null : null;
+        }
+        unset($m);
+        $this->vista('mias', ['titulo' => 'Mis asistencias', 'materias' => $materias, 'justificantes' => Justificantes::deAlumno($id)]);
+    }
+
+    /** QR del semestre para imprimir o mostrar. */
+    public function miQr(): void
+    {
+        $id = $this->alumno();
+        AccessControl::exigirCorreoVerificado('obtener tu QR de asistencias');
+        header('Cache-Control: no-store, private');
+        $periodos = Asistencias::periodosQr();
+        $periodo = in_array($_GET['semestre'] ?? '', $periodos, true) ? (string) $_GET['semestre'] : $periodos[0];
+        $this->vista('mi_qr', ['titulo' => 'Mi QR de asistencias', 'periodos' => $periodos, 'periodo' => $periodo, 'codigo' => Asistencias::qr($id, $periodo), 'nombre' => (string) (Auth::usuario()['nombre'] ?? '')]);
+    }
+}

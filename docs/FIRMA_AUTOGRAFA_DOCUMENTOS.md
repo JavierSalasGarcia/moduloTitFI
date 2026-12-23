@@ -109,3 +109,7 @@ profesores a quienes se les dificulta hacer el trámite). No se bloquea en ning�
 - Muestra siempre las dos opciones; la electrónica deshabilitada con `FirmaElectronica::AVISO` mientras no esté autorizada.
 - Reutiliza el lienzo (`public/assets/js/oficios-trazo.js`) y el relevo por QR; no guardes el garabato por tu cuenta: la única copia guardada es la de abajo.
 - Si el PDF sale de la plataforma, registra su huella SHA-256 final para que `/verificar-pdf` pueda comprobarlo.
+
+## Plazo y recuadro asignado
+
+`firma_solicitudes.vence_en` cierra la solicitud en esa fecha (`vencida`): quien no firmó queda sin firma. `firma_firmantes.area` fija el recuadro de cada firmante y no se puede mover (`fijo` en `titulacion-firma-area.js`; el servidor ignora otro lugar). Los usan los acuerdos de evaluación. Con más de 8 firmantes la lista va plegada.

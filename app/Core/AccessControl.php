@@ -8,7 +8,7 @@ final class AccessControl
     public const PLAZO_DIAS = 7;
 
     /** Módulos con documentos o trámites de personas: no se abren sin correo verificado (docs/CUENTAS_SIN_VERIFICAR.md). */
-    public const CON_DOCUMENTOS = ['alumnos','asuntos','calendario','comisiones','concesiones','consejos','constancias','fila','firmas','formularios',
+    public const CON_DOCUMENTOS = ['alumnos','asuntos','calendario','comisiones','concesiones','consejos','constancias','fila','firmas','formularios','grupos',
         'ingesta','justificantes','libros','notificaciones','oficios','padron','posgrado','profesores','puestos','reinscripciones','reuniones','solicitudes','teams','tickets','titulacion'];
     /** Partes con documentos de módulos que sí se abren (avisos, concursos, perfil). */
     public const RUTAS_CON_DOCUMENTOS = '#^/(eventos/(oficios|expediente|acreditacion|evidencia|asistencia|estadisticas)|concursos/(gestion|[^/]+/recibos)|perfil/cambios)(/|$)#D';

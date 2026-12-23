@@ -159,6 +159,13 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
   </ul>
 </section>
 <?php endif; ?>
+<?php if (\App\Core\Auth::tieneRol('alumno')): ?>
+<section class="card" style="padding:20px;margin-bottom:18px" id="qr-asistencias">
+  <h3 style="margin-top:0">Mi QR de asistencias</h3>
+  <p class="texto-suave">Tus profesores lo escanean para registrar tu asistencia. Es el mismo todo el semestre: puedes imprimirlo o mostrarlo en tu celular.</p>
+  <a class="btn btn-primario" href="<?= url('herramientas/mi-qr') ?>">Ver e imprimir mi QR</a>
+</section>
+<?php endif; ?>
 <?php if (!empty($profesor)): ?>
 <section class="card" style="padding:20px;margin-bottom:18px" id="directorio">
   <h3 style="margin-top:0">Mi nombre en el directorio de profesores</h3>

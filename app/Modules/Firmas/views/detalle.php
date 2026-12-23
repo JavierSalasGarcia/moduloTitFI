@@ -15,6 +15,9 @@
       <p class="descripcion-solicitud"><?= nl2br(e($s['mensaje'])) ?></p>
     <?php endif; ?>
 
+    <?php if (!empty($s['vence_en'])): ?>
+      <p class="flash flash-alerta" role="note"><?= $s['estado'] === 'vencida' ? 'El plazo para firmar terminó el' : 'Se firma antes del' ?> <strong><?= e(date('d/m/Y', (int) strtotime((string) $s['vence_en']))) ?> a las <?= e(date('H:i', (int) strtotime((string) $s['vence_en']))) ?> h</strong>.</p>
+    <?php endif; ?>
     <?php if ($s['modo'] === 'secuencial'): ?>
       <div class="ruta-flujo">
         <?php $ultimoOrden = null; foreach ($firmantes as $i => $f): ?>
@@ -53,6 +56,8 @@
       </table>
     </div>
 
+    <?php $muchos = count($firmantes) > 8;   // un grupo completo: la lista va plegada para no alejar la firma
+    if ($muchos): ?><details><summary style="cursor:pointer;font-weight:600;padding:8px 0">Firmantes (<?= count(array_filter($firmantes, static fn(array $f): bool => $f['estado'] === 'firmado')) ?> de <?= count($firmantes) ?> firmaron) y bitácora</summary><?php endif; ?>
     <h3 class="subtitulo">Firmantes</h3>
     <div class="tabla-contenedor">
       <table class="tabla">
@@ -61,9 +66,9 @@
           <?php foreach ($firmantes as $f): ?>
             <tr>
               <td class="monoespacio"><?= (int) $f['orden'] ?></td>
-              <td><?= e($f['nombre']) ?> <small class="texto-suave oculta-movil"><?= e($f['email']) ?></small></td>
+              <td><?= e($f['nombre']) ?><?php if (!Auth::tieneRol('alumno')): ?> <small class="texto-suave oculta-movil"><?= e($f['email']) ?></small><?php endif; ?></td>
               <td>
-                <span class="chip estado-<?= $f['estado'] === 'firmado' ? 'resuelto' : ($f['estado'] === 'rechazado' ? 'cerrado' : 'pendiente') ?>"><?= e($f['estado']) ?></span>
+                <span class="chip estado-<?= $f['estado'] === 'firmado' ? 'resuelto' : ($f['estado'] === 'rechazado' ? 'cerrado' : 'pendiente') ?>"><?= $f['estado'] === 'pendiente' && $s['estado'] === 'vencida' ? 'no firmó' : e($f['estado']) ?></span>
                 <?php if ($f['estado'] === 'rechazado' && $f['motivo_rechazo']): ?>
                   <small class="texto-suave">· <?= e($f['motivo_rechazo']) ?></small>
                 <?php endif; ?>
@@ -90,9 +95,10 @@
         </li>
       <?php endforeach; ?>
     </ul>
+    <?php if ($muchos): ?></details><?php endif; ?>
     <?php if ($meToca): ?>
       <h3 class="subtitulo" id="lugar-firma">Dónde va tu firma</h3>
-      <p class="texto-suave" style="margin:0 0 8px">Mueve el recuadro verde al lugar de tu firma y cambia su tamaño desde la esquina. Los recuadros grises son de quienes ya firmaron.</p>
+      <p class="texto-suave" style="margin:0 0 8px"><?= $miArea ? 'Tu firma se estampa en el recuadro verde, junto a tu nombre.' : 'Mueve el recuadro verde al lugar de tu firma y cambia su tamaño desde la esquina.' ?> Los recuadros grises son de quienes ya firmaron.</p>
       <?php foreach ($documentos as $vd): if ($vd['tipo'] !== 'hoja_firmas'): ?>
         <h4 style="margin:12px 0 6px;font-size:15px"><?= e($vd['nombre']) ?></h4>
         <div class="visor-firma" data-doc="<?= (int) $vd['id'] ?>" data-pdf="<?= e(url_archivo('firmas/documento/' . $vd['id']) . ($vd['archivo_firmado'] ? '?v=firmado' : '')) ?>" data-ocupadas="<?= e((string) json_encode($lugares[(int) $vd['id']] ?? [], JSON_UNESCAPED_UNICODE)) ?>"
@@ -208,7 +214,7 @@
   document.querySelectorAll('.visor-firma').forEach(function (v) {
     var est = v.nextElementSibling;
     visores[v.dataset.doc] = FirmaArea.visor({ visor: v, msg: v.firstElementChild, texto: function (t) { est.textContent = t; }, pdf: v.dataset.pdf,
-      worker: <?= json_js(url('assets/vendor/pdfjs/pdf.worker.min.js')) ?>, sugerida: 'auto', ocupadas: JSON.parse(v.dataset.ocupadas), mover: true });
+      worker: <?= json_js(url('assets/vendor/pdfjs/pdf.worker.min.js')) ?>, sugerida: <?= json_js($miArea ?: 'auto') ?>, ocupadas: JSON.parse(v.dataset.ocupadas), mover: true, fijo: <?= $miArea ? 'true' : 'false' ?> });
   });
   function mostrar() {
     var sel = document.querySelector('input[name=tipo-firma-doc]:checked'), aut = !sel || sel.value === 'autografa';

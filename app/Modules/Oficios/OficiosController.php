@@ -61,6 +61,17 @@ final class OficiosController extends Controller
         return $d && $d->format('Y-m-d') === $v;
     }
 
+    /** El archivo de oficios anteriores es de las áreas: la cuenta de profesor solo llega a emitir y firmar los de su coordinación. */
+    public function __construct(string $modulo)
+    {
+        parent::__construct($modulo);
+        if (!Auth::tieneRol('admin', 'titular', 'coordinador', 'operativo') && !\App\Core\Acceso::entraAlModulo('oficios')) {
+            http_response_code(404);
+            \App\Core\View::render('errores/403', ['titulo' => 'Página no encontrada']);
+            exit;
+        }
+    }
+
     public function index(): void
     {
         header('Cache-Control: no-store, private');

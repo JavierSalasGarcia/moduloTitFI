@@ -17,6 +17,7 @@
 
   /* Visor de un PDF con el recuadro de la firma. o = {visor, msg, texto(t), pdf, worker, sugerida, ocupadas, mover}
    * sugerida: recuadro en puntos o 'auto' (abajo a la derecha, sin encimarse con las firmas anteriores).
+   * fijo: el recuadro ya está asignado y no se mueve (acuerdos de evaluación).
    * mover: la página se desplaza con el dedo; el recuadro se arrastra o se lleva con un toque a otro lugar.
    * Devuelve {area()}: página desde 0 y x, y, w, h en puntos. */
   function montarVisor(o) {
@@ -37,13 +38,13 @@
         var asa = document.createElement('span');
         asa.className = 'asa';
         asa.style.cssText = 'position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#2C5234;border-radius:3px;cursor:nwse-resize' + (o.mover ? ';right:-11px;bottom:-11px;width:22px;height:22px' : '');
-        caja.appendChild(et); caja.appendChild(asa);
-        manipular(caja);
+        caja.appendChild(et);
+        if (o.fijo) caja.style.cursor = 'default'; else { caja.appendChild(asa); manipular(caja); }
       }
       if (caja.parentNode !== pg.capa) pg.capa.appendChild(caja);
       caja.style.left = (area.x * pg.esc) + 'px'; caja.style.top = (area.y * pg.esc) + 'px';
       caja.style.width = (area.w * pg.esc) + 'px'; caja.style.height = (area.h * pg.esc) + 'px';
-      texto(o.mover ? 'Tu firma va en la página ' + (area.p + 1) + ' de ' + paginas.length + '. Arrastra el recuadro, cambia su tamaño desde la esquina o toca otro lugar para llevarlo ahí.'
+      texto(o.fijo ? 'Tu firma va en la página ' + (area.p + 1) + ' de ' + paginas.length + ', en el recuadro con tu nombre.' : o.mover ? 'Tu firma va en la página ' + (area.p + 1) + ' de ' + paginas.length + '. Arrastra el recuadro, cambia su tamaño desde la esquina o toca otro lugar para llevarlo ahí.'
         : 'Área marcada en la página ' + (area.p + 1) + '. Puedes moverla, cambiarle el tamaño desde la esquina o arrastrar otra en cualquier página.');
     }
 
@@ -71,6 +72,7 @@
 
     // Arrastrar sobre una página dibuja un recuadro nuevo.
     function dibujable(pg, i) {
+      if (o.fijo) return;
       var ini = null;
       if (o.mover) {
         pg.capa.addEventListener('click', function (e) {

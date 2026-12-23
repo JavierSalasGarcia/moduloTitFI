@@ -24,7 +24,7 @@ final class InterfaceUi
         'Avisos y agenda' => ['slug' => 'agenda', 'icono' => 'reloj', 'frase' => 'Avisos y eventos de la Facultad, oficios, tu calendario y reuniones, y la ocupación de auditorios y salas.'],
         'Comunidad' => ['slug' => 'comunidad', 'icono' => 'usuarios', 'frase' => 'Directorio, estructura académica, foro, encuestas y comisiones para conocer y participar con la comunidad.', 'directo' => true],
         'Documentos' => ['slug' => 'documentos', 'icono' => 'lista', 'frase' => 'Planes de estudio, archivo documental, biblioteca de PDF y enlaces, carpetas de Teams, documentos de la Facultad y tus enlaces.'],
-        'Herramientas' => ['slug' => 'herramientas', 'icono' => 'herramienta', 'frase' => 'Utilerías rápidas para tu día a día. Funcionan en tu dispositivo y no guardan nada en Traza FI.', 'siempre' => true],
+        'Herramientas' => ['slug' => 'herramientas', 'icono' => 'herramienta', 'frase' => 'Utilerías rápidas para tu día a día: genera códigos QR y lleva el control de asistencias.', 'siempre' => true],
         'Gestión' => ['slug' => 'gestion', 'icono' => 'edificio', 'frase' => 'Lo que administras para tu área (seguimiento de casos, profesores, formularios, accesos especiales) y las metas del Plan de Desarrollo, con sus comisiones.'],
         'Administración' => ['slug' => 'administracion', 'icono' => 'engrane', 'frase' => 'Personas y permisos, ajustes y registro de acciones de la plataforma.'],
     ];
@@ -165,7 +165,7 @@ final class InterfaceUi
         return match ($root) {
             '', 'notificaciones', 'seguridad', 'perfil' => 'Inicio',
             'tickets', 'solicitudes', 'firmas', 'grupos-destinatarios', 'verificar-pdf', 'fila', 'constancias', 'reinscripciones' => 'Trámites y seguimiento',
-            'calendario', 'reuniones', 'eventos', 'oficios', 'espacios' => 'Avisos y agenda',
+            'calendario', 'reuniones', 'eventos', 'oficios', 'oficios-justificantes', 'espacios' => 'Avisos y agenda',
             'titulacion' => 'Titulación de licenciatura',
             'posgrado' => 'Obtención de grado',
             'consejos' => 'Consejos',
