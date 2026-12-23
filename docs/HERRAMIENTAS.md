@@ -19,3 +19,7 @@ Una herramienta nueva es una ruta `herramientas/<nombre>` en `app/Modules/Herram
   Un teléfono de 10 dígitos lleva +52.
 - Con imagen al centro la corrección es siempre H y el código es de 29 módulos o más.
 - Salida: PNG de 512 a 4096 px, SVG, copiar y, en celular, compartir.
+
+## Observatorio de vacantes (`/herramientas/vacantes`)
+
+Estadísticas de anuncios de trabajo de ingeniería: mapa, filtros y tableros. No es bolsa de trabajo. Detalle en `docs/OBSERVATORIO_VACANTES.md`.

@@ -7,6 +7,10 @@ se hace cuando el responsable del sitio lo pide.
 
 ## Por programar
 
+- **Observatorio de vacantes** (`docs/OBSERVATORIO_VACANTES.md`, publicado el 2026-12-23). Falta: que el responsable pida las
+  llaves gratuitas de Adzuna y Jooble y las escriba en `D:\SA\empleos\config.json`; decidir si la corrida se programa dos veces
+  por semana en su computadora (`corrida.bat`); revisar con muestra a mano la clasificación por carrera; y la vista que cruza
+  requisitos con los temas de los programas de estudio.
 - **Mis clases** (`docs/MIS_CLASES.md`, publicado el 2026-12-23). Falta: editar en pantalla la planeación por defecto de la
   Facultad, y cargar los temas de los 79 programas de estudios que faltan en los planes vigentes (ya se pidieron a los
   coordinadores: `output/pendientes_coordinadores/`), con las ambigüedades y horas por semana que ellos resuelvan.

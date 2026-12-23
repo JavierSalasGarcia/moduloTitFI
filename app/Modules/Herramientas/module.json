@@ -1,8 +1,8 @@
 {
   "clave": "herramientas",
   "nombre": "Herramientas",
-  "version": "1.0.0",
-  "descripcion": "Utilerías para todas las cuentas que funcionan en el navegador y no guardan nada en la plataforma.",
+  "version": "1.1.0",
+  "descripcion": "Utilerías para todas las cuentas: el generador de QR trabaja en el navegador y no guarda nada; el observatorio de vacantes solo muestra estadísticas.",
   "roles": [],
   "consulta": [
     {
@@ -10,6 +10,12 @@
       "titulo": "Generador de QR",
       "descripcion": "Crea y descarga códigos QR para enlaces, Wi-Fi, contactos, WhatsApp, correo, eventos y más. No se guardan en la plataforma.",
       "palabras": "qr codigo codigos generar crear descargar enlace url wifi contacto vcard whatsapp sms telefono ubicacion evento herramienta herramientas"
+    },
+    {
+      "ruta": "herramientas/vacantes",
+      "titulo": "Observatorio de vacantes",
+      "descripcion": "Qué piden los empleadores a quienes egresan de ingeniería: requisitos más demandados por carrera, salarios y mapa por estado y municipio. Son estadísticas, no una bolsa de trabajo.",
+      "palabras": "vacantes empleo empleos trabajo ofertas empleadores requisitos demanda mercado laboral salario salarios mapa municipio estado carrera software certificaciones habilidades observatorio estadistica"
     }
   ],
   "menu": [
@@ -17,13 +23,51 @@
       "seccion": "RECURSOS",
       "titulo": "Generador de QR",
       "ruta": "herramientas/qr",
-      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
+      "roles": [
+        "admin",
+        "titular",
+        "operativo",
+        "coordinador",
+        "profesor",
+        "alumno",
+        "bibliotecario"
+      ],
       "orden": 40,
       "descripcion": "Crea y descarga códigos QR para enlaces, Wi-Fi, contactos, WhatsApp, eventos y más."
+    },
+    {
+      "seccion": "RECURSOS",
+      "titulo": "Observatorio de vacantes",
+      "ruta": "herramientas/vacantes",
+      "roles": [
+        "admin",
+        "titular",
+        "operativo",
+        "coordinador",
+        "profesor",
+        "alumno",
+        "bibliotecario"
+      ],
+      "orden": 41,
+      "descripcion": "Qué piden los empleadores a las ingenierías: requisitos, salarios y mapa por estado y municipio."
     }
   ],
   "rutas": {
-    "GET /herramientas": ["App\\Modules\\Herramientas\\HerramientasController", "index"],
-    "GET /herramientas/qr": ["App\\Modules\\Herramientas\\HerramientasController", "qr"]
+    "GET /herramientas": [
+      "App\\Modules\\Herramientas\\HerramientasController",
+      "index"
+    ],
+    "GET /herramientas/qr": [
+      "App\\Modules\\Herramientas\\HerramientasController",
+      "qr"
+    ],
+    "GET /herramientas/vacantes": [
+      "App\\Modules\\Herramientas\\HerramientasController",
+      "vacantes"
+    ],
+    "GET /herramientas/vacantes/datos": [
+      "App\\Modules\\Herramientas\\HerramientasController",
+      "vacantesDatos"
+    ]
   }
 }

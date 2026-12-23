@@ -1,0 +1,58 @@
+/* Observatorio de vacantes (/herramientas/vacantes) */
+.vac-intro { max-width: 78ch; margin: 0 0 6px; }
+.vac-fuente { margin: 0 0 14px; }
+.vac-filtros { display: grid; gap: 12px; }
+.vac-vistas, .vac-tipos { display: flex; flex-wrap: wrap; gap: 6px; }
+.vac .btn[aria-pressed="true"] { background: var(--verde-900); border-color: var(--verde-900); color: var(--blanco); }
+.vac-opcion { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.vac-opcion select { min-width: 240px; }
+.vac-campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 14px; align-items: end; }
+.vac-campos label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.vac-campos select, .vac-campos input[type="date"] { width: 100%; }
+.vac-campos .vac-check { display: flex; align-items: center; gap: 6px; font-weight: 400; padding-bottom: 8px; }
+.vac-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.vac-kpi { background: var(--blanco); border: 1px solid var(--gris-100); border-radius: var(--radio); padding: 12px 14px; display: grid; gap: 2px; }
+.vac-kpi-t { font-size: 12px; color: var(--gris-600); }
+.vac-kpi strong { font-size: 22px; color: var(--verde-900); line-height: 1.2; overflow-wrap: anywhere; }
+.vac-kpi small { font-size: 12px; color: var(--gris-600); overflow-wrap: anywhere; }
+.vac-aviso { background: #FEF3C7; border: 1px solid #F1D48A; border-radius: var(--radio); padding: 8px 12px; margin: 0 0 16px; font-size: 14px; }
+.vac-dos { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+.vac-mapa-caja { position: relative; }
+.vac-mapa-cab { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.vac-mapa-cab label { font-size: 13px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.vac-mapa { position: relative; }
+.vac-mapa svg { width: 100%; height: auto; max-height: 70vh; display: block; }
+.vac-mapa path { stroke: #7C8B80; stroke-width: 0.6; vector-effect: non-scaling-stroke; cursor: pointer; outline: none; transition: fill-opacity .12s; }
+.vac-mapa path:hover { fill-opacity: .8; stroke: #1F2937; stroke-width: 1.4; }
+.vac-mapa path:focus-visible { stroke: #1F2937; stroke-width: 2.4; }
+.vac-mapa path.vac-sel { stroke: var(--oro); stroke-width: 2.6; }
+.vac-tip { position: absolute; z-index: 3; background: #1F2937; color: #fff; font-size: 12px; padding: 4px 8px; border-radius: 4px; pointer-events: none; max-width: 240px; }
+.vac-leyenda { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--gris-600); margin: 8px 0; }
+.vac-ley-item i { display: inline-block; width: 12px; height: 12px; border: 1px solid #7C8B80; border-radius: 2px; vertical-align: -2px; }
+.vac-tabla-caja { max-height: 620px; overflow: auto; }
+.vac-tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
+.vac-tabla caption { text-align: left; font-weight: 700; color: var(--verde-900); padding: 12px 14px 6px; font-size: 16px; }
+.vac-tabla th, .vac-tabla td { padding: 6px 8px; border-top: 1px solid var(--gris-100); text-align: left; }
+.vac-tabla thead th { position: sticky; top: 0; background: var(--gris-bg); font-size: 12px; }
+.vac-tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
+.vac-tabla td.num { white-space: nowrap; }
+.vac-tabla th:first-child, .vac-tabla td:first-child { padding-left: 14px; }
+.vac-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; align-items: start; }
+.vac-rejilla .card { margin: 0; }
+.vac-tablero h2 { margin-bottom: 6px; }
+.vac-tablero > p { margin: 0 0 8px; }
+.vac-tipos { margin: 4px 0 12px; }
+.vac-tipos .btn { padding: 5px 10px; font-size: 13px; }
+.vac-barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.vac-barras li { display: grid; grid-template-columns: minmax(0, 42%) minmax(40px, 1fr) auto; gap: 8px; align-items: center; font-size: 13px; }
+.vac-nombre { overflow-wrap: anywhere; }
+.vac-barra { background: var(--gris-bg); border-radius: 3px; height: 12px; overflow: hidden; }
+.vac-barra i { display: block; height: 100%; background: var(--verde-700); border-radius: 3px; }
+.vac-num { font-variant-numeric: tabular-nums; color: var(--gris-600); white-space: nowrap; font-size: 12px; }
+.vac-cols { display: flex; align-items: flex-end; gap: 4px; height: 150px; overflow-x: auto; padding-top: 16px; }
+.vac-col { flex: 1 0 22px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; font-size: 10px; color: var(--gris-600); }
+.vac-col i { display: block; width: 100%; background: var(--verde-700); border-radius: 2px 2px 0 0; }
+.vac-notas { margin-top: 16px; }
+.vac-notas ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; }
+@media (max-width: 900px) { .vac-dos { grid-template-columns: minmax(0, 1fr); } .vac-tabla-caja { max-height: 380px; } }
+@media (max-width: 480px) { .vac-rejilla { grid-template-columns: minmax(0, 1fr); } .vac-barras li { grid-template-columns: minmax(0, 1fr) auto; } .vac-barra { grid-column: 1 / -1; order: 3; } }
