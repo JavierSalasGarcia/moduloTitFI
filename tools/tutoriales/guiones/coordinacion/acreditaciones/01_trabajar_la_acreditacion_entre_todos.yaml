@@ -80,7 +80,7 @@ pasos:
       la carrera. La Subdirección Académica revisa lo que sube la coordinación.
     hacer:
       - lamina: [acreditacion, C-3]
-      - lamina: [acreditacion, C-4]
+      - lamina: [acreditacion, C-4, "Subdirección Académica"]
   # Pantalla: lema «El trabajo sale mejor cuando suma la experiencia de varios».
   - decir: >-
       La idea de fondo es que colaboramos todos. Quien da la clase, quien lleva la academia y quien coordina la
@@ -92,9 +92,9 @@ pasos:
       Hay una regla que no cambia: nadie valida lo propio. Lo que sube un colaborador lo revisa el responsable; lo
       del responsable, la coordinación; y lo de la coordinación, la Subdirección Académica.
     hacer:
-      - lamina: [acreditacion, D-1]
-      - lamina: [acreditacion, D-2]
-      - lamina: [acreditacion, D-3]
+      - lamina: [acreditacion, D-1, "colaborador"]
+      - lamina: [acreditacion, D-2, "del responsable"]
+      - lamina: [acreditacion, D-3, "de la coordinación"]
       - lamina: [acreditacion, D-4]
   # Pantalla: lámina «El año de una comisión»: línea de febrero a enero con los periodos A y B.
   - decir: >-
@@ -102,7 +102,7 @@ pasos:
       de agosto a enero.
     hacer:
       - lamina: [acreditacion, E-1]
-      - lamina: [acreditacion, E-2]
+      - lamina: [acreditacion, E-2, "dos periodos"]
   # Pantalla: aparecen las marcas de los cortes del 1 de agosto y del 1 de febrero y los recuadros del segundo corte y del porqué.
   - decir: >-
       Cada periodo termina con un corte, dos meses después de que acaban las clases: el 1 de agosto y el 1 de
@@ -130,7 +130,7 @@ pasos:
       organismo, qué información se necesita, qué hace cada participante y qué se entrega en cada corte.
     hacer:
       - lamina: [acreditacion, H-1]
-      - lamina: [acreditacion, H-2]
+      - lamina: [acreditacion, H-2, "catálogo"]
       - ir: "acreditaciones/c/{codigo}"
       - desplazar: "h3:has-text('Qué pide el organismo')"
       - resaltar: "h3:has-text('Qué pide el organismo')"
@@ -199,7 +199,7 @@ pasos:
     hacer:
       - quitar_resaltes: ""
       - lamina: [acreditacion, G-1]
-      - lamina: [acreditacion, G-2]
+      - lamina: [acreditacion, G-2, "se guarda"]
       - ir: "acreditaciones/programa/{programa}/{perfil}/{criterio_ruta}?periodo={periodo}"
       - desplazar: "h3:has-text('Evidencias')"
       - resaltar: "table.acr-tabla"
@@ -248,7 +248,7 @@ pasos:
     hacer:
       - actor: ["", ""]
       - lamina: [acreditacion, F-1]
-      - lamina: [acreditacion, F-2]
+      - lamina: [acreditacion, F-2, "Ámbar"]
   # Pantalla: regresa la primera lámina, completa, con el lema final.
   - decir: >-
       Al final del año, cada criterio tiene sus evidencias validadas y sus dos notas de corte. Con eso, la

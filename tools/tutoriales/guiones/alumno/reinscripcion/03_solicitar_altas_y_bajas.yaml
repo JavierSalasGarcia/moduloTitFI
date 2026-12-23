@@ -28,8 +28,8 @@ pasos:
       devolvértela una sola vez; y tú imprimes el formato autorizado y lo entregas a Control Escolar.
     hacer:
       - lamina: [reinscripcion, A-1]
-      - lamina: [reinscripcion, A-2]
-      - lamina: [reinscripcion, A-3]
+      - lamina: [reinscripcion, A-2, "Coordinación"]
+      - lamina: [reinscripcion, A-3, "imprimes"]
   - decir: >-
       Abre el menú, entra a «Trámites» y luego a «Altas y bajas (reinscripción)». Arriba ves las fechas en
       que está abierta la captura.
@@ -107,5 +107,5 @@ pasos:
       formato es auténtico.
     hacer:
       - resaltar: "main a:has-text('Formato para imprimir')"
-      - lamina: [reinscripcion, D-1]
-      - lamina: [reinscripcion, D-2]
+      - lamina: [reinscripcion, D-1, "Imprime la hoja"]
+      - lamina: [reinscripcion, D-2, "mitad"]

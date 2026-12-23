@@ -47,7 +47,7 @@ pasos:
       son los que nos devuelves.
     hacer:
       - lamina: [acreditacion, R1-2]
-      - lamina: [acreditacion, R1-3]
+      - lamina: [acreditacion, R1-3, "cuestionario"]
   # Pantalla: Traza FI, sesión de Marcela Ejemplo: la ficha del criterio 1.5, con «Información de entrada» resaltada.
   - decir: >-
       Cada ficha del catálogo está también en Traza FI. Fíjate en «Información de entrada»: cada dato dice quién lo
@@ -123,5 +123,5 @@ pasos:
       con el catálogo ya corregido formas tus comisiones, que empiezan a trabajar en febrero.
     hacer:
       - lamina: [acreditacion, R6-1]
-      - lamina: [acreditacion, R6-2]
-      - lamina: [acreditacion, R6-3]
+      - lamina: [acreditacion, R6-2, "ajustamos"]
+      - lamina: [acreditacion, R6-3, "formas"]

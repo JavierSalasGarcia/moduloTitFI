@@ -428,6 +428,12 @@ de paso o de lámina: la pantalla no se queda quieta mientras se habla.
 recuadros y listas 18 a 20 px, descripciones bajo un avatar 16.5 px, etiquetas de una línea de tiempo 15 px. Si no cabe,
 se quita texto o se divide en dos láminas; no se reduce la letra.
 
+**Ritmo (decisión del 2026-12-22):** la lámina avanza con la explicación, no antes. Cuando un párrafo recorre varios pasos,
+cada `lamina` lleva como tercer dato la palabra de la voz con la que debe entrar: `- lamina: [acreditacion, D-2, "del responsable"]`;
+el motor la sincroniza igual que un clic con el nombre de su botón. Al terminar un párrafo con lámina el motor deja 1.2 s más
+de silencio para terminar de leerla (`PAUSA_LAMINA`; `pausa: 2` en el paso lo cambia). Un paso de lámina no lleva más texto
+del que se alcanza a leer mientras se oye su frase.
+
 **Videos que también salen en vertical** (vista de celular de 520 × 575): ahí la lámina mide 400 × 442 y `estilo.css` ajusta
 los tamaños solo. Sus láminas se arman con rejillas y porcentajes (`.trio`, `.duo` y la pieza que viaja de
 `reinscripcion.html` son el modelo), nunca con posiciones fijas en píxeles, y se revisan en los dos tamaños. Las de

@@ -77,6 +77,7 @@ FPS = 30
 VERDE, VERDE_CLARO, ORO = (44, 82, 52), (238, 244, 239), (156, 132, 18)
 FUENTE = os.path.join(RAIZ, 'lib', 'fpdf', 'font', 'unifont', 'DMSans-{}.ttf')
 PAUSA = 0.45                                   # silencio entre frases (s)
+PAUSA_LAMINA = 1.2                             # respiro adicional tras un párrafo que muestra una lámina (s)
 # Velocidad de la voz sin cambiar el tono (atempo de ffmpeg sobre cada frase guardada); 1.0 = como la genera el modelo.
 VELOCIDAD = float(os.environ.get('TUTORIALES_VELOCIDAD', '1.0'))   # 1.0: el Subdirector Académico prefirió la voz sin acelerar (2026-12-21)
 
@@ -1277,6 +1278,8 @@ def etiqueta(accion, contexto):
         return str(valor).format(**contexto)
     if clave in ('elegir',) and isinstance(valor, list):
         return str(valor[1]).format(**contexto)
+    if clave == 'lamina':   # tercer dato opcional: la palabra de la voz con la que entra ese paso de la lámina
+        return str(valor[2]).format(**contexto) if isinstance(valor, list) and len(valor) > 2 else None
     sel = valor[0] if isinstance(valor, list) and valor else valor
     m = re.search(r"has-text\((['\"])(.+?)\1\)", str(sel))
     return m.group(2).format(**contexto) if m else None
@@ -1613,7 +1616,9 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
                     resto = dur - (g.ahora() - inicio)
                     if resto > 0:
                         g.pausa(resto)
-                    g.pausa(PAUSA)
+                    # Tras un párrafo con lámina se deja un respiro para terminar de leerla (o lo que diga `pausa:` en el paso).
+                    con_lamina = any('lamina' in a for a in paso.get('hacer', []))
+                    g.pausa(PAUSA + float(paso.get('pausa', PAUSA_LAMINA if con_lamina else 0)))
                     if paso.get('quitar_resaltes', True):
                         g.quitar_resaltes()
                 g.pausa(0.8)
