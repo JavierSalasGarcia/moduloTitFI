@@ -73,8 +73,8 @@ le recomienda agregar más. La ventana la fija la administración en «Clases» 
 
 ## Pendiente
 
-- Importar grupos **con su horario** desde Excel cuando la Subdirección tenga los horarios (finales de enero de 2027); hoy el
-  horario lo captura el profesor y los grupos se cargan con «Cargar grupos con Excel».
+- Importar grupos **con su horario** desde Excel: seguimiento con fecha 20 de febrero de 2027 en
+  `docs/PENDIENTES_PLATAFORMA.md`; antes de esa fecha no es pendiente. Hoy el horario lo captura el profesor.
 - Editar en pantalla la planeación por defecto de la Facultad (hoy se recarga del catálogo).
 - Programas de estudios que faltan en los planes vigentes: `output/programas_faltantes_planes_vigentes.md`.
 

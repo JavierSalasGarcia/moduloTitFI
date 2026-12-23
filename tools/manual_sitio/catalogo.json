@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-23 12:49",
+ "generado": "2026-12-23 13:58",
  "grupos": {
   "Inicio": {
    "etiqueta": "Inicio",
@@ -377,17 +377,6 @@
    },
    {
     "grupo": "Documentos",
-    "titulo": "Acuerdos de Evaluación",
-    "ruta": "acuerdos-evaluacion",
-    "clave": "grupos",
-    "modulo": "Acuerdos de Evaluación",
-    "condicional": true,
-    "descripcion": "Grupos del profesor, acuerdo de evaluación con firma de los alumnos, código para unirse y asistencia.",
-    "centro": null,
-    "rutas_centro": []
-   },
-   {
-    "grupo": "Documentos",
     "titulo": "Archivo y biblioteca",
     "ruta": "documentos",
     "clave": "teams",
@@ -580,6 +569,17 @@
    },
    {
     "grupo": "Herramientas",
+    "titulo": "Clases",
+    "ruta": "clases/administracion",
+    "clave": "grupos",
+    "modulo": "Mis clases",
+    "condicional": true,
+    "descripcion": "Panel de la Subdirección Académica: periodo de disponibilidad de profesores, exámenes ordinario, extraordinario y título por asignatura (captura o Excel), avance por carrera, asignatura y profesor, y parciales que anotan los alumnos para tutoría.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
     "titulo": "Generador de QR",
     "ruta": "herramientas/qr",
     "clave": "herramientas",
@@ -613,12 +613,12 @@
    },
    {
     "grupo": "Herramientas",
-    "titulo": "Pasar asistencia",
+    "titulo": "Mis clases",
     "ruta": "herramientas/asistencias",
     "clave": "grupos",
-    "modulo": "Acuerdos de Evaluación",
+    "modulo": "Mis clases",
     "condicional": true,
-    "descripcion": "Escanear el QR de los alumnos, marcar la lista a mano o importar el reporte de asistencia de Teams.",
+    "descripcion": "Los grupos del profesor: pasar asistencia (QR, lista o reporte de Teams), planeación didáctica con temas y fechas, parciales, acuerdo de evaluación, evidencias del curso y disponibilidad del próximo semestre.",
     "centro": null,
     "rutas_centro": []
    },
@@ -1143,17 +1143,6 @@
    },
    {
     "grupo": "Documentos",
-    "titulo": "Acuerdos de Evaluación",
-    "ruta": "acuerdos-evaluacion",
-    "clave": "grupos",
-    "modulo": "Acuerdos de Evaluación",
-    "condicional": true,
-    "descripcion": "Grupos del profesor, acuerdo de evaluación con firma de los alumnos, código para unirse y asistencia.",
-    "centro": null,
-    "rutas_centro": []
-   },
-   {
-    "grupo": "Documentos",
     "titulo": "Archivo y biblioteca",
     "ruta": "documentos",
     "clave": "teams",
@@ -1361,6 +1350,17 @@
    },
    {
     "grupo": "Herramientas",
+    "titulo": "Clases",
+    "ruta": "clases/administracion",
+    "clave": "grupos",
+    "modulo": "Mis clases",
+    "condicional": true,
+    "descripcion": "Panel de la Subdirección Académica: periodo de disponibilidad de profesores, exámenes ordinario, extraordinario y título por asignatura (captura o Excel), avance por carrera, asignatura y profesor, y parciales que anotan los alumnos para tutoría.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
     "titulo": "Generador de QR",
     "ruta": "herramientas/qr",
     "clave": "herramientas",
@@ -1394,12 +1394,12 @@
    },
    {
     "grupo": "Herramientas",
-    "titulo": "Pasar asistencia",
+    "titulo": "Mis clases",
     "ruta": "herramientas/asistencias",
     "clave": "grupos",
-    "modulo": "Acuerdos de Evaluación",
+    "modulo": "Mis clases",
     "condicional": true,
-    "descripcion": "Escanear el QR de los alumnos, marcar la lista a mano o importar el reporte de asistencia de Teams.",
+    "descripcion": "Los grupos del profesor: pasar asistencia (QR, lista o reporte de Teams), planeación didáctica con temas y fechas, parciales, acuerdo de evaluación, evidencias del curso y disponibilidad del próximo semestre.",
     "centro": null,
     "rutas_centro": []
    },
@@ -1906,17 +1906,6 @@
    },
    {
     "grupo": "Documentos",
-    "titulo": "Acuerdos de Evaluación",
-    "ruta": "acuerdos-evaluacion",
-    "clave": "grupos",
-    "modulo": "Acuerdos de Evaluación",
-    "condicional": true,
-    "descripcion": "Grupos del profesor, acuerdo de evaluación con firma de los alumnos, código para unirse y asistencia.",
-    "centro": null,
-    "rutas_centro": []
-   },
-   {
-    "grupo": "Documentos",
     "titulo": "Archivo y biblioteca",
     "ruta": "documentos",
     "clave": "teams",
@@ -2123,6 +2112,17 @@
    },
    {
     "grupo": "Herramientas",
+    "titulo": "Clases",
+    "ruta": "clases/administracion",
+    "clave": "grupos",
+    "modulo": "Mis clases",
+    "condicional": true,
+    "descripcion": "Panel de la Subdirección Académica: periodo de disponibilidad de profesores, exámenes ordinario, extraordinario y título por asignatura (captura o Excel), avance por carrera, asignatura y profesor, y parciales que anotan los alumnos para tutoría.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
     "titulo": "Generador de QR",
     "ruta": "herramientas/qr",
     "clave": "herramientas",
@@ -2156,12 +2156,12 @@
    },
    {
     "grupo": "Herramientas",
-    "titulo": "Pasar asistencia",
+    "titulo": "Mis clases",
     "ruta": "herramientas/asistencias",
     "clave": "grupos",
-    "modulo": "Acuerdos de Evaluación",
+    "modulo": "Mis clases",
     "condicional": true,
-    "descripcion": "Escanear el QR de los alumnos, marcar la lista a mano o importar el reporte de asistencia de Teams.",
+    "descripcion": "Los grupos del profesor: pasar asistencia (QR, lista o reporte de Teams), planeación didáctica con temas y fechas, parciales, acuerdo de evaluación, evidencias del curso y disponibilidad del próximo semestre.",
     "centro": null,
     "rutas_centro": []
    },
@@ -2607,17 +2607,6 @@
    },
    {
     "grupo": "Documentos",
-    "titulo": "Acuerdos de Evaluación",
-    "ruta": "acuerdos-evaluacion",
-    "clave": "grupos",
-    "modulo": "Acuerdos de Evaluación",
-    "condicional": true,
-    "descripcion": "Grupos del profesor, acuerdo de evaluación con firma de los alumnos, código para unirse y asistencia.",
-    "centro": null,
-    "rutas_centro": []
-   },
-   {
-    "grupo": "Documentos",
     "titulo": "Archivo y biblioteca",
     "ruta": "documentos",
     "clave": "teams",
@@ -2790,6 +2779,17 @@
    },
    {
     "grupo": "Herramientas",
+    "titulo": "Clases",
+    "ruta": "clases/administracion",
+    "clave": "grupos",
+    "modulo": "Mis clases",
+    "condicional": true,
+    "descripcion": "Panel de la Subdirección Académica: periodo de disponibilidad de profesores, exámenes ordinario, extraordinario y título por asignatura (captura o Excel), avance por carrera, asignatura y profesor, y parciales que anotan los alumnos para tutoría.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
     "titulo": "Generador de QR",
     "ruta": "herramientas/qr",
     "clave": "herramientas",
@@ -2823,12 +2823,12 @@
    },
    {
     "grupo": "Herramientas",
-    "titulo": "Pasar asistencia",
+    "titulo": "Mis clases",
     "ruta": "herramientas/asistencias",
     "clave": "grupos",
-    "modulo": "Acuerdos de Evaluación",
+    "modulo": "Mis clases",
     "condicional": true,
-    "descripcion": "Escanear el QR de los alumnos, marcar la lista a mano o importar el reporte de asistencia de Teams.",
+    "descripcion": "Los grupos del profesor: pasar asistencia (QR, lista o reporte de Teams), planeación didáctica con temas y fechas, parciales, acuerdo de evaluación, evidencias del curso y disponibilidad del próximo semestre.",
     "centro": null,
     "rutas_centro": []
    },
@@ -3311,17 +3311,6 @@
    },
    {
     "grupo": "Documentos",
-    "titulo": "Acuerdos de Evaluación",
-    "ruta": "acuerdos-evaluacion",
-    "clave": "grupos",
-    "modulo": "Acuerdos de Evaluación",
-    "condicional": true,
-    "descripcion": "Grupos del profesor, acuerdo de evaluación con firma de los alumnos, código para unirse y asistencia.",
-    "centro": null,
-    "rutas_centro": []
-   },
-   {
-    "grupo": "Documentos",
     "titulo": "Archivo y biblioteca",
     "ruta": "documentos",
     "clave": "teams",
@@ -3517,6 +3506,17 @@
    },
    {
     "grupo": "Herramientas",
+    "titulo": "Clases",
+    "ruta": "clases/administracion",
+    "clave": "grupos",
+    "modulo": "Mis clases",
+    "condicional": true,
+    "descripcion": "Panel de la Subdirección Académica: periodo de disponibilidad de profesores, exámenes ordinario, extraordinario y título por asignatura (captura o Excel), avance por carrera, asignatura y profesor, y parciales que anotan los alumnos para tutoría.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
     "titulo": "Generador de QR",
     "ruta": "herramientas/qr",
     "clave": "herramientas",
@@ -3550,12 +3550,12 @@
    },
    {
     "grupo": "Herramientas",
-    "titulo": "Pasar asistencia",
+    "titulo": "Mis clases",
     "ruta": "herramientas/asistencias",
     "clave": "grupos",
-    "modulo": "Acuerdos de Evaluación",
+    "modulo": "Mis clases",
     "condicional": true,
-    "descripcion": "Escanear el QR de los alumnos, marcar la lista a mano o importar el reporte de asistencia de Teams.",
+    "descripcion": "Los grupos del profesor: pasar asistencia (QR, lista o reporte de Teams), planeación didáctica con temas y fechas, parciales, acuerdo de evaluación, evidencias del curso y disponibilidad del próximo semestre.",
     "centro": null,
     "rutas_centro": []
    },
@@ -4069,9 +4069,9 @@
     "titulo": "Mis asistencias",
     "ruta": "herramientas/mis-asistencias",
     "clave": "grupos",
-    "modulo": "Acuerdos de Evaluación",
+    "modulo": "Mis clases",
     "condicional": true,
-    "descripcion": "Porcentaje de asistencia por materia, QR del semestre, unirse a un grupo y justificantes.",
+    "descripcion": "Temas y fechas de cada materia, fechas de exámenes, calificación de parciales, porcentaje de asistencia, QR del semestre, unirse a un grupo y justificantes.",
     "centro": null,
     "rutas_centro": []
    },
