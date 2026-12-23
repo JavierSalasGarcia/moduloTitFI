@@ -17,6 +17,7 @@
 .cns-tabla{width:100%;border-collapse:collapse;font-size:14px}
 .cns-tabla th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--gris-600);padding:8px 6px;border-bottom:1px solid var(--gris-100)}
 .cns-tabla td{padding:9px 6px;border-bottom:1px dashed var(--gris-100);vertical-align:top}
+@media (max-width:760px){.cns-tabla{display:block;overflow-x:auto}.cns-tabla td{min-width:90px}} /* en el teléfono se desliza la tabla, no la página */
 .cns-clave{font-weight:800;color:var(--verde-900);white-space:nowrap}
 .cns-form label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px;margin:0 0 12px}
 .cns-form .cns-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 14px}
