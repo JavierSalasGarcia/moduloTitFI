@@ -1,0 +1,98 @@
+# Directivas del responsable, comportamiento y arquitectura
+
+Resumen de lo que el responsable del sitio (Subdirección Académica) ha decidido en los chats de trabajo de diciembre de 2026, y de
+cómo quedaron las funciones. **Leerlo al empezar un chat, después de `AGENTS.md`.** Si algo contradice a un documento más viejo,
+vale lo de aquí. El detalle de cada módulo está en el documento que se cita. Repositorio público: sin nombres, correos ni casos.
+
+## 1. Cómo quiere que se trabaje
+
+- **Hacer el cambio completo:** código, prueba, commit, push, publicación, manual, MCP y tutoriales. No responder «no tengo acceso» sin
+  correr `subir.py estado`.
+- **Respuestas breves y en español llano:** primero el resultado, luego lo que falta. Un reporte por petición. Lo pendiente de su
+  aprobación va como una pregunta concreta al final.
+- **Mostrar una muestra antes de producir muchos:** enseñar un oficio antes de generar cientos.
+- **Comprobar antes de afirmar.** Si algo no se probó, decirlo. Cuando pregunta «¿esto reduce funciones?», comparar la versión anterior
+  con la nueva, papel por papel.
+- **Lo que ya corrigió una vez es regla permanente** en todo el sitio, la ayuda y los tutoriales, no solo en la pantalla que señaló.
+- **Datos ficticios solo en la base local.** Nunca en producción.
+- **Los párrafos ya grabados con su voz no se cambian sin avisarle,** porque tendría que volver a grabarlos.
+
+## 2. Correos, avisos y firmas
+
+- **Nunca se envía correo al profesorado en periodo vacacional, por ningún motivo.** Se deja preparado y se envía cuando él lo pide.
+- Los oficios de comisión salen del correo institucional de la Subdirección (Outlook), no de la cuenta de Traza FI. Al enviarlos, cada
+  profesor recibe una notificación en Traza.
+- «Corregir firma» y «Emitir de nuevo en sustitución» no envían nada por sí solos. Los oficios en espera de firma no se alteran, firman ni envían.
+- **Trato en los oficios:** el grado si se conoce; si no, «Profr.» o «Profra.» según el sexo registrado; si tampoco se conoce, solo el
+  nombre. Nunca «Profr(a).».
+- Los oficios se consultan en «Avisos y eventos → Oficios». La trama que protege la firma se aplica al firmar, no antes.
+- Oficios por lote: quien firma confirma que son del mismo tipo y que la firma va en el mismo lugar, con miniaturas a la vista.
+- Los trámites se firman con garabato: no escribir «electrónicamente» mientras la firma electrónica no esté autorizada.
+
+## 3. Interfaz
+
+- **Listas largas: un solo cuadro** donde se escribe y se elige. Jamás un «Filtrar…» aparte (`combo()` en `ux.js`).
+- **Nada de «acceso restringido»:** lo que la persona no puede usar no le aparece.
+- **Mostrar solo lo que toca:** un formulario aparece cuando se eligió la opción que lo necesita (así quedó el acuerdo de evaluación).
+- El WhatsApp del perfil es opcional y, con la casilla de consentimiento, solo lo ve la Subdirección Académica.
+- «Buscar en las actas» de los Consejos: quien los gestiona y quien es titular de la Dirección.
+
+## 4. Manuales y ayuda
+
+- Un cambio visible actualiza en el mismo trabajo manual, PDF, recetas del MCP y tutoriales (`docs/MANUAL.md`).
+- La ubicación en el menú se comprueba con el menú real; posgrado no está dentro de Titulación.
+- No mostrar la dirección del sitio en PDF, capturas ni videos.
+- Al explicar comisiones y acreditaciones se resalta el riesgo de no hacerlas, sin nombrar a ningún programa ni decir que alguno no se acreditó.
+- Titulación: 28 PDF. Un manual por opción o modalidad solo para quien se titula o gradúa, y uno general por cada otro papel.
+
+## 5. Tutoriales en video (`docs/TUTORIALES_VIDEO.md`)
+
+- **Solo su voz, grabada o clonada; nunca Piper.** Sin frase de cierre y sin pausas dentro de los párrafos.
+- **Ninguna acción se ve antes de que la voz la nombre, ni más de 0.3 s después.** Incluye pasos del menú y botones sin nombre en el guion.
+- Cada paso de una lámina dura al menos 3 s y lo que se tarde en leerla. Si las palabras van muy juntas, se ancla a una posterior.
+- Que no sean una secuencia de clics: las láminas explican el procedimiento, legibles también en vertical.
+- El reporte `_sincronia.json` lista todas las acciones. `palabra: null` significa que la voz no la nombra: revisar esas también, porque
+  pueden adelantarse sin aparecer como falla.
+- No se graba y se generan PDF a la vez. Los videos no se publican en el sitio; se le mandan por correo solo cuando lo aprueba.
+
+## 6. Comportamiento de funciones que suele preguntarse
+
+| Función | Qué hace | Qué no hace |
+|---|---|---|
+| Reunión con un grupo de destinatarios | Invita a todos los miembros. Queda en borrador; al confirmar la convocatoria, les envía correo | No avisa a nadie mientras es borrador |
+| Solicitud (`/tickets`) a un grupo | Registra a todos como destinatarios | **No envía correo.** Se rechaza si ningún destinatario tiene área; se resuelve agregando un área en «Para» |
+| Grupos de destinatarios | Se crean una vez y se reutilizan, en el sitio y por MCP | No se llenan solos con el NAB o el CAP registrados en Estructura académica |
+| Correo libre a un grupo | No existe; propuesto, sin aprobar | — |
+
+- **Acuerdos de evaluación, asistencia y justificantes** (`docs/ACUERDOS_DE_EVALUACION.md`): el grupo firma en 8 días; el QR del alumno es uno
+  por semestre; en Teams se cuenta presente a quien estuvo al menos el 50 % del tiempo promedio; el justificante se pide a más tardar una semana después
+  del evento y la coordinación tiene una semana para responder. Los grupos se cargan por CSV al cerrar las inscripciones.
+- **Tableros** (`/metas/tablero`, `/acreditaciones/tablero`): avance logrado contra lo programado a la fecha, con semáforo.
+- **Acreditaciones:** abierto a todo el profesorado para consultar y postularse; el alumnado no lo ve.
+
+## 7. MCP: arquitectura y límites (`docs/MCP.md`)
+
+- El asistente entra con la llave de una persona y **todo pasa por el `Router` con sus mismos permisos**: ve y hace lo que esa persona puede
+  en el navegador, y menos en firma, acceso y seguridad. No hay herramientas que consulten la base por su cuenta.
+- **Escribir exige dos pasos:** vista previa y confirmación. `previa` en el manifiesto es solo para rutas que no escriben.
+- **Llaves:** cualquier persona, también el alumnado, la solicita en Herramientas → «Llave MCP»; la administración o la Subdirección aprueba en
+  Administración → «Llaves MCP»; **la genera su dueño, nunca quien aprueba**. Se ve una vez, dura 90 días y no viaja por notificación ni correo.
+- La llave no firma, ni ve o cambia el garabato guardado.
+- **El alumnado no recibe datos de otros alumnos** en ninguna lista, en el sitio ni por MCP (`BuscadorPersonas::soloAlumno` y `sinCompaneros`).
+  La restricción es solo para cuentas cuyo único papel es alumno: **a personal, coordinaciones y profesorado no se les reduce nada**. Toda lista
+  nueva de personas usa ese filtro, y en el servidor también se valida lo que se recibe.
+- Lo leído del sitio se entrega marcado como texto ajeno. No recomendar la aprobación automática de acciones en el asistente.
+
+## 8. Cómo se prueba
+
+- **Permisos del MCP:** `tools/prueba_mcp_permisos.py`, siempre en una copia local con su propia base. Las cuentas de prueba necesitan el perfil
+  completo: si no, todo redirige a completar el perfil y la prueba no demuestra nada.
+- **Que nada se reduzca:** servir la versión anterior y la nueva con la misma base y comparar por papel (administración, Subdirección,
+  coordinación, operativo, profesorado y alumnado).
+- **Después de publicar:** `python -X utf8 tools/prueba_e2e.py`. Referencia del 2026-12-23: 309 pruebas, 0 fallas y 8 avisos.
+- Para detectar cambios en la base se compara fila por fila; las sumas de verificación de MariaDB 10.4 no son confiables.
+
+## 9. Trabajo ajeno sin confirmar
+
+En la copia local hay cambios de otros trabajos (histórico de Consejos y otros). No se agregan al commit, no se borran y no se publican. En
+los archivos compartidos, como la bitácora y `construir_actualizar.php`, se confirma solo lo propio.

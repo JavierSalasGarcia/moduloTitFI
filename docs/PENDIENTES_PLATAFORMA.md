@@ -18,7 +18,16 @@ se hace cuando el responsable del sitio lo pide.
 - **MCP con el profesorado** (2026-12-23): cada persona solicita su llave en Herramientas → «Llave MCP». Falta probar con un reporte real de Teams
   en Antigravity y repetir la prueba de permisos del sistema de fila, que en la copia local no tiene base.
 
+- **Tutoriales: sincronía** (2026-12-23). Se regeneran 12 videos anteriores con tolerancia de 0.3 s; falta revisar sus reportes y dar la lista
+  final. En «Convocar varias reuniones», paso 1, la hora de inicio se elige 0.78 s antes de que la voz la diga, y en «Solicitar altas y
+  bajas», paso 7, el menú se adelanta 0.4 s. `motor.py` acepta `voz: "palabra"` junto a una acción para fijar cuál espera: falta
+  probarlo, usarlo en esos guiones y volver a grabar. Después, regenerar los PDF del manual, que aún no traen «Llave MCP».
+
 ## Por decidir
+
+- **Correo a un grupo de destinatarios** (propuesto el 2026-12-23): vista previa, confirmación, registro y bloqueo de envíos al profesorado en
+  vacaciones, en el sitio y por MCP. Hoy solo la convocatoria de reunión envía correo.
+- **NAB y CAP como destinatarios:** los núcleos registrados están casi vacíos; hace falta la lista de integrantes.
 
 - Qué ven los alumnos dentro de «Recursos» de Titulación.
 - Fotografías de semitítulo: 3 con fondo blanco (lo que se le pide al pasante) o 2 con fondo gris claro (formato de integración del expediente). El Subdirector Académico lo verifica; después corregir sitio y manuales.

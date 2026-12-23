@@ -12,6 +12,8 @@ Al escribir datos: mira primero lo que hay, usa una transacción, cambia solo lo
 
 **Al iniciar lee también `docs/PENDIENTES_PLATAFORMA.md`**: lo que falta por hacer y por decidir. Mantenlo al día.
 
+**Lee `docs/DIRECTIVAS_DEL_RESPONSABLE.md`**: las reglas que ya fijó el responsable del sitio, cómo se comportan las funciones que más pregunta y los límites del MCP. Lo que corrige una vez vale para todo el sitio; agrégalo ahí.
+
 **Empieza por `docs/CONTEXTO_DEL_SITIO.md`**: mapa del sitio, reglas vigentes por área, cómo se publica, trampas del entorno y la bitácora de cambios recientes; con él no hace falta leer todo el código. Mantenlo actualizado al terminar cada cambio.
 
 TRAZAFI es la plataforma modular PHP 8 + MySQL de la Facultad de Ingeniería de la UAEMéx. Antes de cambiarla, leer `README.md`, `docs/GUIA_MODULOS.md` y la documentación específica del flujo afectado. No exponer archivos fuera de `public/`, no versionar secretos y conservar la autorización por rol, CSRF, consultas preparadas, auditoría y escape de salida.
