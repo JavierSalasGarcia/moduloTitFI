@@ -135,7 +135,7 @@ $r = AccessControl::internal(function () use ($accion, $correo, $argv): array {
             }
             Database::ejecutar("UPDATE programa_responsables SET activo = 0 WHERE programa_id = ? AND cargo = 'coordinador' AND usuario_id <> ?", [$prog, $id]);
             if (!Database::valor("SELECT 1 FROM programa_responsables WHERE programa_id = ? AND usuario_id = ? AND cargo = 'coordinador' AND activo = 1", [$prog, $id])) {
-                Database::ejecutar("INSERT INTO programa_responsables (programa_id, usuario_id, cargo, fecha_inicio, activo, observaciones) VALUES (?, ?, 'coordinador', '2026-01-01', 1, 'Tutoriales en video')", [$prog, $id]);
+                Database::ejecutar("INSERT INTO programa_responsables (programa_id, usuario_id, cargo, fecha_inicio, activo, observaciones) VALUES (?, ?, 'coordinador', '2026-01-01', 1, 'Tutoriales en video') ON DUPLICATE KEY UPDATE activo = 1", [$prog, $id]);
             }
             return ['programa' => $prog];
 

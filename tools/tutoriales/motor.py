@@ -77,6 +77,8 @@ FPS = 30
 VERDE, VERDE_CLARO, ORO = (44, 82, 52), (238, 244, 239), (156, 132, 18)
 FUENTE = os.path.join(RAIZ, 'lib', 'fpdf', 'font', 'unifont', 'DMSans-{}.ttf')
 PAUSA = 0.45                                   # silencio entre frases (s)
+LAMINA_MINIMO = 3.0                            # tiempo mínimo que se ve una lámina (s); más si su texto lo pide
+LAMINA_LECTURA = 4.0                           # palabras por segundo para calcular ese tiempo
 PAUSA_LAMINA = 1.2                             # respiro adicional tras un párrafo que muestra una lámina (s)
 # Velocidad de la voz sin cambiar el tono (atempo de ffmpeg sobre cada frase guardada); 1.0 = como la genera el modelo.
 VELOCIDAD = float(os.environ.get('TUTORIALES_VELOCIDAD', '1.0'))   # 1.0: el Subdirector Académico prefirió la voz sin acelerar (2026-12-21)
@@ -397,6 +399,11 @@ class Grabador:
         self.pg.set_default_timeout(20000)
         self.pg.on('dialog', lambda d: d.accept())
         self.cuadros = []          # (tiempo, archivo)
+        self.lamina_hasta = 0.0    # segundo hasta el que debe seguir a la vista la lámina que está puesta
+        self.lamina_visible = None # {'nombre','desde','minimo'} de la lámina puesta
+        self.laminas = []          # cuánto se vio cada lámina, para el reporte de sincronía
+        self.congelado = False     # la imagen grabada se queda en la lámina mientras la página cambia por detrás
+        self.actor_pendiente = None
         self.actores = []          # (tiempo, nombre): quién actúa desde ese momento (panel de participantes)
         self.panel = False         # con dos o más participantes, el rótulo va en el panel y no sobre la página
         self.grabando = False
@@ -410,7 +417,7 @@ class Grabador:
             self.cdp.send('Page.screencastFrameAck', {'sessionId': ev['sessionId']})
         except Exception:
             pass
-        if not self.grabando:
+        if not self.grabando or self.congelado:
             return
         n = len(self.cuadros)
         ruta = os.path.join(self.carpeta, '%06d.jpg' % n)
@@ -548,6 +555,14 @@ class Grabador:
 
     def lamina(self, archivo, paso):
         """Lámina animada de tools/tutoriales/laminas/<archivo>.html en el paso «A-3» (lámina A, paso 3)."""
+        nombre = archivo + ' ' + paso.split('-')[0]
+        antes = self.lamina_visible
+        # Un paso más de la misma lámina no quita lo anterior (salvo lo marcado con data-h); otra lámina sí lo tapa.
+        if antes and (antes['nombre'] != nombre or self.pg.evaluate(
+                """p => !!document.getElementById('tut-lamina')?.contentDocument.querySelector('.lamina.ver [data-h].on:not(.fin)') &&
+                [...document.getElementById('tut-lamina').contentDocument.querySelectorAll('.lamina.ver [data-h].on:not(.fin)')].some(e => p > +e.dataset.h)""",
+                int(paso.split('-')[1]))):
+            self.soltar_lamina()
         # Va encima de la página, en un marco del mismo origen que el sitio: al quitarla, lo capturado sigue ahí.
         self.pg.evaluate("""([src, paso]) => new Promise(listo => {
             let f = document.getElementById('tut-lamina');
@@ -559,10 +574,66 @@ class Grabador:
             document.documentElement.appendChild(f);
         })""", ['/__laminas/tools/tutoriales/laminas/%s.html' % archivo, paso])
         self.efecto = self.ahora()             # ya se ve: entra en el reporte de sincronía
+        if self.lamina_visible is None:
+            self.lamina_visible = {'nombre': nombre, 'desde': self.efecto, 'minimo': 0.0}
+            self.lamina_hasta = 0.0
+        minimo, entra = self._minimo_lamina(int(paso.split('-')[1]))
+        self.lamina_visible['completa'] = self.efecto + entra + 0.2
+        self.lamina_hasta = max(self.lamina_hasta, self.efecto + minimo)
+        self.lamina_visible['minimo'] = round(self.lamina_hasta - self.lamina_visible['desde'], 2)
         self.pausa(0.9)
+
+    def _minimo_lamina(self, paso):
+        """Segundos que debe verse lo que entra en este paso: 3 como mínimo, lo que tarde en leerse su texto o 2 más después de
+        que termine de entrar su última pieza (decisión del Subdirector Académico, 2026-12-23)."""
+        palabras, entra = self.pg.evaluate("""paso => {
+            const d = document.getElementById('tut-lamina')?.contentDocument, s = d?.querySelector('.lamina.ver');
+            if (!s) return [0, 0];
+            const quien = e => { const p = e.closest('[data-p]'); return p ? +p.dataset.p : 1; };
+            const w = d.createTreeWalker(s, NodeFilter.SHOW_TEXT); let n = 0;
+            while (w.nextNode()) {
+                const e = w.currentNode.parentElement;
+                if (e.closest('.pie,.identidad,svg,style') || quien(e) !== paso) continue;
+                n += (w.currentNode.data.match(/[\\p{L}\\p{N}]+/gu) || []).length;
+            }
+            const fin = d.getAnimations().filter(a => s.contains(a.effect?.target)).map(a => a.effect.getComputedTiming().endTime).filter(Number.isFinite);
+            return [n, Math.max(0, ...fin) / 1000];
+        }""", paso)
+        return max(LAMINA_MINIMO, 1.0 + palabras / LAMINA_LECTURA, entra + 2.0), entra
+
+    def esperar_lamina(self):
+        """Deja la lámina a la vista hasta cumplir su mínimo."""
+        if self.lamina_visible and self.grabando:
+            falta = self.lamina_hasta - self.ahora()
+            if falta > 0:
+                self.pausa(falta)
+
+    def congelar_lamina(self):
+        """Antes de un cambio de cuenta o de página: la grabación se queda con la lámina y lo de atrás no se ve."""
+        if self.lamina_visible and self.grabando:
+            falta = self.lamina_visible['completa'] - self.ahora()      # que termine de entrar antes de quedarse quieta
+            if not self.congelado and falta > 0:
+                self.pausa(falta)
+            self.congelado = True
+
+    def soltar_lamina(self):
+        """Cumple el mínimo de la lámina, lo anota y vuelve a grabar la página."""
+        if not self.lamina_visible:
+            return
+        self.esperar_lamina()
+        v = self.lamina_visible
+        self.laminas.append({'lamina': v['nombre'], 'desde': round(v['desde'], 2), 'visible': round(self.ahora() - v['desde'], 2), 'minimo': v['minimo']})
+        self.lamina_visible = None
+        if self.congelado:
+            self.congelado = False
+            if self.actor_pendiente is not None:
+                self.actores.append((self.ahora(), self.actor_pendiente))
+                self.actor_pendiente = None
+            self.refrescar()
 
     def quitar_lamina(self):
         """Vuelve al sitio tras una lámina (acción `sitio`, o sola antes de la siguiente acción en la página)."""
+        self.esperar_lamina()
         for intento in range(3):
             try:
                 self.pg.evaluate("() => document.getElementById('tut-lamina')?.remove()")
@@ -571,6 +642,7 @@ class Grabador:
                 if intento == 2:
                     raise
                 self.pg.wait_for_load_state('domcontentloaded')
+        self.soltar_lamina()
         self.efecto = self.ahora()
 
     def _servir_lamina(self, ruta):
@@ -715,12 +787,28 @@ def limpiar_voz(datos, tasa, umbral_db=-45.0, pausa_min=0.12, rampa=0.015):
     return np.clip(x * g, -32768, 32767).astype('<i2').tobytes()
 
 
+def _voz_util(ruta, umbral_db=-45.0):
+    """(segundos de silencio al inicio, segundos entre la primera y la última voz) de una toma."""
+    import numpy as np
+    with wave.open(ruta) as w:
+        tasa = w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype='<i2').astype(np.float32) / 32768.0
+    paso = max(1, int(tasa * 0.01))
+    n = len(x) // paso
+    voz = np.nonzero(10 * np.log10((x[: n * paso].reshape(n, paso) ** 2).mean(1) + 1e-12) > umbral_db)[0] if n else []
+    if not len(voz):
+        return 0.0, len(x) / tasa
+    antes = max(0.0, voz[0] * 0.01 - 0.1)
+    return antes, min(len(x) / tasa, voz[-1] * 0.01 + 0.3) - antes
+
+
 def _tramos_subtitulo(frases, maximo):
-    """(inicio, fin, texto) de cada subtítulo: la frase se reparte en trozos según su número de letras."""
+    """(inicio, fin, texto) de cada subtítulo: la frase se reparte en trozos según su número de letras, entre la primera y
+    la última voz de la toma (el silencio que se agrega antes de un párrafo no adelanta sus subtítulos)."""
     tramos = []
     for inicio, ruta, texto in frases:
-        with wave.open(ruta) as w:
-            dur = w.getnframes() / w.getframerate()
+        antes, dur = _voz_util(ruta)
+        inicio += antes
         partes = _subtitulos(texto, maximo)
         letras = sum(len(p) for p in partes) or 1
         t = inicio
@@ -1038,7 +1126,10 @@ ACCIONES = {
 def actor(g, v):
     """Rótulo fijo arriba, en la barra superior, con el nombre ficticio y el papel de quien actúa: [«Juan Ejemplo», «Coordinador»].
     Se conserva al cambiar de página; con un valor vacío se quita. En flujos de varias personas va justo después de `sesion`."""
-    g.actores.append((g.ahora() if g.grabando else 0.0, str(v[0]) if v else ''))
+    if g.congelado:      # se cambia de persona cuando la lámina termina de verse
+        g.actor_pendiente = str(v[0]) if v else ''
+    else:
+        g.actores.append((g.ahora() if g.grabando else 0.0, str(v[0]) if v else ''))
     dato = json.dumps([str(v[0]), str(v[1])], ensure_ascii=False) if v and not g.panel else ''
     g.pg.evaluate('d => { d ? sessionStorage.setItem("tutActor", d) : sessionStorage.removeItem("tutActor"); window.__tutActor && window.__tutActor(); }', dato)
     g.pausa(0.2)
@@ -1398,6 +1489,8 @@ def _ejecutar_una(g, accion, contexto):
             valor = valor.format(**contexto)
         elif isinstance(valor, list):
             valor = [x.format(**contexto) if isinstance(x, str) else x for x in valor]
+        if clave in ('sesion', 'ir', 'cargar'):
+            g.congelar_lamina()
         if clave == 'preparar':
             contexto.update(preparar(*valor) or {})
         elif clave == 'leer':
@@ -1420,9 +1513,11 @@ def _ejecutar_una(g, accion, contexto):
         elif clave == 'cronograma':
             cronograma(g, valor, contexto.get('actividades') or [])
         else:
-            if clave in VISIBLES - {'lamina', 'sitio'}:
+            if clave in VISIBLES - {'lamina', 'sitio', 'ir'}:
                 g.quitar_lamina()
             ACCIONES[clave](g, valor)
+            if clave == 'ir':       # la página ya cargó por detrás: se muestra al cumplirse el tiempo de la lámina
+                g.soltar_lamina()
 
 
 def rellenar(g, form, campos, contexto):
@@ -1610,6 +1705,7 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
     gente = participantes(guion)
     con_panel = len(gente) >= 2 or formato == 'vertical'   # en vertical la captura siempre va reducida a la zona segura
     linea = []                      # (segundo del tramo de pantalla, quién actúa)
+    laminas = []                    # cuánto se vio cada lámina (segundo del video)
     sincronia, sincronia_pasos = [], []     # desfase entre la mención en la voz y la acción en pantalla
     with sync_playwright() as pw:
         for n, parte in enumerate(partes, 1):
@@ -1660,6 +1756,8 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
                     g.pausa(PAUSA + float(paso.get('pausa', PAUSA_LAMINA if con_lamina else 0)))
                     if paso.get('quitar_resaltes', True):
                         g.quitar_resaltes()
+                g.soltar_lamina()
+                laminas += [dict(x, desde=round(t_portada + desfase + x['desde'], 2)) for x in g.laminas]
                 g.pausa(0.8)
                 duracion = g.detener()
                 if parte['titulo_tramo']:
@@ -1678,6 +1776,9 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
     peor = max([abs(x['desfase']) for x in sincronia] or [0.0])
     print('  sincronía %s: %d acciones ancladas a la voz, desfase máximo %.2f s%s' % (
         formato, len(sincronia), peor, '' if peor <= TOLERANCIA_SYNC else '  (REVISAR: mayor que %.1f s)' % TOLERANCIA_SYNC), flush=True)
+    for x in laminas:
+        print('  lámina %-18s a los %6.1f s: %4.1f s a la vista (mínimo %.1f)%s' % (
+            x['lamina'], x['desde'], x['visible'], x['minimo'], '' if x['visible'] >= x['minimo'] - 0.05 else '  REVISAR'), flush=True)
     salida = montar(nombre, cuadros, frases, desfase, portada, cierre, t_portada, t_cierre,
                     (gente, linea) if con_panel else None)
     if formato == 'horizontal':

@@ -442,6 +442,12 @@ el motor la sincroniza igual que un clic con el nombre de su botón. Al terminar
 de silencio para terminar de leerla (`PAUSA_LAMINA`; `pausa: 2` en el paso lo cambia). Un paso de lámina no lleva más texto
 del que se alcanza a leer mientras se oye su frase.
 
+**Tiempo mínimo a la vista (2026-12-23):** ninguna lámina, ni ninguno de sus pasos, dura menos de 3 s ni menos de lo que se tarda en
+leer: 1 s más una cuarta parte de sus palabras, y al menos 2 s después de que entra su última pieza (`LAMINA_MINIMO` y
+`LAMINA_LECTURA` en `motor.py`). Si detrás hay un cambio de cuenta o de página, la imagen se queda congelada en la lámina; si hace
+falta más tiempo, el motor agrega silencio **entre** párrafos, nunca dentro de uno. Al grabar imprime el tiempo de cada
+lámina y marca «REVISAR» la que no llegue.
+
 **Videos que también salen en vertical** (vista de celular de 520 × 575): ahí la lámina mide 400 × 442 y `estilo.css` ajusta
 los tamaños solo. Sus láminas se arman con rejillas y porcentajes (`.trio`, `.duo` y la pieza que viaja de
 `reinscripcion.html` son el modelo), nunca con posiciones fijas en píxeles, y se revisan en los dos tamaños. Las de
