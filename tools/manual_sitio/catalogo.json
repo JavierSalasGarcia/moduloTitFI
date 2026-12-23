@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-23 00:19",
+ "generado": "2026-12-23 06:48",
  "grupos": {
   "Inicio": {
    "etiqueta": "Inicio",
@@ -39,7 +39,7 @@
   },
   "Herramientas": {
    "etiqueta": "Herramientas",
-   "frase": "Utilerías rápidas para tu día a día. Funcionan en tu dispositivo y no guardan nada en Traza FI."
+   "frase": "Utilerías rápidas para tu día a día: genera códigos QR y lleva el control de asistencias."
   },
   "Gestión": {
    "etiqueta": "Gestión",
@@ -273,6 +273,7 @@
     "rutas_centro": [
      "eventos/oficios",
      "oficios/subdireccion",
+     "oficios-justificantes",
      "oficios"
     ]
    },
@@ -373,6 +374,17 @@
      "consejos",
      "consejos/buscar"
     ]
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Acuerdos de Evaluación",
+    "ruta": "acuerdos-evaluacion",
+    "clave": "grupos",
+    "modulo": "Acuerdos de Evaluación",
+    "condicional": true,
+    "descripcion": "Grupos del profesor, acuerdo de evaluación con firma de los alumnos, código para unirse y asistencia.",
+    "centro": null,
+    "rutas_centro": []
    },
    {
     "grupo": "Documentos",
@@ -585,6 +597,17 @@
     "modulo": "Voz de los tutoriales",
     "condicional": true,
     "descripcion": "Lee y graba la narración de cada video tutorial, párrafo por párrafo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Pasar asistencia",
+    "ruta": "herramientas/asistencias",
+    "clave": "grupos",
+    "modulo": "Acuerdos de Evaluación",
+    "condicional": true,
+    "descripcion": "Escanear el QR de los alumnos, marcar la lista a mano o importar el reporte de asistencia de Teams.",
     "centro": null,
     "rutas_centro": []
    },
@@ -994,6 +1017,7 @@
     "rutas_centro": [
      "eventos/oficios",
      "oficios/subdireccion",
+     "oficios-justificantes",
      "oficios"
     ]
    },
@@ -1094,6 +1118,17 @@
      "consejos",
      "consejos/buscar"
     ]
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Acuerdos de Evaluación",
+    "ruta": "acuerdos-evaluacion",
+    "clave": "grupos",
+    "modulo": "Acuerdos de Evaluación",
+    "condicional": true,
+    "descripcion": "Grupos del profesor, acuerdo de evaluación con firma de los alumnos, código para unirse y asistencia.",
+    "centro": null,
+    "rutas_centro": []
    },
    {
     "grupo": "Documentos",
@@ -1321,6 +1356,17 @@
     "modulo": "Voz de los tutoriales",
     "condicional": true,
     "descripcion": "Lee y graba la narración de cada video tutorial, párrafo por párrafo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Pasar asistencia",
+    "ruta": "herramientas/asistencias",
+    "clave": "grupos",
+    "modulo": "Acuerdos de Evaluación",
+    "condicional": true,
+    "descripcion": "Escanear el QR de los alumnos, marcar la lista a mano o importar el reporte de asistencia de Teams.",
     "centro": null,
     "rutas_centro": []
    },
@@ -1712,6 +1758,7 @@
     "rutas_centro": [
      "eventos/oficios",
      "oficios/subdireccion",
+     "oficios-justificantes",
      "oficios"
     ]
    },
@@ -1812,6 +1859,17 @@
      "consejos",
      "consejos/buscar"
     ]
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Acuerdos de Evaluación",
+    "ruta": "acuerdos-evaluacion",
+    "clave": "grupos",
+    "modulo": "Acuerdos de Evaluación",
+    "condicional": true,
+    "descripcion": "Grupos del profesor, acuerdo de evaluación con firma de los alumnos, código para unirse y asistencia.",
+    "centro": null,
+    "rutas_centro": []
    },
    {
     "grupo": "Documentos",
@@ -2038,6 +2096,17 @@
     "modulo": "Voz de los tutoriales",
     "condicional": true,
     "descripcion": "Lee y graba la narración de cada video tutorial, párrafo por párrafo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Pasar asistencia",
+    "ruta": "herramientas/asistencias",
+    "clave": "grupos",
+    "modulo": "Acuerdos de Evaluación",
+    "condicional": true,
+    "descripcion": "Escanear el QR de los alumnos, marcar la lista a mano o importar el reporte de asistencia de Teams.",
     "centro": null,
     "rutas_centro": []
    },
@@ -2404,6 +2473,7 @@
     "rutas_centro": [
      "eventos/oficios",
      "oficios/subdireccion",
+     "oficios-justificantes",
      "oficios"
     ]
    },
@@ -2468,6 +2538,17 @@
      "consejos",
      "consejos/buscar"
     ]
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Acuerdos de Evaluación",
+    "ruta": "acuerdos-evaluacion",
+    "clave": "grupos",
+    "modulo": "Acuerdos de Evaluación",
+    "condicional": true,
+    "descripcion": "Grupos del profesor, acuerdo de evaluación con firma de los alumnos, código para unirse y asistencia.",
+    "centro": null,
+    "rutas_centro": []
    },
    {
     "grupo": "Documentos",
@@ -2660,6 +2741,17 @@
     "modulo": "Voz de los tutoriales",
     "condicional": true,
     "descripcion": "Lee y graba la narración de cada video tutorial, párrafo por párrafo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Pasar asistencia",
+    "ruta": "herramientas/asistencias",
+    "clave": "grupos",
+    "modulo": "Acuerdos de Evaluación",
+    "condicional": true,
+    "descripcion": "Escanear el QR de los alumnos, marcar la lista a mano o importar el reporte de asistencia de Teams.",
     "centro": null,
     "rutas_centro": []
    },
@@ -3024,8 +3116,12 @@
     "modulo": "Avisos y eventos",
     "condicional": false,
     "descripcion": "Oficios firmados por las áreas de la Facultad dirigidos a ti o a un grupo al que perteneces (todos los profesores, tiempo completo…): fecha, número de oficio y asunto, con el PDF firmado.",
-    "centro": null,
-    "rutas_centro": []
+    "centro": "oficios",
+    "rutas_centro": [
+     "eventos/oficios",
+     "oficios/subdireccion",
+     "oficios-justificantes"
+    ]
    },
    {
     "grupo": "Comunidad",
@@ -3124,6 +3220,17 @@
      "consejos",
      "consejos/buscar"
     ]
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Acuerdos de Evaluación",
+    "ruta": "acuerdos-evaluacion",
+    "clave": "grupos",
+    "modulo": "Acuerdos de Evaluación",
+    "condicional": true,
+    "descripcion": "Grupos del profesor, acuerdo de evaluación con firma de los alumnos, código para unirse y asistencia.",
+    "centro": null,
+    "rutas_centro": []
    },
    {
     "grupo": "Documentos",
@@ -3339,6 +3446,17 @@
     "modulo": "Voz de los tutoriales",
     "condicional": true,
     "descripcion": "Lee y graba la narración de cada video tutorial, párrafo por párrafo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Pasar asistencia",
+    "ruta": "herramientas/asistencias",
+    "clave": "grupos",
+    "modulo": "Acuerdos de Evaluación",
+    "condicional": true,
+    "descripcion": "Escanear el QR de los alumnos, marcar la lista a mano o importar el reporte de asistencia de Teams.",
     "centro": null,
     "rutas_centro": []
    },
@@ -3822,6 +3940,17 @@
     "modulo": "Herramientas",
     "condicional": false,
     "descripcion": "Crea y descarga códigos QR para enlaces, Wi-Fi, contactos, WhatsApp, correo, eventos y más. No se guardan en la plataforma.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Mis asistencias",
+    "ruta": "herramientas/mis-asistencias",
+    "clave": "grupos",
+    "modulo": "Acuerdos de Evaluación",
+    "condicional": true,
+    "descripcion": "Porcentaje de asistencia por materia, QR del semestre, unirse a un grupo y justificantes.",
     "centro": null,
     "rutas_centro": []
    },
