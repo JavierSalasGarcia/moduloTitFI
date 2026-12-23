@@ -437,7 +437,8 @@ del que se alcanza a leer mientras se oye su frase.
 **Videos que también salen en vertical** (vista de celular de 520 × 575): ahí la lámina mide 400 × 442 y `estilo.css` ajusta
 los tamaños solo. Sus láminas se arman con rejillas y porcentajes (`.trio`, `.duo` y la pieza que viaja de
 `reinscripcion.html` son el modelo), nunca con posiciones fijas en píxeles, y se revisan en los dos tamaños. Las de
-`acreditacion.html` solo sirven en horizontal.
+`acreditacion.html` solo sirven en horizontal. El archivo debe llevar `<meta name="viewport" content="width=device-width, initial-scale=1">`
+(ya está en `_plantilla.html`); sin él, en vertical la lámina sale diminuta.
 
 **Movimiento:** todo entra animado y nada aparece de golpe. `data-p="n"` hace aparecer un bloque en el paso n; dentro de
 él, `class="pop" style="--i:n"` hace entrar las piezas una tras otra. Clases listas: `crece` (líneas y barras que se

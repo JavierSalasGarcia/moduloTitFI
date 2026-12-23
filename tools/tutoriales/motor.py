@@ -548,6 +548,7 @@ class Grabador:
             self.pg.evaluate('h => { location.hash = h; }', paso)
         else:
             self.pg.goto(url + '#' + paso)
+        self.efecto = self.ahora()             # ya se ve: entra en el reporte de sincronía
         self.pausa(0.9)
 
     def desplazar(self, sel):
