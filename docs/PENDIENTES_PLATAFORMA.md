@@ -15,6 +15,9 @@ se hace cuando el responsable del sitio lo pide.
 - **Titulación y Posgrado conservan sus propias pantallas de firma**, aunque sus pendientes ya aparecen en `/firmas`.
 - **Títulos `h1` repetidos** en algunas vistas de módulos: el layout ya pone el suyo.
 
+- **MCP con el profesorado** (2026-12-23): ya pasa lista, pero solo lo usan las cuentas autorizadas (`mcp_cuentas`). Falta decidir a
+  qué profesores se les da llave y probar con un reporte real de Teams en Antigravity.
+
 ## Por decidir
 
 - Qué ven los alumnos dentro de «Recursos» de Titulación.

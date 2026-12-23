@@ -79,7 +79,7 @@ No necesitas nombrarlas: el asistente elige cuál usar. Sirve conocerlas para en
 | `trazafi_buscar` | Encuentra una función por palabras. | No |
 | `trazafi_rutas` | Lista todas las páginas y acciones de un módulo. | No |
 | `trazafi_personas` | Encuentra personas por nombre y por datos complementarios; también áreas y programas. | No |
-| `trazafi_receta` | Indica cómo armar una reunión, un mensaje, un aviso o un oficio, resolver una solicitud de justificante, formar comisiones, revisar metas y acreditaciones, y atender lo que tienes por firmar. | No |
+| `trazafi_receta` | Indica cómo armar una reunión, un mensaje, un aviso o un oficio, llevar tus grupos y su acuerdo de evaluación, pasar lista, resolver una solicitud de justificante, formar comisiones, revisar metas y acreditaciones, y atender lo que tienes por firmar. | No |
 | `trazafi_abrir` | Lee una página: datos, tablas, enlaces y formularios. | No |
 | `trazafi_enviar` | Envía un formulario: crear, guardar, firmar, publicar, eliminar. | Sí, con confirmación |
 
@@ -113,6 +113,12 @@ Las frases son ejemplos; escribe como hablas.
 - «¿Tengo protocolos por revisar en titulación?»
 - «¿Está libre el Auditorio 120-A el jueves de 10 a 12?»
 - «Muéstrame mi plan horario y dime cuántas horas llevo en docencia.»
+- «Registra asistencia a todos los del grupo de Microprocesadores, excepto a Rodrigo.»
+- «Pasa lista con este reporte de Teams.» (adjuntas el archivo en Antigravity)
+- «¿Qué alumnos de Microprocesadores van abajo de 80 % de asistencia?»
+- «Acepta a los alumnos que pidieron entrar a mi grupo de Métodos Numéricos.»
+- «Arma el acuerdo de evaluación de Microprocesadores: parciales 50, proyecto 30 y tareas 20.»
+- «¿Qué justificantes aprobados hay en mis grupos esta semana?»
 
 ### Coordinaciones
 
@@ -120,6 +126,7 @@ Las frases son ejemplos; escribe como hablas.
 - «¿Qué protocolos de mi carrera esperan que los turne a revisores?»
 - «Prepara una solicitud a los Consejos con este texto y enséñamela antes de enviarla.»
 - «¿Qué solicitudes de justificante tengo por resolver?»
+- «Emite un justificante para estos cinco alumnos que van al torneo universitario del 8 al 10 de marzo.»
 
 ### Personal y titulares
 
@@ -237,6 +244,61 @@ Asistente: Borrador guardado. Al publicarlo se notificará a ese público. ¿Lo 
 
 Un aviso oficial se dirige por tipo de persona (alumnos, profesores o ambos), por nivel, por programa y, para el alumnado, por semestre. El semestre es el que cada alumno declara en {{menu:perfil}}: quien declaró otro semestre no recibe el aviso; quien no lo ha declarado sí, porque no se puede saber si le corresponde. Solo pueden emitir avisos los titulares y el personal de un área y la administración.
 
+### Ejemplo 4: pasar lista a todos, excepto a algunos
+
+```
+Tú:        Registra asistencia a todos los del grupo de Microprocesadores, excepto a Rodrigo.
+Asistente: ¿De qué día y a qué hora fue la clase?
+Tú:        Hoy a las 9.
+Asistente: En el grupo hay dos alumnos llamados Rodrigo:
+           1. Rodrigo Ejemplo Ávila · grupo01.ejemplo@alumno.uaemex.mx
+           2. Rodrigo Ejemplo Bravo · grupo11.ejemplo@alumno.uaemex.mx
+           ¿Quién faltó?
+Tú:        Rodrigo Ávila.
+Asistente: Microprocesadores CO-01, hoy a las 09:00. Presentes: 42. Sin asistencia: Rodrigo Ejemplo Ávila.
+           Todavía no se guarda nada. ¿La guardo?
+Tú:        Sí.
+Asistente: Asistencia guardada.
+```
+
+También sirve al revés («hoy solo vinieron Ana, Beto y Carla») y para corregir una clase que ya registraste («ponle asistencia a Eva en la clase de ayer»). Los nombres se buscan solo entre los alumnos aceptados de ese grupo.
+
+### Ejemplo 5: pasar lista con el reporte de Teams
+
+1. En Teams abre la reunión, entra a «Asistencia» y descarga el reporte.
+2. En Antigravity adjunta el archivo en el panel del agente. También puedes guardarlo en la carpeta que tienes abierta y escribir su nombre.
+3. Pide lo que necesitas:
+
+```
+Tú:        Pasa lista con este reporte de Teams en mi grupo de Microprocesadores.
+Asistente: El reporte es de la clase de hoy a las 09:00. El tiempo promedio conectado fue de 1 h 5 min,
+           así que cuenta como presente quien estuvo al menos 32 minutos.
+           Presentes: 38. Sin asistencia: 5 (2 estuvieron menos de ese tiempo y 3 no se conectaron).
+           Una persona del reporte no está en tu grupo: Juan Ejemplo Soto.
+           Todavía no se guarda nada. ¿La guardo?
+Tú:        Sí.
+Asistente: Asistencia guardada.
+```
+
+El archivo no se sube a Traza FI: el asistente lo lee en tu computadora y envía el nombre, el correo y el tiempo de cada participante. Traza FI aplica la regla de la mitad del tiempo promedio y reconoce a los alumnos por su correo. Compara los totales con tu reporte antes de aceptar. El mismo reporte no se registra dos veces.
+
+> El contenido del reporte pasa por el proveedor del asistente. Si prefieres que no salga de la plataforma, súbelo directamente en la página del grupo, en {{menu:acuerdos-evaluacion}}, con «Importar el reporte de Teams».
+
+### Ejemplo 6: justificantes de inasistencia
+
+```
+Tú:        ¿Qué solicitudes de justificante tengo por resolver?
+Asistente: Tienes una: Ana Ejemplo Bravo, evento académico externo, del 8 al 10 de marzo. Vence mañana.
+           Los documentos los revisas en el navegador; esta es la página.
+Tú:        Ya los revisé. Apruébalo.
+Asistente: Al aprobarlo se justifican sus faltas de esas fechas en todas sus materias, se avisa a sus
+           profesores y el oficio queda en tu «Por firmar». ¿Lo apruebo?
+Tú:        Sí.
+Asistente: Aprobado. Falta tu firma, que se hace en el navegador.
+```
+
+Solo los resuelve quien firma los oficios de la coordinación o de la Subdirección Académica. Un alumno con justificante aprobado no se marca como presente: su falta ya cuenta como justificada en el porcentaje.
+
 ### Más tareas que a mano son engorrosas
 
 Todas se resuelven igual: el asistente arma la lista, te la muestra y actúa solo cuando la apruebas.
@@ -256,7 +318,9 @@ Una búsqueda devuelve hasta 25 personas y, si se lo pides, hasta 100. Para grup
 
 - Cambiar tu contraseña, tu segundo factor o cualquier ajuste de seguridad de la cuenta.
 - Entrar como otra persona.
-- Subir archivos. Se suben en el navegador.
+- Subir archivos. Se suben en el navegador. La excepción es el reporte de Teams, que el asistente lee por ti (sección 8, ejemplo 5).
+- Escanear el QR de los alumnos: se hace con el celular, en {{menu:herramientas/asistencias}}.
+- Pedir un justificante, porque lleva documentos: el alumno lo hace en el navegador.
 - Descargar archivos. El asistente te da la dirección para abrirlos en el navegador.
 - Publicar un evento con cartel, o adjuntar PDF a un aviso.
 - Firmar con garabato: el trazo de la firma se dibuja en el navegador o en el teléfono.

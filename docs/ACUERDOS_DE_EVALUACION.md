@@ -19,6 +19,7 @@ Módulo `app/Modules/Grupos` (clave `grupos`), migración `130_acuerdos_evaluaci
 - **QR del alumno**: `gru_qr`, 12 caracteres por persona y semestre; no cambia. Es un QR versión 1 nivel Q en modo alfanumérico: `public/assets/js/lector-qr.js` solo lee la versión 1. Prueba: `node tools/prueba_lector_qr.js`.
 - **Lector**: usa `BarcodeDetector` si existe y, si no (iPhone), el decodificador propio. La cabecera que permite la cámara solo se envía en `herramientas/asistencia/{id}`.
 - **Teams** (`Services/ReporteTeams`): presente con al menos el 50 % del tiempo promedio. Cruza solo por correo, nunca por nombre; vista previa antes de guardar; un reporte no se importa dos veces en un grupo. Prueba: `php tools/prueba_reporte_teams.php`.
+- **Asistencia en bloque** (`Services/AsistenciaLote`, para el MCP; receta `asistencia`): modos `todos_excepto`, `solo`, `agregar`, `quitar` y `teams`. `preparar()` no guarda; `aplicar()` guarda en una transacción lo que se mostró y se niega si entre tanto cambiaron los alumnos o la sesión. Un nombre ambiguo se pregunta, nunca se adivina. No se crean dos sesiones del mismo grupo, día y hora. En `teams` los tiempos llevan unidades (un número solo se rechaza).
 - **Porcentaje** (`Asistencias::cuentas`): (asistencias + justificadas) / sesiones, truncado a un decimal. Lo justificado se calcula al consultar: si el oficio se cancela, deja de contar.
 
 ## Justificantes (`Services/Justificantes`)

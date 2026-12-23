@@ -150,7 +150,7 @@ LÍMITES: el justificante de faltas (lleva PDF anexos) y la firma se hacen en el
 T,
             ],
             'justificante' => [
-                'titulo' => 'Justificantes de inasistencia: negar una solicitud o emitir uno para alumnos',
+                'titulo' => 'Justificantes de inasistencia: aprobar o negar solicitudes, o emitir uno para alumnos',
                 'ruta' => 'POST /oficios-justificantes/nuevo',
                 'controlador' => 'app/Modules/Grupos/JustificantesController.php',
                 'campos' => ['serie', 'alumnos', 'caso', 'evento', 'inicio', 'fin', 'descripcion'],
@@ -167,6 +167,73 @@ Solo quien firma los oficios de una coordinación y el Subdirector Académico.
    - serie: área que lo emite, si la persona firma en más de una (está en el formulario)
    - descripcion: nota interna, opcional
 5. Los oficios se firman en el navegador, en «Por firmar».
+ALUMNOS: su asistencia y el estado de sus justificantes están en herramientas/mis-asistencias. Pedir uno lleva documentos: se hace en el navegador, en herramientas/mis-asistencias/justificante.
+PROFESORES: en acuerdos-evaluacion/{id} ven los justificantes aprobados de su grupo; no los resuelven.
+T,
+            ],
+            'grupo' => [
+                'titulo' => 'Grupos de un profesor: consultarlos, agregar uno, aceptar alumnos y ver su asistencia',
+                'ruta' => 'POST /acuerdos-evaluacion/{id}/resolver',
+                'controlador' => 'app/Modules/Grupos/GruposController.php',
+                'campos' => ['alumno', 'accion', 'abierto'],
+                'texto' => <<<'T'
+CONSULTAR (trazafi_abrir):
+- acuerdos-evaluacion: los grupos de la persona, con su ruta acuerdos-evaluacion/{id}. ?periodo=2027-A filtra por semestre. La Subdirección Académica ve los de todos con ?ver=todos y busca con &q=texto (materia o profesor).
+- acuerdos-evaluacion/{id}: código para unirse, solicitudes, alumnos con su porcentaje de asistencia, sesiones, acuerdo y justificantes. Sirve para responder «¿quién va abajo de 80 %?».
+Si la persona nombra la materia («el grupo de Microprocesadores») y hay más de uno, muéstralos con semestre y grupo, y pregunta cuál.
+AGREGAR UN GRUPO: ruta "acuerdos-evaluacion/nuevo" y campos periodo ("2027-A"), programa (siglas, por ejemplo "ICO"), clave (opcional), materia y grupo.
+ACEPTAR O RECHAZAR SOLICITUDES: ruta "acuerdos-evaluacion/{id}/resolver" y campos:
+   - alumno: lista con los valores de las casillas «alumno» de la página del grupo (no son los ids de trazafi_personas)
+   - accion: "aceptar" o "rechazar". Rechazar a un alumno ya aceptado lo quita del grupo.
+ABRIR O CERRAR EL CÓDIGO: ruta "acuerdos-evaluacion/{id}/abrir" y abierto "1" o "0".
+LÍMITES: la carga de grupos con CSV y las descargas se hacen en el navegador.
+T,
+            ],
+            'acuerdo' => [
+                'titulo' => 'Acuerdo de evaluación: armarlo con sus rubros y enviarlo a firma de los alumnos',
+                'ruta' => 'POST /acuerdos-evaluacion/{id}/acuerdo',
+                'controlador' => 'app/Modules/Grupos/GruposController.php',
+                'campos' => ['modo', 'rubro', 'descripcion', 'valor', 'notas'],
+                'texto' => <<<'T'
+1. Abre acuerdos-evaluacion/{id}: muestra si ya hay un acuerdo y quién falta por firmar. Guardar otro cancela el anterior y todos firman el nuevo: dilo antes de confirmar.
+2. trazafi_enviar con ruta "acuerdos-evaluacion/{id}/acuerdo" y campos:
+   - modo: "plataforma"
+   - rubro: lista con el nombre de cada rubro («Exámenes parciales», «Proyecto»)
+   - descripcion: lista con la descripción de cada uno, en el mismo orden (puede ir vacía: "")
+   - valor: lista con el porcentaje de cada uno; deben sumar 100
+   - notas: condiciones generales (opcional)
+3. Se avisa a los alumnos y tienen 8 días para firmar. Muestra los rubros y la suma antes de confirmar.
+LÍMITES: subir un PDF propio o un .zip se hace en el navegador.
+T,
+            ],
+            'asistencia' => [
+                'titulo' => 'Pasar lista en bloque: todos excepto algunos, solo algunos, o con el reporte de Teams',
+                'ruta' => 'POST /acuerdos-evaluacion/{id}/asistencia/previa',
+                'controlador' => 'app/Modules/Grupos/AsistenciasController.php',
+                'campos' => ['modo', 'fecha', 'hora', 'tema', 'sesion', 'personas', 'participantes', 'promedio', 'clave', 'resumen'],
+                'texto' => <<<'T'
+Lo hace el profesor del grupo (o la Subdirección Académica). Son dos envíos: la vista previa, que no guarda nada, y el guardado, que pide confirmación.
+1. GRUPO: abre acuerdos-evaluacion y toma el {id}. Si la materia que nombró la persona coincide con varios grupos, pregunta cuál.
+2. CLASE: necesitas fecha (AAAA-MM-DD, no futura) y hora de inicio (HH:MM). Si no las dijo, pregúntalas; no las supongas.
+3. VISTA PREVIA: trazafi_enviar con ruta "acuerdos-evaluacion/{id}/asistencia/previa" y campos:
+   - modo:
+     "todos_excepto": asisten todos menos los de personas («a todos, excepto a Rodrigo»)
+     "solo": asisten únicamente los de personas
+     "agregar" o "quitar": corrige una sesión que ya existe; exige sesion
+     "teams": según el tiempo conectado; exige participantes
+   - fecha, hora y tema (opcional)
+   - sesion: número de una sesión existente, para corregirla; está en la página del grupo, en herramientas/asistencia/{número}
+   - personas: lista de nombres (completos o en parte) o correos, tal como los dijo la persona. No uses trazafi_personas: solo se busca entre los alumnos del grupo
+4. DUDAS: si un nombre coincide con dos alumnos, la respuesta los muestra con su correo y no se puede guardar. Pregunta cuál es y repite la vista previa con su correo. Nunca elijas tú. Si alguien no aparece, dilo.
+5. Enseña a la persona quiénes quedan presentes y quiénes sin asistencia. Si la respuesta avisa que ese día ya hay una sesión, pregunta si es la misma clase.
+6. GUARDAR: trazafi_enviar con ruta "acuerdos-evaluacion/{id}/asistencia/guardar" y los campos clave y resumen exactamente como los devolvió la vista previa. Se guarda la lista que se mostró. Vale una hora y una sola vez.
+REPORTE DE TEAMS: la persona adjunta en este chat el archivo de asistencia que descargó de Teams (CSV o Excel). Léelo tú; el archivo no se sube. En la vista previa usa modo "teams" y:
+   - participantes: lista con TODAS las personas de la sección de participantes, incluido quien organiza, cada una {"nombre":"…","correo":"…","tiempo":"1h 20m 33s","rol":"…"}. Copia el tiempo con sus unidades y no omitas ni redondees a nadie. Si falta el correo, usa el identificador UPN
+   - promedio: el «tiempo promedio de asistencia» del resumen, con sus unidades. Si el reporte no lo trae, no lo envíes y se calcula
+   - fecha y hora: las de inicio que trae el reporte. Ojo: el reporte en inglés escribe mes/día/año
+   Cuenta como presente quien estuvo al menos la mitad del tiempo promedio; Traza FI hace la cuenta, no tú. Los alumnos se reconocen solo por su correo. Di también quiénes no están en el grupo.
+Un alumno con justificante aprobado queda sin asistencia, pero su falta cuenta como justificada: no hace falta marcarlo presente.
+LÍMITES: escanear los códigos QR se hace con el celular en herramientas/asistencias.
 T,
             ],
             'firma' => [

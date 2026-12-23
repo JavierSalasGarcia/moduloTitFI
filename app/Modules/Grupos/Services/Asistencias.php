@@ -148,7 +148,7 @@ final class Asistencias
     }
 
     /** El mismo usuario institucional con cualquiera de sus dos dominios. @return string[] */
-    private static function equivalentes(string $correo): array
+    public static function equivalentes(string $correo): array
     {
         $correo = strtolower(trim($correo));
         [$u, $d] = array_pad(explode('@', $correo, 2), 2, '');

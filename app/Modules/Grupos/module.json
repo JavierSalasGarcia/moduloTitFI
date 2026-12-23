@@ -197,6 +197,15 @@
       "App\\Modules\\Grupos\\AsistenciasController",
       "guardarTeams"
     ],
+    "POST /acuerdos-evaluacion/{id}/asistencia/previa": [
+      "App\\Modules\\Grupos\\AsistenciasController",
+      "previa",
+      "previa"
+    ],
+    "POST /acuerdos-evaluacion/{id}/asistencia/guardar": [
+      "App\\Modules\\Grupos\\AsistenciasController",
+      "guardarLote"
+    ],
     "GET /herramientas/asistencias": [
       "App\\Modules\\Grupos\\AsistenciasController",
       "index"

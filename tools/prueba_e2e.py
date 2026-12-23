@@ -158,7 +158,8 @@ def con_llave(base, llave, limite):
     anota("Indica al menos un dato" in texto, s, "trazafi_personas no devuelve a nadie sin un criterio")
     for tarea, ruta in (("reunion", "POST /reuniones"), ("mensaje", "POST /tickets"), ("aviso", "POST /comunicados"),
                         ("metas", "POST /metas/entrega"), ("comision", "POST /metas/tarea"), ("acreditacion", "POST /acreditaciones/c"),
-                        ("oficio", "POST /oficios/subdireccion"), ("firma", "POST /firmas/")):
+                        ("oficio", "POST /oficios/subdireccion"), ("firma", "POST /firmas/"), ("grupo", "POST /acuerdos-evaluacion/{id}/resolver"),
+                        ("acuerdo", "POST /acuerdos-evaluacion/{id}/acuerdo"), ("asistencia", "POST /acuerdos-evaluacion/{id}/asistencia/previa"), ("justificante", "POST /oficios-justificantes/nuevo")):
         c, texto, err, det = m.rpc_herramienta("trazafi_receta", {"tarea": tarea})
         anota(not err and ruta in texto, s, "trazafi_receta «%s»" % tarea, ruta)
     c, texto, err, det = m.usar("trazafi_rutas")

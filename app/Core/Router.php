@@ -8,6 +8,7 @@ namespace App\Core;
  * Funciona con Apache (.htaccess) y con el servidor embebido de PHP.
  * Aplica sesión, roles de módulo y CSRF (todo POST) de forma central.
  * Las rutas de descarga marcadas «token» (o «publico_token») solo se atienden por /archivo/{token} (ver Descargas).
+ * «previa» marca un POST que solo muestra una vista previa y no guarda nada en la base: el MCP lo ejecuta sin código de confirmación.
  */
 final class Router
 {

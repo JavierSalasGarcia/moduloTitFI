@@ -15,6 +15,8 @@ Tu cuenta de profesora o profesor concentra lo que la Facultad te dirige (oficio
 |---|---|---|
 | Llevar mis grupos y su acuerdo de evaluación | {{menu:acuerdos-evaluacion}} | — |
 | Pasar asistencia con el celular | {{menu:herramientas/asistencias}} | — |
+| Registrar la asistencia de una clase en Teams | {{menu:acuerdos-evaluacion}} | — |
+| Ver los justificantes de mis alumnos | {{menu:acuerdos-evaluacion}} | — |
 | Activar mi cuenta y ver mis oficios | {{menu:eventos/oficios}} | ¿Cómo activar tu cuenta de profesor y consultar tus oficios? |
 | Capturar mi plan horario | {{menu:plan-horario}} | ¿Cómo capturar tu Plan Horario? |
 | Firmar lo que espera mi firma | {{menu:firmas}} | ¿Cómo firmar documentos y verificar un PDF firmado? |

@@ -217,7 +217,7 @@ final class ModuleManager
             if (!preg_match('/^App\\\\[A-Za-z0-9_\\\\]+Controller$/D', $destino[0]) || !preg_match('/^[a-z][A-Za-z0-9_]*$/D', $destino[1])) {
                 throw new RuntimeException("Controlador o acción inválidos para {$patron}.");
             }
-            if (isset($destino[2]) && !in_array($destino[2], ['publico', 'token', 'publico_token', 'auditoria_anonima'], true)) {
+            if (isset($destino[2]) && !in_array($destino[2], ['publico', 'token', 'publico_token', 'auditoria_anonima', 'previa'], true)) {
                 throw new RuntimeException("Marca de acceso inválida para {$patron}.");
             }
             $archivoClase = APP_RAIZ . '/' . str_replace('\\', '/', substr($destino[0], 4)) . '.php';

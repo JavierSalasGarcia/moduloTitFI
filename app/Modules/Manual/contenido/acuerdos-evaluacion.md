@@ -1,6 +1,6 @@
 ---
 titulo: Acuerdos de evaluación y asistencia
-resumen: Tus grupos, el acuerdo de evaluación que firman los alumnos, la asistencia con QR o con Teams y los justificantes.
+resumen: Tus grupos, el acuerdo de evaluación que firman los alumnos, la asistencia con QR, con Teams o con un asistente, y los justificantes.
 roles: profesor, coordinador, titular, admin
 orden: 42
 pdf: profesor, coordinador, titular
@@ -36,6 +36,16 @@ El QR del alumno es el mismo todo el semestre y sirve con todos sus profesores. 
 ## Sesiones en Teams
 
 En Teams abre la reunión, entra a «Asistencia» y descarga el reporte. En la página del grupo elige «Importar el reporte de Teams». Se cuenta como presente quien estuvo conectado al menos la mitad del tiempo promedio de los participantes. Primero ves el resultado; se guarda hasta que lo confirmas. Los alumnos se reconocen por su correo.
+
+## Pasar lista con un asistente de IA
+
+Si tu cuenta está autorizada para usar Traza FI con un asistente (MCP), puedes pasar lista escribiéndolo con tus palabras:
+
+- «Registra asistencia a todos los del grupo de Microprocesadores, excepto a Rodrigo.»
+- «Pasa lista con este reporte de Teams», con el archivo adjunto en Antigravity.
+- «Ayer se me pasó marcar a Eva Ejemplo en Microprocesadores; ponle asistencia.»
+
+El asistente te enseña primero quiénes quedan presentes y quiénes no, y guarda hasta que lo apruebas. Si hay dos alumnos llamados Rodrigo, te pregunta cuál. Solo puede trabajar con tus propios grupos. La autorización la da la administración de la plataforma, y el paso a paso está en el manual «Usar Traza FI con un asistente de IA (MCP)».
 
 ## Justificantes
 

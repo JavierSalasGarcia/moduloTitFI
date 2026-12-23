@@ -19,6 +19,9 @@ dueña de la llave pueda hacer en el navegador. Código: `app/Modules/Mcp/` (`Se
 - Confirmación en dos pasos: la primera llamada a `trazafi_enviar` no ejecuta nada y devuelve un código de seis caracteres
   ligado a esa ruta y a esos campos (10 minutos, un solo uso). El asistente muestra la acción a la persona y solo con su
   aprobación repite la llamada con el código.
+- Vistas previas: un POST marcado `previa` en el manifiesto (tercer elemento de la ruta) solo muestra lo que se haría y no guarda nada
+  en la base. `trazafi_enviar` lo ejecuta sin código (`mcp::previa` en auditoría); lo que se guarde después sí lo pide. **Nunca marcar
+  `previa` una ruta que escriba, avise o envíe algo.**
 - Fuera del MCP: las pantallas de acceso, contraseña, segundo factor y seguridad de la cuenta (módulos `auth` y
   `seguridad`), «entrar como otra persona», la subida de archivos y la descarga de archivos (se indica la dirección para
   abrirlos en el navegador).
@@ -43,12 +46,20 @@ expedientes ni trámites; en auditoría (`mcp::personas`) quedan los filtros usa
 Los formularios que en el navegador se arman con JavaScript (selector de personas, tarjetas de reuniones) no muestran sus campos
 al leer la página. Cada receta da la ruta, los campos que espera el controlador y sus reglas: `reunion` (`POST /reuniones`),
 `mensaje` (`POST /tickets`), `aviso` (`POST /comunicados`), `metas` (consultar el tablero y revisar evidencias), `comision`
-(comisiones del Plan de Desarrollo), `acreditacion`, `oficio` (redactar y mandar a firma), `justificante` (negar o emitir justificantes de inasistencia) y `firma` (consultar y rechazar; firmar
+(comisiones del Plan de Desarrollo), `acreditacion`, `oficio` (redactar y mandar a firma), `justificante` (aprobar, negar o emitir justificantes de inasistencia), `grupo` (grupos de un profesor y solicitudes de alumnos), `acuerdo` (acuerdo de evaluación), `asistencia` (pasar lista en bloque) y `firma` (consultar y rechazar; firmar
 se hace en el navegador). **Regla: cada función nueva o cambiada del sitio se revisa también aquí.** Al cambiar los campos de uno de esos controladores hay que
 actualizar su receta; `tools/prueba_e2e.py` falla si un campo de la receta ya no aparece en el controlador o si su ruta no existe. Para agregar una
 tarea compuesta nueva: una entrada en `Recetas::todas()` (el esquema toma las claves de ahí), su mención en la descripción de `trazafi_receta`, un ejemplo en el manual y subir `version` en `Servidor`.
 
 Los avisos oficiales se segmentan también por semestre (`semestre_min`, `semestre_max`, guardados en el ajuste `comunicado_semestres_<id>`): no los ve el alumno que declaró otro semestre; quien no lo ha declarado sí.
+
+## Asistencia en bloque y reporte de Teams (receta `asistencia`)
+
+El MCP no recibe archivos. El asistente (Antigravity) lee el reporte de Teams en la computadora de la persona y envía los participantes
+(nombre, correo, tiempo con unidades, rol) y el tiempo promedio; la regla del 50 % la aplica el servidor (`Grupos/Services/AsistenciaLote`).
+Vista previa: `POST acuerdos-evaluacion/{id}/asistencia/previa`; guardado: `…/asistencia/guardar`, con la `clave` y el `resumen` que
+devolvió la vista previa, así que se guarda exactamente la lista mostrada. Los nombres se buscan solo entre los alumnos aceptados del grupo;
+si uno coincide con dos, la vista previa los muestra con su correo y no permite guardar. Reglas en `docs/ACUERDOS_DE_EVALUACION.md`.
 
 ## Llaves
 

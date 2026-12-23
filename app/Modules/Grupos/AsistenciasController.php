@@ -7,6 +7,7 @@ use App\Core\AccessControl;
 use App\Core\Audit;
 use App\Core\Auth;
 use App\Core\Database;
+use App\Modules\Grupos\Services\AsistenciaLote;
 use App\Modules\Grupos\Services\Asistencias;
 use App\Modules\Grupos\Services\Grupos;
 use App\Modules\Grupos\Services\Justificantes;
@@ -113,6 +114,42 @@ final class AsistenciasController extends Base
         }, 'acuerdos-evaluacion/' . $g['id'] . '#asistencia');
         Audit::record('grupos::asistencia_teams', 'correcto', 'Sesión #' . $s . ' del grupo #' . $g['id']);
         flash('exito', 'Asistencias de Teams guardadas. Puedes corregirlas a mano.');
+        redirigir('herramientas/asistencia/' . $s);
+    }
+
+    /**
+     * Asistencia en bloque, vista previa (la usa el MCP; docs/MCP.md). No guarda nada en la base.
+     * Campos: 'modo', 'fecha', 'hora', 'tema', 'sesion', 'personas', 'participantes' y 'promedio' (AsistenciaLote::preparar).
+     */
+    public function previa(string $id): void
+    {
+        $g = Grupos::propio((int) $id) ?? $this->noEncontrado();
+        unset($_SESSION['asistencia_lote']);
+        $p = $this->intentar(fn(): array => AsistenciaLote::preparar($g, $_POST), 'acuerdos-evaluacion/' . $g['id'] . '#asistencia');
+        $clave = $resumen = '';
+        if (!$p['dudas']) {
+            $resumen = $g['materia'] . ' ' . $g['grupo'] . ', ' . date('d/m/Y', (int) strtotime($p['fecha'])) . ' ' . substr($p['hora'], 0, 5) . ' (presentes: ' . count($p['presentes']) . '; sin asistencia: ' . count($p['ausentes']) . ')';
+            $clave = bin2hex(random_bytes(6));
+            $_SESSION['asistencia_lote'] = ['clave' => $clave, 'resumen' => $resumen, 't' => time(), 'plan' => $p];
+        }
+        header('Cache-Control: no-store, private');
+        $this->vista('asistencia_previa', ['titulo' => 'Asistencia por confirmar', 'g' => $g, 'p' => $p, 'clave' => $clave, 'resumen' => $resumen]);
+    }
+
+    /** Guarda exactamente lo que mostró la vista previa. «resumen» viaja en el envío para que se lea al confirmar y debe ser el mismo. */
+    public function guardarLote(string $id): void
+    {
+        $g = Grupos::propio((int) $id) ?? $this->noEncontrado();
+        $l = $_SESSION['asistencia_lote'] ?? null;
+        unset($_SESSION['asistencia_lote']);
+        $s = $this->intentar(function () use ($g, $l): int {
+            if (!$l || !hash_equals($l['clave'], $this->post('clave')) || $l['resumen'] !== $this->post('resumen') || $l['plan']['grupo'] !== (int) $g['id'] || $l['t'] < time() - 3600) {
+                throw new \InvalidArgumentException('La vista previa ya no está vigente; no se guardó nada. Prepárala de nuevo.');
+            }
+            return AsistenciaLote::aplicar($g, $l['plan']);
+        }, 'acuerdos-evaluacion/' . $g['id'] . '#asistencia');
+        Audit::record('grupos::asistencia_lote', 'correcto', 'Sesión #' . $s . ' del grupo #' . $g['id'] . ' · ' . $l['plan']['modo']);
+        flash('exito', 'Asistencia guardada. Presentes: ' . count($l['plan']['presentes']) . '; sin asistencia: ' . count($l['plan']['ausentes']) . '. Puedes corregirla a mano.');
         redirigir('herramientas/asistencia/' . $s);
     }
 
