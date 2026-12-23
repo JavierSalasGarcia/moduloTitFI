@@ -97,9 +97,7 @@
                     "Nombre completo (con acentos, tal como aparecerá en el título)",
                     "Número de cuenta",
                     "Licenciatura",
-                    "Sistema",
-                    "Plan de estudios (clave y versión)",
-                    "Escuela incorporada a la UAEM donde cursaste la licenciatura",
+                    "Plan de estudios",
                     "Año de ingreso",
                     "Año de egreso",
                     "Teléfono",
@@ -203,7 +201,7 @@
                     },
                     {
                         "nombre": "Contra-recibo de la donación de libros a la Biblioteca de la Facultad",
-                        "nota": "",
+                        "nota": "Dona un ejemplar de la lista «Libros para donación». Cómpralo con tiempo: puedes donarlo antes, aunque no te titules ese año; la Biblioteca guarda el registro y no caduca. La Biblioteca te entrega el documento en papel: escanéalo y súbelo aquí.",
                         "condicion": null,
                         "generado": false
                     },
@@ -403,6 +401,7 @@
         "art": "Art. 29, REP",
         "resumen": "Presentas el EGEL Plus del CENEVAL en sede UAEM y obtienes Desempeño Satisfactorio o Sobresaliente.",
         "requisitos": [
+            "Disponible para Ingeniería Civil, Mecánica, en Computación y en Electrónica, las licenciaturas de la Facultad con EGEL (las que trae la solicitud oficial).",
             "Tramitar la solicitud en el Departamento de Evaluación Profesional antes de presentar el examen.",
             "Presentar el EGEL en sede UAEM.",
             "Obtener testimonio de Desempeño Satisfactorio o Sobresaliente.",
@@ -418,9 +417,7 @@
                     "Nombre completo (con acentos, tal como aparecerá en el título)",
                     "Número de cuenta",
                     "Licenciatura",
-                    "Sistema",
-                    "Plan de estudios (clave y versión)",
-                    "Escuela incorporada a la UAEM donde cursaste la licenciatura",
+                    "Plan de estudios",
                     "Año de ingreso",
                     "Año de egreso",
                     "Teléfono",
@@ -554,7 +551,7 @@
                     },
                     {
                         "nombre": "Contra-recibo de la donación de libros a la Biblioteca de la Facultad",
-                        "nota": "",
+                        "nota": "Dona un ejemplar de la lista «Libros para donación». Cómpralo con tiempo: puedes donarlo antes, aunque no te titules ese año; la Biblioteca guarda el registro y no caduca. La Biblioteca te entrega el documento en papel: escanéalo y súbelo aquí.",
                         "condicion": null,
                         "generado": false
                     },
@@ -580,6 +577,12 @@
                         "nombre": "Comprobante del sistema de Seguimiento de Egresados",
                         "nota": "Se obtiene en alumniversitario.uaemex.mx\/1dae.php.",
                         "condicion": null,
+                        "generado": false
+                    },
+                    {
+                        "nombre": "Currículum vitae (anexo de la solicitud del Art. 5)",
+                        "nota": "Se entrega junto con la solicitud para continuar con la evaluación profesional (Art. 5), para que los HH. Consejos la dictaminen.",
+                        "condicion": "Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).",
                         "generado": false
                     },
                     {
@@ -763,9 +766,7 @@
                     "Nombre completo (con acentos, tal como aparecerá en el título)",
                     "Número de cuenta",
                     "Licenciatura",
-                    "Sistema",
-                    "Plan de estudios (clave y versión)",
-                    "Escuela incorporada a la UAEM donde cursaste la licenciatura",
+                    "Plan de estudios",
                     "Año de ingreso",
                     "Año de egreso",
                     "Teléfono",
@@ -924,7 +925,7 @@
                     },
                     {
                         "nombre": "Contra-recibo de la donación de libros a la Biblioteca de la Facultad",
-                        "nota": "",
+                        "nota": "Dona un ejemplar de la lista «Libros para donación». Cómpralo con tiempo: puedes donarlo antes, aunque no te titules ese año; la Biblioteca guarda el registro y no caduca. La Biblioteca te entrega el documento en papel: escanéalo y súbelo aquí.",
                         "condicion": null,
                         "generado": false
                     },
@@ -950,6 +951,12 @@
                         "nombre": "Comprobante del sistema de Seguimiento de Egresados",
                         "nota": "Se obtiene en alumniversitario.uaemex.mx\/1dae.php.",
                         "condicion": null,
+                        "generado": false
+                    },
+                    {
+                        "nombre": "Currículum vitae (anexo de la solicitud del Art. 5)",
+                        "nota": "Se entrega junto con la solicitud para continuar con la evaluación profesional (Art. 5), para que los HH. Consejos la dictaminen.",
+                        "condicion": "Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).",
                         "generado": false
                     },
                     {
@@ -1122,6 +1129,7 @@
             "Tema relacionado con el plan de estudios o con un área científica o técnica de la profesión.",
             "Evidencia de que la revista está en alguno de los índices del Art. 16 (e-Revist@s, Redalyc, Scielo, Scopus, CONACYT, Thomson-Reuters, JCR).",
             "Enviar el artículo hasta contar con el voto aprobatorio del asesor.",
+            "Extensión mínima de 10 cuartillas a interlineado máximo de 1.5, con los criterios de publicación de la revista.",
             "Reporte de similitud iThenticate no mayor al 20 %."
         ],
         "etapas": [
@@ -1134,9 +1142,7 @@
                     "Nombre completo (con acentos, tal como aparecerá en el título)",
                     "Número de cuenta",
                     "Licenciatura",
-                    "Sistema",
-                    "Plan de estudios (clave y versión)",
-                    "Escuela incorporada a la UAEM donde cursaste la licenciatura",
+                    "Plan de estudios",
                     "Año de ingreso",
                     "Año de egreso",
                     "Teléfono",
@@ -1156,7 +1162,7 @@
                 "clave": "protocolo",
                 "titulo": "Protocolo y aprobación del tema",
                 "tipo": "captura",
-                "descripcion": "Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo.",
+                "descripcion": "Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. La Facultad recibe protocolos del 7 de enero al 20 de noviembre y el comité entrega el dictamen en un máximo de 20 días hábiles. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo. La revisión es de doble ciego: tus revisores no verán tu nombre ni el de tu asesoría (la copia que reciben omite esos datos) y tú no sabrás quiénes te revisaron: sus observaciones llegan como «Revisor 1, 2…». No escribas tu nombre ni el de tu asesoría dentro del texto: los campos que los piden se omiten solos de la copia que reciben los revisores. Cuando el comité lo apruebe, la plataforma le agrega su portada con los nombres y firmas y te lo entrega, junto con tu asesoría, como protocolo registrado. Si tu trabajo tendrá coasesor: después de aprobado el protocolo y antes de solicitar la fecha de tu examen previo deberás ingresar la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno; la plataforma te la pide en la etapa siguiente.",
                 "campos": [
                     "Título tentativo del artículo",
                     "Área académica",
@@ -1185,7 +1191,7 @@
                     },
                     {
                         "nombre": "Carta de presentación del pasante y asesor",
-                        "nota": "Descárgala en blanco desde «Formatos en blanco».",
+                        "nota": "Genérala ya llenada en «Solicitudes y formatos adicionales» (Carta de presentación), imprímela en la hoja membretada de tu escuela, recaba las firmas del responsable y del Jefe de Titulación de la escuela y súbela aquí.",
                         "condicion": "Solo para instituciones incorporadas.",
                         "generado": false
                     }
@@ -1209,7 +1215,14 @@
                 "descripcion": "Tienes exclusividad sobre el tema durante dos años a partir de la aprobación; puedes renovarla con una prórroga hasta por un año, que incluye la sustentación (Art. 86, REP). Desarróllalo con tu asesor; cuando cuente con su visto bueno, confirma aquí para continuar.",
                 "campos": [],
                 "formatos": [],
-                "docs": [],
+                "docs": [
+                    {
+                        "nombre": "Solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno",
+                        "nota": "Tu trabajo tiene coasesor: los H.H. Consejos deben avalar que participe. Captura la justificación en «Solicitudes y formatos adicionales» (Solicitud para coasesorar el trabajo escrito); el oficio lleva tus datos, los de tu asesor y la modalidad. Al enviarlo, tu asesor y tu coasesor lo firman desde su correo y la plataforma lo envía a la Subdirección Académica, que lo ingresa como caso a los Consejos; aquí verás el número de caso, el acuerdo y el dictamen. Debe hacerse después de aprobado tu protocolo y antes de solicitar la fecha de tu examen previo.",
+                        "condicion": null,
+                        "generado": true
+                    }
+                ],
                 "personal": null,
                 "agenda": null,
                 "confirmar": "Concluí el trabajo escrito y mi asesor lo avala para revisión"
@@ -1218,7 +1231,7 @@
                 "clave": "revision",
                 "titulo": "Solicitud de revisión del trabajo escrito (examen previo)",
                 "tipo": "captura",
-                "descripcion": "Llena la solicitud de revisión del trabajo escrito y sube los documentos probatorios: el reporte de similitud de iThenticate (máximo 20 %) y tu trabajo en PDF. Después elige la fecha y hora de tu examen previo y propone a tu sínodo; tu solicitud llega al Coordinador de Docencia de tu licenciatura.",
+                "descripcion": "Si tu trabajo tiene coasesor, la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno debe estar validada (etapa anterior) antes de solicitar la fecha de tu examen previo. Llena la solicitud de revisión del trabajo escrito y sube los documentos probatorios: el reporte de similitud de iThenticate (máximo 20 %) y tu trabajo en PDF. Después elige la fecha y hora de tu examen previo y propone a tu sínodo; tu solicitud llega al Coordinador de Docencia de tu licenciatura.",
                 "campos": [
                     "Título del trabajo escrito"
                 ],
@@ -1321,12 +1334,6 @@
                         "generado": false
                     },
                     {
-                        "nombre": "Reporte de porcentaje de similitud (iThenticate)",
-                        "nota": "No mayor al 20 %.",
-                        "condicion": null,
-                        "generado": false
-                    },
-                    {
                         "nombre": "Constancia de pertenencia de la revista a los índices validados",
                         "nota": "Emitida por la Secretaría de Investigación y Estudios Avanzados (Art. 16, REP).",
                         "condicion": null,
@@ -1394,7 +1401,7 @@
                     },
                     {
                         "nombre": "Contra-recibo de la donación de libros a la Biblioteca de la Facultad",
-                        "nota": "",
+                        "nota": "Dona un ejemplar de la lista «Libros para donación». Cómpralo con tiempo: puedes donarlo antes, aunque no te titules ese año; la Biblioteca guarda el registro y no caduca. La Biblioteca te entrega el documento en papel: escanéalo y súbelo aquí.",
                         "condicion": null,
                         "generado": false
                     },
@@ -1423,6 +1430,12 @@
                         "generado": false
                     },
                     {
+                        "nombre": "Currículum vitae (anexo de la solicitud del Art. 5)",
+                        "nota": "Se entrega junto con la solicitud para continuar con la evaluación profesional (Art. 5), para que los HH. Consejos la dictaminen.",
+                        "condicion": "Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).",
+                        "generado": false
+                    },
+                    {
                         "nombre": "Dictamen de autorización de los HH. Consejos",
                         "nota": "Se solicita en la Subdirección Académica con el formato del Art. 5.",
                         "condicion": "Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).",
@@ -1430,7 +1443,13 @@
                     },
                     {
                         "nombre": "Carta de autorización o de excepción para publicar en el Repositorio Institucional",
-                        "nota": "Entrega la que corresponda; descárgala en «Formatos en blanco».",
+                        "nota": "La plataforma la llena con tus datos y la firmas con tu garabato. Si tu trabajo está en dictaminación o con embargo en una revista o editorial, genera la carta de excepción (pide el medio y la fecha en que termina el embargo) y sube la captura de pantalla que lo demuestra.",
+                        "condicion": null,
+                        "generado": true
+                    },
+                    {
+                        "nombre": "Captura de pantalla que demuestra la dictaminación o el embargo",
+                        "nota": "Solo si generaste la carta de excepción: la pantalla del medio donde se ve tu trabajo en dictaminación o embargo (y el folio, si lo hay).",
                         "condicion": null,
                         "generado": false
                     },
@@ -1578,6 +1597,7 @@
         "art": "REP",
         "resumen": "Exposición crítica y propositiva de un tema, con postura intelectual propia.",
         "requisitos": [
+            "Extensión mínima de 35 cuartillas a interlineado máximo de 1.5 (Art. 28 del Reglamento de Evaluación Profesional).",
             "Reporte de similitud iThenticate no mayor al 15 %."
         ],
         "etapas": [
@@ -1590,9 +1610,7 @@
                     "Nombre completo (con acentos, tal como aparecerá en el título)",
                     "Número de cuenta",
                     "Licenciatura",
-                    "Sistema",
-                    "Plan de estudios (clave y versión)",
-                    "Escuela incorporada a la UAEM donde cursaste la licenciatura",
+                    "Plan de estudios",
                     "Año de ingreso",
                     "Año de egreso",
                     "Teléfono",
@@ -1612,17 +1630,13 @@
                 "clave": "protocolo",
                 "titulo": "Protocolo y aprobación del tema",
                 "tipo": "captura",
-                "descripcion": "Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo.",
+                "descripcion": "Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. La Facultad recibe protocolos del 7 de enero al 20 de noviembre y el comité entrega el dictamen en un máximo de 20 días hábiles. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo. La revisión es de doble ciego: tus revisores no verán tu nombre ni el de tu asesoría (la copia que reciben omite esos datos) y tú no sabrás quiénes te revisaron: sus observaciones llegan como «Revisor 1, 2…». No escribas tu nombre ni el de tu asesoría dentro del texto: los campos que los piden se omiten solos de la copia que reciben los revisores. Cuando el comité lo apruebe, la plataforma le agrega su portada con los nombres y firmas y te lo entrega, junto con tu asesoría, como protocolo registrado. Si tu trabajo tendrá coasesor: después de aprobado el protocolo y antes de solicitar la fecha de tu examen previo deberás ingresar la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno; la plataforma te la pide en la etapa siguiente.",
                 "campos": [
                     "Tema del ensayo",
                     "Asesor (adscrito a la UAEM): nombre",
                     "Asesor: correo electrónico",
                     "Asesor: grado (Dr., Mtra., Ing.…)",
                     "Asesor: género",
-                    "Coasesor (opcional): nombre",
-                    "Coasesor: correo electrónico",
-                    "Coasesor: grado",
-                    "Coasesor: género",
                     "Área académica",
                     "Descripción del tema",
                     "Justificación",
@@ -1641,7 +1655,7 @@
                     },
                     {
                         "nombre": "Carta de presentación del pasante y asesor",
-                        "nota": "Descárgala en blanco desde «Formatos en blanco».",
+                        "nota": "Genérala ya llenada en «Solicitudes y formatos adicionales» (Carta de presentación), imprímela en la hoja membretada de tu escuela, recaba las firmas del responsable y del Jefe de Titulación de la escuela y súbela aquí.",
                         "condicion": "Solo para instituciones incorporadas.",
                         "generado": false
                     }
@@ -1665,7 +1679,14 @@
                 "descripcion": "Tienes exclusividad sobre el tema durante dos años a partir de la aprobación; puedes renovarla con una prórroga hasta por un año, que incluye la sustentación (Art. 86, REP). Desarróllalo con tu asesor; cuando cuente con su visto bueno, confirma aquí para continuar.",
                 "campos": [],
                 "formatos": [],
-                "docs": [],
+                "docs": [
+                    {
+                        "nombre": "Solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno",
+                        "nota": "Tu trabajo tiene coasesor: los H.H. Consejos deben avalar que participe. Captura la justificación en «Solicitudes y formatos adicionales» (Solicitud para coasesorar el trabajo escrito); el oficio lleva tus datos, los de tu asesor y la modalidad. Al enviarlo, tu asesor y tu coasesor lo firman desde su correo y la plataforma lo envía a la Subdirección Académica, que lo ingresa como caso a los Consejos; aquí verás el número de caso, el acuerdo y el dictamen. Debe hacerse después de aprobado tu protocolo y antes de solicitar la fecha de tu examen previo.",
+                        "condicion": null,
+                        "generado": true
+                    }
+                ],
                 "personal": null,
                 "agenda": null,
                 "confirmar": "Concluí el trabajo escrito y mi asesor lo avala para revisión"
@@ -1674,7 +1695,7 @@
                 "clave": "revision",
                 "titulo": "Solicitud de revisión del trabajo escrito (examen previo)",
                 "tipo": "captura",
-                "descripcion": "Llena la solicitud de revisión del trabajo escrito y sube los documentos probatorios: el reporte de similitud de iThenticate (máximo 15 %) y tu trabajo en PDF. Después elige la fecha y hora de tu examen previo y propone a tu sínodo; tu solicitud llega al Coordinador de Docencia de tu licenciatura.",
+                "descripcion": "Si tu trabajo tiene coasesor, la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno debe estar validada (etapa anterior) antes de solicitar la fecha de tu examen previo. Llena la solicitud de revisión del trabajo escrito y sube los documentos probatorios: el reporte de similitud de iThenticate (máximo 15 %) y tu trabajo en PDF. Después elige la fecha y hora de tu examen previo y propone a tu sínodo; tu solicitud llega al Coordinador de Docencia de tu licenciatura.",
                 "campos": [
                     "Título del trabajo escrito"
                 ],
@@ -1838,7 +1859,7 @@
                     },
                     {
                         "nombre": "Contra-recibo de la donación de libros a la Biblioteca de la Facultad",
-                        "nota": "",
+                        "nota": "Dona un ejemplar de la lista «Libros para donación». Cómpralo con tiempo: puedes donarlo antes, aunque no te titules ese año; la Biblioteca guarda el registro y no caduca. La Biblioteca te entrega el documento en papel: escanéalo y súbelo aquí.",
                         "condicion": null,
                         "generado": false
                     },
@@ -1867,6 +1888,12 @@
                         "generado": false
                     },
                     {
+                        "nombre": "Currículum vitae (anexo de la solicitud del Art. 5)",
+                        "nota": "Se entrega junto con la solicitud para continuar con la evaluación profesional (Art. 5), para que los HH. Consejos la dictaminen.",
+                        "condicion": "Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).",
+                        "generado": false
+                    },
+                    {
                         "nombre": "Dictamen de autorización de los HH. Consejos",
                         "nota": "Se solicita en la Subdirección Académica con el formato del Art. 5.",
                         "condicion": "Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).",
@@ -1874,7 +1901,13 @@
                     },
                     {
                         "nombre": "Carta de autorización o de excepción para publicar en el Repositorio Institucional",
-                        "nota": "Entrega la que corresponda; descárgala en «Formatos en blanco».",
+                        "nota": "La plataforma la llena con tus datos y la firmas con tu garabato. Si tu trabajo está en dictaminación o con embargo en una revista o editorial, genera la carta de excepción (pide el medio y la fecha en que termina el embargo) y sube la captura de pantalla que lo demuestra.",
+                        "condicion": null,
+                        "generado": true
+                    },
+                    {
+                        "nombre": "Captura de pantalla que demuestra la dictaminación o el embargo",
+                        "nota": "Solo si generaste la carta de excepción: la pantalla del medio donde se ve tu trabajo en dictaminación o embargo (y el folio, si lo hay).",
                         "condicion": null,
                         "generado": false
                     },
@@ -2024,6 +2057,7 @@
         "requisitos": [
             "Constancia de la organización con al menos dos años continuos de servicios, o participación en un proyecto desde su inicio hasta su conclusión.",
             "El ingreso a los servicios o al proyecto debe ser posterior a la conclusión del plan de estudios.",
+            "Extensión mínima de 60 cuartillas a interlineado máximo de 1.5 (Art. 36 del Reglamento de Evaluación Profesional).",
             "Reporte de similitud iThenticate no mayor al 20 %."
         ],
         "etapas": [
@@ -2036,9 +2070,7 @@
                     "Nombre completo (con acentos, tal como aparecerá en el título)",
                     "Número de cuenta",
                     "Licenciatura",
-                    "Sistema",
-                    "Plan de estudios (clave y versión)",
-                    "Escuela incorporada a la UAEM donde cursaste la licenciatura",
+                    "Plan de estudios",
                     "Año de ingreso",
                     "Año de egreso",
                     "Teléfono",
@@ -2058,7 +2090,7 @@
                 "clave": "protocolo",
                 "titulo": "Protocolo y aprobación del tema",
                 "tipo": "captura",
-                "descripcion": "Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo.",
+                "descripcion": "Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. La Facultad recibe protocolos del 7 de enero al 20 de noviembre y el comité entrega el dictamen en un máximo de 20 días hábiles. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo. La revisión es de doble ciego: tus revisores no verán tu nombre ni el de tu asesoría (la copia que reciben omite esos datos) y tú no sabrás quiénes te revisaron: sus observaciones llegan como «Revisor 1, 2…». No escribas tu nombre ni el de tu asesoría dentro del texto: los campos que los piden se omiten solos de la copia que reciben los revisores. Cuando el comité lo apruebe, la plataforma le agrega su portada con los nombres y firmas y te lo entrega, junto con tu asesoría, como protocolo registrado. Si tu trabajo tendrá coasesor: después de aprobado el protocolo y antes de solicitar la fecha de tu examen previo deberás ingresar la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno; la plataforma te la pide en la etapa siguiente.",
                 "campos": [
                     "Título del trabajo",
                     "Periodo de participación",
@@ -2066,10 +2098,6 @@
                     "Asesor: correo electrónico",
                     "Asesor: grado (Dr., Mtra., Ing.…)",
                     "Asesor: género",
-                    "Coasesor (opcional): nombre",
-                    "Coasesor: correo electrónico",
-                    "Coasesor: grado",
-                    "Coasesor: género",
                     "Área académica",
                     "Descripción de la experiencia laboral",
                     "Justificación",
@@ -2089,7 +2117,7 @@
                     },
                     {
                         "nombre": "Carta de presentación del pasante y asesor",
-                        "nota": "Descárgala en blanco desde «Formatos en blanco».",
+                        "nota": "Genérala ya llenada en «Solicitudes y formatos adicionales» (Carta de presentación), imprímela en la hoja membretada de tu escuela, recaba las firmas del responsable y del Jefe de Titulación de la escuela y súbela aquí.",
                         "condicion": "Solo para instituciones incorporadas.",
                         "generado": false
                     }
@@ -2113,7 +2141,14 @@
                 "descripcion": "Tienes exclusividad sobre el tema durante dos años a partir de la aprobación; puedes renovarla con una prórroga hasta por un año, que incluye la sustentación (Art. 86, REP). Desarróllalo con tu asesor; cuando cuente con su visto bueno, confirma aquí para continuar.",
                 "campos": [],
                 "formatos": [],
-                "docs": [],
+                "docs": [
+                    {
+                        "nombre": "Solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno",
+                        "nota": "Tu trabajo tiene coasesor: los H.H. Consejos deben avalar que participe. Captura la justificación en «Solicitudes y formatos adicionales» (Solicitud para coasesorar el trabajo escrito); el oficio lleva tus datos, los de tu asesor y la modalidad. Al enviarlo, tu asesor y tu coasesor lo firman desde su correo y la plataforma lo envía a la Subdirección Académica, que lo ingresa como caso a los Consejos; aquí verás el número de caso, el acuerdo y el dictamen. Debe hacerse después de aprobado tu protocolo y antes de solicitar la fecha de tu examen previo.",
+                        "condicion": null,
+                        "generado": true
+                    }
+                ],
                 "personal": null,
                 "agenda": null,
                 "confirmar": "Concluí el trabajo escrito y mi asesor lo avala para revisión"
@@ -2122,7 +2157,7 @@
                 "clave": "revision",
                 "titulo": "Solicitud de revisión del trabajo escrito (examen previo)",
                 "tipo": "captura",
-                "descripcion": "Llena la solicitud de revisión del trabajo escrito y sube los documentos probatorios: el reporte de similitud de iThenticate (máximo 20 %) y tu trabajo en PDF. Después elige la fecha y hora de tu examen previo y propone a tu sínodo; tu solicitud llega al Coordinador de Docencia de tu licenciatura.",
+                "descripcion": "Si tu trabajo tiene coasesor, la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno debe estar validada (etapa anterior) antes de solicitar la fecha de tu examen previo. Llena la solicitud de revisión del trabajo escrito y sube los documentos probatorios: el reporte de similitud de iThenticate (máximo 20 %) y tu trabajo en PDF. Después elige la fecha y hora de tu examen previo y propone a tu sínodo; tu solicitud llega al Coordinador de Docencia de tu licenciatura.",
                 "campos": [
                     "Título del trabajo escrito"
                 ],
@@ -2292,7 +2327,7 @@
                     },
                     {
                         "nombre": "Contra-recibo de la donación de libros a la Biblioteca de la Facultad",
-                        "nota": "",
+                        "nota": "Dona un ejemplar de la lista «Libros para donación». Cómpralo con tiempo: puedes donarlo antes, aunque no te titules ese año; la Biblioteca guarda el registro y no caduca. La Biblioteca te entrega el documento en papel: escanéalo y súbelo aquí.",
                         "condicion": null,
                         "generado": false
                     },
@@ -2321,6 +2356,12 @@
                         "generado": false
                     },
                     {
+                        "nombre": "Currículum vitae (anexo de la solicitud del Art. 5)",
+                        "nota": "Se entrega junto con la solicitud para continuar con la evaluación profesional (Art. 5), para que los HH. Consejos la dictaminen.",
+                        "condicion": "Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).",
+                        "generado": false
+                    },
+                    {
                         "nombre": "Dictamen de autorización de los HH. Consejos",
                         "nota": "Se solicita en la Subdirección Académica con el formato del Art. 5.",
                         "condicion": "Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).",
@@ -2328,7 +2369,13 @@
                     },
                     {
                         "nombre": "Carta de autorización o de excepción para publicar en el Repositorio Institucional",
-                        "nota": "Entrega la que corresponda; descárgala en «Formatos en blanco».",
+                        "nota": "La plataforma la llena con tus datos y la firmas con tu garabato. Si tu trabajo está en dictaminación o con embargo en una revista o editorial, genera la carta de excepción (pide el medio y la fecha en que termina el embargo) y sube la captura de pantalla que lo demuestra.",
+                        "condicion": null,
+                        "generado": true
+                    },
+                    {
+                        "nombre": "Captura de pantalla que demuestra la dictaminación o el embargo",
+                        "nota": "Solo si generaste la carta de excepción: la pantalla del medio donde se ve tu trabajo en dictaminación o embargo (y el folio, si lo hay).",
                         "condicion": null,
                         "generado": false
                     },
@@ -2476,6 +2523,7 @@
         "art": "REP",
         "resumen": "Propuesta de solución a un problema determinado, derivada de lo aprendido en la carrera.",
         "requisitos": [
+            "Extensión mínima de 60 cuartillas a interlineado máximo de 1.5 (Art. 49 del Reglamento de Evaluación Profesional).",
             "Reporte de similitud iThenticate no mayor al 20 %."
         ],
         "etapas": [
@@ -2488,9 +2536,7 @@
                     "Nombre completo (con acentos, tal como aparecerá en el título)",
                     "Número de cuenta",
                     "Licenciatura",
-                    "Sistema",
-                    "Plan de estudios (clave y versión)",
-                    "Escuela incorporada a la UAEM donde cursaste la licenciatura",
+                    "Plan de estudios",
                     "Año de ingreso",
                     "Año de egreso",
                     "Teléfono",
@@ -2510,17 +2556,13 @@
                 "clave": "protocolo",
                 "titulo": "Protocolo y aprobación del tema",
                 "tipo": "captura",
-                "descripcion": "Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo.",
+                "descripcion": "Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. La Facultad recibe protocolos del 7 de enero al 20 de noviembre y el comité entrega el dictamen en un máximo de 20 días hábiles. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo. La revisión es de doble ciego: tus revisores no verán tu nombre ni el de tu asesoría (la copia que reciben omite esos datos) y tú no sabrás quiénes te revisaron: sus observaciones llegan como «Revisor 1, 2…». No escribas tu nombre ni el de tu asesoría dentro del texto: los campos que los piden se omiten solos de la copia que reciben los revisores. Cuando el comité lo apruebe, la plataforma le agrega su portada con los nombres y firmas y te lo entrega, junto con tu asesoría, como protocolo registrado. Si tu trabajo tendrá coasesor: después de aprobado el protocolo y antes de solicitar la fecha de tu examen previo deberás ingresar la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno; la plataforma te la pide en la etapa siguiente.",
                 "campos": [
                     "Título del trabajo",
                     "Asesor (adscrito a la UAEM): nombre",
                     "Asesor: correo electrónico",
                     "Asesor: grado (Dr., Mtra., Ing.…)",
                     "Asesor: género",
-                    "Coasesor (opcional): nombre",
-                    "Coasesor: correo electrónico",
-                    "Coasesor: grado",
-                    "Coasesor: género",
                     "Área académica",
                     "Planteamiento del problema",
                     "Justificación",
@@ -2541,7 +2583,7 @@
                     },
                     {
                         "nombre": "Carta de presentación del pasante y asesor",
-                        "nota": "Descárgala en blanco desde «Formatos en blanco».",
+                        "nota": "Genérala ya llenada en «Solicitudes y formatos adicionales» (Carta de presentación), imprímela en la hoja membretada de tu escuela, recaba las firmas del responsable y del Jefe de Titulación de la escuela y súbela aquí.",
                         "condicion": "Solo para instituciones incorporadas.",
                         "generado": false
                     }
@@ -2565,7 +2607,14 @@
                 "descripcion": "Tienes exclusividad sobre el tema durante dos años a partir de la aprobación; puedes renovarla con una prórroga hasta por un año, que incluye la sustentación (Art. 86, REP). Desarróllalo con tu asesor; cuando cuente con su visto bueno, confirma aquí para continuar.",
                 "campos": [],
                 "formatos": [],
-                "docs": [],
+                "docs": [
+                    {
+                        "nombre": "Solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno",
+                        "nota": "Tu trabajo tiene coasesor: los H.H. Consejos deben avalar que participe. Captura la justificación en «Solicitudes y formatos adicionales» (Solicitud para coasesorar el trabajo escrito); el oficio lleva tus datos, los de tu asesor y la modalidad. Al enviarlo, tu asesor y tu coasesor lo firman desde su correo y la plataforma lo envía a la Subdirección Académica, que lo ingresa como caso a los Consejos; aquí verás el número de caso, el acuerdo y el dictamen. Debe hacerse después de aprobado tu protocolo y antes de solicitar la fecha de tu examen previo.",
+                        "condicion": null,
+                        "generado": true
+                    }
+                ],
                 "personal": null,
                 "agenda": null,
                 "confirmar": "Concluí el trabajo escrito y mi asesor lo avala para revisión"
@@ -2574,7 +2623,7 @@
                 "clave": "revision",
                 "titulo": "Solicitud de revisión del trabajo escrito (examen previo)",
                 "tipo": "captura",
-                "descripcion": "Llena la solicitud de revisión del trabajo escrito y sube los documentos probatorios: el reporte de similitud de iThenticate (máximo 20 %) y tu trabajo en PDF. Después elige la fecha y hora de tu examen previo y propone a tu sínodo; tu solicitud llega al Coordinador de Docencia de tu licenciatura.",
+                "descripcion": "Si tu trabajo tiene coasesor, la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno debe estar validada (etapa anterior) antes de solicitar la fecha de tu examen previo. Llena la solicitud de revisión del trabajo escrito y sube los documentos probatorios: el reporte de similitud de iThenticate (máximo 20 %) y tu trabajo en PDF. Después elige la fecha y hora de tu examen previo y propone a tu sínodo; tu solicitud llega al Coordinador de Docencia de tu licenciatura.",
                 "campos": [
                     "Título del trabajo escrito"
                 ],
@@ -2738,7 +2787,7 @@
                     },
                     {
                         "nombre": "Contra-recibo de la donación de libros a la Biblioteca de la Facultad",
-                        "nota": "",
+                        "nota": "Dona un ejemplar de la lista «Libros para donación». Cómpralo con tiempo: puedes donarlo antes, aunque no te titules ese año; la Biblioteca guarda el registro y no caduca. La Biblioteca te entrega el documento en papel: escanéalo y súbelo aquí.",
                         "condicion": null,
                         "generado": false
                     },
@@ -2767,6 +2816,12 @@
                         "generado": false
                     },
                     {
+                        "nombre": "Currículum vitae (anexo de la solicitud del Art. 5)",
+                        "nota": "Se entrega junto con la solicitud para continuar con la evaluación profesional (Art. 5), para que los HH. Consejos la dictaminen.",
+                        "condicion": "Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).",
+                        "generado": false
+                    },
+                    {
                         "nombre": "Dictamen de autorización de los HH. Consejos",
                         "nota": "Se solicita en la Subdirección Académica con el formato del Art. 5.",
                         "condicion": "Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).",
@@ -2774,7 +2829,13 @@
                     },
                     {
                         "nombre": "Carta de autorización o de excepción para publicar en el Repositorio Institucional",
-                        "nota": "Entrega la que corresponda; descárgala en «Formatos en blanco».",
+                        "nota": "La plataforma la llena con tus datos y la firmas con tu garabato. Si tu trabajo está en dictaminación o con embargo en una revista o editorial, genera la carta de excepción (pide el medio y la fecha en que termina el embargo) y sube la captura de pantalla que lo demuestra.",
+                        "condicion": null,
+                        "generado": true
+                    },
+                    {
+                        "nombre": "Captura de pantalla que demuestra la dictaminación o el embargo",
+                        "nota": "Solo si generaste la carta de excepción: la pantalla del medio donde se ve tu trabajo en dictaminación o embargo (y el folio, si lo hay).",
                         "condicion": null,
                         "generado": false
                     },
@@ -2924,7 +2985,8 @@
         "requisitos": [
             "Unidad económica creada formal y legalmente (evidencia expedida por autoridad competente).",
             "Participación como propietario, socio, empresario o empleador durante al menos un año, concluido antes de iniciar el procedimiento.",
-            "Individual o hasta tres pasantes del mismo programa.",
+            "Trabajo individual: en la Facultad de Ingeniería cada trabajo tiene un solo autor.",
+            "Extensión mínima de 60 cuartillas a interlineado máximo de 1.5 (Art. 56 del Reglamento de Evaluación Profesional).",
             "Reporte de similitud iThenticate no mayor al 20 %."
         ],
         "etapas": [
@@ -2937,9 +2999,7 @@
                     "Nombre completo (con acentos, tal como aparecerá en el título)",
                     "Número de cuenta",
                     "Licenciatura",
-                    "Sistema",
-                    "Plan de estudios (clave y versión)",
-                    "Escuela incorporada a la UAEM donde cursaste la licenciatura",
+                    "Plan de estudios",
                     "Año de ingreso",
                     "Año de egreso",
                     "Teléfono",
@@ -2959,20 +3019,17 @@
                 "clave": "protocolo",
                 "titulo": "Protocolo y aprobación del tema",
                 "tipo": "captura",
-                "descripcion": "Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo.",
+                "descripcion": "Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. La Facultad recibe protocolos del 7 de enero al 20 de noviembre y el comité entrega el dictamen en un máximo de 20 días hábiles. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo. La revisión es de doble ciego: tus revisores no verán tu nombre ni el de tu asesoría (la copia que reciben omite esos datos) y tú no sabrás quiénes te revisaron: sus observaciones llegan como «Revisor 1, 2…». No escribas tu nombre ni el de tu asesoría dentro del texto: los campos que los piden se omiten solos de la copia que reciben los revisores. Cuando el comité lo apruebe, la plataforma le agrega su portada con los nombres y firmas y te lo entrega, junto con tu asesoría, como protocolo registrado. Si tu trabajo tendrá coasesor: después de aprobado el protocolo y antes de solicitar la fecha de tu examen previo deberás ingresar la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno; la plataforma te la pide en la etapa siguiente.",
                 "campos": [
-                    "Título (nombre de la unidad económica)",
+                    "Título del reporte (no uses el nombre de la unidad económica)",
                     "Periodo de participación (mínimo un año)",
                     "Asesor (adscrito a la UAEM): nombre",
                     "Asesor: correo electrónico",
                     "Asesor: grado (Dr., Mtra., Ing.…)",
                     "Asesor: género",
-                    "Coasesor (opcional): nombre",
-                    "Coasesor: correo electrónico",
-                    "Coasesor: grado",
-                    "Coasesor: género",
                     "Área académica",
                     "Planteamiento",
+                    "Nombre o razón social y domicilio fiscal de la unidad económica",
                     "Justificación",
                     "Objetivo general",
                     "Referencias y\/o fuentes de información",
@@ -2990,7 +3047,7 @@
                     },
                     {
                         "nombre": "Carta de presentación del pasante y asesor",
-                        "nota": "Descárgala en blanco desde «Formatos en blanco».",
+                        "nota": "Genérala ya llenada en «Solicitudes y formatos adicionales» (Carta de presentación), imprímela en la hoja membretada de tu escuela, recaba las firmas del responsable y del Jefe de Titulación de la escuela y súbela aquí.",
                         "condicion": "Solo para instituciones incorporadas.",
                         "generado": false
                     }
@@ -3014,7 +3071,14 @@
                 "descripcion": "Tienes exclusividad sobre el tema durante dos años a partir de la aprobación; puedes renovarla con una prórroga hasta por un año, que incluye la sustentación (Art. 86, REP). Desarróllalo con tu asesor; cuando cuente con su visto bueno, confirma aquí para continuar.",
                 "campos": [],
                 "formatos": [],
-                "docs": [],
+                "docs": [
+                    {
+                        "nombre": "Solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno",
+                        "nota": "Tu trabajo tiene coasesor: los H.H. Consejos deben avalar que participe. Captura la justificación en «Solicitudes y formatos adicionales» (Solicitud para coasesorar el trabajo escrito); el oficio lleva tus datos, los de tu asesor y la modalidad. Al enviarlo, tu asesor y tu coasesor lo firman desde su correo y la plataforma lo envía a la Subdirección Académica, que lo ingresa como caso a los Consejos; aquí verás el número de caso, el acuerdo y el dictamen. Debe hacerse después de aprobado tu protocolo y antes de solicitar la fecha de tu examen previo.",
+                        "condicion": null,
+                        "generado": true
+                    }
+                ],
                 "personal": null,
                 "agenda": null,
                 "confirmar": "Concluí el trabajo escrito y mi asesor lo avala para revisión"
@@ -3023,7 +3087,7 @@
                 "clave": "revision",
                 "titulo": "Solicitud de revisión del trabajo escrito (examen previo)",
                 "tipo": "captura",
-                "descripcion": "Llena la solicitud de revisión del trabajo escrito y sube los documentos probatorios: el reporte de similitud de iThenticate (máximo 20 %) y tu trabajo en PDF. Después elige la fecha y hora de tu examen previo y propone a tu sínodo; tu solicitud llega al Coordinador de Docencia de tu licenciatura.",
+                "descripcion": "Si tu trabajo tiene coasesor, la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno debe estar validada (etapa anterior) antes de solicitar la fecha de tu examen previo. Llena la solicitud de revisión del trabajo escrito y sube los documentos probatorios: el reporte de similitud de iThenticate (máximo 20 %) y tu trabajo en PDF. Después elige la fecha y hora de tu examen previo y propone a tu sínodo; tu solicitud llega al Coordinador de Docencia de tu licenciatura.",
                 "campos": [
                     "Título del trabajo escrito"
                 ],
@@ -3199,7 +3263,7 @@
                     },
                     {
                         "nombre": "Contra-recibo de la donación de libros a la Biblioteca de la Facultad",
-                        "nota": "",
+                        "nota": "Dona un ejemplar de la lista «Libros para donación». Cómpralo con tiempo: puedes donarlo antes, aunque no te titules ese año; la Biblioteca guarda el registro y no caduca. La Biblioteca te entrega el documento en papel: escanéalo y súbelo aquí.",
                         "condicion": null,
                         "generado": false
                     },
@@ -3228,6 +3292,12 @@
                         "generado": false
                     },
                     {
+                        "nombre": "Currículum vitae (anexo de la solicitud del Art. 5)",
+                        "nota": "Se entrega junto con la solicitud para continuar con la evaluación profesional (Art. 5), para que los HH. Consejos la dictaminen.",
+                        "condicion": "Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).",
+                        "generado": false
+                    },
+                    {
                         "nombre": "Dictamen de autorización de los HH. Consejos",
                         "nota": "Se solicita en la Subdirección Académica con el formato del Art. 5.",
                         "condicion": "Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).",
@@ -3235,7 +3305,13 @@
                     },
                     {
                         "nombre": "Carta de autorización o de excepción para publicar en el Repositorio Institucional",
-                        "nota": "Entrega la que corresponda; descárgala en «Formatos en blanco».",
+                        "nota": "La plataforma la llena con tus datos y la firmas con tu garabato. Si tu trabajo está en dictaminación o con embargo en una revista o editorial, genera la carta de excepción (pide el medio y la fecha en que termina el embargo) y sube la captura de pantalla que lo demuestra.",
+                        "condicion": null,
+                        "generado": true
+                    },
+                    {
+                        "nombre": "Captura de pantalla que demuestra la dictaminación o el embargo",
+                        "nota": "Solo si generaste la carta de excepción: la pantalla del medio donde se ve tu trabajo en dictaminación o embargo (y el folio, si lo hay).",
                         "condicion": null,
                         "generado": false
                     },
@@ -3385,6 +3461,7 @@
         "requisitos": [
             "Proyecto registrado en un centro o instituto de investigación de prestigio, con líneas afines a tu formación.",
             "Carta de estancia de al menos seis meses, expedida por la máxima autoridad del centro o instituto.",
+            "Extensión mínima de 60 cuartillas a interlineado máximo de 1.5 (Art. 62 del Reglamento de Evaluación Profesional).",
             "Reporte de similitud iThenticate no mayor al 20 %."
         ],
         "etapas": [
@@ -3397,9 +3474,7 @@
                     "Nombre completo (con acentos, tal como aparecerá en el título)",
                     "Número de cuenta",
                     "Licenciatura",
-                    "Sistema",
-                    "Plan de estudios (clave y versión)",
-                    "Escuela incorporada a la UAEM donde cursaste la licenciatura",
+                    "Plan de estudios",
                     "Año de ingreso",
                     "Año de egreso",
                     "Teléfono",
@@ -3419,7 +3494,7 @@
                 "clave": "protocolo",
                 "titulo": "Protocolo y aprobación del tema",
                 "tipo": "captura",
-                "descripcion": "Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo.",
+                "descripcion": "Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. La Facultad recibe protocolos del 7 de enero al 20 de noviembre y el comité entrega el dictamen en un máximo de 20 días hábiles. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo. La revisión es de doble ciego: tus revisores no verán tu nombre ni el de tu asesoría (la copia que reciben omite esos datos) y tú no sabrás quiénes te revisaron: sus observaciones llegan como «Revisor 1, 2…». No escribas tu nombre ni el de tu asesoría dentro del texto: los campos que los piden se omiten solos de la copia que reciben los revisores. Cuando el comité lo apruebe, la plataforma le agrega su portada con los nombres y firmas y te lo entrega, junto con tu asesoría, como protocolo registrado. Si tu trabajo tendrá coasesor: después de aprobado el protocolo y antes de solicitar la fecha de tu examen previo deberás ingresar la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno; la plataforma te la pide en la etapa siguiente.",
                 "campos": [
                     "Profesor investigador responsable del proyecto (SNI u organismo similar)",
                     "Asesor (adscrito a la UAEM): nombre",
@@ -3452,7 +3527,7 @@
                     },
                     {
                         "nombre": "Carta de presentación del pasante y asesor",
-                        "nota": "Descárgala en blanco desde «Formatos en blanco».",
+                        "nota": "Genérala ya llenada en «Solicitudes y formatos adicionales» (Carta de presentación), imprímela en la hoja membretada de tu escuela, recaba las firmas del responsable y del Jefe de Titulación de la escuela y súbela aquí.",
                         "condicion": "Solo para instituciones incorporadas.",
                         "generado": false
                     }
@@ -3476,7 +3551,14 @@
                 "descripcion": "Tienes exclusividad sobre el tema durante dos años a partir de la aprobación; puedes renovarla con una prórroga hasta por un año, que incluye la sustentación (Art. 86, REP). Desarróllalo con tu asesor; cuando cuente con su visto bueno, confirma aquí para continuar.",
                 "campos": [],
                 "formatos": [],
-                "docs": [],
+                "docs": [
+                    {
+                        "nombre": "Solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno",
+                        "nota": "Tu trabajo tiene coasesor: los H.H. Consejos deben avalar que participe. Captura la justificación en «Solicitudes y formatos adicionales» (Solicitud para coasesorar el trabajo escrito); el oficio lleva tus datos, los de tu asesor y la modalidad. Al enviarlo, tu asesor y tu coasesor lo firman desde su correo y la plataforma lo envía a la Subdirección Académica, que lo ingresa como caso a los Consejos; aquí verás el número de caso, el acuerdo y el dictamen. Debe hacerse después de aprobado tu protocolo y antes de solicitar la fecha de tu examen previo.",
+                        "condicion": null,
+                        "generado": true
+                    }
+                ],
                 "personal": null,
                 "agenda": null,
                 "confirmar": "Concluí el trabajo escrito y mi asesor lo avala para revisión"
@@ -3485,7 +3567,7 @@
                 "clave": "revision",
                 "titulo": "Solicitud de revisión del trabajo escrito (examen previo)",
                 "tipo": "captura",
-                "descripcion": "Llena la solicitud de revisión del trabajo escrito y sube los documentos probatorios: el reporte de similitud de iThenticate (máximo 20 %) y tu trabajo en PDF. Después elige la fecha y hora de tu examen previo y propone a tu sínodo; tu solicitud llega al Coordinador de Docencia de tu licenciatura.",
+                "descripcion": "Si tu trabajo tiene coasesor, la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno debe estar validada (etapa anterior) antes de solicitar la fecha de tu examen previo. Llena la solicitud de revisión del trabajo escrito y sube los documentos probatorios: el reporte de similitud de iThenticate (máximo 20 %) y tu trabajo en PDF. Después elige la fecha y hora de tu examen previo y propone a tu sínodo; tu solicitud llega al Coordinador de Docencia de tu licenciatura.",
                 "campos": [
                     "Título del trabajo escrito"
                 ],
@@ -3667,7 +3749,7 @@
                     },
                     {
                         "nombre": "Contra-recibo de la donación de libros a la Biblioteca de la Facultad",
-                        "nota": "",
+                        "nota": "Dona un ejemplar de la lista «Libros para donación». Cómpralo con tiempo: puedes donarlo antes, aunque no te titules ese año; la Biblioteca guarda el registro y no caduca. La Biblioteca te entrega el documento en papel: escanéalo y súbelo aquí.",
                         "condicion": null,
                         "generado": false
                     },
@@ -3696,6 +3778,12 @@
                         "generado": false
                     },
                     {
+                        "nombre": "Currículum vitae (anexo de la solicitud del Art. 5)",
+                        "nota": "Se entrega junto con la solicitud para continuar con la evaluación profesional (Art. 5), para que los HH. Consejos la dictaminen.",
+                        "condicion": "Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).",
+                        "generado": false
+                    },
+                    {
                         "nombre": "Dictamen de autorización de los HH. Consejos",
                         "nota": "Se solicita en la Subdirección Académica con el formato del Art. 5.",
                         "condicion": "Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).",
@@ -3703,7 +3791,13 @@
                     },
                     {
                         "nombre": "Carta de autorización o de excepción para publicar en el Repositorio Institucional",
-                        "nota": "Entrega la que corresponda; descárgala en «Formatos en blanco».",
+                        "nota": "La plataforma la llena con tus datos y la firmas con tu garabato. Si tu trabajo está en dictaminación o con embargo en una revista o editorial, genera la carta de excepción (pide el medio y la fecha en que termina el embargo) y sube la captura de pantalla que lo demuestra.",
+                        "condicion": null,
+                        "generado": true
+                    },
+                    {
+                        "nombre": "Captura de pantalla que demuestra la dictaminación o el embargo",
+                        "nota": "Solo si generaste la carta de excepción: la pantalla del medio donde se ve tu trabajo en dictaminación o embargo (y el folio, si lo hay).",
                         "condicion": null,
                         "generado": false
                     },
@@ -3851,6 +3945,7 @@
         "art": "Art. 73, REP",
         "resumen": "Investigación documental de carácter monográfico, con aportación al estado del arte.",
         "requisitos": [
+            "Extensión mínima de 60 cuartillas a interlineado máximo de 1.5 (Art. 75 del Reglamento de Evaluación Profesional).",
             "Reporte de similitud iThenticate no mayor al 20 %."
         ],
         "etapas": [
@@ -3863,9 +3958,7 @@
                     "Nombre completo (con acentos, tal como aparecerá en el título)",
                     "Número de cuenta",
                     "Licenciatura",
-                    "Sistema",
-                    "Plan de estudios (clave y versión)",
-                    "Escuela incorporada a la UAEM donde cursaste la licenciatura",
+                    "Plan de estudios",
                     "Año de ingreso",
                     "Año de egreso",
                     "Teléfono",
@@ -3885,17 +3978,13 @@
                 "clave": "protocolo",
                 "titulo": "Protocolo y aprobación del tema",
                 "tipo": "captura",
-                "descripcion": "Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo.",
+                "descripcion": "Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. La Facultad recibe protocolos del 7 de enero al 20 de noviembre y el comité entrega el dictamen en un máximo de 20 días hábiles. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo. La revisión es de doble ciego: tus revisores no verán tu nombre ni el de tu asesoría (la copia que reciben omite esos datos) y tú no sabrás quiénes te revisaron: sus observaciones llegan como «Revisor 1, 2…». No escribas tu nombre ni el de tu asesoría dentro del texto: los campos que los piden se omiten solos de la copia que reciben los revisores. Cuando el comité lo apruebe, la plataforma le agrega su portada con los nombres y firmas y te lo entrega, junto con tu asesoría, como protocolo registrado. Si tu trabajo tendrá coasesor: después de aprobado el protocolo y antes de solicitar la fecha de tu examen previo deberás ingresar la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno; la plataforma te la pide en la etapa siguiente.",
                 "campos": [
                     "Título del trabajo",
                     "Asesor (adscrito a la UAEM): nombre",
                     "Asesor: correo electrónico",
                     "Asesor: grado (Dr., Mtra., Ing.…)",
                     "Asesor: género",
-                    "Coasesor (opcional): nombre",
-                    "Coasesor: correo electrónico",
-                    "Coasesor: grado",
-                    "Coasesor: género",
                     "Área académica",
                     "Planteamiento de la investigación documental o traducción crítica",
                     "Justificación",
@@ -3916,7 +4005,7 @@
                     },
                     {
                         "nombre": "Carta de presentación del pasante y asesor",
-                        "nota": "Descárgala en blanco desde «Formatos en blanco».",
+                        "nota": "Genérala ya llenada en «Solicitudes y formatos adicionales» (Carta de presentación), imprímela en la hoja membretada de tu escuela, recaba las firmas del responsable y del Jefe de Titulación de la escuela y súbela aquí.",
                         "condicion": "Solo para instituciones incorporadas.",
                         "generado": false
                     }
@@ -3940,7 +4029,14 @@
                 "descripcion": "Tienes exclusividad sobre el tema durante dos años a partir de la aprobación; puedes renovarla con una prórroga hasta por un año, que incluye la sustentación (Art. 86, REP). Desarróllalo con tu asesor; cuando cuente con su visto bueno, confirma aquí para continuar.",
                 "campos": [],
                 "formatos": [],
-                "docs": [],
+                "docs": [
+                    {
+                        "nombre": "Solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno",
+                        "nota": "Tu trabajo tiene coasesor: los H.H. Consejos deben avalar que participe. Captura la justificación en «Solicitudes y formatos adicionales» (Solicitud para coasesorar el trabajo escrito); el oficio lleva tus datos, los de tu asesor y la modalidad. Al enviarlo, tu asesor y tu coasesor lo firman desde su correo y la plataforma lo envía a la Subdirección Académica, que lo ingresa como caso a los Consejos; aquí verás el número de caso, el acuerdo y el dictamen. Debe hacerse después de aprobado tu protocolo y antes de solicitar la fecha de tu examen previo.",
+                        "condicion": null,
+                        "generado": true
+                    }
+                ],
                 "personal": null,
                 "agenda": null,
                 "confirmar": "Concluí el trabajo escrito y mi asesor lo avala para revisión"
@@ -3949,7 +4045,7 @@
                 "clave": "revision",
                 "titulo": "Solicitud de revisión del trabajo escrito (examen previo)",
                 "tipo": "captura",
-                "descripcion": "Llena la solicitud de revisión del trabajo escrito y sube los documentos probatorios: el reporte de similitud de iThenticate (máximo 20 %) y tu trabajo en PDF. Después elige la fecha y hora de tu examen previo y propone a tu sínodo; tu solicitud llega al Coordinador de Docencia de tu licenciatura.",
+                "descripcion": "Si tu trabajo tiene coasesor, la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno debe estar validada (etapa anterior) antes de solicitar la fecha de tu examen previo. Llena la solicitud de revisión del trabajo escrito y sube los documentos probatorios: el reporte de similitud de iThenticate (máximo 20 %) y tu trabajo en PDF. Después elige la fecha y hora de tu examen previo y propone a tu sínodo; tu solicitud llega al Coordinador de Docencia de tu licenciatura.",
                 "campos": [
                     "Título del trabajo escrito"
                 ],
@@ -4113,7 +4209,7 @@
                     },
                     {
                         "nombre": "Contra-recibo de la donación de libros a la Biblioteca de la Facultad",
-                        "nota": "",
+                        "nota": "Dona un ejemplar de la lista «Libros para donación». Cómpralo con tiempo: puedes donarlo antes, aunque no te titules ese año; la Biblioteca guarda el registro y no caduca. La Biblioteca te entrega el documento en papel: escanéalo y súbelo aquí.",
                         "condicion": null,
                         "generado": false
                     },
@@ -4142,6 +4238,12 @@
                         "generado": false
                     },
                     {
+                        "nombre": "Currículum vitae (anexo de la solicitud del Art. 5)",
+                        "nota": "Se entrega junto con la solicitud para continuar con la evaluación profesional (Art. 5), para que los HH. Consejos la dictaminen.",
+                        "condicion": "Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).",
+                        "generado": false
+                    },
+                    {
                         "nombre": "Dictamen de autorización de los HH. Consejos",
                         "nota": "Se solicita en la Subdirección Académica con el formato del Art. 5.",
                         "condicion": "Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).",
@@ -4149,7 +4251,13 @@
                     },
                     {
                         "nombre": "Carta de autorización o de excepción para publicar en el Repositorio Institucional",
-                        "nota": "Entrega la que corresponda; descárgala en «Formatos en blanco».",
+                        "nota": "La plataforma la llena con tus datos y la firmas con tu garabato. Si tu trabajo está en dictaminación o con embargo en una revista o editorial, genera la carta de excepción (pide el medio y la fecha en que termina el embargo) y sube la captura de pantalla que lo demuestra.",
+                        "condicion": null,
+                        "generado": true
+                    },
+                    {
+                        "nombre": "Captura de pantalla que demuestra la dictaminación o el embargo",
+                        "nota": "Solo si generaste la carta de excepción: la pantalla del medio donde se ve tu trabajo en dictaminación o embargo (y el folio, si lo hay).",
                         "condicion": null,
                         "generado": false
                     },
@@ -4295,9 +4403,9 @@
         "nombre": "Tesis",
         "tipo": "con_trabajo",
         "art": "Art. 80, REP",
-        "resumen": "Investigación documental, experimental, empírica o teórica; individual o de hasta tres pasantes.",
+        "resumen": "Investigación documental, experimental, empírica o teórica, de un solo autor.",
         "requisitos": [
-            "Extensión mínima de 60 cuartillas (individual) a interlineado máximo de 1.5.",
+            "Extensión mínima de 60 cuartillas a interlineado máximo de 1.5 (Art. 82 del Reglamento de Evaluación Profesional).",
             "Reporte de similitud iThenticate no mayor al 20 %."
         ],
         "etapas": [
@@ -4310,9 +4418,7 @@
                     "Nombre completo (con acentos, tal como aparecerá en el título)",
                     "Número de cuenta",
                     "Licenciatura",
-                    "Sistema",
-                    "Plan de estudios (clave y versión)",
-                    "Escuela incorporada a la UAEM donde cursaste la licenciatura",
+                    "Plan de estudios",
                     "Año de ingreso",
                     "Año de egreso",
                     "Teléfono",
@@ -4332,7 +4438,7 @@
                 "clave": "protocolo",
                 "titulo": "Protocolo y aprobación del tema",
                 "tipo": "captura",
-                "descripcion": "Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo.",
+                "descripcion": "Captura la propuesta de tu trabajo. El sistema llena el formato oficial de solicitud y protocolo; escribe aquí todo el protocolo; la plataforma lo firma por ti, le pide la firma a tu asesor por correo y lo envía al responsable del Comité de Revisión de Protocolos de tu licenciatura. La Facultad recibe protocolos del 7 de enero al 20 de noviembre y el comité entrega el dictamen en un máximo de 20 días hábiles. Si el comité te pide correcciones, las verás en tus Notificaciones: corrige aquí y vuelve a enviarlo. La revisión es de doble ciego: tus revisores no verán tu nombre ni el de tu asesoría (la copia que reciben omite esos datos) y tú no sabrás quiénes te revisaron: sus observaciones llegan como «Revisor 1, 2…». No escribas tu nombre ni el de tu asesoría dentro del texto: los campos que los piden se omiten solos de la copia que reciben los revisores. Cuando el comité lo apruebe, la plataforma le agrega su portada con los nombres y firmas y te lo entrega, junto con tu asesoría, como protocolo registrado. Si tu trabajo tendrá coasesor: después de aprobado el protocolo y antes de solicitar la fecha de tu examen previo deberás ingresar la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno; la plataforma te la pide en la etapa siguiente.",
                 "campos": [
                     "Título del trabajo",
                     "Asesor (adscrito a la UAEM): nombre",
@@ -4364,7 +4470,7 @@
                     },
                     {
                         "nombre": "Carta de presentación del pasante y asesor",
-                        "nota": "Descárgala en blanco desde «Formatos en blanco».",
+                        "nota": "Genérala ya llenada en «Solicitudes y formatos adicionales» (Carta de presentación), imprímela en la hoja membretada de tu escuela, recaba las firmas del responsable y del Jefe de Titulación de la escuela y súbela aquí.",
                         "condicion": "Solo para instituciones incorporadas.",
                         "generado": false
                     }
@@ -4388,7 +4494,14 @@
                 "descripcion": "Tienes exclusividad sobre el tema durante dos años a partir de la aprobación; puedes renovarla con una prórroga hasta por un año, que incluye la sustentación (Art. 86, REP). Desarróllalo con tu asesor; cuando cuente con su visto bueno, confirma aquí para continuar.",
                 "campos": [],
                 "formatos": [],
-                "docs": [],
+                "docs": [
+                    {
+                        "nombre": "Solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno",
+                        "nota": "Tu trabajo tiene coasesor: los H.H. Consejos deben avalar que participe. Captura la justificación en «Solicitudes y formatos adicionales» (Solicitud para coasesorar el trabajo escrito); el oficio lleva tus datos, los de tu asesor y la modalidad. Al enviarlo, tu asesor y tu coasesor lo firman desde su correo y la plataforma lo envía a la Subdirección Académica, que lo ingresa como caso a los Consejos; aquí verás el número de caso, el acuerdo y el dictamen. Debe hacerse después de aprobado tu protocolo y antes de solicitar la fecha de tu examen previo.",
+                        "condicion": null,
+                        "generado": true
+                    }
+                ],
                 "personal": null,
                 "agenda": null,
                 "confirmar": "Concluí el trabajo escrito y mi asesor lo avala para revisión"
@@ -4397,7 +4510,7 @@
                 "clave": "revision",
                 "titulo": "Solicitud de revisión del trabajo escrito (examen previo)",
                 "tipo": "captura",
-                "descripcion": "Llena la solicitud de revisión del trabajo escrito y sube los documentos probatorios: el reporte de similitud de iThenticate (máximo 20 %) y tu trabajo en PDF. Después elige la fecha y hora de tu examen previo y propone a tu sínodo; tu solicitud llega al Coordinador de Docencia de tu licenciatura.",
+                "descripcion": "Si tu trabajo tiene coasesor, la solicitud de aval de coasesoría a los H.H. Consejos Académico y de Gobierno debe estar validada (etapa anterior) antes de solicitar la fecha de tu examen previo. Llena la solicitud de revisión del trabajo escrito y sube los documentos probatorios: el reporte de similitud de iThenticate (máximo 20 %) y tu trabajo en PDF. Después elige la fecha y hora de tu examen previo y propone a tu sínodo; tu solicitud llega al Coordinador de Docencia de tu licenciatura.",
                 "campos": [
                     "Título del trabajo escrito"
                 ],
@@ -4561,7 +4674,7 @@
                     },
                     {
                         "nombre": "Contra-recibo de la donación de libros a la Biblioteca de la Facultad",
-                        "nota": "",
+                        "nota": "Dona un ejemplar de la lista «Libros para donación». Cómpralo con tiempo: puedes donarlo antes, aunque no te titules ese año; la Biblioteca guarda el registro y no caduca. La Biblioteca te entrega el documento en papel: escanéalo y súbelo aquí.",
                         "condicion": null,
                         "generado": false
                     },
@@ -4590,6 +4703,12 @@
                         "generado": false
                     },
                     {
+                        "nombre": "Currículum vitae (anexo de la solicitud del Art. 5)",
+                        "nota": "Se entrega junto con la solicitud para continuar con la evaluación profesional (Art. 5), para que los HH. Consejos la dictaminen.",
+                        "condicion": "Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).",
+                        "generado": false
+                    },
+                    {
                         "nombre": "Dictamen de autorización de los HH. Consejos",
                         "nota": "Se solicita en la Subdirección Académica con el formato del Art. 5.",
                         "condicion": "Solo si excediste el plazo de 10 años para presentar la evaluación profesional (Art. 5, REP).",
@@ -4597,7 +4716,13 @@
                     },
                     {
                         "nombre": "Carta de autorización o de excepción para publicar en el Repositorio Institucional",
-                        "nota": "Entrega la que corresponda; descárgala en «Formatos en blanco».",
+                        "nota": "La plataforma la llena con tus datos y la firmas con tu garabato. Si tu trabajo está en dictaminación o con embargo en una revista o editorial, genera la carta de excepción (pide el medio y la fecha en que termina el embargo) y sube la captura de pantalla que lo demuestra.",
+                        "condicion": null,
+                        "generado": true
+                    },
+                    {
+                        "nombre": "Captura de pantalla que demuestra la dictaminación o el embargo",
+                        "nota": "Solo si generaste la carta de excepción: la pantalla del medio donde se ve tu trabajo en dictaminación o embargo (y el folio, si lo hay).",
                         "condicion": null,
                         "generado": false
                     },

@@ -1,449 +1,491 @@
-"""Genera las fuentes LaTeX de los manuales de Titulación de licenciatura (docs/manuales/titulacion/latex).
+"""Genera las fuentes LaTeX de los manuales de Titulación de licenciatura en docs/manuales/titulacion/latex.
 
-Entradas: catalogo.json (etapas, documentos y renglones del expediente por opción; lo regenera exportar_catalogo.php) y
-las capturas del recorrido (img/*.jpg con img/_capturas.json; las toma recorrido.py).
+Son diecinueve: uno general por papel (asesor, coasesor, comision_protocolos, coordinador_carrera, sinodal, responsable_titulacion,
+subdirector y servicios_escolares) y, solo para quien se titula, uno por opción:
+  manuales/<actor>/consolidado.tex     el general de cada papel, completo por sí solo
+  manuales/pasante/<opción>.tex        el del pasante en esa opción
+  comun/                               piezas que comparten los del pasante, y el contacto
 
-Salidas (se REGENERAN completas en cada corrida; los textos se corrigen aquí, en los diccionarios de este archivo):
-  preambulo.tex                        nivel + \\input del preámbulo común (docs/manuales/comun/preambulo.tex)
-  actores/<actor>.tex                  lo que hace el actor, cómo entra, recuadros «Ten en cuenta» y «Si algo sale mal», contacto
-  modalidades/<opción>/<actor>.tex     el proceso de esa opción para ese actor, por etapas, con sus capturas
-  consolidados/<actor>.tex             lo común una vez (con las capturas de Tesis o de EGEL) y lo propio de cada opción
-  manuales/<actor>/<opción>.tex        manual por actor y opción (portada + piezas)
-  manuales/<actor>/consolidado.tex     manual consolidado por actor
-
-Uso: python3 tools/manual_titulacion/generar_latex.py
+Entradas: catalogo.json (lo exporta exportar_catalogo.php) y las capturas de recorrido.py (docs/manuales/titulacion/img).
+Uso: python tools/manual_titulacion/generar_latex.py        (regenera todo; los textos se corrigen en este archivo)
+Se detiene si falta una captura que un manual pide.
 """
 import glob
 import json
 import os
-import re
 import shutil
 import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
-from latex_comun import captura, capturas_movil, de, documento, escribir, lista, lista_t, manifiesto, que_vas_a_hacer, recuadro, sin_conteo_pasos, t  # noqa: E402
+from latex_comun import captura, capturas_movil, de, documento, escribir, lista, lista_t, manifiesto, que_vas_a_hacer, recuadro, t  # noqa: E402
 
 RAIZ = os.path.dirname(os.path.dirname(AQUI))
 SALIDA = os.path.join(RAIZ, 'docs', 'manuales', 'titulacion', 'latex')
 IMG = os.path.join(RAIZ, 'docs', 'manuales', 'titulacion', 'img')
 CAT = json.load(open(os.path.join(AQUI, 'catalogo.json'), encoding='utf-8'))
+M = manifiesto(IMG)
+USADAS, FALTAN = set(), set()
 
 ACTORES = {
-    'pasante': ('Manual del pasante', 'Pasante (estudiante que se titula)'),
+    'pasante': ('Manual del pasante', 'Pasante (estudiante o egresado que se titula)'),
     'asesor': ('Manual del asesor', 'Asesor(a) del trabajo escrito'),
     'coasesor': ('Manual del coasesor', 'Coasesor(a) del trabajo escrito'),
-    'comision_protocolos': ('Manual del comité de revisión de protocolos', 'Encargado(a) y evaluadores del comité de revisión de protocolos'),
-    'coordinador_carrera': ('Manual de la Coordinación de carrera', 'Coordinador(a) de Docencia de la licenciatura'),
-    'sinodal': ('Manual del sinodal', 'Sinodal (revisor del trabajo y jurado)'),
+    'comision_protocolos': ('Manual del comité de revisión de protocolos', 'Responsable y revisores del comité de cada licenciatura'),
+    'coordinador_carrera': ('Manual de la Coordinación de Docencia', 'Coordinador(a) de Docencia de la licenciatura'),
+    'sinodal': ('Manual del sinodal', 'Integrantes del sínodo del examen previo y del jurado del definitivo'),
     'responsable_titulacion': ('Manual del Departamento de Titulación', 'Jefatura y personal de Apoyo a Titulación'),
-    'subdirector': ('Manual de la Subdirección Académica', 'Subdirector(a) Académico(a), su asistente y la Dirección'),
-    'servicios_escolares': ('Guía de Servicios Escolares', 'Servicios Escolares (Administración Central)'),
+    'subdirector': ('Manual de la Subdirección Académica', 'Subdirección Académica, su asistente y la Dirección'),
+    'servicios_escolares': ('Guía de Servicios Escolares', 'Servicios Escolares de la Administración Central'),
 }
-ORDEN = list(ACTORES)
-SIN_TRABAJO = ['pasante', 'responsable_titulacion', 'subdirector', 'servicios_escolares']
+CON_COASESOR = [op for op, m in CAT.items() if any('Coasesor' in c for e in m['etapas'] for c in e['campos'])]
+
 CONTACTO = ('\\section{Contacto}\nApoyo a Titulación, Departamento de Evaluación Profesional y Grado de la Facultad de Ingeniería: '
-            'de lunes a viernes, de 9:00 a 15:00 y de 16:00 a 17:30 horas; correo \\texttt{titulacion\\_fi@uaemex.mx}. '
-            'Los datos vigentes aparecen siempre en la plataforma, en el recuadro \\emph{¿Dudas?} de cada trámite.\n')
+            'de 9:00 a 15:00 y de 16:00 a 17:30 horas; correo titulacion\\_fi@uaemex.mx. '
+            'Los datos vigentes aparecen en cada trámite, en el recuadro \\emph{¿Dudas?}.\n')
+
+FIRMA_ELECTRONICA = 'La \\emph{firma electrónica} aparece deshabilitada: la Facultad aún no la autoriza. Mientras tanto, estos documentos se firman con garabato.'
+
+# Notas del catálogo escritas antes de que la firma fuera con garabato.
+LIMPIAR = [('lo firmas electrónicamente', 'lo firmas con tu garabato'),
+           ('La plataforma lo genera con lo que escribiste; tu asesor lo firma por correo.', 'La plataforma lo genera con lo que escribiste; lo firmas tú y después tu asesor.')]
 
 
-def actores_de(op):
-    return SIN_TRABAJO if CAT[op]['tipo'] == 'sin_trabajo' else ORDEN
-
-
-def combinaciones():
-    out = []
-    for a in ORDEN:
-        for op in CAT:
-            if a in actores_de(op):
-                out.append((a, op))
-        out.append((a, 'consolidado'))
-    return out
-
-
-M = manifiesto(IMG)
-
-
-def caps(op, actor):
-    return de(M, f'{op}_{actor}_')
-
-
-# ============================================================================================ textos por actor
-GENERAL = {
-    'pasante': {
-        'que': 'Eliges tu opción de titulación, capturas tus datos una sola vez y avanzas por etapas. En cada momento la plataforma te muestra una sola tarjeta, \\emph{Tu siguiente paso}, con lo que te toca. Subes tus documentos en PDF, firmas tus formatos con un botón y ves cuándo le toca a otra persona (tu asesor, el comité, Titulación o la Subdirección).',
-        'entrar': [
-            'Entra a Traza FI con tu correo institucional (\\texttt{@alumno.uaemex.mx}).',
-            'En el menú, abre \\emph{Titulación} y luego \\emph{Mi trámite de licenciatura}.',
-            'En \\emph{¿Cómo quieres titularte?} abre \\emph{Sin trabajo escrito} o \\emph{Con trabajo escrito} y elige tu opción. Antes de iniciar puedes leer su página y descargar este manual; también puedes comparar las opciones en \\emph{Compara las opciones: descarga sus manuales}.',
-        ],
-        'tencuenta': [
-            'El avance se mide por \\textbf{etapas} («Etapa 2 de 8»); dentro de cada etapa, la tarjeta \\emph{Tu siguiente paso} te dice qué hacer ahora.',
-            'Cada documento va en PDF escaneado, legible y a color (no fotografías); el tamaño máximo lo indica la pantalla.',
-            'Solo puede haber \\textbf{una modalidad activa}. Si cambias de opción, antes se te explica qué pasará con la que tienes y se te pide confirmarlo.',
-            'Los formatos se llenan con tus datos y se firman electrónicamente; no necesitas imprimirlos.',
-        ],
-        'algomal': [
-            '\\textbf{Te devolvieron un documento.} Arriba de tu trámite aparece \\emph{Falta corregir un documento} con la observación. Corrige el PDF y vuelve a subirlo desde el mismo renglón.',
-            '\\textbf{Tu asesor no encuentra el correo.} Desde tu trámite puedes reenviarle el enlace; revisa que su correo esté bien escrito.',
-            '\\textbf{Elegiste la opción equivocada.} Al final de tu trámite abre \\emph{¿Elegiste otra modalidad o quieres dejar este trámite?}. Si nadie más ha intervenido, el trámite \\textbf{se borra}; si ya intervino alguien (asesor, comité, Titulación), \\textbf{queda en pausa} en \\emph{Abandonadas} y conservas todo.',
-            '\\textbf{Quieres volver a un trámite en pausa.} En \\emph{Mi trámite de licenciatura}, sección \\emph{Abandonadas}, pulsa \\boton{Retomar}: sigue justo donde se quedó.',
-            'Si una pantalla muestra un error que no entiendes, toma nota del folio de tu trámite y escribe a Apoyo a Titulación.',
-        ],
-    },
-    'asesor': {
-        'que': 'Acompañas al pasante en su trabajo escrito y das tu visto bueno en línea a sus solicitudes: el protocolo, la solicitud de revisión, el voto aprobatorio y la solicitud de sustentación. Cada firma te llega por correo con un enlace personal; con tu sesión de Traza FI también la encuentras en \\emph{Mis pendientes}.',
-        'entrar': ['Abre el enlace del correo que te envía Traza FI (asunto como «Firma de protocolo · TIT-…»).',
-                   'Para firmar necesitas sesión con el mismo correo al que llegó el enlace; si no tienes cuenta, el enlace te lleva a crearla.',
-                   'Con sesión, todo lo que te toca está en \\emph{Titulación} → \\emph{Mis pendientes}.'],
-        'tencuenta': ['El enlace es personal; no lo compartas.', 'Antes de firmar puedes leer el documento completo con \\boton{Leer el documento (PDF)}.',
-                      'Tus constancias de asesoría se generan solas y aparecen en \\emph{Mis constancias}.'],
-        'algomal': ['Si el enlace venció o no lo encuentras, pide al pasante que te lo reenvíe desde su trámite.',
-                    'Si el trámite está en pausa, el enlace lo indica y no permite firmar hasta que el pasante lo retome.'],
-    },
-    'coasesor': {
-        'que': 'Si el protocolo registra coasesoría, firmas en línea los mismos formatos que el asesor te pida (el protocolo y, según el caso, las solicitudes). Cada firma llega por correo con un enlace personal y también aparece en \\emph{Mis pendientes}.',
-        'entrar': ['Abre el enlace del correo de Traza FI.', 'Firma con sesión del mismo correo al que llegó el enlace.'],
-        'tencuenta': ['El enlace es personal.', 'Tus constancias de coasesoría se generan solas.'],
-        'algomal': ['Si el enlace venció, pide al pasante que lo reenvíe.'],
-    },
-    'comision_protocolos': {
-        'que': 'El comité revisa los protocolos de los trabajos escritos. El encargado recibe el protocolo que turnó Titulación y lo asigna a los evaluadores; cada evaluador escribe sus recomendaciones de forma y de fondo y firma; con todas las firmas, el encargado consolida el dictamen. El pasante solo ve el dictamen consolidado.',
-        'entrar': ['Encargado: \\emph{Titulación} → \\emph{Mi comité de revisión}.', 'Evaluadores: \\emph{Titulación} → \\emph{Protocolos por revisar} (también en \\emph{Mis pendientes}).'],
-        'tencuenta': ['Cada revisión tiene fecha límite (siete días hábiles por omisión); el semáforo indica cuáles van tarde.',
-                      'El dictamen solo se envía cuando todos los evaluadores firmaron.'],
-        'algomal': ['Si un evaluador no puede revisar, el encargado cancela su asignación y asigna a otra persona.',
-                    'Si el pasante dejó su trámite en pausa, la revisión queda detenida hasta que lo retome.'],
-    },
-    'coordinador_carrera': {
-        'que': 'Cuando un pasante de tu licenciatura elige fecha y propone a su sínodo (examen previo) o a su jurado (examen definitivo), recibes un enlace para ratificar o cambiar a las personas propuestas y firmar la asignación. Con tu firma se generan los oficios de cada sinodal.',
-        'entrar': ['Abre el enlace del correo («Asignar sinodales…») o entra a \\emph{Titulación} → \\emph{Mis pendientes}.'],
-        'tencuenta': ['El orden de los propietarios define su función en el jurado (presidente, secretario y vocal).',
-                      'Si buscas a un profesor por nombre o correo y está registrado, sus datos se completan solos.'],
-        'algomal': ['Si cambias a una persona, revisa su correo: a esa dirección le llega su oficio.'],
-    },
-    'sinodal': {
-        'que': 'Como revisor lees el trabajo escrito y firmas el voto aprobatorio; como integrante del sínodo o del jurado recibes tu oficio y firmas de recibido. Todo llega por correo con enlaces personales y está también en \\emph{Mis pendientes}.',
-        'entrar': ['Abre el enlace del correo (por ejemplo, «Firma del voto aprobatorio» u «Oficio de citación»).', 'Con sesión: \\emph{Titulación} → \\emph{Mis pendientes}.'],
-        'tencuenta': ['Desde el enlace del oficio puedes descargar el trabajo escrito.', 'Al firmar de recibido, el examen aparece en tu calendario de Traza FI.',
-                      'Tus constancias de sinodal aparecen en \\emph{Mis constancias}.'],
-        'algomal': ['Si no puedes asistir, avisa cuanto antes a Apoyo a Titulación para que se convoque al suplente.'],
-    },
-    'responsable_titulacion': {
-        'que': 'Validas o devuelves los documentos de cada pasante, cotejas los originales cuando se pide, registras lo que le toca al departamento (fechas, lugar, resultado y acta), das tu visto bueno a los oficios que lo requieren y, al final, verificas el expediente y lo exportas para Servicios Escolares.',
-        'entrar': ['\\emph{Titulación} → \\emph{Validar trámites} (bandeja) y, al final, \\emph{Expedientes a Servicios Escolares}.',
-                   'La Jefatura firma su visto bueno en \\emph{Firmas pendientes}.'],
-        'tencuenta': ['Al devolver un documento la observación es obligatoria; el pasante la ve arriba de su trámite.',
-                      'Los documentos generados por la plataforma ya vienen firmados; revísalos y valídalos igual que los demás.',
-                      'Cada renglón de la verificación final se marca como entregado o \\emph{No aplica}.'],
-        'algomal': ['Si validaste por error, puedes devolver el documento con una observación mientras la etapa siga abierta.',
-                    'Si una etapa se cerró antes de tiempo, usa \\boton{Reabrir etapa} en el expediente.',
-                    'Un trámite en pausa no se puede validar: aparece en la bandeja como \\emph{Abandonado} hasta que el pasante lo retome.'],
-    },
-    'subdirector': {
-        'que': 'Firmas electrónicamente los formatos y oficios que llevan tu nombre (solicitudes autorizadas, oficios de aprobación de tema, de impresión y de jurado). La Dirección firma en la misma bandeja el oficio de estructura capitular. Puedes registrar un asistente que firme en tu nombre; la bitácora conserva quién firmó.',
-        'entrar': ['\\emph{Titulación} → \\emph{Firmas pendientes}.'],
-        'tencuenta': ['Antes de firmar puedes abrir la vista previa de cada documento.', 'Puedes firmar los seleccionados o todos los pendientes con un botón.',
-                      'La firma estampa un sello con nombre, cargo, folio y huella del documento.'],
-        'algomal': ['Si un documento tiene un error, no lo firmes: avisa a Titulación para que se corrija y se genere de nuevo.'],
-    },
-    'servicios_escolares': {
-        'que': 'No usas la plataforma: recibes del Departamento de Titulación una carpeta comprimida por lote, con un expediente por pasante, para iniciar la expedición del título.',
-        'entrar': ['Recibes la carpeta comprimida (ZIP) que exporta el Departamento de Titulación.'],
-        'tencuenta': ['Cada expediente trae los documentos numerados en el orden del formato de integración, el formato llenado, el formato de revisión y un índice con la huella SHA-256 de cada archivo.',
-                      'La huella permite comprobar que ningún archivo cambió después de exportarse.'],
-        'algomal': ['Si falta un documento o una huella no coincide, comunícalo al Departamento de Titulación indicando el folio.'],
-    },
-}
-
-# Textos de las tareas de cada actor (clave de tarea del manifiesto → (título de la sección, explicación)).
-TAREAS = {
-    'responsable_titulacion': [
-        ('bandeja', 'La bandeja «Validar trámites»', 'La bandeja reúne los trámites que esperan algo del departamento. Abre el folio para ver su expediente.'),
-        ('expediente', 'El expediente del trámite', 'Cada documento aparece con su estado, el enlace a su PDF y los botones \\boton{Validar} y \\boton{Devolver}.'),
-        ('validar', 'Validar documentos', 'Abre el PDF, revisa que sea el documento correcto y legible, y pulsa \\boton{Validar}.'),
-        ('devolver', 'Devolver un documento', 'Escribe en \\emph{Observaciones} qué debe corregir el pasante y pulsa \\boton{Devolver}. El pasante lo ve en su trámite y vuelve a subirlo.'),
-        ('cotejo', 'Cotejar con el original', 'Cuando el documento lo pide, coteja el original que entrega el pasante y márcalo; la plataforma lo sella.'),
-        ('hito', 'Registrar lo que le toca al departamento', 'Fechas, lugar, oficios y, al final, el resultado y el número de acta. Al registrarlo se completa la etapa.'),
-        ('firmas_jefatura', 'Visto bueno de la Jefatura', 'Los oficios que llevan el visto bueno de la Jefatura esperan en \\emph{Firmas pendientes}.'),
-        ('expedientes', 'Expedientes a Servicios Escolares', 'Al concluir, el trámite pasa a esta bandeja para la verificación final.'),
-        ('verificacion', 'Verificación final', 'Revisa cada renglón del formato de integración y marca \\emph{Entregado y revisado} o \\emph{No aplica}. Después pulsa \\boton{Guardar lista} y \\boton{Hago constar que el expediente está completo y verificado}.'),
-        ('exportar', 'Exportar para Servicios Escolares', 'Con el expediente verificado, exporta la carpeta comprimida.'),
-    ],
-    'subdirector': [
-        ('firmas', 'Firmar los documentos pendientes', 'Revisa cada documento con \\boton{Ver} y firma los seleccionados o todos los pendientes.'),
-        ('firmas_director', 'Firma de la Dirección', 'El Director o la Directora firma en su propia bandeja el oficio de estructura capitular de las opciones con trabajo escrito.'),
-    ],
-    'comision_protocolos': [
-        ('com_bandeja', 'Protocolos recibidos (encargado)', 'Titulación turna el protocolo al comité de la licenciatura; el encargado lo ve en su bandeja.'),
-        ('com_asignar', 'Asignar evaluadores (encargado)', 'Marca a los integrantes que revisarán y pulsa \\boton{Enviar a revisión}; cada uno recibe la asignación con fecha límite.'),
-        ('com_revisiones', 'Protocolos por revisar (evaluador)', 'Cada evaluador ve aquí los protocolos que le asignaron.'),
-        ('com_revision', 'Revisar y firmar (evaluador)', 'Elige el dictamen, escribe recomendaciones de forma y de fondo, y pulsa \\boton{Firmar y enviar}.'),
-        ('com_dictamen', 'Consolidar el dictamen (encargado)', 'Con todas las revisiones firmadas, elige el dictamen del comité y envíalo; el trámite avanza solo.'),
-    ],
-    'servicios_escolares': [('zip', 'Cómo se genera la carpeta', 'El Departamento de Titulación verifica el expediente y lo exporta como carpeta comprimida.')],
-}
-ENLACE_TEXTO = {
-    'asesor': 'Abre el enlace, lee el documento con \\boton{Leer el documento (PDF)} y pulsa \\boton{Firmar}. El trámite avanza en cuanto firman todos los que deben hacerlo.',
-    'coasesor': 'Abre el enlace, lee el documento y pulsa \\boton{Firmar}.',
-    'sinodal': 'Abre el enlace, consulta el documento u oficio y firma (\\boton{Firmar} o \\boton{Firmar de recibido}).',
-    'coordinador_carrera': 'Revisa a las personas propuestas, ratifícalas o cámbialas, y pulsa \\boton{Firmar asignación}.',
-}
-
-
-# ============================================================================================ piezas
-def pieza_actor(a):
-    g = GENERAL[a]
-    s = f'\\section{{Antes de empezar}}\n\\subsection*{{Cómo entras}}\n' + lista(g['entrar'], enum=True)
-    s += recuadro('tencuenta', g['tencuenta'])
-    s += recuadro('algosalemal', g['algomal'])
+def limpio(s):
+    for a, b in LIMPIAR:
+        s = (s or '').replace(a, b)
     return s
 
+
+def cap(actor, *temas, mod='tesis', si=False):
+    """Las capturas de esos temas, en ese orden; si la opción no la tiene, la de Tesis. Un manual no sale con huecos: se anota lo que falte."""
+    s = ''
+    for tema in temas:
+        c = []
+        for m in dict.fromkeys((mod, 'tesis')):
+            c = c or [(n, v) for n, v in de(M, f'{m}_{actor}_') if v.get('tarea') == tema]
+        if not c:
+            if not si:
+                FALTAN.add(f'{mod}: {actor} {tema}')
+            continue
+        USADAS.add(c[0][0])
+        s += captura(*c[0])
+    return s
+
+
+def sec(titulo, texto, nivel='section'):
+    return f'\\{nivel}{{{t(titulo)}}}\n{texto}\n'
+
+
+def sub(titulo, texto):
+    return sec(titulo, texto, 'subsection')
+
+
+def antes(entrar, tencuenta, algomal):
+    return ('\\section{Antes de empezar}\n\\subsection*{Cómo entras}\n' + lista(entrar, enum=True)
+            + recuadro('tencuenta', tencuenta) + recuadro('algosalemal', algomal))
+
+
+def como_firmar(capturas):
+    """La pantalla de firma, igual para el pasante, la asesoría y los revisores."""
+    return sub('Cómo se firma un documento', lista([
+        'Lee el documento completo; está en la misma página y también puedes abrirlo con \\boton{Abrir el documento en otra pestaña (PDF)}.',
+        'Revisa el recuadro \\textbf{Tu firma}. La plataforma sugiere uno en tu línea: arrástralo para moverlo, cambia su tamaño desde la esquina o arrastra uno nuevo en otro lugar. Los recuadros grises son de quienes ya firmaron.',
+        'Dibuja tu garabato en el lienzo, con el mouse o con el dedo. \\boton{Borrar} te deja repetirlo.',
+        'Pulsa \\boton{Firmar}. Tu firma queda en el recuadro con tu nombre, la fecha y un código, y se registra la huella del documento.'], enum=True)
+        + capturas
+        + '\\textbf{Desde tu celular.} Si no tienes pantalla táctil, pulsa \\boton{Firmar desde mi celular (QR)}, escanea el código y dibuja con el dedo en el teléfono: el trazo aparece solo en la computadora. El código dura 10 minutos y sirve una sola vez.\n\n'
+        + 'En estos documentos el garabato se dibuja cada vez. El que guardas en \\emph{Mi perfil} → \\emph{Mi garabato de firma} se usa en los documentos de \\emph{Firmas de documentos}.\n\n'
+        + FIRMA_ELECTRONICA + '\n')
+
+
+def opciones_general(extra=''):
+    """Las opciones con trabajo escrito, para quien participa en el trámite de otra persona."""
+    filas = []
+    for op, m in CAT.items():
+        if m['tipo'] == 'sin_trabajo':
+            continue
+        ext = '35' if op == 'ensayo' else '10' if op == 'articulo' else '60'
+        filas.append(f"\\textbf{{{t(m['nombre'])}}}: mínimo {ext} cuartillas; similitud de hasta {'15' if op == 'ensayo' else '20'} \\%."
+                     + (' Admite coasesor.' if op in CON_COASESOR else ''))
+    return ('\\section{Lo que cambia según la opción}\nEl recorrido, las firmas y los plazos son los mismos en las opciones con trabajo escrito. Cada trabajo tiene un solo autor. '
+            'Cambian la extensión, el porcentaje de similitud que se admite y si puede haber coasesor:\n' + lista(filas) + extra)
+
+
+# ------------------------------------------------------------------------------------------------ pasante
 
 def tabla_docs(docs):
     if not docs:
         return ''
-    s = '{\\small\\begin{longtable}{>{\\raggedright\\arraybackslash}p{0.47\\linewidth}>{\\raggedright\\arraybackslash}p{0.45\\linewidth}}\n\\toprule\n\\textbf{Documento} & \\textbf{Observaciones}\\\\\n\\midrule\n\\endhead\n'
+    s = ('{\\small\\begin{longtable}{>{\\raggedright\\arraybackslash}p{0.42\\linewidth}>{\\raggedright\\arraybackslash}p{0.5\\linewidth}}\n\\toprule\n'
+         '\\textbf{Documento} & \\textbf{Qué debes saber}\\\\\n\\midrule\n\\endhead\n')
     for d in docs:
-        obs = d.get('nota') or ''
-        if d.get('condicion'):
-            obs = (obs + ' ' if obs else '') + d['condicion']
-        if d.get('generado'):
-            obs = ('La plataforma lo genera. ' + obs).strip()
-        s += f"{t(d['nombre'])} & {t(obs)}\\\\\n"
+        partes = [limpio(d.get('nota')), d.get('condicion')]
+        if d.get('generado') and 'plataforma' not in (partes[0] or ''):
+            partes.insert(0, 'Lo llena la plataforma con tus datos.')
+        s += f"{t(d['nombre'])} & {t(' '.join(p for p in partes if p))}\\\\\\addlinespace[3pt]\n"
     return s + '\\bottomrule\n\\end{longtable}}\n'
 
 
-def elegir_pasante(lst):
-    """De todas las capturas del pasante en una opción, las que van al manual (sin repetir pantallas parecidas)."""
-    out, vistos = [], set()
-    for n, v in lst:
-        tarea, etapa = v.get('tarea', ''), v.get('etapa', '')
-        if tarea in ('siguiente', 'generar', 'confirmar'):
-            k = (tarea, etapa)
-            if k in vistos:
-                continue
-            vistos.add(k)
-        out.append((n, v))
-    return out
+def docs_etapa(op, clave, titulo='Documentos de esta etapa:'):
+    e = next(e for e in CAT[op]['etapas'] if e['clave'] == clave)
+    # Lo que se explica en su propia sección no se repite en la tabla.
+    docs = [d for d in e['docs'] if 'aval de coasesoría' not in d['nombre'] and 'prórroga' not in d['nombre']]
+    return f'\n{titulo}\n' + tabla_docs(docs) if docs else ''
 
 
-def pasante_opcion(op, con_capturas=True):
-    """Proceso del pasante en una opción, por etapas."""
+def campos_etapa(op, clave):
+    e = next(e for e in CAT[op]['etapas'] if e['clave'] == clave)
+    return '\nDatos que capturas:\n\\begin{multicols}{2}\\small\n' + lista_t(e['campos']) + '\\end{multicols}\n' if e['campos'] else ''
+
+
+def pasante_antes(con):
+    tener = ['Arriba de tu trámite está siempre \\emph{Tu siguiente paso}, uno solo, con el botón que te lleva a él.',
+             'Puedes subir tus documentos en el orden que quieras, conforme los tengas, aunque sean de una etapa posterior. Van en PDF escaneado, legible y a color, no en fotografía, y de máximo 5 MB.',
+             'Los formatos se llenan con tus datos y se firman en la plataforma: no los imprimes ni recabas firmas.',
+             'El libro que pide la Biblioteca de la Facultad puedes donarlo con anticipación: el registro no caduca.',
+             'Solo puedes tener una opción activa.']
+    if con:
+        tener.insert(3, 'La Facultad recibe protocolos del 7 de enero al 20 de noviembre y el comité entrega su dictamen en un máximo de 20 días hábiles.')
+        tener.insert(4, 'El trabajo es individual: tiene un solo autor.')
+    mal = ['\\textbf{Te devolvieron un documento.} Aparece \\emph{Falta corregir un documento} con la observación. Elige el PDF corregido, súbelo en el mismo renglón y vuelve a pulsar \\boton{Enviar a validación}.',
+           '\\textbf{No te deja iniciar.} Completa tu perfil: la licenciatura, el semestre y el número de cuenta son obligatorios, y la titulación se habilita desde 7.º semestre.']
+    if con:
+        mal += ['\\textbf{Tu asesor no encuentra el correo.} Usa \\boton{Reenviar el correo a quienes faltan}; revisa también que su dirección esté bien escrita. El enlace vence a los 14 días.',
+                '\\textbf{Tu examen se aplazó.} Se reabre la etapa de la fecha y se vuelve a programar.']
+    mal.append('\\textbf{Elegiste la opción equivocada.} Al final de tu trámite puedes borrarlo o dejarlo en pausa; lo explica la sección \\emph{Cambiar de opción}.')
+    return antes(['Entra a Traza FI con tu correo institucional de alumno.',
+                  'En el menú abre \\emph{Titulación de licenciatura} → \\emph{Mi trámite}. En la misma página está la pestaña \\emph{Estado de mi trámite}, que resume en qué vas y a quién le toca.'], tener, mal)
+
+
+def pasante_inicio(op):
     m = CAT[op]
-    todas = elegir_pasante(caps(op, 'pasante')) if con_capturas else []
-    por = {}
-    for n, v in todas:
-        por.setdefault(v.get('tarea', ''), []).append((n, v))
-    porEtapa = {}
-    for n, v in todas:
-        if v.get('etapa'):
-            porEtapa.setdefault(v['etapa'], []).append((n, v))
-
-    def cap(*tareas):
-        r = ''
-        for ta in tareas:
-            for n, v in por.get(ta, []):
-                if not v.get('movil'):
-                    r += captura(n, dict(v, pie=sin_conteo_pasos(v['pie'])))
-        return r
-
-    s = f"\\section{{{t(m['nombre'])}}}\n{t(m['resumen'])} ({t(m['art'])}).\n\n\\subsection{{Requisitos de la opción}}\n" + lista_t(m['requisitos'])
-    s += '\\subsection{Elegir la opción e iniciar}\n'
-    s += ('En \\emph{Mi trámite de licenciatura}, bajo \\emph{¿Cómo quieres titularte?}, abre \\emph{' + ('Sin trabajo escrito' if m['tipo'] == 'sin_trabajo' else 'Con trabajo escrito')
-          + '} y elige \\emph{' + t(m['nombre']) + '}. La página de la opción explica qué necesitas, cómo será tu trámite y ofrece este manual para descargar, sin iniciar nada. '
-          'Para empezar, acepta el aviso de privacidad y pulsa \\boton{Iniciar mi trámite}.' + (' En EGEL, antes eliges la convocatoria.' if op == 'egel' else '') + '\n')
-    s += cap('entrada', 'informativa', 'iniciar')
-    s += f"\\subsection{{Tu trámite, etapa por etapa}}\nTu trámite tiene {len(m['etapas'])} etapas. Arriba siempre ves la tarjeta \\emph{{Tu siguiente paso}} con lo que te toca ahora y una barra con las etapas: las terminadas, la que está en curso y las que vienen después.\n"
-    usadas = set()
-    for i, e in enumerate(m['etapas'], 1):
-        s += f"\\subsubsection*{{Etapa {i}. {t(e['titulo'])}}}\n{t(e['descripcion'])}\n"
-        if e['campos']:
-            s += '\nDatos que capturas:\n\\begin{multicols}{2}\\small\n' + lista_t(e['campos']) + '\\end{multicols}\n'
-        if e['formatos']:
-            s += '\nLa plataforma llena con tus datos los formatos de esta etapa; los firmas electrónicamente con un botón.\n'
-        if e['docs']:
-            s += '\nDocumentos (PDF):\n' + tabla_docs(e['docs'])
-        if e.get('confirmar'):
-            s += f"\nAl terminar confirmas: «{t(e['confirmar'])}».\n"
-        if e.get('agenda'):
-            s += '\nEliges fecha y hora en los horarios disponibles y propones a tu sínodo o jurado; la solicitud llega al Coordinador de Docencia de tu licenciatura, que lo ratifica o modifica.\n'
-        if e.get('personal'):
-            s += f"\n\\emph{{Le toca al departamento:}} {t(e['personal']['titulo'])}. {t(e['personal']['descripcion'])}\n"
-        for n, v in porEtapa.get(e['titulo'], []):
-            if v.get('movil') or v.get('tarea') in ('devuelto', 'resubir'):
-                continue
-            s += captura(n, dict(v, pie=sin_conteo_pasos(v['pie'])))
-            usadas.add(n)
-    s += '\\subsection{Si te devuelven un documento}\nCuando Titulación devuelve un documento, arriba de tu trámite aparece \\emph{Falta corregir un documento} con la observación, y tu siguiente paso te lleva a corregirlo. Sube el PDF corregido desde el mismo renglón.\n'
-    s += cap('devuelto', 'resubir')
-    s += '\\subsection{Al terminar}\nCuando se registra el resultado, tu trámite queda concluido. Titulación verifica tu expediente y lo envía a Servicios Escolares para la expedición del título. En \\emph{Estado de mi trámite} ves en qué va.\n'
-    s += cap('concluido', 'estado')
-    movil = [(n, v) for n, v in todas if v.get('movil')]
-    if movil:
-        s += '\\subsection{Desde el celular}\nLa plataforma funciona igual en el teléfono: la tarjeta \\emph{Tu siguiente paso} queda arriba y las etapas futuras se pliegan.\n' + capturas_movil(movil)
+    c = lambda *x, **k: cap('pasante', *x, mod=op, **k)  # noqa: E731
+    via = 'Sin trabajo escrito' if m['tipo'] == 'sin_trabajo' else 'Con trabajo escrito'
+    art = '' if m['art'] == 'REP' else f" ({t(m['art'].replace(', REP', ''))} del Reglamento de Evaluación Profesional)"
+    s = f"\\section{{La opción: {t(m['nombre'])}}}\n{t(m['resumen'])}{'' if not art else ' Fundamento: ' + art[2:-1] + '.'}\n" + sub('Qué necesitas', lista_t(m['requisitos']))
+    s += sub('Conoce la opción y comienza',
+             f"En \\emph{{Mi trámite}} abre \\emph{{{via}}} y elige \\emph{{{t(m['nombre'])}}}. Su página dice qué necesitas, cómo será tu trámite y ofrece este manual; abrirla no inicia nada.\n" + c('entrada', 'informativa')
+             + ('Elige la convocatoria, acepta' if op == 'egel' else 'Acepta') + ' el aviso de privacidad y pulsa \\boton{Iniciar mi trámite}. La plataforma te pide confirmar: hasta que pulses \\boton{Sí, iniciar mi trámite} no se crea nada.\n' + c('iniciar', 'confirmar_inicio'))
     return s
 
 
-def comun_pasante():
-    """Borrar, pausar y retomar (capturas del recorrido aparte, prefijo comun_pasante_)."""
-    c = dict(de(M, 'comun_pasante_'))
-    g = lambda k: next(((n, v) for n, v in c.items() if v.get('tarea') == k), None)  # noqa: E731
-    s = '\\section{Cambiar de opción: borrar, dejar en pausa y retomar}\n'
-    s += ('Solo puede haber una modalidad activa. Al final de tu trámite está el pliegue \\emph{¿Elegiste otra modalidad o quieres dejar este trámite?}. '
-          'Lo que pasa depende de si alguien más ya intervino:\n')
-    s += lista(['\\textbf{Nadie más intervino:} el trámite \\textbf{se borra} definitivamente. La pantalla dice qué se borrará y pide confirmarlo.',
-                '\\textbf{Ya intervino alguien} (tu asesor firmó, el comité revisó, Titulación validó…): el trámite \\textbf{queda en pausa} en \\emph{Abandonadas}. Se conserva todo; mientras tanto nadie puede firmar ni revisar nada en él.'])
-    for k in ('dejar_pliegue', 'borrar', 'borrado'):
-        if g(k):
-            s += captura(*g(k))
-    s += '\\subsection*{Iniciar otra opción teniendo una activa}\nSi ya tienes una opción en proceso y entras a otra, la página te lo recuerda. Al pulsar iniciar, la plataforma explica qué pasará con la que tienes (se borra o queda en pausa) y te pide confirmarlo.\n'
-    for k in ('otra_activa', 'una_activa'):
-        if g(k):
-            s += captura(*g(k))
-    s += '\\subsection*{Retomar un trámite en pausa}\nEn \\emph{Mi trámite de licenciatura}, abre \\emph{Abandonadas} y pulsa \\boton{Retomar}. Vuelve justo donde se quedó; si tienes otra opción activa, antes se te explica qué pasará con ella.\n'
-    for k in ('abandonadas', 'retomar', 'retomado', 'pausa'):
-        if g(k):
-            s += captura(*g(k))
+def pasante_documentos(op, con):
+    """Subir, enviar, cotejar y corregir: igual en todas las opciones."""
+    c = lambda *x, **k: cap('pasante', *x, mod=op, **k)  # noqa: E731
+    return ('\\section{Tus documentos}\n'
+            + sub('Sube y envía', '\\emph{Documentos que te faltan} reúne todo lo de tu trámite, sin importar la etapa: lo que debes corregir, lo que falta subir, lo subido sin enviar, lo que se firma en la plataforma y lo que está en revisión.\n' + c('checklist')
+                  + 'Subir un PDF no es enviarlo. Cuando tengas uno o varios, pulsa \\boton{Enviar a validación}; puedes enviar por partes. Si un documento es condicional y no es tu caso, usa \\boton{No me aplica}.\n' + c('enviar', 'no_aplica'))
+            + sub('El cotejo de tus originales', 'Apoyo a Titulación compara con tu PDF los originales de tus certificados de licenciatura, servicio social y bachillerato, ' + {'aprovechamiento': 'y el de tu historial académico', 'creditos': 'el de tus estudios avanzados y, si te corresponde, el de la constancia de inglés'}.get(op, 'y, si te corresponde, el de la constancia de inglés') + '. Te los devuelve en el momento: no se sellan ni necesitas copias.\n\n'
+                  'Puedes llevarlos en cualquier momento después de enviar los PDF, y también puede llevarlos un amigo o un familiar. El cotejo es obligatorio para programar tu ' + ('examen definitivo' if con else 'toma de protesta') + '.\n' + c('en_validacion'))
+            + sub('Lo que entregas en persona', 'En Apoyo a Titulación:\n' + lista([
+                'Fotografías de semitítulo: 3, en blanco y negro, fondo blanco, papel mate, de frente y con retoque.', 'Fotografías óvalo miñón: 6, en blanco y negro, fondo gris claro, papel mate, de frente y con retoque.',
+                'Para la solicitud del EGEL, además, 3 fotografías óvalo miñón, en papel mate, de frente y con ropa clara; los hombres, con corbata.' if op == 'egel' else '',
+                'Tus originales para cotejo.'])
+                  + ('Entrega también a cada sinodal tu trabajo escrito en una memoria USB con su estuche; lo acuerdas con cada profesor.\n' if con else ''))
+            + sub('Si te devuelven un documento', 'La observación aparece arriba de tu trámite y en el renglón del documento. Sube el PDF corregido ahí mismo y envíalo otra vez.\n' + cap('pasante', 'devuelto', mod=op)))
+
+
+def pasante_sin(op):
+    c = lambda *x, **k: cap('pasante', *x, mod=op, **k)  # noqa: E731
+    s = '\\section{Tu trámite, etapa por etapa}\n' + sub('Tus datos', 'Los capturas una sola vez y con ellos se llenan todos los formatos. Escribe tu nombre como irá en tu título, con acentos, y elige tu plan de estudios de la lista.\n' + c('siguiente', 'captura_datos'))
+    if op == 'aprovechamiento':
+        s += sub('Solicitud de la opción', 'Preséntala dentro del primer año posterior a concluir tu plan de estudios. La plataforma la llena; pulsa \\boton{Generar y firmar}, fírmala y sube los demás documentos. Titulación la valida y la autoriza la Subdirección Académica.\n' + docs_etapa(op, 'solicitud') + c('generar_solicitud_firmada'))
+    elif op == 'egel':
+        s += sub('Solicitud para presentar el EGEL', 'Tramítala \\textbf{antes} de presentar el examen. Indica si es la primera vez, genera la solicitud y fírmala. Después te registras en el sitio de la Dirección de Estudios Profesionales (convocatoria «Pagando menos») o en la Facultad de Contaduría (convocatoria nacional).\n'
+                 + docs_etapa(op, 'solicitud') + c('captura_solicitud', 'generar_solicitud_firmada'))
+    else:
+        s += sub('Solicitud de la opción', 'Preséntala \\textbf{antes} de inscribirte a los estudios avanzados. Escribe el programa y la institución, genera la solicitud y fírmala. La Coordinación de Docencia dictamina si los estudios son afines a tu licenciatura y la Subdirección Académica autoriza; recibes la carta de afinidad en tu trámite.\n'
+                 + docs_etapa(op, 'solicitud') + c('captura_solicitud', 'generar_solicitud_firmada'))
+    s += como_firmar(c('firmar'))
+    if op == 'egel':
+        s += sub('Registro y resultado del EGEL', 'Presenta tu examen en sede UAEM, captura la fecha y el testimonio que obtuviste y sube tus comprobantes.\n' + docs_etapa(op, 'ceneval') + c('captura_ceneval')
+                 + recuadro('algosalemal', ['\\textbf{El resultado fue «Aún no satisfactorio».} Cuenta como evaluación aplazada. Después de seis meses puedes presentar el EGEL por segunda y última vez: pulsa \\boton{Presentar el EGEL por segunda vez} y firma la nueva solicitud.']))
+    if op == 'creditos':
+        s += sub('Estudios avanzados cursados', 'Al concluir, acredita el 100 \\% de los créditos (diplomado superior o especialidad) o el 75 \\% (maestría), cubiertos en los plazos mínimos.\n' + docs_etapa(op, 'estudios') + c('captura_estudios'))
+    s += sub('Documentación para la toma de protesta', 'Sube cada documento conforme lo tengas; no hace falta esperar a llegar a esta etapa. La plataforma llena tu formato de datos personales para el título: genéralo y fírmalo.\n' + docs_etapa(op, 'protesta') + c('generar_datos_titulo'))
+    s += sub('Fecha, hora y lugar de la toma de protesta', 'Con todo validado y cotejado, Titulación fija la fecha y te avisa. La comisión la integran siempre el Director, como presidente, y el Subdirector Académico, como secretario. El acta se firma en papel ese día.\n')
     return s
 
 
-def tareas_actor(op, a, titulo_nivel='subsection'):
-    """Secciones de las tareas de un actor en una opción, con sus capturas."""
-    lst = caps(op, a)
-    if a in ('asesor', 'coasesor', 'sinodal', 'coordinador_carrera'):
-        s = ''
-        for n, v in lst:
-            asunto = re.sub(r'^Enlace personal del correo «|^Enlace personal «', '', v['pie']).split('»')[0]
-            s += f'\\{titulo_nivel}{{{t(asunto)}}}\n{ENLACE_TEXTO[a]}\n' + captura(n, v)
-        return s
-    s = ''
-    usadas = set()
-    for clave, titulo, texto in TAREAS.get(a, []):
-        sel = [(n, v) for n, v in lst if v.get('tarea', '') == clave or v.get('tarea', '').startswith(clave + '_')]
-        if not sel:
-            continue
-        s += f'\\{titulo_nivel}{{{t(titulo)}}}\n{texto}\n'
-        for n, v in sel[:3]:
-            s += captura(n, v)
-            usadas.add(n)
-    return s
-
-
-def particular(op, a):
-    """Lo propio de una opción para un actor que no es el pasante."""
-    m = CAT[op]
-    docs = [d for e in m['etapas'] for d in e['docs']]
-    if a == 'responsable_titulacion':
-        s = 'Documentos que valida el departamento en esta opción:\n' + lista_t(sorted({d['nombre'] for d in docs}))
-        hitos = [e['personal']['titulo'] for e in m['etapas'] if e.get('personal')]
-        if hitos:
-            s += 'Lo que registra el departamento:\n' + lista_t(hitos)
-        s += f"Renglones de la verificación final ({t(m['titulo_exp'])}):\n" + lista([t(r['texto']) + (' \\emph{(solo si aplica)}' if r['cond'] else '') for r in m['renglones']], enum=True)
-        return s
-    if a == 'subdirector':
-        gen = [d['nombre'] for d in docs if d.get('generado')] + [e['personal']['entrega'] for e in m['etapas'] if e.get('personal') and e['personal'].get('entrega')]
-        return 'Documentos de esta opción que pueden esperar firma de la Subdirección o de la Dirección:\n' + lista_t(gen)
-    if a == 'servicios_escolares':
-        return f"El expediente llega en el orden del formato «{t(m['titulo_exp'])}»:\n" + lista([t(r['texto']) + (' \\emph{(solo si aplica)}' if r['cond'] else '') for r in m['renglones']], enum=True)
-    if a in ('asesor', 'coasesor'):
-        return f"Trabajo escrito de esta opción: {t(m['resumen'])} " + ('Firmas: protocolo, solicitud de revisión, voto aprobatorio y solicitud de sustentación.' if a == 'asesor' else 'Firmas: el protocolo y los formatos en que el pasante registre coasesoría.') + '\n'
-    if a == 'sinodal':
-        return f"Trabajo escrito de esta opción: {t(m['resumen'])} Como revisor firmas el voto aprobatorio; como sinodal, el acuse de tu oficio para el examen previo y para el definitivo.\n"
-    if a == 'coordinador_carrera':
-        return 'En esta opción ratificas dos veces: el sínodo del examen previo y el jurado del examen definitivo.\n'
-    if a == 'comision_protocolos':
-        return f"Protocolo de esta opción: {t(m['resumen'])}\n"
-    return ''
-
-
-QUE = {
-    'asesor': 'firmar en línea, desde los enlaces de tu correo, los formatos del trabajo escrito',
-    'coasesor': 'firmar en línea los formatos en que el pasante te registró como coasesor',
-    'comision_protocolos': 'revisar el protocolo y emitir el dictamen del comité',
-    'coordinador_carrera': 'ratificar o cambiar el sínodo y el jurado, y firmar la asignación',
-    'sinodal': 'firmar el voto aprobatorio y el acuse de tu oficio',
-    'responsable_titulacion': 'validar documentos, registrar las fechas y el resultado, y verificar y exportar el expediente',
-    'subdirector': 'firmar los formatos y oficios que llevan tu nombre',
-    'servicios_escolares': 'recibir el expediente verificado para expedir el título',
+ESPECIFICO = {
+    'articulo': 'Captura el título tentativo, la revista y el índice al que pertenece. El artículo se envía a la revista solo cuando tu asesor dio su voto aprobatorio.',
+    'ensayo': 'Captura el tema, su descripción y su justificación. En esta opción no hay coasesor.',
+    'memoria': 'Describe tu experiencia laboral y el periodo en que participaste. Ve tramitando la constancia de servicios de tu organización, dirigida al Director de la Facultad: la necesitarás al final.',
+    'aplicacion': 'Plantea el problema que resolviste y cómo aplicaste lo aprendido en la carrera.',
+    'autoempleo': 'Describe la unidad económica y tu participación, de al menos un año. No uses el nombre de la unidad económica en el título del reporte.',
+    'residencia': 'Captura el proyecto de investigación, su clave de registro, las fechas de tu residencia y el profesor investigador responsable.',
+    'tesina': 'Plantea la investigación documental o la traducción crítica que harás.',
+    'tesis': 'Plantea el problema, la hipótesis, el objetivo y la metodología de tu investigación.',
+}
+FINALES = {
+    'articulo': 'En esta opción se agregan la constancia de que la revista pertenece a los índices validados y la carta de recepción o publicación del artículo. El reporte de similitud solo se pide en la revisión, no aquí.',
+    'memoria': 'En esta opción se agrega la constancia de servicios laborales: al menos dos años continuos, o un proyecto de principio a fin.',
+    'autoempleo': 'En esta opción se agregan la carta de participación y la evidencia de la constitución legal de la unidad económica.',
+    'residencia': 'En esta opción se agregan la constancia del SNI del profesor investigador, el oficio de registro del proyecto y la constancia de tu estancia de al menos seis meses.',
 }
 
 
-def que_hacer(a, op=None):
-    g = GENERAL[a]['que']
-    if op and a != 'pasante':
-        g += f" En la opción \\emph{{{t(CAT[op]['nombre'])}}} te toca {QUE[a]}."
-    return que_vas_a_hacer(g)
+def pasante_con(op):
+    c = lambda *x, **k: cap('pasante', *x, mod=op, **k)  # noqa: E731
+    co = op in CON_COASESOR
+    s = '\\section{Tu trámite, etapa por etapa}\n' + sub('Tus datos', 'Los capturas una sola vez y con ellos se llenan todos los formatos. Escribe tu nombre como irá en tu título, con acentos, y elige tu plan de estudios de la lista.\n' + c('siguiente', 'captura_datos'))
+    s += sub('Protocolo y aprobación del tema', t(ESPECIFICO[op]) + ' Escribe el nombre o el correo de tu asesor y elígelo de las sugerencias; si no está registrado, captura sus datos completos.\n' + campos_etapa(op, 'protocolo') + c('captura_protocolo')
+             + 'Pulsa \\boton{Generar el protocolo y firmarlo}. Firmas tú primero; después le llega el correo a tu asesor' + (' y, si lo registraste, a tu coasesor' if co else '') + '. Con todas las firmas, el protocolo pasa solo al comité de revisión de tu licenciatura.\n' + c('generar_protocolo_firmado')
+             + recuadro('tencuenta', ['La revisión es de doble ciego: tus revisores no ven tu nombre ni el de tu asesoría, y tú no sabrás quiénes son. No escribas nombres dentro del texto.',
+                                      'Si eres de una institución incorporada, sube además la carta de presentación; la generas en \\emph{Solicitudes y formatos adicionales}. Si no, pulsa \\boton{No me aplica}.']))
+    s += como_firmar(c('firmar'))
+    s += sub('El dictamen del comité', 'El resultado te llega a \\emph{Notificaciones}, con las observaciones de \\emph{Revisor 1, 2…}. Si debes atenderlas, corrige el protocolo en la misma etapa y pulsa \\boton{Generar la versión corregida y firmarla}: tu asesor firma otra vez y vuelve al comité.\n\n'
+             'Cuando se aprueba, recibes el protocolo registrado con su portada. El oficio de aprobación del tema lo firman la Jefatura de Evaluación Profesional y la Subdirección Académica. '
+             'Si el dictamen se tarda, usa \\boton{Pedir informe de estatus del protocolo (firmado)}.\n')
+    s += sub('Desarrollo del trabajo escrito', 'El tema es tuyo durante dos años a partir de la aprobación; puedes pedir una prórroga de hasta un año. Al terminar, y con el aval de tu asesor, confirma que concluiste.\n' + c('confirmar'))
+    if co:
+        s += sub('Si tienes coasesor: el aval de los H.H. Consejos', 'Con el protocolo aprobado y \\textbf{antes} de solicitar la fecha de tu examen previo, los H.H. Consejos Académico y de Gobierno deben avalar la coasesoría:\n'
+                 + lista(['En \\emph{Solicitudes y formatos adicionales} abre \\emph{Solicitud para coasesorar el trabajo escrito}, escribe la justificación y guarda.',
+                          'En la etapa \\emph{Desarrollo del trabajo escrito} pulsa \\boton{Generar y pedir la firma de mi asesor y coasesor}.',
+                          'Con las dos firmas, la solicitud llega sola a la Subdirección Académica, que la ingresa a los Consejos. En tu trámite ves el número de caso, el acuerdo y el dictamen.'], enum=True)
+                 + ('' if op == 'residencia' else 'Las pantallas de este apartado son de la opción \\emph{Reporte de residencia de investigación}.\n')
+                 + cap('pasante', 'adicional_coasesoria', 'generar_solicitud_coasesoria', 'coasesoria_enviada', 'coasesoria_avalada', mod='residencia'))
+    s += sub('Examen previo', 'Confirma el título, genera la solicitud de revisión y fírmala; tu asesor da su visto bueno. Sube tu trabajo en PDF, con el oficio de aprobación del tema al inicio, y el reporte de similitud de iThenticate, de no más de ' + ('15' if op == 'ensayo' else '20') + ' \\%.\n'
+             + docs_etapa(op, 'revision') + c('captura_revision', 'generar_revision_firmada')
+             + 'Con esos documentos validados eliges fecha, lugar y hora, y propones a tu sínodo: tres propietarios (presidente, secretario y vocal) y dos suplentes. La fecha va al menos 10 días hábiles después; se apartan 2 horas, entre las 9:00 y las 15:00.\n' + c('agenda_previo')
+             + 'El Coordinador de Docencia ratifica o cambia tu propuesta y firma. Cada sinodal recibe su oficio y firma de recibido; si alguno se tarda, mándale un recordatorio desde tu trámite.\n' + c('agendado')
+             + recuadro('tencuenta', ['Solo puedes apartar el espacio una vez por examen. Si necesitas cambiarlo, pídelo a Apoyo a Titulación.']
+                        + (['Tu coasesor no puede formar parte del sínodo.'] if co else [])))
+    s += sub('Voto aprobatorio y sustentación', 'Atiende las correcciones del examen previo y sigue este orden:\n'
+             + lista(['Escribe la estructura capitular, un capítulo por línea y sin numerar. Con ella se genera el oficio que firma el Director.',
+                      'Pulsa \\boton{Generar el voto y pedir las firmas}: lo firman tu asesor y tus revisores, cada uno desde su correo.',
+                      'Con el voto completo, genera y firma tu solicitud de sustentación; tu asesor da su visto bueno.',
+                      'Titulación registra la autorización de impresión.'], enum=True)
+             + c('captura_sustentacion', 'generar_voto_aprobatorio', 'generar_sustentacion_firmada'))
+    s += sub('Documentación para la evaluación profesional', t(FINALES.get(op, 'Sube cada documento conforme lo tengas; no hace falta esperar a llegar a esta etapa.')) + ' La plataforma llena tu solicitud de evaluación profesional, tu formato de datos para el título y tu carta del Repositorio Institucional: genéralos y fírmalos.\n' + docs_etapa(op, 'final') + c('generar_solicitud_eval', 'generar_datos_titulo'))
+    s += sub('La carta del Repositorio Institucional', 'En \\emph{Solicitudes y formatos adicionales} captura tu domicilio en la carta de autorización; después genérala y fírmala con tu garabato.\n' + (c('adicional_carta_ri') if op == 'articulo' else c('adicional_carta_ri', 'generar_carta_ri'))
+             + 'Si tu trabajo está en dictaminación o con embargo en una revista o editorial, genera en su lugar la \\textbf{carta de excepción}: indica el medio y la fecha en que termina el embargo, y sube la captura de pantalla que lo demuestra. Esta carta la revisa Titulación.\n'
+             + (cap('pasante', 'adicional_carta_excepcion_ri', 'generar_carta_ri', mod='articulo') if op == 'articulo' else ''))
+    s += sub('Examen definitivo', 'Con todos tus documentos validados y tus originales cotejados, eliges fecha, lugar y hora, y propones a tu jurado, igual que en el examen previo. El Coordinador de Docencia lo ratifica o modifica y cada integrante recibe su oficio.\n' + c('agenda_definitivo'))
+    return s
 
 
-# ============================================================================================ ensamblado
+def pasante_cierre(op, con):
+    c = lambda *x, **k: cap('pasante', *x, mod=op, **k)  # noqa: E731
+    s = '\\section{Al terminar}\nTitulación registra el resultado y tu trámite queda concluido. ' + ('Si el resultado es aplazado, se reabre la etapa de la fecha para volver a programar. ' if con else '') + 'Después verifica tu expediente y lo envía a Servicios Escolares para la expedición de tu título. ' \
+        'En \\emph{Estado de mi trámite} ves en qué va.\n' + c('concluido', 'estado')
+    movil = []
+    mod = 'tesis' if con else 'egel'
+    movil = [(n, v) for n, v in de(M, f'{mod}_pasante_') if v.get('movil')]
+    if len(movil) < 2:
+        FALTAN.add(f'{mod}: capturas de celular')
+    USADAS.update(n for n, _ in movil)
+    s += '\\section{Desde el celular}\nEl trámite funciona igual en el teléfono: tu siguiente paso arriba y las etapas plegadas. Ahí también firmas, con el dedo.' + ('' if op == mod else f" Estas pantallas son de la opción \\emph{{{t(CAT[mod]['nombre'])}}}.") + '\n' + capturas_movil(movil)
+    return s
+
+
+def pasante_dejar():
+    d = lambda *x: cap('pasante', *x, mod='dejar')  # noqa: E731
+    return ('\\section{Cambiar de opción: borrar, dejar en pausa y retomar}\nAl final de tu trámite está \\emph{¿Elegiste otra modalidad o quieres dejar este trámite?}. Lo que pasa depende de si alguien más ya intervino:\n'
+            + lista(['\\textbf{Nadie más intervino y aún no has firmado ningún documento:} el trámite \\textbf{se borra} definitivamente.',
+                     '\\textbf{Ya hay firmas o ya intervino alguien} (tu asesor firmó, el comité revisó, Titulación validó): el trámite \\textbf{queda en pausa} en \\emph{Abandonadas}. Conserva todo y nadie puede firmar ni revisar nada mientras tanto.'])
+            + 'Antes de cualquier cambio la pantalla explica qué pasará y te pide confirmarlo. Lo mismo ocurre si inicias otra opción cuando ya tienes una activa.\n' + d('dejar_pliegue', 'borrar', 'pausa', 'una_activa')
+            + 'Para volver a un trámite en pausa, ábrelo en \\emph{Abandonadas} y pulsa \\boton{Retomar}: sigue donde se quedó. Las pantallas de esta sección son de otras opciones; el procedimiento es el mismo.\n' + d('abandonadas'))
+
+
+def pasante(op):
+    m = CAT[op]
+    con = m['tipo'] != 'sin_trabajo'
+    que = (f"Te titulas por \\emph{{{t(m['nombre'])}}}. "
+           + ('Escribes tu protocolo, lo revisa un comité, desarrollas tu trabajo, presentas el examen previo, reúnes tus documentos y presentas el examen definitivo. Tu asesor, tus sinodales y las autoridades firman en línea: no imprimes ni recabas firmas.' if con
+              else 'Capturas tus datos, firmas tu solicitud en línea, subes tus documentos en PDF y te presentas a la toma de protesta.'))
+    return (que_vas_a_hacer(que) + ('\\input{comun/pasante_antes_con}\n' if con else '\\input{comun/pasante_antes_sin}\n') + pasante_inicio(op) + (pasante_con(op) if con else pasante_sin(op))
+            + pasante_documentos(op, con) + pasante_cierre(op, con) + '\\input{comun/pasante_dejar}\n')
+
+
+# ------------------------------------------------------------------------------------------------ los demás papeles
+
+ENTRAR_FIRMA = ['Abre el enlace del correo de Traza FI (por ejemplo, «Firma de protocolo» y el folio) e inicia sesión con ese mismo correo. Si aún no tienes cuenta, el enlace te lleva a crearla.',
+                'También encuentras lo pendiente en \\emph{Trámites} → \\emph{Firmas de documentos} → \\emph{Por firmar}.']
+
+
+def asesor():
+    c = lambda *x, **k: cap('asesor', *x, **k)  # noqa: E731
+    return (que_vas_a_hacer('Firmas en línea el protocolo de tu asesorado, el visto bueno de sus solicitudes y el voto aprobatorio, y ves en qué va su trámite. Cada firma te llega por correo; no imprimes, descargas ni subes nada.')
+            + antes(ENTRAR_FIRMA + ['Tus asesorados están en \\emph{Me toca atender} → \\emph{Mis asesorados}.'],
+                    ['Te toca firmar después del pasante: el correo sale cuando él ya firmó.', 'El enlace es personal y vence a los 14 días.',
+                     'La revisión del protocolo es de doble ciego: ni tú ni tu asesorado sabrán quiénes lo revisaron.', 'Cada trabajo tiene un solo autor.'],
+                    ['\\textbf{El enlace venció.} Pide al pasante que use \\boton{Reenviar el correo a quienes faltan}.',
+                     '\\textbf{Un dato está mal.} No firmes: avisa al pasante para que lo corrija y genere otro documento.',
+                     '\\textbf{El trámite está en pausa.} No se puede firmar hasta que el pasante lo retome.'])
+            + '\\section{Tus firmas}\n' + sub('Encuentra lo que te toca', 'En \\emph{Por firmar} aparece cada documento con su origen y desde cuándo espera. Los de titulación están también en \\emph{Me toca atender} → \\emph{Mis pendientes}.\n' + c('por_firmar') + cap('asesor', 'pendientes', mod='consultas'))
+            + como_firmar(c('firma_de_protocolo'))
+            + '\\section{Qué firmas en cada etapa}\n'
+            + sub('Protocolo', 'Con tu firma, el protocolo pasa al comité de revisión. Si el comité pide correcciones, el pasante genera otra versión y la firmas de nuevo. Al aprobarse recibes el protocolo registrado.\n')
+            + sub('Solicitud de coasesoría', 'Solo si hay coasesor. La firman tú y el coasesor propuesto después de aprobado el protocolo; la dictaminan los H.H. Consejos Académico y de Gobierno y debe estar avalada antes de solicitar la fecha del examen previo.\n' + c('firma_de_la_solicitud_de_coasesoria', mod='residencia'))
+            + sub('Solicitud de revisión', 'Es tu visto bueno para el examen previo: el trabajo está terminado y listo para que lo lea el sínodo.\n')
+            + sub('Voto aprobatorio', 'Fírmalo cuando el pasante haya atendido las observaciones del examen previo. También lo firman los revisores.\n' + c('firma_del_voto_aprobatorio'))
+            + sub('Solicitud de sustentación', 'Se habilita con el voto completo. Con tu visto bueno, Titulación registra la autorización de impresión.\n')
+            + '\\section{Mis asesorados}\nVes en qué etapa va cada estudiante, qué falta y a quién le toca.\n' + cap('asesor', 'asesorados', mod='consultas')
+            + 'Al abrir un expediente puedes llenar los datos de la etapa en curso y subir sus PDF. Firmar y enviar le corresponde al estudiante.\n' + cap('asesor', 'expediente', mod='consultas')
+            + opciones_general())
+
+
+def coasesor():
+    c = lambda *x: cap('coasesor', *x, mod='residencia')  # noqa: E731
+    nombres = ', '.join(t(CAT[o]['nombre']).lower() for o in CON_COASESOR)
+    return (que_vas_a_hacer('Firmas en línea el protocolo y la solicitud para coasesorar el trabajo escrito, y ves en qué va el trámite. Tu participación necesita el aval de los H.H. Consejos Académico y de Gobierno.')
+            + antes(ENTRAR_FIRMA + ['Tus coasesorados están en \\emph{Me toca atender} → \\emph{Mis asesorados}.'],
+                    [f'Solo admiten coasesor estas opciones: {nombres}.', 'No puedes formar parte del sínodo ni del jurado del trabajo que coasesoras.',
+                     'El enlace es personal y vence a los 14 días.', 'La revisión del protocolo es de doble ciego: no sabrás quiénes lo revisaron.'],
+                    ['\\textbf{El enlace venció.} Pide al pasante que use \\boton{Reenviar el correo a quienes faltan}.',
+                     '\\textbf{Un dato está mal.} No firmes: avisa al pasante para que lo corrija y genere otro documento.'])
+            + '\\section{Tus firmas}\n' + sub('Encuentra lo que te toca', 'En \\emph{Por firmar} aparece cada documento con su origen y desde cuándo espera.\n' + c('por_firmar'))
+            + como_firmar(c('firma_de_protocolo'))
+            + '\\section{Qué firmas}\n'
+            + sub('Protocolo', 'Lo firman el pasante, su asesor y tú. Con las tres firmas pasa al comité de revisión; si hay correcciones, firmas la nueva versión. Al aprobarse recibes el protocolo registrado.\n')
+            + sub('Solicitud para coasesorar', 'Después de aprobado el protocolo, el pasante escribe la justificación y genera la solicitud, que firman el asesor y tú. La plataforma la envía a la Subdirección Académica, que la ingresa a los Consejos. Debe estar avalada antes de solicitar la fecha del examen previo.\n' + c('firma_de_la_solicitud_de_coasesoria'))
+            + '\\section{Mis asesorados}\nVes en qué etapa va el estudiante, qué falta y a quién le toca. También puedes abrir su expediente para ayudarle a llenar datos y subir sus PDF; firmar y enviar le corresponde a él.\n' + cap('coasesor', 'asesorados', mod='consultas'))
+
+
+def comision_protocolos():
+    c = lambda *x, **k: cap('comision_protocolos', *x, **k)  # noqa: E731
+    return (que_vas_a_hacer('El comité dictamina los protocolos de su licenciatura en revisión de doble ciego. El responsable envía cada protocolo a tres revisores y comunica el resultado; cada revisor escribe sus observaciones y firma.')
+            + antes(['Responsable del comité: \\emph{Me toca atender} → \\emph{Mi comité de revisión}.', 'Revisores: \\emph{Me toca atender} → \\emph{Protocolos por revisar}, o el enlace personal que llega por correo.'],
+                    ['Los revisores reciben una copia sin el nombre del pasante ni de su asesoría, y el pasante nunca conoce a sus revisores.',
+                     'Cada revisor tiene 3 días hábiles en la primera vuelta y 7 en las siguientes. El dictamen completo no debe pasar de 20 días hábiles.',
+                     'La Facultad recibe protocolos del 7 de enero al 20 de noviembre.'],
+                    ['\\textbf{Un revisor no puede revisar.} El responsable pulsa \\boton{Retirar} y elige a otra persona.', '\\textbf{Un revisor se tarda.} La plataforma le envía recordatorios sola al vencer el plazo; el responsable también puede enviarlos.',
+                     '\\textbf{El trámite está en pausa.} La revisión se detiene hasta que el pasante lo retome.'])
+            + '\\section{Si eres responsable del comité}\n'
+            + sub('Los protocolos de tu comité', 'El protocolo llega solo cuando firman el pasante y su asesoría. Ves cuáles están por enviar, los plazos de cada revisor y los que ya puedes resolver.\n' + c('bandeja'))
+            + sub('Elige a los revisores', 'La plataforma propone a tres integrantes por sorteo, entre quienes llevan menos revisiones. Aprueba la propuesta con \\boton{Enviar a revisión}, cambia las casillas o pulsa \\boton{Sortear otra propuesta}. '
+                  'Si tu comité no tiene integrantes fijos, escribe el nombre o el correo de cada profesor y elígelo de la lista.\n' + c('asignar'))
+            + sub('Sigue los plazos', 'El semáforo está en verde mientras corre el plazo y en rojo cuando venció.\n' + c('asignado'))
+            + sub('Resuelve la vuelta', 'Con las revisiones firmadas aparecen las observaciones de cada revisor. Edítalas si hace falta, agrega las tuyas, elige el resultado, revisa el mensaje para el pasante y pulsa \\boton{Enviar}.\n' + c('dictamen_observa', 'devuelta'))
+            + sub('La versión corregida', 'Cuando el pasante corrige, puedes resolverla tú si atendió las observaciones, o enviarla a otra vuelta de revisión.\n' + c('dictamen_correccion')
+                  + 'Al aprobar, la plataforma genera el dictamen y el protocolo registrado con su portada, y lo entrega al pasante, a su asesoría y a ti. El oficio de aprobación del tema pasa a firma de la Jefatura de Evaluación Profesional y de la Subdirección Académica.\n' + c('resuelta'))
+            + '\\section{Si eres revisor}\n'
+            + sub('Tu lista', 'Ves el folio, el título, la fecha límite y el semáforo.\n' + c('lista_revisor'))
+            + sub('Revisa y firma', lista(['Pulsa \\boton{Abrir el protocolo (PDF)}.', 'Indica si se aprueba y si requiere revisión del coordinador.', 'Escribe tus recomendaciones de forma y de fondo. Puedes agregar anexos en PDF, Word u OpenDocument; no escribas tu nombre en ellos.',
+                                              '\\boton{Guardar borrador} te deja seguir después; \\boton{Firmar y enviar} la termina.'], enum=True) + c('revision')
+                  + 'Puedes leer y guardar borrador desde el enlace del correo, sin iniciar sesión. Para firmar necesitas tu cuenta verificada con ese mismo correo. La Subdirección Académica firma tu constancia de revisor.\n')
+            + '\\section{Seguimiento y rezagos}\nMuestra en qué manos está cada protocolo y cuántos días hábiles lleva sin movimiento. Los revisores ven solo el folio.\n' + cap('comision_protocolos', 'trazabilidad', mod='consultas')
+            + opciones_general())
+
+
+def coordinador_carrera():
+    c = lambda *x, **k: cap('coordinador_carrera', *x, **k)  # noqa: E731
+    return (que_vas_a_hacer('Ratificas o cambias el sínodo que propone cada pasante de tu licenciatura y firmas la asignación. Lo haces dos veces por trámite: para el examen previo y para el definitivo.')
+            + antes(['Abre el enlace del correo que pide asignar el sínodo e inicia sesión con ese mismo correo.', 'También está en \\emph{Trámites} → \\emph{Firmas de documentos} → \\emph{Por firmar} y en \\emph{Me toca atender} → \\emph{Mis pendientes}.'],
+                    ['El sínodo tiene tres propietarios (presidente, secretario y vocal, en ese orden) y dos suplentes.', 'El coasesor no puede formar parte del sínodo.', 'La fecha, la hora y el lugar ya están apartados.'],
+                    ['\\textbf{No encuentras el correo.} Pide a Apoyo a Titulación que lo reenvíe.', '\\textbf{Cambiaste a una persona.} Revisa bien su correo: ahí le llega su oficio.'])
+            + '\\section{Asignar el sínodo}\n' + sub('Encuentra lo que te toca', cap('coordinador_carrera', 'pendientes', mod='consultas'))
+            + sub('Ratifica o cambia', lista(['Consulta la fecha, el lugar y el trabajo escrito.', 'Revisa a las cinco personas. Para cambiar a una, escribe su nombre o su correo y elígela de las sugerencias; si no está registrada, captura sus datos.',
+                                           'Pulsa \\boton{Firmar asignación}. Aquí no dibujas garabato.'], enum=True) + c('asignar')
+                  + 'Con tu firma se generan los oficios de cada sinodal, que firma la Subdirección Académica.\n' + c('asignado'))
+            + '\\section{Otras consultas}\n' + lista(['En \\emph{Titulación de licenciatura} → \\emph{Protocolos} consultas los protocolos en curso y registrados de tu licenciatura.',
+                                                    'En \\emph{Seguimiento y rezagos} ves en qué manos está cada trámite y cuánto lleva sin movimiento.',
+                                                    'En la opción \\emph{Créditos en estudios avanzados}, la Coordinación de Docencia dictamina si los estudios son afines a la licenciatura; Titulación registra el resultado en el expediente.'])
+            + opciones_general())
+
+
+def sinodal():
+    c = lambda *x, **k: cap('sinodal', *x, **k)  # noqa: E731
+    return (que_vas_a_hacer('Firmas de recibido tu oficio para cada examen, lees el trabajo escrito y, después del examen previo, firmas el voto aprobatorio. Todo te llega por correo con un enlace personal.')
+            + antes(['Abre el enlace del correo de Traza FI e inicia sesión con ese mismo correo. Si aún no tienes cuenta, el enlace te lleva a crearla.', 'Lo pendiente también está en \\emph{Me toca atender} → \\emph{Mis pendientes} y en \\emph{Trámites} → \\emph{Firmas de documentos} → \\emph{Por firmar}.'],
+                    ['Al firmar de recibido, el examen aparece en tu calendario de Traza FI.', 'Tus constancias están en \\emph{Trámites} → \\emph{Constancias firmadas}, cuando la autoridad las firma.'],
+                    ['\\textbf{No puedes asistir.} Avisa cuanto antes a Apoyo a Titulación.', '\\textbf{El enlace del voto venció.} Pide al pasante que te lo reenvíe desde su trámite.'])
+            + '\\section{Tu oficio}\nCuando la Subdirección Académica firma los oficios, recibes el tuyo. Ábrelo, revisa la fecha, la hora y el lugar, descarga el trabajo escrito y pulsa \\boton{Firmar de recibido}. En este documento no dibujas garabato.\n' + c('citacion', 'acuse')
+            + '\\section{El voto aprobatorio}\nCuando el pasante atendió las observaciones del examen previo, te pide el voto. Lo firman el asesor y los revisores, cada quien por separado.\n\n'
+            + como_firmar(c('firma_del_voto_aprobatorio'))
+            + '\\section{El examen definitivo}\nRecibes otro oficio, con la fecha del examen definitivo y tu función en el jurado, y lo firmas de recibido igual que el primero. Si el resultado es aplazado, el examen se vuelve a programar y recibes un oficio nuevo.\n'
+            + opciones_general())
+
+
+def responsable_titulacion():
+    c = lambda *x, **k: cap('responsable_titulacion', *x, **k)  # noqa: E731
+    r = lambda *x: cap('responsable_titulacion', *x, mod='consultas')  # noqa: E731
+    filas = []
+    for m in CAT.values():
+        filas.append(f"\\textbf{{{t(m['nombre'])}}}: {len(m['renglones'])} renglones en su formato de integración.")
+    return (que_vas_a_hacer('Validas o devuelves los documentos de cada pasante, cotejas los originales, registras lo que le toca al Departamento, das el visto bueno de la Jefatura y, al final, verificas el expediente y lo exportas para Servicios Escolares.')
+            + antes(['\\emph{Titulación de licenciatura} → \\emph{Validar trámites}. Sus pestañas llevan a \\emph{Expedientes a Servicios Escolares} y a \\emph{Accesos de egresados}.', '\\emph{Titulación de licenciatura} → \\emph{Protocolos}, con \\emph{Recibidos}, \\emph{En curso y registrados} y \\emph{Seguimiento y rezagos}.',
+                     'La Jefatura firma desde \\emph{Trámites} → \\emph{Firmas de documentos} → \\emph{Por firmar}.'],
+                    ['El pasante sube sus documentos en el orden que quiera, así que puedes validar los de una etapa que aún no empieza.', 'Al devolver, la observación es obligatoria; el pasante la ve arriba de su trámite.',
+                     'La solicitud de revisión, la de sustentación, el voto aprobatorio y la carta de autorización del Repositorio se validan solos con la última firma. La carta de excepción sí la revisas, junto con su evidencia.',
+                     'La solicitud de aval de coasesoría la resuelven los H.H. Consejos: su acuerdo se refleja solo.', 'Todo queda en la bitácora con tu nombre y la fecha.'],
+                    ['\\textbf{Una etapa se completó por error o hay que cambiar una fecha.} Usa \\boton{Reabrir etapa}; al reabrir la de un examen se libera el espacio apartado.', '\\textbf{Marcaste un cotejo que no era.} Pulsa \\boton{Retirar cotejo}.',
+                     '\\textbf{El Coordinador no ha firmado el sínodo.} Reenvíale el correo desde el expediente.', '\\textbf{El trámite está en pausa.} No se puede validar hasta que el pasante lo retome.'])
+            + '\\section{La bandeja y el expediente}\n' + sub('Validar trámites', 'Busca por folio, nombre o correo y filtra por estado, opción o documentos por validar.\n' + c('bandeja'))
+            + sub('El expediente', 'Cada etapa muestra los datos capturados y sus documentos. A un lado están el pasante, los mensajes y la bitácora. Con \\boton{Asignarme} quedas como responsable; en \\emph{Mensaje o nota} decides si lo ve el pasante; \\boton{Descargar todo el expediente (ZIP)} reúne los archivos.\n' + c('expediente'))
+            + '\\section{Los documentos}\n' + sub('Valida', 'Abre el PDF y comprueba que sea el documento correcto, completo y legible.\n' + c('validar')) + sub('Devuelve', 'Escribe qué debe corregir y pulsa \\boton{Devolver}.\n' + c('devolver'))
+            + sub('Coteja los originales', 'El pasante, o alguien de su confianza, lleva los originales en cualquier momento después de enviar los PDF. Compáralos en pantalla, pulsa \\boton{Cotejado con el original} y devuélvelos. No se sellan ni se piden copias. '
+                  'Sin el cotejo completo no se programa el examen definitivo ni la toma de protesta.\n' + c('cotejo', 'cotejado'))
+            + '\\section{Los protocolos}\nCuando firman el pasante y su asesoría, el protocolo pasa solo al comité de su licenciatura; si quedó \\emph{Por turnar}, túrnalo desde aquí. Desde esta página sigues el semáforo de cada revisión.\n' + r('protocolos_recibidos')
+            + 'En \\emph{En curso y registrados} consultas los de todas las licenciaturas.\n' + r('protocolos_todos')
+            + '\\section{Lo que registra el Departamento}\n'
+            + sub('Dictamen de afinidad', 'Solo en \\emph{Créditos en estudios avanzados}: registra la fecha en que se autorizó, con el dictamen de la Coordinación de Docencia.\n' + c('hito_solicitud', mod='creditos'))
+            + sub('Autorización de impresión', 'En las opciones con trabajo escrito, con la solicitud de sustentación firmada.\n' + c('hito_sustentacion'))
+            + sub('Fecha de la toma de protesta', 'En las opciones sin trabajo escrito tú la fijas. La comisión es siempre el Director, como presidente, y el Subdirector Académico, como secretario.\n' + c('hito_fecha', mod='egel')
+                  + 'En las opciones con trabajo escrito, el pasante elige fecha y lugar y el Coordinador de Docencia ratifica el sínodo; no registras nada.\n')
+            + sub('Resultado', 'Registra el resultado, la fecha y el número de acta que asigna el sistema de actas. \\emph{Aplazado} reabre la etapa de la fecha para volver a programar.\n' + c('hito_resultado'))
+            + '\\section{El visto bueno de la Jefatura}\nLa Jefatura firma los oficios de aprobación del tema antes que la Subdirección Académica. Abre cada uno con \\boton{Ver} y pulsa \\boton{Firmar seleccionados} o \\boton{Firmar todos los pendientes}. Aquí no se dibuja garabato: se estampa un sello con el nombre, el cargo, el folio y la huella del documento.\n' + c('firmas_jefatura')
+            + '\\section{Expedientes a Servicios Escolares}\n' + sub('Verifica', 'Al concluir, el trámite aparece aquí. En cada renglón que se entrega en persona elige \\emph{Entregado y revisado} o \\emph{No aplica}; lo validado en la plataforma se marca solo. Después pulsa \\boton{Guardar lista} y haz constar que el expediente está completo.\n' + c('expedientes', 'verificacion'))
+            + sub('Exporta', 'Descarga la carpeta de un expediente o, desde la lista, una sola carpeta comprimida con varios. Cada una trae los documentos en el orden del formato y un índice con la huella de cada archivo.\n' + c('exportar'))
+            + '\\section{Seguimiento y rezagos}\nEl semáforo cuenta los días hábiles sin movimiento: verde al día, ámbar desde 10 y rojo desde 20. Cuando el protocolo está con Titulación o con el responsable del comité, los límites son 3 y 6.\n' + r('trazabilidad')
+            + '\\section{El formato de integración de cada opción}\nCada opción tiene su propio formato; la verificación final lo muestra en su orden oficial:\n' + lista(filas))
+
+
+def subdirector():
+    c = lambda *x, **k: cap('subdirector', *x, **k)  # noqa: E731
+    return (que_vas_a_hacer('Firmas los oficios, solicitudes y constancias de titulación que llevan tu nombre, uno por uno o varios a la vez. Puedes registrar a un asistente que firme por delegación. La Dirección firma en su propia bandeja lo que le corresponde.')
+            + antes(['\\emph{Trámites} → \\emph{Firmas de documentos} → \\emph{Por firmar}; ahí se abre la bandeja de firmas de Titulación.', 'El avance de los trámites está en \\emph{Titulación de licenciatura} → \\emph{Protocolos} → \\emph{Seguimiento y rezagos}.'],
+                    ['En esta bandeja no dibujas garabato: al firmar se estampa un sello con tu nombre y cargo, el folio y la huella del documento.', 'El oficio de aprobación del tema te llega cuando la Jefatura de Evaluación Profesional ya dio su visto bueno.',
+                     'Si el Subdirector integra el sínodo, el oficio dirigido a él lo firma la Dirección.'],
+                    ['\\textbf{Un documento tiene un error.} No lo firmes: avisa a Titulación para que se corrija y se genere de nuevo.', '\\textbf{Cambió quien firma y hay constancias pendientes.} Usa \\boton{Rehacer las constancias pendientes de firma}: conservan su número y su QR.'])
+            + '\\section{Firmar}\nCada renglón dice qué documento es y de qué pasante. Léelo con \\boton{Ver}, marca los que quieras y pulsa \\boton{Firmar seleccionados}, o firma todos con \\boton{Firmar todos los pendientes}.\n' + c('firmas')
+            + sub('Qué llega a esta bandeja', lista(['Oficio de aprobación de tema y modalidad.', 'Oficios a cada sinodal, para el examen previo y para el definitivo.', 'Oficio de autorización de impresión y, si se pide, el de prórroga del tema.', 'Solicitudes de evaluación profesional que autoriza la Subdirección.', 'Constancias de quienes revisaron, asesoraron o integraron el sínodo.']))
+            + '\\section{Tu asistente y el piloto automático}\n' + lista(['\\textbf{Asistente.} Escribe su nombre o su correo en \\emph{Mi asistente}. Firma por delegación con su propia cuenta; el sello y la bitácora lo indican.',
+                                                                        '\\textbf{Piloto automático.} Firma en tu nombre los formatos que elijas, solo dentro del periodo que indiques y con un retraso fijo. El sello lleva la leyenda «Firma automática programada» y puedes apagarlo en cualquier momento.'])
+            + 'La \\emph{Bitácora de firmas}, al final de la página, conserva quién firmó y cuándo.\n'
+            + '\\section{La Dirección}\nEl Director encuentra en su propia bandeja el oficio de estructura capitular de cada trabajo escrito y lo que va dirigido al Subdirector Académico. Se firma igual.\n' + c('firmas_director')
+            + '\\section{Las solicitudes de coasesoría}\nCuando el asesor y el coasesor firman, la solicitud llega sola a la Subdirección Académica y queda registrada como caso de los H.H. Consejos Académico y de Gobierno. El acuerdo se refleja en el trámite del pasante. Debe resolverse antes de que solicite la fecha de su examen previo.\n'
+            + '\\section{Seguimiento y rezagos}\nMuestra en qué manos está cada trámite. Verde al día, ámbar desde 10 días hábiles sin movimiento y rojo desde 20; cuando el protocolo está con Titulación o con el responsable del comité, 3 y 6.\n' + cap('subdirector', 'trazabilidad', mod='consultas'))
+
+
+def servicios_escolares():
+    r = lambda *x: cap('responsable_titulacion', *x)  # noqa: E731
+    s = (que_vas_a_hacer('Recibes del Departamento de Titulación una carpeta comprimida con los expedientes ya verificados para iniciar la expedición del título. No necesitas cuenta ni entrar a la plataforma.')
+         + '\\section{Antes de empezar}\n' + recuadro('tencuenta', ['Cada carpeta trae uno o varios expedientes, uno por pasante, con su folio y su nombre.', 'Lo que se entrega en papel (fotografías y acta de evaluación profesional) no viene en la carpeta.'])
+         + recuadro('algosalemal', ['\\textbf{Falta un documento o una huella no coincide.} Avisa al Departamento de Titulación e indica el folio (TIT-…).'])
+         + '\\section{Cómo se prepara el expediente}\nEl Departamento valida cada documento, coteja los originales y revisa renglón por renglón el formato de integración. Solo entonces exporta la carpeta.\n' + r('verificacion', 'exportar')
+         + '\\section{Qué trae la carpeta}\n' + lista(['\\textbf{La relación de envío} (00\\_relacion\\_de\\_envio.txt): los expedientes que incluye el lote.', '\\textbf{Una carpeta por pasante}, con los PDF numerados en el orden del formato de integración.',
+                                                    '\\textbf{El formato de integración y el formato de revisión}, llenados por la plataforma.', '\\textbf{El índice} (00\\_indice.txt): la lista de archivos con su huella SHA-256.'])
+         + sub('Para qué sirve la huella', 'Es un código que cambia si el archivo se modifica. Si la huella que calculas coincide con la del índice, el archivo es el mismo que se exportó.\n')
+         + '\\section{El formato de integración de cada opción}\nLos documentos llegan en este orden.\n')
+    for m in CAT.values():
+        s += f"\\subsection{{{t(m['nombre'])}}}\n{{\\small\n" + lista([t(x['texto']) + (' \\emph{(solo si aplica)}' if x['cond'] and 'aplica' not in x['texto'] else '') for x in m['renglones']], enum=True) + '}\n'
+    return s
+
+
 def generar():
     for d in ('actores', 'modalidades', 'consolidados', 'manuales', 'comun'):
         shutil.rmtree(os.path.join(SALIDA, d), ignore_errors=True)
-    for f in glob.glob(os.path.join(SALIDA, '*.tex')):
-        os.remove(f)
     escribir(SALIDA, 'preambulo.tex', '% Manuales de Titulación de licenciatura. Generado por tools/manual_titulacion/generar_latex.py\n'
              '\\newcommand{\\nivelmanual}{Titulación de licenciatura}\n\\input{../../comun/preambulo}\n\\graphicspath{{../img/}{../../comun/}}\n')
-    escribir(SALIDA, 'comun/pasante_dejar.tex', comun_pasante())
     escribir(SALIDA, 'comun/contacto.tex', CONTACTO)
-    for a in ORDEN:
-        escribir(SALIDA, f'actores/{a}.tex', pieza_actor(a))
-    for a, op in combinaciones():
-        titulo, para = ACTORES[a]
-        if op == 'consolidado':
-            continue
-        if a == 'pasante':
-            cuerpo = pasante_opcion(op)
-        else:
-            cuerpo = f"\\section{{{t(CAT[op]['nombre'])}: lo que te toca}}\n" + particular(op, a)
-            tareas = tareas_actor(op, a)
-            if not tareas and a not in ('servicios_escolares',):
-                tareas = tareas_actor('tesis' if a not in SIN_TRABAJO else 'egel', a)
-                if tareas:
-                    cuerpo += '\\subsection*{Pantallas}\nLas pantallas de esta sección se tomaron en la opción \\emph{Tesis}; en esta opción son iguales.\n'
-            cuerpo += tareas
-        escribir(SALIDA, f'modalidades/{op}/{a}.tex', cuerpo)
-        partes = que_hacer(a, op) + f'\\input{{actores/{a}}}\n\\input{{modalidades/{op}/{a}}}\n'
-        if a == 'pasante':
-            partes += '\\input{comun/pasante_dejar}\n'
-        partes += '\\input{comun/contacto}\n'
-        escribir(SALIDA, f'manuales/{a}/{op}.tex', documento(titulo, para, CAT[op]['nombre'], partes))
-    for a in ORDEN:
-        titulo, para = ACTORES[a]
-        escribir(SALIDA, f'consolidados/{a}.tex', consolidado(a))
-        partes = que_hacer(a) + f'\\input{{actores/{a}}}\n\\input{{consolidados/{a}}}\n' + ('\\input{comun/pasante_dejar}\n' if a == 'pasante' else '') + '\\input{comun/contacto}\n'
-        escribir(SALIDA, f'manuales/{a}/consolidado.tex', documento(titulo, para, 'Todas las opciones de titulación', partes))
-
-
-def consolidado(a):
-    ops = [op for op in CAT if a in actores_de(op)]
-    s = '\\section{Las opciones en las que participas}\n' + lista_t([CAT[op]['nombre'] for op in ops])
-    if a == 'pasante':
-        s += ('\\section{Lo que es igual en todas las opciones}\nEn todas eliges la opción en \\emph{¿Cómo quieres titularte?}, capturas tus datos una vez, avanzas por etapas con la tarjeta \\emph{Tu siguiente paso}, subes tus documentos en PDF y firmas tus formatos con un botón. '
-              'Las pantallas de esta sección son de la opción \\emph{Tesis}.\n')
-        # Del recorrido de Tesis se toman solo las pantallas generales.
-        sel = [(n, v) for n, v in elegir_pasante(caps('tesis', 'pasante')) if v.get('tarea') in ('entrada', 'informativa', 'iniciar', 'captura_datos', 'subir', 'devuelto', 'resubir', 'agenda1', 'estado')]
-        for n, v in sel:
-            s += captura(n, dict(v, pie=sin_conteo_pasos(v['pie'])))
-        s += '\\section{Lo propio de cada opción}\nRequisitos y etapas de cada una, para compararlas. El detalle con pantallas está en el manual de cada opción.\n'
-        for op in ops:
-            m = CAT[op]
-            s += f"\\subsection{{{t(m['nombre'])}}}\n{t(m['resumen'])} ({t(m['art'])}). " + ('Sin trabajo escrito.' if m['tipo'] == 'sin_trabajo' else 'Con trabajo escrito.') + '\n\n\\textbf{Requisitos:}\n' + lista_t(m['requisitos'])
-            s += '\\textbf{Etapas:}\n' + lista_t([e['titulo'] for e in m['etapas']], enum=True)
-        return s
-    base = 'tesis' if 'tesis' in ops else ops[0]
-    s += f"\\section{{Lo que es igual en todas las opciones}}\nLas pantallas de esta sección se tomaron en la opción \\emph{{{t(CAT[base]['nombre'])}}}; en las demás opciones son iguales.\n"
-    s += tareas_actor(base, a)
-    if a == 'responsable_titulacion' and 'egel' in ops:
-        s += '\\subsection{Opciones sin trabajo escrito}\nEn aprovechamiento, EGEL y créditos el recorrido es más corto (sin comité ni sínodo): validas, registras fecha, hora y lugar de la toma de protesta y el resultado. Pantallas de EGEL:\n'
-        s += tareas_actor('egel', a, 'subsubsection*')
-    s += '\\section{Lo propio de cada opción}\n'
-    for op in ops:
-        s += f"\\subsection{{{t(CAT[op]['nombre'])}}}\n" + particular(op, a)
-    return s
+    escribir(SALIDA, 'comun/pasante_antes_con.tex', pasante_antes(True))
+    escribir(SALIDA, 'comun/pasante_antes_sin.tex', pasante_antes(False))
+    escribir(SALIDA, 'comun/pasante_dejar.tex', pasante_dejar())
+    titulo, para = ACTORES['pasante']
+    for op, m in CAT.items():
+        escribir(SALIDA, f'manuales/pasante/{op}.tex', documento(titulo, para, m['nombre'], pasante(op) + '\\input{comun/contacto}\n'))
+    for f in (asesor, coasesor, comision_protocolos, coordinador_carrera, sinodal, responsable_titulacion, subdirector, servicios_escolares):
+        titulo, para = ACTORES[f.__name__]
+        escribir(SALIDA, f'manuales/{f.__name__}/consolidado.tex', documento(titulo, para, 'Manual general', f() + '\\input{comun/contacto}\n'))
 
 
 if __name__ == '__main__':
     generar()
-    n = len(glob.glob(os.path.join(SALIDA, 'manuales', '*', '*.tex')))
-    print('Generado en', SALIDA, '·', n, 'manuales ·', len(M), 'capturas en el manifiesto')
+    if FALTAN:
+        raise SystemExit('Faltan capturas (corre recorrido.py):\n  ' + '\n  '.join(sorted(FALTAN)))
+    print('Generado en', SALIDA, '·', len(glob.glob(os.path.join(SALIDA, 'manuales', '*', '*.tex'))), 'manuales ·', len(USADAS), 'de', len(M), 'capturas usadas')
+    if set(M) - USADAS:
+        print('Sin usar:', ', '.join(sorted(set(M) - USADAS)))

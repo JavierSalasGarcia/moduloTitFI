@@ -148,7 +148,7 @@ $listaOpciones = static function (array $grupo): void { ?>
     <?php $listaOpciones($con); ?>
   </details>
 </div>
-<p class="texto-secundario tit-enlace-sec" style="margin:8px 0 18px"><a href="<?= url('titulacion/manuales') ?>">Compara las opciones: descarga sus manuales</a><?php if (\App\Modules\Titulacion\Services\Manuales::existe('pasante', 'consolidado')): ?> · <a href="<?= url(\App\Modules\Titulacion\Services\Manuales::url('pasante', 'consolidado')) ?>" download>Manual del pasante (PDF)</a><?php endif; ?></p>
+<p class="texto-secundario tit-enlace-sec" style="margin:8px 0 18px"><a href="<?= url('titulacion/manuales') ?>">Compara las opciones: descarga sus manuales</a></p>
 <?php if ($abierto !== null): ?>
   </div>
 </details>

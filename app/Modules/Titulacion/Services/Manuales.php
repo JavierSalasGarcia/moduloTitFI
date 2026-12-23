@@ -10,14 +10,19 @@ use App\Modules\Titulacion\Catalogo;
 use App\Modules\Titulacion\TitulacionAccess;
 
 /**
- * Manuales en PDF de Titulación de licenciatura: uno por actor y opción y uno consolidado por actor.
+ * Manuales en PDF de Titulación de licenciatura: uno general por papel y, solo para el pasante, uno por opción.
  *
- * Los PDF los produce `tools/manuales_publicar.sh` (fuentes LaTeX en docs/manuales/titulacion/latex) y viven fuera de
- * public/, en storage/manuales/licenciatura/<actor>/<opción>.pdf y .../<actor>/consolidado.pdf. Actor y opción se
- * validan siempre contra las listas de esta clase: nunca se arma una ruta con lo que llega en la URL sin validarlo.
+ * Los produce `tools/manuales_publicar.sh` (fuentes en docs/manuales/titulacion/latex) y viven fuera de public/, en
+ * storage/manuales/licenciatura/<actor>/consolidado.pdf (general) y storage/manuales/licenciatura/pasante/<opción>.pdf. Actor y
+ * opción se validan contra estas listas antes de armar cualquier ruta.
  */
 final class Manuales
 {
+    /** Clave del manual general de un papel (y nombre de su archivo). */
+    public const GENERAL = 'consolidado';
+    /** Papeles cuyo manual es por opción: no tienen general. */
+    private const POR_OPCION = ['pasante'];
+
     /** Actores, en el orden en que se muestran: [nombre corto, a quién va dirigido el manual]. */
     public const ACTORES = [
         'pasante' => ['Pasante', 'Manual del pasante'],
@@ -39,26 +44,44 @@ final class Manuales
         return isset(self::ACTORES[$actor]);
     }
 
-    /** @return string[] actores que intervienen en la opción */
+    /** @return string[] actores que intervienen en la opción (coasesor, solo donde la opción lo admite) */
     public static function actoresDe(string $opcion): array
     {
         $m = Catalogo::modalidad($opcion);
         if ($m === null) {
             return [];
         }
-        return $m['tipo'] === 'sin_trabajo' ? self::SIN_TRABAJO : array_keys(self::ACTORES);
+        $todos = $m['tipo'] === 'sin_trabajo' ? self::SIN_TRABAJO : array_keys(self::ACTORES);
+        return array_values(array_filter($todos, static fn(string $a): bool => $a !== 'coasesor' || Catalogo::admiteCoasesor($opcion)));
     }
 
-    /** ¿Es una combinación válida? La opción puede ser «consolidado». */
+    /** ¿El manual de este papel depende de la opción? */
+    public static function porOpcion(string $actor): bool
+    {
+        return in_array($actor, self::POR_OPCION, true);
+    }
+
+    /** ¿Hay (o puede haber) un PDF en esa dirección? El pasante tiene uno por opción; los demás, solo el general. */
     public static function valido(string $actor, string $opcion): bool
     {
+        return self::esActor($actor)
+            && (self::porOpcion($actor) ? Catalogo::modalidad($opcion) !== null : $opcion === self::GENERAL);
+    }
+
+    /**
+     * A dónde llevan las direcciones que ya no tienen PDF propio: papel con opción → su manual general; el general del pasante →
+     * la lista por opción. Null si la dirección nunca existió.
+     */
+    public static function reemplazo(string $actor, string $opcion): ?string
+    {
         if (!self::esActor($actor)) {
-            return false;
+            return null;
         }
-        if ($opcion === 'consolidado') {
-            return true;
+        if (self::porOpcion($actor)) {
+            return $opcion === self::GENERAL ? 'titulacion/manuales' : null;
         }
-        return in_array($actor, self::actoresDe($opcion), true);
+        $m = Catalogo::modalidad($opcion);
+        return $m !== null && ($m['tipo'] !== 'sin_trabajo' || in_array($actor, self::SIN_TRABAJO, true)) ? self::url($actor) : null;
     }
 
     /** Ruta absoluta del PDF (solo para combinaciones válidas) o null. */
@@ -71,26 +94,25 @@ final class Manuales
         return is_file($ruta) ? $ruta : null;
     }
 
-    public static function existe(string $actor, string $opcion): bool
+    public static function existe(string $actor, string $opcion = self::GENERAL): bool
     {
         return self::archivo($actor, $opcion) !== null;
     }
 
-    public static function url(string $actor, string $opcion): string
+    public static function url(string $actor, string $opcion = self::GENERAL): string
     {
         return 'titulacion/manual/' . $actor . '/' . $opcion;
     }
 
-    /** Nombre legible del archivo descargado: «Manual del pasante - Tesis.pdf». */
+    /** Nombre legible del archivo descargado: «Manual del pasante - Tesis (licenciatura).pdf». */
     public static function nombreArchivo(string $actor, string $opcion): string
     {
-        $quien = self::ACTORES[$actor][1] ?? 'Manual';
-        $que = $opcion === 'consolidado' ? 'todas las opciones' : (Catalogo::modalidad($opcion)['nombre'] ?? $opcion);
-        return $quien . ' - ' . $que . ' (licenciatura).pdf';
+        return (self::ACTORES[$actor][1] ?? 'Manual') . ($opcion === self::GENERAL ? '' : ' - ' . (Catalogo::modalidad($opcion)['nombre'] ?? $opcion)) . ' (licenciatura).pdf';
     }
 
     /**
-     * Manuales consolidados que le corresponden a la persona con sesión, según lo que hace en Titulación.
+     * Manuales generales que le corresponden a la persona con sesión por lo que hace en el trámite de otras personas. El del
+     * pasante no va aquí: es el de su opción y se ofrece en «Mi trámite de licenciatura».
      * @return array<string,string> actor => etiqueta
      */
     public static function deLaSesion(): array
@@ -101,9 +123,6 @@ final class Manuales
         $out = [];
         $email = TitulacionAccess::correoSesion();
         try {
-            if (TitulacionAccess::puedeIniciar()) {
-                $out[] = 'pasante';
-            }
             if (TitulacionAccess::esPersonal()) {
                 $out[] = 'responsable_titulacion';
             }
@@ -133,7 +152,7 @@ final class Manuales
         }
         $res = [];
         foreach (array_keys(self::ACTORES) as $a) {
-            if (in_array($a, $out, true) && self::existe($a, 'consolidado')) {
+            if (in_array($a, $out, true) && self::existe($a)) {
                 $res[$a] = self::ACTORES[$a][1];
             }
         }

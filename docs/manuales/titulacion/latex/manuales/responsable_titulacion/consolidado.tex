@@ -1,13 +1,112 @@
 \documentclass[11pt,a4paper]{article}
 \input{preambulo}
 \begin{document}
-\portada{Manual del Departamento de Titulación}{Jefatura y personal de Apoyo a Titulación}{Todas las opciones de titulación}
+\portada{Manual del Departamento de Titulación}{Jefatura y personal de Apoyo a Titulación}{Manual general}
 {\small\tableofcontents}
 \newpage
 \begin{quevasahacer}
-Validas o devuelves los documentos de cada pasante, cotejas los originales cuando se pide, registras lo que le toca al departamento (fechas, lugar, resultado y acta), das tu visto bueno a los oficios que lo requieren y, al final, verificas el expediente y lo exportas para Servicios Escolares.
+Validas o devuelves los documentos de cada pasante, cotejas los originales, registras lo que le toca al Departamento, das el visto bueno de la Jefatura y, al final, verificas el expediente y lo exportas para Servicios Escolares.
 \end{quevasahacer}
-\input{actores/responsable_titulacion}
-\input{consolidados/responsable_titulacion}
+\section{Antes de empezar}
+\subsection*{Cómo entras}
+\begin{enumerate}
+  \item \emph{Titulación de licenciatura} → \emph{Validar trámites}. Sus pestañas llevan a \emph{Expedientes a Servicios Escolares} y a \emph{Accesos de egresados}.
+  \item \emph{Titulación de licenciatura} → \emph{Protocolos}, con \emph{Recibidos}, \emph{En curso y registrados} y \emph{Seguimiento y rezagos}.
+  \item La Jefatura firma desde \emph{Trámites} → \emph{Firmas de documentos} → \emph{Por firmar}.
+\end{enumerate}
+\begin{tencuenta}
+\begin{itemize}
+  \item El pasante sube sus documentos en el orden que quiera, así que puedes validar los de una etapa que aún no empieza.
+  \item Al devolver, la observación es obligatoria; el pasante la ve arriba de su trámite.
+  \item La solicitud de revisión, la de sustentación, el voto aprobatorio y la carta de autorización del Repositorio se validan solos con la última firma. La carta de excepción sí la revisas, junto con su evidencia.
+  \item La solicitud de aval de coasesoría la resuelven los H.H. Consejos: su acuerdo se refleja solo.
+  \item Todo queda en la bitácora con tu nombre y la fecha.
+\end{itemize}
+\end{tencuenta}
+\begin{algosalemal}
+\begin{itemize}
+  \item \textbf{Una etapa se completó por error o hay que cambiar una fecha.} Usa \boton{Reabrir etapa}; al reabrir la de un examen se libera el espacio apartado.
+  \item \textbf{Marcaste un cotejo que no era.} Pulsa \boton{Retirar cotejo}.
+  \item \textbf{El Coordinador no ha firmado el sínodo.} Reenvíale el correo desde el expediente.
+  \item \textbf{El trámite está en pausa.} No se puede validar hasta que el pasante lo retome.
+\end{itemize}
+\end{algosalemal}
+\section{La bandeja y el expediente}
+\subsection{Validar trámites}
+Busca por folio, nombre o correo y filtra por estado, opción o documentos por validar.
+\captura{tesis_responsable_titulacion_01_bandeja}{«Validar trámites»: busca, filtra y abre el expediente de cada pasante.}
+
+\subsection{El expediente}
+Cada etapa muestra los datos capturados y sus documentos. A un lado están el pasante, los mensajes y la bitácora. Con \boton{Asignarme} quedas como responsable; en \emph{Mensaje o nota} decides si lo ve el pasante; \boton{Descargar todo el expediente (ZIP)} reúne los archivos.
+\captura{tesis_responsable_titulacion_02_expediente}{El expediente: cada documento con su estado, su PDF y los botones para resolverlo.}
+
+\section{Los documentos}
+\subsection{Valida}
+Abre el PDF y comprueba que sea el documento correcto, completo y legible.
+\captura{tesis_responsable_titulacion_04_validar}{Validar: abres el PDF y pulsas «Formato correcto y legible».}
+
+\subsection{Devuelve}
+Escribe qué debe corregir y pulsa \boton{Devolver}.
+\captura{tesis_responsable_titulacion_03_devolver}{Devolver: escribes qué debe corregir y pulsas «Devolver».}
+
+\subsection{Coteja los originales}
+El pasante, o alguien de su confianza, lleva los originales en cualquier momento después de enviar los PDF. Compáralos en pantalla, pulsa \boton{Cotejado con el original} y devuélvelos. No se sellan ni se piden copias. Sin el cotejo completo no se programa el examen definitivo ni la toma de protesta.
+\captura{tesis_responsable_titulacion_05_cotejo}{Cotejo: con el original a la vista, pulsas «Cotejado con el original».}
+\captura{tesis_responsable_titulacion_06_cotejado}{El documento queda «Original cotejado», con quién y cuándo.}
+
+\section{Los protocolos}
+Cuando firman el pasante y su asesoría, el protocolo pasa solo al comité de su licenciatura; si quedó \emph{Por turnar}, túrnalo desde aquí. Desde esta página sigues el semáforo de cada revisión.
+\captura{consultas_responsable_titulacion_02_protocolos_recibidos}{«Protocolos», pestaña «Recibidos»: cada uno con su comité y el semáforo de sus revisiones.}
+En \emph{En curso y registrados} consultas los de todas las licenciaturas.
+\captura{consultas_responsable_titulacion_03_protocolos_todos}{«En curso y registrados»: la consulta de los protocolos, con su estado y sus revisiones.}
+\section{Lo que registra el Departamento}
+\subsection{Dictamen de afinidad}
+Solo en \emph{Créditos en estudios avanzados}: registra la fecha en que se autorizó, con el dictamen de la Coordinación de Docencia.
+\captura{creditos_responsable_titulacion_06_hito_solicitud}{Registras lo que le toca al Departamento en esta etapa.}
+
+\subsection{Autorización de impresión}
+En las opciones con trabajo escrito, con la solicitud de sustentación firmada.
+\captura{tesis_responsable_titulacion_09_hito_sustentacion}{Registras lo que le toca al Departamento en esta etapa.}
+
+\subsection{Fecha de la toma de protesta}
+En las opciones sin trabajo escrito tú la fijas. La comisión es siempre el Director, como presidente, y el Subdirector Académico, como secretario.
+\captura{egel_responsable_titulacion_07_hito_fecha}{Fijas fecha, hora y lugar de la toma de protesta.}
+En las opciones con trabajo escrito, el pasante elige fecha y lugar y el Coordinador de Docencia ratifica el sínodo; no registras nada.
+
+\subsection{Resultado}
+Registra el resultado, la fecha y el número de acta que asigna el sistema de actas. \emph{Aplazado} reabre la etapa de la fecha para volver a programar.
+\captura{tesis_responsable_titulacion_10_hito_resultado}{Registras el resultado, la fecha y el número de acta.}
+
+\section{El visto bueno de la Jefatura}
+La Jefatura firma los oficios de aprobación del tema antes que la Subdirección Académica. Abre cada uno con \boton{Ver} y pulsa \boton{Firmar seleccionados} o \boton{Firmar todos los pendientes}. Aquí no se dibuja garabato: se estampa un sello con el nombre, el cargo, el folio y la huella del documento.
+\captura{tesis_responsable_titulacion_08_firmas_jefatura}{El Vo. Bo. de la Jefatura: cada documento se abre con «Ver»; se firma el seleccionado o todos.}
+\section{Expedientes a Servicios Escolares}
+\subsection{Verifica}
+Al concluir, el trámite aparece aquí. En cada renglón que se entrega en persona elige \emph{Entregado y revisado} o \emph{No aplica}; lo validado en la plataforma se marca solo. Después pulsa \boton{Guardar lista} y haz constar que el expediente está completo.
+\captura{tesis_responsable_titulacion_11_expedientes}{«Expedientes a Servicios Escolares»: los trámites concluidos por verificar y exportar.}
+\captura{tesis_responsable_titulacion_12_verificacion}{Cada renglón del formato de integración: «Entregado y revisado» o «No aplica».}
+
+\subsection{Exporta}
+Descarga la carpeta de un expediente o, desde la lista, una sola carpeta comprimida con varios. Cada una trae los documentos en el orden del formato y un índice con la huella de cada archivo.
+\captura{tesis_responsable_titulacion_13_exportar}{Expediente verificado: se descarga la carpeta comprimida para Servicios Escolares.}
+
+\section{Seguimiento y rezagos}
+El semáforo cuenta los días hábiles sin movimiento: verde al día, ámbar desde 10 y rojo desde 20. Cuando el protocolo está con Titulación o con el responsable del comité, los límites son 3 y 6.
+\captura{consultas_responsable_titulacion_01_trazabilidad}{«Seguimiento y rezagos»: dónde está cada trámite y cuántos días hábiles lleva ahí.}
+\section{El formato de integración de cada opción}
+Cada opción tiene su propio formato; la verificación final lo muestra en su orden oficial:
+\begin{itemize}
+  \item \textbf{Aprovechamiento académico}: 12 renglones en su formato de integración.
+  \item \textbf{Examen General de Egreso (EGEL)}: 17 renglones en su formato de integración.
+  \item \textbf{Créditos en estudios avanzados}: 15 renglones en su formato de integración.
+  \item \textbf{Artículo especializado para publicar en revista indizada}: 15 renglones en su formato de integración.
+  \item \textbf{Ensayo}: 13 renglones en su formato de integración.
+  \item \textbf{Memoria de experiencia laboral}: 13 renglones en su formato de integración.
+  \item \textbf{Reporte de aplicación de conocimientos}: 13 renglones en su formato de integración.
+  \item \textbf{Reporte de autoempleo profesional}: 13 renglones en su formato de integración.
+  \item \textbf{Reporte de residencia de investigación}: 13 renglones en su formato de integración.
+  \item \textbf{Tesina}: 13 renglones en su formato de integración.
+  \item \textbf{Tesis}: 13 renglones en su formato de integración.
+\end{itemize}
 \input{comun/contacto}
 \end{document}

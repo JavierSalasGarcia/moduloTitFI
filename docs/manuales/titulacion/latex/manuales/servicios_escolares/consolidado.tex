@@ -1,13 +1,242 @@
 \documentclass[11pt,a4paper]{article}
 \input{preambulo}
 \begin{document}
-\portada{Guía de Servicios Escolares}{Servicios Escolares (Administración Central)}{Todas las opciones de titulación}
+\portada{Guía de Servicios Escolares}{Servicios Escolares de la Administración Central}{Manual general}
 {\small\tableofcontents}
 \newpage
 \begin{quevasahacer}
-No usas la plataforma: recibes del Departamento de Titulación una carpeta comprimida por lote, con un expediente por pasante, para iniciar la expedición del título.
+Recibes del Departamento de Titulación una carpeta comprimida con los expedientes ya verificados para iniciar la expedición del título. No necesitas cuenta ni entrar a la plataforma.
 \end{quevasahacer}
-\input{actores/servicios_escolares}
-\input{consolidados/servicios_escolares}
+\section{Antes de empezar}
+\begin{tencuenta}
+\begin{itemize}
+  \item Cada carpeta trae uno o varios expedientes, uno por pasante, con su folio y su nombre.
+  \item Lo que se entrega en papel (fotografías y acta de evaluación profesional) no viene en la carpeta.
+\end{itemize}
+\end{tencuenta}
+\begin{algosalemal}
+\textbf{Falta un documento o una huella no coincide.} Avisa al Departamento de Titulación e indica el folio (TIT-…).
+\end{algosalemal}
+\section{Cómo se prepara el expediente}
+El Departamento valida cada documento, coteja los originales y revisa renglón por renglón el formato de integración. Solo entonces exporta la carpeta.
+\captura{tesis_responsable_titulacion_12_verificacion}{Cada renglón del formato de integración: «Entregado y revisado» o «No aplica».}
+\captura{tesis_responsable_titulacion_13_exportar}{Expediente verificado: se descarga la carpeta comprimida para Servicios Escolares.}
+\section{Qué trae la carpeta}
+\begin{itemize}
+  \item \textbf{La relación de envío} (00\_relacion\_de\_envio.txt): los expedientes que incluye el lote.
+  \item \textbf{Una carpeta por pasante}, con los PDF numerados en el orden del formato de integración.
+  \item \textbf{El formato de integración y el formato de revisión}, llenados por la plataforma.
+  \item \textbf{El índice} (00\_indice.txt): la lista de archivos con su huella SHA-256.
+\end{itemize}
+\subsection{Para qué sirve la huella}
+Es un código que cambia si el archivo se modifica. Si la huella que calculas coincide con la del índice, el archivo es el mismo que se exportó.
+
+\section{El formato de integración de cada opción}
+Los documentos llegan en este orden.
+\subsection{Aprovechamiento académico}
+{\small
+\begin{enumerate}
+  \item Dos fotografías tamaño semitítulo, blanco y negro, papel mate, fondo gris claro, de frente, con retoque, varones con camisa blanca, saco y corbata oscuros, mujeres con blazer oscuro
+  \item Acta de evaluación profesional
+  \item Copia del certificado de bachillerato cotejado con el original por el personal de Titulación
+  \item Constancia de autenticación si el bachillerato no es UAEM \emph{(solo si aplica)}
+  \item Dictamen de revalidación expedido por la Secretaría de Educación Pública (sólo si aplica)
+  \item Acta de nacimiento
+  \item Certificado total de licenciatura
+  \item Solicitud por escrito del egresado dirigida a la Subdirección Académica con firma y sello de la misma
+  \item Constancia de no adeudo a Servicios Escolares
+  \item Formato de revisión para autorización de evaluación profesional
+  \item Formato de integración de expediente
+  \item Formato de datos del interesado para expedición de título profesional
+\end{enumerate}
+}
+\subsection{Examen General de Egreso (EGEL)}
+{\small
+\begin{enumerate}
+  \item Dos fotografías tamaño semitítulo, blanco y negro, papel mate, fondo gris claro, de frente, con retoque, varones con camisa blanca, saco y corbata oscuros, mujeres con blazer oscuro
+  \item Acta de evaluación profesional
+  \item Copia del certificado de bachillerato cotejado con el original por el personal de Titulación
+  \item Constancia de autenticación si el bachillerato no es UAEM \emph{(solo si aplica)}
+  \item Dictamen de revalidación expedido por la Secretaría de Educación Pública (sólo si aplica)
+  \item Acta de nacimiento
+  \item Certificado total de licenciatura
+  \item Solicitud por escrito del egresado dirigida a la Subdirección Académica con firma y sello de la misma
+  \item Constancia reporte (individual) con Vo.Bo (firma y sello) de la Subdirección Académica
+  \item Acta de aplazamiento (sólo si aplica)
+  \item Solicitud por escrito del egresado dirigida a la Subdirección Académica con firma y sello de la misma (segunda vez, sólo si aplica)
+  \item Constancia reporte (individual) con Vo.Bo (firma y sello) de la Subdirección Académica (segunda vez, sólo si aplica)
+  \item Autorización para continuar con trámites de titulación con fundamento en el artículo 5° del Reglamento de Evaluación Profesional (sólo si aplica)
+  \item Constancia de no adeudo a Servicios Escolares
+  \item Formato de revisión para autorización de evaluación profesional
+  \item Formato de integración de expediente
+  \item Formato de datos del interesado para expedición de título profesional
+\end{enumerate}
+}
+\subsection{Créditos en estudios avanzados}
+{\small
+\begin{enumerate}
+  \item Dos fotografías tamaño semitítulo, blanco y negro, papel mate, fondo gris claro, de frente, con retoque, varones con camisa blanca, saco y corbata oscuros, mujeres con blazer oscuro
+  \item Acta de evaluación profesional
+  \item Copia del certificado de bachillerato cotejado con el original por el personal de Titulación
+  \item Constancia de autenticación si el bachillerato no es UAEM \emph{(solo si aplica)}
+  \item Dictamen de revalidación expedido por la Secretaría de Educación Pública (sólo si aplica)
+  \item Acta de nacimiento
+  \item Certificado total de licenciatura
+  \item Solicitud por escrito del egresado dirigida a la Subdirección Académica con firma y sello de la misma
+  \item Certificado que ampare el 75 \% de maestría o doctorado integral o el 100 \% del diplomado superior
+  \item Dictamen de equivalencia expedido por la Secretaría de Ciencia para cualquier diplomado superior universitario, maestría o doctorado integral
+  \item Autorización para continuar con trámites de titulación con fundamento en el artículo 5° del Reglamento de Evaluación Profesional (sólo si aplica)
+  \item Constancia de no adeudo a Servicios Escolares
+  \item Formato de revisión para autorización de evaluación profesional
+  \item Formato de integración de expediente
+  \item Formato de datos del interesado para expedición de título profesional
+\end{enumerate}
+}
+\subsection{Artículo especializado para publicar en revista indizada}
+{\small
+\begin{enumerate}
+  \item Dos fotografías tamaño semitítulo, blanco y negro, papel mate, fondo gris claro, de frente, con retoque, varones con camisa blanca, saco y corbata oscuros, mujeres con blazer oscuro
+  \item Acta de evaluación profesional
+  \item Copia del certificado de bachillerato cotejado con el original por el personal de Titulación
+  \item Constancia de autenticación si el bachillerato no es UAEM \emph{(solo si aplica)}
+  \item Dictamen de revalidación expedido por la Secretaría de Educación Pública (sólo si aplica)
+  \item Acta de nacimiento
+  \item Certificado total de licenciatura
+  \item Solicitud por escrito del egresado dirigida a la Subdirección Académica con firma y sello de la misma
+  \item Carta de aceptación del documento en la revista arbitrada
+  \item Oficio de validación emitido por la Secretaría de Ciencia
+  \item Autorización para continuar con trámites de titulación con fundamento en el artículo 5° del Reglamento de Evaluación Profesional (sólo si aplica)
+  \item Constancia de no adeudo a Servicios Escolares
+  \item Formato de revisión para autorización de evaluación profesional
+  \item Formato de integración de expediente
+  \item Formato de datos del interesado para expedición de título profesional
+\end{enumerate}
+}
+\subsection{Ensayo}
+{\small
+\begin{enumerate}
+  \item Dos fotografías tamaño semitítulo, blanco y negro, papel mate, fondo gris claro, de frente, con retoque, varones con camisa blanca, saco y corbata oscuros, mujeres con blazer oscuro
+  \item Acta de evaluación profesional
+  \item Copia del certificado de bachillerato cotejado con el original por el personal de Titulación
+  \item Constancia de autenticación si el bachillerato no es UAEM \emph{(solo si aplica)}
+  \item Dictamen de revalidación expedido por la Secretaría de Educación Pública (sólo si aplica)
+  \item Acta de nacimiento
+  \item Certificado total de licenciatura
+  \item Solicitud por escrito del egresado dirigida a la Subdirección Académica con firma y sello de la misma
+  \item Constancia de no adeudo a Servicios Escolares
+  \item Autorización para continuar con trámites de titulación con fundamento en el artículo 5° del Reglamento de Evaluación Profesional (sólo si aplica)
+  \item Formato de revisión para autorización de evaluación profesional
+  \item Formato de integración de expediente
+  \item Formato de datos del interesado para expedición de título profesional
+\end{enumerate}
+}
+\subsection{Memoria de experiencia laboral}
+{\small
+\begin{enumerate}
+  \item Dos fotografías tamaño semitítulo, blanco y negro, papel mate, fondo gris claro, de frente, con retoque, varones con camisa blanca, saco y corbata oscuros, mujeres con blazer oscuro
+  \item Acta de evaluación profesional
+  \item Copia del certificado de bachillerato cotejado con el original por el personal de Titulación
+  \item Constancia de autenticación si el bachillerato no es UAEM \emph{(solo si aplica)}
+  \item Dictamen de revalidación expedido por la Secretaría de Educación Pública (sólo si aplica)
+  \item Acta de nacimiento
+  \item Certificado total de licenciatura
+  \item Solicitud por escrito del egresado dirigida a la Subdirección Académica con firma y sello de la misma
+  \item Constancia de no adeudo a Servicios Escolares
+  \item Autorización para continuar con trámites de titulación con fundamento en el artículo 5° del Reglamento de Evaluación Profesional (sólo si aplica)
+  \item Formato de revisión para autorización de evaluación profesional
+  \item Formato de integración de expediente
+  \item Formato de datos del interesado para expedición de título profesional
+\end{enumerate}
+}
+\subsection{Reporte de aplicación de conocimientos}
+{\small
+\begin{enumerate}
+  \item Dos fotografías tamaño semitítulo, blanco y negro, papel mate, fondo gris claro, de frente, con retoque, varones con camisa blanca, saco y corbata oscuros, mujeres con blazer oscuro
+  \item Acta de evaluación profesional
+  \item Copia del certificado de bachillerato cotejado con el original por el personal de Titulación
+  \item Constancia de autenticación si el bachillerato no es UAEM \emph{(solo si aplica)}
+  \item Dictamen de revalidación expedido por la Secretaría de Educación Pública (sólo si aplica)
+  \item Acta de nacimiento
+  \item Certificado total de licenciatura
+  \item Solicitud por escrito del egresado dirigida a la Subdirección Académica con firma y sello de la misma
+  \item Constancia de no adeudo a Servicios Escolares
+  \item Autorización para continuar con trámites de titulación con fundamento en el artículo 5° del Reglamento de Evaluación Profesional (sólo si aplica)
+  \item Formato de revisión para autorización de evaluación profesional
+  \item Formato de integración de expediente
+  \item Formato de datos del interesado para expedición de título profesional
+\end{enumerate}
+}
+\subsection{Reporte de autoempleo profesional}
+{\small
+\begin{enumerate}
+  \item Dos fotografías tamaño semitítulo, blanco y negro, papel mate, fondo gris claro, de frente, con retoque, varones con camisa blanca, saco y corbata oscuros, mujeres con blazer oscuro
+  \item Acta de evaluación profesional
+  \item Copia del certificado de bachillerato cotejado con el original por el personal de Titulación
+  \item Constancia de autenticación si el bachillerato no es UAEM \emph{(solo si aplica)}
+  \item Dictamen de revalidación expedido por la Secretaría de Educación Pública (sólo si aplica)
+  \item Acta de nacimiento
+  \item Certificado total de licenciatura
+  \item Solicitud por escrito del egresado dirigida a la Subdirección Académica con firma y sello de la misma
+  \item Constancia de no adeudo a Servicios Escolares
+  \item Autorización para continuar con trámites de titulación con fundamento en el artículo 5° del Reglamento de Evaluación Profesional (sólo si aplica)
+  \item Formato de revisión para autorización de evaluación profesional
+  \item Formato de integración de expediente
+  \item Formato de datos del interesado para expedición de título profesional
+\end{enumerate}
+}
+\subsection{Reporte de residencia de investigación}
+{\small
+\begin{enumerate}
+  \item Dos fotografías tamaño semitítulo, blanco y negro, papel mate, fondo gris claro, de frente, con retoque, varones con camisa blanca, saco y corbata oscuros, mujeres con blazer oscuro
+  \item Acta de evaluación profesional
+  \item Copia del certificado de bachillerato cotejado con el original por el personal de Titulación
+  \item Constancia de autenticación si el bachillerato no es UAEM \emph{(solo si aplica)}
+  \item Dictamen de revalidación expedido por la Secretaría de Educación Pública (sólo si aplica)
+  \item Acta de nacimiento
+  \item Certificado total de licenciatura
+  \item Solicitud por escrito del egresado dirigida a la Subdirección Académica con firma y sello de la misma
+  \item Constancia de no adeudo a Servicios Escolares
+  \item Autorización para continuar con trámites de titulación con fundamento en el artículo 5° del Reglamento de Evaluación Profesional (sólo si aplica)
+  \item Formato de revisión para autorización de evaluación profesional
+  \item Formato de integración de expediente
+  \item Formato de datos del interesado para expedición de título profesional
+\end{enumerate}
+}
+\subsection{Tesina}
+{\small
+\begin{enumerate}
+  \item Dos fotografías tamaño semitítulo, blanco y negro, papel mate, fondo gris claro, de frente, con retoque, varones con camisa blanca, saco y corbata oscuros, mujeres con blazer oscuro
+  \item Acta de evaluación profesional
+  \item Copia del certificado de bachillerato cotejado con el original por el personal de Titulación
+  \item Constancia de autenticación si el bachillerato no es UAEM \emph{(solo si aplica)}
+  \item Dictamen de revalidación expedido por la Secretaría de Educación Pública (sólo si aplica)
+  \item Acta de nacimiento
+  \item Certificado total de licenciatura
+  \item Solicitud por escrito del egresado dirigida a la Subdirección Académica con firma y sello de la misma
+  \item Constancia de no adeudo a Servicios Escolares
+  \item Autorización para continuar con trámites de titulación con fundamento en el artículo 5° del Reglamento de Evaluación Profesional (sólo si aplica)
+  \item Formato de revisión para autorización de evaluación profesional
+  \item Formato de integración de expediente
+  \item Formato de datos del interesado para expedición de título profesional
+\end{enumerate}
+}
+\subsection{Tesis}
+{\small
+\begin{enumerate}
+  \item Dos fotografías tamaño semitítulo, blanco y negro, papel mate, fondo gris claro, de frente, con retoque, varones con camisa blanca, saco y corbata oscuros, mujeres con blazer oscuro
+  \item Acta de evaluación profesional
+  \item Copia del certificado de bachillerato cotejado con el original por el personal de Titulación
+  \item Constancia de autenticación si el bachillerato no es UAEM \emph{(solo si aplica)}
+  \item Dictamen de revalidación expedido por la Secretaría de Educación Pública (sólo si aplica)
+  \item Acta de nacimiento
+  \item Certificado total de licenciatura
+  \item Solicitud por escrito del egresado dirigida a la Subdirección Académica con firma y sello de la misma
+  \item Constancia de no adeudo a Servicios Escolares
+  \item Autorización para continuar con trámites de titulación con fundamento en el artículo 5° del Reglamento de Evaluación Profesional (sólo si aplica)
+  \item Formato de revisión para autorización de evaluación profesional
+  \item Formato de integración de expediente
+  \item Formato de datos del interesado para expedición de título profesional
+\end{enumerate}
+}
 \input{comun/contacto}
 \end{document}

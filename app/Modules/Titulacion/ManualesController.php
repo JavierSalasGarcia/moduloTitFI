@@ -7,12 +7,12 @@ use App\Core\Audit;
 use App\Modules\Titulacion\Services\Manuales;
 
 /**
- * Manuales en PDF de Titulación de licenciatura: descarga por actor y opción, y la tabla para compararlas.
+ * Manuales en PDF de Titulación de licenciatura: la lista y la descarga de cada PDF.
  * No hace falta haber iniciado un trámite; al alumnado se le exige el requisito de semestre (TitulacionAccess::veOpciones).
  */
 final class ManualesController extends TitulacionBase
 {
-    /** Tabla opción × actor con todas las descargas disponibles. */
+    /** Uno por opción para el pasante y uno general por cada otro papel. */
     public function index(): void
     {
         $this->privado();
@@ -23,11 +23,18 @@ final class ManualesController extends TitulacionBase
         ]);
     }
 
-    /** GET /titulacion/manual/{actor}/{opcion}: el PDF como descarga (opción puede ser «consolidado»). */
+    /**
+     * GET /titulacion/manual/{actor}/{opcion}: el PDF como descarga. Los papeles con manual general usan «consolidado»; las
+     * direcciones anteriores por papel y opción llevan al manual que las reemplazó.
+     */
     public function descargar(string $actor, string $opcion): void
     {
         if ($actor === 'pasante') {
             $this->exigirOpciones();
+        }
+        $reemplazo = Manuales::reemplazo($actor, $opcion);
+        if ($reemplazo !== null) {
+            redirigir($reemplazo);
         }
         $ruta = Manuales::archivo($actor, $opcion);   // valida actor y opción contra las listas blancas
         if ($ruta === null) {

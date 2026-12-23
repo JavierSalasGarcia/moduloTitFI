@@ -1,5 +1,7 @@
 # Plan de pruebas y mantenimiento de los manuales de Titulación (licenciatura)
 
+> **Aviso (2026-12-23):** describe el arnés anterior. El vigente es `recorrido.py`, `avalar.php`, `generar_latex.py` y `tools/manuales_publicar.sh`; `flujo.py` y `consolidados/` ya no existen.
+
 Documento para quien (persona o agente de IA) deba **volver a probar el módulo Titulación y actualizar sus manuales**
 después de cambiar el sistema. Es autosuficiente: no necesita el historial de la conversación que lo originó.
 

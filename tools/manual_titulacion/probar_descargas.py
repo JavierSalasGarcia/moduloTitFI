@@ -25,6 +25,22 @@ CASOS += [(c, r, 'html') for c in (EGR, SIN_TRAMITE, AUX) for r in ('posgrado', 
 ENLACES = [(EGR, 'posgrado', P + 'egresado/tesis'), (SIN_TRAMITE, 'posgrado', 'posgrado/manuales'), (AUX, 'posgrado/gestion', P + 'apoyo_grado/consolidado'),
            (DIR, 'posgrado/firmas', P + 'director/consolidado')]
 
+# Licenciatura: general por papel y uno por opción solo para el pasante.
+T = 'titulacion/manual/'
+SIN = ['aprovechamiento', 'egel', 'creditos']
+CON = ['articulo', 'ensayo', 'memoria', 'aplicacion', 'autoempleo', 'residencia', 'tesina', 'tesis']
+GENERALES = ['asesor', 'coasesor', 'comision_protocolos', 'coordinador_carrera', 'sinodal', 'responsable_titulacion', 'subdirector', 'servicios_escolares']
+SIEMPRE = ['responsable_titulacion', 'subdirector', 'servicios_escolares']   # los que también participan sin trabajo escrito
+JEF, ASE = 'prueba.jefatura.titulacion@uaemex.mx', 'prueba.asesor@uaemex.mx'
+CASOS += [(LIC, T + 'pasante/' + o, 'pdf') for o in SIN + CON] + [(LIC, f'{T}{a}/consolidado', 'pdf') for a in GENERALES]
+CASOS += [(LIC, f'{T}{a}/{o}', f'a:{T}{a}/consolidado') for a in GENERALES for o in CON] + [(LIC, f'{T}{a}/{o}', f'a:{T}{a}/consolidado') for a in SIEMPRE for o in SIN]
+CASOS += [(LIC, T + 'pasante/consolidado', 'a:titulacion/manuales'), (JEF, T + 'responsable_titulacion/consolidado', 'pdf'), (ASE, T + 'asesor/consolidado', 'pdf')]
+CASOS += [(LIC, r, 404) for r in (T + 'asesor/egel', T + 'pasante/articulos', T + 'director/tesis', T + 'pasante/tesis.pdf', T + 'pasante/..%2fsecretos')]
+CASOS += [(None, r, 'a:login') for r in (T + 'pasante/tesis', T + 'asesor/tesis', 'titulacion/manuales')]
+CASOS += [(LIC, r, 'html') for r in ('titulacion/licenciatura', 'titulacion/manuales', 'titulacion/licenciatura/modalidad/residencia')]
+ENLACES += [(LIC, 'titulacion/licenciatura/modalidad/tesis', T + 'pasante/tesis'), (LIC, 'titulacion/manuales', T + 'pasante/residencia'), (LIC, 'titulacion/manuales', T + 'sinodal/consolidado'),
+            (ASE, 'titulacion/pendientes', T + 'asesor/consolidado'), (JEF, 'titulacion/pendientes', T + 'responsable_titulacion/consolidado')]
+
 
 def main():
     fallas = 0

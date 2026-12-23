@@ -77,7 +77,7 @@ foreach ($etapas as $et) {
     // Manual de la opción: se descarga sin iniciar nada (también personal y profesores). Si la pantalla ya ofrece
     // «Iniciar mi trámite», ese sigue siendo el único botón primario y la descarga va con estilo secundario.
     $manActores = \App\Modules\Titulacion\Services\Manuales::actoresDe($clave);
-    $manOtros = array_values(array_filter($manActores, static fn(string $a): bool => $a !== 'pasante' && \App\Modules\Titulacion\Services\Manuales::existe($a, $clave)));
+    $manOtros = array_values(array_filter($manActores, static fn(string $a): bool => $a !== 'pasante' && \App\Modules\Titulacion\Services\Manuales::existe($a)));
     $manPasante = \App\Modules\Titulacion\Services\Manuales::existe('pasante', $clave);
     ?>
     <?php if ($manPasante || $manOtros): ?>
@@ -89,11 +89,11 @@ foreach ($etapas as $et) {
       <?php endif; ?>
       <?php if ($manOtros): ?>
       <details class="tit-pliegue" style="margin:12px 0 0">
-        <summary>Manuales para otros participantes</summary>
+        <summary>Manuales de quienes participan contigo</summary>
         <div class="tit-cuerpo">
           <ul class="tit-lista-simple" style="margin:0">
             <?php foreach ($manOtros as $a): ?>
-              <li><a href="<?= url(\App\Modules\Titulacion\Services\Manuales::url($a, $clave)) ?>" download><?= e(\App\Modules\Titulacion\Services\Manuales::ACTORES[$a][1]) ?> (PDF)</a></li>
+              <li><a href="<?= url(\App\Modules\Titulacion\Services\Manuales::url($a)) ?>" download><?= e(\App\Modules\Titulacion\Services\Manuales::ACTORES[$a][1]) ?> (PDF)</a></li>
             <?php endforeach; ?>
           </ul>
         </div>

@@ -6,7 +6,7 @@
  *
  *  1. Crea una base «plataforma_fi_manuales» con la estructura de database/ y solo las tablas de configuración (sin personas).
  *  2. Copia app/, public/, lib/ y tools/manual_* a otra carpeta, con su propio app/config.local.php (esa base, sin token de
- *     correo, app.debug = true) y su propio storage/.
+ *     correo, app.debug = true, titulacion.recepcion_protocolos_siempre = true) y su propio storage/.
  *  3. En esa copia: MANUAL_CLAVE=... php tools/manual_titulacion/semilla_manuales.php
  *
  * Crea las cuentas de ejemplo (todas se apellidan «Ejemplo») con la contraseña de MANUAL_CLAVE, su perfil completo, la comisión
@@ -38,6 +38,7 @@ if (strlen($clave) < 10) {
 $storage = (string) $config['archivos']['storage'];
 
 $ajustes = [
+    'titulacion_examen_espacio' => '1,6',   // dos lugares, para que se vea que el pasante elige
     'posgrado_coordinador_nombre' => 'Dra. Rocío Ejemplo Luna',
     'posgrado_coordinador_cargo' => 'Coordinadora de Estudios Avanzados F.I.',
     'posgrado_coordinador_correo' => 'rocio.ejemplo@uaemex.mx',
@@ -57,6 +58,7 @@ $cuentas = [
     ['prueba.encargada.comision@uaemex.mx', 'Dra. Marta Ejemplo Robles', 'Dra.', 'femenino', 'profesor', null, null],
     ['prueba.evaluador1@uaemex.mx', 'Dr. Pablo Ejemplo Andrade', 'Dr.', 'masculino', 'profesor', null, null],
     ['prueba.evaluador2@uaemex.mx', 'M. en C. Ana Ejemplo Ferrer', 'M. en C.', 'femenino', 'profesor', null, null],
+    ['prueba.evaluador3@uaemex.mx', 'Dra. Irene Ejemplo Vargas', 'Dra.', 'femenino', 'profesor', null, null],
     ['prueba.asesor@uaemex.mx', 'Dr. Raúl Ejemplo Medina', 'Dr.', 'masculino', 'profesor', null, null],
     ['prueba.coasesor@uaemex.mx', 'Dra. Julia Ejemplo Paredes', 'Dra.', 'femenino', 'profesor', null, null],
     ['prueba.sinodal1@uaemex.mx', 'Dr. Sergio Ejemplo Cárdenas', 'Dr.', 'masculino', 'profesor', null, null],
@@ -111,6 +113,10 @@ AccessControl::internal(function () use ($cuentas, $ajustes, $storage, $clave): 
         Database::ejecutar('TRUNCATE TABLE `' . array_values($r)[0] . '`');
     }
     Database::ejecutar('SET FOREIGN_KEY_CHECKS = 1');
+    foreach (['consejos_solicitudes', 'consejos_asuntos', 'consejos_reuniones'] as $t) {
+        Database::ejecutar("DELETE FROM `$t`");
+    }
+    Database::ejecutar("DELETE FROM esp_reservas WHERE origen = 'titulacion'");
     foreach (['notificaciones', 'acceso_limites', 'firma_autografas', 'usuario_garabatos'] as $t) {
         Database::ejecutar("DELETE FROM `$t`");
     }
@@ -130,7 +136,11 @@ AccessControl::internal(function () use ($cuentas, $ajustes, $storage, $clave): 
     $depto = static fn(?string $c): int => $c ? (int) Database::valor('SELECT id FROM departamentos WHERE clave = ?', [$c]) : 0;
     $prog = static fn(?string $s): ?int => $s ? ((int) Database::valor('SELECT id FROM programas WHERE siglas = ?', [$s]) ?: null) : null;
     $numeros = ['marco.ejemplo@alumno.uaemex.mx' => '1820456', 'ivan.ejemplo@alumno.uaemex.mx' => '1820511', 'paula.ejemplo@alumno.uaemex.mx' => '1820533',
-        'dora.ejemplo@alumno.uaemex.mx' => '1620117', 'hugo.ejemplo@alumno.uaemex.mx' => '1820599'];
+        'dora.ejemplo@alumno.uaemex.mx' => '1620117', 'hugo.ejemplo@alumno.uaemex.mx' => '1820599', 'licenciatura@alumno.uaemex.mx' => '2011020'];
+    // Los pasantes de licenciatura, con el número de cuenta que capturan en su trámite (recorrido.py).
+    foreach (['aprovechamiento' => 1, 'egel' => 2, 'creditos' => 3, 'articulo' => 4, 'ensayo' => 5, 'memoria' => 6, 'aplicacion' => 7, 'autoempleo' => 8, 'tesis' => 9, 'residencia' => 10, 'tesina' => 11] as $op => $n) {
+        $numeros["prueba.pasante.$op@alumno.uaemex.mx"] = (string) (2011000 + $n);
+    }
     foreach ($cuentas as [$email, $nombre, $grado, $genero, $rol, $dep, $siglas]) {
         $id = Database::valor('SELECT id FROM usuarios WHERE email = ?', [$email]);
         // «permite_contrasena» y un número alto de ingresos: el recorrido entra con contraseña, sin segundo factor.
@@ -180,7 +190,7 @@ AccessControl::internal(function () use ($cuentas, $ajustes, $storage, $clave): 
     Database::ejecutar("INSERT INTO pos_programa_sinodo (programa_id, solo_uno_director) SELECT id, siglas IN ('MCI', 'DCI', 'DCTBC', 'MIAA') FROM programas WHERE nivel = 'posgrado' AND siglas IN ('MCI', 'DCI', 'DCTBC', 'MIAA', 'MICS', 'MMT')");
     // Comisión de revisión de protocolos de Computación y Coordinador de Docencia de Ingeniería en Computación.
     Database::ejecutar("DELETE FROM tit_comision_miembros WHERE carrera = 'computacion' AND email LIKE 'prueba.%'");
-    foreach ([['prueba.encargada.comision@uaemex.mx', 'encargado'], ['prueba.evaluador1@uaemex.mx', 'miembro'], ['prueba.evaluador2@uaemex.mx', 'miembro']] as [$c, $r]) {
+    foreach ([['prueba.encargada.comision@uaemex.mx', 'encargado'], ['prueba.evaluador1@uaemex.mx', 'miembro'], ['prueba.evaluador2@uaemex.mx', 'miembro'], ['prueba.evaluador3@uaemex.mx', 'miembro']] as [$c, $r]) {
         Database::ejecutar("INSERT INTO tit_comision_miembros (carrera, nombre, email, rol) SELECT 'computacion', nombre, email, ? FROM usuarios WHERE email = ?", [$r, $c]);
     }
     $ico = (int) Database::valor("SELECT id FROM programas WHERE siglas = 'ICO'");
@@ -194,7 +204,7 @@ AccessControl::internal(function () use ($cuentas, $ajustes, $storage, $clave): 
 
     // 3. Ajustes de Posgrado que aparecen en los oficios.
     foreach ($ajustes as $k => $v) {
-        Database::ejecutar('INSERT INTO ajustes (clave, valor, descripcion) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE valor = VALUES(valor)', [$k, $v, 'Posgrado (datos ficticios de pruebas)']);
+        Database::ejecutar('INSERT INTO ajustes (clave, valor, descripcion) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE valor = VALUES(valor)', [$k, $v, 'Datos ficticios de pruebas']);
     }
 });
 echo "Listo: tablas tit_*/pos_* vacías, " . count($cuentas) . " cuentas con nombres ficticios y ajustes de Posgrado de prueba.\n";
