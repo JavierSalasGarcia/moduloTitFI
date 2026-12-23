@@ -99,6 +99,25 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
   </form>
 </section>
 <?php endif; ?>
+<?php if (!isset($_SESSION['impersonador'])): ?>
+<section class="card" style="padding:20px;margin-bottom:18px" id="mi-garabato">
+  <h3 style="margin-top:0">Mi garabato de firma</h3>
+  <p class="texto-suave">Dibuja tu firma una vez y guárdala: aparecerá sola cada vez que tengas que firmar un documento. Se guarda cifrada y solo tú la ves. Para cambiarla, borra, dibuja otra y guárdala; lo que ya firmaste no cambia.</p>
+  <div style="max-width:560px">
+    <canvas id="pad-perfil" style="width:100%;height:170px;border:2px dashed var(--gris-300,#cbd5e1);border-radius:10px;background:#fff;display:block;touch-action:none"></canvas>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-mini" type="button" id="pad-perfil-borrar">Borrar</button>
+      <button class="btn btn-mini" type="button" id="pad-perfil-celular">Dibujarla en mi celular (QR)</button></div>
+  </div>
+  <script src="<?= e(url('assets/js/oficios-trazo.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/oficios-trazo.js'))) ?>"></script>
+  <script>
+  (function () {
+    var pad = OficioTrazo.montar(document.getElementById('pad-perfil'), { perfil: true });
+    document.getElementById('pad-perfil-borrar').addEventListener('click', function () { pad.limpiar(); });
+    OficioTrazo.celular({ boton: document.getElementById('pad-perfil-celular'), pad: pad, csrf: <?= json_js(\App\Core\Auth::csrfToken()) ?> });
+  })();
+  </script>
+</section>
+<?php endif; ?>
 <section class="card" style="padding:20px;margin-bottom:18px" id="correo">
   <h3 style="margin-top:0">Mi correo institucional</h3>
   <p class="texto-suave">Tu cuenta no depende del dominio del correo: si cambia (por ejemplo, de @profesor.uaemex.mx a @uaemex.mx), actualízalo aquí y seguirás siendo la misma cuenta, con tus constancias y accesos.</p>

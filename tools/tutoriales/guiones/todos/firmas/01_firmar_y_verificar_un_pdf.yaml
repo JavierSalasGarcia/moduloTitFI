@@ -3,8 +3,8 @@ titulo: Firmar documentos y verificar un PDF firmado
 pregunta: ¿Cómo firmar documentos y verificar un PDF firmado?
 subtitulo: Lo que espera tu firma está en «Por firmar»; quien recibe el PDF comprueba en Traza FI que nadie lo cambió.
 descripcion: >-
-  Para quienes firman: abrir la solicitud en «Por firmar», revisar los documentos y su huella SHA-256, elegir página y
-  posición, trazar la firma autógrafa (o capturarla con el celular), firmar o rechazar con motivo, y verificar después un
+  Para quienes firman: abrir la solicitud en «Por firmar», revisar los documentos y su huella SHA-256, colocar el
+  recuadro de la firma, trazar la firma autógrafa (o capturarla con el celular), firmar o rechazar con motivo, y verificar después un
   PDF firmado en «Verificar un PDF».
 cursos: [Introducción a Traza FI]
 # Juan Ejemplo pide la firma (firma_solicitud crea la solicitud con un PDF de ejemplo y borra la de un ensayo anterior);
@@ -50,17 +50,19 @@ pasos:
       - resaltar: "main td:has-text('{documento}') small"
       - resaltar: "main td a:has-text('original')"
   - decir: >-
+      En «Dónde va tu firma», arrastra el recuadro verde al lugar que te corresponde y cambia su tamaño desde la esquina.
+      Los recuadros grises son de quienes ya firmaron.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: "#lugar-firma"
+      - esperar_a: ".visor-firma [aria-label='Área de tu firma']"
+      - resaltar: ".visor-firma [aria-label='Área de tu firma']"
+  - decir: >-
       En «¿Cómo vas a firmar?», la «Firma electrónica» todavía dice «Aún no autorizada», así que queda marcada «Firma
       autógrafa (garabato)».
     hacer:
       - quitar_resaltes: ""
       - resaltar: "[role=radiogroup][aria-label='Tipo de firma']"
-  - decir: >-
-      Elige «Página de la firma» y «Posición». Si no cambias nada, la firma va en la última página, abajo a la derecha.
-    hacer:
-      - quitar_resaltes: ""
-      - resaltar: "#aut-pagina"
-      - resaltar: "#aut-posicion"
   - decir: >-
       Traza tu firma en «Dibuja tu firma aquí (dedo, lápiz o ratón)». Si no te gustó, presiona «Borrar». También puedes
       presionar «Capturarla con mi celular (QR)» y firmar en el teléfono; ese código sirve una vez y vence en 10 minutos.

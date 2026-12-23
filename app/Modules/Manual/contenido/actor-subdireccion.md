@@ -30,6 +30,10 @@ La Subdirección Académica firma oficios y autorizaciones de titulación y de g
 3. El titular lo firma o lo devuelve con observaciones.
 4. Firmado, llega a sus destinatarios en «Oficios» y queda en el archivo.
 
+**Firmar en lote.** Antes de firmar ves la página de firma de cada oficio seleccionado, con el recuadro donde quedará tu garabato, y marcas la casilla que confirma que todos son del mismo tipo y se firman en el mismo lugar.
+
+**Corregir una firma.** En el oficio firmado, «Corregir firma» te deja mover el recuadro y firmar de nuevo con el mismo número. La versión anterior queda anulada en el historial y el código de verificación solo reconoce la nueva. Si el oficio ya se entregó, el botón dice «Emitir de nuevo en sustitución»: no se manda ningún correo hasta que presiones «Avisar al destinatario», que solo está disponible en días hábiles.
+
 La guía «¿Cómo emitir, firmar y dar seguimiento a un oficio de tu área?» lo muestra completo.
 
 ## Titulación y grado

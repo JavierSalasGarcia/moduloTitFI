@@ -176,6 +176,13 @@ final class FirmasController extends Controller
             $documento['sha256_actual'] = is_file($vigente) ? (hash_file('sha256', $vigente) ?: '') : '';
         }
         unset($documento);
+        // Dónde firmaron ya las demás personas en cada documento: el recuadro que eligieron o la posición fija de las firmas anteriores.
+        $lugares = [];
+        foreach (Database::todas('SELECT documento_id, nombre_firmante, pagina, posicion, orden, area FROM firma_autografas WHERE solicitud_id = ? AND contexto IS NULL ORDER BY id', [$s['id']]) as $l) {
+            $area = json_decode((string) $l['area'], true);
+            $lugares[(int) $l['documento_id']][] = is_array($area) ? $area + ['nombre' => $l['nombre_firmante']]
+                : ['pagina' => $l['pagina'], 'posicion' => $l['posicion'], 'nivel' => (int) $l['orden'] - 1, 'nombre' => $l['nombre_firmante']];
+        }
         $eventos = Database::todas(
             'SELECT ev.*, u.nombre AS autor FROM firma_eventos ev
                JOIN usuarios u ON u.id = ev.usuario_id
@@ -213,6 +220,7 @@ final class FirmasController extends Controller
             'titulo'      => $s['folio'],
             's'           => $s,
             'firmantes'   => $firmantes,
+            'lugares' => $lugares,
             'documentos'  => $documentos,
             'eventos'     => $eventos,
             'meToca'      => $meToca,
@@ -384,25 +392,13 @@ final class FirmasController extends Controller
             $this->json(['ok' => false, 'error' => 'Demasiados intentos. Espera unos minutos.'], 429);
         }
         $t = Trazo::crear((int) $s['id'], (int) Auth::id());
-        $enlace = rtrim((string) App::config('app.url_publica', 'https://fingenieria.mx'), '/') . '/firmas/trazo/' . $t['token'];
-        $m = \App\Modules\Titulacion\Services\Qr::matriz($enlace);
-        $r = '';
-        foreach ($m as $f => $fila) {
-            foreach ($fila as $c => $on) {
-                if ($on) {
-                    $r .= '<rect x="' . ($c + 2) . '" y="' . ($f + 2) . '" width="1.02" height="1.02"/>';
-                }
-            }
-        }
-        $l = count($m) + 4;
-        $qr = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . $l . ' ' . $l . '" shape-rendering="crispEdges" role="img" aria-label="Código QR para firmar desde el celular"><rect width="' . $l . '" height="' . $l . '" fill="#fff"/><g fill="#000">' . $r . '</g></svg>';
-        $this->json(['ok' => true, 'id' => $t['id'], 'qr' => $qr, 'segundos' => 600]);
+        $this->json(['ok' => true, 'id' => $t['id'], 'qr' => Trazo::qr($t['token']), 'segundos' => 600]);
     }
 
     public function trazoEstado(string $id): void
     {
         [$s] = $this->turnoJson($id);
-        $png = Trazo::ver((int) ($_GET['t'] ?? 0), (int) $s['id'], (int) Auth::id());
+        $png = Trazo::entregar((int) ($_GET['t'] ?? 0), (int) $s['id'], (int) Auth::id());
         $this->json(['ok' => true, 'recibido' => $png !== null, 'png' => $png !== null ? 'data:image/png;base64,' . base64_encode($png) : null]);
     }
 
@@ -420,7 +416,7 @@ final class FirmasController extends Controller
         if (!$t) {
             http_response_code(404);
         }
-        $this->vista('trazo_celular', ['titulo' => 'Firma del documento', 'folio' => $t['folio'] ?? null], 'publico');
+        $this->vista('trazo_celular', ['titulo' => 'Firma del documento', 'folio' => $t['folio'] ?? null, 'personal' => ($t['contexto'] ?? null) === 'personal'], 'publico');
     }
 
     public function trazoRecibir(string $token): void
@@ -471,8 +467,13 @@ final class FirmasController extends Controller
             if (!is_dir($storage . '/firmas/firmados')) {
                 mkdir($storage . '/firmas/firmados', 0750, true);
             }
+            // Recuadro que eligió quien firma en cada documento; sin él, la posición de siempre.
+            $areas = json_decode((string) ($_POST['areas'] ?? ''), true);
+            $areas = is_array($areas) ? $areas : [];
             $ahora = new \DateTimeImmutable('now', new \DateTimeZone('America/Mexico_City'));
             foreach ($docs as $d) {
+                $a = $areas[(string) $d['id']] ?? null;
+                $area = is_array($a) ? \App\Modules\Titulacion\Services\FirmaArea::area($a['p'] ?? null, $a['x'] ?? null, $a['y'] ?? null, $a['w'] ?? null, $a['h'] ?? null) : null;
                 $fuente = $storage . '/' . ($d['archivo_firmado'] ?: $d['archivo']);
                 if (!is_file($fuente)) {
                     throw new \RuntimeException('No se encontró el documento ' . $d['nombre'] . '.');
@@ -483,19 +484,20 @@ final class FirmasController extends Controller
                 $antes = hash_file('sha256', $fuente) ?: '';
                 FirmaAutografaPdf::estampar($fuente, $storage . '/' . $rel, $png, [
                     'nombre' => (string) $usuario['nombre'], 'codigo' => $codigo, 'folio' => (string) $s['folio'], 'fecha' => $ahora->format('d/m/Y H:i'),
-                    'fecha_iso' => $ahora->format('c'), 'pagina' => $pagina, 'posicion' => $posicion, 'nivel' => count($previas), 'titulo' => (string) $d['nombre'],
+                    'fecha_iso' => $ahora->format('c'), 'pagina' => $pagina, 'posicion' => $posicion, 'area' => $area, 'nivel' => count($previas), 'titulo' => (string) $d['nombre'],
                     'previas' => array_map(static fn(array $p): array => ['codigo' => $p['codigo'], 'nombre' => $p['nombre'], 'fecha' => (new \DateTimeImmutable($p['fecha']))->format('c'), 'sha' => $p['sha']], $previas),
                     'sha_antes' => $antes,
                 ]);
-                $nuevos[] = ['d' => $d, 'rel' => $rel, 'codigo' => $codigo, 'antes' => $antes, 'despues' => hash_file('sha256', $storage . '/' . $rel) ?: '', 'orden' => count($previas) + 1];
+                $nuevos[] = ['d' => $d, 'area' => $area, 'rel' => $rel, 'codigo' => $codigo, 'antes' => $antes, 'despues' => hash_file('sha256', $storage . '/' . $rel) ?: '', 'orden' => count($previas) + 1];
             }
             $pdo = Database::pdo();
             $pdo->beginTransaction();
             foreach ($nuevos as $n) {
                 Database::ejecutar(
-                    'INSERT INTO firma_autografas (codigo, solicitud_id, documento_id, firmante_id, usuario_id, nombre_firmante, orden, sha256_antes, sha256_despues, pagina, posicion)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                    [$n['codigo'], $s['id'], $n['d']['id'], $mio['id'], Auth::id(), $usuario['nombre'], $n['orden'], $n['antes'], $n['despues'], $pagina, $posicion]);
+                    'INSERT INTO firma_autografas (codigo, solicitud_id, documento_id, firmante_id, usuario_id, nombre_firmante, orden, sha256_antes, sha256_despues, pagina, posicion, area)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    [$n['codigo'], $s['id'], $n['d']['id'], $mio['id'], Auth::id(), $usuario['nombre'], $n['orden'], $n['antes'], $n['despues'],
+                        $n['area'] ? (string) ($n['area']['p'] + 1) : $pagina, $n['area'] ? 'area' : $posicion, $n['area'] ? json_encode($n['area']) : null]);
                 Database::ejecutar('UPDATE firma_documentos SET archivo_firmado = ?, estampable = 1 WHERE id = ?', [$n['rel'], $n['d']['id']]);
             }
             Database::ejecutar("UPDATE firma_firmantes SET estado = 'firmado', respondido_en = NOW() WHERE id = ?", [$mio['id']]);

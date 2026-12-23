@@ -1,6 +1,6 @@
 ---
 titulo: Sinodales y firmantes externos
-resumen: Firmar un documento de titulación o de grado con un enlace personal, sin cuenta.
+resumen: Firmar un documento de titulación o de grado con el enlace personal que llega por correo.
 roles: titular, operativo, coordinador, profesor
 orden: 31
 pdf: sinodal-externo
@@ -8,7 +8,7 @@ guias: 12, 7
 ---
 # Sinodales y firmantes externos
 
-Quien participa en un trámite sin pertenecer a la Facultad (por ejemplo, un sinodal de otra institución) **no necesita cuenta**: recibe por correo un enlace personal para revisar y firmar.
+Quien participa en un trámite sin pertenecer a la Facultad (por ejemplo, un sinodal de otra institución) recibe por correo un enlace personal para revisar y firmar. En los trámites de **grado** (posgrado) puede firmar sin cuenta. En los de **titulación de licenciatura** necesita registrarse con el mismo correo al que llegó el enlace y verificarlo.
 
 ## Cómo firma
 

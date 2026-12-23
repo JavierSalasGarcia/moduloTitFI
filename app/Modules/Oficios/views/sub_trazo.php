@@ -11,7 +11,7 @@ use App\Core\Auth;
 <?php else: ?>
   <section class="card">
     <h2 style="margin:0 0 4px;font-size:20px">Firma del oficio <?= e($numero) ?></h2>
-    <p class="texto-suave" style="margin:0 0 10px">Dibuja tu firma con el dedo. Gira el celular a horizontal para más espacio. Después confírmala en la computadora.</p>
+    <p class="texto-suave" style="margin:0 0 10px">Dibuja tu firma con el dedo. Gira el celular a horizontal para más espacio. Al enviarla aparece en la computadora, donde la revisas antes de usarla.</p>
     <canvas id="pad" style="width:100%;height:46vh;min-height:200px;border:2px dashed #94a3b8;border-radius:12px;background:#fff;display:block"></canvas>
     <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
       <button class="btn" type="button" id="borrar" style="min-height:48px;flex:1">Borrar</button>
@@ -30,7 +30,7 @@ use App\Core\Auth;
       var c = new URLSearchParams(); c.set('_csrf', <?= json_js(Auth::csrfToken()) ?>); c.set('trazo_png', pad.png());
       fetch(location.pathname, { method: 'POST', credentials: 'same-origin', body: c, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
         .then(function (r) { return r.json().then(function (d) { if (!r.ok || !d.ok) throw new Error(d.error || 'No se pudo enviar.'); }); })
-        .then(function () { document.getElementById('pad').style.display = 'none'; document.getElementById('borrar').style.display = 'none'; enviar.style.display = 'none'; msg.style.color = '#166534'; msg.textContent = 'Listo. Regresa a la computadora para confirmar la firma.'; })
+        .then(function () { document.getElementById('pad').style.display = 'none'; document.getElementById('borrar').style.display = 'none'; enviar.style.display = 'none'; msg.style.color = '#166534'; msg.textContent = 'Listo. Regresa a la computadora: tu firma ya aparece en el recuadro.'; })
         .catch(function (e) { enviar.disabled = false; msg.style.color = '#b91c1c'; msg.textContent = e.message; });
     });
   })();

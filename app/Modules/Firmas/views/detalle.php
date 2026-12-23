@@ -90,17 +90,21 @@
         </li>
       <?php endforeach; ?>
     </ul>
+    <?php if ($meToca): ?>
+      <h3 class="subtitulo" id="lugar-firma">Dónde va tu firma</h3>
+      <p class="texto-suave" style="margin:0 0 8px">Mueve el recuadro verde al lugar de tu firma y cambia su tamaño desde la esquina. Los recuadros grises son de quienes ya firmaron.</p>
+      <?php foreach ($documentos as $vd): if ($vd['tipo'] !== 'hoja_firmas'): ?>
+        <h4 style="margin:12px 0 6px;font-size:15px"><?= e($vd['nombre']) ?></h4>
+        <div class="visor-firma" data-doc="<?= (int) $vd['id'] ?>" data-pdf="<?= e(url_archivo('firmas/documento/' . $vd['id']) . ($vd['archivo_firmado'] ? '?v=firmado' : '')) ?>" data-ocupadas="<?= e((string) json_encode($lugares[(int) $vd['id']] ?? [], JSON_UNESCAPED_UNICODE)) ?>"
+          style="max-height:65vh;overflow:auto;background:#e5e7eb;border:1px solid var(--gris-300,#cbd5e1);border-radius:10px;padding:10px;position:relative"><p class="texto-suave" style="margin:8px">Cargando el documento…</p></div>
+        <p class="texto-suave visor-estado" style="margin:6px 0 0;font-size:13px"></p>
+      <?php endif; endforeach; ?>
+    <?php endif; ?>
   </section>
 
   <aside class="card">
     <?php if ($meToca): ?>
       <p class="texto-suave">Revisa los documentos y su huella del Algoritmo de Hash Seguro de 256 bits (SHA-256), que permite detectar cambios, antes de autorizar la firma.</p>
-      <?php foreach ($documentos as $vd): if ($vd['tipo'] !== 'hoja_firmas'): ?>
-        <div style="position:relative;height:240px;margin:10px 0;border:1px solid var(--gris-200);overflow:hidden;background:#f3f4f6">
-          <iframe src="<?= url_archivo('firmas/documento/' . $vd['id']) ?>#toolbar=0" title="Visor PDF" style="width:100%;height:100%;border:0"></iframe>
-          <div class="zona-firma" style="position:absolute;right:12%;bottom:12%;width:150px;height:55px;border:2px dashed #b08b1e;background:rgba(255,248,210,.65);cursor:move"></div>
-        </div>
-      <?php endif; endforeach; ?>
       <header class="tarjeta-cabecera"><h2>¿Cómo vas a firmar?</h2></header>
       <div role="radiogroup" aria-label="Tipo de firma" style="display:grid;gap:8px;margin-bottom:12px">
         <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;cursor:<?= $firmaElectronica ? 'pointer' : 'not-allowed' ?>;font-weight:400;<?= $firmaElectronica ? '' : 'opacity:.6;background:#f8fafc' ?>">
@@ -110,25 +114,13 @@
       </div>
 
       <div id="bloque-autografa-doc">
-        <label>Página de la firma
-          <select id="aut-pagina"><?php foreach ($paginas as $p): ?><option value="<?= e($p) ?>" <?= $p === 'ultima' ? 'selected' : '' ?>><?= e($p) ?></option><?php endforeach; ?></select>
-        </label>
-        <label>Posición
-          <select id="aut-posicion"><?php foreach ($posiciones as $p): ?><option value="<?= e($p) ?>" <?= $p === 'abajo_derecha' ? 'selected' : '' ?>><?= e(str_replace('_', ' ', $p)) ?></option><?php endforeach; ?></select>
-        </label>
         <label style="font-weight:600;display:block;margin:10px 0 4px">Dibuja tu firma aquí (dedo, lápiz o ratón)</label>
         <canvas id="pad-firma-doc" style="width:100%;height:170px;border:2px dashed var(--gris-300,#cbd5e1);border-radius:10px;background:#fff;display:block;touch-action:none"></canvas>
         <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap">
           <button class="btn btn-mini" type="button" id="pad-borrar-doc">Borrar</button>
           <button class="btn btn-mini" type="button" id="btn-celular-doc">Capturarla con mi celular (QR)</button>
         </div>
-        <div id="caja-celular-doc" hidden style="border:1px solid var(--gris-100,#dfe6e0);border-radius:10px;padding:12px;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
-          <div id="qr-celular-doc" style="width:160px;height:160px;flex:none"></div>
-          <div style="flex:1;min-width:180px"><strong>Escanea con tu celular</strong><p class="texto-suave" style="margin:4px 0">El enlace sirve una sola vez y vence en 10 minutos.</p>
-            <p id="estado-celular-doc" role="status" aria-live="polite" class="texto-suave" style="margin:4px 0"></p>
-            <img id="vista-celular-doc" alt="Firma recibida del celular" hidden style="max-width:100%;max-height:110px;border:1px solid var(--gris-100,#dfe6e0);border-radius:6px;background:#fff"></div>
-        </div>
-        <p class="texto-suave" style="font-size:13px;margin:0 0 8px">Tu garabato se descarta al firmar, salvo que uses «Guardar este garabato» (si esa opción aparece bajo el lienzo). Se estampa en todos los documentos vigentes de la solicitud.</p>
+        <p class="texto-suave" style="font-size:13px;margin:0 0 8px">Tu garabato se descarta al firmar, salvo que uses «Guardar este garabato» (si esa opción aparece bajo el lienzo). Se estampa en cada documento, en el recuadro que ves en «Dónde va tu firma».</p>
         <button type="button" class="btn btn-primario btn-bloque" id="btn-autografa-doc">Firmar con mi garabato</button>
         <p id="auto-estado-doc" role="status" aria-live="polite" class="texto-suave" style="margin:6px 0 0"></p>
       </div>
@@ -205,12 +197,19 @@
     <?php endif; ?>
   </aside>
 </div>
-<?php if ($meToca): ?><script>(function(){document.querySelectorAll('.zona-firma').forEach(function(z){let d=false,sx=0,sy=0,ox=0,oy=0;z.onpointerdown=function(e){d=true;sx=e.clientX;sy=e.clientY;ox=z.offsetLeft;oy=z.offsetTop;z.setPointerCapture(e.pointerId)};z.onpointermove=function(e){if(!d)return;z.style.left=(ox+e.clientX-sx)+'px';z.style.top=(oy+e.clientY-sy)+'px';z.style.right='auto';z.style.bottom='auto'};z.onpointerup=function(){d=false}})})();</script><?php endif; ?>
-<?php if ($meToca): ?><script src="<?= e(url('assets/js/oficios-trazo.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/oficios-trazo.js'))) ?>"></script>
+<?php if ($meToca): $jsv = static fn(string $a): string => url('assets/js/' . $a . '?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/' . $a)); ?>
+<script src="<?= e(url('assets/vendor/pdfjs/pdf.min.js')) ?>"></script>
+<script src="<?= e($jsv('oficios-trazo.js')) ?>"></script>
+<script src="<?= e($jsv('titulacion-firma-area.js')) ?>"></script>
 <script>
 (function () {
   var csrf = <?= json_js(Auth::csrfToken()) ?>, base = <?= json_js(url('firmas/' . (int) $s['id'])) ?>;
-  var bAu = document.getElementById('bloque-autografa-doc'), bEl = document.getElementById('bloque-electronica-doc'), pad = null, trazoId = 0, sondeo = null;
+  var bAu = document.getElementById('bloque-autografa-doc'), bEl = document.getElementById('bloque-electronica-doc'), pad = null, visores = {};
+  document.querySelectorAll('.visor-firma').forEach(function (v) {
+    var est = v.nextElementSibling;
+    visores[v.dataset.doc] = FirmaArea.visor({ visor: v, msg: v.firstElementChild, texto: function (t) { est.textContent = t; }, pdf: v.dataset.pdf,
+      worker: <?= json_js(url('assets/vendor/pdfjs/pdf.worker.min.js')) ?>, sugerida: 'auto', ocupadas: JSON.parse(v.dataset.ocupadas), mover: true });
+  });
   function mostrar() {
     var sel = document.querySelector('input[name=tipo-firma-doc]:checked'), aut = !sel || sel.value === 'autografa';
     bAu.hidden = !aut; bEl.hidden = aut;
@@ -226,26 +225,14 @@
   }
   var est = document.getElementById('auto-estado-doc'), btn = document.getElementById('btn-autografa-doc');
   function msg(t, error) { est.textContent = t; est.style.color = error ? '#b91c1c' : ''; }
-  document.getElementById('pad-borrar-doc').addEventListener('click', function () { if (pad) pad.limpiar(); trazoId = 0; document.getElementById('vista-celular-doc').hidden = true; });
-  document.getElementById('btn-celular-doc').addEventListener('click', function () {
-    var caja = document.getElementById('caja-celular-doc'), e2 = document.getElementById('estado-celular-doc');
-    post(base + '/trazo-enlace', {}).then(function (d) {
-      trazoId = 0; caja.hidden = false; caja.style.display = 'flex';
-      document.getElementById('qr-celular-doc').innerHTML = d.qr; document.querySelector('#qr-celular-doc svg').style.cssText = 'width:100%;height:100%';
-      e2.textContent = 'Esperando tu firma…'; clearInterval(sondeo);
-      var vence = Date.now() + d.segundos * 1000, id = d.id;
-      sondeo = setInterval(function () {
-        if (Date.now() > vence) { clearInterval(sondeo); e2.textContent = 'El enlace venció. Genera otro.'; return; }
-        fetch(base + '/trazo-estado?t=' + id, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
-          if (r.recibido) { clearInterval(sondeo); trazoId = id; var im = document.getElementById('vista-celular-doc'); im.src = r.png; im.hidden = false; e2.textContent = 'Firma recibida. Revísala y confirma abajo.'; }
-        }).catch(function () {});
-      }, 2000);
-    }).catch(function (e) { e2.textContent = e.message; caja.hidden = false; caja.style.display = 'flex'; });
-  });
+  document.getElementById('pad-borrar-doc').addEventListener('click', function () { if (pad) pad.limpiar(); });
+  OficioTrazo.celular({ boton: document.getElementById('btn-celular-doc'), pad: { cargar: function (png, listo) { pad.cargar(png, listo); } }, csrf: csrf, enlace: base + '/trazo-enlace', estado: base + '/trazo-estado' });
   btn.addEventListener('click', function () {
-    var datos = { pagina: document.getElementById('aut-pagina').value, posicion: document.getElementById('aut-posicion').value };
-    if (trazoId) datos.trazo_id = trazoId;
-    else if (pad && !pad.vacio()) datos.trazo_png = pad.png();
+    var datos = {}, areas = {}, falta = false;
+    Object.keys(visores).forEach(function (d) { areas[d] = visores[d].area(); if (!areas[d]) falta = true; });
+    if (falta) { msg('Espera a que carguen los documentos para ver dónde va tu firma.', true); return; }
+    datos.areas = JSON.stringify(areas);
+    if (pad && !pad.vacio()) datos.trazo_png = pad.png();
     else { msg('Dibuja tu firma o captúrala con el celular.', true); return; }
     btn.disabled = true; msg('Estampando tu firma en los documentos…');
     post(base + '/firmar-autografa', datos).then(function (d) {

@@ -44,7 +44,9 @@ En este manual, el lugar de cada función se escribe así: {{menu:notificaciones
 
 ## Lo que espera tu firma
 
-Todo documento, constancia u oficio que debas firmar llega a un solo lugar: {{menu:firmas}}, pestaña «Por firmar», sin importar de qué área venga. Puedes guardar tu garabato para no dibujarlo cada vez (guía «¿Cómo guardar tu garabato de firma?»).
+Todo documento, constancia u oficio que debas firmar llega a un solo lugar: {{menu:firmas}}, pestaña «Por firmar», sin importar de qué área venga. Al firmar, tú eliges en el documento el lugar y el tamaño de tu firma.
+
+Para no dibujarla cada vez, guárdala en {{menu:perfil}}, «Mi garabato de firma»: la trazas ahí o en tu teléfono con un código QR, y la cambias o quitas cuando quieras (guía «¿Cómo guardar tu garabato de firma?»).
 
 ## Tu perfil y la seguridad de tu cuenta
 

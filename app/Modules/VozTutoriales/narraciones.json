@@ -433,14 +433,14 @@
      "texto": "Presiona el título de la solicitud. En «Documentos» abre cada archivo con «original»; junto al nombre está su huella SHA-256, que permite saber si alguien cambió el archivo."
     },
     {
+     "clave": "f0bbbe082872459d",
+     "tipo": "",
+     "texto": "En «Dónde va tu firma», arrastra el recuadro verde al lugar que te corresponde y cambia su tamaño desde la esquina. Los recuadros grises son de quienes ya firmaron."
+    },
+    {
      "clave": "e35ee4be6ad4a844",
      "tipo": "",
      "texto": "En «¿Cómo vas a firmar?», la «Firma electrónica» todavía dice «Aún no autorizada», así que queda marcada «Firma autógrafa (garabato)»."
-    },
-    {
-     "clave": "7a368d2933300b5f",
-     "tipo": "",
-     "texto": "Elige «Página de la firma» y «Posición». Si no cambias nada, la firma va en la última página, abajo a la derecha."
     },
     {
      "clave": "022c52525f31388b",
@@ -1628,6 +1628,11 @@
      "texto": "Debajo del recuadro, presiona «Guardar este garabato para próximas firmas». Se guarda cifrado y solo tú lo ves. El documento no se firma hasta que tú lo confirmes."
     },
     {
+     "clave": "26825dfcdeff617d",
+     "tipo": "",
+     "texto": "También puedes guardarlo sin esperar un documento. En «Mi perfil», busca «Mi garabato de firma»: ahí lo dibujas, lo cambias o lo quitas, y con «Dibujarla en mi celular (QR)» lo trazas en tu teléfono."
+    },
+    {
      "clave": "3e8075454c0669cd",
      "tipo": "",
      "texto": "La próxima vez, tu garabato ya aparece en el recuadro al abrir el documento. Si dibujaste otro y quieres el guardado, presiona «Usar mi garabato guardado»."
@@ -1916,6 +1921,16 @@
      "clave": "effff3f9885fc74a",
      "tipo": "",
      "texto": "Al firmarse, se envía por correo al destinatario y aparece en sus oficios recibidos. En «Envío» compruebas que salió; si no se pudo mandar, ahí mismo te lo indica para que lo entregues por otro medio."
+    },
+    {
+     "clave": "f3903168d498b114",
+     "tipo": "",
+     "texto": "Si tu firma quedó mal puesta, no hace falta otro oficio: «Corregir firma» te deja moverla y firmar con el mismo número. Si ya se envió, el botón dice «Emitir de nuevo en sustitución», y tú decides cuándo avisar al destinatario."
+    },
+    {
+     "clave": "e65b16ad1c1278d3",
+     "tipo": "",
+     "texto": "¿Tienes varios oficios iguales? Con «Firmar en lote» los firmas de una vez. Antes ves la página de firma de cada uno y confirmas que todos son del mismo tipo y se firman en el mismo lugar."
     },
     {
      "clave": "733e72e679f43941",

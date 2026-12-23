@@ -70,7 +70,8 @@ $bt = $s['tipo'] === 'baja_temporal';
   <div style="max-width:640px">
     <label style="font-weight:600;display:block;margin:0 0 4px">Dibuja tu firma aquí (dedo, lápiz o ratón)</label>
     <canvas id="pad-firma" style="width:100%;height:170px;border:2px dashed var(--gris-300,#cbd5e1);border-radius:10px;background:#fff;display:block"></canvas>
-    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-mini" type="button" id="pad-borrar">Borrar</button></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-mini" type="button" id="pad-borrar">Borrar</button>
+      <button class="btn btn-mini" type="button" id="btn-celular">Capturarla con mi celular (QR)</button></div>
   </div>
   <div style="margin-top:14px"><button class="btn btn-primario" type="button" id="btn-decidir">Registrar decisión final</button>
     <span id="dec-estado" role="status" aria-live="polite" class="texto-suave" style="margin-left:8px"></span></div>
@@ -84,6 +85,7 @@ $bt = $s['tipo'] === 'baja_temporal';
   var url = <?= json_js(url('reinscripciones/revision/' . $id . '/resolver')) ?>, bt = <?= $bt ? 'true' : 'false' ?>;
   function msg(t, error) { est.textContent = t; est.style.color = error ? '#b91c1c' : ''; }
   document.getElementById('pad-borrar').addEventListener('click', function () { pad.limpiar(); });
+  OficioTrazo.celular({ boton: document.getElementById('btn-celular'), pad: pad, csrf: <?= json_js(\App\Core\Auth::csrfToken()) ?> });
   document.querySelectorAll('[data-todos]').forEach(function (b) {
     b.addEventListener('click', function () {
       var v = this.dataset.todos;

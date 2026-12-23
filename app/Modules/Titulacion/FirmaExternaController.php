@@ -211,7 +211,7 @@ final class FirmaExternaController extends TitulacionBase
     public function trazoEstado(string $id): void
     {
         $f = $this->propia($id);
-        $png = \App\Modules\Firmas\Trazo::ver((int) ($_GET['t'] ?? 0), (int) $f['id'], (int) Auth::id(), 'titulacion');
+        $png = \App\Modules\Firmas\Trazo::entregar((int) ($_GET['t'] ?? 0), (int) $f['id'], (int) Auth::id(), 'titulacion');
         $this->json(['ok' => true, 'recibido' => $png !== null, 'png' => $png !== null ? 'data:image/png;base64,' . base64_encode($png) : null]);
     }
 

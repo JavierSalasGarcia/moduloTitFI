@@ -60,12 +60,6 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
         <button class="btn btn-mini" type="button" id="btn-celular">Capturarla con mi celular (QR)</button>
       </div>
     </div>
-    <div id="caja-celular" hidden style="border:1px solid var(--gris-100,#dfe6e0);border-radius:10px;padding:12px;display:none;gap:14px;align-items:center;flex-wrap:wrap">
-      <div id="qr-celular" style="width:180px;height:180px;flex:none"></div>
-      <div style="flex:1;min-width:200px"><strong>Escanea con tu celular</strong><p class="texto-suave" style="margin:4px 0">Se abre una hoja para firmar. El enlace sirve una sola vez y vence en 10 minutos.</p>
-        <p id="estado-celular" role="status" aria-live="polite" class="texto-suave" style="margin:4px 0"></p>
-        <img id="vista-celular" alt="Firma recibida del celular" hidden style="max-width:100%;max-height:120px;border:1px solid var(--gris-100,#dfe6e0);border-radius:6px;background:#fff"></div>
-    </div>
     <div><button class="btn btn-primario" type="button" id="btn-autografa" data-falta="<?= e(!$selloListo ? 'Falta cargar el sello de la Subdirección en Configuración (enlace de arriba).' : (!$gsListo ? 'Este servidor no tiene Ghostscript.' : '')) ?>">Estampar firma y sello, y firmar</button>
       <span id="auto-estado" role="status" aria-live="polite" class="texto-suave" style="margin-left:8px"></span></div>
   </div>
@@ -130,7 +124,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
 (function () {
   var csrf = <?= json_js(Auth::csrfToken()) ?>, base = <?= json_js(url('oficios/subdireccion/' . $id)) ?>;
   var bEf = document.getElementById('bloque-firma'), bAu = document.getElementById('bloque-autografa');
-  var pad = null, trazoId = 0, sondeo = null;
+  var pad = null;
   document.querySelectorAll('input[name=tipo-firma]').forEach(function (r) {
     r.addEventListener('change', function () {
       var auto = this.value === 'autografa'; bEf.hidden = auto; bAu.hidden = !auto;
@@ -146,27 +140,12 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
   if (!document.querySelector('input[name=tipo-firma][value=efirma]:checked')) { pad = OficioTrazo.montar(document.getElementById('pad-firma'), {}); }
   var est = document.getElementById('auto-estado'), btn = document.getElementById('btn-autografa');
   function msg(t, error) { est.textContent = t; est.style.color = error ? '#b91c1c' : ''; }
-  document.getElementById('pad-borrar').addEventListener('click', function () { if (pad) pad.limpiar(); trazoId = 0; document.getElementById('vista-celular').hidden = true; });
-  document.getElementById('btn-celular').addEventListener('click', function () {
-    var caja = document.getElementById('caja-celular'), e2 = document.getElementById('estado-celular');
-    post(base + '/firma/trazo-enlace', {}).then(function (d) {
-      trazoId = 0; caja.hidden = false; caja.style.display = 'flex';
-      document.getElementById('qr-celular').innerHTML = d.qr; document.querySelector('#qr-celular svg').style.cssText = 'width:100%;height:100%';
-      e2.textContent = 'Esperando tu firma…'; clearInterval(sondeo);
-      var vence = Date.now() + d.segundos * 1000, id = d.id;
-      sondeo = setInterval(function () {
-        if (Date.now() > vence) { clearInterval(sondeo); e2.textContent = 'El enlace venció. Genera otro.'; return; }
-        fetch(base + '/firma/trazo-estado?t=' + id, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
-          if (r.recibido) { clearInterval(sondeo); trazoId = id; var im = document.getElementById('vista-celular'); im.src = r.png; im.hidden = false; e2.textContent = 'Firma recibida. Revísala y confirma abajo.'; }
-        }).catch(function () {});
-      }, 2000);
-    }).catch(function (e) { e2.textContent = e.message; caja.hidden = false; caja.style.display = 'flex'; });
-  });
+  document.getElementById('pad-borrar').addEventListener('click', function () { if (pad) pad.limpiar(); });
+  OficioTrazo.celular({ boton: document.getElementById('btn-celular'), pad: { cargar: function (png, listo) { pad.cargar(png, listo); } }, csrf: csrf, enlace: base + '/firma/trazo-enlace', estado: base + '/firma/trazo-estado' });
   btn.addEventListener('click', function () {
     var datos = {};
     if (btn.dataset.falta) { msg(btn.dataset.falta, true); return; }
-    if (trazoId) datos.trazo_id = trazoId;
-    else if (pad && !pad.vacio()) datos.trazo_png = pad.png();
+    if (pad && !pad.vacio()) datos.trazo_png = pad.png();
     else { msg('Dibuja tu firma o captúrala con el celular.', true); return; }
     btn.disabled = true; msg('Estampando firma, sello y trama (puede tardar unos segundos)…');
     post(base + '/firma/autografa', datos).then(function (d) {

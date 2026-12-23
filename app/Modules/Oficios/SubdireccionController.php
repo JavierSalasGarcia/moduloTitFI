@@ -222,7 +222,8 @@ final class SubdireccionController extends Controller
         $o = $this->oficio($id);
         $this->vista('sub_ver', ['titulo' => $o['numero_texto'] ?: 'Oficio (borrador)', 'o' => $o, 'historial' => OficiosSub::historial((int) $o['id']),
             'adjuntos' => Database::todas('SELECT id, nombre, bytes FROM ofs_adjuntos WHERE oficio_id = ? ORDER BY id', [(int) $o['id']]),
-            'puedeFirmar' => OficiosAccess::puedeFirmarOficio($o), 'area' => Areas::de((string) $o['serie'])]);
+            'puedeFirmar' => OficiosAccess::puedeFirmarOficio($o), 'entregado' => $o['estado'] === 'firmado' && OficiosSub::entregado($o),
+            'faltaAviso' => OficiosSub::sustitucionSinAviso((int) $o['id']), 'habil' => self::diaHabil(), 'area' => Areas::de((string) $o['serie'])]);
     }
 
     /** PDF: el firmado si ya se firmó; si no, la vista previa. */
@@ -230,7 +231,8 @@ final class SubdireccionController extends Controller
     {
         $this->redactar();
         $o = $this->oficio($id);
-        if ($o['estado'] === 'firmado' && $o['pdf_firmado']) {
+        $base = ($_GET['base'] ?? '') === '1' && OficiosAccess::puedeFirmarOficio($o);   // el oficio sin firma, para elegir el lugar de la firma
+        if (!$base && $o['estado'] === 'firmado' && $o['pdf_firmado']) {
             $f = self::carpeta() . '/' . basename((string) $o['pdf_firmado']);
             if (!is_file($f)) {
                 http_response_code(404);
@@ -239,7 +241,9 @@ final class SubdireccionController extends Controller
             Audit::record('oficios_sub', 'correcto', 'Descarga oficio #' . $o['id']);
             $bytes = (string) file_get_contents($f);
         } else {
-            $bytes = OficiosSub::pdf($o, true);
+            $marcas = null;
+            $bytes = OficiosSub::pdf($o, true, null, $marcas);
+            header('X-Firma-Caja: ' . json_encode(OficiosSub::cajaFirma($o, (array) $marcas)));   // dónde irá el garabato (miniaturas del lote)
         }
         $nombre = preg_replace('/[^A-Za-z0-9._-]+/', '-', (string) ($o['numero_texto'] ?: 'oficio-' . $o['id'])) . ($o['estado'] === 'firmado' ? '' : '-vista-previa') . '.pdf';
         // La vista previa de «Firmar» lo muestra dentro de la propia plataforma: solo se permite enmarcarlo desde este mismo sitio.
@@ -541,7 +545,7 @@ final class SubdireccionController extends Controller
     public function trazoEstado(string $id): void
     {
         $o = $this->oficio($id, true);
-        $png = Trazos::ver((int) ($_GET['t'] ?? 0), (int) $o['id'], (int) Auth::id());
+        $png = Trazos::consumir((int) ($_GET['t'] ?? 0), (int) $o['id'], (int) Auth::id());
         $this->json(['ok' => true, 'recibido' => $png !== null, 'png' => $png !== null ? 'data:image/png;base64,' . base64_encode($png) : null]);
     }
 
@@ -552,6 +556,9 @@ final class SubdireccionController extends Controller
         $lote = ($_POST['lote'] ?? '') === '1';
         if ($lote ? AccessControl::limited('ofs_firma_auto_lote:' . (int) Auth::id(), 600, 3600) : AccessControl::limited('ofs_firma_auto:' . (int) Auth::id(), 15, 300)) {
             $this->json(['ok' => false, 'error' => 'Demasiados intentos. Espera unos minutos.'], 429);
+        }
+        if ($lote && $this->post('confirma_lote') !== '1') {
+            $this->json(['ok' => false, 'error' => 'Confirma que todos los oficios son del mismo tipo y se firman en el mismo lugar. Recarga la página si no ves la casilla.'], 422);
         }
         @set_time_limit(180);
         try {
@@ -595,6 +602,81 @@ final class SubdireccionController extends Controller
             Audit::record('oficios_sub_firma', 'error', 'Firma autógrafa del oficio #' . $o['id'] . ': ' . $e->getMessage());
             $this->json(['ok' => false, 'error' => $e->getMessage()], 422);
         }
+    }
+
+    // ------------------------------------------------------------------ corregir la firma de un oficio firmado
+
+    /** Día en que se puede avisar: hábil según el calendario escolar (nunca en vacaciones ni fin de semana). */
+    private static function diaHabil(): bool
+    {
+        return \App\Modules\Titulacion\Services\Calendario::esHabil(new \DateTimeImmutable('now', new \DateTimeZone('America/Mexico_City')));
+    }
+
+    public function corregirFirma(string $id): void
+    {
+        header('Cache-Control: no-store, private');
+        $o = $this->oficio($id, true);
+        if ($o['estado'] !== 'firmado' || $o['tipo_firma'] !== 'autografa') {
+            flash('error', 'Solo se corrige la firma de un oficio firmado con garabato.');
+            redirigir('oficios/subdireccion/' . $o['id']);
+        }
+        $marcas = null;
+        OficiosSub::pdf($o, true, null, $marcas);
+        $this->vista('sub_corregir_firma', ['titulo' => 'Corregir firma de ' . $o['numero_texto'], 'o' => $o, 'entregado' => OficiosSub::entregado($o), 'caja' => OficiosSub::cajaFirma($o, (array) $marcas),
+            'selloListo' => $o['serie'] !== Areas::SUBDIRECCION || Sello::existe(), 'gsListo' => Rasterizador::ejecutable() !== null]);
+    }
+
+    public function firmaCorregir(string $id): void
+    {
+        $o = $this->oficio($id, true);
+        if (AccessControl::limited('ofs_firma_auto:' . (int) Auth::id(), 15, 300)) {
+            $this->json(['ok' => false, 'error' => 'Demasiados intentos. Espera unos minutos.'], 429);
+        }
+        @set_time_limit(180);
+        try {
+            if ($this->post('sha') !== (string) $o['sha256'] || ($this->post('sustituye') === '1') !== OficiosSub::entregado($o)) {
+                throw new RuntimeException('El oficio cambió desde que abriste esta página. Recárgala.');
+            }
+            if ($o['serie'] === Areas::SUBDIRECCION && (!Sello::existe() || Sello::cargar() === null)) {
+                throw new RuntimeException('Falta cargar el sello de la Subdirección en Configuración.');
+            }
+            $caja = \App\Modules\Titulacion\Services\FirmaArea::area($_POST['area_p'] ?? null, $_POST['area_x'] ?? null, $_POST['area_y'] ?? null, $_POST['area_w'] ?? null, $_POST['area_h'] ?? null);
+            $sha = OficiosSub::corregirFirma($o, FirmaAutografa::limpiarTrazo(Trazos::png((string) ($_POST['trazo_png'] ?? ''))), $caja, $this->post('motivo'), self::carpeta());
+            \App\Core\FirmaAusencia::registrar('oficio', (int) $o['id'], Auth::id(), $sha);
+            Audit::record('oficios_sub_firma', 'correcto', 'Corrige la firma del oficio #' . $o['id'] . ' · ' . $o['numero_texto'] . ' · anula ' . substr((string) $o['sha256'], 0, 16));
+            flash('exito', 'Oficio firmado de nuevo con el mismo número. La versión anterior quedó anulada.');
+            $this->json(['ok' => true, 'url' => url('oficios/subdireccion/' . $o['id'])]);
+        } catch (RuntimeException $e) {
+            Audit::record('oficios_sub_firma', 'error', 'Corregir firma del oficio #' . $o['id'] . ': ' . $e->getMessage());
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 422);
+        }
+    }
+
+    /** Aviso de la sustitución al destinatario: solo cuando lo pide quien firma y en día hábil. */
+    public function avisarSustitucion(string $id): void
+    {
+        $o = $this->oficio($id, true);
+        if ($o['estado'] !== 'firmado' || !OficiosSub::sustitucionSinAviso((int) $o['id'])) {
+            flash('error', 'Este oficio no tiene un aviso pendiente.');
+        } elseif (!self::diaHabil()) {
+            flash('error', 'Hoy no es día hábil: el aviso se puede enviar al regreso de labores.');
+        } elseif (\App\Modules\Oficios\Services\Lote::entregaExterna($o)) {
+            // Su correo sale por fuera de la plataforma: aquí solo se deja la notificación en su bandeja.
+            $correo = $o['dest'] ? strtolower(Destinatarios::correoDe($o['dest'][0])) : '';
+            if ($correo !== '') {
+                \App\Modules\Notificaciones\Notificaciones::crear($correo, 'Oficio ' . $o['numero_texto'] . ' sustituido', 'Se emitió de nuevo el oficio ' . $o['numero_texto'] . ': ' . $o['asunto'] . '. La versión anterior queda sin efecto.', rtrim((string) App::config('app.url_publica', ''), '/') . '/eventos/oficios', 'oficios', null);
+            }
+            OficiosSub::anotar((int) $o['id'], 'aviso_sustitucion', $correo !== '' ? 'Notificación en su bandeja. El correo se envía por fuera de la plataforma.' : 'Sin correo del destinatario: avisarle por otro medio.');
+            flash('exito', $correo !== '' ? 'Se dejó la notificación en su bandeja. El correo de este oficio se envía por fuera de la plataforma.' : 'El destinatario no tiene correo registrado: avísale por otro medio.');
+        } else {
+            $r = Entrega::enviar($o);
+            flash($r === 'enviado' ? 'exito' : 'error', $r === 'enviado' ? 'Se avisó al destinatario y se le envió la versión nueva.' : 'No se pudo enviar el correo: hazle llegar el oficio por otro medio.');
+            if ($r !== 'enviado') {
+                OficiosSub::anotar((int) $o['id'], 'aviso_sustitucion', 'No salió por correo: hacérselo llegar por otro medio.');
+            }
+        }
+        Audit::record('oficios_sub', 'correcto', 'Aviso de sustitución del oficio #' . $o['id']);
+        redirigir('oficios/subdireccion/' . $o['id']);
     }
 
     /** Página del celular (sin sesión): se llega con el enlace de un solo uso del QR. */

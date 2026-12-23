@@ -47,6 +47,24 @@ final class GarabatoController extends Controller
         $this->json(200, ['ok' => true]);
     }
 
+    /** Enlace de un solo uso (QR) para dibujar el garabato en el celular y recibirlo en el lienzo que lo pidió. */
+    public function enlace(): void
+    {
+        $id = $this->exigir();
+        if (\App\Core\AccessControl::limited('firma_trazo_enlace:' . $id, 20, 600)) {
+            $this->json(429, ['ok' => false, 'error' => 'Demasiados intentos. Espera unos minutos.']);
+        }
+        $t = Trazo::crear(0, $id, 'personal');
+        $this->json(200, ['ok' => true, 'id' => $t['id'], 'qr' => Trazo::qr($t['token']), 'segundos' => 600]);
+    }
+
+    public function estado(): void
+    {
+        $id = $this->exigir();
+        $png = Trazo::entregar((int) ($_GET['t'] ?? 0), 0, $id, 'personal');
+        $this->json(200, ['ok' => true, 'recibido' => $png !== null, 'png' => $png !== null ? 'data:image/png;base64,' . base64_encode($png) : null]);
+    }
+
     public function quitar(): void
     {
         $id = $this->exigir();

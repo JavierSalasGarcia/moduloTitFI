@@ -9,19 +9,20 @@ Todo lugar donde alguien firma ofrece **dos opciones**: firma electrónica y fir
 
 | | Oficios de la Subdirección | Módulo Firmas (cualquier PDF, uno o varios firmantes) |
 |---|---|---|
-| Qué se estampa | Garabato + sello + QR + trama antialteración, quemados en la imagen de cada página (`Oficios\Services\FirmaAutografa`, Ghostscript) | Solo el garabato, con nombre, fecha y código, superpuesto en la página elegida; **sin QR ni trama** (`Firmas\FirmaAutografaPdf`, FPDI) |
+| Qué se estampa | Garabato + sello + QR + trama antialteración, quemados en la imagen de cada página (`Oficios\Services\FirmaAutografa`, Ghostscript) | Solo el garabato, con nombre, fecha y código, superpuesto en el recuadro que elige cada firmante; **sin QR ni trama** (`Firmas\FirmaAutografaPdf`, FPDI) |
 | El PDF queda | Imagen por página | Con su texto (se conserva) |
 | Verificación | `/oficios/verificar/{codigo}` y el QR | `/verificar-pdf` (pública) |
 
 ## Firmas: cómo funciona
 
-1. En `/firmas/{id}` quien tiene el turno elige «Firma autógrafa (garabato)»: dibuja en el lienzo o escanea el QR para dibujar en el
-   celular (`Firmas\Trazo`, tabla `firma_trazos`, enlace de un solo uso de 10 min, trazo cifrado que se borra al usarse).
+1. En `/firmas/{id}` quien tiene el turno elige «Firma autógrafa (garabato)»: coloca en cada documento el recuadro de su firma
+   («Dónde va tu firma»: PDF.js, `FirmaArea.visor` de `titulacion-firma-area.js`; se mueve, se cambia de tamaño y muestra en gris dónde
+   firmaron los demás) y dibuja en el lienzo o en el celular (ver «Relevo al celular»).
 2. `FirmasController::firmarAutografa` estampa el garabato en **todos los documentos vigentes** de la solicitud (anexos incluidos, no la
-   hoja de firmas), en la página y posición elegidas; varias firmas se apilan. Si FPDI no puede leer el PDF, se normaliza antes con
+   hoja de firmas), en el recuadro de cada documento (`areas`, JSON `{documento: {p,x,y,w,h}}` en puntos; sin él, abajo a la derecha de la última página, apiladas). Si FPDI no puede leer el PDF, se normaliza antes con
    Ghostscript. Luego avanza la ruta (secuencial o paralela) y regenera la hoja de firmas.
 3. Cada firma queda en `firma_autografas` (migración 089): código de 16 caracteres, firmante, orden, huella SHA-256 del PDF **antes** y
-   **después** de estamparla, página y posición. `firma_documentos.archivo_firmado` apunta al último PDF.
+   **después** de estamparla, página, posición y recuadro (`area`, migración 129). `firma_documentos.archivo_firmado` apunta al último PDF.
 4. El PDF lleva el registro en sus metadatos (Info): `TrazaFI_Firma_N` (código · fecha · firmante · huella previa), `TrazaFI_Codigo`,
    `TrazaFI_Registro` (folio) y `TrazaFI_Verificacion` (URL). Son informativos: lo que prueba la integridad es la huella guardada.
 
@@ -41,6 +42,27 @@ garabato dentro del recuadro con nombre, rol, fecha y código, y registra la hue
 la caja tiene sellos en varias hojas, se estampa en todas. Quien firma por enlace sin cuenta dibuja en la pantalla; el relevo por QR
 es solo con sesión.
 
+## Relevo al celular (QR)
+
+`OficioTrazo.celular({boton, pad, csrf, enlace?, estado?})` muestra el QR de un solo uso (10 min) y carga lo que se dibuja en el teléfono en
+el **mismo lienzo**: desde ahí se revisa, se borra, se guarda y se firma igual que si se hubiera dibujado en la computadora. El trazo
+viaja cifrado y se borra de la base en cuanto llega (`Trazo::entregar`). Sin rutas propias usa el relevo personal
+(`/firmas/mi-garabato/enlace` y `/estado`, contexto `personal`), que sirve en cualquier pantalla con sesión: Mi perfil, oficios por lote,
+corregir firma y altas y bajas. Una pantalla de firma nueva solo agrega el botón y esa llamada.
+
+## Oficios: lugar fijo, lote y corrección
+
+- El garabato va centrado sobre el nombre de quien firma (`OficiosSub::cajaFirma`); el sello lo acompaña. Altas y bajas también tienen lugar fijo.
+- **Lote** (`/oficios/subdireccion/firmar-lote`): miniatura de la página de firma de cada oficio seleccionado con su recuadro (la vista previa
+  responde `X-Firma-Caja`; se cargan solo las visibles) y casilla obligatoria de que son del mismo tipo y lugar; el servidor la exige
+  (`confirma_lote`). Cambiar la selección la desmarca.
+- **Corregir firma** (`/{id}/corregir-firma`): quien firma mueve el recuadro (`ofs_oficios.firma_caja`) y firma de nuevo con el mismo número y
+  código. El PDF anterior se conserva en `storage/oficios_sub` y su huella y archivo quedan en el historial como versión anulada;
+  `/oficios/verificar` solo reconoce la nueva y avisa que hubo otra. **Nunca envía correos ni notificaciones.**
+- Si ya se entregó (`OficiosSub::entregado`: salió el correo o ya está en la bandeja del destinatario) la misma pantalla lo **emite de nuevo en
+  sustitución**. El aviso al destinatario es un botón aparte, solo en días hábiles (`Titulacion\Services\Calendario`); en oficios de entrega
+  externa deja la notificación y el correo se manda por fuera.
+
 ## Verificación pública (`/verificar-pdf`)
 
 Se sube el PDF (no se guarda), se calcula su SHA-256 y se busca en `firma_autografas.sha256_despues`:
@@ -57,7 +79,8 @@ pero la huella ya no coincidirá, y eso es lo que detecta la verificación.
 Quien firma no tiene que dibujar el garabato (ni usar el celular) en cada firma. Bajo cualquier lienzo
 (`OficioTrazo.montar`: Firmas, oficios de la Subdirección —uno y por lote—, formatos de Titulación y Posgrado) aparecen, para
 toda cuenta, «Usar mi garabato guardado», «Guardar este garabato para próximas firmas» y «Quitar el garabato guardado»; si ya hay
-uno guardado se carga solo. Es una conveniencia: el estampado, el código y la huella SHA-256 son los mismos que con un trazo nuevo.
+uno guardado se carga solo. En «Mi perfil» → «Mi garabato de firma» se guarda, cambia o quita sin esperar un documento (no aparece con
+«Entrar como…»). Es una conveniencia: el estampado, el código y la huella SHA-256 son los mismos que con un trazo nuevo.
 
 - Quién puede: toda persona con sesión propia (profesores, alumnos, personal; decisión del Subdirector Académico, 2026-12-21;
   `GarabatoGuardado::permitido`). La primera vez dibuja y elige «Guardar este garabato…»; después se carga solo y puede limpiarlo y

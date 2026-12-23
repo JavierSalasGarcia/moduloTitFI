@@ -43,6 +43,8 @@ return [
         'GET /firmas/mi-garabato'           => [\App\Modules\Firmas\GarabatoController::class, 'ver'],
         'POST /firmas/mi-garabato'          => [\App\Modules\Firmas\GarabatoController::class, 'guardar'],
         'POST /firmas/mi-garabato/quitar'   => [\App\Modules\Firmas\GarabatoController::class, 'quitar'],
+        'POST /firmas/mi-garabato/enlace'   => [\App\Modules\Firmas\GarabatoController::class, 'enlace'],
+        'GET /firmas/mi-garabato/estado'    => [\App\Modules\Firmas\GarabatoController::class, 'estado'],
         'GET /firmas/ayuda'                 => [FirmasController::class, 'ayuda'],
         'GET /firmas/certificado'           => [FirmasController::class, 'descargarCertificado'],
         'GET /firmas/documento/{id}'        => [FirmasController::class, 'descargarDocumento', 'token'],

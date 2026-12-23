@@ -50,6 +50,10 @@ return [
         'POST /oficios/subdireccion/{id}/firma/trazo-enlace' => [SubdireccionController::class, 'trazoEnlace'],
         'GET /oficios/subdireccion/{id}/firma/trazo-estado'  => [SubdireccionController::class, 'trazoEstado'],
         'POST /oficios/subdireccion/{id}/firma/autografa'    => [SubdireccionController::class, 'firmaAutografa'],
+        // Corregir la firma de un oficio ya firmado (o emitirlo de nuevo en sustitución, si ya se entregó).
+        'GET /oficios/subdireccion/{id}/corregir-firma'      => [SubdireccionController::class, 'corregirFirma'],
+        'POST /oficios/subdireccion/{id}/firma/corregir'     => [SubdireccionController::class, 'firmaCorregir'],
+        'POST /oficios/subdireccion/{id}/firma/avisar'       => [SubdireccionController::class, 'avisarSustitucion'],
         // Página del celular para dibujar la firma: enlace de un solo uso, sin sesión.
         'GET /oficios/trazo/{token}'                         => [SubdireccionController::class, 'trazoPagina', 'publico'],
         'POST /oficios/trazo/{token}'                        => [SubdireccionController::class, 'trazoRecibir', 'publico'],

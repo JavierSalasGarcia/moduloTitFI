@@ -511,3 +511,7 @@ En la pantalla de sesión de ambos Consejos, la solicitud y los antecedentes se 
 ### Insignia de notificaciones y guiones 14 a 26 (2026-12-21)
 - La insignia de Notificaciones usa el mismo conteo que la lista y se recalcula después de cada acción (`Router::despachar` borra `$_SESSION['_pendientes']` en cada POST).
 - Tutoriales: el catálogo vigente son 26 videos (27 guiones, el 13 en 13-A y 13-B), en `tools/tutoriales/CATALOGO.md`; sustituye al plan de unos 125. Los textos se leen y graban en `/herramientas/voz-tutoriales`. Ahí salen en gris los videos con todos sus párrafos grabados. Los 26 llevan láminas animadas que explican el procedimiento (cuáles y dónde: `tools/tutoriales/propuesta_animaciones.md`); todos los guiones se ensayaron el 2026-12-22.
+
+### Garabato en el perfil, lugar de la firma y corrección de oficios (2026-12-22)
+- «Mi garabato de firma» en Mi perfil; lo dibujado en el celular llega al mismo lienzo en todas las pantallas (`OficioTrazo.celular`), también en oficios por lote y altas y bajas.
+- «Firmas de documentos»: cada firmante coloca su recuadro en cada PDF (`firma_autografas.area`, migración 129). Oficios por lote: miniaturas y casilla obligatoria. «Corregir firma» y «Emitir de nuevo en sustitución», sin envíos automáticos. Ver `docs/FIRMA_AUTOGRAFA_DOCUMENTOS.md`.

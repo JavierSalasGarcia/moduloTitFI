@@ -5,13 +5,24 @@
   'use strict';
   var MIN_W = 60, MIN_H = 22;
 
-  function iniciar(o) {
-    var lib = global.pdfjsLib || global['pdfjs-dist/build/pdf'];
-    var visor = document.getElementById('visor'), msg = document.getElementById('visor-msg'), estado = document.getElementById('area-estado');
-    var form = document.getElementById('form-firma'), error = document.getElementById('firma-error');
-    var paginas = [], area = null, caja = null, trazoId = 0, sondeo = null;
+  var MM = 72 / 25.4;
 
-    function texto(t) { estado.textContent = t; }
+  /* Recuadro de las posiciones fijas de Firmas (FirmaAutografaPdf: bloque de 62 × 27 mm que se apila hacia arriba). */
+  function fija(a, paginas) {
+    var p = a.pagina === 'primera' ? 0 : paginas.length - 1, pg = paginas[p], w = 62 * MM, h = 27 * MM;
+    var x = a.posicion === 'abajo_izquierda' ? 12 * MM : (a.posicion === 'abajo_centro' ? (pg.w - w) / 2 : pg.w - w - 12 * MM);
+    return { p: p, x: x, y: Math.max(10 * MM, pg.h - 58 * MM - (a.nivel || 0) * h), w: w, h: h, nombre: a.nombre };
+  }
+  function seEnciman(a, b) { return a.p === b.p && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; }
+
+  /* Visor de un PDF con el recuadro de la firma. o = {visor, msg, texto(t), pdf, worker, sugerida, ocupadas, mover}
+   * sugerida: recuadro en puntos o 'auto' (abajo a la derecha, sin encimarse con las firmas anteriores).
+   * mover: la página se desplaza con el dedo; el recuadro se arrastra o se lleva con un toque a otro lugar.
+   * Devuelve {area()}: página desde 0 y x, y, w, h en puntos. */
+  function montarVisor(o) {
+    var lib = global.pdfjsLib || global['pdfjs-dist/build/pdf'];
+    var visor = o.visor, msg = o.msg, texto = o.texto;
+    var paginas = [], area = null, caja = null;
 
     function pintarCaja() {
       if (!area || !paginas[area.p]) return;
@@ -25,14 +36,15 @@
         et.style.cssText = 'position:absolute;left:4px;top:2px;font:600 11px sans-serif;color:#2C5234;pointer-events:none';
         var asa = document.createElement('span');
         asa.className = 'asa';
-        asa.style.cssText = 'position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#2C5234;border-radius:3px;cursor:nwse-resize';
+        asa.style.cssText = 'position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#2C5234;border-radius:3px;cursor:nwse-resize' + (o.mover ? ';right:-11px;bottom:-11px;width:22px;height:22px' : '');
         caja.appendChild(et); caja.appendChild(asa);
         manipular(caja);
       }
       if (caja.parentNode !== pg.capa) pg.capa.appendChild(caja);
       caja.style.left = (area.x * pg.esc) + 'px'; caja.style.top = (area.y * pg.esc) + 'px';
       caja.style.width = (area.w * pg.esc) + 'px'; caja.style.height = (area.h * pg.esc) + 'px';
-      texto('Área marcada en la página ' + (area.p + 1) + '. Puedes moverla, cambiarle el tamaño desde la esquina o arrastrar otra en cualquier página.');
+      texto(o.mover ? 'Tu firma va en la página ' + (area.p + 1) + ' de ' + paginas.length + '. Arrastra el recuadro, cambia su tamaño desde la esquina o toca otro lugar para llevarlo ahí.'
+        : 'Área marcada en la página ' + (area.p + 1) + '. Puedes moverla, cambiarle el tamaño desde la esquina o arrastrar otra en cualquier página.');
     }
 
     function limitar() {
@@ -60,6 +72,15 @@
     // Arrastrar sobre una página dibuja un recuadro nuevo.
     function dibujable(pg, i) {
       var ini = null;
+      if (o.mover) {
+        pg.capa.addEventListener('click', function (e) {
+          if (!area || (e.target !== pg.capa && e.target !== pg.canvas)) return;
+          var r = pg.capa.getBoundingClientRect();
+          area = { p: i, x: (e.clientX - r.left) / pg.esc - area.w / 2, y: (e.clientY - r.top) / pg.esc - area.h / 2, w: area.w, h: area.h };
+          limitar(); pintarCaja();
+        });
+        return;
+      }
       pg.capa.addEventListener('pointerdown', function (e) {
         if (e.target !== pg.capa && e.target !== pg.canvas) return;
         e.preventDefault(); pg.capa.setPointerCapture(e.pointerId);
@@ -88,21 +109,22 @@
       d.style.left = (a.x * pg.esc) + 'px'; d.style.top = (a.y * pg.esc) + 'px'; d.style.width = (a.w * pg.esc) + 'px'; d.style.height = (a.h * pg.esc) + 'px';
       var s = document.createElement('span');
       s.textContent = 'Firmó ' + (a.nombre || '');
-      s.style.cssText = 'position:absolute;left:3px;top:1px;font:10px sans-serif;color:#334155';
+      s.style.cssText = 'position:absolute;left:3px;top:1px;font:10px sans-serif;color:#334155;max-width:calc(100% - 6px);max-height:100%;overflow:hidden';
       d.appendChild(s); pg.capa.appendChild(d);
     }
 
-    if (!lib) { msg.textContent = 'No se pudo cargar el visor de PDF. Recarga la página.'; return; }
+    var api = { area: function () { return area ? { p: area.p, x: +area.x.toFixed(1), y: +area.y.toFixed(1), w: +area.w.toFixed(1), h: +area.h.toFixed(1) } : null; } };
+    if (!lib) { msg.textContent = 'No se pudo cargar el visor de PDF. Recarga la página.'; return api; }
     lib.GlobalWorkerOptions.workerSrc = o.worker;
     lib.getDocument({ url: o.pdf, withCredentials: true }).promise.then(function (doc) {
       msg.remove();
-      var ancho = Math.max(320, visor.clientWidth - 24), cadena = Promise.resolve();
+      var ancho = Math.max(o.mover ? 200 : 320, visor.clientWidth - 24), cadena = Promise.resolve();
       for (var n = 1; n <= doc.numPages; n++) {
         (function (n) {
           cadena = cadena.then(function () { return doc.getPage(n); }).then(function (page) {
             var base = page.getViewport({ scale: 1 }), esc = Math.min(1.6, ancho / base.width), vp = page.getViewport({ scale: esc });
             var capa = document.createElement('div');
-            capa.style.cssText = 'position:relative;margin:0 auto 10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);touch-action:none;cursor:crosshair';
+            capa.style.cssText = 'position:relative;margin:0 auto 10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);' + (o.mover ? 'cursor:pointer' : 'touch-action:none;cursor:crosshair');
             capa.style.width = vp.width + 'px'; capa.style.height = vp.height + 'px';
             var canvas = document.createElement('canvas'), dpr = Math.min(2, global.devicePixelRatio || 1);
             canvas.width = Math.floor(vp.width * dpr); canvas.height = Math.floor(vp.height * dpr);
@@ -111,26 +133,45 @@
             var pg = { capa: capa, canvas: canvas, esc: esc, w: base.width, h: base.height };
             paginas[n - 1] = pg;
             dibujable(pg, n - 1);
-            (o.ocupadas || []).forEach(function (a) { if (a.p === n - 1) ocupada(pg, a); });
             return page.render({ canvasContext: canvas.getContext('2d'), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null }).promise;
           });
         })(n);
       }
       return cadena;
     }).then(function () {
-      if (o.sugerida && paginas[o.sugerida.p]) {
-        area = { p: o.sugerida.p, x: o.sugerida.x, y: o.sugerida.y, w: o.sugerida.w, h: o.sugerida.h };
+      var ocupadas = (o.ocupadas || []).map(function (a) { return a.posicion ? fija(a, paginas) : a; });
+      ocupadas.forEach(function (a) { if (paginas[a.p]) ocupada(paginas[a.p], a); });
+      var sugerida = o.sugerida;
+      if (sugerida === 'auto') {
+        ['abajo_derecha', 'abajo_centro', 'abajo_izquierda'].some(function (pos) {
+          for (var n = 0; n < 6; n++) {
+            var c = fija({ pagina: 'ultima', posicion: pos, nivel: n }, paginas);
+            if (!ocupadas.some(function (a) { return seEnciman(a, c); })) { sugerida = c; return true; }
+          }
+          return false;
+        });
+        if (sugerida === 'auto') sugerida = fija({ pagina: 'ultima', posicion: 'abajo_derecha', nivel: 0 }, paginas);
+      }
+      if (sugerida && paginas[sugerida.p]) {
+        area = { p: sugerida.p, x: sugerida.x, y: sugerida.y, w: sugerida.w, h: sugerida.h };
         limitar(); pintarCaja();
         visor.scrollTop = Math.max(0, caja.offsetTop + paginas[area.p].capa.offsetTop - 120);
       } else {
         texto('Arrastra sobre el documento para marcar el recuadro de tu firma.');
       }
-    }).catch(function () { msg.textContent = 'No se pudo mostrar el documento. Ábrelo en otra pestaña y recarga esta página.'; });
+    }).catch(function () { msg.textContent = 'No se pudo mostrar el documento. Ábrelo en otra pestaña y recarga esta página.'; if (!msg.parentNode) visor.insertBefore(msg, visor.firstChild); });
+    return api;
+  }
+
+  function iniciar(o) {
+    var estado = document.getElementById('area-estado'), form = document.getElementById('form-firma'), error = document.getElementById('firma-error'), sondeo = null;
+    var visorPdf = montarVisor({ visor: document.getElementById('visor'), msg: document.getElementById('visor-msg'), texto: function (t) { estado.textContent = t; },
+      pdf: o.pdf, worker: o.worker, sugerida: o.sugerida, ocupadas: o.ocupadas });
 
     // Garabato aquí o desde el celular.
     var pad = global.OficioTrazo ? global.OficioTrazo.montar(document.getElementById('pad-firma'), {}) : null;
     var vista = document.getElementById('vista-celular');
-    document.getElementById('pad-borrar').addEventListener('click', function () { if (pad) pad.limpiar(); trazoId = 0; vista.hidden = true; });
+    document.getElementById('pad-borrar').addEventListener('click', function () { if (pad) pad.limpiar(); vista.hidden = true; });
     var celular = document.getElementById('pad-celular');
     if (celular) celular.addEventListener('click', function () {
       var cajaQr = document.getElementById('caja-qr'), est = document.getElementById('qr-estado');
@@ -146,7 +187,7 @@
           sondeo = setInterval(function () {
             if (Date.now() > hasta) { clearInterval(sondeo); est.textContent = 'El código venció. Genera otro.'; return; }
             fetch(o.base + '/trazo-estado?t=' + d.id, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
-              if (r.recibido) { clearInterval(sondeo); trazoId = d.id; vista.src = r.png; vista.hidden = false; cajaQr.style.display = 'none'; }
+              if (r.recibido) { clearInterval(sondeo); if (pad) pad.cargar(r.png); cajaQr.style.display = 'none'; }   // llega al mismo lienzo: se puede guardar o borrar
             });
           }, 2500);
         }).catch(function (e) { error.textContent = e.message; });
@@ -157,16 +198,16 @@
 
     form.addEventListener('submit', function (e) {
       error.textContent = '';
+      var area = visorPdf.area();
       if (!area) { e.preventDefault(); error.textContent = 'Marca en el documento el área donde va tu firma.'; return; }
       var metodo = (form.querySelector('input[name="metodo"]:checked') || {}).value;
       if (metodo === 'autografa') {
-        if (trazoId) { document.getElementById('trazo-id').value = trazoId; }
-        else if (pad && !pad.vacio()) { document.getElementById('trazo-png').value = pad.png(); }
+        if (pad && !pad.vacio()) { document.getElementById('trazo-png').value = pad.png(); }
         else { e.preventDefault(); error.textContent = 'Dibuja tu firma (garabato) aquí o desde tu celular.'; return; }
       }
-      ['p', 'x', 'y', 'w', 'h'].forEach(function (k) { document.getElementById('area-' + k).value = k === 'p' ? area.p : area[k].toFixed(1); });
+      ['p', 'x', 'y', 'w', 'h'].forEach(function (k) { document.getElementById('area-' + k).value = area[k]; });
       form.querySelector('button[type="submit"]').disabled = true;
     });
   }
-  global.FirmaArea = { iniciar: iniciar };
+  global.FirmaArea = { iniciar: iniciar, visor: montarVisor };
 })(window);

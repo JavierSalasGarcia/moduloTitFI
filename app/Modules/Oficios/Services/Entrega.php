@@ -42,7 +42,7 @@ final class Entrega
         $enlace = $url . '/eventos/oficios';
         $area = Areas::de((string) ($o['serie'] ?? ''))['nombre'] ?? 'Subdirección Académica';
         $asunto = 'Oficio ' . $o['numero_texto'] . ' de la ' . $area;
-        $reenvio = Database::valor("SELECT COUNT(*) FROM ofs_historial WHERE oficio_id = ? AND accion = 'reabierto'", [$id]) > 0;
+        $reenvio = Database::valor("SELECT COUNT(*) FROM ofs_historial WHERE oficio_id = ? AND accion IN ('reabierto','sustituido')", [$id]) > 0;
         $texto = 'La ' . $area . ' de la Facultad de Ingeniería le envía el oficio ' . $o['numero_texto'] . ".\nAsunto: " . $o['asunto']
             . ($pdf !== null ? "\n\nSe adjunta el PDF firmado." : '')
             . ($reenvio ? "\n\nEste oficio sustituye a la versión que se le envió antes; la anterior queda sin efecto." : '')

@@ -27,6 +27,7 @@ use App\Modules\Oficios\Services\OficiosSub;
       <dt><strong>Huella (SHA-256)</strong></dt><dd style="margin:0;word-break:break-all"><small class="monoespacio"><?= e((string) $o['sha256']) ?></small></dd>
     </dl>
   </section>
+  <?php if (OficiosSub::anuladas((int) $o['id']) > 0): ?><section class="card"><p style="margin:0"><strong>Este oficio se firmó de nuevo.</strong> Solo es válida la versión de la fecha y la huella de arriba; las anteriores quedaron anuladas.</p></section><?php endif; ?>
   <section class="card">
     <h3 style="margin:0 0 6px;font-size:16px">Comprobar tu copia del PDF</h3>
     <p class="texto-suave" style="margin:0 0 10px">Elige el archivo PDF que recibiste. Su huella se calcula en tu navegador (el archivo no se sube) y se compara con la registrada.</p>

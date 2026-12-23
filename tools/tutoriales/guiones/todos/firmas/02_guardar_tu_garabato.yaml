@@ -42,9 +42,18 @@ pasos:
       - clic: "button:has-text('Guardar este garabato para próximas firmas')"
       - esperar_a: "button:has-text('Usar mi garabato guardado') >> visible=true"
   - decir: >-
+      También puedes guardarlo sin esperar un documento. En «Mi perfil», busca «Mi garabato de firma»: ahí lo dibujas, lo
+      cambias o lo quitas, y con «Dibujarla en mi celular (QR)» lo trazas en tu teléfono.
+    hacer:
+      - ir: "perfil"
+      - desplazar: "#mi-garabato"
+      - resaltar: "#pad-perfil"
+      - resaltar: "#pad-perfil-celular"
+  - decir: >-
       La próxima vez, tu garabato ya aparece en el recuadro al abrir el documento. Si dibujaste otro y quieres el guardado,
       presiona «Usar mi garabato guardado».
     hacer:
+      - quitar_resaltes: ""
       - menu: [Trámites, Firmas de documentos]
       - clic: "main a:has-text('{dos}')"
       - cargar: ""

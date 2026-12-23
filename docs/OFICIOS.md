@@ -14,7 +14,7 @@ Una sola entrada de menú, **«Emitir oficio»** (`/oficios/subdireccion`, la UR
 - Opciones: `fecha` fija (también decide el año del número y la leyenda), `compacto` (una página: letra de 10 pt y tablas de 8 pt; `tabla_pesos` = proporción de columnas) y `entrega_externa` (**al firmarse no sale correo ni notificación**; `Entrega::enviar` devuelve `externa`).
 - Tratamiento (`Lote::tratamiento`): título si lo hay; si no, «Profr.» o «Profra.» según el sexo registrado; sin ninguno, solo el nombre. **Nunca «Profr(a).»**. En el cuerpo, `{comisionado}` concuerda en género.
 - Un oficio firmado con fecha posterior no aparece en la bandeja de Oficios del destinatario hasta ese día.
-- Revisión, envío a firma y firma en lote (con sello y trama) son los de siempre.
+- Revisión, envío a firma y firma en lote (con sello y trama) son los de siempre. Miniaturas, casilla del lote, «Corregir firma» y emisión en sustitución: `docs/FIRMA_AUTOGRAFA_DOCUMENTOS.md`.
 
 ## Plantillas y justificantes
 - Al emitir se elige la plantilla (`Plantillas`): **Oficio libre** o **Justificante de faltas de alumnos** (periodo, motivo, lista «nombre; cuenta; grupo» y anexos PDF/JPG/PNG, hasta 6). El texto del justificante ya viene redactado; los anexos se pegan al final del mismo PDF (`Plantillas::unirAnexos`), así que la firma los cubre. Se guardan en `ofs_adjuntos`; los campos capturados, en `ofs_oficios.datos`.

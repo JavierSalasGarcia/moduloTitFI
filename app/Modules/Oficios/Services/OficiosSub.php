@@ -215,6 +215,65 @@ final class OficiosSub
         self::anotar($id, 'reabierto', mb_substr(trim($motivo) . ' (firma anterior: ' . substr((string) $o['sha256'], 0, 16) . ')', 0, 250));
     }
 
+    /** ¿El destinatario ya lo recibió? Por correo o porque ya aparece en su bandeja de Oficios. */
+    public static function entregado(array $o): bool
+    {
+        return (bool) Database::valor("SELECT 1 FROM ofs_historial WHERE oficio_id = ? AND accion = 'correo' LIMIT 1", [(int) $o['id']])
+            || (($o['fecha'] === null || (string) $o['fecha'] <= date('Y-m-d')) && (bool) Database::valor('SELECT 1 FROM ofs_oficio_destinos WHERE oficio_id = ? LIMIT 1', [(int) $o['id']]));
+    }
+
+    /** Se emitió de nuevo en sustitución y falta avisar al destinatario. */
+    public static function sustitucionSinAviso(int $id): bool
+    {
+        return Database::valor("SELECT accion FROM ofs_historial WHERE oficio_id = ? AND accion IN ('sustituido','correo','aviso_sustitucion') ORDER BY id DESC LIMIT 1", [$id]) === 'sustituido';
+    }
+
+    /** Versiones anuladas de un oficio firmado (para la página de verificación). */
+    public static function anuladas(int $id): int
+    {
+        return (int) Database::valor("SELECT COUNT(*) FROM ofs_historial WHERE oficio_id = ? AND accion IN ('firma_corregida','sustituido')", [$id]);
+    }
+
+    /**
+     * Vuelve a estampar un oficio firmado con garabato, con el recuadro elegido: mismo número, contenido y código. El PDF anterior se conserva
+     * en storage pero queda anulado en el historial, y la verificación solo reconoce el nuevo. No envía correos ni notificaciones.
+     * @param array{p:int,x:float,y:float,w:float,h:float} $caja
+     */
+    public static function corregirFirma(array $o, string $trazoPng, array $caja, string $motivo, string $carpeta): string
+    {
+        $id = (int) $o['id'];
+        if ($o['estado'] !== 'firmado' || ($o['tipo_firma'] ?? '') !== 'autografa' || !$o['pdf_firmado']) {
+            throw new RuntimeException('Solo se corrige la firma de un oficio firmado con garabato.');
+        }
+        $o['firma_caja'] = json_encode($caja);
+        $pdf = self::pdfAutografa($o, $trazoPng);
+        if ($pdf === '') {
+            throw new RuntimeException('No se pudo generar el PDF.');
+        }
+        $sha = hash('sha256', $pdf);
+        $nombre = ($o['codigo'] ?: bin2hex(random_bytes(8))) . '-' . substr($sha, 0, 10) . '.pdf';
+        if (file_put_contents($carpeta . '/' . $nombre, $pdf) === false) {
+            throw new RuntimeException('No se pudo guardar el PDF.');
+        }
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $act = Database::una('SELECT estado, sha256 FROM ofs_oficios WHERE id = ? FOR UPDATE', [$id]);
+            if (!$act || $act['estado'] !== 'firmado' || $act['sha256'] !== $o['sha256']) {
+                throw new RuntimeException('El oficio cambió mientras lo corregías. Recarga la página.');
+            }
+            $entregado = self::entregado($o);
+            Database::ejecutar('UPDATE ofs_oficios SET firma_caja = ?, pdf_firmado = ?, sha256 = ?, firmado_por = ?, firmado_en = NOW() WHERE id = ?', [$o['firma_caja'], $nombre, $sha, self::actorId(), $id]);
+            self::anotar($id, $entregado ? 'sustituido' : 'firma_corregida', mb_substr(trim($motivo) ?: 'Lugar de la firma', 0, 150) . '. Versión anterior anulada: firmada el ' . date('d/m/Y H:i', strtotime((string) $o['firmado_en'])) . ', huella ' . $o['sha256'] . ', archivo ' . $o['pdf_firmado'] . '.');
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            @unlink($carpeta . '/' . $nombre);
+            throw $e;
+        }
+        return $sha;
+    }
+
     /** Cancela; si ya tenía número, el número queda registrado como cancelado y no se reutiliza. */
     public static function cancelar(int $id, string $motivo): void
     {
@@ -263,6 +322,18 @@ final class OficiosSub
         return ($o['plantilla'] ?? 'libre') === Plantillas::JUSTIFICANTE ? Plantillas::unirAnexos($base, (int) $o['id']) : $base;
     }
 
+    /** Recuadro del garabato: centrado sobre el nombre o, si la firma se corrigió, el que se eligió. Puntos PDF, página desde 0. */
+    public static function cajaFirma(array $o, array $marcas): array
+    {
+        $c = json_decode((string) ($o['firma_caja'] ?? ''), true);
+        if (is_array($c)) {
+            return $c;
+        }
+        $alto = !empty($marcas['compacto']) ? 21.0 : 26.0;     // en el formato de una página el garabato no debe tapar la leyenda del año
+        $k = 72 / 25.4;
+        return ['p' => (int) $marcas['pagina'] - 1, 'x' => round(((float) $marcas['ancho'] / 2 - 33) * $k, 1), 'y' => round(((float) $marcas['y_nombre'] + 2 - $alto) * $k, 1), 'w' => round(66 * $k, 1), 'h' => round($alto * $k, 1)];
+    }
+
     /**
      * PDF con firma autógrafa: el oficio sin sello de e.firma, con el garabato del titular, el sello de la Subdirección y una trama
      * antialteración quemados en la imagen de cada página (FirmaAutografa). El QR del pie ya viene en el PDF.
@@ -273,16 +344,21 @@ final class OficiosSub
         $base = self::pdf($o, false, null, $marcas);
         $yn = (float) $marcas['y_nombre'];
         $ancho = (float) $marcas['ancho'];
-        $alto = !empty($marcas['compacto']) ? 21.0 : 26.0;     // en el formato de una página el garabato no debe tapar la leyenda del año
+        $mm = 25.4 / 72;
+        $de = self::cajaFirma(['firma_caja' => null] + $o, $marcas);
+        $c = self::cajaFirma($o, $marcas);
+        // El sello acompaña al garabato: se mueve lo mismo que el centro inferior del recuadro.
+        $dx = ($c['x'] + $c['w'] / 2 - $de['x'] - $de['w'] / 2) * $mm;
+        $dy = ($c['y'] + $c['h'] - $de['y'] - $de['h']) * $mm;
         return FirmaAutografa::estampar($base, [
             'semilla' => (string) ($o['numero_texto'] ?: ('oficio-' . $o['id'])) . '|' . (string) $o['codigo'],
-            'pagina_firma' => (int) $marcas['pagina'],
+            'pagina_firma' => (int) $c['p'] + 1,
             'firma' => $trazoPng,
-            'firma_caja' => ['x' => $ancho / 2 - 33, 'y' => $yn + 2 - $alto, 'w' => 66.0, 'h' => $alto],
+            'firma_caja' => ['x' => $c['x'] * $mm, 'y' => $c['y'] * $mm, 'w' => $c['w'] * $mm, 'h' => $c['h'] * $mm],
             // El sello de la Subdirección solo se estampa en sus oficios; las demás áreas aún no tienen sello propio.
             'sello' => $o['serie'] === Areas::SUBDIRECCION ? Sello::cargar() : null,
             // El sello se estampa a medias sobre el garabato y a medias sobre la leyenda del año, como un sello de goma real.
-            'sello_caja' => ['x' => $ancho / 2 + 13.81, 'y' => $yn - 41.67, 'w' => 37.38, 'h' => 46.35],   // 1.3 × 1.15 del tamaño original, con el mismo centro
+            'sello_caja' => ['x' => $ancho / 2 + 13.81 + $dx, 'y' => $yn - 41.67 + $dy, 'w' => 37.38, 'h' => 46.35],   // 1.3 × 1.15 del tamaño original, con el mismo centro
             'sello_giro' => -4.0,
             'titulo' => 'Oficio ' . $o['numero_texto'],
             'autor' => self::firmante((string) $o['serie'])['nombre'],

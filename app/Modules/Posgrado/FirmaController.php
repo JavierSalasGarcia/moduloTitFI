@@ -384,7 +384,7 @@ final class FirmaController extends PosgradoBase
     public function trazoEstado(string $id): void
     {
         $f = $this->paraTrazo($id);
-        $png = Trazo::ver((int) ($_GET['t'] ?? 0), (int) $f['id'], (int) Auth::id(), 'posgrado');
+        $png = Trazo::entregar((int) ($_GET['t'] ?? 0), (int) $f['id'], (int) Auth::id(), 'posgrado');
         $this->json(['ok' => true, 'recibido' => $png !== null, 'png' => $png !== null ? 'data:image/png;base64,' . base64_encode($png) : null]);
     }
 

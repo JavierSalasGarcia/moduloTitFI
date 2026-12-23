@@ -36,7 +36,7 @@ final class FirmaAutografaPdf
 
     /**
      * @param array{nombre:string,codigo:string,folio:string,fecha:string,pagina:string,posicion:string,nivel:int,titulo:string,
-     *              previas:array<int,array{codigo:string,nombre:string,fecha:string,sha:string}>,sha_antes:string} $d
+     *              previas:array<int,array{codigo:string,nombre:string,fecha:string,sha:string}>,sha_antes:string,area?:?array} $d
      */
     public static function estampar(string $origen, string $salida, string $trazoPng, array $d): void
     {
@@ -78,14 +78,15 @@ final class FirmaAutografaPdf
         if ($total < 1) {
             throw new RuntimeException('El PDF no tiene páginas.');
         }
-        $objetivo = $d['pagina'] === 'primera' ? 1 : $total;
+        $area = $d['area'] ?? null;
+        $objetivo = $area ? min(max(0, (int) $area['p']) + 1, $total) : ($d['pagina'] === 'primera' ? 1 : $total);
         for ($i = 1; $i <= $total; $i++) {
             $tpl = $pdf->importPage($i);
             $dim = $pdf->getTemplateSize($tpl);
             $pdf->AddPage($dim['orientation'], [$dim['width'], $dim['height']]);
             $pdf->useTemplate($tpl);
             if ($i === $objetivo) {
-                self::dibujar($pdf, (float) $dim['width'], (float) $dim['height'], $archivoPng, $d);
+                $area ? self::dibujarArea($pdf, (float) $dim['width'], (float) $dim['height'], $archivoPng, $d) : self::dibujar($pdf, (float) $dim['width'], (float) $dim['height'], $archivoPng, $d);
             }
         }
         // Registro de la firma en los metadatos del PDF (se conservan las firmas previas en orden).
@@ -102,6 +103,37 @@ final class FirmaAutografaPdf
         $pdf->meta('TrazaFI_Codigo', $d['codigo']);
         $pdf->meta('TrazaFI_Verificacion', rtrim((string) \App\Core\App::config('app.url_publica', 'https://fingenieria.mx'), '/') . '/' . self::URL_VERIFICAR);
         $pdf->Output('F', $salida);
+    }
+
+    /** Firma dentro del recuadro elegido (puntos PDF): garabato arriba y, debajo, nombre, fecha y código, a la escala del recuadro. */
+    private static function dibujarArea(object $pdf, float $ancho, float $alto, string $archivoPng, array $d): void
+    {
+        $mm = 25.4 / 72;
+        $w = min((float) $d['area']['w'] * $mm, $ancho - 4);
+        $h = min((float) $d['area']['h'] * $mm, $alto - 4);
+        $x = max(2.0, min($ancho - $w - 2, (float) $d['area']['x'] * $mm));
+        $y = max(2.0, min($alto - $h - 2, (float) $d['area']['y'] * $mm));
+        $k = max(0.5, min(1.4, $h / self::ALTO, $w / self::ANCHO));
+        $firma = max(3.0, $h - 11.0 * $k);
+        $info = getimagesize($archivoPng);
+        $relacion = $info && $info[1] > 0 ? $info[0] / $info[1] : 3.0;
+        $ww = min($w - 2, $firma * $relacion);
+        $hh = $ww / $relacion;
+        $pdf->Image($archivoPng, $x + ($w - $ww) / 2, $y + ($firma - $hh), $ww, $hh);
+        $pdf->SetDrawColor(70, 70, 70);
+        $pdf->SetLineWidth(0.2);
+        $pdf->Line($x + 2, $y + $firma + 0.5 * $k, $x + $w - 2, $y + $firma + 0.5 * $k);
+        $pdf->SetTextColor(25, 25, 25);
+        $pdf->SetXY($x, $y + $firma + 1.0 * $k);
+        foreach ([[$d['nombre'], 'B', 8.0, 3.6], ['Firma autógrafa · ' . $d['fecha'], '', 6.5, 3.2], ['Código ' . $d['codigo'] . ' · ' . $d['folio'], '', 6.5, 3.2]] as [$texto, $estilo, $pt, $renglon]) {
+            $texto = self::latin1((string) $texto);
+            $pdf->SetFont('Helvetica', $estilo, $pt * $k);
+            $largo = $pdf->GetStringWidth($texto);
+            if ($largo > $w - 1) {
+                $pdf->SetFont('Helvetica', $estilo, $pt * $k * ($w - 1) / $largo);
+            }
+            $pdf->Cell($w, $renglon * $k, $texto, 0, 2, 'C');
+        }
     }
 
     private static function dibujar(object $pdf, float $ancho, float $alto, string $archivoPng, array $d): void

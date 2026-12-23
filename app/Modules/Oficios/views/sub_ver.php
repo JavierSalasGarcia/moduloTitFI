@@ -1,9 +1,9 @@
 <?php
-/** @var array $o @var array $historial @var array $adjuntos @var bool $puedeFirmar @var ?array $area */
+/** @var array $o @var array $historial @var array $adjuntos @var bool $puedeFirmar @var ?array $area @var bool $entregado @var bool $faltaAviso @var bool $habil */
 use App\Core\Auth;
 use App\Modules\Oficios\Services\OficiosSub;
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
-$acciones = ['creado' => 'Creado', 'editado' => 'Editado', 'enviado' => 'Enviado a firma', 'anexo' => 'Anexo agregado', 'devuelto' => 'Devuelto por el titular', 'firmado' => 'Firmado', 'entrega_externa' => 'Sin envío automático', 'cancelado' => 'Cancelado'];
+$acciones = ['creado' => 'Creado', 'editado' => 'Editado', 'enviado' => 'Enviado a firma', 'anexo' => 'Anexo agregado', 'devuelto' => 'Devuelto por el titular', 'firmado' => 'Firmado', 'firma_corregida' => 'Firma corregida', 'sustituido' => 'Emitido de nuevo en sustitución', 'aviso_sustitucion' => 'Aviso de la sustitución', 'correo' => 'Correo', 'reabierto' => 'Reabierto', 'entrega_externa' => 'Sin envío automático', 'cancelado' => 'Cancelado'];
 $edita = in_array($o['estado'], ['borrador', 'en_firma'], true);
 ?>
 <p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion')) ?>">← Oficios</a></p>
@@ -54,6 +54,13 @@ $edita = in_array($o['estado'], ['borrador', 'en_firma'], true);
     <?php endif; ?>
     <?php if ($o['estado'] === 'en_firma' && $puedeFirmar): ?>
       <a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/firmar')) ?>">Firmar (e.firma o autógrafa)</a>
+    <?php endif; ?>
+    <?php if ($o['estado'] === 'firmado' && $puedeFirmar && $o['tipo_firma'] === 'autografa'): ?>
+      <a class="btn" href="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/corregir-firma')) ?>"><?= $entregado ? 'Emitir de nuevo en sustitución' : 'Corregir firma' ?></a>
+    <?php endif; ?>
+    <?php if ($o['estado'] === 'firmado' && $puedeFirmar && $faltaAviso): ?>
+      <?php if ($habil): ?><form method="post" action="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/firma/avisar')) ?>" onsubmit="return confirm('Se avisará al destinatario que esta versión sustituye a la anterior. ¿Enviar?')"><?= $csrf ?><button class="btn btn-primario" type="submit">Avisar al destinatario</button></form>
+      <?php else: ?><span class="texto-suave" style="align-self:center">Falta avisar al destinatario de la sustitución. Hoy no es día hábil: podrás enviarlo al regreso de labores.</span><?php endif; ?>
     <?php endif; ?>
     <?php if ($o['estado'] === 'firmado' && $puedeFirmar): ?>
       <form method="post" action="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/reabrir')) ?>" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" onsubmit="return confirm('El oficio dejará de aparecer como firmado hasta que lo firmes de nuevo, y se enviará otra vez al destinatario. ¿Reabrirlo?')"><?= $csrf ?>

@@ -64,10 +64,6 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
     <div><button class="btn btn-primario" type="button" id="btn-firmar"<?= $rfcRegistrado ? '' : ' disabled' ?>>Firmar oficios seleccionados</button>
       <button class="btn" type="button" id="btn-detener" hidden>Detener</button></div>
   </form>
-  <div id="lt-progreso" hidden style="margin-top:14px;max-width:560px">
-    <progress id="lt-barra" value="0" max="1" style="width:100%"></progress>
-    <p id="firma-estado" role="status" aria-live="polite" style="margin:6px 0 0"></p>
-  </div>
   <?php if ($certificadosSat === 0): ?><p class="texto-suave" style="font-size:13px;margin:12px 0 0">Aún no hay certificados del SAT cargados: la cadena quedará como «no verificada» hasta cargarlos en Configuración.</p><?php endif; ?>
 </section>
 
@@ -77,15 +73,26 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
   <?php if (!$selloListo): ?><p class="texto-suave" style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:10px 12px"><strong>Falta el sello:</strong> cárgalo en <a href="<?= e(url('oficios/subdireccion/configuracion')) ?>">Configuración</a>.</p><?php endif; ?>
   <?php if (!$gsListo): ?><p class="texto-suave" style="background:#fef2f2;border:1px solid #f3c1c1;border-radius:8px;padding:10px 12px">Este servidor no tiene Ghostscript, necesario para quemar la firma en el PDF.</p><?php endif; ?>
   <p style="margin:0 0 10px;background:#f3f8f3;border:1px solid var(--gris-100,#dfe6e0);border-radius:8px;padding:10px 12px">Tu garabato se descarta al firmar, salvo que uses «Guardar este garabato» (opción bajo el lienzo; se guarda cifrado y solo tú lo ves). Cada oficio tarda unos segundos en prepararse.</p>
+  <h4 style="margin:0 0 4px;font-size:16px">Dónde quedará tu firma</h4>
+  <p class="texto-suave" style="margin:0 0 8px">Página de la firma de cada oficio seleccionado; el recuadro verde es el lugar del garabato. Toca una para verla grande. </p>
+  <div id="lt-vistas" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-height:560px;overflow:auto;background:#eef1ee;border:1px solid var(--gris-100,#dfe6e0);border-radius:10px;padding:12px;margin-bottom:12px"></div>
+  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;margin-bottom:12px"><input type="checkbox" id="lt-confirma" style="margin-top:4px"><span>Confirmo que todos los oficios seleccionados son <strong>del mismo tipo</strong> y se firman <strong>en el mismo lugar</strong>.</span></label>
   <div style="display:grid;gap:10px;max-width:640px">
     <canvas id="pad-firma" style="width:100%;height:190px;border:2px dashed var(--gris-300,#cbd5e1);border-radius:10px;background:#fff;display:block"></canvas>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-mini" type="button" id="pad-borrar">Borrar</button>
+      <button class="btn btn-mini" type="button" id="btn-celular">Capturarla con mi celular (QR)</button>
       <button class="btn btn-primario" type="button" id="btn-autografa"<?= ($selloListo && $gsListo) ? '' : ' disabled' ?>>Firmar oficios seleccionados</button>
       <button class="btn" type="button" id="btn-detener-auto" hidden>Detener</button></div>
   </div>
 </section>
 
+<section class="card" id="lt-progreso" hidden>
+    <progress id="lt-barra" value="0" max="1" style="width:100%"></progress>
+    <p id="firma-estado" role="status" aria-live="polite" style="margin:6px 0 0"></p>
+</section>
+
 <script src="<?= e(url('assets/js/oficios-trazo.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/oficios-trazo.js'))) ?>"></script>
+<script src="<?= e(url('assets/vendor/pdfjs/pdf.min.js')) ?>"></script>
 <script src="<?= e(url('assets/js/vendor/forge.min.js?v=1.3.1')) ?>"></script>
 <script src="<?= e(url('assets/js/oficios-firma.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/oficios-firma.js'))) ?>"></script>
 <script>
@@ -99,7 +106,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
 
   function visibles() { return filas.filter(function (f) { return !f.hidden; }); }
   function sel(f) { return f.querySelector('.lt-sel'); }
-  function actualizar() { cuenta.textContent = filas.filter(function (f) { return sel(f).checked; }).length; }
+  function actualizar() { cuenta.textContent = filas.filter(function (f) { return sel(f).checked; }).length; if (window.ltVistas) ltVistas(); }
   function marcar(lista, v) { lista.forEach(function (f) { sel(f).checked = v; }); actualizar(); }
   document.getElementById('lt-todos').addEventListener('click', function () { marcar(visibles(), true); });
   document.getElementById('lt-ninguno').addEventListener('click', function () { marcar(filas, false); });
@@ -174,22 +181,80 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
   });
   if (!document.querySelector('input[name=tipo-firma][value=efirma]:checked')) { pad = OficioTrazo.montar(document.getElementById('pad-firma'), {}); }
   document.getElementById('pad-borrar').addEventListener('click', function () { if (pad) pad.limpiar(); });
+  OficioTrazo.celular({ boton: document.getElementById('btn-celular'), pad: { cargar: function (png, listo) { pad.cargar(png, listo); } }, csrf: csrf });
+
+  // Miniaturas de la página de la firma: solo se piden las que están a la vista, de dos en dos.
+  var vistas = document.getElementById('lt-vistas'), confirma = document.getElementById('lt-confirma'), tarjetas = {}, espera = [], activas = 0, clave = null;
+  var lib = window.pdfjsLib || window['pdfjs-dist/build/pdf'];
+  if (lib) lib.GlobalWorkerOptions.workerSrc = <?= json_js(url('assets/vendor/pdfjs/pdf.worker.min.js')) ?>;
+  function pintar(t) {
+    var hoja = t.querySelector('.lt-hoja');
+    return fetch(base + t.dataset.id + '/pdf', { credentials: 'same-origin' }).then(function (r) {
+      if (!r.ok) throw new Error();
+      var c = JSON.parse(r.headers.get('X-Firma-Caja') || 'null');
+      return r.arrayBuffer().then(function (b) { return lib.getDocument({ data: new Uint8Array(b) }).promise; }).then(function (doc) {
+        return doc.getPage((c ? c.p : 0) + 1).then(function (pg) {
+          var b = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 420 / b.width }), lienzo = document.createElement('canvas');
+          lienzo.width = vp.width; lienzo.height = vp.height; lienzo.style.cssText = 'width:100%;display:block';
+          return pg.render({ canvasContext: lienzo.getContext('2d'), viewport: vp }).promise.then(function () {
+            hoja.textContent = ''; hoja.appendChild(lienzo);
+            if (c) {
+              var m = document.createElement('div'); m.className = 'lt-caja';
+              m.style.cssText = 'position:absolute;border:2px solid #15803d;background:rgba(21,128,61,.18);box-sizing:border-box;left:' + (c.x / b.width * 100) + '%;top:' + (c.y / b.height * 100) + '%;width:' + (c.w / b.width * 100) + '%;height:' + (c.h / b.height * 100) + '%';
+              hoja.appendChild(m);
+            }
+            t.querySelector('small').textContent = 'Página ' + ((c ? c.p : 0) + 1) + ' de ' + doc.numPages;
+            doc.destroy();
+          });
+        });
+      });
+    }).catch(function () { hoja.textContent = 'No se pudo mostrar; ábrelo desde la cola.'; });
+  }
+  function atender() {
+    while (activas < 2 && espera.length) {
+      var t = espera.shift(); if (!t.isConnected || t.dataset.lista) continue;
+      t.dataset.lista = '1'; activas++; pintar(t).then(function () { activas--; atender(); });
+    }
+  }
+  var ojo = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting && !x.target.dataset.lista) { espera.push(x.target); } }); atender(); }, { root: vistas, rootMargin: '150px' });
+  window.ltVistas = function () {
+    var elegidas = filas.filter(function (f) { return sel(f).checked; }), ids = elegidas.map(function (f) { return f.getAttribute('data-id'); }).join(',');
+    if (ids === clave) return;
+    clave = ids; confirma.checked = false;   // al cambiar la selección se confirma de nuevo
+    var marco = document.createDocumentFragment();
+    elegidas.forEach(function (f) {
+      var id = f.getAttribute('data-id');
+      if (!tarjetas[id]) {
+        var a = document.createElement('a'); a.href = base + id + '/pdf'; a.target = '_blank'; a.rel = 'noopener'; a.dataset.id = id; a.className = 'lt-vista'; a.style.cssText = 'display:block;color:inherit;text-decoration:none;font-size:12px';
+        var h = document.createElement('div'); h.className = 'lt-hoja'; h.style.cssText = 'position:relative;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);min-height:190px;padding:0';
+        h.textContent = 'Cargando…';
+        var n = document.createElement('strong'); n.textContent = f.cells[1].textContent.trim(); n.style.cssText = 'display:block;margin-top:4px;word-break:break-word';
+        a.appendChild(h); a.appendChild(n); a.appendChild(document.createElement('small')); tarjetas[id] = a;
+      }
+      marco.appendChild(tarjetas[id]);
+    });
+    ojo.disconnect(); vistas.textContent = ''; vistas.appendChild(marco);
+    if (!elegidas.length) vistas.textContent = 'Selecciona oficios en la cola para ver dónde quedará tu firma.';
+    Array.prototype.forEach.call(vistas.children, function (t) { ojo.observe(t); });
+  };
+  if (lib) ltVistas(); else vistas.textContent = 'No se pudo cargar el visor de PDF. Recarga la página.';
   var btnAu = document.getElementById('btn-autografa'), stopAu = document.getElementById('btn-detener-auto');
   stopAu.addEventListener('click', function () { detener = true; stopAu.disabled = true; msg('Deteniendo al terminar el oficio en curso…'); });
   btnAu.addEventListener('click', function () {
     var elegidas = filas.filter(function (f) { return sel(f).checked; });
     document.getElementById('lt-progreso').hidden = false;
     if (!elegidas.length) { msg('Selecciona al menos un oficio.', true); return; }
-    if (!pad || pad.vacio()) { msg('Dibuja tu firma.', true); return; }
+    if (!confirma.checked) { msg('Revisa las páginas de firma y marca la casilla: todos deben ser del mismo tipo y firmarse en el mismo lugar.', true); confirma.focus(); return; }
+    if (!pad || pad.vacio()) { msg('Dibuja tu firma o captúrala con el celular.', true); return; }
     if (!confirm('Se firmarán ' + elegidas.length + ' oficio(s) con tu firma autógrafa y el sello. ¿Continuar?')) return;
     var png = pad.png(), i = 0, hechos = 0, fallos = [];
-    btnAu.disabled = true; stopAu.hidden = false; stopAu.disabled = false; detener = false;
+    btnAu.disabled = true; confirma.disabled = true; stopAu.hidden = false; stopAu.disabled = false; detener = false;
     barra.max = elegidas.length; barra.value = 0;
     function siguiente() {
       if (detener || i >= elegidas.length) return Promise.resolve();
       var fila = elegidas[i++], id = fila.getAttribute('data-id');
       ponerEstado(fila, 'Estampando…');
-      return post(base + id + '/firma/autografa', { trazo_png: png }).then(function () {
+      return post(base + id + '/firma/autografa', { trazo_png: png, confirma_lote: '1' }).then(function () {
         hechos++; ponerEstado(fila, 'Firmado', '#166534'); sel(fila).checked = false; sel(fila).disabled = true;
       }).catch(function (e) {
         fallos.push(e.message); ponerEstado(fila, 'Error: ' + e.message, '#b91c1c');
@@ -200,7 +265,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
       });
     }
     siguiente().then(function () {
-      png = null; stopAu.hidden = true; btnAu.disabled = false; actualizar();
+      png = null; stopAu.hidden = true; btnAu.disabled = false; confirma.disabled = false; actualizar();
       msg((detener ? 'Detenido. ' : 'Listo. ') + 'Firmados: ' + hechos + (fallos.length ? ' · con error: ' + fallos.length + ' (' + fallos[0] + ')' : '') + '. Los firmados salen de la cola al recargar.', fallos.length > 0);
     });
   });
