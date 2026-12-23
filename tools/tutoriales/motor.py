@@ -413,6 +413,11 @@ class Grabador:
         self.cdp = None
         self.x, self.y = ANCHO / 2, ALTO / 2
         self.efecto = None        # segundo en que la última acción se vio en pantalla (clic, resalte, casilla, lista)
+        self.t0 = time.monotonic()  # lo que corre antes de grabar (`antes`) también mide; iniciar() lo vuelve a poner en cero
+        self.real = 0.0           # ese mismo segundo, sin descontar lo acelerado
+        self.no_antes = None      # segundo en que la voz nombra la acción: su efecto nunca se ve antes (visto)
+        self.voz_de = lambda t: None    # segundo en que la voz dice un texto antes de nombrar la acción en curso, o None
+        self.previos = []         # pasos intermedios de la acción en curso (grupos del menú), para el reporte
         self.recortes = []        # (desde, hasta, factor): tramos de pantalla que se reproducen más rápido
 
     # -- grabación
@@ -462,6 +467,15 @@ class Grabador:
 
     def ahora(self):
         return self.en_video(time.monotonic() - self.t0)
+
+    def visto(self):
+        """Va justo antes del efecto visible de una acción (el clic, el resalte, el trazo). El cursor ya llegó; si la voz todavía no
+        la nombra, espera. Así la pantalla nunca se adelanta, aunque el tiempo previsto para llegar (ADELANTO) sobre."""
+        if self.no_antes is not None:
+            falta = self.no_antes - self.ahora()
+            if falta > 0:
+                self.pausa(falta)
+        self.efecto, self.real = self.ahora(), time.monotonic() - self.t0 if self.grabando else 0.0
 
     def acelerar(self, desde, hasta, objetivo):
         """Reproduce más rápido la pantalla entre dos segundos para que la acción ocurra cuando la voz la nombra. Nunca toca
@@ -516,6 +530,7 @@ class Grabador:
         """Presiona sobre un elemento y arrastra hasta otro (p. ej. marcar horas en Auditorios y salas)."""
         _, x0, y0 = self._centro(desde)
         self.mover(x0, y0)
+        self.visto()
         self.pg.mouse.down()
         self.pausa(0.25)
         b = self.pg.locator(hasta).first.bounding_box()
@@ -533,14 +548,14 @@ class Grabador:
             self.pg.wait_for_timeout(int(dur * 1000 / pasos))
         self.x, self.y = x, y
 
-    def clic(self, sel, rapido=False):
+    def clic(self, sel, rapido=False, despues=None):
         loc, x, y = self._centro(sel)
-        self.mover(x, y, 0.3 if rapido else 0.55)
+        self.mover(x, y, 0.25 if rapido else 0.55)
         self.pausa(0.08 if rapido else 0.15)
-        self.efecto = self.ahora()
+        self.visto()
         self.pg.mouse.down()
         self.pg.mouse.up()
-        self.pausa(0.2 if rapido else 0.35)
+        self.pausa(despues if despues is not None else 0.2 if rapido else 0.35)
 
     def escribir(self, sel, texto, rapido=False):
         loc = self.pg.locator(sel).first
@@ -552,7 +567,7 @@ class Grabador:
             b = loc.bounding_box()
             self.mover(b['x'] + 14, b['y'] + b['height'] / 2)
             self.pausa(0.15)
-            self.efecto = self.ahora()
+            self.visto()
             self.pg.mouse.down()
             self.pg.mouse.up()
             self.pausa(0.35)
@@ -566,7 +581,7 @@ class Grabador:
         loc, x, y = self._centro(sel)
         self.mover(x, y)
         self.pausa(0.2)
-        self.efecto = self.ahora()
+        self.visto()
         try:
             loc.select_option(label=valor)
         except Exception:
@@ -576,14 +591,14 @@ class Grabador:
     def marcar(self, sel):
         loc, x, y = self._centro(sel)
         self.mover(x, y)
-        self.efecto = self.ahora()
+        self.visto()
         loc.check()
         self.pausa(0.35)
 
     def resaltar(self, sel):
         loc, x, y = self._centro(sel)
-        loc.evaluate("e => e.classList.add('tut-resalte')")
-        self.efecto = self.ahora()
+        self.visto()
+        loc.evaluate("e => (e.closest('.ux-combo') || e).classList.add('tut-resalte')")
         self.mover(x, y, 0.4)
 
     def quitar_resaltes(self):
@@ -592,6 +607,7 @@ class Grabador:
     def ir(self, ruta):
         self.pg.goto(BASE + ruta.lstrip('/'))
         self.pg.wait_for_load_state('networkidle')
+        self.visto()
         self.pausa(0.3)
 
     def lamina(self, archivo, paso):
@@ -614,7 +630,8 @@ class Grabador:
             f.onload = () => listo(); f.src = src + '#' + paso;
             document.documentElement.appendChild(f);
         })""", ['/__laminas/tools/tutoriales/laminas/%s.html' % archivo, paso])
-        self.efecto = self.ahora()             # ya se ve: entra en el reporte de sincronía
+        self.no_antes = None
+        self.visto()                           # ya se ve: entra en el reporte de sincronía
         if self.lamina_visible is None:
             self.lamina_visible = {'nombre': nombre, 'desde': self.efecto, 'minimo': 0.0}
             self.lamina_hasta = 0.0
@@ -684,7 +701,8 @@ class Grabador:
                     raise
                 self.pg.wait_for_load_state('domcontentloaded')
         self.soltar_lamina()
-        self.efecto = self.ahora()
+        if self.no_antes is None or self.no_antes <= self.ahora():     # si va antes de otra acción, lo que cuenta es el efecto de esa
+            self.visto()
 
     def _servir_lamina(self, ruta):
         """Las láminas y sus imágenes se leen de esta copia y no del servidor (/__laminas/… no existe en el sitio)."""
@@ -696,6 +714,7 @@ class Grabador:
             ruta.fulfill(path=str(archivo))
 
     def desplazar(self, sel):
+        self.visto()
         self.pg.locator(sel).first.evaluate("e => e.scrollIntoView({behavior: 'smooth', block: 'center'})")
         self.pausa(0.8)
 
@@ -1226,6 +1245,8 @@ def garabato(g, sel):
     ]
     for trazo in trazos:
         g.mover(*trazo[0], dur=0.35)
+        if trazo is trazos[0]:
+            g.visto()
         g.pg.mouse.down()
         for x, y in trazo[1:]:
             g.pg.mouse.move(x, y)
@@ -1296,6 +1317,7 @@ def subir(g, valor):
             raise RuntimeError('archivo_ejemplo.php: ' + (r.stdout + r.stderr).strip())
     with g.pg.expect_file_chooser() as elegido:
         g.clic(disparador)
+    abierto = g.efecto, g.real      # la voz nombra el campo: cuenta cuando se abre, no cuando se elige el archivo
     tam = '%d KB' % max(1, os.path.getsize(ruta) // 1024)
     g.pg.evaluate(EXPLORADOR_JS, [nombre, tam])
     g.pausa(0.6)
@@ -1305,23 +1327,39 @@ def subir(g, valor):
     g.clic('#tut-abrir')
     g.pg.evaluate("() => document.getElementById('tut-explorador')?.remove()")
     elegido.value.set_files(ruta)
+    g.efecto, g.real = abierto
     g.pausa(0.8)
 
 
 def menu(g, etiquetas):
-    """Navega por el menú lateral como lo haría una persona: [grupo, …, opción] por su texto visible."""
+    """Navega por el menú lateral como lo haría una persona: [grupo, …, opción] por su texto visible. Con voz, cada paso espera
+    a que se le nombre («abre el menú», el grupo, la opción); el que no se nombra ocurre justo antes del siguiente."""
+    final = g.no_antes
+    def paso(sel, dice, texto, margen, **kw):
+        """Clic en un paso previo a la opción: cuando la voz dice `dice` o, si no lo dice, `margen` s antes del siguiente."""
+        nombrado = g.voz_de(dice) if final is not None else None
+        g.no_antes = nombrado if nombrado is not None else (final - margen if final is not None else None)
+        objetivo = g.no_antes
+        g.clic(sel, rapido=True, **kw)
+        g.previos.append((texto, nombrado, objetivo, g.real))
+    grupos = etiquetas[:-1]
     # Con el menú plegado, se abre con su botón (si ya está abierto, otro clic lo cerraría).
     boton = g.pg.locator('#btn-menu-movil')
     if boton.is_visible() and boton.get_attribute('aria-expanded') != 'true':
-        g.clic('#btn-menu-movil', rapido=True)
-        g.pausa(0.25)
+        primero = next((v for v in (g.voz_de(t) for t in grupos) if v is not None), None) if final is not None else None
+        margen = final - primero + 0.6 if primero is not None else 0.3 + 0.6 * max(1, len(grupos))
+        paso('#btn-menu-movil', 'menú', 'botón del menú', margen)
     for i, t in enumerate(etiquetas):
         sel = '#menu-lateral :is(summary,a):has-text("%s") >> visible=true' % t
         es_grupo = g.pg.locator(sel).first.evaluate('e => e.tagName') == 'SUMMARY'
         if es_grupo and g.pg.locator(sel).first.evaluate('e => e.parentElement.open'):
             continue        # el grupo ya está abierto: un clic lo cerraría
+        if i < len(etiquetas) - 1:
+            paso(sel, t, t, 0.3 + 0.55 * (len(etiquetas) - 2 - i), despues=0.05)
+            continue
+        g.no_antes = final
         g.clic(sel, rapido=True)
-        if i == len(etiquetas) - 1 and not es_grupo:
+        if not es_grupo:
             g.pg.wait_for_load_state('networkidle')
             g.pausa(0.3)
 
@@ -1412,7 +1450,7 @@ def aprender_pausas(mediciones):
     """Suma, a las pausas de cada párrafo, el retraso medido de la pantalla frente a la voz. Devuelve si cambió algo."""
     pausas, cambio = _pausas(), False
     retraso, previa, vistas = {}, None, set()
-    for m in mediciones:
+    for m in (x for x in mediciones if x['palabra'] is not None):
         # Una lámina que espera el tiempo mínimo de la anterior del mismo párrafo no mejora con silencio al inicio.
         encadenada = m['accion'] == 'lamina' and previa is not None and previa['accion'] == 'lamina' and previa['clave'] == m['clave']
         previa = m
@@ -1816,27 +1854,52 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
                         frases.append((t_portada + desfase + inicio, wav, _con_datos(paso['decir'], contexto)))
                     acciones = paso.get('hacer', []) or []
                     tiempos, ancla = programar(acciones, palabras_de(wav) if wav else None, dur, contexto)
+                    palabras, previa = palabras_de(wav) if wav else None, 0
+                    propias = []                        # (entrada del reporte, segundo real del efecto)
                     libre = inicio                      # desde aquí la pantalla puede acelerarse sin tocar una mención ya vista
                     for accion, objetivo, anclada in zip(acciones, tiempos, ancla):
                         clave = next(iter(accion))
+                        # Lo que dice la voz entre la mención anterior y esta: ahí se buscan los pasos previos (grupos del menú).
+                        tramo = palabras[previa:anclada] if palabras and anclada is not None else []
+                        def voz_de(texto, tramo=tramo):
+                            k = _buscar(tramo, texto, 0)
+                            return None if k is None else inicio + tramo[k]['i']
+                        g.voz_de, g.previos = voz_de, []
+                        g.no_antes = inicio + objetivo if objetivo is not None else None
                         if objetivo is not None:
                             adelanto = ADELANTO.get(clave, 0.0)
                             if clave == 'menu':     # abre el menú y cada grupo antes de llegar a la opción nombrada
                                 v = accion['menu']
                                 adelanto = 0.75 * len(v if isinstance(v, list) else [v]) + 1.05
+                                dichos = [x for x in map(voz_de, ['menú', *(v[:-1] if isinstance(v, list) else [])]) if x is not None]
+                                if dichos:
+                                    adelanto = max(adelanto, g.no_antes - min(dichos) + 0.7)
                             espera = objetivo - adelanto - (g.ahora() - inicio)
                             if espera > 0:
                                 g.pausa(espera)
                         g.efecto = None
                         ejecutar(g, [accion], contexto)
+                        g.no_antes = None
+                        base = {'paso': len(sincronia_pasos), 'clave': os.path.basename(wav).split('_')[0][:16] if wav else ''}
+                        for texto, nombrado, previsto, real in g.previos:
+                            propias.append((dict(base, palabra=0 if nombrado is not None else None, accion=clave + ' (paso previo)',
+                                                 etiqueta=texto, voz=round(previsto - inicio, 2)), real))
+                        if objetivo is not None and g.efecto is not None:
+                            propias.append((dict(base, palabra=anclada, accion=clave, etiqueta=etiqueta(accion, contexto) or str(accion[clave])[:70],
+                                                 voz=round(objetivo, 2)), g.real))
                         if anclada is not None and g.efecto is not None:
+                            for _, nombrado, _, real in g.previos:      # lo ya nombrado queda donde está
+                                if nombrado is not None:
+                                    libre = max(libre, g.en_video(real) + 0.1)
                             if clave != 'lamina' and g.efecto - inicio - objetivo > 0.1:
                                 g.acelerar(libre, g.efecto, inicio + objetivo)
                             libre = g.efecto + 0.4
-                            sincronia.append({'paso': len(sincronia_pasos), 'clave': os.path.basename(wav).split('_')[0][:16],
-                                              'palabra': anclada, 'accion': clave, 'etiqueta': etiqueta(accion, contexto),
-                                              'voz': round(objetivo, 2), 'pantalla': round(g.efecto - inicio, 2),
-                                              'desfase': round(g.efecto - inicio - objetivo, 2)})
+                            previa = anclada + 1
+                    # Se mide al final del párrafo, ya con lo acelerado. «palabra» vacía: la voz no nombra la acción; no cuenta en el máximo.
+                    for x, real in propias:
+                        x['pantalla'] = round(g.en_video(real) - inicio, 2)
+                        x['desfase'] = round(x['pantalla'] - x['voz'], 2)
+                        sincronia.append(x)
                     sincronia_pasos.append(1)
                     avisar_dominio_en_pantalla(g, paso.get('decir') or '')
                     resto = dur - (g.ahora() - inicio)
@@ -1864,9 +1927,13 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
                 g.cerrar()
     with open(os.path.join(SALIDA, nombre + '_sincronia.json'), 'w', encoding='utf-8') as f:
         json.dump(sincronia, f, ensure_ascii=False, indent=1)
-    peor = max([abs(x['desfase']) for x in sincronia] or [0.0])
+    nombradas = [x for x in sincronia if x['palabra'] is not None]
+    peor = max([abs(x['desfase']) for x in nombradas] or [0.0])
     print('  sincronía %s: %d acciones ancladas a la voz, desfase máximo %.2f s%s' % (
-        formato, len(sincronia), peor, '' if peor <= TOLERANCIA_SYNC else '  (REVISAR: mayor que %.1f s)' % TOLERANCIA_SYNC), flush=True)
+        formato, len(nombradas), peor, '' if peor <= TOLERANCIA_SYNC else '  (REVISAR: mayor que %.1f s)' % TOLERANCIA_SYNC), flush=True)
+    for x in nombradas:
+        if abs(x['desfase']) > TOLERANCIA_SYNC:
+            print('    fuera de tolerancia: %s «%s», voz %.2f s, pantalla %.2f s (%+.2f)' % (x['accion'], x['etiqueta'], x['voz'], x['pantalla'], x['desfase']), flush=True)
     for x in laminas:
         print('  lámina %-18s a los %6.1f s: %4.1f s a la vista (mínimo %.1f)%s' % (
             x['lamina'], x['desde'], x['visible'], x['minimo'], '' if x['visible'] >= x['minimo'] - 0.05 else '  REVISAR'), flush=True)

@@ -533,9 +533,11 @@ toma, en `<clave>.palabras.json`); las acciones sin nombre se reparten entre las
 mención (carga de página, cambio de sesión, escritura larga), el motor inserta silencio en la voz **solo antes de que
 empiece el párrafo**, nunca dentro de él ni a mitad de una palabra, y vuelve a grabar (hasta `TUTORIALES_INTENTOS_SYNC`,
 3). Las pausas aprendidas quedan en `_trabajo/sincronia_pausas.json`. Un retraso dentro del párrafo que no se arregla con
-la pausa previa (p. ej. una página lenta justo después de la mención anterior) se queda y se reporta. Cada video deja
-`<nombre>_sincronia.json` con el desfase de cada acción anclada y el motor avisa si alguno pasa de
-`TUTORIALES_TOLERANCIA_SYNC` (0.3 s). No hace falta revisar el video cuadro por cuadro.
+la pausa previa (p. ej. una página lenta justo después de la mención anterior) se queda y se reporta. En `menu`, el
+botón del menú, cada grupo y la opción esperan cada uno a su propia palabra; un grupo que la voz no nombra se abre a lo más 0.3 s antes de
+la opción. Ninguna acción se ve antes de su palabra: `Grabador.visto()` espera justo antes de cada efecto visible. Cada video deja
+`<nombre>_sincronia.json` con el desfase de **todas** las acciones (`palabra: null` si la voz no la nombra; los pasos del menú salen como
+«(paso previo)») y el motor nombra cada una que pase de `TUTORIALES_TOLERANCIA_SYNC` (0.3 s). No hace falta revisar el video cuadro por cuadro.
 
 Comprobaciones automáticas: `voz_grabada.py` deja 0.25 s antes de la primera palabra y 0.4 s después de la última
 (`--relimpiar` vuelve a limpiar todas las tomas); `revisar_bordes` detiene el video si una toma empieza a menos de 0.1 s
