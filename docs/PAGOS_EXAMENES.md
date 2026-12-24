@@ -74,10 +74,10 @@ si son dos o más, en una carpeta comprimida:**
 Las etiquetas y el concentrado siempre incluyen a todos los profesores del corte, aunque se marquen solo algunas carreras. Las
 rutas de un solo documento (`corte/{id}/pdf-ICI`, `cuadernos`, `periodo/{periodo}/concentrado-pdf`…) siguen existiendo, sin botón.
 
-El botón «Configuración», al final de la página, abre los datos del periodo elegido: un costo por tipo de examen, centro de costo,
-proyecto y los nombres de quien elabora, autoriza y coteja. **Cada periodo tiene los suyos** y cambiarlos no mueve a los demás; la
-fecha y el folio son de cada corte. Los importes no se guardan: se calculan con el costo vigente al abrir la página o descargar.
-Un periodo nuevo empieza con los datos del último y el aviso de la carga pide revisar los costos.
+El botón «Configuración», al final de la página, abre `/herramientas/pagos-examenes/configuracion`: una tarjeta por periodo con sus
+tres costos por examen, centro de costo, proyecto y firmantes, y la fecha y el folio de cada corte. **Cada periodo tiene los suyos**
+y cambiarlos no mueve a los demás. «Añadir periodo» da de alta el siguiente (2027A…) con los datos del último, aun antes de cargar su
+reporte; uno sin reportes se puede quitar. Los importes no se guardan: se calculan con el costo vigente al abrir la página o descargar.
 
 Cuando un periodo tiene varios cortes, el selector ofrece primero el **periodo completo** (opción por omisión: junta todos los tipos y
 una sola etiqueta por profesor) y después cada corte por separado. Los tres tipos de examen se listan siempre; el que no tiene

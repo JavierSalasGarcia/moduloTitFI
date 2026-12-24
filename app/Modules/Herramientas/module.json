@@ -99,6 +99,22 @@
       "App\\Modules\\Herramientas\\PagosExamenesController",
       "paquete"
     ],
+    "GET /herramientas/pagos-examenes/configuracion": [
+      "App\\Modules\\Herramientas\\PagosExamenesController",
+      "configuracion"
+    ],
+    "POST /herramientas/pagos-examenes/configuracion": [
+      "App\\Modules\\Herramientas\\PagosExamenesController",
+      "agregarPeriodo"
+    ],
+    "POST /herramientas/pagos-examenes/configuracion/{periodo}": [
+      "App\\Modules\\Herramientas\\PagosExamenesController",
+      "guardarPeriodo"
+    ],
+    "POST /herramientas/pagos-examenes/configuracion/{periodo}/quitar": [
+      "App\\Modules\\Herramientas\\PagosExamenesController",
+      "quitarPeriodo"
+    ],
     "POST /herramientas/pagos-examenes/cargar": [
       "App\\Modules\\Herramientas\\PagosExamenesController",
       "cargar"

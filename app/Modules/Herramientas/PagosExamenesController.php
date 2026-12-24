@@ -209,19 +209,73 @@ final class PagosExamenesController extends Controller
         redirigir(self::RUTA);
     }
 
+    /** Página con los costos, firmantes y cortes de cada periodo. */
+    public function configuracion(): void
+    {
+        $this->acceso();
+        $this->vista('pagos_examenes_config', ['titulo' => 'Configuración de pagos de exámenes', 'periodos' => PagosExamenes::periodos(), 'siguiente' => PagosExamenes::periodoSiguiente()]);
+    }
+
+    public function agregarPeriodo(): void
+    {
+        $this->acceso();
+        $this->configurar(static function (): array {
+            $p = PagosExamenes::agregarPeriodo((string) ($_POST['periodo'] ?? ''));
+            return ['agregar_periodo', $p, 'Se añadió ' . $p . ' con los costos y firmantes del último periodo. Revísalos y guarda.', $p];
+        });
+    }
+
+    public function guardarPeriodo(string $periodo): void
+    {
+        $this->acceso();
+        $this->periodoExistente($periodo);
+        $this->configurar(static function () use ($periodo): array {
+            PagosExamenes::ajustarPeriodo($periodo, $_POST);
+            return ['configurar', $periodo, 'Se guardó ' . $periodo . '. Sus descargas ya salen con estos costos y firmantes.', $periodo];
+        }, $periodo);
+    }
+
+    public function quitarPeriodo(string $periodo): void
+    {
+        $this->acceso();
+        $this->periodoExistente($periodo);
+        $this->configurar(static function () use ($periodo): array {
+            PagosExamenes::quitarPeriodo($periodo);
+            return ['quitar_periodo', $periodo, 'Se quitó el periodo ' . $periodo . '.', ''];
+        }, $periodo);
+    }
+
+    /** Fecha y folio de un corte. */
     public function datos(string $id): void
     {
         $this->acceso();
         $c = $this->corte($id);
+        $this->configurar(static function () use ($c): array {
+            PagosExamenes::ajustarCorte($c, $_POST);
+            return ['datos', $c['periodo'] . ' corte ' . $c['numero'], 'Se guardaron la fecha y el folio del corte ' . $c['numero'] . ' de ' . $c['periodo'] . '.', (string) $c['periodo']];
+        }, (string) $c['periodo']);
+    }
+
+    private function periodoExistente(string $periodo): void
+    {
+        if (!PagosExamenes::periodoValido($periodo) || !PagosExamenes::periodo($periodo)) {
+            $this->corte('');                                     // responde «Página no encontrada»
+        }
+    }
+
+    /** Ejecuta un cambio de configuración, lo audita y regresa a la página, en el periodo tocado. @param callable():array{0:string,1:string,2:string,3:string} $hacer */
+    private function configurar(callable $hacer, string $ancla = ''): void
+    {
         try {
-            PagosExamenes::ajustar($c, $_POST);
-            Audit::record('pagos_examenes::datos', 'correcto', $c['periodo'] . ' corte ' . $c['numero']);
-            flash('exito', 'Datos guardados. Las descargas ya salen con estos costos y firmantes.');
+            [$accion, $detalle, $aviso, $ancla] = $hacer();
+            Audit::record('pagos_examenes::' . $accion, 'correcto', $detalle);
+            flash('exito', $aviso);
         } catch (\RuntimeException $e) {
             flash('error', $e->getMessage());
         }
-        redirigir(self::RUTA . '?corte=' . (isset($_POST['todo']) ? $c['periodo'] : $c['id']));
+        redirigir(self::RUTA . '/configuracion' . ($ancla !== '' ? '#p' . $ancla : ''));
     }
+
 
     public function eliminar(string $id): void
     {
@@ -234,7 +288,7 @@ final class PagosExamenesController extends Controller
         } catch (\RuntimeException $e) {
             flash('error', $e->getMessage());
         }
-        redirigir(self::RUTA);
+        redirigir(self::RUTA . '/configuracion#p' . $c['periodo']);
     }
 
     /** Documentos de un corte: excel-ICI, pdf-ICI, cuadernos, concentrado-pdf, concentrado-excel y etiquetas. */

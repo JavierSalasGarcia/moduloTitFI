@@ -239,11 +239,7 @@ final class PagosExamenes
             }
             $estrena = !Database::una('SELECT periodo FROM pex_periodos WHERE periodo = ?', [$periodo]);
             if ($estrena) {
-                $previo = Database::una('SELECT * FROM pex_periodos ORDER BY periodo DESC LIMIT 1') ?? [];
-                Database::ejecutar(
-                    'INSERT INTO pex_periodos (periodo, costo_unitario, costo_titulo, costo_segundo, centro_costo, proyecto, elaboro, autorizo, cotejo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                    [$periodo, $previo['costo_unitario'] ?? 69.5, $previo['costo_titulo'] ?? 0, $previo['costo_segundo'] ?? 0, $previo['centro_costo'] ?? '20501', $previo['proyecto'] ?? 'EXEEP1', $previo['elaboro'] ?? '', $previo['autorizo'] ?? '', $previo['cotejo'] ?? '']
-                );
+                self::estrenar($periodo);
             }
             $numero = 1 + (int) Database::valor('SELECT COALESCE(MAX(numero), 0) FROM pex_cortes WHERE periodo = ? FOR UPDATE', [$periodo]);
             Database::ejecutar('INSERT INTO pex_cortes (periodo, numero, examenes, repetidos, otros_conceptos, sin_profesor, cargado_por) VALUES (?, ?, ?, ?, ?, ?, ?)',
@@ -334,32 +330,81 @@ final class PagosExamenes
         return $r;
     }
 
-    /** Datos del formato que captura la persona: los del periodo valen para todos sus cortes; fecha y folio son del corte. */
-    public static function ajustar(array $corte, array $c): void
+    /** Alta de un periodo con los costos y firmantes del último capturado. */
+    private static function estrenar(string $periodo): void
     {
-        $costo = round((float) str_replace(',', '.', (string) ($c['costo_unitario'] ?? '')), 2);
-        if ($costo <= 0 || $costo > 99999) {
-            throw new RuntimeException('Escribe el costo unitario, por ejemplo 69.50.');
+        $previo = Database::una('SELECT * FROM pex_periodos ORDER BY periodo DESC LIMIT 1') ?? [];
+        Database::ejecutar(
+            'INSERT INTO pex_periodos (periodo, costo_unitario, costo_titulo, costo_segundo, centro_costo, proyecto, elaboro, autorizo, cotejo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [$periodo, $previo['costo_unitario'] ?? 69.5, $previo['costo_titulo'] ?? 0, $previo['costo_segundo'] ?? 0, $previo['centro_costo'] ?? '20501', $previo['proyecto'] ?? 'EXEEP1', $previo['elaboro'] ?? '', $previo['autorizo'] ?? '', $previo['cotejo'] ?? '']
+        );
+    }
+
+    /** Añade desde «Configuración» un periodo que todavía no tiene reporte cargado. */
+    public static function agregarPeriodo(string $periodo): string
+    {
+        $periodo = strtoupper(trim($periodo));
+        if (!preg_match('/^20\d\d[AB]$/D', $periodo)) {
+            throw new RuntimeException('Escribe el periodo con el año y la letra, por ejemplo 2027A.');
         }
-        $otro = static function (string $k) use ($c): float {
-            $v = round((float) str_replace(',', '.', (string) ($c[$k] ?? '0')), 2);
-            if ($v < 0 || $v > 99999) {
-                throw new RuntimeException('Revisa los costos por examen.');
+        if (self::periodo($periodo)) {
+            throw new RuntimeException('El periodo ' . $periodo . ' ya está en la lista.');
+        }
+        self::estrenar($periodo);
+        return $periodo;
+    }
+
+    /** Quita un periodo añadido por error; solo si no tiene reportes cargados. */
+    public static function quitarPeriodo(string $periodo): void
+    {
+        if ((int) Database::valor('SELECT COUNT(*) FROM pex_cortes WHERE periodo = ?', [$periodo]) > 0) {
+            throw new RuntimeException('El periodo ' . $periodo . ' ya tiene exámenes cargados y no se puede quitar.');
+        }
+        Database::ejecutar('DELETE FROM pex_periodos WHERE periodo = ?', [$periodo]);
+    }
+
+    /** El que sigue del último capturado: 2026A, 2026B, 2027A… */
+    public static function periodoSiguiente(): string
+    {
+        $u = (string) (Database::valor('SELECT MAX(periodo) FROM pex_periodos') ?: '');
+        if (!self::periodoValido($u)) {
+            return date('Y') . ((int) date('n') <= 6 ? 'A' : 'B');
+        }
+        return $u[4] === 'A' ? substr($u, 0, 4) . 'B' : ((int) substr($u, 0, 4) + 1) . 'A';
+    }
+
+    /** Costos, centro de costo, proyecto y firmantes de un periodo: valen para todos sus cortes. @param array<string,mixed> $c lo capturado */
+    public static function ajustarPeriodo(string $periodo, array $c): void
+    {
+        $monto = static function (string $k, string $nombre) use ($c): float {
+            $v = str_replace([' ', '$'], '', trim((string) ($c[$k] ?? '')));
+            $v = $v === '' ? '0' : (str_contains($v, '.') ? str_replace(',', '', $v) : str_replace(',', '.', $v));
+            if (!is_numeric($v) || (float) $v < 0 || (float) $v > 99999) {
+                throw new RuntimeException('Revisa el costo de «' . $nombre . '»: escribe solo el monto, por ejemplo 69.50.');
             }
-            return $v;
+            return round((float) $v, 2);
         };
-        $titulo = $otro('costo_titulo');
-        $segundo = $otro('costo_segundo');
+        $costos = [];
+        foreach (self::TIPOS as [$nombre, $columna]) {
+            $costos[] = $monto($columna, $nombre);
+        }
+        if ($costos[0] <= 0) {
+            throw new RuntimeException('Escribe el costo por examen extraordinario, por ejemplo 69.50.');
+        }
+        $t = static fn(string $k, int $max): string => mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($c[$k] ?? '')) ?? ''), 0, $max);
+        Database::ejecutar('UPDATE pex_periodos SET costo_unitario = ?, costo_titulo = ?, costo_segundo = ?, centro_costo = ?, proyecto = ?, elaboro = ?, autorizo = ?, cotejo = ? WHERE periodo = ?',
+            [...$costos, $t('centro_costo', 30), $t('proyecto', 30), $t('elaboro', 160), $t('autorizo', 160), $t('cotejo', 160), $periodo]);
+    }
+
+    /** Fecha y folio, que son de cada corte. @param array<string,mixed> $c lo capturado */
+    public static function ajustarCorte(array $corte, array $c): void
+    {
         $fecha = trim((string) ($c['fecha'] ?? ''));
         if ($fecha !== '' && !preg_match('/^\d{4}-\d\d-\d\d$/D', $fecha)) {
             throw new RuntimeException('La fecha no es válida.');
         }
-        $t = static fn(string $k, int $max): string => mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($c[$k] ?? '')) ?? ''), 0, $max);
-        Database::ejecutar('UPDATE pex_periodos SET costo_unitario = ?, costo_titulo = ?, costo_segundo = ?, centro_costo = ?, proyecto = ?, elaboro = ?, autorizo = ?, cotejo = ? WHERE periodo = ?',
-            [$costo, $titulo, $segundo, $t('centro_costo', 30), $t('proyecto', 30), $t('elaboro', 160), $t('autorizo', 160), $t('cotejo', 160), $corte['periodo']]);
-        if (isset($c['fecha']) || isset($c['folio'])) {          // al configurar todo el periodo no se envían: no se tocan
-            Database::ejecutar('UPDATE pex_cortes SET fecha = ?, folio = ? WHERE id = ?', [$fecha !== '' ? $fecha : null, $t('folio', 40), $corte['id']]);
-        }
+        $folio = mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($c['folio'] ?? '')) ?? ''), 0, 40);
+        Database::ejecutar('UPDATE pex_cortes SET fecha = ?, folio = ? WHERE id = ?', [$fecha !== '' ? $fecha : null, $folio, $corte['id']]);
     }
 
     /** Solo se puede retirar el último corte de un periodo (una carga equivocada): sus pagos vuelven a estar pendientes. */
