@@ -102,6 +102,7 @@ $base = 'herramientas/pagos-examenes';
           <label>Autorizó (Director)<input type="text" name="autorizo" maxlength="160" value="<?= e((string) $sel['autorizo']) ?>"></label>
           <label>Cotejo de Control Escolar<input type="text" name="cotejo" maxlength="160" value="<?= e((string) $sel['cotejo']) ?>"></label>
         </div>
+        <p class="texto-suave" style="margin:10px 0 0">Al guardar, los importes se recalculan y las siguientes descargas ya salen con el nuevo costo. Los costos y los firmantes valen para todos los cortes de <?= e((string) $sel['periodo']) ?>; la fecha y el folio, solo para este. Los archivos que ya descargaste no cambian: vuelve a descargarlos.</p>
         <div class="pex-fila"><button class="btn btn-primario" type="submit">Guardar</button></div>
       </form>
       <?php if ((int) $sel['numero'] === (int) $sel['ultimo']): ?>

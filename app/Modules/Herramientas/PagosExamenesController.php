@@ -174,7 +174,7 @@ final class PagosExamenesController extends Controller
         try {
             PagosExamenes::ajustar($c, $_POST);
             Audit::record('pagos_examenes::datos', 'correcto', $c['periodo'] . ' corte ' . $c['numero']);
-            flash('exito', 'Datos del formato guardados.');
+            flash('exito', 'Datos guardados. Las descargas ya salen con estos costos y firmantes.');
         } catch (\RuntimeException $e) {
             flash('error', $e->getMessage());
         }
