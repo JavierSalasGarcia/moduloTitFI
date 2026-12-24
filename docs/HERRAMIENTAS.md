@@ -26,5 +26,5 @@ Estadísticas de anuncios de trabajo de ingeniería: mapa, filtros y tableros. N
 
 ## Pagos de exámenes (`/herramientas/pagos-examenes`)
 
-Solo Subdirección Académica y Subdirección Administrativa. Con el reporte de referencias de Control Escolar arma la relación de pago
+Solo el Director, la Subdirección Académica, la Subdirección Administrativa y el Departamento de Contabilidad. Con el reporte de referencias de Control Escolar arma la relación de pago
 de exámenes extraordinarios por carrera, el concentrado por profesor y las etiquetas para sobres. Detalle en `docs/PAGOS_EXAMENES.md`.

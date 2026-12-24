@@ -4,7 +4,8 @@
 los exámenes extraordinarios que aplicó: la relación por carrera que firma al recibir el dinero (formato EXEXTIT001), el
 concentrado por profesor y las etiquetas para los sobres.
 
-- **Quién entra:** Subdirección Académica y Subdirección Administrativa (titular o personal del área) y el administrador;
+- **Quién entra:** el Director (la persona, no su personal), la Subdirección Académica, la Subdirección Administrativa y el
+  Departamento de Contabilidad (titular o personal del área; dependencia dada de alta en la migración 135) y el administrador;
   `PagosExamenes::puedeEntrar()` protege el menú y cada ruta. A los demás no les aparece y la dirección responde «Página no encontrada».
 - **Código:** `app/Modules/Herramientas/PagosExamenes.php` (lectura, cortes, numeración), `PagosExamenesDocs.php` (Excel y PDF),
   `PagosExamenesController.php`, `views/pagos_examenes.php`, `plantillas/formato_extras.xlsx`, migración 133 (`pex_*`).

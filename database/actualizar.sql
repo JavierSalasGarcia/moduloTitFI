@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-24 07:06)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-24 14:51)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (96 fuentes, en orden).
+-- a partir de las migraciones (97 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4760,4 +4760,15 @@ PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 SET @s = (SELECT IF(COUNT(*) = 0, "ALTER TABLE pex_periodos ADD COLUMN costo_segundo DECIMAL(8,2) NOT NULL DEFAULT 0 COMMENT 'Pago por examen a titulo de suficiencia de segundo curso' AFTER costo_titulo", 'DO 0')
           FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pex_periodos' AND COLUMN_NAME = 'costo_segundo');
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/135_departamento_de_contabilidad.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Departamento de Contabilidad como dependencia, para asignar ahí a su titular y darle «Pagos de exámenes». Repetible.
+
+INSERT INTO departamentos (id, clave, nombre, area_id, origen_mo)
+SELECT m.id, 'departamento_de_contabilidad', 'Departamento de Contabilidad',
+       (SELECT area_id FROM departamentos WHERE clave = 'subdireccion_administrativa' LIMIT 1), 'Alta en la plataforma (dic 2026)'
+FROM (SELECT MAX(id) + 1 AS id FROM departamentos) m
+WHERE NOT EXISTS (SELECT 1 FROM departamentos WHERE clave = 'departamento_de_contabilidad');
 

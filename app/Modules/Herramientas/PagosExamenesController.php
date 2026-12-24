@@ -13,7 +13,7 @@ final class PagosExamenesController extends Controller
 {
     private const RUTA = 'herramientas/pagos-examenes';
 
-    /** Solo las Subdirecciones Académica y Administrativa y la administración; a los demás la página no les existe. */
+    /** Solo la Dirección, las Subdirecciones Académica y Administrativa, Contabilidad y la administración; a los demás la página no les existe. */
     private function acceso(): void
     {
         header('Cache-Control: no-store, private, max-age=0');

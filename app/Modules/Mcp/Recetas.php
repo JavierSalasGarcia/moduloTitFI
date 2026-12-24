@@ -283,7 +283,7 @@ T,
                 'controlador' => 'app/Modules/Herramientas/PagosExamenes.php',
                 'campos' => ['costo_unitario', 'costo_titulo', 'costo_segundo', 'centro_costo', 'proyecto', 'elaboro', 'autorizo', 'cotejo'],
                 'texto' => <<<'T'
-Solo para la Subdirección Académica y la Subdirección Administrativa. Con el reporte de referencias de Control Escolar arma, por periodo, la relación de pago de exámenes (extraordinarios, a título de suficiencia y de segundo curso, cada tipo con su costo y su cuaderno) que firman los profesores al recibir el dinero.
+Solo para la Dirección, las Subdirecciones Académica y Administrativa y el Departamento de Contabilidad. Con el reporte de referencias de Control Escolar arma, por periodo, la relación de pago de exámenes (extraordinarios, a título de suficiencia y de segundo curso, cada tipo con su costo y su cuaderno) que firman los profesores al recibir el dinero.
 CONSULTAR: trazafi_abrir herramientas/pagos-examenes muestra los periodos con sus cortes (lista «Periodo», cada opción con el {id} del corte), y el total de lo elegido; herramientas/pagos-examenes/configuracion muestra los costos y firmantes de cada periodo; herramientas/pagos-examenes?corte={id} muestra otro corte y ?corte=2026A todo el periodo cuando tiene varios.
    Un corte reúne solo los exámenes que no estaban en cortes anteriores del periodo; los renglones y las páginas de cada cuaderno (carrera) siguen la numeración del corte anterior.
 CAMBIAR LOS COSTOS O FIRMANTES de un periodo: trazafi_enviar con ruta "herramientas/pagos-examenes/configuracion/{periodo}" (por ejemplo configuracion/2026A) y campos:

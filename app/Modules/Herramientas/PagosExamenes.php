@@ -5,6 +5,7 @@ namespace App\Modules\Herramientas;
 
 use App\Core\Auth;
 use App\Core\Database;
+use App\Modules\Titulacion\Services\Autoridades;
 use RuntimeException;
 use XMLReader;
 
@@ -39,12 +40,16 @@ final class PagosExamenes
     public const POR_ETIQUETA = 8;
     public const MAX_BYTES = 10 * 1024 * 1024;
     private const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
-    private const DEPENDENCIAS = ['subdireccion_academica', 'titular_de_la_subdireccion_academica', 'subdireccion_administrativa', 'titular_de_la_subdireccion_administrativa'];
+    private const DEPENDENCIAS = ['subdireccion_academica', 'titular_de_la_subdireccion_academica', 'subdireccion_administrativa', 'titular_de_la_subdireccion_administrativa', 'departamento_de_contabilidad'];
 
-    /** Entra la administración del sitio y las Subdirecciones Académica y Administrativa. */
+    /** Entra la administración del sitio, quien ocupa la Dirección, las Subdirecciones Académica y Administrativa y el Departamento de Contabilidad. */
     public static function puedeEntrar(): bool
     {
-        return Auth::tieneRol('admin') || (bool) array_intersect(Auth::deptoClaves(), self::DEPENDENCIAS);
+        if (Auth::tieneRol('admin') || array_intersect(Auth::deptoClaves(), self::DEPENDENCIAS)) {
+            return true;
+        }
+        $id = (int) Auth::id();
+        return $id > 0 && $id === (int) (Autoridades::director()['id'] ?? 0);
     }
 
     public static function periodoValido(string $p): bool

@@ -2,7 +2,7 @@
   "clave": "herramientas",
   "nombre": "Herramientas",
   "version": "1.2.0",
-  "descripcion": "Utilerías: el generador de QR trabaja en el navegador y no guarda nada; el observatorio de vacantes solo muestra estadísticas; «Pagos de exámenes» es de las Subdirecciones Académica y Administrativa.",
+  "descripcion": "Utilerías: el generador de QR trabaja en el navegador y no guarda nada; el observatorio de vacantes solo muestra estadísticas; «Pagos de exámenes» es de la Dirección, las Subdirecciones Académica y Administrativa y el Departamento de Contabilidad.",
   "roles": [],
   "consulta": [
     {
