@@ -59,6 +59,8 @@ def main():
         pag.evaluate("Promise.all([document.fonts.load('400 20px \"DM Sans\"'), document.fonts.load('700 20px \"DM Sans\"')])")
         total = pag.evaluate('([g, s, v]) => preparar(g, s, v)', [g, not o.voz and not o.sin_texto, o.version])
         print('Duración: %d:%04.1f, %d escenas' % (total // 60, total % 60, len(g)))
+        m = pag.evaluate('revisarMargenes()')
+        print('Márgenes: %d leyendas y %d renglones revisados; fuera: %s' % (m['textos'], m['renglones'], m['fuera'] or 'ninguno'))
         if o.fotos is not None:
             inicio, t = [], 0
             for p in g:

@@ -52,8 +52,16 @@ function hoja(p, color, relleno) { const o = S('g', {}, p), g = S('g', { transfo
   S('rect', { x: -20, y: -26, width: 40, height: 52, rx: 6, fill: relleno || F, stroke: color, 'stroke-width': 3 }, g); linea('M-10 -8 H10 M-10 6 H4', color, 3, g); return o; }
 function seudo(n) { let s = n * 9301 + 49297; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
 const banda = g => g.banda || g;
-function ajusta(e, max) { const w = e.getComputedTextLength(); if (w > (max || 1800)) e.setAttribute('font-size', parseFloat(e.getAttribute('font-size')) * (max || 1800) / w); return e; }
-const palabra = (p, t) => { const e = texto(banda(p), 960, K > 1 ? 850 : 905, t, 68 * K, BLANCO, 700); e.setAttribute('letter-spacing', '2'); return ajusta(e); };
+const ANCHO = 1640;   // ninguna leyenda pasa de aquí: deja 140 px de margen a cada lado
+function ajusta(e, max) { const w = e.getComputedTextLength(); if (w > (max || ANCHO)) e.setAttribute('font-size', parseFloat(e.getAttribute('font-size')) * (max || ANCHO) / w); return e; }
+/** Leyenda grande. Si no cabe en una línea, va en dos (partida donde queden más parejas) con letra menor; nunca sale del margen. */
+const palabra = (p, t) => { const e = texto(banda(p), 960, K > 1 ? 850 : 905, t, 68 * K, BLANCO, 700); e.setAttribute('letter-spacing', '2');
+  const w = e.getComputedTextLength(), pal = t.split(' ');
+  if (K > 1 && w > ANCHO && pal.length > 1) { let mejor = 1, dif = 1e9; for (let i = 1; i < pal.length; i++) { const d = Math.abs(pal.slice(0, i).join(' ').length - pal.slice(i).join(' ').length); if (d < dif) { dif = d; mejor = i; } }
+    const tam = 68 * K * .68; e.textContent = ''; e.setAttribute('font-size', tam); e.setAttribute('y', 850 - tam * 1.08);
+    [pal.slice(0, mejor), pal.slice(mejor)].forEach((l, i) => { const ts = S('tspan', { x: 960, dy: i ? tam * 1.08 : 0 }, e); ts.textContent = l.join(' '); });
+    const ancho = e.getBBox().width; if (ancho > ANCHO) e.setAttribute('font-size', tam * ANCHO / ancho); return e; }
+  return ajusta(e); };
 
 const ESCENAS = [];
 /* 0 · Título */
@@ -248,6 +256,7 @@ ESCENAS.push(g => {
 });
 
 /* Motor: una escena por párrafo, con fundido entre una y otra. */
+let TAM_SUB = 38;
 let grupos = [], pintan = [], inicio = [], total = 0, subt = null, pildora = null, trozos = [];
 function fondo() {
   S('rect', { width: 1920, height: 1080, fill: F });
@@ -269,7 +278,7 @@ function preparar(guion, conSubtitulos, version) {
     if (TEMA === 3) g.style.filter = 'drop-shadow(0 0 9px rgba(227,224,122,.30))';
     grupos.push(g); pintan.push(ESCENAS[i](dentro)); inicio.push(total); total += p.dur; });
   if (conSubtitulos) { if (TEMA === 3) { pildora = S('rect', { y: K > 1 ? 950 : 996, height: K > 1 ? 122 : 58, rx: K > 1 ? 61 : 29, fill: '#1A241D', opacity: 0 }); }
-    subt = texto(svg, 960, K > 1 ? (TEMA === 3 ? 1042 : 1046) : 1036, '', K > 1 && TEMA === 3 ? 92 : 38 * K, TEMA === 3 ? '#FFFFFF' : '#4F5A53', TEMA === 3 ? 700 : 400); }
+    TAM_SUB = K > 1 && TEMA === 3 ? 92 : 38 * K; subt = texto(svg, 960, K > 1 ? (TEMA === 3 ? 1042 : 1030) : 1036, '', TAM_SUB, TEMA === 3 ? '#FFFFFF' : '#4F5A53', TEMA === 3 ? 700 : 400); }
   const tope = K > 1 ? 30 : 66;
   trozos = guion.map(p => { const pal = p.texto.split(/\s+/), r = []; let a = 0, t = ''; pal.forEach((w, i) => { if (t && (t + ' ' + w).length > tope) { r.push([a, t]); a = i; t = w; } else t = t ? t + ' ' + w : w; }); r.push([a, t]); return r; });
   window.GUION_ = guion; return total;
@@ -284,8 +293,15 @@ window.pintar = function (t) {
   if (subt) { const habla = p.dur - (p.cola || PAUSA), n = Math.min(p.texto.split(/\s+/).length - 1, Math.floor(T / habla * p.texto.split(/\s+/).length));
     let x = ''; for (const [a, tx] of trozos[k]) if (a <= n) x = tx;
     if (k === 0 || (ultimo && K > 1 && T > cueSeg(p, 'que damos juntos') + 1.4)) x = '';
-    subt.textContent = x;
+    subt.textContent = x; subt.setAttribute('font-size', TAM_SUB); ajusta(subt);
     if (pildora) { const w = x ? subt.getComputedTextLength() + 64 * (K > 1 ? 1.6 : 1) : 0; pildora.setAttribute('x', 960 - w / 2); pildora.setAttribute('width', w); pildora.setAttribute('opacity', x ? .92 : 0); } }
+};
+/** Revisión: toda leyenda (y cada renglón del guion) debe caber entre los márgenes. Devuelve las que no. */
+window.revisarMargenes = function () {
+  const fuera = [], mira = (e, de) => { const b = e.getBoundingClientRect(); if (b.width && (b.left < 60 || b.right > 1860 || b.bottom > 1080 || b.top < 0)) fuera.push(de + ': ' + e.textContent + ' [' + Math.round(b.left) + '–' + Math.round(b.right) + ', abajo ' + Math.round(b.bottom) + ']'); };
+  svg.querySelectorAll('text').forEach(e => { if (e !== subt) mira(e, 'leyenda'); });
+  if (subt) trozos.forEach(t => t.forEach(([, x]) => { subt.textContent = x; subt.setAttribute('font-size', TAM_SUB); ajusta(subt); mira(subt, 'guion'); }));
+  return { textos: svg.querySelectorAll('text').length, renglones: trozos.reduce((n, t) => n + t.length, 0), fuera };
 };
 window.preparar = preparar;
 </script>
