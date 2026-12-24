@@ -45,11 +45,16 @@ los exámenes que no estaban en los cortes anteriores del periodo:
 
 ## Documentos
 
-- **Cuaderno por carrera**, en PDF y en Excel (el formato original con sus fórmulas). El Excel corta las páginas igual que el PDF.
-- **Concentrado por profesor** del corte o de todo el periodo (PDF y Excel): total y desglose con corte, cuaderno, renglón,
-  página, materia, cantidad e importe.
-- **Etiquetas para sobres**: 10 por hoja carta (2 × 5, de 101.6 × 50.8 mm), una por profesor con el mismo desglose; si un profesor
-  tiene más de 8 líneas ocupa otra etiqueta.
+La página tiene dos pasos: «1. Cargar el reporte» y «2. Descargar». En el segundo se elige el periodo (y el corte, si hay más de
+uno), se marcan las carreras y los tipos de archivo, y todo baja en **una carpeta comprimida** (`paquete`):
+
+- **Formato por carrera** en Excel (el formato original con sus fórmulas) y en PDF. El Excel corta las páginas igual que el PDF.
+- **Etiquetas para sobres**: 10 por hoja carta (2 × 5, de 101.6 × 50.8 mm), una por profesor con su total y el desglose con
+  cuaderno, renglón, página, materia, cantidad e importe; si un profesor tiene más de 8 líneas ocupa otra etiqueta.
+- **Concentrado por profesor** (PDF y Excel) con el mismo desglose.
+
+Las etiquetas y el concentrado siempre incluyen a todos los profesores del corte, aunque se marquen solo algunas carreras. Las
+rutas de un solo documento (`corte/{id}/pdf-ICI`, `cuadernos`, `periodo/{periodo}/concentrado-pdf`…) siguen existiendo, sin botón.
 
 «Datos del formato» (costo unitario, centro de costo, proyecto y los nombres de quien elabora, autoriza y coteja) se captura en
 la página y vale para el periodo; la fecha y el folio son de cada corte. Un periodo nuevo hereda los del anterior.

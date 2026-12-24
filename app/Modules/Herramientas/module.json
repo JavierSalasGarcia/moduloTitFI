@@ -95,6 +95,10 @@
       "App\\Modules\\Herramientas\\PagosExamenesController",
       "index"
     ],
+    "GET /herramientas/pagos-examenes/paquete": [
+      "App\\Modules\\Herramientas\\PagosExamenesController",
+      "paquete"
+    ],
     "POST /herramientas/pagos-examenes/cargar": [
       "App\\Modules\\Herramientas\\PagosExamenesController",
       "cargar"

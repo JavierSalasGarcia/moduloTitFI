@@ -1,116 +1,106 @@
 <?php
-/** Pagos de exámenes extraordinarios: carga del reporte por cortes y descarga de formatos, concentrado y etiquetas (docs/PAGOS_EXAMENES.md). */
-/** @var array $periodos */
+/** Pagos de exámenes extraordinarios: carga del reporte por cortes y descarga de lo elegido en una carpeta comprimida (docs/PAGOS_EXAMENES.md). */
+/** @var array $periodos @var ?array $sel corte elegido, con los datos de su periodo @var string[] $carreras las del corte elegido */
 use App\Core\Auth;
 use App\Modules\Herramientas\PagosExamenes;
 
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
 $base = 'herramientas/pagos-examenes';
-$n = static fn(int $v, string $uno, string $varios): string => number_format($v) . ' ' . ($v === 1 ? $uno : $varios);
 ?>
 <style>
-.pex-pasos{margin:8px 0 0;padding-left:20px;line-height:1.55}
-.pex-form{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:12px}
-.pex-form label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.9rem;margin:0}
-.pex-corte{border-top:1px solid var(--borde,#d9ddd6);padding-top:14px;margin-top:14px}
-.pex-corte h3{margin:0 0 4px}
-.pex-tabla{width:100%;border-collapse:collapse;margin:10px 0}
-.pex-tabla th,.pex-tabla td{padding:6px 8px;border-bottom:1px solid var(--borde,#e3e6df);text-align:left;vertical-align:middle}
-.pex-tabla td.num,.pex-tabla th.num{text-align:right;white-space:nowrap}
-.pex-botones{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.pex .card h2{margin:0 0 6px}
+.pex-pasos{margin:8px 0 0;padding-left:20px;line-height:1.5}
+.pex-fila{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:10px}
+.pex-fila label,.pex-datos label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.9rem;margin:0}
+.pex-grupo{border:0;padding:0;margin:12px 0 0}
+.pex-grupo legend{font-weight:700;font-size:.9rem;padding:0;margin-bottom:4px}
+.pex-casillas{display:flex;flex-wrap:wrap;gap:6px 18px}
+.pex-casillas label{display:flex;align-items:center;gap:6px;font-weight:400;margin:0}
 .pex-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px}
-.pex-datos label{display:flex;flex-direction:column;gap:4px;font-size:.88rem;font-weight:600;margin:0}
-@media (max-width:640px){.pex-tabla .pex-opc{display:none}}
+.pex details{margin-top:12px}
+.pex summary{cursor:pointer;font-weight:700}
 </style>
 <div class="pex">
   <section class="card">
-    <h2>Cargar un corte</h2>
-    <p>Sube el archivo que descarga el reporte de referencias de Control Escolar. Cada carga abre un <strong>corte</strong> con los exámenes extraordinarios que no estaban en los cortes anteriores, así que puedes repetirla en cualquier fecha sin que un pago se cuente dos veces. De los alumnos no se guarda nada.</p>
+    <h2>1. Cargar el reporte</h2>
+    <p style="margin:0">Sube el <strong>datos.xlsx</strong> del reporte de referencias de Control Escolar. Puedes subirlo las veces que quieras: solo entran los exámenes extraordinarios que no estaban, en un corte nuevo, y ningún pago se cuenta dos veces.</p>
     <details>
-      <summary style="cursor:pointer;font-weight:700">Cómo obtener el archivo</summary>
+      <summary>Cómo obtener el archivo</summary>
       <ol class="pex-pasos">
-        <li>Entra a <strong>Reportes</strong> del sistema de referencias de Control Escolar.</li>
-        <li>En <strong>Organismo académico</strong> elige «Facultad de Ingeniería» y, en <strong>Periodo</strong>, el periodo (por ejemplo, 2026B). Deja «Tipo de examen», «Profesor», «Materia» y «Grupo» en «Todos»: aquí se separan los extraordinarios.</li>
-        <li>Espera sin tocar nada: cada consulta tarda de dos a tres minutos, con cualquier filtro. Elegir más filtros no la acorta; cada cambio la repite.</li>
-        <li>Descarga con el botón de la flecha hacia abajo: se guarda <strong>datos.xlsx</strong>. Súbelo aquí sin abrirlo ni cambiarlo.</li>
+        <li>En el sistema de referencias de Control Escolar entra a <strong>Reportes</strong>.</li>
+        <li>Elige <strong>Organismo académico</strong> «Facultad de Ingeniería» y el <strong>Periodo</strong>. Deja lo demás en «Todos».</li>
+        <li>Espera de dos a tres minutos sin cambiar nada; más filtros no lo aceleran.</li>
+        <li>Descarga con la flecha hacia abajo y sube aquí el archivo tal como se guardó.</li>
       </ol>
     </details>
-    <form class="pex-form" method="post" enctype="multipart/form-data" action="<?= e(url($base . '/cargar')) ?>">
+    <form class="pex-fila" method="post" enctype="multipart/form-data" action="<?= e(url($base . '/cargar')) ?>">
       <?= $csrf ?>
       <label>Archivo del reporte (.xlsx)<input type="file" name="archivo" accept=".xlsx" required></label>
       <button class="btn btn-primario" type="submit">Cargar</button>
     </form>
   </section>
 
-  <?php if (!$periodos): ?>
-    <section class="card"><p>Todavía no hay periodos cargados.</p></section>
-  <?php endif; ?>
+  <?php if ($sel): ?>
+  <section class="card">
+    <h2>2. Descargar</h2>
+    <form class="pex-fila" method="get" action="<?= e(url($base)) ?>" style="margin-top:0">
+      <label>Periodo<select name="corte" onchange="this.form.submit()">
+        <?php foreach ($periodos as $p): foreach ($p['cortes'] as $c): ?>
+          <option value="<?= (int) $c['id'] ?>"<?= (int) $c['id'] === (int) $sel['id'] ? ' selected' : '' ?>><?= e($p['periodo'] . (count($p['cortes']) > 1 ? ' · corte ' . $c['numero'] : '')) ?></option>
+        <?php endforeach; endforeach; ?>
+      </select></label>
+      <noscript><button class="btn" type="submit">Ver</button></noscript>
+      <span class="texto-suave"><?= number_format((int) $sel['examenes']) ?> exámenes · <?= number_format((int) $sel['profesores']) ?> profesores · <?= e(PagosExamenes::dinero((int) $sel['examenes'] * (float) $sel['costo_unitario'])) ?></span>
+    </form>
 
-  <?php foreach ($periodos as $p): ?>
-  <section class="card" id="periodo-<?= e($p['periodo']) ?>">
-    <h2>Periodo <?= e($p['periodo']) ?></h2>
-    <?php if (count($p['cortes']) > 1): ?>
-      <div class="pex-botones">
-        <a class="btn" href="<?= e(url($base . '/periodo/' . $p['periodo'] . '/concentrado-pdf')) ?>" target="_blank" rel="noopener">Concentrado de todo el periodo (PDF)</a>
-        <a class="btn" href="<?= e(url($base . '/periodo/' . $p['periodo'] . '/concentrado-excel')) ?>">Concentrado de todo el periodo (Excel)</a>
+    <form method="get" action="<?= e(url($base . '/paquete')) ?>">
+      <input type="hidden" name="corte" value="<?= (int) $sel['id'] ?>">
+      <fieldset class="pex-grupo">
+        <legend>Carreras</legend>
+        <div class="pex-casillas">
+          <?php foreach ($carreras as $k): ?>
+            <label><input type="checkbox" name="carreras[]" value="<?= e($k) ?>" checked> <?= e(PagosExamenes::CARRERAS[$k][0] ?? $k) ?></label>
+          <?php endforeach; ?>
+        </div>
+      </fieldset>
+      <fieldset class="pex-grupo">
+        <legend>Archivos</legend>
+        <div class="pex-casillas">
+          <label><input type="checkbox" name="docs[]" value="excel" checked> Formato por carrera en Excel</label>
+          <label><input type="checkbox" name="docs[]" value="pdf" checked> Formato por carrera en PDF</label>
+          <label><input type="checkbox" name="docs[]" value="etiquetas" checked> Etiquetas para sobres</label>
+          <label><input type="checkbox" name="docs[]" value="concentrado" checked> Concentrado por profesor</label>
+        </div>
+      </fieldset>
+      <div class="pex-fila">
+        <button class="btn btn-primario" type="submit">Descargar carpeta comprimida</button>
+        <span class="texto-suave">Las etiquetas y el concentrado incluyen a todos los profesores del corte.</span>
       </div>
-    <?php endif; ?>
+    </form>
 
-    <?php foreach ($p['cortes'] as $c): $doc = $base . '/corte/' . $c['id'] . '/'; ?>
-    <div class="pex-corte" id="corte-<?= (int) $c['id'] ?>">
-      <h3>Corte <?= (int) $c['numero'] ?> · <?= e($n((int) $c['examenes'], 'examen', 'exámenes')) ?> · <?= e(PagosExamenes::dinero((int) $c['examenes'] * (float) $p['costo_unitario'])) ?></h3>
-      <p class="texto-suave" style="margin:0">Cargado el <?= e(fecha_corta((string) $c['cargado_en'])) ?> · <?= e($n((int) $c['profesores'], 'profesor', 'profesores')) ?><?= (int) $c['sin_profesor'] ? ' · ' . e($n((int) $c['sin_profesor'], 'examen quedó fuera por no tener profesor en el reporte', 'exámenes quedaron fuera por no tener profesor en el reporte')) : '' ?></p>
-
-      <table class="pex-tabla">
-        <thead><tr><th>Cuaderno</th><th class="num">Renglones</th><th class="num pex-opc">Páginas</th><th class="num">Exámenes</th><th class="num">Importe</th><th>Formato</th></tr></thead>
-        <tbody>
-        <?php foreach ($c['carreras'] as $clave => $k): ?>
-          <tr>
-            <td><strong><?= e($clave) ?></strong> <span class="pex-opc">· <?= e(PagosExamenes::CARRERAS[$clave][0] ?? $clave) ?></span></td>
-            <td class="num"><?= (int) $k['desde'] ?> a <?= (int) $k['hasta'] ?></td>
-            <td class="num pex-opc"><?= e((string) $k['paginas']) ?></td>
-            <td class="num"><?= number_format((int) $k['examenes']) ?></td>
-            <td class="num"><?= e(PagosExamenes::dinero((float) $k['importe'])) ?></td>
-            <td><a class="btn btn-mini" href="<?= e(url($doc . 'pdf-' . $clave)) ?>" target="_blank" rel="noopener">PDF</a> <a class="btn btn-mini" href="<?= e(url($doc . 'excel-' . $clave)) ?>">Excel</a></td>
-          </tr>
-        <?php endforeach; ?>
-        </tbody>
-      </table>
-
-      <div class="pex-botones">
-        <a class="btn btn-primario" href="<?= e(url($doc . 'cuadernos')) ?>" target="_blank" rel="noopener">Todos los cuadernos (PDF)</a>
-        <a class="btn" href="<?= e(url($doc . 'etiquetas')) ?>" target="_blank" rel="noopener">Etiquetas para sobres (PDF)</a>
-        <a class="btn" href="<?= e(url($doc . 'concentrado-pdf')) ?>" target="_blank" rel="noopener">Concentrado por profesor (PDF)</a>
-        <a class="btn" href="<?= e(url($doc . 'concentrado-excel')) ?>">Concentrado (Excel)</a>
-      </div>
-
-      <details>
-        <summary style="cursor:pointer;font-weight:700">Datos del formato</summary>
-        <form method="post" action="<?= e(url($base . '/corte/' . $c['id'] . '/datos')) ?>">
-          <?= $csrf ?>
-          <div class="pex-datos">
-            <label>Costo unitario por examen<input type="text" name="costo_unitario" inputmode="decimal" value="<?= e(number_format((float) $p['costo_unitario'], 2, '.', '')) ?>" required></label>
-            <label>Centro de costo<input type="text" name="centro_costo" maxlength="30" value="<?= e((string) $p['centro_costo']) ?>"></label>
-            <label>Proyecto<input type="text" name="proyecto" maxlength="30" value="<?= e((string) $p['proyecto']) ?>"></label>
-            <label>Fecha del formato (vacía: la del día)<input type="date" name="fecha" value="<?= e((string) ($c['fecha'] ?? '')) ?>"></label>
-            <label>Núm. de folio interno<input type="text" name="folio" maxlength="40" value="<?= e((string) $c['folio']) ?>"></label>
-            <label>Elaboró<input type="text" name="elaboro" maxlength="160" value="<?= e((string) $p['elaboro']) ?>"></label>
-            <label>Autorizó (Director)<input type="text" name="autorizo" maxlength="160" value="<?= e((string) $p['autorizo']) ?>"></label>
-            <label>Cotejo de Control Escolar<input type="text" name="cotejo" maxlength="160" value="<?= e((string) $p['cotejo']) ?>"></label>
-          </div>
-          <p class="texto-suave" style="margin:8px 0">El costo, el centro de costo, el proyecto y los nombres valen para todos los cortes del periodo; la fecha y el folio, solo para este.</p>
-          <button class="btn btn-primario" type="submit">Guardar</button>
-        </form>
-      </details>
-
-      <?php if ((int) $c['numero'] === (int) $p['cortes'][0]['numero']): ?>
-        <form method="post" action="<?= e(url($base . '/corte/' . $c['id'] . '/eliminar')) ?>" data-confirm="¿Retirar el corte <?= (int) $c['numero'] ?> de <?= e($p['periodo']) ?>? Sus exámenes volverán a entrar en la siguiente carga." style="margin-top:10px">
+    <details>
+      <summary>Datos del formato y firmantes</summary>
+      <form method="post" action="<?= e(url($base . '/corte/' . $sel['id'] . '/datos')) ?>">
+        <?= $csrf ?>
+        <div class="pex-datos">
+          <label>Costo por examen<input type="text" name="costo_unitario" inputmode="decimal" value="<?= e(number_format((float) $sel['costo_unitario'], 2, '.', '')) ?>" required></label>
+          <label>Centro de costo<input type="text" name="centro_costo" maxlength="30" value="<?= e((string) $sel['centro_costo']) ?>"></label>
+          <label>Proyecto<input type="text" name="proyecto" maxlength="30" value="<?= e((string) $sel['proyecto']) ?>"></label>
+          <label>Fecha (vacía: la del día)<input type="date" name="fecha" value="<?= e((string) ($sel['fecha'] ?? '')) ?>"></label>
+          <label>Núm. de folio interno<input type="text" name="folio" maxlength="40" value="<?= e((string) $sel['folio']) ?>"></label>
+          <label>Elaboró<input type="text" name="elaboro" maxlength="160" value="<?= e((string) $sel['elaboro']) ?>"></label>
+          <label>Autorizó (Director)<input type="text" name="autorizo" maxlength="160" value="<?= e((string) $sel['autorizo']) ?>"></label>
+          <label>Cotejo de Control Escolar<input type="text" name="cotejo" maxlength="160" value="<?= e((string) $sel['cotejo']) ?>"></label>
+        </div>
+        <div class="pex-fila"><button class="btn btn-primario" type="submit">Guardar</button></div>
+      </form>
+      <?php if ((int) $sel['numero'] === (int) $sel['ultimo']): ?>
+        <form method="post" action="<?= e(url($base . '/corte/' . $sel['id'] . '/eliminar')) ?>" data-confirm="¿Retirar el corte <?= (int) $sel['numero'] ?> de <?= e((string) $sel['periodo']) ?>? Sus exámenes volverán a entrar en la siguiente carga." style="margin-top:10px">
           <?= $csrf ?>
           <button class="btn btn-mini" type="submit">Retirar este corte</button>
         </form>
       <?php endif; ?>
-    </div>
-    <?php endforeach; ?>
+    </details>
   </section>
-  <?php endforeach; ?>
+  <?php endif; ?>
 </div>
