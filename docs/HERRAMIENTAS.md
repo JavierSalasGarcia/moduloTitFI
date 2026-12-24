@@ -23,3 +23,8 @@ Una herramienta nueva es una ruta `herramientas/<nombre>` en `app/Modules/Herram
 ## Observatorio de vacantes (`/herramientas/vacantes`)
 
 Estadísticas de anuncios de trabajo de ingeniería: mapa, filtros y tableros. No es bolsa de trabajo. Detalle en `docs/OBSERVATORIO_VACANTES.md`.
+
+## Pagos de exámenes (`/herramientas/pagos-examenes`)
+
+Solo Subdirección Académica y Subdirección Administrativa. Con el reporte de referencias de Control Escolar arma la relación de pago
+de exámenes extraordinarios por carrera, el concentrado por profesor y las etiquetas para sobres. Detalle en `docs/PAGOS_EXAMENES.md`.

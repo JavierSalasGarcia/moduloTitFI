@@ -277,6 +277,22 @@ T,
 4. RECHAZAR un documento de Firmas: trazafi_enviar con ruta "firmas/{id}/rechazar" y motivo (obligatorio). Avisa a quien lo envió: confírmalo.
 T,
             ],
+            'pagos' => [
+                'titulo' => 'Pagos de exámenes extraordinarios: cortes, cuadernos por carrera y datos del formato',
+                'ruta' => 'POST /herramientas/pagos-examenes/corte/{id}/datos',
+                'controlador' => 'app/Modules/Herramientas/PagosExamenes.php',
+                'campos' => ['costo_unitario', 'centro_costo', 'proyecto', 'fecha', 'folio', 'elaboro', 'autorizo', 'cotejo'],
+                'texto' => <<<'T'
+Solo para la Subdirección Académica y la Subdirección Administrativa. Con el reporte de referencias de Control Escolar arma, por periodo, la relación de pago de exámenes extraordinarios que firman los profesores al recibir el dinero.
+CONSULTAR: trazafi_abrir herramientas/pagos-examenes muestra cada periodo con sus cortes y, por corte, cada cuaderno (carrera) con sus renglones, páginas, exámenes e importe.
+   Un corte reúne solo los exámenes que no estaban en cortes anteriores del periodo; los renglones y las páginas de cada cuaderno siguen la numeración del corte anterior.
+CAMBIAR LOS DATOS DEL FORMATO de un corte: trazafi_enviar con ruta "herramientas/pagos-examenes/corte/{id}/datos" y campos:
+   - costo_unitario: lo que se paga por examen, por ejemplo 69.50 (obligatorio; vale para todo el periodo)
+   - centro_costo, proyecto, elaboro, autorizo, cotejo: valen para todo el periodo. Envía también los que no cambian, con su valor actual: un campo vacío se guarda vacío
+   - fecha (AAAA-MM-DD; vacía = la del día en que se descarga) y folio: son de ese corte
+LÍMITES (se hacen en el navegador): subir el archivo datos.xlsx del reporte para abrir un corte, descargar los cuadernos, el concentrado y las etiquetas, y retirar el último corte. Dale a la persona la dirección de la página.
+T,
+            ],
         ];
     }
 
@@ -285,7 +301,7 @@ T,
     {
         $personal = ['admin', 'titular', 'operativo', 'coordinador'];
         $para = ['aviso' => $personal, 'oficio' => $personal, 'metas' => [...$personal, 'profesor'], 'comision' => [...$personal, 'profesor'], 'acreditacion' => [...$personal, 'profesor'],
-            'justificante' => $personal, 'grupo' => [...$personal, 'profesor'], 'acuerdo' => [...$personal, 'profesor'], 'asistencia' => [...$personal, 'profesor'], 'clases' => [...$personal, 'profesor']];
+            'justificante' => $personal, 'grupo' => [...$personal, 'profesor'], 'acuerdo' => [...$personal, 'profesor'], 'asistencia' => [...$personal, 'profesor'], 'clases' => [...$personal, 'profesor'], 'pagos' => $personal];
         return array_filter(self::todas(), static fn(string $k): bool => !isset($para[$k]) || Auth::tieneRol(...$para[$k]), ARRAY_FILTER_USE_KEY);
     }
 

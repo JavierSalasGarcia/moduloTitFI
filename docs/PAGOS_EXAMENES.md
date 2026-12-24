@@ -1,0 +1,63 @@
+# Pagos de exámenes extraordinarios
+
+`/herramientas/pagos-examenes` (menú Herramientas → «Pagos de exámenes»). Arma los documentos con los que se paga a cada profesor
+los exámenes extraordinarios que aplicó: la relación por carrera que firma al recibir el dinero (formato EXEXTIT001), el
+concentrado por profesor y las etiquetas para los sobres.
+
+- **Quién entra:** Subdirección Académica y Subdirección Administrativa (titular o personal del área) y el administrador;
+  `PagosExamenes::puedeEntrar()` protege el menú y cada ruta. A los demás no les aparece y la dirección responde «Página no encontrada».
+- **Código:** `app/Modules/Herramientas/PagosExamenes.php` (lectura, cortes, numeración), `PagosExamenesDocs.php` (Excel y PDF),
+  `PagosExamenesController.php`, `views/pagos_examenes.php`, `plantillas/formato_extras.xlsx`, migración 133 (`pex_*`).
+
+## De dónde salen los datos
+
+Del sistema de referencias de Control Escolar (Reportes). Traza no puede consultarlo: está en la red de la Universidad y pide la
+sesión de la persona. Por eso cada corte se abre subiendo el archivo `datos.xlsx` que ese reporte descarga.
+
+**Filtros recomendados** (medidos el 23-dic-2026 con 2026B y 2026A):
+
+| Filtros | Tiempo | Resultado |
+|---|---|---|
+| Organismo «Facultad de Ingeniería» + Periodo, lo demás en «Todos» | ~138 s | Todos los pagos del periodo (2026B: 654; 2026A: 2,162) |
+| Lo anterior + Tipo de examen «Extraordinario» | ~185 s | Solo los extraordinarios (2026B: 641) |
+| Un periodo sin pagos | ~140 s | Nada |
+
+La espera es casi toda fija y no baja con más filtros; cada cambio de filtro repite la consulta. Se usa **Organismo + Periodo** y
+la herramienta separa los extraordinarios (`CONCEPTO` con «EXTRAORDINARIO»). Los títulos de suficiencia no entran: en el reporte
+no traen profesor ni materia.
+
+Columnas que se leen de `datos.xlsx`: `PERIODO`, `CONCEPTO`, `CLAVE_PLAN`, `PLAN_DE_ESTUDIOS`, `REFERENCIA`, `MATERIA`, `PROFESOR`.
+La carrera sale de la clave del plan (ICI, ICO, IEL, IME, ISES, IIA). **De los alumnos no se guarda nada.**
+
+## Cortes: cargar en varias fechas sin repetir
+
+Los extraordinarios se pagan a lo largo de semanas, así que el reporte se baja varias veces. Cada carga abre un **corte** con
+los exámenes que no estaban en los cortes anteriores del periodo:
+
+- De cada pago se guarda solo una huella (`sha256(periodo|referencia)`, 16 caracteres) en `pex_pagos`; con ella se reconoce un
+  pago ya contado. Subir dos veces el mismo archivo no abre corte.
+- Un pago que aún no tiene profesor en el reporte no se cuenta ni se marca: entra en el corte en que ya lo tenga.
+- El corte guarda los renglones ya sumados (`pex_renglones`: carrera, profesor, materia, cantidad). Una materia escrita de dos
+  formas en planes distintos («GEOTECNIA 2» y «GEOTECNIA II») va en un solo renglón.
+- Hay un **cuaderno por carrera y periodo**. Los renglones y las páginas siguen la numeración del corte anterior y cada corte
+  empieza en página nueva (14 renglones por página), de modo que las hojas ya firmadas no cambian.
+- Solo se puede retirar el último corte del periodo; al retirarlo, sus pagos vuelven a estar disponibles.
+
+## Documentos
+
+- **Cuaderno por carrera**, en PDF y en Excel (el formato original con sus fórmulas). El Excel corta las páginas igual que el PDF.
+- **Concentrado por profesor** del corte o de todo el periodo (PDF y Excel): total y desglose con corte, cuaderno, renglón,
+  página, materia, cantidad e importe.
+- **Etiquetas para sobres**: 10 por hoja carta (2 × 5, de 101.6 × 50.8 mm), una por profesor con el mismo desglose; si un profesor
+  tiene más de 8 líneas ocupa otra etiqueta.
+
+«Datos del formato» (costo unitario, centro de costo, proyecto y los nombres de quien elabora, autoriza y coteja) se captura en
+la página y vale para el periodo; la fecha y el folio son de cada corte. Un periodo nuevo hereda los del anterior.
+
+## Comprobación
+
+El formato de muestra que entregó la Subdirección Administrativa (Ingeniería Civil, 154 renglones y 522 exámenes) corresponde a
+**2026A**: los renglones que arma la herramienta con el reporte de 2026A coinciden uno a uno en profesor, materia y cantidad.
+
+`tools/pagos_examenes/armar_plantilla.py` rehace la plantilla a partir del formato si este cambia;
+`tools/pagos_examenes/cargar_corte.php` abre un corte con renglones ya sumados (carga inicial de 2026B, en `database/datos_privados/`).

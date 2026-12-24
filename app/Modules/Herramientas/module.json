@@ -1,8 +1,8 @@
 {
   "clave": "herramientas",
   "nombre": "Herramientas",
-  "version": "1.1.0",
-  "descripcion": "Utilerías para todas las cuentas: el generador de QR trabaja en el navegador y no guarda nada; el observatorio de vacantes solo muestra estadísticas.",
+  "version": "1.2.0",
+  "descripcion": "Utilerías: el generador de QR trabaja en el navegador y no guarda nada; el observatorio de vacantes solo muestra estadísticas; «Pagos de exámenes» es de las Subdirecciones Académica y Administrativa.",
   "roles": [],
   "consulta": [
     {
@@ -16,6 +16,13 @@
       "titulo": "Observatorio de vacantes",
       "descripcion": "Qué piden los empleadores a quienes egresan de ingeniería: requisitos más demandados por carrera, salarios y mapa por estado y municipio. Son estadísticas, no una bolsa de trabajo.",
       "palabras": "vacantes empleo empleos trabajo ofertas empleadores requisitos demanda mercado laboral salario salarios mapa municipio estado carrera software certificaciones habilidades observatorio estadistica"
+    },
+    {
+      "ruta": "herramientas/pagos-examenes",
+      "titulo": "Pagos de exámenes",
+      "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar por cortes y descarga el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
+      "palabras": "pago pagos examen examenes extraordinario extraordinarios extras profesores formato cuaderno firma concentrado etiquetas sobres corte control escolar referencias EXEXTIT001",
+      "condicion": "App\\Modules\\Herramientas\\PagosExamenes::puedeEntrar"
     }
   ],
   "menu": [
@@ -50,6 +57,21 @@
       ],
       "orden": 41,
       "descripcion": "Qué piden los empleadores a las ingenierías: requisitos, salarios y mapa por estado y municipio."
+    },
+    {
+      "seccion": "RECURSOS",
+      "titulo": "Pagos de exámenes",
+      "ruta": "herramientas/pagos-examenes",
+      "roles": [
+        "admin",
+        "titular",
+        "operativo",
+        "coordinador",
+        "profesor"
+      ],
+      "orden": 42,
+      "descripcion": "Formatos, concentrado y etiquetas para pagar los exámenes extraordinarios a los profesores.",
+      "condicion": "App\\Modules\\Herramientas\\PagosExamenes::puedeEntrar"
     }
   ],
   "rutas": {
@@ -68,6 +90,30 @@
     "GET /herramientas/vacantes/datos": [
       "App\\Modules\\Herramientas\\HerramientasController",
       "vacantesDatos"
+    ],
+    "GET /herramientas/pagos-examenes": [
+      "App\\Modules\\Herramientas\\PagosExamenesController",
+      "index"
+    ],
+    "POST /herramientas/pagos-examenes/cargar": [
+      "App\\Modules\\Herramientas\\PagosExamenesController",
+      "cargar"
+    ],
+    "POST /herramientas/pagos-examenes/corte/{id}/datos": [
+      "App\\Modules\\Herramientas\\PagosExamenesController",
+      "datos"
+    ],
+    "POST /herramientas/pagos-examenes/corte/{id}/eliminar": [
+      "App\\Modules\\Herramientas\\PagosExamenesController",
+      "eliminar"
+    ],
+    "GET /herramientas/pagos-examenes/corte/{id}/{documento}": [
+      "App\\Modules\\Herramientas\\PagosExamenesController",
+      "documento"
+    ],
+    "GET /herramientas/pagos-examenes/periodo/{periodo}/{documento}": [
+      "App\\Modules\\Herramientas\\PagosExamenesController",
+      "periodo"
     ]
   }
 }
