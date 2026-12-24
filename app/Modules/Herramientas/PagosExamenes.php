@@ -216,7 +216,7 @@ final class PagosExamenes
         }
         $x->close();
         if (!$res) {
-            throw new RuntimeException($leidas ? 'El archivo no trae periodos reconocibles (2026B, 2027A…).' : 'El archivo no trae pagos.');
+            throw new RuntimeException($leidas ? 'El archivo no trae periodos reconocibles (año y letra).' : 'El archivo no trae pagos.');
         }
         return $res;
     }
@@ -382,7 +382,7 @@ final class PagosExamenes
     {
         $periodo = strtoupper(trim($periodo));
         if (!preg_match('/^20\d\d[AB]$/D', $periodo)) {
-            throw new RuntimeException('Escribe el periodo con el año y la letra, por ejemplo 2027A.');
+            throw new RuntimeException('Escribe el periodo con el año y la letra A o B, por ejemplo ' . self::periodoSiguiente() . '.');
         }
         if (self::periodo($periodo)) {
             throw new RuntimeException('El periodo ' . $periodo . ' ya está en la lista.');

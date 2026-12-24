@@ -85,7 +85,7 @@ final class PagosExamenesController extends Controller
                 $importe += array_sum(array_column($renglones, 'importe'));
                 $profesores += array_flip(array_column($renglones, 'profesor'));
             }
-            $sel += ['examenes' => array_sum($tipos), 'profesores' => count($profesores), 'importe' => $importe, 'fechas' => PagosExamenes::fechas((string) $sel['periodo'])];
+            $sel += ['examenes' => array_sum($tipos), 'profesores' => count($profesores), 'importe' => $importe, 'sin_fecha' => PagosExamenes::fechas((string) $sel['periodo'])['sin_fecha']];
         }
         $this->vista('pagos_examenes', ['titulo' => 'Pagos de exámenes', 'sel' => $sel,
             'periodos' => array_column(array_filter(PagosExamenes::periodos(), static fn(array $p): bool => (bool) $p['cargas']), 'periodo'),

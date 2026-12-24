@@ -107,6 +107,8 @@ página pequeño y gris. Los nombres de los firmantes se capturan en la herramie
 
 En las herramientas de este tipo: la configuración va en su propia página, no en una ventana emergente; un solo archivo se descarga sin
 comprimir y dos o más en ZIP; lo que se emite se elige por periodo y fechas, nunca por conceptos internos como «corte» (2026-12-24).
+Las herramientas se hacen para usarse muchos años: sus textos no resumen ni mencionan los datos o periodos que haya cargados hoy («en
+2026B hay pagos del… al…»); solo explican cómo se usa la función (2026-12-24).
 
 ## 9. Trabajo ajeno sin confirmar
 

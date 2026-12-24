@@ -23,7 +23,7 @@ $firmas = ['centro_costo' => ['Centro de costo', 30], 'proyecto' => ['Proyecto',
     <p style="margin:0">Cada periodo tiene sus propios costos por examen. Al guardar, los importes de ese periodo se recalculan y sus siguientes descargas ya salen con el nuevo costo; los archivos que ya descargaste no cambian.</p>
     <form class="pexc-fila" method="post" action="<?= e(url($base . '/configuracion')) ?>">
       <?= $csrf ?>
-      <label>Periodo nuevo<input type="text" name="periodo" value="<?= e($siguiente) ?>" maxlength="5" pattern="20[0-9]{2}[ABab]" title="Año y letra, por ejemplo 2027A" required></label>
+      <label>Periodo nuevo<input type="text" name="periodo" value="<?= e($siguiente) ?>" maxlength="5" pattern="20[0-9]{2}[ABab]" title="Año y letra, por ejemplo <?= e($siguiente) ?>" required></label>
       <button class="btn" type="submit">Añadir periodo</button>
     </form>
   </section>

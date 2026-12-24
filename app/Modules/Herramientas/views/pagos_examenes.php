@@ -7,7 +7,6 @@ use App\Modules\Herramientas\PagosExamenes;
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
 $base = 'herramientas/pagos-examenes';
 $marcada = static fn(string $campo, string $v): string => !isset($_GET[$campo]) || in_array($v, (array) $_GET[$campo], true) ? ' checked' : '';
-$dia = static fn(?string $f): string => $f ? date('d/m/Y', (int) strtotime($f)) : '';
 ?>
 <style>
 .pex .card h2{margin:0 0 6px}
@@ -54,7 +53,7 @@ $dia = static fn(?string $f): string => $f ? date('d/m/Y', (int) strtotime($f)) 
         <button class="btn" type="submit" formaction="<?= e(url($base)) ?>">Ver totales</button>
         <?php if ($sel['intervalo'] !== ''): ?><a href="<?= e(url($base . '?periodo=' . $sel['periodo'])) ?>">Todo el periodo</a><?php endif; ?>
       </div>
-      <p class="texto-suave" style="margin:8px 0 0">Sin fechas sale todo el periodo. Cuenta el día en que el alumno pagó el examen<?php if ($sel['fechas']['desde']): ?>; en <?= e($sel['periodo']) ?> hay pagos del <?= e($dia($sel['fechas']['desde'])) ?> al <?= e($dia($sel['fechas']['hasta'])) ?><?php endif; ?>. Para no pagar dos veces, empieza cada intervalo al día siguiente del anterior.<?php if ($sel['fechas']['sin_fecha']): ?> <?= number_format($sel['fechas']['sin_fecha']) ?> sin fecha en el reporte solo salen en el periodo completo.<?php endif; ?></p>
+      <p class="texto-suave" style="margin:8px 0 0">Sin fechas sale todo el periodo. Cuenta el día en que el alumno pagó el examen. Para no pagar dos veces, empieza cada intervalo al día siguiente del anterior.<?php if ($sel['sin_fecha']): ?> <?= number_format($sel['sin_fecha']) ?> sin fecha en el reporte solo salen en el periodo completo.<?php endif; ?></p>
       <p id="pex-total" style="margin:8px 0 0"><strong><?= e($sel['periodo'] . ($sel['intervalo'] !== '' ? ' ' . $sel['intervalo'] : ' completo')) ?>:</strong> <?= number_format((int) $sel['examenes']) ?> exámenes · <?= number_format((int) $sel['profesores']) ?> profesores · <?= e(PagosExamenes::dinero((float) $sel['importe'])) ?></p>
 
       <fieldset class="pex-grupo">
