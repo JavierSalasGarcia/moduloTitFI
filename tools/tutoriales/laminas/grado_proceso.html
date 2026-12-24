@@ -13,6 +13,7 @@
 .papel{background:#fff;border-top:8px solid var(--c1);border-radius:3px;padding:18px 20px;color:#384033;min-height:232px;display:flex;flex-direction:column}
 .papel b{font-size:23px;line-height:1.15;min-height:54px}.papel u{display:block;height:9px;background:#DCE3DC;border-radius:2px;margin:8px 0;text-decoration:none}.papel u.ma{background:#D98A4E}
 .papel em{font-style:normal;font-weight:700;font-size:18px;color:#A15C17;margin-top:auto}.papel:nth-child(2){border-color:var(--c2)}.papel:nth-child(3){border-color:var(--c3)}
+.papeles.seis{gap:20px}.papeles.seis .papel{min-height:158px}.papeles.seis .papel:nth-child(3n+1){border-color:var(--c1)}.papeles.seis .papel:nth-child(3n+2){border-color:var(--c2)}.papeles.seis .papel:nth-child(3n){border-color:var(--c3)}
 .igual{font-size:84px;font-weight:800;color:var(--oro);text-align:center}.papeles .flecha{font-size:60px;text-align:center}
 .ramas{display:grid;grid-template-columns:230px 1fr;gap:34px;align-items:center}.ramas .per svg{width:130px;height:130px}.ramas .per b{font-size:23px}
 .siete{display:grid;grid-template-columns:5fr 2fr;gap:44px;text-align:center}.gpo b{font-size:24px;color:#fff}.ext0{display:contents}.pjs{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px;margin-bottom:12px}
@@ -32,7 +33,7 @@
 .ant{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;align-items:end;height:220px}.ba{text-align:center;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}.ba i{display:block;background:#55665A;border-radius:3px 3px 0 0}.ba b{font-size:20px;color:#fff}.pre i{background:var(--c2)}.sec i{background:var(--c1)}
 .cmp{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:9px}.cmp>*{font-style:normal;min-height:58px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;background:var(--caja);border-radius:3px;color:#fff}.cmp>b{background:#2F5A41}.cmp em{justify-content:flex-start;padding-left:18px;border-left:6px solid var(--oro)}.cmp .z{background:none}
 @media(max-width:700px){
-.papeles{grid-template-columns:1fr;gap:9px}.papel{min-height:0;padding:9px 12px;border-top-width:5px}.papel b{font-size:16px;min-height:0}.papel em{font-size:13.5px;margin-top:4px}.papel u{height:6px;margin:4px 0}.papeles:not(.dos) u+u{display:none}
+.papeles{grid-template-columns:1fr;gap:9px}.papel{min-height:0;padding:9px 12px;border-top-width:5px}.papel b{font-size:16px;min-height:0}.papel em{font-size:13.5px;margin-top:4px}.papel u{height:6px;margin:4px 0}.papeles:not(.dos) u+u{display:none}.papeles.seis{grid-template-columns:1fr 1fr;gap:9px}.papeles.seis .papel{min-height:74px;padding:7px 10px}.papeles.seis .papel b{font-size:15px}.papeles.seis .papel em{font-size:12.5px;margin-top:2px}
 .papeles.dos{grid-template-columns:1fr 34px 1fr;padding:0}.papeles.dos .papel{min-height:150px}.igual{font-size:44px}.papeles .flecha{font-size:30px}
 .ramas{grid-template-columns:1fr;gap:10px}.ramas .per svg{width:78px;height:78px}.ramas .per b{font-size:16px}
 .siete{grid-template-columns:1fr;gap:12px}.gpo b{font-size:16px}.pjs{margin-bottom:4px;justify-content:center;grid-template-columns:repeat(var(--n),62px)}
@@ -61,10 +62,18 @@
 </section>
 
 <section class="lamina" data-l="C">
-  <h1>Tres documentos, tres lugares</h1>
-  <p class="sub">Pídelos al mismo tiempo.</p>
+  <h1>Requisitos del examen previo</h1>
+  <p class="sub">Mientras falte uno, no se puede programar.</p>
   <div class="cuerpo">
-  <div class="papeles"><div class="papel" data-p="1"><b>Registro de protocolo</b><u></u><u></u><em>Secretaría de Ciencias</em></div><div class="papel" data-p="2"><b>Constancia de autenticidad</b><u></u><u></u><em>Coordinador de tu programa</em></div><div class="papel" data-p="3"><b>Folio de egresados</b><u></u><u></u><em>Sistema de Seguimiento de Egresados</em></div></div><div class="lema" data-p="4">También cuentan para tu examen de grado</div>
+  <div class="papeles seis"><div class="papel" data-p="1"><b>Registro de protocolo</b><em>Secretaría de Ciencias</em></div><div class="papel" data-p="2"><b>Análisis de autenticidad</b><em>Lo firma el coordinador de tu programa</em></div><div class="papel" data-p="3"><b>Folio de egresados</b><em>Seguimiento de Egresados</em></div><div class="papel" data-p="4"><b>Solicitud de evaluación previa</b><em>La firma tu director</em></div><div class="papel" data-p="5"><b>Visto bueno</b><em>Lo firma todo tu sínodo</em></div><div class="papel" data-p="6"><b>Primera hoja del artículo</b><em>Solo si tu tesis es por artículo</em></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="X">
+  <h1>Requisitos del examen de grado</h1>
+  <p class="sub">Son más de veinte: empieza desde ahora.</p>
+  <div class="cuerpo">
+  <div class="papeles seis"><div class="papel" data-p="1"><b>Identidad y estudios</b><em>Acta, CURP, certificados y cédulas</em></div><div class="papel" data-p="2"><b>Constancias</b><em>Biblioteca, mobiliario y CVU</em></div><div class="papel" data-p="3"><b>Pagos</b><em>Examen, título y certificado</em></div><div class="papel" data-p="4"><b>Fotografías</b><em>Dos tamaños, en papel</em></div><div class="papel" data-p="5"><b>Tesis final</b><em>Con su resumen</em></div><div class="papel" data-p="6"><b>Formatos firmados</b><em>Voto aprobatorio, datos y cotejo</em></div></div>
   </div>
 </section>
 
@@ -133,10 +142,26 @@
 </section>
 
 <section class="lamina" data-l="L">
-  <h1>Arma tu expediente</h1>
-  <p class="sub">Empieza por lo que tarda o depende de otros.</p>
+  <h1>Tu identidad y tus estudios</h1>
+  <p class="sub">Primer grupo de requisitos del examen de grado.</p>
   <div class="cuerpo">
-  <div class="reng"><div data-p="1"><span class="marca ">1</span><span><b>Biblioteca:</b> no adeudo y donación de un libro.</span></div><div data-p="2"><span class="marca ">2</span><span><b>Fotografías:</b> con las medidas que se piden.</span></div><div data-p="3"><span class="marca ">3</span><span><b>Pagos:</b> examen, título y certificado.</span></div><div data-p="4"><span class="marca ">4</span><span><b>Tesis final</b> y su resumen, de cinco cuartillas o menos.</span></div></div>
+  <div class="reng"><div data-p="1"><span class="marca ">✓</span><span><b>Acta de nacimiento</b>, de seis meses o menos.</span></div><div data-p="2"><span class="marca ">✓</span><span><b>CURP</b> «Verificada por el Registro Civil».</span></div><div data-p="3"><span class="marca ">✓</span><span><b>Certificado parcial</b> del posgrado.</span></div><div data-p="4"><span class="marca ">✓</span><span><b>Certificado y cédula</b> de licenciatura.</span></div><div data-p="5"><span class="marca ">+</span><span><b>En doctorado:</b> también los de maestría.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="Y">
+  <h1>Las constancias</h1>
+  <p class="sub">Se piden en tres oficinas.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca ">✓</span><span><b>No adeudo bibliotecario.</b> Biblioteca.</span></div><div data-p="2"><span class="marca ">✓</span><span><b>Donación de un libro.</b> Biblioteca.</span></div><div data-p="3"><span class="marca ">✓</span><span><b>No adeudo de mobiliario y equipo.</b> Estudios Avanzados.</span></div><div data-p="4"><span class="marca ">✓</span><span><b>Llenado del CVU.</b> Lo avala el coordinador de tu programa.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="Z">
+  <h1>Pagos, fotografías y tesis</h1>
+  <p class="sub">Lo que cierra tu lista.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca ">✓</span><span><b>Tres pagos:</b> examen, título y certificado total.</span></div><div data-p="2"><span class="marca ">✓</span><span><b>Nueve fotografías:</b> 7 óvalo miñón y 2 semitítulo.</span></div><div data-p="3"><span class="marca ">✓</span><span><b>Tesis final</b> y resumen de hasta cinco cuartillas.</span></div><div data-p="4"><span class="marca ">+</span><span><b>En doctorado:</b> artículo aceptado o capítulo de libro.</span></div></div>
   </div>
 </section>
 

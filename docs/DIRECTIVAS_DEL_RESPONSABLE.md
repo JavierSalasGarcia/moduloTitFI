@@ -121,7 +121,8 @@ Las herramientas se hacen para usarse muchos años: sus textos no resumen ni men
 
 ## 8 ter. Tutoriales: el proceso, no los comandos
 
-Los guiones se centran en el proceso y se ilustran con láminas; no recitan los comandos que cada quien puede ir haciendo por su cuenta.
+Los guiones se centran en el proceso y se ilustran con láminas; no recitan los comandos que cada quien puede ir haciendo por su cuenta. Si un
+video enumera requisitos, los dice todos: la lista incompleta es un error (24-dic-2026).
 Vale para todos, aunque ya estén grabados: importa que sean claros para quien los ve (2026-12-24). Detalle en `docs/TUTORIALES_VIDEO.md`,
 «Regla principal».
 

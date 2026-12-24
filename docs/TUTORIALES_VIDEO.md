@@ -138,7 +138,8 @@ cuenta. Vale para todos los guiones, también los ya grabados, y **manda sobre c
   y errores comunes. El sitio aparece unos segundos, para ubicar dónde se hace, y se maneja en silencio.
 - Se nombra la función donde se hace («Firmas de documentos», «Mi agenda»), no cada botón, casilla o campo. Un botón se nombra
   solo si elegir mal tiene consecuencias.
-- No se resume de más: si un paso tiene requisitos, plazos o excepciones, se explican. Todo se comprueba en el código o en la norma.
+- No se resume de más: si un paso tiene requisitos, plazos o excepciones, se explican. **Los requisitos se dicen todos**, incluidas las firmas y
+  los casos especiales, o se avisa que faltan y dónde está la lista completa (24-dic-2026). Todo se comprueba en el código o en la norma.
 - Modelo: los videos 4, 5, 7, 11 y 39.
 
 ## Estructura de todo video (decisión del Subdirector Académico, 2026-12-20)

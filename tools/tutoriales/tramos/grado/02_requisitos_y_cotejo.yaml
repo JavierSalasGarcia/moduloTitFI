@@ -18,14 +18,35 @@ antes:
   - ir: "posgrado/tramite/{tramite}"
 pasos:
   - decir: >-
-      Ahora armas tu expediente. Empieza por lo que depende de otros: la constancia y la donación del libro en
-      la biblioteca, las fotografías y los pagos. Al final van la tesis corregida y su resumen.
+      Ahora armas tu expediente del examen de grado. Primero, tu identidad y tus estudios: acta de nacimiento,
+      expedida hace seis meses o menos; CURP con la leyenda de verificada por el Registro Civil; certificado
+      parcial del posgrado; y certificado y cédula de licenciatura. Si es doctorado, también los de maestría.
     hacer:
       - actor: [Regina Ejemplo, Egresada]
       - lamina: [grado_proceso, L-1]
-      - lamina: [grado_proceso, L-2, "fotografías"]
-      - lamina: [grado_proceso, L-3, "pagos"]
-      - lamina: [grado_proceso, L-4, "tesis"]
+      - lamina: [grado_proceso, L-2, "CURP"]
+      - lamina: [grado_proceso, L-3, "parcial"]
+      - lamina: [grado_proceso, L-4, "cédula"]
+      - lamina: [grado_proceso, L-5, "doctorado"]
+  - decir: >-
+      Después, las constancias. En la biblioteca tramitas dos: la de no adeudo y la donación de un libro.
+      Estudios Avanzados emite la de no adeudo de mobiliario y equipo. Y el coordinador de tu programa avala la de
+      llenado de tu CVU.
+    hacer:
+      - lamina: [grado_proceso, Y-1]
+      - lamina: [grado_proceso, Y-2, "donación"]
+      - lamina: [grado_proceso, Y-3, "mobiliario"]
+      - lamina: [grado_proceso, Y-4, "coordinador"]
+  - decir: >-
+      Siguen tres pagos: el derecho a examen, la expedición del título y el certificado total. Pide las
+      referencias en Control Escolar. Súmales nueve fotografías, de dos tamaños distintos; la tesis corregida; y un
+      resumen de cinco cuartillas como máximo. En doctorado se agrega la evidencia de tu artículo aceptado o
+      capítulo de libro.
+    hacer:
+      - lamina: [grado_proceso, Z-1]
+      - lamina: [grado_proceso, Z-2, "fotografías"]
+      - lamina: [grado_proceso, Z-3, "tesis"]
+      - lamina: [grado_proceso, Z-4, "doctorado"]
   - decir: >-
       Cuidado con los pagos. El recibo del examen solo vale en el mismo año en que lo pagas. Si tu examen puede
       pasar a enero, espera a tener clara la fecha.

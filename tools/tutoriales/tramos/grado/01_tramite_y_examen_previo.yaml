@@ -45,15 +45,35 @@ pasos:
       - desplazar: "section.pos-paso"
       - resaltar: "section.pos-paso"
   - decir: >-
-      Para el examen previo necesitas tres documentos, y cada uno sale de un lugar distinto: el registro de tu
-      protocolo, la constancia de autenticidad, que firma el coordinador de tu programa, y tu folio de
-      egresados. Pídelos al mismo tiempo. También cuentan para el examen de grado.
+      El examen previo tiene sus propios requisitos, y mientras falte uno no se puede programar. Tres documentos
+      los consigues tú: la constancia de registro de tu protocolo ante la Secretaría de Ciencias; la constancia
+      de análisis de autenticidad, que firma el coordinador de tu programa; y el folio del Sistema de
+      Seguimiento de Egresados de posgrado.
     hacer:
       - quitar_resaltes: ""
       - lamina: [grado_proceso, C-1]
       - lamina: [grado_proceso, C-2, "autenticidad"]
       - lamina: [grado_proceso, C-3, "folio"]
-      - lamina: [grado_proceso, C-4, "También"]
+  - decir: >-
+      También se necesitan firmas. Tu director firma el oficio que solicita la evaluación previa. Y todo tu
+      sínodo firma el visto bueno, donde cada quien declara si la tesis está concluida, si ya la tiene y si puede
+      revisarla en ese periodo. Si tu tesis es por artículo, agrega la primera hoja, donde aparecen los autores.
+    hacer:
+      - lamina: [grado_proceso, C-4]
+      - lamina: [grado_proceso, C-5, "visto"]
+      - lamina: [grado_proceso, C-6, "artículo"]
+  - decir: >-
+      Eso es solo para el examen previo. El examen de grado pide más de veinte requisitos: documentos de
+      identidad y de estudios, constancias, pagos, fotografías, la tesis final y varios formatos firmados. Los
+      tres documentos del previo también cuentan ahí. Empieza a reunir los demás desde ahora, porque muchos
+      dependen de otras oficinas.
+    hacer:
+      - lamina: [grado_proceso, X-1]
+      - lamina: [grado_proceso, X-2, "constancias"]
+      - lamina: [grado_proceso, X-3, "pagos"]
+      - lamina: [grado_proceso, X-4, "fotografías"]
+      - lamina: [grado_proceso, X-5, "tesis"]
+      - lamina: [grado_proceso, X-6, "formatos"]
   - decir: >-
       Estudios Avanzados revisa que cada documento sea el correcto y se lea bien. Si está bien, queda validado.
       Si no, te lo devuelve con una observación, lo corriges y lo envías otra vez.

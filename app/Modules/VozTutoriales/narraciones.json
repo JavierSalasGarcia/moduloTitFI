@@ -831,9 +831,19 @@
      "texto": "El trámite se abre en Traza FI, en «Mi trámite de grado». Ahí registras tus datos y los de tu director. Cuida dos cosas: que el título sea idéntico al de tu protocolo registrado, y que el correo de tu director esté bien escrito."
     },
     {
-     "clave": "82f209554480227c",
+     "clave": "7177d6efd2cd9f9f",
      "tipo": "",
-     "texto": "Para el examen previo necesitas tres documentos, y cada uno sale de un lugar distinto: el registro de tu protocolo, la constancia de autenticidad, que firma el coordinador de tu programa, y tu folio de egresados. Pídelos al mismo tiempo. También cuentan para el examen de grado."
+     "texto": "El examen previo tiene sus propios requisitos, y mientras falte uno no se puede programar. Tres documentos los consigues tú: la constancia de registro de tu protocolo ante la Secretaría de Ciencias; la constancia de análisis de autenticidad, que firma el coordinador de tu programa; y el folio del Sistema de Seguimiento de Egresados de posgrado."
+    },
+    {
+     "clave": "5a168b5041bf7cb6",
+     "tipo": "",
+     "texto": "También se necesitan firmas. Tu director firma el oficio que solicita la evaluación previa. Y todo tu sínodo firma el visto bueno, donde cada quien declara si la tesis está concluida, si ya la tiene y si puede revisarla en ese periodo. Si tu tesis es por artículo, agrega la primera hoja, donde aparecen los autores."
+    },
+    {
+     "clave": "8cd463f0f0c4bf59",
+     "tipo": "",
+     "texto": "Eso es solo para el examen previo. El examen de grado pide más de veinte requisitos: documentos de identidad y de estudios, constancias, pagos, fotografías, la tesis final y varios formatos firmados. Los tres documentos del previo también cuentan ahí. Empieza a reunir los demás desde ahora, porque muchos dependen de otras oficinas."
     },
     {
      "clave": "38afd0d38d03a8ff",
@@ -891,9 +901,19 @@
      "texto": "¿Cómo reunir tus requisitos y cotejar tus originales?."
     },
     {
-     "clave": "653887ef89a1c6fd",
+     "clave": "dcc521432b2ad8e2",
      "tipo": "",
-     "texto": "Ahora armas tu expediente. Empieza por lo que depende de otros: la constancia y la donación del libro en la biblioteca, las fotografías y los pagos. Al final van la tesis corregida y su resumen."
+     "texto": "Ahora armas tu expediente del examen de grado. Primero, tu identidad y tus estudios: acta de nacimiento, expedida hace seis meses o menos; CURP con la leyenda de verificada por el Registro Civil; certificado parcial del posgrado; y certificado y cédula de licenciatura. Si es doctorado, también los de maestría."
+    },
+    {
+     "clave": "4ce1fd10954b7c57",
+     "tipo": "",
+     "texto": "Después, las constancias. En la biblioteca tramitas dos: la de no adeudo y la donación de un libro. Estudios Avanzados emite la de no adeudo de mobiliario y equipo. Y el coordinador de tu programa avala la de llenado de tu CVU."
+    },
+    {
+     "clave": "a37d8ed1b4f0a805",
+     "tipo": "",
+     "texto": "Siguen tres pagos: el derecho a examen, la expedición del título y el certificado total. Pide las referencias en Control Escolar. Súmales nueve fotografías, de dos tamaños distintos; la tesis corregida; y un resumen de cinco cuartillas como máximo. En doctorado se agrega la evidencia de tu artículo aceptado o capítulo de libro."
     },
     {
      "clave": "438d2b66252aac17",
