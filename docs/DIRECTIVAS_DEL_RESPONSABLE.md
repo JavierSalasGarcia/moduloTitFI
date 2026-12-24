@@ -98,6 +98,13 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 - **Después de publicar:** `python -X utf8 tools/prueba_e2e.py`. Referencia del 2026-12-23: 309 pruebas, 0 fallas y 8 avisos.
 - Para detectar cambios en la base se compara fila por fila; las sumas de verificación de MariaDB 10.4 no son confiables.
 
+## 8 bis. Formatos oficiales de otras dependencias: copia fiel
+
+Cuando un documento reproduce un formato oficial que no es de la Facultad (por ejemplo EXEXTIT001, relación de pago de exámenes
+extraordinarios), el PDF y el Excel son copia fiel del original: mismas medidas, fondos, alineaciones y tipografía (Carlito por
+Calibri). No se agregan leyendas, notas ni pies de página. Lo único permitido: repetir el encabezado en cada hoja y un número de
+página pequeño y gris. Los nombres de los firmantes se capturan en la herramienta, no van en el código (2026-12-24).
+
 ## 9. Trabajo ajeno sin confirmar
 
 En la copia local hay cambios de otros trabajos (histórico de Consejos y otros). No se agregan al commit, no se borran y no se publican. En

@@ -28,7 +28,7 @@ Los secretos y datos personales nuevos se cifran en reposo con `App\Core\Cifrado
 
 **Tipos de firma:** toda pantalla de firma muestra firma electrónica (deshabilitada hasta que `App\Core\FirmaElectronica::autorizada()` sea verdadero) y firma autógrafa (garabato). En Firmas el garabato se superpone sin QR ni trama y deja huella SHA-256 verificable en `/verificar-pdf`; leer `docs/FIRMA_AUTOGRAFA_DOCUMENTOS.md`.
 
-**Documentos PDF/Word:** fuente **DM Sans obligatoria** (`lib/fpdf/fpdf.php` la impone; ver `docs/GUIA_MODULOS.md`). No agregar otras fuentes ni otra copia de FPDF.
+**Documentos PDF/Word:** fuente **DM Sans obligatoria** (`lib/fpdf/fpdf.php` la impone; ver `docs/GUIA_MODULOS.md`). No agregar otras fuentes ni otra copia de FPDF. Única excepción: el formato oficial EXEXTIT001 de Pagos de exámenes copia la tipografía de su original (Carlito).
 
 **Búsqueda del encabezado:** solo muestra lo que la sesión ya puede ver (menú, avisos vigentes de su público, sus propios registros, manual de organización); nunca personas, expedientes ni casos de los Consejos, con límite de uso y sin guardar el texto buscado. Leer `docs/BUSQUEDA.md` antes de agregar una fuente.
 

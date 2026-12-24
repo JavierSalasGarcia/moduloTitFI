@@ -289,6 +289,11 @@ persona, junto con su historial.
 ## Documentos PDF y Word: fuente DM Sans (obligatoria)
 
 Todos los formatos y oficios que genera la plataforma usan **DM Sans**.
+
+**Única excepción (2026-12-24):** un formato oficial de otra dependencia que debe salir idéntico a su original usa la tipografía
+del original. Hoy solo es la relación de pago de exámenes extraordinarios EXEXTIT001 (`PagosExamenesDocs::pdfCuadernos`), con
+**Carlito** (equivalente libre de Calibri, SIL OFL, `lib/fpdf/font/unifont/Carlito-*.ttf`). No es permiso para usar otras fuentes
+en documentos propios de la Facultad.
 - **PDF**: se generan con `FPDF`/`FPDI` de `lib/` (`Titulacion\Services\Hoja`, `Constancias\Services\Pdf`, sellos, folios, hojas de firmas…).
   `lib/fpdf/fpdf.php` es una capa sobre tFPDF: cualquier `SetFont('Helvetica'|'Arial'|'Courier'|'Times', …)` usa DM Sans (regular, negrita,
   cursiva, negrita cursiva), y convierte a UTF-8 los textos que el código heredado entrega en Windows-1252 (`Hoja::l1`). **No** cargues otra
