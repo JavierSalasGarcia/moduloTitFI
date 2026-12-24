@@ -79,7 +79,6 @@ final class PagosExamenesDocs
         }
         $dato = static fn(string $v): string => $v === '' ? '>' : (ctype_digit($v) && strlen($v) < 12 ? '><v>' . $v . '</v>' : self::texto($v));
         $serie = static fn(string $ymd): int => (int) round((strtotime($ymd . ' 00:00:00 UTC') - strtotime('1899-12-30 00:00:00 UTC')) / 86400);
-        $hoja = str_replace('<c r="D{{P2}}" s="44"/>', '<c r="D{{P2}}" s="44"' . self::texto('Periodo ' . $corte['periodo'] . ', corte ' . $corte['numero']) . '</c>', $hoja);
         $cambios = [
             '{{RENGLONES}}' => $filas,
             '{{PRIMERA}}' => $renglones ? ' firstPageNumber="' . (int) $renglones[0]['pagina'] . '" useFirstPageNumber="1"' : '',
@@ -295,7 +294,6 @@ final class PagosExamenesDocs
                     $pdf->Rect($x0, $y, $a[0] + $a[1], 5);
                     self::encaja($pdf, $x0, $y, $a[0] + $a[1], 5, '13/ Observaciones', 8.5, 'B');
                     $pdf->Rect($x0 + $a[0] + $a[1], $y, $total - $a[0] - $a[1], 5);
-                    self::encaja($pdf, $x0 + $a[0] + $a[1], $y, $total - $a[0] - $a[1], 5, 'Periodo ' . $corte['periodo'] . ', corte ' . $corte['numero'] . '. Renglones ' . $renglones[0]['n'] . ' a ' . $renglones[count($renglones) - 1]['n'] . '.', 8.5);
                     $y += 5;
                     $firmas = [[$a[0] + $a[1] + $a[2], '14/ Elaboró', (string) $corte['elaboro']], [$a[3] + $a[4] + $a[5], '15/ Autorizó (Director de la Facultad de Ingeniería)', (string) $corte['autorizo']], [$a[6], '16/ Firma cotejo control escolar', (string) $corte['cotejo']]];
                     $x = $x0;
@@ -307,11 +305,6 @@ final class PagosExamenesDocs
                         $x += $w;
                     }
                 }
-                $pdf->SetTextColor(90, 90, 90);
-                $pdf->SetFont('Helvetica', '', 7.5);
-                $pdf->SetXY($x0, 207.5);
-                $pdf->Cell($total, 4, 'Cuaderno de ' . (PagosExamenes::CARRERAS[$carrera][0] ?? $carrera) . ' (' . $carrera . ') · Periodo ' . $corte['periodo'] . ' · Corte ' . $corte['numero'] . ' · Página ' . $pagina[0]['pagina'], 0, 0, 'C');
-                $pdf->SetTextColor(0, 0, 0);
             }
         }
         return (string) $pdf->Output('S');

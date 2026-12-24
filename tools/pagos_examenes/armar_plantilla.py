@@ -50,7 +50,7 @@ fusiones = re.sub(r':([A-H])(%s)"' % '|'.join(str(ultima + k) for k in range(8))
 
 antes = re.sub(r'<dimension ref="[^"]+"/>', '<dimension ref="B3:H{{P6}}"/>', antes)
 despues = despues.replace(re.search(r'<mergeCells.*?</mergeCells>', despues, re.S).group(0), fusiones)
-despues = re.sub(r'<pageMargins[^>]*/>', '<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.5" header="0.2" footer="0.25"/><pageSetup orientation="landscape" scale="82"{{PRIMERA}}/><headerFooter><oddFooter>&amp;CPágina &amp;P</oddFooter></headerFooter>{{SALTOS}}', despues)
+despues = re.sub(r'<pageMargins[^>]*/>', '<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.5" header="0.2" footer="0.25"/><pageSetup orientation="landscape" scale="82"{{PRIMERA}}/>{{SALTOS}}', despues)
 nueva = antes + '<sheetData>' + cabeza + '{{RENGLONES}}' + pie + '</sheetData>' + despues
 assert '{{P1}}' in nueva and '{{ELABORO}}' in nueva and 't="s"' not in nueva, 'la plantilla quedó incompleta'
 
