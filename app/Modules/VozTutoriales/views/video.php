@@ -31,7 +31,7 @@ $etiquetas = ['grabado' => 'Grabado', 'falta' => 'Falta', 'cambio' => 'El texto 
   <?php if ($n > 0): ?><a class="btn" href="<?= e(url('herramientas/voz-tutoriales/video/' . ($n - 1))) ?>">← Video anterior</a><?php endif; ?>
   <?php if ($n < $total - 1): ?><a class="btn" href="<?= e(url('herramientas/voz-tutoriales/video/' . ($n + 1))) ?>">Video siguiente →</a><?php endif; ?>
 </p>
-<div class="vt-cuenta" id="vt-cuenta" hidden><span></span></div>
+<div class="vt-cuenta" id="vt-cuenta" role="status" hidden>Empieza en <span></span></div>
 <style>
 .vt-avance{position:sticky;top:56px;z-index:5;display:flex;flex-direction:column;gap:2px;padding:10px 14px}
 .vt-parrafos{list-style:none;padding:0;margin:14px 0;display:grid;gap:12px}
@@ -49,8 +49,9 @@ $etiquetas = ['grabado' => 'Grabado', 'falta' => 'Falta', 'cambio' => 'El texto 
 .vt-nivel{display:inline-block;width:120px;height:10px;background:#eee;border-radius:5px;overflow:hidden}
 .vt-nivel span{display:block;height:100%;width:0;background:#2f5d3a;transition:width .08s}
 .vt-msg{font-size:14px;color:#55645a}
-.vt-cuenta{position:fixed;inset:0;background:#000a;z-index:50;display:flex;align-items:center;justify-content:center}
-.vt-cuenta span{font-size:120px;font-weight:800;color:#fff}
+.vt-cuenta{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;background:#222;color:#fff;font-size:14px;white-space:nowrap;pointer-events:none}
+.vt-cuenta[hidden]{display:none}
+.vt-cuenta span{font-size:22px;line-height:1;font-weight:800;min-width:14px;text-align:center}
 .vt-nav{display:flex;justify-content:space-between;gap:10px}
 @media (max-width:600px){.vt-texto{font-size:19px}.vt-acciones .btn{flex:1 1 45%;min-width:0}}
 </style>
@@ -58,7 +59,7 @@ $etiquetas = ['grabado' => 'Grabado', 'falta' => 'Falta', 'cambio' => 'El texto 
 (function () {
   var csrf = document.getElementById('vt-csrf').value;
   var base = <?= json_js(url('herramientas/voz-tutoriales')) ?>;
-  var flujo = null, grabadora = null, actual = null, contexto = null;
+  var flujo = null, grabadora = null, actual = null, contexto = null, preparando = false;
   var tipo = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].filter(function (t) {
     return window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t);
   })[0] || '';
@@ -104,6 +105,7 @@ $etiquetas = ['grabado' => 'Grabado', 'falta' => 'Falta', 'cambio' => 'El texto 
   }
 
   function iniciar(li) {
+    preparando = true;   // durante la cuenta no se inicia otra grabación ni se escucha una toma
     microfono().then(function () { return cuenta(3); }).then(function () {
       var partes = [];
       grabadora = new MediaRecorder(flujo, tipo ? { mimeType: tipo, audioBitsPerSecond: 128000 } : undefined);
@@ -111,11 +113,13 @@ $etiquetas = ['grabado' => 'Grabado', 'falta' => 'Falta', 'cambio' => 'El texto 
       grabadora.onstop = function () { subir(li, new Blob(partes, { type: grabadora.mimeType || tipo || 'audio/webm' })); };
       grabadora.start();
       actual = li;
+      preparando = false;
       li.classList.add('vt-grabando');
       li.querySelector('[data-grabar]').textContent = '■ Detener';
       msg(li, 'Grabando…');
       medidor(li);
     }).catch(function (e) {
+      preparando = false;
       msg(li, (e && e.name === 'NotAllowedError') ? 'Permite el uso del micrófono en el navegador y vuelve a intentarlo.' : (e.message || 'No se pudo usar el micrófono.'));
     });
   }
@@ -153,11 +157,11 @@ $etiquetas = ['grabado' => 'Grabado', 'falta' => 'Falta', 'cambio' => 'El texto 
   document.querySelectorAll('.vt-p').forEach(function (li) {
     li.querySelector('[data-grabar]').addEventListener('click', function () {
       if (actual === li) { detener(); return; }
-      if (actual) return;
+      if (actual || preparando) return;
       iniciar(li);
     });
     li.querySelector('[data-escuchar]').addEventListener('click', function () {
-      if (actual) return;
+      if (actual || preparando) return;
       new Audio(base + '/audio/' + li.getAttribute('data-clave') + '?t=' + Date.now()).play();
     });
   });
