@@ -62,7 +62,6 @@ final class PagosExamenesDocs
             @unlink($tmp);
             throw new RuntimeException('La plantilla del formato está dañada.');
         }
-        $costo = (float) $corte['costo_unitario'];
         $filas = '';
         $f = 8;
         foreach ($renglones as $r) {
@@ -72,7 +71,7 @@ final class PagosExamenesDocs
                 . '<c r="B' . $f . '" s="' . $e['B'] . '"><v>' . (int) $r['n'] . '</v></c>'
                 . '<c r="C' . $f . '" s="' . $e['C'] . '"' . self::texto($r['profesor']) . '</c>'
                 . '<c r="D' . $f . '" s="' . $e['D'] . '"' . self::texto($r['materia']) . '</c>'
-                . '<c r="E' . $f . '" s="' . $e['E'] . '"><v>' . $costo . '</v></c>'
+                . '<c r="E' . $f . '" s="' . $e['E'] . '"><v>' . (float) $r['costo'] . '</v></c>'
                 . '<c r="F' . $f . '" s="' . $e['F'] . '"><v>' . (int) $r['cantidad'] . '</v></c>'
                 . '<c r="G' . $f . '" s="' . $e['G'] . '"><f>F' . $f . '*E' . $f . '</f><v>' . $r['importe'] . '</v></c>'
                 . '<c r="H' . $f . '" s="' . $e['H'] . '"/></row>';
@@ -90,7 +89,7 @@ final class PagosExamenesDocs
             '{{RENGLONES}}' => $filas,
             '{{PRIMERA}}' => $renglones ? ' firstPageNumber="' . (int) $renglones[0]['pagina'] . '" useFirstPageNumber="1"' : '',
             '{{SALTOS}}' => $saltos ? '<rowBreaks count="' . count($saltos) . '" manualBreakCount="' . count($saltos) . '">' . implode('', array_map(static fn(int $r): string => '<brk id="' . $r . '" max="16383" man="1"/>', $saltos)) . '</rowBreaks>' : '',
-            '{{PROGRAMA}}' => self::x(PagosExamenes::CARRERAS[$carrera][1] ?? $carrera),
+            '{{PROGRAMA}}' => self::x(PagosExamenes::CARRERAS[PagosExamenes::partes($carrera)[0]][1] ?? $carrera),
             '{{CENTRO}}' => $dato((string) $corte['centro_costo']),
             '{{PROYECTO}}' => $dato((string) $corte['proyecto']),
             '{{FOLIO}}' => $dato((string) $corte['folio']),
@@ -124,7 +123,7 @@ final class PagosExamenesDocs
             $ex += $p['examenes'];
             $imp += $p['importe'];
             foreach ($p['lineas'] as $l) {
-                $desglose[] = [$p['profesor'], (int) $l['corte'], (string) $l['carrera'], (int) $l['n'], (int) $l['pagina'], (string) $l['materia'], (int) $l['cantidad'], $costo, (float) $l['importe']];
+                $desglose[] = [$p['profesor'], (int) $l['corte'], (string) $l['carrera'], (int) $l['n'], (int) $l['pagina'], (string) $l['materia'], (int) $l['cantidad'], (float) $l['costo'], (float) $l['importe']];
             }
         }
         $totales[] = ['Total', $ex, round($imp, 2), ''];
@@ -304,7 +303,6 @@ final class PagosExamenesDocs
         $a = self::ANCHOS;
         $x0 = self::X0;
         $total = array_sum($a);
-        $costo = (float) $corte['costo_unitario'];
         $t = self::LETRA;
         $enc = 4.31;                                              // renglón de 15 puntos del original
         $x = static fn(int $col): float => $x0 + array_sum(array_slice($a, 0, $col));
@@ -332,7 +330,7 @@ final class PagosExamenesDocs
                 self::celda($pdf, $f, $x($de), $y, $w($de, $a2), $enc, $txt, $t, 'B', $al, 'B', true);
             }
             $y += $enc;
-            foreach ([[0, 1, 'FACULTAD DE INGENIERÍA', 'L'], [2, 2, PagosExamenes::CARRERAS[$carrera][1] ?? $carrera, 'L'], [3, 3, (string) $corte['centro_costo'], 'C'], [4, 4, (string) $corte['proyecto'], 'C'], [5, 5, self::fechaCorta($corte), 'C'], [6, 6, (string) $corte['folio'], 'C']] as [$de, $a2, $txt, $al]) {
+            foreach ([[0, 1, 'FACULTAD DE INGENIERÍA', 'L'], [2, 2, PagosExamenes::CARRERAS[PagosExamenes::partes($carrera)[0]][1] ?? $carrera, 'L'], [3, 3, (string) $corte['centro_costo'], 'C'], [4, 4, (string) $corte['proyecto'], 'C'], [5, 5, self::fechaCorta($corte), 'C'], [6, 6, (string) $corte['folio'], 'C']] as [$de, $a2, $txt, $al]) {
                 self::celda($pdf, $f, $x($de), $y, $w($de, $a2), $enc, $txt, 8.2, '', $al, 'M');
             }
             $y += $enc;
@@ -358,7 +356,7 @@ final class PagosExamenesDocs
                     self::celda($pdf, $f, $x(0), $y, $a[0], self::ALTO, (string) $r['n'], 8.2, '', 'R', 'B');
                     self::celda($pdf, $f, $x(1), $y, $a[1], self::ALTO, (string) $r['profesor'], $t, '', 'L', 'B');
                     self::celda($pdf, $f, $x(2), $y, $a[2], self::ALTO, (string) $r['materia'], $t, '', 'L', 'B');
-                    self::contable($pdf, $f, $x(3), $y, $a[3], self::ALTO, $costo);
+                    self::contable($pdf, $f, $x(3), $y, $a[3], self::ALTO, (float) $r['costo']);
                     self::celda($pdf, $f, $x(4), $y, $a[4], self::ALTO, (string) $r['cantidad'], $t, '', 'C', 'M');
                     self::contable($pdf, $f, $x(5), $y, $a[5], self::ALTO, (float) $r['importe']);
                     $pdf->Rect($x(6), $y, $a[6], self::ALTO);

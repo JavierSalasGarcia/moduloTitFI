@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-24 06:15)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-24 07:06)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (95 fuentes, en orden).
+-- a partir de las migraciones (96 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4743,4 +4743,21 @@ CREATE TABLE IF NOT EXISTS pex_pagos (
   KEY ix_pex_pago_corte (corte_id),
   CONSTRAINT fk_pex_pago_corte FOREIGN KEY (corte_id) REFERENCES pex_cortes (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/134_pagos_examenes_tipos.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Pagos de exámenes: tres tipos de examen, cada uno con su costo y su cuaderno (docs/PAGOS_EXAMENES.md).
+-- E extraordinario, T título de suficiencia, S título de suficiencia de segundo curso. Repetible.
+SET @s = (SELECT IF(COUNT(*) = 0, "ALTER TABLE pex_renglones ADD COLUMN tipo CHAR(1) CHARACTER SET ascii NOT NULL DEFAULT 'E' COMMENT 'E extraordinario, T titulo de suficiencia, S titulo de segundo curso' AFTER corte_id", 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pex_renglones' AND COLUMN_NAME = 'tipo');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+SET @s = (SELECT IF(COUNT(*) = 0, "ALTER TABLE pex_periodos ADD COLUMN costo_titulo DECIMAL(8,2) NOT NULL DEFAULT 0 COMMENT 'Pago por examen a titulo de suficiencia' AFTER costo_unitario", 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pex_periodos' AND COLUMN_NAME = 'costo_titulo');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+SET @s = (SELECT IF(COUNT(*) = 0, "ALTER TABLE pex_periodos ADD COLUMN costo_segundo DECIMAL(8,2) NOT NULL DEFAULT 0 COMMENT 'Pago por examen a titulo de suficiencia de segundo curso' AFTER costo_titulo", 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pex_periodos' AND COLUMN_NAME = 'costo_segundo');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 

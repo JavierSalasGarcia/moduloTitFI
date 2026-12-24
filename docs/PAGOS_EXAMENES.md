@@ -23,8 +23,20 @@ sesión de la persona. Por eso cada corte se abre subiendo el archivo `datos.xls
 | Un periodo sin pagos | ~140 s | Nada |
 
 La espera es casi toda fija y no baja con más filtros; cada cambio de filtro repite la consulta. Se usa **Organismo + Periodo** y
-la herramienta separa los extraordinarios (`CONCEPTO` con «EXTRAORDINARIO»). Los títulos de suficiencia no entran: en el reporte
-no traen profesor ni materia.
+la herramienta separa los tipos por la columna `CONCEPTO`.
+
+## Tres tipos de examen, cada uno con su costo
+
+| Tipo | Concepto en el reporte | Costo (en «Datos del formato») | Cuaderno |
+|---|---|---|---|
+| E · Extraordinario | EXAMEN EXTRAORDINARIO | `costo_unitario` | `ICI` |
+| T · Título de suficiencia | EXAMEN A TITULO DE SUFICIENCIA | `costo_titulo` | `ICI-T` |
+| S · Título de suficiencia, segundo curso | …(SEGUNDO CURSO) | `costo_segundo` | `ICI-S` |
+
+Cada tipo lleva su propio cuaderno por carrera, con su numeración de renglones y páginas (migración 134: `pex_renglones.tipo` y
+los dos costos nuevos en `pex_periodos`). Un pago sin profesor en el reporte no entra hasta que lo tenga (en 2026B los de segundo
+curso aún no lo traían el 23-dic-2026). El encabezado impreso es el del formato oficial en los tres casos; el tipo se distingue
+por el costo unitario, el nombre del archivo (`_titulo`, `_segundo_curso`) y la clave del cuaderno en etiquetas y concentrado.
 
 Columnas que se leen de `datos.xlsx`: `PERIODO`, `CONCEPTO`, `CLAVE_PLAN`, `PLAN_DE_ESTUDIOS`, `REFERENCIA`, `MATERIA`, `PROFESOR`.
 La carrera sale de la clave del plan (ICI, ICO, IEL, IME, ISES, IIA). **De los alumnos no se guarda nada.**
@@ -46,7 +58,8 @@ los exámenes que no estaban en los cortes anteriores del periodo:
 ## Documentos
 
 La página tiene dos pasos: «1. Cargar el reporte» y «2. Descargar». En el segundo se elige el periodo (y el corte, si hay más de
-uno), se marcan las carreras y los tipos de archivo, y todo baja en **una carpeta comprimida** (`paquete`):
+uno), se marcan las carreras, los tipos de examen y los tipos de archivo (`paquete`). **Si resulta un solo archivo, baja tal cual;
+si son dos o más, en una carpeta comprimida:**
 
 - **Formato por carrera** en Excel (el formato original con sus fórmulas) y en PDF. **El formato es oficial: se copia tal cual.**
   El PDF reproduce el original como lo imprime Excel (medidas de columnas y renglones, fondos grises, alineaciones, importe con

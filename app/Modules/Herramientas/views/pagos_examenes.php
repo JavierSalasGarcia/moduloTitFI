@@ -1,6 +1,6 @@
 <?php
 /** Pagos de exámenes extraordinarios: carga del reporte por cortes y descarga de lo elegido en una carpeta comprimida (docs/PAGOS_EXAMENES.md). */
-/** @var array $periodos @var ?array $sel corte elegido, con los datos de su periodo @var string[] $carreras las del corte elegido */
+/** @var array $periodos @var ?array $sel corte elegido, con los datos de su periodo @var string[] $carreras las del corte elegido @var array $tipos tipos de examen del corte @var array $porTipo exámenes por tipo */
 use App\Core\Auth;
 use App\Modules\Herramientas\PagosExamenes;
 
@@ -23,7 +23,7 @@ $base = 'herramientas/pagos-examenes';
 <div class="pex">
   <section class="card">
     <h2>1. Cargar el reporte</h2>
-    <p style="margin:0">Sube el <strong>datos.xlsx</strong> del reporte de referencias de Control Escolar. Puedes subirlo las veces que quieras: solo entran los exámenes extraordinarios que no estaban, en un corte nuevo, y ningún pago se cuenta dos veces.</p>
+    <p style="margin:0">Sube el <strong>datos.xlsx</strong> del reporte de referencias de Control Escolar. Puedes subirlo las veces que quieras: solo entran los exámenes (extraordinarios y a título de suficiencia) que no estaban, en un corte nuevo, y ningún pago se cuenta dos veces.</p>
     <details>
       <summary>Cómo obtener el archivo</summary>
       <ol class="pex-pasos">
@@ -50,7 +50,7 @@ $base = 'herramientas/pagos-examenes';
         <?php endforeach; endforeach; ?>
       </select></label>
       <noscript><button class="btn" type="submit">Ver</button></noscript>
-      <span class="texto-suave"><?= number_format((int) $sel['examenes']) ?> exámenes · <?= number_format((int) $sel['profesores']) ?> profesores · <?= e(PagosExamenes::dinero((int) $sel['examenes'] * (float) $sel['costo_unitario'])) ?></span>
+      <span class="texto-suave"><?= number_format((int) $sel['examenes']) ?> exámenes · <?= number_format((int) $sel['profesores']) ?> profesores · <?= e(PagosExamenes::dinero((float) ($sel['importe'] ?? 0))) ?></span>
     </form>
 
     <form method="get" action="<?= e(url($base . '/paquete')) ?>">
@@ -64,6 +64,14 @@ $base = 'herramientas/pagos-examenes';
         </div>
       </fieldset>
       <fieldset class="pex-grupo">
+        <legend>Tipo de examen</legend>
+        <div class="pex-casillas">
+          <?php foreach ($tipos as $k => $t): ?>
+            <label><input type="checkbox" name="tipos[]" value="<?= e($k) ?>" checked> <?= e($t[0]) ?> (<?= number_format((int) ($porTipo[$k] ?? 0)) ?>)<?= (float) $sel[$t[1]] > 0 ? '' : ' · falta su costo' ?></label>
+          <?php endforeach; ?>
+        </div>
+      </fieldset>
+      <fieldset class="pex-grupo">
         <legend>Archivos</legend>
         <div class="pex-casillas">
           <label><input type="checkbox" name="docs[]" value="excel" checked> Formato por carrera en Excel</label>
@@ -73,8 +81,8 @@ $base = 'herramientas/pagos-examenes';
         </div>
       </fieldset>
       <div class="pex-fila">
-        <button class="btn btn-primario" type="submit">Descargar carpeta comprimida</button>
-        <span class="texto-suave">Las etiquetas y el concentrado incluyen a todos los profesores del corte.</span>
+        <button class="btn btn-primario" type="submit">Descargar</button>
+        <span class="texto-suave">Un solo archivo baja tal cual; dos o más, en una carpeta comprimida. Las etiquetas y el concentrado incluyen a todos los profesores del corte.</span>
       </div>
     </form>
 
@@ -83,7 +91,9 @@ $base = 'herramientas/pagos-examenes';
       <form method="post" action="<?= e(url($base . '/corte/' . $sel['id'] . '/datos')) ?>">
         <?= $csrf ?>
         <div class="pex-datos">
-          <label>Costo por examen<input type="text" name="costo_unitario" inputmode="decimal" value="<?= e(number_format((float) $sel['costo_unitario'], 2, '.', '')) ?>" required></label>
+          <label>Costo por extraordinario<input type="text" name="costo_unitario" inputmode="decimal" value="<?= e(number_format((float) $sel['costo_unitario'], 2, '.', '')) ?>" required></label>
+          <label>Costo por título de suficiencia<input type="text" name="costo_titulo" inputmode="decimal" value="<?= e(number_format((float) $sel['costo_titulo'], 2, '.', '')) ?>"></label>
+          <label>Costo por título de segundo curso<input type="text" name="costo_segundo" inputmode="decimal" value="<?= e(number_format((float) $sel['costo_segundo'], 2, '.', '')) ?>"></label>
           <label>Centro de costo<input type="text" name="centro_costo" maxlength="30" value="<?= e((string) $sel['centro_costo']) ?>"></label>
           <label>Proyecto<input type="text" name="proyecto" maxlength="30" value="<?= e((string) $sel['proyecto']) ?>"></label>
           <label>Fecha (vacía: la del día)<input type="date" name="fecha" value="<?= e((string) ($sel['fecha'] ?? '')) ?>"></label>

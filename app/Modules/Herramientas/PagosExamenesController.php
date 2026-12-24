@@ -46,13 +46,21 @@ final class PagosExamenesController extends Controller
         foreach ($periodos as $p) {
             foreach ($p['cortes'] as $c) {
                 if ($sel === null || (string) $c['id'] === $pedido) {
-                    $sel = $c + ['costo_unitario' => $p['costo_unitario'], 'centro_costo' => $p['centro_costo'], 'proyecto' => $p['proyecto'],
+                    $sel = $c + ['costo_unitario' => $p['costo_unitario'], 'costo_titulo' => $p['costo_titulo'], 'costo_segundo' => $p['costo_segundo'], 'centro_costo' => $p['centro_costo'], 'proyecto' => $p['proyecto'],
                         'elaboro' => $p['elaboro'], 'autorizo' => $p['autorizo'], 'cotejo' => $p['cotejo'], 'ultimo' => $p['cortes'][0]['numero'], 'cortes' => count($p['cortes'])];
                 }
             }
         }
-        $carreras = $sel ? array_keys(PagosExamenes::cuadernos((string) $sel['periodo'], (float) $sel['costo_unitario'])[(int) $sel['numero']] ?? []) : [];
-        $this->vista('pagos_examenes', ['titulo' => 'Pagos de exámenes', 'periodos' => $periodos, 'sel' => $sel, 'carreras' => $carreras]);
+        $carreras = [];
+        $tipos = [];
+        foreach ($sel ? (PagosExamenes::cuadernos((string) $sel['periodo'])[(int) $sel['numero']] ?? []) : [] as $cuaderno => $renglones) {
+            [$carrera, $tipo] = PagosExamenes::partes((string) $cuaderno);
+            $carreras[$carrera] = true;
+            $tipos[$tipo] = ($tipos[$tipo] ?? 0) + array_sum(array_column($renglones, 'cantidad'));
+            $sel['importe'] = ($sel['importe'] ?? 0) + array_sum(array_column($renglones, 'importe'));
+        }
+        $this->vista('pagos_examenes', ['titulo' => 'Pagos de exámenes', 'periodos' => $periodos, 'sel' => $sel,
+            'carreras' => array_keys(array_intersect_key(PagosExamenes::CARRERAS, $carreras)), 'tipos' => array_intersect_key(PagosExamenes::TIPOS, $tipos), 'porTipo' => $tipos]);
     }
 
     /** Carpeta comprimida con lo elegido de un corte: cuadernos por carrera en Excel y PDF, etiquetas y concentrado. */
@@ -61,16 +69,49 @@ final class PagosExamenesController extends Controller
         $this->acceso();
         $c = $this->corte((string) ($_GET['corte'] ?? ''));
         $cuadernos = PagosExamenes::cuadernos((string) $c['periodo'], (float) $c['costo_unitario'])[(int) $c['numero']] ?? [];
-        $carreras = array_values(array_intersect(array_keys($cuadernos), array_map('strval', (array) ($_GET['carreras'] ?? []))));
+        $pedidas = array_map('strval', (array) ($_GET['carreras'] ?? []));
+        $tipos = array_map('strval', (array) ($_GET['tipos'] ?? array_keys(PagosExamenes::TIPOS)));
+        $carreras = array_values(array_filter(array_keys($cuadernos), static function (string $k) use ($pedidas, $tipos): bool {
+            [$carrera, $tipo] = PagosExamenes::partes($k);
+            return in_array($carrera, $pedidas, true) && in_array($tipo, $tipos, true);
+        }));
         $docs = array_values(array_intersect(['excel', 'pdf', 'etiquetas', 'concentrado'], array_map('strval', (array) ($_GET['docs'] ?? []))));
         $porCarrera = array_intersect($docs, ['excel', 'pdf']);
         if (!$docs || ($porCarrera && !$carreras) || (!$porCarrera && !array_intersect($docs, ['etiquetas', 'concentrado']))) {
-            flash('error', 'Elige al menos una carrera y un tipo de archivo.');
+            flash('error', 'Elige al menos una carrera, un tipo de examen y un tipo de archivo.');
             redirigir(self::RUTA . '?corte=' . $c['id']);
         }
-        $base = 'Extraordinarios_' . $c['periodo'] . '_corte' . $c['numero'];
-        $titulo = 'Pago de exámenes extraordinarios · Periodo ' . $c['periodo'] . ' · Corte ' . $c['numero'];
-        $sub = 'Costo por examen: ' . PagosExamenes::dinero((float) $c['costo_unitario']) . ' · Fecha: ' . date('d/m/Y', (int) strtotime(PagosExamenesDocs::fecha($c))) . ' · «Cuaderno» es la carrera; renglón y página son los del cuaderno en PDF.';
+        $base = 'PagoExamenes_' . $c['periodo'] . '_corte' . $c['numero'];
+        $titulo = 'Pago de exámenes · Periodo ' . $c['periodo'] . ' · Corte ' . $c['numero'];
+        $sub = PagosExamenes::costosTexto($c) . ' · Fecha: ' . date('d/m/Y', (int) strtotime(PagosExamenesDocs::fecha($c))) . ' · «Cuaderno» es la carrera (con -T o -S si es de título de suficiencia o de segundo curso); renglón y página son los del cuaderno en PDF.';
+        $archivos = [];
+        foreach ($carreras as $k) {
+            [$carrera, $tipo] = PagosExamenes::partes($k);
+            $archivo = $base . '_' . $carrera . PagosExamenes::TIPOS[$tipo][2];
+            if (in_array('excel', $docs, true)) {
+                $archivos[$archivo . '.xlsx'] = PagosExamenesDocs::excelFormato($c, $k, $cuadernos[$k]);
+            }
+            if (in_array('pdf', $docs, true)) {
+                $archivos[$archivo . '.pdf'] = PagosExamenesDocs::pdfCuadernos($c, [$k => $cuadernos[$k]]);
+            }
+        }
+        if (array_intersect($docs, ['etiquetas', 'concentrado'])) {
+            $conc = PagosExamenes::concentrado([(int) $c['numero'] => $cuadernos]);          // siempre de todos los profesores del corte
+            if (in_array('etiquetas', $docs, true)) {
+                $archivos[$base . '_etiquetas.pdf'] = PagosExamenesDocs::pdfEtiquetas($c, $conc);
+            }
+            if (in_array('concentrado', $docs, true)) {
+                $archivos[$base . '_concentrado.pdf'] = PagosExamenesDocs::pdfConcentrado($titulo, $sub, $conc, false);
+                $archivos[$base . '_concentrado.xlsx'] = PagosExamenesDocs::excelConcentrado($titulo, (float) $c['costo_unitario'], $conc);
+            }
+        }
+        if (!$archivos) {
+            flash('error', 'No hay archivos con lo que elegiste.');
+            redirigir(self::RUTA . '?corte=' . $c['id']);
+        }
+        if (count($archivos) === 1) {                             // uno solo baja tal cual; dos o más, en carpeta comprimida
+            $this->enviar((string) reset($archivos), (string) array_key_first($archivos), true);
+        }
         $tmp = (string) tempnam(sys_get_temp_dir(), 'pex');
         $zip = new \ZipArchive();
         if ($zip->open($tmp, \ZipArchive::OVERWRITE) !== true) {
@@ -78,26 +119,11 @@ final class PagosExamenesController extends Controller
             flash('error', 'No se pudo preparar la carpeta comprimida.');
             redirigir(self::RUTA . '?corte=' . $c['id']);
         }
-        foreach ($carreras as $k) {
-            if (in_array('excel', $docs, true)) {
-                $zip->addFromString($base . '/' . $base . '_' . $k . '.xlsx', PagosExamenesDocs::excelFormato($c, $k, $cuadernos[$k]));
-            }
-            if (in_array('pdf', $docs, true)) {
-                $zip->addFromString($base . '/' . $base . '_' . $k . '.pdf', PagosExamenesDocs::pdfCuadernos($c, [$k => $cuadernos[$k]]));
-            }
-        }
-        if (array_intersect($docs, ['etiquetas', 'concentrado'])) {
-            $conc = PagosExamenes::concentrado([(int) $c['numero'] => $cuadernos]);          // siempre de todos los profesores del corte
-            if (in_array('etiquetas', $docs, true)) {
-                $zip->addFromString($base . '/' . $base . '_etiquetas.pdf', PagosExamenesDocs::pdfEtiquetas($c, $conc));
-            }
-            if (in_array('concentrado', $docs, true)) {
-                $zip->addFromString($base . '/' . $base . '_concentrado.pdf', PagosExamenesDocs::pdfConcentrado($titulo, $sub, $conc, false));
-                $zip->addFromString($base . '/' . $base . '_concentrado.xlsx', PagosExamenesDocs::excelConcentrado($titulo, (float) $c['costo_unitario'], $conc));
-            }
+        foreach ($archivos as $nombre => $bin) {
+            $zip->addFromString($base . '/' . $nombre, $bin);
         }
         $zip->close();
-        Audit::record('pagos_examenes::descargar', 'correcto', $base . '.zip (' . implode(', ', array_merge($porCarrera ? $carreras : [], $docs)) . ')');
+        Audit::record('pagos_examenes::descargar', 'correcto', $base . '.zip (' . count($archivos) . ' archivos)');
         header('Content-Type: application/zip');
         header('X-Content-Type-Options: nosniff');
         header('Content-Disposition: attachment; filename="' . $base . '.zip"');
@@ -175,11 +201,11 @@ final class PagosExamenesController extends Controller
         $this->acceso();
         $c = $this->corte($id);
         $cuadernos = PagosExamenes::cuadernos((string) $c['periodo'], (float) $c['costo_unitario'])[(int) $c['numero']] ?? [];
-        $base = 'Extraordinarios_' . $c['periodo'] . '_corte' . $c['numero'];
-        $titulo = 'Pago de exámenes extraordinarios · Periodo ' . $c['periodo'] . ' · Corte ' . $c['numero'];
-        $sub = 'Costo por examen: ' . PagosExamenes::dinero((float) $c['costo_unitario']) . ' · Fecha: ' . date('d/m/Y', (int) strtotime(PagosExamenesDocs::fecha($c))) . ' · «Cuaderno» es la carrera; renglón y página son los del cuaderno en PDF.';
+        $base = 'PagoExamenes_' . $c['periodo'] . '_corte' . $c['numero'];
+        $titulo = 'Pago de exámenes · Periodo ' . $c['periodo'] . ' · Corte ' . $c['numero'];
+        $sub = PagosExamenes::costosTexto($c) . ' · Fecha: ' . date('d/m/Y', (int) strtotime(PagosExamenesDocs::fecha($c))) . ' · «Cuaderno» es la carrera (con -T o -S si es de título de suficiencia o de segundo curso); renglón y página son los del cuaderno en PDF.';
         $conc = PagosExamenes::concentrado([(int) $c['numero'] => $cuadernos]);
-        if (preg_match('/^(excel|pdf)-([A-Z]{3,4})$/D', $documento, $m) && isset($cuadernos[$m[2]])) {
+        if (preg_match('/^(excel|pdf)-([A-Z]{3,4}(?:-[TS])?)$/D', $documento, $m) && isset($cuadernos[$m[2]])) {
             $m[1] === 'excel'
                 ? $this->enviar(PagosExamenesDocs::excelFormato($c, $m[2], $cuadernos[$m[2]]), $base . '_' . $m[2] . '.xlsx')
                 : $this->enviar(PagosExamenesDocs::pdfCuadernos($c, [$m[2] => $cuadernos[$m[2]]]), $base . '_' . $m[2] . '.pdf');
@@ -206,19 +232,19 @@ final class PagosExamenesController extends Controller
             return;
         }
         $conc = PagosExamenes::concentrado(PagosExamenes::cuadernos($periodo, (float) $p['costo_unitario']));
-        $titulo = 'Pago de exámenes extraordinarios · Periodo ' . $periodo . ' · Todos los cortes';
-        $sub = 'Costo por examen: ' . PagosExamenes::dinero((float) $p['costo_unitario']) . ' · «Cuaderno» es la carrera; renglón y página son los del cuaderno en PDF.';
+        $titulo = 'Pago de exámenes · Periodo ' . $periodo . ' · Todos los cortes';
+        $sub = PagosExamenes::costosTexto($p) . ' · «Cuaderno» es la carrera (con -T o -S si es de título de suficiencia o de segundo curso); renglón y página son los del cuaderno en PDF.';
         $documento === 'concentrado-pdf'
-            ? $this->enviar(PagosExamenesDocs::pdfConcentrado($titulo, $sub, $conc, true), 'Extraordinarios_' . $periodo . '_concentrado.pdf')
-            : $this->enviar(PagosExamenesDocs::excelConcentrado($titulo, (float) $p['costo_unitario'], $conc), 'Extraordinarios_' . $periodo . '_concentrado.xlsx');
+            ? $this->enviar(PagosExamenesDocs::pdfConcentrado($titulo, $sub, $conc, true), 'PagoExamenes_' . $periodo . '_concentrado.pdf')
+            : $this->enviar(PagosExamenesDocs::excelConcentrado($titulo, (float) $p['costo_unitario'], $conc), 'PagoExamenes_' . $periodo . '_concentrado.xlsx');
     }
 
-    private function enviar(string $bin, string $nombre): never
+    private function enviar(string $bin, string $nombre, bool $adjunto = false): never
     {
         Audit::record('pagos_examenes::descargar', 'correcto', $nombre);
         header('Content-Type: ' . (str_ends_with($nombre, '.pdf') ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'));
         header('X-Content-Type-Options: nosniff');
-        header('Content-Disposition: ' . (str_ends_with($nombre, '.pdf') ? 'inline' : 'attachment') . '; filename="' . $nombre . '"');
+        header('Content-Disposition: ' . (str_ends_with($nombre, '.pdf') && !$adjunto ? 'inline' : 'attachment') . '; filename="' . $nombre . '"');
         header('Content-Length: ' . strlen($bin));
         echo $bin;
         exit;

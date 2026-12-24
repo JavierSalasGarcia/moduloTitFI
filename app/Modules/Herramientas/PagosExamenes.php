@@ -25,6 +25,12 @@ final class PagosExamenes
         'IIA' => ['Ingeniería en Inteligencia Artificial', 'ING. EN INTELIGENCIA ARTIFICIAL'],
         'OTR' => ['Otros planes', 'OTROS PLANES'],
     ];
+    /** Tipos de examen que se pagan: nombre, columna de pex_periodos con su costo y sufijo del archivo. Cada tipo lleva su cuaderno por carrera. */
+    public const TIPOS = [
+        'E' => ['Extraordinario', 'costo_unitario', ''],
+        'T' => ['Título de suficiencia', 'costo_titulo', '_titulo'],
+        'S' => ['Título de suficiencia (segundo curso)', 'costo_segundo', '_segundo_curso'],
+    ];
     /** Renglones por página del cuaderno en PDF: de aquí sale la página que se anota en el concentrado y en las etiquetas. */
     public const POR_PAGINA = 14;
     /** Renglones que admite la última hoja de un corte para que quepa además el cierre (subtotal y firmas); si trae más, el cierre va en la hoja siguiente. */
@@ -73,7 +79,7 @@ final class PagosExamenes
     public static function corte(int $id): ?array
     {
         return Database::una(
-            'SELECT c.*, p.costo_unitario, p.centro_costo, p.proyecto, p.elaboro, p.autorizo, p.cotejo,
+            'SELECT c.*, p.costo_unitario, p.costo_titulo, p.costo_segundo, p.centro_costo, p.proyecto, p.elaboro, p.autorizo, p.cotejo,
                     (SELECT MAX(u.numero) FROM pex_cortes u WHERE u.periodo = c.periodo) AS ultimo
                FROM pex_cortes c JOIN pex_periodos p ON p.periodo = c.periodo WHERE c.id = ?', [$id]);
     }
@@ -160,12 +166,13 @@ final class PagosExamenes
                     if (self::periodoValido($periodo)) {
                         $res[$periodo] ??= ['pagos' => [], 'otros' => 0, 'sin_profesor' => 0];
                         $profesor = mb_strtoupper($d('PROFESOR'));
-                        if (!str_contains(strtoupper($d('CONCEPTO')), 'EXTRAORDINARIO')) {
+                        $tipo = self::tipo($d('CONCEPTO'));
+                        if ($tipo === '') {
                             $res[$periodo]['otros']++;
                         } elseif ($profesor === '' || $profesor === 'N/A') {
                             $res[$periodo]['sin_profesor']++;
                         } else {
-                            $llave = self::carrera($d('CLAVE_PLAN'), $d('PLAN_DE_ESTUDIOS')) . '|' . mb_substr($profesor, 0, 160) . '|' . mb_substr(mb_strtoupper($d('MATERIA')), 0, 200);
+                            $llave = $tipo . '|' . self::carrera($d('CLAVE_PLAN'), $d('PLAN_DE_ESTUDIOS')) . '|' . mb_substr($profesor, 0, 160) . '|' . mb_substr(mb_strtoupper($d('MATERIA')), 0, 200);
                             $ref = $d('REFERENCIA') !== '' ? $d('REFERENCIA') : $d('NUMERO_DE_CUENTA') . '/' . $d('CLAVE_MATERIA') . '/' . $d('MATERIA') . '/' . $d('FECHA_DE_PAGO');
                             $res[$periodo]['pagos'][self::huella($periodo, $ref)] = $llave;
                         }
@@ -233,17 +240,17 @@ final class PagosExamenes
             if (!Database::una('SELECT periodo FROM pex_periodos WHERE periodo = ?', [$periodo])) {
                 $previo = Database::una('SELECT * FROM pex_periodos ORDER BY periodo DESC LIMIT 1') ?? [];
                 Database::ejecutar(
-                    'INSERT INTO pex_periodos (periodo, costo_unitario, centro_costo, proyecto, elaboro, autorizo, cotejo) VALUES (?, ?, ?, ?, ?, ?, ?)',
-                    [$periodo, $previo['costo_unitario'] ?? 69.5, $previo['centro_costo'] ?? '20501', $previo['proyecto'] ?? 'EXEEP1', $previo['elaboro'] ?? '', $previo['autorizo'] ?? '', $previo['cotejo'] ?? '']
+                    'INSERT INTO pex_periodos (periodo, costo_unitario, costo_titulo, costo_segundo, centro_costo, proyecto, elaboro, autorizo, cotejo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    [$periodo, $previo['costo_unitario'] ?? 69.5, $previo['costo_titulo'] ?? 0, $previo['costo_segundo'] ?? 0, $previo['centro_costo'] ?? '20501', $previo['proyecto'] ?? 'EXEEP1', $previo['elaboro'] ?? '', $previo['autorizo'] ?? '', $previo['cotejo'] ?? '']
                 );
             }
             $numero = 1 + (int) Database::valor('SELECT COALESCE(MAX(numero), 0) FROM pex_cortes WHERE periodo = ? FOR UPDATE', [$periodo]);
             Database::ejecutar('INSERT INTO pex_cortes (periodo, numero, examenes, repetidos, otros_conceptos, sin_profesor, cargado_por) VALUES (?, ?, ?, ?, ?, ?, ?)',
                 [$periodo, $numero, count($nuevos), $repetidos, (int) $datos['otros'], (int) $datos['sin_profesor'], $usuarioId]);
             $corte = (int) $pdo->lastInsertId();
-            $st = $pdo->prepare('INSERT INTO pex_renglones (corte_id, carrera, profesor, materia, cantidad) VALUES (?, ?, ?, ?, ?)');
-            foreach (self::renglones($nuevos) as [$carrera, $profesor, $materia, $cantidad]) {
-                $st->execute([$corte, isset(self::CARRERAS[$carrera]) ? $carrera : 'OTR', $profesor, $materia, min(65535, $cantidad)]);
+            $st = $pdo->prepare('INSERT INTO pex_renglones (corte_id, tipo, carrera, profesor, materia, cantidad) VALUES (?, ?, ?, ?, ?, ?)');
+            foreach (self::renglones($nuevos) as [$tipo, $carrera, $profesor, $materia, $cantidad]) {
+                $st->execute([$corte, $tipo, isset(self::CARRERAS[$carrera]) ? $carrera : 'OTR', $profesor, $materia, min(65535, $cantidad)]);
             }
             foreach (array_chunk(array_keys($nuevos), 400) as $lote) {
                 $pdo->prepare('INSERT INTO pex_pagos (periodo, huella, corte_id) VALUES ' . implode(',', array_fill(0, count($lote), '(?,?,?)')))
@@ -259,6 +266,38 @@ final class PagosExamenes
         }
     }
 
+    /** Tipo de examen según el concepto del reporte; '' si no es de los que se pagan al profesor. */
+    public static function tipo(string $concepto): string
+    {
+        $c = strtr(mb_strtoupper($concepto), ['Í' => 'I', 'Á' => 'A']);
+        return str_contains($c, 'SEGUNDO CURSO') ? 'S' : (str_contains($c, 'TITULO DE SUFICIENCIA') ? 'T' : (str_contains($c, 'EXTRAORDINARIO') ? 'E' : ''));
+    }
+
+    /** Clave del cuaderno: la carrera para extraordinarios («ICI») y con el tipo para los títulos («ICI-T», «ICI-S»). */
+    public static function cuaderno(string $carrera, string $tipo): string
+    {
+        return $carrera . ($tipo === 'E' ? '' : '-' . $tipo);
+    }
+
+    /** @return array{0:string,1:string} carrera y tipo de la clave de un cuaderno */
+    public static function partes(string $cuaderno): array
+    {
+        $x = explode('-', $cuaderno, 2);
+        return [$x[0], isset($x[1], self::TIPOS[$x[1]]) ? $x[1] : 'E'];
+    }
+
+    /** Costos del periodo en una línea, para los concentrados. */
+    public static function costosTexto(array $p): string
+    {
+        $r = [];
+        foreach (self::TIPOS as [$nombre, $columna]) {
+            if ((float) ($p[$columna] ?? 0) > 0) {
+                $r[] = $nombre . ' ' . self::dinero((float) $p[$columna]);
+            }
+        }
+        return 'Costo por examen: ' . implode(', ', $r);
+    }
+
     /** «GEOTECNIA 2» y «GEOTECNIA II» son la misma materia en dos planes: para compararlas, los números van en romanos. */
     public static function materiaCanonica(string $m): string
     {
@@ -268,23 +307,28 @@ final class PagosExamenes
     /**
      * Suma los pagos por carrera, profesor y materia. Las variantes de nombre de una misma materia van en un solo renglón, con
      * el nombre que más se repite (así lo lleva el formato de la Subdirección Administrativa).
-     * @param array<string,string> $pagos huella => "carrera|profesor|materia"
-     * @return array<int,array{0:string,1:string,2:string,3:int}>
+     * @param array<string,string> $pagos huella => "tipo|carrera|profesor|materia"
+     * @return array<int,array{0:string,1:string,2:string,3:string,4:int}>
      */
     public static function renglones(array $pagos): array
     {
         $g = [];
         foreach ($pagos as $llave) {
-            [$carrera, $profesor, $materia] = explode('|', (string) $llave, 3) + ['', '', ''];
-            $k = $carrera . '|' . $profesor . '|' . self::materiaCanonica($materia);
+            $x = explode('|', (string) $llave);
+            if (!isset(self::TIPOS[$x[0]])) {                    // cargas anteriores: sin tipo, eran extraordinarios
+                array_unshift($x, 'E');
+            }
+            [$tipo, $carrera, $profesor] = $x + ['', '', ''];
+            $materia = implode('|', array_slice($x, 3));
+            $k = $tipo . '|' . $carrera . '|' . $profesor . '|' . self::materiaCanonica($materia);
             $g[$k][$materia] = ($g[$k][$materia] ?? 0) + 1;
         }
         $r = [];
         foreach ($g as $k => $variantes) {
-            [$carrera, $profesor, $canonica] = explode('|', (string) $k, 3);
+            [$tipo, $carrera, $profesor, $canonica] = explode('|', (string) $k, 4);
             $max = max($variantes);
             $nombre = isset($variantes[$canonica]) && $variantes[$canonica] === $max ? $canonica : (string) array_search($max, $variantes, true);
-            $r[] = [$carrera, $profesor, $nombre, (int) array_sum($variantes)];
+            $r[] = [$tipo, $carrera, $profesor, $nombre, (int) array_sum($variantes)];
         }
         return $r;
     }
@@ -296,13 +340,22 @@ final class PagosExamenes
         if ($costo <= 0 || $costo > 99999) {
             throw new RuntimeException('Escribe el costo unitario, por ejemplo 69.50.');
         }
+        $otro = static function (string $k) use ($c): float {
+            $v = round((float) str_replace(',', '.', (string) ($c[$k] ?? '0')), 2);
+            if ($v < 0 || $v > 99999) {
+                throw new RuntimeException('Revisa los costos por examen.');
+            }
+            return $v;
+        };
+        $titulo = $otro('costo_titulo');
+        $segundo = $otro('costo_segundo');
         $fecha = trim((string) ($c['fecha'] ?? ''));
         if ($fecha !== '' && !preg_match('/^\d{4}-\d\d-\d\d$/D', $fecha)) {
             throw new RuntimeException('La fecha no es válida.');
         }
         $t = static fn(string $k, int $max): string => mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($c[$k] ?? '')) ?? ''), 0, $max);
-        Database::ejecutar('UPDATE pex_periodos SET costo_unitario = ?, centro_costo = ?, proyecto = ?, elaboro = ?, autorizo = ?, cotejo = ? WHERE periodo = ?',
-            [$costo, $t('centro_costo', 30), $t('proyecto', 30), $t('elaboro', 160), $t('autorizo', 160), $t('cotejo', 160), $corte['periodo']]);
+        Database::ejecutar('UPDATE pex_periodos SET costo_unitario = ?, costo_titulo = ?, costo_segundo = ?, centro_costo = ?, proyecto = ?, elaboro = ?, autorizo = ?, cotejo = ? WHERE periodo = ?',
+            [$costo, $titulo, $segundo, $t('centro_costo', 30), $t('proyecto', 30), $t('elaboro', 160), $t('autorizo', 160), $t('cotejo', 160), $corte['periodo']]);
         Database::ejecutar('UPDATE pex_cortes SET fecha = ?, folio = ? WHERE id = ?', [$fecha !== '' ? $fecha : null, $t('folio', 40), $corte['id']]);
     }
 
@@ -320,17 +373,23 @@ final class PagosExamenes
      * renglón y la página siguen de un corte al siguiente, así que cada carrera lleva un solo cuaderno por periodo.
      * @return array<int,array<string,array<int,array{n:int,pagina:int,profesor:string,materia:string,cantidad:int,importe:float}>>> por número de corte
      */
-    public static function cuadernos(string $periodo, float $costo): array
+    public static function cuadernos(string $periodo, mixed $sinUso = null): array
     {
+        $per = self::periodo($periodo) ?? [];
+        $costos = [];
+        foreach (self::TIPOS as $t => [, $columna]) {
+            $costos[$t] = (float) ($per[$columna] ?? 0);
+        }
         $r = [];
         $n = [];
         $pag = [];
         $inicio = [];
         $previo = [];
         foreach (Database::todas(
-            'SELECT c.numero, r.carrera, r.profesor, r.materia, r.cantidad FROM pex_renglones r JOIN pex_cortes c ON c.id = r.corte_id
+            'SELECT c.numero, r.tipo, r.carrera, r.profesor, r.materia, r.cantidad FROM pex_renglones r JOIN pex_cortes c ON c.id = r.corte_id
               WHERE c.periodo = ? ORDER BY c.numero, r.profesor, r.materia, r.id', [$periodo]) as $f) {
-            $c = (string) $f['carrera'];
+            $tipo = isset(self::TIPOS[$f['tipo']]) ? (string) $f['tipo'] : 'E';
+            $c = self::cuaderno((string) $f['carrera'], $tipo);
             $k = (int) $f['numero'];
             if (!isset($inicio[$k][$c])) {                       // cada corte empieza página nueva en su cuaderno
                 if (isset($previo[$c])) {                        // el cierre del corte anterior ocupó una hoja más si no cupo
@@ -342,11 +401,17 @@ final class PagosExamenes
             }
             $n[$c] = ($n[$c] ?? 0) + 1;
             $pag[$c] = $inicio[$k][$c]['pagina'] + intdiv($n[$c] - $inicio[$k][$c]['n'] - 1, self::POR_PAGINA) + 1;
-            $r[$k][$c][] = ['n' => $n[$c], 'pagina' => $pag[$c], 'profesor' => (string) $f['profesor'], 'materia' => (string) $f['materia'],
-                'cantidad' => (int) $f['cantidad'], 'importe' => round((int) $f['cantidad'] * $costo, 2)];
+            $r[$k][$c][] = ['n' => $n[$c], 'pagina' => $pag[$c], 'tipo' => $tipo, 'profesor' => (string) $f['profesor'], 'materia' => (string) $f['materia'],
+                'cantidad' => (int) $f['cantidad'], 'costo' => $costos[$tipo], 'importe' => round((int) $f['cantidad'] * $costos[$tipo], 2)];
         }
-        foreach ($r as $k => $porCarrera) {
-            $r[$k] = array_filter(array_replace(array_fill_keys(array_keys(self::CARRERAS), null), $porCarrera));
+        $orden = [];
+        foreach (array_keys(self::TIPOS) as $t) {
+            foreach (array_keys(self::CARRERAS) as $carrera) {
+                $orden[self::cuaderno($carrera, $t)] = null;
+            }
+        }
+        foreach ($r as $k => $porCuaderno) {
+            $r[$k] = array_filter(array_replace($orden, $porCuaderno));
         }
         return $r;
     }
