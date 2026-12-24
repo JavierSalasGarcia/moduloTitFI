@@ -44,70 +44,109 @@ final class PagosExamenesController extends Controller
         $pedido = (string) ($_GET['corte'] ?? '');
         $sel = null;
         foreach ($periodos as $p) {
+            if (!$p['cortes']) {
+                continue;
+            }
+            $del = array_intersect_key($p, array_flip(['costo_unitario', 'costo_titulo', 'costo_segundo', 'centro_costo', 'proyecto', 'elaboro', 'autorizo', 'cotejo']))
+                + ['ultimo' => $p['cortes'][0]['numero'], 'cortes' => count($p['cortes']), 'todo' => false];
+            if ($sel === null || $p['periodo'] === $pedido) {     // todo el periodo; se apoya en su último corte
+                $sel = ['todo' => count($p['cortes']) > 1] + $p['cortes'][0] + $del;
+            }
             foreach ($p['cortes'] as $c) {
-                if ($sel === null || (string) $c['id'] === $pedido) {
-                    $sel = $c + ['costo_unitario' => $p['costo_unitario'], 'costo_titulo' => $p['costo_titulo'], 'costo_segundo' => $p['costo_segundo'], 'centro_costo' => $p['centro_costo'], 'proyecto' => $p['proyecto'],
-                        'elaboro' => $p['elaboro'], 'autorizo' => $p['autorizo'], 'cotejo' => $p['cotejo'], 'ultimo' => $p['cortes'][0]['numero'], 'cortes' => count($p['cortes'])];
+                if ((string) $c['id'] === $pedido) {
+                    $sel = $c + $del;
                 }
             }
         }
         $carreras = [];
         $tipos = [];
-        foreach ($sel ? (PagosExamenes::cuadernos((string) $sel['periodo'])[(int) $sel['numero']] ?? []) : [] as $cuaderno => $renglones) {
-            [$carrera, $tipo] = PagosExamenes::partes((string) $cuaderno);
-            $carreras[$carrera] = true;
-            $tipos[$tipo] = ($tipos[$tipo] ?? 0) + array_sum(array_column($renglones, 'cantidad'));
-            $sel['importe'] = ($sel['importe'] ?? 0) + array_sum(array_column($renglones, 'importe'));
+        $profesores = [];
+        foreach ($sel ? PagosExamenes::cuadernos((string) $sel['periodo']) : [] as $numero => $cuadernos) {
+            if (!$sel['todo'] && (int) $numero !== (int) $sel['numero']) {
+                continue;
+            }
+            foreach ($cuadernos as $cuaderno => $renglones) {
+                [$carrera, $tipo] = PagosExamenes::partes((string) $cuaderno);
+                $carreras[$carrera] = true;
+                $tipos[$tipo] = ($tipos[$tipo] ?? 0) + array_sum(array_column($renglones, 'cantidad'));
+                $sel['importe'] = ($sel['importe'] ?? 0) + array_sum(array_column($renglones, 'importe'));
+                $profesores += array_flip(array_column($renglones, 'profesor'));
+            }
+        }
+        if ($sel) {
+            $sel['examenes'] = array_sum($tipos);
+            $sel['profesores'] = count($profesores);
         }
         $this->vista('pagos_examenes', ['titulo' => 'Pagos de exámenes', 'periodos' => $periodos, 'sel' => $sel,
-            'carreras' => array_keys(array_intersect_key(PagosExamenes::CARRERAS, $carreras)), 'tipos' => array_intersect_key(PagosExamenes::TIPOS, $tipos), 'porTipo' => $tipos]);
+            'carreras' => array_keys(array_intersect_key(PagosExamenes::CARRERAS, $carreras)), 'tipos' => PagosExamenes::TIPOS, 'porTipo' => $tipos]);
     }
 
-    /** Carpeta comprimida con lo elegido de un corte: cuadernos por carrera en Excel y PDF, etiquetas y concentrado. */
+    /** Lo elegido de un corte (corte=id) o de todo el periodo (corte=2026A): cuadernos por carrera en Excel y PDF, etiquetas y concentrado. */
     public function paquete(): void
     {
         $this->acceso();
-        $c = $this->corte((string) ($_GET['corte'] ?? ''));
-        $cuadernos = PagosExamenes::cuadernos((string) $c['periodo'], (float) $c['costo_unitario'])[(int) $c['numero']] ?? [];
+        $pedido = (string) ($_GET['corte'] ?? '');
+        $todo = PagosExamenes::periodoValido($pedido);
+        if ($todo) {
+            $cortes = [];
+            foreach (PagosExamenes::periodos() as $p) {
+                foreach ($p['periodo'] === $pedido ? $p['cortes'] : [] as $x) {
+                    $cortes[] = $this->corte((string) $x['id']);
+                }
+            }
+            $c = $cortes[0] ?? $this->corte('');                  // el último corte; sin cortes, 404
+            $cortes = array_reverse($cortes);
+        } else {
+            $c = $this->corte($pedido);
+            $cortes = [$c];
+        }
+        $volver = self::RUTA . '?corte=' . ($todo ? $pedido : $c['id']);
+        $porCorte = array_intersect_key(PagosExamenes::cuadernos((string) $c['periodo']), array_flip(array_map(static fn(array $x): int => (int) $x['numero'], $cortes)));
         $pedidas = array_map('strval', (array) ($_GET['carreras'] ?? []));
         $tipos = array_map('strval', (array) ($_GET['tipos'] ?? array_keys(PagosExamenes::TIPOS)));
-        $carreras = array_values(array_filter(array_keys($cuadernos), static function (string $k) use ($pedidas, $tipos): bool {
-            [$carrera, $tipo] = PagosExamenes::partes($k);
-            return in_array($carrera, $pedidas, true) && in_array($tipo, $tipos, true);
-        }));
+        $elegidos = [];                                          // [corte, clave del cuaderno]
+        foreach ($cortes as $x) {
+            foreach (array_keys($porCorte[(int) $x['numero']] ?? []) as $k) {
+                [$carrera, $tipo] = PagosExamenes::partes((string) $k);
+                if (in_array($carrera, $pedidas, true) && in_array($tipo, $tipos, true)) {
+                    $elegidos[] = [$x, (string) $k];
+                }
+            }
+        }
         $docs = array_values(array_intersect(['excel', 'pdf', 'etiquetas', 'concentrado'], array_map('strval', (array) ($_GET['docs'] ?? []))));
         $porCarrera = array_intersect($docs, ['excel', 'pdf']);
-        if (!$docs || ($porCarrera && !$carreras) || (!$porCarrera && !array_intersect($docs, ['etiquetas', 'concentrado']))) {
+        if (!$docs || ($porCarrera && !$elegidos) || (!$porCarrera && !array_intersect($docs, ['etiquetas', 'concentrado']))) {
             flash('error', 'Elige al menos una carrera, un tipo de examen y un tipo de archivo.');
-            redirigir(self::RUTA . '?corte=' . $c['id']);
+            redirigir($volver);
         }
-        $base = 'PagoExamenes_' . $c['periodo'] . '_corte' . $c['numero'];
-        $titulo = 'Pago de exámenes · Periodo ' . $c['periodo'] . ' · Corte ' . $c['numero'];
+        $base = 'PagoExamenes_' . $c['periodo'] . ($todo ? '' : '_corte' . $c['numero']);
+        $titulo = 'Pago de exámenes · Periodo ' . $c['periodo'] . ($todo ? '' : ' · Corte ' . $c['numero']);
         $sub = PagosExamenes::costosTexto($c) . ' · Fecha: ' . date('d/m/Y', (int) strtotime(PagosExamenesDocs::fecha($c))) . ' · «Cuaderno» es la carrera (con -T o -S si es de título de suficiencia o de segundo curso); renglón y página son los del cuaderno en PDF.';
         $archivos = [];
-        foreach ($carreras as $k) {
+        foreach ($elegidos as [$x, $k]) {
+            $renglones = $porCorte[(int) $x['numero']][$k];
             [$carrera, $tipo] = PagosExamenes::partes($k);
-            $archivo = $base . '_' . $carrera . PagosExamenes::TIPOS[$tipo][2];
+            $archivo = 'PagoExamenes_' . $x['periodo'] . '_corte' . $x['numero'] . '_' . $carrera . PagosExamenes::TIPOS[$tipo][2];
             if (in_array('excel', $docs, true)) {
-                $archivos[$archivo . '.xlsx'] = PagosExamenesDocs::excelFormato($c, $k, $cuadernos[$k]);
+                $archivos[$archivo . '.xlsx'] = PagosExamenesDocs::excelFormato($x, $k, $renglones);
             }
             if (in_array('pdf', $docs, true)) {
-                $archivos[$archivo . '.pdf'] = PagosExamenesDocs::pdfCuadernos($c, [$k => $cuadernos[$k]]);
+                $archivos[$archivo . '.pdf'] = PagosExamenesDocs::pdfCuadernos($x, [$k => $renglones]);
             }
         }
         if (array_intersect($docs, ['etiquetas', 'concentrado'])) {
-            $conc = PagosExamenes::concentrado([(int) $c['numero'] => $cuadernos]);          // siempre de todos los profesores del corte
+            $conc = PagosExamenes::concentrado($porCorte);          // siempre de todos los profesores
             if (in_array('etiquetas', $docs, true)) {
-                $archivos[$base . '_etiquetas.pdf'] = PagosExamenesDocs::pdfEtiquetas($c, $conc);
+                $archivos[$base . '_etiquetas.pdf'] = PagosExamenesDocs::pdfEtiquetas($c, $conc, $todo);
             }
             if (in_array('concentrado', $docs, true)) {
-                $archivos[$base . '_concentrado.pdf'] = PagosExamenesDocs::pdfConcentrado($titulo, $sub, $conc, false);
+                $archivos[$base . '_concentrado.pdf'] = PagosExamenesDocs::pdfConcentrado($titulo, $sub, $conc, $todo);
                 $archivos[$base . '_concentrado.xlsx'] = PagosExamenesDocs::excelConcentrado($titulo, (float) $c['costo_unitario'], $conc);
             }
         }
         if (!$archivos) {
             flash('error', 'No hay archivos con lo que elegiste.');
-            redirigir(self::RUTA . '?corte=' . $c['id']);
+            redirigir($volver);
         }
         if (count($archivos) === 1) {                             // uno solo baja tal cual; dos o más, en carpeta comprimida
             $this->enviar((string) reset($archivos), (string) array_key_first($archivos), true);
@@ -117,7 +156,7 @@ final class PagosExamenesController extends Controller
         if ($zip->open($tmp, \ZipArchive::OVERWRITE) !== true) {
             @unlink($tmp);
             flash('error', 'No se pudo preparar la carpeta comprimida.');
-            redirigir(self::RUTA . '?corte=' . $c['id']);
+            redirigir($volver);
         }
         foreach ($archivos as $nombre => $bin) {
             $zip->addFromString($base . '/' . $nombre, $bin);
@@ -181,7 +220,7 @@ final class PagosExamenesController extends Controller
         } catch (\RuntimeException $e) {
             flash('error', $e->getMessage());
         }
-        redirigir(self::RUTA . '?corte=' . $c['id']);
+        redirigir(self::RUTA . '?corte=' . (isset($_POST['todo']) ? $c['periodo'] : $c['id']));
     }
 
     public function eliminar(string $id): void

@@ -357,7 +357,9 @@ final class PagosExamenes
         $t = static fn(string $k, int $max): string => mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($c[$k] ?? '')) ?? ''), 0, $max);
         Database::ejecutar('UPDATE pex_periodos SET costo_unitario = ?, costo_titulo = ?, costo_segundo = ?, centro_costo = ?, proyecto = ?, elaboro = ?, autorizo = ?, cotejo = ? WHERE periodo = ?',
             [$costo, $titulo, $segundo, $t('centro_costo', 30), $t('proyecto', 30), $t('elaboro', 160), $t('autorizo', 160), $t('cotejo', 160), $corte['periodo']]);
-        Database::ejecutar('UPDATE pex_cortes SET fecha = ?, folio = ? WHERE id = ?', [$fecha !== '' ? $fecha : null, $t('folio', 40), $corte['id']]);
+        if (isset($c['fecha']) || isset($c['folio'])) {          // al configurar todo el periodo no se envían: no se tocan
+            Database::ejecutar('UPDATE pex_cortes SET fecha = ?, folio = ? WHERE id = ?', [$fecha !== '' ? $fecha : null, $t('folio', 40), $corte['id']]);
+        }
     }
 
     /** Solo se puede retirar el último corte de un periodo (una carga equivocada): sus pagos vuelven a estar pendientes. */

@@ -76,7 +76,7 @@ final class Servidor
                 case 'initialize':
                     $v = in_array($p['protocolVersion'] ?? '', self::VERSIONES, true) ? $p['protocolVersion'] : self::VERSIONES[0];
                     return self::ok($id, ['protocolVersion' => $v, 'capabilities' => ['tools' => new \stdClass()],
-                        'serverInfo' => ['name' => 'trazafi', 'title' => 'Traza FI · Facultad de Ingeniería UAEMéx', 'version' => '1.7.2'],
+                        'serverInfo' => ['name' => 'trazafi', 'title' => 'Traza FI · Facultad de Ingeniería UAEMéx', 'version' => '1.7.3'],
                         'instructions' => self::instrucciones()]);
                 case 'ping':
                     return self::ok($id, new \stdClass());

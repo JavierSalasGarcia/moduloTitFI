@@ -48,16 +48,19 @@ $base = 'herramientas/pagos-examenes';
     <h2>2. Descargar</h2>
     <form class="pex-fila" method="get" action="<?= e(url($base)) ?>" style="margin-top:0">
       <label>Periodo<select name="corte" onchange="this.form.submit()">
-        <?php foreach ($periodos as $p): foreach ($p['cortes'] as $c): ?>
-          <option value="<?= (int) $c['id'] ?>"<?= (int) $c['id'] === (int) $sel['id'] ? ' selected' : '' ?>><?= e($p['periodo'] . (count($p['cortes']) > 1 ? ' · corte ' . $c['numero'] : '')) ?></option>
-        <?php endforeach; endforeach; ?>
+        <?php foreach ($periodos as $p): $varios = count($p['cortes']) > 1; ?>
+          <?php if ($varios): ?><option value="<?= e($p['periodo']) ?>"<?= $sel['todo'] && $p['periodo'] === $sel['periodo'] ? ' selected' : '' ?>><?= e($p['periodo']) ?></option><?php endif; ?>
+          <?php foreach ($p['cortes'] as $c): ?>
+          <option value="<?= (int) $c['id'] ?>"<?= !$sel['todo'] && (int) $c['id'] === (int) $sel['id'] ? ' selected' : '' ?>><?= e($p['periodo'] . ($varios ? ' · solo corte ' . $c['numero'] : '')) ?></option>
+          <?php endforeach; ?>
+        <?php endforeach; ?>
       </select></label>
       <noscript><button class="btn" type="submit">Ver</button></noscript>
       <span class="texto-suave"><?= number_format((int) $sel['examenes']) ?> exámenes · <?= number_format((int) $sel['profesores']) ?> profesores · <?= e(PagosExamenes::dinero((float) ($sel['importe'] ?? 0))) ?></span>
     </form>
 
     <form method="get" action="<?= e(url($base . '/paquete')) ?>">
-      <input type="hidden" name="corte" value="<?= (int) $sel['id'] ?>">
+      <input type="hidden" name="corte" value="<?= e($sel['todo'] ? (string) $sel['periodo'] : (string) $sel['id']) ?>">
       <fieldset class="pex-grupo">
         <legend>Carreras</legend>
         <div class="pex-casillas">
@@ -69,8 +72,12 @@ $base = 'herramientas/pagos-examenes';
       <fieldset class="pex-grupo">
         <legend>Tipo de examen</legend>
         <div class="pex-casillas">
-          <?php foreach ($tipos as $k => $t): ?>
-            <label><input type="checkbox" name="tipos[]" value="<?= e($k) ?>" checked> <?= e($t[0]) ?> (<?= number_format((int) ($porTipo[$k] ?? 0)) ?>)<?= (float) $sel[$t[1]] > 0 ? '' : ' · falta su costo' ?></label>
+          <?php foreach ($tipos as $k => $t): $hay = (int) ($porTipo[$k] ?? 0); ?>
+            <?php if ($hay): ?>
+            <label><input type="checkbox" name="tipos[]" value="<?= e($k) ?>" checked> <?= e($t[0]) ?> (<?= number_format($hay) ?>)<?= (float) $sel[$t[1]] > 0 ? '' : ' · falta su costo' ?></label>
+            <?php else: ?>
+            <label class="texto-suave"><input type="checkbox" disabled> <?= e($t[0]) ?> (0) · <?= !$sel['todo'] && (int) $sel['cortes'] > 1 ? 'no hay en este corte' : 'ninguno cargado con profesor asignado' ?></label>
+            <?php endif; ?>
           <?php endforeach; ?>
         </div>
       </fieldset>
@@ -85,7 +92,7 @@ $base = 'herramientas/pagos-examenes';
       </fieldset>
       <div class="pex-fila">
         <button class="btn btn-primario" type="submit">Descargar</button>
-        <span class="texto-suave">Un solo archivo baja tal cual; dos o más, en una carpeta comprimida. Las etiquetas y el concentrado incluyen a todos los profesores del corte.</span>
+        <span class="texto-suave">Un solo archivo baja tal cual; dos o más, en una carpeta comprimida. Las etiquetas y el concentrado incluyen a todos los profesores <?= $sel['todo'] ? 'del periodo' : 'del corte' ?>.</span>
       </div>
     </form>
 
@@ -114,6 +121,10 @@ $base = 'herramientas/pagos-examenes';
             <label>Cotejo de Control Escolar<input type="text" name="cotejo" maxlength="160" value="<?= e((string) $sel['cotejo']) ?>"></label>
           </div>
         </fieldset>
+        <?php if ($sel['todo']): ?>
+        <input type="hidden" name="todo" value="1">
+        <p class="texto-suave">La fecha y el folio son de cada corte: elígelo en «Periodo» para cambiarlos.</p>
+        <?php else: ?>
         <fieldset class="pex-grupo">
           <legend>Solo para el corte <?= (int) $sel['numero'] ?></legend>
           <div class="pex-datos">
@@ -121,6 +132,7 @@ $base = 'herramientas/pagos-examenes';
             <label>Núm. de folio interno<input type="text" name="folio" maxlength="40" value="<?= e((string) $sel['folio']) ?>"></label>
           </div>
         </fieldset>
+        <?php endif; ?>
         <div class="pex-fila"><button class="btn btn-primario" type="submit">Guardar</button></div>
       </form>
       <?php if ((int) $sel['numero'] === (int) $sel['ultimo']): ?>

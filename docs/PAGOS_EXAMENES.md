@@ -79,6 +79,10 @@ proyecto y los nombres de quien elabora, autoriza y coteja. **Cada periodo tiene
 fecha y el folio son de cada corte. Los importes no se guardan: se calculan con el costo vigente al abrir la página o descargar.
 Un periodo nuevo empieza con los datos del último y el aviso de la carga pide revisar los costos.
 
+Cuando un periodo tiene varios cortes, el selector ofrece primero el **periodo completo** (opción por omisión: junta todos los tipos y
+una sola etiqueta por profesor) y después cada corte por separado. Los tres tipos de examen se listan siempre; el que no tiene
+exámenes con profesor asignado sale en cero y sin poder marcarse.
+
 ## Comprobación
 
 El formato de muestra que entregó la Subdirección Administrativa (Ingeniería Civil, 154 renglones y 522 exámenes) corresponde a

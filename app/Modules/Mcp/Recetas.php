@@ -284,7 +284,7 @@ T,
                 'campos' => ['costo_unitario', 'costo_titulo', 'costo_segundo', 'centro_costo', 'proyecto', 'fecha', 'folio', 'elaboro', 'autorizo', 'cotejo'],
                 'texto' => <<<'T'
 Solo para la Subdirección Académica y la Subdirección Administrativa. Con el reporte de referencias de Control Escolar arma, por periodo, la relación de pago de exámenes (extraordinarios, a título de suficiencia y de segundo curso, cada tipo con su costo y su cuaderno) que firman los profesores al recibir el dinero.
-CONSULTAR: trazafi_abrir herramientas/pagos-examenes muestra los periodos con sus cortes (lista «Periodo», cada opción con el {id} del corte), el total del corte elegido y sus datos del formato; herramientas/pagos-examenes?corte={id} muestra otro corte.
+CONSULTAR: trazafi_abrir herramientas/pagos-examenes muestra los periodos con sus cortes (lista «Periodo», cada opción con el {id} del corte), el total del corte elegido y sus datos del formato; herramientas/pagos-examenes?corte={id} muestra otro corte y ?corte=2026A todo el periodo cuando tiene varios.
    Un corte reúne solo los exámenes que no estaban en cortes anteriores del periodo; los renglones y las páginas de cada cuaderno (carrera) siguen la numeración del corte anterior.
 CAMBIAR LOS DATOS DEL FORMATO de un corte: trazafi_enviar con ruta "herramientas/pagos-examenes/corte/{id}/datos" y campos:
    - costo_unitario: lo que se paga por examen extraordinario, por ejemplo 69.50 (obligatorio; vale para todo el periodo)

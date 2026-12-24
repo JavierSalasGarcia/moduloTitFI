@@ -476,9 +476,9 @@ final class PagosExamenesDocs
      * profesor y su desglose con cuaderno, renglón y página; quien tiene más de ocho renglones sigue en otra etiqueta.
      * @param array<int,array{profesor:string,examenes:int,importe:float,lineas:array<int,array<string,mixed>>}> $conc
      */
-    public static function pdfEtiquetas(array $corte, array $conc): string
+    public static function pdfEtiquetas(array $corte, array $conc, bool $todo = false): string
     {
-        $pdf = self::nuevo('P', 'Etiquetas de pago de exámenes ' . $corte['periodo'] . ', corte ' . $corte['numero']);
+        $pdf = self::nuevo('P', 'Etiquetas de pago de exámenes ' . $corte['periodo'] . ($todo ? '' : ', corte ' . $corte['numero']));
         $w = 101.6;
         $h = 50.8;
         $izq = 3.97;
@@ -506,7 +506,7 @@ final class PagosExamenesDocs
             $ancho = $w - 8;
             self::encaja($pdf, $xi - 1.2, $y + 3, $ancho + 2.4, 5.2, $p['profesor'], 10.5, 'B');
             $pdf->SetTextColor(70, 70, 70);
-            self::encaja($pdf, $xi - 1.2, $y + 8.2, $ancho + 2.4, 3.6, 'Exámenes extraordinarios · Periodo ' . $corte['periodo'] . ' · Corte ' . $corte['numero'] . ($partes > 1 ? ' · Etiqueta ' . $parte . ' de ' . $partes : ''), 7.5);
+            self::encaja($pdf, $xi - 1.2, $y + 8.2, $ancho + 2.4, 3.6, 'Pago de exámenes · Periodo ' . $corte['periodo'] . ($todo ? '' : ' · Corte ' . $corte['numero']) . ($partes > 1 ? ' · Etiqueta ' . $parte . ' de ' . $partes : ''), 7.5);
             $pdf->SetTextColor(0, 0, 0);
             self::encaja($pdf, $xi - 1.2, $y + 11.8, $ancho + 2.4, 5.2, 'Total: ' . PagosExamenes::dinero((float) $p['importe']) . '   (' . $p['examenes'] . ($p['examenes'] === 1 ? ' examen)' : ' exámenes)'), 10.5, 'B');
             $yy = $y + 17.4;
