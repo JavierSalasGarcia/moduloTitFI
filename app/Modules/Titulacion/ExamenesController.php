@@ -18,7 +18,7 @@ class ExamenesController extends TitulacionBase
     protected const NIVEL = 'licenciatura';
     protected const RUTA = 'titulacion/configuracion/examenes';
 
-    private function entrar(): void
+    protected function entrar(): void
     {
         $this->privado();
         if (!ReglasExamen::puede(static::NIVEL)) {
@@ -35,7 +35,8 @@ class ExamenesController extends TitulacionBase
                 'abierto' => ReglasExamen::abierto(static::NIVEL, $k), 'texto' => ReglasExamen::textoPeriodo(static::NIVEL, $k)] + ReglasExamen::periodo(static::NIVEL, $k);
         }
         View::render('titulacion:examenes', ['titulo' => 'Periodo y modalidad de exámenes', 'moduloActivo' => $this->modulo, 'nivel' => static::NIVEL, 'ruta' => static::RUTA,
-            'examenes' => $examenes, 'tramites' => ReglasExamen::tramites(static::NIVEL), 'autorizaciones' => ReglasExamen::autorizaciones(static::NIVEL)]);
+            'examenes' => $examenes, 'tramites' => ReglasExamen::tramites(static::NIVEL), 'autorizaciones' => ReglasExamen::autorizaciones(static::NIVEL),
+            'vocales' => static::NIVEL === 'posgrado' ? ReglasExamen::vocales() : null]);
     }
 
     /** Periodo y «en línea para todos» de cada examen. Un campo que no se envía conserva su valor. */
@@ -91,9 +92,9 @@ class ExamenesController extends TitulacionBase
         if ($a === null) {
             $this->noEncontrado();
         }
-        $this->anotar((int) $a['tramite_id'], 'Se retiró la opción en línea del ' . mb_strtolower(ReglasExamen::EXAMENES[$a['examen']]) . '.');
+        $this->anotar((int) $a['tramite_id'], ($a['vocal_correo'] !== null ? 'Se retiró la autorización de ' . $a['vocal_nombre'] . ' para participar a distancia en el ' : 'Se retiró la opción en línea del ') . mb_strtolower(ReglasExamen::EXAMENES[$a['examen']]) . '.');
         Audit::record('examenes::en_linea', 'retirado', static::NIVEL . ' · trámite ' . (int) $a['tramite_id'] . ' · ' . $a['examen']);
-        flash('exito', 'Se retiró la opción en línea. Si la solicitud ya se había enviado en línea, no cambia.');
+        flash('exito', $a['vocal_correo'] !== null ? 'Se retiró la autorización del vocal a distancia. Si las invitaciones ya se emitieron, emítelas otra vez.' : 'Se retiró la opción en línea. Si la solicitud ya se había enviado en línea, no cambia.');
         redirigir(static::RUTA . '#en-linea');
     }
 

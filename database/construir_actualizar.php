@@ -103,6 +103,7 @@ $fuentes = [
     'migrations/137_avisos_de_firma.sql',
     'migrations/138_correos_retenidos.sql',
     'migrations/139_examenes_en_linea.sql',
+    'migrations/140_vocal_a_distancia.sql',
 ];
 
 /** Sentencias de las fuentes que no son repetibles por sí mismas: se ejecutan solo si hace falta. */

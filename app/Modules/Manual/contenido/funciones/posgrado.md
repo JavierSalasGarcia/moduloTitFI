@@ -19,6 +19,7 @@ El recuadro «Tu siguiente paso» dice siempre qué toca hacer. En «Quién falt
 - Si cambias nombres, fecha u hora después de enviar, se piden otra vez todas las firmas.
 - El director y el codirector pueden ser parte del sínodo en todos los programas. En las maestrías en Ingeniería de la Cadena de Suministro y en Movilidad y Transporte, los dos pueden ser propietarios. En los dos doctorados y en las maestrías en Ciencias de la Ingeniería y en Inteligencia Artificial Aplicada, solo uno; el otro puede ser suplente. La propuesta de sínodo muestra la regla vigente de cada programa.
 - El examen es presencial. En línea procede solo en circunstancias especiales, por ejemplo si alguien no puede trasladarse: explica antes la situación en la Coordinación de Estudios Avanzados para que habilite la opción en tu trámite.
+- En el examen definitivo, un solo vocal puede participar a distancia aunque el examen sea presencial. Debe pedirlo por escrito a la Coordinación de Estudios Avanzados al menos 10 días hábiles antes; no puede ser el presidente ni el secretario.
 - Si la Coordinación fija un periodo para recibir solicitudes, verás las fechas en la propuesta; fuera de ellas puedes guardar tu borrador, pero no enviarlo.
 - Solo puede haber un trámite activo. El que se deja en pausa queda en «Abandonadas» y se puede «Retomar».
 - La donación de un libro es requisito: revisa {{menu:titulacion/libros}}.

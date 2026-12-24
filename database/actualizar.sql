@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-24 19:23)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-24 19:52)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (101 fuentes, en orden).
+-- a partir de las migraciones (102 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4841,4 +4841,14 @@ CREATE TABLE IF NOT EXISTS exa_en_linea (
   retirado_en DATETIME NULL,
   KEY ix_exa_en_linea (nivel, tramite_id, examen, retirado_en)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/140_vocal_a_distancia.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Examen de grado con un vocal a distancia (Art. 67 Bis del Reglamento de los Estudios Avanzados): además de «todo en línea», la
+-- autorización por trámite puede ser para un solo vocal. docs/EXAMENES_PERIODO_Y_MODALIDAD.md. Repetible.
+
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE exa_en_linea ADD COLUMN vocal_correo VARCHAR(190) NULL COMMENT ''si tiene valor, solo este vocal participa a distancia'' AFTER motivo, ADD COLUMN vocal_nombre VARCHAR(160) NULL AFTER vocal_correo, ADD COLUMN plataforma VARCHAR(80) NULL AFTER vocal_nombre, ADD COLUMN solicitado_el DATE NULL AFTER plataforma', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'exa_en_linea' AND COLUMN_NAME = 'vocal_correo');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 

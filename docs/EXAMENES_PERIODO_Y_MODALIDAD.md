@@ -9,7 +9,12 @@ Vale para el examen previo y el definitivo de los dos niveles. Indicación del r
   Evaluación Profesional (licenciatura), que habilita la opción en su trámite. Mientras tanto, la opción no aparece.
 - **Periodo de solicitudes:** por nivel y por examen. Sin fechas se reciben todo el año. Fuera del periodo no se envía la solicitud, pero sí
   se guardan borradores (posgrado) y se avanza en datos y documentos. Lo ya enviado sigue su curso, también si se modifica.
-- «En línea para todos» existe para una contingencia general.
+- «En línea para todos» existe para una contingencia general (pandemia, paro).
+- **Examen de grado de posgrado, dos opciones** (decisión del responsable, 24-dic-2026): todo en línea, por contingencia o causa especial, y
+  **un vocal a distancia** con el examen presencial, como dice el Art. 67 Bis del REA. Lo segundo se autoriza en la misma página (solo en
+  posgrado): propietario de un sínodo ya propuesto, uno por examen, sin ser presidente ni secretario, con solicitud escrita 10 días hábiles
+  antes. Se comprueba al autorizar y otra vez al programar (`ReglasExamen::problemasVocal`); lo dicen la invitación de ese vocal y la
+  notificación al director. Columnas `vocal_*`, `plataforma` y `solicitado_el` de `exa_en_linea` (migración 140).
 - Retirar la opción no cambia una solicitud que ya se envió en línea.
 
 ## Dónde

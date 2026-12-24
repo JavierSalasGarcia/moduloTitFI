@@ -577,6 +577,7 @@ final class GestionController extends PosgradoBase
             $ingreso[$n] = $v;
         }
         $cargos = Services\Presidencia::asignar($miembros, $ingreso, range(0, Catalogo::SINODO_PROPIETARIOS - 1));
+        array_push($faltas, ...($modalidad === 'virtual' ? [] : ReglasExamen::problemasVocal((int) $t['id'], $miembros, $cargos, $fecha)));
         // Formato 26 de Control Escolar: «De faltar cualquiera de los puntos anteriores, la evaluación no puede ser programada».
         $marcas = (array) ($ev['hitos']['revision']['datos']['marcas'] ?? []);
         if (array_diff(Catalogo::casillasRevision(), array_keys(array_filter($marcas))) || Flujo::estadoFirma($ev['firmas'], 'revision') !== 'firmado') {

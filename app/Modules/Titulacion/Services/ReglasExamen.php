@@ -144,15 +144,15 @@ final class ReglasExamen
             return true;
         }
         try {
-            return Database::valor('SELECT id FROM exa_en_linea WHERE nivel = ? AND tramite_id = ? AND examen = ? AND retirado_en IS NULL LIMIT 1', [$nivel, $tramiteId, $examen]) !== false;
+            return Database::valor('SELECT id FROM exa_en_linea WHERE nivel = ? AND tramite_id = ? AND examen = ? AND vocal_correo IS NULL AND retirado_en IS NULL LIMIT 1', [$nivel, $tramiteId, $examen]) !== false;
         } catch (Throwable) {
-            return false;   // sin la migración 139, solo presencial
+            return false;   // sin las migraciones 139 y 140, solo presencial
         }
     }
 
     public static function textoEnLinea(string $nivel): string
     {
-        return 'El examen es presencial. En línea procede solo en circunstancias especiales, por ejemplo una contingencia sanitaria o que alguien no pueda trasladarse: antes de solicitarlo, explica la situación en '
+        return 'El examen es presencial. En línea procede solo en circunstancias especiales, por ejemplo una pandemia, un paro o que alguien no pueda trasladarse: antes de solicitarlo, explica la situación en '
             . self::area($nivel) . ' para que habilite esa opción en tu trámite.';
     }
 
@@ -191,15 +191,15 @@ final class ReglasExamen
         return $filas;
     }
 
-    /** Habilita en línea un examen de un trámite abierto. @return array{id:int,folio:string,nombre:string} */
-    public static function autorizar(string $nivel, string $folio, string $examen, string $motivo, int $usuarioId): array
+    /** Habilita en línea un examen de un trámite abierto; con $vocal (correo, nombre, plataforma, fecha de solicitud), solo a ese vocal. @return array{id:int,folio:string,nombre:string} */
+    public static function autorizar(string $nivel, string $folio, string $examen, string $motivo, int $usuarioId, array $vocal = [null, null, null, null]): array
     {
         if (!isset(self::EXAMENES[$examen])) {
             throw new RuntimeException('Elige el examen: previo o definitivo.');
         }
         $motivo = mb_substr(trim((string) preg_replace('/\s+/u', ' ', $motivo)), 0, 500);
         if (mb_strlen($motivo) < 10) {
-            throw new RuntimeException('Escribe el motivo por el que el examen será en línea.');
+            throw new RuntimeException('Escribe el motivo.');
         }
         $t = null;
         foreach (self::tramites($nivel) as $x) {
@@ -211,10 +211,104 @@ final class ReglasExamen
             throw new RuntimeException('Elige un trámite abierto.');
         }
         if (Database::valor('SELECT id FROM exa_en_linea WHERE nivel = ? AND tramite_id = ? AND examen = ? AND retirado_en IS NULL', [$nivel, (int) $t['id'], $examen]) !== false) {
-            throw new RuntimeException('Ese examen ya está habilitado en línea.');
+            throw new RuntimeException('Ese examen ya está habilitado en línea o con un vocal a distancia: retira primero esa autorización.');
         }
-        Database::ejecutar('INSERT INTO exa_en_linea (nivel, tramite_id, examen, motivo, autorizado_por) VALUES (?, ?, ?, ?, ?)', [$nivel, (int) $t['id'], $examen, Cifrado::cifrar($motivo, self::CONTEXTO), $usuarioId]);
+        Database::ejecutar('INSERT INTO exa_en_linea (nivel, tramite_id, examen, motivo, autorizado_por, vocal_correo, vocal_nombre, plataforma, solicitado_el) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [$nivel, (int) $t['id'], $examen, Cifrado::cifrar($motivo, self::CONTEXTO), $usuarioId, ...array_values($vocal)]);
         return $t;
+    }
+
+    // ------------------------------------------------------------------ un vocal a distancia (examen de grado, Art. 67 Bis del REA)
+
+    /** Vocales que pueden participar a distancia: propietarios de los sínodos ya propuestos, sin presidente ni secretario si ya se conocen.
+     * @return array<int,array{clave:string,folio:string,egresado:string,nombre:string,correo:string,fecha:string,tramite:int}> */
+    public static function vocales(): array
+    {
+        $r = [];
+        foreach (self::tramites('posgrado') as $f) {
+            if (Database::valor("SELECT id FROM pos_firmas WHERE tramite_id = ? AND documento = 'visto_bueno' AND estado <> 'cancelada' LIMIT 1", [(int) $f['id']]) === false) {
+                continue;
+            }
+            $t = \App\Modules\Posgrado\PosgradoRepository::obtener((int) $f['id']);
+            $hitos = \App\Modules\Posgrado\PosgradoRepository::hitos((int) $f['id']);
+            if (!$t || isset($hitos['resultado'])) {
+                continue;
+            }
+            $prog = $hitos['programacion']['datos'] ?? [];
+            $sinodo = $t['datos']['sinodo'] ?? [];
+            foreach (array_slice($sinodo['miembros'] ?? [], 0, 5, true) as $n => $m) {
+                $correo = strtolower(trim((string) ($m['correo'] ?? '')));
+                if ($correo === '' || trim((string) ($m['nombre'] ?? '')) === '' || (isset($prog['presidente']) && (int) $prog['presidente'] === $n) || (isset($prog['secretario']) && (int) $prog['secretario'] === $n)) {
+                    continue;
+                }
+                $r[] = ['clave' => $f['folio'] . '|' . $correo, 'folio' => (string) $f['folio'], 'egresado' => (string) $f['nombre'], 'nombre' => trim((string) $m['nombre']), 'correo' => $correo,
+                    'fecha' => (string) ($prog['fecha'] ?? $sinodo['fecha'] ?? ''), 'tramite' => (int) $f['id']];
+            }
+        }
+        return $r;
+    }
+
+    /** Vocal autorizado a distancia en el examen de grado de un trámite, o null. */
+    public static function vocal(int $tramiteId): ?array
+    {
+        try {
+            return Database::una("SELECT vocal_correo AS correo, vocal_nombre AS nombre, plataforma, solicitado_el FROM exa_en_linea WHERE nivel = 'posgrado' AND tramite_id = ? AND examen = 'definitivo' AND vocal_correo IS NOT NULL AND retirado_en IS NULL LIMIT 1", [$tramiteId]) ?: null;
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /** ¿Caben los 10 días hábiles entre la solicitud escrita y el examen? */
+    public static function vocalATiempo(string $solicitado, string $fechaExamen): bool
+    {
+        return $fechaExamen >= Calendario::agregarHabiles(new \DateTimeImmutable($solicitado), 10)->format('Y-m-d');
+    }
+
+    /** Lo que impide programar con el vocal a distancia autorizado. @return string[] */
+    public static function problemasVocal(int $tramiteId, array $miembros, array $cargos, string $fecha): array
+    {
+        $v = self::vocal($tramiteId);
+        if (!$v) {
+            return [];
+        }
+        $n = null;
+        foreach (array_slice($miembros, 0, 5, true) as $k => $m) {
+            $n = strtolower(trim((string) ($m['correo'] ?? ''))) === $v['correo'] ? (int) $k : $n;
+        }
+        $retira = '; retira o cambia su autorización en «Periodo y modalidad de exámenes»';
+        if ($n === null) {
+            return [$v['nombre'] . ' está autorizado a distancia y ya no es propietario del sínodo' . $retira];
+        }
+        if (in_array($n, array_map('intval', array_intersect_key($cargos, ['presidente' => 1, 'secretario' => 1])), true)) {
+            return [$v['nombre'] . ' está autorizado a distancia y le corresponde ser presidente o secretario: solo un vocal puede participar así (Art. 67 Bis del REA)' . $retira];
+        }
+        return self::vocalATiempo((string) $v['solicitado_el'], $fecha) ? []
+            : ['entre la solicitud de ' . $v['nombre'] . ' para participar a distancia y el examen deben quedar 10 días hábiles (Art. 67 Bis del REA)'];
+    }
+
+    /** Autoriza a un vocal a participar a distancia. $clave es «folio|correo». @return array<string,mixed> el vocal elegido */
+    public static function autorizarVocal(string $clave, string $plataforma, string $solicitado, string $motivo, int $usuarioId): array
+    {
+        $v = null;
+        foreach (self::vocales() as $x) {
+            $v = strcasecmp($x['clave'], trim($clave)) === 0 ? $x : $v;
+        }
+        if ($v === null) {
+            throw new RuntimeException('Elige al vocal. Aparecen los propietarios de los sínodos ya propuestos; el presidente y el secretario no pueden participar a distancia.');
+        }
+        $plataforma = mb_substr(trim((string) preg_replace('/\s+/u', ' ', $plataforma)), 0, 80);
+        if ($plataforma === '') {
+            throw new RuntimeException('Indica la plataforma de la videoconferencia.');
+        }
+        $d = \DateTimeImmutable::createFromFormat('!Y-m-d', $solicitado);
+        if (!$d || $d->format('Y-m-d') !== $solicitado || $solicitado > date('Y-m-d')) {
+            throw new RuntimeException('Indica la fecha en que el vocal entregó su solicitud por escrito.');
+        }
+        if ($v['fecha'] !== '' && !self::vocalATiempo($solicitado, $v['fecha'])) {
+            throw new RuntimeException('El examen es el ' . Oficios::fecha($v['fecha']) . ': el vocal debía entregar su solicitud al menos 10 días hábiles antes (Art. 67 Bis del Reglamento de los Estudios Avanzados).');
+        }
+        self::autorizar('posgrado', $v['folio'], 'definitivo', $motivo, $usuarioId, [$v['correo'], mb_substr($v['nombre'], 0, 160), $plataforma, $solicitado]);
+        return $v + ['plataforma' => $plataforma];
     }
 
     /** Retira la autorización. Una solicitud que ya se envió en línea no cambia. @return array<string,mixed>|null */

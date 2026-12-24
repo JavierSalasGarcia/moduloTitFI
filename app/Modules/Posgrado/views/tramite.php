@@ -358,6 +358,7 @@ $puedeRecordar = $puedeRecordar ?? false;
         <?php endif; ?>
         <?php if ($ev['hecho'][2]): ?>
           <div class="pos-ok"><strong>Examen definitivo programado:</strong> <?= e(Flujo::fechaLarga((string) ($prog['fecha'] ?? ''))) ?> a las <?= e((string) ($prog['hora'] ?? '')) ?> horas, <?= ($prog['modalidad'] ?? '') === 'virtual' ? 'modalidad virtual' : 'modalidad presencial' ?>, en <?= e((string) ($prog['lugar'] ?? '')) ?>.</div>
+          <?php if (($prog['modalidad'] ?? '') !== 'virtual' && ($vd = ReglasExamen::vocal((int) $t['id']))): ?><p class="pos-nota"><strong>Vocal a distancia:</strong> <?= e($vd['nombre']) ?> participará por <?= e((string) $vd['plataforma']) ?>; los demás integrantes estarán en la sala.</p><?php endif; ?>
         <?php elseif (!$ev['propuestaEnviada'] && $ev['hecho'][1]): ?>
           <p class="pos-nota">Elige una fecha a partir del <strong><?= e(Flujo::fechaLarga($fechaMinima)) ?></strong> (10 días hábiles). Te sugerimos dejar 15 días hábiles, es decir, del <strong><?= e(Flujo::fechaLarga($fechaSugerida)) ?></strong> en adelante, para que firmen con calma. Cada integrante necesita su correo: ahí recibe su enlace para firmar el visto bueno y, después, su invitación. Su firma electrónica UAEMéx debe estar vigente al menos un mes después del examen.</p>
         <?php endif; ?>

@@ -278,6 +278,7 @@ final class Formatos
             $x['miembros'][$n]['cargo'] = 'Integrante';
         }
         $x['previo'] = true;
+        $x['vocal'] = null;
         $x['modelo'] = (string) ($p['modelo'] ?? '');
         $x['plataforma'] = (string) ($hitos['programacion_previo']['datos']['plataforma'] ?? $p['plataforma'] ?? '');
         return $x;
@@ -350,6 +351,7 @@ final class Formatos
             // Modelo de tesis del examen de grado (tradicional o por artículo); si no se capturó, el del examen previo.
             'modelo' => (string) (($s['modelo'] ?? '') !== '' ? $s['modelo'] : ($t['datos']['previo']['modelo'] ?? '')),
             'prog' => ['fecha' => (string) ($prog['fecha'] ?? ''), 'hora' => (string) ($prog['hora'] ?? ''), 'lugar' => (string) ($prog['lugar'] ?? ''), 'modalidad' => (string) ($prog['modalidad'] ?? 'presencial')],
+            'vocal' => ($prog['modalidad'] ?? '') !== 'virtual' && isset($t['id']) ? \App\Modules\Titulacion\Services\ReglasExamen::vocal((int) $t['id']) : null,
             'fecha_examen' => (string) ($res['fecha'] ?? $prog['fecha'] ?? ''),
             'firmante' => Configuracion::firmante(),
             'cargo' => Configuracion::cargo(),
@@ -1000,6 +1002,9 @@ final class Formatos
             self::destinatario($pdf, [$m['nombre'] . '.', $m['etiqueta'] . '.']);
             self::parrafo($pdf, self::textoInvitacion($x, ($m['cargo'] === 'Propietario' ? 'propietario' : 'suplente') . (isset($m['puesto']) ? ', con el cargo de ' . $m['puesto'] . ',' : '')));
             self::parrafo($pdf, 'Dicho examen se llevará a cabo ' . self::examen($x) . '.');
+            if (empty($x['previo']) && !empty($x['vocal']) && $x['vocal']['correo'] === $m['correo']) {
+                self::parrafo($pdf, 'Con fundamento en el Art. 67 Bis del Reglamento de los Estudios Avanzados, se aprobó su participación a distancia por ' . $x['vocal']['plataforma'] . '; el presidente del sínodo firmará en el lugar destinado a Usted.');
+            }
             if (!empty($x['previo'])) {
                 self::parrafo($pdf, 'El egresado le hará entrega de este oficio junto con la tesis o trabajo terminal de grado; le pedimos acusar de recibido en línea, desde el enlace personal que recibirá por correo electrónico.');
             }
@@ -1063,6 +1068,9 @@ final class Formatos
         }
         if ($puestos) {
             self::parrafo($pdf, 'Conforme al Art. 65 del Reglamento de Estudios Avanzados. ' . implode('. ', $puestos) . '.', $tam, 2);
+        }
+        if (!empty($x['vocal'])) {
+            self::parrafo($pdf, $x['vocal']['nombre'] . ' participará a distancia por ' . $x['vocal']['plataforma'] . '; el presidente del sínodo firmará en su lugar (Art. 67 Bis del Reglamento de los Estudios Avanzados).', $tam, 2);
         }
         $items = [
             'La plataforma Traza FI verifica la fecha de vigencia de la firma electrónica UAEMéx que cada sinodal declaró al firmar el visto bueno, la cual debe cubrir al menos un mes posterior al examen; no es necesario que Usted envíe comprobantes. Si la plataforma indica que la firma de algún sinodal, en especial la de los externos, debe renovarse, apóyelo para que lo haga en https://fise.uaemex.mx/ y actualice la fecha desde su enlace.',

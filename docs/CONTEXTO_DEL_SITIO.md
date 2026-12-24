@@ -548,6 +548,8 @@ En la pantalla de sesión de ambos Consejos, la solicitud y los antecedentes se 
 - **Periodo y modalidad de los exámenes** (2026-12-24, `docs/EXAMENES_PERIODO_Y_MODALIDAD.md`): página de configuración de Titulación y de
   Obtención de grado, que ve y edita la Subdirección Académica: cuándo se reciben solicitudes de examen previo y definitivo, y en línea
   deshabilitado salvo que se habilite en el trámite (`Titulacion\Services\ReglasExamen`, migración 139, receta `examenes` del MCP).
+  Desde la migración 140, en el examen de grado de posgrado puede autorizarse además a **un vocal a distancia** con el examen presencial (Art. 67 Bis
+  del REA).
 - **Correos en vacaciones y voz de los tutoriales** (2026-12-24): todo el correo de Titulación, Posgrado, Constancias y Consejos espera al
   regreso (`App\Core\CorreoRetenido`, migración 138, `docs/FIRMAS_UNICA.md`), salvo los accesos de egresados. «Grabar la voz de los
   tutoriales» muestra en su página principal lo que hay que volver a grabar y borra el audio de los textos que cambiaron

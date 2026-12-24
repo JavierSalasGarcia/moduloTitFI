@@ -347,6 +347,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
       <?php endif; ?>
 
       <h3 class="pos-sub">Programación del examen definitivo</h3>
+      <?php if (($prog['modalidad'] ?? '') !== 'virtual' && ($vd = ReglasExamen::vocal((int) $t['id']))): ?><p class="pos-nota"><strong>Vocal a distancia:</strong> <?= e($vd['nombre']) ?> participará por <?= e((string) $vd['plataforma']) ?>. El presidente firma en su lugar (Art. 67 Bis del REA).</p><?php endif; ?>
       <?php if ($ev['hecho'][2]): ?>
         <div class="pos-ok"><?= e(Flujo::fechaLarga((string) $prog['fecha'])) ?>, <?= e((string) $prog['hora']) ?> horas, <?= e((string) $prog['modalidad']) ?>, en <?= e((string) $prog['lugar']) ?>.<br><small><?= e(\App\Modules\Posgrado\Services\Presidencia::texto($s['miembros'] ?? [], $prog)) ?></small></div>
       <?php elseif ($abierto && $ev['hecho'][1]):
@@ -370,7 +371,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
             <p class="texto-secundario ancho" style="font-size:12px;margin:0">Art. 65 del REA: preside quien tenga más antigüedad (o el Director de la Facultad si integra el sínodo) y es secretario quien tenga menos, nunca un externo al programa. Cada sinodal declara su fecha al firmar el visto bueno.</p>
             <?php $lineaDef = ReglasExamen::enLinea('posgrado', 'definitivo', (int) $t['id']) || in_array('virtual', [$s['modalidad'] ?? '', $ev['hitos']['programacion']['datos']['modalidad'] ?? ''], true); ?>
             <div class="ancho"><div class="pos-radios"><label><input type="radio" name="modalidad" value="presencial"<?= $chk(($s['modalidad'] ?? 'presencial') !== 'virtual') ?>> Presencial</label><?php if ($lineaDef): ?><label><input type="radio" name="modalidad" value="virtual"<?= $chk(($s['modalidad'] ?? '') === 'virtual') ?>> En línea</label><?php endif; ?></div>
-              <?php if (!$lineaDef && ReglasExamen::puede('posgrado')): ?><small class="texto-secundario">Para programarlo en línea, primero habilítalo en <a href="<?= url('posgrado/configuracion/examenes') ?>">Periodo y modalidad de exámenes</a>.</small><?php endif; ?></div>
+              <?php if (!$lineaDef && ReglasExamen::puede('posgrado')): ?><small class="texto-secundario">Para programarlo en línea, o autorizar a un vocal a distancia, usa <a href="<?= url('posgrado/configuracion/examenes') ?>">Periodo y modalidad de exámenes</a>.</small><?php endif; ?></div>
           </div>
           <div class="acciones-formulario"><button class="btn btn-primario" type="submit" <?= $listo ? '' : 'disabled' ?>>Registrar programación</button></div>
         </form>
