@@ -1,5 +1,5 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-24 06:12)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-24 06:15)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
@@ -4711,12 +4711,12 @@ CREATE TABLE IF NOT EXISTS pex_cortes (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   periodo VARCHAR(8) NOT NULL,
   numero SMALLINT UNSIGNED NOT NULL,
-  fecha DATE NULL COMMENT 'Fecha del formato; NULL: la del día en que se descarga',
+  fecha DATE NULL COMMENT 'Fecha del formato. NULL: la del día en que se descarga',
   folio VARCHAR(40) NOT NULL DEFAULT '',
   examenes INT UNSIGNED NOT NULL DEFAULT 0,
   repetidos INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Pagos del archivo que ya estaban en un corte anterior',
   otros_conceptos INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Pagos del archivo que no eran extraordinarios',
-  sin_profesor INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Extraordinarios sin profesor en el reporte; quedan para un corte posterior',
+  sin_profesor INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Extraordinarios sin profesor en el reporte, quedan para un corte posterior',
   cargado_por INT UNSIGNED NULL,
   cargado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_pex_corte (periodo, numero),
