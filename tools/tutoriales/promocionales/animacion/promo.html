@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>¿Para qué existe Traza FI? · animación</title>
+<style>
+  @font-face { font-family: 'DM Sans'; font-weight: 400; src: url('../../../../lib/fpdf/font/unifont/DMSans-Regular.ttf'); }
+  @font-face { font-family: 'DM Sans'; font-weight: 700; src: url('../../../../lib/fpdf/font/unifont/DMSans-Bold.ttf'); }
+  html, body { margin: 0; background: #F5F5F2; overflow: hidden; }
+  svg { display: block; width: 1920px; height: 1080px; }
+  text { font-family: 'DM Sans', sans-serif; }
+</style>
+</head>
+<body>
+<svg id="lienzo" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+/* Animación conceptual del promocional. Todo es función del tiempo: window.pintar(segundos) dibuja ese instante, así el video
+   sale idéntico cada vez. Los párrafos y sus duraciones llegan en window.GUION = [{texto, dur}], y cada gesto se dispara cuando
+   se dice una frase (su posición entre las palabras del párrafo), de modo que al cambiar la voz la animación se ajusta sola. */
+const V = '#2C5234', V2 = '#558766', O = '#9C8412', O2 = '#B29E52', G = '#A9B3AC', G2 = '#66726A', F = '#F5F5F2', AMB = '#B45309';
+const NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('lienzo');
+const PAUSA = 0.7, GROSOR = 1.9;   // todo trazo se engruesa: debe leerse en un proyector
+function S(tag, a, p) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, k === 'stroke-width' ? a[k] * GROSOR : a[k]); (p || svg).appendChild(e); return e; }
+const cl = x => Math.max(0, Math.min(1, x));
+const eo = p => 1 - Math.pow(1 - cl(p), 3);
+const eio = p => { p = cl(p); return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
+const mix = (a, b, p) => a + (b - a) * p;
+const linea = (d, c, w, p, extra) => S('path', Object.assign({ d, fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, extra || {}), p);
+function traza(e, p) { const L = e._L || (e._L = e.getTotalLength()); e.style.strokeDasharray = L + ' ' + L; e.style.strokeDashoffset = L * (1 - cl(p)); e.style.opacity = p <= 0 ? 0 : 1; }
+function en(e, p) { const L = e._L || (e._L = e.getTotalLength()); return e.getPointAtLength(L * cl(p)); }
+const op = (e, v) => { e.style.opacity = cl(v); };
+const mueve = (e, x, y, s, r) => e.setAttribute('transform', `translate(${x} ${y})` + (r ? ` rotate(${r})` : '') + (s !== undefined && s !== 1 ? ` scale(${s})` : ''));
+const circ = (p, x, y, r, fill, stroke, w) => S('circle', { cx: x, cy: y, r: r <= 20 ? r * 1.4 : r, fill: fill || 'none', stroke: stroke || 'none', 'stroke-width': w || 0 }, p);
+const texto = (p, x, y, t, size, color, peso, ancla) => { const e = S('text', { x, y, 'font-size': size, fill: color, 'font-weight': peso || 400, 'text-anchor': ancla || 'middle' }, p); e.textContent = t; return e; };
+/** Persona: cabeza y hombros, en un grupo centrado en (0,0). */
+function persona(p, color) { const o = S('g', {}, p), g = S('g', { transform: 'scale(1.55)' }, o); S('circle', { cx: 0, cy: -20, r: 15, fill: 'none', stroke: color, 'stroke-width': 3.4 }, g); linea('M-28 34 C-28 4 28 4 28 34', color, 3.4, g); return o; }
+/** Documento: hoja con dos renglones. */
+function hoja(p, color, relleno) { const o = S('g', {}, p), g = S('g', { transform: 'scale(1.5)' }, o); S('rect', { x: -20, y: -26, width: 40, height: 52, rx: 6, fill: relleno || F, stroke: color, 'stroke-width': 3 }, g); linea('M-10 -8 H10 M-10 6 H4', color, 3, g); return o; }
+function seudo(n) { let s = n * 9301 + 49297; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
+const palabra = (p, t) => { const e = texto(p, 960, 905, t, 68, V, 700); e.setAttribute('letter-spacing', '2'); return e; };
+
+const ESCENAS = [];
+/* 0 · Título */
+ESCENAS.push(g => {
+  const a = texto(g, 960, 520, '¿Para qué existe', 76, V, 400), b = texto(g, 960, 625, 'Traza FI?', 112, V, 700);
+  const l = linea('M700 690 C820 650 1100 730 1220 690', O, 8, g), p = circ(g, 0, 0, 13, O);
+  return (P, T) => { op(a, eo(T / .8)); op(b, eo((T - .5) / .8)); const k = eio((T - .9) / 1.5); traza(l, k); const q = en(l, k); mueve(p, q.x, q.y); op(p, T > .9 ? 1 : 0); };
+});
+/* 1 · Todo es un camino… y la misma pregunta */
+ESCENAS.push(g => {
+  const d = ['M150 260 C520 140 820 380 1180 250 S1620 230 1770 290', 'M150 410 C480 520 760 300 1120 420 S1560 500 1770 430',
+    'M150 560 C560 470 860 650 1200 550 S1600 520 1770 580', 'M150 710 C500 800 800 620 1160 720 S1580 790 1770 720', 'M150 850 C540 770 880 910 1220 840 S1620 810 1770 860'];
+  const cue = ['reinscribirse', 'titularse', 'pedir una constancia', 'convocar', 'llevar un asunto'], alto = [.62, .38, .7, .45, .55];
+  const base = d.map(x => linea(x, G, 5, g)), puntos = d.map(() => circ(g, 0, 0, 13, V));
+  const q = ['¿dónde?', '¿quién?', '¿qué sigue?'].map((t, i) => texto(g, 0, 0, t, 60, O, 700));
+  return (P) => {
+    const duda = P('la misma pregunta', 1.2);
+    d.forEach((_, i) => { const k = eio(P(cue[i], 2.6)) * alto[i]; traza(base[i], eo(P(cue[i], 1.6))); const pt = en(base[i], k); const lat = duda ? 1 + .25 * Math.sin(duda * 40 + i) * (1 - duda) : 1;
+      mueve(puntos[i], pt.x, pt.y, lat); op(puntos[i], P(cue[i], .3)); puntos[i].setAttribute('fill', duda > .3 ? G2 : V); base[i].setAttribute('stroke-dasharray', ''); });
+    [['dónde va lo mío', 0], ['quién lo tiene', 2], ['qué sigue', 4]].forEach(([c, i], n) => { const k = eo(P(c, .6)); const pt = en(base[i], alto[i]); q[n].setAttribute('x', pt.x + 30); q[n].setAttribute('y', pt.y - 34 - 10 * k); op(q[n], k); });
+  };
+});
+/* 2 · Que cada trámite deje su traza */
+ESCENAS.push(g => {
+  const d = 'M190 470 C520 300 800 640 1100 470 S1560 330 1730 470';
+  linea(d, G, 5, g); const oro = linea(d, O, 9, g), pt = circ(g, 0, 0, 15, O);
+  const pos = [.14, .32, .5, .68, .86], nodos = pos.map(p => { const q = en(oro, p); return [circ(g, q.x, q.y, 20, F, G, 5), q]; });
+  const gente = nodos.map(([, q]) => { const p = persona(g, V); const l = linea(`M${q.x} ${q.y + 26} V${q.y + 185}`, O, 5, g, { 'stroke-dasharray': '2 12' }); return [p, l, q]; });
+  const mon = S('g', {}, g); S('rect', { x: -60, y: -42, width: 120, height: 78, rx: 8, fill: 'none', stroke: V2, 'stroke-width': 5 }, mon); linea('M-26 58 H26 M0 36 V58', V2, 5, mon); mueve(mon, 1500, 170);
+  const tel = S('g', {}, g); S('rect', { x: -24, y: -44, width: 48, height: 88, rx: 9, fill: 'none', stroke: V2, 'stroke-width': 5 }, tel); mueve(tel, 1640, 176);
+  return (P) => {
+    const k = eio(P('que cada trámite deje su traza', 4.2)); traza(oro, k); const q = en(oro, k); mueve(pt, q.x, q.y); op(pt, P('Traza FI nació', .4));
+    nodos.forEach(([c], i) => { const on = k >= pos[i]; c.setAttribute('stroke', on ? O : G); c.setAttribute('fill', on ? O : F); c.setAttribute('r', on ? 20 : 26); });
+    op(mon, eo(P('en la computadora', .5))); op(tel, eo(P('en el teléfono', .5)));
+    gente.forEach(([p, l, c], i) => { const a = eo(P('cada persona ve', .6, i * .18)); mueve(p, c.x, c.y + 265 - 10 * a); op(p, a); op(l, a); });
+  };
+});
+/* 3 · Que camine la información, y no las personas */
+ESCENAS.push(g => {
+  const vx = [1180, 1420, 1660], vy = [300, 560, 800];
+  const zig = linea(`M300 560 L${vx[0] - 70} ${vy[0]} L420 420 L${vx[1] - 70} ${vy[1]} L420 690 L${vx[2] - 70} ${vy[2]} L300 560`, G, 4, g, { 'stroke-dasharray': '4 14' });
+  const vent = vx.map((x, i) => { const v = S('g', {}, g); S('rect', { x: -52, y: -52, width: 104, height: 104, rx: 10, fill: F, stroke: V2, 'stroke-width': 5 }, v); const c = S('rect', { x: -38, y: -38, width: 76, height: 0, fill: G }, v); mueve(v, x, vy[i]); return [v, c]; });
+  const rutas = vx.map((x, i) => linea(`M340 560 C640 ${560 + (vy[i] - 560) * .1} 820 ${vy[i]} ${x - 62} ${vy[i]}`, O, 6, g));
+  const yo = persona(g, V), doc = vx.map(() => hoja(g, O, '#FBF6E3'));
+  const pal = palabra(g, 'una sola vez');
+  return (P, T) => {
+    const cansa = cl(T / 3.2), vuelve = P('que camine la información', 1);
+    const q = en(zig, eio(cansa)); op(zig, 1 - vuelve); mueve(yo, vuelve ? mix(q.x, 300, eo(vuelve)) : q.x, vuelve ? mix(q.y, 560, eo(vuelve)) : q.y);
+    rutas.forEach((r, i) => { const k = eio(P('que camine la información', 1.6, .5 + i * .35)); traza(r, k); const pt = en(r, k); mueve(doc[i], pt.x, pt.y); op(doc[i], k > 0 && k < 1 ? 1 : 0); });
+    const una = eo(P('Que un dato se capture', .6)); op(pal, una * (1 - P('Que un documento no dependa', .5)));
+    const cierra = eio(P('ventanilla abierta', 1));
+    vent.forEach(([v, c]) => { c.setAttribute('height', 76 * cierra); });
+  };
+});
+/* 4 · Estudiante: certeza */
+ESCENAS.push(g => {
+  const y = 560, niebla = linea(`M330 ${y} H1560`, G, 5, g, { 'stroke-dasharray': '3 16' }), firme = linea(`M330 ${y} H1560`, V, 6, g);
+  const yo = persona(g, V); mueve(yo, 230, y - 14);
+  const hitos = [[650, 'cuándo te reinscribes'], [1000, 'qué temas y exámenes'], [1350, 'en qué paso va']].map(([x, c], i) => {
+    const h = S('g', {}, g); circ(h, 0, 0, 44, F, O, 6);
+    if (i === 0) { S('rect', { x: -18, y: -16, width: 36, height: 34, rx: 5, fill: 'none', stroke: O, 'stroke-width': 4 }, h); linea('M-18 -5 H18 M-9 -22 V-12 M9 -22 V-12', O, 4, h); }
+    if (i === 1) linea('M-20 -14 H20 M-20 0 H20 M-20 14 H6', O, 4, h);
+    if (i === 2) linea('M-24 -4 L0 -16 L24 -4 L0 8 Z M-12 4 V16 C-6 22 6 22 12 16 V4', O, 4, h);
+    mueve(h, x, y); return [h, c, x];
+  });
+  const tel = S('g', {}, g); S('rect', { x: -34, y: -62, width: 68, height: 124, rx: 12, fill: F, stroke: V, 'stroke-width': 6 }, tel); const aviso = circ(tel, 0, -6, 11, O); mueve(tel, 1690, y);
+  const ondas = [0, 1, 2].map(() => circ(g, 1690, y - 6, 20, 'none', O, 4)), pal = palabra(g, 'certeza');
+  return (P, T) => {
+    op(pal, eo(P('ganas certeza', .6)));
+    let avance = 0; hitos.forEach(([h, c, x]) => { const k = eo(P(c, .7)); mueve(h, x, y, .4 + .6 * k); op(h, k); if (k > 0) avance = Math.max(avance, (x - 330) / 1230 * k); });
+    const av = P('Y los avisos', .8); traza(firme, Math.max(avance, av ? mix(avance, 1, eo(av)) : 0)); op(niebla, 1);
+    op(tel, eo(P('Y los avisos', .6))); op(aviso, P('llegan a tu teléfono', .3));
+    ondas.forEach((o, i) => { const k = P('llegan a tu teléfono', 1.6, i * .45); o.setAttribute('r', 20 + 90 * k); op(o, k > 0 ? (1 - k) * .8 : 0); });
+  };
+});
+/* 5 · Docente: tiempo */
+ESCENAS.push(g => {
+  const cue = ['Tus clases', 'tu planeación', 'la lista', 'el acuerdo', 'las evidencias'], desde = [[330, 250], [560, 760], [820, 210], [240, 560], [760, 520]];
+  const hojas = cue.map(() => hoja(g, V));
+  const anillo = circ(g, 1380, 430, 150, 'none', G, 8), arco = linea('M1380 280 A150 150 0 1 1 1379.9 280', O, 14, g), aguja = linea('M0 0 V-104', V, 8, g), ag2 = linea('M0 0 H64', V, 8, g); circ(g, 1380, 430, 10, V);
+  const bandeja = linea('M420 800 V850 H740 V800', V, 7, g), firma = linea('M470 818 C500 770 520 850 548 800 S590 780 610 818 S660 790 700 812', O, 6, g);
+  const llegan = [[160, 700], [580, 640], [990, 760]].map(([x, yy]) => linea(`M${x} ${yy} Q${(x + 580) / 2} 760 580 790`, O, 5, g, { 'stroke-dasharray': '2 12' }));
+  const pal = palabra(g, 'tiempo'); pal.setAttribute('x', 1380); pal.setAttribute('y', 690);
+  return (P, T) => {
+    op(pal, eo(P('ganas tiempo', .6))); const ganado = eio(P('ganas tiempo', 9)) * .42; traza(arco, ganado); op(anillo, 1);
+    mueve(aguja, 1380, 430, 1, ganado * 360); mueve(ag2, 1380, 430, 1, ganado * 30);
+    const junta = eio(P('viven en un mismo sitio', 1.1));
+    hojas.forEach((h, i) => { const a = eo(P(cue[i], .5)); const x = mix(desde[i][0], 530 + i * 20, junta), yy = mix(desde[i][1], 470 - i * 20, junta); mueve(h, x, yy, .6 + .8 * a, mix((i - 2) * 9, 0, junta)); op(h, a); });
+    const f = P('lo que espera tu firma', .6); op(bandeja, eo(f)); llegan.forEach((l, i) => traza(l, eo(P('lo que espera tu firma', .9, .2 + i * .15)))); traza(firma, eio(P('llega a una sola bandeja', 1.3)));
+  };
+});
+/* 6 · Coordinación: orden */
+ESCENAS.push(g => {
+  const r = seudo(7), pts = []; for (let i = 0; i < 24; i++) pts.push({ x0: 220 + r() * 620, y0: 190 + r() * 520, x1: 300 + (i % 6) * 92, y1: 290 + Math.floor(i / 6) * 92, f: r() * 6 });
+  const dots = pts.map(() => circ(g, 0, 0, 15, V2)), quien = persona(g, AMB), lazo = linea('M0 0', AMB, 4, g, { 'stroke-dasharray': '3 12' });
+  const filas = [[1080, 1330], [1190, 1500], [1250, 1640]], barras = filas.map(([a, b], i) => S('rect', { x: a, y: 300 + i * 80, width: b - a, height: 36, rx: 18, fill: G }, g));
+  const comun = S('rect', { x: 1250, y: 280, width: 80, height: 236, rx: 14, fill: O, opacity: .85 }, g);
+  const cam = linea('M300 800 H1500', V, 6, g), fin = linea('M1500 800 A46 46 0 1 1 1499.9 800', O, 8, g), pal = palabra(g, 'orden'); mueve(fin, 46, 0); pal.setAttribute('y', 935);
+  return (P, T) => {
+    const k = eio(P('ganas orden', 1.3)); op(pal, eo(P('ganas orden', .6)));
+    const det = P('Ves qué está detenido', .5);
+    pts.forEach((p, i) => { const x = mix(p.x0 + 14 * Math.sin(T * 2 + p.f), p.x1, k), y = mix(p.y0 + 14 * Math.cos(T * 1.7 + p.f), p.y1, k); const es = i === 9 && det; mueve(dots[i], x, y, es ? 1.25 + .15 * Math.sin(T * 6) : 1); dots[i].setAttribute('fill', es ? AMB : V2); });
+    const cq = eo(P('y con quién', .7)); lazo.setAttribute('d', `M${pts[9].x1 + 22} ${pts[9].y1} Q760 250 ${mix(pts[9].x1, 900, cq)} ${mix(pts[9].y1, 300, cq)}`); op(lazo, cq); mueve(quien, 940, 250); op(quien, cq);
+    barras.forEach((b, i) => { const a = eo(P('encuentras la hora', .6, i * .2)); op(b, a); b.setAttribute('width', (filas[i][1] - filas[i][0]) * a); });
+    const c = eo(P('todos pueden reunirse', .6)); op(comun, c * .85); comun.setAttribute('height', 236 * c);
+    traza(cam, eio(P('sigues cada asunto', 1.6))); traza(fin, eio(P('hasta que se cierra', .9)));
+  };
+});
+/* 7 · Comisiones: repartir el trabajo */
+ESCENAS.push(g => {
+  const n = 6, sat = persona(g, G2), gente = [], tareas = [], lazos = [], evid = [], lauros = [];
+  for (let i = 0; i < n; i++) { const x = 560 + i * 200, y = 600; lazos.push(linea(`M${x} ${y - 78} V${y - 118}`, V2, 4, g)); gente.push(persona(g, V)); const t = S('g', {}, g); S('rect', { x: -26, y: -26, width: 52, height: 52, rx: 9, fill: F, stroke: V, 'stroke-width': 5 }, t); linea('M-13 0 H13', V, 4, t); tareas.push(t); evid.push(circ(g, x + 34, y - 190, 9, O));
+    lauros.push(linea(`M${x - 22} ${y + 98} L${x - 6} ${y + 114} L${x + 26} ${y + 82}`, O, 5, g)); }
+  const gira = [linea('M860 850 C900 800 1020 800 1060 850', O, 6, g), linea('M1060 870 C1020 920 900 920 860 870', O, 6, g)], fl = [linea('M1040 826 L1062 852 L1030 858', O, 6, g), linea('M880 894 L858 868 L890 862', O, 6, g)];
+  const pal = palabra(g, 'ganar · ganar'); pal.setAttribute('x', 1330); pal.setAttribute('y', 880);
+  return (P, T) => {
+    const rep = eio(P('Con los catálogos de comisiones', 1.6)), ded = P('Una persona dedicada', .6);
+    mueve(sat, mix(300, 300, rep) + (1 - rep) * 4 * Math.sin(T * 30), 430 + (1 - rep) * 3 * Math.cos(T * 27)); op(sat, 1 - .55 * rep);
+    for (let i = 0; i < n; i++) { const x = 560 + i * 200, y = 600, a = T * (2.2 + i * .35) + i, ox = 300 + (95 + 18 * Math.sin(T * 5 + i)) * Math.cos(a), oy = 420 + (95 + 18 * Math.cos(T * 4 + i)) * Math.sin(a);
+      const k = eio(P('Con los catálogos de comisiones', 1.2, .25 + i * .16)); mueve(tareas[i], mix(ox, x, k), mix(oy, y - 160, k), 1, (1 - k) * a * 40); mueve(gente[i], x, y); op(gente[i], eo(P('Con los catálogos de comisiones', .6, i * .12)));
+      traza(lazos[i], eo(P('responsable', .5, i * .06))); op(evid[i], eo(P('y evidencia', .4, i * .06)));
+      const luz = ded && i === 2; tareas[i].firstChild.setAttribute('stroke', luz ? O : V); tareas[i].firstChild.setAttribute('fill', luz ? '#FBF6E3' : F);
+      traza(lauros[i], eio(P('reconocido en su PROED', .5, i * .1))); }
+    gira.forEach((c, i) => traza(c, eio(P('Ganar, ganar', .7, i * .5)))); fl.forEach((c, i) => traza(c, P('Ganar, ganar', .25, .6 + i * .5))); op(pal, eo(P('Ganar, ganar', .6)));
+  };
+});
+/* 8 · Evidencia, mejora continua y rumbo */
+ESCENAS.push(g => {
+  const n = 7, x0 = 480, alt = [220, 300, 180, 340, 260, 310, 230], base = 720;
+  const b1 = alt.map((h, i) => S('rect', { x: x0 + i * 140, y: base, width: 76, height: 0, rx: 10, fill: G }, g));
+  const b2 = alt.map((h, i) => S('rect', { x: x0 + i * 140, y: base, width: 76, height: 0, rx: 10, fill: V2 }, g));
+  const oros = alt.map(() => circ(g, 0, 0, 15, O)), ciclo = linea('M960 300 A200 200 0 1 1 959.9 300', O2, 5, g, { 'stroke-dasharray': '4 16' }), fle = linea('M930 276 L962 300 L934 328', O, 7, g);
+  const rumbo = linea('M960 500 L1700 180', O, 9, g), punta = linea('M1640 170 L1704 178 L1668 232', O, 9, g), pal = palabra(g, 'decisiones con rumbo');
+  const piso = linea(`M400 ${base} H1520`, G, 4, g);
+  return (P, T) => {
+    op(piso, 1 - P('los ciclos de mejora continua', .8));
+    const sube = eo(P('se trabaja mucho', 1.4)), pierde = P('se pierde', 1.4);
+    b1.forEach((b, i) => { const h = alt[i] * eo(P('se trabaja mucho', .8, i * .1)); b.setAttribute('height', h); b.setAttribute('y', base - h - 60 * eio(pierde)); op(b, 1 - pierde); });
+    const aqui = P('Aquí cada esfuerzo', 1), cic = eio(P('los ciclos de mejora continua', 1.4)), rum = P('decisiones con rumbo', 1.2);
+    b2.forEach((b, i) => { const h = alt[i] * eo(P('Aquí cada esfuerzo', .8, i * .1)); b.setAttribute('height', h); b.setAttribute('y', base - h); op(b, 1 - cic);
+      const a = -Math.PI / 2 + i * 2 * Math.PI / n + (cic >= 1 ? (T * .35) % (2 * Math.PI) * 0 : 0); const k = eo(P('deja evidencia', .5, i * .08));
+      mueve(oros[i], mix(x0 + i * 140 + 38, 960 + 200 * Math.cos(a), cic), mix(base - alt[i] - 34, 500 + 200 * Math.sin(a), cic), .3 + .7 * k); op(oros[i], k); });
+    traza(ciclo, cic); ciclo.style.strokeDasharray = cic >= 1 ? '4 16' : ciclo.style.strokeDasharray; op(fle, cic >= 1 ? 1 : 0); fle.setAttribute('transform', `rotate(${cic >= 1 ? (T * 40) % 360 : 0} 960 500)`);
+    traza(rumbo, eio(rum)); traza(punta, P('decisiones con rumbo', .3, 1)); op(pal, eo(P('decisiones con rumbo', .6)));
+  };
+});
+/* 9 · MCP */
+ESCENAS.push(g => {
+  const burb = linea('M200 380 H560 A30 30 0 0 1 590 410 V560 A30 30 0 0 1 560 590 H300 L240 650 V590 H200 A30 30 0 0 1 170 560 V410 A30 30 0 0 1 200 380 Z', V, 6, g);
+  const ren = [linea('M220 440 H530', V2, 7, g), linea('M220 490 H500', V2, 7, g), linea('M220 540 H400', V2, 7, g)];
+  const l1 = linea('M610 490 H860', O, 6, g), l2 = linea('M1060 490 H1290', O, 6, g);
+  const asis = S('g', {}, g); circ(asis, 0, 0, 86, F, V, 6); linea('M0 -44 C6 -10 10 -6 44 0 C10 6 6 10 0 44 C-6 10 -10 6 -44 0 C-10 -6 -6 -10 0 -44 Z', O, 5, asis, { fill: '#FBF6E3' }); mueve(asis, 960, 490);
+  const llave = S('g', {}, g); circ(llave, -18, 0, 15, F, O, 6); linea('M-3 0 H34 M20 0 V12 M32 0 V10', O, 6, llave);
+  const sitio = linea('M1330 300 C1560 300 1500 480 1700 480 S1500 700 1330 700', G, 5, g), nodos = [.1, .28, .46, .62, .8, .95].map(p => { const q = en(sitio, p); return circ(g, q.x, q.y, 17, F, G, 5); }), mios = [1, 2, 4];
+  const conf = S('g', {}, g); circ(conf, 0, 0, 40, F, O, 6); const palo = linea('M-16 2 L-4 14 L18 -12', O, 7, conf); mueve(conf, 1175, 490);
+  const pal = palabra(g, 'con tus propias palabras');
+  return (P, T) => {
+    traza(burb, eio(P('pedirle a un asistente', 1))); ren.forEach((r, i) => traza(r, eio(P('con tus propias palabras', .7, i * .4)))); op(pal, eo(P('con tus propias palabras', .6)));
+    op(asis, eo(P('una conexión', .7))); mueve(asis, 960, 490, .8 + .2 * eo(P('una conexión', .7)));
+    traza(l1, eio(P('lo que necesitas hacer', 1))); traza(l2, eio(P('Trabaja con tu llave', 1.2)));
+    const k = eio(P('Trabaja con tu llave', 1.4)); mueve(llave, mix(960, 1290, k), 430 - 30 * Math.sin(k * Math.PI)); op(llave, P('Trabaja con tu llave', .3));
+    op(sitio, eo(P('una conexión', .8))); nodos.forEach((c, i) => { op(c, eo(P('una conexión', .8))); const on = mios.includes(i) && P('tus mismos permisos', .5, mios.indexOf(i) * .2) > 0; c.setAttribute('fill', on ? O : F); c.setAttribute('stroke', on ? O : G); });
+    const c = eo(P('te pide confirmar', .5)); op(conf, c); mueve(conf, 1175, 490, .5 + .5 * c); traza(palo, eio(P('antes de actuar', .5)));
+  };
+});
+/* 10 · Confianza */
+ESCENAS.push(g => {
+  const doc = linea('M420 360 H560 L620 420 V640 A14 14 0 0 1 606 654 H434 A14 14 0 0 1 420 640 Z M560 360 V420 H620', V, 7, g), sello = circ(g, 610, 640, 46, F, O, 7), palo = linea('M588 642 L604 658 L634 624', O, 8, g);
+  const cand = linea('M900 500 H1020 A14 14 0 0 1 1034 514 V640 A14 14 0 0 1 1020 654 H900 A14 14 0 0 1 886 640 V514 A14 14 0 0 1 900 500 Z', V, 7, g), arco = linea('M916 500 V440 A44 44 0 0 1 1004 440 V500', V, 7, g), ojo = circ(g, 960, 577, 13, O);
+  const reg = linea('M1290 360 V654', G, 5, g), marcas = [0, 1, 2, 3, 4].map(i => [circ(g, 1290, 380 + i * 64, 13, O), linea(`M1322 ${380 + i * 64} H${1440 + (i % 2) * 60}`, V2, 6, g)]);
+  const pal = palabra(g, 'confianza');
+  return (P, T) => {
+    op(pal, eo(P('en la confianza', .6)));
+    traza(doc, eio(P('documentos que pueden verificarse', .9))); const s = eo(P('pueden verificarse', .5)); op(sello, s); traza(palo, eio(P('pueden verificarse', .5, .35)));
+    traza(cand, eio(P('datos personales cifrados', .8))); const c = eio(P('cifrados', .6)); traza(arco, eio(P('datos personales cifrados', .8))); arco.setAttribute('transform', `translate(0 ${-26 * (1 - c)})`); op(ojo, c);
+    traza(reg, eio(P('cada acción registrada', 1.2))); marcas.forEach(([m, l], i) => { const k = eo(P('cada acción registrada', .4, i * .22)); op(m, k); traza(l, k); });
+  };
+});
+/* 11 · Más que líneas de código */
+ESCENAS.push(g => {
+  const r = seudo(3), cam = linea('M260 620 C520 420 760 760 1000 560 S1460 380 1660 540', G, 4, g), oro = linea('M260 620 C520 420 760 760 1000 560 S1460 380 1660 540', O, 9, g);
+  const ramas = ['M960 760 V600', 'M960 660 C960 600 900 590 880 540', 'M960 640 C960 580 1030 570 1050 510', 'M960 600 C960 540 940 500 960 450'].map(d => linea(d, V2, 6, g));
+  const N = 26, cod = []; for (let i = 0; i < N; i++) { const fila = i % 9, sang = [0, 1, 2, 2, 1, 2, 3, 1, 0][fila]; cod.push({ x: 560 + sang * 46 + Math.floor(i / 9) * 280, y: 250 + fila * 44, w: 70 + r() * 130, e: S('rect', { x: 0, y: -7, width: 10, height: 14, rx: 7, fill: G2 }, g) }); }
+  const marca = texto(g, 960, 850, 'Traza FI', 120, V, 700), sub = texto(g, 960, 915, 'Facultad de Ingeniería · UAEMéx', 34, V2, 400), pt = circ(g, 0, 0, 15, O);
+  return (P, T) => {
+    const crece = P('hecha en la Facultad', 1), fuera = P('Más que solo líneas', .6); ramas.forEach((b, i) => { traza(b, eio(P('y crece con lo que', 1, i * .25)) || (i === 0 ? eio(crece) : 0)); b.style.opacity = (b.style.opacity === '0' ? 0 : 1) * (1 - fuera); });
+    const viva = eio(P('es la memoria viva', 1.6)), huella = P('la huella de cada paso', 3);
+    cod.forEach((c, i) => { const a = eo(P('Más que solo líneas', .35, i * .045)), q = en(cam, (i + .5) / N); c.e.setAttribute('width', mix(c.w * a, 22, viva)); c.e.setAttribute('height', mix(14, 22, viva)); c.e.setAttribute('rx', mix(7, 11, viva)); mueve(c.e, mix(c.x, q.x - 7, viva), mix(c.y, q.y, viva)); op(c.e, a); c.e.setAttribute('fill', huella * N > i ? O : G2); });
+    op(cam, viva * .8); traza(oro, eio(P('que damos juntos', 2.2))); const q = en(oro, eio(P('que damos juntos', 2.2))); mueve(pt, q.x, q.y); op(pt, P('que damos juntos', .3));
+    op(marca, eo(P('que damos juntos', 1, 1.6))); op(sub, eo(P('que damos juntos', 1, 2.3)));
+  };
+});
+
+/* Motor: una escena por párrafo, con fundido entre una y otra. */
+let grupos = [], pintan = [], inicio = [], total = 0, subt = null;
+function preparar(guion, conSubtitulos) {
+  svg.textContent = ''; grupos = []; pintan = []; inicio = []; total = 0;
+  S('rect', { width: 1920, height: 1080, fill: F });
+  guion.forEach((p, i) => { const g = S('g', { opacity: 0 }); grupos.push(g); pintan.push(ESCENAS[i](g)); inicio.push(total); total += p.dur; });
+  subt = conSubtitulos ? texto(svg, 960, 1036, '', 38, '#4F5A53', 400) : null; window.GUION_ = guion; return total;
+}
+function cueSeg(p, frase) { const t = p.texto, i = t.indexOf(frase); if (i < 0) { console.error('frase no encontrada: ' + frase); return 0; } const antes = t.slice(0, i).split(/\s+/).filter(Boolean).length, todas = t.split(/\s+/).length; return antes / todas * (p.dur - (p.cola || PAUSA)); }
+window.pintar = function (t) {
+  const guion = window.GUION_; let k = 0; while (k < guion.length - 1 && t >= inicio[k + 1]) k++;
+  grupos.forEach((g, i) => { if (i !== k) g.setAttribute('opacity', 0); });
+  const p = guion[k], T = t - inicio[k], ultimo = k === guion.length - 1;
+  grupos[k].setAttribute('opacity', Math.min(cl(T / .45), ultimo ? 1 : cl((p.dur - T) / .4)));
+  pintan[k]((frase, largo, retraso) => cl((T - cueSeg(p, frase) - (retraso || 0)) / (largo || 1)), T, p.dur);
+  if (subt) { const pal = p.texto.split(/\s+/), habla = p.dur - (p.cola || PAUSA), n = Math.min(pal.length - 1, Math.floor(T / habla * pal.length)), a = Math.floor(n / 11) * 11; subt.textContent = k === 0 ? '' : pal.slice(a, a + 11).join(' '); }
+};
+window.preparar = preparar;
+</script>
+</body>
+</html>
