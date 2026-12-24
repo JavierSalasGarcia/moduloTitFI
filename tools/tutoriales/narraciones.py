@@ -58,6 +58,11 @@ VIDEOS = [
     ('36', 'alumno/clases/01_temas_examenes_y_parciales'),
     ('37', 'personal/clases/01_administrar_las_clases'),
 ]
+# Promocionales: solo voz, sin guion de pantalla. Un archivo de texto en tools/tutoriales/promocionales/: la primera línea es el
+# título y cada bloque separado por una línea en blanco es un párrafo a grabar. Llevan «solo_voz» para que el manual no los tome por guía.
+PROMOCIONALES = [
+    ('P1', 'promocionales/01_para_que_existe_traza_fi'),
+]
 SALIDA = os.path.join(motor.RAIZ, 'app', 'Modules', 'VozTutoriales', 'narraciones.json')
 
 
@@ -81,6 +86,10 @@ def main():
         guion, textos = parrafos(os.path.join(motor.AQUI, 'guiones', rel + '.yaml'))
         videos.append({'numero': numero, 'guion': rel, 'titulo': motor.pregunta_inicial(guion),
                        'parrafos': [{'clave': motor.clave_voz(t), 'tipo': tipo, 'texto': t} for tipo, t in textos]})
+    for numero, rel in PROMOCIONALES:
+        bloques = [' '.join(b.split()) for b in open(os.path.join(motor.AQUI, rel + '.txt'), encoding='utf-8').read().split('\n\n') if b.strip()]
+        videos.append({'numero': numero, 'guion': rel, 'titulo': bloques[0], 'solo_voz': True,
+                       'parrafos': [{'clave': motor.clave_voz(t), 'tipo': 'Título' if i == 0 else '', 'texto': t} for i, t in enumerate(bloques)]})
     with open(SALIDA, 'w', encoding='utf-8') as f:
         json.dump({'videos': videos}, f, ensure_ascii=False, indent=1)
     print('%d videos, %d párrafos (%d distintos) → %s' % (len(videos), sum(len(v['parrafos']) for v in videos),

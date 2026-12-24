@@ -2845,6 +2845,69 @@
      "texto": "Arriba, «Parciales para tutoría» reúne lo que los alumnos anotaron de sus parciales, de la calificación más baja a la más alta, para ofrecerles apoyo durante el semestre."
     }
    ]
+  },
+  {
+   "numero": "P1",
+   "guion": "promocionales/01_para_que_existe_traza_fi",
+   "titulo": "¿Para qué existe Traza FI?",
+   "solo_voz": true,
+   "parrafos": [
+    {
+     "clave": "e3a18a81cb57bc66",
+     "tipo": "Título",
+     "texto": "¿Para qué existe Traza FI?"
+    },
+    {
+     "clave": "2302bee22786cdce",
+     "tipo": "",
+     "texto": "En una facultad, casi todo es un camino: reinscribirse, titularse, pedir una constancia, convocar una reunión, llevar un asunto a los Consejos. Y en cada camino aparece la misma pregunta: ¿dónde va lo mío, quién lo tiene y qué sigue?"
+    },
+    {
+     "clave": "09e28fe3bc557faf",
+     "tipo": "",
+     "texto": "Traza FI nació para responderla. Su nombre lo dice: que cada trámite deje su traza. Un solo lugar, en la computadora o en el teléfono, donde cada paso queda registrado y cada persona ve lo que le corresponde, y nada más."
+    },
+    {
+     "clave": "79c1fa23afc88c4f",
+     "tipo": "",
+     "texto": "La idea es sencilla: que camine la información, y no las personas. Que un dato se capture una sola vez. Que un documento no dependa de una ventanilla abierta ni de un correo que alguien olvidó contestar."
+    },
+    {
+     "clave": "aecc507d4db09289",
+     "tipo": "",
+     "texto": "Si eres estudiante, ganas certeza. Sabes cuándo te reinscribes, qué temas y exámenes vienen en tus clases y en qué paso va tu titulación. Los avisos que son para ti llegan a tu teléfono, y tus constancias y justificantes se piden sin dar vueltas."
+    },
+    {
+     "clave": "cf0978bd67c18a3e",
+     "tipo": "",
+     "texto": "Si eres docente, ganas tiempo. Tus clases, tu planeación, la lista, el acuerdo de evaluación y las evidencias viven en un mismo sitio. Lo que espera tu firma llega a una sola bandeja, y lo que ya capturaste se aprovecha en lugar de pedírtelo otra vez."
+    },
+    {
+     "clave": "11abb9e0538c4853",
+     "tipo": "",
+     "texto": "Si coordinas un programa o atiendes un área, ganas orden. Ves qué está detenido y con quién, encuentras la hora en que todos pueden reunirse, apartas un espacio, emites un oficio y reúnes las evidencias de una acreditación mientras el trabajo ocurre, no al final."
+    },
+    {
+     "clave": "e840f66791c44446",
+     "tipo": "",
+     "texto": "Para quien dirige, Traza FI convierte la operación diaria en información: avances por carrera, rezagos, acuerdos de los Consejos y hasta lo que hoy piden los empleadores a cada ingeniería. Decidir con datos, no con suposiciones."
+    },
+    {
+     "clave": "edf282b4280d7591",
+     "tipo": "",
+     "texto": "Y todo descansa en la confianza. Cada documento firmado puede verificarse. Los datos personales se guardan cifrados. Cada acción queda registrada. Y un aviso llega solo a quien debe recibirlo."
+    },
+    {
+     "clave": "f00221015434dcb0",
+     "tipo": "",
+     "texto": "Traza FI está hecha en la Facultad y crece con lo que su comunidad necesita. Cada función existe porque alguien perdía tiempo en algo que podía ser más simple."
+    },
+    {
+     "clave": "1721a11b741f7140",
+     "tipo": "",
+     "texto": "El propósito de fondo es devolver ese tiempo a lo que importa: enseñar, aprender, investigar y acompañar. Traza FI: tu Facultad, con rumbo claro y cada paso a la vista."
+    }
+   ]
   }
  ]
 }

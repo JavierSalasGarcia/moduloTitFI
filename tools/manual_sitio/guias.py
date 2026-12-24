@@ -47,6 +47,8 @@ def main():
     videos = json.load(open(NARRACIONES, encoding='utf-8'))['videos']
     guias = []
     for v in videos:
+        if v.get('solo_voz'):  # promocional: solo se graba, no es una guía del manual
+            continue
         ruta = os.path.join(GUIONES, v['guion'] + '.yaml')
         g = yaml.safe_load(open(ruta, encoding='utf-8'))
         carpeta = v['guion'].split('/')[0]

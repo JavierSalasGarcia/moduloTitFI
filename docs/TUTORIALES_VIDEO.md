@@ -37,6 +37,10 @@ abrir el navegador con `FaltaGrabacion`).
    `motor.clave_voz(texto)` (SHA-256 del texto, 16 caracteres): **si cambias un `decir` o un dato que aparece en la
    narración, corre este script, haz commit y publica**; el párrafo cambiado aparece en la página como «El texto cambió:
    vuelve a grabarlo».
+   **Promocionales (solo voz):** un texto en `tools/tutoriales/promocionales/<nombre>.txt` (primera línea, el título; cada bloque
+   separado por una línea en blanco, un párrafo) dado de alta en `PROMOCIONALES` de `narraciones.py` aparece en la misma página
+   como video «P1», «P2»…; lleva `solo_voz` y el manual no lo toma por guía. El «P1» es «¿Para qué existe Traza FI?» (filosofía
+   y beneficios por actor, unos 3 minutos), en revisión del Subdirector Académico.
 2. **Grabación:** en Traza FI, `/herramientas/voz-tutoriales` (menú Herramientas → «Grabar la voz de los tutoriales», solo para quien ocupa la
    Subdirección Académica, `SubdireccionFirma::esSubdirector`). Por párrafo: «Grabar» (cuenta de 3 s), «Detener»,
    «Escuchar» y «Volver a grabar»; desde celular o computadora. El navegador graba WebM/Opus (Safari, MP4/AAC) sin
