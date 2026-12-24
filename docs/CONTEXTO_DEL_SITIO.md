@@ -550,6 +550,9 @@ En la pantalla de sesión de ambos Consejos, la solicitud y los antecedentes se 
   deshabilitado salvo que se habilite en el trámite (`Titulacion\Services\ReglasExamen`, migración 139, receta `examenes` del MCP).
   Desde la migración 140, en el examen de grado de posgrado puede autorizarse además a **un vocal a distancia** con el examen presencial (Art. 67 Bis
   del REA).
+- **Todos los tutoriales explican el proceso** (2026-12-24): guiones 1 a 3, 6, 8 a 10, 12 a 26 y 33 a 38 reescritos con láminas
+  `tools/tutoriales/laminas/*_proceso.html` (`docs/TUTORIALES_VIDEO.md`). En Tesis, el examen previo va antes que los documentos y el
+  cotejo. Escena nueva `reins_autoriza` en `preparar_reinscripcion.php`. Falta grabar la voz de los párrafos nuevos.
 - **Correos en vacaciones y voz de los tutoriales** (2026-12-24): todo el correo de Titulación, Posgrado, Constancias y Consejos espera al
   regreso (`App\Core\CorreoRetenido`, migración 138, `docs/FIRMAS_UNICA.md`), salvo los accesos de egresados. «Grabar la voz de los
   tutoriales» muestra en su página principal lo que hay que volver a grabar y borra el audio de los textos que cambiaron

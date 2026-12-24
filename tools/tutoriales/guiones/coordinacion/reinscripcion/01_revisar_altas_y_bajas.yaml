@@ -1,7 +1,7 @@
 modulo_titulo: Reinscripción
 titulo: Revisar las solicitudes de altas y bajas
 pregunta: ¿Cómo revisar las solicitudes de altas y bajas de tus alumnos?
-subtitulo: Marca qué procede, devuelve con observaciones si hace falta y firma la decisión final.
+subtitulo: Qué revisar en cada movimiento, cuándo devolverla y qué cambia en una baja temporal.
 descripcion: >-
   Para coordinaciones: abrir la bandeja de reinscripciones, marcar qué movimientos proceden, devolver una sola vez con
   observaciones, firmar la decisión final y resolver una baja temporal.
@@ -25,77 +25,84 @@ antes:
   - sesion: ["{revisa}", "{clave}"]
   - ir: ""
 pasos:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
-      La solicitud del alumno llega a ti antes que a Control Escolar. Tú revisas cada movimiento, y tu firma es la que
-      autoriza el formato que el alumno va a entregar.
+      La solicitud del alumno llega a ti antes que a Control Escolar. Tú revisas cada movimiento, y tu firma es la que autoriza el
+      formato que va a entregar.
     hacer:
+      - actor: [Rocío Ejemplo, Coordinación]
       - lamina: [reinscripcion, E-1]
       - lamina: [reinscripcion, E-2, "revisas"]
       - lamina: [reinscripcion, E-3, "autoriza"]
   - decir: >-
-      Abre el menú, entra a «Trámites» y luego a «Revisar reinscripciones». Cada renglón es una solicitud, con sus altas,
-      sus bajas y su estado. Con «Mostrar» puedes ver solo las que están en revisión.
+      No la dejes esperar. Después de tu firma, el alumno todavía debe imprimir el formato y llevarlo a Control Escolar, que también
+      tiene una fecha de cierre.
     hacer:
-      - actor: [Rocío Ejemplo, Coordinación]
-      - menu: [Trámites, Revisar reinscripciones]
-      - resaltar: "table.rei-tabla"
-      - elegir: ["#f-estado", "En revisión"]
-      - clic: "main button:has-text('Filtrar')"
-      - cargar: ""
+      - lamina: [reinscripcion_proceso, M-1]
+      - lamina: [reinscripcion_proceso, M-2, "imprimir"]
+      - lamina: [reinscripcion_proceso, M-3, "cierre"]
   - decir: >-
-      Presiona «Revisar» en la solicitud de Bruno Ejemplo. Ves su plan, su comentario y, en cada unidad de aprendizaje, el
-      grupo que pide y con qué materias está seriada.
+      En cada movimiento, hazte cuatro preguntas. ¿Aprobó la materia de la que depende? ¿Hay lugar en ese grupo? ¿No choca con su
+      horario? Y si es una baja, ¿lo atrasa?
     hacer:
+      - lamina: [reinscripcion_proceso, H-1]
+      - lamina: [reinscripcion_proceso, H-2, "lugar"]
+      - lamina: [reinscripcion_proceso, H-3, "choca"]
+      - lamina: [reinscripcion_proceso, H-4, "baja"]
+  - decir: >-
+      Las solicitudes están en «Revisar reinscripciones». Al abrir una ves el plan del alumno, su motivo, el grupo que pide y con qué
+      materias está seriada cada una. Decides movimiento por movimiento.
+    hacer:
+      - sitio: "solicitudes"
+      - menu: [Trámites, Revisar reinscripciones]
       - clic: "tr:has-text('Bruno Ejemplo') >> a:has-text('Revisar')"
       - cargar: ""
       - resaltar: "table.rei-tabla >> nth=0"
-  - decir: >-
-      Marca «Procede» o «No procede» en cada una. Si casi todas tienen la misma respuesta, usa «Todos proceden» o «Ninguno
-      procede» y cambia solo la diferente. En la nota le explicas al alumno el motivo.
-    hacer:
+        voz: "seriada"
       - quitar_resaltes: ""
       - clic: "button:has-text('Todos proceden')"
+        voz: "Decides"
       - marcar: "input[value=no_procede] >> nth=1"
-      - escribir: ["input[aria-label^='Nota sobre'] >> nth=1", "El grupo ya no tiene lugar."]
+      - escribir: ["input[aria-label^='Nota sobre'] >> nth=1", "Grupo lleno. Hay lugar en el C3."]
   - decir: >-
-      Si el alumno debe corregir algo, escribe las «Observaciones» y presiona «Devolver al alumno con observaciones». Solo
-      puedes hacerlo una vez; cuando la reenvíe, te corresponde la decisión final.
+      Si algo no procede, explica por qué en la nota. Un «no» sin motivo trae al alumno a tu oficina. «Grupo lleno, hay lugar en el
+      tres» le dice qué hacer.
     hacer:
-      - escribir: ["textarea[name=observaciones]", "Elige otro grupo para la unidad de aprendizaje que no procede."]
-      - resaltar: "button:has-text('Devolver al alumno con observaciones')"
-      - lamina: [reinscripcion, F-1, "Solo puedes"]
-      - lamina: [reinscripcion, F-2, "reenvíe"]
-      - lamina: [reinscripcion, F-3, "decisión final"]
+      - lamina: [reinscripcion_proceso, I-1]
+      - lamina: [reinscripcion_proceso, I-2, "lleno"]
   - decir: >-
-      Para decidir de una vez, dibuja tu firma con el dedo, un lápiz o el ratón, y presiona «Registrar decisión final».
-      Basta con que proceda un movimiento para que se pida tu firma.
+      ¿Decidir o devolver? Decide si todo está claro, aunque un movimiento no proceda. Devuélvela solo si al corregirla cambiaría tu
+      respuesta, porque puedes hacerlo una sola vez. Cuando la reenvíe, te toca la decisión final.
     hacer:
-      - quitar_resaltes: ""
+      - lamina: [reinscripcion_proceso, J-1, "Decide"]
+      - lamina: [reinscripcion_proceso, J-2, "Devuélvela"]
+  - decir: >-
+      Con un movimiento que proceda, se pide tu firma. Se genera el formato con un código QR, y al alumno le llega el aviso para
+      imprimirlo. Lo que no procede sale tachado, para que nadie lo tome por autorizado.
+    hacer:
+      - sitio: "firma"
       - garabato: "#pad-firma"
       - clic: "#btn-decidir"
-      - esperar_a: "#dec-estado:has-text('Decisión registrada')"
+      - esperar_a: "main:not(:has(#btn-decidir))"
       - cargar: ""
-  - decir: >-
-      Traza FI genera el formato con tu firma y un código QR, y le avisa al alumno para que lo imprima y lo entregue a
-      Control Escolar. Lo que no procede sale tachado.
-    hacer:
       - resaltar: "main section.card >> nth=0"
+        voz: "tachado"
   - decir: >-
-      En una baja temporal, lees el motivo y respondes una sola pregunta para toda la solicitud: «¿Procede la baja
-      temporal?». Aquí, la de Clara Ejemplo.
+      Una baja temporal es distinta, porque el alumno deja todo el semestre. Lee su motivo. Si puedes, habla con esa persona antes:
+      quizá baste con dejar una o dos materias. Después respondes una sola pregunta: si procede o no.
     hacer:
       - quitar_resaltes: ""
+      - lamina: [reinscripcion_proceso, K-1]
+      - lamina: [reinscripcion_proceso, K-2, "habla"]
+      - lamina: [reinscripcion_proceso, K-3, "respondes"]
+  - decir: >-
+      Si procede, firmas igual que en las demás. Si no procede, no se pide tu firma: queda como no autorizada y sin formato.
+    hacer:
+      - sitio: "firmas"
       - menu: [Trámites, Revisar reinscripciones]
       - clic: "tr:has-text('Clara Ejemplo') >> a:has-text('Revisar')"
       - cargar: ""
-      - resaltar: "fieldset:has-text('¿Procede la baja temporal?')"
-  - decir: >-
-      Si marcas «Procede», firmas igual que antes. Si marcas «No procede», no se pide firma: la solicitud queda como no
-      autorizada y sin formato.
-    hacer:
       - marcar: "input[name=global][value=procede]"
       - garabato: "#pad-firma"
       - clic: "#btn-decidir"
-      - esperar_a: "#dec-estado:has-text('Decisión registrada')"
+      - esperar_a: "main:not(:has(#btn-decidir))"
       - cargar: ""

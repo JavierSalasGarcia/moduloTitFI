@@ -1,0 +1,131 @@
+# Video 9, capítulo 3: del trabajo terminado al examen previo (requisitos, sínodo, fecha, oficios) y al voto aprobatorio con la
+# sustentación. Explica el proceso con láminas; el sitio aparece solo para ubicar dónde se hace.
+# Datos: correo, clave, persona, genero, modalidad, titulo_trabajo, asesor y sinodal (primer propietario, cuenta ficticia).
+titulo: ¿Cómo llegar al examen previo?
+datos:
+  sinodal: victor.ejemplo@uaemex.mx
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [profesor, "{asesor}", Juan Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [profesor, "{sinodal}", Víctor Ejemplo Arriaga, masculino, Dr., "{clave}"]
+  - preparar: [profesor, irene.ejemplo@uaemex.mx, Irene Ejemplo Soto, femenino, Dra.]
+  - preparar: [profesor, mauricio.ejemplo@uaemex.mx, Mauricio Ejemplo Mejía, masculino, M. en I.]
+  - preparar: [profesor, noemi.ejemplo@uaemex.mx, Noemí Ejemplo Rangel, femenino, M. en C.]
+  - preparar: [profesor, oscar.ejemplo@uaemex.mx, Óscar Ejemplo Valdés, masculino, Mtro.]
+  - preparar: [tramite, "{correo}", "{modalidad}", revision, validados, "", "{titulo_trabajo}"]
+  - preparar: [grado_lic_asesor, "{correo}", "{asesor}"]
+  - preparar: [grado_lic_fecha, "{correo}", "2"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura/tramite/{tramite}"
+pasos:
+  - decir: >-
+      Escribes tu trabajo con tu asesor. Cuando ya lo avala, lo confirmas en tu trámite y se abre el examen previo. Ahí tu
+      sínodo lo lee completo y te dice qué corregir, para que llegues al examen definitivo sin sorpresas.
+    hacer:
+      - actor: [Regina Ejemplo, Pasante]
+      - lamina: [titulacion_proceso, O-1]
+      - lamina: [titulacion_proceso, O-2, "sínodo"]
+      - lamina: [titulacion_proceso, O-3, "corregir"]
+  - decir: >-
+      Pide tres documentos. La solicitud de revisión, que firmas tú y tu asesor. El reporte de similitud de iThenticate,
+      dentro del límite de tu modalidad. Y tu trabajo en PDF, con el oficio de aprobación del tema al inicio. Si tu tema
+      ya cumplió dos años, agrega la solicitud de prórroga.
+    hacer:
+      - lamina: [titulacion_proceso, Q-1]
+      - lamina: [titulacion_proceso, Q-2, "reporte"]
+      - lamina: [titulacion_proceso, Q-3, "trabajo"]
+      - lamina: [titulacion_proceso, Q-4, "cumplió"]
+  - decir: >-
+      Titulación revisa cada documento. Si está bien, queda validado. Si no, te lo devuelve con una observación, lo
+      corriges y lo envías otra vez. Solo cuando todos están validados puedes elegir la fecha.
+    hacer:
+      - lamina: [titulacion_proceso, R-1]
+      - lamina: [titulacion_proceso, R-2, "devuelve"]
+      - lamina: [titulacion_proceso, R-3, "todos"]
+  - decir: >-
+      Mientras tanto, define con tu asesor a tu sínodo. Son cinco personas: tres propietarios y dos suplentes, que entran
+      si alguien falta. Elige a quienes conozcan tu tema. Tu coasesor, si lo tienes, no puede ser parte.
+    hacer:
+      - lamina: [titulacion_proceso, S-1]
+      - lamina: [titulacion_proceso, S-2, "suplentes"]
+      - lamina: [titulacion_proceso, S-3, "coasesor"]
+  - decir: >-
+      Habla con cada quien antes de proponer su nombre. Pregunta si acepta, si alcanza a leer tu trabajo en esas semanas,
+      qué días tiene libres y a qué correo escribirle. Con esa conversación evitas la mayoría de los retrasos.
+    hacer:
+      - lamina: [titulacion_proceso, U-1]
+      - lamina: [titulacion_proceso, U-2, "alcanza"]
+      - lamina: [titulacion_proceso, U-3, "días"]
+      - lamina: [titulacion_proceso, U-4, "correo"]
+  - decir: >-
+      La fecha debe estar, como mínimo, a diez días hábiles de tu solicitud. Si puedes, deja unos días más, para que tu
+      sínodo lea con calma.
+    hacer:
+      - lamina: [titulacion_proceso, V-1]
+      - lamina: [titulacion_proceso, V-2, "deja"]
+  - decir: >-
+      El examen dura dos horas y se programa entre las nueve de la mañana y las tres de la tarde. En la misma pantalla
+      eliges el día, el lugar y una hora libre, y propones a tus cinco sinodales. El espacio queda apartado.
+    hacer:
+      - sitio: "examen"
+      - desplazar: "#form-agenda"
+      - escribir: ["#form-agenda [name=fecha]", "{fecha_examen}"]
+        voz: "día"
+      - esperar: 2
+      - elegir_primera: "#form-agenda [name=espacio]"
+        voz: "lugar"
+      - esperar: 1
+      - elegir_primera: "#form-agenda [name=hora]"
+        voz: "libre"
+      - desplazar: "#form-agenda [name='s[0][nombre]']"
+        voz: "propones"
+      - resaltar: "#form-agenda [name='s[0][nombre]']"
+        voz: "sinodales"
+  - decir: >-
+      El examen es presencial. En línea solo procede en circunstancias especiales, como una pandemia, o si alguien no
+      puede trasladarse. Esa opción viene deshabilitada: antes de pedir la fecha, explica la situación en el
+      Departamento de Evaluación Profesional para que la habiliten en tu trámite.
+    hacer:
+      - quitar_resaltes: ""
+      - lamina: [titulacion_proceso, W-1]
+      - lamina: [titulacion_proceso, W-2, "En línea"]
+      - lamina: [titulacion_proceso, W-3, "explica"]
+  - decir: >-
+      Tu propuesta llega a la Coordinación de Docencia de tu licenciatura, que la ratifica o cambia a alguien. La
+      Subdirección Académica firma los oficios, y cada sinodal confirma que recibió el suyo.
+    hacer:
+      - lamina: [titulacion_proceso, X-1]
+      - lamina: [titulacion_proceso, X-2, "Subdirección"]
+      - lamina: [titulacion_proceso, X-3, "sinodal"]
+  - decir: >-
+      En tu trámite ves quién ya confirmó y quién falta. No esperes al día del examen: si alguien tarda, envíale un
+      recordatorio desde ahí y llámale.
+    hacer:
+      - preparar: [personal, "{correo}", sinodo_previo]
+      - preparar: [grado_lic_asesor, "{correo}", "{asesor}"]
+      - preparar: [grado_lic_ratificar, "{correo}", "{sinodal}"]
+      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=revision"
+      - desplazar: "h4:has-text('Oficios a tus sinodales')"
+      - resaltar: "main table:has(th:has-text('Calidad'))"
+        voz: "confirmó"
+  - decir: >-
+      Del examen previo sales con observaciones. Atiéndelas con tu asesor: el trabajo corregido es el que vas a defender.
+    hacer:
+      - quitar_resaltes: ""
+      - lamina: [titulacion_proceso, Y-1]
+      - lamina: [titulacion_proceso, Y-2, "corregido"]
+  - decir: >-
+      Cuando estén atendidas, pide el voto aprobatorio. Lo firma tu asesor y lo firman los tres propietarios de tu examen
+      previo. Con esa firma declaran que tu trabajo está listo para defenderse. Sin él no puedes seguir.
+    hacer:
+      - lamina: [titulacion_proceso, Z-1]
+      - lamina: [titulacion_proceso, Z-2, "propietarios"]
+      - lamina: [titulacion_proceso, Z-3, "seguir"]
+  - decir: >-
+      Con el voto firmado solicitas la sustentación, y recibes dos oficios. Uno autoriza la impresión de tu trabajo. El
+      otro es la estructura capitular: la lista de tus capítulos, que firma el Director. Los dos van dentro de tu
+      trabajo final.
+    hacer:
+      - lamina: [titulacion_proceso, AB-1, "autoriza"]
+      - lamina: [titulacion_proceso, AB-2, "estructura"]
+      - lamina: [titulacion_proceso, AB-3, "dentro"]

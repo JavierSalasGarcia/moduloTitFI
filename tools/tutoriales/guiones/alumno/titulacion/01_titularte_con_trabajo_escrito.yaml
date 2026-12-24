@@ -3,18 +3,14 @@ titulo: Titularte con trabajo escrito
 pregunta: ¿Cómo titularte con trabajo escrito?
 subtitulo: Tesis, tesina, ensayo, memoria, artículo y reportes, del protocolo al examen definitivo.
 descripcion: >-
-  Para pasantes de licenciatura y quienes intervienen: elegir la modalidad y abrir el trámite, el protocolo con el asesor y
-  el comité de revisión (doble ciego), la validación de documentos y el cotejo con el original, el examen previo y el voto
-  aprobatorio, y el examen definitivo con su resultado.
+  Para pasantes de licenciatura: cómo elegir entre las ocho modalidades, el protocolo con el asesor y el comité de revisión
+  (doble ciego), el examen previo y el voto aprobatorio, todos los documentos y su cotejo con el original, y el examen
+  definitivo con su resultado.
 cursos: [Alumnos, Titulación de licenciatura]
 # Quiénes aparecen (panel de participantes): el motor los toma de las acciones «actor» del guion; los tramos viven en otros
 # archivos, así que se declaran aquí en el orden en que aparecen, con su género para el avatar.
 participantes:
   - {actor: [Regina Ejemplo, Pasante], genero: [Regina Ejemplo, femenino]}
-  - {actor: [Juan Ejemplo, Asesor], genero: [Juan Ejemplo, masculino]}
-  - {actor: [Revisor 1, Comité de revisión], genero: [Revisor 1, masculino]}
-  - {actor: [Laura Ejemplo, Titulación], genero: [Laura Ejemplo, femenino]}
-  - {actor: [Víctor Ejemplo, Sinodal], genero: [Víctor Ejemplo, masculino]}
 datos:
   dominio: uaemex.mx
   usuario: regina.t.ejemplo
@@ -28,23 +24,29 @@ datos:
   modalidad_nombre: Tesis
   titulo_trabajo: Sistema de visión por computadora para clasificar residuos reciclables
   asesor: juan.t.ejemplo@uaemex.mx
-  revisor: sergio.ejemplo@uaemex.mx
-  personal: laura.ejemplo@uaemex.mx
 # Pasos que van antes del primer capítulo, sin tarjeta propia.
 panorama:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
-      Tu trámite tiene cuatro momentos: el protocolo, tus documentos, el examen previo y el examen definitivo. En cada
-      uno, Traza FI te dice qué sigue y a quién le toca.
+      Titularte con un trabajo escrito tiene cuatro momentos. Primero, el protocolo: un comité aprueba tu tema. Después, el
+      examen previo: tu sínodo lee el trabajo y te dice qué corregir. Luego, tus documentos, validados y cotejados. Y al
+      final, el examen definitivo.
     hacer:
-      - lamina: [titulacion, A-1]
-      - lamina: [titulacion, A-2, "documentos"]
-      - lamina: [titulacion, A-3, "previo"]
-      - lamina: [titulacion, A-4, "definitivo"]
-      - lamina: [titulacion, A-5, "En cada uno"]
+      - lamina: [titulacion_proceso, A-1, "protocolo"]
+      - lamina: [titulacion_proceso, A-2, "previo"]
+      - lamina: [titulacion_proceso, A-3, "documentos"]
+      - lamina: [titulacion_proceso, A-4, "definitivo"]
+  - decir: >-
+      No lo haces solo. Tu asesor te guía y avala lo que entregas. Un comité revisa tu protocolo. Tu sínodo lee tu trabajo
+      y te examina. Y el Departamento de Titulación revisa tus documentos. Tú llevas el hilo: si algo se detiene,
+      pregunta quién lo tiene.
+    hacer:
+      - lamina: [titulacion_proceso, B-1]
+      - lamina: [titulacion_proceso, B-2, "comité"]
+      - lamina: [titulacion_proceso, B-3, "sínodo"]
+      - lamina: [titulacion_proceso, B-4, "Departamento"]
 tramos:
   - titulacion_escrito/01_modalidad_y_tramite
   - titulacion_escrito/02_protocolo_y_comite
-  - titulacion_escrito/03_documentos_y_cotejo
-  - titulacion_escrito/04_previo_y_voto
+  - titulacion_escrito/03_previo_y_voto
+  - titulacion_escrito/04_documentos_y_cotejo
   - titulacion_escrito/05_definitivo_y_resultado

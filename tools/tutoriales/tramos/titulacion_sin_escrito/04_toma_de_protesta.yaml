@@ -1,38 +1,34 @@
-# Video 10, capítulo 4: la cita para la toma de protesta y el registro del resultado por Titulación (Laura Ejemplo).
-# Datos: correo, clave, persona, genero, personal (correo de Laura Ejemplo).
-titulo: Toma de protesta
+# Video 10, capítulo 4: la cita para la toma de protesta, quién la preside y qué queda registrado.
+# Datos: correo, clave, persona, genero.
+titulo: ¿Cómo es la toma de protesta?
 antes:
   - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
-  - preparar: [profesor, "{personal}", Laura Ejemplo Quintero, femenino, Dra., "{clave}"]
-  - preparar: [grado_titulacion_personal, "{personal}"]
   - preparar: [tramite, "{correo}", egel, resultado, vacia]
   - preparar: [grado_lic_fecha, "{correo}", "0"]
   - sesion: ["{correo}", "{clave}"]
   - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=fecha"
 pasos:
   - decir: >-
-      Con todo validado y cotejado, Titulación te cita: en «Fecha, hora y lugar de la toma de protesta» ves la cita; preside
-      el Director y es secretario el Subdirector Académico.
+      Aquí no propones fecha ni sínodo. Con todo validado y cotejado, Titulación te cita. Preside el Director, y el
+      Subdirector Académico es el secretario. Rindes protesta y se registra tu acta.
     hacer:
       - actor: [Regina Ejemplo, Pasante]
+      - lamina: [titulacion_opciones_proceso, R-1]
+      - lamina: [titulacion_opciones_proceso, R-2, "preside"]
+      - lamina: [titulacion_opciones_proceso, R-3, "rindes"]
+  - decir: >-
+      La fecha, la hora y el lugar aparecen en tu trámite. Preséntate puntualmente. Si algo impide realizarla y se registra
+      como aplazada, Titulación te cita de nuevo, y tus documentos validados y cotejados se conservan.
+    hacer:
+      - sitio: "fecha"
       - desplazar: "h3:has-text('Fecha y lugar de la toma de protesta')"
       - resaltar: "h3:has-text('Fecha y lugar de la toma de protesta') + div"
+        voz: "lugar"
   - decir: >-
-      Preséntate puntualmente. Laura registra el resultado y el número de acta, y tu trámite queda «Concluido». Si el
-      resultado es «Aplazado», Titulación te cita de nuevo; tus documentos se conservan.
+      Después, Titulación registra el resultado y el número de tu acta, y tu trámite queda concluido.
     hacer:
       - quitar_resaltes: ""
-      - sesion: ["{personal}", "{clave}"]
-      - actor: [Laura Ejemplo, Titulación]
-      - ir: "titulacion/gestion/{tramite}"
-      - desplazar: "#etapa-resultado"
-      - resaltar: "#etapa-resultado [name='h[resultado]']"
-      - elegir: ["#etapa-resultado [name='h[resultado]']", Aprobado (toma de protesta)]
-      - escribir: ["#etapa-resultado [name='h[fecha]']", "{fecha_hoy}"]
-      - escribir: ["#etapa-resultado [name='h[acta]']", "5{tramite}"]
-      - clic: "#etapa-resultado button:has-text('Registrar y completar etapa')"
-      - cargar: ""
-      - sesion: ["{correo}", "{clave}"]
-      - actor: [Regina Ejemplo, Pasante]
+      - preparar: [tramite, "{correo}", egel, fin]
       - ir: "titulacion/licenciatura/tramite/{tramite}"
       - resaltar: "main .estado:has-text('Concluido') >> nth=0"
+        voz: "concluido"

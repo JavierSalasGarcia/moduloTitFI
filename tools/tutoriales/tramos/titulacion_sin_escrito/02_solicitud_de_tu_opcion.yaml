@@ -1,113 +1,69 @@
-# Video 10, capítulo 2: la solicitud de cada opción sin trabajo escrito (aprovechamiento, EGEL con su segunda vez y
-# créditos en estudios avanzados con la carta de afinidad). Datos: correo, clave, persona, genero.
-titulo: Solicitud de tu opción
+# Video 10, capítulo 2: la solicitud de cada opción y lo que cada una pide hasta quedar lista para la toma de protesta
+# (aprovechamiento; EGEL con su segunda vez; créditos con la carta de afinidad). Datos: correo, clave, persona, genero.
+titulo: ¿Cómo se solicita cada opción?
 antes:
   - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
-  - preparar: [tramite, "{correo}", aprovechamiento, solicitud, vacia]
+  - preparar: [tramite, "{correo}", egel, solicitud, vacia]
   - sesion: ["{correo}", "{clave}"]
   - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=solicitud"
 pasos:
   - decir: >-
-      En aprovechamiento, en «Solicitud de la opción» presiona «Generar y firmar», firma, y sube tu certificado, tu
-      historial académico sellado y tu certificado de servicio social. Envíalos a validación.
+      La solicitud la llena la plataforma con tus datos y tú la firmas ahí mismo. En aprovechamiento la acompañas con tu
+      certificado de licenciatura, del Portal de alumnos; tu historial académico, que Control Escolar firma y sella; y
+      tu certificado de servicio social.
     hacer:
       - actor: [Regina Ejemplo, Pasante]
-      - desplazar: "#doc-solicitud_firmada"
-      - clic: "form[action*='/generar/solicitud/solicitud_firmada'] button"
-      - cargar: ""
-      - desplazar: "#pad-firma"
-      - garabato: "#pad-firma"
-      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
-      - cargar: ""
-      - desplazar: "#doc-cert_licenciatura"
-      - subir: ["#doc-cert_licenciatura input[type=file]", "Certificado_de_licenciatura.pdf", "Certificado de estudios de licenciatura", "{persona}"]
-      - clic: "#doc-cert_licenciatura button:has-text('Subir PDF')"
-      - cargar: ""
-      - desplazar: "#doc-historial_academico"
-      - subir: ["#doc-historial_academico input[type=file]", "Historial_academico.pdf", "Historial académico (trayectoria)", "{persona}"]
-      - clic: "#doc-historial_academico button:has-text('Subir PDF')"
-      - cargar: ""
-      - desplazar: "#doc-cert_servicio_social"
-      - subir: ["#doc-cert_servicio_social input[type=file]", "Certificado_de_servicio_social.pdf", "Certificado de servicio social", "{persona}"]
-      - clic: "#doc-cert_servicio_social button:has-text('Subir PDF')"
-      - cargar: ""
-      - desplazar: "#checklist form[action$='/enviar'] button"
-      - clic: "#checklist form[action$='/enviar'] button"
-      - cargar: ""
+      - lamina: [titulacion_opciones_proceso, G-1]
+      - lamina: [titulacion_opciones_proceso, G-2, "licenciatura"]
+      - lamina: [titulacion_opciones_proceso, G-3, "historial"]
+      - lamina: [titulacion_opciones_proceso, G-4, "servicio"]
   - decir: >-
-      En el EGEL elige «Primera vez» o «Segunda vez», genera y firma tu solicitud. Después de presentarlo, en «Registro y
-      resultado del EGEL» captura la fecha y tu testimonio y sube tu reporte del CENEVAL. Si obtienes «Aún no
-      satisfactorio», presiona «Presentar el EGEL por segunda vez»: genera y firma tu nueva solicitud y, al presentarlo,
-      sube tu nuevo comprobante y tu nuevo reporte.
+      El EGEL lleva cuatro pasos. Presentas la solicitud con tus dos certificados, el de licenciatura y el de servicio
+      social, y tres fotografías óvalo miñón. Te registras y pagas en la convocatoria que elegiste. Presentas el examen. Y
+      subes a tu trámite el reporte de resultados del CENEVAL.
     hacer:
-      - preparar: [tramite, "{correo}", egel, solicitud, vacia]
-      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=solicitud"
-      - desplazar: "form[action*='/captura/solicitud']"
-      - elegir: ["select[name='c[vez]']", Primera vez]
-      - clic: "form[action*='/captura/solicitud'] button:has-text('Guardar datos')"
-      - cargar: ""
-      - desplazar: "#doc-solicitud_firmada"
-      - clic: "form[action*='/generar/solicitud/solicitud_firmada'] button"
-      - cargar: ""
-      - desplazar: "#pad-firma"
-      - garabato: "#pad-firma"
-      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
-      - cargar: ""
-      - preparar: [tramite, "{correo}", egel, ceneval, vacia]
-      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=ceneval"
-      - desplazar: "form[action*='/captura/ceneval']"
-      - escribir: ["[name='c[fecha_examen]']", "{fecha_egel}"]
-      - elegir: ["select[name='c[testimonio]']", Aún no satisfactorio]
-      - clic: "form[action*='/captura/ceneval'] button:has-text('Guardar datos')"
-      - cargar: ""
-      - desplazar: "#doc-reporte_ceneval"
-      - subir: ["#doc-reporte_ceneval input[type=file]", "Reporte_individual_CENEVAL.pdf", "Reporte individual de resultados del EGEL", "{persona}"]
-      - clic: "#doc-reporte_ceneval button:has-text('Subir PDF')"
-      - cargar: ""
-      - desplazar: "button:has-text('Presentar el EGEL por segunda vez')"
-      - resaltar: "button:has-text('Presentar el EGEL por segunda vez')"
-      - esperar: 1
-      - clic: "button:has-text('Presentar el EGEL por segunda vez')"
-      - cargar: ""
-      - desplazar: "#doc-solicitud_firmada"
-      - resaltar: "#doc-solicitud_firmada"
+      - lamina: [titulacion_opciones_proceso, H-1]
+      - lamina: [titulacion_opciones_proceso, H-2, "registras"]
+      - lamina: [titulacion_opciones_proceso, H-3, "examen"]
+      - lamina: [titulacion_opciones_proceso, H-4, "reporte"]
   - decir: >-
-      En créditos escribe los estudios avanzados que cursarás y presiona «Generar y firmar»: debe quedar fechada antes de
-      iniciarlos. Titulación registra la autorización y recibes tu «Carta de afinidad».
+      Hay dos convocatorias. En «Pagando menos» cubres la mitad del costo, y el registro es en la Dirección de Estudios
+      Profesionales. En la nacional, el registro es en la Facultad de Contaduría. Guarda tu comprobante de registro y
+      pago, porque también lo subes.
     hacer:
-      - quitar_resaltes: ""
-      - preparar: [tramite, "{correo}", creditos, solicitud, vacia]
-      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=solicitud"
-      - desplazar: "form[action*='/captura/solicitud']"
-      - elegir: ["select[name='c[vez]']", Primera vez]
-      - escribir: ["[name='c[programa]']", "Maestría en Ciencias de la Ingeniería, Facultad de Ingeniería, UAEMéx"]
-      - clic: "form[action*='/captura/solicitud'] button:has-text('Guardar datos')"
-      - cargar: ""
-      - desplazar: "#doc-solicitud_firmada"
-      - clic: "form[action*='/generar/solicitud/solicitud_firmada'] button"
-      - cargar: ""
-      - desplazar: "#pad-firma"
-      - garabato: "#pad-firma"
-      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
-      - cargar: ""
-      - preparar: [tramite, "{correo}", creditos, estudios, vacia]
-      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=solicitud"
-      - desplazar: "h3:has-text('Dictamen de afinidad y autorización')"
-      - resaltar: "h3:has-text('Dictamen de afinidad y autorización') + div"
+      - lamina: [titulacion_opciones_proceso, I-1]
+      - lamina: [titulacion_opciones_proceso, I-2, "nacional"]
   - decir: >-
-      Al concluir, en «Estudios avanzados cursados» sube la carta de aceptación, el dictamen de equivalencia y el
-      certificado de créditos.
+      Si tu resultado es aún no satisfactorio, cuenta como evaluación aplazada. Después de seis meses puedes presentarlo
+      por segunda vez, con una nueva solicitud, un nuevo registro y un nuevo reporte. Es la última oportunidad: si no lo
+      logras, tendrás que elegir otra opción.
     hacer:
-      - quitar_resaltes: ""
-      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=estudios"
-      - desplazar: "form[action*='/captura/estudios']"
-      - escribir: ["form[action*='/captura/estudios'] [name='c[programa]']", "Maestría en Ciencias de la Ingeniería, Facultad de Ingeniería, UAEMéx"]
-      - clic: "form[action*='/captura/estudios'] button:has-text('Guardar datos')"
-      - cargar: ""
-      - desplazar: "#doc-carta_aceptacion"
-      - subir: ["#doc-carta_aceptacion input[type=file]", "Carta_de_aceptacion.pdf", "Carta de aceptación a los estudios avanzados", "{persona}"]
-      - clic: "#doc-carta_aceptacion button:has-text('Subir PDF')"
-      - cargar: ""
-      - desplazar: "#doc-dictamen_equivalencia"
-      - resaltar: "#doc-dictamen_equivalencia"
-      - resaltar: "#doc-cert_estudios_avanzados"
+      - lamina: [titulacion_opciones_proceso, J-1]
+      - lamina: [titulacion_opciones_proceso, J-2, "seis"]
+      - lamina: [titulacion_opciones_proceso, J-3, "segunda"]
+      - lamina: [titulacion_opciones_proceso, J-4, "última"]
+  - decir: >-
+      En créditos, el orden lo es todo. Presentas la solicitud con tus certificados y el plan de estudios oficial. Tu
+      Coordinación de Docencia dictamina si es afín a tu carrera. La Subdirección Académica autoriza, y recibes la carta
+      de afinidad. Hasta entonces te inscribes.
+    hacer:
+      - lamina: [titulacion_opciones_proceso, K-1]
+      - lamina: [titulacion_opciones_proceso, K-2, "Coordinación"]
+      - lamina: [titulacion_opciones_proceso, K-3, "Subdirección"]
+      - lamina: [titulacion_opciones_proceso, K-4, "entonces"]
+  - decir: >-
+      Si esos estudios no son de la UAEMéx, agrega el registro del programa ante la Dirección General de Profesiones. Al
+      terminar, entregas la carta de aceptación, con fecha posterior a la de afinidad; el dictamen de equivalencia de la
+      Secretaría de Investigación; y el certificado de los créditos cubiertos.
+    hacer:
+      - lamina: [titulacion_opciones_proceso, M-1, "aceptación"]
+      - lamina: [titulacion_opciones_proceso, M-2, "equivalencia"]
+      - lamina: [titulacion_opciones_proceso, M-3, "certificado"]
+  - decir: >-
+      Todo se entrega en la página de tu trámite. En cualquier opción, Titulación revisa cada documento: si está bien, lo
+      valida; si no, lo devuelve con una observación, lo corriges y lo envías otra vez.
+    hacer:
+      - sitio: "página"
+      - desplazar: "#checklist"
+      - resaltar: "#checklist"
+        voz: "documento"

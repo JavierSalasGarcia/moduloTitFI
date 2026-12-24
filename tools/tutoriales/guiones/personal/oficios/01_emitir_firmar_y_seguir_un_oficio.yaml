@@ -1,7 +1,7 @@
 modulo_titulo: Oficios
 titulo: Emitir, firmar y dar seguimiento a un oficio
 pregunta: ¿Cómo emitir, firmar y dar seguimiento a un oficio de tu área?
-subtitulo: Se redacta, toma su número al enviarse a firma y llega solo al destinatario.
+subtitulo: Cómo escribirlo, cuándo toma su número, quién lo firma y cómo llega.
 descripcion: >-
   Para coordinaciones y departamentos: redactar un oficio, enviarlo a firma con su número, firmarlo o devolverlo, y
   comprobar que se envió al destinatario.
@@ -21,105 +21,107 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
-      Un oficio lo trabajan dos personas: quien lo redacta y el titular que lo firma. Traza FI le asigna el número, lo
-      envía por correo y guarda su historial.
+      Un oficio recorre cuatro pasos. Alguien de tu área lo redacta. Toma su número al enviarse a firma. El titular lo firma, o
+      lo devuelve para corregirlo. Y llega solo al destinatario, por correo.
     hacer:
-      - lamina: [tramites, D-1]
-      - lamina: [tramites, D-2, "titular"]
-      - lamina: [tramites, D-3, "número"]
-      - lamina: [tramites, D-4, "correo"]
-      - lamina: [tramites, D-5, "historial"]
+      - lamina: [oficios_proceso, A-1]
+      - lamina: [oficios_proceso, A-2, "número"]
+      - lamina: [oficios_proceso, A-3, "titular"]
+      - lamina: [oficios_proceso, A-4, "destinatario"]
   - decir: >-
-      Abre el menú, entra a «Avisos y agenda», luego a «Oficios», y elige la pestaña «Emitir oficio». Aquí están los oficios
-      de tu área. Presiona «Emitir oficio» para hacer uno nuevo.
+      Trata un solo asunto por oficio. Di al principio qué pides o qué informas. Explica por qué en una o dos frases. Y termina
+      con la fecha en que lo necesitas y con quién pueden comunicarse.
+    hacer:
+      - lamina: [oficios_proceso, B-1]
+      - lamina: [oficios_proceso, B-2, "explica"]
+      - lamina: [oficios_proceso, B-3, "termina"]
+  - decir: >-
+      Comprueba al destinatario: su nombre y su grado, como deben aparecer; su cargo actual, porque pudo haber cambiado; y su correo, porque ahí llega el
+      oficio. Si alguien más debe enterarse, agrégalo con copia.
+    hacer:
+      - lamina: [oficios_proceso, C-1]
+      - lamina: [oficios_proceso, C-2, "cargo"]
+      - lamina: [oficios_proceso, C-3, "correo"]
+      - lamina: [oficios_proceso, C-4, "enterarse"]
+  - decir: >-
+      Lo redactas en «Oficios», en «Emitir oficio». Si la persona ya está en Traza FI, al escribir su nombre aparece y su correo
+      se llena solo.
     hacer:
       - actor: [Julia Ejemplo, Redacta el oficio]
+      - sitio: "redactas"
       - menu: [Avisos y agenda, Oficios]
       - clic: "nav.centro-pestanas a:has-text('Emitir oficio')"
+        voz: "oficio"
       - cargar: ""
       - clic: "main a:has-text('+ Emitir oficio')"
       - cargar: ""
-  - decir: >-
-      En «Destinatario», escribe el nombre como debe aparecer, su cargo y su correo. Si la persona ya está en Traza FI,
-      elígela de la lista y su correo se llena solo.
-    hacer:
       - escribir: ["#dest-nombre", "Dra. Laura Ejemplo Quintero"]
+        voz: "nombre"
       - escribir: ["#dest-cargo", "Profesora de la Facultad de Ingeniería"]
       - escribir: ["#dest-correo", "laura.ejemplo@uaemex.mx"]
-  - decir: >-
-      Escribe el asunto y el contenido. Puedes usar negritas y cursivas, o pegar una tabla de Word o Excel. Si alguien más
-      debe conocerlo, agrégalo en «Con copia para».
-    hacer:
       - escribir: ["#asunto", "Invitación a la reunión de academia"]
       - escribir: ["#lienzo", "Por este medio le invito a la reunión de academia del 15 de enero de 2027, a las 10:00 horas, en la sala de la Coordinación."]
-      - resaltar: "#ccp-agregar"
-  - decir: >-
-      Presiona «Guardar borrador». Revisa cómo quedó con «Ver la vista previa» y corrígelo con «Editar» las veces que
-      necesites.
-    hacer:
-      - quitar_resaltes: ""
       - clic: "button:has-text('Guardar borrador')"
       - cargar: ""
-      - resaltar: "main a:has-text('Ver la vista previa')"
-      - resaltar: "main a.btn:has-text('Editar')"
   - decir: >-
-      Presiona «Enviar a firma» y confirma. En ese momento el oficio toma el siguiente número de tu área y le llega al
-      titular.
+      Mientras es borrador, no tiene número y puedes corregirlo las veces que quieras. Al enviarlo a firma toma el siguiente
+      número de tu área, y ese número ya cuenta. Por eso, lee antes la vista previa.
     hacer:
-      - quitar_resaltes: ""
+      - lamina: [oficios_proceso, D-1]
+      - lamina: [oficios_proceso, D-2, "siguiente"]
+      - lamina: [oficios_proceso, D-3, "previa"]
+  - decir: >-
+      Si eres titular, lee el oficio antes de firmarlo, porque sale con tu nombre. Si está bien, lo firmas. Si algo falta,
+      devuélvelo y di qué corregir.
+    hacer:
+      - lamina: [oficios_proceso, F-1]
+      - lamina: [oficios_proceso, F-2, "falta"]
+  - decir: >-
+      Lo encuentras en «Firmas de documentos», junto con todo lo que espera tu firma.
+    hacer:
+      - sitio: "encuentras"
       - clic: "button:has-text('Enviar a firma')"
       - cargar: ""
-      - lamina: [tramites, E-1, "siguiente número"]
-      - lamina: [tramites, E-2, "titular"]
-  - decir: >-
-      El titular lo encuentra en «Firmas de documentos». Lee el oficio; si hay algo que corregir, escribe qué y presiona
-      «Devolver a quien lo redactó».
-    hacer:
-      - quitar_resaltes: ""
       - sesion: ["{firma}", "{clave}"]
       - actor: [Claudia Ejemplo, Coordinación]
       - ir: ""
       - menu: [Trámites, Firmas de documentos]
       - clic: "main a:has-text('Invitación a la reunión de academia') >> nth=-1"
       - cargar: ""
-      - desplazar: "button:has-text('Devolver a quien lo redactó')"
-      - resaltar: "button:has-text('Devolver a quien lo redactó')"
-  - decir: >-
-      Si está bien, dibuja tu firma, o captúrala con tu celular, y presiona «Estampar firma y sello, y firmar».
-    hacer:
-      - quitar_resaltes: ""
       - garabato: "#pad-firma"
-      - resaltar: "#btn-celular"
       - clic: "#btn-autografa"
-      - esperar_a: "#auto-estado:has-text('Oficio firmado')"
+      - esperar_a: "main a[href*='corregir-firma']"
       - cargar: ""
   - decir: >-
-      Al firmarse, se envía por correo al destinatario y aparece en sus oficios recibidos. En «Envío» compruebas que salió; si
-      no se pudo mandar, ahí mismo te lo indica para que lo entregues por otro medio.
+      Al firmarse, se envía de inmediato al correo del destinatario. No hay que mandarlo aparte. Y queda registrado quién lo
+      redactó, quién lo firmó y cuándo salió.
     hacer:
-      - quitar_resaltes: ""
-      - resaltar: "dl.datos-lista dd >> nth=3"
+      - lamina: [oficios_proceso, G-1]
+      - lamina: [oficios_proceso, G-2, "correo"]
+      - lamina: [oficios_proceso, G-3, "registrado"]
   - decir: >-
-      Si tu firma quedó mal puesta, no hace falta otro oficio: «Corregir firma» te deja moverla y firmar con el mismo
-      número. Si ya se envió, el botón dice «Emitir de nuevo en sustitución», y tú decides cuándo avisar al destinatario.
+      Si algo sale mal, no siempre necesitas otro oficio. Una firma mal puesta se corrige con el mismo número. Si ya se había
+      enviado, se emite de nuevo en sustitución, y tú decides cuándo avisar. Y si el correo no salió, la plataforma lo dice,
+      para que lo entregues por otro medio.
     hacer:
-      - quitar_resaltes: ""
-      - desplazar: "main a[href*='corregir-firma']"
-      - resaltar: "main a[href*='corregir-firma']"
+      - lamina: [oficios_proceso, H-1]
+      - lamina: [oficios_proceso, H-2, "enviado"]
+      - lamina: [oficios_proceso, H-3, "salió"]
   - decir: >-
-      ¿Tienes varios oficios iguales? Con «Firmar en lote» los firmas de una vez. Antes ves la página de firma de cada uno
-      y confirmas que todos son del mismo tipo y se firman en el mismo lugar.
+      ¿Tienes muchos iguales? Se firman de una sola vez, si son del mismo tipo y la firma va en el mismo lugar. Que se firmen juntos no significa firmar sin leer: revisa
+      cada uno antes de confirmar.
     hacer:
-      - quitar_resaltes: ""
+      - lamina: [oficios_proceso, I-1]
+      - lamina: [oficios_proceso, I-2, "lugar"]
+      - lamina: [oficios_proceso, I-3, "revisa"]
+  - decir: >-
+      Para saber en qué va cualquiera, búscalo en «Emitir oficio» por su número, su asunto o su destinatario. Ahí están su
+      estado, su historial y el PDF firmado.
+    hacer:
+      - sitio: "cualquiera"
       - ir: "oficios/subdireccion"
-      - resaltar: "main a[href$='firmar-lote']"
-  - decir: >-
-      Para darle seguimiento, regresa a «Emitir oficio»: filtra por estado, busca por número, asunto o destinatario, y abre
-      cualquiera para ver su historial o descargar el PDF.
-    hacer:
-      - quitar_resaltes: ""
-      - ir: "oficios/subdireccion"
-      - resaltar: "nav.grupo-chips[aria-label=Estado]"
       - resaltar: "#of-q"
+        voz: "número"
+      - resaltar: "nav.grupo-chips[aria-label=Estado]"
+        voz: "estado"

@@ -26,80 +26,103 @@ antes:
   - ir: ""
 pasos:
   - decir: >-
-      Abre el menú, entra a «Herramientas» y a «Clases», y elige el semestre. «Avance del semestre» muestra, por carrera,
-      cuántos grupos tienen ya horario, planeación, acuerdo y evidencias.
+      Un grupo está completo cuando tiene cuatro cosas. Un horario, que dice cuándo es la clase. Una planeación, qué se
+      enseñará. Un acuerdo de evaluación, cómo se califica. Y evidencias de lo que se hizo.
     hacer:
       - actor: [Sonia Ejemplo, Subdirección Académica]
+      - lamina: [clases_proceso, A-1]
+      - lamina: [clases_proceso, A-2, "planeación"]
+      - lamina: [clases_proceso, A-3, "acuerdo"]
+      - lamina: [clases_proceso, A-4, "evidencias"]
+  - decir: >-
+      Cada cosa tiene su momento. Al inicio del semestre revisas horarios, planeaciones y acuerdos. Durante el curso, las
+      fechas de examen y los parciales. Al final, las evidencias y la disponibilidad para el semestre que sigue.
+    hacer:
+      - lamina: [clases_proceso, B-1]
+      - lamina: [clases_proceso, B-2, "durante"]
+      - lamina: [clases_proceso, B-3, "final"]
+  - decir: >-
+      Empieza por la carrera más atrasada, sigue con sus asignaturas y llega al profesor. La pregunta no es quién falla, sino
+      qué necesita: a veces falta un dato, no voluntad.
+    hacer:
+      - lamina: [clases_proceso, C-1]
+      - lamina: [clases_proceso, C-2, "asignaturas"]
+      - lamina: [clases_proceso, C-3, "falla"]
+  - decir: >-
+      Ese avance está en «Clases», por semestre. Ves cuántos grupos de cada carrera tienen ya las cuatro cosas, y al abrir
+      una carrera llegas al detalle de cada profesor.
+    hacer:
+      - sitio: "avance"
       - menu: [Herramientas, Clases]
       - elegir: ["main select[name=periodo]", "{c_periodo}"]
+        voz: "semestre"
       - cargar: ""
       - resaltar: "#avance table"
-  - decir: >-
-      Toca una carrera para ver sus asignaturas, y una asignatura para ver a cada profesor: si capturó su horario, si usa
-      la planeación de la Facultad o una propia, si publicó su acuerdo y si subió evidencias.
-    hacer:
+        voz: "grupos"
       - quitar_resaltes: ""
       - clic: "#avance tbody a:has-text('IME')"
+        voz: "abrir"
       - cargar: ""
       - clic: "#avance tbody a:has-text('Termodinámica')"
+        voz: "detalle"
       - cargar: ""
-      - resaltar: "#avance table"
   - decir: >-
-      En «Disponibilidad de profesores» escribes el semestre que se planea y las fechas en que se abre y se cierra el
-      registro. Mientras esté abierto, cada profesor ve el formulario al final de «Mis clases». Presiona «Guardar periodo».
+      Para planear el siguiente semestre, abres el registro de disponibilidad con una fecha de cierre. Cada profesor responde
+      qué materias puede impartir y a qué horas. Con esas respuestas, en una lista de Excel, se arman los horarios.
     hacer:
-      - quitar_resaltes: ""
-      # Sin elegir semestre, el panel abre en el que se planea: ahí están las respuestas de disponibilidad.
+      - lamina: [clases_proceso, D-1]
+      - lamina: [clases_proceso, D-2, "responde"]
+      - lamina: [clases_proceso, D-3, "lista"]
+  - decir: >-
+      Deja un margen entre el cierre y el día en que necesitas los horarios, y avisa antes de abrir. En la misma página ves
+      quién ya respondió.
+    hacer:
+      - sitio: "margen"
       - ir: "clases/administracion"
       - desplazar: "#disponibilidad h2"
-      - resaltar: "#disponibilidad input[name=semestre]"
-      - escribir: ["#disponibilidad input[name=hasta]", "{c_cierre_tecla}"]
-      - clic: "#disponibilidad button:has-text('Guardar periodo')"
-      - cargar: ""
-      - resaltar: ".flash"
-  - decir: >-
-      Debajo aparecen las respuestas recibidas: las asignaturas que cada profesor puede impartir, si tiene definitividad y
-      sus horarios. Con «Descargar en Excel» te llevas la lista para armar los horarios.
-    hacer:
+      - resaltar: "#disponibilidad input[name=hasta]"
       - quitar_resaltes: ""
-      - ir: "clases/administracion"
       - desplazar: "#disponibilidad table"
+        voz: "página"
       - resaltar: "#disponibilidad table"
-      - resaltar: "#disponibilidad a:has-text('Descargar en Excel')"
+        voz: "respondió"
   - decir: >-
-      En «Exámenes ordinario, extraordinario y a título» cargas las fechas con un archivo de Excel. Descarga la
-      «Plantilla», llénala con un renglón por asignatura y por examen, y presiona «Cargar exámenes». Si un renglón está
-      mal, no se guarda ninguno.
+      Las fechas de los exámenes ordinario, extraordinario y a título son una por asignatura: todos sus grupos lo presentan
+      el mismo día y a la misma hora. Compruébalas con las coordinaciones antes de cargarlas, porque un error se avisa a
+      todos.
     hacer:
       - quitar_resaltes: ""
-      - ir: "clases/administracion?periodo={c_periodo}"
-      - desplazar: "#examenes h2"
-      - resaltar: "#examenes a:has-text('Plantilla')"
-      - resaltar: "#examenes input[name=archivo]"
+      - lamina: [clases_proceso, F-1]
+      - lamina: [clases_proceso, F-2, "extraordinario"]
+      - lamina: [clases_proceso, F-3, "asignatura"]
+      - lamina: [clases_proceso, F-4, "compruébalas"]
   - decir: >-
-      También puedes capturar uno: elige la asignatura, el examen, la fecha y la hora, y presiona «Guardar y avisar». La
-      fecha y la hora son las mismas para todos los grupos de la asignatura.
+      Si son muchas, cárgalas con la plantilla de Excel: un renglón por asignatura y por examen. Si uno está mal, no se guarda
+      ninguno, para que no queden fechas a medias. Corriges ese renglón y cargas el archivo otra vez.
     hacer:
-      - quitar_resaltes: ""
-      - elegir_primera: "#examenes select[name=asignatura_id]"
-      - escribir: ["#examenes input[name=fecha]", "{c_examen_tecla}"]
-      - escribir: ["#examenes input[name=hora]", "0900a"]
-      - clic: "#examenes button:has-text('Guardar y avisar')"
-      - cargar: ""
-      - resaltar: ".flash"
+      - lamina: [clases_proceso, H-1]
+      - lamina: [clases_proceso, H-2, "mal"]
+      - lamina: [clases_proceso, H-3, "corriges"]
   - decir: >-
-      Cada vez que cargas o cambias un examen, los alumnos y los profesores de esos grupos reciben un aviso en Traza FI y
-      lo ven en su calendario.
+      Al guardar, el aviso sale de inmediato a los alumnos y a los profesores de esos grupos, y la fecha aparece en su
+      calendario. Si después cambias una, reciben otro aviso.
     hacer:
-      - quitar_resaltes: ""
-      - desplazar: "#examenes table"
-      - resaltar: "#examenes table"
+      - lamina: [clases_proceso, G-1]
+      - lamina: [clases_proceso, G-2, "alumnos"]
+      - lamina: [clases_proceso, G-3, "calendario"]
   - decir: >-
-      Arriba, «Parciales para tutoría» reúne lo que los alumnos anotaron de sus parciales, de la calificación más baja a
-      la más alta, para ofrecerles apoyo durante el semestre.
+      Durante el semestre, los alumnos anotan cómo les fue en sus parciales. Un primer parcial bajo es una señal a tiempo:
+      todavía se puede ofrecer tutoría antes del ordinario.
     hacer:
-      - quitar_resaltes: ""
+      - lamina: [clases_proceso, I-1]
+      - lamina: [clases_proceso, I-2, "tutoría"]
+  - decir: >-
+      Esa lista está en «Parciales para tutoría», de la calificación más baja a la más alta. Son datos de los alumnos:
+      compártela solo con quien les dará apoyo.
+    hacer:
+      - sitio: "lista"
       - ir: "clases/administracion?periodo={c_periodo}"
       - clic: "main a:has-text('Parciales para tutoría')"
       - cargar: ""
       - resaltar: "main table"
+        voz: "calificación"

@@ -1,7 +1,7 @@
 modulo_titulo: Comisiones del Plan de Desarrollo
 titulo: Subir la evidencia de tu comisión
 pregunta: ¿Cómo subir la evidencia de tu comisión y reunir a sus integrantes?
-subtitulo: Un archivo .zip por trimestre, con la descripción de lo que contiene.
+subtitulo: Qué cuenta como evidencia, cómo juntarla sin prisas y qué hacer si te la regresan.
 descripcion: >-
   Para integrantes de una comisión aprobada: abrir la entrega del trimestre, subir el .zip con su descripción, atender las
   observaciones de la coordinación y, como Responsable, convocar a reunión.
@@ -22,64 +22,74 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
-      Una comisión aprobada entrega evidencia cada trimestre. Así se demuestra lo que avanzó la meta durante el año, y
-      nada se queda para reunirlo al final.
-    hacer:
-      - lamina: [comisiones, C-1]
-      - lamina: [comisiones, C-2, "trimestre"]
-      - lamina: [comisiones, C-3, "final"]
-  - decir: >-
-      Abre el menú, entra a «Gestión» y luego a «Metas del Plan de Desarrollo». En «Mis comisiones», presiona «Panel de
-      seguimiento» en la comisión aprobada.
+      Tu comisión entrega evidencia cada trimestre. Evidencia es lo que cualquiera puede comprobar. «Trabajamos mucho» no se
+      puede comprobar. Un reporte, una lista de asistencia o unas fotografías con fecha, sí.
     hacer:
       - actor: [Samuel Ejemplo, Responsable de la comisión]
+      - lamina: [comisiones_proceso, F-1]
+      - lamina: [comisiones_proceso, F-2, "reporte"]
+  - decir: >-
+      No la busques al final. Guárdala desde el primer día en una carpeta de todo el equipo: cada actividad, el día que ocurre.
+      Así, la última semana solo la ordenan.
+    hacer:
+      - lamina: [comisiones_proceso, G-1]
+      - lamina: [comisiones_proceso, G-2, "actividad"]
+      - lamina: [comisiones_proceso, G-3, "última"]
+  - decir: >-
+      Para entregarla, reúne todo en un solo archivo ZIP, de hasta cincuenta megabytes. Usa nombres claros, que digan qué es cada
+      documento. Y describe qué contiene, porque quien revisa no estuvo ahí. Lo puede subir cualquier integrante.
+    hacer:
+      - lamina: [comisiones_proceso, H-1]
+      - lamina: [comisiones_proceso, H-2, "describe"]
+      - lamina: [comisiones_proceso, H-3, "integrante"]
+  - decir: >-
+      La entrega está en el panel de tu comisión, en «Metas del Plan de Desarrollo». Ahí ves los trimestres, su fecha límite y
+      cuáles ya entregaron.
+    hacer:
+      - sitio: "entrega"
       - menu: [Gestión, Metas del Plan de Desarrollo]
       - clic: "main a:has-text('Panel de seguimiento') >> nth=0"
+        voz: "panel"
       - cargar: ""
-  - decir: >-
-      Aquí ves los trimestres del año, con su fecha límite y su estado. Presiona la clave de la meta en el trimestre que vas a
-      entregar.
-    hacer:
       - resaltar: ".ta-tris"
-      - clic: ".ta-tri a[href$='/metas/entrega/{entrega}']"
-      - cargar: ""
+        voz: "trimestres"
   - decir: >-
-      Reúne todas las evidencias en un solo archivo .zip, de hasta 50 megabytes, y elígelo en «Enviar la evidencia». Lo
-      puede subir cualquier integrante de la comisión.
+      Eliges el trimestre, subes el archivo y escribes la descripción. Si alcanzaron una parte de la meta, anota también cuánto.
     hacer:
       - quitar_resaltes: ""
+      - clic: ".ta-tri a[href$='/metas/entrega/{entrega}']"
+        voz: "trimestre"
+      - cargar: ""
       - desplazar: "h3:has-text('Enviar la evidencia')"
       - subir: ["input[name=evidencia]", Evidencias_primer_trimestre.zip, Reporte de asignación de tutores, Samuel Ejemplo]
-  - decir: >-
-      Escribe cuánto lograron en el trimestre, si quieres. En «Qué contienen los archivos», describe cada documento: es
-      obligatorio, y así quien revisa sabe qué está viendo.
-    hacer:
-      - escribir: ["input[name=logrado]", "100"]
+        voz: "subes"
       - escribir: ["textarea[name=nota]", "Reporte de asignación de tutores y oficio con la propuesta de dos tutores nuevos."]
-  - decir: >-
-      Presiona «Enviar evidencia». El estado cambia a enviada y la coordinación recibe un aviso para revisarla.
-    hacer:
+        voz: "descripción"
+      - escribir: ["input[name=logrado]", "100"]
       - clic: "button:has-text('Enviar evidencia')"
       - cargar: ""
-      - resaltar: "main p:has-text('Estado:')"
   - decir: >-
-      Si falta algo, la coordinación la regresa con observaciones, que ves en esta misma página. Corrige el .zip y mándalo de
-      nuevo en «Volver a enviar la evidencia».
+      La coordinación la revisa. Si falta algo, la regresa con observaciones. No perdiste la entrega: lees qué falta, corriges el
+      mismo archivo y la envías otra vez.
     hacer:
-      - quitar_resaltes: ""
-      - preparar: [gui_comision_regresar, "{correo}", "{meta}", "Falta el oficio firmado con la propuesta de tutores."]
-      - lamina: [comisiones, D-1]
+      - lamina: [comisiones_proceso, I-1]
+      - lamina: [comisiones_proceso, I-2, "corriges"]
+      - lamina: [comisiones_proceso, I-3, "envías"]
+  - decir: >-
+      Si eres Responsable, tu trabajo es que nadie se quede solo. Reparte quién hace qué. Reúne al equipo cada mes, aunque sea
+      media hora. Y si algo no se podrá cumplir, avisa antes de la fecha, no después.
+    hacer:
+      - lamina: [comisiones_proceso, J-1, "reparte"]
+      - lamina: [comisiones_proceso, J-2, "equipo"]
+      - lamina: [comisiones_proceso, J-3, "avisa"]
+  - decir: >-
+      Para reunirlos, convoca desde la página de la entrega. Los integrantes y el asunto ya vienen puestos, y solo propones
+      cuándo.
+    hacer:
+      - sitio: "convoca"
       - ir: "metas/entrega/{entrega}"
-      - desplazar: "main p:has-text('Observaciones:')"
-      - resaltar: "main p:has-text('Observaciones:')"
-      - resaltar: "h3:has-text('Volver a enviar la evidencia')"
-  - decir: >-
-      Si eres Responsable, presiona «Convocar a reunión a la comisión». Los integrantes y el asunto ya vienen puestos; solo
-      propones cuándo reunirse y envías la convocatoria.
-    hacer:
-      - quitar_resaltes: ""
       - clic: "main a:has-text('Convocar a reunión a la comisión')"
       - cargar: ""
       - resaltar: "#sp-invitados"
+        voz: "puestos"

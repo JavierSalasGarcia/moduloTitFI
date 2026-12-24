@@ -23,104 +23,87 @@ antes:
   - sesion: ["{personal}", "{clave}"]
   - ir: ""
 pasos:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
-      Cada documento se revisa dos veces. Primero validas que el PDF sea correcto y legible. Después lo cotejas: lo
-      comparas con el original, que se devuelve en ese momento.
+      Cada documento pasa por dos comprobaciones, y cada una responde una pregunta distinta. Validar: ¿el PDF es el
+      correcto y se lee bien? Cotejar: ¿el PDF es igual al original? Con las dos, el documento está completo.
     hacer:
-      - lamina: [titulacion, C-1]
-      - lamina: [titulacion, C-2, "Después"]
-      - lamina: [titulacion, C-3, "devuelve"]
+      - lamina: [personal_titulacion_proceso, A-1]
+      - lamina: [personal_titulacion_proceso, A-2, "Cotejar"]
+      - lamina: [personal_titulacion_proceso, A-3, "completo"]
   - decir: >-
-      Abre el menú, entra a «Titulación de licenciatura» y luego a «Validar trámites», marca «Solo con documentos por validar» y presiona «Filtrar». La columna
-      «Por validar» dice cuántos esperan revisión.
+      Al validar, revisa cuatro cosas. Que sea el documento que se pide. Que esté completo, con todas sus hojas. Que se lean
+      los sellos y las firmas. Y que esté a nombre del pasante y vigente: el acta de nacimiento, por ejemplo, debe ser
+      una copia certificada de este año.
+    hacer:
+      - lamina: [personal_titulacion_proceso, B-1]
+      - lamina: [personal_titulacion_proceso, B-2, "hojas"]
+      - lamina: [personal_titulacion_proceso, B-3, "sellos"]
+      - lamina: [personal_titulacion_proceso, B-4, "nombre"]
+  - decir: >-
+      Si algo falla, devuélvelo con una explicación que diga qué hacer. «Está mal» provoca otro error. «Falta el reverso:
+      escanea las dos caras» se corrige a la primera. El pasante recibe tu observación por correo.
+    hacer:
+      - lamina: [personal_titulacion_proceso, C-1]
+      - lamina: [personal_titulacion_proceso, C-2, "reverso"]
+  - decir: >-
+      Los trámites que esperan están en «Validar trámites», y puedes ver solo los que tienen documentos por validar. Al tomar
+      uno, quedas como responsable: el pasante sabe quién lo atiende y nadie duplica tu trabajo.
     hacer:
       - actor: [Laura Ejemplo, Departamento de Titulación]
+      - sitio: "trámites"
       - menu: ["Titulación de licenciatura", "Validar trámites"]
       - marcar: "input[name=pendientes]"
       - clic: "main form[action$='/titulacion/gestion'] button:has-text('Filtrar')"
+        voz: "solo"
       - cargar: ""
-      - resaltar: "main tr:has-text('Regina Ejemplo')"
-  - decir: >-
-      Presiona el folio del trámite de Regina Ejemplo. Si nadie lo atiende, presiona «Asignarme» para quedar como
-      responsable.
-    hacer:
       - clic: "main tr:has-text('Regina Ejemplo') a[href*='/titulacion/gestion/']"
+        voz: "uno"
       - cargar: ""
-      - resaltar: "main form[action$='/tomar'] button"
-      - esperar: 1
       - clic: "main form[action$='/tomar'] button"
+        voz: "responsable"
       - cargar: ""
   - decir: >-
-      En los documentos «Por validar» presiona «Abrir PDF». Primera validación: si el formato es correcto y se lee bien,
-      presiona «Formato correcto y legible» y el documento queda «Validado».
+      Cada documento tiene ahí mismo el PDF, la validación y el espacio para tu observación.
     hacer:
       - desplazar: "main .tit-doc:has(h4:has-text('{cert}'))"
-      - resaltar: "main .tit-doc:has(h4:has-text('{cert}')) a:has-text('Abrir PDF')"
-      - esperar: 1.5
-      - quitar_resaltes: ""
       - clic: "main .tit-doc:has(h4:has-text('{cert}')) button:has-text('Formato correcto y legible')"
+        voz: "validación"
       - cargar: ""
-      - desplazar: "main .tit-doc:has(h4:has-text('{cert}'))"
-      - resaltar: "main .tit-doc:has(h4:has-text('{cert}')) h4 .tit-chip >> nth=0"
-  - decir: >-
-      Si algo está mal, escribe qué debe corregir en «Observaciones» y presiona «Devolver». Regina recibe un correo y una
-      notificación, ve el documento «Con observaciones», sube el corregido y lo envía otra vez.
-    hacer:
-      - quitar_resaltes: ""
       - desplazar: "main .tit-doc:has(h4:has-text('{acta}'))"
-      - escribir: ["main .tit-doc:has(h4:has-text('{acta}')) input[name=comentario]", "El acta no se lee completa: escanéala de nuevo, a color."]
-      - clic: "main .tit-doc:has(h4:has-text('{acta}')) button:has-text('Devolver')"
-      - cargar: ""
-      - sesion: ["{alumno}", "{clave}"]
-      - actor: [Regina Ejemplo, Pasante]
-      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=final"
-      - desplazar: "#doc-acta_nacimiento"
-      - resaltar: "#doc-acta_nacimiento"
-      - esperar: 1
-      - subir: ["#doc-acta_nacimiento input[type=file]", Acta_de_nacimiento.pdf, Acta de nacimiento, Regina Ejemplo Montiel]
-      - clic: "#doc-acta_nacimiento button:has-text('Reemplazar')"
-      - cargar: ""
-      - desplazar: "main button:has-text('Enviar a validación')"
-      - clic: "main button:has-text('Enviar a validación')"
-      - cargar: ""
+      - escribir: ["main .tit-doc:has(h4:has-text('{acta}')) input[name=comentario]", "Falta el reverso del acta: escanea las dos caras."]
+        voz: "observación"
   - decir: >-
-      Segunda validación: los documentos que piden original dicen «Original sin cotejar». Regina, o un amigo o familiar,
-      lleva los originales al Departamento de Titulación en cualquier momento del trámite; no se sellan.
+      Después viene el cotejo. Pones el original junto al PDF y compruebas que sean iguales. Lo devuelves en ese momento, y
+      no le pones sellos.
     hacer:
-      - sesion: ["{personal}", "{clave}"]
-      - actor: [Laura Ejemplo, Departamento de Titulación]
-      - ir: "titulacion/gestion/{tramite}"
-      - desplazar: "main .tit-doc:has(h4:has-text('{cert}'))"
-      - resaltar: "main .tit-doc:has(h4:has-text('{cert}')) .tit-chip:has-text('Original sin cotejar')"
+      - lamina: [personal_titulacion_proceso, D-1]
+      - lamina: [personal_titulacion_proceso, D-2, "iguales"]
+      - lamina: [personal_titulacion_proceso, D-3, "sellos"]
   - decir: >-
-      Compara el original con el PDF y presiona «Cotejado con el original». Queda «Cotejado con el original por Laura
-      Ejemplo» con la fecha. Si te equivocaste, presiona «Retirar cotejo», antes de que el examen tenga fecha.
+      Facilítalo. Los originales los puede llevar el pasante, un amigo o un familiar. Recíbelos en cualquier momento del
+      trámite, aunque el PDF todavía no esté validado. Así nadie da una vuelta de más.
     hacer:
-      - quitar_resaltes: ""
-      - clic: "main .tit-doc:has(h4:has-text('{cert}')) button:has-text('Cotejado con el original')"
-      - cargar: ""
-      - desplazar: "main .tit-doc:has(h4:has-text('{cert}'))"
-      - resaltar: "main .tit-doc:has(h4:has-text('{cert}')) .tit-ok:has-text('Cotejado con el original por')"
-      - esperar: 1.5
-      - resaltar: "main .tit-doc:has(h4:has-text('{cert}')) button:has-text('Retirar cotejo')"
+      - lamina: [personal_titulacion_proceso, F-1]
+      - lamina: [personal_titulacion_proceso, F-2, "momento"]
+      - lamina: [personal_titulacion_proceso, F-3, "validado"]
   - decir: >-
-      Ahora Regina ve «Original cotejado» en cada documento; mientras falte alguno, ve «Falta cotejar el original».
+      No todo se coteja. Sí los certificados de bachillerato, de licenciatura y de servicio social; también el
+      historial académico y la constancia de inglés; y, en la opción por créditos, el certificado de estudios avanzados.
     hacer:
-      - sesion: ["{alumno}", "{clave}"]
-      - actor: [Regina Ejemplo, Pasante]
-      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=final"
-      - desplazar: "#doc-cert_licenciatura"
-      - resaltar: "#doc-cert_licenciatura .tit-chip:has-text('Original cotejado')"
-      - esperar: 1.5
-      - desplazar: "#doc-cert_servicio_social"
-      - resaltar: "#doc-cert_servicio_social .tit-chip:has-text('Falta cotejar el original')"
+      - lamina: [personal_titulacion_proceso, G-1]
+      - lamina: [personal_titulacion_proceso, G-2, "servicio"]
+      - lamina: [personal_titulacion_proceso, G-3, "historial"]
+      - lamina: [personal_titulacion_proceso, G-4, "créditos"]
   - decir: >-
-      Solo con todos los documentos validados y cotejados puede elegir la fecha de su examen definitivo; si falta alguno,
-      Traza FI le dice cuál.
+      Al registrar un cotejo quedan tu nombre y la fecha. ¿Te equivocaste? Puedes retirarlo y hacerlo bien, pero solo antes
+      de que el examen tenga fecha.
     hacer:
-      - lamina: [titulacion, D-1]
-      - lamina: [titulacion, D-2, "fecha"]
-      - quitar_resaltes: ""
-      - desplazar: "#cotejo-originales"
-      - resaltar: "#cotejo-originales"
+      - lamina: [personal_titulacion_proceso, I-1]
+      - lamina: [personal_titulacion_proceso, I-2, "antes"]
+  - decir: >-
+      Tu trabajo abre el siguiente paso. Con todos los documentos validados y todos los originales cotejados, el pasante
+      puede elegir la fecha de su examen. Mientras falte uno solo, su trámite le dice cuál.
+    hacer:
+      - lamina: [personal_titulacion_proceso, H-1]
+      - lamina: [personal_titulacion_proceso, H-2, "originales"]
+      - lamina: [personal_titulacion_proceso, H-3, "fecha"]

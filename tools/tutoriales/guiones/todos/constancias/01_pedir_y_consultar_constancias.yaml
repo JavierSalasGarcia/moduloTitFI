@@ -1,7 +1,7 @@
 modulo_titulo: Constancias
 titulo: Pedir y consultar constancias
 pregunta: ¿Cómo pedir una constancia y consultar las que ya tienes?
-subtitulo: Redacta el texto, elige quién la firma y descarga el PDF firmado.
+subtitulo: Qué debe decir, quién debe firmarla y cómo se comprueba que es auténtica.
 descripcion: >-
   Consultar y descargar las constancias firmadas y, para el personal y las coordinaciones, redactar una constancia, enviarla
   a firma, atender una devolución y firmarla.
@@ -20,72 +20,88 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
-      Una constancia pasa por dos personas: tú escribes lo que debe decir, y quien la firma la revisa. Al firmarse,
-      queda guardada en Traza FI y puedes descargarla cuando la necesites.
+      En una constancia, alguien da fe de que algo ocurrió. Tú escribes qué hiciste. Otra persona comprueba que es cierto. Y
+      al firmarla, responde por lo que dice. De eso depende cómo la pides y a quién.
     hacer:
-      - lamina: [tramites, A-1]
-      - lamina: [tramites, A-2, "quien"]
-      - lamina: [tramites, A-3, "guardada"]
+      - lamina: [constancias_proceso, A-1]
+      - lamina: [constancias_proceso, A-2, "comprueba"]
+      - lamina: [constancias_proceso, A-3, "firmarla"]
   - decir: >-
-      Abre el menú, entra a «Trámites» y luego a «Constancias», o a «Constancias firmadas» si así te aparece. Ahí están las
-      que ya se te extendieron.
+      Las que ya tienes están en «Constancias», en «Constancias firmadas». Revisa ahí antes de pedir una nueva.
     hacer:
       - actor: [Marta Ejemplo, Personal de la Coordinación]
+      - sitio: "tienes"
       - menu: [Trámites, Constancias]
       - resaltar: "nav.centro-pestanas a:has-text('Constancias firmadas')"
+        voz: "firmadas"
   - decir: >-
-      Si eres personal, coordinador o titular de un área, también ves «Pedir una constancia». Ábrela: la constancia se
-      extiende a tu nombre.
+      Si eres personal, coordinas o eres titular de un área, puedes pedir una. Escribe un texto que responda cuatro
+      preguntas: quién participó, en qué actividad y con qué función la hizo, en qué fecha
+      ocurrió y para qué la necesitas.
     hacer:
       - quitar_resaltes: ""
+      - lamina: [constancias_proceso, B-1]
+      - lamina: [constancias_proceso, B-2, "actividad"]
+      - lamina: [constancias_proceso, B-3, "fecha"]
+      - lamina: [constancias_proceso, B-4, "necesitas"]
+  - decir: >-
+      Compara. «Apoyó en un evento» no dice nada y quizá no te sirva en un expediente. «Organizó el Coloquio de Ingeniería el
+      doce de marzo», sí: se puede comprobar.
+    hacer:
+      - lamina: [constancias_proceso, C-1]
+      - lamina: [constancias_proceso, C-2, "Organizó"]
+  - decir: >-
+      Elige bien quién la firma: la persona responsable de esa actividad, porque es quien puede dar fe. No quien esté más
+      cerca. Y adjunta tu evidencia, como un programa, una lista o una fotografía, para que no tenga que pedírtela.
+    hacer:
+      - lamina: [constancias_proceso, D-1]
+      - lamina: [constancias_proceso, D-2, "cerca"]
+      - lamina: [constancias_proceso, D-3, "evidencia"]
+  - decir: >-
+      En «Pedir una constancia» escribes el asunto y el texto. El membrete, el folio y la firma los pone la plataforma. Antes de
+      enviarla, revisa la vista previa: así se va a leer.
+    hacer:
+      - sitio: "pedir"
       - clic: "nav.centro-pestanas a:has-text('Pedir una constancia')"
       - cargar: ""
-  - decir: >-
-      Escribe a quién va dirigida y el asunto. En «Texto», redacta lo que debe decir, o sube un archivo de Word; el membrete,
-      el folio y la firma los agrega Traza FI.
-    hacer:
       - escribir: ["input[name=asunto]", "Constancia de participación"]
-      - escribir: ["textarea[name=texto]", "Quien suscribe hace constar que Marta Ejemplo colaboró en la organización del Coloquio de Ingeniería 2026."]
-  - decir: >-
-      En «Firma», elige quién la firma. Si hace falta, adjunta la evidencia que respalde lo que pides, y presiona «Ver la
-      vista previa».
-    hacer:
+        voz: "asunto"
+      - escribir: ["textarea[name=texto]", "Quien suscribe hace constar que Marta Ejemplo organizó el Coloquio de Ingeniería el 12 de marzo de 2026."]
+        voz: "texto"
       - elegir: ["select[name=firmante]", "Dra. Claudia Ejemplo — Coordinadora de la Licenciatura en Ingeniería Civil"]
-      - resaltar: "fieldset:has-text('Evidencia (opcional)')"
       - clic: "button:has-text('Ver la vista previa')"
+        voz: "vista"
       - cargar: ""
-  - decir: >-
-      Revisa los datos y el texto. Con «Corregir» lo cambias; cuando esté bien, presiona «Enviar a firma». En ese momento se
-      le asigna su folio.
-    hacer:
-      - resaltar: "main a:has-text('Corregir')"
       - clic: "button:has-text('Enviar a firma')"
       - cargar: ""
   - decir: >-
-      Quien firma la encuentra en «Firmas de documentos». La revisa, marca que está conforme y presiona «Firmar constancia».
-      También puede devolverla para pedir evidencia o más datos.
+      Quien firma tiene tres respuestas. La firma, y queda lista. Te pide evidencia o más datos. O la devuelve para que la
+      corrijas. Si vuelve contigo, no es un rechazo: atiende lo que te pide y envíala otra vez.
     hacer:
-      - quitar_resaltes: ""
+      - lamina: [constancias_proceso, F-1]
+      - lamina: [constancias_proceso, F-2, "evidencia"]
+      - lamina: [constancias_proceso, F-3, "devuelve"]
+  - decir: >-
+      Si a ti te toca firmar, la encuentras en «Firmas de documentos». Lee el texto y la evidencia antes de confirmar que
+      estás conforme, porque tu nombre es el que responde.
+    hacer:
       - sesion: ["{firma}", "{clave}"]
       - actor: [Claudia Ejemplo, Coordinación]
       - ir: ""
       - menu: [Trámites, Firmas de documentos]
       - clic: "main a[href*='/constancias/firmar']:has-text('Firmar') >> nth=0"
+        voz: "encuentras"
       - cargar: ""
       - desplazar: "input[name=revisada]"
       - marcar: "input[name=revisada]"
-      - resaltar: "button:has-text('Devolver sin firmar')"
+        voz: "conforme"
       - clic: "button:has-text('Firmar constancia')"
       - cargar: ""
   - decir: >-
-      Cuando se firma, la constancia aparece en «Constancias firmadas». Presiona su nombre para descargar el PDF, que lleva un
-      código QR para comprobar que es auténtica.
+      Ya firmada, la descargas en PDF las veces que quieras. Lleva un folio y un código: quien la reciba lo escanea y la
+      plataforma le confirma que es auténtica, sin llamarte.
     hacer:
-      - quitar_resaltes: ""
-      - sesion: ["{correo}", "{clave}"]
-      - actor: [Marta Ejemplo, Personal de la Coordinación]
-      - ir: ""
-      - menu: [Trámites, Constancias]
-      - resaltar: "main table a[href*='/constancias/descargar/'] >> nth=0"
+      - lamina: [constancias_proceso, G-1]
+      - lamina: [constancias_proceso, G-2, "escanea"]
+      - lamina: [constancias_proceso, G-3, "confirma"]

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Guardar tu garabato de firma</title>
+<!-- Láminas del video 21. El proceso explicado con dibujos; el sitio solo se ve unos segundos. Sirven en horizontal y en vertical.
+     Estilo y piezas comunes: estilo.css y proceso.css; motor: laminas.js. Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="proceso.css">
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>Dibuja una vez</h1>
+  <p class="sub">Y úsala siempre.</p>
+  <div class="cuerpo">
+  <div class="papeles dos"><div class="papel" data-p="1"><b>Cada documento</b><u class="ma"></u><u></u><u class="ma"></u><u></u><em>Dibujar otra vez</em></div><div class="flecha" data-p="2">→</div><div class="papel" data-p="2"><b>Garabato guardado</b><u></u><u></u><u></u><em>Ya aparece listo</em></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>¿Es seguro guardarlo?</h1>
+  <p class="sub">Tu firma sigue siendo tuya.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">✓</span><span>Se guarda <b>cifrado</b>.</span></div><div data-p="2"><span class="marca">✓</span><span>Solo lo usas tú, <b>con tu cuenta</b>.</span></div><div data-p="3"><span class="marca">✓</span><span>Nada se firma <b>hasta que tú lo confirmas</b>.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>Que quede bien</h1>
+  <p class="sub">Es la que verán todos.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Con el dedo</b><span>Mejor que con el ratón.</span></div><div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>Grande</b><span>Llena el recuadro.</span></div><div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#sello"/></svg><b>Como la de siempre</b><span>La de tu identificación.</span></div></div><div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="D">
+  <h1>Desde tu celular</h1>
+  <p class="sub">Un código une los dos equipos.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Aparece un código</b><span>En tu computadora.</span></div><div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#tel"/></svg><b>Lo escaneas</b><span>Y dibujas con el dedo.</span></div><div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>Llega sola</b><span>A tu computadora.</span></div></div><div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  <div class="lema" data-p="4">El código sirve una vez y vence en 10 minutos</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="F">
+  <h1>Dónde va en el documento</h1>
+  <p class="sub">Tú decides el lugar.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">✓</span><span>Sobre <b>la línea de tu nombre</b>.</span></div><div data-p="2"><span class="marca">✓</span><span>Sin tapar <b>texto ni otras firmas</b>.</span></div><div data-p="3"><span class="marca">✓</span><span>Del <b>tamaño</b> de una firma normal.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="G">
+  <h1>Si lo cambias o lo quitas</h1>
+  <p class="sub">Lo firmado no cambia.</p>
+  <div class="cuerpo">
+  <div class="tarj" style="--n:2"><div class="caja" data-p="1"><h2>Documentos anteriores</h2><p>Conservan la firma que tenían.</p></div><div class="caja" data-p="2"><h2>Documentos nuevos</h2><p>Llevan la nueva.</p></div></div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

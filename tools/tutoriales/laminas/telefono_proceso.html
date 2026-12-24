@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Traza FI en tu teléfono</title>
+<!-- Láminas del video 22. El proceso explicado con dibujos; el sitio solo se ve unos segundos. Sirven en horizontal y en vertical.
+     Estilo y piezas comunes: estilo.css y proceso.css; motor: laminas.js. Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="proceso.css">
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>Que te enteres a tiempo</h1>
+  <p class="sub">Sin estar revisando.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#campana"/></svg><b>Algo te espera</b><span>Una firma, una fecha.</span></div><div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#tel"/></svg><b>Llega a tu teléfono</b><span>Aunque esté cerrada.</span></div><div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#sello"/></svg><b>Respondes a tiempo</b><span>Desde ahí mismo.</span></div></div><div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>No está en la tienda</h1>
+  <p class="sub">Se instala desde el navegador.</p>
+  <div class="cuerpo">
+  <div class="tarj" style="--n:2"><div class="caja" data-p="1"><h2>Android</h2><p>Con Chrome.</p></div><div class="caja" data-p="2"><h2>iPhone</h2><p>Con Safari.</p></div></div>
+  <div class="lema" data-p="3">No ocupa casi espacio y se actualiza sola</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>En iPhone, el orden importa</h1>
+  <p class="sub">Sin instalarla no hay notificaciones.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#tel"/></svg><b>Instalas</b><span>Compartir: Agregar a pantalla de inicio.</span></div><div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Abres el icono</b><span>El nuevo, no Safari.</span></div><div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#campana"/></svg><b>Activas</b><span>Y das permiso.</span></div></div><div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="D">
+  <h1>El número del icono</h1>
+  <p class="sub">Lo que te falta por ver.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">3</span><span><b>Pendientes y avisos</b> sin abrir.</span></div><div data-p="2"><span class="marca">✓</span><span>Al abrirlos, <b>el número baja</b>.</span></div><div class="no" data-p="3"><span class="marca x">!</span><span>¿No aparece? Revisa los <b>permisos del teléfono</b>.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="F">
+  <h1>Elige tus temas</h1>
+  <p class="sub">Para recibir lo que te sirve.</p>
+  <div class="cuerpo">
+  <div class="tarj" style="--n:2"><div class="caja" data-p="1"><h2>Siempre te llega</h2><p>Lo que espera algo de ti y los avisos de tu público.</p></div><div class="caja" data-p="2"><h2>Tú eliges</h2><p>Los temas de eventos que te interesan.</p></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="G">
+  <h1>WhatsApp es opcional</h1>
+  <p class="sub">Un dato tuyo, con tu permiso.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">✓</span><span>Solo para <b>notificaciones académicas</b>.</span></div><div data-p="2"><span class="marca">✓</span><span>Solo lo ve la <b>Subdirección Académica</b>.</span></div><div data-p="3"><span class="marca">✓</span><span>Lo borras <b>cuando quieras</b>.</span></div></div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

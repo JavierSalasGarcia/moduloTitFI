@@ -1,7 +1,7 @@
 modulo_titulo: Plan Horario
 titulo: Capturar tu Plan Horario
 pregunta: ¿Cómo capturar tu Plan Horario?
-subtitulo: Marca tus actividades por medias horas y descarga el PDF para firmarlo.
+subtitulo: Para qué sirve, en qué orden llenarlo y qué comprobar antes de firmarlo.
 descripcion: >-
   Para profesores de tiempo completo, medio tiempo, técnicos académicos e Investigadores por México: capturar los datos,
   marcar las actividades de cada día por medias horas, revisar los totales, guardar y descargar el PDF.
@@ -19,68 +19,64 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
-      El Plan Horario muestra cómo repartes tu semana entre docencia, tutoría y tus demás actividades. Lo marcas una
-      vez por periodo, y Traza FI suma las horas por ti.
-    hacer:
-      - lamina: [horario, A-1]
-      - lamina: [horario, A-2, "docencia"]
-      - lamina: [horario, A-3, "tutoría"]
-      - lamina: [horario, A-4, "demás"]
-      - lamina: [horario, A-5, "suma"]
-  - decir: >-
-      Abre el menú, entra a «Documentos» y luego a «Plan Horario». La opción aparece si tu plaza es de tiempo completo, medio
-      tiempo, técnico académico o Investigador por México.
+      El Plan Horario pone tu semana en una hoja. Con él, tus alumnos saben cuándo encontrarte. Tu coordinación conoce tu carga
+      de trabajo. Y la Facultad comprueba las horas de tu plaza.
     hacer:
       - actor: [Marcos Ejemplo, Profesor]
+      - lamina: [horario_proceso, A-1]
+      - lamina: [horario_proceso, A-2, "coordinación"]
+      - lamina: [horario_proceso, A-3, "comprueba"]
+  - decir: >-
+      Lo capturan quienes tienen plaza de tiempo completo, de medio tiempo, de técnico académico o de Investigador por México.
+      Antes de empezar, ten a la mano tu horario de clases, tus horas de tutoría y de asesoría, y las que exige tu plaza por
+      semana.
+    hacer:
+      - lamina: [horario_proceso, B-1]
+      - lamina: [horario_proceso, B-2, "tutoría"]
+      - lamina: [horario_proceso, B-3, "exige"]
+  - decir: >-
+      Sigue un orden. Primero la docencia, porque ya tiene hora fija. Después la tutoría, a la hora en que tus alumnos pueden
+      ir. Y en los huecos que quedan, lo demás: investigación, gestión y otras actividades.
+    hacer:
+      - lamina: [horario_proceso, C-1]
+      - lamina: [horario_proceso, C-2, "tutoría"]
+      - lamina: [horario_proceso, C-3, "huecos"]
+  - decir: >-
+      Escribe lo que de verdad haces, porque es un documento que firmas. Si dices que los martes a las diez estás en tu
+      cubículo, alguien te va a buscar ahí.
+    hacer:
+      - lamina: [horario_proceso, D-1]
+      - lamina: [horario_proceso, D-2, "martes"]
+  - decir: >-
+      Se llena en «Plan Horario». Elige una actividad y marca en la semana sus medias horas. Cada día se marca aparte, porque tu
+      horario puede cambiar de un día a otro. Si te equivocas, lo deshaces.
+    hacer:
+      - sitio: "llena"
       - menu: [Documentos, Plan Horario]
-  - decir: >-
-      En «Tus datos», escribe tu edificio y tu cubículo, y elige la coordinación que firma como jefe de tu área académica.
-    hacer:
-      - escribir: ["input[name=edificio]", "Edificio A"]
-      - escribir: ["input[name=cubiculo]", "12"]
-      - elegir_primera: "select[name=firmante]"
-  - decir: >-
-      En «Marca tus horas», elige primero la actividad; por ejemplo, «Docencia». Después toca una media hora, o arrastra
-      sobre varias, en el día que corresponda.
-    hacer:
       - desplazar: ".ph-paleta"
       - clic: "button[data-cat=DOC]"
+        voz: "actividad"
       - arrastrar: [".ph-celda[data-k='0-2']", ".ph-celda[data-k='0-5']"]
-  - decir: >-
-      Cada día se marca por separado, porque tu horario puede cambiar de un día a otro. Elige otra actividad, como «Tutoría»,
-      y repite lo mismo.
-    hacer:
+        voz: "marca"
       - arrastrar: [".ph-celda[data-k='2-2']", ".ph-celda[data-k='2-5']"]
       - clic: "button[data-cat=TUT]"
+        voz: "aparte"
       - arrastrar: [".ph-celda[data-k='1-4']", ".ph-celda[data-k='1-7']"]
-  - decir: >-
-      Si te equivocas, presiona «Deshacer el último trazo», o elige «Borrar» y pasa sobre las horas que quieras quitar.
-    hacer:
-      - desplazar: "#ph-deshacer"
       - resaltar: "#ph-deshacer"
-      - resaltar: ".ph-paleta button[data-cat='']"
+        voz: "equivocas"
   - decir: >-
-      Los totales por actividad, por día y de toda la semana se suman solos. Revísalos antes de terminar y, si hace falta,
-      escribe una nota.
+      La plataforma suma las horas por actividad, por día y en toda la semana. Compara el total con lo que pide tu plaza. Si no
+      coincide, falta algo o sobra algo.
     hacer:
       - quitar_resaltes: ""
-      - desplazar: "div.ph-totales"
-      - resaltar: "div.ph-totales"
+      - lamina: [horario_proceso, F-1]
+      - lamina: [horario_proceso, F-2, "día"]
+      - lamina: [horario_proceso, F-3, "total"]
   - decir: >-
-      Con «Guardar» conservas tu avance para seguir después. Con «Guardar y descargar el PDF» obtienes la hoja para
-      imprimirla y firmarla en papel.
+      Al terminar descargas el PDF, lo imprimes y lo firmas en papel, igual que la coordinación que elegiste como jefe de tu
+      área. ¿Cambió tu horario? Puedes corregirlo hasta que la Subdirección Académica cierre el periodo.
     hacer:
-      - quitar_resaltes: ""
-      - desplazar: "button[name=accion][value=pdf]"
-      - resaltar: "button[name=accion][value=pdf]"
-      - clic: "button[name=accion][value=guardar]"
-      - cargar: ""
-  - decir: >-
-      Puedes volver a entrar y corregirlo hasta que la Subdirección Académica cierre el periodo. Después solo podrás descargar
-      el PDF.
-    hacer:
-      - quitar_resaltes: ""
-      - desplazar: "p:has-text('Guardado por última vez')"
-      - resaltar: "p:has-text('Guardado por última vez')"
+      - lamina: [horario_proceso, G-1]
+      - lamina: [horario_proceso, G-2, "papel"]
+      - lamina: [horario_proceso, G-3, "corregirlo"]

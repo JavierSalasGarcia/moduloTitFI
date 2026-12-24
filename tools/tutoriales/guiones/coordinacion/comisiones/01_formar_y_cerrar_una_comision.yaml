@@ -1,7 +1,7 @@
 modulo_titulo: Comisiones del Plan de Desarrollo
 titulo: Formar y cerrar una comisión
 pregunta: ¿Cómo formar una comisión del Plan de Desarrollo y enviarla a los Consejos?
-subtitulo: Invita a los postulados, define sus papeles, cierra la comisión y firma la solicitud.
+subtitulo: A quién elegir, cuándo empezar para llegar a tiempo y qué revisar antes de cerrarla.
 descripcion: >-
   Para coordinaciones: abrir la tarea del año, revisar a quienes se postularon, invitar como Responsable o colaborador,
   invitar a alguien más, cerrar la comisión y enviar la solicitud a los HH. Consejos.
@@ -21,78 +21,82 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
-      Formar una comisión tiene cinco pasos: los profesores se postulan, tú los invitas, ellos aceptan, cierras la
-      comisión y los Consejos dan su aval.
-    hacer:
-      - lamina: [comisiones, E-1]
-      - lamina: [comisiones, E-2, "invitas"]
-      - lamina: [comisiones, E-3, "aceptan"]
-      - lamina: [comisiones, E-4, "cierras"]
-      - lamina: [comisiones, E-5, "Consejos"]
-  - decir: >-
-      Cada vez que un profesor se postula, te llega una notificación. Ábrela en «Notificaciones» para ir a la tarea, o búscala
-      en «Gestión», en «Metas del Plan de Desarrollo».
+      Formar una comisión tiene cinco pasos: los profesores se postulan, tú los invitas, ellos aceptan o rechazan, cierras la comisión y los
+      Consejos dan su aval. Entre el primero y el último pueden pasar semanas.
     hacer:
       - actor: [Claudia Ejemplo, Coordinación]
-      - menu: [Notificaciones]
-      - resaltar: "main a:has-text('se propuso para una comisión') >> nth=0"
-      - ir: "metas/tarea/{tarea}#comision"
+      - lamina: [comisiones, E-1]
+      - lamina: [comisiones, E-2, "invitas"]
+      - lamina: [comisiones, E-4, "cierras"]
+      - lamina: [comisiones, E-5, "aval"]
   - decir: >-
-      En «Se postularon» ves a cada persona y el papel que prefiere. Tú decides: presiona «Invitar como Responsable» o
-      «Invitar como colaborador».
+      Por eso, trabaja hacia atrás desde la fecha en que empieza la tarea. La solicitud a los Consejos se puede enviar desde un
+      mes antes. Para ese día, la comisión ya debe estar formada y cerrada.
     hacer:
-      - quitar_resaltes: ""
+      - lamina: [comisiones_proceso, N-1]
+      - lamina: [comisiones_proceso, N-2, "solicitud"]
+      - lamina: [comisiones_proceso, N-3, "mes"]
+      - lamina: [comisiones_proceso, N-4, "formada"]
+  - decir: >-
+      Al elegir, mira tres cosas. Que la persona conozca la tarea. Que tenga tiempo: si ya está en varias comisiones, le harás
+      un favor al no sumarle otra. Y que quiera participar. Un Responsable convencido vale más que tres nombres.
+    hacer:
+      - lamina: [comisiones_proceso, K-1]
+      - lamina: [comisiones_proceso, K-2, "tiempo"]
+      - lamina: [comisiones_proceso, K-3, "quiera"]
+  - decir: >-
+      Decide también el papel de cada uno. El Responsable es uno solo: organiza, convoca y responde por la entrega. Los demás son
+      colaboradores, sin un número máximo.
+    hacer:
+      - lamina: [comisiones_proceso, B-1]
+      - lamina: [comisiones_proceso, B-2, "demás"]
+  - decir: >-
+      En la página de la tarea ves quiénes se postularon y el papel que prefieren, y desde ahí los invitas. También puedes
+      invitar a alguien que no se postuló; háblale antes, para que la invitación no lo sorprenda.
+    hacer:
+      - sitio: "página"
+      - ir: "metas/tarea/{tarea}#comision"
       - desplazar: "#comision h3:has-text('Se postularon')"
       - resaltar: "#comision h3:has-text('Se postularon')"
+        voz: "postularon"
+      - quitar_resaltes: ""
       - clic: "#comision div:has(> span:has-text('Víctor Ejemplo')) button:has-text('Invitar como Responsable')"
+        voz: "invitas"
       - cargar: ""
       - clic: "#comision div:has(> span:has-text('Irene Ejemplo')) button:has-text('Invitar como colaborador')"
       - cargar: ""
-  - decir: >-
-      Para sumar a alguien que no se postuló, escribe su nombre o su correo, elígelo de la lista, escoge su papel y presiona
-      «Enviar invitación».
-    hacer:
-      - quitar_resaltes: ""
       - desplazar: "#integrantes"
-      - escribir: ["#integrantes .sp-q", "noemi.ejemplo"]
-      - esperar_a: "#integrantes .sp-op"
-      - clic: "#integrantes .sp-op"
-      - clic: "#comision button:has-text('Enviar invitación')"
-      - cargar: ""
+      - resaltar: "#integrantes"
+        voz: "alguien"
   - decir: >-
-      Cada persona acepta o rechaza en Traza FI, y aquí ves su respuesta. Mientras la comisión siga abierta puedes cambiar
-      papeles con «Hacer Responsable» o «Hacer colaborador», o quitar a alguien.
+      Cierra cuando ya haya un Responsable que aceptó y suficientes colaboradores. Después, los integrantes ya no cambian. Las
+      invitaciones sin respuesta se retiran, así que pregúntales antes.
     hacer:
       - quitar_resaltes: ""
+      - lamina: [comisiones_proceso, M-1]
+      - lamina: [comisiones_proceso, M-2, "suficientes"]
+      - lamina: [comisiones_proceso, M-3, "invitaciones"]
+  - decir: >-
+      En la misma página la cierras, y con tu firma envías la solicitud a los Consejos. Ya lleva los nombres, la actividad y las
+      fechas.
+    hacer:
+      - sitio: "página"
       - preparar: [gui_comision_aceptar, "{resp}", "{meta}"]
       - preparar: [gui_comision_aceptar, "{colabora}", "{meta}"]
       - ir: "metas/tarea/{tarea}"
-      - desplazar: "#comision h3:has-text('Integrantes')"
-      - resaltar: "#comision button:has-text('Hacer Responsable') >> nth=0"
-  - decir: >-
-      Cuando ya aceptaron suficientes, presiona «Cerrar comisión». Debe haber un solo Responsable. Las invitaciones sin
-      respuesta se retiran, y se avisa a quienes no quedaron.
-    hacer:
-      - quitar_resaltes: ""
       - desplazar: "#comision button:has-text('Cerrar comisión')"
       - clic: "#comision button:has-text('Cerrar comisión')"
       - cargar: ""
-  - decir: >-
-      Presiona «Firmar y enviar la solicitud a los Consejos». El botón se activa un mes antes de que empiece la tarea, y la
-      solicitud ya lleva los nombres, la actividad y las fechas.
-    hacer:
       - desplazar: "#comision button:has-text('Firmar y enviar la solicitud')"
       - clic: "#comision button:has-text('Firmar y enviar la solicitud')"
       - cargar: ""
+      - esperar_a: "#comision p:has-text('Solicitud de la comisión')"
   - decir: >-
-      Aquí queda el folio de la solicitud. Con el aval de los Consejos, la Subdirección Académica aprueba la comisión, se
-      firma su oficio y los integrantes ya pueden subir evidencias.
+      Con el aval de los Consejos, la Subdirección Académica aprueba la comisión. Se firma el oficio para cada integrante, y desde
+      entonces pueden subir evidencias.
     hacer:
-      - desplazar: "#comision p:has-text('Solicitud de la comisión')"
-      - resaltar: "#comision p:has-text('Solicitud de la comisión')"
-      - lamina: [comisiones, F-1, "aval"]
+      - lamina: [comisiones, F-1]
       - lamina: [comisiones, F-2, "Subdirección"]
       - lamina: [comisiones, F-3, "oficio"]
       - lamina: [comisiones, F-4, "evidencias"]

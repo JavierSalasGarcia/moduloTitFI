@@ -1,4 +1,4 @@
-# Profesor integrante del Comité de Revisión de Protocolos (licenciatura): evaluar en doble ciego el protocolo que le
+# Profesor integrante del Comité de Revisión de Protocolos (licenciatura): qué evaluar, en cuánto tiempo y cómo observar, en doble ciego, el protocolo que le
 # asignaron. Fuera de cámara se integra el comité de Mecánica con este profesor y el responsable del comité le asigna el
 # protocolo del pasante (cuyo nombre nunca aparece en pantalla).
 titulo: ¿Qué hacer si te designan revisor?
@@ -12,56 +12,67 @@ antes:
   - ir: ""
 pasos:
   - decir: >-
-      Abre el menú, entra a «Titulación de licenciatura», luego a «Me toca atender», y abre la pestaña «Protocolos por
-      revisar»: ves la fecha límite y el semáforo. Presiona «Evaluar».
+      Cada protocolo lo leen tres integrantes del comité de la licenciatura. El asesor nunca revisa a su propio asesorado.
+      Por lo general, un sorteo propone a quienes llevan menos revisiones, para repartir el trabajo.
     hacer:
       - actor: ["{actor}", Profesor]
+      - lamina: [profesor_titulacion_proceso, G-1]
+      - lamina: [profesor_titulacion_proceso, G-2, "asesor"]
+      - lamina: [profesor_titulacion_proceso, G-3, "sorteo"]
+  - decir: >-
+      Tienes tres días hábiles para la primera revisión, y siete si es una versión corregida. El pasante espera a los tres
+      revisores: con que uno se atrase, nadie avanza.
+    hacer:
+      - lamina: [profesor_titulacion_proceso, H-1]
+      - lamina: [profesor_titulacion_proceso, H-2, "siete"]
+      - lamina: [profesor_titulacion_proceso, H-3, "revisores"]
+  - decir: >-
+      La revisión es doble ciego. Recibes una copia sin el nombre del pasante ni el de su asesor, y el pasante leerá tus
+      comentarios como Revisor uno, dos o tres. No firmes tus comentarios ni des pistas de quién eres.
+    hacer:
+      - lamina: [titulacion, B-1]
+      - lamina: [titulacion, B-2, "copia"]
+      - lamina: [titulacion, B-3, "Revisor"]
+  - decir: >-
+      Evalúa dos cosas. La forma: redacción, estructura, figuras y referencias. Y el fondo: que el problema importe, que el
+      objetivo sea claro, que el método lo alcance y que el tiempo sea suficiente. Si cumple, propones aprobarlo. Si no,
+      explica qué corregir.
+    hacer:
+      - lamina: [profesor_titulacion_proceso, I-1]
+      - lamina: [profesor_titulacion_proceso, I-2, "fondo"]
+      - lamina: [profesor_titulacion_proceso, I-3, "cumple"]
+  - decir: >-
+      Escribe observaciones que se puedan atender. «Falta claridad» no le dice qué hacer. «Precisa cuántas pruebas harás y
+      con qué equipo compararás los resultados», sí.
+    hacer:
+      - lamina: [profesor_titulacion_proceso, J-1]
+      - lamina: [profesor_titulacion_proceso, J-2, "Precisa"]
+  - decir: >-
+      Los protocolos te esperan en «Me toca atender», cada uno con su fecha límite. Ahí lees la copia, escribes tus
+      recomendaciones, y puedes agregar un archivo comentado; la plataforma le borra el autor.
+    hacer:
+      - sitio: "protocolos"
       - menu: ["Titulación de licenciatura", "Me toca atender"]
       - texto: Protocolos por revisar
       - cargar: ""
       - resaltar: "main table.tabla tbody tr >> nth=0"
-      - esperar: 1.5
+        voz: "límite"
       - quitar_resaltes: ""
       - clic: "main a:has-text('Evaluar') >> nth=0"
+        voz: "copia"
       - cargar: ""
+      - desplazar: "input[name=propuesta]"
+        voz: "recomendaciones"
+      - desplazar: "form[action$='/anexo']"
+        voz: "archivo"
   - decir: >-
-      Presiona «Abrir el protocolo (PDF)». La revisión es doble ciego: el pasante recibirá tus observaciones como «Revisor N».
+      Puedes guardar un borrador y seguir después. Cuando firmas y envías, tu opinión llega a la Coordinación, que reúne las
+      tres y comunica el resultado. Si hubo correcciones, la nueva versión regresa contigo.
     hacer:
-      - resaltar: "main a:has-text('Abrir el protocolo (PDF)')"
-      - lamina: [titulacion, B-1, "doble ciego"]
-      - lamina: [titulacion, B-2, "pasante"]
-      - lamina: [titulacion, B-3, "Revisor"]
-  - decir: >-
-      Elige «Se aprueba» o «No se aprueba» y si «Requiere revisión del coordinador». Escribe tus recomendaciones de forma y
-      de fondo; con «Subir anexo» agregas tu archivo comentado, y la plataforma borra el autor.
-    hacer:
-      - quitar_resaltes: ""
       - desplazar: "input[name=propuesta]"
       - marcar: "input[name=propuesta][value=aprobado]"
       - marcar: "input[name=requiere_coord][value=no]"
-      - escribir: ["textarea[name=forma]", "Uniforma el formato de las referencias (APA, 7.ª edición) y numera las figuras."]
       - escribir: ["textarea[name=fondo]", "Precisa cuántas pruebas harás y con qué equipo comercial compararás los resultados."]
-      - clic: "main form button:has-text('Guardar borrador')"
-      - cargar: ""
-      - desplazar: "form[action$='/anexo']"
-      - subir: ["form[action$='/anexo'] input[type=file]", Protocolo_con_comentarios.pdf, Protocolo con comentarios del revisor, Comité de Revisión de Protocolos]
-      - clic: "form[action$='/anexo'] button:has-text('Subir anexo')"
-      - cargar: ""
-      - desplazar: "form[action$='/anexo']"
-      - resaltar: "main :is(li,div,form):has(> form[action*='/quitar']) >> nth=0"
-  - decir: >-
-      Presiona «Guardar borrador» para seguir después, o «Firmar y enviar».
-    hacer:
-      - quitar_resaltes: ""
-      - desplazar: "main button:has-text('Guardar borrador')"
-      - resaltar: "main button:has-text('Guardar borrador')"
-      - esperar: 1
-      - quitar_resaltes: ""
       - clic: "main button:has-text('Firmar y enviar')"
+        voz: "envías"
       - cargar: ""
-      - resaltar: ".flash"
-  - decir: >-
-      Los propietarios del examen previo son revisores del trabajo escrito: cuando el pasante genera el voto aprobatorio, te
-      llega el correo para firmarlo.
-    hacer:
-      - esperar: 1

@@ -140,7 +140,7 @@ cuenta. Vale para todos los guiones, también los ya grabados, y **manda sobre c
   solo si elegir mal tiene consecuencias.
 - No se resume de más: si un paso tiene requisitos, plazos o excepciones, se explican. **Los requisitos se dicen todos**, incluidas las firmas y
   los casos especiales, o se avisa que faltan y dónde está la lista completa (24-dic-2026). Todo se comprueba en el código o en la norma.
-- Modelo: los videos 4, 5, 7, 11 y 39.
+- Modelo: los videos 9, 11, 25 y 39. Todos los guiones siguen esta regla desde el 24-dic-2026.
 
 ## Estructura de todo video (decisión del Subdirector Académico, 2026-12-20)
 
@@ -437,6 +437,8 @@ con las pantallas del sitio. El Subdirector Académico aprobó su estilo el 22 d
 - `_plantilla.html`: punto de partida de un archivo de láminas nuevo (se copia como `<tema>.html`).
 - `acreditacion.html`: las láminas de los videos 27 y 28 (solo horizontal).
 - `reinscripcion.html`: las de los videos 3 y 15; sirven de modelo para videos que salen en horizontal y en vertical.
+- `*_proceso.html`: las láminas que explican el proceso (videos 1 a 26 y 33 a 39). Usan `estilo.css` y `proceso.css`; el título y la
+  nota de cada archivo dicen a qué videos corresponden.
 - `asistencia.html`, `justificantes.html` y `acuerdo.html`: las de los videos 29 a 32 (módulo Grupos), en los dos formatos.
 - `cuenta`, `reuniones`, `espacios`, `firmas`, `avisos`, `titulacion`, `grado`, `comisiones`, `horario`, `tramites` (`.html`): las
   de los demás videos (qué lámina va en cada uno: `propuesta_animaciones.md`). Se arman con las «Piezas comunes» de `estilo.css`:

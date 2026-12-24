@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Administrar las clases</title>
+<!-- Láminas del video 37. El proceso explicado con dibujos; el sitio solo se ve unos segundos. Sirven en horizontal y en vertical.
+     Estilo y piezas comunes: estilo.css y proceso.css; motor: laminas.js. Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="proceso.css">
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>Un semestre, cuatro cosas por grupo</h1>
+  <p class="sub">Así sabes si está completo.</p>
+  <div class="cuerpo">
+  <div class="est muchas" style="--n:4"><div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#reloj"/></svg><b>Horario</b><span>Cuándo es la clase.</span></div><div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Planeación</b><span>Qué se enseñará.</span></div><div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>Acuerdo</b><span>Cómo se evalúa.</span></div><div class="per" data-p="4" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Evidencias</b><span>Qué se hizo.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>¿Cuándo revisar qué?</h1>
+  <p class="sub">Cada cosa tiene su momento.</p>
+  <div class="cuerpo">
+  <div class="tiempo"><i class="crece" data-p="1" style="flex:1;background:var(--c1)">Inicio</i><i class="crece" data-p="2" style="flex:1.6;background:var(--c2)">Durante</i><i class="crece" data-p="3" style="flex:1;background:var(--c3)">Final</i></div>
+  <div class="reng"><div data-p="1"><span class="marca">✓</span><span><b>Inicio:</b> horario, planeación y acuerdo.</span></div><div data-p="2"><span class="marca">✓</span><span><b>Durante:</b> exámenes y parciales.</span></div><div data-p="3"><span class="marca">✓</span><span><b>Final:</b> evidencias y disponibilidad.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>De la carrera al profesor</h1>
+  <p class="sub">Busca lo que falta, no a quién culpar.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Carrera</b><span>¿Cuál va atrasada?</span></div><div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Asignatura</b><span>¿En qué materias?</span></div><div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Profesor</b><span>¿Qué necesita?</span></div></div><div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="D">
+  <h1>La disponibilidad</h1>
+  <p class="sub">Con ella se arman los horarios.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#cal"/></svg><b>Abres el registro</b><span>Con fecha de cierre.</span></div><div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Cada profesor responde</b><span>Materias y horas.</span></div><div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Armas los horarios</b><span>Con la lista en Excel.</span></div></div><div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="F">
+  <h1>Fechas de examen</h1>
+  <p class="sub">Una por asignatura.</p>
+  <div class="cuerpo">
+  <div class="tarj" style="--n:3"><div class="caja" data-p="1"><h2>Ordinario</h2><p>Todos los grupos.</p></div><div class="caja" data-p="2"><h2>Extraordinario</h2><p>La misma fecha y hora.</p></div><div class="caja" data-p="3"><h2>A título</h2><p>Para toda la asignatura.</p></div></div>
+  <div class="lema" data-p="4">Una fecha equivocada se avisa a todos</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="G">
+  <h1>A quién le llega</h1>
+  <p class="sub">Al guardar una fecha.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#campana"/></svg><b>Se avisa</b><span>De inmediato.</span></div><div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Alumnos y profesores</b><span>Solo los de esos grupos.</span></div><div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#cal"/></svg><b>Su calendario</b><span>Con día y hora.</span></div></div><div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="H">
+  <h1>Carga con Excel</h1>
+  <p class="sub">Todo o nada.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">✓</span><span>Un renglón <b>por asignatura y por examen</b>.</span></div><div class="no" data-p="2"><span class="marca x">!</span><span>Un renglón mal: <b>no se guarda ninguno</b>.</span></div><div data-p="3"><span class="marca">✓</span><span>Corriges ese renglón y <b>lo cargas otra vez</b>.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="I">
+  <h1>Los parciales avisan antes</h1>
+  <p class="sub">Todavía se puede hacer algo.</p>
+  <div class="cuerpo">
+  <div class="papeles dos"><div class="papel" data-p="1"><b>Primer parcial bajo</b><u class="ma"></u><u></u><u class="ma"></u><u></u><em>Lo anota el alumno</em></div><div class="flecha" data-p="2">→</div><div class="papel" data-p="2"><b>Tutoría a tiempo</b><u></u><u></u><u></u><em>Antes del ordinario</em></div></div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

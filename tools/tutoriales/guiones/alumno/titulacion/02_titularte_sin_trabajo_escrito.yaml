@@ -10,7 +10,6 @@ cursos: [Alumnos, Titulación de licenciatura]
 # Quiénes aparecen (panel de participantes): los tramos viven en otros archivos, así que se declaran aquí.
 participantes:
   - {actor: [Regina Ejemplo, Pasante], genero: [Regina Ejemplo, femenino]}
-  - {actor: [Laura Ejemplo, Titulación], genero: [Laura Ejemplo, femenino]}
 datos:
   usuario: regina.t.ejemplo
   correo: "{usuario}@uaemex.mx"
@@ -19,19 +18,24 @@ datos:
   genero: femenino
   cuenta: "2012345"
   plan: ICO-F19
-  fecha_egel: "14112026"
-  personal: laura.ejemplo@uaemex.mx
 # Pasos que van antes del primer capítulo, sin tarjeta propia.
 panorama:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
-      Sin trabajo escrito hay tres opciones: aprovechamiento académico, EGEL y créditos en estudios avanzados. Cambian
-      los requisitos del principio; todas terminan en la toma de protesta.
+      Sin trabajo escrito hay tres opciones: el aprovechamiento académico, que reconoce tu trayectoria; el EGEL, que es un
+      examen nacional; y los créditos en estudios avanzados. Cambia lo que cada una pide al principio, pero todas
+      terminan igual: en la toma de protesta.
     hacer:
-      - lamina: [titulacion, E-1]
-      - lamina: [titulacion, E-2, "EGEL"]
-      - lamina: [titulacion, E-3, "créditos"]
-      - lamina: [titulacion, E-4, "terminan"]
+      - lamina: [titulacion_opciones_proceso, A-1]
+      - lamina: [titulacion_opciones_proceso, A-2, "EGEL"]
+      - lamina: [titulacion_opciones_proceso, A-3, "créditos"]
+      - lamina: [titulacion_opciones_proceso, A-4, "terminan"]
+  - decir: >-
+      El camino tiene tres etapas. Pides la opción y demuestras que cumples. Reúnes tus documentos, que Titulación valida y
+      coteja con los originales. Y tomas protesta ante el Director.
+    hacer:
+      - lamina: [titulacion_opciones_proceso, B-1]
+      - lamina: [titulacion_opciones_proceso, B-2, "documentos"]
+      - lamina: [titulacion_opciones_proceso, B-3, "protesta"]
 tramos:
   - titulacion_sin_escrito/01_eliges_tu_opcion
   - titulacion_sin_escrito/02_solicitud_de_tu_opcion

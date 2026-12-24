@@ -397,8 +397,15 @@ function licRatificar(int $alumnoId, string $sinodal = ''): array
     if (!$coord) {
         throw new RuntimeException('Falta la cuenta del Coordinador de Docencia.');
     }
+    // Con los documentos de la etapa ya validados, como en la plataforma (el sínodo se propone después de validarlos).
+    Database::ejecutar("UPDATE tit_documentos SET estado = 'aprobado' WHERE tramite_id = ? AND etapa = 'revision' AND estado = 'en_revision'", [(int) $t['id']]);
     $J = \App\Modules\Titulacion\Services\Jurado::class;
     $J::firmarAsignacion($a, $coord, $J::propuesta($a));
+    // La etapa queda completada con la fecha del examen, como al solicitar el sínodo desde «Elegir fecha y hora».
+    $Rep = \App\Modules\Titulacion\TitulacionRepository::class;
+    if (!isset($Rep::hitos((int) $t['id'])[$a['etapa']])) {
+        $Rep::guardarHito((int) $t['id'], (string) $a['etapa'], ['fecha' => $a['fecha'], 'hora' => $a['hora'], 'lugar' => $a['lugar'], 'sinodo' => $J::propuesta($a)], $alumnoId);
+    }
     $sub = (int) (Database::valor("SELECT id FROM usuarios WHERE email = 'prueba.subdirector.academico@uaemex.mx'") ?: personal());
     foreach (Database::todas("SELECT * FROM tit_firmas_subdireccion WHERE tramite_id = ? AND estado = 'pendiente' AND formato = 'oficio_sinodal'", [(int) $t['id']]) as $f) {
         \App\Modules\Titulacion\Services\SubdireccionFirma::firmar((int) $f['id'], 'personal', $sub);

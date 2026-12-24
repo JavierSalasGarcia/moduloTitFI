@@ -1,6 +1,7 @@
-# Video 9, capítulo 1 (titulación con trabajo escrito): elegir la modalidad, iniciar el trámite y capturar «Tus datos».
-# Datos del video: correo, clave, persona, genero, modalidad (tesis), cuenta, plan.
-titulo: Eliges tu modalidad y abres tu trámite
+# Video 9, capítulo 1 (titulación con trabajo escrito): con qué criterio se elige la modalidad, las reglas y abrir el trámite.
+# Explica el proceso con láminas (laminas/titulacion_proceso.html); el sitio aparece solo para ubicar dónde se hace.
+# Datos del video: correo, clave, persona, genero, modalidad (tesis).
+titulo: ¿Qué modalidad elegir?
 antes:
   - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
   - preparar: [sin_tramite, "{correo}"]
@@ -8,58 +9,72 @@ antes:
   - ir: ""
 pasos:
   - decir: >-
-      Abre el menú, entra a «Mi trámite de licenciatura» y despliega «Con trabajo escrito»: tesis, tesina, ensayo, memoria,
-      artículo y los reportes. Elige la tuya; en «Ver todos los requisitos» ves los requisitos y las etapas.
+      Hay ocho modalidades, y la que te conviene depende de lo que ya tienes. Si quieres investigar, está la tesis, que
+      puede ser documental, experimental, empírica o teórica. La tesina es una investigación documental sobre un tema. Y
+      en el ensayo defiendes una postura propia.
     hacer:
       - actor: [Regina Ejemplo, Pasante]
+      - lamina: [titulacion_proceso, C-1]
+      - lamina: [titulacion_proceso, C-2, "tesina"]
+      - lamina: [titulacion_proceso, C-3, "ensayo"]
+  - decir: >-
+      Si ya tienes experiencia, aprovéchala. La memoria laboral pide dos años continuos de servicio, o un proyecto
+      completo, después de concluir la carrera. El reporte de autoempleo, un negocio formal propio, de al menos un año.
+      Y el de aplicación de conocimientos propone la solución de un problema concreto.
+    hacer:
+      - lamina: [titulacion_proceso, D-1]
+      - lamina: [titulacion_proceso, D-2, "autoempleo"]
+      - lamina: [titulacion_proceso, D-3, "aplicación"]
+  - decir: >-
+      Si colaboras con investigadores, el reporte de residencia pide una estancia de al menos seis meses, en un proyecto
+      registrado y con un investigador del Sistema Nacional. El artículo especializado debe ser original, inédito y
+      para una revista indizada.
+    hacer:
+      - lamina: [titulacion_proceso, AA-1]
+      - lamina: [titulacion_proceso, AA-2, "artículo"]
+  - decir: >-
+      Compara también la extensión. El artículo pide al menos diez cuartillas; el ensayo, treinta y cinco; las demás,
+      sesenta. Y todas pasan por un análisis de similitud: las coincidencias con otros textos no pueden pasar del
+      veinte por ciento, o del quince en el ensayo.
+    hacer:
+      - lamina: [titulacion_proceso, F-1]
+      - lamina: [titulacion_proceso, F-2, "ensayo"]
+      - lamina: [titulacion_proceso, F-3, "demás"]
+      - lamina: [titulacion_proceso, F-4, "análisis"]
+  - decir: >-
+      Antes de elegir, dos reglas. Cada trabajo tiene un solo autor, y solo puedes tener una modalidad activa. ¿Te
+      equivocaste al elegir? Si nadie más ha intervenido, el trámite se borra y empiezas otro. Si ya intervino alguien, queda en
+      pausa y lo puedes retomar.
+    hacer:
+      - lamina: [titulacion_proceso, G-1]
+      - lamina: [titulacion_proceso, G-2, "activa"]
+      - lamina: [titulacion_proceso, G-3, "nadie"]
+      - lamina: [titulacion_proceso, G-4, "alguien"]
+  - decir: >-
+      Tu trámite se abre en «Mi trámite de licenciatura». Ahí cada modalidad muestra todos sus requisitos y sus etapas.
+      Léelos completos antes de decidir.
+    hacer:
+      - sitio: "trámite"
       - menu: [Titulación de licenciatura, Mi trámite de licenciatura]
-      - clic: "summary:has-text('Con trabajo escrito')"
-      - esperar: 0.8
-      - resaltar: "details:has(summary:has-text('Con trabajo escrito'))"
-      - esperar: 1
-      - quitar_resaltes: ""
-      - clic: "a[href$='modalidad/{modalidad}']"
-      - cargar: ""
+      - ir: "titulacion/licenciatura/modalidad/{modalidad}"
       - desplazar: "summary:has-text('Ver todos los requisitos')"
       - clic: "summary:has-text('Ver todos los requisitos')"
-      - esperar: 1
+        voz: "requisitos"
   - decir: >-
-      Marca el aviso de privacidad, presiona «Iniciar mi trámite» y confirma con «Sí, iniciar mi trámite». Solo puedes tener
-      una modalidad activa, y cada trabajo tiene un solo autor.
+      Al abrirlo registras tus datos una sola vez, y con ellos se llenan todos tus formatos. Escribe tu nombre completo
+      y con acentos, tal como debe aparecer en tu título: un error aquí se repite en cada documento.
     hacer:
-      - desplazar: "button:has-text('Iniciar mi trámite')"
-      - marcar: "input[name=acepto]"
-      - clic: "button:has-text('Iniciar mi trámite')"
-      - cargar: ""
-      - resaltar: "main :text('Solo puedes tener una modalidad activa')"
-      - esperar: 1
-      - clic: "button:has-text('Sí, iniciar mi trámite')"
-      - cargar: ""
+      - preparar: [tramite, "{correo}", "{modalidad}", datos, vacia]
+      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=datos"
+      - desplazar: "form[action*='/captura/datos']"
+      - resaltar: "input[name='c[nombre]']"
+        voz: "nombre"
   - decir: >-
-      En «Tus datos» escribe tu nombre con acentos tal como irá en tu título, tu número de cuenta, tu plan de estudios, años
-      de ingreso y egreso, teléfono y correos: con ellos se llenan todos tus formatos. Presiona «Guardar datos».
+      Desde ese momento, la página de tu trámite te dice cuál es tu siguiente paso y a quién le toca: a ti, a tu asesor,
+      al comité o a Titulación.
     hacer:
-      - clic: "a.tit-boton:has-text('Completar mis datos')"
-      - esperar: 0.6
-      - escribir: ["input[name='c[nombre]']", "{persona}"]
-      - escribir: ["input[name='c[cuenta]']", "{cuenta}"]
-      - elegir: ["select[name='c[carrera]']", Ingeniería en Computación]
-      - elegir: ["select[name='c[plan]']", "{plan}"]
-      - escribir: ["input[name='c[anio_ingreso]']", "2021"]
-        voz: "ingreso"
-      - escribir: ["input[name='c[anio_egreso]']", "2026"]
-        voz: "egreso"
-      - escribir: ["input[name='c[telefono]']", "7220000000"]
-        voz: "teléfono"
-      - escribir: ["input[name='c[correo_pers]']", "{usuario}@gmail.com"]
-        voz: "correos"
-      - escribir: ["input[name='c[fecha_nacimiento]']", "21042003"]
-      - elegir: ["select[name='c[acentos]']", "No"]
-      - clic: "form[action*='/captura/datos'] button:has-text('Guardar datos')"
-      - cargar: ""
-  - decir: Arriba, «Tu siguiente paso» siempre dice qué sigue y a quién le toca; su botón te lleva directo.
-    hacer:
+      - quitar_resaltes: ""
+      - ir: "titulacion/licenciatura/tramite/{tramite}"
       - desplazar: ".tit-siguiente"
       - resaltar: ".tit-siguiente"
-      - esperar: 1
-      - resaltar: ".tit-siguiente a.tit-boton"
+        voz: "siguiente"

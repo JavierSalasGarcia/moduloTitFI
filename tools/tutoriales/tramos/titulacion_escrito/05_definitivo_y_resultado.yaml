@@ -1,116 +1,67 @@
-# Video 9, capítulo 5: documentación para la evaluación profesional, fecha y jurado del examen definitivo, registro del
-# resultado por Titulación (Laura Ejemplo) y qué pasa si el resultado es «Aplazado». Datos: correo, clave, persona, genero,
-# modalidad, titulo_trabajo, asesor, personal (correo de Laura Ejemplo).
-titulo: Examen definitivo y resultado
+# Video 9, capítulo 5: fecha y jurado del examen definitivo, preparación, resultado y qué pasa si se aplaza.
+# Explica el proceso con láminas; el sitio aparece solo para ubicar dónde se hace.
+# Datos: correo, clave, persona, genero, modalidad, titulo_trabajo, asesor.
+titulo: ¿Cómo presentar tu examen definitivo?
 antes:
   - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
   - preparar: [profesor, "{asesor}", Juan Ejemplo, masculino, Dr., "{clave}"]
-  - preparar: [profesor, "{personal}", Laura Ejemplo Quintero, femenino, Dra., "{clave}"]
-  - preparar: [grado_titulacion_personal, "{personal}"]
-  - preparar: [profesor, "victor.ejemplo@{dominio}", Víctor Ejemplo Arriaga, masculino, Dr.]
-  - preparar: [profesor, "irene.ejemplo@{dominio}", Irene Ejemplo Soto, femenino, Dra.]
-  - preparar: [profesor, "mauricio.ejemplo@{dominio}", Mauricio Ejemplo Mejía, masculino, M. en I.]
-  - preparar: [profesor, "noemi.ejemplo@{dominio}", Noemí Ejemplo Rangel, femenino, M. en C.]
-  - preparar: [profesor, "oscar.ejemplo@{dominio}", Óscar Ejemplo Valdés, masculino, Mtro.]
-  - preparar: [tramite, "{correo}", "{modalidad}", final, vacia, "", "{titulo_trabajo}"]
+  - preparar: [tramite, "{correo}", "{modalidad}", fecha, vacia, "", "{titulo_trabajo}"]
   - preparar: [grado_lic_asesor, "{correo}", "{asesor}"]
   - sesion: ["{correo}", "{clave}"]
-  - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=final"
+  - ir: "titulacion/licenciatura/tramite/{tramite}"
 pasos:
   - decir: >-
-      En «Documentación para la evaluación profesional» sube tu trabajo final con el oficio de autorización de impresión, el
-      resumen, la carta del Repositorio Institucional y tus recibos de pago.
+      Con todo validado y cotejado, tu trámite te deja elegir la fecha del examen definitivo. Aplican las mismas reglas
+      que en el previo: diez días hábiles de anticipación, y cinco sinodales.
     hacer:
       - actor: [Regina Ejemplo, Pasante]
-      - desplazar: "#doc-trabajo_final"
-      - subir: ["#doc-trabajo_final input[type=file]", "Trabajo_escrito_final.pdf", "{titulo_trabajo}", "{persona}"]
-      - clic: "#doc-trabajo_final button:has-text('Subir PDF')"
-      - cargar: ""
-      - desplazar: "#doc-recibo_derechos"
-      - subir: ["#doc-recibo_derechos input[type=file]", "Recibo_derechos_de_evaluacion.pdf", "Recibo de pago: derechos de evaluación profesional", "{persona}"]
-      - clic: "#doc-recibo_derechos button:has-text('Subir PDF')"
-      - cargar: ""
-  - decir: >-
-      Genera y firma la solicitud de evaluación profesional y el formato de datos para tu título. Fotografías y memorias USB
-      se entregan en persona.
-    hacer:
-      - desplazar: "#doc-solicitud_eval"
-      - clic: "form[action*='/generar/final/solicitud_eval'] button"
-      - cargar: ""
-      - desplazar: "#pad-firma"
-      - garabato: "#pad-firma"
-      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
-      - cargar: ""
-      - desplazar: "#doc-datos_titulo"
-      - resaltar: "form[action*='/generar/final/datos_titulo'] button"
-      - esperar: 1
+      - desplazar: ".tit-siguiente"
+      - resaltar: ".tit-siguiente"
+        voz: "trámite"
       - quitar_resaltes: ""
-      - desplazar: "h3:has-text('Entrega presencial')"
-      - resaltar: "h3:has-text('Entrega presencial') + ul"
-  - decir: >-
-      Con todo validado y cotejado, presiona «Elegir fecha y hora», propone tu jurado y envíalo al Coordinador de Docencia.
-      Si falta un cotejo, la pantalla te dice cuál.
-    hacer:
-      - quitar_resaltes: ""
-      - preparar: [tramite, "{correo}", "{modalidad}", fecha, vacia, "", "{titulo_trabajo}"]
-      - preparar: [grado_lic_asesor, "{correo}", "{asesor}"]
-      - preparar: [grado_lic_fecha, "{correo}", "6"]
-      - ir: "titulacion/licenciatura/tramite/{tramite}"
-      - resaltar: ".tit-siguiente a.tit-boton"
-      - esperar: 1
-      - clic: ".tit-siguiente a.tit-boton"
-      - cargar: ""
       - desplazar: "#form-agenda"
-      - escribir: ["#form-agenda [name=fecha]", "{fecha_examen}"]
-      - esperar: 2
-      - elegir_primera: "#form-agenda [name=espacio]"
-      - esperar: 1
-      - elegir_primera: "#form-agenda [name=hora]"
-      - escribir: ["#form-agenda [name='s[0][nombre]']", "victor.ejemplo"]
-      - clic: "li.sp-op >> visible=true >> nth=0"
-      - escribir: ["#form-agenda [name='s[1][nombre]']", "irene.ejemplo"]
-      - clic: "li.sp-op >> visible=true >> nth=0"
-      - escribir: ["#form-agenda [name='s[2][nombre]']", "mauricio.ejemplo"]
-      - clic: "li.sp-op >> visible=true >> nth=0"
-      - escribir: ["#form-agenda [name='s[3][nombre]']", "noemi.ejemplo"]
-      - clic: "li.sp-op >> visible=true >> nth=0"
-      - escribir: ["#form-agenda [name='s[4][nombre]']", "oscar.ejemplo"]
-      - clic: "li.sp-op >> visible=true >> nth=0"
-      - desplazar: "#form-agenda button[type=submit]"
-      - clic: "#form-agenda button[type=submit]"
-      - cargar: ""
+        voz: "reglas"
   - decir: >-
-      Presentas tu examen. Laura registra el resultado y el número de acta, y en tu trámite aparece «Completaste todas las
-      etapas».
+      Si tu sínodo puede continuar, consérvalo: ya conoce tu trabajo. Cuida el orden en que lo propones. El primer
+      propietario es presidente; el segundo, secretario; el tercero, vocal. Los dos suplentes entran si alguien falta.
     hacer:
-      - preparar: [tramite, "{correo}", "{modalidad}", resultado, vacia, "", "{titulo_trabajo}"]
-      - preparar: [grado_lic_asesor, "{correo}", "{asesor}"]
-      - preparar: [grado_lic_fecha, "{correo}", "0"]
-      - sesion: ["{personal}", "{clave}"]
-      - actor: [Laura Ejemplo, Titulación]
-      - ir: "titulacion/gestion/{tramite}"
-      - desplazar: "#etapa-resultado"
-      - elegir: ["#etapa-resultado [name='h[resultado]']", Aprobado por unanimidad de votos]
-      - escribir: ["#etapa-resultado [name='h[fecha]']", "{fecha_hoy}"]
-      - escribir: ["#etapa-resultado [name='h[acta]']", "5{tramite}"]
-      - clic: "#etapa-resultado button:has-text('Registrar y completar etapa')"
-      - cargar: ""
-      - sesion: ["{correo}", "{clave}"]
-      - actor: [Regina Ejemplo, Pasante]
+      - lamina: [titulacion_proceso, AL-1]
+      - lamina: [titulacion_proceso, AL-2, "secretario"]
+      - lamina: [titulacion_proceso, AL-3, "suplentes"]
+  - decir: >-
+      El camino ya lo conoces: la Coordinación de Docencia ratifica, la Subdirección Académica firma los oficios y cada
+      sinodal confirma. Al hablar con cada quien, pregunta algo más: si su firma electrónica de la Universidad estará
+      vigente ese día.
+    hacer:
+      - lamina: [titulacion_proceso, X-1]
+      - lamina: [titulacion_proceso, X-2, "Subdirección"]
+      - lamina: [titulacion_proceso, X-3, "sinodal"]
+  - decir: >-
+      Antes del examen, entrega a cada sinodal la memoria USB con tu trabajo. Prepara tu exposición y ensáyala. Y repasa
+      las observaciones del previo: qué te pidieron y cómo lo atendiste.
+    hacer:
+      - lamina: [titulacion_proceso, AM-1]
+      - lamina: [titulacion_proceso, AM-2, "exposición"]
+      - lamina: [titulacion_proceso, AM-3, "observaciones"]
+  - decir: >-
+      Al terminar, tu jurado decide. Puedes aprobar con mención honorífica, por unanimidad o por mayoría de votos. El
+      cuarto resultado es aplazado.
+    hacer:
+      - lamina: [titulacion_proceso, AN-1]
+      - lamina: [titulacion_proceso, AN-2, "unanimidad"]
+      - lamina: [titulacion_proceso, AN-3, "aplazado"]
+  - decir: >-
+      Aplazado no es empezar de nuevo. Tus documentos siguen validados y cotejados, y puedes proponer al mismo sínodo.
+      Solo eliges otra fecha, con los mismos diez días hábiles de anticipación.
+    hacer:
+      - lamina: [titulacion_proceso, AO-1]
+      - lamina: [titulacion_proceso, AO-2, "sínodo"]
+      - lamina: [titulacion_proceso, AO-3, "anticipación"]
+  - decir: >-
+      Si apruebas, Titulación registra el resultado y el número de tu acta, y tu trámite queda con todas las etapas
+      completas.
+    hacer:
+      - preparar: [tramite, "{correo}", "{modalidad}", fin, vacia, "", "{titulo_trabajo}"]
       - ir: "titulacion/licenciatura/tramite/{tramite}"
       - resaltar: "main :text('Completaste todas las etapas') >> nth=0"
-  - decir: >-
-      Si el resultado es «Aplazado», tu trámite regresa a «Elegir fecha y hora», con tu sínodo anterior ya propuesto; tus
-      documentos validados y cotejados se conservan.
-    hacer:
-      - quitar_resaltes: ""
-      - preparar: [tramite, "{correo}", "{modalidad}", resultado, vacia, "", "{titulo_trabajo}"]
-      - preparar: [grado_lic_asesor, "{correo}", "{asesor}"]
-      - preparar: [grado_lic_aplazado, "{correo}", "victor.ejemplo@{dominio},irene.ejemplo@{dominio},mauricio.ejemplo@{dominio},noemi.ejemplo@{dominio},oscar.ejemplo@{dominio}"]
-      - ir: "titulacion/licenciatura/tramite/{tramite}"
-      - resaltar: ".tit-siguiente"
-      - esperar: 1.5
-      - clic: ".tit-siguiente a.tit-boton"
-      - cargar: ""
-      - desplazar: "#form-agenda [name='s[0][nombre]']"
-      - resaltar: "#form-agenda [name='s[0][nombre]']"
+        voz: "etapas"

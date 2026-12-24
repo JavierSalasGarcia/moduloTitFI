@@ -1,4 +1,4 @@
-# Profesor asesor de licenciatura o director de tesis de posgrado: dónde encuentra lo que le toca firmar y cómo lo firma.
+# Profesor asesor de licenciatura o director de tesis de posgrado: qué avala en cada firma y cuándo le toca. Explica el proceso con láminas (laminas/profesor_titulacion_proceso.html).
 # Fuera de cámara, el pasante (licenciatura) captura su protocolo con este profesor de asesor y lo firma, y el egresado
 # (posgrado) pide el voto aprobatorio a su director; el enlace del voto se abre con un token propio.
 titulo: ¿Qué hacer si te designan asesor o director de tesis?
@@ -54,69 +54,68 @@ antes:
   - ir: ""
 pasos:
   - decir: >-
-      Cuando te piden una firma te llega un correo con tu enlace. Con sesión, también la ves en «Trámites», en «Firmas de
-      documentos», y, en licenciatura, en «Me toca atender», con el botón «Atender».
+      Como asesor de licenciatura, tu firma aparece en tres momentos. En el protocolo, donde avalas el tema. En la
+      solicitud del examen previo, donde avalas el trabajo terminado. Y en el voto aprobatorio, donde declaras que está
+      listo para defenderse.
     hacer:
       - actor: ["{actor}", Profesor]
+      - lamina: [profesor_titulacion_proceso, B-1]
+      - lamina: [profesor_titulacion_proceso, B-2, "examen"]
+      - lamina: [profesor_titulacion_proceso, B-3, "voto"]
+  - decir: >-
+      Antes de firmar, lee la versión completa. Comprueba que el alcance quepa en dos años, que es lo que dura el tema
+      reservado, y que el reporte de similitud esté dentro del límite: veinte por ciento, o quince en el ensayo. Mientras
+      falte tu firma, el trámite se detiene.
+    hacer:
+      - lamina: [profesor_titulacion_proceso, C-1]
+      - lamina: [profesor_titulacion_proceso, C-2, "alcance"]
+      - lamina: [profesor_titulacion_proceso, C-3, "reporte"]
+      - lamina: [profesor_titulacion_proceso, C-4, "falte"]
+  - decir: >-
+      Cada firma te llega por correo. También se reúnen en un solo lugar, «Firmas de documentos», junto con las demás que
+      tengas pendientes. Primero firma el pasante; después, tú.
+    hacer:
+      - sitio: "lugar"
       - menu: [Trámites, Firmas de documentos]
       - resaltar: "main tr:has-text('Firmar el protocolo') >> nth=0"
-      - esperar: 1
+        voz: "pendientes"
+  - decir: >-
+      Ahí mismo lees el documento y dibujas tu firma, en la computadora o desde tu celular. Para firmar en licenciatura
+      necesitas tu cuenta, con el mismo correo que registró el pasante.
+    hacer:
       - quitar_resaltes: ""
       - menu: ["Me toca atender"]
-      - resaltar: "main tr:has-text('Firmar el protocolo') a:has-text('Atender') >> nth=0"
-  - decir: >-
-      En licenciatura firmas el protocolo y das tu Vo. Bo. a las solicitudes del pasante. Si ves «Aún no es tu turno:
-      primero firma el pasante», espera su correo.
-    hacer:
       - clic: "main tr:has-text('Firmar el protocolo') a:has-text('Atender') >> nth=0"
+        voz: "documento"
       - cargar: ""
-      - resaltar: "p:has-text('Se te pide firmar')"
-  - decir: >-
-      Abre el documento, revisa el recuadro de tu firma, dibuja tu garabato o usa «Firmar desde mi celular (QR)» y presiona
-      «Firmar». En licenciatura necesitas una cuenta con ese mismo correo.
-    hacer:
-      - quitar_resaltes: ""
-      - resaltar: "main a:has-text('Abrir el documento')"
-      - esperar: 1
-      - quitar_resaltes: ""
-      - desplazar: "#visor"
-      - esperar: 1.5
       - desplazar: "#pad-firma"
-      - resaltar: "#pad-celular"
-      - esperar: 1
-      - quitar_resaltes: ""
       - garabato: "#pad-firma"
+        voz: "firma"
       - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
+        voz: "pasante"
       - cargar: ""
-      - resaltar: ".flash"
   - decir: >-
-      En «Me toca atender», abre la pestaña «Mis asesorados»: ves en qué etapa va cada estudiante de licenciatura y qué le
-      falta.
+      Si eres coasesor, tu papel es otro. Firmas el protocolo, y los Consejos de la Facultad avalan tu participación. No
+      firmas el voto aprobatorio ni formas parte del sínodo.
     hacer:
-      - quitar_resaltes: ""
+      - lamina: [profesor_titulacion_proceso, D-1]
+      - lamina: [profesor_titulacion_proceso, D-2, "Consejos"]
+      - lamina: [profesor_titulacion_proceso, D-3, "sínodo"]
+  - decir: >-
+      Tu trabajo no es solo firmar. En «Mis asesorados» ves en qué etapa va cada estudiante y qué le falta. Revísalo de vez
+      en cuando: un trámite detenido casi siempre necesita una llamada.
+    hacer:
+      - sitio: "asesorados"
       - menu: ["Me toca atender"]
       - texto: Mis asesorados
       - cargar: ""
       - resaltar: "main tr:has-text('{alumno_corto}')"
+        voz: "etapa"
   - decir: >-
-      Si eres coasesor, firmas el protocolo y el aval de coasesoría, pero no das Vo. Bo., no firmas el voto aprobatorio y no
-      formas parte del jurado.
-    hacer:
-      - resaltar: "main tr:has-text('{alumno_corto}') :text-matches('Asesoría|Coasesoría')"
-      - esperar: 2
-  - decir: >-
-      En posgrado, como director, firmas el voto aprobatorio y las solicitudes de examen previo y definitivo desde tu enlace,
-      sin cuenta: «He leído el documento», tu firma y «Firmar».
+      En posgrado, como director de tesis, también son tres momentos: la solicitud del examen previo, el voto aprobatorio y
+      la solicitud del examen de grado. Cada una te llega por correo, con un enlace personal para firmarla.
     hacer:
       - quitar_resaltes: ""
-      - clic: "button.sesion-salir"
-      - cargar: ""
-      - ir: "posgrado/firma/t/{token}"
-      - resaltar: "p:has-text('Se le pide firmar')"
-      - esperar: 1
-      - quitar_resaltes: ""
-      - marcar: "input[name=leido]"
-      - garabato: "#pad-firma"
-      - clic: "form[action$='/firmar'] button[type=submit]:has-text('Firmar')"
-      - cargar: ""
-      - resaltar: ".flash"
+      - lamina: [profesor_titulacion_proceso, F-1]
+      - lamina: [profesor_titulacion_proceso, F-2, "voto"]
+      - lamina: [profesor_titulacion_proceso, F-3, "grado"]

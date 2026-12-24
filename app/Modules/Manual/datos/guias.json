@@ -5,7 +5,7 @@
    "guion": "alumno/reinscripcion/01_activar_tu_cuenta",
    "titulo": "¿Cómo activar tu cuenta de Traza FI?",
    "modulo": "Reinscripción",
-   "resumen": "Crea tu cuenta, verifica tu correo, registra tu número de cuenta y recibe los avisos en tu teléfono.",
+   "resumen": "Qué necesitas, por qué te pide un código y qué falta para ver tu fecha de reinscripción.",
    "para": "alumnado",
    "roles": [
     "alumno"
@@ -19,44 +19,44 @@
      "titulo": "",
      "pasos": [
       {
-       "clave": "92688a9971cff286",
-       "texto": "Tu cuenta une tu número de cuenta con el padrón de Control Escolar. Con ella, Traza FI te muestra tu plan, tu fecha de reinscripción y los avisos que te corresponden."
+       "clave": "20ee586de989c414",
+       "texto": "Tu cuenta de Traza FI une tu número de cuenta con el padrón de Control Escolar. Con ella ves tu plan, tu fecha de reinscripción y los avisos que te corresponden."
       },
       {
-       "clave": "bead1d5bd6de2387",
-       "texto": "Abre Traza FI en tu navegador y presiona «Crear mi cuenta»."
+       "clave": "e416e72a8abc94f3",
+       "texto": "Ten a la mano tres cosas. Tu número de cuenta, que está en tu credencial. Tu correo institucional abierto, porque ahí te llega un código. Y una contraseña nueva, de diez caracteres o más."
       },
       {
-       "clave": "217408e387a6604e",
-       "texto": "Escribe tu nombre completo como aparece en tu credencial y tu número de cuenta de la UAEMéx. Con él, Traza FI busca en el padrón de Control Escolar tu carrera y tu plan."
+       "clave": "8bc6b8f464b511ca",
+       "texto": "No uses tu nombre ni tu año de nacimiento, porque se adivinan. Cuatro palabras sin relación entre sí son más seguras y más fáciles de recordar. Y que no sea la misma de tu correo."
       },
       {
-       "clave": "42278d14383f0771",
-       "texto": "Elige tu género, escribe tu correo institucional de la UAEMéx y una contraseña de al menos diez caracteres. Confírmala y presiona «Crear cuenta»."
+       "clave": "57c593b610e8d872",
+       "texto": "Escribe tu nombre completo, igual que en tu credencial. Con tu número de cuenta, Traza FI busca tu carrera y tu plan, así que revisa cada dígito."
       },
       {
-       "clave": "6513667a195f4801",
-       "texto": "Te llega un código a tu correo. Escríbelo y presiona «Verificar mi correo». Si no llega, revisa tu correo no deseado o presiona «Reenviar correo de verificación». Sin este paso no verás tu fecha de reinscripción ni tus documentos."
+       "clave": "8bd2a503bacd49de",
+       "texto": "Después comprobamos que el correo es tuyo. Te llega un código, que dura diez minutos, y lo escribes en la página. Si no lo ves, búscalo en el correo no deseado o pide que se reenvíe."
       },
       {
-       "clave": "d041b0a12c57c546",
-       "texto": "Revisa tu carrera, que ya viene del padrón, elige el semestre más avanzado que cursas y presiona «Guardar y continuar». Estos datos se guardan una sola vez; el semestre sí lo puedes cambiar después."
+       "clave": "68f0b9556f62aa92",
+       "texto": "Luego confirmas tu carrera y eliges el semestre más avanzado que cursas. Tu carrera viene del padrón y se guarda una sola vez. El semestre lo cambias cada vez que avances."
       },
       {
-       "clave": "d286ef55a3907e68",
-       "texto": "Arriba aparece «Fecha de reinscripción 2027A» con tu número de cuenta y tu nombre. Mientras diga «Pendiente», ahí mismo aparecerán la fecha y la hora en cuanto se publiquen."
+       "clave": "0cb6c5ecde41ce45",
+       "texto": "Para ver tu fecha de reinscripción se necesitan dos cosas: tu correo verificado y tu número de cuenta validado con el padrón. Si falta una, la fecha no aparece."
       },
       {
-       "clave": "aa8699164d03cf18",
-       "texto": "Si al crear tu cuenta no escribiste tu número de cuenta, el aviso rojo «Urgente: valida tu número de cuenta» te lleva a «Mi número de cuenta», en tu perfil. Escríbelo y presiona «Guardar»."
+       "clave": "f3c044a5a93131fd",
+       "texto": "El aviso de arriba te dice en qué vas. Si dice «Pendiente», tus datos están bien y la fecha todavía no se publica. Si está en rojo, falta tu número de cuenta, y ese mismo aviso te lleva a escribirlo."
       },
       {
-       "clave": "d708f683908339b6",
-       "texto": "Para recibir los avisos en tu teléfono, en tu perfil abre «Avisos y teléfono» y presiona «Cómo instalarla y activar notificaciones». En Android presiona «Instalar Traza FI». En iPhone, desde Safari, presiona «Compartir» y luego «Agregar a pantalla de inicio»."
+       "clave": "3e813fd12c839d86",
+       "texto": "Por último, instala Traza FI en tu teléfono, para que el aviso te encuentre a ti. La agregas a tu pantalla de inicio y permites las notificaciones. Si tu fecha de reinscripción cambia, te enteras en ese momento."
       },
       {
-       "clave": "5f9b1d49befc1c24",
-       "texto": "Abre Traza FI desde su ícono y presiona «Activar notificaciones en este dispositivo»."
+       "clave": "73b986d0a01224d4",
+       "texto": "En «Mi perfil», en «Avisos y teléfono», están los pasos para tu modelo. En Android se instala desde Chrome. En iPhone, desde Safari."
       }
      ]
     }
@@ -67,7 +67,7 @@
    "guion": "alumno/reinscripcion/02_consultar_tu_fecha_y_tu_plan",
    "titulo": "¿Cómo consultar tu fecha de reinscripción y tu plan de estudios?",
    "modulo": "Reinscripción",
-   "resumen": "Tu fecha y hora, tu plan y cómo pedir que se corrijan tus datos.",
+   "resumen": "Qué revisar antes de tu fecha, cómo llegar preparado y qué hacer si un dato está mal.",
    "para": "alumnado",
    "roles": [
     "alumno"
@@ -75,42 +75,38 @@
    "rutas": [
     "reinscripciones"
    ],
-   "pasos": 8,
+   "pasos": 7,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
       {
-       "clave": "305527ff1f25bc4d",
-       "texto": "Antes de reinscribirte, revisa que tu número de cuenta, tu nombre y tu carrera estén bien. Si un dato está mal, aquí aprendes a reportarlo para que se corrija a tiempo."
+       "clave": "0056dd9dd0a1d45b",
+       "texto": "Tu fecha de reinscripción aparece arriba al entrar a Traza FI, con el día y la hora. Si se publica o si cambia, también te llega un aviso por correo y a tu teléfono."
       },
       {
-       "clave": "6f925842ca6edc09",
-       "texto": "Al entrar a Traza FI, el aviso de arriba muestra tu número de cuenta, tu nombre, tu plan y tu fecha y hora de reinscripción. Cuando se publiquen o cambien, también te llega un aviso por correo y al teléfono."
+       "clave": "332a244945ef8438",
+       "texto": "Antes de ese día, compara tres datos con tu credencial: tu número de cuenta, tu nombre completo, con los dos apellidos, y tu carrera y tu plan. Un error pequeño se corrige en días, pero el día de tu reinscripción ya no hay tiempo."
       },
       {
-       "clave": "77f1878b952f8746",
-       "texto": "Para ver tu plan, abre el menú y entra a «Planes de estudio». Solo aparece el plan en el que estás inscrita, según Control Escolar."
+       "clave": "287558033b87ad9b",
+       "texto": "Llega con tu selección hecha, porque los grupos se llenan. Revisa qué materias te tocan este semestre. Mira también cuáles dependen de otra que todavía no apruebas, porque esas no las puedes cursar. Y ten un segundo grupo, por si el primero ya no tiene lugar."
       },
       {
-       "clave": "003c5861a668e451",
-       "texto": "Abre un semestre: junto a cada unidad de aprendizaje están su programa y sus guías. Con el buscador encuentras cualquier asignatura por nombre, y «Abrir todos» despliega todos los semestres."
+       "clave": "232d4e263fa016c1",
+       "texto": "Tu plan está en «Planes de estudio», por semestres. Junto a cada materia están su programa, que dice qué se ve y cómo se evalúa, y sus guías. Léelos antes de decidir."
       },
       {
-       "clave": "932f2b67830753e7",
-       "texto": "Si tu número de cuenta, tu nombre o tu carrera están mal, presiona «¿Tus datos no son correctos?» en el aviso."
+       "clave": "339368a84a34518a",
+       "texto": "¿Hay un dato mal? Repórtalo con claridad. «Mis datos están mal» obliga a preguntarte. «Falta mi segundo apellido, es Montiel» se corrige de inmediato."
       },
       {
-       "clave": "e19b68e631da4edc",
-       "texto": "En «¿Qué está mal?» marca lo que no corresponde: número de cuenta, nombre, carrera o plan, u otro problema."
+       "clave": "cb9f97ada099c22f",
+       "texto": "Lo haces desde el mismo aviso de arriba, en «¿Tus datos no son correctos?». Marcas qué está mal y escribes cuál es el dato correcto."
       },
       {
-       "clave": "ce88fb7936c09dbe",
-       "texto": "Explica el problema, escribe el dato correcto y presiona «Enviar a la Subdirección Académica»."
-      },
-      {
-       "clave": "dc572ee9b0afd126",
-       "texto": "La Subdirección Académica revisa tu caso y lo corrige. Te avisa por correo con el cambio y te pide confirmar que lo recibiste. El aviso de arriba se actualiza con tus datos correctos."
+       "clave": "9609c5c620e8ebe9",
+       "texto": "La Subdirección Académica lo revisa y lo corrige. Te avisa por correo con el cambio, y te pide confirmar que lo recibiste. Compruébalo en el aviso de arriba antes de tu fecha."
       }
      ]
     }
@@ -121,7 +117,7 @@
    "guion": "alumno/reinscripcion/03_solicitar_altas_y_bajas",
    "titulo": "¿Cómo solicitar altas y bajas de unidades de aprendizaje?",
    "modulo": "Reinscripción",
-   "resumen": "Captura tu solicitud, la Coordinación la revisa y firma, e imprimes tu formato para Control Escolar.",
+   "resumen": "Qué comprobar antes de pedirla, quién decide y qué falta después de la autorización.",
    "para": "alumnado, coordinaciones",
    "roles": [
     "alumno",
@@ -130,54 +126,50 @@
    "rutas": [
     "reinscripciones"
    ],
-   "pasos": 11,
+   "pasos": 10,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
       {
-       "clave": "f1da76017ddbc826",
-       "texto": "Tu solicitud pasa por tres manos: tú la capturas y la envías; la Coordinación la revisa y la firma, y puede devolvértela una sola vez; y tú imprimes el formato autorizado y lo entregas a Control Escolar."
+       "clave": "f7ee80b7187f0956",
+       "texto": "Tu solicitud pasa por tres manos. Tú la envías. La Coordinación la revisa y la firma. Y tú entregas el formato firmado a Control Escolar. Sin ese último paso, el cambio no existe."
       },
       {
-       "clave": "f3f4b8c5bf42889a",
-       "texto": "Abre el menú, entra a «Trámites» y luego a «Altas y bajas (reinscripción)». Arriba ves las fechas en que está abierta la captura."
+       "clave": "01a27f0f3f521efc",
+       "texto": "Decide qué necesitas. Con altas y bajas cambias algunas materias. Con una baja temporal dejas todo el semestre. Son dos solicitudes distintas."
       },
       {
-       "clave": "3ae82ce36dea771f",
-       "texto": "Aparece una solicitud para tu licenciatura. Las unidades de Inglés y de Propedéuticas se piden aparte, cada una con su propio botón. Presiona «Capturar»."
+       "clave": "70310aa8e2f7bce3",
+       "texto": "Antes de pedir un alta, comprueba cuatro cosas. Que la materia es de tu plan. Que ya aprobaste la anterior, si depende de otra. Que su horario no choca con lo que ya llevas. Y qué grupo quieres."
       },
       {
-       "clave": "026a5d2d4376549e",
-       "texto": "Elige el tipo, «Altas y bajas de unidades de aprendizaje» o «Baja temporal»."
+       "clave": "e01907de44064dcd",
+       "texto": "Piensa cada baja, porque no solo cambia este semestre. Las materias que dependen de ella también tendrán que esperar. Revisa cuándo la volverías a cursar antes de dejarla."
       },
       {
-       "clave": "9183c89b478ce17e",
-       "texto": "En «Alta de unidades de aprendizaje» escribe la clave o el nombre de la materia y elígela de la lista. Solo aparecen las de tu plan. Escribe el grupo."
+       "clave": "5a70573e6a404b56",
+       "texto": "Pide todo en una sola solicitud: caben hasta siete altas y siete bajas. Las materias de Inglés y las Propedéuticas se piden aparte. Y solo puedes enviarla mientras la captura esté abierta."
       },
       {
-       "clave": "ede1bd194e87d5c3",
-       "texto": "En «Baja de unidades de aprendizaje» haz lo mismo con las que vas a dejar. Con la «×» quitas una materia que agregaste por error."
+       "clave": "51cf05ac2acbb73a",
+       "texto": "Explica el motivo, porque la Coordinación no conoce tu caso. «Lo necesito» no dice nada. «Trabajo de siete a una y ese grupo es de la tarde» permite decidir."
       },
       {
-       "clave": "51f4126e82f9b47e",
-       "texto": "Si quieres, deja un comentario para la Coordinación. «Guardar borrador» la guarda para terminarla después. Cuando esté completa, presiona «Enviar a revisión»."
+       "clave": "da3b36c2e6219f46",
+       "texto": "Se captura en «Altas y bajas». Escribes la clave o el nombre de cada materia, la eliges de la lista, que solo trae las de tu plan, y pones el grupo."
       },
       {
-       "clave": "5d38bc9c607a3ae1",
-       "texto": "Ahora Rocío Ejemplo, de la Coordinación, abre «Revisar reinscripciones» y la solicitud de Regina. Marca en cada materia si procede o no, o usa «Todos proceden»."
+       "clave": "d01d03e47ae97565",
+       "texto": "La Coordinación revisa cada movimiento por separado: uno puede proceder y otro no. Si algo se puede corregir, te la devuelve con observaciones, pero solo una vez. Atiéndelas todas antes de reenviarla, porque después ya se decide."
       },
       {
-       "clave": "6d2ef6cedfdefba4",
-       "texto": "Si algo no procede, puede presionar «Devolver al alumno con observaciones», pero solo una vez. Si está correcta, firma y presiona «Registrar decisión final»."
+       "clave": "73952a13b4f92784",
+       "texto": "Cuando queda autorizada, te llega un aviso. Falta lo más importante: imprimir el formato con la firma y, antes de la fecha de cierre, entregar a Control Escolar la mitad que le corresponde y conservar la tuya como comprobante."
       },
       {
-       "clave": "7b72f3e9160308f9",
-       "texto": "Regina recibe el aviso. Si su solicitud volvió, presiona «Corregir y reenviar», ajusta lo que le indicaron y presiona «Reenviar para decisión final»."
-      },
-      {
-       "clave": "d3a05de3b54d496a",
-       "texto": "Cuando la solicitud queda autorizada, presiona «Formato para imprimir». Imprime la hoja y entrega a Control Escolar la mitad que dice «Copia para Control Escolar»; la otra mitad es para ti. El código QR permite verificar que el formato es auténtico."
+       "clave": "970968e2c79d6769",
+       "texto": "El formato está en esa misma página. Un movimiento que no procede sale tachado, así que revísalo antes de ir. El código QR permite comprobar que es auténtico."
       }
      ]
     }
@@ -326,7 +318,7 @@
    "guion": "profesor/espacios/01_apartar_un_auditorio_o_una_sala",
    "titulo": "¿Cómo apartar un auditorio o una sala?",
    "modulo": "Auditorios y salas",
-   "resumen": "Elige el lugar, el día y las horas libres, el tipo de actividad y reserva; la reserva queda firme al momento.",
+   "resumen": "Qué decidir antes, con cuánta anticipación se aparta cada actividad y por qué liberar lo que no usas.",
    "para": "profesorado, personal administrativo",
    "roles": [
     "profesor",
@@ -336,54 +328,50 @@
    "rutas": [
     "espacios"
    ],
-   "pasos": 11,
+   "pasos": 10,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
       {
-       "clave": "0dc0b61e1c12c710",
-       "texto": "Los auditorios y las salas se comparten entre muchas actividades. En un solo calendario ves qué está ocupado, y tu reserva queda firme al momento, para que dos eventos no se encimen."
+       "clave": "31cdb2297a183f12",
+       "texto": "Los auditorios y las salas son para todos: clases, exámenes, conferencias y coloquios usan los mismos espacios. El primero que aparta se queda con el horario. Por eso conviene saber cuándo puedes apartar y qué decidir antes."
       },
       {
-       "clave": "254c3f1e9a1b91e7",
-       "texto": "Abre el menú, entra a «Auditorios y salas» y en «Lugar» elige el espacio. Los colores de la leyenda indican qué tipo de actividad ocupa cada horario."
+       "clave": "3e00b513df1c5e42",
+       "texto": "Ten claras cuatro cosas. Cuántas personas irán, para elegir un lugar donde quepan. Qué día y a qué hora. Cuánto tiempo necesitas para preparar y recoger, porque también cuenta. Y quién responde por el espacio, si no eres tú."
       },
       {
-       "clave": "714a96e6bc2ec5a0",
-       "texto": "En el calendario toca el día que necesitas. Con «‹» y «›» cambias de mes y con «Hoy» regresas a la fecha actual. Al lado aparecen las horas de ese día, de 7:00 a 22:00."
+       "clave": "d79eaf6d1bd43f4d",
+       "texto": "La anticipación depende de la actividad. Un examen profesional se aparta hasta dos meses antes. Un coloquio, congreso o taller, hasta un mes. Un evento académico, hasta ocho días. Una clase u otra actividad, solo hasta dos días antes."
       },
       {
-       "clave": "40a417827ad34e78",
-       "texto": "Arrastra sobre las horas libres; en el celular, mantén presionada una hora y desliza. Las horas marcadas llenan solas «Hora de inicio» y «Hora de término»; también puedes elegirlas en esas listas."
+       "clave": "7f3fed901839f8a2",
+       "texto": "Hay una razón. Un examen se programa con semanas de anticipación y necesita un lugar seguro. Una clase, en cambio, puede usar lo que quedó libre. Así, una actividad de cada semana no ocupa el auditorio de todo el semestre."
       },
       {
-       "clave": "5e6f9e7638ab84f7",
-       "texto": "Si te equivocas, vuelve a arrastrar y la marca anterior se reemplaza. Para borrarla, toca la «×» de la franja o presiona «Quitar selección»."
+       "clave": "c6e34c7d275bae8d",
+       "texto": "Todo ocurre en «Auditorios y salas». Eliges el lugar y el día, y marcas las horas libres. El color de cada horario ocupado te dice qué tipo de actividad hay."
       },
       {
-       "clave": "a2e9d605d7ffe2d9",
-       "texto": "En «Tipo de actividad» elige qué harás. Cada tipo tiene su anticipación: «Examen profesional» hasta dos meses antes, «Coloquio, congreso o taller» hasta un mes, «Evento académico» hasta 8 días, y «Clase» y «Otros» solo de 0 a 2 días antes. Los que aún no se pueden apartar para esa fecha aparecen desactivados."
+       "clave": "3fa2665416aad3b1",
+       "texto": "Indicas el tipo de actividad, y escribes qué se hará. Si es un examen profesional, también el programa de estudios. Si el evento ya está publicado, lígalo: quien vea ese horario podrá abrirlo."
       },
       {
-       "clave": "d09e9cc61f28901c",
-       "texto": "Si eliges «Examen profesional», elige también el «Programa de estudios del examen»; sin él la reserva no se guarda."
+       "clave": "39644545c3158b01",
+       "texto": "Al reservar, el horario queda apartado en ese momento. Nadie tiene que autorizarlo después. Y todos lo ven ocupado, así que dos eventos no se enciman."
       },
       {
-       "clave": "fcb3edad2be5d6d9",
-       "texto": "En «Detalle del evento» escribe qué se hará. El detalle y el responsable solo los ven quienes pueden apartar este espacio; los demás ven el tipo de actividad y el horario."
+       "clave": "8be1eec6a00676f6",
+       "texto": "Cualquier persona ve el tipo de actividad y el horario. El detalle y el nombre del responsable solo los ven quienes pueden apartar ese espacio. Así, si necesitas negociar un cambio, sabes a quién buscar."
       },
       {
-       "clave": "8a51311831562528",
-       "texto": "Si el evento ya está publicado, elígelo en «Publicación en Avisos y eventos», para que quien vea el horario pueda abrirlo y añadirlo a su agenda."
+       "clave": "d72c2ce7064a763f",
+       "texto": "Si tu actividad se cancela o termina antes, libera el espacio. Una sala apartada y vacía le quita el lugar a alguien más. Puedes liberar todo el horario o solo unas horas."
       },
       {
-       "clave": "ff408f02e7de5e61",
-       "texto": "En «Persona responsable» ya apareces tú; si apartas para otra persona, escribe su nombre o correo y elígela. Presiona «Reservar». La reserva queda firme en ese momento; si alguien apartó antes esas horas, Traza FI te avisa que el espacio ya está ocupado."
-      },
-      {
-       "clave": "fea3adf3d7f99205",
-       "texto": "Para liberar una parte, arrastra sobre tu reserva las horas que ya no usarás y presiona «Liberar». Para cancelarla completa, tócala y presiona «Liberar todo el horario»."
+       "clave": "4eba6c3ce79fe40b",
+       "texto": "Lo haces en el mismo calendario: marcas sobre tu reserva las horas que ya no usarás y las liberas."
       }
      ]
     }
@@ -462,7 +450,7 @@
    "guion": "personal/avisos/01_publicar_un_aviso_o_un_evento",
    "titulo": "¿Cómo publicar un aviso o un evento?",
    "modulo": "Avisos y eventos",
-   "resumen": "Un evento con su cartel y su público, o un aviso oficial con sus PDF, y a quién le llega cada uno.",
+   "resumen": "Qué decidir antes de escribir, qué necesita cada uno y a quién le llega.",
    "para": "personal administrativo",
    "roles": [
     "operativo",
@@ -471,62 +459,50 @@
    "rutas": [
     "eventos"
    ],
-   "pasos": 13,
+   "pasos": 10,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
       {
-       "clave": "bd48e16f2a873b06",
-       "texto": "Hay dos formas de publicar. Un evento lleva fecha, lugar, imagen y el enlace de su post. Un aviso oficial, una convocatoria o exámenes van sin imagen y pueden llevar archivos PDF."
+       "clave": "df3ed43dba2074e8",
+       "texto": "Decide primero qué quieres lograr. Si invitas a algo que ocurre un día y en un lugar, es un evento, y lleva cartel. Si informas algo, como una convocatoria, los exámenes o un cambio, es un aviso oficial, y va sin imagen."
       },
       {
-       "clave": "bce8fa12a132b429",
-       "texto": "Abre el menú, entra a «Avisos y eventos», baja a «Publicar y editar» y presiona «+ Publicar evento»."
+       "clave": "f6d15d51c1a51999",
+       "texto": "Antes de escribir, responde cuatro preguntas. ¿A quién le sirve? ¿Qué debe hacer esa persona? ¿Hasta cuándo puede hacerlo, en qué día y a qué hora? ¿Y a quién le pregunta si tiene dudas? Si falta una respuesta, te la van a pedir por mensaje."
       },
       {
-       "clave": "3e61b12fa6e27d3a",
-       "texto": "En «1. El aviso» escribe «Título» y «Descripción». Una dirección completa que empiece con https:// se vuelve enlace. «Sugerir clasificación» propone tema, formato, público y semestres; revísalos."
+       "clave": "15b2c9ea01b200e9",
+       "texto": "Cuida el título, porque es lo único que se ve en el teléfono. «Aviso importante» no dice nada. «Conferencia de puentes, jueves a las diez», sí: cada quien decide en un segundo si le interesa."
       },
       {
-       "clave": "32bc44587ac89b54",
-       "texto": "En «2. A quién va dirigido» marca el «Público» («Alumnos», «Egresados», «Profesores»), las «Carreras» y, si aplica, los semestres. Lo que dejes sin marcar no restringe."
+       "clave": "28061450e35ca2d5",
+       "texto": "Elige bien el público: alumnos, egresados o profesores; de qué carreras y de qué semestres. Quien recibe avisos que no le sirven deja de leerlos todos. Lo que no marques, no restringe: si no eliges carrera, le llega a todas."
       },
       {
-       "clave": "22bbebb72c5d341b",
-       "texto": "En «3. Cuándo y dónde» indica «Inicio», «Fin», «Lugar» y «Modalidad». Si es «En línea» o «Híbrida», escribe el enlace para conectarse; sin él no se publica."
+       "clave": "b092dbc4f4bd7de6",
+       "texto": "Para un evento, ten listas cuatro cosas: la fecha y la hora, de inicio y de fin; el lugar, o el enlace si es en línea; la imagen del post, de hasta cinco megabytes; y el enlace de ese post en Facebook. Sin ellas no se publica."
       },
       {
-       "clave": "048d52ecb1b0fc79",
-       "texto": "En «4. Publicación en Facebook» sube la «Imagen del post», JPG o PNG de hasta 5 MB, y pega el «Enlace del post». Los dos son obligatorios."
+       "clave": "1dba25f4d63a9f7b",
+       "texto": "Los capturas en «Avisos y eventos». La plataforma puede sugerirte el tema y el público a partir de tu texto. Tómalo como una propuesta y revísala."
       },
       {
-       "clave": "f5755c2d982ab3c7",
-       "texto": "Si cuenta para la formación integral, márcalo en «5. Asistencia y evidencias para acreditación» y completa horas, puntos y «Palabra clave de la sesión»; si la dejas vacía, Traza FI genera una."
+       "clave": "bce333fcd331e6ec",
+       "texto": "Si cuenta para la formación integral, decídelo antes de publicar: cuántas horas y cuántos puntos otorga. Lleva una palabra clave, con la que se comprueba quién asistió. Dila durante la sesión, no antes."
       },
       {
-       "clave": "273d1bfb5049a84e",
-       "texto": "Deja marcada «Avisar en su bandeja…» y presiona «Publicar aviso». Le llega la notificación a quien sigue ese tema y está en el público, y el aviso al celular a quien está en el público. Sin la casilla, se publica sin avisar."
+       "clave": "738a72fa20a1e5b8",
+       "texto": "Un aviso oficial se hace de otra manera. No lleva imagen, pero sí el contenido completo y los PDF de la convocatoria. Decide también hasta cuándo sirve y ponle vigencia: después de esa fecha pasa solo al archivo, y nadie se guía por algo que ya venció."
       },
       {
-       "clave": "291bddaedde62f87",
-       "texto": "Para un aviso oficial, una convocatoria o exámenes, abre «+ Publicar aviso oficial, convocatoria o exámenes». No lleva imagen."
+       "clave": "a7278cafbd4020ab",
+       "texto": "Si lleva archivos, guárdalo primero como borrador, agrégalos y revisa cómo lo verá un visitante. Publícalo hasta que esté completo."
       },
       {
-       "clave": "6681968f8d69e998",
-       "texto": "Elige el «Tipo» y escribe el «Título». En «Dirigido a» elige «Alumnos y profesores», «Solo alumnos» o «Solo profesores», y en «Alcance» los programas."
-      },
-      {
-       "clave": "3905ee693a202e00",
-       "texto": "Escribe el «Contenido». «Vigente hasta» lo manda al archivo después de esa fecha. Marca «Se puede consultar sin iniciar sesión» si también es para quien no tiene cuenta."
-      },
-      {
-       "clave": "2d6cbc040fead835",
-       "texto": "Si llevará PDF, marca «Guardar como borrador…» y presiona «Guardar». En «Gestión del aviso» escribe la «Etiqueta del archivo», elige el PDF y presiona «+ Agregar archivo», una vez por archivo."
-      },
-      {
-       "clave": "6f6aa6619203741e",
-       "texto": "Revisa con «Ver como visitante» y presiona «✓ Publicar». Llega al celular solo de quien corresponde: uno «Solo alumnos» no llega a profesores, y uno «Solo profesores» no llega a alumnos."
+       "clave": "f4ae78c1fe4fa525",
+       "texto": "Al publicar, el aviso llega al celular solo de quien corresponde. Si es solo para alumnos, no llega a profesores. Si es solo para profesores, no llega a alumnos. Lo que ya llegó a un teléfono no se puede retirar, así que léelo una vez más."
       }
      ]
     }
@@ -545,143 +521,231 @@
    "rutas": [
     "titulacion/licenciatura"
    ],
-   "pasos": 27,
+   "pasos": 49,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
       {
-       "clave": "ea6773cd38d5f29b",
-       "texto": "Tu trámite tiene cuatro momentos: el protocolo, tus documentos, el examen previo y el examen definitivo. En cada uno, Traza FI te dice qué sigue y a quién le toca."
+       "clave": "42a9b6121bccc15d",
+       "texto": "Titularte con un trabajo escrito tiene cuatro momentos. Primero, el protocolo: un comité aprueba tu tema. Después, el examen previo: tu sínodo lee el trabajo y te dice qué corregir. Luego, tus documentos, validados y cotejados. Y al final, el examen definitivo."
+      },
+      {
+       "clave": "0f5d2c3bdaade0d2",
+       "texto": "No lo haces solo. Tu asesor te guía y avala lo que entregas. Un comité revisa tu protocolo. Tu sínodo lee tu trabajo y te examina. Y el Departamento de Titulación revisa tus documentos. Tú llevas el hilo: si algo se detiene, pregunta quién lo tiene."
       }
      ]
     },
     {
-     "titulo": "Eliges tu modalidad y abres tu trámite",
+     "titulo": "¿Qué modalidad elegir?",
      "pasos": [
       {
-       "clave": "d03ce40aa3a66ae9",
-       "texto": "Abre el menú, entra a «Mi trámite de licenciatura» y despliega «Con trabajo escrito»: tesis, tesina, ensayo, memoria, artículo y los reportes. Elige la tuya; en «Ver todos los requisitos» ves los requisitos y las etapas."
+       "clave": "f83f06c7e9fe1f39",
+       "texto": "Hay ocho modalidades, y la que te conviene depende de lo que ya tienes. Si quieres investigar, está la tesis, que puede ser documental, experimental, empírica o teórica. La tesina es una investigación documental sobre un tema. Y en el ensayo defiendes una postura propia."
       },
       {
-       "clave": "6a2a7f2e7013d8e7",
-       "texto": "Marca el aviso de privacidad, presiona «Iniciar mi trámite» y confirma con «Sí, iniciar mi trámite». Solo puedes tener una modalidad activa, y cada trabajo tiene un solo autor."
+       "clave": "bf1b5ec0c9a1e6ac",
+       "texto": "Si ya tienes experiencia, aprovéchala. La memoria laboral pide dos años continuos de servicio, o un proyecto completo, después de concluir la carrera. El reporte de autoempleo, un negocio formal propio, de al menos un año. Y el de aplicación de conocimientos propone la solución de un problema concreto."
       },
       {
-       "clave": "c346d56ce86efcbd",
-       "texto": "En «Tus datos» escribe tu nombre con acentos tal como irá en tu título, tu número de cuenta, tu plan de estudios, años de ingreso y egreso, teléfono y correos: con ellos se llenan todos tus formatos. Presiona «Guardar datos»."
+       "clave": "35f0ef927cf4bedd",
+       "texto": "Si colaboras con investigadores, el reporte de residencia pide una estancia de al menos seis meses, en un proyecto registrado y con un investigador del Sistema Nacional. El artículo especializado debe ser original, inédito y para una revista indizada."
       },
       {
-       "clave": "fcce4178e2f242c5",
-       "texto": "Arriba, «Tu siguiente paso» siempre dice qué sigue y a quién le toca; su botón te lleva directo."
+       "clave": "1055e9b83056f8e6",
+       "texto": "Compara también la extensión. El artículo pide al menos diez cuartillas; el ensayo, treinta y cinco; las demás, sesenta. Y todas pasan por un análisis de similitud: las coincidencias con otros textos no pueden pasar del veinte por ciento, o del quince en el ensayo."
+      },
+      {
+       "clave": "d2a0f2bc2613cf9f",
+       "texto": "Antes de elegir, dos reglas. Cada trabajo tiene un solo autor, y solo puedes tener una modalidad activa. ¿Te equivocaste al elegir? Si nadie más ha intervenido, el trámite se borra y empiezas otro. Si ya intervino alguien, queda en pausa y lo puedes retomar."
+      },
+      {
+       "clave": "b6927a3e0643ac7a",
+       "texto": "Tu trámite se abre en «Mi trámite de licenciatura». Ahí cada modalidad muestra todos sus requisitos y sus etapas. Léelos completos antes de decidir."
+      },
+      {
+       "clave": "d208d2c2d73d655f",
+       "texto": "Al abrirlo registras tus datos una sola vez, y con ellos se llenan todos tus formatos. Escribe tu nombre completo y con acentos, tal como debe aparecer en tu título: un error aquí se repite en cada documento."
+      },
+      {
+       "clave": "13abc2ff5c8ce8c7",
+       "texto": "Desde ese momento, la página de tu trámite te dice cuál es tu siguiente paso y a quién le toca: a ti, a tu asesor, al comité o a Titulación."
       }
      ]
     },
     {
-     "titulo": "Protocolo, asesor y comité de revisión",
+     "titulo": "¿Cómo se aprueba tu tema?",
      "pasos": [
       {
-       "clave": "1d3885f1f9460862",
-       "texto": "En «Protocolo y aprobación del tema» escribe el título y las secciones de tu modalidad. No pongas tu nombre ni el de tu asesor en el texto: la revisión es doble ciego."
+       "clave": "d6d27779983e4e95",
+       "texto": "El protocolo es el plan de tu trabajo: qué problema vas a resolver y por qué importa, qué objetivo persigues, con qué método y en cuánto tiempo. Se aprueba antes de escribir, para que no dediques meses a un tema que no procede."
       },
       {
-       "clave": "98194b31d6aca4a0",
-       "texto": "En «Asesor» escribe el nombre o el correo de Juan Ejemplo; si tiene cuenta, sus datos se llenan solos. En tesis, artículo y residencia puedes agregar un coasesor: firma el protocolo, pero no da Vo. Bo. ni puede ser sinodal, y necesita el aval de los H.H. Consejos."
+       "clave": "2e4af4f5f6949cfa",
+       "texto": "Empieza por tu asesor. Debe estar adscrito a la Universidad y conocer tu tema. Acuerden juntos el título, el alcance y el calendario, porque también firma el protocolo y responde por él ante el comité."
       },
       {
-       "clave": "e63b08ae839dc411",
-       "texto": "Llena el «Cronograma de actividades», presiona «Guardar datos» y luego «Generar el protocolo y firmarlo»: dibuja tu firma y presiona «Firmar»."
+       "clave": "9cb58e92aaa367f2",
+       "texto": "En tesis, artículo y residencia puedes sumar un coasesor. Firma el protocolo, pero no puede ser parte de tu sínodo. Además, los Consejos de la Facultad deben avalarlo: después de que se apruebe el protocolo y antes de pedir la fecha de tu examen previo. Cuenta con ese tiempo."
       },
       {
-       "clave": "5354512af8039681",
-       "texto": "Ahora Juan Ejemplo, tu asesor, recibe un correo, presiona «Revisar y firmar» y firma. Si no le llegó, presiona «Reenviar el correo a quienes faltan»."
+       "clave": "a9ba4b24a5c3b38a",
+       "texto": "La Facultad recibe protocolos del siete de enero al veinte de noviembre. Fuera de ese periodo puedes escribirlo y guardarlo, pero no enviarlo. Planea para no quedarte esperando hasta enero."
       },
       {
-       "clave": "ac181fb3becae86a",
-       "texto": "El protocolo llega al comité de tu licenciatura. Cada revisor lo recibe sin nombres, marca «Se aprueba» o «No se aprueba», escribe sus recomendaciones y presiona «Firmar y enviar»."
+       "clave": "733168f0ddb87983",
+       "texto": "No escribas tu nombre ni el de tu asesor dentro del texto. La revisión es doble ciego: el comité recibe una copia sin nombres, y tú leerás las opiniones como Revisor uno, dos y tres. Así se evalúa la propuesta, no a la persona."
       },
       {
-       "clave": "e667001a5bd9ddcc",
-       "texto": "Si hay correcciones, las lees como «Revisor 1, 2…», corriges y presionas «Generar la versión corregida y firmarla». Con el protocolo aprobado recibes el oficio de aprobación del tema y dos años de exclusividad."
+       "clave": "fb3692eb879d45f4",
+       "texto": "El protocolo se escribe en tu trámite, por secciones. Lo firmas tú, y a tu asesor le llega un correo para firmarlo. Mientras falte su firma, el comité no lo recibe. Si tarda, avísale."
+      },
+      {
+       "clave": "908b44d8005e3f3b",
+       "texto": "Con las firmas, llega al comité de tu licenciatura, y lo leen tres profesores. El dictamen tarda hasta veinte días hábiles, alrededor de un mes. En ese tiempo no tienes que hacer nada: el resultado te llega en una notificación."
+      },
+      {
+       "clave": "3007ff335fb4d114",
+       "texto": "Si regresa con observaciones, no es un rechazo. En la notificación lees qué señaló cada revisor. Corrige con tu asesor, vuelvan a firmarlo y envíalo otra vez: el comité comprueba los cambios."
+      },
+      {
+       "clave": "d1bb420032c8dabb",
+       "texto": "Cuando se aprueba, recibes el oficio de aprobación del tema. Desde ese día es tuyo durante dos años: nadie más puede registrarlo. Si no te alcanza, puedes pedir una prórroga de un año más, y ese año incluye presentar tu examen."
       }
      ]
     },
     {
-     "titulo": "Documentos: validación y cotejo con el original",
+     "titulo": "¿Cómo llegar al examen previo?",
      "pasos": [
       {
-       "clave": "3645127b95a56cbd",
-       "texto": "En «Documentos que te faltan» presiona «Subir PDF» en cada uno: PDF escaneado, legible, a color, de máximo 5 MB. Si alguno no te corresponde, presiona «No me aplica»."
+       "clave": "8c845871cba05a4d",
+       "texto": "Escribes tu trabajo con tu asesor. Cuando ya lo avala, lo confirmas en tu trámite y se abre el examen previo. Ahí tu sínodo lo lee completo y te dice qué corregir, para que llegues al examen definitivo sin sorpresas."
       },
       {
-       "clave": "acb99eab68765d14",
-       "texto": "Presiona «Enviar a validación»; mientras no lo hagas, Titulación no los revisa."
+       "clave": "49bced2e352754e1",
+       "texto": "Pide tres documentos. La solicitud de revisión, que firmas tú y tu asesor. El reporte de similitud de iThenticate, dentro del límite de tu modalidad. Y tu trabajo en PDF, con el oficio de aprobación del tema al inicio. Si tu tema ya cumplió dos años, agrega la solicitud de prórroga."
       },
       {
-       "clave": "42b30f9efe2ede99",
-       "texto": "Ahora Laura Ejemplo, de Titulación, revisa cada PDF y presiona «Formato correcto y legible», o «Devolver» con la observación. Lo devuelto aparece en «Corrige y vuelve a subir» y te llega por correo."
+       "clave": "290f9ecf0eb2a097",
+       "texto": "Titulación revisa cada documento. Si está bien, queda validado. Si no, te lo devuelve con una observación, lo corriges y lo envías otra vez. Solo cuando todos están validados puedes elegir la fecha."
       },
       {
-       "clave": "a91a5073e6158678",
-       "texto": "Los certificados y la constancia de inglés también se cotejan con el original. Llévalos al Departamento de Titulación cuando quieras; también puede llevarlos un amigo o familiar. Solo se comparan y se te devuelven."
+       "clave": "fb495d217c9dc759",
+       "texto": "Mientras tanto, define con tu asesor a tu sínodo. Son cinco personas: tres propietarios y dos suplentes, que entran si alguien falta. Elige a quienes conozcan tu tema. Tu coasesor, si lo tienes, no puede ser parte."
       },
       {
-       "clave": "06708e2843632ff5",
-       "texto": "Laura presiona «Cotejado con el original» y en tu lista cambia a «Original cotejado». Sin todos los cotejos no podrás programar tu examen definitivo."
+       "clave": "3c9603bb4bd08108",
+       "texto": "Habla con cada quien antes de proponer su nombre. Pregunta si acepta, si alcanza a leer tu trabajo en esas semanas, qué días tiene libres y a qué correo escribirle. Con esa conversación evitas la mayoría de los retrasos."
+      },
+      {
+       "clave": "10a63024b13c2e3d",
+       "texto": "La fecha debe estar, como mínimo, a diez días hábiles de tu solicitud. Si puedes, deja unos días más, para que tu sínodo lea con calma."
+      },
+      {
+       "clave": "f731fb7fe4e8400b",
+       "texto": "El examen dura dos horas y se programa entre las nueve de la mañana y las tres de la tarde. En la misma pantalla eliges el día, el lugar y una hora libre, y propones a tus cinco sinodales. El espacio queda apartado."
+      },
+      {
+       "clave": "4dfc4039ae238d2f",
+       "texto": "El examen es presencial. En línea solo procede en circunstancias especiales, como una pandemia, o si alguien no puede trasladarse. Esa opción viene deshabilitada: antes de pedir la fecha, explica la situación en el Departamento de Evaluación Profesional para que la habiliten en tu trámite."
+      },
+      {
+       "clave": "377f264f36bb2009",
+       "texto": "Tu propuesta llega a la Coordinación de Docencia de tu licenciatura, que la ratifica o cambia a alguien. La Subdirección Académica firma los oficios, y cada sinodal confirma que recibió el suyo."
+      },
+      {
+       "clave": "dbcb5cac7930bb15",
+       "texto": "En tu trámite ves quién ya confirmó y quién falta. No esperes al día del examen: si alguien tarda, envíale un recordatorio desde ahí y llámale."
+      },
+      {
+       "clave": "470d424f560df1e6",
+       "texto": "Del examen previo sales con observaciones. Atiéndelas con tu asesor: el trabajo corregido es el que vas a defender."
+      },
+      {
+       "clave": "c6fb04263aab9d77",
+       "texto": "Cuando estén atendidas, pide el voto aprobatorio. Lo firma tu asesor y lo firman los tres propietarios de tu examen previo. Con esa firma declaran que tu trabajo está listo para defenderse. Sin él no puedes seguir."
+      },
+      {
+       "clave": "7098573e87431de4",
+       "texto": "Con el voto firmado solicitas la sustentación, y recibes dos oficios. Uno autoriza la impresión de tu trabajo. El otro es la estructura capitular: la lista de tus capítulos, que firma el Director. Los dos van dentro de tu trabajo final."
       }
      ]
     },
     {
-     "titulo": "Examen previo y voto aprobatorio",
+     "titulo": "¿Qué documentos necesitas?",
      "pasos": [
       {
-       "clave": "02cd8364fb5babf7",
-       "texto": "Cuando Juan avale tu trabajo, presiona «Concluí el trabajo escrito y mi asesor lo avala para revisión». En «Solicitud de revisión del trabajo escrito» presiona «Generar y firmar»; Juan da su Vo. Bo. por correo."
+       "clave": "73e9e2d2098029a8",
+       "texto": "Con la autorización de impresión se abre tu expediente. Es largo, así que empieza a juntarlo desde antes. Primero, tus estudios: certificados de bachillerato, de licenciatura y de servicio social. Si tu bachillerato no fue de la Universidad ni incorporado, también su constancia de autenticación, que se tramita en esa escuela."
       },
       {
-       "clave": "9ac29c137555f65f",
-       "texto": "Sube tu reporte de similitud de iThenticate y tu trabajo en PDF, y envíalos a validación."
+       "clave": "a47231787fa29967",
+       "texto": "Después, tu identidad: acta de nacimiento, en copia certificada de este año, y CURP con la leyenda de validada por el Registro Civil. Si en tu certificado no aparecen Inglés C1 y C2, agrega tu constancia de inglés."
       },
       {
-       "clave": "88bc05663b3196ff",
-       "texto": "Con todos los documentos validados aparece «Elegir fecha y hora»; si falta alguno, la pantalla dice cuál. Elige fecha, lugar y hora, propone tres propietarios y dos suplentes, y presiona «Enviar solicitud al Coordinador de Docencia»."
+       "clave": "f5edb2065728b574",
+       "texto": "Siguen las constancias de no adeudo: la de la Biblioteca de la Facultad, la de la Biblioteca Central y la de la Dirección de Control Escolar. Esta última se pide en el Portal de alumnos, igual que el recibo de no adeudo a la Universidad."
       },
       {
-       "clave": "2cd3a840ba3e7940",
-       "texto": "El Coordinador de Docencia ratifica o cambia el sínodo y presiona «Firmar asignación». Cada sinodal presiona «Firmar de recibido»; en «Oficios a tus sinodales» ves quién falta y puedes «Enviar recordatorio»."
+       "clave": "4bec65a130ad0e56",
+       "texto": "También donas un libro a la Biblioteca de la Facultad. Elige uno de la lista de libros para donación y cómpralo pronto, porque puede tardar en llegar. Al donarlo recibes un comprobante en papel, que escaneas. La donación no caduca: puedes hacerla desde ahora."
       },
       {
-       "clave": "2c5b34d4f348510a",
-       "texto": "Después del previo, atiende las correcciones, escribe tu «Estructura capitular» y presiona «Generar el voto y pedir las firmas»: Juan y tus revisores lo firman."
+       "clave": "26af93498f462ac2",
+       "texto": "De tu trabajo entregas el PDF final, con sus oficios y su resumen; la carta para el Repositorio Institucional, de autorización, o de excepción si está en embargo con una revista; y un nuevo reporte de similitud. Suma los recibos de derechos de evaluación y del título, y tu comprobante de Seguimiento de Egresados."
       },
       {
-       "clave": "d8cbc3307c3fe3cb",
-       "texto": "Con el voto firmado, genera tu solicitud de sustentación; Titulación registra la autorización de impresión."
+       "clave": "68fb1be2c8567a35",
+       "texto": "Algunas modalidades agregan evidencias. En artículo, la constancia de índices y la carta de la revista sustituyen al reporte de similitud. En memoria, la constancia laboral. En autoempleo, tu participación y la constitución legal del negocio. En residencia, la constancia del investigador, el registro del proyecto y la de tu estancia."
+      },
+      {
+       "clave": "414d8e8ba335232b",
+       "texto": "En persona entregas nueve fotografías en blanco y negro: tres de semitítulo y seis óvalo miñón. También, una memoria USB con tu trabajo para cada sinodal. Y revisa el plazo: si ya pasaron más de diez años, necesitas la autorización de los Consejos, con una solicitud y tu currículum."
+      },
+      {
+       "clave": "def6b6fd59fd709d",
+       "texto": "La lista completa está en tu trámite, con el estado de cada documento. Dos formatos los llena la plataforma y solo los firmas. Los demás los entregas poco a poco, en el orden que quieras. Pero envíalos a validación: mientras no lo hagas, Titulación no los revisa."
+      },
+      {
+       "clave": "97078c3542377f57",
+       "texto": "Falta el cotejo: comprobar que tus PDF son iguales a los originales. Llevas al Departamento de Titulación tus certificados y tu constancia de inglés, los comparan y te los devuelven ahí mismo."
+      },
+      {
+       "clave": "0d6fc0b96c8730de",
+       "texto": "Puedes ir desde que envías tus archivos, sin esperar a que los validen, y también puede ir por ti un amigo o familiar. No lo dejes al final: con un solo cotejo pendiente no podrás elegir la fecha de tu examen definitivo."
       }
      ]
     },
     {
-     "titulo": "Examen definitivo y resultado",
+     "titulo": "¿Cómo presentar tu examen definitivo?",
      "pasos": [
       {
-       "clave": "77655dc0b8c28587",
-       "texto": "En «Documentación para la evaluación profesional» sube tu trabajo final con el oficio de autorización de impresión, el resumen, la carta del Repositorio Institucional y tus recibos de pago."
+       "clave": "16e852d928eea997",
+       "texto": "Con todo validado y cotejado, tu trámite te deja elegir la fecha del examen definitivo. Aplican las mismas reglas que en el previo: diez días hábiles de anticipación, y cinco sinodales."
       },
       {
-       "clave": "757dd9b9967eb68c",
-       "texto": "Genera y firma la solicitud de evaluación profesional y el formato de datos para tu título. Fotografías y memorias USB se entregan en persona."
+       "clave": "7e8de76fc0cc9906",
+       "texto": "Si tu sínodo puede continuar, consérvalo: ya conoce tu trabajo. Cuida el orden en que lo propones. El primer propietario es presidente; el segundo, secretario; el tercero, vocal. Los dos suplentes entran si alguien falta."
       },
       {
-       "clave": "6820be1baa98ec9b",
-       "texto": "Con todo validado y cotejado, presiona «Elegir fecha y hora», propone tu jurado y envíalo al Coordinador de Docencia. Si falta un cotejo, la pantalla te dice cuál."
+       "clave": "3b82aa16d6483908",
+       "texto": "El camino ya lo conoces: la Coordinación de Docencia ratifica, la Subdirección Académica firma los oficios y cada sinodal confirma. Al hablar con cada quien, pregunta algo más: si su firma electrónica de la Universidad estará vigente ese día."
       },
       {
-       "clave": "69037542e3cfda1e",
-       "texto": "Presentas tu examen. Laura registra el resultado y el número de acta, y en tu trámite aparece «Completaste todas las etapas»."
+       "clave": "65479c64155d4181",
+       "texto": "Antes del examen, entrega a cada sinodal la memoria USB con tu trabajo. Prepara tu exposición y ensáyala. Y repasa las observaciones del previo: qué te pidieron y cómo lo atendiste."
       },
       {
-       "clave": "2fbe87650746be44",
-       "texto": "Si el resultado es «Aplazado», tu trámite regresa a «Elegir fecha y hora», con tu sínodo anterior ya propuesto; tus documentos validados y cotejados se conservan."
+       "clave": "c2279ea8cef1ac46",
+       "texto": "Al terminar, tu jurado decide. Puedes aprobar con mención honorífica, por unanimidad o por mayoría de votos. El cuarto resultado es aplazado."
+      },
+      {
+       "clave": "367a05278c440c73",
+       "texto": "Aplazado no es empezar de nuevo. Tus documentos siguen validados y cotejados, y puedes proponer al mismo sínodo. Solo eliges otra fecha, con los mismos diez días hábiles de anticipación."
+      },
+      {
+       "clave": "1f2a6db93ca64fb6",
+       "texto": "Si apruebas, Titulación registra el resultado y el número de tu acta, y tu trámite queda con todas las etapas completas."
       }
      ]
     }
@@ -700,86 +764,122 @@
    "rutas": [
     "titulacion/licenciatura"
    ],
-   "pasos": 14,
+   "pasos": 23,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
       {
-       "clave": "8f336ea356a8901c",
-       "texto": "Sin trabajo escrito hay tres opciones: aprovechamiento académico, EGEL y créditos en estudios avanzados. Cambian los requisitos del principio; todas terminan en la toma de protesta."
+       "clave": "0487046e77f0adb3",
+       "texto": "Sin trabajo escrito hay tres opciones: el aprovechamiento académico, que reconoce tu trayectoria; el EGEL, que es un examen nacional; y los créditos en estudios avanzados. Cambia lo que cada una pide al principio, pero todas terminan igual: en la toma de protesta."
+      },
+      {
+       "clave": "dcca09226d07f573",
+       "texto": "El camino tiene tres etapas. Pides la opción y demuestras que cumples. Reúnes tus documentos, que Titulación valida y coteja con los originales. Y tomas protesta ante el Director."
       }
      ]
     },
     {
-     "titulo": "Eliges tu opción",
+     "titulo": "¿Cuál es para ti?",
      "pasos": [
       {
-       "clave": "bdb47149f09ace67",
-       "texto": "Abre el menú, entra a «Mi trámite de licenciatura» y despliega «Sin trabajo escrito»: «Aprovechamiento académico», «Examen General de Egreso (EGEL)» y «Créditos en estudios avanzados»."
+       "clave": "f2b2f1c852468c89",
+       "texto": "El aprovechamiento académico reconoce tu trayectoria. Pide promedio general de ocho punto cinco o más, la carrera sin interrupciones y sin materias reprobadas, la mitad de los créditos cursados en la Universidad y ninguna sanción. Y tiene fecha límite: lo solicitas dentro del primer año después de concluir."
       },
       {
-       "clave": "21e6e7787b3c1184",
-       "texto": "Aprovechamiento pide promedio de 8.5 o más, sin materias reprobadas, dentro del primer año después de concluir. El EGEL es para Civil, Mecánica, Computación y Electrónica. Créditos se pide antes de inscribirte a los estudios avanzados."
+       "clave": "6b1c6490ab7bda61",
+       "texto": "El EGEL es el examen de egreso del CENEVAL. En la Facultad aplica para Civil, Mecánica, Computación y Electrónica. Debes presentarlo en una sede de la Universidad y obtener un resultado satisfactorio o sobresaliente. Primero tramitas la solicitud y después lo presentas; al revés no cuenta."
       },
       {
-       "clave": "c6f7ce917725f012",
-       "texto": "Si eliges el EGEL, marca la «Convocatoria»: «Pagando menos» o nacional. Solo cuenta si lo presentas en sede UAEM."
+       "clave": "85d138a9c1c007dc",
+       "texto": "Los créditos en estudios avanzados te sirven si vas a seguir estudiando algo afín a tu carrera. De un diplomado superior o una especialidad cubres todos los créditos; de una maestría, el setenta y cinco por ciento. La autorización se pide antes de inscribirte."
       },
       {
-       "clave": "9dc0a28bfc1c437a",
-       "texto": "Marca el aviso de privacidad, presiona «Iniciar mi trámite», confirma, llena «Tus datos» y presiona «Guardar datos»."
+       "clave": "b50caff118f520a9",
+       "texto": "Cuando tengas clara tu opción, abre tu trámite en «Mi trámite de licenciatura». Solo puedes tener una activa. Antes de iniciar, lee sus requisitos completos ahí mismo."
+      },
+      {
+       "clave": "ba5f717c58deddac",
+       "texto": "Registras tus datos una sola vez, y con ellos se llenan tus formatos. Escribe tu nombre completo y con acentos, tal como debe aparecer en tu título."
       }
      ]
     },
     {
-     "titulo": "Solicitud de tu opción",
+     "titulo": "¿Cómo se solicita cada opción?",
      "pasos": [
       {
-       "clave": "91946665bb68377e",
-       "texto": "En aprovechamiento, en «Solicitud de la opción» presiona «Generar y firmar», firma, y sube tu certificado, tu historial académico sellado y tu certificado de servicio social. Envíalos a validación."
+       "clave": "d21161e2d314d4eb",
+       "texto": "La solicitud la llena la plataforma con tus datos y tú la firmas ahí mismo. En aprovechamiento la acompañas con tu certificado de licenciatura, del Portal de alumnos; tu historial académico, que Control Escolar firma y sella; y tu certificado de servicio social."
       },
       {
-       "clave": "313475fa1178eb79",
-       "texto": "En el EGEL elige «Primera vez» o «Segunda vez», genera y firma tu solicitud. Después de presentarlo, en «Registro y resultado del EGEL» captura la fecha y tu testimonio y sube tu reporte del CENEVAL. Si obtienes «Aún no satisfactorio», presiona «Presentar el EGEL por segunda vez»: genera y firma tu nueva solicitud y, al presentarlo, sube tu nuevo comprobante y tu nuevo reporte."
+       "clave": "9a723c563ac4f9f5",
+       "texto": "El EGEL lleva cuatro pasos. Presentas la solicitud con tus dos certificados, el de licenciatura y el de servicio social, y tres fotografías óvalo miñón. Te registras y pagas en la convocatoria que elegiste. Presentas el examen. Y subes a tu trámite el reporte de resultados del CENEVAL."
       },
       {
-       "clave": "bab5a9000398d6f6",
-       "texto": "En créditos escribe los estudios avanzados que cursarás y presiona «Generar y firmar»: debe quedar fechada antes de iniciarlos. Titulación registra la autorización y recibes tu «Carta de afinidad»."
+       "clave": "28c0eed7f92f51df",
+       "texto": "Hay dos convocatorias. En «Pagando menos» cubres la mitad del costo, y el registro es en la Dirección de Estudios Profesionales. En la nacional, el registro es en la Facultad de Contaduría. Guarda tu comprobante de registro y pago, porque también lo subes."
       },
       {
-       "clave": "e2a1a8afff7d03ff",
-       "texto": "Al concluir, en «Estudios avanzados cursados» sube la carta de aceptación, el dictamen de equivalencia y el certificado de créditos."
+       "clave": "e4229c892a8a68cf",
+       "texto": "Si tu resultado es aún no satisfactorio, cuenta como evaluación aplazada. Después de seis meses puedes presentarlo por segunda vez, con una nueva solicitud, un nuevo registro y un nuevo reporte. Es la última oportunidad: si no lo logras, tendrás que elegir otra opción."
+      },
+      {
+       "clave": "5fb5c386aa97ccd4",
+       "texto": "En créditos, el orden lo es todo. Presentas la solicitud con tus certificados y el plan de estudios oficial. Tu Coordinación de Docencia dictamina si es afín a tu carrera. La Subdirección Académica autoriza, y recibes la carta de afinidad. Hasta entonces te inscribes."
+      },
+      {
+       "clave": "4588b0130604d326",
+       "texto": "Si esos estudios no son de la UAEMéx, agrega el registro del programa ante la Dirección General de Profesiones. Al terminar, entregas la carta de aceptación, con fecha posterior a la de afinidad; el dictamen de equivalencia de la Secretaría de Investigación; y el certificado de los créditos cubiertos."
+      },
+      {
+       "clave": "499f09d8cdd9c9d6",
+       "texto": "Todo se entrega en la página de tu trámite. En cualquier opción, Titulación revisa cada documento: si está bien, lo valida; si no, lo devuelve con una observación, lo corriges y lo envías otra vez."
       }
      ]
     },
     {
-     "titulo": "Documentos para la toma de protesta",
+     "titulo": "¿Qué documentos necesitas?",
      "pasos": [
       {
-       "clave": "111c74231f8f8454",
-       "texto": "En «Documentación para la toma de protesta» sube tus documentos y recibos. El «Formato de datos personales (para el título)» no se sube: presiona «Generar y firmar»."
+       "clave": "3eb7a0f24ab2896a",
+       "texto": "Con tu opción acreditada, reúnes los documentos de la toma de protesta. Primero, tu certificado de bachillerato; si no fue de la Universidad ni incorporado, también su constancia de autenticación. Tu acta de nacimiento, en copia certificada de este año. Y tu CURP, con la leyenda de validada por el Registro Civil."
       },
       {
-       "clave": "dbdef58531404e47",
-       "texto": "Presiona «Enviar a validación». Laura Ejemplo, de Titulación, presiona «Formato correcto y legible» o «Devolver»; lo devuelto lo corriges en «Corrige y vuelve a subir»."
+       "clave": "f5edb2065728b574",
+       "texto": "Siguen las constancias de no adeudo: la de la Biblioteca de la Facultad, la de la Biblioteca Central y la de la Dirección de Control Escolar. Esta última se pide en el Portal de alumnos, igual que el recibo de no adeudo a la Universidad."
       },
       {
-       "clave": "a742af4b1abef81e",
-       "texto": "Los certificados, el historial y la constancia de inglés se cotejan con el original: llévalos al Departamento de Titulación cuando quieras, tú o un amigo o familiar. En tu lista aparece «Original cotejado»."
+       "clave": "4bec65a130ad0e56",
+       "texto": "También donas un libro a la Biblioteca de la Facultad. Elige uno de la lista de libros para donación y cómpralo pronto, porque puede tardar en llegar. Al donarlo recibes un comprobante en papel, que escaneas. La donación no caduca: puedes hacerla desde ahora."
+      },
+      {
+       "clave": "e23db567cf165189",
+       "texto": "Cierras la lista con dos recibos, el de derechos de evaluación y el de expedición del título; tus datos para el título, que solo firmas; y tu comprobante de Seguimiento de Egresados. En EGEL y en créditos, agrega la constancia de inglés si tu certificado no la incluye. Y entregas nueve fotografías en papel."
+      },
+      {
+       "clave": "94b919d5c4eb78c3",
+       "texto": "La lista completa, con el estado de cada documento, está en tu trámite. Entrégalos poco a poco, pero envíalos a validación: mientras no lo hagas, Titulación no los revisa. Si ya pasaron más de diez años, en EGEL y en créditos también verás la solicitud para que los Consejos te autoricen."
+      },
+      {
+       "clave": "38888b1baeef34eb",
+       "texto": "Falta el cotejo: comprobar que tus PDF son iguales a los originales. Llevas tus certificados, tu historial y tu constancia de inglés al Departamento de Titulación, los comparan y te los devuelven ahí mismo. También puede llevarlos un amigo o familiar."
       }
      ]
     },
     {
-     "titulo": "Toma de protesta",
+     "titulo": "¿Cómo es la toma de protesta?",
      "pasos": [
       {
-       "clave": "28eb79dd80202e00",
-       "texto": "Con todo validado y cotejado, Titulación te cita: en «Fecha, hora y lugar de la toma de protesta» ves la cita; preside el Director y es secretario el Subdirector Académico."
+       "clave": "0d932ac03bf1b715",
+       "texto": "Aquí no propones fecha ni sínodo. Con todo validado y cotejado, Titulación te cita. Preside el Director, y el Subdirector Académico es el secretario. Rindes protesta y se registra tu acta."
       },
       {
-       "clave": "5a791f6b2c1e0060",
-       "texto": "Preséntate puntualmente. Laura registra el resultado y el número de acta, y tu trámite queda «Concluido». Si el resultado es «Aplazado», Titulación te cita de nuevo; tus documentos se conservan."
+       "clave": "d13ff3d8c320a2e6",
+       "texto": "La fecha, la hora y el lugar aparecen en tu trámite. Preséntate puntualmente. Si algo impide realizarla y se registra como aplazada, Titulación te cita de nuevo, y tus documentos validados y cotejados se conservan."
+      },
+      {
+       "clave": "186657d25f19126d",
+       "texto": "Después, Titulación registra el resultado y el número de tu acta, y tu trámite queda concluido."
       }
      ]
     }
@@ -996,14 +1096,14 @@
    "rutas": [
     "titulacion/pendientes"
    ],
-   "pasos": 17,
+   "pasos": 21,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
       {
-       "clave": "bbe7582937e8aa66",
-       "texto": "Puedes participar en una titulación con tres papeles: como asesor acompañas y das tu visto bueno; como revisor evalúas el trabajo; como sinodal formas parte del jurado."
+       "clave": "f4d9f645edebeed9",
+       "texto": "En una titulación puedes tener tres papeles. Como asesor o director acompañas el trabajo y respondes por él. Como revisor evalúas un protocolo sin saber de quién es. Y como sinodal lees el trabajo terminado y examinas al pasante. En los tres, alguien espera tu respuesta para avanzar."
       }
      ]
     },
@@ -1011,28 +1111,32 @@
      "titulo": "¿Qué hacer si te designan asesor o director de tesis?",
      "pasos": [
       {
-       "clave": "62889fb9bc22166c",
-       "texto": "Cuando te piden una firma te llega un correo con tu enlace. Con sesión, también la ves en «Trámites», en «Firmas de documentos», y, en licenciatura, en «Me toca atender», con el botón «Atender»."
+       "clave": "6d214ebf33c90dfc",
+       "texto": "Como asesor de licenciatura, tu firma aparece en tres momentos. En el protocolo, donde avalas el tema. En la solicitud del examen previo, donde avalas el trabajo terminado. Y en el voto aprobatorio, donde declaras que está listo para defenderse."
       },
       {
-       "clave": "85640011080da8ac",
-       "texto": "En licenciatura firmas el protocolo y das tu Vo. Bo. a las solicitudes del pasante. Si ves «Aún no es tu turno: primero firma el pasante», espera su correo."
+       "clave": "0bf04d15b7acc0a9",
+       "texto": "Antes de firmar, lee la versión completa. Comprueba que el alcance quepa en dos años, que es lo que dura el tema reservado, y que el reporte de similitud esté dentro del límite: veinte por ciento, o quince en el ensayo. Mientras falte tu firma, el trámite se detiene."
       },
       {
-       "clave": "7a34a4eb6fb60c40",
-       "texto": "Abre el documento, revisa el recuadro de tu firma, dibuja tu garabato o usa «Firmar desde mi celular (QR)» y presiona «Firmar». En licenciatura necesitas una cuenta con ese mismo correo."
+       "clave": "958a3f7da0255726",
+       "texto": "Cada firma te llega por correo. También se reúnen en un solo lugar, «Firmas de documentos», junto con las demás que tengas pendientes. Primero firma el pasante; después, tú."
       },
       {
-       "clave": "bc435d0f5a4add14",
-       "texto": "En «Me toca atender», abre la pestaña «Mis asesorados»: ves en qué etapa va cada estudiante de licenciatura y qué le falta."
+       "clave": "70ebfa56839d587f",
+       "texto": "Ahí mismo lees el documento y dibujas tu firma, en la computadora o desde tu celular. Para firmar en licenciatura necesitas tu cuenta, con el mismo correo que registró el pasante."
       },
       {
-       "clave": "2182a51d9530c4e2",
-       "texto": "Si eres coasesor, firmas el protocolo y el aval de coasesoría, pero no das Vo. Bo., no firmas el voto aprobatorio y no formas parte del jurado."
+       "clave": "93b4fd96085760c8",
+       "texto": "Si eres coasesor, tu papel es otro. Firmas el protocolo, y los Consejos de la Facultad avalan tu participación. No firmas el voto aprobatorio ni formas parte del sínodo."
       },
       {
-       "clave": "69c3ac020feb3d97",
-       "texto": "En posgrado, como director, firmas el voto aprobatorio y las solicitudes de examen previo y definitivo desde tu enlace, sin cuenta: «He leído el documento», tu firma y «Firmar»."
+       "clave": "103c5593fcb3f033",
+       "texto": "Tu trabajo no es solo firmar. En «Mis asesorados» ves en qué etapa va cada estudiante y qué le falta. Revísalo de vez en cuando: un trámite detenido casi siempre necesita una llamada."
+      },
+      {
+       "clave": "d80e7acd9007e2f5",
+       "texto": "En posgrado, como director de tesis, también son tres momentos: la solicitud del examen previo, el voto aprobatorio y la solicitud del examen de grado. Cada una te llega por correo, con un enlace personal para firmarla."
       }
      ]
     },
@@ -1040,24 +1144,32 @@
      "titulo": "¿Qué hacer si te designan revisor?",
      "pasos": [
       {
-       "clave": "3a4015e57b5edabd",
-       "texto": "Abre el menú, entra a «Titulación de licenciatura», luego a «Me toca atender», y abre la pestaña «Protocolos por revisar»: ves la fecha límite y el semáforo. Presiona «Evaluar»."
+       "clave": "da483d95b162dede",
+       "texto": "Cada protocolo lo leen tres integrantes del comité de la licenciatura. El asesor nunca revisa a su propio asesorado. Por lo general, un sorteo propone a quienes llevan menos revisiones, para repartir el trabajo."
       },
       {
-       "clave": "834b933e80713e5d",
-       "texto": "Presiona «Abrir el protocolo (PDF)». La revisión es doble ciego: el pasante recibirá tus observaciones como «Revisor N»."
+       "clave": "805f68fc958981eb",
+       "texto": "Tienes tres días hábiles para la primera revisión, y siete si es una versión corregida. El pasante espera a los tres revisores: con que uno se atrase, nadie avanza."
       },
       {
-       "clave": "75614e388a84502a",
-       "texto": "Elige «Se aprueba» o «No se aprueba» y si «Requiere revisión del coordinador». Escribe tus recomendaciones de forma y de fondo; con «Subir anexo» agregas tu archivo comentado, y la plataforma borra el autor."
+       "clave": "bf21830199264745",
+       "texto": "La revisión es doble ciego. Recibes una copia sin el nombre del pasante ni el de su asesor, y el pasante leerá tus comentarios como Revisor uno, dos o tres. No firmes tus comentarios ni des pistas de quién eres."
       },
       {
-       "clave": "bb81b0817e9bb73d",
-       "texto": "Presiona «Guardar borrador» para seguir después, o «Firmar y enviar»."
+       "clave": "2fe762826d383225",
+       "texto": "Evalúa dos cosas. La forma: redacción, estructura, figuras y referencias. Y el fondo: que el problema importe, que el objetivo sea claro, que el método lo alcance y que el tiempo sea suficiente. Si cumple, propones aprobarlo. Si no, explica qué corregir."
       },
       {
-       "clave": "4c8301b2c36791d5",
-       "texto": "Los propietarios del examen previo son revisores del trabajo escrito: cuando el pasante genera el voto aprobatorio, te llega el correo para firmarlo."
+       "clave": "0cf3c993382665ca",
+       "texto": "Escribe observaciones que se puedan atender. «Falta claridad» no le dice qué hacer. «Precisa cuántas pruebas harás y con qué equipo compararás los resultados», sí."
+      },
+      {
+       "clave": "4e8091d2c3355611",
+       "texto": "Los protocolos te esperan en «Me toca atender», cada uno con su fecha límite. Ahí lees la copia, escribes tus recomendaciones, y puedes agregar un archivo comentado; la plataforma le borra el autor."
+      },
+      {
+       "clave": "0e17e8552ad41cdf",
+       "texto": "Puedes guardar un borrador y seguir después. Cuando firmas y envías, tu opinión llega a la Coordinación, que reúne las tres y comunica el resultado. Si hubo correcciones, la nueva versión regresa contigo."
       }
      ]
     },
@@ -1065,24 +1177,28 @@
      "titulo": "¿Qué hacer si te designan sinodal?",
      "pasos": [
       {
-       "clave": "d12c2ebf1f37a951",
-       "texto": "En licenciatura, en «Me toca atender» presiona «Atender», revisa «Ver mi oficio (PDF)» y «Descargar el trabajo escrito (PDF)», y presiona «Firmar de recibido». El examen entra a tu calendario."
+       "clave": "6b0aea98c9539007",
+       "texto": "Si te proponen como sinodal de licenciatura, la Coordinación lo ratifica y recibes un oficio. Confirma que lo recibiste y lee el trabajo completo antes de la fecha. En el examen previo le dices al pasante qué corregir. Y, si eres propietario, después firmas el voto aprobatorio."
       },
       {
-       "clave": "8b3ca55a759fd468",
-       "texto": "En posgrado abres el enlace del visto bueno y respondes las tres preguntas; un «No» detiene la programación hasta que Estudios Avanzados decida."
+       "clave": "e5e7e6cb0cbe8b07",
+       "texto": "El oficio y el trabajo escrito están en «Me toca atender». Al firmar de recibido, el examen entra a tu calendario. Si algo te impide asistir, avisa de inmediato, para que entre un suplente."
       },
       {
-       "clave": "d1ce1fbfd2822707",
-       "texto": "Si ya registraste en tu perfil la vigencia de tu firma electrónica UAEMéx, con la que se firma el acta en el SICDE, aquí aparece esa fecha; si no, escríbela. Escribe también tu fecha de ingreso a la Universidad: preside quien tiene más antigüedad. Firma."
+       "clave": "9e02bcc2736327da",
+       "texto": "En posgrado das primero tu visto bueno, con tres respuestas: si la tesis está concluida, si te la entregaron y si puedes revisarla en el periodo solicitado. Responde con franqueza: un no detiene la propuesta hasta que Estudios Avanzados la revise, y eso es mejor que un examen sin leer la tesis."
       },
       {
-       "clave": "2245a2b390f9c037",
-       "texto": "Al programarse el examen recibes la invitación; presiona «Acusar de recibido»."
+       "clave": "6874302558abbb4a",
+       "texto": "También confirmas hasta cuándo está vigente tu firma electrónica de la Universidad. En el examen de grado debe cubrir, al menos, un mes después de la fecha. Si vence antes, renuévala a más tardar cinco días antes del examen. Sin ella no puedes firmar el acta, y el egresado no termina."
       },
       {
-       "clave": "972fb53815b03b0b",
-       "texto": "En «Mi perfil», registra «Vigencia de mi firma electrónica UAEMéx» y presiona «Guardar». Si falta, el personal puede enviarte un recordatorio, y si al programar un examen tu firma no está vigente, recibes un aviso urgente."
+       "clave": "a9c2a33811c21642",
+       "texto": "Y das tu fecha de ingreso a la Universidad, porque de ella depende tu lugar. Preside quien tiene más antigüedad y es secretario quien tiene menos. Si el Director de la Facultad es parte del sínodo, preside el Director."
+      },
+      {
+       "clave": "21e5758794e45f26",
+       "texto": "Registra desde hoy la vigencia de tu firma electrónica en tu perfil. Así no te la piden en cada examen, y recibes un aviso cuando no alcance."
       }
      ]
     }
@@ -1102,46 +1218,50 @@
    "rutas": [
     "titulacion/gestion"
    ],
-   "pasos": 9,
+   "pasos": 10,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
       {
-       "clave": "592b2a39ed8cda95",
-       "texto": "Cada documento se revisa dos veces. Primero validas que el PDF sea correcto y legible. Después lo cotejas: lo comparas con el original, que se devuelve en ese momento."
+       "clave": "d497db0d4d229668",
+       "texto": "Cada documento pasa por dos comprobaciones, y cada una responde una pregunta distinta. Validar: ¿el PDF es el correcto y se lee bien? Cotejar: ¿el PDF es igual al original? Con las dos, el documento está completo."
       },
       {
-       "clave": "49ce426fafe82c92",
-       "texto": "Abre el menú, entra a «Titulación de licenciatura» y luego a «Validar trámites», marca «Solo con documentos por validar» y presiona «Filtrar». La columna «Por validar» dice cuántos esperan revisión."
+       "clave": "6115d4fb627eeff2",
+       "texto": "Al validar, revisa cuatro cosas. Que sea el documento que se pide. Que esté completo, con todas sus hojas. Que se lean los sellos y las firmas. Y que esté a nombre del pasante y vigente: el acta de nacimiento, por ejemplo, debe ser una copia certificada de este año."
       },
       {
-       "clave": "c5c0938cf44b2e15",
-       "texto": "Presiona el folio del trámite de Regina Ejemplo. Si nadie lo atiende, presiona «Asignarme» para quedar como responsable."
+       "clave": "32fd66d7348fa8c0",
+       "texto": "Si algo falla, devuélvelo con una explicación que diga qué hacer. «Está mal» provoca otro error. «Falta el reverso: escanea las dos caras» se corrige a la primera. El pasante recibe tu observación por correo."
       },
       {
-       "clave": "85df49f190d9e20c",
-       "texto": "En los documentos «Por validar» presiona «Abrir PDF». Primera validación: si el formato es correcto y se lee bien, presiona «Formato correcto y legible» y el documento queda «Validado»."
+       "clave": "db8cc0bd28fd0200",
+       "texto": "Los trámites que esperan están en «Validar trámites», y puedes ver solo los que tienen documentos por validar. Al tomar uno, quedas como responsable: el pasante sabe quién lo atiende y nadie duplica tu trabajo."
       },
       {
-       "clave": "135d327a495f7690",
-       "texto": "Si algo está mal, escribe qué debe corregir en «Observaciones» y presiona «Devolver». Regina recibe un correo y una notificación, ve el documento «Con observaciones», sube el corregido y lo envía otra vez."
+       "clave": "3c6fa8bb2eb000e1",
+       "texto": "Cada documento tiene ahí mismo el PDF, la validación y el espacio para tu observación."
       },
       {
-       "clave": "5215457680cfd9f8",
-       "texto": "Segunda validación: los documentos que piden original dicen «Original sin cotejar». Regina, o un amigo o familiar, lleva los originales al Departamento de Titulación en cualquier momento del trámite; no se sellan."
+       "clave": "a9da6e1ce5431f6e",
+       "texto": "Después viene el cotejo. Pones el original junto al PDF y compruebas que sean iguales. Lo devuelves en ese momento, y no le pones sellos."
       },
       {
-       "clave": "7db48e143cec52fe",
-       "texto": "Compara el original con el PDF y presiona «Cotejado con el original». Queda «Cotejado con el original por Laura Ejemplo» con la fecha. Si te equivocaste, presiona «Retirar cotejo», antes de que el examen tenga fecha."
+       "clave": "7338159b95473ca5",
+       "texto": "Facilítalo. Los originales los puede llevar el pasante, un amigo o un familiar. Recíbelos en cualquier momento del trámite, aunque el PDF todavía no esté validado. Así nadie da una vuelta de más."
       },
       {
-       "clave": "ba441d152495cc84",
-       "texto": "Ahora Regina ve «Original cotejado» en cada documento; mientras falte alguno, ve «Falta cotejar el original»."
+       "clave": "8c1dac637ad1bf80",
+       "texto": "No todo se coteja. Sí los certificados de bachillerato, de licenciatura y de servicio social; también el historial académico y la constancia de inglés; y, en la opción por créditos, el certificado de estudios avanzados."
       },
       {
-       "clave": "152bf2f045fbea10",
-       "texto": "Solo con todos los documentos validados y cotejados puede elegir la fecha de su examen definitivo; si falta alguno, Traza FI le dice cuál."
+       "clave": "cc5bd458dbc03545",
+       "texto": "Al registrar un cotejo quedan tu nombre y la fecha. ¿Te equivocaste? Puedes retirarlo y hacerlo bien, pero solo antes de que el examen tenga fecha."
+      },
+      {
+       "clave": "b036b0e5a90406f5",
+       "texto": "Tu trabajo abre el siguiente paso. Con todos los documentos validados y todos los originales cotejados, el pasante puede elegir la fecha de su examen. Mientras falte uno solo, su trámite le dice cuál."
       }
      ]
     }
@@ -1161,42 +1281,46 @@
    "rutas": [
     "posgrado/gestion"
    ],
-   "pasos": 8,
+   "pasos": 9,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
       {
-       "clave": "d01959057c6ecb0c",
-       "texto": "Cada documento se revisa dos veces. Primero validas que el PDF sea correcto y legible. Después lo cotejas con el original. Con todo cotejado, se emite el oficio."
+       "clave": "375d6506ddb21f98",
+       "texto": "En el trámite de grado, cada documento pasa por dos comprobaciones. Validar: ¿el PDF es el correcto y se lee bien? Cotejar: ¿el PDF es igual al original? Con las dos, el documento está completo."
       },
       {
-       "clave": "40ccbd297df6f9e0",
-       "texto": "Abre el menú, entra a «Obtención de grado» y luego a «Validar trámites de grado», y presiona «Documentos por validar»."
+       "clave": "62668f56b66b0926",
+       "texto": "El acta de nacimiento tiene una regla propia: debe traer código QR, con el que se comprueba que es auténtica. Si no lo tiene, no la valides; devuélvela, y pide una copia certificada que sí lo incluya."
       },
       {
-       "clave": "e91eb30c9d3d734c",
-       "texto": "Presiona el folio del trámite de Pedro Ejemplo y abre «1. Requisitos y cotejo». Revisa cada documento «En revisión» con «Ver PDF»."
+       "clave": "3e24d2b2eae79364",
+       "texto": "Cuando devuelvas un documento, explica qué hacer. «Está mal» provoca otro error. «Falta el reverso: escanea las dos caras» se corrige a la primera. El egresado lee tu observación junto al documento."
       },
       {
-       "clave": "2f299f77903af415",
-       "texto": "Primera validación: presiona «Formato correcto y legible». En el acta de nacimiento marca antes «Tiene código QR»."
+       "clave": "5eac7431d6f875ca",
+       "texto": "En «Validar trámites de grado» ves cuáles tienen documentos por validar. Dentro de cada trámite, los requisitos están juntos, con su PDF y el lugar para validarlos o devolverlos."
       },
       {
-       "clave": "e0af88dc9816f3af",
-       "texto": "Si algo está mal, escribe por qué se devuelve y presiona «Devolver». Pedro lo ve en «Corregir» con tu observación."
+       "clave": "3cc78a082a9fb4a3",
+       "texto": "Para el cotejo pones el original junto al PDF y compruebas que sean iguales. Lo devuelves en ese momento, y no le pones sellos."
       },
       {
-       "clave": "fd0eb241459b5b3a",
-       "texto": "Segunda validación: Pedro, o un amigo o familiar, lleva los originales a Estudios Avanzados en cualquier momento. Compáralos y presiona «Cotejado con el original»; con «Retirar cotejo» lo deshaces."
+       "clave": "51a1f952e86e2305",
+       "texto": "Los originales los puede llevar el egresado, un amigo o un familiar. Recíbelos en cualquier momento, aunque el PDF todavía no esté validado."
       },
       {
-       "clave": "9dfa1042bca1ba43",
-       "texto": "Cuando todo esté validado y cotejado, en «Cotejo de originales» captura las fechas y la hora y presiona «Registrar cotejo y emitir oficio». El botón está desactivado mientras falte algo."
+       "clave": "63be9cefe74a9841",
+       "texto": "Se cotejan los certificados, el parcial del posgrado y el total de licenciatura, y la cédula profesional de licenciatura. En doctorado, también el certificado y la cédula de maestría."
       },
       {
-       "clave": "9f3b95235233fdd7",
-       "texto": "El oficio pasa a firma de la Coordinación de Estudios Avanzados. Pedro recibe «Cotejo realizado» y, con el oficio firmado, ya puede proponer su sínodo."
+       "clave": "af2e026226bba4fa",
+       "texto": "Con todo validado y cotejado registras el día y la hora, y la plataforma emite el oficio de cotejo. Lo firma la Coordinación de Estudios Avanzados. Con esa firma, el egresado ya puede proponer su sínodo."
+      },
+      {
+       "clave": "072a02dd1c7b3777",
+       "texto": "El cotejo se registra al final de los requisitos del mismo trámite. Mientras falte un documento, el botón está desactivado."
       }
      ]
     }
@@ -1207,7 +1331,7 @@
    "guion": "profesor/primeros_pasos/01_activar_tu_cuenta_y_ver_tus_oficios",
    "titulo": "¿Cómo activar tu cuenta de profesor y consultar tus oficios?",
    "modulo": "Primeros pasos",
-   "resumen": "Crea tu cuenta con tu correo institucional, verifícala y encuentra los oficios dirigidos a ti.",
+   "resumen": "Qué necesitas, cómo te reconoce la plataforma y dónde quedan los oficios dirigidos a ti.",
    "para": "profesorado",
    "roles": [
     "profesor"
@@ -1225,32 +1349,32 @@
        "texto": "Con tu cuenta de profesor encuentras en un solo lugar los oficios dirigidos a ti, con su fecha, su número y su PDF firmado, sin buscarlos entre tus correos."
       },
       {
-       "clave": "bead1d5bd6de2387",
-       "texto": "Abre Traza FI en tu navegador y presiona «Crear mi cuenta»."
+       "clave": "0c8d4557b43044a6",
+       "texto": "Ten a la mano tu correo institucional de personal, no uno de alumno. Tu nombre, como aparece en tus oficios. Y, para tu perfil, tu número de empleado y tu tipo de plaza."
       },
       {
-       "clave": "766beeecbdc35d9a",
-       "texto": "Escribe tu nombre completo, como aparece en tus oficios. Si coincide con el directorio de profesores, aparece un recuadro: marca «Soy profesor(a) de la Facultad de Ingeniería» y ya no te pide número de cuenta."
+       "clave": "c74e47fa2262aa93",
+       "texto": "Traza FI ya te conoce por el directorio de profesores. Escribes tu nombre completo; si coincide con el que está registrado, aparece un recuadro para confirmar que eres profesor o profesora, y ya no te pide número de cuenta."
       },
       {
-       "clave": "a83c26b16410416c",
-       "texto": "Elige tu género y escribe tu correo institucional de la UAEMéx, no uno de alumno. Crea una contraseña de al menos diez caracteres, distinta de la de tu correo, confírmala y presiona «Crear cuenta»."
+       "clave": "d4c51de9e18a9481",
+       "texto": "Si el recuadro no aparece, revisa que el nombre sea el de tus oficios, con los dos apellidos. La contraseña debe tener diez caracteres o más, y ser distinta de la de tu correo."
       },
       {
-       "clave": "66688537f3e6a4df",
-       "texto": "Te llega un código a ese correo. Escríbelo antes de diez minutos y presiona «Verificar mi correo». Si no llega, revisa tu correo no deseado o presiona «Reenviar correo de verificación»."
+       "clave": "3d44e5e96e15c122",
+       "texto": "Para comprobar que el correo es tuyo, te llega un código que dura diez minutos. Antes de que venza, lo escribes en la página y tu cuenta queda activa. Si no lo ves, búscalo en el correo no deseado."
       },
       {
-       "clave": "3f75d0069bd7e3f3",
-       "texto": "Completa tu perfil: si tienes SNII y PRODEP, los programas en los que impartes clases, tu plaza y tu número de empleado. Presiona «Guardar y continuar». Después puedes cambiar estos datos en «Mi perfil»."
+       "clave": "7c8e375b98fe1f34",
+       "texto": "Dedica unos minutos a tu perfil, porque trabaja por ti. Con tus programas recibes solo los avisos que te tocan. Con tu tipo de plaza, los oficios que le corresponden. Y tus documentos salen ya con tus datos."
       },
       {
-       "clave": "9cd4e9463f56a4a6",
-       "texto": "Para ver tus oficios, abre el menú, entra a «Avisos y agenda» y luego a «Oficios». Aquí aparecen los que están dirigidos a ti o a un grupo al que perteneces, con su fecha, número y asunto."
+       "clave": "43a718dd34571f50",
+       "texto": "Lo llenas una sola vez, al entrar, y después lo cambias en «Mi perfil» cuando haga falta."
       },
       {
-       "clave": "95e8636a18712e4e",
-       "texto": "Con el buscador encuentras uno por su número o su asunto. Presiona el número de oficio para abrir el PDF firmado; ahí puedes imprimirlo o guardarlo."
+       "clave": "901dbb2d956eff53",
+       "texto": "Tus oficios están en «Avisos y agenda», en «Oficios». Aparecen los que están dirigidos a ti y los de los grupos a los que perteneces. Búscalos por número o por asunto, y descarga el PDF firmado cuando lo necesites para un trámite."
       }
      ]
     }
@@ -1261,7 +1385,7 @@
    "guion": "coordinacion/reinscripcion/01_revisar_altas_y_bajas",
    "titulo": "¿Cómo revisar las solicitudes de altas y bajas de tus alumnos?",
    "modulo": "Reinscripción",
-   "resumen": "Marca qué procede, devuelve con observaciones si hace falta y firma la decisión final.",
+   "resumen": "Qué revisar en cada movimiento, cuándo devolverla y qué cambia en una baja temporal.",
    "para": "coordinaciones",
    "roles": [
     "coordinador"
@@ -1275,40 +1399,40 @@
      "titulo": "",
      "pasos": [
       {
-       "clave": "0abdcdf75b717eb1",
-       "texto": "La solicitud del alumno llega a ti antes que a Control Escolar. Tú revisas cada movimiento, y tu firma es la que autoriza el formato que el alumno va a entregar."
+       "clave": "75a9ae9f07d265f3",
+       "texto": "La solicitud del alumno llega a ti antes que a Control Escolar. Tú revisas cada movimiento, y tu firma es la que autoriza el formato que va a entregar."
       },
       {
-       "clave": "15cd7b64608a6426",
-       "texto": "Abre el menú, entra a «Trámites» y luego a «Revisar reinscripciones». Cada renglón es una solicitud, con sus altas, sus bajas y su estado. Con «Mostrar» puedes ver solo las que están en revisión."
+       "clave": "fec241f67827c51b",
+       "texto": "No la dejes esperar. Después de tu firma, el alumno todavía debe imprimir el formato y llevarlo a Control Escolar, que también tiene una fecha de cierre."
       },
       {
-       "clave": "5afb2be03b967c62",
-       "texto": "Presiona «Revisar» en la solicitud de Bruno Ejemplo. Ves su plan, su comentario y, en cada unidad de aprendizaje, el grupo que pide y con qué materias está seriada."
+       "clave": "dbbf27161f8a4ee3",
+       "texto": "En cada movimiento, hazte cuatro preguntas. ¿Aprobó la materia de la que depende? ¿Hay lugar en ese grupo? ¿No choca con su horario? Y si es una baja, ¿lo atrasa?"
       },
       {
-       "clave": "694309e847d7ec45",
-       "texto": "Marca «Procede» o «No procede» en cada una. Si casi todas tienen la misma respuesta, usa «Todos proceden» o «Ninguno procede» y cambia solo la diferente. En la nota le explicas al alumno el motivo."
+       "clave": "537299b0f70db192",
+       "texto": "Las solicitudes están en «Revisar reinscripciones». Al abrir una ves el plan del alumno, su motivo, el grupo que pide y con qué materias está seriada cada una. Decides movimiento por movimiento."
       },
       {
-       "clave": "ff5e504a73382609",
-       "texto": "Si el alumno debe corregir algo, escribe las «Observaciones» y presiona «Devolver al alumno con observaciones». Solo puedes hacerlo una vez; cuando la reenvíe, te corresponde la decisión final."
+       "clave": "57082dede1efafeb",
+       "texto": "Si algo no procede, explica por qué en la nota. Un «no» sin motivo trae al alumno a tu oficina. «Grupo lleno, hay lugar en el tres» le dice qué hacer."
       },
       {
-       "clave": "edc435ca98aed757",
-       "texto": "Para decidir de una vez, dibuja tu firma con el dedo, un lápiz o el ratón, y presiona «Registrar decisión final». Basta con que proceda un movimiento para que se pida tu firma."
+       "clave": "4cfc0c7629b1b7b0",
+       "texto": "¿Decidir o devolver? Decide si todo está claro, aunque un movimiento no proceda. Devuélvela solo si al corregirla cambiaría tu respuesta, porque puedes hacerlo una sola vez. Cuando la reenvíe, te toca la decisión final."
       },
       {
-       "clave": "9d765fb332c26129",
-       "texto": "Traza FI genera el formato con tu firma y un código QR, y le avisa al alumno para que lo imprima y lo entregue a Control Escolar. Lo que no procede sale tachado."
+       "clave": "9dfb387fd43885d8",
+       "texto": "Con un movimiento que proceda, se pide tu firma. Se genera el formato con un código QR, y al alumno le llega el aviso para imprimirlo. Lo que no procede sale tachado, para que nadie lo tome por autorizado."
       },
       {
-       "clave": "de93bbe5c0e4d77b",
-       "texto": "En una baja temporal, lees el motivo y respondes una sola pregunta para toda la solicitud: «¿Procede la baja temporal?». Aquí, la de Clara Ejemplo."
+       "clave": "5eedf70481f2a248",
+       "texto": "Una baja temporal es distinta, porque el alumno deja todo el semestre. Lee su motivo. Si puedes, habla con esa persona antes: quizá baste con dejar una o dos materias. Después respondes una sola pregunta: si procede o no."
       },
       {
-       "clave": "6e669d88840b2c45",
-       "texto": "Si marcas «Procede», firmas igual que antes. Si marcas «No procede», no se pide firma: la solicitud queda como no autorizada y sin formato."
+       "clave": "e1667754c413e345",
+       "texto": "Si procede, firmas igual que en las demás. Si no procede, no se pide tu firma: queda como no autorizada y sin formato."
       }
      ]
     }
@@ -1327,73 +1451,81 @@
    "rutas": [
     "titulacion/protocolos"
    ],
-   "pasos": 12,
+   "pasos": 14,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
       {
-       "clave": "a86b4b48c4e63f83",
-       "texto": "La Coordinación conecta al pasante con sus revisores y con su sínodo. Tú envías el protocolo a revisión, comunicas el resultado y, más adelante, ratificas a quienes lo examinarán."
+       "clave": "f3ed288626708086",
+       "texto": "En cada titulación, la Coordinación decide tres veces. Quién revisa el protocolo. Qué resultado se le comunica al pasante. Y quiénes lo examinan. Entre una decisión y otra, el pasante no puede avanzar solo."
       }
      ]
     },
     {
-     "titulo": "Enviar un protocolo a revisión",
+     "titulo": "¿Cómo turnar un protocolo a sus revisores?",
      "pasos": [
       {
-       "clave": "d514d339aad99ad1",
-       "texto": "Cuando un pasante envía su protocolo firmado por su asesor, te llega un correo y un pendiente. Abre «Notificaciones» y entra al protocolo."
+       "clave": "72a42855cdf30001",
+       "texto": "El protocolo te llega cuando ya lo firmaron el pasante y su asesor. Desde ese día corren veinte días hábiles para dar el dictamen. Ese plazo incluye turnarlo, revisarlo y resolver. Turnarlo hoy le regala tiempo a todos."
       },
       {
-       "clave": "e628db867e18d63c",
-       "texto": "Con «Ver protocolo» abres el PDF completo. La revisión es de doble ciego: los revisores reciben una copia sin el nombre del pasante ni el de su asesor."
+       "clave": "c499f5048d73e913",
+       "texto": "Lo leen tres integrantes del comité. Un sorteo propone a quienes llevan menos revisiones, y deja fuera al asesor y al coasesor. Si alguno no es el indicado para el tema, tú lo cambias. Cuando es una versión corregida, se propone a los mismos revisores, que ya conocen el trabajo."
       },
       {
-       "clave": "24988ca412be9959",
-       "texto": "Traza FI propone por sorteo a quienes llevan menos revisiones. Puedes aceptar la propuesta, cambiar las casillas o presionar «Sortear otra propuesta»."
+       "clave": "0eb80b79b13bdeaf",
+       "texto": "La revisión es doble ciego. Los revisores reciben una copia sin nombres, y el pasante solo leerá Revisor uno, dos y tres. Tú sí conoces a todos: no se lo reveles a nadie, ni siquiera por amabilidad."
       },
       {
-       "clave": "4859dc6d67fa0277",
-       "texto": "Presiona «Enviar a revisión». Cada revisor recibe su aviso con la fecha límite, y en la tabla sigues su avance. Si alguien se atrasa, usa «Enviar recordatorio»."
+       "clave": "921b29876c5720b4",
+       "texto": "El aviso de cada protocolo abre su página, con la propuesta del sorteo. La aceptas o la cambias, y lo envías a revisión."
+      },
+      {
+       "clave": "9b8298a80f96c1d2",
+       "texto": "Cada revisor recibe su fecha límite: tres días hábiles la primera vez, y siete cuando es una corrección. En la misma página ves quién ya terminó. Si a alguien se le vence el plazo, envíale un recordatorio desde ahí, y si no responde, llámale."
       }
      ]
     },
     {
-     "titulo": "Enviar el resultado al pasante",
+     "titulo": "¿Cómo decidir y comunicar el resultado?",
      "pasos": [
       {
-       "clave": "00b762d773af8993",
-       "texto": "Cuando todos los revisores firman, te llega otro aviso. En la tabla ves qué propone cada uno y puedes abrir su revisión."
+       "clave": "f02936b9068ae3b4",
+       "texto": "Cuando firman los tres revisores, te toca decidir. Lee sus opiniones completas: no es una votación. Si el protocolo se aprueba, sigue el oficio de aprobación del tema. Si debe atender observaciones, el pasante lo corrige y se revisa otra vez."
       },
       {
-       "clave": "8af6e63f664f9571",
-       "texto": "Al pasante le llegan las observaciones como «Revisor 1», «Revisor 2» y «Revisor 3», sin nombres. Con «Editar» las ajustas, y abajo puedes agregar las tuyas."
+       "clave": "596daf6ec5b82c76",
+       "texto": "Antes de enviar, ordena las observaciones. Quita lo repetido. Si dos revisores se contradicen, resuélvelo tú y di qué debe hacer. Y suaviza el tono si hace falta, pero no el contenido: es lo que el pasante va a corregir."
       },
       {
-       "clave": "938e74ad125c0ecd",
-       "texto": "Elige el resultado. Con «Debe atender las observaciones», el pasante sube una versión corregida y se revisa otra vez. Con «Se aprueba el protocolo», sigue el oficio de aprobación del tema."
+       "clave": "721ad13e5b4feee2",
+       "texto": "En la página del protocolo están las tres opiniones, ya sin nombres. Las editas ahí mismo, agregas las tuyas y eliges el resultado."
       },
       {
-       "clave": "01102fad5805ffb0",
-       "texto": "Indica si requiere la revisión del coordinador, revisa las observaciones del oficio y presiona «Enviar». El pasante recibe el resultado, y el oficio pasa a las firmas que le corresponden."
+       "clave": "02d528236695623a",
+       "texto": "Al enviarlo, el pasante recibe el resultado de inmediato. Si se aprobó, el oficio pasa a las firmas que le corresponden, y el tema queda reservado para ese pasante durante dos años."
       }
      ]
     },
     {
-     "titulo": "Ratificar el sínodo",
+     "titulo": "¿Qué revisar al ratificar un sínodo?",
      "pasos": [
       {
-       "clave": "a798a12b392a0546",
-       "texto": "Cuando el pasante elige la fecha de su examen y propone su sínodo, te llega otro pendiente. Ábrelo desde «Notificaciones»: ves la fecha, la hora, el lugar y su trabajo escrito."
+       "clave": "7bd38dfb12a67106",
+       "texto": "El pasante propone a cinco sinodales y una fecha; tú los ratificas o los cambias. Comprueba que conozcan el tema. Cuida el orden: el primero es presidente, el segundo secretario y el tercero vocal. El coasesor no puede estar. Y deben ser dos los suplentes, por si alguien falta."
       },
       {
-       "clave": "253e875e03b708a2",
-       "texto": "Revisa a los propietarios y a los suplentes. El orden define quién es presidente, secretario y vocal. Para cambiar a alguien, escribe el nombre o el correo de otro profesor y elígelo de la lista."
+       "clave": "79b8bbb17d4a83a7",
+       "texto": "Resuélvelo pronto. La fecha pudo pedirse con solo diez días hábiles de anticipación, y en ese tiempo faltan las firmas de los oficios y que cada sinodal lea el trabajo."
       },
       {
-       "clave": "dfe2bce966087d16",
-       "texto": "Presiona «Firmar asignación». Los oficios de los sinodales pasan a la firma de la Subdirección Académica y después le llegan a cada uno. En el examen profesional ratificas el jurado de la misma manera."
+       "clave": "6411a0360e859830",
+       "texto": "En la solicitud ves la fecha, el lugar, el trabajo escrito y a los cinco propuestos. Si cambias a alguien, habla antes con esa persona y avisa al pasante."
+      },
+      {
+       "clave": "f2cd016c7d777350",
+       "texto": "Con tu firma, los oficios pasan a la Subdirección Académica y después llegan a cada sinodal. Para el examen definitivo haces lo mismo. Si el pasante conserva a su sínodo del previo, casi siempre conviene respetarlo: ya leyó el trabajo."
       }
      ]
     }
@@ -1404,7 +1536,7 @@
    "guion": "profesor/comisiones/01_postularte_a_una_comision",
    "titulo": "¿Cómo postularte a una comisión del Plan de Desarrollo?",
    "modulo": "Comisiones del Plan de Desarrollo",
-   "resumen": "Elige una ficha del catálogo, postúlate y sigue tu comisión en Traza FI.",
+   "resumen": "Cómo saber si te conviene, qué hace cada papel y qué pasa después de postularte.",
    "para": "profesorado",
    "roles": [
     "profesor"
@@ -1418,36 +1550,36 @@
      "titulo": "",
      "pasos": [
       {
-       "clave": "20f583aabba07de9",
-       "texto": "El Plan de Desarrollo de la Facultad se cumple con metas, y cada meta, con tareas. De cada tarea se encarga una comisión de profesores, y tú puedes proponerte para participar."
+       "clave": "1090a6e9bef62ade",
+       "texto": "El Plan de Desarrollo de la Facultad se cumple con metas, y cada meta, con tareas. De cada tarea se encarga una comisión de profesores durante un año. Tú puedes proponerte para participar."
       },
       {
-       "clave": "ce54c0ddf7935acc",
-       "texto": "Abre el menú, entra a «Gestión» y luego a «Metas del Plan de Desarrollo». En «Catálogos de comisiones 2027», presiona «PDF» en el área que te interese."
+       "clave": "319eae989dc8d6ed",
+       "texto": "Cada tarea tiene una ficha. Dice qué hay que hacer, qué evidencia se entrega y en qué fecha de cada trimestre. Léela con tres preguntas: ¿es algo que sé hacer? ¿Tengo tiempo cada trimestre, durante todo el año? ¿Puedo reunir la evidencia que pide?"
       },
       {
-       "clave": "ef49a5149e32f102",
-       "texto": "Cada ficha del catálogo es una tarea que una comisión atiende durante el año. Cuando encuentres la tuya, escanea su código QR con tu teléfono, o presiónalo si lees el PDF en la computadora."
+       "clave": "4c4f4dc37a4617dc",
+       "texto": "Las fichas están en los catálogos de comisiones, en «Metas del Plan de Desarrollo». Cada una tiene un código: lo escaneas con tu teléfono y se abre su página."
       },
       {
-       "clave": "8760ebea57a04be2",
-       "texto": "Se abre la página de la ficha. Revisa la actividad, la evidencia que se pide, la vigencia y la fecha límite de cada trimestre."
+       "clave": "2a72c7c5813da7a7",
+       "texto": "Decide con qué papel te propones. El Responsable es uno por comisión: organiza al equipo, lo convoca y responde por la entrega. El colaborador hace su parte y aporta su evidencia. No es el mismo compromiso."
       },
       {
-       "clave": "003c6ea2aab463dc",
-       "texto": "Presiona «Postularme como Responsable» si quieres encabezar la comisión, o «Postularme como colaborador» si quieres participar en ella. La coordinación decide el papel de cada integrante."
+       "clave": "515ae9ce2f516d18",
+       "texto": "Postularte no es entrar. La coordinación elige a los integrantes y el papel de cada uno, y te envía una invitación. Tú la aceptas o la rechazas. Si cambias de opinión antes, puedes retirar tu postulación."
       },
       {
-       "clave": "3d202e60606b55d4",
-       "texto": "Si cambias de opinión, presiona «Retirar mi postulación» en esta misma página."
+       "clave": "69c8f79e0f3c98ee",
+       "texto": "Te postulas en la página de la ficha. La invitación te llega como notificación, y ahí la respondes."
       },
       {
-       "clave": "1544b7e13d8664b7",
-       "texto": "Si la coordinación te elige, te llega una invitación con el papel que te propone. Ábrela desde «Notificaciones» y presiona «Aceptar la invitación» o «Rechazar»."
+       "clave": "8b890fbdd3f88586",
+       "texto": "Después, la comisión se forma, los Consejos de la Facultad la avalan y queda aprobada. Desde ese momento empiezas a reunir y a subir evidencias."
       },
       {
-       "clave": "7dbdcd61696d5d77",
-       "texto": "Regresa a «Metas del Plan de Desarrollo». En «Mis comisiones» ves tu papel y en qué va: formándose, en los Consejos o aprobada. Cuando se aprueba, ahí mismo entras a subir las evidencias."
+       "clave": "a534e9fe6646dc65",
+       "texto": "Tu trabajo queda reconocido. Recibes un oficio de comisión con tu nombre y, cuando los Consejos validan que la tarea se cumplió, una constancia."
       }
      ]
     }
@@ -1458,7 +1590,7 @@
    "guion": "profesor/comisiones/02_subir_la_evidencia_de_tu_comision",
    "titulo": "¿Cómo subir la evidencia de tu comisión y reunir a sus integrantes?",
    "modulo": "Comisiones del Plan de Desarrollo",
-   "resumen": "Un archivo .zip por trimestre, con la descripción de lo que contiene.",
+   "resumen": "Qué cuenta como evidencia, cómo juntarla sin prisas y qué hacer si te la regresan.",
    "para": "profesorado",
    "roles": [
     "profesor"
@@ -1472,36 +1604,36 @@
      "titulo": "",
      "pasos": [
       {
-       "clave": "ae9be5de74c947bd",
-       "texto": "Una comisión aprobada entrega evidencia cada trimestre. Así se demuestra lo que avanzó la meta durante el año, y nada se queda para reunirlo al final."
+       "clave": "46cd25a7760e949f",
+       "texto": "Tu comisión entrega evidencia cada trimestre. Evidencia es lo que cualquiera puede comprobar. «Trabajamos mucho» no se puede comprobar. Un reporte, una lista de asistencia o unas fotografías con fecha, sí."
       },
       {
-       "clave": "8a094c8d21c42809",
-       "texto": "Abre el menú, entra a «Gestión» y luego a «Metas del Plan de Desarrollo». En «Mis comisiones», presiona «Panel de seguimiento» en la comisión aprobada."
+       "clave": "8558163e4d7dda55",
+       "texto": "No la busques al final. Guárdala desde el primer día en una carpeta de todo el equipo: cada actividad, el día que ocurre. Así, la última semana solo la ordenan."
       },
       {
-       "clave": "2f9673c550b78f33",
-       "texto": "Aquí ves los trimestres del año, con su fecha límite y su estado. Presiona la clave de la meta en el trimestre que vas a entregar."
+       "clave": "7eb3b54bf9256d71",
+       "texto": "Para entregarla, reúne todo en un solo archivo ZIP, de hasta cincuenta megabytes. Usa nombres claros, que digan qué es cada documento. Y describe qué contiene, porque quien revisa no estuvo ahí. Lo puede subir cualquier integrante."
       },
       {
-       "clave": "c01b4cecadae8770",
-       "texto": "Reúne todas las evidencias en un solo archivo .zip, de hasta 50 megabytes, y elígelo en «Enviar la evidencia». Lo puede subir cualquier integrante de la comisión."
+       "clave": "644dba7a8535a6a4",
+       "texto": "La entrega está en el panel de tu comisión, en «Metas del Plan de Desarrollo». Ahí ves los trimestres, su fecha límite y cuáles ya entregaron."
       },
       {
-       "clave": "e4d9ed7d5cafd2f4",
-       "texto": "Escribe cuánto lograron en el trimestre, si quieres. En «Qué contienen los archivos», describe cada documento: es obligatorio, y así quien revisa sabe qué está viendo."
+       "clave": "ef598f5c4de8a712",
+       "texto": "Eliges el trimestre, subes el archivo y escribes la descripción. Si alcanzaron una parte de la meta, anota también cuánto."
       },
       {
-       "clave": "0eff31f679397aa9",
-       "texto": "Presiona «Enviar evidencia». El estado cambia a enviada y la coordinación recibe un aviso para revisarla."
+       "clave": "3078dcbfd45d82b8",
+       "texto": "La coordinación la revisa. Si falta algo, la regresa con observaciones. No perdiste la entrega: lees qué falta, corriges el mismo archivo y la envías otra vez."
       },
       {
-       "clave": "16db6a22b5b78080",
-       "texto": "Si falta algo, la coordinación la regresa con observaciones, que ves en esta misma página. Corrige el .zip y mándalo de nuevo en «Volver a enviar la evidencia»."
+       "clave": "c5f3b5bba958cfa4",
+       "texto": "Si eres Responsable, tu trabajo es que nadie se quede solo. Reparte quién hace qué. Reúne al equipo cada mes, aunque sea media hora. Y si algo no se podrá cumplir, avisa antes de la fecha, no después."
       },
       {
-       "clave": "0e0fa3265169bfd3",
-       "texto": "Si eres Responsable, presiona «Convocar a reunión a la comisión». Los integrantes y el asunto ya vienen puestos; solo propones cuándo reunirse y envías la convocatoria."
+       "clave": "5da4065992f939bb",
+       "texto": "Para reunirlos, convoca desde la página de la entrega. Los integrantes y el asunto ya vienen puestos, y solo propones cuándo."
       }
      ]
     }
@@ -1512,7 +1644,7 @@
    "guion": "coordinacion/comisiones/01_formar_y_cerrar_una_comision",
    "titulo": "¿Cómo formar una comisión del Plan de Desarrollo y enviarla a los Consejos?",
    "modulo": "Comisiones del Plan de Desarrollo",
-   "resumen": "Invita a los postulados, define sus papeles, cierra la comisión y firma la solicitud.",
+   "resumen": "A quién elegir, cuándo empezar para llegar a tiempo y qué revisar antes de cerrarla.",
    "para": "coordinaciones",
    "roles": [
     "coordinador"
@@ -1526,36 +1658,36 @@
      "titulo": "",
      "pasos": [
       {
-       "clave": "a315fb86b8ee6739",
-       "texto": "Formar una comisión tiene cinco pasos: los profesores se postulan, tú los invitas, ellos aceptan, cierras la comisión y los Consejos dan su aval."
+       "clave": "63146b6f6312a599",
+       "texto": "Formar una comisión tiene cinco pasos: los profesores se postulan, tú los invitas, ellos aceptan o rechazan, cierras la comisión y los Consejos dan su aval. Entre el primero y el último pueden pasar semanas."
       },
       {
-       "clave": "ccf1b17598cccfe0",
-       "texto": "Cada vez que un profesor se postula, te llega una notificación. Ábrela en «Notificaciones» para ir a la tarea, o búscala en «Gestión», en «Metas del Plan de Desarrollo»."
+       "clave": "db20cc7a6826b5b0",
+       "texto": "Por eso, trabaja hacia atrás desde la fecha en que empieza la tarea. La solicitud a los Consejos se puede enviar desde un mes antes. Para ese día, la comisión ya debe estar formada y cerrada."
       },
       {
-       "clave": "efbf3f323d25c904",
-       "texto": "En «Se postularon» ves a cada persona y el papel que prefiere. Tú decides: presiona «Invitar como Responsable» o «Invitar como colaborador»."
+       "clave": "cb196629efac2f70",
+       "texto": "Al elegir, mira tres cosas. Que la persona conozca la tarea. Que tenga tiempo: si ya está en varias comisiones, le harás un favor al no sumarle otra. Y que quiera participar. Un Responsable convencido vale más que tres nombres."
       },
       {
-       "clave": "864f2e6644eb58c5",
-       "texto": "Para sumar a alguien que no se postuló, escribe su nombre o su correo, elígelo de la lista, escoge su papel y presiona «Enviar invitación»."
+       "clave": "ae505492d08bd798",
+       "texto": "Decide también el papel de cada uno. El Responsable es uno solo: organiza, convoca y responde por la entrega. Los demás son colaboradores, sin un número máximo."
       },
       {
-       "clave": "06a6036f90e8f373",
-       "texto": "Cada persona acepta o rechaza en Traza FI, y aquí ves su respuesta. Mientras la comisión siga abierta puedes cambiar papeles con «Hacer Responsable» o «Hacer colaborador», o quitar a alguien."
+       "clave": "3a26f3d32351248c",
+       "texto": "En la página de la tarea ves quiénes se postularon y el papel que prefieren, y desde ahí los invitas. También puedes invitar a alguien que no se postuló; háblale antes, para que la invitación no lo sorprenda."
       },
       {
-       "clave": "f891f8d7d621857c",
-       "texto": "Cuando ya aceptaron suficientes, presiona «Cerrar comisión». Debe haber un solo Responsable. Las invitaciones sin respuesta se retiran, y se avisa a quienes no quedaron."
+       "clave": "8deb216775a4ec81",
+       "texto": "Cierra cuando ya haya un Responsable que aceptó y suficientes colaboradores. Después, los integrantes ya no cambian. Las invitaciones sin respuesta se retiran, así que pregúntales antes."
       },
       {
-       "clave": "d89bb018d3b4f2e8",
-       "texto": "Presiona «Firmar y enviar la solicitud a los Consejos». El botón se activa un mes antes de que empiece la tarea, y la solicitud ya lleva los nombres, la actividad y las fechas."
+       "clave": "ce685f730cb7a170",
+       "texto": "En la misma página la cierras, y con tu firma envías la solicitud a los Consejos. Ya lleva los nombres, la actividad y las fechas."
       },
       {
-       "clave": "3eee6b2ba53f691f",
-       "texto": "Aquí queda el folio de la solicitud. Con el aval de los Consejos, la Subdirección Académica aprueba la comisión, se firma su oficio y los integrantes ya pueden subir evidencias."
+       "clave": "293eddab2e6b2d97",
+       "texto": "Con el aval de los Consejos, la Subdirección Académica aprueba la comisión. Se firma el oficio para cada integrante, y desde entonces pueden subir evidencias."
       }
      ]
     }
@@ -1566,7 +1698,7 @@
    "guion": "profesor/horario/01_capturar_tu_plan_horario",
    "titulo": "¿Cómo capturar tu Plan Horario?",
    "modulo": "Plan Horario",
-   "resumen": "Marca tus actividades por medias horas y descarga el PDF para firmarlo.",
+   "resumen": "Para qué sirve, en qué orden llenarlo y qué comprobar antes de firmarlo.",
    "para": "profesorado",
    "roles": [
     "profesor"
@@ -1574,46 +1706,38 @@
    "rutas": [
     "plan-horario"
    ],
-   "pasos": 9,
+   "pasos": 7,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
       {
-       "clave": "44fc98c50ceb22a2",
-       "texto": "El Plan Horario muestra cómo repartes tu semana entre docencia, tutoría y tus demás actividades. Lo marcas una vez por periodo, y Traza FI suma las horas por ti."
+       "clave": "598397340ba41fc5",
+       "texto": "El Plan Horario pone tu semana en una hoja. Con él, tus alumnos saben cuándo encontrarte. Tu coordinación conoce tu carga de trabajo. Y la Facultad comprueba las horas de tu plaza."
       },
       {
-       "clave": "338863e4446bae04",
-       "texto": "Abre el menú, entra a «Documentos» y luego a «Plan Horario». La opción aparece si tu plaza es de tiempo completo, medio tiempo, técnico académico o Investigador por México."
+       "clave": "5c1ec71f9c155a12",
+       "texto": "Lo capturan quienes tienen plaza de tiempo completo, de medio tiempo, de técnico académico o de Investigador por México. Antes de empezar, ten a la mano tu horario de clases, tus horas de tutoría y de asesoría, y las que exige tu plaza por semana."
       },
       {
-       "clave": "a1b336256d25c45d",
-       "texto": "En «Tus datos», escribe tu edificio y tu cubículo, y elige la coordinación que firma como jefe de tu área académica."
+       "clave": "4e2787352da640fe",
+       "texto": "Sigue un orden. Primero la docencia, porque ya tiene hora fija. Después la tutoría, a la hora en que tus alumnos pueden ir. Y en los huecos que quedan, lo demás: investigación, gestión y otras actividades."
       },
       {
-       "clave": "f5658f67c0679393",
-       "texto": "En «Marca tus horas», elige primero la actividad; por ejemplo, «Docencia». Después toca una media hora, o arrastra sobre varias, en el día que corresponda."
+       "clave": "5b2ae65f53e7b31e",
+       "texto": "Escribe lo que de verdad haces, porque es un documento que firmas. Si dices que los martes a las diez estás en tu cubículo, alguien te va a buscar ahí."
       },
       {
-       "clave": "26aea77c1b701bd5",
-       "texto": "Cada día se marca por separado, porque tu horario puede cambiar de un día a otro. Elige otra actividad, como «Tutoría», y repite lo mismo."
+       "clave": "41efec99cf72240c",
+       "texto": "Se llena en «Plan Horario». Elige una actividad y marca en la semana sus medias horas. Cada día se marca aparte, porque tu horario puede cambiar de un día a otro. Si te equivocas, lo deshaces."
       },
       {
-       "clave": "6ed18682c4a14686",
-       "texto": "Si te equivocas, presiona «Deshacer el último trazo», o elige «Borrar» y pasa sobre las horas que quieras quitar."
+       "clave": "d504ccedba59ff21",
+       "texto": "La plataforma suma las horas por actividad, por día y en toda la semana. Compara el total con lo que pide tu plaza. Si no coincide, falta algo o sobra algo."
       },
       {
-       "clave": "08d07a1fc44f0d2c",
-       "texto": "Los totales por actividad, por día y de toda la semana se suman solos. Revísalos antes de terminar y, si hace falta, escribe una nota."
-      },
-      {
-       "clave": "9d8edbe2bb0bc20b",
-       "texto": "Con «Guardar» conservas tu avance para seguir después. Con «Guardar y descargar el PDF» obtienes la hoja para imprimirla y firmarla en papel."
-      },
-      {
-       "clave": "7c57b5c820bfd988",
-       "texto": "Puedes volver a entrar y corregirlo hasta que la Subdirección Académica cierre el periodo. Después solo podrás descargar el PDF."
+       "clave": "cb67571b92344d6b",
+       "texto": "Al terminar descargas el PDF, lo imprimes y lo firmas en papel, igual que la coordinación que elegiste como jefe de tu área. ¿Cambió tu horario? Puedes corregirlo hasta que la Subdirección Académica cierre el periodo."
       }
      ]
     }
@@ -1638,46 +1762,50 @@
    "rutas": [
     "firmas"
    ],
-   "pasos": 9,
+   "pasos": 10,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
       {
-       "clave": "a3946bc170739fa4",
-       "texto": "Tu garabato se guarda al firmar. Abre el menú, entra a «Trámites», luego a «Firmas de documentos», y en «Por firmar» presiona cualquier documento que espere tu firma."
+       "clave": "e5a80163a0c1c9a0",
+       "texto": "Si firmas seguido, no necesitas dibujar tu firma en cada documento. La dibujas bien una sola vez, la guardas y ya aparece lista en los siguientes."
       },
       {
-       "clave": "b2e4f51b6540abcf",
-       "texto": "Dibuja tu firma en el recuadro, con el dedo, un lápiz o el ratón. Si no te gusta, presiona «Borrar» y vuelve a dibujarla."
+       "clave": "450b99196fd7b1da",
+       "texto": "¿Es seguro? Se guarda cifrada, y solo tú la usas, con tu cuenta. Tenerla guardada no firma nada por sí sola: en cada documento, tú confirmas."
       },
       {
-       "clave": "65eb64e63813250b",
-       "texto": "¿Lees el documento en la computadora y prefieres firmar con el dedo? Presiona «Capturarla con mi celular (QR)», escanea el código con tu teléfono y dibuja ahí tu firma. En unos segundos aparece en la computadora, lista para guardarla. El código sirve una vez y vence en 10 minutos."
+       "clave": "270d040a4f3a90a0",
+       "texto": "Dedícale un minuto, porque es la que verán todos. Dibújala con el dedo o con un lápiz, que salen mejor que con el ratón. Hazla grande, para que llene el recuadro. Y que sea la de siempre, la que está en tu identificación."
       },
       {
-       "clave": "cef69b5c000984a0",
-       "texto": "Debajo del recuadro, presiona «Guardar este garabato para próximas firmas». Se guarda cifrado y solo tú lo ves. El documento no se firma hasta que tú lo confirmes."
+       "clave": "2c7838bf081418fa",
+       "texto": "Si estás en una computadora, usa tu celular como pizarra. La página te muestra un código, lo escaneas y dibujas ahí con el dedo. En unos segundos la firma aparece en tu computadora. El código sirve una sola vez y vence en diez minutos."
       },
       {
-       "clave": "26825dfcdeff617d",
-       "texto": "También puedes guardarlo sin esperar un documento. En «Mi perfil», busca «Mi garabato de firma»: ahí lo dibujas, lo cambias o lo quitas, y con «Dibujarla en mi celular (QR)» lo trazas en tu teléfono."
+       "clave": "631fda06dcd528f2",
+       "texto": "Puedes guardarla desde hoy, sin esperar un documento, en «Mi perfil». Ahí mismo la cambias o la quitas."
       },
       {
-       "clave": "3e8075454c0669cd",
-       "texto": "La próxima vez, tu garabato ya aparece en el recuadro al abrir el documento. Si dibujaste otro y quieres el guardado, presiona «Usar mi garabato guardado»."
+       "clave": "d4b6c27bb9cb663d",
+       "texto": "También se guarda al firmar. La dibujas en el documento que te espera y, antes de firmar, eliges guardarla para las próximas."
       },
       {
-       "clave": "62b1b2785180bb07",
-       "texto": "Tu garabato va en el lugar del PDF que tú elijas. En «Dónde va tu firma», arrastra el recuadro verde hasta ese lugar y cambia su tamaño desde la esquina."
+       "clave": "2a70e0aa330a9ea7",
+       "texto": "En cada documento decides dónde va. Ponla sobre la línea de tu nombre, sin tapar el texto ni las firmas de los demás, y de un tamaño normal. Una firma mal puesta puede obligar a repetir el documento."
       },
       {
-       "clave": "3366d54e2cd78a59",
-       "texto": "Funciona igual en los demás documentos que firmas con tu cuenta, como oficios, formatos de titulación y de posgrado."
+       "clave": "1b384c5074d0b051",
+       "texto": "Para colocarla, arrastra el recuadro verde sobre la página y ajusta su tamaño desde la esquina."
       },
       {
-       "clave": "ece9f6548b7fc841",
-       "texto": "Para cambiarlo, dibuja otro y guárdalo de nuevo. Para eliminarlo, presiona «Quitar el garabato guardado»; lo que ya firmaste no cambia."
+       "clave": "8390fe6dd00fd3ff",
+       "texto": "La misma firma te sirve en oficios, en los formatos de titulación y en los de posgrado."
+      },
+      {
+       "clave": "6a4261c4e7c0f25a",
+       "texto": "Si un día la cambias o la quitas, lo que ya firmaste queda igual. La nueva solo se usa en los documentos que firmes después."
       }
      ]
     }
@@ -1708,36 +1836,36 @@
      "titulo": "",
      "pasos": [
       {
-       "clave": "e472ff4dc540def8",
-       "texto": "Con Traza FI en tu teléfono, los avisos te llegan al momento, aunque no la tengas abierta, y el número en el ícono te dice si tienes algo pendiente."
+       "clave": "71fcda850553bdf4",
+       "texto": "Un oficio por firmar o un cambio de fecha no espera a que entres a revisar. Con Traza FI en tu teléfono te enteras al momento, aunque no la tengas abierta, y respondes desde ahí mismo."
       },
       {
-       "clave": "ace74b4080a2f505",
-       "texto": "Abre Traza FI en el navegador de tu teléfono: Chrome si es Android, Safari si es iPhone. Entra a «Mi perfil», presiona «Avisos y teléfono» y luego «Cómo instalarla y activar notificaciones»."
+       "clave": "cbef3d3c1d458f1a",
+       "texto": "No la busques en la tienda de aplicaciones: se instala desde el navegador. En Android la instalas con Chrome. En iPhone, solo con Safari. Casi no ocupa espacio, y se actualiza sola."
       },
       {
-       "clave": "322cc65d93ffef02",
-       "texto": "En Android, presiona «Instalar Traza FI» y confirma. En iPhone, presiona «Compartir» en Safari, elige «Agregar a pantalla de inicio» y presiona «Agregar»."
+       "clave": "62a9257097a7f409",
+       "texto": "En iPhone, el orden importa. Primero la instalas: en Safari, presiona Compartir y luego Agregar a pantalla de inicio. Después la abres desde el icono nuevo, no desde Safari. Y hasta entonces activas las notificaciones; si lo haces en otro orden, no llegan."
       },
       {
-       "clave": "7f7e059cc149bdb0",
-       "texto": "Abre Traza FI desde su icono nuevo y regresa a esta página. Presiona «Activar notificaciones en este dispositivo» y permite las notificaciones cuando el teléfono te lo pregunte."
+       "clave": "417dc1102736813e",
+       "texto": "Todo está en «Mi perfil», en «Avisos y teléfono». Ahí la instalas y activas las notificaciones. Cuando el teléfono te pregunte si las permites, responde que sí: si dices que no, tendrás que cambiarlo en los ajustes del teléfono."
       },
       {
-       "clave": "058f3903fd08ef93",
-       "texto": "El número en el icono te dice cuántos pendientes tienes. Si no aparece, presiona «Probar el número en el icono» y revisa los permisos que te indica la página."
+       "clave": "1aad39f6b72159e4",
+       "texto": "El número en el icono te dice cuánto tienes sin ver. Cuando lo abres, baja. Si no aparece, revisa que el teléfono le permita mostrar notificaciones y números; en esa misma página puedes probarlo."
       },
       {
-       "clave": "3f989ce88a7bc7c5",
-       "texto": "Para elegir qué te interesa, regresa a «Mi perfil», a «Avisos y teléfono». En «Temas que me interesan», marca los que quieras y presiona «Guardar preferencias»."
+       "clave": "37b0c56adf92d832",
+       "texto": "No te llega todo lo que se publica. Siempre recibes lo que espera algo de ti y los avisos dirigidos a tu público. Además, tú eliges los temas de los eventos que te interesan."
       },
       {
-       "clave": "83d64a14013cb1e9",
-       "texto": "Si quieres, registra también tu WhatsApp en «Mis datos». Escribe tu número, marca que aceptas recibir notificaciones académicas y presiona «Guardar»."
+       "clave": "19418326abeb4b59",
+       "texto": "Los marcas en la misma sección de tu perfil, y puedes cambiarlos cuando quieras."
       },
       {
-       "clave": "ac25df3d56987de4",
-       "texto": "Es opcional y solo se usa para notificaciones académicas. Tu número solo lo ve la Subdirección Académica, y puedes quitarlo cuando quieras con «Borrar mi número»."
+       "clave": "22d808ffa4492c81",
+       "texto": "También puedes registrar tu WhatsApp, pero es opcional. Solo se usa para notificaciones académicas, solo lo ve la Subdirección Académica, y lo borras cuando quieras, en «Mis datos»."
       }
      ]
     }
@@ -1748,7 +1876,7 @@
    "guion": "todos/constancias/01_pedir_y_consultar_constancias",
    "titulo": "¿Cómo pedir una constancia y consultar las que ya tienes?",
    "modulo": "Constancias",
-   "resumen": "Redacta el texto, elige quién la firma y descarga el PDF firmado.",
+   "resumen": "Qué debe decir, quién debe firmarla y cómo se comprueba que es auténtica.",
    "para": "todas las cuentas, coordinaciones",
    "roles": [
     "alumno",
@@ -1762,42 +1890,46 @@
    "rutas": [
     "constancias"
    ],
-   "pasos": 8,
+   "pasos": 9,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
       {
-       "clave": "21cc90a5dcee8e91",
-       "texto": "Una constancia pasa por dos personas: tú escribes lo que debe decir, y quien la firma la revisa. Al firmarse, queda guardada en Traza FI y puedes descargarla cuando la necesites."
+       "clave": "c9163c7b775dc5ed",
+       "texto": "En una constancia, alguien da fe de que algo ocurrió. Tú escribes qué hiciste. Otra persona comprueba que es cierto. Y al firmarla, responde por lo que dice. De eso depende cómo la pides y a quién."
       },
       {
-       "clave": "7ce92b221755a26e",
-       "texto": "Abre el menú, entra a «Trámites» y luego a «Constancias», o a «Constancias firmadas» si así te aparece. Ahí están las que ya se te extendieron."
+       "clave": "fc99a67c1c96275c",
+       "texto": "Las que ya tienes están en «Constancias», en «Constancias firmadas». Revisa ahí antes de pedir una nueva."
       },
       {
-       "clave": "b93593307b9e1801",
-       "texto": "Si eres personal, coordinador o titular de un área, también ves «Pedir una constancia». Ábrela: la constancia se extiende a tu nombre."
+       "clave": "b8d0c119319fd0da",
+       "texto": "Si eres personal, coordinas o eres titular de un área, puedes pedir una. Escribe un texto que responda cuatro preguntas: quién participó, en qué actividad y con qué función la hizo, en qué fecha ocurrió y para qué la necesitas."
       },
       {
-       "clave": "eb264f7e1d35a2ed",
-       "texto": "Escribe a quién va dirigida y el asunto. En «Texto», redacta lo que debe decir, o sube un archivo de Word; el membrete, el folio y la firma los agrega Traza FI."
+       "clave": "c1dc295cf19bbace",
+       "texto": "Compara. «Apoyó en un evento» no dice nada y quizá no te sirva en un expediente. «Organizó el Coloquio de Ingeniería el doce de marzo», sí: se puede comprobar."
       },
       {
-       "clave": "3f52f2afaa3da65b",
-       "texto": "En «Firma», elige quién la firma. Si hace falta, adjunta la evidencia que respalde lo que pides, y presiona «Ver la vista previa»."
+       "clave": "520108c830b9f979",
+       "texto": "Elige bien quién la firma: la persona responsable de esa actividad, porque es quien puede dar fe. No quien esté más cerca. Y adjunta tu evidencia, como un programa, una lista o una fotografía, para que no tenga que pedírtela."
       },
       {
-       "clave": "958fdd835ff77c04",
-       "texto": "Revisa los datos y el texto. Con «Corregir» lo cambias; cuando esté bien, presiona «Enviar a firma». En ese momento se le asigna su folio."
+       "clave": "14f483cbbf54de70",
+       "texto": "En «Pedir una constancia» escribes el asunto y el texto. El membrete, el folio y la firma los pone la plataforma. Antes de enviarla, revisa la vista previa: así se va a leer."
       },
       {
-       "clave": "e69e6c104c448c70",
-       "texto": "Quien firma la encuentra en «Firmas de documentos». La revisa, marca que está conforme y presiona «Firmar constancia». También puede devolverla para pedir evidencia o más datos."
+       "clave": "3d6fe5122c53f965",
+       "texto": "Quien firma tiene tres respuestas. La firma, y queda lista. Te pide evidencia o más datos. O la devuelve para que la corrijas. Si vuelve contigo, no es un rechazo: atiende lo que te pide y envíala otra vez."
       },
       {
-       "clave": "f747e483e0633dbe",
-       "texto": "Cuando se firma, la constancia aparece en «Constancias firmadas». Presiona su nombre para descargar el PDF, que lleva un código QR para comprobar que es auténtica."
+       "clave": "0a61899a194e0e7c",
+       "texto": "Si a ti te toca firmar, la encuentras en «Firmas de documentos». Lee el texto y la evidencia antes de confirmar que estás conforme, porque tu nombre es el que responde."
+      },
+      {
+       "clave": "dbef1ad1dad00067",
+       "texto": "Ya firmada, la descargas en PDF las veces que quieras. Lleva un folio y un código: quien la reciba lo escanea y la plataforma le confirma que es auténtica, sin llamarte."
       }
      ]
     }
@@ -1816,42 +1948,50 @@
    "rutas": [
     "firmas"
    ],
-   "pasos": 8,
+   "pasos": 10,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
       {
-       "clave": "7478353df5373804",
-       "texto": "En el trámite de grado, el egresado avanza y tú firmas en momentos precisos. Si una firma se queda pendiente, el trámite se detiene; por eso conviene saber cuándo te toca."
+       "clave": "3af4383dc15a330a",
+       "texto": "En el examen de grado, el egresado pide las firmas y propone el sínodo. El director avala la tesis. El sínodo da su visto bueno. Y la Coordinación de Estudios Avanzados firma los oficios. El trámite avanza de una firma a la siguiente."
       },
       {
-       "clave": "e8b2dea5e6c18135",
-       "texto": "Si diriges o codiriges una tesis de posgrado, abre el menú y entra a «Mis asesorados». Ves en qué momento va cada egresado, cuántos requisitos lleva y lo que le falta."
+       "clave": "6fcddcb511c6b6d0",
+       "texto": "Como director, firmas la solicitud del examen previo, el voto aprobatorio y la solicitud del examen de grado. El voto también lo firman el codirector y el tutor, si los hay."
       },
       {
-       "clave": "914810696ef7071c",
-       "texto": "Presiona su nombre para abrir el expediente. Puedes capturar sus datos y subir sus archivos PDF. Pedir las firmas y proponer el sínodo le corresponde al egresado."
+       "clave": "d8e4a0a301ce7b90",
+       "texto": "En «Mis asesorados» ves en qué momento va cada egresado, cuántos requisitos lleva y qué le falta. Si abres su expediente, puedes ayudarle a capturar datos y a subir archivos. Pedir las firmas y proponer el sínodo le toca al egresado."
       },
       {
-       "clave": "4d5b4e20e01449f6",
-       "texto": "Cuando el egresado pide tu voto aprobatorio, te llega un correo y aparece en «Trámites», en «Firmas de documentos». Ahí mismo están los demás documentos de posgrado que esperan tu firma."
+       "clave": "cf8e8b08f3b2814b",
+       "texto": "El voto aprobatorio es la firma más importante. Declara que la tesis ya atendió las observaciones del examen previo y puede defenderse. Mientras esté pendiente, el trámite espera. Léela completa y fírmalo en cuanto termines."
       },
       {
-       "clave": "7ecfdba358d8035a",
-       "texto": "Abre el PDF y léelo. Marca «He leído el documento», revisa el recuadro donde va tu firma, dibújala y presiona «Firmar»."
+       "clave": "e9624b1c28bbb4a6",
+       "texto": "Cada documento te llega por correo y espera en «Firmas de documentos». Abres el PDF, lo lees, indicas dónde va tu firma y la dibujas."
       },
       {
-       "clave": "1b54fa49622b9083",
-       "texto": "La Coordinación de Estudios Avanzados firma igual, desde «Firmas de documentos»: revisa cada PDF, como el oficio de cotejo, y presiona «Firmar» en su renglón."
+       "clave": "1f75b12cded01cc3",
+       "texto": "Si además formas parte del sínodo, das tu visto bueno con tres respuestas: si la tesis está concluida, si te la entregaron y si puedes revisarla en el periodo solicitado. Si respondes que no a alguna, Estudios Avanzados revisa la propuesta antes de seguir."
       },
       {
-       "clave": "92f6818dab31bd91",
-       "texto": "Si formas parte del sínodo, se te pide el visto bueno. Responde las tres preguntas sobre la tesis y confirma hasta cuándo está vigente tu firma electrónica de la UAEMéx: la necesitas para firmar el acta."
+       "clave": "82e75b847f605f3e",
+       "texto": "Tu firma electrónica de la Universidad debe estar vigente, al menos, un mes después del examen de grado. Con ella se firma el acta. Si vence antes, renuévala a más tardar cinco días antes del examen."
       },
       {
-       "clave": "214063e019423f87",
-       "texto": "Fírmalo de la misma manera. En «Mis asesorados» compruebas el avance de tus egresados y qué sigue después de cada firma."
+       "clave": "4ecb8c3790ff31a1",
+       "texto": "El sínodo tiene un orden. Preside quien tiene más antigüedad en la Universidad y es secretario quien tiene menos; por eso se te pide tu fecha de ingreso. Si el Director de la Facultad participa, preside el Director."
+      },
+      {
+       "clave": "c2cad07bf516a798",
+       "texto": "La Coordinación de Estudios Avanzados firma el oficio de cotejo, y con esa firma el egresado ya puede proponer su sínodo. Después firma los oficios que citan a cada sinodal. Un oficio detenido detiene la fecha del examen."
+      },
+      {
+       "clave": "29980e67142debc5",
+       "texto": "Los encuentra en el mismo lugar, «Firmas de documentos», con el nombre del egresado y el documento que espera."
       }
      ]
     }
@@ -1862,7 +2002,7 @@
    "guion": "coordinacion/consejos/01_presentar_un_asunto_a_los_consejos",
    "titulo": "¿Cómo presentar un asunto a los Consejos y consultar el acuerdo?",
    "modulo": "Consejos",
-   "resumen": "Redacta la solicitud, obtén el visto bueno de la coordinación y consulta el dictamen.",
+   "resumen": "Quién decide, cuánto tarda, cómo escribir la solicitud y dónde queda el acuerdo.",
    "para": "profesorado, coordinaciones",
    "roles": [
     "coordinador",
@@ -1877,44 +2017,44 @@
      "titulo": "",
      "pasos": [
       {
-       "clave": "e6760490aab52978",
-       "texto": "Un asunto llega a los Consejos en cuatro pasos: escribes la solicitud, tu coordinación da el visto bueno, pasa a la cartera de casos y se atiende en la siguiente reunión."
+       "clave": "ff7aeddad5a12780",
+       "texto": "Tu asunto pasa por tres decisiones. Tu coordinación da el visto bueno. El Consejo Académico avala o no avala. Y el Consejo de Gobierno aprueba el acuerdo. Hasta entonces es definitivo."
       },
       {
-       "clave": "b313856a9b1bcd9d",
-       "texto": "Abre el menú, entra a «Consejos» y luego a «Presentar un asunto a los Consejos». Presiona «Nueva solicitud»."
+       "clave": "13903790ee0454cc",
+       "texto": "Cuenta con el tiempo. Con el visto bueno, tu asunto queda en la cartera de casos hasta la siguiente reunión, y los Consejos no se reúnen cada semana. Si necesitas el aval para una fecha, preséntalo con anticipación."
       },
       {
-       "clave": "44e631dd218b472f",
-       "texto": "Elige el «Tipo de trámite» y Traza FI escribe la redacción que se usa en las actas. Si ninguno corresponde, deja «Escribir libremente»."
+       "clave": "0e5cc471510cf162",
+       "texto": "Quien vota quizá no te conoce, y solo tendrá tu texto. Di quién solicita y con qué cargo. Qué pides, en una sola frase. Para qué, y a quién beneficia dentro de la Facultad. Y las fechas de inicio y de término."
       },
       {
-       "clave": "5c1c0417a8a09dc9",
-       "texto": "En «Solicitud», cambia lo que está entre corchetes por tus datos, o escribe quién solicita, qué pide y para qué."
+       "clave": "3a7ef33f385d3090",
+       "texto": "Pide algo que se pueda votar. «Solicito apoyo para un taller» no dice qué se aprueba. «Solicito el aval para impartir un taller del tres al siete de mayo», sí."
       },
       {
-       "clave": "28fd46f5c55636b8",
-       "texto": "En «Anexos» puedes subir los documentos que respaldan tu solicitud, cada uno con una descripción breve."
+       "clave": "cbbab43e642f1573",
+       "texto": "Anexa lo que respalda tu solicitud: una invitación o carta de aceptación, el programa con las fechas de cada actividad, la lista de participantes y, si es una renovación, el acuerdo anterior."
       },
       {
-       "clave": "5b404473fdab7bbb",
-       "texto": "Elige la coordinación que da el visto bueno: la de Docencia de tu licenciatura o la de Estudios Avanzados. En «Profesores mencionados» busca a quienes incluye el asunto, para que después puedan consultarlo."
+       "clave": "298ec9b5731ddd09",
+       "texto": "Se presenta en «Presentar un asunto a los Consejos». Según el tipo de trámite, aparece la redacción que se usa en las actas, y tú la completas. Menciona a las personas que incluye el asunto, para que también puedan consultar el acuerdo."
       },
       {
-       "clave": "6b43d138936321dd",
-       "texto": "Presiona «Guardar y enviar a la coordinación». Si todavía no terminas, usa «Guardar borrador»."
+       "clave": "9f9433165e3bf07c",
+       "texto": "La envías a la Coordinación de Docencia de tu licenciatura o a la de Estudios Avanzados. Con su visto bueno pasa a la cartera de casos. Si te hace observaciones, corriges y la reenvías: es mejor corregir ahora que recibir una negativa."
       },
       {
-       "clave": "3178c7ceb51ce809",
-       "texto": "La coordinación la abre en la misma opción del menú, en «Esperan tu visto bueno». Puede regresarla con observaciones, o aprobarla con «Está bien: dar visto bueno y pasar a cartera»."
+       "clave": "3f981ab15e511be3",
+       "texto": "Si eres coordinación, la revisas en esa misma opción, en «Esperan tu visto bueno». Pregúntate si alguien que no conoce el caso lo entendería, y si están todos los anexos."
       },
       {
-       "clave": "410c8fdf2033e077",
-       "texto": "En «Mis solicitudes» sigues el estado de la tuya. Con el visto bueno queda en la cartera de casos, y de ahí pasa a la siguiente reunión. Si te piden correcciones, las haces aquí y la reenvías."
+       "clave": "d7dd413b85fa5d9b",
+       "texto": "Después de las sesiones hay dos documentos. El acuerdo, que dice qué decidieron. Y el dictamen, que es el oficio firmado. Descárgalo y guárdalo: es tu comprobante."
       },
       {
-       "clave": "b59e5c55d3419d58",
-       "texto": "Después de la sesión, entra a «Consejos» y luego a «Menciones en Consejo». Ahí están el acuerdo y, cuando ya está firmado, el dictamen para verlo o descargarlo."
+       "clave": "28ec5828e8ba9783",
+       "texto": "Los dos están en «Menciones en Consejo», junto con los demás asuntos en los que apareces."
       }
      ]
     }
@@ -1925,7 +2065,7 @@
    "guion": "personal/oficios/01_emitir_firmar_y_seguir_un_oficio",
    "titulo": "¿Cómo emitir, firmar y dar seguimiento a un oficio de tu área?",
    "modulo": "Oficios",
-   "resumen": "Se redacta, toma su número al enviarse a firma y llega solo al destinatario.",
+   "resumen": "Cómo escribirlo, cuándo toma su número, quién lo firma y cómo llega.",
    "para": "coordinaciones, personal",
    "roles": [
     "operativo",
@@ -1935,58 +2075,54 @@
    "rutas": [
     "oficios/subdireccion"
    ],
-   "pasos": 12,
+   "pasos": 11,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
       {
-       "clave": "88b5d87ba9bdfabe",
-       "texto": "Un oficio lo trabajan dos personas: quien lo redacta y el titular que lo firma. Traza FI le asigna el número, lo envía por correo y guarda su historial."
+       "clave": "fab9f5242929a63c",
+       "texto": "Un oficio recorre cuatro pasos. Alguien de tu área lo redacta. Toma su número al enviarse a firma. El titular lo firma, o lo devuelve para corregirlo. Y llega solo al destinatario, por correo."
       },
       {
-       "clave": "164cea734a7f19d8",
-       "texto": "Abre el menú, entra a «Avisos y agenda», luego a «Oficios», y elige la pestaña «Emitir oficio». Aquí están los oficios de tu área. Presiona «Emitir oficio» para hacer uno nuevo."
+       "clave": "46eb9759e73a7ee1",
+       "texto": "Trata un solo asunto por oficio. Di al principio qué pides o qué informas. Explica por qué en una o dos frases. Y termina con la fecha en que lo necesitas y con quién pueden comunicarse."
       },
       {
-       "clave": "7faa894efb8e5d45",
-       "texto": "En «Destinatario», escribe el nombre como debe aparecer, su cargo y su correo. Si la persona ya está en Traza FI, elígela de la lista y su correo se llena solo."
+       "clave": "70ab82a306718703",
+       "texto": "Comprueba al destinatario: su nombre y su grado, como deben aparecer; su cargo actual, porque pudo haber cambiado; y su correo, porque ahí llega el oficio. Si alguien más debe enterarse, agrégalo con copia."
       },
       {
-       "clave": "dc900cb703e81376",
-       "texto": "Escribe el asunto y el contenido. Puedes usar negritas y cursivas, o pegar una tabla de Word o Excel. Si alguien más debe conocerlo, agrégalo en «Con copia para»."
+       "clave": "bc8fe306d6c3cfe9",
+       "texto": "Lo redactas en «Oficios», en «Emitir oficio». Si la persona ya está en Traza FI, al escribir su nombre aparece y su correo se llena solo."
       },
       {
-       "clave": "ec1416df56bf6387",
-       "texto": "Presiona «Guardar borrador». Revisa cómo quedó con «Ver la vista previa» y corrígelo con «Editar» las veces que necesites."
+       "clave": "8a81eeb871ecb0da",
+       "texto": "Mientras es borrador, no tiene número y puedes corregirlo las veces que quieras. Al enviarlo a firma toma el siguiente número de tu área, y ese número ya cuenta. Por eso, lee antes la vista previa."
       },
       {
-       "clave": "cbfa6f4baf2fa35a",
-       "texto": "Presiona «Enviar a firma» y confirma. En ese momento el oficio toma el siguiente número de tu área y le llega al titular."
+       "clave": "91d724d54efe1a81",
+       "texto": "Si eres titular, lee el oficio antes de firmarlo, porque sale con tu nombre. Si está bien, lo firmas. Si algo falta, devuélvelo y di qué corregir."
       },
       {
-       "clave": "f21afdd3e6a107c0",
-       "texto": "El titular lo encuentra en «Firmas de documentos». Lee el oficio; si hay algo que corregir, escribe qué y presiona «Devolver a quien lo redactó»."
+       "clave": "080161f1c20284f3",
+       "texto": "Lo encuentras en «Firmas de documentos», junto con todo lo que espera tu firma."
       },
       {
-       "clave": "c56b8f8dfeb022d3",
-       "texto": "Si está bien, dibuja tu firma, o captúrala con tu celular, y presiona «Estampar firma y sello, y firmar»."
+       "clave": "ea0c27a3c9d9b2f9",
+       "texto": "Al firmarse, se envía de inmediato al correo del destinatario. No hay que mandarlo aparte. Y queda registrado quién lo redactó, quién lo firmó y cuándo salió."
       },
       {
-       "clave": "effff3f9885fc74a",
-       "texto": "Al firmarse, se envía por correo al destinatario y aparece en sus oficios recibidos. En «Envío» compruebas que salió; si no se pudo mandar, ahí mismo te lo indica para que lo entregues por otro medio."
+       "clave": "a473e0cd9e07acbf",
+       "texto": "Si algo sale mal, no siempre necesitas otro oficio. Una firma mal puesta se corrige con el mismo número. Si ya se había enviado, se emite de nuevo en sustitución, y tú decides cuándo avisar. Y si el correo no salió, la plataforma lo dice, para que lo entregues por otro medio."
       },
       {
-       "clave": "f3903168d498b114",
-       "texto": "Si tu firma quedó mal puesta, no hace falta otro oficio: «Corregir firma» te deja moverla y firmar con el mismo número. Si ya se envió, el botón dice «Emitir de nuevo en sustitución», y tú decides cuándo avisar al destinatario."
+       "clave": "25fba0b73f011132",
+       "texto": "¿Tienes muchos iguales? Se firman de una sola vez, si son del mismo tipo y la firma va en el mismo lugar. Que se firmen juntos no significa firmar sin leer: revisa cada uno antes de confirmar."
       },
       {
-       "clave": "e65b16ad1c1278d3",
-       "texto": "¿Tienes varios oficios iguales? Con «Firmar en lote» los firmas de una vez. Antes ves la página de firma de cada uno y confirmas que todos son del mismo tipo y se firman en el mismo lugar."
-      },
-      {
-       "clave": "733e72e679f43941",
-       "texto": "Para darle seguimiento, regresa a «Emitir oficio»: filtra por estado, busca por número, asunto o destinatario, y abre cualquiera para ver su historial o descargar el PDF."
+       "clave": "1bc70399c56bd93e",
+       "texto": "Para saber en qué va cualquiera, búscalo en «Emitir oficio» por su número, su asunto o su destinatario. Ahí están su estado, su historial y el PDF firmado."
       }
      ]
     }
@@ -2602,58 +2738,46 @@
    "rutas": [
     "herramientas/asistencias"
    ],
-   "pasos": 12,
+   "pasos": 9,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
       {
-       "clave": "b1af63103b23d249",
-       "texto": "Abre el menú, entra a «Herramientas» y a «Mis clases». En el paso dos de tu grupo, «Planeación didáctica», presiona «Ver temas y fechas»."
+       "clave": "ce987537b568c0a6",
+       "texto": "Tu planeación dice qué tema toca cada semana. No la haces desde cero: Traza FI toma los temas del programa oficial de tu asignatura, los acomoda en los días en que das clase y descuenta los días festivos y las vacaciones."
       },
       {
-       "clave": "a39af1ee81fe854e",
-       "texto": "La primera vez, captura tu horario: un renglón por cada día que das clase, con la hora en que empieza y la hora en que termina. Presiona «Guardar horario»."
+       "clave": "751473c2754bedd0",
+       "texto": "Lo único que te pide es tu horario. Lo capturas una vez, en «Mis clases», en la planeación de tu grupo, y aparecen los temas con sus fechas."
       },
       {
-       "clave": "f5e8754fb4639d46",
-       "texto": "En «Temas y fechas» ya están los temas del programa de estudios de tu asignatura, repartidos por semana. Es la planeación que propone la Facultad, y te dice qué tema ves cada semana."
+       "clave": "6d228afaa8248aa5",
+       "texto": "Los exámenes parciales los fijas tú, en una de tus clases. El ordinario, el extraordinario y el título de suficiencia los fija la Subdirección Académica, con la misma fecha y hora para todos los grupos de la asignatura."
       },
       {
-       "clave": "f4a6795c71985c67",
-       "texto": "Las fechas salen de tu horario y del calendario escolar: ya descuentan los días festivos y las vacaciones, y dejan libres las semanas de los exámenes parciales."
+       "clave": "f353a5625450a32e",
+       "texto": "Fíjalos desde el principio del semestre. Tus alumnos reciben un aviso y los ven en su calendario. Si después cambias una fecha, se les avisa otra vez, sin que tengas que escribirles."
       },
       {
-       "clave": "be6d02c1e9832450",
-       "texto": "En «Exámenes», elige en cuál de tus clases aplicas el primer parcial y presiona «Fijar fecha y avisar». Tus alumnos reciben un aviso en Traza FI y lo ven en su calendario. Si después cambias la fecha, se les avisa otra vez."
+       "clave": "f71ae286eaf592cf",
+       "texto": "Planea con holgura, porque un semestre real nunca es perfecto. Da más semanas a los temas que siempre cuestan. Llega a cada parcial con una clase de repaso. Y deja al final lo que puedas acortar sin perder lo esencial."
       },
       {
-       "clave": "10ed374b4a051d7f",
-       "texto": "El ordinario, el extraordinario y el título de suficiencia los publica la Subdirección Académica, con la misma fecha y hora para todos los grupos de la asignatura."
+       "clave": "b9841f4b1250a349",
+       "texto": "Para ajustarla, cambias la semana en que empieza y en la que termina cada tema. Tu versión es solo tuya: no modifica la de la Facultad ni la de otros profesores, y te sirve para los próximos semestres."
       },
       {
-       "clave": "fc49023ac4184079",
-       "texto": "Para ajustar la planeación, baja a «Editar mi planeación». En cada tema escribe en qué semana lo empiezas y en cuál lo terminas. Las semanas de parcial no se cuentan."
+       "clave": "fb1fed4b67fb97a2",
+       "texto": "Anota también tus observaciones: si faltó tiempo, si sobró, si un tema va en otro orden. Se reúnen con las de otros profesores y ayudan a decidir qué cambiar en la próxima reestructuración del plan de estudios."
       },
       {
-       "clave": "06527032fdcaa8d4",
-       "texto": "En «Observaciones» anota si faltó o sobró tiempo. Esas notas sirven en la próxima reestructuración del plan de estudios: muestran si los contenidos se cubren en el tiempo planeado y ayudan a la comisión a decidir qué modificar."
+       "clave": "c8125b2c084bed9a",
+       "texto": "Durante el semestre no tienes que llenar nada más. Al pasar lista, Traza FI te pregunta qué tema viste, y tú solo lo confirmas o eliges otro. Al final tienes un reporte con lo que planeaste y lo que de verdad ocurrió."
       },
       {
-       "clave": "eed025a11c1a5436",
-       "texto": "Presiona «Guardar mi planeación». Desde ese momento es solo tuya: no cambia la de la Facultad ni la de otros profesores, y te sirve de patrón para los próximos semestres."
-      },
-      {
-       "clave": "b4a8274ce7fe0f21",
-       "texto": "Si prefieres empezar de nuevo, «Volver a la planeación de la Facultad» descarta tus cambios."
-      },
-      {
-       "clave": "4bea6209069b0fa1",
-       "texto": "Cada vez que pasas lista, Traza FI te pregunta qué se vio en la sesión. Deja marcado el tema de tu planeación o, si viste otro, elígelo de la lista del programa, sin escribir nada, y presiona «Confirmar»."
-      },
-      {
-       "clave": "2e7e4e648c35526d",
-       "texto": "Con eso, en tu planeación se llena solo «Planeado contra lo que has visto». «Descargar planeado contra ejecutado» te da el reporte para revisar tu planeación antes del siguiente semestre."
+       "clave": "bf9466d9ed85473a",
+       "texto": "Revísalo antes de planear el siguiente semestre. Lo descargas desde tu planeación, y te dice qué temas necesitan más tiempo."
       }
      ]
     }
@@ -2664,7 +2788,7 @@
    "guion": "profesor/grupos/06_evidencias_del_curso",
    "titulo": "¿Cómo entregar las evidencias de tu curso?",
    "modulo": "Acuerdos de Evaluación, asistencia y justificantes",
-   "resumen": "El folder bolsa de Servicios Escolares, en digital, en papel o de las dos formas.",
+   "resumen": "Para qué sirven, qué reunir y cómo entregarlas en digital, en papel o de las dos formas.",
    "para": "profesorado",
    "roles": [
     "profesor"
@@ -2678,28 +2802,28 @@
      "titulo": "",
      "pasos": [
       {
-       "clave": "36c86bf5b36121c0",
-       "texto": "Abre el menú, entra a «Herramientas» y a «Mis clases». En el paso cuatro de tu grupo, «Evidencias del curso», presiona «Subir evidencias»."
+       "clave": "92b2e552e5576220",
+       "texto": "Las evidencias del curso respaldan cada calificación que pusiste. Se usan en dos momentos: cuando un alumno pide revisar su calificación, y cuando tu carrera se acredita y hay que mostrar cómo se evaluó."
       },
       {
-       "clave": "fc9d913a2683e5a0",
-       "texto": "Las evidencias son el folder bolsa que entregas en Servicios Escolares, pero en digital: exámenes, tareas, proyectos y listas. Sirven para las acreditaciones y para cuando un alumno solicita una revisión."
+       "clave": "ffdac5362458f9a9",
+       "texto": "Reúne lo que demuestra cómo llegaste a cada número: los exámenes, parciales y finales; las tareas y los proyectos; las listas de asistencia; y las calificaciones, con los porcentajes de tu acuerdo de evaluación."
       },
       {
-       "clave": "791a2cee9327a038",
-       "texto": "Si las tienes en digital, junta tus archivos en una sola carpeta comprimida, en ZIP, de hasta diez megabytes, y selecciónala en «Carpeta ZIP»."
+       "clave": "9b1fe12891ac6281",
+       "texto": "Guárdalas conforme calificas. Después de cada parcial, digitaliza los exámenes y déjalos en una carpeta. Con el final haces lo mismo. Así, la última semana del semestre solo la subes, sin buscar nada."
       },
       {
-       "clave": "870d36a98b6b1233",
-       "texto": "Si pesa más, súbela a tu nube y pega aquí el enlace. Revisa que dé permiso de lectura a cualquier persona que tenga el enlace; de otro modo no se podrá abrir."
+       "clave": "d1b1c3c38cd4ba43",
+       "texto": "Puedes entregarlas de tres maneras, y combinarlas. En una carpeta comprimida en ZIP, de hasta diez megabytes. Con un enlace a tu nube, si pesa más. O en papel, en un folder bolsa sellado, en Servicios Escolares."
       },
       {
-       "clave": "1eee56867708bf37",
-       "texto": "Si el resto está en papel, marca la casilla y describe brevemente qué contiene; por ejemplo, exámenes parciales en papel. Ese folder bolsa lo entregas sellado en Servicios Escolares."
+       "clave": "98a1a06923cd5665",
+       "texto": "Si usas un enlace, dale permiso de lectura a cualquier persona que lo tenga, y pruébalo en una ventana privada. Un enlace que nadie puede abrir es como no haber entregado."
       },
       {
-       "clave": "1be600b2f955a7c2",
-       "texto": "Presiona «Guardar evidencias». Puedes volver cuando quieras para reemplazar la carpeta o cambiar la descripción."
+       "clave": "c96132b664ca4770",
+       "texto": "Todo se entrega en «Mis clases», en las evidencias de tu grupo. Si una parte queda en papel, dilo ahí y describe qué contiene, para que se sepa dónde buscarla. Puedes reemplazar lo que subiste cuando lo necesites."
       }
      ]
     }
@@ -2710,7 +2834,7 @@
    "guion": "profesor/grupos/07_disponibilidad_proximo_semestre",
    "titulo": "¿Cómo registrar tu disponibilidad para el próximo semestre?",
    "modulo": "Acuerdos de Evaluación, asistencia y justificantes",
-   "resumen": "Las asignaturas que puedes impartir y los horarios en que puedes dar clase.",
+   "resumen": "Para qué se usa, qué conviene ofrecer y qué pasa con lo que marcas.",
    "para": "profesorado",
    "roles": [
     "profesor"
@@ -2724,28 +2848,28 @@
      "titulo": "",
      "pasos": [
       {
-       "clave": "e27579fdec2b0633",
-       "texto": "Abre el menú, entra a «Herramientas» y a «Mis clases», y baja hasta el final, a «Disponibilidad próximo semestre». Mientras el registro esté abierto, presiona «Llenar mi disponibilidad»."
+       "clave": "3d3813716da10cda",
+       "texto": "Con tu disponibilidad se arman los grupos del próximo semestre. Tú dices qué asignaturas puedes impartir y a qué horas. Con las respuestas de todos se arman los horarios, y se te asignan grupos donde sí puedes."
       },
       {
-       "clave": "69d77e5311b694ff",
-       "texto": "En el paso uno, escribe el nombre de una asignatura que puedas impartir, elígela de la lista y presiona «Agregar». Repite con cada una."
+       "clave": "377d90f413402d9c",
+       "texto": "Marca lo que de verdad puedes cumplir. Si marcas una hora por si acaso, te pueden asignar un grupo ahí. Consulta antes tus otros compromisos y el tiempo que tardas en llegar."
       },
       {
-       "clave": "a471657750cb0d1a",
-       "texto": "Si en una asignatura tienes definitividad, marca su casilla «Tengo definitividad»."
+       "clave": "be10549fdacc5e0e",
+       "texto": "Y ofrece más de lo que necesitas. Más asignaturas que los grupos que quieres. Y horas también por la tarde, porque de siete de la mañana a una de la tarde casi todos piden lo mismo."
       },
       {
-       "clave": "aa4646d0efdf6b15",
-       "texto": "En el paso dos, toca cada bloque de dos horas en que puedes dar clase; queda en verde. Hay bloques de lunes a sábado, de las siete de la mañana a las nueve de la noche. El sábado, el último es de una a tres de la tarde."
+       "clave": "88b30d4f65bed9c8",
+       "texto": "Se registra al final de «Mis clases», mientras el periodo esté abierto. Agrega cada asignatura que puedas impartir y señala en cuáles tienes definitividad."
       },
       {
-       "clave": "33616b7f707cccbd",
-       "texto": "Si solo marcas horarios de siete de la mañana a una de la tarde, aparece un aviso: son las horas de mayor demanda, y conviene ofrecer más para que sea más fácil asignarte grupos."
+       "clave": "53478a95fde821d7",
+       "texto": "Después marca tus horas, en bloques de dos. Hay de lunes a viernes, de siete de la mañana a nueve de la noche, y los sábados hasta las tres de la tarde. Si solo ofreces las horas más solicitadas, la página te lo avisa."
       },
       {
-       "clave": "c4e341b48a4c97c0",
-       "texto": "Si necesitas aclarar algo, escríbelo en «Observaciones». Presiona «Enviar mi disponibilidad». Puedes cambiarla mientras el registro siga abierto."
+       "clave": "fa8f5000f0d59d20",
+       "texto": "Usa las observaciones para lo que no cabe en una casilla; por ejemplo, que un día solo puedes después de cierta hora. Al enviarla queda registrada, y puedes cambiarla mientras el periodo siga abierto."
       }
      ]
     }
@@ -2764,30 +2888,38 @@
    "rutas": [
     "herramientas/mis-asistencias"
    ],
-   "pasos": 5,
+   "pasos": 7,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
       {
-       "clave": "525897b8aa250fe6",
-       "texto": "Abre el menú, entra a «Herramientas» y a «Mis asistencias», y elige tu materia."
+       "clave": "3afc1e27595ff6b6",
+       "texto": "Desde la primera semana puedes saber tres cosas de cada materia: qué tema toca cada semana, cuándo es cada examen y cómo vas en los parciales. Con eso organizas tu semestre, en lugar de que te sorprenda."
       },
       {
-       "clave": "33e7ebfacd1e7086",
-       "texto": "En «Exámenes» están la fecha y la hora de cada examen. Los parciales los fija tu profesor; el ordinario, el extraordinario y el título de suficiencia los publica la Subdirección Académica. Si una fecha cambia, te llega un aviso en Traza FI."
+       "clave": "cf5a2941fc3c610d",
+       "texto": "Los parciales los fija tu profesor en una de sus clases. El ordinario, el extraordinario y el título de suficiencia los fija la Subdirección Académica, iguales para todos los grupos. Si una fecha cambia, te llega un aviso."
       },
       {
-       "clave": "1eceea984868a2f7",
-       "texto": "Cuando te entreguen un parcial, anota aquí cuánto sacaste y presiona «Guardar». Es voluntario. Solo lo ven tú y el área de tutoría, para ofrecerte apoyo durante el semestre y no esperar al final."
+       "clave": "f155e2f016bf5e7f",
+       "texto": "Todo está en «Mis asistencias», dentro de cada materia. Los exámenes también aparecen en «Mi Calendario», junto con tus demás actividades."
       },
       {
-       "clave": "b187d34b3bcf565f",
-       "texto": "Más abajo, «Temas y fechas del curso» te dice qué tema toca cada semana, según la planeación de tu profesor."
+       "clave": "c88a5a637618aba5",
+       "texto": "Usa las fechas para contar hacia atrás. Dos semanas antes, repasa los temas que entran. Una semana antes, resuelve ejercicios parecidos a los que hicieron en clase. Y no guardes tus dudas para el último día: pregúntalas con tiempo a tu profesor, no la noche anterior."
       },
       {
-       "clave": "c268583c616c044b",
-       "texto": "Tus exámenes también aparecen en «Mi Calendario», marcados con la palabra «Examen», junto con tus demás actividades."
+       "clave": "28ba773c299d5c47",
+       "texto": "Para saber qué estudiar, mira los temas del curso por semana, según la planeación de tu profesor. Si faltaste, ahí ves qué se vio."
+      },
+      {
+       "clave": "0cdc189bc7b0fce4",
+       "texto": "Cuando te entreguen un parcial, puedes anotar cuánto sacaste. Es voluntario, y no lo ve tu profesor: solo tú y el área de tutoría. Si te fue mal, pueden ofrecerte apoyo durante el semestre, cuando todavía hay tiempo."
+      },
+      {
+       "clave": "f4ba4ca0eb94f8e3",
+       "texto": "Lo escribes junto a la fecha de ese examen. Hazlo aunque te haya ido bien: ver tus tres parciales juntos te dice qué necesitas en el ordinario."
       }
      ]
     }
@@ -2807,42 +2939,54 @@
    "rutas": [
     "clases/administracion"
    ],
-   "pasos": 8,
+   "pasos": 11,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
       {
-       "clave": "151c2b1b07a5273b",
-       "texto": "Abre el menú, entra a «Herramientas» y a «Clases», y elige el semestre. «Avance del semestre» muestra, por carrera, cuántos grupos tienen ya horario, planeación, acuerdo y evidencias."
+       "clave": "c3f828039ec281bd",
+       "texto": "Un grupo está completo cuando tiene cuatro cosas. Un horario, que dice cuándo es la clase. Una planeación, qué se enseñará. Un acuerdo de evaluación, cómo se califica. Y evidencias de lo que se hizo."
       },
       {
-       "clave": "7adeab52709a2ce4",
-       "texto": "Toca una carrera para ver sus asignaturas, y una asignatura para ver a cada profesor: si capturó su horario, si usa la planeación de la Facultad o una propia, si publicó su acuerdo y si subió evidencias."
+       "clave": "f731f9f0662d002f",
+       "texto": "Cada cosa tiene su momento. Al inicio del semestre revisas horarios, planeaciones y acuerdos. Durante el curso, las fechas de examen y los parciales. Al final, las evidencias y la disponibilidad para el semestre que sigue."
       },
       {
-       "clave": "efd55a32c9a2e33a",
-       "texto": "En «Disponibilidad de profesores» escribes el semestre que se planea y las fechas en que se abre y se cierra el registro. Mientras esté abierto, cada profesor ve el formulario al final de «Mis clases». Presiona «Guardar periodo»."
+       "clave": "7880438d4172ed67",
+       "texto": "Empieza por la carrera más atrasada, sigue con sus asignaturas y llega al profesor. La pregunta no es quién falla, sino qué necesita: a veces falta un dato, no voluntad."
       },
       {
-       "clave": "fb54ef54fee5c454",
-       "texto": "Debajo aparecen las respuestas recibidas: las asignaturas que cada profesor puede impartir, si tiene definitividad y sus horarios. Con «Descargar en Excel» te llevas la lista para armar los horarios."
+       "clave": "177baafdffc2ac9f",
+       "texto": "Ese avance está en «Clases», por semestre. Ves cuántos grupos de cada carrera tienen ya las cuatro cosas, y al abrir una carrera llegas al detalle de cada profesor."
       },
       {
-       "clave": "32b5115d81135032",
-       "texto": "En «Exámenes ordinario, extraordinario y a título» cargas las fechas con un archivo de Excel. Descarga la «Plantilla», llénala con un renglón por asignatura y por examen, y presiona «Cargar exámenes». Si un renglón está mal, no se guarda ninguno."
+       "clave": "40581ec2851bb1a3",
+       "texto": "Para planear el siguiente semestre, abres el registro de disponibilidad con una fecha de cierre. Cada profesor responde qué materias puede impartir y a qué horas. Con esas respuestas, en una lista de Excel, se arman los horarios."
       },
       {
-       "clave": "fec976edcf739c52",
-       "texto": "También puedes capturar uno: elige la asignatura, el examen, la fecha y la hora, y presiona «Guardar y avisar». La fecha y la hora son las mismas para todos los grupos de la asignatura."
+       "clave": "e8a033cc23fe8ff1",
+       "texto": "Deja un margen entre el cierre y el día en que necesitas los horarios, y avisa antes de abrir. En la misma página ves quién ya respondió."
       },
       {
-       "clave": "706903d7aa5128d7",
-       "texto": "Cada vez que cargas o cambias un examen, los alumnos y los profesores de esos grupos reciben un aviso en Traza FI y lo ven en su calendario."
+       "clave": "7a539a0f7e7de3a6",
+       "texto": "Las fechas de los exámenes ordinario, extraordinario y a título son una por asignatura: todos sus grupos lo presentan el mismo día y a la misma hora. Compruébalas con las coordinaciones antes de cargarlas, porque un error se avisa a todos."
       },
       {
-       "clave": "abd7cdaba37a1bb1",
-       "texto": "Arriba, «Parciales para tutoría» reúne lo que los alumnos anotaron de sus parciales, de la calificación más baja a la más alta, para ofrecerles apoyo durante el semestre."
+       "clave": "58a23082baa1cb58",
+       "texto": "Si son muchas, cárgalas con la plantilla de Excel: un renglón por asignatura y por examen. Si uno está mal, no se guarda ninguno, para que no queden fechas a medias. Corriges ese renglón y cargas el archivo otra vez."
+      },
+      {
+       "clave": "1323cf43641010d2",
+       "texto": "Al guardar, el aviso sale de inmediato a los alumnos y a los profesores de esos grupos, y la fecha aparece en su calendario. Si después cambias una, reciben otro aviso."
+      },
+      {
+       "clave": "46f2c7ccea325313",
+       "texto": "Durante el semestre, los alumnos anotan cómo les fue en sus parciales. Un primer parcial bajo es una señal a tiempo: todavía se puede ofrecer tutoría antes del ordinario."
+      },
+      {
+       "clave": "ecaa27f18bfbc5d8",
+       "texto": "Esa lista está en «Parciales para tutoría», de la calificación más baja a la más alta. Son datos de los alumnos: compártela solo con quien les dará apoyo."
       }
      ]
     }
@@ -2863,66 +3007,54 @@
    "rutas": [
     "herramientas/pagos-examenes"
    ],
-   "pasos": 14,
+   "pasos": 11,
    "tramos": [
     {
      "titulo": "",
      "pasos": [
       {
-       "clave": "0dae981f90e74282",
-       "texto": "El pago empieza con el reporte de Control Escolar. Lo subes a Traza FI y salen los formatos por carrera, el concentrado por profesor y las etiquetas para los sobres."
+       "clave": "84fad31f6c77336e",
+       "texto": "El pago sale de tres datos. Los exámenes que se presentaron, que reporta Control Escolar. El costo de cada examen en ese periodo. Y el profesor que lo aplicó. Exámenes por costo es lo que le toca a cada quien."
       },
       {
-       "clave": "7863ff7eb9a559ad",
-       "texto": "Abre el menú, entra a «Herramientas» y a «Pagos de exámenes». En «Cómo obtener el archivo» están los pasos para descargar el reporte del sistema de Control Escolar."
+       "clave": "c1cade22f9e1d313",
+       "texto": "Primero comprueba lo que se va a imprimir en todos los formatos. El costo de cada tipo de examen: extraordinario, a título de suficiencia y de segundo curso. Los nombres de quienes firman. Y el periodo que vas a pagar. Un error aquí se repite en cada hoja."
       },
       {
-       "clave": "5fda24d8dfe45360",
-       "texto": "Elige el archivo tal como se descargó, sin cambiarle nada, y presiona «Cargar»."
+       "clave": "3047c5213572f055",
+       "texto": "Los costos y los firmantes están en «Configuración», separados por periodo. Al añadir uno nuevo, empieza con los datos del anterior y cambias solo lo que haga falta. Lo que ya pagaste no se modifica."
       },
       {
-       "clave": "2fd7b6b3c2a7a0cf",
-       "texto": "Traza FI te dice cuántos exámenes son nuevos y cuántos ya estaban. Puedes subir el reporte las veces que quieras: ningún pago se cuenta dos veces."
+       "clave": "d8fedd36f571e237",
+       "texto": "Después subes el reporte de Control Escolar, tal como se descargó. No le quites columnas ni lo vuelvas a guardar. En la misma página están los pasos para obtenerlo."
       },
       {
-       "clave": "55a3f640a6bd0ca2",
-       "texto": "Antes de descargar, revisa los costos. Al final de la página entra a «Configuración»: cada periodo tiene su costo por examen extraordinario, a título de suficiencia y de segundo curso."
+       "clave": "f0a24c5642c922fe",
+       "texto": "Puedes subirlo otra vez cuando haya más exámenes. La plataforma reconoce los que ya tenía y solo suma los nuevos, así que ninguno se cuenta dos veces."
       },
       {
-       "clave": "5de10e66d79f1028",
-       "texto": "Escribe el costo y presiona «Guardar». Las siguientes descargas de ese periodo ya salen con el nuevo importe; las que ya tienes no cambian."
+       "clave": "a1edb6eaf99705da",
+       "texto": "Decide si pagas el periodo completo o por partes. Por partes, indicas desde qué día y hasta qué día pagaron los alumnos su examen. No es la fecha en que lo presentaron."
       },
       {
-       "clave": "010acd4df8f50ba7",
-       "texto": "En «Centro de costo, proyecto y firmantes» están los nombres que se imprimen al final del formato. Corrígelos ahí cuando cambie una autoridad."
+       "clave": "1901de254c385774",
+       "texto": "Cuida que los intervalos no se encimen. Cada uno empieza al día siguiente en que terminó el anterior. Si repites un día, esos exámenes se pagarían dos veces."
       },
       {
-       "clave": "1adffc77d7891a2c",
-       "texto": "Con «Añadir periodo» preparas el que sigue. Empieza con los costos y los firmantes del anterior, y tú cambias lo que haga falta."
+       "clave": "bb4826b19757c6f9",
+       "texto": "Antes de imprimir, compara tres números con los tuyos: cuántos exámenes, cuántos profesores los aplicaron y, sobre todo, qué importe total. Si uno no cuadra, detente ahí. Es más fácil corregir un reporte que recuperar un pago."
       },
       {
-       "clave": "ae2152e16e153dea",
-       "texto": "Regresa a «Pagos de exámenes» y elige el periodo. Si no escribes fechas, sale completo. Si pagas por partes, escribe desde qué día y hasta qué día pagaron los alumnos."
+       "clave": "c88dab0407847281",
+       "texto": "En la misma página escribes las fechas y ves esos totales."
       },
       {
-       "clave": "b2805c94a9c3467c",
-       "texto": "Cuida que los intervalos no se encimen. Empieza cada uno al día siguiente del anterior: si repites un día, esos exámenes se pagarían dos veces."
+       "clave": "1f76a3e5e5e0972a",
+       "texto": "Descargas tres documentos. El formato por carrera, que se firma y se tramita. El concentrado, que dice cuánto recibe cada profesor en total, aunque haya aplicado exámenes en varias carreras. Y las etiquetas para los sobres."
       },
       {
-       "clave": "c770bad8f1a1d22b",
-       "texto": "Presiona «Ver totales» para comprobar cuántos exámenes, cuántos profesores y qué importe vas a pagar."
-      },
-      {
-       "clave": "6f8a4ae3d0976c59",
-       "texto": "Marca las carreras, los tipos de examen y los archivos que necesitas. Las etiquetas y el concentrado siempre incluyen a todos los profesores del periodo o del intervalo."
-      },
-      {
-       "clave": "646168982596671f",
-       "texto": "Si el formato lleva otra fecha o un número de folio, escríbelos en «Fecha y folio que se imprimen en el formato». Si dejas la fecha vacía, se imprime la de hoy."
-      },
-      {
-       "clave": "7bac4d9dd7f1e7e3",
-       "texto": "Presiona «Descargar». Un solo archivo baja tal cual; dos o más llegan juntos en una carpeta comprimida, listos para imprimir y firmar."
+       "clave": "cda18c685af226dd",
+       "texto": "Marcas cuáles necesitas y, si hace falta, la fecha y el folio que deben imprimirse. Si pides varios, llegan juntos en una carpeta comprimida, listos para firma."
       }
      ]
     }

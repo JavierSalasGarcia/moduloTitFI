@@ -1,6 +1,7 @@
-# Video 10, capítulo 1 (titulación sin trabajo escrito): las tres opciones, sus requisitos, la convocatoria del EGEL e
-# iniciar el trámite con «Tus datos». Datos: correo, clave, persona, genero, cuenta, plan.
-titulo: Eliges tu opción
+# Video 10, capítulo 1 (titulación sin trabajo escrito): con qué criterio elegir entre las tres opciones y abrir el trámite.
+# Explica el proceso con láminas (laminas/titulacion_opciones_proceso.html); el sitio aparece solo para ubicar dónde se hace.
+# Datos: correo, clave, persona, genero.
+titulo: ¿Cuál es para ti?
 antes:
   - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
   - preparar: [sin_tramite, "{correo}"]
@@ -8,51 +9,48 @@ antes:
   - ir: ""
 pasos:
   - decir: >-
-      Abre el menú, entra a «Mi trámite de licenciatura» y despliega «Sin trabajo escrito»: «Aprovechamiento académico»,
-      «Examen General de Egreso (EGEL)» y «Créditos en estudios avanzados».
+      El aprovechamiento académico reconoce tu trayectoria. Pide promedio general de ocho punto cinco o más, la carrera
+      sin interrupciones y sin materias reprobadas, la mitad de los créditos cursados en la Universidad y ninguna
+      sanción. Y tiene fecha límite: lo solicitas dentro del primer año después de concluir.
     hacer:
       - actor: [Regina Ejemplo, Pasante]
+      - lamina: [titulacion_opciones_proceso, C-1]
+      - lamina: [titulacion_opciones_proceso, C-2, "interrupciones"]
+      - lamina: [titulacion_opciones_proceso, C-3, "mitad"]
+      - lamina: [titulacion_opciones_proceso, C-4, "límite"]
+  - decir: >-
+      El EGEL es el examen de egreso del CENEVAL. En la Facultad aplica para Civil, Mecánica, Computación y Electrónica.
+      Debes presentarlo en una sede de la Universidad y obtener un resultado satisfactorio o sobresaliente. Primero
+      tramitas la solicitud y después lo presentas; al revés no cuenta.
+    hacer:
+      - lamina: [titulacion_opciones_proceso, D-1]
+      - lamina: [titulacion_opciones_proceso, D-2, "sede"]
+      - lamina: [titulacion_opciones_proceso, D-3, "obtener"]
+      - lamina: [titulacion_opciones_proceso, D-4, "primero"]
+  - decir: >-
+      Los créditos en estudios avanzados te sirven si vas a seguir estudiando algo afín a tu carrera. De un diplomado
+      superior o una especialidad cubres todos los créditos; de una maestría, el setenta y cinco por ciento. La
+      autorización se pide antes de inscribirte.
+    hacer:
+      - lamina: [titulacion_opciones_proceso, F-1]
+      - lamina: [titulacion_opciones_proceso, F-2, "maestría"]
+      - lamina: [titulacion_opciones_proceso, F-3, "autorización"]
+  - decir: >-
+      Cuando tengas clara tu opción, abre tu trámite en «Mi trámite de licenciatura». Solo puedes tener una activa. Antes
+      de iniciar, lee sus requisitos completos ahí mismo.
+    hacer:
+      - sitio: "trámite"
       - menu: [Titulación de licenciatura, Mi trámite de licenciatura]
-      - clic: "summary:has-text('Sin trabajo escrito')"
-      - esperar: 0.8
-      - resaltar: "details:has(summary:has-text('Sin trabajo escrito'))"
-  - decir: >-
-      Aprovechamiento pide promedio de 8.5 o más, sin materias reprobadas, dentro del primer año después de concluir. El
-      EGEL es para Civil, Mecánica, Computación y Electrónica. Créditos se pide antes de inscribirte a los estudios
-      avanzados.
-    hacer:
-      - quitar_resaltes: ""
-      - lamina: [titulacion, F-1]
-      - lamina: [titulacion, F-2, "EGEL"]
-      - lamina: [titulacion, F-3, "Créditos"]
-  - decir: >-
-      Si eliges el EGEL, marca la «Convocatoria»: «Pagando menos» o nacional. Solo cuenta si lo presentas en sede UAEM.
-    hacer:
-      - quitar_resaltes: ""
       - ir: "titulacion/licenciatura/modalidad/egel"
-      - desplazar: "legend:has-text('Convocatoria')"
-      - marcar: "input[name=variante][value=pagando_menos]"
-      - resaltar: "fieldset:has(legend:has-text('Convocatoria'))"
+      - desplazar: "summary:has-text('Ver todos los requisitos')"
+      - clic: "summary:has-text('Ver todos los requisitos')"
+        voz: "requisitos"
   - decir: >-
-      Marca el aviso de privacidad, presiona «Iniciar mi trámite», confirma, llena «Tus datos» y presiona «Guardar datos».
+      Registras tus datos una sola vez, y con ellos se llenan tus formatos. Escribe tu nombre completo y con acentos, tal
+      como debe aparecer en tu título.
     hacer:
-      - quitar_resaltes: ""
-      - marcar: "input[name=acepto]"
-      - clic: "button:has-text('Iniciar mi trámite')"
-      - cargar: ""
-      - clic: "button:has-text('Sí, iniciar mi trámite')"
-      - cargar: ""
-      - clic: "a.tit-boton:has-text('Completar mis datos')"
-      - esperar: 0.6
-      - escribir: ["input[name='c[nombre]']", "{persona}"]
-      - escribir: ["input[name='c[cuenta]']", "{cuenta}"]
-      - elegir: ["select[name='c[carrera]']", Ingeniería en Computación]
-      - elegir: ["select[name='c[plan]']", "{plan}"]
-      - escribir: ["input[name='c[anio_ingreso]']", "2021"]
-      - escribir: ["input[name='c[anio_egreso]']", "2026"]
-      - escribir: ["input[name='c[telefono]']", "7220000000"]
-      - escribir: ["input[name='c[correo_pers]']", "{usuario}@gmail.com"]
-      - escribir: ["input[name='c[fecha_nacimiento]']", "21042003"]
-      - elegir: ["select[name='c[acentos]']", "No"]
-      - clic: "form[action*='/captura/datos'] button:has-text('Guardar datos')"
-      - cargar: ""
+      - preparar: [tramite, "{correo}", egel, datos, vacia]
+      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=datos"
+      - desplazar: "form[action*='/captura/datos']"
+      - resaltar: "input[name='c[nombre]']"
+        voz: "nombre"

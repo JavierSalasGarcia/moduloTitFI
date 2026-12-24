@@ -27,14 +27,14 @@ datos:
   encargado: ernesto.ejemplo@uaemex.mx
 # Pasos que van antes del primer capítulo, sin tarjeta propia.
 panorama:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
-      Puedes participar en una titulación con tres papeles: como asesor acompañas y das tu visto bueno; como revisor
-      evalúas el trabajo; como sinodal formas parte del jurado.
+      En una titulación puedes tener tres papeles. Como asesor o director acompañas el trabajo y respondes por él. Como
+      revisor evalúas un protocolo sin saber de quién es. Y como sinodal lees el trabajo terminado y examinas al pasante.
+      En los tres, alguien espera tu respuesta para avanzar.
     hacer:
-      - lamina: [titulacion, G-1]
-      - lamina: [titulacion, G-2, "revisor"]
-      - lamina: [titulacion, G-3, "sinodal"]
+      - lamina: [profesor_titulacion_proceso, A-1]
+      - lamina: [profesor_titulacion_proceso, A-2, "revisor"]
+      - lamina: [profesor_titulacion_proceso, A-3, "sinodal"]
 tramos:
   - profesor/asesor_o_director
   - profesor/revisor_del_comite

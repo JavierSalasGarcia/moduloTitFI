@@ -16,15 +16,13 @@ datos:
   miembros: victor.ejemplo@uaemex.mx,irene.ejemplo@uaemex.mx,mauricio.ejemplo@uaemex.mx
 # Pasos que van antes del primer capítulo, sin tarjeta propia.
 panorama:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
-      La Coordinación conecta al pasante con sus revisores y con su sínodo. Tú envías el protocolo a revisión,
-      comunicas el resultado y, más adelante, ratificas a quienes lo examinarán.
+      En cada titulación, la Coordinación decide tres veces. Quién revisa el protocolo. Qué resultado se le comunica al
+      pasante. Y quiénes lo examinan. Entre una decisión y otra, el pasante no puede avanzar solo.
     hacer:
-      - lamina: [titulacion, H-1]
-      - lamina: [titulacion, H-2, "envías"]
-      - lamina: [titulacion, H-3, "resultado"]
-      - lamina: [titulacion, H-4, "ratificas"]
+      - lamina: [personal_titulacion_proceso, O-1]
+      - lamina: [personal_titulacion_proceso, O-2, "resultado"]
+      - lamina: [personal_titulacion_proceso, O-3, "examinan"]
 tramos:
   - coordinacion/turnar_protocolo
   - coordinacion/enviar_resultado

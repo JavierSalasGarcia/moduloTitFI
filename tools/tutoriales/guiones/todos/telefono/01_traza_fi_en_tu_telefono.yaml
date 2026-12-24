@@ -14,70 +14,74 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
-      Con Traza FI en tu teléfono, los avisos te llegan al momento, aunque no la tengas abierta, y el número en el
-      ícono te dice si tienes algo pendiente.
-    hacer:
-      - lamina: [cuenta, E-1]
-      - lamina: [cuenta, E-2, "avisos"]
-      - lamina: [cuenta, E-3, "número"]
-  - decir: >-
-      Abre Traza FI en el navegador de tu teléfono: Chrome si es Android, Safari si es iPhone. Entra a «Mi perfil», presiona
-      «Avisos y teléfono» y luego «Cómo instalarla y activar notificaciones».
+      Un oficio por firmar o un cambio de fecha no espera a que entres a revisar. Con Traza FI en tu teléfono te enteras al
+      momento, aunque no la tengas abierta, y respondes desde ahí mismo.
     hacer:
       - actor: [Nora Ejemplo, Profesora]
+      - lamina: [telefono_proceso, A-1]
+      - lamina: [telefono_proceso, A-2, "teléfono"]
+      - lamina: [telefono_proceso, A-3, "respondes"]
+  - decir: >-
+      No la busques en la tienda de aplicaciones: se instala desde el navegador. En Android la instalas con Chrome. En iPhone, solo
+      con Safari. Casi no ocupa espacio, y se actualiza sola.
+    hacer:
+      - lamina: [telefono_proceso, B-1, "Android"]
+      - lamina: [telefono_proceso, B-2, "iPhone"]
+      - lamina: [telefono_proceso, B-3, "espacio"]
+  - decir: >-
+      En iPhone, el orden importa. Primero la instalas: en Safari, presiona Compartir y luego Agregar a pantalla de inicio.
+      Después la abres desde el icono nuevo, no desde Safari. Y hasta entonces activas las notificaciones; si lo haces en otro
+      orden, no llegan.
+    hacer:
+      - lamina: [telefono_proceso, C-1]
+      - lamina: [telefono_proceso, C-2, "abres"]
+      - lamina: [telefono_proceso, C-3, "activas"]
+  - decir: >-
+      Todo está en «Mi perfil», en «Avisos y teléfono». Ahí la instalas y activas las notificaciones. Cuando el teléfono te
+      pregunte si las permites, responde que sí: si dices que no, tendrás que cambiarlo en los ajustes del teléfono.
+    hacer:
+      - sitio: "todo"
       - menu: [Mi perfil]
       - clic: "main a[href$='#p-avisos'] >> visible=true"
+        voz: "avisos"
       - desplazar: "#app"
       - clic: "#app a:has-text('Cómo instalarla y activar notificaciones')"
+        voz: "instalas"
       - cargar: ""
-  - decir: >-
-      En Android, presiona «Instalar Traza FI» y confirma. En iPhone, presiona «Compartir» en Safari, elige «Agregar a
-      pantalla de inicio» y presiona «Agregar».
-    hacer:
-      - resaltar: "#instalar"
-  - decir: >-
-      Abre Traza FI desde su icono nuevo y regresa a esta página. Presiona «Activar notificaciones en este dispositivo» y
-      permite las notificaciones cuando el teléfono te lo pregunte.
-    hacer:
-      - quitar_resaltes: ""
       - desplazar: "#activar-push"
       - resaltar: "#activar-push"
+        voz: "pregunte"
   - decir: >-
-      El número en el icono te dice cuántos pendientes tienes. Si no aparece, presiona «Probar el número en el icono» y
-      revisa los permisos que te indica la página.
+      El número en el icono te dice cuánto tienes sin ver. Cuando lo abres, baja. Si no aparece, revisa que el teléfono le
+      permita mostrar notificaciones y números; en esa misma página puedes probarlo.
     hacer:
       - quitar_resaltes: ""
-      - desplazar: "#insignia"
-      - resaltar: "#insignia"
+      - lamina: [telefono_proceso, D-1]
+      - lamina: [telefono_proceso, D-2, "abres"]
+      - lamina: [telefono_proceso, D-3, "revisa"]
   - decir: >-
-      Para elegir qué te interesa, regresa a «Mi perfil», a «Avisos y teléfono». En «Temas que me interesan», marca los que
-      quieras y presiona «Guardar preferencias».
+      No te llega todo lo que se publica. Siempre recibes lo que espera algo de ti y los avisos dirigidos a tu público. Además,
+      tú eliges los temas de los eventos que te interesan.
     hacer:
-      - quitar_resaltes: ""
+      - lamina: [telefono_proceso, F-1, "siempre"]
+      - lamina: [telefono_proceso, F-2, "eliges"]
+  - decir: >-
+      Los marcas en la misma sección de tu perfil, y puedes cambiarlos cuando quieras.
+    hacer:
+      - sitio: "marcas"
       - menu: [Mi perfil]
       - clic: "main a[href$='#p-avisos'] >> visible=true"
       - marcar: "input[name='temas[]'] >> nth=0"
+        voz: "sección"
       - marcar: "input[name='temas[]'] >> nth=2"
+        voz: "cambiarlos"
       - clic: "button:has-text('Guardar preferencias')"
       - cargar: ""
   - decir: >-
-      Si quieres, registra también tu WhatsApp en «Mis datos». Escribe tu número, marca que aceptas recibir notificaciones
-      académicas y presiona «Guardar».
+      También puedes registrar tu WhatsApp, pero es opcional. Solo se usa para notificaciones académicas, solo lo ve la
+      Subdirección Académica, y lo borras cuando quieras, en «Mis datos».
     hacer:
-      - ir: "perfil#p-datos"
-      - desplazar: "#whatsapp"
-      - escribir: ["input[name=whatsapp]", "7221234567"]
-      - marcar: "input[name=acepta]"
-      - clic: "#whatsapp button:has-text('Guardar')"
-      - cargar: ""
-  - decir: >-
-      Es opcional y solo se usa para notificaciones académicas. Tu número solo lo ve la Subdirección Académica, y puedes
-      quitarlo cuando quieras con «Borrar mi número».
-    hacer:
-      - ir: "perfil#p-datos"
-      - lamina: [cuenta, F-1, "opcional"]
-      - lamina: [cuenta, F-2, "Subdirección"]
-      - desplazar: "#whatsapp"
-      - resaltar: "#whatsapp button:has-text('Borrar mi número')"
+      - lamina: [telefono_proceso, G-1]
+      - lamina: [telefono_proceso, G-2, "Subdirección"]
+      - lamina: [telefono_proceso, G-3, "quieras"]

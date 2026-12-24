@@ -1,82 +1,70 @@
-# Video 10, capítulo 3: documentos para la toma de protesta (EGEL), su validación y devolución por Titulación (Laura
-# Ejemplo) y el cotejo con el original. Datos: correo, clave, persona, genero, personal (correo de Laura Ejemplo).
-titulo: Documentos para la toma de protesta
+# Video 10, capítulo 3: todos los documentos de la toma de protesta y el cotejo con el original.
+# Usa también láminas del video 9 (titulacion_proceso: no adeudo y donación). Datos: correo, clave, persona, genero.
+titulo: ¿Qué documentos necesitas?
 antes:
   - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
-  - preparar: [profesor, "{personal}", Laura Ejemplo Quintero, femenino, Dra., "{clave}"]
-  - preparar: [grado_titulacion_personal, "{personal}"]
   - preparar: [tramite, "{correo}", egel, protesta, vacia]
   - sesion: ["{correo}", "{clave}"]
   - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=protesta"
 pasos:
   - decir: >-
-      En «Documentación para la toma de protesta» sube tus documentos y recibos. El «Formato de datos personales (para el
-      título)» no se sube: presiona «Generar y firmar».
+      Con tu opción acreditada, reúnes los documentos de la toma de protesta. Primero, tu certificado de bachillerato; si no
+      fue de la Universidad ni incorporado, también su constancia de autenticación. Tu acta de nacimiento, en copia
+      certificada de este año. Y tu CURP, con la leyenda de validada por el Registro Civil.
     hacer:
       - actor: [Regina Ejemplo, Pasante]
-      - desplazar: "#doc-cert_bachillerato"
-      - subir: ["#doc-cert_bachillerato input[type=file]", "Certificado_de_bachillerato.pdf", "Certificado de estudios de bachillerato", "{persona}"]
-      - clic: "#doc-cert_bachillerato button:has-text('Subir PDF')"
-      - cargar: ""
-      - desplazar: "#doc-acta_nacimiento"
-      - subir: ["#doc-acta_nacimiento input[type=file]", "Acta_de_nacimiento.pdf", "Acta de nacimiento", "{persona}"]
-      - clic: "#doc-acta_nacimiento button:has-text('Subir PDF')"
-      - cargar: ""
-      - desplazar: "#doc-curp"
-      - subir: ["#doc-curp input[type=file]", "CURP.pdf", "CURP", "{persona}"]
-      - clic: "#doc-curp button:has-text('Subir PDF')"
-      - cargar: ""
-      - desplazar: "#doc-datos_titulo"
-      - clic: "form[action*='/generar/protesta/datos_titulo'] button"
-      - cargar: ""
-      - desplazar: "#pad-firma"
-      - garabato: "#pad-firma"
-      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
-      - cargar: ""
+      - lamina: [titulacion_opciones_proceso, N-1]
+      - lamina: [titulacion_opciones_proceso, N-2, "acta"]
+      - lamina: [titulacion_opciones_proceso, N-3, "CURP"]
   - decir: >-
-      Presiona «Enviar a validación». Laura Ejemplo, de Titulación, presiona «Formato correcto y legible» o «Devolver»; lo
-      devuelto lo corriges en «Corrige y vuelve a subir».
+      Siguen las constancias de no adeudo: la de la Biblioteca de la Facultad, la de la Biblioteca Central y la de la
+      Dirección de Control Escolar. Esta última se pide en el Portal de alumnos, igual que el recibo de no adeudo a la
+      Universidad.
     hacer:
-      - desplazar: "#checklist form[action$='/enviar'] button"
-      - clic: "#checklist form[action$='/enviar'] button"
-      - cargar: ""
-      - sesion: ["{personal}", "{clave}"]
-      - actor: [Laura Ejemplo, Titulación]
-      - menu: [Titulación de licenciatura, Validar trámites]
-      - clic: "main a[href$='/titulacion/gestion/{tramite}']"
-      - cargar: ""
-      - desplazar: ".tit-doc:has(h4:has-text('Certificado de estudios de bachillerato'))"
-      - clic: ".tit-doc:has(h4:has-text('Certificado de estudios de bachillerato')) button:has-text('Formato correcto y legible')"
-      - cargar: ""
-      - desplazar: ".tit-doc:has(h4:has-text('Acta de nacimiento'))"
-      - clic: ".tit-doc:has(h4:has-text('Acta de nacimiento')) button:has-text('Formato correcto y legible')"
-      - cargar: ""
-      - desplazar: ".tit-doc:has(h4:text-is('CURP'))"
-      - escribir: [".tit-doc:has(h4:text-is('CURP')) input[name=comentario]", "La CURP debe ser la versión certificada, descargada del sitio oficial."]
-      - clic: ".tit-doc:has(h4:text-is('CURP')) button:has-text('Devolver')"
-      - cargar: ""
-      - sesion: ["{correo}", "{clave}"]
-      - actor: [Regina Ejemplo, Pasante]
-      - ir: "titulacion/licenciatura/tramite/{tramite}"
-      - desplazar: "#checklist summary:has-text('Corrige y vuelve a subir')"
-      - resaltar: "#checklist details:has(summary:has-text('Corrige y vuelve a subir'))"
+      - lamina: [titulacion_proceso, AE-1]
+      - lamina: [titulacion_proceso, AE-2, "Central"]
+      - lamina: [titulacion_proceso, AE-3, "Dirección"]
+      - lamina: [titulacion_proceso, AE-4, "recibo"]
   - decir: >-
-      Los certificados, el historial y la constancia de inglés se cotejan con el original: llévalos al Departamento de
-      Titulación cuando quieras, tú o un amigo o familiar. En tu lista aparece «Original cotejado».
+      También donas un libro a la Biblioteca de la Facultad. Elige uno de la lista de libros para donación y cómpralo
+      pronto, porque puede tardar en llegar. Al donarlo recibes un comprobante en papel, que escaneas. La donación no
+      caduca: puedes hacerla desde ahora.
+    hacer:
+      - lamina: [titulacion_proceso, AF-1]
+      - lamina: [titulacion_proceso, AF-2, "cómpralo"]
+      - lamina: [titulacion_proceso, AF-3, "donarlo"]
+      - lamina: [titulacion_proceso, AF-4, "caduca"]
+  - decir: >-
+      Cierras la lista con dos recibos, el de derechos de evaluación y el de expedición del título; tus datos para el
+      título, que solo firmas; y tu comprobante de Seguimiento de Egresados. En EGEL y en créditos, agrega la constancia
+      de inglés si tu certificado no la incluye. Y entregas nueve fotografías en papel.
+    hacer:
+      - lamina: [titulacion_opciones_proceso, O-1]
+      - lamina: [titulacion_opciones_proceso, O-2, "expedición"]
+      - lamina: [titulacion_opciones_proceso, O-3, "firmas"]
+      - lamina: [titulacion_opciones_proceso, O-4, "Seguimiento"]
+      - lamina: [titulacion_opciones_proceso, O-5, "inglés"]
+      - lamina: [titulacion_opciones_proceso, O-6, "fotografías"]
+  - decir: >-
+      La lista completa, con el estado de cada documento, está en tu trámite. Entrégalos poco a poco, pero envíalos a
+      validación: mientras no lo hagas, Titulación no los revisa. Si ya pasaron más de diez años, en EGEL y en créditos
+      también verás la solicitud para que los Consejos te autoricen.
+    hacer:
+      - sitio: "lista"
+      - desplazar: "#checklist"
+      - resaltar: "#checklist"
+        voz: "estado"
+      - quitar_resaltes: ""
+      - desplazar: "#doc-dictamen_consejos"
+        voz: "años"
+      - resaltar: "#doc-dictamen_consejos"
+        voz: "Consejos"
+  - decir: >-
+      Falta el cotejo: comprobar que tus PDF son iguales a los originales. Llevas tus certificados, tu historial y tu
+      constancia de inglés al Departamento de Titulación, los comparan y te los devuelven ahí mismo. También puede
+      llevarlos un amigo o familiar.
     hacer:
       - quitar_resaltes: ""
-      - desplazar: "#cotejo-originales"
-      - resaltar: "#cotejo-originales"
-      - esperar: 1
-      - quitar_resaltes: ""
-      - sesion: ["{personal}", "{clave}"]
-      - actor: [Laura Ejemplo, Titulación]
-      - ir: "titulacion/gestion/{tramite}"
-      - desplazar: ".tit-doc:has(h4:has-text('Certificado de estudios de bachillerato'))"
-      - clic: ".tit-doc:has(h4:has-text('Certificado de estudios de bachillerato')) button:has-text('Cotejado con el original')"
-      - cargar: ""
-      - sesion: ["{correo}", "{clave}"]
-      - actor: [Regina Ejemplo, Pasante]
-      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=protesta"
-      - desplazar: "#doc-cert_bachillerato"
-      - resaltar: "#doc-cert_bachillerato .tit-chip:has-text('Original cotejado')"
+      - lamina: [titulacion_opciones_proceso, Q-1]
+      - lamina: [titulacion_opciones_proceso, Q-2, "iguales"]
+      - lamina: [titulacion_opciones_proceso, Q-3, "amigo"]

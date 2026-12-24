@@ -1,7 +1,7 @@
 modulo_titulo: Primeros pasos
 titulo: Activar tu cuenta de profesor y consultar tus oficios
 pregunta: ¿Cómo activar tu cuenta de profesor y consultar tus oficios?
-subtitulo: Crea tu cuenta con tu correo institucional, verifícala y encuentra los oficios dirigidos a ti.
+subtitulo: Qué necesitas, cómo te reconoce la plataforma y dónde quedan los oficios dirigidos a ti.
 descripcion: >-
   Para profesores: crear la cuenta con el correo institucional de personal, identificarse como profesor del directorio,
   verificar el correo con el código, completar el perfil y abrir los oficios firmados que la Facultad les dirige.
@@ -19,52 +19,69 @@ antes:
   - preparar: [gui_oficio, "{correo}", "{numero}", "{asunto}"]
   - ir: login
 pasos:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
-      Con tu cuenta de profesor encuentras en un solo lugar los oficios dirigidos a ti, con su fecha, su número y su
-      PDF firmado, sin buscarlos entre tus correos.
+      Con tu cuenta de profesor encuentras en un solo lugar los oficios dirigidos a ti, con su fecha, su número y su PDF firmado, sin
+      buscarlos entre tus correos.
     hacer:
+      - actor: [Elena Ejemplo, Profesora]
       - lamina: [cuenta, D-1]
       - lamina: [cuenta, D-2, "solo lugar"]
       - lamina: [cuenta, D-3, "PDF firmado"]
-  - decir: Abre Traza FI en tu navegador y presiona «Crear mi cuenta».
+  - decir: >-
+      Ten a la mano tu correo institucional de personal, no uno de alumno. Tu nombre, como aparece en tus oficios. Y, para tu perfil,
+      tu número de empleado y tu tipo de plaza.
     hacer:
-      - actor: [Elena Ejemplo, Profesora]
+      - lamina: [cuenta_proceso, J-1]
+      - lamina: [cuenta_proceso, J-2, "nombre"]
+      - lamina: [cuenta_proceso, J-3, "empleado"]
+  - decir: >-
+      Traza FI ya te conoce por el directorio de profesores. Escribes tu nombre completo; si coincide con el que está registrado, aparece un recuadro para
+      confirmar que eres profesor o profesora, y ya no te pide número de cuenta.
+    hacer:
+      - lamina: [cuenta_proceso, K-1]
+      - lamina: [cuenta_proceso, K-2, "coincide"]
+      - lamina: [cuenta_proceso, K-3, "confirmar"]
+  - decir: >-
+      Si el recuadro no aparece, revisa que el nombre sea el de tus oficios, con los dos apellidos. La contraseña debe tener diez
+      caracteres o más, y ser distinta de la de tu correo.
+    hacer:
+      - sitio: "recuadro"
       - clic: "a:has-text('Crear mi cuenta') >> visible=true"
       - cargar: ""
-  - decir: >-
-      Escribe tu nombre completo, como aparece en tus oficios. Si coincide con el directorio de profesores, aparece un
-      recuadro: marca «Soy profesor(a) de la Facultad de Ingeniería» y ya no te pide número de cuenta.
-    hacer:
       - escribir: ["input[name=nombre]", "Elena Ejemplo Rivas"]
+        voz: "nombre"
       - esperar_a: "#bloque-profesor:not([hidden])"
-      - resaltar: "#bloque-profesor"
       - marcar: "#es-profesor"
-  - decir: >-
-      Elige tu género y escribe tu correo institucional de la UAEMéx, no uno de alumno. Crea una contraseña de al menos
-      diez caracteres, distinta de la de tu correo, confírmala y presiona «Crear cuenta».
-    hacer:
-      - quitar_resaltes: ""
       - escribir: ["input[name=grado]", "Dra."]
       - elegir: ["select[name=genero]", "Femenino"]
       - escribir: ["input[name=email]", "{correo}"]
       - escribir: ["input[name=clave]", "{clave}"]
+        voz: "contraseña"
       - escribir: ["input[name=confirmacion]", "{clave}"]
       - clic: "form button[type=submit]:has-text('Crear cuenta')"
       - cargar: ""
   - decir: >-
-      Te llega un código a ese correo. Escríbelo antes de diez minutos y presiona «Verificar mi correo». Si no llega,
-      revisa tu correo no deseado o presiona «Reenviar correo de verificación».
+      Para comprobar que el correo es tuyo, te llega un código que dura diez minutos. Antes de que venza, lo escribes en la página y tu cuenta queda
+      activa. Si no lo ves, búscalo en el correo no deseado.
     hacer:
+      - lamina: [cuenta_proceso, C-1]
+      - lamina: [cuenta_proceso, C-2, "minutos"]
+      - lamina: [cuenta_proceso, C-3, "página"]
+  - decir: >-
+      Dedica unos minutos a tu perfil, porque trabaja por ti. Con tus programas recibes solo los avisos que te tocan. Con tu tipo de
+      plaza, los oficios que le corresponden. Y tus documentos salen ya con tus datos.
+    hacer:
+      - lamina: [cuenta_proceso, M-1, "programas"]
+      - lamina: [cuenta_proceso, M-2, "plaza"]
+      - lamina: [cuenta_proceso, M-3, "documentos"]
+  - decir: >-
+      Lo llenas una sola vez, al entrar, y después lo cambias en «Mi perfil» cuando haga falta.
+    hacer:
+      - sitio: "llenas"
       - preparar: [codigo_registro, "{correo}", "{codigo}"]
       - escribir: ["input[name=codigo]", "{codigo}"]
-      - resaltar: "button:has-text('Reenviar correo de verificación')"
       - clic: "button:has-text('Verificar mi correo')"
       - cargar: ""
-  - decir: >-
-      Completa tu perfil: si tienes SNII y PRODEP, los programas en los que impartes clases, tu plaza y tu número de
-      empleado. Presiona «Guardar y continuar». Después puedes cambiar estos datos en «Mi perfil».
-    hacer:
       - elegir: ["select[name=snii_tiene]", "No"]
       - elegir: ["select[name=prodep_tiene]", "No"]
       - marcar: "input[name='programas[]'] >> nth=0"
@@ -73,15 +90,15 @@ pasos:
       - clic: "button:has-text('Guardar y continuar')"
       - cargar: ""
   - decir: >-
-      Para ver tus oficios, abre el menú, entra a «Avisos y agenda» y luego a «Oficios». Aquí aparecen los que están
-      dirigidos a ti o a un grupo al que perteneces, con su fecha, número y asunto.
+      Tus oficios están en «Avisos y agenda», en «Oficios». Aparecen los que están dirigidos a ti y los de los grupos a los que
+      perteneces. Búscalos por número o por asunto, y descarga el PDF firmado cuando lo necesites para un trámite.
     hacer:
+      - sitio: "oficios"
       - menu: ["Avisos y agenda", "Oficios"]
       - resaltar: "#of-tabla"
-  - decir: >-
-      Con el buscador encuentras uno por su número o su asunto. Presiona el número de oficio para abrir el PDF firmado; ahí
-      puedes imprimirlo o guardarlo.
-    hacer:
+        voz: "grupos"
       - quitar_resaltes: ""
       - escribir: ["#of-filtro", "actualización"]
+        voz: "asunto"
       - resaltar: "#of-tabla a:has-text('{numero}')"
+        voz: "firmado"

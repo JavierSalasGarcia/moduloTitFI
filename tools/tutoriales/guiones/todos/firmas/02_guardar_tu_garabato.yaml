@@ -23,73 +23,86 @@ antes:
   - ir: ""
 pasos:
   - decir: >-
-      Tu garabato se guarda al firmar. Abre el menú, entra a «Trámites», luego a «Firmas de documentos», y en «Por firmar»
-      presiona cualquier documento que espere tu firma.
+      Si firmas seguido, no necesitas dibujar tu firma en cada documento. La dibujas bien una sola vez, la guardas y ya
+      aparece lista en los siguientes.
     hacer:
       - actor: [Nadia Ejemplo, Firma documentos]
-      - menu: [Trámites, Firmas de documentos]
-      - clic: "main a:has-text('{uno}')"
-      - cargar: ""
+      - lamina: [garabato_proceso, A-1]
+      - lamina: [garabato_proceso, A-2, "guardas"]
   - decir: >-
-      Dibuja tu firma en el recuadro, con el dedo, un lápiz o el ratón. Si no te gusta, presiona «Borrar» y vuelve a
-      dibujarla.
+      ¿Es seguro? Se guarda cifrada, y solo tú la usas, con tu cuenta. Tenerla guardada no firma nada por sí sola: en cada
+      documento, tú confirmas.
     hacer:
-      - garabato: "#pad-firma-doc"
+      - lamina: [garabato_proceso, B-1]
+      - lamina: [garabato_proceso, B-2, "cuenta"]
+      - lamina: [garabato_proceso, B-3, "nada"]
   - decir: >-
-      ¿Lees el documento en la computadora y prefieres firmar con el dedo? Presiona «Capturarla con mi celular (QR)»,
-      escanea el código con tu teléfono y dibuja ahí tu firma. En unos segundos aparece en la computadora, lista para
-      guardarla. El código sirve una vez y vence en 10 minutos.
+      Dedícale un minuto, porque es la que verán todos. Dibújala con el dedo o con un lápiz, que salen mejor que con el ratón.
+      Hazla grande, para que llene el recuadro. Y que sea la de siempre, la que está en tu identificación.
     hacer:
-      - clic: "#btn-celular-doc"
-      - esperar_a: ".trazo-celular"
-      - resaltar: ".trazo-celular"
+      - lamina: [garabato_proceso, C-1]
+      - lamina: [garabato_proceso, C-2, "grande"]
+      - lamina: [garabato_proceso, C-3, "siempre"]
   - decir: >-
-      Debajo del recuadro, presiona «Guardar este garabato para próximas firmas». Se guarda cifrado y solo tú lo ves. El
-      documento no se firma hasta que tú lo confirmes.
+      Si estás en una computadora, usa tu celular como pizarra. La página te muestra un código, lo escaneas y dibujas ahí con el
+      dedo. En unos segundos la firma aparece en tu computadora. El código sirve una sola vez y vence en diez minutos.
     hacer:
-      - quitar_resaltes: ""
-      - clic: "button:has-text('Guardar este garabato para próximas firmas')"
-      - esperar_a: "button:has-text('Usar mi garabato guardado') >> visible=true"
+      - lamina: [garabato_proceso, D-1]
+      - lamina: [garabato_proceso, D-2, "escaneas"]
+      - lamina: [garabato_proceso, D-3, "aparece"]
+      - lamina: [garabato_proceso, D-4, "sirve"]
   - decir: >-
-      También puedes guardarlo sin esperar un documento. En «Mi perfil», busca «Mi garabato de firma»: ahí lo dibujas, lo
-      cambias o lo quitas, y con «Dibujarla en mi celular (QR)» lo trazas en tu teléfono.
+      Puedes guardarla desde hoy, sin esperar un documento, en «Mi perfil». Ahí mismo la cambias o la quitas.
     hacer:
+      - sitio: "hoy"
+      - menu: [Mi perfil]
       - ir: "perfil"
       - desplazar: "#mi-garabato"
       - resaltar: "#pad-perfil"
-      - resaltar: "#pad-perfil-celular"
+        voz: "mismo"
   - decir: >-
-      La próxima vez, tu garabato ya aparece en el recuadro al abrir el documento. Si dibujaste otro y quieres el guardado,
-      presiona «Usar mi garabato guardado».
+      También se guarda al firmar. La dibujas en el documento que te espera y, antes de firmar, eliges guardarla para las
+      próximas.
     hacer:
       - quitar_resaltes: ""
       - menu: [Trámites, Firmas de documentos]
+      - clic: "main a:has-text('{uno}')"
+      - cargar: ""
+      - garabato: "#pad-firma-doc"
+        voz: "dibujas"
+      - clic: "button:has-text('Guardar este garabato para próximas firmas')"
+        voz: "guardarla"
+      - esperar_a: "button:has-text('Usar mi garabato guardado') >> visible=true"
+  - decir: >-
+      En cada documento decides dónde va. Ponla sobre la línea de tu nombre, sin tapar el texto ni las firmas de los demás, y
+      de un tamaño normal. Una firma mal puesta puede obligar a repetir el documento.
+    hacer:
+      - lamina: [garabato_proceso, F-1]
+      - lamina: [garabato_proceso, F-2, "tapar"]
+      - lamina: [garabato_proceso, F-3, "tamaño"]
+  - decir: >-
+      Para colocarla, arrastra el recuadro verde sobre la página y ajusta su tamaño desde la esquina.
+    hacer:
+      - sitio: "colocarla"
+      - menu: [Trámites, Firmas de documentos]
       - clic: "main a:has-text('{dos}')"
       - cargar: ""
-      - desplazar: "#pad-firma-doc"
-      - resaltar: "#pad-firma-doc"
-      - resaltar: "button:has-text('Usar mi garabato guardado')"
-  - decir: >-
-      Tu garabato va en el lugar del PDF que tú elijas. En «Dónde va tu firma», arrastra el recuadro verde hasta ese lugar
-      y cambia su tamaño desde la esquina.
-    hacer:
-      - quitar_resaltes: ""
       - desplazar: "#lugar-firma"
       - esperar_a: ".visor-firma [aria-label='Área de tu firma']"
       - desplazar: ".visor-firma [aria-label='Área de tu firma']"
       - arrastrar: [".visor-firma [aria-label='Área de tu firma']", ".visor-firma canvas"]
+        voz: "arrastra"
       - arrastrar: [".visor-firma .asa", ".visor-firma [aria-label='Área de tu firma']"]
+        voz: "ajusta"
   - decir: >-
-      Funciona igual en los demás documentos que firmas con tu cuenta, como oficios, formatos de titulación y de posgrado.
+      La misma firma te sirve en oficios, en los formatos de titulación y en los de posgrado.
     hacer:
-      - quitar_resaltes: ""
       - lamina: [firmas, C-1]
       - lamina: [firmas, C-2, "oficios"]
-      - lamina: [firmas, C-3, "titulación"]
       - lamina: [firmas, C-4, "posgrado"]
   - decir: >-
-      Para cambiarlo, dibuja otro y guárdalo de nuevo. Para eliminarlo, presiona «Quitar el garabato guardado»; lo que ya
-      firmaste no cambia.
+      Si un día la cambias o la quitas, lo que ya firmaste queda igual. La nueva solo se usa en los documentos que firmes
+      después.
     hacer:
-      - resaltar: "button:has-text('Guardar este garabato para próximas firmas')"
-      - resaltar: "button:has-text('Quitar el garabato guardado')"
+      - lamina: [garabato_proceso, G-1]
+      - lamina: [garabato_proceso, G-2, "nueva"]

@@ -14,6 +14,8 @@
  *   php tools/tutoriales/preparar_reinscripcion.php reins_periodo <correo>
  *        abre la captura de movimientos del periodo activo desde ayer y por 30 días (solo en la base local)
  *   php tools/tutoriales/preparar_reinscripcion.php reins_revisor <correo> <ámbito>
+ *   php tools/tutoriales/preparar_reinscripcion.php reins_autoriza <correo del alumno> <correo de quien revisa>
+ *        la solicitud enviada queda autorizada, con todos sus movimientos procedentes y su formato firmado
  *        designa a la cuenta ficticia como revisora del ámbito (siglas de la licenciatura, INGLES o PROPE)
  */
 declare(strict_types=1);
@@ -94,6 +96,31 @@ $r = AccessControl::internal(function () use ($accion, $correo, $argv): array {
                 [strtoupper((string) ($argv[3] ?? '')), $id]
             );
             return ['revisor' => $correo];
+
+        case 'reins_autoriza':
+            $R = \App\Modules\Reinscripciones\Services\Reinscripciones::class;
+            $revisa = strtolower(trim((string) ($argv[3] ?? '')));
+            $rid = str_contains($revisa, 'ejemplo') ? (int) Database::valor('SELECT id FROM usuarios WHERE email = ?', [$revisa]) : 0;
+            $sid = (int) Database::valor("SELECT id FROM reins_solicitudes WHERE usuario_id = ? AND estado IN ('enviada','reenviada') ORDER BY id DESC LIMIT 1", [$id]);
+            if (!$rid || !$sid) {
+                throw new RuntimeException('Falta quien revisa o la solicitud enviada.');
+            }
+            $mov = [];
+            foreach (Database::todas('SELECT id FROM reins_movimientos WHERE solicitud_id = ?', [$sid]) as $m) {
+                $mov[(int) $m['id']] = ['dictamen' => 'procede', 'nota' => ''];
+            }
+            // Garabato de ejemplo: una onda sencilla sobre fondo transparente.
+            $im = imagecreatetruecolor(600, 200);
+            imagesavealpha($im, true);
+            imagefill($im, 0, 0, imagecolorallocatealpha($im, 0, 0, 0, 127));
+            $tinta = imagecolorallocate($im, 20, 30, 90);
+            for ($x = 60; $x < 540; $x++) {
+                imagefilledellipse($im, $x, (int) (100 + 55 * sin($x / 26) * cos($x / 90)), 7, 7, $tinta);
+            }
+            ob_start();
+            imagepng($im);
+            $R::resolver($R::solicitud($sid), $rid, '', $mov, 'procede', (string) ob_get_clean());
+            return ['solicitud' => $sid];
     }
     throw new RuntimeException('Acción desconocida: ' . $accion);
 });

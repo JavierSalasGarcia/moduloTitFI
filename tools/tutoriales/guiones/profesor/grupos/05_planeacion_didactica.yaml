@@ -23,18 +23,21 @@ antes:
   - ir: ""
 pasos:
   - decir: >-
-      Abre el menú, entra a «Herramientas» y a «Mis clases». En el paso dos de tu grupo, «Planeación didáctica», presiona
-      «Ver temas y fechas».
+      Tu planeación dice qué tema toca cada semana. No la haces desde cero: Traza FI toma los temas del programa oficial de tu
+      asignatura, los acomoda en los días en que das clase y descuenta los días festivos y las vacaciones.
     hacer:
       - actor: [Gabriel Ejemplo, Profesor]
+      - lamina: [mis_clases_proceso, A-1]
+      - lamina: [mis_clases_proceso, A-2, "acomoda"]
+      - lamina: [mis_clases_proceso, A-3, "descuenta"]
+  - decir: >-
+      Lo único que te pide es tu horario. Lo capturas una vez, en «Mis clases», en la planeación de tu grupo, y aparecen los
+      temas con sus fechas.
+    hacer:
+      - sitio: "pide"
       - menu: [Herramientas, "Mis clases"]
-      - resaltar: "#grupo-{g_id} .mc-paso:has-text('Planeación didáctica')"
       - clic: "#grupo-{g_id} a:has-text('Ver temas y fechas')"
       - cargar: ""
-  - decir: >-
-      La primera vez, captura tu horario: un renglón por cada día que das clase, con la hora en que empieza y la hora en
-      que termina. Presiona «Guardar horario».
-    hacer:
       - elegir: ["#horario select[name='dia[]'] >> nth=0", Lunes]
       - escribir: ["#horario input[name='inicio[]'] >> nth=0", "0900a"]
       - escribir: ["#horario input[name='fin[]'] >> nth=0", "1100a"]
@@ -43,66 +46,65 @@ pasos:
       - escribir: ["#horario input[name='fin[]'] >> nth=1", "1100a"]
       - clic: "#horario button:has-text('Guardar horario')"
       - cargar: ""
-  - decir: >-
-      En «Temas y fechas» ya están los temas del programa de estudios de tu asignatura, repartidos por semana. Es la
-      planeación que propone la Facultad, y te dice qué tema ves cada semana.
-    hacer:
       - desplazar: "#planeacion h2"
       - resaltar: "#planeacion table"
+        voz: "temas"
   - decir: >-
-      Las fechas salen de tu horario y del calendario escolar: ya descuentan los días festivos y las vacaciones, y dejan
-      libres las semanas de los exámenes parciales.
+      Los exámenes parciales los fijas tú, en una de tus clases. El ordinario, el extraordinario y el título de suficiencia los
+      fija la Subdirección Académica, con la misma fecha y hora para todos los grupos de la asignatura.
     hacer:
       - quitar_resaltes: ""
-      - desplazar: "#planeacion .pl-ex >> nth=0"
-      - resaltar: "#planeacion .pl-ex >> nth=0"
+      - lamina: [mis_clases_proceso, B-1]
+      - lamina: [mis_clases_proceso, B-2, "ordinario"]
   - decir: >-
-      En «Exámenes», elige en cuál de tus clases aplicas el primer parcial y presiona «Fijar fecha y avisar». Tus alumnos
-      reciben un aviso en Traza FI y lo ven en su calendario. Si después cambias la fecha, se les avisa otra vez.
+      Fíjalos desde el principio del semestre. Tus alumnos reciben un aviso y los ven en su calendario. Si después cambias una
+      fecha, se les avisa otra vez, sin que tengas que escribirles.
     hacer:
-      - quitar_resaltes: ""
+      - sitio: "principio"
       - desplazar: "#examenes h2"
       - elegir_primera: "#examenes select[name=clase] >> nth=0"
       - clic: "#examenes form >> nth=0 >> button"
+        voz: "aviso"
       - cargar: ""
       - resaltar: ".flash"
   - decir: >-
-      El ordinario, el extraordinario y el título de suficiencia los publica la Subdirección Académica, con la misma fecha
-      y hora para todos los grupos de la asignatura.
+      Planea con holgura, porque un semestre real nunca es perfecto. Da más semanas a los temas que siempre cuestan. Llega a cada
+      parcial con una clase de repaso. Y deja al final lo que puedas acortar sin perder lo esencial.
     hacer:
       - quitar_resaltes: ""
-      - desplazar: "#examenes ul"
-      - resaltar: "#examenes ul"
+      - lamina: [mis_clases_proceso, C-1, "semanas"]
+      - lamina: [mis_clases_proceso, C-2, "repaso"]
+      - lamina: [mis_clases_proceso, C-3, "acortar"]
   - decir: >-
-      Para ajustar la planeación, baja a «Editar mi planeación». En cada tema escribe en qué semana lo empiezas y en cuál
-      lo terminas. Las semanas de parcial no se cuentan.
+      Para ajustarla, cambias la semana en que empieza y en la que termina cada tema. Tu versión es solo tuya: no modifica la de
+      la Facultad ni la de otros profesores, y te sirve para los próximos semestres.
     hacer:
-      - quitar_resaltes: ""
+      - sitio: "ajustarla"
       - desplazar: "#editar h2"
       - escribir: ["#editar .pl-tema >> nth=1 >> input[name^='hasta']", "2"]
-  - decir: >-
-      En «Observaciones» anota si faltó o sobró tiempo. Esas notas sirven en la próxima reestructuración del plan de
-      estudios: muestran si los contenidos se cubren en el tiempo planeado y ayudan a la comisión a decidir qué modificar.
-    hacer:
+        voz: "termina"
       - escribir: ["#editar .pl-tema >> nth=1 >> input[name^='nota']", "Faltó tiempo: necesita dos semanas."]
-  - decir: >-
-      Presiona «Guardar mi planeación». Desde ese momento es solo tuya: no cambia la de la Facultad ni la de otros
-      profesores, y te sirve de patrón para los próximos semestres.
-    hacer:
       - clic: "#editar button:has-text('Guardar mi planeación')"
+        voz: "tuya"
       - cargar: ""
-      - resaltar: ".flash"
   - decir: >-
-      Si prefieres empezar de nuevo, «Volver a la planeación de la Facultad» descarta tus cambios.
+      Anota también tus observaciones: si faltó tiempo, si sobró, si un tema va en otro orden. Se reúnen con las de otros
+      profesores y ayudan a decidir qué cambiar en la próxima reestructuración del plan de estudios.
     hacer:
-      - quitar_resaltes: ""
-      - desplazar: "#editar button:has-text('Volver a la planeación de la Facultad')"
-      - resaltar: "#editar button:has-text('Volver a la planeación de la Facultad')"
+      - lamina: [mis_clases_proceso, D-1]
+      - lamina: [mis_clases_proceso, D-2, "reúnen"]
+      - lamina: [mis_clases_proceso, D-3, "decidir"]
   - decir: >-
-      Cada vez que pasas lista, Traza FI te pregunta qué se vio en la sesión. Deja marcado el tema de tu planeación o, si
-      viste otro, elígelo de la lista del programa, sin escribir nada, y presiona «Confirmar».
+      Durante el semestre no tienes que llenar nada más. Al pasar lista, Traza FI te pregunta qué tema viste, y tú solo lo
+      confirmas o eliges otro. Al final tienes un reporte con lo que planeaste y lo que de verdad ocurrió.
     hacer:
-      - quitar_resaltes: ""
+      - lamina: [mis_clases_proceso, F-1]
+      - lamina: [mis_clases_proceso, F-2, "lista"]
+      - lamina: [mis_clases_proceso, F-3, "reporte"]
+  - decir: >-
+      Revísalo antes de planear el siguiente semestre. Lo descargas desde tu planeación, y te dice qué temas necesitan más tiempo.
+    hacer:
+      - sitio: "descargas"
       - ir: "herramientas/asistencias"
       - clic: "#grupo-{g_id} button:has-text('Pasar asistencia')"
       - cargar: ""
@@ -111,12 +113,6 @@ pasos:
       - marcar: "#tema details input[name='temas[]'] >> nth=0"
       - clic: "#es-tema button.btn-primario"
       - cargar: ""
-      - resaltar: "#tema .chip"
-  - decir: >-
-      Con eso, en tu planeación se llena solo «Planeado contra lo que has visto». «Descargar planeado contra ejecutado» te
-      da el reporte para revisar tu planeación antes del siguiente semestre.
-    hacer:
-      - quitar_resaltes: ""
       - ir: "clases/{g_id}/planeacion"
       - desplazar: "#avance h2"
       - clic: "#avance summary"

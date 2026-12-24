@@ -1,121 +1,89 @@
-# Video 9, capítulo 2: capturar el protocolo con su asesor, firmarlo, la firma del asesor, la revisión doble ciego del comité
-# y las correcciones hasta la aprobación del tema. Datos: correo, clave, persona, genero, modalidad, titulo_trabajo, asesor
-# (correo de Juan Ejemplo), revisor (cuenta ficticia que hace de «Revisor 1»), campos y actividades.
-titulo: Protocolo, asesor y comité de revisión
-datos:
-  campos:
-    area: Inteligencia artificial
-    planteamiento: Los centros de acopio separan los residuos a mano, con errores y a un costo alto.
-    justificacion: Clasificar automáticamente reduce costos y errores, y aumenta lo que se recicla.
-    hipotesis: Una red neuronal clasifica los residuos con más del 90 % de exactitud.
-    objetivo: Desarrollar un sistema de visión por computadora que clasifique residuos reciclables.
-    metodologia: Recolección de imágenes, entrenamiento y validación del modelo.
-    referencias: Goodfellow, I., Bengio, Y. y Courville, A. (2016). Deep Learning. MIT Press.
-  actividades:
-    - [Revisión bibliográfica, [1, 2]]
-    - [Desarrollo del sistema, [3, 4, 5]]
-    - [Redacción del trabajo escrito, [5, 6]]
+# Video 9, capítulo 2: qué es el protocolo, el asesor y el coasesor, el periodo de recepción, la revisión doble ciego del comité y
+# la aprobación del tema. Explica el proceso con láminas; el sitio aparece solo para ubicar dónde se hace.
+# Datos: correo, clave, persona, genero, modalidad, titulo_trabajo, asesor (correo de Juan Ejemplo).
+titulo: ¿Cómo se aprueba tu tema?
 antes:
   - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
   - preparar: [profesor, "{asesor}", Juan Ejemplo, masculino, Dr., "{clave}"]
-  - preparar: [profesor, "{revisor}", Sergio Ejemplo Cárdenas, masculino, Dr., "{clave}"]
-  - preparar: [tramite, "{correo}", "{modalidad}", protocolo, vacia, "", "{titulo_trabajo}"]
+  - preparar: [tramite, "{correo}", "{modalidad}", protocolo, observado, "", "{titulo_trabajo}"]
+  - preparar: [grado_lic_asesor, "{correo}", "{asesor}"]
   - sesion: ["{correo}", "{clave}"]
-  - ir: "titulacion/licenciatura/tramite/{tramite}"
+  - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=protocolo"
 pasos:
   - decir: >-
-      En «Protocolo y aprobación del tema» escribe el título y las secciones de tu modalidad. No pongas tu nombre ni el de
-      tu asesor en el texto: la revisión es doble ciego.
+      El protocolo es el plan de tu trabajo: qué problema vas a resolver y por qué importa, qué objetivo persigues, con
+      qué método y en cuánto tiempo. Se aprueba antes de escribir, para que no dediques meses a un tema que no procede.
     hacer:
       - actor: [Regina Ejemplo, Pasante]
-      - clic: "a.tit-boton:has-text('Completar mis datos')"
-      - esperar: 0.6
-      - escribir: ["form[action*='/captura/protocolo'] [name='c[titulo]']", "{titulo_trabajo}"]
-      - rellenar: "form[action*='/captura/protocolo']"
+      - lamina: [titulacion_proceso, H-1]
+      - lamina: [titulacion_proceso, H-2, "objetivo"]
+      - lamina: [titulacion_proceso, H-3, "cuánto"]
+      - lamina: [titulacion_proceso, H-4, "dediques"]
   - decir: >-
-      En «Asesor» escribe el nombre o el correo de Juan Ejemplo; si tiene cuenta, sus datos se llenan solos. En tesis,
-      artículo y residencia puedes agregar un coasesor: firma el protocolo, pero no da Vo. Bo. ni puede ser sinodal, y
-      necesita el aval de los H.H. Consejos.
+      Empieza por tu asesor. Debe estar adscrito a la Universidad y conocer tu tema. Acuerden juntos el título, el
+      alcance y el calendario, porque también firma el protocolo y responde por él ante el comité.
     hacer:
-      - escribir: ["input[name='c[asesor]']", "{asesor}"]
-      - esperar_a: "li.sp-op"
-      - clic: "li.sp-op >> visible=true >> nth=0"
-      - resaltar: "input[name='c[asesor_correo]']"
-      - esperar: 1
+      - lamina: [titulacion_proceso, I-1]
+      - lamina: [titulacion_proceso, I-2, "acuerden"]
+      - lamina: [titulacion_proceso, I-3, "firma"]
+  - decir: >-
+      En tesis, artículo y residencia puedes sumar un coasesor. Firma el protocolo, pero no puede ser parte de tu sínodo.
+      Además, los Consejos de la Facultad deben avalarlo: después de que se apruebe el protocolo y antes de pedir la
+      fecha de tu examen previo. Cuenta con ese tiempo.
+    hacer:
+      - lamina: [titulacion_proceso, J-1]
+      - lamina: [titulacion_proceso, J-2, "parte"]
+      - lamina: [titulacion_proceso, J-3, "Consejos"]
+      - lamina: [titulacion_proceso, J-4, "apruebe"]
+  - decir: >-
+      La Facultad recibe protocolos del siete de enero al veinte de noviembre. Fuera de ese periodo puedes escribirlo y
+      guardarlo, pero no enviarlo. Planea para no quedarte esperando hasta enero.
+    hacer:
+      - lamina: [titulacion_proceso, K-1]
+      - lamina: [titulacion_proceso, K-2, "fuera"]
+  - decir: >-
+      No escribas tu nombre ni el de tu asesor dentro del texto. La revisión es doble ciego: el comité recibe una copia
+      sin nombres, y tú leerás las opiniones como Revisor uno, dos y tres. Así se evalúa la propuesta, no a la persona.
+    hacer:
+      - lamina: [titulacion, B-1]
+      - lamina: [titulacion, B-2, "copia"]
+      - lamina: [titulacion, B-3, "Revisor"]
+  - decir: >-
+      El protocolo se escribe en tu trámite, por secciones. Lo firmas tú, y a tu asesor le llega un correo para firmarlo.
+      Mientras falte su firma, el comité no lo recibe. Si tarda, avísale.
+    hacer:
+      - sitio: "trámite"
+      - desplazar: "form[action*='/captura/protocolo']"
+      - resaltar: "form[action*='/captura/protocolo'] [name='c[titulo]']"
+        voz: "secciones"
       - quitar_resaltes: ""
-      - resaltar: "input[name='c[coasesor]']"
-      - esperar: 1.5
+      - desplazar: "#doc-protocolo_firmado"
+        voz: "firmas"
+      - resaltar: "#doc-protocolo_firmado"
+        voz: "correo"
   - decir: >-
-      Llena el «Cronograma de actividades», presiona «Guardar datos» y luego «Generar el protocolo y firmarlo»: dibuja tu
-      firma y presiona «Firmar».
+      Con las firmas, llega al comité de tu licenciatura, y lo leen tres profesores. El dictamen tarda hasta veinte días
+      hábiles, alrededor de un mes. En ese tiempo no tienes que hacer nada: el resultado te llega en una notificación.
     hacer:
       - quitar_resaltes: ""
-      - desplazar: "input[name='crono_a[0]']"
-        voz: "cronograma"
-      - cronograma: "form[action*='/captura/protocolo']"
-      - clic: "form[action*='/captura/protocolo'] button:has-text('Guardar datos')"
-      - cargar: ""
-      - desplazar: "#doc-protocolo_firmado"
-      - clic: "form[action*='/generar/protocolo/'] button"
-      - cargar: ""
-      - desplazar: "#pad-firma"
-      - garabato: "#pad-firma"
-      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
-      - cargar: ""
+      - lamina: [titulacion_proceso, M-1]
+      - lamina: [titulacion_proceso, M-2, "tres"]
+      - lamina: [titulacion_proceso, M-3, "tarda"]
+      - lamina: [titulacion_proceso, M-4, "mes"]
   - decir: >-
-      Ahora Juan Ejemplo, tu asesor, recibe un correo, presiona «Revisar y firmar» y firma. Si no le llegó, presiona
-      «Reenviar el correo a quienes faltan».
+      Si regresa con observaciones, no es un rechazo. En la notificación lees qué señaló cada revisor. Corrige con tu
+      asesor, vuelvan a firmarlo y envíalo otra vez: el comité comprueba los cambios.
     hacer:
-      - desplazar: "#doc-protocolo_firmado"
-      - resaltar: "#doc-protocolo_firmado button:has-text('Reenviar el correo a quienes faltan')"
-      - esperar: 1.5
-      - sesion: ["{asesor}", "{clave}"]
-      - actor: [Juan Ejemplo, Asesor]
-      - ir: "notificaciones"
-      - clic: "main a[href*='/titulacion/firma/mia/'] >> nth=0"
-      - cargar: ""
-      - desplazar: "#pad-firma"
-      - garabato: "#pad-firma"
-      - clic: "button:has-text('Firmar') >> visible=true >> nth=-1"
-      - cargar: ""
-  - decir: >-
-      El protocolo llega al comité de tu licenciatura. Cada revisor lo recibe sin nombres, marca «Se aprueba» o «No se
-      aprueba», escribe sus recomendaciones y presiona «Firmar y enviar».
-    hacer:
-      - preparar: [grado_lic_revisor, "{correo}", "{revisor}"]
-      - sesion: ["{revisor}", "{clave}"]
-      - actor: [Revisor 1, Comité de revisión]
-      - ir: ""
-      - lamina: [titulacion, B-1, "el"]
-      - lamina: [titulacion, B-2, "cada"]
-      - ir: "titulacion/revision/{asignada}"   # carga detrás de la lámina
-      - desplazar: "input[name=propuesta]"
-      - marcar: "input[name=propuesta][value=aprobado]"
-      - marcar: "input[name=requiere_coord][value=no]"
-      - escribir: ["textarea[name=fondo]", "Precisa cuántas imágenes usarás y cómo medirás la exactitud del modelo."]
-      - desplazar: "button:has-text('Firmar y enviar')"
-      - clic: "button:has-text('Firmar y enviar')"
-      - cargar: ""
-  - decir: >-
-      Si hay correcciones, las lees como «Revisor 1, 2…», corriges y presionas «Generar la versión corregida y firmarla».
-      Con el protocolo aprobado recibes el oficio de aprobación del tema y dos años de exclusividad.
-    hacer:
-      - preparar: [tramite, "{correo}", "{modalidad}", protocolo, observado, "", "{titulo_trabajo}"]
-      - preparar: [grado_lic_asesor, "{correo}", "{asesor}"]
-      - sesion: ["{correo}", "{clave}"]
-      - actor: [Regina Ejemplo, Pasante]
       - ir: "notificaciones"
       - clic: "a.ntf-item:has-text('Observaciones a tu protocolo')"
+        voz: "notificación"
       - cargar: ""
       - resaltar: "main :text('Revisor 1') >> nth=0"
-      - esperar: 1.5
-      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=protocolo"
-      - desplazar: "#doc-protocolo_firmado"
-      - resaltar: "form[action*='/generar/protocolo/'] button"
-      - esperar: 1.5
+        voz: "revisor"
+  - decir: >-
+      Cuando se aprueba, recibes el oficio de aprobación del tema. Desde ese día es tuyo durante dos años: nadie más
+      puede registrarlo. Si no te alcanza, puedes pedir una prórroga de un año más, y ese año incluye presentar tu examen.
+    hacer:
       - quitar_resaltes: ""
-      - preparar: [tramite, "{correo}", "{modalidad}", desarrollo, vacia, "", "{titulo_trabajo}"]
-      - preparar: [grado_lic_asesor, "{correo}", "{asesor}"]
-      - ir: "titulacion/licenciatura/tramite/{tramite}?etapa=protocolo"
-      - desplazar: "h3:has-text('Aprobación del protocolo y oficio')"
-      - resaltar: "h3:has-text('Aprobación del protocolo y oficio') + div"
+      - lamina: [titulacion_proceso, N-1]
+      - lamina: [titulacion_proceso, N-2, "prórroga"]

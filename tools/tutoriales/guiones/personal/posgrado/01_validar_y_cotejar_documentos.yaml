@@ -21,96 +21,79 @@ antes:
   - sesion: ["{auxiliar}", "{clave}"]
   - ir: ""
 pasos:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
-      Cada documento se revisa dos veces. Primero validas que el PDF sea correcto y legible. Después lo cotejas con el
-      original. Con todo cotejado, se emite el oficio.
+      En el trámite de grado, cada documento pasa por dos comprobaciones. Validar: ¿el PDF es el correcto y se lee bien?
+      Cotejar: ¿el PDF es igual al original? Con las dos, el documento está completo.
     hacer:
-      - lamina: [grado, D-1]
-      - lamina: [grado, D-2, "Después"]
-      - lamina: [grado, D-3, "oficio"]
+      - lamina: [personal_titulacion_proceso, A-1]
+      - lamina: [personal_titulacion_proceso, A-2, "Cotejar"]
+      - lamina: [personal_titulacion_proceso, A-3, "completo"]
   - decir: >-
-      Abre el menú, entra a «Obtención de grado» y luego a «Validar trámites de grado», y presiona «Documentos por validar».
+      El acta de nacimiento tiene una regla propia: debe traer código QR, con el que se comprueba que es auténtica. Si no lo
+      tiene, no la valides; devuélvela, y pide una copia certificada que sí lo incluya.
+    hacer:
+      - lamina: [personal_titulacion_proceso, N-1]
+      - lamina: [personal_titulacion_proceso, N-2, "valides"]
+  - decir: >-
+      Cuando devuelvas un documento, explica qué hacer. «Está mal» provoca otro error. «Falta el reverso: escanea las dos
+      caras» se corrige a la primera. El egresado lee tu observación junto al documento.
+    hacer:
+      - lamina: [personal_titulacion_proceso, C-1]
+      - lamina: [personal_titulacion_proceso, C-2, "reverso"]
+  - decir: >-
+      En «Validar trámites de grado» ves cuáles tienen documentos por validar. Dentro de cada trámite, los requisitos están
+      juntos, con su PDF y el lugar para validarlos o devolverlos.
     hacer:
       - actor: [Mary Ejemplo, Auxiliar de Estudios Avanzados]
+      - sitio: "trámites"
       - menu: ["Obtención de grado", "Validar trámites de grado"]
-      - resaltar: "main a.pos-contador:has-text('Documentos por validar')"
-      - esperar: 1
       - clic: "main a.pos-contador:has-text('Documentos por validar')"
+        voz: "documentos"
       - cargar: ""
-  - decir: >-
-      Presiona el folio del trámite de Pedro Ejemplo y abre «1. Requisitos y cotejo». Revisa cada documento «En revisión»
-      con «Ver PDF».
-    hacer:
       - clic: "main tr:has-text('Pedro Ejemplo') a[href*='/posgrado/gestion/']"
+        voz: "trámite"
       - cargar: ""
       - desplazar: "#momento-1 > summary"
-      - resaltar: "#momento-1 > summary"
-      - esperar: 1
-      - quitar_resaltes: ""
       - desplazar: "#req-acta_nacimiento"
-      - resaltar: "#req-acta_nacimiento a:has-text('Ver PDF')"
+        voz: "juntos"
+      - resaltar: "#req-acta_nacimiento"
+        voz: "validarlos"
   - decir: >-
-      Primera validación: presiona «Formato correcto y legible». En el acta de nacimiento marca antes «Tiene código QR».
+      Para el cotejo pones el original junto al PDF y compruebas que sean iguales. Lo devuelves en ese momento, y no le
+      pones sellos.
     hacer:
       - quitar_resaltes: ""
-      - marcar: "#req-acta_nacimiento input[name=qr]"
-      - clic: "#req-acta_nacimiento button:has-text('Formato correcto y legible')"
-      - cargar: ""
-      - desplazar: "#req-acta_nacimiento"
-      - resaltar: "#req-acta_nacimiento h4"
+      - lamina: [personal_titulacion_proceso, D-1]
+      - lamina: [personal_titulacion_proceso, D-2, "iguales"]
+      - lamina: [personal_titulacion_proceso, D-3, "sellos"]
   - decir: >-
-      Si algo está mal, escribe por qué se devuelve y presiona «Devolver». Pedro lo ve en «Corregir» con tu observación.
+      Los originales los puede llevar el egresado, un amigo o un familiar. Recíbelos en cualquier momento, aunque el PDF
+      todavía no esté validado.
     hacer:
-      - quitar_resaltes: ""
-      - desplazar: "#req-curp"
-      - escribir: ["#req-curp textarea[name=comentario]", "La CURP no tiene la leyenda «Verificada por el Registro Civil»: descárgala de nuevo."]
-      - clic: "#req-curp button:has-text('Devolver')"
-      - cargar: ""
-      - sesion: ["{egresado}", "{clave}"]
-      - actor: [Pedro Ejemplo, Egresado]
-      - ir: "posgrado/tramite/{tramite_pos}"
-      - desplazar: "#req-curp h4"
-      - resaltar: "#req-curp h4 .pos-estado"
-      - esperar: 1
-      - resaltar: "#req-curp .pos-obs"
+      - lamina: [personal_titulacion_proceso, F-1]
+      - lamina: [personal_titulacion_proceso, F-2, "momento"]
+      - lamina: [personal_titulacion_proceso, F-3, "validado"]
   - decir: >-
-      Segunda validación: Pedro, o un amigo o familiar, lleva los originales a Estudios Avanzados en cualquier momento.
-      Compáralos y presiona «Cotejado con el original»; con «Retirar cotejo» lo deshaces.
+      Se cotejan los certificados, el parcial del posgrado y el total de licenciatura, y la cédula profesional de
+      licenciatura. En doctorado, también el certificado y la cédula de maestría.
     hacer:
-      - sesion: ["{auxiliar}", "{clave}"]
-      - actor: [Mary Ejemplo, Auxiliar de Estudios Avanzados]
-      - ir: "posgrado/gestion/{tramite_pos}"
-      - desplazar: "#req-certificado_parcial"
-      - resaltar: "#req-certificado_parcial .pos-estado:has-text('Original sin cotejar')"
-      - esperar: 1
-      - quitar_resaltes: ""
-      - clic: "#req-certificado_parcial button:has-text('Cotejado con el original')"
-      - cargar: ""
-      - desplazar: "#req-certificado_parcial"
-      - resaltar: "#req-certificado_parcial button:has-text('Retirar cotejo')"
+      - lamina: [personal_titulacion_proceso, J-1]
+      - lamina: [personal_titulacion_proceso, J-2, "cédula"]
+      - lamina: [personal_titulacion_proceso, J-3, "doctorado"]
   - decir: >-
-      Cuando todo esté validado y cotejado, en «Cotejo de originales» captura las fechas y la hora y presiona «Registrar
-      cotejo y emitir oficio». El botón está desactivado mientras falte algo.
+      Con todo validado y cotejado registras el día y la hora, y la plataforma emite el oficio de cotejo. Lo firma la
+      Coordinación de Estudios Avanzados. Con esa firma, el egresado ya puede proponer su sínodo.
     hacer:
-      - quitar_resaltes: ""
+      - lamina: [personal_titulacion_proceso, K-1]
+      - lamina: [personal_titulacion_proceso, K-2, "plataforma"]
+      - lamina: [personal_titulacion_proceso, K-3, "Coordinación"]
+      - lamina: [personal_titulacion_proceso, K-4, "proponer"]
+  - decir: >-
+      El cotejo se registra al final de los requisitos del mismo trámite. Mientras falte un documento, el botón está
+      desactivado.
+    hacer:
       - preparar: [pos_completar, "{egresado}", "{auxiliar}"]
       - ir: "posgrado/gestion/{tramite_pos}"
       - desplazar: "#momento-1 h3.pos-sub:has-text('Cotejo de originales')"
-      - resaltar: "#momento-1 form[action$='/cotejo'] .pos-campos"
-      - esperar: 1.5
-      - quitar_resaltes: ""
-      - clic: "#momento-1 form[action$='/cotejo'] button:has-text('Registrar cotejo y emitir oficio')"
-      - cargar: ""
-      - resaltar: ".flash"
-  - decir: >-
-      El oficio pasa a firma de la Coordinación de Estudios Avanzados. Pedro recibe «Cotejo realizado» y, con el oficio
-      firmado, ya puede proponer su sínodo.
-    hacer:
-      - sesion: ["{egresado}", "{clave}"]
-      - actor: [Pedro Ejemplo, Egresado]
-      - ir: ""
-      - lamina: [grado, E-1]
-      - menu: [Notificaciones]
-      - resaltar: "main :is(li,article,div,a):has-text('Cotejo realizado') >> nth=-1"
-      - lamina: [grado, E-2, "proponer"]
+      - resaltar: "#momento-1 form[action$='/cotejo']"
+        voz: "final"

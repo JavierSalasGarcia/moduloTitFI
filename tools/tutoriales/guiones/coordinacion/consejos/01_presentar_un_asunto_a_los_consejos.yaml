@@ -1,7 +1,7 @@
 modulo_titulo: Consejos
 titulo: Presentar un asunto a los Consejos
 pregunta: ¿Cómo presentar un asunto a los Consejos y consultar el acuerdo?
-subtitulo: Redacta la solicitud, obtén el visto bueno de la coordinación y consulta el dictamen.
+subtitulo: Quién decide, cuánto tarda, cómo escribir la solicitud y dónde queda el acuerdo.
 descripcion: >-
   Para profesores y coordinaciones: redactar una solicitud para los HH. Consejos Académico y de Gobierno, obtener el visto
   bueno de la coordinación, atender observaciones y consultar el acuerdo y el dictamen.
@@ -20,61 +20,76 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
-      Un asunto llega a los Consejos en cuatro pasos: escribes la solicitud, tu coordinación da el visto bueno, pasa a
-      la cartera de casos y se atiende en la siguiente reunión.
-    hacer:
-      - lamina: [tramites, B-1]
-      - lamina: [tramites, B-2, "coordinación"]
-      - lamina: [tramites, B-3, "cartera"]
-      - lamina: [tramites, B-4, "reunión"]
-  - decir: >-
-      Abre el menú, entra a «Consejos» y luego a «Presentar un asunto a los Consejos». Presiona «Nueva solicitud».
+      Tu asunto pasa por tres decisiones. Tu coordinación da el visto bueno. El Consejo Académico avala o no avala. Y el Consejo
+      de Gobierno aprueba el acuerdo. Hasta entonces es definitivo.
     hacer:
       - actor: [Raúl Ejemplo, Profesor]
+      - lamina: [consejos_proceso, A-1]
+      - lamina: [consejos_proceso, A-2, "Académico"]
+      - lamina: [consejos_proceso, A-3, "Gobierno"]
+  - decir: >-
+      Cuenta con el tiempo. Con el visto bueno, tu asunto queda en la cartera de casos hasta la siguiente reunión, y los
+      Consejos no se reúnen cada semana. Si necesitas el aval para una fecha, preséntalo con anticipación.
+    hacer:
+      - lamina: [consejos_proceso, B-1]
+      - lamina: [consejos_proceso, B-2, "cartera"]
+      - lamina: [consejos_proceso, B-3, "reunión"]
+      - lamina: [consejos_proceso, B-4, "preséntalo"]
+  - decir: >-
+      Quien vota quizá no te conoce, y solo tendrá tu texto. Di quién solicita y con qué cargo. Qué pides, en una sola frase.
+      Para qué, y a quién beneficia dentro de la Facultad. Y las fechas de inicio y de término.
+    hacer:
+      - lamina: [consejos_proceso, C-1]
+      - lamina: [consejos_proceso, C-2, "pides"]
+      - lamina: [consejos_proceso, C-3, "beneficia"]
+      - lamina: [consejos_proceso, C-4, "fechas"]
+  - decir: >-
+      Pide algo que se pueda votar. «Solicito apoyo para un taller» no dice qué se aprueba. «Solicito el aval para impartir un
+      taller del tres al siete de mayo», sí.
+    hacer:
+      - lamina: [consejos_proceso, D-1]
+      - lamina: [consejos_proceso, D-2, "impartir"]
+  - decir: >-
+      Anexa lo que respalda tu solicitud: una invitación o carta de aceptación, el programa con las fechas de cada actividad, la lista de
+      participantes y, si es una renovación, el acuerdo anterior.
+    hacer:
+      - lamina: [consejos_proceso, F-1]
+      - lamina: [consejos_proceso, F-2, "programa"]
+      - lamina: [consejos_proceso, F-3, "lista"]
+      - lamina: [consejos_proceso, F-4, "acuerdo"]
+  - decir: >-
+      Se presenta en «Presentar un asunto a los Consejos». Según el tipo de trámite, aparece la redacción que se usa en las
+      actas, y tú la completas. Menciona a las personas que incluye el asunto, para que también puedan consultar el acuerdo.
+    hacer:
+      - sitio: "presenta"
       - menu: [Consejos, Presentar un asunto a los Consejos]
       - clic: "main a:has-text('Nueva solicitud')"
       - cargar: ""
-  - decir: >-
-      Elige el «Tipo de trámite» y Traza FI escribe la redacción que se usa en las actas. Si ninguno corresponde, deja
-      «Escribir libremente».
-    hacer:
       - resaltar: "#plantilla"
-  - decir: >-
-      En «Solicitud», cambia lo que está entre corchetes por tus datos, o escribe quién solicita, qué pide y para qué.
-    hacer:
+        voz: "trámite"
       - quitar_resaltes: ""
       - escribir: ["#ed-solicitud", "{asunto}"]
-  - decir: >-
-      En «Anexos» puedes subir los documentos que respaldan tu solicitud, cada uno con una descripción breve.
-    hacer:
-      - desplazar: "label:has-text('Anexos (opcional)')"
-      - resaltar: "label:has-text('Anexos (opcional)')"
-  - decir: >-
-      Elige la coordinación que da el visto bueno: la de Docencia de tu licenciatura o la de Estudios Avanzados. En
-      «Profesores mencionados» busca a quienes incluye el asunto, para que después puedan consultarlo.
-    hacer:
-      - quitar_resaltes: ""
+        voz: "completas"
       - elegir: ["select[name=coordinacion]", "Coordinación de Docencia de la Licenciatura en Ingeniería Civil — Dra. Claudia Ejemplo"]
       - desplazar: "#personas"
       - escribir: ["#personas .sp-q", "raul.ejemplo"]
+        voz: "personas"
       - esperar_a: "#personas .sp-op"
       - clic: "#personas .sp-op"
-  - decir: >-
-      Presiona «Guardar y enviar a la coordinación». Si todavía no terminas, usa «Guardar borrador».
-    hacer:
-      - resaltar: "button[value=enviar]"
-      - quitar_resaltes: ""
-      - resaltar: "button[value=borrador]"
-      - quitar_resaltes: ""
       - clic: "button[value=enviar]"
       - cargar: ""
   - decir: >-
-      La coordinación la abre en la misma opción del menú, en «Esperan tu visto bueno». Puede regresarla con observaciones, o
-      aprobarla con «Está bien: dar visto bueno y pasar a cartera».
+      La envías a la Coordinación de Docencia de tu licenciatura o a la de Estudios Avanzados. Con su visto bueno pasa a la
+      cartera de casos. Si te hace observaciones, corriges y la reenvías: es mejor corregir ahora que recibir una negativa.
     hacer:
-      - quitar_resaltes: ""
+      - lamina: [consejos_proceso, G-1]
+      - lamina: [consejos_proceso, G-2, "observaciones"]
+  - decir: >-
+      Si eres coordinación, la revisas en esa misma opción, en «Esperan tu visto bueno». Pregúntate si alguien que no conoce el
+      caso lo entendería, y si están todos los anexos.
+    hacer:
+      - sitio: "coordinación"
       - sesion: ["{coordina}", "{clave}"]
       - actor: [Claudia Ejemplo, Coordinación]
       - ir: ""
@@ -82,27 +97,21 @@ pasos:
       - clic: "main tr:has-text('Raúl Ejemplo') a:has-text('Revisar')"
       - cargar: ""
       - desplazar: "textarea[name=comentario]"
-      - resaltar: "button:has-text('Hacer observaciones y regresarla')"
       - clic: "button:has-text('Está bien: dar Vo. Bo.')"
       - cargar: ""
   - decir: >-
-      En «Mis solicitudes» sigues el estado de la tuya. Con el visto bueno queda en la cartera de casos, y de ahí pasa a la
-      siguiente reunión. Si te piden correcciones, las haces aquí y la reenvías.
+      Después de las sesiones hay dos documentos. El acuerdo, que dice qué decidieron. Y el dictamen, que es el oficio firmado.
+      Descárgalo y guárdalo: es tu comprobante.
     hacer:
-      - quitar_resaltes: ""
+      - lamina: [consejos_proceso, H-1]
+      - lamina: [consejos_proceso, H-2, "dictamen"]
+      - lamina: [consejos_proceso, H-3, "Descárgalo"]
+  - decir: >-
+      Los dos están en «Menciones en Consejo», junto con los demás asuntos en los que apareces.
+    hacer:
       - sesion: ["{correo}", "{clave}"]
       - actor: [Raúl Ejemplo, Profesor]
-      - ir: ""
-      - menu: [Consejos, Presentar un asunto a los Consejos]
-      - resaltar: "section:has-text('Mis solicitudes') table >> nth=0"
-      - lamina: [tramites, C-1, "visto bueno"]
-      - lamina: [tramites, C-2, "reunión"]
-      - lamina: [tramites, C-3, "correcciones"]
-  - decir: >-
-      Después de la sesión, entra a «Consejos» y luego a «Menciones en Consejo». Ahí están el acuerdo y, cuando ya está
-      firmado, el dictamen para verlo o descargarlo.
-    hacer:
-      - quitar_resaltes: ""
       - preparar: [gui_consejo_acuerdo, "{correo}", "{asunto}"]
+      - ir: ""
       - menu: [Consejos, Menciones en Consejo]
       - resaltar: "article.cns-res >> nth=0"

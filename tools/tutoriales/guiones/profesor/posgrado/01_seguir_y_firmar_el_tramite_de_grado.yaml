@@ -31,87 +31,96 @@ antes:
   - sesion: ["{director}", "{clave}"]
   - ir: ""
 pasos:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
-      En el trámite de grado, el egresado avanza y tú firmas en momentos precisos. Si una firma se queda pendiente, el
-      trámite se detiene; por eso conviene saber cuándo te toca.
+      En el examen de grado, el egresado pide las firmas y propone el sínodo. El director avala la tesis. El sínodo da su
+      visto bueno. Y la Coordinación de Estudios Avanzados firma los oficios. El trámite avanza de una firma a la
+      siguiente.
     hacer:
-      - lamina: [grado, F-1]
-      - lamina: [grado, F-2, "firmas"]
-      - lamina: [grado, F-3, "detiene"]
+      - lamina: [profesor_titulacion_proceso, Q-1]
+      - lamina: [profesor_titulacion_proceso, Q-2, "director"]
+      - lamina: [profesor_titulacion_proceso, Q-3, "visto"]
+      - lamina: [profesor_titulacion_proceso, Q-4, "Coordinación"]
   - decir: >-
-      Si diriges o codiriges una tesis de posgrado, abre el menú y entra a «Mis asesorados». Ves en
-      qué momento va cada egresado, cuántos requisitos lleva y lo que le falta.
+      Como director, firmas la solicitud del examen previo, el voto aprobatorio y la solicitud del examen de grado. El voto
+      también lo firman el codirector y el tutor, si los hay.
+    hacer:
+      - lamina: [profesor_titulacion_proceso, F-1]
+      - lamina: [profesor_titulacion_proceso, F-2, "voto"]
+      - lamina: [profesor_titulacion_proceso, F-3, "grado"]
+  - decir: >-
+      En «Mis asesorados» ves en qué momento va cada egresado, cuántos requisitos lleva y qué le falta. Si abres su
+      expediente, puedes ayudarle a capturar datos y a subir archivos. Pedir las firmas y proponer el sínodo le toca al
+      egresado.
     hacer:
       - actor: [Pedro Ejemplo, Director de tesis y sinodal]
+      - sitio: "asesorados"
       - menu: [Mis asesorados]
       - resaltar: "main table >> nth=0"
-  - decir: >-
-      Presiona su nombre para abrir el expediente. Puedes capturar sus datos y subir sus archivos PDF. Pedir las firmas y
-      proponer el sínodo le corresponde al egresado.
-    hacer:
+        voz: "requisitos"
       - quitar_resaltes: ""
       - clic: "main a[href*='/posgrado/tramite/{tramite}']"
+        voz: "expediente"
       - cargar: ""
   - decir: >-
-      Cuando el egresado pide tu voto aprobatorio, te llega un correo y aparece en «Trámites», en «Firmas de documentos». Ahí
-      mismo están los demás documentos de posgrado que esperan tu firma.
+      El voto aprobatorio es la firma más importante. Declara que la tesis ya atendió las observaciones del examen previo y
+      puede defenderse. Mientras esté pendiente, el trámite espera. Léela completa y fírmalo en cuanto termines.
+    hacer:
+      - lamina: [profesor_titulacion_proceso, R-1]
+      - lamina: [profesor_titulacion_proceso, R-2, "defenderse"]
+      - lamina: [profesor_titulacion_proceso, R-3, "completa"]
+  - decir: >-
+      Cada documento te llega por correo y espera en «Firmas de documentos». Abres el PDF, lo lees, indicas dónde va tu
+      firma y la dibujas.
     hacer:
       - preparar: [grado_pedir_voto, "{correo}"]
+      - sitio: "documento"
       - menu: [Trámites, Firmas de documentos]
       - clic: "main a[href*='/posgrado/firma']:has-text('Voto') >> nth=0"
+        voz: "Abres"
       - cargar: ""
-  - decir: >-
-      Abre el PDF y léelo. Marca «He leído el documento», revisa el recuadro donde va tu firma, dibújala y presiona
-      «Firmar».
-    hacer:
-      - resaltar: "main a:has-text('Abrir o descargar el PDF')"
-      - quitar_resaltes: ""
-      - desplazar: "#form-firma input[name=leido]"
       - marcar: "#form-firma input[name=leido]"
       - desplazar: "#pad-firma"
       - garabato: "#pad-firma"
+        voz: "dibujas"
       - clic: "#form-firma > button[type=submit]"
       - cargar: ""
   - decir: >-
-      La Coordinación de Estudios Avanzados firma igual, desde «Firmas de documentos»: revisa cada PDF, como el oficio de
-      cotejo, y presiona «Firmar» en su renglón.
+      Si además formas parte del sínodo, das tu visto bueno con tres respuestas: si la tesis está concluida, si te la
+      entregaron y si puedes revisarla en el periodo solicitado. Si respondes que no a alguna, Estudios Avanzados revisa
+      la propuesta antes de seguir.
+    hacer:
+      - lamina: [profesor_titulacion_proceso, M-1]
+      - lamina: [profesor_titulacion_proceso, M-2, "entregaron"]
+      - lamina: [profesor_titulacion_proceso, M-3, "revisarla"]
+      - lamina: [profesor_titulacion_proceso, M-4, "alguna"]
+  - decir: >-
+      Tu firma electrónica de la Universidad debe estar vigente, al menos, un mes después del examen de grado. Con ella se
+      firma el acta. Si vence antes, renuévala a más tardar cinco días antes del examen.
+    hacer:
+      - lamina: [profesor_titulacion_proceso, N-1]
+      - lamina: [profesor_titulacion_proceso, N-2, "mes"]
+      - lamina: [profesor_titulacion_proceso, N-3, "renuévala"]
+  - decir: >-
+      El sínodo tiene un orden. Preside quien tiene más antigüedad en la Universidad y es secretario quien tiene menos; por
+      eso se te pide tu fecha de ingreso. Si el Director de la Facultad participa, preside el Director.
+    hacer:
+      - lamina: [profesor_titulacion_proceso, O-1]
+      - lamina: [profesor_titulacion_proceso, O-2, "secretario"]
+      - lamina: [profesor_titulacion_proceso, O-3, "Director"]
+  - decir: >-
+      La Coordinación de Estudios Avanzados firma el oficio de cotejo, y con esa firma el egresado ya puede proponer su
+      sínodo. Después firma los oficios que citan a cada sinodal. Un oficio detenido detiene la fecha del examen.
+    hacer:
+      - lamina: [profesor_titulacion_proceso, S-1]
+      - lamina: [profesor_titulacion_proceso, S-2, "proponer"]
+      - lamina: [profesor_titulacion_proceso, S-3, "citan"]
+  - decir: >-
+      Los encuentra en el mismo lugar, «Firmas de documentos», con el nombre del egresado y el documento que espera.
     hacer:
       - preparar: [grado_tramite, "{correo}", cotejo, "{director}", "{sinodales}"]
       - preparar: [grado_actual, "{correo}"]
       - sesion: ["{coordinacion}", "{clave}"]
       - actor: [Rocío Ejemplo, Coordinación de Estudios Avanzados]
       - ir: "posgrado/firmas"
-      - clic: "main tr:has-text('{folio}'):has-text('Oficio de cotejo') a:has-text('Firmar')"
-      - cargar: ""
-      - desplazar: "#form-firma input[name=leido]"
-      - marcar: "#form-firma input[name=leido]"
-      - desplazar: "#pad-firma"
-      - garabato: "#pad-firma"
-      - clic: "#form-firma > button[type=submit]"
-      - cargar: ""
-  - decir: >-
-      Si formas parte del sínodo, se te pide el visto bueno. Responde las tres preguntas sobre la tesis y confirma hasta
-      cuándo está vigente tu firma electrónica de la UAEMéx: la necesitas para firmar el acta.
-    hacer:
-      - preparar: [grado_tramite, "{correo}", sinodo, "{director}", "{sinodales}"]
-      - preparar: [grado_enlace, "{correo}", visto_bueno, "{director}"]
-      - sesion: ["{director}", "{clave}"]
-      - actor: [Pedro Ejemplo, Director de tesis y sinodal]
-      - ir: "{enlace}"
-      - desplazar: "#form-firma input[name=r_concluida][value=si]"
-      - marcar: "#form-firma input[name=r_concluida][value=si]"
-      - marcar: "#form-firma input[name=r_entregada][value=si]"
-      - marcar: "#form-firma input[name=r_periodo][value=si]"
-      - desplazar: "#form-firma fieldset:has-text('Vigencia de su firma')"
-      - resaltar: "#form-firma fieldset:has-text('Vigencia de su firma')"
-      - lamina: [grado, G-1, "vigente"]
-      - lamina: [grado, G-2, "acta"]
-  - decir: >-
-      Fírmalo de la misma manera. En «Mis asesorados» compruebas el avance de tus egresados y qué sigue después de cada firma.
-    hacer:
-      - quitar_resaltes: ""
-      - desplazar: "#pad-firma"
-      - garabato: "#pad-firma"
-      - ir: posgrado/asesorados
-      - resaltar: "main table >> nth=0"
+      - resaltar: "main tr:has-text('{folio}'):has-text('Oficio de cotejo')"
+        voz: "egresado"

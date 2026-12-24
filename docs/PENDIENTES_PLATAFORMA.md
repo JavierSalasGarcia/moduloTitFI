@@ -53,10 +53,9 @@ se hace cuando el responsable del sitio lo pide.
 - **Acuerdos de evaluación** (`docs/ACUERDOS_DE_EVALUACION.md`): cargar los grupos con el CSV al cerrar las inscripciones, probar el escáner de asistencia con un celular real y registrar al titular de la Coordinación de Sistemas Energéticos Sustentables (mientras tanto, sus solicitudes de justificante llegan a la Subdirección).
 - **6 de enero de 2027:** enviar los oficios de la comisión de cursos ya firmados, por Outlook, cuando el responsable lo pida.
   Nada se envía al profesorado en vacaciones.
-- **Tutoriales centrados en el proceso (2026-12-24):** los guiones 4, 5, 7 y 11 se reescribieron y el 39 es nuevo; hay que grabarlos.
-  Faltan por reescribir con el mismo criterio los demás, salvo 27 a 32 y P1, que ya explican el proceso.
-- **Tutoriales:** faltan párrafos por grabar en los videos 9, 21 y 26 (`/herramientas/voz-tutoriales`).
-- **Video 38, «Pagos de exámenes»:** guía publicada y guion ensayado; faltan sus 14 párrafos de voz.
+- **Tutoriales centrados en el proceso (2026-12-24):** todos los guiones están reescritos con láminas (27 a 32 y P1 ya explicaban el proceso).
+  Falta grabar la voz de los párrafos nuevos o cambiados, que «Grabar la voz de los tutoriales» lista en su página principal, y
+  después generar los videos.
 - **Videos ya hechos en modo oscuro:** decidir si se regeneran los 16 terminados (no hay que volver a grabar la voz).
 - **Costos de los exámenes a título** (suficiencia y segundo curso): están en $0.00 en 2026A y 2026B; los da el responsable.
 - **Firma electrónica de la Facultad:** sin aprobar; `FirmaElectronica::autorizada()` sigue en falso.

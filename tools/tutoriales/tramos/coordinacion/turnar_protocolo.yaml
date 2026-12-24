@@ -1,5 +1,5 @@
 # Coordinación de carrera: el protocolo que llegó al comité se envía a sus revisores. Datos: correo, clave, alumno, miembros.
-titulo: Enviar un protocolo a revisión
+titulo: ¿Cómo turnar un protocolo a sus revisores?
 antes:
   - preparar: [profesor, "{correo}", Claudia Ejemplo, femenino, Dra., "{clave}"]
   - preparar: [comite, "{correo}", civil, "{miembros}"]
@@ -8,34 +8,49 @@ antes:
   - ir: ""
 pasos:
   - decir: >-
-      Cuando un pasante envía su protocolo firmado por su asesor, te llega un correo y un pendiente. Abre «Notificaciones»
-      y entra al protocolo.
+      El protocolo te llega cuando ya lo firmaron el pasante y su asesor. Desde ese día corren veinte días hábiles para dar
+      el dictamen. Ese plazo incluye turnarlo, revisarlo y resolver. Turnarlo hoy le regala tiempo a todos.
     hacer:
       - actor: [Claudia Ejemplo, Coordinación]
+      - lamina: [personal_titulacion_proceso, Q-1]
+      - lamina: [personal_titulacion_proceso, Q-2, "revisarlo"]
+      - lamina: [personal_titulacion_proceso, Q-4, "regala"]
+  - decir: >-
+      Lo leen tres integrantes del comité. Un sorteo propone a quienes llevan menos revisiones, y deja fuera al asesor y al
+      coasesor. Si alguno no es el indicado para el tema, tú lo cambias. Cuando es una versión corregida, se propone a los
+      mismos revisores, que ya conocen el trabajo.
+    hacer:
+      - lamina: [personal_titulacion_proceso, R-1]
+      - lamina: [personal_titulacion_proceso, R-2, "asesor"]
+      - lamina: [personal_titulacion_proceso, R-3, "indicado"]
+      - lamina: [personal_titulacion_proceso, R-4, "corregida"]
+  - decir: >-
+      La revisión es doble ciego. Los revisores reciben una copia sin nombres, y el pasante solo leerá Revisor uno, dos y
+      tres. Tú sí conoces a todos: no se lo reveles a nadie, ni siquiera por amabilidad.
+    hacer:
+      - lamina: [personal_titulacion_proceso, S-1]
+      - lamina: [personal_titulacion_proceso, S-2, "pasante"]
+      - lamina: [personal_titulacion_proceso, S-3, "conoces"]
+  - decir: >-
+      El aviso de cada protocolo abre su página, con la propuesta del sorteo. La aceptas o la cambias, y lo envías a
+      revisión.
+    hacer:
+      - sitio: "aviso"
       - menu: [Notificaciones]
-      - resaltar: "main a[href*='/titulacion/comision/']"
       - clic: "main a[href*='/titulacion/comision/']"
+        voz: "página"
       - cargar: ""
-  - decir: >-
-      Con «Ver protocolo» abres el PDF completo. La revisión es de doble ciego: los revisores reciben una copia sin el
-      nombre del pasante ni el de su asesor.
-    hacer:
-      - resaltar: "main a:has-text('Ver protocolo')"
-      - resaltar: "main p:has-text('Doble ciego')"
-  - decir: >-
-      Traza FI propone por sorteo a quienes llevan menos revisiones. Puedes aceptar la propuesta, cambiar las casillas o
-      presionar «Sortear otra propuesta».
-    hacer:
-      - quitar_resaltes: ""
       - desplazar: "form[action$='/asignar']"
       - resaltar: "form[action$='/asignar']"
-      - resaltar: "button:has-text('Sortear otra propuesta')"
+        voz: "aceptas"
   - decir: >-
-      Presiona «Enviar a revisión». Cada revisor recibe su aviso con la fecha límite, y en la tabla sigues su avance. Si
-      alguien se atrasa, usa «Enviar recordatorio».
+      Cada revisor recibe su fecha límite: tres días hábiles la primera vez, y siete cuando es una corrección. En la misma
+      página ves quién ya terminó. Si a alguien se le vence el plazo, envíale un recordatorio desde ahí, y si no responde,
+      llámale.
     hacer:
       - quitar_resaltes: ""
       - clic: "form[action$='/asignar'] button:has-text('Enviar a revisión')"
       - cargar: ""
       - desplazar: "main table"
       - resaltar: "main table"
+        voz: "terminó"

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Tu Plan Horario</title>
+<!-- Láminas del video 20. El proceso explicado con dibujos; el sitio solo se ve unos segundos. Sirven en horizontal y en vertical.
+     Estilo y piezas comunes: estilo.css y proceso.css; motor: laminas.js. Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="proceso.css">
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>¿Para qué sirve?</h1>
+  <p class="sub">Tu semana en una hoja.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Tus alumnos</b><span>Saben cuándo encontrarte.</span></div><div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Tu coordinación</b><span>Conoce tu carga.</span></div><div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>La Facultad</b><span>Comprueba tus horas.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>Antes de marcar</h1>
+  <p class="sub">Ten a la mano tres cosas.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">1</span><span>Tu <b>horario de clases</b> del periodo.</span></div><div data-p="2"><span class="marca">2</span><span>Tus horas de <b>tutoría y asesoría</b>.</span></div><div data-p="3"><span class="marca">3</span><span>Las que <b>exige tu plaza</b> por semana.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>Un orden que ayuda</h1>
+  <p class="sub">Primero lo que no se mueve.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#reloj"/></svg><b>Docencia</b><span>Ya tiene hora fija.</span></div><div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Tutoría</b><span>Cuando tus alumnos pueden.</span></div><div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Lo demás</b><span>Investigación y gestión.</span></div></div><div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="D">
+  <h1>Que sea verdad</h1>
+  <p class="sub">Es un documento que firmas.</p>
+  <div class="cuerpo">
+  <div class="papeles dos"><div class="papel" data-p="1"><b>Horas de adorno</b><u class="ma"></u><u></u><u class="ma"></u><u></u><em>Nadie te encuentra</em></div><div class="flecha" data-p="2">→</div><div class="papel" data-p="2"><b>Horas reales</b><u></u><u></u><u></u><em>Se pueden comprobar</em></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="F">
+  <h1>¿Suman lo que deben?</h1>
+  <p class="sub">La plataforma suma por ti.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">✓</span><span>Por <b>actividad</b>.</span></div><div data-p="2"><span class="marca">✓</span><span>Por <b>día</b>.</span></div><div data-p="3"><span class="marca">✓</span><span>En <b>toda la semana</b>: compáralo con tu plaza.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="G">
+  <h1>De la pantalla al papel</h1>
+  <p class="sub">Lo que falta después de guardar.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Descargas</b><span>El PDF.</span></div><div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>Firmas</b><span>Tú y tu jefe de área.</span></div><div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#cal"/></svg><b>Corriges</b><span>Mientras el periodo siga abierto.</span></div></div><div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

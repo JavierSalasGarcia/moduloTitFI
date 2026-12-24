@@ -1,7 +1,7 @@
 modulo_titulo: Comisiones del Plan de Desarrollo
 titulo: Postularte a una comisión del Plan de Desarrollo
 pregunta: ¿Cómo postularte a una comisión del Plan de Desarrollo?
-subtitulo: Elige una ficha del catálogo, postúlate y sigue tu comisión en Traza FI.
+subtitulo: Cómo saber si te conviene, qué hace cada papel y qué pasa después de postularte.
 descripcion: >-
   Para profesores: abrir los catálogos de comisiones, leer una ficha, postularse como Responsable o colaborador, responder
   la invitación de la coordinación y dar seguimiento en «Mis comisiones».
@@ -20,73 +20,75 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
       El Plan de Desarrollo de la Facultad se cumple con metas, y cada meta, con tareas. De cada tarea se encarga una
-      comisión de profesores, y tú puedes proponerte para participar.
+      comisión de profesores durante un año. Tú puedes proponerte para participar.
     hacer:
+      - actor: [Silvia Ejemplo, Profesora]
       - lamina: [comisiones, A-1]
-      - lamina: [comisiones, A-2, "metas"]
       - lamina: [comisiones, A-3, "tareas"]
       - lamina: [comisiones, A-4, "comisión"]
       - lamina: [comisiones, A-5, "proponerte"]
   - decir: >-
-      Abre el menú, entra a «Gestión» y luego a «Metas del Plan de Desarrollo». En «Catálogos de comisiones 2027», presiona
-      «PDF» en el área que te interese.
+      Cada tarea tiene una ficha. Dice qué hay que hacer, qué evidencia se entrega y en qué fecha de cada trimestre. Léela con tres
+      preguntas: ¿es algo que sé hacer? ¿Tengo tiempo cada trimestre, durante todo el año? ¿Puedo reunir la evidencia que pide?
     hacer:
-      - actor: [Silvia Ejemplo, Profesora]
+      - lamina: [comisiones_proceso, A-1, "preguntas"]
+      - lamina: [comisiones_proceso, A-2, "tiempo"]
+      - lamina: [comisiones_proceso, A-3, "reunir"]
+  - decir: >-
+      Las fichas están en los catálogos de comisiones, en «Metas del Plan de Desarrollo». Cada una tiene un código: lo escaneas
+      con tu teléfono y se abre su página.
+    hacer:
+      - sitio: "fichas"
       - menu: [Gestión, Metas del Plan de Desarrollo]
       - desplazar: "main h3:has-text('Catálogos de comisiones')"
       - resaltar: "main a.btn:has-text('PDF') >> nth=0"
-  - decir: >-
-      Cada ficha del catálogo es una tarea que una comisión atiende durante el año. Cuando encuentres la tuya, escanea su
-      código QR con tu teléfono, o presiónalo si lees el PDF en la computadora.
-    hacer:
+        voz: "Metas"
       - quitar_resaltes: ""
       - ir: "metas/c/{codigo_ficha}"
-      - resaltar: "main section.tarjeta >> nth=0"
-  - decir: >-
-      Se abre la página de la ficha. Revisa la actividad, la evidencia que se pide, la vigencia y la fecha límite de cada
-      trimestre.
-    hacer:
-      - quitar_resaltes: ""
       - resaltar: "main table.tabla"
+        voz: "página"
   - decir: >-
-      Presiona «Postularme como Responsable» si quieres encabezar la comisión, o «Postularme como colaborador» si quieres
-      participar en ella. La coordinación decide el papel de cada integrante.
+      Decide con qué papel te propones. El Responsable es uno por comisión: organiza al equipo, lo convoca y responde por la
+      entrega. El colaborador hace su parte y aporta su evidencia. No es el mismo compromiso.
     hacer:
       - quitar_resaltes: ""
+      - lamina: [comisiones_proceso, B-1]
+      - lamina: [comisiones_proceso, B-2, "colaborador"]
+  - decir: >-
+      Postularte no es entrar. La coordinación elige a los integrantes y el papel de cada uno, y te envía una invitación. Tú la
+      aceptas o la rechazas. Si cambias de opinión antes, puedes retirar tu postulación.
+    hacer:
+      - lamina: [comisiones_proceso, C-1]
+      - lamina: [comisiones_proceso, C-2, "elige"]
+      - lamina: [comisiones_proceso, C-3, "aceptas"]
+  - decir: >-
+      Te postulas en la página de la ficha. La invitación te llega como notificación, y ahí la respondes.
+    hacer:
+      - sitio: "postulas"
+      - ir: "metas/c/{codigo_ficha}"
       - desplazar: "button[value=responsable]"
-      - resaltar: "button[value=colaborador]"
       - clic: "button[value=responsable]"
       - cargar: ""
-  - decir: >-
-      Si cambias de opinión, presiona «Retirar mi postulación» en esta misma página.
-    hacer:
-      - quitar_resaltes: ""
-      - desplazar: "button:has-text('Retirar mi postulación')"
-      - resaltar: "button:has-text('Retirar mi postulación')"
-  - decir: >-
-      Si la coordinación te elige, te llega una invitación con el papel que te propone. Ábrela desde «Notificaciones» y
-      presiona «Aceptar la invitación» o «Rechazar».
-    hacer:
-      - quitar_resaltes: ""
       - preparar: [gui_comision_invitar, "{correo}", "{meta}", responsable]
       - menu: [Notificaciones]
       - clic: "main a:has-text('Invitación a una comisión') >> nth=0"
       - cargar: ""
       - desplazar: "button[value=aceptar]"
-      - resaltar: "button[value=rechazar]"
       - clic: "button[value=aceptar]"
       - cargar: ""
   - decir: >-
-      Regresa a «Metas del Plan de Desarrollo». En «Mis comisiones» ves tu papel y en qué va: formándose, en los Consejos o
-      aprobada. Cuando se aprueba, ahí mismo entras a subir las evidencias.
+      Después, la comisión se forma, los Consejos de la Facultad la avalan y queda aprobada. Desde ese momento empiezas a
+      reunir y a subir evidencias.
     hacer:
-      - quitar_resaltes: ""
-      - menu: [Gestión, Metas del Plan de Desarrollo]
-      - resaltar: "main section.tarjeta:has-text('Mis comisiones')"
-      - lamina: [comisiones, B-1, "formándose"]
+      - lamina: [comisiones, B-1]
       - lamina: [comisiones, B-2, "Consejos"]
       - lamina: [comisiones, B-3, "aprobada"]
       - lamina: [comisiones, B-4, "evidencias"]
+  - decir: >-
+      Tu trabajo queda reconocido. Recibes un oficio de comisión con tu nombre y, cuando los Consejos validan que la tarea se
+      cumplió, una constancia.
+    hacer:
+      - lamina: [comisiones_proceso, D-1]
+      - lamina: [comisiones_proceso, D-2, "validan"]

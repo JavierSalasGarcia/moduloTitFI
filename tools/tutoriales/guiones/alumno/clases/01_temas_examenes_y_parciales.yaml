@@ -21,37 +21,68 @@ antes:
   - ir: ""
 pasos:
   - decir: >-
-      Abre el menú, entra a «Herramientas» y a «Mis asistencias», y elige tu materia.
+      Desde la primera semana puedes saber tres cosas de cada materia: qué tema toca cada semana, cuándo es cada examen y cómo
+      vas en los parciales. Con eso organizas tu semestre, en lugar de que te sorprenda.
     hacer:
       - actor: [Paula Ejemplo, Alumna]
+      - lamina: [mis_clases_proceso, O-1]
+      - lamina: [mis_clases_proceso, O-2, "examen"]
+      - lamina: [mis_clases_proceso, O-3, "parciales"]
+  - decir: >-
+      Los parciales los fija tu profesor en una de sus clases. El ordinario, el extraordinario y el título de suficiencia los fija
+      la Subdirección Académica, iguales para todos los grupos. Si una fecha cambia, te llega un aviso.
+    hacer:
+      - lamina: [mis_clases_proceso, U-1]
+      - lamina: [mis_clases_proceso, U-2, "ordinario"]
+  - decir: >-
+      Todo está en «Mis asistencias», dentro de cada materia. Los exámenes también aparecen en «Mi Calendario», junto con tus demás
+      actividades.
+    hacer:
+      - sitio: "asistencias"
       - menu: [Herramientas, "Mis asistencias"]
       - clic: "main a[href*='acuerdos-evaluacion/materia/{g_id}']"
       - cargar: ""
-  - decir: >-
-      En «Exámenes» están la fecha y la hora de cada examen. Los parciales los fija tu profesor; el ordinario, el
-      extraordinario y el título de suficiencia los publica la Subdirección Académica. Si una fecha cambia, te llega un
-      aviso en Traza FI.
-    hacer:
       - desplazar: "#examenes h3"
       - resaltar: "#examenes"
+        voz: "exámenes"
+      - quitar_resaltes: ""
+      - ir: "calendario?m={c_mes}"
+      - resaltar: "main :text('[Examen]'):visible >> nth=0"
   - decir: >-
-      Cuando te entreguen un parcial, anota aquí cuánto sacaste y presiona «Guardar». Es voluntario. Solo lo ven tú y el
-      área de tutoría, para ofrecerte apoyo durante el semestre y no esperar al final.
+      Usa las fechas para contar hacia atrás. Dos semanas antes, repasa los temas que entran. Una semana antes, resuelve
+      ejercicios parecidos a los que hicieron en clase. Y no guardes tus dudas para el último día: pregúntalas con tiempo a tu
+      profesor, no la noche anterior.
     hacer:
       - quitar_resaltes: ""
+      - lamina: [mis_clases_proceso, Q-1]
+      - lamina: [mis_clases_proceso, Q-2, "ejercicios"]
+      - lamina: [mis_clases_proceso, Q-3, "dudas"]
+      - lamina: [mis_clases_proceso, Q-4, "noche"]
+  - decir: >-
+      Para saber qué estudiar, mira los temas del curso por semana, según la planeación de tu profesor. Si faltaste, ahí ves qué se
+      vio.
+    hacer:
+      - sitio: "estudiar"
+      - ir: "acuerdos-evaluacion/materia/{g_id}"
+      - desplazar: "#programacion h3"
+      - resaltar: "#programacion table"
+        voz: "semana"
+  - decir: >-
+      Cuando te entreguen un parcial, puedes anotar cuánto sacaste. Es voluntario, y no lo ve tu profesor: solo tú y el área de
+      tutoría. Si te fue mal, pueden ofrecerte apoyo durante el semestre, cuando todavía hay tiempo.
+    hacer:
+      - quitar_resaltes: ""
+      - lamina: [mis_clases_proceso, S-1]
+      - lamina: [mis_clases_proceso, S-2, "tutoría"]
+      - lamina: [mis_clases_proceso, S-3, "ofrecerte"]
+  - decir: >-
+      Lo escribes junto a la fecha de ese examen. Hazlo aunque te haya ido bien: ver tus tres parciales juntos te dice qué necesitas
+      en el ordinario.
+    hacer:
+      - sitio: "escribes"
+      - desplazar: "#examenes h3"
       - escribir: ["#examenes input[name=calificacion] >> nth=0", "6.5"]
+        voz: "fecha"
       - clic: "#examenes form >> nth=0 >> button"
       - cargar: ""
       - resaltar: ".flash"
-  - decir: >-
-      Más abajo, «Temas y fechas del curso» te dice qué tema toca cada semana, según la planeación de tu profesor.
-    hacer:
-      - quitar_resaltes: ""
-      - desplazar: "#programacion h3"
-      - resaltar: "#programacion table"
-  - decir: >-
-      Tus exámenes también aparecen en «Mi Calendario», marcados con la palabra «Examen», junto con tus demás actividades.
-    hacer:
-      - quitar_resaltes: ""
-      - ir: "calendario?m={c_mes}"
-      - resaltar: "main :text('[Examen]') >> nth=0"

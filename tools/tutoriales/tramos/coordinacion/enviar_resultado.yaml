@@ -1,44 +1,48 @@
 # Coordinación de carrera: los revisores ya firmaron; se elige el resultado y se envía al pasante. Datos: correo, clave, alumno.
-titulo: Enviar el resultado al pasante
+titulo: ¿Cómo decidir y comunicar el resultado?
 antes:
   - preparar: [personal, "{alumno}", por_dictaminar]
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
   - decir: >-
-      Cuando todos los revisores firman, te llega otro aviso. En la tabla ves qué propone cada uno y puedes abrir su
-      revisión.
+      Cuando firman los tres revisores, te toca decidir. Lee sus opiniones completas: no es una votación. Si el protocolo
+      se aprueba, sigue el oficio de aprobación del tema. Si debe atender observaciones, el pasante lo corrige y se revisa
+      otra vez.
     hacer:
       - actor: [Claudia Ejemplo, Coordinación]
+      - lamina: [personal_titulacion_proceso, U-1, "aprueba"]
+      - lamina: [personal_titulacion_proceso, U-2, "atender"]
+  - decir: >-
+      Antes de enviar, ordena las observaciones. Quita lo repetido. Si dos revisores se contradicen, resuélvelo tú y di
+      qué debe hacer. Y suaviza el tono si hace falta, pero no el contenido: es lo que el pasante va a corregir.
+    hacer:
+      - lamina: [personal_titulacion_proceso, V-1]
+      - lamina: [personal_titulacion_proceso, V-2, "contradicen"]
+      - lamina: [personal_titulacion_proceso, V-3, "suaviza"]
+  - decir: >-
+      En la página del protocolo están las tres opiniones, ya sin nombres. Las editas ahí mismo, agregas las tuyas y eliges
+      el resultado.
+    hacer:
+      - sitio: "página"
       - menu: [Notificaciones]
       - clic: "main a[href*='/titulacion/comision/']"
       - cargar: ""
-      - desplazar: "main table"
-      - resaltar: "main table"
-  - decir: >-
-      Al pasante le llegan las observaciones como «Revisor 1», «Revisor 2» y «Revisor 3», sin nombres. Con «Editar» las
-      ajustas, y abajo puedes agregar las tuyas.
-    hacer:
-      - quitar_resaltes: ""
       - desplazar: "textarea[name=propias]"
-      - resaltar: "button:has-text('Editar') >> nth=0"
       - resaltar: "textarea[name=propias]"
-  - decir: >-
-      Elige el resultado. Con «Debe atender las observaciones», el pasante sube una versión corregida y se revisa otra vez.
-      Con «Se aprueba el protocolo», sigue el oficio de aprobación del tema.
-    hacer:
+        voz: "agregas"
       - quitar_resaltes: ""
       - desplazar: "input[name=dictamen]"
+        voz: "eliges"
       - marcar: "input[name=dictamen][value=aprobado]"
-      - lamina: [titulacion, I-1, "Debe atender"]
-      - lamina: [titulacion, I-2, "Se aprueba"]
+        voz: "resultado"
   - decir: >-
-      Indica si requiere la revisión del coordinador, revisa las observaciones del oficio y presiona «Enviar». El pasante
-      recibe el resultado, y el oficio pasa a las firmas que le corresponden.
+      Al enviarlo, el pasante recibe el resultado de inmediato. Si se aprobó, el oficio pasa a las firmas que le
+      corresponden, y el tema queda reservado para ese pasante durante dos años.
     hacer:
       - marcar: "input[name=requiere_coord][value=no]"
-      - desplazar: "textarea[name=obs_oficio]"
-      - resaltar: "textarea[name=obs_oficio]"
+      - desplazar: "form[action$='/dictaminar'] button:has-text('Enviar')"
       - clic: "form[action$='/dictaminar'] button:has-text('Enviar')"
+        voz: "inmediato"
       - cargar: ""
       - resaltar: ".flash"

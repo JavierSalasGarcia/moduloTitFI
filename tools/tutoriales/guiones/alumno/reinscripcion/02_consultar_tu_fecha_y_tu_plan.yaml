@@ -1,7 +1,7 @@
 modulo_titulo: Reinscripción
 titulo: Consultar tu fecha de reinscripción y tu plan de estudios
 pregunta: ¿Cómo consultar tu fecha de reinscripción y tu plan de estudios?
-subtitulo: Tu fecha y hora, tu plan y cómo pedir que se corrijan tus datos.
+subtitulo: Qué revisar antes de tu fecha, cómo llegar preparado y qué hacer si un dato está mal.
 descripcion: >-
   Para alumnos: dónde aparece la fecha y hora de reinscripción, cómo consultar el plan de estudios y los documentos de
   cada unidad de aprendizaje, y cómo pedir a la Subdirección Académica que corrija el número de cuenta, el nombre o la
@@ -18,51 +18,62 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
-      Antes de reinscribirte, revisa que tu número de cuenta, tu nombre y tu carrera estén bien. Si un dato está mal,
-      aquí aprendes a reportarlo para que se corrija a tiempo.
-    hacer:
-      - lamina: [cuenta, B-1]
-      - lamina: [cuenta, B-2, "está mal"]
-      - lamina: [cuenta, B-3, "tiempo"]
-  - decir: >-
-      Al entrar a Traza FI, el aviso de arriba muestra tu número de cuenta, tu nombre, tu plan y tu fecha y hora de
-      reinscripción. Cuando se publiquen o cambien, también te llega un aviso por correo y al teléfono.
+      Tu fecha de reinscripción aparece arriba al entrar a Traza FI, con el día y la hora. Si se publica o si cambia, también te
+      llega un aviso por correo y a tu teléfono.
     hacer:
       - actor: [Regina Ejemplo, Alumna]
       - resaltar: ".reins-banner"
+        voz: "hora"
   - decir: >-
-      Para ver tu plan, abre el menú y entra a «Planes de estudio». Solo aparece el plan en el que estás inscrita, según
-      Control Escolar.
+      Antes de ese día, compara tres datos con tu credencial: tu número de cuenta, tu nombre completo, con los dos apellidos, y tu carrera y tu plan. Un
+      error pequeño se corrige en días, pero el día de tu reinscripción ya no hay tiempo.
     hacer:
+      - quitar_resaltes: ""
+      - lamina: [cuenta_proceso, G-1]
+      - lamina: [cuenta_proceso, G-2, "nombre"]
+      - lamina: [cuenta_proceso, G-3, "carrera"]
+  - decir: >-
+      Llega con tu selección hecha, porque los grupos se llenan. Revisa qué materias te tocan este semestre. Mira también cuáles dependen de otra que
+      todavía no apruebas, porque esas no las puedes cursar. Y ten un segundo grupo, por si el primero ya no tiene lugar.
+    hacer:
+      - lamina: [cuenta_proceso, H-1, "tocan"]
+      - lamina: [cuenta_proceso, H-2, "dependen"]
+      - lamina: [cuenta_proceso, H-3, "segundo"]
+  - decir: >-
+      Tu plan está en «Planes de estudio», por semestres. Junto a cada materia están su programa, que dice qué se ve y cómo se
+      evalúa, y sus guías. Léelos antes de decidir.
+    hacer:
+      - sitio: "plan"
       - menu: [Documentos, Planes de estudio]
-      - resaltar: "main h1"
-  - decir: >-
-      Abre un semestre: junto a cada unidad de aprendizaje están su programa y sus guías. Con el buscador encuentras
-      cualquier asignatura por nombre, y «Abrir todos» despliega todos los semestres.
-    hacer:
       - clic: "details.pln-periodo >> nth=0 >> summary"
+        voz: "semestres"
       - resaltar: "details.pln-periodo >> nth=0 >> .pln-fila >> nth=0"
-      - resaltar: "#pln-contenido >> xpath=preceding::input[1]"
-  - decir: Si tu número de cuenta, tu nombre o tu carrera están mal, presiona «¿Tus datos no son correctos?» en el aviso.
+        voz: "programa"
+  - decir: >-
+      ¿Hay un dato mal? Repórtalo con claridad. «Mis datos están mal» obliga a preguntarte. «Falta mi segundo apellido, es Montiel»
+      se corrige de inmediato.
     hacer:
+      - quitar_resaltes: ""
+      - lamina: [cuenta_proceso, I-1]
+      - lamina: [cuenta_proceso, I-2, "apellido"]
+  - decir: >-
+      Lo haces desde el mismo aviso de arriba, en «¿Tus datos no son correctos?». Marcas qué está mal y escribes cuál es el dato
+      correcto.
+    hacer:
+      - sitio: "aviso"
       - clic: ".reins-banner a:has-text('¿Tus datos no son correctos?')"
       - cargar: ""
-  - decir: >-
-      En «¿Qué está mal?» marca lo que no corresponde: número de cuenta, nombre, carrera o plan, u otro problema.
-    hacer:
       - marcar: "input[name='datos[]'][value=nombre]"
-  - decir: Explica el problema, escribe el dato correcto y presiona «Enviar a la Subdirección Académica».
-    hacer:
+        voz: "Marcas"
       - escribir: ["textarea[name=mensaje]", "Mi nombre en el padrón está como Regina Ejemplo Montiel; es Regina Ejemplo Montiel de la Cruz."]
+        voz: "escribes"
       - clic: "button:has-text('Enviar a la Subdirección Académica')"
       - cargar: ""
   - decir: >-
-      La Subdirección Académica revisa tu caso y lo corrige. Te avisa por correo con el cambio y te pide confirmar que lo
-      recibiste. El aviso de arriba se actualiza con tus datos correctos.
+      La Subdirección Académica lo revisa y lo corrige. Te avisa por correo con el cambio, y te pide confirmar que lo recibiste.
+      Compruébalo en el aviso de arriba antes de tu fecha.
     hacer:
       - lamina: [cuenta, C-1]
       - lamina: [cuenta, C-2, "correo"]
       - lamina: [cuenta, C-3, "confirmar"]
-      - resaltar: ".reins-banner"

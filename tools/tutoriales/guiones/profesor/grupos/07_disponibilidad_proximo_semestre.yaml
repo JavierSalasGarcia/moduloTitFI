@@ -1,7 +1,7 @@
 modulo_titulo: Acuerdos de Evaluación, asistencia y justificantes
 titulo: Registrar tu disponibilidad para el próximo semestre
 pregunta: ¿Cómo registrar tu disponibilidad para el próximo semestre?
-subtitulo: Las asignaturas que puedes impartir y los horarios en que puedes dar clase.
+subtitulo: Para qué se usa, qué conviene ofrecer y qué pasa con lo que marcas.
 descripcion: >-
   Para profesores: indicar qué asignaturas puedes impartir el próximo semestre, en cuáles tienes definitividad y en qué
   bloques de dos horas estás disponible, de lunes a sábado.
@@ -19,49 +19,64 @@ antes:
   - ir: ""
 pasos:
   - decir: >-
-      Abre el menú, entra a «Herramientas» y a «Mis clases», y baja hasta el final, a «Disponibilidad próximo semestre».
-      Mientras el registro esté abierto, presiona «Llenar mi disponibilidad».
+      Con tu disponibilidad se arman los grupos del próximo semestre. Tú dices qué asignaturas puedes impartir y a qué horas. Con
+      las respuestas de todos se arman los horarios, y se te asignan grupos donde sí puedes.
     hacer:
       - actor: [Gabriel Ejemplo, Profesor]
+      - lamina: [mis_clases_proceso, K-1]
+      - lamina: [mis_clases_proceso, K-2, "respuestas"]
+      - lamina: [mis_clases_proceso, K-3, "asignan"]
+  - decir: >-
+      Marca lo que de verdad puedes cumplir. Si marcas una hora por si acaso, te pueden asignar un grupo ahí. Consulta antes tus
+      otros compromisos y el tiempo que tardas en llegar.
+    hacer:
+      - lamina: [mis_clases_proceso, N-1]
+      - lamina: [mis_clases_proceso, N-2, "compromisos"]
+  - decir: >-
+      Y ofrece más de lo que necesitas. Más asignaturas que los grupos que quieres. Y horas también por la tarde, porque de siete
+      de la mañana a una de la tarde casi todos piden lo mismo.
+    hacer:
+      - lamina: [mis_clases_proceso, M-1]
+      - lamina: [mis_clases_proceso, M-2, "tarde"]
+      - lamina: [mis_clases_proceso, M-3, "mañana"]
+  - decir: >-
+      Se registra al final de «Mis clases», mientras el periodo esté abierto. Agrega cada asignatura que puedas impartir y señala
+      en cuáles tienes definitividad.
+    hacer:
+      - sitio: "registra"
       - menu: [Herramientas, "Mis clases"]
       - desplazar: "#disponibilidad"
-      - resaltar: "#disponibilidad h2"
       - clic: "#disponibilidad a:has-text('Llenar mi disponibilidad')"
       - cargar: ""
-  - decir: >-
-      En el paso uno, escribe el nombre de una asignatura que puedas impartir, elígela de la lista y presiona «Agregar».
-      Repite con cada una.
-    hacer:
       - elegir: ["#dp-catalogo", "Termodinámica — IME 2019"]
+        voz: "asignatura"
       - clic: "#dp-agregar"
       - elegir: ["#dp-catalogo", "Mecánica de fluidos — IME 2019"]
       - clic: "#dp-agregar"
-  - decir: >-
-      Si en una asignatura tienes definitividad, marca su casilla «Tengo definitividad».
-    hacer:
       - marcar: "#dp-lista .dp-asig >> nth=0 >> input[type=checkbox]"
+        voz: "definitividad"
   - decir: >-
-      En el paso dos, toca cada bloque de dos horas en que puedes dar clase; queda en verde. Hay bloques de lunes a
-      sábado, de las siete de la mañana a las nueve de la noche. El sábado, el último es de una a tres de la tarde.
+      Después marca tus horas, en bloques de dos. Hay de lunes a viernes, de siete de la mañana a nueve de la noche, y los
+      sábados hasta las tres de la tarde. Si solo ofreces las horas más solicitadas, la página te lo avisa.
     hacer:
       - desplazar: ".dp-tabla"
       - clic: ".dp-b:has(input[value='1-07']) span"
+        voz: "horas"
       - clic: ".dp-b:has(input[value='3-07']) span"
       - clic: ".dp-b:has(input[value='1-09']) span"
       - clic: ".dp-b:has(input[value='3-09']) span"
-  - decir: >-
-      Si solo marcas horarios de siete de la mañana a una de la tarde, aparece un aviso: son las horas de mayor demanda, y
-      conviene ofrecer más para que sea más fácil asignarte grupos.
-    hacer:
       - resaltar: "#dp-demanda"
+        voz: "solicitadas"
+      - quitar_resaltes: ""
       - clic: ".dp-b:has(input[value='2-17']) span"
       - clic: ".dp-b:has(input[value='4-17']) span"
   - decir: >-
-      Si necesitas aclarar algo, escríbelo en «Observaciones». Presiona «Enviar mi disponibilidad». Puedes cambiarla
-      mientras el registro siga abierto.
+      Usa las observaciones para lo que no cabe en una casilla; por ejemplo, que un día solo puedes después de cierta hora. Al
+      enviarla queda registrada, y puedes cambiarla mientras el periodo siga abierto.
     hacer:
-      - quitar_resaltes: ""
       - escribir: ["main input[name=observaciones]", "Los jueves solo puedo después de las 11 h."]
+        voz: "observaciones"
       - clic: "main button:has-text('Enviar mi disponibilidad')"
+        voz: "enviarla"
       - cargar: ""
       - resaltar: ".flash"

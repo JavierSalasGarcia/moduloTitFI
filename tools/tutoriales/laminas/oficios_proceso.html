@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Emitir y seguir un oficio</title>
+<!-- Láminas del video 26. El proceso explicado con dibujos; el sitio solo se ve unos segundos. Sirven en horizontal y en vertical.
+     Estilo y piezas comunes: estilo.css y proceso.css; motor: laminas.js. Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="proceso.css">
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>El camino de un oficio</h1>
+  <p class="sub">Dos personas y un número.</p>
+  <div class="cuerpo">
+  <div class="est muchas" style="--n:4"><div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Alguien redacta</b><span>En tu área.</span></div><div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Toma su número</b><span>Al enviarse a firma.</span></div><div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>El titular firma</b><span>O lo devuelve.</span></div><div class="per" data-p="4" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#correo"/></svg><b>Llega solo</b><span>Por correo.</span></div></div><div class="via" data-p="1" style="--n:4"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>Un oficio claro</h1>
+  <p class="sub">Un asunto por oficio.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">1</span><span><b>Qué se pide</b> o qué se informa, al principio.</span></div><div data-p="2"><span class="marca">2</span><span><b>Por qué,</b> en una o dos frases.</span></div><div data-p="3"><span class="marca">3</span><span><b>Para cuándo</b> y con quién.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>El destinatario</h1>
+  <p class="sub">Un dato mal y no llega.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">✓</span><span>Nombre y grado, <b>como deben aparecer</b>.</span></div><div data-p="2"><span class="marca">✓</span><span>Su <b>cargo actual</b>.</span></div><div data-p="3"><span class="marca">✓</span><span>Su <b>correo</b>: ahí llega el oficio.</span></div><div data-p="4"><span class="marca">+</span><span><b>Con copia</b> a quien deba enterarse.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="D">
+  <h1>El número no se recupera</h1>
+  <p class="sub">Se asigna al enviar a firma.</p>
+  <div class="cuerpo">
+  <div class="papeles dos"><div class="papel" data-p="1"><b>Borrador</b><u></u><u></u><u></u><em>Sin número: corrige lo que quieras</em></div><div class="flecha" data-p="2">→</div><div class="papel" data-p="2"><b>En firma</b><u></u><u></u><u></u><em>Con número: ya cuenta</em></div></div>
+  <div class="lema" data-p="3">Revisa la vista previa antes de enviarlo</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="F">
+  <h1>Quien firma decide</h1>
+  <p class="sub">Lee, no solo firmes.</p>
+  <div class="cuerpo">
+  <div class="tarj" style="--n:2"><div class="caja" data-p="1"><h2>Está bien</h2><p>Lo firma y se envía.</p></div><div class="caja" data-p="2"><h2>Falta algo</h2><p>Lo devuelve y dice qué corregir.</p></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="G">
+  <h1>Al firmarse</h1>
+  <p class="sub">No hay que mandarlo aparte.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>Se firma</b><span>Con sello y código.</span></div><div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#correo"/></svg><b>Se envía</b><span>Al correo del destinatario.</span></div><div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Queda registrado</b><span>Con su historial.</span></div></div><div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="H">
+  <h1>Si algo salió mal</h1>
+  <p class="sub">No siempre hace falta otro oficio.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">✓</span><span>Firma mal puesta: se corrige con <b>el mismo número</b>.</span></div><div class="no" data-p="2"><span class="marca x">!</span><span>Ya enviado: se emite <b>en sustitución</b>.</span></div><div class="no" data-p="3"><span class="marca x">!</span><span>No se pudo enviar: <b>entrégalo por otro medio</b>.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="I">
+  <h1>Varios oficios iguales</h1>
+  <p class="sub">Una sola firma para todos.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">✓</span><span>Del <b>mismo tipo</b>.</span></div><div data-p="2"><span class="marca">✓</span><span>Con la firma <b>en el mismo lugar</b>.</span></div><div class="no" data-p="3"><span class="marca x">!</span><span>Revisa <b>cada uno</b> antes de confirmar.</span></div></div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

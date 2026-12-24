@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Validar, cotejar y decidir en la titulación</title>
+<!-- Láminas de los videos 13-A, 13-B y 16. El proceso explicado con dibujos; el sitio solo se ve unos segundos. Sirven en horizontal y en vertical.
+     Estilo y piezas comunes: estilo.css y proceso.css; motor: laminas.js. Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="proceso.css">
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>Dos comprobaciones distintas</h1>
+  <p class="sub">Cada una responde una pregunta.</p>
+  <div class="cuerpo">
+  <div class="tarj" style="--n:2"><div class="caja" data-p="1"><h2>Validar</h2><p>¿El PDF es el correcto y se lee bien?</p></div><div class="caja" data-p="2"><h2>Cotejar</h2><p>¿El PDF es igual al original?</p></div></div>
+  <div class="lema" data-p="3">Con las dos, el documento está completo</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>¿Qué se valida?</h1>
+  <p class="sub">En pantalla.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">✓</span><span>Es <b>el documento que se pide</b>.</span></div><div data-p="2"><span class="marca">✓</span><span>Está <b>completo</b>: todas sus hojas.</span></div><div data-p="3"><span class="marca">✓</span><span>Se lee, con <b>sellos y firmas</b>.</span></div><div data-p="4"><span class="marca">✓</span><span>Está <b>a nombre del pasante</b> y vigente.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>Una devolución clara</h1>
+  <p class="sub">Que sepa qué hacer.</p>
+  <div class="cuerpo">
+  <div class="papeles dos"><div class="papel" data-p="1"><b>«Está mal»</b><u class="ma"></u><u></u><u class="ma"></u><u></u><em>Vuelve a fallar</em></div><div class="flecha" data-p="2">→</div><div class="papel" data-p="2"><b>«Falta el reverso: escanea las dos caras»</b><u></u><u></u><u></u><em>Lo corrige a la primera</em></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="D">
+  <h1>El cotejo</h1>
+  <p class="sub">El PDF frente al original.</p>
+  <div class="cuerpo">
+  <div class="papeles dos"><div class="papel" data-p="1"><b>PDF validado</b><u></u><u></u><u></u><em>En pantalla</em></div><div class="igual" data-p="2">=</div><div class="papel" data-p="2"><b>Original</b><u></u><u></u><u></u><em>En tus manos</em></div></div>
+  <div class="lema" data-p="3">Se devuelve en ese momento, sin sellos</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="F">
+  <h1>¿Quién y cuándo?</h1>
+  <p class="sub">Facilítale el cotejo.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">✓</span><span>El interesado, <b>un amigo o un familiar</b>.</span></div><div data-p="2"><span class="marca">✓</span><span><b>En cualquier momento</b> del trámite.</span></div><div data-p="3"><span class="marca">✓</span><span>Aunque el PDF <b>todavía no esté validado</b>.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="G">
+  <h1>Qué se coteja</h1>
+  <p class="sub">En licenciatura.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">✓</span><span>Certificados de <b>bachillerato y licenciatura</b>.</span></div><div data-p="2"><span class="marca">✓</span><span>Certificado de <b>servicio social</b>.</span></div><div data-p="3"><span class="marca">✓</span><span><b>Historial académico</b> y constancia de <b>inglés</b>.</span></div><div data-p="4"><span class="marca">✓</span><span>Certificado de <b>estudios avanzados</b>.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="H">
+  <h1>Lo que abre tu trabajo</h1>
+  <p class="sub">Con todo validado y cotejado.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Validado</b><span>Todos los documentos.</span></div><div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Cotejado</b><span>Todos los originales.</span></div><div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#cal"/></svg><b>Fecha</b><span>Ya puede elegirla.</span></div></div><div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="I">
+  <h1>Si te equivocas</h1>
+  <p class="sub">Se puede deshacer.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">✓</span><span><b>Retiras el cotejo</b> y lo registras bien.</span></div><div class="no" data-p="2"><span class="marca x">!</span><span>Solo antes de que el examen <b>tenga fecha</b>.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="J">
+  <h1>Qué se coteja</h1>
+  <p class="sub">En posgrado.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">✓</span><span><b>Certificados:</b> parcial del posgrado y el total de licenciatura.</span></div><div data-p="2"><span class="marca">✓</span><span><b>Cédula</b> profesional de licenciatura.</span></div><div data-p="3"><span class="marca">+</span><span>En doctorado, <b>certificado y cédula de maestría</b>.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="K">
+  <h1>El oficio de cotejo</h1>
+  <p class="sub">Cierra tu revisión.</p>
+  <div class="cuerpo">
+  <div class="est muchas" style="--n:4"><div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Todo cotejado</b><span>Registras fecha y hora.</span></div><div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Oficio</b><span>Lo emite la plataforma.</span></div><div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>Coordinación</b><span>Lo firma.</span></div><div class="per" data-p="4" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Egresado</b><span>Ya propone su sínodo.</span></div></div><div class="via" data-p="1" style="--n:4"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="N">
+  <h1>El acta de nacimiento</h1>
+  <p class="sub">Se verifica con su código.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">✓</span><span>Tiene <b>código QR</b>.</span></div><div class="no" data-p="2"><span class="marca x">!</span><span>Sin él, <b>no se valida</b>: se devuelve.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="O">
+  <h1>La Coordinación decide</h1>
+  <p class="sub">Tres veces en cada titulación.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Quién revisa</b><span>Turnas el protocolo.</span></div><div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Qué resultado</b><span>Envías el dictamen.</span></div><div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#sello"/></svg><b>Quién examina</b><span>Ratificas el sínodo.</span></div></div><div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="Q">
+  <h1>Veinte días hábiles</h1>
+  <p class="sub">De que lo recibes al dictamen.</p>
+  <div class="cuerpo">
+  <div class="tiempo"><i class="crece" data-p="1" style="flex:1;background:var(--c1)">Turnar</i><i class="crece" data-p="2" style="flex:1.4;background:var(--c2)">Revisar</i><i class="crece" data-p="3" style="flex:1;background:var(--c3)">Dictamen</i></div>
+  <div class="lema" data-p="4">Cada día sin turnar lo pierde el pasante</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="R">
+  <h1>¿Quiénes lo revisan?</h1>
+  <p class="sub">Tres integrantes del comité.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">✓</span><span>El sorteo propone a quienes llevan <b>menos revisiones</b>.</span></div><div data-p="2"><span class="marca">✓</span><span>El asesor y el coasesor <b>quedan fuera</b>.</span></div><div data-p="3"><span class="marca">✓</span><span>Tú puedes <b>cambiar a cualquiera</b>.</span></div><div data-p="4"><span class="marca">✓</span><span>En la corrección, <b>los mismos revisores</b>.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="S">
+  <h1>Doble ciego</h1>
+  <p class="sub">Se evalúa la propuesta, no a la persona.</p>
+  <div class="cuerpo">
+  <div class="tarj" style="--n:2"><div class="caja" data-p="1"><h2>Los revisores</h2><p>No saben de quién es.</p></div><div class="caja" data-p="2"><h2>El pasante</h2><p>Lee «Revisor 1, 2 y 3».</p></div></div>
+  <div class="lema" data-p="3">Tú sí conoces a todos: no lo reveles</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="U">
+  <h1>El resultado</h1>
+  <p class="sub">Lo decides tú, con las tres opiniones.</p>
+  <div class="cuerpo">
+  <div class="tarj" style="--n:2"><div class="caja" data-p="1"><h2>Se aprueba</h2><p>Sigue el oficio de aprobación del tema.</p></div><div class="caja" data-p="2"><h2>Atender observaciones</h2><p>Corrige y se revisa otra vez.</p></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="V">
+  <h1>Tu mensaje al pasante</h1>
+  <p class="sub">Ordena antes de enviar.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">✓</span><span>Quita lo <b>repetido</b>.</span></div><div data-p="2"><span class="marca">✓</span><span>Resuelve lo que <b>se contradice</b>.</span></div><div data-p="3"><span class="marca">✓</span><span>Suaviza el tono, <b>no el contenido</b>.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="W">
+  <h1>Al ratificar el sínodo</h1>
+  <p class="sub">Comprueba cuatro cosas.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">✓</span><span><b>Conocen el tema</b> del trabajo.</span></div><div data-p="2"><span class="marca">✓</span><span>El orden: <b>presidente, secretario y vocal</b>.</span></div><div data-p="3"><span class="marca">✓</span><span>El coasesor <b>no está</b>.</span></div><div data-p="4"><span class="marca">✓</span><span>Hay <b>dos suplentes</b>.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="X">
+  <h1>Lo que sigue</h1>
+  <p class="sub">Después de tu firma.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>Subdirección Académica</b><span>Firma los oficios.</span></div><div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Cada sinodal</b><span>Recibe el suyo.</span></div><div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#cal"/></svg><b>Examen</b><span>En la fecha propuesta.</span></div></div><div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

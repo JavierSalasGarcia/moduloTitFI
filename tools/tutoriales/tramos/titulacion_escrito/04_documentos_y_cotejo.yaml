@@ -1,0 +1,102 @@
+# Video 9, capítulo 4: todos los documentos de la evaluación profesional, su validación y el cotejo con el original. Va después
+# del voto aprobatorio: la etapa se abre con la autorización de impresión. Explica el proceso con láminas; el sitio aparece solo para ubicar.
+# Datos: correo, clave, persona, genero, modalidad, titulo_trabajo, asesor.
+titulo: ¿Qué documentos necesitas?
+antes:
+  - preparar: [cuenta, "{correo}", "{persona}", "{genero}", "{clave}", ICO, "9"]
+  - preparar: [profesor, "{asesor}", Juan Ejemplo, masculino, Dr., "{clave}"]
+  - preparar: [tramite, "{correo}", "{modalidad}", final, vacia, "", "{titulo_trabajo}"]
+  - preparar: [grado_lic_asesor, "{correo}", "{asesor}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: "titulacion/licenciatura/tramite/{tramite}"
+pasos:
+  - decir: >-
+      Con la autorización de impresión se abre tu expediente. Es largo, así que empieza a juntarlo desde antes. Primero, tus
+      estudios: certificados de bachillerato, de licenciatura y de servicio social. Si tu bachillerato no fue de la
+      Universidad ni incorporado, también su constancia de autenticación, que se tramita en esa escuela.
+    hacer:
+      - actor: [Regina Ejemplo, Pasante]
+      - lamina: [titulacion_proceso, AC-1]
+      - lamina: [titulacion_proceso, AC-2, "autenticación"]
+  - decir: >-
+      Después, tu identidad: acta de nacimiento, en copia certificada de este año, y CURP con la leyenda de validada por
+      el Registro Civil. Si en tu certificado no aparecen Inglés C1 y C2, agrega tu constancia de inglés.
+    hacer:
+      - lamina: [titulacion_proceso, AD-1]
+      - lamina: [titulacion_proceso, AD-2, "CURP"]
+      - lamina: [titulacion_proceso, AD-3, "aparecen"]
+  - decir: >-
+      Siguen las constancias de no adeudo: la de la Biblioteca de la Facultad, la de la Biblioteca Central y la de la
+      Dirección de Control Escolar. Esta última se pide en el Portal de alumnos, igual que el recibo de no adeudo a la
+      Universidad.
+    hacer:
+      - lamina: [titulacion_proceso, AE-1]
+      - lamina: [titulacion_proceso, AE-2, "Central"]
+      - lamina: [titulacion_proceso, AE-3, "Dirección"]
+      - lamina: [titulacion_proceso, AE-4, "recibo"]
+  - decir: >-
+      También donas un libro a la Biblioteca de la Facultad. Elige uno de la lista de libros para donación y cómpralo
+      pronto, porque puede tardar en llegar. Al donarlo recibes un comprobante en papel, que escaneas. La donación no
+      caduca: puedes hacerla desde ahora.
+    hacer:
+      - lamina: [titulacion_proceso, AF-1]
+      - lamina: [titulacion_proceso, AF-2, "cómpralo"]
+      - lamina: [titulacion_proceso, AF-3, "donarlo"]
+      - lamina: [titulacion_proceso, AF-4, "caduca"]
+  - decir: >-
+      De tu trabajo entregas el PDF final, con sus oficios y su resumen; la carta para el Repositorio Institucional, de
+      autorización, o de excepción si está en embargo con una revista; y un nuevo reporte de similitud. Suma los recibos
+      de derechos de evaluación y del título, y tu comprobante de Seguimiento de Egresados.
+    hacer:
+      - lamina: [titulacion_proceso, AG-1]
+      - lamina: [titulacion_proceso, AG-2, "carta"]
+      - lamina: [titulacion_proceso, AG-3, "reporte"]
+      - lamina: [titulacion_proceso, AG-4, "derechos"]
+      - lamina: [titulacion_proceso, AG-5, "título"]
+      - lamina: [titulacion_proceso, AG-6, "Seguimiento"]
+  - decir: >-
+      Algunas modalidades agregan evidencias. En artículo, la constancia de índices y la carta de la revista sustituyen al
+      reporte de similitud. En memoria, la constancia laboral. En autoempleo, tu participación y la constitución legal
+      del negocio. En residencia, la constancia del investigador, el registro del proyecto y la de tu estancia.
+    hacer:
+      - lamina: [titulacion_proceso, AH-1]
+      - lamina: [titulacion_proceso, AH-2, "memoria"]
+      - lamina: [titulacion_proceso, AH-3, "autoempleo"]
+      - lamina: [titulacion_proceso, AH-4, "residencia"]
+  - decir: >-
+      En persona entregas nueve fotografías en blanco y negro: tres de semitítulo y seis óvalo miñón. También, una memoria
+      USB con tu trabajo para cada sinodal. Y revisa el plazo: si ya pasaron más de diez años, necesitas la
+      autorización de los Consejos, con una solicitud y tu currículum.
+    hacer:
+      - lamina: [titulacion_proceso, AI-1]
+      - lamina: [titulacion_proceso, AI-2, "memoria"]
+      - lamina: [titulacion_proceso, AI-3, "plazo"]
+  - decir: >-
+      La lista completa está en tu trámite, con el estado de cada documento. Dos formatos los llena la plataforma y solo los
+      firmas. Los demás los entregas poco a poco, en el orden que quieras. Pero envíalos a validación: mientras no lo
+      hagas, Titulación no los revisa.
+    hacer:
+      - sitio: "lista"
+      - desplazar: "#checklist"
+      - resaltar: "#checklist"
+        voz: "estado"
+      - quitar_resaltes: ""
+      - desplazar: "#doc-solicitud_eval"
+        voz: "formatos"
+      - resaltar: "#doc-solicitud_eval"
+        voz: "firmas"
+  - decir: >-
+      Falta el cotejo: comprobar que tus PDF son iguales a los originales. Llevas al Departamento de Titulación tus
+      certificados y tu constancia de inglés, los comparan y te los devuelven ahí mismo.
+    hacer:
+      - quitar_resaltes: ""
+      - lamina: [titulacion_proceso, AJ-1]
+      - lamina: [titulacion_proceso, AJ-2, "iguales"]
+      - lamina: [titulacion_proceso, AJ-3, "comparan"]
+  - decir: >-
+      Puedes ir desde que envías tus archivos, sin esperar a que los validen, y también puede ir por ti un amigo o
+      familiar. No lo dejes al final: con un solo cotejo pendiente no podrás elegir la fecha de tu examen definitivo.
+    hacer:
+      - lamina: [titulacion_proceso, AK-1]
+      - lamina: [titulacion_proceso, AK-2, "amigo"]
+      - lamina: [titulacion_proceso, AK-3, "pendiente"]

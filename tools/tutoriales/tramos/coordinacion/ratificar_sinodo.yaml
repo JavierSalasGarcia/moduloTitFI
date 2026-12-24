@@ -1,34 +1,47 @@
 # Coordinación de Docencia: ratificar o cambiar el sínodo del examen previo (igual en el jurado del definitivo).
-titulo: Ratificar el sínodo
+titulo: ¿Qué revisar al ratificar un sínodo?
 antes:
   - preparar: [personal, "{alumno}", sinodo_previo]
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
   - decir: >-
-      Cuando el pasante elige la fecha de su examen y propone su sínodo, te llega otro pendiente. Ábrelo desde
-      «Notificaciones»: ves la fecha, la hora, el lugar y su trabajo escrito.
+      El pasante propone a cinco sinodales y una fecha; tú los ratificas o los cambias. Comprueba que conozcan el tema.
+      Cuida el orden: el primero es presidente, el segundo secretario y el tercero vocal. El coasesor no puede estar. Y
+      deben ser dos los suplentes, por si alguien falta.
     hacer:
       - actor: [Claudia Ejemplo, Coordinación]
+      - lamina: [personal_titulacion_proceso, W-1]
+      - lamina: [personal_titulacion_proceso, W-2, "orden"]
+      - lamina: [personal_titulacion_proceso, W-3, "coasesor"]
+      - lamina: [personal_titulacion_proceso, W-4, "dos"]
+  - decir: >-
+      Resuélvelo pronto. La fecha pudo pedirse con solo diez días hábiles de anticipación, y en ese tiempo faltan las firmas
+      de los oficios y que cada sinodal lea el trabajo.
+    hacer:
+      - lamina: [personal_titulacion_proceso, X-1, "firmas"]
+      - lamina: [personal_titulacion_proceso, X-2, "sinodal"]
+  - decir: >-
+      En la solicitud ves la fecha, el lugar, el trabajo escrito y a los cinco propuestos. Si cambias a alguien, habla antes
+      con esa persona y avisa al pasante.
+    hacer:
+      - sitio: "solicitud"
       - menu: [Notificaciones]
       - clic: "main a[href*='/titulacion/jurado/mia/']"
+        voz: "fecha"
       - cargar: ""
-      - resaltar: "main p:has-text('solicitó su')"
-  - decir: >-
-      Revisa a los propietarios y a los suplentes. El orden define quién es presidente, secretario y vocal. Para cambiar a
-      alguien, escribe el nombre o el correo de otro profesor y elígelo de la lista.
-    hacer:
-      - quitar_resaltes: ""
       - desplazar: "form[action$='/firmar']"
+        voz: "propuestos"
       - resaltar: "input[name='s[3][nombre]']"
+        voz: "cambias"
   - decir: >-
-      Presiona «Firmar asignación». Los oficios de los sinodales pasan a la firma de la Subdirección Académica y después le
-      llegan a cada uno. En el examen profesional ratificas el jurado de la misma manera.
+      Con tu firma, los oficios pasan a la Subdirección Académica y después llegan a cada sinodal. Para el examen definitivo
+      haces lo mismo. Si el pasante conserva a su sínodo del previo, casi siempre conviene respetarlo: ya leyó el trabajo.
     hacer:
       - quitar_resaltes: ""
       - clic: "form[action$='/firmar'] button:has-text('Firmar asignación')"
       - cargar: ""
-      - resaltar: ".flash"
-      - lamina: [titulacion, J-1, "oficios"]
-      - lamina: [titulacion, J-2, "Subdirección"]
-      - lamina: [titulacion, J-3, "llegan"]
+      - esperar_a: ".flash"
+      - lamina: [personal_titulacion_proceso, X-1, "Subdirección"]
+      - lamina: [personal_titulacion_proceso, X-2, "llegan"]
+      - lamina: [personal_titulacion_proceso, X-3, "definitivo"]

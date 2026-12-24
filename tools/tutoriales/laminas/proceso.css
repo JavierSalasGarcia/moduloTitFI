@@ -1,0 +1,26 @@
+/* Piezas de las láminas que explican un proceso (archivos *_proceso.html desde el 24-dic-2026). Van después de estilo.css.
+   .papeles documentos (.seis en cuadrícula, .dos comparados) · .globos conversación · .dias días que se cuentan · .tiempo tramos de un
+   plazo · .grupos personas por grupo (.gpo, .pjs, .pj) · .ley colores explicados. */
+.papeles{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}.papeles.dos{grid-template-columns:1fr 70px 1fr;padding:0 90px;align-items:center}
+.papel{background:#fff;border-top:8px solid var(--c1);border-radius:3px;padding:18px 20px;color:#384033;min-height:232px;display:flex;flex-direction:column}
+.papel b{font-size:23px;line-height:1.15}.papel u{display:block;height:9px;background:#DCE3DC;border-radius:2px;margin:8px 0;text-decoration:none}.papel u.ma{background:#D98A4E}
+.papel em{font-style:normal;font-weight:700;font-size:18px;color:#A15C17;margin-top:auto;padding-top:6px}
+.papeles.dos .papel:last-child{border-color:var(--c2)}
+.papeles.seis{gap:20px}.papeles.seis .papel{min-height:150px}.papeles.seis .papel:nth-child(3n+2){border-color:var(--c2)}.papeles.seis .papel:nth-child(3n){border-color:var(--c3)}
+.igual{font-size:84px;font-weight:800;color:var(--oro);text-align:center}.papeles .flecha{font-size:60px;text-align:center}
+.globos{display:grid;gap:15px}.globos div{background:var(--caja);border-left:6px solid var(--oro);border-radius:3px;padding:15px 22px;font-size:25px;font-weight:600;width:max-content;max-width:88%}.globos .de{justify-self:end;background:var(--verde2);color:#fff}
+.dias{display:grid;grid-template-columns:repeat(8,1fr);gap:9px}.dias i{font-style:normal;height:86px;border-radius:3px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:27px;font-weight:800;color:#fff;background:var(--c1)}
+.dias .cero{font-size:18px;background:#55665A}.dias .ex{font-size:20px;background:var(--c3)}.dias .mar{background:var(--c2)}
+.tiempo{display:flex;gap:4px}.tiempo i{font-style:normal;height:62px;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;color:#fff;font-weight:800;font-size:21px;border-radius:2px;transform-origin:left;text-align:right;line-height:1.1}
+.grupos{display:grid;gap:44px;text-align:center}.gpo b{font-size:23px;color:#fff}.pjs{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px;margin-bottom:12px}.pj svg{width:100%;max-width:112px;height:auto;aspect-ratio:1}
+.ley{display:grid;gap:10px;font-size:21px;font-weight:600;color:var(--verde)}.ley span{display:flex;align-items:center;gap:12px}.ley i{width:24px;height:24px;border-radius:3px;flex:0 0 24px}
+.cuerpo .est .per span{line-height:1.25}
+@media(max-width:700px){
+.papel{min-height:0;padding:9px 12px;border-top-width:5px}.papel b{font-size:15.5px}.papel em{font-size:13px;padding-top:3px}.papel u{height:6px;margin:4px 0}
+.papeles.seis{grid-template-columns:1fr 1fr;gap:9px}.papeles.seis .papel{min-height:74px;padding:7px 10px}
+.papeles.dos{grid-template-columns:1fr 34px 1fr;padding:0}.papeles.dos .papel{min-height:150px}.igual{font-size:44px}.papeles .flecha{font-size:30px}
+.globos{gap:10px}.globos div{font-size:16px;padding:10px 13px}
+.dias{grid-template-columns:repeat(4,1fr);gap:5px}.dias i{height:42px;font-size:17px}.dias .cero{font-size:13px}.dias .ex{font-size:14px}
+.tiempo i{height:40px;font-size:13px;padding:0 6px}
+.grupos{grid-template-columns:1fr!important;gap:12px}.gpo b{font-size:16px}.pjs{margin-bottom:4px;justify-content:center;grid-template-columns:repeat(var(--n),62px)}
+.ley{font-size:14.5px;gap:7px}.ley i{width:17px;height:17px;flex-basis:17px}}

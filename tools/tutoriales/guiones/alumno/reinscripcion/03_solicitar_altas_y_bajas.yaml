@@ -1,7 +1,7 @@
 modulo_titulo: Reinscripción
 titulo: Solicitar altas y bajas de unidades de aprendizaje
 pregunta: ¿Cómo solicitar altas y bajas de unidades de aprendizaje?
-subtitulo: Captura tu solicitud, la Coordinación la revisa y firma, e imprimes tu formato para Control Escolar.
+subtitulo: Qué comprobar antes de pedirla, quién decide y qué falta después de la autorización.
 descripcion: >-
   Para alumnos y coordinaciones: capturar las altas y bajas de unidades de aprendizaje o una baja temporal, enviarlas a
   revisión, la decisión de la Coordinación con una sola devolución posible, y el formato autorizado con código QR que se
@@ -21,91 +21,86 @@ antes:
   - sesion: ["{correo}", "{clave}"]
   - ir: ""
 pasos:
-  # Lámina del recorrido completo (tools/tutoriales/laminas/reinscripcion.html), pedida por el Subdirector Académico el
-  # 2026-12-22 para que el alumno entienda por dónde pasa su solicitud antes de ver los clics.
   - decir: >-
-      Tu solicitud pasa por tres manos: tú la capturas y la envías; la Coordinación la revisa y la firma, y puede
-      devolvértela una sola vez; y tú imprimes el formato autorizado y lo entregas a Control Escolar.
+      Tu solicitud pasa por tres manos. Tú la envías. La Coordinación la revisa y la firma. Y tú entregas el formato firmado a
+      Control Escolar. Sin ese último paso, el cambio no existe.
     hacer:
+      - actor: [Regina Ejemplo, Alumna]
       - lamina: [reinscripcion, A-1]
       - lamina: [reinscripcion, A-2, "Coordinación"]
-      - lamina: [reinscripcion, A-3, "imprimes"]
+      - lamina: [reinscripcion, A-3, "entregas"]
   - decir: >-
-      Abre el menú, entra a «Trámites» y luego a «Altas y bajas (reinscripción)». Arriba ves las fechas en
-      que está abierta la captura.
+      Decide qué necesitas. Con altas y bajas cambias algunas materias. Con una baja temporal dejas todo el semestre. Son dos
+      solicitudes distintas.
     hacer:
-      - ir: ""
-      - actor: [Regina Ejemplo, Alumna]
+      - lamina: [reinscripcion_proceso, A-1]
+      - lamina: [reinscripcion_proceso, A-2, "temporal"]
+  - decir: >-
+      Antes de pedir un alta, comprueba cuatro cosas. Que la materia es de tu plan. Que ya aprobaste la anterior, si depende de otra.
+      Que su horario no choca con lo que ya llevas. Y qué grupo quieres.
+    hacer:
+      - lamina: [reinscripcion_proceso, B-1]
+      - lamina: [reinscripcion_proceso, B-2, "aprobaste"]
+      - lamina: [reinscripcion_proceso, B-3, "horario"]
+      - lamina: [reinscripcion_proceso, B-4, "grupo"]
+  - decir: >-
+      Piensa cada baja, porque no solo cambia este semestre. Las materias que dependen de ella también tendrán que esperar. Revisa
+      cuándo la volverías a cursar antes de dejarla.
+    hacer:
+      - lamina: [reinscripcion_proceso, C-1]
+      - lamina: [reinscripcion_proceso, C-2, "cuándo"]
+  - decir: >-
+      Pide todo en una sola solicitud: caben hasta siete altas y siete bajas. Las materias de Inglés y las Propedéuticas se piden
+      aparte. Y solo puedes enviarla mientras la captura esté abierta.
+    hacer:
+      - lamina: [reinscripcion_proceso, D-1]
+      - lamina: [reinscripcion_proceso, D-2, "Inglés"]
+      - lamina: [reinscripcion_proceso, D-3, "captura"]
+  - decir: >-
+      Explica el motivo, porque la Coordinación no conoce tu caso. «Lo necesito» no dice nada. «Trabajo de siete a una y ese grupo es
+      de la tarde» permite decidir.
+    hacer:
+      - lamina: [reinscripcion_proceso, F-1]
+      - lamina: [reinscripcion_proceso, F-2, "Trabajo"]
+  - decir: >-
+      Se captura en «Altas y bajas». Escribes la clave o el nombre de cada materia, la eliges de la lista, que solo trae las de tu
+      plan, y pones el grupo.
+    hacer:
+      - sitio: "captura"
       - menu: [Trámites, Altas y bajas (reinscripción)]
-      - resaltar: "main section.card >> nth=0"
-  - decir: >-
-      Aparece una solicitud para tu licenciatura. Las unidades de Inglés y de Propedéuticas se piden aparte, cada una con
-      su propio botón. Presiona «Capturar».
-    hacer:
-      - resaltar: "main section.card >> nth=1"
       - clic: "main a:has-text('Capturar') >> nth=0"
       - cargar: ""
-  - decir: Elige el tipo, «Altas y bajas de unidades de aprendizaje» o «Baja temporal».
-    hacer:
-      - resaltar: "fieldset:has(input[name=tipo])"
-  - decir: >-
-      En «Alta de unidades de aprendizaje» escribe la clave o el nombre de la materia y elígela de la lista. Solo aparecen
-      las de tu plan. Escribe el grupo.
-    hacer:
       - escribir: ["input[aria-label='Alta 1: unidad de aprendizaje']", "inteligencia"]
+        voz: "clave"
       - clic: "#rei-ua-0 li >> nth=0"
       - escribir: ["input[name='alta_grupo[]'] >> nth=0", "C1"]
-  - decir: >-
-      En «Baja de unidades de aprendizaje» haz lo mismo con las que vas a dejar. Con la «×» quitas una materia que
-      agregaste por error.
-    hacer:
       - escribir: ["input[aria-label='Baja 1: unidad de aprendizaje']", "graficacion"]
       - clic: "ul.rei-ua-lista:visible li >> nth=0"
       - escribir: ["input[name='baja_grupo[]'] >> nth=0", "C2"]
-      - resaltar: "button[aria-label='Quitar baja 1']"
-  - decir: >-
-      Si quieres, deja un comentario para la Coordinación. «Guardar borrador» la guarda para terminarla después. Cuando
-      esté completa, presiona «Enviar a revisión».
-    hacer:
-      - resaltar: "textarea[name=motivo]"
-      - resaltar: "button[value=guardar]"
+      - escribir: ["textarea[name=motivo]", "Trabajo de 7 a 13 h y ese grupo es de la tarde."]
       - clic: "button[value=enviar]"
       - cargar: ""
   - decir: >-
-      Ahora Rocío Ejemplo, de la Coordinación, abre «Revisar reinscripciones» y la solicitud de Regina. Marca en cada
-      materia si procede o no, o usa «Todos proceden».
+      La Coordinación revisa cada movimiento por separado: uno puede proceder y otro no. Si algo se puede corregir, te la devuelve
+      con observaciones, pero solo una vez. Atiéndelas todas antes de reenviarla, porque después ya se decide.
     hacer:
       - lamina: [reinscripcion, B-1]
-      - sesion: ["{revisa}", "{clave}"]
-      - actor: [Rocío Ejemplo, Coordinación · revisa]
-      - ir: ""
-      - menu: [Trámites, Revisar reinscripciones]
-      - clic: "main a:has-text('Revisar') >> nth=0"
-      - cargar: ""
-      - clic: "button[data-todos=procede]"
+      - lamina: [reinscripcion, F-1, "devuelve"]
+      - lamina: [reinscripcion, F-2, "Atiéndelas"]
+      - lamina: [reinscripcion, F-3, "decide"]
   - decir: >-
-      Si algo no procede, puede presionar «Devolver al alumno con observaciones», pero solo una vez. Si está correcta,
-      firma y presiona «Registrar decisión final».
+      Cuando queda autorizada, te llega un aviso. Falta lo más importante: imprimir el formato con la firma y, antes de la fecha de cierre, entregar a Control Escolar la mitad
+      que le corresponde y conservar la tuya como comprobante.
     hacer:
-      - resaltar: "button:has-text('Devolver al alumno con observaciones')"
-      - garabato: "#pad-firma"
-      - clic: "#btn-decidir"
-      - esperar_a: "#dec-estado:has-text('Decisión registrada')"
-      - cargar: ""
+      - preparar: [reins_autoriza, "{correo}", "{revisa}"]
+      - lamina: [reinscripcion_proceso, G-1, "imprimir"]
+      - lamina: [reinscripcion_proceso, G-2, "entregar"]
+      - lamina: [reinscripcion_proceso, G-3, "conservar"]
   - decir: >-
-      Regina recibe el aviso. Si su solicitud volvió, presiona «Corregir y reenviar», ajusta lo que le indicaron y presiona
-      «Reenviar para decisión final».
+      El formato está en esa misma página. Un movimiento que no procede sale tachado, así que revísalo antes de ir. El código QR
+      permite comprobar que es auténtico.
     hacer:
-      - lamina: [reinscripcion, C-1]
-      - sesion: ["{correo}", "{clave}"]
-      - actor: [Regina Ejemplo, Alumna]
+      - sitio: "página"
       - ir: reinscripciones
-      - resaltar: "main section.card >> nth=1"
-  - decir: >-
-      Cuando la solicitud queda autorizada, presiona «Formato para imprimir». Imprime la hoja y entrega a Control Escolar
-      la mitad que dice «Copia para Control Escolar»; la otra mitad es para ti. El código QR permite verificar que el
-      formato es auténtico.
-    hacer:
       - resaltar: "main a:has-text('Formato para imprimir')"
-      - lamina: [reinscripcion, D-1, "Imprime la hoja"]
-      - lamina: [reinscripcion, D-2, "mitad"]
+        voz: "formato"
