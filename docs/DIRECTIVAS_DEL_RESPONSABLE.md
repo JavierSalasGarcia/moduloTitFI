@@ -21,7 +21,8 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 
 - **Nunca se envía correo al profesorado en periodo vacacional, por ningún motivo.** Se deja preparado y se envía cuando él lo pide.
 - **Todo envío a firma avisa también por correo**, porque hay quien no tiene habilitadas las notificaciones de Traza (24-dic-2026). En
-  vacaciones ese correo no sale a nadie: espera al regreso (`docs/FIRMAS_UNICA.md`).
+  vacaciones ese correo no sale a nadie: espera al regreso (`docs/FIRMAS_UNICA.md`). Lo mismo todos los de Titulación, Posgrado,
+  Constancias y Consejos, salvo los códigos y accesos de egresados.
 - **Un PDF puede llevar la firma de la misma persona en varios lugares**: se elige cada lugar y se firma una sola vez.
 - Los oficios de comisión salen del correo institucional de la Subdirección (Outlook), no de la cuenta de Traza FI. Al enviarlos, cada
   profesor recibe una notificación en Traza.

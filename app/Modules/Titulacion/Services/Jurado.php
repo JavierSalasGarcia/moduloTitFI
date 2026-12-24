@@ -27,7 +27,7 @@ final class Jurado
     private static function vence(string $fecha): string
     {
         $gracia = max(1, (int) \ajuste('titulacion_token_gracia', '14'));
-        $base = max(strtotime($fecha) ?: 0, time());
+        $base = max(strtotime($fecha) ?: 0, time(), strtotime(\App\Core\CalendarioEscolar::inicioPlazo()));
         return date('Y-m-d', $base + $gracia * 86400);
     }
 

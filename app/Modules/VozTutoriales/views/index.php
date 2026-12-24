@@ -3,7 +3,22 @@ use App\Modules\VozTutoriales\Services\Voz;
 ?>
 <p class="texto-suave">Graba la narración de cada video con tu voz, párrafo por párrafo. Con todos los párrafos de un video grabados,
 el video se arma con tu voz: las acciones en pantalla se acomodan al tiempo de cada párrafo. Puedes grabar desde el celular o la
-computadora y repetir solo el párrafo que no te guste; se conserva la última toma. En gris, los videos que ya tienen todos sus párrafos grabados.</p>
+computadora y repetir solo el párrafo que no te guste; se conserva la última toma. Si el texto de un párrafo cambia, su grabación vieja se borra sola y aparece abajo, en «Por volver a grabar». En gris, los videos que ya tienen todos sus párrafos grabados.</p>
+<section class="vt-pend">
+<?php if ($pendientes): ?>
+  <h2>Por volver a grabar: <span id="vt-faltan"><?= array_sum(array_map(static fn(array $x): int => count($x['solo']), $pendientes)) ?></span> párrafos</h2>
+  <p class="texto-suave">Son los videos que ya habías empezado y tienen textos nuevos o sin grabar. Grábalos aquí mismo, uno tras otro.</p>
+<?php foreach ($pendientes as $q => $x): ?>
+  <details class="vt-grupo"<?= $q === 0 ? ' open' : '' ?>>
+    <summary>Video <?= e($x['video']['numero']) ?> · <?= e($x['video']['titulo']) ?> <small><span data-faltan><?= count($x['solo']) ?></span> por grabar</small></summary>
+<?php (static function (array $video, array $estados, array $solo): void { include __DIR__ . '/_parrafos.php'; })($x['video'], $x['estados'], $x['solo']); ?>
+  </details>
+<?php endforeach; ?>
+<?php else: ?>
+  <h2>Nada por volver a grabar</h2>
+<?php endif; ?>
+</section>
+<h2>Todos los videos</h2>
 <div class="vt-lista">
 <?php foreach ($videos as $i => $v):
     $e = Voz::estados($v, $tomas);
@@ -20,7 +35,9 @@ computadora y repetir solo el párrafo que no te guste; se conserva la última t
   </a>
 <?php endforeach; ?>
 </div>
+<?php if ($pendientes) { include __DIR__ . '/_grabadora.php'; } ?>
 <style>
+.vt-pend{margin:18px 0 26px}.vt-grupo{margin:10px 0}.vt-grupo>summary{cursor:pointer;font-weight:600;font-size:16px;padding:12px 4px;min-height:44px}.vt-grupo>summary small{font-weight:700;color:#8a5a12;white-space:nowrap}
 .vt-lista{display:grid;gap:10px;margin-top:14px}
 .vt-video{display:grid;grid-template-columns:56px 1fr;gap:4px 12px;align-items:center;text-decoration:none;color:inherit;padding:14px 16px}
 .vt-num{grid-row:span 2;font-size:22px;font-weight:800;color:var(--verde,#2f5d3a);text-align:center}

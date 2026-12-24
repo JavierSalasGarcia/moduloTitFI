@@ -57,7 +57,7 @@ final class Voz
     {
         // Una toma que sigue vigente en otra posición (se insertó un párrafo antes) no indica que este texto cambió.
         $vigentes = array_flip(array_column($video['parrafos'], 'clave'));
-        $previas = [];
+        $previas = self::cambios();
         foreach (array_diff_key($tomas, $vigentes) as $m) {
             $previas[($m['guion'] ?? '') . '|' . ($m['indice'] ?? '')] = true;
         }
@@ -66,6 +66,67 @@ final class Voz
             $r[$i] = isset($tomas[$p['clave']]) ? 'grabado' : (isset($previas[$video['guion'] . '|' . $i]) ? 'cambio' : 'falta');
         }
         return $r;
+    }
+
+    /**
+     * Videos ya empezados a los que les falta algo por grabar: textos que cambiaron o párrafos nuevos. Los que no tienen ninguna toma no
+     * salen aquí. @return array<int,array{video:array,estados:array<int,string>,solo:int[]}>
+     */
+    public static function porRegrabar(array $tomas): array
+    {
+        $r = [];
+        foreach (self::videos() as $v) {
+            $e = self::estados($v, $tomas);
+            $solo = array_keys(array_filter($e, static fn(string $x): bool => $x !== 'grabado'));
+            if ($solo && (in_array('cambio', $e, true) || count($solo) < count($e))) {
+                $r[] = ['video' => $v, 'estados' => $e, 'solo' => $solo];
+            }
+        }
+        return $r;
+    }
+
+    /**
+     * Borra el audio de los textos que ya no existen: su video sigue en el catálogo, pero el párrafo se reescribió. Queda anotado qué
+     * párrafo cambió para seguir pidiéndolo. Si el catálogo no se pudo leer completo, no borra nada.
+     */
+    public static function depurar(): int
+    {
+        $guiones = array_column(self::videos(), 'guion');
+        $claves = [];
+        foreach (self::videos() as $v) {
+            $claves += array_fill_keys(array_column($v['parrafos'], 'clave'), true);
+        }
+        if (count($guiones) < 30 || count($claves) < 300) {
+            return 0;
+        }
+        $viejas = array_filter(self::tomas(), static fn(array $m, string $k): bool => preg_match('/^[0-9a-f]{16}$/D', $k) && !isset($claves[$k]) && in_array($m['guion'] ?? '', $guiones, true), ARRAY_FILTER_USE_BOTH);
+        if (!$viejas) {
+            return 0;
+        }
+        $cambios = self::cambios();
+        foreach ($viejas as $m) {
+            $cambios[$m['guion'] . '|' . ($m['indice'] ?? '')] = true;
+        }
+        self::anotarCambios($cambios);   // antes de borrar, para no perder qué hay que volver a grabar
+        foreach (array_keys($viejas) as $k) {
+            foreach (glob(self::carpeta() . '/' . $k . '.*') ?: [] as $f) {
+                unlink($f);
+            }
+        }
+        \App\Core\Audit::record('voztutoriales::depurar', 'correcto', count($viejas) . ' tomas de textos que cambiaron');
+        return count($viejas);
+    }
+
+    /** Párrafos cuyo texto cambió y su toma vieja ya se borró: «guion|índice» => true. */
+    private static function cambios(): array
+    {
+        $f = self::carpeta() . '/_cambios.txt';
+        return is_file($f) ? array_fill_keys(array_filter(explode("\n", (string) file_get_contents($f))), true) : [];
+    }
+
+    private static function anotarCambios(array $cambios): void
+    {
+        file_put_contents(self::carpeta() . '/_cambios.txt', implode("\n", array_keys($cambios)), LOCK_EX);
     }
 
     /** Busca un párrafo por su clave: [video, índice] o null. */
@@ -114,6 +175,11 @@ final class Voz
         $m = ['texto' => $video['parrafos'][$i]['texto'], 'guion' => $video['guion'], 'indice' => $i, 'ext' => $ext,
             'bytes' => $bytes, 'fecha' => date('Y-m-d H:i:s')];
         file_put_contents($dir . '/' . $clave . '.json', json_encode($m, JSON_UNESCAPED_UNICODE));
+        $cambios = self::cambios();
+        if (isset($cambios[$video['guion'] . '|' . $i])) {
+            unset($cambios[$video['guion'] . '|' . $i]);
+            self::anotarCambios($cambios);
+        }
         return $m;
     }
 

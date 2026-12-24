@@ -12,6 +12,8 @@ $navegacion = \App\Core\InterfaceUi::navegacion();
 $secciones = $navegacion['grupos'];
 $enlacesMenu = $navegacion['enlaces'];
 $flash   = flash_leer();
+$correoRetenido = !empty($_SESSION['_correo_retenido']);
+unset($_SESSION['_correo_retenido']);
 $moduloActivo = $moduloActivo ?? '';
 
 // Ruta actual (para resaltar entradas dinámicas como recursos/3)
@@ -345,6 +347,9 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
           <span><?= (int)($usuario['permite_contrasena'] ?? 0) === 1 && (int)($usuario['logins_contrasena_restantes'] ?? 0) <= 5 ? 'Protege tu acceso: quedan ' . (int)$usuario['logins_contrasena_restantes'] . ' entradas con contraseña.' : 'Registra un segundo factor de autenticación para proteger tu cuenta.' ?></span>
           <a href="<?= url('seguridad') ?>">Registrar segundo factor →</a>
         </div>
+      <?php endif; ?>
+      <?php if ($correoRetenido): ?>
+        <div class="flash flash-alerta" role="status">Estamos en vacaciones: el correo de este aviso saldrá al regreso. Quien tiene cuenta ya lo ve en sus notificaciones.</div>
       <?php endif; ?>
       <?php if ($flash): ?>
         <div class="flash flash-<?= e($flash['tipo']) ?>" role="<?= in_array($flash['tipo'], ['error','danger']) ? 'alert' : 'status' ?>" data-flash="<?= e($flash['tipo']) ?>" tabindex="-1"><?= e($flash['mensaje']) ?></div>

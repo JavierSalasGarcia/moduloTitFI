@@ -48,7 +48,10 @@ abrir el navegador con `FaltaGrabacion`).
    «Escuchar» y «Volver a grabar»; desde celular o computadora. El navegador graba WebM/Opus (Safari, MP4/AAC) sin
    cancelación de eco, supresión de ruido ni ganancia automática. Se guarda solo la última toma en
    `storage/tutoriales_voz/<clave>.<ext>` con su `<clave>.json` (texto, guion, párrafo, fecha); `storage/` no se versiona.
-   El sitio niega el micrófono en todas sus páginas (`Permissions-Policy`); solo la página de grabación lo permite.
+   El sitio niega el micrófono en todas sus páginas (`Permissions-Policy`); solo las de esta herramienta lo permiten.
+   **Por volver a grabar** (24-dic-2026): la página principal junta, listos para grabar ahí mismo, los párrafos nuevos o con texto
+   cambiado de todos los videos ya empezados (`Voz::porRegrabar`). Cuando un texto cambia, el audio viejo se borra solo al abrir la
+   herramienta (`Voz::depurar`; qué cambió queda en `_cambios.txt`) y de la computadora al correr `voz_grabada.py`.
 3. **Traerla a la computadora:** `python tools/tutoriales/voz_grabada.py` baja por FTP las tomas nuevas a
    `../trazafi-tutoriales-voces/grabada/crudo/`, las limpia con ffmpeg (paso alto de 70 Hz, `afftdn` contra el ruido de
    fondo, recorte del silencio inicial y final, `loudnorm` a −18 LUFS) a `grabada/<clave>.wav` (48 kHz, mono, 16 bits),

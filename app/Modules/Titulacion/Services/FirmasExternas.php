@@ -62,7 +62,7 @@ final class FirmasExternas
 
     private static function vence(): string
     {
-        return date('Y-m-d', strtotime('+' . max(1, (int) \ajuste('titulacion_token_gracia', '14')) . ' days'));
+        return date('Y-m-d', strtotime(\App\Core\CalendarioEscolar::inicioPlazo() . ' +' . max(1, (int) \ajuste('titulacion_token_gracia', '14')) . ' days'));
     }
 
     /** Asesor y, si lo hay, coasesor del protocolo, como firmantes. @return array<int,array<string,mixed>> */

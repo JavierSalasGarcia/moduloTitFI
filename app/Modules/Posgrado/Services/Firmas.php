@@ -83,7 +83,7 @@ final class Firmas
 
     private static function vence(): string
     {
-        return date('Y-m-d 23:59:59', strtotime('+' . Configuracion::diasToken() . ' days'));
+        return date('Y-m-d 23:59:59', strtotime(\App\Core\CalendarioEscolar::inicioPlazo() . ' +' . Configuracion::diasToken() . ' days'));
     }
 
     /** SHA-256 de los datos que alimentan un documento del egresado. */

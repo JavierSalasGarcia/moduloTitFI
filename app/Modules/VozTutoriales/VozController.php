@@ -20,11 +20,19 @@ final class VozController extends Controller
         }
     }
 
+    /** El sitio niega el micrófono a todas sus páginas (App::enviarCabecerasSeguras); las de esta herramienta son las únicas que lo usan. */
+    private function microfono(): void
+    {
+        header('Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=(), publickey-credentials-get=(self), publickey-credentials-create=(self)');
+    }
+
     public function index(): void
     {
         $this->guardia();
+        Voz::depurar();
         $tomas = Voz::tomas();
-        $this->vista('index', ['titulo' => 'Grabar la voz de los tutoriales', 'videos' => Voz::videos(), 'tomas' => $tomas]);
+        $this->microfono();
+        $this->vista('index', ['titulo' => 'Grabar la voz de los tutoriales', 'videos' => Voz::videos(), 'tomas' => $tomas, 'pendientes' => Voz::porRegrabar($tomas)]);
     }
 
     public function video(string $n): void
@@ -37,9 +45,9 @@ final class VozController extends Controller
             exit;
         }
         $v = $videos[(int) $n];
+        Voz::depurar();
         $tomas = Voz::tomas();
-        // El sitio niega el micrófono a todas sus páginas (App::enviarCabecerasSeguras); esta es la única que lo usa.
-        header('Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=(), publickey-credentials-get=(self), publickey-credentials-create=(self)');
+        $this->microfono();
         $this->vista('video', ['titulo' => 'Video ' . $v['numero'] . ': ' . $v['titulo'], 'video' => $v, 'n' => (int) $n,
             'total' => count($videos), 'tomas' => $tomas, 'estados' => Voz::estados($v, $tomas)]);
     }

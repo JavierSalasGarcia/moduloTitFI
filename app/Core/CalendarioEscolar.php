@@ -139,16 +139,27 @@ final class CalendarioEscolar
     /** ¿Hoy cae en un periodo vacacional? Cuenta de su primer a su último día, con los fines de semana y festivos que queden dentro. */
     public static function enVacaciones(?string $hoy = null): bool
     {
+        return self::finVacaciones($hoy ?? date('Y-m-d')) !== null;
+    }
+
+    /** Desde cuándo corre un plazo que se avisa por correo: hoy o, en vacaciones, el último día del periodo (hasta entonces no sale correo). */
+    public static function inicioPlazo(?string $hoy = null): string
+    {
         $hoy ??= date('Y-m-d');
+        return self::finVacaciones($hoy) ?? $hoy;
+    }
+
+    private static function finVacaciones(string $hoy): ?string
+    {
         foreach (self::SEMESTRES as $s) {
             foreach ($s['eventos'] as [$tipo, , $fechas]) {
                 $dias = $tipo === 'vacaciones' ? self::fechas($fechas) : [];
                 if ($dias && $hoy >= min($dias) && $hoy <= max($dias)) {
-                    return true;
+                    return max($dias);
                 }
             }
         }
-        return false;
+        return null;
     }
 
     /** Días de suspensión de labores y vacaciones de todos los semestres. @return array<string,string> AAAA-MM-DD => motivo */

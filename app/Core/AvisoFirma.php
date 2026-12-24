@@ -99,8 +99,8 @@ final class AvisoFirma
         }
         $_SESSION['_avisos_firma_en'] = time();
         try {
-            if (!CalendarioEscolar::enVacaciones() && AccessControl::internal(static fn() => Database::valor("SELECT 1 FROM avisos_firma WHERE estado = 'retenido' LIMIT 1"))) {
-                Despues::agregar(static fn() => AccessControl::internal([self::class, 'enviarRetenidos']));
+            if (!CalendarioEscolar::enVacaciones() && AccessControl::internal(static fn() => Database::valor("SELECT 1 FROM avisos_firma WHERE estado = 'retenido' LIMIT 1") || CorreoRetenido::hay())) {
+                Despues::agregar(static fn() => AccessControl::internal(static fn() => self::enviarRetenidos() + CorreoRetenido::enviar()));
             }
         } catch (\Throwable $e) {
             error_log('Aviso de firma: ' . $e->getMessage());

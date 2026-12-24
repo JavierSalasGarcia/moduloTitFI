@@ -13,6 +13,7 @@ del servidor. Este script:
 """
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -78,8 +79,22 @@ def traer(local):
         nuevas += 1
     if f:
         f.quit()
+    if tomas:
+        depurar(tomas)
     print('%d tomas en Traza FI, %d nuevas o cambiadas' % (len(tomas), nuevas))
     return tomas
+
+
+def depurar(tomas):
+    """Borra de esta computadora el audio de los textos que cambiaron: su toma ya no está en Traza FI ni en el catálogo."""
+    vigentes = {p['clave'] for v in json.load(open(CATALOGO, encoding='utf-8'))['videos'] for p in v['parrafos']} | set(tomas)
+    viejas = {n[:-5] for n in os.listdir(CRUDO) if re.fullmatch(r'[0-9a-f]{16}\.json', n)} - vigentes
+    for carpeta in (CRUDO, motor.VOZ_GRABADA):
+        for n in os.listdir(carpeta):
+            if n.split('.')[0] in viejas:
+                os.remove(os.path.join(carpeta, n))
+    if viejas:
+        print('%d tomas de textos que cambiaron, borradas de esta computadora' % len(viejas))
 
 
 RELIMPIAR = '--relimpiar' in sys.argv     # vuelve a limpiar todas las tomas (p. ej. al cambiar FILTROS)

@@ -52,7 +52,11 @@ final class Correo
 
         $configurado = (string) App::config('correo.api_token', '') !== '';
         $ok = false;
-        if ($configurado) {
+        // Los accesos de egresados (código que vence en 10 minutos, alta de contraseña) sí salen: esas personas aún no pueden ver Traza FI.
+        $retenido = $tipo !== 'acceso_egresado' && \App\Core\CorreoRetenido::retener('titulacion', $para, $asunto, $texto, $html);
+        if ($retenido) {
+            $ok = true;   // saldrá al terminar las vacaciones
+        } elseif ($configurado) {
             try {
                 $ok = (new HostingerMailer())->enviar($para, $asunto, $texto, $html);
             } catch (Throwable $e) {
@@ -69,7 +73,7 @@ final class Correo
         try {
             Database::ejecutar(
                 'INSERT INTO tit_correos (destinatario, asunto, tipo, tramite_id, estado) VALUES (?, ?, ?, ?, ?)',
-                [mb_substr($para, 0, 120), mb_substr($asunto, 0, 200), $tipo, $tramiteId, $ok ? 'enviado' : ($configurado ? 'fallido' : 'no_configurado')]
+                [mb_substr($para, 0, 120), mb_substr($asunto, 0, 200), $tipo, $tramiteId, $retenido ? 'retenido' : ($ok ? 'enviado' : ($configurado ? 'fallido' : 'no_configurado'))]
             );
         } catch (Throwable $e) {
             error_log('Titulación: no se registró el correo: ' . $e->getMessage());

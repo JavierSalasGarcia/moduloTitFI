@@ -47,6 +47,9 @@ final class Aviso
                 . "<p style='color:#64748b;font-size:12px'>Si el botón no funciona, copia este enlace en tu navegador:<br>" . $esc($enlace) . '</p>'
                 . "<hr style='border:0;border-top:1px solid #e2e8f0;margin:20px 0'><p style='color:#94a3b8;font-size:11px;text-align:center'>Traza FI · Facultad de Ingeniería · UAEMéx</p></div>";
             $plano = "$saludo:\n\n$texto\n\n$boton: $enlace\n\nTraza FI · Facultad de Ingeniería UAEMéx";
+            if (\App\Core\CorreoRetenido::retener('constancias', $para, $asunto, $plano, $html)) {
+                return;   // en vacaciones espera al regreso
+            }
             if ((string) App::config('correo.api_token', '') !== '' && class_exists(\App\Modules\Reuniones\Services\HostingerMailer::class)) {
                 (new \App\Modules\Reuniones\Services\HostingerMailer())->enviar($para, $asunto, $plano, $html);
             } elseif (App::config('app.debug')) {

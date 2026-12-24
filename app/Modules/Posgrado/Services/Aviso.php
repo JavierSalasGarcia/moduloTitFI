@@ -141,6 +141,9 @@ final class Aviso
             . "<p style='margin:22px 0'><a href='" . $esc($enlace) . "' style='background:#2C5234;color:#fff;padding:11px 18px;border-radius:6px;text-decoration:none;font-weight:bold'>" . $esc($boton) . "</a></p>"
             . "<hr style='border:0;border-top:1px solid #e2e8f0;margin:20px 0'><p style='color:#94a3b8;font-size:11px;text-align:center'>Traza FI · Coordinación de Estudios Avanzados · UAEMéx</p></div>";
         $plano = "$saludo:\n\n$texto\n\n$etiquetaPlano: $enlace\n\nTraza FI · Facultad de Ingeniería UAEMéx";
+        if (\App\Core\CorreoRetenido::retener('posgrado', $para, $asunto, $plano, $html)) {
+            return;   // en vacaciones espera al regreso
+        }
         if ((string) App::config('correo.api_token', '') !== '' && class_exists(\App\Modules\Reuniones\Services\HostingerMailer::class)) {
             (new \App\Modules\Reuniones\Services\HostingerMailer())->enviar($para, $asunto, $plano, $html);
         } elseif (App::config('app.debug')) {
