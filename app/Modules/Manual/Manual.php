@@ -88,7 +88,14 @@ final class Manual
     {
         $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($ruta)), '-') ?: 'inicio';
         $archivo = __DIR__ . '/contenido/funciones/' . $slug . '.md';
-        return is_file($archivo) ? (string) file_get_contents($archivo) : '';
+        return is_file($archivo) ? self::bloques((string) file_get_contents($archivo), Auth::roles()) : '';
+    }
+
+    /** Quita los bloques «:::roles a,b … :::» que no son para estos roles (lo mismo que hace generar.py en los PDF). */
+    public static function bloques(string $md, array $roles): string
+    {
+        return (string) preg_replace_callback('/^:::roles[ \t]+([a-z, ]+)\n(.*?)^:::[ \t]*(?:\n|\z)/ms',
+            static fn(array $m): string => array_intersect(array_map('trim', explode(',', $m[1])), $roles) ? $m[2] : '', str_replace("\r\n", "\n", $md));
     }
 
     /** Temas escritos a mano que la persona puede leer. @return array<string,array{titulo:string,resumen:string,orden:int,cuerpo:string}> */
@@ -99,6 +106,10 @@ final class Manual
             [$meta, $cuerpo] = self::leer($archivo);
             $para = array_filter(array_map('trim', explode(',', (string) ($meta['roles'] ?? ''))));
             $ok = in_array('admin', $roles, true) || !$para || array_intersect($roles, $para);
+            // `condicion`: tema de una oficina, solo para quien pasa esa comprobación (igual que en las guías).
+            if (isset($meta['condicion'])) {
+                $ok = is_callable($meta['condicion']) && (bool) call_user_func($meta['condicion']);
+            }
             if (($meta['requiere'] ?? '') === 'mcp') {
                 $ok = $mcp;
             }

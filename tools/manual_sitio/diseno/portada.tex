@@ -1,0 +1,18 @@
+\begin{titlepage}
+\setcounter{page}{0}
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=center,inner sep=0] at ([xshift=-2.2cm,yshift=5.6cm]current page.south east) {\includegraphics[width=14.5cm]{flor-portada}};
+  \fill[fiverde] (current page.south west) rectangle ([yshift=1.5cm]current page.south east);
+  \fill[fioro] ([yshift=1.5cm]current page.south west) rectangle ([yshift=1.62cm]current page.south east);
+  \node[anchor=north west,inner sep=0] at ([xshift=2.2cm,yshift=-1.9cm]current page.north west) {\includegraphics[height=1.9cm]{escudo-uaemex}};
+  \node[anchor=north east,inner sep=0] at ([xshift=-2.2cm,yshift=-1.9cm]current page.north east) {\includegraphics[height=1.9cm]{escudo-fi}};
+  \node[anchor=west,inner sep=0,text width=15cm,align=left] (t) at ([xshift=2.2cm,yshift=3.2cm]current page.west)
+    {\color{figris}\large Manual de uso\par\vspace{6pt}\color{fiverde}\fontsize{40}{44}\selectfont\bfseries\spaceskip=0.30em\relax Traza FI\par};
+  \fill[fioro] ([yshift=-0.5cm]t.south west) rectangle ++(3.4cm,-0.12cm);
+  \node[anchor=north west,inner sep=0,text width=14.5cm,align=left] at ([yshift=-1.2cm]t.south west)
+    {\color{fiverdem}\fontsize{21}{27}\selectfont\spaceskip=0.29em\relax @SUBTITULO@\par\vspace{12pt}\spaceskip=0pt\relax \color{figris}\normalsize @RESUMEN@\par};
+  \node[anchor=west,inner sep=0,text=white] at ([xshift=2.2cm,yshift=0.75cm]current page.south west) {\small Facultad de Ingeniería · UAEMéx · Administración 2026-2030};
+  \node[anchor=east,inner sep=0,text=white] at ([xshift=-2.2cm,yshift=0.75cm]current page.south east) {\small @FECHA@};
+\end{tikzpicture}
+\end{titlepage}
+\setcounter{page}{1}

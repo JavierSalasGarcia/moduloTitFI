@@ -4,6 +4,7 @@ resumen: Cuenta de egresado con correo personal, trámite, donación de libro y 
 roles: titular, operativo, coordinador
 orden: 30
 pdf: egresado
+funciones: titulacion/licenciatura, posgrado, posgrado/estado, titulacion/libros, notificaciones, perfil, constancias
 guias: 9, 10, 11
 ---
 # Egresados

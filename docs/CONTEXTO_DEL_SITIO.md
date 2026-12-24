@@ -550,3 +550,8 @@ En la pantalla de sesión de ambos Consejos, la solicitud y los antecedentes se 
   (método estático) y entonces la guía solo la ve quien pasa esa comprobación (`Manual::guias`). Los pagos se eligen por periodo y, si
   se quiere, por intervalo de fechas de pago: ya no hay cortes. Las láminas de los tutoriales (`tools/tutoriales/laminas/`) pasan a modo
   oscuro en `estilo.css`, con los escudos en negativo; los videos ya hechos conservan el estilo claro hasta que se regeneren.
+- **Manual con todas las funciones explicadas y PDF rediseñados** (2026-12-24, `docs/MANUAL.md`): cada opción del menú tiene su
+  explicación en `Manual/contenido/funciones/` (75), con partes por rol (`:::roles`); `--verificar` da error si falta una. Los PDF de
+  oficina (Subdirección Académica, Jefatura de Titulación, egresados) llevan sus funciones una por una y el de cada rol solo las que ese
+  público usa. El tema de la Subdirección solo lo ve la Subdirección. Portada con escudos y marca de agua tenue
+  (`tools/manual_sitio/diseno/`).

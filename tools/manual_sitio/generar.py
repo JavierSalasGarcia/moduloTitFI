@@ -26,8 +26,25 @@ SALIDA = os.path.join(RAIZ, 'docs', 'manuales', 'sitio', 'pdf')
 FUENTES = os.path.join(RAIZ, 'lib', 'fpdf', 'font', 'unifont')
 ROLES = {'alumno': 'Alumnado', 'profesor': 'Profesorado', 'coordinador': 'Coordinaciones', 'operativo': 'Personal operativo',
          'titular': 'Titulares de área', 'bibliotecario': 'Biblioteca', 'admin': 'Administración de la plataforma'}
+RESUMEN_ROL = 'Para {}: dónde está cada función, para qué sirve y cómo se usa.'
 # PDF por actor de trámite → rol cuyo menú se usa para ubicar las funciones que menciona.
 ACTORES = {'egresado': 'alumno', 'sinodal-externo': 'profesor', 'jefatura-titulacion': 'titular', 'subdireccion': 'titular', 'mcp': 'admin'}
+
+
+# Funciones que dependen de un cargo: en estos PDF solo salen las que ese público sí llega a usar…
+CON_CARGO = {
+    'alumno': ['titulacion/licenciatura', 'titulacion/libros', 'posgrado', 'posgrado/estado'],
+    'profesor': ['acreditaciones', 'acreditaciones/seaes', 'acreditaciones/catalogo', 'acreditaciones/marcos', 'acreditaciones/mis', 'acreditaciones/tablero',
+                 'plan-horario', 'metas', 'herramientas/asistencias', 'posgrado/asesorados', 'posgrado/comites', 'titulacion/pendientes'],
+    'coordinador': ['acreditaciones', 'acreditaciones/seaes', 'acreditaciones/catalogo', 'acreditaciones/marcos', 'acreditaciones/mis', 'acreditaciones/tablero',
+                    'consejos', 'plan-horario', 'metas', 'metas/tablero', 'formularios', 'herramientas/asistencias', 'posgrado/asesorados', 'posgrado/comites',
+                    'titulacion/pendientes', 'titulacion/protocolos', 'reinscripciones/revision', 'padron/validar'],
+    'bibliotecario': ['titulacion/libros'],
+}
+# … y en los de personal operativo y titulares salen todas menos estas (trámites propios de alumnos y funciones de una sola oficina,
+# que están en el PDF de esa oficina, en el de la administración y en el manual en línea de quien las tiene).
+SIN_CARGO = ['titulacion/licenciatura', 'posgrado', 'herramientas/pagos-examenes', 'herramientas/voz-tutoriales', 'clases/administracion',
+             'seguridad/llaves-mcp', 'seguridad/mi-llave-mcp', 'perfil/whatsapp', 'reinscripciones/configuracion', 'reinscripciones/revision']
 
 
 def leer(ruta):
@@ -117,42 +134,73 @@ def guia_md(g, faltantes):
         if tramo['titulo']:
             t += ['### ' + tramo['titulo'], '']
         for n, p in enumerate(tramo['pasos'], 1):
-            t += ['%d. %s' % (n, p['texto']), '']
             archivo = os.path.join(CAPTURAS, 'pasos', p['clave'] + '.jpg')
             if os.path.isfile(archivo):
-                t += ['    ![](%s){width=88%%}' % archivo.replace('\\', '/'), '']
+                # Texto y captura en el mismo párrafo: `\\*` impide que un salto de página los separe.
+                t += ['%d. %s`\\\\*[7pt]`{=latex}![](%s){width=88%%}`\\vspace{6pt}`{=latex}' % (n, p['texto'], archivo.replace('\\', '/')), '']
             else:
+                t += ['%d. %s' % (n, p['texto']), '']
                 faltantes.append('pasos/' + p['clave'])
     return '\n'.join(t)
 
 
-def nota(ruta):
+def bloques(t, roles):
+    """Quita los bloques «:::roles a,b … :::» que no son para estos roles (lo mismo que hace Manual::bloques)."""
+    return re.sub(r'(?ms)^:::roles[ \t]+([a-z, ]+)\n(.*?)^:::[ \t]*(?:\n|\Z)', lambda m: m.group(2) if {x.strip() for x in m.group(1).split(',')} & set(roles) else '', t)
+
+
+def nota(ruta, roles):
     slug = re.sub(r'[^a-z0-9]+', '-', ruta.split('#')[0].lower()).strip('-') or 'inicio'
     f = os.path.join(MODULO, 'contenido', 'funciones', slug + '.md')
-    return open(f, encoding='utf-8').read() if os.path.isfile(f) else ''
+    if not os.path.isfile(f):
+        return ''
+    t = bloques(open(f, encoding='utf-8').read().replace('\r\n', '\n'), roles).strip()
+    return re.sub(r'(?m)^(- .*(?:\n {2,}\S.*)*)\n\n+(?=- )', r'\1\n', t)       # viñetas seguidas: sin renglón en blanco entre ellas
 
 
-def menu_md(catalogo, rol, menu, faltantes):
-    t = ['', '# Tu menú, opción por opción', '',
-         'Las opciones marcadas con «según tu cargo» aparecen solo si tu puesto, tu programa o un encargo vigente las requieren.', '']
+def funciones(clave, catalogo, meta=None):
+    """Entradas del menú que lleva cada PDF: solo lo que ese público usa de verdad (docs/MANUAL.md, «Qué funciones lleva cada PDF»)."""
+    if clave in ROLES:
+        items = catalogo['roles'][clave]
+        if clave in CON_CARGO:
+            return [i for i in items if not i['condicional'] or i['ruta'].split('#')[0] in CON_CARGO[clave]]
+        return [i for i in items if clave == 'admin' or not i['condicional'] or i['ruta'].split('#')[0] not in SIN_CARGO]
+    pedidas = [x.strip() for x in (meta or {}).get('funciones', '').split(',') if x.strip()]
+    items = catalogo['roles'][ACTORES[clave]]
+    if pedidas == ['todas']:
+        omite = [x.strip() for x in meta.get('omite', '').split(',')]
+        return [i for i in items if i['ruta'].split('#')[0] not in omite]
+    return [i for i in items if i['ruta'].split('#')[0] in pedidas]
+
+
+def menu_md(catalogo, items, menu, faltantes, guias, rol, es_rol):
+    t = ['', '# ' + ('Tu menú, opción por opción' if es_rol else 'Sus funciones, una por una'), '']
+    if any(i['condicional'] for i in items) and es_rol:
+        t += ['Las opciones marcadas con «según tu cargo» aparecen solo si tu puesto, tu programa o un encargo vigente las requieren.', '']
+    if es_rol and rol != 'admin':
+        t += ['Si un cargo o un encargo te da más opciones que las de este documento, el «Manual de uso» del sitio las explica: se arma con el menú de tu cuenta.', '']
     grupo = None
-    for i in catalogo['roles'][rol]:
+    for i in items:
         g = catalogo['grupos'].get(i['grupo'], {})
         if i['grupo'] != grupo:
             grupo = i['grupo']
             t += ['', '## ' + g.get('etiqueta', grupo), '', g.get('frase', ''), '']
-        t += ['### ' + i['titulo'] + (' (según tu cargo)' if i['condicional'] else ''), '',
-              '*Dónde está: ' + (menu.camino(i['ruta']) or '') + '*', '']
-        if i['descripcion']:
+        ruta = i['ruta'].split('#')[0]
+        t += ['### ' + i['titulo'] + (' (según tu cargo)' if i['condicional'] and es_rol else ''), '',
+              '*Dónde está: ' + (menu.camino(i['ruta']) or '') + '*`\\par\\nopagebreak`{=latex}', '']
+        n = nota(i['ruta'], [rol])
+        if i['descripcion'] and not n:
             t += [i['descripcion'], '']
-        n = nota(i['ruta'])
         if n:
-            t += [convertir(n, menu, faltantes).replace('\n##', '\n####'), '']
+            t += [convertir(n, menu, faltantes), '']
+        paso = [x['titulo'] for x in guias if ruta and ruta in x['rutas']]
+        if paso:
+            t += ['`\\nopagebreak`{=latex}*Paso a paso, con pantallas: ' + '; '.join('«' + p + '»' for p in paso) + ', en «Guías paso a paso».*', '']
     return '\n'.join(t)
 
 
 def componer(clave, catalogo, guias, todos_temas):
-    faltantes = []
+    faltantes, meta = [], {}
     es_rol = clave in ROLES
     rol = clave if es_rol else ACTORES[clave]
     menu = Menu(catalogo, rol)
@@ -160,7 +208,7 @@ def componer(clave, catalogo, guias, todos_temas):
     partes = []
     propios = [(k, v) for k, v in todos_temas.items() if clave in [x.strip() for x in v[0].get('pdf', '').split(',')] or (es_rol and v[0].get('pdf') == 'todos')]
     propios.sort(key=lambda kv: int(kv[1][0].get('orden', 50)))
-    for k, (meta, cuerpo) in propios:
+    for k, (_, cuerpo) in propios:
         partes.append(convertir(cuerpo, menu, faltantes).replace('\n##', '\n#').replace('##', '#', 1) if False else convertir(cuerpo, menu, faltantes))
     if es_rol:
         subtitulo = ROLES[clave]
@@ -177,25 +225,42 @@ def componer(clave, catalogo, guias, todos_temas):
     cuerpo = re.sub(r'(?m)^#### ', '### ', cuerpo)
     if mias:
         cuerpo += '\n\n# Guías paso a paso\n\nCada guía recorre una tarea completa. El texto es el mismo de los tutoriales en video.\n' + '\n'.join(guia_md(g, faltantes) for g in mias)
-    if es_rol:
-        cuerpo += '\n' + menu_md(catalogo, rol, menu, faltantes)
-    cabecera = '---\ntitle: "%s"\nsubtitle: "%s"\ndate: "Facultad de Ingeniería · UAEMéx · %s"\nlang: es-MX\n---\n\n' % (titulo, subtitulo, time.strftime('%d/%m/%Y'))
-    return cabecera + cuerpo, faltantes
+    items = funciones(clave, catalogo, meta)
+    if items:
+        cuerpo = cuerpo.replace('\n\n# Guías paso a paso\n', menu_md(catalogo, items, menu, faltantes, mias, rol, es_rol) + '\n\n# Guías paso a paso\n', 1) if mias \
+            else cuerpo + '\n' + menu_md(catalogo, items, menu, faltantes, mias, rol, es_rol)
+    resumen = RESUMEN_ROL.format(subtitulo.lower()) if es_rol else meta.get('resumen', '')
+    return cuerpo, faltantes, subtitulo, resumen
 
 
-def pdf(clave, md):
+def diseno(archivo, subtitulo, resumen):
+    t = open(os.path.join(AQUI, 'diseno', archivo), encoding='utf-8').read()
+    esc = lambda x: re.sub(r'([&%$#_{}])', r'\\\1', x)
+    for k, v in (('DISENO', os.path.join(AQUI, 'diseno').replace('\\', '/')), ('IDENTIDAD', os.path.join(RAIZ, 'public/assets/img/identidad').replace('\\', '/')),
+                 ('SUBTITULO', esc(subtitulo)), ('RESUMEN', esc(resumen)), ('FECHA', time.strftime('%d/%m/%Y'))):
+        t = t.replace('@' + k + '@', v)
+    return t
+
+
+def pdf(clave, md, subtitulo, resumen):
     os.makedirs(SALIDA, exist_ok=True)
     fuente = os.path.join(SALIDA, '_' + clave + '.md')
     destino = os.path.join(SALIDA, clave + '.pdf')
     # DM Sans no trae la flecha «→»: en el PDF el camino del menú se escribe con «›».
     open(fuente, 'w', encoding='utf-8').write(md.replace('→', '›'))
-    orden = ['pandoc', fuente, '-o', destino, '--pdf-engine=xelatex', '--toc', '--toc-depth=2', '-V', 'toc-title=Contenido', '-V', 'geometry:margin=2.2cm', '-V', 'fontsize=10.5pt',
+    extras = []
+    for n in ('estilo.tex', 'portada.tex'):
+        extras.append(os.path.join(SALIDA, '_%s_%s' % (clave, n)))
+        open(extras[-1], 'w', encoding='utf-8').write(diseno(n, subtitulo, resumen))
+    orden = ['pandoc', fuente, '-f', 'markdown+lists_without_preceding_blankline', '-o', destino, '--pdf-engine=xelatex', '-H', extras[0], '-B', extras[1],
+             '-V', 'lang=es-MX', '-M', 'pagetitle=Manual de Traza FI', '--toc', '--toc-depth=3', '-V', 'toc-title=Contenido', '-V', 'geometry:margin=2.2cm', '-V', 'fontsize=10.5pt',
              '-V', 'colorlinks=true', '-V', 'linkcolor=black', '-V', 'urlcolor=teal', '-V', 'documentclass=report', '-V', 'papersize=letter']
     if os.path.isfile(os.path.join(FUENTES, 'DMSans-Regular.ttf')):
         orden += ['-V', 'mainfont=DMSans-Regular.ttf', '-V',
                   'mainfontoptions=Path=%s/,BoldFont=DMSans-Bold.ttf,ItalicFont=DMSans-Italic.ttf,BoldItalicFont=DMSans-BoldItalic.ttf' % FUENTES.replace('\\', '/')]
     r = subprocess.run(orden, capture_output=True, text=True, cwd=RAIZ)
-    os.remove(fuente)
+    for f in [fuente] + extras:
+        os.remove(f)
     if r.returncode:
         print('  ERROR %s: %s' % (clave, r.stderr.strip()[-600:]))
         return None
@@ -219,11 +284,26 @@ def verificar(catalogo, guias, todos_temas):
                 errores.append('La guía %s apunta a la ruta «%s», que ya no está en el menú (tools/manual_sitio/guias.py)' % (g['numero'], r))
         if not g['roles']:
             errores.append('La guía %s no tiene público' % g['numero'])
-    for rol in ROLES:
-        cuerpo = todos_temas.get('rol-' + rol, ({}, ''))[1]
-        sin = [i['titulo'] for i in catalogo['roles'][rol] if not i['condicional'] and i['ruta'] and '{{menu:%s}}' % i['ruta'].split('#')[0] not in cuerpo]
-        if sin:
-            avisos.append('rol-%s.md no menciona (sí salen en «Tu menú, opción por opción»): %s' % (rol, ', '.join(sin)))
+    vistas = {}
+    for clave in list(ROLES) + list(ACTORES):
+        meta = todos_temas.get('actor-' + clave, ({}, ''))[0]
+        for i in funciones(clave, catalogo, meta):
+            vistas.setdefault(i['ruta'].split('#')[0], []).append(clave)
+        for r in [x.strip() for x in (meta.get('funciones', '') + ',' + meta.get('omite', '')).split(',') if x.strip() and x.strip() != 'todas']:
+            if r not in rutas:
+                errores.append('actor-%s.md pide la función «%s», que ya no está en el menú' % (clave, r))
+    todas = [r for r in vistas if not nota(r, list(ROLES))]
+    if todas:
+        errores.append('Funciones sin explicación en contenido/funciones/: ' + ', '.join(sorted(r or '(inicio)' for r in todas)))
+    slugs = {re.sub(r'[^a-z0-9]+', '-', r.lower()).strip('-') or 'inicio' for r in rutas}
+    carpeta = os.path.join(MODULO, 'contenido', 'funciones')
+    for f in sorted(os.listdir(carpeta)) if os.path.isdir(carpeta) else []:
+        if f[:-3] not in slugs:
+            errores.append('contenido/funciones/%s ya no corresponde a ninguna opción del menú' % f)
+        t = open(os.path.join(carpeta, f), encoding='utf-8').read()
+        errores += ['funciones/%s menciona {{menu:%s}}, que ya no está en el menú' % (f, r) for r in re.findall(r'\{\{menu:([A-Za-z0-9_/#-]*)\}\}', t) if r.split('#')[0] not in rutas]
+        if t.count(':::roles') * 2 != len(re.findall(r'(?m)^:::', t)):
+            errores.append('funciones/%s tiene un bloque «:::roles» sin cerrar' % f)
     claves = [p['clave'] for g in guias for t in g['tramos'] for p in t['pasos']]
     hay = sum(os.path.isfile(os.path.join(CAPTURAS, 'pasos', c + '.jpg')) for c in claves)
     avisos.append('Capturas de pasos: %d de %d (python tools/manual_sitio/capturas.py --faltantes)' % (hay, len(claves)))
@@ -247,8 +327,8 @@ def main():
         return estado
     hechos = []
     for clave in args or list(ROLES) + list(ACTORES):
-        md, faltantes = componer(clave, catalogo, guias, todos_temas)
-        destino = pdf(clave, md)
+        md, faltantes, subtitulo, resumen = componer(clave, catalogo, guias, todos_temas)
+        destino = pdf(clave, md, subtitulo, resumen)
         if destino:
             hechos.append((clave, destino))
             print('  %s.pdf · %d KB · %d capturas pendientes' % (clave, os.path.getsize(destino) // 1024, len(set(faltantes))))

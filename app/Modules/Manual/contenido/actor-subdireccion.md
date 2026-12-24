@@ -1,10 +1,13 @@
 ---
 titulo: Subdirección Académica
-resumen: Firma de oficios y autorizaciones, emisión de oficios, Consejos, metas y seguimiento.
+resumen: Todas las funciones de la Subdirección Académica: firmas, oficios, Consejos, titulación y grado, clases, metas y acreditación.
 roles: titular
 orden: 33
 pdf: subdireccion
-guias: 26, 7, 21, 25, 37, 38
+condicion: App\Modules\Grupos\Services\Grupos::administra
+funciones: todas
+omite: titulacion/licenciatura, posgrado
+guias: 26, 7, 21, 25, 37, 38, 13-A, 13-B, 8, 4, 6, 19, 23, 22
 ---
 # Subdirección Académica
 

@@ -4,7 +4,8 @@ resumen: Validar trámites, cotejar originales, protocolos, constancias, configu
 roles: titular, operativo
 orden: 32
 pdf: jefatura-titulacion
-guias: 13-A, 16, 12
+funciones: titulacion/gestion, titulacion/protocolos, titulacion/pendientes, titulacion/constancias/captura, titulacion/constancias/busqueda, titulacion/constancias/textos, titulacion/libros, posgrado/gestion, posgrado/comites, firmas, constancias, eventos/oficios, notificaciones, perfil, documentos, tickets
+guias: 13-A, 16, 12, 13-B, 7, 21, 26
 ---
 # Jefatura y personal de Titulación
 

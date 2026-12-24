@@ -12,7 +12,7 @@ MCP** (con Antigravity). Se leen dentro del sitio en `/manual` y en PDF. Código
 | El paso a paso de cada tarea | Guiones de los tutoriales (`tools/tutoriales/guiones/*.yaml`) → `narraciones.json` → `datos/guias.json` | En el guion |
 | La pantalla de cada paso | `public/assets/manual/pasos/<clave>.jpg`, tomada con el motor de los tutoriales | Se vuelve a tomar con `capturas.py` |
 | Qué hace cada rol o actor, ejemplos, MCP | `app/Modules/Manual/contenido/*.md` | En ese archivo |
-| Nota propia de una función (opcional) | `app/Modules/Manual/contenido/funciones/<ruta-con-guiones>.md` | En ese archivo |
+| Explicación de cada función del menú (obligatoria) | `app/Modules/Manual/contenido/funciones/<ruta-con-guiones>.md` | En ese archivo |
 
 En los textos escritos a mano **nunca se escribe el grupo del menú**: se pone `{{menu:ruta}}` (por ejemplo `{{menu:tickets}}`)
 y el manual escribe «Menú → Trámites → Pedir apoyo a un área» con el menú vigente. Si la ruta es una pestaña de un centro
@@ -25,20 +25,42 @@ y el manual escribe «Menú → Trámites → Pedir apoyo a un área» con el me
   `/manual/guia/{n}`, `/manual/tema/{slug}`, `/manual/pdf/{clave}`.
 - Encabezado de cada tema (entre `---`): `titulo`, `resumen`, `roles` (quién lo ve en el sitio; vacío = todos), `orden`,
   `pdf` (en qué PDF entra: un rol, `todos`, o la clave de un actor), `guias` (números de las guías que acompañan al PDF de un
-  actor) y `requiere: mcp` (solo cuentas autorizadas para el MCP).
+  actor), `requiere: mcp` (solo cuentas autorizadas para el MCP), `condicion` (método estático: el tema solo lo ve quien la pasa) y,
+  en los actores, `funciones` (rutas del menú que explica su PDF, o `todas` menos las de `omite`).
 - Roles: `rol-<rol>.md`. Actores de trámite: `actor-<clave>.md` (egresado, sinodal-externo, jefatura-titulacion, subdireccion).
   MCP: `mcp.md`. Para todos: `primeros-pasos.md`.
 - Capturas del manual del MCP (pantallas de Antigravity): se guardan a mano como `public/assets/manual/mcp/<nombre>.jpg` con
   los nombres que usa `mcp.md`; mientras no existan, el manual simplemente no las muestra.
+
+## Explicación de cada función (`contenido/funciones/`)
+
+Un archivo por opción del menú, con la ruta en minúsculas y guiones (`titulacion/gestion` → `titulacion-gestion.md`; la portada,
+`inicio.md`). Sale en `/manual` y en los PDF, debajo de «Dónde está». Lleva para qué sirve, los pasos numerados con los nombres exactos de
+los botones y lo que conviene cuidar, en 90 a 260 palabras y sin repetir la descripción del manifiesto. Lo que solo ve cierto rol va entre
+`:::roles titular,operativo` y `:::`. `generar.py --verificar` da **error** si una opción del menú no tiene su archivo o si sobra uno.
+
+## Qué funciones lleva cada PDF
+
+- Rol: todas las de su menú que no dependen de un cargo, más las que ese público sí llega a usar (`CON_CARGO` y `SIN_CARGO` en
+  `generar.py`). El de la administración las lleva todas. Así el PDF del alumnado no describe pantallas del personal.
+- Actor (oficina): las de `funciones`. El de la Subdirección Académica lleva todas menos los trámites propios de un alumno.
+
+## Diseño de los PDF (2026-12-24)
+
+`tools/manual_sitio/diseno/`: `portada.tex` (escudos arriba, título, filete dorado, flor tenue y banda verde) y `estilo.tex` (títulos,
+encabezado, pie y marca de agua). La marca de agua es la flor de la identidad al 5 %, en la esquina inferior derecha y detrás del texto:
+no debe competir con el contenido. `marca.py` regenera las dos imágenes. Cada paso queda en la misma página que su captura.
+Pandoc está en el entorno `entorno1` de conda (`Library/bin`); si la consola no lo encuentra, se agrega al PATH. Los 12 PDF se pueden
+generar en cuatro procesos a la vez (uno por grupo de claves).
 
 ## Qué hacer cuando algo cambia
 
 | Cambio | Qué hacer |
 |---|---|
 | Una opción cambia de grupo o de nombre en el menú | Nada en el sitio. Para los PDF: `python tools/manual_sitio/generar.py --catalogo --publicar`. |
-| Cambia una vista (botones, campos, aspecto) | `python tools/manual_sitio/capturas.py <número de guía>`. Si el recorrido falla, corregir el guion. |
+| Cambia una vista (botones, campos, aspecto) | Revisar su archivo de `contenido/funciones/`. `python tools/manual_sitio/capturas.py <número de guía>`. Si el recorrido falla, corregir el guion. |
 | Cambia el texto de un paso | Editar el guion → `python tools/tutoriales/narraciones.py` → `python tools/manual_sitio/guias.py` → `capturas.py --faltantes`. |
-| Módulo o función nueva | Describirla en `consulta` del manifiesto: aparece sola en «Tu menú, opción por opción». Agregarla a la tabla del rol que la use y, si amerita, escribir su guion. |
+| Módulo o función nueva | Describirla en `consulta` del manifiesto y escribir su explicación en `contenido/funciones/`. Agregarla a la tabla del rol que la use, a `CON_CARGO` si depende de un cargo y, si amerita, escribir su guion. |
 | Se retira una función | `python tools/manual_sitio/generar.py --verificar` señala cada `{{menu:…}}` y cada guía que la mencionaba. |
 | Rol o actor nuevo | Crear `rol-<rol>.md` o `actor-<clave>.md` y agregarlo a `ROLES` o `ACTORES` en `generar.py` (y `Manual::ROLES`). |
 

@@ -1,0 +1,34 @@
+% Diseño de los manuales en PDF (docs/MANUAL.md, «Diseño de los PDF»). Lo incluye generar.py; @…@ se sustituye al generar.
+\usepackage{eso-pic,tikz,fancyhdr,titlesec,etoolbox}
+\definecolor{fiverde}{HTML}{384033}
+\definecolor{fiverdem}{HTML}{526855}
+\definecolor{fioro}{HTML}{CA9E52}
+\definecolor{figris}{HTML}{6B746B}
+\graphicspath{{@DISENO@/}{@IDENTIDAD@/}}
+% Títulos: verde de la Facultad y filete dorado, sin el hueco de media página de la clase report.
+\titleformat{\chapter}[block]{\color{fiverde}\bfseries\LARGE\raggedright}{}{0pt}{}[{\vspace{5pt}\color{fioro}\hrule height 2.4pt width 2.6cm}]
+\titlespacing*{\chapter}{0pt}{-14pt}{18pt}
+\titleformat{\section}{\color{fiverde}\bfseries\Large\raggedright}{}{0pt}{}
+\titleformat{\subsection}{\color{fiverdem}\bfseries\large\raggedright}{}{0pt}{}
+\titleformat{\subsubsection}{\color{fiverde}\bfseries\normalsize\raggedright}{}{0pt}{}
+\titlespacing*{\section}{0pt}{20pt plus 4pt}{7pt}
+\titlespacing*{\subsection}{0pt}{16pt plus 3pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{10pt plus 2pt}{3pt}
+% Un párrafo no se parte entre dos páginas: el paso queda con su captura.
+\widowpenalty=10000 \clubpenalty=10000 \interlinepenalty=10000 \raggedbottom
+% Encabezado y pie.
+\setlength{\headheight}{16pt}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancypagestyle{manual}{\fancyhf{}%
+  \fancyhead[L]{\footnotesize\color{figris}Manual de Traza FI · @SUBTITULO@}%
+  \fancyhead[R]{\footnotesize\color{figris}\nouppercase{\leftmark}}%
+  \fancyfoot[L]{\footnotesize\color{figris}Facultad de Ingeniería · UAEMéx}%
+  \fancyfoot[R]{\footnotesize\bfseries\color{fiverde}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0.6pt}\renewcommand{\footrule}{{\color{fioro}\hrule height 0.6pt}\vskip 4pt}}
+\pagestyle{manual}
+\patchcmd{\chapter}{\thispagestyle{plain}}{\thispagestyle{manual}}{}{}
+\fancypagestyle{plain}{}\makeatletter\let\ps@plain\ps@manual\makeatother
+% Marca de agua: la flor, a 5 %, asomada en la esquina inferior derecha y detrás del texto. La portada no la lleva.
+\AddToShipoutPictureBG{\ifnum\value{page}>0\AtPageLowerLeft{\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=center,inner sep=0] at ([xshift=-3.2cm,yshift=5.2cm]current page.south east) {\includegraphics[width=11.5cm]{flor-agua}};
+\end{tikzpicture}}\fi}

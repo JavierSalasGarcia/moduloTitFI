@@ -44,6 +44,8 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 - Un cambio visible actualiza en el mismo trabajo manual, PDF, recetas del MCP y tutoriales (`docs/MANUAL.md`).
 - La ubicación en el menú se comprueba con el menú real; posgrado no está dentro de Titulación.
 - No mostrar la dirección del sitio en PDF, capturas ni videos.
+- Los PDF de ayuda explican **todas** las funciones de su público, no una muestra (2026-12-24). Diseño sobrio: escudos en la portada y
+  marca de agua muy tenue en el interior, sin competir con el texto.
 - Al explicar comisiones y acreditaciones se resalta el riesgo de no hacerlas, sin nombrar a ningún programa ni decir que alguno no se acreditó.
 - Titulación: 28 PDF. Un manual por opción o modalidad solo para quien se titula o gradúa, y uno general por cada otro papel.
 
