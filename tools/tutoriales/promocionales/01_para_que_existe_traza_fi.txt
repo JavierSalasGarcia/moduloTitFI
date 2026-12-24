@@ -6,16 +6,18 @@ Traza FI nació para responderla. Su nombre lo dice: que cada trámite deje su t
 
 La idea es sencilla: que camine la información, y no las personas. Que un dato se capture una sola vez. Que un documento no dependa de una ventanilla abierta ni de un correo que alguien olvidó contestar.
 
-Si eres estudiante, ganas certeza. Sabes cuándo te reinscribes, qué temas y exámenes vienen en tus clases y en qué paso va tu titulación. Los avisos que son para ti llegan a tu teléfono, y tus constancias y justificantes se piden sin dar vueltas.
+Si eres estudiante, ganas certeza. Sabes cuándo te reinscribes, qué temas y exámenes vienen en tus clases y en qué paso va tu titulación. Y los avisos que son para ti llegan a tu teléfono.
 
-Si eres docente, ganas tiempo. Tus clases, tu planeación, la lista, el acuerdo de evaluación y las evidencias viven en un mismo sitio. Lo que espera tu firma llega a una sola bandeja, y lo que ya capturaste se aprovecha en lugar de pedírtelo otra vez.
+Si eres docente, ganas tiempo. Tus clases, tu planeación, la lista, el acuerdo de evaluación y las evidencias viven en un mismo sitio, y lo que espera tu firma llega a una sola bandeja.
 
-Si coordinas un programa o atiendes un área, ganas orden. Ves qué está detenido y con quién, encuentras la hora en que todos pueden reunirse, apartas un espacio, emites un oficio y reúnes las evidencias de una acreditación mientras el trabajo ocurre, no al final.
+Si coordinas un programa o atiendes un área, ganas orden. Ves qué está detenido y con quién, encuentras la hora en que todos pueden reunirse y sigues cada asunto hasta que se cierra.
 
-Para quien dirige, Traza FI convierte la operación diaria en información: avances por carrera, rezagos, acuerdos de los Consejos y hasta lo que hoy piden los empleadores a cada ingeniería. Decidir con datos, no con suposiciones.
+Traza FI también reparte mejor el trabajo. Con los catálogos de comisiones, cada tarea de la Facultad tiene nombre, responsable y evidencia. Una persona dedicada a una sola función rinde más que una persona saturada entre muchas. Y quien participa lo ve reconocido en su PROED. Ganar, ganar.
 
-Y todo descansa en la confianza. Cada documento firmado puede verificarse. Los datos personales se guardan cifrados. Cada acción queda registrada. Y un aviso llega solo a quien debe recibirlo.
+Porque muchas veces se trabaja mucho, y ese trabajo se pierde si no queda registrado. Aquí cada esfuerzo deja evidencia, y esa evidencia sostiene los ciclos de mejora continua y las acreditaciones. Así se toman decisiones con rumbo, no con suposiciones.
 
-Traza FI está hecha en la Facultad y crece con lo que su comunidad necesita. Cada función existe porque alguien perdía tiempo en algo que podía ser más simple.
+Y para sacarle el mayor provecho está el MCP: una conexión que te permite pedirle a un asistente de inteligencia artificial, con tus propias palabras, lo que necesitas hacer en Traza FI. Trabaja con tu llave y con tus mismos permisos, y te pide confirmar antes de actuar.
 
-El propósito de fondo es devolver ese tiempo a lo que importa: enseñar, aprender, investigar y acompañar. Traza FI: tu Facultad, con rumbo claro y cada paso a la vista.
+Todo descansa en la confianza: documentos que pueden verificarse, datos personales cifrados y cada acción registrada.
+
+Traza FI está hecha en la Facultad y crece con lo que su comunidad necesita. Más que solo líneas de código, es la memoria viva del trabajo de una comunidad: la huella de cada paso que damos juntos.
