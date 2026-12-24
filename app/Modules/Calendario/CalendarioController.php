@@ -74,6 +74,7 @@ final class CalendarioController extends Controller
                 'id' => null, 'titulo' => '🎓 [Titulación] ' . $etq . ': ' . $alumno,
                 'inicio' => $x['fecha'] . ' ' . $x['hora'] . ':00', 'lugar' => $x['lugar'], 'depto' => 'Evaluación Profesional',
                 'tipo' => 'interno', 'descripcion' => 'Sinodal ' . $x['calidad'] . ' · ' . $x['folio'],
+                'enlace' => 'titulacion/sinodal/mio/' . (int) $x['sinodal_id'],
             ];
             $porDia[(int) date('j', strtotime($x['fecha']))][] = $item;
             $agendaMes[] = $item;
@@ -90,6 +91,7 @@ final class CalendarioController extends Controller
                 'id' => null, 'titulo' => '📝 [Examen] ' . \App\Modules\Grupos\Services\Clases::EXAMENES[$x['tipo']] . ': ' . $x['materia'],
                 'inicio' => $x['fecha'] . ' ' . $x['hora'], 'lugar' => $x['salon'] !== '' ? $x['salon'] : 'Por confirmar', 'depto' => 'Exámenes',
                 'tipo' => 'interno', 'descripcion' => 'Grupo ' . $x['grupo'],
+                'enlace' => (Auth::tieneRol('alumno') ? 'acuerdos-evaluacion/materia/' . (int) $x['grupo_id'] : 'clases/' . (int) $x['grupo_id'] . '/planeacion') . '#examenes',
             ];
             $porDia[(int) date('j', strtotime($x['fecha']))][] = $item;
             $agendaMes[] = $item;
@@ -106,7 +108,8 @@ final class CalendarioController extends Controller
                 'lugar' => 'Plataforma FI',
                 'depto' => 'Reuniones',
                 'tipo' => 'interno',
-                'descripcion' => $r['descripcion']
+                'descripcion' => $r['descripcion'],
+                'enlace' => 'reuniones/' . (int) $r['id'],
             ];
             $diaNum = (int) date('j', strtotime($r['fecha_confirmada']));
             $porDia[$diaNum][] = $item;
@@ -121,7 +124,8 @@ final class CalendarioController extends Controller
                 'inicio' => $ev['inicio'],
                 'lugar' => $ev['lugar'],
                 'depto' => $ev['depto'],
-                'tipo' => 'interno'
+                'tipo' => 'interno',
+                'enlace' => 'eventos/' . (int) $ev['id'],
             ];
             $diaNum = (int) date('j', strtotime($ev['inicio']));
             $porDia[$diaNum][] = $item;

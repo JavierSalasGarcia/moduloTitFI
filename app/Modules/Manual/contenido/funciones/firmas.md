@@ -6,7 +6,7 @@ Concentra lo que espera tu firma, sin importar el área de donde venga. En «Por
 3. Dibuja tu firma o pulsa «Capturarla con mi celular (QR)».
 4. Pulsa «Firmar con mi garabato». Si no estás de acuerdo, escribe el motivo y pulsa «Rechazar».
 
-:::roles admin,titular,operativo,profesor
+:::roles admin,titular,operativo,coordinador,profesor
 ### Pedir firmas
 1. Pulsa «Nueva solicitud», escribe el título y adjunta los PDF.
 2. Elige el modo: «Secuencial», en orden, o «Paralela», todos a la vez.

@@ -19,7 +19,7 @@ use App\Core\View;
  */
 final class FirmasController extends Controller
 {
-    private const ROLES_CREADORES = ['admin', 'titular', 'operativo', 'profesor'];
+    private const ROLES_CREADORES = ['admin', 'titular', 'operativo', 'coordinador', 'profesor'];
     private const PAGINAS    = ['primera', 'ultima'];
     private const POSICIONES = ['abajo_izquierda', 'abajo_centro', 'abajo_derecha'];
 

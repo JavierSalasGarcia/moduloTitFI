@@ -460,9 +460,9 @@ final class Clases
     public static function examenesDe(int $usuarioId, bool $alumno, string $desde, string $hasta): array
     {
         $mio = $alumno ? "EXISTS (SELECT 1 FROM gru_alumnos a WHERE a.grupo_id = g.id AND a.usuario_id = ? AND a.estado = 'aceptado')" : 'g.profesor_id = ?';
-        return Database::todas("SELECT x.tipo, x.fecha, x.hora, x.salon, g.materia, g.grupo FROM cls_examenes x JOIN gru_grupos g ON g.id = x.grupo_id AND g.activo = 1 WHERE x.fecha BETWEEN ? AND ? AND $mio
+        return Database::todas("SELECT g.id AS grupo_id, x.tipo, x.fecha, x.hora, x.salon, g.materia, g.grupo FROM cls_examenes x JOIN gru_grupos g ON g.id = x.grupo_id AND g.activo = 1 WHERE x.fecha BETWEEN ? AND ? AND $mio
             UNION ALL
-            SELECT x.tipo, x.fecha, x.hora, x.salon, g.materia, g.grupo FROM cls_examenes_asignatura x JOIN gru_grupos g ON g.asignatura_id = x.asignatura_id AND g.periodo = x.periodo AND g.activo = 1 WHERE x.fecha BETWEEN ? AND ? AND $mio
+            SELECT g.id AS grupo_id, x.tipo, x.fecha, x.hora, x.salon, g.materia, g.grupo FROM cls_examenes_asignatura x JOIN gru_grupos g ON g.asignatura_id = x.asignatura_id AND g.periodo = x.periodo AND g.activo = 1 WHERE x.fecha BETWEEN ? AND ? AND $mio
             ORDER BY fecha, hora", [$desde, $hasta, $usuarioId, $desde, $hasta, $usuarioId]);
     }
 

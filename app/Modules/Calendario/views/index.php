@@ -44,7 +44,7 @@ $hoy = (date('Y-m') === $mes) ? (int) date('j') : 0;
               <?= e(mb_strimwidth($ev['titulo'], 0, 26, '…')) ?>
             </a>
           <?php else: ?>
-            <a class="cal-evento" href="<?= url('eventos/' . $ev['id']) ?>" title="<?= e($ev['titulo']) ?> · <?= e(fecha_corta($ev['inicio'])) ?>">
+            <a class="cal-evento" href="<?= url($ev['enlace']) ?>" title="<?= e($ev['titulo']) ?> · <?= e(fecha_corta($ev['inicio'])) ?>">
               <?= e(mb_strimwidth($ev['titulo'], 0, 26, '…')) ?>
             </a>
           <?php endif; ?>
@@ -66,7 +66,7 @@ $hoy = (date('Y-m') === $mes) ? (int) date('j') : 0;
           <?php if (($ev['tipo'] ?? '') === 'outlook'): ?>
             <a href="#" onclick="fiShowDetails('Evento de Outlook', <?= e(json_encode("Microsoft Teams / Outlook - Reunión Importada\n\nAsunto: " . str_replace('👥 [Teams] ', '', $ev['titulo']) . "\nHora: " . date('H:i', strtotime($ev['inicio'])) . "\nLugar: " . $ev['lugar'] . "\nDetalles: " . ($ev['descripcion'] ?? 'Sin descripción adicional'))) ?>); return false;"><strong><?= e($ev['titulo']) ?></strong></a>
           <?php else: ?>
-            <a href="<?= url('eventos/' . $ev['id']) ?>"><strong><?= e($ev['titulo']) ?></strong></a>
+            <a href="<?= url($ev['enlace']) ?>"><strong><?= e($ev['titulo']) ?></strong></a>
           <?php endif; ?>
           <small class="texto-suave">
             <?= e(fecha_corta($ev['inicio'])) ?><?= $ev['lugar'] ? ' · ' . e($ev['lugar']) : '' ?> · <?= e($ev['depto']) ?>

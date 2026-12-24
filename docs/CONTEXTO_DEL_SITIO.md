@@ -550,6 +550,9 @@ En la pantalla de sesión de ambos Consejos, la solicitud y los antecedentes se 
   (método estático) y entonces la guía solo la ve quien pasa esa comprobación (`Manual::guias`). Los pagos se eligen por periodo y, si
   se quiere, por intervalo de fechas de pago: ya no hay cortes. Las láminas de los tutoriales (`tools/tutoriales/laminas/`) pasan a modo
   oscuro en `estilo.css`, con los escudos en negativo; los videos ya hechos conservan el estilo claro hasta que se regeneren.
+- **Calendario, Firmas y exportación de personas** (2026-12-24): en «Mi Calendario» cada elemento trae su `enlace` (reunión, examen de
+  materia, examen de titulación o evento) en lugar de abrir siempre `eventos/{id}`; el rol coordinador ya puede pedir firmas
+  (`FirmasController::ROLES_CREADORES`), y «Coordinadores / Personal Administrativo» exporta también a quien coordina un posgrado.
 - **Coordinaciones de posgrado en «Personas y permisos»** (2026-12-24): una cuenta marca uno o varios posgrados («Posgrados que coordina»)
   y `AjustesController::guardarPosgrados()` cambia solo lo marcado o desmarcado, con cualquier rol principal. Antes, guardar la cuenta de
   quien coordinaba varios, o tenía rol de profesor, le quitaba sus coordinaciones. También se pusieron al día textos de ubicación en

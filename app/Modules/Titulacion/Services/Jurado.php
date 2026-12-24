@@ -308,7 +308,7 @@ final class Jurado
     public static function eventosDe(string $email, string $desde, string $hasta): array
     {
         return Database::todas(
-            "SELECT a.fecha, a.hora, a.lugar, a.tipo, t.folio, t.datos, s.calidad
+            "SELECT s.id AS sinodal_id, a.fecha, a.hora, a.lugar, a.tipo, t.folio, t.datos, s.calidad
              FROM tit_sinodales s JOIN tit_asignaciones_jurado a ON a.id = s.asignacion_id JOIN tit_tramites t ON t.id = a.tramite_id
              WHERE s.email = ? AND s.estado = 'acuse' AND a.estado = 'firmada' AND t.estado <> 'abandonado' AND a.fecha BETWEEN ? AND ? ORDER BY a.fecha, a.hora",
             [strtolower($email), $desde, $hasta]

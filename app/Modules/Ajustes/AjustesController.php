@@ -294,7 +294,8 @@ final class AjustesController extends Controller
         $params = [];
         
         if ($rol === 'coordinadores') {
-            $conds[] = "u.rol IN ('admin', 'titular', 'operativo')";
+            // También quien coordina un posgrado con otro rol principal (lo normal es profesor).
+            $conds[] = "(u.rol IN ('admin', 'titular', 'operativo', 'coordinador') OR EXISTS (SELECT 1 FROM reuniones_coordinadores rc WHERE rc.usuario_id = u.id AND rc.activo = 1))";
         } elseif ($rol === 'profesores') {
             $conds[] = "u.rol = 'profesor'";
         } elseif ($rol === 'alumnos') {
