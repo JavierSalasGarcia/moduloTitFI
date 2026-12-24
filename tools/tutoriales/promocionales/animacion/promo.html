@@ -13,16 +13,18 @@
 </head>
 <body>
 <svg id="lienzo" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="estilos.js"></script>
 <script>
 /* Animación conceptual del promocional. Todo es función del tiempo: window.pintar(segundos) dibuja ese instante, así el video
    sale idéntico cada vez. Los párrafos y sus duraciones llegan en window.GUION = [{texto, dur}], y cada gesto se dispara cuando
    se dice una frase (su posición entre las palabras del párrafo), de modo que al cambiar la voz la animación se ajusta sola. */
 let V = '#2C5234', V2 = '#558766', O = '#9C8412', O2 = '#B29E52', G = '#A9B3AC', G2 = '#66726A', F = '#F5F5F2', AMB = '#B45309', CLARO = '#FBF6E3', BLANCO = '#2C5234';
-/* Versiones: 1 = clara; 2 = clara con el texto al triple (las figuras se encogen para dejarle una franja); 3 = oscura con volumen; 4 = oscura con volumen y el texto al triple (la elegida). */
-let K = 1, TEMA = 1;
-function configurar(version) {
-  K = version === 2 || version === 4 ? 3 : 1; TEMA = version >= 3 ? 3 : 1; GROSOR = K > 1 ? 2.7 : 1.9;   // las figuras se encogen: el trazo se compensa
-  if (TEMA === 3) { V = '#E6ECD9'; V2 = '#8FAE8B'; O = '#E3E07A'; O2 = '#B9B872'; G = '#3D4D42'; G2 = '#75877A'; F = '#0F1611'; AMB = '#FF9A4D'; CLARO = '#2B3B2F'; BLANCO = '#FFFFFF'; document.body.style.background = F; }
+/* El aspecto sale de una plantilla con nombre de estilos.js (ESTILOS.md): colores, volumen, tamaño de texto, grosor y márgenes. */
+let K = 1, TEMA = 1, EST = null, PISO = '#2C3F32', LUZ = '#3A5240', ESCALA = 1;
+function configurar(nombre) {
+  EST = window.ESTILOS[nombre]; if (!EST) throw new Error('No existe el estilo «' + nombre + '»; los que hay: ' + Object.keys(window.ESTILOS).join(', '));
+  const c = EST.colores; V = c.principal; V2 = c.secundario; O = c.acento; O2 = c.acentoSuave; G = c.gris; G2 = c.grisFuerte; F = c.fondo; AMB = c.alerta; CLARO = c.relleno; BLANCO = c.leyenda;
+  PISO = c.piso || PISO; LUZ = c.luz || LUZ; K = EST.texto; TEMA = EST.volumen ? 3 : 1; GROSOR = EST.grosor; ANCHO = EST.anchoLeyenda; ESCALA = EST.escalaFiguras; document.body.style.background = F;
 }
 function tono(hex, f) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f))); return 'rgb(' + c.join(',') + ')'; }
 function degradado(color, radial) { const id = (radial ? 'r' : 'l') + color.slice(1); if (!document.getElementById(id)) { const d = svg.querySelector('defs') || S('defs', {}, svg);
@@ -52,7 +54,7 @@ function hoja(p, color, relleno) { const o = S('g', {}, p), g = S('g', { transfo
   S('rect', { x: -20, y: -26, width: 40, height: 52, rx: 6, fill: relleno || F, stroke: color, 'stroke-width': 3 }, g); linea('M-10 -8 H10 M-10 6 H4', color, 3, g); return o; }
 function seudo(n) { let s = n * 9301 + 49297; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
 const banda = g => g.banda || g;
-const ANCHO = 1640;   // ninguna leyenda pasa de aquí: deja 140 px de margen a cada lado
+let ANCHO = 1640;   // ninguna leyenda pasa de aquí: deja 140 px de margen a cada lado
 function ajusta(e, max) { const w = e.getComputedTextLength(); if (w > (max || ANCHO)) e.setAttribute('font-size', parseFloat(e.getAttribute('font-size')) * (max || ANCHO) / w); return e; }
 /** Leyenda grande. Si no cabe en una línea, va en dos (partida donde queden más parejas) con letra menor; nunca sale del margen. */
 const palabra = (p, t) => { const e = texto(banda(p), 960, K > 1 ? 850 : 905, t, 68 * K, BLANCO, 700); e.setAttribute('letter-spacing', '2');
@@ -263,22 +265,22 @@ function fondo() {
   if (TEMA !== 3) return;
   const d = svg.querySelector('defs') || S('defs', {}, svg), v = S('linearGradient', { id: 'piso', x1: 0, y1: 0, x2: 0, y2: 1 }, d);
   S('stop', { offset: 0, 'stop-color': F, 'stop-opacity': 1 }, v); S('stop', { offset: .45, 'stop-color': F, 'stop-opacity': .25 }, v); S('stop', { offset: 1, 'stop-color': F, 'stop-opacity': 0 }, v);
-  const luz = S('radialGradient', { id: 'luz', cx: '50%', cy: '62%', r: '60%' }, d); S('stop', { offset: 0, 'stop-color': '#3A5240', 'stop-opacity': .55 }, luz); S('stop', { offset: 1, 'stop-color': F, 'stop-opacity': 0 }, luz);
+  const luz = S('radialGradient', { id: 'luz', cx: '50%', cy: '62%', r: '60%' }, d); S('stop', { offset: 0, 'stop-color': LUZ, 'stop-opacity': .55 }, luz); S('stop', { offset: 1, 'stop-color': F, 'stop-opacity': 0 }, luz);
   S('rect', { y: 300, width: 1920, height: 780, fill: 'url(#luz)' });
-  const p = S('g', { stroke: '#2C3F32', fill: 'none' });
+  const p = S('g', { stroke: PISO, fill: 'none' });
   for (let x = -4200; x <= 4200; x += 300) { const e = S('path', { d: `M${960 + x * .1} 470 L${960 + x} 1080` }, p); e.setAttribute('stroke-width', 2.5); }
   for (let i = 1; i <= 9; i++) { const e = S('path', { d: `M0 ${470 + 610 * Math.pow(i / 9, 2.2)} H1920` }, p); e.setAttribute('stroke-width', 2.5); }
   S('rect', { y: 468, width: 1920, height: 330, fill: 'url(#piso)' });
 }
-function preparar(guion, conSubtitulos, version) {
-  configurar(version || 1); svg.textContent = ''; grupos = []; pintan = []; inicio = []; total = 0;
+function preparar(guion, conSubtitulos, estilo) {
+  configurar(estilo || 'estilo oscuro'); svg.textContent = ''; grupos = []; pintan = []; inicio = []; total = 0;
   fondo();
   guion.forEach((p, i) => { const g = S('g', { opacity: 0 }); let dentro = g;
-    if (K > 1) { dentro = S('g', { transform: 'translate(268.8 6) scale(.72)' }, g); dentro.banda = S('g', {}, g); }
+    if (K > 1) { dentro = S('g', { transform: `translate(${960 * (1 - ESCALA)} 6) scale(${ESCALA})` }, g); dentro.banda = S('g', {}, g); }
     if (TEMA === 3) g.style.filter = 'drop-shadow(0 0 9px rgba(227,224,122,.30))';
     grupos.push(g); pintan.push(ESCENAS[i](dentro)); inicio.push(total); total += p.dur; });
-  if (conSubtitulos) { if (TEMA === 3) { pildora = S('rect', { y: K > 1 ? 950 : 996, height: K > 1 ? 122 : 58, rx: K > 1 ? 61 : 29, fill: '#1A241D', opacity: 0 }); }
-    TAM_SUB = K > 1 && TEMA === 3 ? 92 : 38 * K; subt = texto(svg, 960, K > 1 ? (TEMA === 3 ? 1042 : 1030) : 1036, '', TAM_SUB, TEMA === 3 ? '#FFFFFF' : '#4F5A53', TEMA === 3 ? 700 : 400); }
+  if (conSubtitulos) { if (EST.guion.pildora) { pildora = S('rect', { y: K > 1 ? 950 : 996, height: K > 1 ? 122 : 58, rx: K > 1 ? 61 : 29, fill: EST.guion.pildora, opacity: 0 }); }
+    TAM_SUB = EST.guion.tam; subt = texto(svg, 960, K > 1 ? (TEMA === 3 ? 1042 : 1030) : 1036, '', TAM_SUB, EST.guion.color, EST.guion.peso); }
   const tope = K > 1 ? 30 : 66;
   trozos = guion.map(p => { const pal = p.texto.split(/\s+/), r = []; let a = 0, t = ''; pal.forEach((w, i) => { if (t && (t + ' ' + w).length > tope) { r.push([a, t]); a = i; t = w; } else t = t ? t + ' ' + w : w; }); r.push([a, t]); return r; });
   window.GUION_ = guion; return total;
@@ -299,7 +301,7 @@ window.pintar = function (t) {
 /** Revisión: toda leyenda (y cada renglón del guion) debe caber entre los márgenes. Devuelve las que no. */
 window.revisarMargenes = function () {
   const fuera = [], mira = (e, de) => { const b = e.getBoundingClientRect(); if (b.width && (b.left < 60 || b.right > 1860 || b.bottom > 1080 || b.top < 0)) fuera.push(de + ': ' + e.textContent + ' [' + Math.round(b.left) + '–' + Math.round(b.right) + ', abajo ' + Math.round(b.bottom) + ']'); };
-  svg.querySelectorAll('text').forEach(e => { if (e !== subt) mira(e, 'leyenda'); });
+  svg.querySelectorAll('text').forEach(e => { if (e !== subt && e.getAttribute('x') !== '0') mira(e, 'leyenda'); });   // x=0: texto que cada cuadro coloca junto a su figura
   if (subt) trozos.forEach(t => t.forEach(([, x]) => { subt.textContent = x; subt.setAttribute('font-size', TAM_SUB); ajusta(subt); mira(subt, 'guion'); }));
   return { textos: svg.querySelectorAll('text').length, renglones: trozos.reduce((n, t) => n + t.length, 0), fuera };
 };

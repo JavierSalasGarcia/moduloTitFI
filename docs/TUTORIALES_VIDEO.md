@@ -40,7 +40,9 @@ abrir el navegador con `FaltaGrabacion`).
    **Promocionales (solo voz):** un texto en `tools/tutoriales/promocionales/<nombre>.txt` (primera línea, el título; cada bloque
    separado por una línea en blanco, un párrafo) dado de alta en `PROMOCIONALES` de `narraciones.py` aparece en la misma página
    como video «P1», «P2»…; lleva `solo_voz` y el manual no lo toma por guía. El «P1» es «¿Para qué existe Traza FI?» (filosofía
-   y beneficios por actor, unos 3 minutos), en revisión del Subdirector Académico.
+   y beneficios por actor, unos 3 minutos), en revisión del Subdirector Académico. Su video es conceptual (sin menús): la animación está
+   en `tools/tutoriales/promocionales/animacion/` y su aspecto sale de una plantilla con nombre; la elegida es **«estilo oscuro»**
+   (`ESTILOS.md` en esa carpeta).
 2. **Grabación:** en Traza FI, `/herramientas/voz-tutoriales` (menú Herramientas → «Grabar la voz de los tutoriales», solo para quien ocupa la
    Subdirección Académica, `SubdireccionFirma::esSubdirector`). Por párrafo: «Grabar» (cuenta de 3 s), «Detener»,
    «Escuchar» y «Volver a grabar»; desde celular o computadora. El navegador graba WebM/Opus (Safari, MP4/AAC) sin

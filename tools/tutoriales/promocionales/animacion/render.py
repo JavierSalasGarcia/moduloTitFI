@@ -3,6 +3,7 @@
     python tools/tutoriales/promocionales/animacion/render.py                   borrador mudo con el texto abajo, a ritmo estimado
     python tools/tutoriales/promocionales/animacion/render.py --voz <carpeta>   con la voz grabada: <clave>.wav por párrafo
     python tools/tutoriales/promocionales/animacion/render.py --fotos 8 20 33   solo esas imágenes (segundos), para revisar
+    python tools/tutoriales/promocionales/animacion/render.py --estilo claro    con otra plantilla de estilos.js (por omisión, «estilo oscuro»)
 
 Cada escena dura lo que su párrafo: con --voz, lo que dura la toma; sin voz, según el número de palabras. La carpeta de --voz es
 la que deja tools/tutoriales/voz_grabada.py (grabada/<clave>.wav). Sale en output/promocional/ (no se versiona).
@@ -45,9 +46,10 @@ def main():
     a.add_argument('--voz')
     a.add_argument('--fotos', nargs='*', type=float)
     a.add_argument('--sin-texto', action='store_true')
-    a.add_argument('--version', type=int, default=4, choices=[1, 2, 3, 4], help='1 clara; 2 clara con texto al triple; 3 oscura con volumen; 4 oscura con texto al triple (la elegida)')
+    a.add_argument('--estilo', default='estilo oscuro', help='plantilla de estilos.js: «estilo oscuro» (la elegida), «claro», «claro texto grande», «oscuro texto normal»')
     o = a.parse_args()
     g = guion(o.voz)
+    lema = o.estilo.replace(' ', '_')
     os.makedirs(SALIDA, exist_ok=True)
     with sync_playwright() as pw:
         nav = pw.chromium.launch(channel=os.environ.get('TUTORIALES_CANAL', 'chrome'))
@@ -57,7 +59,7 @@ def main():
         pag.on('pageerror', lambda e: errores.append(str(e)))
         pag.goto('file:///' + os.path.join(AQUI, 'promo.html').replace('\\', '/'))
         pag.evaluate("Promise.all([document.fonts.load('400 20px \"DM Sans\"'), document.fonts.load('700 20px \"DM Sans\"')])")
-        total = pag.evaluate('([g, s, v]) => preparar(g, s, v)', [g, not o.voz and not o.sin_texto, o.version])
+        total = pag.evaluate('([g, s, v]) => preparar(g, s, v)', [g, not o.voz and not o.sin_texto, o.estilo])
         print('Duración: %d:%04.1f, %d escenas' % (total // 60, total % 60, len(g)))
         m = pag.evaluate('revisarMargenes()')
         print('Márgenes: %d leyendas y %d renglones revisados; fuera: %s' % (m['textos'], m['renglones'], m['fuera'] or 'ninguno'))
@@ -68,10 +70,10 @@ def main():
                 t += p['dur']
             for s in (o.fotos or [i + p['dur'] * .8 for i, p in zip(inicio, g)]):
                 pag.evaluate('t => pintar(t)', s)
-                pag.screenshot(path=os.path.join(SALIDA, 'foto_v%d_%06.1f.jpg' % (o.version, s)), type='jpeg', quality=80)
+                pag.screenshot(path=os.path.join(SALIDA, 'foto_%s_%06.1f.jpg' % (lema, s)), type='jpeg', quality=80)
             print('\n'.join(sorted(set(errores))) or 'Sin errores')
             return
-        mudo = os.path.join(SALIDA, '_mudo_v%d.mp4' % o.version)
+        mudo = os.path.join(SALIDA, '_mudo_%s.mp4' % lema)
         ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'mjpeg', '-i', '-',
                                '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'medium', mudo], stdin=subprocess.PIPE)
         cuadros = int(total * FPS)
@@ -86,14 +88,14 @@ def main():
     if errores:
         print('Errores de la página:\n' + '\n'.join(sorted(set(errores))))
     if not o.voz:
-        final = os.path.join(SALIDA, 'para_que_existe_traza_fi_borrador_v%d.mp4' % o.version)
+        final = os.path.join(SALIDA, 'para_que_existe_traza_fi_borrador_%s.mp4' % lema)
         os.replace(mudo, final)
     else:
         lista = os.path.join(SALIDA, '_voz.txt')
         with open(lista, 'w', encoding='utf-8') as f:
             for p in g:
                 f.write("file '%s'\nfile '%s'\n" % (os.path.join(o.voz, p['clave'] + '.wav').replace('\\', '/'), _silencio(p['cola']).replace('\\', '/')))
-        final = os.path.join(SALIDA, 'para_que_existe_traza_fi_v%d.mp4' % o.version)
+        final = os.path.join(SALIDA, 'para_que_existe_traza_fi_%s.mp4' % lema)
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', mudo, '-f', 'concat', '-safe', '0', '-i', lista, '-c:v', 'copy', '-c:a', 'aac',
                         '-b:a', '192k', '-shortest', final], check=True)
         os.remove(mudo)
