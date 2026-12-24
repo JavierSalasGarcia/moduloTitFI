@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-24 09:09",
+ "generado": "2026-12-24 12:34",
  "grupos": {
   "Inicio": {
    "etiqueta": "Inicio",
@@ -475,7 +475,7 @@
     "clave": "formularios",
     "modulo": "Formularios",
     "condicional": true,
-    "descripcion": "Formularios de registro por enlace privado: creación y consulta de respuestas.",
+    "descripcion": "Formularios de registro por enlace privado: consulta de respuestas y descarga en Excel.",
     "centro": null,
     "rutas_centro": []
    },
@@ -700,7 +700,8 @@
     "rutas_centro": [
      "posgrado/gestion",
      "posgrado/seguimiento",
-     "posgrado/configuracion"
+     "posgrado/configuracion",
+     "posgrado/configuracion/examenes"
     ]
    },
    {
@@ -728,6 +729,7 @@
     "centro": "tit-configurar",
     "rutas_centro": [
      "titulacion/configuracion",
+     "titulacion/configuracion/examenes",
      "titulacion/estructura",
      "titulacion/constancias/textos"
     ]
@@ -1263,7 +1265,7 @@
     "clave": "formularios",
     "modulo": "Formularios",
     "condicional": true,
-    "descripcion": "Formularios de registro por enlace privado: creación y consulta de respuestas.",
+    "descripcion": "Formularios de registro por enlace privado: consulta de respuestas y descarga en Excel.",
     "centro": null,
     "rutas_centro": []
    },
@@ -1492,7 +1494,8 @@
     "rutas_centro": [
      "posgrado/gestion",
      "posgrado/seguimiento",
-     "posgrado/configuracion"
+     "posgrado/configuracion",
+     "posgrado/configuracion/examenes"
     ]
    },
    {
@@ -1507,6 +1510,20 @@
     "rutas_centro": [
      "titulacion/constancias/captura",
      "titulacion/constancias/historial"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Configuración",
+    "ruta": "titulacion/configuracion/examenes",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Plazos y ajustes del módulo, comités y estructura de revisión de protocolos y textos de las constancias.",
+    "centro": "tit-configurar",
+    "rutas_centro": [
+     "titulacion/configuracion/examenes",
+     "titulacion/constancias/textos"
     ]
    },
    {
@@ -1577,17 +1594,6 @@
      "titulacion/protocolos/todos",
      "titulacion/trazabilidad"
     ]
-   },
-   {
-    "grupo": "Titulación de licenciatura",
-    "titulo": "Textos de constancias",
-    "ruta": "titulacion/constancias/textos",
-    "clave": "titulacion",
-    "modulo": "Titulación",
-    "condicional": true,
-    "descripcion": "Redacción de cada tipo de constancia.",
-    "centro": null,
-    "rutas_centro": []
    },
    {
     "grupo": "Titulación de licenciatura",
@@ -2048,7 +2054,7 @@
     "clave": "formularios",
     "modulo": "Formularios",
     "condicional": true,
-    "descripcion": "Formularios de registro por enlace privado: creación y consulta de respuestas.",
+    "descripcion": "Formularios de registro por enlace privado: consulta de respuestas y descarga en Excel.",
     "centro": null,
     "rutas_centro": []
    },
@@ -2276,7 +2282,8 @@
     "rutas_centro": [
      "posgrado/gestion",
      "posgrado/seguimiento",
-     "posgrado/configuracion"
+     "posgrado/configuracion",
+     "posgrado/configuracion/examenes"
     ]
    },
    {
@@ -2291,6 +2298,20 @@
     "rutas_centro": [
      "titulacion/constancias/captura",
      "titulacion/constancias/historial"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Configuración",
+    "ruta": "titulacion/configuracion/examenes",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Plazos y ajustes del módulo, comités y estructura de revisión de protocolos y textos de las constancias.",
+    "centro": "tit-configurar",
+    "rutas_centro": [
+     "titulacion/configuracion/examenes",
+     "titulacion/constancias/textos"
     ]
    },
    {
@@ -2361,17 +2382,6 @@
      "titulacion/protocolos/todos",
      "titulacion/trazabilidad"
     ]
-   },
-   {
-    "grupo": "Titulación de licenciatura",
-    "titulo": "Textos de constancias",
-    "ruta": "titulacion/constancias/textos",
-    "clave": "titulacion",
-    "modulo": "Titulación",
-    "condicional": true,
-    "descripcion": "Redacción de cada tipo de constancia.",
-    "centro": null,
-    "rutas_centro": []
    },
    {
     "grupo": "Titulación de licenciatura",
@@ -2759,7 +2769,7 @@
     "clave": "formularios",
     "modulo": "Formularios",
     "condicional": true,
-    "descripcion": "Formularios de registro por enlace privado: creación y consulta de respuestas.",
+    "descripcion": "Formularios de registro por enlace privado: consulta de respuestas y descarga en Excel.",
     "centro": null,
     "rutas_centro": []
    },
@@ -2965,7 +2975,8 @@
     "rutas_centro": [
      "posgrado/gestion",
      "posgrado/seguimiento",
-     "posgrado/configuracion"
+     "posgrado/configuracion",
+     "posgrado/configuracion/examenes"
     ]
    },
    {
@@ -2980,6 +2991,20 @@
     "rutas_centro": [
      "titulacion/constancias/captura",
      "titulacion/constancias/historial"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Configuración",
+    "ruta": "titulacion/configuracion/examenes",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Plazos y ajustes del módulo, comités y estructura de revisión de protocolos y textos de las constancias.",
+    "centro": "tit-configurar",
+    "rutas_centro": [
+     "titulacion/configuracion/examenes",
+     "titulacion/constancias/textos"
     ]
    },
    {
@@ -3050,17 +3075,6 @@
      "titulacion/protocolos/todos",
      "titulacion/trazabilidad"
     ]
-   },
-   {
-    "grupo": "Titulación de licenciatura",
-    "titulo": "Textos de constancias",
-    "ruta": "titulacion/constancias/textos",
-    "clave": "titulacion",
-    "modulo": "Titulación",
-    "condicional": true,
-    "descripcion": "Redacción de cada tipo de constancia.",
-    "centro": null,
-    "rutas_centro": []
    },
    {
     "grupo": "Titulación de licenciatura",
@@ -3497,7 +3511,7 @@
     "clave": "formularios",
     "modulo": "Formularios",
     "condicional": true,
-    "descripcion": "Formularios de registro por enlace privado: creación y consulta de respuestas.",
+    "descripcion": "Formularios de registro por enlace privado: consulta de respuestas y descarga en Excel.",
     "centro": null,
     "rutas_centro": []
    },
@@ -3714,7 +3728,8 @@
     "rutas_centro": [
      "posgrado/gestion",
      "posgrado/seguimiento",
-     "posgrado/configuracion"
+     "posgrado/configuracion",
+     "posgrado/configuracion/examenes"
     ]
    },
    {
@@ -3729,6 +3744,20 @@
     "rutas_centro": [
      "titulacion/constancias/captura",
      "titulacion/constancias/historial"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Configuración",
+    "ruta": "titulacion/configuracion/examenes",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Plazos y ajustes del módulo, comités y estructura de revisión de protocolos y textos de las constancias.",
+    "centro": "tit-configurar",
+    "rutas_centro": [
+     "titulacion/configuracion/examenes",
+     "titulacion/constancias/textos"
     ]
    },
    {
@@ -3799,17 +3828,6 @@
      "titulacion/protocolos/todos",
      "titulacion/trazabilidad"
     ]
-   },
-   {
-    "grupo": "Titulación de licenciatura",
-    "titulo": "Textos de constancias",
-    "ruta": "titulacion/constancias/textos",
-    "clave": "titulacion",
-    "modulo": "Titulación",
-    "condicional": true,
-    "descripcion": "Redacción de cada tipo de constancia.",
-    "centro": null,
-    "rutas_centro": []
    },
    {
     "grupo": "Titulación de licenciatura",
@@ -4241,7 +4259,8 @@
     "rutas_centro": [
      "posgrado/gestion",
      "posgrado/seguimiento",
-     "posgrado/configuracion"
+     "posgrado/configuracion",
+     "posgrado/configuracion/examenes"
     ]
    },
    {
@@ -4256,6 +4275,20 @@
     "rutas_centro": [
      "titulacion/constancias/captura",
      "titulacion/constancias/historial"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Configuración",
+    "ruta": "titulacion/configuracion/examenes",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Plazos y ajustes del módulo, comités y estructura de revisión de protocolos y textos de las constancias.",
+    "centro": "tit-configurar",
+    "rutas_centro": [
+     "titulacion/configuracion/examenes",
+     "titulacion/constancias/textos"
     ]
    },
    {
@@ -4327,17 +4360,6 @@
      "titulacion/protocolos/todos",
      "titulacion/trazabilidad"
     ]
-   },
-   {
-    "grupo": "Titulación de licenciatura",
-    "titulo": "Textos de constancias",
-    "ruta": "titulacion/constancias/textos",
-    "clave": "titulacion",
-    "modulo": "Titulación",
-    "condicional": true,
-    "descripcion": "Redacción de cada tipo de constancia.",
-    "centro": null,
-    "rutas_centro": []
    },
    {
     "grupo": "Titulación de licenciatura",
@@ -4752,7 +4774,8 @@
     "rutas_centro": [
      "posgrado/gestion",
      "posgrado/seguimiento",
-     "posgrado/configuracion"
+     "posgrado/configuracion",
+     "posgrado/configuracion/examenes"
     ]
    },
    {
@@ -4767,6 +4790,20 @@
     "rutas_centro": [
      "titulacion/constancias/captura",
      "titulacion/constancias/historial"
+    ]
+   },
+   {
+    "grupo": "Titulación de licenciatura",
+    "titulo": "Configuración",
+    "ruta": "titulacion/configuracion/examenes",
+    "clave": "titulacion",
+    "modulo": "Titulación",
+    "condicional": true,
+    "descripcion": "Plazos y ajustes del módulo, comités y estructura de revisión de protocolos y textos de las constancias.",
+    "centro": "tit-configurar",
+    "rutas_centro": [
+     "titulacion/configuracion/examenes",
+     "titulacion/constancias/textos"
     ]
    },
    {
@@ -4836,17 +4873,6 @@
      "titulacion/protocolos/todos",
      "titulacion/trazabilidad"
     ]
-   },
-   {
-    "grupo": "Titulación de licenciatura",
-    "titulo": "Textos de constancias",
-    "ruta": "titulacion/constancias/textos",
-    "clave": "titulacion",
-    "modulo": "Titulación",
-    "condicional": true,
-    "descripcion": "Redacción de cada tipo de constancia.",
-    "centro": null,
-    "rutas_centro": []
    },
    {
     "grupo": "Titulación de licenciatura",
