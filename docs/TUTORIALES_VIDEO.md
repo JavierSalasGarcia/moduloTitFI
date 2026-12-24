@@ -116,12 +116,26 @@ renglón por curso y video para filtrar y compartir rutas por actor. El orden pe
 `tools/tutoriales/CAPACITACION.md`. La carpeta no se versiona. `tutoriales_youtube/_trabajo/` guarda la voz
 en caché (por texto: si la frase no cambia no se vuelve a sintetizar) y los cuadros de la última grabación.
 
+## Regla principal: el proceso, no los comandos (decisión del Subdirector Académico, 2026-12-24)
+
+Los tutoriales explican **el proceso**, no recitan los botones: lo que se hace en cada pantalla lo descubre la persona por su
+cuenta. Vale para todos los guiones, también los ya grabados, y **manda sobre cualquier regla de abajo que diga otra cosa**.
+
+- Cada párrafo responde qué pasa, por qué, quién interviene, qué hay que tener listo, cuánto tarda, qué se decide, qué puede
+  salir mal y qué sigue.
+- **Láminas para ilustrar el proceso** (`tools/tutoriales/laminas/*_proceso.html`): quién participa, plazos, documentos, opciones
+  y errores comunes. El sitio aparece unos segundos, para ubicar dónde se hace, y se maneja en silencio.
+- Se nombra la función donde se hace («Firmas de documentos», «Mi agenda»), no cada botón, casilla o campo. Un botón se nombra
+  solo si elegir mal tiene consecuencias.
+- No se resume de más: si un paso tiene requisitos, plazos o excepciones, se explican. Todo se comprueba en el código o en la norma.
+- Modelo: los videos 4, 5, 7, 11 y 39.
+
 ## Estructura de todo video (decisión del Subdirector Académico, 2026-12-20)
 
 1. **La pregunta que resuelve**, y nada antes: «¿Cómo convocar una reunión?». Sin «En este video…» y sin una
    situación o problema de entrada.
-2. **El procedimiento.** En cada pantalla se explican las opciones que de verdad tiene (botones, pestañas, filtros, tipos,
-   casillas), leídas del código de esa vista, para que la persona sepa cuál usar y cuándo; no solo el camino feliz.
+2. **El proceso.** Qué decisiones se toman, con qué criterio y qué pasa en cada caso, no solo el camino feliz; se comprueba en el
+   código de la vista, pero no se enumeran sus botones.
 3. **Varias personas en el flujo**: cada una aparece con un nombre ficticio evidente y su papel en un rótulo fijo (acción
    `actor`, justo después de `sesion`), y la narración la nombra: «Supongamos que Juan Ejemplo, con correo
    juan.ejemplo@uaemex.mx, convoca a una reunión con Mary Ejemplo…». Se muestran los avisos donde le llegan a cada quien
@@ -136,9 +150,8 @@ en caché (por texto: si la frase no cambia no se vuelve a sintetizar) y los cua
    parte un trámite en varios videos: quien lo ve se pierde y serían demasiados. Lo más corto posible sin saltarse pasos;
    menos de un minuto es deseable, no obligatorio. El catálogo vigente son 26 (ver «Generación limpia» abajo).
 7. **Estilo de la narración** (las de reinscripción del 2026-12-21 son el modelo):
-   - Pasos numerados, una frase o dos por paso, en segunda persona y en presente: «Abre el menú, entra a … y presiona …».
-   - Cada botón, pestaña o casilla se nombra entre comillas latinas con su texto exacto en pantalla: «Crear cuenta»,
-     «¿Qué está mal?», «Enviar a revisión».
+   - Frases cortas, en segunda persona y en presente; de dos a cuatro por párrafo.
+   - Lo que se nombra de la pantalla va entre comillas latinas y con su texto exacto; solo lo necesario para ubicarse.
    - Se dice para qué sirve cada dato cuando no es obvio («con él, Traza FI busca en el padrón tu carrera y tu plan») y la
      consecuencia de no hacerlo («sin este paso no verás tu fecha de reinscripción»).
    - Las alternativas reales de la pantalla en una frase: «Si no llega, revisa tu correo no deseado o presiona …»,
@@ -378,11 +391,11 @@ pasos:
 
 ### Reglas de narración y de pantalla
 
-- **Tú**, frases cortas (una o dos por paso, máximo unas 30 palabras); el paso dura lo que su voz.
-- Patrón de cada paso: decir qué se ve o qué hacer y **mostrarlo en ese momento**: `resaltar` (y `esperar: 1`) antes de
+- **Tú**, frases cortas (de dos a cuatro por paso, unas 25 a 45 palabras); el paso dura lo que su voz.
+- Cuando se muestra el sitio, la acción ocurre en silencio mientras se explica el proceso: `resaltar` (y `esperar: 1`) antes de
   `clic`; `quitar_resaltes` antes de pasar a otra zona; `desplazar` hasta lo que se va a mostrar; `cargar` después de
   cada envío; terminar un tramo resaltando el mensaje de confirmación (`.flash`).
-- Los nombres de botones y opciones van entre «comillas latinas» y escritos igual que en la pantalla.
+- Lo que se nombre de la pantalla va entre «comillas latinas» y escrito igual que ahí; no se dictan botones.
 - El primer paso de un video del personal parte del aviso: «Cuando …, te llega un correo y un pendiente. Ábrelo desde tus
   Notificaciones». El del alumno parte de su página de titulación.
 - Al final del tramo se dice qué sigue en el proceso (quién recibe qué), sin remitir a oficinas para pedir ayuda.

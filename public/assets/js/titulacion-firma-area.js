@@ -19,11 +19,56 @@
    * sugerida: recuadro en puntos o 'auto' (abajo a la derecha, sin encimarse con las firmas anteriores).
    * fijo: el recuadro ya está asignado y no se mueve (acuerdos de evaluación).
    * mover: la página se desplaza con el dedo; el recuadro se arrastra o se lleva con un toque a otro lugar.
-   * Devuelve {area()}: página desde 0 y x, y, w, h en puntos. */
+   * agregar: botón «Firmar también en otro lugar»; con él, la misma firma puede ir en varios recuadros del documento (máximo 20).
+   * Devuelve {area(), areas()}: página desde 0 y x, y, w, h en puntos; areas() trae todos los recuadros. */
   function montarVisor(o) {
     var lib = global.pdfjsLib || global['pdfjs-dist/build/pdf'];
     var visor = o.visor, msg = o.msg, texto = o.texto;
-    var paginas = [], area = null, caja = null;
+    var paginas = [], area = null, caja = null;   // area y caja: el recuadro activo
+    var lugares = [], MAX = 20;                    // {a: área, c: caja} de cada recuadro
+
+    function guardarActivo() { lugares.forEach(function (l) { if (l.c === caja) l.a = area; }); }
+    function activar(el) {
+      if (el === caja) return;
+      guardarActivo();
+      lugares.forEach(function (l) { if (l.c === el) { area = l.a; caja = l.c; } });
+      marcar();
+    }
+    function marcar() {
+      lugares.forEach(function (l) {
+        l.c.style.borderWidth = lugares.length > 1 && l.c === caja ? '3px' : '2px';
+        var x = l.c.querySelector('.quitar'); if (x) x.hidden = lugares.length < 2;
+      });
+      if (o.agregar) o.agregar.disabled = lugares.length >= MAX;
+    }
+    function quitar(el) {
+      if (lugares.length < 2) return;
+      guardarActivo();
+      lugares = lugares.filter(function (l) { return l.c !== el; });
+      el.remove();
+      var u = lugares[lugares.length - 1]; area = u.a; caja = u.c;
+      marcar(); pintarCaja();
+    }
+    // Otro recuadro del mismo tamaño, a la mitad de lo que se está viendo y sin encimarse con los que ya hay.
+    function agregar() {
+      if (!area || lugares.length >= MAX) return;
+      guardarActivo();
+      var centro = visor.getBoundingClientRect(), medio = centro.top + centro.height / 2, p = area.p, dist = Infinity;
+      paginas.forEach(function (pg, i) {
+        var r = pg.capa.getBoundingClientRect(), d = medio < r.top ? r.top - medio : (medio > r.bottom ? medio - r.bottom : 0);
+        if (d < dist) { dist = d; p = i; }
+      });
+      var pg = paginas[p], r = pg.capa.getBoundingClientRect(), w = Math.min(area.w, pg.w), h = Math.min(area.h, pg.h);
+      var y0 = Math.max(0, Math.min((medio - r.top) / pg.esc - h / 2, pg.h - h)), nuevo = null;
+      var aire = 30 / pg.esc;   // separación para que la esquina de un recuadro no tape la «×» de otro
+      for (var n = 0; n < 60 && !nuevo; n++) {
+        var y = y0 + (n % 2 ? -1 : 1) * Math.ceil(n / 2) * (h + aire) / 2, c = { p: p, x: (pg.w - w) / 2, y: y, w: w, h: h };
+        if (y >= 0 && y <= pg.h - h && !lugares.some(function (l) { return seEnciman(l.a, { p: p, x: c.x - aire, y: c.y - aire, w: w + 2 * aire, h: h + 2 * aire }); })) nuevo = c;
+      }
+      area = nuevo || { p: p, x: (pg.w - w) / 2, y: y0, w: w, h: h }; caja = null;
+      pintarCaja();
+    }
+    if (o.agregar) o.agregar.addEventListener('click', agregar);
 
     function pintarCaja() {
       if (!area || !paginas[area.p]) return;
@@ -40,12 +85,28 @@
         asa.style.cssText = 'position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#2C5234;border-radius:3px;cursor:nwse-resize' + (o.mover ? ';right:-11px;bottom:-11px;width:22px;height:22px' : '');
         caja.appendChild(et);
         if (o.fijo) caja.style.cursor = 'default'; else { caja.appendChild(asa); manipular(caja); }
+        if (o.agregar) {
+          var x = document.createElement('button'), esta = caja;
+          x.type = 'button'; x.className = 'quitar'; x.textContent = '×'; x.hidden = true;
+          x.setAttribute('aria-label', 'Quitar este lugar de tu firma');
+          x.style.cssText = 'position:absolute;right:-12px;top:-12px;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:#b91c1c;color:#fff;font:700 17px/26px sans-serif;cursor:pointer';
+          x.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+          x.addEventListener('click', function (e) { e.stopPropagation(); quitar(esta); });
+          caja.appendChild(x);
+        }
+        lugares.push({ a: area, c: caja }); marcar();
       }
       if (caja.parentNode !== pg.capa) pg.capa.appendChild(caja);
       caja.style.left = (area.x * pg.esc) + 'px'; caja.style.top = (area.y * pg.esc) + 'px';
       caja.style.width = (area.w * pg.esc) + 'px'; caja.style.height = (area.h * pg.esc) + 'px';
-      texto(o.fijo ? 'Tu firma va en la página ' + (area.p + 1) + ' de ' + paginas.length + ', en el recuadro con tu nombre.' : o.mover ? 'Tu firma va en la página ' + (area.p + 1) + ' de ' + paginas.length + '. Arrastra el recuadro, cambia su tamaño desde la esquina o toca otro lugar para llevarlo ahí.'
+      guardarActivo();
+      texto(lugares.length > 1 ? 'Tu firma va en ' + lugares.length + ' lugares: ' + enPaginas() + '. Mueve cada recuadro a su sitio; con la «×» quitas el que sobre.' : o.fijo ? 'Tu firma va en la página ' + (area.p + 1) + ' de ' + paginas.length + ', en el recuadro con tu nombre.' : o.mover ? 'Tu firma va en la página ' + (area.p + 1) + ' de ' + paginas.length + '. Arrastra el recuadro, cambia su tamaño desde la esquina o toca otro lugar para llevarlo ahí.'
         : 'Área marcada en la página ' + (area.p + 1) + '. Puedes moverla, cambiarle el tamaño desde la esquina o arrastrar otra en cualquier página.');
+    }
+
+    function enPaginas() {
+      var ps = lugares.map(function (l) { return l.a.p + 1; }).filter(function (p, i, t) { return t.indexOf(p) === i; }).sort(function (a, b) { return a - b; });
+      return ps.length === 1 ? 'página ' + ps[0] : 'páginas ' + ps.slice(0, -1).join(', ') + ' y ' + ps[ps.length - 1];
     }
 
     function limitar() {
@@ -57,7 +118,7 @@
     function manipular(el) {
       var ini = null;
       el.addEventListener('pointerdown', function (e) {
-        e.preventDefault(); e.stopPropagation(); el.setPointerCapture(e.pointerId);
+        e.preventDefault(); e.stopPropagation(); activar(el); el.setPointerCapture(e.pointerId);
         ini = { x: e.clientX, y: e.clientY, a: { x: area.x, y: area.y, w: area.w, h: area.h }, redim: e.target.className === 'asa' };
       });
       el.addEventListener('pointermove', function (e) {
@@ -115,7 +176,8 @@
       d.appendChild(s); pg.capa.appendChild(d);
     }
 
-    var api = { area: function () { return area ? { p: area.p, x: +area.x.toFixed(1), y: +area.y.toFixed(1), w: +area.w.toFixed(1), h: +area.h.toFixed(1) } : null; } };
+    function redondo(a) { return { p: a.p, x: +a.x.toFixed(1), y: +a.y.toFixed(1), w: +a.w.toFixed(1), h: +a.h.toFixed(1) }; }
+    var api = { area: function () { return area ? redondo(area) : null; }, areas: function () { guardarActivo(); return lugares.map(function (l) { return redondo(l.a); }); } };
     if (!lib) { msg.textContent = 'No se pudo cargar el visor de PDF. Recarga la página.'; return api; }
     lib.GlobalWorkerOptions.workerSrc = o.worker;
     lib.getDocument({ url: o.pdf, withCredentials: true }).promise.then(function (doc) {

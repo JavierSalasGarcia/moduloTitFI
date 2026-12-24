@@ -23,39 +23,38 @@ antes:
   - sesion: ["{convoca}", "{clave}"]
   - ir: ""
 pasos:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
-      Acordar una hora por mensajes toma muchas vueltas. Aquí propones varios horarios, cada persona marca cuándo
-      puede, y quien preside elige el que más conviene.
+      Acordar una hora por mensajes toma muchas vueltas. Aquí propones varios horarios, cada persona marca
+      cuándo puede, y quien preside elige el que más conviene.
     hacer:
       - lamina: [reuniones, A-1]
       - lamina: [reuniones, A-2, "propones"]
       - lamina: [reuniones, A-3, "marca"]
       - lamina: [reuniones, A-4, "elige"]
   - decir: >-
-      Abre el menú, entra a «Avisos y agenda», «Mi agenda», abre la pestaña «Reuniones» y presiona «Convocar reuniones».
+      Antes de convocar, define tres cosas: para qué se reúnen, quiénes son indispensables y quién va a decidir
+      la hora. Esa persona es quien preside, y casi siempre eres tú.
+    hacer:
+      - lamina: [reuniones_proceso, A-1]
+      - lamina: [reuniones_proceso, A-2, "quiénes"]
+      - lamina: [reuniones_proceso, A-3, "decidir"]
+  - decir: >-
+      Invita solo a quienes hacen falta, porque cada persona más hace más difícil coincidir. Si alguien no tiene
+      cuenta en Traza FI, también puede participar: responde desde un enlace que le llega por correo.
     hacer:
       - actor: [Juan Ejemplo, Convoca y preside]
-      - menu: ["Avisos y agenda", "Mi agenda"]
-      - texto: Reuniones
+      - ir: reuniones
+      - sitio: "Invita"
       - cargar: ""
       - clic: "a:has-text('Convocar reuniones')"
       - cargar: ""
-  - decir: >-
-      Escribe el correo o el nombre de cada participante; Traza FI completa su nombre. También puedes agregar de un
-      jalón un grupo guardado. Un correo sin cuenta queda como invitado externo y responde desde el enlace que le llega.
-    hacer:
       - escribir: ["#sp-invitados .sp-q", "mary.ejemplo"]
       - esperar_a: "#sp-invitados .sp-op"
       - clic: "#sp-invitados .sp-op"
-  - decir: >-
-      Abajo dice quién preside: por omisión tú, que ves las respuestas y eliges el horario. Presiona «Continuar».
-    hacer:
-      - resaltar: ".rn-pres"
       - texto: Continuar
   - decir: >-
-      Escribe el asunto y, si quieres, una descripción, que va en la invitación. Elige la fecha inicial y la final del
-      periodo; con «Omitir sábados y domingos» solo aparecen días hábiles.
+      Escribe un asunto claro, para que cada quien sepa de qué se trata y qué debe llevar. Después elige el
+      periodo en que podría ser la reunión.
     hacer:
       - escribir: ["[data-f='asunto']", "{asunto}"]
       - escribir: ["[data-f='descripcion']", "Traer los avances del semestre."]
@@ -63,71 +62,71 @@ pasos:
       - escribir: ["[data-f='fin']", "{fecha_fin_tecla}"]
       - resaltar: "[data-f='finde']"
   - decir: >-
-      En la cuadrícula marca las horas que propones: hora por hora, el día completo, o un horario y «en todos los días».
-      «Limpiar horarios» borra la selección.
+      Propón varias horas, en días distintos. Con una sola opción casi siempre falta alguien; con varias, alguna
+      le queda bien al grupo.
     hacer:
       - elegir: ["[data-f='h0']", "10:00"]
       - elegir: ["[data-f='h1']", "13:00"]
       - clic: "[data-aplicar]"
       - resaltar: "[data-cuenta]"
+      - lamina: [reuniones_proceso, B-1]
+      - lamina: [reuniones_proceso, B-2, "con varias"]
   - decir: >-
-      «Agregar otra reunión» captura varias con las mismas personas. Presiona «Continuar», revisa el resumen y presiona
-      «Crear reuniones».
+      Cuando la envías, cada persona recibe un correo con los horarios que propusiste. Antes de eso es solo un
+      borrador, y nadie la ve.
     hacer:
-      - resaltar: "#rn-agregar"
+      - sitio: "envías"
       - texto: Continuar
       - esperar: 1.5
       - clic: "form button[type=submit]:has-text('Crear reuniones')"
       - cargar: ""
-  - decir: >-
-      La reunión queda como borrador. Cuando esté lista, presiona «Enviar convocatoria»: cada persona recibe un correo
-      para responder.
-    hacer:
       - clic: "button:has-text('Enviar convocatoria')"
       - cargar: ""
   - decir: >-
-      Ahora Mary Ejemplo, invitada, ve en «Notificaciones» «Indicar tu disponibilidad» y abre la reunión.
+      Mary Ejemplo recibe la invitación y marca a qué horas puede. Lo que no marca cuenta como que no puede. Por
+      eso conviene marcar todas las horas posibles, y no solo la preferida.
     hacer:
       - sesion: ["{invitada}", "{clave}"]
       - actor: [Mary Ejemplo, Invitada]
       - ir: notificaciones
-      - resaltar: "main a:has-text('{asunto}')"
       - clic: "main a:has-text('{asunto}')"
       - cargar: ""
-  - decir: >-
-      Marca las franjas en que puede; «Puedo en todas» las marca todas, y lo que no marque cuenta como «no puedo».
-      Presiona «Guardar mi disponibilidad».
-    hacer:
       - clic: ".disp-dia >> nth=0 >> [data-disp-dia]"
       - clic: ".disp-dia >> nth=-1 >> .disp-franja >> nth=0"
       - clic: "button:has-text('Guardar mi disponibilidad')"
       - cargar: ""
   - decir: >-
-      De regreso con Juan: en «Tú decides el horario» ve quién respondió y la mejor opción. «Recordar» manda un correo a
-      quien falta, como máximo uno cada dos horas.
+      Las respuestas se suman solas. Quien preside ve qué hora reúne a más personas, quién no puede y quién
+      falta por contestar. Si falta alguien importante, le manda un recordatorio antes de decidir.
     hacer:
+      - lamina: [reuniones_proceso, C-1]
       - sesion: ["{convoca}", "{clave}"]
       - actor: [Juan Ejemplo, Convoca y preside]
-      - menu: ["Avisos y agenda", "Mi agenda"]
-      - texto: Reuniones
-      - cargar: ""
+      - ir: reuniones
+      - sitio: "preside"
       - clic: "main a:has-text('{asunto}')"
       - cargar: ""
       - resaltar: "section:has-text('Tú decides el horario')"
   - decir: >-
-      Presiona «Confirmar este horario». Todos reciben un correo con la fecha y la hora; quienes tienen cuenta, además,
-      la notificación «Reunión confirmada», y la reunión entra a su «Mi agenda».
+      No hace falta que puedan todos. Pregúntate si están los indispensables, y entonces confirma.
     hacer:
+      - lamina: [reuniones_proceso, C-2]
+      - sitio: "confirma"
       - clic: "button:has-text('Confirmar este horario')"
       - cargar: ""
       - esperar_a: "h4:has-text('Reunión Confirmada')"
+  - decir: >-
+      Al confirmar, todos reciben un correo con la fecha y la hora. Quienes tienen cuenta reciben también una
+      notificación, y la reunión aparece en su agenda.
+    hacer:
       - lamina: [reuniones, B-1, "correo"]
       - lamina: [reuniones, B-2, "notificación"]
       - lamina: [reuniones, B-3, "agenda"]
   - decir: >-
-      Para tenerla en Outlook o Teams presiona «Agregar a Outlook / Teams»; con «Descargar calendario ICS» la abres en
-      otro calendario. Al terminar, quien preside presiona «Finalizar reunión».
+      Si usas Outlook, Teams u otro calendario, puedes llevarla ahí. Y después de la reunión, quien preside la
+      marca como terminada, para que quede en el historial.
     hacer:
+      - sitio: "Outlook"
       - resaltar: "a:has-text('Agregar a Outlook')"
       - resaltar: "a:has-text('Descargar calendario ICS')"
       - resaltar: "button:has-text('Finalizar reunión')"

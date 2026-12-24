@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-24 15:09)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-24 18:01)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (98 fuentes, en orden).
+-- a partir de las migraciones (99 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4780,4 +4780,28 @@ WHERE NOT EXISTS (SELECT 1 FROM departamentos WHERE clave = 'departamento_de_con
 SET @s = (SELECT IF(COUNT(*) = 0, "ALTER TABLE pex_pagos ADD COLUMN tipo CHAR(1) CHARACTER SET ascii NOT NULL DEFAULT 'E', ADD COLUMN carrera VARCHAR(8) NOT NULL DEFAULT 'OTR', ADD COLUMN profesor VARCHAR(160) NOT NULL DEFAULT '', ADD COLUMN materia VARCHAR(200) NOT NULL DEFAULT '', ADD COLUMN fecha_pago DATE NULL COMMENT 'Fecha de pago del reporte', ADD KEY ix_pex_pago_fecha (periodo, fecha_pago)", 'DO 0')
           FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pex_pagos' AND COLUMN_NAME = 'fecha_pago');
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/137_avisos_de_firma.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Avisos por correo de «te toca firmar» (docs/FIRMAS_UNICA.md, «Aviso por correo»): registro de lo enviado y de lo retenido por vacaciones.
+-- Solo guarda la cuenta, el título y la ruta; ningún contenido del documento. Repetible.
+CREATE TABLE IF NOT EXISTS avisos_firma (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT NOT NULL,
+  origen VARCHAR(20) CHARACTER SET ascii NOT NULL,
+  titulo VARCHAR(200) NOT NULL,
+  pide VARCHAR(160) NOT NULL DEFAULT '',
+  ruta VARCHAR(200) NOT NULL,
+  estado ENUM('retenido','enviando','enviado','fallido','omitido') NOT NULL,
+  creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  enviado_en DATETIME NULL,
+  KEY ix_aviso_firma_persona (usuario_id, origen, estado),
+  KEY ix_aviso_firma_estado (estado)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Una misma firma puede ir en varios lugares del PDF: `area` guarda un recuadro {p,x,y,w,h} o una lista de ellos.
+SET @s = (SELECT IF(COUNT(*) = 1, 'ALTER TABLE firma_autografas MODIFY COLUMN area TEXT DEFAULT NULL', 'DO 0')
+  FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'firma_autografas' AND COLUMN_NAME = 'area' AND DATA_TYPE = 'varchar');
+PREPARE p FROM @s; EXECUTE p; DEALLOCATE PREPARE p;
 

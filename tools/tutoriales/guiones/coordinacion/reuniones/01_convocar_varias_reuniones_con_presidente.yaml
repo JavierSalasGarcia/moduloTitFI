@@ -31,39 +31,47 @@ antes:
   - ir: reuniones
 pasos:
   - decir: >-
-      Supongamos que Rocío Ejemplo, coordinadora, necesita programar varias reuniones en las próximas semanas, cada una
-      con su presidente y sus convocados. En «Mi agenda», presiona «Convocar varias en tabla».
+      Al empezar el semestre, una coordinación tiene muchas reuniones por organizar: academias, tutorías,
+      laboratorios. Cada una con su presidente y sus convocados. Aquí las programas todas de una vez.
     hacer:
       - actor: [Rocío Ejemplo, Coordinadora · convoca]
       - lamina: [reuniones, C-1]
       - lamina: [reuniones, C-2, "reuniones"]
       - lamina: [reuniones, C-3, "presidente"]
       - lamina: [reuniones, C-4, "convocados"]
-      - sitio: "presiona"
+  - decir: >-
+      Conviene separar dos papeles. Tú convocas: reúnes a las personas y propones los horarios. Quien preside
+      conoce el tema, ve las respuestas y decide la hora. Así no tienes que perseguir cada reunión.
+    hacer:
+      - lamina: [reuniones_proceso, D-1]
+      - lamina: [reuniones_proceso, D-2, "preside"]
+  - decir: >-
+      Prepara tu lista antes de empezar. Puede ser en una hoja de cálculo, con un renglón por reunión: el
+      asunto, quién la preside y a quiénes convocas.
+    hacer:
+      - lamina: [reuniones_proceso, E-1]
+      - lamina: [reuniones_proceso, E-2, "renglón"]
+      - lamina: [reuniones_proceso, E-3, "preside"]
+      - lamina: [reuniones_proceso, E-4, "convocas"]
+  - decir: >-
+      En «Mi agenda» eliges convocar varias. Lo primero es el periodo y las horas que propones; serán las mismas
+      para todas las reuniones, así que busca un horario que le sirva a la mayoría.
+    hacer:
+      - sitio: "Mi agenda"
       - texto: Convocar varias en tabla
       - cargar: ""
-  - decir: >-
-      Primero elige el periodo y las horas que propones para todas las reuniones; aquí, de diez a una en los días hábiles.
-      Presiona «en todos los días».
-    hacer:
       - escribir: ["#rt-inicio", "{fecha_inicio_tecla}"]
         voz: "periodo"
       - escribir: ["#rt-fin", "{fecha_fin_tecla}"]
       - elegir: ["#rt-h0", "10:00"]
-        voz: "10"   # así la escribe la transcripción de la voz
       - elegir: ["#rt-h1", "13:00"]
-        voz: "1"
       - clic: "#rt-aplicar"
       - resaltar: "#rt-cal"
   - decir: >-
-      En la tabla, cada renglón es una reunión: el asunto en la primera columna, quien la preside en la segunda y los
-      convocados en las demás. En cada celda escribes el nombre o el correo y Traza FI completa la persona.
+      Después escribes tu lista en la tabla, o la subes desde tu hoja de cálculo, guardada como archivo CSV y
+      con ese mismo orden.
     hacer:
       - resaltar: "#rt-tabla"
-  - decir: >-
-      Si ya tienes la lista en una hoja de cálculo, guárdala como CSV con ese mismo orden y presiona «Importar CSV». El
-      archivo se lee en tu navegador y no se guarda en el servidor.
-    hacer:
       - subir:
           - "label[for='rt-csv']"
           - reuniones_enero.csv
@@ -74,25 +82,22 @@ pasos:
       - esperar: 1
       - resaltar: "#rt-filas-cuenta"
   - decir: >-
-      Los correos que Traza FI no encuentra quedan en amarillo. El primero está mal escrito: haz clic, corrige el correo y
-      presiona «Agregar»; como es de una cuenta, aparece Pedro Ejemplo.
+      Fíjate en lo que queda en amarillo: son correos que Traza FI no encontró. A veces es un error de
+      escritura, y lo corriges. Otras veces es una persona sin cuenta: escribes su nombre, y ella responde desde
+      un enlace que le llega por correo.
     hacer:
       - resaltar: ".rt-chip.rt-pend >> nth=0"
       - clic: ".rt-chip.rt-pend >> nth=0"
       - escribir: ["#rt-ext-correo", "{participa2}"]
       - clic: "#rt-ext-ok"
       - esperar: 0.6
-  - decir: >-
-      El otro es de una persona sin cuenta: escribe su nombre completo y presiona «Agregar». Recibirá un enlace por correo
-      solo para responder su disponibilidad.
-    hacer:
       - clic: ".rt-chip.rt-pend >> nth=0"
       - escribir: ["#rt-ext-nombre", "Laura Ejemplo"]
       - clic: "#rt-ext-ok"
       - esperar: 0.6
   - decir: >-
-      Ya no hay celdas en amarillo. Presiona «Revisar y crear reuniones», revisa el resumen y presiona «Crear y enviar
-      convocatorias». Cada persona recibe un solo correo con todas sus reuniones, y Juan, el aviso de que preside.
+      Revisa el resumen y envía. Cada persona recibe un solo correo con todas sus reuniones, aunque sean varias,
+      y Juan Ejemplo, el aviso de que preside.
     hacer:
       - clic: "#rt-revisar"
       - esperar_a: "#rt-resumen"
@@ -102,24 +107,18 @@ pasos:
       - lamina: [reuniones, D-1, "Cada persona"]
       - lamina: [reuniones, D-2, "Juan"]
   - decir: >-
-      Ahora Mary Ejemplo. En «Reuniones», la pestaña «Responder disponibilidad» muestra sus dos invitaciones. Presiona
-      «Elegir horarios» en la primera.
+      Cada convocado marca a qué horas puede. Primero Mary Ejemplo, y luego Pedro Ejemplo, cada quien desde su
+      cuenta. No tienen que ponerse de acuerdo entre ellos.
     hacer:
       - sesion: ["{participa1}", "{clave}"]
       - actor: [Mary Ejemplo, Participante]
       - ir: "reuniones?tab=disponibilidad"
       - clic: "article:has-text('{asunto1}') >> a:has-text('Elegir horarios')"
       - cargar: ""
-  - decir: >-
-      Marca las franjas en las que puede, con clic en cada una o con «día» para el día completo, y presiona «Guardar mi
-      disponibilidad».
-    hacer:
       - clic: ".disp-dia >> nth=0 >> [data-disp-dia]"
       - clic: ".disp-dia >> nth=-1 >> .disp-franja >> nth=0"
       - clic: "button:has-text('Guardar mi disponibilidad')"
       - cargar: ""
-  - decir: Pedro Ejemplo hace lo mismo desde su cuenta.
-    hacer:
       - sesion: ["{participa2}", "{clave}"]
       - actor: [Pedro Ejemplo, Participante]
       - ir: "reuniones?tab=disponibilidad"
@@ -130,8 +129,8 @@ pasos:
       - clic: "button:has-text('Guardar mi disponibilidad')"
       - cargar: ""
   - decir: >-
-      Juan Ejemplo, el presidente, abre la reunión. Solo él ve «Tú decides el horario»: la mejor opción es la franja con más
-      coincidencias, con quién puede, quién no y quién falta por responder.
+      Juan compara los horarios y ve quién puede, quién no y quién falta por responder. Si están los
+      indispensables, puede confirmar aunque no coincidan todos.
     hacer:
       - sesion: ["{preside}", "{clave}"]
       - actor: [Juan Ejemplo, Presidente]
@@ -139,25 +138,23 @@ pasos:
       - clic: "main a:has-text('{asunto1}')"
       - cargar: ""
       - resaltar: "section:has-text('Tú decides el horario')"
-  - decir: >-
-      En el ranking compara los mejores horarios. Puede confirmar aunque no coincidan todas las personas; Traza FI le pide
-      confirmarlo. Presiona «Confirmar este horario».
-    hacer:
       - resaltar: "details:has-text('Ranking de horarios')"
       - clic: "button:has-text('Confirmar este horario')"
       - cargar: ""
   - decir: >-
-      Todas las personas reciben un correo con la fecha y la hora, la reunión aparece en su «Mi agenda», y con
-      «Descargar calendario ICS» la agregan a Outlook y Teams.
+      Al confirmar, todos reciben la fecha y la hora por correo, y la reunión aparece en su agenda. Tú no
+      tuviste que avisarle a nadie.
     hacer:
-      - resaltar: "h4:has-text('Reunión Confirmada')"
-      - resaltar: "a:has-text('Descargar calendario ICS')"
+      - quitar_resaltes: ""
+      - lamina: [reuniones, B-1]
+      - lamina: [reuniones, B-3, "agenda"]
   - decir: >-
-      Rocío, que convocó sin presidir, sigue viendo las reuniones y su avance en «Mis reuniones»: estado, respuestas y
-      cuántas personas coinciden en el mejor horario. Con «Crear reuniones similares» repite el ejercicio con las mismas
-      personas y el mismo presidente.
+      A ti te queda el panorama completo: qué reuniones ya tienen fecha, cuáles siguen esperando respuestas y
+      dónde conviene insistir. Y la próxima vez, puedes repetir una reunión con las mismas personas sin
+      capturarlas de nuevo.
     hacer:
       - sesion: ["{coordina}", "{clave}"]
       - actor: [Rocío Ejemplo, Coordinadora · convoca]
       - ir: reuniones
+      - sitio: "panorama"
       - resaltar: "table.tabla-reuniones"

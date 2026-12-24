@@ -217,11 +217,17 @@ dialog.rt-modal::backdrop{background:rgba(15,23,42,.45)}
   const opcionesHora = (sel, desde, elegida) => { sel.innerHTML = Array.from({length: H1 - H0}, (_, i) => { const v = H0 + i + desde; return `<option value="${v}"${v === elegida ? ' selected' : ''}>${pad(v)}:00</option>`; }).join(''); };
   opcionesHora($('rt-h0'), 0, 9); opcionesHora($('rt-h1'), 1, 14);
   $('rt-inicio').value = estado.inicio; $('rt-fin').value = estado.fin; $('rt-finde').checked = estado.finde;
-  ['rt-inicio', 'rt-fin', 'rt-finde'].forEach(id => $(id).addEventListener('change', () => {
+  const cambioFechas = (id, alSalir) => {
+    // Al teclear el año, el campo pasa por 0002, 0020 y 0202: se espera a que esté completo para no cambiar la fecha final.
+    // Con el día final pasa igual («21» empieza como 02): si queda antes de la inicial, solo se corrige al salir del campo.
+    if ([$('rt-inicio').value, $('rt-fin').value].some(f => f && f < '2000')) return;
+    if (id === 'rt-fin' && !alSalir && $('rt-fin').value < $('rt-inicio').value) return;
     estado.inicio = $('rt-inicio').value; estado.fin = $('rt-fin').value; estado.finde = $('rt-finde').checked;
     if (estado.inicio && (!estado.fin || estado.fin < estado.inicio)) { estado.fin = estado.inicio; $('rt-fin').value = estado.fin; }
     dibujarCal(); guardarBorrador();
-  }));
+  };
+  ['rt-inicio', 'rt-fin', 'rt-finde'].forEach(id => $(id).addEventListener('change', () => cambioFechas(id, false)));
+  $('rt-fin').addEventListener('blur', () => { if ($('rt-fin').value !== estado.fin) cambioFechas('rt-fin', true); });
   $('rt-aplicar').addEventListener('click', () => {
     const a = +$('rt-h0').value, b = +$('rt-h1').value; if (b <= a) { alert('La hora final debe ser posterior a la inicial.'); return; }
     diasDelRango().forEach(ds => { for (let h = a; h < b; h++) slots.add(`${ds}T${pad(h)}:00:00`); }); dibujarCal(); guardarBorrador();

@@ -41,6 +41,21 @@ depender del departamento por el que llegó el documento.
 7. Toda ruta de firma sigue comprobando que la persona sea el firmante designado (404 en otro caso) y deja registro en la
    auditoría.
 
+## Aviso por correo a quien le toca firmar
+
+Hay quien no tiene habilitadas las notificaciones: todo envío a firma avisa **en Traza FI y además por correo**. Lo hace
+`App\Core\AvisoFirma`, después de responder a quien envía; un fallo nunca interrumpe el envío.
+
+- Un flujo nuevo llama a `AvisoFirma::pedir($usuarioId, $origen, $titulo, $ruta)`, o a `AvisoFirma::solicitud($id)` si usa las tablas de
+  Firmas. Con `$notificar = false` si el módulo ya dejó su propia notificación. Una ruta nueva se agrega a `sigueEsperando()`.
+- Lo usan Firmas de documentos (al crear la solicitud y al avanzar de paso), acuerdos de evaluación, comisiones de Metas y oficios.
+  Titulación, Posgrado y Constancias mandan su propio correo desde antes.
+- En una ruta en orden, a cada persona le llega cuando es su turno. Varios documentos de un mismo envío van en un solo correo; en los
+  oficios, a lo más un correo por hora. Quien se manda algo a sí mismo no recibe aviso.
+- **En vacaciones no sale correo a nadie** (`CalendarioEscolar::enVacaciones`): queda `retenido` en `avisos_firma` (migración 137) y sale con
+  las primeras visitas al sitio después del periodo, uno por persona y solo con lo que siga sin firmar. La notificación en Traza FI no espera.
+- En la copia local, sin token de correo, los mensajes quedan en `storage/logs/firmas-correos.log`.
+
 ## Tipos de firma en toda pantalla de firma
 
 Toda pantalla donde alguien firma ofrece **firma electrónica y firma autógrafa (garabato)**; la electrónica aparece deshabilitada

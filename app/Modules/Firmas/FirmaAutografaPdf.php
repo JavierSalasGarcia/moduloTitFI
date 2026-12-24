@@ -36,7 +36,7 @@ final class FirmaAutografaPdf
 
     /**
      * @param array{nombre:string,codigo:string,folio:string,fecha:string,pagina:string,posicion:string,nivel:int,titulo:string,
-     *              previas:array<int,array{codigo:string,nombre:string,fecha:string,sha:string}>,sha_antes:string,area?:?array} $d
+     *              previas:array<int,array{codigo:string,nombre:string,fecha:string,sha:string}>,sha_antes:string,area?:?array,areas?:array<int,array>} $d areas: la misma firma en varios recuadros
      */
     public static function estampar(string $origen, string $salida, string $trazoPng, array $d): void
     {
@@ -78,15 +78,20 @@ final class FirmaAutografaPdf
         if ($total < 1) {
             throw new RuntimeException('El PDF no tiene páginas.');
         }
-        $area = $d['area'] ?? null;
-        $objetivo = $area ? min(max(0, (int) $area['p']) + 1, $total) : ($d['pagina'] === 'primera' ? 1 : $total);
+        $areas = ($d['areas'] ?? []) ?: (($d['area'] ?? null) ? [$d['area']] : []);
+        $objetivo = $d['pagina'] === 'primera' ? 1 : $total;
         for ($i = 1; $i <= $total; $i++) {
             $tpl = $pdf->importPage($i);
             $dim = $pdf->getTemplateSize($tpl);
             $pdf->AddPage($dim['orientation'], [$dim['width'], $dim['height']]);
             $pdf->useTemplate($tpl);
-            if ($i === $objetivo) {
-                $area ? self::dibujarArea($pdf, (float) $dim['width'], (float) $dim['height'], $archivoPng, $d) : self::dibujar($pdf, (float) $dim['width'], (float) $dim['height'], $archivoPng, $d);
+            if (!$areas && $i === $objetivo) {
+                self::dibujar($pdf, (float) $dim['width'], (float) $dim['height'], $archivoPng, $d);
+            }
+            foreach ($areas as $a) {
+                if ($i === min(max(0, (int) $a['p']) + 1, $total)) {
+                    self::dibujarArea($pdf, (float) $dim['width'], (float) $dim['height'], $archivoPng, ['area' => $a] + $d);
+                }
             }
         }
         // Registro de la firma en los metadatos del PDF (se conservan las firmas previas en orden).

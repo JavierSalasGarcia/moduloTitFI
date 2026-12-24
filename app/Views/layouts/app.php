@@ -7,6 +7,7 @@ $usuario = Auth::usuario();
 if (class_exists(\App\Modules\Eventos\Recordatorios::class)) {
     \App\Modules\Eventos\Recordatorios::generar();
 }
+\App\Core\AvisoFirma::liberar();   // correos de firma retenidos en vacaciones: salen al terminar el periodo
 $navegacion = \App\Core\InterfaceUi::navegacion();
 $secciones = $navegacion['grupos'];
 $enlacesMenu = $navegacion['enlaces'];

@@ -188,7 +188,12 @@ final class OficiosSub
             $pdo->rollBack();
             throw $e;
         }
-        return self::obtener($id) ?? [];
+        $o = self::obtener($id) ?? [];
+        $titular = Areas::de((string) ($o['serie'] ?? ''))['firmante'] ?? null;
+        if (!empty($titular['id'])) {
+            \App\Core\AvisoFirma::pedir((int) $titular['id'], 'oficios', trim('Oficio ' . $o['numero_texto'] . ' · ' . $o['asunto']), 'oficios/subdireccion/' . $id);
+        }
+        return $o;
     }
 
     public static function devolver(int $id, string $nota): void

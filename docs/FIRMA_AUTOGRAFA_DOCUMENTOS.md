@@ -23,6 +23,10 @@ Todo lugar donde alguien firma ofrece **dos opciones**: firma electrónica y fir
    Ghostscript. Luego avanza la ruta (secuencial o paralela) y regenera la hoja de firmas.
 3. Cada firma queda en `firma_autografas` (migración 089): código de 16 caracteres, firmante, orden, huella SHA-256 del PDF **antes** y
    **después** de estamparla, página, posición y recuadro (`area`, migración 129). `firma_documentos.archivo_firmado` apunta al último PDF.
+   **Varios lugares:** si el PDF lleva la firma de la persona en más de un sitio, «+ Firmar también en otro lugar» agrega recuadros (hasta 20
+   por documento, en cualquier página); se firma una sola vez y el garabato queda en todos, con un solo código y una sola huella. `areas`
+   acepta un recuadro o una lista por documento, y `firma_autografas.area` guarda lo mismo (un objeto o una lista). No aplica a los
+   acuerdos de evaluación, donde el recuadro ya está asignado, ni a Titulación.
 4. El PDF lleva el registro en sus metadatos (Info): `TrazaFI_Firma_N` (código · fecha · firmante · huella previa), `TrazaFI_Codigo`,
    `TrazaFI_Registro` (folio) y `TrazaFI_Verificacion` (URL). Son informativos: lo que prueba la integridad es la huella guardada.
 

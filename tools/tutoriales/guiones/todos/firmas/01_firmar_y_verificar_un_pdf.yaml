@@ -23,66 +23,75 @@ antes:
   - sesion: ["{firma}", "{clave}"]
   - ir: ""
 pasos:
-  # Lámina que explica el procedimiento antes del primer clic (propuesta_animaciones.md).
   - decir: >-
-      Al firmar en Traza FI, cada documento queda registrado con una huella única. Si después alguien cambia una sola
-      letra, la huella ya no coincide, y cualquiera puede comprobarlo.
+      Al firmar en Traza FI, cada documento queda registrado con una huella única. Si después alguien cambia una
+      sola letra, la huella ya no coincide, y cualquiera puede comprobarlo.
     hacer:
       - lamina: [firmas, A-1]
       - lamina: [firmas, A-2, "huella"]
       - lamina: [firmas, A-3, "cambia"]
       - lamina: [firmas, A-4, "coincide"]
   - decir: >-
-      Abre el menú, entra a «Firmas de documentos» y quédate en «Por firmar». Arriba están las constancias y trámites de
-      cualquier departamento que esperan tu firma; abajo, las solicitudes de firma, y las tuyas dicen «te toca firmar».
+      Todo lo que espera tu firma llega a un solo lugar, sin importar quién la pida: una coordinación,
+      Titulación o un colega que te manda un PDF. Está en «Firmas de documentos», y ahí ves cuáles esperan por
+      ti.
     hacer:
       - actor: [Mary Ejemplo, Firma el documento]
+      - lamina: [firmas_proceso, A-1]
+      - lamina: [firmas_proceso, A-2, "solo lugar"]
+      - sitio: "Está"
       - menu: ["Trámites", "Firmas de documentos"]
       - resaltar: "nav.centro-pestanas a:has-text('Por firmar')"
       - resaltar: "main tr:has-text('{titulo_solicitud}') .chip:has-text('te toca firmar')"
   - decir: >-
-      Presiona el título de la solicitud. En «Documentos» abre cada archivo con «original»; junto al nombre está su huella
-      SHA-256, que permite saber si alguien cambió el archivo.
+      Antes de firmar, abre el documento y léelo. Revisa que los nombres estén bien escritos, que las fechas
+      sean correctas y que las cantidades coincidan. Es tu última oportunidad: después de tu firma, cualquier
+      cambio se nota.
     hacer:
       - quitar_resaltes: ""
       - clic: "main a:has-text('{titulo_solicitud}')"
       - cargar: ""
-      - resaltar: "main td:has-text('{documento}') small"
-      - resaltar: "main td a:has-text('original')"
+      - lamina: [firmas_proceso, B-1]
+      - lamina: [firmas_proceso, B-2, "nombres"]
+      - lamina: [firmas_proceso, B-3, "fechas"]
+      - lamina: [firmas_proceso, B-4, "cantidades"]
   - decir: >-
-      En «Dónde va tu firma», arrastra el recuadro verde al lugar que te corresponde y cambia su tamaño desde la esquina.
-      Los recuadros grises son de quienes ya firmaron.
+      Luego decides dónde va tu firma. Llevas el recuadro verde hasta el espacio que te toca y ajustas su
+      tamaño. Si otras personas ya firmaron, ves sus lugares en gris, para no encimarte.
     hacer:
-      - quitar_resaltes: ""
+      - sitio: "recuadro"
       - desplazar: "#lugar-firma"
       - esperar_a: ".visor-firma [aria-label='Área de tu firma']"
       - resaltar: ".visor-firma [aria-label='Área de tu firma']"
   - decir: >-
-      En «¿Cómo vas a firmar?», la «Firma electrónica» todavía dice «Aún no autorizada», así que queda marcada «Firma
-      autógrafa (garabato)».
+      ¿El documento lleva tu firma en varios lugares, por ejemplo, al pie de cada hoja? Agrega un recuadro para
+      cada uno, en la página que corresponda. Firmas una sola vez, y tu firma queda en todos.
     hacer:
       - quitar_resaltes: ""
-      - resaltar: "[role=radiogroup][aria-label='Tipo de firma']"
+      - lamina: [firmas_proceso, L-1]
+      - lamina: [firmas_proceso, L-2, "recuadro"]
+      - lamina: [firmas_proceso, L-3, "una sola vez"]
   - decir: >-
-      Traza tu firma en «Dibuja tu firma aquí (dedo, lápiz o ratón)». Si no te gustó, presiona «Borrar». También puedes
-      presionar «Capturarla con mi celular (QR)» y firmar en el teléfono; ese código sirve una vez y vence en 10 minutos.
+      Hay tres formas de poner tu firma. Si ya la guardaste, aparece sola. Si no, la dibujas en la computadora.
+      O la dibujas con el dedo en tu celular, y de ahí pasa a la pantalla.
     hacer:
       - quitar_resaltes: ""
+      - lamina: [firmas_proceso, C-1]
+      - lamina: [firmas_proceso, C-2, "computadora"]
+      - lamina: [firmas_proceso, C-3, "celular"]
+      - sitio: "pantalla"
       - garabato: "#pad-firma-doc"
-      - resaltar: "#pad-borrar-doc"
-      - resaltar: "#btn-celular-doc"
   - decir: >-
-      Presiona «Firmar con mi garabato». Tu firma se estampa de una vez en todos los documentos de la solicitud. Si no estás
-      de acuerdo, escribe el motivo en «Rechazar con motivo» y presiona «Rechazar».
+      Si estás de acuerdo, firmas, y el turno pasa a la siguiente persona. Si algo está mal, no firmes por
+      compromiso: rechaza el documento y explica el motivo, para que quien lo envió lo corrija.
     hacer:
-      - quitar_resaltes: ""
-      - resaltar: "#btn-autografa-doc"
-      - resaltar: "form[action$='/rechazar']"
+      - lamina: [firmas_proceso, D-1]
+      - lamina: [firmas_proceso, D-2, "rechaza"]
   - decir: >-
-      Aparece «Firmado.». En «Firmantes» tu estado cambia a «firmado» y cada documento tiene su enlace «firmado»; la
-      solicitud pasa a quien sigue o queda completa.
+      Tu firma queda dentro del PDF, con tu nombre y la fecha. Desde ese momento, el archivo tiene su huella
+      registrada.
     hacer:
-      - quitar_resaltes: ""
+      - sitio: "firma"
       - clic: "#btn-autografa-doc"
       - esperar_a: "#auto-estado-doc:has-text('Firmado.')"
       - esperar: 1.5
@@ -90,8 +99,9 @@ pasos:
       - resaltar: "main tr:has-text('Mary Ejemplo') .chip:has-text('firmado')"
       - resaltar: "main td a:has-text('firmado')"
   - decir: >-
-      Ahora Juan Ejemplo, que recibió el PDF, entra a «Verificar un PDF». No necesita iniciar sesión. Elige el archivo tal
-      como lo recibió y presiona «Verificar»; el archivo no se guarda.
+      Ahora, del otro lado. Juan Ejemplo recibió el PDF y quiere saber si es auténtico. No necesita cuenta ni
+      tiene que preguntarte: sube el archivo a «Verificar un PDF», tal como lo recibió. Si lo imprime y lo
+      escanea, esa copia ya no se puede comprobar.
     hacer:
       - preparar: [firma_copiar, "{recibe}", "{titulo_solicitud}", "{recibido}"]
       - sesion: ["{recibe}", "{clave}"]
@@ -105,9 +115,9 @@ pasos:
       - clic: "main form[action$='/verificar-pdf'] button[type=submit]"
       - cargar: ""
   - decir: >-
-      Si nadie lo cambió, ve «✔ El archivo es íntegro», con quién firmó, cuándo y con qué código. Si alguien lo alteró, ve
-      «✖ El archivo fue modificado»; y si no salió de Traza FI, «El archivo no está en el registro».
+      Hay tres respuestas posibles. El archivo está íntegro, y dice quién lo firmó y cuándo. Fue modificado:
+      alguien lo alteró después. O no está en el registro, porque no salió de Traza FI.
     hacer:
       - resaltar: "main section[role=status]"
       - lamina: [firmas, B-1, "alteró"]
-      - lamina: [firmas, B-2, "salió"]
+      - lamina: [firmas, B-2, "registro"]

@@ -1,0 +1,171 @@
+modulo_titulo: Firmas de documentos
+titulo: Mandar a firma cualquier PDF
+pregunta: ¿Cómo mandar a firma cualquier PDF?
+subtitulo: Subes el archivo, eliges quién lo firma y regresa firmado; cada quien firma desde su computadora o su celular.
+descripcion: >-
+  Para quien tiene un PDF que necesita una o varias firmas: preparar el archivo, decidir quiénes firman y en qué orden,
+  mandarlo, y lo que hace quien firma: elegir el lugar, usar la firma guardada o dibujar una en la computadora o en el
+  celular. Después, seguir el avance y compartir el PDF firmado.
+cursos: [Profesores, Coordinaciones, Personal administrativo]
+# Nora Ejemplo manda el PDF; Elena Ejemplo lo firma. firma_solicitud con el mismo título borra lo de un ensayo anterior.
+datos:
+  envia: nora.ejemplo@uaemex.mx
+  firma: elena.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+  titulo_solicitud: Minuta de la reunión de laboratorios
+  documento: Minuta_de_laboratorios.pdf
+antes:
+  - preparar: [profesor, "{envia}", Nora Ejemplo, femenino, Mtra., "{clave}"]
+  - preparar: [profesor, "{firma}", Elena Ejemplo, femenino, Dra., "{clave}"]
+  - preparar: [gui_sin, "{firma}", garabato]
+  - preparar: [firma_limpiar, "{envia}", "{titulo_solicitud}"]
+  - sesion: ["{envia}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      Tienes un PDF que necesita la firma de otra persona: una minuta, una carta, una constancia. Puedes
+      imprimirlo, llevarlo, esperar y escanearlo. O puedes mandarlo por Traza FI y recibirlo firmado.
+    hacer:
+      - actor: [Nora Ejemplo, Manda el PDF]
+      - lamina: [firmas_proceso, E-1]
+      - lamina: [firmas_proceso, E-2, "O puedes"]
+  - decir: >-
+      Primero, deja lista la versión definitiva. Revisa el texto por última vez y deja espacio para cada firma;
+      el nombre y la fecha se agregan solos al firmar. Una vez enviado, el archivo ya no cambia: si encuentras
+      un error, cancelas la solicitud y mandas otra.
+    hacer:
+      - lamina: [firmas_proceso, F-1]
+      - lamina: [firmas_proceso, F-2, "Revisa"]
+      - lamina: [firmas_proceso, F-3, "espacio"]
+      - lamina: [firmas_proceso, F-4, "error"]
+  - decir: >-
+      Después decide quiénes firman y en qué orden. Si alguien debe dar su visto bueno antes, el documento pasa
+      de uno a otro. Si el orden no importa, todos lo reciben a la vez. Y si tú también firmas, inclúyete en la
+      lista.
+    hacer:
+      - lamina: [firmas_proceso, G-1]
+      - lamina: [firmas_proceso, G-2, "a la vez"]
+      - lamina: [firmas_proceso, G-3, "inclúyete"]
+  - decir: >-
+      La solicitud se hace en «Firmas de documentos»: le pones un título que cualquiera entienda, subes tu PDF y
+      eliges a las personas. Si alguien debe firmar en varias hojas, díselo en el mensaje. Todas las personas
+      necesitan cuenta en Traza FI.
+    hacer:
+      - sitio: "Firmas de documentos"
+      - menu: [Trámites, Firmas de documentos]
+      - clic: "main a[href$='/firmas/nuevo']"
+      - cargar: ""
+      - escribir: ["input[name=titulo]", "{titulo_solicitud}"]
+        voz: "título"
+      - subir: ["input[name='documentos[]']", "{documento}", "{titulo_solicitud}", "Nora Ejemplo"]
+        voz: "PDF"
+      - clic: ".ux-wizard-actions button:has-text('Continuar')"
+      - escribir: ["input[name=paso1]", "elena.ejemplo"]
+        voz: "personas"
+      - clic: "#campos-secuencial .sp-op >> visible=true >> nth=0"
+      - clic: ".ux-wizard-actions button:has-text('Continuar')"
+  - decir: >-
+      Al enviarla, quien debe firmar recibe una notificación en Traza FI y también un correo con el enlace al
+      documento. Si firman en orden, a cada persona le llega cuando es su turno. En vacaciones no salen correos:
+      se envían al regreso.
+    hacer:
+      - clic: "main form button[type=submit]:has-text('Enviar a firma')"
+      - cargar: ""
+      - lamina: [firmas_proceso, H-1]
+      - lamina: [firmas_proceso, H-2, "correo"]
+      - lamina: [firmas_proceso, H-3, "turno"]
+      - lamina: [firmas_proceso, H-4, "vacaciones"]
+  - decir: >-
+      Ahora, del lado de quien firma. Elena Ejemplo abre el documento, lo lee y elige el lugar exacto de su
+      firma: mueve el recuadro verde hasta el espacio que le toca y ajusta el tamaño. Ese lugar lo decide quien
+      firma, no quien envía.
+    hacer:
+      - sesion: ["{firma}", "{clave}"]
+      - actor: [Elena Ejemplo, Firma el PDF]
+      - ir: firmas
+      - sitio: "Elena"
+      - clic: "main a:has-text('{titulo_solicitud}')"
+        voz: "abre"
+      - cargar: ""
+      - desplazar: "#lugar-firma"
+      - esperar_a: ".visor-firma [aria-label='Área de tu firma']"
+      - desplazar: ".visor-firma [aria-label='Área de tu firma']"
+      - arrastrar: [".visor-firma [aria-label='Área de tu firma']", ".visor-firma canvas", [0.28, 0.8]]
+        voz: "mueve"
+      - arrastrar: [".visor-firma .asa", ".visor-firma [aria-label='Área de tu firma']"]
+        voz: "ajusta"
+  - decir: >-
+      ¿El documento lleva su firma en varios lugares, por ejemplo, al pie de cada hoja? Agrega un recuadro para
+      cada uno, en la página que corresponda. Firma una sola vez, y la firma queda en todos.
+    hacer:
+      - quitar_resaltes: ""
+      - lamina: [firmas_proceso, L-1]
+      - lamina: [firmas_proceso, L-2, "recuadro"]
+      - lamina: [firmas_proceso, L-3, "una sola vez"]
+      - sitio: "todos"
+      - clic: ".visor-otro"
+      - resaltar: ".visor-estado"
+  - decir: >-
+      Para firmar tiene tres opciones. Si ya guardó su firma, aparece sola. Si no, la dibuja en la computadora,
+      y puede guardarla para la próxima vez. O la dibuja con el dedo en su celular.
+    hacer:
+      - quitar_resaltes: ""
+      - lamina: [firmas_proceso, C-1]
+      - lamina: [firmas_proceso, C-2, "computadora"]
+      - lamina: [firmas_proceso, C-3, "celular"]
+  - decir: >-
+      Con el celular es así: escanea el código que aparece en la pantalla, dibuja su firma y la envía. En
+      segundos está en la computadora, en su lugar. El código sirve una sola vez y dura diez minutos.
+    hacer:
+      - lamina: [firmas_proceso, I-1]
+      - lamina: [firmas_proceso, I-2, "dibuja"]
+      - lamina: [firmas_proceso, I-3, "segundos"]
+      - lamina: [firmas_proceso, I-4, "una sola vez"]
+  - decir: >-
+      También puede hacerlo todo en el celular, sin computadora: abre Traza FI, lee el documento, mueve el
+      recuadro a su lugar y firma con el dedo.
+    hacer:
+      - lamina: [firmas_proceso, J-1]
+      - lamina: [firmas_proceso, J-2, "mueve"]
+      - lamina: [firmas_proceso, J-3, "firma con"]
+  - decir: >-
+      Elena dibuja la suya y la guarda, para no repetirla la próxima vez. Al confirmar, su firma queda dentro
+      del PDF, con su nombre, la fecha y un código.
+    hacer:
+      - sitio: "Elena"
+      - garabato: "#pad-firma-doc"
+        voz: "dibuja"
+      - clic: "button:has-text('Guardar este garabato para próximas firmas')"
+        voz: "guarda"
+      - esperar_a: "button:has-text('Usar mi garabato guardado') >> visible=true"
+      - clic: "#btn-autografa-doc"
+        voz: "confirmar"
+      - esperar_a: "#auto-estado-doc:has-text('Firmado.')"
+      - cargar: ""
+  - decir: >-
+      Si no estuviera de acuerdo, podría rechazarlo y explicar por qué. En ese caso corriges el archivo y haces
+      una solicitud nueva.
+    hacer:
+      - lamina: [firmas_proceso, D-1]
+      - lamina: [firmas_proceso, D-2, "rechazarlo"]
+  - decir: >-
+      De tu lado sigues el avance: quién firmó, quién falta y quién lo rechazó. Con la última firma, la
+      solicitud queda completa y descargas el PDF firmado.
+    hacer:
+      - sesion: ["{envia}", "{clave}"]
+      - actor: [Nora Ejemplo, Manda el PDF]
+      - ir: "firmas?bandeja=mias&vista=terminadas"
+      - sitio: "avance"
+      - clic: "main a:has-text('{titulo_solicitud}')"
+      - cargar: ""
+      - resaltar: "main tr:has-text('Elena Ejemplo') .chip"
+        voz: "firmó"
+      - resaltar: "main td a:has-text('firmado')"
+        voz: "descargas"
+  - decir: >-
+      Comparte ese archivo tal como lo descargaste. Cualquiera puede subirlo a «Verificar un PDF» y comprobar
+      que nadie lo cambió. Si lo imprimes y lo escaneas, esa copia ya no se puede comprobar.
+    hacer:
+      - quitar_resaltes: ""
+      - lamina: [firmas_proceso, K-1]
+      - lamina: [firmas_proceso, K-2, "imprimes"]

@@ -9,6 +9,8 @@
  *        borra las solicitudes con ese título que la cuenta solicitante dejó en ensayos anteriores (con sus archivos y su
  *        registro de firmas) y crea una nueva, en paralelo, con un PDF de ejemplo (archivo_ejemplo.php) que espera la firma
  *        de la cuenta firmante. Devuelve {solicitud, folio}.
+ *   php tools/tutoriales/preparar_firmas.php firma_limpiar <solicitante> <título>
+ *        solo borra lo que esa cuenta dejó en ensayos anteriores con ese título (la solicitud se crea en pantalla).
  *   php tools/tutoriales/preparar_firmas.php firma_copiar <solicitante> <título> <archivo.pdf>
  *        copia el PDF ya firmado de la última solicitud con ese título a tutoriales_youtube/_trabajo/archivos/<archivo.pdf>
  *        (o la carpeta de TUTORIALES_SALIDA), para que la acción `subir` lo entregue «tal como se recibió».
@@ -52,10 +54,12 @@ $r = AccessControl::internal(function () use ($accion, $argv): array {
     };
     $storage = rtrim((string) App::config('archivos')['storage'], '/\\');
     switch ($accion) {
+        case 'firma_limpiar':     // <creador> <título>: solo quita lo de un ensayo anterior
         case 'firma_solicitud':
-            $firmante = $usuario((string) $argv[2]);
-            $creador = $usuario((string) $argv[3]);
-            $titulo = (string) ($argv[4] ?? 'Documento de ejemplo');
+            $limpiar = $accion === 'firma_limpiar';
+            $firmante = $limpiar ? 0 : $usuario((string) $argv[2]);
+            $creador = $usuario((string) $argv[$limpiar ? 2 : 3]);
+            $titulo = (string) ($argv[$limpiar ? 3 : 4] ?? 'Documento de ejemplo');
             $nombre = basename((string) ($argv[5] ?? 'Documento.pdf'));
             if (!str_ends_with(strtolower($nombre), '.pdf')) {
                 throw new RuntimeException('El documento debe ser .pdf');
@@ -78,6 +82,9 @@ $r = AccessControl::internal(function () use ($accion, $argv): array {
                 Database::ejecutar('DELETE FROM firma_firmantes WHERE solicitud_id = ?', [$sid]);
                 Database::ejecutar('DELETE FROM firma_documentos WHERE solicitud_id = ?', [$sid]);
                 Database::ejecutar('DELETE FROM firma_solicitudes WHERE id = ?', [$sid]);
+            }
+            if ($limpiar) {
+                return ['borradas' => count($viejas)];
             }
             // PDF de ejemplo (DM Sans, marca «EJEMPLO», datos ficticios).
             $rel = 'firmas/tutoriales/' . bin2hex(random_bytes(6)) . '_' . $nombre;

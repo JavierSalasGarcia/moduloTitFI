@@ -49,14 +49,14 @@ ensayaron completos en el sitio local (`ensayo.py`) y su video se genera cuando 
 | 1 | ¿Cómo activar tu cuenta de Traza FI? | alumnos | `alumno/reinscripcion/01_activar_tu_cuenta` | 10 |
 | 2 | ¿Cómo consultar tu fecha de reinscripción y tu plan de estudios? | alumnos | `alumno/reinscripcion/02_consultar_tu_fecha_y_tu_plan` | 8 |
 | 3 | ¿Cómo solicitar altas y bajas de unidades de aprendizaje? | alumnos y coordinaciones | `alumno/reinscripcion/03_solicitar_altas_y_bajas` | 12 |
-| 4 | ¿Cómo convocar una reunión? | todos | `todos/reuniones/01_convocar_una_reunion` | 13 |
-| 5 | ¿Cómo programar varias reuniones de una vez y que otra persona las presida? | coordinaciones | `coordinacion/reuniones/01_convocar_varias_reuniones_con_presidente` | 15 |
+| 4 | ¿Cómo convocar una reunión? | todos | `todos/reuniones/01_convocar_una_reunion` | 11 |
+| 5 | ¿Cómo programar varias reuniones de una vez y que otra persona las presida? | coordinaciones | `coordinacion/reuniones/01_convocar_varias_reuniones_con_presidente` | 11 |
 | 6 | ¿Cómo apartar un auditorio o una sala? | profesores y personal | `profesor/espacios/01_apartar_un_auditorio_o_una_sala` | 11 |
 | 7 | ¿Cómo firmar documentos y verificar un PDF firmado? | quien firma | `todos/firmas/01_firmar_y_verificar_un_pdf` | 10 |
 | 8 | ¿Cómo publicar un aviso o un evento? | quien publica | `personal/avisos/01_publicar_un_aviso_o_un_evento` | 13 |
 | 9 | ¿Cómo titularte con trabajo escrito? | alumnos y quienes intervienen | `alumno/titulacion/01_titularte_con_trabajo_escrito` | 32 |
 | 10 | ¿Cómo titularte sin trabajo escrito? | alumnos y quienes intervienen | `alumno/titulacion/02_titularte_sin_trabajo_escrito` | 18 |
-| 11 | ¿Cómo obtener tu grado de posgrado? | alumnos de posgrado y Estudios Avanzados | `posgrado_alumno/grado/01_obtener_el_grado` | 28 |
+| 11 | ¿Cómo obtener tu grado de posgrado? | alumnos de posgrado y Estudios Avanzados | `posgrado_alumno/grado/01_obtener_el_grado` | 36 |
 | 12 | ¿Qué hacer si te designan asesor, revisor o sinodal? | profesores | `profesor/titulacion/01_revisor_asesor_y_sinodal` | 20 |
 | 13-A | ¿Cómo validar y cotejar documentos? | personal de Titulación | `personal/titulacion/01_validar_y_cotejar_documentos` | 9 |
 | 13-B | ¿Cómo validar y cotejar documentos? | personal de Estudios Avanzados | `personal/posgrado/01_validar_y_cotejar_documentos` | 8 |
@@ -85,6 +85,7 @@ ensayaron completos en el sitio local (`ensayo.py`) y su video se genera cuando 
 | 36 | ¿Cómo ver los temas y las fechas de examen de tus materias? | alumnos | `alumno/clases/01_temas_examenes_y_parciales` | 5 |
 | 37 | ¿Cómo administrar las clases del semestre desde la Subdirección Académica? | Subdirección Académica | `personal/clases/01_administrar_las_clases` | 8 |
 | 38 | ¿Cómo preparar el pago de los exámenes extraordinarios y a título a los profesores? | Dirección, Subdirecciones y Contabilidad | `personal/pagos/01_pagar_los_examenes` | 14 |
+| 39 | ¿Cómo mandar a firma cualquier PDF? | profesores, coordinaciones y personal | `profesor/firmas/01_mandar_un_pdf_a_firma` | 14 |
 
 Del 33 al 37 (2026-12-23) son de «Mis clases»: sin láminas; sus datos de ejemplo los arma el caso `gru_clases` de `preparar_grupos.php`. Se recorrieron en el
 sitio local con `tools/manual_sitio/capturas.py`; falta el ensayo con tiempos (`ensayo.py`) y grabar la voz. El 29, el 31 y el 32 cambiaron con el menú

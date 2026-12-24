@@ -20,6 +20,9 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 ## 2. Correos, avisos y firmas
 
 - **Nunca se envía correo al profesorado en periodo vacacional, por ningún motivo.** Se deja preparado y se envía cuando él lo pide.
+- **Todo envío a firma avisa también por correo**, porque hay quien no tiene habilitadas las notificaciones de Traza (24-dic-2026). En
+  vacaciones ese correo no sale a nadie: espera al regreso (`docs/FIRMAS_UNICA.md`).
+- **Un PDF puede llevar la firma de la misma persona en varios lugares**: se elige cada lugar y se firma una sola vez.
 - Los oficios de comisión salen del correo institucional de la Subdirección (Outlook), no de la cuenta de Traza FI. Al enviarlos, cada
   profesor recibe una notificación en Traza.
 - «Corregir firma» y «Emitir de nuevo en sustitución» no envían nada por sí solos. Los oficios en espera de firma no se alteran, firman ni envían.
@@ -114,6 +117,12 @@ En las herramientas de este tipo: la configuración va en su propia página, no 
 comprimir y dos o más en ZIP; lo que se emite se elige por periodo y fechas, nunca por conceptos internos como «corte» (2026-12-24).
 Las herramientas se hacen para usarse muchos años: sus textos no resumen ni mencionan los datos o periodos que haya cargados hoy («en
 2026B hay pagos del… al…»); solo explican cómo se usa la función (2026-12-24).
+
+## 8 ter. Tutoriales: el proceso, no los comandos
+
+Los guiones se centran en el proceso y se ilustran con láminas; no recitan los comandos que cada quien puede ir haciendo por su cuenta.
+Vale para todos, aunque ya estén grabados: importa que sean claros para quien los ve (2026-12-24). Detalle en `docs/TUTORIALES_VIDEO.md`,
+«Regla principal».
 
 ## 9. Trabajo ajeno sin confirmar
 

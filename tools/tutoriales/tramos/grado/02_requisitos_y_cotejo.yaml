@@ -1,6 +1,6 @@
-# Video 11, capítulo 2: requisitos del examen definitivo (fecha de la última calificación, voto aprobatorio, formato de
-# datos, PDF por grupo), su validación, el cotejo de originales y el oficio de cotejo. Parte del examen previo ya
-# registrado (preparar_grado.php «grado_tramite … previo_hecho»); los PDF que no se suben en pantalla ya están por enviar.
+# Video 11, capítulo 2: expediente del examen de grado, pagos, plazos, voto aprobatorio y cotejo de originales.
+# Explica el proceso con láminas (laminas/grado_proceso.html); el sitio aparece solo para ubicar dónde se hace.
+# El trámite y las firmas fuera de cámara los deja preparar_grado.php (acciones grado_*).
 titulo: ¿Cómo reunir tus requisitos y cotejar tus originales?
 antes:
   - preparar: [cuenta, "{correo}", "{persona}", femenino, "{clave}", "-", "0"]
@@ -18,109 +18,61 @@ antes:
   - ir: "posgrado/tramite/{tramite}"
 pasos:
   - decir: >-
-      En «1. Reúne tus requisitos» captura la «Fecha de registro de tu última calificación»: de ella dependen los plazos;
-      si pasaron más de 6 meses, se pide autorización de la Comisión Académica.
+      Ahora armas tu expediente. Empieza por lo que depende de otros: la constancia y la donación del libro en
+      la biblioteca, las fotografías y los pagos. Al final van la tesis corregida y su resumen.
     hacer:
       - actor: [Regina Ejemplo, Egresada]
-      - resaltar: "#momento-1 > summary"
-      - esperar: 0.8
-      - quitar_resaltes: ""
-      - clic: "section.pos-paso a.btn-primario"
-      - esperar: 0.6
-      - desplazar: "form[action$='/datos'] [name='c[ultima_calificacion]']"
-      - escribir: ["form[action$='/datos'] [name='c[ultima_calificacion]']", "{fecha_ultima_dmy}"]
-      - resaltar: "form[action$='/datos'] label:has([name='c[ultima_calificacion]'])"
-      - esperar: 1
-      - clic: "form[action$='/datos'] button:has-text('Guardar mis datos')"
-      - cargar: ""
+      - lamina: [grado_proceso, L-1]
+      - lamina: [grado_proceso, L-2, "fotografías"]
+      - lamina: [grado_proceso, L-3, "pagos"]
+      - lamina: [grado_proceso, L-4, "tesis"]
   - decir: >-
-      Presiona «Pedir el voto aprobatorio»: tu director lo firma en línea con su enlace. Luego «Revisar mi formato» y
-      «Firmar mi formato» de datos del interesado.
+      Cuidado con los pagos. El recibo del examen solo vale en el mismo año en que lo pagas. Si tu examen puede
+      pasar a enero, espera a tener clara la fecha.
     hacer:
+      - lamina: [grado_proceso, M-1]
+      - lamina: [grado_proceso, M-2, "enero"]
+  - decir: >-
+      Revisa cuánto tiempo ha pasado desde tu última calificación. Hasta seis meses, sigues sin más requisitos.
+      Hasta dos años, necesitas la autorización de la Comisión Académica de tu programa. Hasta cuatro, además,
+      aprobar un examen de suficiencia. Después de ese plazo ya no es posible.
+    hacer:
+      - lamina: [grado_proceso, N-1]
+      - lamina: [grado_proceso, N-2, "dos"]
+      - lamina: [grado_proceso, N-3, "cuatro"]
+  - decir: >-
+      Pide a tu director el voto aprobatorio cuando ya haya revisado la tesis corregida. Con esa firma declara
+      que está lista para defenderse. Si tienes codirector o tutor, ellos también lo firman.
+    hacer:
+      - lamina: [grado_proceso, O-1]
+      - lamina: [grado_proceso, O-2, "revisado"]
+      - lamina: [grado_proceso, O-3, "firma"]
+  - decir: >-
+      En tu trámite está la lista completa, con el estado de cada requisito. Puedes entregarlos poco a poco y en
+      el orden que quieras. Lee con calma tu formato de datos antes de firmarlo: es el momento de corregir un
+      acento o una fecha.
+    hacer:
+      - sitio: "trámite"
+      - desplazar: "#checklist"
+      - resaltar: "section.pos-paso"
+      - esperar: 1.5
       - quitar_resaltes: ""
-      - ir: "posgrado/tramite/{tramite}#req-voto_aprobatorio"
-      - desplazar: "#req-voto_aprobatorio"
-      - clic: "#req-voto_aprobatorio button:has-text('Pedir el voto aprobatorio')"
-      - cargar: ""
-      - preparar: [grado_firmar, "{correo}", voto]
-      - ir: "posgrado/tramite/{tramite}#req-datos_interesado"
       - desplazar: "#req-datos_interesado"
-      - resaltar: "#req-datos_interesado a:has-text('Revisar mi formato')"
-      - esperar: 1
-      - clic: "#req-datos_interesado button:has-text('Firmar mi formato')"
-      - cargar: ""
-      - desplazar: "#form-firma input[name=leido]"
-      - marcar: "#form-firma input[name=leido]"
-      - desplazar: "#pad-firma"
-      - garabato: "#pad-firma"
-      - clic: "#form-firma > button[type=submit]"
-      - cargar: ""
+      - resaltar: "#req-datos_interesado"
   - decir: >-
-      Sube tus PDF por grupo, incluida tu tesis final, y presiona «Enviar a validación». Mary valida cada uno con «Formato
-      correcto y legible».
-    hacer:
-      - ir: "posgrado/tramite/{tramite}#req-trabajo_digital"
-      - desplazar: "#req-trabajo_digital"
-      - subir: ["#req-trabajo_digital input[type=file]", "Tesis_final.pdf", "Modelo de demanda de transporte público para la zona metropolitana de Toluca", "{persona}"]
-      - clic: "#req-trabajo_digital button:has-text('Subir PDF')"
-      - cargar: ""
-      - desplazar: "#req-resumen"
-      - subir: ["#req-resumen input[type=file]", "Resumen_de_tesis.pdf", "Resumen del trabajo", "{persona}"]
-      - clic: "#req-resumen button:has-text('Subir PDF')"
-      - cargar: ""
-      - desplazar: "#checklist form[action$='/enviar'] button"
-      - clic: "#checklist form[action$='/enviar'] button"
-      - cargar: ""
-      - sesion: ["{auxiliar}", "{clave}"]
-      - actor: [Mary Ejemplo, Auxiliar de Estudios Avanzados]
-      - ir: "posgrado/gestion/{tramite}#req-trabajo_digital"
-      - desplazar: "#momento-1 #req-trabajo_digital"
-      - clic: "#momento-1 #req-trabajo_digital button:has-text('Formato correcto y legible')"
-      - cargar: ""
-  - decir: >-
-      En cualquier momento después, lleva tus originales a Estudios Avanzados, con la Auxiliar de Estudios Avanzados;
-      también puede llevarlos un amigo o familiar. Solo se comparan y se devuelven: no se sellan ni se piden copias.
-    hacer:
-      - sesion: ["{correo}", "{clave}"]
-      - actor: [Regina Ejemplo, Egresada]
-      - ir: "posgrado/tramite/{tramite}#checklist"
-      - desplazar: "#cotejo-originales"
-      - resaltar: "#cotejo-originales"
-  - decir: >-
-      Mary presiona «Cotejado con el original» en cada documento. Con todo completo, captura las fechas y presiona
-      «Registrar cotejo y emitir oficio».
+      Falta el cotejo: comprobar que tus PDF son iguales a los originales. Llevas certificados, cédulas y
+      recibos a Estudios Avanzados, los comparan y te los devuelven ahí mismo.
     hacer:
       - quitar_resaltes: ""
-      - sesion: ["{auxiliar}", "{clave}"]
-      - actor: [Mary Ejemplo, Auxiliar de Estudios Avanzados]
-      - ir: "posgrado/gestion/{tramite}#req-certificado_licenciatura"
-      - desplazar: "#momento-1 #req-certificado_licenciatura"
-      - clic: "#momento-1 #req-certificado_licenciatura button:has-text('Cotejado con el original')"
-      - cargar: ""
-      - preparar: [grado_validar, "{correo}"]
-      - ir: "posgrado/gestion/{tramite}"
-      - desplazar: "form[action$='/cotejo'] [name=ultima_calificacion]"
-      - resaltar: "form[action$='/cotejo'] .pos-campos"
-      - esperar: 1
-      - clic: "form[action$='/cotejo'] button:has-text('Registrar cotejo y emitir oficio')"
-      - cargar: ""
+      - lamina: [grado_proceso, P-1]
+      - lamina: [grado_proceso, P-2, "iguales"]
+      - lamina: [grado_proceso, P-3, "comparan"]
   - decir: >-
-      Rocío Ejemplo firma el oficio de cotejo. Sin ese oficio firmado no puedes enviar tu propuesta de sínodo.
+      Puedes ir desde que envías tus archivos, sin esperar al final, y también puede ir por ti un amigo o
+      familiar. Aprovecha la visita para entregar tus fotografías.
+  - decir: >-
+      Con todo validado y cotejado, la Coordinación firma tu oficio de cotejo. Ese oficio es la llave de la
+      siguiente etapa: sin él no puedes enviar la propuesta de tu sínodo.
     hacer:
-      - quitar_resaltes: ""
-      - sesion: ["{coordinacion}", "{clave}"]
-      - actor: [Rocío Ejemplo, Coordinación de Estudios Avanzados]
-      - ir: ""
-      - menu: [Trámites, Firmas de documentos]
-      - clic: "main a[href$='/posgrado/firmas']:has-text('Firmar')"
-      - cargar: ""
-      - clic: "main tr:has-text('{folio}'):has-text('Oficio de cotejo') a:has-text('Firmar')"
-      - cargar: ""
-      - desplazar: "#form-firma input[name=leido]"
-      - marcar: "#form-firma input[name=leido]"
-      - desplazar: "#pad-firma"
-      - garabato: "#pad-firma"
-      - clic: "#form-firma > button[type=submit]"
-      - cargar: ""
       - lamina: [grado, B-1]
       - lamina: [grado, B-2, "propuesta"]

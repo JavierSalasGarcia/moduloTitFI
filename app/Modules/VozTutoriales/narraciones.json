@@ -197,64 +197,54 @@
      "texto": "Acordar una hora por mensajes toma muchas vueltas. Aquí propones varios horarios, cada persona marca cuándo puede, y quien preside elige el que más conviene."
     },
     {
-     "clave": "6b12df81a16d10e2",
+     "clave": "ddfcd85d37b8d7dc",
      "tipo": "",
-     "texto": "Abre el menú, entra a «Avisos y agenda», «Mi agenda», abre la pestaña «Reuniones» y presiona «Convocar reuniones»."
+     "texto": "Antes de convocar, define tres cosas: para qué se reúnen, quiénes son indispensables y quién va a decidir la hora. Esa persona es quien preside, y casi siempre eres tú."
     },
     {
-     "clave": "6b111237846737a7",
+     "clave": "3bee58599c637d90",
      "tipo": "",
-     "texto": "Escribe el correo o el nombre de cada participante; Traza FI completa su nombre. También puedes agregar de un jalón un grupo guardado. Un correo sin cuenta queda como invitado externo y responde desde el enlace que le llega."
+     "texto": "Invita solo a quienes hacen falta, porque cada persona más hace más difícil coincidir. Si alguien no tiene cuenta en Traza FI, también puede participar: responde desde un enlace que le llega por correo."
     },
     {
-     "clave": "adcf56ec30736f6f",
+     "clave": "1da56605040f07ab",
      "tipo": "",
-     "texto": "Abajo dice quién preside: por omisión tú, que ves las respuestas y eliges el horario. Presiona «Continuar»."
+     "texto": "Escribe un asunto claro, para que cada quien sepa de qué se trata y qué debe llevar. Después elige el periodo en que podría ser la reunión."
     },
     {
-     "clave": "b29967f6de7ed73b",
+     "clave": "3f84b3491ae66b31",
      "tipo": "",
-     "texto": "Escribe el asunto y, si quieres, una descripción, que va en la invitación. Elige la fecha inicial y la final del periodo; con «Omitir sábados y domingos» solo aparecen días hábiles."
+     "texto": "Propón varias horas, en días distintos. Con una sola opción casi siempre falta alguien; con varias, alguna le queda bien al grupo."
     },
     {
-     "clave": "1177eb93bfc1d6e4",
+     "clave": "5e262ca58b0748b1",
      "tipo": "",
-     "texto": "En la cuadrícula marca las horas que propones: hora por hora, el día completo, o un horario y «en todos los días». «Limpiar horarios» borra la selección."
+     "texto": "Cuando la envías, cada persona recibe un correo con los horarios que propusiste. Antes de eso es solo un borrador, y nadie la ve."
     },
     {
-     "clave": "9a7ce81caae39d33",
+     "clave": "d9d1e3085d2b364d",
      "tipo": "",
-     "texto": "«Agregar otra reunión» captura varias con las mismas personas. Presiona «Continuar», revisa el resumen y presiona «Crear reuniones»."
+     "texto": "Mary Ejemplo recibe la invitación y marca a qué horas puede. Lo que no marca cuenta como que no puede. Por eso conviene marcar todas las horas posibles, y no solo la preferida."
     },
     {
-     "clave": "dab9e1103586fe11",
+     "clave": "6fbd3c4d555c3cd6",
      "tipo": "",
-     "texto": "La reunión queda como borrador. Cuando esté lista, presiona «Enviar convocatoria»: cada persona recibe un correo para responder."
+     "texto": "Las respuestas se suman solas. Quien preside ve qué hora reúne a más personas, quién no puede y quién falta por contestar. Si falta alguien importante, le manda un recordatorio antes de decidir."
     },
     {
-     "clave": "acde3064469e1423",
+     "clave": "b48af1e59847d328",
      "tipo": "",
-     "texto": "Ahora Mary Ejemplo, invitada, ve en «Notificaciones» «Indicar tu disponibilidad» y abre la reunión."
+     "texto": "No hace falta que puedan todos. Pregúntate si están los indispensables, y entonces confirma."
     },
     {
-     "clave": "f5f396c616de6007",
+     "clave": "0f71f23f0e0f5734",
      "tipo": "",
-     "texto": "Marca las franjas en que puede; «Puedo en todas» las marca todas, y lo que no marque cuenta como «no puedo». Presiona «Guardar mi disponibilidad»."
+     "texto": "Al confirmar, todos reciben un correo con la fecha y la hora. Quienes tienen cuenta reciben también una notificación, y la reunión aparece en su agenda."
     },
     {
-     "clave": "3c6769ae5adb9aba",
+     "clave": "4773be284f369ef9",
      "tipo": "",
-     "texto": "De regreso con Juan: en «Tú decides el horario» ve quién respondió y la mejor opción. «Recordar» manda un correo a quien falta, como máximo uno cada dos horas."
-    },
-    {
-     "clave": "bd08543024072a63",
-     "tipo": "",
-     "texto": "Presiona «Confirmar este horario». Todos reciben un correo con la fecha y la hora; quienes tienen cuenta, además, la notificación «Reunión confirmada», y la reunión entra a su «Mi agenda»."
-    },
-    {
-     "clave": "be748090c9af3a3b",
-     "tipo": "",
-     "texto": "Para tenerla en Outlook o Teams presiona «Agregar a Outlook / Teams»; con «Descargar calendario ICS» la abres en otro calendario. Al terminar, quien preside presiona «Finalizar reunión»."
+     "texto": "Si usas Outlook, Teams u otro calendario, puedes llevarla ahí. Y después de la reunión, quien preside la marca como terminada, para que quede en el historial."
     }
    ]
   },
@@ -269,74 +259,59 @@
      "texto": "¿Cómo programar varias reuniones de una vez y que otra persona las presida?"
     },
     {
-     "clave": "c97f9406d7cb0d8e",
+     "clave": "79fa9142155837df",
      "tipo": "",
-     "texto": "Supongamos que Rocío Ejemplo, coordinadora, necesita programar varias reuniones en las próximas semanas, cada una con su presidente y sus convocados. En «Mi agenda», presiona «Convocar varias en tabla»."
+     "texto": "Al empezar el semestre, una coordinación tiene muchas reuniones por organizar: academias, tutorías, laboratorios. Cada una con su presidente y sus convocados. Aquí las programas todas de una vez."
     },
     {
-     "clave": "f5f597f4beadf8db",
+     "clave": "cf66629f23291975",
      "tipo": "",
-     "texto": "Primero elige el periodo y las horas que propones para todas las reuniones; aquí, de diez a una en los días hábiles. Presiona «en todos los días»."
+     "texto": "Conviene separar dos papeles. Tú convocas: reúnes a las personas y propones los horarios. Quien preside conoce el tema, ve las respuestas y decide la hora. Así no tienes que perseguir cada reunión."
     },
     {
-     "clave": "593844ab17cbd1ea",
+     "clave": "941ebae915a1938e",
      "tipo": "",
-     "texto": "En la tabla, cada renglón es una reunión: el asunto en la primera columna, quien la preside en la segunda y los convocados en las demás. En cada celda escribes el nombre o el correo y Traza FI completa la persona."
+     "texto": "Prepara tu lista antes de empezar. Puede ser en una hoja de cálculo, con un renglón por reunión: el asunto, quién la preside y a quiénes convocas."
     },
     {
-     "clave": "178527a7564f3e26",
+     "clave": "94ef8314e1c1e0b2",
      "tipo": "",
-     "texto": "Si ya tienes la lista en una hoja de cálculo, guárdala como CSV con ese mismo orden y presiona «Importar CSV». El archivo se lee en tu navegador y no se guarda en el servidor."
+     "texto": "En «Mi agenda» eliges convocar varias. Lo primero es el periodo y las horas que propones; serán las mismas para todas las reuniones, así que busca un horario que le sirva a la mayoría."
     },
     {
-     "clave": "0e701f5ed6454289",
+     "clave": "dfc43192e3022975",
      "tipo": "",
-     "texto": "Los correos que Traza FI no encuentra quedan en amarillo. El primero está mal escrito: haz clic, corrige el correo y presiona «Agregar»; como es de una cuenta, aparece Pedro Ejemplo."
+     "texto": "Después escribes tu lista en la tabla, o la subes desde tu hoja de cálculo, guardada como archivo CSV y con ese mismo orden."
     },
     {
-     "clave": "6d7fce70cc532b44",
+     "clave": "57aa59866934c413",
      "tipo": "",
-     "texto": "El otro es de una persona sin cuenta: escribe su nombre completo y presiona «Agregar». Recibirá un enlace por correo solo para responder su disponibilidad."
+     "texto": "Fíjate en lo que queda en amarillo: son correos que Traza FI no encontró. A veces es un error de escritura, y lo corriges. Otras veces es una persona sin cuenta: escribes su nombre, y ella responde desde un enlace que le llega por correo."
     },
     {
-     "clave": "2c6f93df2917dca8",
+     "clave": "dbe865f8b5f89f64",
      "tipo": "",
-     "texto": "Ya no hay celdas en amarillo. Presiona «Revisar y crear reuniones», revisa el resumen y presiona «Crear y enviar convocatorias». Cada persona recibe un solo correo con todas sus reuniones, y Juan, el aviso de que preside."
+     "texto": "Revisa el resumen y envía. Cada persona recibe un solo correo con todas sus reuniones, aunque sean varias, y Juan Ejemplo, el aviso de que preside."
     },
     {
-     "clave": "04890d8b114ba7ea",
+     "clave": "492b26e28aeb2929",
      "tipo": "",
-     "texto": "Ahora Mary Ejemplo. En «Reuniones», la pestaña «Responder disponibilidad» muestra sus dos invitaciones. Presiona «Elegir horarios» en la primera."
+     "texto": "Cada convocado marca a qué horas puede. Primero Mary Ejemplo, y luego Pedro Ejemplo, cada quien desde su cuenta. No tienen que ponerse de acuerdo entre ellos."
     },
     {
-     "clave": "d51cfcbefa3fe5d2",
+     "clave": "fc0aa1ae5cfe45d0",
      "tipo": "",
-     "texto": "Marca las franjas en las que puede, con clic en cada una o con «día» para el día completo, y presiona «Guardar mi disponibilidad»."
+     "texto": "Juan compara los horarios y ve quién puede, quién no y quién falta por responder. Si están los indispensables, puede confirmar aunque no coincidan todos."
     },
     {
-     "clave": "ad071e2bf8e82c4b",
+     "clave": "8eff84811f93faf2",
      "tipo": "",
-     "texto": "Pedro Ejemplo hace lo mismo desde su cuenta."
+     "texto": "Al confirmar, todos reciben la fecha y la hora por correo, y la reunión aparece en su agenda. Tú no tuviste que avisarle a nadie."
     },
     {
-     "clave": "64c38222ddc4c6eb",
+     "clave": "52e40576c05f05cd",
      "tipo": "",
-     "texto": "Juan Ejemplo, el presidente, abre la reunión. Solo él ve «Tú decides el horario»: la mejor opción es la franja con más coincidencias, con quién puede, quién no y quién falta por responder."
-    },
-    {
-     "clave": "3d933c40ececf9a4",
-     "tipo": "",
-     "texto": "En el ranking compara los mejores horarios. Puede confirmar aunque no coincidan todas las personas; Traza FI le pide confirmarlo. Presiona «Confirmar este horario»."
-    },
-    {
-     "clave": "37deb279cbb7cc69",
-     "tipo": "",
-     "texto": "Todas las personas reciben un correo con la fecha y la hora, la reunión aparece en su «Mi agenda», y con «Descargar calendario ICS» la agregan a Outlook y Teams."
-    },
-    {
-     "clave": "778148013d09c4d4",
-     "tipo": "",
-     "texto": "Rocío, que convocó sin presidir, sigue viendo las reuniones y su avance en «Mis reuniones»: estado, respuestas y cuántas personas coinciden en el mejor horario. Con «Crear reuniones similares» repite el ejercicio con las mismas personas y el mismo presidente."
+     "texto": "A ti te queda el panorama completo: qué reuniones ya tienen fecha, cuáles siguen esperando respuestas y dónde conviene insistir. Y la próxima vez, puedes repetir una reunión con las mismas personas sin capturarlas de nuevo."
     }
    ]
   },
@@ -423,49 +398,49 @@
      "texto": "Al firmar en Traza FI, cada documento queda registrado con una huella única. Si después alguien cambia una sola letra, la huella ya no coincide, y cualquiera puede comprobarlo."
     },
     {
-     "clave": "9cea235532d6a488",
+     "clave": "70befcb60bde7c0b",
      "tipo": "",
-     "texto": "Abre el menú, entra a «Firmas de documentos» y quédate en «Por firmar». Arriba están las constancias y trámites de cualquier departamento que esperan tu firma; abajo, las solicitudes de firma, y las tuyas dicen «te toca firmar»."
+     "texto": "Todo lo que espera tu firma llega a un solo lugar, sin importar quién la pida: una coordinación, Titulación o un colega que te manda un PDF. Está en «Firmas de documentos», y ahí ves cuáles esperan por ti."
     },
     {
-     "clave": "989cec312119a27c",
+     "clave": "9485c5f366ee9618",
      "tipo": "",
-     "texto": "Presiona el título de la solicitud. En «Documentos» abre cada archivo con «original»; junto al nombre está su huella SHA-256, que permite saber si alguien cambió el archivo."
+     "texto": "Antes de firmar, abre el documento y léelo. Revisa que los nombres estén bien escritos, que las fechas sean correctas y que las cantidades coincidan. Es tu última oportunidad: después de tu firma, cualquier cambio se nota."
     },
     {
-     "clave": "f0bbbe082872459d",
+     "clave": "544219031c989532",
      "tipo": "",
-     "texto": "En «Dónde va tu firma», arrastra el recuadro verde al lugar que te corresponde y cambia su tamaño desde la esquina. Los recuadros grises son de quienes ya firmaron."
+     "texto": "Luego decides dónde va tu firma. Llevas el recuadro verde hasta el espacio que te toca y ajustas su tamaño. Si otras personas ya firmaron, ves sus lugares en gris, para no encimarte."
     },
     {
-     "clave": "e35ee4be6ad4a844",
+     "clave": "56c29daa29c18a0c",
      "tipo": "",
-     "texto": "En «¿Cómo vas a firmar?», la «Firma electrónica» todavía dice «Aún no autorizada», así que queda marcada «Firma autógrafa (garabato)»."
+     "texto": "¿El documento lleva tu firma en varios lugares, por ejemplo, al pie de cada hoja? Agrega un recuadro para cada uno, en la página que corresponda. Firmas una sola vez, y tu firma queda en todos."
     },
     {
-     "clave": "022c52525f31388b",
+     "clave": "fce657cf8d801281",
      "tipo": "",
-     "texto": "Traza tu firma en «Dibuja tu firma aquí (dedo, lápiz o ratón)». Si no te gustó, presiona «Borrar». También puedes presionar «Capturarla con mi celular (QR)» y firmar en el teléfono; ese código sirve una vez y vence en 10 minutos."
+     "texto": "Hay tres formas de poner tu firma. Si ya la guardaste, aparece sola. Si no, la dibujas en la computadora. O la dibujas con el dedo en tu celular, y de ahí pasa a la pantalla."
     },
     {
-     "clave": "5723d126edcd6e32",
+     "clave": "2743eb51a07abeb0",
      "tipo": "",
-     "texto": "Presiona «Firmar con mi garabato». Tu firma se estampa de una vez en todos los documentos de la solicitud. Si no estás de acuerdo, escribe el motivo en «Rechazar con motivo» y presiona «Rechazar»."
+     "texto": "Si estás de acuerdo, firmas, y el turno pasa a la siguiente persona. Si algo está mal, no firmes por compromiso: rechaza el documento y explica el motivo, para que quien lo envió lo corrija."
     },
     {
-     "clave": "3dad4882b2e784ca",
+     "clave": "989dff5c5f12c65e",
      "tipo": "",
-     "texto": "Aparece «Firmado.». En «Firmantes» tu estado cambia a «firmado» y cada documento tiene su enlace «firmado»; la solicitud pasa a quien sigue o queda completa."
+     "texto": "Tu firma queda dentro del PDF, con tu nombre y la fecha. Desde ese momento, el archivo tiene su huella registrada."
     },
     {
-     "clave": "a1a0f9012f82d569",
+     "clave": "21c353a591057ca0",
      "tipo": "",
-     "texto": "Ahora Juan Ejemplo, que recibió el PDF, entra a «Verificar un PDF». No necesita iniciar sesión. Elige el archivo tal como lo recibió y presiona «Verificar»; el archivo no se guarda."
+     "texto": "Ahora, del otro lado. Juan Ejemplo recibió el PDF y quiere saber si es auténtico. No necesita cuenta ni tiene que preguntarte: sube el archivo a «Verificar un PDF», tal como lo recibió. Si lo imprime y lo escanea, esa copia ya no se puede comprobar."
     },
     {
-     "clave": "b2feb9f12ccf893e",
+     "clave": "e16351c2c71a77dd",
      "tipo": "",
-     "texto": "Si nadie lo cambió, ve «✔ El archivo es íntegro», con quién firmó, cuándo y con qué código. Si alguien lo alteró, ve «✖ El archivo fue modificado»; y si no salió de Traza FI, «El archivo no está en el registro»."
+     "texto": "Hay tres respuestas posibles. El archivo está íntegro, y dice quién lo firmó y cuándo. Fue modificado: alguien lo alteró después. O no está en el registro, porque no salió de Traza FI."
     }
    ]
   },
@@ -841,44 +816,74 @@
      "texto": "¿Cómo empezar tu trámite de grado y tu examen previo?."
     },
     {
-     "clave": "843fe7697bc3aad3",
+     "clave": "f641d6e86955d150",
      "tipo": "",
-     "texto": "Abre el menú y entra a «Mi trámite de grado»; cuando ya lo hayas comenzado, lo encontrarás dentro de «Obtención de grado». Marca el aviso de privacidad y presiona «Comenzar mi trámite de grado». Arriba siempre aparece «Tu siguiente paso» con un solo botón: síguelo."
+     "texto": "En este camino participan cuatro: tú, que reúnes, propones y das seguimiento; tu director, que avala la tesis; tu sínodo, que la lee y te examina; y Estudios Avanzados, que revisa y programa. Nadie más va a empujar tu trámite: eso te toca a ti."
     },
     {
-     "clave": "e56c809dc862bf80",
+     "clave": "8efdf5145eff9775",
      "tipo": "",
-     "texto": "En «Tus datos y los de tu director» captura tu nombre como irá en tu grado, tu número de cuenta, programa, título y modalidad, y el «Correo (obligatorio)» de tu director: ahí le llega su enlace para firmar. Presiona «Guardar mis datos»."
+     "texto": "Empieza cuando tu director y tú estén de acuerdo en que la tesis está terminada. En el examen previo, tu sínodo la lee completa y te dice qué corregir. Así llegas al examen de grado sin sorpresas."
     },
     {
-     "clave": "e0529523961da21f",
+     "clave": "ea0d9bbc2ef2391f",
      "tipo": "",
-     "texto": "En «Requisitos del examen previo» presiona «Subir PDF» en cada documento y luego «Enviar a validación». Estos también cuentan para el examen definitivo."
+     "texto": "El trámite se abre en Traza FI, en «Mi trámite de grado». Ahí registras tus datos y los de tu director. Cuida dos cosas: que el título sea idéntico al de tu protocolo registrado, y que el correo de tu director esté bien escrito."
     },
     {
-     "clave": "443ffd2a0474fb79",
+     "clave": "82f209554480227c",
      "tipo": "",
-     "texto": "Ahora Mary Ejemplo, Auxiliar de Estudios Avanzados, entra a «Obtención de grado» y luego a «Validar trámites de grado», abre tu trámite y en cada documento presiona «Formato correcto y legible», o escribe qué corregir y presiona «Devolver». Si te devuelven uno, presiona «Reemplazar» y vuelve a enviarlo."
+     "texto": "Para el examen previo necesitas tres documentos, y cada uno sale de un lugar distinto: el registro de tu protocolo, la constancia de autenticidad, que firma el coordinador de tu programa, y tu folio de egresados. Pídelos al mismo tiempo. También cuentan para el examen de grado."
     },
     {
-     "clave": "ec6c23fc080688ca",
+     "clave": "38afd0d38d03a8ff",
      "tipo": "",
-     "texto": "En «Propuesta del examen previo», con tu director, elige cinco propietarios y dos suplentes, cada uno con su correo; a lo más un externo al NAB entre propietarios y uno entre suplentes."
+     "texto": "Estudios Avanzados revisa que cada documento sea el correcto y se lea bien. Si está bien, queda validado. Si no, te lo devuelve con una observación, lo corriges y lo envías otra vez."
     },
     {
-     "clave": "ec84b9bfa7738fca",
+     "clave": "1c5d177aafaf3652",
      "tipo": "",
-     "texto": "Elige «Fecha propuesta» y «Hora propuesta», con al menos 10 días hábiles, el «Modelo de tesis» y si es «Presencial» o «En línea». Presiona «Guardar y enviar a firma». En «Firmas de la propuesta» ves quién falta y puedes «Reenviar enlace»."
+     "texto": "Mientras tanto, define con tu director a tu sínodo. Son siete personas: cinco propietarios y dos suplentes, que entran si alguien falta. Casi todos pertenecen al núcleo académico de tu programa; solo puede haber un externo entre los propietarios y otro entre los suplentes."
     },
     {
-     "clave": "caf7780a56718181",
+     "clave": "b2c4f3f9cb03689d",
      "tipo": "",
-     "texto": "Mary presiona «Programar el examen previo»; Rocío Ejemplo firma las invitaciones y cada sinodal acusa de recibido. Entrega tu tesis a cada integrante."
+     "texto": "Elige a quienes conozcan tu tema, y pregunta a tu coordinador si tu plan permite que tu director sea parte del sínodo, porque cambia de un programa a otro."
     },
     {
-     "clave": "ff906810dbb30541",
+     "clave": "ea400e72e6cd4017",
      "tipo": "",
-     "texto": "Después de tu examen previo, Mary presiona «Registrar el examen previo» y se abre tu examen definitivo."
+     "texto": "Habla con cada persona antes de proponerla. Pregúntale si acepta, si puede leer la tesis en esas semanas, qué días tiene libres y a qué correo escribirle. Con esa conversación evitas la mayoría de los retrasos."
+    },
+    {
+     "clave": "721365a1d6bec3d7",
+     "tipo": "",
+     "texto": "Ahora la fecha. El plazo empieza cuando todos los documentos están validados y todas las firmas completas. Desde ese día deben pasar por lo menos diez días hábiles. Propón quince, para tener margen si una firma se retrasa."
+    },
+    {
+     "clave": "5f7dfd1b5fbc7b50",
+     "tipo": "",
+     "texto": "Decidan también si será presencial o en línea. En línea, tu director organiza la reunión, la graba y entrega el reporte de observaciones en los tres días hábiles siguientes."
+    },
+    {
+     "clave": "a1f868dcf1583bce",
+     "tipo": "",
+     "texto": "Entrega la tesis a los siete y entonces envía la propuesta. A tu director y a cada sinodal les llega un correo para firmar. Aquí es donde más se detienen los trámites: si falta alguien, no esperes, llámale."
+    },
+    {
+     "clave": "5d7ae5b1d1ed4172",
+     "tipo": "",
+     "texto": "En tu trámite siempre puedes ver quién ya firmó y quién falta, y volver a mandarle el correo."
+    },
+    {
+     "clave": "089861e1c718dd45",
+     "tipo": "",
+     "texto": "Con todo completo, Estudios Avanzados fija la fecha, la Coordinación firma las invitaciones y cada sinodal confirma que recibió la suya. Las confirmaciones deben estar listas dos días antes del examen."
+    },
+    {
+     "clave": "5f60e2f67ff3abba",
+     "tipo": "",
+     "texto": "Del examen previo sales con observaciones. Atiéndelas con tu director: la tesis corregida es la que vas a defender. Cuando Estudios Avanzados registra que presentaste el examen, se abre la siguiente etapa."
     },
     {
      "clave": "08e266485ea07b11",
@@ -886,34 +891,44 @@
      "texto": "¿Cómo reunir tus requisitos y cotejar tus originales?."
     },
     {
-     "clave": "ae447c5e190dadf6",
+     "clave": "653887ef89a1c6fd",
      "tipo": "",
-     "texto": "En «1. Reúne tus requisitos» captura la «Fecha de registro de tu última calificación»: de ella dependen los plazos; si pasaron más de 6 meses, se pide autorización de la Comisión Académica."
+     "texto": "Ahora armas tu expediente. Empieza por lo que depende de otros: la constancia y la donación del libro en la biblioteca, las fotografías y los pagos. Al final van la tesis corregida y su resumen."
     },
     {
-     "clave": "22af98d89f8b9110",
+     "clave": "438d2b66252aac17",
      "tipo": "",
-     "texto": "Presiona «Pedir el voto aprobatorio»: tu director lo firma en línea con su enlace. Luego «Revisar mi formato» y «Firmar mi formato» de datos del interesado."
+     "texto": "Cuidado con los pagos. El recibo del examen solo vale en el mismo año en que lo pagas. Si tu examen puede pasar a enero, espera a tener clara la fecha."
     },
     {
-     "clave": "116cc1cebff77706",
+     "clave": "55ae6c98b515fc88",
      "tipo": "",
-     "texto": "Sube tus PDF por grupo, incluida tu tesis final, y presiona «Enviar a validación». Mary valida cada uno con «Formato correcto y legible»."
+     "texto": "Revisa cuánto tiempo ha pasado desde tu última calificación. Hasta seis meses, sigues sin más requisitos. Hasta dos años, necesitas la autorización de la Comisión Académica de tu programa. Hasta cuatro, además, aprobar un examen de suficiencia. Después de ese plazo ya no es posible."
     },
     {
-     "clave": "60e22aa491729117",
+     "clave": "1232c92a1f1fec68",
      "tipo": "",
-     "texto": "En cualquier momento después, lleva tus originales a Estudios Avanzados, con la Auxiliar de Estudios Avanzados; también puede llevarlos un amigo o familiar. Solo se comparan y se devuelven: no se sellan ni se piden copias."
+     "texto": "Pide a tu director el voto aprobatorio cuando ya haya revisado la tesis corregida. Con esa firma declara que está lista para defenderse. Si tienes codirector o tutor, ellos también lo firman."
     },
     {
-     "clave": "c4a224042a6cd26b",
+     "clave": "742b91c68dbe3292",
      "tipo": "",
-     "texto": "Mary presiona «Cotejado con el original» en cada documento. Con todo completo, captura las fechas y presiona «Registrar cotejo y emitir oficio»."
+     "texto": "En tu trámite está la lista completa, con el estado de cada requisito. Puedes entregarlos poco a poco y en el orden que quieras. Lee con calma tu formato de datos antes de firmarlo: es el momento de corregir un acento o una fecha."
     },
     {
-     "clave": "493f7885f57baeed",
+     "clave": "f437149149846333",
      "tipo": "",
-     "texto": "Rocío Ejemplo firma el oficio de cotejo. Sin ese oficio firmado no puedes enviar tu propuesta de sínodo."
+     "texto": "Falta el cotejo: comprobar que tus PDF son iguales a los originales. Llevas certificados, cédulas y recibos a Estudios Avanzados, los comparan y te los devuelven ahí mismo."
+    },
+    {
+     "clave": "2ad1f3650ffba7c1",
+     "tipo": "",
+     "texto": "Puedes ir desde que envías tus archivos, sin esperar al final, y también puede ir por ti un amigo o familiar. Aprovecha la visita para entregar tus fotografías."
+    },
+    {
+     "clave": "a961194cb587a556",
+     "tipo": "",
+     "texto": "Con todo validado y cotejado, la Coordinación firma tu oficio de cotejo. Ese oficio es la llave de la siguiente etapa: sin él no puedes enviar la propuesta de tu sínodo."
     },
     {
      "clave": "11859d3abaa8fca6",
@@ -921,24 +936,34 @@
      "texto": "¿Cómo proponer tu sínodo y la fecha de tu examen de grado?."
     },
     {
-     "clave": "96a008cab2054513",
+     "clave": "3d6aa04bf97e90ce",
      "tipo": "",
-     "texto": "En «2. Propón sínodo y fecha del examen definitivo» aparece el sínodo de tu previo; ajústalo si hace falta."
+     "texto": "Para el examen de grado vuelves a proponer sínodo y fecha. Conserva a las mismas personas si puedes, porque ya conocen tu tesis. Cambia solo a quien no pueda continuar. Y si invitas a alguien de fuera de la UAEMéx, empieza antes, porque hay que darlo de alta en Control Escolar."
     },
     {
-     "clave": "aad6be6f41dc33e8",
+     "clave": "d8bd32b4ab331ded",
      "tipo": "",
-     "texto": "Elige «Fecha» y «Hora», con al menos 10 días hábiles, y la «Modalidad del examen». La firma electrónica UAEMéx de cada sinodal debe estar vigente al menos un mes después del examen. Presiona «Guardar y enviar a firma»."
+     "texto": "Hay una pregunta nueva para cada sinodal: ¿hasta cuándo está vigente tu firma electrónica de la UAEMéx? Con ella se firma el acta, y debe servir por lo menos un mes después del examen. Si vence antes, pídele que la renueve desde ahora."
     },
     {
-     "clave": "e548aefd9ce2b1e8",
+     "clave": "ee9e5a5dc792fa88",
      "tipo": "",
-     "texto": "Ahora Pedro Ejemplo, sinodal, abre su enlace: responde «Tesis concluida», «Tesis entregada a usted» y «Revisión en el periodo solicitado», confirma la vigencia de su firma, que aparece si ya está en su perfil o la escribe si falta, y firma."
+     "texto": "La fecha sigue la misma regla: diez días hábiles como mínimo, quince para tener margen. Acuérdala con los siete antes de proponerla."
     },
     {
-     "clave": "6cd6e89324e24628",
+     "clave": "d4127db88d998b9d",
      "tipo": "",
-     "texto": "En «Firmas de tu propuesta» ves quién falta y una alerta si la firma de alguien vence antes. Si alguien contesta «No», Estudios Avanzados decide si la valida o la devuelve."
+     "texto": "Al enviar la propuesta, cada sinodal recibe tres preguntas: si la tesis está concluida, si ya la tiene y si puede revisarla en esas fechas. Un solo no detiene el examen, hasta que Estudios Avanzados decida si continúa o si ajustas la propuesta."
+    },
+    {
+     "clave": "783d62a00bc3c1ab",
+     "tipo": "",
+     "texto": "Cada quien anota también cuándo ingresó a la Universidad, porque de eso dependen los cargos: preside quien tiene más antigüedad, y el secretario es quien tiene menos, siempre que sea de tu programa."
+    },
+    {
+     "clave": "73cc332dbb382129",
+     "tipo": "",
+     "texto": "Otra vez, el seguimiento es tuyo. Tu trámite te muestra quién falta y te avisa si una firma electrónica vence antes de tiempo."
     },
     {
      "clave": "3a9671c3a6c7f556",
@@ -946,29 +971,34 @@
      "texto": "¿Qué sigue cuando tu sínodo ya firmó?."
     },
     {
-     "clave": "28c72dc56f0c4c8c",
+     "clave": "8cb0feb2e242aa51",
      "tipo": "",
-     "texto": "Mary llena el formato de revisión y captura fecha, hora y lugar; preside quien tiene más antigüedad. Presiona «Registrar programación»."
+     "texto": "Con todas las firmas, Estudios Avanzados hace la última revisión: que tu nombre, tu fecha de nacimiento y tus créditos coincidan en el sistema escolar y en tus documentos. Si algo no coincide, el examen no se puede programar."
     },
     {
-     "clave": "5a42f392222e0f6b",
+     "clave": "95d84330ec269481",
      "tipo": "",
-     "texto": "Rocío firma las invitaciones y cada sinodal presiona «Acusar de recibido». Entrega tu trabajo final a cada uno."
+     "texto": "Después se programa el examen, la Coordinación firma las invitaciones y cada sinodal confirma la suya, igual que en el examen previo."
     },
     {
-     "clave": "0bd84e575d31e375",
+     "clave": "7dfe0398bef82ad7",
      "tipo": "",
-     "texto": "Después del examen, Mary registra el resultado: «Aprobado por unanimidad», «Aprobado por mayoría» o «Aplazado»."
+     "texto": "A ti te tocan tres cosas: entregar la tesis final a los siete, con tiempo para que la lean; preparar tu exposición; y repasar cómo atendiste cada observación, porque es natural que te lo pregunten."
     },
     {
-     "clave": "171e1a3fa7b8b250",
+     "clave": "c1a4bf2768ed96ea",
      "tipo": "",
-     "texto": "En las 48 horas siguientes registra tu grado en el SICDE, escribe el «Folio de seguimiento del SICDE» y presiona «Guardar folio»."
+     "texto": "El sínodo decide el resultado: aprobado por unanimidad, aprobado por mayoría o aplazado. Si es aplazado, propones otra fecha y lo presentas de nuevo."
     },
     {
-     "clave": "2bf550c91046f804",
+     "clave": "a15ea63027d5f837",
      "tipo": "",
-     "texto": "Con las constancias firmadas, Mary concluye el expediente y ves «¡Felicidades! Tu trámite concluyó»."
+     "texto": "Si aprobaste, no celebres todavía sin hacer esto: tienes cuarenta y ocho horas para registrar tu grado en el SICDE, el portal de alumnos de Control Escolar. Te dará un folio; anótalo en tu trámite, porque sin él no se cierra tu expediente."
+    },
+    {
+     "clave": "d748f192a5c36fcf",
+     "tipo": "",
+     "texto": "Por último, la Coordinación firma las constancias de tu sínodo y Estudios Avanzados integra tu expediente. Te llega el aviso, y tu trámite queda concluido."
     }
    ]
   },
@@ -2925,6 +2955,88 @@
      "clave": "7bac4d9dd7f1e7e3",
      "tipo": "",
      "texto": "Presiona «Descargar». Un solo archivo baja tal cual; dos o más llegan juntos en una carpeta comprimida, listos para imprimir y firmar."
+    }
+   ]
+  },
+  {
+   "numero": "39",
+   "guion": "profesor/firmas/01_mandar_un_pdf_a_firma",
+   "titulo": "¿Cómo mandar a firma cualquier PDF?",
+   "parrafos": [
+    {
+     "clave": "95aacd8558916dfc",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo mandar a firma cualquier PDF?"
+    },
+    {
+     "clave": "a99779bd526971f1",
+     "tipo": "",
+     "texto": "Tienes un PDF que necesita la firma de otra persona: una minuta, una carta, una constancia. Puedes imprimirlo, llevarlo, esperar y escanearlo. O puedes mandarlo por Traza FI y recibirlo firmado."
+    },
+    {
+     "clave": "c5e19cfbbd1633cb",
+     "tipo": "",
+     "texto": "Primero, deja lista la versión definitiva. Revisa el texto por última vez y deja espacio para cada firma; el nombre y la fecha se agregan solos al firmar. Una vez enviado, el archivo ya no cambia: si encuentras un error, cancelas la solicitud y mandas otra."
+    },
+    {
+     "clave": "a15015eca78a50e6",
+     "tipo": "",
+     "texto": "Después decide quiénes firman y en qué orden. Si alguien debe dar su visto bueno antes, el documento pasa de uno a otro. Si el orden no importa, todos lo reciben a la vez. Y si tú también firmas, inclúyete en la lista."
+    },
+    {
+     "clave": "8d0bbb28942a18b4",
+     "tipo": "",
+     "texto": "La solicitud se hace en «Firmas de documentos»: le pones un título que cualquiera entienda, subes tu PDF y eliges a las personas. Si alguien debe firmar en varias hojas, díselo en el mensaje. Todas las personas necesitan cuenta en Traza FI."
+    },
+    {
+     "clave": "0a74bebe8771cb83",
+     "tipo": "",
+     "texto": "Al enviarla, quien debe firmar recibe una notificación en Traza FI y también un correo con el enlace al documento. Si firman en orden, a cada persona le llega cuando es su turno. En vacaciones no salen correos: se envían al regreso."
+    },
+    {
+     "clave": "ad26d7afe330b0ae",
+     "tipo": "",
+     "texto": "Ahora, del lado de quien firma. Elena Ejemplo abre el documento, lo lee y elige el lugar exacto de su firma: mueve el recuadro verde hasta el espacio que le toca y ajusta el tamaño. Ese lugar lo decide quien firma, no quien envía."
+    },
+    {
+     "clave": "71355c50c1f894c6",
+     "tipo": "",
+     "texto": "¿El documento lleva su firma en varios lugares, por ejemplo, al pie de cada hoja? Agrega un recuadro para cada uno, en la página que corresponda. Firma una sola vez, y la firma queda en todos."
+    },
+    {
+     "clave": "fc51c181a2e85f7c",
+     "tipo": "",
+     "texto": "Para firmar tiene tres opciones. Si ya guardó su firma, aparece sola. Si no, la dibuja en la computadora, y puede guardarla para la próxima vez. O la dibuja con el dedo en su celular."
+    },
+    {
+     "clave": "6298525fec018a40",
+     "tipo": "",
+     "texto": "Con el celular es así: escanea el código que aparece en la pantalla, dibuja su firma y la envía. En segundos está en la computadora, en su lugar. El código sirve una sola vez y dura diez minutos."
+    },
+    {
+     "clave": "7a3b4cd03c635d22",
+     "tipo": "",
+     "texto": "También puede hacerlo todo en el celular, sin computadora: abre Traza FI, lee el documento, mueve el recuadro a su lugar y firma con el dedo."
+    },
+    {
+     "clave": "fd44550384e8b7dd",
+     "tipo": "",
+     "texto": "Elena dibuja la suya y la guarda, para no repetirla la próxima vez. Al confirmar, su firma queda dentro del PDF, con su nombre, la fecha y un código."
+    },
+    {
+     "clave": "65a6eb24c1a08498",
+     "tipo": "",
+     "texto": "Si no estuviera de acuerdo, podría rechazarlo y explicar por qué. En ese caso corriges el archivo y haces una solicitud nueva."
+    },
+    {
+     "clave": "ee9a1f1304bae27c",
+     "tipo": "",
+     "texto": "De tu lado sigues el avance: quién firmó, quién falta y quién lo rechazó. Con la última firma, la solicitud queda completa y descargas el PDF firmado."
+    },
+    {
+     "clave": "42cf07a795a18e11",
+     "tipo": "",
+     "texto": "Comparte ese archivo tal como lo descargaste. Cualquiera puede subirlo a «Verificar un PDF» y comprobar que nadie lo cambió. Si lo imprimes y lo escaneas, esa copia ya no se puede comprobar."
     }
    ]
   },

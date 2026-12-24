@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · El proceso de obtención de grado</title>
+<!-- Láminas del video 11: el proceso explicado con dibujos; el sitio solo se ve unos segundos. Sirven en horizontal y en vertical. Estilo y piezas comunes: estilo.css; motor: laminas.js.
+     Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<style>
+.papeles{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}.papeles.dos{grid-template-columns:1fr 70px 1fr;padding:0 90px;align-items:center}
+.papel{background:#fff;border-top:8px solid var(--c1);border-radius:3px;padding:18px 20px;color:#384033;min-height:232px;display:flex;flex-direction:column}
+.papel b{font-size:23px;line-height:1.15;min-height:54px}.papel u{display:block;height:9px;background:#DCE3DC;border-radius:2px;margin:8px 0;text-decoration:none}.papel u.ma{background:#D98A4E}
+.papel em{font-style:normal;font-weight:700;font-size:18px;color:#A15C17;margin-top:auto}.papel:nth-child(2){border-color:var(--c2)}.papel:nth-child(3){border-color:var(--c3)}
+.igual{font-size:84px;font-weight:800;color:var(--oro);text-align:center}.papeles .flecha{font-size:60px;text-align:center}
+.ramas{display:grid;grid-template-columns:230px 1fr;gap:34px;align-items:center}.ramas .per svg{width:130px;height:130px}.ramas .per b{font-size:23px}
+.siete{display:grid;grid-template-columns:5fr 2fr;gap:44px;text-align:center}.gpo b{font-size:24px;color:#fff}.ext0{display:contents}.pjs{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px;margin-bottom:12px}
+.pj{position:relative;transition:color .8s ease}.pj svg{width:100%;max-width:112px;height:auto;aspect-ratio:1}
+.lamina[data-l=E].p4 .gpo .pj:nth-child(2){color:var(--c3)!important}
+.ley{display:grid;gap:10px;font-size:21px;font-weight:600;color:var(--verde)}.ley span{display:flex;align-items:center;gap:12px}.ley i{width:24px;height:24px;border-radius:3px;flex:0 0 24px}
+.globos{display:grid;gap:15px}.globos div{background:var(--caja);border-left:6px solid var(--oro);border-radius:3px;padding:15px 22px;font-size:25px;font-weight:600;width:max-content;max-width:88%}.globos .de{justify-self:end;background:var(--verde2);color:#fff}
+.dias{display:grid;grid-template-columns:repeat(8,1fr);gap:9px}.dias i{font-style:normal;height:86px;border-radius:3px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:27px;font-weight:800;color:#fff;background:var(--caja);transition:background .7s ease}
+.dias .cero{font-size:18px;background:#55665A}.dias .ex{font-size:20px}.lamina[data-l=G]:is(.p2,.p3) .hab{background:var(--c1)}.lamina[data-l=G].p3 .mar{background:var(--c2)}.lamina[data-l=G].p3 .ex{background:var(--c3)}
+.firmas{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}.firmas.cambio{grid-template-columns:repeat(7,1fr)}.firmas .pj{text-align:center}.fm s{position:absolute;right:2px;bottom:4px;width:32px;height:32px;border-radius:50%;background:#3f8f4a;color:#fff;font-size:19px;font-weight:800;text-decoration:none;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.3);transition:all .45s ease}
+.lamina[data-l=I]:is(.p2,.p3) .fm:not(.f5) s{opacity:1;transform:none}.f0 s{transition-delay:0s}.f1 s{transition-delay:.2s}.f2 s{transition-delay:.4s}.f3 s{transition-delay:.6s}.f4 s{transition-delay:.8s}.f6 s{transition-delay:1s}.f7 s{transition-delay:1.2s}
+.lamina[data-l=I].p3 .f5{color:var(--c3)!important;animation:late 1.2s ease-in-out infinite}.lamina[data-l=Q].p2 .pj:nth-child(3){color:var(--c2)!important}.lamina[data-l=Q].p3 .pj:nth-child(3){color:var(--c3)!important}
+.anios{display:grid;grid-template-columns:1fr 1fr;gap:26px}.lin{display:flex;align-items:center;gap:10px;margin:22px 0;font-size:20px}.lin b{background:var(--verde2);color:#fff;border-radius:3px;padding:9px 13px}.lin i{flex:1;height:6px;background:var(--oro)}.lin .corte{background:repeating-linear-gradient(90deg,var(--rojo) 0 10px,transparent 10px 20px)}.anios p{display:flex;align-items:center;gap:10px}
+.tiempo{display:flex;gap:4px}.tiempo i{font-style:normal;height:62px;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;color:#fff;font-weight:800;font-size:21px;border-radius:2px;transform-origin:left}
+.vig{position:relative;height:250px}.vig .riel{position:absolute;left:0;right:0;top:62px;height:6px;background:var(--linea)}.mk{position:absolute;top:0;width:0}.mk b{position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:22px;color:#fff}.mk:after{content:"";position:absolute;left:-3px;top:36px;width:6px;height:200px;background:var(--oro)}
+.vig>i{position:absolute;left:0;height:58px;border-radius:2px;font-style:normal;color:#fff;font-weight:800;font-size:21px;display:flex;align-items:center;padding-left:18px;transform-origin:left}.vig .bien{top:94px;width:80%;background:var(--c1)}.vig .malo{top:176px;width:47%;background:var(--c3)}
+.ant{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;align-items:end;height:220px}.ba{text-align:center;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}.ba i{display:block;background:#55665A;border-radius:3px 3px 0 0}.ba b{font-size:20px;color:#fff}.pre i{background:var(--c2)}.sec i{background:var(--c1)}
+.cmp{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:9px}.cmp>*{font-style:normal;min-height:58px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;background:var(--caja);border-radius:3px;color:#fff}.cmp>b{background:#2F5A41}.cmp em{justify-content:flex-start;padding-left:18px;border-left:6px solid var(--oro)}.cmp .z{background:none}
+@media(max-width:700px){
+.papeles{grid-template-columns:1fr;gap:9px}.papel{min-height:0;padding:9px 12px;border-top-width:5px}.papel b{font-size:16px;min-height:0}.papel em{font-size:13.5px;margin-top:4px}.papel u{height:6px;margin:4px 0}.papeles:not(.dos) u+u{display:none}
+.papeles.dos{grid-template-columns:1fr 34px 1fr;padding:0}.papeles.dos .papel{min-height:150px}.igual{font-size:44px}.papeles .flecha{font-size:30px}
+.ramas{grid-template-columns:1fr;gap:10px}.ramas .per svg{width:78px;height:78px}.ramas .per b{font-size:16px}
+.siete{grid-template-columns:1fr;gap:12px}.gpo b{font-size:16px}.pjs{margin-bottom:4px;justify-content:center;grid-template-columns:repeat(var(--n),62px)}
+.ley{font-size:14.5px;gap:7px}.ley i{width:17px;height:17px;flex-basis:17px}.globos{gap:10px}.globos div{font-size:16px;padding:10px 13px}
+.dias{grid-template-columns:repeat(4,1fr);gap:5px}.dias i{height:42px;font-size:17px}.dias .cero{font-size:13px}.dias .ex{font-size:14px}
+.firmas,.firmas.cambio{grid-template-columns:repeat(4,1fr)}.fm s{width:22px;height:22px;font-size:13px}.anios{grid-template-columns:1fr;gap:10px}.lin{margin:9px 0;font-size:14px}.lin b{padding:5px 9px}
+.tiempo i{height:40px;font-size:13px;padding-right:6px}.vig{height:200px}.mk b{font-size:14px}.vig>i{font-size:14px;height:44px;padding-left:10px}.vig .malo{top:152px;width:29%;white-space:normal;font-size:11.5px;line-height:1.15;padding:0 6px}.mk:after{height:164px}
+.ant{gap:8px;height:190px}.ba b{font-size:12.5px}.cmp>*{font-size:14px;min-height:44px}.cmp em{padding-left:9px}.cmp{gap:5px}}
+</style>
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>Cuatro participantes</h1>
+  <p class="sub">Cada quien hace su parte; tú llevas el hilo.</p>
+  <div class="cuerpo">
+  <div class="est muchas" style="--n:4"><div class="per " data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Tú</b><span>Reúnes, propones y das seguimiento.</span></div><div class="per " data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Tu director</b><span>Avala tu tesis y firma.</span></div><div class="per " data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Tu sínodo</b><span>Lee tu tesis y te examina.</span></div><div class="per " data-p="4" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Estudios Avanzados</b><span>Revisa y programa.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>El examen previo: una revisión a fondo</h1>
+  <p class="sub">Para llegar al examen de grado con la tesis lista.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per " data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Tesis terminada</b><span>Tú y tu director lo acuerdan.</span></div><div class="per " data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Tu sínodo la lee</b><span>Completa.</span></div><div class="per " data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Observaciones</b><span>Qué debes corregir.</span></div></div><div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>Tres documentos, tres lugares</h1>
+  <p class="sub">Pídelos al mismo tiempo.</p>
+  <div class="cuerpo">
+  <div class="papeles"><div class="papel" data-p="1"><b>Registro de protocolo</b><u></u><u></u><em>Secretaría de Ciencias</em></div><div class="papel" data-p="2"><b>Constancia de autenticidad</b><u></u><u></u><em>Coordinador de tu programa</em></div><div class="papel" data-p="3"><b>Folio de egresados</b><u></u><u></u><em>Sistema de Seguimiento de Egresados</em></div></div><div class="lema" data-p="4">También cuentan para tu examen de grado</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="D">
+  <h1>Alguien revisa cada documento</h1>
+  <p class="sub">Que sea el correcto y se lea bien.</p>
+  <div class="cuerpo">
+  <div class="ramas"><div class="ent" data-p="1"><div class="per " style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Tu documento</b></div></div><div class="reng"><div data-p="2"><span class="marca">✓</span><span><b>Validado.</b> Ya no lo tocas.</span></div><div class="no" data-p="3"><span class="marca x">!</span><span><b>Devuelto</b> con una observación: lo corriges y lo envías otra vez.</span></div></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="E">
+  <h1>Tu sínodo: siete personas</h1>
+  <p class="sub">Leen tu tesis y te examinan.</p>
+  <div class="cuerpo">
+  <div class="siete"><div class="gpo" data-p="1"><div class="pjs" style="--n:5"><div class="ext0"><div class="pj " style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg></div><div class="pj " style="color:var(--c1)"><svg class="pop" style="--i:2"><use href="#p"/></svg></div><div class="pj " style="color:var(--c1)"><svg class="pop" style="--i:4"><use href="#p"/></svg></div><div class="pj " style="color:var(--c1)"><svg class="pop" style="--i:6"><use href="#p"/></svg></div><div class="pj " style="color:var(--c1)"><svg class="pop" style="--i:8"><use href="#p"/></svg></div></div></div><b>5 propietarios</b></div><div class="gpo" data-p="2"><div class="pjs" style="--n:2"><div class="ext0"><div class="pj " style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg></div><div class="pj " style="color:var(--c1)"><svg class="pop" style="--i:2"><use href="#p"/></svg></div></div></div><b>2 suplentes</b></div></div><div class="ley"><span data-p="3"><i style="background:var(--c1)"></i>Del núcleo académico de tu programa (NAB)</span><span data-p="4"><i style="background:var(--c3)"></i>Externos: uno en cada grupo, a lo más</span></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="F">
+  <h1>Habla con cada uno antes</h1>
+  <p class="sub">La plataforma pide la firma; el acuerdo lo haces tú.</p>
+  <div class="cuerpo">
+  <div class="globos"><div data-p="1">¿Aceptas ser mi sinodal?</div><div class="de" data-p="2">¿Puedes leer la tesis en estas semanas?</div><div data-p="3">¿Qué días tienes libres?</div><div class="de" data-p="4">¿A qué correo te escribo?</div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="G">
+  <h1>¿Qué fecha proponer?</h1>
+  <p class="sub">Se cuentan solo días hábiles.</p>
+  <div class="cuerpo">
+  <div class="dias" data-p="1"><i class="pop cero" style="--i:0">Todo listo</i><i class="pop hab" style="--i:1">1</i><i class="pop hab" style="--i:2">2</i><i class="pop hab" style="--i:3">3</i><i class="pop hab" style="--i:4">4</i><i class="pop hab" style="--i:5">5</i><i class="pop hab" style="--i:6">6</i><i class="pop hab" style="--i:7">7</i><i class="pop hab" style="--i:8">8</i><i class="pop hab" style="--i:9">9</i><i class="pop hab" style="--i:10">10</i><i class="pop mar" style="--i:11">11</i><i class="pop mar" style="--i:12">12</i><i class="pop mar" style="--i:13">13</i><i class="pop mar" style="--i:14">14</i><i class="pop ex" style="--i:15">Examen</i></div><div class="ley"><span data-p="2"><i style="background:var(--c1)"></i>10 días: el mínimo</span><span data-p="3"><i style="background:var(--c2)"></i>Margen por si una firma se retrasa</span></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="H">
+  <h1>Presencial o en línea</h1>
+  <p class="sub">Decídanlo juntos.</p>
+  <div class="cuerpo">
+  <div class="tarj" style="--n:2"><div class="caja" data-p="1"><h2>Presencial</h2><p>Se reúnen en la sala que asigna Estudios Avanzados.</p></div><div class="caja" data-p="2"><h2>En línea</h2><p>Tu director organiza la reunión y la graba. En 3 días hábiles entrega el reporte de observaciones.</p></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="I">
+  <h1>Dale seguimiento a las firmas</h1>
+  <p class="sub">Tu director y tus siete sinodales.</p>
+  <div class="cuerpo">
+  <div class="firmas" data-p="1"><div class="pj fm f0" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg><s>✓</s></div><div class="pj fm f1" style="color:var(--c1)"><svg class="pop" style="--i:1"><use href="#p"/></svg><s>✓</s></div><div class="pj fm f2" style="color:var(--c1)"><svg class="pop" style="--i:2"><use href="#p"/></svg><s>✓</s></div><div class="pj fm f3" style="color:var(--c1)"><svg class="pop" style="--i:3"><use href="#p"/></svg><s>✓</s></div><div class="pj fm f4" style="color:var(--c1)"><svg class="pop" style="--i:4"><use href="#p"/></svg><s>✓</s></div><div class="pj fm f5" style="color:var(--c1)"><svg class="pop" style="--i:5"><use href="#p"/></svg><s>✓</s></div><div class="pj fm f6" style="color:var(--c1)"><svg class="pop" style="--i:6"><use href="#p"/></svg><s>✓</s></div><div class="pj fm f7" style="color:var(--c1)"><svg class="pop" style="--i:7"><use href="#p"/></svg><s>✓</s></div></div><div class="lema" data-p="3">¿Falta alguien? Llámale</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="J">
+  <h1>De la fecha a la invitación</h1>
+  <p class="sub">Tres pasos que no dependen de ti.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per " data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#cal"/></svg><b>Se programa</b><span>Fecha, hora y lugar.</span></div><div class="per " data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>La Coordinación firma</b><span>Las invitaciones.</span></div><div class="per " data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#sello"/></svg><b>Cada sinodal confirma</b><span>Que la recibió.</span></div></div><div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div><div class="lema" data-p="4">Completas, 2 días antes del examen</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="K">
+  <h1>Después del examen previo</h1>
+  <p class="sub">Las observaciones se atienden, no se archivan.</p>
+  <div class="cuerpo">
+  <div class="papeles dos"><div class="papel" data-p="1"><b>Tu tesis</b><u class="ma"></u><u></u><u class="ma"></u><u></u><em>Con observaciones</em></div><div class="flecha" data-p="2">→</div><div class="papel" data-p="2"><b>Tu tesis corregida</b><u></u><u></u><u></u><u></u><em>La que vas a defender</em></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="L">
+  <h1>Arma tu expediente</h1>
+  <p class="sub">Empieza por lo que tarda o depende de otros.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca ">1</span><span><b>Biblioteca:</b> no adeudo y donación de un libro.</span></div><div data-p="2"><span class="marca ">2</span><span><b>Fotografías:</b> con las medidas que se piden.</span></div><div data-p="3"><span class="marca ">3</span><span><b>Pagos:</b> examen, título y certificado.</span></div><div data-p="4"><span class="marca ">4</span><span><b>Tesis final</b> y su resumen, de cinco cuartillas o menos.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="M">
+  <h1>Paga en el año de tu examen</h1>
+  <p class="sub">El recibo del examen no pasa al año siguiente.</p>
+  <div class="cuerpo">
+  <div class="anios"><div class="caja" data-p="1"><h2>Mismo año</h2><div class="lin"><b>Pago</b><i class="crece"></i><b>Examen</b></div><p><span class="marca">✓</span> Vale</p></div><div class="caja no" data-p="2"><h2>Pasa a enero</h2><div class="lin"><b>Pago</b><i class="crece corte"></i><b>Examen</b></div><p><span class="marca x">✕</span> Hay que pagar otra vez</p></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="N">
+  <h1>¿Cuánto tiempo ha pasado?</h1>
+  <p class="sub">Desde que se registró tu última calificación.</p>
+  <div class="cuerpo">
+  <div class="tiempo"><i class="crece" data-p="1" style="flex:6;background:var(--c1)">6 meses</i><i class="crece" data-p="2" style="flex:12;background:var(--c2)">2 años</i><i class="crece" data-p="3" style="flex:12;background:var(--c3)">4 años</i></div><div class="reng"><div data-p="1"><span class="marca ">1</span><span><b>Hasta 6 meses:</b> sigues sin más requisitos.</span></div><div data-p="2"><span class="marca ">2</span><span><b>Hasta 2 años:</b> autorización de la Comisión Académica.</span></div><div data-p="3"><span class="marca ">3</span><span><b>Hasta 4 años:</b> también, un examen de suficiencia.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="O">
+  <h1>El voto aprobatorio</h1>
+  <p class="sub">Tu director responde por tu tesis.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per " data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Tesis corregida</b><span>Con las observaciones atendidas.</span></div><div class="per " data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Tu director la revisa</b><span>También tu codirector o tutor.</span></div><div class="per " data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>Firma</b><span>«Está lista para defenderse».</span></div></div><div class="via" data-p="1" style="--n:3"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="P">
+  <h1>El cotejo</h1>
+  <p class="sub">¿Tu PDF es igual al original?</p>
+  <div class="cuerpo">
+  <div class="papeles dos"><div class="papel" data-p="1"><b>Tu PDF</b><u></u><u></u><u></u><em>En la plataforma</em></div><div class="igual" data-p="2">=</div><div class="papel oro" data-p="1"><b>Tu original</b><u></u><u></u><u></u><em>Lo llevas a la oficina</em></div></div><div class="lema" data-p="3">Lo comparan y te lo devuelven ahí mismo</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="Q">
+  <h1>Conserva a tu sínodo si puedes</h1>
+  <p class="sub">Ya conoce tu tesis.</p>
+  <div class="cuerpo">
+  <div class="firmas cambio" data-p="1"><div class="pj " style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg></div><div class="pj " style="color:var(--c1)"><svg class="pop" style="--i:2"><use href="#p"/></svg></div><div class="pj " style="color:var(--c1)"><svg class="pop" style="--i:4"><use href="#p"/></svg></div><div class="pj " style="color:var(--c1)"><svg class="pop" style="--i:6"><use href="#p"/></svg></div><div class="pj " style="color:var(--c1)"><svg class="pop" style="--i:8"><use href="#p"/></svg></div><div class="pj " style="color:var(--c1)"><svg class="pop" style="--i:10"><use href="#p"/></svg></div><div class="pj " style="color:var(--c1)"><svg class="pop" style="--i:12"><use href="#p"/></svg></div></div><div class="ley"><span data-p="2"><i style="background:var(--c2)"></i>Cambia solo a quien no pueda continuar</span><span data-p="3"><i style="background:var(--c3)"></i>¿Es externo a la UAEMéx? Empieza antes: requiere alta</span></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="R">
+  <h1>La firma electrónica de cada sinodal</h1>
+  <p class="sub">Con ella se firma el acta.</p>
+  <div class="cuerpo">
+  <div class="vig"><div class="mk" data-p="1" style="left:30%"><b>Examen</b></div><div class="mk" data-p="2" style="left:62%"><b>1 mes después</b></div><div class="riel"></div><i class="crece bien" data-p="2">Vigente</i><i class="crece malo" data-p="3">Vence antes: hay que renovarla</i></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="S">
+  <h1>Lo que responde cada sinodal</h1>
+  <p class="sub">Tres preguntas antes de firmar.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca ">✓</span><span>¿La tesis está concluida?</span></div><div data-p="2"><span class="marca ">✓</span><span>¿Ya la tiene en sus manos?</span></div><div data-p="3"><span class="marca ">✓</span><span>¿Puede revisarla en esas fechas?</span></div></div><div class="lema" data-p="4">Un solo «no» detiene el examen</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="T">
+  <h1>¿Quién preside?</h1>
+  <p class="sub">Lo decide la antigüedad en la Universidad.</p>
+  <div class="cuerpo">
+  <div class="ant" data-p="1"><div class="ba pre"><i class="sube" style="--i:0;height:170px"></i><b>Preside</b></div><div class="ba "><i class="sube" style="--i:1;height:130px"></i><b>Vocal</b></div><div class="ba "><i class="sube" style="--i:2;height:105px"></i><b>Vocal</b></div><div class="ba "><i class="sube" style="--i:3;height:80px"></i><b>Vocal</b></div><div class="ba sec"><i class="sube" style="--i:4;height:50px"></i><b>Secretario</b></div></div><div class="lema" data-p="2">Un externo al programa nunca es secretario</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="U">
+  <h1>La última revisión</h1>
+  <p class="sub">Tus datos deben coincidir en todas partes.</p>
+  <div class="cuerpo">
+  <div class="cmp"><span class="z"></span><b data-p="1">Sistema escolar</b><b data-p="1">Tus documentos</b><em data-p="2">Tu nombre</em><i data-p="2"><span class="marca">✓</span></i><i data-p="2"><span class="marca">✓</span></i><em data-p="3">Fecha de nacimiento</em><i data-p="3"><span class="marca">✓</span></i><i data-p="3"><span class="marca">✓</span></i><em data-p="4">Créditos</em><i data-p="4"><span class="marca">✓</span></i><i data-p="4"><span class="marca">✓</span></i></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="V">
+  <h1>Antes de tu examen</h1>
+  <p class="sub">Lo que te toca a ti.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per " data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Entrega tu tesis</b><span>A los siete, con tiempo.</span></div><div class="per " data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Prepara tu exposición</b><span>Y ensáyala.</span></div><div class="per " data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Repasa las observaciones</b><span>Y cómo las atendiste.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="W">
+  <h1>El resultado</h1>
+  <p class="sub">Lo decide tu sínodo.</p>
+  <div class="cuerpo">
+  <div class="tarj" style="--n:3"><div class="caja" data-p="1"><h2>Unanimidad</h2><p>Aprobado.</p></div><div class="caja" data-p="2"><h2>Mayoría</h2><p>Aprobado.</p></div><div class="caja no" data-p="3"><h2>Aplazado</h2><p>Propones otra fecha y lo presentas de nuevo.</p></div></div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

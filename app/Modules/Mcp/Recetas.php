@@ -147,7 +147,7 @@ T,
    - dest_nombre (con su grado), dest_cargo y dest_correo
    - ccp: lista de copias, cada una {"nombre":"…","cargo":"…"} (opcional)
 4. Resultado: queda como BORRADOR sin número y redirige a oficios/subdireccion/{id}. Muéstralo completo a la persona.
-5. Para mandarlo a firma: trazafi_enviar con ruta "oficios/subdireccion/{id}/enviar", sin campos. Ahí toma su número; confírmalo aparte.
+5. Para mandarlo a firma: trazafi_enviar con ruta "oficios/subdireccion/{id}/enviar", sin campos. Ahí toma su número y a quien lo firma le llega una notificación y un correo (en vacaciones, el correo espera al regreso); confírmalo aparte.
 LÍMITES: el justificante de faltas (lleva PDF anexos) y la firma se hacen en el navegador.
 T,
             ],
@@ -204,7 +204,7 @@ T,
    - descripcion: lista con la descripción de cada uno, en el mismo orden (puede ir vacía: "")
    - valor: lista con el porcentaje de cada uno; deben sumar 100
    - notas: condiciones generales (opcional)
-3. Muestra los rubros y la suma antes de confirmar. Al guardar se avisa a los alumnos y tienen 8 días para firmar.
+3. Muestra los rubros y la suma antes de confirmar. Al guardar se avisa a los alumnos, también por correo (en vacaciones, el correo espera al regreso), y tienen 8 días para firmar.
 4. El profesor también firma: dile que falta su firma y dónde está (Firmas → «Por firmar», o el botón «Firmar el acuerdo» de su grupo). Se firma en el navegador.
 DESCARGAR: el PDF con las firmas del profesor y de los alumnos que ya firmaron está en la página del grupo, en «Descargar con las firmas».
 LÍMITES: subir un PDF propio o un .zip se hace en el navegador; con un documento adjunto no se capturan rubros.
@@ -273,7 +273,7 @@ T,
                 'texto' => <<<'T'
 1. trazafi_abrir firmas: «Por firmar» reúne todo lo que espera la firma de la persona, de cualquier área.
 2. Abre cada documento con su enlace y resume de qué trata, quién lo envía y qué se firma.
-3. FIRMAR se hace en el navegador: la persona ve el PDF, coloca su firma y la dibuja o usa su garabato guardado. Dale la dirección de la página; no intentes firmar por ella.
+3. FIRMAR se hace en el navegador: la persona ve el PDF, coloca su firma, en uno o en varios lugares del documento, y la dibuja una sola vez o usa su garabato guardado. Dale la dirección de la página; no intentes firmar por ella.
 4. RECHAZAR un documento de Firmas: trazafi_enviar con ruta "firmas/{id}/rechazar" y motivo (obligatorio). Avisa a quien lo envió: confírmalo.
 T,
             ],

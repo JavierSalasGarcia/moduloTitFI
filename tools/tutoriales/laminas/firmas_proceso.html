@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Mandar a firma y firmar</title>
+<!-- Láminas de los videos 7 y 39. Sirven en horizontal y en vertical. Estilo y piezas comunes: estilo.css; motor: laminas.js.
+     Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<style>
+.papeles{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}.papeles.dos{grid-template-columns:1fr 70px 1fr;padding:0 90px;align-items:center}
+.papel{background:#fff;border-top:8px solid var(--c1);border-radius:3px;padding:18px 20px;color:#384033;min-height:232px;display:flex;flex-direction:column}
+.papel b{font-size:23px;line-height:1.15;min-height:54px}.papel u{display:block;height:9px;background:#DCE3DC;border-radius:2px;margin:8px 0;text-decoration:none}.papel u.ma{background:#D98A4E}
+.papel em{font-style:normal;font-weight:700;font-size:18px;color:#A15C17;margin-top:auto}.papel:nth-child(2){border-color:var(--c2)}.papel:nth-child(3){border-color:var(--c3)}
+.igual{font-size:84px;font-weight:800;color:var(--oro);text-align:center}.papeles .flecha{font-size:60px;text-align:center}
+.ramas{display:grid;grid-template-columns:230px 1fr;gap:34px;align-items:center}.ramas .per svg{width:130px;height:130px}.ramas .per b{font-size:23px}
+.siete{display:grid;grid-template-columns:5fr 2fr;gap:44px;text-align:center}.gpo b{font-size:24px;color:#fff}.ext0{display:contents}.pjs{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px;margin-bottom:12px}
+.pj{position:relative;transition:color .8s ease}.pj svg{width:100%;max-width:112px;height:auto;aspect-ratio:1}
+.ley{display:grid;gap:10px;font-size:21px;font-weight:600;color:var(--verde)}.ley span{display:flex;align-items:center;gap:12px}.ley i{width:24px;height:24px;border-radius:3px;flex:0 0 24px}
+.globos{display:grid;gap:15px}.globos div{background:var(--caja);border-left:6px solid var(--oro);border-radius:3px;padding:15px 22px;font-size:25px;font-weight:600;width:max-content;max-width:88%}.globos .de{justify-self:end;background:var(--verde2);color:#fff}
+.dias{display:grid;grid-template-columns:repeat(8,1fr);gap:9px}.dias i{font-style:normal;height:86px;border-radius:3px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:27px;font-weight:800;color:#fff;background:var(--caja);transition:background .7s ease}
+.firmas{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}.firmas.cambio{grid-template-columns:repeat(7,1fr)}.firmas .pj{text-align:center}.fm s{position:absolute;right:2px;bottom:4px;width:32px;height:32px;border-radius:50%;background:#3f8f4a;color:#fff;font-size:19px;font-weight:800;text-decoration:none;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.3);transition:all .45s ease}
+.anios{display:grid;grid-template-columns:1fr 1fr;gap:26px}.lin{display:flex;align-items:center;gap:10px;margin:22px 0;font-size:20px}.lin b{background:var(--verde2);color:#fff;border-radius:3px;padding:9px 13px}.lin i{flex:1;height:6px;background:var(--oro)}.lin .corte{background:repeating-linear-gradient(90deg,var(--rojo) 0 10px,transparent 10px 20px)}.anios p{display:flex;align-items:center;gap:10px}
+.tiempo{display:flex;gap:4px}.tiempo i{font-style:normal;height:62px;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;color:#fff;font-weight:800;font-size:21px;border-radius:2px;transform-origin:left}
+.vig{position:relative;height:250px}.vig .riel{position:absolute;left:0;right:0;top:62px;height:6px;background:var(--linea)}.mk{position:absolute;top:0;width:0}.mk b{position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:22px;color:#fff}.mk:after{content:"";position:absolute;left:-3px;top:36px;width:6px;height:200px;background:var(--oro)}
+.vig>i{position:absolute;left:0;height:58px;border-radius:2px;font-style:normal;color:#fff;font-weight:800;font-size:21px;display:flex;align-items:center;padding-left:18px;transform-origin:left}.vig .bien{top:94px;width:80%;background:var(--c1)}.vig .malo{top:176px;width:47%;background:var(--c3)}
+.ant{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;align-items:end;height:220px}.ba{text-align:center;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}.ba i{display:block;background:#55665A;border-radius:3px 3px 0 0}.ba b{font-size:20px;color:#fff}.pre i{background:var(--c2)}.sec i{background:var(--c1)}
+.cmp{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:9px}.cmp>*{font-style:normal;min-height:58px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;background:var(--caja);border-radius:3px;color:#fff}.cmp>b{background:#2F5A41}.cmp em{justify-content:flex-start;padding-left:18px;border-left:6px solid var(--oro)}.cmp .z{background:none}
+
+.ramas.al{grid-template-columns:1fr 230px}.papel.alto{min-height:262px}.lfir{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto}.lfir i{font-style:normal;border-top:3px solid #526855;text-align:center;font-weight:700;font-size:17px;padding-top:4px}
+.antes{display:grid}.antes>*{grid-area:1/1}.ruta{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0}.ruta .per svg{width:76px!important;height:76px!important}.ruta .flecha{font-size:36px}
+.tarj .caja>.per svg{width:78px;height:78px}
+.garz{width:86%;height:auto}.garz path{fill:none;stroke:#384033;stroke-width:5;stroke-linecap:round;stroke-dasharray:420}.nuevo .garz path{animation:trazag 1.8s ease both .3s}@keyframes trazag{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
+.paso3{display:flex;align-items:center;justify-content:center;gap:24px}.pant,.movil{background:#fff;color:#384033;border:9px solid #55665A;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}.pant{width:250px;height:200px}.movil{width:138px;height:232px;border-width:8px;border-radius:14px}.paso3 small{font-size:16px;font-weight:700;text-align:center}.paso3>.flecha{font-size:46px}
+.qrm{width:96px;height:96px;background:conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) 0 0/24px 24px;border:8px solid #111}
+.movil.g{width:220px;height:300px;padding:6px}.movil.g .papel{width:100%;height:100%;min-height:0;padding:12px}.recu{border:3px solid #457A58;background:#E3F0E6;border-radius:3px;height:66px;margin-top:auto;display:flex;align-items:center;justify-content:center}.recu span{display:contents}.recu .garz{height:56px;width:auto}.dos2{display:grid;grid-template-columns:240px 1fr}
+.hjs{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;max-width:760px;margin:0 auto;width:100%}.papel.hj{min-height:250px}.papel.hj .recu .garz{height:52px}
+@media(max-width:700px){
+.papeles{grid-template-columns:1fr;gap:9px}.papel{min-height:0;padding:9px 12px;border-top-width:5px}.papel b{font-size:16px;min-height:0}.papel em{font-size:13.5px;margin-top:4px}.papel u{height:6px;margin:4px 0}.papeles:not(.dos) u+u{display:none}
+.papeles.dos{grid-template-columns:1fr 34px 1fr;padding:0}.papeles.dos .papel{min-height:150px}.igual{font-size:44px}.papeles .flecha{font-size:30px}
+.ramas{grid-template-columns:1fr;gap:10px}.ramas .per svg{width:78px;height:78px}.ramas .per b{font-size:16px}
+.siete{grid-template-columns:1fr;gap:12px}.gpo b{font-size:16px}.pjs{margin-bottom:4px;justify-content:center;grid-template-columns:repeat(var(--n),62px)}
+.ley{font-size:14.5px;gap:7px}.ley i{width:17px;height:17px;flex-basis:17px}.globos{gap:10px}.globos div{font-size:16px;padding:10px 13px}
+.dias{grid-template-columns:repeat(4,1fr);gap:5px}.dias i{height:42px;font-size:17px}.dias .cero{font-size:13px}.dias .ex{font-size:14px}
+.firmas,.firmas.cambio{grid-template-columns:repeat(4,1fr)}.fm s{width:22px;height:22px;font-size:13px}.anios{grid-template-columns:1fr;gap:10px}.lin{margin:9px 0;font-size:14px}.lin b{padding:5px 9px}
+.tiempo i{height:40px;font-size:13px;padding-right:6px}.vig{height:200px}.mk b{font-size:14px}.vig>i{font-size:14px;height:44px;padding-left:10px}.vig .malo{top:152px;width:29%;white-space:normal;font-size:11.5px;line-height:1.15;padding:0 6px}.mk:after{height:164px}
+.ant{gap:8px;height:190px}.ba b{font-size:12.5px}.cmp>*{font-size:14px;min-height:44px}.cmp em{padding-left:9px}.cmp{gap:5px}.ramas.al{grid-template-columns:1fr}.ramas .papel{min-height:0}.papel.alto{min-height:118px}.lfir i{font-size:13px}.ruta .per svg{width:48px!important;height:48px!important}.ruta{margin:5px 0}.antes .est[style*="n:4"]{grid-template-columns:repeat(2,1fr)}
+.tarj .caja>.per{display:none}.paso3{gap:8px}.pant{width:112px;height:120px;border-width:6px}.movil{width:88px;height:146px;border-width:6px}.paso3 small{font-size:11.5px}.paso3>.flecha{font-size:22px}.qrm{width:56px;height:56px;background-size:16px 16px;border-width:5px}.movil.g{width:130px;height:200px}.dos2{grid-template-columns:135px 1fr}.movil.g .papel u{margin:4px 0}.movil.g .papel u+u{display:block!important}.recu{height:46px}.recu .garz{height:38px}.hjs{gap:8px}.papel.hj{min-height:170px;padding:9px}.papel.hj b{font-size:13px}.papel.hj u+u{display:block!important}.papel.hj .recu .garz{height:30px;width:92%}}
+</style>
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>Todo llega a un solo lugar</h1>
+  <p class="sub">Sin importar quién te pida la firma.</p>
+  <div class="cuerpo">
+  <div class="ramas al"><div class="reng"><div data-p="1"><span class="marca">1</span><span><b>Coordinaciones</b></span></div><div data-p="1"><span class="marca">2</span><span><b>Titulación y posgrado</b></span></div><div data-p="1"><span class="marca">3</span><span><b>Colegas</b> que te mandan un PDF</span></div></div><div class="ent" data-p="2"><div class="per " style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Por firmar</b><span>Una sola lista.</span></div></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>Antes de firmar, lee</h1>
+  <p class="sub">Después de tu firma, cualquier cambio se nota.</p>
+  <div class="cuerpo">
+  <div class="ramas"><div class="papel" data-p="1"><b>Documento</b><u></u><u class="ma"></u><u></u><u class="ma"></u><em>Espera tu firma</em></div><div class="reng"><div data-p="2"><span class="marca ">✓</span><span>Los <b>nombres</b> están bien escritos.</span></div><div data-p="3"><span class="marca ">✓</span><span>Las <b>fechas</b> son correctas.</span></div><div data-p="4"><span class="marca ">✓</span><span>Las <b>cantidades</b> coinciden.</span></div></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>Tres formas de poner tu firma</h1>
+  <p class="sub">El resultado es el mismo.</p>
+  <div class="cuerpo">
+  <div class="tarj" style="--n:3"><div class="caja" data-p="1"><div class="per " style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#sello"/></svg></div><h2>La que ya guardaste</h2><p>Aparece sola en el recuadro.</p></div><div class="caja" data-p="2"><div class="per " style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#firma"/></svg></div><h2>En la computadora</h2><p>La dibujas con el ratón y puedes guardarla.</p></div><div class="caja" data-p="3"><div class="per " style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#tel"/></svg></div><h2>En tu celular</h2><p>La dibujas con el dedo.</p></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="D">
+  <h1>¿Estás de acuerdo?</h1>
+  <p class="sub">Las dos respuestas sirven.</p>
+  <div class="cuerpo">
+  <div class="ramas"><div class="ent" data-p="1"><div class="per " style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>El documento</b></div></div><div class="reng"><div data-p="1"><span class="marca">✓</span><span><b>Firmas.</b> El turno pasa a la siguiente persona.</span></div><div class="no" data-p="2"><span class="marca x">✕</span><span><b>Rechazas</b> y explicas el motivo, para que lo corrijan.</span></div></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="E">
+  <h1>Una firma, sin papel</h1>
+  <p class="sub">El mismo resultado con menos vueltas.</p>
+  <div class="cuerpo">
+  <div class="antes"><div class="est" data-p="1" data-h="1" style="--n:4"><div class="per " style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Imprimir</b></div><div class="per " style="color:var(--c3)"><svg class="pop" style="--i:5"><use href="#p"/></svg><b>Llevarlo</b></div><div class="per " style="color:var(--c3)"><svg class="pop" style="--i:10"><use href="#reloj"/></svg><b>Esperar</b></div><div class="per " style="color:var(--c3)"><svg class="pop" style="--i:15"><use href="#cal"/></svg><b>Escanear</b></div></div><div class="est" data-p="2" style="--n:3"><div class="per " style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Tu PDF</b></div><div class="per " style="color:var(--c2)"><svg class="pop" style="--i:5"><use href="#firma"/></svg><b>Lo firman</b></div><div class="per " style="color:var(--c1)"><svg class="pop" style="--i:10"><use href="#sello"/></svg><b>Regresa firmado</b></div></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="F">
+  <h1>La versión definitiva</h1>
+  <p class="sub">Una vez enviado, el archivo ya no cambia.</p>
+  <div class="cuerpo">
+  <div class="ramas"><div class="papel alto" data-p="1"><b>Minuta</b><u></u><u></u><u></u><div class="lfir" data-p="3"><i>Firma</i><i>Firma</i></div></div><div class="reng"><div data-p="2"><span class="marca ">1</span><span><b>Revisa el texto</b> por última vez.</span></div><div data-p="3"><span class="marca ">2</span><span><b>Deja espacio</b> para cada firma.</span></div><div data-p="4"><span class="marca ">3</span><span>¿Un error? <b>Cancelas</b> y mandas otro.</span></div></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="G">
+  <h1>¿En qué orden firman?</h1>
+  <p class="sub">Tú decides la ruta.</p>
+  <div class="cuerpo">
+  <div class="tarj" style="--n:2"><div class="caja" data-p="1"><h2>Uno después de otro</h2><div class="ruta"><div class="per " style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg></div><span class="flecha">→</span><div class="per " style="color:var(--c2)"><svg class="pop" style="--i:6"><use href="#p"/></svg></div></div><p>Cuando alguien da su visto bueno antes.</p></div><div class="caja" data-p="2"><h2>Todos a la vez</h2><div class="ruta"><div class="per " style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg></div><div class="per " style="color:var(--c1)"><svg class="pop" style="--i:1"><use href="#p"/></svg></div><div class="per " style="color:var(--c1)"><svg class="pop" style="--i:2"><use href="#p"/></svg></div></div><p>Cuando el orden no importa.</p></div></div><div class="lema" data-p="3">¿Tú también firmas? Inclúyete</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="H">
+  <h1>¿Cómo se entera?</h1>
+  <p class="sub">Le llega por dos caminos.</p>
+  <div class="cuerpo">
+  <div class="est" style="--n:3"><div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#campana"/></svg><b>Notificación</b><span>En Traza FI.</span></div><div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#correo"/></svg><b>Correo</b><span>Con el enlace al documento.</span></div><div class="per" data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#reloj"/></svg><b>A su turno</b><span>Si firman en orden.</span></div></div>
+  <div class="lema" data-p="4">En vacaciones, el correo espera al regreso</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="I">
+  <h1>Del celular a la computadora</h1>
+  <p class="sub">Tu dedo dibuja; la pantalla recibe.</p>
+  <div class="cuerpo">
+  <div class="paso3"><div class="pant" data-p="1"><div class="qrm"></div><small>Escanea el código</small></div><span class="flecha" data-p="2">→</span><div class="movil" data-p="2"><svg class="garz" viewBox="0 0 220 80"><path d="M10 55C40 0 62 0 55 40s-25 30 0 8 32-26 34-2 20 14 38-6 20 26 40 6 24-10 40-14"/></svg><small>Dibuja y envía</small></div><span class="flecha" data-p="3">→</span><div class="pant" data-p="3"><svg class="garz" viewBox="0 0 220 80"><path d="M10 55C40 0 62 0 55 40s-25 30 0 8 32-26 34-2 20 14 38-6 20 26 40 6 24-10 40-14"/></svg><small>Ya está en tu documento</small></div></div><div class="lema" data-p="4">El código sirve una vez y dura 10 minutos</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="J">
+  <h1>O todo desde el celular</h1>
+  <p class="sub">Sin tocar la computadora.</p>
+  <div class="cuerpo">
+  <div class="paso3 dos2"><div class="movil g"><div class="papel" data-p="1"><b>Minuta</b><u></u><u></u><u></u><div class="recu" data-p="2"><span data-p="3"><svg class="garz" viewBox="0 0 220 80"><path d="M10 55C40 0 62 0 55 40s-25 30 0 8 32-26 34-2 20 14 38-6 20 26 40 6 24-10 40-14"/></svg></span></div></div></div><div class="reng"><div data-p="1"><span class="marca ">1</span><span><b>Lees</b> el documento.</span></div><div data-p="2"><span class="marca ">2</span><span><b>Mueves</b> el recuadro a tu lugar.</span></div><div data-p="3"><span class="marca ">3</span><span><b>Firmas</b> con el dedo.</span></div></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="K">
+  <h1>Comparte el archivo, no una copia</h1>
+  <p class="sub">Solo el original firmado se puede comprobar.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">✓</span><span><b>El PDF como lo descargaste</b></span><span class="der">Se comprueba</span></div><div class="no" data-p="2"><span class="marca x">✕</span><span><b>Impreso y escaneado</b></span><span class="der mal">Ya no</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="L">
+  <h1>Varios lugares, una sola firma</h1>
+  <p class="sub">Un recuadro por cada lugar.</p>
+  <div class="cuerpo">
+  <div class="hjs"><div class="papel hj" data-p="1"><b>Hoja 1</b><u></u><u></u><u></u><div class="recu vac" data-p="2"><span data-p="3"><svg class="garz" viewBox="0 0 220 80"><path d="M10 55C40 0 62 0 55 40s-25 30 0 8 32-26 34-2 20 14 38-6 20 26 40 6 24-10 40-14"/></svg></span></div></div><div class="papel hj" data-p="1"><b>Hoja 2</b><u></u><u></u><u></u><div class="recu vac" data-p="2"><span data-p="3"><svg class="garz" viewBox="0 0 220 80"><path d="M10 55C40 0 62 0 55 40s-25 30 0 8 32-26 34-2 20 14 38-6 20 26 40 6 24-10 40-14"/></svg></span></div></div><div class="papel hj" data-p="1"><b>Hoja 3</b><u></u><u></u><u></u><div class="recu vac" data-p="2"><span data-p="3"><svg class="garz" viewBox="0 0 220 80"><path d="M10 55C40 0 62 0 55 40s-25 30 0 8 32-26 34-2 20 14 38-6 20 26 40 6 24-10 40-14"/></svg></span></div></div></div>
+  <div class="lema" data-p="3">Firmas una vez y queda en todos</div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

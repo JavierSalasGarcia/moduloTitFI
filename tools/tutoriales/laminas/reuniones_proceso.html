@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Convocar reuniones</title>
+<!-- Láminas de los videos 4 y 5. Sirven en horizontal y en vertical. Estilo y piezas comunes: estilo.css; motor: laminas.js.
+     Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<style>
+.papeles{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}.papeles.dos{grid-template-columns:1fr 70px 1fr;padding:0 90px;align-items:center}
+.papel{background:#fff;border-top:8px solid var(--c1);border-radius:3px;padding:18px 20px;color:#384033;min-height:232px;display:flex;flex-direction:column}
+.papel b{font-size:23px;line-height:1.15;min-height:54px}.papel u{display:block;height:9px;background:#DCE3DC;border-radius:2px;margin:8px 0;text-decoration:none}.papel u.ma{background:#D98A4E}
+.papel em{font-style:normal;font-weight:700;font-size:18px;color:#A15C17;margin-top:auto}.papel:nth-child(2){border-color:var(--c2)}.papel:nth-child(3){border-color:var(--c3)}
+.igual{font-size:84px;font-weight:800;color:var(--oro);text-align:center}.papeles .flecha{font-size:60px;text-align:center}
+.ramas{display:grid;grid-template-columns:230px 1fr;gap:34px;align-items:center}.ramas .per svg{width:130px;height:130px}.ramas .per b{font-size:23px}
+.siete{display:grid;grid-template-columns:5fr 2fr;gap:44px;text-align:center}.gpo b{font-size:24px;color:#fff}.ext0{display:contents}.pjs{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px;margin-bottom:12px}
+.pj{position:relative;transition:color .8s ease}.pj svg{width:100%;max-width:112px;height:auto;aspect-ratio:1}
+.ley{display:grid;gap:10px;font-size:21px;font-weight:600;color:var(--verde)}.ley span{display:flex;align-items:center;gap:12px}.ley i{width:24px;height:24px;border-radius:3px;flex:0 0 24px}
+.globos{display:grid;gap:15px}.globos div{background:var(--caja);border-left:6px solid var(--oro);border-radius:3px;padding:15px 22px;font-size:25px;font-weight:600;width:max-content;max-width:88%}.globos .de{justify-self:end;background:var(--verde2);color:#fff}
+.dias{display:grid;grid-template-columns:repeat(8,1fr);gap:9px}.dias i{font-style:normal;height:86px;border-radius:3px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:27px;font-weight:800;color:#fff;background:var(--caja);transition:background .7s ease}
+.firmas{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}.firmas.cambio{grid-template-columns:repeat(7,1fr)}.firmas .pj{text-align:center}.fm s{position:absolute;right:2px;bottom:4px;width:32px;height:32px;border-radius:50%;background:#3f8f4a;color:#fff;font-size:19px;font-weight:800;text-decoration:none;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.3);transition:all .45s ease}
+.anios{display:grid;grid-template-columns:1fr 1fr;gap:26px}.lin{display:flex;align-items:center;gap:10px;margin:22px 0;font-size:20px}.lin b{background:var(--verde2);color:#fff;border-radius:3px;padding:9px 13px}.lin i{flex:1;height:6px;background:var(--oro)}.lin .corte{background:repeating-linear-gradient(90deg,var(--rojo) 0 10px,transparent 10px 20px)}.anios p{display:flex;align-items:center;gap:10px}
+.tiempo{display:flex;gap:4px}.tiempo i{font-style:normal;height:62px;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;color:#fff;font-weight:800;font-size:21px;border-radius:2px;transform-origin:left}
+.vig{position:relative;height:250px}.vig .riel{position:absolute;left:0;right:0;top:62px;height:6px;background:var(--linea)}.mk{position:absolute;top:0;width:0}.mk b{position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:22px;color:#fff}.mk:after{content:"";position:absolute;left:-3px;top:36px;width:6px;height:200px;background:var(--oro)}
+.vig>i{position:absolute;left:0;height:58px;border-radius:2px;font-style:normal;color:#fff;font-weight:800;font-size:21px;display:flex;align-items:center;padding-left:18px;transform-origin:left}.vig .bien{top:94px;width:80%;background:var(--c1)}.vig .malo{top:176px;width:47%;background:var(--c3)}
+.ant{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;align-items:end;height:220px}.ba{text-align:center;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}.ba i{display:block;background:#55665A;border-radius:3px 3px 0 0}.ba b{font-size:20px;color:#fff}.pre i{background:var(--c2)}.sec i{background:var(--c1)}
+.cmp{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:9px}.cmp>*{font-style:normal;min-height:58px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;background:var(--caja);border-radius:3px;color:#fff}.cmp>b{background:#2F5A41}.cmp em{justify-content:flex-start;padding-left:18px;border-left:6px solid var(--oro)}.cmp .z{background:none}
+
+.op{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.op i{font-style:normal;height:50px;border-radius:3px;background:#55665A;color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}.op .m1{background:var(--c3)}.op .si{background:var(--c1);outline:3px solid var(--oro)}
+.rk{display:grid;grid-template-columns:230px 1fr 90px;gap:16px;align-items:center;font-size:23px;color:#fff}.rk span{background:var(--caja);height:46px;border-radius:3px;display:block}.rk span i{display:block;height:100%;background:#55665A;border-radius:3px;transform-origin:left}.rk.g span i{background:var(--c1)}.rk em{font-style:normal;font-weight:700}
+.tarj .caja>.per svg{width:92px;height:92px}.hoja.gr{font-size:22px!important}.hoja.gr td,.hoja.gr th{padding:14px 16px;background:#fff}.hoja.gr th{background:#2F5A41}
+@media(max-width:700px){
+.papeles{grid-template-columns:1fr;gap:9px}.papel{min-height:0;padding:9px 12px;border-top-width:5px}.papel b{font-size:16px;min-height:0}.papel em{font-size:13.5px;margin-top:4px}.papel u{height:6px;margin:4px 0}.papeles:not(.dos) u+u{display:none}
+.papeles.dos{grid-template-columns:1fr 34px 1fr;padding:0}.papeles.dos .papel{min-height:150px}.igual{font-size:44px}.papeles .flecha{font-size:30px}
+.ramas{grid-template-columns:1fr;gap:10px}.ramas .per svg{width:78px;height:78px}.ramas .per b{font-size:16px}
+.siete{grid-template-columns:1fr;gap:12px}.gpo b{font-size:16px}.pjs{margin-bottom:4px;justify-content:center;grid-template-columns:repeat(var(--n),62px)}
+.ley{font-size:14.5px;gap:7px}.ley i{width:17px;height:17px;flex-basis:17px}.globos{gap:10px}.globos div{font-size:16px;padding:10px 13px}
+.dias{grid-template-columns:repeat(4,1fr);gap:5px}.dias i{height:42px;font-size:17px}.dias .cero{font-size:13px}.dias .ex{font-size:14px}
+.firmas,.firmas.cambio{grid-template-columns:repeat(4,1fr)}.fm s{width:22px;height:22px;font-size:13px}.anios{grid-template-columns:1fr;gap:10px}.lin{margin:9px 0;font-size:14px}.lin b{padding:5px 9px}
+.tiempo i{height:40px;font-size:13px;padding-right:6px}.vig{height:200px}.mk b{font-size:14px}.vig>i{font-size:14px;height:44px;padding-left:10px}.vig .malo{top:152px;width:29%;white-space:normal;font-size:11.5px;line-height:1.15;padding:0 6px}.mk:after{height:164px}
+.ant{gap:8px;height:190px}.ba b{font-size:12.5px}.cmp>*{font-size:14px;min-height:44px}.cmp em{padding-left:9px}.cmp{gap:5px}.op{gap:5px;margin:6px 0}.op i{height:30px;font-size:14px}.rk{grid-template-columns:104px 1fr 46px;font-size:13.5px;gap:8px}.rk span{height:32px}.tarj .caja>.per svg{width:46px;height:46px}.hoja.gr{font-size:14px!important}.hoja.gr td,.hoja.gr th{padding:9px 7px}}
+</style>
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>Antes de convocar, define</h1>
+  <p class="sub">Tres respuestas y la convocatoria sale sola.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per " data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>¿Para qué?</b><span>El asunto.</span></div><div class="per " data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>¿Quiénes?</b><span>Los indispensables.</span></div><div class="per " data-p="3" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#cal"/></svg><b>¿Quién decide la hora?</b><span>Esa persona preside.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>Propón varias opciones</h1>
+  <p class="sub">Más opciones, más fácil coincidir.</p>
+  <div class="cuerpo">
+  <div class="tarj" style="--n:2"><div class="caja no" data-p="1"><h2>Una sola hora</h2><div class="op"><i class="pop m1" style="--i:0">10:00</i></div><p>Casi siempre falta alguien.</p></div><div class="caja" data-p="2"><h2>Varias horas</h2><div class="op"><i class="pop " style="--i:0">10:00</i><i class="pop " style="--i:1">11:00</i><i class="pop si" style="--i:2">12:00</i><i class="pop " style="--i:3">10:00</i><i class="pop " style="--i:4">11:00</i><i class="pop " style="--i:5">12:00</i></div><p>Alguna le queda bien al grupo.</p></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>¿Qué hora conviene?</h1>
+  <p class="sub">Las respuestas se suman solas.</p>
+  <div class="cuerpo">
+  <div class="rk g" data-p="1"><b>Miércoles 11:00</b><span><i class="crece" style="width:80%"></i></span><em>4 de 5</em></div><div class="rk " data-p="1"><b>Martes 10:00</b><span><i class="crece" style="width:60%"></i></span><em>3 de 5</em></div><div class="rk " data-p="1"><b>Jueves 12:00</b><span><i class="crece" style="width:40%"></i></span><em>2 de 5</em></div><div class="lema" data-p="2">¿Pueden los indispensables? Confirma</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="D">
+  <h1>Dos papeles distintos</h1>
+  <p class="sub">Quien convoca no tiene que presidir.</p>
+  <div class="cuerpo">
+  <div class="tarj" style="--n:2"><div class="caja" data-p="1"><div class="per " style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#p"/></svg></div><h2>Convocas</h2><p>Reúnes a las personas y propones los horarios.</p></div><div class="caja" data-p="2"><div class="per " style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#p"/></svg></div><h2>Preside</h2><p>Conoce el tema, ve las respuestas y decide la hora.</p></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="E">
+  <h1>Prepara tu lista</h1>
+  <p class="sub">Un renglón por reunión.</p>
+  <div class="cuerpo">
+  <table class="hoja gr" data-p="1"><tr><th>Asunto</th><th>Preside</th><th>Convocados</th></tr><tr data-p="2"><td>Academia</td><td>Juan</td><td>Mary, Pedro</td></tr><tr data-p="3"><td>Tutorías</td><td>Irene</td><td>Mary, Ana, Raúl</td></tr><tr data-p="4"><td>Laboratorios</td><td>Pedro</td><td>Irene, Raúl</td></tr></table>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

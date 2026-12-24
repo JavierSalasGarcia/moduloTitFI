@@ -138,6 +138,9 @@ final class Acuerdos
         if ($solicitud && (int) $g['profesor_id'] !== Auth::id()) {
             Notificaciones::crear((string) $g['profesor_email'], 'Firma el acuerdo de evaluación de ' . $g['materia'], 'La Subdirección Académica envió a firma el acuerdo de evaluación de ' . $g['materia'] . ', grupo ' . $g['grupo'] . '. Falta tu firma.', 'firmas/' . $solicitud, 'grupos');
         }
+        if ($solicitud) {
+            \App\Core\AvisoFirma::solicitud((int) $solicitud, false);   // además, correo a cada firmante
+        }
         foreach ($modo === 'libre' ? Grupos::alumnos((int) $g['id']) : $alumnos as $a) {
             self::avisar($g, (string) $a['email'], $solicitud, $vence);
         }
@@ -189,6 +192,7 @@ final class Acuerdos
         $areas = array_column(Database::todas('SELECT area FROM firma_firmantes WHERE solicitud_id = ? ORDER BY id', [$a['solicitud_id']]), 'area');
         Database::ejecutar('INSERT INTO firma_firmantes (solicitud_id, usuario_id, orden, area) VALUES (?, ?, 1, ?)', [$a['solicitud_id'], $usuarioId, AcuerdoPdf::siguiente($areas, (int) $a['recuadros'])]);
         Database::ejecutar("UPDATE firma_solicitudes SET estado = 'en_ruta' WHERE id = ?", [$a['solicitud_id']]);
+        \App\Core\AvisoFirma::pedir($usuarioId, 'firmas', 'Acuerdo de evaluación · ' . $g['materia'] . ' · ' . $g['grupo'], 'firmas/' . (int) $a['solicitud_id'], false, (string) ($g['profesor'] ?? ''));
         self::avisar($g, (string) Database::valor('SELECT email FROM usuarios WHERE id = ?', [$usuarioId]), (int) $a['solicitud_id'], new \DateTimeImmutable((string) $a['vence_en']));
     }
 }

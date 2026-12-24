@@ -528,15 +528,17 @@ class Grabador:
         b = r or b
         return loc, b['x'] + b['width'] / 2, b['y'] + min(b['height'] / 2, 22)
 
-    def arrastrar(self, desde, hasta):
-        """Presiona sobre un elemento y arrastra hasta otro (p. ej. marcar horas en Auditorios y salas)."""
+    def arrastrar(self, desde, hasta, punto=None):
+        """Presiona sobre un elemento y arrastra hasta otro (p. ej. marcar horas en Auditorios y salas). `punto` [fx, fy], de 0 a 1,
+        es el lugar del destino donde se suelta; sin él, al centro."""
         _, x0, y0 = self._centro(desde)
         self.mover(x0, y0)
         self.visto()
         self.pg.mouse.down()
         self.pausa(0.25)
         b = self.pg.locator(hasta).first.bounding_box()
-        self.mover(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2, dur=0.9)
+        fx, fy = punto or (0.5, 0.5)
+        self.mover(b['x'] + b['width'] * float(fx), b['y'] + b['height'] * float(fy), dur=0.9)
         self.pg.mouse.up()
         self.pausa(0.3)
 
@@ -1185,7 +1187,7 @@ ACCIONES = {
     'garabato': lambda g, v: garabato(g, v or '#pad-firma'),
     'actor': lambda g, v: actor(g, v),
     'camara': lambda g, v: camara(g, v),
-    'arrastrar': lambda g, v: g.arrastrar(v[0], v[1]),
+    'arrastrar': lambda g, v: g.arrastrar(*v),
 }
 
 

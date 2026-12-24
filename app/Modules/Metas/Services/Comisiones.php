@@ -554,6 +554,7 @@ final class Comisiones
             [$fid, (int) (Auth::id() ?: $sa['id']), mb_substr($titulo, 0, 150) . '.pdf', $rel]);
         Database::ejecutar('INSERT INTO firma_firmantes (solicitud_id, usuario_id, orden) VALUES (?, ?, 1), (?, ?, 2)', [$fid, (int) $sa['id'], $fid, (int) $dir['id']]);
         Database::ejecutar("INSERT INTO firma_eventos (solicitud_id, usuario_id, tipo, contenido) VALUES (?, ?, 'creacion', ?)", [$fid, (int) (Auth::id() ?: $sa['id']), 'Generado por Metas del Plan de Desarrollo.']);
+        \App\Core\AvisoFirma::solicitud((int) $fid);
         return $fid;
     }
 

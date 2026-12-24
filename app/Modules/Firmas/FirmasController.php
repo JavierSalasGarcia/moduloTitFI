@@ -19,6 +19,7 @@ use App\Core\View;
  */
 final class FirmasController extends Controller
 {
+    private const MAX_LUGARES = 20;   // recuadros de una misma firma en un documento
     private const ROLES_CREADORES = ['admin', 'titular', 'operativo', 'coordinador', 'profesor'];
     private const PAGINAS    = ['primera', 'ultima'];
     private const POSICIONES = ['abajo_izquierda', 'abajo_centro', 'abajo_derecha'];
@@ -151,7 +152,10 @@ final class FirmasController extends Controller
             [$id, Auth::id(), 'Solicitud creada (' . $modo . ', ' . count($docs) . ' documento(s), '
                 . count($firmantes) . ' firmante(s)).']);
 
-        flash('exito', "Solicitud {$folio} creada y enviada a firma.");
+        $avisados = \App\Core\AvisoFirma::solicitud((int) $id);
+        flash('exito', "Solicitud {$folio} creada y enviada a firma." . (!$avisados ? '' : (\App\Core\CalendarioEscolar::enVacaciones()
+            ? ' A quien le toca firmar le dejamos la notificación en Traza FI; el correo le llegará al terminar las vacaciones.'
+            : ' Avisamos por notificación y por correo a quien le toca firmar.')));
         redirigir('firmas/' . $id);
     }
 
@@ -181,8 +185,13 @@ final class FirmasController extends Controller
         $lugares = [];
         foreach (Database::todas('SELECT documento_id, nombre_firmante, pagina, posicion, orden, area FROM firma_autografas WHERE solicitud_id = ? AND contexto IS NULL ORDER BY id', [$s['id']]) as $l) {
             $area = json_decode((string) $l['area'], true);
-            $lugares[(int) $l['documento_id']][] = is_array($area) ? $area + ['nombre' => $l['nombre_firmante']]
-                : ['pagina' => $l['pagina'], 'posicion' => $l['posicion'], 'nivel' => (int) $l['orden'] - 1, 'nombre' => $l['nombre_firmante']];
+            if (is_array($area)) {
+                foreach (self::recuadros($area) as $r) {
+                    $lugares[(int) $l['documento_id']][] = $r + ['nombre' => $l['nombre_firmante']];
+                }
+                continue;
+            }
+            $lugares[(int) $l['documento_id']][] = ['pagina' => $l['pagina'], 'posicion' => $l['posicion'], 'nivel' => (int) $l['orden'] - 1, 'nombre' => $l['nombre_firmante']];
         }
         $eventos = Database::todas(
             'SELECT ev.*, u.nombre AS autor FROM firma_eventos ev
@@ -437,6 +446,12 @@ final class FirmasController extends Controller
     }
 
     /** Firma con garabato todos los documentos vigentes de la solicitud (sin QR ni trama) y registra la huella de cada resultado. */
+    /** Recuadros de una firma: se guarda uno solo como objeto {p,x,y,w,h} y varios como lista. @return array<int,array> */
+    private static function recuadros(array $a): array
+    {
+        return array_values(array_filter(array_key_exists('p', $a) ? [$a] : $a, 'is_array'));
+    }
+
     public function firmarAutografa(string $id): void
     {
         [$s, $mio] = $this->turnoJson($id);
@@ -476,8 +491,13 @@ final class FirmasController extends Controller
             $ahora = new \DateTimeImmutable('now', new \DateTimeZone('America/Mexico_City'));
             foreach ($docs as $d) {
                 // Con un recuadro asignado en el documento (acuerdos de evaluación) la firma va siempre ahí.
+                // Si no, la misma firma puede ir en varios recuadros que eligió quien firma.
                 $a = json_decode((string) ($mio['area'] ?? ''), true) ?: ($areas[(string) $d['id']] ?? null);
-                $area = is_array($a) ? \App\Modules\Titulacion\Services\FirmaArea::area($a['p'] ?? null, $a['x'] ?? null, $a['y'] ?? null, $a['w'] ?? null, $a['h'] ?? null) : null;
+                $area = array_map(static fn(array $r): array => \App\Modules\Titulacion\Services\FirmaArea::area($r['p'] ?? null, $r['x'] ?? null, $r['y'] ?? null, $r['w'] ?? null, $r['h'] ?? null),
+                    is_array($a) ? self::recuadros($a) : []);
+                if (count($area) > self::MAX_LUGARES) {
+                    throw new \RuntimeException('Tu firma puede ir en ' . self::MAX_LUGARES . ' lugares como máximo por documento.');
+                }
                 $fuente = $storage . '/' . ($d['archivo_firmado'] ?: $d['archivo']);
                 if (!is_file($fuente)) {
                     throw new \RuntimeException('No se encontró el documento ' . $d['nombre'] . '.');
@@ -488,7 +508,7 @@ final class FirmasController extends Controller
                 $antes = hash_file('sha256', $fuente) ?: '';
                 FirmaAutografaPdf::estampar($fuente, $storage . '/' . $rel, $png, [
                     'nombre' => (string) $usuario['nombre'], 'codigo' => $codigo, 'folio' => (string) $s['folio'], 'fecha' => $ahora->format('d/m/Y H:i'),
-                    'fecha_iso' => $ahora->format('c'), 'pagina' => $pagina, 'posicion' => $posicion, 'area' => $area, 'nivel' => count($previas), 'titulo' => (string) $d['nombre'],
+                    'fecha_iso' => $ahora->format('c'), 'pagina' => $pagina, 'posicion' => $posicion, 'areas' => $area, 'nivel' => count($previas), 'titulo' => (string) $d['nombre'],
                     'previas' => array_map(static fn(array $p): array => ['codigo' => $p['codigo'], 'nombre' => $p['nombre'], 'fecha' => (new \DateTimeImmutable($p['fecha']))->format('c'), 'sha' => $p['sha']], $previas),
                     'sha_antes' => $antes,
                 ]);
@@ -501,13 +521,13 @@ final class FirmasController extends Controller
                     'INSERT INTO firma_autografas (codigo, solicitud_id, documento_id, firmante_id, usuario_id, nombre_firmante, orden, sha256_antes, sha256_despues, pagina, posicion, area)
                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                     [$n['codigo'], $s['id'], $n['d']['id'], $mio['id'], Auth::id(), $usuario['nombre'], $n['orden'], $n['antes'], $n['despues'],
-                        $n['area'] ? (string) ($n['area']['p'] + 1) : $pagina, $n['area'] ? 'area' : $posicion, $n['area'] ? json_encode($n['area']) : null]);
+                        $n['area'] ? (string) ($n['area'][0]['p'] + 1) : $pagina, $n['area'] ? 'area' : $posicion, $n['area'] ? json_encode(count($n['area']) === 1 ? $n['area'][0] : $n['area']) : null]);
                 Database::ejecutar('UPDATE firma_documentos SET archivo_firmado = ?, estampable = 1 WHERE id = ?', [$n['rel'], $n['d']['id']]);
             }
             Database::ejecutar("UPDATE firma_firmantes SET estado = 'firmado', respondido_en = NOW() WHERE id = ?", [$mio['id']]);
             \App\Core\FirmaAusencia::registrar('firmas', (int) $mio['id'], Auth::id(), count($nuevos) === 1 ? $nuevos[0]['despues'] : '');
             Database::ejecutar("INSERT INTO firma_eventos (solicitud_id, usuario_id, tipo, contenido) VALUES (?, ?, 'firma', ?)",
-                [$s['id'], Auth::id(), 'Documento(s) firmado(s) con firma autógrafa (garabato). Códigos: ' . implode(', ', array_column($nuevos, 'codigo')) . '.']);
+                [$s['id'], Auth::id(), 'Documento(s) firmado(s) con firma autógrafa (garabato)' . (($m = max(array_map(static fn(array $n): int => count($n['area']), $nuevos))) > 1 ? ', hasta en ' . $m . ' lugares por documento' : '') . '. Códigos: ' . implode(', ', array_column($nuevos, 'codigo')) . '.']);
             $pdo->commit();
             if ($s['vence_en']) {
                 // Acuerdos que firma todo un grupo: solo se conserva la copia con todas las firmas; la huella de cada una queda en firma_autografas.
@@ -799,6 +819,7 @@ final class FirmasController extends Controller
                 Database::ejecutar(
                     "INSERT INTO firma_eventos (solicitud_id, usuario_id, tipo, contenido) VALUES (?, ?, 'avance_paso', ?)",
                     [$s['id'], Auth::id(), 'La solicitud avanzó al paso ' . (int) $siguiente . '.']);
+                \App\Core\AvisoFirma::solicitud((int) $s['id']);
             } else {
                 Database::ejecutar("UPDATE firma_solicitudes SET estado = 'completada' WHERE id = ?", [$s['id']]);
             }

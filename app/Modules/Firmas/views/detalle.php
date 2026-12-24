@@ -98,12 +98,13 @@
     <?php if ($muchos): ?></details><?php endif; ?>
     <?php if ($meToca): ?>
       <h3 class="subtitulo" id="lugar-firma">Dónde va tu firma</h3>
-      <p class="texto-suave" style="margin:0 0 8px"><?= $miArea ? 'Tu firma se estampa en el recuadro verde, junto a tu nombre.' : 'Mueve el recuadro verde al lugar de tu firma y cambia su tamaño desde la esquina.' ?> Los recuadros grises son de quienes ya firmaron.</p>
+      <p class="texto-suave" style="margin:0 0 8px"><?= $miArea ? 'Tu firma se estampa en el recuadro verde, junto a tu nombre.' : 'Mueve el recuadro verde al lugar de tu firma y cambia su tamaño desde la esquina. Si el documento lleva tu firma en varios lugares, agrega un recuadro para cada uno: firmas una sola vez.' ?> Los recuadros grises son de quienes ya firmaron.</p>
       <?php foreach ($documentos as $vd): if ($vd['tipo'] !== 'hoja_firmas'): ?>
         <h4 style="margin:12px 0 6px;font-size:15px"><?= e($vd['nombre']) ?></h4>
         <div class="visor-firma" data-doc="<?= (int) $vd['id'] ?>" data-pdf="<?= e(url_archivo('firmas/documento/' . $vd['id']) . ($vd['archivo_firmado'] ? '?v=firmado' : '')) ?>" data-ocupadas="<?= e((string) json_encode($lugares[(int) $vd['id']] ?? [], JSON_UNESCAPED_UNICODE)) ?>"
           style="max-height:65vh;overflow:auto;background:#e5e7eb;border:1px solid var(--gris-300,#cbd5e1);border-radius:10px;padding:10px;position:relative"><p class="texto-suave" style="margin:8px">Cargando el documento…</p></div>
         <p class="texto-suave visor-estado" style="margin:6px 0 0;font-size:13px"></p>
+        <?php if (!$miArea): ?><button type="button" class="btn btn-mini visor-otro" style="margin-top:8px">+ Firmar también en otro lugar</button><?php endif; ?>
       <?php endif; endforeach; ?>
     <?php endif; ?>
   </section>
@@ -126,7 +127,7 @@
           <button class="btn btn-mini" type="button" id="pad-borrar-doc">Borrar</button>
           <button class="btn btn-mini" type="button" id="btn-celular-doc">Capturarla con mi celular (QR)</button>
         </div>
-        <p class="texto-suave" style="font-size:13px;margin:0 0 8px">Tu garabato se descarta al firmar, salvo que uses «Guardar este garabato» (si esa opción aparece bajo el lienzo). Se estampa en cada documento, en el recuadro que ves en «Dónde va tu firma».</p>
+        <p class="texto-suave" style="font-size:13px;margin:0 0 8px">Tu garabato se descarta al firmar, salvo que uses «Guardar este garabato» (si esa opción aparece bajo el lienzo). Se estampa en cada documento, en cada recuadro que ves en «Dónde va tu firma».</p>
         <button type="button" class="btn btn-primario btn-bloque" id="btn-autografa-doc">Firmar con mi garabato</button>
         <p id="auto-estado-doc" role="status" aria-live="polite" class="texto-suave" style="margin:6px 0 0"></p>
       </div>
@@ -212,9 +213,10 @@
   var csrf = <?= json_js(Auth::csrfToken()) ?>, base = <?= json_js(url('firmas/' . (int) $s['id'])) ?>;
   var bAu = document.getElementById('bloque-autografa-doc'), bEl = document.getElementById('bloque-electronica-doc'), pad = null, visores = {};
   document.querySelectorAll('.visor-firma').forEach(function (v) {
-    var est = v.nextElementSibling;
+    var est = v.nextElementSibling, otro = est.nextElementSibling;
+    if (otro && !otro.classList.contains('visor-otro')) otro = null;
     visores[v.dataset.doc] = FirmaArea.visor({ visor: v, msg: v.firstElementChild, texto: function (t) { est.textContent = t; }, pdf: v.dataset.pdf,
-      worker: <?= json_js(url('assets/vendor/pdfjs/pdf.worker.min.js')) ?>, sugerida: <?= json_js($miArea ?: 'auto') ?>, ocupadas: JSON.parse(v.dataset.ocupadas), mover: true, fijo: <?= $miArea ? 'true' : 'false' ?> });
+      worker: <?= json_js(url('assets/vendor/pdfjs/pdf.worker.min.js')) ?>, sugerida: <?= json_js($miArea ?: 'auto') ?>, ocupadas: JSON.parse(v.dataset.ocupadas), mover: true, agregar: otro, fijo: <?= $miArea ? 'true' : 'false' ?> });
   });
   function mostrar() {
     var sel = document.querySelector('input[name=tipo-firma-doc]:checked'), aut = !sel || sel.value === 'autografa';
@@ -235,7 +237,7 @@
   OficioTrazo.celular({ boton: document.getElementById('btn-celular-doc'), pad: { cargar: function (png, listo) { pad.cargar(png, listo); } }, csrf: csrf, enlace: base + '/trazo-enlace', estado: base + '/trazo-estado' });
   btn.addEventListener('click', function () {
     var datos = {}, areas = {}, falta = false;
-    Object.keys(visores).forEach(function (d) { areas[d] = visores[d].area(); if (!areas[d]) falta = true; });
+    Object.keys(visores).forEach(function (d) { areas[d] = visores[d].areas(); if (!areas[d].length) falta = true; });
     if (falta) { msg('Espera a que carguen los documentos para ver dónde va tu firma.', true); return; }
     datos.areas = JSON.stringify(areas);
     if (pad && !pad.vacio()) datos.trazo_png = pad.png();
