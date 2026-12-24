@@ -27,7 +27,7 @@ la herramienta separa los tipos por la columna `CONCEPTO`.
 
 ## Tres tipos de examen, cada uno con su costo
 
-| Tipo | Concepto en el reporte | Costo (en «Datos del formato») | Cuaderno |
+| Tipo | Concepto en el reporte | Costo por periodo (en «Configuración») | Cuaderno |
 |---|---|---|---|
 | E · Extraordinario | EXAMEN EXTRAORDINARIO | `costo_unitario` | `ICI` |
 | T · Título de suficiencia | EXAMEN A TITULO DE SUFICIENCIA | `costo_titulo` | `ICI-T` |
@@ -74,8 +74,10 @@ si son dos o más, en una carpeta comprimida:**
 Las etiquetas y el concentrado siempre incluyen a todos los profesores del corte, aunque se marquen solo algunas carreras. Las
 rutas de un solo documento (`corte/{id}/pdf-ICI`, `cuadernos`, `periodo/{periodo}/concentrado-pdf`…) siguen existiendo, sin botón.
 
-«Datos del formato» (costo unitario, centro de costo, proyecto y los nombres de quien elabora, autoriza y coteja) se captura en
-la página y vale para el periodo; la fecha y el folio son de cada corte. Un periodo nuevo hereda los del anterior.
+El botón «Configuración», al final de la página, abre los datos del periodo elegido: un costo por tipo de examen, centro de costo,
+proyecto y los nombres de quien elabora, autoriza y coteja. **Cada periodo tiene los suyos** y cambiarlos no mueve a los demás; la
+fecha y el folio son de cada corte. Los importes no se guardan: se calculan con el costo vigente al abrir la página o descargar.
+Un periodo nuevo empieza con los datos del último y el aviso de la carga pide revisar los costos.
 
 ## Comprobación
 

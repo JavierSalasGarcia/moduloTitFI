@@ -220,7 +220,7 @@ final class PagosExamenes
      * Abre un corte con los pagos del archivo que no estaban en cortes anteriores del periodo. Un periodo nuevo hereda costo,
      * centro de costo, proyecto y firmantes del más reciente.
      * @param array{pagos:array<string,string>,otros:int,sin_profesor:int} $datos
-     * @return array{corte:int,numero:int,nuevos:int,repetidos:int} `corte` es 0 cuando no había pagos nuevos
+     * @return array{corte:int,numero:int,nuevos:int,repetidos:int,estrena?:bool} `estrena`: periodo nuevo, con los costos del anterior; `corte` es 0 cuando no había pagos nuevos
      */
     public static function guardar(string $periodo, array $datos, ?int $usuarioId): array
     {
@@ -237,7 +237,8 @@ final class PagosExamenes
                 $pdo->rollBack();
                 return ['corte' => 0, 'numero' => 0, 'nuevos' => 0, 'repetidos' => $repetidos];
             }
-            if (!Database::una('SELECT periodo FROM pex_periodos WHERE periodo = ?', [$periodo])) {
+            $estrena = !Database::una('SELECT periodo FROM pex_periodos WHERE periodo = ?', [$periodo]);
+            if ($estrena) {
                 $previo = Database::una('SELECT * FROM pex_periodos ORDER BY periodo DESC LIMIT 1') ?? [];
                 Database::ejecutar(
                     'INSERT INTO pex_periodos (periodo, costo_unitario, costo_titulo, costo_segundo, centro_costo, proyecto, elaboro, autorizo, cotejo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
@@ -257,7 +258,7 @@ final class PagosExamenes
                     ->execute(array_merge(...array_map(static fn($h): array => [$periodo, (string) $h, $corte], $lote)));
             }
             $pdo->commit();
-            return ['corte' => $corte, 'numero' => $numero, 'nuevos' => count($nuevos), 'repetidos' => $repetidos];
+            return ['corte' => $corte, 'numero' => $numero, 'nuevos' => count($nuevos), 'repetidos' => $repetidos, 'estrena' => $estrena];
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();

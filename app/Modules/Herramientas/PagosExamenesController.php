@@ -155,6 +155,9 @@ final class PagosExamenesController extends Controller
                     $datos['otros'] ? $datos['otros'] . ' de otro tipo de examen' : '',
                 ]);
                 $partes[] = $periodo . ': ' . ($r['nuevos'] ? 'corte ' . $r['numero'] . ' con ' . $r['nuevos'] . ($r['nuevos'] === 1 ? ' examen nuevo' : ' exámenes nuevos') : 'sin exámenes nuevos') . ($avisos ? ' (además, ' . implode('; ', $avisos) . ')' : '');
+                if (!empty($r['estrena'])) {
+                    $partes[] = $periodo . ' empieza con los costos del último periodo: revísalos en «Configuración»';
+                }
             }
             Audit::record('pagos_examenes::cargar', 'correcto', implode(' | ', $partes));
             flash($nuevos ? 'exito' : 'info', implode('. ', $partes) . '.');
