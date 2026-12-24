@@ -25,6 +25,14 @@ Para grabar en otras fechas, `app/config.local.php` (no se versiona ni se sube) 
 `'titulacion' => ['recepcion_protocolos_siempre' => true]`; el ajuste solo vale con el servidor de desarrollo de PHP
 (`php -S`, `PHP_SAPI === 'cli-server'`), así que en producción no tiene efecto aunque alguien lo pusiera.
 
+## Efectos de sonido (2026-12-24)
+
+El motor pone cuatro efectos cortos por debajo de la voz: clic, tecleo, cambio de lámina y entrada de cada pieza de la lámina. Se sintetizan en
+`tools/tutoriales/efectos.py` (sin archivos de terceros); ahí se ajusta su volumen (`NIVEL`) y cuánto bajan cuando alguien habla
+(`BAJO_LA_VOZ`). El segundo sale de lo que se ve en pantalla (`visto` en `motor.py`), nunca del guion. Se quitan con `--sin-efectos` o, en un
+solo video, con `efectos: false` en su guion. La primera muestra es del video 1; falta que el Subdirector Académico la apruebe antes de
+regenerar los demás.
+
 ## Voz grabada por el Subdirector Académico (desde el 2026-12-21)
 
 **Los videos se narran con la voz grabada del Subdirector Académico**, no con voz sintética: no le gustó la pronunciación

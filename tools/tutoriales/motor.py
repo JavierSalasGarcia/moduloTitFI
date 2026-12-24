@@ -19,6 +19,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 import wave
 
@@ -420,6 +421,7 @@ class Grabador:
         self.no_antes = None      # segundo en que la voz nombra la acción: su efecto nunca se ve antes (visto)
         self.voz_de = lambda t: None    # segundo en que la voz dice un texto antes de nombrar la acción en curso, o None
         self.previos = []         # pasos intermedios de la acción en curso (grupos del menú), para el reporte
+        self.sonidos = []         # (segundo sin descontar lo acelerado, efecto de sonido)
         self.recortes = []        # (desde, hasta, factor): tramos de pantalla que se reproducen más rápido
 
     # -- grabación
@@ -470,7 +472,7 @@ class Grabador:
     def ahora(self):
         return self.en_video(time.monotonic() - self.t0)
 
-    def visto(self):
+    def visto(self, sonido=None):
         """Va justo antes del efecto visible de una acción (el clic, el resalte, el trazo). El cursor ya llegó; si la voz todavía no
         la nombra, espera. Así la pantalla nunca se adelanta, aunque el tiempo previsto para llegar (ADELANTO) sobre."""
         if self.no_antes is not None:
@@ -478,6 +480,13 @@ class Grabador:
             if falta > 0:
                 self.pausa(falta)
         self.efecto, self.real = self.ahora(), time.monotonic() - self.t0 if self.grabando else 0.0
+        if sonido:
+            self.sonar(sonido)
+
+    def sonar(self, tipo, cuando=None):
+        """Anota un efecto de sonido (efectos.py) en este instante de la grabación."""
+        if self.grabando:
+            self.sonidos.append((time.monotonic() - self.t0 if cuando is None else cuando - self.t0, tipo))
 
     def acelerar(self, desde, hasta, objetivo):
         """Reproduce más rápido la pantalla entre dos segundos para que la acción ocurra cuando la voz la nombra. Nunca toca
@@ -533,7 +542,7 @@ class Grabador:
         es el lugar del destino donde se suelta; sin él, al centro."""
         _, x0, y0 = self._centro(desde)
         self.mover(x0, y0)
-        self.visto()
+        self.visto('clic')
         self.pg.mouse.down()
         self.pausa(0.25)
         b = self.pg.locator(hasta).first.bounding_box()
@@ -556,7 +565,7 @@ class Grabador:
         loc, x, y = self._centro(sel)
         self.mover(x, y, 0.25 if rapido else 0.55)
         self.pausa(0.08 if rapido else 0.15)
-        self.visto()
+        self.visto('clic')
         self.pg.mouse.down()
         self.pg.mouse.up()
         self.pausa(despues if despues is not None else 0.2 if rapido else 0.35)
@@ -571,21 +580,26 @@ class Grabador:
             b = loc.bounding_box()
             self.mover(b['x'] + 14, b['y'] + b['height'] / 2)
             self.pausa(0.15)
-            self.visto()
+            self.visto('clic')
             self.pg.mouse.down()
             self.pg.mouse.up()
             self.pausa(0.35)
         else:
             self.clic(sel)
         self.pg.locator(sel).first.fill('')
+        t0 = time.monotonic()
         self.pg.locator(sel).first.press_sequentially(texto, delay=25 if rapido else 55)
+        dura = time.monotonic() - t0
+        teclas = min(len(texto), int(dura / 0.075) + 1)      # a ritmo de persona aunque se teclee más rápido
+        for i in range(teclas):
+            self.sonar('tecla', t0 + dura * i / teclas)
         self.pausa(0.25)
 
     def elegir(self, sel, valor):
         loc, x, y = self._centro(sel)
         self.mover(x, y)
         self.pausa(0.2)
-        self.visto()
+        self.visto('clic')
         # Por su texto o por su valor, sin esperar a que falle uno: esa espera retrasaba lo que sigue.
         if loc.evaluate("(s, v) => [...s.options].some(o => o.label.trim() === v)", valor):
             loc.select_option(label=valor)
@@ -596,7 +610,7 @@ class Grabador:
     def marcar(self, sel):
         loc, x, y = self._centro(sel)
         self.mover(x, y)
-        self.visto()
+        self.visto('clic')
         loc.check()
         self.pausa(0.35)
 
@@ -636,7 +650,7 @@ class Grabador:
             document.documentElement.appendChild(f);
         })""", ['/__laminas/tools/tutoriales/laminas/%s.html' % archivo, paso])
         self.no_antes = None
-        self.visto()                           # ya se ve: entra en el reporte de sincronía
+        self.visto('aparece' if antes and antes['nombre'] == nombre else 'pagina')     # ya se ve: entra en el reporte de sincronía
         if self.lamina_visible is None:
             self.lamina_visible = {'nombre': nombre, 'desde': self.efecto, 'minimo': 0.0}
             self.lamina_hasta = 0.0
@@ -1093,7 +1107,10 @@ def lista_panel(nombre, gente, linea, duracion):
     return lista
 
 
-def montar(nombre, cuadros, frases, duracion, portada, cierre, t_portada, t_cierre, panel=None):
+EFECTOS = '--sin-efectos' not in sys.argv     # sonido de clics, tecleo y láminas (efectos.py)
+
+
+def montar(nombre, cuadros, frases, duracion, portada, cierre, t_portada, t_cierre, panel=None, sonidos=()):
     """Une portada + pantalla + cierre (video) con la voz colocada en su tiempo y los subtítulos en la imagen; escribe
     el .srt."""
     lista = os.path.join(TRABAJO, os.path.basename(nombre) + '_cuadros.txt')
@@ -1124,6 +1141,9 @@ def montar(nombre, cuadros, frases, duracion, portada, cierre, t_portada, t_cier
     tasa = tasa or 22050
     fin = int(total * tasa) * 2
     muestras.extend(b'\0' * max(0, fin - len(muestras)))
+    if sonidos:
+        import efectos
+        muestras = efectos.mezclar(muestras[:fin], tasa, sonidos)
     voz = os.path.join(TRABAJO, os.path.basename(nombre) + '_voz.wav')
     with wave.open(voz, 'wb') as w:
         w.setnchannels(1)
@@ -1870,6 +1890,7 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
     gente = participantes(guion)
     con_panel = len(gente) >= 2 or formato == 'vertical'   # en vertical la captura siempre va reducida a la zona segura
     linea = []                      # (segundo del tramo de pantalla, quién actúa)
+    sonidos = []                    # efectos de sonido (segundo del video, tipo)
     laminas = []                    # cuánto se vio cada lámina (segundo del video)
     sincronia, sincronia_pasos = [], []     # desfase entre la mención en la voz y la acción en pantalla
     with sync_playwright() as pw:
@@ -1881,6 +1902,7 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
                 capitulos.append((t_portada + desfase, parte['titulo_tramo']))
                 frases.append((t_portada + desfase + 0.4, parte['a_titulo'][0], parte['titulo_tramo'] + '.'))
                 cuadros.append((desfase, img))
+                sonidos.append((t_portada + desfase, 'pagina'))
                 desfase += parte['a_titulo'][1] + 1.3
             g = Grabador(pw, os.path.join(TRABAJO, '%s_%s_cuadros%d' % (guion['id'], formato, n)))
             g.panel = con_panel
@@ -1969,6 +1991,7 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
                              Image.open(g.cuadros[0][1]).size if g.cuadros else None)
                 cuadros += [(desfase + t, r) for t, r in g.cuadros_en_video()]
                 linea += [(desfase + max(0.0, t), quien) for t, quien in g.actores]
+                sonidos += [(t_portada + desfase + g.en_video(t), tipo) for t, tipo in g.sonidos]
                 desfase += duracion
             except Exception as e:
                 raise RuntimeError(('tramo %s: ' % parte['id_tramo'] if compuesto else '') + str(e)) from None
@@ -1987,7 +2010,7 @@ def _grabar_y_montar(guion, nombre, partes, compuesto, intro, a_intro, formato):
         print('  lámina %-18s a los %6.1f s: %4.1f s a la vista (mínimo %.1f)%s' % (
             x['lamina'], x['desde'], x['visible'], x['minimo'], '' if x['visible'] >= x['minimo'] - 0.05 else '  REVISAR'), flush=True)
     salida = montar(nombre, cuadros, frases, desfase, portada, cierre, t_portada, t_cierre,
-                    (gente, linea) if con_panel else None)
+                    (gente, linea) if con_panel else None, sonidos if EFECTOS and guion.get('efectos', True) else ())
     if formato == 'horizontal':
         escribir_descripcion(guion, nombre, t_portada, capitulos)
     return salida
