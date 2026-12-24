@@ -36,7 +36,7 @@ RUTA_MODULO = {'Reinscripción': 'reinscripciones', 'Reuniones': 'reuniones', 'A
 RUTA_GUION = {'profesor/titulacion': 'titulacion/pendientes', 'coordinacion/titulacion': 'titulacion/protocolos', 'personal/titulacion': 'titulacion/gestion',
               'personal/posgrado': 'posgrado/gestion', 'profesor/posgrado': 'firmas', 'coordinacion/reinscripcion': 'reinscripciones/revision',
               'profesor/primeros_pasos': 'eventos/oficios', 'profesor/grupos': 'herramientas/asistencias', 'alumno/clases': 'herramientas/mis-asistencias',
-              'personal/clases': 'clases/administracion'}
+              'personal/clases': 'clases/administracion', 'personal/pagos': 'herramientas/pagos-examenes'}
 # Actores de trámite (capítulos del PDF por actor, contenido/actor-*.md): se asignan por la carpeta y el módulo del guion.
 PUBLICO = {'Alumnos': 'alumnado', 'Profesores': 'profesorado', 'Coordinaciones': 'coordinaciones', 'Personal administrativo': 'personal administrativo',
            'Personal': 'personal', 'Personal de Titulación': 'personal de Titulación', 'Personal de Estudios Avanzados': 'personal de Estudios Avanzados',
@@ -74,6 +74,8 @@ def main():
         destino = RUTA_GUION.get(v['guion'].rsplit('/', 1)[0]) or RUTA_MODULO.get(modulo)
         rutas = [destino] if destino else []
         guias.append({
+            # Función restringida: la guía solo la ve quien pasa esta comprobación (Manual::guias), y no entra en los PDF por rol.
+            **({'condicion': g['condicion']} if g.get('condicion') else {}),
             'numero': v['numero'], 'guion': v['guion'], 'titulo': v['titulo'], 'modulo': g.get('modulo_titulo', ''),
             'resumen': ' '.join(str(g.get('subtitulo') or g.get('descripcion') or '').split()),
             'para': ', '.join(dict.fromkeys(PUBLICO[c] for c in cursos if c in PUBLICO)) or 'quien interviene en el trámite',

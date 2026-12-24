@@ -84,6 +84,7 @@ ensayaron completos en el sitio local (`ensayo.py`) y su video se genera cuando 
 | 35 | ¿Cómo registrar tu disponibilidad para el próximo semestre? | profesores | `profesor/grupos/07_disponibilidad_proximo_semestre` | 6 |
 | 36 | ¿Cómo ver los temas y las fechas de examen de tus materias? | alumnos | `alumno/clases/01_temas_examenes_y_parciales` | 5 |
 | 37 | ¿Cómo administrar las clases del semestre desde la Subdirección Académica? | Subdirección Académica | `personal/clases/01_administrar_las_clases` | 8 |
+| 38 | ¿Cómo preparar el pago de los exámenes extraordinarios y a título a los profesores? | Dirección, Subdirecciones y Contabilidad | `personal/pagos/01_pagar_los_examenes` | 14 |
 
 Del 33 al 37 (2026-12-23) son de «Mis clases»: sin láminas; sus datos de ejemplo los arma el caso `gru_clases` de `preparar_grupos.php`. Se recorrieron en el
 sitio local con `tools/manual_sitio/capturas.py`; falta el ensayo con tiempos (`ensayo.py`) y grabar la voz. El 29, el 31 y el 32 cambiaron con el menú

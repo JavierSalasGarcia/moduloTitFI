@@ -28,7 +28,9 @@ final class Manual
             self::$guias = is_array($d['guias'] ?? null) ? $d['guias'] : [];
         }
         $todo = in_array('admin', $roles, true);
-        return array_values(array_filter(self::$guias, static fn(array $g): bool => $todo || array_intersect($roles, (array) ($g['roles'] ?? []))));
+        // Una guía con `condicion` trata de una función restringida: la ve quien puede entrar a ella, sea cual sea su rol.
+        return array_values(array_filter(self::$guias, static fn(array $g): bool => $todo
+            || (isset($g['condicion']) ? is_callable($g['condicion']) && (bool) call_user_func($g['condicion']) : (bool) array_intersect($roles, (array) ($g['roles'] ?? [])))));
     }
 
     public static function guia(string $numero, array $roles): ?array

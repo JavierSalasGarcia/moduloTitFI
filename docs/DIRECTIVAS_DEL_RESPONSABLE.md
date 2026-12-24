@@ -55,7 +55,10 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 - Que no sean una secuencia de clics: las láminas explican el procedimiento, legibles también en vertical.
 - El reporte `_sincronia.json` lista todas las acciones. `palabra: null` significa que la voz no la nombra: revisar esas también, porque
   pueden adelantarse sin aparecer como falla.
-- No se graba y se generan PDF a la vez. Los videos no se publican en el sitio; se le mandan por correo solo cuando lo aprueba.
+- No se graba y se generan PDF a la vez. Los videos no se publican en el sitio. **No mandarle videos por correo hasta nuevo aviso**
+  (2026-12-24).
+- Todas las animaciones van en modo oscuro: el promocional y las láminas de los videos que sigan (2026-12-24). Los escudos van en su
+  versión para fondo oscuro, nunca sobre una placa blanca.
 
 ## 6. Comportamiento de funciones que suele preguntarse
 

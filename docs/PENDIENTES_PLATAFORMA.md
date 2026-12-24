@@ -54,6 +54,9 @@ se hace cuando el responsable del sitio lo pide.
 - **6 de enero de 2027:** enviar los oficios de la comisión de cursos ya firmados, por Outlook, cuando el responsable lo pida.
   Nada se envía al profesorado en vacaciones.
 - **Tutoriales:** faltan párrafos por grabar en los videos 7, 9, 21 y 26 (`/herramientas/voz-tutoriales`).
+- **Video 38, «Pagos de exámenes»:** guía publicada y guion ensayado; faltan sus 14 párrafos de voz.
+- **Videos ya hechos en modo oscuro:** decidir si se regeneran los 16 terminados (no hay que volver a grabar la voz).
+- **Costos de los exámenes a título** (suficiencia y segundo curso): están en $0.00 en 2026A y 2026B; los da el responsable.
 - **Firma electrónica de la Facultad:** sin aprobar; `FirmaElectronica::autorizada()` sigue en falso.
 - **e.firma del SAT:** falta la primera firma real, registrar el RFC del titular y cargar los certificados.
 - **Histórico de Consejos:** no se publica; requiere otro servidor.

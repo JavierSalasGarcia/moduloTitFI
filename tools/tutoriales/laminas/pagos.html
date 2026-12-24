@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Pagos de exámenes</title>
+<!-- Láminas del video 38. Sirven en horizontal y en vertical. Estilo y piezas comunes: estilo.css; motor: laminas.js.
+     Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<style>
+.dosint{display:grid;grid-template-columns:repeat(10,1fr);gap:7px}
+.dosint i{font-style:normal;height:74px;display:flex;align-items:center;justify-content:center;border-radius:3px;font-size:26px;font-weight:800;color:#fff;background:var(--c1)}
+.dosint .b{background:var(--c2)}.dosint .z{background:var(--c3)}
+.rot{display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:center;font-size:21px;font-weight:700}
+@media (max-width:700px){.dosint{gap:3px}.dosint i{height:44px;font-size:15px}.rot{font-size:14px}}
+</style>
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>Del reporte al pago</h1>
+  <p class="sub">Un archivo entra y salen tres.</p>
+  <div class="cuerpo">
+  <div class="est muchas cinco" style="--n:5">
+    <div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Reporte</b><span>Control Escolar.</span></div>
+    <div class="per" data-p="2" style="color:var(--verde)"><svg class="pop" style="--i:0"><use href="#sello"/></svg><b>Traza FI</b><span>Suma los exámenes.</span></div>
+    <div class="per" data-p="3" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#firma"/></svg><b>Formatos</b><span>Por carrera.</span></div>
+    <div class="per" data-p="4" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>Concentrado</b><span>Por profesor.</span></div>
+    <div class="per" data-p="5" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#correo"/></svg><b>Etiquetas</b><span>Para los sobres.</span></div>
+  </div>
+  <div class="via" data-p="1" style="--n:5"><div class="eje crece"></div><div class="viaja"><span class="doc"></span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>Que no se encimen</h1>
+  <p class="sub">Cada día va en un solo intervalo.</p>
+  <div class="cuerpo">
+  <div class="dosint" data-p="1"><i class="pop" style="--i:0">12</i><i class="pop" style="--i:1">13</i><i class="pop" style="--i:2">14</i><i class="pop" style="--i:3">15</i><i class="pop" style="--i:4">16</i></div>
+  <div class="dosint" data-p="2" style="direction:ltr"><span></span><span></span><span></span><span></span><span></span><i class="b pop" style="--i:0">17</i><i class="b pop" style="--i:1">18</i><i class="b pop" style="--i:2">19</i><i class="b pop" style="--i:3">20</i><i class="b pop" style="--i:4">21</i></div>
+  <div class="rot" data-p="2"><span>Primer pago: 12 al 16</span><span>Segundo pago: 17 al 21</span></div>
+  <div class="reng" data-p="3"><div class="no"><span class="marca x">✕</span><span><b>Si el segundo empieza el 16,</b> los exámenes de ese día se pagan dos veces.</span></div></div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

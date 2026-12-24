@@ -14,8 +14,11 @@
     s.insertAdjacentHTML('beforeend', '<div class="identidad"><img src="' + ID + 'escudo-uaemex.png" alt=""><img src="' + ID + 'escudo-fi.png" alt=""></div>' +
       '<div class="pie">TRAZA FI · FACULTAD DE INGENIERÍA · ADMINISTRACIÓN 2026-2030</div><img class="fi360" src="' + ID + 'fi360.png" alt=""><div class="filete"></div>');
   });
+  // Fondo oscuro: los escudos en su versión para fondo oscuro, sin placa.
+  document.querySelectorAll('.identidad img').forEach(function (i) { i.src = i.src.replace(/(escudo-(?:uaemex|fi))\.png$/, '$1-negativo.png'); });
   // Dibujos comunes: <svg><use href="#p"/></svg>, con el color de quien los usa. p es el avatar.
-  var CARA = '<circle cx="42" cy="32" r="14" fill="#fde7cf"/><path d="M16 78c2-18 13-27 26-27s24 9 26 27z" fill="#fff" opacity=".92"/><circle cx="37" cy="31" r="1.8" fill="#333"/><circle cx="47" cy="31" r="1.8" fill="#333"/><path d="M37 37q5 4 10 0" stroke="#333" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+  // Las personas son peones con volumen, sin cara (modo oscuro): cuerpo y cabeza en claro sobre el color de cada papel.
+  var CARA = '<ellipse cx="42" cy="70" rx="24" ry="5" fill="#000" opacity=".28"/><path d="M22 68c0-6 5-8 8-12 3-5 4-10 5-16h14c1 6 2 11 5 16 3 4 8 6 8 12z" fill="#F4F7EC"/><path d="M44 40h5c1 6 2 11 5 16 3 4 8 6 8 12H48c2-9-1-18-4-28z" fill="#000" opacity=".2"/><rect x="31" y="36" width="22" height="6" rx="3" fill="#F4F7EC"/><circle cx="42" cy="25" r="13" fill="#F4F7EC"/><path d="M47 13a13 13 0 0 1-9 24.400 15 15 0 0 0 9-24.400z" fill="#000" opacity=".18"/>';
   var SIMBOLOS = {
     p: CARA,
     candado: '<rect x="24" y="40" width="36" height="28" rx="3" fill="#fff"/><path d="M31 40v-9a11 11 0 0 1 22 0v9" class="t"/>',
@@ -30,6 +33,8 @@
     sello: '<path d="M22 43l13 13 27-29" class="t"/>',
     firma: '<path d="M18 52c8-22 15-26 15-14s-8 20 2 10 10-8 11 0 8 4 18-4M18 64h48" class="t"/>'
   };
+  var propio = document.getElementById('p');      // el avatar escrito en un archivo anterior también pasa a peón
+  [propio, document.getElementById('ps')].forEach(function (e) { if (e) e.innerHTML = '<rect x="3" y="3" width="78" height="78" rx="6" fill="currentColor"/>' + CARA; });
   var FALTAN = Object.keys(SIMBOLOS).filter(function (k) { return !document.getElementById(k); });
   if (FALTAN.length) {
     document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute"><style>.t{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}</style><defs>' +

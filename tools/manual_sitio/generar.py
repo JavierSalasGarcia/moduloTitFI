@@ -164,7 +164,7 @@ def componer(clave, catalogo, guias, todos_temas):
         partes.append(convertir(cuerpo, menu, faltantes).replace('\n##', '\n#').replace('##', '#', 1) if False else convertir(cuerpo, menu, faltantes))
     if es_rol:
         subtitulo = ROLES[clave]
-        mias = [g for g in guias if clave == 'admin' or clave in g['roles']]
+        mias = [g for g in guias if clave == 'admin' or (clave in g['roles'] and not g.get('condicion'))]
     else:
         meta = dict(propios[0][1][0]) if propios else {}
         subtitulo = meta.get('titulo', clave)

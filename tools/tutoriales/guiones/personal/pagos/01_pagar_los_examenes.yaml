@@ -1,0 +1,141 @@
+modulo_titulo: Pagos de exámenes
+titulo: Preparar el pago de los exámenes a los profesores
+pregunta: ¿Cómo preparar el pago de los exámenes extraordinarios y a título a los profesores?
+subtitulo: Del reporte de Control Escolar a los formatos por carrera, el concentrado y las etiquetas.
+descripcion: >-
+  Para la Dirección, las Subdirecciones Académica y Administrativa y el Departamento de Contabilidad: subir el reporte de
+  Control Escolar, revisar los costos del periodo, elegir las fechas de pago y descargar los formatos por carrera, el
+  concentrado por profesor y las etiquetas para los sobres.
+cursos: [Personal]
+# Solo ve la guía quien puede entrar a la herramienta (la misma comprobación que protege la ruta).
+condicion: App\Modules\Herramientas\PagosExamenes::puedeEntrar
+# Renata Ejemplo es asistente del Departamento de Contabilidad. El periodo es ficticio (preparar_pagos.php): ya tiene cargada
+# la primera semana y el archivo que sube trae además la segunda.
+datos:
+  correo: renata.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [profesor, "{correo}", Renata Ejemplo, femenino, Lic., "{clave}"]
+  - preparar: [gui_asistente, "{correo}", departamento_de_contabilidad]
+  - preparar: [pex_escena]
+  - sesion: ["{correo}", "{clave}"]
+  - ir: ""
+pasos:
+  - decir: >-
+      El pago empieza con el reporte de Control Escolar. Lo subes a Traza FI y salen los formatos por carrera, el
+      concentrado por profesor y las etiquetas para los sobres.
+    hacer:
+      - actor: [Renata Ejemplo, Departamento de Contabilidad]
+      - lamina: [pagos, A-1]
+      - lamina: [pagos, A-2, "subes"]
+      - lamina: [pagos, A-3, "formatos"]
+      - lamina: [pagos, A-4, "concentrado"]
+      - lamina: [pagos, A-5, "etiquetas"]
+  - decir: >-
+      Abre el menú, entra a «Herramientas» y a «Pagos de exámenes». En «Cómo obtener el archivo» están los pasos para
+      descargar el reporte del sistema de Control Escolar.
+    hacer:
+      - menu: [Herramientas, Pagos de exámenes]
+      - cargar: ""
+      - clic: "summary:has-text('Cómo obtener el archivo')"
+      - resaltar: ".pex-pasos"
+  - decir: >-
+      Elige el archivo tal como se descargó, sin cambiarle nada, y presiona «Cargar».
+    hacer:
+      - quitar_resaltes: ""
+      - subir: ["input[name=archivo]", datos.xlsx]
+      - clic: "button:has-text('Cargar')"
+      - cargar: ""
+      - resaltar: ".flash"
+  - decir: >-
+      Traza FI te dice cuántos exámenes son nuevos y cuántos ya estaban. Puedes subir el reporte las veces que quieras:
+      ningún pago se cuenta dos veces.
+    hacer:
+      - quitar_resaltes: ""
+      - resaltar: ".flash"
+  - decir: >-
+      Antes de descargar, revisa los costos. Al final de la página entra a «Configuración»: cada periodo tiene su costo por
+      examen extraordinario, a título de suficiencia y de segundo curso.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "a.btn:has-text('Configuración')"
+      - cargar: ""
+      - desplazar: "#p{pex_periodo}"
+      - resaltar: "#p{pex_periodo} .pexc-campos"
+  - decir: >-
+      Escribe el costo y presiona «Guardar». Las siguientes descargas de ese periodo ya salen con el nuevo importe; las que
+      ya tienes no cambian.
+    hacer:
+      - quitar_resaltes: ""
+      - escribir: ["#p{pex_periodo} input[name=costo_unitario]", "85.00"]
+      - clic: "#p{pex_periodo} button:has-text('Guardar')"
+      - cargar: ""
+      - resaltar: ".flash"
+  - decir: >-
+      En «Centro de costo, proyecto y firmantes» están los nombres que se imprimen al final del formato. Corrígelos ahí
+      cuando cambie una autoridad.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "#p{pex_periodo} summary:has-text('Centro de costo')"
+      - resaltar: "#p{pex_periodo} details .pexc-campos"
+  - decir: >-
+      Con «Añadir periodo» preparas el que sigue. Empieza con los costos y los firmantes del anterior, y tú cambias lo que
+      haga falta.
+    hacer:
+      - quitar_resaltes: ""
+      - ir: "herramientas/pagos-examenes/configuracion"
+      - resaltar: "input[name=periodo]"
+      - clic: "button:has-text('Añadir periodo')"
+      - cargar: ""
+      - resaltar: "#p{pex_nuevo}"
+  - decir: >-
+      Regresa a «Pagos de exámenes» y elige el periodo. Si no escribes fechas, sale completo. Si pagas por partes, escribe
+      desde qué día y hasta qué día pagaron los alumnos.
+    hacer:
+      - quitar_resaltes: ""
+      - ir: "herramientas/pagos-examenes"
+      - desplazar: "#pex-descarga"
+      - resaltar: "#pex-periodo"
+      - quitar_resaltes: ""
+      - escribir: ["#pex-descarga input[name=desde]", "{pex_desde_tecla}"]
+      - escribir: ["#pex-descarga input[name=hasta]", "{pex_hasta_tecla}"]
+  - decir: >-
+      Cuida que los intervalos no se encimen. Empieza cada uno al día siguiente del anterior: si repites un día, esos
+      exámenes se pagarían dos veces.
+    hacer:
+      - lamina: [pagos, B-1]
+      - lamina: [pagos, B-2, "siguiente"]
+      - lamina: [pagos, B-3, "repites"]
+  - decir: >-
+      Presiona «Ver totales» para comprobar cuántos exámenes, cuántos profesores y qué importe vas a pagar.
+    hacer:
+      - clic: "button:has-text('Ver totales')"
+      - cargar: ""
+      - desplazar: "#pex-descarga"
+      - resaltar: "#pex-total"
+  - decir: >-
+      Marca las carreras, los tipos de examen y los archivos que necesitas. Las etiquetas y el concentrado siempre incluyen
+      a todos los profesores del periodo o del intervalo.
+    hacer:
+      - quitar_resaltes: ""
+      - desplazar: ".pex-grupo >> nth=0"
+      - resaltar: ".pex-grupo >> nth=0"
+      - quitar_resaltes: ""
+      - resaltar: ".pex-grupo >> nth=1"
+      - quitar_resaltes: ""
+      - resaltar: ".pex-grupo >> nth=2"
+  - decir: >-
+      Si el formato lleva otra fecha o un número de folio, escríbelos en «Fecha y folio que se imprimen en el formato». Si
+      dejas la fecha vacía, se imprime la de hoy.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "summary:has-text('Fecha y folio')"
+      - escribir: ["#pex-descarga input[name=folio]", "EJEMPLO-01"]
+  - decir: >-
+      Presiona «Descargar». Un solo archivo baja tal cual; dos o más llegan juntos en una carpeta comprimida, listos para
+      imprimir y firmar.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: "#pex-descarga button.btn-primario"
+      - esperar: 1
+      - resaltar: "#pex-descarga .btn-primario"

@@ -91,3 +91,10 @@ El formato de muestra que entregó la Subdirección Administrativa (Ingeniería 
 **2026A**: los renglones que arma la herramienta con el reporte de 2026A coinciden uno a uno en profesor, materia y cantidad.
 
 `tools/pagos_examenes/armar_plantilla.py` rehace la plantilla a partir del formato si este cambia.
+
+## Guía y video
+
+Guía 38 del manual y guion `tools/tutoriales/guiones/personal/pagos/01_pagar_los_examenes.yaml`. La guía solo la ve quien puede entrar
+a la herramienta: el guion lleva `condicion: …PagosExamenes::puedeEntrar`, que `Manual::guias` comprueba, y no entra en los PDF por rol
+(sí en el de la Subdirección Académica). El escenario es ficticio: `tools/tutoriales/preparar_pagos.php` (periodos 2089 y 2090, solo en
+la base local); `pex_limpiar` los quita.

@@ -310,6 +310,8 @@ def preparar(*args):
         script = 'preparar_acreditaciones.php'
     if args and str(args[0]).startswith('gru_'):
         script = 'preparar_grupos.php'
+    if args and str(args[0]).startswith('pex_'):
+        script = 'preparar_pagos.php'
     if args and str(args[0]).split('_')[0] in ('esp', 'firma', 'aviso'):
         script = 'preparar_' + {'esp': 'espacios', 'firma': 'firmas', 'aviso': 'avisos'}[str(args[0]).split('_')[0]] + '.php'
     r = subprocess.run([PHP, os.path.join(AQUI, script), *map(str, args)], capture_output=True, text=True, encoding='utf-8', cwd=RAIZ)

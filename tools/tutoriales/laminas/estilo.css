@@ -1,6 +1,7 @@
 /*
   Estilo de las láminas animadas de los tutoriales de Traza FI.
   Aprobado por el Subdirector Académico el 22 de diciembre de 2026. Vale para TODOS los videos: no se cambia por video.
+  Desde el 24 de diciembre de 2026 los colores son los del MODO OSCURO, al final de este archivo.
   Reglas completas en docs/TUTORIALES_VIDEO.md, sección «Láminas animadas».
 
   Identidad (Manual de Identidad Gráfica UAEMéx 2025-2029):
@@ -244,3 +245,42 @@ h1:after{width:80px;height:5px}
 .cuerpo .plazo{font-size:14.5px}.cuerpo .plazo div{height:40px}.cuerpo .plazo div i,.cuerpo .plazo em{font-size:13.5px}
 .cuerpo .hoja3{font-size:16px;padding:12px}.cuerpo .huella{font-size:19px;letter-spacing:.8px}
 }
+
+/* ===== MODO OSCURO (decisión del Subdirector Académico, 2026-12-24): vale para todas las láminas; mismo aspecto que la plantilla
+   «estilo oscuro» de los videos conceptuales (promocionales/animacion/ESTILOS.md). Va al final para mandar sobre lo anterior.
+   Las variables cambian de valor según dónde se usan: --verde es letra clara sobre el fondo, verde medio en lo que lleva letra
+   blanca encima, y verde oscuro dentro de lo que imita papel (que sigue siendo claro). ===== */
+:root{--verde:#E6ECD9;--verde2:#457A58;--oro:#E3E07A;--tinta:#FFFFFF;--gris:#C3CFBE;--fondo:#0F1611;--caja:#1F2C24;--rojo:#FF9A4D;--azul:#5B8DEF;--ambar:#E08A1E;--linea:#3D4D42;--c1:#457A58;--c2:#A67A1C;--c3:#B95C1C}
+/* luz tenue al centro y piso cuadriculado en perspectiva */
+html{background:radial-gradient(ellipse 62% 58% at 50% 44%,#24352B 0,#0F1611 100%)}
+body{background:none}
+body:before{content:"";position:fixed;left:-60%;right:-60%;bottom:-6%;height:46%;z-index:-1;opacity:.8;pointer-events:none;
+  background:repeating-linear-gradient(90deg,#2C3F32 0 2px,transparent 2px 84px),repeating-linear-gradient(0deg,#2C3F32 0 2px,transparent 2px 60px);
+  transform:perspective(420px) rotateX(62deg);transform-origin:50% 0;-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)}
+h1,.caja h2{color:#FFF}
+.sub{color:#B9CBB1}.pie{color:#9DB097}.der{color:#A9D6B2}
+/* con letra o dibujo blanco encima */
+.per{--verde:#6A7F5E}
+.lamina svg{--verde:#6A7F5E}
+.lema,.nodo:not(.claro),.llave,.app,.comp .t{--verde:#2F5A41}
+.lema{border-left:6px solid var(--oro)}
+.nodo.claro{background:var(--caja);color:var(--verde)}
+.marca,.tachon,.noo,.app i{--rojo:#B95C1C}
+.clases i,.hor .x,.linea .tr,.duda,.suma i,.semes i,.cols i{--oro:#A67A1C}
+.tramo{--verde:#6A7F5E}
+.impreso svg{color:var(--verde)}
+.lamina .llave svg{color:#A67A1C}
+.porc{--c3:#FF9A4D}.linea{--c1:#5FA577;--c2:#CF9F33;--c3:#E07A34}
+.rej b[style*="top:-22px"]{color:#E6ECD9}
+.caja[style*="#f2f2f2"],.caja[style*="#fff4c2"]{color:#384033}.caja[style*="#f2f2f2"] b,.caja[style*="#fff4c2"] b{color:#384033}
+.lamina .pest span{color:#5a6457}
+.ok{--oro:#A67A1C}
+.lema svg{color:#A67A1C!important}
+.marca.v,.barras i{background:#55665A}
+.tab i{background:#cfd4cf}
+/* papel: claro, con tinta oscura */
+.hojas,.pagi,.oficio,.hoja2,.hoja3,.rej,.tel,.zip,.lista span,table.hoja,table.tab,.pag{--verde:#384033;--verde2:#526855;--tinta:#384033;--gris:#5a6457;--caja:#F2F2F2;--rojo:#A15C17;--linea:#DCE3DC;--oro:#CA9E52;color:var(--tinta)}
+.doc{--verde:#384033;--verde2:#526855;--rojo:#A15C17;background:#fff}
+/* los escudos van en su versión para fondo oscuro (laminas.js) */
+.identidad{gap:18px}.identidad img{height:52px}
+@media (max-width:700px){.identidad{gap:6px;right:10px}.identidad img{height:24px}.lema{border-left-width:4px}}

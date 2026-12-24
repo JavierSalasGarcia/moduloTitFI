@@ -397,7 +397,7 @@ pasos:
   (ICI), la alumna Lorena y los profesores «Ejemplo» propios. Un video nuevo no reutiliza cuentas de otra serie si puede
   generarse a la vez que ella.
 
-## Láminas animadas (estilo aprobado el 2026-12-22)
+## Láminas animadas (estilo aprobado el 2026-12-22; en modo oscuro desde el 2026-12-24)
 
 Los videos explicativos (por qué y cómo se organiza un proceso, no solo dónde hacer clic) intercalan **láminas animadas**
 con las pantallas del sitio. El Subdirector Académico aprobó su estilo el 22 de diciembre de 2026 y pidió usarlo en
@@ -435,15 +435,18 @@ asistencias, firmas y justificantes de cuentas de ejemplo; solo en bases locales
 
 **Identidad gráfica** (Manual de Identidad Gráfica UAEMéx 2025-2029; la misma de los avisos de la Facultad):
 
-- Colores: verde oscuro `#384033`, verde `#526855`, dorado `#CA9E52`, ocre `#A15C17`, gris claro `#F2F2F2`, blanco y línea
-  `#DCE3DC`. Ningún otro, salvo cuando la lámina reproduce algo real (los colores del tablero, las celdas amarillas de un
+- **Modo oscuro** (decisión del 2026-12-24 para todas las animaciones, promocional incluido): fondo verde casi negro con piso en
+  perspectiva, letra blanca y filetes amarillo claro. Los colores están en el bloque «MODO OSCURO» de `estilo.css`; los papeles y
+  formatos que se dibujan se quedan claros con tinta oscura. No se escriben colores sueltos en una lámina: se usan las variables.
+  Ningún otro color, salvo cuando la lámina reproduce algo real (los colores del tablero, las celdas amarillas de un
   Excel).
 - Tipografía: solo DM Sans, en normal o negrita. Sin cursivas.
-- Sin sombras, degradados, emojis ni esquinas muy redondeadas (3 px). Los recuadros llevan un filete dorado a la izquierda;
-  la idea final va en una banda verde oscuro con letra blanca; cada título lleva una barra dorada debajo.
-- En cada lámina: escudos de la UAEMéx y de la Facultad arriba a la derecha (`public/assets/img/identidad/`), y al pie
+- Sin emojis ni esquinas muy redondeadas (3 px). Los recuadros llevan un filete dorado a la izquierda;
+  la idea final va en una banda verde con letra blanca; cada título lleva una barra amarilla debajo.
+- En cada lámina: escudos de la UAEMéx y de la Facultad arriba a la derecha, en su versión para fondo oscuro y sin placa detrás
+  (`public/assets/img/identidad/escudo-*-negativo.png`, del «Negativo 1» oficial de Difusión Cultural), y al pie
   «TRAZA FI · FACULTAD DE INGENIERÍA · ADMINISTRACIÓN 2026-2030», el logo FI 360 y un filete dorado.
-- Personas: el avatar cuadrado `#p` (o `#ps`, preocupado), con el color del papel: `--c1` verde, `--c2` dorado, `--c3` ocre y
+- Personas: el peón `#p` (o `#ps`), sin rostro, con el color del papel: `--c1` verde, `--c2` dorado, `--c3` ocre y
   `--verde` para la autoridad. Se nombran por su papel, no por nombre propio.
 
 **Tamaños mínimos** (la lámina mide 985 × 554 y se amplía 1.3 veces a 1280 × 720): título 32 px, subtítulo 19 px, texto de

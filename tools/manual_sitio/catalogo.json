@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-23 14:40",
+ "generado": "2026-12-24 09:09",
  "grupos": {
   "Inicio": {
    "etiqueta": "Inicio",
@@ -630,6 +630,17 @@
     "modulo": "Herramientas",
     "condicional": false,
     "descripcion": "Qué piden los empleadores a quienes egresan de ingeniería: requisitos más demandados por carrera, salarios y mapa por estado y municipio. Son estadísticas, no una bolsa de trabajo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Pagos de exámenes",
+    "ruta": "herramientas/pagos-examenes",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": true,
+    "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
     "centro": null,
     "rutas_centro": []
    },
@@ -1426,6 +1437,17 @@
     "rutas_centro": []
    },
    {
+    "grupo": "Herramientas",
+    "titulo": "Pagos de exámenes",
+    "ruta": "herramientas/pagos-examenes",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": true,
+    "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Obtención de grado",
     "titulo": "Mi trámite de grado",
     "ruta": "posgrado",
@@ -2199,6 +2221,17 @@
     "rutas_centro": []
    },
    {
+    "grupo": "Herramientas",
+    "titulo": "Pagos de exámenes",
+    "ruta": "herramientas/pagos-examenes",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": true,
+    "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Obtención de grado",
     "titulo": "Mi trámite de grado",
     "ruta": "posgrado",
@@ -2873,6 +2906,17 @@
     "modulo": "Herramientas",
     "condicional": false,
     "descripcion": "Qué piden los empleadores a quienes egresan de ingeniería: requisitos más demandados por carrera, salarios y mapa por estado y municipio. Son estadísticas, no una bolsa de trabajo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Pagos de exámenes",
+    "ruta": "herramientas/pagos-examenes",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": true,
+    "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
     "centro": null,
     "rutas_centro": []
    },
@@ -3611,6 +3655,17 @@
     "modulo": "Herramientas",
     "condicional": false,
     "descripcion": "Qué piden los empleadores a quienes egresan de ingeniería: requisitos más demandados por carrera, salarios y mapa por estado y municipio. Son estadísticas, no una bolsa de trabajo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Pagos de exámenes",
+    "ruta": "herramientas/pagos-examenes",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": true,
+    "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
     "centro": null,
     "rutas_centro": []
    },

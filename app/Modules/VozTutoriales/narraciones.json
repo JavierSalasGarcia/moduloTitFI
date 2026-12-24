@@ -2847,6 +2847,88 @@
    ]
   },
   {
+   "numero": "38",
+   "guion": "personal/pagos/01_pagar_los_examenes",
+   "titulo": "¿Cómo preparar el pago de los exámenes extraordinarios y a título a los profesores?",
+   "parrafos": [
+    {
+     "clave": "6bb3879d27e94c4c",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo preparar el pago de los exámenes extraordinarios y a título a los profesores?"
+    },
+    {
+     "clave": "0dae981f90e74282",
+     "tipo": "",
+     "texto": "El pago empieza con el reporte de Control Escolar. Lo subes a Traza FI y salen los formatos por carrera, el concentrado por profesor y las etiquetas para los sobres."
+    },
+    {
+     "clave": "7863ff7eb9a559ad",
+     "tipo": "",
+     "texto": "Abre el menú, entra a «Herramientas» y a «Pagos de exámenes». En «Cómo obtener el archivo» están los pasos para descargar el reporte del sistema de Control Escolar."
+    },
+    {
+     "clave": "5fda24d8dfe45360",
+     "tipo": "",
+     "texto": "Elige el archivo tal como se descargó, sin cambiarle nada, y presiona «Cargar»."
+    },
+    {
+     "clave": "2fd7b6b3c2a7a0cf",
+     "tipo": "",
+     "texto": "Traza FI te dice cuántos exámenes son nuevos y cuántos ya estaban. Puedes subir el reporte las veces que quieras: ningún pago se cuenta dos veces."
+    },
+    {
+     "clave": "55a3f640a6bd0ca2",
+     "tipo": "",
+     "texto": "Antes de descargar, revisa los costos. Al final de la página entra a «Configuración»: cada periodo tiene su costo por examen extraordinario, a título de suficiencia y de segundo curso."
+    },
+    {
+     "clave": "5de10e66d79f1028",
+     "tipo": "",
+     "texto": "Escribe el costo y presiona «Guardar». Las siguientes descargas de ese periodo ya salen con el nuevo importe; las que ya tienes no cambian."
+    },
+    {
+     "clave": "010acd4df8f50ba7",
+     "tipo": "",
+     "texto": "En «Centro de costo, proyecto y firmantes» están los nombres que se imprimen al final del formato. Corrígelos ahí cuando cambie una autoridad."
+    },
+    {
+     "clave": "1adffc77d7891a2c",
+     "tipo": "",
+     "texto": "Con «Añadir periodo» preparas el que sigue. Empieza con los costos y los firmantes del anterior, y tú cambias lo que haga falta."
+    },
+    {
+     "clave": "ae2152e16e153dea",
+     "tipo": "",
+     "texto": "Regresa a «Pagos de exámenes» y elige el periodo. Si no escribes fechas, sale completo. Si pagas por partes, escribe desde qué día y hasta qué día pagaron los alumnos."
+    },
+    {
+     "clave": "b2805c94a9c3467c",
+     "tipo": "",
+     "texto": "Cuida que los intervalos no se encimen. Empieza cada uno al día siguiente del anterior: si repites un día, esos exámenes se pagarían dos veces."
+    },
+    {
+     "clave": "c770bad8f1a1d22b",
+     "tipo": "",
+     "texto": "Presiona «Ver totales» para comprobar cuántos exámenes, cuántos profesores y qué importe vas a pagar."
+    },
+    {
+     "clave": "6f8a4ae3d0976c59",
+     "tipo": "",
+     "texto": "Marca las carreras, los tipos de examen y los archivos que necesitas. Las etiquetas y el concentrado siempre incluyen a todos los profesores del periodo o del intervalo."
+    },
+    {
+     "clave": "646168982596671f",
+     "tipo": "",
+     "texto": "Si el formato lleva otra fecha o un número de folio, escríbelos en «Fecha y folio que se imprimen en el formato». Si dejas la fecha vacía, se imprime la de hoy."
+    },
+    {
+     "clave": "7bac4d9dd7f1e7e3",
+     "tipo": "",
+     "texto": "Presiona «Descargar». Un solo archivo baja tal cual; dos o más llegan juntos en una carpeta comprimida, listos para imprimir y firmar."
+    }
+   ]
+  },
+  {
    "numero": "P1",
    "guion": "promocionales/01_para_que_existe_traza_fi",
    "titulo": "¿Para qué existe Traza FI?",
