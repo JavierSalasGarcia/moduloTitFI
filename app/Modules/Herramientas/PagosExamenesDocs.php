@@ -15,8 +15,12 @@ final class PagosExamenesDocs
     /** Estilos de la plantilla para un renglón: número, texto, costo, cantidad, importe y firma (columnas B a H). */
     private const ESTILOS = ['B' => 25, 'C' => 26, 'D' => 26, 'E' => 27, 'F' => 28, 'G' => 29, 'H' => 30];
     /** Anchos del cuaderno en PDF (mm): número, profesor, materia, costo unitario, cantidad, importe y firma. */
-    private const ANCHOS = [8.0, 62.0, 62.0, 24.0, 23.0, 26.0, 50.4];
-    private const ALTO = 9.0;
+    /** Medidas del formato original impreso por Excel en hoja carta horizontal (mm): columnas B a H, renglón de 31.5 puntos. */
+    private const ANCHOS = [6.7, 50.6, 42.0, 40.9, 31.2, 28.8, 34.9];
+    private const ALTO = 9.06;
+    private const X0 = 23.3;
+    private const Y0 = 41.6;
+    private const LETRA = 8.95;
 
     private static function x(string $s): string
     {
@@ -76,6 +80,9 @@ final class PagosExamenesDocs
         $saltos = [];                                            // mismas páginas que el cuaderno en PDF
         for ($r = 8 + PagosExamenes::POR_PAGINA; $r < $f; $r += PagosExamenes::POR_PAGINA) {
             $saltos[] = $r;
+        }
+        if ($renglones && (count($renglones) - 1) % PagosExamenes::POR_PAGINA + 1 > PagosExamenes::CIERRE_MAX) {
+            $saltos[] = $f;                                      // el cierre no cabe después del último renglón
         }
         $dato = static fn(string $v): string => $v === '' ? '>' : (ctype_digit($v) && strlen($v) < 12 ? '><v>' . $v . '</v>' : self::texto($v));
         $serie = static fn(string $ymd): int => (int) round((strtotime($ymd . ' 00:00:00 UTC') - strtotime('1899-12-30 00:00:00 UTC')) / 86400);
@@ -219,92 +226,169 @@ final class PagosExamenesDocs
         return $pdf;
     }
 
+    /** Tipografía del formato oficial: Carlito, la equivalente libre de la Calibri del original (mismas medidas); si falta, la del sitio. */
+    private static function fuenteFormato(\FPDF $pdf): string
+    {
+        $dir = dirname(APP_RAIZ) . '/lib/fpdf/font/unifont/';
+        if (is_file($dir . 'Carlito-Regular.ttf') && is_file($dir . 'Carlito-Bold.ttf')) {
+            $pdf->AddFont('Carlito', '', 'Carlito-Regular.ttf', true);
+            $pdf->AddFont('Carlito', 'B', 'Carlito-Bold.ttf', true);
+            return 'Carlito';
+        }
+        return 'Helvetica';
+    }
+
     /**
-     * Cuadernos de firma en PDF: el formato EXEXTIT001 de cada carrera, con 14 renglones por página. La página y el renglón
-     * impresos son los que citan el concentrado y las etiquetas.
+     * Celda del formato tal como la dibuja Excel: borde, fondo gris opcional y texto que se parte por palabras.
+     * $h: L, C o R · $v: T (arriba), M (en medio) o B (abajo). Si no cabe, la letra se achica.
+     */
+    private static function celda(\FPDF $pdf, string $fuente, float $x, float $y, float $w, float $alto, string $t, float $tam, string $estilo = '', string $h = 'L', string $v = 'B', bool $gris = false): void
+    {
+        if ($gris) {
+            $pdf->SetFillColor(201, 201, 201);
+        }
+        $pdf->Rect($x, $y, $w, $alto, $gris ? 'DF' : 'D');
+        if ($t === '') {
+            return;
+        }
+        $util = $w - 1.4;
+        do {
+            $pdf->SetFont($fuente, $estilo, $tam);
+            $lineas = [];
+            $actual = '';
+            foreach (explode(' ', $t) as $palabra) {
+                $prueba = $actual === '' ? $palabra : $actual . ' ' . $palabra;
+                if ($actual !== '' && $pdf->GetStringWidth($prueba) > $util) {
+                    $lineas[] = $actual;
+                    $actual = $palabra;
+                } else {
+                    $actual = $prueba;
+                }
+            }
+            $lineas[] = $actual;
+            $paso = $tam * 0.475;                                 // interlineado de Excel, en mm
+            $ancho = max(array_map(static fn(string $l): float => (float) $pdf->GetStringWidth($l), $lineas));
+            $cabe = $ancho <= $util && count($lineas) * $paso <= $alto + 0.3;
+            $tam -= 0.25;
+        } while (!$cabe && $tam > 4.5);
+        $bloque = count($lineas) * $paso;
+        $y0 = $v === 'T' ? $y + 0.2 : ($v === 'M' ? $y + ($alto - $bloque) / 2 : $y + $alto - $bloque - 0.1);
+        foreach ($lineas as $k => $l) {
+            $pdf->SetXY($x + 0.7, $y0 + $k * $paso);
+            $pdf->Cell($util, $paso, $l, 0, 0, $h);
+        }
+    }
+
+    /** Importe con formato de contabilidad, como en el original: el signo a la izquierda y la cifra a la derecha. */
+    private static function contable(\FPDF $pdf, string $fuente, float $x, float $y, float $w, float $alto, float $valor, string $estilo = ''): void
+    {
+        $pdf->Rect($x, $y, $w, $alto);
+        $pdf->SetFont($fuente, $estilo, self::LETRA);
+        $paso = self::LETRA * 0.475;
+        $pdf->SetXY($x + 1.6, $y + ($alto - $paso) / 2);
+        $pdf->Cell($w - 3.2, $paso, '$', 0, 0, 'L');
+        $pdf->SetXY($x + 1.6, $y + ($alto - $paso) / 2);
+        $pdf->Cell($w - 3.2, $paso, number_format($valor, 2), 0, 0, 'R');
+    }
+
+    /**
+     * Cuadernos de firma en PDF: copia del formato EXEXTIT001 tal como lo imprime Excel (medidas, tipografía, fondos y
+     * alineaciones del original), con el encabezado en cada hoja y 14 renglones por página. El cierre (subtotal,
+     * observaciones y firmas) va después del último renglón o, si no cabe, en la hoja siguiente (PagosExamenes::CIERRE_MAX).
      * @param array<string,array<int,array<string,mixed>>> $cuadernos por carrera
      */
     public static function pdfCuadernos(array $corte, array $cuadernos): string
     {
         $pdf = self::nuevo('L', 'Pago de exámenes extraordinarios ' . $corte['periodo'] . ', corte ' . $corte['numero']);
+        $f = self::fuenteFormato($pdf);
         $a = self::ANCHOS;
-        $x0 = 12.0;
+        $x0 = self::X0;
         $total = array_sum($a);
         $costo = (float) $corte['costo_unitario'];
+        $t = self::LETRA;
+        $enc = 4.31;                                              // renglón de 15 puntos del original
+        $x = static fn(int $col): float => $x0 + array_sum(array_slice($a, 0, $col));
+        $w = static fn(int $de, int $a2): float => array_sum(array_slice($a, $de, $a2 - $de + 1));
+
+        $encabezado = static function (string $carrera, int $pagina) use ($pdf, $f, $corte, $x0, $total, $t, $enc, $x, $w): void {
+            $pdf->AddPage();
+            $escudo = self::plantillas() . 'escudo_uaem.png';
+            if (is_file($escudo)) {
+                $pdf->Image($escudo, 32.5, 24.3, 0, 16.3);
+            }
+            $pdf->SetFont($f, '', 10.6);
+            $pdf->SetXY(57.2, 28.1);
+            $pdf->Cell(110, 5, 'Universidad Autónoma del Estado de México');
+            $pdf->SetXY(57.2, 33.0);
+            $pdf->Cell(110, 5, 'Secretaría de Administración');
+            $pdf->SetXY($x0 + $total - 110.5, 28.1);
+            $pdf->Cell(110, 5, 'Relación pago examen extraordinario', 0, 0, 'R');
+            $pdf->SetFont($f, '', 9.8);
+            $pdf->SetXY($x0 + $total - 110.5, 33.0);
+            $pdf->Cell(110, 5, 'Formato: EXEXTIT001', 0, 0, 'R');
+
+            $y = self::Y0;
+            foreach ([[0, 1, '1/ Nombre espacio académico', 'L'], [2, 2, '2/ Programa educativo', 'L'], [3, 3, '3/ C. de costo', 'L'], [4, 4, '4/ Proyecto', 'C'], [5, 5, '5/ Fecha', 'L'], [6, 6, '6/ Núm. folio interno', 'R']] as [$de, $a2, $txt, $al]) {
+                self::celda($pdf, $f, $x($de), $y, $w($de, $a2), $enc, $txt, $t, 'B', $al, 'B', true);
+            }
+            $y += $enc;
+            foreach ([[0, 1, 'FACULTAD DE INGENIERÍA', 'L'], [2, 2, PagosExamenes::CARRERAS[$carrera][1] ?? $carrera, 'L'], [3, 3, (string) $corte['centro_costo'], 'C'], [4, 4, (string) $corte['proyecto'], 'C'], [5, 5, self::fechaCorta($corte), 'C'], [6, 6, (string) $corte['folio'], 'C']] as [$de, $a2, $txt, $al]) {
+                self::celda($pdf, $f, $x($de), $y, $w($de, $a2), $enc, $txt, 8.2, '', $al, 'M');
+            }
+            $y += $enc;
+            foreach ([[0, 1, '7/ Profesor', 'L'], [2, 2, '8/ Materia', 'L'], [3, 3, '9/ C. unitario', 'C'], [4, 4, '10/ Cantidad', 'C'], [5, 5, '11/ Importe', 'C'], [6, 6, '12/ Firma', 'C']] as [$de, $a2, $txt, $al]) {
+                self::celda($pdf, $f, $x($de), $y, $w($de, $a2), $enc, $txt, $t, 'B', $al, 'B', true);
+            }
+            $pdf->SetTextColor(120, 120, 120);                   // número de página, discreto
+            $pdf->SetFont($f, '', 7);
+            $pdf->SetXY($x0, 207.5);
+            $pdf->Cell($total, 3, (string) $pagina, 0, 0, 'R');
+            $pdf->SetTextColor(0, 0, 0);
+        };
+
         foreach ($cuadernos as $carrera => $renglones) {
             $paginas = array_chunk($renglones, PagosExamenes::POR_PAGINA);
-            foreach ($paginas as $i => $pagina) {
-                $pdf->AddPage();
-                $escudo = self::plantillas() . 'escudo_uaem.png';
-                if (is_file($escudo)) {
-                    $pdf->Image($escudo, $x0 + 9, 9, 0, 17);
-                }
-                $pdf->SetFont('Helvetica', '', 12);
-                $pdf->SetXY($x0 + 34, 11);
-                $pdf->Cell(120, 6, 'Universidad Autónoma del Estado de México');
-                $pdf->SetXY($x0 + 34, 17);
-                $pdf->Cell(120, 6, 'Secretaría de Administración');
-                $pdf->SetXY($x0 + $total - 110, 11);
-                $pdf->Cell(110, 6, 'Relación pago examen extraordinario', 0, 0, 'R');
-                $pdf->SetFont('Helvetica', '', 11);
-                $pdf->SetXY($x0 + $total - 110, 17);
-                $pdf->Cell(110, 6, 'Formato: EXEXTIT001', 0, 0, 'R');
-
-                // Datos del formato (1 a 6) y encabezado de la tabla (7 a 12)
-                $cols = [$a[0] + $a[1], $a[2], $a[3], $a[4], $a[5], $a[6]];
-                $caja = static function (float $y, float $h, array $textos, float $tam, string $estilo) use ($pdf, $cols, $x0): void {
-                    $x = $x0;
-                    foreach ($cols as $k => $w) {
-                        $pdf->Rect($x, $y, $w, $h);
-                        self::encaja($pdf, $x, $y, $w, $h, (string) $textos[$k], $tam, $estilo, $k === 0 ? 'L' : 'C');
-                        $x += $w;
-                    }
-                };
-                $caja(30, 6, ['1/ Nombre espacio académico', '2/ Programa educativo', '3/ C. de costo', '4/ Proyecto', '5/ Fecha', '6/ Núm. folio interno'], 8.5, 'B');
-                $caja(36, 6, ['FACULTAD DE INGENIERÍA', PagosExamenes::CARRERAS[$carrera][1] ?? $carrera, (string) $corte['centro_costo'], (string) $corte['proyecto'], self::fechaCorta($corte), (string) $corte['folio']], 8.5, '');
-                $caja(42, 6, ['7/ Profesor', '8/ Materia', '9/ C. unitario', '10/ Cantidad', '11/ Importe', '12/ Firma'], 8.5, 'B');
-
-                $y = 48.0;
+            $y = 0.0;
+            $numero = 0;
+            foreach ($paginas as $pagina) {
+                $numero = (int) $pagina[0]['pagina'];
+                $encabezado((string) $carrera, $numero);
+                $y = self::Y0 + 3 * $enc;
                 foreach ($pagina as $r) {
-                    $x = $x0;
-                    foreach ($a as $w) {
-                        $pdf->Rect($x, $y, $w, self::ALTO);
-                        $x += $w;
-                    }
-                    self::encaja($pdf, $x0, $y, $a[0], self::ALTO, (string) $r['n'], 8, '', 'C');
-                    self::encaja($pdf, $x0 + $a[0], $y, $a[1], self::ALTO, (string) $r['profesor'], 9);
-                    self::encaja($pdf, $x0 + $a[0] + $a[1], $y, $a[2], self::ALTO, (string) $r['materia'], 9);
-                    self::encaja($pdf, $x0 + $a[0] + $a[1] + $a[2], $y, $a[3], self::ALTO, PagosExamenes::dinero($costo), 9, '', 'C');
-                    self::encaja($pdf, $x0 + $a[0] + $a[1] + $a[2] + $a[3], $y, $a[4], self::ALTO, (string) $r['cantidad'], 9, '', 'C');
-                    self::encaja($pdf, $x0 + $a[0] + $a[1] + $a[2] + $a[3] + $a[4], $y, $a[5], self::ALTO, PagosExamenes::dinero((float) $r['importe']), 9, '', 'C');
+                    self::celda($pdf, $f, $x(0), $y, $a[0], self::ALTO, (string) $r['n'], 8.2, '', 'R', 'B');
+                    self::celda($pdf, $f, $x(1), $y, $a[1], self::ALTO, (string) $r['profesor'], $t, '', 'L', 'B');
+                    self::celda($pdf, $f, $x(2), $y, $a[2], self::ALTO, (string) $r['materia'], $t, '', 'L', 'B');
+                    self::contable($pdf, $f, $x(3), $y, $a[3], self::ALTO, $costo);
+                    self::celda($pdf, $f, $x(4), $y, $a[4], self::ALTO, (string) $r['cantidad'], $t, '', 'C', 'M');
+                    self::contable($pdf, $f, $x(5), $y, $a[5], self::ALTO, (float) $r['importe']);
+                    $pdf->Rect($x(6), $y, $a[6], self::ALTO);
                     $y += self::ALTO;
                 }
-
-                if ($i === count($paginas) - 1) {                 // cierre del cuaderno de este corte: subtotal, observaciones y firmas
-                    $y = 48.0 + PagosExamenes::POR_PAGINA * self::ALTO;
-                    $izq = $a[0] + $a[1] + $a[2] + $a[3];
-                    $pdf->Rect($x0, $y, $izq, 6);
-                    self::encaja($pdf, $x0, $y, $izq, 6, 'Subtotal', 9, 'B', 'R');
-                    $pdf->Rect($x0 + $izq, $y, $a[4], 6);
-                    self::encaja($pdf, $x0 + $izq, $y, $a[4], 6, (string) array_sum(array_column($renglones, 'cantidad')), 9, 'B', 'C');
-                    $pdf->Rect($x0 + $izq + $a[4], $y, $a[5], 6);
-                    self::encaja($pdf, $x0 + $izq + $a[4], $y, $a[5], 6, PagosExamenes::dinero((float) array_sum(array_column($renglones, 'importe'))), 9, 'B', 'C');
-                    $pdf->Rect($x0 + $izq + $a[4] + $a[5], $y, $a[6], 6);
-                    $y += 6;
-                    $pdf->Rect($x0, $y, $a[0] + $a[1], 5);
-                    self::encaja($pdf, $x0, $y, $a[0] + $a[1], 5, '13/ Observaciones', 8.5, 'B');
-                    $pdf->Rect($x0 + $a[0] + $a[1], $y, $total - $a[0] - $a[1], 5);
-                    $y += 5;
-                    $firmas = [[$a[0] + $a[1] + $a[2], '14/ Elaboró', (string) $corte['elaboro']], [$a[3] + $a[4] + $a[5], '15/ Autorizó (Director de la Facultad de Ingeniería)', (string) $corte['autorizo']], [$a[6], '16/ Firma cotejo control escolar', (string) $corte['cotejo']]];
-                    $x = $x0;
-                    foreach ($firmas as [$w, $rotulo, $nombre]) {
-                        $pdf->Rect($x, $y, $w, 5);
-                        self::encaja($pdf, $x, $y, $w, 5, $rotulo, 8, 'B', 'C');
-                        $pdf->Rect($x, $y + 5, $w, 15);
-                        self::encaja($pdf, $x, $y + 15, $w, 5, $nombre, 8, 'B', 'C');
-                        $x += $w;
-                    }
-                }
+            }
+            if (count($paginas[count($paginas) - 1]) > PagosExamenes::CIERRE_MAX) {   // el cierre no cabe: hoja siguiente
+                $encabezado((string) $carrera, $numero + 1);
+                $y = self::Y0 + 3 * $enc;
+            }
+            // Cierre, como en el original: renglón en blanco, subtotal, observaciones y firmas
+            $pdf->Rect($x(0), $y, $a[0], self::ALTO);
+            $pdf->Rect($x(1), $y, $w(1, 3), self::ALTO);
+            $pdf->Rect($x(4), $y, $a[4], self::ALTO);
+            $pdf->Rect($x(5), $y, $a[5], self::ALTO);
+            $pdf->Rect($x(6), $y, $a[6], self::ALTO);
+            $y += self::ALTO;
+            $pdf->Rect($x(0), $y, $a[0], $enc);
+            self::celda($pdf, $f, $x(1), $y, $w(1, 3), $enc, 'Subtotal', $t, 'B', 'R', 'B');
+            self::celda($pdf, $f, $x(4), $y, $a[4], $enc, (string) array_sum(array_column($renglones, 'cantidad')), $t, 'B', 'C', 'B');
+            self::contable($pdf, $f, $x(5), $y, $a[5], $enc, (float) array_sum(array_column($renglones, 'importe')), 'B');
+            $pdf->Rect($x(6), $y, $a[6], $enc);
+            $y += $enc;
+            self::celda($pdf, $f, $x(0), $y, $w(0, 1), $enc, '13/ Observaciones', $t, 'B', 'L', 'B', true);
+            $pdf->Rect($x(2), $y, $w(2, 6), $enc);
+            $y += $enc;
+            $firmas = [[0, 2, '14/ Elaboró', 'L', (string) $corte['elaboro']], [3, 5, '15/ Autorizó (Director de la Facultad de Ingeniería)', 'C', (string) $corte['autorizo']], [6, 6, '16/ Firma cotejo control escolar', 'C', (string) $corte['cotejo']]];
+            foreach ($firmas as [$de, $a2, $rotulo, $al, $nombre]) {
+                self::celda($pdf, $f, $x($de), $y, $w($de, $a2), 8.62, $rotulo, $t, 'B', $al, 'T', true);
+                self::celda($pdf, $f, $x($de), $y + 8.62, $w($de, $a2), 32.55, $nombre, $t, 'B', 'C', 'T');
             }
         }
         return (string) $pdf->Output('S');

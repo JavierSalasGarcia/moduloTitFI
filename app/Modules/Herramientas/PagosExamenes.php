@@ -27,6 +27,8 @@ final class PagosExamenes
     ];
     /** Renglones por página del cuaderno en PDF: de aquí sale la página que se anota en el concentrado y en las etiquetas. */
     public const POR_PAGINA = 14;
+    /** Renglones que admite la última hoja de un corte para que quepa además el cierre (subtotal y firmas); si trae más, el cierre va en la hoja siguiente. */
+    public const CIERRE_MAX = 10;
     /** Renglones de desglose que caben en una etiqueta; si un profesor tiene más, sigue en otra etiqueta. */
     public const POR_ETIQUETA = 8;
     public const MAX_BYTES = 10 * 1024 * 1024;
@@ -324,13 +326,19 @@ final class PagosExamenes
         $n = [];
         $pag = [];
         $inicio = [];
+        $previo = [];
         foreach (Database::todas(
             'SELECT c.numero, r.carrera, r.profesor, r.materia, r.cantidad FROM pex_renglones r JOIN pex_cortes c ON c.id = r.corte_id
               WHERE c.periodo = ? ORDER BY c.numero, r.profesor, r.materia, r.id', [$periodo]) as $f) {
             $c = (string) $f['carrera'];
             $k = (int) $f['numero'];
             if (!isset($inicio[$k][$c])) {                       // cada corte empieza página nueva en su cuaderno
+                if (isset($previo[$c])) {                        // el cierre del corte anterior ocupó una hoja más si no cupo
+                    $enUltima = ($n[$c] - $previo[$c]['n'] - 1) % self::POR_PAGINA + 1;
+                    $pag[$c] += $enUltima > self::CIERRE_MAX ? 1 : 0;
+                }
                 $inicio[$k][$c] = ['n' => $n[$c] ?? 0, 'pagina' => $pag[$c] ?? 0];
+                $previo[$c] = $inicio[$k][$c];
             }
             $n[$c] = ($n[$c] ?? 0) + 1;
             $pag[$c] = $inicio[$k][$c]['pagina'] + intdiv($n[$c] - $inicio[$k][$c]['n'] - 1, self::POR_PAGINA) + 1;

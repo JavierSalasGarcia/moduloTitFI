@@ -48,7 +48,12 @@ los exámenes que no estaban en los cortes anteriores del periodo:
 La página tiene dos pasos: «1. Cargar el reporte» y «2. Descargar». En el segundo se elige el periodo (y el corte, si hay más de
 uno), se marcan las carreras y los tipos de archivo, y todo baja en **una carpeta comprimida** (`paquete`):
 
-- **Formato por carrera** en Excel (el formato original con sus fórmulas) y en PDF. El Excel corta las páginas igual que el PDF.
+- **Formato por carrera** en Excel (el formato original con sus fórmulas) y en PDF. **El formato es oficial: se copia tal cual.**
+  El PDF reproduce el original como lo imprime Excel (medidas de columnas y renglones, fondos grises, alineaciones, importe con
+  formato de contabilidad y la tipografía del original: Carlito, equivalente libre de Calibri). No lleva leyendas ni notas
+  agregadas; lo único que se añade es el encabezado en cada hoja y un número de página pequeño y gris, abajo a la derecha.
+  Cada hoja lleva 14 renglones; el cierre (subtotal, observaciones y firmas) va tras el último renglón si la hoja tiene 10 o
+  menos, y si no, en la hoja siguiente (`PagosExamenes::CIERRE_MAX`). El Excel corta las páginas igual que el PDF.
 - **Etiquetas para sobres**: 10 por hoja carta (2 × 5, de 101.6 × 50.8 mm), una por profesor con su total y el desglose con
   cuaderno, renglón, página, materia, cantidad e importe; si un profesor tiene más de 8 líneas ocupa otra etiqueta.
 - **Concentrado por profesor** (PDF y Excel) con el mismo desglose.
