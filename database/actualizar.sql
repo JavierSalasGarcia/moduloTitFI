@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-24 14:51)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-24 15:09)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (97 fuentes, en orden).
+-- a partir de las migraciones (98 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4771,4 +4771,13 @@ SELECT m.id, 'departamento_de_contabilidad', 'Departamento de Contabilidad',
        (SELECT area_id FROM departamentos WHERE clave = 'subdireccion_administrativa' LIMIT 1), 'Alta en la plataforma (dic 2026)'
 FROM (SELECT MAX(id) + 1 AS id FROM departamentos) m
 WHERE NOT EXISTS (SELECT 1 FROM departamentos WHERE clave = 'departamento_de_contabilidad');
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/136_pagos_examenes_fechas.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Pagos de exámenes por intervalo de fechas (docs/PAGOS_EXAMENES.md): cada pago guarda su tipo, carrera, profesor, materia y
+-- la fecha de pago del reporte. Ningún dato del alumno. pex_renglones (sumas por carga) deja de usarse. Repetible.
+SET @s = (SELECT IF(COUNT(*) = 0, "ALTER TABLE pex_pagos ADD COLUMN tipo CHAR(1) CHARACTER SET ascii NOT NULL DEFAULT 'E', ADD COLUMN carrera VARCHAR(8) NOT NULL DEFAULT 'OTR', ADD COLUMN profesor VARCHAR(160) NOT NULL DEFAULT '', ADD COLUMN materia VARCHAR(200) NOT NULL DEFAULT '', ADD COLUMN fecha_pago DATE NULL COMMENT 'Fecha de pago del reporte', ADD KEY ix_pex_pago_fecha (periodo, fecha_pago)", 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pex_pagos' AND COLUMN_NAME = 'fecha_pago');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 

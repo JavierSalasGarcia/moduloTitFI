@@ -1,6 +1,6 @@
 <?php
-/** Configuración de pagos de exámenes: costos y firmantes de cada periodo, y fecha y folio de cada corte (docs/PAGOS_EXAMENES.md). */
-/** @var array $periodos con sus cortes, del más reciente al más antiguo @var string $siguiente periodo que se propone añadir */
+/** Configuración de pagos de exámenes: costos, firmantes y reportes subidos de cada periodo (docs/PAGOS_EXAMENES.md). */
+/** @var array $periodos con sus cargas, del más reciente al más antiguo @var string $siguiente periodo que se propone añadir */
 use App\Core\Auth;
 
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
@@ -47,25 +47,18 @@ $firmas = ['centro_costo' => ['Centro de costo', 30], 'proyecto' => ['Proyecto',
       </details>
       <div class="pexc-fila"><button class="btn btn-primario" type="submit">Guardar <?= e($p['periodo']) ?></button></div>
     </form>
-    <?php if ($p['cortes']): ?>
+    <?php if ($p['cargas']): $u = $p['cargas'][0]; ?>
     <details>
-      <summary>Fecha y folio de cada corte</summary>
-      <?php foreach ($p['cortes'] as $i => $c): ?>
-      <div class="pexc-fila">
-        <form class="pexc-fila" style="margin-top:0" method="post" action="<?= e(url($base . '/corte/' . $c['id'] . '/datos')) ?>">
-          <?= $csrf ?>
-          <label>Fecha del corte <?= (int) $c['numero'] ?> (vacía: la del día)<input type="date" name="fecha" value="<?= e((string) ($c['fecha'] ?? '')) ?>"></label>
-          <label>Núm. de folio interno<input type="text" name="folio" maxlength="40" value="<?= e((string) $c['folio']) ?>"></label>
-          <button class="btn" type="submit">Guardar corte <?= (int) $c['numero'] ?></button>
-        </form>
-        <?php if ($i === 0): ?>
-        <form method="post" action="<?= e(url($base . '/corte/' . $c['id'] . '/eliminar')) ?>" data-confirm="¿Retirar el corte <?= (int) $c['numero'] ?> de <?= e($p['periodo']) ?> (<?= number_format((int) $c['examenes']) ?> exámenes)? Volverán a entrar en la siguiente carga.">
-          <?= $csrf ?>
-          <button class="btn btn-mini" type="submit">Retirar el corte <?= (int) $c['numero'] ?></button>
-        </form>
-        <?php endif; ?>
-      </div>
-      <?php endforeach; ?>
+      <summary>Reportes subidos</summary>
+      <ul style="margin:8px 0 0;padding-left:20px">
+        <?php foreach ($p['cargas'] as $c): ?>
+        <li><?= e(date('d/m/Y H:i', (int) strtotime((string) $c['cargado_en']))) ?> · <?= number_format((int) $c['examenes']) ?> exámenes nuevos</li>
+        <?php endforeach; ?>
+      </ul>
+      <form class="pexc-fila" method="post" action="<?= e(url($base . '/carga/' . $u['id'] . '/deshacer')) ?>" data-confirm="¿Deshacer la última carga de <?= e($p['periodo']) ?>? Saldrán sus <?= number_format((int) $u['examenes']) ?> exámenes; volverán a entrar si subes otra vez ese reporte.">
+        <?= $csrf ?>
+        <button class="btn btn-mini" type="submit">Deshacer la última carga</button>
+      </form>
     </details>
     <?php else: ?>
     <form class="pexc-fila" method="post" action="<?= e(url($base . '/configuracion/' . $p['periodo'] . '/quitar')) ?>" data-confirm="¿Quitar el periodo <?= e($p['periodo']) ?>?">

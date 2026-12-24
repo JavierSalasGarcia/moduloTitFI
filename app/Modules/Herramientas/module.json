@@ -20,8 +20,8 @@
     {
       "ruta": "herramientas/pagos-examenes",
       "titulo": "Pagos de exámenes",
-      "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar por cortes y descarga el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
-      "palabras": "pago pagos examen examenes extraordinario extraordinarios extras profesores formato cuaderno firma concentrado etiquetas sobres corte control escolar referencias EXEXTIT001",
+      "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
+      "palabras": "pago pagos examen examenes extraordinario extraordinarios extras profesores formato cuaderno firma concentrado etiquetas sobres fechas intervalo control escolar referencias EXEXTIT001",
       "condicion": "App\\Modules\\Herramientas\\PagosExamenes::puedeEntrar"
     }
   ],
@@ -119,21 +119,9 @@
       "App\\Modules\\Herramientas\\PagosExamenesController",
       "cargar"
     ],
-    "POST /herramientas/pagos-examenes/corte/{id}/datos": [
+    "POST /herramientas/pagos-examenes/carga/{id}/deshacer": [
       "App\\Modules\\Herramientas\\PagosExamenesController",
-      "datos"
-    ],
-    "POST /herramientas/pagos-examenes/corte/{id}/eliminar": [
-      "App\\Modules\\Herramientas\\PagosExamenesController",
-      "eliminar"
-    ],
-    "GET /herramientas/pagos-examenes/corte/{id}/{documento}": [
-      "App\\Modules\\Herramientas\\PagosExamenesController",
-      "documento"
-    ],
-    "GET /herramientas/pagos-examenes/periodo/{periodo}/{documento}": [
-      "App\\Modules\\Herramientas\\PagosExamenesController",
-      "periodo"
+      "deshacer"
     ]
   }
 }

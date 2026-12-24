@@ -37,21 +37,21 @@ final class PagosExamenesDocs
         return __DIR__ . '/plantillas/';
     }
 
-    public static function fecha(array $corte): string
+    public static function fecha(array $sel): string
     {
-        return !empty($corte['fecha']) ? (string) $corte['fecha'] : date('Y-m-d');
+        return !empty($sel['fecha']) ? (string) $sel['fecha'] : date('Y-m-d');
     }
 
-    private static function fechaCorta(array $corte): string
+    private static function fechaCorta(array $sel): string
     {
-        return date('d/m/Y', (int) strtotime(self::fecha($corte)));
+        return date('d/m/Y', (int) strtotime(self::fecha($sel)));
     }
 
     /**
      * El formato de una carrera, llenado sobre la plantilla. Los números de renglón son los mismos del cuaderno en PDF.
      * @param array<int,array{n:int,profesor:string,materia:string,cantidad:int,importe:float}> $renglones
      */
-    public static function excelFormato(array $corte, string $carrera, array $renglones): string
+    public static function excelFormato(array $sel, string $carrera, array $renglones): string
     {
         $tmp = tempnam(sys_get_temp_dir(), 'pex');
         if ($tmp === false || !copy(self::plantillas() . 'formato_extras.xlsx', $tmp)) {
@@ -90,13 +90,13 @@ final class PagosExamenesDocs
             '{{PRIMERA}}' => $renglones ? ' firstPageNumber="' . (int) $renglones[0]['pagina'] . '" useFirstPageNumber="1"' : '',
             '{{SALTOS}}' => $saltos ? '<rowBreaks count="' . count($saltos) . '" manualBreakCount="' . count($saltos) . '">' . implode('', array_map(static fn(int $r): string => '<brk id="' . $r . '" max="16383" man="1"/>', $saltos)) . '</rowBreaks>' : '',
             '{{PROGRAMA}}' => self::x(PagosExamenes::CARRERAS[PagosExamenes::partes($carrera)[0]][1] ?? $carrera),
-            '{{CENTRO}}' => $dato((string) $corte['centro_costo']),
-            '{{PROYECTO}}' => $dato((string) $corte['proyecto']),
-            '{{FOLIO}}' => $dato((string) $corte['folio']),
-            '{{FECHA}}' => !empty($corte['fecha']) ? '><v>' . $serie((string) $corte['fecha']) . '</v>' : '><f>TODAY()</f><v>' . $serie(date('Y-m-d')) . '</v>',
-            '{{ELABORO}}' => self::x((string) $corte['elaboro']),
-            '{{AUTORIZO}}' => self::x((string) $corte['autorizo']),
-            '{{COTEJO}}' => self::x((string) $corte['cotejo']),
+            '{{CENTRO}}' => $dato((string) $sel['centro_costo']),
+            '{{PROYECTO}}' => $dato((string) $sel['proyecto']),
+            '{{FOLIO}}' => $dato((string) $sel['folio']),
+            '{{FECHA}}' => !empty($sel['fecha']) ? '><v>' . $serie((string) $sel['fecha']) . '</v>' : '><f>TODAY()</f><v>' . $serie(date('Y-m-d')) . '</v>',
+            '{{ELABORO}}' => self::x((string) $sel['elaboro']),
+            '{{AUTORIZO}}' => self::x((string) $sel['autorizo']),
+            '{{COTEJO}}' => self::x((string) $sel['cotejo']),
         ];
         for ($k = 0; $k <= 7; $k++) {
             $cambios['{{P' . $k . '}}'] = (string) ($f + 1 + $k);
@@ -112,10 +112,10 @@ final class PagosExamenesDocs
      * Concentrado en Excel: una hoja con el total por profesor y otra con el desglose.
      * @param array<int,array{profesor:string,examenes:int,importe:float,lineas:array<int,array<string,mixed>>}> $conc
      */
-    public static function excelConcentrado(string $titulo, float $costo, array $conc): string
+    public static function excelConcentrado(string $titulo, array $conc): string
     {
         $totales = [[$titulo], ['Profesor', 'Exámenes', 'Importe', 'Dónde firma']];
-        $desglose = [[$titulo], ['Profesor', 'Corte', 'Cuaderno', 'Renglón', 'Página', 'Materia', 'Cantidad', 'C. unitario', 'Importe']];
+        $desglose = [[$titulo], ['Profesor', 'Cuaderno', 'Renglón', 'Página', 'Materia', 'Cantidad', 'C. unitario', 'Importe']];
         $ex = 0;
         $imp = 0.0;
         foreach ($conc as $p) {
@@ -123,13 +123,13 @@ final class PagosExamenesDocs
             $ex += $p['examenes'];
             $imp += $p['importe'];
             foreach ($p['lineas'] as $l) {
-                $desglose[] = [$p['profesor'], (int) $l['corte'], (string) $l['carrera'], (int) $l['n'], (int) $l['pagina'], (string) $l['materia'], (int) $l['cantidad'], (float) $l['costo'], (float) $l['importe']];
+                $desglose[] = [$p['profesor'], (string) $l['carrera'], (int) $l['n'], (int) $l['pagina'], (string) $l['materia'], (int) $l['cantidad'], (float) $l['costo'], (float) $l['importe']];
             }
         }
         $totales[] = ['Total', $ex, round($imp, 2), ''];
         return self::libro([
             ['nombre' => 'Por profesor', 'anchos' => [44, 11, 14, 90], 'filas' => $totales, 'negritas' => [0, 1, count($totales) - 1]],
-            ['nombre' => 'Desglose', 'anchos' => [44, 8, 11, 10, 9, 48, 10, 12, 14], 'filas' => $desglose, 'negritas' => [0, 1]],
+            ['nombre' => 'Desglose', 'anchos' => [44, 11, 10, 9, 48, 10, 12, 14], 'filas' => $desglose, 'negritas' => [0, 1]],
         ]);
     }
 
@@ -296,9 +296,9 @@ final class PagosExamenesDocs
      * observaciones y firmas) va después del último renglón o, si no cabe, en la hoja siguiente (PagosExamenes::CIERRE_MAX).
      * @param array<string,array<int,array<string,mixed>>> $cuadernos por carrera
      */
-    public static function pdfCuadernos(array $corte, array $cuadernos): string
+    public static function pdfCuadernos(array $sel, array $cuadernos): string
     {
-        $pdf = self::nuevo('L', 'Pago de exámenes extraordinarios ' . $corte['periodo'] . ', corte ' . $corte['numero']);
+        $pdf = self::nuevo('L', 'Pago de exámenes extraordinarios ' . $sel['periodo'] . ($sel['intervalo'] !== '' ? ', ' . $sel['intervalo'] : ''));
         $f = self::fuenteFormato($pdf);
         $a = self::ANCHOS;
         $x0 = self::X0;
@@ -308,7 +308,7 @@ final class PagosExamenesDocs
         $x = static fn(int $col): float => $x0 + array_sum(array_slice($a, 0, $col));
         $w = static fn(int $de, int $a2): float => array_sum(array_slice($a, $de, $a2 - $de + 1));
 
-        $encabezado = static function (string $carrera, int $pagina) use ($pdf, $f, $corte, $x0, $total, $t, $enc, $x, $w): void {
+        $encabezado = static function (string $carrera, int $pagina) use ($pdf, $f, $sel, $x0, $total, $t, $enc, $x, $w): void {
             $pdf->AddPage();
             $escudo = self::plantillas() . 'escudo_uaem.png';
             if (is_file($escudo)) {
@@ -330,7 +330,7 @@ final class PagosExamenesDocs
                 self::celda($pdf, $f, $x($de), $y, $w($de, $a2), $enc, $txt, $t, 'B', $al, 'B', true);
             }
             $y += $enc;
-            foreach ([[0, 1, 'FACULTAD DE INGENIERÍA', 'L'], [2, 2, PagosExamenes::CARRERAS[PagosExamenes::partes($carrera)[0]][1] ?? $carrera, 'L'], [3, 3, (string) $corte['centro_costo'], 'C'], [4, 4, (string) $corte['proyecto'], 'C'], [5, 5, self::fechaCorta($corte), 'C'], [6, 6, (string) $corte['folio'], 'C']] as [$de, $a2, $txt, $al]) {
+            foreach ([[0, 1, 'FACULTAD DE INGENIERÍA', 'L'], [2, 2, PagosExamenes::CARRERAS[PagosExamenes::partes($carrera)[0]][1] ?? $carrera, 'L'], [3, 3, (string) $sel['centro_costo'], 'C'], [4, 4, (string) $sel['proyecto'], 'C'], [5, 5, self::fechaCorta($sel), 'C'], [6, 6, (string) $sel['folio'], 'C']] as [$de, $a2, $txt, $al]) {
                 self::celda($pdf, $f, $x($de), $y, $w($de, $a2), $enc, $txt, 8.2, '', $al, 'M');
             }
             $y += $enc;
@@ -383,7 +383,7 @@ final class PagosExamenesDocs
             self::celda($pdf, $f, $x(0), $y, $w(0, 1), $enc, '13/ Observaciones', $t, 'B', 'L', 'B', true);
             $pdf->Rect($x(2), $y, $w(2, 6), $enc);
             $y += $enc;
-            $firmas = [[0, 2, '14/ Elaboró', 'L', (string) $corte['elaboro']], [3, 5, '15/ Autorizó (Director de la Facultad de Ingeniería)', 'C', (string) $corte['autorizo']], [6, 6, '16/ Firma cotejo control escolar', 'C', (string) $corte['cotejo']]];
+            $firmas = [[0, 2, '14/ Elaboró', 'L', (string) $sel['elaboro']], [3, 5, '15/ Autorizó (Director de la Facultad de Ingeniería)', 'C', (string) $sel['autorizo']], [6, 6, '16/ Firma cotejo control escolar', 'C', (string) $sel['cotejo']]];
             foreach ($firmas as [$de, $a2, $rotulo, $al, $nombre]) {
                 self::celda($pdf, $f, $x($de), $y, $w($de, $a2), 8.62, $rotulo, $t, 'B', $al, 'T', true);
                 self::celda($pdf, $f, $x($de), $y + 8.62, $w($de, $a2), 32.55, $nombre, $t, 'B', 'C', 'T');
@@ -396,12 +396,12 @@ final class PagosExamenesDocs
      * Concentrado por profesor en PDF: su total y, debajo, en qué cuaderno, renglón y página firma cada monto.
      * @param array<int,array{profesor:string,examenes:int,importe:float,lineas:array<int,array<string,mixed>>}> $conc
      */
-    public static function pdfConcentrado(string $titulo, string $subtitulo, array $conc, bool $conCorte): string
+    public static function pdfConcentrado(string $titulo, string $subtitulo, array $conc): string
     {
         $pdf = self::nuevo('P', $titulo);
         $x0 = 14.0;
         $w = 215.9 - 2 * $x0;
-        $col = $conCorte ? [14.0, 20.0, 17.0, 14.0, $w - 14 - 20 - 17 - 14 - 16 - 26, 16.0, 26.0] : [0.0, 22.0, 18.0, 15.0, $w - 22 - 18 - 15 - 16 - 26, 16.0, 26.0];
+        $col = [22.0, 18.0, 15.0, $w - 22 - 18 - 15 - 16 - 26, 16.0, 26.0];
         $pag = 0;
         $y = 0.0;
         $cabeza = static function () use ($pdf, $x0, $w, $titulo, $subtitulo, &$pag, &$y): void {
@@ -434,10 +434,8 @@ final class PagosExamenesDocs
             $y += 6.5;
             $pdf->SetTextColor(90, 90, 90);
             $x = $x0;
-            foreach (['Corte', 'Cuaderno', 'Renglón', 'Página', 'Materia', 'Cantidad', 'Importe'] as $k => $rotulo) {
-                if ($col[$k] > 0) {
-                    self::encaja($pdf, $x, $y, $col[$k], 4.2, $rotulo, 7, '', $k === 4 ? 'L' : 'C');
-                }
+            foreach (['Cuaderno', 'Renglón', 'Página', 'Materia', 'Cantidad', 'Importe'] as $k => $rotulo) {
+                self::encaja($pdf, $x, $y, $col[$k], 4.2, $rotulo, 7, '', $k === 3 ? 'L' : 'C');
                 $x += $col[$k];
             }
             $pdf->SetTextColor(0, 0, 0);
@@ -449,10 +447,8 @@ final class PagosExamenesDocs
                     $y += 5;
                 }
                 $x = $x0;
-                foreach ([(string) $l['corte'], (string) $l['carrera'], (string) $l['n'], (string) $l['pagina'], (string) $l['materia'], (string) $l['cantidad'], PagosExamenes::dinero((float) $l['importe'])] as $k => $t) {
-                    if ($col[$k] > 0) {
-                        self::encaja($pdf, $x, $y, $col[$k], 4.4, $t, 8.5, '', $k === 4 ? 'L' : 'C');
-                    }
+                foreach ([(string) $l['carrera'], (string) $l['n'], (string) $l['pagina'], (string) $l['materia'], (string) $l['cantidad'], PagosExamenes::dinero((float) $l['importe'])] as $k => $t) {
+                    self::encaja($pdf, $x, $y, $col[$k], 4.4, $t, 8.5, '', $k === 3 ? 'L' : 'C');
                     $x += $col[$k];
                 }
                 $y += 4.4;
@@ -476,9 +472,9 @@ final class PagosExamenesDocs
      * profesor y su desglose con cuaderno, renglón y página; quien tiene más de ocho renglones sigue en otra etiqueta.
      * @param array<int,array{profesor:string,examenes:int,importe:float,lineas:array<int,array<string,mixed>>}> $conc
      */
-    public static function pdfEtiquetas(array $corte, array $conc, bool $todo = false): string
+    public static function pdfEtiquetas(array $sel, array $conc): string
     {
-        $pdf = self::nuevo('P', 'Etiquetas de pago de exámenes ' . $corte['periodo'] . ($todo ? '' : ', corte ' . $corte['numero']));
+        $pdf = self::nuevo('P', 'Etiquetas de pago de exámenes ' . $sel['periodo']);
         $w = 101.6;
         $h = 50.8;
         $izq = 3.97;
@@ -506,7 +502,7 @@ final class PagosExamenesDocs
             $ancho = $w - 8;
             self::encaja($pdf, $xi - 1.2, $y + 3, $ancho + 2.4, 5.2, $p['profesor'], 10.5, 'B');
             $pdf->SetTextColor(70, 70, 70);
-            self::encaja($pdf, $xi - 1.2, $y + 8.2, $ancho + 2.4, 3.6, 'Pago de exámenes · Periodo ' . $corte['periodo'] . ($todo ? '' : ' · Corte ' . $corte['numero']) . ($partes > 1 ? ' · Etiqueta ' . $parte . ' de ' . $partes : ''), 7.5);
+            self::encaja($pdf, $xi - 1.2, $y + 8.2, $ancho + 2.4, 3.6, 'Pago de exámenes · Periodo ' . $sel['periodo'] . ($sel['intervalo'] !== '' ? ' · ' . $sel['intervalo'] : '') . ($partes > 1 ? ' · Etiqueta ' . $parte . ' de ' . $partes : ''), 7.5);
             $pdf->SetTextColor(0, 0, 0);
             self::encaja($pdf, $xi - 1.2, $y + 11.8, $ancho + 2.4, 5.2, 'Total: ' . PagosExamenes::dinero((float) $p['importe']) . '   (' . $p['examenes'] . ($p['examenes'] === 1 ? ' examen)' : ' exámenes)'), 10.5, 'B');
             $yy = $y + 17.4;

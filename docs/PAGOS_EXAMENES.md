@@ -7,13 +7,13 @@ concentrado por profesor y las etiquetas para los sobres.
 - **Quién entra:** el Director (la persona, no su personal), la Subdirección Académica, la Subdirección Administrativa y el
   Departamento de Contabilidad (titular o personal del área; dependencia dada de alta en la migración 135) y el administrador;
   `PagosExamenes::puedeEntrar()` protege el menú y cada ruta. A los demás no les aparece y la dirección responde «Página no encontrada».
-- **Código:** `app/Modules/Herramientas/PagosExamenes.php` (lectura, cortes, numeración), `PagosExamenesDocs.php` (Excel y PDF),
-  `PagosExamenesController.php`, `views/pagos_examenes.php`, `plantillas/formato_extras.xlsx`, migración 133 (`pex_*`).
+- **Código:** `app/Modules/Herramientas/PagosExamenes.php` (lectura, selección por fechas, numeración), `PagosExamenesDocs.php` (Excel y PDF),
+  `PagosExamenesController.php`, `views/pagos_examenes.php`, `plantillas/formato_extras.xlsx`, migraciones 133, 134 y 136 (`pex_*`).
 
 ## De dónde salen los datos
 
 Del sistema de referencias de Control Escolar (Reportes). Traza no puede consultarlo: está en la red de la Universidad y pide la
-sesión de la persona. Por eso cada corte se abre subiendo el archivo `datos.xlsx` que ese reporte descarga.
+sesión de la persona. Por eso los pagos se agregan subiendo el archivo `datos.xlsx` que ese reporte descarga.
 
 **Filtros recomendados** (medidos el 23-dic-2026 con 2026B y 2026A):
 
@@ -39,27 +39,30 @@ los dos costos nuevos en `pex_periodos`). Un pago sin profesor en el reporte no 
 curso aún no lo traían el 23-dic-2026). El encabezado impreso es el del formato oficial en los tres casos; el tipo se distingue
 por el costo unitario, el nombre del archivo (`_titulo`, `_segundo_curso`) y la clave del cuaderno en etiquetas y concentrado.
 
-Columnas que se leen de `datos.xlsx`: `PERIODO`, `CONCEPTO`, `CLAVE_PLAN`, `PLAN_DE_ESTUDIOS`, `REFERENCIA`, `MATERIA`, `PROFESOR`.
+Columnas que se leen de `datos.xlsx`: `PERIODO`, `CONCEPTO`, `CLAVE_PLAN`, `PLAN_DE_ESTUDIOS`, `REFERENCIA`, `FECHA_DE_PAGO`
+(16/12/26), `MATERIA`, `PROFESOR`.
 La carrera sale de la clave del plan (ICI, ICO, IEL, IME, ISES, IIA). **De los alumnos no se guarda nada.**
 
-## Cortes: cargar en varias fechas sin repetir
+## Periodo o intervalo de fechas (desde el 24-dic-2026; antes eran «cortes»)
 
-Los extraordinarios se pagan a lo largo de semanas, así que el reporte se baja varias veces. Cada carga abre un **corte** con
-los exámenes que no estaban en los cortes anteriores del periodo:
+Se elige el **periodo** y, si se quiere, un intervalo **desde / hasta** (inclusive, uno o ambos). El intervalo compara la **fecha en que
+el alumno pagó** el examen según el reporte, sin importar cuándo se subió el archivo. Los «cortes» se quitaron porque confundían.
 
-- De cada pago se guarda solo una huella (`sha256(periodo|referencia)`, 16 caracteres) en `pex_pagos`; con ella se reconoce un
-  pago ya contado. Subir dos veces el mismo archivo no abre corte.
-- Un pago que aún no tiene profesor en el reporte no se cuenta ni se marca: entra en el corte en que ya lo tenga.
-- El corte guarda los renglones ya sumados (`pex_renglones`: carrera, profesor, materia, cantidad). Una materia escrita de dos
-  formas en planes distintos («GEOTECNIA 2» y «GEOTECNIA II») va en un solo renglón.
-- Hay un **cuaderno por carrera y periodo**. Los renglones y las páginas siguen la numeración del corte anterior y cada corte
-  empieza en página nueva (14 renglones por página), de modo que las hojas ya firmadas no cambian.
-- Solo se puede retirar el último corte del periodo; al retirarlo, sus pagos vuelven a estar disponibles.
+- Se puede subir el reporte las veces que haga falta: solo se agregan los pagos que no estaban. De cada pago se guarda en `pex_pagos`
+  una huella (`sha256(periodo|referencia)`, 16 caracteres), el tipo, la carrera, el profesor, la materia y la fecha de pago.
+- Un pago sin profesor en el reporte no entra; entrará, con su fecha de pago original, cuando lo tenga y se vuelva a subir. Al cargar se
+  avisa cuántos pagos nuevos tienen fecha igual o anterior a la última ya cargada: no salieron en un intervalo que ya se hubiera emitido.
+- **Cada descarga se numera desde el renglón 1 y la página 1** con lo que abarca. Las etiquetas y el concentrado de un intervalo
+  corresponden a los cuadernos de ese mismo intervalo; no se mezclan con los de otro. Dos intervalos que se enciman repiten pagos:
+  la página pide empezar cada uno al día siguiente del anterior, pero no lo impide.
+- Una materia escrita de dos formas en planes distintos («GEOTECNIA 2» y «GEOTECNIA II») va en un solo renglón.
+- `pex_cortes` quedó como registro interno de cada carga («Reportes subidos» en Configuración); solo se puede deshacer la última del
+  periodo. `pex_renglones` ya no se usa.
 
 ## Documentos
 
-La página tiene dos pasos: «1. Cargar el reporte» y «2. Descargar». En el segundo se elige el periodo (y el corte, si hay más de
-uno), se marcan las carreras, los tipos de examen y los tipos de archivo (`paquete`). **Si resulta un solo archivo, baja tal cual;
+La página tiene dos pasos: «1. Cargar el reporte» y «2. Descargar». En el segundo se elige el periodo y, opcionalmente, el
+intervalo, se marcan las carreras, los tipos de examen y los tipos de archivo (`paquete`). **Si resulta un solo archivo, baja tal cual;
 si son dos o más, en una carpeta comprimida:**
 
 - **Formato por carrera** en Excel (el formato original con sus fórmulas) y en PDF. **El formato es oficial: se copia tal cual.**
@@ -72,22 +75,19 @@ si son dos o más, en una carpeta comprimida:**
   cuaderno, renglón, página, materia, cantidad e importe; si un profesor tiene más de 8 líneas ocupa otra etiqueta.
 - **Concentrado por profesor** (PDF y Excel) con el mismo desglose.
 
-Las etiquetas y el concentrado siempre incluyen a todos los profesores del corte, aunque se marquen solo algunas carreras. Las
-rutas de un solo documento (`corte/{id}/pdf-ICI`, `cuadernos`, `periodo/{periodo}/concentrado-pdf`…) siguen existiendo, sin botón.
+Las etiquetas y el concentrado siempre incluyen a todos los profesores del periodo o intervalo, aunque se marquen solo algunas carreras.
+La fecha y el folio que se imprimen se escriben al descargar (la fecha vacía es la del día).
 
 El botón «Configuración», al final de la página, abre `/herramientas/pagos-examenes/configuracion`: una tarjeta por periodo con sus
-tres costos por examen, centro de costo, proyecto y firmantes, y la fecha y el folio de cada corte. **Cada periodo tiene los suyos**
+tres costos por examen, centro de costo, proyecto y firmantes, y los reportes subidos. **Cada periodo tiene los suyos**
 y cambiarlos no mueve a los demás. «Añadir periodo» da de alta el siguiente (2027A…) con los datos del último, aun antes de cargar su
 reporte; uno sin reportes se puede quitar. Los importes no se guardan: se calculan con el costo vigente al abrir la página o descargar.
 
-Cuando un periodo tiene varios cortes, el selector ofrece primero el **periodo completo** (opción por omisión: junta todos los tipos y
-una sola etiqueta por profesor) y después cada corte por separado. Los tres tipos de examen se listan siempre; el que no tiene
-exámenes con profesor asignado sale en cero y sin poder marcarse.
+Las carreras y los tres tipos de examen se listan siempre; entre paréntesis va cuántos hay en lo elegido.
 
 ## Comprobación
 
 El formato de muestra que entregó la Subdirección Administrativa (Ingeniería Civil, 154 renglones y 522 exámenes) corresponde a
 **2026A**: los renglones que arma la herramienta con el reporte de 2026A coinciden uno a uno en profesor, materia y cantidad.
 
-`tools/pagos_examenes/armar_plantilla.py` rehace la plantilla a partir del formato si este cambia;
-`tools/pagos_examenes/cargar_corte.php` abre un corte con renglones ya sumados (carga inicial de 2026B, en `database/datos_privados/`).
+`tools/pagos_examenes/armar_plantilla.py` rehace la plantilla a partir del formato si este cambia.

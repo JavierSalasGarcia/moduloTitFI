@@ -278,22 +278,21 @@ T,
 T,
             ],
             'pagos' => [
-                'titulo' => 'Pagos de exámenes extraordinarios: cortes, cuadernos por carrera y datos del formato',
+                'titulo' => 'Pagos de exámenes: totales por periodo o intervalo de fechas, costos y firmantes',
                 'ruta' => 'POST /herramientas/pagos-examenes/configuracion/{periodo}',
                 'controlador' => 'app/Modules/Herramientas/PagosExamenes.php',
                 'campos' => ['costo_unitario', 'costo_titulo', 'costo_segundo', 'centro_costo', 'proyecto', 'elaboro', 'autorizo', 'cotejo'],
                 'texto' => <<<'T'
 Solo para la Dirección, las Subdirecciones Académica y Administrativa y el Departamento de Contabilidad. Con el reporte de referencias de Control Escolar arma, por periodo, la relación de pago de exámenes (extraordinarios, a título de suficiencia y de segundo curso, cada tipo con su costo y su cuaderno) que firman los profesores al recibir el dinero.
-CONSULTAR: trazafi_abrir herramientas/pagos-examenes muestra los periodos con sus cortes (lista «Periodo», cada opción con el {id} del corte), y el total de lo elegido; herramientas/pagos-examenes/configuracion muestra los costos y firmantes de cada periodo; herramientas/pagos-examenes?corte={id} muestra otro corte y ?corte=2026A todo el periodo cuando tiene varios.
-   Un corte reúne solo los exámenes que no estaban en cortes anteriores del periodo; los renglones y las páginas de cada cuaderno (carrera) siguen la numeración del corte anterior.
+CONSULTAR: trazafi_abrir herramientas/pagos-examenes muestra los exámenes, profesores e importe del último periodo; con parametros periodo (2026A), desde y hasta (AAAA-MM-DD, opcionales, inclusive) muestra otro periodo o solo lo que los alumnos pagaron entre esas fechas. herramientas/pagos-examenes/configuracion muestra los costos, firmantes y reportes subidos de cada periodo.
+   Cada descarga se numera desde el renglón 1 con lo que abarca el periodo o intervalo elegido.
 CAMBIAR LOS COSTOS O FIRMANTES de un periodo: trazafi_enviar con ruta "herramientas/pagos-examenes/configuracion/{periodo}" (por ejemplo configuracion/2026A) y campos:
    - costo_unitario: lo que se paga por examen extraordinario, por ejemplo 69.50 (obligatorio)
    - costo_titulo y costo_segundo: lo que se paga por examen a título de suficiencia y por el de segundo curso
    - centro_costo, proyecto, elaboro, autorizo, cotejo. Envía también los que no cambian, con su valor actual: un campo vacío se guarda vacío
    Cada periodo tiene los suyos; cambiar uno no mueve a los demás.
 AÑADIR UN PERIODO: trazafi_enviar con ruta "herramientas/pagos-examenes/configuracion" y campo periodo (por ejemplo 2027A); empieza con los datos del último.
-FECHA Y FOLIO DE UN CORTE: trazafi_enviar con ruta "herramientas/pagos-examenes/corte/{id}/datos" y campos fecha (AAAA-MM-DD; vacía = la del día en que se descarga) y folio.
-LÍMITES (se hacen en el navegador): subir el archivo datos.xlsx del reporte para abrir un corte, descargar la carpeta comprimida con los formatos por carrera (Excel y PDF), las etiquetas y el concentrado, y retirar el último corte. Dale a la persona la dirección de la página.
+LÍMITES (se hacen en el navegador): subir el archivo datos.xlsx del reporte, descargar la carpeta comprimida con los formatos por carrera (Excel y PDF), las etiquetas y el concentrado, y deshacer la última carga. Dale a la persona la dirección de la página.
 T,
             ],
         ];

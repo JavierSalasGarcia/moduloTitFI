@@ -105,6 +105,9 @@ extraordinarios), el PDF y el Excel son copia fiel del original: mismas medidas,
 Calibri). No se agregan leyendas, notas ni pies de página. Lo único permitido: repetir el encabezado en cada hoja y un número de
 página pequeño y gris. Los nombres de los firmantes se capturan en la herramienta, no van en el código (2026-12-24).
 
+En las herramientas de este tipo: la configuración va en su propia página, no en una ventana emergente; un solo archivo se descarga sin
+comprimir y dos o más en ZIP; lo que se emite se elige por periodo y fechas, nunca por conceptos internos como «corte» (2026-12-24).
+
 ## 9. Trabajo ajeno sin confirmar
 
 En la copia local hay cambios de otros trabajos (histórico de Consejos y otros). No se agregan al commit, no se borran y no se publican. En

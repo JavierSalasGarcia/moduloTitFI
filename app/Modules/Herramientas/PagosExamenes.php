@@ -34,7 +34,7 @@ final class PagosExamenes
     ];
     /** Renglones por página del cuaderno en PDF: de aquí sale la página que se anota en el concentrado y en las etiquetas. */
     public const POR_PAGINA = 14;
-    /** Renglones que admite la última hoja de un corte para que quepa además el cierre (subtotal y firmas); si trae más, el cierre va en la hoja siguiente. */
+    /** Renglones que admite la última hoja de un cuaderno para que quepa además el cierre (subtotal y firmas); si trae más, el cierre va en la hoja siguiente. */
     public const CIERRE_MAX = 10;
     /** Renglones de desglose que caben en una etiqueta; si un profesor tiene más, sigue en otra etiqueta. */
     public const POR_ETIQUETA = 8;
@@ -62,14 +62,12 @@ final class PagosExamenes
         return substr(hash('sha256', $periodo . '|' . $referencia), 0, 16);
     }
 
-    /** @return array<int,array<string,mixed>> los periodos cargados, del más reciente al más antiguo, cada uno con sus cortes */
+    /** @return array<int,array<string,mixed>> los periodos, del más reciente al más antiguo, cada uno con sus cargas (reportes subidos) */
     public static function periodos(): array
     {
         $r = [];
         foreach (Database::todas('SELECT * FROM pex_periodos ORDER BY periodo DESC') as $p) {
-            $p['cortes'] = Database::todas(
-                'SELECT c.*, (SELECT COUNT(DISTINCT r.profesor) FROM pex_renglones r WHERE r.corte_id = c.id) AS profesores
-                   FROM pex_cortes c WHERE c.periodo = ? ORDER BY c.numero DESC', [$p['periodo']]);
+            $p['cargas'] = Database::todas('SELECT * FROM pex_cortes WHERE periodo = ? ORDER BY numero DESC', [$p['periodo']]);
             $r[] = $p;
         }
         return $r;
@@ -80,13 +78,42 @@ final class PagosExamenes
         return self::periodoValido($p) ? Database::una('SELECT * FROM pex_periodos WHERE periodo = ?', [$p]) : null;
     }
 
-    /** Un corte con los datos de su periodo (costo, centro de costo, proyecto y firmantes). */
-    public static function corte(int $id): ?array
+    /** @return array{desde:?string,hasta:?string,sin_fecha:int} primera y última fecha de pago cargadas en el periodo */
+    public static function fechas(string $periodo): array
     {
-        return Database::una(
-            'SELECT c.*, p.costo_unitario, p.costo_titulo, p.costo_segundo, p.centro_costo, p.proyecto, p.elaboro, p.autorizo, p.cotejo,
-                    (SELECT MAX(u.numero) FROM pex_cortes u WHERE u.periodo = c.periodo) AS ultimo
-               FROM pex_cortes c JOIN pex_periodos p ON p.periodo = c.periodo WHERE c.id = ?', [$id]);
+        $f = Database::una('SELECT MIN(fecha_pago) AS desde, MAX(fecha_pago) AS hasta, SUM(fecha_pago IS NULL) AS sin_fecha FROM pex_pagos WHERE periodo = ?', [$periodo]) ?? [];
+        return ['desde' => $f['desde'] ?? null, 'hasta' => $f['hasta'] ?? null, 'sin_fecha' => (int) ($f['sin_fecha'] ?? 0)];
+    }
+
+    /** Fecha AAAA-MM-DD existente en el calendario. */
+    public static function fechaValida(string $f): bool
+    {
+        return (bool) preg_match('/^(\d{4})-(\d\d)-(\d\d)$/D', $f, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1]);
+    }
+
+    /** Fecha del reporte (16/12/26, 16/12/2026 o el número de serie de Excel) en AAAA-MM-DD; null si no se reconoce. */
+    public static function fechaReporte(string $v): ?string
+    {
+        if (preg_match('#^(\d{1,2})/(\d{1,2})/(\d{2}|\d{4})$#D', trim($v), $m)) {
+            $f = sprintf('%04d-%02d-%02d', strlen($m[3]) === 2 ? 2000 + (int) $m[3] : (int) $m[3], (int) $m[2], (int) $m[1]);
+        } elseif (preg_match('/^\d{5}(\.\d+)?$/D', trim($v))) {
+            $f = gmdate('Y-m-d', ((int) $v - 25569) * 86400);
+        } else {
+            $f = substr(trim($v), 0, 10);
+        }
+        return self::fechaValida($f) ? $f : null;
+    }
+
+    /** «del 08/12/2026 al 12/12/2026», «desde el …», «hasta el …»; vacío si es todo el periodo. */
+    public static function intervalo(?string $desde, ?string $hasta): string
+    {
+        $d = static fn(string $f): string => date('d/m/Y', (int) strtotime($f));
+        return match (true) {
+            $desde !== null && $hasta !== null => $desde === $hasta ? 'del ' . $d($desde) : 'del ' . $d($desde) . ' al ' . $d($hasta),
+            $desde !== null => 'desde el ' . $d($desde),
+            $hasta !== null => 'hasta el ' . $d($hasta),
+            default => '',
+        };
     }
 
     public static function carrera(string $clavePlan, string $plan): string
@@ -105,8 +132,8 @@ final class PagosExamenes
 
     /**
      * Lee el libro «datos.xlsx» del reporte. Solo cuenta los pagos de examen extraordinario que ya tienen profesor.
-     * @return array<string,array{pagos:array<string,string>,otros:int,sin_profesor:int}> por periodo; en `pagos`, la huella de
-     *         cada pago y su renglón "carrera|profesor|materia"
+     * @return array<string,array{pagos:array<string,array{0:string,1:string,2:string,3:string,4:?string}>,otros:int,sin_profesor:int}> por
+     *         periodo; en `pagos`, por la huella de cada pago: tipo, carrera, profesor, materia y fecha de pago
      */
     public static function leerExcel(string $ruta, string $nombre): array
     {
@@ -158,7 +185,7 @@ final class PagosExamenes
                     foreach ($fila as $l => $titulo) {
                         $col[strtoupper(trim($titulo))] = $l;
                     }
-                    foreach (['PERIODO', 'CONCEPTO', 'MATERIA', 'PROFESOR'] as $necesaria) {
+                    foreach (['PERIODO', 'CONCEPTO', 'MATERIA', 'PROFESOR', 'FECHA_DE_PAGO'] as $necesaria) {
                         if (!isset($col[$necesaria])) {
                             $x->close();
                             throw new RuntimeException('El archivo no es el del reporte: falta la columna ' . $necesaria . '. Descárgalo con el botón de descarga del reporte, sin cambiarle nada.');
@@ -177,9 +204,9 @@ final class PagosExamenes
                         } elseif ($profesor === '' || $profesor === 'N/A') {
                             $res[$periodo]['sin_profesor']++;
                         } else {
-                            $llave = $tipo . '|' . self::carrera($d('CLAVE_PLAN'), $d('PLAN_DE_ESTUDIOS')) . '|' . mb_substr($profesor, 0, 160) . '|' . mb_substr(mb_strtoupper($d('MATERIA')), 0, 200);
+                            $pago = [$tipo, self::carrera($d('CLAVE_PLAN'), $d('PLAN_DE_ESTUDIOS')), mb_substr($profesor, 0, 160), mb_substr(mb_strtoupper($d('MATERIA')), 0, 200), self::fechaReporte($d('FECHA_DE_PAGO'))];
                             $ref = $d('REFERENCIA') !== '' ? $d('REFERENCIA') : $d('NUMERO_DE_CUENTA') . '/' . $d('CLAVE_MATERIA') . '/' . $d('MATERIA') . '/' . $d('FECHA_DE_PAGO');
-                            $res[$periodo]['pagos'][self::huella($periodo, $ref)] = $llave;
+                            $res[$periodo]['pagos'][self::huella($periodo, $ref)] = $pago;
                         }
                     }
                 }
@@ -222,10 +249,11 @@ final class PagosExamenes
     }
 
     /**
-     * Abre un corte con los pagos del archivo que no estaban en cortes anteriores del periodo. Un periodo nuevo hereda costo,
-     * centro de costo, proyecto y firmantes del más reciente.
-     * @param array{pagos:array<string,string>,otros:int,sin_profesor:int} $datos
-     * @return array{corte:int,numero:int,nuevos:int,repetidos:int,estrena?:bool} `estrena`: periodo nuevo, con los costos del anterior; `corte` es 0 cuando no había pagos nuevos
+     * Agrega los pagos del archivo que no estaban en el periodo. Un periodo nuevo hereda costo, centro de costo, proyecto y
+     * firmantes del más reciente.
+     * @param array{pagos:array<string,array<int,?string>>,otros:int,sin_profesor:int} $datos
+     * @return array{nuevos:int,repetidos:int,atrasados:int,hasta:?string,estrena:bool} `atrasados`: nuevos con fecha de pago igual o
+     *         anterior a `hasta`, la última que ya estaba cargada; `estrena`: periodo nuevo, con los costos del anterior
      */
     public static function guardar(string $periodo, array $datos, ?int $usuarioId): array
     {
@@ -240,26 +268,27 @@ final class PagosExamenes
             $repetidos = count($datos['pagos']) - count($nuevos);
             if (!$nuevos) {
                 $pdo->rollBack();
-                return ['corte' => 0, 'numero' => 0, 'nuevos' => 0, 'repetidos' => $repetidos];
+                return ['nuevos' => 0, 'repetidos' => $repetidos, 'atrasados' => 0, 'hasta' => null, 'estrena' => false];
             }
             $estrena = !Database::una('SELECT periodo FROM pex_periodos WHERE periodo = ?', [$periodo]);
             if ($estrena) {
                 self::estrenar($periodo);
             }
+            $hasta = self::fechas($periodo)['hasta'];
+            $atrasados = count(array_filter($nuevos, static fn(array $p): bool => $hasta !== null && $p[4] !== null && $p[4] <= $hasta));
             $numero = 1 + (int) Database::valor('SELECT COALESCE(MAX(numero), 0) FROM pex_cortes WHERE periodo = ? FOR UPDATE', [$periodo]);
             Database::ejecutar('INSERT INTO pex_cortes (periodo, numero, examenes, repetidos, otros_conceptos, sin_profesor, cargado_por) VALUES (?, ?, ?, ?, ?, ?, ?)',
                 [$periodo, $numero, count($nuevos), $repetidos, (int) $datos['otros'], (int) $datos['sin_profesor'], $usuarioId]);
-            $corte = (int) $pdo->lastInsertId();
-            $st = $pdo->prepare('INSERT INTO pex_renglones (corte_id, tipo, carrera, profesor, materia, cantidad) VALUES (?, ?, ?, ?, ?, ?)');
-            foreach (self::renglones($nuevos) as [$tipo, $carrera, $profesor, $materia, $cantidad]) {
-                $st->execute([$corte, $tipo, isset(self::CARRERAS[$carrera]) ? $carrera : 'OTR', $profesor, $materia, min(65535, $cantidad)]);
-            }
-            foreach (array_chunk(array_keys($nuevos), 400) as $lote) {
-                $pdo->prepare('INSERT INTO pex_pagos (periodo, huella, corte_id) VALUES ' . implode(',', array_fill(0, count($lote), '(?,?,?)')))
-                    ->execute(array_merge(...array_map(static fn($h): array => [$periodo, (string) $h, $corte], $lote)));
+            $carga = (int) $pdo->lastInsertId();
+            foreach (array_chunk($nuevos, 200, true) as $lote) {
+                $v = [];
+                foreach ($lote as $h => [$tipo, $carrera, $profesor, $materia, $fecha]) {
+                    array_push($v, $periodo, (string) $h, $carga, $tipo, isset(self::CARRERAS[$carrera]) ? $carrera : 'OTR', $profesor, $materia, $fecha);
+                }
+                $pdo->prepare('INSERT INTO pex_pagos (periodo, huella, corte_id, tipo, carrera, profesor, materia, fecha_pago) VALUES ' . implode(',', array_fill(0, count($lote), '(?,?,?,?,?,?,?,?)')))->execute($v);
             }
             $pdo->commit();
-            return ['corte' => $corte, 'numero' => $numero, 'nuevos' => count($nuevos), 'repetidos' => $repetidos, 'estrena' => $estrena];
+            return ['nuevos' => count($nuevos), 'repetidos' => $repetidos, 'atrasados' => $atrasados, 'hasta' => $hasta, 'estrena' => $estrena];
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
@@ -307,32 +336,35 @@ final class PagosExamenes
     }
 
     /**
-     * Suma los pagos por carrera, profesor y materia. Las variantes de nombre de una misma materia van en un solo renglón, con
-     * el nombre que más se repite (así lo lleva el formato de la Subdirección Administrativa).
-     * @param array<string,string> $pagos huella => "tipo|carrera|profesor|materia"
-     * @return array<int,array{0:string,1:string,2:string,3:string,4:int}>
+     * Junta las variantes de nombre de una misma materia en un solo renglón, con el nombre que más se repite (así lo lleva el
+     * formato de la Subdirección Administrativa), en el orden del formato: profesor y materia.
+     * @param array<int,array<string,mixed>> $sumas tipo, carrera, profesor, materia y cantidad
+     * @return array<int,array{tipo:string,carrera:string,profesor:string,materia:string,cantidad:int}>
      */
-    public static function renglones(array $pagos): array
+    public static function renglones(array $sumas): array
     {
         $g = [];
-        foreach ($pagos as $llave) {
-            $x = explode('|', (string) $llave);
-            if (!isset(self::TIPOS[$x[0]])) {                    // cargas anteriores: sin tipo, eran extraordinarios
-                array_unshift($x, 'E');
-            }
-            [$tipo, $carrera, $profesor] = $x + ['', '', ''];
-            $materia = implode('|', array_slice($x, 3));
-            $k = $tipo . '|' . $carrera . '|' . $profesor . '|' . self::materiaCanonica($materia);
-            $g[$k][$materia] = ($g[$k][$materia] ?? 0) + 1;
+        foreach ($sumas as $f) {
+            $k = $f['tipo'] . '|' . $f['carrera'] . '|' . $f['profesor'] . '|' . self::materiaCanonica((string) $f['materia']);
+            $g[$k][(string) $f['materia']] = ($g[$k][(string) $f['materia']] ?? 0) + (int) $f['cantidad'];
         }
         $r = [];
         foreach ($g as $k => $variantes) {
             [$tipo, $carrera, $profesor, $canonica] = explode('|', (string) $k, 4);
             $max = max($variantes);
             $nombre = isset($variantes[$canonica]) && $variantes[$canonica] === $max ? $canonica : (string) array_search($max, $variantes, true);
-            $r[] = [$tipo, $carrera, $profesor, $nombre, (int) array_sum($variantes)];
+            $r[] = ['tipo' => $tipo, 'carrera' => $carrera, 'profesor' => $profesor, 'materia' => $nombre, 'cantidad' => (int) array_sum($variantes)];
         }
+        $comparar = self::comparador();
+        usort($r, static fn(array $a, array $b): int => $comparar($a['profesor'], $b['profesor']) ?: $comparar($a['materia'], $b['materia']));
         return $r;
+    }
+
+    /** Orden alfabético en español. @return callable(string,string):int */
+    private static function comparador(): callable
+    {
+        $col = class_exists(\Collator::class) ? new \Collator('es_MX') : null;
+        return static fn(string $a, string $b): int => $col ? (int) $col->compare($a, $b) : strcmp($a, $b);
     }
 
     /** Alta de un periodo con los costos y firmantes del último capturado. */
@@ -378,7 +410,7 @@ final class PagosExamenes
         return $u[4] === 'A' ? substr($u, 0, 4) . 'B' : ((int) substr($u, 0, 4) + 1) . 'A';
     }
 
-    /** Costos, centro de costo, proyecto y firmantes de un periodo: valen para todos sus cortes. @param array<string,mixed> $c lo capturado */
+    /** Costos, centro de costo, proyecto y firmantes de un periodo: valen para todas sus descargas. @param array<string,mixed> $c lo capturado */
     public static function ajustarPeriodo(string $periodo, array $c): void
     {
         $monto = static function (string $k, string $nombre) use ($c): float {
@@ -401,95 +433,67 @@ final class PagosExamenes
             [...$costos, $t('centro_costo', 30), $t('proyecto', 30), $t('elaboro', 160), $t('autorizo', 160), $t('cotejo', 160), $periodo]);
     }
 
-    /** Fecha y folio, que son de cada corte. @param array<string,mixed> $c lo capturado */
-    public static function ajustarCorte(array $corte, array $c): void
+    /** Una carga (reporte subido); `ultima`: es la más reciente de su periodo. */
+    public static function carga(int $id): ?array
     {
-        $fecha = trim((string) ($c['fecha'] ?? ''));
-        if ($fecha !== '' && !preg_match('/^\d{4}-\d\d-\d\d$/D', $fecha)) {
-            throw new RuntimeException('La fecha no es válida.');
-        }
-        $folio = mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($c['folio'] ?? '')) ?? ''), 0, 40);
-        Database::ejecutar('UPDATE pex_cortes SET fecha = ?, folio = ? WHERE id = ?', [$fecha !== '' ? $fecha : null, $folio, $corte['id']]);
+        return Database::una('SELECT c.*, c.numero = (SELECT MAX(u.numero) FROM pex_cortes u WHERE u.periodo = c.periodo) AS ultima FROM pex_cortes c WHERE c.id = ?', [$id]);
     }
 
-    /** Solo se puede retirar el último corte de un periodo (una carga equivocada): sus pagos vuelven a estar pendientes. */
-    public static function eliminar(array $corte): void
+    /** Deshace la última carga de un periodo (un archivo equivocado): sus pagos salen y vuelven a entrar si se suben otra vez. */
+    public static function deshacer(array $carga): void
     {
-        if ((int) $corte['numero'] !== (int) $corte['ultimo']) {
-            throw new RuntimeException('Solo se puede retirar el último corte del periodo.');
+        if (!(int) $carga['ultima']) {
+            throw new RuntimeException('Solo se puede deshacer la última carga del periodo.');
         }
-        Database::ejecutar('DELETE FROM pex_cortes WHERE id = ?', [$corte['id']]);
+        Database::ejecutar('DELETE FROM pex_cortes WHERE id = ?', [$carga['id']]);
     }
 
     /**
-     * Los cuadernos del periodo: por corte y carrera, sus renglones en el orden del formato (profesor y materia). El número de
-     * renglón y la página siguen de un corte al siguiente, así que cada carrera lleva un solo cuaderno por periodo.
-     * @return array<int,array<string,array<int,array{n:int,pagina:int,profesor:string,materia:string,cantidad:int,importe:float}>>> por número de corte
+     * Los cuadernos de lo pagado en el periodo o en un intervalo de fechas de pago (inclusive): por carrera y tipo, sus renglones
+     * en el orden del formato. Cada selección se numera desde el renglón 1 y la página 1.
+     * @return array<string,array<int,array{n:int,pagina:int,tipo:string,profesor:string,materia:string,cantidad:int,costo:float,importe:float}>>
      */
-    public static function cuadernos(string $periodo, mixed $sinUso = null): array
+    public static function cuadernos(string $periodo, ?string $desde = null, ?string $hasta = null): array
     {
         $per = self::periodo($periodo) ?? [];
-        $costos = [];
-        foreach (self::TIPOS as $t => [, $columna]) {
-            $costos[$t] = (float) ($per[$columna] ?? 0);
-        }
         $r = [];
-        $n = [];
-        $pag = [];
-        $inicio = [];
-        $previo = [];
-        foreach (Database::todas(
-            'SELECT c.numero, r.tipo, r.carrera, r.profesor, r.materia, r.cantidad FROM pex_renglones r JOIN pex_cortes c ON c.id = r.corte_id
-              WHERE c.periodo = ? ORDER BY c.numero, r.profesor, r.materia, r.id', [$periodo]) as $f) {
-            $tipo = isset(self::TIPOS[$f['tipo']]) ? (string) $f['tipo'] : 'E';
-            $c = self::cuaderno((string) $f['carrera'], $tipo);
-            $k = (int) $f['numero'];
-            if (!isset($inicio[$k][$c])) {                       // cada corte empieza página nueva en su cuaderno
-                if (isset($previo[$c])) {                        // el cierre del corte anterior ocupó una hoja más si no cupo
-                    $enUltima = ($n[$c] - $previo[$c]['n'] - 1) % self::POR_PAGINA + 1;
-                    $pag[$c] += $enUltima > self::CIERRE_MAX ? 1 : 0;
-                }
-                $inicio[$k][$c] = ['n' => $n[$c] ?? 0, 'pagina' => $pag[$c] ?? 0];
-                $previo[$c] = $inicio[$k][$c];
-            }
-            $n[$c] = ($n[$c] ?? 0) + 1;
-            $pag[$c] = $inicio[$k][$c]['pagina'] + intdiv($n[$c] - $inicio[$k][$c]['n'] - 1, self::POR_PAGINA) + 1;
-            $r[$k][$c][] = ['n' => $n[$c], 'pagina' => $pag[$c], 'tipo' => $tipo, 'profesor' => (string) $f['profesor'], 'materia' => (string) $f['materia'],
-                'cantidad' => (int) $f['cantidad'], 'costo' => $costos[$tipo], 'importe' => round((int) $f['cantidad'] * $costos[$tipo], 2)];
-        }
-        $orden = [];
-        foreach (array_keys(self::TIPOS) as $t) {
+        foreach (array_keys(self::TIPOS) as $t) {                 // el orden de los cuadernos
             foreach (array_keys(self::CARRERAS) as $carrera) {
-                $orden[self::cuaderno($carrera, $t)] = null;
+                $r[self::cuaderno($carrera, $t)] = [];
             }
         }
-        foreach ($r as $k => $porCuaderno) {
-            $r[$k] = array_filter(array_replace($orden, $porCuaderno));
+        $sumas = Database::todas(
+            'SELECT tipo, carrera, profesor, materia, COUNT(*) AS cantidad FROM pex_pagos WHERE periodo = ?'
+            . ($desde !== null ? ' AND fecha_pago >= ?' : '') . ($hasta !== null ? ' AND fecha_pago <= ?' : '') . ' GROUP BY tipo, carrera, profesor, materia ORDER BY profesor, materia',
+            array_values(array_filter([$periodo, $desde, $hasta], static fn(?string $x): bool => $x !== null)));
+        foreach (self::renglones($sumas) as $f) {
+            $c = self::cuaderno($f['carrera'], $f['tipo']);
+            $n = count($r[$c]) + 1;
+            $costo = (float) ($per[self::TIPOS[$f['tipo']][1]] ?? 0);
+            $r[$c][] = ['n' => $n, 'pagina' => intdiv($n - 1, self::POR_PAGINA) + 1, 'tipo' => $f['tipo'], 'profesor' => $f['profesor'], 'materia' => $f['materia'],
+                'cantidad' => $f['cantidad'], 'costo' => $costo, 'importe' => round($f['cantidad'] * $costo, 2)];
         }
-        return $r;
+        return array_filter($r);
     }
 
     /**
      * Total por profesor con su desglose: en qué cuaderno (carrera), renglón y página firma cada monto.
-     * @param array<int,array<string,array<int,array<string,mixed>>>> $cortes los cuadernos de uno o de varios cortes
+     * @param array<string,array<int,array<string,mixed>>> $cuadernos
      * @return array<int,array{profesor:string,examenes:int,importe:float,lineas:array<int,array<string,mixed>>}>
      */
-    public static function concentrado(array $cortes): array
+    public static function concentrado(array $cuadernos): array
     {
         $p = [];
-        foreach ($cortes as $numero => $cuadernos) {
-            foreach ($cuadernos as $carrera => $renglones) {
-                foreach ($renglones as $x) {
-                    $k = $x['profesor'];
-                    $p[$k] ??= ['profesor' => $k, 'examenes' => 0, 'importe' => 0.0, 'lineas' => []];
-                    $p[$k]['examenes'] += $x['cantidad'];
-                    $p[$k]['importe'] = round($p[$k]['importe'] + $x['importe'], 2);
-                    $p[$k]['lineas'][] = ['corte' => (int) $numero, 'carrera' => (string) $carrera] + $x;
-                }
+        foreach ($cuadernos as $cuaderno => $renglones) {
+            foreach ($renglones as $x) {
+                $k = $x['profesor'];
+                $p[$k] ??= ['profesor' => $k, 'examenes' => 0, 'importe' => 0.0, 'lineas' => []];
+                $p[$k]['examenes'] += $x['cantidad'];
+                $p[$k]['importe'] = round($p[$k]['importe'] + $x['importe'], 2);
+                $p[$k]['lineas'][] = ['carrera' => (string) $cuaderno] + $x;
             }
         }
-        $col = class_exists(\Collator::class) ? new \Collator('es_MX') : null;
-        uksort($p, static fn(string $a, string $b): int => $col ? (int) $col->compare($a, $b) : strcmp($a, $b));
+        uksort($p, self::comparador());
         return array_values($p);
     }
 
