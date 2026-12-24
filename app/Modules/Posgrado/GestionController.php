@@ -8,6 +8,7 @@ use App\Core\Auth;
 use App\Modules\Posgrado\Services\Aviso;
 use App\Modules\Posgrado\Services\Firmas;
 use App\Modules\Posgrado\Services\Formatos;
+use App\Modules\Titulacion\Services\ReglasExamen;
 use Throwable;
 
 /** Bandeja y validación para la Auxiliar de Estudios Avanzados (Coordinación de Estudios Avanzados). */
@@ -143,6 +144,11 @@ final class GestionController extends PosgradoBase
         $fecha = self::linea($_POST['fecha'] ?? '', 10);
         $hora = self::linea($_POST['hora'] ?? '', 5);
         $modalidad = in_array($_POST['modalidad'] ?? '', ['presencial', 'en_linea'], true) ? (string) $_POST['modalidad'] : 'presencial';
+        // La propuesta que ya se envió o programó en línea se conserva aunque después se retire la opción.
+        if ($modalidad === 'en_linea' && !ReglasExamen::enLinea('posgrado', 'previo', (int) $t['id']) && !in_array('en_linea', [$t['datos']['previo']['modalidad'] ?? '', $pv['prog']['modalidad'] ?? ''], true)) {
+            flash('error', ReglasExamen::errorEnLinea('posgrado') . ' Se habilita en «Periodo y modalidad de exámenes».');
+            redirigir($volver);
+        }
         $lugar = $modalidad === 'presencial' ? self::linea($_POST['lugar'] ?? '', 200) : '';
         $plataforma = $modalidad === 'en_linea' ? self::linea($_POST['plataforma'] ?? '', 80) : '';
         if (!self::fechaValida($fecha) || $fecha < date('Y-m-d') || !self::horaValida($hora) || ($modalidad === 'presencial' ? $lugar === '' : $plataforma === '')) {
@@ -525,6 +531,11 @@ final class GestionController extends PosgradoBase
         $hora = self::linea($_POST['hora'] ?? '', 5);
         $lugar = self::linea($_POST['lugar'] ?? '', 200);
         $modalidad = in_array($_POST['modalidad'] ?? '', ['presencial', 'virtual'], true) ? (string) $_POST['modalidad'] : 'presencial';
+        // La propuesta que ya se envió o programó en línea se conserva aunque después se retire la opción.
+        if ($modalidad === 'virtual' && !ReglasExamen::enLinea('posgrado', 'definitivo', (int) $t['id']) && !in_array('virtual', [$t['datos']['sinodo']['modalidad'] ?? '', $ev['hitos']['programacion']['datos']['modalidad'] ?? ''], true)) {
+            flash('error', ReglasExamen::errorEnLinea('posgrado') . ' Se habilita en «Periodo y modalidad de exámenes».');
+            redirigir($volver);
+        }
         if (!self::fechaValida($fecha) || $fecha < date('Y-m-d') || !self::horaValida($hora) || $lugar === '') {
             flash('error', 'Indica fecha (hoy o posterior), hora y lugar del examen.');
             redirigir($volver);

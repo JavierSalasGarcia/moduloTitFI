@@ -13,6 +13,7 @@ use App\Modules\Posgrado\Services\Firmas;
 use App\Modules\Posgrado\Services\Formatos;
 use App\Modules\Posgrado\Services\Recordatorios;
 use App\Modules\Titulacion\Services\Calendario;
+use App\Modules\Titulacion\Services\ReglasExamen;
 use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
@@ -392,6 +393,14 @@ final class TramiteController extends PosgradoBase
         $fecha = self::linea($_POST['fecha'] ?? '', 10);
         $hora = self::linea($_POST['hora'] ?? '', 5);
         $modalidad = in_array($_POST['modalidad'] ?? '', ['presencial', 'virtual'], true) ? (string) $_POST['modalidad'] : '';
+        // En línea: solo si se habilitó en este trámite; una propuesta que ya se envió en línea se conserva.
+        if ($modalidad === 'virtual' && !ReglasExamen::enLinea('posgrado', 'definitivo', (int) $t['id']) && !($ev['propuestaEnviada'] && ($t['datos']['sinodo']['modalidad'] ?? '') === 'virtual')) {
+            $errores[] = ReglasExamen::errorEnLinea('posgrado');
+            $modalidad = '';
+        }
+        if ($this->post('enviar') === '1' && !$ev['propuestaEnviada'] && ($cerrado = ReglasExamen::errorPeriodo('posgrado', 'definitivo')) !== null) {
+            $errores[] = $cerrado;
+        }
         $modelo = array_key_exists((string) ($_POST['modelo'] ?? ''), Catalogo::modelosPrevio()) ? (string) $_POST['modelo'] : '';
         $hoy = new \DateTimeImmutable('today');
         $minima = Calendario::agregarHabiles($hoy, Catalogo::DIAS_MINIMOS);
@@ -513,6 +522,14 @@ final class TramiteController extends PosgradoBase
         $fecha = self::linea($_POST['fecha'] ?? '', 10);
         $hora = self::linea($_POST['hora'] ?? '', 5);
         $modalidad = in_array($_POST['modalidad'] ?? '', ['presencial', 'en_linea'], true) ? (string) $_POST['modalidad'] : '';
+        // En línea: solo si se habilitó en este trámite; una propuesta que ya se envió en línea se conserva.
+        if ($modalidad === 'en_linea' && !ReglasExamen::enLinea('posgrado', 'previo', (int) $t['id']) && !($pv['propuestaEnviada'] && ($t['datos']['previo']['modalidad'] ?? '') === 'en_linea')) {
+            $errores[] = ReglasExamen::errorEnLinea('posgrado');
+            $modalidad = '';
+        }
+        if ($this->post('enviar') === '1' && !$pv['propuestaEnviada'] && ($cerrado = ReglasExamen::errorPeriodo('posgrado', 'previo')) !== null) {
+            $errores[] = $cerrado;
+        }
         $plataforma = $modalidad === 'en_linea' ? self::linea($_POST['plataforma'] ?? '', 80) : '';
         $modelo = array_key_exists((string) ($_POST['modelo'] ?? ''), Catalogo::modelosPrevio()) ? (string) $_POST['modelo'] : '';
         $hoy = new \DateTimeImmutable('today');

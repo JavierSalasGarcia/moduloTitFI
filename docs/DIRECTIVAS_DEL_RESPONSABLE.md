@@ -85,6 +85,11 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 - **Tableros** (`/metas/tablero`, `/acreditaciones/tablero`): avance logrado contra lo programado a la fecha, con semáforo.
 - **Acreditaciones:** abierto a todo el profesorado para consultar y postularse; el alumnado no lo ve.
 
+- **Exámenes previos y definitivos (licenciatura y posgrado):** son presenciales. En línea solo en circunstancias especiales, con la opción
+  deshabilitada por omisión: la habilita el área después de que la persona explica su situación. El periodo de solicitudes y la modalidad se
+  configuran en «Periodo y modalidad de exámenes», que ve y edita la Subdirección Académica (24-dic-2026,
+  `docs/EXAMENES_PERIODO_Y_MODALIDAD.md`).
+
 ## 7. MCP: arquitectura y límites (`docs/MCP.md`)
 
 - El asistente entra con la llave de una persona y **todo pasa por el `Router` con sus mismos permisos**: ve y hace lo que esa persona puede
@@ -123,6 +128,7 @@ Las herramientas se hacen para usarse muchos años: sus textos no resumen ni men
 
 Los guiones se centran en el proceso y se ilustran con láminas; no recitan los comandos que cada quien puede ir haciendo por su cuenta. Si un
 video enumera requisitos, los dice todos: la lista incompleta es un error (24-dic-2026).
+Si una regla ya está definida en la plataforma, el guion la dice completa; nunca manda a preguntarla al asesor o al coordinador (24-dic-2026).
 Vale para todos, aunque ya estén grabados: importa que sean claros para quien los ve (2026-12-24). Detalle en `docs/TUTORIALES_VIDEO.md`,
 «Regla principal».
 

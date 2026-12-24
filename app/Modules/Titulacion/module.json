@@ -334,6 +334,16 @@
         "admin"
       ],
       "orden": 61
+    },
+    {
+      "seccion": "TITULACIÓN",
+      "titulo": "Titulación: periodo y modalidad de exámenes",
+      "ruta": "titulacion/configuracion/examenes",
+      "descripcion": "Cuándo se reciben solicitudes de examen previo y definitivo de licenciatura, y a quién se le habilita en línea.",
+      "grupo": "Administración",
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
+      "condicion": "App\\Modules\\Titulacion\\Services\\ReglasExamen::menuLicenciatura",
+      "orden": 62
     }
   ],
   "rutas": {
@@ -490,6 +500,10 @@
       "App\\Modules\\Titulacion\\ConfiguracionController",
       "index"
     ],
+    "GET /titulacion/configuracion/examenes": ["App\\Modules\\Titulacion\\ExamenesController", "index"],
+    "POST /titulacion/configuracion/examenes": ["App\\Modules\\Titulacion\\ExamenesController", "guardar"],
+    "POST /titulacion/configuracion/examenes/en-linea": ["App\\Modules\\Titulacion\\ExamenesController", "autorizar"],
+    "POST /titulacion/configuracion/examenes/en-linea/{id}/retirar": ["App\\Modules\\Titulacion\\ExamenesController", "retirar"],
     "GET /titulacion/configuracion/videos": [
       "App\\Modules\\Titulacion\\ConfiguracionController",
       "videos"

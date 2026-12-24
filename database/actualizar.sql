@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-24 18:35)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-24 19:23)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (100 fuentes, en orden).
+-- a partir de las migraciones (101 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4823,4 +4823,22 @@ CREATE TABLE IF NOT EXISTS correos_retenidos (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 ALTER TABLE tit_correos MODIFY COLUMN estado ENUM('enviado','fallido','no_configurado','retenido') NOT NULL;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/139_examenes_en_linea.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Exámenes de titulación y de grado en línea: autorizaciones por trámite (docs/EXAMENES_PERIODO_Y_MODALIDAD.md). El motivo puede hablar de la
+-- situación personal de quien se gradúa: se guarda cifrado (App\Core\Cifrado). Repetible.
+CREATE TABLE IF NOT EXISTS exa_en_linea (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  nivel ENUM('licenciatura','posgrado') NOT NULL,
+  tramite_id INT UNSIGNED NOT NULL COMMENT 'tit_tramites.id o pos_tramites.id, según el nivel',
+  examen ENUM('previo','definitivo') NOT NULL,
+  motivo TEXT NOT NULL,
+  autorizado_por INT UNSIGNED NOT NULL,
+  creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  retirado_por INT UNSIGNED NULL,
+  retirado_en DATETIME NULL,
+  KEY ix_exa_en_linea (nivel, tramite_id, examen, retirado_en)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

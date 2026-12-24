@@ -4,7 +4,7 @@ resumen: Validar trámites, cotejar originales, protocolos, constancias, configu
 roles: titular, operativo
 orden: 32
 pdf: jefatura-titulacion
-funciones: titulacion/gestion, titulacion/protocolos, titulacion/pendientes, titulacion/constancias/captura, titulacion/constancias/busqueda, titulacion/constancias/textos, titulacion/libros, posgrado/gestion, posgrado/comites, firmas, constancias, eventos/oficios, notificaciones, perfil, documentos, tickets
+funciones: titulacion/gestion, titulacion/protocolos, titulacion/pendientes, titulacion/constancias/captura, titulacion/constancias/busqueda, titulacion/constancias/textos, titulacion/configuracion/examenes, titulacion/libros, posgrado/gestion, posgrado/comites, firmas, constancias, eventos/oficios, notificaciones, perfil, documentos, tickets
 guias: 13-A, 16, 12, 13-B, 7, 21, 26
 ---
 # Jefatura y personal de Titulación
@@ -20,6 +20,7 @@ El Departamento de Evaluación Profesional y Grado lleva la titulación de licen
 | Capturar expedientes y generar constancias | {{menu:titulacion/constancias/captura}} |
 | Buscar constancias, archivo histórico y registros | {{menu:titulacion/constancias/busqueda}} |
 | Redacción de cada tipo de constancia | {{menu:titulacion/constancias/textos}} |
+| Periodo para recibir solicitudes de examen y exámenes en línea | {{menu:titulacion/configuracion/examenes}} |
 | Formatos, parámetros, plazos y numeración de oficios | Configuración de Titulación |
 | Lo que espera la firma de la Jefatura | {{menu:firmas}} |
 

@@ -63,6 +63,8 @@ final class InterfaceUi
         'titulacion/oficios' => ['-', '', ''],
         'titulacion/libros' => ['Biblioteca', '', 'Catálogo de libros disponibles para donación a la Biblioteca.'],
         'titulacion/estructura' => ['Configuración del módulo', '', 'Encargado y comité de revisión de protocolos de cada licenciatura.'],
+        'titulacion/configuracion/examenes' => ['Configuración del módulo', '', 'Cuándo se reciben solicitudes de examen de licenciatura y a quién se le habilita en línea.'],
+        'posgrado/configuracion/examenes' => ['Configuración del módulo', '', 'Cuándo se reciben solicitudes de examen de posgrado y a quién se le habilita en línea.'],
         'titulacion/configuracion' => ['Configuración del módulo', '', 'Plazos, textos y demás ajustes del módulo de Titulación.'],
         // Fuera del menú: el buscador del encabezado hace lo mismo y lleva a esta página al pulsar Enter.
         'busqueda' => ['-', '', ''],

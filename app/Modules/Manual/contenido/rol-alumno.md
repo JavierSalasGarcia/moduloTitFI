@@ -40,7 +40,7 @@ El trámite se hace por etapas. La pantalla «Mi trámite» siempre te dice cuá
 
 ## Obtención de grado (posgrado)
 
-Funciona igual que titulación: {{menu:posgrado}} te guía por el examen previo, los requisitos, la propuesta de sínodo y el examen definitivo. Tu director, el sínodo y la Coordinación firman en línea; los sinodales externos firman con un enlace personal, sin cuenta.
+Funciona igual que titulación: {{menu:posgrado}} te guía por el examen previo, los requisitos, la propuesta de sínodo y el examen definitivo. Tu director, el sínodo y la Coordinación firman en línea; los sinodales externos firman con un enlace personal, sin cuenta. El examen es presencial; en línea procede solo en circunstancias especiales y la Coordinación de Estudios Avanzados debe habilitarlo antes.
 
 ## Ejemplo: pedir apoyo a un área
 

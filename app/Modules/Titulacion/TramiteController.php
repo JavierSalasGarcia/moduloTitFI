@@ -761,10 +761,10 @@ final class TramiteController extends TitulacionBase
             redirigir($volver);
         }
         try {
-            Services\AgendaExamen::solicitar($t, $etapaClave, (string) $etapa['agenda'], $this->post('fecha'), $this->post('hora'), (int) $this->post('espacio'), $sinodo, Auth::id());
+            Services\AgendaExamen::solicitar($t, $etapaClave, (string) $etapa['agenda'], $this->post('fecha'), $this->post('hora'), (int) $this->post('espacio'), $sinodo, Auth::id(), $this->post('modalidad', 'presencial'), $this->post('plataforma'));
             unset($_SESSION['_agenda_borrador'][$t['id']]);
             Audit::record('titulacion::agenda', 'correcto', 'Trámite ' . $t['id'] . ' · ' . $etapaClave);
-            flash('exito', 'Solicitud enviada. Se apartó el espacio y el Coordinador de Docencia recibió tu propuesta de sínodo.');
+            flash('exito', 'Solicitud enviada. ' . ($this->post('modalidad') === 'en_linea' ? 'Tu examen será en línea' : 'Se apartó el espacio') . ' y el Coordinador de Docencia recibió tu propuesta de sínodo.');
         } catch (\RuntimeException $e) {
             flash('error', $e->getMessage());
         } catch (Throwable $e) {

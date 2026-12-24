@@ -94,6 +94,16 @@
       "orden": 26,
       "condicion": "App\\Modules\\Posgrado\\PosgradoAccess::menuComites",
       "descripcion": "La Coordinación registra a cada egresado con su comité de tesis (asesor, coasesor y tutor) y sube el protocolo registrado ante la Secretaría de Ciencias."
+    },
+    {
+      "seccion": "TITULACIÓN",
+      "titulo": "Posgrado: periodo y modalidad de exámenes",
+      "ruta": "posgrado/configuracion/examenes",
+      "grupo": "Gestión del departamento",
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
+      "orden": 27,
+      "condicion": "App\\Modules\\Titulacion\\Services\\ReglasExamen::menuPosgrado",
+      "descripcion": "Cuándo se reciben solicitudes de examen previo y definitivo de posgrado, y a quién se le habilita en línea."
     }
   ],
   "rutas": {
@@ -274,6 +284,10 @@
     "POST /posgrado/comites/{id}/borrar": ["App\\Modules\\Posgrado\\ComitesController", "borrar"],
     "POST /posgrado/comites/{id}/protocolo": ["App\\Modules\\Posgrado\\ComitesController", "protocolo"],
     "GET /posgrado/comites/{id}/protocolo": ["App\\Modules\\Posgrado\\ComitesController", "verProtocolo"],
+    "GET /posgrado/configuracion/examenes": ["App\\Modules\\Posgrado\\ExamenesController", "index"],
+    "POST /posgrado/configuracion/examenes": ["App\\Modules\\Posgrado\\ExamenesController", "guardar"],
+    "POST /posgrado/configuracion/examenes/en-linea": ["App\\Modules\\Posgrado\\ExamenesController", "autorizar"],
+    "POST /posgrado/configuracion/examenes/en-linea/{id}/retirar": ["App\\Modules\\Posgrado\\ExamenesController", "retirar"],
     "POST /posgrado/configuracion/sinodo": ["App\\Modules\\Posgrado\\ConfiguracionController", "guardarSinodo"],
     "GET /posgrado/configuracion": [
       "App\\Modules\\Posgrado\\ConfiguracionController",

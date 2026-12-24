@@ -13,6 +13,8 @@ Desde aquí haces todo tu trámite de titulación de licenciatura. Si aún no em
 
 En la pestaña «Estado de mi trámite» ves en qué etapa vas, si te toca a ti y cómo va el registro de tu protocolo.
 
+- El examen es presencial. En línea procede solo en circunstancias especiales, por ejemplo si alguien no puede trasladarse: explica antes la situación en el Departamento de Evaluación Profesional para que habilite la opción en tu trámite.
+- Si hay un periodo para recibir solicitudes de examen, verás las fechas en la etapa donde eliges fecha y sínodo.
 - Solo puede haber una modalidad activa. Para dejar un trámite, ábrelo y busca «¿Elegiste otra modalidad o quieres dejar este trámite?»: se borra si nadie más intervino; si no, queda en pausa en «Abandonadas» y lo puedes «Retomar».
 - Sube PDF escaneados, legibles y a color, no fotografías. Los marcados con asterisco también se entregan en físico.
 - Donar un libro es requisito y conseguirlo tarda: revisa pronto {{menu:titulacion/libros}}.

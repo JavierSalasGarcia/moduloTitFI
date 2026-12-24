@@ -24,7 +24,7 @@ propuesta de sínodo y la programación.
 ## Flujo
 
 1. **Propuesta** (`POST posgrado/tramite/{id}/previo`): la capturan el egresado o su director o codirector: fecha (al
-   menos 10 días hábiles; se sugieren 15), hora (07:00–20:00), modalidad (presencial o en línea con plataforma), modelo de
+   menos 10 días hábiles; se sugieren 15), hora (07:00–20:00), modalidad (presencial; en línea con plataforma solo si se habilitó antes en el trámite, `docs/EXAMENES_PERIODO_Y_MODALIDAD.md`), modelo de
    tesis (tradicional o por artículo) y los siete integrantes con correo (Art. 65 del REA: cinco propietarios y dos
    suplentes, a lo más un propietario externo al programa; la misma regla vale para el definitivo). «Guardar y enviar a firma» emite la solicitud
    (firma el director) y el visto bueno (firma cada sinodal), cada quien con su enlace personal por correo. Si cambian

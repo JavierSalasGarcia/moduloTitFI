@@ -14,6 +14,7 @@ Muestra en semáforo cuántos días hábiles lleva cada trámite sin moverse y e
 ### Ajustar datos («Configuración»)
 Guarda quién firma los oficios, los datos de contacto y, por programa, quiénes del comité de tesis pueden estar en el sínodo.
 
+- Cuándo se reciben solicitudes de examen y los exámenes en línea están en {{menu:posgrado/configuracion/examenes}}.
 - No se puede programar si faltan firmas o si un sinodal contestó «No».
 - Reprogramar el previo emite de nuevo las invitaciones y el acuse.
 - El resultado «Aplazado» regresa el trámite a la propuesta de sínodo y fecha.

@@ -218,7 +218,7 @@ final class Oficios
             $pdf->MultiCell(0, 5.8, self::l1($cuerpo), 0, 'J');
             $pdf->Ln(4);
             $pdf->SetFont('Helvetica', 'B', 11);
-            $pdf->MultiCell(0, 5.8, self::l1(ucfirst($examen) . ': ' . self::fecha($a['fecha']) . ', a las ' . $a['hora'] . ' horas, en ' . $a['lugar'] . '.'), 0, 'J');
+            $pdf->MultiCell(0, 5.8, self::l1(ucfirst($examen) . ': ' . self::fecha($a['fecha']) . ', a las ' . $a['hora'] . ' horas, ' . ReglasExamen::en((string) $a['lugar']) . '.'), 0, 'J');
             $pdf->Ln(4);
             $pdf->SetFont('Helvetica', '', 11);
             $pdf->MultiCell(0, 5.8, self::l1('Le ruego confirmar de recibido desde el enlace del correo que acompaña este oficio, donde también podrá descargar el trabajo escrito. Para el pago del examen definitivo, los trámites deben realizarse fuera del horario de labores de la UAEM.'), 0, 'J');
@@ -611,7 +611,7 @@ final class Oficios
         }
         $pdf->Ln(2);
         $pdf->SetFont('Helvetica', 'B', 9.5);
-        $pdf->MultiCell(0, 5, self::l1(ucfirst(self::EXAMEN[$asig['tipo']] ?? 'examen') . ': ' . self::fecha($asig['fecha']) . ' a las ' . $asig['hora'] . ' horas, en ' . $asig['lugar'] . '.'), 0, 'J');
+        $pdf->MultiCell(0, 5, self::l1(ucfirst(self::EXAMEN[$asig['tipo']] ?? 'examen') . ': ' . self::fecha($asig['fecha']) . ' a las ' . $asig['hora'] . ' horas, ' . ReglasExamen::en((string) $asig['lugar']) . '.'), 0, 'J');
         $caja = self::firma($pdf, mb_strtoupper((string) $asig['coord_nombre']), [Persona::f(['genero' => $asig['coord_genero'] ?? null], 'COORDINADOR', 'COORDINADORA') . ' DE DOCENCIA DE LA', 'LICENCIATURA EN ' . mb_strtoupper($x['carrera'])], 14.0, 215.0);
         return [$pdf->Output('S'), $caja];
     }

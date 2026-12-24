@@ -3,6 +3,7 @@ use App\Core\Auth;
 use App\Modules\Posgrado\Catalogo;
 use App\Modules\Posgrado\Flujo;
 use App\Modules\Posgrado\Services\Firmas;
+use App\Modules\Titulacion\Services\ReglasExamen;
 
 include __DIR__ . '/_estilos.php';
 
@@ -169,7 +170,7 @@ $puedeRecordar = $puedeRecordar ?? false;
           <fieldset class="pos-fieldset" <?= $editaPrevio ? '' : 'disabled' ?>>
             <legend>Sínodo propuesto: cinco propietarios y dos suplentes</legend>
             <p class="texto-secundario" style="margin:0 0 6px;font-size:13px">Nombre con grado y correo de cada integrante: ahí recibe su enlace para firmar el visto bueno y, después, su invitación. <small><?= e('Cinco propietarios y dos suplentes. A lo más un externo al NAB entre los propietarios y uno entre los suplentes (dos en total).') ?></small></p>
-            <?php if (\App\Modules\Posgrado\Services\Comites::soloUnoDirector($progSinodo['id'] ?? null)): ?><p class="pos-nota" style="margin:0 0 6px"><strong>Regla de operación de tu plan curricular:</strong> como propietario del sínodo puede estar el director o el codirector, pero no ambos.</p><?php endif; ?>
+            <?php $etapaRegla = 'previo'; include __DIR__ . '/_regla_sinodo.php'; ?>
             <?php for ($n = 0; $n < Catalogo::PREVIO_MAX_SINODALES; $n++): $m = $mp[$n] ?? []; ?>
               <?php $pref = 'pos-p'; $rotulo = $n < Catalogo::SINODO_PROPIETARIOS ? 'Propietario ' . ($n + 1) : 'Suplente ' . ($n - Catalogo::SINODO_PROPIETARIOS + 1); include __DIR__ . '/_miembro_sinodo.php'; ?>
             <?php endfor; ?>
@@ -181,10 +182,14 @@ $puedeRecordar = $puedeRecordar ?? false;
               <label>Hora propuesta<input type="time" name="hora" min="07:00" max="20:00" step="900" value="<?= e((string) ($p0['hora'] ?? '')) ?>"<?= $pv['requisitosOk'] ? '' : ' disabled' ?>></label>
               <?php if (!$pv['requisitosOk']): ?><p class="pos-nota ancho">La fecha y la hora se habilitan cuando la Auxiliar de Estudios Avanzados valide los documentos de tu examen previo.</p><?php endif; ?>
               <label>Modelo de tesis<select name="modelo"><option value="">Elige…</option><?php foreach (Catalogo::modelosPrevio() as $k => $v): ?><option value="<?= e($k) ?>"<?= $sel($k, (string) ($p0['modelo'] ?? '')) ?>><?= e($v) ?></option><?php endforeach; ?></select></label>
+              <?php $cierre = $pv['propuestaEnviada'] ? null : ReglasExamen::errorPeriodo('posgrado', 'previo'); $txtPeriodo = $pv['propuestaEnviada'] ? '' : ReglasExamen::textoPeriodo('posgrado', 'previo'); ?>
+              <?php if ($txtPeriodo !== ''): ?><p class="<?= $cierre ? 'pos-alerta' : 'pos-nota' ?> ancho"><?= e($cierre ? $cierre . ' Mientras tanto puedes guardar tu borrador.' : $txtPeriodo) ?></p><?php endif; ?>
+              <?php $lineaPrevio = ReglasExamen::enLinea('posgrado', 'previo', (int) $t['id']) || ($pv['propuestaEnviada'] && ($p0['modalidad'] ?? '') === 'en_linea'); ?>
               <div class="ancho"><span style="font-size:13px;font-weight:600">Modalidad</span>
-                <div class="pos-radios"><label><input type="radio" name="modalidad" value="presencial"<?= $chk(($p0['modalidad'] ?? '') === 'presencial') ?>> Presencial</label><label><input type="radio" name="modalidad" value="en_linea"<?= $chk(($p0['modalidad'] ?? '') === 'en_linea') ?>> En línea</label></div></div>
-              <label class="ancho">Plataforma (solo en línea)<input type="text" name="plataforma" maxlength="80" placeholder="Microsoft Teams, Zoom…" value="<?= e((string) ($p0['plataforma'] ?? '')) ?>">
-                <small>En línea: el sínodo da su consentimiento al firmar el visto bueno; el director programa la reunión, la graba en una USB y entrega el reporte final de observaciones firmado por el sínodo a más tardar <?= Catalogo::PREVIO_REPORTE_DIAS ?> días hábiles después.</small></label>
+                <div class="pos-radios"><label><input type="radio" name="modalidad" value="presencial"<?= $chk(!$lineaPrevio || ($p0['modalidad'] ?? '') === 'presencial') ?>> Presencial</label><?php if ($lineaPrevio): ?><label><input type="radio" name="modalidad" value="en_linea"<?= $chk(($p0['modalidad'] ?? '') === 'en_linea') ?>> En línea</label><?php endif; ?></div>
+                <?php if (!$lineaPrevio): ?><small class="texto-secundario"><?= e(ReglasExamen::textoEnLinea('posgrado')) ?></small><?php endif; ?></div>
+              <?php if ($lineaPrevio): ?><label class="ancho">Plataforma (solo en línea)<input type="text" name="plataforma" maxlength="80" placeholder="Microsoft Teams, Zoom…" value="<?= e((string) ($p0['plataforma'] ?? '')) ?>">
+                <small>En línea: el sínodo da su consentimiento al firmar el visto bueno; el director programa la reunión, la graba en una USB y entrega el reporte final de observaciones firmado por el sínodo a más tardar <?= Catalogo::PREVIO_REPORTE_DIAS ?> días hábiles después.</small></label><?php endif; ?>
             </div>
           </fieldset>
           <?php if ($editaPrevio): ?><div class="acciones-formulario">
@@ -193,7 +198,7 @@ $puedeRecordar = $puedeRecordar ?? false;
               <small class="texto-secundario" style="display:block;margin-top:6px">Si cambias nombres, fecha u hora, la solicitud y el visto bueno se regeneran y se piden de nuevo todas las firmas.</small>
             <?php else: ?>
               <button class="btn" type="submit">Guardar borrador</button>
-              <button class="btn btn-primario" type="submit" name="enviar" value="1">Guardar y enviar a firma</button>
+              <?php if (!$cierre): ?><button class="btn btn-primario" type="submit" name="enviar" value="1">Guardar y enviar a firma</button><?php endif; ?>
               <small class="texto-secundario" style="display:block;margin-top:6px">Al enviar, el director recibe la solicitud y cada integrante el visto bueno, con un enlace personal para firmar en línea.</small>
             <?php endif; ?>
           </div><?php endif; ?>
@@ -378,7 +383,7 @@ $puedeRecordar = $puedeRecordar ?? false;
           <fieldset class="pos-fieldset" <?= $editaSinodo ? '' : 'disabled' ?>>
             <legend>Tu sínodo: cinco propietarios y dos suplentes</legend>
             <p class="texto-secundario" style="margin:0 0 6px;font-size:13px">Escribe el nombre con su grado (por ejemplo «Dra. Ana López Pérez»). <small><?= e('Cinco propietarios y dos suplentes. A lo más un externo al NAB entre los propietarios y uno entre los suplentes (dos en total).') ?></small></p>
-            <?php if (\App\Modules\Posgrado\Services\Comites::soloUnoDirector($progSinodo['id'] ?? null)): ?><p class="pos-nota" style="margin:0 0 6px"><strong>Regla de operación de tu plan curricular:</strong> como propietario del sínodo puede estar el director o el codirector, pero no ambos.</p><?php endif; ?>
+            <?php $etapaRegla = 'definitivo'; include __DIR__ . '/_regla_sinodo.php'; ?>
             <?php for ($n = 0; $n < 7; $n++): $m = $miembros[$n] ?? []; ?>
               <?php if ($n === 0): ?><p class="pos-n" style="margin:8px 0 0">Propietarios</p><?php elseif ($n === 5): ?><p class="pos-n" style="margin:12px 0 0">Suplentes</p><?php endif; ?>
               <?php $pref = 'pos-m'; $rotulo = $n < 5 ? 'Propietario ' . ($n + 1) : 'Suplente ' . ($n - 4); include __DIR__ . '/_miembro_sinodo.php'; ?>
@@ -392,8 +397,12 @@ $puedeRecordar = $puedeRecordar ?? false;
               <?php if (!$ev['hecho'][1]): ?><p class="pos-nota ancho">La fecha y la hora se habilitan cuando tu documentación quede validada y cotejada.</p><?php endif; ?>
               <?php $modeloDef = (string) (($s['modelo'] ?? '') !== '' ? $s['modelo'] : ($t['datos']['previo']['modelo'] ?? '')); ?>
               <label>Modelo de tesis<select name="modelo"><option value="">Elige…</option><?php foreach (Catalogo::modelosPrevio() as $k => $v): ?><option value="<?= e($k) ?>"<?= $modeloDef === $k ? ' selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?></select></label>
+              <?php $cierre = $ev['propuestaEnviada'] ? null : ReglasExamen::errorPeriodo('posgrado', 'definitivo'); $txtPeriodo = $ev['propuestaEnviada'] ? '' : ReglasExamen::textoPeriodo('posgrado', 'definitivo'); ?>
+              <?php if ($txtPeriodo !== ''): ?><p class="<?= $cierre ? 'pos-alerta' : 'pos-nota' ?> ancho"><?= e($cierre ? $cierre . ' Mientras tanto puedes guardar tu borrador.' : $txtPeriodo) ?></p><?php endif; ?>
+              <?php $lineaDef = ReglasExamen::enLinea('posgrado', 'definitivo', (int) $t['id']) || ($ev['propuestaEnviada'] && ($s['modalidad'] ?? '') === 'virtual'); ?>
               <div class="ancho"><span style="font-size:13px;font-weight:600">Modalidad del examen</span>
-                <div class="pos-radios"><label><input type="radio" name="modalidad" value="presencial"<?= $chk(($s['modalidad'] ?? 'presencial') === 'presencial') ?>> Presencial</label><label><input type="radio" name="modalidad" value="virtual"<?= $chk(($s['modalidad'] ?? '') === 'virtual') ?>> Virtual</label></div></div>
+                <div class="pos-radios"><label><input type="radio" name="modalidad" value="presencial"<?= $chk(!$lineaDef || ($s['modalidad'] ?? 'presencial') !== 'virtual') ?>> Presencial</label><?php if ($lineaDef): ?><label><input type="radio" name="modalidad" value="virtual"<?= $chk(($s['modalidad'] ?? '') === 'virtual') ?>> En línea</label><?php endif; ?></div>
+                <?php if (!$lineaDef): ?><small class="texto-secundario"><?= e(ReglasExamen::textoEnLinea('posgrado')) ?></small><?php endif; ?></div>
             </div>
           </fieldset>
           <?php if ($editaSinodo): ?><div class="acciones-formulario">
@@ -402,7 +411,7 @@ $puedeRecordar = $puedeRecordar ?? false;
               <small class="texto-secundario" style="display:block;margin-top:6px">Si cambias nombres, fecha u hora, la solicitud y el visto bueno se regeneran y se piden de nuevo todas las firmas. Si solo corriges un correo, se envía un enlace nuevo a esa persona.</small>
             <?php else: ?>
               <button class="btn" type="submit">Guardar borrador</button>
-              <?php if ($ev['hecho'][1]): ?>
+              <?php if ($ev['hecho'][1] && !$cierre): ?>
               <button class="btn btn-primario" type="submit" name="enviar" value="1">Guardar y enviar a firma</button>
               <small class="texto-secundario" style="display:block;margin-top:6px">Al enviar, tu director recibe la solicitud y cada integrante el visto bueno, con un enlace personal para firmar en línea.</small>
               <?php endif; ?>

@@ -26,6 +26,8 @@ La Subdirección Académica firma oficios y autorizaciones de titulación y de g
 | Plan horario de los profesores | {{menu:plan-horario/ptc}} |
 | Clases del semestre: avance, disponibilidad de profesores, fechas de examen y parciales para tutoría | {{menu:clases/administracion}} |
 | Pago de exámenes extraordinarios y a título a los profesores: formatos, concentrado y etiquetas | {{menu:herramientas/pagos-examenes}} |
+| Periodo para recibir solicitudes de examen y exámenes en línea, licenciatura | {{menu:titulacion/configuracion/examenes}} |
+| Periodo para recibir solicitudes de examen y exámenes en línea, posgrado | {{menu:posgrado/configuracion/examenes}} |
 | Avisos oficiales y eventos | {{menu:eventos}} |
 
 ## Oficios

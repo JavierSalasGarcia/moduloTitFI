@@ -151,6 +151,29 @@ final class Comites
         return trim((string) ($m['nombre'] ?? '')) !== '' && (!empty($m['externo']) || in_array((string) ($m['tipo'] ?? ''), ['externo', 'profesor'], true));
     }
 
+    /**
+     * Qué permite hoy cada programa al director y al codirector en el sínodo, para mostrarlo a quien lo propone.
+     * @return array<int,array{id:int,siglas:string,nombre:string,texto:string}>
+     */
+    public static function reglasDireccion(string $etapa): array
+    {
+        $r = [];
+        foreach (self::programas() as $p) {
+            $c = self::configSinodo($p['id']);
+            [$d, $co, $max] = [$c[$etapa]['director'], $c[$etapa]['codirector'], $c[$etapa . '_max']];
+            $texto = match (true) {
+                (!$d && !$co) || $max === 0 => 'Ni el director ni el codirector pueden ser parte del sínodo.',
+                !$co => 'El director puede ser parte del sínodo; el codirector no.',
+                !$d => 'El codirector puede ser parte del sínodo; el director no.',
+                $max === 1 => 'Solo uno de los dos puede ser parte del sínodo.',
+                $c['solo_uno'] => 'Los dos pueden ser parte del sínodo, pero solo uno como propietario; el otro, como suplente.',
+                default => 'Los dos pueden ser parte del sínodo y ambos como propietarios.',
+            };
+            $r[] = $p + ['texto' => $texto];
+        }
+        return $r;
+    }
+
     /** Regla de operación del plan: ¿solo el director o el codirector (no ambos) como propietario? */
     public static function soloUnoDirector(?int $programaId): bool
     {

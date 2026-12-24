@@ -115,6 +115,7 @@ final class Pestanas
         ]],
         'tit-configurar' => ['titulo' => 'Configuración', 'descripcion' => 'Plazos y ajustes del módulo, comités y estructura de revisión de protocolos y textos de las constancias.', 'pestanas' => [
             ['titulacion/configuracion', 'Plazos y ajustes'],
+            ['titulacion/configuracion/examenes', 'Periodo y modalidad de exámenes'],
             ['titulacion/estructura', 'Comités y estructura'],
             ['titulacion/constancias/textos', 'Textos de constancias'],
         ]],
@@ -123,6 +124,7 @@ final class Pestanas
             ['posgrado/gestion', 'Trámites por validar'],
             ['posgrado/seguimiento', 'Seguimiento y rezagos', '', ['posgrado/gestion']],
             ['posgrado/configuracion', 'Configuración', '', ['posgrado/gestion']],
+            ['posgrado/configuracion/examenes', 'Periodo y modalidad de exámenes'],
         ]],
         'tit-consultar' => ['titulo' => 'Consultar constancias y registros', 'pestanas' => [
             ['titulacion/constancias/busqueda', 'Constancias de un profesor', 'Busca a un profesor y descarga sus constancias de titulación, por año.'],

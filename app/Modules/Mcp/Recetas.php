@@ -295,6 +295,22 @@ AÑADIR UN PERIODO: trazafi_enviar con ruta "herramientas/pagos-examenes/configu
 LÍMITES (se hacen en el navegador): subir el archivo datos.xlsx del reporte, descargar la carpeta comprimida con los formatos por carrera (Excel y PDF), las etiquetas y el concentrado, y deshacer la última carga. Dale a la persona la dirección de la página.
 T,
             ],
+            'examenes' => [
+                'titulo' => 'Exámenes previos y definitivos de licenciatura y posgrado: periodo de solicitudes y examen en línea',
+                'ruta' => 'POST /posgrado/configuracion/examenes/en-linea',
+                'controlador' => 'app/Modules/Titulacion/ExamenesController.php',
+                'campos' => ['folio', 'examen', 'motivo'],
+                'texto' => <<<'T'
+El examen es PRESENCIAL. En línea procede solo en circunstancias especiales (una contingencia como una pandemia, o alguien que no puede trasladarse) y viene deshabilitado: la persona explica antes su situación en la Coordinación de Estudios Avanzados (posgrado) o en el Departamento de Evaluación Profesional (licenciatura), que habilita la opción en su trámite.
+QUIEN SE GRADÚA: si pregunta por el examen en línea, explícale lo anterior; no puede habilitarlo por su cuenta. Las fechas para enviar solicitudes, si hay, se leen en su trámite.
+QUIEN CONFIGURA (Subdirección Académica y el área de cada nivel). Páginas: "titulacion/configuracion/examenes" (licenciatura) y "posgrado/configuracion/examenes" (posgrado). Consulta primero con trazafi_abrir: muestra periodos, folios de los trámites abiertos y exámenes ya habilitados.
+1. PERIODO: trazafi_enviar con ruta igual a la de la página y campos previo_desde, previo_hasta, definitivo_desde, definitivo_hasta (AAAA-MM-DD). Las dos fechas de un examen vacías = se reciben todo el año. Un campo que no envíes conserva su valor.
+2. HABILITAR EN LÍNEA A UNA PERSONA: ruta de la página + "/en-linea" con folio, examen (previo o definitivo) y motivo (10 a 500 caracteres, sin diagnósticos ni datos de salud). Se le avisa a la persona.
+3. RETIRAR: ruta de la página + "/en-linea/{id}/retirar". Una solicitud ya enviada en línea no cambia.
+4. EN LÍNEA PARA TODOS: en la ruta de la página, previo_en_linea o definitivo_en_linea con 1 (sí) o 0 (no). Solo para una contingencia general; confírmalo aparte.
+REGLAMENTO, menciónalo antes de habilitar un definitivo: en posgrado (Reglamento de los Estudios Avanzados, Art. 67 Bis) el examen es con presencia física y solo uno de los vocales puede participar por videoconferencia, con solicitud escrita y justificada 10 días hábiles antes y aprobación de la coordinación del programa; en licenciatura (Reglamento de Evaluación Profesional, Art. 4) se permite la videoconferencia en tiempo real cuando el jurado o el pasante no están en el recinto.
+T,
+            ],
         ];
     }
 

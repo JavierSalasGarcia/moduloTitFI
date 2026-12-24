@@ -4,6 +4,7 @@ use App\Modules\Posgrado\Catalogo;
 use App\Modules\Posgrado\Flujo;
 use App\Modules\Posgrado\PosgradoAccess;
 use App\Modules\Posgrado\Services\Firmas;
+use App\Modules\Titulacion\Services\ReglasExamen;
 
 include __DIR__ . '/_estilos.php';
 
@@ -142,9 +143,11 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
             <div class="pos-campos">
               <label>Fecha<input type="date" name="fecha" min="<?= e(date('Y-m-d')) ?>" value="<?= e((string) $pp['fecha']) ?>" <?= $pv['requisitosOk'] ? '' : 'disabled' ?> required><small>Mínimo sugerido: <?= e(Flujo::fechaLarga($previoMinima)) ?>.</small></label>
               <label>Hora<input type="time" name="hora" value="<?= e((string) $pp['hora']) ?>" required></label>
-              <div class="ancho"><div class="pos-radios"><label><input type="radio" name="modalidad" value="presencial"<?= $chk(($pp['modalidad'] ?? '') !== 'en_linea') ?>> Presencial</label><label><input type="radio" name="modalidad" value="en_linea"<?= $chk(($pp['modalidad'] ?? '') === 'en_linea') ?>> En línea</label></div></div>
+              <?php $lineaPrevio = ReglasExamen::enLinea('posgrado', 'previo', (int) $t['id']) || in_array('en_linea', [$p0['modalidad'] ?? '', $pp['modalidad'] ?? ''], true); ?>
+              <div class="ancho"><div class="pos-radios"><label><input type="radio" name="modalidad" value="presencial"<?= $chk(($pp['modalidad'] ?? '') !== 'en_linea') ?>> Presencial</label><?php if ($lineaPrevio): ?><label><input type="radio" name="modalidad" value="en_linea"<?= $chk(($pp['modalidad'] ?? '') === 'en_linea') ?>> En línea</label><?php endif; ?></div>
+                <?php if (!$lineaPrevio && ReglasExamen::puede('posgrado')): ?><small class="texto-secundario">Para programarlo en línea, primero habilítalo en <a href="<?= url('posgrado/configuracion/examenes') ?>">Periodo y modalidad de exámenes</a>.</small><?php endif; ?></div>
               <label class="ancho">Lugar (presencial), como irá en los oficios<input type="text" name="lugar" maxlength="200" placeholder="la Sala de Usos Múltiples de la Coordinación de Estudios Avanzados" value="<?= e((string) ($pp['lugar'] ?? '')) ?>"></label>
-              <label class="ancho">Plataforma (en línea)<input type="text" name="plataforma" maxlength="80" value="<?= e((string) ($pp['plataforma'] ?? '')) ?>"></label>
+              <?php if ($lineaPrevio): ?><label class="ancho">Plataforma (en línea)<input type="text" name="plataforma" maxlength="80" value="<?= e((string) ($pp['plataforma'] ?? '')) ?>"></label><?php endif; ?>
             </div>
             <div class="acciones-formulario"><button class="btn btn-primario" type="submit" <?= $salvedadP ? 'disabled' : '' ?>><?= $pv['programado'] ? 'Reprogramar' : 'Programar el examen previo' ?></button>
               <small class="texto-secundario" style="display:block;margin-top:6px">Al programar se emiten los oficios de invitación y el acuse para la firma de la Coordinación; al firmarlos, cada sinodal recibe su invitación por correo para acusar de recibido. Se avisa al egresado y a su director.</small></div>
@@ -365,7 +368,9 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
               <label>Ingreso a la UAEMéx: <?= e((string) $m['nombre']) ?><input type="date" name="ingreso[<?= (int) $n ?>]" min="1950-01-01" max="<?= e(date('Y-m-d')) ?>" value="<?= e($declarado[$n] ?? '') ?>" required></label>
             <?php endforeach; ?>
             <p class="texto-secundario ancho" style="font-size:12px;margin:0">Art. 65 del REA: preside quien tenga más antigüedad (o el Director de la Facultad si integra el sínodo) y es secretario quien tenga menos, nunca un externo al programa. Cada sinodal declara su fecha al firmar el visto bueno.</p>
-            <div class="ancho"><div class="pos-radios"><label><input type="radio" name="modalidad" value="presencial"<?= $chk(($s['modalidad'] ?? 'presencial') !== 'virtual') ?>> Presencial</label><label><input type="radio" name="modalidad" value="virtual"<?= $chk(($s['modalidad'] ?? '') === 'virtual') ?>> Virtual</label></div></div>
+            <?php $lineaDef = ReglasExamen::enLinea('posgrado', 'definitivo', (int) $t['id']) || in_array('virtual', [$s['modalidad'] ?? '', $ev['hitos']['programacion']['datos']['modalidad'] ?? ''], true); ?>
+            <div class="ancho"><div class="pos-radios"><label><input type="radio" name="modalidad" value="presencial"<?= $chk(($s['modalidad'] ?? 'presencial') !== 'virtual') ?>> Presencial</label><?php if ($lineaDef): ?><label><input type="radio" name="modalidad" value="virtual"<?= $chk(($s['modalidad'] ?? '') === 'virtual') ?>> En línea</label><?php endif; ?></div>
+              <?php if (!$lineaDef && ReglasExamen::puede('posgrado')): ?><small class="texto-secundario">Para programarlo en línea, primero habilítalo en <a href="<?= url('posgrado/configuracion/examenes') ?>">Periodo y modalidad de exámenes</a>.</small><?php endif; ?></div>
           </div>
           <div class="acciones-formulario"><button class="btn btn-primario" type="submit" <?= $listo ? '' : 'disabled' ?>>Registrar programación</button></div>
         </form>

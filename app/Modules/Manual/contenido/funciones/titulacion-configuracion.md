@@ -14,6 +14,7 @@ Define cómo trabaja el módulo de Titulación: qué documentos se piden, con qu
 1. En cada licenciatura, busca al «Encargado de la comisión» y pulsa «Guardar encargado».
 2. Agrega a los integrantes fijos y pulsa «Guardar integrantes».
 
+- Cuándo se reciben solicitudes de examen y los exámenes en línea están en {{menu:titulacion/configuracion/examenes}}.
 - Sin encargado, la licenciatura no puede recibir protocolos.
 - Con integrantes fijos, los revisores se sortean; sin ellos, el responsable los elige a mano.
 - Un cambio hecho para una sola opción de titulación prevalece sobre el de todas.

@@ -75,6 +75,18 @@ final class AgendaExamen
         return null;
     }
 
+    /** Horas de inicio que pueden elegirse en línea: el horario de exámenes, cada 30 minutos. @return string[] */
+    public static function horasEnLinea(): array
+    {
+        $c = self::config();
+        $min = static fn(string $h): int => (int) substr($h, 0, 2) * 60 + (int) substr($h, 3, 2);
+        $salida = [];
+        for ($m = $min($c['inicio']); $m + $c['duracion'] <= $min($c['fin']); $m += 30) {
+            $salida[] = Agenda::hhmm($m);
+        }
+        return $salida;
+    }
+
     /** Horas de inicio libres (HH:MM) en cada lugar de exámenes. @return array<int,array{id:int,nombre:string,horas:string[]}> */
     public static function horarios(string $fecha): array
     {
@@ -125,8 +137,15 @@ final class AgendaExamen
     }
 
     /** El pasante envía fecha, hora, lugar y sínodo: se aparta ese espacio y se pide al Coordinador ratificar o modificar el sínodo. */
-    public static function solicitar(array $tramite, string $etapa, string $tipo, string $fecha, string $hora, int $espacioId, array $sinodoEntrada, int $usuarioId): void
+    public static function solicitar(array $tramite, string $etapa, string $tipo, string $fecha, string $hora, int $espacioId, array $sinodoEntrada, int $usuarioId, string $modalidad = 'presencial', string $plataforma = ''): void
     {
+        if (($e = ReglasExamen::errorPeriodo('licenciatura', $tipo)) !== null) {
+            throw new RuntimeException($e);
+        }
+        $enLinea = $modalidad === 'en_linea';
+        if ($enLinea && !ReglasExamen::enLinea('licenciatura', $tipo, (int) $tramite['id'])) {
+            throw new RuntimeException(ReglasExamen::errorEnLinea('licenciatura'));
+        }
         $tid = (int) $tramite['id'];
         // Una vez por examen; tras un aplazamiento, la reserva del examen ya presentado (fecha pasada) no cuenta.
         $previa = Agenda::reservaExamen($tid, $tipo);
@@ -137,15 +156,19 @@ final class AgendaExamen
             throw new RuntimeException($e);
         }
         $c = self::config();
-        $espacios = self::espacios();
-        if (!$espacios) {
+        $plataforma = mb_substr(trim((string) preg_replace('/\s+/u', ' ', $plataforma)), 0, 80);
+        if ($enLinea && ($plataforma === '' || !in_array($hora, self::horasEnLinea(), true))) {
+            throw new RuntimeException('Indica la hora y la plataforma de la reunión.');
+        }
+        $espacios = $enLinea ? [] : self::espacios();
+        if (!$enLinea && !$espacios) {
             throw new RuntimeException('Titulación aún no tiene configurado el lugar de los exámenes. Avisa al Departamento de Evaluación Profesional.');
         }
         $espacio = $espacios[$espacioId] ?? null;
-        if ($espacio === null) {
+        if (!$enLinea && $espacio === null) {
             throw new RuntimeException('Elige el lugar de tu examen.');
         }
-        if (!in_array($hora, array_column(self::horarios($fecha), 'horas', 'id')[$espacioId] ?? [], true)) {
+        if (!$enLinea && !in_array($hora, array_column(self::horarios($fecha), 'horas', 'id')[$espacioId] ?? [], true)) {
             throw new RuntimeException('Esa hora ya no está disponible en ' . $espacio['nombre'] . '. Elige otra.');
         }
         $sinodo = self::sinodo($sinodoEntrada);
@@ -154,21 +177,24 @@ final class AgendaExamen
         }
         $fin = Agenda::hhmm((int) substr($hora, 0, 2) * 60 + (int) substr($hora, 3, 2) + $c['duracion']);
         $alumno = (string) ($tramite['datos']['datos']['nombre'] ?? $tramite['alumno_nombre'] ?? '');
-        $reservaId = Agenda::reservar((int) $espacio['id'], [
+        // En línea no se aparta ningún espacio.
+        $reservaId = $enLinea ? null : Agenda::reservar((int) $espacio['id'], [
             'fecha' => $fecha, 'inicio' => $hora, 'fin' => $fin,
             'descripcion' => ucfirst(Oficios::EXAMEN[$tipo] ?? 'examen') . ' de titulación · ' . $alumno . ' · ' . $tramite['folio'],
             'responsable' => $alumno, 'responsable_email' => (string) ($tramite['alumno_email'] ?? ''),
             'origen' => 'titulacion', 'tramite_id' => $tid, 'examen' => $tipo,
         ], $usuarioId);
-        $datos = ['fecha' => $fecha, 'hora' => $hora, 'lugar' => (string) $espacio['nombre'], 'reserva_id' => $reservaId];
+        $datos = ['fecha' => $fecha, 'hora' => $hora, 'lugar' => $enLinea ? ReglasExamen::lugarEnLinea($plataforma) : (string) $espacio['nombre'], 'reserva_id' => $reservaId, 'modalidad' => $enLinea ? 'en_linea' : 'presencial'];
         try {
             Jurado::solicitar($tramite, $etapa, $tipo, $datos + ['propuesta' => $sinodo], $usuarioId);
             TitulacionRepository::guardarHito($tid, $etapa, $datos + ['sinodo' => $sinodo], $usuarioId);
         } catch (Throwable $ex) {
-            Agenda::cancelar($reservaId, $usuarioId);
+            if ($reservaId !== null) {
+                Agenda::cancelar($reservaId, $usuarioId);
+            }
             Database::ejecutar("UPDATE tit_asignaciones_jurado SET estado = 'cancelada' WHERE tramite_id = ? AND etapa = ? AND estado = 'solicitada'", [$tid, $etapa]);
             throw $ex;
         }
-        TitulacionRepository::evento($tid, $usuarioId, 'jurado', 'Solicitaste tu ' . (Oficios::EXAMEN[$tipo] ?? 'examen') . ' para el ' . Oficios::fecha($fecha) . ' a las ' . $hora . ' horas en ' . $espacio['nombre'] . '; el Coordinador de Docencia revisará tu sínodo.');
+        TitulacionRepository::evento($tid, $usuarioId, 'jurado', 'Solicitaste tu ' . (Oficios::EXAMEN[$tipo] ?? 'examen') . ' para el ' . Oficios::fecha($fecha) . ' a las ' . $hora . ' horas ' . ReglasExamen::en($datos['lugar']) . '; el Coordinador de Docencia revisará tu sínodo.');
     }
 }

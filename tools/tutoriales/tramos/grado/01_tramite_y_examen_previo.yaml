@@ -91,8 +91,14 @@ pasos:
       - lamina: [grado_proceso, E-3, "núcleo"]
       - lamina: [grado_proceso, E-4, "externo"]
   - decir: >-
-      Elige a quienes conozcan tu tema, y pregunta a tu coordinador si tu plan permite que tu director sea parte
-      del sínodo, porque cambia de un programa a otro.
+      Elige a quienes conozcan tu tema. Tu director y tu codirector pueden ser parte del sínodo en todos los
+      programas. Lo que cambia es si los dos pueden ser propietarios. En las maestrías en Ingeniería de la Cadena
+      de Suministro y en Movilidad y Transporte, sí. En los dos doctorados y en las maestrías en Ciencias de la
+      Ingeniería y en Inteligencia Artificial Aplicada, solo uno de ellos; el otro puede ser suplente.
+    hacer:
+      - lamina: [grado_proceso, AA-1]
+      - lamina: [grado_proceso, AA-2, "Cadena"]
+      - lamina: [grado_proceso, AA-3, "doctorados"]
   - decir: >-
       Habla con cada persona antes de proponerla. Pregúntale si acepta, si puede leer la tesis en esas semanas,
       qué días tiene libres y a qué correo escribirle. Con esa conversación evitas la mayoría de los retrasos.
@@ -110,11 +116,13 @@ pasos:
       - lamina: [grado_proceso, G-2, "diez"]
       - lamina: [grado_proceso, G-3, "quince"]
   - decir: >-
-      Decidan también si será presencial o en línea. En línea, tu director organiza la reunión, la graba y
-      entrega el reporte de observaciones en los tres días hábiles siguientes.
+      El examen es presencial. En línea solo procede en circunstancias especiales, por ejemplo una pandemia, o si
+      alguien no puede trasladarse. Esa opción viene deshabilitada: antes de solicitar tu examen, explica la
+      situación en la Coordinación de Estudios Avanzados para que la habiliten en tu trámite.
     hacer:
       - lamina: [grado_proceso, H-1]
       - lamina: [grado_proceso, H-2, "En línea"]
+      - lamina: [grado_proceso, H-3, "explica"]
   - decir: >-
       Entrega la tesis a los siete y entonces envía la propuesta. A tu director y a cada sinodal les llega un
       correo para firmar. Aquí es donde más se detienen los trámites: si falta alguien, no esperes, llámale.

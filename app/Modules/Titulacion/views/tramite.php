@@ -406,7 +406,7 @@ if ($t['estado'] === 'abierto') {
       <h3><?= e($etapa['personal']['titulo']) ?></h3>
       <?php if ($hito): ?>
         <div class="tit-ok">
-          <?php if (!empty($etapa['agenda'])): ?><div><strong>Examen:</strong> <?= e(\App\Modules\Titulacion\Services\Oficios::fecha((string) ($hito['datos']['fecha'] ?? ''))) ?>, <?= e((string) ($hito['datos']['hora'] ?? '')) ?> h, en <?= e((string) ($hito['datos']['lugar'] ?? '')) ?></div><?php endif; ?>
+          <?php if (!empty($etapa['agenda'])): ?><div><strong>Examen:</strong> <?= e(\App\Modules\Titulacion\Services\Oficios::fecha((string) ($hito['datos']['fecha'] ?? ''))) ?>, <?= e((string) ($hito['datos']['hora'] ?? '')) ?> h, <?= e(\App\Modules\Titulacion\Services\ReglasExamen::en((string) ($hito['datos']['lugar'] ?? ''))) ?></div><?php endif; ?>
           <?php foreach ($etapa['personal']['campos'] ?? [] as $c): $v = (string) ($hito['datos'][$c['k']] ?? ''); if ($v === '') continue;
             if (($c['tipo'] ?? '') === 'select') { $v = $c['opciones'][$v] ?? $v; } ?>
             <div><strong><?= e($c['label']) ?>:</strong> <span style="white-space:pre-wrap"><?= e($v) ?></span></div>
