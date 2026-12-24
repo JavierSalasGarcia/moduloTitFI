@@ -7,7 +7,7 @@ return [
     'vinculacion' => 'App\Modules\Formularios\Formularios::vincular',
     // Catálogo de consulta del asistente (docs/ASISTENTE_JEV_GEMINI.md).
     'consulta' => [
-        ['ruta' => 'formularios', 'descripcion' => 'Formularios de registro por enlace privado: creación y consulta de respuestas.', 'palabras' => 'formulario registro respuestas excel'],
+        ['ruta' => 'formularios', 'descripcion' => 'Formularios de registro por enlace privado: consulta de respuestas y descarga en Excel.', 'palabras' => 'formulario registro respuestas excel'],
     ],
     'menu'  => [
         ['seccion' => 'ADMINISTRACIÓN', 'titulo' => 'Formularios', 'ruta' => 'formularios',

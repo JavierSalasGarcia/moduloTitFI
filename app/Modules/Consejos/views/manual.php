@@ -85,7 +85,7 @@ $resaltar = static fn(string $t): string => preg_replace('/\[([^\[\]]+)\]/u', '<
       <li><h3>Solicitud: solo el enunciado</h3>Sin listas ni tablas de nombres: el editor ya no ofrece esos controles y, si pegas una tabla, se convierte en texto.</li>
       <li><h3>Documentos y/o antecedentes</h3>Empieza con «Oficio de solicitud» y los archivos que subas se enlistan solos. No es narrativa: aquí van solo listas y tablas (por ejemplo, la de comités o de alumnos), que se pegan desde Word con Ctrl+C / Ctrl+V.</li>
       <li><h3>Sube los anexos</h3>Si el caso lleva documentos, adjúntalos y escribe de qué es cada uno. Si el oficio llegó impreso, súbelo como «Oficio original escaneado»: se muestra en la proyección.</li>
-      <li><h3>Menciona a los profesores</h3>Escribe <strong>@</strong> y parte del nombre; así el caso aparece en Comisiones. Nunca se deduce por el nombre.</li>
+      <li><h3>Menciona a los profesores</h3>Escribe <strong>@</strong> y parte del nombre; así el caso le aparece en «Menciones en Consejo». Nunca se deduce por el nombre.</li>
       <li><h3>Observación y apartado</h3>La «Observación de la Subdirección» sale como comentario de Word junto a la clave del caso. Al editar, puedes cambiar el apartado: el caso toma el siguiente número de ese apartado.</li>
       <li><h3>Guarda</h3>Si queda un dato entre corchetes sin llenar, el sistema te avisa antes de guardar.</li>
     </ol>

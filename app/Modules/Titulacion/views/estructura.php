@@ -5,7 +5,7 @@ $csrf = e(Auth::csrfToken());
 $buscador = url('titulacion/estructura/personas');
 ?>
 <div class="tit-cabecera"><div>
-  <p class="texto-secundario">Cada licenciatura tiene una comisión que revisa sus protocolos. El <strong>encargado</strong> (uno por licenciatura, normalmente su coordinador) recibe los protocolos que turna Titulación y elige a los evaluadores; los <strong>integrantes del comité</strong> pueden ser elegidos como evaluadores. Plazo de revisión actual: <strong><?= (int) $dias ?> días hábiles</strong> (se cambia en «Configurar formatos → Parámetros de revisión»).</p>
+  <p class="texto-secundario">Cada licenciatura tiene una comisión que revisa sus protocolos. El <strong>encargado</strong> (uno por licenciatura, normalmente su coordinador) recibe los protocolos que turna Titulación y elige a los evaluadores; los <strong>integrantes del comité</strong> pueden ser elegidos como evaluadores. Plazo de revisión actual: <strong><?= (int) $dias ?> días hábiles</strong> (se cambia en «Plazos y ajustes», en «Parámetros del módulo»).</p>
   <p class="texto-secundario">Solo se puede elegir a personas con cuenta en Traza FI. Quien aún no se registra aparecerá en cuanto verifique su correo.</p>
 </div></div>
 

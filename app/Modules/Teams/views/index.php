@@ -53,7 +53,7 @@ foreach ($sitios as $s) {
     </header>
     <div class="tarjeta-cuerpo" style="padding: 16px;">
       <?php if (empty($sitios)): ?>
-        <p class="texto-suave" style="text-align: center; padding: 20px 0;">No tienes sitios registrados. Usa «Agregar sitio» para vincular tu primer grupo..</p>
+        <p class="texto-suave" style="text-align: center; padding: 20px 0;">No tienes sitios registrados. Usa «+ Registrar grupo o sitio» para vincular el primero.</p>
       <?php else: ?>
         <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 8px;">
           <?php foreach ($sitios as $s): ?>

@@ -131,7 +131,7 @@ th[aria-sort="descending"] .th-orden::after { content:'\25BC'; opacity:1; }
       <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
       
       <label>Nombre Completo <span class="req">*</span>
-        <input type="text" name="nombre" required placeholder="Ej. Dr. Javier Salas">
+        <input type="text" name="nombre" required placeholder="Ej. Laura Ejemplo Ruiz">
       </label>
 
       <label>Grado académico (como se antepone al nombre)
@@ -142,7 +142,7 @@ th[aria-sort="descending"] .th-orden::after { content:'\25BC'; opacity:1; }
       </label>
 
       <label>Correo Electrónico <span class="req">*</span>
-        <input type="email" name="email" required pattern=".*[uU][aA][eE][mM][eE][xX]\.[mM][xX].*" title="El correo debe contener uaemex.mx" placeholder="Ej. jsalasg@uaemex.mx">
+        <input type="email" name="email" required pattern=".*[uU][aA][eE][mM][eE][xX]\.[mM][xX].*" title="El correo debe contener uaemex.mx" placeholder="Ej. lejemplo@uaemex.mx">
         <small>Debe contener uaemex.mx en alguna parte.</small>
       </label>
 
@@ -258,14 +258,14 @@ th[aria-sort="descending"] .th-orden::after { content:'\25BC'; opacity:1; }
       </label>
 
       <!-- Campos condicionales para Coordinador (Posgrado) -->
-      <label id="edit-posgrado-wrapper" style="display:none;">Posgrado que Coordina
-        <select id="edit-posgrado" name="posgrado_id">
-          <option value="">-- Selecciona posgrado --</option>
-          <?php foreach ($posgrados as $p): ?>
-            <option value="<?= $p['id'] ?>"><?= e($p['codigo']) ?> · <?= e($p['nombre']) ?></option>
-          <?php endforeach; ?>
-        </select>
-      </label>
+      <fieldset id="edit-posgrado-wrapper" style="display:none;border:1px solid var(--borde,#dce3dc);border-radius:6px;padding:10px 12px">
+        <legend>Posgrados que coordina</legend>
+        <input type="hidden" name="posgrados_enviado" value="1">
+        <?php foreach ($posgrados as $p): ?>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:4px 0"><input type="checkbox" class="edit-posgrado" name="posgrados[]" value="<?= (int) $p['id'] ?>" style="width:auto"> <?= e($p['codigo']) ?> · <?= e($p['nombre']) ?></label>
+        <?php endforeach; ?>
+        <small>Al marcar uno, sustituye a quien lo coordinaba.</small>
+      </fieldset>
 
       <!-- Campos condicionales para Profesor (Contratación) -->
       <label id="edit-contratacion-wrapper" style="display:none;">Tipo de Contratación
@@ -421,6 +421,8 @@ function toggleFormFields(rol, prefix) {
     if (dWrapper) dWrapper.style.display = 'block';
     if (posWrapper) posWrapper.style.display = 'none';
   }
+  // Quien ya coordina un posgrado puede tener otro rol principal: sus posgrados siempre quedan a la vista.
+  if (prefix === 'edit' && posWrapper && document.querySelector('.edit-posgrado:checked')) posWrapper.style.display = 'block';
 }
 
 // Filtros para exportar
@@ -488,7 +490,8 @@ function abrirModalEditar(usr) {
   document.getElementById('edit-depto').value = usr.departamento_id || '';
   document.getElementById('edit-contratacion').value = usr.tipo_contratacion || '';
   document.getElementById('edit-programa').value = usr.programa_id || '';
-  document.getElementById('edit-posgrado').value = usr.posgrado_ids || '';
+  const coordina = String(usr.posgrado_ids || '').split(',').map(x => x.trim());
+  document.querySelectorAll('.edit-posgrado').forEach(c => { c.checked = coordina.includes(c.value); });
   document.getElementById('edit-cargo').value = usr.cargo || '';
   document.getElementById('edit-extra-filas').innerHTML = '';
   (usr.roles_extra || []).forEach(x => agregarRolExtra(x));

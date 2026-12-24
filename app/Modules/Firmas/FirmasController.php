@@ -573,7 +573,7 @@ final class FirmasController extends Controller
         }
         $this->regenerarHoja((int) $s['id']);
 
-        flash('exito', 'Rechazo registrado; se notificó en la bitácora.');
+        flash('exito', 'Rechazo registrado en el historial de la solicitud.');
         redirigir('firmas/' . $s['id']);
     }
 

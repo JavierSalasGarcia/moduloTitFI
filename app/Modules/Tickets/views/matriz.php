@@ -35,13 +35,13 @@ $titulos = [
 ?>
 <div class="barra-acciones">
   <nav class="pestanas" aria-label="Bandejas">
-    <a class="pestana" href="<?= url('tickets') ?>">Los que genero</a>
+    <a class="pestana" href="<?= url('tickets') ?>">Enviadas por mí</a>
     <?php if ($esStaff): ?>
-      <a class="pestana" href="<?= url('tickets?bandeja=recibidos') ?>">Los que atiendo</a>
+      <a class="pestana" href="<?= url('tickets?bandeja=recibidos') ?>">Por atender</a>
     <?php endif; ?>
     <a class="pestana activa" href="<?= url('tickets?vista=matriz') ?>">Matriz de Eisenhower</a>
   </nav>
-  <a class="btn btn-primario" href="<?= url('tickets/nuevo') ?>">Nuevo ticket</a>
+  <a class="btn btn-primario" href="<?= url('tickets/nuevo') ?>">Nueva solicitud</a>
 </div>
 
 <p class="texto-suave">Tu clasificación es personal: ordena tus tickets activos sin afectar cómo los ven los demás.</p>

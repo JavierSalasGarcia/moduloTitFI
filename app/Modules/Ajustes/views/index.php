@@ -20,7 +20,7 @@ $campo = static function(string $clave, string $etiqueta, string $tipo='text') u
     </details>
   </section>
   <section class="card"><h2>Leyendas oficiales</h2>
-    <p class="ayuda-form">El Director y el Subdirector Académico se toman de <a href="<?= url('ajustes/organizacion') ?>">Organización</a> (titular de Dirección y de Subdirección Académica); ahí mismo se registran los Coordinadores de Docencia de cada licenciatura.</p>
+    <p class="ayuda-form">El Director y el Subdirector Académico se toman de <a href="<?= url('ajustes/puestos') ?>">Puestos y relevos</a> (titular de Dirección y de Subdirección Académica); los Coordinadores de Docencia de cada licenciatura se registran en <a href="<?= url('ajustes/organizacion') ?>">Organización</a>.</p>
     <h3 style="margin:14px 0 4px">Leyenda del año</h3>
     <p class="ayuda-form">Va en cursivas (desde 2027, también en negritas) bajo «PATRIA, CIENCIA Y TRABAJO» en todos los oficios que genera la plataforma; cada oficio usa la del año en que se emite. Escribe cada renglón en una línea (Enter para el salto de línea). Para quitar un año, deja su leyenda vacía.</p>
     <div id="lemas-anuales">

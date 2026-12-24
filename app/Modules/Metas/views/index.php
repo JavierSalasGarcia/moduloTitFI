@@ -148,7 +148,7 @@ foreach ($entregas as $e) {
       Se repite en <?= count($trs) ?> de <?= $nT ?> trimestres de <?= (int) $e['anio'] ?> · <a href="<?= e(url('metas/tarea/' . (int) $e['id'])) ?>">Ver todo el año</a>
     </div>
     <div class="mt-comision"><?php if ($com): ?>Comisión <?= (int) $e['anio'] ?>: <strong><?= e(implode(', ', $com)) ?></strong>
-      <?php else: ?>Sin comisión. <a href="<?= e(url('metas/tarea/' . (int) $e['id'])) ?>#comision">Formar una comisión de hasta 3 profesores</a><?php endif; ?></div>
+      <?php else: ?>Sin comisión. <a href="<?= e(url('metas/tarea/' . (int) $e['id'])) ?>#comision">Formar una comisión de hasta 10 profesores</a><?php endif; ?></div>
     <div class="mt-pie">
       <span<?= $atraso ? ' style="color:#a33;font-weight:600"' : '' ?>>Fecha límite: <?= e(date('d/m/Y', strtotime($e['fecha_limite']))) ?><?= $atraso ? ' (atrasada)' : '' ?></span>
       <span class="mt-acc2">

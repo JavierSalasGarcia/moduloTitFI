@@ -75,7 +75,7 @@ $csrf = e(Auth::csrfToken());
 ?>
 <div class="tit-cabecera"><div>
   <p class="texto-secundario"><a href="<?= url('titulacion/constancias/textos#plantillas') ?>">← Volver a las plantillas</a></p>
-  <p class="texto-secundario">Plantilla para «Pedir una constancia». Quien solicita la elige, llena los datos que piden los marcadores <code>{así}</code> y revisa el texto que resulta antes de enviarlo a firma.</p>
+  <p class="texto-secundario">Plantilla de constancia. Los marcadores <code>{así}</code> señalan los datos que cambian en cada una. Por ahora «Pedir una constancia» es de texto libre y no ofrece plantillas.</p>
 </div></div>
 <section class="tarjeta">
   <?php if ($error !== null): ?><div class="pl-error" role="alert"><?= e($error) ?></div><?php endif; ?>
@@ -207,7 +207,7 @@ $csrf = e(Auth::csrfToken());
     <h2>Plantillas para solicitar constancias</h2>
     <a class="btn btn-primario" href="<?= url('titulacion/constancias/plantillas/nueva') ?>">Nueva plantilla</a>
   </div>
-  <p class="pl-ayuda" style="margin-bottom:10px">Las activas aparecen a todo el personal en «Trámites → Constancias → Pedir una constancia»: eligen una, llenan los datos que pide y revisan el texto antes de enviarlo a firma.</p>
+  <p class="pl-ayuda" style="margin-bottom:10px">Textos modelo con los datos que cambian entre llaves. Por ahora «Pedir una constancia» es de texto libre y no los ofrece; aquí se conservan y se pueden revisar con su vista previa.</p>
   <?php if (!$plantillas): ?>
     <p>Aún no hay plantillas.</p>
   <?php else: ?>

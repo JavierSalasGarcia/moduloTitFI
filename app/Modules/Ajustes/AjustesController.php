@@ -199,6 +199,30 @@ final class AjustesController extends Controller
         }
     }
 
+    /**
+     * Posgrados que coordina la cuenta: solo cambia lo que se marcó o desmarcó. Quien coordina puede tener cualquier rol principal
+     * (lo normal es profesor) y más de un posgrado; si el formulario no trae la lista, no se toca nada.
+     */
+    private function guardarPosgrados(int $usuarioId): void
+    {
+        if (!isset($_POST['posgrados_enviado'])) {
+            return;
+        }
+        $validos = array_map('intval', array_column(Database::todas('SELECT id FROM reuniones_posgrados'), 'id'));
+        $marcados = array_intersect(array_unique(array_map('intval', (array) ($_POST['posgrados'] ?? []))), $validos);
+        $actuales = array_map('intval', array_column(Database::todas('SELECT posgrado_id FROM reuniones_coordinadores WHERE usuario_id = ? AND activo = 1', [$usuarioId]), 'posgrado_id'));
+        foreach (array_diff($actuales, $marcados) as $p) {
+            Database::ejecutar('DELETE FROM reuniones_coordinadores WHERE posgrado_id = ? AND usuario_id = ? AND activo = 0', [$p, $usuarioId]);
+            Database::ejecutar('UPDATE reuniones_coordinadores SET activo = 0 WHERE posgrado_id = ? AND usuario_id = ? AND activo = 1', [$p, $usuarioId]);
+        }
+        foreach (array_diff($marcados, $actuales) as $p) {
+            // Un posgrado tiene una sola coordinación vigente: sale quien estaba (sin repetir filas inactivas) y entra esta cuenta.
+            Database::ejecutar('DELETE FROM reuniones_coordinadores WHERE posgrado_id = ? AND activo = 0', [$p]);
+            Database::ejecutar('UPDATE reuniones_coordinadores SET activo = 0 WHERE posgrado_id = ? AND activo = 1', [$p]);
+            Database::ejecutar('INSERT INTO reuniones_coordinadores (posgrado_id, usuario_id, activo) VALUES (?, ?, 1)', [$p, $usuarioId]);
+        }
+    }
+
     public function actualizarUsuario(string $id): void
     {
         // El grado nunca forma parte del nombre: si lo escribieron al inicio, pasa a su campo.
@@ -217,7 +241,6 @@ final class AjustesController extends Controller
         
         $tipoContratacion = ($rol === 'profesor') ? $this->post('tipo_contratacion') : null;
         $programaId = ($rol === 'alumno') ? ((isset($_POST['programa_id']) && $_POST['programa_id'] !== '') ? (int)$_POST['programa_id'] : null) : null;
-        $posgradoId = ($rol === 'coordinador') ? ((isset($_POST['posgrado_id']) && $_POST['posgrado_id'] !== '') ? (int)$_POST['posgrado_id'] : null) : null;
 
         if ($nombre === '' || !$rol || !AccessControl::isUaemexEmail($email)) {
             flash('error', 'Nombre y rol son obligatorios; el correo debe ser válido y contener uaemex.mx.');
@@ -238,18 +261,7 @@ final class AjustesController extends Controller
                 );
             }
 
-            if ($rol === 'coordinador' && $posgradoId) {
-                Database::ejecutar('UPDATE reuniones_coordinadores SET activo = 0 WHERE posgrado_id = ? AND activo = 1', [$posgradoId]);
-                Database::ejecutar('UPDATE reuniones_coordinadores SET activo = 0 WHERE usuario_id = ? AND activo = 1 AND posgrado_id <> ?', [(int)$id, $posgradoId]);
-                $existe = (int) Database::valor('SELECT COUNT(*) FROM reuniones_coordinadores WHERE usuario_id = ? AND posgrado_id = ?', [(int)$id, $posgradoId]);
-                if ($existe > 0) {
-                    Database::ejecutar('UPDATE reuniones_coordinadores SET activo = 1 WHERE usuario_id = ? AND posgrado_id = ?', [(int)$id, $posgradoId]);
-                } else {
-                    Database::ejecutar('INSERT INTO reuniones_coordinadores (posgrado_id, usuario_id, activo) VALUES (?, ?, 1)', [$posgradoId, (int)$id]);
-                }
-            } else {
-                Database::ejecutar('UPDATE reuniones_coordinadores SET activo = 0 WHERE usuario_id = ? AND activo = 1', [(int)$id]);
-            }
+            $this->guardarPosgrados((int) $id);
 
             $this->guardarCargoYRoles((int)$id, $rol);
             flash('exito', 'Usuario actualizado con éxito.');

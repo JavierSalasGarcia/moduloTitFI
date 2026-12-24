@@ -3,7 +3,7 @@ Aquí administras las cuentas y lo que cada persona puede hacer. Según lo que t
 ### Permisos y coordinaciones
 
 1. Busca a la persona por nombre, correo, rol o carrera y presiona su nombre.
-2. Ajusta su rol, su dependencia o programa y su puesto. En «Roles adicionales» agrega otros con «Agregar rol».
+2. Ajusta su rol, su dependencia o programa y su puesto. En «Roles adicionales» agrega otros con «Agregar rol». Si coordina posgrados, márcalos en «Posgrados que coordina».
 3. Presiona «Guardar Cambios».
 
 «Nuevo Usuario» crea una cuenta y «Exportar…» descarga el listado. «Dar de Baja» deja la cuenta inactiva, sin borrarla; se reactiva marcando «Usuario Activo».

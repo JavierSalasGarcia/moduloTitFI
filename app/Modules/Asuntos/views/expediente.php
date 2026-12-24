@@ -30,7 +30,7 @@ $pintarArchivos = static function (array $lista) use ($oficina): void { ?>
     <div class="tarjeta-cabecera">
       <div>
         <h2><?= icono('lista', 18) ?> <?= $expediente['oficina'] === 'OF' ? 'Ticket' : 'Caso' ?> <?= (int) $expediente['id'] ?> · <?= e($expediente['asunto'] ?: 'Asunto pendiente de registrar') ?></h2>
-        <p class="texto-secundario"><?= e($oficina['nombre']) ?> · acceso restringido</p>
+        <p class="texto-secundario"><?= e($oficina['nombre']) ?></p>
       </div>
       <span class="estado estado-<?= e($expediente['estado']) ?>"><?= e($estados[$expediente['estado']] ?? $expediente['estado']) ?></span>
     </div>

@@ -90,7 +90,7 @@ final class RevisionProtocolo
             throw new InvalidArgumentException('Elige la licenciatura cuyo comité revisará el protocolo.');
         }
         if (!RevisionRepository::encargados($carrera)) {
-            throw new RuntimeException('El comité de ' . Catalogo::carreras()[$carrera]['nombre'] . ' no tiene responsable. Configúralo en Titulación → Estructura.');
+            throw new RuntimeException('El comité de ' . Catalogo::carreras()[$carrera]['nombre'] . ' no tiene responsable. Configúralo en la configuración de Titulación, pestaña «Comités y estructura».');
         }
         RevisionRepository::actualizarRonda((int) $ronda['id'], ['carrera' => $carrera]);
         self::turnar(RevisionRepository::ronda((int) $ronda['id']), $usuarioId);
