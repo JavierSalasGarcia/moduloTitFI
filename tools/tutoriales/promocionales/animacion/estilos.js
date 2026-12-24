@@ -14,6 +14,21 @@ window.ESTILOS = {
       fondo: '#0F1611', alerta: '#FF9A4D', relleno: '#2B3B2F', leyenda: '#FFFFFF', piso: '#2C3F32', luz: '#3A5240' },
     tipografia: 'DM Sans (400 y 700)',
   },
+  /* Editorial: papel crema, verde y oro institucionales, encabezado con rótulo, tarjeta, sello y guion que se resalta al decirse. */
+  'estilo editorial': {
+    descripcion: 'Fondo crema, encabezado con rótulo en letra de máquina y filete, las figuras planas dentro de una tarjeta blanca, la idea de cada escena como sello inclinado en oro, el guion grande resaltándose palabra por palabra y una fila de casillas que marca el avance.',
+    editorial: true,          // encabezado, tarjeta, sello, resaltado del guion y casillas de avance
+    volumen: false,
+    texto: 3,
+    grosor: 3,
+    escalaFiguras: 0.6,
+    subeFiguras: 105,         // dónde empieza la zona de figuras (dentro de la tarjeta)
+    anchoLeyenda: 1640,
+    guion: { tam: 82, peso: 700, color: '#1E2A22', tenue: '#B4B6A6', y: 850, resalta: true },
+    colores: { principal: '#2C5234', secundario: '#558766', acento: '#9C8412', acentoSuave: '#B29E52', gris: '#B9BEB2', grisFuerte: '#6B756C',
+      fondo: '#F2EEE2', alerta: '#B45309', relleno: '#FBF6E3', leyenda: '#1E2A22', tarjeta: '#FFFFFF', bordeTarjeta: '#DCD5C2', sello: '#6E5D0D' },
+    tipografia: 'DM Sans (400 y 700); rótulos en letra de máquina (Consolas)',
+  },
   'oscuro texto normal': { volumen: true, texto: 1, grosor: 1.9, escalaFiguras: 1, anchoLeyenda: 1640, guion: { tam: 38, peso: 700, color: '#FFFFFF', pildora: '#1A241D' },
     colores: { principal: '#E6ECD9', secundario: '#8FAE8B', acento: '#E3E07A', acentoSuave: '#B9B872', gris: '#3D4D42', grisFuerte: '#75877A',
       fondo: '#0F1611', alerta: '#FF9A4D', relleno: '#2B3B2F', leyenda: '#FFFFFF', piso: '#2C3F32', luz: '#3A5240' } },

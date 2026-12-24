@@ -27,6 +27,20 @@ versión de letra grande. Úsalo para todo video conceptual o promocional nuevo 
 
 El volumen es sombreado sobre dibujo plano (SVG), no un modelo 3D: no hay cámara que gire ni reflejos reales.
 
+## «estilo editorial» (2026-12-23)
+
+Segunda plantilla, a partir de capturas que mandó el Subdirector Académico, con verde y oro institucionales en lugar del coral.
+
+| Rasgo | Valor |
+|---|---|
+| Fondo | Papel crema `#F2EEE2` con una luz suave |
+| Encabezado | Rótulo de la escena en letra de máquina («04 · ESTUDIANTES»), contador a la derecha y un filete debajo. Los rótulos son del video, no del estilo: `ROTULOS` en `promo.html` |
+| Figuras | Planas, en verde `#2C5234` y oro `#9C8412`, dentro de una tarjeta blanca; al 60 % |
+| Idea de la escena | Sello inclinado con borde de oro, en mayúsculas, sobre la esquina de la tarjeta |
+| Guion | Grande (82 px, DM Sans 700) bajo la tarjeta; lo dicho en oscuro y lo que falta en gris, palabra por palabra |
+| Avance | Fila de casillas: las escenas pasadas con ✓, la actual en oro |
+| Márgenes | Los mismos: nada pasa de 1640 px de ancho |
+
 ## Otras plantillas
 
 - `claro`: verde `#2C5234` y oro `#9C8412` institucionales sobre fondo claro, trazos planos (la primera versión).

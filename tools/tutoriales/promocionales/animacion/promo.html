@@ -20,11 +20,13 @@
    se dice una frase (su posición entre las palabras del párrafo), de modo que al cambiar la voz la animación se ajusta sola. */
 let V = '#2C5234', V2 = '#558766', O = '#9C8412', O2 = '#B29E52', G = '#A9B3AC', G2 = '#66726A', F = '#F5F5F2', AMB = '#B45309', CLARO = '#FBF6E3', BLANCO = '#2C5234';
 /* El aspecto sale de una plantilla con nombre de estilos.js (ESTILOS.md): colores, volumen, tamaño de texto, grosor y márgenes. */
+let EDI = false, SUBE = 6;
+const ROTULOS = ['', 'El camino', 'La traza', 'La idea', 'Estudiantes', 'Docentes', 'Coordinación', 'Comisiones', 'Evidencia', 'El MCP', 'Confianza', 'Memoria viva'];   // encabezado de cada escena (estilo editorial)
 let K = 1, TEMA = 1, EST = null, PISO = '#2C3F32', LUZ = '#3A5240', ESCALA = 1;
 function configurar(nombre) {
   EST = window.ESTILOS[nombre]; if (!EST) throw new Error('No existe el estilo «' + nombre + '»; los que hay: ' + Object.keys(window.ESTILOS).join(', '));
   const c = EST.colores; V = c.principal; V2 = c.secundario; O = c.acento; O2 = c.acentoSuave; G = c.gris; G2 = c.grisFuerte; F = c.fondo; AMB = c.alerta; CLARO = c.relleno; BLANCO = c.leyenda;
-  PISO = c.piso || PISO; LUZ = c.luz || LUZ; K = EST.texto; TEMA = EST.volumen ? 3 : 1; GROSOR = EST.grosor; ANCHO = EST.anchoLeyenda; ESCALA = EST.escalaFiguras; document.body.style.background = F;
+  PISO = c.piso || PISO; LUZ = c.luz || LUZ; K = EST.texto; TEMA = EST.volumen ? 3 : 1; GROSOR = EST.grosor; ANCHO = EST.anchoLeyenda; ESCALA = EST.escalaFiguras; EDI = !!EST.editorial; SUBE = EST.subeFiguras === undefined ? 6 : EST.subeFiguras; document.body.style.background = F;
 }
 function tono(hex, f) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f))); return 'rgb(' + c.join(',') + ')'; }
 function degradado(color, radial) { const id = (radial ? 'r' : 'l') + color.slice(1); if (!document.getElementById(id)) { const d = svg.querySelector('defs') || S('defs', {}, svg);
@@ -57,7 +59,13 @@ const banda = g => g.banda || g;
 let ANCHO = 1640;   // ninguna leyenda pasa de aquí: deja 140 px de margen a cada lado
 function ajusta(e, max) { const w = e.getComputedTextLength(); if (w > (max || ANCHO)) e.setAttribute('font-size', parseFloat(e.getAttribute('font-size')) * (max || ANCHO) / w); return e; }
 /** Leyenda grande. Si no cabe en una línea, va en dos (partida donde queden más parejas) con letra menor; nunca sale del margen. */
-const palabra = (p, t) => { const e = texto(banda(p), 960, K > 1 ? 850 : 905, t, 68 * K, BLANCO, 700); e.setAttribute('letter-spacing', '2');
+/** Sello (estilo editorial): la idea de la escena en un rótulo inclinado con borde, sobre la esquina de la tarjeta. */
+function sello(p, t, x, y) { const g = S('g', { transform: `translate(${x || 1400} ${y || 690}) rotate(-5)` }, banda(p)), c = EST.colores;
+  const caja = S('rect', { y: -62, height: 92, rx: 12, fill: c.fondo, stroke: c.acento }, g); caja.setAttribute('stroke-width', 6);
+  const e = texto(g, 0, 0, t.toUpperCase(), 62, c.sello, 700); e.setAttribute('letter-spacing', '4');
+  let w = e.getComputedTextLength() + 70; if (w > 900) { e.setAttribute('font-size', 62 * 900 / w); w = 900; } caja.setAttribute('x', -w / 2); caja.setAttribute('width', w);
+  g.setAttribute('transform', `translate(${Math.min(x || 1400, 1790 - w / 2)} ${y || 690}) rotate(-5)`); return g; }
+const palabra = (p, t) => { if (EDI) return sello(p, t); const e = texto(banda(p), 960, K > 1 ? 850 : 905, t, 68 * K, BLANCO, 700); e.setAttribute('letter-spacing', '2');
   const w = e.getComputedTextLength(), pal = t.split(' ');
   if (K > 1 && w > ANCHO && pal.length > 1) { let mejor = 1, dif = 1e9; for (let i = 1; i < pal.length; i++) { const d = Math.abs(pal.slice(0, i).join(' ').length - pal.slice(i).join(' ').length); if (d < dif) { dif = d; mejor = i; } }
     const tam = 68 * K * .68; e.textContent = ''; e.setAttribute('font-size', tam); e.setAttribute('y', 850 - tam * 1.08);
@@ -78,7 +86,7 @@ ESCENAS.push(g => {
     'M150 560 C560 470 860 650 1200 550 S1600 520 1770 580', 'M150 710 C500 800 800 620 1160 720 S1580 790 1770 720', 'M150 850 C540 770 880 910 1220 840 S1620 810 1770 860'];
   const cue = ['reinscribirse', 'titularse', 'pedir una constancia', 'convocar', 'llevar un asunto'], alto = [.62, .38, .7, .45, .55];
   const base = d.map(x => linea(x, G, 5, g)), puntos = d.map(() => circ(g, 0, 0, 13, V));
-  const q = ['¿dónde?', '¿quién?', '¿qué sigue?'].map((t, i) => K > 1 ? ajusta(texto(banda(g), 960, 850, t, 180, O, 700)) : texto(g, 0, 0, t, 60, O, 700));
+  const q = ['¿dónde?', '¿quién?', '¿qué sigue?'].map((t, i) => EDI ? sello(g, t, 960, 700) : K > 1 ? ajusta(texto(banda(g), 960, 850, t, 180, O, 700)) : texto(g, 0, 0, t, 60, O, 700));
   return (P) => {
     const duda = P('la misma pregunta', 1.2);
     d.forEach((_, i) => { const k = eio(P(cue[i], 2.6)) * alto[i]; traza(base[i], eo(P(cue[i], 1.6))); const pt = en(base[i], k); const lat = duda ? 1 + .25 * Math.sin(duda * 40 + i) * (1 - duda) : 1;
@@ -258,10 +266,12 @@ ESCENAS.push(g => {
 });
 
 /* Motor: una escena por párrafo, con fundido entre una y otra. */
-let TAM_SUB = 38;
+let TAM_SUB = 38, casillas = [], filaCasillas = null;
 let grupos = [], pintan = [], inicio = [], total = 0, subt = null, pildora = null, trozos = [];
 function fondo() {
   S('rect', { width: 1920, height: 1080, fill: F });
+  if (EDI) { const d = svg.querySelector('defs') || S('defs', {}, svg), v = S('radialGradient', { id: 'papel', cx: '50%', cy: '40%', r: '75%' }, d);
+    S('stop', { offset: 0, 'stop-color': '#FFFFFF', 'stop-opacity': .55 }, v); S('stop', { offset: 1, 'stop-color': '#D9D2BD', 'stop-opacity': .35 }, v); S('rect', { width: 1920, height: 1080, fill: 'url(#papel)' }); }
   if (TEMA !== 3) return;
   const d = svg.querySelector('defs') || S('defs', {}, svg), v = S('linearGradient', { id: 'piso', x1: 0, y1: 0, x2: 0, y2: 1 }, d);
   S('stop', { offset: 0, 'stop-color': F, 'stop-opacity': 1 }, v); S('stop', { offset: .45, 'stop-color': F, 'stop-opacity': .25 }, v); S('stop', { offset: 1, 'stop-color': F, 'stop-opacity': 0 }, v);
@@ -276,12 +286,20 @@ function preparar(guion, conSubtitulos, estilo) {
   configurar(estilo || 'estilo oscuro'); svg.textContent = ''; grupos = []; pintan = []; inicio = []; total = 0;
   fondo();
   guion.forEach((p, i) => { const g = S('g', { opacity: 0 }); let dentro = g;
-    if (K > 1) { dentro = S('g', { transform: `translate(${960 * (1 - ESCALA)} 6) scale(${ESCALA})` }, g); dentro.banda = S('g', {}, g); }
+    if (EDI && i > 0 && i < guion.length - 1) { const c = EST.colores; S('rect', { x: 206, y: 158, width: 1520, height: 560, rx: 24, fill: '#000', opacity: .06 }, g);
+      const t = S('rect', { x: 200, y: 150, width: 1520, height: 560, rx: 24, fill: c.tarjeta, stroke: c.bordeTarjeta }, g); t.setAttribute('stroke-width', 2.5); }
+    if (K > 1) { dentro = S('g', { transform: `translate(${960 * (1 - ESCALA)} ${SUBE}) scale(${ESCALA})` }, g); dentro.banda = S('g', {}, g); }
+    if (EDI) { const h = dentro.banda, mono = (x, t, ancla, color) => { const e = texto(h, x, 100, t, 30, color, 700, ancla); e.setAttribute('font-family', 'Consolas, "Courier New", monospace'); e.setAttribute('letter-spacing', '5'); return e; };
+      const raya = S('path', { d: 'M140 90 H176', stroke: O, fill: 'none' }, h); raya.setAttribute('stroke-width', 7);
+      mono(196, i ? ('0' + i).slice(-2) + ' · ' + ROTULOS[i].toUpperCase() : 'FACULTAD DE INGENIERÍA', 'start', '#1E2A22'); mono(1780, 'TRAZA FI ' + ('0' + i).slice(-2) + ' / ' + (guion.length - 1), 'end', G2);
+      const f = S('path', { d: 'M140 124 H1780', stroke: '#1E2A22', fill: 'none' }, h); f.setAttribute('stroke-width', 2.5); }
     if (TEMA === 3) g.style.filter = 'drop-shadow(0 0 9px rgba(227,224,122,.30))';
     grupos.push(g); pintan.push(ESCENAS[i](dentro)); inicio.push(total); total += p.dur; });
   if (conSubtitulos) { if (EST.guion.pildora) { pildora = S('rect', { y: K > 1 ? 950 : 996, height: K > 1 ? 122 : 58, rx: K > 1 ? 61 : 29, fill: EST.guion.pildora, opacity: 0 }); }
-    TAM_SUB = EST.guion.tam; subt = texto(svg, 960, K > 1 ? (TEMA === 3 ? 1042 : 1030) : 1036, '', TAM_SUB, EST.guion.color, EST.guion.peso); }
-  const tope = K > 1 ? 30 : 66;
+    TAM_SUB = EST.guion.tam; subt = texto(svg, 960, EST.guion.y || (K > 1 ? (TEMA === 3 ? 1042 : 1030) : 1036), '', TAM_SUB, EST.guion.color, EST.guion.peso); }
+  casillas = []; if (EDI) { const n = guion.length - 1, lado = 64, hueco = 16, x0 = 960 - (n * lado + (n - 1) * hueco) / 2; filaCasillas = S('g', {});
+    for (let i = 1; i <= n; i++) { const x = x0 + (i - 1) * (lado + hueco), c = S('rect', { x, y: 950, width: lado, height: lado, rx: 10 }, filaCasillas), t = texto(filaCasillas, x + lado / 2, 993, '', 28, '#FFFFFF', 700); casillas.push([c, t, i]); } }
+  const tope = EDI ? 34 : K > 1 ? 30 : 66;
   trozos = guion.map(p => { const pal = p.texto.split(/\s+/), r = []; let a = 0, t = ''; pal.forEach((w, i) => { if (t && (t + ' ' + w).length > tope) { r.push([a, t]); a = i; t = w; } else t = t ? t + ' ' + w : w; }); r.push([a, t]); return r; });
   window.GUION_ = guion; return total;
 }
@@ -292,10 +310,15 @@ window.pintar = function (t) {
   const p = guion[k], T = t - inicio[k], ultimo = k === guion.length - 1;
   grupos[k].setAttribute('opacity', Math.min(cl(T / .45), ultimo ? 1 : cl((p.dur - T) / .4)));
   pintan[k]((frase, largo, retraso) => cl((T - cueSeg(p, frase) - (retraso || 0)) / (largo || 1)), T, p.dur);
+  if (filaCasillas) { casillas.forEach(([c, t, i]) => { c.setAttribute('fill', i < k ? '#1E2A22' : i === k ? O : '#E4DFD0'); t.textContent = i < k ? '✓' : i; t.setAttribute('fill', i <= k ? '#FFFFFF' : '#A9A795'); });
+    filaCasillas.setAttribute('opacity', k === 0 ? 0 : ultimo ? 1 - cl((T - cueSeg(p, 'que damos juntos') - 1) / .5) : 1); }
   if (subt) { const habla = p.dur - (p.cola || PAUSA), n = Math.min(p.texto.split(/\s+/).length - 1, Math.floor(T / habla * p.texto.split(/\s+/).length));
     let x = ''; for (const [a, tx] of trozos[k]) if (a <= n) x = tx;
     if (k === 0 || (ultimo && K > 1 && T > cueSeg(p, 'que damos juntos') + 1.4)) x = '';
-    subt.textContent = x; subt.setAttribute('font-size', TAM_SUB); ajusta(subt);
+    subt.textContent = x; subt.setAttribute('font-size', TAM_SUB);
+    if (x && EST.guion.resalta) { let a0 = 0; for (const [a, tx] of trozos[k]) if (a <= n) a0 = a; const pal = x.split(' '), dichas = n - a0 + 1; subt.textContent = '';
+      const d = S('tspan', {}, subt), f = S('tspan', { fill: EST.guion.tenue }, subt); d.textContent = pal.slice(0, dichas).join(' '); f.textContent = (dichas < pal.length ? ' ' : '') + pal.slice(dichas).join(' '); }
+    ajusta(subt);
     if (pildora) { const w = x ? subt.getComputedTextLength() + 64 * (K > 1 ? 1.6 : 1) : 0; pildora.setAttribute('x', 960 - w / 2); pildora.setAttribute('width', w); pildora.setAttribute('opacity', x ? .92 : 0); } }
 };
 /** Revisión: toda leyenda (y cada renglón del guion) debe caber entre los márgenes. Devuelve las que no. */
