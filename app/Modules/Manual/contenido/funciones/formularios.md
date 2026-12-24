@@ -13,7 +13,7 @@ Aquí se consultan las respuestas de los formularios que se comparten por enlace
 3. Pulsa «Guardar».
 
 - No se pueden cambiar las confirmaciones, las evidencias ni los programas elegidos.
-- La marca «✓» indica que el registro está ligado a la cuenta de esa persona, porque usó el mismo correo.
+- La palomita indica que el registro está ligado a la cuenta de esa persona, porque usó el mismo correo.
 - Para invitar a más personas, comparte la dirección que aparece en «Enlace público para compartir».
 - Las respuestas llevan nombre y datos de contacto: descarga y comparte el Excel solo con quien deba usarlo.
 - Las votaciones anónimas no van aquí, sino en {{menu:encuestas}}.

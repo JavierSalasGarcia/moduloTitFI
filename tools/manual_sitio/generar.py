@@ -26,7 +26,7 @@ SALIDA = os.path.join(RAIZ, 'docs', 'manuales', 'sitio', 'pdf')
 FUENTES = os.path.join(RAIZ, 'lib', 'fpdf', 'font', 'unifont')
 ROLES = {'alumno': 'Alumnado', 'profesor': 'Profesorado', 'coordinador': 'Coordinaciones', 'operativo': 'Personal operativo',
          'titular': 'Titulares de área', 'bibliotecario': 'Biblioteca', 'admin': 'Administración de la plataforma'}
-RESUMEN_ROL = 'Para {}: dónde está cada función, para qué sirve y cómo se usa.'
+RESUMEN_ROL = 'Dónde está cada función, para qué sirve y cómo se usa.'
 # PDF por actor de trámite → rol cuyo menú se usa para ubicar las funciones que menciona.
 ACTORES = {'egresado': 'alumno', 'sinodal-externo': 'profesor', 'jefatura-titulacion': 'titular', 'subdireccion': 'titular', 'mcp': 'admin'}
 
@@ -218,6 +218,8 @@ def componer(clave, catalogo, guias, todos_temas):
         subtitulo = meta.get('titulo', clave)
         numeros = [x.strip() for x in meta.get('guias', '').split(',') if x.strip()]
         mias = [g for n in numeros for g in guias if g['numero'] == n]
+    titulos = [g['titulo'] for g in mias]
+    mias = [dict(g, titulo=g['titulo'] + ' (' + g['modulo'] + ')') if titulos.count(g['titulo']) > 1 else g for g in mias]
     cuerpo = '\n\n'.join(p.replace('\n## ', '\n# ', 1) if p.lstrip().startswith('## ') else p for p in partes)
     # Los temas traen «# Título» (ya bajado a ##): cada tema es un capítulo.
     cuerpo = re.sub(r'(?m)^## ', '# ', cuerpo)
@@ -229,7 +231,7 @@ def componer(clave, catalogo, guias, todos_temas):
     if items:
         cuerpo = cuerpo.replace('\n\n# Guías paso a paso\n', menu_md(catalogo, items, menu, faltantes, mias, rol, es_rol) + '\n\n# Guías paso a paso\n', 1) if mias \
             else cuerpo + '\n' + menu_md(catalogo, items, menu, faltantes, mias, rol, es_rol)
-    resumen = RESUMEN_ROL.format(subtitulo.lower()) if es_rol else meta.get('resumen', '')
+    resumen = RESUMEN_ROL if es_rol else meta.get('resumen', '')
     return cuerpo, faltantes, subtitulo, resumen
 
 
@@ -247,6 +249,11 @@ def pdf(clave, md, subtitulo, resumen):
     fuente = os.path.join(SALIDA, '_' + clave + '.md')
     destino = os.path.join(SALIDA, clave + '.pdf')
     # DM Sans no trae la flecha «→»: en el PDF el camino del menú se escribe con «›».
+    # Tampoco los símbolos de algunos botones («✓ Publicar», «← Anterior»): en el PDF queda solo el texto del botón.
+    md = re.sub(r'\s*→»', '»', re.sub(r'«[←✎✔✖✓]\s+', '«', md))
+    sobran = sorted(set(re.findall('[←✎✔✖✓]', md)))
+    if sobran:
+        print('  aviso %s: la fuente no tiene %s' % (clave, ' '.join(sobran)))
     open(fuente, 'w', encoding='utf-8').write(md.replace('→', '›'))
     extras = []
     for n in ('estilo.tex', 'portada.tex'):
@@ -258,7 +265,7 @@ def pdf(clave, md, subtitulo, resumen):
     if os.path.isfile(os.path.join(FUENTES, 'DMSans-Regular.ttf')):
         orden += ['-V', 'mainfont=DMSans-Regular.ttf', '-V',
                   'mainfontoptions=Path=%s/,BoldFont=DMSans-Bold.ttf,ItalicFont=DMSans-Italic.ttf,BoldItalicFont=DMSans-BoldItalic.ttf' % FUENTES.replace('\\', '/')]
-    r = subprocess.run(orden, capture_output=True, text=True, cwd=RAIZ)
+    r = subprocess.run(orden, capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=RAIZ)
     for f in [fuente] + extras:
         os.remove(f)
     if r.returncode:
