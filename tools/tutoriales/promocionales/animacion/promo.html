@@ -17,9 +17,19 @@
 /* Animación conceptual del promocional. Todo es función del tiempo: window.pintar(segundos) dibuja ese instante, así el video
    sale idéntico cada vez. Los párrafos y sus duraciones llegan en window.GUION = [{texto, dur}], y cada gesto se dispara cuando
    se dice una frase (su posición entre las palabras del párrafo), de modo que al cambiar la voz la animación se ajusta sola. */
-const V = '#2C5234', V2 = '#558766', O = '#9C8412', O2 = '#B29E52', G = '#A9B3AC', G2 = '#66726A', F = '#F5F5F2', AMB = '#B45309';
+let V = '#2C5234', V2 = '#558766', O = '#9C8412', O2 = '#B29E52', G = '#A9B3AC', G2 = '#66726A', F = '#F5F5F2', AMB = '#B45309', CLARO = '#FBF6E3', BLANCO = '#2C5234';
+/* Versiones: 1 = clara; 2 = clara con el texto al triple (las figuras se encogen para dejarle una franja); 3 = oscura con volumen; 4 = oscura con volumen y el texto al triple (la elegida). */
+let K = 1, TEMA = 1;
+function configurar(version) {
+  K = version === 2 || version === 4 ? 3 : 1; TEMA = version >= 3 ? 3 : 1; GROSOR = K > 1 ? 2.7 : 1.9;   // las figuras se encogen: el trazo se compensa
+  if (TEMA === 3) { V = '#E6ECD9'; V2 = '#8FAE8B'; O = '#E3E07A'; O2 = '#B9B872'; G = '#3D4D42'; G2 = '#75877A'; F = '#0F1611'; AMB = '#FF9A4D'; CLARO = '#2B3B2F'; BLANCO = '#FFFFFF'; document.body.style.background = F; }
+}
+function tono(hex, f) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f))); return 'rgb(' + c.join(',') + ')'; }
+function degradado(color, radial) { const id = (radial ? 'r' : 'l') + color.slice(1); if (!document.getElementById(id)) { const d = svg.querySelector('defs') || S('defs', {}, svg);
+    const e = S(radial ? 'radialGradient' : 'linearGradient', radial ? { id, cx: '36%', cy: '30%', r: '75%' } : { id, x1: 0, y1: 0, x2: 1, y2: 0 }, d);
+    S('stop', { offset: 0, 'stop-color': tono(color, radial ? .45 : .12) }, e); S('stop', { offset: 1, 'stop-color': tono(color, radial ? -.35 : -.5) }, e); } return 'url(#' + id + ')'; }
 const NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('lienzo');
-const PAUSA = 0.7, GROSOR = 1.9;   // todo trazo se engruesa: debe leerse en un proyector
+const PAUSA = 0.7; let GROSOR = 1.9;   // todo trazo se engruesa: debe leerse en un proyector
 function S(tag, a, p) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, k === 'stroke-width' ? a[k] * GROSOR : a[k]); (p || svg).appendChild(e); return e; }
 const cl = x => Math.max(0, Math.min(1, x));
 const eo = p => 1 - Math.pow(1 - cl(p), 3);
@@ -33,17 +43,23 @@ const mueve = (e, x, y, s, r) => e.setAttribute('transform', `translate(${x} ${y
 const circ = (p, x, y, r, fill, stroke, w) => S('circle', { cx: x, cy: y, r: r <= 20 ? r * 1.4 : r, fill: fill || 'none', stroke: stroke || 'none', 'stroke-width': w || 0 }, p);
 const texto = (p, x, y, t, size, color, peso, ancla) => { const e = S('text', { x, y, 'font-size': size, fill: color, 'font-weight': peso || 400, 'text-anchor': ancla || 'middle' }, p); e.textContent = t; return e; };
 /** Persona: cabeza y hombros, en un grupo centrado en (0,0). */
-function persona(p, color) { const o = S('g', {}, p), g = S('g', { transform: 'scale(1.55)' }, o); S('circle', { cx: 0, cy: -20, r: 15, fill: 'none', stroke: color, 'stroke-width': 3.4 }, g); linea('M-28 34 C-28 4 28 4 28 34', color, 3.4, g); return o; }
+function persona(p, color) { const o = S('g', {}, p), g = S('g', { transform: 'scale(1.55)' }, o);
+  if (TEMA === 3) { S('ellipse', { cx: 0, cy: 35, rx: 30, ry: 7, fill: '#000', opacity: .45 }, g); S('path', { d: 'M-19 34 C-21 6 -14 -6 0 -6 C14 -6 21 6 19 34 C12 39 -12 39 -19 34 Z', fill: degradado(color) }, g); S('circle', { cx: 0, cy: -21, r: 14, fill: degradado(color, true) }, g); return o; }
+  S('circle', { cx: 0, cy: -20, r: 15, fill: 'none', stroke: color, 'stroke-width': 3.4 }, g); linea('M-28 34 C-28 4 28 4 28 34', color, 3.4, g); return o; }
 /** Documento: hoja con dos renglones. */
-function hoja(p, color, relleno) { const o = S('g', {}, p), g = S('g', { transform: 'scale(1.5)' }, o); S('rect', { x: -20, y: -26, width: 40, height: 52, rx: 6, fill: relleno || F, stroke: color, 'stroke-width': 3 }, g); linea('M-10 -8 H10 M-10 6 H4', color, 3, g); return o; }
+function hoja(p, color, relleno) { const o = S('g', {}, p), g = S('g', { transform: 'scale(1.5)' }, o);
+  if (TEMA === 3) { S('rect', { x: -20, y: -20, width: 40, height: 52, rx: 6, fill: tono(color, -.6) }, g); S('rect', { x: -20, y: -26, width: 40, height: 52, rx: 6, fill: degradado(color) }, g); linea('M-10 -8 H10 M-10 6 H4', F, 3, g); return o; }
+  S('rect', { x: -20, y: -26, width: 40, height: 52, rx: 6, fill: relleno || F, stroke: color, 'stroke-width': 3 }, g); linea('M-10 -8 H10 M-10 6 H4', color, 3, g); return o; }
 function seudo(n) { let s = n * 9301 + 49297; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
-const palabra = (p, t) => { const e = texto(p, 960, 905, t, 68, V, 700); e.setAttribute('letter-spacing', '2'); return e; };
+const banda = g => g.banda || g;
+function ajusta(e, max) { const w = e.getComputedTextLength(); if (w > (max || 1800)) e.setAttribute('font-size', parseFloat(e.getAttribute('font-size')) * (max || 1800) / w); return e; }
+const palabra = (p, t) => { const e = texto(banda(p), 960, K > 1 ? 850 : 905, t, 68 * K, BLANCO, 700); e.setAttribute('letter-spacing', '2'); return ajusta(e); };
 
 const ESCENAS = [];
 /* 0 · Título */
 ESCENAS.push(g => {
-  const a = texto(g, 960, 520, '¿Para qué existe', 76, V, 400), b = texto(g, 960, 625, 'Traza FI?', 112, V, 700);
-  const l = linea('M700 690 C820 650 1100 730 1220 690', O, 8, g), p = circ(g, 0, 0, 13, O);
+  const h = banda(g), a = ajusta(texto(h, 960, K > 1 ? 400 : 520, '¿Para qué existe', 76 * K, BLANCO, 400)), b = ajusta(texto(h, 960, K > 1 ? 720 : 625, 'Traza FI?', 112 * K, BLANCO, 700));
+  const sub = S('g', { transform: K > 1 ? 'translate(-960 -480) scale(2)' : '' }, h), l = linea('M700 690 C820 650 1100 730 1220 690', O, K > 1 ? 5 : 8, sub), p = circ(sub, 0, 0, K > 1 ? 9 : 13, O);
   return (P, T) => { op(a, eo(T / .8)); op(b, eo((T - .5) / .8)); const k = eio((T - .9) / 1.5); traza(l, k); const q = en(l, k); mueve(p, q.x, q.y); op(p, T > .9 ? 1 : 0); };
 });
 /* 1 · Todo es un camino… y la misma pregunta */
@@ -52,12 +68,12 @@ ESCENAS.push(g => {
     'M150 560 C560 470 860 650 1200 550 S1600 520 1770 580', 'M150 710 C500 800 800 620 1160 720 S1580 790 1770 720', 'M150 850 C540 770 880 910 1220 840 S1620 810 1770 860'];
   const cue = ['reinscribirse', 'titularse', 'pedir una constancia', 'convocar', 'llevar un asunto'], alto = [.62, .38, .7, .45, .55];
   const base = d.map(x => linea(x, G, 5, g)), puntos = d.map(() => circ(g, 0, 0, 13, V));
-  const q = ['¿dónde?', '¿quién?', '¿qué sigue?'].map((t, i) => texto(g, 0, 0, t, 60, O, 700));
+  const q = ['¿dónde?', '¿quién?', '¿qué sigue?'].map((t, i) => K > 1 ? ajusta(texto(banda(g), 960, 850, t, 180, O, 700)) : texto(g, 0, 0, t, 60, O, 700));
   return (P) => {
     const duda = P('la misma pregunta', 1.2);
     d.forEach((_, i) => { const k = eio(P(cue[i], 2.6)) * alto[i]; traza(base[i], eo(P(cue[i], 1.6))); const pt = en(base[i], k); const lat = duda ? 1 + .25 * Math.sin(duda * 40 + i) * (1 - duda) : 1;
       mueve(puntos[i], pt.x, pt.y, lat); op(puntos[i], P(cue[i], .3)); puntos[i].setAttribute('fill', duda > .3 ? G2 : V); base[i].setAttribute('stroke-dasharray', ''); });
-    [['dónde va lo mío', 0], ['quién lo tiene', 2], ['qué sigue', 4]].forEach(([c, i], n) => { const k = eo(P(c, .6)); const pt = en(base[i], alto[i]); q[n].setAttribute('x', pt.x + 30); q[n].setAttribute('y', pt.y - 34 - 10 * k); op(q[n], k); });
+    [['dónde va lo mío', 0], ['quién lo tiene', 2], ['qué sigue', 4]].forEach(([c, i], n) => { const k = eo(P(c, .6)); const pt = en(base[i], alto[i]); if (K > 1) { op(q[n], k * (1 - (n < 2 ? P(['quién lo tiene', 'qué sigue'][n], .3) : 0))); return; } q[n].setAttribute('x', pt.x + 30); q[n].setAttribute('y', pt.y - 34 - 10 * k); op(q[n], k); });
   };
 });
 /* 2 · Que cada trámite deje su traza */
@@ -81,7 +97,7 @@ ESCENAS.push(g => {
   const zig = linea(`M300 560 L${vx[0] - 70} ${vy[0]} L420 420 L${vx[1] - 70} ${vy[1]} L420 690 L${vx[2] - 70} ${vy[2]} L300 560`, G, 4, g, { 'stroke-dasharray': '4 14' });
   const vent = vx.map((x, i) => { const v = S('g', {}, g); S('rect', { x: -52, y: -52, width: 104, height: 104, rx: 10, fill: F, stroke: V2, 'stroke-width': 5 }, v); const c = S('rect', { x: -38, y: -38, width: 76, height: 0, fill: G }, v); mueve(v, x, vy[i]); return [v, c]; });
   const rutas = vx.map((x, i) => linea(`M340 560 C640 ${560 + (vy[i] - 560) * .1} 820 ${vy[i]} ${x - 62} ${vy[i]}`, O, 6, g));
-  const yo = persona(g, V), doc = vx.map(() => hoja(g, O, '#FBF6E3'));
+  const yo = persona(g, V), doc = vx.map(() => hoja(g, O, CLARO));
   const pal = palabra(g, 'una sola vez');
   return (P, T) => {
     const cansa = cl(T / 3.2), vuelve = P('que camine la información', 1);
@@ -120,7 +136,7 @@ ESCENAS.push(g => {
   const anillo = circ(g, 1380, 430, 150, 'none', G, 8), arco = linea('M1380 280 A150 150 0 1 1 1379.9 280', O, 14, g), aguja = linea('M0 0 V-104', V, 8, g), ag2 = linea('M0 0 H64', V, 8, g); circ(g, 1380, 430, 10, V);
   const bandeja = linea('M420 800 V850 H740 V800', V, 7, g), firma = linea('M470 818 C500 770 520 850 548 800 S590 780 610 818 S660 790 700 812', O, 6, g);
   const llegan = [[160, 700], [580, 640], [990, 760]].map(([x, yy]) => linea(`M${x} ${yy} Q${(x + 580) / 2} 760 580 790`, O, 5, g, { 'stroke-dasharray': '2 12' }));
-  const pal = palabra(g, 'tiempo'); pal.setAttribute('x', 1380); pal.setAttribute('y', 690);
+  const pal = palabra(g, 'tiempo'); K > 1 || pal.setAttribute('x', 1380); K > 1 || pal.setAttribute('y', 690);
   return (P, T) => {
     op(pal, eo(P('ganas tiempo', .6))); const ganado = eio(P('ganas tiempo', 9)) * .42; traza(arco, ganado); op(anillo, 1);
     mueve(aguja, 1380, 430, 1, ganado * 360); mueve(ag2, 1380, 430, 1, ganado * 30);
@@ -135,7 +151,7 @@ ESCENAS.push(g => {
   const dots = pts.map(() => circ(g, 0, 0, 15, V2)), quien = persona(g, AMB), lazo = linea('M0 0', AMB, 4, g, { 'stroke-dasharray': '3 12' });
   const filas = [[1080, 1330], [1190, 1500], [1250, 1640]], barras = filas.map(([a, b], i) => S('rect', { x: a, y: 300 + i * 80, width: b - a, height: 36, rx: 18, fill: G }, g));
   const comun = S('rect', { x: 1250, y: 280, width: 80, height: 236, rx: 14, fill: O, opacity: .85 }, g);
-  const cam = linea('M300 800 H1500', V, 6, g), fin = linea('M1500 800 A46 46 0 1 1 1499.9 800', O, 8, g), pal = palabra(g, 'orden'); mueve(fin, 46, 0); pal.setAttribute('y', 935);
+  const cam = linea('M300 800 H1500', V, 6, g), fin = linea('M1500 800 A46 46 0 1 1 1499.9 800', O, 8, g), pal = palabra(g, 'orden'); mueve(fin, 46, 0); K > 1 || pal.setAttribute('y', 935);
   return (P, T) => {
     const k = eio(P('ganas orden', 1.3)); op(pal, eo(P('ganas orden', .6)));
     const det = P('Ves qué está detenido', .5);
@@ -152,14 +168,14 @@ ESCENAS.push(g => {
   for (let i = 0; i < n; i++) { const x = 560 + i * 200, y = 600; lazos.push(linea(`M${x} ${y - 78} V${y - 118}`, V2, 4, g)); gente.push(persona(g, V)); const t = S('g', {}, g); S('rect', { x: -26, y: -26, width: 52, height: 52, rx: 9, fill: F, stroke: V, 'stroke-width': 5 }, t); linea('M-13 0 H13', V, 4, t); tareas.push(t); evid.push(circ(g, x + 34, y - 190, 9, O));
     lauros.push(linea(`M${x - 22} ${y + 98} L${x - 6} ${y + 114} L${x + 26} ${y + 82}`, O, 5, g)); }
   const gira = [linea('M860 850 C900 800 1020 800 1060 850', O, 6, g), linea('M1060 870 C1020 920 900 920 860 870', O, 6, g)], fl = [linea('M1040 826 L1062 852 L1030 858', O, 6, g), linea('M880 894 L858 868 L890 862', O, 6, g)];
-  const pal = palabra(g, 'ganar · ganar'); pal.setAttribute('x', 1330); pal.setAttribute('y', 880);
+  const pal = palabra(g, 'ganar · ganar'); K > 1 || pal.setAttribute('x', 1330); K > 1 || pal.setAttribute('y', 880);
   return (P, T) => {
     const rep = eio(P('Con los catálogos de comisiones', 1.6)), ded = P('Una persona dedicada', .6);
     mueve(sat, mix(300, 300, rep) + (1 - rep) * 4 * Math.sin(T * 30), 430 + (1 - rep) * 3 * Math.cos(T * 27)); op(sat, 1 - .55 * rep);
     for (let i = 0; i < n; i++) { const x = 560 + i * 200, y = 600, a = T * (2.2 + i * .35) + i, ox = 300 + (95 + 18 * Math.sin(T * 5 + i)) * Math.cos(a), oy = 420 + (95 + 18 * Math.cos(T * 4 + i)) * Math.sin(a);
       const k = eio(P('Con los catálogos de comisiones', 1.2, .25 + i * .16)); mueve(tareas[i], mix(ox, x, k), mix(oy, y - 160, k), 1, (1 - k) * a * 40); mueve(gente[i], x, y); op(gente[i], eo(P('Con los catálogos de comisiones', .6, i * .12)));
       traza(lazos[i], eo(P('responsable', .5, i * .06))); op(evid[i], eo(P('y evidencia', .4, i * .06)));
-      const luz = ded && i === 2; tareas[i].firstChild.setAttribute('stroke', luz ? O : V); tareas[i].firstChild.setAttribute('fill', luz ? '#FBF6E3' : F);
+      const luz = ded && i === 2; tareas[i].firstChild.setAttribute('stroke', luz ? O : V); tareas[i].firstChild.setAttribute('fill', luz ? CLARO : F);
       traza(lauros[i], eio(P('reconocido en su PROED', .5, i * .1))); }
     gira.forEach((c, i) => traza(c, eio(P('Ganar, ganar', .7, i * .5)))); fl.forEach((c, i) => traza(c, P('Ganar, ganar', .25, .6 + i * .5))); op(pal, eo(P('Ganar, ganar', .6)));
   };
@@ -189,7 +205,7 @@ ESCENAS.push(g => {
   const burb = linea('M200 380 H560 A30 30 0 0 1 590 410 V560 A30 30 0 0 1 560 590 H300 L240 650 V590 H200 A30 30 0 0 1 170 560 V410 A30 30 0 0 1 200 380 Z', V, 6, g);
   const ren = [linea('M220 440 H530', V2, 7, g), linea('M220 490 H500', V2, 7, g), linea('M220 540 H400', V2, 7, g)];
   const l1 = linea('M610 490 H860', O, 6, g), l2 = linea('M1060 490 H1290', O, 6, g);
-  const asis = S('g', {}, g); circ(asis, 0, 0, 86, F, V, 6); linea('M0 -44 C6 -10 10 -6 44 0 C10 6 6 10 0 44 C-6 10 -10 6 -44 0 C-10 -6 -6 -10 0 -44 Z', O, 5, asis, { fill: '#FBF6E3' }); mueve(asis, 960, 490);
+  const asis = S('g', {}, g); circ(asis, 0, 0, 86, F, V, 6); linea('M0 -44 C6 -10 10 -6 44 0 C10 6 6 10 0 44 C-6 10 -10 6 -44 0 C-10 -6 -6 -10 0 -44 Z', O, 5, asis, { fill: CLARO }); mueve(asis, 960, 490);
   const llave = S('g', {}, g); circ(llave, -18, 0, 15, F, O, 6); linea('M-3 0 H34 M20 0 V12 M32 0 V10', O, 6, llave);
   const sitio = linea('M1330 300 C1560 300 1500 480 1700 480 S1500 700 1330 700', G, 5, g), nodos = [.1, .28, .46, .62, .8, .95].map(p => { const q = en(sitio, p); return circ(g, q.x, q.y, 17, F, G, 5); }), mios = [1, 2, 4];
   const conf = S('g', {}, g); circ(conf, 0, 0, 40, F, O, 6); const palo = linea('M-16 2 L-4 14 L18 -12', O, 7, conf); mueve(conf, 1175, 490);
@@ -221,7 +237,7 @@ ESCENAS.push(g => {
   const r = seudo(3), cam = linea('M260 620 C520 420 760 760 1000 560 S1460 380 1660 540', G, 4, g), oro = linea('M260 620 C520 420 760 760 1000 560 S1460 380 1660 540', O, 9, g);
   const ramas = ['M960 760 V600', 'M960 660 C960 600 900 590 880 540', 'M960 640 C960 580 1030 570 1050 510', 'M960 600 C960 540 940 500 960 450'].map(d => linea(d, V2, 6, g));
   const N = 26, cod = []; for (let i = 0; i < N; i++) { const fila = i % 9, sang = [0, 1, 2, 2, 1, 2, 3, 1, 0][fila]; cod.push({ x: 560 + sang * 46 + Math.floor(i / 9) * 280, y: 250 + fila * 44, w: 70 + r() * 130, e: S('rect', { x: 0, y: -7, width: 10, height: 14, rx: 7, fill: G2 }, g) }); }
-  const marca = texto(g, 960, 850, 'Traza FI', 120, V, 700), sub = texto(g, 960, 915, 'Facultad de Ingeniería · UAEMéx', 34, V2, 400), pt = circ(g, 0, 0, 15, O);
+  const marca = texto(banda(g), 960, K > 1 ? 880 : 850, 'Traza FI', K > 1 ? 300 : 120, BLANCO, 700), sub = ajusta(texto(banda(g), 960, K > 1 ? 1030 : 915, 'Facultad de Ingeniería · UAEMéx', 34 * K, V2, 400)), pt = circ(g, 0, 0, 15, O);
   return (P, T) => {
     const crece = P('hecha en la Facultad', 1), fuera = P('Más que solo líneas', .6); ramas.forEach((b, i) => { traza(b, eio(P('y crece con lo que', 1, i * .25)) || (i === 0 ? eio(crece) : 0)); b.style.opacity = (b.style.opacity === '0' ? 0 : 1) * (1 - fuera); });
     const viva = eio(P('es la memoria viva', 1.6)), huella = P('la huella de cada paso', 3);
@@ -232,12 +248,31 @@ ESCENAS.push(g => {
 });
 
 /* Motor: una escena por párrafo, con fundido entre una y otra. */
-let grupos = [], pintan = [], inicio = [], total = 0, subt = null;
-function preparar(guion, conSubtitulos) {
-  svg.textContent = ''; grupos = []; pintan = []; inicio = []; total = 0;
+let grupos = [], pintan = [], inicio = [], total = 0, subt = null, pildora = null, trozos = [];
+function fondo() {
   S('rect', { width: 1920, height: 1080, fill: F });
-  guion.forEach((p, i) => { const g = S('g', { opacity: 0 }); grupos.push(g); pintan.push(ESCENAS[i](g)); inicio.push(total); total += p.dur; });
-  subt = conSubtitulos ? texto(svg, 960, 1036, '', 38, '#4F5A53', 400) : null; window.GUION_ = guion; return total;
+  if (TEMA !== 3) return;
+  const d = svg.querySelector('defs') || S('defs', {}, svg), v = S('linearGradient', { id: 'piso', x1: 0, y1: 0, x2: 0, y2: 1 }, d);
+  S('stop', { offset: 0, 'stop-color': F, 'stop-opacity': 1 }, v); S('stop', { offset: .45, 'stop-color': F, 'stop-opacity': .25 }, v); S('stop', { offset: 1, 'stop-color': F, 'stop-opacity': 0 }, v);
+  const luz = S('radialGradient', { id: 'luz', cx: '50%', cy: '62%', r: '60%' }, d); S('stop', { offset: 0, 'stop-color': '#3A5240', 'stop-opacity': .55 }, luz); S('stop', { offset: 1, 'stop-color': F, 'stop-opacity': 0 }, luz);
+  S('rect', { y: 300, width: 1920, height: 780, fill: 'url(#luz)' });
+  const p = S('g', { stroke: '#2C3F32', fill: 'none' });
+  for (let x = -4200; x <= 4200; x += 300) { const e = S('path', { d: `M${960 + x * .1} 470 L${960 + x} 1080` }, p); e.setAttribute('stroke-width', 2.5); }
+  for (let i = 1; i <= 9; i++) { const e = S('path', { d: `M0 ${470 + 610 * Math.pow(i / 9, 2.2)} H1920` }, p); e.setAttribute('stroke-width', 2.5); }
+  S('rect', { y: 468, width: 1920, height: 330, fill: 'url(#piso)' });
+}
+function preparar(guion, conSubtitulos, version) {
+  configurar(version || 1); svg.textContent = ''; grupos = []; pintan = []; inicio = []; total = 0;
+  fondo();
+  guion.forEach((p, i) => { const g = S('g', { opacity: 0 }); let dentro = g;
+    if (K > 1) { dentro = S('g', { transform: 'translate(268.8 6) scale(.72)' }, g); dentro.banda = S('g', {}, g); }
+    if (TEMA === 3) g.style.filter = 'drop-shadow(0 0 9px rgba(227,224,122,.30))';
+    grupos.push(g); pintan.push(ESCENAS[i](dentro)); inicio.push(total); total += p.dur; });
+  if (conSubtitulos) { if (TEMA === 3) { pildora = S('rect', { y: K > 1 ? 950 : 996, height: K > 1 ? 122 : 58, rx: K > 1 ? 61 : 29, fill: '#1A241D', opacity: 0 }); }
+    subt = texto(svg, 960, K > 1 ? (TEMA === 3 ? 1042 : 1046) : 1036, '', K > 1 && TEMA === 3 ? 92 : 38 * K, TEMA === 3 ? '#FFFFFF' : '#4F5A53', TEMA === 3 ? 700 : 400); }
+  const tope = K > 1 ? 30 : 66;
+  trozos = guion.map(p => { const pal = p.texto.split(/\s+/), r = []; let a = 0, t = ''; pal.forEach((w, i) => { if (t && (t + ' ' + w).length > tope) { r.push([a, t]); a = i; t = w; } else t = t ? t + ' ' + w : w; }); r.push([a, t]); return r; });
+  window.GUION_ = guion; return total;
 }
 function cueSeg(p, frase) { const t = p.texto, i = t.indexOf(frase); if (i < 0) { console.error('frase no encontrada: ' + frase); return 0; } const antes = t.slice(0, i).split(/\s+/).filter(Boolean).length, todas = t.split(/\s+/).length; return antes / todas * (p.dur - (p.cola || PAUSA)); }
 window.pintar = function (t) {
@@ -246,7 +281,11 @@ window.pintar = function (t) {
   const p = guion[k], T = t - inicio[k], ultimo = k === guion.length - 1;
   grupos[k].setAttribute('opacity', Math.min(cl(T / .45), ultimo ? 1 : cl((p.dur - T) / .4)));
   pintan[k]((frase, largo, retraso) => cl((T - cueSeg(p, frase) - (retraso || 0)) / (largo || 1)), T, p.dur);
-  if (subt) { const pal = p.texto.split(/\s+/), habla = p.dur - (p.cola || PAUSA), n = Math.min(pal.length - 1, Math.floor(T / habla * pal.length)), a = Math.floor(n / 11) * 11; subt.textContent = k === 0 ? '' : pal.slice(a, a + 11).join(' '); }
+  if (subt) { const habla = p.dur - (p.cola || PAUSA), n = Math.min(p.texto.split(/\s+/).length - 1, Math.floor(T / habla * p.texto.split(/\s+/).length));
+    let x = ''; for (const [a, tx] of trozos[k]) if (a <= n) x = tx;
+    if (k === 0 || (ultimo && K > 1 && T > cueSeg(p, 'que damos juntos') + 1.4)) x = '';
+    subt.textContent = x;
+    if (pildora) { const w = x ? subt.getComputedTextLength() + 64 * (K > 1 ? 1.6 : 1) : 0; pildora.setAttribute('x', 960 - w / 2); pildora.setAttribute('width', w); pildora.setAttribute('opacity', x ? .92 : 0); } }
 };
 window.preparar = preparar;
 </script>
