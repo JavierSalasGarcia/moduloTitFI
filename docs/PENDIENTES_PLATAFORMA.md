@@ -25,6 +25,15 @@ se hace cuando el responsable del sitio lo pide.
   29 párrafos del video 27 (`coordinacion/acreditaciones/01`; no tiene ninguno grabado y nunca se ha generado); recordatorios de corte; campos de las cédulas
   del CONAIC; impedir el envío de la comisión después de iniciado el año, si el responsable lo pide; ajustar con lo que
   devuelvan las coordinaciones (D5 a D7). Sin probar en producción con sesión.
+- **GEA de ISES 5º periodo al catálogo de planes** (2026-12-25, oficio DEP/1175/2026). El responsable pidió dejarlo
+  **pendiente hasta que las guías tengan el sello de la DEP** (hoy solo tienen opinión técnica favorable; falta su
+  dictaminación por los Consejos Académico y de Gobierno). Son GEA del plan **ISES 2024 vigente**; las 7 UUAA ya tienen su
+  Programa cargado, así que solo falta su `guia_evaluacion`. Cuando lleguen oficializadas: dejar cada PDF en
+  `storage/planes/ISES/` con el nombre indicado, agregar su renglón al manifiesto y correr `tools/planes/cargar.py`
+  (ver `docs/PLANES_DE_ESTUDIO.md`). Archivos esperados: `GEA_15991` Circuitos eléctricos y electrónicos,
+  `GEA_15994` Mecánica de fluidos, `GEA_15993` Ingeniería térmica, `GEA_15992` Geometría solar y solarimetría,
+  `GEA_15996` Tecnología del hidrógeno, `GEA_15995` Mecánica de materiales, `GEA_15214` Inglés 8 (estas dos últimas ya
+  tenían GEA aprobada aparte). Los PDF están en un SharePoint privado de la UAEMéx; los aporta el responsable.
 - **Reestructuraciones de planes de estudio** (2026-12-23). Falta una vista de seguimiento como las del Plan de Desarrollo
   y Acreditaciones. Antes de programarla hay que definir con el responsable las etapas, quién captura y quién valida.
   No se ha escrito nada.
