@@ -24,11 +24,12 @@ y el manual escribe «Menú → Trámites → Pedir apoyo a un área» con el me
   y seguro (escapa todo; títulos, listas, notas, tablas, código, enlaces, capturas). `ManualController.php`: `/manual`,
   `/manual/guia/{n}`, `/manual/tema/{slug}`, `/manual/pdf/{clave}`.
 - Encabezado de cada tema (entre `---`): `titulo`, `resumen`, `roles` (quién lo ve en el sitio; vacío = todos), `orden`,
-  `pdf` (en qué PDF entra: un rol, `todos`, o la clave de un actor), `guias` (números de las guías que acompañan al PDF de un
+  `pdf` (en qué PDF entra: un rol, `todos` (los de rol), `siempre` (los 12, también los de actor y el del MCP) o la clave de un actor), `guias` (números de las guías que acompañan al PDF de un
   actor), `requiere: mcp` (solo cuentas autorizadas para el MCP), `condicion` (método estático: el tema solo lo ve quien la pasa) y,
   en los actores, `funciones` (rutas del menú que explica su PDF, o `todas` menos las de `omite`).
 - Roles: `rol-<rol>.md`. Actores de trámite: `actor-<clave>.md` (egresado, sinodal-externo, jefatura-titulacion, subdireccion).
-  MCP: `mcp.md`. Para todos: `primeros-pasos.md`.
+  MCP: `mcp.md`. Para todos: `primeros-pasos.md` y `notificaciones-dispositivos.md` (cómo recibir notificaciones en Android,
+  iPhone, Mac y PC; el responsable pidió que esté en **todos** los manuales, sus capturas las toma `capturas_notificaciones.py`).
 - Capturas del manual del MCP (pantallas de Antigravity): se guardan a mano como `public/assets/manual/mcp/<nombre>.jpg` con
   los nombres que usa `mcp.md`; mientras no existan, el manual simplemente no las muestra.
 

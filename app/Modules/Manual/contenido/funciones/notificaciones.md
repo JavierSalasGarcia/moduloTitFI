@@ -8,7 +8,7 @@ Primero aparece «Pendientes por hacer», agrupado por tema: toca uno y llegas d
 2. Pulsa «Ir» para abrir la página de la que habla.
 3. Si ya no necesitas revisar las demás, usa «Marcar todo como leído».
 
-### Recibirlas en tu teléfono
+### Recibirlas en tu teléfono o computadora
 
 1. Entra a {{menu:perfil}}, abre la pestaña «Avisos y teléfono» y toca «Cómo instalarla y activar notificaciones».
 2. Pulsa «Instalar Traza FI». En iPhone, abre la página en Safari, toca Compartir y elige «Agregar a pantalla de inicio».
@@ -18,4 +18,5 @@ Primero aparece «Pendientes por hacer», agrupado por tema: toca uno y llegas d
 - Marcar un mensaje como leído no quita el pendiente: ese desaparece cuando lo atiendes.
 - El correo solo te alerta; el detalle está aquí.
 - En iPhone se necesita iOS 16.4 o posterior.
+- Los pasos para cada dispositivo están en [Recibir notificaciones en Android, iPhone, Mac o PC](manual/tema/notificaciones-dispositivos).
 - Para dejar de recibirlas en ese equipo, usa «Desactivar en este dispositivo».

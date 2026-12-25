@@ -58,6 +58,8 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 - Los PDF de ayuda explican **todas** las funciones de su público, no una muestra (2026-12-24). Diseño sobrio: escudos en la portada y
   marca de agua muy tenue en el interior, sin competir con el texto.
 - Al explicar comisiones y acreditaciones se resalta el riesgo de no hacerlas, sin nombrar a ningún programa ni decir que alguno no se acreditó.
+- **Todos** los manuales explican cómo recibir notificaciones en Android, iPhone, Mac y PC (2026-12-25): tema `notificaciones-dispositivos.md`,
+  con `pdf: siempre`. Un PDF nuevo también lo lleva.
 - Titulación: 28 PDF. Un manual por opción o modalidad solo para quien se titula o gradúa, y uno general por cada otro papel.
 
 ## 5. Tutoriales en video (`docs/TUTORIALES_VIDEO.md`)

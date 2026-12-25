@@ -55,9 +55,9 @@ Para no dibujarla cada vez, guárdala en {{menu:perfil}}, «Mi garabato de firma
 - Nunca compartas tu contraseña ni un código que te llegue por correo. Nadie de la Facultad te los pedirá.
 - Si olvidaste tu contraseña, usa «¿Olvidaste tu contraseña?» en la página de acceso.
 
-## Traza FI en tu teléfono
+## Traza FI y sus notificaciones en tu teléfono y computadora
 
-Traza FI se instala como aplicación desde el navegador y te avisa con notificaciones. Los pasos para iPhone y Android están en la guía «¿Cómo tener Traza FI en tu teléfono y recibir sus notificaciones?» y en tu perfil, apartado «Avisos y teléfono».
+Traza FI se instala como aplicación desde el navegador y te avisa con notificaciones. Los pasos para Android, iPhone, Mac y PC están en [Recibir notificaciones en Android, iPhone, Mac o PC](manual/tema/notificaciones-dispositivos), en este mismo manual. Actívalas desde el primer día: así te enteras a tiempo de lo que espera algo de ti.
 
 ## Si algo no aparece
 

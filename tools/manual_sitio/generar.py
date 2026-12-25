@@ -117,7 +117,9 @@ def convertir(md, menu, faltantes):
         if m:
             archivo = os.path.join(CAPTURAS, m.group(2) + '.jpg')
             if os.path.isfile(archivo):
-                lineas += ['', '![%s](%s){width=92%%}' % (m.group(1), archivo.replace('\\', '/')), '']
+                # Las de notificaciones, más chicas y sin flotar: cada una va justo debajo de sus pasos.
+                chica = m.group(2).startswith('notificaciones/')
+                lineas += ['', '![%s](%s){width=%s}' % (m.group(1), archivo.replace('\\', '/'), '68%' if chica else '92%') + ('\\' if chica else ''), '']
             else:
                 faltantes.append(m.group(2))
             continue
@@ -243,8 +245,9 @@ def componer(clave, catalogo, guias, todos_temas):
     menu = Menu(catalogo, rol)
     titulo = 'Manual de Traza FI'
     partes = []
-    propios = [(k, v) for k, v in todos_temas.items() if clave in [x.strip() for x in v[0].get('pdf', '').split(',')] or (es_rol and v[0].get('pdf') == 'todos')]
-    propios.sort(key=lambda kv: int(kv[1][0].get('orden', 50)))
+    propios = [(k, v) for k, v in todos_temas.items() if clave in [x.strip() for x in v[0].get('pdf', '').split(',')] or v[0].get('pdf') == 'siempre' or (es_rol and v[0].get('pdf') == 'todos')]
+    # «siempre» entra en los 12 PDF; en los de actor va después del tema propio, que da el título y las funciones.
+    propios.sort(key=lambda kv: (not es_rol and kv[1][0].get('pdf') == 'siempre', int(kv[1][0].get('orden', 50))))
     for k, (_, cuerpo) in propios:
         partes.append(convertir(cuerpo, menu, faltantes).replace('\n##', '\n#').replace('##', '#', 1) if False else convertir(cuerpo, menu, faltantes))
     if es_rol:
