@@ -1,4 +1,4 @@
-Aquí están tus materias del semestre, cada una con tu porcentaje de asistencia y cuántas asistencias, faltas y justificadas llevas. Abajo, en «Justificantes», están los que solicitaste y los que te emitieron.
+Aquí están tus materias del semestre, cada una con tu porcentaje de asistencia y cuántas asistencias, faltas y justificadas llevas. Con cinco sesiones o más te dice cuántas faltas te quedan para no bajar de 80 %; si ya bajaste, cuántas clases seguidas necesitas para recuperarlo, y te llega un aviso. Abajo, en «Justificantes», están los que solicitaste y los que te emitieron.
 
 ### Entrar a un grupo
 

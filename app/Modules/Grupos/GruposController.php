@@ -102,6 +102,7 @@ final class GruposController extends Base
         $acuerdo = Acuerdos::vigente((int) $g['id']);
         $this->vista('grupo', ['titulo' => $g['materia'], 'g' => $g, 'alumnos' => Grupos::alumnos((int) $g['id']), 'pendientes' => Grupos::alumnos((int) $g['id'], 'pendiente'), 'acuerdo' => $acuerdo,
             'cuentas' => Asistencias::cuentas((int) $g['id']), 'sesiones' => Asistencias::sesiones((int) $g['id']), 'justificantes' => Justificantes::delGrupo($g),
+            'riesgo' => \App\Modules\Grupos\Services\Riesgo::delGrupo($g), 'relacion' => \App\Modules\Grupos\Services\RelacionAsistencia::ultima($g),
             'enlace' => $this->enlaceUnirse($g), 'programa' => Grupos::programas()[$g['programa']]['nombre'] ?? $g['programa']]);
     }
 

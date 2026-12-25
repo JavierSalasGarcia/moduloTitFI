@@ -1,5 +1,5 @@
 <?php /** @var string $periodo @var array $periodos @var array $ventana @var array $total @var string $programa @var string $materia @var array $porMateria @var array $detalle
- * @var int $nGrupos @var array $asignaturas @var array $examenes @var array $disponibilidades @var array $errores */
+ * @var int $nGrupos @var array $asignaturas @var array $examenes @var array $disponibilidades @var array $errores @var array $uso */
 use App\Core\Auth;
 use App\Modules\Grupos\Services\Clases;
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
@@ -9,7 +9,7 @@ $si = static fn($v, string $txt = 'Sí'): string => $v ? '<span class="chip esta
 $tiposFinales = array_diff_key(Clases::EXAMENES, array_flip(Clases::PARCIALES)); ?>
 <style>.ca-sec{padding:20px;margin-bottom:18px}.ca-sec h2{margin-top:0;font-size:18px}.ca-fila{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.ca-fila label{margin:0}</style>
 <form method="get" action="<?= url('clases/administracion') ?>" class="ca-fila" style="margin-bottom:16px"><label>Semestre<select name="periodo" onchange="this.form.submit()"><?php foreach ($periodos as $p): ?><option<?= $p === $periodo ? ' selected' : '' ?>><?= e($p) ?></option><?php endforeach; ?></select></label>
-  <a class="btn" href="<?= url('acuerdos-evaluacion?ver=todos') ?>">Todos los grupos</a><a class="btn" href="<?= url('acuerdos-evaluacion/cargar') ?>">Cargar grupos con Excel</a><a class="btn" href="<?= url('clases/administracion/tutoria?periodo=' . rawurlencode($periodo)) ?>">Parciales para tutoría</a></form>
+  <a class="btn" href="<?= url('acuerdos-evaluacion?ver=todos') ?>">Todos los grupos</a><a class="btn" href="<?= url('acuerdos-evaluacion/cargar') ?>">Cargar grupos con Excel</a><a class="btn" href="<?= url('clases/administracion/tutoria?periodo=' . rawurlencode($periodo)) ?>">Parciales para tutoría</a><a class="btn" href="<?= url('clases/administracion/alerta?periodo=' . rawurlencode($periodo)) ?>">Alerta temprana</a></form>
 
 <section class="card ca-sec" id="avance">
   <h2>Avance del semestre <?= e($periodo) ?></h2>
@@ -28,6 +28,14 @@ $tiposFinales = array_diff_key(Clases::EXAMENES, array_flip(Clases::PARCIALES));
       <td style="text-align:center"><?= $r['grupos'] ?></td><?= $celda($r['horario'], $r['grupos']) . $celda($r['planeacion'], $r['grupos']) . $celda($r['acuerdo'], $r['grupos']) . $celda($r['evidencias'], $r['grupos']) ?></tr><?php endforeach; ?>
   <?php endif; ?>
   </tbody></table></div>
+  <?php endif; ?>
+</section>
+
+<section class="card ca-sec" id="pase-de-lista">
+  <h2>Pase de lista en Traza FI</h2>
+  <?php if (!$uso['total']): ?><p style="margin:0">Todavía no hay grupos cargados en este semestre.</p><?php else: ?>
+  <p style="margin-top:0"><strong><?= (int) $uso['con_lista'] ?> de <?= (int) $uso['total'] ?></strong> grupos han pasado lista al menos una vez y <strong><?= (int) $uso['recientes'] ?></strong> lo hicieron en los últimos 14 días.</p>
+  <a class="btn" href="<?= url('clases/administracion/uso?periodo=' . rawurlencode($periodo)) ?>">Ver grupo por grupo</a>
   <?php endif; ?>
 </section>
 

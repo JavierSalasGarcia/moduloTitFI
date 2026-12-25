@@ -13,10 +13,13 @@ Si un grupo no aparece, créalo con «Agregar mi primer grupo» o «Agregar otro
 2. Escanea el QR de cada alumno o márcalo en la lista, y guarda.
 3. Confirma el tema que se vio.
 
+Si algún alumno va abajo de 80 % de asistencia, el paso 1 lo indica con «En riesgo»; presiónalo para ver quiénes son. Traza FI le avisa a cada uno.
+
 ### Al terminar el curso
 
 1. En el paso 4 presiona «Subir evidencias».
 2. Sube una carpeta comprimida, pega el enlace de tu carpeta en la nube o indica que las entregas en papel.
+3. En la página del grupo, en «Relación de asistencia», presiona «Firmar la relación»: queda en «Firmas» un PDF con las asistencias, faltas y porcentaje de cada alumno, con tu firma.
 
 - Cuando se abre el registro, aparece «Llenar mi disponibilidad». Puedes cambiarla hasta la fecha de cierre.
 - Los exámenes ordinario, extraordinario y a título los publica la Subdirección Académica; tú solo los consultas.

@@ -39,10 +39,12 @@ se hace cuando el responsable del sitio lo pide.
   vacaciones, en el sitio y por MCP. Hoy solo la convocatoria de reunión envía correo.
 - **NAB y CAP como destinatarios:** los núcleos registrados están casi vacíos; hace falta la lista de integrantes.
 
-- **Propuestas para «Mis clases»** (2026-12-24, sin aprobar): aviso al alumno cuando su asistencia baja del mínimo y cuántas faltas le
-  quedan; lista «en riesgo» para el profesor en la tarjeta del grupo; relación de asistencia de fin de semestre en PDF para firma;
-  alerta temprana para tutoría que cruce asistencia y parciales; y tablero de uso (qué grupos pasan lista) para la Subdirección.
-- Una cuenta que sea alumno y además dé clases ve el grupo «Mis clases» con dos opciones: «Mis asistencias» y otra «Mis clases» (sus grupos como profesor): decidir el nombre de esa segunda.
+- **Asistencia, umbrales de 60 % y 30 %** (2026-12-24): la alerta de asistencia usa solo el 80 %. Falta que el responsable confirme el
+  artículo y los porcentajes vigentes para extraordinario y título antes de mostrarlos al alumno y en la relación de asistencia.
+- **Relación de asistencia** (2026-12-24): el responsable no ha visto la muestra del PDF; decidir si además del profesor debe recibirla
+  alguien (coordinación o Control Escolar). Hoy solo la firma el profesor y queda en `/firmas`.
+- Una cuenta que sea alumno y además dé clases ve el grupo «Mis clases» con dos opciones: «Mis asistencias» y otra «Mis clases» (sus grupos
+  como profesor). Propuesta sin aprobar: que solo en ese caso la segunda se llame «Mis grupos».
 
 - Qué ven los alumnos dentro de «Recursos» de Titulación.
 - Fotografías de semitítulo: 3 con fondo blanco (lo que se le pide al pasante) o 2 con fondo gris claro (formato de integración del expediente). El Subdirector Académico lo verifica; después corregir sitio y manuales.

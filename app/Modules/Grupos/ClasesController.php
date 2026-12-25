@@ -37,6 +37,7 @@ final class ClasesController extends Base
                 $g['esta_semana'] = $n !== null && date('Y-m-d') <= date('Y-m-d', strtotime($semanas[$n]['lunes'] . ' +6 days')) ? (Clases::programa($g)['filas'][$n] ?? []) : [];
             }
             $g['evidencias'] = Evidencias::de((int) $g['id']);
+            $g['riesgo'] = (int) $g['sesiones'] >= \App\Modules\Grupos\Services\Riesgo::MIN_SESIONES ? count(\App\Modules\Grupos\Services\Riesgo::delGrupo($g)) : 0;
         }
         unset($g);
         $v = Disponibilidad::ventana();

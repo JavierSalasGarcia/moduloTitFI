@@ -1,9 +1,11 @@
-<?php /** @var array $g @var array $alumnos @var array $pendientes @var ?array $acuerdo @var array $cuentas @var array $sesiones @var array $justificantes @var string $enlace @var string $programa */
+<?php /** @var array $g @var array $alumnos @var array $pendientes @var ?array $acuerdo @var array $cuentas @var array $sesiones @var array $justificantes @var string $enlace @var string $programa @var array $riesgo @var ?array $relacion */
 use App\Core\Auth;
 use App\Modules\Grupos\Services\Acuerdos;
 use App\Modules\Grupos\Services\Justificantes;
 $id = (int) $g['id'];
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
+$enRiesgo = array_flip(array_column($riesgo, 'usuario_id'));
+$minimo = (int) \App\Modules\Grupos\Services\Riesgo::MINIMO;
 $firmados = count(array_filter($acuerdo['firmantes'] ?? [], static fn(array $f): bool => $f['estado'] === 'firmado'));
 ?>
 <style>
@@ -62,14 +64,24 @@ $firmados = count(array_filter($acuerdo['firmantes'] ?? [], static fn(array $f):
   </form>
   <?php endif; ?>
   <div class="gr-cab"><h3>Alumnos (<?= count($alumnos) ?>)</h3><?php if ($alumnos && $sesiones): ?><a class="btn btn-mini" href="<?= url("acuerdos-evaluacion/$id/asistencia/exportar") ?>"><?= icono('descargar') ?> Descargar asistencia</a><?php endif; ?></div>
+  <?php if ($riesgo): ?><p class="flash flash-alerta" id="riesgo" style="margin:0 0 12px"><strong><?= count($riesgo) === 1 ? '1 alumno va' : count($riesgo) . ' alumnos van' ?> abajo de <?= $minimo ?> % de asistencia:</strong> <?= e(implode('; ', array_map(static fn(array $r): string => $r['nombre'] . ' (' . $r['porcentaje'] . ' %)', $riesgo))) ?>. Traza FI le avisa a cada alumno cuando baja de ese porcentaje.</p><?php endif; ?>
   <?php if (!$alumnos): ?><p class="texto-suave" style="margin:0">Nadie se ha unido todavía. Comparte el código o proyecta el QR.</p>
   <?php else: ?>
   <form method="post" action="<?= url("acuerdos-evaluacion/$id/resolver") ?>"><?= $csrf ?>
   <div class="tabla-contenedor"><table class="tabla" data-no-cards data-no-sort><thead><tr><th style="width:34px"></th><th>Alumno</th><th class="gr-num">Asistencias</th><th class="gr-num">Justificadas</th><th class="gr-num">Faltas</th><th>Asistencia</th></tr></thead><tbody>
-    <?php foreach ($alumnos as $a): $c = $cuentas[(int) $a['usuario_id']]; ?><tr><td><input type="checkbox" name="alumno[]" value="<?= (int) $a['id'] ?>" aria-label="Marcar a <?= e($a['nombre']) ?>"></td><td><?= e($a['nombre']) ?></td><td class="gr-num"><?= $c['presentes'] ?></td><td class="gr-num"><?= $c['justificadas'] ?></td><td class="gr-num"><?= $c['faltas'] ?></td><td><?= $c['porcentaje'] === null ? '—' : '<strong>' . e((string) $c['porcentaje']) . ' %</strong>' ?></td></tr><?php endforeach; ?>
+    <?php foreach ($alumnos as $a): $c = $cuentas[(int) $a['usuario_id']]; ?><tr><td><input type="checkbox" name="alumno[]" value="<?= (int) $a['id'] ?>" aria-label="Marcar a <?= e($a['nombre']) ?>"></td><td><?= e($a['nombre']) ?><?= isset($enRiesgo[(int) $a['usuario_id']]) ? ' <span class="chip estado-pendiente">En riesgo</span>' : '' ?></td><td class="gr-num"><?= $c['presentes'] ?></td><td class="gr-num"><?= $c['justificadas'] ?></td><td class="gr-num"><?= $c['faltas'] ?></td><td><?= $c['porcentaje'] === null ? '—' : '<strong>' . e((string) $c['porcentaje']) . ' %</strong>' ?></td></tr><?php endforeach; ?>
   </tbody></table></div>
   <div class="acciones-formulario"><button class="btn btn-mini" name="accion" value="rechazar" data-confirmar="¿Quitar del grupo a los alumnos marcados? Sus asistencias se conservan.">Quitar marcados</button></div>
   </form>
+  <?php if ($sesiones): ?>
+  <div style="border-top:1px solid var(--gris-100);margin-top:14px;padding-top:14px" id="relacion">
+    <strong>Relación de asistencia</strong>
+    <p class="texto-suave" style="margin:4px 0 10px">Un PDF con las asistencias, justificadas, faltas y porcentaje de cada alumno hasta hoy. Al terminar el semestre, fírmala: queda en «Firmas» con tu firma y se puede verificar.</p>
+    <div class="gr-acc"><a class="btn" target="_blank" href="<?= url("acuerdos-evaluacion/$id/asistencia/relacion") ?>">Ver la relación (PDF)</a>
+      <form method="post" action="<?= url("acuerdos-evaluacion/$id/asistencia/relacion/firma") ?>"><?= $csrf ?><button class="btn btn-primario" data-confirmar="Se arma la relación con lo registrado hasta hoy y queda lista para tu firma. ¿Continuar?">Firmar la relación</button></form>
+      <?php if ($relacion): ?><a href="<?= url('firmas/' . (int) $relacion['id']) ?>">Última enviada a firma: <?= e(date('d/m/Y', (int) strtotime((string) $relacion['creado_en']))) ?> · <?= $relacion['estado'] === 'completada' ? 'firmada' : ($relacion['estado'] === 'en_ruta' ? 'falta tu firma' : e((string) $relacion['estado'])) ?></a><?php endif; ?></div>
+  </div>
+  <?php endif; ?>
   <?php endif; ?>
 </section>
 

@@ -71,6 +71,24 @@ los planes vigentes que puede impartir, en cuáles tiene definitividad y los blo
 le recomienda agregar más. La ventana la fija la administración en «Clases» (ajustes `clases_disponibilidad_periodo`, `_desde`,
 `_hasta`); fuera de ella el formulario no se muestra y lo enviado queda de solo lectura.
 
+## Alerta de asistencia y relación para firma
+
+`Services/Riesgo.php` concentra las reglas: mínimo de 80 % (`MINIMO`, el mismo que ya pintaba la barra del alumno), a partir de 5 sesiones
+(`MIN_SESIONES`) y nunca en posgrado.
+
+- **Alumno.** «Mis asistencias» y la página de la materia dicen cuántas faltas le quedan para no bajar de 80 % o cuántas clases seguidas
+  necesita para recuperarlo (`Riesgo::frase`). La primera vez que baja recibe una notificación dentro de Traza (`Riesgo::avisar`, columna
+  `gru_alumnos.aviso_asistencia`, migración 141); si se recupera, la marca se quita y un nuevo descenso vuelve a avisar. No se manda correo.
+  Se evalúa al guardar una lista (manual, Teams o en bloque) y al abrir la sesión siguiente, cuando la del QR ya quedó completa.
+- **Profesor.** El paso 1 de su tarjeta dice cuántos alumnos van «En riesgo» y la página del grupo los nombra. En «Relación de asistencia»
+  ve el PDF (`Services/RelacionAsistencia.php`: asistencias, justificadas, faltas y porcentaje por alumno) y con «Firmar la relación» lo deja
+  en `/firmas` → «Por firmar» a su nombre, como único firmante y sin avisos (`gru_grupos.relacion_solicitud_id` guarda la última).
+- **Subdirección Académica.** `clases/administracion/alerta` cruza la asistencia baja con los parciales que anotó cada alumno (abajo de 6,
+  `PARCIAL_MINIMO`), primero quienes reúnen las dos señales, con descarga CSV; cada consulta queda en auditoría (`clases::alerta_temprana`).
+  `clases/administracion/uso` muestra, grupo por grupo, sesiones y fecha de la última (al día, sin sesiones en 14 días, no ha pasado lista).
+- Los umbrales de 60 % y 30 % (derecho a extraordinario y a título) **no** están programados: falta que el responsable confirme el artículo
+  y los porcentajes vigentes antes de mostrarlos a los alumnos.
+
 ## Pendiente
 
 - Importar grupos **con su horario** desde Excel: seguimiento con fecha 20 de febrero de 2027 en

@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-24 19:52)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-25 05:01)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (102 fuentes, en orden).
+-- a partir de las migraciones (103 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4850,5 +4850,18 @@ CREATE TABLE IF NOT EXISTS exa_en_linea (
 
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE exa_en_linea ADD COLUMN vocal_correo VARCHAR(190) NULL COMMENT ''si tiene valor, solo este vocal participa a distancia'' AFTER motivo, ADD COLUMN vocal_nombre VARCHAR(160) NULL AFTER vocal_correo, ADD COLUMN plataforma VARCHAR(80) NULL AFTER vocal_nombre, ADD COLUMN solicitado_el DATE NULL AFTER plataforma', 'DO 0')
           FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'exa_en_linea' AND COLUMN_NAME = 'vocal_correo');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/141_alerta_de_asistencia.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Mis clases: aviso al alumno cuando baja del mínimo de asistencia (se avisa una vez por descenso) y relación de asistencia del grupo
+-- enviada a firma del profesor. docs/MIS_CLASES.md, «Alerta temprana» y «Relación de asistencia». Repetible.
+
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE gru_alumnos ADD COLUMN aviso_asistencia TINYINT(1) NOT NULL DEFAULT 0 COMMENT ''1 = ya se le avisó que está abajo del mínimo de asistencia''', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'gru_alumnos' AND COLUMN_NAME = 'aviso_asistencia');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE gru_grupos ADD COLUMN relacion_solicitud_id INT UNSIGNED NULL COMMENT ''última relación de asistencia enviada a firma (firma_solicitudes.id)''', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'gru_grupos' AND COLUMN_NAME = 'relacion_solicitud_id');
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 

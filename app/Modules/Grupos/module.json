@@ -309,6 +309,22 @@
       "App\\Modules\\Grupos\\ClasesController",
       "guardarDisponibilidad"
     ],
+    "GET /acuerdos-evaluacion/{id}/asistencia/relacion": [
+      "App\\Modules\\Grupos\\AsistenciasController",
+      "relacion"
+    ],
+    "POST /acuerdos-evaluacion/{id}/asistencia/relacion/firma": [
+      "App\\Modules\\Grupos\\AsistenciasController",
+      "firmarRelacion"
+    ],
+    "GET /clases/administracion/alerta": [
+      "App\\Modules\\Grupos\\ClasesAdminController",
+      "alerta"
+    ],
+    "GET /clases/administracion/uso": [
+      "App\\Modules\\Grupos\\ClasesAdminController",
+      "uso"
+    ],
     "GET /clases/administracion": [
       "App\\Modules\\Grupos\\ClasesAdminController",
       "index"

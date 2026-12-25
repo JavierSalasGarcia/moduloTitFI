@@ -11,7 +11,7 @@ En {{menu:herramientas/mis-asistencias}} ves tus materias, sus temas y exámenes
 
 ## Tu porcentaje de asistencia
 
-Cada materia muestra tu porcentaje con una barra y cuántas asistencias, justificadas y faltas llevas. Aparece cuando tu profesor ya pasó lista al menos una vez en Traza FI; antes dice «Sin sesiones registradas». Abre la materia para ver, en «Mis asistencias», cada sesión con su registro. Las faltas con justificante aprobado cuentan a tu favor.
+Cada materia muestra tu porcentaje con una barra y cuántas asistencias, justificadas y faltas llevas. Aparece cuando tu profesor ya pasó lista al menos una vez en Traza FI; antes dice «Sin sesiones registradas». Abre la materia para ver, en «Mis asistencias», cada sesión con su registro. Cuando ya hay cinco sesiones, debajo del porcentaje lees cuántas faltas te quedan para no bajar de 80 %. Si bajas de ahí, te llega un aviso y la página te dice cuántas clases seguidas necesitas para recuperarlo (en posgrado no aplica). Las faltas con justificante aprobado cuentan a tu favor.
 
 ## Únete a tu grupo
 

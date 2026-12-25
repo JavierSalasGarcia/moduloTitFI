@@ -51,6 +51,7 @@ $clNombres = \App\Modules\Grupos\Services\Clases::EXAMENES; ?>
   <?php if (!$sesiones): ?><p class="texto-suave" style="margin:0">Tu profesor no ha registrado sesiones.</p>
   <?php else: ?>
   <p class="texto-suave" style="margin-top:0">Sesiones: <?= $cuenta['total'] ?> · Asistencias: <?= $cuenta['presentes'] ?> · Justificadas: <?= $cuenta['justificadas'] ?> · Faltas: <?= $cuenta['faltas'] ?></p>
+  <?php $fr = \App\Modules\Grupos\Services\Riesgo::frase($g, $cuenta); if ($fr !== ''): $bajo = \App\Modules\Grupos\Services\Riesgo::margen($cuenta)['bajo']; ?><p class="<?= $bajo ? 'flash flash-alerta' : 'texto-suave' ?>" style="margin-top:0"><?= e($fr) ?><?= $bajo ? ' Si tus faltas tienen motivo, <a href="' . url('herramientas/mis-asistencias/justificante') . '">solicita un justificante</a>.' : '' ?></p><?php endif; ?>
   <div class="tabla-contenedor"><table class="tabla" data-no-tools data-no-cards><thead><tr><th>Sesión</th><th>Tema</th><th>Registro</th></tr></thead><tbody>
   <?php foreach ($sesiones as $s): ?><tr><td><?= e(date('d/m/Y', (int) strtotime($s['fecha']))) ?></td><td><?= e($s['tema']) ?></td><td><span class="chip <?= ['asistencia' => 'estado-resuelto', 'justificada' => 'estado-en_atencion', 'falta' => 'estado-cerrado'][$s['estado']] ?>"><?= ucfirst($s['estado']) ?></span></td></tr><?php endforeach; ?>
   </tbody></table></div>

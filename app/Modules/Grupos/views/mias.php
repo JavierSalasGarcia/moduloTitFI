@@ -11,7 +11,8 @@ use App\Modules\Grupos\Services\Justificantes; ?>
     <?php elseif ($p === null): ?><span class="texto-suave">Sin sesiones registradas</span>
     <?php else: ?><span style="font-size:26px;font-weight:700;color:var(--verde-900)"><?= e((string) $p) ?> %</span>
       <span style="height:8px;border-radius:6px;background:var(--gris-100);overflow:hidden" aria-hidden="true"><i style="display:block;height:100%;width:<?= (float) $p ?>%;background:<?= $m['nivel'] === 'posgrado' || $p >= 80 ? 'var(--verde-700)' : 'var(--oro)' ?>"></i></span>
-      <span class="texto-suave">Asistencias: <?= $c['presentes'] ?> · Justificadas: <?= $c['justificadas'] ?> · Faltas: <?= $c['faltas'] ?></span><?php endif; ?>
+      <span class="texto-suave">Asistencias: <?= $c['presentes'] ?> · Justificadas: <?= $c['justificadas'] ?> · Faltas: <?= $c['faltas'] ?></span>
+      <?php $fr = \App\Modules\Grupos\Services\Riesgo::frase($m, $c); if ($fr !== ''): ?><span style="font-size:13px<?= \App\Modules\Grupos\Services\Riesgo::margen($c)['bajo'] ? ';font-weight:600;color:var(--rojo,#9b1c1c)' : '' ?>"><?= e($fr) ?></span><?php endif; ?><?php endif; ?>
   </<?= $m['mi_estado'] === 'aceptado' ? 'a' : 'div' ?>>
 <?php endforeach; ?>
 </div>

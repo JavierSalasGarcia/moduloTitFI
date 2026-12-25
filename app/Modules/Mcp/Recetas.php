@@ -181,14 +181,15 @@ T,
                 'texto' => <<<'T'
 CONSULTAR (trazafi_abrir):
 - acuerdos-evaluacion: los grupos de la persona, con su ruta acuerdos-evaluacion/{id}. ?periodo=2027-A filtra por semestre. La Subdirección Académica ve los de todos con ?ver=todos y busca con &q=texto (materia o profesor).
-- acuerdos-evaluacion/{id}: código para unirse, solicitudes, alumnos con su porcentaje de asistencia, sesiones, acuerdo y justificantes. Sirve para responder «¿quién va abajo de 80 %?».
+- acuerdos-evaluacion/{id}: código para unirse, solicitudes, alumnos con su porcentaje de asistencia, sesiones, acuerdo y justificantes. Arriba de la lista de alumnos nombra a quienes van abajo de 80 % de asistencia (con 5 sesiones o más; en posgrado no se marca); a cada uno Traza le avisa una sola vez cuando baja. Sirve para responder «¿quién va abajo de 80 %?».
+RELACIÓN DE ASISTENCIA PARA FIRMA (fin de semestre): trazafi_enviar con ruta "acuerdos-evaluacion/{id}/asistencia/relacion/firma", sin campos. Arma el PDF con asistencias, justificadas, faltas y porcentaje de cada alumno hasta hoy y lo deja en «Firmas → Por firmar» del profesor del grupo; no avisa a nadie. La firma la dibuja la persona en el navegador.
 Si la persona nombra la materia («el grupo de Microprocesadores») y hay más de uno, muéstralos con semestre y grupo, y pregunta cuál.
 AGREGAR UN GRUPO: ruta "acuerdos-evaluacion/nuevo" y campos periodo ("2027-A"), programa (siglas, por ejemplo "ICO"), clave (opcional), materia y grupo.
 ACEPTAR O RECHAZAR SOLICITUDES: ruta "acuerdos-evaluacion/{id}/resolver" y campos:
    - alumno: lista con los valores de las casillas «alumno» de la página del grupo (no son los ids de trazafi_personas)
    - accion: "aceptar" o "rechazar". Rechazar a un alumno ya aceptado lo quita del grupo.
 ABRIR O CERRAR EL CÓDIGO: ruta "acuerdos-evaluacion/{id}/abrir" y abierto "1" o "0".
-LÍMITES: la carga de grupos con CSV y las descargas se hacen en el navegador.
+LÍMITES: la carga de grupos con CSV y las descargas (entre ellas el PDF de acuerdos-evaluacion/{id}/asistencia/relacion) se hacen en el navegador.
 T,
             ],
             'acuerdo' => [
@@ -251,7 +252,7 @@ CONSULTAR (trazafi_abrir):
 - herramientas/asistencias: los grupos con su {id}, el tema de la semana y si ya hay evidencias.
 - clases/{id}/planeacion: «Temas y fechas» (cada tema del programa de estudios con sus fechas reales, sin días festivos y con las semanas de parcial del calendario escolar), los exámenes y «Planeado contra lo que has visto». Sirve para responder «¿qué tema me toca esta semana?» o «¿voy atrasado?».
 - clases/{id}/reporte: el reporte planeado contra ejecutado (CSV).
-- Alumnos: herramientas/mis-asistencias (en su menú, «Mis clases» → «Mis asistencias») lista sus materias con el porcentaje de asistencia; acuerdos-evaluacion/materia/{id} muestra temas y fechas del curso, las fechas de examen y su asistencia sesión por sesión; los exámenes también salen en calendario. Sirve para responder «¿cuánto llevo de asistencia?» o «¿cuándo es mi parcial?».
+- Alumnos: herramientas/mis-asistencias (en su menú, «Mis clases» → «Mis asistencias») lista sus materias con el porcentaje de asistencia y, con 5 sesiones o más, cuántas faltas le quedan para no bajar de 80 % o cuántas clases seguidas necesita para recuperarlo; acuerdos-evaluacion/materia/{id} muestra temas y fechas del curso, las fechas de examen y su asistencia sesión por sesión; los exámenes también salen en calendario. Sirve para responder «¿cuánto llevo de asistencia?» o «¿cuándo es mi parcial?».
 FIJAR O CAMBIAR UN PARCIAL (lo hace el profesor del grupo): trazafi_enviar con ruta "clases/{id}/examen" y campos:
    - tipo: "parcial1" o "parcial2"
    - clase: "AAAA-MM-DD|HH:MM" de una clase del grupo dentro del periodo oficial de parciales; las opciones válidas están en la lista «Elige la clase…» de clases/{id}/planeacion. No inventes una fecha fuera de esa lista
@@ -260,6 +261,9 @@ FIJAR O CAMBIAR UN PARCIAL (lo hace el profesor del grupo): trazafi_enviar con r
 CONFIRMAR EL TEMA VISTO en una sesión ya pasada: trazafi_enviar con ruta "herramientas/asistencia/{sesion}/tema" y campos:
    - actividad: "clase", "examen", "revision" o "sin_clase"
    - temas: lista con los números de los temas vistos (solo con "clase"); salen de las casillas de herramientas/asistencia/{sesion}. Se eligen de la lista del programa; no se escriben
+ALERTA TEMPRANA Y PASE DE LISTA (solo Subdirección Académica, trazafi_abrir; ?periodo=2027-A elige el semestre):
+- clases/administracion/alerta: alumnos con menos de 80 % de asistencia en una materia o con un parcial anotado por ellos abajo de 6; primero quienes reúnen las dos señales. Es para ofrecer tutoría: no lo presentes como calificación oficial ni lo compartas fuera de la Subdirección.
+- clases/administracion/uso: grupo por grupo, cuántas sesiones lleva en Traza y la fecha de la última («Al día», «Sin sesiones en 14 días», «No ha pasado lista»). Un grupo sin sesiones puede llevar su lista por otro medio.
 ORDINARIO, EXTRAORDINARIO Y TÍTULO: los carga la Subdirección Académica en clases/administracion (misma fecha y hora para todos los grupos de la asignatura). El profesor solo los consulta.
 SUBDIRECCIÓN ACADÉMICA: clases/administracion muestra el avance por carrera, asignatura y profesor (horario, planeación, acuerdo, evidencias), la disponibilidad recibida y los exámenes cargados; clases/administracion/tutoria, lo que los alumnos anotaron de sus parciales.
 LÍMITES (se hacen en el navegador): editar la planeación semana por semana y el horario del grupo (clases/{id}/planeacion), subir las evidencias (una carpeta ZIP de hasta 10 MB o un enlace de lectura, en clases/{id}/evidencias), llenar la disponibilidad del próximo semestre (clases/disponibilidad) y cargar exámenes con Excel. La calificación de un parcial la anota solo el propio alumno.

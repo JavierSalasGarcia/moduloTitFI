@@ -11,7 +11,9 @@ use App\Modules\Grupos\Services\AsistenciaLote;
 use App\Modules\Grupos\Services\Asistencias;
 use App\Modules\Grupos\Services\Grupos;
 use App\Modules\Grupos\Services\Justificantes;
+use App\Modules\Grupos\Services\RelacionAsistencia;
 use App\Modules\Grupos\Services\ReporteTeams;
+use App\Modules\Grupos\Services\Riesgo;
 
 /** «Mis clases» en el primer nivel del menú (profesor: pasar asistencia) y «Mis clases → Mis asistencias» (alumno). */
 final class AsistenciasController extends Base
@@ -37,6 +39,7 @@ final class AsistenciasController extends Base
     public function crearSesion(string $id): void
     {
         $g = Grupos::propio((int) $id) ?? $this->noEncontrado();
+        Riesgo::avisarSinFallar($g);   // las sesiones anteriores ya están completas (la lista con QR se cierra al abrir la siguiente)
         $s = $this->intentar(fn(): int => Asistencias::crearSesion($g, $this->post('fecha'), $this->post('hora'), $this->post('tema')), 'acuerdos-evaluacion/' . $g['id'] . '#asistencia');
         Audit::record('grupos::sesion', 'correcto', 'Sesión #' . $s . ' del grupo #' . $g['id']);
         redirigir('herramientas/asistencia/' . $s);
@@ -70,6 +73,7 @@ final class AsistenciasController extends Base
     {
         [$g, $s] = $this->sesion($id);
         Asistencias::lista($g, (int) $s['id'], (array) ($_POST['presente'] ?? []));
+        Riesgo::avisarSinFallar($g);
         Audit::record('grupos::asistencia_manual', 'correcto', 'Sesión #' . $s['id']);
         if (($s['actividad'] ?? null) === null) {
             flash('exito', 'Lista guardada. Solo falta confirmar qué se vio en la sesión.');
@@ -117,6 +121,7 @@ final class AsistenciasController extends Base
             return Asistencias::importarTeams($g, $r['reporte'], $r['huella'], $this->post('fecha'), $this->post('hora'));
         }, 'acuerdos-evaluacion/' . $g['id'] . '#asistencia');
         Audit::record('grupos::asistencia_teams', 'correcto', 'Sesión #' . $s . ' del grupo #' . $g['id']);
+        Riesgo::avisarSinFallar($g);
         flash('exito', 'Asistencias de Teams guardadas. Puedes corregirlas a mano.');
         redirigir('herramientas/asistencia/' . $s);
     }
@@ -153,6 +158,7 @@ final class AsistenciasController extends Base
             return AsistenciaLote::aplicar($g, $l['plan']);
         }, 'acuerdos-evaluacion/' . $g['id'] . '#asistencia');
         Audit::record('grupos::asistencia_lote', 'correcto', 'Sesión #' . $s . ' del grupo #' . $g['id'] . ' · ' . $l['plan']['modo']);
+        Riesgo::avisarSinFallar($g);
         flash('exito', 'Asistencia guardada. Presentes: ' . count($l['plan']['presentes']) . '; sin asistencia: ' . count($l['plan']['ausentes']) . '. Puedes corregirla a mano.');
         redirigir('herramientas/asistencia/' . $s);
     }
@@ -175,6 +181,33 @@ final class AsistenciasController extends Base
         fclose($f);
         Audit::record('grupos::exportar', 'correcto', 'Grupo #' . $g['id']);
         exit;
+    }
+
+    /** Relación de asistencia del grupo en PDF, con lo registrado hasta hoy. */
+    public function relacion(string $id): void
+    {
+        $g = Grupos::propio((int) $id) ?? $this->noEncontrado();
+        $pdf = $this->intentar(fn(): array => RelacionAsistencia::generar($g), 'acuerdos-evaluacion/' . $g['id'] . '#alumnos');
+        Audit::record('grupos::relacion_asistencia', 'correcto', 'Grupo #' . $g['id']);
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: inline; filename="relacion_asistencia_grupo_' . (int) $g['id'] . '.pdf"');
+        header('Cache-Control: no-store, private');
+        echo $pdf['bytes'];
+        exit;
+    }
+
+    /** Deja la relación de asistencia en «Por firmar» del profesor del grupo. No avisa a nadie. */
+    public function firmarRelacion(string $id): void
+    {
+        $g = Grupos::propio((int) $id) ?? $this->noEncontrado();
+        $s = $this->intentar(fn(): int => RelacionAsistencia::enviarAFirma($g), 'acuerdos-evaluacion/' . $g['id'] . '#alumnos');
+        Audit::record('grupos::relacion_asistencia_firma', 'correcto', 'Grupo #' . $g['id'] . ' · solicitud de firma #' . $s);
+        if ((int) $g['profesor_id'] === Auth::id()) {
+            flash('exito', 'La relación de asistencia está lista. Revísala y fírmala.');
+            redirigir('firmas/' . $s);
+        }
+        flash('exito', 'La relación quedó en «Por firmar» del profesor del grupo.');
+        redirigir('acuerdos-evaluacion/' . $g['id'] . '#alumnos');
     }
 
     // ------------------------------------------------------------------ alumno

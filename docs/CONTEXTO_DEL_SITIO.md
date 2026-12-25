@@ -579,6 +579,10 @@ En la pantalla de sesión de ambos Consejos, la solicitud y los antecedentes se 
   oficina (Subdirección Académica, Jefatura de Titulación, egresados) llevan sus funciones una por una y el de cada rol solo las que ese
   público usa. El tema de la Subdirección solo lo ve la Subdirección. Portada con escudos y marca de agua tenue
   (`tools/manual_sitio/diseno/`).
+- **Mis clases: alerta de asistencia y relación para firma** (2026-12-24). `Grupos\Services\Riesgo` (mínimo 80 %, desde 5 sesiones, no
+  en posgrado): el alumno ve cuántas faltas le quedan y recibe un aviso en Traza cuando baja; el profesor ve «En riesgo» en su tarjeta y en
+  el grupo, y manda a su firma la relación de asistencia en PDF (`RelacionAsistencia`); la Subdirección tiene `clases/administracion/alerta`
+  (asistencia cruzada con parciales) y `clases/administracion/uso` (qué grupos pasan lista). Migración 141. MCP 1.11.0. `docs/MIS_CLASES.md`.
 - **«Mis clases» del alumnado, grupo propio del menú** (2026-12-24, `InterfaceUi::GRUPOS` y `grupoDe`): la cuenta de alumno tiene en el
   primer nivel del menú «Mis clases» y, dentro, «Mis asistencias» (`herramientas/mis-asistencias`: materias con porcentaje de asistencia,
   QR y justificantes). El profesorado también tiene «Mis clases» en el primer nivel, como enlace directo a sus grupos (`herramientas/asistencias`): cuando la

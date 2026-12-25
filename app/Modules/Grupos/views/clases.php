@@ -27,6 +27,7 @@ use App\Modules\Grupos\Services\Evidencias; ?>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="margin:0">Fecha<input type="date" name="fecha" required max="<?= date('Y-m-d') ?>" value="<?= date('Y-m-d') ?>"></label><label style="margin:0">Hora<input type="time" class="campo-hora" name="hora" required value="<?= date('H:00') ?>"></label></div>
           <button class="btn btn-primario btn-bloque">Pasar asistencia</button></form>
         <?php if ((int) $g['sesiones']): ?><p><a href="<?= url("acuerdos-evaluacion/$id") ?>#asistencia">Ver las <?= (int) $g['sesiones'] ?> sesiones anteriores</a></p><?php endif; ?>
+        <?php if ((int) $g['riesgo']): ?><p><a href="<?= url("acuerdos-evaluacion/$id") ?>#riesgo"><span class="chip estado-pendiente">En riesgo</span> <?= (int) $g['riesgo'] === 1 ? '1 alumno' : (int) $g['riesgo'] . ' alumnos' ?> abajo de <?= (int) \App\Modules\Grupos\Services\Riesgo::MINIMO ?> % de asistencia</a></p><?php endif; ?>
       <?php else: ?>
         <p class="texto-suave">Primero tus alumnos se unen al grupo con tu código.</p>
         <a class="btn btn-bloque" href="<?= url("acuerdos-evaluacion/$id") ?>">Compartir el código del grupo</a>

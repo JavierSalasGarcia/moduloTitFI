@@ -8,6 +8,7 @@ use App\Modules\Grupos\Services\Clases;
 use App\Modules\Grupos\Services\ClasesAdmin;
 use App\Modules\Grupos\Services\Disponibilidad;
 use App\Modules\Grupos\Services\Grupos;
+use App\Modules\Grupos\Services\Riesgo;
 use App\Modules\Profesores\Services\CargaRrhh;
 
 /** Panel «Clases» de la Subdirección Académica y la administración (docs/MIS_CLASES.md). */
@@ -44,7 +45,7 @@ final class ClasesAdminController extends Base
             'total' => ClasesAdmin::resumen($grupos, 'programa'), 'programa' => $delPrograma ? $programa : '', 'materia' => $deMateria ? $materia : '',
             'porMateria' => ClasesAdmin::resumen($delPrograma, 'materia'), 'detalle' => $deMateria, 'nGrupos' => count($grupos),
             'asignaturas' => ClasesAdmin::asignaturasConGrupo($periodo), 'examenes' => ClasesAdmin::examenes($periodo),
-            'disponibilidades' => ClasesAdmin::disponibilidades(Disponibilidad::ventana()['periodo']), 'errores' => $errores]);
+            'disponibilidades' => ClasesAdmin::disponibilidades(Disponibilidad::ventana()['periodo']), 'errores' => $errores, 'uso' => Riesgo::uso($periodo)]);
     }
 
     /** Abre o cierra el registro de disponibilidad de los profesores. */
@@ -126,6 +127,52 @@ final class ClasesAdminController extends Base
         }
         fclose($f);
         exit;
+    }
+
+    /** CSV con BOM para Excel. @param string[] $titulos @param array<int,array> $filas */
+    private function csv(string $nombre, array $titulos, array $filas): never
+    {
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $nombre . '"');
+        header('Cache-Control: no-store, private');
+        $f = fopen('php://output', 'w');
+        fwrite($f, "\xEF\xBB\xBF");
+        fputcsv($f, $titulos, ',', '"', '');
+        foreach ($filas as $fila) {
+            fputcsv($f, csv_fila($fila), ',', '"', '');
+        }
+        fclose($f);
+        exit;
+    }
+
+    /** Alerta temprana para tutoría: baja asistencia cruzada con los parciales que anotó cada alumno. */
+    public function alerta(): void
+    {
+        $this->exigir();
+        $periodo = $this->periodo();
+        $filas = Riesgo::alerta($periodo);
+        Audit::record('clases::alerta_temprana', 'correcto', $periodo . ': ' . count($filas) . ' registros');
+        if (($_GET['formato'] ?? '') === 'csv') {
+            $this->csv('alerta_temprana_' . $periodo . '.csv', ['Alumno', 'Correo', 'Carrera', 'Asignatura', 'Grupo', 'Profesor', 'Asistencia %', 'Faltas', 'Sesiones', 'Primer parcial', 'Segundo parcial', 'Señales'],
+                array_map(static fn(array $c): array => [$c['alumno'], $c['email'], $c['programa'], $c['materia'], $c['grupo'], $c['profesor'], $c['porcentaje'] ?? '', $c['faltas'], $c['sesiones'], $c['parcial1'], $c['parcial2'],
+                    implode(' y ', array_filter([$c['baja_asistencia'] ? 'asistencia' : '', $c['reprobado'] ? 'parcial' : '']))], $filas));
+        }
+        header('Cache-Control: no-store, private');
+        $this->vista('clases_alerta', ['titulo' => 'Alerta temprana', 'periodo' => $periodo, 'filas' => $filas]);
+    }
+
+    /** Uso del pase de lista: qué grupos lo llevan en Traza FI y cuándo fue la última vez. */
+    public function uso(): void
+    {
+        $this->exigir();
+        $periodo = $this->periodo();
+        $uso = Riesgo::uso($periodo);
+        if (($_GET['formato'] ?? '') === 'csv') {
+            $this->csv('pase_de_lista_' . $periodo . '.csv', ['Carrera', 'Asignatura', 'Grupo', 'Profesor', 'Alumnos', 'Sesiones', 'Última sesión'],
+                array_map(static fn(array $g): array => [$g['programa'], $g['materia'], $g['grupo'], $g['profesor'], $g['alumnos'], $g['sesiones'], (string) $g['ultima']], $uso['grupos']));
+        }
+        header('Cache-Control: no-store, private');
+        $this->vista('clases_uso', ['titulo' => 'Pase de lista por grupo', 'periodo' => $periodo, 'uso' => $uso]);
     }
 
     /** Tutoría: calificaciones de parciales que anotaron los alumnos. */
