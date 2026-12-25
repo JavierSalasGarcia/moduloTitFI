@@ -40,8 +40,8 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 - **Profesores: interfaz sumamente intuitiva.** No están familiarizados con estas herramientas: pasos numerados, una frase que
   diga qué hacer, botones grandes y nada que se escriba si se puede elegir (así quedó «Mis clases», `docs/MIS_CLASES.md`).
 - **El alumnado tiene «Mis clases» en el primer nivel del menú** (2026-12-24) y, dentro, «Mis asistencias» (materias, porcentaje de
-  asistencia, QR y justificantes). Los demás grupos y opciones del menú no se renombran; la opción «Mis clases» del profesorado sigue
-  en «Herramientas».
+  asistencia, QR y justificantes). El profesorado también tiene «Mis clases» en el primer nivel, como enlace directo a sus grupos.
+  Los demás grupos y opciones del menú no se renombran.
 - **Mostrar solo lo que toca:** un formulario aparece cuando se eligió la opción que lo necesita (así quedó el acuerdo de evaluación).
 - El WhatsApp del perfil es opcional y, con la casilla de consentimiento, solo lo ve la Subdirección Académica.
 - «Buscar en las actas» de los Consejos: quien los gestiona y quien es titular de la Dirección.

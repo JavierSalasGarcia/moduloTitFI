@@ -115,12 +115,12 @@ pasos:
       - lamina: [acuerdo, K-2, "registrado"]
       - lamina: [acuerdo, K-3, "cierra"]
   - decir: >-
-      Vamos a hacerlo. Abre el menú, entra a «Herramientas» y a «Mis clases». En el paso tres de tu grupo, presiona «Hacer
+      Vamos a hacerlo. Abre el menú y entra a «Mis clases». En el paso tres de tu grupo, presiona «Hacer
       el acuerdo». Si va a llevar firma, primero acepta a tus alumnos; después presiona «Agregar acuerdo».
     hacer:
       - sitio: "Abre"
       - actor: [Gabriel Ejemplo, Profesor]
-      - menu: [Herramientas, "Mis clases"]
+      - menu: ["Mis clases"]
       - clic: "#grupo-{g_id} a:has-text('Hacer el acuerdo')"
       - cargar: ""
       - desplazar: "main a:has-text('Agregar acuerdo')"

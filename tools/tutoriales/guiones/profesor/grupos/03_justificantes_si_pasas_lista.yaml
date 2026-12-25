@@ -54,12 +54,12 @@ pasos:
       - lamina: [justificantes, B-2, "externos"]
       - lamina: [justificantes, B-3, "enfermedad"]
   - decir: >-
-      Veamos un caso. En «Herramientas», «Mis clases», abre tu grupo de Termodinámica desde el paso tres. En la lista de
+      Veamos un caso. En «Mis clases», abre tu grupo de Termodinámica desde el paso tres. En la lista de
       alumnos, Paula tiene seis faltas y setenta por ciento de asistencia.
     hacer:
       - sitio: "Veamos"
       - actor: [Gabriel Ejemplo, Profesor]
-      - menu: [Herramientas, "Mis clases"]
+      - menu: ["Mis clases"]
       - clic: "#grupo-{g_id} .mc-paso:has-text('Acuerdo de evaluación') a.btn"
       - cargar: ""
       - resaltar: "#alumnos tr:has-text('Paula')"

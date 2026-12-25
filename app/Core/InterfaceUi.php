@@ -25,8 +25,9 @@ final class InterfaceUi
         'Comunidad' => ['slug' => 'comunidad', 'icono' => 'usuarios', 'frase' => 'Directorio, estructura académica, foro, encuestas y comisiones para conocer y participar con la comunidad.', 'directo' => true],
         'Documentos' => ['slug' => 'documentos', 'icono' => 'lista', 'frase' => 'Planes de estudio, archivo documental, biblioteca de PDF y enlaces, carpetas de Teams, documentos de la Facultad y tus enlaces.'],
         'Herramientas' => ['slug' => 'herramientas', 'icono' => 'herramienta', 'frase' => 'Utilerías rápidas para tu día a día: genera códigos QR y lleva el control de asistencias.', 'siempre' => true],
-        // Solo del alumnado: sus materias. La opción «Mis clases» del profesorado sigue en «Herramientas» (ver grupoDe).
-        'Mis clases' => ['slug' => 'mis-clases', 'icono' => 'laboratorio', 'frase' => 'Tus materias del semestre: tu porcentaje de asistencia, tu QR, tus justificantes, los temas y las fechas de examen.', 'siempre' => true],
+        // Primer nivel del menú. Alumnado: grupo con «Mis asistencias» dentro. Profesorado: su única opción se llama igual que el
+        // grupo, así que se pinta como enlace directo «Mis clases» (ver navegacion()).
+        'Mis clases' => ['slug' => 'mis-clases', 'icono' => 'laboratorio', 'frase' => 'Tus clases del semestre: asistencia, temas y fechas del curso, exámenes, acuerdo de evaluación y justificantes.', 'siempre' => true],
         'Gestión' => ['slug' => 'gestion', 'icono' => 'edificio', 'frase' => 'Lo que administras para tu área (seguimiento de casos, profesores, formularios, accesos especiales) y las metas del Plan de Desarrollo, con sus comisiones.'],
         'Administración' => ['slug' => 'administracion', 'icono' => 'engrane', 'frase' => 'Personas y permisos, ajustes y registro de acciones de la plataforma.'],
     ];
@@ -165,7 +166,7 @@ final class InterfaceUi
         if ($ruta === 'perfil/cambios' || $ruta === 'perfil/whatsapp' || $ruta === 'fila/plan' || str_starts_with($ruta, 'fila/plan/')) return 'Gestión';
         if ($ruta === 'seguridad/llaves-mcp') return 'Administración';
         if ($ruta === 'seguridad/mi-llave-mcp' || $ruta === 'clases/administracion') return 'Herramientas';
-        if ($ruta === 'herramientas/mis-asistencias') return 'Mis clases';
+        if ($ruta === 'herramientas/mis-asistencias' || $ruta === 'herramientas/asistencias') return 'Mis clases';
         if ($ruta === 'padron/validar') return 'Trámites y seguimiento';
         if ($ruta === 'reinscripciones/configuracion') return 'Gestión';
         return match ($root) {
@@ -221,7 +222,10 @@ final class InterfaceUi
             unset($item);
             // «Inicio» y las cuentas de egresado (cuyo alcance es solo Titulación, sin página de entrada) se pintan entrada por entrada.
             $suelto = $nombre === 'Inicio' || $egresado;
-            $grupos[$nombre] = $grupo + $meta + ['nombre' => $nombre, 'contador' => $total, 'pagina' => !$suelto && (count($grupo['items']) > 1 || !empty($meta['siempre']))];
+            // Una sola opción: el grupo se pinta como enlace directo con el nombre de esa opción, salvo los grupos «siempre»,
+            // que conservan su nombre… a menos que la opción se llame igual que el grupo (ningún nombre se repite entre niveles).
+            $unico = count($grupo['items']) === 1 && (empty($meta['siempre']) || (string) $grupo['items'][0]['titulo'] === (string) ($meta['etiqueta'] ?? $nombre));
+            $grupos[$nombre] = $grupo + $meta + ['nombre' => $nombre, 'contador' => $total, 'pagina' => !$suelto && !$unico];
             if ($suelto) {
                 // «Mi perfil» es un grupo desplegable: sus apartados (según el rol) y la seguridad de la cuenta.
                 // «Notificaciones» también, cuando la persona tiene más de una entrada (administración: «Envíos de notificaciones»).
@@ -253,7 +257,6 @@ final class InterfaceUi
                         'contador' => $item['contador'], 'grupo' => $nombre, 'slug' => $meta['slug'], 'items' => [$item], 'pagina' => false];
                 }
             } else {
-                $unico = count($grupo['items']) === 1 && empty($meta['siempre']);   // «siempre»: el grupo conserva su nombre aunque tenga una sola opción
                 $enlaces[] = ['etiqueta' => $unico ? $grupo['items'][0]['titulo'] : ($meta['etiqueta'] ?? $nombre), 'ruta' => $unico ? $grupo['items'][0]['ruta'] : 'seccion/' . $meta['slug'],
                     'icono' => $meta['icono'], 'contador' => $total, 'grupo' => $nombre, 'slug' => $meta['slug'], 'items' => $grupo['items'], 'pagina' => !$unico, 'directo' => !empty($meta['directo'])];
             }

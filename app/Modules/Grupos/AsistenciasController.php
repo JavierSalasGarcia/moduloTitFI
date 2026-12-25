@@ -13,7 +13,7 @@ use App\Modules\Grupos\Services\Grupos;
 use App\Modules\Grupos\Services\Justificantes;
 use App\Modules\Grupos\Services\ReporteTeams;
 
-/** «Herramientas → Mis clases» (profesor: pasar asistencia) y «Mis clases → Mis asistencias» (alumno). */
+/** «Mis clases» en el primer nivel del menú (profesor: pasar asistencia) y «Mis clases → Mis asistencias» (alumno). */
 final class AsistenciasController extends Base
 {
     /** @return array{0:array,1:array} grupo y sesión del profesor */

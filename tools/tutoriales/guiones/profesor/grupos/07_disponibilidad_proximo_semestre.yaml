@@ -44,7 +44,7 @@ pasos:
       en cuáles tienes definitividad.
     hacer:
       - sitio: "registra"
-      - menu: [Herramientas, "Mis clases"]
+      - menu: ["Mis clases"]
       - desplazar: "#disponibilidad"
       - clic: "#disponibilidad a:has-text('Llenar mi disponibilidad')"
       - cargar: ""

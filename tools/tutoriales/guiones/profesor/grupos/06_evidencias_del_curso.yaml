@@ -53,7 +53,7 @@ pasos:
       nadie puede abrir es como no haber entregado.
     hacer:
       - sitio: "enlace"
-      - menu: [Herramientas, "Mis clases"]
+      - menu: ["Mis clases"]
       - clic: "#grupo-{g_id} a:has-text('Subir evidencias')"
       - cargar: ""
       - resaltar: "main input[name=enlace]"

@@ -76,7 +76,7 @@ final class Manual
             foreach ($g['items'] as $i) {
                 $propia = explode('#', $i['ruta'])[0] === $ruta;
                 if ($propia || in_array($ruta, $i['pestanas'], true)) {
-                    return ($grupo === 'Inicio' ? 'Menú → ' : 'Menú → ' . $grupo . ' → ') . $i['titulo'] . ($propia ? '' : ' (una de sus pestañas)');
+                    return ($grupo === 'Inicio' || $grupo === (string) $i['titulo'] ? 'Menú → ' : 'Menú → ' . $grupo . ' → ') . $i['titulo'] . ($propia ? '' : ' (una de sus pestañas)');
                 }
             }
         }

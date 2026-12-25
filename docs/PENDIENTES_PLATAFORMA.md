@@ -42,7 +42,7 @@ se hace cuando el responsable del sitio lo pide.
 - **Propuestas para «Mis clases»** (2026-12-24, sin aprobar): aviso al alumno cuando su asistencia baja del mínimo y cuántas faltas le
   quedan; lista «en riesgo» para el profesor en la tarjeta del grupo; relación de asistencia de fin de semestre en PDF para firma;
   alerta temprana para tutoría que cruce asistencia y parciales; y tablero de uso (qué grupos pasan lista) para la Subdirección.
-- Una cuenta que sea alumno y además dé clases vería dos «Mis clases» (el grupo del alumno y la opción del profesor): decidir el nombre.
+- Una cuenta que sea alumno y además dé clases ve el grupo «Mis clases» con dos opciones: «Mis asistencias» y otra «Mis clases» (sus grupos como profesor): decidir el nombre de esa segunda.
 
 - Qué ven los alumnos dentro de «Recursos» de Titulación.
 - Fotografías de semitítulo: 3 con fondo blanco (lo que se le pide al pasante) o 2 con fondo gris claro (formato de integración del expediente). El Subdirector Académico lo verifica; después corregir sitio y manuales.

@@ -35,7 +35,7 @@ pasos:
       temas con sus fechas.
     hacer:
       - sitio: "pide"
-      - menu: [Herramientas, "Mis clases"]
+      - menu: ["Mis clases"]
       - clic: "#grupo-{g_id} a:has-text('Ver temas y fechas')"
       - cargar: ""
       - elegir: ["#horario select[name='dia[]'] >> nth=0", Lunes]

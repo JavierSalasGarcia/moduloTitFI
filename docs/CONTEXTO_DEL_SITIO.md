@@ -581,5 +581,6 @@ En la pantalla de sesión de ambos Consejos, la solicitud y los antecedentes se 
   (`tools/manual_sitio/diseno/`).
 - **«Mis clases» del alumnado, grupo propio del menú** (2026-12-24, `InterfaceUi::GRUPOS` y `grupoDe`): la cuenta de alumno tiene en el
   primer nivel del menú «Mis clases» y, dentro, «Mis asistencias» (`herramientas/mis-asistencias`: materias con porcentaje de asistencia,
-  QR y justificantes). La ruta no cambió y ningún otro grupo u opción se renombró; la opción «Mis clases» del profesorado sigue en
-  «Herramientas». Guiones 29 a 32 y 36, manual, receta `justificante` y `clases` del MCP (1.10.2) al día.
+  QR y justificantes). El profesorado también tiene «Mis clases» en el primer nivel, como enlace directo a sus grupos (`herramientas/asistencias`): cuando la
+  única opción de un grupo se llama igual que él, se pinta como enlace (`InterfaceUi::navegacion`). Las rutas no cambiaron y ningún otro
+  grupo u opción se renombró. Guiones 29 a 36, manual, capturas y recetas `justificante` y `clases` del MCP (1.10.2) al día.
