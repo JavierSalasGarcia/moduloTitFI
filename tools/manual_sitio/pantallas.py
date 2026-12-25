@@ -70,6 +70,15 @@ def guardar(pg, rol, s):
     im.save(os.path.join(carpeta, s + '.jpg'), 'JPEG', quality=72, optimize=True)
 
 
+def es_error(pg):
+    """True si la ruta cayó en «Página no encontrada» (404/403): esa opción no es para este rol, no se captura."""
+    try:
+        t = pg.inner_text('body', timeout=3000)
+    except Exception:
+        return False
+    return 'Página no encontrada' in t and ('no existe en la plataforma' in t or '404' in t)
+
+
 def entrar(pg, correo):
     pg.context.clear_cookies()
     pg.goto(BASE + 'login')
@@ -121,6 +130,7 @@ def main():
             pg.set_default_timeout(20000)
             pg.on('dialog', lambda d: d.accept())
             hechas = 0
+            omitidas = 0
             try:
                 entrar(pg, correo)
             except Exception as e:
@@ -132,12 +142,20 @@ def main():
                 try:
                     pg.goto(BASE + ruta.lstrip('/'), wait_until='networkidle', timeout=20000)
                     time.sleep(0.4)
+                    if es_error(pg):
+                        # Esta opción no aplica a este rol: no se guarda y se borra una captura vieja si la hubiera.
+                        viejo = os.path.join(DESTINO, rol, slug(ruta) + '.jpg')
+                        if os.path.isfile(viejo):
+                            os.remove(viejo)
+                        omitidas += 1
+                        continue
                     guardar(pg, rol, slug(ruta))
                     hechas += 1
                 except Exception as e:
                     fallas += 1
                     print('  FALLA %s · %s → %s' % (rol, ruta or '(inicio)', str(e).split(chr(10))[0][:160]))
-            print('Rol %s (%s): %d de %d pantallas' % (rol, correo, hechas, len(rutas)))
+            print('Rol %s (%s): %d de %d pantallas%s' % (rol, correo, hechas, len(rutas),
+                  ('' if not omitidas else ' (%d no aplican a este rol)' % omitidas)))
             ctx.close()
         nav.close()
     print('Pantallas en ' + os.path.relpath(DESTINO, RAIZ) + ('' if not fallas else ' · %d con falla' % fallas))
