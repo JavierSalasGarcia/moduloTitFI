@@ -579,3 +579,7 @@ En la pantalla de sesión de ambos Consejos, la solicitud y los antecedentes se 
   oficina (Subdirección Académica, Jefatura de Titulación, egresados) llevan sus funciones una por una y el de cada rol solo las que ese
   público usa. El tema de la Subdirección solo lo ve la Subdirección. Portada con escudos y marca de agua tenue
   (`tools/manual_sitio/diseno/`).
+- **«Mis clases» del alumnado, grupo propio del menú** (2026-12-24, `InterfaceUi::GRUPOS` y `grupoDe`): la cuenta de alumno tiene en el
+  primer nivel del menú «Mis clases» y, dentro, «Mis asistencias» (`herramientas/mis-asistencias`: materias con porcentaje de asistencia,
+  QR y justificantes). La ruta no cambió y ningún otro grupo u opción se renombró; la opción «Mis clases» del profesorado sigue en
+  «Herramientas». Guiones 29 a 32 y 36, manual, receta `justificante` y `clases` del MCP (1.10.2) al día.

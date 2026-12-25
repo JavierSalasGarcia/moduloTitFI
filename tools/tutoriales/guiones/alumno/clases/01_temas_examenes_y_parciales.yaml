@@ -39,7 +39,7 @@ pasos:
       actividades.
     hacer:
       - sitio: "asistencias"
-      - menu: [Herramientas, "Mis asistencias"]
+      - menu: ["Mis clases", "Mis asistencias"]
       - clic: "main a[href*='acuerdos-evaluacion/materia/{g_id}']"
       - cargar: ""
       - desplazar: "#examenes h3"

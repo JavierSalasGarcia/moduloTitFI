@@ -7,8 +7,8 @@ Módulo `app/Modules/Grupos` (clave `grupos`), migración `130_acuerdos_evaluaci
 | Quién | Dónde | Ruta |
 |---|---|---|
 | Personal | Documentos → Acuerdos de Evaluación | `acuerdos-evaluacion` |
-| Personal | Herramientas → Pasar asistencia | `herramientas/asistencias` |
-| Alumno | Herramientas → Mis asistencias; tarjeta del QR en el perfil | `herramientas/mis-asistencias`, `herramientas/mi-qr` |
+| Personal | Herramientas → Mis clases | `herramientas/asistencias` |
+| Alumno | Mis clases → Mis asistencias (grupo propio del menú del alumnado desde el 2026-12-24); tarjeta del QR en el perfil | `herramientas/mis-asistencias`, `herramientas/mi-qr` |
 | Quien firma los oficios de una coordinación, y el Subdirector | Oficios → Justificantes | `oficios-justificantes` |
 
 ## Reglas

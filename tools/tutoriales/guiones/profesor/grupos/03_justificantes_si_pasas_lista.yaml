@@ -64,12 +64,12 @@ pasos:
       - cargar: ""
       - resaltar: "#alumnos tr:has-text('Paula')"
   - decir: >-
-      Paula fue a un congreso. Entra a «Herramientas», «Mis asistencias», y presiona «Solicitar justificante».
+      Paula fue a un congreso. Entra a «Mis clases», «Mis asistencias», y presiona «Solicitar justificante».
     hacer:
       - sesion: ["{alumna}", "{clave}"]
       - ir: ""
       - actor: [Paula Ejemplo, Alumna]
-      - menu: [Herramientas, "Mis asistencias"]
+      - menu: ["Mis clases", "Mis asistencias"]
       - clic: "main a:has-text('Solicitar justificante')"
       - cargar: ""
   - decir: >-

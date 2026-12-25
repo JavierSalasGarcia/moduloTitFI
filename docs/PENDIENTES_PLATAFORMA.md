@@ -39,6 +39,11 @@ se hace cuando el responsable del sitio lo pide.
   vacaciones, en el sitio y por MCP. Hoy solo la convocatoria de reunión envía correo.
 - **NAB y CAP como destinatarios:** los núcleos registrados están casi vacíos; hace falta la lista de integrantes.
 
+- **Propuestas para «Mis clases»** (2026-12-24, sin aprobar): aviso al alumno cuando su asistencia baja del mínimo y cuántas faltas le
+  quedan; lista «en riesgo» para el profesor en la tarjeta del grupo; relación de asistencia de fin de semestre en PDF para firma;
+  alerta temprana para tutoría que cruce asistencia y parciales; y tablero de uso (qué grupos pasan lista) para la Subdirección.
+- Una cuenta que sea alumno y además dé clases vería dos «Mis clases» (el grupo del alumno y la opción del profesor): decidir el nombre.
+
 - Qué ven los alumnos dentro de «Recursos» de Titulación.
 - Fotografías de semitítulo: 3 con fondo blanco (lo que se le pide al pasante) o 2 con fondo gris claro (formato de integración del expediente). El Subdirector Académico lo verifica; después corregir sitio y manuales.
 

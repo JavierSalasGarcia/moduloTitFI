@@ -9,6 +9,10 @@ pdf: alumno
 
 En {{menu:herramientas/mis-asistencias}} ves tus materias, sus temas y exámenes, tu porcentaje de asistencia y tus justificantes.
 
+## Tu porcentaje de asistencia
+
+Cada materia muestra tu porcentaje con una barra y cuántas asistencias, justificadas y faltas llevas. Aparece cuando tu profesor ya pasó lista al menos una vez en Traza FI; antes dice «Sin sesiones registradas». Abre la materia para ver, en «Mis asistencias», cada sesión con su registro. Las faltas con justificante aprobado cuentan a tu favor.
+
 ## Únete a tu grupo
 
 Tu profesor te da un código de 6 letras y números, o un QR que escaneas con la cámara del celular. Presiona «Unirme a un grupo», escríbelo y espera a que te acepte.

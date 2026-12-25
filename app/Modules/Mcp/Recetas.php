@@ -169,7 +169,7 @@ Solo quien firma los oficios de una coordinación y el Subdirector Académico.
    - serie: área que lo emite, si la persona firma en más de una (está en el formulario)
    - descripcion: nota interna, opcional
 5. Los oficios se firman en el navegador, en «Por firmar».
-ALUMNOS: su asistencia y el estado de sus justificantes están en herramientas/mis-asistencias. Pedir uno lleva documentos: se hace en el navegador, en herramientas/mis-asistencias/justificante.
+ALUMNOS: en su menú es «Mis clases» → «Mis asistencias», ruta herramientas/mis-asistencias: cada materia con su porcentaje de asistencia (asistencias, justificadas y faltas) y el estado de sus justificantes. Pedir uno lleva documentos: se hace en el navegador, en herramientas/mis-asistencias/justificante.
 PROFESORES: en acuerdos-evaluacion/{id} ven los justificantes aprobados de su grupo; no los resuelven.
 T,
             ],
@@ -251,7 +251,7 @@ CONSULTAR (trazafi_abrir):
 - herramientas/asistencias: los grupos con su {id}, el tema de la semana y si ya hay evidencias.
 - clases/{id}/planeacion: «Temas y fechas» (cada tema del programa de estudios con sus fechas reales, sin días festivos y con las semanas de parcial del calendario escolar), los exámenes y «Planeado contra lo que has visto». Sirve para responder «¿qué tema me toca esta semana?» o «¿voy atrasado?».
 - clases/{id}/reporte: el reporte planeado contra ejecutado (CSV).
-- Alumnos: acuerdos-evaluacion/materia/{id} muestra temas y fechas del curso y las fechas de examen; también salen en calendario.
+- Alumnos: herramientas/mis-asistencias (en su menú, «Mis clases» → «Mis asistencias») lista sus materias con el porcentaje de asistencia; acuerdos-evaluacion/materia/{id} muestra temas y fechas del curso, las fechas de examen y su asistencia sesión por sesión; los exámenes también salen en calendario. Sirve para responder «¿cuánto llevo de asistencia?» o «¿cuándo es mi parcial?».
 FIJAR O CAMBIAR UN PARCIAL (lo hace el profesor del grupo): trazafi_enviar con ruta "clases/{id}/examen" y campos:
    - tipo: "parcial1" o "parcial2"
    - clase: "AAAA-MM-DD|HH:MM" de una clase del grupo dentro del periodo oficial de parciales; las opciones válidas están en la lista «Elige la clase…» de clases/{id}/planeacion. No inventes una fecha fuera de esa lista

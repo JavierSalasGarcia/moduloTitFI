@@ -2408,8 +2408,8 @@
        "texto": "Regresa con «Volver al grupo». En «Solicitudes para unirse» revisa los nombres y presiona «Aceptar marcados». Cuando estén todos, usa «Cerrar el código» para que nadie más lo pida."
       },
       {
-       "clave": "d25c56712d5ddcea",
-       "texto": "Cada alumno encuentra su código en «Herramientas», «Mis asistencias», con el botón «Mi QR». Si lo quiere en papel, presiona «Imprimir»."
+       "clave": "9f0f93aa6529e22a",
+       "texto": "Cada alumno encuentra su código en «Mis clases», «Mis asistencias», con el botón «Mi QR». Si lo quiere en papel, presiona «Imprimir»."
       },
       {
        "clave": "2b27fe3ead8872d9",
@@ -2488,8 +2488,8 @@
        "texto": "El justificante solo corrige el porcentaje de asistencia. No exime de exámenes, trabajos ni prácticas: tú acuerdas con el alumno cuándo y cómo los entrega."
       },
       {
-       "clave": "6eb5eac2cf9a41cc",
-       "texto": "Así lo pide el alumno: abre el menú, entra a «Herramientas» y a «Mis asistencias», y presiona «Solicitar justificante»."
+       "clave": "b74b2558403f8a0a",
+       "texto": "Así lo pide el alumno: abre el menú, entra a «Mis clases» y a «Mis asistencias», y presiona «Solicitar justificante»."
       },
       {
        "clave": "ea5ecabc147488cf",
@@ -2572,8 +2572,8 @@
        "texto": "Veamos un caso. En «Herramientas», «Mis clases», abre tu grupo de Termodinámica desde el paso tres. En la lista de alumnos, Paula tiene seis faltas y setenta por ciento de asistencia."
       },
       {
-       "clave": "bf781abd3f12438e",
-       "texto": "Paula fue a un congreso. Entra a «Herramientas», «Mis asistencias», y presiona «Solicitar justificante»."
+       "clave": "b383f4f811329a5c",
+       "texto": "Paula fue a un congreso. Entra a «Mis clases», «Mis asistencias», y presiona «Solicitar justificante»."
       },
       {
        "clave": "ecadbec533723c4d",

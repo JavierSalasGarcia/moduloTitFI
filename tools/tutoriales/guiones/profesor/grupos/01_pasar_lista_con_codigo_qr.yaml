@@ -121,13 +121,13 @@ pasos:
       - resaltar: "main button:has-text('Cerrar el código')"
   # Cambia a la alumna: el corte ocurre entre párrafos.
   - decir: >-
-      Cada alumno encuentra su código en «Herramientas», «Mis asistencias», con el botón «Mi QR». Si lo quiere en papel,
+      Cada alumno encuentra su código en «Mis clases», «Mis asistencias», con el botón «Mi QR». Si lo quiere en papel,
       presiona «Imprimir».
     hacer:
       - sesion: ["{alumna}", "{clave}"]
       - ir: ""
       - actor: [Paula Ejemplo, Alumna]
-      - menu: [Herramientas, "Mis asistencias"]
+      - menu: ["Mis clases", "Mis asistencias"]
       - clic: "main a:has-text('Mi QR')"
       - cargar: ""
       - resaltar: "main button:has-text('Imprimir')"

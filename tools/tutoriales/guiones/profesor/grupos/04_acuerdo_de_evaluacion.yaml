@@ -168,7 +168,7 @@ pasos:
       - sesion: ["{alumna}", "{clave}"]
       - ir: ""
       - actor: [Paula Ejemplo, Alumna]
-      - menu: [Herramientas, "Mis asistencias"]
+      - menu: ["Mis clases", "Mis asistencias"]
       - clic: "main a.tarjeta-depto:has-text('Termodinámica')"
       - cargar: ""
       - clic: "main a:has-text('Firmar el acuerdo')"

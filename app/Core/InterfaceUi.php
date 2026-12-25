@@ -25,6 +25,8 @@ final class InterfaceUi
         'Comunidad' => ['slug' => 'comunidad', 'icono' => 'usuarios', 'frase' => 'Directorio, estructura académica, foro, encuestas y comisiones para conocer y participar con la comunidad.', 'directo' => true],
         'Documentos' => ['slug' => 'documentos', 'icono' => 'lista', 'frase' => 'Planes de estudio, archivo documental, biblioteca de PDF y enlaces, carpetas de Teams, documentos de la Facultad y tus enlaces.'],
         'Herramientas' => ['slug' => 'herramientas', 'icono' => 'herramienta', 'frase' => 'Utilerías rápidas para tu día a día: genera códigos QR y lleva el control de asistencias.', 'siempre' => true],
+        // Solo del alumnado: sus materias. La opción «Mis clases» del profesorado sigue en «Herramientas» (ver grupoDe).
+        'Mis clases' => ['slug' => 'mis-clases', 'icono' => 'laboratorio', 'frase' => 'Tus materias del semestre: tu porcentaje de asistencia, tu QR, tus justificantes, los temas y las fechas de examen.', 'siempre' => true],
         'Gestión' => ['slug' => 'gestion', 'icono' => 'edificio', 'frase' => 'Lo que administras para tu área (seguimiento de casos, profesores, formularios, accesos especiales) y las metas del Plan de Desarrollo, con sus comisiones.'],
         'Administración' => ['slug' => 'administracion', 'icono' => 'engrane', 'frase' => 'Personas y permisos, ajustes y registro de acciones de la plataforma.'],
     ];
@@ -163,6 +165,7 @@ final class InterfaceUi
         if ($ruta === 'perfil/cambios' || $ruta === 'perfil/whatsapp' || $ruta === 'fila/plan' || str_starts_with($ruta, 'fila/plan/')) return 'Gestión';
         if ($ruta === 'seguridad/llaves-mcp') return 'Administración';
         if ($ruta === 'seguridad/mi-llave-mcp' || $ruta === 'clases/administracion') return 'Herramientas';
+        if ($ruta === 'herramientas/mis-asistencias') return 'Mis clases';
         if ($ruta === 'padron/validar') return 'Trámites y seguimiento';
         if ($ruta === 'reinscripciones/configuracion') return 'Gestión';
         return match ($root) {

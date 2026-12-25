@@ -58,12 +58,12 @@ pasos:
       - lamina: [justificantes, D-2, "exime"]
       - lamina: [justificantes, D-3, "acuerdas"]
   - decir: >-
-      Así lo pide el alumno: abre el menú, entra a «Herramientas» y a «Mis asistencias», y presiona «Solicitar
+      Así lo pide el alumno: abre el menú, entra a «Mis clases» y a «Mis asistencias», y presiona «Solicitar
       justificante».
     hacer:
       - sitio: "abre"
       - actor: [Paula Ejemplo, Alumna]
-      - menu: [Herramientas, "Mis asistencias"]
+      - menu: ["Mis clases", "Mis asistencias"]
       - clic: "main a:has-text('Solicitar justificante')"
       - cargar: ""
   - decir: >-

@@ -8,7 +8,7 @@ Aquí están tus materias del semestre, cada una con tu porcentaje de asistencia
 
 ### Consultar una materia
 
-Presiona su tarjeta. Ahí ves los temas y fechas del curso, tus exámenes y el acuerdo de evaluación. También puedes anotar lo que sacaste en tus parciales: es voluntario y sirve para que tutoría te ofrezca apoyo.
+Presiona su tarjeta. Ahí ves los temas y fechas del curso, tus exámenes, el acuerdo de evaluación y tu asistencia sesión por sesión. También puedes anotar lo que sacaste en tus parciales: es voluntario y sirve para que tutoría te ofrezca apoyo.
 
 ### Pasar lista
 

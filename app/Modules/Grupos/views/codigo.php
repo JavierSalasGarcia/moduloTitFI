@@ -5,7 +5,7 @@
   <h2 style="margin:0"><?= e($g['materia']) ?></h2><p class="texto-suave">Grupo <?= e($g['grupo']) ?> · <?= e($g['periodo']) ?></p>
   <div id="cg-qr" role="img" aria-label="QR para unirse al grupo"></div>
   <b><?= e($g['codigo']) ?></b>
-  <p>Escanea el QR con la cámara del celular, o entra a Traza FI → Herramientas → Mis asistencias → «Unirme a un grupo» y escribe el código.</p>
+  <p>Escanea el QR con la cámara del celular, o entra a Traza FI → Mis clases → Mis asistencias → «Unirme a un grupo» y escribe el código.</p>
   <?php if (!$g['abierto']): ?><p class="flash flash-alerta no-print">El código está cerrado: ábrelo desde el grupo para recibir solicitudes.</p><?php endif; ?>
   <button class="btn no-print" onclick="print()">Imprimir</button>
 </section>
