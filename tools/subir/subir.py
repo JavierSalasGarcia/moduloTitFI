@@ -59,7 +59,8 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 AQUI = os.path.dirname(os.path.abspath(__file__))
 URL_SITIO = "https://fingenieria.mx"
 CARPETA_RUNNER = "ca_dsyc"          # carpeta servida por web donde vive un instante el ejecutor PHP
-MARCADOR = "storage/.ultimo_commit_publicado"
+STORAGE_REMOTO = "../storage"       # storage vive FUERA de public_html (hermano, alcanzable por FTP desde /public_html)
+MARCADOR = STORAGE_REMOTO + "/.ultimo_commit_publicado"
 RESPALDOS = os.path.join(os.path.dirname(RAIZ), "trazafi-backups", "ftp")
 # Lo único que se publica (igual que tools/desplegar.sh).
 DESPLEGABLE = ("app/", "public/", "lib/", "fila/", "legacy/", "index.php", ".htaccess",
@@ -194,7 +195,7 @@ def revisar_sintaxis(f, rutas):
         return []
     temporales = []
     for r in php:
-        n = "storage/_lint_" + secrets.token_hex(6) + ".php"
+        n = STORAGE_REMOTO + "/_lint_" + secrets.token_hex(6) + ".php"
         with open(os.path.join(RAIZ, r), "rb") as fh:
             f.storbinary("STOR " + n, fh)
         temporales.append(n)
@@ -444,12 +445,13 @@ def cmd_migrar(a):
 
 def cmd_storage(a):
     f = conectar()
-    destino = "storage/" + a.ruta.replace("\\", "/").lstrip("/").removeprefix("storage/")
+    rel = a.ruta.replace("\\", "/").lstrip("/").removeprefix("storage/")
+    destino = STORAGE_REMOTO + "/" + rel
     datos = open(a.local, "rb").read()
     actual = leer_remoto(f, destino)
     if actual is not None and actual != datos:
         resp = nueva_carpeta_respaldo()
-        p = os.path.join(resp, *destino.split("/"))
+        p = os.path.join(resp, "storage", *rel.split("/"))
         os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, "wb").write(actual)
         print(f"Respaldo de la versión anterior: {p}")

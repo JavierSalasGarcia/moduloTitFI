@@ -10,8 +10,8 @@ firmas ni bitácoras.
 |---|---|---|
 | Estructura de tablas, catálogos institucionales (áreas, dependencias, funciones, programas) | `database/schema*.sql`, `database/migrations/`, `database/actualizar.sql` | Sí |
 | Cargas de datos de personas o cuentas | `database/datos_privados/` | No (`.gitignore`) |
-| Documentos, firmas, sellos, adjuntos, bitácoras | `storage/` | No (solo sus `.htaccess`) |
-| Credenciales y llaves | Variables de entorno, `app/config.local.php`, `storage/secrets/`, `storage/pki/` | No |
+| Documentos, firmas, sellos, adjuntos, bitácoras | `storage/`, **fuera de `public_html`** (`domains/fingenieria.mx/storage`, desde 2026-12-25) | No |
+| Credenciales y llaves | Variables de entorno, `app/config.local.php`, **`.fi-secrets/`** (fuera de `public_html`) | No |
 | Respaldos | Fuera del proyecto (`docs/DESPLIEGUE.md`, `docs/CIFRADO_DE_DATOS.md`) | No |
 
 ## El candado
