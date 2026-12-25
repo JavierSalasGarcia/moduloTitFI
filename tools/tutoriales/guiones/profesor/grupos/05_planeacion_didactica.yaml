@@ -31,11 +31,11 @@ pasos:
       - lamina: [mis_clases_proceso, A-2, "acomoda"]
       - lamina: [mis_clases_proceso, A-3, "descuenta"]
   - decir: >-
-      Lo único que te pide es tu horario. Lo capturas una vez, en «Mis clases», en la planeación de tu grupo, y aparecen los
+      Lo único que te pide es tu horario. Lo capturas una vez, en «Mis grupos», en la planeación de tu grupo, y aparecen los
       temas con sus fechas.
     hacer:
       - sitio: "pide"
-      - menu: ["Mis clases"]
+      - menu: ["Mis clases", "Mis grupos"]
       - clic: "#grupo-{g_id} a:has-text('Ver temas y fechas')"
       - cargar: ""
       - elegir: ["#horario select[name='dia[]'] >> nth=0", Lunes]

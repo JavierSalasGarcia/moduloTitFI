@@ -83,7 +83,7 @@ Presiona «Guardar evidencias». Puedes actualizarlas cuando quieras. Tus alumno
 
 ## Disponibilidad próximo semestre
 
-Cuando la Subdirección Académica abre el registro, al final de «Mis clases» aparece «Llenar mi disponibilidad»:
+Cuando la Subdirección Académica abre el registro, al final de «Mis grupos» aparece «Llenar mi disponibilidad»:
 
 1. **Asignaturas que puedes impartir.** Escribe el nombre en el cuadro, elígela de la lista y presiona «Agregar». Si tienes definitividad en ella, marca «Tengo definitividad».
 2. **Horarios.** Toca cada bloque de dos horas en que puedes dar clase; queda en verde. Hay bloques de lunes a sábado, de 7 a 21 h. El sábado, el último es de 13 a 15 h.

@@ -39,8 +39,9 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 - **Nada de «acceso restringido»:** lo que la persona no puede usar no le aparece.
 - **Profesores: interfaz sumamente intuitiva.** No están familiarizados con estas herramientas: pasos numerados, una frase que
   diga qué hacer, botones grandes y nada que se escriba si se puede elegir (así quedó «Mis clases», `docs/MIS_CLASES.md`).
-- **El alumnado tiene «Mis clases» en el primer nivel del menú** (2026-12-24) y, dentro, «Mis asistencias» (materias, porcentaje de
-  asistencia, QR y justificantes). El profesorado también tiene «Mis clases» en el primer nivel, como enlace directo a sus grupos.
+- **«Mis clases» está en el primer nivel del menú y es igual para todos** (2026-12-24): dentro, «Mis asistencias» (lo que cursa:
+  materias, porcentaje de asistencia, QR y justificantes) y «Mis grupos» (lo que imparte). Cada cuenta ve la que le toca; quien cursa y
+  además da clases ve las dos. No hay nombres distintos por caso.
   Los demás grupos y opciones del menú no se renombran.
 - **Mostrar solo lo que toca:** un formulario aparece cuando se eligió la opción que lo necesita (así quedó el acuerdo de evaluación).
 - El WhatsApp del perfil es opcional y, con la casilla de consentimiento, solo lo ve la Subdirección Académica.

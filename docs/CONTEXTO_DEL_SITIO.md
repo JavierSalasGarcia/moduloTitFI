@@ -582,9 +582,8 @@ En la pantalla de sesión de ambos Consejos, la solicitud y los antecedentes se 
 - **Mis clases: alerta de asistencia y relación para firma** (2026-12-24). `Grupos\Services\Riesgo` (mínimo 80 %, desde 5 sesiones, no
   en posgrado): el alumno ve cuántas faltas le quedan y recibe un aviso en Traza cuando baja; el profesor ve «En riesgo» en su tarjeta y en
   el grupo, y manda a su firma la relación de asistencia en PDF (`RelacionAsistencia`); la Subdirección tiene `clases/administracion/alerta`
-  (asistencia cruzada con parciales) y `clases/administracion/uso` (qué grupos pasan lista). Migración 141. MCP 1.11.0. `docs/MIS_CLASES.md`.
+  (asistencia cruzada con parciales) y `clases/administracion/uso` (qué grupos pasan lista). Migración 141. MCP 1.11.1. `docs/MIS_CLASES.md`.
 - **«Mis clases» del alumnado, grupo propio del menú** (2026-12-24, `InterfaceUi::GRUPOS` y `grupoDe`): la cuenta de alumno tiene en el
   primer nivel del menú «Mis clases» y, dentro, «Mis asistencias» (`herramientas/mis-asistencias`: materias con porcentaje de asistencia,
-  QR y justificantes). El profesorado también tiene «Mis clases» en el primer nivel, como enlace directo a sus grupos (`herramientas/asistencias`): cuando la
-  única opción de un grupo se llama igual que él, se pinta como enlace (`InterfaceUi::navegacion`). Las rutas no cambiaron y ningún otro
-  grupo u opción se renombró. Guiones 29 a 36, manual, capturas y recetas `justificante` y `clases` del MCP (1.10.2) al día.
+  QR y justificantes). El profesorado ve el mismo grupo con «Mis grupos» dentro (`herramientas/asistencias`, antes llamada «Mis clases»): el menú es igual
+  para todos y quien cursa y además da clases ve las dos opciones. Las rutas no cambiaron y ningún otro grupo u opción se renombró. Guiones 29 a 36, manual, capturas y recetas `justificante` y `clases` del MCP (1.10.2) al día.

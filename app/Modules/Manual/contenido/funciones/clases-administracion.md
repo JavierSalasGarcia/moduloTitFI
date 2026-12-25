@@ -9,7 +9,7 @@ Es el panel de la Subdirección Académica para seguir los cursos de cada semest
 ### Abrir la disponibilidad de profesores
 
 1. Escribe el «Semestre que se planea» y las fechas en que se abre y se cierra.
-2. Presiona «Guardar periodo». Mientras esté abierto, los profesores lo llenan al final de «Mis clases».
+2. Presiona «Guardar periodo». Mientras esté abierto, los profesores lo llenan al final de «Mis grupos».
 3. Las respuestas aparecen debajo, con «Descargar en Excel (CSV)».
 
 ### Publicar los exámenes finales

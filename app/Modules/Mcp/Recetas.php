@@ -169,7 +169,7 @@ Solo quien firma los oficios de una coordinación y el Subdirector Académico.
    - serie: área que lo emite, si la persona firma en más de una (está en el formulario)
    - descripcion: nota interna, opcional
 5. Los oficios se firman en el navegador, en «Por firmar».
-ALUMNOS: en su menú es «Mis clases» → «Mis asistencias», ruta herramientas/mis-asistencias: cada materia con su porcentaje de asistencia (asistencias, justificadas y faltas) y el estado de sus justificantes. Pedir uno lleva documentos: se hace en el navegador, en herramientas/mis-asistencias/justificante.
+ALUMNOS: en el menú es «Mis clases» → «Mis asistencias» (lo que cursa; lo que imparte un profesor está en «Mis clases» → «Mis grupos»), ruta herramientas/mis-asistencias: cada materia con su porcentaje de asistencia (asistencias, justificadas y faltas) y el estado de sus justificantes. Pedir uno lleva documentos: se hace en el navegador, en herramientas/mis-asistencias/justificante.
 PROFESORES: en acuerdos-evaluacion/{id} ven los justificantes aprobados de su grupo; no los resuelven.
 T,
             ],
@@ -247,7 +247,7 @@ T,
                 'controlador' => 'app/Modules/Grupos/ClasesController.php',
                 'campos' => ['tipo', 'clase', 'salon', 'actividad', 'temas'],
                 'texto' => <<<'T'
-«Mis clases» (herramientas/asistencias) reúne, por cada grupo del profesor: 1) pasar asistencia, 2) planeación didáctica, 3) acuerdo de evaluación y 4) evidencias del curso; al final, su disponibilidad para el próximo semestre.
+«Mis clases» → «Mis grupos» (herramientas/asistencias) reúne, por cada grupo del profesor: 1) pasar asistencia, 2) planeación didáctica, 3) acuerdo de evaluación y 4) evidencias del curso; al final, su disponibilidad para el próximo semestre.
 CONSULTAR (trazafi_abrir):
 - herramientas/asistencias: los grupos con su {id}, el tema de la semana y si ya hay evidencias.
 - clases/{id}/planeacion: «Temas y fechas» (cada tema del programa de estudios con sus fechas reales, sin días festivos y con las semanas de parcial del calendario escolar), los exámenes y «Planeado contra lo que has visto». Sirve para responder «¿qué tema me toca esta semana?» o «¿voy atrasado?».

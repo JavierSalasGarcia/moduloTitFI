@@ -53,13 +53,13 @@ pasos:
       nadie puede abrir es como no haber entregado.
     hacer:
       - sitio: "enlace"
-      - menu: ["Mis clases"]
+      - menu: ["Mis clases", "Mis grupos"]
       - clic: "#grupo-{g_id} a:has-text('Subir evidencias')"
       - cargar: ""
       - resaltar: "main input[name=enlace]"
         voz: "lectura"
   - decir: >-
-      Todo se entrega en «Mis clases», en las evidencias de tu grupo. Si una parte queda en papel, dilo ahí y describe qué
+      Todo se entrega en «Mis grupos», en las evidencias de tu grupo. Si una parte queda en papel, dilo ahí y describe qué
       contiene, para que se sepa dónde buscarla. Puedes reemplazar lo que subiste cuando lo necesites.
     hacer:
       - quitar_resaltes: ""

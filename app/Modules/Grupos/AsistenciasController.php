@@ -15,7 +15,7 @@ use App\Modules\Grupos\Services\RelacionAsistencia;
 use App\Modules\Grupos\Services\ReporteTeams;
 use App\Modules\Grupos\Services\Riesgo;
 
-/** «Mis clases» en el primer nivel del menú (profesor: pasar asistencia) y «Mis clases → Mis asistencias» (alumno). */
+/** Grupo «Mis clases» del menú: «Mis grupos» (lo que imparte: pasar asistencia) y «Mis asistencias» (lo que cursa). */
 final class AsistenciasController extends Base
 {
     /** @return array{0:array,1:array} grupo y sesión del profesor */
@@ -33,7 +33,7 @@ final class AsistenciasController extends Base
         if (!Grupos::esPersonal()) {
             $this->noEncontrado();
         }
-        $this->vista('pasar', ['titulo' => 'Mis clases', 'grupos' => array_values(array_filter(Grupos::lista(Auth::id()), static fn(array $g): bool => (bool) $g['activo']))]);
+        $this->vista('pasar', ['titulo' => 'Mis grupos', 'grupos' => array_values(array_filter(Grupos::lista(Auth::id()), static fn(array $g): bool => (bool) $g['activo']))]);
     }
 
     public function crearSesion(string $id): void

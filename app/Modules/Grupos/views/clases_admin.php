@@ -41,7 +41,7 @@ $tiposFinales = array_diff_key(Clases::EXAMENES, array_flip(Clases::PARCIALES));
 
 <section class="card ca-sec" id="disponibilidad">
   <h2>Disponibilidad de profesores para el próximo semestre</h2>
-  <p class="texto-suave" style="margin-top:0">Mientras el periodo esté abierto, cada profesor ve al final de «Mis clases» el formulario para indicar qué asignaturas puede impartir y en qué horarios. <?= $ventana['abierta'] ? '<strong>Hoy está abierto.</strong>' : '<strong>Hoy está cerrado.</strong>' ?></p>
+  <p class="texto-suave" style="margin-top:0">Mientras el periodo esté abierto, cada profesor ve al final de «Mis grupos» el formulario para indicar qué asignaturas puede impartir y en qué horarios. <?= $ventana['abierta'] ? '<strong>Hoy está abierto.</strong>' : '<strong>Hoy está cerrado.</strong>' ?></p>
   <form method="post" action="<?= url('clases/administracion/disponibilidad') ?>" class="ca-fila"><?= $csrf ?>
     <label>Semestre que se planea<input type="text" name="semestre" required pattern="20\d\d-[AB]" maxlength="6" value="<?= e($ventana['periodo']) ?>" style="width:120px"></label>
     <label>Se abre el<input type="date" name="desde" required value="<?= e($ventana['desde']) ?>"></label>

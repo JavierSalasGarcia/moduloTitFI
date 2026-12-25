@@ -25,8 +25,7 @@ final class InterfaceUi
         'Comunidad' => ['slug' => 'comunidad', 'icono' => 'usuarios', 'frase' => 'Directorio, estructura académica, foro, encuestas y comisiones para conocer y participar con la comunidad.', 'directo' => true],
         'Documentos' => ['slug' => 'documentos', 'icono' => 'lista', 'frase' => 'Planes de estudio, archivo documental, biblioteca de PDF y enlaces, carpetas de Teams, documentos de la Facultad y tus enlaces.'],
         'Herramientas' => ['slug' => 'herramientas', 'icono' => 'herramienta', 'frase' => 'Utilerías rápidas para tu día a día: genera códigos QR y lleva el control de asistencias.', 'siempre' => true],
-        // Primer nivel del menú. Alumnado: grupo con «Mis asistencias» dentro. Profesorado: su única opción se llama igual que el
-        // grupo, así que se pinta como enlace directo «Mis clases» (ver navegacion()).
+        // Primer nivel del menú, igual para todos: dentro, «Mis asistencias» (lo que cursa) y «Mis grupos» (lo que imparte), según la cuenta.
         'Mis clases' => ['slug' => 'mis-clases', 'icono' => 'laboratorio', 'frase' => 'Tus clases del semestre: asistencia, temas y fechas del curso, exámenes, acuerdo de evaluación y justificantes.', 'siempre' => true],
         'Gestión' => ['slug' => 'gestion', 'icono' => 'edificio', 'frase' => 'Lo que administras para tu área (seguimiento de casos, profesores, formularios, accesos especiales) y las metas del Plan de Desarrollo, con sus comisiones.'],
         'Administración' => ['slug' => 'administracion', 'icono' => 'engrane', 'frase' => 'Personas y permisos, ajustes y registro de acciones de la plataforma.'],

@@ -90,12 +90,12 @@ pasos:
       - lamina: [asistencia, H-3, "guardas"]
       - lamina: [asistencia, H-4, "cada alumno"]
   - decir: >-
-      Primero reúne a tu grupo. Abre el menú, entra a «Mis clases» y busca la tarjeta de tu materia. Si
+      Primero reúne a tu grupo. Abre el menú, entra a «Mis clases», «Mis grupos», y busca la tarjeta de tu materia. Si
       no aparece, créala con «Agregar otro grupo».
     hacer:
       - sitio: "Abre"
       - actor: [Gabriel Ejemplo, Profesor]
-      - menu: ["Mis clases"]
+      - menu: ["Mis clases", "Mis grupos"]
       - resaltar: "#grupo-{g_id} .mc-cab"
       - resaltar: "main a:has-text('Agregar otro grupo')"
   - decir: >-
@@ -132,13 +132,13 @@ pasos:
       - cargar: ""
       - resaltar: "main button:has-text('Imprimir')"
   - decir: >-
-      El día de la clase, desde tu celular, entra a «Mis clases». En el paso uno de tu grupo, revisa la
+      El día de la clase, desde tu celular, entra a «Mis clases», «Mis grupos». En el paso uno de tu grupo, revisa la
       fecha y la hora, y presiona el botón «Pasar asistencia».
     hacer:
       - sesion: ["{correo}", "{clave}"]
       - ir: ""
       - actor: [Gabriel Ejemplo, Profesor]
-      - menu: ["Mis clases"]
+      - menu: ["Mis clases", "Mis grupos"]
       - resaltar: "#grupo-{g_id} input[name=fecha]"
       - resaltar: "#grupo-{g_id} input[name=hora]"
       - clic: "#grupo-{g_id} button:has-text('Pasar asistencia')"

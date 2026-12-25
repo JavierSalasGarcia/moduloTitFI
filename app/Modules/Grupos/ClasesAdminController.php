@@ -54,7 +54,7 @@ final class ClasesAdminController extends Base
         $this->exigir();
         $this->intentar(fn() => Disponibilidad::fijarVentana(trim((string) $this->post('semestre')), (string) $this->post('desde'), (string) $this->post('hasta')), 'clases/administracion#disponibilidad');
         Audit::record('clases::ventana_disponibilidad', 'correcto', $this->post('semestre') . ': ' . $this->post('desde') . ' a ' . $this->post('hasta'));
-        flash('exito', 'Periodo de disponibilidad guardado. Los profesores lo ven al final de «Mis clases».');
+        flash('exito', 'Periodo de disponibilidad guardado. Los profesores lo ven al final de «Mis grupos».');
         redirigir('clases/administracion#disponibilidad');
     }
 

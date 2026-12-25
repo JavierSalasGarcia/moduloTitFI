@@ -2396,8 +2396,8 @@
        "texto": "En resumen: ganas tiempo de clase, el porcentaje siempre está al día, no guardas listas en papel, y cada alumno sabe cómo va desde las primeras semanas."
       },
       {
-       "clave": "de9e18f5d4a1709b",
-       "texto": "Primero reúne a tu grupo. Abre el menú, entra a «Mis clases» y busca la tarjeta de tu materia. Si no aparece, créala con «Agregar otro grupo»."
+       "clave": "50b403f942cd1977",
+       "texto": "Primero reúne a tu grupo. Abre el menú, entra a «Mis clases», «Mis grupos», y busca la tarjeta de tu materia. Si no aparece, créala con «Agregar otro grupo»."
       },
       {
        "clave": "8b2fb7ff599a0cf4",
@@ -2412,8 +2412,8 @@
        "texto": "Cada alumno encuentra su código en «Mis clases», «Mis asistencias», con el botón «Mi QR». Si lo quiere en papel, presiona «Imprimir»."
       },
       {
-       "clave": "b2adf4a856d1b245",
-       "texto": "El día de la clase, desde tu celular, entra a «Mis clases». En el paso uno de tu grupo, revisa la fecha y la hora, y presiona el botón «Pasar asistencia»."
+       "clave": "10c7325afbf9d152",
+       "texto": "El día de la clase, desde tu celular, entra a «Mis clases», «Mis grupos». En el paso uno de tu grupo, revisa la fecha y la hora, y presiona el botón «Pasar asistencia»."
       },
       {
        "clave": "0da982edb9030a2c",
@@ -2568,8 +2568,8 @@
        "texto": "Se aceptan tres casos: eventos de la UAEMéx, eventos académicos externos, y enfermedad o accidente. El alumno lo pide con sus documentos, a más tardar siete días después."
       },
       {
-       "clave": "4d28608a2aca2aa9",
-       "texto": "Veamos un caso. En «Mis clases», abre tu grupo de Termodinámica desde el paso tres. En la lista de alumnos, Paula tiene seis faltas y setenta por ciento de asistencia."
+       "clave": "469db06d78c4c16b",
+       "texto": "Veamos un caso. En «Mis grupos», abre tu grupo de Termodinámica desde el paso tres. En la lista de alumnos, Paula tiene seis faltas y setenta por ciento de asistencia."
       },
       {
        "clave": "b383f4f811329a5c",
@@ -2674,8 +2674,8 @@
        "texto": "Cuando lleva firma, tus alumnos tienen ocho días. Quien no firma queda registrado así, sin detener a los demás, y el acuerdo se cierra con las firmas que haya."
       },
       {
-       "clave": "49bc26b03060258d",
-       "texto": "Vamos a hacerlo. Abre el menú y entra a «Mis clases». En el paso tres de tu grupo, presiona «Hacer el acuerdo». Si va a llevar firma, primero acepta a tus alumnos; después presiona «Agregar acuerdo»."
+       "clave": "3f7c17ee7a183fbf",
+       "texto": "Vamos a hacerlo. Abre el menú y entra a «Mis clases», «Mis grupos». En el paso tres de tu grupo, presiona «Hacer el acuerdo». Si va a llevar firma, primero acepta a tus alumnos; después presiona «Agregar acuerdo»."
       },
       {
        "clave": "30f8bba6384ce3f5",
@@ -2718,8 +2718,8 @@
        "texto": "Para elegir, hazte una pregunta. ¿Empiezas de cero? Ármalo aquí. ¿Ya tienes tu formato? Sube tu PDF a firma. ¿Solo quieres informar? Publícalo sin firma. Si dudas, prefiere una con firma."
       },
       {
-       "clave": "3c4ccb8c1c2ef5b3",
-       "texto": "En «Mis clases», el paso tres de cada grupo dice si su acuerdo ya está publicado, y de un vistazo sabes cuáles te faltan."
+       "clave": "ddaf0dcc27950ca0",
+       "texto": "En «Mis grupos», el paso tres de cada grupo dice si su acuerdo ya está publicado, y de un vistazo sabes cuáles te faltan."
       }
      ]
     }
@@ -2748,8 +2748,8 @@
        "texto": "Tu planeación dice qué tema toca cada semana. No la haces desde cero: Traza FI toma los temas del programa oficial de tu asignatura, los acomoda en los días en que das clase y descuenta los días festivos y las vacaciones."
       },
       {
-       "clave": "751473c2754bedd0",
-       "texto": "Lo único que te pide es tu horario. Lo capturas una vez, en «Mis clases», en la planeación de tu grupo, y aparecen los temas con sus fechas."
+       "clave": "77f6e5612aa25866",
+       "texto": "Lo único que te pide es tu horario. Lo capturas una vez, en «Mis grupos», en la planeación de tu grupo, y aparecen los temas con sus fechas."
       },
       {
        "clave": "6d228afaa8248aa5",
@@ -2822,8 +2822,8 @@
        "texto": "Si usas un enlace, dale permiso de lectura a cualquier persona que lo tenga, y pruébalo en una ventana privada. Un enlace que nadie puede abrir es como no haber entregado."
       },
       {
-       "clave": "c96132b664ca4770",
-       "texto": "Todo se entrega en «Mis clases», en las evidencias de tu grupo. Si una parte queda en papel, dilo ahí y describe qué contiene, para que se sepa dónde buscarla. Puedes reemplazar lo que subiste cuando lo necesites."
+       "clave": "fdc44e62f24533dd",
+       "texto": "Todo se entrega en «Mis grupos», en las evidencias de tu grupo. Si una parte queda en papel, dilo ahí y describe qué contiene, para que se sepa dónde buscarla. Puedes reemplazar lo que subiste cuando lo necesites."
       }
      ]
     }
@@ -2860,8 +2860,8 @@
        "texto": "Y ofrece más de lo que necesitas. Más asignaturas que los grupos que quieres. Y horas también por la tarde, porque de siete de la mañana a una de la tarde casi todos piden lo mismo."
       },
       {
-       "clave": "88b30d4f65bed9c8",
-       "texto": "Se registra al final de «Mis clases», mientras el periodo esté abierto. Agrega cada asignatura que puedas impartir y señala en cuáles tienes definitividad."
+       "clave": "1e9409b00fe1c0d7",
+       "texto": "Se registra al final de «Mis grupos», mientras el periodo esté abierto. Agrega cada asignatura que puedas impartir y señala en cuáles tienes definitividad."
       },
       {
        "clave": "53478a95fde821d7",

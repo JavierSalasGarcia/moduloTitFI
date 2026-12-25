@@ -7,7 +7,7 @@
   "menu": [
     {
       "seccion": "RECURSOS",
-      "titulo": "Mis clases",
+      "titulo": "Mis grupos",
       "ruta": "herramientas/asistencias",
       "roles": [
         "admin",
@@ -72,7 +72,7 @@
     },
     {
       "ruta": "herramientas/asistencias",
-      "titulo": "Mis clases",
+      "titulo": "Mis grupos",
       "descripcion": "Los grupos del profesor: pasar asistencia (QR, lista o reporte de Teams), planeación didáctica con temas y fechas, parciales, acuerdo de evaluación, evidencias del curso y disponibilidad del próximo semestre.",
       "palabras": "mis clases asistencia lista pasar escanear qr teams reporte faltas planeacion didactica temas programa semanas parcial examen evidencias folder bolsa disponibilidad horario definitividad proximo semestre grupo",
       "condicion": "App\\Modules\\Grupos\\Services\\Grupos::esPersonal"

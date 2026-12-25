@@ -10,7 +10,7 @@ lo que se puede elegir.
 
 | Quién | Dónde | Qué hace |
 |---|---|---|
-| Profesor | «Mis clases», en el primer nivel del menú (`herramientas/asistencias`) | Por grupo: 1 pasar asistencia, 2 planeación didáctica, 3 acuerdo de evaluación, 4 evidencias del curso. Al final: «Disponibilidad próximo semestre». |
+| Profesor | Grupo «Mis clases» del menú → «Mis grupos» (`herramientas/asistencias`) | Por grupo: 1 pasar asistencia, 2 planeación didáctica, 3 acuerdo de evaluación, 4 evidencias del curso. Al final: «Disponibilidad próximo semestre». |
 | Alumno | Grupo «Mis clases» del menú → «Mis asistencias» (`herramientas/mis-asistencias`) → su materia (`acuerdos-evaluacion/materia/{id}`) y «Mi Calendario» | Porcentaje de asistencia por materia, QR del semestre, justificantes, temas y fechas del curso, fecha y hora de cada examen (categoría «Exámenes» del calendario) y anotar lo que sacó en cada parcial. |
 | Subdirección Académica y administración | «Clases» (`clases/administracion`) | Abre y cierra la disponibilidad, carga exámenes por asignatura, ve el avance por carrera → asignatura → profesor y los parciales para tutoría. |
 

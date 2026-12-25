@@ -40,11 +40,11 @@ pasos:
       - lamina: [mis_clases_proceso, M-2, "tarde"]
       - lamina: [mis_clases_proceso, M-3, "mañana"]
   - decir: >-
-      Se registra al final de «Mis clases», mientras el periodo esté abierto. Agrega cada asignatura que puedas impartir y señala
+      Se registra al final de «Mis grupos», mientras el periodo esté abierto. Agrega cada asignatura que puedas impartir y señala
       en cuáles tienes definitividad.
     hacer:
       - sitio: "registra"
-      - menu: ["Mis clases"]
+      - menu: ["Mis clases", "Mis grupos"]
       - desplazar: "#disponibilidad"
       - clic: "#disponibilidad a:has-text('Llenar mi disponibilidad')"
       - cargar: ""

@@ -41,7 +41,7 @@ final class ClasesController extends Base
         }
         unset($g);
         $v = Disponibilidad::ventana();
-        $this->vista('clases', ['titulo' => 'Mis clases', 'grupos' => $grupos, 'ventana' => $v, 'mia' => Disponibilidad::de(Auth::id(), $v['periodo'])]);
+        $this->vista('clases', ['titulo' => 'Mis grupos', 'grupos' => $grupos, 'ventana' => $v, 'mia' => Disponibilidad::de(Auth::id(), $v['periodo'])]);
     }
 
     public function planeacion(string $id): void

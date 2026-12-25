@@ -8,7 +8,7 @@ Una herramienta nueva es una ruta `herramientas/<nombre>` en `app/Modules/Herram
 
 ## Asistencias
 
-`herramientas/asistencias` (personal) y `herramientas/mis-asistencias` (alumnado), aunque su ruta empieza con `herramientas/`, van en el menú en el grupo raíz «Mis clases» (`InterfaceUi::grupoDe`): el personal lo ve como enlace directo y el alumnado como grupo con «Mis asistencias» dentro. Las dos son del módulo Grupos y sí guardan datos: `docs/ACUERDOS_DE_EVALUACION.md`.
+`herramientas/asistencias` (personal) y `herramientas/mis-asistencias` (alumnado), aunque su ruta empieza con `herramientas/`, van en el menú en el grupo raíz «Mis clases» (`InterfaceUi::grupoDe`): dentro, el personal ve «Mis grupos» y el alumnado «Mis asistencias». Las dos son del módulo Grupos y sí guardan datos: `docs/ACUERDOS_DE_EVALUACION.md`.
 
 ## Generador de QR (`/herramientas/qr`)
 
