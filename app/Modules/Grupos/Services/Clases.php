@@ -21,6 +21,32 @@ final class Clases
         'extraordinario' => 'Examen extraordinario', 'titulo' => 'Examen a título de suficiencia'];
     /** Los que fija el profesor; los demás los carga la Subdirección Académica. */
     public const PARCIALES = ['parcial1', 'parcial2'];
+    /** Cada grupo decide cuántos parciales aplica (gru_grupos.parciales); dos por omisión. */
+    public const MAX_PARCIALES = 6;
+
+    /** Tipos de parcial del grupo: parcial1 … parcialN. @return string[] */
+    public static function parciales(array $g): array
+    {
+        return array_map(static fn(int $i): string => 'parcial' . $i, range(1, max(1, min(self::MAX_PARCIALES, (int) ($g['parciales'] ?? 2)))));
+    }
+
+    /** «Primer parcial», «Tercer parcial», «Examen ordinario»… */
+    public static function nombreExamen(string $tipo): string
+    {
+        return preg_match('/^parcial([1-6])$/D', $tipo, $m) ? ['Primer', 'Segundo', 'Tercer', 'Cuarto', 'Quinto', 'Sexto'][(int) $m[1] - 1] . ' parcial' : (self::EXAMENES[$tipo] ?? 'Examen');
+    }
+
+    /**
+     * Días que el calendario escolar marca para un parcial del grupo: el primer periodo oficial es del primer parcial y el último,
+     * del último; los parciales intermedios no tienen periodo oficial. @return string[]
+     */
+    public static function periodoOficial(array $g, string $tipo): array
+    {
+        $tipos = self::parciales($g);
+        $i = array_search($tipo, $tipos, true);
+        $oficial = CalendarioEscolar::periodoDeClases((string) $g['periodo']) ?? [];
+        return $i === 0 ? ($oficial['parcial1'] ?? []) : ($i === count($tipos) - 1 ? ($oficial['parcial2'] ?? []) : []);
+    }
     public const ACTIVIDADES = ['clase' => 'Clase', 'examen' => 'Examen', 'revision' => 'Revisión de examen', 'sin_clase' => 'No hubo clase'];
     /** Semanas de tema que admite una planeación patrón; la de la Facultad usa 13 (15 semanas menos las dos de parcial). */
     public const SEMANAS = 18;
@@ -280,12 +306,12 @@ final class Clases
     public static function mapa(array $g): array
     {
         $sem = self::semanas($g);
-        $oficial = CalendarioEscolar::periodoDeClases((string) $g['periodo']) ?? [];
         $fijados = array_column(Database::todas('SELECT * FROM cls_examenes WHERE grupo_id = ?', [$g['id']]), null, 'tipo');
         $par = [];
         $ocupadas = [];
-        foreach (self::PARCIALES as $tipo) {
-            $dias = $oficial[$tipo] ?? [];
+        $tipos = self::parciales($g);
+        foreach ($tipos as $i => $tipo) {
+            $dias = self::periodoOficial($g, $tipo);
             $x = $fijados[$tipo] ?? null;
             $p = ['fecha' => null, 'hora' => null, 'salon' => '', 'fijado' => false, 'semana' => null, 'periodo' => $dias];
             if ($x) {
@@ -301,6 +327,11 @@ final class Clases
                     }
                 }
                 $p['fecha'] ??= $dias[0] ?? null;   // sin horario: al menos la semana en que empieza el periodo oficial
+                if ($p['fecha'] === null && $sem) {   // sin periodo oficial: a intervalos iguales en el semestre
+                    $s = $sem[max(1, min(count($sem), (int) round(($i + 1) * count($sem) / (count($tipos) + 1))))];
+                    $p['fecha'] = $s['sesiones'][0]['fecha'] ?? $s['lunes'];
+                    $p['hora'] = $s['sesiones'][0]['inicio'] ?? null;
+                }
             }
             $p['semana'] = $p['fecha'] !== null ? self::semanaDe($sem, $p['fecha']) : null;
             if ($p['semana'] !== null) {
@@ -416,9 +447,52 @@ final class Clases
     public static function fijarParcial(array $g, string $tipo, string $fecha, string $hora, string $salon = ''): bool
     {
         $hora = substr($hora, 0, 5);
-        if (!in_array($tipo, self::PARCIALES, true) || !isset(self::clasesParaExamen($g, $tipo)[$fecha . '|' . $hora])) {
-            throw new InvalidArgumentException('El parcial se aplica en una clase del grupo dentro del periodo de evaluaciones del calendario escolar: elígela de la lista. Si no aparece ninguna, revisa primero el horario.');
+        if (!in_array($tipo, self::parciales($g), true) || (self::clasesDelGrupo($g)[$fecha] ?? null) !== $hora) {
+            throw new InvalidArgumentException('El parcial se aplica en una clase del grupo: elige el día. Si no aparece ninguno, revisa primero el horario.');
         }
+        return self::ponerParcial($g, $tipo, $fecha, $hora, $salon);
+    }
+
+    /** Días de clase del grupo en el semestre con la hora en que empieza la clase. @return array<string,string> fecha => HH:MM */
+    public static function clasesDelGrupo(array $g): array
+    {
+        $r = [];
+        foreach (self::semanas($g) as $s) {
+            foreach ($s['sesiones'] as $x) {
+                $r[$x['fecha']] ??= $x['inicio'];
+            }
+        }
+        return $r;
+    }
+
+    /**
+     * Guarda cuántos parciales aplica el grupo y el día de cada uno (la hora es la de la clase de ese día). Solo cambia, y avisa a los
+     * alumnos, los que se movieron. @param array<string,string> $fechas tipo => AAAA-MM-DD @return int parciales que cambiaron de fecha
+     */
+    public static function guardarParciales(array $g, int $n, array $fechas): int
+    {
+        $n = max(1, min(self::MAX_PARCIALES, $n));
+        $otros = $n !== count(self::parciales($g));   // al cambiar el número, todos quedan con fecha propia
+        Database::ejecutar('UPDATE gru_grupos SET parciales = ? WHERE id = ?', [$n, $g['id']]);
+        $g['parciales'] = $n;
+        $tipos = self::parciales($g);
+        Database::ejecutar('DELETE FROM cls_examenes WHERE grupo_id = ? AND tipo NOT IN (' . implode(',', array_fill(0, count($tipos), '?')) . ')', array_merge([$g['id']], $tipos));
+        $clases = self::clasesDelGrupo($g);
+        $mapa = self::mapa($g);
+        $cambios = 0;
+        foreach ($tipos as $tipo) {
+            $f = (string) ($fechas[$tipo] ?? '');
+            $p = $mapa['parciales'][$tipo];
+            if (!isset($clases[$f]) || ($p['fecha'] === $f && ($p['fijado'] ? $p['hora'] === $clases[$f] : !$otros))) {
+                continue;   // no es un día de clase, o quedó donde estaba
+            }
+            $cambios += self::ponerParcial($g, $tipo, $f, $clases[$f], (string) $p['salon']) ? 1 : 0;
+        }
+        return $cambios;
+    }
+
+    private static function ponerParcial(array $g, string $tipo, string $fecha, string $hora, string $salon): bool
+    {
         $salon = mb_substr(trim($salon), 0, 60);
         $antes = Database::una('SELECT * FROM cls_examenes WHERE grupo_id = ? AND tipo = ?', [$g['id'], $tipo]);
         if ($antes && $antes['fecha'] === $fecha && substr((string) $antes['hora'], 0, 5) === $hora && $antes['salon'] === $salon) {
@@ -460,8 +534,8 @@ final class Clases
     private static function avisarExamen(array $grupos, string $tipo, string $fecha, string $hora, string $salon, ?array $antes): void
     {
         foreach ($grupos as $g) {
-            $titulo = ($antes ? 'Cambió la fecha: ' : 'Fecha de examen: ') . mb_strtolower(self::EXAMENES[$tipo]) . ' de ' . $g['materia'];
-            $cuerpo = self::EXAMENES[$tipo] . ' de ' . $g['materia'] . ', grupo ' . $g['grupo'] . ': ' . self::momento($fecha, $hora) . ($salon !== '' ? ', ' . $salon : '') . '.'
+            $titulo = ($antes ? 'Cambió la fecha: ' : 'Fecha de examen: ') . mb_strtolower(self::nombreExamen($tipo)) . ' de ' . $g['materia'];
+            $cuerpo = self::nombreExamen($tipo) . ' de ' . $g['materia'] . ', grupo ' . $g['grupo'] . ': ' . self::momento($fecha, $hora) . ($salon !== '' ? ', ' . $salon : '') . '.'
                 . ($antes ? ' Antes estaba para ' . self::momento((string) $antes['fecha'], (string) $antes['hora']) . '.' : '');
             foreach (Grupos::alumnos((int) $g['id']) as $a) {
                 Notificaciones::crear((string) $a['email'], $titulo, $cuerpo, 'acuerdos-evaluacion/materia/' . (int) $g['id'] . '#examenes', 'grupos');
@@ -594,7 +668,7 @@ final class Clases
     /** El alumno anota lo que sacó en un parcial (0 a 10, un decimal); vacío la borra. */
     public static function registrarCalificacion(int $grupoId, int $usuarioId, string $tipo, string $valor): void
     {
-        if (!in_array($tipo, self::PARCIALES, true)) {
+        if (!preg_match('/^parcial[1-' . self::MAX_PARCIALES . ']$/D', $tipo)) {
             throw new InvalidArgumentException('Solo se registran las calificaciones de los parciales.');
         }
         $valor = str_replace(',', '.', trim($valor));

@@ -398,6 +398,10 @@
       "App\\Modules\\Grupos\\ClasesController",
       "examen"
     ],
+    "GET /clases/{id}/planeacion/pdf": [
+      "App\\Modules\\Grupos\\ClasesController",
+      "planeacionPdf"
+    ],
     "GET /clases/{id}/reporte": [
       "App\\Modules\\Grupos\\ClasesController",
       "reporte"

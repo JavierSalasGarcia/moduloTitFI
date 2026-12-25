@@ -88,7 +88,7 @@ final class CalendarioController extends Controller
         }
         foreach ($deClase as $x) {
             $item = [
-                'id' => null, 'titulo' => '📝 [Examen] ' . \App\Modules\Grupos\Services\Clases::EXAMENES[$x['tipo']] . ': ' . $x['materia'],
+                'id' => null, 'titulo' => '📝 [Examen] ' . \App\Modules\Grupos\Services\Clases::nombreExamen((string) $x['tipo']) . ': ' . $x['materia'],
                 'inicio' => $x['fecha'] . ' ' . $x['hora'], 'lugar' => $x['salon'] !== '' ? $x['salon'] : 'Por confirmar', 'depto' => 'Exámenes',
                 'tipo' => 'interno', 'descripcion' => 'Grupo ' . $x['grupo'],
                 'enlace' => (Auth::tieneRol('alumno') ? 'acuerdos-evaluacion/materia/' . (int) $x['grupo_id'] : 'clases/' . (int) $x['grupo_id'] . '/planeacion') . '#examenes',

@@ -96,6 +96,19 @@ final class ClasesController extends Base
             'reporte' => $aid ? Clases::reporte($g) : null]));
     }
 
+    /** La planeación del grupo en PDF: semanas, fechas, temas y parciales. */
+    public function planeacionPdf(string $id): void
+    {
+        $g = $this->grupo($id);
+        $pdf = $this->intentar(fn(): string => \App\Modules\Grupos\Services\PlaneacionPdf::generar($g), "clases/{$g['id']}/planeacion");
+        Audit::record('clases::planeacion_pdf', 'correcto', 'Grupo #' . $g['id']);
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: inline; filename="planeacion_didactica_grupo_' . (int) $g['id'] . '.pdf"');
+        header('Cache-Control: no-store, private');
+        echo $pdf;
+        exit;
+    }
+
     public function asignatura(string $id): void
     {
         $g = $this->grupo($id);
@@ -109,8 +122,9 @@ final class ClasesController extends Base
     {
         $g = $this->grupo($id);
         $filas = [];
+        $salones = array_column(Clases::horario((int) $g['id']), 'salon', 'dia');   // el salón no se captura aquí: se conserva el de cada día
         foreach ((array) ($_POST['dia'] ?? []) as $i => $dia) {
-            $filas[] = ['dia' => $dia, 'inicio' => $_POST['inicio'][$i] ?? '', 'fin' => $_POST['fin'][$i] ?? '', 'salon' => $_POST['salon'][$i] ?? ''];
+            $filas[] = ['dia' => $dia, 'inicio' => $_POST['inicio'][$i] ?? '', 'fin' => $_POST['fin'][$i] ?? '', 'salon' => $salones[(int) $dia] ?? ''];
         }
         $this->intentar(fn() => Clases::guardarHorario($g, $filas), "clases/{$g['id']}/planeacion#horario");
         Audit::record('clases::horario', 'correcto', 'Grupo #' . $g['id']);
@@ -122,9 +136,16 @@ final class ClasesController extends Base
     public function guardarPlaneacion(string $id): void
     {
         $g = $this->grupo($id);
-        $this->intentar(fn() => Clases::guardarPlaneacion((int) $g['asignatura_id'], (int) $g['profesor_id'], $_POST), "clases/{$g['id']}/planeacion#editar");
+        $this->intentar(fn() => Clases::guardarPlaneacion((int) $g['asignatura_id'], (int) $g['profesor_id'], $_POST), "clases/{$g['id']}/planeacion");
         Audit::record('clases::planeacion', 'correcto', 'Asignatura #' . (int) $g['asignatura_id'] . ' · profesor #' . (int) $g['profesor_id']);
-        flash('exito', 'Tu planeación quedó guardada. Es solo tuya y sirve para tus próximos semestres.');
+        $movidos = 0;
+        if (isset($_POST['parciales'])) {   // número de parciales y el día de cada uno, que se mueven en el mismo tablero
+            $movidos = (int) $this->intentar(fn(): int => Clases::guardarParciales($g, (int) $_POST['parciales'], (array) ($_POST['examen'] ?? [])), "clases/{$g['id']}/planeacion");
+            if ($movidos) {
+                Audit::record('clases::examen', 'correcto', 'Grupo #' . $g['id'] . ' · ' . $movidos . ' parcial(es) con fecha nueva');
+            }
+        }
+        flash('exito', 'Tu planeación quedó guardada.' . ($movidos ? ' Tus alumnos ya recibieron en Traza el aviso de ' . ($movidos === 1 ? 'la fecha del parcial que cambió.' : 'las fechas de los ' . $movidos . ' parciales que cambiaron.') : ''));
         redirigir("clases/{$g['id']}/planeacion");
     }
 

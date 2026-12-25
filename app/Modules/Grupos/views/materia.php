@@ -17,11 +17,13 @@ $clPrograma = (int) ($g['asignatura_id'] ?? 0) > 0 ? \App\Modules\Grupos\Service
 $clMapa = $clPrograma['mapa'] ?? \App\Modules\Grupos\Services\Clases::mapa($g);
 $clExamenes = \App\Modules\Grupos\Services\Clases::examenes($g);
 $clCalif = \App\Modules\Grupos\Services\Clases::calificaciones((int) $g['id'], \App\Core\Auth::id());
-$clNombres = \App\Modules\Grupos\Services\Clases::EXAMENES; ?>
+$clParciales = \App\Modules\Grupos\Services\Clases::parciales($g);
+$clNombres = [];
+foreach (array_merge($clParciales, array_diff(array_keys(\App\Modules\Grupos\Services\Clases::EXAMENES), \App\Modules\Grupos\Services\Clases::PARCIALES)) as $clT) { $clNombres[$clT] = \App\Modules\Grupos\Services\Clases::nombreExamen($clT); } ?>
 <section class="card" style="padding:20px;margin-bottom:18px" id="examenes">
   <h3 style="margin-top:0">Exámenes</h3>
   <p class="texto-suave" style="margin-top:0">Fecha y hora de cada examen. Si cambia alguna te llega un aviso en Traza; también aparecen en «Mi Calendario».</p>
-  <?php foreach ($clNombres as $tipo => $nombre): $x = $clExamenes[$tipo] ?? null; $parcial = in_array($tipo, \App\Modules\Grupos\Services\Clases::PARCIALES, true); $per = $clMapa['parciales'][$tipo]['periodo'] ?? []; ?>
+  <?php foreach ($clNombres as $tipo => $nombre): $x = $clExamenes[$tipo] ?? null; $parcial = in_array($tipo, $clParciales, true); $per = $clMapa['parciales'][$tipo]['periodo'] ?? []; ?>
   <div style="display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;padding:10px 0;border-bottom:1px solid var(--gris-100)">
     <span style="flex:1 1 260px"><strong><?= e($nombre) ?>:</strong>
       <?= $x ? e(\App\Modules\Grupos\Services\Clases::momento((string) $x['fecha'], (string) $x['hora']) . ($x['salon'] !== '' ? ', ' . $x['salon'] : '')) : '<span class="texto-suave">' . ($per ? 'del ' . e(\App\Modules\Grupos\Services\Clases::rango($per[0], $per[count($per) - 1])) . '; tu profesor confirmará el día' : 'por publicarse') . '</span>' ?></span>

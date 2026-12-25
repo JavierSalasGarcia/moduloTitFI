@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-25 06:44)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-25 08:18)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (105 fuentes, en orden).
+-- a partir de las migraciones (106 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4882,4 +4882,16 @@ DROP TABLE IF EXISTS cls_grupos_catalogo;
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE gru_sesiones ADD COLUMN nota VARCHAR(300) NOT NULL DEFAULT '''' COMMENT ''anotación del profesor sobre la sesión (faltó tiempo, sobró, etc.)''', 'DO 0')
           FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'gru_sesiones' AND COLUMN_NAME = 'nota');
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/145_parciales_del_grupo.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Mis clases: cada grupo decide cuántos exámenes parciales aplica (dos por omisión) y en qué semana va cada uno; por eso el tipo de
+-- examen deja de ser una lista cerrada de dos. docs/MIS_CLASES.md. Repetible.
+
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE gru_grupos ADD COLUMN parciales TINYINT UNSIGNED NOT NULL DEFAULT 2 COMMENT ''número de exámenes parciales del grupo''', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'gru_grupos' AND COLUMN_NAME = 'parciales');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+ALTER TABLE cls_examenes MODIFY tipo VARCHAR(12) NOT NULL COMMENT 'parcial1, parcial2, …';
+ALTER TABLE cls_calificaciones MODIFY tipo VARCHAR(12) NOT NULL COMMENT 'parcial1, parcial2, …';
 
