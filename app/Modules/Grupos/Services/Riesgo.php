@@ -13,8 +13,16 @@ use App\Modules\Notificaciones\Notificaciones;
  */
 final class Riesgo
 {
-    /** Porcentaje mínimo de asistencia en licenciatura. En posgrado no se marca riesgo (igual que la barra de «Mis asistencias»). */
+    /**
+     * Asistencia mínima para tener derecho a evaluación ordinaria final: 80 % de las clases impartidas (artículo 108, fracción II, del
+     * Reglamento de Facultades y Escuelas Profesionales de la UAEM). En posgrado no se marca riesgo.
+     */
     public const MINIMO = 80.0;
+    /** Mínimo para evaluación extraordinaria: 60 % (artículo 110, fracción II, del mismo reglamento). */
+    public const EXTRAORDINARIA = 60.0;
+    /** Mínimo para evaluación a título de suficiencia: 30 % (artículo 111, fracción II). */
+    public const TITULO = 30.0;
+    public const FUNDAMENTO = 'artículos 108, 110 y 111 del Reglamento de Facultades y Escuelas Profesionales de la UAEM';
     /** Antes de este número de sesiones no se avisa ni se marca a nadie: una falta en la primera semana no es una tendencia. */
     public const MIN_SESIONES = 5;
     /** Parcial anotado por el alumno que se considera reprobatorio. */
@@ -23,6 +31,24 @@ final class Riesgo
     public static function aplica(array $g): bool
     {
         return ($g['nivel'] ?? '') !== 'posgrado';
+    }
+
+    /** Evaluación a la que alcanza un porcentaje de asistencia, por reglamento. */
+    public static function derecho(float $porcentaje): string
+    {
+        return $porcentaje >= self::MINIMO ? 'Ordinaria' : ($porcentaje >= self::EXTRAORDINARIA ? 'Extraordinaria' : ($porcentaje >= self::TITULO ? 'Título de suficiencia' : 'Ninguna'));
+    }
+
+    /** Lo que el reglamento dice de un porcentaje abajo del mínimo, para el alumno; cadena vacía si no aplica. */
+    public static function consecuencia(array $g, ?array $c): string
+    {
+        if (!self::aplica($g) || !self::bajo($c)) {
+            return '';
+        }
+        $p = (float) $c['porcentaje'];
+        return 'Para la evaluación ordinaria final se necesita 80 % de asistencia. '
+            . ($p >= self::EXTRAORDINARIA ? 'Con lo que llevas alcanzas la extraordinaria (mínimo 60 %).' : ($p >= self::TITULO ? 'Con lo que llevas solo alcanzas la de título de suficiencia (mínimo 30 %; la extraordinaria pide 60 %).' : 'Con menos de 30 % no se alcanza ninguna evaluación.'))
+            . ' Fundamento: ' . self::FUNDAMENTO . '.';
     }
 
     /** ¿Esa cuenta (Asistencias::cuentas) está abajo del mínimo, con sesiones suficientes para decirlo? */

@@ -16,12 +16,12 @@ $firmados = count(array_filter($acuerdo['firmantes'] ?? [], static fn(array $f):
 .gr-sec summary{cursor:pointer;font-weight:600;padding:8px 0}
 @media(max-width:620px){.gr-num{display:none}}
 </style>
-<p><a href="<?= url('acuerdos-evaluacion') ?>">← Mis grupos</a></p>
+<p><a href="<?= url("herramientas/asistencias/$id") ?>">← <?= e($g['materia']) ?></a></p>
 <section class="card gr-sec">
   <div class="gr-cab">
     <div><strong><?= e($programa) ?></strong><br><span class="texto-suave">Grupo <?= e($g['grupo']) ?> · <?= e($g['periodo']) ?><?= $g['clave'] ? ' · ' . e($g['clave']) : '' ?><?= (int) $g['profesor_id'] !== Auth::id() ? ' · ' . e($g['profesor']) : '' ?><?= $g['activo'] ? '' : ' · Archivado' ?></span></div>
     <div class="gr-acc">
-      <a class="btn btn-mini" href="<?= url("acuerdos-evaluacion/$id/editar") ?>">Editar</a>
+      <?php if (\App\Modules\Grupos\Services\Grupos::administra()): ?><a class="btn btn-mini" href="<?= url("acuerdos-evaluacion/$id/editar") ?>">Editar</a><?php endif; ?>
       <form method="post" action="<?= url("acuerdos-evaluacion/$id/archivar") ?>"><?= $csrf ?><input type="hidden" name="activo" value="<?= $g['activo'] ? 0 : 1 ?>"><button class="btn btn-mini"><?= $g['activo'] ? 'Archivar' : 'Reactivar' ?></button></form>
     </div>
   </div>

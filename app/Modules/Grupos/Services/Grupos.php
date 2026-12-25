@@ -204,6 +204,21 @@ final class Grupos
         return self::insertar($profesorId, $d);
     }
 
+    /** Alta desde el catálogo de grupos: el profesor elige su grupo, no lo escribe. */
+    public static function crearDeCatalogo(int $profesorId, int $catalogoId): int
+    {
+        $c = CatalogoGrupos::obtener($catalogoId) ?? throw new InvalidArgumentException('Elige tu grupo de la lista.');
+        $d = self::validar($c);
+        if ($id = self::repetido($profesorId, $d)) {
+            if (Database::valor('SELECT activo FROM gru_grupos WHERE id = ?', [$id])) {
+                throw new InvalidArgumentException('Ese grupo ya está en tu lista.');
+            }
+            Database::ejecutar('UPDATE gru_grupos SET activo = 1 WHERE id = ?', [$id]);
+            return $id;
+        }
+        return self::insertar($profesorId, $d);
+    }
+
     private static function insertar(int $profesorId, array $d): int
     {
         return Database::ejecutar('INSERT INTO gru_grupos (profesor_id, periodo, programa, nivel, clave, materia, grupo, codigo, creado_por) VALUES (?,?,?,?,?,?,?,?,?)',
@@ -218,6 +233,7 @@ final class Grupos
         }
         Database::ejecutar('UPDATE gru_grupos SET periodo = ?, programa = ?, nivel = ?, clave = ?, materia = ?, grupo = ? WHERE id = ?',
             [$d['periodo'], $d['programa'], $d['nivel'], $d['clave'], $d['materia'], $d['grupo'], $g['id']]);
+        CatalogoGrupos::registrar($d);
     }
 
     /** Cuenta activa de personal con ese correo. */
@@ -292,6 +308,7 @@ final class Grupos
                     self::insertar($profesorId, $v);
                     $nuevos++;
                 }
+                CatalogoGrupos::registrar($v);
             }
             $pdo->commit();
         } catch (\Throwable $e) {

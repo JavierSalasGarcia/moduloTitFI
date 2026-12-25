@@ -133,7 +133,7 @@
    document.addEventListener('change',()=>setTimeout(sync));
    sync();
  }
- all('select:not([multiple]):not([data-sin-filtro])').filter(n=>n.options.length>12&&!n.closest('[id^=modal]')).forEach(combo);
+ all('select:not([multiple]):not([data-sin-filtro])').filter(n=>(n.options.length>12||n.hasAttribute('data-combo'))&&!n.closest('[id^=modal]')).forEach(combo);
  // Buttons for notifications preserve their original destination as a real link.
  all('[data-notification]').forEach(b=>b.addEventListener('click',()=>{const old=one('.ux-notification-panel');if(old?.dataset.owner===b.id){old.remove();b.setAttribute('aria-expanded','false');return;}old?.remove();all('[data-notification]').forEach(n=>n.setAttribute('aria-expanded','false'));const panel=el('div',undefined,'ux-notification-panel');panel.dataset.owner=b.id;panel.setAttribute('role','region');panel.setAttribute('aria-label',b.dataset.label);const link=el('a','Ver '+b.dataset.label.toLowerCase(),'btn btn-primario');link.href=b.dataset.href;panel.append(el('strong',b.dataset.label),el('p',b.dataset.count==='0'?'Estás al día. No hay elementos pendientes.':b.dataset.count+' '+b.dataset.description),link);b.parentElement.append(panel);b.setAttribute('aria-expanded','true');link.focus();}));
  document.addEventListener('click',e=>{if(!e.target.closest('.consulta-notificaciones')){one('.ux-notification-panel')?.remove();all('[data-notification]').forEach(n=>n.setAttribute('aria-expanded','false'));}});

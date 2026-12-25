@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-25 05:01)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-25 05:56)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (103 fuentes, en orden).
+-- a partir de las migraciones (104 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4864,4 +4864,25 @@ PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE gru_grupos ADD COLUMN relacion_solicitud_id INT UNSIGNED NULL COMMENT ''última relación de asistencia enviada a firma (firma_solicitudes.id)''', 'DO 0')
           FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'gru_grupos' AND COLUMN_NAME = 'relacion_solicitud_id');
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/142_catalogo_de_grupos.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Mis clases: catálogo de grupos del semestre. El profesor elige su grupo de aquí; ya no lo escribe. Lo carga la Subdirección
+-- Académica. Los grupos que ya existían entran al catálogo para que nada quede fuera. docs/MIS_CLASES.md. Repetible.
+
+CREATE TABLE IF NOT EXISTS cls_grupos_catalogo (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  periodo VARCHAR(10) NOT NULL,
+  programa VARCHAR(12) NOT NULL,
+  clave VARCHAR(20) NOT NULL DEFAULT '',
+  materia VARCHAR(160) NOT NULL,
+  grupo VARCHAR(20) NOT NULL,
+  creado_por INT UNSIGNED NULL,
+  creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_cls_grupo_catalogo (periodo, programa, materia, grupo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT IGNORE INTO cls_grupos_catalogo (periodo, programa, clave, materia, grupo)
+  SELECT periodo, programa, MAX(clave), materia, grupo FROM gru_grupos WHERE activo = 1 GROUP BY periodo, programa, materia, grupo;
 

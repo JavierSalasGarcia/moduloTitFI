@@ -14,7 +14,7 @@ $bloques = Disponibilidad::bloques(); ?>
 .dp-b input:checked+span{background:var(--verde-700);border-color:var(--verde-700);color:#fff;font-weight:600}.dp-b input:focus-visible+span{outline:3px solid var(--oro);outline-offset:1px}
 .dp-no{background:var(--gris-bg);border-radius:8px;height:100%}
 </style>
-<p><a href="<?= url('herramientas/asistencias') ?>#disponibilidad">← Mis grupos</a></p>
+<p><a href="<?= url('herramientas/asistencias') ?>">← Mis grupos</a></p>
 <?php if (!$abierta && !$mia['enviado_en']): ?>
   <section class="card dp-sec"><p style="margin:0">Por ahora no está abierto el registro de disponibilidad para <?= e($v['periodo']) ?>. La Subdirección Académica avisará cuando se abra.</p></section>
 <?php else: ?>

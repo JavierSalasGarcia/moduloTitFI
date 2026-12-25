@@ -39,19 +39,20 @@ final class RelacionAsistencia
             ['Fecha de emisión', Hoja::fecha()],
         ]);
         $pdf->Ln(3);
-        $w = [9.0, 81.0, 19.0, 19.0, 15.0, 23.0];
-        $tit = ['N.º', 'Alumno', 'Asistencias', 'Justificadas', 'Faltas', 'Asistencia'];
-        $enc = static function () use ($pdf, $w, $tit): void {
+        $marca = Riesgo::aplica($g);
+        $w = $marca ? [9.0, 59.0, 18.0, 19.0, 13.0, 19.0, 29.0] : [9.0, 81.0, 19.0, 19.0, 15.0, 23.0];
+        $tit = array_merge(['N.º', 'Alumno', 'Asistencias', 'Justificadas', 'Faltas', 'Asistencia'], $marca ? ['Alcanza evaluación'] : []);
+        $ult = count($w) - 1;
+        $enc = static function () use ($pdf, $w, $tit, $ult): void {
             $pdf->SetFillColor(...Hoja::VERDE);
             $pdf->SetTextColor(255, 255, 255);
             $pdf->SetFont('Helvetica', 'B', 8);
             foreach ($tit as $i => $t) {
-                $pdf->Cell($w[$i], 7, Hoja::l1($t), 1, $i === 5 ? 1 : 0, $i === 1 ? 'L' : 'C', true);
+                $pdf->Cell($w[$i], 7, Hoja::l1($t), 1, $i === $ult ? 1 : 0, $i === 1 ? 'L' : 'C', true);
             }
             $pdf->SetTextColor(25, 25, 25);
         };
         $enc();
-        $marca = Riesgo::aplica($g);
         $bajos = 0;
         foreach ($alumnos as $i => $a) {
             if ($pdf->GetY() + 6 > 250) {
@@ -63,16 +64,19 @@ final class RelacionAsistencia
             $bajos += $bajo ? 1 : 0;
             $pdf->SetFont('Helvetica', '', 8.5);
             $pdf->Cell($w[0], 6, (string) ($i + 1), 1, 0, 'C');
-            $pdf->Cell($w[1], 6, Hoja::l1(mb_strimwidth((string) $a['nombre'], 0, 52, '…')), 1, 0, 'L');
+            $pdf->Cell($w[1], 6, Hoja::l1(mb_strimwidth((string) $a['nombre'], 0, $marca ? 38 : 52, '…')), 1, 0, 'L');
             $pdf->Cell($w[2], 6, (string) $c['presentes'], 1, 0, 'C');
             $pdf->Cell($w[3], 6, (string) $c['justificadas'], 1, 0, 'C');
             $pdf->Cell($w[4], 6, (string) $c['faltas'], 1, 0, 'C');
             $pdf->SetFont('Helvetica', $bajo ? 'B' : '', 8.5);
-            $pdf->Cell($w[5], 6, Hoja::l1($c['porcentaje'] === null ? '—' : $c['porcentaje'] . ' %' . ($bajo ? ' *' : '')), 1, 1, 'C');
+            $pdf->Cell($w[5], 6, Hoja::l1($c['porcentaje'] === null ? '—' : $c['porcentaje'] . ' %'), 1, $marca ? 0 : 1, 'C');
+            if ($marca) {
+                $pdf->Cell($w[6], 6, Hoja::l1($c['porcentaje'] === null ? '—' : Riesgo::derecho((float) $c['porcentaje'])), 1, 1, 'C');
+            }
         }
         $pdf->Ln(3);
         $pdf->texto('El porcentaje es (asistencias + faltas justificadas) entre las sesiones registradas. Las faltas justificadas son las que cubre un justificante aprobado por la coordinación o la Subdirección Académica.'
-            . ($bajos ? ' * Menos del ' . (int) Riesgo::MINIMO . ' % de asistencia: ' . $bajos . ($bajos === 1 ? ' alumno.' : ' alumnos.') : ''), '', 8.5, 'L', 4.2);
+            . ($marca ? ' «Alcanza evaluación» indica la que corresponde solo por asistencia: ordinaria con 80 % o más, extraordinaria con 60 % y a título de suficiencia con 30 % (' . Riesgo::FUNDAMENTO . ').' . ($bajos ? ' Con menos de 80 %: ' . $bajos . ($bajos === 1 ? ' alumno.' : ' alumnos.') : '') : ''), '', 8.5, 'L', 4.2);
         $pdf->Ln(6);
         // Firma del profesor: una línea centrada de 80 mm; el garabato va encima de ella.
         if ($pdf->GetY() + 40 > 279.4 - 26) {

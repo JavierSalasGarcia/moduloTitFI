@@ -5,11 +5,13 @@ namespace App\Modules\Grupos;
 
 use App\Core\Audit;
 use App\Core\Auth;
+use App\Core\Database;
 use App\Modules\Grupos\Services\Asistencias;
 use App\Modules\Grupos\Services\Clases;
 use App\Modules\Grupos\Services\Disponibilidad;
 use App\Modules\Grupos\Services\Evidencias;
 use App\Modules\Grupos\Services\Grupos;
+use App\Modules\Grupos\Services\Riesgo;
 
 /** «Mis clases»: asistencia, planeación didáctica, exámenes y tema visto de cada grupo del profesor (docs/MIS_CLASES.md). */
 final class ClasesController extends Base
@@ -19,29 +21,69 @@ final class ClasesController extends Base
         return Grupos::propio((int) $id) ?? $this->noEncontrado();
     }
 
-    /** Entrada del menú: los grupos del profesor con sus tres funciones, en el orden en que se usan. */
+    /** Entrada del menú: solo los nombres de los grupos del profesor y la opción de agregar uno (docs/MIS_CLASES.md). */
     public function index(): void
     {
         if (!Grupos::esPersonal()) {
             $this->noEncontrado();
         }
         \App\Modules\Grupos\Services\ClasesAdmin::vincularPorNombre(Auth::id());
+        $prog = Grupos::programas();
         $grupos = array_values(array_filter(Grupos::lista(Auth::id()), static fn(array $g): bool => (bool) $g['activo']));
         foreach ($grupos as &$g) {
-            $g['horario'] = Clases::horario((int) $g['id']);
-            $g['esta_semana'] = [];
-            if ((int) ($g['asignatura_id'] ?? 0) > 0) {
-                $semanas = Clases::semanas($g);
-                $n = Clases::semanaDe($semanas, date('Y-m-d'));
-                // Solo si hoy cae en esa semana: en vacaciones o al terminar el semestre no se muestra una semana pasada.
-                $g['esta_semana'] = $n !== null && date('Y-m-d') <= date('Y-m-d', strtotime($semanas[$n]['lunes'] . ' +6 days')) ? (Clases::programa($g)['filas'][$n] ?? []) : [];
-            }
-            $g['evidencias'] = Evidencias::de((int) $g['id']);
-            $g['riesgo'] = (int) $g['sesiones'] >= \App\Modules\Grupos\Services\Riesgo::MIN_SESIONES ? count(\App\Modules\Grupos\Services\Riesgo::delGrupo($g)) : 0;
+            $g['carrera'] = $prog[$g['programa']]['nombre'] ?? (string) $g['programa'];
         }
         unset($g);
         $v = Disponibilidad::ventana();
-        $this->vista('clases', ['titulo' => 'Mis grupos', 'grupos' => $grupos, 'ventana' => $v, 'mia' => Disponibilidad::de(Auth::id(), $v['periodo'])]);
+        $this->vista('clases', ['titulo' => 'Mis grupos', 'grupos' => $grupos, 'ventana' => $v, 'mia' => Disponibilidad::de(Auth::id(), $v['periodo']), 'administra' => Grupos::administra()]);
+    }
+
+    /**
+     * Página de un grupo: la ruta del curso, paso por paso, con lo que ya está y lo que falta. Primero la asistencia y después el
+     * acuerdo de evaluación; siguen la planeación y las evidencias.
+     */
+    public function ver(string $id): void
+    {
+        $g = Grupos::propio((int) $id) ?? $this->noEncontrado();
+        $gid = (int) $g['id'];
+        $fila = Database::una("SELECT (SELECT COUNT(*) FROM gru_alumnos a WHERE a.grupo_id = g.id AND a.estado = 'aceptado') AS aceptados,
+                (SELECT COUNT(*) FROM gru_alumnos a WHERE a.grupo_id = g.id AND a.estado = 'pendiente') AS pendientes,
+                (SELECT COUNT(*) FROM gru_sesiones s WHERE s.grupo_id = g.id) AS sesiones,
+                (SELECT a.modo FROM gru_acuerdos a WHERE a.grupo_id = g.id AND a.vigente = 1 ORDER BY a.version DESC LIMIT 1) AS acuerdo
+              FROM gru_grupos g WHERE g.id = ?", [$gid]);
+        $alumnos = (int) $fila['aceptados'];
+        $sesiones = (int) $fila['sesiones'];
+        $pend = (int) $fila['pendientes'];
+        $horario = Clases::horario($gid);
+        $planeada = (int) ($g['asignatura_id'] ?? 0) > 0 && $horario;
+        $riesgo = $sesiones >= Riesgo::MIN_SESIONES ? count(Riesgo::delGrupo($g)) : 0;
+        $plural = static fn(int $n, string $uno, string $varios): string => $n === 1 ? '1 ' . $uno : $n . ' ' . $varios;
+        $pasos = [
+            'asistencia' => [
+                'titulo' => 'Pasar asistencia', 'hecho' => $sesiones > 0, 'formulario' => $alumnos > 0,
+                'texto' => !$alumnos ? 'Primero tus alumnos se unen al grupo con tu código' . ($pend ? ': hay ' . $plural($pend, 'solicitud', 'solicitudes') . ' por aceptar.' : '.')
+                    : ($sesiones ? 'Llevas ' . $plural($sesiones, 'sesión', 'sesiones') . ' con ' . $plural($alumnos, 'alumno', 'alumnos') . '. Revisa la fecha y la hora, y pasa la de hoy.' : 'Tienes ' . $plural($alumnos, 'alumno', 'alumnos') . '. Revisa la fecha y la hora, y pasa la primera.')
+                    . ($alumnos && $pend ? ' Hay ' . $plural($pend, 'solicitud', 'solicitudes') . ' por aceptar.' : ''),
+                'enlaces' => !$alumnos ? [['Compartir el código del grupo', "acuerdos-evaluacion/$gid"]] : array_merge([['Alumnos y código del grupo', "acuerdos-evaluacion/$gid#alumnos"]], $sesiones ? [['Sesiones anteriores', "acuerdos-evaluacion/$gid#asistencia"]] : []),
+                'aviso' => $riesgo ? [$plural($riesgo, 'alumno', 'alumnos') . ' abajo de ' . (int) Riesgo::MINIMO . ' % de asistencia', "acuerdos-evaluacion/$gid#riesgo"] : null,
+            ],
+            'acuerdo' => [
+                'titulo' => 'Acuerdo de evaluación', 'hecho' => (bool) $fila['acuerdo'], 'formulario' => false,
+                'texto' => $fila['acuerdo'] ? 'Ya está publicado para tus alumnos.' : 'Sube tu acuerdo en PDF, con el formato que ya usas, o llénalo aquí. Es lo que firman tus alumnos al inicio del curso.',
+                'enlaces' => $fila['acuerdo'] ? [['Ver el acuerdo y las firmas', "acuerdos-evaluacion/$gid#acuerdo"]] : [['Subir acuerdo de evaluación', "acuerdos-evaluacion/$gid/acuerdo"]],
+            ],
+            'planeacion' => [
+                'titulo' => 'Planeación didáctica', 'hecho' => (bool) $planeada, 'formulario' => false,
+                'texto' => $planeada ? 'Tus temas ya tienen fecha. Horario: ' . Clases::horarioTexto($horario) . '.' : ((int) ($g['asignatura_id'] ?? 0) > 0 ? 'Falta tu horario para calcular las fechas de cada tema.' : 'Elige tu asignatura y aparecen los temas del programa de estudios, repartidos por semana.'),
+                'enlaces' => [[$planeada ? 'Ver temas y fechas' : 'Empezar mi planeación', "clases/$gid/planeacion"]],
+            ],
+            'evidencias' => [
+                'titulo' => 'Evidencias del curso', 'hecho' => Evidencias::entregadas(Evidencias::de($gid)), 'formulario' => false,
+                'texto' => Evidencias::entregadas(Evidencias::de($gid)) ? 'Ya registraste evidencias. Puedes actualizarlas.' : 'Al terminar el curso: el «folder bolsa» que entregas en Servicios Escolares, pero en digital.',
+                'enlaces' => [[Evidencias::entregadas(Evidencias::de($gid)) ? 'Ver mis evidencias' : 'Subir evidencias', "clases/$gid/evidencias"]],
+            ],
+        ];
+        $this->vista('clase', ['titulo' => (string) $g['materia'], 'g' => $g, 'pasos' => $pasos, 'carrera' => Grupos::programas()[$g['programa']]['nombre'] ?? (string) $g['programa']]);
     }
 
     public function planeacion(string $id): void

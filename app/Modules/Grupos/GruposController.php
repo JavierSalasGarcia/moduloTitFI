@@ -50,7 +50,9 @@ final class GruposController extends Base
     public function nuevo(): void
     {
         $this->personal();
-        $this->vista('grupo_form', ['titulo' => 'Agregar un grupo', 'g' => null, 'programas' => Grupos::programas(), 'periodos' => Grupos::periodos(), 'sugerido' => Grupos::periodoSugerido(), 'administra' => Grupos::administra()]);
+        $sugerido = Grupos::periodoSugerido();
+        $this->vista('grupo_nuevo', ['titulo' => 'Agregar grupo', 'sugerido' => $sugerido, 'administra' => Grupos::administra(),
+            'opciones' => \App\Modules\Grupos\Services\CatalogoGrupos::opciones(array_values(array_unique([$sugerido, \App\Core\CalendarioEscolar::vigente()])))]);
     }
 
     public function crear(): void
@@ -62,21 +64,24 @@ final class GruposController extends Base
                 $p = Database::una("SELECT id FROM usuarios WHERE id = ? AND activo = 1 AND rol NOT IN ('alumno','bibliotecario')", [(int) $this->post('profesor_id')]);
                 $profesor = (int) ($p['id'] ?? throw new \InvalidArgumentException('Elige al profesor de la lista.'));
             }
-            return Grupos::crear($profesor, $_POST);
+            return Grupos::crearDeCatalogo($profesor, (int) $this->post('catalogo'));
         }, 'acuerdos-evaluacion/nuevo');
         Audit::record('grupos::crear', 'correcto', 'Grupo #' . $id);
         flash('exito', 'Grupo agregado. Comparte su código con tus alumnos.');
-        redirigir('acuerdos-evaluacion/' . $id);
+        redirigir('herramientas/asistencias/' . $id);
     }
 
+    /** Corregir los datos de un grupo: solo quien administra el catálogo; el profesor no escribe nombres de grupo. */
     public function editar(string $id): void
     {
+        $this->administra();
         $g = $this->grupo($id);
         $this->vista('grupo_form', ['titulo' => 'Editar grupo', 'g' => $g, 'programas' => Grupos::programas(), 'periodos' => Grupos::periodos(), 'sugerido' => $g['periodo'], 'administra' => false]);
     }
 
     public function actualizar(string $id): void
     {
+        $this->administra();
         $g = $this->grupo($id);
         $this->intentar(fn() => Grupos::editar($g, $_POST), 'acuerdos-evaluacion/' . $g['id'] . '/editar');
         Audit::record('grupos::editar', 'correcto', 'Grupo #' . $g['id']);

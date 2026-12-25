@@ -20,7 +20,7 @@ $estados = ['a tiempo' => 'estado-resuelto', 'adelantado' => 'estado-en_atencion
 .pl-hor{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.2fr;gap:8px;margin-bottom:8px}
 @media(max-width:620px){.pl-tema{grid-template-columns:1fr}.pl-hor{grid-template-columns:1fr 1fr}}
 </style>
-<p><a href="<?= url('herramientas/asistencias') ?>#grupo-<?= $id ?>">← Mis grupos</a></p>
+<p><a href="<?= url("herramientas/asistencias/$id") ?>">← <?= e($g['materia']) ?></a></p>
 <p><strong><?= e($g['materia']) ?></strong> · Grupo <?= e($g['grupo']) ?> · <?= e($g['periodo']) ?><?= (int) $g['profesor_id'] !== Auth::id() ? ' · ' . e($g['profesor']) : '' ?><?= $horario ? '<br><span class="texto-suave">' . e(Clases::horarioTexto($horario)) . '</span>' : '' ?></p>
 
 <?php if (!$asignatura): ?>

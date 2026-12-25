@@ -325,6 +325,26 @@
       "App\\Modules\\Grupos\\ClasesAdminController",
       "uso"
     ],
+    "GET /herramientas/asistencias/{id}": [
+      "App\\Modules\\Grupos\\ClasesController",
+      "ver"
+    ],
+    "GET /clases/administracion/catalogo": [
+      "App\\Modules\\Grupos\\ClasesAdminController",
+      "catalogo"
+    ],
+    "GET /clases/administracion/catalogo/plantilla": [
+      "App\\Modules\\Grupos\\ClasesAdminController",
+      "plantillaCatalogo"
+    ],
+    "POST /clases/administracion/catalogo": [
+      "App\\Modules\\Grupos\\ClasesAdminController",
+      "cargarCatalogo"
+    ],
+    "POST /clases/administracion/catalogo/grupo": [
+      "App\\Modules\\Grupos\\ClasesAdminController",
+      "agregarCatalogo"
+    ],
     "GET /clases/administracion": [
       "App\\Modules\\Grupos\\ClasesAdminController",
       "index"
