@@ -364,7 +364,8 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
           $miga = [['url' => url(''), 'texto' => 'Inicio']];
           if ($grupoVolver) { $miga[] = ['url' => url('seccion/' . $grupoVolver['slug']), 'texto' => $grupoVolver['etiqueta']]; }
           elseif ($rutaActual !== $raizRuta && empty($migaPadre) && \App\Core\ModuleManager::enlazable($raizRuta)) { $miga[] = ['url' => url($raizRuta), 'texto' => $nombreRaiz]; }
-          if (!empty($migaPadre)) { $miga[] = ['url' => url($migaPadre['ruta']), 'texto' => $migaPadre['texto']]; }
+          // `migaPadre` puede ser un nivel o una lista de niveles, del más general al más cercano.
+          foreach (empty($migaPadre) ? [] : (isset($migaPadre['ruta']) ? [$migaPadre] : $migaPadre) as $mp) { $miga[] = ['url' => url($mp['ruta']), 'texto' => $mp['texto']]; }
           $actualMiga = ($centroActual || $noEncontrada) ? $h1Texto : ($rutaActual === $raizRuta && !$grupoVolver ? $nombreRaiz : $titulo);
         ?>
         <nav class="breadcrumbs" aria-label="Tu ubicación"><?php foreach ($miga as $k => $m): ?><?php if ($k > 0): ?><span aria-hidden="true">/</span><?php endif; ?><a href="<?= e($m['url']) ?>"><?= e($m['texto']) ?></a><?php endforeach; ?><?php if (!\App\Core\Titulos::yaDicho((string) $actualMiga, (string) $h1Texto) && !\App\Core\Titulos::yaDicho((string) $h1Texto, (string) $actualMiga)): ?><span aria-hidden="true">/</span><span aria-current="page"><?= e($actualMiga) ?></span><?php endif; ?></nav>

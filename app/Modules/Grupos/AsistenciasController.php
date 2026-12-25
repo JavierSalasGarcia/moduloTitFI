@@ -51,9 +51,9 @@ final class AsistenciasController extends Base
         [$g, $s] = $this->sesion($id);
         header('Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), publickey-credentials-get=(self), publickey-credentials-create=(self)');
         header('Cache-Control: no-store, private');
-        $this->vista('sesion', ['titulo' => 'Asistencia', 'g' => $g, 's' => $s, 'alumnos' => Grupos::alumnos((int) $g['id']),
+        $this->vista('sesion', $this->enGrupo($g, ['titulo' => 'Asistencia', 'g' => $g, 's' => $s, 'alumnos' => Grupos::alumnos((int) $g['id']),
             'presentes' => array_column(Database::todas('SELECT usuario_id, metodo FROM gru_asistencias WHERE sesion_id = ?', [$s['id']]), 'metodo', 'usuario_id'),
-            'justificados' => Asistencias::justificadosEl((int) $g['id'], (string) $s['fecha'])]);
+            'justificados' => Asistencias::justificadosEl((int) $g['id'], (string) $s['fecha'])], [["acuerdos-evaluacion/{$g['id']}", 'Asistencia y alumnos']]));
     }
 
     public function escanear(string $id): void
@@ -106,7 +106,7 @@ final class AsistenciasController extends Base
             return ['reporte' => ReporteTeams::leer($bytes, $ext === 'xlsx'), 'huella' => hash('sha256', $bytes)];
         }, 'acuerdos-evaluacion/' . $g['id'] . '#asistencia');
         $_SESSION['reporte_teams'] = ['grupo' => (int) $g['id'], 't' => time()] + $r;
-        $this->vista('teams', ['titulo' => 'Reporte de Teams', 'g' => $g, 'reporte' => $r['reporte'], 'cruce' => Asistencias::cruzarTeams($g, $r['reporte'])]);
+        $this->vista('teams', $this->enGrupo($g, ['titulo' => 'Reporte de Teams', 'g' => $g, 'reporte' => $r['reporte'], 'cruce' => Asistencias::cruzarTeams($g, $r['reporte'])], [["acuerdos-evaluacion/{$g['id']}", 'Asistencia y alumnos']]));
     }
 
     public function guardarTeams(string $id): void
@@ -142,7 +142,7 @@ final class AsistenciasController extends Base
             $_SESSION['asistencia_lote'] = ['clave' => $clave, 'resumen' => $resumen, 't' => time(), 'plan' => $p];
         }
         header('Cache-Control: no-store, private');
-        $this->vista('asistencia_previa', ['titulo' => 'Asistencia por confirmar', 'g' => $g, 'p' => $p, 'clave' => $clave, 'resumen' => $resumen]);
+        $this->vista('asistencia_previa', $this->enGrupo($g, ['titulo' => 'Asistencia por confirmar', 'g' => $g, 'p' => $p, 'clave' => $clave, 'resumen' => $resumen], [["acuerdos-evaluacion/{$g['id']}", 'Asistencia y alumnos']]));
     }
 
     /** Guarda exactamente lo que mostró la vista previa. «resumen» viaja en el envío para que se lea al confirmar y debe ser el mismo. */
@@ -237,6 +237,6 @@ final class AsistenciasController extends Base
         header('Cache-Control: no-store, private');
         $periodos = Asistencias::periodosQr();
         $periodo = in_array($_GET['semestre'] ?? '', $periodos, true) ? (string) $_GET['semestre'] : $periodos[0];
-        $this->vista('mi_qr', ['titulo' => 'Mi QR de asistencias', 'periodos' => $periodos, 'periodo' => $periodo, 'codigo' => Asistencias::qr($id, $periodo), 'nombre' => (string) (Auth::usuario()['nombre'] ?? '')]);
+        $this->vista('mi_qr', $this->enMisAsistencias(['titulo' => 'Mi QR de asistencias', 'periodos' => $periodos, 'periodo' => $periodo, 'codigo' => Asistencias::qr($id, $periodo), 'nombre' => (string) (Auth::usuario()['nombre'] ?? '')]));
     }
 }

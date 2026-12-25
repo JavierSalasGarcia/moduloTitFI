@@ -7,7 +7,6 @@ $sid = (int) $s['id']; ?>
 .es-msg{min-height:58px;border-radius:10px;padding:10px 14px;background:var(--gris-bg);font-size:16px}.es-msg strong{display:block;font-size:18px}.es-msg.ok{background:#DCFCE7}.es-msg.ya{background:#FEF9C3}.es-msg.no{background:#FEE2E2}
 .es-al{display:flex!important;align-items:center;gap:12px;padding:10px 4px;margin:0!important;border-bottom:1px solid var(--gris-100);font-weight:400!important;min-height:46px;cursor:pointer}.es-al input{width:22px;height:22px;margin:0}
 </style>
-<p><a href="<?= url('acuerdos-evaluacion/' . (int) $g['id']) ?>#asistencia">← <?= e($g['materia'] . ' · ' . $g['grupo']) ?></a></p>
 <p><strong><?= e(date('d/m/Y', (int) strtotime($s['fecha']))) ?>, <?= e(substr($s['hora'], 0, 5)) ?> h</strong><?= $s['tema'] ? ' · ' . e($s['tema']) : '' ?> · <span id="es-total"><?= count($presentes) ?></span> de <?= count($alumnos) ?> presentes</p>
 <?php // Tema visto: el profesor lo confirma eligiéndolo de la lista del programa (planeado contra ejecutado).
 $clTemas = \App\Modules\Grupos\Services\Clases::temas((int) ($g['asignatura_id'] ?? 0));

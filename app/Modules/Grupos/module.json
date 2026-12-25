@@ -181,6 +181,10 @@
       "App\\Modules\\Grupos\\GruposController",
       "resolver"
     ],
+    "GET /acuerdos-evaluacion/{id}/acuerdo/ver": [
+      "App\\Modules\\Grupos\\GruposController",
+      "verAcuerdo"
+    ],
     "GET /acuerdos-evaluacion/{id}/acuerdo": [
       "App\\Modules\\Grupos\\GruposController",
       "acuerdo"

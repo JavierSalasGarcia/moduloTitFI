@@ -6,7 +6,6 @@ $lista = static function (string $t, array $l): void { ?>
 <section class="card" style="padding:18px;margin-bottom:14px"><h3 style="margin:0 0 8px"><?= e($t) ?> (<?= count($l) ?>)</h3>
 <ul style="columns:2 260px;margin:0;padding-left:18px"><?php foreach ($l as $a): ?><li><?= e($a['nombre']) ?><?= $a['minutos'] !== null ? ' · ' . (int) $a['minutos'] . ' min' : '' ?><?= $a['justificado'] ? ' (tiene justificante)' : '' ?></li><?php endforeach; ?></ul></section>
 <?php }; ?>
-<p><a href="<?= url('acuerdos-evaluacion/' . (int) $g['id']) ?>#asistencia">← <?= e($g['materia'] . ' · ' . $g['grupo']) ?></a></p>
 <section class="card" style="padding:18px;margin-bottom:14px">
   <h3 style="margin-top:0"><?= e($g['materia'] . ', grupo ' . $g['grupo'] . ' (' . $g['periodo'] . ')') ?></h3>
   <p><strong><?= e(date('d/m/Y', (int) strtotime($p['fecha'])) . ', ' . substr($p['hora'], 0, 5)) ?> h</strong> · <?= $p['sesion'] ? 'Corrige la sesión ' . (int) $p['sesion'] : 'Sesión nueva' ?> · <?= e(AsistenciaLote::MODOS[$p['modo']]) ?></p>

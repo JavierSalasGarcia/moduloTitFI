@@ -16,7 +16,6 @@ $fila = static function (array $f): void { ?>
 .md{display:flex!important;gap:10px;align-items:flex-start;border:1px solid var(--gris-100);border-radius:8px;padding:12px;margin:0 0 8px!important;cursor:pointer}.md:has(:checked){border-color:var(--verde-700);background:var(--verde-050)}.md input{margin-top:3px;width:auto}.md span small{display:block;font-weight:400}
 @media(max-width:620px){.rb{grid-template-columns:1fr 84px 40px;padding-bottom:10px;border-bottom:1px solid var(--gris-100)}.rb input:first-child{grid-column:1/-1}}
 </style>
-<p><a href="<?= url('acuerdos-evaluacion/' . (int) $g['id']) ?>">← <?= e($g['materia'] . ' · ' . $g['grupo']) ?></a></p>
 <form class="card formulario" id="f-ac" style="padding:20px;max-width:900px" method="post" enctype="multipart/form-data" action="<?= url('acuerdos-evaluacion/' . (int) $g['id'] . '/acuerdo') ?>">
   <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
   <?php if ($acuerdo): ?><p class="flash flash-alerta">Este acuerdo reemplaza al anterior<?= $acuerdo['abierto'] ? '. Su proceso de firma se cancela y tus alumnos deberán firmar el nuevo' : '' ?>.</p><?php endif; ?>

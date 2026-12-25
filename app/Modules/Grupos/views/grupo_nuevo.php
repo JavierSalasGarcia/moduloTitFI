@@ -1,6 +1,6 @@
 <?php /** @var array $asignaturas @var array $periodos @var bool $profesor @var string $accion @var string $regreso */
 use App\Core\Auth; ?>
-<p><a href="<?= url($regreso) ?>">← <?= $profesor ? 'Clases' : 'Mis grupos' ?></a></p>
+<?php if ($profesor): ?><p><a href="<?= url($regreso) ?>">← Clases</a></p><?php endif; ?>
 <?php if ($profesor): ?><p>Abre un grupo a nombre de un profesor: lo verá en «Mis grupos». Para cargar muchos de una vez usa <a href="<?= url('acuerdos-evaluacion/cargar') ?>">Cargar grupos con Excel</a>; para revisarlos, <a href="<?= url('acuerdos-evaluacion?ver=todos') ?>">Todos los grupos</a>.</p><?php endif; ?>
 <form class="card formulario" style="padding:20px;max-width:720px" method="post" action="<?= url($accion) ?>">
   <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">

@@ -1,4 +1,4 @@
-<?php /** @var array $g @var array $alumnos @var array $pendientes @var ?array $acuerdo @var array $cuentas @var array $sesiones @var array $justificantes @var string $enlace @var string $programa @var array $riesgo @var ?array $relacion */
+<?php /** @var array $g @var array $alumnos @var array $pendientes @var ?array $acuerdo @var array $cuentas @var array $sesiones @var array $justificantes @var string $enlace @var string $programa @var array $riesgo @var ?array $relacion @var string $parte */
 use App\Core\Auth;
 use App\Modules\Grupos\Services\Acuerdos;
 use App\Modules\Grupos\Services\Justificantes;
@@ -16,7 +16,7 @@ $firmados = count(array_filter($acuerdo['firmantes'] ?? [], static fn(array $f):
 .gr-sec summary{cursor:pointer;font-weight:600;padding:8px 0}
 @media(max-width:620px){.gr-num{display:none}}
 </style>
-<p><a href="<?= url("herramientas/asistencias/$id") ?>">← <?= e($g['materia']) ?></a></p>
+<?php $sec = []; ob_start(); ?>
 <section class="card gr-sec">
   <div class="gr-cab">
     <div><strong><?= e($programa) ?></strong><br><span class="texto-suave">Grupo <?= e($g['grupo']) ?> · <?= e($g['periodo']) ?><?= $g['clave'] ? ' · ' . e($g['clave']) : '' ?><?= (int) $g['profesor_id'] !== Auth::id() ? ' · ' . e($g['profesor']) : '' ?><?= $g['activo'] ? '' : ' · Archivado' ?></span></div>
@@ -26,7 +26,7 @@ $firmados = count(array_filter($acuerdo['firmantes'] ?? [], static fn(array $f):
     </div>
   </div>
   <div class="gr-cab" style="margin:0">
-    <div><span class="texto-suave">Código para unirse</span><br><span class="gr-cod"><?= e($g['codigo']) ?></span>
+    <div><span class="texto-suave">Código para que tus alumnos se unan</span><br><span class="gr-cod"><?= e($g['codigo']) ?></span>
       <span class="chip <?= $g['abierto'] ? 'estado-resuelto' : 'estado-cerrado' ?>"><?= $g['abierto'] ? 'Abierto' : 'Cerrado' ?></span></div>
     <div class="gr-acc">
       <a class="btn" href="<?= url("acuerdos-evaluacion/$id/codigo") ?>">Mostrar QR</a>
@@ -36,13 +36,14 @@ $firmados = count(array_filter($acuerdo['firmantes'] ?? [], static fn(array $f):
   </div>
 </section>
 
+<?php $sec['codigo'] = ob_get_clean(); ob_start(); ?>
 <section class="card gr-sec" id="acuerdo">
   <div class="gr-cab"><h3>Acuerdo de evaluación</h3>
     <div class="gr-acc">
       <?php if ($acuerdo && ($acuerdo['archivo'] || $acuerdo['solicitud_id'])): ?><a class="btn" href="<?= url("acuerdos-evaluacion/$id/archivo") ?>"><?= icono('descargar') ?> <?= $acuerdo['solicitud_id'] ? 'Descargar con las firmas' : 'Descargar' ?></a><?php endif; ?>
-      <a class="btn <?= $acuerdo ? '' : 'btn-primario' ?>" href="<?= url("acuerdos-evaluacion/$id/acuerdo") ?>"><?= $acuerdo ? 'Reemplazar' : 'Agregar acuerdo' ?></a>
+      <a class="btn <?= $acuerdo ? '' : 'btn-primario' ?>" href="<?= url("acuerdos-evaluacion/$id/acuerdo") ?>"><?= $acuerdo ? 'Reemplazar' : 'Subir acuerdo de evaluación' ?></a>
     </div></div>
-  <?php if (!$acuerdo): ?><p class="texto-suave" style="margin:0">Todavía no hay acuerdo. Ármalo con tus rubros y envíalo a firma, o sube tu archivo.</p>
+  <?php if (!$acuerdo): ?><p class="texto-suave" style="margin:0">Todavía no hay acuerdo. Sube tu PDF, con el formato que ya usas, o ármalo aquí con tus rubros.</p>
   <?php else: ?>
     <?php if ($acuerdo['rubros']) { require __DIR__ . '/_rubros.php'; } ?>
     <?php if (!$acuerdo['solicitud_id']): ?><p class="texto-suave" style="margin:8px 0 0">Archivo publicado: <?= e((string) $acuerdo['nombre_archivo']) ?>. No pide firma.</p>
@@ -55,6 +56,7 @@ $firmados = count(array_filter($acuerdo['firmantes'] ?? [], static fn(array $f):
   <?php endif; ?>
 </section>
 
+<?php $sec['acuerdo'] = ob_get_clean(); ob_start(); ?>
 <section class="card gr-sec" id="alumnos">
   <?php if ($pendientes): ?>
   <h3>Solicitudes para unirse (<?= count($pendientes) ?>)</h3>
@@ -85,8 +87,9 @@ $firmados = count(array_filter($acuerdo['firmantes'] ?? [], static fn(array $f):
   <?php endif; ?>
 </section>
 
+<?php $sec['alumnos'] = ob_get_clean(); ob_start(); ?>
 <section class="card gr-sec" id="asistencia">
-  <h3>Asistencia</h3>
+  <h3>Pasar asistencia</h3>
   <?php if ($alumnos): ?>
   <form method="post" action="<?= url("acuerdos-evaluacion/$id/sesion") ?>" class="gr-acc" style="align-items:end;margin-bottom:8px"><?= $csrf ?>
     <label>Fecha<input type="date" name="fecha" required max="<?= date('Y-m-d') ?>" value="<?= date('Y-m-d') ?>"></label>
@@ -101,12 +104,14 @@ $firmados = count(array_filter($acuerdo['firmantes'] ?? [], static fn(array $f):
     </form></details>
   <?php else: ?><p class="texto-suave">Para pasar asistencia primero acepta alumnos en el grupo.</p><?php endif; ?>
   <?php if ($sesiones): ?>
-  <div class="tabla-contenedor" style="margin-top:12px"><table class="tabla" data-no-cards data-no-sort><thead><tr><th>Sesión</th><th>Tema</th><th>Presentes</th><th></th></tr></thead><tbody>
+  <details id="sesiones"><summary>Sesiones anteriores (<?= count($sesiones) ?>)</summary>
+  <div class="tabla-contenedor"><table class="tabla" data-no-cards data-no-sort><thead><tr><th>Sesión</th><th>Tema</th><th>Presentes</th><th></th></tr></thead><tbody>
     <?php foreach ($sesiones as $s): ?><tr><td><?= e(date('d/m/Y', (int) strtotime($s['fecha']))) ?> <span class="texto-suave"><?= e(substr($s['hora'], 0, 5)) ?></span></td><td><?= e($s['tema']) ?><?= $s['modalidad'] === 'teams' ? ' <span class="chip">Teams</span>' : '' ?></td><td><?= (int) $s['presentes'] ?></td><td><a class="btn btn-mini" href="<?= url('herramientas/asistencia/' . (int) $s['id']) ?>">Abrir</a></td></tr><?php endforeach; ?>
-  </tbody></table></div>
+  </tbody></table></div></details>
   <?php endif; ?>
 </section>
 
+<?php $sec['asistencia'] = ob_get_clean(); ob_start(); ?>
 <?php if ($justificantes): ?>
 <section class="card gr-sec" id="justificantes">
   <h3>Justificantes</h3>
@@ -116,6 +121,10 @@ $firmados = count(array_filter($acuerdo['firmantes'] ?? [], static fn(array $f):
   </tbody></table></div>
 </section>
 <?php endif; ?>
+<?php $sec['justificantes'] = ob_get_clean();
+// Cada página trae solo lo de su paso, en el orden en que se usa: sin alumnos, primero el código; con solicitudes, primero aceptarlas.
+$orden = $parte === 'acuerdo' ? ['acuerdo'] : (!$alumnos ? ['codigo', 'alumnos'] : ($pendientes ? ['alumnos', 'asistencia', 'codigo', 'justificantes'] : ['asistencia', 'alumnos', 'codigo', 'justificantes']));
+foreach ($orden as $k) { echo $sec[$k]; } ?>
 <script>
 document.querySelectorAll('[data-copiar]').forEach(function(b){b.addEventListener('click',function(){navigator.clipboard.writeText(b.dataset.copiar).then(function(){var t=b.textContent;b.textContent='Copiado';setTimeout(function(){b.textContent=t},1500)})})});
 document.querySelectorAll('[data-confirmar]').forEach(function(b){b.addEventListener('click',function(e){if(!confirm(b.dataset.confirmar))e.preventDefault()})});

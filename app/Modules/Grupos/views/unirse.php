@@ -1,6 +1,5 @@
 <?php /** @var string $codigo @var ?array $g */
 use App\Core\Auth; ?>
-<p><a href="<?= url('herramientas/mis-asistencias') ?>">← Mis asistencias</a></p>
 <section class="card" style="padding:22px;max-width:520px">
 <?php if ($g): ?>
   <h3 style="margin-top:0"><?= e($g['materia']) ?></h3>

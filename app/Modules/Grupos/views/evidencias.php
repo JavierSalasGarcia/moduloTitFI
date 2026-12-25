@@ -4,7 +4,6 @@ $id = (int) $g['id'];
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
 $tieneZip = $e && $e['archivo'] !== ''; ?>
 <style>.ev-op{border:1px solid var(--gris-100);border-radius:12px;padding:16px;margin-bottom:14px}.ev-op h3{margin:0 0 6px;font-size:16px}.ev-op p{margin:0 0 10px}</style>
-<p><a href="<?= url("herramientas/asistencias/$id") ?>">← <?= e($g['materia']) ?></a></p>
 <p><strong><?= e($g['materia']) ?></strong> · Grupo <?= e($g['grupo']) ?> · <?= e($g['periodo']) ?></p>
 <section class="card" style="padding:20px">
   <p style="margin-top:0">Es el <strong>«folder bolsa» que entregas en Servicios Escolares, pero en digital</strong>: exámenes, tareas, proyectos y listas que respaldan tu curso. Sirven para las acreditaciones y para cuando un alumno solicita una revisión.</p>

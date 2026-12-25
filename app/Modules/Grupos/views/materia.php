@@ -1,5 +1,4 @@
 <?php /** @var array $g @var ?array $acuerdo @var ?array $mio @var ?array $cuenta @var array $sesiones */ ?>
-<p><a href="<?= url('herramientas/mis-asistencias') ?>">← Mis asistencias</a></p>
 <p class="texto-suave">Grupo <?= e($g['grupo']) ?> · <?= e($g['periodo']) ?> · <?= e($g['profesor']) ?></p>
 <section class="card" style="padding:20px;margin-bottom:18px">
   <h3 style="margin-top:0">Acuerdo de evaluación</h3>

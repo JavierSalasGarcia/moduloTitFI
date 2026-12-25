@@ -64,13 +64,13 @@ final class ClasesController extends Base
                 'texto' => !$alumnos ? 'Primero tus alumnos se unen al grupo con tu código' . ($pend ? ': hay ' . $plural($pend, 'solicitud', 'solicitudes') . ' por aceptar.' : '.')
                     : ($sesiones ? 'Llevas ' . $plural($sesiones, 'sesión', 'sesiones') . ' con ' . $plural($alumnos, 'alumno', 'alumnos') . '. Revisa la fecha y la hora, y pasa la de hoy.' : 'Tienes ' . $plural($alumnos, 'alumno', 'alumnos') . '. Revisa la fecha y la hora, y pasa la primera.')
                     . ($alumnos && $pend ? ' Hay ' . $plural($pend, 'solicitud', 'solicitudes') . ' por aceptar.' : ''),
-                'enlaces' => !$alumnos ? [['Compartir el código del grupo', "acuerdos-evaluacion/$gid"]] : array_merge([['Alumnos y código del grupo', "acuerdos-evaluacion/$gid#alumnos"]], $sesiones ? [['Sesiones anteriores', "acuerdos-evaluacion/$gid#asistencia"]] : []),
+                'enlaces' => [[!$alumnos ? 'Compartir el código del grupo' : ($pend ? 'Aceptar alumnos' : 'Alumnos, sesiones y código del grupo'), "acuerdos-evaluacion/$gid"]],
                 'aviso' => $riesgo ? [$plural($riesgo, 'alumno', 'alumnos') . ' abajo de ' . (int) Riesgo::MINIMO . ' % de asistencia', "acuerdos-evaluacion/$gid#riesgo"] : null,
             ],
             'acuerdo' => [
                 'titulo' => 'Acuerdo de evaluación', 'hecho' => (bool) $fila['acuerdo'], 'formulario' => false,
                 'texto' => $fila['acuerdo'] ? 'Ya está publicado para tus alumnos.' : 'Sube tu acuerdo en PDF, con el formato que ya usas, o llénalo aquí. Es lo que firman tus alumnos al inicio del curso.',
-                'enlaces' => $fila['acuerdo'] ? [['Ver el acuerdo y las firmas', "acuerdos-evaluacion/$gid#acuerdo"]] : [['Subir acuerdo de evaluación', "acuerdos-evaluacion/$gid/acuerdo"]],
+                'enlaces' => $fila['acuerdo'] ? [['Ver el acuerdo y las firmas', "acuerdos-evaluacion/$gid/acuerdo/ver"]] : [['Subir acuerdo de evaluación', "acuerdos-evaluacion/$gid/acuerdo"]],
             ],
             'planeacion' => [
                 'titulo' => 'Planeación didáctica', 'hecho' => (bool) $planeada, 'formulario' => false,
@@ -83,7 +83,7 @@ final class ClasesController extends Base
                 'enlaces' => [[Evidencias::entregadas(Evidencias::de($gid)) ? 'Ver mis evidencias' : 'Subir evidencias', "clases/$gid/evidencias"]],
             ],
         ];
-        $this->vista('clase', ['titulo' => (string) $g['materia'], 'g' => $g, 'pasos' => $pasos, 'carrera' => Grupos::programas()[$g['programa']]['nombre'] ?? (string) $g['programa']]);
+        $this->vista('clase', $this->enGrupo($g, ['titulo' => (string) $g['materia'], 'g' => $g, 'pasos' => $pasos, 'carrera' => Grupos::programas()[$g['programa']]['nombre'] ?? (string) $g['programa']], [], true));
     }
 
     public function planeacion(string $id): void
@@ -91,9 +91,9 @@ final class ClasesController extends Base
         $g = $this->grupo($id);
         header('Cache-Control: no-store, private');
         $aid = (int) ($g['asignatura_id'] ?? 0) ?: Clases::vincularPorNombre($g);
-        $this->vista('planeacion', ['titulo' => 'Planeación didáctica', 'g' => $g, 'asignatura' => Clases::asignatura($aid), 'temas' => Clases::temas($aid),
+        $this->vista('planeacion', $this->enGrupo($g, ['titulo' => 'Planeación didáctica', 'g' => $g, 'asignatura' => Clases::asignatura($aid), 'temas' => Clases::temas($aid),
             'horario' => Clases::horario((int) $g['id']), 'programa' => Clases::programa($g), 'planes' => Clases::planes(),
-            'reporte' => $aid ? Clases::reporte($g) : null]);
+            'reporte' => $aid ? Clases::reporte($g) : null]));
     }
 
     public function asignatura(string $id): void
@@ -194,7 +194,7 @@ final class ClasesController extends Base
     {
         $g = $this->grupo($id);
         header('Cache-Control: no-store, private');
-        $this->vista('evidencias', ['titulo' => 'Evidencias del curso', 'g' => $g, 'e' => Evidencias::de((int) $g['id'])]);
+        $this->vista('evidencias', $this->enGrupo($g, ['titulo' => 'Evidencias del curso', 'g' => $g, 'e' => Evidencias::de((int) $g['id'])]));
     }
 
     public function guardarEvidencias(string $id): void
@@ -240,7 +240,7 @@ final class ClasesController extends Base
         }
         $v = Disponibilidad::ventana();
         header('Cache-Control: no-store, private');
-        $this->vista('disponibilidad', ['titulo' => 'Disponibilidad próximo semestre', 'v' => $v, 'mia' => Disponibilidad::de(Auth::id(), $v['periodo']), 'catalogo' => Disponibilidad::catalogo()]);
+        $this->vista('disponibilidad', $this->enMisGrupos(['titulo' => 'Disponibilidad próximo semestre', 'v' => $v, 'mia' => Disponibilidad::de(Auth::id(), $v['periodo']), 'catalogo' => Disponibilidad::catalogo()]));
     }
 
     public function guardarDisponibilidad(): void

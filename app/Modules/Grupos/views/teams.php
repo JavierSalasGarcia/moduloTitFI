@@ -5,7 +5,6 @@ $bloque = static function (string $t, string $ayuda, array $l, bool $tiempo = tr
 <section class="card" style="padding:18px;margin-bottom:14px"><h3 style="margin:0"><?= e($t) ?> (<?= count($l) ?>)</h3><p class="texto-suave" style="margin:4px 0 8px"><?= e($ayuda) ?></p>
 <ul style="columns:2 260px;margin:0;padding-left:18px"><?php foreach ($l as $p): ?><li><?= e($p['nombre']) ?><?= !empty($p['correo']) ? ' <small class="texto-suave">' . e($p['correo']) . '</small>' : '' ?><?= $tiempo ? ' <span class="texto-suave">· ' . e(Asistencias::tiempo($p['segundos'])) . '</span>' : '' ?></li><?php endforeach; ?></ul></section>
 <?php }; ?>
-<p><a href="<?= url('acuerdos-evaluacion/' . (int) $g['id']) ?>#asistencia">← <?= e($g['materia'] . ' · ' . $g['grupo']) ?></a></p>
 <section class="card" style="padding:18px;margin-bottom:14px">
   <h3 style="margin-top:0"><?= e($reporte['titulo'] ?: 'Reunión de Teams') ?></h3>
   <p>Tiempo promedio conectado: <strong><?= e(Asistencias::tiempo((int) $reporte['promedio'])) ?></strong><?= $reporte['calculado'] ? ' (calculado con los participantes)' : '' ?>. Se cuenta como presente desde <strong><?= e(Asistencias::tiempo((int) ceil($reporte['minimo']))) ?></strong>.</p>

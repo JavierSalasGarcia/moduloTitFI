@@ -50,8 +50,8 @@ final class GruposController extends Base
     public function nuevo(): void
     {
         $this->personal();
-        $this->vista('grupo_nuevo', ['titulo' => 'Agregar grupo', 'asignaturas' => Grupos::asignaturasDePlanes(), 'periodos' => Grupos::periodosParaAlta(), 'profesor' => false,
-            'accion' => 'acuerdos-evaluacion/nuevo', 'regreso' => 'herramientas/asistencias']);
+        $this->vista('grupo_nuevo', $this->enMisGrupos(['titulo' => 'Agregar grupo', 'asignaturas' => Grupos::asignaturasDePlanes(), 'periodos' => Grupos::periodosParaAlta(), 'profesor' => false,
+            'accion' => 'acuerdos-evaluacion/nuevo', 'regreso' => 'herramientas/asistencias']));
     }
 
     /** El grupo siempre queda a nombre de la cuenta en sesión. Campos: asignatura, numero y periodo. */
@@ -93,15 +93,26 @@ final class GruposController extends Base
         redirigir('acuerdos-evaluacion' . ($activo ? '/' . $g['id'] : ''));
     }
 
+    /** Paso 1 del grupo: pasar asistencia, sesiones, alumnos, código para unirse y relación de asistencia. */
     public function ver(string $id): void
+    {
+        $this->pagina($id, 'alumnos', 'Asistencia y alumnos');
+    }
+
+    /** Paso 2 del grupo: el acuerdo publicado y quién lo ha firmado. */
+    public function verAcuerdo(string $id): void
+    {
+        $this->pagina($id, 'acuerdo', 'Acuerdo de evaluación');
+    }
+
+    private function pagina(string $id, string $parte, string $titulo): void
     {
         $g = $this->grupo($id);
         header('Cache-Control: no-store, private');
-        $acuerdo = Acuerdos::vigente((int) $g['id']);
-        $this->vista('grupo', ['titulo' => $g['materia'], 'g' => $g, 'alumnos' => Grupos::alumnos((int) $g['id']), 'pendientes' => Grupos::alumnos((int) $g['id'], 'pendiente'), 'acuerdo' => $acuerdo,
-            'cuentas' => Asistencias::cuentas((int) $g['id']), 'sesiones' => Asistencias::sesiones((int) $g['id']), 'justificantes' => Justificantes::delGrupo($g),
+        $this->vista('grupo', $this->enGrupo($g, ['titulo' => $titulo, 'parte' => $parte, 'g' => $g, 'alumnos' => Grupos::alumnos((int) $g['id']), 'pendientes' => Grupos::alumnos((int) $g['id'], 'pendiente'),
+            'acuerdo' => Acuerdos::vigente((int) $g['id']), 'cuentas' => Asistencias::cuentas((int) $g['id']), 'sesiones' => Asistencias::sesiones((int) $g['id']), 'justificantes' => Justificantes::delGrupo($g),
             'riesgo' => \App\Modules\Grupos\Services\Riesgo::delGrupo($g), 'relacion' => \App\Modules\Grupos\Services\RelacionAsistencia::ultima($g),
-            'enlace' => $this->enlaceUnirse($g), 'programa' => Grupos::programas()[$g['programa']]['nombre'] ?? $g['programa']]);
+            'enlace' => $this->enlaceUnirse($g), 'programa' => Grupos::programas()[$g['programa']]['nombre'] ?? $g['programa']]));
     }
 
     private function enlaceUnirse(array $g): string
@@ -113,7 +124,7 @@ final class GruposController extends Base
     public function codigo(string $id): void
     {
         $g = $this->grupo($id);
-        $this->vista('codigo', ['titulo' => 'Código del grupo', 'g' => $g, 'enlace' => $this->enlaceUnirse($g)]);
+        $this->vista('codigo', $this->enGrupo($g, ['titulo' => 'Código del grupo', 'g' => $g, 'enlace' => $this->enlaceUnirse($g)], [["acuerdos-evaluacion/{$g['id']}", 'Asistencia y alumnos']]));
     }
 
     public function abrir(string $id): void
@@ -199,7 +210,7 @@ final class GruposController extends Base
     public function acuerdo(string $id): void
     {
         $g = $this->grupo($id);
-        $this->vista('acuerdo_form', ['titulo' => 'Acuerdo de evaluación', 'g' => $g, 'acuerdo' => Acuerdos::vigente((int) $g['id']), 'nAlumnos' => count(Grupos::alumnos((int) $g['id'])), 'previo' => $_SESSION['acuerdo_previo'] ?? null]);
+        $this->vista('acuerdo_form', $this->enGrupo($g, ['titulo' => 'Subir acuerdo de evaluación', 'g' => $g, 'acuerdo' => Acuerdos::vigente((int) $g['id']), 'nAlumnos' => count(Grupos::alumnos((int) $g['id'])), 'previo' => $_SESSION['acuerdo_previo'] ?? null], [["acuerdos-evaluacion/{$g['id']}/acuerdo/ver", 'Acuerdo de evaluación']]));
         unset($_SESSION['acuerdo_previo']);
     }
 
@@ -216,7 +227,7 @@ final class GruposController extends Base
             redirigir('firmas/' . $a['solicitud_id']);
         }
         flash('exito', $this->post('modo') === 'libre' ? 'Acuerdo publicado para tus alumnos.' : 'Acuerdo enviado a firma del profesor y de sus alumnos. Tienen 8 días para firmarlo.');
-        redirigir('acuerdos-evaluacion/' . $g['id']);
+        redirigir('acuerdos-evaluacion/' . $g['id'] . '/acuerdo/ver');
     }
 
     /** Archivo del acuerdo: el firmado hasta ahora, el que se subió o el que se armó. Lo ven el profesor y sus alumnos. */
@@ -252,7 +263,7 @@ final class GruposController extends Base
             }
             $g = Grupos::porCodigo($codigo);
         }
-        $this->vista('unirse', ['titulo' => 'Unirme a un grupo', 'codigo' => $codigo, 'g' => $g]);
+        $this->vista('unirse', $this->enMisAsistencias(['titulo' => 'Unirme a un grupo', 'codigo' => $codigo, 'g' => $g]));
     }
 
     public function pedirUnirse(): void
@@ -284,7 +295,7 @@ final class GruposController extends Base
         foreach ($a['firmantes'] ?? [] as $f) {
             $mio = (int) $f['usuario_id'] === Auth::id() ? $f : $mio;
         }
-        $this->vista('materia', ['titulo' => $g['materia'], 'g' => $g, 'acuerdo' => $a, 'mio' => $mio, 'cuenta' => Asistencias::cuentas((int) $g['id'], Auth::id())[Auth::id()] ?? null,
-            'sesiones' => Asistencias::detalle((int) $g['id'], Auth::id())]);
+        $this->vista('materia', $this->enMisAsistencias(['titulo' => $g['materia'], 'g' => $g, 'acuerdo' => $a, 'mio' => $mio, 'cuenta' => Asistencias::cuentas((int) $g['id'], Auth::id())[Auth::id()] ?? null,
+            'sesiones' => Asistencias::detalle((int) $g['id'], Auth::id())]));
     }
 }

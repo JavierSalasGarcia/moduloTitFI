@@ -17,7 +17,6 @@ $hechos = count(array_filter($pasos, static fn(array $p): bool => $p['hecho']));
 .rt-caja h2{margin:0;font-size:17px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rt-caja p{margin:0}
 .rt-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.rt-acc label{margin:0}
 </style>
-<p><a href="<?= url('herramientas/asistencias') ?>">← Mis grupos</a></p>
 <p class="texto-suave" style="margin-bottom:6px">Grupo <?= e($g['grupo']) ?> · <?= e($carrera) ?> · <?= e($g['periodo']) ?><?= (int) $g['profesor_id'] !== Auth::id() ? ' · ' . e($g['profesor']) : '' ?></p>
 <p role="status"><strong><?= $hechos ?> de <?= count($pasos) ?> pasos listos.</strong> <?= $sigue === null ? 'No falta nada de este curso.' : 'Sigue: ' . e(mb_strtolower($pasos[$sigue]['titulo'])) . '.' ?></p>
 <ol class="rt">
