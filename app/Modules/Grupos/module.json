@@ -165,6 +165,10 @@
       "App\\Modules\\Grupos\\GruposController",
       "actualizar"
     ],
+    "POST /acuerdos-evaluacion/{id}/borrar": [
+      "App\\Modules\\Grupos\\GruposController",
+      "borrar"
+    ],
     "POST /acuerdos-evaluacion/{id}/archivar": [
       "App\\Modules\\Grupos\\GruposController",
       "archivar"

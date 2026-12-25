@@ -53,6 +53,31 @@ final class Grupos
         return $g && self::esPersonal() && ((int) $g['profesor_id'] === Auth::id() || self::administra()) ? $g : null;
     }
 
+    /** Lo que se perdería al borrar el grupo, para advertirlo. @return array{alumnos:int,sesiones:int,acuerdo:bool,evidencias:bool} */
+    public static function contenido(int $id): array
+    {
+        return ['alumnos' => (int) Database::valor('SELECT COUNT(*) FROM gru_alumnos WHERE grupo_id = ?', [$id]),
+            'sesiones' => (int) Database::valor('SELECT COUNT(*) FROM gru_sesiones WHERE grupo_id = ?', [$id]),
+            'acuerdo' => (bool) Database::valor('SELECT COUNT(*) FROM gru_acuerdos WHERE grupo_id = ?', [$id]),
+            'evidencias' => (bool) Database::valor('SELECT COUNT(*) FROM cls_evidencias WHERE grupo_id = ?', [$id])];
+    }
+
+    /**
+     * Borra el grupo con todo lo suyo: alumnos inscritos, sesiones y asistencias, acuerdo de evaluación, horario, parciales,
+     * calificaciones anotadas y evidencias, incluidos los archivos. No se puede deshacer. Los justificantes son del alumno y se conservan.
+     */
+    public static function borrar(array $g): void
+    {
+        $id = (int) $g['id'];
+        $archivos = array_merge(
+            array_column(Database::todas("SELECT archivo FROM gru_acuerdos WHERE grupo_id = ? AND archivo IS NOT NULL AND archivo <> ''", [$id]), 'archivo'),
+            array_column(Database::todas("SELECT archivo FROM cls_evidencias WHERE grupo_id = ? AND archivo IS NOT NULL AND archivo <> ''", [$id]), 'archivo'));
+        Database::ejecutar('DELETE FROM gru_grupos WHERE id = ?', [$id]);
+        foreach ($archivos as $a) {
+            @unlink(Acuerdos::storage() . '/' . $a);
+        }
+    }
+
     // ------------------------------------------------------------------ lectura
 
     public static function obtener(int $id): ?array

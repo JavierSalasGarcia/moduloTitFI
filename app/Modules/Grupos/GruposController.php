@@ -82,6 +82,17 @@ final class GruposController extends Base
         redirigir('acuerdos-evaluacion/' . $g['id']);
     }
 
+    /** El profesor (o la Subdirección) borra el grupo con todo lo que tiene; la pantalla lo advierte antes. */
+    public function borrar(string $id): void
+    {
+        $g = $this->grupo($id);
+        $c = Grupos::contenido((int) $g['id']);
+        $this->intentar(fn() => Grupos::borrar($g), 'herramientas/asistencias/' . $g['id']);
+        Audit::record('grupos::borrar', 'correcto', 'Grupo #' . $g['id'] . ' · ' . $g['materia'] . ' ' . $g['grupo'] . ' ' . $g['periodo'] . ' · ' . $c['alumnos'] . ' alumnos, ' . $c['sesiones'] . ' sesiones');
+        flash('exito', 'El grupo «' . $g['materia'] . ', ' . $g['grupo'] . '» se borró con todo lo que tenía.');
+        redirigir('herramientas/asistencias');
+    }
+
     /** Archivar o reactivar; no borra nada. */
     public function archivar(string $id): void
     {

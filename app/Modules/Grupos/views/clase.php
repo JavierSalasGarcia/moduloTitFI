@@ -38,3 +38,12 @@ $hechos = count(array_filter($pasos, static fn(array $p): bool => $p['hecho']));
   </li>
 <?php endforeach; ?>
 </ol>
+<?php $pierde = \App\Modules\Grupos\Services\Grupos::contenido((int) $g['id']);
+$lista = array_filter([$pierde['alumnos'] ? $pierde['alumnos'] . ($pierde['alumnos'] === 1 ? ' alumno inscrito' : ' alumnos inscritos') : '', $pierde['sesiones'] ? $pierde['sesiones'] . ($pierde['sesiones'] === 1 ? ' sesión con su asistencia' : ' sesiones con sus asistencias') : '',
+    $pierde['acuerdo'] ? 'el acuerdo de evaluación' : '', $pierde['evidencias'] ? 'las evidencias' : '', 'el horario, los parciales y sus fechas']); ?>
+<details class="card" style="padding:14px 16px;margin-top:22px" id="borrar">
+  <summary style="cursor:pointer;font-weight:600">Borrar este grupo</summary>
+  <p class="flash flash-alerta" role="note" style="margin:12px 0"><strong>Se pierde todo lo que tiene el grupo y no se puede recuperar:</strong> <?= e(implode(', ', $lista)) ?>. Tus alumnos dejan de verlo en «Mis asistencias». Tu planeación de la asignatura se conserva para otros grupos.</p>
+  <form method="post" action="<?= url("acuerdos-evaluacion/$id/borrar") ?>" onsubmit="return confirm(<?= e(json_js('¿Borrar el grupo «' . $g['materia'] . ', ' . $g['grupo'] . '» con todo lo que tiene? No se puede deshacer.')) ?>)"><input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
+    <button class="btn btn-peligro">Borrar el grupo y todo lo que tiene</button></form>
+</details>
