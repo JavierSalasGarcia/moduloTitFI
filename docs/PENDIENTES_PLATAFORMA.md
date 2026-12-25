@@ -20,6 +20,11 @@ se hace cuando el responsable del sitio lo pide.
   búsqueda, mensaje de error en «Completa tu perfil» y migas de pan que llevaban a 404. Falta: desborde del Plan de
   Desarrollo, botón «Descargar certificado» con 503, un oficio de titulación sin archivo (HIS-IEL-387) y los menores del informe.
 
+- **Acreditaciones, etapa 2b: falta sincronizar** (2026-12-25). Ya están publicados la comisión anual con oficio y constancia,
+  las cédulas del CACEI y el consolidado. Cuando el responsable los apruebe en producción: tema del manual, guion
+  `coordinacion/acreditaciones/01` (todavía dice que faltan), receta `acreditacion` y versión del MCP, y `docs/MCP.md`.
+  Faltan también los recordatorios de corte, los campos de las cédulas del CONAIC y ajustar con lo que devuelvan las
+  coordinaciones (D5 a D7). Sin probar en producción con sesión.
 - **Reestructuraciones de planes de estudio** (2026-12-23). Falta una vista de seguimiento como las del Plan de Desarrollo
   y Acreditaciones. Antes de programarla hay que definir con el responsable las etapas, quién captura y quién valida.
   No se ha escrito nada.

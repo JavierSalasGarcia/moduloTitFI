@@ -166,6 +166,34 @@
       "App\\Modules\\Acreditaciones\\SeguimientoController",
       "revisarCorte"
     ],
+    "GET /acreditaciones/comision/{id}/{perfil}": [
+      "App\\Modules\\Acreditaciones\\AnualController",
+      "comision"
+    ],
+    "POST /acreditaciones/comision/{id}/{perfil}": [
+      "App\\Modules\\Acreditaciones\\AnualController",
+      "comisionAccion"
+    ],
+    "GET /acreditaciones/cedulas/{id}/{perfil}": [
+      "App\\Modules\\Acreditaciones\\AnualController",
+      "cedulas"
+    ],
+    "GET /acreditaciones/cedulas/{id}/{perfil}/{cedula}": [
+      "App\\Modules\\Acreditaciones\\AnualController",
+      "cedula"
+    ],
+    "POST /acreditaciones/cedulas/{id}/{perfil}/{cedula}": [
+      "App\\Modules\\Acreditaciones\\AnualController",
+      "cedulaAccion"
+    ],
+    "GET /acreditaciones/cedulas/{id}/{perfil}/{cedula}/pdf": [
+      "App\\Modules\\Acreditaciones\\AnualController",
+      "cedulaPdf"
+    ],
+    "GET /acreditaciones/consolidado/{id}/{perfil}": [
+      "App\\Modules\\Acreditaciones\\AnualController",
+      "consolidado"
+    ],
     "GET /acreditaciones/evidencia/{id}": [
       "App\\Modules\\Acreditaciones\\SeguimientoController",
       "descargar"

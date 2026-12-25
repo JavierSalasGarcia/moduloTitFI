@@ -48,5 +48,5 @@ require __DIR__ . '/_estilos.php';
 </div>
 
 <?php if ($puede): ?>
-<div class="acr-nota">Ya funcionan el catálogo de comisiones con postulación por código, los encargados por criterio, las evidencias y los cortes semestrales. Faltan el oficio de comisión por Consejo, la constancia anual, las cédulas como registros y el consolidado.</div>
+<div class="acr-nota">En cada carrera: el catálogo de comisiones con postulación por código, los encargados por criterio, las evidencias y los cortes semestrales; la comisión anual que entra a los HH. Consejos en un solo oficio por carrera, su constancia de cumplimiento, las cédulas capturadas como registros y el consolidado anual y de ciclo en PDF.</div>
 <?php endif; ?>

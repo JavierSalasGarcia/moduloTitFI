@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-25 08:18)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-25 15:04)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (106 fuentes, en orden).
+-- a partir de las migraciones (107 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4894,4 +4894,44 @@ SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE gru_grupos ADD COLUMN parciales T
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 ALTER TABLE cls_examenes MODIFY tipo VARCHAR(12) NOT NULL COMMENT 'parcial1, parcial2, …';
 ALTER TABLE cls_calificaciones MODIFY tipo VARCHAR(12) NOT NULL COMMENT 'parcial1, parcial2, …';
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/146_acreditaciones_comision_y_cedulas.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Acreditaciones, etapa 2b: la comisión anual de la carrera ante los HH. Consejos (un oficio por carrera, organismo y año, y su
+-- constancia de cumplimiento) y las cédulas del organismo capturadas como registros por periodo. Repetible.
+
+CREATE TABLE IF NOT EXISTS acr_comisiones (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  programa_id INT UNSIGNED NOT NULL,
+  perfil VARCHAR(40) NOT NULL,
+  anio SMALLINT UNSIGNED NOT NULL,
+  estado ENUM('enviada','aprobada','cumplida','constancia') NOT NULL DEFAULT 'enviada',
+  solicitud_asignacion_id INT UNSIGNED NULL,
+  firma_comision_id INT UNSIGNED NULL,
+  solicitud_cumplimiento_id INT UNSIGNED NULL,
+  firma_constancia_id INT UNSIGNED NULL,
+  enviada_por INT UNSIGNED NOT NULL,
+  enviada_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  aprobada_por INT UNSIGNED NULL,
+  aprobada_en DATETIME NULL,
+  UNIQUE KEY uq_acr_comision (programa_id, perfil, anio)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+CREATE TABLE IF NOT EXISTS acr_cedulas (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  programa_id INT UNSIGNED NOT NULL,
+  perfil VARCHAR(40) NOT NULL,
+  cedula VARCHAR(20) NOT NULL,
+  periodo CHAR(5) NOT NULL,
+  datos MEDIUMTEXT NOT NULL COMMENT 'JSON: lista de registros, cada uno con un valor por campo de la cédula',
+  estado ENUM('borrador','cerrada','validada','observada') NOT NULL DEFAULT 'borrador',
+  capturada_por INT UNSIGNED NOT NULL,
+  capturada_papel VARCHAR(20) NOT NULL DEFAULT '',
+  cerrada_en DATETIME NULL,
+  revisada_por INT UNSIGNED NULL,
+  revisada_en DATETIME NULL,
+  observacion VARCHAR(500) NOT NULL DEFAULT '',
+  actualizada_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_acr_cedula (programa_id, perfil, cedula, periodo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 

@@ -17,6 +17,10 @@ $opciones = array_values(array_unique([$actual, Seguimiento::anterior($actual), 
   <?php foreach ($opciones as $o): ?><a class="btn btn-mini<?= $o === $periodo ? ' btn-primario' : '' ?>" href="<?= e(url($base . '?perfil=' . $perfil['clave'] . '&periodo=' . $o)) ?>"><?= e($o) ?></a><?php endforeach; ?>
 </p>
 <p class="acr-intro"><?= e($perfil['marco']) ?>. Periodo <?= e($periodo) ?> (<?= e(Seguimiento::nombrePeriodo($periodo)) ?>); el corte <?= Seguimiento::vencido($periodo) ? 'venció' : 'vence' ?> el <?= e(date('d/m/Y', strtotime(Seguimiento::vence($periodo)))) ?>.</p>
+<p class="acr-linea">
+  <a class="btn" href="<?= e(url('acreditaciones/comision/' . $programa['id'] . '/' . $perfil['clave'] . '?anio=' . Seguimiento::anioDe($periodo))) ?>">Comisión anual, constancia y consolidado</a>
+  <?php if (\App\Modules\Acreditaciones\Cedulas::delPerfil($perfil)): ?><a class="btn" href="<?= e(url('acreditaciones/cedulas/' . $programa['id'] . '/' . $perfil['clave'] . '?periodo=' . $periodo)) ?>">Cédulas del <?= e($perfil['siglas']) ?></a><?php endif; ?>
+</p>
 <p class="acr-leyenda"><span><i class="acr-sem verde"></i>Corte validado</span><span><i class="acr-sem azul"></i>Cerrado, por validar</span><span><i class="acr-sem ambar"></i>En plazo</span><span><i class="acr-sem rojo"></i>Vencido u observado</span><span><i class="acr-sem"></i>Sin responsable</span></p>
 
 <?php foreach ($perfil['estructura'] as $c): ?>
