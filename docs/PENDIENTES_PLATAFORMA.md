@@ -21,8 +21,8 @@ se hace cuando el responsable del sitio lo pide.
   Desarrollo, botón «Descargar certificado» con 503, un oficio de titulación sin archivo (HIS-IEL-387) y los menores del informe.
 
 - **Acreditaciones, etapa 2b** (2026-12-25). Publicados la comisión anual con oficio y constancia, las cédulas del CACEI y el
-  consolidado, con manual, guion y MCP 1.14.0 al día. Falta: regrabar con la voz clonada el párrafo del oficio y la
-  constancia del guion `coordinacion/acreditaciones/01` y rehacer su video; recordatorios de corte; campos de las cédulas
+  consolidado, con manual, guion y MCP 1.14.0 al día. Falta: que el Subdirector Académico grabe con su voz los
+  29 párrafos del video 27 (`coordinacion/acreditaciones/01`; no tiene ninguno grabado y nunca se ha generado); recordatorios de corte; campos de las cédulas
   del CONAIC; impedir el envío de la comisión después de iniciado el año, si el responsable lo pide; ajustar con lo que
   devuelvan las coordinaciones (D5 a D7). Sin probar en producción con sesión.
 - **Reestructuraciones de planes de estudio** (2026-12-23). Falta una vista de seguimiento como las del Plan de Desarrollo
@@ -36,7 +36,7 @@ se hace cuando el responsable del sitio lo pide.
 - **MCP con el profesorado** (2026-12-23): cada persona solicita su llave en Herramientas → «Llave MCP». Falta probar con un reporte real de Teams
   en Antigravity y repetir la prueba de permisos del sistema de fila, que en la copia local no tiene base.
 
-- **Videos de «Mis grupos» por regrabar (2026-12-25):** cambió el texto de 14 párrafos de los guiones `profesor/grupos` 01, 03, 04 y 05 (ruta por grupo, tablero de planeación, tercera modalidad del acuerdo). Hay que grabar esos párrafos con la voz clonada y rehacer los cuatro videos. A la guía 31 (justificantes si pasas lista) le falta una captura: su recorrido se detiene en el paso de firma (falla anterior a este cambio).
+- **Videos de «Mis grupos» por regrabar (2026-12-25):** cambió el texto de 14 párrafos de los guiones `profesor/grupos` 01, 03, 04 y 05 (ruta por grupo, tablero de planeación, tercera modalidad del acuerdo). Hay que grabar esos párrafos con la voz grabada del Subdirector Académico y rehacer los cuatro videos. A la guía 31 (justificantes si pasas lista) le falta una captura: su recorrido se detiene en el paso de firma (falla anterior a este cambio).
 - **PDF del manual:** al publicar «Mis clases», correr `python tools/manual_sitio/generar.py --catalogo --publicar` para que los 12 incluyan ese módulo y «Llave MCP». Antes no: describirían opciones que aún no están en el sitio (2026-12-23).
 
 ## Por decidir

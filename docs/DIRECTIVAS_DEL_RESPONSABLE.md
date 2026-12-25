@@ -62,7 +62,7 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 
 ## 5. Tutoriales en video (`docs/TUTORIALES_VIDEO.md`)
 
-- **Solo su voz, grabada o clonada; nunca Piper.** Sin frase de cierre y sin pausas dentro de los párrafos.
+- **Solo su voz grabada; nunca la clonada ni Piper** (25-dic-2026: «Todo es con mi voz grabada, no la clonada»). Sin frase de cierre y sin pausas dentro de los párrafos.
 - **Ninguna acción se ve antes de que la voz la nombre, ni más de 0.3 s después.** Incluye pasos del menú y botones sin nombre en el guion.
 - Cada paso de una lámina dura al menos 3 s y lo que se tarde en leerla. Si las palabras van muy juntas, se ancla a una posterior.
 - Que no sean una secuencia de clics: las láminas explican el procedimiento, legibles también en vertical.

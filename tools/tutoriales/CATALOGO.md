@@ -2,7 +2,7 @@
 
 Plan y avance (`guiones/<actor>/<serie>/<NN_video>.yaml`). La carpeta del guion decide dónde queda el video
 (`tutoriales_youtube/<actor>/<serie>/`) y su renglón en `tutoriales_youtube/catalogo.csv` (campo `cursos` para las listas
-de reproducción). Todo audio se genera con la voz clonada (Chatterbox es-mx-latam a 16 bits); nunca con Piper.
+de reproducción). Todo audio es la voz grabada del Subdirector Académico; nunca la clonada ni Piper.
 
 Las secuencias que se entregan a cada actor están en [`CAPACITACION.md`](CAPACITACION.md). Al generar videos también se
 crea `tutoriales_youtube/capacitacion.csv`, con un renglón por curso y video para poder filtrar y compartir cada ruta.

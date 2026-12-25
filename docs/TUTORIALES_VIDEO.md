@@ -7,8 +7,8 @@ con portada, cierre, subtítulos y el texto para YouTube. Si una pantalla cambia
 ## Uso
 
 1. Sitio local en marcha (`.claude/launch.json`, puerto 8090) con su base de pruebas `plataforma_fi`. **Nunca producción.**
-2. Voz clonada con Chatterbox (sección siguiente). Todos los videos, también las pruebas, se generan con ella; Piper quedó del
-   piloto y no se usa.
+2. Voz grabada por el Subdirector Académico (sección «Voz grabada»). Todos los videos se generan con ella; ni la voz clonada ni
+   Piper se usan.
 3. Generar:
 
 ```
