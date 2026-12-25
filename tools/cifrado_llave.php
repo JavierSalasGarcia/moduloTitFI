@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Crea o rota la llave de cifrado de datos en reposo (docs/CIFRADO_DE_DATOS.md).
  *
- *   php tools/cifrado_llave.php            Crea storage/secrets/cifrado.json con la llave «k1» (no sobrescribe).
+ *   php tools/cifrado_llave.php            Crea el archivo de llave (cifrado.archivo, en .fi-secrets/) con «k1» (no sobrescribe).
  *   php tools/cifrado_llave.php --rotar    Agrega una llave nueva y la marca activa; conserva las anteriores para descifrar.
  *   php tools/cifrado_llave.php --generar  Sólo imprime una llave nueva (para TRAZAFI_CIFRADO_LLAVE).
  *

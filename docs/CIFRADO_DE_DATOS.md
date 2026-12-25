@@ -30,9 +30,10 @@ distinta, para buscar por igualdad (correo, matrícula) sin descifrar la tabla; 
 ## Dónde se guarda la llave
 
 Una de dos opciones, la variable tiene prioridad. La variable de entorno `TRAZAFI_CIFRADO_LLAVE` contiene 32 bytes en
-Base64. El archivo `storage/secrets/cifrado.json` (configurable en `app/config.php`, clave `cifrado.archivo`) tiene
-la forma `{"activa":"k1","llaves":{"k1":"..."}}`; `storage/` está fuera del webroot, bloqueado por `.htaccess` y la
-carpeta `storage/secrets/` está en `.gitignore`. Para crear el archivo con permisos 0600:
+Base64. El archivo de llave (clave `cifrado.archivo` en `app/config.php`) tiene la forma
+`{"activa":"k1","llaves":{"k1":"..."}}`. Desde 2026-12-25 vive en `.fi-secrets/cifrado.json`, **fuera de
+`public_html`** (junto a `.fi-documentos`), no bajo `storage/`: así no depende de que `.htaccess` bloquee su carpeta.
+`.fi-secrets` queda con permisos 0700 y nunca se versiona. Para crear el archivo con permisos 0600:
 
 ```
 php tools/cifrado_llave.php
