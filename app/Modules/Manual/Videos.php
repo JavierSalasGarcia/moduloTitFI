@@ -19,7 +19,11 @@ final class Videos
     /** Devuelve la URL de YouTube guardada para esa clave de guía, o null si no hay (o no es válida). */
     public static function url(string $clave): ?string
     {
-        $u = Database::valor('SELECT url FROM ayuda_videos WHERE clave = ?', [$clave]);
+        try {
+            $u = Database::valor('SELECT url FROM ayuda_videos WHERE clave = ?', [$clave]);
+        } catch (\Throwable) {
+            return null; // Tolera que la tabla aún no exista (antes de aplicar la migración).
+        }
         $u = is_string($u) ? trim($u) : '';
         return $u !== '' && self::esYoutube($u) ? $u : null;
     }
@@ -28,7 +32,12 @@ final class Videos
     public static function todos(): array
     {
         $r = [];
-        foreach (Database::todas('SELECT clave, titulo, url, actualizado_en FROM ayuda_videos') as $f) {
+        try {
+            $filas = Database::todas('SELECT clave, titulo, url, actualizado_en FROM ayuda_videos');
+        } catch (\Throwable) {
+            return [];
+        }
+        foreach ($filas as $f) {
             $r[(string) $f['clave']] = $f;
         }
         return $r;
@@ -39,17 +48,25 @@ final class Videos
     {
         $url = trim($url);
         if ($url === '') {
-            Database::ejecutar('DELETE FROM ayuda_videos WHERE clave = ?', [$clave]);
+            try {
+                Database::ejecutar('DELETE FROM ayuda_videos WHERE clave = ?', [$clave]);
+            } catch (\Throwable) {
+                return false;
+            }
             return true;
         }
         if (!self::esYoutube($url)) {
             return false;
         }
-        Database::ejecutar(
-            'INSERT INTO ayuda_videos (clave, titulo, url, actualizado_en) VALUES (?, ?, ?, NOW())
-             ON DUPLICATE KEY UPDATE titulo = VALUES(titulo), url = VALUES(url), actualizado_en = NOW()',
-            [$clave, $titulo, $url]
-        );
+        try {
+            Database::ejecutar(
+                'INSERT INTO ayuda_videos (clave, titulo, url, actualizado_en) VALUES (?, ?, ?, NOW())
+                 ON DUPLICATE KEY UPDATE titulo = VALUES(titulo), url = VALUES(url), actualizado_en = NOW()',
+                [$clave, $titulo, $url]
+            );
+        } catch (\Throwable) {
+            return false;
+        }
         return true;
     }
 
