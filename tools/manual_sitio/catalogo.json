@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-24 12:34",
+ "generado": "2026-12-24 22:21",
  "grupos": {
   "Inicio": {
    "etiqueta": "Inicio",
@@ -40,6 +40,10 @@
   "Herramientas": {
    "etiqueta": "Herramientas",
    "frase": "Utilerías rápidas para tu día a día: genera códigos QR y lleva el control de asistencias."
+  },
+  "Mis clases": {
+   "etiqueta": "Mis clases",
+   "frase": "Tus clases del semestre: asistencia, temas y fechas del curso, exámenes, acuerdo de evaluación y justificantes."
   },
   "Gestión": {
    "etiqueta": "Gestión",
@@ -613,17 +617,6 @@
    },
    {
     "grupo": "Herramientas",
-    "titulo": "Mis clases",
-    "ruta": "herramientas/asistencias",
-    "clave": "grupos",
-    "modulo": "Mis clases",
-    "condicional": true,
-    "descripcion": "Los grupos del profesor: pasar asistencia (QR, lista o reporte de Teams), planeación didáctica con temas y fechas, parciales, acuerdo de evaluación, evidencias del curso y disponibilidad del próximo semestre.",
-    "centro": null,
-    "rutas_centro": []
-   },
-   {
-    "grupo": "Herramientas",
     "titulo": "Observatorio de vacantes",
     "ruta": "herramientas/vacantes",
     "clave": "herramientas",
@@ -641,6 +634,17 @@
     "modulo": "Herramientas",
     "condicional": true,
     "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Mis clases",
+    "titulo": "Mis grupos",
+    "ruta": "herramientas/asistencias",
+    "clave": "grupos",
+    "modulo": "Mis clases",
+    "condicional": true,
+    "descripcion": "Los grupos del profesor: pasar asistencia (QR, lista o reporte de Teams), planeación didáctica con temas y fechas, parciales, acuerdo de evaluación, evidencias del curso y disponibilidad del próximo semestre.",
     "centro": null,
     "rutas_centro": []
    },
@@ -1418,17 +1422,6 @@
    },
    {
     "grupo": "Herramientas",
-    "titulo": "Mis clases",
-    "ruta": "herramientas/asistencias",
-    "clave": "grupos",
-    "modulo": "Mis clases",
-    "condicional": true,
-    "descripcion": "Los grupos del profesor: pasar asistencia (QR, lista o reporte de Teams), planeación didáctica con temas y fechas, parciales, acuerdo de evaluación, evidencias del curso y disponibilidad del próximo semestre.",
-    "centro": null,
-    "rutas_centro": []
-   },
-   {
-    "grupo": "Herramientas",
     "titulo": "Observatorio de vacantes",
     "ruta": "herramientas/vacantes",
     "clave": "herramientas",
@@ -1446,6 +1439,17 @@
     "modulo": "Herramientas",
     "condicional": true,
     "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Mis clases",
+    "titulo": "Mis grupos",
+    "ruta": "herramientas/asistencias",
+    "clave": "grupos",
+    "modulo": "Mis clases",
+    "condicional": true,
+    "descripcion": "Los grupos del profesor: pasar asistencia (QR, lista o reporte de Teams), planeación didáctica con temas y fechas, parciales, acuerdo de evaluación, evidencias del curso y disponibilidad del próximo semestre.",
     "centro": null,
     "rutas_centro": []
    },
@@ -2206,17 +2210,6 @@
    },
    {
     "grupo": "Herramientas",
-    "titulo": "Mis clases",
-    "ruta": "herramientas/asistencias",
-    "clave": "grupos",
-    "modulo": "Mis clases",
-    "condicional": true,
-    "descripcion": "Los grupos del profesor: pasar asistencia (QR, lista o reporte de Teams), planeación didáctica con temas y fechas, parciales, acuerdo de evaluación, evidencias del curso y disponibilidad del próximo semestre.",
-    "centro": null,
-    "rutas_centro": []
-   },
-   {
-    "grupo": "Herramientas",
     "titulo": "Observatorio de vacantes",
     "ruta": "herramientas/vacantes",
     "clave": "herramientas",
@@ -2234,6 +2227,17 @@
     "modulo": "Herramientas",
     "condicional": true,
     "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Mis clases",
+    "titulo": "Mis grupos",
+    "ruta": "herramientas/asistencias",
+    "clave": "grupos",
+    "modulo": "Mis clases",
+    "condicional": true,
+    "descripcion": "Los grupos del profesor: pasar asistencia (QR, lista o reporte de Teams), planeación didáctica con temas y fechas, parciales, acuerdo de evaluación, evidencias del curso y disponibilidad del próximo semestre.",
     "centro": null,
     "rutas_centro": []
    },
@@ -2899,17 +2903,6 @@
    },
    {
     "grupo": "Herramientas",
-    "titulo": "Mis clases",
-    "ruta": "herramientas/asistencias",
-    "clave": "grupos",
-    "modulo": "Mis clases",
-    "condicional": true,
-    "descripcion": "Los grupos del profesor: pasar asistencia (QR, lista o reporte de Teams), planeación didáctica con temas y fechas, parciales, acuerdo de evaluación, evidencias del curso y disponibilidad del próximo semestre.",
-    "centro": null,
-    "rutas_centro": []
-   },
-   {
-    "grupo": "Herramientas",
     "titulo": "Observatorio de vacantes",
     "ruta": "herramientas/vacantes",
     "clave": "herramientas",
@@ -2927,6 +2920,17 @@
     "modulo": "Herramientas",
     "condicional": true,
     "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Mis clases",
+    "titulo": "Mis grupos",
+    "ruta": "herramientas/asistencias",
+    "clave": "grupos",
+    "modulo": "Mis clases",
+    "condicional": true,
+    "descripcion": "Los grupos del profesor: pasar asistencia (QR, lista o reporte de Teams), planeación didáctica con temas y fechas, parciales, acuerdo de evaluación, evidencias del curso y disponibilidad del próximo semestre.",
     "centro": null,
     "rutas_centro": []
    },
@@ -3652,17 +3656,6 @@
    },
    {
     "grupo": "Herramientas",
-    "titulo": "Mis clases",
-    "ruta": "herramientas/asistencias",
-    "clave": "grupos",
-    "modulo": "Mis clases",
-    "condicional": true,
-    "descripcion": "Los grupos del profesor: pasar asistencia (QR, lista o reporte de Teams), planeación didáctica con temas y fechas, parciales, acuerdo de evaluación, evidencias del curso y disponibilidad del próximo semestre.",
-    "centro": null,
-    "rutas_centro": []
-   },
-   {
-    "grupo": "Herramientas",
     "titulo": "Observatorio de vacantes",
     "ruta": "herramientas/vacantes",
     "clave": "herramientas",
@@ -3680,6 +3673,17 @@
     "modulo": "Herramientas",
     "condicional": true,
     "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Mis clases",
+    "titulo": "Mis grupos",
+    "ruta": "herramientas/asistencias",
+    "clave": "grupos",
+    "modulo": "Mis clases",
+    "condicional": true,
+    "descripcion": "Los grupos del profesor: pasar asistencia (QR, lista o reporte de Teams), planeación didáctica con temas y fechas, parciales, acuerdo de evaluación, evidencias del curso y disponibilidad del próximo semestre.",
     "centro": null,
     "rutas_centro": []
    },
@@ -4194,23 +4198,23 @@
    },
    {
     "grupo": "Herramientas",
-    "titulo": "Mis asistencias",
-    "ruta": "herramientas/mis-asistencias",
-    "clave": "grupos",
-    "modulo": "Mis clases",
-    "condicional": true,
-    "descripcion": "Temas y fechas de cada materia, fechas de exámenes, calificación de parciales, porcentaje de asistencia, QR del semestre, unirse a un grupo y justificantes.",
-    "centro": null,
-    "rutas_centro": []
-   },
-   {
-    "grupo": "Herramientas",
     "titulo": "Observatorio de vacantes",
     "ruta": "herramientas/vacantes",
     "clave": "herramientas",
     "modulo": "Herramientas",
     "condicional": false,
     "descripcion": "Qué piden los empleadores a quienes egresan de ingeniería: requisitos más demandados por carrera, salarios y mapa por estado y municipio. Son estadísticas, no una bolsa de trabajo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Mis clases",
+    "titulo": "Mis asistencias",
+    "ruta": "herramientas/mis-asistencias",
+    "clave": "grupos",
+    "modulo": "Mis clases",
+    "condicional": true,
+    "descripcion": "Temas y fechas de cada materia, fechas de exámenes, calificación de parciales, porcentaje de asistencia, QR del semestre, unirse a un grupo y justificantes.",
     "centro": null,
     "rutas_centro": []
    },
