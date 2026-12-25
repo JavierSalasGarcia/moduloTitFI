@@ -15,23 +15,24 @@ $estados = ['a tiempo' => 'estado-resuelto', 'adelantado' => 'estado-en_atencion
 .pl-ex{background:#FEF9C3;border-radius:6px;padding:2px 8px;font-weight:600;display:inline-block}
 .pl-hor{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.2fr;gap:8px;margin-bottom:8px}
 @media(max-width:620px){.pl-hor{grid-template-columns:1fr 1fr}}
-.pl-des{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:stretch}
-.pl-fl{font-size:22px;padding:0 14px}
-.pl-tira{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 8px}
-.pl-cel{flex:0 0 112px;scroll-snap-align:center;display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;border:2px solid var(--gris-100);border-radius:12px;padding:9px 10px;background:#fff;cursor:pointer;font:inherit;color:inherit;min-height:84px}
-.pl-cel-t{font-weight:700;font-size:14px}.pl-cel-f{font-size:12px;color:var(--gris-600,#555)}
-.pl-cel.pl-t-examen{background:#FEF9C3}.pl-cel.pl-t-libre{background:var(--gris-bg);opacity:.8}
-.pl-cel.hoy{border-color:var(--oro,#b08d2e)}.pl-cel.activa{border-color:var(--verde-700);box-shadow:0 0 0 3px rgba(46,107,68,.18)}
-.pl-puntos{display:flex;gap:3px;flex-wrap:wrap;margin-top:auto}.pl-puntos i{width:12px;height:12px;border-radius:50%;background:#E3E5E1;border:1px solid #C9CCC6}.pl-puntos i.act{background:#BFE3C6;border-color:var(--verde-700)}.pl-puntos em{font-size:11px;font-style:normal;color:#b45309}
-#pl-barra{width:100%;margin:6px 0 14px;accent-color:var(--verde-700)}
-.pl-panel{border:1px solid var(--gris-100);border-radius:14px;padding:16px;background:var(--gris-bg);min-height:120px}
-.pl-tit{margin:0 0 10px;font-size:17px;color:var(--verde-900)}
-.pl-ficha{display:flex;gap:10px 16px;flex-wrap:wrap;justify-content:space-between;align-items:center;background:#BFE3C6;border:1px solid var(--gris-100);border-radius:12px;padding:12px 14px;margin-bottom:8px}
-.pl-ficha-t{flex:1 1 260px}.pl-ficha-t small{display:block}.pl-clave{font-weight:700;color:var(--verde-900)}
-.pl-ficha-a{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pl-ficha-a .btn,.pl-ficha-a .btn:hover,.pl-ficha-a .btn:active{transform:none}.pl-ficha-a .btn{height:38px;display:inline-flex;align-items:center;justify-content:center;margin:0;background:#fff}.pl-guardar{position:sticky;bottom:10px;display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:12px;background:#fff;border:2px solid var(--oro,#b08d2e);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.pl-des{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:10px}.pl-fl{font-size:22px;padding:4px 14px}
+#pl-barra{width:100%;accent-color:var(--verde-700)}
+.pl-tablero{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;align-items:stretch;scroll-snap-type:x proximity}
+.pl-col{flex:0 0 250px;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;border:2px solid var(--gris-100);border-radius:14px;padding:10px;background:var(--gris-bg);min-height:230px}
+.pl-col-c{display:flex;flex-direction:column;padding:2px 4px 6px;border-bottom:1px solid var(--gris-100)}.pl-col-c strong{color:var(--verde-900)}.pl-col-c span{font-size:13px;color:var(--gris-600,#555)}
+.pl-col.hoy{border-color:var(--oro,#b08d2e)}.pl-col.pl-t-examen{background:#FEF9C3}.pl-col.pl-t-libre{opacity:.75}.pl-col.pl-fuera{background:#FEE2E2;border-color:#F87171}
+.pl-col.sobre{border-color:var(--verde-700);background:#DCFCE7;box-shadow:0 0 0 3px rgba(46,107,68,.18)}
+.pl-vacia{margin:auto 0;text-align:center;color:var(--gris-600,#555);border:2px dashed var(--gris-100);border-radius:10px;padding:18px 8px;font-size:14px}
+.pl-tar{position:relative;background:#fff;border:1px solid var(--gris-100);border-radius:10px;padding:9px 10px 9px 30px;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06);font-size:14px}
+.pl-tar b{color:var(--verde-900)}.pl-tar.sigue{cursor:default;opacity:.6;padding-left:10px;border-style:dashed}.pl-tar.sigue .pl-asa{display:none}
+.pl-tar.elegida{border-color:var(--verde-700);background:#DCFCE7;box-shadow:0 0 0 3px rgba(46,107,68,.18)}.pl-tar.yendo{opacity:.35}
+.pl-asa{position:absolute;left:4px;top:6px;width:24px;height:32px;display:flex;align-items:center;justify-content:center;color:var(--gris-600,#555);font-size:18px;touch-action:none;cursor:grab}
+.pl-tar-p{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px}.pl-tar-p .btn{min-width:32px;height:30px;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center}
+.pl-fant{position:fixed;z-index:1000;pointer-events:none;transform:rotate(2deg);box-shadow:0 10px 24px rgba(0,0,0,.25);opacity:.95}
+.pl-aqui{width:100%;margin:0}.pl-elegido{background:#DCFCE7;border:1px solid var(--verde-700);border-radius:10px;padding:8px 12px;margin:0 0 10px}
 .pl-clases{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.pl-clase{margin:0!important;font-weight:400!important;cursor:pointer}.pl-clase input{position:absolute;opacity:0}
 .pl-clase span{display:block;border:1px solid var(--gris-100);border-radius:999px;padding:7px 14px;background:#fff}.pl-clase input:checked+span{background:#DCFCE7;border-color:var(--verde-700);font-weight:600}.pl-clase input:focus-visible+span{outline:2px solid var(--verde-700)}
-@media(max-width:620px){.pl-fl{display:none}.pl-des{grid-template-columns:minmax(0,1fr)}.pl-cel{flex-basis:98px}}
+@media(max-width:620px){.pl-col{flex-basis:78vw}}
 </style>
 <p><strong><?= e($g['materia']) ?></strong> · Grupo <?= e($g['grupo']) ?> · <?= e($g['periodo']) ?><?= (int) $g['profesor_id'] !== Auth::id() ? ' · ' . e($g['profesor']) : '' ?><?= $horario ? '<br><span class="texto-suave">' . e(Clases::horarioTexto($horario)) . '</span>' : '' ?></p>
 
@@ -105,16 +106,16 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
   <p class="flash flash-alerta" id="pl-aviso" role="alert" hidden></p>
   <form method="post" action="<?= url("clases/$id/planeacion") ?>" id="pl-form"><?= $csrf ?>
     <div id="pl-campos"></div>
+    <p class="pl-elegido" id="pl-elegido" role="status" hidden></p>
     <div class="pl-des">
       <button type="button" class="btn pl-fl" id="pl-ant" aria-label="Semana anterior">‹</button>
-      <div class="pl-tira" id="pl-tira" role="tablist" aria-label="Semanas del semestre"></div>
+      <input type="range" id="pl-barra" min="0" max="<?= max(0, count($plCeldas) - 1) ?>" step="1" value="0" aria-label="Recorrer las semanas">
       <button type="button" class="btn pl-fl" id="pl-sig" aria-label="Semana siguiente">›</button>
     </div>
-    <input type="range" id="pl-barra" min="0" max="<?= max(0, count($plCeldas) - 1) ?>" step="1" value="0" aria-label="Recorrer las semanas">
-    <div class="pl-panel" id="pl-panel" aria-live="polite"></div>
+    <div class="pl-tablero" id="pl-tablero" aria-label="Temas por semana"></div>
     <div class="pl-guardar" id="pl-guardar" hidden><span>Cambiaste tu planeación.</span><button class="btn btn-primario">Guardar mi planeación</button></div>
   </form>
-  <p class="texto-suave" style="margin:12px 0 0">Recorre las semanas con el deslizador. «Alargar» le da al tema una semana más y «Acortar» se la quita; los temas que siguen se recorren. «Juntar» pone dos temas en la misma semana. Los temas de la semana que estás viendo se marcan en verde, igual que sus puntos en las semanas; los demás puntos quedan en gris.<?= $mapa['semanas'] ? ' Las fechas ya descuentan días festivos y vacaciones.' : ' El calendario escolar de ' . e($g['periodo']) . ' todavía no está cargado, por eso no hay fechas.' ?></p>
+  <p class="texto-suave" style="margin:12px 0 0">Cada columna es una semana de clases. <strong>Arrastra un tema a la semana en que lo vas a ver</strong> (en el celular, tómalo del asa ⠿). También puedes tocar el tema y después «Pasar aquí» en la semana. Con «−» y «+» eliges cuántas semanas dura.<?= $mapa['semanas'] ? ' Las fechas ya descuentan días festivos y vacaciones.' : ' El calendario escolar de ' . e($g['periodo']) . ' todavía no está cargado, por eso no hay fechas.' ?></p>
   <?php if ($plan['origen'] === 'propia'): ?>
   <form method="post" action="<?= url("clases/$id/planeacion/restaurar") ?>" style="margin-top:10px"><?= $csrf ?><button class="btn btn-mini" data-confirmar="¿Descartar tu planeación y volver a la de la Facultad? Se pierden tus cambios.">Volver a la planeación de la Facultad</button></form>
   <?php endif; ?>
@@ -123,62 +124,67 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
 <?php if ($temas): ?>
 <script>
 (function(){
-  var C=<?= json_js($plCeldas) ?>,T=<?= json_js($plTemas) ?>,MAX=<?= (int) Clases::SEMANAS ?>,hoy=<?= json_js($plHoy !== null ? array_search($plHoy, array_keys(array_filter($programa['filas'], static fn($f, $n) => $n < 1000, ARRAY_FILTER_USE_BOTH)), true) : false) ?>;
-  var tira=document.getElementById('pl-tira'),panel=document.getElementById('pl-panel'),barra=document.getElementById('pl-barra'),campos=document.getElementById('pl-campos'),guardar=document.getElementById('pl-guardar'),aviso=document.getElementById('pl-aviso'),ULT=<?= (int) ($mapa['tema'] ? max(array_keys($mapa['tema'])) : 0) ?>,FIN=<?= json_js($plFin) ?>,sel=hoy===false?0:hoy,cambio=false;
+  var C=<?= json_js($plCeldas) ?>,T=<?= json_js($plTemas) ?>,ULT=<?= (int) ($mapa['tema'] ? max(array_keys($mapa['tema'])) : 0) ?>,FIN=<?= json_js($plFin) ?>,HOY=<?= json_js($plHoy !== null ? array_search($plHoy, array_keys(array_filter($programa['filas'], static fn($f, $n) => $n < 1000, ARRAY_FILTER_USE_BOTH)), true) : false) ?>,MAX=ULT||<?= (int) Clases::SEMANAS ?>;
+  var tab=document.getElementById('pl-tablero'),barra=document.getElementById('pl-barra'),campos=document.getElementById('pl-campos'),guardar=document.getElementById('pl-guardar'),aviso=document.getElementById('pl-aviso'),ayuda=document.getElementById('pl-elegido'),cambio=false,elegido=null,arr=null;
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
-  function de(k){return T.filter(function(t){return t.s<=k&&k<=t.h})}
-  function celdaDe(k){for(var i=0;i<C.length;i++)if(C[i].k===k)return i;return sel}
   function inputs(){campos.textContent='';T.forEach(function(t){[['semana',t.s],['hasta',t.h]].forEach(function(p){var i=el('input');i.type='hidden';i.name=p[0]+'['+t.id+']';i.value=p[1];campos.appendChild(i)})})}
+  function avisar(){var f=T.filter(function(x){return x.h>MAX});aviso.hidden=!f.length;
+    if(f.length)aviso.textContent=(f.length===1?'1 tema se pasa':f.length+' temas se pasan')+' del último día de clases'+(FIN?' ('+FIN+')':'')+'. Están en la columna «Sin acomodar», al final: arrástralos a una semana.'}
   function marcar(){cambio=true;guardar.hidden=false;inputs();avisar()}
-  // Los temas van en el orden del programa. Alargar, acortar, juntar o separar un tema recorre igual a todos los que vienen después,
-  // así se conserva lo que ya estaba junto en una misma semana.
-  function recorrer(t,d){var i=T.indexOf(t);T.forEach(function(x,k){if(k>i){x.s=Math.max(1,Math.min(MAX,x.s+d));x.h=Math.max(x.s,Math.min(MAX,x.h+d))}})}
-  function alargar(t){t.h++;recorrer(t,1)}
-  function acortar(t){t.h--;recorrer(t,-1)}
-  function previo(t){var i=T.indexOf(t);return i>0?T[i-1]:null}
-  function juntar(t){var a=previo(t),d=a.h-t.s;t.s+=d;t.h+=d;recorrer(t,d)}          // empieza en la misma semana en que termina el anterior
-  function separar(t){t.s++;t.h++;recorrer(t,1)}                                      // empieza la semana siguiente
-  function avisar(){var fuera=T.filter(function(x){return x.h>ULT});aviso.hidden=!ULT||!fuera.length;
-    if(!aviso.hidden)aviso.textContent=(fuera.length===1?'1 tema se pasa':fuera.length+' temas se pasan')+' del último día de clases'+(FIN?' ('+FIN+')':'')+': '+fuera.slice(0,4).map(function(x){return x.clave}).join(', ')+(fuera.length>4?' y '+(fuera.length-4)+' más':'')+'. Acorta algún tema para que todos quepan en el semestre.'}
-  function boton(txt,aria,fn,off){var b=el('button','btn btn-mini',txt);b.type='button';b.setAttribute('aria-label',aria);b.disabled=!!off;b.addEventListener('click',fn);return b}
-  function pintarTira(){
-    tira.textContent='';
+  function mover(t,k){var d=Math.min(t.h,MAX)-Math.min(t.s,MAX);t.s=k;t.h=Math.min(MAX,k+Math.max(0,d));elegido=null;marcar();pintar()}
+  function tarjeta(t,k){
+    var d=t.h-t.s+1,sigue=k!==null&&k>t.s,c=el('div','pl-tar'+(sigue?' sigue':'')+(elegido===t?' elegida':''));c.dataset.id=t.id;
+    var asa=el('span','pl-asa','⠿');asa.setAttribute('aria-hidden','true');c.appendChild(asa);
+    var tx=el('div','pl-tar-t');tx.appendChild(el('b','',t.clave));tx.appendChild(document.createTextNode(' '+t.titulo));c.appendChild(tx);
+    if(sigue){c.appendChild(el('small','texto-suave','Continúa de la semana '+t.s));return c}
+    var pie=el('div','pl-tar-p'),me=el('button','btn btn-mini','−'),ma=el('button','btn btn-mini','+');me.type=ma.type='button';
+    me.setAttribute('aria-label','Que el tema '+t.clave+' dure una semana menos');ma.setAttribute('aria-label','Que el tema '+t.clave+' dure una semana más');
+    me.disabled=d<=1;ma.disabled=t.h>=MAX||t.s>MAX;
+    me.addEventListener('click',function(){t.h--;marcar();pintar()});ma.addEventListener('click',function(){t.h++;marcar();pintar()});
+    pie.appendChild(me);pie.appendChild(el('span','',d===1?'1 semana':d+' semanas'));pie.appendChild(ma);c.appendChild(pie);
+    c.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;if(e.pointerType!=='mouse'&&!e.target.closest('.pl-asa'))return;empezar(e,t,c)});
+    c.addEventListener('click',function(e){if(e.target.closest('button')||arr&&arr.movio)return;elegido=elegido===t?null:t;pintar()});
+    c.tabIndex=0;c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();elegido=elegido===t?null:t;pintar()}});
+    return c;
+  }
+  function pintar(){
+    var x=tab.scrollLeft;tab.textContent='';
     C.forEach(function(c,i){
-      var b=el('button','pl-cel pl-t-'+c.tipo+(i===sel?' activa':'')+(i===hoy?' hoy':''));b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',i===sel?'true':'false');
-      b.appendChild(el('span','pl-cel-t',c.tipo==='examen'?'Parcial':(c.tipo==='libre'?'Sin clase':'Semana '+c.k)));
-      b.appendChild(el('span','pl-cel-f',c.fechas));
-      if(c.tipo==='clase'){var L=de(c.k),A=C[sel].tipo==='clase'?de(C[sel].k):[],p=el('span','pl-puntos');L.forEach(function(t){var o=el('i',A.indexOf(t)>=0?'act':'');o.title=t.clave+' '+t.titulo;p.appendChild(o)});if(!L.length)p.appendChild(el('em','', 'sin tema'));b.appendChild(p)}
-      b.addEventListener('click',function(){ir(i)});tira.appendChild(b)});
-    var a=tira.children[sel];if(a)tira.scrollTo({left:a.offsetLeft-tira.clientWidth/2+a.clientWidth/2,behavior:'smooth'});
+      var col=el('div','pl-col pl-t-'+c.tipo+(i===HOY?' hoy':''));col.dataset.i=i;if(c.tipo==='clase')col.dataset.k=c.k;
+      var cab=el('div','pl-col-c');cab.appendChild(el('strong','',c.tipo==='examen'?'Semana de parcial':(c.tipo==='libre'?'Sin clase':'Semana '+c.k)));cab.appendChild(el('span','',c.fechas+(i===HOY?' · esta semana':'')));col.appendChild(cab);
+      if(c.tipo==='examen'){col.appendChild(el('p','pl-ex',c.examen));col.appendChild(el('p','texto-suave','Parcial y su revisión. No lleva temas.'))}
+      else if(c.tipo==='clase'){
+        if(elegido&&elegido.s!==c.k){var b=el('button','btn btn-primario pl-aqui','Pasar aquí');b.type='button';b.addEventListener('click',function(){mover(elegido,c.k)});col.appendChild(b)}
+        var L=T.filter(function(t){return t.s<=c.k&&c.k<=t.h});L.forEach(function(t){col.appendChild(tarjeta(t,c.k))});
+        if(!L.length)col.appendChild(el('p','pl-vacia','Arrastra aquí un tema'))}
+      tab.appendChild(col)});
+    var fuera=T.filter(function(t){return t.s>MAX});
+    if(fuera.length){var col=el('div','pl-col pl-fuera');col.appendChild(el('div','pl-col-c')).appendChild(el('strong','','Sin acomodar'));col.appendChild(el('p','texto-suave','Se pasan del último día de clases. Arrástralos a una semana.'));fuera.forEach(function(t){col.appendChild(tarjeta(t,null))});tab.appendChild(col)}
+    tab.scrollLeft=x;ayuda.hidden=!elegido;if(elegido)ayuda.textContent='Elegiste «'+elegido.clave+' '+elegido.titulo+'». Ve a la semana que quieras y presiona «Pasar aquí», o toca el tema otra vez para soltarlo.';
   }
-  function pintarPanel(){
-    var c=C[sel];panel.textContent='';
-    panel.appendChild(el('h3','pl-tit',(c.tipo==='examen'?'Semana de parcial':(c.tipo==='libre'?'Semana sin clase':'Semana '+c.k))+(c.fechas?' · '+c.fechas:'')+(sel===hoy?' · esta semana':'')));
-    if(c.tipo==='examen'){panel.appendChild(el('p','pl-ex',c.examen));panel.appendChild(el('p','texto-suave','Esta semana es del parcial y su revisión. La fecha se fija abajo, en «Exámenes».'));return}
-    if(c.tipo==='libre'){panel.appendChild(el('p','texto-suave','En esta semana no hay temas: no tienes clase o el calendario la deja libre.'));return}
-    
-    var lista=de(c.k);if(!lista.length){panel.appendChild(el('p','texto-suave','Sin tema planeado para esta semana.'));return}
-    lista.forEach(function(t){
-      var f=el('div','pl-ficha'),d=t.h-t.s+1;
-      var tx=el('div','pl-ficha-t');tx.appendChild(el('span','pl-clave',t.clave));tx.appendChild(document.createTextNode(' '+t.titulo));
-      tx.appendChild(el('small','texto-suave',' Unidad '+t.unidad+' · '+(d===1?'dura 1 semana (la '+t.s+')':'dura '+d+' semanas (de la '+t.s+' a la '+t.h+')')));f.appendChild(tx);
-      var ac=el('div','pl-ficha-a'),a=previo(t),n=T[T.indexOf(t)+1]||null;
-      ac.appendChild(boton('Acortar','Acortar el tema '+t.clave+' una semana',function(){acortar(t);marcar();ir(celdaDe(Math.min(c.k,t.h)))},d<=1));
-      ac.appendChild(boton('Alargar','Alargar el tema '+t.clave+' una semana',function(){alargar(t);marcar();ir(sel)},t.h>=MAX));
-      if(a)ac.appendChild(t.s>a.h?boton('Juntar con anterior','Que el tema '+t.clave+' empiece en la misma semana que el '+a.clave,function(){juntar(t);marcar();ir(celdaDe(t.s))})
-        :boton('Separar del anterior','Que el tema '+t.clave+' empiece una semana después que el '+a.clave,function(){separar(t);marcar();ir(celdaDe(t.s))},t.h>=MAX));
-      if(n)ac.appendChild(n.s>t.h?boton('Juntar con siguiente','Que el tema '+n.clave+' empiece en la misma semana que el '+t.clave,function(){juntar(n);marcar();ir(sel)})
-        :boton('Separar del siguiente','Que el tema '+n.clave+' empiece una semana después que el '+t.clave,function(){separar(n);marcar();ir(sel)},n.h>=MAX));
-      f.appendChild(ac);panel.appendChild(f)});
-  }
-  function ir(i){sel=Math.max(0,Math.min(C.length-1,i));barra.value=sel;pintarTira();pintarPanel()}
-  barra.addEventListener('input',function(){ir(+barra.value)});
-  document.getElementById('pl-ant').addEventListener('click',function(){ir(sel-1)});
-  document.getElementById('pl-sig').addEventListener('click',function(){ir(sel+1)});
-  tira.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){ir(sel-1);e.preventDefault()}if(e.key==='ArrowRight'){ir(sel+1);e.preventDefault()}});
+  // Arrastre con ratón o con el dedo (desde el asa ⠿): la tarjeta sigue al puntero y se suelta sobre la columna de una semana.
+  function colEn(x,y){var e=document.elementFromPoint(x,y);e=e&&e.closest('.pl-col');return e&&e.dataset.k?e:null}
+  function empezar(e,t,c){arr={t:t,c:c,x:e.clientX,y:e.clientY,movio:false,fant:null,dir:0};c.setPointerCapture(e.pointerId);
+    c.addEventListener('pointermove',seguir);c.addEventListener('pointerup',soltar);c.addEventListener('pointercancel',soltar);if(e.pointerType!=='mouse')e.preventDefault()}
+  function seguir(e){if(!arr)return;
+    if(!arr.movio){if(Math.abs(e.clientX-arr.x)+Math.abs(e.clientY-arr.y)<8)return;arr.movio=true;var r=arr.c.getBoundingClientRect();arr.fant=arr.c.cloneNode(true);arr.fant.className='pl-tar pl-fant';arr.fant.style.width=r.width+'px';document.body.appendChild(arr.fant);arr.c.classList.add('yendo');
+      arr.reloj=setInterval(function(){if(arr&&arr.dir)tab.scrollLeft+=arr.dir*14},16)}
+    arr.fant.style.left=(e.clientX-20)+'px';arr.fant.style.top=(e.clientY-18)+'px';
+    var r=tab.getBoundingClientRect();arr.dir=e.clientX<r.left+50?-1:(e.clientX>r.right-50?1:0);
+    tab.querySelectorAll('.pl-col.sobre').forEach(function(x){x.classList.remove('sobre')});var col=colEn(e.clientX,e.clientY);if(col)col.classList.add('sobre')}
+  function soltar(e){if(!arr)return;var a=arr;a.c.removeEventListener('pointermove',seguir);a.c.removeEventListener('pointerup',soltar);a.c.removeEventListener('pointercancel',soltar);clearInterval(a.reloj);
+    if(a.fant)a.fant.remove();a.c.classList.remove('yendo');var col=a.movio&&e.type==='pointerup'?colEn(e.clientX,e.clientY):null;
+    setTimeout(function(){arr=null},0);
+    if(col&&+col.dataset.k!==a.t.s){mover(a.t,+col.dataset.k)}else if(a.movio){pintar()}}
+  function ancho(){var c=tab.querySelector('.pl-col');return c?c.getBoundingClientRect().width+10:1}
+  function ir(i){tab.scrollTo({left:Math.max(0,i)*ancho(),behavior:'smooth'})}
+  barra.addEventListener('input',function(){tab.scrollLeft=(+barra.value)*ancho()});
+  tab.addEventListener('scroll',function(){barra.value=Math.round(tab.scrollLeft/ancho())});
+  document.getElementById('pl-ant').addEventListener('click',function(){ir(Math.round(tab.scrollLeft/ancho())-1)});
+  document.getElementById('pl-sig').addEventListener('click',function(){ir(Math.round(tab.scrollLeft/ancho())+1)});
   window.addEventListener('beforeunload',function(e){if(cambio){e.preventDefault();e.returnValue=''}});
   document.getElementById('pl-form').addEventListener('submit',function(){cambio=false});
-  inputs();avisar();ir(sel);
+  inputs();avisar();pintar();if(HOY!==false)tab.scrollLeft=HOY*ancho();
 })();
 </script>
 <?php endif; ?>
