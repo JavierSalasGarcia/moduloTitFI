@@ -22,6 +22,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 AQUI = os.path.dirname(os.path.abspath(__file__))
 MODULO = os.path.join(RAIZ, 'app', 'Modules', 'Manual')
 CAPTURAS = os.path.join(RAIZ, 'public', 'assets', 'manual')
+ICONO_YT = os.path.join(AQUI, 'diseno', 'youtube.png').replace('\\', '/')
 SALIDA = os.path.join(RAIZ, 'docs', 'manuales', 'sitio', 'pdf')
 FUENTES = os.path.join(RAIZ, 'lib', 'fpdf', 'font', 'unifont')
 ROLES = {'alumno': 'Alumnado', 'profesor': 'Profesorado', 'coordinador': 'Coordinaciones', 'operativo': 'Personal operativo',
@@ -128,32 +129,39 @@ def convertir(md, menu, faltantes):
     return '\n'.join(lineas)
 
 
-_TOKENS_VIDEO = None
+_tokens_cache = None
+
+
 def tokens_video():
-    """Mapa {numero de guia: token} desde el servidor (App\\Modules\\Manual\\Videos::mapa()), para imprimir
-    el enlace del video con el token real. Se consulta una sola vez; si no se puede, el PDF sale sin enlace de video."""
-    global _TOKENS_VIDEO
-    if _TOKENS_VIDEO is None:
-        try:
-            out = subprocess.run([sys.executable, os.path.join(RAIZ, 'tools', 'subir', 'subir.py'), 'php', '-e',
-                                  'return App\\Modules\\Manual\\Videos::mapa();'],
-                                 capture_output=True, text=True, encoding='utf-8', cwd=RAIZ).stdout
-            import json as _j
-            _TOKENS_VIDEO = {str(k): v for k, v in (_j.loads(out) or {}).items()}
-        except Exception:
-            _TOKENS_VIDEO = {}
-            print('  (aviso: no se pudieron obtener los tokens de video del servidor; el PDF sale sin enlace de video)')
-    return _TOKENS_VIDEO
+    """Mapa guía => token (desde producción, vía subir.py). El enlace del PDF usa el TOKEN, no el número:
+    la ruta /ayuda/video/<token> redirige al video de YouTube y no se puede adivinar. {} si no hay acceso."""
+    global _tokens_cache
+    if _tokens_cache is not None:
+        return _tokens_cache
+    _tokens_cache = {}
+    try:
+        r = subprocess.run([sys.executable, os.path.join(RAIZ, 'tools', 'subir', 'subir.py'),
+                            'php', '-e', 'return App\\Modules\\Manual\\Videos::mapa();'],
+                           capture_output=True, text=True, encoding='utf-8', cwd=RAIZ, timeout=150)
+        m = re.search(r'\{.*\}', r.stdout, re.S)
+        if m:
+            _tokens_cache = {str(k): str(v) for k, v in json.loads(m.group(0)).items()}
+    except Exception as e:  # noqa: BLE001
+        print('  Aviso: no se obtuvieron los tokens de video (%s); el PDF saldrá sin el distintivo.' % str(e)[:80])
+    return _tokens_cache
 
 
 def guia_md(g, faltantes):
-    # Enlace al video por token no adivinable (indirección): /ayuda/video/<token> redirige al video de YouTube. Se
-    # imprime «como si ya estuviera en YouTube»; mientras no haya video, el enlace muestra «video en preparación».
+    # Enlace estable al video (indirección por TOKEN): la dirección del sitio redirige al video de YouTube. Se
+    # imprime siempre como un distintivo rojo con el icono de YouTube, visible a distancia; mientras no haya video,
+    # el enlace muestra «video en preparación».
     tok = tokens_video().get(str(g['numero']))
     t = ['', '## ' + g['titulo'], '', g['resumen'], '', '*Para: ' + g['para'] + '.*', '']
     if tok:
-        video = 'https://fingenieria.mx/ayuda/video/' + tok
-        t += ['**Video del tutorial:** [verlo en YouTube](' + video + ') — ' + video, '']
+        url = 'https://fingenieria.mx/ayuda/video/' + tok
+        t += ['`\\href{' + url + '}{\\setlength{\\fboxsep}{5pt}\\colorbox[HTML]{FF0000}{\\textcolor{white}{'
+              '\\raisebox{-1.6pt}{\\includegraphics[height=10pt]{' + ICONO_YT + '}}~~\\textbf{Video}~~'
+              'Ver el tutorial en YouTube}}}`{=latex}', '']
     for tramo in g['tramos']:
         if tramo['titulo']:
             t += ['### ' + tramo['titulo'], '']
@@ -212,6 +220,12 @@ def menu_md(catalogo, items, menu, faltantes, guias, rol, es_rol):
         ruta = i['ruta'].split('#')[0]
         t += ['### ' + i['titulo'] + (' (según tu cargo)' if i['condicional'] and es_rol else ''), '',
               '*Dónde está: ' + (menu.camino(i['ruta']) or '') + '*`\\par\\nopagebreak`{=latex}', '']
+        # Captura de la pantalla de esta opción, tomada con una cuenta de ESTE rol (pantallas.py): así cada manual
+        # muestra solo lo que su público ve. Una carpeta por rol porque la misma ruta se ve distinta según el rol.
+        s = re.sub(r'[^a-z0-9]+', '-', ruta.lower()).strip('-') or 'inicio'
+        img = os.path.join(CAPTURAS, 'pantallas', rol, s + '.jpg')
+        if os.path.isfile(img):
+            t += ['![Pantalla de «' + i['titulo'] + '»](' + img.replace('\\', '/') + '){width=92%}', '']
         n = nota(i['ruta'], [rol])
         if i['descripcion'] and not n:
             t += [i['descripcion'], '']
