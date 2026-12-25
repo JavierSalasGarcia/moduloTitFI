@@ -1,5 +1,5 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-25 05:56)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-25 06:17)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
@@ -4866,23 +4866,10 @@ SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE gru_grupos ADD COLUMN relacion_so
 PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 
 -- ------------------------------------------------------------------------------------------------------------
--- migrations/142_catalogo_de_grupos.sql
+-- migrations/143_sin_catalogo_de_grupos.sql
 -- ------------------------------------------------------------------------------------------------------------
--- Mis clases: catálogo de grupos del semestre. El profesor elige su grupo de aquí; ya no lo escribe. Lo carga la Subdirección
--- Académica. Los grupos que ya existían entran al catálogo para que nada quede fuera. docs/MIS_CLASES.md. Repetible.
+-- Mis clases: los grupos se eligen de las asignaturas de los planes de estudio vigentes; el catálogo de grupos de la migración 142
+-- (retirada) ya no se usa. Solo traía copia de los grupos que ya existían. docs/MIS_CLASES.md. Repetible.
 
-CREATE TABLE IF NOT EXISTS cls_grupos_catalogo (
-  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  periodo VARCHAR(10) NOT NULL,
-  programa VARCHAR(12) NOT NULL,
-  clave VARCHAR(20) NOT NULL DEFAULT '',
-  materia VARCHAR(160) NOT NULL,
-  grupo VARCHAR(20) NOT NULL,
-  creado_por INT UNSIGNED NULL,
-  creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uq_cls_grupo_catalogo (periodo, programa, materia, grupo)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-INSERT IGNORE INTO cls_grupos_catalogo (periodo, programa, clave, materia, grupo)
-  SELECT periodo, programa, MAX(clave), materia, grupo FROM gru_grupos WHERE activo = 1 GROUP BY periodo, programa, materia, grupo;
+DROP TABLE IF EXISTS cls_grupos_catalogo;
 

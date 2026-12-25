@@ -7,7 +7,6 @@ use App\Core\Audit;
 use App\Modules\Grupos\Services\Clases;
 use App\Modules\Grupos\Services\ClasesAdmin;
 use App\Modules\Grupos\Services\Disponibilidad;
-use App\Modules\Grupos\Services\CatalogoGrupos;
 use App\Modules\Grupos\Services\Grupos;
 use App\Modules\Grupos\Services\Riesgo;
 use App\Modules\Profesores\Services\CargaRrhh;
@@ -146,58 +145,27 @@ final class ClasesAdminController extends Base
         exit;
     }
 
-    // ------------------------------------------------------------------ catálogo de grupos
+    // ------------------------------------------------------------------ configuración de grupos
 
-    /** Catálogo de grupos del semestre: de aquí eligen los profesores su grupo. */
-    public function catalogo(): void
+    /** Panel de grupos: aquí la Subdirección Académica o la administración abre un grupo a nombre de un profesor. */
+    public function grupos(): void
     {
         $this->exigir();
-        $errores = $_SESSION['catalogo_errores'] ?? [];
-        unset($_SESSION['catalogo_errores']);
-        $sugerido = Grupos::periodoSugerido();
-        $periodos = array_values(array_unique(array_merge([$sugerido], Grupos::periodos(), array_map('strval', array_keys(CatalogoGrupos::resumen())))));
-        $periodo = in_array($_GET['periodo'] ?? '', $periodos, true) ? (string) $_GET['periodo'] : $sugerido;
-        $this->vista('clases_catalogo', ['titulo' => 'Catálogo de grupos', 'errores' => $errores, 'periodo' => $periodo, 'sugerido' => $sugerido, 'programas' => Grupos::programas(),
-            'periodos' => $periodos, 'resumen' => CatalogoGrupos::resumen(), 'grupos' => CatalogoGrupos::opciones([$periodo])]);
+        $this->vista('grupo_nuevo', ['titulo' => 'Configurar grupos', 'asignaturas' => Grupos::asignaturasDePlanes(), 'periodos' => Grupos::periodosParaAlta(), 'profesor' => true,
+            'accion' => 'clases/administracion/grupos', 'regreso' => 'clases/administracion']);
     }
 
-    public function plantillaCatalogo(): void
+    /** Campos: profesor_id, asignatura, numero y periodo. */
+    public function crearGrupo(): void
     {
         $this->exigir();
-        $p = Grupos::periodoSugerido();
-        $this->csv('plantilla_catalogo_de_grupos.csv', CatalogoGrupos::COLUMNAS, [[$p, 'ICO', 'LINC01', 'Programación Estructurada', 'CO-01'], [$p, 'MCI', '', 'Métodos Numéricos', '01']]);
-    }
-
-    public function cargarCatalogo(): void
-    {
-        $this->exigir();
-        $r = $this->intentar(function (): array {
-            $a = $_FILES['archivo'] ?? null;
-            $ext = strtolower(pathinfo((string) ($a['name'] ?? ''), PATHINFO_EXTENSION));
-            if (!$a || $a['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($a['tmp_name']) || !in_array($ext, ['csv', 'xlsx'], true) || $a['size'] > 2097152) {
-                throw new \InvalidArgumentException('Selecciona un archivo CSV o Excel de hasta 2 MB.');
-            }
-            return CatalogoGrupos::importar(\App\Modules\Profesores\Services\CargaRrhh::leer($a['tmp_name'], $a['name']));
-        }, 'clases/administracion/catalogo');
-        if ($r['errores']) {
-            $_SESSION['catalogo_errores'] = array_slice($r['errores'], 0, 60);
-            flash('error', 'No se guardó ningún grupo: corrige el archivo y vuelve a subirlo.');
-            redirigir('clases/administracion/catalogo');
-        }
-        Audit::record('clases::catalogo_grupos', 'correcto', $r['nuevos'] . ' nuevos, ' . $r['existentes'] . ' ya estaban');
-        flash('exito', 'Catálogo actualizado: ' . $r['nuevos'] . ' grupos nuevos y ' . $r['existentes'] . ' que ya estaban.');
-        redirigir('clases/administracion/catalogo');
-    }
-
-    /** Agrega un solo grupo al catálogo. Campos: periodo, programa, clave, materia y grupo. */
-    public function agregarCatalogo(): void
-    {
-        $this->exigir();
-        $v = $this->intentar(fn(): array => Grupos::validar(['periodo' => $this->post('periodo'), 'programa' => $this->post('programa'), 'clave' => $this->post('clave'), 'materia' => $this->post('materia'), 'grupo' => $this->post('grupo')]), 'clases/administracion/catalogo');
-        CatalogoGrupos::registrar($v);
-        Audit::record('clases::catalogo_grupos', 'correcto', $v['periodo'] . ' ' . $v['programa'] . ' ' . $v['grupo']);
-        flash('exito', 'El grupo ' . $v['grupo'] . ' de ' . $v['materia'] . ' ya está en el catálogo.');
-        redirigir('clases/administracion/catalogo?periodo=' . rawurlencode($v['periodo']));
+        $id = $this->intentar(function (): int {
+            $p = \App\Core\Database::una("SELECT id FROM usuarios WHERE id = ? AND activo = 1 AND rol NOT IN ('alumno','bibliotecario')", [(int) $this->post('profesor_id')]);
+            return Grupos::crearDePlan((int) ($p['id'] ?? throw new \InvalidArgumentException('Elige al profesor de la lista.')), (int) $this->post('asignatura'), (int) $this->post('numero'), $this->post('periodo'));
+        }, 'clases/administracion/grupos');
+        Audit::record('grupos::crear', 'correcto', 'Grupo #' . $id . ' para el profesor #' . (int) $this->post('profesor_id'));
+        flash('exito', 'Grupo creado. El profesor ya lo ve en «Mis grupos».');
+        redirigir('clases/administracion/grupos');
     }
 
     /** Alerta temprana para tutoría: baja asistencia cruzada con los parciales que anotó cada alumno. */

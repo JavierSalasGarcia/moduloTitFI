@@ -13,7 +13,7 @@ use InvalidArgumentException;
 /** Acuerdo de evaluación de un grupo: archivo libre o documento que firman los alumnos en Firmas, con plazo (docs/ACUERDOS_DE_EVALUACION.md). */
 final class Acuerdos
 {
-    public const MODOS = ['plataforma' => 'Armarlo aquí y enviarlo a firma', 'pdf' => 'Subir mi PDF y enviarlo a firma', 'libre' => 'Subir mi archivo, sin firma'];
+    public const MODOS = ['plataforma' => 'Armarlo aquí y enviarlo a firma', 'pdf' => 'Subir mi PDF y enviarlo a firma', 'libre' => 'Subir acuerdo ya firmado por mis alumnos'];
     /** Los alumnos firman en menos de 8 días a partir de que se genera; después se cierra y quien no firmó queda así. */
     public const DIAS_FIRMA = 8;
     public const MAX_RUBROS = 20;

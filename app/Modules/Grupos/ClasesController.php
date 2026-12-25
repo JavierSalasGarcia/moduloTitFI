@@ -90,7 +90,7 @@ final class ClasesController extends Base
     {
         $g = $this->grupo($id);
         header('Cache-Control: no-store, private');
-        $aid = (int) ($g['asignatura_id'] ?? 0);
+        $aid = (int) ($g['asignatura_id'] ?? 0) ?: Clases::vincularPorNombre($g);
         $this->vista('planeacion', ['titulo' => 'Planeación didáctica', 'g' => $g, 'asignatura' => Clases::asignatura($aid), 'temas' => Clases::temas($aid),
             'horario' => Clases::horario((int) $g['id']), 'programa' => Clases::programa($g), 'planes' => Clases::planes(),
             'reporte' => $aid ? Clases::reporte($g) : null]);
@@ -262,7 +262,7 @@ final class ClasesController extends Base
     public function calificacion(string $id): void
     {
         $gid = (int) $id;
-        if (!Grupos::esAlumno() || !Grupos::esDelGrupo($gid, Auth::id())) {
+        if (!Grupos::cursa() || !Grupos::esDelGrupo($gid, Auth::id())) {
             $this->noEncontrado();
         }
         $this->intentar(fn() => Clases::registrarCalificacion($gid, Auth::id(), $this->post('tipo'), $this->post('calificacion')), "acuerdos-evaluacion/materia/$gid#examenes");

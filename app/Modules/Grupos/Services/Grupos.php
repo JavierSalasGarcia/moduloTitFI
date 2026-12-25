@@ -18,6 +18,8 @@ final class Grupos
     public const LARGO_CODIGO = 6;
     public const COLUMNAS = ['correo_profesor', 'periodo', 'programa', 'clave', 'materia', 'grupo', 'nivel'];
     public const MAX_FILAS = 2000;
+    /** Números de grupo que se ofrecen al dar de alta (01 a 20). */
+    public const MAX_NUMERO = 20;
 
     // ------------------------------------------------------------------ quién
 
@@ -31,6 +33,12 @@ final class Grupos
     public static function administra(): bool
     {
         return self::esPersonal() && (Auth::tieneRol('admin') || ConsejosAccess::esDeSubdireccion());
+    }
+
+    /** Cualquier cuenta puede cursar: unirse a un grupo con su código y ver sus asistencias («Mis clases» → «Mis asistencias»). */
+    public static function cursa(): bool
+    {
+        return Auth::id() > 0;
     }
 
     public static function esAlumno(): bool
@@ -204,19 +212,44 @@ final class Grupos
         return self::insertar($profesorId, $d);
     }
 
-    /** Alta desde el catálogo de grupos: el profesor elige su grupo, no lo escribe. */
-    public static function crearDeCatalogo(int $profesorId, int $catalogoId): int
+    /**
+     * Alta de un grupo eligiendo la asignatura de los planes de estudio vigentes (los de /planes) y el número de grupo: nada se escribe
+     * a mano. El grupo queda ligado a su asignatura, así que la planeación ya no la pregunta.
+     */
+    public static function crearDePlan(int $profesorId, int $asignaturaId, int $numero, string $periodo): int
     {
-        $c = CatalogoGrupos::obtener($catalogoId) ?? throw new InvalidArgumentException('Elige tu grupo de la lista.');
-        $d = self::validar($c);
+        $a = Database::una('SELECT a.id, a.nombre, pr.siglas FROM plan_asignaturas a JOIN plan_estudios p ON p.id = a.plan_id AND p.vigente = 1 JOIN programas pr ON pr.id = p.programa_id WHERE a.id = ?', [$asignaturaId])
+            ?? throw new InvalidArgumentException('Elige la asignatura de la lista.');
+        if ($numero < 1 || $numero > self::MAX_NUMERO) {
+            throw new InvalidArgumentException('Elige el número de tu grupo.');
+        }
+        if (!in_array($periodo, self::periodosParaAlta(), true)) {
+            throw new InvalidArgumentException('Elige el semestre de la lista.');
+        }
+        $d = self::validar(['periodo' => $periodo, 'programa' => $a['siglas'], 'materia' => $a['nombre'], 'grupo' => sprintf('%02d', $numero)]);
         if ($id = self::repetido($profesorId, $d)) {
             if (Database::valor('SELECT activo FROM gru_grupos WHERE id = ?', [$id])) {
-                throw new InvalidArgumentException('Ese grupo ya está en tu lista.');
+                throw new InvalidArgumentException('Ese grupo ya está en la lista.');
             }
             Database::ejecutar('UPDATE gru_grupos SET activo = 1 WHERE id = ?', [$id]);
             return $id;
         }
-        return self::insertar($profesorId, $d);
+        $id = self::insertar($profesorId, $d);
+        Database::ejecutar('UPDATE gru_grupos SET asignatura_id = ? WHERE id = ?', [$a['id'], $id]);
+        return $id;
+    }
+
+    /** Asignaturas de los planes vigentes, para elegir al dar de alta un grupo. */
+    public static function asignaturasDePlanes(): array
+    {
+        return Database::todas('SELECT a.id, a.nombre, pr.nombre AS carrera, pr.siglas, p.anio FROM plan_asignaturas a JOIN plan_estudios p ON p.id = a.plan_id AND p.vigente = 1
+            JOIN programas pr ON pr.id = p.programa_id ORDER BY a.nombre, pr.nombre');
+    }
+
+    /** Semestres en los que se puede abrir un grupo: el sugerido y el vigente. @return string[] */
+    public static function periodosParaAlta(): array
+    {
+        return array_values(array_unique([self::periodoSugerido(), CalendarioEscolar::vigente()]));
     }
 
     private static function insertar(int $profesorId, array $d): int
@@ -233,7 +266,6 @@ final class Grupos
         }
         Database::ejecutar('UPDATE gru_grupos SET periodo = ?, programa = ?, nivel = ?, clave = ?, materia = ?, grupo = ? WHERE id = ?',
             [$d['periodo'], $d['programa'], $d['nivel'], $d['clave'], $d['materia'], $d['grupo'], $g['id']]);
-        CatalogoGrupos::registrar($d);
     }
 
     /** Cuenta activa de personal con ese correo. */
@@ -308,7 +340,6 @@ final class Grupos
                     self::insertar($profesorId, $v);
                     $nuevos++;
                 }
-                CatalogoGrupos::registrar($v);
             }
             $pdo->commit();
         } catch (\Throwable $e) {
@@ -326,6 +357,9 @@ final class Grupos
         $yo = Database::una('SELECT * FROM gru_alumnos WHERE grupo_id = ? AND usuario_id = ?', [$g['id'], $usuarioId]);
         if ($yo && $yo['estado'] !== 'rechazado') {
             return $yo['estado'] === 'aceptado' ? 'Ya estás en este grupo.' : 'Tu solicitud ya está con tu profesor. Aparecerá en tus materias cuando la acepte.';
+        }
+        if ((int) $g['profesor_id'] === $usuarioId) {
+            throw new InvalidArgumentException('Ese grupo es tuyo: lo llevas en «Mis grupos».');
         }
         if (!(int) $g['abierto']) {
             throw new InvalidArgumentException('Este grupo ya no recibe solicitudes. Pide a tu profesor que lo abra.');

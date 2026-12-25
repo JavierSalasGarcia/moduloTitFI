@@ -17,7 +17,7 @@ use App\Modules\Grupos\Services\Justificantes; ?>
 <?php endforeach; ?>
 </div>
 <section class="card" style="padding:20px" id="justificantes">
-  <div class="barra-acciones" style="margin-bottom:10px"><h3 style="margin:0">Justificantes</h3><a class="btn btn-primario" href="<?= url('herramientas/mis-asistencias/justificante') ?>">Solicitar justificante</a></div>
+  <div class="barra-acciones" style="margin-bottom:10px"><h3 style="margin:0">Justificantes</h3><?php if (\App\Modules\Grupos\Services\Grupos::esAlumno()): ?><a class="btn btn-primario" href="<?= url('herramientas/mis-asistencias/justificante') ?>">Solicitar justificante</a><?php endif; ?></div>
   <?php if (!$justificantes): ?><p class="texto-suave" style="margin:0">Aquí aparecen los que solicites y los que te emita tu coordinación o la Subdirección Académica.</p>
   <?php else: foreach ($justificantes as $j): ?>
     <a class="fila-solicitud" href="<?= url('herramientas/mis-asistencias/justificante/' . (int) $j['id']) ?>"><span class="fila-cuerpo"><strong><?= e(ucfirst(Justificantes::fechas($j))) ?></strong><span class="texto-suave"><?= e(Justificantes::CASOS[$j['caso']][0]) ?></span></span>

@@ -55,6 +55,21 @@ final class Clases
         return $asignaturaId > 0 ? Database::todas('SELECT * FROM cls_temas WHERE asignatura_id = ? ORDER BY orden, id', [$asignaturaId]) : [];
     }
 
+    /**
+     * Un grupo que todavía no tiene asignatura se liga solo cuando su nombre y su carrera coinciden con una sola asignatura de los planes
+     * vigentes: el profesor ya la eligió al abrir el grupo y no se le vuelve a preguntar. @return int id de la asignatura, o 0
+     */
+    public static function vincularPorNombre(array $g): int
+    {
+        $r = Database::todas('SELECT a.id FROM plan_asignaturas a JOIN plan_estudios p ON p.id = a.plan_id AND p.vigente = 1 JOIN programas pr ON pr.id = p.programa_id
+            WHERE pr.siglas = ? AND a.nombre = ? ORDER BY p.anio DESC LIMIT 2', [(string) $g['programa'], (string) $g['materia']]);
+        if (count($r) !== 1) {
+            return 0;
+        }
+        Database::ejecutar('UPDATE gru_grupos SET asignatura_id = ? WHERE id = ? AND asignatura_id IS NULL', [(int) $r[0]['id'], (int) $g['id']]);
+        return (int) $r[0]['id'];
+    }
+
     /** Liga el grupo con la asignatura del plan de estudios: de ahí salen sus temas y su planeación. */
     public static function vincular(array $g, int $asignaturaId): void
     {

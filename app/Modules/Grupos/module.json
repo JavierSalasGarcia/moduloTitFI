@@ -40,11 +40,16 @@
       "titulo": "Mis asistencias",
       "ruta": "herramientas/mis-asistencias",
       "roles": [
+        "admin",
+        "titular",
+        "operativo",
+        "coordinador",
+        "profesor",
         "alumno"
       ],
       "orden": 41,
       "descripcion": "Tus materias: temas y fechas del curso, exámenes, tu asistencia, tu QR y tus justificantes.",
-      "condicion": "App\\Modules\\Grupos\\Services\\Grupos::esAlumno"
+      "condicion": "App\\Modules\\Grupos\\Services\\Grupos::cursa"
     },
     {
       "seccion": "RECURSOS",
@@ -82,7 +87,7 @@
       "titulo": "Mis asistencias",
       "descripcion": "Temas y fechas de cada materia, fechas de exámenes, calificación de parciales, porcentaje de asistencia, QR del semestre, unirse a un grupo y justificantes.",
       "palabras": "asistencia faltas porcentaje qr justificante justificar inasistencia grupo codigo unirme acuerdo evaluacion materias temas fechas examen examenes parcial ordinario extraordinario titulo calificacion programacion curso",
-      "condicion": "App\\Modules\\Grupos\\Services\\Grupos::esAlumno"
+      "condicion": "App\\Modules\\Grupos\\Services\\Grupos::cursa"
     },
     {
       "ruta": "herramientas/mis-asistencias/justificante",
@@ -329,21 +334,13 @@
       "App\\Modules\\Grupos\\ClasesController",
       "ver"
     ],
-    "GET /clases/administracion/catalogo": [
+    "GET /clases/administracion/grupos": [
       "App\\Modules\\Grupos\\ClasesAdminController",
-      "catalogo"
+      "grupos"
     ],
-    "GET /clases/administracion/catalogo/plantilla": [
+    "POST /clases/administracion/grupos": [
       "App\\Modules\\Grupos\\ClasesAdminController",
-      "plantillaCatalogo"
-    ],
-    "POST /clases/administracion/catalogo": [
-      "App\\Modules\\Grupos\\ClasesAdminController",
-      "cargarCatalogo"
-    ],
-    "POST /clases/administracion/catalogo/grupo": [
-      "App\\Modules\\Grupos\\ClasesAdminController",
-      "agregarCatalogo"
+      "crearGrupo"
     ],
     "GET /clases/administracion": [
       "App\\Modules\\Grupos\\ClasesAdminController",

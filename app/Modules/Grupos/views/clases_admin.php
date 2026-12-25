@@ -9,7 +9,7 @@ $si = static fn($v, string $txt = 'Sí'): string => $v ? '<span class="chip esta
 $tiposFinales = array_diff_key(Clases::EXAMENES, array_flip(Clases::PARCIALES)); ?>
 <style>.ca-sec{padding:20px;margin-bottom:18px}.ca-sec h2{margin-top:0;font-size:18px}.ca-fila{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.ca-fila label{margin:0}</style>
 <form method="get" action="<?= url('clases/administracion') ?>" class="ca-fila" style="margin-bottom:16px"><label>Semestre<select name="periodo" onchange="this.form.submit()"><?php foreach ($periodos as $p): ?><option<?= $p === $periodo ? ' selected' : '' ?>><?= e($p) ?></option><?php endforeach; ?></select></label>
-  <a class="btn" href="<?= url('acuerdos-evaluacion?ver=todos') ?>">Todos los grupos</a><a class="btn" href="<?= url('clases/administracion/catalogo') ?>">Catálogo de grupos</a><a class="btn" href="<?= url('acuerdos-evaluacion/cargar') ?>">Cargar grupos con Excel</a><a class="btn" href="<?= url('clases/administracion/tutoria?periodo=' . rawurlencode($periodo)) ?>">Parciales para tutoría</a><a class="btn" href="<?= url('clases/administracion/alerta?periodo=' . rawurlencode($periodo)) ?>">Alerta temprana</a></form>
+  <a class="btn" href="<?= url('acuerdos-evaluacion?ver=todos') ?>">Todos los grupos</a><a class="btn" href="<?= url('clases/administracion/grupos') ?>">Configurar grupos</a><a class="btn" href="<?= url('clases/administracion/tutoria?periodo=' . rawurlencode($periodo)) ?>">Parciales para tutoría</a><a class="btn" href="<?= url('clases/administracion/alerta?periodo=' . rawurlencode($periodo)) ?>">Alerta temprana</a></form>
 
 <section class="card ca-sec" id="avance">
   <h2>Avance del semestre <?= e($periodo) ?></h2>

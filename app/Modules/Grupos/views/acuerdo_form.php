@@ -21,7 +21,7 @@ $fila = static function (array $f): void { ?>
   <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
   <?php if ($acuerdo): ?><p class="flash flash-alerta">Este acuerdo reemplaza al anterior<?= $acuerdo['abierto'] ? '. Su proceso de firma se cancela y tus alumnos deberán firmar el nuevo' : '' ?>.</p><?php endif; ?>
   <h3>1. ¿Cómo quieres hacer tu acuerdo?</h3>
-  <?php $ayuda = ['plataforma' => 'Llenas un formulario con tus rubros y Traza FI arma el PDF. Lo firman tú y tus alumnos.', 'pdf' => 'Adjuntas tu documento, de hasta 3 MB, y se le agrega la hoja de firmas. Lo firman tú y tus alumnos.', 'libre' => 'Adjuntas un PDF o .zip que tus alumnos solo consultan.'];
+  <?php $ayuda = ['plataforma' => 'Llenas un formulario con tus rubros y Traza FI arma el PDF. Lo firman tú y tus alumnos.', 'pdf' => 'Adjuntas tu documento, de hasta 3 MB, y se le agrega la hoja de firmas. Lo firman tú y tus alumnos.', 'libre' => 'Adjuntas el PDF o .zip del acuerdo que ya firmaron en papel. Tus alumnos solo lo consultan.'];
   foreach (Acuerdos::MODOS as $k => $t): ?><label class="md"><input type="radio" name="modo" value="<?= $k ?>" required<?= $modo === $k ? ' checked' : '' ?>><span><?= e($t) ?><small class="texto-suave"><?= e($ayuda[$k]) ?></small></span></label><?php endforeach; ?>
   <fieldset class="pa" data-para="plataforma">
   <h3>2. Escribe tus rubros</h3>

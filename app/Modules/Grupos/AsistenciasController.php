@@ -214,7 +214,7 @@ final class AsistenciasController extends Base
 
     private function alumno(): int
     {
-        return Grupos::esAlumno() ? Auth::id() : $this->noEncontrado();
+        return Grupos::cursa() ? Auth::id() : $this->noEncontrado();
     }
 
     public function mias(): void

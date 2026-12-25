@@ -50,22 +50,15 @@ final class GruposController extends Base
     public function nuevo(): void
     {
         $this->personal();
-        $sugerido = Grupos::periodoSugerido();
-        $this->vista('grupo_nuevo', ['titulo' => 'Agregar grupo', 'sugerido' => $sugerido, 'administra' => Grupos::administra(),
-            'opciones' => \App\Modules\Grupos\Services\CatalogoGrupos::opciones(array_values(array_unique([$sugerido, \App\Core\CalendarioEscolar::vigente()])))]);
+        $this->vista('grupo_nuevo', ['titulo' => 'Agregar grupo', 'asignaturas' => Grupos::asignaturasDePlanes(), 'periodos' => Grupos::periodosParaAlta(), 'profesor' => false,
+            'accion' => 'acuerdos-evaluacion/nuevo', 'regreso' => 'herramientas/asistencias']);
     }
 
+    /** El grupo siempre queda a nombre de la cuenta en sesión. Campos: asignatura, numero y periodo. */
     public function crear(): void
     {
         $this->personal();
-        $id = $this->intentar(function (): int {
-            $profesor = Auth::id();
-            if (Grupos::administra() && (int) $this->post('profesor_id') > 0) {
-                $p = Database::una("SELECT id FROM usuarios WHERE id = ? AND activo = 1 AND rol NOT IN ('alumno','bibliotecario')", [(int) $this->post('profesor_id')]);
-                $profesor = (int) ($p['id'] ?? throw new \InvalidArgumentException('Elige al profesor de la lista.'));
-            }
-            return Grupos::crearDeCatalogo($profesor, (int) $this->post('catalogo'));
-        }, 'acuerdos-evaluacion/nuevo');
+        $id = $this->intentar(fn(): int => Grupos::crearDePlan(Auth::id(), (int) $this->post('asignatura'), (int) $this->post('numero'), $this->post('periodo')), 'acuerdos-evaluacion/nuevo');
         Audit::record('grupos::crear', 'correcto', 'Grupo #' . $id);
         flash('exito', 'Grupo agregado. Comparte su código con tus alumnos.');
         redirigir('herramientas/asistencias/' . $id);
@@ -247,7 +240,7 @@ final class GruposController extends Base
     /** Página del código: el QR del grupo llega aquí. */
     public function unirse(): void
     {
-        if (!Grupos::esAlumno()) {
+        if (!Grupos::cursa()) {
             $this->noEncontrado();
         }
         $codigo = Grupos::limpiarCodigo((string) ($_GET['codigo'] ?? ''));
@@ -264,7 +257,7 @@ final class GruposController extends Base
 
     public function pedirUnirse(): void
     {
-        if (!Grupos::esAlumno()) {
+        if (!Grupos::cursa()) {
             $this->noEncontrado();
         }
         AccessControl::exigirCorreoVerificado('unirte a un grupo');
