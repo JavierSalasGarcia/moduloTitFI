@@ -50,7 +50,7 @@ se hace cuando el responsable del sitio lo pide.
   programar la importación de grupos con horario según sus columnas (hoy «Cargar grupos con Excel» no trae horario y lo
   captura cada profesor), cargar las fechas de ordinario, extraordinario y título en «Clases» y abrir la disponibilidad
   de profesores cuando lo indique.
-- **Acuerdos de evaluación** (`docs/ACUERDOS_DE_EVALUACION.md`): cargar los grupos con el CSV al cerrar las inscripciones, probar el escáner de asistencia con un celular real y registrar al titular de la Coordinación de Sistemas Energéticos Sustentables (mientras tanto, sus solicitudes de justificante llegan a la Subdirección).
+- **Acuerdos de evaluación** (`docs/ACUERDOS_DE_EVALUACION.md`): cargar los grupos con el CSV al cerrar las inscripciones, probar el escáner de asistencia con un celular real y, cuando se registre quien coordina Sistemas Energéticos Sustentables, comprobar que el puesto se ligó (ya está anotado con su correo en «Puestos»; mientras tanto, sus solicitudes de justificante llegan a la Subdirección).
 - **6 de enero de 2027:** enviar los oficios de la comisión de cursos ya firmados, por Outlook, cuando el responsable lo pida.
   Nada se envía al profesorado en vacaciones.
 - **Tutoriales centrados en el proceso (2026-12-24):** todos los guiones están reescritos con láminas (27 a 32 y P1 ya explicaban el proceso).
