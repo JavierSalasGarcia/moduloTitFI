@@ -33,13 +33,13 @@ $estados = ['a tiempo' => 'estado-resuelto', 'adelantado' => 'estado-en_atencion
 .pl-cuenta{display:inline-flex;gap:8px;align-items:center}.pl-cuenta b{min-width:18px;text-align:center;font-size:18px}.pl-cuenta .btn{min-width:34px;height:32px;padding:0;margin:0}
 .pl-exa{background:#FDE68A;border-color:#D97706}.pl-exa.fija{cursor:default;padding-left:10px}.pl-exa small{display:block;margin-top:2px}.pl-fuera-t{color:#B91C1C;font-weight:600}
 .pl-dias{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.pl-dias .btn{margin:0}.pl-nota{font-size:13px;margin:0}
-.pl-desc{display:flex;gap:10px;flex-wrap:wrap}.pl-desc .btn{margin:0;padding:12px 18px;font-size:15px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.pl-desc{display:flex;gap:10px;flex-wrap:wrap}.pl-desc .btn{flex:1 1 140px;justify-content:center;text-align:center;margin:0;padding:10px 14px;font-weight:600;background:#EEF4EF;color:var(--verde,#1f4d36);border:1px solid #9DBBA6}.pl-desc .btn:hover{background:#E0EBE2}
 .pl-barra-acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.pl-aqui{width:100%;margin:0}.pl-elegido{background:#DCFCE7;border:1px solid var(--verde-700);border-radius:10px;padding:8px 12px;margin:0 0 10px}
 @media(max-width:620px){.pl-col{flex-basis:44vw;padding:6px;min-height:200px}.pl-tablero{gap:6px}.pl-tar{font-size:13px;padding:8px 6px 8px 26px}.pl-asa{left:1px}.pl-tar-p{gap:4px;font-size:12px}.pl-col-c span{font-size:12px}.pl-vacia{padding:12px 4px;font-size:13px}}
 </style>
 <div class="barra-acciones"><p><strong><?= e($g['materia']) ?></strong> · Grupo <?= e($g['grupo']) ?> · <?= e($g['periodo']) ?><?= (int) $g['profesor_id'] !== Auth::id() ? ' · ' . e($g['profesor']) : '' ?><?= $horario ? '<br><span class="texto-suave">' . e(Clases::horarioTexto($horario)) . '</span>' : '' ?></p>
-  <?php if ($asignatura && $temas): ?><div class="pl-desc"><a class="btn btn-primario" target="_blank" href="<?= url("clases/$id/planeacion/pdf") ?>"><?= icono('descargar') ?> Descargar planeación (PDF)</a>
-    <a class="btn btn-primario" target="_blank" href="<?= url("clases/$id/reporte") ?>"><?= icono('descargar') ?> Descargar planeado contra ejecutado (PDF)</a></div><?php endif; ?></div>
+  <?php if ($asignatura && $temas): ?><div class="pl-desc"><a class="btn" target="_blank" href="<?= url("clases/$id/planeacion/pdf") ?>" title="Descargar la planeación en PDF"><?= icono('descargar') ?> Planeación (PDF)</a>
+    <a class="btn" target="_blank" href="<?= url("clases/$id/reporte") ?>" title="Descargar planeado contra ejecutado en PDF"><?= icono('descargar') ?> Avance (PDF)</a></div><?php endif; ?></div>
 
 <?php if (!$asignatura): ?>
 <section class="card pl-sec pl-paso" id="asignatura">
