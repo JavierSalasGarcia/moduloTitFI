@@ -220,6 +220,28 @@ def revisar_sintaxis(f, rutas):
     return errores
 
 
+def permisos_webroot(f, relajar):
+    """Afloja (para desplegar) o endurece (solo-lectura) public_html, salvo la carpeta del ejecutor (ca_dsyc).
+
+    La app no escribe nada dentro de public_html en runtime (storage, .fi-secrets y .fi-documentos están fuera),
+    así que el código puede quedar en solo-lectura y solo se afloja durante la publicación.
+    """
+    dperm, fperm = ("0755", "0644") if relajar else ("0555", "0444")
+    cuerpo = (
+        "$ph = dirname(APP_RAIZ); $pd = escapeshellarg($ph); $run = escapeshellarg($ph . '/" + CARPETA_RUNNER + "');\n"
+        "shell_exec('find '.$pd.' -path '.$run.' -prune -o -type d -print0 | xargs -0 -r chmod " + dperm + " 2>&1');\n"
+        "shell_exec('find '.$pd.' -path '.$run.' -prune -o -type f -print0 | xargs -0 -r chmod " + fperm + " 2>&1');\n"
+        "return substr(sprintf('%o', fileperms($ph . '/index.php')), -4);"
+    )
+    salida = ejecutar_php(cuerpo, f)
+    try:
+        perm = json.loads(salida)
+    except ValueError:
+        perm = salida.strip()
+    print(("Webroot escribible" if relajar else "Webroot en solo-lectura") + f" (index.php {perm})")
+    return perm
+
+
 # ------------------------------------------------------------------ git
 def git(*args, check=True):
     p = subprocess.run(["git", *args], cwd=RAIZ, capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -385,15 +407,22 @@ def cmd_publicar(a):
         for r in sucios:
             print("  " + r)
     print(f"Publicando {len(subir)} archivo(s) de {base[:10]}..HEAD")
-    publicar_rutas(f, subir, a.simular, desde_git=True)
-    if borrados:
-        print("Borrados en git; elimínelos del servidor solo si ya no se usan:")
-        for r in borrados:
-            print("  " + r)
-    if not a.simular:
-        head = git("rev-parse", "HEAD")
-        f.storbinary("STOR " + MARCADOR, io.BytesIO(head.encode()))
-        print(f"Marcador actualizado: {head[:10]}")
+    relajado = bool(subir) and not a.simular
+    if relajado:
+        permisos_webroot(f, relajar=True)   # aflojar para poder escribir el código
+    try:
+        publicar_rutas(f, subir, a.simular, desde_git=True)
+        if borrados:
+            print("Borrados en git; elimínelos del servidor solo si ya no se usan:")
+            for r in borrados:
+                print("  " + r)
+        if not a.simular:
+            head = git("rev-parse", "HEAD")
+            f.storbinary("STOR " + MARCADOR, io.BytesIO(head.encode()))
+            print(f"Marcador actualizado: {head[:10]}")
+    finally:
+        if relajado:
+            permisos_webroot(f, relajar=False)   # volver a solo-lectura siempre, aun si algo falla
     f.quit()
 
 
@@ -524,6 +553,19 @@ def cmd_descargar(a):
     f.quit()
 
 
+def cmd_blindar(a):
+    f = conectar()
+    permisos_webroot(f, relajar=False)
+    f.quit()
+
+
+def cmd_desblindar(a):
+    f = conectar()
+    permisos_webroot(f, relajar=True)
+    print("AVISO: webroot escribible. Vuelve a 'blindar' en cuanto termines.")
+    f.quit()
+
+
 def main():
     ap = argparse.ArgumentParser(description="Publica Traza FI por FTP (ver AGENTS.md).")
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -540,6 +582,8 @@ def main():
     s = sp.add_parser("storage"); s.add_argument("local"); s.add_argument("ruta"); s.set_defaults(fn=cmd_storage)
     s = sp.add_parser("comparar"); s.add_argument("rutas", nargs="+"); s.set_defaults(fn=cmd_comparar)
     s = sp.add_parser("descargar"); s.add_argument("rutas", nargs="+"); s.set_defaults(fn=cmd_descargar)
+    s = sp.add_parser("blindar"); s.set_defaults(fn=cmd_blindar)          # public_html en solo-lectura
+    s = sp.add_parser("desblindar"); s.set_defaults(fn=cmd_desblindar)    # public_html escribible (emergencias)
     a = ap.parse_args()
     a.fn(a)
 
