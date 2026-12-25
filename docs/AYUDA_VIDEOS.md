@@ -1,0 +1,41 @@
+# Videos de los tutoriales en la ayuda (enlace por indirección)
+
+Los videos de los tutoriales viven en YouTube, pero **el sitio nunca enlaza directo a YouTube**. Cada tutorial tiene
+una dirección fija del propio sitio y una tabla decide a qué video de YouTube lleva. Así, cuando un video se vuelve a
+subir (nueva versión, otra URL), **solo se cambia la tabla**: no hay que tocar ninguna página ni rehacer el PDF.
+
+## Las tres piezas
+
+1. **Dirección estable:** `/ayuda/video/<clave>`, donde la clave es el **número de guía** del manual (p. ej.
+   `/ayuda/video/7`). La atiende `ManualController::video()`. Es **pública** (se abre desde el PDF, con o sin sesión) y
+   solo redirige a YouTube; cualquier otra URL se rechaza (`Videos::esYoutube`), para no abrir una redirección a sitios
+   ajenos.
+2. **Tabla `ayuda_videos`** (migración `database/migrations/147_ayuda_videos.sql`): `clave`, `titulo`, `url`,
+   `actualizado_en`. Guarda la URL real de YouTube de cada tutorial. Si una guía no tiene fila (o la URL está vacía), la
+   dirección muestra «video en preparación» en lugar de redirigir. El servicio `App\Modules\Manual\Videos` tolera que la
+   tabla aún no exista (para poder publicar el código antes de migrar).
+3. **La etiqueta «Ver el video»**, que apunta siempre a la dirección estable:
+   - En la **ayuda**: en cada guía (`/manual/guia/<n>`).
+   - En **cada página del sitio** que cubre un tutorial: el layout `app.php` la pone bajo el título usando
+     `Videos::guiaDeRuta($rutaPagina)` (empareja la ruta con las `rutas` de las guías en `guias.json`).
+   - En el **PDF**: `tools/manual_sitio/generar.py` imprime el enlace (y la URL completa) en cada guía, **como si el
+     video ya estuviera en YouTube**. Mientras no lo esté, el enlace lleva a «video en preparación».
+
+## Cómo se actualizan las URL
+
+En **Manual → «Videos de tutoriales»** (`/manual/videos`, solo Subdirección/titular y administración): una tabla con el
+enlace de YouTube de cada tutorial. Se pega la URL, se guarda, y listo. También se puede hacer con
+`subir.py php -e "return App\\Modules\\Manual\\Videos::guardar('7','https://youtu.be/…','Título');"`.
+
+No hace falta rehacer el PDF al cambiar una URL: el PDF ya apunta a la dirección estable, que es la que redirige.
+
+## Qué hacer cuando algo cambia
+
+| Cambió… | Qué hacer |
+|---|---|
+| Se subió o se re-subió un video a YouTube | Pegar/actualizar su URL en `/manual/videos`. Nada más. |
+| Cambió el número de una guía | El enlace sigue al número; si una guía cambia de número, su URL se vuelve a pegar con el número nuevo. |
+| Se agregó una guía nueva | Aparece sola en `/manual/videos`; se le pega su URL cuando el video exista. |
+
+Relación con la tubería de la ayuda: ver `docs/MANUAL.md` y `tools/actualizar_ayuda.py` (la ayuda se actualiza **solo
+cuando se pide**, no al publicar el sitio).

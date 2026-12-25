@@ -67,6 +67,15 @@ generar en cuatro procesos a la vez (uno por grupo de claves).
 Después de cualquier cambio de contenido: `python tools/manual_sitio/generar.py --verificar` (0 errores), commit de
 `app/Modules/Manual` y `public/assets/manual`, publicar, y `generar.py --publicar` para rehacer y subir los PDF.
 
+**La ayuda se actualiza solo cuando se pide.** No se encadena al despliegue del sitio: muchas veces un módulo está a medio
+hacer. Para actualizar todo de una vez, a propósito, está `python tools/actualizar_ayuda.py` (tubería única): regenera
+textos, toma las capturas que faltan (pasos y pantallas por rol), rehace y publica los PDF, y —comparando contra el último
+commit— informa qué opciones del menú cambiaron y qué videos hay que regrabar. `--solo-detectar` informa sin cambiar nada.
+
+**Videos de los tutoriales:** se enlazan por indirección (`/ayuda/video/<clave>` → tabla `ayuda_videos` → YouTube). La
+etiqueta «Ver el video» va en la guía, en cada página que cubre un tutorial y en el PDF. Las URL se pegan en
+Manual → «Videos de tutoriales». Leer `docs/AYUDA_VIDEOS.md`.
+
 ## Herramientas (`tools/manual_sitio/`)
 
 - `guias.py`: arma `datos/guias.json` desde `narraciones.json` y los guiones (público por carpeta y `cursos`; ruta por

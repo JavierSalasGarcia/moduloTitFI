@@ -152,3 +152,10 @@ Vale para todos, aunque ya estén grabados: importa que sean claros para quien l
 
 En la copia local hay cambios de otros trabajos (histórico de Consejos y otros). No se agregan al commit, no se borran y no se publican. En
 los archivos compartidos, como la bitácora y `construir_actualizar.php`, se confirma solo lo propio.
+
+## 10. La ayuda se actualiza solo cuando se pide (2026-12-25)
+
+Muchos cambios de un módulo o función se hacen antes de que quede terminado. Por eso **la ayuda (manual, capturas, PDF) NO se actualiza
+automáticamente al publicar el sitio**: su actualización es siempre explícita, cuando el responsable lo pide. La tubería `tools/actualizar_ayuda.py`
+es un comando que se corre a propósito; no se encadena al despliegue. Los videos de los tutoriales se enlazan por indirección: el sitio y el PDF
+apuntan a `/ayuda/video/<clave>` y una tabla decide a qué video de YouTube lleva, para poder subir el enlace sin rehacer nada (`docs/AYUDA_VIDEOS.md`).
