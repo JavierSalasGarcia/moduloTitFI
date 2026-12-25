@@ -31,7 +31,7 @@ se hace cuando el responsable del sitio lo pide.
 - **MCP con el profesorado** (2026-12-23): cada persona solicita su llave en Herramientas → «Llave MCP». Falta probar con un reporte real de Teams
   en Antigravity y repetir la prueba de permisos del sistema de fila, que en la copia local no tiene base.
 
-- **Videos de «Mis grupos» por regrabar (2026-12-25):** cambió el texto de 14 párrafos de los guiones `profesor/grupos` 01, 03, 04 y 05 (ruta por grupo, tablero de planeación, tercera modalidad del acuerdo). Hay que grabar esos párrafos con la voz clonada y rehacer los cuatro videos. A la guía 31 (justificantes si pasas lista) le falta una captura: su recorrido se detiene en el paso de firma (falla anterior a este cambio). Los PDF del manual no se rehicieron el 2026-12-25 porque `pandoc` no está instalado en el equipo: correr `python tools/manual_sitio/generar.py --catalogo --publicar` cuando esté.
+- **Videos de «Mis grupos» por regrabar (2026-12-25):** cambió el texto de 14 párrafos de los guiones `profesor/grupos` 01, 03, 04 y 05 (ruta por grupo, tablero de planeación, tercera modalidad del acuerdo). Hay que grabar esos párrafos con la voz clonada y rehacer los cuatro videos. A la guía 31 (justificantes si pasas lista) le falta una captura: su recorrido se detiene en el paso de firma (falla anterior a este cambio).
 - **PDF del manual:** al publicar «Mis clases», correr `python tools/manual_sitio/generar.py --catalogo --publicar` para que los 12 incluyan ese módulo y «Llave MCP». Antes no: describirían opciones que aún no están en el sitio (2026-12-23).
 
 ## Por decidir

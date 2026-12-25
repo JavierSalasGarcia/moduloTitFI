@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-24 22:21",
+ "generado": "2026-12-25 07:40",
  "grupos": {
   "Inicio": {
    "etiqueta": "Inicio",
@@ -634,6 +634,17 @@
     "modulo": "Herramientas",
     "condicional": true,
     "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Mis clases",
+    "titulo": "Mis asistencias",
+    "ruta": "herramientas/mis-asistencias",
+    "clave": "grupos",
+    "modulo": "Mis clases",
+    "condicional": true,
+    "descripcion": "Temas y fechas de cada materia, fechas de exámenes, calificación de parciales, porcentaje de asistencia, QR del semestre, unirse a un grupo y justificantes.",
     "centro": null,
     "rutas_centro": []
    },
@@ -1444,6 +1455,17 @@
    },
    {
     "grupo": "Mis clases",
+    "titulo": "Mis asistencias",
+    "ruta": "herramientas/mis-asistencias",
+    "clave": "grupos",
+    "modulo": "Mis clases",
+    "condicional": true,
+    "descripcion": "Temas y fechas de cada materia, fechas de exámenes, calificación de parciales, porcentaje de asistencia, QR del semestre, unirse a un grupo y justificantes.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Mis clases",
     "titulo": "Mis grupos",
     "ruta": "herramientas/asistencias",
     "clave": "grupos",
@@ -2232,6 +2254,17 @@
    },
    {
     "grupo": "Mis clases",
+    "titulo": "Mis asistencias",
+    "ruta": "herramientas/mis-asistencias",
+    "clave": "grupos",
+    "modulo": "Mis clases",
+    "condicional": true,
+    "descripcion": "Temas y fechas de cada materia, fechas de exámenes, calificación de parciales, porcentaje de asistencia, QR del semestre, unirse a un grupo y justificantes.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Mis clases",
     "titulo": "Mis grupos",
     "ruta": "herramientas/asistencias",
     "clave": "grupos",
@@ -2920,6 +2953,17 @@
     "modulo": "Herramientas",
     "condicional": true,
     "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Mis clases",
+    "titulo": "Mis asistencias",
+    "ruta": "herramientas/mis-asistencias",
+    "clave": "grupos",
+    "modulo": "Mis clases",
+    "condicional": true,
+    "descripcion": "Temas y fechas de cada materia, fechas de exámenes, calificación de parciales, porcentaje de asistencia, QR del semestre, unirse a un grupo y justificantes.",
     "centro": null,
     "rutas_centro": []
    },
@@ -3673,6 +3717,17 @@
     "modulo": "Herramientas",
     "condicional": true,
     "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Mis clases",
+    "titulo": "Mis asistencias",
+    "ruta": "herramientas/mis-asistencias",
+    "clave": "grupos",
+    "modulo": "Mis clases",
+    "condicional": true,
+    "descripcion": "Temas y fechas de cada materia, fechas de exámenes, calificación de parciales, porcentaje de asistencia, QR del semestre, unirse a un grupo y justificantes.",
     "centro": null,
     "rutas_centro": []
    },
