@@ -116,7 +116,7 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
     <div class="pl-parciales"><strong>Exámenes parciales:</strong>
       <span class="pl-cuenta"><button type="button" class="btn btn-mini" id="pl-menos" aria-label="Un parcial menos">−</button><b id="pl-np" aria-live="polite"><?= count($plX) ?></b><button type="button" class="btn btn-mini" id="pl-mas" aria-label="Un parcial más">+</button></span>
       <button type="button" class="btn" id="pl-repartir">Redistribuir</button>
-      <span class="texto-suave">Se reparten a intervalos iguales en el semestre; después puedes arrastrarlos a otra semana.</span></div>
+      <span class="texto-suave">Se reparten a intervalos iguales, cada uno al terminar su parte del semestre; después puedes arrastrarlos a otra semana (no a la primera).</span></div>
     <?php endif; ?>
     <p class="pl-elegido" id="pl-elegido" role="status" hidden></p>
     <div class="pl-des">
@@ -163,8 +163,8 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
   function diaDe(r){return r.dias.length?r.dias[0].f:null}
   function moverTema(t,k){antes();var M=max(),d=Math.min(t.h,M)-Math.min(t.s,M);t.s=k;t.h=Math.min(M,k+Math.max(0,d));elegido=null;estado();pintar()}
   function moverExamen(x,r){antes();x.n=r.n;x.f=diaDe(r);elegido=null;estado();pintar()}
-  function soltarEn(o,c){if(!c||c.ex)return false;if(o.tipo){if(!c.r.dias.length||o.n===c.r.n)return false;moverExamen(o,c.r)}else{if(o.s===c.k)return false;moverTema(o,c.k)}return true}
-  function repartir(){var W=R.length,u={};X.forEach(function(x,i){var w=Math.max(1,Math.min(W,Math.round((i+1)*W/(X.length+1))));while((u[w]||!R[w-1].dias.length)&&w<W)w++;u[w]=1;x.n=R[w-1].n;x.f=diaDe(R[w-1])})}
+  function soltarEn(o,c){if(!c||c.ex)return false;if(o.tipo){if(!c.r.dias.length||o.n===c.r.n||c.r===R[0])return false;moverExamen(o,c.r)}else{if(o.s===c.k)return false;moverTema(o,c.k)}return true}
+  function repartir(){var W=R.length,u={};X.forEach(function(x,i){var w=Math.max(2,Math.min(W,Math.round((i+1)*W/X.length)));while((u[w]||!R[w-1].dias.length)&&w>2)w--;u[w]=1;x.n=R[w-1].n;x.f=diaDe(R[w-1])})}
   function asir(c,o){
     c.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;if(e.pointerType!=='mouse'&&!e.target.closest('.pl-asa'))return;empezar(e,o,c)});
     c.addEventListener('click',function(e){if(e.target.closest('button')||arr&&arr.movio)return;elegido=elegido===o?null:o;pintar()});
@@ -193,7 +193,7 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
       var cab=el('div','pl-col-c');cab.appendChild(el('strong','',c.ex?'Semana de parcial':'Semana '+c.k));cab.appendChild(el('span','',c.r.fechas+(c.r.n===HOYN?' · esta semana':'')));col.appendChild(cab);
       if(c.ex){col.appendChild(examen(c.ex,c.r));col.appendChild(el('p','texto-suave pl-nota','Parcial y su revisión. Esta semana no lleva temas.'))}
       else{
-        if(elegido&&(elegido.tipo?c.r.dias.length>0:elegido.s!==c.k)){var b=el('button','btn btn-primario pl-aqui','Pasar aquí');b.type='button';b.addEventListener('click',function(){soltarEn(elegido,c)});col.appendChild(b)}
+        if(elegido&&(elegido.tipo?c.r.dias.length>0&&c.r!==R[0]:elegido.s!==c.k)){var b=el('button','btn btn-primario pl-aqui','Pasar aquí');b.type='button';b.addEventListener('click',function(){soltarEn(elegido,c)});col.appendChild(b)}
         var L=T.filter(function(t){return t.s<=c.k&&c.k<=t.h});L.forEach(function(t){col.appendChild(tarjeta(t,c.k,M))});
         if(!L.length)col.appendChild(el('p','pl-vacia','Arrastra aquí un tema'))}
       tab.appendChild(col)});

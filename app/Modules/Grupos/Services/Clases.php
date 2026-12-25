@@ -328,7 +328,7 @@ final class Clases
                 }
                 $p['fecha'] ??= $dias[0] ?? null;   // sin horario: al menos la semana en que empieza el periodo oficial
                 if ($p['fecha'] === null && $sem) {   // sin periodo oficial: a intervalos iguales en el semestre
-                    $s = $sem[max(1, min(count($sem), (int) round(($i + 1) * count($sem) / (count($tipos) + 1))))];
+                    $s = $sem[max(1, min(count($sem), (int) round(($i + 1) * count($sem) / count($tipos))))];
                     $p['fecha'] = $s['sesiones'][0]['fecha'] ?? $s['lunes'];
                     $p['hora'] = $s['sesiones'][0]['inicio'] ?? null;
                 }
@@ -483,7 +483,7 @@ final class Clases
         foreach ($tipos as $tipo) {
             $f = (string) ($fechas[$tipo] ?? '');
             $p = $mapa['parciales'][$tipo];
-            if (!isset($clases[$f]) || ($p['fecha'] === $f && ($p['fijado'] ? $p['hora'] === $clases[$f] : !$otros))) {
+            if (!isset($clases[$f]) || $f <= (string) (reset($mapa['semanas'])['fin'] ?? '') || ($p['fecha'] === $f && ($p['fijado'] ? $p['hora'] === $clases[$f] : !$otros))) {
                 continue;   // no es un día de clase, o quedó donde estaba
             }
             $cambios += self::ponerParcial($g, $tipo, $f, $clases[$f], (string) $p['salon']) ? 1 : 0;
