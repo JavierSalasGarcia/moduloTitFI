@@ -39,6 +39,9 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 - **Nada de «acceso restringido»:** lo que la persona no puede usar no le aparece.
 - **Profesores: interfaz sumamente intuitiva.** No están familiarizados con estas herramientas: pasos numerados, una frase que
   diga qué hacer, botones grandes y nada que se escriba si se puede elegir (así quedó «Mis clases», `docs/MIS_CLASES.md`).
+- **Pantallas del profesor: pocas opciones por vista y nada que se teclee** (2026-12-25): la entrada muestra solo la lista y el botón de agregar; dentro, una ruta de pasos en el orden en que se usan, sin repetir en una página lo que ya está en otra, y con la ruta completa de migas. Lo que se acomoda (temas, parciales) se arrastra como tarjetas, con «Deshacer» y «Restablecer»; nada de listas desplegables enormes ni cuadros de texto. Los botones se ven como botones, del mismo tamaño y sin contraste exagerado.
+- **Grupos** (2026-12-25): la asignatura sale de los planes de estudio, nunca de un catálogo aparte; el grupo es siempre de quien lo abre y solo la Subdirección o la administración abren grupos de otros, desde su panel. El profesor puede borrar su grupo con advertencia. El salón no se captura. Ningún parcial va en la primera semana de clases.
+- **Ayuda, guiones y MCP se actualizan cuando el responsable ya vio la pantalla en producción y dio el visto bueno** (2026-12-25), no antes.
 - **«Mis clases» está en el primer nivel del menú y es igual para todos** (2026-12-24): dentro, «Mis asistencias» (lo que cursa:
   materias, porcentaje de asistencia, QR y justificantes) y «Mis grupos» (lo que imparte). Cada cuenta ve la que le toca; quien cursa y
   además da clases ve las dos. No hay nombres distintos por caso.

@@ -447,8 +447,9 @@ final class Clases
     public static function fijarParcial(array $g, string $tipo, string $fecha, string $hora, string $salon = ''): bool
     {
         $hora = substr($hora, 0, 5);
-        if (!in_array($tipo, self::parciales($g), true) || (self::clasesDelGrupo($g)[$fecha] ?? null) !== $hora) {
-            throw new InvalidArgumentException('El parcial se aplica en una clase del grupo: elige el día. Si no aparece ninguno, revisa primero el horario.');
+        $sem = self::semanas($g);
+        if (!in_array($tipo, self::parciales($g), true) || (self::clasesDelGrupo($g)[$fecha] ?? null) !== $hora || $fecha <= (string) (reset($sem)['fin'] ?? '')) {
+            throw new InvalidArgumentException('El parcial se aplica en una clase del grupo, después de la primera semana de clases: elige el día. Si no aparece ninguno, revisa primero el horario.');
         }
         return self::ponerParcial($g, $tipo, $fecha, $hora, $salon);
     }

@@ -4,7 +4,7 @@ pregunta: ¿Para qué sirve el acuerdo de evaluación y cuál de sus tres modali
 subtitulo: Deja por escrito cómo evalúas, evita malentendidos y es evidencia para las acreditaciones.
 descripcion: >-
   Para profesores: por qué conviene dejar por escrito el acuerdo de evaluación, su valor como evidencia para las
-  acreditaciones y como instrumento legal, y cómo elegir entre armarlo en Traza FI, subir tu PDF a firma o publicarlo sin firma.
+  acreditaciones y como instrumento legal, y cómo elegir entre armarlo en Traza FI, subir tu PDF a firma o subir el acuerdo ya firmado.
 cursos: [Profesores]
 # Gabriel Ejemplo tiene tres grupos con 11 alumnos aceptados, uno por modalidad. Paula Ejemplo firma de verdad; gru_firmas deja
 # firmados a otros siete para que se vea el avance.
@@ -68,11 +68,11 @@ pasos:
   # Pantalla: las tres modalidades con su nombre exacto.
   - decir: >-
       Puedes hacerlo de tres formas: armarlo en Traza FI y enviarlo a firma, subir tu propio PDF y enviarlo a firma, o subir
-      tu archivo sin firma. Veamos cuándo conviene cada una.
+      el acuerdo ya firmado por tus alumnos. Veamos cuándo conviene cada una.
     hacer:
       - lamina: [acuerdo, F-1, "armarlo"]
       - lamina: [acuerdo, F-2, "propio PDF"]
-      - lamina: [acuerdo, F-3, "sin firma"]
+      - lamina: [acuerdo, F-3, "ya firmado"]
   # Pantalla: rubros que suman 100 y se vuelven un documento con recuadros.
   - decir: >-
       La primera conviene si empiezas de cero. Escribes cada rubro con su valor, Traza FI revisa que sumen cien y arma el
@@ -115,16 +115,15 @@ pasos:
       - lamina: [acuerdo, K-2, "registrado"]
       - lamina: [acuerdo, K-3, "cierra"]
   - decir: >-
-      Vamos a hacerlo. Abre el menú y entra a «Mis clases», «Mis grupos». En el paso tres de tu grupo, presiona «Hacer
-      el acuerdo». Si va a llevar firma, primero acepta a tus alumnos; después presiona «Agregar acuerdo».
+      Vamos a hacerlo. Abre el menú, entra a «Mis clases», «Mis grupos», y abre tu materia. En el paso dos, presiona «Subir
+      acuerdo de evaluación». Si va a llevar firma, primero acepta a tus alumnos.
     hacer:
       - sitio: "Abre"
       - actor: [Gabriel Ejemplo, Profesor]
       - menu: ["Mis clases", "Mis grupos"]
-      - clic: "#grupo-{g_id} a:has-text('Hacer el acuerdo')"
+      - clic: "#grupo-{g_id}"
       - cargar: ""
-      - desplazar: "main a:has-text('Agregar acuerdo')"
-      - clic: "main a:has-text('Agregar acuerdo')"
+      - clic: "#paso-acuerdo a:has-text('Subir acuerdo')"
       - cargar: ""
   - decir: >-
       Lo primero es elegir la forma. Con «Armarlo aquí y enviarlo a firma» aparece el formulario. Escribe cada rubro, su
@@ -183,12 +182,12 @@ pasos:
       - esperar_a: "body:not(:has(#pad-firma-doc)) main h1"
       - cargar: ""
   - decir: >-
-      En tu grupo ves cuántos han firmado y hasta cuándo pueden hacerlo. Con «Ver quién firmó» sabes quién falta, y con
+      En el paso dos de tu grupo, «Ver el acuerdo y las firmas» te dice cuántos han firmado y hasta cuándo pueden hacerlo. Con «Ver quién firmó» sabes quién falta, y con
       «Descargar con las firmas» obtienes el PDF con tu firma y las de quienes ya firmaron.
     hacer:
       - preparar: [gru_firmas, "{correo}", TE-01, 7, "{alumna}"]
       - sesion: ["{correo}", "{clave}"]
-      - ir: "acuerdos-evaluacion/{g_id}#acuerdo"
+      - ir: "acuerdos-evaluacion/{g_id}/acuerdo/ver"
       - actor: [Gabriel Ejemplo, Profesor]
       - clic: "#acuerdo summary:has-text('Ver quién firmó')"
       - desplazar: "#acuerdo a:has-text('Descargar con las firmas')"
@@ -204,11 +203,11 @@ pasos:
       - cargar: ""
       - resaltar: ".flash"
   - decir: >-
-      Tercera modalidad: elige «Subir mi archivo, sin firma», selecciona tu PDF o tu .zip y presiona «Publicar». Tus alumnos
-      lo consultan de inmediato, sin firmar.
+      Tercera modalidad: elige «Subir acuerdo ya firmado por mis alumnos», selecciona tu PDF o tu .zip y presiona «Publicar».
+      Tus alumnos lo consultan de inmediato y ya no se les pide firma.
     hacer:
       - ir: "acuerdos-evaluacion/{c_id}/acuerdo"
-      - clic: "main label.md:has-text('Subir mi archivo')"
+      - clic: "main label.md:has-text('ya firmado')"
       - subir: ["main input[name=archivo]", Acuerdo_Transferencia_de_Calor.zip, Acuerdo de evaluación. Transferencia de Calor, Gabriel Ejemplo]
       - clic: "#ac-enviar:has-text('Publicar')"
       - cargar: ""
@@ -223,17 +222,16 @@ pasos:
       - lamina: [acuerdo, L-3, "nuevo"]
   # Pantalla: tres preguntas para elegir.
   - decir: >-
-      Para elegir, hazte una pregunta. ¿Empiezas de cero? Ármalo aquí. ¿Ya tienes tu formato? Sube tu PDF a firma. ¿Solo
-      quieres informar? Publícalo sin firma. Si dudas, prefiere una con firma.
+      Para elegir, hazte una pregunta. ¿Empiezas de cero? Ármalo aquí. ¿Ya tienes tu formato? Sube tu PDF a firma. ¿Ya lo
+      firmaron en papel? Súbelo firmado. Si dudas, prefiere una con firma.
     hacer:
       - lamina: [acuerdo, M-1, "Empiezas"]
       - lamina: [acuerdo, M-2, "tienes tu formato"]
       - lamina: [acuerdo, M-3, "informar"]
       - lamina: [acuerdo, M-4, "dudas"]
   - decir: >-
-      En «Mis grupos», el paso tres de cada grupo dice si su acuerdo ya está publicado, y de un vistazo sabes cuáles te
-      faltan.
+      Al abrir cada materia en «Mis grupos», el paso dos dice si su acuerdo ya está publicado, y de un vistazo sabes qué te
+      falta.
     hacer:
-      - ir: "herramientas/asistencias"
-      - resaltar: "#grupo-{g_id} .mc-paso:has-text('Acuerdo de evaluación')"
-      - resaltar: "#grupo-{c_id} .mc-paso:has-text('Acuerdo de evaluación')"
+      - ir: "herramientas/asistencias/{g_id}"
+      - resaltar: "#paso-acuerdo"

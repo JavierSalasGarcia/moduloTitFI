@@ -2464,14 +2464,14 @@
      "texto": "En resumen: ganas tiempo de clase, el porcentaje siempre está al día, no guardas listas en papel, y cada alumno sabe cómo va desde las primeras semanas."
     },
     {
-     "clave": "50b403f942cd1977",
+     "clave": "7b5bc5e62f2bfa02",
      "tipo": "",
-     "texto": "Primero reúne a tu grupo. Abre el menú, entra a «Mis clases», «Mis grupos», y busca la tarjeta de tu materia. Si no aparece, créala con «Agregar otro grupo»."
+     "texto": "Primero reúne a tu grupo. Abre el menú, entra a «Mis clases», «Mis grupos», y busca tu materia. Si no aparece, presiona «Agregar grupo» y elige la asignatura de la lista de los planes de estudio."
     },
     {
-     "clave": "8b2fb7ff599a0cf4",
+     "clave": "fc531e4067a2e365",
      "tipo": "",
-     "texto": "En el paso tres, «Acuerdo de evaluación», abre tu grupo. Presiona «Mostrar QR» y proyéctalo en el salón. Tus alumnos lo escanean con su celular, o escriben el código de seis caracteres, y piden unirse."
+     "texto": "Abre tu materia y, en el paso uno, presiona el botón del código del grupo. Presiona «Mostrar QR» y proyéctalo en el salón. Tus alumnos lo escanean con su celular, o escriben el código de seis caracteres, y piden unirse."
     },
     {
      "clave": "5d3a5e0594513a2c",
@@ -2484,9 +2484,9 @@
      "texto": "Cada alumno encuentra su código en «Mis clases», «Mis asistencias», con el botón «Mi QR». Si lo quiere en papel, presiona «Imprimir»."
     },
     {
-     "clave": "10c7325afbf9d152",
+     "clave": "57915f6c7dde122f",
      "tipo": "",
-     "texto": "El día de la clase, desde tu celular, entra a «Mis clases», «Mis grupos». En el paso uno de tu grupo, revisa la fecha y la hora, y presiona el botón «Pasar asistencia»."
+     "texto": "El día de la clase, desde tu celular, entra a «Mis clases», «Mis grupos», y abre tu materia. En el paso uno, revisa la fecha y la hora, y presiona el botón «Pasar asistencia»."
     },
     {
      "clave": "0da982edb9030a2c",
@@ -2504,9 +2504,9 @@
      "texto": "A quien no trajo su código lo marcas en «Lista a mano». Al terminar, presiona «Guardar lista»."
     },
     {
-     "clave": "e2cee90637f0196f",
+     "clave": "05ab5a855cf0feb9",
      "tipo": "",
-     "texto": "Traza FI te pregunta qué se vio en la sesión. Deja marcado el tema de tu planeación o, si viste otro, elígelo de la lista del programa, y presiona «Confirmar»."
+     "texto": "Traza FI te pregunta qué se vio en la sesión. Recorre los temas del programa, marca el que viste, escribe una anotación si quieres y presiona «Confirmar»."
     },
     {
      "clave": "ca792ca5ea0aed54",
@@ -2643,9 +2643,9 @@
      "texto": "Se aceptan tres casos: eventos de la UAEMéx, eventos académicos externos, y enfermedad o accidente. El alumno lo pide con sus documentos, a más tardar siete días después."
     },
     {
-     "clave": "469db06d78c4c16b",
+     "clave": "6f614ca20f60cd88",
      "tipo": "",
-     "texto": "Veamos un caso. En «Mis grupos», abre tu grupo de Termodinámica desde el paso tres. En la lista de alumnos, Paula tiene seis faltas y setenta por ciento de asistencia."
+     "texto": "Veamos un caso. En «Mis grupos», abre Termodinámica y entra al paso uno. En la lista de alumnos, Paula tiene seis faltas y setenta por ciento de asistencia."
     },
     {
      "clave": "b383f4f811329a5c",
@@ -2730,9 +2730,9 @@
      "texto": "Si cada profesor lo hace al empezar el semestre, la evidencia se reúne poco a poco. Así nadie tiene que reconstruirla a las prisas antes de una visita."
     },
     {
-     "clave": "6c72aa7ffa5d1041",
+     "clave": "df2aa7c3eb0b2274",
      "tipo": "",
-     "texto": "Puedes hacerlo de tres formas: armarlo en Traza FI y enviarlo a firma, subir tu propio PDF y enviarlo a firma, o subir tu archivo sin firma. Veamos cuándo conviene cada una."
+     "texto": "Puedes hacerlo de tres formas: armarlo en Traza FI y enviarlo a firma, subir tu propio PDF y enviarlo a firma, o subir el acuerdo ya firmado por tus alumnos. Veamos cuándo conviene cada una."
     },
     {
      "clave": "2ec4fa02768772ed",
@@ -2760,9 +2760,9 @@
      "texto": "Cuando lleva firma, tus alumnos tienen ocho días. Quien no firma queda registrado así, sin detener a los demás, y el acuerdo se cierra con las firmas que haya."
     },
     {
-     "clave": "3f7c17ee7a183fbf",
+     "clave": "1e5a9a44e3aee717",
      "tipo": "",
-     "texto": "Vamos a hacerlo. Abre el menú y entra a «Mis clases», «Mis grupos». En el paso tres de tu grupo, presiona «Hacer el acuerdo». Si va a llevar firma, primero acepta a tus alumnos; después presiona «Agregar acuerdo»."
+     "texto": "Vamos a hacerlo. Abre el menú, entra a «Mis clases», «Mis grupos», y abre tu materia. En el paso dos, presiona «Subir acuerdo de evaluación». Si va a llevar firma, primero acepta a tus alumnos."
     },
     {
      "clave": "30f8bba6384ce3f5",
@@ -2790,9 +2790,9 @@
      "texto": "Su firma va en el recuadro que ya lleva su nombre. La dibuja y presiona «Firmar con mi garabato»."
     },
     {
-     "clave": "22973ed7b1d57c49",
+     "clave": "eb219e5a106d06e6",
      "tipo": "",
-     "texto": "En tu grupo ves cuántos han firmado y hasta cuándo pueden hacerlo. Con «Ver quién firmó» sabes quién falta, y con «Descargar con las firmas» obtienes el PDF con tu firma y las de quienes ya firmaron."
+     "texto": "En el paso dos de tu grupo, «Ver el acuerdo y las firmas» te dice cuántos han firmado y hasta cuándo pueden hacerlo. Con «Ver quién firmó» sabes quién falta, y con «Descargar con las firmas» obtienes el PDF con tu firma y las de quienes ya firmaron."
     },
     {
      "clave": "8c7d3d19af279dcd",
@@ -2800,9 +2800,9 @@
      "texto": "Segunda modalidad: en otro grupo, elige «Subir mi PDF y enviarlo a firma». Ya no aparece el formulario, solo el campo para adjuntar tu archivo, de hasta 3 MB. Presiona «Enviar a firma» y fírmalo igual que el anterior."
     },
     {
-     "clave": "484efe9569867dea",
+     "clave": "8d16b55454a6edb3",
      "tipo": "",
-     "texto": "Tercera modalidad: elige «Subir mi archivo, sin firma», selecciona tu PDF o tu .zip y presiona «Publicar». Tus alumnos lo consultan de inmediato, sin firmar."
+     "texto": "Tercera modalidad: elige «Subir acuerdo ya firmado por mis alumnos», selecciona tu PDF o tu .zip y presiona «Publicar». Tus alumnos lo consultan de inmediato y ya no se les pide firma."
     },
     {
      "clave": "433ce0e44966b120",
@@ -2810,14 +2810,14 @@
      "texto": "Si necesitas cambiarlo, usa «Reemplazar» en tu grupo. El anterior se cancela y todos firman el nuevo, para que nadie se quede con reglas distintas."
     },
     {
-     "clave": "285824bbf8f39e90",
+     "clave": "8a49b317ed233f76",
      "tipo": "",
-     "texto": "Para elegir, hazte una pregunta. ¿Empiezas de cero? Ármalo aquí. ¿Ya tienes tu formato? Sube tu PDF a firma. ¿Solo quieres informar? Publícalo sin firma. Si dudas, prefiere una con firma."
+     "texto": "Para elegir, hazte una pregunta. ¿Empiezas de cero? Ármalo aquí. ¿Ya tienes tu formato? Sube tu PDF a firma. ¿Ya lo firmaron en papel? Súbelo firmado. Si dudas, prefiere una con firma."
     },
     {
-     "clave": "ddaf0dcc27950ca0",
+     "clave": "3723f48b20b72981",
      "tipo": "",
-     "texto": "En «Mis grupos», el paso tres de cada grupo dice si su acuerdo ya está publicado, y de un vistazo sabes cuáles te faltan."
+     "texto": "Al abrir cada materia en «Mis grupos», el paso dos dice si su acuerdo ya está publicado, y de un vistazo sabes qué te falta."
     }
    ]
   },
@@ -2847,9 +2847,9 @@
      "texto": "Los exámenes parciales los fijas tú, en una de tus clases. El ordinario, el extraordinario y el título de suficiencia los fija la Subdirección Académica, con la misma fecha y hora para todos los grupos de la asignatura."
     },
     {
-     "clave": "f353a5625450a32e",
+     "clave": "df3322e3e5db02d2",
      "tipo": "",
-     "texto": "Fíjalos desde el principio del semestre. Tus alumnos reciben un aviso y los ven en su calendario. Si después cambias una fecha, se les avisa otra vez, sin que tengas que escribirles."
+     "texto": "Fíjalos desde el principio del semestre. Eliges cuántos son, con «Redistribuir» quedan a intervalos iguales y después puedes arrastrar cada uno a otra semana. Al guardar, tus alumnos reciben un aviso; si cambias una fecha, se les avisa otra vez."
     },
     {
      "clave": "f71ae286eaf592cf",
@@ -2857,14 +2857,14 @@
      "texto": "Planea con holgura, porque un semestre real nunca es perfecto. Da más semanas a los temas que siempre cuestan. Llega a cada parcial con una clase de repaso. Y deja al final lo que puedas acortar sin perder lo esencial."
     },
     {
-     "clave": "b9841f4b1250a349",
+     "clave": "7145da656c7ee318",
      "tipo": "",
-     "texto": "Para ajustarla, cambias la semana en que empieza y en la que termina cada tema. Tu versión es solo tuya: no modifica la de la Facultad ni la de otros profesores, y te sirve para los próximos semestres."
+     "texto": "Para ajustarla, arrastras cada tema a la semana que le toca, y con más y menos decides cuántas semanas dura. Tu versión es solo tuya: no modifica la de la Facultad ni la de otros profesores, y te sirve para los próximos semestres."
     },
     {
-     "clave": "fb1fed4b67fb97a2",
+     "clave": "bba266a0c0bbe3a5",
      "tipo": "",
-     "texto": "Anota también tus observaciones: si faltó tiempo, si sobró, si un tema va en otro orden. Se reúnen con las de otros profesores y ayudan a decidir qué cambiar en la próxima reestructuración del plan de estudios."
+     "texto": "Al pasar lista anota tus observaciones: si faltó tiempo, si sobró, si un tema va en otro orden. Se reúnen con las de otros profesores y ayudan a decidir qué cambiar en la próxima reestructuración del plan de estudios."
     },
     {
      "clave": "c8125b2c084bed9a",

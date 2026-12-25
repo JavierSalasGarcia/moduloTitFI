@@ -11,7 +11,7 @@ En {{menu:herramientas/mis-asistencias}} ves tus materias, sus temas y exámenes
 
 ## Tu porcentaje de asistencia
 
-Cada materia muestra tu porcentaje con una barra y cuántas asistencias, justificadas y faltas llevas. Aparece cuando tu profesor ya pasó lista al menos una vez en Traza FI; antes dice «Sin sesiones registradas». Abre la materia para ver, en «Mis asistencias», cada sesión con su registro. Cuando ya hay cinco sesiones, debajo del porcentaje lees cuántas faltas te quedan para no bajar de 80 %. Si bajas de ahí, te llega un aviso y la página te dice cuántas clases seguidas necesitas para recuperarlo (en posgrado no aplica). Las faltas con justificante aprobado cuentan a tu favor.
+Cada materia muestra tu porcentaje con una barra y cuántas asistencias, justificadas y faltas llevas. Aparece cuando tu profesor ya pasó lista al menos una vez en Traza FI; antes dice «Sin sesiones registradas». Abre la materia para ver, en «Mis asistencias», cada sesión con su registro. Cuando ya hay cinco sesiones, debajo del porcentaje lees cuántas faltas te quedan para no bajar de 80 %. Si bajas de ahí, te llega un aviso y la página te dice cuántas clases seguidas necesitas para recuperarlo (en posgrado no aplica). Por reglamento, la evaluación ordinaria final pide 80 % de asistencia, la extraordinaria 60 % y la de título de suficiencia 30 % (artículos 108, 110 y 111 del Reglamento de Facultades y Escuelas Profesionales). Las faltas con justificante aprobado cuentan a tu favor.
 
 ## Únete a tu grupo
 
@@ -25,7 +25,7 @@ Si tu profesor lo envía a firma, te llega un aviso. Léelo y dibuja tu firma; s
 
 Elige tu materia. En «Exámenes» están la fecha y la hora de cada examen:
 
-- **Parciales:** los fija tu profesor, dentro del periodo que marca el calendario escolar.
+- **Parciales:** los fija tu profesor, que decide cuántos son y en qué clase se aplica cada uno.
 - **Ordinario, extraordinario y título de suficiencia:** los publica la Subdirección Académica.
 
 Si una fecha se publica o cambia, te llega un aviso en Traza FI. Tus exámenes también aparecen en {{menu:calendario}}, marcados con la palabra «Examen».

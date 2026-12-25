@@ -174,17 +174,19 @@ PROFESORES: en acuerdos-evaluacion/{id} ven los justificantes aprobados de su gr
 T,
             ],
             'grupo' => [
-                'titulo' => 'Grupos de un profesor: consultarlos, agregar uno, aceptar alumnos y ver su asistencia',
+                'titulo' => 'Grupos de un profesor: consultarlos, agregar o borrar uno, aceptar alumnos y ver su asistencia',
                 'ruta' => 'POST /acuerdos-evaluacion/{id}/resolver',
                 'controlador' => 'app/Modules/Grupos/GruposController.php',
                 'campos' => ['alumno', 'accion', 'abierto'],
                 'texto' => <<<'T'
 CONSULTAR (trazafi_abrir):
 - acuerdos-evaluacion: los grupos de la persona, con su ruta acuerdos-evaluacion/{id}. ?periodo=2027-A filtra por semestre. La Subdirección Académica ve los de todos con ?ver=todos y busca con &q=texto (materia o profesor).
-- acuerdos-evaluacion/{id}: código para unirse, solicitudes, alumnos con su porcentaje de asistencia, sesiones, acuerdo y justificantes. Arriba de la lista de alumnos nombra a quienes van abajo de 80 % de asistencia (con 5 sesiones o más; en posgrado no se marca); a cada uno Traza le avisa una sola vez cuando baja. Sirve para responder «¿quién va abajo de 80 %?».
+- acuerdos-evaluacion/{id}: asistencia y alumnos del grupo: código para unirse, solicitudes, alumnos con su porcentaje de asistencia, sesiones y justificantes. Arriba de la lista de alumnos nombra a quienes van abajo de 80 % de asistencia (con 5 sesiones o más; en posgrado no se marca); a cada uno Traza le avisa una sola vez cuando baja. Sirve para responder «¿quién va abajo de 80 %?».
+- acuerdos-evaluacion/{id}/acuerdo/ver: el acuerdo de evaluación del grupo y quién ya lo firmó.
 RELACIÓN DE ASISTENCIA PARA FIRMA (fin de semestre): trazafi_enviar con ruta "acuerdos-evaluacion/{id}/asistencia/relacion/firma", sin campos. Arma el PDF con asistencias, justificadas, faltas y porcentaje de cada alumno hasta hoy y lo deja en «Firmas → Por firmar» del profesor del grupo; no avisa a nadie. La firma la dibuja la persona en el navegador.
 Si la persona nombra la materia («el grupo de Microprocesadores») y hay más de uno, muéstralos con semestre y grupo, y pregunta cuál.
-AGREGAR UN GRUPO: ruta "acuerdos-evaluacion/nuevo" y campos periodo ("2027-A"), programa (siglas, por ejemplo "ICO"), clave (opcional), materia y grupo.
+AGREGAR UN GRUPO: la asignatura se elige de los planes de estudio, no se escribe, y el grupo queda a nombre de quien lo abre. Abre acuerdos-evaluacion/nuevo, busca la asignatura en la lista «asignatura» (cada opción dice asignatura · carrera · plan) y envía ruta "acuerdos-evaluacion/nuevo" con los campos asignatura (el valor de esa opción), numero (1 a 20) y periodo (uno de los de la lista «periodo»). Si la asignatura no está en la lista, dilo; no inventes una.
+BORRAR UN GRUPO (el profesor del grupo o la Subdirección Académica): trazafi_enviar con ruta "acuerdos-evaluacion/{id}/borrar", sin campos. Borra el grupo con todo lo que tiene: alumnos inscritos, sesiones y asistencias, acuerdo de evaluación, horario, parciales y evidencias; no se puede recuperar. Antes de confirmar abre herramientas/asistencias/{id} y dile a la persona, con nombre de la materia y del grupo, qué se pierde. Nunca lo propongas tú.
 ACEPTAR O RECHAZAR SOLICITUDES: ruta "acuerdos-evaluacion/{id}/resolver" y campos:
    - alumno: lista con los valores de las casillas «alumno» de la página del grupo (no son los ids de trazafi_personas)
    - accion: "aceptar" o "rechazar". Rechazar a un alumno ya aceptado lo quita del grupo.
@@ -198,7 +200,7 @@ T,
                 'controlador' => 'app/Modules/Grupos/GruposController.php',
                 'campos' => ['modo', 'rubro', 'descripcion', 'valor', 'notas'],
                 'texto' => <<<'T'
-1. Abre acuerdos-evaluacion/{id}: muestra si ya hay un acuerdo y quién falta por firmar. Guardar otro cancela el anterior y todos firman el nuevo: dilo antes de confirmar.
+1. Abre acuerdos-evaluacion/{id}/acuerdo/ver: muestra si ya hay un acuerdo y quién falta por firmar. Guardar otro cancela el anterior y todos firman el nuevo: dilo antes de confirmar.
 2. trazafi_enviar con ruta "acuerdos-evaluacion/{id}/acuerdo" y campos:
    - modo: "plataforma"
    - rubro: lista con el nombre de cada rubro («Exámenes parciales», «Proyecto»)
@@ -207,8 +209,8 @@ T,
    - notas: condiciones generales (opcional)
 3. Muestra los rubros y la suma antes de confirmar. Al guardar se avisa a los alumnos, también por correo (en vacaciones, el correo espera al regreso), y tienen 8 días para firmar.
 4. El profesor también firma: dile que falta su firma y dónde está (Firmas → «Por firmar», o el botón «Firmar el acuerdo» de su grupo). Se firma en el navegador.
-DESCARGAR: el PDF con las firmas del profesor y de los alumnos que ya firmaron está en la página del grupo, en «Descargar con las firmas».
-LÍMITES: subir un PDF propio o un .zip se hace en el navegador; con un documento adjunto no se capturan rubros.
+DESCARGAR: el PDF con las firmas del profesor y de los alumnos que ya firmaron está en acuerdos-evaluacion/{id}/acuerdo/ver, en «Descargar con las firmas».
+LÍMITES: subir un PDF propio para firma, o el acuerdo ya firmado por los alumnos (PDF o .zip, sin pedir firma), se hace en el navegador; con un documento adjunto no se capturan rubros.
 T,
             ],
             'asistencia' => [
@@ -245,28 +247,30 @@ T,
                 'titulo' => 'Mis clases: planeación didáctica, fecha de parciales, tema visto, evidencias y disponibilidad',
                 'ruta' => 'POST /clases/{id}/examen',
                 'controlador' => 'app/Modules/Grupos/ClasesController.php',
-                'campos' => ['tipo', 'clase', 'salon', 'actividad', 'temas'],
+                'campos' => ['tipo', 'clase', 'actividad', 'temas', 'nota'],
                 'texto' => <<<'T'
-«Mis clases» → «Mis grupos» (herramientas/asistencias) reúne, por cada grupo del profesor: 1) pasar asistencia, 2) planeación didáctica, 3) acuerdo de evaluación y 4) evidencias del curso; al final, su disponibilidad para el próximo semestre.
+«Mis clases» → «Mis grupos» (herramientas/asistencias) lista solo los grupos del profesor. Cada grupo abre su ruta en herramientas/asistencias/{id}, con cuatro pasos marcados «Listo» o «Falta»: 1) pasar asistencia, 2) acuerdo de evaluación, 3) planeación didáctica y 4) evidencias del curso. La disponibilidad del próximo semestre está en clases/disponibilidad.
 CONSULTAR (trazafi_abrir):
-- herramientas/asistencias: los grupos con su {id}, el tema de la semana y si ya hay evidencias.
-- clases/{id}/planeacion: «Temas y fechas» (cada tema del programa de estudios con sus fechas reales, sin días festivos y con las semanas de parcial del calendario escolar), los exámenes y «Planeado contra lo que has visto». Sirve para responder «¿qué tema me toca esta semana?» o «¿voy atrasado?».
-- clases/{id}/reporte: el reporte planeado contra ejecutado (CSV).
+- herramientas/asistencias: los grupos con su {id}.
+- herramientas/asistencias/{id}: qué pasos de ese grupo están listos y cuáles faltan. Sirve para responder «¿qué me falta de mi grupo?».
+- clases/administracion/grupos (solo Subdirección Académica y administración): abre un grupo a nombre de un profesor; trazafi_enviar con ruta "clases/administracion/grupos" y campos profesor_id (id de trazafi_personas), asignatura, numero y periodo, con las mismas listas que acuerdos-evaluacion/nuevo.
+- clases/{id}/planeacion: el tablero «Temas por semana»: una columna por semana de clases con sus fechas reales (sin días festivos ni vacaciones), los temas de cada semana y la semana de cada examen parcial; debajo, ordinario, extraordinario y título, y «Planeado contra lo que has visto». Sirve para responder «¿qué tema me toca esta semana?» o «¿voy atrasado?».
+- clases/{id}/planeacion/pdf y clases/{id}/reporte: la planeación y el avance (planeado contra ejecutado, con las anotaciones del profesor) en PDF; se descargan en el navegador con los botones «Planeación (PDF)» y «Avance (PDF)».
 - Alumnos: herramientas/mis-asistencias (en su menú, «Mis clases» → «Mis asistencias») lista sus materias con el porcentaje de asistencia y, con 5 sesiones o más, cuántas faltas le quedan para no bajar de 80 % o cuántas clases seguidas necesita para recuperarlo; acuerdos-evaluacion/materia/{id} muestra temas y fechas del curso, las fechas de examen y su asistencia sesión por sesión; los exámenes también salen en calendario. Sirve para responder «¿cuánto llevo de asistencia?» o «¿cuándo es mi parcial?».
-FIJAR O CAMBIAR UN PARCIAL (lo hace el profesor del grupo): trazafi_enviar con ruta "clases/{id}/examen" y campos:
-   - tipo: "parcial1" o "parcial2"
-   - clase: "AAAA-MM-DD|HH:MM" de una clase del grupo dentro del periodo oficial de parciales; las opciones válidas están en la lista «Elige la clase…» de clases/{id}/planeacion. No inventes una fecha fuera de esa lista
-   - salon: opcional
-   Antes de confirmar dile a la persona que los alumnos del grupo reciben un aviso dentro de Traza. Si la fecha no cambia, no se avisa.
+CAMBIAR EL DÍA DE UN PARCIAL (lo hace el profesor del grupo): trazafi_enviar con ruta "clases/{id}/examen" y campos:
+   - tipo: "parcial1", "parcial2"… hasta el número de parciales del grupo (lo dice «Exámenes parciales» en clases/{id}/planeacion)
+   - clase: "AAAA-MM-DD|HH:MM" de un día de clase del grupo, con la hora en que empieza esa clase; la hora no se elige. No puede ser en la primera semana de clases
+   El primer y el último parcial tienen periodo en el calendario escolar; fuera de él se permite, pero adviértelo a la persona. Antes de confirmar dile que los alumnos del grupo reciben un aviso dentro de Traza. Si la fecha no cambia, no se avisa.
 CONFIRMAR EL TEMA VISTO en una sesión ya pasada: trazafi_enviar con ruta "herramientas/asistencia/{sesion}/tema" y campos:
    - actividad: "clase", "examen", "revision" o "sin_clase"
-   - temas: lista con los números de los temas vistos (solo con "clase"); salen de las casillas de herramientas/asistencia/{sesion}. Se eligen de la lista del programa; no se escriben
+   - temas: lista con los números de los temas vistos (solo con "clase"); salen de herramientas/asistencia/{sesion}. Se eligen de la lista del programa; no se escriben
+   - nota: anotación de la sesión, opcional (hasta 300 caracteres); sale en el avance
 ALERTA TEMPRANA Y PASE DE LISTA (solo Subdirección Académica, trazafi_abrir; ?periodo=2027-A elige el semestre):
 - clases/administracion/alerta: alumnos con menos de 80 % de asistencia en una materia o con un parcial anotado por ellos abajo de 6; primero quienes reúnen las dos señales. Es para ofrecer tutoría: no lo presentes como calificación oficial ni lo compartas fuera de la Subdirección.
 - clases/administracion/uso: grupo por grupo, cuántas sesiones lleva en Traza y la fecha de la última («Al día», «Sin sesiones en 14 días», «No ha pasado lista»). Un grupo sin sesiones puede llevar su lista por otro medio.
 ORDINARIO, EXTRAORDINARIO Y TÍTULO: los carga la Subdirección Académica en clases/administracion (misma fecha y hora para todos los grupos de la asignatura). El profesor solo los consulta.
 SUBDIRECCIÓN ACADÉMICA: clases/administracion muestra el avance por carrera, asignatura y profesor (horario, planeación, acuerdo, evidencias), la disponibilidad recibida y los exámenes cargados; clases/administracion/tutoria, lo que los alumnos anotaron de sus parciales.
-LÍMITES (se hacen en el navegador): editar la planeación semana por semana y el horario del grupo (clases/{id}/planeacion), subir las evidencias (una carpeta ZIP de hasta 10 MB o un enlace de lectura, en clases/{id}/evidencias), llenar la disponibilidad del próximo semestre (clases/disponibilidad) y cargar exámenes con Excel. La calificación de un parcial la anota solo el propio alumno.
+LÍMITES (se hacen en el navegador): acomodar los temas y los parciales en el tablero, cambiar cuántos parciales hay y «Redistribuir», el horario del grupo (clases/{id}/planeacion), subir las evidencias (una carpeta ZIP de hasta 10 MB o un enlace de lectura, en clases/{id}/evidencias), llenar la disponibilidad del próximo semestre (clases/disponibilidad) y cargar exámenes con Excel. La calificación de un parcial la anota solo el propio alumno.
 T,
             ],
             'firma' => [

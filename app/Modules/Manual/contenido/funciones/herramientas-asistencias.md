@@ -1,26 +1,33 @@
-Reúne lo de cada uno de tus grupos. Cada grupo es un recuadro con cuatro pasos: «Pasar asistencia», «Planeación didáctica», «Acuerdo de evaluación» y «Evidencias del curso». Al final está tu disponibilidad para el próximo semestre.
+Al entrar ves solo la lista de tus grupos y el botón «Agregar grupo». Presiona un grupo para abrir su ruta: cuatro pasos, en orden, cada uno marcado «Listo» o «Falta». El que sigue está resaltado.
 
-Si un grupo no aparece, créalo con «Agregar mi primer grupo» o «Agregar otro grupo». Después comparte su código para que tus alumnos se unan y acéptalos en la página del grupo.
+1. «Pasar asistencia».
+2. «Acuerdo de evaluación».
+3. «Planeación didáctica».
+4. «Evidencias del curso».
 
-### Al iniciar el semestre
+### Agregar un grupo
 
-1. En el paso 2 elige tu asignatura y captura tu horario: los temas del programa quedan repartidos por semana, con fechas. Ahí también fijas tus parciales.
-2. En el paso 3 presiona «Hacer el acuerdo» y envíalo a firma de tus alumnos.
+1. Presiona «Agregar grupo».
+2. En «Asignatura» escribe su nombre y elígela: cada coincidencia muestra la asignatura, la carrera y el plan de estudios.
+3. Elige el número de grupo y el semestre, y presiona «Agregar grupo». Después comparte su código para que tus alumnos se unan.
 
 ### En cada clase
 
-1. En el paso 1 revisa la fecha y la hora y presiona «Pasar asistencia».
+1. Abre tu grupo. En el paso 1 revisa la fecha y la hora y presiona «Pasar asistencia».
 2. Escanea el QR de cada alumno o márcalo en la lista, y guarda.
-3. Confirma el tema que se vio.
+3. Confirma el tema que se vio y, si quieres, escribe una anotación de la sesión.
 
 Si algún alumno va abajo de 80 % de asistencia, el paso 1 lo indica con «En riesgo»; presiónalo para ver quiénes son. Traza FI le avisa a cada uno.
 
-### Al terminar el curso
+### Al iniciar y al terminar el curso
 
-1. En el paso 4 presiona «Subir evidencias».
-2. Sube una carpeta comprimida, pega el enlace de tu carpeta en la nube o indica que las entregas en papel.
-3. En la página del grupo, en «Relación de asistencia», presiona «Firmar la relación»: queda en «Firmas» un PDF con las asistencias, faltas y porcentaje de cada alumno, con tu firma.
+1. En el paso 2 presiona «Subir acuerdo de evaluación»: llénalo ahí, sube tu PDF para firma o sube el acuerdo ya firmado por tus alumnos.
+2. En el paso 3 captura tu horario y acomoda en el tablero los temas y los exámenes parciales de cada semana.
+3. Al terminar, en el paso 4 presiona «Subir evidencias».
+4. En el paso 1, «Alumnos, sesiones y código del grupo», busca «Relación de asistencia» y presiona «Firmar la relación».
 
-- Cuando se abre el registro, aparece «Llenar mi disponibilidad». Puedes cambiarla hasta la fecha de cierre.
+- La lista de asignaturas sale de los planes de estudio. El grupo siempre queda a tu nombre.
+- «Borrar este grupo», al final de la ruta, lo elimina con todo lo que tiene (alumnos, asistencias, acuerdo y evidencias). No se puede recuperar.
+- Cuando se abre el registro, debajo de la lista aparece «Llenar mi disponibilidad» del próximo semestre.
 - Los exámenes ordinario, extraordinario y a título los publica la Subdirección Académica; tú solo los consultas.
-- El detalle de cada paso está en los temas «Mis clases» y «Acuerdos de evaluación y asistencia» de este manual.
+- El detalle está en los temas «Mis clases» y «Acuerdos de evaluación y asistencia» de este manual.

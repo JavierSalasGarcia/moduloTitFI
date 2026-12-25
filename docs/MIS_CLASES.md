@@ -89,6 +89,16 @@ le recomienda agregar más. La ventana la fija la administración en «Clases» 
 - Los umbrales de 60 % y 30 % (derecho a extraordinario y a título) **no** están programados: falta que el responsable confirme el artículo
   y los porcentajes vigentes antes de mostrarlos a los alumnos.
 
+## Rediseño del 25 de diciembre de 2026 (vale sobre lo anterior de este documento)
+
+- **Mis grupos:** la entrada lista solo los grupos y «Agregar grupo»; cada grupo abre una ruta de cuatro pasos (asistencia, acuerdo, planeación, evidencias) con «Listo» o «Falta». Las páginas llevan la ruta completa de migas.
+- **Alta y baja de grupos:** la asignatura se elige de los planes de estudio (`Grupos::crearDePlan`); el grupo siempre es de quien lo abre. Subdirección y administración abren grupos de otros en `clases/administracion/grupos`. Ya no hay catálogo de grupos. El profesor borra su grupo con todo lo que tiene desde el final de la ruta (`Grupos::borrar`), con la advertencia de lo que se pierde.
+- **Planeación:** tablero de semanas (solo las de clases del calendario); temas y parciales son tarjetas que se arrastran, con «−/+» para la duración de un tema, «Deshacer» y «Restablecer». Sin número de sesiones y sin cuadros de texto.
+- **Parciales:** cada grupo decide cuántos (1 a 6, `gru_grupos.parciales`); «Redistribuir» los reparte al terminar cada parte del semestre; ninguno en la primera semana; el primero y el último advierten si salen del periodo del calendario, pero se permite. La hora es la de la clase de ese día; el salón no se captura. Al guardar se avisa solo de los que cambiaron (`Clases::guardarParciales`).
+- **Horario:** lo editan el profesor y la Subdirección en «Cambiar el horario del grupo», sin salón.
+- **Anotaciones:** al pasar lista, al confirmar el tema (`gru_sesiones.nota`); salen en el avance.
+- **Descargas:** «Planeación (PDF)» y «Avance (PDF)» (`Services/PlaneacionPdf`), arriba de la planeación. El CSV se retiró.
+
 ## Pendiente
 
 - Importar grupos **con su horario** desde Excel: seguimiento con fecha 20 de febrero de 2027 en

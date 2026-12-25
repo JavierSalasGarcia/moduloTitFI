@@ -1,4 +1,4 @@
-Es el panel de la Subdirección Académica para seguir los cursos de cada semestre. Elige arriba el «Semestre»; los botones «Todos los grupos», «Cargar grupos con Excel», «Parciales para tutoría» y «Alerta temprana» abren las demás páginas.
+Es el panel de la Subdirección Académica para seguir los cursos de cada semestre. Elige arriba el «Semestre»; los botones «Todos los grupos», «Configurar grupos», «Cargar grupos con Excel», «Parciales para tutoría» y «Alerta temprana» abren las demás páginas.
 
 ### Revisar el avance
 
@@ -19,7 +19,8 @@ Es el panel de la Subdirección Académica para seguir los cursos de cada semest
 
 - La fecha y la hora valen para todos los grupos de la asignatura. Cada carga o cambio avisa a sus alumnos y profesores.
 - Si un renglón del archivo está mal, no se guarda ninguno.
-- Los parciales los fija cada profesor.
+- Los parciales los fija cada profesor en su planeación: cuántos son y en qué semana va cada uno.
 - «Parciales para tutoría» muestra lo que los alumnos anotaron por su cuenta, de menor a mayor. No es la calificación oficial.
+- «Configurar grupos» abre un grupo a nombre de un profesor: eliges al profesor, la asignatura del plan de estudios, el número de grupo y el semestre.
 - «Alerta temprana» lista a los alumnos con menos de 80 % de asistencia en una materia o con un parcial abajo de 6; primero quienes reúnen las dos señales.
 - «Pase de lista en Traza FI» dice cuántos grupos llevan su asistencia aquí; «Ver grupo por grupo» muestra la última sesión de cada uno.

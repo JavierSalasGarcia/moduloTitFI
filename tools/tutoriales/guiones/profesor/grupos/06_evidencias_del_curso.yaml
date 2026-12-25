@@ -54,7 +54,9 @@ pasos:
     hacer:
       - sitio: "enlace"
       - menu: ["Mis clases", "Mis grupos"]
-      - clic: "#grupo-{g_id} a:has-text('Subir evidencias')"
+      - clic: "#grupo-{g_id}"
+      - cargar: ""
+      - clic: "#paso-evidencias a.btn"
       - cargar: ""
       - resaltar: "main input[name=enlace]"
         voz: "lectura"
