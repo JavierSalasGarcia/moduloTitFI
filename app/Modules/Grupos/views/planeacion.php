@@ -22,11 +22,11 @@ $estados = ['a tiempo' => 'estado-resuelto', 'adelantado' => 'estado-en_atencion
 .pl-cel-t{font-weight:700;font-size:14px}.pl-cel-f{font-size:12px;color:var(--gris-600,#555)}
 .pl-cel.pl-t-examen{background:#FEF9C3}.pl-cel.pl-t-libre{background:var(--gris-bg);opacity:.8}
 .pl-cel.hoy{border-color:var(--oro,#b08d2e)}.pl-cel.activa{border-color:var(--verde-700);box-shadow:0 0 0 3px rgba(46,107,68,.18)}
-.pl-puntos{display:flex;gap:3px;flex-wrap:wrap;margin-top:auto}.pl-puntos i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.28)}.pl-puntos em{font-size:11px;font-style:normal;color:#b45309}
+.pl-puntos{display:flex;gap:3px;flex-wrap:wrap;margin-top:auto}.pl-puntos i{width:12px;height:12px;border-radius:50%;background:#E3E5E1;border:1px solid #C9CCC6}.pl-puntos i.act{background:#BFE3C6;border-color:var(--verde-700)}.pl-puntos em{font-size:11px;font-style:normal;color:#b45309}
 #pl-barra{width:100%;margin:6px 0 14px;accent-color:var(--verde-700)}
 .pl-panel{border:1px solid var(--gris-100);border-radius:14px;padding:16px;background:var(--gris-bg);min-height:120px}
 .pl-tit{margin:0 0 10px;font-size:17px;color:var(--verde-900)}
-.pl-ficha{display:flex;gap:10px 16px;flex-wrap:wrap;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--gris-100);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.pl-ficha{display:flex;gap:10px 16px;flex-wrap:wrap;justify-content:space-between;align-items:center;background:#BFE3C6;border:1px solid var(--gris-100);border-radius:12px;padding:12px 14px;margin-bottom:8px}
 .pl-ficha-t{flex:1 1 260px}.pl-ficha-t small{display:block}.pl-clave{font-weight:700;color:var(--verde-900)}
 .pl-ficha-a{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pl-ficha-a .btn,.pl-ficha-a .btn:hover,.pl-ficha-a .btn:active{transform:none}.pl-ficha-a .btn{height:38px;display:inline-flex;align-items:center;justify-content:center;margin:0;background:#fff}.pl-guardar{position:sticky;bottom:10px;display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:12px;background:#fff;border:2px solid var(--oro,#b08d2e);box-shadow:0 6px 18px rgba(0,0,0,.12)}
 .pl-clases{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.pl-clase{margin:0!important;font-weight:400!important;cursor:pointer}.pl-clase input{position:absolute;opacity:0}
@@ -114,7 +114,7 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
     <div class="pl-panel" id="pl-panel" aria-live="polite"></div>
     <div class="pl-guardar" id="pl-guardar" hidden><span>Cambiaste tu planeación.</span><button class="btn btn-primario">Guardar mi planeación</button></div>
   </form>
-  <p class="texto-suave" style="margin:12px 0 0">Recorre las semanas con el deslizador. «Alargar» le da al tema una semana más y «Acortar» se la quita; los temas que siguen se recorren. «Juntar» pone dos temas en la misma semana. Cada tema tiene un color: es el mismo de su punto en las semanas.<?= $mapa['semanas'] ? ' Las fechas ya descuentan días festivos y vacaciones.' : ' El calendario escolar de ' . e($g['periodo']) . ' todavía no está cargado, por eso no hay fechas.' ?></p>
+  <p class="texto-suave" style="margin:12px 0 0">Recorre las semanas con el deslizador. «Alargar» le da al tema una semana más y «Acortar» se la quita; los temas que siguen se recorren. «Juntar» pone dos temas en la misma semana. Los temas de la semana que estás viendo se marcan en verde, igual que sus puntos en las semanas; los demás puntos quedan en gris.<?= $mapa['semanas'] ? ' Las fechas ya descuentan días festivos y vacaciones.' : ' El calendario escolar de ' . e($g['periodo']) . ' todavía no está cargado, por eso no hay fechas.' ?></p>
   <?php if ($plan['origen'] === 'propia'): ?>
   <form method="post" action="<?= url("clases/$id/planeacion/restaurar") ?>" style="margin-top:10px"><?= $csrf ?><button class="btn btn-mini" data-confirmar="¿Descartar tu planeación y volver a la de la Facultad? Se pierden tus cambios.">Volver a la planeación de la Facultad</button></form>
   <?php endif; ?>
@@ -135,8 +135,6 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
   function recorrer(t,d){var i=T.indexOf(t);T.forEach(function(x,k){if(k>i){x.s=Math.max(1,Math.min(MAX,x.s+d));x.h=Math.max(x.s,Math.min(MAX,x.h+d))}})}
   function alargar(t){t.h++;recorrer(t,1)}
   function acortar(t){t.h--;recorrer(t,-1)}
-  var PALETA=['#BFE3C6','#F9D8A7','#BCD7F5','#F5C2C7','#D9C8F0','#F3E79B','#B8E6E0','#E8C9A9','#C9D6A3','#F2BFE0'];
-  function color(t){return PALETA[T.indexOf(t)%PALETA.length]}
   function previo(t){var i=T.indexOf(t);return i>0?T[i-1]:null}
   function juntar(t){var a=previo(t),d=a.h-t.s;t.s+=d;t.h+=d;recorrer(t,d)}          // empieza en la misma semana en que termina el anterior
   function separar(t){t.s++;t.h++;recorrer(t,1)}                                      // empieza la semana siguiente
@@ -149,7 +147,7 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
       var b=el('button','pl-cel pl-t-'+c.tipo+(i===sel?' activa':'')+(i===hoy?' hoy':''));b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',i===sel?'true':'false');
       b.appendChild(el('span','pl-cel-t',c.tipo==='examen'?'Parcial':(c.tipo==='libre'?'Sin clase':'Semana '+c.k)));
       b.appendChild(el('span','pl-cel-f',c.fechas));
-      if(c.tipo==='clase'){var L=de(c.k),p=el('span','pl-puntos');L.forEach(function(t){var o=el('i');o.style.background=color(t);o.title=t.clave+' '+t.titulo;p.appendChild(o)});if(!L.length)p.appendChild(el('em','', 'sin tema'));b.appendChild(p)}
+      if(c.tipo==='clase'){var L=de(c.k),A=C[sel].tipo==='clase'?de(C[sel].k):[],p=el('span','pl-puntos');L.forEach(function(t){var o=el('i',A.indexOf(t)>=0?'act':'');o.title=t.clave+' '+t.titulo;p.appendChild(o)});if(!L.length)p.appendChild(el('em','', 'sin tema'));b.appendChild(p)}
       b.addEventListener('click',function(){ir(i)});tira.appendChild(b)});
     var a=tira.children[sel];if(a)tira.scrollTo({left:a.offsetLeft-tira.clientWidth/2+a.clientWidth/2,behavior:'smooth'});
   }
@@ -164,7 +162,7 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
       var f=el('div','pl-ficha'),d=t.h-t.s+1;
       var tx=el('div','pl-ficha-t');tx.appendChild(el('span','pl-clave',t.clave));tx.appendChild(document.createTextNode(' '+t.titulo));
       tx.appendChild(el('small','texto-suave',' Unidad '+t.unidad+' · '+(d===1?'dura 1 semana (la '+t.s+')':'dura '+d+' semanas (de la '+t.s+' a la '+t.h+')')));f.appendChild(tx);
-      var ac=el('div','pl-ficha-a'),a=previo(t),n=T[T.indexOf(t)+1]||null;f.style.background=color(t);
+      var ac=el('div','pl-ficha-a'),a=previo(t),n=T[T.indexOf(t)+1]||null;
       ac.appendChild(boton('Acortar','Acortar el tema '+t.clave+' una semana',function(){acortar(t);marcar();ir(celdaDe(Math.min(c.k,t.h)))},d<=1));
       ac.appendChild(boton('Alargar','Alargar el tema '+t.clave+' una semana',function(){alargar(t);marcar();ir(sel)},t.h>=MAX));
       if(a)ac.appendChild(t.s>a.h?boton('Juntar con anterior','Que el tema '+t.clave+' empiece en la misma semana que el '+a.clave,function(){juntar(t);marcar();ir(celdaDe(t.s))})
