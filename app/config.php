@@ -27,7 +27,7 @@ $config = [
     ],
     'archivos' => [
         // Fuera del webroot (public/), conforme a la plantilla de seguridad
-        'storage'        => dirname(__DIR__) . '/storage',
+        'storage'        => dirname(__DIR__, 2) . '/storage',
         // El sello oficial (cifrado) vive FUERA de public_html, junto a los demás secretos.
         'sello'          => dirname(__DIR__, 2) . '/.fi-secrets/sello.dat',
         'ext_permitidas' => ['pdf', 'jpg', 'jpeg', 'png', 'docx', 'xlsx', 'pptx', 'zip'],

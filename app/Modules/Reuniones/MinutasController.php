@@ -129,7 +129,7 @@ final class MinutasController extends Controller
     private function descargar(?array $m): never
     {
         if (!$m || !$m['archivo']) { http_response_code(404); exit('Archivo no disponible.'); }
-        $base=!empty($m['fila_registro_id'])?dirname(APP_RAIZ).'/storage/fila':App::config('archivos.storage');
+        $base=!empty($m['fila_registro_id'])?dirname(APP_RAIZ, 2).'/storage/fila':App::config('archivos.storage');
         $base=realpath($base); $ruta=realpath($base.'/'.$m['archivo']);
         if (!$base || !$ruta || !str_starts_with($ruta,$base.DIRECTORY_SEPARATOR) || !is_file($ruta)) { http_response_code(404); exit('Archivo no disponible.'); }
         $this->privado(); header('Content-Type: application/octet-stream'); header('X-Content-Type-Options: nosniff');

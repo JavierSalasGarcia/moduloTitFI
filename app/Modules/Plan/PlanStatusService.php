@@ -121,7 +121,7 @@ final class PlanStatusService
 
     private static function revisions(): array
     {
-        $root = dirname(APP_RAIZ) . '/storage/plan/revisiones';
+        $root = dirname(APP_RAIZ, 2) . '/storage/plan/revisiones';
         $out = [];
         foreach (glob($root . '/*/proyecto-*.json') ?: [] as $file) {
             if (!preg_match('/proyecto-(\d+)\.json$/', $file, $match)) continue;

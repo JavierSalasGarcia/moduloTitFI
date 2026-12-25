@@ -14,7 +14,7 @@ final class PlanDraftStore
 
     private static function root(): string
     {
-        return dirname(APP_RAIZ) . '/storage/plan/revisiones';
+        return dirname(APP_RAIZ, 2) . '/storage/plan/revisiones';
     }
 
     private static function accountFile(int $number, bool $create = true): ?string

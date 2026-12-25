@@ -26,7 +26,7 @@ final class ModuleManager
         // Leer y validar todos los manifiestos cuesta decenas de milisegundos por petición: el resultado se guarda en
         // storage/cache y se reutiliza mientras no cambie ningún module.json (ni este archivo ni Roles).
         $firma = self::firma($directorios);
-        $cache = dirname(APP_RAIZ) . '/storage/cache/modulos.php';
+        $cache = dirname(APP_RAIZ, 2) . '/storage/cache/modulos.php';
         $guardado = is_file($cache) ? @include $cache : null;
         if (is_array($guardado) && ($guardado['firma'] ?? '') === $firma) {
             self::$modulos = $guardado['modulos'];

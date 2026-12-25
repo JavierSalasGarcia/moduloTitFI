@@ -28,7 +28,7 @@ final class FilaGateway
         $cfg['base_url'] = rtrim(url('fila/publico'), '/');
         $cfg['sitio'] = rtrim((string) \App\Core\App::config('app.url_publica', 'https://fingenieria.mx'), '/')
             . '/fila/publico';
-        $cfg['carpeta_subidas'] = dirname(APP_RAIZ).'/storage/fila/subidas';
+        $cfg['carpeta_subidas'] = dirname(APP_RAIZ, 2).'/storage/fila/subidas';
         $cfg['correo']['modo'] = 'traza';
         $cfg['integrado'] = true;
         config_usar($cfg);

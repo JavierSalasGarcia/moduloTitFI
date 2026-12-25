@@ -91,7 +91,7 @@ final class NotificacionesController extends Controller
     /** Para el cron del hosting: manda lo que ya toca. No requiere sesión y no revela nada. */
     public function procesar(): void
     {
-        $marca = dirname(APP_RAIZ) . '/storage/cache/cola_push.cron';
+        $marca = dirname(APP_RAIZ, 2) . '/storage/cache/cola_push.cron';
         $t = @filemtime($marca);
         if ($t === false || $t <= time() - 30) {   // a lo más una vez cada 30 segundos
             @touch($marca);

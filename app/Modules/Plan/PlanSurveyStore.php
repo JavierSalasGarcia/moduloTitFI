@@ -78,7 +78,7 @@ final class PlanSurveyStore
     private static function file(string $id): string
     {
         if (!preg_match('/^C(0[1-9]|1[0-7])$/', $id)) throw new \OutOfBoundsException('Cuestionario no disponible.');
-        $folder = dirname(APP_RAIZ) . '/storage/plan/encuestas';
+        $folder = dirname(APP_RAIZ, 2) . '/storage/plan/encuestas';
         if (!is_dir($folder) && !mkdir($folder, 0770, true) && !is_dir($folder)) {
             throw new \RuntimeException('No se pudo crear el almacenamiento de encuestas.');
         }

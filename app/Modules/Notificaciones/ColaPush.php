@@ -222,7 +222,7 @@ final class ColaPush
 
     private static function archivoPaso(): string
     {
-        return dirname(APP_RAIZ) . '/storage/cache/cola_push.paso';
+        return dirname(APP_RAIZ, 2) . '/storage/cache/cola_push.paso';
     }
 
     private static function marcarPaso(): void
