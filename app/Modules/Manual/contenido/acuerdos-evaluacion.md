@@ -54,7 +54,8 @@ El asistente te enseña primero quiénes quedan presentes y quiénes no, y guard
 
 Cuando la coordinación o la Subdirección Académica aprueba un justificante, las faltas de esas fechas se justifican solas en tus grupos y recibes un aviso. El justificante solo corrige el porcentaje de asistencia: no exime de exámenes, trabajos ni prácticas, y la forma de entregarlos la acuerdas con el alumno. No verás documentos médicos.
 
-## Si coordinas un programa
+:::roles admin,titular,coordinador
+## Resolver las solicitudes de justificante
 
 En {{menu:oficios-justificantes}} llegan las solicitudes de tus alumnos. Lee la solicitud y sus documentos, y decide:
 
@@ -64,3 +65,4 @@ En {{menu:oficios-justificantes}} llegan las solicitudes de tus alumnos. Lee la 
 Tienes una semana para responder. Con «Emitir un justificante» lo generas para uno o varios alumnos sin que lo soliciten, por ejemplo para un equipo que va a un torneo.
 
 Una ausencia de dos semanas o más no se justifica por esta vía: la valora cada profesor junto con la coordinación.
+:::

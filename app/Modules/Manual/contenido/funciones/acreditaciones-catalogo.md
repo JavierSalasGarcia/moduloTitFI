@@ -11,13 +11,17 @@ Al entrar ves una tarjeta por carrera y organismo. Si dice «Catálogo en PDF»,
 
 La coordinación de la carrera decide. Mientras no lo haga, puedes usar «Retirar mi postulación». Si te acepta, el criterio aparece en {{menu:acreditaciones/mis}}.
 
+:::roles admin,titular,coordinador,operativo
 ### Integrar la comisión
 
-Si tu cargo lo incluye, en la misma ficha ves «Integración de la comisión»:
+La coordinación de la carrera la integra en la misma ficha, en «Integración de la comisión»:
 
 1. Junto a cada persona presiona «Aceptar como responsable», «Aceptar como colaborador» o «No aceptar».
 2. Cuando esté completa, presiona «Cerrar la postulación».
 
+Se puede reabrir con «Abrir de nuevo la postulación».
+:::
+
 - Cada criterio tiene un solo responsable.
-- Al cerrar la postulación, el mismo código muestra a los integrantes y las comisiones relacionadas. Se puede reabrir con «Abrir de nuevo la postulación».
+- Al cerrar la postulación, el mismo código muestra a los integrantes y las comisiones relacionadas.
 - Cada comisión trabaja de febrero a enero.

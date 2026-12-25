@@ -115,7 +115,7 @@ final class Manual
             }
             if ($ok) {
                 $r[basename($archivo, '.md')] = ['titulo' => (string) ($meta['titulo'] ?? basename($archivo, '.md')), 'resumen' => (string) ($meta['resumen'] ?? ''),
-                    'orden' => (int) ($meta['orden'] ?? 50), 'cuerpo' => $cuerpo];
+                    'orden' => (int) ($meta['orden'] ?? 50), 'cuerpo' => self::bloques($cuerpo, $roles)];
             }
         }
         uasort($r, static fn(array $a, array $b): int => [$a['orden'], $a['titulo']] <=> [$b['orden'], $b['titulo']]);

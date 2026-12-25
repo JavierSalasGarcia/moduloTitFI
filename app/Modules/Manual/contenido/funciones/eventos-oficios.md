@@ -3,11 +3,10 @@ Aquí encuentras los oficios firmados dirigidos a ti o a un grupo al que pertene
 1. Escribe en «Buscar por número o asunto…».
 2. Toca el número del oficio para abrir el PDF firmado.
 
-Las demás pestañas aparecen según tu cargo.
-
+:::roles admin,titular,coordinador,operativo
 ### Emitir un oficio
 
-Si tu cargo lo incluye, abre «Emitir oficio»:
+Las áreas que emiten oficios lo hacen en «Emitir oficio»:
 
 1. Pulsa «+ Emitir oficio» y elige la plantilla y el área.
 2. Completa destinatario, «Asunto» y «Contenido del oficio».
@@ -15,10 +14,13 @@ Si tu cargo lo incluye, abre «Emitir oficio»:
 4. Elige «Enviar a firma». En ese momento se asigna el número.
 
 Quien firma puede devolverlo con una observación. Ya firmado, llega por correo y a la bandeja del destinatario; si no capturaste correo, tendrás que entregarlo tú.
+:::
 
+:::roles admin,titular,coordinador
 ### Atender justificantes
 
-Si tu cargo lo incluye, en «Justificantes» abre una solicitud, revisa los documentos y pulsa «Aprobar» o «Negar». Al aprobar, las faltas quedan justificadas en todas las materias y el oficio se prepara para firma. Al negar, escribe el motivo: el alumno puede corregir una sola vez, en 7 días. «Emitir un justificante» sirve para hacerlo sin solicitud previa.
+Los resuelven las coordinaciones y la Subdirección Académica. En «Justificantes», abre una solicitud, revisa los documentos y pulsa «Aprobar» o «Negar». Al aprobar, las faltas quedan justificadas en todas las materias y el oficio se prepara para firma. Al negar, escribe el motivo: el alumno puede corregir una sola vez, en 7 días. «Emitir un justificante» sirve para hacerlo sin solicitud previa.
+:::
 
 :::roles admin,titular,coordinador,operativo
 ### Oficios anteriores

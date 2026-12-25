@@ -46,6 +46,17 @@ los botones y lo que conviene cuidar, en 90 a 260 palabras y sin repetir la desc
   `generar.py`). El de la administración las lleva todas. Así el PDF del alumnado no describe pantallas del personal.
 - Actor (oficina): las de `funciones`. El de la Subdirección Académica lleva todas menos los trámites propios de un alumno.
 
+## Texto por rol: manuales personalizados (2026-12-25)
+
+A nadie se le habla como si pudiera ser de otro público: nunca «si eres profesor…», «si coordinas…» ni «si tu cargo lo incluye…».
+- Lo que solo toca a ciertos roles va entre `:::roles profesor,coordinador` y `:::`, en los temas (`contenido/*.md`) y en `contenido/funciones/`;
+  también sirve alrededor de renglones de una tabla. Incluye `admin` en lo que la administración deba leer.
+- Una función que depende de una oficina se explica diciendo quién la hace («La hace la Subdirección Académica»), solo a los roles de esa oficina.
+- Guías: `NO_PARA` de `guias.py` quita una guía a un rol aunque su video esté en su lista de reproducción; `FRASES` reescribe para el manual
+  las frases del video que distinguen públicos.
+- `generar.py --verificar` da **error** si algún PDF trae esas frases, o si el del alumnado le habla de «tu alumno» o «el alumno».
+- Justificantes: el alumnado los lee en `justificar-faltas.md`; el profesorado y las coordinaciones, en `acuerdos-evaluacion.md` y las guías 30 y 31.
+
 ## Diseño de los PDF (2026-12-24)
 
 `tools/manual_sitio/diseno/`: `portada.tex` (escudos arriba, título, filete dorado, flor tenue y banda verde) y `estilo.tex` (títulos,

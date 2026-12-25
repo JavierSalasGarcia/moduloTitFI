@@ -20,4 +20,8 @@ Muestra los libros que la Biblioteca necesita, por licenciatura o posgrado. Dona
 Si hubo un error, usa «Anular» en ese renglón. En «Donaciones registradas» consultas todas, por programa.
 :::
 
-Si tu cargo lo incluye, al final de la lista de tu programa verás «Agregar un libro a la lista…»; al abrir un libro puedes corregir sus datos, cambiar los ejemplares requeridos o retirarlo.
+:::roles admin,titular,coordinador,operativo
+### Mantener la lista de libros
+
+La coordinación de cada programa mantiene su lista: al final está «Agregar un libro a la lista…», y al abrir un libro se corrigen sus datos, se cambian los ejemplares requeridos o se retira.
+:::

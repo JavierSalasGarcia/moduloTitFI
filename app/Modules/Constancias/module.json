@@ -8,7 +8,7 @@
   "por_firmar": "App\\Modules\\Constancias\\FirmaController::porFirmar",
   "vinculacion": "App\\Modules\\Constancias\\Services\\Solicitudes::vincular",
   "consulta": [
-    {"ruta": "constancias", "descripcion": "Constancias firmadas: las que recibiste y, si eres personal, las que emitió tu departamento; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.", "palabras": "constancia constancias descargar emitidas recibí departamento folio"},
+    {"ruta": "constancias", "descripcion": "Constancias firmadas que puedes consultar; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.", "palabras": "constancia constancias descargar emitidas recibí departamento folio"},
     {"ruta": "constancias/solicitar", "descripcion": "Solicita una constancia con texto propio o un archivo de Word y envíala a firma a un titular o coordinador.", "palabras": "solicitar constancia redactar firma titular coordinador word oficio", "roles": ["admin", "titular", "coordinador", "operativo"]},
     {"ruta": "constancias/firmar", "descripcion": "Constancias que esperan tu firma.", "palabras": "firmar constancia pendiente firma", "condicion": "App\\Modules\\Constancias\\ConstanciasAccess::tieneFirmas"}
   ],

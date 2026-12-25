@@ -1,6 +1,11 @@
 Aquí se atienden las metas del Plan de Desarrollo: qué toca entregar cada trimestre, quién lo hace y qué evidencia lo comprueba.
 
-Si tienes un puesto de área, ves tus tareas en tarjetas, con la evidencia pedida, la fecha límite y el estado. Si eres profesor sin puesto de área, ves «Mis comisiones» y los «Catálogos de comisiones».
+:::roles admin,titular,coordinador,operativo
+Las tareas de tu área aparecen en tarjetas, con la evidencia pedida, la fecha límite y el estado.
+:::
+:::roles profesor
+Al entrar ves «Mis comisiones» y los «Catálogos de comisiones».
+:::
 
 ### Entregar una evidencia
 
@@ -18,7 +23,9 @@ Si tienes un puesto de área, ves tus tareas en tarjetas, con la evidencia pedid
 4. Si te invitan, pulsa «Aceptar la invitación» o «Rechazar».
 :::
 
-- Si tu cargo lo incluye, en «Evidencias por revisar» puedes aceptar una evidencia o regresarla con observaciones.
-- Si tienes un puesto de área, en «Ver todo el año» formas la comisión: invitas, cierras y envías la solicitud a los Consejos.
+:::roles admin,titular,coordinador,operativo
+- Las evidencias que te toca revisar aparecen en «Evidencias por revisar»: ahí las aceptas o las regresas con observaciones.
+- En «Ver todo el año» formas la comisión: invitas, cierras y envías la solicitud a los Consejos.
+:::
 - Con comisión aprobada, ella sube las evidencias. Sin comisión, las sube el área.
 - La fecha límite es el día 19 del último mes del trimestre; en el cuarto, el 1 de diciembre. Ocho días antes hay un recordatorio.

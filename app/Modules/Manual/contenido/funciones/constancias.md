@@ -24,4 +24,6 @@ También ves las que emitió tu departamento.
 :::
 
 - Una constancia que aún espera firma no aparece en «Constancias firmadas».
+:::roles admin,titular,coordinador,operativo,profesor
 - Las que tú debes firmar están en {{menu:firmas}}.
+:::

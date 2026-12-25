@@ -838,7 +838,7 @@
     "clave": "constancias",
     "modulo": "Constancias",
     "condicional": false,
-    "descripcion": "Constancias firmadas: las que recibiste y, si eres personal, las que emitió tu departamento; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
+    "descripcion": "Constancias firmadas que puedes consultar; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
     "centro": "constancias",
     "rutas_centro": [
      "constancias",
@@ -1633,7 +1633,7 @@
     "clave": "constancias",
     "modulo": "Constancias",
     "condicional": false,
-    "descripcion": "Constancias firmadas: las que recibiste y, si eres personal, las que emitió tu departamento; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
+    "descripcion": "Constancias firmadas que puedes consultar; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
     "centro": "constancias",
     "rutas_centro": [
      "constancias",
@@ -2427,7 +2427,7 @@
     "clave": "constancias",
     "modulo": "Constancias",
     "condicional": false,
-    "descripcion": "Constancias firmadas: las que recibiste y, si eres personal, las que emitió tu departamento; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
+    "descripcion": "Constancias firmadas que puedes consultar; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
     "centro": "constancias",
     "rutas_centro": [
      "constancias",
@@ -3116,7 +3116,7 @@
     "clave": "constancias",
     "modulo": "Constancias",
     "condicional": false,
-    "descripcion": "Constancias firmadas: las que recibiste y, si eres personal, las que emitió tu departamento; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
+    "descripcion": "Constancias firmadas que puedes consultar; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
     "centro": "constancias",
     "rutas_centro": [
      "constancias",
@@ -3875,7 +3875,7 @@
     "clave": "constancias",
     "modulo": "Constancias",
     "condicional": false,
-    "descripcion": "Constancias firmadas: las que recibiste y, si eres personal, las que emitió tu departamento; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
+    "descripcion": "Constancias firmadas que puedes consultar; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
     "centro": null,
     "rutas_centro": []
    },
@@ -4413,7 +4413,7 @@
     "clave": "constancias",
     "modulo": "Constancias",
     "condicional": false,
-    "descripcion": "Constancias firmadas: las que recibiste y, si eres personal, las que emitió tu departamento; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
+    "descripcion": "Constancias firmadas que puedes consultar; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
     "centro": null,
     "rutas_centro": []
    },
@@ -4910,7 +4910,7 @@
     "clave": "constancias",
     "modulo": "Constancias",
     "condicional": false,
-    "descripcion": "Constancias firmadas: las que recibiste y, si eres personal, las que emitió tu departamento; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
+    "descripcion": "Constancias firmadas que puedes consultar; se ordenan por fecha de emisión, fecha de firma o departamento y se descargan en PDF.",
     "centro": null,
     "rutas_centro": []
    },

@@ -19,4 +19,4 @@ Guarda quién firma los oficios, los datos de contacto y, por programa, quiénes
 - Reprogramar el previo emite de nuevo las invitaciones y el acuse.
 - El resultado «Aplazado» regresa el trámite a la propuesta de sínodo y fecha.
 - Los cambios de configuración no modifican los documentos ya emitidos.
-- Si tu función es de supervisión, puedes consultar todo; las acciones las realiza la Auxiliar de Estudios Avanzados.
+- La supervisión consulta todo; las acciones las realiza la Auxiliar de Estudios Avanzados.

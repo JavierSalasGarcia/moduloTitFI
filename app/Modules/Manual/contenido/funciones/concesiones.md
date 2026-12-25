@@ -1,4 +1,4 @@
-Este apartado reúne lo relacionado con las personas y lo que pueden hacer en la plataforma. Según tu función verás una o varias pestañas, entre ellas «Accesos especiales», «Profesores: adscripciones y cuentas» y «Cambios de perfil por validar».
+Este apartado reúne lo relacionado con las personas y lo que pueden hacer en la plataforma. Sus pestañas son «Accesos especiales», «Profesores: adscripciones y cuentas» y «Cambios de perfil por validar».
 
 :::roles admin,titular
 ### Dar un acceso especial
@@ -19,7 +19,7 @@ Como titular, concedes accesos sobre tu dependencia y solo para ciertas funcione
 
 ### Validar un cambio de perfil
 
-Si tu cargo lo incluye, aquí revisas los cambios que piden los alumnos en su grado académico, género o carrera.
+Aquí se revisan los cambios que piden los alumnos en su grado académico, género o carrera.
 
 1. En «Cambios de perfil por validar», compara lo actual con lo solicitado y lee el motivo.
 2. Si quieres, escribe un «Comentario para la persona (opcional)».

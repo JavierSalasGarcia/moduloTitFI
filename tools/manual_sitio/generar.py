@@ -34,7 +34,7 @@ ACTORES = {'egresado': 'alumno', 'sinodal-externo': 'profesor', 'jefatura-titula
 
 # Funciones que dependen de un cargo: en estos PDF solo salen las que ese público sí llega a usar…
 CON_CARGO = {
-    'alumno': ['titulacion/licenciatura', 'titulacion/libros', 'posgrado', 'posgrado/estado'],
+    'alumno': ['herramientas/mis-asistencias', 'titulacion/licenciatura', 'titulacion/libros', 'posgrado', 'posgrado/estado'],
     'profesor': ['acreditaciones', 'acreditaciones/seaes', 'acreditaciones/catalogo', 'acreditaciones/marcos', 'acreditaciones/mis', 'acreditaciones/tablero',
                  'plan-horario', 'metas', 'herramientas/asistencias', 'posgrado/asesorados', 'posgrado/comites', 'titulacion/pendientes'],
     'coordinador': ['acreditaciones', 'acreditaciones/seaes', 'acreditaciones/catalogo', 'acreditaciones/marcos', 'acreditaciones/mis', 'acreditaciones/tablero',
@@ -117,9 +117,9 @@ def convertir(md, menu, faltantes):
         if m:
             archivo = os.path.join(CAPTURAS, m.group(2) + '.jpg')
             if os.path.isfile(archivo):
-                # Las de notificaciones, más chicas y sin flotar: cada una va justo debajo de sus pasos.
-                chica = m.group(2).startswith('notificaciones/')
-                lineas += ['', '![%s](%s){width=%s}' % (m.group(1), archivo.replace('\\', '/'), '68%' if chica else '92%') + ('\\' if chica else ''), '']
+                # Las de notificaciones y justificantes, más chicas y sin flotar: cada una va justo debajo de sus pasos.
+                chica = {'notificaciones': '68%', 'justificantes': '50%'}.get(m.group(2).split('/')[0])
+                lineas += ['', '![%s](%s){width=%s}' % (m.group(1), archivo.replace('\\', '/'), chica or '92%') + ('\\' if chica else ''), '']
             else:
                 faltantes.append(m.group(2))
             continue
@@ -158,7 +158,7 @@ def guia_md(g, faltantes):
     # imprime siempre como un distintivo rojo con el icono de YouTube, visible a distancia; mientras no haya video,
     # el enlace muestra «video en preparación».
     tok = tokens_video().get(str(g['numero']))
-    t = ['', '## ' + g['titulo'], '', g['resumen'], '', '*Para: ' + g['para'] + '.*', '']
+    t = ['', '## ' + g['titulo'], '', g['resumen'], '']
     if tok:
         url = 'https://fingenieria.mx/ayuda/video/' + tok
         t += ['`\\href{' + url + '}{\\setlength{\\fboxsep}{5pt}\\colorbox[HTML]{FF0000}{\\textcolor{white}{'
@@ -208,9 +208,12 @@ def funciones(clave, catalogo, meta=None):
 
 def menu_md(catalogo, items, menu, faltantes, guias, rol, es_rol):
     t = ['', '# ' + ('Tu menú, opción por opción' if es_rol else 'Sus funciones, una por una'), '']
-    if any(i['condicional'] for i in items) and es_rol:
+    marca = 'según tu programa' if rol == 'alumno' else 'según tu cargo'
+    if any(i['condicional'] for i in items) and es_rol and rol == 'alumno':
+        t += ['Las opciones marcadas con «según tu programa» aparecen cuando te corresponden, por ejemplo al poder iniciar tu titulación.', '']
+    elif any(i['condicional'] for i in items) and es_rol:
         t += ['Las opciones marcadas con «según tu cargo» aparecen solo si tu puesto, tu programa o un encargo vigente las requieren.', '']
-    if es_rol and rol != 'admin':
+    if es_rol and rol not in ('admin', 'alumno'):
         t += ['Si un cargo o un encargo te da más opciones que las de este documento, el «Manual de uso» del sitio las explica: se arma con el menú de tu cuenta.', '']
     grupo = None
     for i in items:
@@ -219,7 +222,7 @@ def menu_md(catalogo, items, menu, faltantes, guias, rol, es_rol):
             grupo = i['grupo']
             t += ['', '## ' + g.get('etiqueta', grupo), '', g.get('frase', ''), '']
         ruta = i['ruta'].split('#')[0]
-        t += ['### ' + i['titulo'] + (' (según tu cargo)' if i['condicional'] and es_rol else ''), '',
+        t += ['### ' + i['titulo'] + (' (' + marca + ')' if i['condicional'] and es_rol and not (rol == 'alumno' and ruta.startswith('herramientas/')) else ''), '',
               '*Dónde está: ' + (menu.camino(i['ruta']) or '') + '*`\\par\\nopagebreak`{=latex}', '']
         # Captura de la pantalla de esta opción, tomada con una cuenta de ESTE rol (pantallas.py): así cada manual
         # muestra solo lo que su público ve. Una carpeta por rol porque la misma ruta se ve distinta según el rol.
@@ -249,6 +252,7 @@ def componer(clave, catalogo, guias, todos_temas):
     # «siempre» entra en los 12 PDF; en los de actor va después del tema propio, que da el título y las funciones.
     propios.sort(key=lambda kv: (not es_rol and kv[1][0].get('pdf') == 'siempre', int(kv[1][0].get('orden', 50))))
     for k, (_, cuerpo) in propios:
+        cuerpo = bloques(cuerpo, [rol])
         partes.append(convertir(cuerpo, menu, faltantes).replace('\n##', '\n#').replace('##', '#', 1) if False else convertir(cuerpo, menu, faltantes))
     if es_rol:
         subtitulo = ROLES[clave]
@@ -351,6 +355,16 @@ def verificar(catalogo, guias, todos_temas):
         errores += ['funciones/%s menciona {{menu:%s}}, que ya no está en el menú' % (f, r) for r in re.findall(r'\{\{menu:([A-Za-z0-9_/#-]*)\}\}', t) if r.split('#')[0] not in rutas]
         if t.count(':::roles') * 2 != len(re.findall(r'(?m)^:::', t)):
             errores.append('funciones/%s tiene un bloque «:::roles» sin cerrar' % f)
+    # Manual personalizado: a nadie se le habla como si fuera de otro público (docs/MANUAL.md, «Texto por rol»).
+    ajeno = re.compile(r'[Ss]i eres (?:profesor|alumn|personal|titular|coordina|bibliotec|administra)|[Ss]i coordinas|[Ss]i tu (?:cargo|puesto|función) |[Ss]i tienes un puesto')
+    del_alumno = re.compile(r'\b[Tt]us? alumn[oa]s?\b|\bel alumno\b|según tu cargo|[Ss]i das clase')
+    for clave in list(ROLES) + list(ACTORES):
+        md, seccion = componer(clave, catalogo, guias, todos_temas)[0], ''
+        for l in md.split('\n'):
+            seccion = l if l.startswith('#') else seccion
+            m = ajeno.search(l) or (del_alumno.search(l) if clave == 'alumno' else None)
+            if m:
+                errores.append('%s.pdf habla a otro público en «%s»: …%s…' % (clave, seccion.strip('# '), l[max(0, m.start() - 30):m.end() + 50]))
     claves = [p['clave'] for g in guias for t in g['tramos'] for p in t['pasos']]
     hay = sum(os.path.isfile(os.path.join(CAPTURAS, 'pasos', c + '.jpg')) for c in claves)
     avisos.append('Capturas de pasos: %d de %d (python tools/manual_sitio/capturas.py --faltantes)' % (hay, len(claves)))

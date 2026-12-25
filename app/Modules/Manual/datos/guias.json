@@ -120,8 +120,7 @@
    "resumen": "Qué comprobar antes de pedirla, quién decide y qué falta después de la autorización.",
    "para": "alumnado, coordinaciones",
    "roles": [
-    "alumno",
-    "coordinador"
+    "alumno"
    ],
    "rutas": [
     "reinscripciones"
@@ -1879,12 +1878,9 @@
    "resumen": "Qué debe decir, quién debe firmarla y cómo se comprueba que es auténtica.",
    "para": "todas las cuentas, coordinaciones",
    "roles": [
-    "alumno",
-    "profesor",
     "coordinador",
     "operativo",
     "titular",
-    "bibliotecario",
     "admin"
    ],
    "rutas": [
@@ -1905,7 +1901,7 @@
       },
       {
        "clave": "b8d0c119319fd0da",
-       "texto": "Si eres personal, coordinas o eres titular de un área, puedes pedir una. Escribe un texto que responda cuatro preguntas: quién participó, en qué actividad y con qué función la hizo, en qué fecha ocurrió y para qué la necesitas."
+       "texto": "Para pedir una, escribe un texto que responda cuatro preguntas: quién participó, en qué actividad y con qué función la hizo, en qué fecha ocurrió y para qué la necesitas."
       },
       {
        "clave": "c1dc295cf19bbace",
@@ -2046,7 +2042,7 @@
       },
       {
        "clave": "3f981ab15e511be3",
-       "texto": "Si eres coordinación, la revisas en esa misma opción, en «Esperan tu visto bueno». Pregúntate si alguien que no conoce el caso lo entendería, y si están todos los anexos."
+       "texto": "La coordinación la revisa en esa misma opción, en «Esperan tu visto bueno». Antes de enviarla, pregúntate si alguien que no conoce el caso lo entendería, y si están todos los anexos."
       },
       {
        "clave": "d7dd413b85fa5d9b",
@@ -2102,7 +2098,7 @@
       },
       {
        "clave": "91d724d54efe1a81",
-       "texto": "Si eres titular, lee el oficio antes de firmarlo, porque sale con tu nombre. Si está bien, lo firmas. Si algo falta, devuélvelo y di qué corregir."
+       "texto": "Quien es titular del área lee el oficio antes de firmarlo, porque sale con su nombre. Si está bien, lo firma. Si algo falta, lo devuelve y dice qué corregir."
       },
       {
        "clave": "080161f1c20284f3",
@@ -2211,7 +2207,7 @@
       },
       {
        "clave": "5be86c0a14a8cdb6",
-       "texto": "Si eres profesor y quieres participar en un criterio, abre su ficha, elige si te propones como responsable o como colaborador y presiona «Postularme»."
+       "texto": "Para participar en un criterio, abre su ficha, elige si te propones como responsable o como colaborador y presiona «Postularme»."
       },
       {
        "clave": "8177439a425e95a3",
@@ -2460,8 +2456,7 @@
    "para": "profesorado, coordinaciones, alumnado",
    "roles": [
     "profesor",
-    "coordinador",
-    "alumno"
+    "coordinador"
    ],
    "rutas": [
     "herramientas/asistencias"
@@ -2544,8 +2539,7 @@
    "para": "profesorado, coordinaciones, alumnado",
    "roles": [
     "profesor",
-    "coordinador",
-    "alumno"
+    "coordinador"
    ],
    "rutas": [
     "herramientas/asistencias"

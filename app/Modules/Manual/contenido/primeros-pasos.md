@@ -15,7 +15,12 @@ Traza FI es la plataforma de la Facultad de Ingeniería de la UAEMéx (Universid
 2. Escribe tu contraseña o usa el método que tengas activado: llave de acceso del dispositivo (huella o rostro), código de un solo uso o aplicación de autenticación.
 3. Si es tu primera vez, crea tu cuenta desde la página de acceso; al terminar te llega un código a tu correo para verificarla. Mientras no verifiques tu correo no podrás ver documentos ni trámites.
 
-> Las guías «¿Cómo activar tu cuenta de Traza FI?» (alumnado) y «¿Cómo activar tu cuenta de profesor y consultar tus oficios?» muestran el alta completa, pantalla por pantalla.
+:::roles alumno
+> La guía «¿Cómo activar tu cuenta de Traza FI?» muestra el alta completa, pantalla por pantalla.
+:::
+:::roles profesor
+> La guía «¿Cómo activar tu cuenta de profesor y consultar tus oficios?» muestra el alta completa, pantalla por pantalla.
+:::
 
 ## El menú
 
@@ -24,15 +29,43 @@ El menú lateral reúne tus opciones en grupos; se abre solo el grupo en el que 
 | Grupo | Qué encuentras |
 |---|---|
 | Inicio | Tu portada, tu perfil y tus notificaciones. |
-| Trámites | Apoyo de otras áreas, turnos de atención, firmas, constancias y reinscripción. |
-| Titulación de licenciatura | Tu trámite de titulación o, si eres personal o profesor, lo que te toca atender. |
-| Obtención de grado | Trámite de grado de maestría, doctorado y especialidad. |
+:::roles alumno
+| Trámites | Reinscripción, constancias, turnos de atención y apoyo de otras áreas. |
+| Mis clases | Tus materias, tu asistencia, tus exámenes y tus justificantes. |
+| Titulación de licenciatura | Tu trámite de titulación, paso a paso. Aparece cuando ya puedes iniciarlo. |
+| Obtención de grado | Tu trámite de grado de maestría, doctorado o especialidad. |
+:::
+:::roles profesor
+| Trámites | Firmas, constancias, turnos de atención y apoyo de otras áreas. |
+| Mis clases | Tus grupos, la asistencia y los acuerdos de evaluación. |
+| Titulación de licenciatura | Los trabajos que te toca asesorar, revisar o dictaminar. |
+| Obtención de grado | Tus asesorados de posgrado, sus comités y protocolos. |
+| Consejos | Los asuntos que presentas a los HH. Consejos y las menciones que te hacen. |
+| Acreditaciones | Los criterios y las comisiones de acreditación de tu carrera. |
+:::
+:::roles bibliotecario
+| Trámites | Constancias, turnos de atención y apoyo de otras áreas. |
+| Titulación de licenciatura | Los libros para donación. |
+:::
+:::roles admin,titular,coordinador,operativo
+| Trámites | Firmas, constancias, turnos de atención y apoyo de otras áreas. |
+| Titulación de licenciatura | Los trámites de titulación que atiende tu área. |
+| Obtención de grado | Los trámites de grado de maestría, doctorado y especialidad. |
 | Consejos | Solicitudes a los HH. Consejos, sesiones, actas y dictámenes. |
+:::
 | Avisos y agenda | Avisos y eventos, oficios, tu agenda, reuniones y auditorios. |
 | Comunidad | Directorio, foro, encuestas, concursos y comisiones. |
 | Documentos | Planes de estudio, archivo, calendario escolar, tus enlaces y este manual. |
 | Herramientas | Utilerías que funcionan en tu dispositivo, como el generador de QR. |
-| Gestión y Administración | Lo que administra el personal de cada área y la administración de la plataforma. |
+:::roles profesor
+| Gestión | Las metas y comisiones del Plan de Desarrollo. |
+:::
+:::roles titular,coordinador,operativo
+| Gestión | Las metas del Plan de Desarrollo, los formularios y lo que administra tu área. |
+:::
+:::roles admin
+| Gestión y Administración | Lo que administra cada área y la administración de la plataforma. |
+:::
 
 En este manual, el lugar de cada función se escribe así: {{menu:notificaciones}}. Ese texto se calcula con tu menú en el momento de leerlo.
 
@@ -44,13 +77,25 @@ En este manual, el lugar de cada función se escribe así: {{menu:notificaciones
 
 ## Lo que espera tu firma
 
-Todo documento, constancia u oficio que debas firmar llega a un solo lugar: {{menu:firmas}}, pestaña «Por firmar», sin importar de qué área venga. Al firmar, tú eliges en el documento el lugar y el tamaño de tu firma.
+:::roles alumno
+Cuando un documento necesita tu firma, por ejemplo un acuerdo de evaluación o tu trámite de titulación, te llega una notificación. Ábrela en {{menu:notificaciones}} y te lleva directo a firmarlo.
+:::
+:::roles admin,titular,coordinador,operativo,profesor,bibliotecario
+Todo documento, constancia u oficio que debas firmar llega a un solo lugar: «Por firmar», en [Firmas de documentos](firmas), sin importar de qué área venga.
+:::
+
+Al firmar, tú eliges en el documento el lugar y el tamaño de tu firma.
 
 Para no dibujarla cada vez, guárdala en {{menu:perfil}}, «Mi garabato de firma»: la trazas ahí o en tu teléfono con un código QR, y la cambias o quitas cuando quieras (guía «¿Cómo guardar tu garabato de firma?»).
 
 ## Tu perfil y la seguridad de tu cuenta
 
-- En {{menu:perfil}} actualizas tus datos, tu correo, tus preferencias de avisos y, si eres profesor, tu información académica.
+:::roles profesor
+- En {{menu:perfil}} actualizas tus datos, tu correo, tus preferencias de avisos y tu información académica.
+:::
+:::roles alumno,admin,titular,coordinador,operativo,bibliotecario
+- En {{menu:perfil}} actualizas tus datos, tu correo y tus preferencias de avisos.
+:::
 - En «Seguridad de mi cuenta» (pestaña de tu perfil) cambias tu contraseña y activas un segundo factor.
 - Nunca compartas tu contraseña ni un código que te llegue por correo. Nadie de la Facultad te los pedirá.
 - Si olvidaste tu contraseña, usa «¿Olvidaste tu contraseña?» en la página de acceso.

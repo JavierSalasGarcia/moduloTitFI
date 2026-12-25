@@ -1,4 +1,4 @@
-Aquí se preparan las reuniones de los Consejos Académico y de Gobierno, se conducen sus sesiones y se obtienen actas y dictámenes. Según tu cargo verás la pestaña «Sesiones», la pestaña «Buscar en las actas» o ambas.
+Aquí se preparan las reuniones de los Consejos Académico y de Gobierno, se conducen sus sesiones y se obtienen actas y dictámenes. Las reuniones se llevan en «Sesiones» y lo ya acordado se consulta en «Buscar en las actas».
 
 ### Llevar una reunión
 

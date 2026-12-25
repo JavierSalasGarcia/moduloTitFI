@@ -18,6 +18,8 @@ Aquí participas en los concursos de la Facultad, votas por tus obras favoritas 
 - Cada convocatoria fija cuántas obras puedes enviar y su extensión.
 - El nombre del autor se publica solo si queda en los tres primeros lugares.
 
+:::roles admin,titular
 ### Organizar un concurso
 
-Si tu cargo lo incluye, en «Gestión» usas «Nuevo concurso» y «Configurar». En «Prefiltro» revisas cada obra con «Aprobar» o «No aprobar»; el autor recibe el motivo.
+Lo hace la Subdirección Académica: en «Gestión» están «Nuevo concurso» y «Configurar». En «Prefiltro» revisas cada obra con «Aprobar» o «No aprobar»; el autor recibe el motivo.
+:::

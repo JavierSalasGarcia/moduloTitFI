@@ -23,4 +23,4 @@ Presiona «Mi QR» y muéstralo a tu profesor. Es el mismo todo el semestre y pa
 - Tienes 7 días para solicitarlo, contados desde el evento, el alta o el fin del reposo.
 - Si lo niegan, lee el motivo: puedes corregirlo una sola vez.
 - Aprobado, vale para todas tus materias de esas fechas. No te exime de exámenes ni trabajos.
-- Los detalles están en el tema «Mis asistencias y justificantes» de este manual.
+- El capítulo [Justificar tus faltas](manual/tema/justificar-faltas) lo explica completo: casos, documentos, plazos y qué hacer si te lo niegan.

@@ -4,9 +4,10 @@ Consulta qué días y a qué horas están ocupados los auditorios y las salas de
 2. Toca un día del calendario. Con «Hoy» regresas a la fecha actual.
 3. Toca una ocupación para ver su tipo y horario. Si está ligada a un evento publicado, puedes usar «+ Añadir a mi agenda».
 
+:::roles admin,titular,coordinador,operativo
 ### Apartar o liberar
 
-Si tu cargo lo incluye, también puedes apartar ese lugar:
+Las personas autorizadas en cada espacio lo apartan así:
 
 1. Arrastra sobre las horas libres. En el celular, mantén presionado y arrastra.
 2. En «Nueva reserva» completa el tipo de actividad, el detalle, el horario y la persona responsable.
@@ -22,3 +23,4 @@ Si tu cargo lo incluye, también puedes apartar ese lugar:
 
 - No se aceptan dos actividades a la misma hora en el mismo lugar.
 - Los días sin labores del Calendario Escolar no se apartan.
+:::

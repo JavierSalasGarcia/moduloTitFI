@@ -24,7 +24,7 @@ require __DIR__ . '/_estilos.php';
 <p class="man-intro">Cada guía recorre una tarea completa, con la pantalla de cada paso.</p>
 <div class="man-rejilla">
   <?php foreach ($guias as $g): ?>
-  <a class="man-tarjeta" href="<?= e(url('manual/guia/' . $g['numero'])) ?>"><strong><?= e($g['titulo']) ?></strong><small><?= e($g['para']) ?> · <?= (int) $g['pasos'] ?> pasos</small></a>
+  <a class="man-tarjeta" href="<?= e(url('manual/guia/' . $g['numero'])) ?>"><strong><?= e($g['titulo']) ?></strong><small><?= App\Core\Auth::tieneRol('admin') ? e($g['para']) . ' · ' : '' ?><?= (int) $g['pasos'] ?> pasos</small></a>
   <?php endforeach; ?>
 </div>
 <?php endif; ?>

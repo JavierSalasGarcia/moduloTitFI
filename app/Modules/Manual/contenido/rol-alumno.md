@@ -17,8 +17,9 @@ Con tu cuenta de alumna o alumno llevas en línea tus trámites escolares y reci
 | Ver mi fecha de reinscripción y mi plan de estudios | {{menu:reinscripciones}} y {{menu:planes}} | ¿Cómo consultar tu fecha de reinscripción y tu plan de estudios? |
 | Pedir altas y bajas de unidades de aprendizaje | {{menu:reinscripciones}} | ¿Cómo solicitar altas y bajas de unidades de aprendizaje? |
 | Enterarme de avisos, convocatorias y eventos | {{menu:eventos}} | — |
-| Consultar las constancias que me extendieron | {{menu:constancias}} | ¿Cómo pedir una constancia y consultar las que ya tienes? |
-| Ver mi asistencia, unirme a un grupo o pedir un justificante | {{menu:herramientas/mis-asistencias}} | — |
+| Consultar las constancias que me extendieron | {{menu:constancias}} | — |
+| Ver mi asistencia o unirme a un grupo | {{menu:herramientas/mis-asistencias}} | Capítulo «Mis materias y asistencias» |
+| Justificar una falta | {{menu:herramientas/mis-asistencias}} | Capítulo «Justificar tus faltas» |
 | Ver los temas y las fechas de examen de mis materias | {{menu:herramientas/mis-asistencias}} | ¿Cómo ver los temas y las fechas de examen de tus materias? |
 | Pedir apoyo a un área | {{menu:tickets}} | — |
 | Tomar turno para que me atiendan | {{menu:fila}} | — |
