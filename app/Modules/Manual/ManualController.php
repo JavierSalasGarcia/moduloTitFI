@@ -26,12 +26,16 @@ final class ManualController extends Controller
         $roles = Auth::roles();
         $pdfs = [];
         $temas = Manual::temas($roles, $this->mcp());
+        $ver = [];
         foreach ($this->pdfsPermitidos($temas) as $clave => $nombre) {
-            if (Manual::pdf($clave)) {
+            $ruta = Manual::pdf($clave);
+            if ($ruta) {
                 $pdfs[$clave] = $nombre;
+                // Marca de versión (fecha del archivo): hace que el navegador pida el PDF nuevo y no sirva el de la caché.
+                $ver[$clave] = (string) @filemtime($ruta);
             }
         }
-        $this->vista('index', ['titulo' => 'Manual de uso', 'guias' => Manual::guias($roles), 'menu' => Manual::menu(), 'temas' => $temas, 'pdfs' => $pdfs]);
+        $this->vista('index', ['titulo' => 'Manual de uso', 'guias' => Manual::guias($roles), 'menu' => Manual::menu(), 'temas' => $temas, 'pdfs' => $pdfs, 'ver' => $ver]);
     }
 
     /** PDF que la persona puede descargar: el de sus roles y el de cada tema de actor o del MCP que puede leer. @return array<string,string> */
@@ -78,7 +82,9 @@ final class ManualController extends Controller
             $this->noExiste();
         }
         header('Content-Type: application/pdf');
-        header('Content-Disposition: inline; filename="manual-traza-fi-' . $rol . '.pdf"');
+        header('X-Content-Type-Options: nosniff');
+        // Se descarga (no se abre incrustado): así el navegador no deja atrapada una copia vieja en su visor de PDF.
+        header('Content-Disposition: attachment; filename="manual-traza-fi-' . $rol . '.pdf"');
         header('Content-Length: ' . filesize($archivo));
         header('Cache-Control: private, no-store');
         readfile($archivo);

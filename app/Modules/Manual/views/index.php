@@ -1,12 +1,13 @@
 <?php
-/** @var array $guias @var array $menu @var array $temas @var array $pdfs */
+/** @var array $guias @var array $menu @var array $temas @var array $pdfs @var array $ver */
 use App\Modules\Manual\{Manual, Markdown};
 require __DIR__ . '/_estilos.php';
 ?>
 <p class="man-intro">Este manual se arma con tu cuenta: muestra las guías de tus roles y, opción por opción, lo que hay en <strong>tu</strong> menú. Si una opción cambia de lugar, aquí aparece donde esté ahora.</p>
 
 <?php if ($pdfs): ?>
-<p><?php foreach ($pdfs as $rol => $nombre): ?><a class="btn" href="<?= e(url('manual/pdf/' . $rol)) ?>" target="_blank" rel="noopener">Manual en PDF · <?= e($nombre) ?></a> <?php endforeach; ?></p>
+<p class="man-intro">Descarga el manual completo en PDF (se guarda en tu dispositivo; siempre es la versión más reciente).</p>
+<p><?php foreach ($pdfs as $rol => $nombre): ?><a class="btn" href="<?= e(url('manual/pdf/' . $rol) . '?v=' . ($ver[$rol] ?? '')) ?>" download="manual-traza-fi-<?= e($rol) ?>.pdf" rel="noopener">&#8681; Descargar manual en PDF · <?= e($nombre) ?></a> <?php endforeach; ?></p>
 <?php endif; ?>
 
 <?php if ($temas): ?>
