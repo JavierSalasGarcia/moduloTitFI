@@ -6,7 +6,7 @@
  * Imprime un JSON en la última línea.
  *
  *   php tools/tutoriales/preparar_reinscripcion.php reins_alumno <correo> <cuenta> <nombre> <ap_paterno> <ap_materno> <plan_version>
- *        deja al alumno ficticio en el padrón de Control Escolar y borra lo que tenga de reinscripción (número de cuenta
+ *        deja al alumno ficticio en el padrón de Servicios Escolares y borra lo que tenga de reinscripción (número de cuenta
  *        declarado, fecha y hora, solicitudes de datos y de movimientos), para empezar el video desde cero; si la cuenta
  *        ficticia ya existe, le vuelve a declarar el número de cuenta (validado contra el padrón)
  *   php tools/tutoriales/preparar_reinscripcion.php reins_cita <correo> <cuenta> <+días> <hora>

@@ -1,10 +1,10 @@
 modulo_titulo: Pagos de exámenes
 titulo: Preparar el pago de los exámenes a los profesores
 pregunta: ¿Cómo preparar el pago de los exámenes extraordinarios y a título a los profesores?
-subtitulo: Del reporte de Control Escolar a los formatos por carrera, el concentrado y las etiquetas.
+subtitulo: Del reporte de Servicios Escolares a los formatos por carrera, el concentrado y las etiquetas.
 descripcion: >-
   Para la Dirección, las Subdirecciones Académica y Administrativa y el Departamento de Contabilidad: subir el reporte de
-  Control Escolar, revisar los costos del periodo, elegir las fechas de pago y descargar los formatos por carrera, el
+  Servicios Escolares, revisar los costos del periodo, elegir las fechas de pago y descargar los formatos por carrera, el
   concentrado por profesor y las etiquetas para los sobres.
 cursos: [Personal]
 # Solo ve la guía quien puede entrar a la herramienta (la misma comprobación que protege la ruta).
@@ -22,7 +22,7 @@ antes:
   - ir: ""
 pasos:
   - decir: >-
-      El pago sale de tres datos. Los exámenes que se presentaron, que reporta Control Escolar. El costo de cada examen en ese
+      El pago sale de tres datos. Los exámenes que se presentaron, que reporta Servicios Escolares. El costo de cada examen en ese
       periodo. Y el profesor que lo aplicó. Exámenes por costo es lo que le toca a cada quien.
     hacer:
       - actor: [Renata Ejemplo, Departamento de Contabilidad]
@@ -57,7 +57,7 @@ pasos:
       - clic: "#p{pex_periodo} button:has-text('Guardar')"
       - cargar: ""
   - decir: >-
-      Después subes el reporte de Control Escolar, tal como se descargó. No le quites columnas ni lo vuelvas a guardar. En la
+      Después subes el reporte de Servicios Escolares, tal como se descargó. No le quites columnas ni lo vuelvas a guardar. En la
       misma página están los pasos para obtenerlo.
     hacer:
       - sitio: "subes"

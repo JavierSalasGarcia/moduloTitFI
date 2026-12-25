@@ -26,7 +26,7 @@ antes:
   - ir: ""
 pasos:
   - decir: >-
-      La solicitud del alumno llega a ti antes que a Control Escolar. Tú revisas cada movimiento, y tu firma es la que autoriza el
+      La solicitud del alumno llega a ti antes que a Servicios Escolares. Tú revisas cada movimiento, y tu firma es la que autoriza el
       formato que va a entregar.
     hacer:
       - actor: [Rocío Ejemplo, Coordinación]
@@ -34,7 +34,7 @@ pasos:
       - lamina: [reinscripcion, E-2, "revisas"]
       - lamina: [reinscripcion, E-3, "autoriza"]
   - decir: >-
-      No la dejes esperar. Después de tu firma, el alumno todavía debe imprimir el formato y llevarlo a Control Escolar, que también
+      No la dejes esperar. Después de tu firma, el alumno todavía debe imprimir el formato y llevarlo a Servicios Escolares, que también
       tiene una fecha de cierre.
     hacer:
       - lamina: [reinscripcion_proceso, M-1]

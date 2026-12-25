@@ -18,7 +18,7 @@ pasos:
   - decir: >-
       Para el examen de grado vuelves a proponer sínodo y fecha. Conserva a las mismas personas si puedes,
       porque ya conocen tu tesis. Cambia solo a quien no pueda continuar. Y si invitas a alguien de fuera de la
-      UAEMéx, empieza antes, porque hay que darlo de alta en Control Escolar.
+      UAEMéx, empieza antes, porque hay que darlo de alta en Servicios Escolares.
     hacer:
       - actor: [Regina Ejemplo, Egresada]
       - lamina: [grado_proceso, Q-1]

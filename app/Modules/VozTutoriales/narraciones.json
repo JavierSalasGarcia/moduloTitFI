@@ -11,9 +11,9 @@
      "texto": "¿Cómo activar tu cuenta de Traza FI?"
     },
     {
-     "clave": "20ee586de989c414",
+     "clave": "47006a71d159f568",
      "tipo": "",
-     "texto": "Tu cuenta de Traza FI une tu número de cuenta con el padrón de Control Escolar. Con ella ves tu plan, tu fecha de reinscripción y los avisos que te corresponden."
+     "texto": "Tu cuenta de Traza FI une tu número de cuenta con el padrón de Servicios Escolares. Con ella ves tu plan, tu fecha de reinscripción y los avisos que te corresponden."
     },
     {
      "clave": "e416e72a8abc94f3",
@@ -120,9 +120,9 @@
      "texto": "¿Cómo solicitar altas y bajas de unidades de aprendizaje?"
     },
     {
-     "clave": "f7ee80b7187f0956",
+     "clave": "9ff7985d48512b8f",
      "tipo": "",
-     "texto": "Tu solicitud pasa por tres manos. Tú la envías. La Coordinación la revisa y la firma. Y tú entregas el formato firmado a Control Escolar. Sin ese último paso, el cambio no existe."
+     "texto": "Tu solicitud pasa por tres manos. Tú la envías. La Coordinación la revisa y la firma. Y tú entregas el formato firmado a Servicios Escolares. Sin ese último paso, el cambio no existe."
     },
     {
      "clave": "01a27f0f3f521efc",
@@ -160,9 +160,9 @@
      "texto": "La Coordinación revisa cada movimiento por separado: uno puede proceder y otro no. Si algo se puede corregir, te la devuelve con observaciones, pero solo una vez. Atiéndelas todas antes de reenviarla, porque después ya se decide."
     },
     {
-     "clave": "73952a13b4f92784",
+     "clave": "87b55d3ac57a9929",
      "tipo": "",
-     "texto": "Cuando queda autorizada, te llega un aviso. Falta lo más importante: imprimir el formato con la firma y, antes de la fecha de cierre, entregar a Control Escolar la mitad que le corresponde y conservar la tuya como comprobante."
+     "texto": "Cuando queda autorizada, te llega un aviso. Falta lo más importante: imprimir el formato con la firma y, antes de la fecha de cierre, entregar a Servicios Escolares la mitad que le corresponde y conservar la tuya como comprobante."
     },
     {
      "clave": "970968e2c79d6769",
@@ -692,9 +692,9 @@
      "texto": "Después, tu identidad: acta de nacimiento, en copia certificada de este año, y CURP con la leyenda de validada por el Registro Civil. Si en tu certificado no aparecen Inglés C1 y C2, agrega tu constancia de inglés."
     },
     {
-     "clave": "f5edb2065728b574",
+     "clave": "df94ec7dce1c8962",
      "tipo": "",
-     "texto": "Siguen las constancias de no adeudo: la de la Biblioteca de la Facultad, la de la Biblioteca Central y la de la Dirección de Control Escolar. Esta última se pide en el Portal de alumnos, igual que el recibo de no adeudo a la Universidad."
+     "texto": "Siguen las constancias de no adeudo: la de la Biblioteca de la Facultad, la de la Biblioteca Central y la de la Dirección de Servicios Escolares. Esta última se pide en el Portal de alumnos, igual que el recibo de no adeudo a la Universidad."
     },
     {
      "clave": "4bec65a130ad0e56",
@@ -829,9 +829,9 @@
      "texto": "¿Cómo se solicita cada opción?."
     },
     {
-     "clave": "d21161e2d314d4eb",
+     "clave": "3d53179525eb4c8d",
      "tipo": "",
-     "texto": "La solicitud la llena la plataforma con tus datos y tú la firmas ahí mismo. En aprovechamiento la acompañas con tu certificado de licenciatura, del Portal de alumnos; tu historial académico, que Control Escolar firma y sella; y tu certificado de servicio social."
+     "texto": "La solicitud la llena la plataforma con tus datos y tú la firmas ahí mismo. En aprovechamiento la acompañas con tu certificado de licenciatura, del Portal de alumnos; tu historial académico, que Servicios Escolares firma y sella; y tu certificado de servicio social."
     },
     {
      "clave": "9a723c563ac4f9f5",
@@ -874,9 +874,9 @@
      "texto": "Con tu opción acreditada, reúnes los documentos de la toma de protesta. Primero, tu certificado de bachillerato; si no fue de la Universidad ni incorporado, también su constancia de autenticación. Tu acta de nacimiento, en copia certificada de este año. Y tu CURP, con la leyenda de validada por el Registro Civil."
     },
     {
-     "clave": "f5edb2065728b574",
+     "clave": "df94ec7dce1c8962",
      "tipo": "",
-     "texto": "Siguen las constancias de no adeudo: la de la Biblioteca de la Facultad, la de la Biblioteca Central y la de la Dirección de Control Escolar. Esta última se pide en el Portal de alumnos, igual que el recibo de no adeudo a la Universidad."
+     "texto": "Siguen las constancias de no adeudo: la de la Biblioteca de la Facultad, la de la Biblioteca Central y la de la Dirección de Servicios Escolares. Esta última se pide en el Portal de alumnos, igual que el recibo de no adeudo a la Universidad."
     },
     {
      "clave": "4bec65a130ad0e56",
@@ -1036,9 +1036,9 @@
      "texto": "Después, las constancias. En la biblioteca tramitas dos: la de no adeudo y la donación de un libro. Estudios Avanzados emite la de no adeudo de mobiliario y equipo. Y el coordinador de tu programa avala la de llenado de tu CVU."
     },
     {
-     "clave": "a37d8ed1b4f0a805",
+     "clave": "504a86e72bdb18d5",
      "tipo": "",
-     "texto": "Siguen tres pagos: el derecho a examen, la expedición del título y el certificado total. Pide las referencias en Control Escolar. Súmales nueve fotografías, de dos tamaños distintos; la tesis corregida; y un resumen de cinco cuartillas como máximo. En doctorado se agrega la evidencia de tu artículo aceptado o capítulo de libro."
+     "texto": "Siguen tres pagos: el derecho a examen, la expedición del título y el certificado total. Pide las referencias en Servicios Escolares. Súmales nueve fotografías, de dos tamaños distintos; la tesis corregida; y un resumen de cinco cuartillas como máximo. En doctorado se agrega la evidencia de tu artículo aceptado o capítulo de libro."
     },
     {
      "clave": "438d2b66252aac17",
@@ -1081,9 +1081,9 @@
      "texto": "¿Cómo proponer tu sínodo y la fecha de tu examen de grado?."
     },
     {
-     "clave": "3d6aa04bf97e90ce",
+     "clave": "d7b757360d0ce392",
      "tipo": "",
-     "texto": "Para el examen de grado vuelves a proponer sínodo y fecha. Conserva a las mismas personas si puedes, porque ya conocen tu tesis. Cambia solo a quien no pueda continuar. Y si invitas a alguien de fuera de la UAEMéx, empieza antes, porque hay que darlo de alta en Control Escolar."
+     "texto": "Para el examen de grado vuelves a proponer sínodo y fecha. Conserva a las mismas personas si puedes, porque ya conocen tu tesis. Cambia solo a quien no pueda continuar. Y si invitas a alguien de fuera de la UAEMéx, empieza antes, porque hay que darlo de alta en Servicios Escolares."
     },
     {
      "clave": "d8bd32b4ab331ded",
@@ -1136,9 +1136,9 @@
      "texto": "El sínodo decide el resultado: aprobado por unanimidad, aprobado por mayoría o aplazado. Si es aplazado, propones otra fecha y lo presentas de nuevo."
     },
     {
-     "clave": "a15ea63027d5f837",
+     "clave": "7920628fc97efe91",
      "tipo": "",
-     "texto": "Si aprobaste, no celebres todavía sin hacer esto: tienes cuarenta y ocho horas para registrar tu grado en el SICDE, el portal de alumnos de Control Escolar. Te dará un folio; anótalo en tu trámite, porque sin él no se cierra tu expediente."
+     "texto": "Si aprobaste, no celebres todavía sin hacer esto: tienes cuarenta y ocho horas para registrar tu grado en el SICDE, el portal de alumnos de Servicios Escolares. Te dará un folio; anótalo en tu trámite, porque sin él no se cierra tu expediente."
     },
     {
      "clave": "d748f192a5c36fcf",
@@ -1461,14 +1461,14 @@
      "texto": "¿Cómo revisar las solicitudes de altas y bajas de tus alumnos?"
     },
     {
-     "clave": "75a9ae9f07d265f3",
+     "clave": "993fc0e809de6a52",
      "tipo": "",
-     "texto": "La solicitud del alumno llega a ti antes que a Control Escolar. Tú revisas cada movimiento, y tu firma es la que autoriza el formato que va a entregar."
+     "texto": "La solicitud del alumno llega a ti antes que a Servicios Escolares. Tú revisas cada movimiento, y tu firma es la que autoriza el formato que va a entregar."
     },
     {
-     "clave": "fec241f67827c51b",
+     "clave": "51ca24dd244cd356",
      "tipo": "",
-     "texto": "No la dejes esperar. Después de tu firma, el alumno todavía debe imprimir el formato y llevarlo a Control Escolar, que también tiene una fecha de cierre."
+     "texto": "No la dejes esperar. Después de tu firma, el alumno todavía debe imprimir el formato y llevarlo a Servicios Escolares, que también tiene una fecha de cierre."
     },
     {
      "clave": "dbbf27161f8a4ee3",
@@ -3087,9 +3087,9 @@
      "texto": "¿Cómo preparar el pago de los exámenes extraordinarios y a título a los profesores?"
     },
     {
-     "clave": "84fad31f6c77336e",
+     "clave": "06c752926ba33925",
      "tipo": "",
-     "texto": "El pago sale de tres datos. Los exámenes que se presentaron, que reporta Control Escolar. El costo de cada examen en ese periodo. Y el profesor que lo aplicó. Exámenes por costo es lo que le toca a cada quien."
+     "texto": "El pago sale de tres datos. Los exámenes que se presentaron, que reporta Servicios Escolares. El costo de cada examen en ese periodo. Y el profesor que lo aplicó. Exámenes por costo es lo que le toca a cada quien."
     },
     {
      "clave": "c1cade22f9e1d313",
@@ -3102,9 +3102,9 @@
      "texto": "Los costos y los firmantes están en «Configuración», separados por periodo. Al añadir uno nuevo, empieza con los datos del anterior y cambias solo lo que haga falta. Lo que ya pagaste no se modifica."
     },
     {
-     "clave": "d8fedd36f571e237",
+     "clave": "747b805d0b084fcd",
      "tipo": "",
-     "texto": "Después subes el reporte de Control Escolar, tal como se descargó. No le quites columnas ni lo vuelvas a guardar. En la misma página están los pasos para obtenerlo."
+     "texto": "Después subes el reporte de Servicios Escolares, tal como se descargó. No le quites columnas ni lo vuelvas a guardar. En la misma página están los pasos para obtenerlo."
     },
     {
      "clave": "f0a24c5642c922fe",

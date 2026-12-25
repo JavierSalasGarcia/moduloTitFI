@@ -17,7 +17,7 @@ antes:
   - ir: login
 pasos:
   - decir: >-
-      Tu cuenta de Traza FI une tu número de cuenta con el padrón de Control Escolar. Con ella ves tu plan, tu fecha de
+      Tu cuenta de Traza FI une tu número de cuenta con el padrón de Servicios Escolares. Con ella ves tu plan, tu fecha de
       reinscripción y los avisos que te corresponden.
     hacer:
       - actor: [Regina Ejemplo, Alumna]

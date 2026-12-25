@@ -21,8 +21,8 @@ En total: 24 párrafos nuevos por grabar y 26 animaciones sobre párrafos que ya
 
 El video es una cadena de formularios y no dice para qué sirve la cuenta.
 
-- **Inicio.** Tu número de cuenta viaja al padrón de Control Escolar y regresa con tu carrera y tu plan. De ahí salen tres tarjetas: fecha de reinscripción, plan de estudios y avisos.
-  - Párrafo nuevo (31 palabras): «Tu cuenta une tu número de cuenta con el padrón de Control Escolar. Con ella, Traza FI te muestra tu plan, tu fecha de reinscripción y los avisos que te corresponden.»
+- **Inicio.** Tu número de cuenta viaja al padrón de Servicios Escolares y regresa con tu carrera y tu plan. De ahí salen tres tarjetas: fecha de reinscripción, plan de estudios y avisos.
+  - Párrafo nuevo (31 palabras): «Tu cuenta une tu número de cuenta con el padrón de Servicios Escolares. Con ella, Traza FI te muestra tu plan, tu fecha de reinscripción y los avisos que te corresponden.»
 
 ### 2. ¿Cómo consultar tu fecha de reinscripción y tu plan de estudios?
 
@@ -148,7 +148,7 @@ Falta decir qué gana el profesor con la cuenta.
 El recorrido de la solicitud ya está dibujado en el video 3; aquí se ve desde la Coordinación.
 
 - **Inicio.** Variante de la lámina A del video 3, con la Coordinación resaltada.
-  - Párrafo nuevo (31 palabras): «La solicitud del alumno llega a ti antes que a Control Escolar. Tú revisas cada movimiento, y tu firma es la que autoriza el formato que el alumno va a entregar.»
+  - Párrafo nuevo (31 palabras): «La solicitud del alumno llega a ti antes que a Servicios Escolares. Tú revisas cada movimiento, y tu firma es la que autoriza el formato que el alumno va a entregar.»
 - **Sobre el párrafo 5.** Dos salidas: devolver, una sola vez, o decidir. Al regresar la solicitud, solo queda decidir.
   - Sin párrafo nuevo.
 

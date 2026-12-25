@@ -9,7 +9,7 @@ antes:
 pasos:
   - decir: >-
       La solicitud la llena la plataforma con tus datos y tú la firmas ahí mismo. En aprovechamiento la acompañas con tu
-      certificado de licenciatura, del Portal de alumnos; tu historial académico, que Control Escolar firma y sella; y
+      certificado de licenciatura, del Portal de alumnos; tu historial académico, que Servicios Escolares firma y sella; y
       tu certificado de servicio social.
     hacer:
       - actor: [Regina Ejemplo, Pasante]

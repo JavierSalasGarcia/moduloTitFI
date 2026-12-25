@@ -27,7 +27,7 @@ pasos:
       - lamina: [titulacion_proceso, AD-3, "aparecen"]
   - decir: >-
       Siguen las constancias de no adeudo: la de la Biblioteca de la Facultad, la de la Biblioteca Central y la de la
-      Dirección de Control Escolar. Esta última se pide en el Portal de alumnos, igual que el recibo de no adeudo a la
+      Dirección de Servicios Escolares. Esta última se pide en el Portal de alumnos, igual que el recibo de no adeudo a la
       Universidad.
     hacer:
       - lamina: [titulacion_proceso, AE-1]

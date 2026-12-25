@@ -49,7 +49,7 @@ pasos:
       - lamina: [grado_proceso, W-3, "aplazado"]
   - decir: >-
       Si aprobaste, no celebres todavía sin hacer esto: tienes cuarenta y ocho horas para registrar tu grado en
-      el SICDE, el portal de alumnos de Control Escolar. Te dará un folio; anótalo en tu trámite, porque sin él
+      el SICDE, el portal de alumnos de Servicios Escolares. Te dará un folio; anótalo en tu trámite, porque sin él
       no se cierra tu expediente.
     hacer:
       - lamina: [grado, C-1]

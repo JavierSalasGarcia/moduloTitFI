@@ -5,7 +5,7 @@ subtitulo: Qué comprobar antes de pedirla, quién decide y qué falta después 
 descripcion: >-
   Para alumnos y coordinaciones: capturar las altas y bajas de unidades de aprendizaje o una baja temporal, enviarlas a
   revisión, la decisión de la Coordinación con una sola devolución posible, y el formato autorizado con código QR que se
-  entrega a Control Escolar.
+  entrega a Servicios Escolares.
 cursos: [Alumnos, Coordinaciones]
 datos:
   correo: regina.ejemplo@uaemex.mx
@@ -23,7 +23,7 @@ antes:
 pasos:
   - decir: >-
       Tu solicitud pasa por tres manos. Tú la envías. La Coordinación la revisa y la firma. Y tú entregas el formato firmado a
-      Control Escolar. Sin ese último paso, el cambio no existe.
+      Servicios Escolares. Sin ese último paso, el cambio no existe.
     hacer:
       - actor: [Regina Ejemplo, Alumna]
       - lamina: [reinscripcion, A-1]
@@ -89,7 +89,7 @@ pasos:
       - lamina: [reinscripcion, F-2, "Atiéndelas"]
       - lamina: [reinscripcion, F-3, "decide"]
   - decir: >-
-      Cuando queda autorizada, te llega un aviso. Falta lo más importante: imprimir el formato con la firma y, antes de la fecha de cierre, entregar a Control Escolar la mitad
+      Cuando queda autorizada, te llega un aviso. Falta lo más importante: imprimir el formato con la firma y, antes de la fecha de cierre, entregar a Servicios Escolares la mitad
       que le corresponde y conservar la tuya como comprobante.
     hacer:
       - preparar: [reins_autoriza, "{correo}", "{revisa}"]
