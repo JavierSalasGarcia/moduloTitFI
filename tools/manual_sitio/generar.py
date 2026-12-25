@@ -160,8 +160,7 @@ def guia_md(g, faltantes):
     if tok:
         url = 'https://fingenieria.mx/ayuda/video/' + tok
         t += ['`\\href{' + url + '}{\\setlength{\\fboxsep}{5pt}\\colorbox[HTML]{FF0000}{\\textcolor{white}{'
-              '\\raisebox{-1.6pt}{\\includegraphics[height=10pt]{' + ICONO_YT + '}}~~\\textbf{Video}~~'
-              'Ver el tutorial en YouTube}}}`{=latex}', '']
+              '\\raisebox{-1.6pt}{\\includegraphics[height=10pt]{' + ICONO_YT + '}}~~\\textbf{Video}}}}`{=latex}', '']
     for tramo in g['tramos']:
         if tramo['titulo']:
             t += ['### ' + tramo['titulo'], '']
