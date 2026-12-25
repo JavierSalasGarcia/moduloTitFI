@@ -335,14 +335,14 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
       <?php endif; ?>
       </div>
       <?php if ($ev['externos']): ?>
-        <div class="pos-nota" id="externos"><strong>Hay sinodales externos.</strong> Verifica que estén registrados en el Sistema de Control Escolar y que tengan firma electrónica para el SICDE.
+        <div class="pos-nota" id="externos"><strong>Hay sinodales externos.</strong> Verifica que estén registrados en el Sistema de Servicios Escolares y que tengan firma electrónica para el SICDE.
           <?php if ($abierto && !$ev['hecho'][2]): ?>
           <form method="post" action="<?= url($gbase . '/externos') ?>" style="margin-top:8px">
             <?= $csrf ?>
             <input type="hidden" name="accion" value="<?= $ev['externosAlta'] ? 'quitar' : 'marcar' ?>">
-            <button class="btn btn-mini <?= $ev['externosAlta'] ? '' : 'btn-primario' ?>" type="submit"><?= $ev['externosAlta'] ? 'Desmarcar «externos dados de alta»' : 'Marcar: externos dados de alta en Control Escolar' ?></button>
+            <button class="btn btn-mini <?= $ev['externosAlta'] ? '' : 'btn-primario' ?>" type="submit"><?= $ev['externosAlta'] ? 'Desmarcar «externos dados de alta»' : 'Marcar: externos dados de alta en Servicios Escolares' ?></button>
           </form>
-          <?php elseif ($ev['externosAlta']): ?><br><span class="pos-estado pos-e-ok">Externos dados de alta en Control Escolar</span><?php endif; ?>
+          <?php elseif ($ev['externosAlta']): ?><br><span class="pos-estado pos-e-ok">Externos dados de alta en Servicios Escolares</span><?php endif; ?>
         </div>
       <?php endif; ?>
 

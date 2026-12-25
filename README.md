@@ -139,7 +139,7 @@ ni deben subirse a la carpeta pública). Las contraseñas de las cuentas demo no
 
 - **Recursos (menú configurable)**: el administrador, desde «Recursos del menú»,
   publica archivos (Calendario Escolar, Plantillas de Salones…) o enlaces externos
-  (Control Escolar). Cada entrada aparece en la sección RECURSOS del menú y abre una
+  (Servicios Escolares). Cada entrada aparece en la sección RECURSOS del menú y abre una
   ficha con descripción, notas del administrador y **notas personales editables** de
   cada usuario (p. ej. «Inscribirme el 22 de julio»).
 - **Avisos y eventos → Mi Calendario**: los departamentos emiten avisos de reuniones o

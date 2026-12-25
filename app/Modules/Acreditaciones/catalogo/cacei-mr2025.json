@@ -10,12 +10,12 @@
    "entradas": [
     {
      "dato": "Convocatoria de ingreso, requisitos y perfil de ingreso vigentes",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Una vez al año, al publicarse"
     },
     {
      "dato": "Estadística de aspirantes, aceptados e inscritos por sexo y procedencia",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Corte de febrero"
     },
     {
@@ -25,7 +25,7 @@
     },
     {
      "dato": "Casos de excepción a los requisitos, si los hubo",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Corte de febrero"
     }
    ],
@@ -39,7 +39,7 @@
     "Documenta cómo se capacita a quienes hacen la promoción."
    ],
    "areas": [
-    "Control Escolar entrega la estadística y la normatividad de ingreso."
+    "Servicios Escolares entrega la estadística y la normatividad de ingreso."
    ],
    "cortes": {
     "A": [
@@ -75,12 +75,12 @@
    "entradas": [
     {
      "dato": "Normatividad universitaria de revalidación, equivalencia y movilidad",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Una vez; se actualiza si cambia"
     },
     {
      "dato": "Casos atendidos en el año (revalidaciones, equivalencias, movilidad)",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Corte de febrero"
     }
    ],
@@ -92,7 +92,7 @@
     "Prepara la relación anual de casos por tipo."
    ],
    "areas": [
-    "Control Escolar entrega la relación de casos y los dictámenes."
+    "Servicios Escolares entrega la relación de casos y los dictámenes."
    ],
    "cortes": {
     "A": [],
@@ -136,7 +136,7 @@
     "Integra las constancias de capacitación del año."
    ],
    "areas": [
-    "Control Escolar describe cómo resguarda los expedientes."
+    "Servicios Escolares describe cómo resguarda los expedientes."
    ],
    "cortes": {
     "A": [],
@@ -220,12 +220,12 @@
    "entradas": [
     {
      "dato": "Índices por cohorte: reprobación, rezago, retención, abandono, eficiencia terminal y titulación",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Cada corte, un mes después del cierre de calificaciones"
     },
     {
      "dato": "Reprobación por unidad de aprendizaje y por grupo",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Cada corte"
     },
     {
@@ -235,12 +235,12 @@
     },
     {
      "dato": "Medidas de respaldo y seguridad de la información escolar",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Una vez; se actualiza si cambia"
     }
    ],
    "responsable": [
-    "Convierte los datos de Control Escolar en una tabla por cohorte que conserve las tres últimas generaciones.",
+    "Convierte los datos de Servicios Escolares en una tabla por cohorte que conserve las tres últimas generaciones.",
     "Presenta el análisis del semestre a las academias y anota los acuerdos.",
     "Registra como hallazgo cada índice que empeore o no alcance su meta.",
     "Da seguimiento a las estrategias acordadas y reporta su resultado en el corte siguiente."
@@ -250,7 +250,7 @@
     "Identifica las cinco unidades de aprendizaje con mayor reprobación."
    ],
    "areas": [
-    "Control Escolar entrega los datos un mes después del cierre del semestre.",
+    "Servicios Escolares entrega los datos un mes después del cierre del semestre.",
     "Tutoría académica recibe la lista de unidades con mayor reprobación."
    ],
    "cortes": {
@@ -664,7 +664,7 @@
     },
     {
      "dato": "Estudiantes en movilidad y cursos tomados fuera de la carrera",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Corte de febrero"
     },
     {
@@ -681,7 +681,7 @@
     "Prepara la tabla de optativas y movilidad del año."
    ],
    "areas": [
-    "Control Escolar entrega los datos de movilidad."
+    "Servicios Escolares entrega los datos de movilidad."
    ],
    "cortes": {
     "A": [
@@ -794,7 +794,7 @@
     },
     {
      "dato": "Padrón de egresados con datos de contacto",
-     "fuente": "Control Escolar y Titulación",
+     "fuente": "Servicios Escolares y Titulación",
      "cuando": "Una vez al año"
     }
    ],
@@ -937,7 +937,7 @@
     },
     {
      "dato": "Calificaciones del curso para contrastar",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Cada corte"
     }
    ],
@@ -1129,7 +1129,7 @@
    "entradas": [
     {
      "dato": "Matrícula por semestre y grupos abiertos",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Cada corte"
     },
     {
@@ -1152,7 +1152,7 @@
     "Prepara la tabla de cursos, grupos y profesores del semestre."
    ],
    "areas": [
-    "Control Escolar entrega la matrícula."
+    "Servicios Escolares entrega la matrícula."
    ],
    "cortes": {
     "A": [

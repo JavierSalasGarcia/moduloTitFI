@@ -494,7 +494,7 @@ final class GestionController extends PosgradoBase
         redirigir($volver);
     }
 
-    /** Renglón «externos dados de alta en Control Escolar». */
+    /** Renglón «externos dados de alta en Servicios Escolares». */
     public function externos(string $id): void
     {
         $t = $this->tramite($id, true);
@@ -504,7 +504,7 @@ final class GestionController extends PosgradoBase
             PosgradoRepository::evento((int) $t['id'], Auth::id(), 'externos', 'Se desmarcó el alta de sinodales externos.', false);
         } else {
             PosgradoRepository::guardarHito((int) $t['id'], 'externos', ['fecha' => date('Y-m-d')], Auth::id());
-            PosgradoRepository::evento((int) $t['id'], Auth::id(), 'externos', 'Sinodales externos verificados en Control Escolar.');
+            PosgradoRepository::evento((int) $t['id'], Auth::id(), 'externos', 'Sinodales externos verificados en Servicios Escolares.');
         }
         Audit::record('posgrado::externos', 'correcto', 'Trámite ' . (int) $t['id']);
         $this->sincronizar((int) $t['id']);
@@ -578,7 +578,7 @@ final class GestionController extends PosgradoBase
         }
         $cargos = Services\Presidencia::asignar($miembros, $ingreso, range(0, Catalogo::SINODO_PROPIETARIOS - 1));
         array_push($faltas, ...($modalidad === 'virtual' ? [] : ReglasExamen::problemasVocal((int) $t['id'], $miembros, $cargos, $fecha)));
-        // Formato 26 de Control Escolar: «De faltar cualquiera de los puntos anteriores, la evaluación no puede ser programada».
+        // Formato 26 de Servicios Escolares: «De faltar cualquiera de los puntos anteriores, la evaluación no puede ser programada».
         $marcas = (array) ($ev['hitos']['revision']['datos']['marcas'] ?? []);
         if (array_diff(Catalogo::casillasRevision(), array_keys(array_filter($marcas))) || Flujo::estadoFirma($ev['firmas'], 'revision') !== 'firmado') {
             $faltas[] = 'el formato de revisión para autorización de evaluación de grado (26) debe tener todas sus casillas marcadas y estar firmado';
@@ -732,7 +732,7 @@ final class GestionController extends PosgradoBase
         PosgradoRepository::evento((int) $t['id'], Auth::id(), 'resultado', 'Resultado del examen: ' . Catalogo::resultados()[$resultado] . '.');
         Audit::record('posgrado::resultado', 'correcto', 'Trámite ' . (int) $t['id'] . ' ' . $resultado);
         $t = $this->sincronizar((int) $t['id']);
-        Aviso::egresado($t, '¡Felicidades! Aprobaste tu examen definitivo', 'Recuerda registrar tu grado electrónico en el portal de alumnos de Control Escolar en máximo 48 horas y capturar el folio de seguimiento del SICDE en tu trámite ' . $t['folio'] . '.');
+        Aviso::egresado($t, '¡Felicidades! Aprobaste tu examen definitivo', 'Recuerda registrar tu grado electrónico en el portal de alumnos de Servicios Escolares en máximo 48 horas y capturar el folio de seguimiento del SICDE en tu trámite ' . $t['folio'] . '.');
         flash('exito', 'Resultado registrado.');
         redirigir($volver);
     }

@@ -51,7 +51,7 @@ try {
         'El H. Consejo Académico avala el año sabático del Dr. José Antonio Pérez Gómez para los periodos 2099-A y 2099-B.', 'Se aprueba el Acuerdo del H. Consejo Académico.');
     $nuevo('profesor', 2, '<p>La Dra. María Torres, profesora de tiempo completo, presenta el dictamen del comité curricular.</p>', $word,
         'El H. Consejo Académico avala la integración del Comité Curricular.', 'No se aprueba el aval del H. Consejo Académico en virtud de que no se apega a la estructura del Plan Curricular.');
-    $nuevo('alumno', 1, '<p>La M. en C. Lorena Díaz, Jefa del Departamento de Control Escolar, solicita a los H.H. Consejos autorizar el examen especial de los siguientes alumnos.</p>',
+    $nuevo('alumno', 1, '<p>La M. en C. Lorena Díaz, Jefa del Departamento de Servicios Escolares, solicita a los H.H. Consejos autorizar el examen especial de los siguientes alumnos.</p>',
         '<table><tr><th>Nombre</th><th>Número de cuenta</th><th>UA</th></tr><tr><td>Ana Pérez Luna</td><td>2012345</td><td>Cálculo Integral</td></tr><tr><td>Luis Mora Ríos</td><td>2054321</td><td>Álgebra Lineal</td></tr></table>',
         'El H. Consejo Académico avala los exámenes especiales. En el caso de Luis Mora Ríos, no se avala por no cumplir el requisito.', 'Se aprueba el Acuerdo del H. Consejo Académico.');
     $nuevo('general', 1, '<p>Consideración para la recepción de solicitudes a los H. H. Consejos Académico y de Gobierno</p>', '', '', 'El H. Consejo de Gobierno acuerda que todas las solicitudes deberán tener el Vo. Bo. del Coordinador.');

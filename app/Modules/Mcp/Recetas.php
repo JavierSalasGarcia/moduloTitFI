@@ -298,7 +298,7 @@ T,
                 'controlador' => 'app/Modules/Herramientas/PagosExamenes.php',
                 'campos' => ['costo_unitario', 'costo_titulo', 'costo_segundo', 'centro_costo', 'proyecto', 'elaboro', 'autorizo', 'cotejo'],
                 'texto' => <<<'T'
-Solo para la Dirección, las Subdirecciones Académica y Administrativa y el Departamento de Contabilidad. Con el reporte de referencias de Control Escolar arma, por periodo, la relación de pago de exámenes (extraordinarios, a título de suficiencia y de segundo curso, cada tipo con su costo y su cuaderno) que firman los profesores al recibir el dinero.
+Solo para la Dirección, las Subdirecciones Académica y Administrativa y el Departamento de Contabilidad. Con el reporte de referencias de Servicios Escolares arma, por periodo, la relación de pago de exámenes (extraordinarios, a título de suficiencia y de segundo curso, cada tipo con su costo y su cuaderno) que firman los profesores al recibir el dinero.
 CONSULTAR: trazafi_abrir herramientas/pagos-examenes muestra los exámenes, profesores e importe del último periodo; con parametros periodo (2026A), desde y hasta (AAAA-MM-DD, opcionales, inclusive) muestra otro periodo o solo lo que los alumnos pagaron entre esas fechas. herramientas/pagos-examenes/configuracion muestra los costos, firmantes y reportes subidos de cada periodo.
    Cada descarga se numera desde el renglón 1 con lo que abarca el periodo o intervalo elegido.
 CAMBIAR LOS COSTOS O FIRMANTES de un periodo: trazafi_enviar con ruta "herramientas/pagos-examenes/configuracion/{periodo}" (por ejemplo configuracion/2026A) y campos:

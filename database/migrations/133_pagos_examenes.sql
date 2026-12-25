@@ -1,5 +1,5 @@
 -- «Pagos de exámenes» (docs/PAGOS_EXAMENES.md): exámenes extraordinarios pagados, por periodo y por corte, ya sumados por
--- carrera, profesor y materia. Sale del reporte de referencias de Control Escolar; aquí no se guarda ningún dato de alumnos:
+-- carrera, profesor y materia. Sale del reporte de referencias de Servicios Escolares; aquí no se guarda ningún dato de alumnos:
 -- de cada pago solo queda una huella de su referencia, para que un corte posterior no lo vuelva a contar. Repetible.
 SET NAMES utf8mb4;
 

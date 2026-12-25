@@ -1,4 +1,4 @@
-Desde aquí pides altas y bajas de unidades de aprendizaje, o una baja temporal, y descargas tu formato autorizado para Control Escolar. Arriba ves si la captura está abierta y hasta cuándo. Abajo hay un recuadro por solicitud: la de tu licenciatura y, si tu plan las tiene, Inglés y Propedéuticas, que se piden aparte.
+Desde aquí pides altas y bajas de unidades de aprendizaje, o una baja temporal, y descargas tu formato autorizado para Servicios Escolares. Arriba ves si la captura está abierta y hasta cuándo. Abajo hay un recuadro por solicitud: la de tu licenciatura y, si tu plan las tiene, Inglés y Propedéuticas, que se piden aparte.
 
 ### Enviar tu solicitud
 
@@ -12,7 +12,7 @@ Desde aquí pides altas y bajas de unidades de aprendizaje, o una baja temporal,
 
 1. Si vuelve con observaciones, aparece en tus pendientes: presiona «Corregir y reenviar». Es tu única corrección.
 2. Cuando diga que está autorizada, presiona «Formato para imprimir».
-3. Recórtalo por la línea punteada, entrega la «Copia para Control Escolar» y conserva la otra mitad.
+3. Recórtalo por la línea punteada, entrega la «Copia para Servicios Escolares» y conserva la otra mitad.
 
 - Una vez enviada, solo la modificas si te la devuelven.
 - Necesitas tu número de cuenta validado; se registra en {{menu:perfil}}.

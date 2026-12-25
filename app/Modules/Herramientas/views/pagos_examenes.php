@@ -23,11 +23,11 @@ $marcada = static fn(string $campo, string $v): string => !isset($_GET[$campo]) 
 <div class="pex">
   <section class="card">
     <h2>1. Cargar el reporte</h2>
-    <p style="margin:0">Sube el <strong>datos.xlsx</strong> del reporte de referencias de Control Escolar. Puedes subirlo las veces que quieras: solo entran los exámenes (extraordinarios y a título de suficiencia) que no estaban y ningún pago se cuenta dos veces.</p>
+    <p style="margin:0">Sube el <strong>datos.xlsx</strong> del reporte de referencias de Servicios Escolares. Puedes subirlo las veces que quieras: solo entran los exámenes (extraordinarios y a título de suficiencia) que no estaban y ningún pago se cuenta dos veces.</p>
     <details>
       <summary>Cómo obtener el archivo</summary>
       <ol class="pex-pasos">
-        <li>En el sistema de referencias de Control Escolar entra a <strong>Reportes</strong>.</li>
+        <li>En el sistema de referencias de Servicios Escolares entra a <strong>Reportes</strong>.</li>
         <li>Elige <strong>Organismo académico</strong> «Facultad de Ingeniería» y el <strong>Periodo</strong>. Deja lo demás en «Todos».</li>
         <li>Espera de dos a tres minutos sin cambiar nada; más filtros no lo aceleran.</li>
         <li>Descarga con la flecha hacia abajo y sube aquí el archivo tal como se guardó.</li>

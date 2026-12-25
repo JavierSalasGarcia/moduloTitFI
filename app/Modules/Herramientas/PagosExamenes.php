@@ -141,7 +141,7 @@ final class PagosExamenes
             throw new RuntimeException('Este servidor no puede leer archivos de Excel.');
         }
         if (strtolower(pathinfo($nombre, PATHINFO_EXTENSION)) !== 'xlsx') {
-            throw new RuntimeException('El archivo debe ser el libro de Excel (.xlsx) que descarga el reporte de Control Escolar.');
+            throw new RuntimeException('El archivo debe ser el libro de Excel (.xlsx) que descarga el reporte de Servicios Escolares.');
         }
         $tam = @filesize($ruta);
         if (!$tam || $tam > self::MAX_BYTES) {

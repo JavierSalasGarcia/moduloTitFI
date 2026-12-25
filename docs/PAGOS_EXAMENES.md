@@ -12,7 +12,7 @@ concentrado por profesor y las etiquetas para los sobres.
 
 ## De dónde salen los datos
 
-Del sistema de referencias de Control Escolar (Reportes). Traza no puede consultarlo: está en la red de la Universidad y pide la
+Del sistema de referencias de Servicios Escolares (Reportes). Traza no puede consultarlo: está en la red de la Universidad y pide la
 sesión de la persona. Por eso los pagos se agregan subiendo el archivo `datos.xlsx` que ese reporte descarga.
 
 **Filtros recomendados** (medidos el 23-dic-2026 con 2026B y 2026A):

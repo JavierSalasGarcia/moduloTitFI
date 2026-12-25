@@ -11,7 +11,7 @@ use Throwable;
 
 /**
  * Vigencia de la firma electrónica institucional de la UAEMéx (la del SICDE, con la que los sinodales firman el acta en
- * Control Escolar; se consulta en https://fise.uaemex.mx/). No es el sello que estampa Traza FI en sus documentos.
+ * Servicios Escolares; se consulta en https://fise.uaemex.mx/). No es el sello que estampa Traza FI en sus documentos.
  *
  * La persona la declara en «Mi perfil» (usuarios.fise_vigencia) o, si es sinodal de posgrado, al firmar el visto bueno.
  * Cuando falta un mes o menos para que venza, recibe un aviso en su bandeja de Notificaciones, una sola vez por fecha
@@ -123,7 +123,7 @@ final class FirmaUaemex
             $email,
             ($vencida ? 'Tu firma electrónica UAEMéx venció el ' : 'Tu firma electrónica UAEMéx vence el ') . self::fechaLarga($vigencia),
             ($vencida ? 'Tu firma electrónica UAEMéx venció el ' : 'Tu firma electrónica UAEMéx vence el ') . self::fechaLarga($vigencia)
-                . '; renuévala en ' . self::URL . ' y actualiza la fecha en Mi perfil. Es la firma con la que se firman las actas en el SICDE de Control Escolar.',
+                . '; renuévala en ' . self::URL . ' y actualiza la fecha en Mi perfil. Es la firma con la que se firman las actas en el SICDE de Servicios Escolares.',
             url('perfil') . '#firma-uaemex',
             'perfil'
         );
@@ -174,7 +174,7 @@ final class FirmaUaemex
             $estado = $vig === null ? 'no tiene vigencia registrada en Traza FI' : ($vig < $hoy ? 'venció el ' . self::fechaLarga($vig) : 'vence el ' . self::fechaLarga($vig) . ', antes del examen');
             $cuando = $limite >= $hoy ? 'a más tardar el ' . self::fechaLarga($limite) . ' (' . self::DIAS_ANTES_EXAMEN . ' días naturales antes del examen)' : 'de inmediato: faltan menos de ' . self::DIAS_ANTES_EXAMEN . ' días para el examen';
             $texto = 'Se programó el ' . $examen . ' de ' . $alumno . ' para el ' . self::fechaLarga($fechaExamen) . ' y usted forma parte del sínodo. '
-                . 'Su firma electrónica UAEMéx (FISE, con la que se firma el acta en el SICDE de Control Escolar) ' . $estado . ".\n\n"
+                . 'Su firma electrónica UAEMéx (FISE, con la que se firma el acta en el SICDE de Servicios Escolares) ' . $estado . ".\n\n"
                 . 'Renuévela en ' . self::URL . ' y registre su nueva fecha de vigencia en Traza FI (Mi perfil → Firma electrónica UAEMéx) ' . $cuando . '. '
                 . ($cuenta === null ? 'Si aún no tiene cuenta en Traza FI, créela con este mismo correo (' . $email . '). ' : '')
                 . 'La programación del examen sigue en pie, pero sin firma vigente no podrá firmar el acta.';

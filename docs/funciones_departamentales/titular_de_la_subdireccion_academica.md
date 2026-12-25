@@ -24,7 +24,7 @@ IV. Planear, operar y evaluar los programas de docencia, investigación, difusi�
 extensión con enfoques académicos.
 V. Supervisar el funcionamiento de las coordinaciones, departamentos y áreas de su
 responsabilidad.
-VI. Supervisar las actividades del área de control escolar.
+VI. Supervisar las actividades del área de servicios escolares.
 VII. Auxiliar al Director del Organismo Académico o Centro Universitario
 correspondiente en la atención de otros asuntos académicos.
 VIII. Coordinar las actividades concernientes a la evaluación profesional.

@@ -5,7 +5,7 @@ Fecha: 18 de diciembre de 2026. Migración `105_padron_alumnos.sql`. Código: `A
 ## Para qué sirve
 
 Todo autorregistro con un correo de uaemex.mx queda con rol de alumno, también el de personas de otras facultades. El
-padrón de Control Escolar permite comprobar que quien dice ser alumno es de la Facultad, llenar su carrera y su plan, y
+padrón de Servicios Escolares permite comprobar que quien dice ser alumno es de la Facultad, llenar su carrera y su plan, y
 (más adelante) ofrecerle las unidades de aprendizaje de su plan en los movimientos de reinscripción.
 
 ## De dónde sale el padrón

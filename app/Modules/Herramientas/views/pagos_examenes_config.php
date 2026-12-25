@@ -6,7 +6,7 @@ use App\Core\Auth;
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
 $base = 'herramientas/pagos-examenes';
 $rotulos = ['costo_unitario' => 'Extraordinario', 'costo_titulo' => 'Título de suficiencia', 'costo_segundo' => 'Título de segundo curso'];
-$firmas = ['centro_costo' => ['Centro de costo', 30], 'proyecto' => ['Proyecto', 30], 'elaboro' => ['Elaboró', 160], 'autorizo' => ['Autorizó (Director)', 160], 'cotejo' => ['Cotejo de Control Escolar', 160]];
+$firmas = ['centro_costo' => ['Centro de costo', 30], 'proyecto' => ['Proyecto', 30], 'elaboro' => ['Elaboró', 160], 'autorizo' => ['Autorizó (Director)', 160], 'cotejo' => ['Cotejo de Servicios Escolares', 160]];
 ?>
 <style>
 .pexc .card{scroll-margin-top:90px}

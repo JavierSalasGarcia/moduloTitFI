@@ -184,7 +184,7 @@ Cuando nombras a alguien, el asistente busca en Traza FI y te muestra **todas** 
 | Rol | «el profesor…», «la alumna…», «el coordinador…» |
 | Nivel | «de posgrado», «de licenciatura» (por el programa en que estudia o imparte clases) |
 | Programa | «de Ingeniería en Computación», «de la MIAA» |
-| Área | «de Control Escolar», «de la Coordinación de Docencia de Ingeniería Mecánica» |
+| Área | «de Servicios Escolares», «de la Coordinación de Docencia de Ingeniería Mecánica» |
 | Cargo | «el titular de…», «el coordinador de…», «la asistente de…» |
 | Contratación | «PTC» (profesor de tiempo completo), «de asignatura», «técnico académico» |
 | Semestre | «de sexto semestre» (solo quienes lo declararon en su perfil) |
@@ -311,7 +311,7 @@ Todas se resuelven igual: el asistente arma la lista, te la muestra y actúa sol
 - «Convoca a los profesores de tiempo completo que dan clase en posgrado a una reunión el viernes de 10 a 12.»
 - «¿Qué profesores de tiempo completo imparten clase en la Maestría en Inteligencia Artificial Aplicada?»
 - «Agenda tres reuniones con los titulares de las coordinaciones de docencia: lunes, miércoles y viernes de la próxima semana, de 12 a 14, una por tema: horarios, tutorías y titulación.»
-- «Abre una solicitud a Control Escolar con copia al coordinador de Ingeniería Civil sobre las actas pendientes.»
+- «Abre una solicitud a Servicios Escolares con copia al coordinador de Ingeniería Civil sobre las actas pendientes.»
 - «¿Quién es el titular de cada coordinación de docencia? Dame nombre y correo.»
 - «Lista a los alumnos de Ingeniería en Electrónica que declararon estar en octavo semestre.»
 - «Invita a esa misma lista a una reunión informativa el martes de 13 a 14.»

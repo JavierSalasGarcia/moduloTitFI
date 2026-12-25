@@ -79,7 +79,7 @@ $ayudaFise = 'Puedes verificar la fecha de validez de tu firma entrando a ';
         <?php if ($conVigencia): ?>
         <fieldset class="pos-fieldset">
           <legend>Vigencia de su firma electrónica UAEMéx</legend>
-          <p class="texto-secundario" style="margin:0 0 6px;font-size:13px">Es la firma institucional con la que el sínodo firma el acta en el SICDE de Control Escolar. Debe estar vigente al menos hasta el <strong><?= e($requerida !== '' ? FirmaUaemex::fechaLarga($requerida) : '—') ?></strong> (un mes después de la fecha propuesta del examen).</p>
+          <p class="texto-secundario" style="margin:0 0 6px;font-size:13px">Es la firma institucional con la que el sínodo firma el acta en el SICDE de Servicios Escolares. Debe estar vigente al menos hasta el <strong><?= e($requerida !== '' ? FirmaUaemex::fechaLarga($requerida) : '—') ?></strong> (un mes después de la fecha propuesta del examen).</p>
           <?php $vigConocida = (string) ($vigencia ?? ''); $vigFija = FirmaUaemex::fechaValida($vigConocida) && ($requerida === '' || $vigConocida >= $requerida); ?>
           <?php if ($vigFija): ?>
           <p style="margin:0">Vigencia registrada en su perfil: <strong><?= e(FirmaUaemex::fechaLarga($vigConocida)) ?></strong>. No necesita capturarla.</p>

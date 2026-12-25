@@ -1,7 +1,7 @@
 -- Movimientos de reinscripción (altas y bajas de unidades de aprendizaje, y baja temporal), versión en línea del formato Excel
 -- «Formato movimientos de reinscripción». El alumno propone sus movimientos; los revisa el Coordinador de Docencia de su
 -- licenciatura (Inglés y Propedéuticas, quien designe la Subdirección Académica); una sola vez por semestre se pueden devolver con
--- observaciones; la decisión final se firma con garabato y trama, y el formato lleva un QR para que Control Escolar lo verifique.
+-- observaciones; la decisión final se firma con garabato y trama, y el formato lleva un QR para que Servicios Escolares lo verifique.
 -- Ver docs/REINSCRIPCIONES.md. El número de cuenta del alumno se guarda cifrado (App\Core\Cifrado). Repetible.
 SET NAMES utf8mb4;
 

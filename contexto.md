@@ -558,7 +558,7 @@ Incorrecto:
 
 - “Realizar dos cursos al año”. Es meta o actividad.
 - “Actualizar el sistema mediante un diagnóstico”. Es estrategia.
-- “Control Escolar deberá inscribir a los alumnos”. Es una función ordinaria y obvia.
+- “Servicios Escolares deberá inscribir a los alumnos”. Es una función ordinaria y obvia.
 - “Los docentes deberán enseñar”. Es una obligación genérica sin valor estratégico.
 - “Las acciones del OE2 tendrán responsable, plazo e indicador”. Repite la estructura de planeación y no fija una directriz sustantiva.
 - “Se revisará cada año”. Describe periodicidad de seguimiento, no una política.

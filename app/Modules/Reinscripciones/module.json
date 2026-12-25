@@ -2,7 +2,7 @@
   "clave": "reinscripciones",
   "nombre": "Movimientos de reinscripción",
   "version": "1.0.0",
-  "descripcion": "Solicitudes de altas y bajas de unidades de aprendizaje (y baja temporal) que el alumno envía a la Coordinación de su licenciatura, a Inglés o a Propedéuticas; revisión con una sola devolución por semestre, firma con trama y formato con QR para Control Escolar.",
+  "descripcion": "Solicitudes de altas y bajas de unidades de aprendizaje (y baja temporal) que el alumno envía a la Coordinación de su licenciatura, a Inglés o a Propedéuticas; revisión con una sola devolución por semestre, firma con trama y formato con QR para Servicios Escolares.",
   "roles": [],
   "pendientes": "App\\Modules\\Reinscripciones\\ReinscripcionesController::pendientes",
   "por_firmar": "App\\Modules\\Reinscripciones\\ReinscripcionesController::porFirmar",
@@ -11,7 +11,7 @@
     {"ruta": "reinscripciones/datos", "titulo": "Revisar mis datos de reinscripción", "descripcion": "Pide que se corrija tu número de cuenta, nombre, carrera o plan para tu fecha de reinscripción.", "palabras": "fecha hora reinscripción reinscripcion datos incorrectos corregir número de cuenta nombre carrera plan", "roles": ["alumno"]},
     {"ruta": "reinscripciones/revision", "descripcion": "Revisa y firma las solicitudes de movimientos de reinscripción de tus alumnos.", "palabras": "reinscripción reinscripcion altas bajas movimientos revisar coordinador", "condicion": "App\\Modules\\Reinscripciones\\ReinscripcionesController::esRevisor"},
     {"ruta": "reinscripciones/configuracion", "descripcion": "Fechas de captura de los movimientos de reinscripción y revisores de Inglés y Propedéuticas.", "palabras": "reinscripción reinscripcion periodo fechas revisores inglés propedéuticas", "condicion": "App\\Modules\\Reinscripciones\\ReinscripcionesController::puedeConfigurar"},
-    {"ruta": "reinscripciones/verificar", "titulo": "Verificar formato de reinscripción", "descripcion": "Verifica la autenticidad de un formato de movimientos de reinscripción con su código.", "palabras": "verificar formato reinscripción control escolar código qr"}
+    {"ruta": "reinscripciones/verificar", "titulo": "Verificar formato de reinscripción", "descripcion": "Verifica la autenticidad de un formato de movimientos de reinscripción con su código.", "palabras": "verificar formato reinscripción servicios escolares código qr"}
   ],
   "menu": [
     {

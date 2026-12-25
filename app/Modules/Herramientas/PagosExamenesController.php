@@ -8,7 +8,7 @@ use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\View;
 
-/** Pagos de exámenes extraordinarios: carga del reporte de Control Escolar y documentos para el pago (docs/PAGOS_EXAMENES.md). */
+/** Pagos de exámenes extraordinarios: carga del reporte de Servicios Escolares y documentos para el pago (docs/PAGOS_EXAMENES.md). */
 final class PagosExamenesController extends Controller
 {
     private const RUTA = 'herramientas/pagos-examenes';

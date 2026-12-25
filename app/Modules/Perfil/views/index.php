@@ -50,12 +50,12 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
 <section class="card" style="padding:20px;margin-bottom:18px" id="numero-cuenta">
   <h3 style="margin-top:0">Mi número de cuenta</h3>
   <?php if ($alumnoCuenta): ?>
-    <p><strong><?= e($alumnoCuenta['cuenta']) ?></strong> <span class="perfil-estado <?= $alumnoCuenta['estado'] === 'validada' ? '' : 'hist' ?>"><?= e($estadosCuenta[$alumnoCuenta['estado']] ?? '') ?></span><?php if ($alumnoCuenta['estado'] === 'validada' && !empty($alumnoCuenta['plan_version'])): ?><br><small class="texto-suave">Plan <?= e($alumnoCuenta['plan_version']) ?> según el padrón de Control Escolar.</small><?php endif; ?></p>
+    <p><strong><?= e($alumnoCuenta['cuenta']) ?></strong> <span class="perfil-estado <?= $alumnoCuenta['estado'] === 'validada' ? '' : 'hist' ?>"><?= e($estadosCuenta[$alumnoCuenta['estado']] ?? '') ?></span><?php if ($alumnoCuenta['estado'] === 'validada' && !empty($alumnoCuenta['plan_version'])): ?><br><small class="texto-suave">Plan <?= e($alumnoCuenta['plan_version']) ?> según el padrón de Servicios Escolares.</small><?php endif; ?></p>
     <?php if ($alumnoCuenta['estado'] === 'pendiente' && $alumnoCuenta['motivo'] === 'sin_verificar'): ?><p class="texto-suave">Tu número se comprobará en cuanto verifiques tu correo.</p>
-    <?php elseif ($alumnoCuenta['estado'] === 'pendiente'): ?><p class="texto-suave">Tu número o tu nombre no coincidieron con el padrón de Control Escolar, así que la Subdirección Académica lo revisará. No necesitas hacer nada más.</p><?php endif; ?>
+    <?php elseif ($alumnoCuenta['estado'] === 'pendiente'): ?><p class="texto-suave">Tu número o tu nombre no coincidieron con el padrón de Servicios Escolares, así que la Subdirección Académica lo revisará. No necesitas hacer nada más.</p><?php endif; ?>
     <?php if ($alumnoCuenta['estado'] === 'rechazada'): ?><p class="flash flash-alerta" role="note">No se aceptó tu número de cuenta<?= $alumnoCuenta['motivo'] !== '' && !in_array($alumnoCuenta['motivo'], ['sin_padron', 'no_encontrada', 'nombre_distinto', 'otra_cuenta'], true) ? ': ' . e($alumnoCuenta['motivo']) : '' ?>. Revísalo y escríbelo de nuevo.</p><?php endif; ?>
   <?php else: ?>
-    <p class="texto-suave">Escribe tu número de cuenta de la UAEMéx (el de tu credencial). Lo comparamos con el padrón de Control Escolar para confirmar que eres alumno de la Facultad y conocer tu plan de estudios; lo necesitas para los trámites escolares, como los movimientos de reinscripción.</p>
+    <p class="texto-suave">Escribe tu número de cuenta de la UAEMéx (el de tu credencial). Lo comparamos con el padrón de Servicios Escolares para confirmar que eres alumno de la Facultad y conocer tu plan de estudios; lo necesitas para los trámites escolares, como los movimientos de reinscripción.</p>
   <?php endif; ?>
   <?php if ($editableCuenta): ?>
   <form method="post" action="<?= url('perfil/cuenta') ?>" class="formulario" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
@@ -84,7 +84,7 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
   $fiseVencida = $fisePorVencer && (string) $fiseVigencia < date('Y-m-d'); ?>
 <section class="card" style="padding:20px;margin-bottom:18px" id="firma-uaemex">
   <h3 style="margin-top:0">Vigencia de mi firma electrónica UAEMéx</h3>
-  <p class="texto-suave">Es la firma institucional con la que se firman las actas en el SICDE de Control Escolar (por ejemplo, como sinodal de un examen de grado). No es el sello que pone Traza FI en sus documentos. Puedes verificar la fecha de validez de tu firma entrando a <a href="<?= e(\App\Modules\Perfil\FirmaUaemex::URL) ?>" target="_blank" rel="noopener noreferrer">https://fise.uaemex.mx/</a></p>
+  <p class="texto-suave">Es la firma institucional con la que se firman las actas en el SICDE de Servicios Escolares (por ejemplo, como sinodal de un examen de grado). No es el sello que pone Traza FI en sus documentos. Puedes verificar la fecha de validez de tu firma entrando a <a href="<?= e(\App\Modules\Perfil\FirmaUaemex::URL) ?>" target="_blank" rel="noopener noreferrer">https://fise.uaemex.mx/</a></p>
   <?php if ($fisePorVencer): ?>
     <p role="alert" style="background:#FEF2F2;border-left:4px solid var(--error);padding:10px 12px;border-radius:4px;margin:0 0 12px">
       <strong><?= $fiseVencida ? 'Tu firma electrónica UAEMéx venció el ' : 'Tu firma electrónica UAEMéx vence el ' ?><?= e(\App\Modules\Perfil\FirmaUaemex::fechaLarga((string) $fiseVigencia)) ?>.</strong>

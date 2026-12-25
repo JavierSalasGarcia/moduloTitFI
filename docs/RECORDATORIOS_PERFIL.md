@@ -26,7 +26,7 @@ Para pedir otro dato del perfil, agrégalo a `RecordatoriosPerfil::DATOS` y a la
 
 ## Formato 26 de posgrado
 
-El formato 26 es el «Formato de revisión para autorización de evaluación de grado», de la Dirección de Control Escolar.
+El formato 26 es el «Formato de revisión para autorización de evaluación de grado», de la Dirección de Servicios Escolares.
 
 - La Auxiliar de Estudios Avanzados marca sus nueve casillas en el renglón 26 de los requisitos (`POST /posgrado/gestion/{id}/revision`).
 - Traza FI sugiere las que ya respaldan sus registros (`Catalogo::revisionSugerida`):

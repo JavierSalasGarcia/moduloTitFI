@@ -85,9 +85,9 @@ F['3.5'] = ficha('Que lo aprendido permita plantear soluciones a problemas local
  ['3.5.1 Conocimientos que permiten plantear soluciones a problemas locales.', '3.5.2 Prácticas y servicio social alineados al perfil y con beneficio social.'],
  [C('4.3', 'compartir las prácticas y estancias'), C('8.3', 'documentar la vinculación con el entorno')], 'Proyectos documentados en ambos semestres y un análisis anual.')
 F['4.1'] = ficha('Un sistema de información escolar con datos de características y necesidades de los estudiantes, un seguimiento de trayectoria que detecte pronto los factores de reprobación para actuar, y la revisión periódica de los indicadores de ingreso, egreso y titulación dentro de un plan de mejora.',
- [E('Ingreso, bajas, reprobación, egreso y titulación por cohorte', 'Control Escolar', 'Cada corte, un mes después del cierre de calificaciones'), E('Caracterización de nuevo ingreso', 'Tutoría académica', MAR), E('Reprobación por unidad de aprendizaje', 'Control Escolar', 'Cada corte')],
+ [E('Ingreso, bajas, reprobación, egreso y titulación por cohorte', 'Servicios Escolares', 'Cada corte, un mes después del cierre de calificaciones'), E('Caracterización de nuevo ingreso', 'Tutoría académica', MAR), E('Reprobación por unidad de aprendizaje', 'Servicios Escolares', 'Cada corte')],
  ['Construye la tabla de indicadores por cohorte.', 'Presenta el análisis a las academias y registra las acciones.', 'Mide en el corte siguiente si las acciones funcionaron.'],
- ['Calcula y grafica los indicadores.', 'Identifica las unidades de aprendizaje críticas.'], ['Control Escolar entrega los datos un mes después del cierre del semestre.'],
+ ['Calcula y grafica los indicadores.', 'Identifica las unidades de aprendizaje críticas.'], ['Servicios Escolares entrega los datos un mes después del cierre del semestre.'],
  ['Indicadores del periodo, análisis y acciones.'], ['Indicadores del periodo, análisis y acciones.', 'Resultado de las acciones del año.'],
  ['4.1.1 Sistema de información con características y necesidades de los estudiantes.', '4.1.2 Seguimiento que detecta factores de riesgo y permite actuar.', '4.1.3 Revisión periódica de ingreso, egreso y titulación en un plan de mejora.'],
  [C('4.2', 'dirigir tutoría y asesoría'), C('2.1', 'aportar al plan de trabajo anual'), C('7.1', 'usar el sistema de administración escolar')], 'Serie de indicadores al día y al menos una acción con efecto medido.')
@@ -148,16 +148,16 @@ F['6.4'] = ficha('Que la infraestructura sea adecuada para ofrecer actividades q
  ['6.4.1 Infraestructura adecuada para actividades de desarrollo humano integral.'],
  [C('3.4', 'sustentar las actividades de formación integral')], 'Descripción anual con datos de uso.')
 F['7.1'] = ficha('Que el sistema de administración escolar gestione con eficacia y oportunidad inscripción, pagos, expedición de documentos y titulación.',
- [E('Trámites atendidos y tiempos de respuesta', 'Control Escolar y Titulación (Traza FI registra trámites y turnos)', 'Cada corte'), E('Satisfacción de los estudiantes con los trámites', 'Planeación', ANUAL)],
+ [E('Trámites atendidos y tiempos de respuesta', 'Servicios Escolares y Titulación (Traza FI registra trámites y turnos)', 'Cada corte'), E('Satisfacción de los estudiantes con los trámites', 'Planeación', ANUAL)],
  ['Reúne los indicadores de atención del semestre.', 'Analiza la satisfacción y propone mejoras.'],
- ['Prepara las tablas.'], ['Control Escolar entrega los indicadores.'],
+ ['Prepara las tablas.'], ['Servicios Escolares entrega los indicadores.'],
  ['Indicadores del semestre.'], ['Indicadores del semestre.', 'Encuesta de satisfacción y acciones.'],
  ['7.1.1 Administración escolar eficaz y oportuna.'],
  [C('4.1', 'compartir el sistema de información escolar')], 'Indicadores de ambos semestres y una encuesta anual.')
 F['7.2'] = ficha('Un programa de movilidad de estudiantes y egresados con propósitos ligados al perfil de egreso, criterios flexibles de reconocimiento de créditos y movilidad del personal académico con programas afines.',
- [E('Estudiantes y profesores en movilidad nacional e internacional', 'El área de movilidad y cada profesor', MAR), E('Criterios de reconocimiento de créditos', 'Control Escolar', UNA), E('Convenios vigentes', 'Extensión y Vinculación', ANUAL)],
+ [E('Estudiantes y profesores en movilidad nacional e internacional', 'El área de movilidad y cada profesor', MAR), E('Criterios de reconocimiento de créditos', 'Servicios Escolares', UNA), E('Convenios vigentes', 'Extensión y Vinculación', ANUAL)],
  ['Lleva el registro anual de movilidad.', 'Documenta el reconocimiento de créditos de cada caso.'],
- ['Reúne constancias.'], ['Control Escolar informa las equivalencias.'],
+ ['Reúne constancias.'], ['Servicios Escolares informa las equivalencias.'],
  [], ['Registro anual de movilidad y reconocimiento de créditos.'],
  ['7.2.1 Movilidad de estudiantes y egresados ligada al perfil de egreso.', '7.2.2 Criterios diversos y flexibles de reconocimiento de créditos.', '7.2.3 Movilidad del personal académico con programas afines.'],
  [C('5.1', 'registrar la movilidad como desarrollo de la planta')], 'Registro anual con sus casos documentados.')

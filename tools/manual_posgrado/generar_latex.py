@@ -240,7 +240,7 @@ def sinodal():
                      'Con cuenta, también están en \\emph{Trámites} → \\emph{Firmas de documentos} → \\emph{Por firmar}.'],
                     ['Para el examen definitivo, la vigencia de tu firma electrónica UAEMéx (la que usas en el SICDE) debe cubrir al menos un mes después del examen. La consultas y la renuevas en fise.uaemex.mx, con 5 días naturales de anticipación.',
                      'Esa firma electrónica no es la que usas aquí: en Traza FI firmas con garabato.',
-                     'Si eres externo a la UAEMéx, la Auxiliar de Estudios Avanzados confirma tu alta en Control Escolar antes de programar.'],
+                     'Si eres externo a la UAEMéx, la Auxiliar de Estudios Avanzados confirma tu alta en Servicios Escolares antes de programar.'],
                     ['\\textbf{Contestaste «No» a una pregunta.} La Auxiliar revisa la propuesta con el egresado; el examen no se programa así.',
                      '\\textbf{El enlace venció.} Pide al egresado que te lo reenvíe desde su trámite.',
                      '\\textbf{Cambió la fecha o un integrante.} Tu firma anterior ya no cuenta: recibes un enlace nuevo.'])
@@ -312,7 +312,7 @@ def apoyo_grado():
             + sub('Entregas en persona y no adeudo', 'Las fotografías son lo único que se entrega físicamente: márcalas con \\boton{Marcar como recibido}. La tesis y el resumen se reciben solo en PDF. Emite además la constancia de no adeudo de mobiliario y equipo.\n' + c('fisico', 'emitir_no_adeudo'))
             + sub('Emite el oficio de cotejo', 'Con todo validado y cotejado, confirma en el certificado la fecha de la última calificación (de ella dependen los plazos del Art. 53) y pulsa \\boton{Registrar cotejo y emitir oficio}. Cuando la Coordinación lo firma, el egresado puede enviar su sínodo.\n' + c('cotejo'))
             + '\\section{Momento 2: revisión y programación}\n'
-            + sub('Sinodales externos', 'Si hay externos, confirma que estén dados de alta en Control Escolar.\n' + c('externos'))
+            + sub('Sinodales externos', 'Si hay externos, confirma que estén dados de alta en Servicios Escolares.\n' + c('externos'))
             + sub('Formato de revisión (26)', 'Se llena y se firma en línea. Tiene cinco casillas que revisas en el SICDE y cuatro documentales; Traza FI sugiere las que ya constan en el trámite. Para programar deben estar todas marcadas y el formato firmado por la Coordinación.\n' + c('revision'))
             + sub('Programa el examen definitivo', 'Confirma fecha, hora, lugar y la fecha de ingreso a la UAEMéx de cada integrante. La plataforma asigna la presidencia a quien tiene mayor antigüedad (o al Director de la Facultad, si integra el sínodo) y la secretaría a quien tiene menor, nunca a un externo al programa.\n' + c('programar'))
             + '\\section{Momento 3: invitaciones}\nEmite las invitaciones, el acuse y la notificación al director. Cuando la Coordinación los firma, cada integrante recibe su invitación y acusa de recibido en línea. Desde aquí descargas también la relación de pago de sinodales.\n' + c('emitir_invitaciones')

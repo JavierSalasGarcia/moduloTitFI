@@ -7,7 +7,7 @@
   "pendientes": "App\\Modules\\Padron\\PadronController::pendientes",
   "consulta": [
     {"ruta": "padron/validar", "descripcion": "Valida los números de cuenta de alumnos que no coincidieron con el padrón y los registros de profesores.", "palabras": "validar registro registros cuenta número de cuenta alumno alumnos profesor profesores padrón", "condicion": "App\\Modules\\Padron\\PadronController::puedeValidar"},
-    {"ruta": "padron", "descripcion": "Carga el padrón de alumnos exportado de SICDE.", "palabras": "padrón padron alumnos sicde control escolar cargar subir", "condicion": "App\\Modules\\Padron\\PadronController::puedeValidar"}
+    {"ruta": "padron", "descripcion": "Carga el padrón de alumnos exportado de SICDE.", "palabras": "padrón padron alumnos sicde servicios escolares cargar subir", "condicion": "App\\Modules\\Padron\\PadronController::puedeValidar"}
   ],
   "menu": [
     {

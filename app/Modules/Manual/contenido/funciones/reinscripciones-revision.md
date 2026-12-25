@@ -16,7 +16,7 @@ Escribe las observaciones y presiona «Devolver al alumno con observaciones». S
 1. Dibuja tu firma en el recuadro, o usa «Capturarla con mi celular (QR)».
 2. Presiona «Registrar decisión final».
 
-Se genera el formato con número consecutivo, tu firma y un código QR para que Control Escolar lo verifique. El alumno lo descarga desde su página.
+Se genera el formato con número consecutivo, tu firma y un código QR para que Servicios Escolares lo verifique. El alumno lo descarga desde su página.
 
 - Basta con que un movimiento proceda para que se autorice; los demás aparecen como no procedentes.
 - Si ninguno procede, no se pide firma ni se genera formato.

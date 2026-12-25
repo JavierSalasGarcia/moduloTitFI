@@ -122,7 +122,7 @@
             "n": "9",
             "grupo": "pagos",
             "nombre": "Pago de derechos de examen recepcional",
-            "ayuda": "Recibo de $5,710.00. La referencia se pide en Control Escolar de la F.I. Súbelo escaneado: legible, en tamaño carta y por ambos lados cuando corresponda. El original se coteja en Estudios Avanzados, en cualquier momento del trámite.",
+            "ayuda": "Recibo de $5,710.00. La referencia se pide en Servicios Escolares de la F.I. Súbelo escaneado: legible, en tamaño carta y por ambos lados cuando corresponda. El original se coteja en Estudios Avanzados, en cualquier momento del trámite.",
             "aplica": "todos",
             "tipo": "pdf",
             "cotejo": true,
@@ -132,7 +132,7 @@
             "n": "10",
             "grupo": "pagos",
             "nombre": "Pago de expedición de título de grado",
-            "ayuda": "Recibo de $1,787.00. La referencia se pide en Control Escolar de la F.I. Súbelo escaneado: legible, en tamaño carta y por ambos lados cuando corresponda. El original se coteja en Estudios Avanzados, en cualquier momento del trámite.",
+            "ayuda": "Recibo de $1,787.00. La referencia se pide en Servicios Escolares de la F.I. Súbelo escaneado: legible, en tamaño carta y por ambos lados cuando corresponda. El original se coteja en Estudios Avanzados, en cualquier momento del trámite.",
             "aplica": "todos",
             "tipo": "pdf",
             "cotejo": true
@@ -141,7 +141,7 @@
             "n": "11",
             "grupo": "pagos",
             "nombre": "Hoja de referencia de pago del certificado total",
-            "ayuda": "Recibo de $589.00. La referencia se pide en Control Escolar de la F.I. Súbelo escaneado: legible, en tamaño carta y por ambos lados cuando corresponda. El original se coteja en Estudios Avanzados, en cualquier momento del trámite.",
+            "ayuda": "Recibo de $589.00. La referencia se pide en Servicios Escolares de la F.I. Súbelo escaneado: legible, en tamaño carta y por ambos lados cuando corresponda. El original se coteja en Estudios Avanzados, en cualquier momento del trámite.",
             "aplica": "todos",
             "tipo": "pdf",
             "cotejo": true

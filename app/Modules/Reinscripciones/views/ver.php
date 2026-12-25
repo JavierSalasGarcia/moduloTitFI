@@ -19,7 +19,7 @@ $fechaHora = static fn(?string $d): string => $d ? date('d/m/Y H:i', strtotime($
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
     <?php if ($s['estado'] === 'autorizada'): ?>
       <a class="btn btn-primario" href="<?= e(url('reinscripciones/solicitudes/' . (int) $s['id'] . '/pdf')) ?>" target="_blank" rel="noopener">Formato para imprimir (PDF)</a>
-      <?php if ($esAlumno): ?><small class="texto-suave" style="align-self:center">Imprímelo, recórtalo por la línea punteada y entrega a Control Escolar la «Copia para Control Escolar». Conserva la otra mitad.</small><?php endif; ?>
+      <?php if ($esAlumno): ?><small class="texto-suave" style="align-self:center">Imprímelo, recórtalo por la línea punteada y entrega a Servicios Escolares la «Copia para Servicios Escolares». Conserva la otra mitad.</small><?php endif; ?>
     <?php elseif ($s['estado'] === 'no_autorizada' && $esAlumno): ?>
       <p class="texto-suave" style="margin:0">Ningún movimiento procedió, así que no se genera formato. Si tienes dudas, acude a la Coordinación.</p>
     <?php elseif ($s['estado'] === 'devuelta' && $esAlumno): ?>

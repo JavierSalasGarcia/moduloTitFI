@@ -4,7 +4,7 @@
 <form method="post" action="<?= url('registro') ?>" class="formulario">
 <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
 <label>Nombre completo<input name="nombre" type="text" autocomplete="name" required maxlength="120"><small>Como aparece en tu credencial de la UAEMéx: nombre(s) y apellidos.</small></label>
-<label id="bloque-cuenta">Número de cuenta<input name="cuenta" id="cuenta" type="text" inputmode="numeric" autocomplete="off" pattern="[0-9A-Za-z ]{5,12}" maxlength="12" required><small>El de tu credencial de alumno. Lo comparamos con el padrón de Control Escolar de la Facultad.</small></label>
+<label id="bloque-cuenta">Número de cuenta<input name="cuenta" id="cuenta" type="text" inputmode="numeric" autocomplete="off" pattern="[0-9A-Za-z ]{5,12}" maxlength="12" required><small>El de tu credencial de alumno. Lo comparamos con el padrón de Servicios Escolares de la Facultad.</small></label>
 <fieldset id="bloque-profesor" hidden style="border:1px solid var(--gris-200,#ddd);border-radius:8px;padding:12px">
 <legend>Tu nombre coincide con el directorio de profesores</legend>
 <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" name="es_profesor" id="es-profesor" value="1"> Soy profesor(a) de la Facultad de Ingeniería</label>

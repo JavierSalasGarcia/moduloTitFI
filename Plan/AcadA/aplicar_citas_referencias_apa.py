@@ -307,7 +307,7 @@ DIAGNÓSTICO
 
 1. Mejora del clima laboral, procesos de gestión de calidad y simplificación administrativa
 
-La gestión administrativa opera bajo el Sistema de Gestión de la Calidad institucional certificado bajo la norma ISO 9001:2015 (International Organization for Standardization [ISO], 2015), abarcando procesos de control escolar, compras, laboratorios y titulación, manteniendo cero no conformidades en auditorías externas (Coordinación de Calidad [CC-FI], 2025).
+La gestión administrativa opera bajo el Sistema de Gestión de la Calidad institucional certificado bajo la norma ISO 9001:2015 (International Organization for Standardization [ISO], 2015), abarcando procesos de servicios escolares, compras, laboratorios y titulación, manteniendo cero no conformidades en auditorías externas (Coordinación de Calidad [CC-FI], 2025).
 
 Tabla 1. Indicadores de gestión de calidad y tiempos de respuesta administrativa (2016–2025)
 | Proceso Administrativo Clave | Tiempo Promedio (2016) | Tiempo Actual (2025) | Reducción de Tiempo | Eficiencia Lograda |

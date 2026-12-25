@@ -558,7 +558,7 @@ INSERT INTO funciones (departamento_id, numero, descripcion) VALUES
 (29, 3, 'Fungir como Secretario de los Consejos Académico y de Gobierno.'),
 (29, 4, 'Planear, operar y evaluar los programas de docencia, investigación, difusión y extensión con enfoques académicos.'),
 (29, 5, 'Supervisar el funcionamiento de las coordinaciones, departamentos y áreas de su responsabilidad.'),
-(29, 6, 'Supervisar las actividades del área de control escolar.'),
+(29, 6, 'Supervisar las actividades del área de servicios escolares.'),
 (29, 7, 'Auxiliar al Director del Organismo Académico o Centro Universitario correspondiente en la atención de otros asuntos académicos.'),
 (29, 8, 'Coordinar las actividades concernientes a la evaluación profesional.'),
 (29, 9, 'Las demás que señale la legislación universitaria.'),

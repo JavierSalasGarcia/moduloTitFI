@@ -250,7 +250,7 @@ DIAGNÓSTICO
 
 1. Mejora del clima laboral, procesos de gestión de calidad y simplificación administrativa
 
-La gestión administrativa de la Facultad de Ingeniería opera bajo el Sistema de Gestión de la Calidad (SGC) institucional certificado bajo la norma internacional ISO 9001:2015, cubriendo los procesos estratégicos de nuevo ingreso, control escolar, titulación, gestión de laboratorios, compras y mantenimiento de infraestructura física. En las auditorías internas y externas de seguimiento realizadas durante el periodo 2020–2025, el espacio académico mantuvo cero no conformidades mayores, demostrando un alto nivel de apego a la normatividad y eficiencia procedimental.
+La gestión administrativa de la Facultad de Ingeniería opera bajo el Sistema de Gestión de la Calidad (SGC) institucional certificado bajo la norma internacional ISO 9001:2015, cubriendo los procesos estratégicos de nuevo ingreso, servicios escolares, titulación, gestión de laboratorios, compras y mantenimiento de infraestructura física. En las auditorías internas y externas de seguimiento realizadas durante el periodo 2020–2025, el espacio académico mantuvo cero no conformidades mayores, demostrando un alto nivel de apego a la normatividad y eficiencia procedimental.
 
 Tabla 1. Indicadores de gestión de calidad y tiempos de respuesta administrativa (2016–2025)
 | Proceso Administrativo Clave | Tiempo Promedio (2016) | Tiempo Actual (2025) | Reducción de Tiempo | Eficiencia Lograda |

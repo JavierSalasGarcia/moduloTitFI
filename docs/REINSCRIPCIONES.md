@@ -20,11 +20,11 @@ Versión en línea del formato Excel «Formato movimientos de reinscripción» (
    (`devuelta = 1`); el alumno reedita toda la solicitud y la reenvía (`reenviada`), aunque la captura ya haya cerrado. Después solo cabe la
    decisión final.
 5. Decisión final: si algo procede, el revisor firma con garabato (la e.firma aparece deshabilitada mientras no se autorice) y se genera el
-   PDF: carta con dos mitades (copia para Control Escolar y copia para el alumno), consecutivo por ámbito y periodo
+   PDF: carta con dos mitades (copia para Servicios Escolares y copia para el alumno), consecutivo por ámbito y periodo
    (`reins_consecutivos`, folio `IEL-2027A-015`), movimientos no procedentes tachados con «NO PROCEDE», garabato en ambas mitades, QR y
    código; toda la hoja se rasteriza con la trama de `Oficios\Services\FirmaAutografa` (requiere Ghostscript). Si nada procede, queda
    «no autorizada» sin formato. PDFs en `storage/reinscripciones/<código>.pdf`.
-6. Control Escolar recibe el papel y verifica con el QR o en `/reinscripciones/verificar` (pública, con límite de consultas).
+6. Servicios Escolares recibe el papel y verifica con el QR o en `/reinscripciones/verificar` (pública, con límite de consultas).
 
 ## Configuración
 

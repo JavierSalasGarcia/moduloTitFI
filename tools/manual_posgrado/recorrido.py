@@ -542,7 +542,7 @@ def completo(p):
     firmar_aqui(s, ingreso=INGRESO[CON_CUENTA])
     # La Auxiliar: externos, formato 26 y programación.
     a.ir(f'posgrado/gestion/{tid}')
-    f.tomar(a, 'apoyo_grado', 'externos', 'Con sinodales externos, confirmas que están dados de alta en Control Escolar.', 2, resaltar='#externos')
+    f.tomar(a, 'apoyo_grado', 'externos', 'Con sinodales externos, confirmas que están dados de alta en Servicios Escolares.', 2, resaltar='#externos')
     clic(a, 'form[action$="/externos"] button[type=submit]')
     a.ir(f'posgrado/gestion/{tid}')
     a.abrir_detalles('form[action$="/revision"]')

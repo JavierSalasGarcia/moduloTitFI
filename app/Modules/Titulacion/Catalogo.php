@@ -499,11 +499,11 @@ final class Catalogo
         if ($ingles) {
             $d[] = self::doc('const_ingles', 'Constancia o certificado de aprobación del idioma inglés', '', 'Solo planes 98 en adelante, si en tu certificado no aparecen Inglés C1 e Inglés C2.');
         }
-        $d[] = self::doc('no_adeudo_biblioteca_fi', 'Constancia de no adeudo a la Biblioteca de la Facultad', 'El recibo de pago se tramita en Control Escolar de la Facultad; la constancia, en la Biblioteca.');
+        $d[] = self::doc('no_adeudo_biblioteca_fi', 'Constancia de no adeudo a la Biblioteca de la Facultad', 'El recibo de pago se tramita en Servicios Escolares de la Facultad; la constancia, en la Biblioteca.');
         $d[] = self::doc('no_adeudo_biblioteca_central', 'Constancia de no adeudo a la Biblioteca Central');
         $d[] = self::doc('contra_recibo_donacion', 'Contra-recibo de la donación de libros a la Biblioteca de la Facultad', 'Dona un ejemplar de la lista «Libros para donación». Cómpralo con tiempo: puedes donarlo antes, aunque no te titules ese año; la Biblioteca guarda el registro y no caduca. La Biblioteca te entrega el documento en papel: escanéalo y súbelo aquí.');
-        $d[] = self::doc('no_adeudo_control_escolar', 'Constancia de no adeudo a la Dirección de Control Escolar de la UAEM', 'Se solicita en el Portal de alumnos: controlescolar.uaemex.mx.');
-        $d[] = self::doc('recibo_no_adeudo_uaem', 'Recibo de no adeudo a la UAEM', 'Se solicita en el Portal de alumnos de Control Escolar.');
+        $d[] = self::doc('no_adeudo_control_escolar', 'Constancia de no adeudo a la Dirección de Servicios Escolares de la UAEM', 'Se solicita en el Portal de alumnos: controlescolar.uaemex.mx.');
+        $d[] = self::doc('recibo_no_adeudo_uaem', 'Recibo de no adeudo a la UAEM', 'Se solicita en el Portal de alumnos de Servicios Escolares.');
         $d[] = self::doc('datos_titulo', 'Formato de datos personales (para el título)', 'La plataforma lo llena con tus datos; lo firmas con tu garabato.', null, 'datos_titulo');
         $d[] = self::doc('comprobante_egresados', 'Comprobante del sistema de Seguimiento de Egresados', 'Se obtiene en alumniversitario.uaemex.mx/1dae.php.');
         if ($dictamen) {
@@ -570,7 +570,7 @@ final class Catalogo
                 'documentos' => [
                     self::doc('solicitud_firmada', 'Solicitud firmada por el pasante', 'La plataforma lo genera con tus datos; lo firmas con tu garabato.', null, 'aprovechamiento'),
                     self::doc('cert_licenciatura', 'Certificado de estudios de licenciatura', 'Descargado del Portal de alumnos.'),
-                    self::doc('historial_academico', 'Historial académico (trayectoria)', 'Firmado y sellado por el Jefe del Departamento de Control Escolar.'),
+                    self::doc('historial_academico', 'Historial académico (trayectoria)', 'Firmado y sellado por el Jefe del Departamento de Servicios Escolares.'),
                     self::doc('cert_servicio_social', 'Certificado de servicio social'),
                 ],
             ];
@@ -635,8 +635,8 @@ final class Catalogo
         $ingles = $modalidad !== 'aprovechamiento';
         $documentos = self::docsIdentidad($ingles, $ingles);
         // En aprovechamiento los certificados de licenciatura y servicio social ya se validaron en la solicitud.
-        $derechos = self::doc('recibo_derechos', 'Recibo de pago: derechos de evaluación profesional ($' . number_format(self::COSTOS['toma_protesta']) . ')', 'Se solicita en Control Escolar de la Facultad.');
-        $titulo = self::doc('recibo_titulo', 'Recibo de pago: expedición de título ($' . number_format(self::COSTOS['titulo']) . ')', 'Se solicita en Control Escolar de la Facultad.');
+        $derechos = self::doc('recibo_derechos', 'Recibo de pago: derechos de evaluación profesional ($' . number_format(self::COSTOS['toma_protesta']) . ')', 'Se solicita en Servicios Escolares de la Facultad.');
+        $titulo = self::doc('recibo_titulo', 'Recibo de pago: expedición de título ($' . number_format(self::COSTOS['titulo']) . ')', 'Se solicita en Servicios Escolares de la Facultad.');
         $etapas[] = [
             'clave' => 'protesta', 'titulo' => 'Documentación para la toma de protesta', 'tipo' => 'captura',
             'descripcion' => 'Sube cada documento en PDF, legible y a color. Tus originales se cotejan en cualquier momento del trámite y no necesitas copias. Cuando todo esté validado, Apoyo a Titulación te citará para fijar la fecha.',
@@ -786,7 +786,7 @@ final class Catalogo
             // La plataforma la llena: autorización, o excepción si el trabajo está en dictaminación o embargo (TramiteController::generar).
             ['alternativa' => 'carta_excepcion_ri'] + self::doc('carta_ri', 'Carta de autorización o de excepción para publicar en el Repositorio Institucional', 'La plataforma la llena con tus datos y la firmas con tu garabato. Si tu trabajo está en dictaminación o con embargo en una revista o editorial, genera la carta de excepción (pide el medio y la fecha en que termina el embargo) y sube la captura de pantalla que lo demuestra.', null, 'carta_ri'),
             ['solo_si' => 'ri_excepcion'] + self::doc('evidencia_embargo', 'Captura de pantalla que demuestra la dictaminación o el embargo', 'Solo si generaste la carta de excepción: la pantalla del medio donde se ve tu trabajo en dictaminación o embargo (y el folio, si lo hay).'),
-            self::doc('recibo_derechos', 'Recibo de pago: derechos de evaluación profesional ($' . number_format(self::COSTOS['evaluacion_trabajo']) . ')', 'Se solicita en Control Escolar de la Facultad.'),
+            self::doc('recibo_derechos', 'Recibo de pago: derechos de evaluación profesional ($' . number_format(self::COSTOS['evaluacion_trabajo']) . ')', 'Se solicita en Servicios Escolares de la Facultad.'),
             self::doc('recibo_titulo', 'Recibo de pago: expedición de título ($' . number_format(self::COSTOS['titulo']) . ')'),
         ];
         $etapas[] = [

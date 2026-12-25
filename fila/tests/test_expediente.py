@@ -37,7 +37,7 @@ def test_briefing_resume_lo_que_importa(con, entorno):
 
 def test_acuerdos_se_cierran_y_dejan_de_ser_pendientes(con, entorno):
     pid, reunion_id = _con_reunion(con, entorno)
-    acuerdo_id = expediente.agregar_acuerdo(con, reunion_id, "Revisar el caso con Control Escolar")
+    acuerdo_id = expediente.agregar_acuerdo(con, reunion_id, "Revisar el caso con Servicios Escolares")
     assert len(expediente.pendientes_de(con, pid)) == 1
     expediente.cerrar_acuerdo(con, acuerdo_id)
     assert expediente.pendientes_de(con, pid) == []

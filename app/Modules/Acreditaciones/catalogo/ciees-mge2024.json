@@ -480,7 +480,7 @@
    "entradas": [
     {
      "dato": "Ingreso, bajas, reprobación, egreso y titulación por cohorte",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Cada corte, un mes después del cierre de calificaciones"
     },
     {
@@ -490,7 +490,7 @@
     },
     {
      "dato": "Reprobación por unidad de aprendizaje",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Cada corte"
     }
    ],
@@ -504,7 +504,7 @@
     "Identifica las unidades de aprendizaje críticas."
    ],
    "areas": [
-    "Control Escolar entrega los datos un mes después del cierre del semestre."
+    "Servicios Escolares entrega los datos un mes después del cierre del semestre."
    ],
    "cortes": {
     "A": [
@@ -939,7 +939,7 @@
    "entradas": [
     {
      "dato": "Trámites atendidos y tiempos de respuesta",
-     "fuente": "Control Escolar y Titulación (Traza FI registra trámites y turnos)",
+     "fuente": "Servicios Escolares y Titulación (Traza FI registra trámites y turnos)",
      "cuando": "Cada corte"
     },
     {
@@ -956,7 +956,7 @@
     "Prepara las tablas."
    ],
    "areas": [
-    "Control Escolar entrega los indicadores."
+    "Servicios Escolares entrega los indicadores."
    ],
    "cortes": {
     "A": [
@@ -989,7 +989,7 @@
     },
     {
      "dato": "Criterios de reconocimiento de créditos",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Una vez; se actualiza si cambia"
     },
     {
@@ -1006,7 +1006,7 @@
     "Reúne constancias."
    ],
    "areas": [
-    "Control Escolar informa las equivalencias."
+    "Servicios Escolares informa las equivalencias."
    ],
    "cortes": {
     "A": [],

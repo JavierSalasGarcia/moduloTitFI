@@ -184,7 +184,7 @@ final class FormatosOficiales
         $pdf->texto('Para tal objeto, se proporcionan los datos y documentación (en tamaño carta y, en caso necesario, por ambos lados) siguientes:', '', 9.5);
         $pdf->datos([['Teléfono', $x['telefono']], ['Correo institucional', $x['correo_inst']], ['Correo personal', $x['correo_pers']]], 40);
         $anexos = match ($clave) {
-            'aprovechamiento' => ['Copia fotostática del certificado de estudios.', 'Original de la trayectoria académica firmada por el Jefe de Control Escolar.', 'Copia fotostática del certificado de Servicio Social.'],
+            'aprovechamiento' => ['Copia fotostática del certificado de estudios.', 'Original de la trayectoria académica firmada por el Jefe de Servicios Escolares.', 'Copia fotostática del certificado de Servicio Social.'],
             'creditos' => ['Copia fotostática del certificado de estudios.', 'Copia fotostática del certificado de Servicio Social.', 'Plan de estudios que avale cursos, créditos, actividades con valor curricular, plazos mínimos, perfiles y contenidos programáticos.', 'Registro del programa ante la Dirección General de Profesiones de la SEP o validez oficial (estudios fuera de la UAEM).', 'Tres fotografías tamaño óvalo miñón, papel mate, de frente, ropa clara (solo FI-UAEMéx).'],
             default => ['Copia fotostática del certificado total de estudios.', 'Copia fotostática del certificado de Servicio Social.', 'Tres fotografías tamaño óvalo miñón, papel mate, de frente, ropa clara y en caso de los hombres con corbata (solo sistema dependiente: FI-UAEMéx).'],
         };
@@ -641,7 +641,7 @@ final class FormatosOficiales
             'solicitud' => ['Solicitud de autorización de la opción de evaluación profesional (solo para EGEL, Aprovechamiento, Créditos y Artículo)', in_array($m, ['egel', 'aprovechamiento', 'creditos', 'articulo'], true)],
             'egel' => ['Reporte individual de resultados y Testimonio de Desempeño Satisfactorio o Sobresaliente, en sede UAEM (solo para EGEL)', $m === 'egel'],
             'creditos' => ['Carta de afinidad, de Aceptación a los estudios, y Certificado de estudios obtenido en plazos mínimos (solo para Créditos)', $m === 'creditos'],
-            'aprovechamiento' => ['Historial académico sellado y firmado por el área de Control Escolar (solo para Aprovechamiento Académico)', $m === 'aprovechamiento'],
+            'aprovechamiento' => ['Historial académico sellado y firmado por el área de Servicios Escolares (solo para Aprovechamiento Académico)', $m === 'aprovechamiento'],
             'articulo' => ['Carta de recepción del artículo, Evidencia del comité científico de la revista, y Registro en índices (solo para Artículo)', $m === 'articulo'],
             'memoria' => ['Constancia de servicios laborales emitida por la institución donde se prestaron los servicios laborales (solo para Memoria)', $m === 'memoria'],
             'residencia' => ['Constancia de adscripción al SNI del investigador, de Registro del proyecto, y de Estancia (solo para Residencia de Investigación)', $m === 'residencia'],

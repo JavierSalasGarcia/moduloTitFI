@@ -72,7 +72,7 @@
     },
     {
      "dato": "Resultados del examen de admisión y de diagnóstico de nuevo ingreso",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Corte de febrero"
     }
    ],
@@ -84,7 +84,7 @@
     "Prepara la tabla del diagnóstico de nuevo ingreso."
    ],
    "areas": [
-    "Control Escolar entrega los resultados de admisión."
+    "Servicios Escolares entrega los resultados de admisión."
    ],
    "cortes": {
     "A": [],
@@ -110,7 +110,7 @@
    "entradas": [
     {
      "dato": "Reglamentos de permanencia, egreso, equivalencia y revalidación",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Una vez; se actualiza si cambia"
     },
     {
@@ -127,7 +127,7 @@
     "Reúne la evidencia de difusión."
    ],
    "areas": [
-    "Control Escolar informa cambios a la normativa."
+    "Servicios Escolares informa cambios a la normativa."
    ],
    "cortes": {
     "A": [
@@ -274,7 +274,7 @@
     },
     {
      "dato": "Normativa que permite la flexibilidad",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Una vez; se actualiza si cambia"
     }
    ],
@@ -478,12 +478,12 @@
    "entradas": [
     {
      "dato": "Convocatoria, normas de selección y guías para aspirantes",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Una vez al año"
     },
     {
      "dato": "Estadística de aspirantes y aceptados",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Corte de febrero"
     }
    ],
@@ -495,7 +495,7 @@
     "Prepara la tabla de admisión."
    ],
    "areas": [
-    "Control Escolar entrega la información."
+    "Servicios Escolares entrega la información."
    ],
    "cortes": {
     "A": [],
@@ -522,7 +522,7 @@
    "entradas": [
     {
      "dato": "Diagnóstico o caracterización de nuevo ingreso",
-     "fuente": "Tutoría académica y Control Escolar",
+     "fuente": "Tutoría académica y Servicios Escolares",
      "cuando": "Corte de febrero"
     },
     {
@@ -578,12 +578,12 @@
    "entradas": [
     {
      "dato": "Ingreso, bajas, egreso y titulación por cohorte",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Cada corte, un mes después del cierre de calificaciones"
     },
     {
      "dato": "Reprobación por asignatura",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Cada corte"
     },
     {
@@ -602,7 +602,7 @@
     "Identifica las asignaturas con mayor reprobación."
    ],
    "areas": [
-    "Control Escolar entrega los datos un mes después del cierre del semestre."
+    "Servicios Escolares entrega los datos un mes después del cierre del semestre."
    ],
    "cortes": {
     "A": [
@@ -656,7 +656,7 @@
     },
     {
      "dato": "Egresados sin título por cohorte",
-     "fuente": "Control Escolar y Titulación",
+     "fuente": "Servicios Escolares y Titulación",
      "cuando": "Corte de febrero"
     }
    ],
@@ -712,7 +712,7 @@
     },
     {
      "dato": "Estudiantes extranjeros recibidos",
-     "fuente": "Control Escolar",
+     "fuente": "Servicios Escolares",
      "cuando": "Corte de febrero"
     }
    ],
@@ -902,7 +902,7 @@
    "entradas": [
     {
      "dato": "Servicios y trámites para estudiantes y profesores, con tiempos de atención",
-     "fuente": "Subdirección Administrativa y Control Escolar (Traza FI registra trámites y turnos)",
+     "fuente": "Subdirección Administrativa y Servicios Escolares (Traza FI registra trámites y turnos)",
      "cuando": "Cada corte"
     },
     {
@@ -2274,7 +2274,7 @@
    "entradas": [
     {
      "dato": "Padrón de egresados con datos de contacto",
-     "fuente": "Control Escolar y Titulación",
+     "fuente": "Servicios Escolares y Titulación",
      "cuando": "Una vez al año"
     },
     {

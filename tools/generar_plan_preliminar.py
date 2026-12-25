@@ -243,7 +243,7 @@ GOALS = {
      "tipo": "indicador", "indicador": "Espacio académico", "valor_base": 59.1,
      "periodo_base": "2024-2025", "valor_meta_2030": 59.5, "unidad": "porcentaje",
      "fuente_categoria": 4014,
-     "metodo": "La última tasa publicada es 59.1 %. La meta de 59.5 % queda por debajo de la mediana de los cinco ciclos más recientes (62.1 %) y equivale a una mejora de 0.4 puntos porcentuales; confirmar definición y cohorte con Control Escolar.",
+     "metodo": "La última tasa publicada es 59.1 %. La meta de 59.5 % queda por debajo de la mediana de los cinco ciclos más recientes (62.1 %) y equivale a una mejora de 0.4 puntos porcentuales; confirmar definición y cohorte con Servicios Escolares.",
      "estado": "preliminar_validar_con_memoria_de_calculo",
  },
  3: statistical_goal(4005, "Matricula_UAEMEX", level="posgrado", name="estudiantes de posgrado matriculados"),

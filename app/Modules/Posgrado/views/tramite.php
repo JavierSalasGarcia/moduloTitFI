@@ -422,8 +422,8 @@ $puedeRecordar = $puedeRecordar ?? false;
         <?php if ($ev['propuestaEnviada']): ?></details><?php endif; ?>
 
         <?php if ($ev['externos']): ?>
-          <div class="pos-nota"><strong>Tienes sinodales externos.</strong> La Auxiliar de Estudios Avanzados verificará que estén registrados en el Sistema de Control Escolar de la UAEMéx; si no lo están, les pedirán a ti y a tu director los documentos del profesor para darlo de alta. Además, cada externo necesita su firma electrónica para firmar el acta en el SICDE.
-            <br><span class="pos-estado <?= $ev['externosAlta'] ? 'pos-e-ok' : 'pos-e-pend' ?>" style="margin-top:6px"><?= $ev['externosAlta'] ? 'Externos dados de alta en Control Escolar' : 'Alta de externos: pendiente' ?></span>
+          <div class="pos-nota"><strong>Tienes sinodales externos.</strong> La Auxiliar de Estudios Avanzados verificará que estén registrados en el Sistema de Servicios Escolares de la UAEMéx; si no lo están, les pedirán a ti y a tu director los documentos del profesor para darlo de alta. Además, cada externo necesita su firma electrónica para firmar el acta en el SICDE.
+            <br><span class="pos-estado <?= $ev['externosAlta'] ? 'pos-e-ok' : 'pos-e-pend' ?>" style="margin-top:6px"><?= $ev['externosAlta'] ? 'Externos dados de alta en Servicios Escolares' : 'Alta de externos: pendiente' ?></span>
             <small class="texto-secundario" style="display:block;margin-top:4px">Punto 4 de «Puntos a considerar».</small></div>
         <?php endif; ?>
 
@@ -486,7 +486,7 @@ $puedeRecordar = $puedeRecordar ?? false;
         <?php endif; ?>
         <?php if ($ev['aprobado']): ?>
           <h3 class="pos-sub">Registra tu grado en el SICDE</h3>
-          <p>Tienes <strong>48 horas</strong> después del examen para registrar tu grado electrónico en el portal de alumnos de Control Escolar. Después captura aquí el folio de seguimiento que te da el SICDE.</p>
+          <p>Tienes <strong>48 horas</strong> después del examen para registrar tu grado electrónico en el portal de alumnos de Servicios Escolares. Después captura aquí el folio de seguimiento que te da el SICDE.</p>
           <form class="formulario" method="post" action="<?= url($base . '/sicde') ?>">
             <?= $csrf ?>
             <div class="pos-campos">

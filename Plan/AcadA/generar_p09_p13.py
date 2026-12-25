@@ -184,7 +184,7 @@ IV. EVIDENCIA CUALITATIVA DE LA COMUNIDAD (ENCUESTA C04)
 --------------------------------------------------------------------------------
 1. Personal Administrativo (Instrumento C04):
    - El 74.2% expresa un alto sentido de pertenencia y compromiso con el quehacer formativo de la Facultad de Ingeniería.
-   - Petición recurrente de sustituir equipos de cómputo obsoletos e impresoras en las ventanillas de Control Escolar y Coordinaciones de Docencia que ralentizan los trámites estudiantiles.
+   - Petición recurrente de sustituir equipos de cómputo obsoletos e impresoras en las ventanillas de Servicios Escolares y Coordinaciones de Docencia que ralentizan los trámites estudiantiles.
    - Demanda de cursos prácticos de primeros auxilios, combate contra incendios y manejo de residuos químicos y biológicos en laboratorios.
    - Solicitud de espacios de comedor y descanso dignos y salubres para el personal de intendencia y mantenimiento.
 

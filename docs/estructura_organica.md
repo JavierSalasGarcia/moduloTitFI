@@ -29,7 +29,7 @@ La **Subdirección Académica** coordina todos los planes de estudio de nivel li
 
 #### Departamentos y Servicios Académicos
 7. **Departamento de Materias Propedéuticas**: Coordinación de cursos de inducción y ciencias básicas de primer ingreso.
-8. **Departamento de Servicios Escolares**: Trámites de control escolar, inscripciones, actas y constancias de calificaciones.
+8. **Departamento de Servicios Escolares**: Trámites de servicios escolares, inscripciones, actas y constancias de calificaciones.
 9. **Departamento de Evaluación Profesional y Grado**: Gestión de exámenes profesionales, jurados e integración de expedientes de titulación.
 10. **Departamento de Tutoría Académica**: Control y asignación de profesores tutores y seguimiento de alumnos en riesgo académico.
 
@@ -39,7 +39,7 @@ La **Subdirección Académica** coordina todos los planes de estudio de nivel li
 Estas dependencias gestionan el desarrollo científico, patentes e infraestructura de posgrado.
 
 * **Coordinación de Investigación**: Registro de proyectos, investigadores SNII/PRODEP y vinculación científica.
-* **Coordinación de Estudios Avanzados**: Programación de maestrías, doctorados y control escolar de posgrado.
+* **Coordinación de Estudios Avanzados**: Programación de maestrías, doctorados y servicios escolares de posgrado.
 * **Centro de Investigación en Ingeniería Estructural**: Laboratorio especializado y proyectos de ingeniería civil y estructuras.
 * **Centro de Investigación en Movilidad Sustentable**: Investigación de sistemas de transporte urbano, logística e infraestructura vial.
 

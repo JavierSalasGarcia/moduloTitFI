@@ -1,4 +1,4 @@
--- Padrón de alumnos de la Facultad (exportado de SICDE, Control Escolar) y número de cuenta de cada alumno con cuenta en
+-- Padrón de alumnos de la Facultad (exportado de SICDE, Servicios Escolares) y número de cuenta de cada alumno con cuenta en
 -- Traza FI. Con él se comprueba que quien se registra como alumno es de la Facultad (número de cuenta y nombre), se llenan
 -- su carrera y su plan, y se ofrecen las unidades de aprendizaje de su plan en los movimientos de reinscripción.
 -- Número de cuenta y nombre se guardan cifrados (App\Core\Cifrado), con índice ciego para buscarlos por igualdad.

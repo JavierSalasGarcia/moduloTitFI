@@ -89,5 +89,5 @@ es un cambio de una condición en `SolicitudesController::cambiarEstado()`.*
 4. **Fase 4 — Notificaciones**: correo institucional al departamento destino al crear
    la solicitud y al origen al resolverla (cron + tabla `notificaciones`).
 5. **Fase 5 — API REST**: exponer `/api/solicitudes` (JSON + token por departamento)
-   para que sistemas externos (control escolar central, SIIA) inicien o consulten
+   para que sistemas externos (servicios escolares central, SIIA) inicien o consulten
    trámites por los mismos canales autorizados.

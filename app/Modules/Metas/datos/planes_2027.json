@@ -420,7 +420,7 @@
    "1": {
     "enfoque": "Diagnóstico de matrícula",
     "acciones": [
-     "Obtener de Control Escolar la matrícula de Ingeniería Civil 2027A por semestre y compararla con el nivel asignado (782).",
+     "Obtener de Servicios Escolares la matrícula de Ingeniería Civil 2027A por semestre y compararla con el nivel asignado (782).",
      "Identificar los semestres con mayor pérdida de alumnos respecto al año anterior."
     ],
     "zip": [
@@ -474,7 +474,7 @@
    "1": {
     "enfoque": "Base de egresados sin título",
     "acciones": [
-     "Obtener de Evaluación Profesional y Control Escolar la lista de egresados de las cohortes recientes de Ingeniería Civil sin título.",
+     "Obtener de Evaluación Profesional y Servicios Escolares la lista de egresados de las cohortes recientes de Ingeniería Civil sin título.",
      "Integrar una base con su modalidad posible y su contacto institucional.",
      "Calcular la tasa de titulación por cohorte de partida."
     ],
@@ -1441,7 +1441,7 @@
    "1": {
     "enfoque": "Diagnóstico de matrícula",
     "acciones": [
-     "Obtener de Control Escolar la matrícula de Ingeniería Mecánica 2027A por semestre y compararla con el nivel asignado (637).",
+     "Obtener de Servicios Escolares la matrícula de Ingeniería Mecánica 2027A por semestre y compararla con el nivel asignado (637).",
      "Identificar los semestres con mayor pérdida de alumnos respecto al año anterior."
     ],
     "zip": [
@@ -1495,7 +1495,7 @@
    "1": {
     "enfoque": "Base de egresados sin título",
     "acciones": [
-     "Obtener de Evaluación Profesional y Control Escolar la lista de egresados de las cohortes recientes de Ingeniería Mecánica sin título.",
+     "Obtener de Evaluación Profesional y Servicios Escolares la lista de egresados de las cohortes recientes de Ingeniería Mecánica sin título.",
      "Integrar una base con su modalidad posible y su contacto institucional.",
      "Calcular la tasa de titulación por cohorte de partida."
     ],
@@ -2411,7 +2411,7 @@
    "1": {
     "enfoque": "Diagnóstico de matrícula",
     "acciones": [
-     "Obtener de Control Escolar la matrícula de Ingeniería en Computación 2027A por semestre y compararla con el nivel asignado (676).",
+     "Obtener de Servicios Escolares la matrícula de Ingeniería en Computación 2027A por semestre y compararla con el nivel asignado (676).",
      "Identificar los semestres con mayor pérdida de alumnos respecto al año anterior."
     ],
     "zip": [
@@ -2465,7 +2465,7 @@
    "1": {
     "enfoque": "Base de egresados sin título",
     "acciones": [
-     "Obtener de Evaluación Profesional y Control Escolar la lista de egresados de las cohortes recientes de Ingeniería en Computación sin título.",
+     "Obtener de Evaluación Profesional y Servicios Escolares la lista de egresados de las cohortes recientes de Ingeniería en Computación sin título.",
      "Integrar una base con su modalidad posible y su contacto institucional.",
      "Calcular la tasa de titulación por cohorte de partida."
     ],
@@ -3299,7 +3299,7 @@
    "1": {
     "enfoque": "Diagnóstico de matrícula",
     "acciones": [
-     "Obtener de Control Escolar la matrícula de Ingeniería en Electrónica 2027A por semestre y compararla con el nivel asignado (386).",
+     "Obtener de Servicios Escolares la matrícula de Ingeniería en Electrónica 2027A por semestre y compararla con el nivel asignado (386).",
      "Identificar los semestres con mayor pérdida de alumnos respecto al año anterior."
     ],
     "zip": [
@@ -3353,7 +3353,7 @@
    "1": {
     "enfoque": "Base de egresados sin título",
     "acciones": [
-     "Obtener de Evaluación Profesional y Control Escolar la lista de egresados de las cohortes recientes de Ingeniería en Electrónica sin título.",
+     "Obtener de Evaluación Profesional y Servicios Escolares la lista de egresados de las cohortes recientes de Ingeniería en Electrónica sin título.",
      "Integrar una base con su modalidad posible y su contacto institucional.",
      "Calcular la tasa de titulación por cohorte de partida."
     ],
@@ -4117,7 +4117,7 @@
    "1": {
     "enfoque": "Diagnóstico de matrícula",
     "acciones": [
-     "Obtener de Control Escolar la matrícula de Ingeniería en Sistemas Energéticos Sustentables 2027A por semestre y compararla con el nivel asignado (380).",
+     "Obtener de Servicios Escolares la matrícula de Ingeniería en Sistemas Energéticos Sustentables 2027A por semestre y compararla con el nivel asignado (380).",
      "Identificar los semestres con mayor pérdida de alumnos respecto al año anterior."
     ],
     "zip": [
@@ -4171,7 +4171,7 @@
    "1": {
     "enfoque": "Base de egresados sin título",
     "acciones": [
-     "Obtener de Evaluación Profesional y Control Escolar la lista de egresados de las cohortes recientes de Ingeniería en Sistemas Energéticos Sustentables sin título.",
+     "Obtener de Evaluación Profesional y Servicios Escolares la lista de egresados de las cohortes recientes de Ingeniería en Sistemas Energéticos Sustentables sin título.",
      "Integrar una base con su modalidad posible y su contacto institucional.",
      "Calcular la tasa de titulación por cohorte de partida."
     ],
@@ -4963,7 +4963,7 @@
    "1": {
     "enfoque": "Diagnóstico de matrícula",
     "acciones": [
-     "Obtener de Control Escolar la matrícula de Ingeniería en Inteligencia Artificial 2027A por semestre y compararla con el nivel asignado (143).",
+     "Obtener de Servicios Escolares la matrícula de Ingeniería en Inteligencia Artificial 2027A por semestre y compararla con el nivel asignado (143).",
      "Identificar los semestres con mayor pérdida de alumnos respecto al año anterior."
     ],
     "zip": [
@@ -5017,7 +5017,7 @@
    "1": {
     "enfoque": "Base de egresados sin título",
     "acciones": [
-     "Obtener de Evaluación Profesional y Control Escolar la lista de egresados de las cohortes recientes de Ingeniería en Inteligencia Artificial sin título.",
+     "Obtener de Evaluación Profesional y Servicios Escolares la lista de egresados de las cohortes recientes de Ingeniería en Inteligencia Artificial sin título.",
      "Integrar una base con su modalidad posible y su contacto institucional.",
      "Calcular la tasa de titulación por cohorte de partida."
     ],

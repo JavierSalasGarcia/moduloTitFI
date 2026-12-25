@@ -15,7 +15,7 @@ use Throwable;
  * (o una baja temporal); los revisa el Coordinador de Docencia de su licenciatura, o quien designe la Subdirección Académica para
  * Inglés y Propedéuticas. Una sola vez por semestre el revisor puede devolver la solicitud con observaciones; el alumno la reedita
  * completa y la reenvía, y la decisión final se firma. Solo con algún movimiento procedente se genera el formato (dos mitades:
- * copia para Control Escolar y copia para el alumno) con consecutivo por ámbito y periodo, firma con trama y QR de verificación.
+ * copia para Servicios Escolares y copia para el alumno) con consecutivo por ámbito y periodo, firma con trama y QR de verificación.
  */
 final class Reinscripciones
 {

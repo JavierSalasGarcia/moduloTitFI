@@ -74,7 +74,7 @@ Becas otorgadas totales (4020)        2018              1,200           2025    
 Becas otorgadas a mujeres             2018                340 (28.3%)   2025              730 (33.0%)   +390 becarias  +114.7%
 Rampas y accesos adaptados en campus  2018                  8           2025               14             +6 accesos    +75.0%
 ---------------------------------------------------------------------------------------------------------------------------------
-Fuente: UAEMEX. Agendas Estadísticas 2016–2025; Departamento de Control Escolar y Recursos Humanos FI.
+Fuente: UAEMEX. Agendas Estadísticas 2016–2025; Departamento de Servicios Escolares y Recursos Humanos FI.
 
 
 IV. EVIDENCIA CUALITATIVA DE LA COMUNIDAD (ENCUESTAS C01, C04 Y C16)

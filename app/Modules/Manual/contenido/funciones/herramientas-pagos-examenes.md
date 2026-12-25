@@ -1,8 +1,8 @@
-Prepara los documentos para pagar a los profesores los exámenes extraordinarios y a título de suficiencia. Del reporte de Control Escolar obtienes el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.
+Prepara los documentos para pagar a los profesores los exámenes extraordinarios y a título de suficiencia. Del reporte de Servicios Escolares obtienes el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.
 
 ### Cargar el reporte
 
-1. Descarga el reporte del sistema de Control Escolar; «Cómo obtener el archivo» te dice los filtros.
+1. Descarga el reporte del sistema de Servicios Escolares; «Cómo obtener el archivo» te dice los filtros.
 2. Elige el archivo tal como se guardó y presiona «Cargar».
 
 Puedes repetirlo: solo entran los pagos que no estaban.

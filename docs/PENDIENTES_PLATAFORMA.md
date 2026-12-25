@@ -57,7 +57,7 @@ se hace cuando el responsable del sitio lo pide.
 - **Asistencia, umbrales de 60 % y 30 %** (2026-12-24): la alerta de asistencia usa solo el 80 %. Falta que el responsable confirme el
   artículo y los porcentajes vigentes para extraordinario y título antes de mostrarlos al alumno y en la relación de asistencia.
 - **Relación de asistencia** (2026-12-24): el responsable no ha visto la muestra del PDF; decidir si además del profesor debe recibirla
-  alguien (coordinación o Control Escolar). Hoy solo la firma el profesor y queda en `/firmas`.
+  alguien (coordinación o Servicios Escolares). Hoy solo la firma el profesor y queda en `/firmas`.
 
 - Qué ven los alumnos dentro de «Recursos» de Titulación.
 - Fotografías de semitítulo: 3 con fondo blanco (lo que se le pide al pasante) o 2 con fondo gris claro (formato de integración del expediente). El Subdirector Académico lo verifica; después corregir sitio y manuales.

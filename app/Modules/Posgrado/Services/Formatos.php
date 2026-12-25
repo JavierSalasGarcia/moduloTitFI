@@ -600,7 +600,7 @@ final class Formatos
 
     // ------------------------------------------------------------------- formatos
 
-    /** EXREC001 · Relación de pago de examen: se imprime y la firman en papel los sinodales, el Director y Control Escolar. */
+    /** EXREC001 · Relación de pago de examen: se imprime y la firman en papel los sinodales, el Director y Servicios Escolares. */
     public static function pagoSinodales(array $t, array $hitos, string $folioInterno, string $elaboro): string
     {
         if (!isset($hitos['programacion'])) {
@@ -621,7 +621,7 @@ final class Formatos
         $filas[] = ['Total', $total, '', ''];
         self::tabla($pdf, [['9/ Sinodales', 66.0], ['10/ Importe', 22.0, 'R'], ['11/ Horario de clases del día del examen', 40.0], ['12/ Firma de pago', 38.0]], $filas, 9.0, 11.0);
         self::parrafo($pdf, $x['trabajo'] !== '' ? mb_strtoupper($x['trabajo']) : '', 10.0, 14.0, 'L');
-        self::tabla($pdf, [['13/ Elaboró', 55.0, 'C'], ['14/ Autorizó (Director)', 55.0, 'C'], ['15/ Cotejo Control Escolar', 56.0, 'C']],
+        self::tabla($pdf, [['13/ Elaboró', 55.0, 'C'], ['14/ Autorizó (Director)', 55.0, 'C'], ['15/ Cotejo Servicios Escolares', 56.0, 'C']],
             [['', '', ''], [$elaboro, self::nombreDirector(), '']], 9.0, 14.0);
         self::pie($pdf, (string) ($t['folio'] ?? ''));
         return $pdf->Output('S');
@@ -937,8 +937,8 @@ final class Formatos
             'No se podrá programar examen definitivo si existe un periodo inferior a: 10 días hábiles entre la recepción del oficio de solicitud de examen definitivo y la fecha propuesta para el examen. (SE SUGIERE CONSIDERAR 15 DÍAS o más entre la entrega total de requisitos y la fecha propuesta para hacer el examen).',
             'Para DOCTORADO (DCI) es necesario presentar evidencia de: «…un artículo de investigación original aceptado por una revista especializada arbitraria e indexada de reconocimiento internacional, o capítulo de libro…» Lo anterior, de acuerdo a lo que establece el artículo 60 Ter en sus fracciones III, IV y V. Además de lo que dicta la normatividad 15.10 del programa del DCI.',
             'La plataforma verifica que la vigencia declarada de la firma electrónica UAEMéx de cada profesor del sínodo cubra al menos un mes posterior a la fecha de la evaluación de grado; el Director de Tesis cuida que sus sinodales la renueven a tiempo en https://fise.uaemex.mx/ cuando la plataforma lo indique.',
-            'Para el caso de que haya profesores externos al programa, como parte del Sínodo se deberá verificar si se encuentra registrado en el Sistema de Control Escolar de la UAEMex, en caso contrario se le pedirá al alumno y a su Director de Tesis, documentos del profesor para solicitar sea dado de alta en dicho sistema (esto se debe verificar previo a la programación de su Examen de grado). Además, el profesor externo debe contar con su firma electrónica UAEMéx vigente para firmar su Acta de Evaluación a través del SICDE.',
-            'Una vez aprobado el examen de grado el alumno deberá registrar su grado electrónico en el portal de alumnos de Control Escolar en máximo 48 horas después de concluido el examen y capturar en la plataforma Traza FI el número de folio de seguimiento que le arroja el SICDE (dudas: ' . $correos . ').',
+            'Para el caso de que haya profesores externos al programa, como parte del Sínodo se deberá verificar si se encuentra registrado en el Sistema de Servicios Escolares de la UAEMex, en caso contrario se le pedirá al alumno y a su Director de Tesis, documentos del profesor para solicitar sea dado de alta en dicho sistema (esto se debe verificar previo a la programación de su Examen de grado). Además, el profesor externo debe contar con su firma electrónica UAEMéx vigente para firmar su Acta de Evaluación a través del SICDE.',
+            'Una vez aprobado el examen de grado el alumno deberá registrar su grado electrónico en el portal de alumnos de Servicios Escolares en máximo 48 horas después de concluido el examen y capturar en la plataforma Traza FI el número de folio de seguimiento que le arroja el SICDE (dudas: ' . $correos . ').',
             'Director(a) de Tesis: La OCA (Oficina del Conocimiento Abierto) de la UAEM solicita atentamente su colaboración para que las tesis de grado se suban al RI (Repositorio Institucional) en los 3 días siguientes a la aprobación del examen de grado.',
         ];
         foreach ($puntos as $n => $texto) {
@@ -1076,7 +1076,7 @@ final class Formatos
             'La plataforma Traza FI verifica la fecha de vigencia de la firma electrónica UAEMéx que cada sinodal declaró al firmar el visto bueno, la cual debe cubrir al menos un mes posterior al examen; no es necesario que Usted envíe comprobantes. Si la plataforma indica que la firma de algún sinodal, en especial la de los externos, debe renovarse, apóyelo para que lo haga en https://fise.uaemex.mx/ y actualice la fecha desde su enlace.',
             'Cinco minutos previos del comienzo del examen de grado, deberá indicar o notificar a la Auxiliar de Estudios Avanzados la conformación definitiva del Sínodo; posterior a ello (durante la deliberación) deberá notificar el resultado del examen (veredicto) y los datos necesarios para la captura del acta correspondiente. Al mismo tiempo la Auxiliar le entregará el acta para proceder con la lectura correspondiente.',
             'Todos los sinodales deberán firmar electrónicamente el acta dentro de las 24 horas después de concluido el examen.',
-            'Recordar al Tesista que deberá registrar su grado electrónico en el portal de alumnos de Control Escolar en máximo 48 horas después de concluido el examen, y entregar o enviar vía correo electrónico el número de folio de seguimiento que le arroja el SICDE a la Auxiliar de Estudios Avanzados.',
+            'Recordar al Tesista que deberá registrar su grado electrónico en el portal de alumnos de Servicios Escolares en máximo 48 horas después de concluido el examen, y entregar o enviar vía correo electrónico el número de folio de seguimiento que le arroja el SICDE a la Auxiliar de Estudios Avanzados.',
         ];
         foreach ($items as $it) {
             $pdf->SetFont('Helvetica', '', $tam);
@@ -1183,7 +1183,7 @@ final class Formatos
 
     /** 25 · Formato de integración de expediente con las casillas según modalidad y nivel. */
     /**
-     * Formato 26 de la Dirección de Control Escolar: revisión para autorización de evaluación de grado. Las casillas las
+     * Formato 26 de la Dirección de Servicios Escolares: revisión para autorización de evaluación de grado. Las casillas las
      * marca la Auxiliar de Estudios Avanzados (Traza FI sugiere las que ya respaldan sus registros) y lo firma en línea quien firma por la
      * Coordinación de Estudios Avanzados como responsable de la evaluación.
      * @param array<string,mixed> $marcas clave => true
@@ -1194,7 +1194,7 @@ final class Formatos
         $pdf->SetY(36);
         self::tituloOficio($pdf, 'Formato de revisión para autorización de evaluación de grado', 10.5);
         self::parrafo($pdf, 'La siguiente revisión deberá llevarse a cabo para autorizar la programación de la evaluación:', 9.5, 1.5, 'C');
-        foreach (['sicde' => [['Revisión en SICDE: ', true], ['Señale la casilla si la revisión de la información en el sistema de control escolar muestra lo siguiente:', false]],
+        foreach (['sicde' => [['Revisión en SICDE: ', true], ['Señale la casilla si la revisión de la información en el sistema de servicios escolares muestra lo siguiente:', false]],
             'documental' => [['Revisión documental: ', true], ['Señale la casilla si la revisión documental indica lo siguiente:', false]]] as $grupo => $titulo) {
             self::mixto($pdf, $titulo, 9.5, 0);
             $pdf->Ln(6);

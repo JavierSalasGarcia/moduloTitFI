@@ -8,7 +8,7 @@ Aquí están tus datos, los avisos que quieres recibir y la protección de tu cu
 4. En «Mi garabato de firma» puedes dibujar tu firma, también desde el celular. Solo la ves tú.
 
 :::roles alumno
-También puedes usar «Actualizar mi semestre», registrar «Mi número de cuenta» y abrir «Ver e imprimir mi QR» para tus asistencias. Si el número no coincide con el padrón de Control Escolar, queda en revisión.
+También puedes usar «Actualizar mi semestre», registrar «Mi número de cuenta» y abrir «Ver e imprimir mi QR» para tus asistencias. Si el número no coincide con el padrón de Servicios Escolares, queda en revisión.
 :::
 :::roles profesor
 ### «Académico»

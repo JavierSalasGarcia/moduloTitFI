@@ -1902,10 +1902,10 @@
                 },
                 {
                   "numero": 22,
-                  "texto_prdi": "Fortalecer el Sistema de Control Escolar con apoyo en trámites más ágiles y la reducción de los tiempos de elaboración.",
+                  "texto_prdi": "Fortalecer el Sistema de Servicios Escolares con apoyo en trámites más ágiles y la reducción de los tiempos de elaboración.",
                   "descomposicion_sintactica": {
                     "verbo_infinitivo": "Fortalecer",
-                    "que_se_va_a_hacer": "el Sistema de Control Escolar",
+                    "que_se_va_a_hacer": "el Sistema de Servicios Escolares",
                     "como_se_va_a_hacer": "con apoyo en trámites más ágiles y la reducción de los tiempos de elaboración."
                   },
                   "pauta_adaptacion_facultad": "Acción alineada para la Facultad de Ingeniería en el marco de este objetivo."
@@ -10120,7 +10120,7 @@
             "nombre": "Gestión y administración universitaria al servicio de la comunidad"
           },
           "aplica_a_facultad_ingenieria": true,
-          "orientacion_facultad_ingenieria": "Control preventivo de inventarios de laboratorios, auditorías a la matrícula y control escolar, apego riguroso a la normatividad financiera de la FI.",
+          "orientacion_facultad_ingenieria": "Control preventivo de inventarios de laboratorios, auditorías a la matrícula y servicios escolares, apego riguroso a la normatividad financiera de la FI.",
           "diagnostico": {
             "resumen_institucional_prdi": "Gestión y administración universitaria al servicio de la comunidad Pilares y proyectos para la Vigilancia y control preventivo de la gestión universitaria Uno de los mayores propósitos de la presente administración es garantizar la transparencia y la rendición de cuentas mediante la promoción de una gestión basada en principios de integridad y acceso a la información, con mecanismos que permitan el monitoreo y la evaluación constante de la gestión de recursos financieros, humanos y materiales. Para lograr este cometido, la propuesta de desarrollo está encaminada a fortalecer el control interno a través de evaluaciones, auditorías e intervenciones de control, así como la responsabilidad institucional, promoviendo la observancia de la normativa institucional y la atención de faltas a la responsabilidad administrativa. Control eficiente de la gestión universitaria Una adecuada gestión universitaria exige un permanente control y vigilancia del quehacer institucional a través de evaluaciones y auditorías que coadyuven al cumplimiento de la normativa y la promoción de la transparencia y rendición de cuentas. 2025-2029 La evaluación y control de la gestión universitaria ha permitido identificar aspectos susceptibles de mejora, derivado del incumplimiento de la normativa, comunicación insuficiente entre espacios universitarios, así como escaso control interno en las funciones sustantivas y adjetivas de la Universidad. La práctica de una evaluación permanente ha contribuido a generar conciencia entre los integrantes de la comunidad universitaria sobre la importancia de realizar revisiones rigurosas. A partir de la creación de la Dirección General de Evaluación y Control de la Gestión Universitaria, en el período 2022–2025, la uaemex realizó 135 evaluaciones en espacios académicos, en dac y a procesos académicos (Tabla 17.1), que impactaron positivamente en un adecuado control de la gestión. Tabla 17.1 Evaluaciones realizadas, 2022-2025",
             "lineamientos_espacio_academico_guia": [
@@ -12653,11 +12653,11 @@
                 },
                 {
                   "numero": 2,
-                  "texto_prdi": "Gestionar la integración y operación de los procesos de inscripción, reinscripción y revalidación mediante el Sistema de Control Escolar, garantizando eficiencia, transparencia y accesibilidad para los sectores público, privado y social.",
+                  "texto_prdi": "Gestionar la integración y operación de los procesos de inscripción, reinscripción y revalidación mediante el Sistema de Servicios Escolares, garantizando eficiencia, transparencia y accesibilidad para los sectores público, privado y social.",
                   "descomposicion_sintactica": {
                     "verbo_infinitivo": "Gestionar",
                     "que_se_va_a_hacer": "la integración y operación de los procesos de inscripción, reinscripción y revalidación",
-                    "como_se_va_a_hacer": "mediante el Sistema de Control Escolar, garantizando eficiencia, transparencia y accesibilidad para los sectores público, privado y social."
+                    "como_se_va_a_hacer": "mediante el Sistema de Servicios Escolares, garantizando eficiencia, transparencia y accesibilidad para los sectores público, privado y social."
                   },
                   "pauta_adaptacion_facultad": "Acción alineada para la Facultad de Ingeniería en el marco de este objetivo."
                 },

@@ -10,7 +10,7 @@ use App\Core\Database;
 /**
  * Comunicados granulares para alumnos: todos, por nivel (licenciatura/
  * posgrado) o por programa específico. Emiten: coordinaciones de
- * docencia, Estudios Avanzados, Servicios Escolares (control escolar)
+ * docencia, Estudios Avanzados, Servicios Escolares
  * y Difusión Cultural (además de la administración de la plataforma).
  */
 final class ComunicadosController extends Controller

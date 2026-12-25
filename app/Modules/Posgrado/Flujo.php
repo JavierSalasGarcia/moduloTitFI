@@ -542,7 +542,7 @@ final class Flujo
                     return $p('La Auxiliar de Estudios Avanzados revisa tu propuesta', $ev['respuestasNo'][0]['nombre'] . ' contestó «No» en el visto bueno. La Auxiliar de Estudios Avanzados decidirá si la valida o te la devuelve para ajustarla.', 'personal', 'firmas-m2');
                 }
                 if ($ev['externos'] && !$ev['externosAlta']) {
-                    return $p('La Auxiliar de Estudios Avanzados verifica a tus sinodales externos', 'Revisan que estén dados de alta en Control Escolar. Si falta algún documento del profesor, te lo pedirán a ti y a tu director.', 'personal', 'sinodo');
+                    return $p('La Auxiliar de Estudios Avanzados verifica a tus sinodales externos', 'Revisan que estén dados de alta en Servicios Escolares. Si falta algún documento del profesor, te lo pedirán a ti y a tu director.', 'personal', 'sinodo');
                 }
                 return $p('La Auxiliar de Estudios Avanzados programa tu examen definitivo', 'Ya firmaron tu director y tu sínodo. La Auxiliar de Estudios Avanzados confirmará la fecha, la hora y el lugar.', 'personal', 'sinodo');
             case 3:
@@ -564,7 +564,7 @@ final class Flujo
                     return $p('Presenta tu examen definitivo', 'Tu examen definitivo es el ' . self::fechaLarga((string) ($prog['fecha'] ?? '')) . ' a las ' . ($prog['hora'] ?? '') . ' horas, ' . (($prog['modalidad'] ?? '') === 'virtual' ? 'en modalidad virtual' : 'en ' . ($prog['lugar'] ?? 'el lugar indicado')) . '. ¡Mucho éxito!', 'tuyo', 'cierre');
                 }
                 if ($ev['aprobado'] && $ev['folioSicde'] === '') {
-                    return $p('Registra tu grado en el SICDE', 'Tienes 48 horas después del examen para registrar tu grado electrónico en el portal de alumnos de Control Escolar. Después captura aquí el folio de seguimiento.', 'tuyo', 'cierre', 'Capturar mi folio');
+                    return $p('Registra tu grado en el SICDE', 'Tienes 48 horas después del examen para registrar tu grado electrónico en el portal de alumnos de Servicios Escolares. Después captura aquí el folio de seguimiento.', 'tuyo', 'cierre', 'Capturar mi folio');
                 }
                 return $p('La Auxiliar de Estudios Avanzados integra tu expediente', 'Emitirán las constancias de tu sínodo y el formato de integración de expediente; la Coordinación las firma en línea y aparecerán aquí. Te avisaremos al concluir.', 'personal', 'cierre');
         }

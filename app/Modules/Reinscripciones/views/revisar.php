@@ -59,7 +59,7 @@ $bt = $s['tipo'] === 'baja_temporal';
 
 <section class="card" style="padding:20px;margin-bottom:18px">
   <h3 style="margin:0 0 8px;font-size:18px">Decisión final y firma</h3>
-  <p class="texto-suave" style="margin:0 0 10px">Si al menos un movimiento procede, firma para autorizar: se genera el formato con consecutivo, tu firma con trama de seguridad y el QR para Control Escolar. Si ninguno procede, la solicitud queda como no autorizada y no se pide firma.</p>
+  <p class="texto-suave" style="margin:0 0 10px">Si al menos un movimiento procede, firma para autorizar: se genera el formato con consecutivo, tu firma con trama de seguridad y el QR para Servicios Escolares. Si ninguno procede, la solicitud queda como no autorizada y no se pide firma.</p>
   <div role="radiogroup" aria-label="Tipo de firma" style="display:grid;gap:8px;max-width:620px;margin-bottom:12px">
     <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;font-weight:400">
       <input type="radio" name="tipo-firma" value="efirma" disabled style="margin-top:4px"><span><strong>Firma electrónica (e.firma del SAT)</strong> <span class="chip"><?= $efirmaOk ? 'Próximamente en este formato' : 'Aún no autorizada' ?></span><br><small class="texto-suave"><?= $efirmaOk ? 'Por ahora este formato se firma con garabato.' : e(\App\Core\FirmaElectronica::AVISO) ?></small></span></label>

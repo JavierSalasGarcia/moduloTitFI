@@ -88,7 +88,7 @@ final class PerfilController extends Controller
                 isset($_SESSION['impersonador']));
             AccessControl::refresh();
             flash('exito', $estado === 'validada'
-                ? 'Tu número de cuenta quedó validado con el padrón de Control Escolar.'
+                ? 'Tu número de cuenta quedó validado con el padrón de Servicios Escolares.'
                 : 'Guardamos tu número de cuenta. No coincidió con el padrón, así que la Subdirección Académica lo revisará.');
         } catch (\InvalidArgumentException $e) {
             flash('error', $e->getMessage());

@@ -198,9 +198,9 @@ final class Catalogo
             'cedula_maestria' => ['n' => '6', 'grupo' => 'identidad', 'nombre' => 'Cédula profesional de maestría', 'ayuda' => $originales, 'aplica' => 'doctorado', 'tipo' => 'pdf', 'cotejo' => true],
             'curp' => ['n' => '22', 'grupo' => 'identidad', 'nombre' => 'CURP', 'ayuda' => 'Impresión actual con la leyenda «Verificada por el Registro Civil».', 'aplica' => 'todos', 'tipo' => 'pdf'],
 
-            'pago_examen' => ['n' => '9', 'grupo' => 'pagos', 'nombre' => 'Pago de derechos de examen recepcional', 'ayuda' => 'Recibo de ' . $c['examen'] . '. La referencia se pide en Control Escolar de la F.I. ' . $originales, 'aplica' => 'todos', 'tipo' => 'pdf', 'cotejo' => true, 'nota' => 'Los pagos solo valen para presentar el examen en el mismo año en que se expiden y pagan.'],
-            'pago_titulo' => ['n' => '10', 'grupo' => 'pagos', 'nombre' => 'Pago de expedición de título de grado', 'ayuda' => 'Recibo de ' . $c['titulo'] . '. La referencia se pide en Control Escolar de la F.I. ' . $originales, 'aplica' => 'todos', 'tipo' => 'pdf', 'cotejo' => true],
-            'pago_certificado' => ['n' => '11', 'grupo' => 'pagos', 'nombre' => 'Hoja de referencia de pago del certificado total', 'ayuda' => 'Recibo de ' . $c['certificado'] . '. La referencia se pide en Control Escolar de la F.I. ' . $originales, 'aplica' => 'todos', 'tipo' => 'pdf', 'cotejo' => true],
+            'pago_examen' => ['n' => '9', 'grupo' => 'pagos', 'nombre' => 'Pago de derechos de examen recepcional', 'ayuda' => 'Recibo de ' . $c['examen'] . '. La referencia se pide en Servicios Escolares de la F.I. ' . $originales, 'aplica' => 'todos', 'tipo' => 'pdf', 'cotejo' => true, 'nota' => 'Los pagos solo valen para presentar el examen en el mismo año en que se expiden y pagan.'],
+            'pago_titulo' => ['n' => '10', 'grupo' => 'pagos', 'nombre' => 'Pago de expedición de título de grado', 'ayuda' => 'Recibo de ' . $c['titulo'] . '. La referencia se pide en Servicios Escolares de la F.I. ' . $originales, 'aplica' => 'todos', 'tipo' => 'pdf', 'cotejo' => true],
+            'pago_certificado' => ['n' => '11', 'grupo' => 'pagos', 'nombre' => 'Hoja de referencia de pago del certificado total', 'ayuda' => 'Recibo de ' . $c['certificado'] . '. La referencia se pide en Servicios Escolares de la F.I. ' . $originales, 'aplica' => 'todos', 'tipo' => 'pdf', 'cotejo' => true],
 
             'registro_protocolo' => ['n' => '21', 'grupo' => 'trabajo', 'nombre' => 'Oficio-constancia de registro de protocolo de tesis', 'ayuda' => 'El título de tu trabajo debe ser igual al de esta constancia.', 'aplica' => 'todos', 'tipo' => 'pdf'],
             'certificado_autenticidad' => ['n' => '19', 'grupo' => 'trabajo', 'nombre' => 'Certificado de autenticidad del trabajo', 'ayuda' => 'Lo emite el coordinador de tu programa.', 'aplica' => 'todos', 'tipo' => 'pdf'],
@@ -227,7 +227,7 @@ final class Catalogo
     }
 
     /**
-     * Casillas del formato 26 (Dirección de Control Escolar): revisión en el SICDE y revisión documental. De faltar
+     * Casillas del formato 26 (Dirección de Servicios Escolares): revisión en el SICDE y revisión documental. De faltar
      * cualquiera, la evaluación no puede programarse.
      */
     public const REVISION = [

@@ -628,7 +628,7 @@
     "clave": "herramientas",
     "modulo": "Herramientas",
     "condicional": true,
-    "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
+    "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Servicios Escolares y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
     "centro": null,
     "rutas_centro": []
    },
@@ -1439,7 +1439,7 @@
     "clave": "herramientas",
     "modulo": "Herramientas",
     "condicional": true,
-    "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
+    "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Servicios Escolares y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
     "centro": null,
     "rutas_centro": []
    },
@@ -2233,7 +2233,7 @@
     "clave": "herramientas",
     "modulo": "Herramientas",
     "condicional": true,
-    "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
+    "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Servicios Escolares y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
     "centro": null,
     "rutas_centro": []
    },
@@ -2922,7 +2922,7 @@
     "clave": "herramientas",
     "modulo": "Herramientas",
     "condicional": true,
-    "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
+    "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Servicios Escolares y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
     "centro": null,
     "rutas_centro": []
    },
@@ -3681,7 +3681,7 @@
     "clave": "herramientas",
     "modulo": "Herramientas",
     "condicional": true,
-    "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Control Escolar y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
+    "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Servicios Escolares y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
     "centro": null,
     "rutas_centro": []
    },

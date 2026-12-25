@@ -383,7 +383,7 @@ final class PagosExamenesDocs
             self::celda($pdf, $f, $x(0), $y, $w(0, 1), $enc, '13/ Observaciones', $t, 'B', 'L', 'B', true);
             $pdf->Rect($x(2), $y, $w(2, 6), $enc);
             $y += $enc;
-            $firmas = [[0, 2, '14/ Elaboró', 'L', (string) $sel['elaboro']], [3, 5, '15/ Autorizó (Director de la Facultad de Ingeniería)', 'C', (string) $sel['autorizo']], [6, 6, '16/ Firma cotejo control escolar', 'C', (string) $sel['cotejo']]];
+            $firmas = [[0, 2, '14/ Elaboró', 'L', (string) $sel['elaboro']], [3, 5, '15/ Autorizó (Director de la Facultad de Ingeniería)', 'C', (string) $sel['autorizo']], [6, 6, '16/ Firma cotejo servicios escolares', 'C', (string) $sel['cotejo']]];
             foreach ($firmas as [$de, $a2, $rotulo, $al, $nombre]) {
                 self::celda($pdf, $f, $x($de), $y, $w($de, $a2), 8.62, $rotulo, $t, 'B', $al, 'T', true);
                 self::celda($pdf, $f, $x($de), $y + 8.62, $w($de, $a2), 32.55, $nombre, $t, 'B', 'C', 'T');

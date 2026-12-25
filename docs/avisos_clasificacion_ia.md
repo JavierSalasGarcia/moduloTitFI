@@ -24,7 +24,7 @@ nulo, porque un atributo vacío significa «sin restricción» (llega a todos).
 - `becas`: becas, apoyos económicos, manutención.
 - `movilidad`: movilidad, intercambio, estancias.
 - `servicio_social`: servicio social, prácticas profesionales.
-- `tramites`: inscripción, reinscripción, titulación, credenciales, constancias, fechas de Control Escolar.
+- `tramites`: inscripción, reinscripción, titulación, credenciales, constancias, fechas de Servicios Escolares.
 - `comunidad`: bienestar, salud mental, inclusión, igualdad de género, voluntariado.
 - `otro`: si nada de lo anterior aplica.
 Si hay duda entre dos temas, elige el que describe lo que la persona obtiene: una conferencia de una empresa sobre su

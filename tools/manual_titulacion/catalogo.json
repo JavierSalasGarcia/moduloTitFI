@@ -137,7 +137,7 @@
                     },
                     {
                         "nombre": "Historial académico (trayectoria)",
-                        "nota": "Firmado y sellado por el Jefe del Departamento de Control Escolar.",
+                        "nota": "Firmado y sellado por el Jefe del Departamento de Servicios Escolares.",
                         "condicion": null,
                         "generado": false
                     },
@@ -189,7 +189,7 @@
                     },
                     {
                         "nombre": "Constancia de no adeudo a la Biblioteca de la Facultad",
-                        "nota": "El recibo de pago se tramita en Control Escolar de la Facultad; la constancia, en la Biblioteca.",
+                        "nota": "El recibo de pago se tramita en Servicios Escolares de la Facultad; la constancia, en la Biblioteca.",
                         "condicion": null,
                         "generado": false
                     },
@@ -206,14 +206,14 @@
                         "generado": false
                     },
                     {
-                        "nombre": "Constancia de no adeudo a la Dirección de Control Escolar de la UAEM",
+                        "nombre": "Constancia de no adeudo a la Dirección de Servicios Escolares de la UAEM",
                         "nota": "Se solicita en el Portal de alumnos: controlescolar.uaemex.mx.",
                         "condicion": null,
                         "generado": false
                     },
                     {
                         "nombre": "Recibo de no adeudo a la UAEM",
-                        "nota": "Se solicita en el Portal de alumnos de Control Escolar.",
+                        "nota": "Se solicita en el Portal de alumnos de Servicios Escolares.",
                         "condicion": null,
                         "generado": false
                     },
@@ -231,13 +231,13 @@
                     },
                     {
                         "nombre": "Recibo de pago: derechos de evaluación profesional ($230)",
-                        "nota": "Se solicita en Control Escolar de la Facultad.",
+                        "nota": "Se solicita en Servicios Escolares de la Facultad.",
                         "condicion": null,
                         "generado": false
                     },
                     {
                         "nombre": "Recibo de pago: expedición de título ($1,187)",
-                        "nota": "Se solicita en Control Escolar de la Facultad.",
+                        "nota": "Se solicita en Servicios Escolares de la Facultad.",
                         "condicion": null,
                         "generado": false
                     }
@@ -539,7 +539,7 @@
                     },
                     {
                         "nombre": "Constancia de no adeudo a la Biblioteca de la Facultad",
-                        "nota": "El recibo de pago se tramita en Control Escolar de la Facultad; la constancia, en la Biblioteca.",
+                        "nota": "El recibo de pago se tramita en Servicios Escolares de la Facultad; la constancia, en la Biblioteca.",
                         "condicion": null,
                         "generado": false
                     },
@@ -556,14 +556,14 @@
                         "generado": false
                     },
                     {
-                        "nombre": "Constancia de no adeudo a la Dirección de Control Escolar de la UAEM",
+                        "nombre": "Constancia de no adeudo a la Dirección de Servicios Escolares de la UAEM",
                         "nota": "Se solicita en el Portal de alumnos: controlescolar.uaemex.mx.",
                         "condicion": null,
                         "generado": false
                     },
                     {
                         "nombre": "Recibo de no adeudo a la UAEM",
-                        "nota": "Se solicita en el Portal de alumnos de Control Escolar.",
+                        "nota": "Se solicita en el Portal de alumnos de Servicios Escolares.",
                         "condicion": null,
                         "generado": false
                     },
@@ -593,13 +593,13 @@
                     },
                     {
                         "nombre": "Recibo de pago: derechos de evaluación profesional ($230)",
-                        "nota": "Se solicita en Control Escolar de la Facultad.",
+                        "nota": "Se solicita en Servicios Escolares de la Facultad.",
                         "condicion": null,
                         "generado": false
                     },
                     {
                         "nombre": "Recibo de pago: expedición de título ($1,187)",
-                        "nota": "Se solicita en Control Escolar de la Facultad.",
+                        "nota": "Se solicita en Servicios Escolares de la Facultad.",
                         "condicion": null,
                         "generado": false
                     }
@@ -913,7 +913,7 @@
                     },
                     {
                         "nombre": "Constancia de no adeudo a la Biblioteca de la Facultad",
-                        "nota": "El recibo de pago se tramita en Control Escolar de la Facultad; la constancia, en la Biblioteca.",
+                        "nota": "El recibo de pago se tramita en Servicios Escolares de la Facultad; la constancia, en la Biblioteca.",
                         "condicion": null,
                         "generado": false
                     },
@@ -930,14 +930,14 @@
                         "generado": false
                     },
                     {
-                        "nombre": "Constancia de no adeudo a la Dirección de Control Escolar de la UAEM",
+                        "nombre": "Constancia de no adeudo a la Dirección de Servicios Escolares de la UAEM",
                         "nota": "Se solicita en el Portal de alumnos: controlescolar.uaemex.mx.",
                         "condicion": null,
                         "generado": false
                     },
                     {
                         "nombre": "Recibo de no adeudo a la UAEM",
-                        "nota": "Se solicita en el Portal de alumnos de Control Escolar.",
+                        "nota": "Se solicita en el Portal de alumnos de Servicios Escolares.",
                         "condicion": null,
                         "generado": false
                     },
@@ -967,13 +967,13 @@
                     },
                     {
                         "nombre": "Recibo de pago: derechos de evaluación profesional ($230)",
-                        "nota": "Se solicita en Control Escolar de la Facultad.",
+                        "nota": "Se solicita en Servicios Escolares de la Facultad.",
                         "condicion": null,
                         "generado": false
                     },
                     {
                         "nombre": "Recibo de pago: expedición de título ($1,187)",
-                        "nota": "Se solicita en Control Escolar de la Facultad.",
+                        "nota": "Se solicita en Servicios Escolares de la Facultad.",
                         "condicion": null,
                         "generado": false
                     }
@@ -1389,7 +1389,7 @@
                     },
                     {
                         "nombre": "Constancia de no adeudo a la Biblioteca de la Facultad",
-                        "nota": "El recibo de pago se tramita en Control Escolar de la Facultad; la constancia, en la Biblioteca.",
+                        "nota": "El recibo de pago se tramita en Servicios Escolares de la Facultad; la constancia, en la Biblioteca.",
                         "condicion": null,
                         "generado": false
                     },
@@ -1406,14 +1406,14 @@
                         "generado": false
                     },
                     {
-                        "nombre": "Constancia de no adeudo a la Dirección de Control Escolar de la UAEM",
+                        "nombre": "Constancia de no adeudo a la Dirección de Servicios Escolares de la UAEM",
                         "nota": "Se solicita en el Portal de alumnos: controlescolar.uaemex.mx.",
                         "condicion": null,
                         "generado": false
                     },
                     {
                         "nombre": "Recibo de no adeudo a la UAEM",
-                        "nota": "Se solicita en el Portal de alumnos de Control Escolar.",
+                        "nota": "Se solicita en el Portal de alumnos de Servicios Escolares.",
                         "condicion": null,
                         "generado": false
                     },
@@ -1455,7 +1455,7 @@
                     },
                     {
                         "nombre": "Recibo de pago: derechos de evaluación profesional ($3,024)",
-                        "nota": "Se solicita en Control Escolar de la Facultad.",
+                        "nota": "Se solicita en Servicios Escolares de la Facultad.",
                         "condicion": null,
                         "generado": false
                     },
@@ -1847,7 +1847,7 @@
                     },
                     {
                         "nombre": "Constancia de no adeudo a la Biblioteca de la Facultad",
-                        "nota": "El recibo de pago se tramita en Control Escolar de la Facultad; la constancia, en la Biblioteca.",
+                        "nota": "El recibo de pago se tramita en Servicios Escolares de la Facultad; la constancia, en la Biblioteca.",
                         "condicion": null,
                         "generado": false
                     },
@@ -1864,14 +1864,14 @@
                         "generado": false
                     },
                     {
-                        "nombre": "Constancia de no adeudo a la Dirección de Control Escolar de la UAEM",
+                        "nombre": "Constancia de no adeudo a la Dirección de Servicios Escolares de la UAEM",
                         "nota": "Se solicita en el Portal de alumnos: controlescolar.uaemex.mx.",
                         "condicion": null,
                         "generado": false
                     },
                     {
                         "nombre": "Recibo de no adeudo a la UAEM",
-                        "nota": "Se solicita en el Portal de alumnos de Control Escolar.",
+                        "nota": "Se solicita en el Portal de alumnos de Servicios Escolares.",
                         "condicion": null,
                         "generado": false
                     },
@@ -1913,7 +1913,7 @@
                     },
                     {
                         "nombre": "Recibo de pago: derechos de evaluación profesional ($3,024)",
-                        "nota": "Se solicita en Control Escolar de la Facultad.",
+                        "nota": "Se solicita en Servicios Escolares de la Facultad.",
                         "condicion": null,
                         "generado": false
                     },
@@ -2315,7 +2315,7 @@
                     },
                     {
                         "nombre": "Constancia de no adeudo a la Biblioteca de la Facultad",
-                        "nota": "El recibo de pago se tramita en Control Escolar de la Facultad; la constancia, en la Biblioteca.",
+                        "nota": "El recibo de pago se tramita en Servicios Escolares de la Facultad; la constancia, en la Biblioteca.",
                         "condicion": null,
                         "generado": false
                     },
@@ -2332,14 +2332,14 @@
                         "generado": false
                     },
                     {
-                        "nombre": "Constancia de no adeudo a la Dirección de Control Escolar de la UAEM",
+                        "nombre": "Constancia de no adeudo a la Dirección de Servicios Escolares de la UAEM",
                         "nota": "Se solicita en el Portal de alumnos: controlescolar.uaemex.mx.",
                         "condicion": null,
                         "generado": false
                     },
                     {
                         "nombre": "Recibo de no adeudo a la UAEM",
-                        "nota": "Se solicita en el Portal de alumnos de Control Escolar.",
+                        "nota": "Se solicita en el Portal de alumnos de Servicios Escolares.",
                         "condicion": null,
                         "generado": false
                     },
@@ -2381,7 +2381,7 @@
                     },
                     {
                         "nombre": "Recibo de pago: derechos de evaluación profesional ($3,024)",
-                        "nota": "Se solicita en Control Escolar de la Facultad.",
+                        "nota": "Se solicita en Servicios Escolares de la Facultad.",
                         "condicion": null,
                         "generado": false
                     },
@@ -2775,7 +2775,7 @@
                     },
                     {
                         "nombre": "Constancia de no adeudo a la Biblioteca de la Facultad",
-                        "nota": "El recibo de pago se tramita en Control Escolar de la Facultad; la constancia, en la Biblioteca.",
+                        "nota": "El recibo de pago se tramita en Servicios Escolares de la Facultad; la constancia, en la Biblioteca.",
                         "condicion": null,
                         "generado": false
                     },
@@ -2792,14 +2792,14 @@
                         "generado": false
                     },
                     {
-                        "nombre": "Constancia de no adeudo a la Dirección de Control Escolar de la UAEM",
+                        "nombre": "Constancia de no adeudo a la Dirección de Servicios Escolares de la UAEM",
                         "nota": "Se solicita en el Portal de alumnos: controlescolar.uaemex.mx.",
                         "condicion": null,
                         "generado": false
                     },
                     {
                         "nombre": "Recibo de no adeudo a la UAEM",
-                        "nota": "Se solicita en el Portal de alumnos de Control Escolar.",
+                        "nota": "Se solicita en el Portal de alumnos de Servicios Escolares.",
                         "condicion": null,
                         "generado": false
                     },
@@ -2841,7 +2841,7 @@
                     },
                     {
                         "nombre": "Recibo de pago: derechos de evaluación profesional ($3,024)",
-                        "nota": "Se solicita en Control Escolar de la Facultad.",
+                        "nota": "Se solicita en Servicios Escolares de la Facultad.",
                         "condicion": null,
                         "generado": false
                     },
@@ -3251,7 +3251,7 @@
                     },
                     {
                         "nombre": "Constancia de no adeudo a la Biblioteca de la Facultad",
-                        "nota": "El recibo de pago se tramita en Control Escolar de la Facultad; la constancia, en la Biblioteca.",
+                        "nota": "El recibo de pago se tramita en Servicios Escolares de la Facultad; la constancia, en la Biblioteca.",
                         "condicion": null,
                         "generado": false
                     },
@@ -3268,14 +3268,14 @@
                         "generado": false
                     },
                     {
-                        "nombre": "Constancia de no adeudo a la Dirección de Control Escolar de la UAEM",
+                        "nombre": "Constancia de no adeudo a la Dirección de Servicios Escolares de la UAEM",
                         "nota": "Se solicita en el Portal de alumnos: controlescolar.uaemex.mx.",
                         "condicion": null,
                         "generado": false
                     },
                     {
                         "nombre": "Recibo de no adeudo a la UAEM",
-                        "nota": "Se solicita en el Portal de alumnos de Control Escolar.",
+                        "nota": "Se solicita en el Portal de alumnos de Servicios Escolares.",
                         "condicion": null,
                         "generado": false
                     },
@@ -3317,7 +3317,7 @@
                     },
                     {
                         "nombre": "Recibo de pago: derechos de evaluación profesional ($3,024)",
-                        "nota": "Se solicita en Control Escolar de la Facultad.",
+                        "nota": "Se solicita en Servicios Escolares de la Facultad.",
                         "condicion": null,
                         "generado": false
                     },
@@ -3737,7 +3737,7 @@
                     },
                     {
                         "nombre": "Constancia de no adeudo a la Biblioteca de la Facultad",
-                        "nota": "El recibo de pago se tramita en Control Escolar de la Facultad; la constancia, en la Biblioteca.",
+                        "nota": "El recibo de pago se tramita en Servicios Escolares de la Facultad; la constancia, en la Biblioteca.",
                         "condicion": null,
                         "generado": false
                     },
@@ -3754,14 +3754,14 @@
                         "generado": false
                     },
                     {
-                        "nombre": "Constancia de no adeudo a la Dirección de Control Escolar de la UAEM",
+                        "nombre": "Constancia de no adeudo a la Dirección de Servicios Escolares de la UAEM",
                         "nota": "Se solicita en el Portal de alumnos: controlescolar.uaemex.mx.",
                         "condicion": null,
                         "generado": false
                     },
                     {
                         "nombre": "Recibo de no adeudo a la UAEM",
-                        "nota": "Se solicita en el Portal de alumnos de Control Escolar.",
+                        "nota": "Se solicita en el Portal de alumnos de Servicios Escolares.",
                         "condicion": null,
                         "generado": false
                     },
@@ -3803,7 +3803,7 @@
                     },
                     {
                         "nombre": "Recibo de pago: derechos de evaluación profesional ($3,024)",
-                        "nota": "Se solicita en Control Escolar de la Facultad.",
+                        "nota": "Se solicita en Servicios Escolares de la Facultad.",
                         "condicion": null,
                         "generado": false
                     },
@@ -4197,7 +4197,7 @@
                     },
                     {
                         "nombre": "Constancia de no adeudo a la Biblioteca de la Facultad",
-                        "nota": "El recibo de pago se tramita en Control Escolar de la Facultad; la constancia, en la Biblioteca.",
+                        "nota": "El recibo de pago se tramita en Servicios Escolares de la Facultad; la constancia, en la Biblioteca.",
                         "condicion": null,
                         "generado": false
                     },
@@ -4214,14 +4214,14 @@
                         "generado": false
                     },
                     {
-                        "nombre": "Constancia de no adeudo a la Dirección de Control Escolar de la UAEM",
+                        "nombre": "Constancia de no adeudo a la Dirección de Servicios Escolares de la UAEM",
                         "nota": "Se solicita en el Portal de alumnos: controlescolar.uaemex.mx.",
                         "condicion": null,
                         "generado": false
                     },
                     {
                         "nombre": "Recibo de no adeudo a la UAEM",
-                        "nota": "Se solicita en el Portal de alumnos de Control Escolar.",
+                        "nota": "Se solicita en el Portal de alumnos de Servicios Escolares.",
                         "condicion": null,
                         "generado": false
                     },
@@ -4263,7 +4263,7 @@
                     },
                     {
                         "nombre": "Recibo de pago: derechos de evaluación profesional ($3,024)",
-                        "nota": "Se solicita en Control Escolar de la Facultad.",
+                        "nota": "Se solicita en Servicios Escolares de la Facultad.",
                         "condicion": null,
                         "generado": false
                     },
@@ -4662,7 +4662,7 @@
                     },
                     {
                         "nombre": "Constancia de no adeudo a la Biblioteca de la Facultad",
-                        "nota": "El recibo de pago se tramita en Control Escolar de la Facultad; la constancia, en la Biblioteca.",
+                        "nota": "El recibo de pago se tramita en Servicios Escolares de la Facultad; la constancia, en la Biblioteca.",
                         "condicion": null,
                         "generado": false
                     },
@@ -4679,14 +4679,14 @@
                         "generado": false
                     },
                     {
-                        "nombre": "Constancia de no adeudo a la Dirección de Control Escolar de la UAEM",
+                        "nombre": "Constancia de no adeudo a la Dirección de Servicios Escolares de la UAEM",
                         "nota": "Se solicita en el Portal de alumnos: controlescolar.uaemex.mx.",
                         "condicion": null,
                         "generado": false
                     },
                     {
                         "nombre": "Recibo de no adeudo a la UAEM",
-                        "nota": "Se solicita en el Portal de alumnos de Control Escolar.",
+                        "nota": "Se solicita en el Portal de alumnos de Servicios Escolares.",
                         "condicion": null,
                         "generado": false
                     },
@@ -4728,7 +4728,7 @@
                     },
                     {
                         "nombre": "Recibo de pago: derechos de evaluación profesional ($3,024)",
-                        "nota": "Se solicita en Control Escolar de la Facultad.",
+                        "nota": "Se solicita en Servicios Escolares de la Facultad.",
                         "condicion": null,
                         "generado": false
                     },

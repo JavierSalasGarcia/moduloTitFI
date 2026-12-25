@@ -9,7 +9,7 @@ use App\Modules\Titulacion\Services\Qr;
 use RuntimeException;
 
 /**
- * Formato de movimientos de reinscripción en PDF (carta, dos mitades iguales: copia para Control Escolar arriba y copia para el
+ * Formato de movimientos de reinscripción en PDF (carta, dos mitades iguales: copia para Servicios Escolares arriba y copia para el
  * alumno abajo, con línea de corte). Cada mitad lleva el garabato del revisor y el QR de verificación; después la hoja se
  * rasteriza con la trama antialteración de los oficios (Oficios\Services\FirmaAutografa), así que firma y texto quedan
  * fundidos en una sola imagen.
@@ -70,7 +70,7 @@ final class Formato
         $pdf->SetTitle(self::titulo($s), true);
         $pdf->SetCreator('Traza FI · Facultad de Ingeniería', true);
         $pdf->AddPage();
-        self::mitad($pdf, $s, $firma, 0.0, 'Copia para Control Escolar');
+        self::mitad($pdf, $s, $firma, 0.0, 'Copia para Servicios Escolares');
         $pdf->SetDrawColor(150, 150, 150);
         for ($x = 4.0; $x < self::W - 4; $x += 4) {
             $pdf->Line($x, self::MITAD, $x + 2, self::MITAD);
@@ -226,14 +226,14 @@ final class Formato
         $pdf->SetFont('Courier', '', 9);
         $pdf->Cell(60, 4.6, (string) $s['codigo'], 0, 2);
         $pdf->SetFont('Helvetica', '', 6.5);
-        $pdf->MultiCell(62, 2.8, 'Control Escolar: escanea el QR o verifica el código en fingenieria.mx/reinscripciones/verificar', 0, 'L');
+        $pdf->MultiCell(62, 2.8, 'Servicios Escolares: escanea el QR o verifica el código en fingenieria.mx/reinscripciones/verificar', 0, 'L');
         $lado = 25.0;
         Qr::dibujar($pdf, Reinscripciones::urlVerificacion((string) $s['codigo']), self::W - self::M - $lado, $y0 + 96, $lado);
 
         // Notas y pie de la mitad
         $pdf->SetXY($x0, $y0 + 123.5);
         $pdf->SetFont('Helvetica', '', 6.2);
-        $pdf->MultiCell($ancho, 2.7, 'NOTA 1: La autorización de esta solicitud por parte de la Coordinación no garantiza la realización del movimiento si se tienen UUAA seriadas que no se han acreditado o el Sistema de Control Escolar cuenta con restricciones precargadas.', 0, 'J');
+        $pdf->MultiCell($ancho, 2.7, 'NOTA 1: La autorización de esta solicitud por parte de la Coordinación no garantiza la realización del movimiento si se tienen UUAA seriadas que no se han acreditado o el Sistema de Servicios Escolares cuenta con restricciones precargadas.', 0, 'J');
         $pdf->SetX($x0);
         $pdf->MultiCell($ancho, 2.7, 'NOTA 2: El alumno deberá estar atento al resultado de su solicitud y revisar su portal de alumno durante la primera semana de clases del periodo ' . $s['periodo'] . ' para verificarlo.', 0, 'J');
         $pdf->SetXY($x0, $y0 + 134.2);

@@ -49,7 +49,7 @@ Se aceptaron las recomendaciones de este documento y quedó construido:
 - **Antiabuso**: 5 solicitudes por IP y 3 por correo cada hora, campo trampa, pausa mínima de 4 s, una sola solicitud abierta por cuenta o correo, y todo token se guarda como hash. Un correo institucional se redirige al registro normal.
 - Tablas: `egresado_solicitudes`, `egresado_documentos` y seis columnas `egresado_*` en `usuarios`.
 
-Pendiente a propósito: confirmar con Control Escolar si pueden dar fe de «fue alumno» por número de cuenta (sustituiría la copia del comprobante) y, si se desea, avisar al personal por correo cuando entre una solicitud nueva.
+Pendiente a propósito: confirmar con Servicios Escolares si pueden dar fe de «fue alumno» por número de cuenta (sustituiría la copia del comprobante) y, si se desea, avisar al personal por correo cuando entre una solicitud nueva.
 
 ## Decisiones tomadas
 
@@ -57,4 +57,4 @@ Pendiente a propósito: confirmar con Control Escolar si pueden dar fe de «fue 
 2. Documentos solo cuando la prevalidación no coincide del todo.
 3. Se acepta cualquier correo personal: el control es la validación humana.
 4. Los documentos se borran al resolver; solo queda el sello.
-5. Control Escolar: por confirmar.
+5. Servicios Escolares: por confirmar.
