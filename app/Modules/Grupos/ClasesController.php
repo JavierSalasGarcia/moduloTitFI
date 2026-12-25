@@ -185,27 +185,16 @@ final class ClasesController extends Base
         redirigir('herramientas/asistencia/' . (int) $s['id']);
     }
 
-    /** Planeado contra ejecutado en CSV, para ajustar la planeación del siguiente semestre. */
+    /** Planeado contra ejecutado en PDF, para ajustar la planeación del siguiente semestre. */
     public function reporte(string $id): void
     {
         $g = $this->grupo($id);
-        $r = Clases::reporte($g);
-        header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="planeado_vs_ejecutado_grupo_' . (int) $g['id'] . '.csv"');
-        header('Cache-Control: no-store, private');
-        $f = fopen('php://output', 'w');
-        fwrite($f, "\xEF\xBB\xBF");
-        fputcsv($f, csv_fila([$g['materia'], 'Grupo ' . $g['grupo'], $g['periodo'], $g['profesor']]), ',', '"', '');
-        fputcsv($f, ['Unidad', 'Tema', 'Título', 'Semana planeada', 'Fechas planeadas', 'Fechas en que se vio', 'Sesiones', 'Resultado', 'Observaciones del profesor'], ',', '"', '');
-        foreach ($r['temas'] as $t) {
-            fputcsv($f, csv_fila([$t['unidad'], $t['clave'], $t['titulo'], $t['semana'] === null ? '' : ($t['semana'] === $t['hasta'] ? $t['semana'] : $t['semana'] . ' a ' . $t['hasta']),
-                $t['planeado'], $t['visto'], $t['sesiones'], ucfirst($t['estado']), $t['nota']]), ',', '"', '');
-        }
-        fputcsv($f, [], ',', '"', '');
-        $s = $r['sesiones'];
-        fputcsv($f, ['Sesiones registradas', $s['total'], 'Clases', $s['clase'], 'Exámenes', $s['examen'], 'Revisiones', $s['revision'], 'Sin clase', $s['sin_clase'], 'Sin confirmar tema', $s['sin_confirmar']], ',', '"', '');
-        fclose($f);
+        $pdf = $this->intentar(fn(): string => \App\Modules\Grupos\Services\PlaneacionPdf::ejecutado($g), "clases/{$g['id']}/planeacion");
         Audit::record('clases::reporte', 'correcto', 'Grupo #' . $g['id']);
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: inline; filename="planeado_vs_ejecutado_grupo_' . (int) $g['id'] . '.pdf"');
+        header('Cache-Control: no-store, private');
+        echo $pdf;
         exit;
     }
 
