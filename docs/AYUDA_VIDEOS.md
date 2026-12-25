@@ -1,19 +1,22 @@
 # Videos de los tutoriales en la ayuda (enlace por indirección)
 
 Los videos de los tutoriales viven en YouTube, pero **el sitio nunca enlaza directo a YouTube**. Cada tutorial tiene
-una dirección fija del propio sitio y una tabla decide a qué video de YouTube lleva. Así, cuando un video se vuelve a
-subir (nueva versión, otra URL), **solo se cambia la tabla**: no hay que tocar ninguna página ni rehacer el PDF.
+una dirección fija del propio sitio **con un token no adivinable** y una tabla decide a qué video de YouTube lleva. Así,
+cuando un video se vuelve a subir (nueva versión, otra URL), **solo se cambia la tabla**: no hay que tocar ninguna página
+ni rehacer el PDF; y nadie puede abrir el video de otra guía adivinando la dirección.
 
 ## Las tres piezas
 
-1. **Dirección estable:** `/ayuda/video/<clave>`, donde la clave es el **número de guía** del manual (p. ej.
-   `/ayuda/video/7`). La atiende `ManualController::video()`. Es **pública** (se abre desde el PDF, con o sin sesión) y
-   solo redirige a YouTube; cualquier otra URL se rechaza (`Videos::esYoutube`), para no abrir una redirección a sitios
-   ajenos.
-2. **Tabla `ayuda_videos`** (migración `database/migrations/147_ayuda_videos.sql`): `clave`, `titulo`, `url`,
-   `actualizado_en`. Guarda la URL real de YouTube de cada tutorial. Si una guía no tiene fila (o la URL está vacía), la
-   dirección muestra «video en preparación» en lugar de redirigir. El servicio `App\Modules\Manual\Videos` tolera que la
-   tabla aún no exista (para poder publicar el código antes de migrar).
+1. **Dirección estable con token:** `/ayuda/video/<token>`, donde el token es una **cadena alfanumérica aleatoria**
+   (16 caracteres), fija por guía, **no el número de guía** (p. ej. `/ayuda/video/a1b2c3d4e5f6a7b8`). Un número crudo como
+   `/ayuda/video/7` da «página no encontrada». La atiende `ManualController::video()`. Es **pública** (se abre desde el
+   PDF, con o sin sesión) y solo redirige a YouTube; cualquier otra URL se rechaza (`Videos::esYoutube`), para no abrir
+   una redirección a sitios ajenos.
+2. **Tabla `ayuda_videos`** (migración `database/migrations/147_ayuda_videos.sql`): `guia` (número), `token` (aleatorio,
+   único), `titulo`, `url`, `actualizado_en`. El token se crea una vez (aleatorio) y se conserva; la URL real de YouTube
+   se cambia cuando haga falta. Si una guía no tiene URL, la dirección muestra «video en preparación» en lugar de
+   redirigir. El servicio `App\Modules\Manual\Videos` tolera que la tabla aún no exista (para publicar el código antes de
+   migrar). Los PDF obtienen los tokens reales del servidor con `Videos::mapa()` al rehacerse.
 3. **La etiqueta «Ver el video»**, que apunta siempre a la dirección estable:
    - En la **ayuda**: en cada guía (`/manual/guia/<n>`).
    - En **cada página del sitio** que cubre un tutorial: el layout `app.php` la pone bajo el título usando
@@ -24,7 +27,8 @@ subir (nueva versión, otra URL), **solo se cambia la tabla**: no hay que tocar 
 ## Cómo se actualizan las URL
 
 En **Manual → «Videos de tutoriales»** (`/manual/videos`, solo Subdirección/titular y administración): una tabla con el
-enlace de YouTube de cada tutorial. Se pega la URL, se guarda, y listo. También se puede hacer con
+enlace de YouTube de cada tutorial. Se pega la URL, se guarda, y listo. Por **MCP** está la receta `video_tutorial`
+(`POST /manual/videos/fijar`, campos `guia` y `url`). También con
 `subir.py php -e "return App\\Modules\\Manual\\Videos::guardar('7','https://youtu.be/…','Título');"`.
 
 No hace falta rehacer el PDF al cambiar una URL: el PDF ya apunta a la dirección estable, que es la que redirige.

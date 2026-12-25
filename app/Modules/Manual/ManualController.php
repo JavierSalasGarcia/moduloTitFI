@@ -75,24 +75,25 @@ final class ManualController extends Controller
         $this->vista('tema', ['titulo' => $temas[$slug]['titulo'], 'html' => Markdown::html($cuerpo, Manual::camino(...))]);
     }
 
-    /** Redirección estable a YouTube: /ayuda/video/<clave>. Si no hay URL aún, muestra «video en preparación». */
-    public function video(string $clave): void
+    /** Redirección a YouTube por token no adivinable: /ayuda/video/<token>. Sin URL aún, muestra «video en preparación». */
+    public function video(string $token): void
     {
-        if (!preg_match('/^[A-Za-z0-9-]{1,16}$/D', $clave)) {
+        if (!preg_match('/^[A-Za-z0-9]{8,32}$/D', $token)) {
             $this->noExiste();
         }
-        $url = Videos::url($clave);
+        $url = Videos::urlDeToken($token);
         if ($url !== null) {
             header('Location: ' . $url, true, 302);
             exit;
         }
-        // Sin URL: solo se muestra «en preparación» si la clave es una guía real; si no, no existe.
-        if (!in_array($clave, array_column(Videos::catalogo(), 'numero'), true)) {
+        // Sin URL: solo se muestra «en preparación» si el token corresponde a una guía real; si no, no existe.
+        $guia = Videos::guiaDeToken($token);
+        if ($guia === null) {
             $this->noExiste();
         }
         // Enlace público (se abre desde el PDF): sin sesión usa el layout público.
         $layout = Auth::usuario() ? 'app' : 'publico';
-        $this->vista('video_preparacion', ['titulo' => 'Video del tutorial', 'clave' => $clave, 'conSesion' => (bool) Auth::usuario()], $layout);
+        $this->vista('video_preparacion', ['titulo' => 'Video del tutorial', 'guia' => $guia, 'conSesion' => (bool) Auth::usuario()], $layout);
     }
 
     /** Quién administra los enlaces de video: la Subdirección (titular) y la administración. */
@@ -107,6 +108,34 @@ final class ManualController extends Controller
             $this->noExiste();
         }
         $this->vista('videos', ['titulo' => 'Videos de los tutoriales', 'catalogo' => Videos::catalogo(), 'enlaces' => Videos::todos()]);
+    }
+
+    /** Fijar (o quitar) el enlace de YouTube de UN tutorial. Pensada para el MCP: campos guia y url. */
+    public function videosFijar(): void
+    {
+        if (!$this->puedeEditarVideos()) {
+            $this->noExiste();
+        }
+        $guia = $this->post('guia');
+        if (!preg_match('/^[A-Za-z0-9-]{1,16}$/D', $guia)) {
+            flash('error', 'Falta el número de guía o no es válido.');
+            redirigir('manual/videos');
+        }
+        $titulo = $this->post('titulo');
+        if ($titulo === '') {
+            foreach (Videos::catalogo() as $g) {
+                if ($g['numero'] === $guia) {
+                    $titulo = $g['titulo'];
+                    break;
+                }
+            }
+        }
+        $url = $this->post('url');
+        $ok = Videos::guardar($guia, $url, $titulo);
+        flash($ok ? 'exito' : 'error', $ok
+            ? ($url === '' ? 'Se quitó el enlace del tutorial ' . $guia . '.' : 'Enlace del tutorial ' . $guia . ' guardado.')
+            : 'No se guardó: la dirección debe ser de YouTube (o deja el campo vacío para quitarla).');
+        redirigir('manual/videos');
     }
 
     public function videosGuardar(): void

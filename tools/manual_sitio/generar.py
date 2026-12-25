@@ -128,12 +128,32 @@ def convertir(md, menu, faltantes):
     return '\n'.join(lineas)
 
 
+_TOKENS_VIDEO = None
+def tokens_video():
+    """Mapa {numero de guia: token} desde el servidor (App\\Modules\\Manual\\Videos::mapa()), para imprimir
+    el enlace del video con el token real. Se consulta una sola vez; si no se puede, el PDF sale sin enlace de video."""
+    global _TOKENS_VIDEO
+    if _TOKENS_VIDEO is None:
+        try:
+            out = subprocess.run([sys.executable, os.path.join(RAIZ, 'tools', 'subir', 'subir.py'), 'php', '-e',
+                                  'return App\\Modules\\Manual\\Videos::mapa();'],
+                                 capture_output=True, text=True, encoding='utf-8', cwd=RAIZ).stdout
+            import json as _j
+            _TOKENS_VIDEO = {str(k): v for k, v in (_j.loads(out) or {}).items()}
+        except Exception:
+            _TOKENS_VIDEO = {}
+            print('  (aviso: no se pudieron obtener los tokens de video del servidor; el PDF sale sin enlace de video)')
+    return _TOKENS_VIDEO
+
+
 def guia_md(g, faltantes):
-    # Enlace estable al video (indirección): la dirección del sitio redirige al video de YouTube. Se imprime siempre,
-    # «como si ya estuviera en YouTube»; mientras no haya video, el enlace muestra «video en preparación».
-    video = 'https://fingenieria.mx/ayuda/video/' + str(g['numero'])
-    t = ['', '## ' + g['titulo'], '', g['resumen'], '', '*Para: ' + g['para'] + '.*', '',
-         '**Video del tutorial:** [verlo en YouTube](' + video + ') — ' + video, '']
+    # Enlace al video por token no adivinable (indirección): /ayuda/video/<token> redirige al video de YouTube. Se
+    # imprime «como si ya estuviera en YouTube»; mientras no haya video, el enlace muestra «video en preparación».
+    tok = tokens_video().get(str(g['numero']))
+    t = ['', '## ' + g['titulo'], '', g['resumen'], '', '*Para: ' + g['para'] + '.*', '']
+    if tok:
+        video = 'https://fingenieria.mx/ayuda/video/' + tok
+        t += ['**Video del tutorial:** [verlo en YouTube](' + video + ') — ' + video, '']
     for tramo in g['tramos']:
         if tramo['titulo']:
             t += ['### ' + tramo['titulo'], '']

@@ -327,6 +327,21 @@ UN VOCAL A DISTANCIA (solo examen definitivo de posgrado, que sigue siendo prese
 REGLAMENTO, menciónalo antes de habilitar un definitivo: en posgrado (Reglamento de los Estudios Avanzados, Art. 67 Bis) el examen es con presencia física y solo uno de los vocales puede participar por videoconferencia, con solicitud escrita y justificada 10 días hábiles antes y aprobación de la coordinación del programa (para eso está «un vocal a distancia»; todo en línea queda para una contingencia); en licenciatura (Reglamento de Evaluación Profesional, Art. 4) se permite la videoconferencia en tiempo real cuando el jurado o el pasante no están en el recinto.
 T,
             ],
+            'video_tutorial' => [
+                'titulo' => 'Enlace de YouTube de un tutorial de la ayuda: ver cuáles faltan y fijarlo',
+                'ruta' => 'POST /manual/videos/fijar',
+                'controlador' => 'app/Modules/Manual/ManualController.php',
+                'campos' => ['guia', 'url'],
+                'texto' => <<<'T'
+Solo la Subdirección Académica y la administración. La ayuda y el PDF NO enlazan directo a YouTube: cada tutorial tiene una dirección fija del sitio (/ayuda/video/<token>) y esta tabla decide a qué video lleva. Así, cuando se vuelve a subir un video, basta cambiar el enlace aquí; no se toca ninguna página ni se rehace el PDF.
+1. VER: trazafi_abrir manual/videos. Muestra cada tutorial (por número de guía), su enlace actual y un botón «Abrir» para probarlo.
+2. FIJAR O CAMBIAR: trazafi_enviar con ruta "manual/videos/fijar" y campos:
+   - guia: el número de la guía del tutorial (el que aparece en la lista)
+   - url: la dirección del video en YouTube (youtube.com o youtu.be). Solo se aceptan direcciones de YouTube.
+3. QUITAR: la misma ruta con url vacío; el enlace volverá a mostrar «video en preparación».
+No hace falta rehacer el PDF al cambiar un enlace: el PDF ya apunta a la dirección estable, que es la que redirige.
+T,
+            ],
         ];
     }
 

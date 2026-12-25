@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-25 18:56)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-25 19:40)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (108 fuentes, en orden).
+-- a partir de las migraciones (109 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4938,14 +4938,34 @@ CREATE TABLE IF NOT EXISTS acr_cedulas (
 -- ------------------------------------------------------------------------------------------------------------
 -- migrations/147_ayuda_videos.sql
 -- ------------------------------------------------------------------------------------------------------------
--- Enlaces a los videos de los tutoriales en YouTube, por clave de guía (migración repetible).
--- La ayuda, las páginas del sitio y el PDF enlazan SIEMPRE a /ayuda/video/<clave> (redirección estable); aquí se guarda
--- la URL real de YouTube, que puede cambiar cuando se vuelve a subir el video. Si no hay URL, la redirección muestra
--- «video en preparación». Así el enlace existe (incluso en el PDF, «como si ya estuviera en YouTube») antes de subirlo.
+-- Enlaces a los videos de los tutoriales en YouTube, por indirección con token no adivinable (migración repetible).
+-- La ayuda, las páginas del sitio y el PDF enlazan a /ayuda/video/<token>, donde el token es una cadena alfanumérica
+-- aleatoria (no el número de guía), para que nadie abra el video de otra guía adivinando la dirección. La tabla guarda,
+-- por guía, su token fijo y la URL real de YouTube, que puede cambiar al re-subir el video sin tocar páginas ni el PDF.
+-- Si no hay URL, la redirección muestra «video en preparación». El servicio tolera que la tabla aún no exista.
 CREATE TABLE IF NOT EXISTS ayuda_videos (
-  clave          VARCHAR(16)  NOT NULL PRIMARY KEY,
+  guia           VARCHAR(16)  NOT NULL PRIMARY KEY,
+  token          VARCHAR(32)  NOT NULL,
   titulo         VARCHAR(255) NOT NULL DEFAULT '',
   url            TEXT         NULL,
-  actualizado_en DATETIME     NULL
+  actualizado_en DATETIME     NULL,
+  UNIQUE KEY uk_ayuda_videos_token (token)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/147_ayuda_videos.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Enlaces a los videos de los tutoriales en YouTube, por indirección con token no adivinable (migración repetible).
+-- La ayuda, las páginas del sitio y el PDF enlazan a /ayuda/video/<token>, donde el token es una cadena alfanumérica
+-- aleatoria (no el número de guía), para que nadie abra el video de otra guía adivinando la dirección. La tabla guarda,
+-- por guía, su token fijo y la URL real de YouTube, que puede cambiar al re-subir el video sin tocar páginas ni el PDF.
+-- Si no hay URL, la redirección muestra «video en preparación». El servicio tolera que la tabla aún no exista.
+CREATE TABLE IF NOT EXISTS ayuda_videos (
+  guia           VARCHAR(16)  NOT NULL PRIMARY KEY,
+  token          VARCHAR(32)  NOT NULL,
+  titulo         VARCHAR(255) NOT NULL DEFAULT '',
+  url            TEXT         NULL,
+  actualizado_en DATETIME     NULL,
+  UNIQUE KEY uk_ayuda_videos_token (token)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

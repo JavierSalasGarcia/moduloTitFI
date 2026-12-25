@@ -370,8 +370,8 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
         ?>
         <nav class="breadcrumbs" aria-label="Tu ubicación"><?php foreach ($miga as $k => $m): ?><?php if ($k > 0): ?><span aria-hidden="true">/</span><?php endif; ?><a href="<?= e($m['url']) ?>"><?= e($m['texto']) ?></a><?php endforeach; ?><?php if (!\App\Core\Titulos::yaDicho((string) $actualMiga, (string) $h1Texto) && !\App\Core\Titulos::yaDicho((string) $h1Texto, (string) $actualMiga)): ?><span aria-hidden="true">/</span><span aria-current="page"><?= e($actualMiga) ?></span><?php endif; ?></nav>
         <h1><?= e($h1Texto) ?></h1>
-        <?php if (!$noEncontrada && ($gVideo = \App\Modules\Manual\Videos::guiaDeRuta((string) $rutaPagina))): ?>
-          <p style="margin:-4px 0 10px"><a href="<?= e(\App\Modules\Manual\Videos::enlace($gVideo['numero'])) ?>" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;border:1px solid var(--gris-200,#e5e7eb);background:#fff;color:var(--verde-900,#2C5234);font-weight:600;font-size:13px;text-decoration:none">&#9654;&#65039; Ver el video de este tema</a></p>
+        <?php if (!$noEncontrada && ($gVideo = \App\Modules\Manual\Videos::guiaDeRuta((string) $rutaPagina)) && ($gVideoUrl = \App\Modules\Manual\Videos::enlace($gVideo['numero']))): ?>
+          <p style="margin:-4px 0 10px"><a href="<?= e($gVideoUrl) ?>" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;border:1px solid var(--gris-200,#e5e7eb);background:#fff;color:var(--verde-900,#2C5234);font-weight:600;font-size:13px;text-decoration:none">&#9654;&#65039; Ver el video de este tema</a></p>
         <?php endif; ?>
         <?= \App\Core\Pestanas::barra($rutaPagina) ?>
       <?php endif; ?>

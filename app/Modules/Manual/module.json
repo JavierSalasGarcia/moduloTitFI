@@ -37,6 +37,7 @@
     "GET /manual/pdf/{rol}": ["App\\Modules\\Manual\\ManualController", "pdf"],
     "GET /manual/videos": ["App\\Modules\\Manual\\ManualController", "videos"],
     "POST /manual/videos": ["App\\Modules\\Manual\\ManualController", "videosGuardar"],
-    "GET /ayuda/video/{clave}": ["App\\Modules\\Manual\\ManualController", "video", "publico"]
+    "POST /manual/videos/fijar": ["App\\Modules\\Manual\\ManualController", "videosFijar"],
+    "GET /ayuda/video/{token}": ["App\\Modules\\Manual\\ManualController", "video", "publico"]
   }
 }
