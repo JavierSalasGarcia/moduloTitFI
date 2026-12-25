@@ -23,6 +23,11 @@ final class Sello
 
     private static function archivo(): string
     {
+        // El sello (cifrado) vive fuera de public_html; se conserva el respaldo a la ubicación antigua por si falta la clave.
+        $sello = App::config('archivos')['sello'] ?? '';
+        if (is_string($sello) && $sello !== '') {
+            return $sello;
+        }
         return rtrim((string) App::config('archivos')['storage'], '/\\') . '/oficios_sub/sello.dat';
     }
 

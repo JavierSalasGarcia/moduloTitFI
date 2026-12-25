@@ -28,13 +28,15 @@ $config = [
     'archivos' => [
         // Fuera del webroot (public/), conforme a la plantilla de seguridad
         'storage'        => dirname(__DIR__) . '/storage',
+        // El sello oficial (cifrado) vive FUERA de public_html, junto a los demás secretos.
+        'sello'          => dirname(__DIR__, 2) . '/.fi-secrets/sello.dat',
         'ext_permitidas' => ['pdf', 'jpg', 'jpeg', 'png', 'docx', 'xlsx', 'pptx', 'zip'],
         'max_bytes'      => 10 * 1024 * 1024, // 10 MB
     ],
     'cifrado' => [
         // Cifrado de campos sensibles en reposo (docs/CIFRADO_DE_DATOS.md). La llave NO se guarda en la base ni en el
-        // repositorio: variable TRAZAFI_CIFRADO_LLAVE o este archivo JSON (fuera de public/, bloqueado por HTTP).
-        'archivo'     => dirname(__DIR__) . '/storage/secrets/cifrado.json',
+        // repositorio: variable TRAZAFI_CIFRADO_LLAVE o este archivo JSON, que vive FUERA de public_html (.fi-secrets).
+        'archivo'     => dirname(__DIR__, 2) . '/.fi-secrets/cifrado.json',
         // Con true, guardar un secreto sin llave configurada falla en lugar de guardarlo en claro. Activarlo una vez
         // instalada la llave y cifrados los datos existentes (tools/cifrar_totp.php).
         'obligatorio' => filter_var(getenv('TRAZAFI_CIFRADO_OBLIGATORIO') ?: '0', FILTER_VALIDATE_BOOLEAN),
@@ -45,13 +47,14 @@ $config = [
         'enabled'           => false,
         'python'            => PHP_OS_FAMILY === 'Windows' ? 'python' : '/opt/traza-fi-pades/bin/python3',
         'service_script'    => dirname(__DIR__) . '/services/pades/pades_service.py',
-        // Todos estos archivos están fuera de public/. La llave raíz NO reside en este servidor.
+        // Los certificados públicos van en storage/; las llaves y contraseñas van FUERA de public_html (.fi-secrets).
+        // La llave raíz NO reside en este servidor.
         'root_cert'         => dirname(__DIR__) . '/storage/pki/public/traza-fi-root-ca.crt.pem',
         'intermediate_cert' => dirname(__DIR__) . '/storage/pki/public/traza-fi-intermediate-ca.crt.pem',
-        'intermediate_key'  => dirname(__DIR__) . '/storage/pki/private/traza-fi-intermediate-ca.key.pem',
-        'intermediate_pass' => dirname(__DIR__) . '/storage/pki/secrets/intermediate-ca.pass',
-        'master_key'        => dirname(__DIR__) . '/storage/pki/secrets/master.key',
-        'audit_hmac_key'    => dirname(__DIR__) . '/storage/pki/secrets/audit-hmac.key',
+        'intermediate_key'  => dirname(__DIR__, 2) . '/.fi-secrets/pki/traza-fi-intermediate-ca.key.pem',
+        'intermediate_pass' => dirname(__DIR__, 2) . '/.fi-secrets/pki/intermediate-ca.pass',
+        'master_key'        => dirname(__DIR__, 2) . '/.fi-secrets/pki/master.key',
+        'audit_hmac_key'    => dirname(__DIR__, 2) . '/.fi-secrets/pki/audit-hmac.key',
         'user_dir'          => dirname(__DIR__) . '/storage/pki/users',
         'user_cert_days'    => 365,
     ],
