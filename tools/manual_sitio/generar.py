@@ -129,7 +129,11 @@ def convertir(md, menu, faltantes):
 
 
 def guia_md(g, faltantes):
-    t = ['', '## ' + g['titulo'], '', g['resumen'], '', '*Para: ' + g['para'] + '.*', '']
+    # Enlace estable al video (indirección): la dirección del sitio redirige al video de YouTube. Se imprime siempre,
+    # «como si ya estuviera en YouTube»; mientras no haya video, el enlace muestra «video en preparación».
+    video = 'https://fingenieria.mx/ayuda/video/' + str(g['numero'])
+    t = ['', '## ' + g['titulo'], '', g['resumen'], '', '*Para: ' + g['para'] + '.*', '',
+         '**Video del tutorial:** [verlo en YouTube](' + video + ') — ' + video, '']
     for tramo in g['tramos']:
         if tramo['titulo']:
             t += ['### ' + tramo['titulo'], '']

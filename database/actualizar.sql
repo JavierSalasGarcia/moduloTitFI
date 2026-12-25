@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-25 15:04)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-25 18:56)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (107 fuentes, en orden).
+-- a partir de las migraciones (108 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4693,7 +4693,7 @@ CREATE TABLE IF NOT EXISTS cls_disponibilidad_asignaturas (
 -- migrations/133_pagos_examenes.sql
 -- ------------------------------------------------------------------------------------------------------------
 -- «Pagos de exámenes» (docs/PAGOS_EXAMENES.md): exámenes extraordinarios pagados, por periodo y por corte, ya sumados por
--- carrera, profesor y materia. Sale del reporte de referencias de Control Escolar; aquí no se guarda ningún dato de alumnos:
+-- carrera, profesor y materia. Sale del reporte de referencias de Servicios Escolares; aquí no se guarda ningún dato de alumnos:
 -- de cada pago solo queda una huella de su referencia, para que un corte posterior no lo vuelva a contar. Repetible.
 
 CREATE TABLE IF NOT EXISTS pex_periodos (
@@ -4934,4 +4934,18 @@ CREATE TABLE IF NOT EXISTS acr_cedulas (
   actualizada_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uq_acr_cedula (programa_id, perfil, cedula, periodo)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/147_ayuda_videos.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Enlaces a los videos de los tutoriales en YouTube, por clave de guía (migración repetible).
+-- La ayuda, las páginas del sitio y el PDF enlazan SIEMPRE a /ayuda/video/<clave> (redirección estable); aquí se guarda
+-- la URL real de YouTube, que puede cambiar cuando se vuelve a subir el video. Si no hay URL, la redirección muestra
+-- «video en preparación». Así el enlace existe (incluso en el PDF, «como si ya estuviera en YouTube») antes de subirlo.
+CREATE TABLE IF NOT EXISTS ayuda_videos (
+  clave          VARCHAR(16)  NOT NULL PRIMARY KEY,
+  titulo         VARCHAR(255) NOT NULL DEFAULT '',
+  url            TEXT         NULL,
+  actualizado_en DATETIME     NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

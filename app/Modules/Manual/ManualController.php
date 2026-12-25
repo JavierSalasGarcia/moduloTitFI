@@ -17,7 +17,7 @@ final class ManualController extends Controller
     private function noExiste(): never
     {
         http_response_code(404);
-        View::render('errores/404', ['titulo' => 'Página no encontrada'], 'app');
+        View::render('errores/404', ['titulo' => 'Página no encontrada'], Auth::usuario() ? 'app' : 'auth');
         exit;
     }
 
@@ -73,6 +73,70 @@ final class ManualController extends Controller
         // El título del tema ya lo pone la página: se omite el primer «# Título» del archivo.
         $cuerpo = (string) preg_replace('/\A\s*#\s+[^\n]*\n/u', '', $temas[$slug]['cuerpo'], 1);
         $this->vista('tema', ['titulo' => $temas[$slug]['titulo'], 'html' => Markdown::html($cuerpo, Manual::camino(...))]);
+    }
+
+    /** Redirección estable a YouTube: /ayuda/video/<clave>. Si no hay URL aún, muestra «video en preparación». */
+    public function video(string $clave): void
+    {
+        if (!preg_match('/^[A-Za-z0-9-]{1,16}$/D', $clave)) {
+            $this->noExiste();
+        }
+        $url = Videos::url($clave);
+        if ($url !== null) {
+            header('Location: ' . $url, true, 302);
+            exit;
+        }
+        // Sin URL: solo se muestra «en preparación» si la clave es una guía real; si no, no existe.
+        if (!in_array($clave, array_column(Videos::catalogo(), 'numero'), true)) {
+            $this->noExiste();
+        }
+        // Enlace público (se abre desde el PDF): sin sesión usa el layout público.
+        $layout = Auth::usuario() ? 'app' : 'publico';
+        $this->vista('video_preparacion', ['titulo' => 'Video del tutorial', 'clave' => $clave, 'conSesion' => (bool) Auth::usuario()], $layout);
+    }
+
+    /** Quién administra los enlaces de video: la Subdirección (titular) y la administración. */
+    private function puedeEditarVideos(): bool
+    {
+        return Auth::tieneRol('admin') || Auth::tieneRol('titular');
+    }
+
+    public function videos(): void
+    {
+        if (!$this->puedeEditarVideos()) {
+            $this->noExiste();
+        }
+        $this->vista('videos', ['titulo' => 'Videos de los tutoriales', 'catalogo' => Videos::catalogo(), 'enlaces' => Videos::todos()]);
+    }
+
+    public function videosGuardar(): void
+    {
+        if (!$this->puedeEditarVideos()) {
+            $this->noExiste();
+        }
+        $urls = is_array($_POST['url'] ?? null) ? $_POST['url'] : [];
+        $titulos = is_array($_POST['titulo'] ?? null) ? $_POST['titulo'] : [];
+        $guardados = 0;
+        $rechazados = [];
+        foreach ($urls as $clave => $url) {
+            $clave = (string) $clave;
+            if (!preg_match('/^[A-Za-z0-9-]{1,16}$/D', $clave)) {
+                continue;
+            }
+            $url = trim((string) $url);
+            if (Videos::guardar($clave, $url, (string) ($titulos[$clave] ?? ''))) {
+                if ($url !== '') {
+                    $guardados++;
+                }
+            } else {
+                $rechazados[] = $clave;
+            }
+        }
+        $msg = $rechazados
+            ? 'Se guardaron ' . $guardados . ' enlaces. No se guardaron (no eran direcciones de YouTube): ' . implode(', ', $rechazados) . '.'
+            : 'Enlaces de video guardados (' . $guardados . ').';
+        flash($rechazados ? 'alerta' : 'exito', $msg);
+        redirigir('manual/videos');
     }
 
     public function pdf(string $rol): void

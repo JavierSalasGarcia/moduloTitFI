@@ -20,12 +20,23 @@
       "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
       "orden": 41,
       "descripcion": "Guías paso a paso para tu rol y para qué sirve cada opción de tu menú."
+    },
+    {
+      "seccion": "RECURSOS",
+      "titulo": "Videos de tutoriales",
+      "ruta": "manual/videos",
+      "roles": ["admin", "titular"],
+      "orden": 42,
+      "descripcion": "Pega el enlace de YouTube de cada tutorial. El sitio y el PDF ya apuntan a él; aquí solo se actualiza la dirección."
     }
   ],
   "rutas": {
     "GET /manual": ["App\\Modules\\Manual\\ManualController", "index"],
     "GET /manual/guia/{numero}": ["App\\Modules\\Manual\\ManualController", "guia"],
     "GET /manual/tema/{slug}": ["App\\Modules\\Manual\\ManualController", "tema"],
-    "GET /manual/pdf/{rol}": ["App\\Modules\\Manual\\ManualController", "pdf"]
+    "GET /manual/pdf/{rol}": ["App\\Modules\\Manual\\ManualController", "pdf"],
+    "GET /manual/videos": ["App\\Modules\\Manual\\ManualController", "videos"],
+    "POST /manual/videos": ["App\\Modules\\Manual\\ManualController", "videosGuardar"],
+    "GET /ayuda/video/{clave}": ["App\\Modules\\Manual\\ManualController", "video", "publico"]
   }
 }
