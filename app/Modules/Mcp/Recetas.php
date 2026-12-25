@@ -115,7 +115,7 @@ POSTULARSE O RESPONDER (profesorado): abre la ficha metas/c/{codigo} y envía a 
 T,
             ],
             'acreditacion' => [
-                'titulo' => 'Acreditaciones: avance de las carreras, comisiones por criterio y postulaciones',
+                'titulo' => 'Acreditaciones: avance de las carreras, comisiones por criterio, postulaciones, comisión anual y cédulas',
                 'ruta' => 'POST /acreditaciones/c/{codigo}/decidir',
                 'controlador' => 'app/Modules/Acreditaciones/CatalogoController.php',
                 'campos' => ['accion', 'postulacion_id'],
@@ -128,6 +128,13 @@ INTEGRAR UNA COMISIÓN (coordinación de la carrera, Subdirección Académica o 
 1. Abre la ficha acreditaciones/c/{codigo}: muestra las postulaciones con su postulacion_id.
 2. trazafi_enviar a la ruta del formulario de esa página con accion: "responsable" o "colaborador" (acepta la postulación con ese papel) o "rechazar", y postulacion_id; "cerrar" o "reabrir" (sin postulacion_id) para la convocatoria.
 VALIDAR evidencias y cortes: abre el criterio (acreditaciones/programa/{id}/{perfil}/{num}) y envía el formulario que muestre; nadie valida lo que subió.
+COMISIÓN ANUAL (un oficio por carrera, organismo y año): abre acreditaciones/comision/{id}/{perfil}?anio=AAAA; muestra el estado y, si a la persona le toca, un solo formulario. trazafi_enviar a esa misma ruta con anio y accion:
+   - "enviar" (coordinación): manda a los HH. Consejos todos los criterios con responsable; se hace una sola vez por año.
+   - "aprobar" (Subdirección Académica): el oficio de comisión va a «Por firmar».
+   - "cumplimiento" (coordinación): solicita la constancia anual; entran los criterios con los dos cortes del año validados.
+   - "constancia" (Subdirección Académica): emite la constancia de la carrera y va a firma.
+CÉDULAS (hoy solo CACEI): acreditaciones/cedulas/{id}/{perfil}?periodo=2027A lista las cédulas; acreditaciones/cedulas/{id}/{perfil}/{cedula} (la clave con guiones: 7-2-1) muestra sus registros. trazafi_enviar a esa ruta con periodo y accion "registro" (campo[0], campo[1]… en el orden de la página; indice para cambiar uno), "quitar" (indice), "copiar", "cerrar", o "validar" / "observar" (observacion) para quien revisa.
+CONSOLIDADO: acreditaciones/consolidado/{id}/{perfil}?anio=AAAA o ?anio=ciclo es un PDF; da la dirección para abrirlo en el navegador.
 LÍMITES: las evidencias se suben en el navegador.
 T,
             ],

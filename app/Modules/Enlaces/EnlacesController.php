@@ -11,6 +11,15 @@ use App\Core\View;
 /** Mis enlaces: lista personal de enlaces con descripción y buscador. Cada persona ve solo los suyos. */
 final class EnlacesController extends Controller
 {
+    /**
+     * Enlaces que ve toda la comunidad, antes de los propios; nadie los edita ni los borra (decisión del responsable, 2026-12-25).
+     * @var list<array{categoria:string,titulo:string,url:string,descripcion:string}>
+     */
+    public const PARA_TODOS = [
+        ['categoria' => 'Marco legal de la UAEMéx', 'titulo' => 'Legislación universitaria', 'url' => 'https://cj.uaemex.mx/legislaci%C3%B3n-universitaria.html',
+         'descripcion' => 'Página de la Consejería Jurídica Universitaria donde la UAEMéx publica todo su marco legal: Ley, Estatuto Universitario, reglamentos, códigos, lineamientos, decretos, bases y acuerdos.'],
+    ];
+
     public function index(): void
     {
         $u = Auth::usuario();
@@ -18,7 +27,7 @@ final class EnlacesController extends Controller
             'SELECT id, categoria, titulo, url, descripcion FROM enlaces_recursos WHERE usuario_id = ? ORDER BY categoria, titulo',
             [$u['id']]
         );
-        View::render('enlaces:index', ['titulo' => 'Mis enlaces', 'enlaces' => $enlaces]);
+        View::render('enlaces:index', ['titulo' => 'Mis enlaces', 'enlaces' => $enlaces, 'paraTodos' => self::PARA_TODOS]);
     }
 
     public function crear(): void

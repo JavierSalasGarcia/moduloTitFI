@@ -1,5 +1,7 @@
 Es tu lista personal de páginas y documentos que usas seguido, ordenada por categorías. Cada persona ve solo los suyos.
 
+Arriba de tu lista aparece, para toda la comunidad, «Legislación universitaria»: la página donde la UAEMéx publica todo su marco legal (Ley, Estatuto Universitario, reglamentos, lineamientos y acuerdos). Ese enlace no se edita ni se borra.
+
 ### Agregar un enlace
 
 1. Baja a «Agregar enlace», al final de la página.

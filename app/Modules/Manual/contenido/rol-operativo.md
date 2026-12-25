@@ -21,7 +21,6 @@ El personal de cada departamento atiende lo que llega a su área y prepara los d
 | Validar y cotejar documentos de grado | {{menu:posgrado/gestion}} | ¿Cómo validar y cotejar documentos? (Estudios Avanzados) |
 | Apartar un auditorio o una sala | {{menu:espacios}} | ¿Cómo apartar un auditorio o una sala? |
 | Dar seguimiento a los casos de mi oficina | {{menu:asuntos}} | — |
-| Consultar el archivo de oficios y documentos | {{menu:documentos}} | — |
 | Pedir una constancia | {{menu:constancias}} | ¿Cómo pedir una constancia y consultar las que ya tienes? |
 
 ## Atender una solicitud de apoyo

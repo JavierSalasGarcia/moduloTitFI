@@ -69,12 +69,6 @@ final class Pestanas
             ['concursos/pasados', 'Pasados'],
             ['concursos/gestion', 'Gestión'],
         ]],
-        'documentos' => ['titulo' => 'Archivo y biblioteca', 'descripcion' => 'Expedientes con folio, la biblioteca de PDF y enlaces de Teams, las carpetas de Teams y el alta de documentos en la biblioteca.', 'pestanas' => [
-            ['documentos', 'Archivo documental'],
-            ['ingesta', 'Biblioteca de PDF y enlaces'],
-            ['teams', 'Carpetas de Teams'],
-            ['ingesta/nueva', 'Agregar a la biblioteca'],
-        ]],
         // La primera pestaña visible decide el grupo: con las de la administración va en «Administración»; sin ellas, en «Gestión».
         'personas' => ['titulo' => 'Personas y permisos', 'descripcion' => 'Cuentas, permisos y coordinaciones, puestos y relevos, accesos especiales, adscripciones de profesores y cambios de perfil por validar.', 'pestanas' => [
             ['ajustes/usuarios', 'Permisos y coordinaciones'],

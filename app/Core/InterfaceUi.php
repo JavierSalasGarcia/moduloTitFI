@@ -23,7 +23,7 @@ final class InterfaceUi
         'Consejos' => ['slug' => 'consejos', 'icono' => 'portafolio', 'frase' => 'Solicitudes a los HH. Consejos, comisiones, reuniones, actas y dictámenes.'],
         'Avisos y agenda' => ['slug' => 'agenda', 'icono' => 'reloj', 'frase' => 'Avisos y eventos de la Facultad, oficios, tu calendario y reuniones, y la ocupación de auditorios y salas.'],
         'Comunidad' => ['slug' => 'comunidad', 'icono' => 'usuarios', 'frase' => 'Directorio, estructura académica, foro, encuestas y comisiones para conocer y participar con la comunidad.', 'directo' => true],
-        'Documentos' => ['slug' => 'documentos', 'icono' => 'lista', 'frase' => 'Planes de estudio, archivo documental, biblioteca de PDF y enlaces, carpetas de Teams, documentos de la Facultad y tus enlaces.'],
+        'Documentos' => ['slug' => 'documentos', 'icono' => 'lista', 'frase' => 'Planes de estudio, carpetas de Teams, documentos de la Facultad y tus enlaces.'],
         'Herramientas' => ['slug' => 'herramientas', 'icono' => 'herramienta', 'frase' => 'Utilerías rápidas para tu día a día: genera códigos QR y lleva el control de asistencias.', 'siempre' => true],
         // Primer nivel del menú, igual para todos: dentro, «Mis asistencias» (lo que cursa) y «Mis grupos» (lo que imparte), según la cuenta.
         'Mis clases' => ['slug' => 'mis-clases', 'icono' => 'laboratorio', 'frase' => 'Tus clases del semestre: asistencia, temas y fechas del curso, exámenes, acuerdo de evaluación y justificantes.', 'siempre' => true],
@@ -71,12 +71,13 @@ final class InterfaceUi
         // Fuera del menú: el buscador del encabezado hace lo mismo y lleva a esta página al pulsar Enter.
         'busqueda' => ['-', '', ''],
         'justificantes' => ['-', '', ''],
-        // Documentos («Archivo y biblioteca» reúne Archivo documental, Biblioteca, Teams y Agregar; ver App\Core\Pestanas).
-        'documentos' => ['', '', 'Expedientes de oficios y documentos con folio: respuestas, tareas y compartir por documento.', 'Archivo documental'],
-        'ingesta' => ['', '', 'Consulta rápida de PDF y enlaces de Teams ya registrados, con su información y su enlace.', 'Biblioteca de PDF y enlaces'],
-        'ingesta/nueva' => ['', '', 'Agrega un PDF, una carpeta de PDF o enlaces de Teams a la biblioteca para poder buscarlos.', 'Agregar PDF o enlaces a la biblioteca'],
+        // Documentos: de lo que fue «Archivo y biblioteca» solo queda en el menú «Carpetas de Teams» (decisión del responsable, 2026-12-25);
+        // el archivo documental y la biblioteca siguen existiendo en su dirección, fuera del menú.
+        'documentos' => ['-', '', 'Expedientes de oficios y documentos con folio: respuestas, tareas y compartir por documento.', 'Archivo documental'],
+        'ingesta' => ['-', '', 'Consulta rápida de PDF y enlaces de Teams ya registrados, con su información y su enlace.', 'Biblioteca de PDF y enlaces'],
+        'ingesta/nueva' => ['-', '', 'Agrega un PDF, una carpeta de PDF o enlaces de Teams a la biblioteca para poder buscarlos.', 'Agregar PDF o enlaces a la biblioteca'],
         'ingesta/grafo' => ['', '', 'Programas, órganos académicos, estudiantes, protocolos y documentos ligados a tu cuenta.'],
-        'teams' => ['', '', 'Equipos y canales de Teams de la Facultad.'],
+        'teams' => ['', '', 'Equipos y canales de Teams de la Facultad.', 'Carpetas de Teams'],
         'enlaces' => ['', '', 'Tu lista personal de enlaces y documentos compartidos, con buscador.'],
         // Gestión
         'asuntos' => ['', '', 'Avances, archivos y cierre de los casos de la Subdirección.', 'Seguimiento de casos'],

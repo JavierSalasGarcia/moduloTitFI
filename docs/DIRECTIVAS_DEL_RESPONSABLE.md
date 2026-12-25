@@ -99,6 +99,13 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
   configuran en «Periodo y modalidad de exámenes», que ve y edita la Subdirección Académica (24-dic-2026,
   `docs/EXAMENES_PERIODO_Y_MODALIDAD.md`).
 
+- **Acreditaciones** (2026-12-25): a los HH. Consejos entra un solo oficio de comisión por carrera con todos los criterios del año; la constancia de
+  cumplimiento es una por carrera; se capturan las cédulas del CACEI y el consolidado es un PDF anual y otro de ciclo.
+- **«Mis enlaces»** (2026-12-25): arriba de la lista personal todos ven la página de legislación universitaria de la UAEMéx
+  (`EnlacesController::PARA_TODOS`); nadie la edita ni la borra.
+- **Menú «Documentos»** (2026-12-25): de «Archivo y biblioteca» solo queda «Carpetas de Teams», como entrada sola. El archivo documental y la
+  biblioteca de PDF no se muestran en el menú.
+
 ## 7. MCP: arquitectura y límites (`docs/MCP.md`)
 
 - El asistente entra con la llave de una persona y **todo pasa por el `Router` con sus mismos permisos**: ve y hace lo que esa persona puede

@@ -22,8 +22,21 @@ $csrf = \App\Core\Auth::csrfToken();
     <h2 style="margin: 0; font-size: 16px; color: var(--verde-900); display: flex; align-items: center; gap: 6px;"><?= icono('portafolio', 18) ?> Mis enlaces (<?= count($enlaces) ?>)</h2>
   </header>
   <div class="tarjeta-cuerpo" style="padding: 16px;">
+    <?php foreach (array_unique(array_column($paraTodos ?? [], 'categoria')) as $cat): ?>
+      <details class="enl-grupo" open>
+        <summary><?= e($cat) ?> <span class="enl-num">(para toda la comunidad)</span></summary>
+        <ul class="enl-lista">
+          <?php foreach ($paraTodos as $en): if ($en['categoria'] !== $cat) { continue; } ?>
+            <li class="enl-item" data-texto="<?= e(mb_strtolower($en['categoria'] . ' ' . $en['titulo'] . ' ' . $en['descripcion'] . ' ' . $en['url'])) ?>">
+              <a class="enl-titulo" style="display: block;" href="<?= e($en['url']) ?>" target="_blank" rel="noopener noreferrer"><?= e($en['titulo']) ?></a>
+              <div class="enl-desc" style="margin: 0 0 6px;"><?= e($en['descripcion']) ?></div>
+            </li>
+          <?php endforeach; ?>
+        </ul>
+      </details>
+    <?php endforeach; ?>
     <?php if (!$enlaces): ?>
-      <p class="texto-suave" style="text-align: center; padding: 20px 0;">Aún no tienes enlaces. Agrega el primero en «Agregar enlace», al final de la página.</p>
+      <p class="texto-suave" style="text-align: center; padding: 20px 0;">Aún no tienes enlaces propios. Agrega el primero en «Agregar enlace», al final de la página.</p>
     <?php endif; ?>
     <?php foreach ($grupos as $cat => $lista): ?>
       <details class="enl-grupo" open>

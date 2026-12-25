@@ -41,3 +41,13 @@ Lo hace la coordinación de la carrera.
 1. Abre {{menu:acreditaciones/mis}}: ahí están tus criterios, lo que debes subir y lo que te toca validar.
 2. En la página del criterio, sube cada evidencia con su descripción. Queda ordenada por periodo, con quién la subió, cuándo y en qué estado está.
 3. Al terminar el periodo, el corte cierra el ciclo: qué se encontró, qué se decidió y qué cambió respecto al periodo anterior.
+
+## Oficio de comisión y constancia anual
+
+1. Antes de que inicie el año, la coordinación abre el tablero de la carrera, entra a «Comisión anual, constancia y consolidado» y envía la comisión a los HH. Consejos: un solo oficio por carrera, con todos los criterios y sus integrantes.
+2. Con el aval de los Consejos, la Subdirección Académica la aprueba. El oficio de comisión lo firman el Subdirector Académico y el Director.
+3. Al terminar el año, la coordinación solicita la constancia de cumplimiento. Entran los criterios con sus dos cortes validados y se emite una constancia por carrera.
+
+## Cédulas y consolidado
+
+Las cédulas del CACEI se llenan en «Cédulas del CACEI», una vez por periodo, con los campos que pide el organismo; al cerrarlas las valida otra persona y se descargan en PDF. El consolidado, en la misma página de la comisión anual, reúne por criterio lo que se validó en el año o en todo el ciclo.

@@ -111,9 +111,9 @@ pasos:
       - lamina: [acreditacion, E-3]
   # Pantalla: recuadros dorados «Antes de iniciar: oficio de comisión» y «Al terminar el año: constancia».
   - decir: >-
-      Antes de iniciar, cada comisión tendrá su oficio de comisión, aprobado por los Consejos. Y al terminar el año,
-      con sus dos cortes validados, su constancia de cumplimiento. Estos dos documentos se activarán más adelante en
-      Traza FI.
+      Antes de iniciar, la coordinación envía a los Consejos la comisión de toda la carrera y, con su aval, se firma
+      el oficio de comisión. Y al terminar el año, con sus dos cortes validados, la carrera recibe su constancia de
+      cumplimiento.
     hacer:
       - lamina: [acreditacion, E-4]
   # Pantalla: Traza FI con la sesión de Marcela Ejemplo (coordinación de Mecánica): menú Acreditaciones → Catálogo de comisiones.
