@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-25 07:40",
+ "generado": "2026-12-25 08:16",
  "grupos": {
   "Inicio": {
    "etiqueta": "Inicio",
@@ -35,7 +35,7 @@
   },
   "Documentos": {
    "etiqueta": "Documentos",
-   "frase": "Planes de estudio, archivo documental, biblioteca de PDF y enlaces, carpetas de Teams, documentos de la Facultad y tus enlaces."
+   "frase": "Planes de estudio, carpetas de Teams, documentos de la Facultad y tus enlaces."
   },
   "Herramientas": {
    "etiqueta": "Herramientas",
@@ -381,28 +381,23 @@
    },
    {
     "grupo": "Documentos",
-    "titulo": "Archivo y biblioteca",
-    "ruta": "documentos",
-    "clave": "teams",
-    "modulo": "Carpetas de Teams",
-    "condicional": false,
-    "descripcion": "Archivo documental: busca oficios y documentos por palabras clave, área, programa y fecha, dentro de tus permisos.",
-    "centro": "documentos",
-    "rutas_centro": [
-     "documentos",
-     "ingesta",
-     "teams",
-     "ingesta/nueva"
-    ]
-   },
-   {
-    "grupo": "Documentos",
     "titulo": "Calendario Escolar",
     "ruta": "recursos/1",
     "clave": "recursos",
     "modulo": "Recursos",
     "condicional": false,
     "descripcion": "Calendario escolar vigente de la UAEMéx.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Carpetas de Teams",
+    "ruta": "teams",
+    "clave": "teams",
+    "modulo": "Carpetas de Teams",
+    "condicional": false,
+    "descripcion": "Explora los equipos y canales de Teams de la Facultad.",
     "centro": null,
     "rutas_centro": []
    },
@@ -1182,28 +1177,23 @@
    },
    {
     "grupo": "Documentos",
-    "titulo": "Archivo y biblioteca",
-    "ruta": "documentos",
-    "clave": "teams",
-    "modulo": "Carpetas de Teams",
-    "condicional": false,
-    "descripcion": "Archivo documental: busca oficios y documentos por palabras clave, área, programa y fecha, dentro de tus permisos.",
-    "centro": "documentos",
-    "rutas_centro": [
-     "documentos",
-     "ingesta",
-     "teams",
-     "ingesta/nueva"
-    ]
-   },
-   {
-    "grupo": "Documentos",
     "titulo": "Calendario Escolar",
     "ruta": "recursos/1",
     "clave": "recursos",
     "modulo": "Recursos",
     "condicional": false,
     "descripcion": "Calendario escolar vigente de la UAEMéx.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Carpetas de Teams",
+    "ruta": "teams",
+    "clave": "teams",
+    "modulo": "Carpetas de Teams",
+    "condicional": false,
+    "descripcion": "Explora los equipos y canales de Teams de la Facultad.",
     "centro": null,
     "rutas_centro": []
    },
@@ -1982,28 +1972,23 @@
    },
    {
     "grupo": "Documentos",
-    "titulo": "Archivo y biblioteca",
-    "ruta": "documentos",
-    "clave": "teams",
-    "modulo": "Carpetas de Teams",
-    "condicional": false,
-    "descripcion": "Archivo documental: busca oficios y documentos por palabras clave, área, programa y fecha, dentro de tus permisos.",
-    "centro": "documentos",
-    "rutas_centro": [
-     "documentos",
-     "ingesta",
-     "teams",
-     "ingesta/nueva"
-    ]
-   },
-   {
-    "grupo": "Documentos",
     "titulo": "Calendario Escolar",
     "ruta": "recursos/1",
     "clave": "recursos",
     "modulo": "Recursos",
     "condicional": false,
     "descripcion": "Calendario escolar vigente de la UAEMéx.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Carpetas de Teams",
+    "ruta": "teams",
+    "clave": "teams",
+    "modulo": "Carpetas de Teams",
+    "condicional": false,
+    "descripcion": "Explora los equipos y canales de Teams de la Facultad.",
     "centro": null,
     "rutas_centro": []
    },
@@ -2716,21 +2701,6 @@
     "rutas_centro": [
      "consejos",
      "consejos/buscar"
-    ]
-   },
-   {
-    "grupo": "Documentos",
-    "titulo": "Archivo y biblioteca",
-    "ruta": "documentos",
-    "clave": "teams",
-    "modulo": "Carpetas de Teams",
-    "condicional": false,
-    "descripcion": "Archivo documental: busca oficios y documentos por palabras clave, área, programa y fecha, dentro de tus permisos.",
-    "centro": "documentos",
-    "rutas_centro": [
-     "documentos",
-     "ingesta",
-     "ingesta/nueva"
     ]
    },
    {
@@ -3461,28 +3431,23 @@
    },
    {
     "grupo": "Documentos",
-    "titulo": "Archivo y biblioteca",
-    "ruta": "documentos",
-    "clave": "teams",
-    "modulo": "Carpetas de Teams",
-    "condicional": false,
-    "descripcion": "Archivo documental: busca oficios y documentos por palabras clave, área, programa y fecha, dentro de tus permisos.",
-    "centro": "documentos",
-    "rutas_centro": [
-     "documentos",
-     "ingesta",
-     "teams",
-     "ingesta/nueva"
-    ]
-   },
-   {
-    "grupo": "Documentos",
     "titulo": "Calendario Escolar",
     "ruta": "recursos/1",
     "clave": "recursos",
     "modulo": "Recursos",
     "condicional": false,
     "descripcion": "Calendario escolar vigente de la UAEMéx.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Carpetas de Teams",
+    "ruta": "teams",
+    "clave": "teams",
+    "modulo": "Carpetas de Teams",
+    "condicional": false,
+    "descripcion": "Explora los equipos y canales de Teams de la Facultad.",
     "centro": null,
     "rutas_centro": []
    },
@@ -4138,28 +4103,23 @@
    },
    {
     "grupo": "Documentos",
-    "titulo": "Archivo y biblioteca",
-    "ruta": "documentos",
-    "clave": "teams",
-    "modulo": "Carpetas de Teams",
-    "condicional": false,
-    "descripcion": "Archivo documental: busca oficios y documentos por palabras clave, área, programa y fecha, dentro de tus permisos.",
-    "centro": "documentos",
-    "rutas_centro": [
-     "documentos",
-     "ingesta",
-     "teams",
-     "ingesta/nueva"
-    ]
-   },
-   {
-    "grupo": "Documentos",
     "titulo": "Calendario Escolar",
     "ruta": "recursos/1",
     "clave": "recursos",
     "modulo": "Recursos",
     "condicional": false,
     "descripcion": "Calendario escolar vigente de la UAEMéx.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Carpetas de Teams",
+    "ruta": "teams",
+    "clave": "teams",
+    "modulo": "Carpetas de Teams",
+    "condicional": false,
+    "descripcion": "Explora los equipos y canales de Teams de la Facultad.",
     "centro": null,
     "rutas_centro": []
    },
@@ -4664,28 +4624,23 @@
    },
    {
     "grupo": "Documentos",
-    "titulo": "Archivo y biblioteca",
-    "ruta": "documentos",
-    "clave": "teams",
-    "modulo": "Carpetas de Teams",
-    "condicional": false,
-    "descripcion": "Archivo documental: busca oficios y documentos por palabras clave, área, programa y fecha, dentro de tus permisos.",
-    "centro": "documentos",
-    "rutas_centro": [
-     "documentos",
-     "ingesta",
-     "teams",
-     "ingesta/nueva"
-    ]
-   },
-   {
-    "grupo": "Documentos",
     "titulo": "Calendario Escolar",
     "ruta": "recursos/1",
     "clave": "recursos",
     "modulo": "Recursos",
     "condicional": false,
     "descripcion": "Calendario escolar vigente de la UAEMéx.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Documentos",
+    "titulo": "Carpetas de Teams",
+    "ruta": "teams",
+    "clave": "teams",
+    "modulo": "Carpetas de Teams",
+    "condicional": false,
+    "descripcion": "Explora los equipos y canales de Teams de la Facultad.",
     "centro": null,
     "rutas_centro": []
    },
