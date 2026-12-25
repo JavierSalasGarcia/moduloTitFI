@@ -28,11 +28,11 @@ $estados = ['a tiempo' => 'estado-resuelto', 'adelantado' => 'estado-en_atencion
 .pl-tit{margin:0 0 10px;font-size:17px;color:var(--verde-900)}
 .pl-ficha{display:flex;gap:10px 16px;flex-wrap:wrap;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--gris-100);border-radius:12px;padding:12px 14px;margin-bottom:8px}
 .pl-ficha-t{flex:1 1 260px}.pl-ficha-t small{display:block}.pl-clave{font-weight:700;color:var(--verde-900)}
-.pl-ficha-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pl-dura{display:inline-flex;gap:6px;align-items:center;margin-left:8px}.pl-dura b{min-width:78px;text-align:center;font-size:14px}
+.pl-ficha-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pl-dura{min-width:150px;text-align:center;font-size:14px}
 .pl-guardar{position:sticky;bottom:10px;display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:12px;background:#fff;border:2px solid var(--oro,#b08d2e);box-shadow:0 6px 18px rgba(0,0,0,.12)}
 .pl-clases{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.pl-clase{margin:0!important;font-weight:400!important;cursor:pointer}.pl-clase input{position:absolute;opacity:0}
 .pl-clase span{display:block;border:1px solid var(--gris-100);border-radius:999px;padding:7px 14px;background:#fff}.pl-clase input:checked+span{background:#DCFCE7;border-color:var(--verde-700);font-weight:600}.pl-clase input:focus-visible+span{outline:2px solid var(--verde-700)}
-@media(max-width:620px){.pl-fl{display:none}.pl-des{grid-template-columns:minmax(0,1fr)}.pl-cel{flex-basis:98px}.pl-dura{margin-left:0}}
+@media(max-width:620px){.pl-fl{display:none}.pl-des{grid-template-columns:minmax(0,1fr)}.pl-cel{flex-basis:98px}}
 </style>
 <p><strong><?= e($g['materia']) ?></strong> · Grupo <?= e($g['grupo']) ?> · <?= e($g['periodo']) ?><?= (int) $g['profesor_id'] !== Auth::id() ? ' · ' . e($g['profesor']) : '' ?><?= $horario ? '<br><span class="texto-suave">' . e(Clases::horarioTexto($horario)) . '</span>' : '' ?></p>
 
@@ -91,6 +91,7 @@ foreach ($temas as $t) {
     $p = $plan['temas'][(int) $t['id']] ?? ['semana' => 1, 'hasta' => 1];
     $plTemas[] = ['id' => (int) $t['id'], 'clave' => (string) $t['clave'], 'titulo' => (string) $t['titulo'], 'unidad' => (int) $t['unidad'], 's' => (int) $p['semana'], 'h' => (int) $p['hasta']];
 }
+$plFin = $mapa['semanas'] ? Clases::momento((string) end($mapa['semanas'])['fin'], null) : '';
 $plHoy = null;
 foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && date('Y-m-d') <= $sm['fin']) { $plHoy = $n; } }
 ?>
@@ -99,6 +100,7 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
   <p class="texto-suave" style="margin-top:0"><?= e($asignatura['nombre']) ?> · <?= e($asignatura['siglas']) ?>, plan <?= (int) $asignatura['anio'] ?>. <?= e($origen) ?></p>
   <?php if (!$temas): ?><p class="flash flash-alerta" role="note">El programa de esta asignatura todavía no tiene sus temas cargados. Avisa a la Subdirección Académica para que los agregue.</p>
   <?php else: ?>
+  <p class="flash flash-alerta" id="pl-aviso" role="alert" hidden></p>
   <form method="post" action="<?= url("clases/$id/planeacion") ?>" id="pl-form"><?= $csrf ?>
     <div id="pl-campos"></div>
     <div class="pl-des">
@@ -110,7 +112,7 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
     <div class="pl-panel" id="pl-panel" aria-live="polite"></div>
     <div class="pl-guardar" id="pl-guardar" hidden><span>Cambiaste tu planeación.</span><button class="btn btn-primario">Guardar mi planeación</button></div>
   </form>
-  <p class="texto-suave" style="margin:12px 0 0">Recorre las semanas con el deslizador. En cada tema, «Antes» y «Después» lo cambian de semana; «−» y «+» ajustan cuántas semanas dura.<?= $mapa['semanas'] ? ' Las fechas ya descuentan días festivos y vacaciones.' : ' El calendario escolar de ' . e($g['periodo']) . ' todavía no está cargado, por eso no hay fechas.' ?></p>
+  <p class="texto-suave" style="margin:12px 0 0">Recorre las semanas con el deslizador. En cada tema, «Alargar» le da una semana más y recorre los temas que siguen; «Acortar» se la quita.<?= $mapa['semanas'] ? ' Las fechas ya descuentan días festivos y vacaciones.' : ' El calendario escolar de ' . e($g['periodo']) . ' todavía no está cargado, por eso no hay fechas.' ?></p>
   <?php if ($plan['origen'] === 'propia'): ?>
   <form method="post" action="<?= url("clases/$id/planeacion/restaurar") ?>" style="margin-top:10px"><?= $csrf ?><button class="btn btn-mini" data-confirmar="¿Descartar tu planeación y volver a la de la Facultad? Se pierden tus cambios.">Volver a la planeación de la Facultad</button></form>
   <?php endif; ?>
@@ -120,12 +122,17 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
 <script>
 (function(){
   var C=<?= json_js($plCeldas) ?>,T=<?= json_js($plTemas) ?>,MAX=<?= (int) Clases::SEMANAS ?>,hoy=<?= json_js($plHoy !== null ? array_search($plHoy, array_keys(array_filter($programa['filas'], static fn($f, $n) => $n < 1000, ARRAY_FILTER_USE_BOTH)), true) : false) ?>;
-  var tira=document.getElementById('pl-tira'),panel=document.getElementById('pl-panel'),barra=document.getElementById('pl-barra'),campos=document.getElementById('pl-campos'),guardar=document.getElementById('pl-guardar'),sel=hoy===false?0:hoy,cambio=false;
+  var tira=document.getElementById('pl-tira'),panel=document.getElementById('pl-panel'),barra=document.getElementById('pl-barra'),campos=document.getElementById('pl-campos'),guardar=document.getElementById('pl-guardar'),aviso=document.getElementById('pl-aviso'),ULT=<?= (int) ($mapa['tema'] ? max(array_keys($mapa['tema'])) : 0) ?>,FIN=<?= json_js($plFin) ?>,SES=<?= count($horario) ?>,sel=hoy===false?0:hoy,cambio=false;
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
   function de(k){return T.filter(function(t){return t.s<=k&&k<=t.h})}
   function celdaDe(k){for(var i=0;i<C.length;i++)if(C[i].k===k)return i;return sel}
   function inputs(){campos.textContent='';T.forEach(function(t){[['semana',t.s],['hasta',t.h]].forEach(function(p){var i=el('input');i.type='hidden';i.name=p[0]+'['+t.id+']';i.value=p[1];campos.appendChild(i)})})}
-  function marcar(){cambio=true;guardar.hidden=false;inputs()}
+  function marcar(){cambio=true;guardar.hidden=false;inputs();avisar()}
+  // Alargar un tema le da una semana más y recorre los temas que vienen después; acortarlo se la quita y, si esa semana queda vacía, los regresa.
+  function alargar(t){var h=t.h;t.h=h+1;T.forEach(function(x){if(x!==t&&x.s>h){x.s=Math.min(MAX,x.s+1);x.h=Math.min(MAX,x.h+1)}})}
+  function acortar(t){var h=t.h;t.h=h-1;if(!de(h).length)T.forEach(function(x){if(x.s>h){x.s--;x.h--}})}
+  function avisar(){var fuera=T.filter(function(x){return x.h>ULT});aviso.hidden=!ULT||!fuera.length;
+    if(!aviso.hidden)aviso.textContent=(fuera.length===1?'1 tema se pasa':fuera.length+' temas se pasan')+' del último día de clases'+(FIN?' ('+FIN+')':'')+': '+fuera.slice(0,4).map(function(x){return x.clave}).join(', ')+(fuera.length>4?' y '+(fuera.length-4)+' más':'')+'. Acorta algún tema para que todos quepan en el semestre.'}
   function boton(txt,aria,fn,off){var b=el('button','btn btn-mini',txt);b.type='button';b.setAttribute('aria-label',aria);b.disabled=!!off;b.addEventListener('click',fn);return b}
   function pintarTira(){
     tira.textContent='';
@@ -149,11 +156,9 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
       var tx=el('div','pl-ficha-t');tx.appendChild(el('span','pl-clave',t.clave));tx.appendChild(document.createTextNode(' '+t.titulo));
       tx.appendChild(el('small','texto-suave',' Unidad '+t.unidad+' · '+(d===1?'semana '+t.s:'semanas '+t.s+' a '+t.h)));f.appendChild(tx);
       var ac=el('div','pl-ficha-a');
-      ac.appendChild(boton('‹ Antes','Pasar el tema '+t.clave+' una semana antes',function(){t.s--;t.h--;marcar();ir(celdaDe(Math.max(t.s,Math.min(t.h,c.k-1))))},t.s<=1));
-      ac.appendChild(boton('Después ›','Pasar el tema '+t.clave+' una semana después',function(){t.s++;t.h++;marcar();ir(celdaDe(Math.max(t.s,Math.min(t.h,c.k+1))))},t.h>=MAX));
-      var du=el('span','pl-dura');du.appendChild(boton('−','Que el tema '+t.clave+' dure una semana menos',function(){t.h--;marcar();ir(celdaDe(Math.min(c.k,t.h)))},d<=1));
-      du.appendChild(el('b','',d===1?'1 semana':d+' semanas'));
-      du.appendChild(boton('+','Que el tema '+t.clave+' dure una semana más',function(){t.h++;marcar();ir(sel)},t.h>=MAX));ac.appendChild(du);
+      ac.appendChild(boton('− Acortar','Acortar el tema '+t.clave+' una semana',function(){acortar(t);marcar();ir(celdaDe(Math.min(c.k,t.h)))},d<=1));
+      ac.appendChild(el('b','pl-dura',(d===1?'1 semana':d+' semanas')+(SES?' · '+(d*SES===1?'1 sesión':d*SES+' sesiones'):'')));
+      ac.appendChild(boton('Alargar +','Alargar el tema '+t.clave+' una semana',function(){alargar(t);marcar();ir(sel)},t.h>=MAX));
       f.appendChild(ac);panel.appendChild(f)});
   }
   function ir(i){sel=Math.max(0,Math.min(C.length-1,i));barra.value=sel;pintarTira();pintarPanel()}
@@ -163,7 +168,7 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
   tira.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){ir(sel-1);e.preventDefault()}if(e.key==='ArrowRight'){ir(sel+1);e.preventDefault()}});
   window.addEventListener('beforeunload',function(e){if(cambio){e.preventDefault();e.returnValue=''}});
   document.getElementById('pl-form').addEventListener('submit',function(){cambio=false});
-  inputs();ir(sel);
+  inputs();avisar();ir(sel);
 })();
 </script>
 <?php endif; ?>
