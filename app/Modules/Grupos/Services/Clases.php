@@ -166,7 +166,7 @@ final class Clases
 
     /**
      * Guarda la planeación del profesor (o la de la Facultad con $profesorId = 0) sin tocar la de nadie más.
-     * $d: 'semana'[tema_id], 'hasta'[tema_id], 'nota'[tema_id].
+     * $d: 'semana'[tema_id] y 'hasta'[tema_id]. Las observaciones que ya tenía la planeación se conservan; las nuevas se anotan al pasar lista.
      */
     public static function guardarPlaneacion(int $asignaturaId, int $profesorId, array $d): void
     {
@@ -175,6 +175,7 @@ final class Clases
             throw new InvalidArgumentException('Esta asignatura todavía no tiene temas cargados.');
         }
         $sem = static fn(mixed $v, int $defecto): int => ($n = (int) $v) >= 1 && $n <= self::SEMANAS ? $n : $defecto;
+        $previas = self::planeacion($asignaturaId, $profesorId)['temas'];
         $filas = [];
         foreach ($temas as $t) {
             $id = (int) $t['id'];
@@ -182,7 +183,7 @@ final class Clases
             if ($s === 0) {
                 throw new InvalidArgumentException('Escribe la semana (de la 1 a la ' . self::SEMANAS . ') del tema ' . $t['clave'] . ' «' . $t['titulo'] . '».');
             }
-            $filas[] = [$id, $s, max($s, $sem($d['hasta'][$id] ?? 0, $s)), mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($d['nota'][$id] ?? '')) ?? ''), 0, 300)];
+            $filas[] = [$id, $s, max($s, $sem($d['hasta'][$id] ?? 0, $s)), (string) ($previas[$id]['nota'] ?? '')];
         }
         $pdo = Database::pdo();
         $pdo->beginTransaction();
@@ -504,7 +505,7 @@ final class Clases
     }
 
     /** El profesor confirma qué se hizo en la sesión: los temas se eligen de la lista del programa, no se escriben. */
-    public static function confirmarSesion(array $g, array $s, string $actividad, array $temaIds): void
+    public static function confirmarSesion(array $g, array $s, string $actividad, array $temaIds, string $nota = ''): void
     {
         if (!isset(self::ACTIVIDADES[$actividad])) {
             throw new InvalidArgumentException('Indica qué se hizo en la sesión.');
@@ -524,7 +525,8 @@ final class Clases
         $pdo = Database::pdo();
         $pdo->beginTransaction();
         try {
-            Database::ejecutar('UPDATE gru_sesiones SET actividad = ?, tema = ? WHERE id = ?', [$actividad, mb_substr($actividad === 'clase' ? implode('; ', $titulos) : self::ACTIVIDADES[$actividad], 0, 160), $s['id']]);
+            Database::ejecutar('UPDATE gru_sesiones SET actividad = ?, tema = ?, nota = ? WHERE id = ?', [$actividad, mb_substr($actividad === 'clase' ? implode('; ', $titulos) : self::ACTIVIDADES[$actividad], 0, 160),
+                mb_substr(trim(preg_replace('/\s+/u', ' ', $nota) ?? ''), 0, 300), $s['id']]);
             Database::ejecutar('DELETE FROM cls_sesion_temas WHERE sesion_id = ?', [$s['id']]);
             foreach ($ids as $id) {
                 Database::ejecutar('INSERT INTO cls_sesion_temas (sesion_id, tema_id) VALUES (?, ?)', [$s['id'], $id]);
@@ -547,8 +549,12 @@ final class Clases
         $sem = $mapa['semanas'];
         $plan = self::planeacion($aid, (int) $g['profesor_id']);
         $vistos = [];
-        foreach (Database::todas('SELECT st.tema_id, s.fecha FROM cls_sesion_temas st JOIN gru_sesiones s ON s.id = st.sesion_id WHERE s.grupo_id = ? ORDER BY s.fecha', [$g['id']]) as $v) {
+        $notas = [];   // anotaciones que el profesor escribió al pasar lista, por tema
+        foreach (Database::todas('SELECT st.tema_id, s.fecha, s.nota FROM cls_sesion_temas st JOIN gru_sesiones s ON s.id = st.sesion_id WHERE s.grupo_id = ? ORDER BY s.fecha', [$g['id']]) as $v) {
             $vistos[(int) $v['tema_id']][] = (string) $v['fecha'];
+            if ((string) $v['nota'] !== '') {
+                $notas[(int) $v['tema_id']][] = date('d/m', (int) strtotime((string) $v['fecha'])) . ': ' . $v['nota'];
+            }
         }
         $hoy = self::semanaDe($sem, date('Y-m-d')) ?? 0;
         $temas = [];
@@ -563,7 +569,7 @@ final class Clases
             $temas[] = ['clave' => (string) $t['clave'], 'unidad' => (int) $t['unidad'], 'titulo' => (string) $t['titulo'],
                 'semana' => $p['semana'] ?? null, 'hasta' => $p['hasta'] ?? null,
                 'planeado' => $desde !== null ? self::rango($sem[$desde]['lunes'], $sem[$hasta]['fin']) : ($p ? 'Fuera del semestre' : ''),
-                'visto' => $f ? self::rango($f[0], $f[count($f) - 1]) : '', 'sesiones' => count($f), 'estado' => $estado, 'nota' => $p['nota'] ?? ''];
+                'visto' => $f ? self::rango($f[0], $f[count($f) - 1]) : '', 'sesiones' => count($f), 'estado' => $estado, 'nota' => implode(' · ', array_filter(array_merge([(string) ($p['nota'] ?? '')], $notas[(int) $t['id']] ?? [])))];
         }
         $ses = ['total' => 0, 'clase' => 0, 'examen' => 0, 'revision' => 0, 'sin_clase' => 0, 'sin_confirmar' => 0];
         foreach (Database::todas('SELECT actividad, COUNT(*) AS n FROM gru_sesiones WHERE grupo_id = ? GROUP BY actividad', [$g['id']]) as $x) {

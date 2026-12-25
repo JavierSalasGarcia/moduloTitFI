@@ -158,7 +158,7 @@ final class ClasesController extends Base
         if (!$g) {
             $this->noEncontrado();
         }
-        $this->intentar(fn() => Clases::confirmarSesion($g, $s, $this->post('actividad'), (array) ($_POST['temas'] ?? [])), 'herramientas/asistencia/' . (int) $s['id']);
+        $this->intentar(fn() => Clases::confirmarSesion($g, $s, $this->post('actividad'), (array) ($_POST['temas'] ?? []), $this->post('nota')), 'herramientas/asistencia/' . (int) $s['id']);
         Audit::record('clases::tema_visto', 'correcto', 'Sesión #' . $s['id']);
         flash('exito', 'Quedó registrado lo que se vio en la sesión.');
         redirigir('herramientas/asistencia/' . (int) $s['id']);

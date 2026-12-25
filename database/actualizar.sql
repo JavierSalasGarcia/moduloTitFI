@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-25 06:17)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-25 06:44)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (104 fuentes, en orden).
+-- a partir de las migraciones (105 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4872,4 +4872,14 @@ PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 -- (retirada) ya no se usa. Solo traía copia de los grupos que ya existían. docs/MIS_CLASES.md. Repetible.
 
 DROP TABLE IF EXISTS cls_grupos_catalogo;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/144_anotacion_de_sesion.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Mis clases: la anotación del profesor se escribe al pasar lista, junto al tema visto, y ya no en la planeación didáctica.
+-- docs/MIS_CLASES.md. Repetible.
+
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE gru_sesiones ADD COLUMN nota VARCHAR(300) NOT NULL DEFAULT '''' COMMENT ''anotación del profesor sobre la sesión (faltó tiempo, sobró, etc.)''', 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'gru_sesiones' AND COLUMN_NAME = 'nota');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 

@@ -13,12 +13,26 @@ $estados = ['a tiempo' => 'estado-resuelto', 'adelantado' => 'estado-en_atencion
 <style>
 .pl-sec{padding:20px;margin-bottom:18px}.pl-sec>h2{margin-top:0;font-size:18px}.pl-paso{border-left:4px solid var(--oro);}
 .pl-ex{background:#FEF9C3;border-radius:6px;padding:2px 8px;font-weight:600;display:inline-block}
-.pl-tema{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--gris-100)}
-.pl-sem{display:flex;gap:6px;align-items:center;white-space:nowrap}.pl-sem input{width:64px;text-align:center}
-.pl-nota{grid-column:1/-1}.pl-nota input{width:100%}
-.pl-uni{margin:18px 0 4px;font-size:15px;color:var(--verde-900)}
 .pl-hor{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.2fr;gap:8px;margin-bottom:8px}
-@media(max-width:620px){.pl-tema{grid-template-columns:1fr}.pl-hor{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.pl-hor{grid-template-columns:1fr 1fr}}
+.pl-des{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.pl-fl{font-size:22px;padding:0 14px}
+.pl-tira{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 8px}
+.pl-cel{flex:0 0 112px;scroll-snap-align:center;display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;border:2px solid var(--gris-100);border-radius:12px;padding:9px 10px;background:#fff;cursor:pointer;font:inherit;color:inherit;min-height:84px}
+.pl-cel-t{font-weight:700;font-size:14px}.pl-cel-f{font-size:12px;color:var(--gris-600,#555)}
+.pl-cel.pl-t-examen{background:#FEF9C3}.pl-cel.pl-t-libre{background:var(--gris-bg);opacity:.8}
+.pl-cel.hoy{border-color:var(--oro,#b08d2e)}.pl-cel.activa{border-color:var(--verde-700);box-shadow:0 0 0 3px rgba(46,107,68,.18)}
+.pl-puntos{display:flex;gap:3px;margin-top:auto}.pl-puntos i{width:9px;height:9px;border-radius:50%;background:var(--verde-700)}.pl-puntos em{font-size:11px;font-style:normal;color:#b45309}
+#pl-barra{width:100%;margin:6px 0 14px;accent-color:var(--verde-700)}
+.pl-panel{border:1px solid var(--gris-100);border-radius:14px;padding:16px;background:var(--gris-bg);min-height:120px}
+.pl-tit{margin:0 0 10px;font-size:17px;color:var(--verde-900)}
+.pl-ficha{display:flex;gap:10px 16px;flex-wrap:wrap;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--gris-100);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.pl-ficha-t{flex:1 1 260px}.pl-ficha-t small{display:block}.pl-clave{font-weight:700;color:var(--verde-900)}
+.pl-ficha-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pl-dura{display:inline-flex;gap:6px;align-items:center;margin-left:8px}.pl-dura b{min-width:78px;text-align:center;font-size:14px}
+.pl-guardar{position:sticky;bottom:10px;display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:12px;background:#fff;border:2px solid var(--oro,#b08d2e);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.pl-clases{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.pl-clase{margin:0!important;font-weight:400!important;cursor:pointer}.pl-clase input{position:absolute;opacity:0}
+.pl-clase span{display:block;border:1px solid var(--gris-100);border-radius:999px;padding:7px 14px;background:#fff}.pl-clase input:checked+span{background:#DCFCE7;border-color:var(--verde-700);font-weight:600}.pl-clase input:focus-visible+span{outline:2px solid var(--verde-700)}
+@media(max-width:620px){.pl-fl{display:none}.pl-des{grid-template-columns:minmax(0,1fr)}.pl-cel{flex-basis:98px}.pl-dura{margin-left:0}}
 </style>
 <p><strong><?= e($g['materia']) ?></strong> · Grupo <?= e($g['grupo']) ?> · <?= e($g['periodo']) ?><?= (int) $g['profesor_id'] !== Auth::id() ? ' · ' . e($g['profesor']) : '' ?><?= $horario ? '<br><span class="texto-suave">' . e(Clases::horarioTexto($horario)) . '</span>' : '' ?></p>
 
@@ -59,30 +73,108 @@ $estados = ['a tiempo' => 'estado-resuelto', 'adelantado' => 'estado-en_atencion
 </section>
 <?php endif; ?>
 
+<?php
+// Deslizador de la planeación: una celda por semana del calendario (de clase, de parcial o libre), en orden.
+$plInv = array_flip($mapa['tema']);
+$plCeldas = [];
+foreach ($programa['filas'] as $n => $f) {
+    if ($n >= 1000) { continue; }
+    $k = $plInv[$n] ?? null;
+    $plCeldas[] = ['k' => $f['examen'] ? null : $k, 'tipo' => $f['examen'] ? 'examen' : ($k !== null ? 'clase' : 'libre'), 'fechas' => (string) $f['fechas'],
+        'examen' => $f['examen'] ? Clases::EXAMENES[$f['examen']] . ($mapa['parciales'][$f['examen']]['fijado'] ? ': ' . Clases::momento($mapa['parciales'][$f['examen']]['fecha'], $mapa['parciales'][$f['examen']]['hora']) : ' (fecha por fijar)') : ''];
+}
+for ($k = 1; $k <= Clases::SEMANAS; $k++) {
+    if (!isset($mapa['tema'][$k])) { $plCeldas[] = ['k' => $k, 'tipo' => 'clase', 'fechas' => '', 'examen' => '']; }
+}
+$plTemas = [];
+foreach ($temas as $t) {
+    $p = $plan['temas'][(int) $t['id']] ?? ['semana' => 1, 'hasta' => 1];
+    $plTemas[] = ['id' => (int) $t['id'], 'clave' => (string) $t['clave'], 'titulo' => (string) $t['titulo'], 'unidad' => (int) $t['unidad'], 's' => (int) $p['semana'], 'h' => (int) $p['hasta']];
+}
+$plHoy = null;
+foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && date('Y-m-d') <= $sm['fin']) { $plHoy = $n; } }
+?>
 <section class="card pl-sec" id="planeacion">
-  <h2>Temas y fechas</h2>
+  <h2>Temas por semana</h2>
   <p class="texto-suave" style="margin-top:0"><?= e($asignatura['nombre']) ?> · <?= e($asignatura['siglas']) ?>, plan <?= (int) $asignatura['anio'] ?>. <?= e($origen) ?></p>
-  <?php if (!$temas): ?><p class="flash flash-alerta" role="note">El programa de esta asignatura todavía no tiene sus temas cargados. Avisa a la Subdirección Académica para que los agregue.</p><?php endif; ?>
-  <div class="tabla-contenedor"><table class="tabla" data-no-tools data-no-cards><thead><tr><th style="width:210px">Fechas</th><th>Tema</th></tr></thead><tbody>
-  <?php foreach ($programa['filas'] as $f): ?>
-    <tr><td><?= $f['fechas'] !== '' ? e($f['fechas']) : '<span class="chip estado-pendiente">Ya no cabe en el semestre</span>' ?></td><td>
-      <?php if ($f['examen']): $x = $mapa['parciales'][$f['examen']]; ?><span class="pl-ex"><?= e(Clases::EXAMENES[$f['examen']]) ?><?= $x['fijado'] ? ': ' . e(Clases::momento($x['fecha'], $x['hora'])) : ' (fecha por confirmar)' ?></span> <span class="texto-suave">y su revisión</span><br><?php endif; ?>
-      <?php foreach ($f['temas'] as $t): ?><?= e($t['clave'] . ' ' . $t['titulo']) ?><br><?php endforeach; ?>
-      <?php if (!$f['temas'] && !$f['examen']): ?><span class="texto-suave">Sin tema planeado</span><?php endif; ?>
-    </td></tr>
-  <?php endforeach; ?>
-  </tbody></table></div>
-  <?php if (!$mapa['semanas']): ?><p class="texto-suave">El calendario escolar de <?= e($g['periodo']) ?> todavía no está cargado, por eso no hay fechas.</p>
-  <?php else: ?><p class="texto-suave" style="margin-bottom:0">Las fechas ya descuentan días festivos y vacaciones, y dejan libres las semanas de los parciales que marca el calendario escolar.</p><?php endif; ?>
+  <?php if (!$temas): ?><p class="flash flash-alerta" role="note">El programa de esta asignatura todavía no tiene sus temas cargados. Avisa a la Subdirección Académica para que los agregue.</p>
+  <?php else: ?>
+  <form method="post" action="<?= url("clases/$id/planeacion") ?>" id="pl-form"><?= $csrf ?>
+    <div id="pl-campos"></div>
+    <div class="pl-des">
+      <button type="button" class="btn pl-fl" id="pl-ant" aria-label="Semana anterior">‹</button>
+      <div class="pl-tira" id="pl-tira" role="tablist" aria-label="Semanas del semestre"></div>
+      <button type="button" class="btn pl-fl" id="pl-sig" aria-label="Semana siguiente">›</button>
+    </div>
+    <input type="range" id="pl-barra" min="0" max="<?= max(0, count($plCeldas) - 1) ?>" step="1" value="0" aria-label="Recorrer las semanas">
+    <div class="pl-panel" id="pl-panel" aria-live="polite"></div>
+    <div class="pl-guardar" id="pl-guardar" hidden><span>Cambiaste tu planeación.</span><button class="btn btn-primario">Guardar mi planeación</button></div>
+  </form>
+  <p class="texto-suave" style="margin:12px 0 0">Recorre las semanas con el deslizador. En cada tema, «Antes» y «Después» lo cambian de semana; «−» y «+» ajustan cuántas semanas dura.<?= $mapa['semanas'] ? ' Las fechas ya descuentan días festivos y vacaciones.' : ' El calendario escolar de ' . e($g['periodo']) . ' todavía no está cargado, por eso no hay fechas.' ?></p>
+  <?php if ($plan['origen'] === 'propia'): ?>
+  <form method="post" action="<?= url("clases/$id/planeacion/restaurar") ?>" style="margin-top:10px"><?= $csrf ?><button class="btn btn-mini" data-confirmar="¿Descartar tu planeación y volver a la de la Facultad? Se pierden tus cambios.">Volver a la planeación de la Facultad</button></form>
+  <?php endif; ?>
+  <?php endif; ?>
 </section>
+<?php if ($temas): ?>
+<script>
+(function(){
+  var C=<?= json_js($plCeldas) ?>,T=<?= json_js($plTemas) ?>,MAX=<?= (int) Clases::SEMANAS ?>,hoy=<?= json_js($plHoy !== null ? array_search($plHoy, array_keys(array_filter($programa['filas'], static fn($f, $n) => $n < 1000, ARRAY_FILTER_USE_BOTH)), true) : false) ?>;
+  var tira=document.getElementById('pl-tira'),panel=document.getElementById('pl-panel'),barra=document.getElementById('pl-barra'),campos=document.getElementById('pl-campos'),guardar=document.getElementById('pl-guardar'),sel=hoy===false?0:hoy,cambio=false;
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+  function de(k){return T.filter(function(t){return t.s<=k&&k<=t.h})}
+  function celdaDe(k){for(var i=0;i<C.length;i++)if(C[i].k===k)return i;return sel}
+  function inputs(){campos.textContent='';T.forEach(function(t){[['semana',t.s],['hasta',t.h]].forEach(function(p){var i=el('input');i.type='hidden';i.name=p[0]+'['+t.id+']';i.value=p[1];campos.appendChild(i)})})}
+  function marcar(){cambio=true;guardar.hidden=false;inputs()}
+  function boton(txt,aria,fn,off){var b=el('button','btn btn-mini',txt);b.type='button';b.setAttribute('aria-label',aria);b.disabled=!!off;b.addEventListener('click',fn);return b}
+  function pintarTira(){
+    tira.textContent='';
+    C.forEach(function(c,i){
+      var b=el('button','pl-cel pl-t-'+c.tipo+(i===sel?' activa':'')+(i===hoy?' hoy':''));b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',i===sel?'true':'false');
+      b.appendChild(el('span','pl-cel-t',c.tipo==='examen'?'Parcial':(c.tipo==='libre'?'Sin clase':'Semana '+c.k)));
+      b.appendChild(el('span','pl-cel-f',c.fechas||'Fuera del semestre'));
+      if(c.tipo==='clase'){var n=de(c.k).length,p=el('span','pl-puntos');for(var j=0;j<Math.min(n,6);j++)p.appendChild(el('i'));if(!n)p.appendChild(el('em','', 'sin tema'));b.appendChild(p)}
+      b.addEventListener('click',function(){ir(i)});tira.appendChild(b)});
+    var a=tira.children[sel];if(a)tira.scrollTo({left:a.offsetLeft-tira.clientWidth/2+a.clientWidth/2,behavior:'smooth'});
+  }
+  function pintarPanel(){
+    var c=C[sel];panel.textContent='';
+    panel.appendChild(el('h3','pl-tit',(c.tipo==='examen'?'Semana de parcial':(c.tipo==='libre'?'Semana sin clase':'Semana '+c.k))+(c.fechas?' · '+c.fechas:'')+(sel===hoy?' · esta semana':'')));
+    if(c.tipo==='examen'){panel.appendChild(el('p','pl-ex',c.examen));panel.appendChild(el('p','texto-suave','Esta semana es del parcial y su revisión. La fecha se fija abajo, en «Exámenes».'));return}
+    if(c.tipo==='libre'){panel.appendChild(el('p','texto-suave','En esta semana no hay temas: no tienes clase o el calendario la deja libre.'));return}
+    if(!c.fechas)panel.appendChild(el('p','flash flash-alerta','Esta semana ya no cabe en el semestre: mueve sus temas a una semana anterior.'));
+    var lista=de(c.k);if(!lista.length){panel.appendChild(el('p','texto-suave','Sin tema planeado para esta semana.'));return}
+    lista.forEach(function(t){
+      var f=el('div','pl-ficha'),d=t.h-t.s+1;
+      var tx=el('div','pl-ficha-t');tx.appendChild(el('span','pl-clave',t.clave));tx.appendChild(document.createTextNode(' '+t.titulo));
+      tx.appendChild(el('small','texto-suave',' Unidad '+t.unidad+' · '+(d===1?'semana '+t.s:'semanas '+t.s+' a '+t.h)));f.appendChild(tx);
+      var ac=el('div','pl-ficha-a');
+      ac.appendChild(boton('‹ Antes','Pasar el tema '+t.clave+' una semana antes',function(){t.s--;t.h--;marcar();ir(celdaDe(Math.max(t.s,Math.min(t.h,c.k-1))))},t.s<=1));
+      ac.appendChild(boton('Después ›','Pasar el tema '+t.clave+' una semana después',function(){t.s++;t.h++;marcar();ir(celdaDe(Math.max(t.s,Math.min(t.h,c.k+1))))},t.h>=MAX));
+      var du=el('span','pl-dura');du.appendChild(boton('−','Que el tema '+t.clave+' dure una semana menos',function(){t.h--;marcar();ir(celdaDe(Math.min(c.k,t.h)))},d<=1));
+      du.appendChild(el('b','',d===1?'1 semana':d+' semanas'));
+      du.appendChild(boton('+','Que el tema '+t.clave+' dure una semana más',function(){t.h++;marcar();ir(sel)},t.h>=MAX));ac.appendChild(du);
+      f.appendChild(ac);panel.appendChild(f)});
+  }
+  function ir(i){sel=Math.max(0,Math.min(C.length-1,i));barra.value=sel;pintarTira();pintarPanel()}
+  barra.addEventListener('input',function(){ir(+barra.value)});
+  document.getElementById('pl-ant').addEventListener('click',function(){ir(sel-1)});
+  document.getElementById('pl-sig').addEventListener('click',function(){ir(sel+1)});
+  tira.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){ir(sel-1);e.preventDefault()}if(e.key==='ArrowRight'){ir(sel+1);e.preventDefault()}});
+  window.addEventListener('beforeunload',function(e){if(cambio){e.preventDefault();e.returnValue=''}});
+  document.getElementById('pl-form').addEventListener('submit',function(){cambio=false});
+  inputs();ir(sel);
+})();
+</script>
+<?php endif; ?>
 
 <section class="card pl-sec" id="examenes">
   <h2>Exámenes</h2>
   <p class="texto-suave" style="margin-top:0">Elige en cuál de tus clases aplicarás cada parcial, dentro del periodo que marca el calendario escolar. Cada vez que guardes o cambies una fecha, tus alumnos reciben un aviso en Traza y la ven en su calendario.</p>
   <?php foreach (Clases::PARCIALES as $tipo): $x = $mapa['parciales'][$tipo]; $clases = Clases::clasesParaExamen($g, $tipo); $sel = $x['fecha'] !== null && $x['hora'] !== null ? $x['fecha'] . '|' . $x['hora'] : ''; ?>
   <form method="post" action="<?= url("clases/$id/examen") ?>" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px"><?= $csrf ?><input type="hidden" name="tipo" value="<?= $tipo ?>">
-    <label style="flex:2 1 260px;margin:0"><?= e(Clases::EXAMENES[$tipo]) ?> <span class="texto-suave"><?= $x['periodo'] ? '(periodo oficial: ' . e(Clases::rango($x['periodo'][0], $x['periodo'][count($x['periodo']) - 1])) . ')' : '' ?><?= $x['fijado'] ? '' : ' · sin fijar' ?></span>
-      <select name="clase" required data-sin-filtro><option value="">Elige la clase…</option><?php foreach ($clases as $k => $txt): ?><option value="<?= e($k) ?>"<?= $k === $sel ? ' selected' : '' ?>><?= e($txt) ?></option><?php endforeach; ?></select></label>
+    <div style="flex:1 1 100%"><strong><?= e(Clases::EXAMENES[$tipo]) ?></strong> <span class="texto-suave"><?= $x['periodo'] ? '(periodo oficial: ' . e(Clases::rango($x['periodo'][0], $x['periodo'][count($x['periodo']) - 1])) . ')' : '' ?><?= $x['fijado'] ? '' : ' · sin fijar' ?></span>
+      <div class="pl-clases" role="radiogroup" aria-label="Clase en que aplicas el <?= e(mb_strtolower(Clases::EXAMENES[$tipo])) ?>"><?php foreach ($clases as $k => $txt): ?><label class="pl-clase"><input type="radio" name="clase" value="<?= e($k) ?>" required<?= $k === $sel ? ' checked' : '' ?>><span><?= e($txt) ?></span></label><?php endforeach; ?></div></div>
     <label style="flex:1 1 140px;margin:0">Salón (opcional)<input type="text" name="salon" maxlength="60" value="<?= e($x['salon']) ?>"></label>
     <button class="btn <?= $x['fijado'] ? '' : 'btn-primario' ?>"<?= $clases ? '' : ' disabled' ?>><?= $x['fijado'] ? 'Cambiar fecha y avisar' : 'Fijar fecha y avisar' ?></button>
   </form>
@@ -104,30 +196,6 @@ $estados = ['a tiempo' => 'estado-resuelto', 'adelantado' => 'estado-en_atencion
   <p style="margin-bottom:0"><a class="btn" href="<?= url("clases/$id/reporte") ?>"><?= icono('descargar') ?> Descargar planeado contra ejecutado</a></p>
 </section>
 
-<section class="card pl-sec" id="editar">
-  <h2>Editar mi planeación</h2>
-  <p style="margin-top:0">En cada tema escribe en qué semana de clase lo empiezas y en cuál lo terminas (de la 1 a la <?= Clases::SEMANAS ?>). Si te lleva una sola semana, pon el mismo número en los dos cuadros. No cuentes las semanas de parcial: esas las acomoda solo el calendario escolar.</p>
-  <p class="texto-suave">Las observaciones son opcionales: anota si faltó o sobró tiempo. Junto con el reporte de lo visto, sirven a la comisión de la próxima reestructuración del plan para decidir qué cambiar.</p>
-  <form method="post" action="<?= url("clases/$id/planeacion") ?>"><?= $csrf ?>
-    <?php $unidad = null; foreach ($temas as $t): $tid = (int) $t['id']; $p = $plan['temas'][$tid] ?? ['semana' => 1, 'hasta' => 1, 'nota' => '']; ?>
-      <?php if ($unidad !== (int) $t['unidad']): $unidad = (int) $t['unidad']; ?><h3 class="pl-uni">Unidad <?= $unidad ?><?= $t['unidad_titulo'] !== '' ? ' · ' . e($t['unidad_titulo']) : '' ?></h3><?php endif; ?>
-      <div class="pl-tema">
-        <span><strong><?= e($t['clave']) ?></strong> <?= e($t['titulo']) ?></span>
-        <span class="pl-sem">Semana <input type="number" name="semana[<?= $tid ?>]" min="1" max="<?= Clases::SEMANAS ?>" required value="<?= (int) $p['semana'] ?>" aria-label="Semana en que empieza el tema <?= e($t['clave']) ?>"> a la
-          <input type="number" name="hasta[<?= $tid ?>]" min="1" max="<?= Clases::SEMANAS ?>" required value="<?= (int) $p['hasta'] ?>" aria-label="Semana en que termina el tema <?= e($t['clave']) ?>"></span>
-        <span class="pl-nota"><input type="text" name="nota[<?= $tid ?>]" maxlength="300" value="<?= e($p['nota']) ?>" placeholder="Observaciones (opcional): faltó tiempo, sobra una semana…" aria-label="Observaciones del tema <?= e($t['clave']) ?>"></span>
-      </div>
-    <?php endforeach; ?>
-    <div class="acciones-formulario"><button class="btn btn-primario">Guardar mi planeación</button></div>
-  </form>
-  <?php if ($plan['origen'] === 'propia'): ?>
-  <form method="post" action="<?= url("clases/$id/planeacion/restaurar") ?>" onsubmit="return confirm('¿Descartar tu planeación y volver a la de la Facultad? Se pierden tus cambios y observaciones.')" style="margin-top:10px"><?= $csrf ?><button class="btn btn-mini">Volver a la planeación de la Facultad</button></form>
-  <?php endif; ?>
-</section>
-<script>
-// Al mover la semana de inicio, la de término la acompaña si quedó atrás.
-document.querySelectorAll('.pl-sem').forEach(function(s){var i=s.querySelectorAll('input');i[0].addEventListener('change',function(){if(+i[1].value<+i[0].value)i[1].value=i[0].value})});
-</script>
 <?php endif; ?>
 
 <?php if ($horario): ?>
@@ -139,3 +207,5 @@ document.querySelectorAll('.pl-sem').forEach(function(s){var i=s.querySelectorAl
 </section>
 <?php endif; ?>
 <?php endif; ?>
+
+<script>document.querySelectorAll('[data-confirmar]').forEach(function(b){b.addEventListener('click',function(e){if(!confirm(b.dataset.confirmar))e.preventDefault()})});</script>
