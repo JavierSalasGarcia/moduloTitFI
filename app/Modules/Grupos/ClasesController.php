@@ -143,7 +143,7 @@ final class ClasesController extends Base
         $g = $this->grupo($id);
         $tipo = $this->post('tipo');
         [$fecha, $hora] = array_pad(explode('|', $this->post('clase'), 2), 2, '');
-        $cambio = $this->intentar(fn(): bool => Clases::fijarParcial($g, $tipo, $fecha, $hora, $this->post('salon')), "clases/{$g['id']}/planeacion#examenes");
+        $cambio = $this->intentar(fn(): bool => Clases::fijarParcial($g, $tipo, $fecha, $hora, (string) (Clases::examenes($g)[$tipo]['salon'] ?? '')), "clases/{$g['id']}/planeacion#examenes");
         if ($cambio) {
             Audit::record('clases::examen', 'correcto', 'Grupo #' . $g['id'] . ' · ' . $tipo . ' · ' . $fecha . ' ' . $hora);
         }

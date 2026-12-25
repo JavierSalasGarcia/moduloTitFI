@@ -13,8 +13,8 @@ $estados = ['a tiempo' => 'estado-resuelto', 'adelantado' => 'estado-en_atencion
 <style>
 .pl-sec{padding:20px;margin-bottom:18px}.pl-sec>h2{margin-top:0;font-size:18px}.pl-paso{border-left:4px solid var(--oro);}
 .pl-ex{background:#FEF9C3;border-radius:6px;padding:2px 8px;font-weight:600;display:inline-block}
-.pl-hor{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.2fr;gap:8px;margin-bottom:8px}
-@media(max-width:620px){.pl-hor{grid-template-columns:1fr 1fr}}
+.pl-hor{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-bottom:8px}
+@media(max-width:620px){.pl-hor{grid-template-columns:1fr 1fr 1fr}}
 .pl-des{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:10px}.pl-fl{font-size:22px;padding:4px 14px}
 #pl-barra{width:100%;accent-color:var(--verde-700)}
 .pl-tablero{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;align-items:stretch;scroll-snap-type:x proximity}
@@ -29,10 +29,10 @@ $estados = ['a tiempo' => 'estado-resuelto', 'adelantado' => 'estado-en_atencion
 .pl-asa{position:absolute;left:4px;top:6px;width:24px;height:32px;display:flex;align-items:center;justify-content:center;color:var(--gris-600,#555);font-size:18px;touch-action:none;cursor:grab}
 .pl-tar-p{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px}.pl-tar-p .btn{min-width:32px;height:30px;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center}
 .pl-fant{position:fixed;z-index:1000;pointer-events:none;transform:rotate(2deg);box-shadow:0 10px 24px rgba(0,0,0,.25);opacity:.95}
-.pl-aqui{width:100%;margin:0}.pl-elegido{background:#DCFCE7;border:1px solid var(--verde-700);border-radius:10px;padding:8px 12px;margin:0 0 10px}
+.pl-barra-acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.pl-aqui{width:100%;margin:0}.pl-elegido{background:#DCFCE7;border:1px solid var(--verde-700);border-radius:10px;padding:8px 12px;margin:0 0 10px}
 .pl-clases{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.pl-clase{margin:0!important;font-weight:400!important;cursor:pointer}.pl-clase input{position:absolute;opacity:0}
 .pl-clase span{display:block;border:1px solid var(--gris-100);border-radius:999px;padding:7px 14px;background:#fff}.pl-clase input:checked+span{background:#DCFCE7;border-color:var(--verde-700);font-weight:600}.pl-clase input:focus-visible+span{outline:2px solid var(--verde-700)}
-@media(max-width:620px){.pl-col{flex-basis:78vw}}
+@media(max-width:620px){.pl-col{flex-basis:44vw;padding:6px;min-height:200px}.pl-tablero{gap:6px}.pl-tar{font-size:13px;padding:8px 6px 8px 26px}.pl-asa{left:1px}.pl-tar-p{gap:4px;font-size:12px}.pl-col-c span{font-size:12px}.pl-vacia{padding:12px 4px;font-size:13px}}
 </style>
 <p><strong><?= e($g['materia']) ?></strong> · Grupo <?= e($g['grupo']) ?> · <?= e($g['periodo']) ?><?= (int) $g['profesor_id'] !== Auth::id() ? ' · ' . e($g['profesor']) : '' ?><?= $horario ? '<br><span class="texto-suave">' . e(Clases::horarioTexto($horario)) . '</span>' : '' ?></p>
 
@@ -113,9 +113,10 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
       <button type="button" class="btn pl-fl" id="pl-sig" aria-label="Semana siguiente">›</button>
     </div>
     <div class="pl-tablero" id="pl-tablero" aria-label="Temas por semana"></div>
+    <div class="pl-barra-acc"><button type="button" class="btn" id="pl-deshacer" disabled>Deshacer</button><button type="button" class="btn" id="pl-restablecer" disabled>Restablecer</button></div>
     <div class="pl-guardar" id="pl-guardar" hidden><span>Cambiaste tu planeación.</span><button class="btn btn-primario">Guardar mi planeación</button></div>
   </form>
-  <p class="texto-suave" style="margin:12px 0 0">Cada columna es una semana de clases. <strong>Arrastra un tema a la semana en que lo vas a ver</strong> (en el celular, tómalo del asa ⠿). También puedes tocar el tema y después «Pasar aquí» en la semana. Con «−» y «+» eliges cuántas semanas dura.<?= $mapa['semanas'] ? ' Las fechas ya descuentan días festivos y vacaciones.' : ' El calendario escolar de ' . e($g['periodo']) . ' todavía no está cargado, por eso no hay fechas.' ?></p>
+  <p class="texto-suave" style="margin:12px 0 0">Cada columna es una semana de clases. <strong>Arrastra un tema a la semana en que lo vas a ver</strong> (en el celular, tómalo del asa ⠿). También puedes tocar el tema y después «Pasar aquí» en la semana. Con «−» y «+» eliges cuántas semanas dura. «Deshacer» regresa el último cambio y «Restablecer» deja todo como estaba antes de tus cambios sin guardar.<?= $mapa['semanas'] ? ' Las fechas ya descuentan días festivos y vacaciones.' : ' El calendario escolar de ' . e($g['periodo']) . ' todavía no está cargado, por eso no hay fechas.' ?></p>
   <?php if ($plan['origen'] === 'propia'): ?>
   <form method="post" action="<?= url("clases/$id/planeacion/restaurar") ?>" style="margin-top:10px"><?= $csrf ?><button class="btn btn-mini" data-confirmar="¿Descartar tu planeación y volver a la de la Facultad? Se pierden tus cambios.">Volver a la planeación de la Facultad</button></form>
   <?php endif; ?>
@@ -130,8 +131,15 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
   function inputs(){campos.textContent='';T.forEach(function(t){[['semana',t.s],['hasta',t.h]].forEach(function(p){var i=el('input');i.type='hidden';i.name=p[0]+'['+t.id+']';i.value=p[1];campos.appendChild(i)})})}
   function avisar(){var f=T.filter(function(x){return x.h>MAX});aviso.hidden=!f.length;
     if(f.length)aviso.textContent=(f.length===1?'1 tema se pasa':f.length+' temas se pasan')+' del último día de clases'+(FIN?' ('+FIN+')':'')+'. Están en la columna «Sin acomodar», al final: arrástralos a una semana.'}
-  function marcar(){cambio=true;guardar.hidden=false;inputs();avisar()}
-  function mover(t,k){var d=Math.min(t.h,MAX)-Math.min(t.s,MAX);t.s=k;t.h=Math.min(MAX,k+Math.max(0,d));elegido=null;marcar();pintar()}
+  var INI=JSON.stringify(T.map(function(t){return [t.s,t.h]})),pila=[],bd=document.getElementById('pl-deshacer'),br=document.getElementById('pl-restablecer');
+  function foto(){return JSON.stringify(T.map(function(t){return [t.s,t.h]}))}
+  function poner(f){JSON.parse(f).forEach(function(p,i){T[i].s=p[0];T[i].h=p[1]});elegido=null;estado();pintar()}
+  function antes(){pila.push(foto())}                               // se llama antes de cada cambio
+  function estado(){cambio=foto()!==INI;guardar.hidden=!cambio;bd.disabled=!pila.length;br.disabled=!cambio;inputs();avisar()}
+  bd.addEventListener('click',function(){if(pila.length)poner(pila.pop())});
+  br.addEventListener('click',function(){if(foto()!==INI){antes();poner(INI)}});
+  function marcar(){estado()}
+  function mover(t,k){antes();var d=Math.min(t.h,MAX)-Math.min(t.s,MAX);t.s=k;t.h=Math.min(MAX,k+Math.max(0,d));elegido=null;marcar();pintar()}
   function tarjeta(t,k){
     var d=t.h-t.s+1,sigue=k!==null&&k>t.s,c=el('div','pl-tar'+(sigue?' sigue':'')+(elegido===t?' elegida':''));c.dataset.id=t.id;
     var asa=el('span','pl-asa','⠿');asa.setAttribute('aria-hidden','true');c.appendChild(asa);
@@ -140,7 +148,7 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
     var pie=el('div','pl-tar-p'),me=el('button','btn btn-mini','−'),ma=el('button','btn btn-mini','+');me.type=ma.type='button';
     me.setAttribute('aria-label','Que el tema '+t.clave+' dure una semana menos');ma.setAttribute('aria-label','Que el tema '+t.clave+' dure una semana más');
     me.disabled=d<=1;ma.disabled=t.h>=MAX||t.s>MAX;
-    me.addEventListener('click',function(){t.h--;marcar();pintar()});ma.addEventListener('click',function(){t.h++;marcar();pintar()});
+    me.addEventListener('click',function(){antes();t.h--;marcar();pintar()});ma.addEventListener('click',function(){antes();t.h++;marcar();pintar()});
     pie.appendChild(me);pie.appendChild(el('span','',d===1?'1 semana':d+' semanas'));pie.appendChild(ma);c.appendChild(pie);
     c.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;if(e.pointerType!=='mouse'&&!e.target.closest('.pl-asa'))return;empezar(e,t,c)});
     c.addEventListener('click',function(e){if(e.target.closest('button')||arr&&arr.movio)return;elegido=elegido===t?null:t;pintar()});
@@ -196,7 +204,6 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
   <form method="post" action="<?= url("clases/$id/examen") ?>" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px"><?= $csrf ?><input type="hidden" name="tipo" value="<?= $tipo ?>">
     <div style="flex:1 1 100%"><strong><?= e(Clases::EXAMENES[$tipo]) ?></strong> <span class="texto-suave"><?= $x['periodo'] ? '(periodo oficial: ' . e(Clases::rango($x['periodo'][0], $x['periodo'][count($x['periodo']) - 1])) . ')' : '' ?><?= $x['fijado'] ? '' : ' · sin fijar' ?></span>
       <div class="pl-clases" role="radiogroup" aria-label="Clase en que aplicas el <?= e(mb_strtolower(Clases::EXAMENES[$tipo])) ?>"><?php foreach ($clases as $k => $txt): ?><label class="pl-clase"><input type="radio" name="clase" value="<?= e($k) ?>" required<?= $k === $sel ? ' checked' : '' ?>><span><?= e($txt) ?></span></label><?php endforeach; ?></div></div>
-    <label style="flex:1 1 140px;margin:0">Salón (opcional)<input type="text" name="salon" maxlength="60" value="<?= e($x['salon']) ?>"></label>
     <button class="btn <?= $x['fijado'] ? '' : 'btn-primario' ?>"<?= $clases ? '' : ' disabled' ?>><?= $x['fijado'] ? 'Cambiar fecha y avisar' : 'Fijar fecha y avisar' ?></button>
   </form>
   <?php endforeach; ?>
@@ -219,14 +226,6 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
 
 <?php endif; ?>
 
-<?php if ($horario): ?>
-<section class="card pl-sec" id="horario">
-  <details><summary style="cursor:pointer;font-weight:600">Cambiar el horario del grupo</summary>
-    <p class="texto-suave">Si cambias de días, las fechas de la planeación se recalculan. Un parcial ya fijado conserva su fecha hasta que la cambies.</p>
-    <?php $filasHorario = array_merge($horario, [['dia' => 0, 'inicio' => '', 'fin' => '', 'salon' => '']]); require __DIR__ . '/_horario.php'; ?>
-  </details>
-</section>
-<?php endif; ?>
 <?php endif; ?>
 
 <script>document.querySelectorAll('[data-confirmar]').forEach(function(b){b.addEventListener('click',function(e){if(!confirm(b.dataset.confirmar))e.preventDefault()})});</script>
