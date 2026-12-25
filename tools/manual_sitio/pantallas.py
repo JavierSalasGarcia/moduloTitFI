@@ -46,6 +46,10 @@ CUENTAS = {
 }
 
 
+# Pantallas que muestran correos reales o enlaces no públicos de formularios: el repositorio es público, no se capturan.
+EXCLUIR = {('titular', 'ingesta-grafo'), ('admin', 'seguridad-llaves-mcp'), ('admin', 'formularios'), ('titular', 'formularios')}
+
+
 def slug(ruta):
     return re.sub(r'[^a-z0-9]+', '-', ruta.split('#')[0].lower()).strip('-') or 'inicio'
 
@@ -71,11 +75,14 @@ def guardar(pg, rol, s):
 
 
 def es_error(pg):
-    """True si la ruta cayó en «Página no encontrada» (404/403): esa opción no es para este rol, no se captura."""
+    """True si la ruta cayó en «Página no encontrada» (404/403) o en un error de PHP, que expone rutas y usuarios de la
+    base: no se captura."""
     try:
         t = pg.inner_text('body', timeout=3000)
     except Exception:
-        return False
+        return True
+    if re.search(r'Fatal error|Uncaught |Stack trace|SQLSTATE|Parse error|(Warning|Notice|Deprecated): ', t):
+        return True
     return 'Página no encontrada' in t and ('no existe en la plataforma' in t or '404' in t)
 
 
@@ -119,7 +126,7 @@ def main():
             if not correo:
                 print('Sin cuenta de prueba para el rol ' + rol)
                 continue
-            rutas = rutas_de(catalogo, rol)
+            rutas = [r for r in rutas_de(catalogo, rol) if (rol, slug(r)) not in EXCLUIR]
             if solo_faltantes:
                 rutas = [r for r in rutas if not os.path.isfile(os.path.join(DESTINO, rol, slug(r) + '.jpg'))]
             if not rutas:
