@@ -6,7 +6,7 @@ orden: 33
 pdf: subdireccion
 condicion: App\Modules\Grupos\Services\Grupos::administra
 funciones: todas
-omite: titulacion/licenciatura, posgrado
+omite: herramientas/mis-asistencias, titulacion/licenciatura, posgrado
 guias: 26, 7, 21, 25, 37, 38, 13-A, 13-B, 8, 4, 6, 19, 23, 22
 ---
 # Subdirección Académica
