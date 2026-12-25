@@ -22,7 +22,9 @@ Para formularios o encuestas privadas por enlace es obligatorio leer `docs/ENCUE
 
 Las migraciones nuevas se agregan a `database/migrations/` y a `database/construir_actualizar.php`; después se regenera `database/actualizar.sql`. No editar el acumulado a mano.
 
-Los secretos y datos personales nuevos se cifran en reposo con `App\Core\Cifrado` (llave fuera de la base); leer `docs/CIFRADO_DE_DATOS.md`. Nunca guardar secretos TOTP ni llaves en claro.
+Los secretos y datos personales nuevos se cifran en reposo con `App\Core\Cifrado` (llave en `.fi-secrets/cifrado.json`, fuera de la base y fuera de `public_html`); leer `docs/CIFRADO_DE_DATOS.md`. Nunca guardar secretos TOTP ni llaves en claro.
+
+**Rutas fuera de `public_html` (seguridad, 2026-12-25):** nada escribible vive bajo el webroot. `storage/` (subidas, PDFs generados, caché de módulos, cola de push), `.fi-secrets/` (llave de cifrado y sello oficial) y `.fi-documentos/` (expedientes de Fila) están en `domains/fingenieria.mx/`, hermanos de `public_html`: no versionados y sin URL que los alcance. En el código, la base de `storage` se resuelve con la config `archivos.storage`; si hace falta en un lugar nuevo, úsala (no `dirname(APP_RAIZ) . '/storage'`, que apuntaría dentro del webroot). El código en `public_html` queda en **solo-lectura** (carpetas `0555`, archivos `0444`) salvo `ca_dsyc/`; `publicar` afloja y vuelve a endurecer los permisos solo, y `python tools/subir/subir.py blindar` / `desblindar` lo hacen a mano. Leer `docs/DATOS_SENSIBLES.md` y `docs/DESPLIEGUE.md`.
 
 **Firmas: un solo lugar.** Todo documento, constancia u oficio que espera la firma de alguien (coordinaciones, Subdirector Académico, Director, profesores, alumnos) se concentra en `/firmas` → «Por firmar», sin importar el departamento o módulo de origen. Un módulo con flujo de firma declara `por_firmar` en su manifiesto y no crea bandejas ni entradas de menú propias; leer `docs/FIRMAS_UNICA.md`.
 
@@ -59,16 +61,17 @@ El sitio debe quedar idéntico en tres lugares: la copia local (`D:\Proyectos\pl
 1. Edita en local y revisa la sintaxis en el servidor, que usa la misma versión de PHP: `python tools/subir/subir.py revisar <archivos.php>`.
 2. Haz el commit solo de tus archivos, con `git add <rutas>` y nunca `git add -A`, porque puede haber trabajo ajeno sin commitear. El hook pre-commit verifica los datos sensibles con PHP o, si no hay PHP, con Python. Si el hook no está instalado, instálalo con `python tools/verificar_datos_sensibles.py --instalar-hook`. Nunca uses `--no-verify`.
 3. Sube el commit a GitHub con `python tools/subir/subir.py push`. Este comando intenta `git push origin main` y, si git no tiene credenciales (por ejemplo, en la máquina virtual de un agente), usa el token de `tools/subir/github.local.txt` o de `TRAZAFI_GITHUB_TOKEN`; ese archivo no se versiona. Si GitHub tiene commits que la copia local no tiene, primero ejecuta `git pull --rebase origin main`.
-4. Publica con `python tools/subir/subir.py publicar`. El comando se niega si HEAD no está en GitHub, revisa la sintaxis y sube solo los archivos desplegables que cambiaron desde el último commit publicado (marcador en `storage/.ultimo_commit_publicado`). Guarda en `../trazafi-backups/ftp/<fecha>/`, fuera del proyecto, lo que reemplaza. `--simular` muestra qué subiría.
+4. Publica con `python tools/subir/subir.py publicar`. El comando se niega si HEAD no está en GitHub, revisa la sintaxis y sube solo los archivos desplegables que cambiaron desde el último commit publicado (marcador en `../storage/.ultimo_commit_publicado`, en el `storage/` que vive fuera de `public_html`). Afloja los permisos del webroot para escribir y los vuelve a dejar en solo-lectura al terminar. Guarda en `../trazafi-backups/ftp/<fecha>/`, fuera del proyecto, lo que reemplaza. `--simular` muestra qué subiría.
 5. Comprueba que todo quedó sincronizado con `python tools/subir/subir.py estado`.
 
 Otros comandos de la herramienta:
 
 - `php -e "return ...;"` o `php archivo.php`: ejecuta código en producción con el bootstrap cargado, para consultas y ajustes de datos.
 - `migrar database/migrations/0NN_x.sql`: aplica una migración repetible.
-- `storage <archivo_local> <ruta>`: sube datos a `storage/`, por ejemplo el PDF de un aviso en `avisos/<id>/<nombre>.pdf`, y luego se actualiza su fila con `php`. `storage/` nunca se versiona.
+- `storage <archivo_local> <ruta>`: sube datos a `storage/` (que vive fuera de `public_html`), por ejemplo el PDF de un aviso en `avisos/<id>/<nombre>.pdf`, y luego se actualiza su fila con `php`. `storage/` nunca se versiona.
 - `comparar <rutas>`: compara el servidor con la copia local.
 - `descargar <rutas>`: baja archivos del servidor.
+- `blindar` / `desblindar`: deja `public_html` en solo-lectura o escribible. `publicar` lo hace solo; usa estos solo a mano o en emergencias (y vuelve a `blindar`).
 - `subir <archivos>`: solo para urgencias. Después hay que hacer commit y push del mismo cambio.
 
 El repositorio es público: solo estructura de tablas, nunca datos de cuentas o de personas. Las cargas de datos van en `database/datos_privados/` y nada de `storage/` se versiona; leer `docs/DATOS_SENSIBLES.md` y ejecutar `php tools/verificar_datos_sensibles.php` (o `python tools/verificar_datos_sensibles.py`, mismas reglas, para entornos sin PHP) antes de cada commit; el hook pre-commit lo hace con el que esté disponible.
