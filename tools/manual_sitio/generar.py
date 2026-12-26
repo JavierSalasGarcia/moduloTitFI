@@ -357,7 +357,7 @@ def verificar(catalogo, guias, todos_temas):
             errores.append('funciones/%s tiene un bloque «:::roles» sin cerrar' % f)
     # Manual personalizado: a nadie se le habla como si fuera de otro público (docs/MANUAL.md, «Texto por rol»).
     ajeno = re.compile(r'[Ss]i eres (?:profesor|alumn|personal|titular|coordina|bibliotec|administra)|[Ss]i coordinas|[Ss]i tu (?:cargo|puesto|función) |[Ss]i tienes un puesto')
-    del_alumno = re.compile(r'\b[Tt]us? alumn[oa]s?\b|\bel alumno\b|según tu cargo|[Ss]i das clase')
+    del_alumno = re.compile(r'\b[Tt]us? alumn[oa]s?\b|\bel alumno\b|según tu cargo|[Ss]i das clase|personas a tu cargo|[Tt]us estudiantes')
     for clave in list(ROLES) + list(ACTORES):
         md, seccion = componer(clave, catalogo, guias, todos_temas)[0], ''
         for l in md.split('\n'):
