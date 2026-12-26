@@ -1,108 +1,180 @@
 ---
-titulo: Mis clases
-resumen: Cada grupo en cuatro pasos (asistencia, planeación didáctica, acuerdo de evaluación y evidencias) y tu disponibilidad para el próximo semestre.
+titulo: Mis clases y mis grupos
+resumen: Todas las opciones de tus grupos, con su pantalla: abrir un grupo, los cuatro pasos, la planeación ya precargada y editable, las evidencias y tu disponibilidad.
 roles: profesor, coordinador, titular, operativo, admin
 orden: 41
 pdf: profesor, coordinador, titular
 ---
-# Mis clases
+# Mis clases y mis grupos
 
-En {{menu:herramientas/asistencias}} ves la lista de tus grupos y el botón «Agregar grupo». Presiona un grupo para abrir su ruta: cuatro pasos, en el orden en que los usas. Cada paso dice «Listo» o «Falta», y el que sigue aparece resaltado:
+En {{menu:herramientas/asistencias}} llevas cada uno de tus grupos: la asistencia, el acuerdo de evaluación, la planeación y las evidencias.
 
-| Paso | Para qué sirve |
+> **No empiezas de cero.** La mayoría de los programas de estudios de las licenciaturas ya están precargados, con sus temas repartidos por semana. Al abrir tu grupo encuentras una planeación hecha, y puedes editarla: mover los temas de semana, cambiar cuánto duran y decidir cuántos parciales aplicas y cuándo.
+
+## Todas las opciones
+
+| Qué quieres hacer | Dónde está |
 |---|---|
-| 1. Pasar asistencia | Registrar quién asistió y confirmar el tema que se vio |
-| 2. Acuerdo de evaluación | Subir el acuerdo que firman tus alumnos, o el que ya firmaron |
-| 3. Planeación didáctica | Acomodar por semana los temas y los exámenes parciales |
-| 4. Evidencias del curso | Entregar el «folder bolsa» en digital |
+| Abrir un grupo | «Agregar grupo», debajo de tu lista |
+| Compartir el código o el QR y aceptar alumnos | Paso 1, «Alumnos, sesiones y código del grupo» |
+| Pasar lista con QR o a mano | Paso 1, «Pasar asistencia» |
+| Registrar una clase en Teams | Paso 1, «Alumnos, sesiones y código del grupo» |
+| Corregir la lista de otro día | Paso 1, «Sesiones anteriores» |
+| Ver quién va en riesgo por faltas | Paso 1, aviso «En riesgo» |
+| Ver los justificantes de tus alumnos | Paso 1, «Justificantes» |
+| Descargar o firmar la relación de asistencia | Paso 1, «Relación de asistencia» |
+| Publicar y firmar el acuerdo de evaluación | Paso 2 |
+| Editar los temas y los parciales por semana | Paso 3 |
+| Comparar lo planeado con lo que viste | Paso 3, «Avance (PDF)» |
+| Consultar el ordinario, el extraordinario y el título | Paso 3, al final |
+| Entregar las evidencias del curso | Paso 4 |
+| Archivar un grupo | Paso 1, botón «Archivar» |
+| Borrar un grupo | Al final de los cuatro pasos |
+| Decir qué puedes impartir el próximo semestre | Debajo de tu lista de grupos |
 
-Para abrir un grupo presiona «Agregar grupo», escribe el nombre de la asignatura y elígela de las coincidencias, que muestran la asignatura, la carrera y el plan de estudios. Después elige el número de grupo y el semestre. La lista sale de los planes de estudio y el grupo siempre queda a tu nombre.
+Los pasos 1 y 2 se explican completos en el tema «Alumnos, asistencia y acuerdo de evaluación».
 
-Al final de la ruta de cada grupo está «Borrar este grupo». Borra el grupo con todo lo que tiene: alumnos inscritos, sesiones y asistencias, acuerdo de evaluación, horario, parciales y evidencias. La pantalla te dice qué se pierde antes de confirmar; no se puede recuperar. Tu planeación de la asignatura se conserva para otros grupos.
+## Tu lista de grupos
 
-Cuando el registro está abierto, debajo de la lista de grupos aparece el enlace para llenar tu disponibilidad del próximo semestre.
+Al entrar ves tus grupos, el botón «Agregar grupo» y, cuando el registro está abierto, el enlace para llenar tu disponibilidad.
 
-## 1. Pasar asistencia
+![La lista de tus grupos](captura:clases/mis-grupos)
 
-Abre tu grupo, revisa la fecha y la hora en el paso 1 y presiona «Pasar asistencia». El detalle (QR, lista a mano, reporte de Teams) está en el tema «Acuerdos de evaluación y asistencia».
+## Agregar un grupo
 
-Al guardar la lista, Traza FI pregunta «¿Qué se vio en esta sesión?»:
+1. Presiona «Agregar grupo».
+2. En «Asignatura» escribe parte del nombre y elígela. Cada coincidencia muestra la carrera y el plan de estudios; fíjate en ellos, porque hay asignaturas con el mismo nombre en varias carreras.
+3. Elige el número de grupo y el semestre.
+4. Presiona «Agregar grupo». El grupo queda a tu nombre.
 
-- Elige si fue clase, examen, revisión de examen o si no hubo clase.
-- Si fue clase, aparece el tema que tu planeación marca para esa semana. Recorre los temas con las flechas o con la barra y presiona «Marcar: lo vi» en cada uno que hayas visto. No se escribe: siempre se elige.
-- Si quieres, escribe una anotación de la sesión; por ejemplo, que faltó tiempo. Sale en el reporte de planeado contra ejecutado.
-- Presiona «Confirmar».
+![Escribes y eliges la asignatura en el mismo cuadro](captura:clases/agregar-grupo)
 
-Con esas confirmaciones se arma solo el reporte de lo planeado contra lo ejecutado.
+La Subdirección Académica también puede abrirte grupos. Si un dato del grupo está mal, ella lo corrige.
 
-## 2. Acuerdo de evaluación
+## Los cuatro pasos de un grupo
 
-Si aún no hay acuerdo, el botón «Subir acuerdo de evaluación» abre el formulario. Cuando ya existe, «Ver el acuerdo y las firmas» abre su página. Todo está explicado en el tema «Acuerdos de evaluación y asistencia».
+Presiona un grupo para abrirlo. Cada paso dice «Listo» o «Falta», y el que sigue aparece resaltado.
 
-## 3. Planeación didáctica
+![Los cuatro pasos, con lo que ya está listo y lo que falta](captura:clases/ruta)
 
-La planeación dice qué tema ves cada semana. No empiezas de cero: Traza FI trae los temas del programa de estudios de tu asignatura, repartidos por semana. Esa es la planeación de la Facultad.
+## Paso 3. Planeación didáctica
 
-**La primera vez**
+La planeación dice qué tema ves cada semana. Si tu asignatura ya tiene su programa cargado, los temas aparecen acomodados: esa es la planeación que propone la Facultad.
 
-Captura tu horario: un renglón por cada día que das clase, con la hora en que empieza y en que termina. Presiona «Guardar horario». Después puedes corregirlo en «Cambiar el horario del grupo», al final de la página.
+Si tu asignatura todavía no tiene sus temas, la página te lo indica. Avisa a la Subdirección Académica para que los cargue; mientras tanto puedes pasar asistencia y publicar tu acuerdo.
 
-**El tablero de semanas**
+### Captura tu horario
 
-Cada columna es una semana de clases, de la primera a la última del calendario escolar, con sus fechas. Las fechas ya descuentan días festivos y vacaciones. Cada tema es una tarjeta:
+La primera vez se te pide el horario del grupo: un renglón por cada día que das clase, con la hora en que empieza y en que termina. Presiona «Guardar horario». Con él se calcula en qué fecha cae cada tema, sin contar días festivos ni vacaciones.
 
-- **Mover un tema:** arrástralo a la semana que le toca. En el celular tómalo del asa ⠿, o tócalo y presiona «Pasar aquí» en la semana.
-- **Duración:** con «−» y «+» eliges cuántas semanas dura.
-- **Recorrer las semanas:** usa la barra o las flechas.
-- **«Deshacer»** regresa el último cambio y **«Restablecer»** deja todo como estaba antes de tus cambios sin guardar.
+![El horario del grupo](captura:clases/horario)
 
-Si algún tema se pasa del último día de clases, aparece una advertencia arriba y el tema queda en la columna «Sin acomodar». Presiona «Guardar mi planeación» para conservar los cambios.
+### El tablero de semanas
 
-- La planeación que guardas es solo tuya. No cambia la de la Facultad ni la de otros profesores.
-- Te sirve de patrón: en los próximos semestres se acomoda sola en el calendario nuevo.
-- «Volver a la planeación de la Facultad» descarta tus cambios.
+Cada columna es una semana de clases con sus fechas, y cada tarjeta es un tema del programa. Recorre las semanas con la barra o con las flechas.
 
-**Exámenes parciales**
+![La planeación precargada de la Facultad](captura:clases/planeacion)
 
-- Arriba del tablero, «Exámenes parciales» dice cuántos aplicas. Cámbialo con «−» y «+», de uno a seis.
-- «Redistribuir» los reparte a intervalos iguales: cada uno al terminar su parte del semestre.
-- Cada parcial es una tarjeta amarilla que ocupa una semana y se mueve igual que un tema. No puede ir en la primera semana de clases. Si la semana tiene más de un día de clase, eliges el día en la tarjeta.
-- La hora del parcial es la de tu clase de ese día; no se elige.
-- Si el primer o el último parcial queda fuera del periodo que marca el calendario escolar, aparece la advertencia arriba y en la tarjeta. Puedes guardarlo así.
-- Al guardar, tus alumnos reciben en Traza FI el aviso de los parciales que cambiaron de fecha y los ven en su calendario.
-- El ordinario, el extraordinario y el título de suficiencia los publica la Subdirección Académica, con la misma fecha y hora para todos los grupos de la asignatura. Aquí solo los consultas.
+### Qué puedes editar
 
-**Descargas**
+| Cambio | Cómo se hace |
+|---|---|
+| Pasar un tema a otra semana | Arrastra su tarjeta. En el celular, tómala de los puntos de su orilla izquierda |
+| Moverlo sin arrastrar | Toca el tema y presiona «Pasar aquí» en la semana que quieras |
+| Dar más o menos tiempo a un tema | «−» y «+» de su tarjeta: son las semanas que dura |
+| Cuántos parciales aplicas | «−» y «+» de «Exámenes parciales», de uno a seis |
+| Repartir los parciales por igual | «Redistribuir» |
+| Cambiar la fecha de un parcial | Arrastra su tarjeta amarilla y elige el día de clase |
+| Regresar el último cambio | «Deshacer» |
+| Quitar todo lo que no has guardado | «Restablecer» |
 
-Arriba de la página hay dos botones:
+Los nombres de los temas no se escriben ni se cambian aquí, porque son los del programa de estudios oficial.
 
-- «Planeación (PDF)»: una fila por semana con sus fechas, sus temas y los parciales.
-- «Avance (PDF)»: lo planeado contra lo ejecutado, tema por tema: cuándo estaba planeado, cuándo lo viste, el resultado y tus anotaciones. Se llena con lo que confirmas al pasar lista.
+![Un tema elegido: presiona «Pasar aquí» en la semana que le toca](captura:clases/planeacion-mover)
 
-Las anotaciones no se escriben en la planeación: las escribes al pasar lista, cuando confirmas el tema. Sirven para valorar, en la próxima reestructuración del plan de estudios, si los contenidos se cubren en el tiempo planeado.
+### Guarda tu planeación
 
-## 4. Evidencias del curso
+En cuanto mueves algo aparece «Guardar mi planeación». Presiónalo para conservar los cambios.
 
-Las evidencias son el «folder bolsa» que entregas en Servicios Escolares, pero en digital: exámenes, tareas, proyectos y listas que respaldan tu curso. Sirven para las acreditaciones y para cuando un alumno solicita una revisión.
+![El botón aparece cuando hay cambios sin guardar](captura:clases/planeacion-guardar)
 
-Puedes entregarlas de dos formas, o combinarlas:
+- Tu planeación es solo tuya: no cambia la de la Facultad ni la de otros profesores.
+- Te sirve para los próximos semestres: se acomoda sola en el calendario nuevo.
+- «Volver a la planeación de la Facultad» descarta la tuya y recupera la precargada.
 
-- **a) Digitales.** Junta tus archivos en una sola carpeta comprimida (ZIP) de hasta 10 MB y súbela. Si pesa más, pega el enlace de tu carpeta en la nube. El enlace debe dar permiso de lectura a cualquier persona que lo tenga.
-- **b) En papel.** Marca la casilla y describe brevemente qué contiene el folder bolsa; por ejemplo, «exámenes parciales en papel». Ese folder lo entregas sellado en Servicios Escolares.
+![Con tu planeación guardada, puedes volver a la de la Facultad](captura:clases/planeacion-propia)
 
-Presiona «Guardar evidencias». Puedes actualizarlas cuando quieras. Tus alumnos no las ven.
+Si un tema se pasa del último día de clases, aparece una advertencia y queda en la columna «Sin acomodar».
 
-## Disponibilidad próximo semestre
+### Exámenes parciales
 
-Cuando la Subdirección Académica abre el registro, al final de «Mis grupos» aparece «Llenar mi disponibilidad»:
+- Un parcial no puede ir en la primera semana de clases. Su hora es la de tu clase de ese día.
+- Si el primero o el último queda fuera del periodo del calendario escolar, aparece una advertencia. Puedes guardarlo así.
+- Al guardar, tus alumnos reciben el aviso de los parciales que cambiaron de fecha y los ven en su calendario.
 
-1. **Asignaturas que puedes impartir.** Escribe el nombre en el cuadro, elígela de la lista y presiona «Agregar». Si tienes definitividad en ella, marca «Tengo definitividad».
-2. **Horarios.** Toca cada bloque de dos horas en que puedes dar clase; queda en verde. Hay bloques de lunes a sábado, de 7 a 21 h. El sábado, el último es de 13 a 15 h.
-3. Presiona «Enviar mi disponibilidad». Puedes cambiarla hasta la fecha de cierre.
+### Ordinario, extraordinario y título de suficiencia
+
+Los publica la Subdirección Académica, con la misma fecha y hora para todos los grupos de la asignatura. Aquí los consultas.
+
+![Las fechas de los exámenes finales](captura:clases/examenes-finales)
+
+### Planeado contra lo que has visto
+
+Esta sección se llena sola cada vez que pasas lista y confirmas el tema. «Ver el avance tema por tema» muestra cuándo estaba planeado, cuándo lo viste y si vas a tiempo, adelantado o atrasado.
+
+![El avance, tema por tema](captura:clases/avance)
+
+### Cambiar el horario del grupo
+
+Está al final de la página. Si cambias los días, las fechas se recalculan; un parcial ya guardado conserva su fecha hasta que lo muevas.
+
+![Corregir el horario](captura:clases/horario-cambiar)
+
+### Descarga tu planeación y tu avance
+
+Los dos botones están arriba de la página.
+
+![Los botones de descarga](captura:clases/descargas)
+
+«Planeación (PDF)» trae las semanas con sus fechas, sus temas y los parciales:
+
+![La planeación en PDF](captura:clases/planeacion-pdf)
+
+«Avance (PDF)» compara lo planeado con lo que viste, con tus anotaciones. Sirve para planear el siguiente semestre y para valorar, en la próxima reestructuración del plan de estudios, si los contenidos caben en el tiempo previsto:
+
+![El avance en PDF](captura:clases/avance-pdf)
+
+## Paso 4. Evidencias del curso
+
+Son el «folder bolsa» que entregas en Servicios Escolares, pero en digital: exámenes, tareas, proyectos y listas que respaldan tu curso. Sirven para las acreditaciones y para cuando un alumno solicita una revisión. Tus alumnos no las ven.
+
+- **a) Digitales.** Junta tus archivos en una carpeta comprimida (ZIP) de hasta 10 MB y súbela. Si pesa más, pega el enlace de tu carpeta en la nube, con permiso de lectura para cualquier persona que lo tenga.
+- **b) En papel.** Marca la casilla y describe qué contiene el folder, que entregas sellado en Servicios Escolares.
+
+Puedes combinar las dos. Presiona «Guardar evidencias»; las actualizas cuando quieras.
+
+![Evidencias digitales y en papel](captura:clases/evidencias)
+
+## Archivar o borrar un grupo
+
+«Archivar» guarda el grupo sin perder nada, y «Reactivar» lo regresa. En cambio, «Borrar este grupo» elimina todo lo que tiene y no se puede recuperar; la pantalla te dice qué se pierde antes de confirmar. Tu planeación de la asignatura se conserva para otros grupos.
+
+![Qué se pierde al borrar un grupo](captura:clases/borrar)
+
+## Tu disponibilidad para el próximo semestre
+
+Cuando la Subdirección Académica abre el registro, aparece el enlace debajo de tu lista de grupos.
+
+1. Escribe el nombre de la asignatura que puedes impartir, elígela y presiona «Agregar». Si tienes definitividad en ella, marca «Tengo definitividad».
+2. Toca cada bloque de dos horas en que puedes dar clase; queda en verde.
+3. Agrega observaciones si hace falta y presiona «Enviar mi disponibilidad». Puedes cambiarla hasta la fecha de cierre.
+
+![Asignaturas y horarios que puedes impartir](captura:clases/disponibilidad)
 
 Si solo marcas horarios de 7 a 13 h verás un aviso: son las horas de mayor demanda, y conviene ofrecer más para que sea más fácil asignarte grupos.
 
-## Si trabajas en la Subdirección Académica
+:::roles titular,operativo,admin
+## El panel de la Subdirección Académica
 
 {{menu:clases/administracion}} es el panel del semestre. Elige el semestre arriba.
 
@@ -112,3 +184,4 @@ Si solo marcas horarios de 7 a 13 h verás un aviso: son las horas de mayor dema
 - **Parciales para tutoría.** Lo que los alumnos anotaron de sus parciales, de la calificación más baja a la más alta, para ofrecerles apoyo durante el semestre. No es la calificación oficial.
 - **Configurar grupos.** Abre un grupo a nombre de un profesor: eliges al profesor, la asignatura del plan de estudios, el número de grupo y el semestre.
 - **Todos los grupos** y **Cargar grupos con Excel** llevan a la lista completa y a la carga por lote.
+:::

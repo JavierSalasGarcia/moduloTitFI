@@ -105,7 +105,7 @@ $firmados = count(array_filter($acuerdo['firmantes'] ?? [], static fn(array $f):
   <?php else: ?><p class="texto-suave">Para pasar asistencia primero acepta alumnos en el grupo.</p><?php endif; ?>
   <?php if ($sesiones): ?>
   <details id="sesiones"><summary>Sesiones anteriores (<?= count($sesiones) ?>)</summary>
-  <div class="tabla-contenedor"><table class="tabla" data-no-cards data-no-sort><thead><tr><th>Sesión</th><th>Tema</th><th>Presentes</th><th></th></tr></thead><tbody>
+  <div class="tabla-contenedor"><table class="tabla" data-no-cards data-no-sort><thead><tr><th>Sesión</th><th>Tema</th><th>Presentes</th><th style="width:96px"></th></tr></thead><tbody>
     <?php foreach ($sesiones as $s): ?><tr><td><?= e(date('d/m/Y', (int) strtotime($s['fecha']))) ?> <span class="texto-suave"><?= e(substr($s['hora'], 0, 5)) ?></span></td><td><?= e($s['tema']) ?><?= $s['modalidad'] === 'teams' ? ' <span class="chip">Teams</span>' : '' ?></td><td><?= (int) $s['presentes'] ?></td><td><a class="btn btn-mini" href="<?= url('herramientas/asistencia/' . (int) $s['id']) ?>">Abrir</a></td></tr><?php endforeach; ?>
   </tbody></table></div></details>
   <?php endif; ?>

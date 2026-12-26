@@ -106,6 +106,11 @@ def tex(t):
     return t
 
 
+# Capturas altas o angostas que a 92 % ocuparían la página completa.
+ANCHOS = {'clases/qr-grupo': '45%', 'clases/al-qr': '40%', 'clases/al-codigo': '60%', 'clases/al-unirse': '60%', 'clases/planeacion': '62%', 'clases/planeacion-mover': '58%',
+          'clases/alumnos': '78%', 'clases/disponibilidad': '80%', 'clases/evidencias': '80%', 'clases/relacion': '60%', 'clases/planeacion-pdf': '56%', 'clases/avance-pdf': '56%'}
+
+
 def convertir(md, menu, faltantes):
     """Markdown del manual → Markdown de pandoc: resuelve {{menu:…}} y las capturas; baja un nivel los títulos."""
     def cam(m):
@@ -119,7 +124,7 @@ def convertir(md, menu, faltantes):
             if os.path.isfile(archivo):
                 # Las de notificaciones y justificantes, más chicas y sin flotar: cada una va justo debajo de sus pasos.
                 chica = {'notificaciones': '68%', 'justificantes': '50%'}.get(m.group(2).split('/')[0])
-                lineas += ['', '![%s](%s){width=%s}' % (m.group(1), archivo.replace('\\', '/'), chica or '92%') + ('\\' if chica else ''), '']
+                lineas += ['', '![%s](%s){width=%s}' % (m.group(1), archivo.replace('\\', '/'), chica or ANCHOS.get(m.group(2)) or '92%') + ('\\' if chica else ''), '']
             else:
                 faltantes.append(m.group(2))
             continue

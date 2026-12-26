@@ -14,7 +14,7 @@ $tieneZip = $e && $e['archivo'] !== ''; ?>
       <p class="texto-suave">Junta tus archivos en una sola carpeta comprimida (ZIP) de hasta 10 MB. Si pesa más, comparte la carpeta con un enlace.</p>
       <?php if ($tieneZip): ?><p><?= icono('descargar') ?> <a href="<?= url("clases/$id/evidencias/carpeta") ?>"><?= e($e['nombre']) ?></a> <span class="texto-suave">(<?= number_format($e['bytes'] / 1048576, 1) ?> MB, subida el <?= e(date('d/m/Y', (int) strtotime($e['actualizado_en']))) ?>)</span></p><?php endif; ?>
       <label><?= $tieneZip ? 'Reemplazar la carpeta ZIP (opcional)' : 'Carpeta ZIP' ?><input type="file" name="carpeta" accept=".zip,application/zip"></label>
-      <label>O el enlace de tu carpeta en la nube<input type="url" name="enlace" maxlength="480" placeholder="https://…" value="<?= e((string) ($e['enlace'] ?? '')) ?>"></label>
+      <label>O el enlace de tu carpeta en la nube<input type="url" name="enlace" style="display:block;width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--borde-fuerte,#9ca3af);border-radius:8px;font:inherit" maxlength="480" placeholder="https://…" value="<?= e((string) ($e['enlace'] ?? '')) ?>"></label>
       <p class="texto-suave" style="margin:0">El enlace debe dar permiso de <strong>lectura a cualquier persona que lo tenga</strong>; de otro modo no se podrá abrir.</p>
     </div>
     <div class="ev-op">

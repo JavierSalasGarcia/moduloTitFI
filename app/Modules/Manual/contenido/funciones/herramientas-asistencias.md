@@ -22,7 +22,7 @@ Si algún alumno va abajo de 80 % de asistencia, el paso 1 lo indica con «En ri
 ### Al iniciar y al terminar el curso
 
 1. En el paso 2 presiona «Subir acuerdo de evaluación»: llénalo ahí, sube tu PDF para firma o sube el acuerdo ya firmado por tus alumnos.
-2. En el paso 3 captura tu horario y acomoda en el tablero los temas y los exámenes parciales de cada semana.
+2. En el paso 3 captura tu horario. La mayoría de los programas de estudios ya están precargados por semana; edita los temas y los parciales a tu manera.
 3. Al terminar, en el paso 4 presiona «Subir evidencias».
 4. En el paso 1, «Alumnos, sesiones y código del grupo», busca «Relación de asistencia» y presiona «Firmar la relación».
 
@@ -30,4 +30,4 @@ Si algún alumno va abajo de 80 % de asistencia, el paso 1 lo indica con «En ri
 - «Borrar este grupo», al final de la ruta, lo elimina con todo lo que tiene (alumnos, asistencias, acuerdo y evidencias). No se puede recuperar.
 - Cuando se abre el registro, debajo de la lista aparece «Llenar mi disponibilidad» del próximo semestre.
 - Los exámenes ordinario, extraordinario y a título los publica la Subdirección Académica; tú solo los consultas.
-- El detalle está en los temas «Mis clases» y «Acuerdos de evaluación y asistencia» de este manual.
+- El detalle está en los temas «Mis clases y mis grupos» y «Alumnos, asistencia y acuerdo de evaluación» de este manual.

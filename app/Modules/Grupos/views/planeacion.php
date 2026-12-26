@@ -128,7 +128,7 @@ foreach ($mapa['semanas'] as $n => $sm) { if (date('Y-m-d') >= $sm['lunes'] && d
     </div>
     <div class="pl-tablero" id="pl-tablero" aria-label="Temas por semana"></div>
     <div class="pl-barra-acc"><button type="button" class="btn" id="pl-deshacer" disabled>Deshacer</button><button type="button" class="btn" id="pl-restablecer" disabled>Restablecer</button></div>
-    <div class="pl-guardar" id="pl-guardar" hidden><span>Cambiaste tu planeación.</span><button class="btn btn-primario">Guardar mi planeación</button></div>
+    <div class="pl-guardar" id="pl-guardar" hidden style="margin-top:12px"><span style="margin-right:12px">Cambiaste tu planeación.</span><button class="btn btn-primario">Guardar mi planeación</button></div>
   </form>
   <p class="texto-suave" style="margin:12px 0 0">Cada columna es una semana de clases. <strong>Arrastra un tema o un parcial a la semana que le toca</strong> (en el celular, tómalo del asa ⠿), o tócalo y después presiona «Pasar aquí» en la semana. Con «−» y «+» eliges cuántas semanas dura un tema. La hora de un parcial es la de tu clase de ese día. Al guardar, tus alumnos reciben en Traza el aviso de los parciales que cambiaron de fecha.<?= $mapa['semanas'] ? '' : ' El calendario escolar de ' . e($g['periodo']) . ' todavía no está cargado, por eso no hay fechas.' ?></p>
   <?php if ($plan['origen'] === 'propia'): ?>

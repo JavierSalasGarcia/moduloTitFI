@@ -14,6 +14,7 @@
  *        (hace 2 días) y teams_csv (reporte de Teams de ayer).
  *   php tools/tutoriales/preparar_grupos.php gru_clases <profesor> <grupo> [etapas] [alumna]   «Mis clases» (etapas: sin_horario, parcial, disponible, calificacion; se unen con +): enlaza la asignatura, quita planeación propia,
  *        exámenes, evidencias y disponibilidad de ensayos, pone horario (lunes y miércoles de 9 a 11) y abre la disponibilidad. Devuelve c_id
+ *   php tools/tutoriales/preparar_grupos.php gru_semestre <profesor> <grupo> <alumna>   semestre completo para las capturas del manual; al final, gru_semestre_fin <alumna>
  *   php tools/tutoriales/preparar_grupos.php gru_fechas <alumno>             inicio_tecla, justo_tecla y fin_tecla
  *   php tools/tutoriales/preparar_grupos.php gru_oficio <alumno>             oficio_codigo del último justificante firmado
  *   php tools/tutoriales/preparar_grupos.php gru_firmas <profesor> <grupo> <cuántos> [alumna]   firman los primeros alumnos, menos la alumna
@@ -176,6 +177,53 @@ $r = AccessControl::internal(function () use ($accion, $argv): array {
                 \App\Modules\Grupos\Services\Clases::registrarCalificacion($gid, (int) $cuenta((string) $argv[5])['id'], 'parcial1', '5.5');
             }
             return $r + ['c_id' => $gid, 'c_periodo' => $periodo, 'c_proximo' => $prox, 'c_cierre_tecla' => date('dmY', strtotime('+30 days')), 'c_examen_tecla' => date('dmY', strtotime('+40 days'))];
+
+        case 'gru_semestre':
+            // Un semestre completo para las capturas del manual (capturas_clases.py): una sesión por cada día de clase del calendario, con
+            // su tema confirmado, menos la última; la alumna falta a una de cada cuatro y las fechas de los exámenes finales publicadas.
+            [$grupo, $alumna] = [(string) ($argv[3] ?? ''), $cuenta((string) ($argv[4] ?? ''))];
+            $gid = (int) Database::valor('SELECT id FROM gru_grupos WHERE profesor_id = ? AND grupo = ? ORDER BY id DESC LIMIT 1', [$id, $grupo]) ?: throw new RuntimeException('Falta el grupo ' . $grupo);
+            $g = Grupos::obtener($gid);
+            $C = \App\Modules\Grupos\Services\Clases::class;
+            Database::ejecutar('DELETE x FROM cls_sesion_temas x JOIN gru_sesiones s ON s.id = x.sesion_id WHERE s.grupo_id = ?', [$gid]);
+            Database::ejecutar('DELETE a FROM gru_asistencias a JOIN gru_sesiones s ON s.id = a.sesion_id WHERE s.grupo_id = ?', [$gid]);
+            Database::ejecutar('DELETE FROM gru_sesiones WHERE grupo_id = ?', [$gid]);
+            $cal = CalendarioEscolar::periodoDeClases((string) $g['periodo']) ?? [];
+            foreach (['ordinario' => '09:00', 'extraordinario' => '09:00', 'titulo' => '11:00'] as $tipo => $h) {
+                if (!empty($cal[$tipo])) {
+                    $C::fijarExamenAsignatura((string) $g['periodo'], (int) $g['asignatura_id'], $tipo, (string) $cal[$tipo][0], $h);
+                }
+            }
+            $parciales = array_filter(array_column($C::mapa($g)['parciales'], 'fecha'));
+            $clases = array_filter($C::clasesDelGrupo($g), static fn(string $f): bool => $f <= date('Y-m-d'), ARRAY_FILTER_USE_KEY);
+            ksort($clases);
+            [$k, $previos, $ultima] = [0, [], array_key_last($clases)];
+            foreach ($clases as $f => $h) {
+                $s = (int) Database::ejecutar("INSERT INTO gru_sesiones (grupo_id, fecha, hora, tema, creado_por) VALUES (?, ?, ?, '', ?)", [$gid, $f, $h, $id]);
+                foreach (Grupos::alumnos($gid) as $i => $a) {
+                    if ((int) $a['usuario_id'] === (int) $alumna['id'] ? $k % 4 !== 1 : ($i * 5 + $k) % 13 !== 0) {
+                        Database::ejecutar("INSERT INTO gru_asistencias (sesion_id, usuario_id, metodo, registrado_por) VALUES (?, ?, 'qr', ?)", [$s, $a['usuario_id'], $id]);
+                    }
+                }
+                $temas = $C::temasPlaneados($g, $f);
+                $usa = $k % 7 === 5 && $previos ? $previos : $temas;      // de vez en cuando se retoma lo de la clase anterior
+                if ($f !== $ultima) {
+                    $C::confirmarSesion($g, ['id' => $s], in_array($f, $parciales, true) ? 'examen' : ($usa ? 'clase' : 'revision'), $usa, $k === 5 ? 'Faltó tiempo para los ejercicios.' : '');
+                }
+                [$k, $previos] = [$k + 1, $temas ?: $previos];
+            }
+            // Un justificante aprobado, con un oficio firmado que ya existe en la base de pruebas.
+            $oficio = (int) Database::valor("SELECT id FROM ofs_oficios WHERE estado = 'firmado' AND codigo IS NOT NULL ORDER BY id DESC LIMIT 1");
+            Database::ejecutar("DELETE FROM gru_justificantes WHERE alumno_id = ? AND evento = 'Congreso de ejemplo'", [$alumna['id']]);
+            $dia = array_keys($clases)[9] ?? $ultima;
+            if ($oficio) {
+                Database::ejecutar("INSERT INTO gru_justificantes (alumno_id, serie, origen, caso, evento, inicio, fin, estado, resuelto_en, oficio_id, creado_por) VALUES (?, '', 'emitido', 'externo', 'Congreso de ejemplo', ?, ?, 'aprobado', NOW(), ?, ?)", [$alumna['id'], $dia, $dia, $oficio, $id]);
+            }
+            return ['s_id' => (int) Database::valor('SELECT MAX(id) FROM gru_sesiones WHERE grupo_id = ?', [$gid]), 's_sesiones' => $k];
+
+        case 'gru_semestre_fin':      // quita solo el justificante de ejemplo (gru_justificantes borraría el oficio prestado)
+            Database::ejecutar("DELETE FROM gru_justificantes WHERE alumno_id = ? AND evento = 'Congreso de ejemplo'", [$id]);
+            return ['alumno' => $id];
 
         case 'gru_fechas':
             return ['inicio_tecla' => date('dmY', strtotime('-3 days')), 'justo_tecla' => date('dmY', strtotime('-2 days')), 'fin_tecla' => date('dmY')];
