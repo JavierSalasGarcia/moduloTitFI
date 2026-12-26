@@ -1,5 +1,7 @@
 % Diseño de los manuales en PDF (docs/MANUAL.md, «Diseño de los PDF»). Lo incluye generar.py; @…@ se sustituye al generar.
-\usepackage{eso-pic,tikz,fancyhdr,titlesec,etoolbox}
+\usepackage{eso-pic,tikz,fancyhdr,titlesec,etoolbox,float}
+% Cada captura va junto a su paso: si flota, choca con las tablas largas y el texto se sale de la hoja.
+\AtBeginDocument{\floatplacement{figure}{H}}
 \definecolor{fiverde}{HTML}{384033}
 \definecolor{fiverdem}{HTML}{526855}
 \definecolor{fioro}{HTML}{CA9E52}
