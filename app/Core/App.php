@@ -30,6 +30,7 @@ final class App
         // Resumen de solo lectura para el asistente personal (docs/API_ASISTENTE.md).
         if (\App\Modules\Notificaciones\ApiResumen::dispatch()) return;
         if (\App\Modules\Asuntos\ApiCasos::dispatch()) return;
+        if (\App\Modules\Notificaciones\ApiBuzon::dispatch()) return;   // buzón cifrado del asistente
 
         // Servidor MCP (docs/MCP.md): llave por persona; toda lectura y acción pasa por el Router con sus mismos permisos.
         if (\App\Modules\Mcp\Servidor::dispatch()) return;

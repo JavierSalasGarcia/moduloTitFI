@@ -29,3 +29,17 @@ Un ticket es un expediente de la oficina `OF` (`asuntos.oficinas`), con la misma
 extensiones y el tamaño de `archivos` en la configuración) y `compartir=1`, que da acceso a las cuentas del ajuste
 `api_asistente_comparte_<id del dueño>`. Los avances admiten `estado`: `en_seguimiento`, `en_espera` (enviado a la
 secretaría) o `cerrado` (ya se envió por la plataforma externa).
+
+## Buzón cifrado: `POST /api/asistente/buzon`
+
+Para que un dispositivo de la persona (su teléfono) le deje mensajes a su asistente, que corre en una computadora sin
+dirección pública. Código: `app/Modules/Notificaciones/ApiBuzon.php`, atendido en `App::run` antes del router.
+
+- `POST /api/asistente/buzon` con la llave «deja» y `{"cargas": ["<base64>", …]}` (hasta 100 mensajes de 2000 caracteres).
+- `POST /api/asistente/buzon/recoger` con la llave «recoge»: entrega todo lo guardado y vacía el buzón.
+- Las llaves no están en `oficios_api_tokens`: son dos textos al azar cuya huella SHA-256 se guarda en los ajustes
+  `buzon_asistente_deja` y `buzon_asistente_recoge` (se ponen con `subir.py php`). Sin esos ajustes el buzón no existe.
+  La llave del teléfono solo sirve para dejar; no abre ninguna otra parte del sitio.
+- Los mensajes llegan cifrados de extremo a extremo (el sitio no tiene la clave) y se guardan como texto opaco en
+  `storage/buzon_asistente/cola.txt`, fuera de `public_html`, solo hasta que se recogen; como mucho 5000.
+- Sin llave válida responde «no encontrado», como cualquier dirección inexistente. No escribe en la base.
