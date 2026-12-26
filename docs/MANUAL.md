@@ -30,7 +30,8 @@ y el manual escribe «Menú → Trámites → Pedir apoyo a un área» con el me
 - Roles: `rol-<rol>.md`. Actores de trámite: `actor-<clave>.md` (egresado, sinodal-externo, jefatura-titulacion, subdireccion).
   MCP: `mcp.md`. Para todos: `primeros-pasos.md` y `notificaciones-dispositivos.md` (cómo recibir notificaciones en Android,
   iPhone, Mac y PC; el responsable pidió que esté en **todos** los manuales, sus capturas las toma `capturas_notificaciones.py`).
-- Capturas del manual del MCP (pantallas de Antigravity): se guardan a mano como `public/assets/manual/mcp/<nombre>.jpg` con
+- Capturas del manual del MCP (pantallas de Antigravity): se toman contra el sitio local con una cuenta ficticia, sin mostrar chats, proyectos ni
+  llaves (barra lateral oculta y recorte), y se guardan a mano como `public/assets/manual/mcp/<nombre>.jpg` con
   los nombres que usa `mcp.md`; mientras no existan, el manual simplemente no las muestra.
 
 ## Explicación de cada función (`contenido/funciones/`)

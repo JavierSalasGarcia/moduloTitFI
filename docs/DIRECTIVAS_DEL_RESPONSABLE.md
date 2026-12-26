@@ -58,6 +58,7 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 - Los PDF de ayuda explican **todas** las funciones de su público, no una muestra (2026-12-24). Diseño sobrio: escudos en la portada y
   marca de agua muy tenue en el interior, sin competir con el texto.
 - Al explicar comisiones y acreditaciones se resalta el riesgo de no hacerlas, sin nombrar a ningún programa ni decir que alguno no se acreditó.
+- Las capturas de su pantalla **nunca muestran sus chats ni sus proyectos** (Antigravity u otras aplicaciones): se oculta la barra lateral y se recorta (2026-12-25).
 - La página `/manual` solo enlista la categoría de cada PDF y un botón con el icono de descargar (2026-12-25).
 - Los manuales son **personalizados**: nunca dicen «si eres profesor», «si tu cargo lo incluye» ni nada dirigido a otro público (2026-12-25).
   Se separa con `:::roles` y lo vigila `generar.py --verificar` (`docs/MANUAL.md`, «Texto por rol»).

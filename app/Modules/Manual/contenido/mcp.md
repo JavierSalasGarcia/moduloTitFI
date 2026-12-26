@@ -30,14 +30,14 @@ Este manual usa **Antigravity**, el entorno de Google, porque es gratuito con un
 
 1. Entra a [antigravity.google](https://antigravity.google) y descarga el instalador para tu sistema (Windows, macOS o Linux).
 2. Instálalo y ábrelo. Inicia sesión con tu cuenta de Google.
-3. Abre cualquier carpeta de trabajo; puede ser una carpeta vacía llamada, por ejemplo, `TrazaFI`. Antigravity trabaja sobre una carpeta, aunque para usar Traza FI no necesitas archivos.
+3. Arriba del cuadro de mensaje, abre la lista de proyectos y elige **No Project**, al final: para usar Traza FI no necesitas archivos. En Antigravity IDE abre una carpeta vacía llamada, por ejemplo, `TrazaFI`.
 
-![Pantalla inicial de Antigravity con el panel del agente a la derecha](captura:mcp/antigravity-inicio)
+![Pantalla inicial de Antigravity, con el cuadro para escribirle al agente](captura:mcp/antigravity-inicio)
 
 ## 3. Conectar Traza FI
 
-1. En el panel del agente presiona **…** (arriba a la derecha) y elige **MCP Servers**. En la aplicación Antigravity 2.0 está en **Settings → Customizations → Installed MCP Servers**.
-2. Elige **Manage MCP Servers** y después **View raw config**. Se abre el archivo `mcp_config.json`.
+1. Abre el archivo `mcp_config.json` con el Bloc de notas u otro editor de texto. En la aplicación Antigravity está en tu carpeta de usuario, dentro de `.gemini`, en la carpeta `config`.
+2. En Antigravity IDE se abre desde el panel del agente: presiona **…** (arriba a la derecha), **MCP Servers**, **Manage MCP Servers** y **View raw config**.
 3. Deja el archivo así, poniendo tu llave en lugar de `mcp_TU_LLAVE` y, en lugar de `DIRECCION_DE_TRAZA_FI`, la dirección con la que abres Traza FI en tu navegador, sin `https://` y solo hasta antes de la primera diagonal. Si ya tenía otros servidores, agrega solo el bloque `"trazafi"` dentro de `"mcpServers"`.
 
 ```
@@ -53,7 +53,7 @@ Este manual usa **Antigravity**, el entorno de Google, porque es gratuito con un
 }
 ```
 
-4. Guarda el archivo y presiona **Refresh** en la lista de servidores. Debe aparecer **trazafi** con siete herramientas.
+4. Guarda el archivo. En la aplicación, abre **Settings → Customizations** y, en **Installed MCP Servers**, presiona **Refresh**. Debe aparecer **trazafi** con siete herramientas.
 
 ![Archivo mcp_config.json con el servidor trazafi](captura:mcp/antigravity-config)
 
@@ -96,7 +96,7 @@ Escribe en el panel del agente:
 Usa Traza FI y dime quién soy, qué tengo pendiente y qué puedo hacer.
 ```
 
-Antigravity te pedirá permiso para usar la herramienta la primera vez; acéptalo. La respuesta resume tu cuenta, tus roles, tu menú y tus pendientes.
+Antigravity te pedirá permiso para usar la herramienta. Elige **Yes, allow this time** y presiona **Submit**. La respuesta resume tu cuenta, tus roles, tu menú y tus pendientes.
 
 ![Respuesta del agente con el menú y los pendientes de la cuenta](captura:mcp/antigravity-primera-consulta)
 
