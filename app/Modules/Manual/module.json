@@ -8,7 +8,7 @@
     {
       "ruta": "manual",
       "titulo": "Manual de uso",
-      "descripcion": "Manual de Traza FI: guías paso a paso para tu rol, para qué sirve cada opción de tu menú y el manual en PDF.",
+      "descripcion": "Descarga el manual de Traza FI en PDF, con las guías paso a paso y la explicación de cada opción.",
       "palabras": "manual ayuda guia guias instrucciones como usar tutorial paso a paso pdf funciones menu mcp"
     }
   ],
@@ -19,7 +19,7 @@
       "ruta": "manual",
       "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
       "orden": 41,
-      "descripcion": "Guías paso a paso para tu rol y para qué sirve cada opción de tu menú."
+      "descripcion": "Descarga el manual de Traza FI en PDF."
     },
     {
       "seccion": "RECURSOS",

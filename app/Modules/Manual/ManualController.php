@@ -23,9 +23,8 @@ final class ManualController extends Controller
 
     public function index(): void
     {
-        $roles = Auth::roles();
         $pdfs = [];
-        $temas = Manual::temas($roles, $this->mcp());
+        $temas = Manual::temas(Auth::roles(), $this->mcp());
         $ver = [];
         foreach ($this->pdfsPermitidos($temas) as $clave => $nombre) {
             $ruta = Manual::pdf($clave);
@@ -35,7 +34,7 @@ final class ManualController extends Controller
                 $ver[$clave] = (string) @filemtime($ruta);
             }
         }
-        $this->vista('index', ['titulo' => 'Manual de uso', 'guias' => Manual::guias($roles), 'menu' => Manual::menu(), 'temas' => $temas, 'pdfs' => $pdfs, 'ver' => $ver]);
+        $this->vista('index', ['titulo' => 'Manual de uso', 'pdfs' => $pdfs, 'ver' => $ver]);
     }
 
     /** PDF que la persona puede descargar: el de sus roles y el de cada tema de actor o del MCP que puede leer. @return array<string,string> */

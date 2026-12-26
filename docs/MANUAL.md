@@ -36,7 +36,7 @@ y el manual escribe «Menú → Trámites → Pedir apoyo a un área» con el me
 ## Explicación de cada función (`contenido/funciones/`)
 
 Un archivo por opción del menú, con la ruta en minúsculas y guiones (`titulacion/gestion` → `titulacion-gestion.md`; la portada,
-`inicio.md`). Sale en `/manual` y en los PDF, debajo de «Dónde está». Lleva para qué sirve, los pasos numerados con los nombres exactos de
+`inicio.md`). Sale en los PDF, debajo de «Dónde está». Lleva para qué sirve, los pasos numerados con los nombres exactos de
 los botones y lo que conviene cuidar, en 90 a 260 palabras y sin repetir la descripción del manifiesto. Lo que solo ve cierto rol va entre
 `:::roles titular,operativo` y `:::`. `generar.py --verificar` da **error** si una opción del menú no tiene su archivo o si sobra uno.
 
@@ -45,6 +45,12 @@ los botones y lo que conviene cuidar, en 90 a 260 palabras y sin repetir la desc
 - Rol: todas las de su menú que no dependen de un cargo, más las que ese público sí llega a usar (`CON_CARGO` y `SIN_CARGO` en
   `generar.py`). El de la administración las lleva todas. Así el PDF del alumnado no describe pantallas del personal.
 - Actor (oficina): las de `funciones`. El de la Subdirección Académica lleva todas menos los trámites propios de un alumno.
+
+## Página `/manual` (2026-12-25)
+
+El responsable pidió que solo enliste la categoría de cada PDF que la persona puede descargar, con un botón de icono. No lleva introducción,
+temas, guías ni el menú opción por opción. `/manual/tema/{slug}` y `/manual/guia/{n}` siguen vivas, porque los PDF, los videos y otros
+temas enlazan a ellas.
 
 ## Texto por rol: manuales personalizados (2026-12-25)
 

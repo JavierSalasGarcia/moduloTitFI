@@ -408,7 +408,7 @@
     "clave": "manual",
     "modulo": "Manual de uso",
     "condicional": false,
-    "descripcion": "Manual de Traza FI: guías paso a paso para tu rol, para qué sirve cada opción de tu menú y el manual en PDF.",
+    "descripcion": "Descarga el manual de Traza FI en PDF, con las guías paso a paso y la explicación de cada opción.",
     "centro": null,
     "rutas_centro": []
    },
@@ -1204,7 +1204,7 @@
     "clave": "manual",
     "modulo": "Manual de uso",
     "condicional": false,
-    "descripcion": "Manual de Traza FI: guías paso a paso para tu rol, para qué sirve cada opción de tu menú y el manual en PDF.",
+    "descripcion": "Descarga el manual de Traza FI en PDF, con las guías paso a paso y la explicación de cada opción.",
     "centro": null,
     "rutas_centro": []
    },
@@ -1999,7 +1999,7 @@
     "clave": "manual",
     "modulo": "Manual de uso",
     "condicional": false,
-    "descripcion": "Manual de Traza FI: guías paso a paso para tu rol, para qué sirve cada opción de tu menú y el manual en PDF.",
+    "descripcion": "Descarga el manual de Traza FI en PDF, con las guías paso a paso y la explicación de cada opción.",
     "centro": null,
     "rutas_centro": []
    },
@@ -2710,7 +2710,7 @@
     "clave": "manual",
     "modulo": "Manual de uso",
     "condicional": false,
-    "descripcion": "Manual de Traza FI: guías paso a paso para tu rol, para qué sirve cada opción de tu menú y el manual en PDF.",
+    "descripcion": "Descarga el manual de Traza FI en PDF, con las guías paso a paso y la explicación de cada opción.",
     "centro": null,
     "rutas_centro": []
    },
@@ -3458,7 +3458,7 @@
     "clave": "manual",
     "modulo": "Manual de uso",
     "condicional": false,
-    "descripcion": "Manual de Traza FI: guías paso a paso para tu rol, para qué sirve cada opción de tu menú y el manual en PDF.",
+    "descripcion": "Descarga el manual de Traza FI en PDF, con las guías paso a paso y la explicación de cada opción.",
     "centro": null,
     "rutas_centro": []
    },
@@ -4130,7 +4130,7 @@
     "clave": "manual",
     "modulo": "Manual de uso",
     "condicional": false,
-    "descripcion": "Manual de Traza FI: guías paso a paso para tu rol, para qué sirve cada opción de tu menú y el manual en PDF.",
+    "descripcion": "Descarga el manual de Traza FI en PDF, con las guías paso a paso y la explicación de cada opción.",
     "centro": null,
     "rutas_centro": []
    },
@@ -4651,7 +4651,7 @@
     "clave": "manual",
     "modulo": "Manual de uso",
     "condicional": false,
-    "descripcion": "Manual de Traza FI: guías paso a paso para tu rol, para qué sirve cada opción de tu menú y el manual en PDF.",
+    "descripcion": "Descarga el manual de Traza FI en PDF, con las guías paso a paso y la explicación de cada opción.",
     "centro": null,
     "rutas_centro": []
    },
