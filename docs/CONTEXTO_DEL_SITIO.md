@@ -614,4 +614,5 @@ En la pantalla de sesión de ambos Consejos, la solicitud y los antecedentes se 
 
 `/herramientas/voz-tutoriales`, junto a «Escuchar»: la misma toma sin ruido, ecualizada y a −14 LUFS. La prepara y la sube
 `tools/tutoriales/voz_estudio.py` en la computadora del responsable (DeepFilterNet y ffmpeg); tras volver a grabar hay que correrlo otra vez.
-Solo es para escuchar: los videos siguen con `voz_grabada.py`, que se corrigió para leer `storage/` en su lugar nuevo (`docs/TUTORIALES_VIDEO.md`).
+Desde el mismo día todos los videos usan esa mejora (`voz_grabada.py` la aplica; a los 16 hechos se les cambió solo el audio).
+Se corre cuando el responsable lo pide, sin programarla (`docs/TUTORIALES_VIDEO.md`).

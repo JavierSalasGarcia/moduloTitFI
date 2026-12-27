@@ -20,6 +20,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import wave
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
@@ -34,6 +35,7 @@ ESTUDIO = os.path.join(motor.VOZ_GRABADA, 'estudio')
 REMOTA = voz_grabada.REMOTA
 VOLUMEN = -14.0                                # LUFS, el nivel de YouTube
 PICO = -1.5                                    # dBTP: margen para que el AAC no rebase 0
+MARGEN = 4800                                  # muestras
 # La voz llega con exceso de graves y medios-bajos, casi sin presencia (2 a 4 kHz) y con las eses (5 a 8 kHz) marcadas: se compensa. Las eses
 # se controlan al final, comprimiendo solo la banda de 4.5 kHz en adelante, porque el compresor general las levanta.
 EQ = ('highpass=f=75,equalizer=f=230:t=o:w=1.4:g=-3,equalizer=f=450:t=o:w=1:g=-2,equalizer=f=2700:t=o:w=1.5:g=6,'
@@ -60,23 +62,27 @@ def nombre(clave, meta):
 
 
 def procesar(crudo, destino):
-    """Limpia una toma. Devuelve (LUFS, dBTP) del archivo final."""
+    """Limpia una toma y la deja en destino (.m4a o .wav de 48 kHz, mono, 16 bits), con la misma duración. Devuelve (LUFS, dBTP)."""
     with tempfile.TemporaryDirectory() as t:
         a, b, c = (os.path.join(t, x) for x in ('toma.wav', 'eq.wav', 'final.wav'))
         nivel = medir(crudo)[0]
-        ff('-i', crudo, '-af', 'volume=%.2fdB' % (-22 - nivel), '-ar', '48000', '-ac', '1', '-c:a', 'pcm_s16le', a)
+        # DeepFilterNet se come los últimos 30 ms: se agrega un margen de silencio y se quita después.
+        ff('-i', crudo, '-af', 'volume=%.2fdB,aresample=48000,apad=pad_len=%d' % (-22 - nivel, MARGEN), '-ar', '48000', '-ac', '1', '-c:a', 'pcm_s16le', a)
+        with wave.open(a) as w:
+            largo = w.getnframes() - MARGEN
         subprocess.run([LIMPIADOR, '-D', '--pf', '-o', os.path.join(t, 'limpio'), a], check=True, capture_output=True)
-        ff('-i', os.path.join(t, 'limpio', 'toma.wav'), '-af', EQ, '-c:a', 'pcm_f32le', b)
+        ff('-i', os.path.join(t, 'limpio', 'toma.wav'), '-af', 'atrim=end_sample=%d,' % largo + EQ, '-c:a', 'pcm_f32le', b)
         ganancia = VOLUMEN - medir(b)[0]
         for _ in range(2):                     # la segunda vuelta repone lo que se llevó el limitador
-            ff('-i', b, '-af', 'volume=%.2fdB,aresample=192000,alimiter=limit=%.4f:attack=4:release=60:level=false,aresample=48000'
+            ff('-i', b, '-af', 'volume=%.2fdB,aresample=192000,alimiter=limit=%.4f:attack=4:release=60:level=false:latency=true,aresample=48000'
                % (ganancia, 10 ** (PICO / 20)), '-c:a', 'pcm_s24le', c)
             falta = VOLUMEN - medir(c)[0]
             if falta < 0.3:
                 break
             ganancia += falta
-        tmp = destino + '.tmp.m4a'
-        ff('-i', c, '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', tmp)
+        ext = os.path.splitext(destino)[1]
+        tmp = destino + '.tmp' + ext
+        ff('-i', c, *(['-c:a', 'pcm_s16le'] if ext == '.wav' else ['-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart']), tmp)
         os.replace(tmp, destino)
     return medir(destino)
 

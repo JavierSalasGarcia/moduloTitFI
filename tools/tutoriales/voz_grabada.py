@@ -3,19 +3,21 @@
 Las tomas se graban en /herramientas/voz-tutoriales (módulo VozTutoriales) y quedan en storage/tutoriales_voz/<clave>.<webm|m4a|ogg>
 del servidor. Este script:
   1. baja por FTP (con tools/subir/subir.py) las tomas nuevas o cambiadas a ../trazafi-tutoriales-voces/grabada/crudo/;
-  2. limpia cada una con ffmpeg: quita graves y ruido de fondo, recorta el silencio del principio y del final y empareja el
-     volumen (−18 LUFS); la deja en grabada/<clave>.wav, 48 kHz, mono, 16 bits (motor.VozGrabada la usa);
+  2. le aplica la mejora de estudio (voz_estudio.py: sin ruido, ecualizada, −14 LUFS) y recorta el silencio del principio y del
+     final; la deja en grabada/<clave>.wav, 48 kHz, mono, 16 bits (motor.VozGrabada la usa);
   3. con Whisper comprueba que lo dicho coincide con el texto del párrafo y avisa si falta o sobra algo;
   4. dice, por video, si ya está completo (todos sus párrafos grabados) o qué párrafos faltan.
 
   python tools/tutoriales/voz_grabada.py            baja, limpia, verifica e informa
   python tools/tutoriales/voz_grabada.py --local    lo mismo con storage/tutoriales_voz de esta copia (pruebas)
 """
+import concurrent.futures as cf
 import json
 import os
 import re
 import subprocess
 import sys
+import wave
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
@@ -25,6 +27,7 @@ CRUDO = os.path.join(motor.VOZ_GRABADA, 'crudo')
 # storage/ vive fuera de public_html; con ruta absoluta porque el servidor no lista carpetas con «../».
 REMOTA = '/storage/tutoriales_voz/'
 CATALOGO = os.path.join(motor.RAIZ, 'app', 'Modules', 'VozTutoriales', 'narraciones.json')
+# Solo sirve para decidir dónde se recorta: lo que se oye en el video es la versión de estudio, cortada en el mismo punto.
 FILTROS = ('highpass=f=70,lowpass=f=12000,afftdn=nr=12:nf=-40:tn=1,'
            # Solo se quita el silencio largo de los bordes, con margen (0.25 s antes de la primera palabra y 0.4 s
            # después de la última) para no comerse consonantes suaves; dentro del párrafo no se corta nada.
@@ -106,11 +109,41 @@ def limpiar(clave, meta):
     palabras = os.path.join(motor.VOZ_GRABADA, clave + '.palabras.json')
     if os.path.exists(palabras):
         os.remove(palabras)                    # los tiempos por palabra eran de la toma anterior
+    import voz_estudio
     crudo = os.path.join(CRUDO, clave + '.' + meta['ext'])
+    estudio, corte = wav + '.estudio.wav', wav + '.corte.wav'
+    voz_estudio.procesar(crudo, estudio)
     subprocess.run([motor.FFMPEG, '-y', '-loglevel', 'error', '-i', crudo, '-af', FILTROS, '-ar', '48000', '-ac', '1',
-                    '-c:a', 'pcm_s16le', wav + '.tmp.wav'], check=True)
+                    '-c:a', 'pcm_s16le', corte], check=True)
+    recortar(estudio, corte, wav + '.tmp.wav')
+    os.remove(estudio)
+    os.remove(corte)
     os.replace(wav + '.tmp.wav', wav)
     return wav, True
+
+
+def recortar(completa, corte, salida):
+    """Escribe el tramo de `completa` que corresponde a `corte` (la misma toma sin los silencios de los bordes)."""
+    import numpy as np
+
+    def leer(ruta):
+        with wave.open(ruta) as w:
+            return np.frombuffer(w.readframes(w.getnframes()), dtype='<i2')
+    a, b = leer(completa), leer(corte)
+    n = 1 << (len(a) + len(b)).bit_length()
+    # Solo se compara la voz (150 a 1000 Hz): la ecualización cambia lo demás.
+    banda = (np.fft.rfftfreq(n, 1 / 48000) > 150) & (np.fft.rfftfreq(n, 1 / 48000) < 1000)
+    c = np.fft.irfft(np.fft.rfft(a.astype(np.float64), n) * np.conj(np.fft.rfft(b.astype(np.float64), n)) * banda, n)
+    i = int(np.argmax(c))
+    i = i - n if i > len(a) else i             # el corte puede empezar unos milisegundos antes que la toma
+    x = np.zeros(len(b), '<i2')
+    tramo = a[max(0, i):max(0, i + len(b))]
+    x[max(0, -i):max(0, -i) + len(tramo)] = tramo
+    with wave.open(salida, 'wb') as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(48000)
+        w.writeframes(x.tobytes())
 
 
 def main(argv):
@@ -119,9 +152,11 @@ def main(argv):
     verificador = motor.VozChatterbox.__new__(motor.VozChatterbox)
     verificador.whisper, verificador.env = None, dict(os.environ, PYTHONIOENCODING='utf-8')
     revisar = []
-    for clave, meta in tomas.items():
+    with cf.ThreadPoolExecutor(4) as ex:
+        limpias = [(meta, ex.submit(limpiar, clave, meta)) for clave, meta in tomas.items()]
+    for meta, limpia in limpias:
         try:
-            wav, nueva = limpiar(clave, meta)
+            wav, nueva = limpia.result()
         except subprocess.CalledProcessError:
             print('  AVISO: no pude limpiar la toma de «%s»; grábala de nuevo' % meta['texto'][:70])
             continue

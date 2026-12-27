@@ -61,15 +61,18 @@ abrir el navegador con `FaltaGrabacion`).
    cambiado de todos los videos ya empezados (`Voz::porRegrabar`). Cuando un texto cambia, el audio viejo se borra solo al abrir la
    herramienta (`Voz::depurar`; qué cambió queda en `_cambios.txt`) y de la computadora al correr `voz_grabada.py`.
 3. **Traerla a la computadora:** `python tools/tutoriales/voz_grabada.py` baja por FTP las tomas nuevas a
-   `../trazafi-tutoriales-voces/grabada/crudo/`, las limpia con ffmpeg (paso alto de 70 Hz, `afftdn` contra el ruido de
-   fondo, recorte del silencio inicial y final, `loudnorm` a −18 LUFS) a `grabada/<clave>.wav` (48 kHz, mono, 16 bits),
+   `../trazafi-tutoriales-voces/grabada/crudo/`, les aplica la mejora de estudio (abajo) y recorta el silencio
+   inicial y final a `grabada/<clave>.wav` (48 kHz, mono, 16 bits),
    verifica con Whisper que se dijo el texto (avisa «REVISAR» si coincide menos de 85 %) e informa qué videos están
    completos. `--local` usa `storage/tutoriales_voz` de esta copia (pruebas).
    **Versión de estudio** (27-dic-2026): `python tools/tutoriales/voz_estudio.py` hace en la computadora del responsable una copia de cada toma
    sin ruido (DeepFilterNet 3, sin conexión ni servicios externos), ecualizada, comprimida y a −14 LUFS con pico real de −1.5 dB, comprueba con
    Whisper que no se perdieron palabras y la sube a `storage/tutoriales_voz/<clave>.estudio-<fecha de la toma>.m4a`. En la página del video aparece
    entonces «Escuchar en estudio» junto a «Escuchar». La toma original no cambia. Al volver a grabar un párrafo, su versión de estudio se borra y
-   el botón desaparece hasta correr el script otra vez. Por ahora es solo para escucharla: los videos siguen usando la limpieza del paso 3.
+   el botón desaparece hasta correr el script otra vez. **Todos los videos la usan** (decisión del Subdirector Académico,
+   27-dic-2026): `voz_grabada.py` aplica la misma mejora. A los 16 videos ya hechos se les cambió solo el audio; los originales están en
+   `../trazafi-tutoriales-voces/respaldo_antes_de_estudio_2026-12-27/`. No se programa: se corre cuando él lo pide.
+   Para cualquier otro audio o video: `D:\whisper\mejorar_audio\` (herramienta aparte, no versionada).
    Requiere `deep-filter.exe` v0.5.6 (github.com/Rikorose/DeepFilterNet, Releases) en `../trazafi-tutoriales-voces/deepfilternet/`
    (`TUTORIALES_DEEPFILTER` para otra ruta). `--rehacer` procesa todas de nuevo; `--sin-subir` no publica.
 4. **Video:** `generar.py <video>` como siempre; `motor.VozGrabada` toma cada párrafo de `grabada/` y cada paso dura lo

@@ -10,8 +10,8 @@ import wave
 
 import numpy as np
 
-# Pico de cada efecto en dBFS cuando nadie habla; la voz queda alrededor de −18 LUFS, con picos cercanos a −3.
-NIVEL = {'clic': -22.0, 'tecla': -31.0, 'pagina': -23.0, 'aparece': -27.0}
+# Pico de cada efecto en dBFS cuando nadie habla; la voz queda alrededor de −14 LUFS, con picos cercanos a −1.5.
+NIVEL = {'clic': -18.0, 'tecla': -27.0, 'pagina': -19.0, 'aparece': -23.0}
 BAJO_LA_VOZ = 0.6       # cuánto baja un efecto que coincide con la voz
 SEPARACION = 0.045      # dos efectos iguales más juntos que esto se oirían como un chasquido
 

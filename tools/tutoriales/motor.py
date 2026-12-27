@@ -1460,12 +1460,11 @@ def voz_con_pausas(wav, dur):
             p['f'] += seg
         extra += seg
     salida += datos[previo:]
-    if not os.path.exists(ruta):
-        with wave.open(ruta, 'wb') as w:
-            w.setnchannels(1)
-            w.setsampwidth(2)
-            w.setframerate(tasa)
-            w.writeframes(bytes(salida))
+    with wave.open(ruta, 'wb') as w:                    # siempre se reescribe: la toma pudo limpiarse de nuevo
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(tasa)
+        w.writeframes(bytes(salida))
     with open(os.path.splitext(ruta)[0] + '.palabras.json', 'w', encoding='utf-8') as f:
         json.dump([{'p': p['p'], 'i': round(p['i'], 3), 'f': round(p['f'], 3)} for p in nuevas], f, ensure_ascii=False)
     return ruta, dur + extra
