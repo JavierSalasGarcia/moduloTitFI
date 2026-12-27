@@ -28,6 +28,9 @@ Para grabar en otras fechas, `app/config.local.php` (no se versiona ni se sube) 
 ## Efectos de sonido (2026-12-24)
 
 Aprobados por el responsable el 2026-12-27, con el volumen actual: no cambiarlo ni quitarlos salvo que lo pida.
+Los 16 videos ya hechos los llevan: a los 13 que no se pueden regenerar (su guion nuevo aún no tiene voz grabada) se les sumaron
+sobre la pista de voz, con los segundos de su `_sincronia.json` y de sus cuadros; la imagen no cambió. Los anteriores están en
+`../trazafi-tutoriales-voces/respaldo_antes_de_efectos_2026-12-27/`.
 
 El motor pone cuatro efectos cortos por debajo de la voz: clic, tecleo, cambio de lámina y entrada de cada pieza de la lámina. Se sintetizan en
 `tools/tutoriales/efectos.py` (sin archivos de terceros); ahí se ajusta su volumen (`NIVEL`) y cuánto bajan cuando alguien habla
