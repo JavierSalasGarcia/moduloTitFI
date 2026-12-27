@@ -622,4 +622,4 @@ Se corre cuando el responsable lo pide, sin programarla (`docs/TUTORIALES_VIDEO.
 `/herramientas/mis-pagos-examenes` (`Herramientas/PagosProfesor`, migración 148, `docs/PAGOS_EXAMENES.md`): cada profesor ve solo su pago por
 periodo, por asignatura, y al hacer clic los alumnos que pagaron. Aparece cuando en «Configuración» de «Pagos de exámenes» se confirma qué ficha
 del directorio es cada nombre del reporte. Desde hoy se guarda cifrado el nombre del alumno; en lo ya cargado se completa al volver a subir el
-reporte. Falta, tras el visto bueno del responsable: manual, guion y receta del MCP.
+reporte. Ayuda del profesorado: guía y video 40, láminas `pagos_profesor_proceso.html`. Falta la receta del MCP y lo anotado en PENDIENTES.

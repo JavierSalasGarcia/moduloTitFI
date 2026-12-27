@@ -3226,6 +3226,53 @@
    ]
   },
   {
+   "numero": "40",
+   "guion": "profesor/pagos/01_consultar_tus_pagos_de_examenes",
+   "titulo": "¿Cómo consultar tus pagos de exámenes y los alumnos que pagaron?",
+   "parrafos": [
+    {
+     "clave": "2ad5e2dd3cc25b1d",
+     "tipo": "Pregunta inicial",
+     "texto": "¿Cómo consultar tus pagos de exámenes y los alumnos que pagaron?"
+    },
+    {
+     "clave": "ffc47ef006d2908a",
+     "tipo": "",
+     "texto": "La intención de esta función es que haya transparencia en los pagos de exámenes. Compruebas por tu cuenta cuánto te corresponde, de qué asignatura sale cada cantidad y qué alumnos pagaron."
+    },
+    {
+     "clave": "e2c9340d252f111a",
+     "tipo": "",
+     "texto": "Tu pago se forma con dos datos. Los exámenes que pagaron tus alumnos, según Servicios Escolares. Y el costo de cada tipo de examen en ese periodo: extraordinario, a título de suficiencia o de segundo curso."
+    },
+    {
+     "clave": "641bcc4e3ad898f2",
+     "tipo": "",
+     "texto": "Ahí mismo aparecerán también los pagos de los exámenes profesionales en los que participes, cuando estén fuera de tu horario de clase. Así tendrás todos tus pagos de exámenes en un solo lugar."
+    },
+    {
+     "clave": "7dd62ce3a9151f57",
+     "tipo": "",
+     "texto": "En «Mis pagos de exámenes» eliges el periodo y ves tu total, con el desglose por asignatura. Si el pago se entregó por partes, ese total las reúne todas."
+    },
+    {
+     "clave": "56503313cc2b624d",
+     "tipo": "",
+     "texto": "Al abrir una asignatura aparecen los alumnos que pagaron y la fecha en que lo hizo cada uno. Es la fecha del pago, no la del examen."
+    },
+    {
+     "clave": "40458708e748798e",
+     "tipo": "",
+     "texto": "Cada profesor ve únicamente sus propios pagos. Los nombres de tus alumnos son datos personales: úsalos solo para comprobar tu pago y no los compartas."
+    },
+    {
+     "clave": "c539458032be35dd",
+     "tipo": "",
+     "texto": "Compara la lista con los exámenes que aplicaste. Un examen puede faltar porque el alumno no lo ha pagado, porque el reporte de Servicios Escolares aún no trae tu nombre o porque se pagó después del último reporte cargado. Y si una cantidad dice «Por definir», falta fijar el costo de ese tipo de examen y todavía no se suma a tu total."
+    }
+   ]
+  },
+  {
    "numero": "P1",
    "guion": "promocionales/01_para_que_existe_traza_fi",
    "titulo": "¿Para qué existe Traza FI?",

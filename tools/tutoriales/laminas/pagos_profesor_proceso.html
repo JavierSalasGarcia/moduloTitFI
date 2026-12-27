@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<title>Láminas · Mis pagos de exámenes</title>
+<!-- Láminas del video 40. El proceso explicado con dibujos; el sitio solo se ve unos segundos. Sirven en horizontal y en vertical.
+     Estilo y piezas comunes: estilo.css y proceso.css; motor: laminas.js. Reglas: docs/TUTORIALES_VIDEO.md, «Láminas animadas». -->
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="proceso.css">
+<style>
+/* Nombres de alumnos: nunca uno real ni inventado, solo XXXX (convención del responsable, 27-dic-2026). */
+.papel .xx{display:block;font-size:21px;font-weight:700;letter-spacing:.5px;margin-top:9px;white-space:nowrap}
+.uno{display:grid;grid-template-columns:minmax(0,560px);justify-content:center}
+@media(max-width:700px){.papel .xx{font-size:14.5px;margin-top:5px}}
+</style>
+</head>
+<body>
+<section class="lamina" data-l="A">
+  <h1>Transparencia en los pagos</h1>
+  <p class="sub">Compruebas tu pago por tu cuenta.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:3"><div class="per" data-p="2" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Cuánto</b><span>Tu total del periodo.</span></div><div class="per" data-p="3" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#hoja"/></svg><b>De qué</b><span>Cada asignatura.</span></div><div class="per" data-p="4" style="color:var(--c3)"><svg class="pop" style="--i:0"><use href="#p"/></svg><b>Quiénes</b><span>Los alumnos que pagaron.</span></div></div>
+  </div>
+</section>
+
+<section class="lamina" data-l="B">
+  <h1>Así se forma tu pago</h1>
+  <p class="sub">Dos datos, los de ese periodo.</p>
+  <div class="cuerpo">
+  <div class="est " style="--n:2"><div class="per" data-p="1" style="color:var(--c1)"><svg class="pop" style="--i:0"><use href="#lista"/></svg><b>Exámenes pagados</b><span>Según Servicios Escolares.</span></div><div class="per" data-p="2" style="color:var(--c2)"><svg class="pop" style="--i:0"><use href="#reloj"/></svg><b>Costo de cada tipo</b><span>Lo que se paga por examen.</span></div></div>
+  <div class="lema" data-p="3">Extraordinario · Título de suficiencia · Segundo curso</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="C">
+  <h1>Todos tus pagos de exámenes</h1>
+  <p class="sub">En un solo lugar.</p>
+  <div class="cuerpo">
+  <div class="tarj" style="--n:2"><div class="caja" data-p="1"><h2>De tus asignaturas</h2><p>Extraordinarios y a título de suficiencia.</p></div><div class="caja" data-p="2"><h2>Exámenes profesionales</h2><p>También aparecerán los que estén fuera de tu horario de clase.</p></div></div>
+  <div class="lema" data-p="3">Un solo lugar para comprobarlos</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="D">
+  <h1>Cada quien ve lo suyo</h1>
+  <p class="sub">Los nombres de los alumnos son datos personales.</p>
+  <div class="cuerpo">
+  <div class="uno"><div class="papel" data-p="1"><b>Profesor Ejemplo NNNN</b><div data-p="2"><span class="xx">XXXX XXXXXXX XXXXXXXX</span><span class="xx">XXXX XXXXXXX XXXXXXXX</span><span class="xx">XXXX XXXXXXX XXXXXXXX</span></div></div></div>
+  <div class="lema" data-p="3">Solo para comprobar tu pago</div>
+  </div>
+</section>
+
+<section class="lamina" data-l="E">
+  <h1>¿Falta un examen?</h1>
+  <p class="sub">Compara la lista con los que aplicaste.</p>
+  <div class="cuerpo">
+  <div class="reng"><div data-p="1"><span class="marca">1</span><span>El alumno <b>no lo ha pagado</b>.</span></div><div data-p="2"><span class="marca">2</span><span>El reporte <b>aún no trae tu nombre</b>.</span></div><div data-p="3"><span class="marca">3</span><span>Se pagó <b>después</b> del último reporte.</span></div></div>
+  <div class="lema" data-p="4">«Por definir»: falta fijar el costo</div>
+  </div>
+</section>
+
+<script src="laminas.js"></script>
+</body>
+</html>

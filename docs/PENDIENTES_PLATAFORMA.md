@@ -7,6 +7,11 @@ se hace cuando el responsable del sitio lo pide.
 
 ## Por programar
 
+- **Mis pagos de exámenes** (`docs/PAGOS_EXAMENES.md`, publicado el 2026-12-27). Falta, en este orden: que el responsable dé el costo del
+  examen a título de suficiencia y del de segundo curso; subir otra vez el reporte de 2026A (para completar los nombres de los alumnos); y
+  **solo entonces** confirmar a los profesores en «Configuración». Por programar: los pagos de los **exámenes profesionales fuera del horario
+  de clase**, que la ayuda ya anuncia (definir de dónde sale la lista, el costo y cómo se comprueba el horario). También la receta del MCP y
+  la voz del video 40 (8 párrafos).
 - **Observatorio de vacantes** (`docs/OBSERVATORIO_VACANTES.md`, publicado el 2026-12-23). Falta: que el responsable pida las
   llaves gratuitas de Adzuna y Jooble y las escriba en `D:\SA\empleos\config.json`; decidir si la corrida se programa dos veces
   por semana en su computadora (`corrida.bat`); revisar con muestra a mano la clasificación por carrera; y la vista que cruza

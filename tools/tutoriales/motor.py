@@ -1187,6 +1187,13 @@ def montar(nombre, cuadros, frases, duracion, portada, cierre, t_portada, t_cier
 
 # ------------------------------------------------------------------------------------------------- guion
 
+# Todo importe de la página se ve como «$XX.00» (convención del Subdirector Académico, 2026-12-27). Solo en la grabación y las
+# capturas: el sitio no cambia. Vale desde la siguiente página que se abra.
+OCULTAR_IMPORTES_JS = r"""document.addEventListener('DOMContentLoaded', () => {
+  const w = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) w.currentNode.data = w.currentNode.data.replace(/\$\s?[\d,]+(\.\d+)?/g, '$$XX.00');
+});"""
+
 ACCIONES = {
     'ir': lambda g, v: g.ir(v),
     'lamina': lambda g, v: g.lamina(v[0], v[1]),
@@ -1210,6 +1217,7 @@ ACCIONES = {
     'actor': lambda g, v: actor(g, v),
     'camara': lambda g, v: camara(g, v),
     'arrastrar': lambda g, v: g.arrastrar(*v),
+    'ocultar_importes': lambda g, v: g.ctx.add_init_script(OCULTAR_IMPORTES_JS),   # va en `antes`, después de `sesion`
 }
 
 

@@ -36,7 +36,7 @@ ACTORES = {'egresado': 'alumno', 'sinodal-externo': 'profesor', 'jefatura-titula
 CON_CARGO = {
     'alumno': ['herramientas/mis-asistencias', 'titulacion/licenciatura', 'titulacion/libros', 'posgrado', 'posgrado/estado'],
     'profesor': ['acreditaciones', 'acreditaciones/seaes', 'acreditaciones/catalogo', 'acreditaciones/marcos', 'acreditaciones/mis', 'acreditaciones/tablero',
-                 'plan-horario', 'metas', 'herramientas/asistencias', 'posgrado/asesorados', 'posgrado/comites', 'titulacion/pendientes'],
+                 'plan-horario', 'metas', 'herramientas/asistencias', 'herramientas/mis-pagos-examenes', 'posgrado/asesorados', 'posgrado/comites', 'titulacion/pendientes'],
     'coordinador': ['acreditaciones', 'acreditaciones/seaes', 'acreditaciones/catalogo', 'acreditaciones/marcos', 'acreditaciones/mis', 'acreditaciones/tablero',
                     'consejos', 'plan-horario', 'metas', 'metas/tablero', 'formularios', 'herramientas/asistencias', 'posgrado/asesorados', 'posgrado/comites',
                     'titulacion/pendientes', 'titulacion/protocolos', 'reinscripciones/revision', 'padron/validar'],
@@ -44,7 +44,7 @@ CON_CARGO = {
 }
 # … y en los de personal operativo y titulares salen todas menos estas (trámites propios de alumnos y funciones de una sola oficina,
 # que están en el PDF de esa oficina, en el de la administración y en el manual en línea de quien las tiene).
-SIN_CARGO = ['herramientas/mis-asistencias', 'titulacion/licenciatura', 'posgrado', 'herramientas/pagos-examenes', 'herramientas/voz-tutoriales', 'clases/administracion',
+SIN_CARGO = ['herramientas/mis-asistencias', 'titulacion/licenciatura', 'posgrado', 'herramientas/pagos-examenes', 'herramientas/mis-pagos-examenes', 'herramientas/voz-tutoriales', 'clases/administracion',
              'seguridad/llaves-mcp', 'seguridad/mi-llave-mcp', 'perfil/whatsapp', 'reinscripciones/configuracion', 'reinscripciones/revision']
 
 

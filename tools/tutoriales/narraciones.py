@@ -60,6 +60,8 @@ VIDEOS = [
     # Pedida por el Subdirector Académico el 2026-12-24.
     ('38', 'personal/pagos/01_pagar_los_examenes'),
     ('39', 'profesor/firmas/01_mandar_un_pdf_a_firma'),
+    # Pedida por el Subdirector Académico el 2026-12-27.
+    ('40', 'profesor/pagos/01_consultar_tus_pagos_de_examenes'),
 ]
 # Promocionales: solo voz, sin guion de pantalla. Un archivo de texto en tools/tutoriales/promocionales/: la primera línea es el
 # título y cada bloque separado por una línea en blanco es un párrafo a grabar. Llevan «solo_voz» para que el manual no los tome por guía.

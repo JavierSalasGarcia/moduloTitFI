@@ -47,7 +47,9 @@ CUENTAS = {
 
 
 # Pantallas que muestran correos reales o enlaces no públicos de formularios: el repositorio es público, no se capturan.
-EXCLUIR = {('titular', 'ingesta-grafo'), ('admin', 'seguridad-llaves-mcp'), ('admin', 'formularios'), ('titular', 'formularios')}
+EXCLUIR = {('titular', 'ingesta-grafo'), ('admin', 'seguridad-llaves-mcp'), ('admin', 'formularios'), ('titular', 'formularios'),
+           # Su captura es la del guion 40 («Profesor Ejemplo NNNN», alumnos con XXXX): la cuenta del manual no tiene pagos.
+           ('profesor', 'herramientas-mis-pagos-examenes')}
 
 
 def slug(ruta):

@@ -111,3 +111,8 @@ Guía 38 del manual y guion `tools/tutoriales/guiones/personal/pagos/01_pagar_lo
 a la herramienta: el guion lleva `condicion: …PagosExamenes::puedeEntrar`, que `Manual::guias` comprueba, y no entra en los PDF por rol
 (sí en el de la Subdirección Académica). El escenario es ficticio: `tools/tutoriales/preparar_pagos.php` (periodos 2089 y 2090, solo en
 la base local); `pex_limpiar` los quita.
+
+**Para el profesorado** (27-dic-2026): guía 40 y guion `tools/tutoriales/guiones/profesor/pagos/01_consultar_tus_pagos_de_examenes.yaml`, con las láminas
+`pagos_profesor_proceso.html` y el escenario `pex_profesor`. Explica que la intención es la transparencia en los pagos y que ahí aparecerán también
+los de los exámenes profesionales fuera del horario de clase (**aún por programar**, `docs/PENDIENTES_PLATAFORMA.md`). En la ayuda los alumnos
+son siempre «XXXX XXXXXXX XXXXXXXX» el profesor, «Profesor Ejemplo NNNN», los importes, «$XX.00», y el periodo, 2027A.

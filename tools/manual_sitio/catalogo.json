@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-25 08:16",
+ "generado": "2026-12-27 07:39",
  "grupos": {
   "Inicio": {
    "etiqueta": "Inicio",
@@ -468,6 +468,17 @@
     "rutas_centro": []
    },
    {
+    "grupo": "Documentos",
+    "titulo": "Videos de tutoriales",
+    "ruta": "manual/videos",
+    "clave": "manual",
+    "modulo": "Manual de uso",
+    "condicional": false,
+    "descripcion": "Pega el enlace de YouTube de cada tutorial. El sitio y el PDF ya apuntan a él; aquí solo se actualiza la dirección.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Gestión",
     "titulo": "Formularios",
     "ruta": "formularios",
@@ -607,6 +618,17 @@
     "modulo": "Acceso seguro",
     "condicional": true,
     "descripcion": "Llave MCP: solicita y genera tu llave para usar Traza FI con un asistente de IA.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Mis pagos de exámenes",
+    "ruta": "herramientas/mis-pagos-examenes",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": true,
+    "descripcion": "Lo que recibes por periodo por los exámenes extraordinarios y a título de suficiencia, por asignatura y con los alumnos que pagaron.",
     "centro": null,
     "rutas_centro": []
    },
@@ -1264,6 +1286,17 @@
     "rutas_centro": []
    },
    {
+    "grupo": "Documentos",
+    "titulo": "Videos de tutoriales",
+    "ruta": "manual/videos",
+    "clave": "manual",
+    "modulo": "Manual de uso",
+    "condicional": false,
+    "descripcion": "Pega el enlace de YouTube de cada tutorial. El sitio y el PDF ya apuntan a él; aquí solo se actualiza la dirección.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Gestión",
     "titulo": "Formularios",
     "ruta": "formularios",
@@ -1418,6 +1451,17 @@
     "modulo": "Acceso seguro",
     "condicional": true,
     "descripcion": "Llave MCP: solicita y genera tu llave para usar Traza FI con un asistente de IA.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Mis pagos de exámenes",
+    "ruta": "herramientas/mis-pagos-examenes",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": true,
+    "descripcion": "Lo que recibes por periodo por los exámenes extraordinarios y a título de suficiencia, por asignatura y con los alumnos que pagaron.",
     "centro": null,
     "rutas_centro": []
    },
@@ -2217,6 +2261,17 @@
    },
    {
     "grupo": "Herramientas",
+    "titulo": "Mis pagos de exámenes",
+    "ruta": "herramientas/mis-pagos-examenes",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": true,
+    "descripcion": "Lo que recibes por periodo por los exámenes extraordinarios y a título de suficiencia, por asignatura y con los alumnos que pagaron.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
     "titulo": "Observatorio de vacantes",
     "ruta": "herramientas/vacantes",
     "clave": "herramientas",
@@ -2901,6 +2956,17 @@
     "modulo": "Acceso seguro",
     "condicional": true,
     "descripcion": "Llave MCP: solicita y genera tu llave para usar Traza FI con un asistente de IA.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Mis pagos de exámenes",
+    "ruta": "herramientas/mis-pagos-examenes",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": true,
+    "descripcion": "Lo que recibes por periodo por los exámenes extraordinarios y a título de suficiencia, por asignatura y con los alumnos que pagaron.",
     "centro": null,
     "rutas_centro": []
    },
@@ -3660,6 +3726,17 @@
     "modulo": "Acceso seguro",
     "condicional": true,
     "descripcion": "Llave MCP: solicita y genera tu llave para usar Traza FI con un asistente de IA.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Herramientas",
+    "titulo": "Mis pagos de exámenes",
+    "ruta": "herramientas/mis-pagos-examenes",
+    "clave": "herramientas",
+    "modulo": "Herramientas",
+    "condicional": true,
+    "descripcion": "Lo que recibes por periodo por los exámenes extraordinarios y a título de suficiencia, por asignatura y con los alumnos que pagaron.",
     "centro": null,
     "rutas_centro": []
    },

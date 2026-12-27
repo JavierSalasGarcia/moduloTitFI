@@ -1,0 +1,80 @@
+modulo_titulo: Mis pagos de exámenes
+titulo: Consultar tus pagos de exámenes y los alumnos que pagaron
+subtitulo: Cuánto te corresponde por periodo, de qué asignatura sale y quiénes pagaron.
+descripcion: >-
+  Para el profesorado: por qué existe esta función, cómo se forma tu pago, qué exámenes incluye y cómo comprobarlo, por periodo y
+  por asignatura, con los alumnos que pagaron.
+cursos: [Profesores]
+# Convención del Subdirector Académico (27-dic-2026): el profesor es «Profesor Ejemplo NNNN» y los alumnos, «XXXX XXXXXXX XXXXXXXX»;
+# los importes, «$XX.00», y el periodo, 2027A. Todo es ficticio (preparar_pagos.php, pex_profesor), solo en la base local.
+datos:
+  correo: profesor.nnnn.ejemplo@uaemex.mx
+  clave: Tutorial-2026!
+antes:
+  - preparar: [profesor, "{correo}", Profesor Ejemplo NNNN, masculino, "", "{clave}"]
+  - preparar: [pex_profesor, "{correo}"]
+  - sesion: ["{correo}", "{clave}"]
+  - ocultar_importes: ""
+  - ir: ""
+pasos:
+  - decir: >-
+      La intención de esta función es que haya transparencia en los pagos de exámenes. Compruebas por tu cuenta cuánto te corresponde,
+      de qué asignatura sale cada cantidad y qué alumnos pagaron.
+    hacer:
+      - actor: [Profesor Ejemplo NNNN, Profesor]
+      - lamina: [pagos_profesor_proceso, A-1]
+      - lamina: [pagos_profesor_proceso, A-2, "cuánto"]
+      - lamina: [pagos_profesor_proceso, A-3, "asignatura"]
+      - lamina: [pagos_profesor_proceso, A-4, "alumnos"]
+  - decir: >-
+      Tu pago se forma con dos datos. Los exámenes que pagaron tus alumnos, según Servicios Escolares. Y el costo de cada tipo de
+      examen en ese periodo: extraordinario, a título de suficiencia o de segundo curso.
+    hacer:
+      - lamina: [pagos_profesor_proceso, B-1, "exámenes"]
+      - lamina: [pagos_profesor_proceso, B-2, "costo"]
+      - lamina: [pagos_profesor_proceso, B-3, "extraordinario"]
+  - decir: >-
+      Ahí mismo aparecerán también los pagos de los exámenes profesionales en los que participes, cuando estén fuera de tu horario de
+      clase. Así tendrás todos tus pagos de exámenes en un solo lugar.
+    hacer:
+      - lamina: [pagos_profesor_proceso, C-1]
+      - lamina: [pagos_profesor_proceso, C-2, "profesionales"]
+      - lamina: [pagos_profesor_proceso, C-3, "solo lugar"]
+  - decir: >-
+      En «Mis pagos de exámenes» eliges el periodo y ves tu total, con el desglose por asignatura. Si el pago se entregó por partes, ese
+      total las reúne todas.
+    hacer:
+      - sitio: "Mis pagos"
+      - menu: [Herramientas, Mis pagos de exámenes]
+      - cargar: ""
+      - resaltar: ".mpx h2"
+        voz: "periodo"
+      - quitar_resaltes: ""
+      - resaltar: ".mpx-total"
+        voz: "total"
+  - decir: >-
+      Al abrir una asignatura aparecen los alumnos que pagaron y la fecha en que lo hizo cada uno. Es la fecha del pago, no la del
+      examen.
+    hacer:
+      - quitar_resaltes: ""
+      - clic: ".mpx summary >> nth=0"
+        voz: "abrir"
+      - resaltar: ".mpx details[open] table"
+        voz: "alumnos"
+  - decir: >-
+      Cada profesor ve únicamente sus propios pagos. Los nombres de tus alumnos son datos personales: úsalos solo para comprobar tu pago
+      y no los compartas.
+    hacer:
+      - quitar_resaltes: ""
+      - lamina: [pagos_profesor_proceso, D-1]
+      - lamina: [pagos_profesor_proceso, D-2, "nombres"]
+      - lamina: [pagos_profesor_proceso, D-3, "compartas"]
+  - decir: >-
+      Compara la lista con los exámenes que aplicaste. Un examen puede faltar porque el alumno no lo ha pagado, porque el reporte de Servicios
+      Escolares aún no trae tu nombre o porque se pagó después del último reporte cargado. Y si una cantidad dice «Por definir», falta
+      fijar el costo de ese tipo de examen y todavía no se suma a tu total.
+    hacer:
+      - lamina: [pagos_profesor_proceso, E-1, "alumno"]
+      - lamina: [pagos_profesor_proceso, E-2, "nombre"]
+      - lamina: [pagos_profesor_proceso, E-3, "después"]
+      - lamina: [pagos_profesor_proceso, E-4, "Por definir"]

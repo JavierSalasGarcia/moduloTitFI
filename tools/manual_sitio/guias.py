@@ -36,7 +36,8 @@ RUTA_MODULO = {'Reinscripción': 'reinscripciones', 'Reuniones': 'reuniones', 'A
 RUTA_GUION = {'profesor/titulacion': 'titulacion/pendientes', 'coordinacion/titulacion': 'titulacion/protocolos', 'personal/titulacion': 'titulacion/gestion',
               'personal/posgrado': 'posgrado/gestion', 'profesor/posgrado': 'firmas', 'coordinacion/reinscripcion': 'reinscripciones/revision',
               'profesor/primeros_pasos': 'eventos/oficios', 'profesor/grupos': 'herramientas/asistencias', 'alumno/clases': 'herramientas/mis-asistencias',
-              'personal/clases': 'clases/administracion', 'personal/pagos': 'herramientas/pagos-examenes'}
+              'personal/clases': 'clases/administracion', 'personal/pagos': 'herramientas/pagos-examenes',
+              'profesor/pagos': 'herramientas/mis-pagos-examenes'}
 # Los cursos son listas de reproducción de YouTube; el manual es personalizado: aquí se quita la guía a los roles a los que no les habla.
 NO_PARA = {'profesor/grupos/02_justificantes_sin_pasar_lista': ['alumno'], 'profesor/grupos/03_justificantes_si_pasas_lista': ['alumno'],
            'alumno/reinscripcion/03_solicitar_altas_y_bajas': ['coordinador'],

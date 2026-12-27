@@ -64,6 +64,9 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
   Se separa con `:::roles` y lo vigila `generar.py --verificar` (`docs/MANUAL.md`, «Texto por rol»).
 - **Todos** los manuales explican cómo recibir notificaciones en Android, iPhone, Mac y PC (2026-12-25): tema `notificaciones-dispositivos.md`,
   con `pdf: siempre`. Un PDF nuevo también lo lleva.
+- **Nombres en la ayuda de los pagos de exámenes** (2026-12-27), en manual, láminas y pantallas: los alumnos van como «XXXX XXXXXXX XXXXXXXX» o con líneas
+  gruesas, nunca con un nombre, ni inventado; el profesor se llama «Profesor Ejemplo NNNN»; los importes se ven como
+  «$XX.00» (acción `ocultar_importes` del guion) y el periodo es 2027A.
 - Titulación: 28 PDF. Un manual por opción o modalidad solo para quien se titula o gradúa, y uno general por cada otro papel.
 
 ## 5. Tutoriales en video (`docs/TUTORIALES_VIDEO.md`)
