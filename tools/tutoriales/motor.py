@@ -400,6 +400,8 @@ class Grabador:
         self.ctx = self.nav.new_context(viewport={'width': ANCHO, 'height': ALTO}, device_scale_factor=ESCALA, locale='es-MX',
                                         timezone_id='America/Mexico_City', accept_downloads=True, **movil)
         self.ctx.add_init_script(CURSOR_JS)
+        # La franja «Instala Traza FI» del inicio (celular) taparía la pantalla del video: se da por cerrada.
+        self.ctx.add_init_script("try { localStorage.setItem('trazaAvisoInstalar', '1'); } catch (e) {}")
         self.ctx.route('**/__laminas/**', self._servir_lamina)
         self.pg = self.ctx.new_page()
         self.pg.set_default_timeout(20000)
@@ -1287,22 +1289,22 @@ EXPLORADOR_JS = r"""([nombre, tam]) => {
   v.id = 'tut-explorador';
   v.innerHTML = `
    <div style="position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:2147483000"></div>
-   <div style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:640px;background:#fff;border-radius:10px;
+   <div style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,94vw);background:#fff;border-radius:10px;
         box-shadow:0 20px 60px rgba(0,0,0,.35);font:14px 'Segoe UI',system-ui,sans-serif;color:#222;z-index:2147483001;overflow:hidden">
     <div style="padding:10px 16px;background:#f3f3f3;border-bottom:1px solid #ddd;font-weight:600">Abrir</div>
     <div style="display:flex;height:230px">
-     <div style="width:150px;background:#fafafa;border-right:1px solid #eee;padding:12px;line-height:2;color:#555">
+     <div style="${innerWidth < 700 ? 'display:none;' : ''}width:150px;background:#fafafa;border-right:1px solid #eee;padding:12px;line-height:2;color:#555">
       Escritorio<br><b style="color:#222">Documentos</b><br>Descargas</div>
      <div style="flex:1;padding:8px 0">
       <div style="display:flex;padding:4px 16px;color:#888;font-size:12px"><span style="flex:1">Nombre</span><span>Tamaño</span></div>
       <div id="tut-archivo" style="display:flex;align-items:center;gap:10px;padding:8px 16px">
-       <span style="background:#d93025;color:#fff;font:700 10px sans-serif;padding:3px 4px;border-radius:3px">PDF</span>
-       <span style="flex:1">${nombre}</span><span style="color:#888">${tam}</span></div>
+       <span style="background:#d93025;color:#fff;font:700 10px sans-serif;padding:3px 4px;border-radius:3px">${nombre.split('.').pop().toUpperCase()}</span>
+       <span style="flex:1;min-width:0;overflow-wrap:anywhere">${nombre}</span><span style="color:#888">${tam}</span></div>
      </div>
     </div>
     <div style="display:flex;gap:10px;align-items:center;padding:12px 16px;border-top:1px solid #eee">
      <span style="color:#666">Nombre:</span>
-     <span id="tut-nombre" style="flex:1;border:1px solid #ccc;border-radius:4px;padding:6px 8px;min-height:18px"></span>
+     <span id="tut-nombre" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #ccc;border-radius:4px;padding:6px 8px;min-height:18px"></span>
      <span id="tut-abrir" style="background:#2C5234;color:#fff;padding:7px 18px;border-radius:4px">Abrir</span>
      <span style="border:1px solid #ccc;padding:6px 14px;border-radius:4px">Cancelar</span>
     </div>

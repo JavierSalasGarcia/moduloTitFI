@@ -79,7 +79,7 @@ pasos:
       - lamina: [firmas_proceso, C-1]
       - lamina: [firmas_proceso, C-2, "computadora"]
       - lamina: [firmas_proceso, C-3, "celular"]
-      - sitio: "pantalla"
+      - sitio: ""        # sin palabra: la lámina debe verse 3 s después de «celular» y el párrafo acaba antes
       - garabato: "#pad-firma-doc"
   - decir: >-
       Si estás de acuerdo, firmas, y el turno pasa a la siguiente persona. Si algo está mal, no firmes por
