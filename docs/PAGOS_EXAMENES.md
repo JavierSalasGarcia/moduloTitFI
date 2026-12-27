@@ -41,7 +41,20 @@ por el costo unitario, el nombre del archivo (`_titulo`, `_segundo_curso`) y la 
 
 Columnas que se leen de `datos.xlsx`: `PERIODO`, `CONCEPTO`, `CLAVE_PLAN`, `PLAN_DE_ESTUDIOS`, `REFERENCIA`, `FECHA_DE_PAGO`
 (16/12/26), `MATERIA`, `PROFESOR`.
-La carrera sale de la clave del plan (ICI, ICO, IEL, IME, ISES, IIA). **De los alumnos no se guarda nada.**
+La carrera sale de la clave del plan (ICI, ICO, IEL, IME, ISES, IIA). Del alumno solo se guarda su nombre (`NOMBRE`), **cifrado** en
+`pex_pagos.alumno`, para el desglose que ve el profesor; su número de cuenta y la referencia no se guardan.
+
+## Lo que ve cada profesor: «Mis pagos de exámenes» (2026-12-27)
+
+`/herramientas/mis-pagos-examenes` (menú Herramientas; `PagosProfesor.php`, `views/mis_pagos_examenes.php`, migración 148). Solo lo suyo, por
+periodo: total, asignaturas con carrera, tipo, cantidad e importe (los mismos montos de su etiqueta) y, al hacer clic en una, los alumnos que
+pagaron y cuándo. No lleva cuaderno, renglón ni página, porque cambian según el intervalo que se haya emitido. Un tipo sin costo dice «Por definir».
+
+- **De quién es cada nombre.** El reporte solo trae el nombre del profesor y por nombre nunca se vincula solo
+  (`docs/VINCULACION_DE_CUENTAS.md`). En «Configuración» → «Lo que ve cada profesor» se confirman las coincidencias exactas con el directorio y se
+  elige a mano a los demás (`pex_profesores`). Sin confirmar, el profesor no tiene la opción en el menú y la dirección responde 404.
+- La cuenta llega a su ficha por `profesores.usuario_id` (correo verificado); quien aún no tiene cuenta los verá al registrarse.
+- **Pagos cargados antes del 27-dic-2026:** no tienen el nombre del alumno. Al volver a subir el reporte del periodo se completa, sin duplicar pagos.
 
 ## Periodo o intervalo de fechas (desde el 24-dic-2026; antes eran «cortes»)
 

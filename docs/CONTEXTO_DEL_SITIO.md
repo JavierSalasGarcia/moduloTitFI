@@ -616,3 +616,10 @@ En la pantalla de sesión de ambos Consejos, la solicitud y los antecedentes se 
 `tools/tutoriales/voz_estudio.py` en la computadora del responsable (DeepFilterNet y ffmpeg); tras volver a grabar hay que correrlo otra vez.
 Desde el mismo día todos los videos usan esa mejora (`voz_grabada.py` la aplica; a los 16 hechos se les cambió solo el audio).
 Se corre cuando el responsable lo pide, sin programarla (`docs/TUTORIALES_VIDEO.md`).
+
+### Mis pagos de exámenes (2026-12-27)
+
+`/herramientas/mis-pagos-examenes` (`Herramientas/PagosProfesor`, migración 148, `docs/PAGOS_EXAMENES.md`): cada profesor ve solo su pago por
+periodo, por asignatura, y al hacer clic los alumnos que pagaron. Aparece cuando en «Configuración» de «Pagos de exámenes» se confirma qué ficha
+del directorio es cada nombre del reporte. Desde hoy se guarda cifrado el nombre del alumno; en lo ya cargado se completa al volver a subir el
+reporte. Falta, tras el visto bueno del responsable: manual, guion y receta del MCP.

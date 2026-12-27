@@ -2,7 +2,7 @@
   "clave": "herramientas",
   "nombre": "Herramientas",
   "version": "1.2.0",
-  "descripcion": "Utilerías: el generador de QR trabaja en el navegador y no guarda nada; el observatorio de vacantes solo muestra estadísticas; «Pagos de exámenes» es de la Dirección, las Subdirecciones Académica y Administrativa y el Departamento de Contabilidad.",
+  "descripcion": "Utilerías: el generador de QR trabaja en el navegador y no guarda nada; el observatorio de vacantes solo muestra estadísticas; «Pagos de exámenes» es de la Dirección, las Subdirecciones Académica y Administrativa y el Departamento de Contabilidad, y «Mis pagos de exámenes» enseña a cada profesor solo los suyos.",
   "roles": [],
   "consulta": [
     {
@@ -23,6 +23,13 @@
       "descripcion": "Pago a profesores por exámenes extraordinarios: carga el reporte de Servicios Escolares y descarga, por periodo o por intervalo de fechas, el formato por carrera, el concentrado por profesor y las etiquetas para los sobres.",
       "palabras": "pago pagos examen examenes extraordinario extraordinarios extras profesores formato cuaderno firma concentrado etiquetas sobres fechas intervalo servicios escolares referencias EXEXTIT001",
       "condicion": "App\\Modules\\Herramientas\\PagosExamenes::puedeEntrar"
+    },
+    {
+      "ruta": "herramientas/mis-pagos-examenes",
+      "titulo": "Mis pagos de exámenes",
+      "descripcion": "Lo que recibes por periodo por los exámenes extraordinarios y a título de suficiencia, por asignatura y con los alumnos que pagaron.",
+      "palabras": "mis pago pagos examen examenes extraordinario extraordinarios titulo suficiencia cuanto dinero alumnos pagaron periodo sobre",
+      "condicion": "App\\Modules\\Herramientas\\PagosProfesor::tiene"
     }
   ],
   "menu": [
@@ -72,9 +79,44 @@
       "orden": 42,
       "descripcion": "Formatos, concentrado y etiquetas para pagar los exámenes extraordinarios a los profesores.",
       "condicion": "App\\Modules\\Herramientas\\PagosExamenes::puedeEntrar"
+    },
+    {
+      "seccion": "RECURSOS",
+      "titulo": "Mis pagos de exámenes",
+      "ruta": "herramientas/mis-pagos-examenes",
+      "roles": [
+        "admin",
+        "titular",
+        "operativo",
+        "coordinador",
+        "profesor"
+      ],
+      "orden": 43,
+      "descripcion": "Tu pago por periodo por los exámenes que aplicaste y los alumnos que pagaron en cada asignatura.",
+      "condicion": "App\\Modules\\Herramientas\\PagosProfesor::tiene"
     }
   ],
   "rutas": {
+    "GET /herramientas/mis-pagos-examenes": [
+      "App\\Modules\\Herramientas\\PagosExamenesController",
+      "misPagos"
+    ],
+    "GET /herramientas/pagos-examenes/profesores/buscar": [
+      "App\\Modules\\Herramientas\\PagosExamenesController",
+      "buscarProfesor"
+    ],
+    "POST /herramientas/pagos-examenes/profesores/confirmar": [
+      "App\\Modules\\Herramientas\\PagosExamenesController",
+      "confirmarProfesores"
+    ],
+    "POST /herramientas/pagos-examenes/profesores/asignar": [
+      "App\\Modules\\Herramientas\\PagosExamenesController",
+      "asignarProfesor"
+    ],
+    "POST /herramientas/pagos-examenes/profesores/quitar": [
+      "App\\Modules\\Herramientas\\PagosExamenesController",
+      "quitarProfesor"
+    ],
     "GET /herramientas": [
       "App\\Modules\\Herramientas\\HerramientasController",
       "index"

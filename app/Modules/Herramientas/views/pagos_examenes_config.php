@@ -1,6 +1,6 @@
 <?php
 /** Configuración de pagos de exámenes: costos, firmantes y reportes subidos de cada periodo (docs/PAGOS_EXAMENES.md). */
-/** @var array $periodos con sus cargas, del más reciente al más antiguo @var string $siguiente periodo que se propone añadir */
+/** @var array $periodos con sus cargas, del más reciente al más antiguo @var string $siguiente periodo que se propone añadir @var array $nombres PagosProfesor::nombres() */
 use App\Core\Auth;
 
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
@@ -27,6 +27,55 @@ $firmas = ['centro_costo' => ['Centro de costo', 30], 'proyecto' => ['Proyecto',
       <button class="btn" type="submit">Añadir periodo</button>
     </form>
   </section>
+  <?php if ($nombres['coinciden'] || $nombres['sin'] || $nombres['confirmados']): ?>
+  <section class="card" id="profesores">
+    <h2>Lo que ve cada profesor</h2>
+    <p style="margin:6px 0 0">Cada profesor ve en «Mis pagos de exámenes» solo lo suyo: su total por periodo, el desglose por asignatura y los alumnos que pagaron. Como el reporte solo trae nombres, confirma aquí quién es cada uno en el directorio; mientras no se confirme, no ve nada.</p>
+    <?php if ($nombres['coinciden']): $n = count($nombres['coinciden']); ?>
+    <form method="post" action="<?= e(url($base . '/profesores/confirmar')) ?>">
+      <?= $csrf ?>
+      <details>
+        <summary><?= $n === 1 ? 'Un nombre coincide' : number_format($n) . ' nombres coinciden' ?> con el directorio: revisar</summary>
+        <div class="pexc-campos" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+          <?php foreach ($nombres['coinciden'] as $reporte => $f): ?>
+          <label style="flex-direction:row;align-items:center;gap:8px;font-weight:400"><input type="checkbox" name="pares[]" value="<?= e($f['id'] . '|' . $reporte) ?>" checked><span><?= e((string) $reporte) ?><br><small class="texto-suave"><?= e($f['nombre']) ?></small></span></label>
+          <?php endforeach; ?>
+        </div>
+      </details>
+      <div class="pexc-fila"><button class="btn btn-primario" type="submit">Confirmar los marcados</button></div>
+    </form>
+    <?php endif; ?>
+    <?php if ($nombres['sin']): ?>
+    <details>
+      <summary><?= number_format(count($nombres['sin'])) ?> sin coincidencia exacta: elegir quién es</summary>
+      <?php foreach ($nombres['sin'] as $reporte): ?>
+      <form class="pexc-fila" method="post" action="<?= e(url($base . '/profesores/asignar')) ?>">
+        <?= $csrf ?>
+        <input type="hidden" name="nombre" value="<?= e($reporte) ?>">
+        <div style="flex:1 1 320px"><strong><?= e($reporte) ?></strong>
+          <?php $campo = 'profesor_id'; $url = url($base . '/profesores/buscar'); $seleccion = []; $id = ''; $max = 1; $libre = false; $valor = 'id'; $placeholder = 'Escribe el nombre en el directorio…'; $etiqueta = 'Profesor del directorio para ' . $reporte;
+          include dirname(__DIR__, 3) . '/Views/selector_personas.php'; ?>
+        </div>
+        <button class="btn" type="submit">Guardar</button>
+      </form>
+      <?php endforeach; ?>
+    </details>
+    <?php endif; ?>
+    <?php if ($nombres['confirmados']): ?>
+    <details>
+      <summary><?= number_format(count($nombres['confirmados'])) ?> confirmados</summary>
+      <?php foreach ($nombres['confirmados'] as $x): ?>
+      <form class="pexc-fila" method="post" action="<?= e(url($base . '/profesores/quitar')) ?>">
+        <?= $csrf ?>
+        <input type="hidden" name="nombre" value="<?= e($x['nombre']) ?>">
+        <span style="flex:1 1 280px"><?= e($x['nombre']) ?><br><small class="texto-suave"><?= e($x['ficha']) ?></small></span>
+        <button class="btn btn-mini" type="submit">Quitar</button>
+      </form>
+      <?php endforeach; ?>
+    </details>
+    <?php endif; ?>
+  </section>
+  <?php endif; ?>
   <?php foreach ($periodos as $p): ?>
   <section class="card" id="p<?= e($p['periodo']) ?>">
     <h2><?= e($p['periodo']) ?></h2>

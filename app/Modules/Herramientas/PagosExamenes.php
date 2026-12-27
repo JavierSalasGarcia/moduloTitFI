@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Modules\Herramientas;
 
 use App\Core\Auth;
+use App\Core\Cifrado;
 use App\Core\Database;
 use App\Modules\Titulacion\Services\Autoridades;
 use RuntimeException;
@@ -12,7 +13,8 @@ use XMLReader;
 /**
  * Pagos de exámenes extraordinarios (docs/PAGOS_EXAMENES.md). Lee el libro que exporta el reporte de referencias de Control
  * Escolar, lo suma por carrera, profesor y materia, y con eso arma los cuadernos de firma, el concentrado y las etiquetas.
- * Del archivo solo se conservan esas sumas: nombres y números de cuenta de alumnos se descartan al leerlo.
+ * De cada pago se conserva el nombre del alumno, cifrado, para que el profesor vea quién pagó (PagosProfesor); el número de cuenta,
+ * la referencia y lo demás se descartan al leerlo.
  */
 final class PagosExamenes
 {
@@ -132,8 +134,8 @@ final class PagosExamenes
 
     /**
      * Lee el libro «datos.xlsx» del reporte. Solo cuenta los pagos de examen extraordinario que ya tienen profesor.
-     * @return array<string,array{pagos:array<string,array{0:string,1:string,2:string,3:string,4:?string}>,otros:int,sin_profesor:int}> por
-     *         periodo; en `pagos`, por la huella de cada pago: tipo, carrera, profesor, materia y fecha de pago
+     * @return array<string,array{pagos:array<string,array{0:string,1:string,2:string,3:string,4:?string,5:string}>,otros:int,sin_profesor:int}> por
+     *         periodo; en `pagos`, por la huella de cada pago: tipo, carrera, profesor, materia, fecha de pago y nombre del alumno
      */
     public static function leerExcel(string $ruta, string $nombre): array
     {
@@ -204,7 +206,7 @@ final class PagosExamenes
                         } elseif ($profesor === '' || $profesor === 'N/A') {
                             $res[$periodo]['sin_profesor']++;
                         } else {
-                            $pago = [$tipo, self::carrera($d('CLAVE_PLAN'), $d('PLAN_DE_ESTUDIOS')), mb_substr($profesor, 0, 160), mb_substr(mb_strtoupper($d('MATERIA')), 0, 200), self::fechaReporte($d('FECHA_DE_PAGO'))];
+                            $pago = [$tipo, self::carrera($d('CLAVE_PLAN'), $d('PLAN_DE_ESTUDIOS')), mb_substr($profesor, 0, 160), mb_substr(mb_strtoupper($d('MATERIA')), 0, 200), self::fechaReporte($d('FECHA_DE_PAGO')), mb_substr($d('NOMBRE'), 0, 160)];
                             $ref = $d('REFERENCIA') !== '' ? $d('REFERENCIA') : $d('NUMERO_DE_CUENTA') . '/' . $d('CLAVE_MATERIA') . '/' . $d('MATERIA') . '/' . $d('FECHA_DE_PAGO');
                             $res[$periodo]['pagos'][self::huella($periodo, $ref)] = $pago;
                         }
@@ -250,9 +252,9 @@ final class PagosExamenes
 
     /**
      * Agrega los pagos del archivo que no estaban en el periodo. Un periodo nuevo hereda costo, centro de costo, proyecto y
-     * firmantes del más reciente.
+     * firmantes del más reciente. A los que ya estaban sin el nombre del alumno se les completa.
      * @param array{pagos:array<string,array<int,?string>>,otros:int,sin_profesor:int} $datos
-     * @return array{nuevos:int,repetidos:int,atrasados:int,hasta:?string,estrena:bool} `atrasados`: nuevos con fecha de pago igual o
+     * @return array{nuevos:int,repetidos:int,completados:int,atrasados:int,hasta:?string,estrena:bool} `atrasados`: nuevos con fecha de pago igual o
      *         anterior a `hasta`, la última que ya estaba cargada; `estrena`: periodo nuevo, con los costos del anterior
      */
     public static function guardar(string $periodo, array $datos, ?int $usuarioId): array
@@ -263,12 +265,20 @@ final class PagosExamenes
         $pdo = Database::pdo();
         $pdo->beginTransaction();
         try {
-            $ya = array_flip(array_column(Database::todas('SELECT huella FROM pex_pagos WHERE periodo = ?', [$periodo]), 'huella'));
+            $ya = array_column(Database::todas('SELECT huella, alumno IS NULL AS sin_alumno FROM pex_pagos WHERE periodo = ?', [$periodo]), 'sin_alumno', 'huella');
+            $completados = 0;
+            $completar = $pdo->prepare('UPDATE pex_pagos SET alumno = ? WHERE periodo = ? AND huella = ?');
+            foreach (array_intersect_key($datos['pagos'], array_filter($ya)) as $h => $p) {
+                if (($p[5] ?? '') !== '') {
+                    $completar->execute([Cifrado::cifrar($p[5], PagosProfesor::CONTEXTO), $periodo, (string) $h]);
+                    $completados++;
+                }
+            }
             $nuevos = array_diff_key($datos['pagos'], $ya);
             $repetidos = count($datos['pagos']) - count($nuevos);
             if (!$nuevos) {
-                $pdo->rollBack();
-                return ['nuevos' => 0, 'repetidos' => $repetidos, 'atrasados' => 0, 'hasta' => null, 'estrena' => false];
+                $pdo->commit();
+                return ['nuevos' => 0, 'repetidos' => $repetidos, 'completados' => $completados, 'atrasados' => 0, 'hasta' => null, 'estrena' => false];
             }
             $estrena = !Database::una('SELECT periodo FROM pex_periodos WHERE periodo = ?', [$periodo]);
             if ($estrena) {
@@ -282,13 +292,14 @@ final class PagosExamenes
             $carga = (int) $pdo->lastInsertId();
             foreach (array_chunk($nuevos, 200, true) as $lote) {
                 $v = [];
-                foreach ($lote as $h => [$tipo, $carrera, $profesor, $materia, $fecha]) {
-                    array_push($v, $periodo, (string) $h, $carga, $tipo, isset(self::CARRERAS[$carrera]) ? $carrera : 'OTR', $profesor, $materia, $fecha);
+                foreach ($lote as $h => $p) {
+                    [$tipo, $carrera, $profesor, $materia, $fecha] = $p;
+                    array_push($v, $periodo, (string) $h, $carga, $tipo, isset(self::CARRERAS[$carrera]) ? $carrera : 'OTR', $profesor, $materia, $fecha, ($p[5] ?? '') !== '' ? Cifrado::cifrar($p[5], PagosProfesor::CONTEXTO) : null);
                 }
-                $pdo->prepare('INSERT INTO pex_pagos (periodo, huella, corte_id, tipo, carrera, profesor, materia, fecha_pago) VALUES ' . implode(',', array_fill(0, count($lote), '(?,?,?,?,?,?,?,?)')))->execute($v);
+                $pdo->prepare('INSERT INTO pex_pagos (periodo, huella, corte_id, tipo, carrera, profesor, materia, fecha_pago, alumno) VALUES ' . implode(',', array_fill(0, count($lote), '(?,?,?,?,?,?,?,?,?)')))->execute($v);
             }
             $pdo->commit();
-            return ['nuevos' => count($nuevos), 'repetidos' => $repetidos, 'atrasados' => $atrasados, 'hasta' => $hasta, 'estrena' => $estrena];
+            return ['nuevos' => count($nuevos), 'repetidos' => $repetidos, 'completados' => $completados, 'atrasados' => $atrasados, 'hasta' => $hasta, 'estrena' => $estrena];
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
@@ -361,7 +372,7 @@ final class PagosExamenes
     }
 
     /** Orden alfabético en español. @return callable(string,string):int */
-    private static function comparador(): callable
+    public static function comparador(): callable
     {
         $col = class_exists(\Collator::class) ? new \Collator('es_MX') : null;
         return static fn(string $a, string $b): int => $col ? (int) $col->compare($a, $b) : strcmp($a, $b);

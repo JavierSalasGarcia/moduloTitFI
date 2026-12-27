@@ -179,6 +179,7 @@ final class PagosExamenesController extends Controller
                 $nuevos += $r['nuevos'];
                 $avisos = array_filter([
                     $r['repetidos'] ? $r['repetidos'] . ' ya estaban' : '',
+                    $r['completados'] ? 'se completó el nombre del alumno en ' . $r['completados'] : '',
                     $datos['sin_profesor'] ? $datos['sin_profesor'] . ' sin profesor en el reporte, que entrarán cuando lo tengan y vuelvas a subirlo' : '',
                     $datos['otros'] ? $datos['otros'] . ' de otro tipo de examen' : '',
                 ]);
@@ -205,7 +206,62 @@ final class PagosExamenesController extends Controller
     public function configuracion(): void
     {
         $this->acceso();
-        $this->vista('pagos_examenes_config', ['titulo' => 'Configuración de pagos de exámenes', 'periodos' => PagosExamenes::periodos(), 'siguiente' => PagosExamenes::periodoSiguiente()]);
+        $this->vista('pagos_examenes_config', ['titulo' => 'Configuración de pagos de exámenes', 'periodos' => PagosExamenes::periodos(), 'siguiente' => PagosExamenes::periodoSiguiente(), 'nombres' => PagosProfesor::nombres()]);
+    }
+
+    /** Lo que ve cada profesor: solo sus propios pagos, por periodo, con los alumnos que pagaron. */
+    public function misPagos(): void
+    {
+        header('Cache-Control: no-store, private, max-age=0');
+        $pagos = PagosProfesor::tiene() ? PagosProfesor::de((int) Auth::id()) : $this->noExiste();
+        $pedido = (string) ($_GET['periodo'] ?? '');
+        $periodo = $pedido === '' ? (string) array_key_first($pagos) : $pedido;
+        if (!isset($pagos[$periodo])) {
+            $this->noExiste();
+        }
+        $this->vista('mis_pagos_examenes', ['titulo' => 'Mis pagos de exámenes', 'periodos' => array_map('strval', array_keys($pagos)), 'periodo' => $periodo, 'pago' => $pagos[$periodo]]);
+    }
+
+    /** Confirma las coincidencias marcadas entre los nombres del reporte y el directorio de profesores. */
+    public function confirmarProfesores(): void
+    {
+        $this->acceso();
+        $this->configurar(static function (): array {
+            $n = PagosProfesor::confirmar(array_map('strval', (array) ($_POST['pares'] ?? [])), (int) Auth::id());
+            if (!$n) {
+                throw new \RuntimeException('Deja marcado al menos un profesor.');
+            }
+            return ['confirmar_profesores', (string) $n, 'Listo: ' . $n . ($n === 1 ? ' profesor ya puede' : ' profesores ya pueden') . ' ver sus pagos al entrar con su cuenta.', 'profesores'];
+        }, 'profesores');
+    }
+
+    public function asignarProfesor(): void
+    {
+        $this->acceso();
+        $this->configurar(static function (): array {
+            $nombre = trim((string) ($_POST['nombre'] ?? ''));
+            $id = (int) ($_POST['profesor_id'] ?? 0);
+            PagosProfesor::asignar($nombre, $id, (int) Auth::id());
+            return ['asignar_profesor', $nombre . ' · ficha ' . $id, 'Se guardó quién es ' . $nombre . '.', 'profesores'];
+        }, 'profesores');
+    }
+
+    public function quitarProfesor(): void
+    {
+        $this->acceso();
+        $this->configurar(static function (): array {
+            $nombre = trim((string) ($_POST['nombre'] ?? ''));
+            PagosProfesor::quitar($nombre);
+            return ['quitar_profesor', $nombre, $nombre . ' ya no está confirmado y dejó de ver esos pagos.', 'profesores'];
+        }, 'profesores');
+    }
+
+    public function buscarProfesor(): void
+    {
+        $this->acceso();
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['personas' => PagosProfesor::buscar((string) ($_GET['q'] ?? ''))], JSON_UNESCAPED_UNICODE);
+        exit;
     }
 
     public function agregarPeriodo(): void
@@ -254,7 +310,7 @@ final class PagosExamenesController extends Controller
         } catch (\RuntimeException $e) {
             flash('error', $e->getMessage());
         }
-        redirigir(self::RUTA . '/configuracion' . ($ancla !== '' ? '#p' . $ancla : ''));
+        redirigir(self::RUTA . '/configuracion' . ($ancla === '' ? '' : '#' . (PagosExamenes::periodoValido($ancla) ? 'p' : '') . $ancla));
     }
 
     /** Deshace la última carga de un periodo. */

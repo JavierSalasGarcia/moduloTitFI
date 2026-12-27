@@ -1,5 +1,5 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-25 19:40)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-27 10:24)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
@@ -4953,19 +4953,21 @@ CREATE TABLE IF NOT EXISTS ayuda_videos (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------------------------------------
--- migrations/147_ayuda_videos.sql
+-- migrations/148_pagos_examenes_profesor.sql
 -- ------------------------------------------------------------------------------------------------------------
--- Enlaces a los videos de los tutoriales en YouTube, por indirección con token no adivinable (migración repetible).
--- La ayuda, las páginas del sitio y el PDF enlazan a /ayuda/video/<token>, donde el token es una cadena alfanumérica
--- aleatoria (no el número de guía), para que nadie abra el video de otra guía adivinando la dirección. La tabla guarda,
--- por guía, su token fijo y la URL real de YouTube, que puede cambiar al re-subir el video sin tocar páginas ni el PDF.
--- Si no hay URL, la redirección muestra «video en preparación». El servicio tolera que la tabla aún no exista.
-CREATE TABLE IF NOT EXISTS ayuda_videos (
-  guia           VARCHAR(16)  NOT NULL PRIMARY KEY,
-  token          VARCHAR(32)  NOT NULL,
-  titulo         VARCHAR(255) NOT NULL DEFAULT '',
-  url            TEXT         NULL,
-  actualizado_en DATETIME     NULL,
-  UNIQUE KEY uk_ayuda_videos_token (token)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- «Mis pagos de exámenes» (docs/PAGOS_EXAMENES.md): el profesor ve lo suyo por periodo y qué alumnos pagaron. De cada pago se
+-- guarda el nombre del alumno, cifrado. pex_profesores dice de qué ficha del directorio es cada nombre del reporte; una persona
+-- autorizada lo confirma y sin esa confirmación el profesor no ve nada. Repetible.
+SET @s = (SELECT IF(COUNT(*) = 0, "ALTER TABLE pex_pagos ADD COLUMN alumno VARCHAR(600) CHARACTER SET ascii NULL COMMENT 'Nombre del alumno, cifrado (pex_pagos.alumno)', ADD KEY ix_pex_pago_profesor (profesor)", 'DO 0')
+          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'pex_pagos' AND COLUMN_NAME = 'alumno');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
+
+CREATE TABLE IF NOT EXISTS pex_profesores (
+  nombre VARCHAR(160) NOT NULL PRIMARY KEY COMMENT 'Como viene en el reporte',
+  profesor_id INT UNSIGNED NOT NULL,
+  confirmado_por INT UNSIGNED NULL,
+  confirmado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY ix_pex_profesor (profesor_id),
+  CONSTRAINT fk_pex_profesor_ficha FOREIGN KEY (profesor_id) REFERENCES profesores (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 
