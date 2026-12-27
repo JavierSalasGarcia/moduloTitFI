@@ -355,7 +355,7 @@
     if (!host.herramientas) { franja('Tu programa no permite guardar desde el lienzo. Pídele al asistente en el chat que lo guarde.'); return; }
     if (!a.asunto || !lleno(a.cuerpo_html) || a.dest_nombre.length < 3) { mostrar(false); franja('Falta ' + (!a.asunto ? 'el asunto' : a.dest_nombre.length < 3 ? 'el destinatario' : 'el contenido') + ' del oficio.'); return; }
     if ($('dest_correo').value && !$('dest_correo').checkValidity()) { mostrar(false); franja('El correo del destinatario no es válido.'); return; }
-    if (doc.oficio_id) a.version = doc.version; else a.plantilla = 'libre';
+    if (doc.oficio_id) a.version = doc.version; else { a.plantilla = 'libre'; a.origen = 'lienzo'; }
     var args = { ruta: 'oficios/subdireccion' + (doc.oficio_id ? '/' + doc.oficio_id : ''), campos: a }, foto = huella();
     ocupado = true; estado('Preparando…');
     herramienta('trazafi_enviar', args).then(function (r) {

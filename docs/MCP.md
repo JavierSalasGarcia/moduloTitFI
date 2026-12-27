@@ -61,6 +61,9 @@ Pantalla dentro del chat (extensión MCP Apps, `io.modelcontextprotocol/ui`) don
   `consejos.gestor`. A las demás llaves no les aparecen ni las herramientas ni el recurso. Cada quien entra con su propia llave.
 - `trazafi_oficio_lienzo` abre el lienzo con lo que redactó el asistente o, con `oficio_id`, con un borrador de oficio libre ya guardado. Los oficios en
   firma, los de lote y los justificantes no se abren ahí. `trazafi_oficio_vista` la usa el lienzo para las páginas del PDF (Ghostscript, PNG).
+- **Se abre siempre, sin pedirlo** (2026-12-27): lo dicen las instrucciones, la herramienta y la receta. Además, si el programa declaró al conectarse que muestra
+  lienzos y el asistente intenta crear un oficio con `trazafi_enviar`, no se guarda y se le manda abrir el lienzo. `origen` = `lienzo` (lo manda la página) o
+  `sin_lienzo` (solo si la persona no lo quiere). En los programas que no muestran lienzos no cambia nada.
 - Ambas pasan por el `Router` a `POST /oficios/subdireccion/previa`, marcada `previa`: no guarda nada.
 - **Guardar** es el `trazafi_enviar` de siempre, con su código: el lienzo pide el código, muestra qué se hará y lo confirma cuando la persona pulsa
   «Sí, guardar». Queda como borrador, sin número y sin avisar a nadie; ahí lo ve toda el área. Desde el lienzo no se envía a firma.

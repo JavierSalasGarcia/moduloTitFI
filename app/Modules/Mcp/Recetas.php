@@ -144,10 +144,10 @@ T,
                 'controlador' => 'app/Modules/Oficios/SubdireccionController.php',
                 'campos' => ['serie', 'plantilla', 'asunto', 'cuerpo_html', 'dest_nombre', 'dest_cargo', 'dest_correo', 'ccp'],
                 'texto' => <<<'T'
+SI TIENES trazafi_oficio_lienzo (Subdirección Académica): identifica al destinatario con trazafi_personas y ábrelo siempre, sin que te lo pidan. La persona revisa, edita y guarda ahí; no sigas los pasos 1 a 4.
 1. Abre oficios/subdireccion/nuevo: el formulario muestra las series (áreas) en las que la persona puede redactar.
 2. Identifica al destinatario con trazafi_personas para no equivocar nombre, cargo ni correo.
-3. Si tienes trazafi_oficio_lienzo (Subdirección Académica), úsala en lugar de los pasos 3 y 4: la persona ve el oficio, lo edita y lo guarda ahí.
-   Si no, trazafi_enviar con ruta "oficios/subdireccion" y campos:
+3. trazafi_enviar con ruta "oficios/subdireccion" y campos:
    - serie: el área que emite, con el valor que muestra el formulario
    - plantilla: "libre"
    - asunto

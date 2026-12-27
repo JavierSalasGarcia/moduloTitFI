@@ -44,7 +44,7 @@ final class LienzoOficio
         return [
             ['name' => 'trazafi_oficio_lienzo', 'title' => 'Lienzo de oficio',
                 'description' => 'Muestra un oficio en un lienzo donde la persona lo ve como quedará impreso y lo edita ANTES de que exista en Traza FI. No guarda nada: la persona lo guarda como borrador desde el propio lienzo. '
-                    . 'Úsala siempre que pida redactar o revisar un oficio. Identifica antes al destinatario con trazafi_personas. '
+                    . 'Llámala SIEMPRE y de inmediato cuando pida redactar, hacer, corregir o revisar un oficio, aunque no mencione el lienzo: no preguntes si la abres ni escribas el oficio en el chat. Si falta un dato, ábrela con lo que haya y deja el resto vacío. Identifica antes al destinatario con trazafi_personas. '
                     . 'Para aplicar un cambio que pida en el chat, vuelve a llamarla con el oficio completo, partiendo de la última versión editada que el lienzo te comparte; si ya tiene oficio_id, inclúyelo.',
                 'inputSchema' => ['type' => 'object', 'properties' => $campos], 'annotations' => $lectura,
                 '_meta' => ['ui' => ['resourceUri' => self::URI, 'visibility' => ['model', 'app']], 'ui/resourceUri' => self::URI,

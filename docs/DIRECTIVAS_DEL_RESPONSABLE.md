@@ -130,6 +130,7 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 - **El alumnado no recibe datos de otros alumnos** en ninguna lista, en el sitio ni por MCP (`BuscadorPersonas::soloAlumno` y `sinCompaneros`).
   La restricción es solo para cuentas cuyo único papel es alumno: **a personal, coordinaciones y profesorado no se les reduce nada**. Toda lista
   nueva de personas usa ese filtro, y en el servidor también se valida lo que se recibe.
+- **El lienzo de oficios se abre siempre** que se pide redactar un oficio, sin que la persona lo mencione (2026-12-27).
 - Lo leído del sitio se entrega marcado como texto ajeno. No recomendar la aprobación automática de acciones en el asistente.
 
 ## 8. Cómo se prueba
