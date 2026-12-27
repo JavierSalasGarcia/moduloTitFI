@@ -628,3 +628,8 @@ reporte. Ayuda del profesorado: guía y video 40, láminas `pagos_profesor_proce
 
 `Mcp/LienzoOficio`, `Mcp/lienzo/lienzo.html`, MCP 1.16.0 (`docs/MCP.md`, «Lienzo de oficios»): quien redacta oficios de la Subdirección los ve y edita
 dentro del chat antes de guardarlos como borrador; muestra el PDF real. Sin migración. El manual no se tocó (se actualiza cuando se pide).
+
+### «Mi perfil» del alumnado: guardar y solicitar un cambio (2026-12-27)
+
+`Perfil/views/index.php` y `PerfilController::tratamiento()`: el botón de guardar solo sale si falta el grado o el género («Guardar grado» si solo falta
+el grado, que es opcional); si no cambió nada, el mensaje lo dice en vez de confirmar. «Solicitar un cambio» sale abierto cuando ya hay género. Sin migración.

@@ -17,19 +17,23 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
   <?php if ($restringido !== null): ?><p class="flash flash-alerta" role="note"><strong>Estos datos solo se pueden ingresar una vez.</strong> Para cambiar uno ya capturado, pide el cambio abajo; lo valida la Administración o la Subdirección Académica.<?php if ($restringido === 'alumno'): ?> Tu semestre sí lo puedes actualizar tú.<?php endif; ?></p><?php endif; ?>
   <form method="post" action="<?= url('perfil/tratamiento') ?>" class="formulario" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
     <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>">
-    <label>Grado académico<input type="text" name="grado" <?= $fijo('grado') ?> maxlength="30" list="grados-lista" value="<?= e((string) ($usuarioPerfil['grado'] ?? '')) ?>" placeholder="Ej. Dr., Mtra., Ing."></label>
+    <label>Grado académico<?= $restringido !== null ? ' (solo si ya tienes un título)' : '' ?><input type="text" name="grado" <?= $fijo('grado') ?> maxlength="30" list="grados-lista" value="<?= e((string) ($usuarioPerfil['grado'] ?? '')) ?>" placeholder="<?= $restringido !== null ? 'Déjalo vacío si aún estudias' : 'Ej. Dr., Mtra., Ing.' ?>"></label>
     <label>Género<select name="genero" <?= $fijo('genero') ?>><option value="">Sin indicar</option><option value="masculino" <?= ($usuarioPerfil['genero'] ?? '') === 'masculino' ? 'selected' : '' ?>>Masculino</option><option value="femenino" <?= ($usuarioPerfil['genero'] ?? '') === 'femenino' ? 'selected' : '' ?>>Femenino</option><option value="no_binario" <?= ($usuarioPerfil['genero'] ?? '') === 'no_binario' ? 'selected' : '' ?>>No binario</option></select></label>
     <?php if (!empty($profesor)): ?>
     <label>Número de empleado<input type="text" name="num_empleado" <?= $fijo('num_empleado') ?> inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" value="<?= e((string) ($profesor['num_empleado'] ?? '')) ?>"></label>
     <label>Plaza<select name="categoria" <?= $fijo('categoria') ?>><option value="">Sin indicar</option><?php foreach (\App\Core\Profesores::CATEGORIAS as $k => $n): ?><option value="<?= e($k) ?>" <?= ($profesor['categoria'] ?? '') === $k ? 'selected' : '' ?>><?= e($n) ?></option><?php endforeach; ?></select></label>
     <?php endif; ?>
-    <button class="btn btn-primario" type="submit">Guardar</button>
+    <?php // Alumnado: el botón solo aparece si queda algo por capturar y dice qué guarda; lo ya capturado va por «Solicitar un cambio».
+    $faltaGrado = empty($datosActuales['grado']); $faltaGenero = empty($datosActuales['genero']);
+    if ($restringido === null || $faltaGrado || $faltaGenero): ?>
+    <button class="btn <?= $restringido !== null && !$faltaGenero ? '' : 'btn-primario' ?>" type="submit"><?= $restringido !== null && !$faltaGenero ? 'Guardar grado' : 'Guardar' ?></button>
+    <?php endif; ?>
     <datalist id="grados-lista"><?php foreach (\App\Core\Persona::GRADOS as $g): ?><option value="<?= e($g) ?>"><?php endforeach; ?></datalist>
   </form>
   <?php if ($cambioDatos): ?>
     <p class="texto-suave" style="margin:12px 0 0">Tienes un cambio esperando validación, enviado el <?= e(fecha_corta((string) $cambioDatos['creado_en'])) ?>.</p>
   <?php elseif ($restringido !== null): ?>
-  <details style="margin-top:14px"><summary>Solicitar un cambio</summary>
+  <details style="margin-top:14px" <?= $faltaGenero ? '' : 'open' ?>><summary><strong>Solicitar un cambio</strong></summary>
     <form method="post" action="<?= url('perfil/solicitar-cambio') ?>" class="formulario" style="margin-top:10px">
       <input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>">
       <p class="texto-suave" style="margin-top:0">Modifica solo lo que esté mal y explica por qué.</p>

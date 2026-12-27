@@ -105,10 +105,15 @@ final class PerfilController extends Controller
         }
         // Alumnado: lo ya capturado no cambia aquí; se pide con «Solicitar un cambio».
         if (DatosRequeridos::tipo() === 'alumno') {
-            foreach (Cambios::actuales((int) Auth::id()) as $k => $v) {
+            $actuales = Cambios::actuales((int) Auth::id());
+            foreach ($actuales as $k => $v) {
                 if (array_key_exists($k, $datos) && $v !== '') {
                     $datos[$k] = $v;
                 }
+            }
+            if (trim($datos['grado']) === $actuales['grado'] && $datos['genero'] === $actuales['genero']) {
+                flash('error', 'No se guardó ningún cambio. Para cambiar un dato ya capturado usa «Solicitar un cambio» y pulsa «Enviar a validación».');
+                redirigir('perfil#datos');
             }
         }
         try {
