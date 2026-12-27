@@ -48,6 +48,28 @@ use App\Core\Auth;
     sig.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
+  // Un solo audio a la vez: al tocar otro botón se detiene el anterior; al tocar el mismo, se para.
+  var sonando = null, botonSonando = null;
+  function callar() {
+    if (sonando) { sonando.onended = sonando.onerror = null; sonando.pause(); }
+    if (botonSonando) botonSonando.textContent = botonSonando.getAttribute('data-rotulo');
+    sonando = botonSonando = null;
+  }
+  function escuchar(li, boton, ruta) {
+    if (actual) return;
+    var mismo = botonSonando === boton;
+    callar();
+    if (mismo) return;
+    boton.setAttribute('data-rotulo', boton.textContent);
+    boton.textContent = '■ Parar';
+    msg(li, '');
+    var a = new Audio(base + ruta + li.getAttribute('data-clave') + '?t=' + Date.now());
+    sonando = a; botonSonando = boton;
+    function falla() { if (sonando === a) { callar(); msg(li, 'No se pudo reproducir; recarga la página.'); } }
+    a.onended = callar; a.onerror = falla;
+    a.play().catch(falla);
+  }
+
   function msg(li, t) { li.querySelector('.vt-msg').textContent = t; }
 
   function microfono() {
@@ -88,6 +110,7 @@ use App\Core\Auth;
   }
 
   function iniciar(li) {
+    callar();
     microfono().then(function () { return cuenta(3); }).then(function () {
       var partes = [];
       grabadora = new MediaRecorder(flujo, tipo ? { mimeType: tipo, audioBitsPerSecond: 128000 } : undefined);
@@ -125,6 +148,7 @@ use App\Core\Auth;
         li.classList.remove('vt-falta', 'vt-cambio'); li.classList.add('vt-grabado');
         li.querySelector('[data-estado]').textContent = 'Grabado';
         li.querySelector('[data-escuchar]').hidden = false;
+        li.querySelector('[data-estudio]').hidden = true;   // era de la toma anterior
         boton.textContent = 'Volver a grabar';
         msg(li, 'Guardado.');
         if (!antes && hechos) hechos.textContent = +hechos.textContent + 1;
@@ -141,9 +165,9 @@ use App\Core\Auth;
       iniciar(li);
     });
     li.querySelector('[data-escuchar]').addEventListener('click', function () {
-      if (actual) return;
-      new Audio(base + '/audio/' + li.getAttribute('data-clave') + '?t=' + Date.now()).play();
+      escuchar(li, this, '/audio/');
     });
+    li.querySelector('[data-estudio]').addEventListener('click', function () { escuchar(li, this, '/estudio/'); });
   });
 })();
 </script>

@@ -49,7 +49,7 @@ final class VozController extends Controller
         $tomas = Voz::tomas();
         $this->microfono();
         $this->vista('video', ['titulo' => 'Video ' . $v['numero'] . ': ' . $v['titulo'], 'video' => $v, 'n' => (int) $n,
-            'total' => count($videos), 'tomas' => $tomas, 'estados' => Voz::estados($v, $tomas)]);
+            'total' => count($videos), 'tomas' => $tomas, 'estados' => Voz::estados($v, $tomas), 'estudios' => Voz::estudios($tomas)]);
     }
 
     public function grabar(): void
@@ -69,15 +69,27 @@ final class VozController extends Controller
     {
         $this->guardia();
         $a = Voz::archivo($clave);
-        if (!$a || !is_file($a[0])) {
+        $this->enviar($a[0] ?? null, $a[1] ?? '');
+    }
+
+    /** La misma toma, limpia y ecualizada (tools/tutoriales/voz_estudio.py). */
+    public function estudio(string $clave): void
+    {
+        $this->guardia();
+        $this->enviar(Voz::estudios(Voz::tomas())[$clave] ?? null, 'm4a');
+    }
+
+    private function enviar(?string $ruta, string $ext): never
+    {
+        if ($ruta === null || !is_file($ruta)) {
             http_response_code(404);
             exit;
         }
-        header('Content-Type: ' . ($a[1] === 'm4a' ? 'audio/mp4' : 'audio/' . $a[1]));
-        header('Content-Length: ' . filesize($a[0]));
+        header('Content-Type: ' . ($ext === 'm4a' ? 'audio/mp4' : 'audio/' . $ext));
+        header('Content-Length: ' . filesize($ruta));
         header('Cache-Control: private, no-store');
         header('X-Content-Type-Options: nosniff');
-        readfile($a[0]);
+        readfile($ruta);
         exit;
     }
 

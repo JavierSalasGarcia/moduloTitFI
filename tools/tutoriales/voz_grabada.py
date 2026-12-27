@@ -22,6 +22,8 @@ sys.path.insert(0, AQUI)
 import motor  # noqa: E402
 
 CRUDO = os.path.join(motor.VOZ_GRABADA, 'crudo')
+# storage/ vive fuera de public_html; con ruta absoluta porque el servidor no lista carpetas con «../».
+REMOTA = '/storage/tutoriales_voz/'
 CATALOGO = os.path.join(motor.RAIZ, 'app', 'Modules', 'VozTutoriales', 'narraciones.json')
 FILTROS = ('highpass=f=70,lowpass=f=12000,afftdn=nr=12:nf=-40:tn=1,'
            # Solo se quita el silencio largo de los bordes, con margen (0.25 s antes de la primera palabra y 0.4 s
@@ -31,7 +33,7 @@ FILTROS = ('highpass=f=70,lowpass=f=12000,afftdn=nr=12:nf=-40:tn=1,'
            'loudnorm=I=-18:TP=-1.5:LRA=11')
 
 
-def traer(local):
+def traer(local, borrar_viejas=True):
     """Copia a CRUDO las tomas cuyo .json cambió. Devuelve {clave: metadatos}."""
     os.makedirs(CRUDO, exist_ok=True)
     if local:
@@ -43,10 +45,7 @@ def traer(local):
         sys.path.insert(0, os.path.join(motor.RAIZ, 'tools', 'subir'))
         import subir
         f = subir.conectar()
-        try:
-            nombres = [n for n, at in f.mlsd('storage/tutoriales_voz') if at.get('type') == 'file']
-        except Exception:
-            nombres = []
+        nombres = [n for n, at in f.mlsd(REMOTA.rstrip('/')) if at.get('type') == 'file']
         leidos = [0]
 
         def leer(n):
@@ -54,7 +53,7 @@ def traer(local):
             leidos[0] += 1
             if leidos[0] % 60 == 0:
                 subir.reconectar(f)
-            return subir.leer_remoto(f, 'storage/tutoriales_voz/' + n)
+            return subir.leer_remoto(f, REMOTA + n)
     tomas, nuevas = {}, 0
     for n in sorted(x for x in nombres if x.endswith('.json')):
         clave = n[:-5]
@@ -79,7 +78,7 @@ def traer(local):
         nuevas += 1
     if f:
         f.quit()
-    if tomas:
+    if tomas and borrar_viejas:
         depurar(tomas)
     print('%d tomas en Traza FI, %d nuevas o cambiadas' % (len(tomas), nuevas))
     return tomas

@@ -1,7 +1,7 @@
 {
   "clave": "voztutoriales",
   "nombre": "Voz de los tutoriales",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "descripcion": "El Subdirector Académico graba, párrafo por párrafo, la narración de los videos tutoriales; el motor de los videos usa su voz.",
   "roles": [],
   "menu": [
@@ -37,6 +37,10 @@
     "GET /herramientas/voz-tutoriales/audio/{clave}": [
       "App\\Modules\\VozTutoriales\\VozController",
       "audio"
+    ],
+    "GET /herramientas/voz-tutoriales/estudio/{clave}": [
+      "App\\Modules\\VozTutoriales\\VozController",
+      "estudio"
     ]
   }
 }

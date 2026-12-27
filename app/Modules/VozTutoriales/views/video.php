@@ -5,6 +5,7 @@ $hechos = count(array_filter($estados, static fn(string $x): bool => $x === 'gra
 <div class="vt-avance tarjeta" id="vt-avance">
   <strong><span id="vt-hechos"><?= $hechos ?></span> de <?= count($video['parrafos']) ?> párrafos grabados</strong>
   <span class="texto-suave">Lee con calma y a tu ritmo; al presionar «Grabar» hay una cuenta de 3 segundos. Presiona «Detener» al terminar el párrafo.</span>
+  <?php if (array_intersect_key($estudios, array_flip(array_column($video['parrafos'], 'clave')))): ?><span class="texto-suave">«Escuchar en estudio» reproduce la misma toma sin ruido, ecualizada y con más volumen. Tu grabación original no cambia.</span><?php endif; ?>
 </div>
 <?php include __DIR__ . '/_parrafos.php'; ?>
 <p class="vt-nav">

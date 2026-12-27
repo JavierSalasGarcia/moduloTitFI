@@ -192,4 +192,20 @@ final class Voz
         $m = self::tomas()[$clave] ?? null;
         return $m ? [self::carpeta() . '/' . $clave . '.' . $m['ext'], $m['ext']] : null;
     }
+
+    /**
+     * Versiones de estudio (sin ruido, ecualizadas) que sube tools/tutoriales/voz_estudio.py desde la computadora del responsable. El
+     * nombre lleva la fecha de la toma, así que nunca se ofrece la de una toma anterior. @return array<string,string> clave => ruta
+     */
+    public static function estudios(array $tomas): array
+    {
+        $r = [];
+        foreach ($tomas as $clave => $m) {
+            $f = self::carpeta() . '/' . $clave . '.estudio-' . preg_replace('/\D/', '', (string) ($m['fecha'] ?? '')) . '.m4a';
+            if (is_file($f)) {
+                $r[$clave] = $f;
+            }
+        }
+        return $r;
+    }
 }

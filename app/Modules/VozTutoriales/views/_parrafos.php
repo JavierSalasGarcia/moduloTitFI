@@ -1,5 +1,5 @@
 <?php
-/** Párrafos de un video listos para grabar. Recibe $video, $estados y, opcional, $solo (índices que se muestran). */
+/** Párrafos de un video listos para grabar. Recibe $video, $estados y, opcionales, $solo (índices que se muestran) y $estudios (clave => versión de estudio). */
 $etiquetas = ['grabado' => 'Grabado', 'falta' => 'Falta', 'cambio' => 'El texto cambió: vuelve a grabarlo'];
 ?>
 <ol class="vt-parrafos">
@@ -15,6 +15,7 @@ $etiquetas = ['grabado' => 'Grabado', 'falta' => 'Falta', 'cambio' => 'El texto 
     <div class="vt-acciones">
       <button type="button" class="btn vt-grabar" data-grabar><?= $e === 'grabado' ? 'Volver a grabar' : '● Grabar' ?></button>
       <button type="button" class="btn vt-escuchar" data-escuchar<?= $e === 'grabado' ? '' : ' hidden' ?>>▶ Escuchar</button>
+      <button type="button" class="btn vt-estudio" data-estudio<?= $e === 'grabado' && isset($estudios[$p['clave']]) ? '' : ' hidden' ?>>▶ Escuchar en estudio</button>
       <span class="vt-nivel" hidden><span></span></span>
       <span class="vt-msg" aria-live="polite"></span>
     </div>

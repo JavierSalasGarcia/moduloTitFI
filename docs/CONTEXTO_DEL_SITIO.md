@@ -609,3 +609,9 @@ En la pantalla de sesión de ambos Consejos, la solicitud y los antecedentes se 
 
 ### Franja «Instalar Traza FI» en el inicio (2026-12-26)
 - `app/Views/layouts/_pwa.php`: en el inicio (`body.portal-minimal`), desde el celular, con sesión y sin tener la app instalada, sale al pie una franja «Instala Traza FI en tu teléfono». En Android (Chrome/Edge) el botón «Instalar» lanza la instalación del navegador (`beforeinstallprompt`); en iPhone y iPad «Ver cómo» lleva a `/notificaciones/app#instalar`. Al cerrarla no vuelve a salir en ese dispositivo (`localStorage.trazaAvisoInstalar`). La franja «Activa las notificaciones» de la app instalada usa el mismo armado. El manual no se tocó (la ayuda se actualiza solo cuando se pide).
+
+### Voz de los tutoriales: «Escuchar en estudio» (2026-12-27)
+
+`/herramientas/voz-tutoriales`, junto a «Escuchar»: la misma toma sin ruido, ecualizada y a −14 LUFS. La prepara y la sube
+`tools/tutoriales/voz_estudio.py` en la computadora del responsable (DeepFilterNet y ffmpeg); tras volver a grabar hay que correrlo otra vez.
+Solo es para escuchar: los videos siguen con `voz_grabada.py`, que se corrigió para leer `storage/` en su lugar nuevo (`docs/TUTORIALES_VIDEO.md`).
