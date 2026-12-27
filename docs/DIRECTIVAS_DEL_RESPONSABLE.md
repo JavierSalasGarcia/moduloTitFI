@@ -15,6 +15,8 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
   con la nueva, papel por papel.
 - **Lo que ya corrigió una vez es regla permanente** en todo el sitio, la ayuda y los tutoriales, no solo en la pantalla que señaló.
 - **Datos ficticios solo en la base local.** Nunca en producción.
+- **Las autoridades, con sus nombres de producción** (2026-12-27): también en pruebas y muestras locales, quien firma es el titular vigente real,
+  no una cuenta inventada.
 - **Los párrafos ya grabados con su voz no se cambian sin avisarle,** porque tendría que volver a grabarlos.
 
 ## 2. Correos, avisos y firmas
