@@ -623,3 +623,8 @@ Se corre cuando el responsable lo pide, sin programarla (`docs/TUTORIALES_VIDEO.
 periodo, por asignatura, y al hacer clic los alumnos que pagaron. Aparece cuando en «Configuración» de «Pagos de exámenes» se confirma qué ficha
 del directorio es cada nombre del reporte. Desde hoy se guarda cifrado el nombre del alumno; en lo ya cargado se completa al volver a subir el
 reporte. Ayuda del profesorado: guía y video 40, láminas `pagos_profesor_proceso.html`. Falta la receta del MCP y lo anotado en PENDIENTES.
+
+### Lienzo de oficios en el MCP (2026-12-27)
+
+`Mcp/LienzoOficio`, `Mcp/lienzo/lienzo.html`, MCP 1.16.0 (`docs/MCP.md`, «Lienzo de oficios»): quien redacta oficios de la Subdirección los ve y edita
+dentro del chat antes de guardarlos como borrador; muestra el PDF real. Sin migración. El manual no se tocó (se actualiza cuando se pide).

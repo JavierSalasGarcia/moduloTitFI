@@ -13,7 +13,7 @@ dueña de la llave pueda hacer en el navegador. Código: `app/Modules/Mcp/` (`Se
 - La llave actúa como su dueño. Cada lectura y cada acción se ejecuta con el mismo `Router` del sitio: roles, concesiones,
   reglas internas de cada módulo, CSRF y auditoría son los de siempre. El MCP no tiene consultas propias a la base ni
   permisos propios: lo que la persona no ve en el navegador tampoco lo ve aquí.
-- Siete herramientas: `trazafi_personas` y `trazafi_receta` (ver «Personas y grupos» y «Recetas»), `trazafi_inicio` (cuenta, menú y pendientes), `trazafi_buscar` (encontrar una función),
+- Siete herramientas para todos (más las dos del lienzo de oficios, ver abajo): `trazafi_personas` y `trazafi_receta` (ver «Personas y grupos» y «Recetas»), `trazafi_inicio` (cuenta, menú y pendientes), `trazafi_buscar` (encontrar una función),
   `trazafi_rutas` (todas las rutas de un módulo), `trazafi_abrir` (leer una página: texto, tablas, enlaces y formularios con
   sus campos) y `trazafi_enviar` (ejecutar una acción, es decir, enviar un formulario).
 - Confirmación en dos pasos: la primera llamada a `trazafi_enviar` no ejecuta nada y devuelve un código de seis caracteres
@@ -52,6 +52,23 @@ actualizar su receta; `tools/prueba_e2e.py` falla si un campo de la receta ya no
 tarea compuesta nueva: una entrada en `Recetas::todas()` (el esquema toma las claves de ahí), su mención en la descripción de `trazafi_receta`, un ejemplo en el manual y subir `version` en `Servidor`.
 
 Los avisos oficiales se segmentan también por semestre (`semestre_min`, `semestre_max`, guardados en el ajuste `comunicado_semestres_<id>`): no los ve el alumno que declaró otro semestre; quien no lo ha declarado sí.
+
+## Lienzo de oficios (`LienzoOficio.php`, `lienzo/`, 2026-12-27)
+
+Pantalla dentro del chat (extensión MCP Apps, `io.modelcontextprotocol/ui`) donde el oficio se ve y se edita **antes** de existir en Traza FI.
+
+- **Quién lo tiene:** quien redacta oficios de la Subdirección Académica (`Areas::puedeRedactarEn('subdireccion')`): titular, asistente y concesión
+  `consejos.gestor`. A las demás llaves no les aparecen ni las herramientas ni el recurso. Cada quien entra con su propia llave.
+- `trazafi_oficio_lienzo` abre el lienzo con lo que redactó el asistente o, con `oficio_id`, con un borrador de oficio libre ya guardado. Los oficios en
+  firma, los de lote y los justificantes no se abren ahí. `trazafi_oficio_vista` la usa el lienzo para las páginas del PDF (Ghostscript, PNG).
+- Ambas pasan por el `Router` a `POST /oficios/subdireccion/previa`, marcada `previa`: no guarda nada.
+- **Guardar** es el `trazafi_enviar` de siempre, con su código: el lienzo pide el código, muestra qué se hará y lo confirma cuando la persona pulsa
+  «Sí, guardar». Queda como borrador, sin número y sin avisar a nadie; ahí lo ve toda el área. Desde el lienzo no se envía a firma.
+- Al guardar cambios manda `version` (`actualizado_en`): si otra persona lo cambió mientras tanto, no se guarda y lo dice.
+- Lo editado se comparte con el asistente (`ui/update-model-context`). Si el asistente trae otra versión, la persona puede volver a la suya.
+- La página no pide nada a la red (la CSP del programa lo impide): membrete incrustado y datos por `tools/call`. El texto pegado se limpia en el lienzo y
+  otra vez en el servidor.
+- **Dónde se ve:** en programas con MCP Apps (aplicación de Antigravity, en el panel lateral; Claude). Donde no, llega el mismo oficio como texto.
 
 ## Asistencia en bloque y reporte de Teams (receta `asistencia`)
 

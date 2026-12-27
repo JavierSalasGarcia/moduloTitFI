@@ -146,7 +146,8 @@ T,
                 'texto' => <<<'T'
 1. Abre oficios/subdireccion/nuevo: el formulario muestra las series (áreas) en las que la persona puede redactar.
 2. Identifica al destinatario con trazafi_personas para no equivocar nombre, cargo ni correo.
-3. trazafi_enviar con ruta "oficios/subdireccion" y campos:
+3. Si tienes trazafi_oficio_lienzo (Subdirección Académica), úsala en lugar de los pasos 3 y 4: la persona ve el oficio, lo edita y lo guarda ahí.
+   Si no, trazafi_enviar con ruta "oficios/subdireccion" y campos:
    - serie: el área que emite, con el valor que muestra el formulario
    - plantilla: "libre"
    - asunto

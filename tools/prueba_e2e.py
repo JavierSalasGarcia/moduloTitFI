@@ -140,7 +140,14 @@ def con_llave(base, llave, limite):
     anota(c == 200 and "result" in r, s, "ping")
     c, r = m.rpc("tools/list")
     nombres = sorted(t["name"] for t in r.get("result", {}).get("tools", []))
-    anota(nombres == ["trazafi_abrir", "trazafi_buscar", "trazafi_enviar", "trazafi_inicio", "trazafi_personas", "trazafi_receta", "trazafi_rutas"], s, "tools/list ofrece las siete herramientas", ", ".join(nombres))
+    lienzo = [x for x in nombres if x.startswith("trazafi_oficio_")]     # solo quien redacta oficios de la Subdirección Académica
+    anota([x for x in nombres if x not in lienzo] == ["trazafi_abrir", "trazafi_buscar", "trazafi_enviar", "trazafi_inicio", "trazafi_personas", "trazafi_receta", "trazafi_rutas"] and lienzo in ([], ["trazafi_oficio_lienzo", "trazafi_oficio_vista"]), s, "tools/list ofrece las siete herramientas y, si toca, el lienzo", ", ".join(nombres))
+    if lienzo:
+        c, r = m.rpc("resources/read", {"uri": "ui://trazafi/oficio-lienzo.html"})
+        pagina = (r.get("result", {}).get("contents") or [{}])[0]
+        anota(pagina.get("mimeType") == "text/html;profile=mcp-app" and "{{" not in pagina.get("text", "{{"), s, "El lienzo de oficios se entrega completo")
+        c, r = m.rpc("tools/call", {"name": "trazafi_oficio_vista", "arguments": {"asunto": "Prueba", "cuerpo_html": "<p>Texto de prueba.</p>", "dest_nombre": "Persona Ejemplo", "imagenes": True}})
+        anota(any(x.get("type") == "image" for x in r.get("result", {}).get("content", [])), s, "El lienzo muestra las páginas del PDF sin guardar nada")
     c, texto, err, det = m.usar("trazafi_inicio")
     anota(not err and "# Menú" in texto, s, "trazafi_inicio: cuenta, menú y pendientes", det or "cuenta identificada")
     texto0 = texto

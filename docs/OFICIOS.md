@@ -16,6 +16,9 @@ Una sola entrada de menú, **«Emitir oficio»** (`/oficios/subdireccion`, la UR
 - Un oficio firmado con fecha posterior no aparece en la bandeja de Oficios del destinatario hasta ese día.
 - Revisión, envío a firma y firma en lote (con sello y trama) son los de siempre. Miniaturas, casilla del lote, «Corregir firma» y emisión en sustitución: `docs/FIRMA_AUTOGRAFA_DOCUMENTOS.md`.
 
+## Lienzo en el chat
+- La Subdirección ve y edita el oficio en el asistente antes de guardarlo como borrador (`docs/MCP.md`, «Lienzo de oficios»). `POST /oficios/subdireccion/previa` no guarda nada; `actualizar` acepta `version` para no pisar el cambio de otra persona.
+
 ## Plantillas y justificantes
 - Al emitir se elige la plantilla (`Plantillas`): **Oficio libre** o **Justificante de faltas de alumnos** (periodo, motivo, lista «nombre; cuenta; grupo» y anexos PDF/JPG/PNG, hasta 6). El texto del justificante ya viene redactado; los anexos se pegan al final del mismo PDF (`Plantillas::unirAnexos`), así que la firma los cubre. Se guardan en `ofs_adjuntos`; los campos capturados, en `ofs_oficios.datos`.
 - El módulo `Justificantes` ya no tiene menú ni pantallas: `/justificantes` y `/justificantes/nuevo` redirigen a la plantilla; solo se conserva la descarga de los PDF viejos (`jus_oficios`, sin registros en producción).

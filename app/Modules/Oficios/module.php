@@ -26,6 +26,8 @@ return [
         'GET /oficios/subdireccion'                          => [SubdireccionController::class, 'index'],
         'GET /oficios/subdireccion/nuevo'                    => [SubdireccionController::class, 'nuevo'],
         'POST /oficios/subdireccion'                         => [SubdireccionController::class, 'crear'],
+        // Lienzo del MCP (docs/MCP.md): muestra cómo quedaría el oficio; no guarda nada.
+        'POST /oficios/subdireccion/previa'                  => [SubdireccionController::class, 'previa', 'previa'],
         'GET /oficios/subdireccion/destinatarios'            => [SubdireccionController::class, 'buscarDestinatarios'],
         'POST /oficios/subdireccion/destinatarios'           => [SubdireccionController::class, 'crearDestinatario'],
         'GET /oficios/subdireccion/personas'                 => [SubdireccionController::class, 'personas'],

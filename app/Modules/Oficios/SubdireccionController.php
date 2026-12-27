@@ -161,6 +161,61 @@ final class SubdireccionController extends Controller
             'datos' => json_decode((string) ($o['datos'] ?? ''), true) ?: [], 'anexos' => Plantillas::anexos((int) $o['id'])]);
     }
 
+    /**
+     * Vista previa de un oficio que todavía no se guarda (lienzo del MCP, docs/MCP.md). No escribe nada. Con `oficio_id` parte de un borrador
+     * existente y encima pone los campos recibidos; con `imagenes=1` agrega las páginas del PDF real en PNG. Admite campos vacíos.
+     */
+    public function previa(): void
+    {
+        $this->redactar();
+        try {
+            $o = null;
+            if ($this->post('oficio_id') !== '') {
+                $o = $this->oficio($this->post('oficio_id'));
+                if ($o['estado'] !== 'borrador' || ($o['plantilla'] ?? 'libre') !== 'libre') {
+                    throw new RuntimeException('En el lienzo solo se abren borradores de oficio libre; este se consulta en Traza FI.');
+                }
+            }
+            $serie = $o ? (string) $o['serie'] : ($this->post('serie') ?: Areas::SUBDIRECCION);
+            $area = Areas::puedeRedactarEn($serie) ? Areas::de($serie) : null;
+            if ($area === null) {
+                throw new RuntimeException('Elige un área en la que puedas redactar oficios.');
+            }
+            $dest = $o ? Destinatarios::paraFormulario($o['dest'][0] ?? []) : ['nombre' => '', 'cargo' => '', 'correo' => ''];
+            foreach (['nombre' => 160, 'cargo' => 900, 'correo' => 190] as $k => $max) {
+                if (isset($_POST['dest_' . $k])) {
+                    $dest[$k] = mb_substr($this->post('dest_' . $k), 0, $max);
+                }
+            }
+            $asunto = isset($_POST['asunto']) ? mb_substr(trim(preg_replace('/\s+/u', ' ', $this->post('asunto')) ?? ''), 0, 250) : (string) ($o['asunto'] ?? '');
+            $cuerpo = isset($_POST['cuerpo_html']) ? OficiosSub::limpiarCuerpo((string) $_POST['cuerpo_html']) : (string) ($o['cuerpo_html'] ?? '');
+            $ccp = isset($_POST['ccp']) ? Destinatarios::copiasDesde((array) $_POST['ccp']) : ($o['ccp'] ?? null);
+            $firmante = OficiosSub::firmante($serie);
+            $r = ['ok' => true, 'oficio_id' => $o ? (int) $o['id'] : null, 'version' => $o ? (string) $o['actualizado_en'] : '', 'serie' => $serie, 'area' => $area['nombre'],
+                'numero' => $o['numero_texto'] ?? null ?: str_replace(['{n}', '{AAAA}'], ['___', date('Y')], $area['formato']), 'fecha' => date('Y-m-d'),
+                'asunto' => $asunto, 'cuerpo_html' => $cuerpo, 'dest_nombre' => $dest['nombre'], 'dest_cargo' => $dest['cargo'], 'dest_correo' => $dest['correo'],
+                'ccp' => array_map(static fn(array $c): array => ['nombre' => (string) $c['nombre'], 'cargo' => (string) ($c['cargo'] ?? '')], Destinatarios::copias($ccp)),
+                'firmante' => $firmante, 'observacion' => (string) ($o['observacion'] ?? ''), 'url' => rtrim((string) App::config('app.url_publica', ''), '/') . '/oficios/subdireccion' . ($o ? '/' . (int) $o['id'] : '')];
+            if ($this->post('imagenes') === '1') {
+                if (AccessControl::limited('ofs_previa:' . (int) Auth::id(), 60, 300)) {
+                    $this->json(['ok' => false, 'error' => 'Demasiadas vistas previas seguidas. Espera unos minutos.'], 429);
+                }
+                $pdf = OficiosSub::pdf(['id' => 0, 'serie' => $serie, 'plantilla' => 'libre', 'datos' => null, 'codigo' => null, 'fecha' => null, 'numero_texto' => $o['numero_texto'] ?? null,
+                    'asunto' => $asunto, 'cuerpo_html' => $cuerpo, 'ccp' => $ccp, 'dest' => [['nombre' => $dest['nombre'], 'cargo' => $dest['cargo'], 'dependencia' => '']]], true);
+                $img = Rasterizador::renderizar($pdf, 110);
+                try {
+                    $r['paginas'] = count($img['archivos']);
+                    $r['imagenes'] = array_map(static fn(string $f): string => base64_encode((string) file_get_contents($f)), array_slice($img['archivos'], 0, 8));
+                } finally {
+                    Rasterizador::limpiar($img['dir']);
+                }
+            }
+        } catch (RuntimeException | \InvalidArgumentException $e) {
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 422);
+        }
+        $this->json($r);
+    }
+
     /** Guarda los anexos subidos del justificante; si alguno no se puede incluir en el PDF, se quitan los recién subidos. */
     private function anexar(int $id): void
     {
@@ -194,6 +249,10 @@ final class SubdireccionController extends Controller
         $this->redactar();
         $o = $this->oficio($id);
         try {
+            // El lienzo del MCP manda la versión que abrió: si otra persona lo cambió mientras tanto, no se pisa su trabajo.
+            if ($this->post('version') !== '' && $this->post('version') !== (string) $o['actualizado_en']) {
+                throw new RuntimeException('Otra persona cambió este oficio mientras lo editabas. No se guardó nada: vuelve a abrirlo para ver su versión.');
+            }
             $asunto = $this->post('asunto');
             $cuerpo = (string) ($_POST['cuerpo_html'] ?? '');
             $datos = null;
