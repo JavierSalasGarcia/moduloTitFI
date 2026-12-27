@@ -24,6 +24,13 @@
       x.style.cssText = 'background:none;border:0;color:#fff;font-size:20px;cursor:pointer';
       x.onclick = () => { try { localStorage.setItem(clave, '1'); } catch (e) {} d.remove(); };
       d.append(t, accion, x); document.body.appendChild(d);
+      // Con el menú lateral desplegado se oculta, para no tapar sus últimas opciones; al cerrarlo vuelve.
+      const menu = document.getElementById('menu-lateral');
+      if (menu) {
+        const ajustar = () => { d.style.display = menu.classList.contains('abierto') ? 'none' : 'flex'; };
+        new MutationObserver(ajustar).observe(menu, { attributes: true, attributeFilter: ['class'] });
+        ajustar();
+      }
       return d;
     };
     // Franja «Instalar Traza FI»: solo en el inicio, en el celular, con sesión y sin tenerla instalada.
