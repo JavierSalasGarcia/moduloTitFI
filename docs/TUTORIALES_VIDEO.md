@@ -27,6 +27,8 @@ Para grabar en otras fechas, `app/config.local.php` (no se versiona ni se sube) 
 
 ## Efectos de sonido (2026-12-24)
 
+Aprobados por el responsable el 2026-12-27, con el volumen actual: no cambiarlo ni quitarlos salvo que lo pida.
+
 El motor pone cuatro efectos cortos por debajo de la voz: clic, tecleo, cambio de lámina y entrada de cada pieza de la lámina. Se sintetizan en
 `tools/tutoriales/efectos.py` (sin archivos de terceros); ahí se ajusta su volumen (`NIVEL`) y cuánto bajan cuando alguien habla
 (`BAJO_LA_VOZ`). El segundo sale de lo que se ve en pantalla (`visto` en `motor.py`), nunca del guion. Se quitan con `--sin-efectos` o, en un
