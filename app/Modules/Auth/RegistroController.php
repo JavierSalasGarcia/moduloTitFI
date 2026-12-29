@@ -47,15 +47,15 @@ final class RegistroController extends Controller
                 $posgradoId=(int)$posgradoId;
             }
         }
-        // Alumnado: el número de cuenta es opcional. Al verificar el correo se toma de la relación de correos (PadronAlumnos::asignarPorCorreo) o se compara el que escribió.
+        // Alumnado: número de cuenta obligatorio. Al verificar el correo se compara con el padrón (número y nombre) y con la relación de correos.
         $cuenta = ($_POST['es_profesor'] ?? '') === '1' ? '' : trim((string) ($_POST['cuenta'] ?? ''));
-        if ($cuenta !== '' && !\App\Core\PadronAlumnos::cuentaValida($cuenta)) {
-            flash('error', 'Revisa tu número de cuenta: escríbelo como aparece en tu credencial o deja el espacio vacío.'); redirigir('registro');
+        if (($_POST['es_profesor'] ?? '') !== '1' && !\App\Core\PadronAlumnos::cuentaValida($cuenta)) {
+            flash('error', 'Escribe tu número de cuenta, tal como aparece en tu credencial.'); redirigir('registro');
         }
         // Una persona, una cuenta: si el correo ya existe (alta de Titulación, Organización o la administración) no se crea
         // otra; se activa la existente con un código enviado a ese correo.
         $existente=AccessControl::internal(fn()=>Database::una('SELECT id, activo FROM usuarios WHERE email=?',[$email]));
-        if ($existente) $this->iniciarActivacion($existente,$email,$password,$grado,$genero);
+        if ($existente) { $_SESSION['_registro_cuenta']=$cuenta; $this->iniciarActivacion($existente,$email,$password,$grado,$genero); }
         // La persona ya tiene cuenta con otro correo (por ejemplo, el de @profesor.uaemex.mx antes de pasar a @uaemex.mx): no se crea otra.
         $previa=\App\Core\Profesores::cuentaConOtroCorreo($email);
         if ($previa!==null) {
@@ -142,9 +142,17 @@ final class RegistroController extends Controller
         });
         Audit::record('activacion_cuenta',$ok?'correcto':'denegado');
         if (!$ok) { flash('error','Código incorrecto, vencido o sin intentos disponibles. Regístrate de nuevo para recibir otro.'); redirigir('registro/activar'); }
-        unset($_SESSION['_activacion'],$_SESSION['_registro_email']);
+        $numero=(string)($_SESSION['_registro_cuenta']??'');
+        unset($_SESSION['_activacion'],$_SESSION['_registro_email'],$_SESSION['_registro_cuenta']);
         try { AccessControl::internal(fn()=>\App\Core\Identidad::vincularDatos($id)); }
         catch (\Throwable $e) { error_log('Vinculación al activar: '.$e->getMessage()); }
+        // El número que escribió al registrarse, si la cuenta que ya existía es de alumno y no tenía uno.
+        if ($numero!=='') {
+            try { AccessControl::internal(function() use($id,$numero): void {
+                $u=Database::una("SELECT nombre FROM usuarios WHERE id=? AND rol='alumno'",[$id]);
+                if ($u && \App\Core\PadronAlumnos::deUsuario($id)===null) \App\Core\PadronAlumnos::declarar($id,$numero,(string)$u['nombre']);
+            }); } catch (\Throwable $e) { error_log('Activación, número de cuenta: '.$e->getMessage()); }
+        }
         $avisoCuenta=$this->compararCuenta($id);
         // Con segundo factor ya configurado, el código de correo no basta: se entra por el inicio de sesión normal.
         $conMfa=(bool)AccessControl::internal(fn()=>Database::valor('SELECT 1 FROM usuarios u WHERE u.id=? AND (u.totp_secret IS NOT NULL OR EXISTS (SELECT 1 FROM usuarios_biometria b WHERE b.usuario_id=u.id))',[$id]));
@@ -154,8 +162,8 @@ final class RegistroController extends Controller
         redirigir(Auth::consumirDestino());
     }
     /**
-     * Con el correo ya verificado: el número de cuenta que estaba en espera se compara con el padrón y, si falta o no coincide, se toma el
-     * que corresponde a ese correo. Devuelve lo que el alumno debe hacer ahora ('' si no es alumno o no hay nada que decirle).
+     * Con el correo ya verificado: el número de cuenta que estaba en espera se compara con el padrón y con el de ese
+     * correo; uno distinto queda en revisión, nunca se sustituye. Devuelve lo que el alumno debe hacer ahora ('' si no es alumno o no hay nada que decirle).
      */
     private function compararCuenta(int $id): string
     {
@@ -167,7 +175,8 @@ final class RegistroController extends Controller
                 $numero=\App\Core\PadronAlumnos::deUsuario($id);
                 if (($numero['estado'] ?? '')==='pendiente' && ($numero['motivo'] ?? '')!=='sin_verificar') \App\Core\PadronAlumnos::avisarPorValidar();
                 if (Database::valor('SELECT rol FROM usuarios WHERE id=?',[$id])!=='alumno' || \App\Core\Profesores::declaracion($id)!==null) return '';
-                return match (\App\Core\PadronAlumnos::deUsuario($id)['estado'] ?? '') {
+                if (($numero['estado'] ?? '')==='pendiente' && ($numero['motivo'] ?? '')==='correo_distinto') return ' El número de cuenta que escribiste no es el que tenemos para tu correo: compáralo con tu credencial en «Mi perfil» y corrígelo si está mal. Si está bien, la Subdirección Académica lo revisará.';
+                return match ($numero['estado'] ?? '') {
                     'validada' => ' Tu número de cuenta ya quedó registrado: revisa que tu número, tu nombre y tu carrera estén bien.',
                     'pendiente' => ' La Subdirección Académica revisará tu número de cuenta.',
                     default => ' Falta tu número de cuenta: escríbelo en «Mi perfil».',

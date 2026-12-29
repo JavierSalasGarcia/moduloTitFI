@@ -39,7 +39,8 @@ en «Validar registros» y se compara solo en cuanto verifica (`RegistroControll
 
 ## Dónde lo captura el alumno
 
-- **Registro** (`/registro`): campo opcional (desde el 29 dic 2026); no se le pide a quien marca «Soy profesor(a)».
+- **Registro** (`/registro`): campo obligatorio, salvo para quien marca «Soy profesor(a)», a quien no se le pide. Sirve para corroborar
+  los datos: el alumno no puede saber si la Facultad ya tiene su número (Subdirector Académico, 29 dic 2026).
 - **Mi perfil** (`/perfil#numero-cuenta`): para las cuentas que ya existían o si se rechazó. Mientras falte, cada
   página muestra una franja (no ventana emergente) que lleva al perfil (`layouts/app.php`, `PadronAlumnos::faltaEnSesion`).
   No es un dato obligatorio de `DatosRequeridos`: no bloquea el sitio.
@@ -51,7 +52,8 @@ en «Validar registros» y se compara solo en cuanto verifica (`RegistroControll
 
 - **Al verificar el correo** (nunca antes, para no revelar el número a quien escriba un correo ajeno), `PadronAlumnos::asignarPorCorreo` registra
   el número si la cuenta no tiene uno validado o rechazado. Exige dos palabras del nombre en común con el padrón; si no, o si otra cuenta ya
-  tiene ese número, queda en «Validar registros». Si el alumno escribió uno que no coincidió, lo sustituye y guarda el anterior cifrado.
+  tiene ese número, queda en «Validar registros». Si el alumno escribió otro número, **nunca se sustituye**: queda pendiente con motivo `correo_distinto`,
+  se le pide compararlo con su credencial (puede corregirlo una vez en Mi perfil) y quien valida ve el número que corresponde a su correo.
 - **Qué hace el alumno:** revisar en el aviso de arriba que su número, nombre y plan estén bien y, si no, enviar «¿Tus datos no son correctos?»
   (`/reinscripciones/datos`). Si su correo no está en la relación, lo escribe en Mi perfil, como antes.
 - **Carga:** `python tools/cargar_correos_alumnos.py <libro.xlsx>` (`--simular` solo cuenta). Omite los dudosos de la hoja «Por revisar», lo que no

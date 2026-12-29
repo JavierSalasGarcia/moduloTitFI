@@ -65,7 +65,7 @@ $r = AccessControl::internal(function () use ($accion, $correo, $argv): array {
             $csv = "cuenta,apellido_paterno,apellido_materno,nombre,plan_version,periodo_inicio,periodo_termino,periodo_baja,fecha_baja\n"
                 . implode(',', [$cuenta, $paterno, $materno, $nombre, $plan, '2024B', '', '', '']) . "\n";
             PadronAlumnos::cargarCsv($csv, null);
-            // Su correo queda en la relación de correos: al verificarlo, el número de cuenta se registra solo.
+            // Su correo queda en la relación de correos: al verificarlo se compara con el número que escribió.
             PadronAlumnos::cargarCorreos([[(string) ($argv[2] ?? ''), $cuenta, $nombre . ' ' . $paterno . ' ' . $materno]]);
             // Si la cuenta ficticia ya existe, queda con su número de cuenta declarado y validado contra el padrón.
             $estado = $id ? (PadronAlumnos::deUsuario($id)['estado'] ?? null) ?? PadronAlumnos::declarar($id, $cuenta, (string) Database::valor('SELECT nombre FROM usuarios WHERE id = ?', [$id])) : '';

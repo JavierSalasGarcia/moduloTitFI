@@ -34,8 +34,8 @@ pasos:
       - lamina: [cuenta_proceso, C-2, "código"]
       - lamina: [cuenta_proceso, C-3, "escribes"]
   - decir: >-
-      Con tu correo comprobado, tu número de cuenta casi siempre aparece solo. Si no lo tenemos, el aviso te lleva a tu perfil para
-      que lo escribas. Sin esos dos datos no se muestra tu fecha.
+      Con tu correo comprobado, Traza FI compara el número de cuenta que escribiste con el padrón. Si falta o no coincide, corrígelo
+      en tu perfil, con tu credencial a la mano. Sin esos dos datos no se muestra tu fecha.
     hacer:
       - lamina: [cuenta_proceso, D-1]
       - lamina: [cuenta_proceso, D-2, "número"]

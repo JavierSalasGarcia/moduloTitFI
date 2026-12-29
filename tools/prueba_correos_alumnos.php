@@ -74,8 +74,16 @@ AccessControl::internal(static function () use ($ver): void {
         $ver('verificado, con @alumno en la lista y @uaemex en la cuenta', 'validada', $estado($uno));
         $ver('sin verificar no recibe nada', null, $estado($sinVerificar));
         $ver('nombre que no se parece queda en revisión', 'pendiente', $estado($otroNombre));
-        $ver('el número mal escrito se corrige', '9981004', PadronAlumnos::deUsuario($cuatro)['cuenta'] ?? null);
-        $ver('y queda validado', 'validada', $estado($cuatro));
+        $ver('el número escrito que no es el de su correo no se sustituye', '9981999', PadronAlumnos::deUsuario($cuatro)['cuenta'] ?? null);
+        $ver('y queda en revisión con su motivo', ['pendiente', 'correo_distinto'], [$estado($cuatro), PadronAlumnos::deUsuario($cuatro)['motivo'] ?? null]);
+        $ver('quien valida ve el número de ese correo', '9981004', PadronAlumnos::cuentaPorCorreo($correos[3]));
+        $casos = array_values(array_filter(PadronAlumnos::pendientesDeRevision(), static fn(array $f): bool => (int) $f['usuario_id'] === $cuatro));
+        $d = \App\Modules\Padron\Services\Detalle::completar($casos[0]);
+        $ver('y se le explica', true, str_contains($d['problema'], 'su correo') && str_contains($d['consejo'], '9981004'));
+        $ver('al corregirlo queda validado', 'validada', PadronAlumnos::declarar($cuatro, '9981004', 'Prueba Cuatro Ejemplo Robles'));
+        Database::ejecutar("DELETE FROM alumno_cuentas WHERE usuario_id = ?", [$cuatro]);
+        PadronAlumnos::declarar($cuatro, '9981004', 'Prueba Cuatro Ejemplo');   // número correcto, sin segundo apellido
+        $ver('número correcto con nombre incompleto se valida por el correo', 'validada', PadronAlumnos::asignarPorCorreo($cuatro));
 
         Database::ejecutar('UPDATE cuenta_verificacion SET verificado_en = NOW() WHERE usuario_id = ?', [$sinVerificar]);
         $ver('al verificar se registra solo', 'validada', PadronAlumnos::asignarPorCorreo($sinVerificar));

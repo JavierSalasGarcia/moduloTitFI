@@ -710,3 +710,9 @@ atendida». Abrir la página a la que lleva una notificación la da por leída (
 Quien tiene una hoja del cuaderno de la Subdirección envía su oficio desde el QR: plantilla, PDF, firma en pantalla y envío; el caso se abre solo. La persona
 confirmada ve el estado, las notas y los archivos con fecha, salvo lo reservado. Solo valen hojas registradas con `tools/sa/registrar_folios.py`. MCP 1.21.0
 entrega los archivos del caso. Leer `docs/CASOS_DEL_CUADERNO.md`. Prueba: `tools/prueba_casos_qr.py`.
+
+### Número de cuenta obligatorio al registrarse (2026-12-29)
+
+El alumno escribe siempre su número de cuenta: sirve para corroborar sus datos. Si no es el de su correo (`alumnos_correos`) ya no se sustituye: queda pendiente con
+motivo `correo_distinto`, se le pide compararlo con su credencial y quien valida ve el número que corresponde. Ver `docs/PADRON_ALUMNOS.md`.
+Trampa: lo que el Router escriba en cada GET va dentro de `AccessControl::internal`; si no, las cuentas sin correo verificado reciben 403 hasta en la página para verificarlo.

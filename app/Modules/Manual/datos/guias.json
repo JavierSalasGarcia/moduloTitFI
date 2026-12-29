@@ -31,8 +31,8 @@
        "texto": "No uses tu nombre ni tu año de nacimiento, porque se adivinan. Cuatro palabras sin relación entre sí son más seguras y más fáciles de recordar. Y que no sea la misma de tu correo."
       },
       {
-       "clave": "37eef22f87caea6e",
-       "texto": "Escribe tu nombre completo, igual que en tu credencial, y tu correo institucional. El número de cuenta puedes dejarlo vacío: casi siempre ya está preparado, y aparece cuando verificas tu correo. Entonces revisa que tus datos estén bien."
+       "clave": "e285240d1025105b",
+       "texto": "Escribe tu nombre completo, igual que en tu credencial, tu número de cuenta y tu correo institucional. El número de cuenta sirve para corroborar tus datos, así que escríbelo siempre y revisa cada dígito."
       },
       {
        "clave": "8bd2a503bacd49de",
@@ -89,8 +89,8 @@
        "texto": "Si en su lugar ves un aviso rojo, falta un paso. Lo más común es comprobar que el correo es tuyo: presionas el botón del aviso, pides un código, lo buscas en tu correo y lo escribes en Traza FI. Dura diez minutos."
       },
       {
-       "clave": "7dec3861729b14f7",
-       "texto": "Con tu correo comprobado, tu número de cuenta casi siempre aparece solo. Si no lo tenemos, el aviso te lleva a tu perfil para que lo escribas. Sin esos dos datos no se muestra tu fecha."
+       "clave": "b9a4e62c7120d066",
+       "texto": "Con tu correo comprobado, Traza FI compara el número de cuenta que escribiste con el padrón. Si falta o no coincide, corrígelo en tu perfil, con tu credencial a la mano. Sin esos dos datos no se muestra tu fecha."
       },
       {
        "clave": "332a244945ef8438",

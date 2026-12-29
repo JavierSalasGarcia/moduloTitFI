@@ -40,19 +40,18 @@ pasos:
       - lamina: [cuenta_proceso, B-2, "palabras"]
       - lamina: [cuenta_proceso, B-3, "misma"]
   - decir: >-
-      Escribe tu nombre completo, igual que en tu credencial, y tu correo institucional. El número de cuenta puedes dejarlo vacío:
-      casi siempre ya está preparado, y aparece cuando verificas tu correo. Entonces revisa que tus datos estén bien.
+      Escribe tu nombre completo, igual que en tu credencial, tu número de cuenta y tu correo institucional. El número de cuenta
+      sirve para corroborar tus datos, así que escríbelo siempre y revisa cada dígito.
     hacer:
       - sitio: "completo"
       - clic: "a:has-text('Crear mi cuenta') >> visible=true"
       - cargar: ""
       - escribir: ["input[name=nombre]", "Regina Ejemplo Montiel"]
+      - escribir: ["#cuenta", "{cuenta}"]
+        voz: "número"
       - elegir: ["select[name=genero]", "Femenino"]
       - escribir: ["input[name=email]", "{correo}"]
         voz: "correo"
-      - resaltar: "#cuenta"
-        voz: "número"
-      - quitar_resaltes: ""
       - escribir: ["input[name=clave]", "{clave}"]
       - escribir: ["input[name=confirmacion]", "{clave}"]
       - clic: "form button[type=submit]:has-text('Crear cuenta')"

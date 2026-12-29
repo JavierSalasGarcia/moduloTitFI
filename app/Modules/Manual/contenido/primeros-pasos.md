@@ -16,7 +16,7 @@ Traza FI es la plataforma de la Facultad de Ingeniería de la UAEMéx (Universid
 3. Si es tu primera vez, crea tu cuenta desde la página de acceso; al terminar te llega un código a tu correo para verificarla. Mientras no verifiques tu correo no podrás ver documentos ni trámites.
 
 :::roles alumno
-Tu número de cuenta se registra solo al verificar tu correo institucional, si está en la relación de la Facultad. Revisa que tus datos estén bien; si algo está mal, presiona «¿Tus datos no son correctos?» en el aviso de tu fecha de reinscripción.
+Al crear tu cuenta escribe siempre tu número de cuenta, como está en tu credencial: sirve para corroborar tus datos. Si no coincide con el que corresponde a tu correo, Traza FI te lo dice al verificarlo; corrígelo en {{menu:perfil}}. Revisa que tus datos estén bien; si algo está mal, presiona «¿Tus datos no son correctos?» en el aviso de tu fecha de reinscripción.
 
 > La guía «¿Cómo activar tu cuenta de Traza FI?» muestra el alta completa, pantalla por pantalla.
 :::

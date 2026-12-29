@@ -84,6 +84,11 @@ final class Detalle
         if ($f['coincide']) {
             return ['problema' => 'El número y el nombre ya coinciden con el padrón.', 'consejo' => 'Puedes validarlo.', 'recomendada' => 'validar'];
         }
+        if ($f['motivo'] === 'correo_distinto' && ($suyo = PadronAlumnos::cuentaPorCorreo((string) $f['email'])) !== '') {
+            return ['problema' => 'El número que escribió no es el que corresponde a su correo.', 'consejo' => 'Según la relación de correos, el suyo es ' . $suyo . '. '
+                . (in_array($suyo, array_map(static fn(array $s): string => (string) $s['cuenta'], $f['sugerencias']), true) ? 'Si es la misma persona, usa ese número en los registros parecidos de abajo.' : 'Pide su credencial antes de corregirlo.'),
+                'recomendada' => $f['sugerencias'] ? 'sugerencia' : ''];
+        }
         if ($f['motivo'] === 'sin_padron') {
             return ['problema' => 'Cuando registró su número no había padrón cargado.', 'consejo' => 'Carga el padrón para que se compare solo.', 'recomendada' => ''];
         }
