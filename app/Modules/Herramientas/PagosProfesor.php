@@ -25,6 +25,16 @@ final class PagosProfesor
             'SELECT 1 FROM profesores f JOIN pex_profesores x ON x.profesor_id = f.id JOIN pex_pagos p ON p.profesor = x.nombre WHERE f.usuario_id = ? LIMIT 1', [$id]);
     }
 
+    /** Qué montos puede ver ya el profesorado, para anunciarlo fuera (sin sesión): «» mientras no haya profesores confirmados. */
+    public static function anuncio(): string
+    {
+        $t = Database::una('SELECT (SELECT COUNT(*) FROM pex_profesores) AS fichas, (SELECT MAX(costo_unitario) FROM pex_periodos) AS extra, (SELECT MAX(costo_titulo) FROM pex_periodos) AS titulo') ?: [];
+        if (!(int) ($t['fichas'] ?? 0) || (float) ($t['extra'] ?? 0) <= 0) {
+            return '';
+        }
+        return 'exámenes extraordinarios' . ((float) ($t['titulo'] ?? 0) > 0 ? ' y a título de suficiencia' : '');
+    }
+
     /**
      * Los pagos de la cuenta, del periodo más reciente al más antiguo; cada línea con los alumnos que pagaron.
      * @return array<string,array{examenes:int,importe:float,pendiente:bool,lineas:array<int,array<string,mixed>>}>

@@ -98,6 +98,9 @@ final class Lote
         if (!empty($op['qr'])) {
             $datos['qr'] = $op['qr'];
         }
+        if (!empty($op['confirmar'])) {
+            $datos['confirmar'] = true;      // el PDF lleva el enlace personal de «Ya lo hice» (Confirmacion)
+        }
         if (($p['grupo'] ?? '') !== '') {
             $datos['grupo'] = (string) $p['grupo'];
         }
@@ -123,7 +126,7 @@ final class Lote
      * En el cuerpo y el asunto, {comisionado} se sustituye según el sexo de cada persona.
      *
      * @param string $lote clave del lote, p. ej. «didepa-2027»
-     * @param array{asunto:string,fecha:string,cargo:string,compacto?:bool,tabla_pesos?:float[],entrega_externa?:bool,qr?:?array{url:string,texto:string},actualizar?:bool} $op
+     * @param array{asunto:string,fecha:string,cargo:string,compacto?:bool,tabla_pesos?:float[],entrega_externa?:bool,qr?:?array{url:string,texto:string},confirmar?:bool,actualizar?:bool} $op
      * @param array<int,array{clave:string,nombre:string,grado?:?string,genero?:?string,correo?:string,cuerpo:string,grupo?:string,tratamiento?:string}> $personas
      * @return array{creados:int[],existentes:int,actualizados:int}
      */

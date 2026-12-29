@@ -137,6 +137,7 @@ Las frases son ejemplos; escribe como hablas.
 
 - «¿Qué solicitudes de apoyo tiene mi área por atender?»
 - «Prepara un oficio para cada profesor de esta lista, con un texto según su situación; enséñame un ejemplo antes de crearlos.»
+- «De los oficios de renovación de firma, ¿quién ya avisó que lo hizo y quién falta?»
 - «¿Cuántos trámites de titulación están en validación?»
 - «Publica este aviso solo para alumnos de Ingeniería en Computación.»
 

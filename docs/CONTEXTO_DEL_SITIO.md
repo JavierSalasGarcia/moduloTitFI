@@ -644,3 +644,8 @@ MCP 1.17.1: `trazafi_personas` limita a los alumnos igual que los grupos (`Grupo
 
 `Oficios/LoteController`, `Services/LoteEntrada`, MCP 1.18.0 (receta `oficio_lote`, `docs/OFICIOS.md`, «Oficios por lote»): de una lista de profesores salen un borrador
 por persona, con un texto según su situación, código QR opcional y PDF de ejemplo antes de crear nada. El MCP entrega el PDF de un oficio con `archivo: true`.
+
+### «Ya lo hice» en los oficios por lote (2026-12-28)
+
+`Oficios/Services/Confirmacion`, MCP 1.19.0 (`docs/OFICIOS.md`): cada oficio de un lote tiene un enlace personal sin cuenta, en el correo y en el PDF, donde el profesor avisa que ya
+hizo lo que se le pide. La página muestra lo mínimo y recomienda registrarse. Sin migración. Prueba: `php tools/prueba_confirmacion_oficios.php`.

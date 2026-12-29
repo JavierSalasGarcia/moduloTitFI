@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Oficios;
 
+use App\Core\AccessControl;
 use App\Core\App;
 use App\Core\Audit;
 use App\Core\Auth;
@@ -11,6 +12,7 @@ use App\Core\Controller;
 use App\Core\Database;
 use App\Modules\Notificaciones\Notificaciones;
 use App\Modules\Oficios\Services\Areas;
+use App\Modules\Oficios\Services\Confirmacion;
 use App\Modules\Oficios\Services\Destinatarios;
 use App\Modules\Oficios\Services\Lote;
 use App\Modules\Oficios\Services\LoteEntrada;
@@ -55,7 +57,7 @@ final class LoteController extends Controller
             if ($grupo === '') {
                 $f = OficiosSub::firmante($e['serie']);
                 $this->json(['ok' => true, 'lote' => $e['lote'], 'area' => Areas::de($e['serie'])['nombre'], 'fecha' => $e['op']['fecha'], 'asunto' => $e['op']['asunto'],
-                    'firma' => $f['nombre'], 'entrega' => $e['op']['entrega_externa'] ? 'externa' : 'plataforma'] + $e['informe']);
+                    'firma' => $f['nombre'], 'entrega' => $e['op']['entrega_externa'] ? 'externa' : 'plataforma', 'confirmar' => $e['op']['confirmar']] + $e['informe']);
             }
             $p = array_values(array_filter($e['personas'], static fn(array $x): bool => $x['grupo'] === $grupo))[0] ?? null;
             if ($p === null) {
@@ -116,17 +118,75 @@ final class LoteController extends Controller
         }
         $avisados = array_flip(array_map('intval', array_column(Database::todas("SELECT DISTINCT h.oficio_id FROM ofs_historial h JOIN ofs_oficios o ON o.id = h.oficio_id
             WHERE h.accion = 'correo' AND o.plantilla = ?", [Lote::PLANTILLA]), 'oficio_id')));
+        $confirmados = Confirmacion::de(array_map('intval', array_column($todos, 'id')));
         $desde = max(0, (int) ($_GET['desde'] ?? 0));
         $filas = [];
         foreach (array_slice($todos, $desde, self::PAGINA) as $o) {
             $d = (json_decode((string) $o['destinatarios'], true) ?: [])[0] ?? [];
             $filas[] = ['id' => (int) $o['id'], 'estado' => $o['estado'], 'numero' => (string) $o['numero_texto'], 'nombre' => (string) ($d['nombre'] ?? ''),
-                'correo' => Destinatarios::correoDe($d), 'grupo' => (string) (Lote::datos($o)['grupo'] ?? ''), 'avisado' => isset($avisados[(int) $o['id']])];
+                'correo' => Destinatarios::correoDe($d), 'grupo' => (string) (Lote::datos($o)['grupo'] ?? ''), 'avisado' => isset($avisados[(int) $o['id']]),
+                'enlace' => $o['estado'] === 'firmado' ? Confirmacion::enlace((int) $o['id']) : '', 'confirmado' => $confirmados[(int) $o['id']] ?? null];
         }
         $sig = $desde + self::PAGINA;
         $this->json(['ok' => true, 'lote' => $clave, 'fecha' => Lote::fecha($todos[0]), 'asunto' => $todos[0]['asunto'], 'total' => count($todos), 'por_estado' => array_count_values(array_column($todos, 'estado')),
-            'vacaciones' => CalendarioEscolar::enVacaciones(),
+            'confirmados' => count($confirmados), 'vacaciones' => CalendarioEscolar::enVacaciones(),
             'oficios' => $filas, 'siguiente' => $sig < count($todos) ? $sig : null]);
+    }
+
+    /** Marca (o, con `quitar`, desmarca) a mano a quien avisó por otro medio que ya lo hizo. */
+    public function confirmarAMano(string $clave): void
+    {
+        $this->redactar();
+        $ids = array_values(array_unique(array_map('intval', (array) ($_POST['ids'] ?? []))));
+        $suyos = array_column($this->delLote($clave), null, 'id');
+        if (!$ids || count($ids) > self::PAGINA || array_diff($ids, array_keys($suyos))) {
+            $this->json(['ok' => false, 'error' => 'Indica de 1 a ' . self::PAGINA . ' oficios de este lote.'], 422);
+        }
+        $quitar = $this->post('quitar') === '1';
+        $n = 0;
+        foreach ($ids as $id) {
+            if ($suyos[$id]['estado'] === 'firmado') {
+                $n += (int) Confirmacion::poner($id, !$quitar, 'Registrado por el área que emite.');
+            }
+        }
+        $this->json(['ok' => true, 'cambiados' => $n]);
+    }
+
+    private function tope(): void
+    {
+        if (AccessControl::limited('ofs_confirmar|' . (string) ($_SERVER['REMOTE_ADDR'] ?? ''), 300, 600)) {   // el campus sale por pocas direcciones
+            http_response_code(429);
+            exit('Demasiadas consultas. Intenta de nuevo en unos minutos.');
+        }
+        header('Cache-Control: no-store, private');
+        header('X-Robots-Tag: noindex');
+        header('Referrer-Policy: same-origin');
+    }
+
+    /** Página del enlace personal. Abrirla no registra nada: algunos correos abren solos los enlaces. */
+    public function confirmarPagina(string $token): void
+    {
+        $this->tope();
+        $muestra = $token === Confirmacion::MUESTRA;
+        $o = $muestra ? ['id' => 0, 'serie' => Areas::SUBDIRECCION, 'numero_texto' => 'de ejemplo', 'asunto' => 'Asunto del oficio',
+            'destinatarios' => json_encode([['nombre' => 'Nombre Apellido Apellido']])] : Confirmacion::porToken($token);
+        if (!$o) {
+            http_response_code(404);
+        }
+        $this->vista('sub_confirmar', ['titulo' => $o ? 'Avisar que ya lo hice' : 'Página no encontrada', 'o' => $o, 'token' => $token, 'muestra' => $muestra,
+            'iniciales' => $o ? Confirmacion::iniciales((string) ((json_decode((string) $o['destinatarios'], true) ?: [])[0]['nombre'] ?? '')) : '',
+            'hecho' => $o && Confirmacion::de([(int) $o['id']]) !== [], 'invitar' => $o && !Auth::id(),
+            'pagos' => $o && !Auth::id() ? \App\Modules\Herramientas\PagosProfesor::anuncio() : ''], 'publico');
+    }
+
+    public function confirmarRecibir(string $token): void
+    {
+        $this->tope();
+        $o = Confirmacion::porToken($token);
+        if ($o) {
+            Confirmacion::poner((int) $o['id'], true, 'El destinatario pulsó «Ya lo hice» en su enlace.');
+        }
+        redirigir('oficios/confirmar/' . ($o ? $token : 'no'));
     }
 
     /** Aviso dentro de Traza FI a quienes ya se les mandó su oficio por fuera. Repetible: a nadie se le avisa dos veces. No manda correo. */

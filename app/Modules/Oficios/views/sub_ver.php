@@ -3,7 +3,7 @@
 use App\Core\Auth;
 use App\Modules\Oficios\Services\OficiosSub;
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
-$acciones = ['creado' => 'Creado', 'editado' => 'Editado', 'enviado' => 'Enviado a firma', 'anexo' => 'Anexo agregado', 'devuelto' => 'Devuelto por el titular', 'firmado' => 'Firmado', 'firma_corregida' => 'Firma corregida', 'sustituido' => 'Emitido de nuevo en sustitución', 'aviso_sustitucion' => 'Aviso de la sustitución', 'correo' => 'Correo', 'reabierto' => 'Reabierto', 'entrega_externa' => 'Sin envío automático', 'cancelado' => 'Cancelado'];
+$acciones = ['creado' => 'Creado', 'editado' => 'Editado', 'enviado' => 'Enviado a firma', 'anexo' => 'Anexo agregado', 'devuelto' => 'Devuelto por el titular', 'firmado' => 'Firmado', 'firma_corregida' => 'Firma corregida', 'sustituido' => 'Emitido de nuevo en sustitución', 'aviso_sustitucion' => 'Aviso de la sustitución', 'correo' => 'Correo', 'reabierto' => 'Reabierto', 'entrega_externa' => 'Sin envío automático', 'confirmado' => '«Ya lo hice»', 'confirmado_quitado' => '«Ya lo hice» retirado', 'cancelado' => 'Cancelado'];
 $edita = in_array($o['estado'], ['borrador', 'en_firma'], true);
 ?>
 <p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion')) ?>">← Oficios</a></p>

@@ -59,7 +59,7 @@ final class LoteEntrada
         $personas = self::personas(array_values(self::lista($post['personas'] ?? null, 'personas')), $textos, $lote, $serie);
         return ['lote' => $lote, 'serie' => $serie, 'personas' => $personas['personas'], 'informe' => $personas['informe'], 'op' => [
             'asunto' => $asunto, 'fecha' => $fecha, 'cargo' => mb_substr($t('cargo'), 0, 300) ?: self::CARGO, 'compacto' => $t('compacto') === '1',
-            'entrega_externa' => $entrega === 'externa', 'qr' => $qr, 'actualizar' => $t('actualizar') === '1']];
+            'entrega_externa' => $entrega === 'externa', 'qr' => $qr, 'confirmar' => $t('confirmar') === '1', 'actualizar' => $t('actualizar') === '1']];
     }
 
     /** Lista recibida como tal o como texto JSON. */

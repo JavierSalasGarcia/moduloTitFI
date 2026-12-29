@@ -176,6 +176,7 @@ Para muchos profesores a la vez. No hagas un oficio por persona con la receta "o
    - textos: un texto por situación, {"vencida":"<p>…</p>","por_vencer":"<p>…</p>"}. Admite <strong>, tablas, {comisionado} (concuerda con el sexo) y los datos de cada persona entre llaves
    - personas: lista de {"nombre":"DR. EN C. …","grupo":"vencida","valores":{"vigencia":"13 de febrero de 2027"}}. Con "id" (id del directorio) se resuelve un nombre ambiguo
    - qr_url y qr_texto: código QR con su leyenda, si el oficio lleva a una página (opcional)
+   - confirmar: "1" si se quiere saber quién ya hizo lo que se pide: el PDF de cada quien lleva el enlace y el código de su página personal «Ya lo hice», sin cuenta (opcional; en el texto puedes decir «le agradeceré confirmarlo en el enlace personal incluido en este oficio»)
    - entrega: "externa" (al firmarse no sale correo ni aviso: la persona los manda desde su correo) o "plataforma" (al firmarse cada oficio, Traza FI lo manda por correo en ese momento)
    - compacto: "1" para que quepa en una página
    Devuelve cuántos se identificaron por situación, quién es ambiguo, quién no está en el directorio y quién no tiene correo.
@@ -184,6 +185,7 @@ Para muchos profesores a la vez. No hagas un oficio por persona con la receta "o
 4. AVANCE: trazafi_abrir "oficios/subdireccion/lote/{lote}" (de 100 en 100, con desde). También se ven en oficios/subdireccion.
 5. A FIRMA, cuando lo pida: trazafi_enviar con ruta "oficios/subdireccion/enviar-lote" e ids (lista). Ahí toman su número consecutivo. La firma se hace en el navegador, en oficios/subdireccion/firmar-lote.
 6. Con entrega "externa", después de que la persona los mande por su correo: trazafi_enviar con ruta "oficios/subdireccion/lote/{lote}/avisar" e ids (hasta 60) de los que sí salieron; cada profesor recibe su aviso dentro de Traza FI. No funciona antes de la fecha del oficio.
+7. SABER QUIÉN YA LO HIZO (opcional): el avance del paso 4 trae, en cada oficio firmado, "enlace": la dirección personal donde ese profesor pulsa «Ya lo hice», sin cuenta. Es el mismo que lleva su PDF si el lote se creó con confirmar="1", y puede ir también en su correo, nunca en el de otra persona; funciona desde la fecha del oficio. La página se puede ver antes en oficios/confirmar/muestra. "confirmado" dice cuándo lo pulsó, o null si falta. Es su palabra: el sitio no comprueba el trámite. Si alguien avisó por otro medio: trazafi_enviar con ruta "oficios/subdireccion/lote/{lote}/confirmar" e ids (con quitar="1" se retira).
 LÍMITES: hasta 600 personas; solo profesores. Al profesorado no se le envía correo en vacaciones.
 T,
             ],

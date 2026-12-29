@@ -38,10 +38,12 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
     private float $tablaPt = 10.0;
     /** @var float[] proporción de las columnas de la tabla; vacío = según el texto */
     private array $pesosTabla = [];
+    /** @var array<int,array{pagina:int,x:float,y:float,w:float,h:float,url:string}> zonas que se pulsan (mm) */
+    private array $enlaces = [];
 
     /**
      * @param array{numero_texto:?string,fecha:string,asunto:string,destinatarios:array,cuerpo_html:string,codigo:string,url:string,borrador:bool,
-     *              firmante:array{nombre:string,cargo:string[]},sello:?string[],compacto?:bool,tabla_pesos?:float[],qr?:array{url?:string,texto?:string}} $o
+     *              firmante:array{nombre:string,cargo:string[]},sello:?string[],compacto?:bool,tabla_pesos?:float[],codigos?:array<int,array{url:string,texto?:string}>} $o
      */
     public static function generar(array $o, ?array &$marcas = null): string
     {
@@ -88,8 +90,8 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
         $pdf->Ln($c ? 1.5 : 3);
 
         $pdf->cuerpo((string) $o['cuerpo_html']);
-        if (!empty($o['qr']['url'])) {
-            $pdf->codigo((string) $o['qr']['url'], (string) ($o['qr']['texto'] ?? ''));
+        if (!empty($o['codigos'])) {
+            $pdf->codigos($o['codigos']);
         }
 
         // Cierre: no se parte entre páginas.
@@ -113,7 +115,7 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
         $pdf->Ln($c ? 2 : 8);
         $y = $pdf->GetY();
         // Dónde quedó el bloque de firma (mm): lo usa la firma autógrafa para estampar el garabato y el sello.
-        $marcas = ['pagina' => $pdf->PageNo(), 'y_nombre' => $y + 17, 'ancho' => $pdf->w, 'margen' => $margen, 'compacto' => $c];
+        $marcas = ['pagina' => $pdf->PageNo(), 'y_nombre' => $y + 17, 'ancho' => $pdf->w, 'margen' => $margen, 'compacto' => $c, 'enlaces' => $pdf->enlaces];
         if (!empty($o['sello'])) {
             $pdf->SetFont('DMSans', '', 7);
             $pdf->SetTextColor(70, 70, 70);
@@ -360,27 +362,40 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
         $this->SetY($this->GetY() + self::DESPUES_PT * self::PT);
     }
 
-    /** Código QR hacia una dirección, con su leyenda al lado (oficios por lote). No se parte entre páginas. */
-    private function codigo(string $url, string $leyenda): void
+    /**
+     * Códigos QR con su leyenda al lado (oficios por lote): uno a todo el ancho o dos en columnas. No se parten entre páginas.
+     * El código y su leyenda se pueden pulsar en el PDF.
+     * @param array<int,array{url:string,texto?:string}> $codigos
+     */
+    private function codigos(array $codigos): void
     {
-        $lado = 30.0;
+        $n = count($codigos);
+        $lado = $n > 1 ? 26.0 : 30.0;
+        $hueco = 6.0;
+        $ancho = ($this->w - $this->lMargin - $this->rMargin - ($n - 1) * $hueco) / $n;
+        $pt = $n > 1 ? min(9.0, $this->cuerpoPt) : $this->cuerpoPt;
+        $lh = $this->alto($pt);
         $this->Ln(2);
-        if ($this->GetY() + $lado > $this->PageBreakTrigger) {
+        $textos = array_map(fn(array $c): array => $this->partir((string) ($c['texto'] ?? ''), $ancho - $lado - 4, 'B', $pt), $codigos);
+        $alto = max($lado, max(array_map('count', $textos)) * $lh);
+        if ($this->GetY() + $alto > $this->PageBreakTrigger) {
             $this->AddPage();
         }
         $y = $this->GetY();
-        $x = $this->lMargin;
-        Qr::dibujar($this, $url, $x, $y, $lado);
-        $this->Link($x, $y, $lado, $lado, $url);
-        $lineas = $this->partir($leyenda, $this->w - $x - $lado - 4 - $this->rMargin, 'B', $this->cuerpoPt);
-        $lh = $this->alto($this->cuerpoPt);
-        $yy = $y + max(0.0, ($lado - count($lineas) * $lh) / 2);
-        foreach ($lineas as $l) {
-            $this->SetXY($x + $lado + 4, $yy);
-            $this->Cell(0, $lh, $l, 0, 0, 'L');
-            $yy += $lh;
+        foreach ($codigos as $i => $c) {
+            $x = $this->lMargin + $i * ($ancho + $hueco);
+            Qr::dibujar($this, (string) $c['url'], $x, $y, $lado);
+            $this->SetFont('DMSans', 'B', $pt);
+            $yy = $y + max(0.0, ($lado - count($textos[$i]) * $lh) / 2);
+            foreach ($textos[$i] as $l) {
+                $this->SetXY($x + $lado + 4, $yy);
+                $this->Cell($ancho - $lado - 4, $lh, $l, 0, 0, 'L');
+                $yy += $lh;
+            }
+            $this->Link($x, $y, $ancho, $alto, (string) $c['url']);
+            $this->enlaces[] = ['pagina' => $this->PageNo(), 'x' => $x, 'y' => $y, 'w' => $ancho, 'h' => $alto, 'url' => (string) $c['url']];
         }
-        $this->SetY(max($y + $lado, $yy) + self::DESPUES_PT * self::PT);
+        $this->SetY($y + $alto + self::DESPUES_PT * self::PT);
     }
 
     // ------------------------------------------------------------------ HTML del lienzo → PDF

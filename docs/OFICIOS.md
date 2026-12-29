@@ -19,7 +19,15 @@ Una sola entrada de menú, **«Emitir oficio»** (`/oficios/subdireccion`, la UR
   el directorio lleva el nombre de la lista y queda sin correo. Un `{dato}` sin valor detiene todo.
   `POST /oficios/subdireccion/lote/previa` (no guarda; con `muestra`, el PDF de una situación), `POST …/lote` (borradores; `actualizar=1` cambia los que siguen en
   borrador), `GET …/lote/{clave}` (avance) y `POST …/lote/{clave}/avisar` (aviso dentro de Traza FI a quienes ya recibieron el suyo por fuera; ni antes de la fecha del oficio ni dos veces).
-- Código QR con leyenda en el cuerpo (`datos.qr` = `{url, texto}`, `OficioPdf::codigo`): se puede escanear en el papel y pulsar en el PDF antes de firmarse.
+- **«Ya lo hice»** (`Services/Confirmacion`, MCP 1.19.0): cada oficio de lote firmado tiene un enlace personal sin cuenta, `/oficios/confirmar/{id}-{firma}`, que va en el
+  correo y, si el lote se crea con `confirmar=1` (`datos.confirmar`), también en el PDF, con código QR y leyenda que se pulsa. Como el PDF se reenvía o se imprime, la página
+  muestra lo mínimo: número, asunto e iniciales, nunca el nombre ni la fecha. `/oficios/confirmar/muestra` es la página de ejemplo (a ella lleva el PDF de muestra) y no registra nada.
+  A quien no ha entrado le recomienda registrarse; **lo que ahí se anuncia debe existir para el profesorado** (los pagos solo se anuncian si ya hay profesores confirmados y costo
+  capturado, `PagosProfesor::anuncio`). El enlace no se guarda: es un HMAC con la llave del sitio, así que **rotar la llave activa invalida los enlaces ya enviados**.
+  Abrirlo no registra nada (algunos correos abren solos los enlaces); el botón sí. Funciona desde la fecha del oficio. Queda en `ofs_historial` como `confirmado` y sale en
+  `GET …/lote/{clave}`; `POST …/lote/{clave}/confirmar` lo marca o quita a mano. Sin migración. Prueba: `php tools/prueba_confirmacion_oficios.php`.
+- Códigos QR con leyenda en el cuerpo (`datos.qr` = `{url, texto}` y el de «Ya lo hice», `OficioPdf::codigos`): uno a todo el ancho o dos en columnas. Se escanean en el papel y se
+  pulsan en el PDF; con firma autógrafa la hoja queda como imagen y `FirmaAutografa` vuelve a poner esas zonas (`enlaces`).
 - Revisión, envío a firma y firma en lote (con sello y trama) son los de siempre. Miniaturas, casilla del lote, «Corregir firma» y emisión en sustitución: `docs/FIRMA_AUTOGRAFA_DOCUMENTOS.md`.
 
 ## Lienzo en el chat

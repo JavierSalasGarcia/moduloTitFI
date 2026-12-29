@@ -43,6 +43,7 @@ return [
         'POST /oficios/subdireccion/lote'                    => [LoteController::class, 'crear'],
         'GET /oficios/subdireccion/lote/{clave}'             => [LoteController::class, 'estado'],
         'POST /oficios/subdireccion/lote/{clave}/avisar'     => [LoteController::class, 'avisar'],
+        'POST /oficios/subdireccion/lote/{clave}/confirmar'  => [LoteController::class, 'confirmarAMano'],
         'GET /oficios/subdireccion/{id}'                     => [SubdireccionController::class, 'ver'],
         'GET /oficios/subdireccion/{id}/editar'              => [SubdireccionController::class, 'editar'],
         'POST /oficios/subdireccion/{id}'                    => [SubdireccionController::class, 'actualizar'],
@@ -66,6 +67,9 @@ return [
         // Página del celular para dibujar la firma: enlace de un solo uso, sin sesión.
         'GET /oficios/trazo/{token}'                         => [SubdireccionController::class, 'trazoPagina', 'publico'],
         'POST /oficios/trazo/{token}'                        => [SubdireccionController::class, 'trazoRecibir', 'publico'],
+        // «Ya lo hice» del destinatario de un oficio por lote: enlace personal, sin sesión.
+        'GET /oficios/confirmar/{token}'                     => [LoteController::class, 'confirmarPagina', 'publico'],
+        'POST /oficios/confirmar/{token}'                    => [LoteController::class, 'confirmarRecibir', 'publico'],
         // Verificación del QR y kit de confianza: sin iniciar sesión.
         'GET /oficios/verificar/{codigo}'                    => [SubdireccionController::class, 'verificar', 'publico'],
         'GET /oficios/confianza'                             => [SubdireccionController::class, 'confianza', 'publico'],

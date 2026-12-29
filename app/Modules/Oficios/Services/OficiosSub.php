@@ -322,7 +322,8 @@ final class OficiosSub
             'numero_texto' => $o['numero_texto'], 'numero_borrador' => str_replace(['{n}', '{AAAA}'], ['___', substr($fecha, 0, 4)], Areas::de((string) $o['serie'])['formato'] ?? 'ACAD/FI/{n}/{AAAA}'), 'fecha' => $fecha, 'asunto' => $o['asunto'], 'destinatarios' => $o['dest'],
             'cuerpo_html' => $o['cuerpo_html'], 'ccp' => (string) ($o['ccp'] ?? ''), 'codigo' => $codigo, 'url' => self::urlVerificacion($codigo), 'borrador' => $borrador,
             'firmante' => $firmante, 'sello' => $sello, 'compacto' => !empty($lote['compacto']), 'tabla_pesos' => (array) ($lote['tabla_pesos'] ?? []),
-            'qr' => (array) ($lote['qr'] ?? []),
+            'codigos' => array_values(array_filter([(array) ($lote['qr'] ?? []),
+                empty($lote['confirmar']) ? [] : ['url' => Confirmacion::enlace((int) $o['id']), 'texto' => Confirmacion::LEYENDA]])),
         ], $marcas);
         // El justificante lleva sus anexos (PDF o imagen) al final del mismo PDF.
         return ($o['plantilla'] ?? 'libre') === Plantillas::JUSTIFICANTE ? Plantillas::unirAnexos($base, (int) $o['id']) : $base;
@@ -366,6 +367,7 @@ final class OficiosSub
             // El sello se estampa a medias sobre el garabato y a medias sobre la leyenda del año, como un sello de goma real.
             'sello_caja' => ['x' => $ancho / 2 + 13.81 + $dx, 'y' => $yn - 41.67 + $dy, 'w' => 37.38, 'h' => 46.35],   // 1.3 × 1.15 del tamaño original, con el mismo centro
             'sello_giro' => -4.0,
+            'enlaces' => $marcas['enlaces'],      // la hoja queda como imagen: sin esto los códigos se escanean pero no se pulsan
             'titulo' => 'Oficio ' . $o['numero_texto'],
             'autor' => self::firmante((string) $o['serie'])['nombre'],
         ]);

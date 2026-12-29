@@ -35,7 +35,8 @@ final class FirmaAutografa
      * @param array{
      *   semilla:string, pagina_firma?:int, firma?:string, firma_caja?:array{x:float,y:float,w:float,h:float},
      *   sello?:?string, sello_caja?:array{x:float,y:float,w:float,h:float}, sello_giro?:float,
-     *   qr?:?array{url:string,x:float,y:float,lado:float,leyenda:string[]}, titulo?:string, autor?:string, calidad?:int
+     *   qr?:?array{url:string,x:float,y:float,lado:float,leyenda:string[]}, titulo?:string, autor?:string, calidad?:int,
+     *   enlaces?:array<int,array{pagina:int,x:float,y:float,w:float,h:float,url:string}>
      * } $o  Cajas en mm desde la esquina superior izquierda; pagina_firma 1 = primera, 0 o ausente = última.
      */
     public static function estampar(string $pdf, array $o): string
@@ -87,6 +88,11 @@ final class FirmaAutografa
                 }
                 $salida->AddPage('P', [round($wMm, 2), round($hMm, 2)]);
                 $salida->Image($jpg, 0, 0, round($wMm, 2), round($hMm, 2), 'JPG');
+                foreach ((array) ($o['enlaces'] ?? []) as $e) {
+                    if ($e['pagina'] === $n) {
+                        $salida->Link($e['x'], $e['y'], $e['w'], $e['h'], $e['url']);
+                    }
+                }
             }
             return $salida instanceof \FPDF ? $salida->Output('S') : '';
         } finally {
