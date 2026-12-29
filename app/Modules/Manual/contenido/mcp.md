@@ -136,7 +136,7 @@ Las frases son ejemplos; escribe como hablas.
 ### Personal y titulares
 
 - «¿Qué solicitudes de apoyo tiene mi área por atender?»
-- «Redacta un oficio para todos los profesores con este asunto y este texto; déjalo en borrador.»
+- «Prepara un oficio para cada profesor de esta lista, con un texto según su situación; enséñame un ejemplo antes de crearlos.»
 - «¿Cuántos trámites de titulación están en validación?»
 - «Publica este aviso solo para alumnos de Ingeniería en Computación.»
 

@@ -144,6 +144,7 @@ T,
                 'controlador' => 'app/Modules/Oficios/SubdireccionController.php',
                 'campos' => ['serie', 'plantilla', 'asunto', 'cuerpo_html', 'dest_nombre', 'dest_cargo', 'dest_correo', 'ccp'],
                 'texto' => <<<'T'
+Un solo destinatario. Para una lista de profesores usa la receta "oficio_lote".
 SI TIENES trazafi_oficio_lienzo (Subdirección Académica): identifica al destinatario con trazafi_personas y ábrelo siempre, sin que te lo pidan. La persona revisa, edita y guarda ahí; no sigas los pasos 1 a 4.
 1. Abre oficios/subdireccion/nuevo: el formulario muestra las series (áreas) en las que la persona puede redactar.
 2. Identifica al destinatario con trazafi_personas para no equivocar nombre, cargo ni correo.
@@ -157,6 +158,33 @@ SI TIENES trazafi_oficio_lienzo (Subdirección Académica): identifica al destin
 4. Resultado: queda como BORRADOR sin número y redirige a oficios/subdireccion/{id}. Muéstralo completo a la persona.
 5. Para mandarlo a firma: trazafi_enviar con ruta "oficios/subdireccion/{id}/enviar", sin campos. Ahí toma su número y a quien lo firma le llega una notificación y un correo (en vacaciones, el correo espera al regreso); confírmalo aparte.
 LÍMITES: el justificante de faltas (lleva PDF anexos) y la firma se hacen en el navegador.
+T,
+            ],
+            'oficio_lote' => [
+                'titulo' => 'Un oficio para cada profesor de una lista (mismo asunto, texto según su situación)',
+                'ruta' => 'POST /oficios/subdireccion/lote',
+                'controlador' => 'app/Modules/Oficios/Services/LoteEntrada.php',
+                'campos' => ['lote', 'serie', 'asunto', 'fecha', 'cargo', 'textos', 'personas', 'qr_url', 'qr_texto', 'entrega', 'compacto', 'actualizar'],
+                'texto' => <<<'T'
+Para muchos profesores a la vez. No hagas un oficio por persona con la receta "oficio" ni busques a cada profesor con trazafi_personas: el sitio los identifica con el directorio.
+0. ANTES DE EMPEZAR ten la lista de nombres, de qué trata, qué texto lleva cada situación, la fecha del oficio y quién lo entrega. Si falta algo, detente y pregúntalo; no lo busques en otra parte.
+1. MUESTRA: trazafi_enviar con ruta "oficios/subdireccion/lote/previa" (no guarda nada ni pide código) y campos:
+   - lote: clave corta del lote, con minúsculas, números y guiones ("firma-2027")
+   - serie: área que emite; por omisión "subdireccion"
+   - asunto; fecha: AAAA-MM-DD, la que llevará el oficio aunque se prepare antes (decide el año del número)
+   - cargo: el que va bajo el nombre; por omisión "DOCENTE DE LA FACULTAD DE INGENIERÍA"
+   - textos: un texto por situación, {"vencida":"<p>…</p>","por_vencer":"<p>…</p>"}. Admite <strong>, tablas, {comisionado} (concuerda con el sexo) y los datos de cada persona entre llaves
+   - personas: lista de {"nombre":"DR. EN C. …","grupo":"vencida","valores":{"vigencia":"13 de febrero de 2027"}}. Con "id" (id del directorio) se resuelve un nombre ambiguo
+   - qr_url y qr_texto: código QR con su leyenda, si el oficio lleva a una página (opcional)
+   - entrega: "externa" (al firmarse no sale correo ni aviso: la persona los manda desde su correo) o "plataforma" (al firmarse cada oficio, Traza FI lo manda por correo en ese momento)
+   - compacto: "1" para que quepa en una página
+   Devuelve cuántos se identificaron por situación, quién es ambiguo, quién no está en el directorio y quién no tiene correo.
+2. Muestra a la persona el texto de cada situación, la fecha y esas listas. Con el campo muestra="vencida" la misma ruta devuelve el PDF de ejemplo de esa situación.
+3. CREAR, solo cuando apruebe el machote: trazafi_enviar con ruta "oficios/subdireccion/lote" y los mismos campos. Quedan como BORRADORES sin número. Se puede repetir: no duplica. Con actualizar="1" cambia el texto de los que siguen en borrador.
+4. AVANCE: trazafi_abrir "oficios/subdireccion/lote/{lote}" (de 100 en 100, con desde). También se ven en oficios/subdireccion.
+5. A FIRMA, cuando lo pida: trazafi_enviar con ruta "oficios/subdireccion/enviar-lote" e ids (lista). Ahí toman su número consecutivo. La firma se hace en el navegador, en oficios/subdireccion/firmar-lote.
+6. Con entrega "externa", después de que la persona los mande por su correo: trazafi_enviar con ruta "oficios/subdireccion/lote/{lote}/avisar" e ids (hasta 60) de los que sí salieron; cada profesor recibe su aviso dentro de Traza FI. No funciona antes de la fecha del oficio.
+LÍMITES: hasta 600 personas; solo profesores. Al profesorado no se le envía correo en vacaciones.
 T,
             ],
             'justificante' => [
@@ -350,7 +378,7 @@ T,
     private static function disponibles(): array
     {
         $personal = ['admin', 'titular', 'operativo', 'coordinador'];
-        $para = ['aviso' => $personal, 'oficio' => $personal, 'metas' => [...$personal, 'profesor'], 'comision' => [...$personal, 'profesor'], 'acreditacion' => [...$personal, 'profesor'],
+        $para = ['aviso' => $personal, 'oficio' => $personal, 'oficio_lote' => $personal, 'metas' => [...$personal, 'profesor'], 'comision' => [...$personal, 'profesor'], 'acreditacion' => [...$personal, 'profesor'],
             'justificante' => $personal, 'grupo' => [...$personal, 'profesor'], 'acuerdo' => [...$personal, 'profesor'], 'asistencia' => [...$personal, 'profesor'], 'clases' => [...$personal, 'profesor'], 'pagos' => $personal];
         return array_filter(self::todas(), static fn(string $k): bool => !isset($para[$k]) || Auth::tieneRol(...$para[$k]), ARRAY_FILTER_USE_KEY);
     }

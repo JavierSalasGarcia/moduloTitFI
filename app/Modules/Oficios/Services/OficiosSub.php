@@ -322,6 +322,7 @@ final class OficiosSub
             'numero_texto' => $o['numero_texto'], 'numero_borrador' => str_replace(['{n}', '{AAAA}'], ['___', substr($fecha, 0, 4)], Areas::de((string) $o['serie'])['formato'] ?? 'ACAD/FI/{n}/{AAAA}'), 'fecha' => $fecha, 'asunto' => $o['asunto'], 'destinatarios' => $o['dest'],
             'cuerpo_html' => $o['cuerpo_html'], 'ccp' => (string) ($o['ccp'] ?? ''), 'codigo' => $codigo, 'url' => self::urlVerificacion($codigo), 'borrador' => $borrador,
             'firmante' => $firmante, 'sello' => $sello, 'compacto' => !empty($lote['compacto']), 'tabla_pesos' => (array) ($lote['tabla_pesos'] ?? []),
+            'qr' => (array) ($lote['qr'] ?? []),
         ], $marcas);
         // El justificante lleva sus anexos (PDF o imagen) al final del mismo PDF.
         return ($o['plantilla'] ?? 'libre') === Plantillas::JUSTIFICANTE ? Plantillas::unirAnexos($base, (int) $o['id']) : $base;

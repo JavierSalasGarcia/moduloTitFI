@@ -14,6 +14,12 @@ Una sola entrada de menú, **«Emitir oficio»** (`/oficios/subdireccion`, la UR
 - Opciones: `fecha` fija (también decide el año del número y la leyenda), `compacto` (una página: letra de 10 pt y tablas de 8 pt; `tabla_pesos` = proporción de columnas) y `entrega_externa` (**al firmarse no sale correo ni notificación**; `Entrega::enviar` devuelve `externa`).
 - Tratamiento (`Lote::tratamiento`): título si lo hay; si no, «Profr.» o «Profra.» según el sexo registrado; sin ninguno, solo el nombre. **Nunca «Profr(a).»**. En el cuerpo, `{comisionado}` concuerda en género.
 - Un oficio firmado con fecha posterior no aparece en la bandeja de Oficios del destinatario hasta ese día.
+- **Desde un asistente** (`LoteController`, `Services/LoteEntrada`, receta `oficio_lote`): recibe la lista de nombres con su situación y un texto por situación, y
+  busca los nombres completos en el directorio de profesores. Un nombre que coincide con varios no se resuelve: se devuelve para que la persona elija. Quien no está en
+  el directorio lleva el nombre de la lista y queda sin correo. Un `{dato}` sin valor detiene todo.
+  `POST /oficios/subdireccion/lote/previa` (no guarda; con `muestra`, el PDF de una situación), `POST …/lote` (borradores; `actualizar=1` cambia los que siguen en
+  borrador), `GET …/lote/{clave}` (avance) y `POST …/lote/{clave}/avisar` (aviso dentro de Traza FI a quienes ya recibieron el suyo por fuera; ni antes de la fecha del oficio ni dos veces).
+- Código QR con leyenda en el cuerpo (`datos.qr` = `{url, texto}`, `OficioPdf::codigo`): se puede escanear en el papel y pulsar en el PDF antes de firmarse.
 - Revisión, envío a firma y firma en lote (con sello y trama) son los de siempre. Miniaturas, casilla del lote, «Corregir firma» y emisión en sustitución: `docs/FIRMA_AUTOGRAFA_DOCUMENTOS.md`.
 
 ## Lienzo en el chat

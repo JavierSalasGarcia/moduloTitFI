@@ -1,0 +1,162 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Modules\Oficios;
+
+use App\Core\App;
+use App\Core\Audit;
+use App\Core\Auth;
+use App\Core\Controller;
+use App\Core\Database;
+use App\Modules\Notificaciones\Notificaciones;
+use App\Modules\Oficios\Services\Areas;
+use App\Modules\Oficios\Services\Destinatarios;
+use App\Modules\Oficios\Services\Lote;
+use App\Modules\Oficios\Services\LoteEntrada;
+use App\Modules\Oficios\Services\OficiosSub;
+use RuntimeException;
+
+/**
+ * Oficios por lote a partir de una lista de profesores (docs/OFICIOS.md, «Oficios por lote»): muestra, borradores, avance y aviso dentro de
+ * Traza FI. Lo usan los asistentes por el MCP (receta «oficio_lote»). Enviar a firma y firmar son las pantallas de siempre. Responde JSON.
+ */
+final class LoteController extends Controller
+{
+    private const PAGINA = 100;
+    private const AVISOS = 60;
+
+    private function redactar(): void
+    {
+        if (!OficiosAccess::puedeRedactar()) {
+            Audit::record('oficios_sub', 'denegado');
+            http_response_code(404);
+            exit('No disponible.');
+        }
+    }
+
+    private function json(array $datos, int $codigo = 200): never
+    {
+        http_response_code($codigo);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, private');
+        header('X-Content-Type-Options: nosniff');
+        echo json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
+    /** Qué se haría, sin guardar nada. Con `muestra` = una situación, el PDF de ejemplo de su primera persona. */
+    public function previa(): void
+    {
+        $this->redactar();
+        try {
+            $e = LoteEntrada::leer($_POST);
+            $grupo = (string) $this->post('muestra');
+            if ($grupo === '') {
+                $f = OficiosSub::firmante($e['serie']);
+                $this->json(['ok' => true, 'lote' => $e['lote'], 'area' => Areas::de($e['serie'])['nombre'], 'fecha' => $e['op']['fecha'], 'asunto' => $e['op']['asunto'],
+                    'firma' => $f['nombre'], 'entrega' => $e['op']['entrega_externa'] ? 'externa' : 'plataforma'] + $e['informe']);
+            }
+            $p = array_values(array_filter($e['personas'], static fn(array $x): bool => $x['grupo'] === $grupo))[0] ?? null;
+            if ($p === null) {
+                throw new RuntimeException('No hay nadie en la situación «' . $grupo . '».');
+            }
+            $bytes = OficiosSub::pdf(['id' => 0, 'serie' => $e['serie'], 'plantilla' => Lote::PLANTILLA, 'datos' => json_encode(Lote::opciones($e['lote'], $e['op'], $p)), 'codigo' => null, 'fecha' => null,
+                'numero_texto' => null, 'asunto' => strtr($e['op']['asunto'], Lote::sustituciones($p)), 'cuerpo_html' => strtr($p['cuerpo'], Lote::sustituciones($p)), 'ccp' => null,
+                'dest' => [['nombre' => Lote::nombre($p), 'cargo' => $e['op']['cargo'], 'dependencia' => '']]], true);
+        } catch (RuntimeException | \InvalidArgumentException $x) {
+            $this->json(['ok' => false, 'error' => $x->getMessage()], 422);
+        }
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: inline; filename="muestra-' . $e['lote'] . '.pdf"');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: no-store, private');
+        echo $bytes;
+        exit;
+    }
+
+    public function crear(): void
+    {
+        $this->redactar();
+        try {
+            $e = LoteEntrada::leer($_POST);
+            if ($e['informe']['ambiguos']) {
+                throw new RuntimeException('No se creó nada: hay nombres que coinciden con más de un profesor. Indica el id de cada uno: '
+                    . implode(', ', array_column($e['informe']['ambiguos'], 'nombre')) . '.');
+            }
+            @set_time_limit(180);
+            $r = Lote::crear($e['lote'], $e['op'], $e['personas'], (int) Auth::id(), $e['serie']);
+        } catch (RuntimeException | \InvalidArgumentException $x) {
+            $this->json(['ok' => false, 'error' => $x->getMessage()], 422);
+        }
+        $this->json(['ok' => true, 'lote' => $e['lote'], 'creados' => count($r['creados']), 'actualizados' => $r['actualizados'], 'ya_existian' => $r['existentes'], 'estado' => 'borrador']);
+    }
+
+    /** Los oficios del lote que la persona puede ver, de 100 en 100. @return array<int,array> */
+    private function delLote(string $clave): array
+    {
+        if (!preg_match('/^[a-z0-9][a-z0-9-]{2,39}$/D', $clave)) {
+            return [];
+        }
+        $r = [];
+        foreach (Database::todas("SELECT * FROM ofs_oficios WHERE plantilla = ? AND datos LIKE ? AND estado <> 'cancelado' ORDER BY id", [Lote::PLANTILLA, '%"lote":"' . $clave . '"%']) as $o) {
+            if ((Lote::datos($o)['lote'] ?? '') === $clave && OficiosAccess::puedeRedactarOficio($o)) {
+                $r[] = $o;
+            }
+        }
+        return $r;
+    }
+
+    public function estado(string $clave): void
+    {
+        $this->redactar();
+        $todos = $this->delLote($clave);
+        if (!$todos) {
+            $this->json(['ok' => false, 'error' => 'No hay ningún lote con esa clave.'], 404);
+        }
+        $avisados = array_flip(array_map('intval', array_column(Database::todas("SELECT DISTINCT h.oficio_id FROM ofs_historial h JOIN ofs_oficios o ON o.id = h.oficio_id
+            WHERE h.accion = 'correo' AND o.plantilla = ?", [Lote::PLANTILLA]), 'oficio_id')));
+        $desde = max(0, (int) ($_GET['desde'] ?? 0));
+        $filas = [];
+        foreach (array_slice($todos, $desde, self::PAGINA) as $o) {
+            $d = (json_decode((string) $o['destinatarios'], true) ?: [])[0] ?? [];
+            $filas[] = ['id' => (int) $o['id'], 'estado' => $o['estado'], 'numero' => (string) $o['numero_texto'], 'nombre' => (string) ($d['nombre'] ?? ''),
+                'correo' => Destinatarios::correoDe($d), 'grupo' => (string) (Lote::datos($o)['grupo'] ?? ''), 'avisado' => isset($avisados[(int) $o['id']])];
+        }
+        $sig = $desde + self::PAGINA;
+        $this->json(['ok' => true, 'lote' => $clave, 'fecha' => Lote::fecha($todos[0]), 'asunto' => $todos[0]['asunto'], 'total' => count($todos), 'por_estado' => array_count_values(array_column($todos, 'estado')),
+            'oficios' => $filas, 'siguiente' => $sig < count($todos) ? $sig : null]);
+    }
+
+    /** Aviso dentro de Traza FI a quienes ya se les mandó su oficio por fuera. Repetible: a nadie se le avisa dos veces. No manda correo. */
+    public function avisar(string $clave): void
+    {
+        $this->redactar();
+        $ids = array_values(array_unique(array_map('intval', (array) ($_POST['ids'] ?? []))));
+        if (!$ids || count($ids) > self::AVISOS) {
+            $this->json(['ok' => false, 'error' => 'Indica de 1 a ' . self::AVISOS . ' oficios por vez.'], 422);
+        }
+        $r = ['ok' => true, 'avisados' => 0, 'ya_avisados' => 0, 'omitidos' => []];
+        $suyos = array_column($this->delLote($clave), null, 'id');
+        foreach ($ids as $id) {
+            $o = $suyos[$id] ?? null;
+            if (!$o || $o['estado'] !== 'firmado' || !Lote::entregaExterna($o) || (string) $o['fecha'] > date('Y-m-d')) {
+                $r['omitidos'][] = $id;
+                continue;
+            }
+            if (Database::valor("SELECT 1 FROM ofs_historial WHERE oficio_id = ? AND accion = 'correo' LIMIT 1", [$id])) {
+                $r['ya_avisados']++;
+                continue;
+            }
+            $correo = Destinatarios::correoDe((json_decode((string) $o['destinatarios'], true) ?: [])[0] ?? []);
+            if ($correo === '' || !Notificaciones::crear($correo, 'Oficio ' . $o['numero_texto'] . ' de la ' . (Areas::de((string) $o['serie'])['nombre'] ?? 'Facultad de Ingeniería'),
+                'Se le envió por correo el oficio «' . $o['asunto'] . '». También puede verlo en su bandeja de Oficios.', rtrim((string) App::config('app.url_publica', ''), '/') . '/eventos/oficios', 'oficios', null)) {
+                $r['omitidos'][] = $id;
+                continue;
+            }
+            OficiosSub::anotar($id, 'correo', 'Enviado por fuera de la plataforma, con notificación en Traza FI.');
+            $r['avisados']++;
+        }
+        Audit::record('oficios_sub', 'correcto', 'Lote «' . $clave . '»: ' . $r['avisados'] . ' aviso(s) de entrega');
+        $this->json($r);
+    }
+}

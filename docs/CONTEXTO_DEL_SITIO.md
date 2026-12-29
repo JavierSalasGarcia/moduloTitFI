@@ -639,3 +639,8 @@ el grado, que es opcional); si no cambió nada, el mensaje lo dice en vez de con
 `Mcp/GruposCorreo`, `Mcp/LienzoCorreo`, `Mcp/lienzo/correo.html`, MCP 1.17.0 (`docs/MCP.md`, «Correos a grupos»): identifica grupos (profesores de un programa,
 Cuerpos Académicos, coordinadores, alumnos según permisos…), da la lista para Outlook y un borrador editable en el chat. No envía. Sin migración. Manual pendiente.
 MCP 1.17.1: `trazafi_personas` limita a los alumnos igual que los grupos (`GruposCorreo::alumnosVisibles`).
+
+### Oficios por lote desde un asistente (2026-12-28)
+
+`Oficios/LoteController`, `Services/LoteEntrada`, MCP 1.18.0 (receta `oficio_lote`, `docs/OFICIOS.md`, «Oficios por lote»): de una lista de profesores salen un borrador
+por persona, con un texto según su situación, código QR opcional y PDF de ejemplo antes de crear nada. El MCP entrega el PDF de un oficio con `archivo: true`.

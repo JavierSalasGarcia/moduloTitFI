@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Oficios\LoteController;
 use App\Modules\Oficios\OficiosController;
 use App\Modules\Oficios\SubdireccionController;
 
@@ -37,6 +38,11 @@ return [
         'POST /oficios/subdireccion/configuracion/certificado/{id}/quitar' => [SubdireccionController::class, 'quitarCertificado'],
         'GET /oficios/subdireccion/firmar-lote'              => [SubdireccionController::class, 'firmarLote'],
         'POST /oficios/subdireccion/enviar-lote'             => [SubdireccionController::class, 'enviarLote'],
+        // Oficios por lote desde una lista de profesores (docs/OFICIOS.md). La previa no guarda nada.
+        'POST /oficios/subdireccion/lote/previa'             => [LoteController::class, 'previa', 'previa'],
+        'POST /oficios/subdireccion/lote'                    => [LoteController::class, 'crear'],
+        'GET /oficios/subdireccion/lote/{clave}'             => [LoteController::class, 'estado'],
+        'POST /oficios/subdireccion/lote/{clave}/avisar'     => [LoteController::class, 'avisar'],
         'GET /oficios/subdireccion/{id}'                     => [SubdireccionController::class, 'ver'],
         'GET /oficios/subdireccion/{id}/editar'              => [SubdireccionController::class, 'editar'],
         'POST /oficios/subdireccion/{id}'                    => [SubdireccionController::class, 'actualizar'],

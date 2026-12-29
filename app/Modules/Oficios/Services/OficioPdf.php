@@ -41,7 +41,7 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
 
     /**
      * @param array{numero_texto:?string,fecha:string,asunto:string,destinatarios:array,cuerpo_html:string,codigo:string,url:string,borrador:bool,
-     *              firmante:array{nombre:string,cargo:string[]},sello:?string[],compacto?:bool,tabla_pesos?:float[]} $o
+     *              firmante:array{nombre:string,cargo:string[]},sello:?string[],compacto?:bool,tabla_pesos?:float[],qr?:array{url?:string,texto?:string}} $o
      */
     public static function generar(array $o, ?array &$marcas = null): string
     {
@@ -88,6 +88,9 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
         $pdf->Ln($c ? 1.5 : 3);
 
         $pdf->cuerpo((string) $o['cuerpo_html']);
+        if (!empty($o['qr']['url'])) {
+            $pdf->codigo((string) $o['qr']['url'], (string) ($o['qr']['texto'] ?? ''));
+        }
 
         // Cierre: no se parte entre páginas.
         $pdf->Ln($c ? 3 : 5);
@@ -355,6 +358,29 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
             $this->SetY($y + $alto);
         }
         $this->SetY($this->GetY() + self::DESPUES_PT * self::PT);
+    }
+
+    /** Código QR hacia una dirección, con su leyenda al lado (oficios por lote). No se parte entre páginas. */
+    private function codigo(string $url, string $leyenda): void
+    {
+        $lado = 30.0;
+        $this->Ln(2);
+        if ($this->GetY() + $lado > $this->PageBreakTrigger) {
+            $this->AddPage();
+        }
+        $y = $this->GetY();
+        $x = $this->lMargin;
+        Qr::dibujar($this, $url, $x, $y, $lado);
+        $this->Link($x, $y, $lado, $lado, $url);
+        $lineas = $this->partir($leyenda, $this->w - $x - $lado - 4 - $this->rMargin, 'B', $this->cuerpoPt);
+        $lh = $this->alto($this->cuerpoPt);
+        $yy = $y + max(0.0, ($lado - count($lineas) * $lh) / 2);
+        foreach ($lineas as $l) {
+            $this->SetXY($x + $lado + 4, $yy);
+            $this->Cell(0, $lh, $l, 0, 0, 'L');
+            $yy += $lh;
+        }
+        $this->SetY(max($y + $lado, $yy) + self::DESPUES_PT * self::PT);
     }
 
     // ------------------------------------------------------------------ HTML del lienzo → PDF
