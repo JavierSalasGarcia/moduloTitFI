@@ -77,8 +77,9 @@ final class Notificaciones
             return;
         }
         try {
-            Database::ejecutar('UPDATE notificaciones SET leida_en = NOW() WHERE email IN (' . implode(',', array_fill(0, count($c), '?')) . ") AND leida_en IS NULL
-                AND SUBSTRING_INDEX(SUBSTRING_INDEX(enlace, '#', 1), '?', 1) IN (?, ?, ?)", [...$c, $ruta, '/' . $ruta, 'https://fingenieria.mx/' . $ruta]);
+            // Interna: sin correo verificado la base no admite escrituras y la página (también la de verificar el correo) respondería 403.
+            \App\Core\AccessControl::internal(static fn() => Database::ejecutar('UPDATE notificaciones SET leida_en = NOW() WHERE email IN (' . implode(',', array_fill(0, count($c), '?')) . ") AND leida_en IS NULL
+                AND SUBSTRING_INDEX(SUBSTRING_INDEX(enlace, '#', 1), '?', 1) IN (?, ?, ?)", [...$c, $ruta, '/' . $ruta, 'https://fingenieria.mx/' . $ruta]));
         } catch (Throwable $e) {
             error_log('Notificaciones, vista: ' . $e->getMessage());
         }
