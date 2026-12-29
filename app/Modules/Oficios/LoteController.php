@@ -6,6 +6,7 @@ namespace App\Modules\Oficios;
 use App\Core\App;
 use App\Core\Audit;
 use App\Core\Auth;
+use App\Core\CalendarioEscolar;
 use App\Core\Controller;
 use App\Core\Database;
 use App\Modules\Notificaciones\Notificaciones;
@@ -124,6 +125,7 @@ final class LoteController extends Controller
         }
         $sig = $desde + self::PAGINA;
         $this->json(['ok' => true, 'lote' => $clave, 'fecha' => Lote::fecha($todos[0]), 'asunto' => $todos[0]['asunto'], 'total' => count($todos), 'por_estado' => array_count_values(array_column($todos, 'estado')),
+            'vacaciones' => CalendarioEscolar::enVacaciones(),
             'oficios' => $filas, 'siguiente' => $sig < count($todos) ? $sig : null]);
     }
 
