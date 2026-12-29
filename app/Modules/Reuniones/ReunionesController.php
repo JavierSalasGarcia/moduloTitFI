@@ -256,6 +256,7 @@ final class ReunionesController extends Controller
         $datos = $this->repositorio->datosNotificacionDisponibilidad((int) $id, (int) $reunion['participante_id']);
         $ok = $datos ? (new HostingerMailer())->enviar($datos['organizador_correo'], 'Disponibilidad actualizada: ' . $datos['asunto'], "{$datos['nombre']} actualizó su disponibilidad en la reunión #{$datos['id']}.") : false;
         if ($datos) $this->repositorio->registrarNotificacion((int) $id, $datos['organizador_correo'], $ok ? 'enviado' : 'fallido', $ok ? null : 'No se pudo enviar la notificación.', 'disponibilidad');
+        ConvocatoriaService::alResponder((int) $id);
         flash('success', 'Disponibilidad actualizada.');
         redirigir('reuniones/' . (int) $id);
     }
@@ -268,6 +269,7 @@ final class ReunionesController extends Controller
         $datos = $this->repositorio->datosNotificacionDisponibilidad((int) $id, (int) $reunion['participante_id']);
         $ok = $datos ? (new HostingerMailer())->enviar($datos['organizador_correo'], 'Disponibilidad actualizada: ' . $datos['asunto'], "{$datos['nombre']} indicó su disponibilidad en la reunión #{$datos['id']}.") : false;
         if ($datos) $this->repositorio->registrarNotificacion((int) $id, $datos['organizador_correo'], $ok ? 'enviado' : 'fallido', $ok ? null : 'No se pudo enviar la notificación.', 'disponibilidad');
+        ConvocatoriaService::alResponder((int) $id);
         flash('success', 'Tu disponibilidad quedó guardada. Gracias.');
         redirigir('reuniones/' . (int) $id);
     }
@@ -276,6 +278,7 @@ final class ReunionesController extends Controller
         $base = $this->repositorio->invitacionExterna($token);
         if (!$base || in_array($base['estado'], ['finalizada', 'cancelada', 'fecha_confirmada'], true) || !$this->repositorio->guardarDisponibilidadMultiple((int) $base['id'], (int) $base['participante_id'], (array) ($_POST['disponibles'] ?? []))) { http_response_code(400); echo 'No se pudo guardar la disponibilidad.'; return; }
         $ok = (new HostingerMailer())->enviar($base['organizador_correo'], 'Disponibilidad actualizada: ' . $base['asunto'], "{$base['correo']} indicó su disponibilidad en la reunión #{$base['id']}.");
+        ConvocatoriaService::alResponder((int) $base['id']);
         $this->repositorio->registrarNotificacion((int) $base['id'], $base['organizador_correo'], $ok ? 'enviado' : 'fallido', $ok ? null : 'No se pudo enviar la notificación.', 'disponibilidad');
         redirigir('reuniones/invitacion/' . rawurlencode($token));
     }
@@ -320,6 +323,7 @@ final class ReunionesController extends Controller
         $ok = $this->repositorio->guardarDisponibilidadExterna($token, (int) ($_POST['horario_id'] ?? 0), (string) ($_POST['estado'] ?? ''));
         if (!$ok) { http_response_code(400); echo 'No se pudo guardar la disponibilidad.'; return; }
         $datos = $this->repositorio->horariosExternos($token);
+        if ($datos) ConvocatoriaService::alResponder((int) $datos['id']);
         $enviado = $datos ? (new HostingerMailer())->enviar($datos['organizador_correo'], 'Disponibilidad actualizada: ' . $datos['asunto'], "{$datos['correo']} actualizó su disponibilidad en la reunión #{$datos['id']}.") : false;
         if ($datos) $this->repositorio->registrarNotificacion((int) $datos['id'], $datos['organizador_correo'], $enviado ? 'enviado' : 'fallido', $enviado ? null : 'No se pudo enviar la notificación.', 'disponibilidad');
         redirigir('reuniones/invitacion/' . rawurlencode($token));

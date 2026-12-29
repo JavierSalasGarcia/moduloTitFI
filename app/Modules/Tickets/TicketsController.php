@@ -6,6 +6,7 @@ namespace App\Modules\Tickets;
 use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\Database;
+use App\Core\PorHacer;
 use App\Core\View;
 
 /**
@@ -222,6 +223,7 @@ final class TicketsController extends Controller
             }
         }
 
+        PorHacer::avisar(PorHacer::departamento($destino), 'Ticket por atender: ' . $folio, 'Llegó a tu departamento la solicitud ' . $folio . '. Ábrela para revisarla y atenderla.', 'tickets/' . $id, 'tickets');
         flash('exito', "Solicitud {$folio} enviada. En esta pantalla puedes ver el área responsable y seguir su atención.");
         redirigir('tickets/' . $id);
     }
@@ -297,6 +299,9 @@ final class TicketsController extends Controller
                 [$t['id'], Auth::id(), $texto]
             );
             Database::ejecutar('UPDATE tickets SET actualizado_en = NOW() WHERE id = ?', [$t['id']]);
+            // Escribe quien lo pidió: lo lee quien atiende. Escribe quien atiende: lo lee quien lo pidió.
+            PorHacer::avisar((int) $t['usuario_id'] === (int) Auth::id() ? PorHacer::departamento((int) $t['depto_destino_id']) : (int) $t['usuario_id'],
+                'Comentario nuevo en el ticket ' . $t['folio'], 'Hay un comentario nuevo en el ticket ' . $t['folio'] . '. Ábrelo para leerlo.', 'tickets/' . $t['id'], 'tickets');
         }
         redirigir('tickets/' . $t['id']);
     }
@@ -317,6 +322,7 @@ final class TicketsController extends Controller
             "INSERT INTO ticket_eventos (ticket_id, usuario_id, tipo, contenido, estado_nuevo) VALUES (?, ?, 'cambio_estado', ?, ?)",
             [$t['id'], Auth::id(), $nota !== '' ? $nota : 'Cambio de estado.', $estado]
         );
+        PorHacer::avisar((int) $t['usuario_id'], 'Tu ticket ' . $t['folio'] . ' cambió de estado', 'Ahora está: ' . str_replace('_', ' ', str_replace('en_atencion', 'en atención', $estado)) . '. Ábrelo para ver la nota de quien lo atiende.', 'tickets/' . $t['id'], 'tickets');
         flash('exito', 'Estado del ticket actualizado.');
         redirigir('tickets/' . $t['id']);
     }
@@ -360,6 +366,7 @@ final class TicketsController extends Controller
             "INSERT INTO ticket_eventos (ticket_id, usuario_id, tipo, contenido, estado_nuevo) VALUES (?, ?, 'rechazo', ?, 'rechazado')",
             [$t['id'], Auth::id(), $motivo]
         );
+        PorHacer::avisar((int) $t['usuario_id'], 'Tu ticket ' . $t['folio'] . ' no procedió', 'El departamento explicó el motivo. Ábrelo para leerlo.', 'tickets/' . $t['id'], 'tickets');
         flash('exito', 'Ticket rechazado; el solicitante puede ver el motivo.');
         redirigir('tickets/' . $t['id']);
     }
@@ -389,6 +396,8 @@ final class TicketsController extends Controller
             [$t['id'], Auth::id(), 'Redirigido de ' . $t['destino'] . ' a ' . $destino['nombre'] . '.'
                 . ($motivo !== '' ? ' Motivo: ' . $motivo : '')]
         );
+        PorHacer::avisar(PorHacer::departamento($nuevoDepto), 'Ticket por atender: ' . $t['folio'], 'Canalizaron a tu departamento el ticket ' . $t['folio'] . '. Ábrelo para revisarlo y atenderlo.', 'tickets/' . $t['id'], 'tickets');
+        PorHacer::avisar((int) $t['usuario_id'], 'Tu ticket ' . $t['folio'] . ' pasó a otro departamento', 'Ahora lo atiende ' . $destino['nombre'] . '.', 'tickets/' . $t['id'], 'tickets');
         flash('exito', 'Ticket redirigido a ' . $destino['nombre'] . '.');
         redirigir('tickets/' . $t['id']);
     }

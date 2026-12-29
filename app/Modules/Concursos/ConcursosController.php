@@ -73,6 +73,7 @@ final class ConcursosController extends Controller
             redirigir('concursos/' . $c['slug'] . '#participar');
         }
         Audit::record('concursos::obra', 'correcto', $c['slug'] . ' · obra ' . $n);
+        \App\Core\PorHacer::avisar(\App\Core\PorHacer::subdireccion(), 'Obras por revisar en un concurso', 'Hay obras que esperan el prefiltro en «' . $c['titulo'] . '».', 'concursos/' . $c['slug'] . '/prefiltro', 'concursos');
         flash('exito', $id ? 'Obra corregida.' : 'Obra recibida con el número ' . $n . '. Pasará por el prefiltro y te avisaremos el resultado.');
         redirigir('concursos/' . $c['slug'] . '#mis-obras');
     }

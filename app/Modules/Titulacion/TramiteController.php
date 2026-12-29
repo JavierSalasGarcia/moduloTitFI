@@ -477,6 +477,8 @@ final class TramiteController extends TitulacionBase
             redirigir($volver);
         }
         TitulacionRepository::evento((int) $t['id'], Auth::id(), 'documento', 'Enviado a validación: ' . $n . ' documento(s).');
+        \App\Core\PorHacer::avisar(\App\Core\PorHacer::deCorreos(array_keys(\App\Modules\Titulacion\RevisionRepository::correosPersonal((array) \App\Core\App::config('titulacion.departamentos', []), (array) \App\Core\App::config('titulacion.gestores', [])))),
+            'Documentos de Titulación por validar', 'El trámite ' . $t['folio'] . ' tiene documentos que esperan tu validación.', 'titulacion/gestion/' . (int) $t['id'], 'titulacion');
         Audit::record('titulacion::enviar', 'correcto', 'Trámite ' . $t['id'] . ' · ' . $n);
         $this->sincronizar((int) $t['id']);
         flash('exito', $n === 1 ? 'Enviado a validación.' : 'Enviados ' . $n . ' documentos a validación.');

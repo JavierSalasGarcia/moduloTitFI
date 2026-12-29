@@ -83,7 +83,7 @@ final class DocumentalController extends Controller
             if(!$ids || count($ids)>50)throw new \InvalidArgumentException('Selecciona entre 1 y 50 destinatarios.');RecipientGroups::validateUsers($ids);
             $permission=$this->post('permiso');if(!in_array($permission,['leer','responder'],true))throw new \InvalidArgumentException('Permiso no válido.');
             foreach($ids as $uid)if($uid!==Auth::id())DB::ejecutar('INSERT INTO archivo_accesos (documento_id,usuario_id,permiso,otorgado_por,creado_en) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE permiso=VALUES(permiso)',[$d['id'],$uid,$permission,Auth::id(),date('Y-m-d H:i:s')]);
-            A::event($d['id'],'compartir','Acceso interno concedido a '.count($ids).' destinatario(s).');DB::pdo()->commit();flash('exito','Documento compartido dentro de la plataforma. No se envió correo ni una copia pública.');redirigir('documentos/'.$id);
+            A::event($d['id'],'compartir','Acceso interno concedido a '.count($ids).' destinatario(s).');DB::pdo()->commit();\App\Core\PorHacer::avisar($ids,'Te compartieron un documento',$permission==='responder'?'Ábrelo para leerlo y responderlo.':'Ábrelo para leerlo.','documentos/'.$d['id'],'documentos');flash('exito','Documento compartido dentro de la plataforma. No se envió correo ni una copia pública.');redirigir('documentos/'.$id);
         }catch(\Throwable $e){$this->fail($e,'documentos/'.$id);}
     }
     public function revocar(string $id): void {
@@ -92,20 +92,20 @@ final class DocumentalController extends Controller
     public function adjuntar(string $id): void {
         $created=[];try{DB::pdo()->beginTransaction();$d=A::get((int)$id,false,true);if(!A::canRespond($d))A::deny();
             $files=A::uploads();if((int)DB::valor('SELECT COUNT(*) FROM archivo_adjuntos WHERE documento_id=?',[$d['id']])+count($files)>30)throw new \InvalidArgumentException('Máximo 30 archivos por expediente.');
-            A::persistFiles($d['id'],$files,'respuesta',$created);A::event($d['id'],'respuesta',mb_substr($this->post('descripcion'),0,1500));DB::pdo()->commit();redirigir('documentos/'.$id);
+            A::persistFiles($d['id'],$files,'respuesta',$created);A::event($d['id'],'respuesta',mb_substr($this->post('descripcion'),0,1500));DB::pdo()->commit();\App\Core\PorHacer::avisar((int)$d['subido_por'],'Respondieron a tu documento','Hay una respuesta nueva. Ábrelo para revisarla.','documentos/'.$d['id'],'documentos');redirigir('documentos/'.$id);
         }catch(\Throwable $e){if(DB::pdo()->inTransaction())DB::pdo()->rollBack();foreach($created as $file)if(is_file($file))unlink($file);$this->fail($e,'documentos/'.$id);}
     }
     public function accion(string $id): void {
         try{DB::pdo()->beginTransaction();$d=A::get((int)$id,true,true);$text=$this->post('descripcion');$uid=(int)($_POST['responsable_id']??Auth::id());$date=$this->post('vence_en');
             if($text===''||mb_strlen($text)>1500||($date!==''&&!self::date($date)))throw new \InvalidArgumentException('Indica una acción de hasta 1,500 caracteres y una fecha válida.');
             if($uid!==Auth::id()&&!DB::valor("SELECT 1 FROM archivo_accesos WHERE documento_id=? AND usuario_id=? AND permiso='responder'",[$d['id'],$uid]))throw new \InvalidArgumentException('El responsable debe tener permiso para responder al documento.');
-            DB::ejecutar("INSERT INTO archivo_acciones (documento_id,usuario_id,tipo,descripcion,responsable_id,vence_en,estado,creado_en) VALUES (?,?,'tarea',?,?,?,'pendiente',?)",[$d['id'],Auth::id(),$text,$uid,$date?:null,date('Y-m-d H:i:s')]);Audit::record('documentos_tarea','correcto','Documento #'.$id);DB::pdo()->commit();redirigir('documentos/'.$id);
+            DB::ejecutar("INSERT INTO archivo_acciones (documento_id,usuario_id,tipo,descripcion,responsable_id,vence_en,estado,creado_en) VALUES (?,?,'tarea',?,?,?,'pendiente',?)",[$d['id'],Auth::id(),$text,$uid,$date?:null,date('Y-m-d H:i:s')]);Audit::record('documentos_tarea','correcto','Documento #'.$id);DB::pdo()->commit();\App\Core\PorHacer::avisar($uid,'Tienes una tarea en un documento','Ábrelo para ver qué te pidieron'.($date!==''?' y su fecha límite, '.date('d/m/Y',(int)strtotime($date)):'').'.','documentos/'.$d['id'],'documentos');redirigir('documentos/'.$id);
         }catch(\Throwable $e){$this->fail($e,'documentos/'.$id);}
     }
     public function completar(string $id,string $accion): void {
         try{DB::pdo()->beginTransaction();$d=A::get((int)$id,false,true);$a=DB::una('SELECT * FROM archivo_acciones WHERE id=? AND documento_id=?',[(int)$accion,$d['id']]);
             if(!$a || ((int)$d['subido_por']!==Auth::id() && ((int)$a['responsable_id']!==Auth::id()||!A::canRespond($d))))A::deny();
-            DB::ejecutar("UPDATE archivo_acciones SET estado='completada',completado_en=? WHERE id=? AND estado='pendiente'",[date('Y-m-d H:i:s'),$a['id']]);A::event($d['id'],'completar','Acción #'.$a['id']);DB::pdo()->commit();redirigir('documentos/'.$id);
+            DB::ejecutar("UPDATE archivo_acciones SET estado='completada',completado_en=? WHERE id=? AND estado='pendiente'",[date('Y-m-d H:i:s'),$a['id']]);A::event($d['id'],'completar','Acción #'.$a['id']);DB::pdo()->commit();\App\Core\PorHacer::avisar((int)$d['subido_por'],'Completaron una tarea de tu documento','Ábrelo para revisarla.','documentos/'.$d['id'],'documentos');redirigir('documentos/'.$id);
         }catch(\Throwable $e){$this->fail($e,'documentos/'.$id);}
     }
     public function archivo(string $id,string $archivo): void {

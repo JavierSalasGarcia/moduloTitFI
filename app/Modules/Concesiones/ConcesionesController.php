@@ -100,6 +100,7 @@ final class ConcesionesController extends Controller
                 throw new \InvalidArgumentException('No hay una cuenta activa con ese correo. La persona debe tener cuenta en Traza FI.');
             }
             Acceso::conceder(Auth::id(), (int) $persona['id'], $funcion, $this->post('vigente_hasta'), $this->recurso($funcion), $deptoId, 'usar', $this->post('motivo'));
+            \App\Core\PorHacer::avisar((int) $persona['id'], 'Te dieron un acceso especial', '«' . Acceso::etiqueta($funcion) . '», hasta el ' . $this->post('vigente_hasta') . '. En tu perfil puedes consultarlo.', 'perfil', 'concesiones');
             flash('exito', 'Acceso concedido a ' . $persona['nombre'] . ' hasta el ' . $this->post('vigente_hasta') . '.');
         } catch (\InvalidArgumentException | \DomainException $e) {
             flash('error', $e->getMessage());

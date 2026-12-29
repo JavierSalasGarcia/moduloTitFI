@@ -54,6 +54,23 @@ Hay una plantilla completa en `docs/modulos/plantilla/`. Para usarla:
 | `por_firmar` | texto | Opcional. `Clase::metodo` que devuelve lo que espera la firma de la persona con sesión, de cualquier departamento; alimenta la bandeja única `/firmas`. Obligatorio en todo flujo de firma. Ver `docs/FIRMAS_UNICA.md`. |
 | `grafo` | texto | Opcional. `Clase::metodo` que aporta al grafo de relaciones lo que el módulo sabe de una persona. Ver `docs/GRAFO_DE_PERSONA.md`. |
 
+### Notificar a quien le toca hacer algo (obligatorio)
+
+Todo evento que deja a una persona algo por hacer (leer, revisar, firmar, aprobar, responder, corregir) le crea una notificación. La clave
+`pendientes` no basta: enumera lo que sigue abierto, pero no avisa cuando ocurre.
+
+```php
+\App\Core\PorHacer::avisar($ids, 'Evidencia por revisar', 'Ábrela para aceptarla o regresarla.', 'metas/entrega/' . $id, 'metas');
+```
+
+- Se llama después de guardar (y del `commit`). Sale al terminar la respuesta; omite a quien hizo la acción y a las cuentas inactivas, y no
+  se repite mientras la misma siga sin leer. No envía correo.
+- La ruta debe poder abrirla quien la recibe. El texto es genérico: puede verse en la pantalla bloqueada.
+- `PorHacer::departamento($id)` da a quienes atienden un departamento; `subdireccion()`, a quien ocupa la Subdirección Académica.
+- Las firmas usan `App\Core\AvisoFirma`; los flujos que además mandan correo ya crean la notificación (`Correo::enviar` de Titulación,
+  `Aviso::enviar` de Posgrado y Constancias).
+- Un origen nuevo se agrega a `$categorias` de `Notificaciones/views/index.php`. Prueba: `php tools/prueba_por_hacer.php`.
+
 ### Qué significa cada campo del manifiesto
 
 - `clave`: identificador técnico permanente. Se usa en logs, permisos y para localizar

@@ -163,6 +163,9 @@ final class RegistroController extends Controller
             return AccessControl::internal(function() use($id): string {
                 \App\Core\PadronAlumnos::revalidarPendientes($id);
                 \App\Core\PadronAlumnos::asignarPorCorreo($id);
+                if ((\App\Core\Profesores::declaracion($id)['estado'] ?? '')==='pendiente') \App\Core\PorHacer::avisar(\App\Core\PorHacer::subdireccion(),'Cuentas de profesores por confirmar','Hay cuentas que declararon ser de un profesor del directorio y esperan confirmación.','profesores/rrhh','profesores');
+                $numero=\App\Core\PadronAlumnos::deUsuario($id);
+                if (($numero['estado'] ?? '')==='pendiente' && ($numero['motivo'] ?? '')!=='sin_verificar') \App\Core\PadronAlumnos::avisarPorValidar();
                 if (Database::valor('SELECT rol FROM usuarios WHERE id=?',[$id])!=='alumno' || \App\Core\Profesores::declaracion($id)!==null) return '';
                 return match (\App\Core\PadronAlumnos::deUsuario($id)['estado'] ?? '') {
                     'validada' => ' Tu número de cuenta ya quedó registrado: revisa que tu número, tu nombre y tu carrera estén bien.',

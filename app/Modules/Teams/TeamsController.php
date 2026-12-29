@@ -560,6 +560,7 @@ final class TeamsController extends Controller
                 );
             }
 
+            \App\Core\PorHacer::avisar(is_array($destinatarios) ? $destinatarios : [], 'Tienes un ticket de Teams por atender', 'Ábrelo para ver qué te pidieron' . ($fechaLimiteDb ? ' y su fecha límite' : '') . '.', 'teams', 'teams');
             flash('success', 'Ticket creado y asignado con éxito.');
         } catch (\Throwable $e) {
             flash('danger', 'Error al crear el ticket: ' . $e->getMessage());
@@ -600,6 +601,7 @@ final class TeamsController extends Controller
             [$archivo, $ticketId, $u['id']]
         );
 
+        \App\Core\PorHacer::avisar((int) Database::valor('SELECT creador_id FROM teams_tickets WHERE id = ?', [$ticketId]), 'Completaron un ticket de Teams', Auth::usuario()['nombre'] . ' completó un ticket que asignaste. Ábrelo para revisarlo.', 'teams', 'teams');
         flash('success', '¡Ticket completado con éxito!');
         redirigir('teams');
     }

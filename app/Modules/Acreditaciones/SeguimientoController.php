@@ -153,6 +153,8 @@ final class SeguimientoController extends Controller
                 Seguimiento::encargar($programa['id'], $perfil['clave'], $criterio['num'], $aspecto, $u, $como, $anio);
             }
             Audit::record('acreditaciones.encargar', 'correcto', $programa['siglas'] . ' ' . $perfil['clave'] . ' ' . $criterio['num'] . ' ' . $como . ' ' . $anio);
+            \App\Core\PorHacer::avisar($ids, 'Te encargaron un criterio de acreditación', $programa['siglas'] . ', criterio ' . $criterio['num'] . ': participas como ' . $como . ' en ' . $anio . '. Ábrelo para ver qué evidencia se necesita.',
+                'acreditaciones/programa/' . $programa['id'] . '/' . $perfil['clave'] . '/' . str_replace('.', '-', (string) $criterio['num']) . '?periodo=' . $periodo . '&anio=' . $anio, 'acreditaciones');
             flash('exito', $como === 'responsable' ? 'Responsable asignado.' : 'Colaboración registrada.');
         } catch (\InvalidArgumentException $e) {
             flash('error', $e->getMessage());
@@ -187,6 +189,8 @@ final class SeguimientoController extends Controller
             }
             Seguimiento::subir($programa, $perfil, $criterio['num'], $aspecto, $periodo, $this->post('titulo'), $_FILES['archivo'] ?? [], $papel);
             Audit::record('acreditaciones.subir', 'correcto', $programa['siglas'] . ' ' . $perfil['clave'] . ' ' . $criterio['num'] . ' ' . $periodo);
+            \App\Core\PorHacer::avisar(Seguimiento::quienesRevisan($programa, $perfil['clave'], $criterio['num'], Seguimiento::anioDe($periodo), $papel, (int) \App\Core\Auth::id()),
+                'Evidencia de acreditación por validar', $programa['siglas'] . ', criterio ' . $criterio['num'] . ': subieron evidencia que te toca revisar.', 'acreditaciones/programa/' . $programa['id'] . '/' . $perfil['clave'] . '/' . str_replace('.', '-', (string) $criterio['num']) . '?periodo=' . $periodo, 'acreditaciones');
             flash('exito', 'Evidencia recibida. La valida otra persona.');
         } catch (\InvalidArgumentException | \RuntimeException $e) {
             flash('error', $e->getMessage());
@@ -235,6 +239,9 @@ final class SeguimientoController extends Controller
         try {
             Seguimiento::revisar($ev, $this->post('accion') === 'validar', $this->post('observacion'));
             Audit::record('acreditaciones.revisar', 'correcto', 'evidencia ' . $ev['id'] . ' ' . $this->post('accion'));
+            $valida = $this->post('accion') === 'validar';
+            \App\Core\PorHacer::avisar((int) $ev['subida_por'], $valida ? 'Validaron tu evidencia de acreditación' : 'Tu evidencia de acreditación tiene observaciones',
+                $programa['siglas'] . ', criterio ' . $ev['criterio'] . ($valida ? '.' : ': ábrela para leer qué debe corregirse.'), 'acreditaciones/programa/' . $programa['id'] . '/' . $perfil['clave'] . '/' . str_replace('.', '-', (string) $ev['criterio']) . '?periodo=' . $ev['periodo'], 'acreditaciones');
             flash('exito', $this->post('accion') === 'validar' ? 'Evidencia validada.' : 'Evidencia devuelta con observaciones.');
         } catch (\InvalidArgumentException $e) {
             flash('error', $e->getMessage());
@@ -251,6 +258,8 @@ final class SeguimientoController extends Controller
         try {
             Seguimiento::cerrarCorte($programa['id'], $perfil['clave'], $criterio['num'], $periodo, $this->post('nota'), $papel);
             Audit::record('acreditaciones.corte', 'correcto', $programa['siglas'] . ' ' . $perfil['clave'] . ' ' . $criterio['num'] . ' ' . $periodo);
+            \App\Core\PorHacer::avisar(Seguimiento::quienesRevisan($programa, $perfil['clave'], $criterio['num'], Seguimiento::anioDe($periodo), $papel, (int) \App\Core\Auth::id()),
+                'Corte de acreditación por validar', $programa['siglas'] . ', criterio ' . $criterio['num'] . ': cerraron el corte del periodo y te toca revisarlo.', 'acreditaciones/programa/' . $programa['id'] . '/' . $perfil['clave'] . '/' . str_replace('.', '-', (string) $criterio['num']) . '?periodo=' . $periodo, 'acreditaciones');
             flash('exito', 'Corte cerrado. Lo valida otra persona.');
         } catch (\InvalidArgumentException $e) {
             flash('error', $e->getMessage());
@@ -268,6 +277,9 @@ final class SeguimientoController extends Controller
         try {
             Seguimiento::revisarCorte($c, $this->post('accion') === 'validar', $this->post('observacion'));
             Audit::record('acreditaciones.corte.revisar', 'correcto', $programa['siglas'] . ' ' . $criterio['num'] . ' ' . $periodo . ' ' . $this->post('accion'));
+            $valida = $this->post('accion') === 'validar';
+            \App\Core\PorHacer::avisar((int) $c['cerrado_por'], $valida ? 'Validaron tu corte de acreditación' : 'Tu corte de acreditación tiene observaciones',
+                $programa['siglas'] . ', criterio ' . $criterio['num'] . ($valida ? '.' : ': ábrelo para leer qué debe corregirse.'), 'acreditaciones/programa/' . $programa['id'] . '/' . $perfil['clave'] . '/' . str_replace('.', '-', (string) $criterio['num']) . '?periodo=' . $periodo, 'acreditaciones');
             flash('exito', $this->post('accion') === 'validar' ? 'Corte validado.' : 'Corte devuelto con observaciones.');
         } catch (\InvalidArgumentException $e) {
             flash('error', $e->getMessage());

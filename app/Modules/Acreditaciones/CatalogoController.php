@@ -101,6 +101,7 @@ final class CatalogoController extends Controller
             } else {
                 Catalogo::postular($f['programa']['id'], $f['perfil']['clave'], $f['criterio']['num'], $anio, $this->post('papel'), $aspecto);
                 Audit::record('acreditaciones.postular', 'correcto', $f['programa']['siglas'] . ' ' . $f['criterio']['num'] . ' ' . $anio);
+                \App\Core\PorHacer::avisar((int) (\App\Modules\Metas\Services\Puestos::titular($f['programa']['siglas'])['id'] ?? 0), 'Postulación a una comisión de acreditación', $f['programa']['siglas'] . ', criterio ' . $f['criterio']['num'] . ': alguien se postuló y te toca decidir.', 'acreditaciones/c/' . strtoupper($codigo), 'acreditaciones');
                 flash('exito', 'Postulación registrada. La coordinación de la carrera decide la integración de la comisión.');
             }
         } catch (\InvalidArgumentException $e) {
@@ -133,11 +134,13 @@ final class CatalogoController extends Controller
                 }
                 if ($accion === 'rechazar') {
                     Database::ejecutar('UPDATE acr_postulaciones SET estado = "rechazada" WHERE id = ?', [$s['id']]);
+                    \App\Core\PorHacer::avisar((int) $s['usuario_id'], 'Respuesta a tu postulación', 'La coordinación no integró tu postulación al criterio ' . $num . ' de ' . $prog['siglas'] . '.', 'acreditaciones/c/' . strtoupper($codigo), 'acreditaciones');
                     flash('exito', 'Postulación no aceptada.');
                 } else {
                     $como = $accion === 'responsable' ? 'responsable' : 'colaborador';
                     Seguimiento::encargar($prog['id'], $clave, $num, $como === 'responsable' ? '' : (string) $s['aspecto'], (int) $s['usuario_id'], $como, $anio);
                     Database::ejecutar('UPDATE acr_postulaciones SET estado = "aceptada", papel = ? WHERE id = ?', [$como, $s['id']]);
+                    \App\Core\PorHacer::avisar((int) $s['usuario_id'], 'Te encargaron un criterio de acreditación', $prog['siglas'] . ', criterio ' . $num . ': aceptaron tu postulación como ' . $como . '.', 'acreditaciones/c/' . strtoupper($codigo), 'acreditaciones');
                     flash('exito', 'Integrante aceptado como ' . $como . '.');
                 }
             }

@@ -177,6 +177,9 @@ final class PadronAlumnos
         if ($estado === 'validada') {
             self::aplicarPrograma($usuarioId, $r['registro']);
         }
+        if ($estado === 'pendiente' && $motivo !== 'sin_verificar') {
+            self::avisarPorValidar();
+        }
         Audit::record($esCambio ? 'padron::cuenta_cambiada' : 'padron::cuenta_declarada', $estado, $esCambio && $porAdministracion ? 'Cambio hecho por la administración' : '');
         return $estado;
     }
@@ -542,6 +545,12 @@ final class PadronAlumnos
             }
         }
         return null;
+    }
+
+    /** Notificación a quien valida los números de cuenta (la Subdirección Académica). */
+    public static function avisarPorValidar(): void
+    {
+        PorHacer::avisar(PorHacer::subdireccion(), 'Números de cuenta por validar', 'Hay números de cuenta de alumnos que no coincidieron con el padrón y esperan tu revisión.', 'padron/validar', 'padron');
     }
 
     /** @return array<int,array<string,mixed>> números de cuenta por revisar, con el nombre de la cuenta y lo que dice el padrón */

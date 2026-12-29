@@ -21,6 +21,11 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 
 ## 2. Correos, avisos y firmas
 
+- **Siempre que a alguien le toque hacer algo, le llega una notificación en Traza FI** (29-dic-2026): leer un aviso, revisar o firmar un
+  documento, aprobar, responder, corregir. Vale para todo módulo, actual o nuevo. Se crea en el momento del evento con
+  `App\Core\PorHacer::avisar()` (sin correo; `docs/GUIA_MODULOS.md`), a quien le toca y a nadie más. Tenga o no activadas las del
+  teléfono, cuenta en el círculo al entrar. Lo abierto a todas las cuentas (encuestas, votaciones de concursos) aparece en «Pendientes» y
+  suma al círculo, pero no manda notificación al teléfono de todos mientras él no lo pida.
 - **Nunca se envía correo al profesorado en periodo vacacional, por ningún motivo.** Se deja preparado y se envía cuando él lo pide.
 - **Todo envío a firma avisa también por correo**, porque hay quien no tiene habilitadas las notificaciones de Traza (24-dic-2026). En
   vacaciones ese correo no sale a nadie: espera al regreso (`docs/FIRMAS_UNICA.md`). Lo mismo todos los de Titulación, Posgrado,

@@ -152,6 +152,29 @@ final class Seguimiento
         return $r > $e || ($e >= 4 && $r >= 4);
     }
 
+    /**
+     * Quién debe revisar lo que entregó una persona con ese papel, según puedeRevisar(): lo de un colaborador, el responsable del criterio
+     * o, si no hay, la coordinación; lo del responsable, la coordinación; lo de la coordinación, la Subdirección Académica. @return int[]
+     */
+    public static function quienesRevisan(array $programa, string $perfil, string $criterio, int $anio, string $papelAutor, int $autorId): array
+    {
+        $e = self::rango($papelAutor);
+        $niveles = [];
+        if ($e < 2) {
+            $niveles[] = array_map('intval', array_column(Database::todas('SELECT usuario_id FROM acr_encargos WHERE programa_id = ? AND perfil = ? AND criterio = ? AND anio = ? AND papel = "responsable"', [$programa['id'], $perfil, $criterio, $anio]), 'usuario_id'));
+        }
+        if ($e < 3) {
+            $niveles[] = [(int) (Puestos::titular($programa['siglas'])['id'] ?? 0)];
+        }
+        $niveles[] = [(int) (Puestos::titular('SA')['id'] ?? 0)];
+        foreach ($niveles as $ids) {
+            if ($ids = array_values(array_diff(array_filter($ids), [$autorId]))) {
+                return $ids;
+            }
+        }
+        return [];
+    }
+
     // ------------------------------------------------------------------ encargos
     /** @return array<string,list<array>> por criterio */
     public static function encargos(int $programaId, string $perfil, int $anio): array

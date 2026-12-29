@@ -394,6 +394,7 @@ final class Grupos
         } else {
             Database::ejecutar('INSERT INTO gru_alumnos (grupo_id, usuario_id) VALUES (?, ?)', [$g['id'], $usuarioId]);
         }
+        \App\Core\PorHacer::avisar((int) $g['profesor_id'], 'Solicitudes para entrar a tu grupo', 'Hay alumnos que piden entrar a ' . $g['materia'] . ', grupo ' . $g['grupo'] . '. Ábrelo para aceptarlos.', 'acuerdos-evaluacion/' . (int) $g['id'], 'grupos');
         return 'Solicitud enviada. Aparecerá en tus materias cuando tu profesor la acepte.';
     }
 

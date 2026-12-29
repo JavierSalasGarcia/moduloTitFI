@@ -175,6 +175,7 @@ final class ReinscripcionesController extends Controller
                 throw new InvalidArgumentException('Espera un momento antes de volver a intentarlo.');
             }
             Citas::solicitar(Auth::id(), (array) ($_POST['datos'] ?? []), $this->post('mensaje'));
+            \App\Core\PorHacer::avisar(\App\Core\PorHacer::subdireccion(), 'Datos de alumnos por corregir', 'Hay alumnos que piden corregir sus datos de reinscripción.', 'padron/validar', 'reinscripciones');
             flash('exito', 'Tu solicitud llegó a la Subdirección Académica. Te avisaremos aquí cuando se atienda.');
         } catch (InvalidArgumentException $e) {
             flash('error', $e->getMessage());
@@ -242,6 +243,9 @@ final class ReinscripcionesController extends Controller
         try {
             $id = Reinscripciones::guardar(Auth::id(), $alumno, $periodo, $ambito, $this->post('tipo'), $this->post('motivo'), $leer('alta'), $leer('baja'), $enviar);
             Audit::record('reinscripciones', 'correcto', ($enviar ? 'Envía' : 'Guarda') . ' solicitud #' . $id);
+            if ($enviar) {
+                \App\Core\PorHacer::avisar((int) (Reinscripciones::revisor($ambito)['id'] ?? 0), 'Solicitudes de reinscripción por revisar', 'Hay solicitudes de ' . Reinscripciones::nombreAmbito($ambito) . ' que esperan tu revisión.', 'reinscripciones/revision', 'reinscripciones');
+            }
             flash('exito', $enviar ? 'Tu solicitud se envió a revisión. Te avisaremos en «Pendientes» si vuelve con observaciones.' : 'Tu solicitud quedó guardada como borrador.');
             redirigir($enviar ? 'reinscripciones/solicitudes/' . $id : 'reinscripciones/solicitud/' . $ambito);
         } catch (InvalidArgumentException $e) {

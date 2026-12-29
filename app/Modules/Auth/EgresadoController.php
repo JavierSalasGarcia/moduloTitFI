@@ -158,6 +158,10 @@ final class EgresadoController extends Controller
         }
         $s = AccesoEgresados::porToken($token) ?? $s;
         $enviada = AccesoEgresados::enviarAValidar($s);
+        if ($enviada) {
+            \App\Core\AccessControl::internal(static fn() => \App\Core\PorHacer::avisar(\App\Core\PorHacer::deCorreos(array_keys(\App\Modules\Titulacion\RevisionRepository::correosPersonal((array) \App\Core\App::config('titulacion.departamentos', []), (array) \App\Core\App::config('titulacion.gestores', [])))),
+                'Accesos de egresados por validar', 'Hay solicitudes de acceso de egresados con sus documentos completos que esperan revisión.', 'titulacion/accesos-egresados', 'titulacion'));
+        }
         Audit::record('egresado_documentos', 'correcto', 'solicitud ' . $s['id']);
         flash('exito', $enviada ? 'Recibimos tus documentos. El personal de Titulación revisará tu solicitud.' : ($subidos ? 'Documento guardado. Falta el otro para enviar tu solicitud.' : 'Elige al menos un archivo.'));
         redirigir('registro/egresado/s/' . $token);

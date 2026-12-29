@@ -6,6 +6,7 @@ namespace App\Modules\Comisiones;
 use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\Database;
+use App\Core\PorHacer;
 use App\Core\View;
 
 /**
@@ -85,6 +86,7 @@ final class ComisionesController extends Controller
             Database::ejecutar(
                 "UPDATE foro_publicaciones SET estado = 'atendida' WHERE id = ?", [$publicacionId]);
         }
+        $this->avisarInvitados($id, (array) ($_POST['profesores'] ?? []));
         flash('exito', 'Comisión creada. Los profesores invitados deberán confirmar su participación.');
         redirigir('comisiones/' . $id);
     }
@@ -129,6 +131,9 @@ final class ComisionesController extends Controller
             "UPDATE comision_miembros SET estado = ?, respondido_en = NOW()
               WHERE comision_id = ? AND usuario_id = ? AND estado = 'invitado'");
         $filas->execute([$respuesta, $c['id'], Auth::id()]);
+        if ($filas->rowCount() > 0) {
+            PorHacer::avisar((int) $c['creador_id'], 'Respondieron tu invitación a una comisión', Auth::usuario()['nombre'] . ($respuesta === 'aceptado' ? ' aceptó' : ' declinó') . ' participar en «' . $c['titulo'] . '».', 'comisiones/' . $c['id'], 'comisiones');
+        }
         flash($respuesta === 'aceptado' ? 'exito' : 'alerta',
             $respuesta === 'aceptado'
                 ? 'Confirmaste tu participación: ya puedes registrar avances en la bitácora.'
@@ -148,6 +153,7 @@ final class ComisionesController extends Controller
             "INSERT IGNORE INTO comision_miembros (comision_id, usuario_id, estado, es_voluntario, respondido_en)
              VALUES (?, ?, 'aceptado', 1, NOW())",
             [$c['id'], Auth::id()]);
+        PorHacer::avisar((int) $c['creador_id'], 'Voluntario nuevo en tu comisión', Auth::usuario()['nombre'] . ' se registró en «' . $c['titulo'] . '».', 'comisiones/' . $c['id'], 'comisiones');
         flash('exito', 'Te registraste como voluntario de la comisión.');
         redirigir('comisiones/' . $c['id']);
     }
@@ -166,6 +172,7 @@ final class ComisionesController extends Controller
             Database::ejecutar(
                 "INSERT IGNORE INTO comision_miembros (comision_id, usuario_id, estado) VALUES (?, ?, 'invitado')",
                 [$c['id'], $profesor['id']]);
+            $this->avisarInvitados((int) $c['id'], [$profesor['id']]);
             flash('exito', 'Invitación enviada; el profesor deberá confirmarla.');
         }
         redirigir('comisiones/' . $c['id']);
@@ -250,6 +257,8 @@ final class ComisionesController extends Controller
             $pdo->rollBack();
             throw $ex;
         }
+        PorHacer::avisar(array_column(Database::todas("SELECT usuario_id FROM comision_miembros WHERE comision_id = ? AND estado = 'aceptado'", [$c['id']]), 'usuario_id'),
+            'Nuevo compromiso de tu comisión', '«' . $c['titulo'] . '» tiene un compromiso para el ' . $valida->format('d/m/Y') . '. Ábrela para leerlo.', 'comisiones/' . $c['id'], 'comisiones');
         flash('exito', 'Próximo compromiso actualizado y registrado en la bitácora.');
         redirigir('comisiones/' . $c['id']);
     }
@@ -264,6 +273,13 @@ final class ComisionesController extends Controller
             exit;
         }
         \App\Core\BuscadorPersonas::responder(['profesor']);
+    }
+
+    /** A quienes siguen sin responder su invitación. */
+    private function avisarInvitados(int $comisionId, array $ids): void
+    {
+        $sinResponder = array_map('intval', array_column(Database::todas("SELECT usuario_id FROM comision_miembros WHERE comision_id = ? AND estado = 'invitado'", [$comisionId]), 'usuario_id'));
+        PorHacer::avisar(array_intersect(array_map('intval', $ids), $sinResponder), 'Te invitaron a una comisión', 'Ábrela para confirmar o declinar tu participación.', 'comisiones/' . $comisionId, 'comisiones');
     }
 
     private function exigirAutoridad(): void

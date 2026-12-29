@@ -177,9 +177,29 @@ final class SubdireccionFirma
             "INSERT INTO tit_firmas_subdireccion (tramite_id, tipo, documento_id, formato, rol_firma, descripcion, caja, creado_en) VALUES (?, 'documento', ?, ?, ?, ?, ?, ?)",
             [$tid, $documentoId, $tipo, $rol, $descripcion . ' · ' . $tramite['folio'], $caja ? json_encode($caja) : null, date('Y-m-d H:i:s')]
         );
+        self::avisarPorFirmar($documentoId, $rol);
         if ($tipo !== 'constancia') {
             TitulacionRepository::evento($tid, Auth::id() ?: (int) $tramite['alumno_id'], 'firma', 'En espera de la firma de ' . self::CARGOS[$rol] . ': ' . $descripcion, true);
         }
+    }
+
+    /**
+     * Notifica a quien ocupa el cargo que tiene documentos por firmar. Se comprueba al final de la petición: si el documento
+     * espera antes el Vo. Bo. de la Jefatura, o ya se firmó, no se avisa. Varias firmas seguidas hacen una sola notificación.
+     */
+    private static function avisarPorFirmar(int $documentoId, string $rol): void
+    {
+        \App\Core\Despues::agregar(static function () use ($documentoId, $rol): void {
+            if (!Database::valor("SELECT 1 FROM tit_firmas_subdireccion f WHERE f.documento_id = ? AND f.rol_firma = ? AND f.estado = 'pendiente' AND " . self::SIN_VOBO . ' LIMIT 1', [$documentoId, $rol])) {
+                return;
+            }
+            $quien = match ($rol) {
+                'director' => Autoridades::director(),
+                'jefe_titulacion' => Autoridades::jefeTitulacion(),
+                default => Autoridades::subdirector(),
+            };
+            \App\Core\PorHacer::avisar((int) ($quien['id'] ?? 0), 'Documentos de Titulación por firmar', 'Hay documentos de Titulación que esperan tu firma.', 'titulacion/firmas', 'titulacion');
+        });
     }
 
     /** La Subdirección firma después del Vo. Bo.: mientras haya uno pendiente sobre el mismo documento, su solicitud espera. */
@@ -261,6 +281,7 @@ final class SubdireccionFirma
         if ($rol === 'jefe_titulacion' && $s['formato'] === 'oficio_aprobacion_tema') {
             // El Vo. Bo. no concluye el documento: la firma de la Subdirección se estampa sobre esta versión.
             Database::ejecutar('UPDATE tit_documentos SET ruta = ? WHERE id = ?', [$relativa, (int) $doc['id']]);
+            self::avisarPorFirmar((int) $doc['id'], 'subdirector');
         } else {
             Database::ejecutar('UPDATE tit_documentos SET subdir_en = ?, subdir_capacidad = ?, subdir_ruta = ? WHERE id = ?', [$ahora, $capacidad, $relativa, (int) $doc['id']]);
         }

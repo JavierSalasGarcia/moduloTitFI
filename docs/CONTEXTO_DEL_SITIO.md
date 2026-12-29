@@ -650,6 +650,10 @@ por persona, con un texto según su situación, código QR opcional y PDF de eje
 `Oficios/Services/Confirmacion`, MCP 1.19.0 (`docs/OFICIOS.md`): cada oficio de un lote tiene un enlace personal sin cuenta, en el correo y en el PDF, donde el profesor avisa que ya
 hizo lo que se le pide. La página muestra lo mínimo y recomienda registrarse. Sin migración. Prueba: `php tools/prueba_confirmacion_oficios.php`.
 
+### Regla: notificación a quien le toca hacer algo (2026-12-29)
+
+`App\Core\PorHacer::avisar()` crea la notificación en Traza FI, sin correo. Se agregó donde faltaba: Tickets, Comisiones, Acreditaciones, Documentos y tickets de Teams, Reuniones (invitación, recordatorio, chat, minuta y «ya respondieron todos»), solicitudes para entrar a un grupo, Reinscripciones (a quien revisa), números de cuenta y cuentas de profesores por validar, Concursos (prefiltro), Concesiones y Titulación (documentos por validar o por firmar, accesos de egresados). Prueba: `tools/prueba_por_hacer.php`.
+
 ### Notificación a los implicados al cerrarse una firma (2026-12-29)
 
 Solo en Traza FI, sin correo. En Firmas, a quien envió el documento cuando firmaron todos o alguien rechaza (`AvisoFirma::aCreador`); en reinscripciones, al alumno al devolverse, firmarse o no autorizarse. Prueba: `tools/prueba_avisos_firma.php`.

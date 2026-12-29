@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Modules\Reuniones\Services;
 
 use App\Core\Database;
+use App\Core\PorHacer;
 use App\Modules\Reuniones\Repositories\ReunionRepository;
 
 /**
@@ -18,6 +19,7 @@ final class ConvocatoriaService
     {
         @set_time_limit(300);
         $porCorreo = [];
+        $porCuenta = [];
         $reuniones = $repo->gestionables($reunionIds, $usuarioId, true);
         foreach ($reuniones as $r) {
             $id = (int) $r['id'];
@@ -27,11 +29,17 @@ final class ConvocatoriaService
                 $esPresidente = $p['tipo'] === 'organizador';
                 if ($esPresidente && (int) $p['usuario_id'] === $usuarioId) continue;   // quien convoca y preside no se avisa a sí mismo
                 $enlace = $esPresidente ? url('reuniones/' . $id) : url('reuniones/invitacion/' . rawurlencode($repo->generarTokenExterno((int) $p['id'])));
+                if ($p['usuario_id']) $porCuenta[(int) $p['usuario_id']][] = ['id' => $id, 'asunto' => (string) $r['asunto'], 'preside' => $esPresidente];
                 $clave = strtolower((string) $p['correo']);
                 $porCorreo[$clave]['nombre'] = $porCorreo[$clave]['nombre'] ?? ($p['nombre'] ?: 'Invitado');
                 $porCorreo[$clave]['correo'] = $p['correo'];
                 $porCorreo[$clave]['items'][] = ['id' => $id, 'asunto' => $r['asunto'], 'descripcion' => (string) ($detalle['descripcion'] ?? ''), 'enlace' => $enlace, 'preside' => $esPresidente, 'participante' => (int) $p['id'], 'rango' => $r['rango_inicio'] . ' a ' . $r['rango_fin']];
             }
+        }
+        foreach ($porCuenta as $cuenta => $suyas) {
+            if (count($suyas) === 1) PorHacer::avisar($cuenta, ($suyas[0]['preside'] ? 'Presides la reunión: ' : 'Te invitan a una reunión: ') . $suyas[0]['asunto'],
+                $suyas[0]['preside'] ? 'Cuando las personas respondan su disponibilidad, elige el horario definitivo.' : 'Ábrela para responder tu disponibilidad.', 'reuniones/' . $suyas[0]['id'], 'reuniones');
+            else PorHacer::avisar($cuenta, 'Te invitan a ' . count($suyas) . ' reuniones', 'Ábrelas para responder tu disponibilidad en cada una.', 'reuniones', 'reuniones');
         }
         $mailer = new HostingerMailer();
         $enviados = 0;
@@ -63,6 +71,14 @@ final class ConvocatoriaService
         return ['reuniones' => count($reuniones), 'correos' => count($porCorreo), 'enviados' => $enviados];
     }
 
+    /** Cuando ya respondieron todas las personas invitadas, a quien preside le toca elegir el horario. */
+    public static function alResponder(int $reunionId): void
+    {
+        $r = Database::una("SELECT asunto, organizador_id FROM reuniones WHERE id = ? AND estado IN ('convocada', 'en_respuesta')", [$reunionId]);
+        if (!$r || Database::valor("SELECT 1 FROM reuniones_participantes WHERE reunion_id = ? AND tipo <> 'organizador' AND respondio_en IS NULL AND estado_invitacion <> 'revocada' LIMIT 1", [$reunionId])) return;
+        PorHacer::avisar((int) $r['organizador_id'], 'Ya respondieron todos: ' . $r['asunto'], 'Ábrela para elegir el horario definitivo.', 'reuniones/' . $reunionId, 'reuniones');
+    }
+
     /** Recuerda a quienes no han respondido: internos con enlace a la plataforma, externos con un enlace nuevo. */
     public function recordar(int $reunionId, int $usuarioId, ReunionRepository $repo): array
     {
@@ -73,6 +89,7 @@ final class ConvocatoriaService
         $pendientes = Database::todas('SELECT id, usuario_id, correo, nombre FROM reuniones_participantes WHERE reunion_id = ? AND tipo <> \'organizador\' AND respondio_en IS NULL AND estado_invitacion <> \'revocada\'', [$reunionId]);
         $mailer = new HostingerMailer();
         $enviados = 0;
+        PorHacer::avisar(array_filter(array_column($pendientes, 'usuario_id')), 'Falta tu disponibilidad: ' . $r['asunto'], 'Ábrela para responder en qué horarios puedes.', 'reuniones/' . $reunionId, 'reuniones');
         foreach ($pendientes as $p) {
             $enlace = $p['usuario_id'] ? url('reuniones/' . $reunionId) : url('reuniones/invitacion/' . rawurlencode($repo->generarTokenExterno((int) $p['id'])));
             $ok = $mailer->enviar((string) $p['correo'], 'Recordatorio: indica tu disponibilidad — ' . $r['asunto'], "Hola " . ($p['nombre'] ?: 'Invitado') . ",\n\nFalta tu disponibilidad para la reunión #{$reunionId}: {$r['asunto']}.\nIndícala aquí (toma menos de un minuto): {$enlace}");

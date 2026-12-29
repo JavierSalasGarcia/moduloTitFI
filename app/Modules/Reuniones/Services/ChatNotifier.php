@@ -12,9 +12,10 @@ final class ChatNotifier
     {
         $mailer = new HostingerMailer();
         $participantes = Database::todas(
-            'SELECT id, correo FROM reuniones_participantes WHERE reunion_id = ? AND id <> ? AND estado_invitacion <> \'revocada\'',
+            'SELECT id, usuario_id, correo FROM reuniones_participantes WHERE reunion_id = ? AND id <> ? AND estado_invitacion <> \'revocada\'',
             [$reunionId, $emisorId]
         );
+        \App\Core\PorHacer::avisar(array_filter(array_column($participantes, 'usuario_id')), ($tipo === 'urgente' ? 'Mensaje urgente: ' : 'Mensaje nuevo: ') . $asunto, 'Hay un mensaje en el chat de la reunión. Ábrela para leerlo.', 'reuniones/' . $reunionId, 'reuniones');
         foreach ($participantes as $p) {
             $token = $repositorio->generarTokenExterno((int) $p['id']);
             $enlace = url('reuniones/invitacion/' . rawurlencode($token));

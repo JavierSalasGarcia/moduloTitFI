@@ -2,7 +2,9 @@
 use App\Core\Auth;
 // Cómo se presenta el origen de cada notificación: [categoría, ícono]. Uno sin fila aquí se muestra con su propio nombre.
 $categorias = ['reinscripciones' => ['Reinscripciones', 'flujo'], 'avisos' => ['Avisos', 'alerta'], 'titulacion' => ['Titulación', 'academia'], 'posgrado' => ['Obtención de grado', 'premio'],
-    'concursos' => ['Concursos', 'premio'], 'recordatorio' => ['Recordatorio', 'reloj'], 'asuntos' => ['Seguimiento de casos', 'lista'], 'oficios' => ['Oficios', 'enviar'], 'perfil' => ['Mi perfil', 'usuario']];
+    'concursos' => ['Concursos', 'premio'], 'recordatorio' => ['Recordatorio', 'reloj'], 'asuntos' => ['Seguimiento de casos', 'lista'], 'oficios' => ['Oficios', 'enviar'], 'perfil' => ['Mi perfil', 'usuario'],
+    'tickets' => ['Tickets', 'lista'], 'comisiones' => ['Comisiones', 'lista'], 'acreditaciones' => ['Acreditaciones', 'premio'], 'documentos' => ['Documentos', 'lista'], 'teams' => ['Teams', 'lista'],
+    'padron' => ['Números de cuenta', 'usuario'], 'concesiones' => ['Accesos especiales', 'usuario'], 'profesores' => ['Profesores', 'usuario'], 'reuniones' => ['Reuniones', 'reloj'], 'grupos' => ['Mis clases', 'academia']];
 // Bandeja por fecha; la consulta ya viene de la más reciente a la más antigua.
 $hoy = strtotime('today');
 $porFecha = [];
