@@ -44,7 +44,7 @@ CON_CARGO = {
 }
 # … y en los de personal operativo y titulares salen todas menos estas (trámites propios de alumnos y funciones de una sola oficina,
 # que están en el PDF de esa oficina, en el de la administración y en el manual en línea de quien las tiene).
-SIN_CARGO = ['herramientas/mis-asistencias', 'titulacion/licenciatura', 'posgrado', 'herramientas/pagos-examenes', 'herramientas/mis-pagos-examenes', 'herramientas/voz-tutoriales', 'clases/administracion',
+SIN_CARGO = ['herramientas/mis-asistencias', 'titulacion/licenciatura', 'posgrado', 'herramientas/pagos-examenes', 'herramientas/mis-pagos-examenes', 'herramientas/voz-tutoriales', 'clases/administracion', 'registros',
              'seguridad/llaves-mcp', 'seguridad/mi-llave-mcp', 'perfil/whatsapp', 'reinscripciones/configuracion', 'reinscripciones/revision']
 
 

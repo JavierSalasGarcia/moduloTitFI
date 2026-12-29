@@ -179,7 +179,7 @@ final class InterfaceUi
             'acreditaciones' => 'Acreditaciones',
             'foro', 'encuestas', 'comisiones', 'concursos', 'directorio' => 'Comunidad',
             'asuntos', 'profesores', 'formularios', 'concesiones', 'padron', 'funciones', 'metas' => 'Gestión',
-            'ajustes' => 'Administración',
+            'ajustes', 'registros' => 'Administración',
             'herramientas' => 'Herramientas',
             'recursos' => empty($item['dinamico']) ? 'Administración' : 'Documentos',
             default => 'Documentos',

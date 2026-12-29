@@ -674,3 +674,8 @@ la cuenta y lo anota en auditoría (`registro_automatico_detenido`). No quitarlo
 
 `alumnos_correos` (solo índices ciegos) y `PadronAlumnos::asignarPorCorreo`: al verificar su correo, el alumno recibe el número de cuenta que le corresponde y solo revisa sus
 datos. En `/registro` el número es opcional. Se carga con `tools/cargar_correos_alumnos.py`. `docs/PADRON_ALUMNOS.md`.
+
+### Registros por fechas (`/registros`, 2026-12-29)
+
+Módulo `Registros`, para la administración y el Subdirector Académico: cuántos alumnos y profesores se registraron entre dos fechas. Sin
+migración. El medio por el que llegó cada persona no se guarda, por decisión del responsable. Leer `docs/REGISTROS.md`.

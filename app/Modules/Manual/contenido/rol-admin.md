@@ -20,6 +20,7 @@ La cuenta de administración ve todos los módulos y además administra personas
 | Configurar el asistente y sus claves | Ajustes, «Inteligencia artificial» |
 | Cargar el padrón de alumnos de SICDE | {{menu:padron}} |
 | Validar registros que no coincidieron con el padrón | {{menu:padron/validar}} |
+| Ver cuántos alumnos y profesores se han registrado entre dos fechas | {{menu:registros}} |
 | Enlazar profesores con sus cuentas | {{menu:profesores/rrhh}} |
 | Conceder accesos por persona con vigencia | {{menu:concesiones}} |
 | Definir fechas y revisores de reinscripción | {{menu:reinscripciones/configuracion}} |

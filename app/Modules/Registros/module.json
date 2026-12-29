@@ -1,0 +1,24 @@
+{
+  "clave": "registros",
+  "nombre": "Registros por fechas",
+  "version": "1.0.0",
+  "descripcion": "Cuántos alumnos y profesores se han registrado por intervalo de fechas.",
+  "roles": [],
+  "consulta": [
+    {"ruta": "registros", "descripcion": "Muestra cuántos alumnos y profesores se han registrado entre dos fechas.", "palabras": "registros registrados avance progreso alumnos profesores fechas periodo cuántos cuentas nuevas", "condicion": "App\\Modules\\Registros\\RegistrosController::puedeVer"}
+  ],
+  "menu": [
+    {
+      "seccion": "ADMINISTRACIÓN",
+      "titulo": "Registros por fechas",
+      "ruta": "registros",
+      "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
+      "orden": 46,
+      "descripcion": "Cuántos alumnos y profesores se han registrado entre dos fechas.",
+      "condicion": "App\\Modules\\Registros\\RegistrosController::puedeVer"
+    }
+  ],
+  "rutas": {
+    "GET /registros": ["App\\Modules\\Registros\\RegistrosController", "index"]
+  }
+}
