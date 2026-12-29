@@ -132,6 +132,7 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
   nueva de personas usa ese filtro, y en el servidor también se valida lo que se recibe.
 - **Correos a grupos** (2026-12-28): `trazafi_grupos` y `trazafi_correo_lienzo` dan la lista para Outlook y un borrador editable; Traza FI no envía. Los correos de alumnos: la
   administración, el Subdirector Académico y su asistente, todos; cada coordinación, los de su programa; cada profesor, los de sus grupos; el alumnado, ninguno.
+  `trazafi_personas` lleva los mismos límites (2026-12-28); es la excepción a «no se les reduce nada» del punto anterior.
 - **El lienzo de oficios se abre siempre** que se pide redactar un oficio, sin que la persona lo mencione (2026-12-27).
 - Lo leído del sitio se entrega marcado como texto ajeno. No recomendar la aprobación automática de acciones en el asistente.
 

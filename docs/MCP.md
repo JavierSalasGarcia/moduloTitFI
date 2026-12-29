@@ -37,8 +37,9 @@ declarado; `que="areas"` y `que="programas"` devuelven ids de departamentos (con
 todas las coincidencias con su adscripción y le indica al asistente que pregunte cuando hay más de una.
 
 Es la única herramienta que consulta la base sin pasar por una ruta, porque el sitio no tiene una búsqueda de personas con
-estos filtros. Sus reglas: correo verificado; al alumnado solo lo encuentra el personal (admin, titular, operativo,
-coordinador); contratación y semestre, solo el personal; devuelve nombre, correo, rol, área, cargos vigentes y programas, nunca
+estos filtros. Sus reglas: correo verificado; los alumnos llevan los mismos límites que los correos a grupos
+(`GruposCorreo::alumnosVisibles`, 2026-12-28): la administración y el titular o asistente de la Subdirección Académica, todos; cada coordinación, los de su programa;
+cada profesor, los aceptados en sus grupos; el resto del personal y el alumnado, ninguno; contratación y semestre, solo el personal; devuelve nombre, correo, rol, área, cargos vigentes y programas, nunca
 expedientes ni trámites; en auditoría (`mcp::personas`) quedan los filtros usados, no el nombre buscado. De 25 a 100 resultados.
 
 ## Correos a grupos (`GruposCorreo.php`, `LienzoCorreo.php`, `lienzo/correo.html`, 2026-12-28)

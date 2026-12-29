@@ -10,7 +10,8 @@ use App\Core\{AccessControl, Auth, Database};
  * posgrado» o «el coordinador de Ingeniería Mecánica» en las cuentas que coinciden, para que el asistente las muestre y
  * la persona elija antes de cualquier acción. Reglas de quién encuentra a quién (las mismas ideas que SelectorPersonas):
  *  - hace falta correo verificado;
- *  - al alumnado solo lo encuentra el personal (admin, titular, operativo, coordinador);
+ *  - alumnos, los mismos límites que en los correos a grupos (GruposCorreo::alumnosVisibles, decisión del responsable del 2026-12-28): la
+ *    administración y la Subdirección Académica, todos; cada coordinación, los de su programa; cada profesor, los de sus grupos; el alumnado, ninguno;
  *  - la categoría de contratación (PTC, asignatura…) y el semestre declarado solo los ve el personal;
  *  - el alumnado encuentra a quien ya ve en el Directorio y en Estructura académica (profesorado y titulares), 25 por consulta;
  *  - los papeles internos de la plataforma (administración, operativo, biblioteca) ni se filtran ni se muestran al alumnado.
@@ -88,13 +89,19 @@ final class Personas
         if ($rol !== '' && !in_array($rol, !$alumnado ? self::ROLES : ['alumno', ...self::VISIBLES], true)) {
             return 'Rol no reconocido. Usa: ' . implode(', ', !$alumnado ? self::ROLES : self::VISIBLES) . '.';
         }
-        if (!$personal && ($rol === 'alumno' || $semestre || $contratacion !== '')) {
-            return 'Esta cuenta no puede buscar alumnado ni filtrar por contratación o semestre; eso corresponde al personal de la Facultad.';
+        if (($alumnado && $rol === 'alumno') || (!$personal && ($semestre || $contratacion !== ''))) {
+            return 'Esta cuenta no puede ' . ($alumnado ? 'buscar alumnado ni ' : '') . 'filtrar por contratación o semestre; eso corresponde al personal de la Facultad.';
         }
         $donde = ['u.activo = 1'];
         $p = [];
-        if (!$personal) {
+        $visibles = $alumnado ? '0 = 1' : GruposCorreo::alumnosVisibles();
+        if ($rol === 'alumno' || $semestre) {
+            $donde[] = $visibles;
+        } elseif ($alumnado) {
             $donde[] = "u.rol <> 'alumno'";
+        } else {
+            // Quien además tiene ficha de profesor u otro papel cuenta como personal.
+            $donde[] = "(u.rol <> 'alumno' OR pr.usuario_id IS NOT NULL OR EXISTS (SELECT 1 FROM usuario_roles o WHERE o.usuario_id = u.id AND o.rol <> 'alumno') OR $visibles)";
         }
         if ($alumnado) {
             $donde[] = "(u.rol IN ('profesor','coordinador','titular') OR pr.usuario_id IS NOT NULL OR u.tipo_contratacion IS NOT NULL OR EXISTS (SELECT 1 FROM departamento_responsables r WHERE r.usuario_id = u.id AND " . self::VIGENTE . '))';
@@ -154,7 +161,7 @@ final class Personas
             . ' LEFT JOIN profesores pr ON pr.usuario_id = u.id WHERE ' . implode(' AND ', $donde);
         $total = (int) Database::valor('SELECT COUNT(DISTINCT u.id)' . $desde, $p);
         if ($total === 0) {
-            return 'Nadie coincide con esos datos' . ($personal ? '' : ' (esta cuenta no busca alumnado)') . '. Prueba con menos filtros o con otra forma del nombre.';
+            return 'Nadie coincide con esos datos' . ($alumnado ? ' (esta cuenta no busca alumnado)' : ($visibles === '1 = 1' ? '' : ' (de los alumnos, esta cuenta solo encuentra a los del programa que coordina y a los de sus propios grupos)')) . '. Prueba con menos filtros o con otra forma del nombre.';
         }
         $filas = Database::todas('SELECT DISTINCT u.id, u.nombre, u.email, u.rol, u.cargo, d.nombre AS area, g.siglas AS programa, COALESCE(pr.categoria, LOWER(u.tipo_contratacion)) AS categoria'
             . $desde . ' ORDER BY u.nombre LIMIT ' . $limite, $p);

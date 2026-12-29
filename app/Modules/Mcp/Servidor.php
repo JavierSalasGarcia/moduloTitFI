@@ -79,7 +79,7 @@ final class Servidor
                     $v = in_array($p['protocolVersion'] ?? '', self::VERSIONES, true) ? $p['protocolVersion'] : self::VERSIONES[0];
                     return self::ok($id, ['protocolVersion' => $v, 'capabilities' => ['tools' => new \stdClass(), 'resources' => new \stdClass(),
                         'extensions' => [LienzoOficio::EXTENSION => ['mimeTypes' => [LienzoOficio::MIME]]]],
-                        'serverInfo' => ['name' => 'trazafi', 'title' => 'Traza FI · Facultad de Ingeniería UAEMéx', 'version' => '1.17.0'],
+                        'serverInfo' => ['name' => 'trazafi', 'title' => 'Traza FI · Facultad de Ingeniería UAEMéx', 'version' => '1.17.1'],
                         'instructions' => self::instrucciones()]);
                 case 'ping':
                     return self::ok($id, new \stdClass());
@@ -139,7 +139,7 @@ final class Servidor
                 'annotations' => ['readOnlyHint' => true, 'openWorldHint' => false]],
             ['name' => 'trazafi_personas', 'title' => 'Encontrar personas, áreas o programas',
                 'description' => 'Resuelve a quién se refiere la persona antes de una acción: busca cuentas por nombre y por datos complementarios (rol, programa, nivel, área, cargo, contratación, semestre) y devuelve TODAS las coincidencias con su id y su adscripción. '
-                    . 'Si hay más de una, muéstralas y pregunta cuál; nunca elijas por tu cuenta. Con que="areas" busca departamentos y coordinaciones con su titular; con que="programas", los programas de estudio con su id. El alumnado, la contratación y el semestre solo los puede consultar el personal.',
+                    . 'Si hay más de una, muéstralas y pregunta cuál; nunca elijas por tu cuenta. Con que="areas" busca departamentos y coordinaciones con su titular; con que="programas", los programas de estudio con su id. La contratación y el semestre solo los puede consultar el personal. De los alumnos, cada coordinación encuentra a los de su programa y cada profesor a los de sus grupos; solo la administración y la Subdirección Académica, a todos.',
                 'inputSchema' => ['type' => 'object', 'properties' => [
                     'que' => ['type' => 'string', 'enum' => ['personas', 'areas', 'programas'], 'description' => 'Qué buscar; por omisión, personas.'],
                     'nombre' => ['type' => 'string', 'description' => 'Nombre, apellidos o correo, completos o en parte.'],

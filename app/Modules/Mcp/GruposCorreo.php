@@ -57,6 +57,23 @@ final class GruposCorreo
         return array_values(array_unique(array_map('intval', $ids)));
     }
 
+    /**
+     * Condición SQL sobre `u` (usuarios) con el alumnado que esta cuenta puede encontrar: el mismo límite para los grupos y para
+     * trazafi_personas. Solo lleva enteros de la propia base.
+     */
+    public static function alumnosVisibles(): string
+    {
+        if (!self::disponible()) {
+            return '0 = 1';
+        }
+        if (self::todoElAlumnado()) {
+            return '1 = 1';
+        }
+        $programas = self::programasQueCoordina();
+        return '(' . ($programas ? 'u.programa_id IN (' . implode(',', $programas) . ') OR ' : '')
+            . "EXISTS (SELECT 1 FROM gru_alumnos ga JOIN gru_grupos gg ON gg.id = ga.grupo_id WHERE ga.usuario_id = u.id AND ga.estado = 'aceptado' AND gg.activo = 1 AND gg.profesor_id = " . (int) Auth::id() . '))';
+    }
+
     // ------------------------------------------------------------------ catálogo de grupos que la persona puede usar
 
     /** @return array<int,array<string,mixed>> */

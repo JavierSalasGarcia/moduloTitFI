@@ -638,3 +638,4 @@ el grado, que es opcional); si no cambió nada, el mensaje lo dice en vez de con
 
 `Mcp/GruposCorreo`, `Mcp/LienzoCorreo`, `Mcp/lienzo/correo.html`, MCP 1.17.0 (`docs/MCP.md`, «Correos a grupos»): identifica grupos (profesores de un programa,
 Cuerpos Académicos, coordinadores, alumnos según permisos…), da la lista para Outlook y un borrador editable en el chat. No envía. Sin migración. Manual pendiente.
+MCP 1.17.1: `trazafi_personas` limita a los alumnos igual que los grupos (`GruposCorreo::alumnosVisibles`).
