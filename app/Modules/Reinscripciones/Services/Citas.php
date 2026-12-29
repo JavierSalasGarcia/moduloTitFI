@@ -36,13 +36,14 @@ final class Citas
     }
 
     /**
-     * Datos del banner para la sesión, o null si no es alumno, no hay periodo o ya cerró. Ante un fallo no se muestra: nunca tumba la página.
+     * Datos del banner para la sesión, o null si no es alumno, es de posgrado, no hay periodo o ya cerró. Ante un fallo no se muestra: nunca tumba la página.
      * @return ?array{estado:string,periodo:string,cuenta:string,nombre:string,plan:string,fecha:?string,verificado:bool,abierta:bool}
      */
     public static function banner(): ?array
     {
         try {
-            if ((DatosRequeridos::tipo() !== 'alumno' && !self::alumnoSinVerificar()) || !($p = Reinscripciones::periodo()) || date('Y-m-d') > (string) $p['fin']) {
+            if ((DatosRequeridos::tipo() !== 'alumno' && !self::alumnoSinVerificar()) || !($p = Reinscripciones::periodo()) || date('Y-m-d') > (string) $p['fin']
+                || self::esDePosgrado((int) Auth::id())) {
                 return null;
             }
             return self::deAlumno((int) Auth::id(), (string) (Auth::usuario()['nombre'] ?? ''), $p);
@@ -50,6 +51,24 @@ final class Citas
             error_log('Reinscripciones, banner: ' . $e->getMessage());
             return null;
         }
+    }
+
+    /**
+     * ¿Solo estudia un posgrado? Las fechas de reinscripción son de licenciatura. Manda el padrón, con el número de cuenta que tenga la
+     * persona (los planes PME* son de movilidad, no de posgrado); si no dice nada, el programa de su perfil.
+     */
+    public static function esDePosgrado(int $usuarioId): bool
+    {
+        $filas = Database::todas(
+            "SELECT SUBSTRING_INDEX(p.plan_version, '-', 1) AS siglas, (p.periodo_termino = '' AND p.periodo_baja = '' AND p.fecha_baja IS NULL) AS vigente
+               FROM alumno_cuentas c JOIN alumnos_padron p ON p.cuenta_indice = c.cuenta_indice WHERE c.usuario_id = ? AND c.estado <> 'rechazada'", [$usuarioId]
+        );
+        $filas = array_filter($filas, static fn(array $f): bool => (bool) $f['vigente']) ?: $filas;
+        if ($filas) {
+            $licenciaturas = array_column(Database::todas("SELECT siglas FROM programas WHERE nivel = 'licenciatura'"), 'siglas');
+            return !array_filter($filas, static fn(array $f): bool => in_array($f['siglas'], $licenciaturas, true) || str_starts_with((string) $f['siglas'], 'PME'));
+        }
+        return Database::valor('SELECT p.nivel FROM usuarios u JOIN programas p ON p.id = u.programa_id WHERE u.id = ?', [$usuarioId]) === 'posgrado';
     }
 
     /** Alumno que aún no verifica su correo: DatosRequeridos no lo cuenta, pero debe saber qué le falta para ver su fecha. */

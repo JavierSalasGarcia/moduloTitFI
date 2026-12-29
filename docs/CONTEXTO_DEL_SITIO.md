@@ -716,3 +716,7 @@ entrega los archivos del caso. Leer `docs/CASOS_DEL_CUADERNO.md`. Prueba: `tools
 El alumno escribe siempre su número de cuenta: sirve para corroborar sus datos. Si no es el de su correo (`alumnos_correos`) ya no se sustituye: queda pendiente con
 motivo `correo_distinto`, se le pide compararlo con su credencial y quien valida ve el número que corresponde. Ver `docs/PADRON_ALUMNOS.md`.
 Trampa: lo que el Router escriba en cada GET va dentro de `AccessControl::internal`; si no, las cuentas sin correo verificado reciben 403 hasta en la página para verificarlo.
+
+### Aviso de fecha de reinscripción solo para licenciatura (2026-12-29)
+
+`Citas::esDePosgrado` quita el aviso a quien solo estudia un posgrado: manda el padrón y, si no dice nada, el programa del perfil. Prueba: `php tools/prueba_aviso_posgrado.php`.
