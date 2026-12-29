@@ -69,6 +69,8 @@ Todo evento que deja a una persona algo por hacer (leer, revisar, firmar, aproba
   `HostingerMailer`), no se detiene en vacaciones, omite lo que ya se leyó y junta en uno lo que una persona tenga en espera. A más de 30
   personas no sale correo. Si el módulo ya manda el suyo, pasa `false` como último argumento.
 - Quien llama directo a `Notificaciones::crear()` lo pide con `correo: true`.
+- Abrir la página de `enlace` la da por leída, aunque se llegue por el menú (`Notificaciones::marcarVista`, desde el Router): usa la ruta exacta del registro.
+- Lo que se lista en `pendientes` debe poder darlo por atendido la misma persona que lo ve ahí.
 - La ruta debe poder abrirla quien la recibe. El texto es genérico: puede verse en la pantalla bloqueada.
 - `PorHacer::departamento($id)` da a quienes atienden un departamento; `subdireccion()`, a quien ocupa la Subdirección Académica.
 - Las firmas usan `App\Core\AvisoFirma`; los flujos que además mandan correo ya crean la notificación (`Correo::enviar` de Titulación,

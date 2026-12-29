@@ -291,8 +291,7 @@ final class TicketsController extends Controller
             'carpeta'   => $carpeta,
             'destinatarios' => $destinatarios,
             'adjuntos'  => $adjuntos,
-            'esDestino' => (int) $t['depto_destino_id'] === Auth::departamentoId()
-                           && Auth::tieneRol('admin', 'titular', 'operativo'),
+            'esDestino' => $this->atiendeTicket($t),
             'estados'   => self::ESTADOS_CAMBIABLES,
             'miCuadrante' => (string) (Database::valor(
                 'SELECT cuadrante FROM ticket_clasificaciones WHERE ticket_id = ? AND usuario_id = ?',
@@ -314,8 +313,14 @@ final class TicketsController extends Controller
                 [$t['id'], Auth::id(), $texto]
             );
             Database::ejecutar('UPDATE tickets SET actualizado_en = NOW() WHERE id = ?', [$t['id']]);
+            // «Comentar y marcar como atendida»: quien la atiende la da por resuelta con su respuesta, y deja de estar pendiente.
+            if ($this->post('atendida') === '1' && in_array($t['estado'], self::ACTIVOS, true) && $this->atiendeTicket($t)) {
+                Database::ejecutar("UPDATE tickets SET estado = 'resuelto' WHERE id = ?", [$t['id']]);
+                Database::ejecutar("INSERT INTO ticket_eventos (ticket_id, usuario_id, tipo, contenido, estado_nuevo) VALUES (?, ?, 'cambio_estado', 'Solicitud atendida.', 'resuelto')", [$t['id'], Auth::id()]);
+                flash('exito', 'La solicitud quedó como atendida y ya no aparece en tus pendientes.');
+            }
             // Lo leen quien lo pidió, quienes eligió como destinatarios y, si no lo escribió alguien del área, quienes atienden.
-            PorHacer::avisar(array_merge([(int) $t['usuario_id']], self::destinatarios((int) $t['id']), $this->atiendeTicket($t) ? [] : PorHacer::departamento((int) $t['depto_destino_id'])),
+            PorHacer::avisar(array_merge([(int) $t['usuario_id']], self::destinatarios((int) $t['id']), self::delArea($t) ? [] : PorHacer::departamento((int) $t['depto_destino_id'])),
                 'Comentario nuevo en el ticket ' . $t['folio'], 'Hay un comentario nuevo en el ticket ' . $t['folio'] . '. Ábrelo para leerlo.', 'tickets/' . $t['id'], 'tickets');
         }
         redirigir('tickets/' . $t['id']);
@@ -328,7 +333,7 @@ final class TicketsController extends Controller
         $nota   = $this->post('nota');
 
         if (!$this->atiendeTicket($t) || !in_array($estado, self::ESTADOS_CAMBIABLES, true)) {
-            flash('error', 'Solo el departamento que atiende el ticket puede cambiar su estado.');
+            flash('error', 'Solo quien atiende el ticket puede cambiar su estado.');
             redirigir('tickets/' . $t['id']);
         }
 
@@ -368,7 +373,7 @@ final class TicketsController extends Controller
         $motivo = $this->post('motivo');
 
         if (!$this->atiendeTicket($t)) {
-            flash('error', 'Solo el departamento que atiende el ticket puede rechazarlo.');
+            flash('error', 'Solo quien atiende el ticket puede rechazarlo.');
             redirigir('tickets/' . $t['id']);
         }
         if ($motivo === '') {
@@ -394,7 +399,7 @@ final class TicketsController extends Controller
         $motivo = $this->post('motivo');
 
         if (!$this->atiendeTicket($t)) {
-            flash('error', 'Solo el departamento que atiende el ticket puede redirigirlo.');
+            flash('error', 'Solo quien atiende el ticket puede redirigirlo.');
             redirigir('tickets/' . $t['id']);
         }
         $destino = Database::una('SELECT id, nombre FROM departamentos WHERE id = ?', [$nuevoDepto]);
@@ -417,11 +422,16 @@ final class TicketsController extends Controller
         redirigir('tickets/' . $t['id']);
     }
 
-    /** ¿El usuario es staff del departamento que atiende este ticket? */
+    private static function delArea(array $t): bool
+    {
+        return (int) $t['depto_destino_id'] === Auth::departamentoId() && Auth::tieneRol('admin', 'titular', 'operativo');
+    }
+
+    /** La atiende el personal del departamento destino y cada persona que quien la envió eligió en «Para». */
     private function atiendeTicket(array $t): bool
     {
-        return (int) $t['depto_destino_id'] === Auth::departamentoId()
-               && Auth::tieneRol('admin', 'titular', 'operativo');
+        return self::delArea($t)
+            || (bool) Database::valor("SELECT 1 FROM ticket_destinatarios WHERE ticket_id = ? AND tipo = 'para' AND destinatario_type = 'usuario' AND destinatario_id = ?", [$t['id'], Auth::id()]);
     }
 
     /** Departamento destino: fijo por categoría o coordinación de la carrera. */

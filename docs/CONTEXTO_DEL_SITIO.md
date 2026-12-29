@@ -699,3 +699,8 @@ datos. En `/registro` el número es opcional. Se carga con `tools/cargar_correos
 
 Módulo `Registros`, para la administración y el Subdirector Académico: cuántos alumnos y profesores se registraron entre dos fechas. Sin
 migración. El medio por el que llegó cada persona no se guarda, por decisión del responsable. Leer `docs/REGISTROS.md`.
+
+### Pendientes que se quedaban al atender un ticket (2026-12-29)
+
+Un ticket lo atienden su departamento y cada persona elegida en «Para» (`TicketsController::atiendeTicket`): ambos pueden cerrarlo, también con «Comentar y marcar como
+atendida». Abrir la página a la que lleva una notificación la da por leída (`Notificaciones::marcarVista`, desde el Router). MCP 1.20.4. Prueba: `tools/prueba_por_hacer.php`.

@@ -143,6 +143,10 @@ final class Router
                     redirigir('perfil/completar');
                 }
                 [$clase, $accion] = $r['destino'];
+                // Abrir la página a la que lleva una notificación la da por leída (nunca con «Entrar como…» ni por MCP: no la abrió la persona).
+                if ($metodo === 'GET' && $usuario && !$r['publico'] && !isset($_SESSION['impersonador']) && Auth::esNavegacion() && empty($_SERVER['TRAZAFI_MCP'])) {
+                    \App\Modules\Notificaciones\Notificaciones::marcarVista([...Identidad::correosDeUsuario((int) $usuario['id']), (string) $usuario['email']], $ruta);
+                }
                 if (isset($_SESSION['impersonador']) && ($r['modulo']==='seguridad' || $r['modulo']==='auth') && !in_array($accion,['salir','volver'],true)) {
                     http_response_code(403); exit('Vuelve a tu cuenta para gestionar credenciales o verificar un correo.');
                 }

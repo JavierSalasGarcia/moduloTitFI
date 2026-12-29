@@ -68,6 +68,22 @@ final class Notificaciones
         Database::ejecutar('UPDATE notificaciones SET leida_en = NOW() WHERE id = ? AND leida_en IS NULL', [$id]);
     }
 
+    /** Quien abre la página a la que lleva una notificación ya la vio, aunque haya llegado por otro camino: deja de contar como sin leer. */
+    public static function marcarVista(string|array $email, string $ruta): void
+    {
+        $c = self::correos($email);
+        $ruta = trim($ruta, '/');
+        if (!$c || $ruta === '') {
+            return;
+        }
+        try {
+            Database::ejecutar('UPDATE notificaciones SET leida_en = NOW() WHERE email IN (' . implode(',', array_fill(0, count($c), '?')) . ") AND leida_en IS NULL
+                AND SUBSTRING_INDEX(SUBSTRING_INDEX(enlace, '#', 1), '?', 1) IN (?, ?, ?)", [...$c, $ruta, '/' . $ruta, 'https://fingenieria.mx/' . $ruta]);
+        } catch (Throwable $e) {
+            error_log('Notificaciones, vista: ' . $e->getMessage());
+        }
+    }
+
     public static function marcarTodas(string|array $email): void
     {
         $c = self::correos($email);

@@ -138,7 +138,12 @@
         <textarea name="contenido" rows="2" required placeholder="Escribe una actualización…"></textarea>
       </label>
       <div class="acciones-formulario">
+        <?php if ($esDestino && in_array($t['estado'], ['abierto', 'en_atencion'], true)): ?>
+        <button type="submit" class="btn btn-primario" name="atendida" value="1">Comentar y marcar como atendida</button>
+        <button type="submit" class="btn">Solo comentar</button>
+        <?php else: ?>
         <button type="submit" class="btn btn-primario">Comentar</button>
+        <?php endif; ?>
       </div>
     </form>
   </section>
@@ -150,7 +155,7 @@
       <?php if ($cerrado): ?>
         <p class="texto-suave">Este ticket ya está <?= e($t['estado']) ?>; no admite más acciones.</p>
       <?php else: ?>
-        <p class="texto-suave">Tu departamento atiende este asunto: puedes actualizar su estado.</p>
+        <p class="texto-suave">Te toca atender este asunto. Sigue en tus pendientes hasta que quede como resuelto.</p>
         <form method="post" action="<?= url('tickets/' . $t['id'] . '/estado') ?>" class="formulario">
           <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
           <label>Nuevo estado
@@ -167,7 +172,7 @@
         </form>
 
         <h3 class="subtitulo">Redirigir a otra área</h3>
-        <p class="texto-suave">Si el asunto no corresponde a tu departamento, canalízalo al correcto: regresará a estado abierto.</p>
+        <p class="texto-suave">Si el asunto no te corresponde, canalízalo al correcto: regresará a estado abierto.</p>
         <form method="post" action="<?= url('tickets/' . $t['id'] . '/redirigir') ?>" class="formulario">
           <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
           <label>Departamento que atiende

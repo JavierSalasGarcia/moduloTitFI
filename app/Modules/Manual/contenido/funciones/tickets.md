@@ -19,6 +19,12 @@ Para ver cómo va, ábrela y revisa «Seguimiento». Si quieres agregar algo, es
 4. Si no procede, usa «Rechazar» y explica el motivo.
 :::
 
+### Responder una solicitud dirigida a ti
+
+1. En «Dirigidas a mí», abre la solicitud y escribe tu respuesta en «Agregar comentario».
+2. Si con eso queda resuelta, pulsa «Comentar y marcar como atendida»: sale de tus pendientes.
+3. Si aún falta algo, pulsa «Solo comentar»: sigue pendiente.
+
 - Una solicitud pasa por Recibida, En atención, Resuelta y Finalizada.
 - Las finalizadas y las rechazadas ya no admiten cambios. Si el asunto continúa, envía otra.
 - En «Organizar por prioridad», «Abrir matriz de prioridades» te deja acomodarlas en Hacer, Planificar, Delegar o Eliminar. Ese orden es personal: nadie más lo ve afectado.

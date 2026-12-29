@@ -82,7 +82,7 @@ final class Servidor
                     $v = in_array($p['protocolVersion'] ?? '', self::VERSIONES, true) ? $p['protocolVersion'] : self::VERSIONES[0];
                     return self::ok($id, ['protocolVersion' => $v, 'capabilities' => ['tools' => new \stdClass(), 'resources' => new \stdClass(),
                         'extensions' => [LienzoOficio::EXTENSION => ['mimeTypes' => [LienzoOficio::MIME]]]],
-                        'serverInfo' => ['name' => 'trazafi', 'title' => 'Traza FI · Facultad de Ingeniería UAEMéx', 'version' => '1.20.3'],
+                        'serverInfo' => ['name' => 'trazafi', 'title' => 'Traza FI · Facultad de Ingeniería UAEMéx', 'version' => '1.20.4'],
                         'instructions' => self::instrucciones()]);
                 case 'ping':
                     return self::ok($id, new \stdClass());
@@ -554,6 +554,7 @@ final class Servidor
         $_SERVER['QUERY_STRING'] = $qs;
         $_SERVER['HTTP_ACCEPT'] = 'text/html';
         $_SERVER['HTTP_SEC_FETCH_MODE'] = 'navigate';
+        $_SERVER['TRAZAFI_MCP'] = '1';   // el Router no da por leídas las notificaciones de lo que abre el asistente
         unset($_SERVER['HTTP_X_REQUESTED_WITH'], $_SERVER['HTTP_X_FI_UPLOAD'], $_SERVER['HTTP_AUTHORIZATION'], $_SERVER['REDIRECT_HTTP_AUTHORIZATION']);
         $_GET = $get;
         $_POST = $metodo === 'POST' ? $post + ['_csrf' => Auth::csrfToken()] : [];

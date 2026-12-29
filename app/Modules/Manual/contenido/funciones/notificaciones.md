@@ -15,6 +15,7 @@ Primero aparece «Pendientes por hacer», agrupado por tema: toca uno y llegas d
 3. Abre la aplicación instalada y pulsa «Activar notificaciones en este dispositivo».
 4. Con «Probar el número en el icono» compruebas que se vea el contador.
 
+- Si abres la página de la que habla una notificación por otro camino, también queda leída.
 - Marcar un mensaje como leído no quita el pendiente: ese desaparece cuando lo atiendes.
 - El correo solo te alerta; el detalle está aquí.
 - En iPhone se necesita iOS 16.4 o posterior.
