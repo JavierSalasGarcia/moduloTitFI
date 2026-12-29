@@ -43,7 +43,8 @@ folio. Después de imprimir un lote: `python tools/sa/registrar_folios.py <folio
 
 - **Foto de la hoja** (`POST /api/asistente/casos/hoja`): la guarda en el caso de su QR, y si no existía lo abre.
 - **Evidencias:** tiene acceso completo, por decisión del responsable. Las trae por MCP (`trazafi_abrir` con `archivo: true`).
-- **Vigilancia:** `GET /api/asistente/casos` agrega `oficio` (id del último evento de oficio), `por_confirmar` y `habiles_abierto`. Con eso
+- **Vigilancia:** `GET /api/asistente/casos` agrega `oficio` (id del último evento de oficio), `por_confirmar`, `hoja` (el caso es de una hoja
+  impresa) y `habiles_abierto`. Con eso
   avisa de oficios nuevos y, una sola vez, de casos con 5 días hábiles sin oficio.
 - Samy no se publica ni se versiona; su manual es local.
 

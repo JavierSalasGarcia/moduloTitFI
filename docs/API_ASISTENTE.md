@@ -22,7 +22,7 @@ El número de un caso es su `id` (se ve en Seguimiento, en la ficha y en el avis
 `GET /api/asistente/casos` (abiertos), `GET /api/asistente/casos/{n}` (últimos cuatro avances) y
 `POST /api/asistente/casos/{n}/avances` (`texto` y/o `proximo`). Solo casos donde alguna cuenta del dueño tiene acceso.
 
-Cada caso trae además `oficio` (id del último evento de oficio enviado desde el QR, o nulo), `por_confirmar` y `habiles_abierto`. Los avances
+Cada caso trae además `oficio` (id del último evento de oficio enviado desde el QR, o nulo), `hoja` (tiene hoja impresa), `por_confirmar` y `habiles_abierto`. Los avances
 admiten `reservada=1` (la persona del caso no los ve).
 
 `POST /api/asistente/casos/hoja` (`folio`, `archivo` con la foto, `texto`, `reservada`): guarda la foto en el caso de esa hoja, o lo abre.

@@ -89,6 +89,7 @@ final class ApiCasos
         $c['tipo'] = (string) array_search($c['oficina'], self::OFICINAS, true);
         $c['url'] = url('fila/' . strtolower((string) $c['oficina']) . '/reg.php?' . $c['folio']);
         $c['personas'] = array_values(array_filter(explode("\n", (string) $c['personas_caso'])));
+        $c['hoja'] = AsuntosAccess::folioImpreso((string) $c['oficina'], (string) $c['folio']);
         unset($c['personas_caso'], $c['folio'], $c['oficina']);
         $c['numero'] = (int) $c['numero'];
         $c['por_confirmar'] = (int) $c['por_confirmar'];
