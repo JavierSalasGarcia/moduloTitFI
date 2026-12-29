@@ -24,8 +24,9 @@ Traza FI para reutilizar su sesión, CSRF, auditoría y control de acceso.
 
 - Los folios tienen aproximadamente 129 bits de aleatoriedad y no son
   secuenciales.
-- Conocer el folio no concede acceso: el correo de la sesión debe figurar en
-  `asunto_expediente_accesos`.
+- Conocer el folio no concede acceso al expediente: el correo de la sesión debe figurar en
+  `asunto_expediente_accesos`. En las oficinas con `recibe_oficios`, quien tiene la hoja solo puede enviar su
+  oficio; ve el seguimiento cuando se le confirma como persona del caso (`docs/CASOS_DEL_CUADERNO.md`).
 - Ni siquiera un administrador ve un expediente existente si no está en esa
   lista. Un administrador o gestor configurado para la oficina sí puede abrir
   una entrada todavía inexistente; queda agregado como primer acceso.

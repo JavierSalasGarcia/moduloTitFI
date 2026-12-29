@@ -19,6 +19,11 @@ final class Servidor
     private const MAX_TEXTO = 30000;
     /** Únicas rutas cuyo PDF se entrega como archivo al programa que lo pide con `archivo` (oficios por lote que la persona envía por su correo). */
     private const PDF_EN_ARCHIVO = ['GET /oficios/subdireccion/{id}/pdf', 'POST /oficios/subdireccion/lote/previa'];
+    /** Descargas por token cuyo archivo también se entrega con `archivo`: los de un caso (Seguimiento), para quien ya puede abrirlo. */
+    private const TOKEN_EN_ARCHIVO = '#^/fila/[^/]+/archivo/\d+$#D';
+    private const TIPOS_ARCHIVO = ['pdf' => 'application/pdf', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png',
+        'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation'];
     private const LIENZO = ['trazafi_oficio_lienzo', 'trazafi_oficio_vista'];
 
     /** @var array<string,mixed> */
@@ -82,7 +87,7 @@ final class Servidor
                     $v = in_array($p['protocolVersion'] ?? '', self::VERSIONES, true) ? $p['protocolVersion'] : self::VERSIONES[0];
                     return self::ok($id, ['protocolVersion' => $v, 'capabilities' => ['tools' => new \stdClass(), 'resources' => new \stdClass(),
                         'extensions' => [LienzoOficio::EXTENSION => ['mimeTypes' => [LienzoOficio::MIME]]]],
-                        'serverInfo' => ['name' => 'trazafi', 'title' => 'Traza FI · Facultad de Ingeniería UAEMéx', 'version' => '1.20.4'],
+                        'serverInfo' => ['name' => 'trazafi', 'title' => 'Traza FI · Facultad de Ingeniería UAEMéx', 'version' => '1.21.0'],
                         'instructions' => self::instrucciones()]);
                 case 'ping':
                     return self::ok($id, new \stdClass());
@@ -157,7 +162,7 @@ final class Servidor
                     'limite' => ['type' => 'integer', 'description' => 'Cuántas personas devolver (25 por omisión, 100 como máximo), para subconjuntos grandes.']]],
                 'annotations' => ['readOnlyHint' => true, 'openWorldHint' => false]],
             ['name' => 'trazafi_receta', 'title' => 'Cómo armar una acción compuesta',
-                'description' => 'Devuelve los campos exactos para las acciones cuyo formulario depende de JavaScript y no se ve completo con trazafi_abrir: "reunion" (convocar una reunión con personas y horas posibles), "mensaje" (escribir a una persona o a un área), "aviso" (aviso oficial a un público), "metas" (avance del Plan de Desarrollo y revisión de evidencias), "comision" (comisiones del Plan), "acreditacion", "oficio" (redactar y mandar a firma un oficio), "oficio_lote" (un oficio para cada profesor de una lista), "justificante" (resolver las solicitudes de justificante de inasistencia), "grupo" (grupos de un profesor y sus alumnos), "acuerdo" (acuerdo de evaluación), "asistencia" (pasar lista en bloque, con excepciones o con el reporte de Teams), "clases" (Mis clases: planeación didáctica, fecha de parciales y tema visto), "firma" (documentos por firmar), "pagos" (pagos de exámenes extraordinarios a profesores) "examenes" (exámenes previos y definitivos de titulación y de grado: periodo para recibir solicitudes y cuándo puede ser en línea) y "video_tutorial" (fijar el enlace de YouTube de un tutorial de la ayuda). Sin argumento lista las recetas. Úsala antes de trazafi_enviar en esas tareas.',
+                'description' => 'Devuelve los campos exactos para las acciones cuyo formulario depende de JavaScript y no se ve completo con trazafi_abrir: "reunion" (convocar una reunión con personas y horas posibles), "mensaje" (escribir a una persona o a un área), "aviso" (aviso oficial a un público), "metas" (avance del Plan de Desarrollo y revisión de evidencias), "comision" (comisiones del Plan), "acreditacion", "oficio" (redactar y mandar a firma un oficio), "oficio_lote" (un oficio para cada profesor de una lista), "justificante" (resolver las solicitudes de justificante de inasistencia), "grupo" (grupos de un profesor y sus alumnos), "acuerdo" (acuerdo de evaluación), "asistencia" (pasar lista en bloque, con excepciones o con el reporte de Teams), "clases" (Mis clases: planeación didáctica, fecha de parciales y tema visto), "firma" (documentos por firmar), "caso" (casos del cuaderno: leerlos con sus archivos y dar seguimiento), "pagos" (pagos de exámenes extraordinarios a profesores) "examenes" (exámenes previos y definitivos de titulación y de grado: periodo para recibir solicitudes y cuándo puede ser en línea) y "video_tutorial" (fijar el enlace de YouTube de un tutorial de la ayuda). Sin argumento lista las recetas. Úsala antes de trazafi_enviar en esas tareas.',
                 'inputSchema' => ['type' => 'object', 'properties' => ['tarea' => ['type' => 'string', 'enum' => array_keys(Recetas::todas())]]],
                 'annotations' => ['readOnlyHint' => true, 'openWorldHint' => false]],
             ['name' => 'trazafi_abrir', 'title' => 'Abrir una página',
@@ -165,7 +170,7 @@ final class Servidor
                 'inputSchema' => ['type' => 'object', 'properties' => ['ruta' => $ruta,
                     'parametros' => ['type' => 'object', 'description' => 'Parámetros de consulta (filtros, página, búsqueda).', 'additionalProperties' => true],
                     'desde' => ['type' => 'integer', 'description' => 'Para seguir leyendo una página larga: posición indicada al final del texto recortado.'],
-                    'archivo' => ['type' => 'boolean', 'description' => 'Solo para programas que guardan archivos en la computadora: entrega el PDF de un oficio (oficios/subdireccion/{id}/pdf) como archivo. No lo uses en una conversación.']], 'required' => ['ruta']],
+                    'archivo' => ['type' => 'boolean', 'description' => 'Solo para programas que guardan archivos en la computadora: entrega como archivo el PDF de un oficio (oficios/subdireccion/{id}/pdf) o un archivo de un caso (el enlace archivo/… que muestra su página). No lo uses en una conversación.']], 'required' => ['ruta']],
                 'annotations' => ['readOnlyHint' => true, 'openWorldHint' => false]],
             ['name' => 'trazafi_enviar', 'title' => 'Ejecutar una acción (enviar un formulario)',
                 'description' => 'Envía un formulario del sitio (POST) como la persona: crear, guardar, aprobar, firmar, publicar, eliminar. Paso 1: llama sin "confirmacion"; no se ejecuta nada y se devuelve un código (las vistas previas, que no guardan nada, responden de inmediato). '
@@ -250,7 +255,8 @@ final class Servidor
             Audit::record('mcp::vedado', 'denegado', $metodo . ' ' . $ruta);
             return self::texto($id, 'El garabato de la firma solo se ve y se cambia en el navegador, dentro de Firmas.', true);
         }
-        self::$archivo = !empty($a['archivo']) && in_array($r['patron'], self::PDF_EN_ARCHIVO, true);
+        self::$archivo = !empty($a['archivo']) && (in_array($r['patron'], self::PDF_EN_ARCHIVO, true)
+            || ($porToken && preg_match(self::TOKEN_EN_ARCHIVO, (string) \App\Core\Descargas::ruta(substr($ruta, 9)))));
         if ($metodo === 'GET') {
             $get = $consulta + self::campos($a['parametros'] ?? []);
             Audit::record('mcp::abrir', 'correcto', 'GET ' . $ruta);
@@ -631,9 +637,9 @@ final class Servidor
             } elseif ($tipo === '' || str_contains($tipo, 'html') || str_starts_with($tipo, 'text/')) {
                 $cuerpo = ($tipo === '' || str_contains($tipo, 'html')) ? Texto::deHtml($salida, (string) $c['base']) : $salida;
                 $t .= $codigo === 404 ? 'El sitio respondió «Página no encontrada»: la ruta no existe o la cuenta no tiene acceso.' : self::ajeno(self::recortar($cuerpo, (int) $c['desde']));
-            } elseif (self::$archivo && $codigo === 200 && str_contains($tipo, 'application/pdf')) {
+            } elseif (self::$archivo && $codigo === 200 && ($mime = str_contains($tipo, 'application/pdf') ? 'application/pdf' : (self::TIPOS_ARCHIVO[strtolower(pathinfo($archivo, PATHINFO_EXTENSION))] ?? '')) !== '') {
                 return self::json(['jsonrpc' => '2.0', 'id' => $c['id'], 'result' => ['content' => [['type' => 'text', 'text' => $t . 'Archivo «' . $archivo . '».'],
-                    ['type' => 'resource', 'resource' => ['uri' => 'trazafi://' . ltrim(explode('?', (string) $c['ruta'])[0], '/') . '/' . $archivo, 'mimeType' => 'application/pdf', 'blob' => base64_encode($salida)]]], 'isError' => false]]);
+                    ['type' => 'resource', 'resource' => ['uri' => 'trazafi://' . ltrim(explode('?', (string) $c['ruta'])[0], '/') . '/' . $archivo, 'mimeType' => $mime, 'blob' => base64_encode($salida)]]], 'isError' => false]]);
             } else {
                 $t .= 'Archivo ' . ($archivo !== '' ? '«' . $archivo . '» ' : '') . '(' . $tipo . ', ' . number_format(strlen($salida) / 1024, 0) . ' KB). '
                     . 'El MCP no transfiere archivos: ábrelo en el navegador en ' . rtrim((string) App::config('app.url_publica', ''), '/') . explode('?', (string) $c['ruta'])[0];

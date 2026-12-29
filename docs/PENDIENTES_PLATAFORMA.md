@@ -7,6 +7,8 @@ se hace cuando el responsable del sitio lo pide.
 
 ## Por programar
 
+- **Casos del cuaderno** (`docs/CASOS_DEL_CUADERNO.md`, publicado el 2026-12-29). Falta: que el responsable lo vea en producción y
+  confirme los 5 días hábiles sin oficio antes del aviso; después, el tema de la ayuda.
 - **Mis pagos de exámenes** (`docs/PAGOS_EXAMENES.md`, publicado el 2026-12-27). Falta, en este orden: que el responsable dé el costo del
   examen a título de suficiencia y del de segundo curso; subir otra vez el reporte de 2026A (para completar los nombres de los alumnos); y
   **solo entonces** confirmar a los profesores en «Configuración». Por programar: los pagos de los **exámenes profesionales fuera del horario

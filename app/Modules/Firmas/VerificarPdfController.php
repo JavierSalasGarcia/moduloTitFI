@@ -53,7 +53,7 @@ final class VerificarPdfController extends Controller
             $ctx = $fila['contexto'] ?? null;
             $cadena = Database::todas('SELECT codigo, nombre_firmante, orden, creado_en, sha256_despues FROM firma_autografas WHERE documento_id = ? AND contexto <=> ? AND id <= ? ORDER BY id', [$fila['documento_id'], $ctx, $fila['id']]);
             $posteriores = (int) Database::valor('SELECT COUNT(*) FROM firma_autografas WHERE documento_id = ? AND contexto <=> ? AND id > ?', [$fila['documento_id'], $ctx, $fila['id']]);
-            $folio = (string) ($ctx === 'titulacion'
+            $folio = $ctx === 'asuntos' ? '' : (string) ($ctx === 'titulacion'
                 ? Database::valor('SELECT t.folio FROM tit_firmas_externas f JOIN tit_tramites t ON t.id = f.tramite_id WHERE f.id = ?', [$fila['solicitud_id']])
                 : ($ctx === 'posgrado'
                     ? Database::valor('SELECT t.folio FROM pos_firmas f JOIN pos_tramites t ON t.id = f.tramite_id WHERE f.id = ?', [$fila['solicitud_id']])

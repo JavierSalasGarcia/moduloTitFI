@@ -23,8 +23,21 @@ folios en ejecuciones posteriores. Un archivo de bloqueo evita ejecuciones
 simultáneas. Los folios contienen aproximadamente 129 bits de entropía y el
 QR apunta a `https://fingenieria.mx/public/fila/sa/reg.php?<folio>`.
 
-El folio no concede acceso al expediente. El sitio exige sesión y que el
-correo de la cuenta esté incluido expresamente en la lista de acceso.
+El folio no concede acceso al expediente. Quien tiene la hoja puede enviar su
+oficio desde el QR; el seguimiento lo ve cuando la Subdirección lo confirma
+(`docs/CASOS_DEL_CUADERNO.md`).
+
+## Después de imprimir: registrar el lote
+
+El sitio solo acepta oficios de hojas registradas. Guarda la huella de cada
+folio, nunca el folio:
+
+```powershell
+python tools\sa\registrar_folios.py D:\SA\arte\bitacora\folios_AAAAMMDD_HHMMSS_xxxxxx.txt
+```
+
+Se registran solo los lotes que de verdad se imprimieron, no los de
+`descartados`.
 
 Para otra oficina se indican su prefijo y URL, por ejemplo:
 

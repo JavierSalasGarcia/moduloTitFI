@@ -5,6 +5,7 @@ namespace App\Modules\Asuntos;
 
 use App\Core\{AccessControl, App, Cifrado, Database};
 use App\Modules\Notificaciones\ApiResumen;
+use App\Modules\Titulacion\Services\Calendario;
 
 /**
  * Casos desde el asistente personal (docs/API_ASISTENTE.md): GET /api/asistente/casos (abiertos), GET …/casos/{n}
@@ -12,12 +13,13 @@ use App\Modules\Notificaciones\ApiResumen;
  * Un «ticket» (tipo=ticket) es el mismo expediente en la oficina OF: nace de un oficio recibido. Con compartir=1 se da
  * acceso a las cuentas del ajuste «api_asistente_comparte_<id del dueño>» (la secretaría).
  * Se atiende en App::run antes del router: sin sesión ni CSRF, solo la llave «Samy» de una persona gestora de la
- * oficina. El caso queda visible únicamente para esa persona (y sus otras cuentas); la descripción se cifra como
+ * oficina. POST …/casos/hoja guarda la foto de una hoja del cuaderno en el caso de su QR (campo «folio») y lo abre si no existe.
+ * El caso queda visible únicamente para esa persona (y sus otras cuentas); la descripción se cifra como
  * cualquier avance y el archivo de la transcripción queda en la carpeta privada del expediente.
  */
 final class ApiCasos
 {
-    private const RUTA = '#^/api/asistente/casos(?:/(\d{1,10})(/avances)?)?$#D';
+    private const RUTA = '#^/api/asistente/casos(?:/(\d{1,10})(/avances)?|/(hoja))?$#D';
     private const OFICINAS = ['caso' => 'SA', 'ticket' => 'OF'];
     private const ESTADOS = ['en_seguimiento', 'en_espera', 'cerrado'];
 
@@ -32,11 +34,12 @@ final class ApiCasos
             return false;
         }
         $numero = (int) ($m[1] ?? 0);
-        $avances = isset($m[2]);
+        $avances = ($m[2] ?? '') !== '';
+        $hoja = ($m[3] ?? '') !== '';
         header('Cache-Control: no-store');
         header('Content-Type: application/json; charset=utf-8');
         $metodo = (string) ($_SERVER['REQUEST_METHOD'] ?? '');
-        $permitidos = $numero === 0 ? ['GET', 'POST'] : [$avances ? 'POST' : 'GET'];
+        $permitidos = $hoja ? ['POST'] : ($numero === 0 ? ['GET', 'POST'] : [$avances ? 'POST' : 'GET']);
         if (!in_array($metodo, $permitidos, true)) {
             header('Allow: ' . implode(', ', $permitidos));
             return self::responder(405, ['error' => 'Método no permitido.']);
@@ -56,7 +59,7 @@ final class ApiCasos
             if ($metodo === 'GET') {
                 return $numero ? self::uno($u, $numero) : self::lista($u);
             }
-            return $numero ? self::avance($u, $numero) : self::crear($u);
+            return $hoja ? self::hoja($u) : ($numero ? self::avance($u, $numero) : self::crear($u));
         } catch (\InvalidArgumentException $e) {
             return self::responder(422, ['error' => $e->getMessage()]);
         } catch (\Throwable $e) {
@@ -71,7 +74,9 @@ final class ApiCasos
         $correos = ApiResumen::correos((int) $u['id'], strtolower(trim((string) $u['email'])));
         return Database::todas(
             'SELECT e.id AS numero, e.oficina, e.folio, e.asunto, e.personas_caso, e.fecha, e.estado, e.proximo_seguimiento AS proximo,
-                    (SELECT MAX(v.fecha) FROM asunto_expediente_avances v WHERE v.expediente_id = e.id) AS ultimo_avance
+                    (SELECT MAX(v.fecha) FROM asunto_expediente_avances v WHERE v.expediente_id = e.id) AS ultimo_avance,
+                    (SELECT MAX(o.id) FROM asunto_expediente_eventos o WHERE o.expediente_id = e.id AND o.tipo = "oficio") AS oficio,
+                    (SELECT COUNT(*) FROM asunto_expediente_personas p WHERE p.expediente_id = e.id AND p.estado = "por_confirmar") AS por_confirmar
                FROM asunto_expedientes e
               WHERE e.oficina IN (?, ?) AND EXISTS (SELECT 1 FROM asunto_expediente_accesos a WHERE a.expediente_id = e.id
                     AND a.email IN (' . implode(',', array_fill(0, count($correos), '?')) . ')) AND ' . $condicion,
@@ -86,6 +91,9 @@ final class ApiCasos
         $c['personas'] = array_values(array_filter(explode("\n", (string) $c['personas_caso'])));
         unset($c['personas_caso'], $c['folio'], $c['oficina']);
         $c['numero'] = (int) $c['numero'];
+        $c['por_confirmar'] = (int) $c['por_confirmar'];
+        $c['oficio'] = $c['oficio'] === null ? null : (int) $c['oficio'];   // número del último oficio que envió la persona; cambia con cada uno
+        $c['habiles_abierto'] = max(0, -Calendario::restantes(new \DateTimeImmutable('today'), new \DateTimeImmutable((string) $c['fecha'])));
         return $c;
     }
 
@@ -111,6 +119,53 @@ final class ApiCasos
         self::auditar($u, 'correcto', 'Consulta del caso ' . $numero);
         $archivos = array_column(Database::todas('SELECT nombre_original FROM asunto_expediente_archivos WHERE expediente_id = ? ORDER BY id', [$numero]), 'nombre_original');
         return self::responder(200, ['ok' => true, 'caso' => self::ficha($c) + ['avances' => $avances, 'archivos' => $archivos]]);
+    }
+
+    /** Foto de una hoja del cuaderno: va al caso de su código QR, que se abre si la hoja aún no tenía uno. */
+    private static function hoja(array $u): bool
+    {
+        $folio = strtoupper(is_string($_POST['folio'] ?? null) ? trim($_POST['folio']) : '');
+        $codigo = self::OFICINAS['caso'];
+        if (!preg_match('/^' . $codigo . '-' . AsuntosAccess::CUERPO_FOLIO . '$/D', $folio)) {
+            throw new \InvalidArgumentException('El código QR no es de una hoja del cuaderno.');
+        }
+        $e = Database::una('SELECT id, estado FROM asunto_expedientes WHERE oficina = ? AND folio = ?', [$codigo, $folio]);
+        if (!$e && (Database::valor('SELECT 1 FROM asunto_folios_retirados WHERE oficina = ? AND folio = ?', [$codigo, $folio]) || !AsuntosAccess::folioImpreso($codigo, $folio))) {
+            throw new \InvalidArgumentException('Esa hoja no se puede usar: su caso se eliminó o el código no salió del cuaderno.');
+        }
+        if ($e && !self::visibles($u, 'e.id = ?', [$e['id']])) {
+            self::auditar($u, 'denegado', 'Caso no disponible');
+            return self::responder(404, ['error' => 'No tienes acceso al caso de esa hoja.']);
+        }
+        if (!is_array($_FILES['archivo'] ?? null) || ($_FILES['archivo']['error'] ?? 1) !== UPLOAD_ERR_OK) {
+            throw new \InvalidArgumentException('Falta la foto de la hoja.');
+        }
+        $numero = (int) ($e['id'] ?? 0);
+        if (!$numero) {
+            AccessControl::internal(function () use ($u, $codigo, $folio, &$numero): void {
+                $pdo = Database::pdo();
+                $pdo->beginTransaction();
+                try {
+                    $numero = (int) Database::ejecutar(
+                        "INSERT INTO asunto_expedientes (oficina, folio, asunto, personas_caso, fecha, estado, creado_por, actualizado_por) VALUES (?, ?, '', '', CURDATE(), 'abierto', ?, ?)",
+                        [$codigo, $folio, $u['id'], $u['id']]
+                    );
+                    foreach (array_filter(ApiResumen::correos((int) $u['id'], strtolower(trim((string) $u['email']))), [AsuntosAccess::class, 'emailInstitucional']) as $email) {
+                        Database::ejecutar('INSERT INTO asunto_expediente_accesos (expediente_id, email, creado_por) VALUES (?, ?, ?)', [$numero, $email, $u['id']]);
+                    }
+                    Database::ejecutar("INSERT INTO asunto_expediente_eventos (expediente_id, usuario_id, tipo, detalle) VALUES (?, ?, 'creacion', 'Entrada abierta con la foto de su hoja')", [$numero, $u['id']]);
+                    $pdo->commit();
+                } catch (\Throwable $x) {
+                    $pdo->rollBack();
+                    throw $x;
+                }
+            });
+        }
+        if (trim((string) (is_string($_POST['texto'] ?? null) ? $_POST['texto'] : '')) === '') {
+            $_POST['texto'] = 'Foto de la hoja del cuaderno.';
+        }
+        unset($_POST['estado'], $_POST['compartir']);
+        return self::avance($u, $numero);
     }
 
     /** Mismas reglas que el avance de la ficha web: caso abierto, fecha futura y la vencida queda atendida. */
@@ -144,14 +199,15 @@ final class ApiCasos
         if ($texto === '') {
             $texto = $estado === 'cerrado' ? 'Se cerró el expediente.' : 'Cambió el estado del expediente.';
         }
+        $reservada = ($_POST['reservada'] ?? '') === '1';   // solo para la oficina: la persona del caso no la ve
         $archivos = self::guardarArchivos((string) $c['oficina'], (string) $c['folio']);
-        self::conArchivos($archivos, fn () => AccessControl::internal(function () use ($u, $c, $numero, $texto, $proximo, $estado, $archivos): void {
+        self::conArchivos($archivos, fn () => AccessControl::internal(function () use ($u, $c, $numero, $texto, $proximo, $estado, $archivos, $reservada): void {
             $pdo = Database::pdo();
             $pdo->beginTransaction();
             try {
                 Database::ejecutar(
-                    'INSERT INTO asunto_expediente_avances (expediente_id, usuario_id, fecha, texto) VALUES (?, ?, CURDATE(), ?)',
-                    [$numero, $u['id'], (string) Cifrado::cifrar($texto, 'asunto_avance.texto')]
+                    'INSERT INTO asunto_expediente_avances (expediente_id, usuario_id, fecha, texto, reservada) VALUES (?, ?, CURDATE(), ?, ?)',
+                    [$numero, $u['id'], (string) Cifrado::cifrar($texto, 'asunto_avance.texto'), (int) $reservada]
                 );
                 self::registrarArchivos($numero, (int) Database::valor('SELECT MAX(id) FROM asunto_expediente_avances WHERE expediente_id = ?', [$numero]), (int) $u['id'], $archivos);
                 if (($_POST['compartir'] ?? '') === '1') {
@@ -178,7 +234,11 @@ final class ApiCasos
             }
         }));
         self::auditar($u, 'correcto', 'Avance en el caso ' . $numero);
-        return self::responder(201, ['ok' => true, 'numero' => $numero]);
+        if (!$reservada && $c['oficina'] === 'SA') {
+            OficioPersona::avisarNovedad($numero, 'fila/sa/reg.php?' . $c['folio']);
+        }
+        return self::responder(201, ['ok' => true, 'numero' => $numero, 'asunto' => $c['asunto'], 'visible' => !$reservada
+            && (bool) Database::valor("SELECT 1 FROM asunto_expediente_personas WHERE expediente_id = ? AND estado = 'confirmada' LIMIT 1", [$numero])]);
     }
 
     /** Cuentas con las que el dueño comparte al pedirlo (ids en el ajuste; solo activas). @return string[] */

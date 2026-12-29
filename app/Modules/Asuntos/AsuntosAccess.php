@@ -30,7 +30,7 @@ final class AsuntosAccess
     public static function folioSolicitud(string $codigoOficina): string
     {
         $consulta = rawurldecode((string) ($_SERVER['QUERY_STRING'] ?? ''));
-        $folio = strtoupper(trim($consulta));
+        $folio = strtoupper(rtrim(trim($consulta), '='));   // el MCP arma la consulta como «folio=»
         $regex = '/^' . preg_quote(strtoupper($codigoOficina), '/') . '-' . self::CUERPO_FOLIO . '$/D';
         return preg_match($regex, $folio) ? $folio : '';
     }
@@ -88,6 +88,51 @@ final class AsuntosAccess
             'SELECT COUNT(*) FROM asunto_expediente_accesos WHERE expediente_id = ? AND email = ?',
             [$expedienteId, $email]
         ) > 0;
+    }
+
+    /** Situación de la sesión como persona del caso (quien envió su oficio o fue vinculada): '' si no lo es. */
+    public static function estadoPersona(int $expedienteId): string
+    {
+        return (string) (Database::valor('SELECT estado FROM asunto_expediente_personas WHERE expediente_id = ? AND usuario_id = ?', [$expedienteId, Auth::id()]) ?: '');
+    }
+
+    /** ¿Tiene la sesión algún asunto propio (envió un oficio o se le vinculó)? Condición del menú «Seguimiento». */
+    public static function tieneAsuntos(): bool
+    {
+        return Auth::id() > 0 && (bool) Database::valor("SELECT 1 FROM asunto_expediente_personas WHERE usuario_id = ? AND estado <> 'descartada' LIMIT 1", [Auth::id()]);
+    }
+
+    public static function enMenu(): bool
+    {
+        return self::esGestorDeAlguna() || self::tieneAsuntos();
+    }
+
+    /**
+     * Qué puede ver la sesión de un caso: 'todo' (gestiona la oficina y está en la lista de acceso), 'invitada' (está en la lista: todo salvo lo
+     * reservado), 'persona' (persona confirmada del caso: lo no reservado de la oficina y lo suyo), 'propio' (envió su oficio y falta
+     * confirmarla: solo lo suyo) o '' (nada). Un alumno en la lista de acceso cuenta como persona del caso.
+     */
+    public static function alcance(array $oficina, int $expedienteId): string
+    {
+        if (self::puedeVer($expedienteId)) {
+            return self::esGestor($oficina) ? 'todo' : ((Auth::usuario()['rol'] ?? '') === 'alumno' ? 'persona' : 'invitada');
+        }
+        return ['confirmada' => 'persona', 'por_confirmar' => 'propio', 'descartada' => 'propio'][self::estadoPersona($expedienteId)] ?? '';
+    }
+
+    /** ¿Se le muestra esta nota o archivo? $deOtraPersona: lo envió otra persona del caso, no la oficina. */
+    public static function visible(string $alcance, bool $reservada, int $autorId, bool $deOtraPersona): bool
+    {
+        if ($alcance === 'todo' || ($alcance !== '' && $autorId === Auth::id())) {
+            return true;
+        }
+        return !$reservada && ($alcance === 'invitada' || ($alcance === 'persona' && !$deOtraPersona));
+    }
+
+    /** El folio salió de una bitácora impresa (se guarda su huella, nunca el folio). */
+    public static function folioImpreso(string $oficina, string $folio): bool
+    {
+        return (bool) Database::valor('SELECT 1 FROM asunto_folios_impresos WHERE oficina = ? AND huella = ?', [$oficina, hash('sha256', $folio)]);
     }
 
     public static function limitarConsulta(): void

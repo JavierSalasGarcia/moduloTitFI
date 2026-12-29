@@ -185,3 +185,8 @@ Muchos cambios de un módulo o función se hacen antes de que quede terminado. P
 automáticamente al publicar el sitio**: su actualización es siempre explícita, cuando el responsable lo pide. La tubería `tools/actualizar_ayuda.py`
 es un comando que se corre a propósito; no se encadena al despliegue. Los videos de los tutoriales se enlazan por indirección: el sitio y el PDF
 apuntan a `/ayuda/video/<clave>` y una tabla decide a qué video de YouTube lleva, para poder subir el enlace sin rehacer nada (`docs/AYUDA_VIDEOS.md`).
+
+## 11. Casos del cuaderno (2026-12-29)
+
+Los casos llegan a la Subdirección después de pasar por las coordinaciones: ellas no entran en ese flujo. La persona del caso ve las notas
+y los archivos de la Subdirección con su fecha, para que conste el seguimiento. Samy tiene acceso a las evidencias.

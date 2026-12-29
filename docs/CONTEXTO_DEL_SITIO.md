@@ -704,3 +704,9 @@ migración. El medio por el que llegó cada persona no se guarda, por decisión 
 
 Un ticket lo atienden su departamento y cada persona elegida en «Para» (`TicketsController::atiendeTicket`): ambos pueden cerrarlo, también con «Comentar y marcar como
 atendida». Abrir la página a la que lleva una notificación la da por leída (`Notificaciones::marcarVista`, desde el Router). MCP 1.20.4. Prueba: `tools/prueba_por_hacer.php`.
+
+### Oficio desde el QR del cuaderno (migración 151, 2026-12-29)
+
+Quien tiene una hoja del cuaderno de la Subdirección envía su oficio desde el QR: plantilla, PDF, firma en pantalla y envío; el caso se abre solo. La persona
+confirmada ve el estado, las notas y los archivos con fecha, salvo lo reservado. Solo valen hojas registradas con `tools/sa/registrar_folios.py`. MCP 1.21.0
+entrega los archivos del caso. Leer `docs/CASOS_DEL_CUADERNO.md`. Prueba: `tools/prueba_casos_qr.py`.

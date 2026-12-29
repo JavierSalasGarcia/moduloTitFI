@@ -117,3 +117,8 @@ profesores a quienes se les dificulta hacer el trámite). No se bloquea en ning�
 ## Plazo y recuadro asignado
 
 `firma_solicitudes.vence_en` cierra la solicitud en esa fecha (`vencida`): quien no firmó queda sin firma. `firma_firmantes.area` fija el recuadro de cada firmante y no se puede mover (`fijo` en `titulacion-firma-area.js`; el servidor ignora otro lugar). Los usan los acuerdos de evaluación. Con más de 8 firmantes la lista va plegada.
+
+## Oficio enviado desde el QR del cuaderno (2026-12-29)
+
+La persona firma su propio oficio en `/public/fila/sa/reg.php?…`: `Asuntos\OficioPersona` valida el garabato y lo estampa con `FirmaArea`,
+con contexto `asuntos`. `/verificar-pdf` lo reconoce sin mostrar el folio del caso. `docs/CASOS_DEL_CUADERNO.md`.

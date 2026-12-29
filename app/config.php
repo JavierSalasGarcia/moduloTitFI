@@ -92,6 +92,8 @@ $config = [
             'SA' => [
                 'ruta' => 'sa',
                 'nombre' => 'Subdirección Académica',
+                // Quien tiene la hoja puede enviar su oficio desde el QR (docs/CASOS_DEL_CUADERNO.md).
+                'recibe_oficios' => true,
                 'departamentos' => [
                     'subdireccion_academica',
                     'titular_de_la_subdireccion_academica',

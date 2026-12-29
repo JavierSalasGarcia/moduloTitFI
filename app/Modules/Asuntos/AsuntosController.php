@@ -7,7 +7,9 @@ use App\Core\Audit;
 use App\Core\Auth;
 use App\Core\Cifrado;
 use App\Core\Controller;
+use App\Core\AccessControl;
 use App\Core\Database;
+use App\Core\Identidad;
 use App\Core\View;
 
 final class AsuntosController extends Controller
@@ -30,6 +32,18 @@ final class AsuntosController extends Controller
         AsuntosAccess::limitarConsulta();
 
         $expediente = $this->buscar((string) $oficina['codigo'], $folio);
+        $alcance = $expediente ? AsuntosAccess::alcance($oficina, (int) $expediente['id']) : '';
+        $puedeEnviar = OficioPersona::puede($oficina, $folio, $expediente, !$expediente && $this->retirado((string) $oficina['codigo'], $folio));
+        if ($alcance === '' && $puedeEnviar) {
+            // La misma pantalla con caso o sin él: quien escanea no se entera de si la hoja ya tiene uno.
+            if (AccessControl::pending()) {
+                Auth::recordarDestino($this->rutaRegistro($oficina, $folio));
+                flash('alerta', 'Verifica tu correo para enviar tu oficio. Después vuelve a escanear el código de tu hoja.');
+                redirigir('cuenta/verificar');
+            }
+            $this->vista('oficio', ['titulo' => 'Enviar un oficio', 'folio' => $folio, 'oficina' => $oficina] + self::UBICACION);
+            return;
+        }
         if (!$expediente) {
             if (!AsuntosAccess::esGestor($oficina)) {
                 Audit::record('asuntos::consulta', 'denegado', 'Folio no disponible');
@@ -39,11 +53,12 @@ final class AsuntosController extends Controller
             $this->vista('abrir', ['titulo' => $retirado ? 'Folio dado de baja' : 'Abrir entrada', 'folio' => $folio, 'oficina' => $oficina, 'retirado' => $retirado] + self::UBICACION);
             return;
         }
-        if (!AsuntosAccess::puedeVer((int) $expediente['id'])) {
+        if ($alcance === '') {
             Audit::record('asuntos::consulta', 'denegado', 'Sin acceso al expediente');
             $this->noEncontrado();
         }
-        $this->mostrar($expediente, $folio, $oficina);
+        $this->marcarVista($folio);
+        $this->mostrar($expediente, $folio, $oficina, $alcance, $puedeEnviar);
     }
 
     public function procesar(string $oficinaRuta): void
@@ -56,6 +71,19 @@ final class AsuntosController extends Controller
         }
         AsuntosAccess::limitarConsulta();
         $accion = $this->post('accion');
+        if ($accion === 'oficio' || $accion === 'oficio_previa') {
+            $expediente = $this->buscar((string) $oficina['codigo'], $folio);
+            if (!OficioPersona::puede($oficina, $folio, $expediente, !$expediente && $this->retirado((string) $oficina['codigo'], $folio))) {
+                $this->noEncontrado();
+            }
+            $accion === 'oficio' ? OficioPersona::enviar($oficina, $folio, $expediente, $this->rutaRegistro($oficina, $folio)) : OficioPersona::previa($folio);
+        }
+        if ($accion === 'persona') {
+            $this->persona($folio, $oficina);
+        }
+        if ($accion === 'reservar') {
+            $this->reservar($folio, $oficina);
+        }
         if ($accion === 'crear') {
             $this->crear($folio, $oficina);
         }
@@ -79,10 +107,15 @@ final class AsuntosController extends Controller
         $this->cabecerasPrivadas();
         $oficina = AsuntosAccess::oficinaPorRuta($oficinaRuta);
         $archivo = ctype_digit($id) ? Database::una(
-            'SELECT a.*, e.id AS expediente_id, e.oficina FROM asunto_expediente_archivos a JOIN asunto_expedientes e ON e.id = a.expediente_id WHERE a.id = ?',
+            'SELECT a.*, e.oficina, GREATEST(a.reservada, COALESCE(v.reservada, 0)) AS reservada, p.id AS de_persona
+               FROM asunto_expediente_archivos a JOIN asunto_expedientes e ON e.id = a.expediente_id
+               LEFT JOIN asunto_expediente_avances v ON v.id = a.avance_id
+               LEFT JOIN asunto_expediente_personas p ON p.expediente_id = a.expediente_id AND p.usuario_id = a.subido_por
+              WHERE a.id = ?',
             [(int) $id]
         ) : null;
-        if (!$oficina || !$archivo || $archivo['oficina'] !== $oficina['codigo'] || !AsuntosAccess::puedeVer((int) $archivo['expediente_id'])) {
+        if (!$oficina || !$archivo || $archivo['oficina'] !== $oficina['codigo']
+            || !AsuntosAccess::visible(AsuntosAccess::alcance($oficina, (int) $archivo['expediente_id']), (bool) $archivo['reservada'], (int) $archivo['subido_por'], $archivo['de_persona'] !== null)) {
             Audit::record('asuntos::archivo', 'denegado', 'Archivo no disponible');
             $this->noEncontrado();
         }
@@ -113,7 +146,7 @@ final class AsuntosController extends Controller
         ), static fn(string $v): bool => $v !== '')));
     }
 
-    /** Listado «Seguimiento»: solo los casos cuya lista de acceso incluye el correo de la sesión. */
+    /** Listado «Seguimiento»: los casos cuya lista de acceso incluye el correo de la sesión y aquellos en los que es persona del caso. */
     public function seguimiento(): void
     {
         $this->cabecerasPrivadas();
@@ -121,7 +154,9 @@ final class AsuntosController extends Controller
         $casos = Database::todas(
             'SELECT e.id, e.oficina, e.folio, e.asunto, e.fecha, e.estado, e.proximo_seguimiento,
                     (SELECT MAX(v.fecha) FROM asunto_expediente_avances v WHERE v.expediente_id = e.id) AS ultimo_avance,
-                    (SELECT COUNT(*) FROM asunto_expediente_archivos f WHERE f.expediente_id = e.id) AS archivos
+                    (SELECT COUNT(*) FROM asunto_expediente_archivos f WHERE f.expediente_id = e.id) AS archivos,
+                    (SELECT MAX(o.creado_en) FROM asunto_expediente_eventos o WHERE o.expediente_id = e.id AND o.tipo = \'oficio\') AS oficio,
+                    (SELECT COUNT(*) FROM asunto_expediente_personas s WHERE s.expediente_id = e.id AND s.estado = \'por_confirmar\') AS por_confirmar
                FROM asunto_expedientes e
                JOIN asunto_expediente_accesos a ON a.expediente_id = e.id AND a.email = ?
               ORDER BY (e.estado = \'cerrado\'), COALESCE(ultimo_avance, e.fecha) DESC, e.id DESC',
@@ -135,7 +170,20 @@ final class AsuntosController extends Controller
             $caso['url'] = isset($rutas[$caso['oficina']]) ? 'fila/' . $rutas[$caso['oficina']] . '/reg.php?' . $caso['folio'] : '';
         }
         unset($caso);
-        $this->vista('seguimiento', ['titulo' => 'Seguimiento', 'casos' => $casos]);
+        // Como persona del caso: solo su asunto y su estado; con «Entrar como…» se ve lo mismo que ve ella.
+        $propios = Database::todas(
+            "SELECT e.oficina, e.folio, e.asunto, e.estado, p.estado AS situacion, p.creado_en FROM asunto_expediente_personas p JOIN asunto_expedientes e ON e.id = p.expediente_id
+              WHERE p.usuario_id = ? AND p.estado <> 'descartada' AND NOT EXISTS (SELECT 1 FROM asunto_expediente_accesos a WHERE a.expediente_id = e.id AND a.email = ?) ORDER BY p.id DESC",
+            [Auth::id(), $email]
+        );
+        foreach ($propios as &$p) {
+            $p['url'] = 'fila/' . ($rutas[$p['oficina']] ?? strtolower((string) $p['oficina'])) . '/reg.php?' . $p['folio'];
+        }
+        unset($p);
+        if (!$casos && !$propios && !AsuntosAccess::esGestorDeAlguna()) {
+            $this->noEncontrado();
+        }
+        $this->vista('seguimiento', ['titulo' => 'Seguimiento', 'casos' => $casos, 'propios' => $propios, 'gestiona' => AsuntosAccess::esGestorDeAlguna()]);
     }
 
     private function avance(string $folio, array $oficina): never
@@ -172,9 +220,10 @@ final class AsuntosController extends Controller
         $pdo = Database::pdo();
         $pdo->beginTransaction();
         try {
+            $reservada = $this->post('reservada') === '1';
             $avanceId = (int) Database::ejecutar(
-                'INSERT INTO asunto_expediente_avances (expediente_id, usuario_id, fecha, texto) VALUES (?, ?, ?, ?)',
-                [$expediente['id'], Auth::id(), $fecha, (string) Cifrado::cifrar($texto, 'asunto_avance.texto')]
+                'INSERT INTO asunto_expediente_avances (expediente_id, usuario_id, fecha, texto, reservada) VALUES (?, ?, ?, ?, ?)',
+                [$expediente['id'], Auth::id(), $fecha, (string) Cifrado::cifrar($texto, 'asunto_avance.texto'), (int) $reservada]
             );
             $this->adjuntar((int) $expediente['id'], $oficina, $folio, $avanceId);
             // Sin fecha nueva, la que ya venció queda atendida con este avance; una futura se conserva.
@@ -190,6 +239,9 @@ final class AsuntosController extends Controller
             $this->fallo($error, 'No se pudo guardar el avance. Vuelve a intentarlo.', $ruta);
         }
         Audit::record('asuntos::avance', 'correcto', $folio);
+        if (!$reservada) {
+            OficioPersona::avisarNovedad((int) $expediente['id'], $ruta);
+        }
         flash('exito', 'Avance registrado.');
         redirigir($ruta);
     }
@@ -204,8 +256,66 @@ final class AsuntosController extends Controller
         }
         $this->evento((int) $expediente['id'], $cerrar ? 'cierre' : 'reapertura', $cerrar ? 'Caso cerrado' : 'Caso reabierto');
         Audit::record('asuntos::' . ($cerrar ? 'cerrar' : 'reabrir'), 'correcto', $folio);
+        OficioPersona::avisarNovedad((int) $expediente['id'], $this->rutaRegistro($oficina, $folio), $cerrar ? 'cerró tu asunto' : 'reabrió tu asunto');
         flash('exito', $cerrar ? 'Caso cerrado.' : 'Caso reabierto.');
         redirigir($this->rutaRegistro($oficina, $folio));
+    }
+
+    /** Confirma, descarta o agrega a la persona del caso (la que ve el seguimiento desde el QR). */
+    private function persona(string $folio, array $oficina): never
+    {
+        $expediente = $this->editable($folio, $oficina);
+        $ruta = $this->rutaRegistro($oficina, $folio);
+        $id = (int) $this->post('persona');
+        $estado = $this->post('estado');
+        $u = Database::una('SELECT id, nombre, email FROM usuarios WHERE id = ? AND activo = 1', [$id]);
+        $actual = Database::valor('SELECT estado FROM asunto_expediente_personas WHERE expediente_id = ? AND usuario_id = ?', [$expediente['id'], $id]);
+        if (empty($oficina['recibe_oficios']) || !$u || !in_array($estado, ['confirmada', 'descartada'], true) || ($estado === 'descartada' && !$actual)) {
+            flash('error', 'Elige a la persona de las coincidencias.');
+            redirigir($ruta);
+        }
+        if (Database::valor('SELECT 1 FROM asunto_expediente_accesos WHERE expediente_id = ? AND email = ?', [$expediente['id'], strtolower((string) $u['email'])])) {
+            flash('error', 'Esa cuenta ya está en «Personas con acceso» y ve el expediente. Quítala de ahí para agregarla como persona del caso.');
+            redirigir($ruta);
+        }
+        Database::ejecutar(
+            'INSERT INTO asunto_expediente_personas (expediente_id, usuario_id, estado, resuelto_por, resuelto_en) VALUES (?, ?, ?, ?, NOW())
+             ON DUPLICATE KEY UPDATE estado = VALUES(estado), resuelto_por = VALUES(resuelto_por), resuelto_en = NOW()',
+            [$expediente['id'], $id, $estado, Auth::id()]
+        );
+        $this->evento((int) $expediente['id'], 'persona', ($estado === 'confirmada' ? 'Ve el seguimiento: ' : 'Ya no ve el seguimiento: ') . $u['nombre']);
+        Audit::record('asuntos::persona', 'correcto', $folio . ' · cuenta ' . $id . ' · ' . $estado);
+        if ($estado === 'confirmada' && $actual !== 'confirmada') {
+            \App\Core\PorHacer::avisar($id, 'Ya puedes ver el seguimiento de tu asunto', 'La ' . $oficina['nombre'] . ' te dio acceso al seguimiento de un asunto tuyo. Ábrelo para leerlo.', $ruta, 'asuntos');
+        }
+        flash('exito', $estado === 'confirmada' ? $u['nombre'] . ' ya ve el seguimiento del caso.' : $u['nombre'] . ' ya no ve el seguimiento.');
+        redirigir($ruta);
+    }
+
+    /** Deja una nota (con sus archivos) o un archivo suelto solo para la oficina, o lo vuelve a mostrar a la persona del caso. */
+    private function reservar(string $folio, array $oficina): never
+    {
+        $expediente = $this->editable($folio, $oficina);
+        $reservada = $this->post('reservada') === '1' ? 1 : 0;
+        $avance = (int) $this->post('avance');
+        Database::ejecutar(
+            'UPDATE ' . ($avance ? 'asunto_expediente_avances' : 'asunto_expediente_archivos') . ' SET reservada = ? WHERE id = ? AND expediente_id = ?',
+            [$reservada, $avance ?: (int) $this->post('archivo'), $expediente['id']]
+        );
+        $this->evento((int) $expediente['id'], 'reserva', $reservada ? 'Nota o archivo solo para la oficina' : 'Nota o archivo visible para la persona del caso');
+        Audit::record('asuntos::reservar', 'correcto', $folio);
+        flash('exito', $reservada ? 'Queda solo para la Subdirección.' : 'La persona del caso ya puede verlo.');
+        redirigir($this->rutaRegistro($oficina, $folio));
+    }
+
+    /** Abrir el caso da por leídas sus notificaciones (la ruta es pública, así que el Router no lo hace). */
+    private function marcarVista(string $folio): void
+    {
+        if (isset($_SESSION['impersonador']) || !empty($_SERVER['TRAZAFI_MCP']) || !Auth::esNavegacion()) {
+            return;
+        }
+        $correos = array_values(array_unique([...Identidad::correosDeUsuario(Auth::id()), strtolower((string) Auth::usuario()['email'])]));
+        Database::ejecutar('UPDATE notificaciones SET leida_en = NOW() WHERE leida_en IS NULL AND enlace LIKE ? AND email IN (' . implode(',', array_fill(0, count($correos), '?')) . ')', ['%/reg.php?' . $folio, ...$correos]);
     }
 
     private static function fechaFutura(string $fecha): bool
@@ -444,7 +554,7 @@ final class AsuntosController extends Controller
         redirigir($this->rutaRegistro($oficina, $folio));
     }
 
-    private function mostrar(array $expediente, string $folio, array $oficina): void
+    private function mostrar(array $expediente, string $folio, array $oficina, string $alcance, bool $puedeEnviar): void
     {
         $accesos = Database::todas(
             'SELECT a.email, u.nombre FROM asunto_expediente_accesos a LEFT JOIN usuarios u ON LOWER(u.email) COLLATE utf8mb4_unicode_ci = LOWER(a.email) COLLATE utf8mb4_unicode_ci AND u.activo = 1 WHERE a.expediente_id = ? ORDER BY COALESCE(u.nombre, a.email) COLLATE utf8mb4_unicode_ci',
@@ -462,6 +572,23 @@ final class AsuntosController extends Controller
             $avance['texto'] = (string) Cifrado::descifrar($avance['texto'], 'asunto_avance.texto');
         }
         unset($avance);
+        $personas = Database::todas('SELECT p.usuario_id, p.estado, p.creado_en, u.nombre, u.email FROM asunto_expediente_personas p JOIN usuarios u ON u.id = p.usuario_id WHERE p.expediente_id = ? ORDER BY p.id', [$expediente['id']]);
+        $idsPersonas = array_map('intval', array_column($personas, 'usuario_id'));
+        // Los archivos de una nota reservada también lo son; después se quita lo que esta sesión no debe ver.
+        $reservadas = array_column(array_filter($avances, static fn(array $v): bool => (bool) $v['reservada']), 'id');
+        foreach ($archivos as &$archivo) {
+            $archivo['reservada'] = (int) ((bool) $archivo['reservada'] || in_array($archivo['avance_id'], $reservadas));
+        }
+        unset($archivo);
+        $archivos = array_values(array_filter($archivos, static fn(array $a): bool => AsuntosAccess::visible($alcance, (bool) $a['reservada'], (int) $a['subido_por'], in_array((int) $a['subido_por'], $idsPersonas, true))));
+        $avances = array_values(array_filter($avances, static fn(array $v): bool => AsuntosAccess::visible($alcance, (bool) $v['reservada'], (int) $v['usuario_id'], in_array((int) $v['usuario_id'], $idsPersonas, true))));
+        if (in_array($alcance, ['persona', 'propio'], true)) {
+            $this->vista('persona', [
+                'titulo' => 'Seguimiento de tu asunto', 'folio' => $folio, 'expediente' => $expediente, 'archivos' => $archivos, 'avances' => $avances, 'oficina' => $oficina,
+                'alcance' => $alcance, 'puedeEnviar' => $puedeEnviar, 'enviados' => in_array(Auth::id(), array_map('intval', array_column($avances, 'usuario_id')), true),
+            ] + self::UBICACION);
+            return;
+        }
         $this->vista('expediente', [
             'titulo' => $folio,
             'folio' => $folio,
@@ -469,7 +596,9 @@ final class AsuntosController extends Controller
             'accesos' => $accesos,
             'archivos' => $archivos,
             'avances' => $avances,
-            'puedeEditar' => AsuntosAccess::esGestor($oficina),
+            'puedeEditar' => $alcance === 'todo',
+            'personas' => !empty($oficina['recibe_oficios']) ? $personas : null,
+            'idsPersonas' => $idsPersonas,
             'oficina' => $oficina,
         ] + self::UBICACION);
     }

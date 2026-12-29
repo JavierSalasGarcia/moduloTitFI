@@ -27,6 +27,8 @@ dueña de la llave pueda hacer en el navegador. Código: `app/Modules/Mcp/` (`Se
   abrirlos en el navegador).
 - Excepción (1.18.0): con `archivo: true`, el PDF de un oficio y el de muestra de un lote llegan dentro de la respuesta como recurso
   (`Servidor::PDF_EN_ARCHIVO`, con los permisos de la misma ruta). Es para programas que los guardan o adjuntan, como Samy.
+  Desde 1.21.0 vale también para los archivos de un caso de Seguimiento (`Servidor::TOKEN_EN_ARCHIVO`: PDF, JPG, PNG, DOCX, XLSX y
+  PPTX), con la autorización del propio caso. Receta `caso`; `docs/CASOS_DEL_CUADERNO.md`.
 - Auditoría: cada llamada queda como `mcp::inicio`, `mcp::buscar`, `mcp::rutas`, `mcp::abrir`, `mcp::enviar` (pendiente o
   confirmada) o `mcp::vedado`, además del registro normal de la ruta ejecutada.
 - Límites: 20 intentos fallidos por dirección IP cada 15 minutos y 900 llamadas por llave cada 15 minutos.
