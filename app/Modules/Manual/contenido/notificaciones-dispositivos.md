@@ -7,7 +7,7 @@ pdf: siempre
 ---
 # Recibir notificaciones en Android, iPhone, Mac o PC
 
-Con las notificaciones activas, Traza FI te avisa en la pantalla de tu teléfono o computadora cuando hay algo para ti: un documento por firmar, un cambio de fecha, un aviso o un evento. No necesitas tener el sitio abierto.
+Con las notificaciones activas, Traza FI te avisa en la pantalla de tu teléfono o computadora cuando hay algo para ti: un documento por firmar, un documento tuyo que ya firmaron, un cambio de fecha, un aviso o un evento. No necesitas tener el sitio abierto.
 
 > Se activan **una vez en cada dispositivo**. Si usas teléfono y computadora, haz los pasos en los dos.
 

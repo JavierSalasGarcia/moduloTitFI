@@ -487,6 +487,7 @@ final class Reinscripciones
             "UPDATE reins_solicitudes SET estado = 'devuelta', devuelta = 1, observaciones = ?, revisor_id = ?, devuelta_en = NOW() WHERE id = ? AND estado = 'enviada'",
             [$observaciones, $revisorId, (int) $s['id']]
         );
+        self::avisar($s, 'devuelta');
     }
 
     /**
@@ -510,6 +511,7 @@ final class Reinscripciones
                 "UPDATE reins_solicitudes SET estado = 'no_autorizada', observaciones = ?, revisor_id = ?, resuelta_en = NOW() WHERE id = ? AND estado IN ('enviada','reenviada')",
                 [$observaciones, $revisorId, (int) $s['id']]
             );
+            self::avisar($s, 'no_autorizada');
             return false;
         }
         if ($firmaPng === null || $firmaPng === '') {
@@ -542,11 +544,26 @@ final class Reinscripciones
             Database::ejecutar("UPDATE reins_solicitudes SET estado = 'autorizada', pdf = ?, sha256 = ? WHERE id = ?", [$nombre, hash('sha256', $pdf), (int) $s['id']]);
             \App\Core\FirmaAusencia::registrar('reinscripcion', (int) $s['id'], $revisorId, hash('sha256', $pdf));
             $pdo->commit();
+            self::avisar($s, 'autorizada');
             return true;
         } catch (Throwable $e) {
             $pdo->rollBack();
             throw $e;
         }
+    }
+
+    /** Notificación en Traza FI al alumno, sin correo. Las observaciones se leen en la solicitud, no viajan en la notificación. */
+    private static function avisar(array $s, string $estado): void
+    {
+        $de = $s['tipo'] === 'baja_temporal' ? 'baja temporal' : 'altas y bajas (' . $s['ambito_nombre'] . ')';
+        [$titulo, $texto] = match ($estado) {
+            'devuelta' => ['Tu solicitud de reinscripción volvió con observaciones', 'Tu solicitud de ' . $de . ' tiene observaciones. Léelas, corrígela y vuelve a enviarla.'],
+            'autorizada' => ['Tu solicitud de reinscripción ya está firmada', 'Se autorizó y firmó tu solicitud de ' . $de . '. Revisa qué procede y descarga tu formato.'],
+            default => ['Tu solicitud de reinscripción no se autorizó', 'Se revisó tu solicitud de ' . $de . ' y no se autorizó. Puedes ver el detalle en la solicitud.'],
+        };
+        $id = (int) $s['id'];
+        $correo = (string) $s['alumno_email'];
+        \App\Core\Despues::agregar(static fn() => \App\Modules\Notificaciones\Notificaciones::crear($correo, $titulo, $texto, 'reinscripciones/solicitudes/' . $id, 'reinscripciones'));
     }
 
     private static function nuevoCodigo(): string

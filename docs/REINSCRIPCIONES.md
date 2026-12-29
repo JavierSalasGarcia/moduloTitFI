@@ -18,7 +18,7 @@ Versión en línea del formato Excel «Formato movimientos de reinscripción» (
    es lo que se envía; lleva `data-sin-filtro` para que `ux.js` no la convierta en la lista con búsqueda. No deja repetir una UA.
 4. El revisor marca procede / no procede por movimiento (o para toda la baja temporal). **Una sola vez** puede devolverla con observaciones
    (`devuelta = 1`); el alumno reedita toda la solicitud y la reenvía (`reenviada`), aunque la captura ya haya cerrado. Después solo cabe la
-   decisión final.
+   decisión final. Al devolverse, firmarse o no autorizarse, el alumno recibe una notificación en Traza FI, sin correo ni observaciones.
 5. Decisión final: si algo procede, el revisor firma con garabato (la e.firma aparece deshabilitada mientras no se autorice) y se genera el
    PDF: carta con dos mitades (copia para Servicios Escolares y copia para el alumno), consecutivo por ámbito y periodo
    (`reins_consecutivos`, folio `IEL-2027A-015`), movimientos no procedentes tachados con «NO PROCEDE», garabato en ambas mitades, QR y

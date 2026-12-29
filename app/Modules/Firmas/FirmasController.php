@@ -592,8 +592,9 @@ final class FirmasController extends Controller
             $this->avanzarRuta($s);
         }
         $this->regenerarHoja((int) $s['id']);
+        \App\Core\AvisoFirma::aCreador((int) $s['id'], true);
 
-        flash('exito', 'Rechazo registrado en el historial de la solicitud.');
+        flash('exito', 'Rechazo registrado en el historial de la solicitud. Avisamos a quien envió el documento.');
         redirigir('firmas/' . $s['id']);
     }
 
@@ -821,7 +822,7 @@ final class FirmasController extends Controller
                     [$s['id'], Auth::id(), 'La solicitud avanzó al paso ' . (int) $siguiente . '.']);
                 \App\Core\AvisoFirma::solicitud((int) $s['id']);
             } else {
-                Database::ejecutar("UPDATE firma_solicitudes SET estado = 'completada' WHERE id = ?", [$s['id']]);
+                self::cerrar((int) $s['id'], 'completada');
             }
             return;
         }
@@ -832,8 +833,17 @@ final class FirmasController extends Controller
         if ($pendientes === 0) {
             $rechazos = (int) Database::valor(
                 "SELECT COUNT(*) FROM firma_firmantes WHERE solicitud_id = ? AND estado = 'rechazado'", [$s['id']]);
-            Database::ejecutar('UPDATE firma_solicitudes SET estado = ? WHERE id = ?',
-                [$rechazos > 0 ? 'rechazada' : 'completada', $s['id']]);
+            self::cerrar((int) $s['id'], $rechazos > 0 ? 'rechazada' : 'completada');
+        }
+    }
+
+    /** Cierra la solicitud una sola vez; si firmaron todos, se le avisa a quien la envió (el rechazo se avisa en rechazar()). */
+    private static function cerrar(int $id, string $estado): void
+    {
+        $st = Database::pdo()->prepare("UPDATE firma_solicitudes SET estado = ? WHERE id = ? AND estado = 'en_ruta'");
+        $st->execute([$estado, $id]);
+        if ($st->rowCount() === 1 && $estado === 'completada') {
+            \App\Core\AvisoFirma::aCreador($id, false);
         }
     }
 

@@ -52,6 +52,29 @@ final class AvisoFirma
         return $n;
     }
 
+    /**
+     * Notificación en Traza FI (sin correo) a quien envió a firma una solicitud de Firmas: ya firmaron todos o alguien la rechazó.
+     * El motivo del rechazo se lee en la solicitud, no viaja en la notificación.
+     */
+    public static function aCreador(int $solicitudId, bool $rechazo): bool
+    {
+        try {
+            $s = Database::una('SELECT s.titulo, s.creador_id, s.modo, u.email FROM firma_solicitudes s JOIN usuarios u ON u.id = s.creador_id AND u.activo = 1 WHERE s.id = ?', [$solicitudId]);
+            if (!$s || (int) $s['creador_id'] === (int) Auth::id()) {
+                return false;   // si lo cerró quien lo envió, ya lo sabe
+            }
+            $quien = (string) (Auth::usuario()['nombre'] ?? 'Una de las personas firmantes');
+            [$titulo, $texto] = $rechazo
+                ? ['Rechazaron firmar: ' . $s['titulo'], $quien . ' rechazó firmar «' . $s['titulo'] . '».' . ($s['modo'] === 'secuencial' ? ' La solicitud se detuvo.' : '') . ' Puede leer el motivo en la solicitud.']
+                : ['Ya firmaron todos: ' . $s['titulo'], 'Ya firmaron todas las personas de «' . $s['titulo'] . '». El documento firmado está en la solicitud.'];
+            Despues::agregar(static fn() => Notificaciones::crear((string) $s['email'], $titulo, $texto, 'firmas/' . $solicitudId, 'firmas'));
+            return true;
+        } catch (\Throwable $e) {
+            error_log('Aviso de firma: ' . $e->getMessage());
+            return false;
+        }
+    }
+
     public static function despachar(): void
     {
         $cola = self::$cola;
