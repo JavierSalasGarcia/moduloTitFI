@@ -1,5 +1,5 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-29 18:09)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2026-12-29 18:11)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
@@ -5029,7 +5029,7 @@ CREATE TABLE IF NOT EXISTS asunto_expediente_personas (
 
 CREATE TABLE IF NOT EXISTS asunto_folios_impresos (
   oficina VARCHAR(12) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  huella CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'SHA-256 del folio; el folio no se guarda',
+  huella CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'SHA-256 del folio, que no se guarda',
   registrado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (oficina, huella)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

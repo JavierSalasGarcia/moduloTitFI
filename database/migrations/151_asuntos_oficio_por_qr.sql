@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS asunto_expediente_personas (
 
 CREATE TABLE IF NOT EXISTS asunto_folios_impresos (
   oficina VARCHAR(12) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  huella CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'SHA-256 del folio; el folio no se guarda',
+  huella CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'SHA-256 del folio, que no se guarda',
   registrado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (oficina, huella)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
