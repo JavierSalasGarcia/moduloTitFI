@@ -74,6 +74,14 @@ try {
     Cursos::recordar('2027-03-09', $manda);
     $ok('si falló, lo intenta al día siguiente', count($sale) === 2 && str_contains($sale[1][2], 'Curso DIS'));
     echo "\n" . $sale[0][1] . "\n" . $sale[0][2] . "\n";
+    $aviso = static fn(string $fecha, bool $pide = true): bool => \App\Modules\Oficios\Services\AvisoLote::avisar(['id' => $id, 'serie' => 'subdireccion', 'plantilla' => 'lote', 'estado' => 'firmado', 'numero_texto' => 'PRUEBA/1', 'asunto' => 'A',
+        'fecha' => $fecha, 'datos' => json_encode($datos + ($pide ? ['avisar' => true] : [])), 'destinatarios' => json_encode([$dest])]);
+    $antes = (int) Database::valor('SELECT COUNT(*) FROM notificaciones WHERE email = ?', [$correo]);
+    $ok('la notificación del oficio no sale antes de su fecha ni si el lote no la pide', !$aviso(date('Y-m-d', strtotime('+2 days'))) && !$aviso(date('Y-m-d'), false));
+    Database::ejecutar('UPDATE ofs_oficios SET datos = ? WHERE id = ?', [json_encode($datos + ['avisar' => true]), $id]);
+    \App\Modules\Oficios\Services\AvisoLote::enviar();
+    \App\Modules\Oficios\Services\AvisoLote::enviar();
+    $ok('sale una sola vez al llegar la fecha', (int) Database::valor('SELECT COUNT(*) FROM notificaciones WHERE email = ?', [$correo]) === $antes + 1);
     $ok('la página de ejemplo abre y no se envía', ($x = $pide('oficios/confirmar/' . Cursos::MUESTRA)) && $x[0] === 200 && str_contains($x[1], 'Ejemplo.') && !str_contains($x[1], 'type="submit"'));
 } finally {
     Database::ejecutar('DELETE FROM ofs_historial WHERE oficio_id = ?', [$id]);

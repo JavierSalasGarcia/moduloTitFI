@@ -101,6 +101,9 @@ final class Lote
         if (!empty($op['confirmar'])) {
             $datos['confirmar'] = true;      // el PDF lleva el enlace personal de «Ya lo hice» (Confirmacion)
         }
+        if (!empty($op['avisar'])) {
+            $datos['avisar'] = true;         // notificación en Traza FI en la fecha del oficio, aunque el correo salga por fuera (AvisoLote)
+        }
         if (($p['grupo'] ?? '') !== '') {
             $datos['grupo'] = (string) $p['grupo'];
         }

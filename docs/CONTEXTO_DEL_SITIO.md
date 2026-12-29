@@ -650,6 +650,10 @@ por persona, con un texto según su situación, código QR opcional y PDF de eje
 `Oficios/Services/Confirmacion`, MCP 1.19.0 (`docs/OFICIOS.md`): cada oficio de un lote tiene un enlace personal sin cuenta, en el correo y en el PDF, donde el profesor avisa que ya
 hizo lo que se le pide. La página muestra lo mínimo y recomienda registrarse. Sin migración. Prueba: `php tools/prueba_confirmacion_oficios.php`.
 
+### Oficios por lote: notificación en Traza FI aunque el correo salga por fuera (2026-12-29)
+
+`datos.avisar` (`Oficios/Services/AvisoLote`, MCP 1.20.1): nunca manda correo; la notificación sale cuando el oficio aparece en la bandeja, en su fecha o al firmarse. Lo usa `didepa-2027`.
+
 ### Oficios DIDEPA: recibido y elección de cursos (2026-12-29)
 
 El enlace personal de los oficios que proponen cursos (`datos.cursos`) sirve para confirmar de recibido y elegir cursos, sin cuenta, y para agendarlos. Traza FI recuerda

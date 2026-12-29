@@ -178,6 +178,7 @@ Para muchos profesores a la vez. No hagas un oficio por persona con la receta "o
    - qr_url y qr_texto: código QR con su leyenda, si el oficio lleva a una página (opcional)
    - confirmar: "1" si se quiere saber quién ya hizo lo que se pide: el PDF de cada quien lleva el enlace y el código de su página personal «Ya lo hice», sin cuenta (opcional; en el texto puedes decir «le agradeceré confirmarlo en el enlace personal incluido en este oficio»)
    - entrega: "externa" (al firmarse no sale correo ni aviso: la persona los manda desde su correo) o "plataforma" (al firmarse cada oficio, Traza FI lo manda por correo en ese momento)
+   - avisar: "1", con entrega "externa", para que cada profesor reciba una notificación dentro de Traza FI (nunca correo) el día de la fecha del oficio o al firmarse, si ya pasó. Sin él, el aviso es el paso 6
    - compacto: "1" para que quepa en una página
    Devuelve cuántos se identificaron por situación, quién es ambiguo, quién no está en el directorio y quién no tiene correo.
 2. Muestra a la persona el texto de cada situación, la fecha y esas listas. Con el campo muestra="vencida" la misma ruta devuelve el PDF de ejemplo de esa situación.

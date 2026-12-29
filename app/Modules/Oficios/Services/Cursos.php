@@ -229,16 +229,11 @@ final class Cursos
                 break;
             }
             $d = self::destinatario($o);
-            $cuenta = (string) Database::valor('SELECT email FROM usuarios WHERE activo = 1 AND (id = ? OR id = (SELECT usuario_id FROM profesores WHERE id = ?)) ORDER BY id = ? DESC LIMIT 1',
-                [(int) ($d['usuario_id'] ?? 0), (int) ($d['profesor_id'] ?? 0), (int) ($d['usuario_id'] ?? 0)]);
-            $a = $cuenta !== '' ? $cuenta : Destinatarios::correoDe($d);
-            if ($cuenta === '' && $a !== '') {
-                $cuenta = (string) Database::valor('SELECT email FROM usuarios WHERE activo = 1 AND email = ?', [$a]);
-            }
+            [$a, $conCuenta] = AvisoLote::direccion($d);
             [$titulo, $texto] = self::mensaje($o, $tocan);
             $enlace = Confirmacion::enlace($id);
             $ok = $a !== '' && Notificaciones::crear($a, $titulo, $texto, $enlace, 'oficios') > 0;
-            if ($ok && $cuenta === '') {
+            if ($ok && !$conCuenta) {
                 try {
                     $ok = $correo ? $correo($a, $titulo, $texto) : (new HostingerMailer())->enviarCompleto([$a], $titulo, $texto . "\n\nVer o cambiar mis cursos: " . $enlace . "\n\nSubdirección Académica\nFacultad de Ingeniería, UAEMéx", '', []);
                 } catch (\Throwable $e) {

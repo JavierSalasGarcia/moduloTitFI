@@ -12,6 +12,7 @@ use App\Core\Controller;
 use App\Core\Database;
 use App\Modules\Notificaciones\Notificaciones;
 use App\Modules\Oficios\Services\Areas;
+use App\Modules\Oficios\Services\AvisoLote;
 use App\Modules\Oficios\Services\Confirmacion;
 use App\Modules\Oficios\Services\Cursos;
 use App\Modules\Oficios\Services\Destinatarios;
@@ -295,8 +296,8 @@ final class LoteController extends Controller
                 continue;
             }
             $correo = Destinatarios::correoDe((json_decode((string) $o['destinatarios'], true) ?: [])[0] ?? []);
-            if ($correo === '' || !Notificaciones::crear($correo, 'Oficio ' . $o['numero_texto'] . ' de la ' . (Areas::de((string) $o['serie'])['nombre'] ?? 'Facultad de Ingeniería'),
-                'Se le envió por correo el oficio «' . $o['asunto'] . '». También puede verlo en su bandeja de Oficios.', rtrim((string) App::config('app.url_publica', ''), '/') . '/eventos/oficios', 'oficios', null)) {
+            if ($correo === '' || (!AvisoLote::avisado($id) && !Notificaciones::crear($correo, 'Oficio ' . $o['numero_texto'] . ' de la ' . (Areas::de((string) $o['serie'])['nombre'] ?? 'Facultad de Ingeniería'),
+                'Se le envió por correo el oficio «' . $o['asunto'] . '». También puede verlo en su bandeja de Oficios.', rtrim((string) App::config('app.url_publica', ''), '/') . '/eventos/oficios', 'oficios', null))) {
                 $r['omitidos'][] = $id;
                 continue;
             }

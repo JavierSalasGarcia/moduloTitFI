@@ -12,6 +12,7 @@ Una sola entrada de menú, **«Emitir oficio»** (`/oficios/subdireccion`, la UR
 ## Oficios por lote (un mismo asunto, un oficio por persona)
 - `Services/Lote::crear($lote, $opciones, $personas, $usuarioId)` crea los borradores (plantilla interna `lote`, no se elige en el formulario; opciones en `ofs_oficios.datos`, sin migración). Es todo o nada y se puede repetir: quien ya tiene un oficio no cancelado de ese lote no recibe otro. No aparta números: eso ocurre al enviar a firma.
 - Opciones: `fecha` fija (también decide el año del número y la leyenda), `compacto` (una página: letra de 10 pt y tablas de 8 pt; `tabla_pesos` = proporción de columnas) y `entrega_externa` (**al firmarse no sale correo ni notificación**; `Entrega::enviar` devuelve `externa`).
+- Con `avisar` (`datos.avisar`, MCP 1.20.1, `Services/AvisoLote`) la entrega externa sí deja una notificación en Traza FI, nunca correo, cuando el oficio aparece en la bandeja: al firmarse o, si se firmó antes de su fecha, ese día con la primera visita al sitio. Queda como `aviso` en el historial y `…/avisar` ya no la repite.
 - Tratamiento (`Lote::tratamiento`): título si lo hay; si no, «Profr.» o «Profra.» según el sexo registrado; sin ninguno, solo el nombre. **Nunca «Profr(a).»**. En el cuerpo, `{comisionado}` concuerda en género.
 - Un oficio firmado con fecha posterior no aparece en la bandeja de Oficios del destinatario hasta ese día.
 - **Desde un asistente** (`LoteController`, `Services/LoteEntrada`, receta `oficio_lote`): recibe la lista de nombres con su situación y un texto por situación, y

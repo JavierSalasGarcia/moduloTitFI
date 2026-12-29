@@ -16,12 +16,19 @@ use Throwable;
  */
 final class Entrega
 {
-    /** @return string 'enviado' | 'sin_correo' | 'fallo' | 'externa' (oficio por lote que se entrega por fuera: ni correo ni notificación) */
+    /** @return string 'enviado' | 'sin_correo' | 'fallo' | 'externa' (oficio por lote que se entrega por fuera: sin correo; la notificación, solo si el lote la pide, AvisoLote) */
     public static function enviar(array $o): string
     {
         $id = (int) $o['id'];
         if (Lote::entregaExterna($o)) {
-            OficiosSub::anotar($id, 'entrega_externa', 'Firmado sin enviar correo ni notificación: el envío se hace por fuera de la plataforma.');
+            $avisa = !empty(Lote::datos($o)['avisar']);
+            OficiosSub::anotar($id, 'entrega_externa', $avisa ? 'Firmado sin enviar correo: el envío se hace por fuera de la plataforma. La notificación en Traza FI sale en la fecha del oficio.'
+                : 'Firmado sin enviar correo ni notificación: el envío se hace por fuera de la plataforma.');
+            try {
+                AvisoLote::avisar(OficiosSub::obtener($id) ?? $o);   // ya firmado: $o es de antes de la firma
+            } catch (Throwable $e) {
+                error_log('Oficios: no se dejó la notificación del lote: ' . $e->getMessage());
+            }
             return 'externa';
         }
         $d = $o['dest'][0] ?? null;
