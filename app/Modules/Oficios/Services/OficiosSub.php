@@ -23,6 +23,8 @@ use RuntimeException;
 final class OficiosSub
 {
     public const SERIE = 'subdireccion';
+    /** Clave del lote de un oficio (NULL si no es de un lote); requiere el alias `o`. */
+    private const SQL_LOTE = "(CASE WHEN o.plantilla = 'lote' THEN JSON_UNQUOTE(JSON_EXTRACT(o.datos, '$.lote')) END)";
     public const ESTADOS = ['borrador' => 'Borrador', 'en_firma' => 'En firma', 'firmado' => 'Firmado', 'cancelado' => 'Cancelado'];
     private const AJUSTE_RFC = 'oficios_rfc_titular';
 
@@ -63,13 +65,13 @@ final class OficiosSub
         }
         if ($q !== '') {
             $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
-            $donde[] = '(o.numero_texto LIKE ? OR o.asunto LIKE ? OR o.destinatarios LIKE ?)';
-            array_push($p, $like, $like, $like);
+            $donde[] = '(o.numero_texto LIKE ? OR o.asunto LIKE ? OR o.destinatarios LIKE ? OR ' . self::SQL_LOTE . ' LIKE ?)';
+            array_push($p, $like, $like, $like, $like);
         }
         return Database::todas(
-            'SELECT o.id, o.estado, o.serie, o.plantilla, o.numero_texto, o.fecha, o.asunto, o.destinatarios, o.firmado_en, o.actualizado_en, u.nombre AS autor
+            'SELECT o.id, o.estado, o.serie, o.plantilla, o.anio, o.numero, o.numero_texto, o.fecha, o.asunto, o.destinatarios, o.creado_en, u.nombre AS autor, ' . self::SQL_LOTE . ' AS lote
                FROM ofs_oficios o JOIN usuarios u ON u.id = o.creado_por
-              WHERE ' . implode(' AND ', $donde) . ' ORDER BY o.actualizado_en DESC, o.id DESC LIMIT 300',
+              WHERE ' . implode(' AND ', $donde) . ' ORDER BY o.creado_en DESC, o.id DESC',
             $p
         );
     }
@@ -105,7 +107,8 @@ final class OficiosSub
         if (!$mias) {
             return [];
         }
-        return Database::todas("SELECT id, serie, numero_texto, asunto, destinatarios, enviado_en FROM ofs_oficios WHERE estado = 'en_firma' AND serie IN (" . implode(',', array_fill(0, count($mias), '?')) . ') ORDER BY serie, numero, id', $mias);
+        return Database::todas('SELECT o.id, o.estado, o.serie, o.anio, o.numero, o.numero_texto, o.fecha, o.asunto, o.destinatarios, o.enviado_en, o.creado_en, ' . self::SQL_LOTE . " AS lote
+               FROM ofs_oficios o WHERE o.estado = 'en_firma' AND o.serie IN (" . implode(',', array_fill(0, count($mias), '?')) . ') ORDER BY o.serie, o.numero, o.id', $mias);
     }
 
     // ------------------------------------------------------------------ captura

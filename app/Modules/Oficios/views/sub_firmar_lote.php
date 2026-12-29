@@ -1,5 +1,6 @@
 <?php
-/** @var array $cola @var bool $rfcRegistrado @var int $certificadosSat @var bool $selloListo @var bool $gsListo */
+/** @var array $cola @var bool $rfcRegistrado @var int $certificadosSat @var bool $selloListo @var bool $gsListo @var array $grupos @var string $lote */
+use App\Modules\Oficios\Services\Listado;
 use App\Core\Auth;
 $efirmaOk = \App\Core\FirmaElectronica::autorizada();
 ?>
@@ -12,21 +13,30 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
   <div style="padding:14px 16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between">
     <div>
       <h2 style="margin:0 0 2px;font-size:18px">Cola de firma</h2>
-      <p class="texto-suave" style="margin:0"><span id="lt-cuenta"><?= count($cola) ?></span> seleccionados de <?= count($cola) ?> · se firman en orden de número.</p>
+      <p class="texto-suave" style="margin:0"><span id="lt-cuenta">0</span> seleccionados de <?= count($cola) ?> · se firman en orden de número.<?= count($grupos) > 1 ? ' Marca un lote completo o ábrelo para elegir sus oficios.' : '' ?></p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <input type="search" id="lt-filtro" placeholder="Filtrar la cola…" aria-label="Filtrar la cola" style="min-width:220px">
+      <input type="search" id="lt-filtro" placeholder="Buscar por número, asunto o persona…" aria-label="Buscar en la cola" style="min-width:220px">
       <button type="button" class="btn" id="lt-todos">Seleccionar todos</button>
       <button type="button" class="btn" id="lt-ninguno">Quitar selección</button>
     </div>
   </div>
   <div class="tabla-contenedor" style="max-height:420px;overflow:auto">
-    <table class="tabla" data-no-cards>
-      <thead><tr><th style="width:44px"><input type="checkbox" id="lt-marca" checked aria-label="Seleccionar todos los visibles"></th><th>Número</th><th>Asunto</th><th>Destinatarios</th><th>Estado</th><th><span class="sr-only">Editar</span></th></tr></thead>
-      <tbody>
-      <?php foreach ($cola as $f): $dest = json_decode((string) $f['destinatarios'], true) ?: []; ?>
+    <table class="tabla tabla-firmar">
+      <thead><tr><th style="width:44px"><input type="checkbox" id="lt-marca" aria-label="Seleccionar todos los visibles"><span class="sr-only">Firmar</span></th><th>Número</th><th>Asunto</th><th>Destinatarios</th><th>Estado</th><th><span class="sr-only">Editar</span></th></tr></thead>
+      <?php foreach ($grupos as $i => $g): $deLote = $g['clave'] !== ''; $marcado = count($grupos) === 1 || ($deLote && $g['clave'] === $lote); ?>
+      <?php if ($deLote): $r = Listado::resumen($g['filas']); $n = count($g['filas']); ?>
+      <tbody class="lote-cabeza"><tr data-lote="lt-g<?= $i ?>">
+        <td><input type="checkbox" class="lt-grupo" aria-label="Firmar el lote <?= e($g['lote']) ?> completo"></td>
+        <td><span><button type="button" class="lote-abrir" aria-expanded="false" aria-controls="lt-g<?= $i ?>"><?= $n ?> <?= $n === 1 ? 'oficio' : 'oficios' ?></button><br><small class="texto-suave"><?= e(implode(' a ', $r['numeros'])) ?></small></span></td>
+        <td><span><strong><?= e($r['asunto']) ?></strong><br><small class="texto-suave">Lote <?= e($g['lote']) ?></small></span></td>
+        <td><?= $n ?> <?= $n === 1 ? 'persona' : 'personas' ?></td><td class="lt-grupo-cuenta texto-suave"></td><td></td>
+      </tr></tbody>
+      <?php endif; ?>
+      <tbody<?= $deLote ? ' id="lt-g' . $i . '" class="lote-filas" hidden' : '' ?>>
+      <?php foreach ($g['filas'] as $f): $dest = json_decode((string) $f['destinatarios'], true) ?: []; ?>
         <tr data-id="<?= (int) $f['id'] ?>" data-texto="<?= e(mb_strtolower($f['numero_texto'] . ' ' . $f['asunto'] . ' ' . implode(' ', array_map(static fn($d) => (string) $d['nombre'], $dest)))) ?>">
-          <td><input type="checkbox" class="lt-sel" value="<?= (int) $f['id'] ?>" checked aria-label="Firmar <?= e($f['numero_texto']) ?>"></td>
+          <td><input type="checkbox" class="lt-sel" value="<?= (int) $f['id'] ?>"<?= $marcado ? ' checked' : '' ?> aria-label="Firmar <?= e($f['numero_texto']) ?>"></td>
           <td class="monoespacio"><a href="<?= e(url('oficios/subdireccion/' . (int) $f['id'])) ?>" target="_blank" rel="noopener"><?= e($f['numero_texto']) ?></a></td>
           <td><?= e($f['asunto']) ?></td>
           <td><?= e(implode('; ', array_map(static fn($d) => (string) $d['nombre'], array_slice($dest, 0, 2)))) ?><?= count($dest) > 2 ? ' (+' . (count($dest) - 2) . ')' : '' ?></td>
@@ -35,6 +45,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
         </tr>
       <?php endforeach; ?>
       </tbody>
+      <?php endforeach; ?>
     </table>
   </div>
 </section>
@@ -91,6 +102,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
     <p id="firma-estado" role="status" aria-live="polite" style="margin:6px 0 0"></p>
 </section>
 
+<script src="<?= e(url('assets/js/oficios-lotes.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/oficios-lotes.js'))) ?>"></script>
 <script src="<?= e(url('assets/js/oficios-trazo.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/oficios-trazo.js'))) ?>"></script>
 <script src="<?= e(url('assets/vendor/pdfjs/pdf.min.js')) ?>"></script>
 <script src="<?= e(url('assets/js/vendor/forge.min.js?v=1.3.1')) ?>"></script>
@@ -106,8 +118,23 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
 
   function visibles() { return filas.filter(function (f) { return !f.hidden; }); }
   function sel(f) { return f.querySelector('.lt-sel'); }
-  function actualizar() { cuenta.textContent = filas.filter(function (f) { return sel(f).checked; }).length; if (window.ltVistas) ltVistas(); }
-  function marcar(lista, v) { lista.forEach(function (f) { sel(f).checked = v; }); actualizar(); }
+  // Lotes: un renglón que se abre al pulsarlo; su casilla marca todos los oficios del lote que siguen pendientes.
+  var lotes = Array.prototype.map.call(document.querySelectorAll('tr[data-lote]'), function (cab) {
+    var cuerpo = document.getElementById(cab.getAttribute('data-lote'));
+    return { cab: cab, cuerpo: cuerpo, casilla: cab.querySelector('.lt-grupo'), filas: filas.filter(function (f) { return f.parentNode === cuerpo; }) };
+  });
+  function pendientes(l) { return l.filas.filter(function (f) { return !sel(f).disabled; }); }
+  function actualizar() {
+    cuenta.textContent = filas.filter(function (f) { return sel(f).checked; }).length;
+    lotes.forEach(function (l) {
+      var p = pendientes(l), n = p.filter(function (f) { return sel(f).checked; }).length;
+      l.casilla.checked = n > 0 && n === p.length; l.casilla.indeterminate = n > 0 && n < p.length; l.casilla.disabled = !p.length;
+      l.cab.querySelector('.lt-grupo-cuenta').textContent = p.length ? n + ' de ' + p.length + ' elegidos' : 'Firmados';
+    });
+    if (window.ltVistas) ltVistas();
+  }
+  lotes.forEach(function (l) { l.casilla.addEventListener('change', function () { marcar(pendientes(l), l.casilla.checked); }); });
+  function marcar(lista, v) { lista.forEach(function (f) { if (!sel(f).disabled) sel(f).checked = v; }); actualizar(); }
   document.getElementById('lt-todos').addEventListener('click', function () { marcar(visibles(), true); });
   document.getElementById('lt-ninguno').addEventListener('click', function () { marcar(filas, false); });
   document.getElementById('lt-marca').addEventListener('change', function () { marcar(visibles(), this.checked); });
@@ -115,6 +142,11 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
   document.getElementById('lt-filtro').addEventListener('input', function () {
     var q = this.value.trim().toLowerCase();
     filas.forEach(function (f) { f.hidden = q !== '' && f.getAttribute('data-texto').indexOf(q) === -1; });
+    // Al buscar se abre cada lote con coincidencias y se oculta el que no tiene.
+    lotes.forEach(function (l) {
+      var hay = l.filas.some(function (f) { return !f.hidden; });
+      l.cab.parentNode.hidden = !hay; OficiosLotes.abrir(l.cab, q !== '' && hay);
+    });
   });
   stop.addEventListener('click', function () { detener = true; stop.disabled = true; msg('Deteniendo al terminar el oficio en curso…'); });
 
@@ -237,6 +269,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
     if (!elegidas.length) vistas.textContent = 'Selecciona oficios en la cola para ver dónde quedará tu firma.';
     Array.prototype.forEach.call(vistas.children, function (t) { ojo.observe(t); });
   };
+  actualizar();
   if (lib) ltVistas(); else vistas.textContent = 'No se pudo cargar el visor de PDF. Recarga la página.';
   var btnAu = document.getElementById('btn-autografa'), stopAu = document.getElementById('btn-detener-auto');
   stopAu.addEventListener('click', function () { detener = true; stopAu.disabled = true; msg('Deteniendo al terminar el oficio en curso…'); });

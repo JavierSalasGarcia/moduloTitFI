@@ -339,3 +339,26 @@ button.consulta-notificacion { cursor:pointer; font:inherit; }
 .ux-combo-opcion:hover,.ux-combo-lista .ux-combo-opcion.activa { background:#e7f0e9; box-shadow:inset 3px 0 0 var(--verde-700); }
 .ux-combo-opcion[aria-disabled=true] { opacity:.5; cursor:default; }
 .ux-combo-grupo { padding:10px 12px 4px; font-size:13px; font-weight:600; color:var(--ux-muted); }
+
+/* ── Oficios: renglones de lote que se abren al pulsarlos ───────── */
+.tabla-lotes thead .ordena { color:inherit; white-space:nowrap; text-decoration:none; }
+.tabla-lotes thead .ordena::after { content:' ↕'; opacity:.6; }
+.tabla-lotes thead [aria-sort=descending] .ordena::after { content:' ▼'; opacity:1; }
+.tabla-lotes thead [aria-sort=ascending] .ordena::after { content:' ▲'; opacity:1; }
+.tabla-lotes thead .ordena:hover { text-decoration:underline; }
+.lote-cabeza tr { cursor:pointer; }
+.ux-app .tabla .lote-cabeza td { background:var(--verde-050); }
+.lote-abrir { display:inline-flex; align-items:center; gap:8px; border:0; background:none; padding:6px 0; font:inherit; font-weight:700; color:var(--verde-900); cursor:pointer; white-space:nowrap; }
+.lote-abrir::before { content:'▸'; font-size:16px; line-height:1; }
+.lote-abrir[aria-expanded=true]::before { content:'▾'; }
+.lote-filas td:first-child { box-shadow:inset 3px 0 0 var(--verde-700); }
+.elige { display:inline-flex; padding:6px; margin:-6px; cursor:pointer; }
+.oficios-buscar { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.oficios-buscar input[type=search] { flex:1 1 280px; max-width:520px; }
+.oficios-buscar select { flex:0 1 auto; width:auto; max-width:100%; }
+@media(max-width:899px) {
+ .oficios-buscar>* { flex:1 1 100% !important; max-width:none !important; }
+ .ux-app .tabla-lotes td:empty,.ux-app .tabla-firmar td:empty,.ux-app .tabla-lotes td:last-child { display:none !important; }
+ .ux-app .tabla-lotes.ux-card-table td,.ux-app .tabla-firmar.ux-card-table td { padding:3px 4px; }
+ .ux-app .tabla.ux-card-table .lote-cabeza tr { background:var(--verde-050); }
+}

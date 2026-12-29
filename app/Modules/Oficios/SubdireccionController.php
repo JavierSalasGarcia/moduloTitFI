@@ -15,6 +15,7 @@ use App\Modules\Oficios\Services\Cms;
 use App\Modules\Oficios\Services\Destinatarios;
 use App\Modules\Oficios\Services\Entrega;
 use App\Modules\Oficios\Services\FirmaAutografa;
+use App\Modules\Oficios\Services\Listado;
 use App\Modules\Oficios\Services\OficiosSub;
 use App\Modules\Oficios\Services\Pades;
 use App\Modules\Oficios\Services\Rasterizador;
@@ -97,7 +98,13 @@ final class SubdireccionController extends Controller
         foreach ($areas as $k => $a) {
             $siguientes[$k] = Areas::siguiente($k);
         }
-        $this->vista('sub_lista', ['titulo' => 'Oficios', 'filas' => OficiosSub::lista($estado, $q, $serie), 'estado' => $estado, 'q' => $q, 'areas' => $areas, 'serie' => isset($areas[$serie]) ? $serie : '',
+        $orden = Listado::orden((string) ($_GET['orden'] ?? ''));
+        $filas = OficiosSub::lista($estado, $q, $serie);
+        $entradas = Listado::entradas($filas, $orden);
+        $paginas = max(1, (int) ceil(count($entradas) / Listado::POR_PAGINA));
+        $pagina = max(1, min($paginas, (int) ($_GET['pagina'] ?? 1)));
+        $this->vista('sub_lista', ['titulo' => 'Oficios', 'entradas' => array_slice($entradas, ($pagina - 1) * Listado::POR_PAGINA, Listado::POR_PAGINA), 'total' => count($filas),
+            'pagina' => $pagina, 'paginas' => $paginas, 'orden' => $orden, 'abrir' => (string) ($_GET['abrir'] ?? ''), 'estado' => $estado, 'q' => $q, 'areas' => $areas, 'serie' => isset($areas[$serie]) ? $serie : '',
             'puedeFirmar' => OficiosAccess::puedeFirmar(), 'siguientes' => $siguientes]);
     }
 
@@ -485,7 +492,13 @@ final class SubdireccionController extends Controller
         $this->titular();
         header('Cache-Control: no-store, private');
         $cola = OficiosSub::enFirma();
-        $this->vista('sub_firmar_lote', ['titulo' => 'Firmar oficios en lote', 'cola' => $cola, 'rfcRegistrado' => OficiosSub::rfcTitular() !== '',
+        $grupos = Listado::entradas($cola, 'numero_asc');
+        // Con un solo lote pendiente llega marcado; si hay de varios tipos, la persona elige qué firmar.
+        $lote = (string) ($_GET['lote'] ?? '');
+        if (!in_array($lote, array_filter(array_column($grupos, 'clave')), true)) {
+            $lote = count($grupos) === 1 ? $grupos[0]['clave'] : '';
+        }
+        $this->vista('sub_firmar_lote', ['titulo' => 'Firmar oficios en lote', 'cola' => $cola, 'grupos' => $grupos, 'lote' => $lote, 'rfcRegistrado' => OficiosSub::rfcTitular() !== '',
             'certificadosSat' => count(OficiosSub::certificadosPem()), 'selloListo' => !in_array(Areas::SUBDIRECCION, array_column($cola, 'serie'), true) || Sello::existe(), 'gsListo' => Rasterizador::ejecutable() !== null]);
     }
 
@@ -815,7 +828,15 @@ final class SubdireccionController extends Controller
             return [];
         }
         $r = [];
-        foreach (OficiosSub::enFirma() as $o) {
+        foreach (Listado::entradas(OficiosSub::enFirma(), 'numero_asc') as $g) {
+            $o = $g['filas'][0];
+            if ($g['clave'] !== '') {
+                // Un lote es un solo renglón: abre la firma en lote con sus oficios ya elegidos.
+                $n = count($g['filas']);
+                $r[] = ['tipo' => 'Oficio', 'texto' => 'Lote de ' . $n . ($n === 1 ? ' oficio' : ' oficios') . ' · ' . Listado::resumen($g['filas'])['asunto'] . ' · ' . $g['lote'],
+                    'enlace' => 'oficios/subdireccion/firmar-lote?lote=' . rawurlencode($g['clave']), 'fecha' => min(array_column($g['filas'], 'enviado_en'))];
+                continue;
+            }
             $r[] = ['tipo' => 'Oficio', 'texto' => 'Oficio ' . $o['numero_texto'] . ' · ' . $o['asunto'],
                 'enlace' => 'oficios/subdireccion/' . (int) $o['id'] . '/firmar', 'fecha' => $o['enviado_en']];
         }

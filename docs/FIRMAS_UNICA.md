@@ -32,6 +32,7 @@ depender del departamento por el que llegó el documento.
 
    `tipo` es la etiqueta corta (Constancia, Firma, Oficio…); `texto` dice qué se firma y quién lo pide; `enlace` es la ruta
    relativa donde se firma (la pantalla de firma sigue viviendo en el módulo); `fecha` es la de envío a firma (puede ser `null`).
+   Muchos documentos iguales de un mismo lote van en un solo renglón con su total, como hace Oficios.
 4. `App\Core\PorFirmar::lista()` reúne los proveedores de todos los módulos y `FirmasController::index` los pinta en la pestaña
    «Por firmar». Un proveedor que lance excepción se registra en el log y no afecta a los demás.
 5. Conserva además el proveedor `pendientes` del módulo (bandeja de Notificaciones y su insignia); lo habitual es que

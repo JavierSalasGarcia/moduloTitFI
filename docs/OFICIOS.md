@@ -30,6 +30,14 @@ Una sola entrada de menú, **«Emitir oficio»** (`/oficios/subdireccion`, la UR
   pulsan en el PDF; con firma autógrafa la hoja queda como imagen y `FirmaAutografa` vuelve a poner esas zonas (`enlaces`).
 - Revisión, envío a firma y firma en lote (con sello y trama) son los de siempre. Miniaturas, casilla del lote, «Corregir firma» y emisión en sustitución: `docs/FIRMA_AUTOGRAFA_DOCUMENTOS.md`.
 
+## Lista de oficios
+- `Services/Listado` agrupa, ordena y pagina (50 renglones por página; un lote cuenta como uno) lo que `OficiosSub::lista` entrega según los permisos. Los oficios con
+  el mismo `datos.lote` y la misma área forman un renglón cerrado; `public/assets/js/oficios-lotes.js` lo abre al pulsarlo. Un oficio suelto nunca se agrupa por parecido.
+- Parámetros de `/oficios/subdireccion`: `orden` (`creacion_desc` de inicio, `creacion_asc`, `fecha_*`, `numero_*`), `estado`, `area`, `q`, `pagina` y `abrir` (lote abierto).
+  Al buscar, los lotes salen abiertos y solo con lo que coincide.
+- «Firmar en lote» usa los mismos grupos y `?lote=<serie>/<lote>` llega con ese lote elegido. Si solo hay un lote pendiente, llega marcado; si hay varios tipos, nada
+  llega marcado. En `/firmas` → «Por firmar», un lote es un solo renglón con su total y abre esa pantalla.
+
 ## Lienzo en el chat
 - La Subdirección ve y edita el oficio en el asistente antes de guardarlo como borrador (`docs/MCP.md`, «Lienzo de oficios»). `POST /oficios/subdireccion/previa` no guarda nada; `actualizar` acepta `version` para no pisar el cambio de otra persona.
 

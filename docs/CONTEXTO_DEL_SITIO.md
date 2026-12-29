@@ -649,3 +649,8 @@ por persona, con un texto según su situación, código QR opcional y PDF de eje
 
 `Oficios/Services/Confirmacion`, MCP 1.19.0 (`docs/OFICIOS.md`): cada oficio de un lote tiene un enlace personal sin cuenta, en el correo y en el PDF, donde el profesor avisa que ya
 hizo lo que se le pide. La página muestra lo mínimo y recomienda registrarse. Sin migración. Prueba: `php tools/prueba_confirmacion_oficios.php`.
+
+### Oficios agrupados por lote (2026-12-28)
+
+`Oficios/Services/Listado` (`docs/OFICIOS.md`, «Lista de oficios»): en «Emitir oficio» y «Firmar en lote» cada lote es un renglón que se abre al pulsarlo, y en
+«Por firmar» un lote es un solo pendiente. Se ordena por creación, fecha del oficio o número; ya no hay tope de 300. MCP 1.19.1. Sin migración.
