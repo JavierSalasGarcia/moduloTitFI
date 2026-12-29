@@ -26,6 +26,16 @@ Una sola entrada de menú, **«Emitir oficio»** (`/oficios/subdireccion`, la UR
   capturado, `PagosProfesor::anuncio`). El enlace no se guarda: es un HMAC con la llave del sitio, así que **rotar la llave activa invalida los enlaces ya enviados**.
   Abrirlo no registra nada (algunos correos abren solos los enlaces); el botón sí. Funciona desde la fecha del oficio. Queda en `ofs_historial` como `confirmado` y sale en
   `GET …/lote/{clave}`; `POST …/lote/{clave}/confirmar` lo marca o quita a mano. Sin migración. Prueba: `php tools/prueba_confirmacion_oficios.php`.
+- **Recibido y elección de cursos** (`Services/Cursos`, MCP 1.20.0; comisión DIDEPA 2027): si `datos.cursos` trae los cursos que propone el oficio (`clave`, `titulo`, `linea`, `modalidad`,
+  `inicio`, `fin`, `horario`, `sesiones` = `[[fecha, hora, hora]]` si tiene horario fijo) y `datos.inscripcion` la dirección donde se inscriben, el mismo enlace personal muestra «Confirmar de
+  recibido» y sus cursos para marcar a cuáles asistirá: por lo menos dos, uno de didáctica o digital y otro de disciplinar o transversal. Puede solo dar por recibido y elegir después, y cambiar su
+  elección. **No inscribe a nadie**: la página lo dice. Ejemplo: `/oficios/confirmar/muestra-cursos`. El formulario de lotes no captura estos datos; se ponen con `subir.py php`.
+  - Se guarda en `ofs_historial`, sin migración: `confirmado`, `cursos` (claves; vale el último) y `recordado` (una por curso).
+  - Agenda: `…/{token}/calendario` descarga un `.ics` (cada sesión o, sin horario fijo, el día en que inicia y el día en que termina) y los cursos salen en el calendario de Traza FI de quien tiene cuenta.
+  - Recordatorio: 3 días antes del inicio, un solo aviso por persona, en Traza FI; **a quien no tiene cuenta activa también por correo** desde la plataforma. Sin cron: lo dispara la primera visita del día
+    con sesión desde las 8:00 (`Cursos::revisar`, ajuste `oficios_cursos_recordados`); nada en vacaciones. Lo que falla se intenta al día siguiente.
+  - Resultado: `/oficios/subdireccion/lote/{clave}/cursos` (enlace «Recibidos y cursos elegidos» en el renglón del lote) y `cursos_elegidos` en `GET …/lote/{clave}`.
+  - En un oficio de una página el código va a la izquierda del espacio de firma (`OficioPdf::codigoFirma`), sin ocupar renglones ni llegar al garabato. Prueba: `php tools/prueba_cursos_oficios.php`.
 - Códigos QR con leyenda en el cuerpo (`datos.qr` = `{url, texto}` y el de «Ya lo hice», `OficioPdf::codigos`): uno a todo el ancho o dos en columnas. Se escanean en el papel y se
   pulsan en el PDF; con firma autógrafa la hoja queda como imagen y `FirmaAutografa` vuelve a poner esas zonas (`enlaces`).
 - Revisión, envío a firma y firma en lote (con sello y trama) son los de siempre. Miniaturas, casilla del lote, «Corregir firma» y emisión en sustitución: `docs/FIRMA_AUTOGRAFA_DOCUMENTOS.md`.

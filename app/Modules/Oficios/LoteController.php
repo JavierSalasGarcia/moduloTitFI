@@ -13,6 +13,7 @@ use App\Core\Database;
 use App\Modules\Notificaciones\Notificaciones;
 use App\Modules\Oficios\Services\Areas;
 use App\Modules\Oficios\Services\Confirmacion;
+use App\Modules\Oficios\Services\Cursos;
 use App\Modules\Oficios\Services\Destinatarios;
 use App\Modules\Oficios\Services\Lote;
 use App\Modules\Oficios\Services\LoteEntrada;
@@ -119,18 +120,54 @@ final class LoteController extends Controller
         $avisados = array_flip(array_map('intval', array_column(Database::todas("SELECT DISTINCT h.oficio_id FROM ofs_historial h JOIN ofs_oficios o ON o.id = h.oficio_id
             WHERE h.accion = 'correo' AND o.plantilla = ?", [Lote::PLANTILLA]), 'oficio_id')));
         $confirmados = Confirmacion::de(array_map('intval', array_column($todos, 'id')));
+        $elegidos = Cursos::elegidos(array_map('intval', array_column($todos, 'id')));
         $desde = max(0, (int) ($_GET['desde'] ?? 0));
         $filas = [];
         foreach (array_slice($todos, $desde, self::PAGINA) as $o) {
             $d = (json_decode((string) $o['destinatarios'], true) ?: [])[0] ?? [];
             $filas[] = ['id' => (int) $o['id'], 'estado' => $o['estado'], 'numero' => (string) $o['numero_texto'], 'nombre' => (string) ($d['nombre'] ?? ''),
                 'correo' => Destinatarios::correoDe($d), 'grupo' => (string) (Lote::datos($o)['grupo'] ?? ''), 'avisado' => isset($avisados[(int) $o['id']]),
-                'enlace' => $o['estado'] === 'firmado' ? Confirmacion::enlace((int) $o['id']) : '', 'confirmado' => $confirmados[(int) $o['id']] ?? null];
+                'enlace' => $o['estado'] === 'firmado' ? Confirmacion::enlace((int) $o['id']) : '', 'confirmado' => $confirmados[(int) $o['id']] ?? null]
+                + (Cursos::de($o) ? ['cursos_elegidos' => $elegidos[(int) $o['id']] ?? []] : []);
         }
         $sig = $desde + self::PAGINA;
         $this->json(['ok' => true, 'lote' => $clave, 'fecha' => Lote::fecha($todos[0]), 'asunto' => $todos[0]['asunto'], 'total' => count($todos), 'por_estado' => array_count_values(array_column($todos, 'estado')),
             'confirmados' => count($confirmados), 'vacaciones' => CalendarioEscolar::enVacaciones(),
             'oficios' => $filas, 'siguiente' => $sig < count($todos) ? $sig : null]);
+    }
+
+    /** Quién dio por recibido su oficio y a cuáles cursos asistirá, en los lotes que proponen cursos. */
+    public function cursos(string $clave): void
+    {
+        $this->redactar();
+        $todos = array_values(array_filter($this->delLote($clave), static fn(array $o): bool => Cursos::de($o) !== []));
+        if (!$todos) {
+            http_response_code(404);
+            \App\Core\View::render('errores/403', ['titulo' => 'Página no encontrada']);
+            return;
+        }
+        $ids = array_map('intval', array_column($todos, 'id'));
+        $hechos = Confirmacion::de($ids);
+        $elegidos = Cursos::elegidos($ids);
+        $r = ['total' => count($todos), 'firmados' => 0, 'recibidos' => count($hechos), 'eligieron' => count($elegidos), 'cursos' => [], 'sin_elegir' => [], 'sin_recibir' => []];
+        foreach ($todos as $o) {
+            $id = (int) $o['id'];
+            $nombre = (string) ((json_decode((string) $o['destinatarios'], true) ?: [])[0]['nombre'] ?? '');
+            $r['firmados'] += (int) ($o['estado'] === 'firmado');
+            foreach (Cursos::de($o) as $k => $c) {
+                $r['cursos'][$k] ??= $c + ['personas' => []];
+                if (in_array((string) $k, $elegidos[$id] ?? [], true)) {
+                    $r['cursos'][$k]['personas'][$id] = $nombre;
+                }
+            }
+            if (!isset($hechos[$id])) {
+                $r['sin_recibir'][$id] = $nombre;
+            } elseif (!isset($elegidos[$id])) {
+                $r['sin_elegir'][$id] = $nombre;
+            }
+        }
+        uasort($r['cursos'], static fn(array $a, array $b): int => [$a['inicio'], $a['titulo']] <=> [$b['inicio'], $b['titulo']]);
+        $this->vista('sub_lote_cursos', ['titulo' => 'Recibidos y cursos elegidos', 'clave' => $clave, 'asunto' => (string) $todos[0]['asunto'], 'r' => $r]);
     }
 
     /** Marca (o, con `quitar`, desmarca) a mano a quien avisó por otro medio que ya lo hizo. */
@@ -167,6 +204,10 @@ final class LoteController extends Controller
     public function confirmarPagina(string $token): void
     {
         $this->tope();
+        if ($token === Cursos::MUESTRA || (($c = Confirmacion::porToken($token)) && Cursos::de($c))) {
+            $this->paginaCursos($token, $c ?? null);
+            return;
+        }
         $muestra = $token === Confirmacion::MUESTRA;
         $o = $muestra ? ['id' => 0, 'serie' => Areas::SUBDIRECCION, 'numero_texto' => 'de ejemplo', 'asunto' => 'Asunto del oficio',
             'destinatarios' => json_encode([['nombre' => 'Nombre Apellido Apellido']])] : Confirmacion::porToken($token);
@@ -179,11 +220,55 @@ final class LoteController extends Controller
             'pagos' => $o && !Auth::id() ? \App\Modules\Herramientas\PagosProfesor::anuncio() : ''], 'publico');
     }
 
+    /** Página de un oficio que propone cursos. Sin oficio, el ejemplo. @param ?string[] $marcados lo que se acaba de enviar, si hubo un error */
+    private function paginaCursos(string $token, ?array $o, ?array $marcados = null, string $error = ''): void
+    {
+        $muestra = $o === null;
+        $o ??= ['id' => 0, 'serie' => Areas::SUBDIRECCION, 'plantilla' => Lote::PLANTILLA, 'numero_texto' => 'de ejemplo', 'asunto' => 'Asunto del oficio', 'destinatarios' => json_encode([['nombre' => 'Nombre Apellido Apellido']]),
+            'datos' => json_encode(['inscripcion' => 'https://didepa.uaemex.mx/SIGAD/', 'cursos' => [
+                ['clave' => 'A', 'titulo' => 'Curso de ejemplo en línea', 'linea' => 'Digital', 'modalidad' => 'En línea', 'inicio' => date('Y') . '-02-10', 'fin' => date('Y') . '-06-25', 'horario' => 'Mayormente asíncrono'],
+                ['clave' => 'B', 'titulo' => 'Curso de ejemplo presencial', 'linea' => 'Transversal', 'modalidad' => 'Presencial', 'inicio' => date('Y') . '-06-01', 'fin' => date('Y') . '-06-05', 'horario' => 'Lunes a viernes, de 9:00 a 14:00 h']]])];
+        $id = (int) $o['id'];
+        $cursos = Cursos::de($o);
+        $elegidos = array_values(array_intersect(Cursos::elegidos([$id])[$id] ?? [], array_map('strval', array_keys($cursos))));
+        $this->vista('sub_cursos', ['titulo' => 'Confirmar de recibido', 'o' => $o, 'token' => $token, 'muestra' => $muestra, 'cursos' => $cursos, 'elegidos' => $elegidos, 'marcados' => $marcados ?? $elegidos,
+            'error' => $error, 'hecho' => Confirmacion::de([$id])[$id] ?? '', 'invitar' => !Auth::id(), 'pagos' => Auth::id() ? '' : \App\Modules\Herramientas\PagosProfesor::anuncio(),
+            'iniciales' => Confirmacion::iniciales((string) ((json_decode((string) $o['destinatarios'], true) ?: [])[0]['nombre'] ?? ''))], 'publico');
+    }
+
+    /** Archivo de calendario con los cursos que eligió quien tiene ese enlace. */
+    public function calendario(string $token): void
+    {
+        $this->tope();
+        $o = Confirmacion::porToken($token);
+        $suyos = $o ? array_intersect_key(Cursos::de($o), array_flip(Cursos::elegidos([(int) $o['id']])[(int) $o['id']] ?? [])) : [];
+        if (!$suyos) {
+            redirigir('oficios/confirmar/' . ($o ? $token : 'no'));
+        }
+        header('Content-Type: text/calendar; charset=utf-8');
+        header('Content-Disposition: attachment; filename="mis-cursos.ics"');
+        header('X-Content-Type-Options: nosniff');
+        echo Cursos::ics($o, $suyos);
+        exit;
+    }
+
     public function confirmarRecibir(string $token): void
     {
         $this->tope();
         $o = Confirmacion::porToken($token);
-        if ($o) {
+        $cursos = $o ? Cursos::de($o) : [];
+        if ($cursos && $this->post('solo_recibido') !== '1') {
+            $claves = array_values(array_intersect(array_map('strval', array_keys($cursos)), array_filter((array) ($_POST['cursos'] ?? []), 'is_string')));
+            $falta = Cursos::falta($cursos, $claves);
+            if ($falta !== '') {
+                http_response_code(422);
+                $this->paginaCursos($token, $o, $claves, $falta);
+                return;
+            }
+            Cursos::elegir($o, $claves);
+        } elseif ($cursos) {
+            Confirmacion::poner((int) $o['id'], true, 'El destinatario confirmó de recibido en su enlace.');
+        } elseif ($o) {
             Confirmacion::poner((int) $o['id'], true, 'El destinatario pulsó «Ya lo hice» en su enlace.');
         }
         redirigir('oficios/confirmar/' . ($o ? $token : 'no'));

@@ -39,6 +39,8 @@ La Subdirección Académica firma oficios y autorizaciones de titulación y de g
 
 **Lotes.** Los oficios que se hicieron juntos ocupan un solo renglón: púlsalo para ver los que contiene. La lista empieza por los creados más recientemente; puedes ordenarla por fecha de creación, fecha del oficio o número.
 
+**Cursos elegidos.** En los oficios que proponen cursos, como la comisión DIDEPA, el renglón del lote tiene el enlace «Recibidos y cursos elegidos»: quién confirmó de recibido, a cuáles cursos asistirá cada quien y quién falta. Cada profesor lo responde desde el código de su oficio, sin cuenta, y Traza FI le recuerda cada curso 3 días antes de que inicie.
+
 **Firmar en lote.** Marca la casilla de un lote para firmarlo completo, o ábrelo y elige sus oficios. Antes de firmar ves la página de firma de cada oficio seleccionado, con el recuadro donde quedará tu garabato, y marcas la casilla que confirma que todos son del mismo tipo y se firman en el mismo lugar.
 
 **Corregir una firma.** En el oficio firmado, «Corregir firma» te deja mover el recuadro y firmar de nuevo con el mismo número. La versión anterior queda anulada en el historial y el código de verificación solo reconoce la nueva. Si el oficio ya se entregó, el botón dice «Emitir de nuevo en sustitución»: no se manda ningún correo hasta que presiones «Avisar al destinatario», que solo está disponible en días hábiles.

@@ -42,6 +42,7 @@ return [
         'POST /oficios/subdireccion/lote/previa'             => [LoteController::class, 'previa', 'previa'],
         'POST /oficios/subdireccion/lote'                    => [LoteController::class, 'crear'],
         'GET /oficios/subdireccion/lote/{clave}'             => [LoteController::class, 'estado'],
+        'GET /oficios/subdireccion/lote/{clave}/cursos'      => [LoteController::class, 'cursos'],
         'POST /oficios/subdireccion/lote/{clave}/avisar'     => [LoteController::class, 'avisar'],
         'POST /oficios/subdireccion/lote/{clave}/confirmar'  => [LoteController::class, 'confirmarAMano'],
         'GET /oficios/subdireccion/{id}'                     => [SubdireccionController::class, 'ver'],
@@ -70,6 +71,7 @@ return [
         // «Ya lo hice» del destinatario de un oficio por lote: enlace personal, sin sesión.
         'GET /oficios/confirmar/{token}'                     => [LoteController::class, 'confirmarPagina', 'publico'],
         'POST /oficios/confirmar/{token}'                    => [LoteController::class, 'confirmarRecibir', 'publico'],
+        'GET /oficios/confirmar/{token}/calendario'          => [LoteController::class, 'calendario', 'publico'],
         // Verificación del QR y kit de confianza: sin iniciar sesión.
         'GET /oficios/verificar/{codigo}'                    => [SubdireccionController::class, 'verificar', 'publico'],
         'GET /oficios/confianza'                             => [SubdireccionController::class, 'confianza', 'publico'],

@@ -69,7 +69,7 @@ final class OficiosSub
             array_push($p, $like, $like, $like, $like);
         }
         return Database::todas(
-            'SELECT o.id, o.estado, o.serie, o.plantilla, o.anio, o.numero, o.numero_texto, o.fecha, o.asunto, o.destinatarios, o.creado_en, u.nombre AS autor, ' . self::SQL_LOTE . ' AS lote
+            'SELECT o.id, o.estado, o.serie, o.plantilla, o.anio, o.numero, o.numero_texto, o.fecha, o.asunto, o.destinatarios, o.creado_en, u.nombre AS autor, ' . self::SQL_LOTE . ' AS lote, (o.plantilla = \'lote\' AND o.datos LIKE \'%"cursos":[{%\') AS con_cursos
                FROM ofs_oficios o JOIN usuarios u ON u.id = o.creado_por
               WHERE ' . implode(' AND ', $donde) . ' ORDER BY o.creado_en DESC, o.id DESC',
             $p
@@ -326,7 +326,7 @@ final class OficiosSub
             'cuerpo_html' => $o['cuerpo_html'], 'ccp' => (string) ($o['ccp'] ?? ''), 'codigo' => $codigo, 'url' => self::urlVerificacion($codigo), 'borrador' => $borrador,
             'firmante' => $firmante, 'sello' => $sello, 'compacto' => !empty($lote['compacto']), 'tabla_pesos' => (array) ($lote['tabla_pesos'] ?? []),
             'codigos' => array_values(array_filter([(array) ($lote['qr'] ?? []),
-                empty($lote['confirmar']) ? [] : ['url' => Confirmacion::enlace((int) $o['id']), 'texto' => Confirmacion::LEYENDA]])),
+                empty($lote['confirmar']) ? [] : ['url' => Confirmacion::enlace((int) $o['id']), 'texto' => empty($lote['cursos']) ? Confirmacion::LEYENDA : Cursos::LEYENDA, 'firma' => !empty($lote['cursos']) && !empty($lote['compacto'])]])),
         ], $marcas);
         // El justificante lleva sus anexos (PDF o imagen) al final del mismo PDF.
         return ($o['plantilla'] ?? 'libre') === Plantillas::JUSTIFICANTE ? Plantillas::unirAnexos($base, (int) $o['id']) : $base;

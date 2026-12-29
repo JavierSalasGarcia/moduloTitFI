@@ -44,7 +44,7 @@ $hoy = (date('Y-m') === $mes) ? (int) date('j') : 0;
               <?= e(mb_strimwidth($ev['titulo'], 0, 26, '…')) ?>
             </a>
           <?php else: ?>
-            <a class="cal-evento" href="<?= url($ev['enlace']) ?>" title="<?= e($ev['titulo']) ?> · <?= e(fecha_corta($ev['inicio'])) ?>">
+            <a class="cal-evento" href="<?= url($ev['enlace']) ?>" title="<?= e($ev['titulo']) ?> · <?= e(empty($ev['dia']) ? fecha_corta($ev['inicio']) : substr(fecha_corta($ev['inicio']), 0, 11)) ?>">
               <?= e(mb_strimwidth($ev['titulo'], 0, 26, '…')) ?>
             </a>
           <?php endif; ?>
@@ -69,7 +69,7 @@ $hoy = (date('Y-m') === $mes) ? (int) date('j') : 0;
             <a href="<?= url($ev['enlace']) ?>"><strong><?= e($ev['titulo']) ?></strong></a>
           <?php endif; ?>
           <small class="texto-suave">
-            <?= e(fecha_corta($ev['inicio'])) ?><?= $ev['lugar'] ? ' · ' . e($ev['lugar']) : '' ?> · <?= e($ev['depto']) ?>
+            <?= e(empty($ev['dia']) ? fecha_corta($ev['inicio']) : substr(fecha_corta($ev['inicio']), 0, 11)) ?><?= $ev['lugar'] ? ' · ' . e($ev['lugar']) : '' ?> · <?= e($ev['depto']) ?>
           </small>
         </li>
       <?php endforeach; ?>

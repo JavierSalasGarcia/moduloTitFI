@@ -43,7 +43,7 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
 
     /**
      * @param array{numero_texto:?string,fecha:string,asunto:string,destinatarios:array,cuerpo_html:string,codigo:string,url:string,borrador:bool,
-     *              firmante:array{nombre:string,cargo:string[]},sello:?string[],compacto?:bool,tabla_pesos?:float[],codigos?:array<int,array{url:string,texto?:string}>} $o
+     *              firmante:array{nombre:string,cargo:string[]},sello:?string[],compacto?:bool,tabla_pesos?:float[],codigos?:array<int,array{url:string,texto?:string,firma?:bool}>} $o
      */
     public static function generar(array $o, ?array &$marcas = null): string
     {
@@ -90,8 +90,10 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
         $pdf->Ln($c ? 1.5 : 3);
 
         $pdf->cuerpo((string) $o['cuerpo_html']);
-        if (!empty($o['codigos'])) {
-            $pdf->codigos($o['codigos']);
+        $alPie = array_values(array_filter((array) ($o['codigos'] ?? []), static fn(array $x): bool => !empty($x['firma'])));
+        $enCuerpo = array_values(array_filter((array) ($o['codigos'] ?? []), static fn(array $x): bool => empty($x['firma'])));
+        if ($enCuerpo) {
+            $pdf->codigos($enCuerpo);
         }
 
         // Cierre: no se parte entre páginas.
@@ -114,6 +116,9 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
         }
         $pdf->Ln($c ? 2 : 8);
         $y = $pdf->GetY();
+        if ($alPie) {
+            $pdf->codigoFirma($alPie[0], $y);
+        }
         // Dónde quedó el bloque de firma (mm): lo usa la firma autógrafa para estampar el garabato y el sello.
         $marcas = ['pagina' => $pdf->PageNo(), 'y_nombre' => $y + 17, 'ancho' => $pdf->w, 'margen' => $margen, 'compacto' => $c, 'enlaces' => $pdf->enlaces];
         if (!empty($o['sello'])) {
@@ -396,6 +401,33 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
             $this->enlaces[] = ['pagina' => $this->PageNo(), 'x' => $x, 'y' => $y, 'w' => $ancho, 'h' => $alto, 'url' => (string) $c['url']];
         }
         $this->SetY($y + $alto + self::DESPUES_PT * self::PT);
+    }
+
+    /**
+     * Código QR con su leyenda a la izquierda del espacio de firma, sin ocupar renglones: para oficios de una página sin lugar en el cuerpo.
+     * No llega al recuadro del garabato, que va centrado (66 mm). @param array{url:string,texto?:string} $c
+     */
+    private function codigoFirma(array $c, float $y): void
+    {
+        $lado = 25.0;
+        $x = $this->lMargin;
+        $y += 1.0;
+        $ancho = $this->w / 2 - 34 - $x;
+        $pt = 8.0;
+        $lh = $this->alto($pt);
+        Qr::dibujar($this, (string) $c['url'], $x, $y, $lado);
+        $renglones = $this->partir((string) ($c['texto'] ?? ''), $ancho - $lado - 2, 'B', $pt);
+        $this->SetFont('DMSans', 'B', $pt);
+        $yy = $y + max(0.0, ($lado - count($renglones) * $lh) / 2);
+        foreach ($renglones as $l) {
+            $this->SetXY($x + $lado + 2, $yy);
+            $this->Cell($ancho - $lado - 2, $lh, $l, 0, 0, 'L');
+            $yy += $lh;
+        }
+        $alto = max($lado, count($renglones) * $lh);
+        $this->Link($x, $y, $ancho, $alto, (string) $c['url']);
+        $this->enlaces[] = ['pagina' => $this->PageNo(), 'x' => $x, 'y' => $y, 'w' => $ancho, 'h' => $alto, 'url' => (string) $c['url']];
+        $this->SetY($y);
     }
 
     // ------------------------------------------------------------------ HTML del lienzo → PDF

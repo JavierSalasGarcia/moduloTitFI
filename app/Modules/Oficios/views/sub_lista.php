@@ -92,7 +92,7 @@ $fila = static function (array $f) use ($areas, $varias, $hayBorradores, $dia): 
         <?php if ($varias): ?><td><?= e($areas[$g['filas'][0]['serie']]['nombre'] ?? $g['filas'][0]['serie']) ?></td><?php endif; ?>
         <td><?= e(implode(' a ', array_map($dia, $r['creado'])) ?: '—') ?></td>
         <td><?= e(implode(' a ', array_map($dia, $r['fecha'])) ?: '—') ?></td>
-        <td><span><strong><?= e($r['asunto']) ?></strong><br><small class="texto-suave">Lote <?= e($g['lote']) ?></small></span></td>
+        <td><span><strong><?= e($r['asunto']) ?></strong><br><small class="texto-suave">Lote <?= e($g['lote']) ?></small><?php if (!empty($g['filas'][0]['con_cursos'])): ?><br><a href="<?= e(url('oficios/subdireccion/lote/' . rawurlencode($g['lote']) . '/cursos')) ?>">Recibidos y cursos elegidos</a><?php endif; ?></span></td>
         <td><?= $n ?> <?= $n === 1 ? 'persona' : 'personas' ?></td>
         <td><span><?php foreach ($r['estados'] as $k => $c): ?><span class="chip"><?= $c === $n ? '' : $c . ' ' ?><?= e(OficiosSub::ESTADOS[$k]) ?></span> <?php endforeach; ?></span></td>
         <td><?= e(count($autores) === 1 ? (string) reset($autores) : count($autores) . ' personas') ?></td>

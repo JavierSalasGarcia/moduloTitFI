@@ -650,6 +650,11 @@ por persona, con un texto según su situación, código QR opcional y PDF de eje
 `Oficios/Services/Confirmacion`, MCP 1.19.0 (`docs/OFICIOS.md`): cada oficio de un lote tiene un enlace personal sin cuenta, en el correo y en el PDF, donde el profesor avisa que ya
 hizo lo que se le pide. La página muestra lo mínimo y recomienda registrarse. Sin migración. Prueba: `php tools/prueba_confirmacion_oficios.php`.
 
+### Oficios DIDEPA: recibido y elección de cursos (2026-12-29)
+
+El enlace personal de los oficios que proponen cursos (`datos.cursos`) sirve para confirmar de recibido y elegir cursos, sin cuenta, y para agendarlos. Traza FI recuerda
+cada curso 3 días antes. Resultado en `/oficios/subdireccion/lote/didepa-2027/cursos`. MCP 1.20.0. `docs/OFICIOS.md`, «Recibido y elección de cursos».
+
 ### Correos sin «+» (2026-12-29)
 
 `AccessControl::isUaemexEmail` rechaza `usuario+algo@…uaemex.mx` en el registro, el cambio de correo y Ajustes, y `PadronAlumnos` al corregir un registro:

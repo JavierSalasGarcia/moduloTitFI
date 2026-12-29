@@ -1,4 +1,4 @@
-Tu agenda del mes en un solo lugar: los eventos que agregaste, tus reuniones confirmadas, los exámenes de tus materias o grupos y los exámenes de titulación en los que eres sinodal. También puede mostrar tu calendario de Outlook.
+Tu agenda del mes en un solo lugar: los eventos que agregaste, tus reuniones confirmadas, los exámenes de tus materias o grupos, los exámenes de titulación en los que eres sinodal y los cursos que elegiste en tu oficio de comisión. También puede mostrar tu calendario de Outlook.
 
 1. Cambia de mes con «← Anterior» y «Siguiente →»; «Hoy» te regresa al mes actual.
 2. Revisa el detalle, en orden de fecha, en «Agenda del mes». Al tocar una reunión, un examen o un evento se abre su página.

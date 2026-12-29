@@ -8,6 +8,7 @@ if (class_exists(\App\Modules\Eventos\Recordatorios::class)) {
     \App\Modules\Eventos\Recordatorios::generar();
 }
 \App\Core\AvisoFirma::liberar();   // correos de firma retenidos en vacaciones: salen al terminar el periodo
+\App\Modules\Oficios\Services\Cursos::revisar();   // recordatorio de los cursos que cada profesor eligió en su oficio
 $navegacion = \App\Core\InterfaceUi::navegacion();
 $secciones = $navegacion['grupos'];
 $enlacesMenu = $navegacion['enlaces'];

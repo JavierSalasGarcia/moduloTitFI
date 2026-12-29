@@ -97,6 +97,18 @@ final class CalendarioController extends Controller
             $agendaMes[] = $item;
         }
 
+        // 6. Cursos que la persona eligió en su oficio de comisión.
+        try {
+            $deCurso = \App\Modules\Oficios\Services\Cursos::agenda((int) Auth::id(), $primerDia, sprintf('%04d-%02d-%02d', $anio, $numMes, $diasEnMes));
+        } catch (\Throwable) {
+            $deCurso = [];
+        }
+        foreach ($deCurso as $x) {
+            $item = ['id' => null, 'titulo' => '📘 [Curso] ' . $x['titulo'], 'inicio' => $x['inicio'], 'lugar' => $x['lugar'], 'depto' => 'Cursos', 'tipo' => 'interno', 'descripcion' => $x['descripcion'], 'enlace' => $x['enlace'], 'dia' => str_ends_with($x['inicio'], ' 00:00:00')];
+            $porDia[(int) date('j', strtotime($x['inicio']))][] = $item;
+            $agendaMes[] = $item;
+        }
+
         // Guardamos los títulos internos para este mes indexados por día para desduplicar
         $titulosInternosPorDia = [];
 
