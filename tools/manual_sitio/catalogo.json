@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-27 07:39",
+ "generado": "2026-12-29 08:00",
  "grupos": {
   "Inicio": {
    "etiqueta": "Inicio",
@@ -222,6 +222,17 @@
     "modulo": "Ajustes",
     "condicional": false,
     "descripcion": "Registro de acciones de la plataforma: quién hizo qué y cuándo.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Administración",
+    "titulo": "Registros por fechas",
+    "ruta": "registros",
+    "clave": "registros",
+    "modulo": "Registros por fechas",
+    "condicional": true,
+    "descripcion": "Muestra cuántos alumnos y profesores se han registrado entre dos fechas.",
     "centro": null,
     "rutas_centro": []
    },
@@ -1044,6 +1055,17 @@
     "rutas_centro": []
    },
    {
+    "grupo": "Administración",
+    "titulo": "Registros por fechas",
+    "ruta": "registros",
+    "clave": "registros",
+    "modulo": "Registros por fechas",
+    "condicional": true,
+    "descripcion": "Muestra cuántos alumnos y profesores se han registrado entre dos fechas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Avisos y agenda",
     "titulo": "Auditorios y salas",
     "ruta": "espacios",
@@ -1861,6 +1883,17 @@
     "rutas_centro": []
    },
    {
+    "grupo": "Administración",
+    "titulo": "Registros por fechas",
+    "ruta": "registros",
+    "clave": "registros",
+    "modulo": "Registros por fechas",
+    "condicional": true,
+    "descripcion": "Muestra cuántos alumnos y profesores se han registrado entre dos fechas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Avisos y agenda",
     "titulo": "Auditorios y salas",
     "ruta": "espacios",
@@ -2655,6 +2688,17 @@
     "rutas_centro": []
    },
    {
+    "grupo": "Administración",
+    "titulo": "Registros por fechas",
+    "ruta": "registros",
+    "clave": "registros",
+    "modulo": "Registros por fechas",
+    "condicional": true,
+    "descripcion": "Muestra cuántos alumnos y profesores se han registrado entre dos fechas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Avisos y agenda",
     "titulo": "Auditorios y salas",
     "ruta": "espacios",
@@ -3340,6 +3384,17 @@
     "modulo": "Acceso seguro",
     "condicional": true,
     "descripcion": "Llaves MCP: genera, consulta y revoca las llaves con las que un asistente de IA usa Traza FI.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Administración",
+    "titulo": "Registros por fechas",
+    "ruta": "registros",
+    "clave": "registros",
+    "modulo": "Registros por fechas",
+    "condicional": true,
+    "descripcion": "Muestra cuántos alumnos y profesores se han registrado entre dos fechas.",
     "centro": null,
     "rutas_centro": []
    },
@@ -4067,6 +4122,17 @@
     "rutas_centro": []
    },
    {
+    "grupo": "Administración",
+    "titulo": "Registros por fechas",
+    "ruta": "registros",
+    "clave": "registros",
+    "modulo": "Registros por fechas",
+    "condicional": true,
+    "descripcion": "Muestra cuántos alumnos y profesores se han registrado entre dos fechas.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
     "grupo": "Avisos y agenda",
     "titulo": "Auditorios y salas",
     "ruta": "espacios",
@@ -4584,6 +4650,17 @@
     "modulo": "Acceso seguro",
     "condicional": true,
     "descripcion": "Llaves MCP: genera, consulta y revoca las llaves con las que un asistente de IA usa Traza FI.",
+    "centro": null,
+    "rutas_centro": []
+   },
+   {
+    "grupo": "Administración",
+    "titulo": "Registros por fechas",
+    "ruta": "registros",
+    "clave": "registros",
+    "modulo": "Registros por fechas",
+    "condicional": true,
+    "descripcion": "Muestra cuántos alumnos y profesores se han registrado entre dos fechas.",
     "centro": null,
     "rutas_centro": []
    },
