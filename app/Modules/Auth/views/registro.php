@@ -3,6 +3,7 @@
 <?php if($flash): ?><p role="status" class="flash flash-<?= e($flash['tipo']) ?>"><?= e($flash['mensaje']) ?></p><?php endif; ?>
 <form method="post" action="<?= url('registro') ?>" class="formulario">
 <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
+<div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>Deja este campo vacío<input name="comentario_adicional" type="text" tabindex="-1" autocomplete="off"></label></div>
 <label>Nombre completo<input name="nombre" type="text" autocomplete="name" required maxlength="120"><small>Como aparece en tu credencial de la UAEMéx: nombre(s) y apellidos.</small></label>
 <label id="bloque-cuenta">Número de cuenta<input name="cuenta" id="cuenta" type="text" inputmode="numeric" autocomplete="off" pattern="[0-9A-Za-z ]{5,12}" maxlength="12" required><small>El de tu credencial de alumno. Lo comparamos con el padrón de Servicios Escolares de la Facultad.</small></label>
 <fieldset id="bloque-profesor" hidden style="border:1px solid var(--gris-200,#ddd);border-radius:8px;padding:12px">
