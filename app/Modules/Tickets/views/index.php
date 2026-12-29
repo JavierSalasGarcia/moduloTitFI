@@ -1,6 +1,9 @@
 <div class="barra-acciones">
   <nav class="pestanas" aria-label="Bandejas">
     <a class="pestana<?= $bandeja === 'mios' ? ' activa' : '' ?>" href="<?= url('tickets?vista=' . $vistaFiltro) ?>">Enviadas por mí</a>
+    <?php if ($meEligieron): ?>
+      <a class="pestana<?= $bandeja === 'dirigidos' ? ' activa' : '' ?>" href="<?= url('tickets?bandeja=dirigidos&vista=' . $vistaFiltro) ?>">Dirigidas a mí</a>
+    <?php endif; ?>
     <?php if ($esStaff): ?>
       <a class="pestana<?= $bandeja === 'recibidos' ? ' activa' : '' ?>" href="<?= url('tickets?bandeja=recibidos&vista=' . $vistaFiltro) ?>">Por atender</a>
     <?php endif; ?>
@@ -11,7 +14,7 @@
 
 <details class="ux-disclosure"><summary>Organizar por prioridad</summary><a href="<?= url('tickets?vista=matriz') ?>">Abrir matriz de prioridades</a></details>
 <nav class="grupo-chips" aria-label="Filtro" style="margin-bottom:12px">
-  <?php $base = 'tickets?' . ($bandeja === 'recibidos' ? 'bandeja=recibidos&' : ''); ?>
+  <?php $base = 'tickets?' . ($bandeja !== 'mios' ? 'bandeja=' . $bandeja . '&' : ''); ?>
   <a class="chip<?= $vistaFiltro === 'activos' ? ' estado-en_atencion' : '' ?>" href="<?= url($base . 'vista=activos') ?>">En seguimiento</a>
   <a class="chip<?= $vistaFiltro === 'cerrados' ? ' estado-en_atencion' : '' ?>" href="<?= url($base . 'vista=cerrados') ?>">Finalizadas</a>
 </nav>
@@ -26,7 +29,7 @@
           <th>Folio</th>
           <th>Asunto</th>
           <th class="oculta-movil">Categoría</th>
-          <th class="oculta-movil"><?= $bandeja === 'recibidos' ? 'Solicitante' : 'Atiende' ?></th>
+          <th class="oculta-movil"><?= $bandeja !== 'mios' ? 'Solicitante' : 'Atiende' ?></th>
           <th>Estado</th>
           <th class="oculta-movil">Mi cuadrante</th>
           <th class="oculta-movil">Actualización</th>
@@ -38,7 +41,7 @@
             <td class="monoespacio"><?= e($t['folio']) ?></td>
             <td><a href="<?= url('tickets/' . $t['id']) ?>"><?= e($t['asunto']) ?></a></td>
             <td class="oculta-movil"><?= e($t['categoria']) ?></td>
-            <td class="oculta-movil"><?= e($t[$bandeja === 'recibidos' ? 'solicitante' : 'destino']) ?></td>
+            <td class="oculta-movil"><?= e($t[$bandeja !== 'mios' ? 'solicitante' : 'destino']) ?></td>
             <td><span class="chip estado-<?= e($t['estado']) ?>"><?= e(\App\Core\InterfaceUi::status($t['estado'])) ?></span></td>
             <td class="oculta-movil">
               <?php if ($t['mi_cuadrante']): ?>

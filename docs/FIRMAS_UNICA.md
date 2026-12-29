@@ -53,8 +53,8 @@ Hay quien no tiene habilitadas las notificaciones: todo envío a firma avisa **e
   Titulación, Posgrado y Constancias mandan el suyo, con sus propios servicios.
 - En una ruta en orden, a cada persona le llega cuando es su turno. Varios documentos de un mismo envío van en un solo correo; en los
   oficios, a lo más un correo por hora. Quien se manda algo a sí mismo no recibe aviso.
-- **A quien envió a firma** (`AvisoFirma::aCreador`, 29-dic-2026): notificación en Traza FI, sin correo, cuando ya firmaron todos o alguien
-  rechaza; no si lo cerró esa misma persona. El motivo se lee en la solicitud. En reinscripciones, el alumno recibe la suya al devolverse,
+- **A quien envió a firma** (`AvisoFirma::aCreador`, 29-dic-2026): notificación en Traza FI cuando ya firmaron todos (sin correo) o alguien
+  rechaza (con correo); no si lo cerró esa misma persona. El motivo se lee en la solicitud. En reinscripciones, el alumno recibe la suya al devolverse,
   autorizarse o no autorizarse (`Reinscripciones::avisar`). Prueba: `php tools/prueba_avisos_firma.php`.
 - **En vacaciones no sale correo a nadie** (`CalendarioEscolar::enVacaciones`): queda `retenido` en `avisos_firma` (migración 137) y sale con
   las primeras visitas al sitio después del periodo, uno por persona y solo con lo que siga sin firmar. La notificación en Traza FI no espera.

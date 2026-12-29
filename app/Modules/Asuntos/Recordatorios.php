@@ -59,7 +59,7 @@ final class Recordatorios
             if ($reserva->rowCount() === 1) {
                 // Texto genérico: se ve en la pantalla bloqueada y el caso es de acceso restringido.
                 Notificaciones::crear((string) $c['email'], 'Seguimiento pendiente',
-                    'Llegó la fecha de seguimiento que programaste en el ' . ($c['oficina'] === 'OF' ? 'ticket ' : 'caso ') . (int) $c['id'] . '. Ábrelo para atenderlo.', url(self::ruta($c)), 'asuntos');
+                    'Llegó la fecha de seguimiento que programaste en el ' . ($c['oficina'] === 'OF' ? 'ticket ' : 'caso ') . (int) $c['id'] . '. Ábrelo para atenderlo.', url(self::ruta($c)), 'asuntos', null, true);
             }
         }
     }

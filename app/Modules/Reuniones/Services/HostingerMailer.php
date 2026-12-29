@@ -45,11 +45,17 @@ final class HostingerMailer implements MailerInterface
         if ($response === false) { curl_close($ch); return false; }
         $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
-        return in_array($status, [200, 204], true);
+        $ok = in_array($status, [200, 204], true);
+        if ($ok) \App\Core\CorreoAviso::contar(count($para) + count($cc));
+        return $ok;
     }
+
+    /** @var array<string,string> buzón ya consultado en esta petición */
+    private static array $buzones = [];
 
     private function mailboxId(string $token, string $remitente): ?string
     {
+        if (isset(self::$buzones[$remitente])) return self::$buzones[$remitente];
         $ch = curl_init('https://api.mail.hostinger.com/api/v1/me');
         curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 20, CURLOPT_HTTPHEADER => ["Authorization: Bearer {$token}", 'Content-Type: application/json']]);
         $response = curl_exec($ch);
@@ -57,7 +63,7 @@ final class HostingerMailer implements MailerInterface
         curl_close($ch);
         if ($status !== 200 || !$response) return null;
         foreach ((array) (json_decode($response, true)['data']['mailboxes'] ?? []) as $mailbox) {
-            if (strcasecmp((string) ($mailbox['address'] ?? ''), $remitente) === 0) return (string) ($mailbox['resourceId'] ?? '');
+            if (strcasecmp((string) ($mailbox['address'] ?? ''), $remitente) === 0) return self::$buzones[$remitente] = (string) ($mailbox['resourceId'] ?? '');
         }
         return null;
     }

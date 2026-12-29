@@ -28,7 +28,8 @@ final class TicketsController extends Controller
     {
         $u = Auth::usuario();
         $esStaff = Auth::tieneRol('admin', 'titular', 'operativo');
-        $bandeja = ($_GET['bandeja'] ?? '') === 'recibidos' && $esStaff ? 'recibidos' : 'mios';
+        $meEligieron = (bool) Database::valor("SELECT 1 FROM ticket_destinatarios WHERE destinatario_type = 'usuario' AND destinatario_id = ? LIMIT 1", [Auth::id()]);
+        $bandeja = match ($_GET['bandeja'] ?? '') { 'recibidos' => $esStaff ? 'recibidos' : 'mios', 'dirigidos' => $meEligieron ? 'dirigidos' : 'mios', default => 'mios' };
         $vista   = in_array($_GET['vista'] ?? '', ['cerrados', 'matriz'], true) ? $_GET['vista'] : 'activos';
 
         if ($vista === 'matriz') {
@@ -52,6 +53,17 @@ final class TicketsController extends Controller
                   ORDER BY FIELD(t.estado,'abierto','en_atencion','resuelto','cerrado','rechazado'), t.actualizado_en DESC",
                 [Auth::id(), Auth::departamentoId()]
             );
+        } elseif ($bandeja === 'dirigidos') {
+            $tickets = Database::todas(
+                "SELECT t.*, COALESCE(c.nombre, 'Canal directo') AS categoria, u.nombre AS solicitante, tc.cuadrante AS mi_cuadrante
+                   FROM tickets t
+                   LEFT JOIN ticket_categorias c ON c.id = t.categoria_id
+                   JOIN usuarios u ON u.id = t.usuario_id
+                   LEFT JOIN ticket_clasificaciones tc ON tc.ticket_id = t.id AND tc.usuario_id = ?
+                  WHERE EXISTS (SELECT 1 FROM ticket_destinatarios td WHERE td.ticket_id = t.id AND td.destinatario_type = 'usuario' AND td.destinatario_id = ?) AND {$filtroEstado}
+                  ORDER BY t.actualizado_en DESC",
+                [Auth::id(), Auth::id()]
+            );
         } else {
             $tickets = Database::todas(
                 "SELECT t.*, COALESCE(c.nombre, 'Canal directo') AS categoria, d.nombre AS destino,
@@ -71,6 +83,7 @@ final class TicketsController extends Controller
             'bandeja' => $bandeja,
             'vistaFiltro' => $vista,
             'esStaff' => $esStaff,
+            'meEligieron' => $meEligieron,
             'tickets' => $tickets,
         ]);
     }
@@ -223,7 +236,9 @@ final class TicketsController extends Controller
             }
         }
 
-        PorHacer::avisar(PorHacer::departamento($destino), 'Ticket por atender: ' . $folio, 'Llegó a tu departamento la solicitud ' . $folio . '. Ábrela para revisarla y atenderla.', 'tickets/' . $id, 'tickets');
+        $atienden = PorHacer::departamento($destino);
+        PorHacer::avisar(array_diff(self::destinatarios($id), $atienden), 'Te enviaron una solicitud: ' . $folio, Auth::usuario()['nombre'] . ' te eligió como destinatario de la solicitud ' . $folio . '. Ábrela para leerla y responder.', 'tickets/' . $id, 'tickets');
+        PorHacer::avisar($atienden, 'Ticket por atender: ' . $folio, 'Llegó a tu departamento la solicitud ' . $folio . '. Ábrela para revisarla y atenderla.', 'tickets/' . $id, 'tickets');
         flash('exito', "Solicitud {$folio} enviada. En esta pantalla puedes ver el área responsable y seguir su atención.");
         redirigir('tickets/' . $id);
     }
@@ -232,10 +247,10 @@ final class TicketsController extends Controller
     {
         $t = $this->obtenerPropio((int) $id);
         $eventos = Database::todas(
-            'SELECT ev.*, u.nombre AS autor, d.nombre AS depto_autor
+            'SELECT ev.*, u.nombre AS autor, COALESCE(d.nombre, "") AS depto_autor
                FROM ticket_eventos ev
                JOIN usuarios u ON u.id = ev.usuario_id
-               JOIN departamentos d ON d.id = u.departamento_id
+               LEFT JOIN departamentos d ON d.id = u.departamento_id
               WHERE ev.ticket_id = ? ORDER BY ev.creado_en, ev.id',
             [$t['id']]
         );
@@ -299,8 +314,8 @@ final class TicketsController extends Controller
                 [$t['id'], Auth::id(), $texto]
             );
             Database::ejecutar('UPDATE tickets SET actualizado_en = NOW() WHERE id = ?', [$t['id']]);
-            // Escribe quien lo pidió: lo lee quien atiende. Escribe quien atiende: lo lee quien lo pidió.
-            PorHacer::avisar((int) $t['usuario_id'] === (int) Auth::id() ? PorHacer::departamento((int) $t['depto_destino_id']) : (int) $t['usuario_id'],
+            // Lo leen quien lo pidió, quienes eligió como destinatarios y, si no lo escribió alguien del área, quienes atienden.
+            PorHacer::avisar(array_merge([(int) $t['usuario_id']], self::destinatarios((int) $t['id']), $this->atiendeTicket($t) ? [] : PorHacer::departamento((int) $t['depto_destino_id'])),
                 'Comentario nuevo en el ticket ' . $t['folio'], 'Hay un comentario nuevo en el ticket ' . $t['folio'] . '. Ábrelo para leerlo.', 'tickets/' . $t['id'], 'tickets');
         }
         redirigir('tickets/' . $t['id']);
@@ -424,7 +439,13 @@ final class TicketsController extends Controller
         return 0;
     }
 
-    /** Solo el solicitante o el departamento destino ven el ticket. */
+    /** Personas que quien lo creó eligió en «Para» o «CC». @return int[] */
+    private static function destinatarios(int $ticketId): array
+    {
+        return array_map('intval', array_column(Database::todas("SELECT destinatario_id FROM ticket_destinatarios WHERE ticket_id = ? AND destinatario_type = 'usuario'", [$ticketId]), 'destinatario_id'));
+    }
+
+    /** Ven el ticket quien lo creó, las personas que eligió como destinatarias y el departamento que atiende. */
     private function obtenerPropio(int $id): array
     {
         $t = Database::una(
@@ -438,7 +459,7 @@ final class TicketsController extends Controller
         );
         $esDestino = $t && (int) $t['depto_destino_id'] === Auth::departamentoId()
                      && Auth::tieneRol('admin', 'titular', 'operativo');
-        if (!$t || ((int) $t['usuario_id'] !== Auth::id() && !$esDestino && !Auth::tieneRol('admin'))) {
+        if (!$t || ((int) $t['usuario_id'] !== Auth::id() && !$esDestino && !Auth::tieneRol('admin') && !in_array((int) Auth::id(), self::destinatarios((int) $t['id']), true))) {
             http_response_code(404);
             View::render('errores/404', ['titulo' => 'No encontrado']);
             exit;
@@ -466,10 +487,7 @@ final class TicketsController extends Controller
         }
 
         // Validar acceso: creador del ticket, destinatarios específicos, o miembros del departamento destino
-        $esDestinatario = Database::valor(
-            "SELECT COUNT(*) FROM ticket_destinatarios WHERE ticket_id = ? AND usuario_id = ?",
-            [$archivo['ticket_id'], $u['id']]
-        ) > 0;
+        $esDestinatario = in_array((int) $u['id'], self::destinatarios((int) $archivo['ticket_id']), true);
 
         $esStaffDepto = (int)$archivo['depto_destino_id'] === Auth::departamentoId()
                         && Auth::tieneRol('admin', 'titular', 'operativo');

@@ -64,7 +64,11 @@ Todo evento que deja a una persona algo por hacer (leer, revisar, firmar, aproba
 ```
 
 - Se llama después de guardar (y del `commit`). Sale al terminar la respuesta; omite a quien hizo la acción y a las cuentas inactivas, y no
-  se repite mientras la misma siga sin leer. No envía correo.
+  se repite mientras la misma siga sin leer.
+- También manda un correo (`App\Core\CorreoAviso`): se detiene en 800 destinatarios en 24 horas (`correos_conteo` cuenta todo lo que sale por
+  `HostingerMailer`), espera al regreso de vacaciones, omite lo que ya se leyó y junta en uno lo que una persona tenga en espera. A más de 30
+  personas no sale correo. Si el módulo ya manda el suyo, pasa `false` como último argumento.
+- Quien llama directo a `Notificaciones::crear()` lo pide con `correo: true`.
 - La ruta debe poder abrirla quien la recibe. El texto es genérico: puede verse en la pantalla bloqueada.
 - `PorHacer::departamento($id)` da a quienes atienden un departamento; `subdireccion()`, a quien ocupa la Subdirección Académica.
 - Las firmas usan `App\Core\AvisoFirma`; los flujos que además mandan correo ya crean la notificación (`Correo::enviar` de Titulación,

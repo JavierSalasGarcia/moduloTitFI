@@ -12,7 +12,8 @@ use Throwable;
  */
 final class Notificaciones
 {
-    public static function crear(string $email, string $titulo, string $cuerpo, ?string $enlace = null, string $origen = 'plataforma', ?int $tramiteId = null): int
+    /** @param bool $correo además un correo, cuando a la persona le toca hacer algo y nadie más se lo manda (App\Core\CorreoAviso) */
+    public static function crear(string $email, string $titulo, string $cuerpo, ?string $enlace = null, string $origen = 'plataforma', ?int $tramiteId = null, bool $correo = false): int
     {
         $email = strtolower(trim($email));
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -25,6 +26,9 @@ final class Notificaciones
             );
             // También al teléfono o computadora donde la persona activó las notificaciones push.
             Push::aCorreo($email, $titulo, $cuerpo, 'notificaciones/' . $id);
+            if ($correo) {
+                \App\Core\CorreoAviso::encolar($id);   // con tope diario y espera en vacaciones
+            }
             return $id;
         } catch (Throwable $e) {
             error_log('Notificaciones: no se registró: ' . $e->getMessage());

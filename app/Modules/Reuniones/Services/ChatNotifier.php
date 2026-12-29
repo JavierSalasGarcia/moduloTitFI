@@ -15,7 +15,7 @@ final class ChatNotifier
             'SELECT id, usuario_id, correo FROM reuniones_participantes WHERE reunion_id = ? AND id <> ? AND estado_invitacion <> \'revocada\'',
             [$reunionId, $emisorId]
         );
-        \App\Core\PorHacer::avisar(array_filter(array_column($participantes, 'usuario_id')), ($tipo === 'urgente' ? 'Mensaje urgente: ' : 'Mensaje nuevo: ') . $asunto, 'Hay un mensaje en el chat de la reunión. Ábrela para leerlo.', 'reuniones/' . $reunionId, 'reuniones');
+        \App\Core\PorHacer::avisar(array_filter(array_column($participantes, 'usuario_id')), ($tipo === 'urgente' ? 'Mensaje urgente: ' : 'Mensaje nuevo: ') . $asunto, 'Hay un mensaje en el chat de la reunión. Ábrela para leerlo.', 'reuniones/' . $reunionId, 'reuniones', false);
         foreach ($participantes as $p) {
             $token = $repositorio->generarTokenExterno((int) $p['id']);
             $enlace = url('reuniones/invitacion/' . rawurlencode($token));

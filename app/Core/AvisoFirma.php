@@ -53,7 +53,7 @@ final class AvisoFirma
     }
 
     /**
-     * Notificación en Traza FI (sin correo) a quien envió a firma una solicitud de Firmas: ya firmaron todos o alguien la rechazó.
+     * Notificación en Traza FI a quien envió a firma una solicitud de Firmas: ya firmaron todos (sin correo) o alguien la rechazó (con correo).
      * El motivo del rechazo se lee en la solicitud, no viaja en la notificación.
      */
     public static function aCreador(int $solicitudId, bool $rechazo): bool
@@ -67,7 +67,7 @@ final class AvisoFirma
             [$titulo, $texto] = $rechazo
                 ? ['Rechazaron firmar: ' . $s['titulo'], $quien . ' rechazó firmar «' . $s['titulo'] . '».' . ($s['modo'] === 'secuencial' ? ' La solicitud se detuvo.' : '') . ' Puede leer el motivo en la solicitud.']
                 : ['Ya firmaron todos: ' . $s['titulo'], 'Ya firmaron todas las personas de «' . $s['titulo'] . '». El documento firmado está en la solicitud.'];
-            Despues::agregar(static fn() => Notificaciones::crear((string) $s['email'], $titulo, $texto, 'firmas/' . $solicitudId, 'firmas'));
+            Despues::agregar(static fn() => Notificaciones::crear((string) $s['email'], $titulo, $texto, 'firmas/' . $solicitudId, 'firmas', null, $rechazo));
             return true;
         } catch (\Throwable $e) {
             error_log('Aviso de firma: ' . $e->getMessage());
@@ -122,8 +122,8 @@ final class AvisoFirma
         }
         $_SESSION['_avisos_firma_en'] = time();
         try {
-            if (!CalendarioEscolar::enVacaciones() && AccessControl::internal(static fn() => Database::valor("SELECT 1 FROM avisos_firma WHERE estado = 'retenido' LIMIT 1") || CorreoRetenido::hay())) {
-                Despues::agregar(static fn() => AccessControl::internal(static fn() => self::enviarRetenidos() + CorreoRetenido::enviar()));
+            if (!CalendarioEscolar::enVacaciones() && AccessControl::internal(static fn() => Database::valor("SELECT 1 FROM avisos_firma WHERE estado = 'retenido' LIMIT 1") || CorreoRetenido::hay() || CorreoAviso::hay())) {
+                Despues::agregar(static fn() => AccessControl::internal(static fn() => self::enviarRetenidos() + CorreoRetenido::enviar() + CorreoAviso::enviar()));
             }
         } catch (\Throwable $e) {
             error_log('Aviso de firma: ' . $e->getMessage());

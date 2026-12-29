@@ -8,29 +8,34 @@ use App\Modules\Notificaciones\Notificaciones;
 /**
  * Regla del sitio (docs/DIRECTIVAS_DEL_RESPONSABLE.md, sección 2): cuando a alguien le toca hacer algo (leer, revisar, firmar, aprobar,
  * responder, corregir), le llega una notificación en Traza FI. Esta es la forma de crearla para personas con cuenta: queda en su bandeja,
- * suma al círculo y sale al teléfono de quien activó las notificaciones. No envía correo.
+ * suma al círculo y sale al teléfono de quien activó las notificaciones. Además manda un
+ * correo (CorreoAviso: tope diario y espera en vacaciones), salvo que vaya a más de MASIVO personas o quien llama ya mande el suyo.
  *
  * Se crea después de responder, nunca para quien hizo la acción ni para cuentas inactivas, y no se repite mientras la misma siga sin leer.
  * El texto es genérico: sin contenido privado, porque puede verse en la pantalla bloqueada de un teléfono.
  */
 final class PorHacer
 {
+    /** Con más personas que estas es un envío masivo: solo notificación; el correo se manda desde otra cuenta. */
+    private const MASIVO = 30;
+
     /** @param int|int[] $usuarios ids de cuenta de quienes tienen algo por hacer */
-    public static function avisar(int|array $usuarios, string $titulo, string $cuerpo, string $ruta, string $origen): void
+    public static function avisar(int|array $usuarios, string $titulo, string $cuerpo, string $ruta, string $origen, bool $correo = true): void
     {
         $ids = array_values(array_unique(array_filter(array_map('intval', (array) $usuarios), static fn(int $i): bool => $i > 0 && $i !== (int) Auth::id())));
         if (!$ids) {
             return;
         }
-        Despues::agregar(static function () use ($ids, $titulo, $cuerpo, $ruta, $origen): void {
-            AccessControl::internal(static function () use ($ids, $titulo, $cuerpo, $ruta, $origen): void {
+        $correo = $correo && count($ids) <= self::MASIVO;
+        Despues::agregar(static function () use ($ids, $titulo, $cuerpo, $ruta, $origen, $correo): void {
+            AccessControl::internal(static function () use ($ids, $titulo, $cuerpo, $ruta, $origen, $correo): void {
                 foreach (Database::todas('SELECT email FROM usuarios WHERE activo = 1 AND id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', $ids) as $u) {
                     $email = strtolower(trim((string) $u['email']));
                     if (Database::valor('SELECT 1 FROM notificaciones WHERE email = ? AND titulo = ? AND cuerpo = ? AND enlace = ? AND leida_en IS NULL LIMIT 1',
                         [$email, mb_substr($titulo, 0, 200), $cuerpo, $ruta])) {
                         continue;
                     }
-                    Notificaciones::crear($email, $titulo, $cuerpo, $ruta, $origen);
+                    Notificaciones::crear($email, $titulo, $cuerpo, $ruta, $origen, null, $correo);
                 }
             });
         });

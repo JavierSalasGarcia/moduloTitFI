@@ -72,7 +72,7 @@ final class MinutasService
             $enlace=rtrim((string)App::config('app.url_publica', 'https://fingenieria.mx'), '/')
                 .'/reuniones/historial/'.$token;
             $texto='La minuta de “'.$m['asunto'].'” está disponible.' ."\n\n".'Fecha: '.$m['fecha']."\n".'Compartida por: '.($m['subido_por_email']?:$m['autor'])."\n\n".'Consulta esta minuta y tu historial de reuniones compartidas contigo:'."\n".$enlace."\n\n".'No necesitas una cuenta en Traza FI. El enlace es privado y no debe compartirse.';
-            \App\Core\PorHacer::avisar(\App\Core\PorHacer::deCorreos([$p['email']]),'Minuta disponible: '.$m['asunto'],'Compartieron contigo la minuta de una reunión. Ábrela para leerla.','reuniones/historial/'.$token,'reuniones');
+            \App\Core\PorHacer::avisar(\App\Core\PorHacer::deCorreos([$p['email']]),'Minuta disponible: '.$m['asunto'],'Compartieron contigo la minuta de una reunión. Ábrela para leerla.','reuniones/historial/'.$token,'reuniones', false);
             try { $enviado=$mailer->enviar($p['email'],'Minuta · '.$m['asunto'],$texto); } catch (\Throwable $e) { $enviado=false; }
             if ($enviado) { $ok++; Database::ejecutar('UPDATE reuniones_minuta_presentes SET enviado=NOW() WHERE minuta_id=? AND email=?',[$id,$p['email']]); }
         }

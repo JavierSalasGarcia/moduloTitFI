@@ -2,7 +2,7 @@
 declare(strict_types=1);
 /**
  * Regla «a quien le toca hacer algo, le llega una notificación» (App\Core\PorHacer), contra la base LOCAL.
- * Uso: php tools/prueba_por_hacer.php     Crea registros de prueba y los borra al terminar. No manda correo a personas.
+ * Uso: php tools/prueba_por_hacer.php     Crea registros de prueba y los borra al terminar. No manda correo a personas: exige que esta copia no tenga llave de correo.
  */
 require dirname(__DIR__) . '/app/bootstrap.php';
 \App\Core\App::cargarConfiguracion();
@@ -83,6 +83,50 @@ try {
     $accion($jefe, $t, 'tickets', 'rechazar', [(string) $tk], ['motivo' => 'x']);
     $ok('rechazo: avisa a quien lo pidió', array_keys($nuevas()) === [$p1]);
 
+    // Correo que acompaña: solo se comprueba si esta copia no tiene la llave de correo (queda en storage/logs/avisos-correos.log).
+    if ((string) \App\Core\App::config('correo.api_token', '') === '' && \App\Core\App::config('app.debug')) {
+        $habil = '2026-10-14';
+        $estado = static fn(string $titulo): array => array_column(Database::todas('SELECT a.estado FROM avisos_correo a JOIN notificaciones n ON n.id = a.notificacion_id WHERE n.titulo = ? ORDER BY a.id', [$titulo]), 'estado');
+        Database::ejecutar("UPDATE avisos_correo a JOIN notificaciones n ON n.id = a.notificacion_id SET a.estado = 'omitido' WHERE n.id > ?", [$inicio]);
+        $sesion($p1);
+        PorHacer::avisar([$p2, $p3], $marca . '-C', 'x', 'perfil', 'prueba');
+        PorHacer::avisar([$p2], $marca . '-S', 'x', 'perfil', 'prueba', false);
+        $nuevas();
+        if (\App\Core\CalendarioEscolar::enVacaciones()) {
+            $ok('correo: en vacaciones espera', $estado($marca . '-C') === ['pendiente', 'pendiente']);
+        } else {
+            Database::ejecutar("UPDATE avisos_correo a JOIN notificaciones n ON n.id = a.notificacion_id SET a.estado = 'pendiente' WHERE n.titulo = ?", [$marca . '-C']);
+        }
+        $ok('correo: no se encola si el módulo ya manda el suyo', $estado($marca . '-S') === []);
+        $antes = Database::una("SELECT enviados FROM correos_conteo WHERE hora = DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00')");
+        \App\Core\CorreoAviso::contar(\App\Core\CorreoAviso::TOPE);
+        $ok('correo: al llegar al tope no sale y queda en espera', \App\Core\CorreoAviso::enviar(40, $habil) === 0 && $estado($marca . '-C') === ['pendiente', 'pendiente']);
+        Database::ejecutar("UPDATE correos_conteo SET enviados = ? WHERE hora = DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00')", [(int) ($antes['enviados'] ?? 0)]);
+        Database::ejecutar('UPDATE notificaciones SET leida_en = NOW() WHERE titulo = ? AND email = ?', [$marca . '-C', strtolower((string) Database::valor('SELECT email FROM usuarios WHERE id = ?', [$p2]))]);
+        \App\Core\CorreoAviso::enviar(40, $habil);
+        $e = $estado($marca . '-C');
+        sort($e);
+        $ok('correo: sale a quien no lo ha leído y se omite lo ya leído', $e === ['enviado', 'omitido']);
+        $muchos = array_map('intval', array_column(Database::todas("SELECT id FROM usuarios WHERE activo = 1 AND email LIKE '%@%' ORDER BY id LIMIT 40"), 'id'));
+        PorHacer::avisar($muchos, $marca . '-M', 'x', 'perfil', 'prueba');
+        $nuevas();
+        $ok('correo: un envío a más de 30 personas solo deja la notificación', count($muchos) > 31 && $estado($marca . '-M') === []);
+    } else {
+        echo "  --   correo: no se probó, esta copia tiene llave de correo\n";
+    }
+
+    $accion($p1, $t, 'tickets', 'crear', [], ['asunto' => $marca, 'descripcion' => 'dirigida', 'para_type' => ['departamento', 'usuario'], 'para_id' => [(string) $titular['departamento_id'], (string) $p2]]);
+    $tk2 = (string) Database::valor("SELECT id FROM tickets WHERE asunto = ? AND descripcion = 'dirigida'", [$marca]);
+    $n = $nuevas();
+    $ok('ticket dirigido a una persona: también le avisa', isset($n[$p2], $n[$jefe]) && count($n[$p2]) === 1);
+    $accion($p2, $t, 'tickets', 'comentar', [$tk2], ['contenido' => 'x']);
+    $n = $nuevas();
+    $ok('la persona elegida puede abrirlo y responder', isset($n[$p1], $n[$jefe]) && !isset($n[$p2]));
+    $antes = (int) Database::valor('SELECT COUNT(*) FROM ticket_eventos WHERE ticket_id = ?', [(int) $tk2]);
+    @$accion($p3, $t, 'tickets', 'comentar', [$tk2], ['contenido' => 'x']);
+    $ok('quien no fue elegido sigue sin verlo', (int) Database::valor('SELECT COUNT(*) FROM ticket_eventos WHERE ticket_id = ?', [(int) $tk2]) === $antes);
+    $nuevas();
+
     $c = \App\Modules\Comisiones\ComisionesController::class;
     $accion($jefe, $c, 'comisiones', 'crear', [], ['titulo' => $marca, 'descripcion' => 'x', 'depto' => (string) $titular['departamento_id'], 'profesores' => [$p1, $p2]]);
     $com = (int) Database::valor('SELECT id FROM comisiones WHERE titulo = ?', [$marca]);
@@ -141,6 +185,7 @@ try {
         Database::ejecutar('DELETE FROM reuniones_participantes WHERE reunion_id = ?', [$reu]);
         Database::ejecutar('DELETE FROM reuniones WHERE id = ?', [$reu]);
     }
+    Database::ejecutar("DELETE a FROM avisos_correo a JOIN notificaciones n ON n.id = a.notificacion_id WHERE n.id > ?", [$inicio]);
     Database::ejecutar("DELETE FROM notificaciones WHERE id > ? AND origen IN ('prueba', 'tickets', 'comisiones', 'reuniones')", [$inicio]);
 }
 echo $fallas ? "\n$fallas falla(s).\n" : "\nTodo bien.\n";

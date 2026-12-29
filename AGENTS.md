@@ -28,7 +28,7 @@ Los secretos y datos personales nuevos se cifran en reposo con `App\Core\Cifrado
 
 **Firmas: un solo lugar.** Todo documento, constancia u oficio que espera la firma de alguien (coordinaciones, Subdirector Académico, Director, profesores, alumnos) se concentra en `/firmas` → «Por firmar», sin importar el departamento o módulo de origen. Un módulo con flujo de firma declara `por_firmar` en su manifiesto y no crea bandejas ni entradas de menú propias; leer `docs/FIRMAS_UNICA.md`.
 
-**Notificar siempre a quien le toca (regla de todo el sitio, 2026-12-29):** todo evento que deje a alguien algo por hacer (leer, revisar, firmar, aprobar, responder, corregir) le crea una notificación en Traza FI con `App\Core\PorHacer::avisar()`, solo a esa persona y sin correo. Leer «Notificar a quien le toca hacer algo» en `docs/GUIA_MODULOS.md`; prueba: `php tools/prueba_por_hacer.php`.
+**Notificar siempre a quien le toca (regla de todo el sitio, 2026-12-29):** todo evento que deje a alguien algo por hacer (leer, revisar, firmar, aprobar, responder, corregir) le crea una notificación en Traza FI con `App\Core\PorHacer::avisar()`, solo a esa persona; va con un correo, con tope diario y espera en vacaciones. Leer «Notificar a quien le toca hacer algo» en `docs/GUIA_MODULOS.md`; prueba: `php tools/prueba_por_hacer.php`.
 
 **Tipos de firma:** toda pantalla de firma muestra firma electrónica (deshabilitada hasta que `App\Core\FirmaElectronica::autorizada()` sea verdadero) y firma autógrafa (garabato). En Firmas el garabato se superpone sin QR ni trama y deja huella SHA-256 verificable en `/verificar-pdf`; leer `docs/FIRMA_AUTOGRAFA_DOCUMENTOS.md`.
 

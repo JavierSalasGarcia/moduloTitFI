@@ -416,7 +416,7 @@ final class MetasController extends Controller
         if ($t && !empty($t['email'])) {
             \App\Modules\Notificaciones\Notificaciones::crear($t['email'], 'Evidencia por revisar: meta ' . $e['meta_id'],
                 (Comisiones::aprobada($e) ? 'La comisión de ' : '') . Puestos::nombre($e['puesto']) . ' envió la evidencia de ' . $e['anio'] . '-T' . $e['trimestre'] . '. Revísala y acéptala o regrésala con observaciones.',
-                'metas/entrega/' . (int) $e['id'], 'metas');
+                'metas/entrega/' . (int) $e['id'], 'metas', null, true);
         }
         unset($_SESSION['_pendientes']);
         flash('exito', 'Evidencia enviada. ' . (Comisiones::aprobada($e) ? 'La coordinación la revisará.' : 'La ' . Puestos::nombre(Puestos::validador($e['puesto'])) . ' la revisará.'));
@@ -452,7 +452,7 @@ final class MetasController extends Controller
                 ($acepta ? 'Evidencia aceptada: meta ' : 'Evidencia con observaciones: meta ') . $e['meta_id'],
                 $acepta ? 'Se aceptó la evidencia de ' . $e['anio'] . '-T' . $e['trimestre'] . '.'
                     : 'Se regresó la evidencia de ' . $e['anio'] . '-T' . $e['trimestre'] . " con estas observaciones:\n\n" . $this->post('observaciones'),
-                'metas/entrega/' . (int) $e['id'], 'metas');
+                'metas/entrega/' . (int) $e['id'], 'metas', null, true);
         }
         flash('exito', $acepta ? 'Evidencia aceptada.' : 'Evidencia regresada con observaciones.');
         redirigir('metas/entrega/' . (int) $e['id']);

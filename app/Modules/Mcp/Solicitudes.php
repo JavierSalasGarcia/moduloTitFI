@@ -78,7 +78,7 @@ final class Solicitudes
         }
         Audit::record('mcp::solicitud', 'correcto');
         foreach (self::quienesResuelven() as $correo) {
-            Notificaciones::crear($correo, 'Solicitud de llave MCP', Auth::usuario()['nombre'] . ' solicita una llave MCP para usar Traza FI con un asistente. Motivo: ' . $motivo, 'seguridad/llaves-mcp', 'mcp');
+            Notificaciones::crear($correo, 'Solicitud de llave MCP', Auth::usuario()['nombre'] . ' solicita una llave MCP para usar Traza FI con un asistente. Motivo: ' . $motivo, 'seguridad/llaves-mcp', 'mcp', null, true);
         }
     }
 

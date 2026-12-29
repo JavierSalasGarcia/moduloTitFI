@@ -229,7 +229,7 @@ final class Comisiones
         if ($t && !empty($t['email'])) {
             Notificaciones::crear($t['email'], 'Alguien se propuso para una comisión de metas',
                 Solicitudes::nombreCompleto($uid) . ' se propuso como ' . mb_strtolower(self::PAPELES[$papel]) . ' para la comisión de ' . self::titulo($e) . '. Revísalo y, si quieres, invítalo.',
-                'metas/tarea/' . (int) $e['id'] . '#comision', 'metas');
+                'metas/tarea/' . (int) $e['id'] . '#comision', 'metas', null, true);
         }
     }
 

@@ -13,6 +13,10 @@ final class PendientesTickets
     {
         $u = Auth::usuario();
         $r = [];
+        $n = (int) Database::valor("SELECT COUNT(DISTINCT t.id) FROM tickets t JOIN ticket_destinatarios d ON d.ticket_id = t.id AND d.tipo = 'para' AND d.destinatario_type = 'usuario' AND d.destinatario_id = ? WHERE t.estado IN ('abierto','en_atencion')", [$u['id']]);
+        if ($n > 0) {
+            $r[] = ['tipo' => 'Ticket', 'texto' => $n . ' solicitud(es) dirigida(s) a ti', 'enlace' => 'tickets?bandeja=dirigidos', 'fecha' => null];
+        }
         if (in_array($u['rol'], ['alumno', 'profesor'], true)) {
             $n = (int) Database::valor("SELECT COUNT(*) FROM tickets WHERE usuario_id = ? AND estado IN ('abierto','en_atencion')", [$u['id']]);
             if ($n > 0) {

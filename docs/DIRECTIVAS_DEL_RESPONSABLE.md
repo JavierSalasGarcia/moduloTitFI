@@ -23,9 +23,12 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 
 - **Siempre que a alguien le toque hacer algo, le llega una notificación en Traza FI** (29-dic-2026): leer un aviso, revisar o firmar un
   documento, aprobar, responder, corregir. Vale para todo módulo, actual o nuevo. Se crea en el momento del evento con
-  `App\Core\PorHacer::avisar()` (sin correo; `docs/GUIA_MODULOS.md`), a quien le toca y a nadie más. Tenga o no activadas las del
+  `App\Core\PorHacer::avisar()` (`docs/GUIA_MODULOS.md`), a quien le toca y a nadie más. Tenga o no activadas las del
   teléfono, cuenta en el círculo al entrar. Lo abierto a todas las cuentas (encuestas, votaciones de concursos) aparece en «Pendientes» y
   suma al círculo, pero no manda notificación al teléfono de todos mientras él no lo pida.
+- **La notificación va con un correo** (29-dic-2026), porque apenas se están registrando las personas. La cuenta admite 1000 correos al día:
+  estos avisos se detienen en 800 en 24 horas y el resto espera, para que siempre salgan códigos, accesos y firmas. **Los envíos masivos (más de
+  30 personas) no mandan correo desde Traza FI**: él los manda desde otra cuenta, como los de comisión de DIDEPA.
 - **Nunca se envía correo al profesorado en periodo vacacional, por ningún motivo.** Se deja preparado y se envía cuando él lo pide.
 - **Todo envío a firma avisa también por correo**, porque hay quien no tiene habilitadas las notificaciones de Traza (24-dic-2026). En
   vacaciones ese correo no sale a nadie: espera al regreso (`docs/FIRMAS_UNICA.md`). Lo mismo todos los de Titulación, Posgrado,
@@ -102,7 +105,7 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 | Mis clases: relación de asistencia | El profesor la ve en PDF y la manda a su propia firma en «Firmas» | No avisa a nadie ni se envía a Servicios Escolares |
 | Mis clases: calificación del parcial | La anota el alumno si quiere; la ve tutoría (Subdirección) para apoyarlo durante el semestre | No es la calificación oficial ni la ve el profesor |
 | Reunión con un grupo de destinatarios | Invita a todos los miembros. Queda en borrador; al confirmar la convocatoria, les envía correo | No avisa a nadie mientras es borrador |
-| Solicitud (`/tickets`) a un grupo | Registra a todos como destinatarios | **No envía correo.** Se rechaza si ningún destinatario tiene área; se resuelve agregando un área en «Para» |
+| Solicitud (`/tickets`) a un grupo | Registra a todos como destinatarios; cada uno puede abrirla y responder | Notificación a todos y correo si son 30 o menos. Se rechaza si ningún destinatario tiene área; se resuelve agregando un área en «Para» |
 | Grupos de destinatarios | Se crean una vez y se reutilizan, en el sitio y por MCP | No se llenan solos con el NAB o el CAP registrados en Estructura académica |
 | Correo a un grupo (por MCP) | Da la lista para Outlook y un borrador editable en el chat | Traza FI no lo envía: lo manda la persona desde su Outlook |
 

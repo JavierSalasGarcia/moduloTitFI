@@ -77,7 +77,7 @@ final class Cambios
         Audit::record('perfil::cambio_solicitado', 'correcto', implode(', ', array_keys($nuevo)));
         $nombre = (string) (Auth::usuario()['nombre'] ?? '');
         foreach (self::correosValidadores() as $correo) {
-            Notificaciones::crear($correo, 'Cambio de perfil por validar', $nombre . ' pidió cambiar datos de su perfil. Revísalo en Mi perfil → Cambios por validar.', 'perfil/cambios', 'perfil');
+            Notificaciones::crear($correo, 'Cambio de perfil por validar', $nombre . ' pidió cambiar datos de su perfil. Revísalo en Mi perfil → Cambios por validar.', 'perfil/cambios', 'perfil', null, true);
         }
     }
 

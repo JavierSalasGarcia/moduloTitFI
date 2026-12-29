@@ -120,7 +120,7 @@
             <div>
               <p class="evento-meta">
                 <strong><?= e($ev['autor']) ?></strong>
-                <small class="texto-suave">· <?= e($ev['depto_autor']) ?> · <?= e(fecha_corta($ev['creado_en'])) ?></small>
+                <small class="texto-suave"><?= $ev['depto_autor'] !== '' ? '· ' . e($ev['depto_autor']) : '' ?> · <?= e(fecha_corta($ev['creado_en'])) ?></small>
                 <?php if ($ev['estado_nuevo']): ?>
                   <span class="chip estado-<?= e($ev['estado_nuevo']) ?>"><?= e(str_replace('_', ' ', $ev['estado_nuevo'])) ?></span>
                 <?php endif; ?>

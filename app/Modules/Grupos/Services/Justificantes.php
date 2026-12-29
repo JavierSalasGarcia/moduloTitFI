@@ -304,13 +304,13 @@ final class Justificantes
     private static function avisarArea(array $area, int $id, string $titulo, string $texto): void
     {
         if (!empty($area['firmante']['email'])) {
-            Notificaciones::crear((string) $area['firmante']['email'], $titulo, $texto, 'oficios-justificantes/' . $id, 'grupos');
+            Notificaciones::crear((string) $area['firmante']['email'], $titulo, $texto, 'oficios-justificantes/' . $id, 'grupos', null, true);
         }
     }
 
     private static function avisarAlumno(array $j, string $titulo, string $texto): void
     {
-        Notificaciones::crear((string) $j['alumno_email'], $titulo, $texto, 'herramientas/mis-asistencias/justificante/' . (int) $j['id'], 'grupos');
+        Notificaciones::crear((string) $j['alumno_email'], $titulo, $texto, 'herramientas/mis-asistencias/justificante/' . (int) $j['id'], 'grupos', null, true);
     }
 
     // ------------------------------------------------------------------ decisión

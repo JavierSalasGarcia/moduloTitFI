@@ -552,7 +552,7 @@ final class Reinscripciones
         }
     }
 
-    /** Notificación en Traza FI al alumno, sin correo. Las observaciones se leen en la solicitud, no viajan en la notificación. */
+    /** Notificación en Traza FI y correo al alumno. Las observaciones se leen en la solicitud, no viajan en la notificación. */
     private static function avisar(array $s, string $estado): void
     {
         $de = $s['tipo'] === 'baja_temporal' ? 'baja temporal' : 'altas y bajas (' . $s['ambito_nombre'] . ')';
@@ -563,7 +563,7 @@ final class Reinscripciones
         };
         $id = (int) $s['id'];
         $correo = (string) $s['alumno_email'];
-        \App\Core\Despues::agregar(static fn() => \App\Modules\Notificaciones\Notificaciones::crear($correo, $titulo, $texto, 'reinscripciones/solicitudes/' . $id, 'reinscripciones'));
+        \App\Core\Despues::agregar(static fn() => \App\Modules\Notificaciones\Notificaciones::crear($correo, $titulo, $texto, 'reinscripciones/solicitudes/' . $id, 'reinscripciones', null, true));
     }
 
     private static function nuevoCodigo(): string

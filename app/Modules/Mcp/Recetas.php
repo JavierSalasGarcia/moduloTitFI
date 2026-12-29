@@ -52,7 +52,7 @@ Traza FI no tiene mensajes privados: escribirle a alguien es abrir una solicitud
    - cc_type y cc_id: lo mismo para quienes reciben copia (opcional)
    - asunto y descripcion: obligatorios
    - prioridad: "baja", "media" o "alta"
-3. El ticket se dirige al área del primer destinatario. Los archivos adjuntos solo se agregan en el navegador.
+3. El ticket lo atiende el área del primer destinatario; las personas elegidas también pueden abrirlo y responder, y a todas les llega notificación y correo. Los archivos adjuntos solo se agregan en el navegador.
 4. Resultado: redirige al ticket creado; la respuesta llega a Notificaciones y a «Enviadas por mí».
 T,
             ],

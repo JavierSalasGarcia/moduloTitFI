@@ -125,7 +125,9 @@ final class FirmaUaemex
             ($vencida ? 'Tu firma electrónica UAEMéx venció el ' : 'Tu firma electrónica UAEMéx vence el ') . self::fechaLarga($vigencia)
                 . '; renuévala en ' . self::URL . ' y actualiza la fecha en Mi perfil. Es la firma con la que se firman las actas en el SICDE de Servicios Escolares.',
             url('perfil') . '#firma-uaemex',
-            'perfil'
+            'perfil',
+            null,
+            true
         );
         Audit::record('perfil::fise_aviso', 'correcto', 'Cuenta ' . $usuarioId . ' · vigencia ' . $vigencia);
         return true;
