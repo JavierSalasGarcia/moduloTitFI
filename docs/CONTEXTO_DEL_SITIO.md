@@ -633,3 +633,8 @@ dentro del chat antes de guardarlos como borrador; muestra el PDF real. Sin migr
 
 `Perfil/views/index.php` y `PerfilController::tratamiento()`: el botón de guardar solo sale si falta el grado o el género («Guardar grado» si solo falta
 el grado, que es opcional); si no cambió nada, el mensaje lo dice en vez de confirmar. «Solicitar un cambio» sale abierto cuando ya hay género. Sin migración.
+
+### Correos a grupos en el MCP (2026-12-28)
+
+`Mcp/GruposCorreo`, `Mcp/LienzoCorreo`, `Mcp/lienzo/correo.html`, MCP 1.17.0 (`docs/MCP.md`, «Correos a grupos»): identifica grupos (profesores de un programa,
+Cuerpos Académicos, coordinadores, alumnos según permisos…), da la lista para Outlook y un borrador editable en el chat. No envía. Sin migración. Manual pendiente.

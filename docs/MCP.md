@@ -13,7 +13,7 @@ dueña de la llave pueda hacer en el navegador. Código: `app/Modules/Mcp/` (`Se
 - La llave actúa como su dueño. Cada lectura y cada acción se ejecuta con el mismo `Router` del sitio: roles, concesiones,
   reglas internas de cada módulo, CSRF y auditoría son los de siempre. El MCP no tiene consultas propias a la base ni
   permisos propios: lo que la persona no ve en el navegador tampoco lo ve aquí.
-- Siete herramientas para todos (más las dos del lienzo de oficios, ver abajo): `trazafi_personas` y `trazafi_receta` (ver «Personas y grupos» y «Recetas»), `trazafi_inicio` (cuenta, menú y pendientes), `trazafi_buscar` (encontrar una función),
+- Siete herramientas para todos (más las dos de correos a grupos y las dos del lienzo de oficios, ver abajo): `trazafi_personas` y `trazafi_receta` (ver «Personas y grupos» y «Recetas»), `trazafi_inicio` (cuenta, menú y pendientes), `trazafi_buscar` (encontrar una función),
   `trazafi_rutas` (todas las rutas de un módulo), `trazafi_abrir` (leer una página: texto, tablas, enlaces y formularios con
   sus campos) y `trazafi_enviar` (ejecutar una acción, es decir, enviar un formulario).
 - Confirmación en dos pasos: la primera llamada a `trazafi_enviar` no ejecuta nada y devuelve un código de seis caracteres
@@ -40,6 +40,24 @@ Es la única herramienta que consulta la base sin pasar por una ruta, porque el 
 estos filtros. Sus reglas: correo verificado; al alumnado solo lo encuentra el personal (admin, titular, operativo,
 coordinador); contratación y semestre, solo el personal; devuelve nombre, correo, rol, área, cargos vigentes y programas, nunca
 expedientes ni trámites; en auditoría (`mcp::personas`) quedan los filtros usados, no el nombre buscado. De 25 a 100 resultados.
+
+## Correos a grupos (`GruposCorreo.php`, `LienzoCorreo.php`, `lienzo/correo.html`, 2026-12-28)
+
+«Manda un correo a todos los profesores de la Maestría en Inteligencia Artificial»: el asistente identifica el grupo, da la lista para Outlook y prepara un
+borrador que la persona edita. **Traza FI no envía ni guarda el correo.**
+
+- `trazafi_grupos`: profesores por programa, nivel o toda la Facultad (con filtro de contratación para el personal), propedéutico e inglés, Cuerpos Académicos, NAB, CAP,
+  comités curriculares, coordinadores, personal de un área, grupos de destinatarios guardados y alumnos. Entrega `Nombre <correo>; …` o solo nombres, y el saludo.
+- Un grupo se da por identificado solo si el nombre coincide completo con uno; si no, devuelve los parecidos y el asistente pregunta. Un grupo vacío se dice, no se inventa.
+- **Profesores:** se juntan las cuentas y el directorio del último periodo (fichas sin cuenta), una fila por persona y un solo correo, de preferencia `@uaemex.mx`.
+  Dos cuentas de personal con el mismo nombre completo se unen solo si a lo más una es `@uaemex.mx`; al alumnado nunca se le une por nombre.
+- **Quién obtiene qué** (decisión del responsable, 2026-12-28): grupos de profesores y personal, toda cuenta que no sea solo de alumno. Alumnos: la administración y el titular o
+  asistente de la Subdirección Académica, cualquiera; cada coordinación, los de su programa; cada profesor, los aceptados en sus grupos. Al alumnado no le aparecen las herramientas.
+  De un grupo guardado se omiten los alumnos si la cuenta no puede obtener a todo el alumnado.
+- `trazafi_correo_lienzo`: destinatarios (fichas con «×» y buscador), Para o CCO (CCO si son más de diez), asunto, saludo y mensaje, con botones para copiar cada parte. Lo editado
+  se comparte con el asistente. Donde no hay lienzos, llega como texto. Samy puede dejarlo en Borradores de Outlook con `cco`.
+- En vacaciones avisa que al profesorado no se le envía correo.
+- Consulta la base sin pasar por una ruta, como `trazafi_personas`. En auditoría (`mcp::grupos`, `mcp::correo`) quedan la clave del grupo y cuántas personas, nunca nombres ni el mensaje.
 
 ## Recetas (`trazafi_receta`, `Recetas.php`)
 
@@ -116,7 +134,7 @@ si uno coincide con dos, la vista previa los muestra con su correo y no permite 
 - Los formularios deben seguir siendo formularios HTML normales (campos con `name`): así el MCP puede leerlos y enviarlos.
 - La regla de `docs/ASISTENTE_JEV_GEMINI.md` (ningún modelo recibe registros) sigue vigente para el asistente de la página de
   inicio. El MCP es la excepción deliberada: el modelo lo usa una persona autorizada, con su propia llave y sus propios permisos.
-- No agregar más herramientas que consulten la base directamente ni que salten el `Router`; `trazafi_personas` es la excepción documentada arriba.
+- No agregar más herramientas que consulten la base directamente ni que salten el `Router`; `trazafi_personas` y los correos a grupos son las excepciones documentadas arriba.
 
 ## Prueba de punta a punta
 

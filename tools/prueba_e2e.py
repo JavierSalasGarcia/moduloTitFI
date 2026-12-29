@@ -141,7 +141,15 @@ def con_llave(base, llave, limite):
     c, r = m.rpc("tools/list")
     nombres = sorted(t["name"] for t in r.get("result", {}).get("tools", []))
     lienzo = [x for x in nombres if x.startswith("trazafi_oficio_")]     # solo quien redacta oficios de la Subdirección Académica
-    anota([x for x in nombres if x not in lienzo] == ["trazafi_abrir", "trazafi_buscar", "trazafi_enviar", "trazafi_inicio", "trazafi_personas", "trazafi_receta", "trazafi_rutas"] and lienzo in ([], ["trazafi_oficio_lienzo", "trazafi_oficio_vista"]), s, "tools/list ofrece las siete herramientas y, si toca, el lienzo", ", ".join(nombres))
+    correo = [x for x in nombres if x in ("trazafi_correo_lienzo", "trazafi_grupos")]     # todos menos quien solo es alumno
+    anota([x for x in nombres if x not in lienzo + correo] == ["trazafi_abrir", "trazafi_buscar", "trazafi_enviar", "trazafi_inicio", "trazafi_personas", "trazafi_receta", "trazafi_rutas"] and lienzo in ([], ["trazafi_oficio_lienzo", "trazafi_oficio_vista"]) and len(correo) in (0, 2), s, "tools/list ofrece las siete herramientas y, si toca, los lienzos", ", ".join(nombres))
+    if correo:
+        c, r = m.rpc("resources/read", {"uri": "ui://trazafi/correo-lienzo.html"})
+        anota("trazafi-correo-lienzo" in (r.get("result", {}).get("contents") or [{}])[0].get("text", ""), s, "El borrador de correo a un grupo se entrega completo")
+        c, texto, err, det = m.usar("trazafi_grupos", grupo="profesores:MIAA")
+        anota(not err and "profesores:MIAA" in texto, s, "trazafi_grupos da un grupo de profesores", det)
+        c, texto, err, det = m.usar("trazafi_grupos", grupo="Cuerpo Académico zzzz")
+        anota(not err and "Ningún grupo" in texto, s, "trazafi_grupos no inventa un grupo que no existe", det)
     if lienzo:
         c, r = m.rpc("resources/read", {"uri": "ui://trazafi/oficio-lienzo.html"})
         pagina = (r.get("result", {}).get("contents") or [{}])[0]

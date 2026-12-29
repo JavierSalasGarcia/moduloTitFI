@@ -60,7 +60,8 @@ se hace cuando el responsable del sitio lo pide.
 
 ## Por decidir
 
-- **Correo a un grupo de destinatarios** (propuesto el 2026-12-23): vista previa, confirmación, registro y bloqueo de envíos al profesorado en
+- **Manual del MCP:** falta agregar los correos a grupos (`trazafi_grupos`, `trazafi_correo_lienzo`), cuando el responsable pida actualizar la ayuda.
+- **Envío de correo a un grupo desde el sitio** (propuesto el 2026-12-23; por MCP ya hay lista y borrador desde el 2026-12-28, sin envío): vista previa, confirmación, registro y bloqueo de envíos al profesorado en
   vacaciones, en el sitio y por MCP. Hoy solo la convocatoria de reunión envía correo.
 - **NAB y CAP como destinatarios:** los núcleos registrados están casi vacíos; hace falta la lista de integrantes.
 

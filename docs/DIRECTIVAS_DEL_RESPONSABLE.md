@@ -99,7 +99,7 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 | Reunión con un grupo de destinatarios | Invita a todos los miembros. Queda en borrador; al confirmar la convocatoria, les envía correo | No avisa a nadie mientras es borrador |
 | Solicitud (`/tickets`) a un grupo | Registra a todos como destinatarios | **No envía correo.** Se rechaza si ningún destinatario tiene área; se resuelve agregando un área en «Para» |
 | Grupos de destinatarios | Se crean una vez y se reutilizan, en el sitio y por MCP | No se llenan solos con el NAB o el CAP registrados en Estructura académica |
-| Correo libre a un grupo | No existe; propuesto, sin aprobar | — |
+| Correo a un grupo (por MCP) | Da la lista para Outlook y un borrador editable en el chat | Traza FI no lo envía: lo manda la persona desde su Outlook |
 
 - **Acuerdos de evaluación, asistencia y justificantes** (`docs/ACUERDOS_DE_EVALUACION.md`): el grupo firma en 8 días; el QR del alumno es uno
   por semestre; en Teams se cuenta presente a quien estuvo al menos el 50 % del tiempo promedio; el justificante se pide a más tardar una semana después
@@ -130,6 +130,8 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 - **El alumnado no recibe datos de otros alumnos** en ninguna lista, en el sitio ni por MCP (`BuscadorPersonas::soloAlumno` y `sinCompaneros`).
   La restricción es solo para cuentas cuyo único papel es alumno: **a personal, coordinaciones y profesorado no se les reduce nada**. Toda lista
   nueva de personas usa ese filtro, y en el servidor también se valida lo que se recibe.
+- **Correos a grupos** (2026-12-28): `trazafi_grupos` y `trazafi_correo_lienzo` dan la lista para Outlook y un borrador editable; Traza FI no envía. Los correos de alumnos: la
+  administración, el Subdirector Académico y su asistente, todos; cada coordinación, los de su programa; cada profesor, los de sus grupos; el alumnado, ninguno.
 - **El lienzo de oficios se abre siempre** que se pide redactar un oficio, sin que la persona lo mencione (2026-12-27).
 - Lo leído del sitio se entrega marcado como texto ajeno. No recomendar la aprobación automática de acciones en el asistente.
 
