@@ -21,7 +21,8 @@ final class AccessControl
     public static function reset(): void { self::$ready=null; self::$pending=[]; }
     public static function isUaemexEmail(string $email): bool
     {
-        return Auth::normalizarCorreoInstitucional($email) !== null;
+        // Sin «+algo» (usuario+prueba@…): apunta al mismo buzón y permitiría abrir varias cuentas con un solo correo.
+        return !str_contains($email, '+') && Auth::normalizarCorreoInstitucional($email) !== null;
     }
     public static function ready(): bool
     {

@@ -212,8 +212,8 @@ final class PadronAlumnos
             throw new InvalidArgumentException('Escribe el nombre completo (entre 5 y 120 caracteres).');
         }
         $correo = \App\Core\Auth::normalizarCorreoInstitucional($email);
-        if ($correo === null) {
-            throw new InvalidArgumentException('El correo debe ser institucional (@uaemex.mx o un subdominio).');
+        if ($correo === null || str_contains($correo, '+')) {
+            throw new InvalidArgumentException('El correo debe ser el institucional (@uaemex.mx o un subdominio), sin agregados con «+».');
         }
         $cambios = [];
         if ($correo !== strtolower((string) $u['email'])) {

@@ -272,7 +272,7 @@ final class AuthController extends Controller
             $sinCuenta = AccessControl::internal(fn (): bool => \App\Core\Identidad::usuarioPorCorreo($email) === null);
             if ($sinCuenta) {
                 unset($_SESSION['login_flujo']);
-                $institucional = AccessControl::isUaemexEmail($email);
+                $institucional = Auth::normalizarCorreoInstitucional($email) !== null;
                 if ($institucional) {
                     $_SESSION['_registro_email'] = $email;
                 }

@@ -32,7 +32,7 @@ final class RegistroController extends Controller
         if (trim((string)($_POST['comentario_adicional']??''))!=='') { Audit::record('registro_automatico_detenido','denegado'); flash('error','No se pudo completar el registro. Vuelve a cargar la página e inténtalo de nuevo.'); redirigir('registro'); }
         [$gradoEnNombre, $nombre] = \App\Core\Persona::separarGrado($this->post('nombre')); $email=Auth::normalizarCorreoInstitucional((string)($_POST['email']??''))??''; $password=(string)($_POST['clave']??''); $grado=mb_substr(trim((string)($_POST['grado']??'')),0,30)?:null; if ($grado===null && $gradoEnNombre!=='') { $grado=$gradoEnNombre; } $genero=in_array(($_POST['genero']??''),['masculino','femenino','no_binario'],true)?$_POST['genero']:null;
         if ($nombre==='' || mb_strlen($nombre)>120 || strlen($email)>120 || !AccessControl::isUaemexEmail($email) || $genero===null || strlen($password)<10 || strlen($password)>72 || $password!==($_POST['confirmacion']??'')) {
-            flash('error','Revisa tu nombre, correo UAEMEX y las contraseñas: se admite uaemex.mx y cualquiera de sus subdominios; las contraseñas deben coincidir y tener entre 10 y 72 caracteres.'); redirigir('registro');
+            flash('error','Revisa tu nombre, correo UAEMEX y las contraseñas: se admite uaemex.mx y cualquiera de sus subdominios, sin agregados con «+»; las contraseñas deben coincidir y tener entre 10 y 72 caracteres.'); redirigir('registro');
         }
         // «Soy profesor»: solo si el nombre coincide con una ficha libre del directorio. Si además estudia un posgrado, debe elegirlo.
         $fichaId = null; $posgradoId = null;

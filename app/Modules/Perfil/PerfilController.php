@@ -288,7 +288,7 @@ final class PerfilController extends Controller
         $id = (int) Auth::id();
         $nuevo = Auth::normalizarCorreoInstitucional((string) ($_POST['email'] ?? ''));
         if ($nuevo === null || !AccessControl::isUaemexEmail($nuevo)) {
-            flash('error', 'Escribe un correo institucional válido (uaemex.mx).');
+            flash('error', 'Escribe tu correo institucional (uaemex.mx) como te lo asignó la Universidad, sin agregados con «+».');
         } elseif ($nuevo === strtolower((string) (Auth::usuario()['email'] ?? ''))) {
             flash('error', 'Ese ya es tu correo.');
         } elseif (AccessControl::limited('cambio-correo:' . $id, 5, 3600)) {
