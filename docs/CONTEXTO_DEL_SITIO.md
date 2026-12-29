@@ -669,3 +669,8 @@ la cuenta y lo anota en auditoría (`registro_automatico_detenido`). No quitarlo
 
 `Oficios/Services/Listado` (`docs/OFICIOS.md`, «Lista de oficios»): en «Emitir oficio» y «Firmar en lote» cada lote es un renglón que se abre al pulsarlo, y en
 «Por firmar» un lote es un solo pendiente. Se ordena por creación, fecha del oficio o número; ya no hay tope de 300. MCP 1.19.1. Sin migración.
+
+### Número de cuenta por correo verificado (migración 149, 2026-12-29)
+
+`alumnos_correos` (solo índices ciegos) y `PadronAlumnos::asignarPorCorreo`: al verificar su correo, el alumno recibe el número de cuenta que le corresponde y solo revisa sus
+datos. En `/registro` el número es opcional. Se carga con `tools/cargar_correos_alumnos.py`. `docs/PADRON_ALUMNOS.md`.

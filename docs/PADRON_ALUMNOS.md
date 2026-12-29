@@ -39,10 +39,25 @@ en «Validar registros» y se compara solo en cuanto verifica (`RegistroControll
 
 ## Dónde lo captura el alumno
 
-- **Registro** (`/registro`): campo obligatorio, salvo para quien marca «Soy profesor(a)», a quien no se le pide.
+- **Registro** (`/registro`): campo opcional (desde el 29 dic 2026); no se le pide a quien marca «Soy profesor(a)».
 - **Mi perfil** (`/perfil#numero-cuenta`): para las cuentas que ya existían o si se rechazó. Mientras falte, cada
   página muestra una franja (no ventana emergente) que lleva al perfil (`layouts/app.php`, `PadronAlumnos::faltaEnSesion`).
   No es un dato obligatorio de `DatosRequeridos`: no bloquea el sitio.
+
+## Número de cuenta por correo (migración 149, 29 dic 2026)
+
+`alumnos_correos` relaciona el buzón de cada alumno con su número de cuenta. Solo guarda índices ciegos: el número se lee del padrón, ya cifrado.
+`@alumno.uaemex.mx` y `@uaemex.mx` cuentan como el mismo buzón.
+
+- **Al verificar el correo** (nunca antes, para no revelar el número a quien escriba un correo ajeno), `PadronAlumnos::asignarPorCorreo` registra
+  el número si la cuenta no tiene uno validado o rechazado. Exige dos palabras del nombre en común con el padrón; si no, o si otra cuenta ya
+  tiene ese número, queda en «Validar registros». Si el alumno escribió uno que no coincidió, lo sustituye y guarda el anterior cifrado.
+- **Qué hace el alumno:** revisar en el aviso de arriba que su número, nombre y plan estén bien y, si no, enviar «¿Tus datos no son correctos?»
+  (`/reinscripciones/datos`). Si su correo no está en la relación, lo escribe en Mi perfil, como antes.
+- **Carga:** `python tools/cargar_correos_alumnos.py <libro.xlsx>` (`--simular` solo cuenta). Omite los dudosos de la hoja «Por revisar», lo que no
+  coincide con el padrón en número y nombre, y lo que se contradice. Repetible; conviene cada semestre, después de cargar el padrón. También lo aplica a las cuentas
+  ya verificadas sin número. No envía correos.
+- Prueba local: `php tools/prueba_correos_alumnos.php`.
 
 ## Validación
 

@@ -6,7 +6,7 @@ if ($cita === null) return;
 <?php if (!$cita['verificado']): ?>
 <div class="cuenta-franja reins-banner reins-urgente" role="alert">
   <span><strong>Fecha de reinscripción <?= e($cita['periodo']) ?></strong> de <strong><?= e($cita['nombre']) ?></strong>: <strong class="reins-valor">Pendiente</strong></span>
-  <span>Para ver la fecha y hora de tu reinscripción te falta verificar tu correo<?= ['sin_cuenta' => ' y después registrar tu número de cuenta', 'en_revision' => '; al hacerlo se comprobará tu número de cuenta'][$cita['estado']] ?? '' ?>.</span>
+  <span>Para ver la fecha y hora de tu reinscripción te falta verificar tu correo<?= ['sin_cuenta' => '; al hacerlo buscaremos tu número de cuenta con ese correo', 'en_revision' => '; al hacerlo se comprobará tu número de cuenta'][$cita['estado']] ?? '' ?>.</span>
   <a class="btn btn-mini reins-boton" href="<?= url('cuenta/verificar') ?>">Urgente: verifica tu correo</a>
 </div>
 <?php elseif ($cita['estado'] === 'validada'): ?>
@@ -25,7 +25,7 @@ if ($cita === null) return;
 <?php else: ?>
 <div class="cuenta-franja reins-banner reins-urgente" role="alert">
   <span><strong>Fecha de reinscripción <?= e($cita['periodo']) ?></strong> de <strong><?= e($cita['nombre']) ?></strong>: <strong class="reins-valor">Pendiente</strong></span>
-  <span>Sin tu número de cuenta validado no podrás saber la fecha y hora de tu reinscripción.</span>
+  <span>Falta tu número de cuenta validado. Escríbelo en tu perfil: sin él no podrás saber la fecha y hora de tu reinscripción.</span>
   <a class="btn btn-mini reins-boton" href="<?= url('perfil') ?>#numero-cuenta">Urgente: valida tu número de cuenta</a>
 </div>
 <?php endif; ?>

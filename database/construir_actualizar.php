@@ -111,6 +111,7 @@ $fuentes = [
     'migrations/146_acreditaciones_comision_y_cedulas.sql',
     'migrations/147_ayuda_videos.sql',
     'migrations/148_pagos_examenes_profesor.sql',
+    'migrations/149_correos_alumnos.sql',
 ];
 
 /** Sentencias de las fuentes que no son repetibles por sí mismas: se ejecutan solo si hace falta. */

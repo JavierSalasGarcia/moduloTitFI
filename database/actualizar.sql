@@ -4,7 +4,7 @@
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (109 fuentes, en orden).
+-- a partir de las migraciones (110 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -4969,5 +4969,19 @@ CREATE TABLE IF NOT EXISTS pex_profesores (
   confirmado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY ix_pex_profesor (profesor_id),
   CONSTRAINT fk_pex_profesor_ficha FOREIGN KEY (profesor_id) REFERENCES profesores (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/149_correos_alumnos.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Relación entre el correo institucional de cada alumno y su número de cuenta, para registrarlo solo al verificar el correo
+-- (docs/PADRON_ALUMNOS.md, «Número de cuenta por correo»). Solo índices ciegos: ni el correo ni el número se guardan aquí en claro;
+-- el número se lee del padrón, que ya está cifrado. Solo estructura. Repetible.
+
+CREATE TABLE IF NOT EXISTS alumnos_correos (
+  correo_indice CHAR(64) CHARACTER SET ascii NOT NULL PRIMARY KEY COMMENT 'Índice ciego del buzón (uaemex.mx y alumno.uaemex.mx son el mismo)',
+  cuenta_indice CHAR(64) CHARACTER SET ascii NOT NULL COMMENT 'El mismo índice de alumnos_padron.cuenta_indice',
+  actualizado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_alumno_correo_cuenta (cuenta_indice)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 

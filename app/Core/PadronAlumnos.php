@@ -14,6 +14,7 @@ final class PadronAlumnos
 {
     private const CTX_CUENTA = 'alumnos_padron.cuenta';
     private const CTX_HUELLA = 'alumnos_padron.nombre_huella';
+    private const CTX_CORREO = 'alumnos_correos.correo';
 
     /** Sin espacios, guiones ni ceros a la izquierda: «0244096» y «244096» son la misma cuenta. */
     public static function normalizarCuenta(string $cuenta): string
@@ -178,6 +179,131 @@ final class PadronAlumnos
         }
         Audit::record($esCambio ? 'padron::cuenta_cambiada' : 'padron::cuenta_declarada', $estado, $esCambio && $porAdministracion ? 'Cambio hecho por la administración' : '');
         return $estado;
+    }
+
+    // ------------------------------------------------------------------ número de cuenta por correo institucional (migración 149)
+
+    /** Índice ciego del buzón. @alumno.uaemex.mx y @uaemex.mx son el mismo buzón del alumno; cualquier otro dominio se compara completo. */
+    private static function indiceCorreo(string $correo): string
+    {
+        $c = Identidad::normalizar($correo);
+        return Cifrado::indiceCiego(preg_replace('/@(alumno\.)?uaemex\.mx$/', '', $c) ?? $c, self::CTX_CORREO);
+    }
+
+    /**
+     * Carga la relación correo → número de cuenta. Repetible: cada buzón y cada número quedan una sola vez, con el último valor. Solo entra
+     * lo que coincide con el padrón (número y nombre) y no se contradice dentro de la lista. Después lo aplica a las cuentas ya verificadas.
+     * @param array<int,array{0:string,1:string,2:string}> $filas correo, número de cuenta y nombre
+     * @return array{leidos:int,guardados:int,sin_padron:int,nombre_distinto:int,invalidos:int,repetidos:int,cuentas_asignadas:int,cuentas_en_revision:int}
+     */
+    public static function cargarCorreos(array $filas): array
+    {
+        $r = ['leidos' => count($filas), 'guardados' => 0, 'sin_padron' => 0, 'nombre_distinto' => 0, 'invalidos' => 0, 'repetidos' => 0, 'cuentas_asignadas' => 0, 'cuentas_en_revision' => 0];
+        $huellas = [];
+        foreach (Database::todas('SELECT DISTINCT cuenta_indice, nombre_huella FROM alumnos_padron') as $p) {
+            $huellas[(string) $p['cuenta_indice']][(string) $p['nombre_huella']] = true;
+        }
+        $porCorreo = $porCuenta = [];
+        foreach ($filas as [$correo, $cuenta, $nombre]) {
+            if (!AccessControl::isUaemexEmail(Identidad::normalizar($correo)) || !self::cuentaValida($cuenta)) {
+                $r['invalidos']++;
+                continue;
+            }
+            $indice = self::indice($cuenta);
+            if (!isset($huellas[$indice])) {
+                $r['sin_padron']++;
+            } elseif (!isset($huellas[$indice][self::indiceNombre($nombre)])) {
+                $r['nombre_distinto']++;
+            } else {
+                $c = self::indiceCorreo($correo);
+                $porCorreo[$c][$indice] = true;
+                $porCuenta[$indice][$c] = true;
+            }
+        }
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $borra = $pdo->prepare('DELETE FROM alumnos_correos WHERE correo_indice = ? OR cuenta_indice = ?');
+            $pone = $pdo->prepare('INSERT INTO alumnos_correos (correo_indice, cuenta_indice) VALUES (?, ?)');
+            foreach ($porCorreo as $c => $indices) {
+                $indice = (string) array_key_first($indices);
+                if (count($indices) > 1 || count($porCuenta[$indice]) > 1) {
+                    $r['repetidos']++;
+                    continue;
+                }
+                $borra->execute([(string) $c, $indice]);
+                $pone->execute([(string) $c, $indice]);
+                $r['guardados']++;
+            }
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+        foreach (Database::todas(
+            "SELECT u.id FROM usuarios u LEFT JOIN alumno_cuentas c ON c.usuario_id = u.id
+              WHERE u.rol = 'alumno' AND u.activo = 1 AND (c.usuario_id IS NULL OR c.estado = 'pendiente')"
+        ) as $u) {
+            $estado = self::asignarPorCorreo((int) $u['id']);
+            $r['cuentas_asignadas'] += $estado === 'validada' ? 1 : 0;
+            $r['cuentas_en_revision'] += $estado === 'pendiente' ? 1 : 0;
+        }
+        Audit::record('padron::correos_cargados', 'correcto', $r['guardados'] . ' correos con número de cuenta; ' . $r['cuentas_asignadas'] . ' cuentas lo recibieron');
+        return $r;
+    }
+
+    /**
+     * Registra el número de cuenta que corresponde al correo ya verificado del alumno, si no tiene uno validado o rechazado. El nombre de la
+     * cuenta debe compartir al menos dos palabras con el del padrón (basta un nombre y un apellido); si no, o si otra cuenta ya tiene ese
+     * número, queda en revisión. @return ?string 'validada', 'pendiente' o null si no hay nada que registrar
+     */
+    public static function asignarPorCorreo(int $usuarioId): ?string
+    {
+        try {
+            $u = Database::una("SELECT nombre, email FROM usuarios WHERE id = ? AND rol = 'alumno' AND activo = 1", [$usuarioId]);
+            if (!$u || !Identidad::verificado($usuarioId) || (Profesores::declaracion($usuarioId)['estado'] ?? '') === 'pendiente') {
+                return null;
+            }
+            $actual = self::deUsuario($usuarioId);
+            if ($actual && $actual['estado'] !== 'pendiente') {
+                return null;
+            }
+            $indice = (string) (Database::valor('SELECT cuenta_indice FROM alumnos_correos WHERE correo_indice = ?', [self::indiceCorreo((string) $u['email'])]) ?: '');
+            $fila = $indice === '' ? null : Database::una(
+                "SELECT * FROM alumnos_padron WHERE cuenta_indice = ?
+                 ORDER BY (periodo_termino = '' AND periodo_baja = '' AND fecha_baja IS NULL) DESC, periodo_inicio DESC LIMIT 1", [$indice]
+            );
+            if (!$fila) {
+                return null;
+            }
+            $cuenta = (string) Cifrado::descifrar($fila['cuenta'], self::CTX_CUENTA . '#' . $indice);
+            $nombre = (string) Cifrado::descifrar($fila['nombre'], 'alumnos_padron.nombre#' . $indice);
+            $comunes = array_intersect(array_unique(explode(' ', self::huellaNombre((string) $u['nombre']))), explode(' ', self::huellaNombre($nombre)));
+            $motivo = count($comunes) < 2 ? 'nombre_distinto' : '';
+            if (Database::valor("SELECT 1 FROM alumno_cuentas WHERE cuenta_indice = ? AND estado = 'validada' AND usuario_id <> ?", [$indice, $usuarioId])) {
+                $motivo = 'otra_cuenta';
+            }
+            if ($motivo !== '' && $actual) {
+                return null;   // lo que declaró ya espera revisión: no se toca
+            }
+            $estado = $motivo === '' ? 'validada' : 'pendiente';
+            $anterior = $actual && $actual['cuenta_indice'] !== $indice
+                ? Cifrado::cifrar((string) $actual['cuenta'], 'alumno_cuentas.cuenta_anterior#' . $usuarioId) : null;
+            Database::ejecutar(
+                'INSERT INTO alumno_cuentas (usuario_id, cuenta, cuenta_indice, estado, origen, padron_id, motivo, cuenta_anterior) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                 ON DUPLICATE KEY UPDATE cuenta = VALUES(cuenta), cuenta_indice = VALUES(cuenta_indice), estado = VALUES(estado), origen = VALUES(origen),
+                   padron_id = VALUES(padron_id), motivo = VALUES(motivo), cuenta_anterior = COALESCE(VALUES(cuenta_anterior), cuenta_anterior)',
+                [$usuarioId, Cifrado::cifrar($cuenta, 'alumno_cuentas.cuenta#' . $usuarioId), $indice, $estado, $motivo === '' ? 'padron' : 'revision', (int) $fila['id'], $motivo, $anterior]
+            );
+            if ($estado === 'validada') {
+                self::aplicarPrograma($usuarioId, $fila);
+            }
+            Audit::record('padron::cuenta_por_correo', $estado, 'Cuenta ' . $usuarioId . ($anterior !== null ? ': sustituye al número que había escrito' : ''));
+            return $estado;
+        } catch (\Throwable $e) {
+            error_log('Padrón, número por correo ' . $usuarioId . ': ' . $e->getMessage());
+            return null;
+        }
     }
 
     /** ¿A la sesión actual (alumno) le falta registrar su número de cuenta, o se le rechazó? Para la franja del layout. */

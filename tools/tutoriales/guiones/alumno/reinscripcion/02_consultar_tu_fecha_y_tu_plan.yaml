@@ -19,12 +19,26 @@ antes:
   - ir: ""
 pasos:
   - decir: >-
-      Tu fecha de reinscripción aparece arriba al entrar a Traza FI, con el día y la hora. Si se publica o si cambia, también te
-      llega un aviso por correo y a tu teléfono.
+      Tu fecha de reinscripción aparece arriba al entrar a Traza FI, con el día y la hora. Es el único lugar donde se publica. Si
+      cambia, te llega una notificación en Traza FI, y a tu teléfono si las activaste.
     hacer:
       - actor: [Regina Ejemplo, Alumna]
       - resaltar: ".reins-banner"
         voz: "hora"
+  - decir: >-
+      Si en su lugar ves un aviso rojo, falta un paso. Lo más común es comprobar que el correo es tuyo: presionas el botón del aviso,
+      pides un código, lo buscas en tu correo y lo escribes en Traza FI. Dura diez minutos.
+    hacer:
+      - quitar_resaltes: ""
+      - lamina: [cuenta_proceso, C-1]
+      - lamina: [cuenta_proceso, C-2, "código"]
+      - lamina: [cuenta_proceso, C-3, "escribes"]
+  - decir: >-
+      Con tu correo comprobado, tu número de cuenta casi siempre aparece solo. Si no lo tenemos, el aviso te lleva a tu perfil para
+      que lo escribas. Sin esos dos datos no se muestra tu fecha.
+    hacer:
+      - lamina: [cuenta_proceso, D-1]
+      - lamina: [cuenta_proceso, D-2, "número"]
   - decir: >-
       Antes de ese día, compara tres datos con tu credencial: tu número de cuenta, tu nombre completo, con los dos apellidos, y tu carrera y tu plan. Un
       error pequeño se corrige en días, pero el día de tu reinscripción ya no hay tiempo.

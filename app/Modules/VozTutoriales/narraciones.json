@@ -26,9 +26,9 @@
      "texto": "No uses tu nombre ni tu año de nacimiento, porque se adivinan. Cuatro palabras sin relación entre sí son más seguras y más fáciles de recordar. Y que no sea la misma de tu correo."
     },
     {
-     "clave": "57c593b610e8d872",
+     "clave": "37eef22f87caea6e",
      "tipo": "",
-     "texto": "Escribe tu nombre completo, igual que en tu credencial. Con tu número de cuenta, Traza FI busca tu carrera y tu plan, así que revisa cada dígito."
+     "texto": "Escribe tu nombre completo, igual que en tu credencial, y tu correo institucional. El número de cuenta puedes dejarlo vacío: casi siempre ya está preparado, y aparece cuando verificas tu correo. Entonces revisa que tus datos estén bien."
     },
     {
      "clave": "8bd2a503bacd49de",
@@ -73,9 +73,19 @@
      "texto": "¿Cómo consultar tu fecha de reinscripción y tu plan de estudios?"
     },
     {
-     "clave": "0056dd9dd0a1d45b",
+     "clave": "71d348f96405a5bb",
      "tipo": "",
-     "texto": "Tu fecha de reinscripción aparece arriba al entrar a Traza FI, con el día y la hora. Si se publica o si cambia, también te llega un aviso por correo y a tu teléfono."
+     "texto": "Tu fecha de reinscripción aparece arriba al entrar a Traza FI, con el día y la hora. Es el único lugar donde se publica. Si cambia, te llega una notificación en Traza FI, y a tu teléfono si las activaste."
+    },
+    {
+     "clave": "7815fed200e987fe",
+     "tipo": "",
+     "texto": "Si en su lugar ves un aviso rojo, falta un paso. Lo más común es comprobar que el correo es tuyo: presionas el botón del aviso, pides un código, lo buscas en tu correo y lo escribes en Traza FI. Dura diez minutos."
+    },
+    {
+     "clave": "7dec3861729b14f7",
+     "tipo": "",
+     "texto": "Con tu correo comprobado, tu número de cuenta casi siempre aparece solo. Si no lo tenemos, el aviso te lleva a tu perfil para que lo escribas. Sin esos dos datos no se muestra tu fecha."
     },
     {
      "clave": "332a244945ef8438",

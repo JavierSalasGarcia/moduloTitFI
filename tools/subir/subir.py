@@ -158,7 +158,8 @@ def subir_bytes(f, ruta, datos, hechos):
 
 
 # ------------------------------------------------------------------ ejecutor PHP
-def ejecutar_php(cuerpo, f=None):
+def ejecutar_php(cuerpo, f=None, datos=None):
+    """Ejecuta PHP en producción. datos (bytes) viaja por HTTPS y se lee con php://input: nunca queda en un archivo del servidor."""
     propio = f is None
     f = f or conectar()
     tok = secrets.token_hex(24)
@@ -174,7 +175,7 @@ def ejecutar_php(cuerpo, f=None):
            "echo json_encode(['error' => $e->getMessage(), 'en' => basename($e->getFile()) . ':' . $e->getLine()], JSON_UNESCAPED_UNICODE); }\n")
     f.storbinary(f"STOR {CARPETA_RUNNER}/{nombre}", io.BytesIO(php.encode("utf-8")))
     try:
-        req = urllib.request.Request(f"{URL_SITIO}/{CARPETA_RUNNER}/{nombre}",
+        req = urllib.request.Request(f"{URL_SITIO}/{CARPETA_RUNNER}/{nombre}", data=datos,
                                      headers={"X-Instalar": tok, "User-Agent": "Mozilla/5.0 (subir.py)"})
         return urllib.request.urlopen(req, timeout=175).read().decode("utf-8", "replace")
     except Exception as e:

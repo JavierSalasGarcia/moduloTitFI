@@ -15,6 +15,6 @@ Desde aquí pides altas y bajas de unidades de aprendizaje, o una baja temporal,
 3. Recórtalo por la línea punteada, entrega la «Copia para Servicios Escolares» y conserva la otra mitad.
 
 - Una vez enviada, solo la modificas si te la devuelven.
-- Necesitas tu número de cuenta validado; se registra en {{menu:perfil}}.
+- Necesitas tu número de cuenta validado. Casi siempre se registra solo al verificar tu correo institucional; si falta, escríbelo en {{menu:perfil}}.
 - Revisa el dictamen de cada movimiento: la autorización puede incluir algunos que no proceden.
-- Si los datos de tu fecha de reinscripción están mal, presiona «¿Tus datos no son correctos?» en el aviso de tu fecha.
+- Revisa los datos del aviso de tu fecha de reinscripción: número de cuenta, nombre y plan. Si alguno está mal, presiona «¿Tus datos no son correctos?» ahí mismo y explica cuál es el correcto.
