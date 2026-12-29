@@ -9,8 +9,8 @@ use App\Modules\Reuniones\Services\HostingerMailer;
  * Correo que acompaña a una notificación de Traza FI (Notificaciones::crear(..., correo: true) y PorHacer::avisar). Sale después de responder.
  *
  * La cuenta de correo admite 1000 destinatarios en 24 horas corridas. Estos avisos se detienen en TOPE para dejar lugar a los códigos de
- * verificación, los accesos y las firmas; lo que no cabe espera y sale cuando vuelve a haber lugar. En vacaciones no sale correo a nadie: espera
- * al regreso. Lo que ya se leyó en Traza FI no se envía, y lo que una persona tiene en espera se junta en un solo correo.
+ * verificación, los accesos y las firmas; lo que no cabe espera y sale cuando vuelve a haber lugar. Las vacaciones no los
+ * detienen. Lo que ya se leyó en Traza FI no se envía, y lo que una persona tiene en espera se junta en un solo correo.
  */
 final class CorreoAviso
 {
@@ -34,7 +34,7 @@ final class CorreoAviso
         }
     }
 
-    /** Lo llama HostingerMailer con cada envío aceptado, de cualquier módulo. */
+    /** Lo llaman HostingerMailer y AuthController (códigos de acceso y contraseña) con cada envío aceptado. Solo cuenta: a esos correos nada los detiene. */
     public static function contar(int $destinatarios): void
     {
         try {
@@ -53,15 +53,12 @@ final class CorreoAviso
     /** ¿Hay correos en espera que ya puedan salir? */
     public static function hay(): bool
     {
-        return !CalendarioEscolar::enVacaciones() && Database::valor("SELECT 1 FROM avisos_correo WHERE estado = 'pendiente' LIMIT 1") && self::enviados24h() < self::TOPE;
+        return Database::valor("SELECT 1 FROM avisos_correo WHERE estado = 'pendiente' LIMIT 1") && self::enviados24h() < self::TOPE;
     }
 
-    /** @param ?string $hoy fecha para las pruebas @return int correos enviados (uno por persona) */
-    public static function enviar(int $maximo = 40, ?string $hoy = null): int
+    /** @return int correos enviados (uno por persona) */
+    public static function enviar(int $maximo = 40): int
     {
-        if (CalendarioEscolar::enVacaciones($hoy)) {
-            return 0;
-        }
         $porPersona = [];
         foreach (Database::todas("SELECT a.id, a.intentos, n.id AS notificacion, n.email, n.titulo, n.cuerpo, n.leida_en FROM avisos_correo a LEFT JOIN notificaciones n ON n.id = a.notificacion_id
             WHERE a.estado = 'pendiente' ORDER BY a.id LIMIT 400") as $f) {

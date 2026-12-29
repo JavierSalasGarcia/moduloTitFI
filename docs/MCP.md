@@ -59,7 +59,7 @@ borrador que la persona edita. **Traza FI no envía ni guarda el correo.**
   De un grupo guardado se omiten los alumnos si la cuenta no puede obtener a todo el alumnado.
 - `trazafi_correo_lienzo`: destinatarios (fichas con «×» y buscador), Para o CCO (CCO si son más de diez), asunto, saludo y mensaje, con botones para copiar cada parte. Lo editado
   se comparte con el asistente. Donde no hay lienzos, llega como texto. Samy puede dejarlo en Borradores de Outlook con `cco`.
-- En vacaciones avisa que al profesorado no se le envía correo.
+- En vacaciones avisa que al profesorado no se le escribe desde Outlook.
 - Consulta la base sin pasar por una ruta, como `trazafi_personas`. En auditoría (`mcp::grupos`, `mcp::correo`) quedan la clave del grupo y cuántas personas, nunca nombres ni el mensaje.
 
 ## Recetas (`trazafi_receta`, `Recetas.php`)

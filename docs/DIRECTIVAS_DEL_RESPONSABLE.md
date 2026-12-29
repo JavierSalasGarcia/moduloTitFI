@@ -29,10 +29,11 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 - **La notificación va con un correo** (29-dic-2026), porque apenas se están registrando las personas. La cuenta admite 1000 correos al día:
   estos avisos se detienen en 800 en 24 horas y el resto espera, para que siempre salgan códigos, accesos y firmas. **Los envíos masivos (más de
   30 personas) no mandan correo desde Traza FI**: él los manda desde otra cuenta, como los de comisión de DIDEPA.
-- **Nunca se envía correo al profesorado en periodo vacacional, por ningún motivo.** Se deja preparado y se envía cuando él lo pide.
-- **Todo envío a firma avisa también por correo**, porque hay quien no tiene habilitadas las notificaciones de Traza (24-dic-2026). En
-  vacaciones ese correo no sale a nadie: espera al regreso (`docs/FIRMAS_UNICA.md`). Lo mismo todos los de Titulación, Posgrado,
-  Constancias y Consejos, salvo los códigos y accesos de egresados.
+- **Los correos de Traza FI no se detienen en vacaciones** (29-dic-2026; sustituye lo dicho el 24-dic): registro, contraseñas, códigos, firmas,
+  Titulación, Posgrado, Constancias, Consejos y todo aviso salen en el momento. **Lo que él manda al profesorado desde Outlook** (oficios de
+  DIDEPA y de firmas) sí espera: se deja preparado y se envía cuando él lo pide.
+- **Todo envío a firma avisa también por correo**, porque hay quien no tiene habilitadas las notificaciones de Traza (24-dic-2026;
+  `docs/FIRMAS_UNICA.md`).
 - **Un PDF puede llevar la firma de la misma persona en varios lugares**: se elige cada lugar y se firma una sola vez.
 - Los oficios de comisión salen del correo institucional de la Subdirección (Outlook), no de la cuenta de Traza FI. Al enviarlos, cada
   profesor recibe una notificación en Traza.

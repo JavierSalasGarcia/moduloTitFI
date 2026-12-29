@@ -27,7 +27,7 @@ final class Notificaciones
             // También al teléfono o computadora donde la persona activó las notificaciones push.
             Push::aCorreo($email, $titulo, $cuerpo, 'notificaciones/' . $id);
             if ($correo) {
-                \App\Core\CorreoAviso::encolar($id);   // con tope diario y espera en vacaciones
+                \App\Core\CorreoAviso::encolar($id);   // con tope diario
             }
             return $id;
         } catch (Throwable $e) {

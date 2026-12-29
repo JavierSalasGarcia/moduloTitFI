@@ -370,7 +370,11 @@ final class AuthController extends Controller
         $statusSend = curl_getinfo($chSend, CURLINFO_HTTP_CODE);
         curl_close($chSend);
 
-        return ($statusSend === 204 || $statusSend === 200);
+        $enviado = $statusSend === 204 || $statusSend === 200;
+        if ($enviado) {
+            \App\Core\CorreoAviso::contar(1);   // cuenta para el límite diario de la cuenta de correo; nunca lo detiene
+        }
+        return $enviado;
     }
 
     public function verificarPrimerPaso(): void

@@ -56,12 +56,8 @@ Hay quien no tiene habilitadas las notificaciones: todo envío a firma avisa **e
 - **A quien envió a firma** (`AvisoFirma::aCreador`, 29-dic-2026): notificación en Traza FI cuando ya firmaron todos (sin correo) o alguien
   rechaza (con correo); no si lo cerró esa misma persona. El motivo se lee en la solicitud. En reinscripciones, el alumno recibe la suya al devolverse,
   autorizarse o no autorizarse (`Reinscripciones::avisar`). Prueba: `php tools/prueba_avisos_firma.php`.
-- **En vacaciones no sale correo a nadie** (`CalendarioEscolar::enVacaciones`): queda `retenido` en `avisos_firma` (migración 137) y sale con
-  las primeras visitas al sitio después del periodo, uno por persona y solo con lo que siga sin firmar. La notificación en Traza FI no espera.
-- **Titulación, Posgrado, Constancias y Consejos** tampoco mandan correo en vacaciones (24-dic-2026): `App\Core\CorreoRetenido` guarda
-  **todos** sus correos, no solo los de firma, cifrados en `correos_retenidos` (migración 138) y salen al regreso. Del mismo aviso
-  repetido sale solo el último, y no sale si ya se firmó, se canceló o venció su enlace. Los plazos de los enlaces personales cuentan desde
-  el fin del periodo (`CalendarioEscolar::inicioPlazo`). Excepción: los accesos de egresados (`acceso_egresado`), que sí salen.
+- **El correo sale en el momento, también en vacaciones** (29-dic-2026), igual que los de Titulación, Posgrado, Constancias y Consejos. En
+  vacaciones, los plazos de los enlaces personales cuentan desde el fin del periodo (`CalendarioEscolar::inicioPlazo`).
 - En la copia local, sin token de correo, los mensajes quedan en `storage/logs/firmas-correos.log`.
 
 ## Tipos de firma en toda pantalla de firma

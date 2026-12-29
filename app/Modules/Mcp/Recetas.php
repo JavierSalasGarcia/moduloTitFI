@@ -156,7 +156,7 @@ SI TIENES trazafi_oficio_lienzo (Subdirección Académica): identifica al destin
    - dest_nombre (con su grado), dest_cargo y dest_correo
    - ccp: lista de copias, cada una {"nombre":"…","cargo":"…"} (opcional)
 4. Resultado: queda como BORRADOR sin número y redirige a oficios/subdireccion/{id}. Muéstralo completo a la persona.
-5. Para mandarlo a firma: trazafi_enviar con ruta "oficios/subdireccion/{id}/enviar", sin campos. Ahí toma su número y a quien lo firma le llega una notificación y un correo (en vacaciones, el correo espera al regreso); confírmalo aparte.
+5. Para mandarlo a firma: trazafi_enviar con ruta "oficios/subdireccion/{id}/enviar", sin campos. Ahí toma su número y a quien lo firma le llega una notificación y un correo; confírmalo aparte.
 LÍMITES: el justificante de faltas (lleva PDF anexos) y la firma se hacen en el navegador.
 T,
             ],
@@ -188,7 +188,7 @@ Para muchos profesores a la vez. No hagas un oficio por persona con la receta "o
 6. Con entrega "externa", después de que la persona los mande por su correo: trazafi_enviar con ruta "oficios/subdireccion/lote/{lote}/avisar" e ids (hasta 60) de los que sí salieron; cada profesor recibe su aviso dentro de Traza FI. No funciona antes de la fecha del oficio.
 7. SABER QUIÉN YA LO HIZO (opcional): el avance del paso 4 trae, en cada oficio firmado, "enlace": la dirección personal donde ese profesor pulsa «Ya lo hice», sin cuenta. Es el mismo que lleva su PDF si el lote se creó con confirmar="1", y puede ir también en su correo, nunca en el de otra persona; funciona desde la fecha del oficio. La página se puede ver antes en oficios/confirmar/muestra. "confirmado" dice cuándo lo pulsó, o null si falta. Es su palabra: el sitio no comprueba el trámite. Si alguien avisó por otro medio: trazafi_enviar con ruta "oficios/subdireccion/lote/{lote}/confirmar" e ids (con quitar="1" se retira).
 8. LOTES QUE PROPONEN CURSOS (como la comisión DIDEPA, "didepa-2027"): en su enlace personal cada profesor confirma de recibido y marca a cuáles cursos asistirá. trazafi_abrir "oficios/subdireccion/lote/{lote}/cursos" dice cuántos y quiénes asistirán a cada curso, quién no ha elegido y quién no ha confirmado; el avance del paso 4 trae "cursos_elegidos" (claves). Es lo que dijeron, no su inscripción, que se hace en el sistema de DIDEPA. El recordatorio sale solo, 3 días antes de cada inicio. Estos lotes no se crean desde aquí.
-LÍMITES: hasta 600 personas; solo profesores. Al profesorado no se le envía correo en vacaciones.
+LÍMITES: hasta 600 personas; solo profesores. A un grupo de profesores no se le escribe desde Outlook en vacaciones.
 T,
             ],
             'justificante' => [
@@ -247,7 +247,7 @@ T,
    - descripcion: lista con la descripción de cada uno, en el mismo orden (puede ir vacía: "")
    - valor: lista con el porcentaje de cada uno; deben sumar 100
    - notas: condiciones generales (opcional)
-3. Muestra los rubros y la suma antes de confirmar. Al guardar se avisa a los alumnos, también por correo (en vacaciones, el correo espera al regreso), y tienen 8 días para firmar.
+3. Muestra los rubros y la suma antes de confirmar. Al guardar se avisa a los alumnos, también por correo, y tienen 8 días para firmar.
 4. El profesor también firma: dile que falta su firma y dónde está (Firmas → «Por firmar», o el botón «Firmar el acuerdo» de su grupo). Se firma en el navegador.
 DESCARGAR: el PDF con las firmas del profesor y de los alumnos que ya firmaron está en acuerdos-evaluacion/{id}/acuerdo/ver, en «Descargar con las firmas».
 LÍMITES: subir un PDF propio para firma, o el acuerdo ya firmado por los alumnos (PDF o .zip, sin pedir firma), se hace en el navegador; con un documento adjunto no se capturan rubros.

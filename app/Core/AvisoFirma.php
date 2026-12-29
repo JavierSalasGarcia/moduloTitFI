@@ -11,8 +11,7 @@ use App\Modules\Reuniones\Services\HostingerMailer;
  * notificaciones (docs/FIRMAS_UNICA.md, «Aviso por correo»). Todo sale después de responder a quien envió a firma, y lo que
  * una misma petición le manda a una persona se junta en un solo aviso. Un fallo nunca interrumpe el envío a firma.
  *
- * En vacaciones no se le manda correo a nadie (docs/DIRECTIVAS_DEL_RESPONSABLE.md): queda «retenido» y sale al terminar el
- * periodo, si el documento sigue esperando su firma. La notificación en Traza FI sí se deja en el momento.
+ * El correo sale en el momento, también en vacaciones (docs/DIRECTIVAS_DEL_RESPONSABLE.md).
  */
 final class AvisoFirma
 {
@@ -102,10 +101,6 @@ final class AvisoFirma
             [$asunto, $texto, $ruta] = self::mensaje($nuevos);
             Notificaciones::crear((string) $u['email'], $asunto, $texto, $ruta, 'firmas');
         }
-        if (CalendarioEscolar::enVacaciones()) {
-            self::registrar($uid, $avisos, 'retenido');
-            return;
-        }
         $espera = self::ESPERA[$avisos[0]['origen']] ?? 0;
         if ($espera && Database::valor("SELECT 1 FROM avisos_firma WHERE usuario_id = ? AND origen = ? AND estado = 'enviado' AND enviado_en > NOW() - INTERVAL $espera MINUTE LIMIT 1", [$uid, $avisos[0]['origen']])) {
             self::registrar($uid, $avisos, 'omitido');
@@ -114,7 +109,7 @@ final class AvisoFirma
         self::registrar($uid, $avisos, self::correo($u, $avisos) ? 'enviado' : 'fallido');
     }
 
-    /** Al terminar las vacaciones salen los correos retenidos. Sin cron: lo dispara el uso del sitio, a lo más cada media hora por sesión. */
+    /** Correos de avisos que esperan lugar en el tope diario (CorreoAviso). Sin cron: lo dispara el uso del sitio, a lo más cada media hora por sesión. */
     public static function liberar(): void
     {
         if (!Auth::id() || (int) ($_SESSION['_avisos_firma_en'] ?? 0) > time() - self::REVISAR_CADA) {
@@ -122,38 +117,12 @@ final class AvisoFirma
         }
         $_SESSION['_avisos_firma_en'] = time();
         try {
-            if (!CalendarioEscolar::enVacaciones() && AccessControl::internal(static fn() => Database::valor("SELECT 1 FROM avisos_firma WHERE estado = 'retenido' LIMIT 1") || CorreoRetenido::hay() || CorreoAviso::hay())) {
-                Despues::agregar(static fn() => AccessControl::internal(static fn() => self::enviarRetenidos() + CorreoRetenido::enviar() + CorreoAviso::enviar()));
+            if (AccessControl::internal(static fn() => CorreoAviso::hay())) {
+                Despues::agregar(static fn() => AccessControl::internal(static fn() => CorreoAviso::enviar()));
             }
         } catch (\Throwable $e) {
-            error_log('Aviso de firma: ' . $e->getMessage());
+            error_log('Correos en espera: ' . $e->getMessage());
         }
-    }
-
-    /** @return int personas a las que se les envió */
-    public static function enviarRetenidos(): int
-    {
-        if (CalendarioEscolar::enVacaciones()) {
-            return 0;
-        }
-        $n = 0;
-        foreach (Database::todas("SELECT DISTINCT usuario_id FROM avisos_firma WHERE estado = 'retenido' LIMIT 60") as $p) {
-            $uid = (int) $p['usuario_id'];
-            // Se apartan antes de enviar: dos visitas a la vez no mandan el mismo correo.
-            $ids = array_map('intval', array_column(Database::todas("SELECT id FROM avisos_firma WHERE usuario_id = ? AND estado = 'retenido'", [$uid]), 'id'));
-            $lista = implode(',', $ids ?: [0]);
-            $st = Database::pdo()->prepare("UPDATE avisos_firma SET estado = 'enviando' WHERE id IN ($lista) AND estado = 'retenido'");
-            $st->execute();
-            if ($st->rowCount() !== count($ids) || !$ids) {
-                continue;
-            }
-            $avisos = array_values(array_filter(Database::todas("SELECT origen, titulo, pide, ruta FROM avisos_firma WHERE id IN ($lista) ORDER BY id"), static fn(array $a): bool => self::sigueEsperando((string) $a['ruta'], $uid)));
-            $u = Database::una('SELECT nombre, email FROM usuarios WHERE id = ? AND activo = 1', [$uid]);
-            $estado = !$avisos || !$u ? 'omitido' : (self::correo($u, $avisos) ? 'enviado' : 'fallido');
-            Database::ejecutar("UPDATE avisos_firma SET estado = ?, enviado_en = IF(? = 'enviado', NOW(), NULL) WHERE id IN ($lista)", [$estado, $estado]);
-            $n += $estado === 'enviado' ? 1 : 0;
-        }
-        return $n;
     }
 
     /** ¿El documento sigue esperando la firma de esta persona? Lo firmado, cancelado o rechazado mientras tanto no se avisa. */

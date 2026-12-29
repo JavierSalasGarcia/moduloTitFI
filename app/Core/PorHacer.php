@@ -9,7 +9,7 @@ use App\Modules\Notificaciones\Notificaciones;
  * Regla del sitio (docs/DIRECTIVAS_DEL_RESPONSABLE.md, sección 2): cuando a alguien le toca hacer algo (leer, revisar, firmar, aprobar,
  * responder, corregir), le llega una notificación en Traza FI. Esta es la forma de crearla para personas con cuenta: queda en su bandeja,
  * suma al círculo y sale al teléfono de quien activó las notificaciones. Además manda un
- * correo (CorreoAviso: tope diario y espera en vacaciones), salvo que vaya a más de MASIVO personas o quien llama ya mande el suyo.
+ * correo (CorreoAviso, con tope diario), salvo que vaya a más de MASIVO personas o quien llama ya mande el suyo.
  *
  * Se crea después de responder, nunca para quien hizo la acción ni para cuentas inactivas, y no se repite mientras la misma siga sin leer.
  * El texto es genérico: sin contenido privado, porque puede verse en la pantalla bloqueada de un teléfono.

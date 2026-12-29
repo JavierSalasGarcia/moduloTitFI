@@ -5,7 +5,6 @@ namespace App\Modules\Oficios\Services;
 
 use App\Core\AccessControl;
 use App\Core\Audit;
-use App\Core\CalendarioEscolar;
 use App\Core\Database;
 use App\Core\Despues;
 use App\Modules\Notificaciones\Notificaciones;
@@ -172,7 +171,7 @@ final class Cursos
         return array_map(static fn(array $o): array => [$o, $e[(int) $o['id']] ?? []], $os);
     }
 
-    /** Sin cron: lo dispara el uso del sitio, una vez al día desde las 8:00, después de responder. En vacaciones no sale nada. */
+    /** Sin cron: lo dispara el uso del sitio, una vez al día desde las 8:00, después de responder. */
     public static function revisar(): void
     {
         if ((int) date('G') < 8 || (int) ($_SESSION['_oficios_cursos_en'] ?? 0) > time() - self::REVISAR_CADA) {
@@ -180,7 +179,7 @@ final class Cursos
         }
         $_SESSION['_oficios_cursos_en'] = time();
         try {
-            $toca = !CalendarioEscolar::enVacaciones() && AccessControl::internal(static function (): bool {
+            $toca = AccessControl::internal(static function (): bool {
                 $hoy = date('Y-m-d');
                 if (Database::valor('SELECT valor FROM ajustes WHERE clave = ?', [self::AJUSTE]) === $hoy) {
                     return false;

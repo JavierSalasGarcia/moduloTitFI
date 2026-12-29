@@ -85,25 +85,21 @@ try {
 
     // Correo que acompaña: solo se comprueba si esta copia no tiene la llave de correo (queda en storage/logs/avisos-correos.log).
     if ((string) \App\Core\App::config('correo.api_token', '') === '' && \App\Core\App::config('app.debug')) {
-        $habil = '2026-10-14';
         $estado = static fn(string $titulo): array => array_column(Database::todas('SELECT a.estado FROM avisos_correo a JOIN notificaciones n ON n.id = a.notificacion_id WHERE n.titulo = ? ORDER BY a.id', [$titulo]), 'estado');
         Database::ejecutar("UPDATE avisos_correo a JOIN notificaciones n ON n.id = a.notificacion_id SET a.estado = 'omitido' WHERE n.id > ?", [$inicio]);
         $sesion($p1);
         PorHacer::avisar([$p2, $p3], $marca . '-C', 'x', 'perfil', 'prueba');
         PorHacer::avisar([$p2], $marca . '-S', 'x', 'perfil', 'prueba', false);
         $nuevas();
-        if (\App\Core\CalendarioEscolar::enVacaciones()) {
-            $ok('correo: en vacaciones espera', $estado($marca . '-C') === ['pendiente', 'pendiente']);
-        } else {
-            Database::ejecutar("UPDATE avisos_correo a JOIN notificaciones n ON n.id = a.notificacion_id SET a.estado = 'pendiente' WHERE n.titulo = ?", [$marca . '-C']);
-        }
+        $ok('correo: sale en el momento, también en vacaciones', $estado($marca . '-C') === ['enviado', 'enviado']);
+        Database::ejecutar("UPDATE avisos_correo a JOIN notificaciones n ON n.id = a.notificacion_id SET a.estado = 'pendiente' WHERE n.titulo = ?", [$marca . '-C']);
         $ok('correo: no se encola si el módulo ya manda el suyo', $estado($marca . '-S') === []);
         $antes = Database::una("SELECT enviados FROM correos_conteo WHERE hora = DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00')");
         \App\Core\CorreoAviso::contar(\App\Core\CorreoAviso::TOPE);
-        $ok('correo: al llegar al tope no sale y queda en espera', \App\Core\CorreoAviso::enviar(40, $habil) === 0 && $estado($marca . '-C') === ['pendiente', 'pendiente']);
+        $ok('correo: al llegar al tope no sale y queda en espera', \App\Core\CorreoAviso::enviar() === 0 && $estado($marca . '-C') === ['pendiente', 'pendiente']);
         Database::ejecutar("UPDATE correos_conteo SET enviados = ? WHERE hora = DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00')", [(int) ($antes['enviados'] ?? 0)]);
         Database::ejecutar('UPDATE notificaciones SET leida_en = NOW() WHERE titulo = ? AND email = ?', [$marca . '-C', strtolower((string) Database::valor('SELECT email FROM usuarios WHERE id = ?', [$p2]))]);
-        \App\Core\CorreoAviso::enviar(40, $habil);
+        \App\Core\CorreoAviso::enviar();
         $e = $estado($marca . '-C');
         sort($e);
         $ok('correo: sale a quien no lo ha leído y se omite lo ya leído', $e === ['enviado', 'omitido']);

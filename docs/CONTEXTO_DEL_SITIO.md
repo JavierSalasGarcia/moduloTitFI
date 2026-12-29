@@ -650,6 +650,10 @@ por persona, con un texto según su situación, código QR opcional y PDF de eje
 `Oficios/Services/Confirmacion`, MCP 1.19.0 (`docs/OFICIOS.md`): cada oficio de un lote tiene un enlace personal sin cuenta, en el correo y en el PDF, donde el profesor avisa que ya
 hizo lo que se le pide. La página muestra lo mínimo y recomienda registrarse. Sin migración. Prueba: `php tools/prueba_confirmacion_oficios.php`.
 
+### Los correos de Traza FI no se detienen en vacaciones (2026-12-29)
+
+Se quitó la espera de vacaciones de `AvisoFirma`, `CorreoAviso`, Titulación, Posgrado, Constancias, Consejos y recordatorios de cursos, y se eliminó `App\Core\CorreoRetenido` (la tabla `correos_retenidos` queda sin uso; no había nada guardado). Lo único que espera es lo que pasa del tope diario de `CorreoAviso`. Sustituye lo que dicen las entradas anteriores sobre vacaciones. Lo que el responsable manda por Outlook al profesorado sigue esperando a que él lo pida.
+
 ### Correo junto con la notificación y destinatarios de los tickets (2026-12-29)
 
 `PorHacer::avisar()` y `Notificaciones::crear(…, correo: true)` encolan un correo en `avisos_correo` (`App\Core\CorreoAviso`, migración 150). `HostingerMailer` cuenta en `correos_conteo` todo lo que sale; estos avisos se detienen en 800 destinatarios en 24 horas (la cuenta admite 1000), esperan al regreso de vacaciones y salen con las visitas al sitio (`AvisoFirma::liberar`). Sin correo: envíos a más de 30 personas, oficios por lote, DIDEPA, avisos, eventos y citas de reinscripción. En Tickets, las personas elegidas en «Para» o «CC» abren la solicitud, responden, descargan sus archivos, reciben los avisos y la ven en «Dirigidas a mí»; cambiar el estado sigue siendo del área. Prueba: `tools/prueba_por_hacer.php`.

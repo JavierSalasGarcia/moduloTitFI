@@ -1,5 +1,5 @@
 <?php
-/** @var array $o @var array $historial @var array $adjuntos @var bool $puedeFirmar @var ?array $area @var bool $entregado @var bool $faltaAviso @var bool $habil */
+/** @var array $o @var array $historial @var array $adjuntos @var bool $puedeFirmar @var ?array $area @var bool $entregado @var bool $faltaAviso */
 use App\Core\Auth;
 use App\Modules\Oficios\Services\OficiosSub;
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
@@ -59,8 +59,7 @@ $edita = in_array($o['estado'], ['borrador', 'en_firma'], true);
       <a class="btn" href="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/corregir-firma')) ?>"><?= $entregado ? 'Emitir de nuevo en sustitución' : 'Corregir firma' ?></a>
     <?php endif; ?>
     <?php if ($o['estado'] === 'firmado' && $puedeFirmar && $faltaAviso): ?>
-      <?php if ($habil): ?><form method="post" action="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/firma/avisar')) ?>" onsubmit="return confirm('Se avisará al destinatario que esta versión sustituye a la anterior. ¿Enviar?')"><?= $csrf ?><button class="btn btn-primario" type="submit">Avisar al destinatario</button></form>
-      <?php else: ?><span class="texto-suave" style="align-self:center">Falta avisar al destinatario de la sustitución. Hoy no es día hábil: podrás enviarlo al regreso de labores.</span><?php endif; ?>
+      <form method="post" action="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/firma/avisar')) ?>" onsubmit="return confirm('Se avisará al destinatario que esta versión sustituye a la anterior. ¿Enviar?')"><?= $csrf ?><button class="btn btn-primario" type="submit">Avisar al destinatario</button></form>
     <?php endif; ?>
     <?php if ($o['estado'] === 'firmado' && $puedeFirmar): ?>
       <form method="post" action="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/reabrir')) ?>" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" onsubmit="return confirm('El oficio dejará de aparecer como firmado hasta que lo firmes de nuevo, y se enviará otra vez al destinatario. ¿Reabrirlo?')"><?= $csrf ?>

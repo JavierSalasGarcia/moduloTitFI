@@ -289,7 +289,7 @@ final class SubdireccionController extends Controller
         $this->vista('sub_ver', ['titulo' => $o['numero_texto'] ?: 'Oficio (borrador)', 'o' => $o, 'historial' => OficiosSub::historial((int) $o['id']),
             'adjuntos' => Database::todas('SELECT id, nombre, bytes FROM ofs_adjuntos WHERE oficio_id = ? ORDER BY id', [(int) $o['id']]),
             'puedeFirmar' => OficiosAccess::puedeFirmarOficio($o), 'entregado' => $o['estado'] === 'firmado' && OficiosSub::entregado($o),
-            'faltaAviso' => OficiosSub::sustitucionSinAviso((int) $o['id']), 'habil' => self::diaHabil(), 'area' => Areas::de((string) $o['serie'])]);
+            'faltaAviso' => OficiosSub::sustitucionSinAviso((int) $o['id']), 'area' => Areas::de((string) $o['serie'])]);
     }
 
     /** PDF: el firmado si ya se firmó; si no, la vista previa. */
@@ -678,12 +678,6 @@ final class SubdireccionController extends Controller
 
     // ------------------------------------------------------------------ corregir la firma de un oficio firmado
 
-    /** Día en que se puede avisar: hábil según el calendario escolar (nunca en vacaciones ni fin de semana). */
-    private static function diaHabil(): bool
-    {
-        return \App\Modules\Titulacion\Services\Calendario::esHabil(new \DateTimeImmutable('now', new \DateTimeZone('America/Mexico_City')));
-    }
-
     public function corregirFirma(string $id): void
     {
         header('Cache-Control: no-store, private');
@@ -724,14 +718,12 @@ final class SubdireccionController extends Controller
         }
     }
 
-    /** Aviso de la sustitución al destinatario: solo cuando lo pide quien firma y en día hábil. */
+    /** Aviso de la sustitución al destinatario: solo cuando lo pide quien firma. */
     public function avisarSustitucion(string $id): void
     {
         $o = $this->oficio($id, true);
         if ($o['estado'] !== 'firmado' || !OficiosSub::sustitucionSinAviso((int) $o['id'])) {
             flash('error', 'Este oficio no tiene un aviso pendiente.');
-        } elseif (!self::diaHabil()) {
-            flash('error', 'Hoy no es día hábil: el aviso se puede enviar al regreso de labores.');
         } elseif (\App\Modules\Oficios\Services\Lote::entregaExterna($o)) {
             // Su correo sale por fuera de la plataforma: aquí solo se deja la notificación en su bandeja.
             $correo = $o['dest'] ? strtolower(Destinatarios::correoDe($o['dest'][0])) : '';

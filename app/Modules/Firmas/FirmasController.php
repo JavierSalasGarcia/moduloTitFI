@@ -153,9 +153,7 @@ final class FirmasController extends Controller
                 . count($firmantes) . ' firmante(s)).']);
 
         $avisados = \App\Core\AvisoFirma::solicitud((int) $id);
-        flash('exito', "Solicitud {$folio} creada y enviada a firma." . (!$avisados ? '' : (\App\Core\CalendarioEscolar::enVacaciones()
-            ? ' A quien le toca firmar le dejamos la notificación en Traza FI; el correo le llegará al terminar las vacaciones.'
-            : ' Avisamos por notificación y por correo a quien le toca firmar.')));
+        flash('exito', "Solicitud {$folio} creada y enviada a firma." . (!$avisados ? '' : ' Avisamos por notificación y por correo a quien le toca firmar.'));
         redirigir('firmas/' . $id);
     }
 

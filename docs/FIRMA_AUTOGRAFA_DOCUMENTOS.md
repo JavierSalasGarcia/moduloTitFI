@@ -64,7 +64,7 @@ corregir firma y altas y bajas. Una pantalla de firma nueva solo agrega el botó
   código. El PDF anterior se conserva en `storage/oficios_sub` y su huella y archivo quedan en el historial como versión anulada;
   `/oficios/verificar` solo reconoce la nueva y avisa que hubo otra. **Nunca envía correos ni notificaciones.**
 - Si ya se entregó (`OficiosSub::entregado`: salió el correo o ya está en la bandeja del destinatario) la misma pantalla lo **emite de nuevo en
-  sustitución**. El aviso al destinatario es un botón aparte, solo en días hábiles (`Titulacion\Services\Calendario`); en oficios de entrega
+  sustitución**. El aviso al destinatario es un botón aparte; en oficios de entrega
   externa deja la notificación y el correo se manda por fuera.
 
 ## Verificación pública (`/verificar-pdf`)

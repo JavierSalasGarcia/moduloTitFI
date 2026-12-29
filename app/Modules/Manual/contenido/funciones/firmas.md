@@ -22,7 +22,7 @@ Concentra lo que espera tu firma, sin importar el área de donde venga. En «Por
 - «Verificar un PDF»: sube el archivo y pulsa «Verificar» para saber si alguien lo modificó. No se guarda.
 
 ### Conviene saber
-- Cuando te toca firmar recibes una notificación y un correo con el enlace. En vacaciones el correo espera al regreso.
+- Cuando te toca firmar recibes una notificación y un correo con el enlace.
 - En una ruta secuencial, un rechazo detiene todo y hay que crear otra solicitud.
 - La firma electrónica se habilita cuando la autoricen; mientras tanto se firma con garabato.
 - No edites el PDF firmado: dejaría de pasar la verificación.

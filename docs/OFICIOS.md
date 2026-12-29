@@ -34,7 +34,7 @@ Una sola entrada de menú, **«Emitir oficio»** (`/oficios/subdireccion`, la UR
   - Se guarda en `ofs_historial`, sin migración: `confirmado`, `cursos` (claves; vale el último) y `recordado` (una por curso).
   - Agenda: `…/{token}/calendario` descarga un `.ics` (cada sesión o, sin horario fijo, el día en que inicia y el día en que termina) y los cursos salen en el calendario de Traza FI de quien tiene cuenta.
   - Recordatorio: 3 días antes del inicio, un solo aviso por persona, en Traza FI; **a quien no tiene cuenta activa también por correo** desde la plataforma. Sin cron: lo dispara la primera visita del día
-    con sesión desde las 8:00 (`Cursos::revisar`, ajuste `oficios_cursos_recordados`); nada en vacaciones. Lo que falla se intenta al día siguiente.
+    con sesión desde las 8:00 (`Cursos::revisar`, ajuste `oficios_cursos_recordados`). Lo que falla se intenta al día siguiente.
   - Resultado: `/oficios/subdireccion/lote/{clave}/cursos` (enlace «Recibidos y cursos elegidos» en el renglón del lote) y `cursos_elegidos` en `GET …/lote/{clave}`.
   - En un oficio de una página el código va a la izquierda del espacio de firma (`OficioPdf::codigoFirma`), sin ocupar renglones ni llegar al garabato. Prueba: `php tools/prueba_cursos_oficios.php`.
 - Códigos QR con leyenda en el cuerpo (`datos.qr` = `{url, texto}` y el de «Ya lo hice», `OficioPdf::codigos`): uno a todo el ancho o dos en columnas. Se escanean en el papel y se

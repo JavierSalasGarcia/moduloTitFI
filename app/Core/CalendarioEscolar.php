@@ -142,7 +142,7 @@ final class CalendarioEscolar
         return self::finVacaciones($hoy ?? date('Y-m-d')) !== null;
     }
 
-    /** Desde cuándo corre un plazo que se avisa por correo: hoy o, en vacaciones, el último día del periodo (hasta entonces no sale correo). */
+    /** Desde cuándo corre un plazo que se avisa por correo: hoy o, en vacaciones, el último día del periodo (nadie está obligado a responder antes). */
     public static function inicioPlazo(?string $hoy = null): string
     {
         $hoy ??= date('Y-m-d');
