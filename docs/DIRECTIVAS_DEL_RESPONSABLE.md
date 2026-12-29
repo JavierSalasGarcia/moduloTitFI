@@ -174,6 +174,9 @@ Si una regla ya está definida en la plataforma, el guion la dice completa; nunc
 Vale para todos, aunque ya estén grabados: importa que sean claros para quien los ve (2026-12-24). Detalle en `docs/TUTORIALES_VIDEO.md`,
 «Regla principal».
 
+**Pagos de exámenes** (2026-12-29): solo los ven el Director, los dos Subdirectores y Contabilidad con sus asistentes. El profesorado no ve sus pagos,
+ni la ayuda los menciona, hasta que haya autorización; la dan o la retiran el Director o cualquiera de los dos Subdirectores, en «Configuración».
+
 ## 9. Trabajo ajeno sin confirmar
 
 En la copia local hay cambios de otros trabajos (histórico de Consejos y otros). No se agregan al commit, no se borran y no se publican. En

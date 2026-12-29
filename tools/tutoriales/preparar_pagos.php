@@ -86,6 +86,7 @@ $r = AccessControl::internal(static function () use ($accion, $correo): array {
             PagosExamenes::guardar($p, ['pagos' => $pagos, 'otros' => 0, 'sin_profesor' => 0], null);
         }
         PagosProfesor::asignar($nombre, $ficha, 0);
+        PagosProfesor::autorizar(true);        // solo en la base local
         return ['pex_profesor' => $ficha];
     }
     // 2089A y 2089B solo ocupan lugar en «Configuración», para que en pantalla no asome un periodo real de la copia local.

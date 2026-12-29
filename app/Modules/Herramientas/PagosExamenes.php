@@ -42,16 +42,23 @@ final class PagosExamenes
     public const POR_ETIQUETA = 8;
     public const MAX_BYTES = 10 * 1024 * 1024;
     private const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
-    private const DEPENDENCIAS = ['subdireccion_academica', 'titular_de_la_subdireccion_academica', 'subdireccion_administrativa', 'titular_de_la_subdireccion_administrativa', 'departamento_de_contabilidad'];
+    private const CONTABILIDAD = 'departamento_de_contabilidad';
 
-    /** Entra la administración del sitio, quien ocupa la Dirección, las Subdirecciones Académica y Administrativa y el Departamento de Contabilidad. */
+    /** Entran el Director, los dos Subdirectores y el Departamento de Contabilidad (titular y asistentes). Ni el resto del personal ni el rol admin. */
     public static function puedeEntrar(): bool
     {
-        if (Auth::tieneRol('admin') || array_intersect(Auth::deptoClaves(), self::DEPENDENCIAS)) {
-            return true;
-        }
+        return in_array(self::CONTABILIDAD, Auth::deptoClaves(), true) || self::puedeAutorizar();
+    }
+
+    /** Quien decide si el profesorado ve sus pagos: el Director, el Subdirector Académico y el titular de la Subdirección Administrativa. */
+    public static function puedeAutorizar(): bool
+    {
         $id = (int) Auth::id();
-        return $id > 0 && $id === (int) (Autoridades::director()['id'] ?? 0);
+        return $id > 0 && in_array($id, [
+            (int) (Autoridades::director()['id'] ?? 0),
+            (int) (Autoridades::subdirector()['id'] ?? 0),
+            (int) (Autoridades::titularDe(['subdireccion_administrativa', 'titular_de_la_subdireccion_administrativa'])['id'] ?? 0),
+        ], true);
     }
 
     public static function periodoValido(string $p): bool

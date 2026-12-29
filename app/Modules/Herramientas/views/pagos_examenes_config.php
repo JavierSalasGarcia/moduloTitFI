@@ -1,6 +1,6 @@
 <?php
 /** Configuración de pagos de exámenes: costos, firmantes y reportes subidos de cada periodo (docs/PAGOS_EXAMENES.md). */
-/** @var array $periodos con sus cargas, del más reciente al más antiguo @var string $siguiente periodo que se propone añadir @var array $nombres PagosProfesor::nombres() */
+/** @var array $periodos con sus cargas, del más reciente al más antiguo @var string $siguiente periodo que se propone añadir @var array $nombres PagosProfesor::nombres() @var bool $autoriza puede mostrar u ocultar los pagos al profesorado @var bool $autorizado */
 use App\Core\Auth;
 
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
@@ -27,10 +27,23 @@ $firmas = ['centro_costo' => ['Centro de costo', 30], 'proyecto' => ['Proyecto',
       <button class="btn" type="submit">Añadir periodo</button>
     </form>
   </section>
+  <?php if ($autoriza): ?>
+  <section class="card" id="autorizacion">
+    <h2>¿Los profesores ven sus pagos?</h2>
+    <p style="margin:6px 0 0"><strong><?= $autorizado ? 'Sí, los ven.' : 'No, están ocultos.' ?></strong> <?= $autorizado
+        ? 'Cada profesor confirmado ve «Mis pagos de exámenes» en su menú.'
+        : 'Ningún profesor ve la opción «Mis pagos de exámenes», aunque su nombre ya esté confirmado.' ?> El Director, el Subdirector Académico y la Subdirección Administrativa pueden cambiarlo en cualquier momento.</p>
+    <form class="pexc-fila" method="post" action="<?= e(url($base . '/profesores/autorizar')) ?>" data-confirm="<?= $autorizado ? '¿Ocultar los pagos a todos los profesores?' : '¿Mostrar a cada profesor confirmado sus pagos y los alumnos que pagaron?' ?>">
+      <?= $csrf ?>
+      <input type="hidden" name="ver" value="<?= $autorizado ? '0' : '1' ?>">
+      <button class="btn<?= $autorizado ? '' : ' btn-primario' ?>" type="submit"><?= $autorizado ? 'Ocultar a los profesores' : 'Mostrar a los profesores' ?></button>
+    </form>
+  </section>
+  <?php endif; ?>
   <?php if ($nombres['coinciden'] || $nombres['sin'] || $nombres['confirmados']): ?>
   <section class="card" id="profesores">
     <h2>Lo que ve cada profesor</h2>
-    <p style="margin:6px 0 0">Cada profesor ve en «Mis pagos de exámenes» solo lo suyo: su total por periodo, el desglose por asignatura y los alumnos que pagaron. Como el reporte solo trae nombres, confirma aquí quién es cada uno en el directorio; mientras no se confirme, no ve nada.</p>
+    <p style="margin:6px 0 0"><?= $autorizado ? '' : '<strong>Por ahora está oculto para los profesores.</strong> ' ?>Cuando está autorizado, cada profesor ve en «Mis pagos de exámenes» solo lo suyo: su total por periodo, el desglose por asignatura y los alumnos que pagaron. Como el reporte solo trae nombres, confirma aquí quién es cada uno en el directorio; mientras no se confirme, no ve nada.</p>
     <?php if ($nombres['coinciden']): $n = count($nombres['coinciden']); ?>
     <form method="post" action="<?= e(url($base . '/profesores/confirmar')) ?>">
       <?= $csrf ?>

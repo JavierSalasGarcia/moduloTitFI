@@ -9,9 +9,9 @@ se hace cuando el responsable del sitio lo pide.
 
 - **Casos del cuaderno** (`docs/CASOS_DEL_CUADERNO.md`, publicado el 2026-12-29). Falta: que el responsable lo vea en producción y
   confirme los 5 días hábiles sin oficio antes del aviso; después, el tema de la ayuda.
-- **Mis pagos de exámenes** (`docs/PAGOS_EXAMENES.md`, publicado el 2026-12-27). Falta, en este orden: que el responsable dé el costo del
-  examen a título de suficiencia y del de segundo curso; subir otra vez el reporte de 2026A (para completar los nombres de los alumnos); y
-  **solo entonces** confirmar a los profesores en «Configuración». Por programar: los pagos de los **exámenes profesionales fuera del horario
+- **Mis pagos de exámenes** (`docs/PAGOS_EXAMENES.md`, publicado el 2026-12-27; **oculto al profesorado desde el 2026-12-29** hasta tener
+  autorización). Los tres costos ya están capturados. Falta, en este orden: subir otra vez el reporte de 2026A (para completar los nombres de los
+  alumnos); confirmar a los profesores en «Configuración»; y, con la autorización, mostrarlo ahí mismo y regresarlo al manual del profesorado. Por programar: los pagos de los **exámenes profesionales fuera del horario
   de clase**, que la ayuda ya anuncia (definir de dónde sale la lista, el costo y cómo se comprueba el horario). También la receta del MCP y
   la voz del video 40 (8 párrafos).
 - **Observatorio de vacantes** (`docs/OBSERVATORIO_VACANTES.md`, publicado el 2026-12-23). Falta: que el responsable pida las

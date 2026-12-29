@@ -347,7 +347,7 @@ T,
                 'controlador' => 'app/Modules/Herramientas/PagosExamenes.php',
                 'campos' => ['costo_unitario', 'costo_titulo', 'costo_segundo', 'centro_costo', 'proyecto', 'elaboro', 'autorizo', 'cotejo'],
                 'texto' => <<<'T'
-Solo para la Dirección, las Subdirecciones Académica y Administrativa y el Departamento de Contabilidad. Con el reporte de referencias de Servicios Escolares arma, por periodo, la relación de pago de exámenes (extraordinarios, a título de suficiencia y de segundo curso, cada tipo con su costo y su cuaderno) que firman los profesores al recibir el dinero.
+Solo para el Director, los dos Subdirectores y el Departamento de Contabilidad. Con el reporte de referencias de Servicios Escolares arma, por periodo, la relación de pago de exámenes (extraordinarios, a título de suficiencia y de segundo curso, cada tipo con su costo y su cuaderno) que firman los profesores al recibir el dinero.
 CONSULTAR: trazafi_abrir herramientas/pagos-examenes muestra los exámenes, profesores e importe del último periodo; con parametros periodo (2026A), desde y hasta (AAAA-MM-DD, opcionales, inclusive) muestra otro periodo o solo lo que los alumnos pagaron entre esas fechas. herramientas/pagos-examenes/configuracion muestra los costos, firmantes y reportes subidos de cada periodo.
    Cada descarga se numera desde el renglón 1 con lo que abarca el periodo o intervalo elegido.
 CAMBIAR LOS COSTOS O FIRMANTES de un periodo: trazafi_enviar con ruta "herramientas/pagos-examenes/configuracion/{periodo}" (por ejemplo configuracion/2026A) y campos:
@@ -356,6 +356,7 @@ CAMBIAR LOS COSTOS O FIRMANTES de un periodo: trazafi_enviar con ruta "herramien
    - centro_costo, proyecto, elaboro, autorizo, cotejo. Envía también los que no cambian, con su valor actual: un campo vacío se guarda vacío
    Cada periodo tiene los suyos; cambiar uno no mueve a los demás.
 AÑADIR UN PERIODO: trazafi_enviar con ruta "herramientas/pagos-examenes/configuracion" y campo periodo (por ejemplo 2027A); empieza con los datos del último.
+MOSTRAR U OCULTAR LOS PAGOS A LOS PROFESORES: trazafi_enviar con ruta "herramientas/pagos-examenes/profesores/autorizar" y campo ver (1 mostrar, 0 ocultar). Vale para todo el profesorado; solo lo cambian el Director, el Subdirector Académico y el titular de la Subdirección Administrativa. Nunca lo propongas tú.
 LÍMITES (se hacen en el navegador): subir el archivo datos.xlsx del reporte, descargar la carpeta comprimida con los formatos por carrera (Excel y PDF), las etiquetas y el concentrado, y deshacer la última carga. Dale a la persona la dirección de la página.
 T,
             ],

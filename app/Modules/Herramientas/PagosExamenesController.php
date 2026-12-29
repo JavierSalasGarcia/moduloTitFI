@@ -13,7 +13,7 @@ final class PagosExamenesController extends Controller
 {
     private const RUTA = 'herramientas/pagos-examenes';
 
-    /** Solo la Dirección, las Subdirecciones Académica y Administrativa, Contabilidad y la administración; a los demás la página no les existe. */
+    /** Solo el Director, los dos Subdirectores y Contabilidad; a los demás la página no les existe. */
     private function acceso(): void
     {
         header('Cache-Control: no-store, private, max-age=0');
@@ -206,7 +206,27 @@ final class PagosExamenesController extends Controller
     public function configuracion(): void
     {
         $this->acceso();
-        $this->vista('pagos_examenes_config', ['titulo' => 'Configuración de pagos de exámenes', 'periodos' => PagosExamenes::periodos(), 'siguiente' => PagosExamenes::periodoSiguiente(), 'nombres' => PagosProfesor::nombres()]);
+        $this->vista('pagos_examenes_config', ['titulo' => 'Configuración de pagos de exámenes', 'periodos' => PagosExamenes::periodos(), 'siguiente' => PagosExamenes::periodoSiguiente(), 'nombres' => PagosProfesor::nombres(),
+            'autoriza' => PagosExamenes::puedeAutorizar(), 'autorizado' => PagosProfesor::autorizado()]);
+    }
+
+    /** Muestra u oculta los pagos a todo el profesorado. Solo el Director y los Subdirectores. */
+    public function autorizarProfesores(): void
+    {
+        $this->acceso();
+        if (!PagosExamenes::puedeAutorizar()) {
+            Audit::record('pagos_examenes::autorizar', 'denegado');
+            $this->noExiste();
+        }
+        $this->configurar(static function (): array {
+            $ver = (string) ($_POST['ver'] ?? '');
+            if (!in_array($ver, ['0', '1'], true)) {
+                throw new \RuntimeException('Elige si los profesores ven o no sus pagos.');
+            }
+            PagosProfesor::autorizar($ver === '1');
+            return ['autorizar', $ver === '1' ? 'visible para el profesorado' : 'oculto para el profesorado',
+                $ver === '1' ? 'Listo: los profesores confirmados ya ven sus pagos.' : 'Listo: ningún profesor ve sus pagos.', 'autorizacion'];
+        }, 'autorizacion');
     }
 
     /** Lo que ve cada profesor: solo sus propios pagos, por periodo, con los alumnos que pagaron. */
@@ -231,7 +251,7 @@ final class PagosExamenesController extends Controller
             if (!$n) {
                 throw new \RuntimeException('Deja marcado al menos un profesor.');
             }
-            return ['confirmar_profesores', (string) $n, 'Listo: ' . $n . ($n === 1 ? ' profesor ya puede' : ' profesores ya pueden') . ' ver sus pagos al entrar con su cuenta.', 'profesores'];
+            return ['confirmar_profesores', (string) $n, 'Listo: ' . $n . ($n === 1 ? ' profesor confirmado' : ' profesores confirmados') . (PagosProfesor::autorizado() ? '; ya ven sus pagos al entrar con su cuenta.' : '. No verán sus pagos hasta que se autorice.'), 'profesores'];
         }, 'profesores');
     }
 

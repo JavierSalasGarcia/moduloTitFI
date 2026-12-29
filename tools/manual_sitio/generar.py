@@ -36,7 +36,7 @@ ACTORES = {'egresado': 'alumno', 'sinodal-externo': 'profesor', 'jefatura-titula
 CON_CARGO = {
     'alumno': ['herramientas/mis-asistencias', 'titulacion/licenciatura', 'titulacion/libros', 'posgrado', 'posgrado/estado'],
     'profesor': ['acreditaciones', 'acreditaciones/seaes', 'acreditaciones/catalogo', 'acreditaciones/marcos', 'acreditaciones/mis', 'acreditaciones/tablero',
-                 'plan-horario', 'metas', 'herramientas/asistencias', 'herramientas/mis-pagos-examenes', 'posgrado/asesorados', 'posgrado/comites', 'titulacion/pendientes'],
+                 'plan-horario', 'metas', 'herramientas/asistencias', 'posgrado/asesorados', 'posgrado/comites', 'titulacion/pendientes'],
     'coordinador': ['acreditaciones', 'acreditaciones/seaes', 'acreditaciones/catalogo', 'acreditaciones/marcos', 'acreditaciones/mis', 'acreditaciones/tablero',
                     'consejos', 'plan-horario', 'metas', 'metas/tablero', 'formularios', 'herramientas/asistencias', 'posgrado/asesorados', 'posgrado/comites',
                     'titulacion/pendientes', 'titulacion/protocolos', 'reinscripciones/revision', 'padron/validar'],

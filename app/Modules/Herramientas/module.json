@@ -2,7 +2,7 @@
   "clave": "herramientas",
   "nombre": "Herramientas",
   "version": "1.2.0",
-  "descripcion": "Utilerías: el generador de QR trabaja en el navegador y no guarda nada; el observatorio de vacantes solo muestra estadísticas; «Pagos de exámenes» es de la Dirección, las Subdirecciones Académica y Administrativa y el Departamento de Contabilidad, y «Mis pagos de exámenes» enseña a cada profesor solo los suyos.",
+  "descripcion": "Utilerías: el generador de QR trabaja en el navegador y no guarda nada; el observatorio de vacantes solo muestra estadísticas; «Pagos de exámenes» es del Director, los dos Subdirectores y el Departamento de Contabilidad, y «Mis pagos de exámenes», cuando ellos lo autorizan, enseña a cada profesor solo los suyos.",
   "roles": [],
   "consulta": [
     {
@@ -116,6 +116,10 @@
     "POST /herramientas/pagos-examenes/profesores/quitar": [
       "App\\Modules\\Herramientas\\PagosExamenesController",
       "quitarProfesor"
+    ],
+    "POST /herramientas/pagos-examenes/profesores/autorizar": [
+      "App\\Modules\\Herramientas\\PagosExamenesController",
+      "autorizarProfesores"
     ],
     "GET /herramientas": [
       "App\\Modules\\Herramientas\\HerramientasController",

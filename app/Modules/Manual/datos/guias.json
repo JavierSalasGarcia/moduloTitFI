@@ -3144,6 +3144,7 @@
    ]
   },
   {
+   "condicion": "App\\Modules\\Herramientas\\PagosProfesor::tiene",
    "numero": "40",
    "guion": "profesor/pagos/01_consultar_tus_pagos_de_examenes",
    "titulo": "¿Cómo consultar tus pagos de exámenes y los alumnos que pagaron?",

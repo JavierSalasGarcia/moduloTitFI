@@ -720,3 +720,8 @@ Trampa: lo que el Router escriba en cada GET va dentro de `AccessControl::intern
 ### Aviso de fecha de reinscripción solo para licenciatura (2026-12-29)
 
 `Citas::esDePosgrado` quita el aviso a quien solo estudia un posgrado: manda el padrón y, si no dice nada, el programa del perfil. Prueba: `php tools/prueba_aviso_posgrado.php`.
+
+### Pagos de exámenes: acceso y autorización (2026-12-29)
+
+Entran solo el Director, los dos Subdirectores (titulares) y Contabilidad; ni su demás personal ni el rol admin. «Mis pagos de exámenes» está oculto al
+profesorado hasta que uno de los tres titulares lo autorice en «Configuración» (ajuste `pagos_examenes_profesores`). Sin migración. MCP 1.21.1. Ver `docs/PAGOS_EXAMENES.md`.

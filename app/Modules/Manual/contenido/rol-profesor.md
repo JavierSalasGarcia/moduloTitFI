@@ -30,7 +30,6 @@ Tu cuenta de profesora o profesor concentra lo que la Facultad te dirige (oficio
 | Apartar un auditorio o una sala | {{menu:espacios}} | ¿Cómo apartar un auditorio o una sala? |
 | Convocar una reunión | {{menu:reuniones}} | ¿Cómo convocar una reunión? |
 | Presentar un asunto a los HH. Consejos | {{menu:consejos/solicitudes}} | ¿Cómo presentar un asunto a los Consejos y consultar el dictamen? |
-| Comprobar mis pagos de exámenes y qué alumnos pagaron | {{menu:herramientas/mis-pagos-examenes}} | ¿Cómo consultar tus pagos de exámenes y los alumnos que pagaron? |
 | Descargar mis constancias | {{menu:constancias}} | — |
 
 ## Tu perfil académico

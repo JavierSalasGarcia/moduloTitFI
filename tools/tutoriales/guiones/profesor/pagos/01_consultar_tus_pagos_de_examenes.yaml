@@ -5,6 +5,8 @@ descripcion: >-
   Para el profesorado: por qué existe esta función, cómo se forma tu pago, qué exámenes incluye y cómo comprobarlo, por periodo y
   por asignatura, con los alumnos que pagaron.
 cursos: [Profesores]
+# Oculta mientras no se autorice (docs/PAGOS_EXAMENES.md): la misma comprobación que protege la página.
+condicion: App\Modules\Herramientas\PagosProfesor::tiene
 # Convención del Subdirector Académico (27-dic-2026): el profesor es «Profesor Ejemplo NNNN» y los alumnos, «XXXX XXXXXXX XXXXXXXX»;
 # los importes, «$XX.00», y el periodo, 2027A. Todo es ficticio (preparar_pagos.php, pex_profesor), solo en la base local.
 datos:

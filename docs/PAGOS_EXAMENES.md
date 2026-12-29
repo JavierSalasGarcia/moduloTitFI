@@ -4,9 +4,10 @@
 los exámenes extraordinarios que aplicó: la relación por carrera que firma al recibir el dinero (formato EXEXTIT001), el
 concentrado por profesor y las etiquetas para los sobres.
 
-- **Quién entra:** el Director (la persona, no su personal), la Subdirección Académica, la Subdirección Administrativa y el
-  Departamento de Contabilidad (titular o personal del área; dependencia dada de alta en la migración 135) y el administrador;
-  `PagosExamenes::puedeEntrar()` protege el menú y cada ruta. A los demás no les aparece y la dirección responde «Página no encontrada».
+- **Quién entra** (2026-12-29): el Director, el Subdirector Académico, el titular de la Subdirección Administrativa y el Departamento de
+  Contabilidad (titular y asistentes; dependencia de la migración 135). El demás personal de las Subdirecciones y el rol administrador no.
+  `PagosExamenes::puedeEntrar()` protege el menú y cada ruta; a los demás no les aparece y la dirección responde «Página no encontrada».
+- **Quién decide si el profesorado ve sus pagos:** los tres titulares anteriores, no Contabilidad (`PagosExamenes::puedeAutorizar()`).
 - **Código:** `app/Modules/Herramientas/PagosExamenes.php` (lectura, selección por fechas, numeración), `PagosExamenesDocs.php` (Excel y PDF),
   `PagosExamenesController.php`, `views/pagos_examenes.php`, `plantillas/formato_extras.xlsx`, migraciones 133, 134 y 136 (`pex_*`).
 
@@ -50,6 +51,10 @@ La carrera sale de la clave del plan (ICI, ICO, IEL, IME, ISES, IIA). Del alumno
 periodo: total, asignaturas con carrera, tipo, cantidad e importe (los mismos montos de su etiqueta) y, al hacer clic en una, los alumnos que
 pagaron y cuándo. No lleva cuaderno, renglón ni página, porque cambian según el intervalo que se haya emitido. Un tipo sin costo dice «Por definir».
 
+- **Oculto hasta que se autorice** (2026-12-29). En «Configuración» → «¿Los profesores ven sus pagos?», cualquiera de los tres titulares lo muestra
+  u oculta para todo el profesorado; queda en auditoría. Es el ajuste `pagos_examenes_profesores` (sin él, oculto) y lo leen `PagosProfesor::tiene()`
+  (menú, página, buscador y guía 40) y `anuncio()` (invitación de los enlaces de oficios). El manual del profesorado no describe la función: al
+  autorizarla se regresa el renglón a `rol-profesor.md` y la ruta a `CON_CARGO['profesor']` de `generar.py`, y se rehace su PDF.
 - **De quién es cada nombre.** El reporte solo trae el nombre del profesor y por nombre nunca se vincula solo
   (`docs/VINCULACION_DE_CUENTAS.md`). En «Configuración» → «Lo que ve cada profesor» se confirman las coincidencias exactas con el directorio y se
   elige a mano a los demás (`pex_profesores`). Sin confirmar, el profesor no tiene la opción en el menú y la dirección responde 404.

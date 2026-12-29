@@ -17,17 +17,35 @@ final class PagosProfesor
 {
     public const CONTEXTO = 'pex_pagos.alumno';
 
-    /** ¿La sesión es de un profesor con pagos ya confirmados como suyos? Condición del menú y de la página. */
+    private const AJUSTE = 'pagos_examenes_profesores';
+
+    /** ¿Ya se autorizó que el profesorado vea sus pagos? Sin el ajuste, no. */
+    public static function autorizado(): bool
+    {
+        return (string) Database::valor('SELECT valor FROM ajustes WHERE clave = ?', [self::AJUSTE]) === '1';
+    }
+
+    /** Muestra u oculta «Mis pagos de exámenes» a todo el profesorado; lo decide PagosExamenes::puedeAutorizar(). */
+    public static function autorizar(bool $si): void
+    {
+        Database::ejecutar('INSERT INTO ajustes (clave, valor, descripcion) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE valor = VALUES(valor)',
+            [self::AJUSTE, $si ? '1' : '0', 'El profesorado ve «Mis pagos de exámenes» (1) o no (0). Se cambia en la configuración de Pagos de exámenes.']);
+    }
+
+    /** ¿Está autorizado y la sesión es de un profesor con pagos ya confirmados como suyos? Condición del menú, de la página y de su guía. */
     public static function tiene(): bool
     {
         $id = (int) Auth::id();
-        return $id > 0 && (bool) Database::valor(
+        return $id > 0 && self::autorizado() && (bool) Database::valor(
             'SELECT 1 FROM profesores f JOIN pex_profesores x ON x.profesor_id = f.id JOIN pex_pagos p ON p.profesor = x.nombre WHERE f.usuario_id = ? LIMIT 1', [$id]);
     }
 
-    /** Qué montos puede ver ya el profesorado, para anunciarlo fuera (sin sesión): «» mientras no haya profesores confirmados. */
+    /** Qué montos puede ver ya el profesorado, para anunciarlo fuera (sin sesión): «» mientras no se autorice o no haya profesores confirmados. */
     public static function anuncio(): string
     {
+        if (!self::autorizado()) {
+            return '';
+        }
         $t = Database::una('SELECT (SELECT COUNT(*) FROM pex_profesores) AS fichas, (SELECT MAX(costo_unitario) FROM pex_periodos) AS extra, (SELECT MAX(costo_titulo) FROM pex_periodos) AS titulo') ?: [];
         if (!(int) ($t['fichas'] ?? 0) || (float) ($t['extra'] ?? 0) <= 0) {
             return '';
