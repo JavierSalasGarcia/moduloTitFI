@@ -6,7 +6,7 @@
   "etapa": "",
   "movil": false,
   "opcion": "articulos",
-  "orden": 13,
+  "orden": 18,
   "pie": "«Obtención de grado»: los dos exámenes, los momentos y, al final, las modalidades.",
   "tarea": "entrada"
  },
@@ -17,7 +17,7 @@
   "etapa": "",
   "movil": false,
   "opcion": "articulos",
-  "orden": 14,
+  "orden": 19,
   "pie": "Página de la modalidad «Tesis por artículos especializados o capítulo para libro», antes de iniciar: su manual y cómo será tu trámite.",
   "tarea": "informativa"
  },
@@ -28,7 +28,7 @@
   "etapa": "",
   "movil": false,
   "opcion": "articulos",
-  "orden": 15,
+  "orden": 20,
   "pie": "Ten a la mano lo que se enlista, acepta el aviso de privacidad y pulsa «Comenzar mi trámite de grado».",
   "tarea": "comenzar"
  },
@@ -39,7 +39,7 @@
   "etapa": "1",
   "movil": false,
   "opcion": "articulos",
-  "orden": 16,
+  "orden": 21,
   "pie": "Arriba está siempre tu siguiente paso, uno solo; aquí, «Capturar mis datos».",
   "tarea": "siguiente_datos"
  },
@@ -50,7 +50,7 @@
   "etapa": "1",
   "movil": false,
   "opcion": "articulos",
-  "orden": 17,
+  "orden": 22,
   "pie": "Tus datos: eliges tu programa de la lista; el nivel sale de él.",
   "tarea": "datos_programa"
  },
@@ -61,7 +61,7 @@
   "etapa": "1",
   "movil": false,
   "opcion": "articulos",
-  "orden": 18,
+  "orden": 23,
   "pie": "Más abajo eliges la modalidad («Tesis por artículos especializados o capítulo para libro») y escribes la fecha de registro de tu última calificación.",
   "tarea": "datos"
  },
@@ -72,7 +72,7 @@
   "etapa": "1",
   "movil": false,
   "opcion": "articulos",
-  "orden": 19,
+  "orden": 24,
   "pie": "En doctorado, el examen definitivo pide la evidencia de artículo aceptado o capítulo de libro.",
   "tarea": "req_articulo_aceptado"
  },
@@ -89,7 +89,7 @@
  },
  "comun_egresado_02_borrar": {
   "actor": "egresado",
-  "alto": 727,
+  "alto": 860,
   "ancho": 1030,
   "etapa": "",
   "movil": false,
@@ -100,8 +100,8 @@
  },
  "comun_egresado_03_una_activa": {
   "actor": "egresado",
-  "alto": 802,
-  "ancho": 788,
+  "alto": 860,
+  "ancho": 1030,
   "etapa": "",
   "movil": false,
   "opcion": "comun",
@@ -138,7 +138,7 @@
   "etapa": "",
   "movil": false,
   "opcion": "proyecto_terminal",
-  "orden": 7,
+  "orden": 12,
   "pie": "«Obtención de grado»: los dos exámenes, los momentos y, al final, las modalidades.",
   "tarea": "entrada"
  },
@@ -149,7 +149,7 @@
   "etapa": "",
   "movil": false,
   "opcion": "proyecto_terminal",
-  "orden": 8,
+  "orden": 13,
   "pie": "Página de la modalidad «Proyecto terminal», antes de iniciar: su manual y cómo será tu trámite.",
   "tarea": "informativa"
  },
@@ -160,7 +160,7 @@
   "etapa": "",
   "movil": false,
   "opcion": "proyecto_terminal",
-  "orden": 9,
+  "orden": 14,
   "pie": "Ten a la mano lo que se enlista, acepta el aviso de privacidad y pulsa «Comenzar mi trámite de grado».",
   "tarea": "comenzar"
  },
@@ -171,7 +171,7 @@
   "etapa": "1",
   "movil": false,
   "opcion": "proyecto_terminal",
-  "orden": 10,
+  "orden": 15,
   "pie": "Arriba está siempre tu siguiente paso, uno solo; aquí, «Capturar mis datos».",
   "tarea": "siguiente_datos"
  },
@@ -182,7 +182,7 @@
   "etapa": "1",
   "movil": false,
   "opcion": "proyecto_terminal",
-  "orden": 11,
+  "orden": 16,
   "pie": "Tus datos: eliges tu programa de la lista; el nivel sale de él.",
   "tarea": "datos_programa"
  },
@@ -193,7 +193,7 @@
   "etapa": "1",
   "movil": false,
   "opcion": "proyecto_terminal",
-  "orden": 12,
+  "orden": 17,
   "pie": "Más abajo eliges la modalidad («Proyecto terminal») y escribes la fecha de registro de tu última calificación.",
   "tarea": "datos"
  },
@@ -474,7 +474,7 @@
  },
  "tesis_coordinacion_06_pendientes_cotejo": {
   "actor": "coordinacion",
-  "alto": 786,
+  "alto": 860,
   "ancho": 1030,
   "etapa": "1",
   "movil": false,
@@ -485,7 +485,7 @@
  },
  "tesis_coordinacion_07_pendientes_revision": {
   "actor": "coordinacion",
-  "alto": 786,
+  "alto": 860,
   "ancho": 1030,
   "etapa": "2",
   "movil": false,
@@ -540,7 +540,7 @@
  },
  "tesis_director_01_mis_firmas": {
   "actor": "director",
-  "alto": 680,
+  "alto": 860,
   "ancho": 1030,
   "etapa": "0",
   "movil": false,
@@ -585,7 +585,7 @@
  "tesis_director_05_enlace": {
   "actor": "director",
   "alto": 860,
-  "ancho": 888,
+  "ancho": 1280,
   "etapa": "1",
   "movil": false,
   "opcion": "tesis",
@@ -596,7 +596,7 @@
  "tesis_director_06_voto": {
   "actor": "director",
   "alto": 860,
-  "ancho": 888,
+  "ancho": 1102,
   "etapa": "1",
   "movil": false,
   "opcion": "tesis",
@@ -629,7 +629,7 @@
  "tesis_director_09_solicitud": {
   "actor": "director",
   "alto": 860,
-  "ancho": 888,
+  "ancho": 1102,
   "etapa": "2",
   "movil": false,
   "opcion": "tesis",
@@ -981,7 +981,7 @@
  "tesis_sinodal_03_enlace": {
   "actor": "sinodal",
   "alto": 860,
-  "ancho": 888,
+  "ancho": 1280,
   "etapa": "2",
   "movil": false,
   "opcion": "tesis",
@@ -992,7 +992,7 @@
  "tesis_sinodal_04_visto_bueno_preguntas": {
   "actor": "sinodal",
   "alto": 860,
-  "ancho": 888,
+  "ancho": 1102,
   "etapa": "2",
   "movil": false,
   "opcion": "tesis",
@@ -1003,7 +1003,7 @@
  "tesis_sinodal_05_visto_bueno_recuadro": {
   "actor": "sinodal",
   "alto": 860,
-  "ancho": 888,
+  "ancho": 1102,
   "etapa": "2",
   "movil": false,
   "opcion": "tesis",
@@ -1014,7 +1014,7 @@
  "tesis_sinodal_06_visto_bueno": {
   "actor": "sinodal",
   "alto": 860,
-  "ancho": 888,
+  "ancho": 1102,
   "etapa": "2",
   "movil": false,
   "opcion": "tesis",
@@ -1025,7 +1025,7 @@
  "tesis_sinodal_07_vigencia_no_alcanza": {
   "actor": "sinodal",
   "alto": 860,
-  "ancho": 888,
+  "ancho": 1102,
   "etapa": "2",
   "movil": false,
   "opcion": "tesis",
@@ -1035,7 +1035,7 @@
  },
  "tesis_sinodal_08_mis_firmas": {
   "actor": "sinodal",
-  "alto": 658,
+  "alto": 860,
   "ancho": 1030,
   "etapa": "2",
   "movil": false,
@@ -1069,7 +1069,7 @@
  "tesis_sinodal_11_invitacion": {
   "actor": "sinodal",
   "alto": 860,
-  "ancho": 888,
+  "ancho": 1280,
   "etapa": "3",
   "movil": false,
   "opcion": "tesis",
@@ -1080,7 +1080,7 @@
  "tesis_sinodal_12_acuse": {
   "actor": "sinodal",
   "alto": 860,
-  "ancho": 888,
+  "ancho": 1102,
   "etapa": "3",
   "movil": false,
   "opcion": "tesis",
@@ -1091,7 +1091,7 @@
  "tesis_sinodal_13_acuse_hecho": {
   "actor": "sinodal",
   "alto": 860,
-  "ancho": 1160,
+  "ancho": 1280,
   "etapa": "3",
   "movil": false,
   "opcion": "tesis",
@@ -1156,7 +1156,7 @@
  },
  "tesis_supervision_05_firmas": {
   "actor": "supervision",
-  "alto": 728,
+  "alto": 860,
   "ancho": 1030,
   "etapa": "",
   "movil": false,
@@ -1172,7 +1172,7 @@
   "etapa": "",
   "movil": false,
   "opcion": "trabajo_terminal",
-  "orden": 1,
+  "orden": 6,
   "pie": "«Obtención de grado»: los dos exámenes, los momentos y, al final, las modalidades.",
   "tarea": "entrada"
  },
@@ -1183,7 +1183,7 @@
   "etapa": "",
   "movil": false,
   "opcion": "trabajo_terminal",
-  "orden": 2,
+  "orden": 7,
   "pie": "Página de la modalidad «Trabajo terminal de grado», antes de iniciar: su manual y cómo será tu trámite.",
   "tarea": "informativa"
  },
@@ -1194,7 +1194,7 @@
   "etapa": "",
   "movil": false,
   "opcion": "trabajo_terminal",
-  "orden": 3,
+  "orden": 8,
   "pie": "Ten a la mano lo que se enlista, acepta el aviso de privacidad y pulsa «Comenzar mi trámite de grado».",
   "tarea": "comenzar"
  },
@@ -1205,7 +1205,7 @@
   "etapa": "1",
   "movil": false,
   "opcion": "trabajo_terminal",
-  "orden": 4,
+  "orden": 9,
   "pie": "Arriba está siempre tu siguiente paso, uno solo; aquí, «Capturar mis datos».",
   "tarea": "siguiente_datos"
  },
@@ -1216,7 +1216,7 @@
   "etapa": "1",
   "movil": false,
   "opcion": "trabajo_terminal",
-  "orden": 5,
+  "orden": 10,
   "pie": "Tus datos: eliges tu programa de la lista; el nivel sale de él.",
   "tarea": "datos_programa"
  },
@@ -1227,7 +1227,7 @@
   "etapa": "1",
   "movil": false,
   "opcion": "trabajo_terminal",
-  "orden": 6,
+  "orden": 11,
   "pie": "Más abajo eliges la modalidad («Trabajo terminal de grado») y escribes la fecha de registro de tu última calificación.",
   "tarea": "datos"
  }

@@ -642,7 +642,7 @@ class Grabador:
                 int(paso.split('-')[1]))):
             self.soltar_lamina()
         # Va encima de la página, en un marco del mismo origen que el sitio: al quitarla, lo capturado sigue ahí.
-        self.pg.evaluate("""([src, paso]) => new Promise(listo => {
+        poner = """([src, paso]) => new Promise(listo => {
             let f = document.getElementById('tut-lamina');
             if (f && f.dataset.src === src) { f.contentWindow.location.hash = paso; listo(); return; }
             f && f.remove();
@@ -650,7 +650,17 @@ class Grabador:
             f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#fff';
             f.onload = () => listo(); f.src = src + '#' + paso;
             document.documentElement.appendChild(f);
-        })""", ['/__laminas/tools/tutoriales/laminas/%s.html' % archivo, paso])
+        })"""
+        datos = ['/__laminas/tools/tutoriales/laminas/%s.html' % archivo, paso]
+        for intento in range(3):
+            try:
+                self.pg.evaluate(poner, datos)
+                break
+            except Exception:      # un clic anterior está cambiando de página: la lámina va sobre la nueva
+                if intento == 2:
+                    raise
+                self.pg.wait_for_load_state('domcontentloaded')
+                self.pg.wait_for_timeout(150)
         self.no_antes = None
         self.visto('aparece' if antes and antes['nombre'] == nombre else 'pagina')     # ya se ve: entra en el reporte de sincronía
         if self.lamina_visible is None:

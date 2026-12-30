@@ -7,9 +7,10 @@ se hace cuando el responsable del sitio lo pide.
 
 ## Por programar
 
-- **Diseño «Verde profundo»** (`docs/DISENO_VISUAL.md`, publicado el 2026-12-29). Falta, cuando el responsable lo pida: capturas del
-  manual y de los tutoriales con el diseño nuevo, y las tres vistas que aún conservan tamaños propios de letra (Seguridad, Comisiones de
-  los Consejos y la sesión de los Consejos).
+- **Diseño «Verde profundo»** (`docs/DISENO_VISUAL.md`, publicado el 2026-12-29). El 2026-12-30 se rehicieron las capturas del manual y de los
+  PDF, y los videos 1, 2, 3, 4, 5 y 7. Falta: subir esos seis a YouTube y pegar sus enlaces (Manual → «Videos de tutoriales»); los videos
+  6, 8, 17, 18, 19, 20, 21 y 25 siguen con el diseño anterior hasta que el responsable grabe sus párrafos nuevos; y las tres vistas que
+  aún conservan tamaños propios de letra (Seguridad, Comisiones de los Consejos y la sesión de los Consejos).
 - **Casos del cuaderno** (`docs/CASOS_DEL_CUADERNO.md`, publicado el 2026-12-29). Falta: que el responsable lo vea en producción y
   confirme los 5 días hábiles sin oficio antes del aviso; después, el tema de la ayuda.
 - **Mis pagos de exámenes** (`docs/PAGOS_EXAMENES.md`, publicado el 2026-12-27; **oculto al profesorado desde el 2026-12-29** hasta tener
@@ -60,8 +61,7 @@ se hace cuando el responsable del sitio lo pide.
   a todo el alumnado sobre la fecha de reinscripción espera el visto bueno del responsable y esos videos.
 - **Videos de «Mis grupos» por regrabar (2026-12-25):** cambió el texto de 14 párrafos de los guiones `profesor/grupos` 01, 03, 04 y 05 (ruta por grupo, tablero de planeación, tercera modalidad del acuerdo). Hay que grabar esos párrafos con la voz grabada del Subdirector Académico y rehacer los cuatro videos. A la guía 31 (justificantes si pasas lista) le falta una captura: su recorrido se detiene en el paso de firma (falla anterior a este cambio).
 - **Regrabar por «Servicios Escolares» (2026-12-25):** el departamento se renombró de «Control Escolar» a «Servicios Escolares» en todo el sitio (código, documentos, manual escrito, catálogos de acreditación, MCP y narración de tutoriales; publicado). Faltan **14 párrafos en 8 videos** por regrabar con la voz del Subdirector (ya aparecen con el texto nuevo en «Grabar la voz de los tutoriales»): activar cuenta (1), altas y bajas del alumno (2), revisar altas y bajas del coordinador (2), pagos de exámenes (2), entregar evidencias (1), titulación con escrito (1), sin escrito (2), grado de posgrado (3). También hay que **re-renderizar** esos videos (cambiaron sus láminas). No se tocaron registros históricos ni «SICDE».
-- **Captura de paso faltante (reinscripción):** 1 de 530 pasos del manual quedó sin captura porque el servidor local no tiene **Ghostscript** (lo necesita el PDF del formato de reinscripción). Se resuelve instalando Ghostscript y corriendo `python tools/manual_sitio/capturas.py --faltantes`.
-- **Capturas de pantalla por rol en el manual (piloto en curso, 2026-12-25):** `tools/manual_sitio/pantallas.py` toma una captura de cada pantalla del menú entrando con una cuenta de cada rol (así el manual de profesor no muestra opciones de admin) y el generador la coloca en «Tu menú, opción por opción». Hecho: profesor 65/65. **Falla el login del titular** (`subacademica@fi.uaemex.mx`) en Playwright; hay que arreglarlo para el manual de Subdirección. Pendiente extender a los demás roles, las ~105 pantallas de detalle, y reconstruir los PDF. El embed por rol en `generar.py::menu_md` está hecho pero **sin commitear** hasta cerrar el piloto; `pantallas.py` sí está commiteado (lo usa la tubería).
+- **Capturas por rol en el manual:** hechas para los siete roles (`tools/manual_sitio/pantallas.py`). Falta decidir si también se toman las ~105 pantallas de detalle.
 - **Videos de tutoriales por indirección — HECHO y publicado (2026-12-25):** `/ayuda/video/<clave>` → tabla `ayuda_videos` → YouTube; etiqueta «Ver el video» en la guía, en cada página con tutorial y en el PDF; pantalla de administración en Manual → «Videos de tutoriales» (titular/admin). Falta: **pegar las URL reales** cuando los videos estén en YouTube, y **sumar la herramienta al MCP** (receta en `Recetas.php` para listar/fijar el enlace de un tutorial, versión de `Servidor.php`, `docs/MCP.md` y manual), según la regla de AGENTS.
 - **Tubería de la ayuda — HECHA (2026-12-25):** `python tools/actualizar_ayuda.py` encadena, a propósito (nunca en el despliegue), la regeneración de textos, las capturas que faltan (pasos y pantallas por rol), y el rehacer/publicar los PDF; detecta contra el último commit qué cambió en el menú y qué videos regrabar (`--solo-detectar` solo informa). Afinable: detección de pantallas por hash del HTML renderizado (hoy usa `--faltantes`).
 - **PDF del manual:** al publicar «Mis clases», correr `python tools/manual_sitio/generar.py --catalogo --publicar` para que los 12 incluyan ese módulo y «Llave MCP». Antes no: describirían opciones que aún no están en el sitio (2026-12-23). Reconstruirlos también tras el renombre a «Servicios Escolares» y al cerrar el piloto de capturas por rol.
@@ -95,7 +95,6 @@ se hace cuando el responsable del sitio lo pide.
 - **Tutoriales centrados en el proceso (2026-12-24):** todos los guiones están reescritos con láminas (27 a 32 y P1 ya explicaban el proceso).
   Falta grabar la voz de los párrafos nuevos o cambiados, que «Grabar la voz de los tutoriales» lista en su página principal, y
   después generar los videos.
-- **Videos ya hechos en modo oscuro:** decidir si se regeneran los 16 terminados (no hay que volver a grabar la voz).
 - **Costos de los exámenes a título** (suficiencia y segundo curso): están en $0.00 en 2026A y 2026B; los da el responsable.
 - **Firma electrónica de la Facultad:** sin aprobar; `FirmaElectronica::autorizada()` sigue en falso.
 - **e.firma del SAT:** falta la primera firma real, registrar el RFC del titular y cargar los certificados.

@@ -733,8 +733,12 @@ Tablas como tarjetas en todo el sitio (`ux-tarjetas`, `ux.js` y sección «Telé
 ### Diseño «Verde profundo» en todo el sitio (2026-12-29)
 - Portada con el dato principal y, en los procesos, la ruta real con quién hace cada paso (`App\Core\Portada`, `app/Views/portada.php`,
   parciales `_portada*.php` en cada módulo); `public/assets/css/traza.css`, cuatro tamaños de letra y cuadrícula de 8 px. Leer
-  `docs/DISENO_VISUAL.md` antes de cambiar una vista. Las capturas del manual y de los tutoriales muestran el diseño anterior.
+  `docs/DISENO_VISUAL.md` antes de cambiar una vista. Las capturas del manual y de los PDF ya muestran este diseño (2026-12-30).
 - Reuniones: quien responde por enlace ya ve la fecha confirmada y puede bajar la cita; antes la consulta no traía esos datos.
 
 **La ruta, también antes de iniciar (2026-12-30).** Regla del responsable: la trazabilidad es la esencia del nombre «Traza». `App\Core\RutasProceso` pone la ruta
 del proceso (paso y quién) en las páginas donde aún no hay un trámite abierto: iniciarlo, su bandeja y su página principal. Un proceso nuevo se agrega en ese archivo.
+
+**Capturas y videos con el diseño nuevo (2026-12-30).** Se volvieron a tomar todas las capturas de la ayuda y las de los PDF de Titulación y Posgrado, y se grabaron
+de nuevo los videos 1, 2, 3, 4, 5 y 7. `tools/manual_sitio/capturas.py` espera la carga y quita el fundido entre pantallas; `lib.py` de los recorridos usa un solo
+navegador para todas las personas (uno por persona agotaba la memoria). Los videos restantes esperan la voz de sus párrafos nuevos.
