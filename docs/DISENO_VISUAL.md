@@ -7,7 +7,7 @@ Decidido por el responsable el 2026-12-29 y aplicado a todo el sitio. Estilos: `
 1. **Primero el dato.** Cada página abre con una portada que dice lo que la persona necesita saber («Te toca revisarla», «Jueves 15 de enero, 10:00 a 11:00 h»), y después el detalle.
 2. **Cuadrícula de 8 puntos.** Espacios de 8, 16, 24, 32, 48, 64 y 96 px. Lo que se toca mide al menos 44 px de alto.
 3. **Cuatro tamaños de letra:** 40, 24, 16 y 14 px. En celular el dato principal baja de 40 a 24. Pesos 400, 600 y 700. No se agregan otros tamaños.
-4. **Portada de lado a lado con la ruta del trámite**, solo donde hay un proceso con pasos.
+4. **Portada de lado a lado con la ruta del trámite** en todas las páginas de un proceso con pasos.
 5. **Vidrio en capas:** el contenido va en una hoja translúcida (`.tz-hoja`) que se encima en la portada.
 6. **Luz ambiental:** la luz dorada cae sobre el paso en que va el proceso.
 
@@ -28,6 +28,7 @@ Sin hacer nada, toda página muestra su título en la portada. Para poner el dat
 | `hecho` | terminado, y el código lo puede comprobar |
 | `actual` | a alguien le toca ahora |
 | `futuro` | todavía no empieza |
+| `guia` y `aqui` | ruta sin trámite abierto; `aqui` es el paso que se hace en esa página (los pone `RutasProceso`) |
 | `alto` | se detuvo (rechazo, cancelación, plazo vencido); no se dibujan los pasos que ya no van a ocurrir |
 
 Reglas de la ruta:
@@ -35,7 +36,8 @@ Reglas de la ruta:
 - **Sale del flujo real del código**, no de cómo debería ser. Un paso cuyo resultado no se conoce no se marca `hecho`.
 - **Dice quién.** «Tú» solo cuando la persona es quien lo hace; a quien no le toca, nunca se le pide.
 - **No revela nada nuevo.** Las firmas y respuestas de varias personas van como conteo. En Titulación se respeta el doble ciego; de los Consejos no se muestran casos ni resultados; un alumno no ve datos de otro.
-- Las bandejas, listados y pantallas de configuración no llevan ruta.
+- **También antes de iniciar (regla del responsable, 2026-12-30):** la trazabilidad es la esencia del nombre «Traza». Toda página de un proceso muestra su ruta: al iniciarlo, en su bandeja y en su página principal. Si no hay un trámite abierto, la pone `App\Core\RutasProceso` según la dirección, con el paso que se hace en esa página y sin marcar nada como hecho. Un proceso nuevo se agrega ahí (`PROCESOS` y `PAGINAS`).
+- Solo quedan sin ruta las pantallas que no son de un proceso: configuración, consulta y catálogos.
 
 ## Cuidados
 

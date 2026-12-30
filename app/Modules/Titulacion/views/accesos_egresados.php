@@ -21,7 +21,7 @@ $pre = ['coincide' => 'Coincide con los registros', 'media' => 'Coincide a media
     <a href="<?= url('titulacion/accesos-egresados?estado=' . $k) ?>" class="<?= $k === $estado ? 'activa' : '' ?>"><?= e($n) ?> (<?= (int) ($conteos[$k] ?? 0) ?>)</a>
   <?php endforeach; ?>
 </nav>
-<table class="eg-tabla">
+<div style="overflow-x:auto"><table class="eg-tabla">
   <thead><tr><th>Solicitó</th><th>Persona</th><th>Cuenta</th><th>Licenciatura</th><th>Correo</th><th>Prevalidación</th><th></th></tr></thead>
   <tbody>
   <?php foreach ($filas as $s): ?>
@@ -42,10 +42,10 @@ $pre = ['coincide' => 'Coincide con los registros', 'media' => 'Coincide a media
   <?php endforeach; ?>
   <?php if (!$filas): ?><tr><td colspan="7">No hay solicitudes en este estado.</td></tr><?php endif; ?>
   </tbody>
-</table>
+</table></div>
 
 <h2 style="margin-top:28px">Cuentas de egresado</h2>
-<table class="eg-tabla">
+<div style="overflow-x:auto"><table class="eg-tabla">
   <thead><tr><th>Persona</th><th>Cuenta</th><th>Correo</th><th>Validada</th><th>Vence</th><th>Estado</th><th></th></tr></thead>
   <tbody>
   <?php foreach ($cuentas as $c): ?>
@@ -59,4 +59,4 @@ $pre = ['coincide' => 'Coincide con los registros', 'media' => 'Coincide a media
   <?php endforeach; ?>
   <?php if (!$cuentas): ?><tr><td colspan="7">Aún no hay cuentas de egresado.</td></tr><?php endif; ?>
   </tbody>
-</table>
+</table></div>

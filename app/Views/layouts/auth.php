@@ -11,7 +11,7 @@
 <?php require __DIR__ . '/_pwa.php'; ?>
 </head>
 <body class="cuerpo-auth">
-  <?php if (\App\Core\Portada::leer()) { [$h1Texto, $migasHtml, $trasTitulo, $sinH1] = ['', '', '', str_contains((string) $contenido, '<h1')]; require dirname(__DIR__) . '/portada.php'; } ?>
+  <?php $rutaPagina = trim(substr(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', strlen(rtrim(parse_url(url(''), PHP_URL_PATH) ?? '', '/'))), '/'); if (\App\Core\Portada::leer() || \App\Core\RutasProceso::dePagina($rutaPagina)) { [$h1Texto, $migasHtml, $trasTitulo, $sinH1] = ['', '', '', str_contains((string) $contenido, '<h1')]; require dirname(__DIR__) . '/portada.php'; } ?>
   <?= $contenido ?>
   <?php require dirname(__DIR__) . '/identidad_pie.php'; ?>
   <script src="<?= url('assets/js/ux.js?v=' . filemtime(dirname(__DIR__, 3) . '/public/assets/js/ux.js')) ?>"></script>

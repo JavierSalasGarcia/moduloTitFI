@@ -89,6 +89,14 @@ a.tz-paso:hover strong { text-decoration:underline; text-underline-offset:4px; }
 .tz-actual .tz-rotulo strong,.tz-alto .tz-rotulo strong { font-weight:700; }
 .tz-futuro .tz-rotulo strong { color:var(--tz-suave); }
 .tz-pasos-movil { display:none; }
+/* Ruta de un proceso que aún no se inicia: toda la línea y sus pasos se ven, sin marcar nada como hecho. */
+.tz-nombre-ruta { margin:24px auto 0; color:var(--tz-oro); font-size:14px; line-height:24px; font-weight:600; }
+.tz-nombre-ruta + .tz-ruta { margin-top:8px; }
+.tz-guiada .tz-ruta path { stroke:var(--tz-oro); stroke-dasharray:none; }
+.tz-guia .tz-nodo { border-color:var(--tz-oro); color:var(--tz-oro); }
+.tz-aqui .tz-nodo { background:var(--tz-oro); color:var(--tz-fondo); border:4px solid var(--tz-nodo); font-weight:700; }
+.tz-ruta .tz-aqui .tz-nodo { width:64px; height:64px; margin-top:-8px; font-size:24px; box-shadow:0 0 0 8px rgba(227,198,91,.28),0 0 64px 8px rgba(227,198,91,.55); }
+.tz-aqui .tz-rotulo strong { font-weight:700; }
 
 /* ── Tarjetas, botones, campos y tablas ── */
 .ux-app .card,.ux-app .tarjeta { padding:24px; margin-bottom:24px; border-radius:16px; box-shadow:none; }
@@ -194,7 +202,7 @@ a.tz-paso:hover strong { text-decoration:underline; text-underline-offset:4px; }
   .tz-ruta .tz-rotulo { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
   .tz-ruta .tz-paso { margin-top:-12px; width:24px; margin-inline:auto; }
   .tz-ruta .tz-nodo { width:24px; height:24px; font-size:14px; line-height:16px; }
-  .tz-ruta .tz-actual .tz-nodo { width:48px; height:48px; margin:-12px 0 0 0; box-shadow:0 0 0 8px rgba(227,198,91,.28),0 0 48px 8px rgba(227,198,91,.55); }
+  .tz-ruta .tz-actual .tz-nodo,.tz-ruta .tz-aqui .tz-nodo { width:48px; height:48px; margin:-12px 0 0 0; box-shadow:0 0 0 8px rgba(227,198,91,.28),0 0 48px 8px rgba(227,198,91,.55); }
   .tz-pasos-movil { display:block; margin-top:16px; font-size:14px; line-height:24px; }
   .tz-pasos-movil summary { min-height:48px; padding:12px 0; cursor:pointer; }
   .tz-pasos-movil ol { list-style:none; margin:0; padding:0 0 16px; }

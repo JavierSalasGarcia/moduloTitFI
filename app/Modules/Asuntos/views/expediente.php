@@ -4,6 +4,7 @@ use App\Core\Auth;
 $accion = url('fila/' . $oficina['ruta'] . '/reg.php?' . rawurlencode($folio));
 $estados = ['abierto'=>'Abierto','en_seguimiento'=>'En seguimiento','en_espera'=>'En espera','atendido'=>'Atendido','cerrado'=>'Cerrado'];
 $cerrado = $expediente['estado'] === 'cerrado';
+\App\Core\Portada::desde(__DIR__ . '/_portada.php', get_defined_vars());
 $porAvance = [];
 foreach ($archivos as $archivo) { $porAvance[(int) ($archivo['avance_id'] ?? 0)][] = $archivo; }
 

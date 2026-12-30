@@ -1,6 +1,11 @@
 <?php
 use App\Core\Auth;
 include __DIR__ . '/_estilos.php';
+// La ruta de esta opción, con las mismas etapas que tendrá el trámite.
+$quienEtapa = ['datos' => 'Pasante', 'protocolo' => 'Pasante y comité', 'desarrollo' => 'Pasante', 'revision' => 'Jurado', 'sustentacion' => 'Jurado', 'final' => 'Pasante', 'protesta' => 'Pasante', 'solicitud' => 'Pasante',
+    'ceneval' => 'Pasante', 'estudios' => 'Pasante', 'fecha' => $m['tipo'] === 'con_trabajo' ? 'Jurado' : 'Titulación', 'resultado' => 'Titulación'];
+\App\Core\Portada::poner(['ruta' => 'Ruta de esta opción', 'pasos' => \App\Core\RutasProceso::guia(array_map(
+    static fn(array $x): array => [\App\Modules\Titulacion\Flujo::nombreCorto($x, (string) $m['tipo']), $quienEtapa[$x['clave']] ?? 'Titulación'], \App\Modules\Titulacion\Catalogo::etapas((string) $clave)))]);
 
 // Los «momentos» agrupan las etapas del catálogo (no cambian): cada clave de etapa cae en un momento.
 if ($m['tipo'] === 'con_trabajo') {

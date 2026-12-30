@@ -20,7 +20,7 @@ foreach ($coordinaciones as $c) {
     <div class="cns-cab" style="margin-bottom:12px">
       <div>
         <p class="cns-sub" style="margin:0"><a href="<?= e(url('consejos/solicitudes')) ?>">← Mis solicitudes</a> · <a href="<?= e(url('consejos/manual')) ?>">Manual de captura</a></p>
-        <h1><?= $nueva ? 'Nueva solicitud a los Consejos' : 'Editar solicitud ' . e((string) $s['folio']) ?></h1>
+        <h2><?= $nueva ? 'Nueva solicitud a los Consejos' : 'Editar solicitud ' . e((string) $s['folio']) ?></h2>
         <p class="cns-sub">Redacta tu solicitud con la redacción de las actas. Se envía a la coordinación para su Vo. Bo. y, con él, pasa al acta de la siguiente reunión.</p>
       </div>
     </div>

@@ -6,6 +6,8 @@ $confirmada = $alcance === 'persona';
 $porAvance = [];
 foreach ($archivos as $a) { $porAvance[(int) ($a['avance_id'] ?? 0)][] = $a; }
 $cerrado = $expediente['estado'] === 'cerrado';
+// Mientras no se confirme que el caso es suyo, no se le dice en qué va.
+if ($confirmada) { \App\Core\Portada::desde(__DIR__ . '/_portada.php', get_defined_vars()); }
 ?>
 <div class="expediente">
   <section class="tarjeta">

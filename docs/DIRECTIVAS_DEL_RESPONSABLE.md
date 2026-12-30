@@ -18,6 +18,8 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 - **Las autoridades, con sus nombres de producción** (2026-12-27): también en pruebas y muestras locales, quien firma es el titular vigente real,
   no una cuenta inventada.
 - **Los párrafos ya grabados con su voz no se cambian sin avisarle,** porque tendría que volver a grabarlos.
+- **Todo proceso muestra su ruta visual** (2026-12-30): la trazabilidad es la esencia del nombre «Traza». Los pasos y quién hace cada uno se ven
+  desde que se inicia, en su bandeja y en su página principal, no solo en el trámite abierto (`docs/DISENO_VISUAL.md`, `App\Core\RutasProceso`).
 
 ## 2. Correos, avisos y firmas
 

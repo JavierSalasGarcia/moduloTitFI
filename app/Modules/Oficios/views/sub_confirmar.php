@@ -4,6 +4,8 @@
  * Lo que se dice de Traza FI debe existir para el profesorado; al quitar una de esas funciones, quitarla también de aquí.
  * @var ?array $o @var string $iniciales @var bool $hecho @var string $token @var bool $muestra @var bool $invitar @var string $pagos
  */
+if ($o) { \App\Core\Portada::poner($hecho ? ['ruta' => 'Ruta del oficio', 'pasos' => \App\Core\Portada::enOrden([['Redactar', 'El área'], ['Firmar', 'Titular del área'], ['Entregar', 'Destinatario'], ['Confirmado', 'Tú']], 4)]
+    : \App\Core\RutasProceso::armar('oficio', 3, true)); }
 ?>
 <div style="max-width:560px;margin:24px auto">
 <section class="card" style="padding:24px">
