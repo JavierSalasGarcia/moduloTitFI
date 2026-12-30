@@ -157,6 +157,10 @@ def subir_bytes(f, ruta, datos, hechos):
         raise RuntimeError(f"Tamaño distinto en el servidor: {ruta}")
 
 
+# Operaciones por conexión: archivos que se revisan o suben antes de renovarla.
+TANDA = 30
+
+
 # ------------------------------------------------------------------ ejecutor PHP
 def ejecutar_php(cuerpo, f=None, datos=None):
     """Ejecuta PHP en producción. datos (bytes) viaja por HTTPS y se lee con php://input: nunca queda en un archivo del servidor."""
@@ -190,10 +194,19 @@ def ejecutar_php(cuerpo, f=None, datos=None):
 
 
 def revisar_sintaxis(f, rutas):
-    """php -l en el servidor. Devuelve lista de (ruta, error)."""
+    """php -l en el servidor. Devuelve lista de (ruta, error). Va por tandas: con cientos de archivos el servidor corta la conexión."""
     php = [r for r in rutas if r.endswith(".php")]
-    if not php:
-        return []
+    errores = []
+    for i in range(0, len(php), TANDA):
+        if i:
+            reconectar(f)
+        errores += _revisar_tanda(f, php[i:i + TANDA])
+    if len(php) > TANDA:
+        reconectar(f)
+    return errores
+
+
+def _revisar_tanda(f, php):
     temporales = []
     for r in php:
         n = STORAGE_REMOTO + "/_lint_" + secrets.token_hex(6) + ".php"
@@ -267,13 +280,16 @@ def pendientes(f, desde=None):
                  "(el último commit que ya está en producción).")
     git("cat-file", "-e", base + "^{commit}")
     cambios = git("diff", "--name-status", "--no-renames", f"{base}..HEAD").splitlines()
-    subir, borrados = [], []
+    subir, borrados, nuevos = [], [], set()
     for l in cambios:
         estado, ruta = l.split("\t", 1)
         if not desplegable(ruta):
             continue
         (borrados if estado == "D" else subir).append(ruta)
-    return base, sorted(set(subir)), borrados
+        if estado == "A":
+            nuevos.add(ruta)
+    # Primero lo nuevo y al final las plantillas generales: durante la subida ninguna página pide un archivo que aún no llega.
+    return base, sorted(set(subir), key=lambda r: (r not in nuevos, r.startswith("app/Views/"), r)), borrados
 
 
 def en_github():
@@ -308,7 +324,7 @@ def publicar_rutas(f, rutas, simular, desde_git=False):
     resp = nueva_carpeta_respaldo() if not simular else "(simulación)"
     hechos, nuevos, reemplazados, iguales = set(), [], [], []
     for n, r in enumerate(rutas):
-        if n and n % 60 == 0:
+        if n and n % TANDA == 0:
             reconectar(f)
         datos = (subprocess.run(["git", "show", f"HEAD:{r}"], cwd=RAIZ, capture_output=True).stdout
                  if desde_git else open(os.path.join(RAIZ, r), "rb").read())
@@ -327,7 +343,7 @@ def publicar_rutas(f, rutas, simular, desde_git=False):
         if not simular:
             subir_bytes(f, r, datos, hechos)
         print(("  (simular) " if simular else "  subido ") + r + ("  [nuevo]" if actual is None else ""))
-    if len(rutas) > 60:
+    if len(rutas) > TANDA:
         reconectar(f)
     print(f"Reemplazados {len(reemplazados)}, nuevos {len(nuevos)}, sin cambios {len(iguales)}.")
     if reemplazados and not simular:
