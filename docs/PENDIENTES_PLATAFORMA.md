@@ -8,7 +8,7 @@ se hace cuando el responsable del sitio lo pide.
 ## Por programar
 
 - **Diseño «Verde profundo»** (`docs/DISENO_VISUAL.md`, publicado el 2026-12-29). El 2026-12-30 se rehicieron las capturas del manual y de los
-  PDF, y los videos 1, 2, 3, 4, 5 y 7. Falta: subir esos seis a YouTube y pegar sus enlaces (Manual → «Videos de tutoriales»); los videos
+  PDF, y los videos 1, 2, 3, 4, 5 y 7. Falta: subir esos seis a YouTube (las copias con música, en `tutoriales_youtube/_con_musica/`) y pegar sus enlaces (Manual → «Videos de tutoriales»); los videos
   6, 8, 17, 18, 19, 20, 21 y 25 siguen con el diseño anterior hasta que el responsable grabe sus párrafos nuevos; y las tres vistas que
   aún conservan tamaños propios de letra (Seguridad, Comisiones de los Consejos y la sesión de los Consejos).
 - **Casos del cuaderno** (`docs/CASOS_DEL_CUADERNO.md`, publicado el 2026-12-29). Falta: que el responsable lo vea en producción y

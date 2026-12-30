@@ -37,6 +37,17 @@ El motor pone cuatro efectos cortos por debajo de la voz: clic, tecleo, cambio d
 (`BAJO_LA_VOZ`). El segundo sale de lo que se ve en pantalla (`visto` en `motor.py`), nunca del guion. Se quitan con `--sin-efectos` o, en un
 solo video, con `efectos: false` en su guion.
 
+## Música y pausas (2026-12-30)
+
+`python tools/tutoriales/musica.py <pista.mp3> <video.mp4> [...]` se corre sobre videos ya terminados y no toca los originales: deja la copia
+y sus subtítulos corregidos en `tutoriales_youtube/_con_musica/`, con la misma ruta. Esa copia es la que se sube a YouTube.
+
+- La voz nunca se acelera ni se estira: suena robótica. Para que el video sea más ágil se acortan solo los silencios de más de medio segundo
+  y la imagen los sigue.
+- Música movida e instrumental, pareja y con el ritmo desde el inicio (la aprobada va a unos 120 pulsos por minuto). Una pista tranquila hace
+  que el video se sienta lento.
+- El volumen (`CON_VOZ`, `SIN_VOZ`) está aprobado por el responsable. La pista tiene que durar más que el video; las pistas no se versionan.
+
 ## Voz grabada por el Subdirector Académico (desde el 2026-12-21)
 
 **Los videos se narran con la voz grabada del Subdirector Académico**, no con voz sintética: no le gustó la pronunciación
