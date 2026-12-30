@@ -145,7 +145,10 @@ a.tz-paso:hover strong { text-decoration:underline; text-underline-offset:4px; }
 .consulta-pregunta { display:block; margin:0 0 16px; font-size:24px; line-height:32px; font-weight:700; letter-spacing:-.01em; }
 .consulta-form { border-radius:16px; box-shadow:none; border-color:#8CA093; }
 .consulta-form:focus-within { border-color:#327547; box-shadow:0 0 0 2px #327547; }
-.ux-app .consulta-form textarea { min-height:72px; padding:16px 24px; border-radius:0; outline:0 !important; }
+.ux-app .consulta-form textarea { min-height:72px; padding:16px 72px 16px 24px; border-radius:0; outline:0 !important; }
+.consulta-form { position:relative; }
+.consulta-lupa { position:absolute; top:12px; right:12px; display:grid; place-items:center; width:48px; height:48px; padding:0; border:0; border-radius:50%; background:var(--verde-900); color:#fff; cursor:pointer; }
+.consulta-lupa:hover { background:var(--verde-700); }
 .consulta-boton { min-height:48px; padding:8px 24px; border-radius:24px; font:700 16px/24px var(--fuente); box-shadow:none; }
 .consulta-ia-opcion { padding:8px 24px 16px; font-weight:400 !important; margin:0 !important; }
 .consulta-ejemplos-ayuda,.consulta-ejemplos { text-align:left; justify-content:flex-start; margin:8px 0; }

@@ -43,15 +43,14 @@
       <label class="sr-only" for="consulta-texto">Escribe tu consulta</label>
       <textarea id="consulta-texto" name="consulta" rows="3" enterkeyhint="search" aria-describedby="consulta-ayuda" minlength="4" maxlength="1200" required
                 placeholder="Por ejemplo: ¿cómo solicito una constancia?, ver mis reuniones, ¿dónde justifico una falta?"><?= e($consulta) ?></textarea>
-      <?php /* Se consulta con Enter; el botón queda solo para lectores de pantalla. */ ?>
-      <button type="submit" class="sr-only" tabindex="-1">Consultar</button>
+      <button type="submit" class="consulta-lupa" aria-label="Consultar" title="Consultar"><?= icono('buscar', 22) ?></button>
       <?php if ($iaExterna): ?>
         <label class="consulta-ia-opcion"><input type="checkbox" name="usar_ia" value="1" <?= $iaRestantes > 0 ? 'checked' : 'disabled' ?>>
           <span>Usar asistencia de IA. Mi pregunta (no mis registros) se envía a los servicios Jev y Gemini; no incluiré datos personales ni confidenciales.
           <?php if ($iaRestantes > 0): ?>Te quedan <?= (int) $iaRestantes ?> de <?= (int) $iaLimite ?> consultas asistidas hoy.<?php else: ?>Alcanzaste tu límite de <?= (int) $iaLimite ?> consultas asistidas de hoy; la consulta local sigue disponible.<?php endif; ?></span></label>
       <?php endif; ?>
     </form>
-    <p class="ayuda-form" id="consulta-ayuda"><strong data-consulta-estado role="status">Pulsa Enter para consultar.</strong> Los registros se consultan aquí, con tus permisos y sin enviar resultados a una IA externa. Consultar no guarda cambios.</p>
+    <p class="ayuda-form" id="consulta-ayuda"><strong data-consulta-estado role="status"></strong> Los registros se consultan aquí, con tus permisos y sin enviar resultados a una IA externa. Consultar no guarda cambios.</p>
 
     <details class="consulta-ejemplos-ayuda"><summary>Ideas para empezar</summary><div class="consulta-ejemplos">
       <?php foreach (['Ver mis solicitudes','Ver mis reuniones','Necesito una constancia de estudios'] as $ejemplo): ?><button type="button" data-example="<?= e($ejemplo) ?>"><?= e($ejemplo) ?></button><?php endforeach; ?>
