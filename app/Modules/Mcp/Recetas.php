@@ -381,14 +381,15 @@ T,
                 'titulo' => 'Enlace de YouTube de un tutorial de la ayuda: ver cuáles faltan y fijarlo',
                 'ruta' => 'POST /manual/videos/fijar',
                 'controlador' => 'app/Modules/Manual/ManualController.php',
-                'campos' => ['guia', 'url'],
+                'campos' => ['guia', 'url', 'url_vertical'],
                 'texto' => <<<'T'
-Solo la Subdirección Académica y la administración. La ayuda y el PDF NO enlazan directo a YouTube: cada tutorial tiene una dirección fija del sitio (/ayuda/video/<token>) y esta tabla decide a qué video lleva. Así, cuando se vuelve a subir un video, basta cambiar el enlace aquí; no se toca ninguna página ni se rehace el PDF.
-1. VER: trazafi_abrir manual/videos. Muestra cada tutorial (por número de guía), su enlace actual y un botón «Abrir» para probarlo.
+Solo la Subdirección Académica y la administración. La ayuda y el PDF NO enlazan directo a YouTube: cada tutorial tiene una dirección fija del sitio (/ayuda/video/<token>) y esta tabla decide a qué video lleva. Cada tutorial tiene dos enlaces: horizontal (se abre en computadora) y vertical (se abre en celular); el PDF muestra ambos. Si falta uno, se usa el otro. Así, cuando se vuelve a subir un video, basta cambiar el enlace aquí; no se toca ninguna página ni se rehace el PDF.
+1. VER: trazafi_abrir manual/videos. Muestra cada tutorial (por número de guía), sus dos enlaces actuales y cómo probar cada uno.
 2. FIJAR O CAMBIAR: trazafi_enviar con ruta "manual/videos/fijar" y campos:
    - guia: el número de la guía del tutorial (el que aparece en la lista)
-   - url: la dirección del video en YouTube (youtube.com o youtu.be). Solo se aceptan direcciones de YouTube.
-3. QUITAR: la misma ruta con url vacío; el enlace volverá a mostrar «video en preparación».
+   - url: el video horizontal en YouTube (youtube.com o youtu.be). Solo se aceptan direcciones de YouTube.
+   - url_vertical: el video vertical (Short). El campo que no se envía queda como estaba.
+3. QUITAR: la misma ruta con ese campo vacío; sin ninguno de los dos, el enlace muestra «video en preparación».
 No hace falta rehacer el PDF al cambiar un enlace: el PDF ya apunta a la dirección estable, que es la que redirige.
 T,
             ],

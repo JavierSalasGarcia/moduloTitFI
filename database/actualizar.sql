@@ -4,7 +4,7 @@
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (112 fuentes, en orden).
+-- a partir de las migraciones (113 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -5044,4 +5044,13 @@ SET @sql = IF(
   NOT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'asunto_expediente_archivos' AND column_name = 'reservada'),
   'ALTER TABLE asunto_expediente_archivos ADD COLUMN reservada TINYINT(1) NOT NULL DEFAULT 0', 'DO 0'
 ); PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/152_ayuda_videos_vertical.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Segundo enlace por tutorial: el video vertical, para celular (migración repetible).
+-- «url» queda como el horizontal (computadora). La dirección /ayuda/video/<token> elige según el dispositivo.
+SET @s = (SELECT IF(COUNT(*) = 0, 'ALTER TABLE ayuda_videos ADD COLUMN url_vertical TEXT NULL AFTER url', 'DO 0')
+  FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ayuda_videos' AND COLUMN_NAME = 'url_vertical');
+PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
 

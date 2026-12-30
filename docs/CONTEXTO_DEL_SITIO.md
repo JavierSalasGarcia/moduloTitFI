@@ -742,3 +742,6 @@ del proceso (paso y quién) en las páginas donde aún no hay un trámite abiert
 **Capturas y videos con el diseño nuevo (2026-12-30).** Se volvieron a tomar todas las capturas de la ayuda y las de los PDF de Titulación y Posgrado, y se grabaron
 de nuevo los videos 1, 2, 3, 4, 5 y 7. `tools/manual_sitio/capturas.py` espera la carga y quita el fundido entre pantallas; `lib.py` de los recorridos usa un solo
 navegador para todas las personas (uno por persona agotaba la memoria). Los videos restantes esperan la voz de sus párrafos nuevos.
+
+**Dos videos por tutorial (2026-12-30, migración 152).** `ayuda_videos` guarda el horizontal (`url`) y el vertical (`url_vertical`). `/ayuda/video/<token>` lleva al
+vertical en celular y al horizontal en computadora; los PDF muestran los dos botones con su ícono (`?f=h`, `?f=v`). MCP 1.21.2. `docs/AYUDA_VIDEOS.md`.

@@ -74,14 +74,19 @@ final class ManualController extends Controller
         $this->vista('tema', ['titulo' => $temas[$slug]['titulo'], 'html' => Markdown::html($cuerpo, Manual::camino(...))]);
     }
 
-    /** Redirección a YouTube por token no adivinable: /ayuda/video/<token>. Sin URL aún, muestra «video en preparación». */
+    /**
+     * Redirección a YouTube por token no adivinable: /ayuda/video/<token>. En celular lleva al video vertical y en
+     * computadora al horizontal; ?f=v o ?f=h lo elige a mano (los dos botones del PDF). Sin URL, «video en preparación».
+     */
     public function video(string $token): void
     {
         if (!preg_match('/^[A-Za-z0-9]{8,32}$/D', $token)) {
             $this->noExiste();
         }
-        $url = Videos::urlDeToken($token);
+        $formato = $_GET['f'] ?? '';
+        $url = Videos::urlDeToken($token, $formato === 'v' || ($formato !== 'h' && Videos::esCelular()));
         if ($url !== null) {
+            header('Cache-Control: private, no-store'); // La misma dirección lleva a otro video según el dispositivo.
             header('Location: ' . $url, true, 302);
             exit;
         }
@@ -109,7 +114,7 @@ final class ManualController extends Controller
         $this->vista('videos', ['titulo' => 'Videos de los tutoriales', 'catalogo' => Videos::catalogo(), 'enlaces' => Videos::todos()]);
     }
 
-    /** Fijar (o quitar) el enlace de YouTube de UN tutorial. Pensada para el MCP: campos guia y url. */
+    /** Fijar (o quitar) el enlace de YouTube de UN tutorial. Pensada para el MCP: campos guia, url (horizontal) y url_vertical; el que no se envía no cambia. */
     public function videosFijar(): void
     {
         if (!$this->puedeEditarVideos()) {
@@ -129,10 +134,15 @@ final class ManualController extends Controller
                 }
             }
         }
-        $url = $this->post('url');
-        $ok = Videos::guardar($guia, $url, $titulo);
+        $url = isset($_POST['url']) ? $this->post('url') : null;
+        $vertical = isset($_POST['url_vertical']) ? $this->post('url_vertical') : null;
+        if ($url === null && $vertical === null) {
+            flash('error', 'Falta el enlace: url (horizontal) o url_vertical.');
+            redirigir('manual/videos');
+        }
+        $ok = Videos::guardar($guia, $url, $titulo, $vertical);
         flash($ok ? 'exito' : 'error', $ok
-            ? ($url === '' ? 'Se quitó el enlace del tutorial ' . $guia . '.' : 'Enlace del tutorial ' . $guia . ' guardado.')
+            ? ((string) $url . (string) $vertical === '' ? 'Se quitó el enlace del tutorial ' . $guia . '.' : 'Enlace del tutorial ' . $guia . ' guardado.')
             : 'No se guardó: la dirección debe ser de YouTube (o deja el campo vacío para quitarla).');
         redirigir('manual/videos');
     }
@@ -143,6 +153,7 @@ final class ManualController extends Controller
             $this->noExiste();
         }
         $urls = is_array($_POST['url'] ?? null) ? $_POST['url'] : [];
+        $verticales = is_array($_POST['url_vertical'] ?? null) ? $_POST['url_vertical'] : [];
         $titulos = is_array($_POST['titulo'] ?? null) ? $_POST['titulo'] : [];
         $guardados = 0;
         $rechazados = [];
@@ -152,10 +163,9 @@ final class ManualController extends Controller
                 continue;
             }
             $url = trim((string) $url);
-            if (Videos::guardar($clave, $url, (string) ($titulos[$clave] ?? ''))) {
-                if ($url !== '') {
-                    $guardados++;
-                }
+            $vertical = is_string($verticales[$clave] ?? null) ? trim($verticales[$clave]) : null;
+            if (Videos::guardar($clave, $url, (string) ($titulos[$clave] ?? ''), $vertical)) {
+                $guardados += ($url !== '' ? 1 : 0) + ((string) $vertical !== '' ? 1 : 0);
             } else {
                 $rechazados[] = $clave;
             }

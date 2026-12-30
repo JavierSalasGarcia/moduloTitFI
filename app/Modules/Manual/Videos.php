@@ -11,7 +11,7 @@ use App\Core\Database;
  *
  * La ayuda, las páginas del sitio y el PDF enlazan a /ayuda/video/<token>, donde el token es una cadena alfanumérica
  * aleatoria (NO el número de guía), para que nadie abra el video de otra guía adivinando la dirección. La tabla
- * `ayuda_videos` guarda, por guía, su token fijo y la URL real de YouTube, que puede cambiar al re-subir el video sin
+ * `ayuda_videos` guarda, por guía, su token fijo y dos URL reales de YouTube (horizontal y vertical), que pueden cambiar al re-subir el video sin
  * tocar ninguna página ni rehacer el PDF. Si no hay URL, la redirección muestra «video en preparación», de modo que el
  * enlace ya existe (incluso impreso en el PDF, «como si estuviera en YouTube») antes de subir el video.
  */
@@ -49,24 +49,41 @@ final class Videos
         return is_string($g) && $g !== '' ? $g : null;
     }
 
-    /** La URL de YouTube para ese token, o null si no hay (o no es válida). */
-    public static function urlDeToken(string $token): ?string
+    /**
+     * La URL de YouTube para ese token, en el formato pedido: vertical (celular) u horizontal (computadora). Si solo
+     * existe el otro formato, se usa ese. null si no hay ninguna válida.
+     */
+    public static function urlDeToken(string $token, bool $vertical = false): ?string
     {
         try {
-            $u = Database::valor('SELECT url FROM ayuda_videos WHERE token = ?', [$token]);
+            $f = Database::una('SELECT url, url_vertical FROM ayuda_videos WHERE token = ?', [$token]);
         } catch (\Throwable) {
             return null;
         }
-        $u = is_string($u) ? trim($u) : '';
-        return $u !== '' && self::esYoutube($u) ? $u : null;
+        $urls = [trim((string) ($f['url'] ?? '')), trim((string) ($f['url_vertical'] ?? ''))];
+        foreach ($vertical ? array_reverse($urls) : $urls as $u) {
+            if ($u !== '' && self::esYoutube($u)) {
+                return $u;
+            }
+        }
+        return null;
     }
 
-    /** Todas las filas por guía: guia => ['token'=>…, 'url'=>…, 'titulo'=>…, 'actualizado_en'=>…]. @return array<string,array> */
+    /** ¿Se está visitando desde un celular? Las tabletas cuentan como computadora: su pantalla aprovecha el horizontal. */
+    public static function esCelular(): bool
+    {
+        if (($_SERVER['HTTP_SEC_CH_UA_MOBILE'] ?? '') === '?1') {
+            return true;
+        }
+        return preg_match('/iPhone|iPod|Windows Phone|Android.*Mobile|Mobile;.*Firefox/i', (string) ($_SERVER['HTTP_USER_AGENT'] ?? '')) === 1;
+    }
+
+    /** Todas las filas por guía: guia => ['token'=>…, 'url'=>…, 'url_vertical'=>…, 'titulo'=>…, 'actualizado_en'=>…]. @return array<string,array> */
     public static function todos(): array
     {
         $r = [];
         try {
-            $filas = Database::todas('SELECT guia, token, titulo, url, actualizado_en FROM ayuda_videos');
+            $filas = Database::todas('SELECT guia, token, titulo, url, url_vertical, actualizado_en FROM ayuda_videos');
         } catch (\Throwable) {
             return [];
         }
@@ -76,21 +93,34 @@ final class Videos
         return $r;
     }
 
-    /** Guarda (o borra, si la URL viene vacía) la URL de una guía, conservando su token. Rechaza lo que no sea YouTube. */
-    public static function guardar(string $guia, string $url, string $titulo = ''): bool
+    /**
+     * Guarda los enlaces de una guía, conservando su token: el horizontal (computadora) y el vertical (celular).
+     * Vacío borra ese enlace; null lo deja como está. Rechaza lo que no sea YouTube.
+     */
+    public static function guardar(string $guia, ?string $url, string $titulo = '', ?string $vertical = null): bool
     {
-        $url = trim($url);
-        if ($url !== '' && !self::esYoutube($url)) {
-            return false;
+        $campos = ['titulo = ?'];
+        $valores = [$titulo];
+        foreach (['url' => $url, 'url_vertical' => $vertical] as $columna => $valor) {
+            if ($valor === null) {
+                continue;
+            }
+            $valor = trim($valor);
+            if ($valor !== '' && !self::esYoutube($valor)) {
+                return false;
+            }
+            $campos[] = $columna . ' = ?';
+            $valores[] = $valor !== '' ? $valor : null;
         }
+        $valores[] = $guia;
         try {
             // Asegura que la guía tenga token (por si se guarda antes de que alguien haya abierto su enlace).
             if (self::token($guia) === null) {
                 return false;
             }
             Database::ejecutar(
-                'UPDATE ayuda_videos SET url = ?, titulo = ?, actualizado_en = NOW() WHERE guia = ?',
-                [$url !== '' ? $url : null, $titulo, $guia]
+                'UPDATE ayuda_videos SET ' . implode(', ', $campos) . ', actualizado_en = NOW() WHERE guia = ?',
+                $valores
             );
         } catch (\Throwable) {
             return false;

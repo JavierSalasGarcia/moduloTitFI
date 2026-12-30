@@ -23,6 +23,8 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 MODULO = os.path.join(RAIZ, 'app', 'Modules', 'Manual')
 CAPTURAS = os.path.join(RAIZ, 'public', 'assets', 'manual')
 ICONO_YT = os.path.join(AQUI, 'diseno', 'youtube.png').replace('\\', '/')
+ICONO_PC = os.path.join(AQUI, 'diseno', 'computadora.png').replace('\\', '/')
+ICONO_CEL = os.path.join(AQUI, 'diseno', 'celular.png').replace('\\', '/')
 SALIDA = os.path.join(RAIZ, 'docs', 'manuales', 'sitio', 'pdf')
 FUENTES = os.path.join(RAIZ, 'lib', 'fpdf', 'font', 'unifont')
 ROLES = {'alumno': 'Alumnado', 'profesor': 'Profesorado', 'coordinador': 'Coordinaciones', 'operativo': 'Personal operativo',
@@ -161,13 +163,17 @@ def tokens_video():
 def guia_md(g, faltantes):
     # Enlace estable al video (indirección por TOKEN): la dirección del sitio redirige al video de YouTube. Se
     # imprime siempre como un distintivo rojo con el icono de YouTube, visible a distancia; mientras no haya video,
-    # el enlace muestra «video en preparación».
+    # el enlace muestra «video en preparación». Van los dos formatos para que la persona escoja: horizontal
+    # (computadora, ?f=h) y vertical (celular, ?f=v).
     tok = tokens_video().get(str(g['numero']))
     t = ['', '## ' + g['titulo'], '', g['resumen'], '']
     if tok:
         url = 'https://fingenieria.mx/ayuda/video/' + tok
-        t += ['`\\href{' + url + '}{\\setlength{\\fboxsep}{5pt}\\colorbox[HTML]{FF0000}{\\textcolor{white}{'
-              '\\raisebox{-1.6pt}{\\includegraphics[height=10pt]{' + ICONO_YT + '}}~~\\textbf{Video}}}}`{=latex}', '']
+        boton = lambda f, icono, texto: (
+            '\\href{' + url + '?f=' + f + '}{\\setlength{\\fboxsep}{5pt}\\colorbox[HTML]{FF0000}{\\textcolor{white}{'
+            '\\raisebox{-1.6pt}{\\includegraphics[height=10pt]{' + ICONO_YT + '}}~~'
+            '\\raisebox{-1.6pt}{\\includegraphics[height=10pt]{' + icono + '}}~~\\textbf{' + texto + '}}}}')
+        t += ['`' + boton('h', ICONO_PC, 'Video para computadora') + '\\hspace{8pt}' + boton('v', ICONO_CEL, 'Video para celular') + '`{=latex}', '']
     for tramo in g['tramos']:
         if tramo['titulo']:
             t += ['### ' + tramo['titulo'], '']
