@@ -16,6 +16,7 @@ $enLinea = $enLinea ?? false;
 $esAcuse = $conOficio;
 $firmada = $f['estado'] === 'firmada';
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
+\App\Core\Portada::desde(__DIR__ . '/_portada_firma.php', get_defined_vars());
 $ayudaFise = 'Puedes verificar la fecha de validez de tu firma entrando a ';
 ?>
 <section class="tarjeta" style="max-width:860px;margin:16px auto">
@@ -79,7 +80,7 @@ $ayudaFise = 'Puedes verificar la fecha de validez de tu firma entrando a ';
         <?php if ($conVigencia): ?>
         <fieldset class="pos-fieldset">
           <legend>Vigencia de su firma electrónica UAEMéx</legend>
-          <p class="texto-secundario" style="margin:0 0 6px;font-size:13px">Es la firma institucional con la que el sínodo firma el acta en el SICDE de Servicios Escolares. Debe estar vigente al menos hasta el <strong><?= e($requerida !== '' ? FirmaUaemex::fechaLarga($requerida) : '—') ?></strong> (un mes después de la fecha propuesta del examen).</p>
+          <p class="texto-secundario" style="margin:0 0 6px;font-size:14px">Es la firma institucional con la que el sínodo firma el acta en el SICDE de Servicios Escolares. Debe estar vigente al menos hasta el <strong><?= e($requerida !== '' ? FirmaUaemex::fechaLarga($requerida) : '—') ?></strong> (un mes después de la fecha propuesta del examen).</p>
           <?php $vigConocida = (string) ($vigencia ?? ''); $vigFija = FirmaUaemex::fechaValida($vigConocida) && ($requerida === '' || $vigConocida >= $requerida); ?>
           <?php if ($vigFija): ?>
           <p style="margin:0">Vigencia registrada en su perfil: <strong><?= e(FirmaUaemex::fechaLarga($vigConocida)) ?></strong>. No necesita capturarla.</p>
@@ -100,9 +101,9 @@ $ayudaFise = 'Puedes verificar la fecha de validez de tu firma entrando a ';
       <?php endif; ?>
       <label class="pos-check" style="margin:8px 0"><input type="checkbox" name="leido" value="1" required> He leído el documento</label>
       <?php include __DIR__ . '/_garabato.php'; ?>
-      <p class="texto-secundario" style="font-size:13px">Al <?= $esAcuse ? 'acusar de recibido' : 'firmar' ?> se estampa su firma en el recuadro que marcó y se registran su correo, la fecha y la hora, su dirección IP, su navegador y la huella SHA-256 del documento.</p>
+      <p class="texto-secundario" style="font-size:14px">Al <?= $esAcuse ? 'acusar de recibido' : 'firmar' ?> se estampa su firma en el recuadro que marcó y se registran su correo, la fecha y la hora, su dirección IP, su navegador y la huella SHA-256 del documento.</p>
       <button class="btn btn-primario" type="submit"><?= $esAcuse ? 'Acusar de recibido' : 'Firmar' ?></button>
     </form>
   <?php endif; ?>
-  <p class="texto-secundario" style="font-size:12px;margin-top:16px">Este enlace es personal; no lo comparta. Dudas: la Auxiliar de Estudios Avanzados, Facultad de Ingeniería.</p>
+  <p class="texto-secundario" style="font-size:14px;margin-top:16px">Este enlace es personal; no lo comparta. Dudas: la Auxiliar de Estudios Avanzados, Facultad de Ingeniería.</p>
 </section>

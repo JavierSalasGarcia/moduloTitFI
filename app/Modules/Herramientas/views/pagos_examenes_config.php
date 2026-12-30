@@ -12,7 +12,7 @@ $firmas = ['centro_costo' => ['Centro de costo', 30], 'proyecto' => ['Proyecto',
 .pexc .card{scroll-margin-top:90px}
 .pexc h2{margin:0}
 .pexc-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
-.pexc-campos label,.pexc-fila label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.9rem;margin:0}
+.pexc-campos label,.pexc-fila label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px;margin:0}
 .pexc-fila{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:12px}
 .pexc details{margin-top:12px}
 .pexc summary{cursor:pointer;font-weight:700}

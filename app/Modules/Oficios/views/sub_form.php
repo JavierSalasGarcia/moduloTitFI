@@ -7,7 +7,7 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
 ?>
 <style>
   .of-form label{display:block;font-weight:600;margin:0 0 4px}
-  .of-lienzo{min-height:300px;padding:16px 20px;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;background:#fff;font-family:'DM Sans',Arial,sans-serif;font-size:15px;line-height:1.3;outline:none}
+  .of-lienzo{min-height:300px;padding:16px 20px;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;background:#fff;font-family:'DM Sans',Arial,sans-serif;font-size:16px;line-height:1.3;outline:none}
   .of-lienzo:focus{border-color:var(--verde-700,#3e7350);box-shadow:0 0 0 2px rgba(44,82,52,.18)}
   .of-lienzo p{margin:0 0 .06em}
   .of-lienzo table{border-collapse:collapse;margin:8px 0;width:100%}
@@ -19,7 +19,7 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
   .dest-bloque{border:1px solid var(--gris-300,#cbd5e1);border-radius:10px;padding:12px 14px;margin:0}
   .dest-bloque legend{font-weight:600;padding:0 6px}
   .dest-grid{display:grid;grid-template-columns:1.2fr 1.4fr 1fr;gap:10px}
-  .dest-grid label{font-weight:400;font-size:13px;color:#445}
+  .dest-grid label{font-weight:400;font-size:14px;color:#445}
   .dest-pos{position:relative}
   .dest-lista{position:absolute;z-index:20;left:0;right:0;top:100%;background:#fff;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.12);max-height:260px;overflow:auto}
   .dest-op{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;cursor:pointer;font-size:14px}
@@ -42,7 +42,7 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
   <?php if (!$o && count($areas) > 1): ?>
     <div style="margin-bottom:14px"><label for="area">Área que emite el oficio</label>
       <select id="area" name="serie" required><?php foreach ($areas as $k => $a): ?><option value="<?= e($k) ?>"><?= e($a['nombre']) ?></option><?php endforeach; ?></select>
-      <p class="texto-suave" style="margin:4px 0 0;font-size:13px">Define el número del oficio y quién lo firma.</p></div>
+      <p class="texto-suave" style="margin:4px 0 0;font-size:14px">Define el número del oficio y quién lo firma.</p></div>
   <?php elseif (!$o): ?><input type="hidden" name="serie" value="<?= e((string) array_key_first($areas)) ?>">
   <?php endif; ?>
   <?php if ($o && $o['observacion']): ?><p class="texto-suave" style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:10px 12px"><strong>El titular lo devolvió:</strong> <?= e($o['observacion']) ?></p><?php endif; ?>
@@ -74,7 +74,7 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
       <div><label for="j-periodo">Periodo de inasistencia</label><input type="text" id="j-periodo" name="periodo" maxlength="200" required value="<?= e($datos['periodo'] ?? '') ?>" placeholder="Del 3 al 7 de noviembre de 2026"></div>
       <div><label for="j-motivo">Motivo</label><input type="text" id="j-motivo" name="motivo" maxlength="600" required value="<?= e($datos['motivo'] ?? '') ?>" placeholder="Participación en el torneo universitario"></div>
     </div>
-    <label for="j-alumnos" style="font-size:13px;color:#445;font-weight:400">Alumnas y alumnos, uno por renglón: nombre; número de cuenta; grupo</label>
+    <label for="j-alumnos" style="font-size:14px;color:#445;font-weight:400">Alumnas y alumnos, uno por renglón: nombre; número de cuenta; grupo</label>
     <textarea id="j-alumnos" name="alumnos" rows="7" required maxlength="8000" placeholder="Ana Pérez López; 2012345; 5A"><?= e($datos['alumnos'] ?? '') ?></textarea>
     <div style="margin-top:10px">
       <label for="j-anexos">Anexos (PDF, JPG o PNG; hasta <?= Plantillas::MAX_ANEXOS ?>)</label>
@@ -95,7 +95,7 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
     <div id="lienzo" class="of-lienzo" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lienzo-etq"
          data-vacio="Escribe aquí el oficio. Para una tabla, cópiala en Word o Excel y pégala con Ctrl+V."
          data-url-destinatarios="<?= e(url('oficios/subdireccion/destinatarios')) ?>" data-csrf="<?= e(Auth::csrfToken()) ?>"><?= $o ? $o['cuerpo_html'] : '' ?></div>
-    <p class="texto-suave" style="margin:6px 0 0;font-size:13px">Solo hay negritas y cursivas. El interlineado es sencillo y el espacio entre párrafos es de 0.8 pt. La fuente de todos los oficios es DM Sans.</p>
+    <p class="texto-suave" style="margin:6px 0 0;font-size:14px">Solo hay negritas y cursivas. El interlineado es sencillo y el espacio entre párrafos es de 0.8 pt. La fuente de todos los oficios es DM Sans.</p>
   </div>
   <?php endif; ?>
 

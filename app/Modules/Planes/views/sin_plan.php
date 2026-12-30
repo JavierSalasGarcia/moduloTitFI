@@ -8,6 +8,6 @@
 ][$estado] ?? ['Tu plan de estudios aún no está disponible en Traza FI.', '', ''];
 ?>
 <section class="card" style="padding:24px;max-width:640px">
-  <p style="margin:0;font-size:17px"><?= e($texto) ?></p>
+  <p style="margin:0;font-size:16px"><?= e($texto) ?></p>
   <?php if ($boton !== ''): ?><p style="margin:16px 0 0"><a class="btn btn-primario" href="<?= e($ruta) ?>"><?= e($boton) ?></a></p><?php endif; ?>
 </section>

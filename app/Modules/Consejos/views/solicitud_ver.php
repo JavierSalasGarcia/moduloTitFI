@@ -20,12 +20,13 @@ if ($deTit) {
     $necesitaEscaneado = false;
 }
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada_solicitud.php', get_defined_vars()); ?>
 <div class="cns-pila">
   <section class="tarjeta">
     <div class="cns-cab">
       <div>
         <p class="cns-sub" style="margin:0"><a href="<?= e(url('consejos/solicitudes')) ?>">← Solicitudes</a></p>
-        <h1>Solicitud <?= e($s['folio']) ?></h1>
+        <h2>Solicitud <?= e($s['folio']) ?></h2>
         <?php if ($deTit): ?><p class="cns-sub"><?= e($nombreSol) ?> · enviada por <strong><?= e($s['coordinacion']) ?></strong>, firmada en línea por el asesor y el coasesor propuesto</p>
         <?php else: ?><p class="cns-sub"><?= e($nombreSol) ?> · para el Vo. Bo. de <strong><?= e($s['coordinacion']) ?></strong></p><?php endif; ?>
       </div>
@@ -38,16 +39,16 @@ if ($deTit) {
   </section>
 
   <section class="tarjeta">
-    <h2 style="margin:0 0 6px;font-size:18px">Solicitud</h2>
+    <h2 style="margin:0 0 6px;font-size:16px">Solicitud</h2>
     <div class="cns-doc"><?= $s['solicitud_html'] ?></div>
-    <?php if (trim(strip_tags((string) $s['antecedentes_html'])) !== ''): ?><h3 style="margin:14px 0 4px;font-size:15px">Documentos y/o antecedentes</h3><div class="cns-doc"><?= $s['antecedentes_html'] ?></div><?php endif; ?>
+    <?php if (trim(strip_tags((string) $s['antecedentes_html'])) !== ''): ?><h3 style="margin:14px 0 4px;font-size:16px">Documentos y/o antecedentes</h3><div class="cns-doc"><?= $s['antecedentes_html'] ?></div><?php endif; ?>
     <?php if (!$deTit): ?><p class="cns-ayuda" style="margin-top:12px"><?= e(Solicitudes::fundamento()) ?></p><?php endif; ?>
   </section>
 
   <?php $editable = $soy && in_array($s['estado'], ['borrador', 'devuelta'], true); ?>
   <?php if ($adjuntos || $editable): ?>
   <section class="tarjeta">
-    <h2 style="margin:0 0 4px;font-size:18px">Anexos</h2>
+    <h2 style="margin:0 0 4px;font-size:16px">Anexos</h2>
     <?php if (!$adjuntos): ?><p class="cns-sub">Sin anexos todavía.</p><?php endif; ?>
     <?php $lista = $adjuntos; $quitar = $editable; include __DIR__ . '/_adjuntos_lista.php'; ?>
     <?php if ($editable): ?>
@@ -62,7 +63,7 @@ if ($deTit) {
 
   <?php if ($historial): ?>
   <section class="tarjeta">
-    <h2 style="margin:0 0 6px;font-size:18px">Observaciones y respuestas</h2>
+    <h2 style="margin:0 0 6px;font-size:16px">Observaciones y respuestas</h2>
     <p class="cns-sub" style="margin:0 0 8px">La coordinación puede hacer observaciones y regresar la solicitud cuantas veces haga falta; cuando está bien, da el Vo. Bo.</p>
     <?php foreach ($historial as $h): ?>
       <div style="border-left:4px solid <?= $h['tipo'] === 'observacion' ? '#e0b72e' : 'var(--verde-900)' ?>;background:#fafafa;padding:8px 12px;margin:6px 0;border-radius:0 var(--radio) var(--radio) 0">
@@ -74,7 +75,7 @@ if ($deTit) {
   <?php endif; ?>
 
   <section class="tarjeta">
-    <h2 style="margin:0 0 6px;font-size:18px">Oficio y firmas</h2>
+    <h2 style="margin:0 0 6px;font-size:16px">Oficio y firmas</h2>
     <?php if ($s['oficio_ruta']): ?>
       <p><a class="btn" href="<?= $ruta($s['id'] . '/oficio') ?>" target="_blank" rel="noopener">Ver oficio en hoja membretada (PDF)</a>
          <a class="btn" href="<?= $ruta($s['id'] . '/oficio?descargar=1') ?>">Descargar</a></p>
@@ -111,7 +112,7 @@ if ($deTit) {
       <?php endif; ?>
     </div>
     <?php if ($coord && $s['estado'] === 'enviada'): ?>
-      <h2 style="margin:14px 0 6px;font-size:18px">Tu revisión</h2>
+      <h2 style="margin:14px 0 6px;font-size:16px">Tu revisión</h2>
       <p class="cns-ayuda">Si hay algo que corregir, haz tus observaciones y regrésala a quien la redactó; puede haber varias rondas. Cuando esté bien, dale el Vo. Bo.: pasa a la cartera de casos para el Consejo.</p>
       <form method="post" action="<?= $ruta($s['id'] . '/devolver') ?>" style="margin:0 0 12px"><?= $csrf ?>
         <label>Observaciones para quien la redactó<textarea name="comentario" rows="3" maxlength="1000" placeholder="Qué debe corregirse o aclararse…" required></textarea></label>
@@ -121,7 +122,7 @@ if ($deTit) {
         <button class="btn btn-primario" type="submit">Está bien: dar Vo. Bo. y pasar a cartera</button></form>
     <?php endif; ?>
     <?php if ($deTit && ConsejosAccess::esGestor() && $s['estado'] === 'visto_bueno'): ?>
-      <h2 style="margin:14px 0 6px;font-size:18px">¿No procede o le falta algo?</h2>
+      <h2 style="margin:14px 0 6px;font-size:16px">¿No procede o le falta algo?</h2>
       <p class="cns-ayuda">Devuélvela a Titulación con la razón: el trámite la marca con observaciones y se avisa por correo y en Traza FI al pasante, a su asesor y a su coasesor hasta que la corrijan.</p>
       <form method="post" action="<?= $ruta($s['id'] . '/devolver') ?>" style="margin:0 0 12px"><?= $csrf ?>
         <label>Razón<textarea name="comentario" rows="3" minlength="10" maxlength="1000" required placeholder="Qué falta o por qué no procede…"></textarea></label>

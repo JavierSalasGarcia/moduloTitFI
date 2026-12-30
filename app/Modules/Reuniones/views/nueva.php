@@ -23,10 +23,10 @@ if ($copia) {
   .rn-card input[type=text],.rn-card input[type=date],.rn-card textarea,.rn-card select,#presidente{padding:9px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font:inherit}
   .rn-cal{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
   .rn-dia{flex:0 0 118px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;background:#f8fafc}
-  .rn-dia button.rn-cab{display:block;width:100%;background:#e2e8f0;border:0;border-bottom:1px solid #cbd5e1;padding:6px;font-size:12px;font-weight:700;color:#334155;cursor:pointer}
-  .rn-hora{display:block;width:100%;border:0;border-bottom:1px dashed #e2e8f0;background:transparent;padding:8px 4px;font-size:11px;color:#475569;cursor:pointer}
+  .rn-dia button.rn-cab{display:block;width:100%;background:#e2e8f0;border:0;border-bottom:1px solid #cbd5e1;padding:6px;font-size:14px;font-weight:700;color:#334155;cursor:pointer}
+  .rn-hora{display:block;width:100%;border:0;border-bottom:1px dashed #e2e8f0;background:transparent;padding:8px 4px;font-size:14px;color:#475569;cursor:pointer}
   .rn-hora[aria-pressed=true]{background:#3b82f6;color:#fff}
-  .rn-ayuda{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+  .rn-ayuda{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0;font-size:14px}
   .rn-ayuda select{padding:5px;border-radius:6px;border:1px solid #cbd5e1}
   .rn-pres{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px 14px;margin-top:14px}
 </style>

@@ -4,7 +4,7 @@ use App\Core\Auth;
 use App\Modules\Reinscripciones\Services\Citas;
 ?>
 <section class="card" style="padding:20px;margin-bottom:18px">
-  <h2 style="margin:0 0 8px;font-size:20px">Tus datos</h2>
+  <h2 style="margin:0 0 8px;font-size:24px">Tus datos</h2>
   <p style="margin:0">Número de cuenta: <strong><?= $cita['cuenta'] !== '' ? e($cita['cuenta']) : 'sin registrar' ?></strong><?= $cita['estado'] === 'en_revision' ? ' (en revisión)' : '' ?><br>
   Nombre: <strong><?= e($cita['nombre']) ?></strong><br>
   Carrera: <strong><?= $programa !== '' ? e($programa) : 'sin registrar' ?></strong><?= $cita['plan'] !== '' ? ' · Plan <strong>' . e($cita['plan']) . '</strong>' : '' ?></p>

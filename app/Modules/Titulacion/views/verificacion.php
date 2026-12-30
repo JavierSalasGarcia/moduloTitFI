@@ -16,7 +16,7 @@ include __DIR__ . '/_estilos.php';
     </form>
   <?php else: ?>
     <div class="<?= $r['vigente'] ? 'tit-ok' : 'tit-obs' ?>" style="padding:10px 12px;border-radius:8px;margin:12px 0">
-      <strong style="font-size:1.1em"><?= $r['vigente'] ? '✓' : '✕' ?> <?= e($r['estado']) ?></strong>
+      <strong style="font-size:16px"><?= $r['vigente'] ? '✓' : '✕' ?> <?= e($r['estado']) ?></strong>
       — documento emitido por la plataforma de titulación de la Facultad de Ingeniería.
       <?php if ($r['aviso']): ?><br><?= e($r['aviso']) ?><?php endif; ?>
     </div>

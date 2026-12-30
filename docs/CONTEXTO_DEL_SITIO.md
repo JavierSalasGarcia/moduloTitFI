@@ -725,3 +725,9 @@ Trampa: lo que el Router escriba en cada GET va dentro de `AccessControl::intern
 
 Entran solo el Director, los dos Subdirectores (titulares) y Contabilidad; ni su demás personal ni el rol admin. «Mis pagos de exámenes» está oculto al
 profesorado hasta que uno de los tres titulares lo autorice en «Configuración» (ajuste `pagos_examenes_profesores`). Sin migración. MCP 1.21.1. Ver `docs/PAGOS_EXAMENES.md`.
+
+### Diseño «Verde profundo» en todo el sitio (2026-12-29)
+- Portada con el dato principal y, en los procesos, la ruta real con quién hace cada paso (`App\Core\Portada`, `app/Views/portada.php`,
+  parciales `_portada*.php` en cada módulo); `public/assets/css/traza.css`, cuatro tamaños de letra y cuadrícula de 8 px. Leer
+  `docs/DISENO_VISUAL.md` antes de cambiar una vista. Las capturas del manual y de los tutoriales muestran el diseño anterior.
+- Reuniones: quien responde por enlace ya ve la fecha confirmada y puede bajar la cita; antes la consulta no traía esos datos.

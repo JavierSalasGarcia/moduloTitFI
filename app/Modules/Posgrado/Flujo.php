@@ -634,6 +634,17 @@ final class Flujo
         return $p('La Auxiliar de Estudios Avanzados registra tu examen previo', 'Revisarán el Libro de Exámenes Previos e integrarán tu expediente. Después sigue tu examen definitivo.', 'personal', 'previo-resultado');
     }
 
+    /** A quién le toca el paso actual, para la ruta de la portada. */
+    public static function quienSigue(array $ev): string
+    {
+        return match ($ev['paso']['turno']) {
+            'tuyo' => 'Egresado',
+            'espera' => 'Quienes firman',
+            'personal' => str_starts_with((string) $ev['paso']['titulo'], 'La Coordinación') ? 'Coordinación de Estudios Avanzados' : 'Auxiliar de Estudios Avanzados',
+            default => '',
+        };
+    }
+
     /** «viernes 2 de octubre de 2026» */
     public static function fechaLarga(string $iso): string
     {

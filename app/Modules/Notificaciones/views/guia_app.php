@@ -1,6 +1,6 @@
 <?php use App\Core\Auth; ?>
 <p style="margin:0 0 10px"><a href="<?= e(url('perfil')) ?>">← Mi perfil</a></p>
-<h1 style="font-size:22px;margin:0 0 6px">Traza FI en tu teléfono</h1>
+<h2 style="font-size:24px;margin:0 0 8px">Traza FI en tu teléfono</h2>
 <p class="texto-suave" style="margin:0 0 18px">Dos pasos: instala Traza FI como app (sin tienda de aplicaciones) y activa las notificaciones para enterarte al momento de avisos, exámenes, convocatorias, eventos y de lo que llega a tu bandeja.</p>
 
 <section class="card paso-app" id="instalar">
@@ -8,7 +8,7 @@
   <p id="inst-listo" class="paso-ok" hidden>✅ Traza FI ya está instalada y la estás usando como app.</p>
   <div id="inst-boton" hidden>
     <button type="button" class="btn btn-primario btn-grande" id="btn-instalar">📲 Instalar Traza FI</button>
-    <p class="texto-suave" style="margin:8px 0 0;font-size:13px">Aparecerá una ventana de tu teléfono o computadora: toca <strong>Instalar</strong>. El icono de Traza FI quedará junto a tus demás apps.</p>
+    <p class="texto-suave" style="margin:8px 0 0;font-size:14px">Aparecerá una ventana de tu teléfono o computadora: toca <strong>Instalar</strong>. El icono de Traza FI quedará junto a tus demás apps.</p>
   </div>
   <div id="inst-hecho" hidden><p class="paso-ok">✅ Instalada. Ábrela desde su icono y vuelve aquí (Mi perfil → Traza FI en tu teléfono) para el paso 2.</p></div>
   <div id="inst-ios" hidden>
@@ -19,13 +19,13 @@
       <li>Deja activado <strong>«Abrir como app web»</strong> y toca <strong>Agregar</strong>.</li>
       <li>Abre <strong>Traza FI</strong> desde su icono nuevo y vuelve a esta página para el paso 2 (en iPhone las notificaciones solo funcionan desde el icono).</li>
     </ol>
-    <p class="texto-suave" style="margin:8px 0 0;font-size:13px">Si tu Safari muestra el botón <strong>Compartir</strong> directamente en la barra (iPad o versiones anteriores a iOS 26), tócalo y continúa con «Agregar a pantalla de inicio». Si no ves «Agregar a pantalla de inicio», desliza hacia abajo la lista de opciones.</p>
+    <p class="texto-suave" style="margin:8px 0 0;font-size:14px">Si tu Safari muestra el botón <strong>Compartir</strong> directamente en la barra (iPad o versiones anteriores a iOS 26), tócalo y continúa con «Agregar a pantalla de inicio». Si no ves «Agregar a pantalla de inicio», desliza hacia abajo la lista de opciones.</p>
   </div>
   <div id="inst-safari" hidden><p style="margin:0">En iPhone y iPad abre esta página en <strong>Safari</strong> para poder instalarla (requiere iOS 16.4 o posterior).</p></div>
   <div id="inst-manual" hidden>
     <p style="margin:0 0 6px">Tu navegador no ofrece la instalación directa en este momento. Ábrela en <strong>Google Chrome</strong> (Android o computadora) o <strong>Microsoft Edge</strong>:</p>
     <p style="margin:0 0 6px"><a class="btn" href="<?= e(url('notificaciones/app')) ?>" target="_blank" rel="noopener">Abrir esta página en una ventana nueva</a></p>
-    <p class="texto-suave" style="margin:0;font-size:13px">Si ya estás en Chrome y no aparece el botón, puede que ya esté instalada: búscala entre tus apps como «Traza FI».</p>
+    <p class="texto-suave" style="margin:0;font-size:14px">Si ya estás en Chrome y no aparece el botón, puede que ya esté instalada: búscala entre tus apps como «Traza FI».</p>
   </div>
 </section>
 
@@ -36,14 +36,14 @@
     <button type="button" class="btn btn-primario btn-grande" id="push-activar" hidden>🔔 Activar notificaciones en este dispositivo</button>
     <button type="button" class="btn" id="push-desactivar" hidden>Desactivar en este dispositivo</button>
   </div>
-  <?php if ($dispositivos > 0): ?><p class="texto-suave" style="margin:10px 0 0;font-size:13px">Tienes <?= (int) $dispositivos ?> dispositivo<?= $dispositivos > 1 ? 's' : '' ?> con notificaciones activas.</p><?php endif; ?>
-  <p class="texto-suave" style="margin:10px 0 0;font-size:13px">Si las bloqueaste antes, permítelas en los ajustes: Android, mantén presionado el icono → Información de la app → Notificaciones; iPhone, Configuración → Notificaciones → Traza FI.</p>
+  <?php if ($dispositivos > 0): ?><p class="texto-suave" style="margin:10px 0 0;font-size:14px">Tienes <?= (int) $dispositivos ?> dispositivo<?= $dispositivos > 1 ? 's' : '' ?> con notificaciones activas.</p><?php endif; ?>
+  <p class="texto-suave" style="margin:10px 0 0;font-size:14px">Si las bloqueaste antes, permítelas en los ajustes: Android, mantén presionado el icono → Información de la app → Notificaciones; iPhone, Configuración → Notificaciones → Traza FI.</p>
 </section>
 <section class="card paso-app" id="insignia">
   <h2><span class="paso-num">3</span> Número en el icono</h2>
   <p id="badge-estado" class="texto-suave" style="margin:0 0 12px">Comprobando…</p>
   <button type="button" class="btn" id="badge-probar" hidden>Probar el número en el icono</button>
-  <p class="texto-suave" style="margin:10px 0 0;font-size:13px">En iPhone el número solo aparece si instalaste Traza FI desde Safari, la abres desde su icono, permitiste las notificaciones (paso 2) y en <strong>Configuración → Notificaciones → Traza FI</strong> está activa la opción <strong>Insignias</strong>. Android lo muestra como un punto o un número según tu teléfono.</p>
+  <p class="texto-suave" style="margin:10px 0 0;font-size:14px">En iPhone el número solo aparece si instalaste Traza FI desde Safari, la abres desde su icono, permitiste las notificaciones (paso 2) y en <strong>Configuración → Notificaciones → Traza FI</strong> está activa la opción <strong>Insignias</strong>. Android lo muestra como un punto o un número según tu teléfono.</p>
 </section>
 <script>
 (function () {
@@ -70,7 +70,7 @@
 </script>
 <style>
 .paso-app{padding:20px;margin-bottom:16px}
-.paso-app h2{font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.paso-app h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
 .paso-num{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--verde-700,#2c6b4a);color:#fff;align-items:center;justify-content:center;font-size:16px}
 .btn-grande{font-size:16px;padding:12px 20px}
 .paso-ok{margin:0;font-weight:600;color:var(--verde-700,#2c6b4a)}

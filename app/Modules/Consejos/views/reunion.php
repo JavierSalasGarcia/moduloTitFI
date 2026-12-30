@@ -16,7 +16,7 @@ $sesion = static function (string $k, string $nombre, array $r, ?array $firmada)
     $fin = $r[$k . '_fin'] ?? null;
     $enCurso = !$fin && (($k === 'academico' && $r['estado'] !== 'preparacion') || ($k === 'gobierno' && in_array($r['estado'], ['gobierno', 'cerrada'], true)));
     ?>
-    <div class="cns-paso<?= $fin ? ' hecho' : '' ?>">
+    <div id="paso-<?= $k ?>" class="cns-paso<?= $fin ? ' hecho' : '' ?>">
       <h3><?= $k === 'academico' ? '2' : '3' ?>. Consejo <?= e($nombre) ?></h3>
       <p><?= e($fe($r[$k . '_fecha'])) ?><?= $r[$k . '_hora'] ? ' · ' . e(substr((string) $r[$k . '_hora'], 0, 5)) . ' h' : '' ?>
         <?php if ($fin): ?><br><strong>Terminó el <?= e(date('d/m/Y', strtotime($fin))) ?> a las <?= e(date('H:i', strtotime($fin))) ?> h</strong><?php endif; ?></p>
@@ -60,12 +60,13 @@ $sesion = static function (string $k, string $nombre, array $r, ?array $firmada)
     <?php
 };
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada_reunion.php', get_defined_vars()); ?>
 <div class="cns-pila">
   <section class="tarjeta">
     <div class="cns-cab">
       <div>
         <p class="cns-sub" style="margin:0"><a href="<?= e(url('consejos')) ?>">← Todas las reuniones</a></p>
-        <h1><?= e($r['etiqueta']) ?> <span class="cns-etq"><?= e(ucfirst($r['tipo_sesion'])) ?></span></h1>
+        <h2><?= e($r['etiqueta']) ?> <span class="cns-etq"><?= e(ucfirst($r['tipo_sesion'])) ?></span></h2>
       </div>
       <div class="cns-acciones">
         <a class="btn btn-mini" href="<?= e(url('consejos/reunion/' . $r['id'] . '/editar')) ?>">Datos de la reunión</a>
@@ -77,7 +78,7 @@ $sesion = static function (string $k, string $nombre, array $r, ?array $firmada)
   </section>
 
   <div class="cns-pasos">
-    <div class="cns-paso<?= $asuntos ? ' hecho' : '' ?>">
+    <div id="paso-casos" class="cns-paso<?= $asuntos ? ' hecho' : '' ?>">
       <h3>1. Casos</h3>
       <p><?= count($porGrupo['profesor']) ?> de profesores · <?= count($porGrupo['alumno']) ?> de alumnos · <?= count($porGrupo['general']) ?> generales</p>
       <?php if ($cerrada): ?>
@@ -92,7 +93,7 @@ $sesion = static function (string $k, string $nombre, array $r, ?array $firmada)
     </div>
     <?php $sesion('academico', 'Académico', $r, $actaFirmada['academico']); ?>
     <?php $sesion('gobierno', 'de Gobierno', $r, $actaFirmada['gobierno']); ?>
-    <div class="cns-paso<?= $oficios ? ' hecho' : '' ?>">
+    <div id="paso-dictamenes" class="cns-paso<?= $oficios ? ' hecho' : '' ?>">
       <h3>4. Dictámenes</h3>
       <p><?= $oficios ? $oficios . ' oficios generados.' : 'Se generan con los acuerdos del Consejo de Gobierno.' ?></p>
       <div class="cns-acciones"><a class="btn btn-primario btn-mini" href="<?= e(url('consejos/reunion/' . $r['id'] . '/dictamenes')) ?>">Abrir dictámenes</a></div>
@@ -101,7 +102,7 @@ $sesion = static function (string $k, string $nombre, array $r, ?array $firmada)
 
   <?php if (!empty($solicitudes) && !$cerrada): ?>
   <section class="tarjeta">
-    <h2 style="margin:0 0 6px;font-size:18px">Cartera de casos para el Consejo (<?= count($solicitudes) ?>)</h2>
+    <h2 style="margin:0 0 6px;font-size:16px">Cartera de casos para el Consejo (<?= count($solicitudes) ?>)</h2>
     <p class="cns-sub" style="margin:0 0 8px">Solicitudes con el Vo. Bo. de la coordinación que esperan reunión. Incorpóralas una por una o todas juntas.</p>
     <form method="post" action="<?= e(url('consejos/solicitudes/cartera')) ?>" style="margin:0 0 6px"><?= $csrf ?><input type="hidden" name="reunion_id" value="<?= (int) $r['id'] ?>"><button class="btn btn-primario btn-mini" type="submit">Incorporar toda la cartera aquí</button></form>
     <?php foreach ($solicitudes as $sl): ?>

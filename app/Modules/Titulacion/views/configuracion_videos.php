@@ -14,7 +14,7 @@ $csrf = e(Auth::csrfToken());
   <input type="hidden" name="_csrf" value="<?= $csrf ?>">
   <?php foreach ($filas as $actor => $videos): ?>
   <section class="tarjeta" style="margin-bottom:18px">
-    <h2 style="font-size:17px"><?= e($actor) ?></h2>
+    <h2 style="font-size:16px"><?= e($actor) ?></h2>
     <?php foreach ($videos as $clave => $v): ?>
     <label style="display:block;margin:0 0 10px"><?= e($v['titulo']) ?>
       <input type="url" name="video[<?= e($clave) ?>]" value="<?= e($v['url']) ?>" placeholder="https://youtu.be/…" style="width:100%" inputmode="url" autocomplete="off">

@@ -17,12 +17,12 @@ $valor = static function (string $col, mixed $v) use ($carreras): string {
 ?>
 <style>
   .reg-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-  .reg-tabs a{padding:4px 10px;border:1px solid #e2e8f0;border-radius:6px;text-decoration:none;color:inherit;font-size:13px}
+  .reg-tabs a{padding:4px 10px;border:1px solid #e2e8f0;border-radius:6px;text-decoration:none;color:inherit;font-size:14px}
   .reg-tabs a.activa{background:#EEF4EF;color:#2C5234;border-color:#2C5234;font-weight:650}
   .reg-filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:10px}
-  .reg-filtros label{display:flex;flex-direction:column;font-size:13px;gap:2px}
+  .reg-filtros label{display:flex;flex-direction:column;font-size:14px;gap:2px}
   .reg-tabla{overflow:auto;max-height:70vh}
-  .reg-tabla table{border-collapse:collapse;width:100%;font-size:13px}
+  .reg-tabla table{border-collapse:collapse;width:100%;font-size:14px}
   .reg-tabla th{position:sticky;top:0;background:#f1f5f9;text-align:left;padding:6px 8px;white-space:nowrap}
   .reg-tabla td{padding:5px 8px;border-top:1px solid #e2e8f0;vertical-align:top}
   .reg-dudosa{background:#fef3c7}

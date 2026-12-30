@@ -40,8 +40,8 @@ computadora y repetir solo el párrafo que no te guste; se conserva la última t
 .vt-pend{margin:18px 0 26px}.vt-grupo{margin:10px 0}.vt-grupo>summary{cursor:pointer;font-weight:600;font-size:16px;padding:12px 4px;min-height:44px}.vt-grupo>summary small{font-weight:700;color:#8a5a12;white-space:nowrap}
 .vt-lista{display:grid;gap:10px;margin-top:14px}
 .vt-video{display:grid;grid-template-columns:56px 1fr;gap:4px 12px;align-items:center;text-decoration:none;color:inherit;padding:14px 16px}
-.vt-num{grid-row:span 2;font-size:22px;font-weight:800;color:var(--verde,#2f5d3a);text-align:center}
-.vt-tit{font-weight:600;font-size:16px}.vt-tit small{display:block;font-weight:400;color:#55645a;font-size:13px;margin-top:2px}
+.vt-num{grid-row:span 2;font-size:24px;font-weight:800;color:var(--verde,#2f5d3a);text-align:center}
+.vt-tit{font-weight:600;font-size:16px}.vt-tit small{display:block;font-weight:400;color:#55645a;font-size:14px;margin-top:2px}
 .vt-barra{height:6px;background:#e7ece6;border-radius:4px;overflow:hidden}.vt-barra span{display:block;height:100%;background:#2f5d3a}
 .vt-listo{background:#f6f7f6}.vt-listo .vt-num,.vt-listo .vt-tit,.vt-listo .vt-tit small{color:#68706a}.vt-listo .vt-barra span{background:#aab2ab}
 </style>

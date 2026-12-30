@@ -84,7 +84,7 @@ foreach ($sitios as $s) {
 
               <!-- Listado colapsable de metadatos (integrado, sin caja interna) -->
               <div id="arbol-sitio-<?= $s['id'] ?>" class="arbol-carpetas" style="margin-top: 4px; display: none; padding-left: 14px; max-height: 250px; overflow-y: auto;">
-                <span class="texto-suave" style="font-style: italic; font-size: 11px; padding: 2px 6px; display: block;">Cargando metadatos...</span>
+                <span class="texto-suave" style="font-style: italic; font-size: 14px; padding: 2px 6px; display: block;">Cargando metadatos...</span>
               </div>
             </li>
           <?php endforeach; ?>
@@ -105,14 +105,14 @@ foreach ($sitios as $s) {
       <button type="button" class="btn btn-primario" onclick="toggleFormularioSitio()" id="btn-registrar-sitio">+ Registrar grupo o sitio</button>
       <button type="button" class="btn" onclick="vincularNuevaCuentaTeams()" style="border-color: #0f6cbd; color: #0f6cbd; font-weight: 600;">+ Vincular otra cuenta</button>
     </div>
-    <p class="texto-suave" style="margin: 0; font-size: 13px;">Para agregar carpetas a un grupo existente, toca el engrane junto a su nombre en la lista de arriba.</p>
+    <p class="texto-suave" style="margin: 0; font-size: 14px;">Para agregar carpetas a un grupo existente, toca el engrane junto a su nombre en la lista de arriba.</p>
   <!-- Formulario de Agregar / Editar Sitio (Oculto por defecto) -->
   <section id="columna-formulario-sitio" class="tarjeta" style="border: 1px solid var(--gris-100); border-radius: var(--radio); display: none;">
     <header class="tarjeta-cabecera" style="padding: 16px; border-bottom: 1px solid var(--gris-100); display: flex; justify-content: space-between; align-items: center;">
       <h2 style="margin: 0; font-size: 16px; color: var(--verde-900); display: flex; align-items: center; gap: 6px;">
         <?= icono('mas', 18) ?> <span id="titulo-formulario-sitio-texto">Registrar Sitio de Teams</span>
       </h2>
-      <button type="button" onclick="toggleFormularioSitio()" style="border: none; background: none; cursor: pointer; color: var(--gris-600); font-size: 20px; display: inline-flex; align-items: center; justify-content: center; padding: 4px; line-height: 1;" title="Cerrar Formulario">
+      <button type="button" onclick="toggleFormularioSitio()" style="border: none; background: none; cursor: pointer; color: var(--gris-600); font-size: 24px; display: inline-flex; align-items: center; justify-content: center; padding: 4px; line-height: 1;" title="Cerrar Formulario">
         &times;
       </button>
     </header>
@@ -121,13 +121,13 @@ foreach ($sitios as $s) {
         <input type="hidden" name="_csrf" value="<?= \App\Core\Auth::csrfToken() ?>">
         <div>
           <label style="display: block; font-weight: bold; margin-bottom: 4px; color: var(--texto);">Nombre del Grupo o Sitio <span class="req">*</span></label>
-          <input type="text" id="form-sitio-teams-nombre" name="nombre" required placeholder="Ej: DCTBC - Departamento de Control" style="width: 100%; padding: 8px; border: 1px solid var(--gris-100); border-radius: var(--radio); font-size: 13px;">
+          <input type="text" id="form-sitio-teams-nombre" name="nombre" required placeholder="Ej: DCTBC - Departamento de Control" style="width: 100%; padding: 8px; border: 1px solid var(--gris-100); border-radius: var(--radio); font-size: 14px;">
           <small class="texto-suave">Un nombre identificable para organizar tus carpetas.</small>
         </div>
 
         <div>
           <label style="display: block; font-weight: bold; margin-bottom: 4px; color: var(--texto);">Enlace Base de SharePoint/Teams <span class="req">*</span></label>
-          <input type="url" id="form-sitio-teams-url-base" name="url_base" required placeholder="https://alumnouaemex.sharepoint.com/sites/..." style="width: 100%; padding: 8px; border: 1px solid var(--gris-100); border-radius: var(--radio); font-size: 13px;">
+          <input type="url" id="form-sitio-teams-url-base" name="url_base" required placeholder="https://alumnouaemex.sharepoint.com/sites/..." style="width: 100%; padding: 8px; border: 1px solid var(--gris-100); border-radius: var(--radio); font-size: 14px;">
           <small class="texto-suave">La URL base de la sección "Documentos" o "Shared Documents" de tu sitio en SharePoint o Teams.</small>
         </div>
 
@@ -154,14 +154,14 @@ foreach ($sitios as $s) {
 <!-- Modal de Metadatos de Carpeta -->
 <div id="modal-metadatos" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; justify-content:center; align-items:center;">
   <div style="background:var(--blanco); padding:24px; border-radius:var(--radio); width:90%; max-width:500px; box-shadow:0 10px 25px rgba(0,0,0,0.15); position:relative;">
-    <button onclick="cerrarModal()" style="position:absolute; top:12px; right:12px; border:none; background:none; cursor:pointer; color:var(--gris-600); font-size: 18px; padding: 4px; display: flex; align-items: center; justify-content: center;">
+    <button onclick="cerrarModal()" style="position:absolute; top:12px; right:12px; border:none; background:none; cursor:pointer; color:var(--gris-600); font-size: 16px; padding: 4px; display: flex; align-items: center; justify-content: center;">
       &times;
     </button>
     <h3 id="modal-titulo" style="color:var(--verde-900); margin:0 0 10px 0; font-size: 16px; font-weight: bold;"></h3>
-    <span class="monoespacio" id="modal-ruta" style="display: block; font-size:11px; color:var(--gris-600); margin-bottom:14px; word-break: break-all;"></span>
+    <span class="monoespacio" id="modal-ruta" style="display: block; font-size:14px; color:var(--gris-600); margin-bottom:14px; word-break: break-all;"></span>
     
     <div style="background:#fafafa; padding:12px; border-radius:var(--radio); border:1px solid var(--gris-100); min-height:60px; margin-bottom: 20px;">
-      <p id="modal-descripcion" style="margin:0; font-size:13px; color:var(--texto); white-space:pre-wrap;"></p>
+      <p id="modal-descripcion" style="margin:0; font-size:14px; color:var(--texto); white-space:pre-wrap;"></p>
     </div>
     
     <div style="display:flex; justify-content:flex-end; gap:8px; align-items:center;">
@@ -193,7 +193,7 @@ foreach ($sitios as $s) {
 }
 .arbol-carpetas li {
   margin: 2px 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 .nodo-elemento {
   display: flex;
@@ -213,7 +213,7 @@ foreach ($sitios as $s) {
   font-weight: bold;
   color: var(--oro-texto);
   text-transform: uppercase;
-  font-size: 11px;
+  font-size: 14px;
   letter-spacing: 0.5px;
 }
 .nodo-elemento.indexado {
@@ -221,7 +221,7 @@ foreach ($sitios as $s) {
   font-weight: normal;
 }
 .nodo-desc {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--gris-600);
   font-weight: normal;
   font-style: italic;
@@ -236,7 +236,7 @@ foreach ($sitios as $s) {
   height: 12px;
   cursor: pointer;
   color: var(--oro-texto);
-  font-size: 10px;
+  font-size: 14px;
   transition: transform 0.2s;
   flex: none;
 }
@@ -244,12 +244,12 @@ foreach ($sitios as $s) {
 .nodo-elemento { min-width: 0; }
 .nodo-texto { overflow-wrap: anywhere; }
 .nodo-detalles { flex: none; margin-left: 4px; }
-.selector-cuenta-discreto { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; margin-bottom: 8px; font-size: 12px; color: var(--gris-600); }
-.selector-cuenta-discreto select { padding: 3px 6px; border: 1px solid var(--gris-100); border-radius: 4px; background: #fff; font-size: 12px; color: var(--gris-600); max-width: 100%; }
-.btn-enlace-discreto { border: 0; background: none; color: var(--error); font-size: 12px; cursor: pointer; text-decoration: underline; padding: 4px; }
+.selector-cuenta-discreto { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; margin-bottom: 8px; font-size: 14px; color: var(--gris-600); }
+.selector-cuenta-discreto select { padding: 3px 6px; border: 1px solid var(--gris-100); border-radius: 4px; background: #fff; font-size: 14px; color: var(--gris-600); max-width: 100%; }
+.btn-enlace-discreto { border: 0; background: none; color: var(--error); font-size: 14px; cursor: pointer; text-decoration: underline; padding: 4px; }
 .acciones-agregar { display: flex; gap: 10px; flex-wrap: wrap; }
 .ayuda-uso summary { cursor: pointer; font-weight: bold; color: var(--verde-900); padding: 4px 0; }
-.ayuda-uso ol { margin: 8px 0 0; padding-left: 20px; line-height: 1.5; font-size: 13px; }
+.ayuda-uso ol { margin: 8px 0 0; padding-left: 20px; line-height: 1.5; font-size: 14px; }
 .ayuda-uso li { margin-bottom: 4px; }
 
 /* Celular: el árbol se lee de arriba abajo, sin desplazamiento horizontal */
@@ -258,13 +258,13 @@ foreach ($sitios as $s) {
   .arbol-carpetas { max-height: none !important; overflow: visible !important; padding-left: 4px !important; }
   .arbol-carpetas ul { padding-left: 14px; border-left: 2px solid var(--verde-050); margin-left: 6px; }
   .arbol-carpetas > ul { border-left: 0; margin-left: 0; padding-left: 0; }
-  .arbol-carpetas li { font-size: 15px; margin: 4px 0; }
+  .arbol-carpetas li { font-size: 16px; margin: 4px 0; }
   .nodo-fila { gap: 6px; }
   .nodo-toggle { width: 28px; height: 28px; font-size: 14px; }
   .nodo-toggle.nodo-espaciador { width: 8px; }
   .nodo-elemento { min-height: 44px; padding: 8px 10px; font-size: 14px; }
-  .nodo-elemento.tiene-hijos { font-size: 13px; }
-  .nodo-detalles { min-height: 44px; min-width: 44px; padding: 0 10px; font-size: 13px; }
+  .nodo-elemento.tiene-hijos { font-size: 14px; }
+  .nodo-detalles { min-height: 44px; min-width: 44px; padding: 0 10px; font-size: 14px; }
   .nodo-desc { display: block; margin-left: 0; }
   .buscador-grande { flex-direction: column; }
   .selector-cuenta-discreto { justify-content: flex-start; }
@@ -285,7 +285,7 @@ const sitiosData = <?= json_js($sitiosJson) ?>;
 function copiarEnlace(url, btn) {
   navigator.clipboard.writeText(url).then(() => {
     const originalContent = btn.innerHTML;
-    btn.innerHTML = '<span style="font-size: 11px; color: var(--ok); font-weight: bold;">Copiado!</span>';
+    btn.innerHTML = '<span style="font-size: 14px; color: var(--ok); font-weight: bold;">Copiado!</span>';
     setTimeout(() => {
       btn.innerHTML = originalContent;
     }, 1500);
@@ -417,7 +417,7 @@ function construirArbol(sitioId) {
   if (!contenedor || !sitio) return;
 
   if (!sitio.carpetas || sitio.carpetas.length === 0) {
-    contenedor.innerHTML = '<span class="texto-suave" style="font-style: italic; font-size: 12px; padding-left: 8px;">Sin carpetas indexadas.</span>';
+    contenedor.innerHTML = '<span class="texto-suave" style="font-style: italic; font-size: 14px; padding-left: 8px;">Sin carpetas indexadas.</span>';
     return;
   }
 
@@ -648,10 +648,10 @@ document.addEventListener('DOMContentLoaded', () => {
           
           row.innerHTML = `
             <div class="res-info" style="display:flex; align-items:center; gap:12px; min-width: 0; flex:1;">
-              <span class="res-sitio" style="background:var(--oro-050); color:var(--oro-texto); font-size:11px; font-weight:bold; padding:2px 6px; border-radius:4px; white-space:nowrap;">${escapeHtml(r.sitioNombre)}</span>
+              <span class="res-sitio" style="background:var(--oro-050); color:var(--oro-texto); font-size:14px; font-weight:bold; padding:2px 6px; border-radius:4px; white-space:nowrap;">${escapeHtml(r.sitioNombre)}</span>
               <div style="display:flex; flex-direction:column; min-width: 0;">
-                <span class="res-titulo" style="font-size:13px; font-weight:bold; color:var(--texto); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(textoMostrar)}">${textoResaltado}</span>
-                <span class="res-ruta monoespacio texto-suave" style="font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px;" title="${escapeHtml(textoSecundario)}">${textoSecundarioResaltado}</span>
+                <span class="res-titulo" style="font-size:14px; font-weight:bold; color:var(--texto); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(textoMostrar)}">${textoResaltado}</span>
+                <span class="res-ruta monoespacio texto-suave" style="font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px;" title="${escapeHtml(textoSecundario)}">${textoSecundarioResaltado}</span>
               </div>
             </div>
             <div class="res-acciones" style="display:flex; align-items:center; gap:8px;">
@@ -672,7 +672,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const btn = this;
             navigator.clipboard.writeText(r.urlFinal).then(() => {
               const originalHtml = btn.innerHTML;
-              btn.innerHTML = '<span style="font-size: 11px; font-weight: bold; color: var(--ok);">✓</span>';
+              btn.innerHTML = '<span style="font-size: 14px; font-weight: bold; color: var(--ok);">✓</span>';
               setTimeout(() => {
                 btn.innerHTML = originalHtml;
               }, 1500);

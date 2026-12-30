@@ -12,7 +12,7 @@ $cargos = ['jefe_titulacion' => 'Vo. Bo. de la Jefatura de Evaluación Profesion
 <section class="tarjeta" style="margin-bottom:16px">
   <div class="tarjeta-cabecera">
     <div>
-      <h2 style="font-size:17px"><?= e(Catalogo::modalidad((string) $t['modalidad'])['nombre'] ?? $t['modalidad']) ?> · <?= e($t['folio']) ?></h2>
+      <h2 style="font-size:16px"><?= e(Catalogo::modalidad((string) $t['modalidad'])['nombre'] ?? $t['modalidad']) ?> · <?= e($t['folio']) ?></h2>
       <?php if ($t['titulo']): ?><p class="texto-secundario" style="margin:0">«<?= e((string) $t['titulo']) ?>»</p><?php endif; ?>
     </div>
     <span class="estado estado-<?= e($t['estado']) ?>"><?= e(Catalogo::estadosTramite()[$t['estado']] ?? $t['estado']) ?></span>

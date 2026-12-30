@@ -6,7 +6,7 @@ $firmadas = array_filter($lista, static fn(array $s): bool => $s['estado'] === '
 ?>
 <div class="const-pila">
   <section class="tarjeta">
-    <h2 style="margin-top:0;font-size:18px">Esperan tu firma</h2>
+    <h2 style="margin-top:0;font-size:16px">Esperan tu firma</h2>
     <?php if (!$pendientes): ?>
       <p class="const-frase">No tienes constancias por firmar. Cuando alguien te envíe una, te avisaremos por correo y aparecerá aquí.</p>
     <?php else: ?>

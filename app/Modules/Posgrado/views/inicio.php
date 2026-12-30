@@ -33,12 +33,12 @@ $nombreMod = static fn(array $m): string => ($m['modalidad'] ?? '') !== '' ? (Ca
         <li style="padding:3px 0"><a href="<?= url('posgrado/modalidad/' . $clave) ?>"><?= e($nombre) ?></a></li>
       <?php endforeach; ?>
     </ul>
-    <p class="texto-secundario" style="margin:6px 0 0;font-size:13px"><a href="<?= url('posgrado/manuales') ?>">Manuales de cada modalidad</a><?php foreach (\App\Modules\Posgrado\Services\Manuales::deLaSesion() as $man): ?> · <a href="<?= url($man['url']) ?>"<?= $man['pdf'] ? ' download' : '' ?>><?= e($man['titulo']) ?><?= $man['pdf'] ? ' (PDF)' : '' ?></a><?php endforeach; ?></p>
+    <p class="texto-secundario" style="margin:6px 0 0;font-size:14px"><a href="<?= url('posgrado/manuales') ?>">Manuales de cada modalidad</a><?php foreach (\App\Modules\Posgrado\Services\Manuales::deLaSesion() as $man): ?> · <a href="<?= url($man['url']) ?>"<?= $man['pdf'] ? ' download' : '' ?>><?= e($man['titulo']) ?><?= $man['pdf'] ? ' (PDF)' : '' ?></a><?php endforeach; ?></p>
   </section>
 
   <?php if (count($abiertos) > 1): ?>
   <section class="pos-nota" aria-labelledby="pos-dos-t">
-    <h2 id="pos-dos-t" style="margin:0 0 4px;font-size:18px">Tienes más de un trámite abierto</h2>
+    <h2 id="pos-dos-t" style="margin:0 0 4px;font-size:16px">Tienes más de un trámite abierto</h2>
     <p style="margin:0 0 6px">Ahora solo puede seguir uno. Elige cuál dejas; el que quede será el que continúes. Si nadie más intervino en el que dejas, se borrará; si no, pasará a «Abandonadas».</p>
     <?php foreach ($abiertos as $m): ?>
       <div class="pos-aband">

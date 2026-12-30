@@ -1,6 +1,6 @@
 <?php // App instalable (PWA): manifiesto, iconos y registro del service worker (página «Sin conexión» y notificaciones push). ?>
   <link rel="manifest" href="<?= url('manifest.webmanifest') ?>">
-  <meta name="theme-color" content="#1f4d36">
+  <meta name="theme-color" content="#14291B">
   <link rel="icon" type="image/png" sizes="192x192" href="<?= url('assets/img/icono-192.png') ?>">
   <link rel="apple-touch-icon" href="<?= url('assets/img/apple-touch-icon.png') ?>">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,7 +21,7 @@
       const t = document.createElement('span'); t.style.flex = '1'; t.textContent = texto;
       accion.style.cssText = 'background:#fff;color:#1f4d36;border:0;border-radius:8px;padding:8px 12px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap';
       const x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', 'Cerrar'); x.textContent = '×';
-      x.style.cssText = 'background:none;border:0;color:#fff;font-size:20px;cursor:pointer';
+      x.style.cssText = 'background:none;border:0;color:#fff;font-size:24px;cursor:pointer';
       x.onclick = () => { try { localStorage.setItem(clave, '1'); } catch (e) {} d.remove(); };
       d.append(t, accion, x); document.body.appendChild(d);
       // Con el menú lateral desplegado se oculta, para no tapar sus últimas opciones; al cerrarlo vuelve.

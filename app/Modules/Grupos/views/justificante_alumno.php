@@ -2,6 +2,7 @@
 use App\Core\Auth;
 use App\Modules\Grupos\Services\Justificantes;
 $puede = Justificantes::puedeSubsanar($j); $id = (int) $j['id']; $cancelado = $j['oficio_estado'] === 'cancelado'; ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada_justificante.php', get_defined_vars() + ['areaNombre' => 'Tu coordinación', 'esAlumnoJ' => true]); ?>
 <p><a href="<?= url('herramientas/mis-asistencias') ?>">← Mis asistencias</a></p>
 <section class="card" style="padding:20px;max-width:760px;margin-bottom:18px">
   <?php if ($cancelado): ?><p class="flash flash-error">El oficio de este justificante se canceló, así que ya no cuenta en tu asistencia. Consulta a tu coordinación.</p>

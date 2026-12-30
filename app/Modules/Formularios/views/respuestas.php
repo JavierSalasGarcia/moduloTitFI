@@ -10,7 +10,7 @@ $porGrupo = [];
 foreach ($respuestas as $r) { $porGrupo[(string) ($r['datos'][$f['agrupar_por']] ?? '')][] = $r; }
 $enlace = rtrim((string) \App\Core\App::config('app.url_publica', ''), '/') . url('f/' . $f['slug']);
 ?>
-<style>.frm-tabla td{font-size:13px;vertical-align:top}.frm-tabla input,.frm-tabla select{font-size:13px;width:100%;min-width:120px}</style>
+<style>.frm-tabla td{font-size:14px;vertical-align:top}.frm-tabla input,.frm-tabla select{font-size:14px;width:100%;min-width:120px}</style>
 <section class="tarjeta" style="margin-bottom:14px">
   <div class="tarjeta-cabecera"><h2><?= count($respuestas) ?> registro(s)</h2>
     <a class="btn btn-primario" href="<?= url_archivo($base . '/excel') ?>">Descargar Excel</a></div>

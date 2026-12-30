@@ -8,7 +8,7 @@ $apartados = ['profesor' => ['Casos de profesores', 'Trámites que presenta o so
 $resaltar = static fn(string $t): string => preg_replace('/\[([^\[\]]+)\]/u', '<mark>[$1]</mark>', e($t));
 ?>
 <style>
-  .man h2{margin:0 0 6px;font-size:20px;color:var(--verde-900)}
+  .man h2{margin:0 0 6px;font-size:24px;color:var(--verde-900)}
   .man h3{margin:0 0 4px;font-size:16px}
   .man .pasos{counter-reset:p;list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
   .man .pasos li{counter-increment:p;border:1px solid var(--gris-100);border-radius:var(--radio);padding:12px 14px 12px 52px;position:relative;background:#fff}
@@ -21,9 +21,9 @@ $resaltar = static fn(string $t): string => preg_replace('/\[([^\[\]]+)\]/u', '<
   .man .cuerpo{padding:10px 14px 14px;display:grid;gap:10px}
   .man .ejemplo{background:#f8faf8;border:1px dashed var(--gris-100);border-radius:var(--radio);padding:10px 12px;line-height:1.55}
   .man mark{background:#fff2b3;padding:0 2px;border-radius:3px}
-  .man .etq-g{font-size:12px;font-weight:700;background:#fde8e8;color:#8a1f1f;border-radius:999px;padding:2px 9px}
+  .man .etq-g{font-size:14px;font-weight:700;background:#fde8e8;color:#8a1f1f;border-radius:999px;padding:2px 9px}
   .man dl{margin:0;display:grid;gap:4px}
-  .man dt{font-weight:700;font-size:13px;color:var(--verde-900)}
+  .man dt{font-weight:700;font-size:14px;color:var(--verde-900)}
   .man dd{margin:0}
   .man ul.datos{margin:4px 0 0;padding-left:20px}
   .man .avisos{display:grid;gap:8px;margin:8px 0 0;padding:0;list-style:none}

@@ -23,7 +23,7 @@ $enlace = static fn(array $extra): string => url($base . '?' . http_build_query(
     <a class="pos-contador <?= $sem === $k ? 'activo' : '' ?>" href="<?= e($enlace(['sem' => $sem === $k ? '' : $k])) ?>"><b><span class="sem <?= e($k) ?>" aria-hidden="true"></span><?= (int) $resumen[$k] ?></b><span><?= e($t) ?></span></a>
   <?php endforeach; ?>
 </div>
-<p class="texto-secundario" style="font-size:13px">Verde: menos de <?= (int) $umbrales['ambar'] ?> días hábiles sin movimiento. Ámbar: desde <?= (int) $umbrales['ambar'] ?>. Rojo: desde <?= (int) $umbrales['rojo'] ?>. Si el siguiente paso le toca a la Auxiliar de Estudios Avanzados o a la Coordinación, ámbar desde 3 y rojo desde 6. Los umbrales se cambian en Ajustes (<code>posgrado_traza_ambar</code>, <code>posgrado_traza_rojo</code>).</p>
+<p class="texto-secundario" style="font-size:14px">Verde: menos de <?= (int) $umbrales['ambar'] ?> días hábiles sin movimiento. Ámbar: desde <?= (int) $umbrales['ambar'] ?>. Rojo: desde <?= (int) $umbrales['rojo'] ?>. Si el siguiente paso le toca a la Auxiliar de Estudios Avanzados o a la Coordinación, ámbar desde 3 y rojo desde 6. Los umbrales se cambian en Ajustes (<code>posgrado_traza_ambar</code>, <code>posgrado_traza_rojo</code>).</p>
 <?php endif; ?>
 
 <section class="tarjeta">
@@ -47,15 +47,15 @@ $enlace = static fn(array $extra): string => url($base . '?' . http_build_query(
       <tr>
         <td style="white-space:nowrap"><span class="sem <?= e($f['semaforo']) ?>" aria-hidden="true"></span><?= e($etSem[$f['semaforo']]) ?></td>
         <td><a href="<?= url('posgrado/gestion/' . (int) $f['id']) ?>"><strong><?= e($f['nombre']) ?></strong></a>
-          <br><span class="texto-secundario" style="font-size:12px"><?= e($f['folio']) ?> · <?= e($niveles[$f['nivel']] ?? $f['nivel']) ?><?= $f['programa'] !== '' ? ' · ' . e($f['programa']) : '' ?><?= $f['director'] !== '' ? ' · Dirige: ' . e($f['director']) : '' ?></span></td>
+          <br><span class="texto-secundario" style="font-size:14px"><?= e($f['folio']) ?> · <?= e($niveles[$f['nivel']] ?? $f['nivel']) ?><?= $f['programa'] !== '' ? ' · ' . e($f['programa']) : '' ?><?= $f['director'] !== '' ? ' · Dirige: ' . e($f['director']) : '' ?></span></td>
         <td><?= $f['momento'] >= 0 && $f['momento'] <= 4 ? ($f['momento'] ? (int) $f['momento'] . '. ' : '') . e($momentos[$f['momento']]['breve']) : 'Concluido' ?></td>
         <td><?= e($f['paso']) ?><?= $f['resultado'] === 'aplazado' && $ver === 'curso' ? ' <span class="texto-secundario">(examen aplazado)</span>' : '' ?></td>
         <td><?= e($f['manos']) ?></td>
-        <td style="white-space:nowrap"><?= $f['semaforo'] === 'listo' ? '—' : (int) $f['dias'] . ' d. háb.' ?><br><span class="texto-secundario" style="font-size:12px">desde <?= e(date('d/m/Y', strtotime($f['ultimo']))) ?></span></td>
+        <td style="white-space:nowrap"><?= $f['semaforo'] === 'listo' ? '—' : (int) $f['dias'] . ' d. háb.' ?><br><span class="texto-secundario" style="font-size:14px">desde <?= e(date('d/m/Y', strtotime($f['ultimo']))) ?></span></td>
       </tr>
     <?php endforeach; ?>
     </tbody>
   </table></div>
-  <p class="texto-secundario" style="font-size:13px"><?= count($filas) ?> trámite(s). Los más atorados van primero.</p>
+  <p class="texto-secundario" style="font-size:14px"><?= count($filas) ?> trámite(s). Los más atorados van primero.</p>
   <?php endif; ?>
 </section>

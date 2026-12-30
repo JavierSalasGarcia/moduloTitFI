@@ -7,6 +7,9 @@ se hace cuando el responsable del sitio lo pide.
 
 ## Por programar
 
+- **Diseño «Verde profundo»** (`docs/DISENO_VISUAL.md`, publicado el 2026-12-29). Falta, cuando el responsable lo pida: capturas del
+  manual y de los tutoriales con el diseño nuevo, y las tres vistas que aún conservan tamaños propios de letra (Seguridad, Comisiones de
+  los Consejos y la sesión de los Consejos).
 - **Casos del cuaderno** (`docs/CASOS_DEL_CUADERNO.md`, publicado el 2026-12-29). Falta: que el responsable lo vea en producción y
   confirme los 5 días hábiles sin oficio antes del aviso; después, el tema de la ayuda.
 - **Mis pagos de exámenes** (`docs/PAGOS_EXAMENES.md`, publicado el 2026-12-27; **oculto al profesorado desde el 2026-12-29** hasta tener

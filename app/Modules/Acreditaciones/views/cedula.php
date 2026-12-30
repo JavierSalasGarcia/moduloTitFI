@@ -20,6 +20,7 @@ $campos = static function (array $valores) use ($def, $largo): string {
     return $h;
 };
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada_cedula.php', get_defined_vars()); ?>
 <p><a class="enlace" href="<?= e(url($lista . '?periodo=' . $periodo)) ?>">Cédulas · <?= e($programa['nombre']) ?> · <?= e($perfil['siglas']) ?></a></p>
 <p class="acr-intro">Criterio <?= e($def['criterio']) ?> · periodo <?= e($periodo) ?> (<?= e(Seguimiento::nombrePeriodo($periodo)) ?>) · <strong><?= e(Cedulas::ESTADOS[$estado]) ?></strong><?= $cedula && $cedula['revisor'] ? ' por ' . e($cedula['revisor']) : '' ?>.</p>
 <?php if ($cedula && $cedula['estado'] === 'observada' && $cedula['observacion'] !== ''): ?>
@@ -81,8 +82,8 @@ $campos = static function (array $valores) use ($def, $largo): string {
 <style>
 .acr-reg summary { cursor: pointer; }
 .acr-reg form, .acr-reg dl { margin-top: 10px; }
-.acr-campo span { font-size: 12.5px; color: #4b5563; }
+.acr-campo span { font-size: 14px; color: #4b5563; }
 .acr-campo input, .acr-campo textarea { width: 100%; }
-.acr-dl dt { font-size: 12.5px; color: #4b5563; margin-top: 6px; }
+.acr-dl dt { font-size: 14px; color: #4b5563; margin-top: 6px; }
 .acr-dl dd { margin: 0; }
 </style>

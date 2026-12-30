@@ -7,13 +7,14 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
 $puedeDevolver = $s['estado'] === 'enviada' && (int) $s['devuelta'] === 0;
 $bt = $s['tipo'] === 'baja_temporal';
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada.php', get_defined_vars() + ['esRevisor' => true]); ?>
 <p style="margin:0 0 10px"><a href="<?= e(url('reinscripciones/revision')) ?>">← Bandeja</a></p>
 <style>.rei-tabla{width:100%;border-collapse:collapse}.rei-tabla td,.rei-tabla th{padding:6px;border-bottom:1px solid var(--gris-100,#eee);text-align:left;vertical-align:top}.rei-tabla input[type=text]{width:100%;min-width:160px}.rei-dic{display:flex;gap:10px;white-space:nowrap}.rei-dic label{font-weight:400;margin:0}</style>
 
 <form id="form-rev" method="post" action="<?= e(url('reinscripciones/revision/' . $id . '/devolver')) ?>">
 <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
 <section class="card" style="padding:20px;margin-bottom:18px">
-  <h2 style="margin:0 0 4px;font-size:20px"><?= e(Formato::titulo($s)) ?> · <?= e($s['ambito_nombre']) ?></h2>
+  <h2 style="margin:0 0 4px;font-size:24px"><?= e(Formato::titulo($s)) ?> · <?= e($s['ambito_nombre']) ?></h2>
   <p class="texto-suave" style="margin:0 0 10px"><?= e($s['alumno']) ?> · Cuenta <?= e($s['cuenta']) ?> · Plan <?= e($s['plan_version']) ?> · <?= $s['estado'] === 'reenviada' ? '<strong>Reenviada tras tus observaciones: corresponde la decisión final</strong>' : 'Primera revisión' ?></p>
   <?php if ($s['motivo'] !== ''): ?><p style="margin:0 0 10px"><strong><?= $bt ? 'Motivo de la baja temporal' : 'Comentario del alumno' ?>:</strong> <?= e($s['motivo']) ?></p><?php endif; ?>
   <?php if ($s['estado'] === 'reenviada' && $s['observaciones'] !== ''): ?><p class="texto-suave" style="margin:0 0 10px;white-space:pre-line"><strong>Tus observaciones anteriores:</strong> <?= e($s['observaciones']) ?></p><?php endif; ?>
@@ -58,7 +59,7 @@ $bt = $s['tipo'] === 'baja_temporal';
 </form>
 
 <section class="card" style="padding:20px;margin-bottom:18px">
-  <h3 style="margin:0 0 8px;font-size:18px">Decisión final y firma</h3>
+  <h3 style="margin:0 0 8px;font-size:16px">Decisión final y firma</h3>
   <p class="texto-suave" style="margin:0 0 10px">Si al menos un movimiento procede, firma para autorizar: se genera el formato con consecutivo, tu firma con trama de seguridad y el QR para Servicios Escolares. Si ninguno procede, la solicitud queda como no autorizada y no se pide firma.</p>
   <div role="radiogroup" aria-label="Tipo de firma" style="display:grid;gap:8px;max-width:620px;margin-bottom:12px">
     <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;font-weight:400">

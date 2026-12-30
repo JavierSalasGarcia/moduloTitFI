@@ -16,14 +16,14 @@ $nombres = static fn(array $claves): array => array_map(static fn(string $c): st
     <?php foreach ($enCurso as $f): $t = $f['t']; $ev = $f['ev']; $i = $t['datos']['interesado'] ?? []; $paso = $ev['paso']; ?>
       <tr>
         <td><a href="<?= url('posgrado/tramite/' . (int) $t['id']) ?>"><strong><?= e((string) (($i['nombre'] ?? '') !== '' ? $i['nombre'] : $t['alumno_nombre'])) ?></strong></a>
-          <br><span class="texto-secundario" style="font-size:12px"><?= e((string) $t['folio']) ?><?= ($i['programa'] ?? '') !== '' ? ' · ' . e((string) $i['programa']) : '' ?> · <?= $t['rol_direccion'] === 'codirector' ? 'Codirección' : 'Dirección' ?></span></td>
+          <br><span class="texto-secundario" style="font-size:14px"><?= e((string) $t['folio']) ?><?= ($i['programa'] ?? '') !== '' ? ' · ' . e((string) $i['programa']) : '' ?> · <?= $t['rol_direccion'] === 'codirector' ? 'Codirección' : 'Dirección' ?></span></td>
         <td><?= e((string) ($momentos[(int) $ev['actual']]['titulo'] ?? '')) ?></td>
         <td><?= (int) $ev['listos'] ?> de <?= (int) $ev['total'] ?></td>
         <td>
           <?php if ($ev['devueltos']): ?><div class="pos-obs" style="margin:0 0 4px">Con observaciones: <?= e(implode(', ', $nombres($ev['devueltos']))) ?></div><?php endif; ?>
           <?php if ($ev['faltanDatos']): ?><div>Faltan datos: <?= e(implode(', ', array_slice($ev['faltanDatos'], 0, 5))) ?><?= count($ev['faltanDatos']) > 5 ? '…' : '' ?></div><?php endif; ?>
           <?php if ($ev['porSubir']): ?><div>Por subir: <?= e(implode(', ', array_slice($nombres($ev['porSubir']), 0, 6))) ?><?= count($ev['porSubir']) > 6 ? '…' : '' ?></div><?php endif; ?>
-          <div class="texto-secundario" style="font-size:12px;margin-top:2px"><?= e($turnos[$paso['turno']] ?? '') ?><?= ($turnos[$paso['turno']] ?? '') !== '' ? ': ' : '' ?><?= e((string) $paso['titulo']) ?></div>
+          <div class="texto-secundario" style="font-size:14px;margin-top:2px"><?= e($turnos[$paso['turno']] ?? '') ?><?= ($turnos[$paso['turno']] ?? '') !== '' ? ': ' : '' ?><?= e((string) $paso['titulo']) ?></div>
         </td>
         <td><?= e(date('d/m/Y', strtotime((string) $t['actualizado_en']))) ?></td>
       </tr>
@@ -44,7 +44,7 @@ $nombres = static fn(array $claves): array => array_map(static fn(string $c): st
     <?php foreach ($otros as $f): $t = $f['t']; $i = $t['datos']['interesado'] ?? []; ?>
       <tr>
         <td><a href="<?= url('posgrado/tramite/' . (int) $t['id']) ?>"><?= e((string) (($i['nombre'] ?? '') !== '' ? $i['nombre'] : $t['alumno_nombre'])) ?></a>
-          <br><span class="texto-secundario" style="font-size:12px"><?= e((string) $t['folio']) ?> · <?= $t['rol_direccion'] === 'codirector' ? 'Codirección' : 'Dirección' ?></span></td>
+          <br><span class="texto-secundario" style="font-size:14px"><?= e((string) $t['folio']) ?> · <?= $t['rol_direccion'] === 'codirector' ? 'Codirección' : 'Dirección' ?></span></td>
         <td><?= e((string) ($estados[$t['estado']] ?? ($t['estado'] === 'abandonado' ? 'En pausa' : $t['estado']))) ?><?= !empty($t['resultado']) ? ' · ' . e((string) $t['resultado']) : '' ?></td>
         <td><?= e(date('d/m/Y', strtotime((string) $t['actualizado_en']))) ?></td>
       </tr>

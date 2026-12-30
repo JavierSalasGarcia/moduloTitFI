@@ -1,4 +1,5 @@
 <?php use App\Core\Auth; $flash = flash_leer(); $base = url('registro/egresado/s/' . $token); $est = $s['estado']; $csrf = e(Auth::csrfToken()); ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada_egresado.php', get_defined_vars()); ?>
 <div class="auth-panel"><section class="auth-tarjeta"><h1>Solicitud de acceso</h1>
 <p class="texto-suave"><?= e($s['nombre']) ?> · cuenta <?= e($s['cuenta']) ?> · <?= e($s['email']) ?></p>
 <?php if ($flash): ?><p role="status" class="flash flash-<?= e($flash['tipo']) ?>"><?= e($flash['mensaje']) ?></p><?php endif; ?>

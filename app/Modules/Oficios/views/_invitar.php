@@ -1,7 +1,7 @@
 <?php /** Invitación a registrarse en las páginas del enlace personal. @var bool $invitar @var string $pagos */ ?>
 <?php if ($invitar): ?>
 <section class="card" style="padding:24px;margin-top:16px">
-  <h2 style="margin:0 0 8px;font-size:18px">¿Aún no tienes cuenta en Traza FI?</h2>
+  <h2 style="margin:0 0 8px;font-size:16px">¿Aún no tienes cuenta en Traza FI?</h2>
   <p style="margin:0 0 8px">Para confirmar no la necesitas, pero te recomendamos registrarte con tu correo institucional. Con tu cuenta de profesor puedes:</p>
   <ul style="margin:0 0 16px;padding-left:20px;line-height:1.6">
     <li>Recibir en tu celular los avisos y oficios que te corresponden.</li>

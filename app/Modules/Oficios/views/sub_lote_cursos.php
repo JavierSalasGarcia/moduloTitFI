@@ -5,7 +5,7 @@ $lista = static function (array $l): void { ?><ul style="margin:8px 0 0;padding-
 ?>
 <p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion')) ?>">← Oficios</a></p>
 <section class="card">
-  <h2 style="margin:0 0 4px;font-size:20px">Recibidos y cursos elegidos</h2>
+  <h2 style="margin:0 0 4px;font-size:24px">Recibidos y cursos elegidos</h2>
   <p class="texto-suave" style="margin:0 0 12px"><?= e($asunto) ?> · lote <?= e($clave) ?></p>
   <p style="margin:0">De <strong><?= $r['total'] ?></strong> oficios, <strong><?= $r['recibidos'] ?></strong> están confirmados de recibido y <strong><?= $r['eligieron'] ?></strong> ya tienen cursos elegidos.<?php if ($r['firmados'] < $r['total']): ?> El enlace de cada profesor funciona cuando su oficio está firmado y a partir de la fecha del oficio; hay <?= $r['total'] - $r['firmados'] ?> sin firmar.<?php endif; ?></p>
 </section>

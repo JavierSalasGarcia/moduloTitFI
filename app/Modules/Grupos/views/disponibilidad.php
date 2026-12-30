@@ -6,11 +6,11 @@ $abierta = $v['abierta'];
 $marcados = array_flip($mia['bloques']);
 $bloques = Disponibilidad::bloques(); ?>
 <style>
-.dp-sec{padding:20px;margin-bottom:18px}.dp-sec h2{margin-top:0;font-size:18px}
+.dp-sec{padding:20px;margin-bottom:18px}.dp-sec h2{margin-top:0;font-size:16px}
 .dp-asig{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--gris-100)}.dp-asig>span:first-child{flex:1 1 240px}
 .dp-asig label{display:flex;gap:8px;align-items:center;margin:0;font-weight:400}.dp-asig input[type=checkbox]{width:20px;height:20px;margin:0}
-.dp-tabla{border-collapse:separate;border-spacing:4px;width:100%;table-layout:fixed}.dp-tabla th{font-size:13px;font-weight:600;text-align:center;padding:4px}
-.dp-tabla td{padding:0}.dp-b{display:block;margin:0}.dp-b input{position:absolute;opacity:0}.dp-b span{display:block;text-align:center;padding:12px 2px;white-space:nowrap;border:1px solid var(--gris-100);border-radius:8px;cursor:pointer;background:#fff;font-size:13px}
+.dp-tabla{border-collapse:separate;border-spacing:4px;width:100%;table-layout:fixed}.dp-tabla th{font-size:14px;font-weight:600;text-align:center;padding:4px}
+.dp-tabla td{padding:0}.dp-b{display:block;margin:0}.dp-b input{position:absolute;opacity:0}.dp-b span{display:block;text-align:center;padding:12px 2px;white-space:nowrap;border:1px solid var(--gris-100);border-radius:8px;cursor:pointer;background:#fff;font-size:14px}
 .dp-b input:checked+span{background:var(--verde-700);border-color:var(--verde-700);color:#fff;font-weight:600}.dp-b input:focus-visible+span{outline:3px solid var(--oro);outline-offset:1px}
 .dp-no{background:var(--gris-bg);border-radius:8px;height:100%}
 </style>

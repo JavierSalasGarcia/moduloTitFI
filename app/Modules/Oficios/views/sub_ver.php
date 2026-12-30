@@ -6,10 +6,11 @@ $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">
 $acciones = ['creado' => 'Creado', 'editado' => 'Editado', 'enviado' => 'Enviado a firma', 'anexo' => 'Anexo agregado', 'devuelto' => 'Devuelto por el titular', 'firmado' => 'Firmado', 'firma_corregida' => 'Firma corregida', 'sustituido' => 'Emitido de nuevo en sustitución', 'aviso_sustitucion' => 'Aviso de la sustitución', 'correo' => 'Correo', 'reabierto' => 'Reabierto', 'entrega_externa' => 'Sin envío automático', 'confirmado' => 'Confirmado por el destinatario', 'confirmado_quitado' => 'Confirmación retirada', 'cursos' => 'Cursos elegidos', 'aviso' => 'Notificación en Traza FI', 'recordado' => 'Recordatorio de curso', 'cancelado' => 'Cancelado'];
 $edita = in_array($o['estado'], ['borrador', 'en_firma'], true);
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada.php', get_defined_vars()); ?>
 <p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion')) ?>">← Oficios</a></p>
 <section class="card">
   <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
-    <h2 style="margin:0;font-size:20px"><?= e($o['numero_texto'] ?: 'Borrador sin número') ?></h2>
+    <h2 style="margin:0;font-size:24px"><?= e($o['numero_texto'] ?: 'Borrador sin número') ?></h2>
     <span class="chip"><?= e(OficiosSub::ESTADOS[$o['estado']] ?? $o['estado']) ?></span>
   </div>
   <?php if ($o['estado'] === 'borrador' && $o['observacion']): ?><p style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:10px 12px;margin:12px 0 0"><strong>El titular lo devolvió:</strong> <?= e($o['observacion']) ?></p><?php endif; ?>

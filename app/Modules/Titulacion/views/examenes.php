@@ -21,8 +21,8 @@ $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">
             <option value="1"<?= $x['general'] ? ' selected' : '' ?>>Sí, por contingencia</option>
           </select></label>
       </div>
-      <p class="texto-secundario" style="font-size:13px;margin:8px 0 0"><strong><?= $x['abierto'] ? 'Hoy se reciben solicitudes.' : 'Hoy no se reciben solicitudes.' ?></strong> <?= e($x['texto'] !== '' ? $x['texto'] : 'Se reciben todo el año.') ?></p>
-      <p class="texto-secundario" style="font-size:13px;margin:4px 0 0"><?= e($x['fundamento']) ?></p>
+      <p class="texto-secundario" style="font-size:14px;margin:8px 0 0"><strong><?= $x['abierto'] ? 'Hoy se reciben solicitudes.' : 'Hoy no se reciben solicitudes.' ?></strong> <?= e($x['texto'] !== '' ? $x['texto'] : 'Se reciben todo el año.') ?></p>
+      <p class="texto-secundario" style="font-size:14px;margin:4px 0 0"><?= e($x['fundamento']) ?></p>
     </fieldset>
   <?php endforeach; ?>
   <div class="acciones-formulario"><button class="btn btn-primario" type="submit">Guardar</button></div>

@@ -11,7 +11,7 @@ $deptoSel = (int) ($v['depto_id'] ?? Auth::departamentoId());
 ?>
 <style>
 .card .badge{text-transform:none}.formulario input[type=url]{display:block;width:100%;box-sizing:border-box}
-.av-sec{margin-bottom:16px}.av-sec h3{margin:0 0 4px;font-size:15px}.av-sec>p.ayuda-form{margin-top:0}
+.av-sec{margin-bottom:16px}.av-sec h3{margin:0 0 4px;font-size:16px}.av-sec>p.ayuda-form{margin-top:0}
 .av-checks{display:flex;flex-wrap:wrap;gap:6px 16px}.av-checks label{display:flex;gap:6px;align-items:center;font-weight:400;margin:0}
 .av-ia{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .av-post img{max-width:220px;border-radius:6px;border:1px solid var(--gris-100);display:block;margin-bottom:6px}

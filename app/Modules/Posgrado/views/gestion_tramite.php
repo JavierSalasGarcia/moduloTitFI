@@ -47,6 +47,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
     return $h;
 };
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada.php', get_defined_vars()); ?>
 <div class="pos-cabecera">
   <div>
     <p class="pos-volver"><a href="<?= url('posgrado/gestion') ?>">← Bandeja de trámites</a></p>
@@ -64,13 +65,6 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
   <?php if ($t['estado'] === 'abandonado'): ?>
   <p class="pos-nota"><strong>Trámite en pausa.</strong> El egresado lo dejó<?= !empty($t['abandonado_en']) ? ' el ' . e(fecha_corta((string) $t['abandonado_en'])) : '' ?>. No es un pendiente: se puede consultar, pero no modificar, y sus firmas pendientes están suspendidas. Si lo retoma, vuelve a tu bandeja donde se quedó.</p>
   <?php endif; ?>
-  <nav aria-label="Avance del trámite">
-    <ol class="pos-momentos">
-      <?php foreach ($momentos as $n => $m): $clase = $ev['hecho'][$n] ? 'hecho' : ($n === $actual ? 'actual' : 'pendiente'); ?>
-        <li class="<?= $clase ?>"<?= $n === $actual ? ' aria-current="step"' : '' ?>><a href="#momento-<?= (int) $n ?>"><span class="pos-num" aria-hidden="true"><?= $ev['hecho'][$n] ? '✓' : ($n ? (int) $n : 'P') ?></span><?= e($m['breve']) ?></a></li>
-      <?php endforeach; ?>
-    </ol>
-  </nav>
 
   <section class="pos-paso <?= $ev['paso']['turno'] === 'personal' ? '' : 'personal' ?>">
     <p class="pos-paso-etiqueta"><?= $ev['paso']['turno'] === 'personal' ? 'Le toca a la Auxiliar de Estudios Avanzados' : ($ev['paso']['turno'] === 'tuyo' ? 'Le toca al egresado' : 'Estado') ?></p>
@@ -130,7 +124,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
         <?php endif; ?>
 
         <h3 class="pos-sub">Programación del examen previo</h3>
-        <?php if ($pv['recepcion'] !== ''): ?><p class="texto-secundario" style="font-size:13px">Recepción total de requisitos y firmas: <?= e(fecha_corta($pv['recepcion'])) ?>. Fecha mínima (<?= Catalogo::PREVIO_DIAS_MINIMOS ?> días hábiles): <strong><?= e(Flujo::fechaLarga($pv['fechaMinima'])) ?></strong>.</p><?php endif; ?>
+        <?php if ($pv['recepcion'] !== ''): ?><p class="texto-secundario" style="font-size:14px">Recepción total de requisitos y firmas: <?= e(fecha_corta($pv['recepcion'])) ?>. Fecha mínima (<?= Catalogo::PREVIO_DIAS_MINIMOS ?> días hábiles): <strong><?= e(Flujo::fechaLarga($pv['fechaMinima'])) ?></strong>.</p><?php endif; ?>
         <?php if ($pv['programado']): $pp = $pv['prog']; ?>
           <div class="pos-ok"><?= e(Flujo::fechaLarga((string) ($pp['fecha'] ?? ''))) ?>, <?= e((string) ($pp['hora'] ?? '')) ?> horas, <?= ($pp['modalidad'] ?? '') === 'en_linea' ? 'en línea por ' . e((string) ($pp['plataforma'] ?? '')) : 'en ' . e((string) ($pp['lugar'] ?? '')) ?>.<?= !empty($pp['justificacion']) ? '<br><small>Justificación: ' . e((string) $pp['justificacion']) . '</small>' : '' ?></div>
         <?php endif; ?>
@@ -355,7 +349,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
           $salvedad = !$ev['firmasM2'] || $ev['respuestasNo']; ?>
         <?php if (!$listo): ?><p class="pos-nota">Se habilita con la propuesta enviada a firma<?= $ev['externos'] ? ' y el alta de externos' : '' ?>.</p>
         <?php elseif ($salvedad): ?><p class="pos-nota">No se puede programar todavía: faltan firmas del director o de los siete integrantes, o alguien contestó «No».</p><?php endif; ?>
-        <?php if ($listo): ?><p class="texto-secundario" style="font-size:13px">La vigencia de la firma electrónica UAEMéx (FISE) no impide programar: al registrar la fecha, la plataforma revisa la de cada sinodal y a quien no la tenga vigente ese día le manda un aviso urgente para renovarla y registrarla al menos <?= \App\Modules\Perfil\FirmaUaemex::DIAS_ANTES_EXAMEN ?> días naturales antes del examen; también se avisa al director.</p><?php endif; ?>
+        <?php if ($listo): ?><p class="texto-secundario" style="font-size:14px">La vigencia de la firma electrónica UAEMéx (FISE) no impide programar: al registrar la fecha, la plataforma revisa la de cada sinodal y a quien no la tenga vigente ese día le manda un aviso urgente para renovarla y registrarla al menos <?= \App\Modules\Perfil\FirmaUaemex::DIAS_ANTES_EXAMEN ?> días naturales antes del examen; también se avisa al director.</p><?php endif; ?>
         <form class="formulario" method="post" action="<?= url($gbase . '/programacion') ?>">
           <?= $csrf ?>
           <div class="pos-campos">
@@ -368,7 +362,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
             foreach ($s['miembros'] ?? [] as $n => $m): if (\App\Modules\Posgrado\Services\Presidencia::externoUaemex($m)) { continue; } ?>
               <label>Ingreso a la UAEMéx: <?= e((string) $m['nombre']) ?><input type="date" name="ingreso[<?= (int) $n ?>]" min="1950-01-01" max="<?= e(date('Y-m-d')) ?>" value="<?= e($declarado[$n] ?? '') ?>" required></label>
             <?php endforeach; ?>
-            <p class="texto-secundario ancho" style="font-size:12px;margin:0">Art. 65 del REA: preside quien tenga más antigüedad (o el Director de la Facultad si integra el sínodo) y es secretario quien tenga menos, nunca un externo al programa. Cada sinodal declara su fecha al firmar el visto bueno.</p>
+            <p class="texto-secundario ancho" style="font-size:14px;margin:0">Art. 65 del REA: preside quien tenga más antigüedad (o el Director de la Facultad si integra el sínodo) y es secretario quien tenga menos, nunca un externo al programa. Cada sinodal declara su fecha al firmar el visto bueno.</p>
             <?php $lineaDef = ReglasExamen::enLinea('posgrado', 'definitivo', (int) $t['id']) || in_array('virtual', [$s['modalidad'] ?? '', $ev['hitos']['programacion']['datos']['modalidad'] ?? ''], true); ?>
             <div class="ancho"><div class="pos-radios"><label><input type="radio" name="modalidad" value="presencial"<?= $chk(($s['modalidad'] ?? 'presencial') !== 'virtual') ?>> Presencial</label><?php if ($lineaDef): ?><label><input type="radio" name="modalidad" value="virtual"<?= $chk(($s['modalidad'] ?? '') === 'virtual') ?>> En línea</label><?php endif; ?></div>
               <?php if (!$lineaDef && ReglasExamen::puede('posgrado')): ?><small class="texto-secundario">Para programarlo en línea, o autorizar a un vocal a distancia, usa <a href="<?= url('posgrado/configuracion/examenes') ?>">Periodo y modalidad de exámenes</a>.</small><?php endif; ?></div>
@@ -433,7 +427,7 @@ $emitir = static function (string $clave, string $texto, bool $primario = true) 
                 <label class="pos-check" style="display:flex !important;margin:4px 0"><input type="checkbox" name="definitivo[]" value="<?= (int) $n ?>"<?= $chk($n < 5) ?>> <?= e((string) $m['nombre']) ?> <small class="texto-secundario">(<?= $n < 5 ? 'propietario' : 'suplente' ?>)</small></label>
               <?php endforeach; ?>
             </fieldset>
-            <p class="texto-secundario" style="font-size:13px">«Aplazado» devuelve el trámite a «Propón sínodo y fecha» para reprogramar; se conserva el antecedente.</p>
+            <p class="texto-secundario" style="font-size:14px">«Aplazado» devuelve el trámite a «Propón sínodo y fecha» para reprogramar; se conserva el antecedente.</p>
             <div class="acciones-formulario"><button class="btn btn-primario" type="submit">Registrar resultado</button></div>
           </form>
         <?php endif; ?>

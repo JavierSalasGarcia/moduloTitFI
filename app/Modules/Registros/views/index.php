@@ -31,13 +31,13 @@ $cada = max(1, (int) ceil(count($serie) / 10));
 ?>
 <style>
 .reg-filtros{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.reg-filtros label{margin:0}.reg-atajos{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.reg-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:18px 0}.reg-cifras .card{padding:18px}.reg-cifras h3{margin:0;font-size:1rem;display:flex;gap:8px;align-items:center}
-.reg-num{font-size:2.2rem;font-weight:700;line-height:1.1;margin:6px 0 2px}.reg-cifras p{margin:2px 0}
+.reg-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:18px 0}.reg-cifras .card{padding:18px}.reg-cifras h3{margin:0;font-size:16px;display:flex;gap:8px;align-items:center}
+.reg-num{font-size:40px;font-weight:700;line-height:1.1;margin:6px 0 2px}.reg-cifras p{margin:2px 0}
 .reg-clave{width:12px;height:12px;border-radius:3px;display:inline-block}.reg-alumno{fill:#1F7A45;background:#1F7A45}.reg-profesor{fill:#C28A00;background:#C28A00}
-.reg-leyenda{display:flex;gap:16px;flex-wrap:wrap;font-size:.9rem;margin:6px 0}.reg-leyenda span{display:inline-flex;gap:6px;align-items:center}
-.reg-lienzo{position:relative;overflow-x:auto}.reg-lienzo svg{width:100%;min-width:560px;height:auto;display:block}.reg-lienzo text{font-size:12px;fill:#4B5563}
+.reg-leyenda{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:6px 0}.reg-leyenda span{display:inline-flex;gap:6px;align-items:center}
+.reg-lienzo{position:relative;overflow-x:auto}.reg-lienzo svg{width:100%;min-width:560px;height:auto;display:block}.reg-lienzo text{font-size:14px;fill:#4B5563}
 .reg-zona{fill:transparent}.reg-zona:hover,.reg-zona:focus{fill:rgba(44,82,52,.08);outline:none}
-.reg-dato{min-height:1.5em;margin:6px 0 0;font-size:.95rem}
+.reg-dato{min-height:1.5em;margin:6px 0 0;font-size:16px}
 .reg-tabla{width:100%;border-collapse:collapse}.reg-tabla th,.reg-tabla td{padding:8px;border-bottom:1px solid var(--gris-100);text-align:left;vertical-align:top}.reg-tabla .num{text-align:right;font-variant-numeric:tabular-nums}
 .reg-scroll{overflow-x:auto}
 </style>

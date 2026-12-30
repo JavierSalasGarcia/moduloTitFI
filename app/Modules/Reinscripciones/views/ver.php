@@ -4,10 +4,11 @@ use App\Modules\Reinscripciones\Services\Formato;
 use App\Modules\Reinscripciones\Services\Reinscripciones;
 $fechaHora = static fn(?string $d): string => $d ? date('d/m/Y H:i', strtotime($d) ?: 0) : '';
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada.php', get_defined_vars()); ?>
 <p style="margin:0 0 10px"><a href="<?= e(url($esRevisor && !$esAlumno ? 'reinscripciones/revision' : 'reinscripciones')) ?>">← Volver</a></p>
 <style>.rei-tabla{width:100%;border-collapse:collapse}.rei-tabla td,.rei-tabla th{padding:6px;border-bottom:1px solid var(--gris-100,#eee);text-align:left;vertical-align:top}</style>
 <section class="card" style="padding:20px">
-  <h2 style="margin:0 0 4px;font-size:20px"><?= e(Formato::titulo($s)) ?> <span class="chip"><?= e(Reinscripciones::ESTADOS[$s['estado']] ?? $s['estado']) ?></span></h2>
+  <h2 style="margin:0 0 4px;font-size:24px"><?= e(Formato::titulo($s)) ?> <span class="chip"><?= e(Reinscripciones::ESTADOS[$s['estado']] ?? $s['estado']) ?></span></h2>
   <p class="texto-suave" style="margin:0 0 10px"><?= e($s['ambito_nombre']) ?> · <?= e($s['alumno']) ?> · Cuenta <?= e($s['cuenta']) ?> · Plan <?= e($s['plan_version']) ?>
     <?= $s['enviada_en'] ? ' · Enviada ' . e($fechaHora($s['enviada_en'])) : '' ?><?= $s['resuelta_en'] ? ' · Resuelta ' . e($fechaHora($s['resuelta_en'])) : '' ?>
     <?= $s['consecutivo'] ? ' · Consecutivo <strong>' . e(Formato::folio($s)) . '</strong>' : '' ?></p>

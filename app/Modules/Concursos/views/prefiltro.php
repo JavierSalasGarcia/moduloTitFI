@@ -9,7 +9,7 @@ $abierto = in_array($fase, ['recepcion', 'revision'], true);
 $nuevasEnVotacion = $fase === 'votacion';
 ?>
 <?php include __DIR__ . '/_estilos.php'; ?>
-<style>.cv-verso{white-space:pre-wrap;font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.5;margin:8px 0}.cv-obra{border-top:1px solid var(--gris-200,#ddd);padding:14px 0}</style>
+<style>.cv-verso{white-space:pre-wrap;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.5;margin:8px 0}.cv-obra{border-top:1px solid var(--gris-200,#ddd);padding:14px 0}</style>
 <section class="tarjeta" style="margin-bottom:16px">
   <div class="tarjeta-cabecera"><h2><?= e($c['titulo']) ?></h2><a class="btn btn-mini" href="<?= url($base) ?>">Ver convocatoria</a></div>
   <p class="texto-secundario">Las obras se muestran sin el nombre de su autor. Aprueba las que cumplen las bases; a las que no, escribe el motivo: se le envía al autor sin decir quién revisó. <?= $abierto ? 'Puedes cambiar un dictamen hasta que empiece la votación.' : ($nuevasEnVotacion ? 'La votación ya empezó: puedes aprobar las obras que siguen por revisar (llegaron a tiempo); de las ya aprobadas solo se puede retirar la aprobación.' : 'La votación ya empezó: solo se puede retirar de la votación una obra (no aprobarla).') ?></p>

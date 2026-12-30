@@ -11,28 +11,28 @@ $q = static fn(array $extra): string => url('metas') . '?' . http_build_query(ar
 ?>
 <style>
 .mt-filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
-.mt-filtros label{display:flex;flex-direction:column;font-size:13px;gap:4px}
+.mt-filtros label{display:flex;flex-direction:column;font-size:14px;gap:4px}
 .mt-tabla{width:100%;border-collapse:collapse;font-size:14px}
 .mt-tabla th,.mt-tabla td{padding:6px 8px;border-bottom:1px solid #e3e8e3;text-align:left;vertical-align:top}
 .mt-tabla td.n,.mt-tabla th.n{text-align:right;white-space:nowrap}
-.mt-estado{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
-.mt-revisar{display:inline-block;padding:1px 6px;border-radius:6px;background:#fdf0dc;color:#7a4b00;font-size:12px;margin-left:4px}
+.mt-estado{display:inline-block;padding:2px 8px;border-radius:10px;font-size:14px;white-space:nowrap}
+.mt-revisar{display:inline-block;padding:1px 6px;border-radius:6px;background:#fdf0dc;color:#7a4b00;font-size:14px;margin-left:4px}
 .mt-barra{height:8px;background:#e8ece8;border-radius:4px;overflow:hidden;min-width:80px}
 .mt-barra span{display:block;height:100%;background:#2f6b3a}
-.mt-proy{display:block;font-size:12px;color:#5a6b5d;margin:1px 0 3px}
+.mt-proy{display:block;font-size:14px;color:#5a6b5d;margin:1px 0 3px}
 .mt-tri{margin:18px 0 8px;font-size:16px}.mt-tri small{font-weight:400;color:#5a6b5d}
 .mt-carta{background:#fff;border:1px solid #e3e8e3;border-radius:10px;padding:12px 14px;margin:0 0 10px}
 .mt-carta-cab{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .mt-hacer{margin:8px 0 4px}.mt-acts{margin:0 0 6px;padding-left:20px}.mt-acts li{margin:2px 0}.mt-acts small{color:#5a6b5d}
-.mt-meta{display:block;margin:2px 0;font-size:13px;color:#5a6b5d}
-.mt-cuenta{font-size:13px;color:#5a6b5d;margin:8px 0 2px;border-top:1px solid #eef1ee;padding-top:6px}
+.mt-meta{display:block;margin:2px 0;font-size:14px;color:#5a6b5d}
+.mt-cuenta{font-size:14px;color:#5a6b5d;margin:8px 0 2px;border-top:1px solid #eef1ee;padding-top:6px}
 .mt-fila{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed #eef1ee}
-.mt-leyenda{font-size:13px;color:#5a6b5d;margin:0 0 10px}.mt-leyenda span{margin-left:10px;white-space:nowrap}.mt-leyenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.mt-leyenda{font-size:14px;color:#5a6b5d;margin:0 0 10px}.mt-leyenda span{margin-left:10px;white-space:nowrap}.mt-leyenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .mt-barra-fila{margin:0 0 12px}.mt-barra-et{font-size:14px;margin-bottom:3px}
 .mt-barra2{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#eef1ee;min-width:24px}.mt-barra2 span{display:block;height:100%}
 .mt-trim{display:inline-flex;gap:3px;vertical-align:middle;margin-right:6px}.mt-trim b{display:inline-block;width:22px;height:8px;border-radius:4px;background:#eef1ee}
 .mt-trim b.si{background:#9bb89f}.mt-trim b.hoy{background:#2f6b3a}.mt-trim b.ok{background:#2f6b3a;opacity:.55}
-.mt-comision{font-size:13px;background:#f3f7f3;border-radius:6px;padding:4px 8px;margin:6px 0}
+.mt-comision{font-size:14px;background:#f3f7f3;border-radius:6px;padding:4px 8px;margin:6px 0}
 .mt-acc2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .mt-pie{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:14px}
 @media (max-width:700px){
@@ -41,8 +41,8 @@ $q = static fn(array $extra): string => url('metas') . '?' . http_build_query(ar
   .mt-tabla,.mt-tabla tbody,.mt-tabla tr,.mt-tabla td{display:block;width:auto}
   .mt-tabla tr{border:1px solid #e3e8e3;border-radius:10px;padding:10px 12px;margin:0 0 10px;background:#fff}
   .mt-tabla td,.mt-tabla td.n{border:0;padding:3px 0;text-align:left;white-space:normal}
-  .mt-tabla td[data-l]:not(.mt-principal)::before{content:attr(data-l) ": ";color:#5a6b5d;font-size:13px}
-  .mt-tabla td.mt-principal{font-size:15px;padding-bottom:6px}
+  .mt-tabla td[data-l]:not(.mt-principal)::before{content:attr(data-l) ": ";color:#5a6b5d;font-size:14px}
+  .mt-tabla td.mt-principal{font-size:16px;padding-bottom:6px}
 }
 </style>
 

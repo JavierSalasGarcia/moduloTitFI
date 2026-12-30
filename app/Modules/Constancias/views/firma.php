@@ -5,6 +5,7 @@ use App\Core\Auth;
 include __DIR__ . '/_estilos.php';
 $base = 'constancias/firmar/' . (int) $s['id'];
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada.php', get_defined_vars()); ?>
 <div class="const-pila">
   <p><a href="<?= e(url('constancias/firmar')) ?>">← Constancias por firmar</a></p>
   <section class="tarjeta">

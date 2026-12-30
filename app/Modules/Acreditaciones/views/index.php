@@ -37,7 +37,7 @@ require __DIR__ . '/_estilos.php';
           </select></div>
         <div><label for="ven-<?= (int) $pr['id'] ?>">Vence (mes)</label>
           <input id="ven-<?= (int) $pr['id'] ?>" type="month" name="vence" value="<?= e($a['vence']) ?>"></div>
-        <div><span style="display:block;font-size:12px;color:#4b5563">En preparación</span>
+        <div><span style="display:block;font-size:14px;color:#4b5563">En preparación</span>
           <?php foreach ($perfiles as $k => $p): ?><label style="display:inline;font-size:14px;color:inherit;margin-right:10px"><input type="checkbox" name="preparacion[]" value="<?= e($k) ?>"<?= in_array($k, $a['preparacion'], true) ? ' checked' : '' ?>> <?= e($p['siglas']) ?></label><?php endforeach; ?></div>
         <button class="btn" type="submit">Guardar</button>
       </form>

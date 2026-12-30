@@ -12,11 +12,11 @@ $dias = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
 <style>
   .disp-dias{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;margin:12px 0}
   .disp-dia{flex:1;min-width:150px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden}
-  .disp-dia-cab{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#e2e8f0;padding:6px 8px;font-size:13px;font-weight:700;color:#334155}
-  .disp-dia-cab button{font-size:11px;background:#fff;border:1px solid #cbd5e1;border-radius:4px;padding:2px 6px;cursor:pointer}
+  .disp-dia-cab{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#e2e8f0;padding:6px 8px;font-size:14px;font-weight:700;color:#334155}
+  .disp-dia-cab button{font-size:14px;background:#fff;border:1px solid #cbd5e1;border-radius:4px;padding:2px 6px;cursor:pointer}
   .disp-franja{position:relative;display:block;margin:8px}
   .disp-franja input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-  .disp-franja span{display:flex;justify-content:space-between;gap:6px;padding:10px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#475569;font-size:12px;font-weight:500}
+  .disp-franja span{display:flex;justify-content:space-between;gap:6px;padding:10px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#475569;font-size:14px;font-weight:500}
   .disp-franja input:checked + span{background:#2563eb;border-color:#1d4ed8;color:#fff}
   .disp-franja input:checked + span::before{content:"✓ "}
   .disp-franja input:focus-visible + span{outline:3px solid #93c5fd;outline-offset:1px}

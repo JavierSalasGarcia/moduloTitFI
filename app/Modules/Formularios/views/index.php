@@ -9,7 +9,7 @@
         <td><strong><?= e($f['titulo']) ?></strong></td>
         <td><?= e($f['estado']) ?><?= $f['cierra_en'] ? '<br><small class="texto-secundario">cierra ' . e(fecha_corta((string) $f['cierra_en'])) . '</small>' : '' ?></td>
         <td><?= (int) $f['total'] ?></td>
-        <td><code style="font-size:12px"><?= e(rtrim((string) \App\Core\App::config('app.url_publica', ''), '/') . url('f/' . $f['slug'])) ?></code><?= !empty($f['requiere_rol']) ? '<br><small class="texto-secundario">Requiere cuenta: ' . e($f['requiere_rol']) . '</small>' : '' ?></td>
+        <td><code style="font-size:14px"><?= e(rtrim((string) \App\Core\App::config('app.url_publica', ''), '/') . url('f/' . $f['slug'])) ?></code><?= !empty($f['requiere_rol']) ? '<br><small class="texto-secundario">Requiere cuenta: ' . e($f['requiere_rol']) . '</small>' : '' ?></td>
         <td style="white-space:nowrap"><a class="btn btn-mini btn-primario" href="<?= url('formularios/' . (int) $f['id']) ?>">Registros</a></td>
       </tr>
     <?php endforeach; ?>

@@ -4,7 +4,7 @@ use App\Modules\Reinscripciones\Services\Reinscripciones;
 $fecha = static fn(string $d): string => date('d/m/Y', strtotime($d) ?: 0);
 ?>
 <section class="card" style="padding:20px;margin-bottom:18px">
-  <h2 style="margin:0 0 6px;font-size:20px">Movimientos de reinscripción <?= e($periodo['clave']) ?></h2>
+  <h2 style="margin:0 0 6px;font-size:24px">Movimientos de reinscripción <?= e($periodo['clave']) ?></h2>
   <p class="texto-suave" style="margin:0">
     <?php if ($periodo['abierto']): ?>La captura está abierta hasta el <strong><?= e($fecha((string) $periodo['fin'])) ?></strong>.
     <?php elseif ($periodo['antes']): ?>La captura abre el <strong><?= e($fecha((string) $periodo['inicio'])) ?></strong> y cierra el <?= e($fecha((string) $periodo['fin'])) ?>.

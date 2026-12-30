@@ -4,7 +4,7 @@
   <?php if (!$a): ?>
     <p>No existe una asistencia con el folio <strong><?= e($folio) ?></strong>. Revisa que esté bien escrito.</p>
   <?php else: ?>
-    <p style="font-size:18px"><strong><?= e($estados[$a['estado']]) ?></strong></p>
+    <p style="font-size:16px"><strong><?= e($estados[$a['estado']]) ?></strong></p>
     <dl style="display:grid;grid-template-columns:max-content 1fr;gap:6px 14px">
       <dt>Folio</dt><dd style="margin:0"><?= e($a['folio']) ?></dd>
       <dt>Persona</dt><dd style="margin:0"><?= e($a['nombre']) ?></dd>
@@ -16,5 +16,5 @@
       <dt>Registro</dt><dd style="margin:0"><?= e(['qr' => 'Código QR en el evento', 'clave' => 'Palabra clave de la sesión', 'constancia' => 'Constancia revisada por Difusión Cultural'][$a['metodo']] ?? '') ?> · <?= e(fecha_corta($a['creado_en'])) ?></dd>
     </dl>
   <?php endif; ?>
-  <p class="texto-suave" style="font-size:12px;margin-top:14px">Facultad de Ingeniería · UAEMEX. Esta página confirma el registro de asistencia en Traza FI.</p>
+  <p class="texto-suave" style="font-size:14px;margin-top:14px">Facultad de Ingeniería · UAEMEX. Esta página confirma el registro de asistencia en Traza FI.</p>
 </section>

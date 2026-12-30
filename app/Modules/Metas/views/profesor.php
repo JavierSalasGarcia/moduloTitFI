@@ -15,8 +15,8 @@ $colorEstado = ['aceptada' => '#e5f3e8', 'enviada' => '#e6eefb', 'observaciones'
 ?>
 <style>
   .pf-fila{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #e3e8e3}
-  .pf-num{display:inline-block;background:#2c5234;color:#fff;font-weight:700;padding:1px 8px;border-radius:6px;font-size:13px}
-  .pf-chip{display:inline-block;padding:1px 8px;border-radius:8px;font-size:12px;background:#eef4ee;margin:2px 2px 0 0}
+  .pf-num{display:inline-block;background:#2c5234;color:#fff;font-weight:700;padding:1px 8px;border-radius:6px;font-size:14px}
+  .pf-chip{display:inline-block;padding:1px 8px;border-radius:8px;font-size:14px;background:#eef4ee;margin:2px 2px 0 0}
 </style>
 
 <?php foreach ($tipos as $t): ?>

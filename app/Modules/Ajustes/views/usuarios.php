@@ -2,15 +2,15 @@
 <style>
 .usr-barra { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
 .usr-barra .buscador { flex:1 1 420px; margin:0; }
-.usr-barra .buscador input { flex:1; width:100%; min-width:0; font-size:15px; }
+.usr-barra .buscador input { flex:1; width:100%; min-width:0; font-size:16px; }
 .usr-barra .usr-acciones { display:flex; gap:10px; }
-.usr-estado { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin:0 0 8px; font-size:13px; color:var(--gris-600); }
+.usr-estado { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin:0 0 8px; font-size:14px; color:var(--gris-600); }
 .usr-editar { all:unset; cursor:pointer; color:var(--verde-900,#2C5234); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
 .usr-editar:hover { color:var(--verde-700,#3E7350); }
 .usr-editar:focus-visible { outline:3px solid #CA9E5280; outline-offset:2px; }
 .th-orden { all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
 .th-orden:focus-visible { outline:3px solid #CA9E5280; outline-offset:2px; }
-.th-orden::after { content:'\21C5'; opacity:.55; font-size:12px; }
+.th-orden::after { content:'\21C5'; opacity:.55; font-size:14px; }
 th[aria-sort="ascending"] .th-orden::after { content:'\25B2'; opacity:1; }
 th[aria-sort="descending"] .th-orden::after { content:'\25BC'; opacity:1; }
 </style>
@@ -44,15 +44,15 @@ th[aria-sort="descending"] .th-orden::after { content:'\25BC'; opacity:1; }
         <tr class="usuario-fila" style="border-bottom: 1px solid var(--gris-100);">
           <td class="usr-nombre" style="padding: 12px 16px; font-weight: 500;"><button type="button" class="usr-editar" title="Abrir y editar las propiedades de esta cuenta" onclick="abrirModalEditar(<?= e(json_encode($usr)) ?>)"><?= e($usr['nombre']) ?></button></td>
           <td class="usr-email" style="padding: 12px 16px;"><?= e($usr['email']) ?></td>
-          <td style="padding: 12px 16px;"><span class="badge" style="background:#f1f5f9; color:#334155; text-transform:uppercase; font-size:10.5px;"><?= e($usr['rol']) ?></span>
+          <td style="padding: 12px 16px;"><span class="badge" style="background:#f1f5f9; color:#334155; text-transform:uppercase; font-size:14px;"><?= e($usr['rol']) ?></span>
             <?php foreach ($usr['roles_extra'] as $x): ?>
-              <span class="badge" style="background:#eef6ef; color:#2c5234; text-transform:uppercase; font-size:10.5px;" title="Rol adicional"><?= e($x['rol']) ?><?= $x['programa_siglas'] ? ' · ' . e($x['programa_siglas']) : '' ?></span>
+              <span class="badge" style="background:#eef6ef; color:#2c5234; text-transform:uppercase; font-size:14px;" title="Rol adicional"><?= e($x['rol']) ?><?= $x['programa_siglas'] ? ' · ' . e($x['programa_siglas']) : '' ?></span>
             <?php endforeach; ?></td>
           <td class="usr-depto" style="padding: 12px 16px;">
             <?= e(\App\Core\Roles::puesto($usr['cargo'] ?? null, (string) ($usr['depto_nombre'] ?? '')) ?: ($usr['programa_siglas'] ?: '—')) ?>
             <?php foreach ($usr['roles_extra'] as $x): if ($x['depto_nombre']): ?><br><small class="texto-suave"><?= e(\App\Core\Roles::puesto($x['cargo'] ?? null, (string) $x['depto_nombre'])) ?></small><?php endif; endforeach; ?>
             <?php if ($usr['rol'] === 'coordinador' && $usr['posgrado_codigo']): ?>
-              <span class="chip" style="background: var(--oro-050); color: var(--oro-texto); font-weight: bold; font-size: 11px; margin-left: 6px;">Coordinación: <?= e($usr['posgrado_codigo']) ?></span>
+              <span class="chip" style="background: var(--oro-050); color: var(--oro-texto); font-weight: bold; font-size: 14px; margin-left: 6px;">Coordinación: <?= e($usr['posgrado_codigo']) ?></span>
             <?php endif; ?>
           </td>
           <td class="usr-registro texto-suave" style="padding: 12px 16px; white-space: nowrap;">
@@ -203,7 +203,7 @@ th[aria-sort="descending"] .th-orden::after { content:'\25BC'; opacity:1; }
         </select>
       </label>
 
-      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:10px; font-weight:normal; font-size:13px; color:var(--gris-700);">
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:10px; font-weight:normal; font-size:14px; color:var(--gris-700);">
         <input type="checkbox" name="permite_contrasena" value="1" checked>
         <span>Permitir inicio de sesión con contraseña (transición)</span>
       </label>
@@ -315,12 +315,12 @@ th[aria-sort="descending"] .th-orden::after { content:'\25BC'; opacity:1; }
         <button type="button" class="btn btn-mini" onclick="agregarRolExtra()">+ Agregar rol</button>
       </fieldset>
 
-      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:10px; font-weight:normal; font-size:13px; color:var(--gris-700);">
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:10px; font-weight:normal; font-size:14px; color:var(--gris-700);">
         <input type="checkbox" id="edit-activo" name="activo" value="1">
         <span>Usuario Activo (Permitir acceso a la plataforma)</span>
       </label>
 
-      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:6px; font-weight:normal; font-size:13px; color:var(--gris-700);">
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:6px; font-weight:normal; font-size:14px; color:var(--gris-700);">
         <input type="checkbox" id="edit-permite-contrasena" name="permite_contrasena" value="1">
         <span>Permitir inicio de sesión con contraseña (recuperación/transición)</span>
       </label>

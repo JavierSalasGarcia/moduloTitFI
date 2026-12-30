@@ -9,14 +9,15 @@ $minimo = (int) \App\Modules\Grupos\Services\Riesgo::MINIMO;
 $firmados = count(array_filter($acuerdo['firmantes'] ?? [], static fn(array $f): bool => $f['estado'] === 'firmado'));
 ?>
 <style>
-.gr-cod{font:700 30px/1.1 ui-monospace,Consolas,monospace;letter-spacing:.14em;color:var(--verde-900)}
+.gr-cod{font:700 24px/1.1 ui-monospace,Consolas,monospace;letter-spacing:.14em;color:var(--verde-900)}
 .gr-sec{padding:20px;margin-bottom:18px}.gr-sec>h3{margin-top:0}
 .gr-cab{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.gr-cab h3{margin:0}
 .gr-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .gr-sec summary{cursor:pointer;font-weight:600;padding:8px 0}
 @media(max-width:620px){.gr-num{display:none}}
 </style>
-<?php $sec = []; ob_start(); ?>
+<?php if ($parte === 'acuerdo') { \App\Core\Portada::desde(__DIR__ . '/_portada_acuerdo.php', get_defined_vars()); }
+$sec = []; ob_start(); ?>
 <section class="card gr-sec">
   <div class="gr-cab">
     <div><strong><?= e($programa) ?></strong><br><span class="texto-suave">Grupo <?= e($g['grupo']) ?> · <?= e($g['periodo']) ?><?= $g['clave'] ? ' · ' . e($g['clave']) : '' ?><?= (int) $g['profesor_id'] !== Auth::id() ? ' · ' . e($g['profesor']) : '' ?><?= $g['activo'] ? '' : ' · Archivado' ?></span></div>

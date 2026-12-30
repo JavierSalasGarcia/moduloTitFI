@@ -1,6 +1,7 @@
 <?php use App\Core\Auth; ?>
 <p><a class="enlace" href="<?= url('comisiones') ?>"><?= icono('flecha-izq', 14) ?> Volver a comisiones</a></p>
 
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada.php', get_defined_vars()); ?>
 <div class="rejilla-detalle">
   <section class="card">
     <header class="tarjeta-cabecera columna-movil">
@@ -33,7 +34,6 @@
       </div>
     <?php endif; ?>
 
-    <ol class="ux-progress-steps" aria-label="Avance de la comisión"><?php foreach (['formacion'=>'En formación','en_seguimiento'=>'En seguimiento','concluida'=>'Concluida'] as $estado=>$etiqueta): ?><li <?= $c['estado']===$estado?'aria-current="step"':'' ?>><?= $etiqueta ?></li><?php endforeach; ?></ol>
     <h3 class="subtitulo">Acuerdos y avances</h3>
     <section class="ux-next-step" aria-label="Próximo compromiso">
       <h3>Próximo compromiso</h3>

@@ -1,5 +1,5 @@
 <?php use App\Core\Auth; $usuario = Auth::usuario(); ?>
-<section class="consulta-inicio" aria-labelledby="consulta-titulo">
+<?php ob_start(); ?>
   <nav class="consulta-notificaciones" aria-label="Notificaciones">
     <?php foreach ($notificaciones as $notificacion): ?>
       <button type="button" class="consulta-notificacion" id="notif-<?= e($notificacion['icono']) ?>" data-notification data-href="<?= url($notificacion['ruta']) ?>" data-label="<?= e($notificacion['etiqueta']) ?>" data-count="<?= (int) $notificacion['cantidad'] ?>" data-description="<?= e($notificacion['detalle']) ?>" aria-expanded="false"
@@ -11,19 +11,33 @@
     <?php endforeach; ?>
   </nav>
 
+<?php
+  // Portada: lo primero que esa persona tiene por hacer; sin pendientes, la pregunta de la consulta.
+  // Primer nombre sin el grado que algunas cuentas guardan al inicio («Dr.», «Mtra.», «M. en C.», «Ing.»…).
+  $palabrasNombre = preg_split('/\s+/', trim((string) $usuario['nombre'])) ?: [];
+  $grados = ['dr', 'dra', 'mtro', 'mtra', 'm', 'en', 'c', 'i', 'ing', 'lic', 'arq', 'prof', 'profa', 'phd'];
+  while (count($palabrasNombre) > 1 && in_array(rtrim(mb_strtolower($palabrasNombre[0]), '.'), $grados, true)) {
+      array_shift($palabrasNombre);
+  }
+  $nombrePila = (string) ($palabrasNombre[0] ?? $usuario['nombre']);
+  $primero = $consultado ? null : ($resumen['pendientes'][0] ?? null);
+  $porHacer = (int) ($resumen['total_pendientes'] ?? 0);
+  \App\Core\Portada::poner($primero ? [
+      'sobre' => 'Hola, ' . $nombrePila . '. Esto es lo primero de hoy',
+      'dato' => (string) $primero['texto'],
+      'texto' => (string) $primero['modulo'] . ($porHacer > 1 ? ' · ' . ($porHacer - 1) . ($porHacer === 2 ? ' pendiente más' : ' pendientes más') : ''),
+      'boton' => ['texto' => 'Atenderlo', 'href' => url((string) $primero['enlace'])],
+      'extra' => (string) ob_get_clean(),
+  ] : [
+      'sobre' => 'Hola, ' . $nombrePila . ($consultado ? '' : '. No tienes nada pendiente'),
+      'dato' => '¿Qué necesitas resolver?',
+      'texto' => 'Consulta tus solicitudes, tus reuniones o encuentra el trámite que necesitas.',
+      'extra' => (string) ob_get_clean(),
+  ]);
+?>
+<section class="consulta-inicio" aria-label="Consulta">
   <div class="consulta-hero">
-    <?php
-      // Primer nombre sin el grado que algunas cuentas guardan al inicio («Dr.», «Mtra.», «M. en C.», «Ing.»…).
-      $palabrasNombre = preg_split('/\s+/', trim((string) $usuario['nombre'])) ?: [];
-      $grados = ['dr', 'dra', 'mtro', 'mtra', 'm', 'en', 'c', 'i', 'ing', 'lic', 'arq', 'prof', 'profa', 'phd'];
-      while (count($palabrasNombre) > 1 && in_array(rtrim(mb_strtolower($palabrasNombre[0]), '.'), $grados, true)) {
-          array_shift($palabrasNombre);
-      }
-    ?>
-    <p class="consulta-saludo">Hola, <?= e($palabrasNombre[0] ?? (string) $usuario['nombre']) ?></p>
-    <h1 id="consulta-titulo">¿Qué necesitas resolver?</h1>
-    <p class="consulta-intro">Consulta tus solicitudes, tus reuniones o encuentra el trámite que necesitas.</p>
-
+    <?php if ($primero): ?><h2 class="consulta-pregunta">¿Qué necesitas resolver?</h2><?php endif; ?>
     <form class="consulta-form" method="post" action="<?= url('consulta') ?>" data-consulta-form>
       <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
       <label class="sr-only" for="consulta-texto">Escribe tu consulta</label>

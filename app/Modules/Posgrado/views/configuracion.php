@@ -36,11 +36,11 @@ $opera = \App\Modules\Posgrado\PosgradoAccess::esPersonalOperativo();
         <label class="pos-check" style="display:block;margin-top:4px"><input type="checkbox" name="p[<?= $pid ?>][solo_uno_director]" value="1"<?= !empty($fila['solo_uno']) ? ' checked' : '' ?>> Regla de su plan curricular: como propietarios solo puede estar el director o el codirector, no ambos</label>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:6px">
           <?php foreach (['previo' => 'Examen previo', 'definitivo' => 'Examen definitivo'] as $e => $titulo): ?>
-            <div><span style="font-size:13px;font-weight:600"><?= e($titulo) ?>: pueden estar en el sínodo</span><br>
+            <div><span style="font-size:14px;font-weight:600"><?= e($titulo) ?>: pueden estar en el sínodo</span><br>
               <?php foreach (\App\Modules\Posgrado\Services\Comites::ROLES as $rol => $etiqueta): ?>
                 <label class="pos-check"><input type="checkbox" name="p[<?= $pid ?>][<?= $e ?>_<?= $rol ?>]" value="1"<?= !empty($fila[$e][$rol]) ? ' checked' : '' ?>> <?= e($etiqueta) ?></label><br>
               <?php endforeach; ?>
-              <label style="font-size:13px">Máximo del comité en el sínodo<input type="number" min="0" max="7" name="p[<?= $pid ?>][<?= $e ?>_max]" value="<?= $fila[$e . '_max'] !== null ? (int) $fila[$e . '_max'] : '' ?>" style="width:90px"></label>
+              <label style="font-size:14px">Máximo del comité en el sínodo<input type="number" min="0" max="7" name="p[<?= $pid ?>][<?= $e ?>_max]" value="<?= $fila[$e . '_max'] !== null ? (int) $fila[$e . '_max'] : '' ?>" style="width:90px"></label>
             </div>
           <?php endforeach; ?>
         </div>

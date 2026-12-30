@@ -90,6 +90,7 @@ final class FirmaExternaController extends TitulacionBase
             'alumno' => (string) ($t['datos']['datos']['nombre'] ?? ''),
             'tema' => (string) ($t['titulo'] ?: ($t['datos']['protocolo']['titulo'] ?? '')),
             'folio' => $t['folio'], 'tramiteId' => (int) $t['id'],
+            'firmantesDoc' => FirmasExternas::pendientesDe((int) $f['documento_id']), 'docClave' => (string) $doc['clave'],
         ], Auth::usuario() ? 'app' : 'publico');
     }
 

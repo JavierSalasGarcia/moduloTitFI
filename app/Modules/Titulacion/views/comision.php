@@ -36,7 +36,7 @@ $estados = ['en_comision' => 'Por enviar a revisión', 'en_evaluacion' => 'En re
   <?php if ($r['asignaciones']): ?>
     <ul style="list-style:none;padding:0;margin:6px 0 0;display:flex;flex-wrap:wrap;gap:6px 22px">
       <?php $n = 0; foreach ($r['asignaciones'] as $a): if ($a['estado'] === 'cancelada') continue; $n++; ?>
-        <li style="font-size:13px"><strong>Revisor <?= $n ?></strong> (<?= e($a['miembro_nombre']) ?>) · <?php include __DIR__ . '/_semaforo.php'; ?></li>
+        <li style="font-size:14px"><strong>Revisor <?= $n ?></strong> (<?= e($a['miembro_nombre']) ?>) · <?php include __DIR__ . '/_semaforo.php'; ?></li>
       <?php endforeach; ?>
     </ul>
   <?php endif; ?>

@@ -3,7 +3,7 @@ include __DIR__ . '/_estilos.php';
 ?>
 <div class="tit-cabecera">
   <div>
-    <h1 style="margin:0 0 4px"><?= e($modalidad['nombre'] ?? $t['modalidad']) ?></h1>
+    <h2 style="margin:0 0 4px"><?= e($modalidad['nombre'] ?? $t['modalidad']) ?></h2>
     <p class="texto-secundario" style="margin:0">ID del proceso <strong><?= e($t['folio']) ?></strong> · <?= e((string) ($t['datos']['datos']['nombre'] ?? $t['alumno_nombre'])) ?><?= $t['titulo'] ? ' · «' . e(mb_strimwidth((string) $t['titulo'], 0, 110, '…')) . '»' : '' ?></p>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">

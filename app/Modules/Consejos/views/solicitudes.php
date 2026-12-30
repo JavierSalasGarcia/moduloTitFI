@@ -21,7 +21,7 @@ $etq = ['borrador' => '', 'enviada' => '', 'visto_bueno' => 'ok', 'devuelta' => 
 
   <?php if ($cartera): ?>
   <section class="tarjeta">
-    <h2 style="margin:0 0 6px;font-size:18px">Cartera de casos para el Consejo (<?= count($cartera) ?>)</h2>
+    <h2 style="margin:0 0 6px;font-size:16px">Cartera de casos para el Consejo (<?= count($cartera) ?>)</h2>
     <p class="cns-sub" style="margin:0 0 8px">Solicitudes con el Vo. Bo. de la coordinación, listas para llevarse a una reunión.</p>
     <table class="cns-tabla"><thead><tr><th>Folio</th><th>Quién solicita</th><th>Solicitud</th><th>Coordinación</th><th>Vo. Bo.</th><th></th></tr></thead><tbody>
     <?php foreach ($cartera as $c): ?>
@@ -42,7 +42,7 @@ $etq = ['borrador' => '', 'enviada' => '', 'visto_bueno' => 'ok', 'devuelta' => 
 
   <?php if ($revisar): ?>
   <section class="tarjeta">
-    <h2 style="margin:0 0 6px;font-size:18px">Esperan tu Vo. Bo. (<?= count($revisar) ?>)</h2>
+    <h2 style="margin:0 0 6px;font-size:16px">Esperan tu Vo. Bo. (<?= count($revisar) ?>)</h2>
     <table class="cns-tabla"><thead><tr><th>Folio</th><th>Quién solicita</th><th>Enviada</th><th></th></tr></thead><tbody>
     <?php foreach ($revisar as $r): ?>
       <tr><td><?= e($r['folio']) ?></td><td><?= e($r['solicitante']) ?></td><td><?= e(date('d/m/Y', strtotime((string) $r['enviado_en']))) ?></td>
@@ -53,7 +53,7 @@ $etq = ['borrador' => '', 'enviada' => '', 'visto_bueno' => 'ok', 'devuelta' => 
   <?php endif; ?>
 
   <section class="tarjeta">
-    <h2 style="margin:0 0 6px;font-size:18px">Mis solicitudes</h2>
+    <h2 style="margin:0 0 6px;font-size:16px">Mis solicitudes</h2>
     <?php if (!$mias): ?>
       <p class="cns-sub">Aún no has redactado ninguna. Empieza con «Nueva solicitud»: eliges el tipo de trámite y el sistema te da la redacción de las actas.</p>
     <?php else: ?>
@@ -71,7 +71,7 @@ $etq = ['borrador' => '', 'enviada' => '', 'visto_bueno' => 'ok', 'devuelta' => 
 
   <?php if ($revisadas): ?>
   <section class="tarjeta">
-    <h2 style="margin:0 0 6px;font-size:18px">Revisadas por ti</h2>
+    <h2 style="margin:0 0 6px;font-size:16px">Revisadas por ti</h2>
     <table class="cns-tabla"><tbody>
     <?php foreach ($revisadas as $r): ?>
       <tr><td><?= e($r['folio']) ?></td><td><?= e($r['solicitante']) ?></td><td><span class="cns-etq <?= e($etq[$r['estado']] ?? '') ?>"><?= e(Solicitudes::ESTADOS[$r['estado']] ?? $r['estado']) ?></span></td>

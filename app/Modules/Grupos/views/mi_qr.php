@@ -1,5 +1,5 @@
 <?php /** @var array $periodos @var string $periodo @var string $codigo @var string $nombre */ ?>
-<style>.mq{text-align:center;padding:26px;max-width:420px;margin:0 auto}.mq svg{width:250px;height:auto;max-width:100%}.mq code{font-size:18px;letter-spacing:.08em}
+<style>.mq{text-align:center;padding:26px;max-width:420px;margin:0 auto}.mq svg{width:250px;height:auto;max-width:100%}.mq code{font-size:16px;letter-spacing:.08em}
 @media print{body *{visibility:hidden}.mq,.mq *{visibility:visible}.mq{position:absolute;left:0;top:0;width:8.5cm;padding:.4cm;border:1px dashed #999}.mq svg{width:5cm}.no-print{display:none!important}}</style>
 <p class="no-print"><a href="<?= url('herramientas/mis-asistencias') ?>">← Mis asistencias</a></p>
 <section class="card mq">

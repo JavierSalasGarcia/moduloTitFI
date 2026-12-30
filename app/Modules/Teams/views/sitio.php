@@ -16,7 +16,7 @@
       <h2 style="margin: 0; font-size: 16px; color: var(--verde-900); display: flex; align-items: center; gap: 6px;">
         <?= icono('lista', 18) ?> Importador / Indexador de Carpetas
       </h2>
-      <span id="soporte-api" style="font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 12px;"></span>
+      <span id="soporte-api" style="font-size: 14px; font-weight: bold; padding: 2px 8px; border-radius: 12px;"></span>
     </header>
     <div class="tarjeta-cuerpo" style="padding: 16px;">
 
@@ -39,7 +39,7 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
           Seleccionar Carpeta Sincronizada
         </button>
-        <div id="cargando-scan" style="display: none; margin-top: 12px; font-size: 13px; color: var(--verde-700); font-weight: bold;">
+        <div id="cargando-scan" style="display: none; margin-top: 12px; font-size: 14px; color: var(--verde-700); font-weight: bold;">
           Escaneando carpetas de forma recursiva... por favor espera.
         </div>
       </div>
@@ -54,13 +54,13 @@
           <input type="hidden" name="_csrf" value="<?= \App\Core\Auth::csrfToken() ?>">
           
           <div style="flex: 2; min-width: 250px;">
-            <label style="display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: var(--texto);">Enlace Completo de SharePoint:</label>
-            <input type="url" name="ruta_relativa" required placeholder="https://alumnouaemex.sharepoint.com/sites/OTRO_SITIO/Shared Documents/..." style="width: 100%; padding: 6px 10px; border: 1px solid var(--gris-100); border-radius: 4px; font-size: 13px;">
+            <label style="display: block; font-size: 14px; font-weight: bold; margin-bottom: 4px; color: var(--texto);">Enlace Completo de SharePoint:</label>
+            <input type="url" name="ruta_relativa" required placeholder="https://alumnouaemex.sharepoint.com/sites/OTRO_SITIO/Shared Documents/..." style="width: 100%; padding: 6px 10px; border: 1px solid var(--gris-100); border-radius: 4px; font-size: 14px;">
           </div>
           
           <div style="flex: 1; min-width: 180px;">
-            <label style="display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: var(--texto);">Descripción (Metadato):</label>
-            <input type="text" name="descripcion" required placeholder="Ej: Planeación de otro departamento" style="width: 100%; padding: 6px 10px; border: 1px solid var(--gris-100); border-radius: 4px; font-size: 13px;">
+            <label style="display: block; font-size: 14px; font-weight: bold; margin-bottom: 4px; color: var(--texto);">Descripción (Metadato):</label>
+            <input type="text" name="descripcion" required placeholder="Ej: Planeación de otro departamento" style="width: 100%; padding: 6px 10px; border: 1px solid var(--gris-100); border-radius: 4px; font-size: 14px;">
           </div>
           
           <button type="submit" class="btn btn-primario" style="display: inline-flex; align-items: center; justify-content: center; height: 32px; width: 32px; padding: 0;" title="Agregar Enlace Externo">
@@ -71,7 +71,7 @@
 
       <!-- Zona de Fallback (Copiado manual) si el navegador no lo soporta -->
       <div id="zona-fallback-copiado" style="display: none;">
-        <div style="background: var(--verde-050); padding: 12px; border-radius: var(--radio); margin-bottom: 14px; font-size: 12px; color: var(--verde-900);">
+        <div style="background: var(--verde-050); padding: 12px; border-radius: var(--radio); margin-bottom: 14px; font-size: 14px; color: var(--verde-900);">
           <strong>Tu navegador no soporta el explorador de carpetas local. Puedes copiar las rutas manualmente:</strong>
           <ol style="margin: 6px 0 0; padding-left: 18px; line-height: 1.4;">
             <li>Mantén presionado <strong>Shift (Mayús)</strong>, haz clic derecho en tus carpetas locales sincronizadas y selecciona <strong>"Copiar como ruta de acceso"</strong>.</li>
@@ -81,7 +81,7 @@
 
         <form method="POST" action="<?= url('teams/sitio/' . $sitio['id'] . '/indexar-lote') ?>">
           <input type="hidden" name="_csrf" value="<?= \App\Core\Auth::csrfToken() ?>">
-          <textarea name="lote" rows="6" placeholder="Pega las rutas aquí (una por línea)..." style="width: 100%; padding: 8px; border: 1px solid var(--gris-100); border-radius: var(--radio); font-family: monospace; font-size: 11px; resize: vertical;"></textarea>
+          <textarea name="lote" rows="6" placeholder="Pega las rutas aquí (una por línea)..." style="width: 100%; padding: 8px; border: 1px solid var(--gris-100); border-radius: var(--radio); font-family: monospace; font-size: 14px; resize: vertical;"></textarea>
           <button type="submit" class="btn btn-primario" style="margin-top: 10px; width: 100%;">Procesar e Indexar Lote</button>
         </form>
       </div>
@@ -92,15 +92,15 @@
         <input type="hidden" name="sincronizar_completo" value="1">
         
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px;">
-          <input type="text" id="filtro-scan" placeholder="Filtrar carpetas encontradas por nombre..." oninput="filtrarScan()" style="flex: 1; padding: 6px 10px; border: 1px solid var(--gris-100); border-radius: 4px; font-size: 13px;">
-          <div style="font-size: 12px; color: var(--gris-600); white-space: nowrap;">
+          <input type="text" id="filtro-scan" placeholder="Filtrar carpetas encontradas por nombre..." oninput="filtrarScan()" style="flex: 1; padding: 6px 10px; border: 1px solid var(--gris-100); border-radius: 4px; font-size: 14px;">
+          <div style="font-size: 14px; color: var(--gris-600); white-space: nowrap;">
             <button type="button" onclick="marcarTodosScan(true)" class="btn btn-mini" style="margin-right: 4px;">Marcar Todas</button>
             <button type="button" onclick="marcarTodosScan(false)" class="btn btn-mini">Desmarcar Todas</button>
           </div>
         </div>
 
         <div style="max-height: 350px; overflow-y: auto; border: 1px solid var(--gris-100); border-radius: var(--radio); margin-bottom: 16px; background: #fafafa;">
-          <table class="tabla-movil" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 12px;">
+          <table class="tabla-movil" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
             <thead>
               <tr style="background: var(--blanco); border-bottom: 2px solid var(--gris-100); position: sticky; top: 0; z-index: 10;">
                 <th style="padding: 8px 10px; width: 8%; text-align: center;">Indexar</th>
@@ -138,7 +138,7 @@
       <p class="texto-suave" style="text-align: center; padding: 30px 0;">No hay carpetas indexadas en este sitio todavía.</p>
     <?php else: ?>
       <div class="envoltura-tabla" style="overflow-x: auto;">
-        <table class="tabla-movil" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+        <table class="tabla-movil" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
           <thead>
             <tr style="border-bottom: 2px solid var(--gris-100); color: var(--verde-900);">
               <th style="padding: 10px; font-weight: bold; width: 45%;">Ruta de Carpeta</th>
@@ -169,12 +169,12 @@
               <tr style="border-bottom: 1px solid var(--gris-100); vertical-align: top;">
                 <td data-label="Carpeta" style="padding: 12px 10px;">
                   <strong style="display: block; font-size: 14px; color: var(--texto);"><?= e($nombreMostrar) ?></strong>
-                  <span class="monoespacio texto-suave" style="font-size: 11px; display: block; word-break: break-all; margin-top: 4px;"><?= e($c['ruta_relativa']) ?></span>
+                  <span class="monoespacio texto-suave" style="font-size: 14px; display: block; word-break: break-all; margin-top: 4px;"><?= e($c['ruta_relativa']) ?></span>
                 </td>
                 <td data-label="Descripción" style="padding: 12px 10px;">
                   <form method="POST" action="<?= url('teams/carpeta/' . $c['id'] . '/descripcion') ?>" class="form-descripcion-inline" style="display: flex; gap: 6px; align-items: stretch;">
                     <input type="hidden" name="_csrf" value="<?= \App\Core\Auth::csrfToken() ?>">
-                    <textarea name="descripcion" placeholder="Escribe descripción y presiona Guardar..." style="flex: 1; padding: 6px; border: 1px solid var(--gris-100); border-radius: 4px; font-size: 12px; height: 38px; resize: vertical;"><?= e($c['descripcion']) ?></textarea>
+                    <textarea name="descripcion" placeholder="Escribe descripción y presiona Guardar..." style="flex: 1; padding: 6px; border: 1px solid var(--gris-100); border-radius: 4px; font-size: 14px; height: 38px; resize: vertical;"><?= e($c['descripcion']) ?></textarea>
                     <button type="submit" class="btn btn-mini btn-primario" style="height: 38px; width: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center;" title="Guardar descripción">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                     </button>
@@ -196,7 +196,7 @@
 
       <!-- Barra de acciones múltiples para desindexar al estilo phpMyAdmin -->
       <div id="bulk-delete-bar" style="display: none; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 12px; padding: 8px 12px; background: #fff5f5; border: 1px solid #fee2e2; border-radius: var(--radio);">
-        <span style="font-size: 12px; color: var(--error); font-weight: bold;">
+        <span style="font-size: 14px; color: var(--error); font-weight: bold;">
           Seleccionadas: <span id="bulk-delete-count">0</span> carpeta(s)
         </span>
         <button type="button" onclick="eliminarCarpetasSeleccionadas()" class="btn btn-mini" style="border: 1px solid var(--error); color: var(--error); background: #fff; display: inline-flex; align-items: center; gap: 6px; font-weight: bold;" title="Desindexar todas las seleccionadas">
@@ -216,7 +216,7 @@
 
 <style>
 .ayuda-uso summary { cursor: pointer; font-weight: bold; color: var(--verde-900); padding: 4px 0; }
-.ayuda-uso ol { margin: 8px 0 0; padding-left: 20px; line-height: 1.5; font-size: 13px; }
+.ayuda-uso ol { margin: 8px 0 0; padding-left: 20px; line-height: 1.5; font-size: 14px; }
 .ayuda-uso li { margin-bottom: 4px; }
 
 /* Celular: cada fila de las tablas se convierte en una tarjeta vertical */
@@ -226,7 +226,7 @@
   .tabla-movil thead { display: none; }
   .tabla-movil tr { border: 1px solid var(--gris-100) !important; border-radius: var(--radio); margin-bottom: 10px; padding: 4px 0; background: var(--blanco); }
   .tabla-movil td { padding: 8px 12px !important; text-align: left !important; white-space: normal !important; }
-  .tabla-movil td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: .4px; color: var(--oro-texto); margin-bottom: 4px; }
+  .tabla-movil td[data-label]::before { content: attr(data-label); display: block; font-size: 14px; font-weight: bold; text-transform: uppercase; letter-spacing: .4px; color: var(--oro-texto); margin-bottom: 4px; }
   .tabla-movil td[data-label="Indexar"] { display: flex; align-items: center; gap: 10px; }
   .tabla-movil td[data-label="Indexar"]::before { margin: 0; }
   .tabla-movil input[type=checkbox] { width: 24px !important; height: 24px !important; }
@@ -385,11 +385,11 @@ function mostrarResultadosScan() {
       <td data-label="Indexar" style="padding: 8px; text-align: center;">
         <input type="checkbox" name="rutas[]" value="${escapeHtml(ruta)}" ${isChecked ? 'checked' : ''} onchange="actualizarContadorSeleccionados()">
       </td>
-      <td data-label="Carpeta" style="padding: 8px; font-family: monospace; font-size: 11px; word-break: break-all; color: var(--texto);">
+      <td data-label="Carpeta" style="padding: 8px; font-family: monospace; font-size: 14px; word-break: break-all; color: var(--texto);">
         ${escapeHtml(ruta)}
       </td>
       <td data-label="Descripción" style="padding: 6px 8px;">
-        <input type="text" name="descripciones[${escapeHtml(ruta)}]" value="${escapeHtml(descValue)}" placeholder="Escribe metadatos o una breve descripción..." style="width: 100%; padding: 4px 8px; border: 1px solid var(--gris-100); border-radius: 4px; font-size: 12px;">
+        <input type="text" name="descripciones[${escapeHtml(ruta)}]" value="${escapeHtml(descValue)}" placeholder="Escribe metadatos o una breve descripción..." style="width: 100%; padding: 4px 8px; border: 1px solid var(--gris-100); border-radius: 4px; font-size: 14px;">
       </td>
     `;
     tbody.appendChild(tr);

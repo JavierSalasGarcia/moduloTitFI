@@ -21,7 +21,7 @@ $sin = array_filter($carreras, static fn(array $c): bool => !$c['perfiles']);
 <div class="tb-ejes">
   <?php foreach ($con as $c): ?>
   <section class="tb-panel">
-    <h2 style="font-size:17px"><?= e($c['programa']['nombre']) ?></h2>
+    <h2 style="font-size:16px"><?= e($c['programa']['nombre']) ?></h2>
     <?php if ($c['vence'] !== ''): ?><p class="tb-dato" style="margin:0 0 6px">Acreditación vigente hasta <?= e(Perfiles::mes($c['vence'])) ?></p><?php endif; ?>
     <?php foreach ($c['perfiles'] as $f): $t = []; foreach ($nombres as $k => $n) { if ($f['colores'][$k]) { $t[] = $f['colores'][$k] . ' ' . $n; } } ?>
     <a class="tb-fila" href="<?= e(url('acreditaciones/programa/' . $c['programa']['id'] . '?perfil=' . $f['perfil']['clave'] . '&periodo=' . $periodo)) ?>">

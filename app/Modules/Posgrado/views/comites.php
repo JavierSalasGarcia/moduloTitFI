@@ -9,12 +9,12 @@ $sel = static function (?array $p): array {
 };
 ?>
 <div class="pos-cabecera"><div>
-  <h1 style="margin:0 0 4px">Comités y protocolos de posgrado</h1>
+  <h2 style="margin:0 0 4px">Comités y protocolos de posgrado</h2>
   <p class="texto-secundario" style="margin:0">Registra, por programa, a cada egresado con su comité de tesis. Lo que subas como protocolo registrado ante la Secretaría de Ciencias ya no se le pide al egresado en su examen previo.</p>
 </div></div>
 
 <section class="tarjeta" id="registro">
-  <h2 style="font-size:17px"><?= $editar ? 'Editar el registro' : 'Registrar un egresado y su comité' ?></h2>
+  <h2 style="font-size:16px"><?= $editar ? 'Editar el registro' : 'Registrar un egresado y su comité' ?></h2>
   <form class="formulario" method="post" action="<?= url('posgrado/comites') ?>">
     <?= $csrf ?>
     <?php if ($editar): ?><input type="hidden" name="id" value="<?= (int) $editar['id'] ?>"><?php endif; ?>
@@ -23,11 +23,11 @@ $sel = static function (?array $p): array {
         <select name="programa_id" required><option value="">Elige…</option><?php foreach ($programas as $p): ?><option value="<?= (int) $p['id'] ?>"<?= $editar && (int) $editar['programa_id'] === $p['id'] ? ' selected' : '' ?>><?= e($p['nombre']) ?></option><?php endforeach; ?></select></label>
       <label>Número de cuenta<input type="text" name="cuenta" inputmode="numeric" maxlength="12" required value="<?= e((string) ($editar['cuenta'] ?? '')) ?>"></label>
       <label class="ancho">Nombre completo del egresado<input type="text" name="nombre" maxlength="150" required value="<?= e((string) ($editar['nombre'] ?? '')) ?>"></label>
-      <div class="ancho"><span style="font-size:13px;font-weight:600">Director de tesis</span>
+      <div class="ancho"><span style="font-size:14px;font-weight:600">Director de tesis</span>
         <?php $campo = 'asesor'; $url = url('posgrado/personas'); $seleccion = $sel($personas['asesor']); $id = 'sp-asesor'; $max = 1; $libre = false; $valor = 'email'; $placeholder = 'Escribe el nombre o correo del profesor…'; $etiqueta = 'Director'; include dirname(__DIR__, 3) . '/Views/selector_personas.php'; ?></div>
-      <div class="ancho"><span style="font-size:13px;font-weight:600">Codirector (si lo hay)</span>
+      <div class="ancho"><span style="font-size:14px;font-weight:600">Codirector (si lo hay)</span>
         <?php $campo = 'coasesor'; $seleccion = $sel($personas['coasesor']); $id = 'sp-coasesor'; $etiqueta = 'Codirector'; include dirname(__DIR__, 3) . '/Views/selector_personas.php'; ?></div>
-      <div class="ancho"><span style="font-size:13px;font-weight:600">Tutor (opcional)</span>
+      <div class="ancho"><span style="font-size:14px;font-weight:600">Tutor (opcional)</span>
         <?php $campo = 'tutor'; $seleccion = $sel($personas['tutor']); $id = 'sp-tutor'; $etiqueta = 'Tutor'; include dirname(__DIR__, 3) . '/Views/selector_personas.php'; ?></div>
     </div>
     <div class="acciones-formulario"><button class="btn btn-primario" type="submit"><?= $editar ? 'Guardar cambios' : 'Registrar' ?></button>
@@ -36,7 +36,7 @@ $sel = static function (?array $p): array {
 </section>
 
 <section class="tarjeta" style="margin-top:16px">
-  <h2 style="font-size:17px">Egresados registrados <span class="texto-secundario" style="font-weight:400"><?= count($filas) ?></span></h2>
+  <h2 style="font-size:16px">Egresados registrados <span class="texto-secundario" style="font-weight:400"><?= count($filas) ?></span></h2>
   <?php if (!$filas): ?><p class="texto-secundario">Aún no hay registros.</p><?php else: ?>
   <div style="overflow-x:auto"><table class="tabla">
     <thead><tr><th>Programa</th><th>Cuenta</th><th>Egresado</th><th>Director</th><th>Codirector</th><th>Tutor</th><th>Protocolo (SC)</th><th></th></tr></thead>

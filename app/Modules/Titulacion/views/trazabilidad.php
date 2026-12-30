@@ -21,7 +21,7 @@ $enlace = static fn(array $extra): string => url($base . '?' . http_build_query(
       <a href="<?= e($enlace(['sem' => $sem === $k ? '' : $k])) ?>" style="text-decoration:none;color:inherit"><span class="sem <?= e($k) ?>" aria-hidden="true"></span><strong><?= (int) $resumen[$k] ?></strong> <?= e($t) ?><?= $sem === $k ? ' ✓' : '' ?></a>
     <?php endforeach; ?>
   </div>
-  <?php if ($ver === 'curso'): ?><p class="texto-secundario" style="font-size:13px;margin:8px 0 0">Verde: menos de <?= (int) $umbrales['ambar'] ?> días hábiles sin movimiento. Ámbar: desde <?= (int) $umbrales['ambar'] ?>. Rojo: desde <?= (int) $umbrales['rojo'] ?> (o una revisión con el plazo vencido). Cuando el protocolo está con Titulación o con el responsable del comité, ámbar desde 3 y rojo desde 6 días hábiles. Los umbrales se ajustan en Ajustes (<code>titulacion_traza_ambar</code>, <code>titulacion_traza_rojo</code>).</p><?php endif; ?>
+  <?php if ($ver === 'curso'): ?><p class="texto-secundario" style="font-size:14px;margin:8px 0 0">Verde: menos de <?= (int) $umbrales['ambar'] ?> días hábiles sin movimiento. Ámbar: desde <?= (int) $umbrales['ambar'] ?>. Rojo: desde <?= (int) $umbrales['rojo'] ?> (o una revisión con el plazo vencido). Cuando el protocolo está con Titulación o con el responsable del comité, ámbar desde 3 y rojo desde 6 días hábiles. Los umbrales se ajustan en Ajustes (<code>titulacion_traza_ambar</code>, <code>titulacion_traza_rojo</code>).</p><?php endif; ?>
 </section>
 
 <form method="get" class="buscador" style="margin-bottom:12px">
@@ -55,5 +55,5 @@ $enlace = static fn(array $extra): string => url($base . '?' . http_build_query(
   <?php endforeach; ?>
   </tbody>
 </table></div>
-<p class="texto-secundario" style="font-size:13px"><?= count($filas) ?> trámite(s). Ordenados con los más atorados primero.</p>
+<p class="texto-secundario" style="font-size:14px"><?= count($filas) ?> trámite(s). Ordenados con los más atorados primero.</p>
 <?php endif; ?>

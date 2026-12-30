@@ -1,0 +1,44 @@
+# Diseño visual del sitio («Verde profundo»)
+
+Decidido por el responsable el 2026-12-29 y aplicado a todo el sitio. Estilos: `public/assets/css/traza.css` (se carga al final, después de `app.css` y `ux.css`).
+
+## Las seis reglas
+
+1. **Primero el dato.** Cada página abre con una portada que dice lo que la persona necesita saber («Te toca revisarla», «Jueves 15 de enero, 10:00 a 11:00 h»), y después el detalle.
+2. **Cuadrícula de 8 puntos.** Espacios de 8, 16, 24, 32, 48, 64 y 96 px. Lo que se toca mide al menos 44 px de alto.
+3. **Cuatro tamaños de letra:** 40, 24, 16 y 14 px. En celular el dato principal baja de 40 a 24. Pesos 400, 600 y 700. No se agregan otros tamaños.
+4. **Portada de lado a lado con la ruta del trámite**, solo donde hay un proceso con pasos.
+5. **Vidrio en capas:** el contenido va en una hoja translúcida (`.tz-hoja`) que se encima en la portada.
+6. **Luz ambiental:** la luz dorada cae sobre el paso en que va el proceso.
+
+Fuente DM Sans servida desde `public/assets/fonts/`. Fondo `#14291B`, dorado `#E3C65B`. Los escudos y logotipos no se recolorean: sobre oscuro se usa su versión en negativo.
+
+## Portada y ruta (`App\Core\Portada`)
+
+Sin hacer nada, toda página muestra su título en la portada. Para poner el dato y la ruta, la vista incluye un parcial `_portada*.php`:
+
+```php
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada.php', get_defined_vars()); ?>
+```
+
+`desde()` lo ejecuta aparte: sus variables no pisan las de la vista. El parcial llama a `Portada::poner()` con `sobre`, `dato`, `texto`, `boton`, `cifras` y `pasos`. Cada paso lleva `titulo`, `quien`, `estado` y, si sirve, `url`.
+
+| Estado | Significa |
+|---|---|
+| `hecho` | terminado, y el código lo puede comprobar |
+| `actual` | a alguien le toca ahora |
+| `futuro` | todavía no empieza |
+| `alto` | se detuvo (rechazo, cancelación, plazo vencido); no se dibujan los pasos que ya no van a ocurrir |
+
+Reglas de la ruta:
+
+- **Sale del flujo real del código**, no de cómo debería ser. Un paso cuyo resultado no se conoce no se marca `hecho`.
+- **Dice quién.** «Tú» solo cuando la persona es quien lo hace; a quien no le toca, nunca se le pide.
+- **No revela nada nuevo.** Las firmas y respuestas de varias personas van como conteo. En Titulación se respeta el doble ciego; de los Consejos no se muestran casos ni resultados; un alumno no ve datos de otro.
+- Las bandejas, listados y pantallas de configuración no llevan ruta.
+
+## Cuidados
+
+- `.tz-hoja` y `main` **no** llevan `transform`, `filter`, `backdrop-filter` ni `isolation`: las ventanas emergentes son `position:fixed` y quedarían atrapadas. El vidrio vive en `.tz-hoja::before`.
+- Un solo `<h1>` por página: lo pone la portada. En la vista se empieza con `<h2>`.
+- Hay equivalentes para menos movimiento, menos transparencia, más contraste e impresión.

@@ -7,17 +7,17 @@ $tipos = ['profesor' => 'Caso de profesor', 'alumno' => 'Caso de alumno', 'gener
 <style>
 .prep-barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:5;background:var(--blanco,#fff);padding:8px 0;border-bottom:1px solid var(--gris-100)}
 .prep-caso{scroll-margin-top:70px}
-.prep-caso h2{margin:0;font-size:1.15em;color:var(--verde-900)}
+.prep-caso h2{margin:0;font-size:16px;color:var(--verde-900)}
 .prep-cab{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:6px}
 .prep-sol{border:1px solid var(--gris-100);border-radius:var(--radio);padding:8px 12px;background:var(--gris-050,#fafafa);max-height:9em;overflow:auto;margin-bottom:8px}
 .prep-sol.abierta{max-height:none}
 .prep-opcion{margin:8px 0}
 .prep-opcion label{font-weight:700;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .prep-opcion textarea{width:100%;min-height:5.5em;font:inherit;line-height:1.45}
-.prep-est{font-size:13px;color:var(--gris-600)}
+.prep-est{font-size:14px;color:var(--gris-600)}
 .prep-est.sucio{color:#b45309;font-weight:700}
 .prep-lista{display:flex;gap:6px;flex-wrap:wrap}
-.prep-lista a{padding:2px 8px;border-radius:999px;border:1px solid var(--gris-100);text-decoration:none;font-weight:700;font-size:13px}
+.prep-lista a{padding:2px 8px;border-radius:999px;border:1px solid var(--gris-100);text-decoration:none;font-weight:700;font-size:14px}
 .prep-lista a.listo{background:var(--verde-050);border-color:var(--verde-700);color:var(--verde-900)}
 </style>
 <div class="cns-pila">

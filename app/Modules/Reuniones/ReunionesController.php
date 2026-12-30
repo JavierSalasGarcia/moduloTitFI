@@ -243,7 +243,7 @@ final class ReunionesController extends Controller
         $reunion = $this->repositorio->detalle((int) $id, Auth::id());
         if (!$reunion) { http_response_code(404); echo 'Reunión no encontrada.'; return; }
         $panel = ((int) $reunion['organizador_id'] === Auth::id() && in_array($reunion['estado'], ['convocada', 'en_respuesta'], true)) ? $this->repositorio->panelDecision((int) $id) : null;
-        $this->vista('detalle', ['titulo' => 'Reunión #' . $reunion['id'], 'reunion' => $reunion, 'panel' => $panel, 'categorias' => (new VisorReunionesService())->categorias(Auth::id())]);
+        $this->vista('detalle', ['titulo' => 'Reunión #' . $reunion['id'], 'reunion' => $reunion, 'panel' => $panel, 'avance' => $this->repositorio->avance((int) $id), 'categorias' => (new VisorReunionesService())->categorias(Auth::id())]);
     }
     public function descargarIcs(string $id): never { $r = $this->repositorio->detalle((int) $id, Auth::id()); if (!$r || !$r['fecha_confirmada']) { http_response_code(404); exit('Calendario no disponible.'); } header('Content-Type: text/calendar; charset=utf-8'); header('Content-Disposition: attachment; filename=reunion-' . (int) $id . '.ics'); echo (new IcsReunion())->contenido($r); exit; }
     public function guardarDisponibilidad(string $id): void

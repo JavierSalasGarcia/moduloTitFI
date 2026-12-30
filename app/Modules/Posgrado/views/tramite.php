@@ -39,6 +39,7 @@ $comiteJs = json_encode($comiteJs, JSON_UNESCAPED_UNICODE | JSON_HEX_APOS | JSON
 $recordatorios = $recordatorios ?? [];
 $puedeRecordar = $puedeRecordar ?? false;
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada.php', get_defined_vars()); ?>
 <div class="pos-cabecera">
   <div>
     <p class="pos-volver"><?php if ($rolDireccion): ?><a href="<?= url('posgrado/asesorados') ?>">← Mis asesorados</a><?php else: ?><a href="<?= url('posgrado') ?>">← Mi trámite de grado</a><?php endif; ?></p>
@@ -99,16 +100,6 @@ $puedeRecordar = $puedeRecordar ?? false;
     <div class="pos-barra" role="progressbar" aria-label="Requisitos listos de todo el trámite" aria-valuemin="0" aria-valuemax="<?= $totalReq ?>" aria-valuenow="<?= $listosReq ?>"><i style="width:<?= $pctReq ?>%"></i></div>
   </div>
 
-  <nav aria-label="Avance de tu trámite">
-    <ol class="pos-momentos">
-      <?php foreach ($momentos as $n => $m):
-        $clase = $ev['hecho'][$n] ? 'hecho' : ($n === $actual ? 'actual' : 'pendiente'); ?>
-        <li class="<?= $clase ?>"<?= $n === $actual ? ' aria-current="step"' : '' ?>>
-          <a href="#momento-<?= (int) $n ?>"><span class="pos-num" aria-hidden="true"><?= $ev['hecho'][$n] ? '✓' : ($n ? (int) $n : 'P') ?></span><?= e($m['breve']) ?><span class="sr-only"> (<?= $clase === 'hecho' ? 'hecho' : ($clase === 'actual' ? 'en curso' : 'pendiente') ?>)</span></a>
-        </li>
-      <?php endforeach; ?>
-    </ol>
-  </nav>
 
   <?php if ($t['estado'] === 'abierto' && !$ev['completo']) { include __DIR__ . '/_checklist.php'; } ?>
   <?php include __DIR__ . '/_oficios.php'; ?>
@@ -169,7 +160,7 @@ $puedeRecordar = $puedeRecordar ?? false;
           <?= $csrf ?>
           <fieldset class="pos-fieldset" <?= $editaPrevio ? '' : 'disabled' ?>>
             <legend>Sínodo propuesto: cinco propietarios y dos suplentes</legend>
-            <p class="texto-secundario" style="margin:0 0 6px;font-size:13px">Nombre con grado y correo de cada integrante: ahí recibe su enlace para firmar el visto bueno y, después, su invitación. <small><?= e('Cinco propietarios y dos suplentes. A lo más un externo al NAB entre los propietarios y uno entre los suplentes (dos en total).') ?></small></p>
+            <p class="texto-secundario" style="margin:0 0 6px;font-size:14px">Nombre con grado y correo de cada integrante: ahí recibe su enlace para firmar el visto bueno y, después, su invitación. <small><?= e('Cinco propietarios y dos suplentes. A lo más un externo al NAB entre los propietarios y uno entre los suplentes (dos en total).') ?></small></p>
             <?php $etapaRegla = 'previo'; include __DIR__ . '/_regla_sinodo.php'; ?>
             <?php for ($n = 0; $n < Catalogo::PREVIO_MAX_SINODALES; $n++): $m = $mp[$n] ?? []; ?>
               <?php $pref = 'pos-p'; $rotulo = $n < Catalogo::SINODO_PROPIETARIOS ? 'Propietario ' . ($n + 1) : 'Suplente ' . ($n - Catalogo::SINODO_PROPIETARIOS + 1); include __DIR__ . '/_miembro_sinodo.php'; ?>
@@ -185,7 +176,7 @@ $puedeRecordar = $puedeRecordar ?? false;
               <?php $cierre = $pv['propuestaEnviada'] ? null : ReglasExamen::errorPeriodo('posgrado', 'previo'); $txtPeriodo = $pv['propuestaEnviada'] ? '' : ReglasExamen::textoPeriodo('posgrado', 'previo'); ?>
               <?php if ($txtPeriodo !== ''): ?><p class="<?= $cierre ? 'pos-alerta' : 'pos-nota' ?> ancho"><?= e($cierre ? $cierre . ' Mientras tanto puedes guardar tu borrador.' : $txtPeriodo) ?></p><?php endif; ?>
               <?php $lineaPrevio = ReglasExamen::enLinea('posgrado', 'previo', (int) $t['id']) || ($pv['propuestaEnviada'] && ($p0['modalidad'] ?? '') === 'en_linea'); ?>
-              <div class="ancho"><span style="font-size:13px;font-weight:600">Modalidad</span>
+              <div class="ancho"><span style="font-size:14px;font-weight:600">Modalidad</span>
                 <div class="pos-radios"><label><input type="radio" name="modalidad" value="presencial"<?= $chk(!$lineaPrevio || ($p0['modalidad'] ?? '') === 'presencial') ?>> Presencial</label><?php if ($lineaPrevio): ?><label><input type="radio" name="modalidad" value="en_linea"<?= $chk(($p0['modalidad'] ?? '') === 'en_linea') ?>> En línea</label><?php endif; ?></div>
                 <?php if (!$lineaPrevio): ?><small class="texto-secundario"><?= e(ReglasExamen::textoEnLinea('posgrado')) ?></small><?php endif; ?></div>
               <?php if ($lineaPrevio): ?><label class="ancho">Plataforma (solo en línea)<input type="text" name="plataforma" maxlength="80" placeholder="Microsoft Teams, Zoom…" value="<?= e((string) ($p0['plataforma'] ?? '')) ?>">
@@ -263,7 +254,7 @@ $puedeRecordar = $puedeRecordar ?? false;
               <label class="ancho">Tu nombre tal como irá en tu grado
                 <input type="text" name="c[nombre]" maxlength="120" value="<?= e((string) ($i['nombre'] ?? '')) ?>" autocomplete="name">
                 <small>Con mayúsculas, minúsculas y acentos, igual que en tu CURP.</small></label>
-              <div class="ancho"><span style="font-size:13px;font-weight:600">¿Tu nombre lleva acentos?</span>
+              <div class="ancho"><span style="font-size:14px;font-weight:600">¿Tu nombre lleva acentos?</span>
                 <div class="pos-radios"><label><input type="radio" name="c[acentos]" value="si"<?= $chk(($i['acentos'] ?? '') === 'si') ?>> Sí</label><label><input type="radio" name="c[acentos]" value="no"<?= $chk(($i['acentos'] ?? '') === 'no') ?>> No</label></div></div>
               <label>Número de cuenta<input type="text" name="c[cuenta]" inputmode="numeric" maxlength="12" value="<?= e((string) ($i['cuenta'] ?? '')) ?>"></label>
               <?php $progActual = \App\Modules\Posgrado\Services\Comites::programaDeTramite($i); ?>
@@ -383,7 +374,7 @@ $puedeRecordar = $puedeRecordar ?? false;
           <?= $csrf ?>
           <fieldset class="pos-fieldset" <?= $editaSinodo ? '' : 'disabled' ?>>
             <legend>Tu sínodo: cinco propietarios y dos suplentes</legend>
-            <p class="texto-secundario" style="margin:0 0 6px;font-size:13px">Escribe el nombre con su grado (por ejemplo «Dra. Ana López Pérez»). <small><?= e('Cinco propietarios y dos suplentes. A lo más un externo al NAB entre los propietarios y uno entre los suplentes (dos en total).') ?></small></p>
+            <p class="texto-secundario" style="margin:0 0 6px;font-size:14px">Escribe el nombre con su grado (por ejemplo «Dra. Ana López Pérez»). <small><?= e('Cinco propietarios y dos suplentes. A lo más un externo al NAB entre los propietarios y uno entre los suplentes (dos en total).') ?></small></p>
             <?php $etapaRegla = 'definitivo'; include __DIR__ . '/_regla_sinodo.php'; ?>
             <?php for ($n = 0; $n < 7; $n++): $m = $miembros[$n] ?? []; ?>
               <?php if ($n === 0): ?><p class="pos-n" style="margin:8px 0 0">Propietarios</p><?php elseif ($n === 5): ?><p class="pos-n" style="margin:12px 0 0">Suplentes</p><?php endif; ?>
@@ -401,7 +392,7 @@ $puedeRecordar = $puedeRecordar ?? false;
               <?php $cierre = $ev['propuestaEnviada'] ? null : ReglasExamen::errorPeriodo('posgrado', 'definitivo'); $txtPeriodo = $ev['propuestaEnviada'] ? '' : ReglasExamen::textoPeriodo('posgrado', 'definitivo'); ?>
               <?php if ($txtPeriodo !== ''): ?><p class="<?= $cierre ? 'pos-alerta' : 'pos-nota' ?> ancho"><?= e($cierre ? $cierre . ' Mientras tanto puedes guardar tu borrador.' : $txtPeriodo) ?></p><?php endif; ?>
               <?php $lineaDef = ReglasExamen::enLinea('posgrado', 'definitivo', (int) $t['id']) || ($ev['propuestaEnviada'] && ($s['modalidad'] ?? '') === 'virtual'); ?>
-              <div class="ancho"><span style="font-size:13px;font-weight:600">Modalidad del examen</span>
+              <div class="ancho"><span style="font-size:14px;font-weight:600">Modalidad del examen</span>
                 <div class="pos-radios"><label><input type="radio" name="modalidad" value="presencial"<?= $chk(!$lineaDef || ($s['modalidad'] ?? 'presencial') !== 'virtual') ?>> Presencial</label><?php if ($lineaDef): ?><label><input type="radio" name="modalidad" value="virtual"<?= $chk(($s['modalidad'] ?? '') === 'virtual') ?>> En línea</label><?php endif; ?></div>
                 <?php if (!$lineaDef): ?><small class="texto-secundario"><?= e(ReglasExamen::textoEnLinea('posgrado')) ?></small><?php endif; ?></div>
             </div>

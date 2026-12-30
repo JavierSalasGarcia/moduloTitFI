@@ -1,5 +1,5 @@
 <?php $csrf = e(\App\Core\Auth::csrfToken()); ?>
-<style>.rrhh-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.rrhh-dato{padding:14px}.rrhh-dato strong{display:block;font-size:26px}.rrhh-tabla{width:100%;border-collapse:collapse}.rrhh-tabla td,.rrhh-tabla th{padding:7px 8px;border-bottom:1px solid var(--gris-100,#eee);text-align:left;vertical-align:top}.rrhh-aviso{font-size:13px;margin:2px 0}@media(max-width:760px){.rrhh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+<style>.rrhh-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.rrhh-dato{padding:14px}.rrhh-dato strong{display:block;font-size:24px}.rrhh-tabla{width:100%;border-collapse:collapse}.rrhh-tabla td,.rrhh-tabla th{padding:7px 8px;border-bottom:1px solid var(--gris-100,#eee);text-align:left;vertical-align:top}.rrhh-aviso{font-size:14px;margin:2px 0}@media(max-width:760px){.rrhh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 
 <div class="rrhh-grid">
   <div class="card rrhh-dato"><strong><?= (int) $total['profesores'] ?></strong><span class="texto-suave">profesores en el directorio</span></div>

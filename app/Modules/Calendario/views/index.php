@@ -79,9 +79,9 @@ $hoy = (date('Y-m') === $mes) ? (int) date('j') : 0;
   <div style="background: #fff; max-width: 650px; width: 100%; border-radius: 8px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); display: flex; flex-direction: column; max-height: 90vh;">
     <div style="padding: 20px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
       <h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #1e293b; text-align: left;">Vincular Calendario de Microsoft Outlook / Teams</h3>
-      <button type="button" onclick="document.getElementById('modal-conectar-outlook').style.display = 'none'" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #94a3b8;">&times;</button>
+      <button type="button" onclick="document.getElementById('modal-conectar-outlook').style.display = 'none'" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #94a3b8;">&times;</button>
     </div>
-    <div style="padding: 20px; overflow-y: auto; font-size: 13px; color: #475569; line-height: 1.6; text-align: left;">
+    <div style="padding: 20px; overflow-y: auto; font-size: 14px; color: #475569; line-height: 1.6; text-align: left;">
       <p style="margin-top: 0; font-weight: 600; color: #0f172a;">Sigue estos pasos en tu correo institucional para obtener tu enlace iCal:</p>
       <ol style="padding-left: 20px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 8px;">
         <li>Entra a tu correo de la UAEMEX desde la web: <a href="https://outlook.office.com" target="_blank" style="color: #0f6cbd; text-decoration: underline; font-weight: 500;">Outlook Web ↗</a></li>
@@ -93,7 +93,7 @@ $hoy = (date('Y-m') === $mes) ? (int) date('j') : 0;
       
       <div style="margin-top: 15px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 6px;">
         <label style="font-weight: 600; display: block; margin-bottom: 6px; color: #0f172a;">Pega tu enlace iCal (URL .ics) de Outlook:</label>
-        <input type="url" id="input-outlook-ics" placeholder="https://outlook.office356.com/owa/calendar/..." style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 12.5px;" value="<?= e($outlookIcsUrl) ?>">
+        <input type="url" id="input-outlook-ics" placeholder="https://outlook.office356.com/owa/calendar/..." style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 14px;" value="<?= e($outlookIcsUrl) ?>">
       </div>
     </div>
     <div style="padding: 15px 20px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 8px;">

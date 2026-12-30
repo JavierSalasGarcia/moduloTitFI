@@ -14,16 +14,17 @@ $opciones = static function (string $elegida) use ($catalogo): string {
     return $h;
 };
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada.php', get_defined_vars() + ['esAlumno' => true, 'nombreRevisor' => $revisor['nombre'] ?? null]); ?>
 <p style="margin:0 0 10px"><a href="<?= e(url('reinscripciones')) ?>">← Movimientos de reinscripción</a></p>
 <style>.rei-tabla{width:100%;border-collapse:collapse}.rei-tabla td,.rei-tabla th{padding:5px 6px;border-bottom:1px solid var(--gris-100,#eee);text-align:left}.rei-tabla select{width:100%}.rei-tabla td:last-child input{width:90px}
-.rei-ua{position:relative}.rei-ua>input{width:100%;margin:0;padding-right:34px}.rei-ua>button{position:absolute;right:4px;top:3px;width:28px;height:28px;border:0;background:none;font-size:18px;line-height:1;cursor:pointer;color:var(--gris-700,#4b5563)}
+.rei-ua{position:relative}.rei-ua>input{width:100%;margin:0;padding-right:34px}.rei-ua>button{position:absolute;right:4px;top:3px;width:28px;height:28px;border:0;background:none;font-size:16px;line-height:1;cursor:pointer;color:var(--gris-700,#4b5563)}
 .rei-ua-lista{position:absolute;z-index:30;left:0;right:0;top:100%;margin:2px 0 0;padding:4px;list-style:none;max-height:260px;overflow:auto;background:#fff;border:1px solid var(--gris-100,#ddd);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
 .rei-ua-lista li{padding:8px 10px;border-radius:6px;cursor:pointer}.rei-ua-lista li small{display:block;color:var(--gris-700,#4b5563)}.rei-ua-lista li[aria-selected=true]{background:var(--verde-050,#EEF4EF)}.rei-ua-lista li[aria-disabled=true]{opacity:.55;cursor:default}
 @media(max-width:600px){.rei-tabla td,.rei-tabla th{padding:5px 3px}.rei-tabla th:first-child{width:18px!important}.rei-tabla th:last-child{width:66px!important}.rei-tabla td:last-child input{width:62px;padding:8px 6px}.rei-ua-lista{right:-68px}}</style>
 
 <?php if ($s && $s['estado'] === 'devuelta'): ?>
 <section class="card" style="padding:18px;margin-bottom:18px;border-left:4px solid #d97706">
-  <h3 style="margin:0 0 6px;font-size:17px">Tu solicitud volvió con observaciones</h3>
+  <h3 style="margin:0 0 6px;font-size:16px">Tu solicitud volvió con observaciones</h3>
   <p style="margin:0 0 8px;white-space:pre-line"><?= e($s['observaciones']) ?></p>
   <?php if ($notas): ?><ul style="margin:0 0 8px;padding-left:18px">
     <?php foreach ($notas as $m): ?><li><strong><?= e($m['clave']) ?></strong> <?= e($m['nombre']) ?>: <?= $m['dictamen'] === 'no_procede' ? '<span style="color:#b91c1c">no procede</span>' : ($m['dictamen'] === 'procede' ? 'procede' : '') ?><?= $m['nota'] !== '' ? ' · ' . e($m['nota']) : '' ?></li><?php endforeach; ?>
@@ -35,7 +36,7 @@ $opciones = static function (string $elegida) use ($catalogo): string {
 <form method="post" action="<?= e(url('reinscripciones/solicitud/' . $ambito)) ?>" class="card" style="padding:20px;display:grid;gap:16px">
   <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
   <div>
-    <h2 style="margin:0 0 4px;font-size:20px"><?= e($ambitoNombre) ?> · <?= e($periodo['clave']) ?></h2>
+    <h2 style="margin:0 0 4px;font-size:24px"><?= e($ambitoNombre) ?> · <?= e($periodo['clave']) ?></h2>
     <p class="texto-suave" style="margin:0">Cuenta <?= e($alumno['cuenta']) ?> · Plan <?= e($alumno['plan_version']) ?><?= $revisor ? ' · Revisa: ' . e(trim($revisor['grado'] . ' ' . $revisor['nombre'])) : '' ?></p>
     <?php if (!$revisor): ?><p class="texto-suave" style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:8px 10px;margin:8px 0 0">Aún no hay revisor designado para esta solicitud. Puedes guardarla como borrador y enviarla cuando se designe.</p><?php endif; ?>
   </div>

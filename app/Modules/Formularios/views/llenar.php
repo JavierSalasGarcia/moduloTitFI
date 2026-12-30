@@ -61,7 +61,7 @@ $conArchivos = in_array('evidencia', array_column($campos, 'tipo'), true);
               <?php foreach ($niveles as $nivel => $grupo): ?><optgroup label="<?= $grupo ?>"><?php foreach (Formularios::programas() as $p): if ($p['nivel'] !== $nivel) { continue; } ?><option value="<?= $p['id'] ?>" <?= ($elegidos[0] ?? 0) === $p['id'] ? 'selected' : '' ?>><?= e($p['nombre']) ?></option><?php endforeach; ?></optgroup><?php endforeach; ?>
             </select></label>
           <fieldset data-varios-lista hidden><legend><?= e($c['label']) ?><?= !empty($c['req']) ? ' *' : '' ?> · <?= e((string) ($c['ayuda_varios'] ?? 'marca todos los que apliquen')) ?></legend>
-            <?php foreach ($niveles as $nivel => $grupo): ?><p class="texto-secundario" style="margin:6px 0 2px;font-size:13px"><?= $grupo ?></p><div class="frm-prog-lista">
+            <?php foreach ($niveles as $nivel => $grupo): ?><p class="texto-secundario" style="margin:6px 0 2px;font-size:14px"><?= $grupo ?></p><div class="frm-prog-lista">
               <?php foreach (Formularios::programas() as $p): if ($p['nivel'] !== $nivel) { continue; } ?><label><input type="checkbox" name="d[<?= e($c['k']) ?>_varios][]" value="<?= $p['id'] ?>" <?= in_array($p['id'], $elegidos, true) ? 'checked' : '' ?>> <?= e($p['nombre']) ?></label><?php endforeach; ?>
             </div><?php endforeach; ?>
           </fieldset>
@@ -84,7 +84,7 @@ $conArchivos = in_array('evidencia', array_column($campos, 'tipo'), true);
       <?php endif; ?>
     <?php endforeach; ?>
     <?php if ($hayReq): ?></fieldset><?php endif; ?>
-    <details class="texto-secundario" style="font-size:13px;margin-top:12px"><summary>Al enviar el registro aceptas el <strong>aviso de privacidad</strong>.</summary>La Facultad de Ingeniería de la UAEMEX usará los datos de este formulario únicamente para la finalidad descrita arriba; cuando otra instancia solicita la información, se entregan a esa instancia. Se conservan mientras dura la actividad y después se archivan o eliminan. Puedes ejercer tus derechos de acceso, rectificación, cancelación u oposición ante la Unidad de Transparencia de la Universidad. Al enviar el registro aceptas este uso de tus datos. <a href="<?= url('assets/docs/aviso-de-privacidad.pdf') ?>" target="_blank" rel="noopener">Consulta el Aviso de Privacidad Integral</a>.</details>
+    <details class="texto-secundario" style="font-size:14px;margin-top:12px"><summary>Al enviar el registro aceptas el <strong>aviso de privacidad</strong>.</summary>La Facultad de Ingeniería de la UAEMEX usará los datos de este formulario únicamente para la finalidad descrita arriba; cuando otra instancia solicita la información, se entregan a esa instancia. Se conservan mientras dura la actividad y después se archivan o eliminan. Puedes ejercer tus derechos de acceso, rectificación, cancelación u oposición ante la Unidad de Transparencia de la Universidad. Al enviar el registro aceptas este uso de tus datos. <a href="<?= url('assets/docs/aviso-de-privacidad.pdf') ?>" target="_blank" rel="noopener">Consulta el Aviso de Privacidad Integral</a>.</details>
     <div class="acciones-formulario"><button class="btn btn-primario" type="submit">Enviar registro</button></div>
   </form>
   <script>

@@ -101,6 +101,7 @@ final class MetasController extends Controller
             'e' => $e,
             'anio' => Metas::delAnio($e),
             'comision' => $c,
+            'firmaConstancia' => empty($c['firma_constancia_id']) ? '' : (string) \App\Core\Database::valor('SELECT estado FROM firma_solicitudes WHERE id = ?', [(int) $c['firma_constancia_id']]),
             'propuestos' => Comisiones::propuestos($e),
             'solicitudes' => $sol,
             'administra' => self::administra($e),

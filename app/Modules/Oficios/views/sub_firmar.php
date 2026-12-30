@@ -6,13 +6,13 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
 ?>
 <p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion/' . $id)) ?>">← Oficio</a></p>
 <section class="card">
-  <h2 style="margin:0 0 6px;font-size:20px"><?= e($o['numero_texto']) ?> · <?= e($o['asunto']) ?></h2>
+  <h2 style="margin:0 0 6px;font-size:24px"><?= e($o['numero_texto']) ?> · <?= e($o['asunto']) ?></h2>
   <p class="texto-suave" style="margin:0 0 12px">Revisa el oficio y fírmalo con tu e.firma del SAT o con tu firma autógrafa. Si necesitas corregir algo, puedes <a href="<?= e(url('oficios/subdireccion/' . $id . '/editar')) ?>"><strong>editarlo</strong></a>; conserva su número y regresas aquí para firmarlo.</p>
   <iframe title="Vista previa del oficio" src="<?= e(url('oficios/subdireccion/' . $id . '/pdf')) ?>" style="width:100%;height:560px;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px"></iframe>
 </section>
 
 <section class="card" id="selector-firma">
-  <h3 style="margin:0 0 8px;font-size:18px">¿Cómo vas a firmar?</h3>
+  <h3 style="margin:0 0 8px;font-size:16px">¿Cómo vas a firmar?</h3>
   <div role="radiogroup" aria-label="Tipo de firma" style="display:grid;gap:8px;max-width:620px">
     <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;cursor:pointer;font-weight:400">
       <input type="radio" name="tipo-firma" value="efirma"<?= $efirmaOk ? ' checked' : ' disabled' ?> style="margin-top:4px"><span><strong>Firma electrónica (e.firma del SAT)</strong><?= $efirmaOk ? '' : ' <span class="chip">Aún no autorizada</span>' ?><br><small class="texto-suave"><?= $efirmaOk ? 'Firma criptográfica PAdES con tu certificado; el PDF conserva su texto y la firma se valida en Acrobat.' : e(\App\Core\FirmaElectronica::AVISO) ?></small></span></label>
@@ -22,7 +22,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
 </section>
 
 <section class="card" id="bloque-firma"<?= $efirmaOk ? '' : ' hidden' ?>>
-  <h3 style="margin:0 0 6px;font-size:18px">Firmar con e.firma (SAT)</h3>
+  <h3 style="margin:0 0 6px;font-size:16px">Firmar con e.firma (SAT)</h3>
   <p style="margin:0 0 10px;background:#f3f8f3;border:1px solid var(--gris-100,#dfe6e0);border-radius:8px;padding:10px 12px">
     <strong>Tu llave nunca sale de este navegador.</strong> El certificado (.cer), la llave (.key) y la contraseña se usan aquí para firmar y se descartan; el servidor solo recibe tu certificado público y la firma. Se piden cada vez que firmas.
   </p>
@@ -36,12 +36,12 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
     <div><button class="btn btn-primario" type="button" id="btn-firmar"<?= $rfcRegistrado ? '' : ' disabled' ?>>Firmar oficio</button>
       <span id="firma-estado" role="status" aria-live="polite" class="texto-suave" style="margin-left:8px"></span></div>
   </form>
-  <?php if ($certificadosSat === 0): ?><p class="texto-suave" style="font-size:13px;margin:12px 0 0">Aún no hay certificados del SAT cargados: la firma se hará, pero la cadena del certificado quedará como «no verificada» hasta que se carguen en Configuración.</p><?php endif; ?>
+  <?php if ($certificadosSat === 0): ?><p class="texto-suave" style="font-size:14px;margin:12px 0 0">Aún no hay certificados del SAT cargados: la firma se hará, pero la cadena del certificado quedará como «no verificada» hasta que se carguen en Configuración.</p><?php endif; ?>
 </section>
 
 
 <section class="card" id="bloque-autografa"<?= $efirmaOk ? ' hidden' : '' ?>>
-  <h3 style="margin:0 0 6px;font-size:18px">Firma autógrafa con sello</h3>
+  <h3 style="margin:0 0 6px;font-size:16px">Firma autógrafa con sello</h3>
   <?php if (!$selloListo): ?>
     <p class="texto-suave" style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:10px 12px"><strong>Falta el sello:</strong> cárgalo en <a href="<?= e(url('oficios/subdireccion/configuracion')) ?>">Configuración</a> (foto del sello; el fondo se quita solo).</p>
   <?php endif; ?>

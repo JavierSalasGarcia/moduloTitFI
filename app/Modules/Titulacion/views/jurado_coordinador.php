@@ -8,6 +8,7 @@ $alumno = (string) ($t['datos']['datos']['nombre'] ?? '');
 $etq = [];
 for ($i = 1; $i <= $numProp; $i++) { $etq[] = 'Propietario · ' . \App\Modules\Titulacion\Services\AgendaExamen::FUNCIONES[\App\Modules\Titulacion\Services\AgendaExamen::funcion($i, $numProp)]; }
 for ($i = 1; $i <= $numSup; $i++) { $etq[] = 'Suplente' . ($numSup > 1 ? ' ' . $i : ''); }
+\App\Core\Portada::desde(__DIR__ . '/_portada_coordinador.php', get_defined_vars());
 include __DIR__ . '/_banner_enlace.php';
 ?>
 <section class="tarjeta" style="max-width:760px;margin:20px auto">

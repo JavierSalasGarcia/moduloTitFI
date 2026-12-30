@@ -66,9 +66,11 @@ final class AnualController extends Controller
     {
         [$programa, $perfil, $papel] = $this->contexto($id, $clave);
         $anio = $this->anio();
+        $comision = Comisiones::de($programa['id'], $perfil['clave'], $anio);
         $this->vista('comision', [
             'titulo' => 'Comisión anual · ' . $programa['siglas'] . ' ' . $perfil['siglas'], 'programa' => $programa, 'perfil' => $perfil, 'anio' => $anio, 'papel' => $papel,
-            'comision' => Comisiones::de($programa['id'], $perfil['clave'], $anio), 'criterios' => Comisiones::criterios($programa['id'], $perfil, $anio),
+            'comision' => $comision, 'firmaConstancia' => empty($comision['firma_constancia_id']) ? '' : (string) \App\Core\Database::valor('SELECT estado FROM firma_solicitudes WHERE id = ?', [(int) $comision['firma_constancia_id']]),
+            'criterios' => Comisiones::criterios($programa['id'], $perfil, $anio),
             'accion' => Comisiones::accion($programa, $perfil, $anio), 'anios' => Consolidado::anios($programa['id'], $perfil['clave']),
         ]);
     }

@@ -6,7 +6,7 @@ $csrf = Auth::csrfToken();
 $envoltura = $estado === 'login' || $estado === 'registro' || $estado === 'invalido';
 ?>
 <?php if ($envoltura): ?><div class="auth-panel"><div class="auth-tarjeta"><?php else: ?><div style="max-width:640px"><section class="tarjeta"><?php endif; ?>
-  <h1 style="font-size:21px;margin:0 0 10px">Dictamen de los HH. Consejos</h1>
+  <h1 style="font-size:24px;margin:0 0 10px">Dictamen de los HH. Consejos</h1>
 
   <?php if ($estado === 'invalido'): ?>
     <p>Este enlace no es válido o ya venció.</p>

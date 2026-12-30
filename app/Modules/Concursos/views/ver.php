@@ -11,15 +11,16 @@ $abierta = Concursos::recepcionAbierta($c);
 $noun = Concursos::sustantivo($c);
 $estados = ['enviada' => 'En prefiltro', 'aprobada' => 'Aprobada: participa en la votación', 'rechazada' => 'No aprobada'];
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada.php', get_defined_vars()); ?>
 <?php include __DIR__ . '/_estilos.php'; ?>
 <style>
-.cv-verso{white-space:pre-wrap;font-family:Georgia,'Times New Roman',serif;font-size:15.5px;line-height:1.55;margin:8px 0 0}
-.cv-fases{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0;padding:0;list-style:none;font-size:13px}
+.cv-verso{white-space:pre-wrap;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.55;margin:8px 0 0}
+.cv-fases{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0;padding:0;list-style:none;font-size:14px}
 .cv-fases li{padding:4px 10px;border-radius:999px;background:var(--gris-100,#f1f1f1);color:var(--gris-600,#555)}
 .cv-fases li.actual{background:var(--verde,#2c5234);color:#fff;font-weight:600}
 .cv-obra{border-top:1px solid var(--gris-200,#ddd);padding:14px 0}
 .cv-recibo{border:2px dashed var(--oro,#b8860b);border-radius:10px;padding:12px 14px;margin:0 0 14px}
-.cv-recibo code{font-size:20px;letter-spacing:1px}
+.cv-recibo code{font-size:24px;letter-spacing:1px}
 .cv-cierre{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 0;padding:10px 14px;border-radius:10px;background:var(--gris-100,#f1f1f1)}
 .cv-cierre strong{font-variant-numeric:tabular-nums}
 </style>
@@ -30,12 +31,7 @@ $estados = ['enviada' => 'En prefiltro', 'aprobada' => 'Aprobada: participa en l
     <?php if ($gestiona): ?><a class="btn btn-mini" href="<?= url('concursos/gestion/' . (int) $c['id']) ?>">Configurar</a> <a class="btn btn-mini" href="<?= url($base . '/prefiltro') ?>">Prefiltro</a><?php endif; ?>
   </div>
   <?php if ($c['estado'] === 'borrador'): ?><p class="tit-aviso">Borrador: solo lo ve quien gestiona los concursos. Publícalo desde «Configurar».</p><?php endif; ?>
-  <p style="font-size:17px"><?= e($c['resumen']) ?></p>
-  <ol class="cv-fases" aria-label="Fases del concurso">
-    <?php foreach (['recepcion' => 'Recepción', 'revision' => 'Prefiltro', 'votacion' => 'Votación', 'computo' => 'Cómputo', 'resultados' => 'Resultados'] as $k => $n): ?>
-      <li class="<?= $fase === $k || ($k === 'recepcion' && $abierta) ? 'actual' : '' ?>"><?= e($n) ?></li>
-    <?php endforeach; ?>
-  </ol>
+  <p style="font-size:16px"><?= e($c['resumen']) ?></p>
   <?php if ($abierta): ?>
     <div class="cv-cierre" role="timer" aria-live="off">
       <span>La convocatoria cierra el <?= e(Concursos::fechaHora($c['recepcion_fin'])) ?>.</span>
@@ -114,7 +110,7 @@ $estados = ['enviada' => 'En prefiltro', 'aprobada' => 'Aprobada: participa en l
       <label>Tu <?= e($noun) ?> (un verso por renglón y una línea en blanco entre estrofas; máximo <?= number_format((int) $c['max_caracteres']) ?> caracteres)
         <textarea name="texto" rows="14" maxlength="<?= (int) $c['max_caracteres'] ?>" required data-cuenta><?= e((string) ($borrador['texto'] ?? '')) ?></textarea></label>
       <small class="texto-secundario" data-contador></small>
-      <p class="texto-secundario" style="font-size:13px">Al enviar tu obra aceptas las bases y el uso de tus datos para este concurso, según el <a href="<?= url('assets/docs/aviso-de-privacidad.pdf') ?>" target="_blank" rel="noopener">Aviso de Privacidad Integral</a>: tu nombre solo se publica si quedas en los tres primeros lugares.</p>
+      <p class="texto-secundario" style="font-size:14px">Al enviar tu obra aceptas las bases y el uso de tus datos para este concurso, según el <a href="<?= url('assets/docs/aviso-de-privacidad.pdf') ?>" target="_blank" rel="noopener">Aviso de Privacidad Integral</a>: tu nombre solo se publica si quedas en los tres primeros lugares.</p>
       <div class="acciones-formulario"><button class="btn btn-primario" type="submit">Enviar obra</button></div>
     </form>
   <?php endif; ?>

@@ -25,7 +25,7 @@ $f = static fn(?string $v): string => $v ? date('Y-m-d\TH:i', strtotime($v)) : '
     </div>
     <label>Resumen (aparece en la lista de concursos) <textarea name="resumen" rows="2" maxlength="400"><?= e($c['resumen']) ?></textarea></label>
     <label>Bases <textarea name="bases" rows="22" required><?= e($c['bases']) ?></textarea></label>
-    <p class="texto-secundario" style="font-size:13px">Formato: «## » al inicio de un renglón para un título, «- » para una viñeta y una línea en blanco entre párrafos. Marcadores que se llenan solos: {tematica}, {max_por_persona}, {max_caracteres}, {recepcion_fin}, {votacion_inicio}, {votacion_fin}, {premiacion}, {premio_1}, {premio_2}, {premio_3}.</p>
+    <p class="texto-secundario" style="font-size:14px">Formato: «## » al inicio de un renglón para un título, «- » para una viñeta y una línea en blanco entre párrafos. Marcadores que se llenan solos: {tematica}, {max_por_persona}, {max_caracteres}, {recepcion_fin}, {votacion_inicio}, {votacion_fin}, {premiacion}, {premio_1}, {premio_2}, {premio_3}.</p>
     <div class="acciones-formulario">
       <button class="btn btn-primario" type="submit">Guardar</button>
       <?php if (!empty($c['slug']) && !empty($c['id'])): ?><a class="btn" href="<?= url('concursos/' . $c['slug']) ?>" target="_blank" rel="noopener">Ver convocatoria</a><?php endif; ?>

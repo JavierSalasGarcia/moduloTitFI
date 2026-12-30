@@ -13,7 +13,7 @@ $csrf = \App\Core\Auth::csrfToken();
       <input type="search" id="enl-buscar" placeholder="Buscar por título, descripción, categoría o dirección…" autocomplete="off" aria-label="Buscar enlaces">
       <button type="button" class="btn" onclick="enlLimpiar()">Limpiar</button>
     </div>
-    <p id="enl-conteo" class="texto-suave" style="margin: 0; font-size: 13px;" aria-live="polite"></p>
+    <p id="enl-conteo" class="texto-suave" style="margin: 0; font-size: 14px;" aria-live="polite"></p>
   </div>
 </div>
 
@@ -118,21 +118,21 @@ $csrf = \App\Core\Auth::csrfToken();
 .enl-buscador { display: flex; gap: 8px; margin-bottom: 8px; }
 .enl-buscador input { flex: 1; padding: 10px; border: 1px solid var(--gris-100); border-radius: var(--radio); font-size: 14px; }
 .enl-grupo { margin-bottom: 12px; }
-.enl-grupo > summary { cursor: pointer; font-weight: bold; color: var(--oro-texto); text-transform: uppercase; font-size: 12px; letter-spacing: .5px; padding: 6px 0; }
+.enl-grupo > summary { cursor: pointer; font-weight: bold; color: var(--oro-texto); text-transform: uppercase; font-size: 14px; letter-spacing: .5px; padding: 6px 0; }
 .enl-num { font-weight: normal; color: var(--gris-600); }
 .enl-lista { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; }
 .enl-item { border: 1px solid var(--gris-100); border-radius: var(--radio); padding: 6px 12px; background: #fafafa; }
 .enl-fila { display: flex; gap: 12px; justify-content: space-between; align-items: center; }
 .enl-detalle { border-top: 1px solid var(--gris-100); margin-top: 6px; padding-top: 6px; }
 .enl-detalle .enl-acciones { justify-content: flex-end; margin-top: 6px; }
-.enl-titulo { flex: 1; min-width: 0; font-weight: bold; font-size: 15px; overflow-wrap: anywhere; padding: 6px 0; }
-.enl-desc { font-size: 13px; margin-top: 4px; overflow-wrap: anywhere; }
-.enl-url { font-size: 11px; margin-top: 4px; overflow-wrap: anywhere; }
+.enl-titulo { flex: 1; min-width: 0; font-weight: bold; font-size: 16px; overflow-wrap: anywhere; padding: 6px 0; }
+.enl-desc { font-size: 14px; margin-top: 4px; overflow-wrap: anywhere; }
+.enl-url { font-size: 14px; margin-top: 4px; overflow-wrap: anywhere; }
 .enl-acciones { display: flex; gap: 6px; flex: none; }
 .enl-acciones .btn { width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 .enl-borrar { border: 1px solid var(--error) !important; color: var(--error); background: none; }
 .enl-form { display: grid; gap: 12px; max-width: 640px; }
-.enl-form label { display: grid; gap: 4px; font-weight: bold; font-size: 13px; }
+.enl-form label { display: grid; gap: 4px; font-weight: bold; font-size: 14px; }
 .enl-form input, .enl-form textarea, .enl-form select { width: 100%; padding: 8px; border: 1px solid var(--gris-100); border-radius: var(--radio); font-size: 14px; font-weight: normal; box-sizing: border-box; }
 .enl-form-botones { display: flex; gap: 8px; flex-wrap: wrap; }
 @media (max-width: 700px) {

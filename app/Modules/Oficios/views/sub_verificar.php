@@ -5,12 +5,12 @@ use App\Modules\Oficios\Services\OficiosSub;
 <div style="max-width:760px;margin:0 auto;padding:8px 0">
 <?php if ($o === null): ?>
   <section class="card">
-    <h2 style="margin:0 0 6px;font-size:20px">No se encontró el oficio</h2>
+    <h2 style="margin:0 0 6px;font-size:24px">No se encontró el oficio</h2>
     <p class="texto-suave" style="margin:0">El código «<?= e($codigo) ?>» no corresponde a un oficio firmado de la Subdirección Académica. Revisa el código del QR o pide una copia del oficio.</p>
   </section>
 <?php else: ?>
   <section class="card">
-    <h2 style="margin:0 0 4px;font-size:20px">Oficio <?= e((string) $o['numero_texto']) ?></h2>
+    <h2 style="margin:0 0 4px;font-size:24px">Oficio <?= e((string) $o['numero_texto']) ?></h2>
     <p style="margin:0 0 12px"><span class="chip estado-resuelto"><?= ($o['tipo_firma'] ?? 'efirma') === 'autografa' ? 'Firma autógrafa digitalizada, con sello' : 'Firmado con e.firma del SAT' ?></span></p>
     <dl style="margin:0;display:grid;grid-template-columns:max-content 1fr;gap:6px 16px">
       <dt><strong>Asunto</strong></dt><dd style="margin:0"><?= e((string) $o['asunto']) ?></dd>

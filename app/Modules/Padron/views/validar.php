@@ -2,19 +2,19 @@
 $csrf = e(\App\Core\Auth::csrfToken());
 ?>
 <style>.val-tabla{width:100%;border-collapse:collapse}.val-tabla td,.val-tabla th{padding:8px;border-bottom:1px solid var(--gris-100,#eee);text-align:left;vertical-align:top}.val-acciones{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.val-acciones input[type=text]{min-width:220px}.val-editar{margin-top:8px}.val-editar form{display:grid;gap:8px;max-width:420px;margin-top:8px}
-.val-caso{border:1px solid #c9d5cd;border-radius:12px;padding:16px;margin-top:14px}.val-caso h4{margin:0 0 10px;font-size:1.1rem}.val-caso h5{margin:16px 0 6px;font-size:1rem}
+.val-caso{border:1px solid #c9d5cd;border-radius:12px;padding:16px;margin-top:14px}.val-caso h4{margin:0 0 10px;font-size:16px}.val-caso h5{margin:16px 0 6px;font-size:16px}
 .val-problema{background:#fff6dc;border-left:5px solid #b7860b;border-radius:8px;padding:10px 14px;margin-bottom:12px}
 .val-comparar{width:100%;border-collapse:collapse;min-width:520px}.val-comparar th,.val-comparar td{padding:8px 10px;border-bottom:1px solid #e1e7e2;text-align:left;vertical-align:top}.val-comparar thead th{background:#eef3ef}.val-comparar tbody th{font-weight:600;color:#536258;white-space:nowrap}
 .val-correo{overflow-wrap:anywhere}.val-caso mark{background:#ffd9d4;color:#7f1d1d;border-radius:3px;padding:0 3px}
-.val-si{color:#1d6b3a;font-weight:600;font-size:.875rem}.val-no{color:#a3322b;font-weight:600;font-size:.875rem}
+.val-si{color:#1d6b3a;font-weight:600;font-size:14px}.val-no{color:#a3322b;font-weight:600;font-size:14px}
 .val-sugerencia{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #e1e7e2;border-radius:8px;padding:8px 12px;margin:6px 0}
 .val-decidir{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-top:14px}.val-decidir form{margin:0}.val-decidir .val-editar{margin-top:10px}.val-decidir summary{cursor:pointer}.val-decidir .val-editar[open]{flex:1 1 300px}
 .val-sicde{border:1px solid #2C5234;border-radius:8px;padding:10px 14px;margin-bottom:12px}.val-sicde h5,.val-cuenta h5{margin:0 0 4px}.val-sicde p{margin:0}
 .val-cuentas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.val-cuenta{border:1px solid #c9d5cd;border-radius:8px;padding:12px}.val-queda{border:2px solid #1d6b3a}.val-baja{background:#f6f6f6}
-.val-destino{margin:0 0 6px;font-weight:700;color:#536258}.val-queda .val-destino{color:#1d6b3a}.val-cuenta dl{margin:0}.val-cuenta dt{font-size:.8rem;color:#536258;margin-top:8px}.val-cuenta dd{margin:0;overflow-wrap:anywhere}.val-boton{white-space:normal;height:auto;text-align:left;overflow-wrap:anywhere}
+.val-destino{margin:0 0 6px;font-weight:700;color:#536258}.val-queda .val-destino{color:#1d6b3a}.val-cuenta dl{margin:0}.val-cuenta dt{font-size:14px;color:#536258;margin-top:8px}.val-cuenta dd{margin:0;overflow-wrap:anywhere}.val-boton{white-space:normal;height:auto;text-align:left;overflow-wrap:anywhere}
 @media(max-width:400px){.val-cuentas{grid-template-columns:1fr}}
 @media(max-width:700px){.val-comparar{min-width:0}.val-comparar thead,.val-comparar .val-nada{display:none}.val-comparar tr,.val-comparar th,.val-comparar td{display:block}.val-comparar tbody tr{border-bottom:1px solid #c9d5cd;padding:8px 0}.val-comparar tbody th,.val-comparar tbody td{border:0;padding:2px 0}.val-comparar tbody td{padding-left:118px;position:relative}
-.val-comparar td::before{position:absolute;left:0;width:110px;font-size:.8rem;color:#536258}.val-comparar td:nth-child(2)::before{content:'Traza FI'}.val-comparar td:nth-child(3)::before{content:'Padrón'}}</style>
+.val-comparar td::before{position:absolute;left:0;width:110px;font-size:14px;color:#536258}.val-comparar td:nth-child(2)::before{content:'Traza FI'}.val-comparar td:nth-child(3)::before{content:'Padrón'}}</style>
 
 <?php if ($borradores): ?>
 <section class="card" style="padding:20px;margin-bottom:18px;border:2px solid #2C5234">

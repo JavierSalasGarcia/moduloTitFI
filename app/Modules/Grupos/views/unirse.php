@@ -10,7 +10,7 @@ use App\Core\Auth; ?>
   <?php else: ?><p class="flash flash-alerta" style="margin:0">El grupo ya no recibe solicitudes. Pídele a tu profesor que abra el código.</p><?php endif; ?>
 <?php else: ?>
   <?php if ($codigo !== ''): ?><p class="flash flash-error">No hay ningún grupo con ese código. Revísalo con tu profesor.</p><?php endif; ?>
-  <form method="get" action="<?= url('acuerdos-evaluacion/unirse') ?>"><label>Código del grupo<input type="text" name="codigo" required maxlength="10" autocomplete="off" autocapitalize="characters" value="<?= e($codigo) ?>" style="font:700 26px ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;text-align:center"></label>
+  <form method="get" action="<?= url('acuerdos-evaluacion/unirse') ?>"><label>Código del grupo<input type="text" name="codigo" required maxlength="10" autocomplete="off" autocapitalize="characters" value="<?= e($codigo) ?>" style="font:700 24px ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;text-align:center"></label>
   <p class="ayuda-form">Son 6 letras y números; te lo da tu profesor. También puedes escanear su QR con la cámara de tu celular.</p>
   <button class="btn btn-primario btn-bloque">Continuar</button></form>
 <?php endif; ?>

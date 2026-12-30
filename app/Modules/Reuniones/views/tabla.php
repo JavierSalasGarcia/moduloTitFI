@@ -8,20 +8,20 @@ $errores = $errores ?? [];
 ?>
 <style>
 .rt-sec{border:1px solid #cbd5e1;border-radius:12px;padding:16px;margin:0 0 16px;background:#fff}
-.rt-sec h2{font-size:17px;margin:0 0 6px}
+.rt-sec h2{font-size:16px;margin:0 0 6px}
 .rt-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:10px 0}
 .rt-fila label{display:flex;flex-direction:column;gap:4px;font-weight:600;color:#475569}
 .rt-sec input[type=date],.rt-sec select{padding:8px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font:inherit}
 .rt-ayuda{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0;font-size:14px}
 .rt-cal{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
 .rt-dia{flex:0 0 108px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;background:#f8fafc}
-.rt-dia button.rt-cab{display:block;width:100%;background:#e2e8f0;border:0;border-bottom:1px solid #cbd5e1;padding:6px;font-size:12px;font-weight:700;color:#334155;cursor:pointer}
-.rt-hora{display:block;width:100%;border:0;border-bottom:1px dashed #e2e8f0;background:transparent;padding:8px 4px;font-size:11px;color:#475569;cursor:pointer}
+.rt-dia button.rt-cab{display:block;width:100%;background:#e2e8f0;border:0;border-bottom:1px solid #cbd5e1;padding:6px;font-size:14px;font-weight:700;color:#334155;cursor:pointer}
+.rt-hora{display:block;width:100%;border:0;border-bottom:1px dashed #e2e8f0;background:transparent;padding:8px 4px;font-size:14px;color:#475569;cursor:pointer}
 .rt-hora[aria-pressed=true]{background:#3b82f6;color:#fff}
 .rt-scroll{overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px}
 .rt-tabla{border-collapse:separate;border-spacing:0;width:100%;min-width:640px}
 .rt-tabla th,.rt-tabla td{border-bottom:1px solid #e2e8f0;padding:6px;vertical-align:top;text-align:left}
-.rt-tabla th{background:#f1f5f9;font-size:13px;color:#334155;white-space:nowrap;position:sticky;top:0}
+.rt-tabla th{background:#f1f5f9;font-size:14px;color:#334155;white-space:nowrap;position:sticky;top:0}
 .rt-tabla td.rt-num{width:34px;color:#64748b;font-weight:700;text-align:center;padding-top:14px}
 .rt-tabla td.rt-asunto{min-width:200px}
 .rt-tabla td.rt-persona{min-width:190px}
@@ -31,18 +31,18 @@ $errores = $errores ?? [];
 .rt-chip{display:flex;align-items:center;gap:6px;justify-content:space-between;background:#eef2ff;border:1px solid #c7d2fe;color:#1e3a8a;border-radius:999px;padding:6px 6px 6px 12px;font-size:14px;line-height:1.2}
 .rt-chip.rt-ext{background:#fff7ed;border-color:#fed7aa;color:#7c2d12}
 .rt-chip b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
-.rt-chip small{display:block;font-weight:400;color:inherit;opacity:.8;font-size:11px}
-.rt-chip .rt-marca{font-size:10px;font-weight:700;text-transform:uppercase;background:#fdba74;color:#7c2d12;border-radius:6px;padding:1px 5px;margin-left:4px}
+.rt-chip small{display:block;font-weight:400;color:inherit;opacity:.8;font-size:14px}
+.rt-chip .rt-marca{font-size:14px;font-weight:700;text-transform:uppercase;background:#fdba74;color:#7c2d12;border-radius:6px;padding:1px 5px;margin-left:4px}
 .rt-chip.rt-pend{background:#fef9c3;border-color:#facc15;color:#713f12;cursor:pointer}
 .rt-chip.rt-pend .rt-marca{background:#facc15;color:#713f12}
-.rt-chip button{border:0;background:transparent;font-size:18px;line-height:1;cursor:pointer;color:inherit;padding:0 4px}
+.rt-chip button{border:0;background:transparent;font-size:16px;line-height:1;cursor:pointer;color:inherit;padding:0 4px}
 .rt-lista{position:absolute;z-index:30;left:0;right:0;top:100%;margin:2px 0 0;padding:4px;list-style:none;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 20px rgba(15,23,42,.15);max-height:260px;overflow:auto;min-width:240px}
 .rt-lista li{padding:8px;border-radius:6px;cursor:pointer;font-size:14px}
-.rt-lista li small{display:block;color:#64748b;font-size:12px}
+.rt-lista li small{display:block;color:#64748b;font-size:14px}
 .rt-lista li[aria-selected=true],.rt-lista li:hover{background:#eff6ff}
 .rt-lista li.rt-nueva{color:#7c2d12;border-top:1px solid #e2e8f0}
 .rt-lista li.rt-nota{color:#64748b;cursor:default;background:transparent}
-.rt-quitar{border:0;background:transparent;color:#b91c1c;cursor:pointer;font-size:12px;padding:2px 4px}
+.rt-quitar{border:0;background:transparent;color:#b91c1c;cursor:pointer;font-size:14px;padding:2px 4px}
 .rt-botones{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .rt-errores{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:10px 14px;margin:0 0 14px}
 .rt-errores ul{margin:6px 0 0 18px;padding:0}

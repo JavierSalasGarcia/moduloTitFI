@@ -23,16 +23,16 @@ foreach ($lista as $n) {
 .ntf-item.nueva{border-left:5px solid var(--oro);background:#fffaf0}
 .ntf-item.nueva strong{font-weight:700;color:var(--verde-900)}
 .ntf-item.sel{border:2px solid var(--verde-700);background:var(--verde-050)}
-.ntf-item time{display:block;margin-top:4px;font-size:13px;color:var(--gris-600)}
+.ntf-item time{display:block;margin-top:4px;font-size:14px;color:var(--gris-600)}
 .ntf-fecha{margin:14px 12px 8px;font-size:14px;font-weight:700;color:var(--verde-900)}
-.ntf-cat{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:13px;color:var(--gris-600)}
+.ntf-cat{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:14px;color:var(--gris-600)}
 .ntf-cat .icono{flex:0 0 auto;color:var(--verde-700)}
 .ntf-item .ntf-sinleer{font-weight:700;color:#6b4e00}
 @media (max-width:900px){.ntf{grid-template-columns:1fr}}
 </style>
 <?php if (!empty($pendientes)): $totalPend = array_sum(array_map(static fn(array $g): int => count($g['items']), $pendientes)); ?>
 <section class="tarjeta" style="margin-bottom:16px">
-  <h2 style="margin-top:0;font-size:18px">Pendientes por hacer <span class="badge badge-oro"><?= (int) $totalPend ?></span></h2>
+  <h2 style="margin-top:0;font-size:16px">Pendientes por hacer <span class="badge badge-oro"><?= (int) $totalPend ?></span></h2>
   <p class="texto-secundario" style="margin-top:0">Todo lo que te toca hacer en cualquier módulo, en un solo lugar: elige uno para ir directo.</p>
   <?php foreach ($pendientes as $g): ?>
     <h3 style="font-size:14px;margin:18px 0 8px;color:var(--oro-texto,#7a5c00);text-transform:uppercase;letter-spacing:.4px"><?= e($g['nombre']) ?></h3>

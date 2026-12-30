@@ -4,11 +4,11 @@ $sid = (int) $s['id']; ?>
 <style>
 .es-cam{position:relative;background:#101a13;border-radius:12px;overflow:hidden;aspect-ratio:4/3;max-height:60vh;margin:0 auto 10px}.es-cam video{width:100%;height:100%;object-fit:cover}
 .es-cam::after{content:"";position:absolute;inset:16% 24%;border:3px solid #fff;border-radius:14px;opacity:.75;pointer-events:none}
-.es-msg{min-height:58px;border-radius:10px;padding:10px 14px;background:var(--gris-bg);font-size:16px}.es-msg strong{display:block;font-size:18px}.es-msg.ok{background:#DCFCE7}.es-msg.ya{background:#FEF9C3}.es-msg.no{background:#FEE2E2}
+.es-msg{min-height:58px;border-radius:10px;padding:10px 14px;background:var(--gris-bg);font-size:16px}.es-msg strong{display:block;font-size:16px}.es-msg.ok{background:#DCFCE7}.es-msg.ya{background:#FEF9C3}.es-msg.no{background:#FEE2E2}
 .es-al{display:flex!important;align-items:center;gap:12px;padding:10px 4px;margin:0!important;border-bottom:1px solid var(--gris-100);font-weight:400!important;min-height:46px;cursor:pointer}.es-al input{width:22px;height:22px;margin:0}
-.es-des{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:stretch}.es-fl{font-size:22px;padding:0 14px}
+.es-des{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:stretch}.es-fl{font-size:24px;padding:0 14px}
 .es-tarjeta{border:2px solid var(--gris-100);border-radius:14px;padding:14px 16px;background:#fff;display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-height:150px}
-.es-tarjeta.vista{border-color:var(--verde-700);background:#F0FDF4}.es-tt{margin:0;font-size:17px}.es-tarjeta .btn{margin-top:auto}
+.es-tarjeta.vista{border-color:var(--verde-700);background:#F0FDF4}.es-tt{margin:0;font-size:16px}.es-tarjeta .btn{margin-top:auto}
 #es-barra{width:100%;margin:8px 0 4px;accent-color:var(--verde-700)}
 .es-vistos{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .es-chip{border:1px solid var(--verde-700);background:#DCFCE7;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;text-align:left}

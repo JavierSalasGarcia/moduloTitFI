@@ -6,19 +6,19 @@ $js = static fn(string $a): string => url('assets/js/' . $a . '?v=' . (string) f
 ?>
 <p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion/' . $id)) ?>">← Oficio</a></p>
 <section class="card">
-  <h2 style="margin:0 0 6px;font-size:20px"><?= $entregado ? 'Emitir de nuevo en sustitución' : 'Corregir firma' ?> · <?= e((string) $o['numero_texto']) ?></h2>
+  <h2 style="margin:0 0 6px;font-size:24px"><?= $entregado ? 'Emitir de nuevo en sustitución' : 'Corregir firma' ?> · <?= e((string) $o['numero_texto']) ?></h2>
   <?php if ($entregado): ?>
     <p style="margin:0 0 10px;background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:10px 12px"><strong>Este oficio ya se entregó.</strong> Al firmarlo de nuevo, la versión que recibió su destinatario queda anulada y esta la sustituye, con el mismo número. No se manda ningún correo en este paso: después decides cuándo avisar.</p>
   <?php else: ?>
     <p class="texto-suave" style="margin:0 0 10px">El oficio aún no se envía. Al firmarlo de nuevo conserva su número y su contenido; la versión anterior queda anulada en el historial y el código de verificación solo reconoce la nueva.</p>
   <?php endif; ?>
-  <h3 style="margin:0 0 4px;font-size:17px">1. Lugar de la firma</h3>
+  <h3 style="margin:0 0 4px;font-size:16px">1. Lugar de la firma</h3>
   <p class="texto-suave" style="margin:0 0 8px">Arrastra el recuadro para moverlo y usa la esquina para cambiar su tamaño. El sello se mueve junto con tu firma.</p>
   <div id="visor" style="max-height:72vh;overflow:auto;background:#e5e7eb;border:1px solid #cbd5e1;border-radius:10px;padding:10px;position:relative"><p id="visor-msg" class="texto-suave" style="margin:8px">Cargando el oficio…</p></div>
-  <p id="area-estado" class="texto-suave" style="margin:6px 0 0;font-size:13px"></p>
+  <p id="area-estado" class="texto-suave" style="margin:6px 0 0;font-size:14px"></p>
 </section>
 <section class="card">
-  <h3 style="margin:0 0 8px;font-size:17px">2. Tu firma</h3>
+  <h3 style="margin:0 0 8px;font-size:16px">2. Tu firma</h3>
   <div role="radiogroup" aria-label="Tipo de firma" style="display:grid;gap:8px;max-width:620px;margin-bottom:12px">
     <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;font-weight:400;opacity:.6"><input type="radio" name="tipo-firma" disabled style="margin-top:4px"><span><strong>Firma electrónica (e.firma del SAT)</strong><br><small class="texto-suave"><?= \App\Core\FirmaElectronica::autorizada() ? 'Solo se corrige el lugar de la firma autógrafa.' : e(\App\Core\FirmaElectronica::AVISO) ?></small></span></label>
     <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;font-weight:400"><input type="radio" name="tipo-firma" checked style="margin-top:4px"><span><strong>Firma autógrafa (garabato) con sello</strong><br><small class="texto-suave">Dibújala aquí, en tu celular o usa la que tienes guardada.</small></span></label>

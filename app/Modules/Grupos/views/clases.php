@@ -3,7 +3,7 @@
 .mg-lista{display:flex;flex-direction:column;gap:10px;max-width:760px;margin:0 0 18px;padding:0;list-style:none}
 .mg-grupo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border:1px solid var(--gris-100);border-radius:12px;background:#fff;text-decoration:none;color:inherit}
 .mg-grupo:hover,.mg-grupo:focus-visible{border-color:var(--verde-700);box-shadow:0 2px 10px rgba(0,0,0,.06)}
-.mg-grupo strong{display:block;font-size:17px;color:var(--verde-900)}.mg-flecha{font-size:22px;color:var(--verde-700);flex:none}
+.mg-grupo strong{display:block;font-size:16px;color:var(--verde-900)}.mg-flecha{font-size:24px;color:var(--verde-700);flex:none}
 </style>
 <?php if (!$grupos): ?>
   <section class="card" style="padding:24px;max-width:760px"><p style="margin-top:0">Todavía no tienes grupos en este semestre. Agrega el primero: lo eliges de la lista de grupos de la Facultad.</p><a class="btn btn-primario" href="<?= url('acuerdos-evaluacion/nuevo') ?>">Agregar grupo</a></section>

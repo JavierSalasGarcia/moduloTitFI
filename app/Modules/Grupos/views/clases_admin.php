@@ -7,7 +7,7 @@ $base = 'clases/administracion?periodo=' . rawurlencode($periodo);
 $celda = static fn(int $n, int $de): string => '<td style="text-align:center">' . ($n === $de && $de > 0 ? '<span class="chip estado-resuelto">' : ($n === 0 ? '<span class="chip estado-pendiente">' : '<span class="chip">')) . $n . '/' . $de . '</span></td>';
 $si = static fn($v, string $txt = 'Sí'): string => $v ? '<span class="chip estado-resuelto">' . e($txt) . '</span>' : '<span class="texto-suave">—</span>';
 $tiposFinales = array_diff_key(Clases::EXAMENES, array_flip(Clases::PARCIALES)); ?>
-<style>.ca-sec{padding:20px;margin-bottom:18px}.ca-sec h2{margin-top:0;font-size:18px}.ca-fila{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.ca-fila label{margin:0}</style>
+<style>.ca-sec{padding:20px;margin-bottom:18px}.ca-sec h2{margin-top:0;font-size:16px}.ca-fila{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.ca-fila label{margin:0}</style>
 <form method="get" action="<?= url('clases/administracion') ?>" class="ca-fila" style="margin-bottom:16px"><label>Semestre<select name="periodo" onchange="this.form.submit()"><?php foreach ($periodos as $p): ?><option<?= $p === $periodo ? ' selected' : '' ?>><?= e($p) ?></option><?php endforeach; ?></select></label>
   <a class="btn" href="<?= url('acuerdos-evaluacion?ver=todos') ?>">Todos los grupos</a><a class="btn" href="<?= url('clases/administracion/grupos') ?>">Configurar grupos</a><a class="btn" href="<?= url('clases/administracion/tutoria?periodo=' . rawurlencode($periodo)) ?>">Parciales para tutoría</a><a class="btn" href="<?= url('clases/administracion/alerta?periodo=' . rawurlencode($periodo)) ?>">Alerta temprana</a></form>
 
@@ -47,7 +47,7 @@ $tiposFinales = array_diff_key(Clases::EXAMENES, array_flip(Clases::PARCIALES));
     <label>Se abre el<input type="date" name="desde" required value="<?= e($ventana['desde']) ?>"></label>
     <label>Se cierra el<input type="date" name="hasta" required value="<?= e($ventana['hasta']) ?>"></label>
     <button class="btn btn-primario">Guardar periodo</button></form>
-  <h3 style="font-size:15px;margin-bottom:6px">Recibidas para <?= e($ventana['periodo']) ?>: <?= count($disponibilidades) ?></h3>
+  <h3 style="font-size:16px;margin-bottom:6px">Recibidas para <?= e($ventana['periodo']) ?>: <?= count($disponibilidades) ?></h3>
   <?php if ($disponibilidades): ?>
   <p><a class="btn btn-mini" href="<?= url('clases/administracion/disponibilidad/exportar?periodo=' . rawurlencode($ventana['periodo'])) ?>"><?= icono('descargar') ?> Descargar en Excel (CSV)</a></p>
   <div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Profesor</th><th>Asignaturas que puede impartir</th><th>Horarios disponibles</th><th>Observaciones</th></tr></thead><tbody>
@@ -60,12 +60,12 @@ $tiposFinales = array_diff_key(Clases::EXAMENES, array_flip(Clases::PARCIALES));
   <h2>Exámenes ordinario, extraordinario y a título</h2>
   <p class="texto-suave" style="margin-top:0">La fecha y la hora son las mismas para todos los grupos de la asignatura. Cada vez que cargas o cambias un examen, sus alumnos y profesores reciben un aviso en Traza y lo ven en su calendario. Los parciales los fija cada profesor en su planeación.</p>
   <?php if ($errores): ?><div class="flash flash-error" role="alert"><strong>El archivo no se cargó:</strong><ul style="margin:6px 0 0"><?php foreach ($errores as $x): ?><li><?= e($x) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
-  <h3 style="font-size:15px;margin-bottom:6px">Cargar con Excel</h3>
+  <h3 style="font-size:16px;margin-bottom:6px">Cargar con Excel</h3>
   <form method="post" action="<?= url('clases/administracion/examenes') ?>" enctype="multipart/form-data" class="ca-fila"><?= $csrf ?><input type="hidden" name="periodo" value="<?= e($periodo) ?>">
     <label style="flex:1 1 260px">Archivo de Excel o CSV<input type="file" name="archivo" required accept=".xlsx,.csv"></label><button class="btn btn-primario">Cargar exámenes</button>
     <a class="btn" href="<?= url('clases/administracion/examenes/plantilla') ?>"><?= icono('descargar') ?> Plantilla</a></form>
   <p class="texto-suave">Columnas: programa (siglas), asignatura (como en el plan vigente), tipo (ordinario, extraordinario o título), fecha, hora y salón. Si un renglón está mal no se guarda ninguno.</p>
-  <h3 style="font-size:15px;margin-bottom:6px">O capturar uno</h3>
+  <h3 style="font-size:16px;margin-bottom:6px">O capturar uno</h3>
   <?php if ($asignaturas): ?>
   <form method="post" action="<?= url('clases/administracion/examen') ?>" class="ca-fila"><?= $csrf ?><input type="hidden" name="periodo" value="<?= e($periodo) ?>">
     <label style="flex:2 1 260px">Asignatura<select name="asignatura_id" required><option value="">Elige la asignatura…</option><?php foreach ($asignaturas as $a): ?><option value="<?= (int) $a['id'] ?>"><?= e($a['nombre'] . ' — ' . $a['siglas'] . ' (' . $a['grupos'] . ((int) $a['grupos'] === 1 ? ' grupo)' : ' grupos)')) ?></option><?php endforeach; ?></select></label>
@@ -74,7 +74,7 @@ $tiposFinales = array_diff_key(Clases::EXAMENES, array_flip(Clases::PARCIALES));
     <label>Salón (opcional)<input type="text" name="salon" maxlength="60" style="width:120px"></label><button class="btn">Guardar y avisar</button></form>
   <?php else: ?><p class="texto-suave">Aparecerán aquí las asignaturas cuando haya grupos cargados en <?= e($periodo) ?>.</p><?php endif; ?>
   <?php if ($examenes): ?>
-  <h3 style="font-size:15px;margin-bottom:6px">Cargados: <?= count($examenes) ?></h3>
+  <h3 style="font-size:16px;margin-bottom:6px">Cargados: <?= count($examenes) ?></h3>
   <div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Asignatura</th><th>Carrera</th><th>Examen</th><th>Fecha y hora</th><th>Salón</th></tr></thead><tbody>
   <?php foreach ($examenes as $x): ?><tr><td><?= e($x['nombre']) ?></td><td><?= e($x['siglas']) ?></td><td><?= e(Clases::EXAMENES[$x['tipo']]) ?></td><td><?= e(Clases::momento((string) $x['fecha'], (string) $x['hora'])) ?></td><td><?= e($x['salon']) ?></td></tr><?php endforeach; ?>
   </tbody></table></div><?php endif; ?>

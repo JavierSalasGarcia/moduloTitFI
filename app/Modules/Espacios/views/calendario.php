@@ -86,11 +86,11 @@ $opcionEvento = static fn(array $ev): string => date('d/m', strtotime((string) $
     </section>
 
     <section class="tarjeta" aria-label="Horas del día">
-      <h2 style="margin-top:0;font-size:17px"><?= e(Agenda::DIAS[(int) $dia->format('N')] . ' ' . $dia->format('j') . ' de ' . $meses[(int) $dia->format('n')]) ?></h2>
+      <h2 style="margin-top:0;font-size:16px"><?= e(Agenda::DIAS[(int) $dia->format('N')] . ' ' . $dia->format('j') . ' de ' . $meses[(int) $dia->format('n')]) ?></h2>
       <?php if ($motivoDia !== null): ?>
         <p class="esp-sin-labores-aviso" role="note"><?= e(Agenda::avisoSinLabores($f, $motivoDia)) ?> Es día sin labores según el Calendario Escolar.</p>
       <?php elseif ($arrastra): ?>
-        <p class="texto-secundario" style="margin-top:0;font-size:13px">En el celular, mantén presionada una hora libre y arrastra para apartarla (con ratón, solo arrastra). Para deshacer la selección toca la ×. Igual sobre una ocupación tuya para liberar horas.</p>
+        <p class="texto-secundario" style="margin-top:0;font-size:14px">En el celular, mantén presionada una hora libre y arrastra para apartarla (con ratón, solo arrastra). Para deshacer la selección toca la ×. Igual sobre una ocupación tuya para liberar horas.</p>
       <?php endif; ?>
       <div class="esp-linea<?= $arrastra ? ' esp-editable' : '' ?><?= $motivoDia !== null ? ' esp-sin-labores' : '' ?>" id="esp-linea" data-total="<?= $total ?>" data-inicio="<?= $primerMinuto ?>"<?= $motivoDia !== null ? ' data-sin-labores="' . e(Agenda::avisoSinLabores($f, $motivoDia)) . '"' : '' ?>>
         <?php for ($i = 0; $i < $total; $i++): $m = $primerMinuto + $i * 30; ?>
@@ -229,7 +229,7 @@ $opcionEvento = static fn(array $ev): string => date('d/m', strtotime((string) $
       <?php $campo = 'usuario_id'; $url = url('espacios/personas'); $seleccion = []; $id = 'esp-autorizar'; $max = 1; $libre = 'correo'; $campoLibre = 'correo'; $valor = 'id';
       $placeholder = 'Escribe el nombre o correo…'; $etiqueta = 'Añadir persona';
       include $selector; $campoLibre = ''; ?>
-      <p class="texto-secundario" style="margin:4px 0 0;font-size:13px">Si aún no tiene cuenta, escribe su correo @uaemex.mx completo.</p>
+      <p class="texto-secundario" style="margin:4px 0 0;font-size:14px">Si aún no tiene cuenta, escribe su correo @uaemex.mx completo.</p>
       <button class="btn btn-primario btn-mini" type="submit" style="margin-top:8px">Añadir</button>
     </form>
     <form method="post" action="<?= url('espacios/admin/espacio/' . $sel . '/funciones') ?>" style="margin-top:12px;max-width:560px">

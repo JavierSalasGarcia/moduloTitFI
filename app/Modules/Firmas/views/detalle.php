@@ -1,6 +1,7 @@
 <?php use App\Core\Auth; ?>
 <p><a class="enlace" href="<?= url('firmas') ?>"><?= icono('flecha-izq', 14) ?> Volver a firmas</a></p>
 
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada.php', get_defined_vars()); ?>
 <div class="rejilla-detalle">
   <section class="card">
     <header class="tarjeta-cabecera columna-movil">
@@ -17,17 +18,6 @@
 
     <?php if (!empty($s['vence_en'])): ?>
       <p class="flash flash-alerta" role="note"><?= $s['estado'] === 'vencida' ? 'El plazo para firmar terminó el' : 'Se firma antes del' ?> <strong><?= e(date('d/m/Y', (int) strtotime((string) $s['vence_en']))) ?> a las <?= e(date('H:i', (int) strtotime((string) $s['vence_en']))) ?> h</strong>.</p>
-    <?php endif; ?>
-    <?php if ($s['modo'] === 'secuencial'): ?>
-      <div class="ruta-flujo">
-        <?php $ultimoOrden = null; foreach ($firmantes as $i => $f): ?>
-          <?php if ($ultimoOrden !== null && $f['orden'] !== $ultimoOrden): ?><?= icono('flecha-der', 16) ?><?php endif; ?>
-          <span title="Paso <?= (int) $f['orden'] ?>">
-            <?= $f['estado'] === 'firmado' ? icono('ok', 15) : ($f['estado'] === 'rechazado' ? icono('alerta', 15) : icono('usuario', 15)) ?>
-            <?= e($f['nombre']) ?>
-          </span>
-          <?php $ultimoOrden = $f['orden']; endforeach; ?>
-      </div>
     <?php endif; ?>
 
     <h3 class="subtitulo">Documentos</h3>
@@ -100,10 +90,10 @@
       <h3 class="subtitulo" id="lugar-firma">Dónde va tu firma</h3>
       <p class="texto-suave" style="margin:0 0 8px"><?= $miArea ? 'Tu firma se estampa en el recuadro verde, junto a tu nombre.' : 'Mueve el recuadro verde al lugar de tu firma y cambia su tamaño desde la esquina. Si el documento lleva tu firma en varios lugares, agrega un recuadro para cada uno: firmas una sola vez.' ?> Los recuadros grises son de quienes ya firmaron.</p>
       <?php foreach ($documentos as $vd): if ($vd['tipo'] !== 'hoja_firmas'): ?>
-        <h4 style="margin:12px 0 6px;font-size:15px"><?= e($vd['nombre']) ?></h4>
+        <h4 style="margin:12px 0 6px;font-size:16px"><?= e($vd['nombre']) ?></h4>
         <div class="visor-firma" data-doc="<?= (int) $vd['id'] ?>" data-pdf="<?= e(url_archivo('firmas/documento/' . $vd['id']) . ($vd['archivo_firmado'] ? '?v=firmado' : '')) ?>" data-ocupadas="<?= e((string) json_encode($lugares[(int) $vd['id']] ?? [], JSON_UNESCAPED_UNICODE)) ?>"
           style="max-height:65vh;overflow:auto;background:#e5e7eb;border:1px solid var(--gris-300,#cbd5e1);border-radius:10px;padding:10px;position:relative"><p class="texto-suave" style="margin:8px">Cargando el documento…</p></div>
-        <p class="texto-suave visor-estado" style="margin:6px 0 0;font-size:13px"></p>
+        <p class="texto-suave visor-estado" style="margin:6px 0 0;font-size:14px"></p>
         <?php if (!$miArea): ?><button type="button" class="btn btn-mini visor-otro" style="margin-top:8px">+ Firmar también en otro lugar</button><?php endif; ?>
       <?php endif; endforeach; ?>
     <?php endif; ?>
@@ -112,7 +102,7 @@
   <aside class="card">
     <?php if ($meToca): ?>
       <p class="texto-suave">Revisa los documentos y su huella del Algoritmo de Hash Seguro de 256 bits (SHA-256), que permite detectar cambios, antes de autorizar la firma.</p>
-      <header class="tarjeta-cabecera"><h2>¿Cómo vas a firmar?</h2></header>
+      <header class="tarjeta-cabecera" id="firmar"><h2>¿Cómo vas a firmar?</h2></header>
       <div role="radiogroup" aria-label="Tipo de firma" style="display:grid;gap:8px;margin-bottom:12px">
         <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;cursor:<?= $firmaElectronica ? 'pointer' : 'not-allowed' ?>;font-weight:400;<?= $firmaElectronica ? '' : 'opacity:.6;background:#f8fafc' ?>">
           <input type="radio" name="tipo-firma-doc" value="electronica" style="margin-top:4px"<?= $firmaElectronica ? '' : ' disabled' ?>><span><strong>Firma electrónica</strong><?= $firmaElectronica ? '' : ' <span class="chip">Aún no autorizada</span>' ?><br><small class="texto-suave"><?= $firmaElectronica ? 'Firma criptográfica PAdES con tu certificado individual y segundo factor.' : e(\App\Core\FirmaElectronica::AVISO) ?></small></span></label>
@@ -127,7 +117,7 @@
           <button class="btn btn-mini" type="button" id="pad-borrar-doc">Borrar</button>
           <button class="btn btn-mini" type="button" id="btn-celular-doc">Capturarla con mi celular (QR)</button>
         </div>
-        <p class="texto-suave" style="font-size:13px;margin:0 0 8px">Tu garabato se descarta al firmar, salvo que uses «Guardar este garabato» (si esa opción aparece bajo el lienzo). Se estampa en cada documento, en cada recuadro que ves en «Dónde va tu firma».</p>
+        <p class="texto-suave" style="font-size:14px;margin:0 0 8px">Tu garabato se descarta al firmar, salvo que uses «Guardar este garabato» (si esa opción aparece bajo el lienzo). Se estampa en cada documento, en cada recuadro que ves en «Dónde va tu firma».</p>
         <button type="button" class="btn btn-primario btn-bloque" id="btn-autografa-doc">Firmar con mi garabato</button>
         <p id="auto-estado-doc" role="status" aria-live="polite" class="texto-suave" style="margin:6px 0 0"></p>
       </div>

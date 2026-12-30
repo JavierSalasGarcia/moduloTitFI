@@ -266,3 +266,12 @@ function fecha_corta(string $ts): string
     $t = strtotime($ts);
     return sprintf('%02d %s %d, %02d:%02d', (int)date('d', $t), $meses[(int)date('n', $t) - 1], (int)date('Y', $t), (int)date('H', $t), (int)date('i', $t));
 }
+
+/** «jueves 15 de enero»; con el año solo si no es el actual. */
+function fecha_corta_dia(string $ts): string
+{
+    $dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    $meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    $t = (int) strtotime($ts);
+    return $dias[(int) date('w', $t)] . ' ' . (int) date('j', $t) . ' de ' . $meses[(int) date('n', $t) - 1] . (date('Y', $t) !== date('Y') ? ' de ' . date('Y', $t) : '');
+}

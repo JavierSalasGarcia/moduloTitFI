@@ -43,10 +43,10 @@ for ($i = 1; $i <= $cfg['suplentes']; $i++) { $etqs[] = 'Suplente' . ($cfg['supl
       <label>Hora de inicio
         <select name="hora" required data-hora data-sin-filtro><option value="">Elige primero el lugar</option></select></label>
     </div>
-    <?php if (!$puedeLinea): ?><p class="texto-secundario" style="font-size:13px"><?= e(ReglasExamen::textoEnLinea('licenciatura')) ?></p><?php endif; ?>
-    <p class="texto-secundario" style="font-size:13px" data-aviso></p>
+    <?php if (!$puedeLinea): ?><p class="texto-secundario" style="font-size:14px"><?= e(ReglasExamen::textoEnLinea('licenciatura')) ?></p><?php endif; ?>
+    <p class="texto-secundario" style="font-size:14px" data-aviso></p>
     <h4>Tu propuesta de sínodo</h4>
-    <p class="texto-secundario" style="font-size:13px">Propón <?= (int) $cfg['propietarios'] ?> sinodales propietarios y <?= (int) $cfg['suplentes'] ?> suplente(s). Busca por nombre o correo; el Coordinador de Docencia de tu licenciatura los ratificará o modificará. Tu coasesor, si lo tienes, no puede formar parte del sínodo.</p>
+    <p class="texto-secundario" style="font-size:14px">Propón <?= (int) $cfg['propietarios'] ?> sinodales propietarios y <?= (int) $cfg['suplentes'] ?> suplente(s). Busca por nombre o correo; el Coordinador de Docencia de tu licenciatura los ratificará o modificará. Tu coasesor, si lo tienes, no puede formar parte del sínodo.</p>
     <?php foreach ($etqs as $i => $et): ?>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px">
         <label style="flex:1 1 240px"><?= e($et) ?> · nombre

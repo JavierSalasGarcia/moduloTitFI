@@ -100,7 +100,7 @@
         var csrf = d.csrf, tieneGuardado = !!d.png;
         var barra = document.createElement('div');
         barra.className = 'trazo-guardado';
-        barra.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0;font-size:13px';
+        barra.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0;font-size:14px';
         var msg = document.createElement('span');
         function boton(texto, fn) {
           var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-mini'; b.textContent = texto;

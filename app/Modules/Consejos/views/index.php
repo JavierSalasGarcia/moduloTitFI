@@ -20,7 +20,7 @@ $estados = ['preparacion' => 'En preparación', 'academico' => 'Consejo Académi
 
   <?php if (!$reuniones): ?>
     <section class="tarjeta" style="text-align:center;padding:28px 16px">
-      <h2 style="margin:0 0 6px;font-size:18px">Aún no hay reuniones</h2>
+      <h2 style="margin:0 0 6px;font-size:16px">Aún no hay reuniones</h2>
       <p class="cns-sub">Crea la primera: se parte de los datos de la mesa (presidente, secretario y consejeros) y después agregas los casos.</p>
     </section>
   <?php else: ?>

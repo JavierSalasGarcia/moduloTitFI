@@ -9,11 +9,11 @@ use App\Core\Auth;
 .vt-p{padding:14px 16px;border-left:6px solid #c9d2c7}
 .vt-grabado{border-left-color:#2f5d3a}.vt-cambio{border-left-color:#b7791f}.vt-falta{border-left-color:#c9d2c7}
 .vt-grabando{border-left-color:#c62828;box-shadow:0 0 0 3px #c6282833}
-.vt-cab{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#55645a}
+.vt-cab{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#55645a}
 .vt-grabado .vt-estado{color:#2f5d3a;font-weight:700}.vt-cambio .vt-estado{color:#8a5a12;font-weight:700}
-.vt-texto{font-size:20px;line-height:1.55;margin:8px 0 12px}
+.vt-texto{font-size:24px;line-height:1.55;margin:8px 0 12px}
 .vt-acciones{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.vt-acciones .btn{min-height:52px;min-width:150px;font-size:17px}
+.vt-acciones .btn{min-height:52px;min-width:150px;font-size:16px}
 .vt-acciones .vt-grabar,.vt-acciones .vt-grabar:hover,.vt-acciones .vt-grabar:focus,.vt-acciones .vt-grabar:disabled{background:#c62828;border-color:#c62828;color:#fff}
 .vt-grabado .vt-acciones .vt-grabar,.vt-grabado .vt-acciones .vt-grabar:hover,.vt-grabado .vt-acciones .vt-grabar:focus{background:#fff;color:#c62828}
 .vt-grabando .vt-acciones .vt-grabar,.vt-grabando .vt-acciones .vt-grabar:hover,.vt-grabando .vt-acciones .vt-grabar:focus{background:#222;border-color:#222;color:#fff}
@@ -23,7 +23,7 @@ use App\Core\Auth;
 .vt-cuenta{position:fixed;inset:0;background:#000a;z-index:50;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .vt-cuenta span{font-size:40px;line-height:1;font-weight:800;color:#fff}
 .vt-nav{display:flex;justify-content:space-between;gap:10px}
-@media (max-width:600px){.vt-texto{font-size:19px}.vt-acciones .btn{flex:1 1 45%;min-width:0}}
+@media (max-width:600px){.vt-texto{font-size:16px}.vt-acciones .btn{flex:1 1 45%;min-width:0}}
 </style>
 <script>
 (function () {

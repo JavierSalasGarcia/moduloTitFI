@@ -21,10 +21,11 @@ $estadoSol = ['visto_bueno' => 'en la cartera de los Consejos', 'incorporada' =>
 .ta-tri{border:1px solid #e3e8e3;border-radius:10px;padding:10px;background:#fff}
 .ta-tri.vacio{background:#f6f7f6;color:#8a948b}
 .ta-tri h4{margin:0 0 6px;font-size:14px}
-.ta-tri p{margin:3px 0;font-size:13px}
+.ta-tri p{margin:3px 0;font-size:14px}
 .ta-barra{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#eef1ee;margin:8px 0 4px}
 .ta-barra span{display:block;height:100%;background:#2f6b3a}
 </style>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada_tarea.php', get_defined_vars()); ?>
 <p><a href="<?= e(url('metas')) ?>">← Metas del Plan de Desarrollo</a></p>
 
 <section class="tarjeta">
@@ -82,7 +83,7 @@ $estadoSol = ['visto_bueno' => 'en la cartera de los Consejos', 'incorporada' =>
     <?php foreach ($comision['miembros'] as $m): ?>
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed #eef1ee">
         <span><strong><?= e(Comisiones::PAPELES[$m['papel']]) ?>:</strong> <?= e((string) $m['nombre']) ?> <small class="texto-suave"><?= e((string) $m['email']) ?></small>
-          <span style="padding:1px 8px;border-radius:8px;font-size:12px;background:<?= $etq[$m['estado']][1] ?>"><?= e($etq[$m['estado']][0]) ?></span></span>
+          <span style="padding:1px 8px;border-radius:8px;font-size:14px;background:<?= $etq[$m['estado']][1] ?>"><?= e($etq[$m['estado']][0]) ?></span></span>
         <?php if ($administra && $est === 'abierta'): ?><span>
           <?= $accion('papel', ['usuario' => (int) $m['id'], 'papel' => $m['papel'] === 'responsable' ? 'colaborador' : 'responsable'], $m['papel'] === 'responsable' ? 'Hacer colaborador' : 'Hacer Responsable') ?>
           <?= $accion('quitar', ['usuario' => (int) $m['id']], 'Quitar') ?></span>

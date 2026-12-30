@@ -9,8 +9,8 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
           Carpeta de Teams vinculada:
         </div>
-        <span style="font-size: 13px; display: block; margin-top: 4px; font-weight: bold;"><?= e(basename($carpetaVinculada['ruta_relativa'])) ?></span>
-        <span style="font-size: 11px; display: block; word-break: break-all; color: var(--gris-600); margin-top: 2px;"><?= e($carpetaVinculada['ruta_relativa']) ?></span>
+        <span style="font-size: 14px; display: block; margin-top: 4px; font-weight: bold;"><?= e(basename($carpetaVinculada['ruta_relativa'])) ?></span>
+        <span style="font-size: 14px; display: block; word-break: break-all; color: var(--gris-600); margin-top: 2px;"><?= e($carpetaVinculada['ruta_relativa']) ?></span>
         <input type="hidden" name="teams_carpeta_id" value="<?= $carpetaVinculada['id'] ?>">
       </div>
     <?php endif; ?>
@@ -47,7 +47,7 @@
     </label>
 
     <label>Archivos Adjuntos (Uno o varios)
-      <input type="file" name="archivos[]" multiple style="margin-top: 6px; font-size: 13px; cursor: pointer; width: 100%;">
+      <input type="file" name="archivos[]" multiple style="margin-top: 6px; font-size: 14px; cursor: pointer; width: 100%;">
       <p class="ayuda-form">Puedes subir múltiples imágenes, PDFs o documentos comprimidos como soporte.</p>
     </label>
 

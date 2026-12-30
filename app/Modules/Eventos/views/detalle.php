@@ -10,10 +10,11 @@ $metodos = ['qr' => 'QR', 'clave' => 'Palabra clave', 'constancia' => 'Constanci
 <style>
 .card .badge{text-transform:none}.formulario input[type=url]{display:block;width:100%;box-sizing:border-box}
 .ev-post{float:right;max-width:240px;margin:0 0 12px 16px}.ev-post img{width:100%;border-radius:8px;border:1px solid var(--gris-100)}
-.ev-datos{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;font-size:13.5px;margin:10px 0}.ev-datos dt{font-weight:600}.ev-datos dd{margin:0}
+.ev-datos{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;font-size:14px;margin:10px 0}.ev-datos dt{font-weight:600}.ev-datos dd{margin:0}
 .ev-caja{border-top:1px solid var(--gris-100);margin-top:16px;padding-top:12px}
 @media(max-width:640px){.ev-post{float:none;max-width:100%;margin:0 0 12px}.ev-datos{grid-template-columns:1fr}}
 </style>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada_evento.php', get_defined_vars()); ?>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
   <a class="enlace" href="<?= url('eventos') ?>"><?= icono('flecha-izq', 14) ?> Volver</a>
   <?php if (!$concluido): ?><form method="post" action="<?= url('eventos/no-leido') ?>" style="margin:0"><input type="hidden" name="_csrf" value="<?= e(\App\Core\Auth::csrfToken()) ?>"><input type="hidden" name="tipo" value="evento"><input type="hidden" name="id" value="<?= (int) $ev['id'] ?>"><button class="btn btn-mini" type="submit">Marcar como no leído</button></form><?php endif; ?>
@@ -58,7 +59,7 @@ $metodos = ['qr' => 'QR', 'clave' => 'Palabra clave', 'constancia' => 'Constanci
   $paras = array_filter($destinatarios, fn($d) => $d['tipo'] === 'para');
   $ccs = array_filter($destinatarios, fn($d) => $d['tipo'] === 'cc');
   foreach (['Para' => $paras, 'CC' => $ccs] as $et => $lista): if (!$lista) { continue; } ?>
-    <p style="font-size:12px;margin:6px 0"><strong><?= $et ?>:</strong> <?php foreach ($lista as $d): ?><span class="badge"><?= $d['destinatario_type'] === 'departamento' ? '🏢' : '👤' ?> <?= e($d['destinatario_nombre']) ?></span> <?php endforeach; ?></p>
+    <p style="font-size:14px;margin:6px 0"><strong><?= $et ?>:</strong> <?php foreach ($lista as $d): ?><span class="badge"><?= $d['destinatario_type'] === 'departamento' ? '🏢' : '👤' ?> <?= e($d['destinatario_nombre']) ?></span> <?php endforeach; ?></p>
   <?php endforeach; ?>
 
   <?php if (!$concluido): ?>

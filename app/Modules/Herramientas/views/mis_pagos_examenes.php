@@ -6,11 +6,11 @@ use App\Modules\Herramientas\PagosExamenes;
 <style>
 .mpx-periodos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .mpx h2{margin:0 0 4px}
-.mpx-total{font-size:1.6rem;font-weight:700;margin:0}
+.mpx-total{font-size:24px;font-weight:700;margin:0}
 .mpx details{border-top:1px solid var(--gris-100,#e5e5e5)}
 .mpx summary{cursor:pointer;display:grid;grid-template-columns:1fr auto auto 18px;gap:4px 16px;align-items:center;padding:12px 4px;list-style:none}
 .mpx summary::-webkit-details-marker{display:none}
-.mpx summary::after{content:"›";font-size:1.3rem;line-height:1;text-align:center;transition:transform .15s}
+.mpx summary::after{content:"›";font-size:24px;line-height:1;text-align:center;transition:transform .15s}
 .mpx details[open] summary::after{transform:rotate(90deg)}
 .mpx summary small{display:block}
 .mpx summary b{white-space:nowrap;text-align:right}

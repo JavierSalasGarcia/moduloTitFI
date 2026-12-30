@@ -9,10 +9,11 @@ $acts = json_decode((string) $e['actividades'], true) ?: [];
 $tris = array_values(array_unique(array_map('intval', array_column($anio, 'trimestre'))));
 $metas = array_values(array_unique(array_map(static fn($p) => $p['meta_id'] . ': ' . $p['texto'], $anio)));
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada_proponer.php', get_defined_vars()); ?>
 <p><a href="<?= e(url('metas/catalogo')) ?>">← Catálogo de comisiones</a></p>
 
 <section class="tarjeta">
-  <?php if (!empty($numero)): ?><span style="display:inline-block;background:#1f5c3a;color:#fff;font-weight:700;font-size:22px;padding:4px 14px;border-radius:8px;margin:4px 0"><?= e($numero) ?></span><br><?php endif; ?>
+  <?php if (!empty($numero)): ?><span style="display:inline-block;background:#1f5c3a;color:#fff;font-weight:700;font-size:24px;padding:4px 14px;border-radius:8px;margin:4px 0"><?= e($numero) ?></span><br><?php endif; ?>
   <small class="texto-suave">Ficha <?= e($numero ?? '') ?> · código <?= e($codigo) ?> · Comisión <?= (int) $e['anio'] ?> · <?= e(Puestos::nombre($e['puesto'])) ?></small>
   <?php if ($acts): foreach ($acts as $a): ?>
     <h2 style="margin:8px 0 2px"><?= e((string) ($a['descripcion'] ?? '')) ?></h2>

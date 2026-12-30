@@ -24,12 +24,12 @@ $siglasTot = array_sum($estad['por_programa']);
       <?php foreach ($estad['descargas'] as $d): ?><tr><td><?= e(($d['grupo'] ? $d['grupo'] . ' · ' : '') . $d['etiqueta']) ?></td><td><?= (int) $d['total'] ?></td><td><?= (int) $d['personas'] ?></td></tr><?php endforeach; ?>
     </tbody></table>
   <?php endif; ?>
-  <p class="texto-suave" style="font-size:12px;margin:8px 0 0"><?= $estad['primera'] ? 'Primera apertura: ' . e(fecha_corta($estad['primera'])) . ' · última: ' . e(fecha_corta($estad['ultima'])) . ' · ' : 'Aún sin aperturas · ' ?><a href="<?= e(url('eventos/estadisticas')) ?>">Ver todos los avisos y eventos</a></p>
+  <p class="texto-suave" style="font-size:14px;margin:8px 0 0"><?= $estad['primera'] ? 'Primera apertura: ' . e(fecha_corta($estad['primera'])) . ' · última: ' . e(fecha_corta($estad['ultima'])) . ' · ' : 'Aún sin aperturas · ' ?><a href="<?= e(url('eventos/estadisticas')) ?>">Ver todos los avisos y eventos</a></p>
 </details>
 <style>
 .estad-caja{margin-top:16px;padding:16px 18px}.estad-caja summary{cursor:pointer;font-weight:700}
 .estad-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
 .estad-cifras div{background:#f6fbf8;border:1px solid #d7eadf;border-radius:10px;padding:10px 12px}
-.estad-cifras b{display:block;font-size:24px;color:var(--verde-900,#1f4d36)}.estad-cifras span{font-size:12.5px;color:#52606d}
-.estad-tabla{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}.estad-tabla th,.estad-tabla td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left}
+.estad-cifras b{display:block;font-size:24px;color:var(--verde-900,#1f4d36)}.estad-cifras span{font-size:14px;color:#52606d}
+.estad-tabla{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}.estad-tabla th,.estad-tabla td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left}
 </style>

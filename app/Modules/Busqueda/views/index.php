@@ -19,7 +19,7 @@ $datos = $r['datos']['items'] ?? [];
     <h2 class="subtitulo" style="margin-top:0">Lo que puedes abrir</h2>
     <p class="texto-suave">Estas son las opciones disponibles para tu cuenta. Escribe arriba para buscar entre ellas, en los avisos publicados y en las áreas responsables de cada trámite.</p>
     <?php foreach ($catalogo as $modulo => $lista): ?>
-      <h3 style="margin:16px 0 4px;font-size:15px"><?= e($modulo) ?></h3>
+      <h3 style="margin:16px 0 4px;font-size:16px"><?= e($modulo) ?></h3>
       <ul style="margin:0;padding-left:18px">
         <?php foreach ($lista as $e): ?>
           <li style="margin:4px 0"><a href="<?= e(url($e['ruta'])) ?>"><?= e($e['titulo']) ?></a><?php if ($e['descripcion'] !== ''): ?> <span class="texto-suave">— <?= e(mb_strimwidth($e['descripcion'], 0, 110, '…')) ?></span><?php endif; ?></li>

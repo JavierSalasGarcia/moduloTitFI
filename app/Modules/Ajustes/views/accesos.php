@@ -19,7 +19,7 @@
 <h3 style="margin-top:0">Radiografía de las cuentas</h3>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px">
 <?php foreach ([['Cuentas',$est['total']],['Activas',$est['activas']],['Correo verificado',$est['verificadas'].' ('.$pct($est['verificadas'],$est['total']).')'],['Activas sin verificar',$est['sin_verificar']],['Nuevas en 30 días',$est['nuevas_30']],['Con segundo factor',$est['con_2fa']],['Profesores enlazados',$est['profesores_enlazados'].' de '.$est['profesores_directorio']],['Dicen ser profesor (por confirmar)',$est['declaraciones']],['Sin programa asignado',$est['sin_programa']]] as [$t,$v]): ?>
-<div><small class="texto-suave"><?= e($t) ?></small><div style="font-size:22px;font-weight:700"><?= e((string)$v) ?></div></div>
+<div><small class="texto-suave"><?= e($t) ?></small><div style="font-size:24px;font-weight:700"><?= e((string)$v) ?></div></div>
 <?php endforeach; ?></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
 <div class="tabla-contenedor"><table class="tabla" data-no-tools><caption style="text-align:left;font-weight:700;padding-bottom:4px">Por licenciatura y posgrado</caption><thead><tr><th>Programa</th><th>Cuentas</th><th>Activas</th><th>Verificadas</th></tr></thead><tbody>

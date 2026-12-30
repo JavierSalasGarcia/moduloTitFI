@@ -99,7 +99,7 @@ foreach ($etapas as $et) {
         </div>
       </details>
       <?php endif; ?>
-      <p class="texto-secundario" style="margin:10px 0 0;font-size:13px"><a href="<?= url('titulacion/manuales') ?>">Compara las opciones: descarga sus manuales</a></p>
+      <p class="texto-secundario" style="margin:10px 0 0;font-size:14px"><a href="<?= url('titulacion/manuales') ?>">Compara las opciones: descarga sus manuales</a></p>
     </section>
     <?php endif; ?>
 
@@ -108,7 +108,7 @@ foreach ($etapas as $et) {
       <ol class="tit-momentos">
         <?php foreach ($momentos as $i => $mo): if (empty($asignadas[$i])) continue; ?>
           <li><strong><?= e($mo['t']) ?></strong><?= e($mo['f']) ?>
-            <span style="display:block;margin-top:2px;font-size:12.5px">Etapas: <?= e(implode(' · ', $asignadas[$i])) ?></span></li>
+            <span style="display:block;margin-top:2px;font-size:14px">Etapas: <?= e(implode(' · ', $asignadas[$i])) ?></span></li>
         <?php endforeach; ?>
       </ol>
     </section>
@@ -140,7 +140,7 @@ foreach ($etapas as $et) {
         <li>Expedición de título: $<?= number_format($costos['titulo']) ?></li>
         <li>Cada constancia de no adeudo: $<?= number_format($costos['constancia']) ?></li>
       </ul>
-      <p class="texto-secundario" style="font-size:12px">Sujetos a cambio según lo determine la UAEM.</p>
+      <p class="texto-secundario" style="font-size:14px">Sujetos a cambio según lo determine la UAEM.</p>
     </section>
   </aside>
 </div>

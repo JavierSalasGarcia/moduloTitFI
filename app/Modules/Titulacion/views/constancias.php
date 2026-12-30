@@ -52,7 +52,7 @@ include __DIR__ . '/_estilos.php';
           <tr>
             <td style="width:34px"><?php if ($revisable): ?><input type="checkbox" name="c[]" value="<?= e($c['token']) ?>" aria-label="Elegir <?= e($c['descripcion']) ?>"><?php endif; ?></td>
             <td><strong><?= e($c['descripcion']) ?></strong><br>
-              <span class="texto-secundario" style="font-size:13px"><?= e(Constancias::titulo((string) $c['tipo'])) ?> · <?= e(Constancias::nombreModalidad((string) $c['modalidad'])) ?> · <?= e($c['folio']) ?> · emite <?= e(Constancias::EMISORES[$c['emisor']] ?? '') ?></span></td>
+              <span class="texto-secundario" style="font-size:14px"><?= e(Constancias::titulo((string) $c['tipo'])) ?> · <?= e(Constancias::nombreModalidad((string) $c['modalidad'])) ?> · <?= e($c['folio']) ?> · emite <?= e(Constancias::EMISORES[$c['emisor']] ?? '') ?></span></td>
             <td style="width:190px;text-align:right;white-space:nowrap">
               <?php if (!$firmada): ?><span class="tit-chip rev">En firma</span><?php endif; ?>
               <?php if ($revisable): ?><a class="btn btn-mini" href="<?= url($c['ver']) ?>" target="_blank" rel="noopener" <?= $firmada ? '' : 'title="Versión sin firma, para revisarla antes de firmar"' ?>><?= $firmada ? 'Ver' : 'Ver sin firma' ?></a><?php endif; ?>

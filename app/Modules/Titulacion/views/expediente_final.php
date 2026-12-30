@@ -8,10 +8,11 @@ $estado = $exp['estado'] ?? 'en_integracion';
 $editable = $elegible && $estado === 'en_integracion';
 $chips = ['ok' => ['ok', 'Cumple'], 'no_aplica' => ['na', 'No aplica'], 'falta' => ['mal', 'Falta']];
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada_expediente.php', get_defined_vars()); ?>
 <div class="tit-cabecera">
   <div>
     <p class="texto-secundario" style="margin:0"><a href="<?= url('titulacion/expedientes') ?>">← Expedientes para Servicios Escolares</a></p>
-    <h1>Verificación final · <?= e($t['folio']) ?></h1>
+    <h2>Verificación final · <?= e($t['folio']) ?></h2>
     <p class="texto-secundario"><?= e((string) $t['alumno_nombre']) ?> · <?= e($modalidad['nombre'] ?? $t['modalidad']) ?> · Resultado: <strong><?= e(\App\Modules\Titulacion\Catalogo::nombreResultado((string) $t['resultado'])) ?></strong>
       · <a href="<?= url('titulacion/gestion/' . (int) $t['id']) ?>">Ver el trámite</a></p>
   </div>

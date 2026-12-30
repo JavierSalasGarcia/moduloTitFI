@@ -85,7 +85,7 @@ $accion = $nuevo ? 'consejos/reunion/' . $r['id'] . '/asunto' : 'consejos/asunto
   </form>
   <?php if (!empty($adjuntos)): ?>
   <section class="tarjeta">
-    <h2 style="margin:0 0 4px;font-size:18px">Documentos del caso</h2>
+    <h2 style="margin:0 0 4px;font-size:16px">Documentos del caso</h2>
     <?php $lista = $adjuntos; $quitar = true; include __DIR__ . '/_adjuntos_lista.php'; ?>
   </section>
   <?php endif; ?>

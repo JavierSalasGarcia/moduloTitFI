@@ -14,7 +14,7 @@
 
     <ol aria-label="Progreso del inicio de sesión" style="display:flex;list-style:none;padding:0;margin:20px 0;gap:8px">
       <?php foreach ([1 => 'Correo', 2 => 'Contraseña', 3 => 'Verificación'] as $numero => $etiqueta): ?>
-        <li id="progreso-<?= $numero ?>" style="flex:1;text-align:center;font-size:11px;color:var(--gris-400);border-bottom:2px solid var(--gris-100);padding-bottom:7px">
+        <li id="progreso-<?= $numero ?>" style="flex:1;text-align:center;font-size:14px;color:var(--gris-400);border-bottom:2px solid var(--gris-100);padding-bottom:7px">
           <?= $numero ?>. <?= e($etiqueta) ?>
         </li>
       <?php endforeach; ?>
@@ -54,7 +54,7 @@
     <section id="paso-clave" aria-labelledby="titulo-clave" hidden>
       <form class="formulario" id="form-clave">
         <button type="button" class="enlace" data-reiniciar style="background:none;border:0;padding:0;cursor:pointer">← Cambiar correo</button>
-        <h2 id="titulo-clave" style="font-size:17px;margin:14px 0 6px">Ahora, tu contraseña</h2>
+        <h2 id="titulo-clave" style="font-size:16px;margin:14px 0 6px">Ahora, tu contraseña</h2>
         <p class="texto-suave">Cuenta: <strong id="correo-confirmado"></strong></p>
         <label for="clave-login">Contraseña de Traza FI</label>
         <input type="password" id="clave-login" name="clave" required maxlength="1024" autocomplete="current-password" placeholder="••••••••">
@@ -74,9 +74,9 @@
     <section id="paso-mfa" aria-labelledby="titulo-mfa" hidden>
       <div class="formulario">
         <button type="button" class="enlace" data-reiniciar style="background:none;border:0;padding:0;cursor:pointer">← Empezar de nuevo</button>
-        <h2 id="titulo-mfa" style="font-size:17px;margin:14px 0 6px">Verificación en dos pasos</h2>
+        <h2 id="titulo-mfa" style="font-size:16px;margin:14px 0 6px">Verificación en dos pasos</h2>
         <p class="texto-suave">Tu contraseña ya fue validada. Completa ahora un segundo factor.</p>
-        <div id="aviso-configurar-mfa" style="display:none;background:#fffbeb;border:1px solid #f3d58b;color:#8a5600;padding:12px;border-radius:6px;font-size:12.5px;line-height:1.45;margin:12px 0">
+        <div id="aviso-configurar-mfa" style="display:none;background:#fffbeb;border:1px solid #f3d58b;color:#8a5600;padding:12px;border-radius:6px;font-size:14px;line-height:1.45;margin:12px 0">
           Al entrar, registra tu huella/rostro o aplicación autenticadora desde <strong>Menú → Mi seguridad</strong>. Traza FI no almacena tu huella; el dispositivo conserva la llave.
         </div>
         <div id="metodos-mfa" style="display:grid;gap:9px;margin-top:14px">
@@ -88,19 +88,19 @@
         <div id="panel-codigo" hidden style="margin-top:16px">
           <p id="instruccion-codigo" class="texto-suave"></p>
           <label for="codigo-mfa">Código de 6 dígitos</label>
-          <input type="text" id="codigo-mfa" inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]{6,7}" placeholder="000 000" style="text-align:center;font-size:18px;letter-spacing:4px;font-weight:600">
+          <input type="text" id="codigo-mfa" inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]{6,7}" placeholder="000 000" style="text-align:center;font-size:16px;letter-spacing:4px;font-weight:600">
           <button type="button" class="btn btn-primario btn-bloque" id="btn-verificar-codigo" style="margin-top:12px">Verificar y entrar</button>
           <button type="button" class="btn btn-bloque" id="btn-otro-metodo" style="margin-top:8px;background:transparent">Elegir otro método</button>
         </div>
       </div>
     </section>
 
-    <div style="text-align:center;margin-top:20px;font-size:12px"><a href="<?= url('registro') ?>">Crear mi cuenta</a> · <a href="<?= url('registro/egresado') ?>">Egresado sin correo institucional</a></div>
-    <details style="margin-top:18px;font-size:11px;color:var(--gris-500)">
+    <div style="text-align:center;margin-top:20px;font-size:14px"><a href="<?= url('registro') ?>">Crear mi cuenta</a> · <a href="<?= url('registro/egresado') ?>">Egresado sin correo institucional</a></div>
+    <details style="margin-top:18px;font-size:14px;color:var(--gris-500)">
       <summary>Aviso sobre datos biométricos</summary>
       <p>Traza FI no recibe ni almacena imágenes de huellas o rostros. Windows Hello, Touch ID, Face ID o el bloqueo del dispositivo verifican tu identidad localmente y entregan únicamente una firma criptográfica.</p>
     </details>
-    <p style="margin-top:10px;font-size:11px"><a href="<?= url('assets/docs/aviso-de-privacidad.pdf') ?>" target="_blank" rel="noopener">Aviso de Privacidad Integral (UAEMEX)</a> · <a href="<?= url('acerca') ?>">Acerca de Traza FI</a></p>
+    <p style="margin-top:10px;font-size:14px"><a href="<?= url('assets/docs/aviso-de-privacidad.pdf') ?>" target="_blank" rel="noopener">Aviso de Privacidad Integral (UAEMEX)</a> · <a href="<?= url('acerca') ?>">Acerca de Traza FI</a></p>
   </div>
 </div>
 

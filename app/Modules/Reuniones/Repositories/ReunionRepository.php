@@ -257,10 +257,21 @@ final class ReunionRepository
         return $stmt->rowCount() > 0;
     }
 
+    /** Conteos para la ruta de la reunión: invitados (sin quien preside), cuántos respondieron y minutas. Sin nombres. */
+    public function avance(int $reunionId): array
+    {
+        return (array) Database::una(
+            "SELECT COUNT(*) AS total, COALESCE(SUM(respondio_en IS NOT NULL), 0) AS respondieron,
+                    (SELECT COUNT(*) FROM reuniones_minutas WHERE reunion_id = ?) AS minutas
+               FROM reuniones_participantes WHERE reunion_id = ? AND tipo <> 'organizador' AND estado_invitacion <> 'revocada'", [$reunionId, $reunionId]
+        );
+    }
+
     public function invitacionExterna(string $token): ?array
     {
         return Database::una(
             'SELECT r.id, r.asunto, r.descripcion, r.estado, r.rango_inicio, r.rango_fin,
+                    r.fecha_confirmada, r.hora_confirmada_inicio, r.hora_confirmada_fin,
                     r.organizador_id, u.email AS organizador_correo,
                     p.id AS participante_id, p.usuario_id, p.correo, p.nombre,
                     (SELECT COUNT(*) FROM reuniones_participantes WHERE reunion_id = r.id) AS participantes

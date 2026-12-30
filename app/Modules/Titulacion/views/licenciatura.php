@@ -29,7 +29,7 @@ $listaOpciones = static function (array $grupo): void { ?>
 
 <?php if (count($abiertos) > 1): ?>
 <section class="tit-aviso tit-dos-abiertos" aria-labelledby="tit-dos-t">
-  <h2 id="tit-dos-t" style="margin:0 0 4px;font-size:18px">Tienes más de un trámite abierto</h2>
+  <h2 id="tit-dos-t" style="margin:0 0 4px;font-size:16px">Tienes más de un trámite abierto</h2>
   <p style="margin:0 0 8px">Ahora solo puede seguir una modalidad. Elige cuál dejas; la que quede será la que continúes. Si nadie más intervino en la que dejas, se borrará; si no, pasará a «Abandonadas».</p>
   <?php foreach ($abiertos as $x): $mx = $modalidades[$x['modalidad']] ?? ['nombre' => $x['modalidad']]; ?>
     <div class="tit-aband">

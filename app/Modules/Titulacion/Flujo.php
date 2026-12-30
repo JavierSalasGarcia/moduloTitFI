@@ -253,6 +253,29 @@ final class Flujo
             . implode('; ', $etapa['sin_cotejo']) . '. Los originales se llevan al Departamento de Titulación; también puede llevarlos un amigo o familiar.';
     }
 
+    /** Nombre corto de la etapa para la ruta de la portada. «fecha» es el examen definitivo o, sin trabajo escrito, la toma de protesta. */
+    public static function nombreCorto(array $e, string $tipo): string
+    {
+        return ['datos' => 'Tus datos', 'solicitud' => 'Solicitud', 'ceneval' => 'EGEL', 'estudios' => 'Estudios', 'protesta' => 'Documentos', 'protocolo' => 'Protocolo',
+            'desarrollo' => 'Trabajo escrito', 'revision' => 'Examen previo', 'sustentacion' => 'Voto aprobatorio', 'final' => 'Documentos',
+            'fecha' => $tipo === 'con_trabajo' ? 'Examen definitivo' : 'Toma de protesta', 'resultado' => 'Resultado'][$e['clave']] ?? (string) $e['titulo'];
+    }
+
+    /** A quién le toca la etapa actual, en el mismo orden que `paso()`. Del protocolo solo dice «Comité de titulación» (doble ciego). */
+    public static function quienSigue(array $e): string
+    {
+        return match (true) {
+            !empty($e['egel_aun_no']), !$e['propia_ok'], $e['rechazados'] > 0, !empty($e['por_enviar']) => 'Pasante',
+            $e['por_firmas_ext'] > 0 => 'Quienes firman',
+            $e['faltan'] > 0, !empty($e['sin_cotejo']), !empty($e['agenda']) && empty($e['hito']) => 'Pasante',
+            $e['por_validar'] > 0 => $e['clave'] === 'protocolo' ? 'Comité de titulación' : 'Titulación',
+            $e['por_firmar'] > 0 => 'Subdirección Académica',
+            !$e['personal_ok'] && !empty($e['hito']) && !empty($e['entrega_asignacion']) => 'Coordinación de Docencia',
+            !$e['personal_ok'] && !empty($e['entrega_por_firmar']) => $e['clave'] === 'protocolo' ? 'Jefatura y Subdirección' : 'Subdirección Académica',
+            default => 'Titulación',
+        };
+    }
+
     /** Qué sigue en la etapa actual, y de quién es el turno. */
     private static function paso(array $e): array
     {

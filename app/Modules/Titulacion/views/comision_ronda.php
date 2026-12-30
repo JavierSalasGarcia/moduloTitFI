@@ -10,6 +10,7 @@ $etiquetas = ['aprobado' => 'Propone aprobar', 'no_aprobado' => 'Propone no apro
 $correccion = (int) $r['numero'] > 1;
 $vuelta = Mensajes::ordinal((int) $r['numero']);
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada_ronda.php', get_defined_vars()); ?>
 <div class="tit-cabecera"><div>
   <p class="texto-secundario" style="margin:0"><a href="<?= url('titulacion/comision') ?>">← Mi comité de revisión</a></p>
   <h2 style="margin:4px 0"><?= e($r['alumno_nombre']) ?> · <?= e($r['folio']) ?> <small class="texto-secundario">(<?= e($vuelta) ?> vuelta<?= $correccion ? ', versión corregida' : '' ?>)</small></h2>
@@ -59,7 +60,7 @@ $vuelta = Mensajes::ordinal((int) $r['numero']);
     <?php endforeach; ?>
     </tbody>
   </table></div>
-  <p class="texto-secundario" style="font-size:13px">Verde: del día 0 al <?= (int) $dias ?> hábil desde la asignación. Rojo: a partir del día <?= (int) $dias + 1 ?>; ese día la plataforma envía sola un recordatorio (correo y bandeja) a quien no ha terminado, con copia para ti, y lo repite cada 3 días. También puedes enviarlo tú con el botón.</p>
+  <p class="texto-secundario" style="font-size:14px">Verde: del día 0 al <?= (int) $dias ?> hábil desde la asignación. Rojo: a partir del día <?= (int) $dias + 1 ?>; ese día la plataforma envía sola un recordatorio (correo y bandeja) a quien no ha terminado, con copia para ti, y lo repite cada 3 días. También puedes enviarlo tú con el botón.</p>
   <?php endif; ?>
 
   <?php $libres = array_filter($miembros, static fn(array $m): bool => !in_array((int) $m['id'], array_map('intval', $asignados), true)); $faltan = $maxRevisores - count($activas); ?>
@@ -68,26 +69,26 @@ $vuelta = Mensajes::ordinal((int) $r['numero']);
   <?php if ($modo === 'manual' || $completar): ?>
     <form class="formulario" method="post" action="<?= url($base . '/asignar-manual') ?>">
       <input type="hidden" name="_csrf" value="<?= $csrf ?>">
-      <p class="texto-secundario" style="font-size:13px"><strong><?= $modo === 'manual' ? 'Elección manual: este comité no tiene integrantes fijos de dónde sortear.' : 'Ya no queda ningún integrante del comité disponible: completa a mano.' ?></strong> Escribe el nombre o el correo del profesor y elígelo de la lista (se busca entre todas las cuentas de profesorado y personal). Elige <?= $activas ? 'hasta ' . $faltan : $maxRevisores ?>. No puede ser la asesoría del pasante.</p>
+      <p class="texto-secundario" style="font-size:14px"><strong><?= $modo === 'manual' ? 'Elección manual: este comité no tiene integrantes fijos de dónde sortear.' : 'Ya no queda ningún integrante del comité disponible: completa a mano.' ?></strong> Escribe el nombre o el correo del profesor y elígelo de la lista (se busca entre todas las cuentas de profesorado y personal). Elige <?= $activas ? 'hasta ' . $faltan : $maxRevisores ?>. No puede ser la asesoría del pasante.</p>
       <?php
       $campo = 'revisores[]'; $url = $buscador; $seleccion = []; $id = 'revisores-manual'; $max = $faltan; $libre = false; $valor = 'id';
       $placeholder = 'Escribe el nombre o correo del revisor…'; $etiqueta = 'Revisores del protocolo ' . $r['folio'];
       include dirname(__DIR__, 3) . '/Views/selector_personas.php';
       ?>
-      <p class="texto-secundario" style="font-size:13px">Cada persona recibe por correo un enlace personal para ver el protocolo en PDF (sin iniciar sesión) y tiene <strong><?= (int) $dias ?> días hábiles</strong> (hasta el <strong><?= e($limite) ?></strong> si se envía hoy). Para firmar su revisión debe entrar a Traza FI con su cuenta.</p>
+      <p class="texto-secundario" style="font-size:14px">Cada persona recibe por correo un enlace personal para ver el protocolo en PDF (sin iniciar sesión) y tiene <strong><?= (int) $dias ?> días hábiles</strong> (hasta el <strong><?= e($limite) ?></strong> si se envía hoy). Para firmar su revisión debe entrar a Traza FI con su cuenta.</p>
       <div class="acciones-formulario"><button class="btn btn-primario" type="submit">Enviar a revisión</button></div>
     </form>
   <?php elseif (!$libres): ?><p class="texto-secundario">Todos los integrantes activos del comité ya tienen asignación.</p>
   <?php else: ?>
     <form class="formulario" method="post" action="<?= url($base . '/asignar') ?>">
       <input type="hidden" name="_csrf" value="<?= $csrf ?>">
-      <p class="texto-secundario" style="font-size:13px"><strong>Propuesta de la plataforma:</strong> sorteo al azar entre los integrantes que menos revisiones llevan, para que a todos les toque casi lo mismo<?= $anteriores ? ' (en una vuelta corregida se propone primero a quienes revisaron la anterior)' : '' ?>. Se marcaron los propuestos: apruébala tal cual con «Enviar a revisión» o cambia las casillas. Elige <?= $activas ? 'hasta ' . $faltan : $maxRevisores ?>.</p>
+      <p class="texto-secundario" style="font-size:14px"><strong>Propuesta de la plataforma:</strong> sorteo al azar entre los integrantes que menos revisiones llevan, para que a todos les toque casi lo mismo<?= $anteriores ? ' (en una vuelta corregida se propone primero a quienes revisaron la anterior)' : '' ?>. Se marcaron los propuestos: apruébala tal cual con «Enviar a revisión» o cambia las casillas. Elige <?= $activas ? 'hasta ' . $faltan : $maxRevisores ?>.</p>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px">
         <?php foreach ($libres as $m): $bloqueado = in_array(strtolower((string) $m['email']), $excluidos, true); ?>
           <label style="display:flex;gap:8px;align-items:flex-start;<?= $bloqueado ? 'opacity:.5' : '' ?>"><input type="checkbox" name="miembros[]" value="<?= (int) $m['id'] ?>" <?= in_array((int) $m['id'], $propuesta, true) ? 'checked' : '' ?> <?= $bloqueado ? 'disabled' : '' ?>> <span><strong><?= e($m['nombre']) ?></strong><?= $m['rol'] === 'encargado' ? ' <small>(responsable)</small>' : '' ?><br><span class="texto-secundario"><?= e($m['email']) ?> · lleva <?= (int) ($carga[(int) $m['id']] ?? 0) ?> revisión(es), <?= (int) ($enCurso[(int) $m['id']] ?? 0) ?> pendiente(s)<?= $bloqueado ? ' · es asesor de este pasante' : '' ?></span></span></label>
         <?php endforeach; ?>
       </div>
-      <p class="texto-secundario" style="font-size:13px">Cada persona recibe por correo un enlace personal para ver el protocolo en PDF (sin iniciar sesión) y tiene <strong><?= (int) $dias ?> días hábiles</strong> (hasta el <strong><?= e($limite) ?></strong> si se envía hoy). Para firmar su revisión debe entrar a Traza FI.</p>
+      <p class="texto-secundario" style="font-size:14px">Cada persona recibe por correo un enlace personal para ver el protocolo en PDF (sin iniciar sesión) y tiene <strong><?= (int) $dias ?> días hábiles</strong> (hasta el <strong><?= e($limite) ?></strong> si se envía hoy). Para firmar su revisión debe entrar a Traza FI.</p>
       <div class="acciones-formulario"><button class="btn btn-primario" type="submit">Enviar a revisión</button></div>
     </form>
     <form method="post" action="<?= url($base . '/proponer') ?>" style="margin-top:8px"><input type="hidden" name="_csrf" value="<?= $csrf ?>"><button class="btn btn-mini" type="submit">Sortear otra propuesta</button></form>
@@ -105,7 +106,7 @@ $vuelta = Mensajes::ordinal((int) $r['numero']);
       <div style="margin:0 0 12px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
           <strong>Revisor <?= (int) $rv['n'] ?> · <?= e($rv['miembro_nombre']) ?></strong>
-          <span><span class="texto-secundario" style="font-size:12px"><?= e($etiquetas[$rv['propuesta']] ?? '') ?><?php foreach ($rv['adjuntos'] as $j): ?> · <a href="<?= url(\App\Modules\Titulacion\Services\Archivos::url('revision_anexo', (int) $j['id'])) ?>" target="_blank" rel="noopener">Anexo: <?= e($j['nombre']) ?></a><?php endforeach; ?></span>
+          <span><span class="texto-secundario" style="font-size:14px"><?= e($etiquetas[$rv['propuesta']] ?? '') ?><?php foreach ($rv['adjuntos'] as $j): ?> · <a href="<?= url(\App\Modules\Titulacion\Services\Archivos::url('revision_anexo', (int) $j['id'])) ?>" target="_blank" rel="noopener">Anexo: <?= e($j['nombre']) ?></a><?php endforeach; ?></span>
             <button class="btn btn-mini" type="button" data-editar="rv<?= (int) $rv['id'] ?>">Editar</button></span>
         </div>
         <textarea id="rv<?= (int) $rv['id'] ?>" name="revisor[<?= (int) $rv['id'] ?>]" rows="6" readonly data-revisor="<?= (int) $rv['n'] ?>" data-nombre="<?= e($rv['miembro_nombre']) ?>" style="width:100%;background:var(--gris-050,#f8fafc)"><?= e($rv['texto']) ?></textarea>
@@ -131,13 +132,13 @@ $vuelta = Mensajes::ordinal((int) $r['numero']);
     <div data-si="aprobado" hidden>
       <label>Observaciones del oficio de aprobación del tema
         <textarea name="obs_oficio" rows="5" maxlength="1500"><?= e($obsOficio) ?></textarea></label>
-      <p class="texto-secundario" style="font-size:13px">El pasante recibirá un mensaje de aprobación. El oficio pasa al Vo. Bo. de la Jefatura de Evaluación Profesional y a la firma de la Subdirección; se avisa al pasante, a la Jefatura y a la Subdirección, y se generan las constancias de quienes revisaron.</p>
+      <p class="texto-secundario" style="font-size:14px">El pasante recibirá un mensaje de aprobación. El oficio pasa al Vo. Bo. de la Jefatura de Evaluación Profesional y a la firma de la Subdirección; se avisa al pasante, a la Jefatura y a la Subdirección, y se generan las constancias de quienes revisaron.</p>
     </div>
 
     <?php if ($nivelFirma === 'pades'): ?>
       <label>Código de 6 dígitos de tu app de autenticación (firma PAdES del dictamen) <input type="text" name="codigo_2fa" inputmode="numeric" maxlength="6" required style="max-width:200px"></label>
     <?php else: ?>
-      <p class="texto-secundario" style="font-size:13px">Al enviar se genera el dictamen en PDF firmado con tu sello electrónico (nombre, fecha y huella del documento).</p>
+      <p class="texto-secundario" style="font-size:14px">Al enviar se genera el dictamen en PDF firmado con tu sello electrónico (nombre, fecha y huella del documento).</p>
     <?php endif; ?>
     <div class="acciones-formulario"><button class="btn btn-primario" type="submit">Enviar</button></div>
   </form>
@@ -148,7 +149,7 @@ $vuelta = Mensajes::ordinal((int) $r['numero']);
       <input type="hidden" name="_csrf" value="<?= $csrf ?>"><input type="hidden" name="volver" value="<?= e($base) ?>">
       <label>Asunto <input type="text" name="asunto" maxlength="200" required value="<?= e($plantilla['asunto']) ?>"></label>
       <label>Cuerpo <textarea name="cuerpo" rows="12" required data-plantilla><?= e($plantilla['cuerpo']) ?></textarea></label>
-      <p class="texto-secundario" style="font-size:13px">Marcadores: <?= e(implode(' ', Mensajes::MARCAS)) ?>. {observaciones} se sustituye por la compilación de los revisores.</p>
+      <p class="texto-secundario" style="font-size:14px">Marcadores: <?= e(implode(' ', Mensajes::MARCAS)) ?>. {observaciones} se sustituye por la compilación de los revisores.</p>
       <div class="acciones-formulario" style="gap:8px">
         <button class="btn btn-primario btn-mini" type="submit" name="accion" value="guardar">Guardar plantilla</button>
         <?php if ($plantilla['propia']): ?><button class="btn btn-mini" type="submit" name="accion" value="restablecer" formnovalidate>Restablecer la original</button><?php endif; ?>

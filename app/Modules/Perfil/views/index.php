@@ -2,7 +2,7 @@
 $rolEtiquetas=['admin'=>'Administración','titular'=>'Titular','operativo'=>'Operativo','coordinador'=>'Coordinador','profesor'=>'Profesor','alumno'=>'Alumno','bibliotecario'=>'Bibliotecario'];
 $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_fin']>=date('Y-m-d'));
 ?>
-<style>.perfil-cabecera{display:flex;gap:16px;align-items:center;margin-bottom:18px}.perfil-avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--verde-900);color:white;font-size:22px;font-weight:700}.perfil-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.perfil-lista{margin:0;padding:0;list-style:none}.perfil-lista li{padding:11px 0;border-bottom:1px solid var(--gris-100)}.perfil-lista li:last-child{border-bottom:0}.perfil-estado{font-size:11px;border-radius:12px;padding:2px 7px;background:#e8f5e9;color:#2e7d32}.perfil-estado.hist{background:#f1f5f9;color:#64748b}@media(max-width:760px){.perfil-grid{grid-template-columns:1fr}}</style>
+<style>.perfil-cabecera{display:flex;gap:16px;align-items:center;margin-bottom:18px}.perfil-avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--verde-900);color:white;font-size:24px;font-weight:700}.perfil-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.perfil-lista{margin:0;padding:0;list-style:none}.perfil-lista li{padding:11px 0;border-bottom:1px solid var(--gris-100)}.perfil-lista li:last-child{border-bottom:0}.perfil-estado{font-size:14px;border-radius:12px;padding:2px 7px;background:#e8f5e9;color:#2e7d32}.perfil-estado.hist{background:#f1f5f9;color:#64748b}@media(max-width:760px){.perfil-grid{grid-template-columns:1fr}}</style>
 <section class="card" style="padding:22px;margin-bottom:18px">
   <div class="perfil-cabecera"><div class="perfil-avatar"><?= e(mb_strtoupper(mb_substr($usuarioPerfil['nombre'],0,1))) ?></div><div><h2 style="margin:0"><?= e($usuarioPerfil['nombre']) ?></h2><p class="texto-suave" style="margin:4px 0 0"><?= e($usuarioPerfil['email']) ?> · <?= e($rolEtiquetas[$usuarioPerfil['rol']]??$usuarioPerfil['rol']) ?></p></div></div>
   <div class="perfil-grid"><div><strong>Departamento o adscripción</strong><p><?= e($usuarioPerfil['departamento']?:'Sin adscripción registrada') ?></p></div><div><strong>Programa principal</strong><p><?= e($usuarioPerfil['programa']?:'Sin programa principal') ?></p></div></div>
@@ -267,7 +267,7 @@ $vigente=fn($r)=>(int)$r['activo']===1 && (empty($r['fecha_fin']) || $r['fecha_f
   </form>
 </section>
 <section class="card perfil-app" id="app" style="padding:18px 20px;margin-bottom:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
-  <span aria-hidden="true" style="font-size:34px">📱</span>
+  <span aria-hidden="true" style="font-size:40px">📱</span>
   <div style="flex:1 1 260px"><h3 style="margin:0 0 4px">Traza FI en tu teléfono</h3>
     <p class="texto-suave" style="margin:0">Instálala como app en Android o iPhone y recibe notificaciones de avisos, exámenes, eventos y de tu bandeja.<?php $nDisp = \App\Modules\Notificaciones\Push::dispositivos((int) $usuarioPerfil['id']); ?><?= $nDisp ? ' <strong>Activas en ' . $nDisp . ' dispositivo' . ($nDisp > 1 ? 's' : '') . '.</strong>' : '' ?></p></div>
   <a class="btn btn-primario" href="<?= e(url('notificaciones/app')) ?>">Cómo instalarla y activar notificaciones</a>

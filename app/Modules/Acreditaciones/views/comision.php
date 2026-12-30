@@ -15,6 +15,7 @@ $avisos = ['enviar' => 'Se envía una sola vez con los ' . count($criterios) . '
 $opciones = array_values(array_unique(array_merge($anios, Seguimiento::anios(), [$anio])));
 sort($opciones);
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada_comision.php', get_defined_vars()); ?>
 <p><a class="enlace" href="<?= e(url('acreditaciones/programa/' . $programa['id'] . '?perfil=' . $perfil['clave'])) ?>"><?= e($programa['nombre']) ?> · <?= e($perfil['siglas']) ?></a></p>
 <p class="acr-linea"><span>Año de comisión:</span>
   <?php foreach ($opciones as $a): ?><a class="btn btn-mini<?= $a === $anio ? ' btn-primario' : '' ?>" href="<?= e(url($base . '?anio=' . $a)) ?>"><?= (int) $a ?></a><?php endforeach; ?>

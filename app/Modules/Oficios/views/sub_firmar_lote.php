@@ -12,7 +12,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
 <section class="card sin-relleno">
   <div style="padding:14px 16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between">
     <div>
-      <h2 style="margin:0 0 2px;font-size:18px">Cola de firma</h2>
+      <h2 style="margin:0 0 2px;font-size:16px">Cola de firma</h2>
       <p class="texto-suave" style="margin:0"><span id="lt-cuenta">0</span> seleccionados de <?= count($cola) ?> · se firman en orden de número.<?= count($grupos) > 1 ? ' Marca un lote completo o ábrelo para elegir sus oficios.' : '' ?></p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -51,7 +51,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
 </section>
 
 <section class="card" id="selector-firma">
-  <h3 style="margin:0 0 8px;font-size:18px">¿Cómo vas a firmar la selección?</h3>
+  <h3 style="margin:0 0 8px;font-size:16px">¿Cómo vas a firmar la selección?</h3>
   <div role="radiogroup" aria-label="Tipo de firma" style="display:grid;gap:8px;max-width:620px">
     <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;cursor:pointer;font-weight:400">
       <input type="radio" name="tipo-firma" value="efirma"<?= $efirmaOk ? ' checked' : ' disabled' ?> style="margin-top:4px"><span><strong>Firma electrónica (e.firma del SAT)</strong><?= $efirmaOk ? '' : ' <span class="chip">Aún no autorizada</span><br><small class="texto-suave">' . e(\App\Core\FirmaElectronica::AVISO) . '</small>' ?></span></label>
@@ -61,7 +61,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
 </section>
 
 <section class="card" id="bloque-firma"<?= $efirmaOk ? '' : ' hidden' ?>>
-  <h3 style="margin:0 0 6px;font-size:18px">Firmar la selección con tu e.firma (SAT)</h3>
+  <h3 style="margin:0 0 6px;font-size:16px">Firmar la selección con tu e.firma (SAT)</h3>
   <p style="margin:0 0 10px;background:#f3f8f3;border:1px solid var(--gris-100,#dfe6e0);border-radius:8px;padding:10px 12px">
     <strong>Tu llave nunca sale de este navegador.</strong> Se abre una sola vez para toda la selección y se descarta al terminar; el servidor solo recibe tu certificado público y cada firma. Se pide en cada lote.
   </p>
@@ -75,12 +75,12 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
     <div><button class="btn btn-primario" type="button" id="btn-firmar"<?= $rfcRegistrado ? '' : ' disabled' ?>>Firmar oficios seleccionados</button>
       <button class="btn" type="button" id="btn-detener" hidden>Detener</button></div>
   </form>
-  <?php if ($certificadosSat === 0): ?><p class="texto-suave" style="font-size:13px;margin:12px 0 0">Aún no hay certificados del SAT cargados: la cadena quedará como «no verificada» hasta cargarlos en Configuración.</p><?php endif; ?>
+  <?php if ($certificadosSat === 0): ?><p class="texto-suave" style="font-size:14px;margin:12px 0 0">Aún no hay certificados del SAT cargados: la cadena quedará como «no verificada» hasta cargarlos en Configuración.</p><?php endif; ?>
 </section>
 
 
 <section class="card" id="bloque-autografa"<?= $efirmaOk ? ' hidden' : '' ?>>
-  <h3 style="margin:0 0 6px;font-size:18px">Firma autógrafa con sello para la selección</h3>
+  <h3 style="margin:0 0 6px;font-size:16px">Firma autógrafa con sello para la selección</h3>
   <?php if (!$selloListo): ?><p class="texto-suave" style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:10px 12px"><strong>Falta el sello:</strong> cárgalo en <a href="<?= e(url('oficios/subdireccion/configuracion')) ?>">Configuración</a>.</p><?php endif; ?>
   <?php if (!$gsListo): ?><p class="texto-suave" style="background:#fef2f2;border:1px solid #f3c1c1;border-radius:8px;padding:10px 12px">Este servidor no tiene Ghostscript, necesario para quemar la firma en el PDF.</p><?php endif; ?>
   <p style="margin:0 0 10px;background:#f3f8f3;border:1px solid var(--gris-100,#dfe6e0);border-radius:8px;padding:10px 12px">Tu garabato se descarta al firmar, salvo que uses «Guardar este garabato» (opción bajo el lienzo; se guarda cifrado y solo tú lo ves). Cada oficio tarda unos segundos en prepararse.</p>
@@ -257,7 +257,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
     elegidas.forEach(function (f) {
       var id = f.getAttribute('data-id');
       if (!tarjetas[id]) {
-        var a = document.createElement('a'); a.href = base + id + '/pdf'; a.target = '_blank'; a.rel = 'noopener'; a.dataset.id = id; a.className = 'lt-vista'; a.style.cssText = 'display:block;color:inherit;text-decoration:none;font-size:12px';
+        var a = document.createElement('a'); a.href = base + id + '/pdf'; a.target = '_blank'; a.rel = 'noopener'; a.dataset.id = id; a.className = 'lt-vista'; a.style.cssText = 'display:block;color:inherit;text-decoration:none;font-size:14px';
         var h = document.createElement('div'); h.className = 'lt-hoja'; h.style.cssText = 'position:relative;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);min-height:190px;padding:0';
         h.textContent = 'Cargando…';
         var n = document.createElement('strong'); n.textContent = f.cells[1].textContent.trim(); n.style.cssText = 'display:block;margin-top:4px;word-break:break-word';

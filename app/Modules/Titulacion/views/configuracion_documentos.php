@@ -19,7 +19,7 @@ $csrf = e(Auth::csrfToken());
       </select></label>
     <noscript><button class="btn" type="submit">Ver</button></noscript>
   </form>
-  <p class="texto-secundario" style="font-size:13px;margin:8px 0 0">Un cambio en una opción concreta prevalece sobre el de «todas las opciones».</p>
+  <p class="texto-secundario" style="font-size:14px;margin:8px 0 0">Un cambio en una opción concreta prevalece sobre el de «todas las opciones».</p>
 </section>
 
 <form method="post" action="<?= url('titulacion/configuracion/documentos') ?>">
@@ -27,7 +27,7 @@ $csrf = e(Auth::csrfToken());
   <input type="hidden" name="modalidad" value="<?= e($ambito) ?>">
   <?php foreach ($filas as $etapaTitulo => $docs): ?>
   <section class="tarjeta" style="margin-bottom:18px">
-    <h2 style="font-size:17px"><?= e($etapaTitulo) ?></h2>
+    <h2 style="font-size:16px"><?= e($etapaTitulo) ?></h2>
     <div class="tabla-contenedor">
     <table class="tabla">
       <thead><tr><th>Documento</th><th>Se pide</th><th>Físico *</th><th>Original para cotejo</th></tr></thead>
@@ -37,8 +37,8 @@ $csrf = e(Auth::csrfToken());
           <td style="min-width:300px">
             <input type="hidden" name="<?= e($n) ?>[_]" value="1">
             <input type="text" name="<?= e($n) ?>[nombre]" maxlength="250" value="<?= e($d['nombre']) ?>" aria-label="Nombre del documento" style="width:100%;font-weight:700">
-            <input type="text" name="<?= e($n) ?>[nota]" maxlength="500" value="<?= e((string) $d['nota']) ?>" placeholder="Nota o instrucción para el pasante" aria-label="Nota" style="width:100%;margin-top:4px;font-size:13px">
-            <span class="texto-secundario" style="font-size:12px">En: <?= e(implode(', ', array_slice(array_unique($x['en']), 0, 3))) ?><?= count(array_unique($x['en'])) > 3 ? ' y ' . (count(array_unique($x['en'])) - 3) . ' más' : '' ?><?= !empty($x['solo_fisico']) ? ' · solo entrega presencial' : '' ?></span>
+            <input type="text" name="<?= e($n) ?>[nota]" maxlength="500" value="<?= e((string) $d['nota']) ?>" placeholder="Nota o instrucción para el pasante" aria-label="Nota" style="width:100%;margin-top:4px;font-size:14px">
+            <span class="texto-secundario" style="font-size:14px">En: <?= e(implode(', ', array_slice(array_unique($x['en']), 0, 3))) ?><?= count(array_unique($x['en'])) > 3 ? ' y ' . (count(array_unique($x['en'])) - 3) . ' más' : '' ?><?= !empty($x['solo_fisico']) ? ' · solo entrega presencial' : '' ?></span>
             <?php if (!empty($x['extra'])): ?>
               <button class="btn btn-mini btn-peligro" type="submit" formaction="<?= url('titulacion/configuracion/documentos/' . (int) $x['extra'] . '/eliminar') ?>" onclick="return confirm('¿Eliminar este documento añadido?')">Eliminar</button>
             <?php endif; ?>

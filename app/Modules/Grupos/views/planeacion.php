@@ -11,31 +11,31 @@ $origen = ['propia' => 'Esta es tu planeación.', 'facultad' => 'Esta es la plan
 $estados = ['a tiempo' => 'estado-resuelto', 'adelantado' => 'estado-en_atencion', 'atrasado' => 'estado-pendiente', 'no visto' => 'estado-cerrado', 'pendiente' => '', 'sin planear' => ''];
 ?>
 <style>
-.pl-sec{padding:20px;margin-bottom:18px}.pl-sec>h2{margin-top:0;font-size:18px}.pl-paso{border-left:4px solid var(--oro);}
+.pl-sec{padding:20px;margin-bottom:18px}.pl-sec>h2{margin-top:0;font-size:16px}.pl-paso{border-left:4px solid var(--oro);}
 .pl-ex{background:#FEF9C3;border-radius:6px;padding:2px 8px;font-weight:600;display:inline-block}
 .pl-hor{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-bottom:8px}
 @media(max-width:620px){.pl-hor{grid-template-columns:1fr 1fr 1fr}}
-.pl-des{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:10px}.pl-fl{font-size:22px;padding:4px 14px}
+.pl-des{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:10px}.pl-fl{font-size:24px;padding:4px 14px}
 #pl-barra{width:100%;accent-color:var(--verde-700)}
 .pl-tablero{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;align-items:stretch;scroll-snap-type:x proximity}
 .pl-col{flex:0 0 250px;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;border:2px solid var(--gris-100);border-radius:14px;padding:10px;background:var(--gris-bg);min-height:230px}
-.pl-col-c{display:flex;flex-direction:column;padding:2px 4px 6px;border-bottom:1px solid var(--gris-100)}.pl-col-c strong{color:var(--verde-900)}.pl-col-c span{font-size:13px;color:var(--gris-600,#555)}
+.pl-col-c{display:flex;flex-direction:column;padding:2px 4px 6px;border-bottom:1px solid var(--gris-100)}.pl-col-c strong{color:var(--verde-900)}.pl-col-c span{font-size:14px;color:var(--gris-600,#555)}
 .pl-col.hoy{border-color:var(--oro,#b08d2e)}.pl-col.pl-t-examen{background:#FEF9C3}.pl-col.pl-fuera{background:#FEE2E2;border-color:#F87171}
 .pl-col.sobre{border-color:var(--verde-700);background:#DCFCE7;box-shadow:0 0 0 3px rgba(46,107,68,.18)}
 .pl-vacia{margin:auto 0;text-align:center;color:var(--gris-600,#555);border:2px dashed var(--gris-100);border-radius:10px;padding:18px 8px;font-size:14px}
 .pl-tar{position:relative;background:#fff;border:1px solid var(--gris-100);border-radius:10px;padding:9px 10px 9px 30px;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06);font-size:14px}
 .pl-tar b{color:var(--verde-900)}.pl-tar.sigue{cursor:default;opacity:.6;padding-left:10px;border-style:dashed}.pl-tar.sigue .pl-asa{display:none}
 .pl-tar.elegida{border-color:var(--verde-700);background:#DCFCE7;box-shadow:0 0 0 3px rgba(46,107,68,.18)}.pl-tar.yendo{opacity:.35}
-.pl-asa{position:absolute;left:4px;top:6px;width:24px;height:32px;display:flex;align-items:center;justify-content:center;color:var(--gris-600,#555);font-size:18px;touch-action:none;cursor:grab}
-.pl-tar-p{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px}.pl-tar-p .btn{min-width:32px;height:30px;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center}
+.pl-asa{position:absolute;left:4px;top:6px;width:24px;height:32px;display:flex;align-items:center;justify-content:center;color:var(--gris-600,#555);font-size:16px;touch-action:none;cursor:grab}
+.pl-tar-p{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px}.pl-tar-p .btn{min-width:32px;height:30px;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center}
 .pl-fant{position:fixed;z-index:1000;pointer-events:none;transform:rotate(2deg);box-shadow:0 10px 24px rgba(0,0,0,.25);opacity:.95}
 .pl-parciales{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px solid var(--gris-100);border-radius:12px;background:#FFFBEB}
-.pl-cuenta{display:inline-flex;gap:8px;align-items:center}.pl-cuenta b{min-width:18px;text-align:center;font-size:18px}.pl-cuenta .btn{min-width:34px;height:32px;padding:0;margin:0}
+.pl-cuenta{display:inline-flex;gap:8px;align-items:center}.pl-cuenta b{min-width:18px;text-align:center;font-size:16px}.pl-cuenta .btn{min-width:34px;height:32px;padding:0;margin:0}
 .pl-exa{background:#FDE68A;border-color:#D97706}.pl-exa.fija{cursor:default;padding-left:10px}.pl-exa small{display:block;margin-top:2px}.pl-fuera-t{color:#B91C1C;font-weight:600}
-.pl-dias{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.pl-dias .btn{margin:0}.pl-nota{font-size:13px;margin:0}
+.pl-dias{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.pl-dias .btn{margin:0}.pl-nota{font-size:14px;margin:0}
 .pl-desc{display:flex;gap:10px;flex-wrap:wrap}.pl-desc .btn{flex:1 1 140px;justify-content:center;text-align:center;margin:0;padding:10px 14px;font-weight:600;background:#EEF4EF;color:var(--verde,#1f4d36);border:1px solid #9DBBA6}.pl-desc .btn:hover{background:#E0EBE2}
 .pl-barra-acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.pl-aqui{width:100%;margin:0}.pl-elegido{background:#DCFCE7;border:1px solid var(--verde-700);border-radius:10px;padding:8px 12px;margin:0 0 10px}
-@media(max-width:620px){.pl-col{flex-basis:44vw;padding:6px;min-height:200px}.pl-tablero{gap:6px}.pl-tar{font-size:13px;padding:8px 6px 8px 26px}.pl-asa{left:1px}.pl-tar-p{gap:4px;font-size:12px}.pl-col-c span{font-size:12px}.pl-vacia{padding:12px 4px;font-size:13px}}
+@media(max-width:620px){.pl-col{flex-basis:44vw;padding:6px;min-height:200px}.pl-tablero{gap:6px}.pl-tar{font-size:14px;padding:8px 6px 8px 26px}.pl-asa{left:1px}.pl-tar-p{gap:4px;font-size:14px}.pl-col-c span{font-size:14px}.pl-vacia{padding:12px 4px;font-size:14px}}
 </style>
 <div class="barra-acciones"><p><strong><?= e($g['materia']) ?></strong> · Grupo <?= e($g['grupo']) ?> · <?= e($g['periodo']) ?><?= (int) $g['profesor_id'] !== Auth::id() ? ' · ' . e($g['profesor']) : '' ?><?= $horario ? '<br><span class="texto-suave">' . e(Clases::horarioTexto($horario)) . '</span>' : '' ?></p>
   <?php if ($asignatura && $temas): ?><div class="pl-desc"><a class="btn" target="_blank" href="<?= url("clases/$id/planeacion/pdf") ?>" title="Descargar la planeación en PDF"><?= icono('descargar') ?> Planeación (PDF)</a>

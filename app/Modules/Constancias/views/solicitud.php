@@ -7,6 +7,7 @@ include __DIR__ . '/_estilos.php';
 $acciones = ['creada' => 'Creada', 'editada' => 'Corregida', 'enviada' => 'Enviada a firma', 'devuelta' => 'Devuelta sin firmar (evidencia o datos)', 'reenviada' => 'Reenviada a firma', 'firmada' => 'Firmada', 'cancelada' => 'Descartada'];
 $firmada = $s['estado'] === 'firmada';
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada.php', get_defined_vars()); ?>
 <div class="const-pila">
   <section class="tarjeta">
     <div class="const-cabecera">

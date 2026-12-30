@@ -32,7 +32,7 @@ $fCons = static fn(?string $f): string => $f ? \App\Modules\Titulacion\Services\
 <div class="tit-ok" role="note" style="margin-bottom:14px"><strong>Coasesoría:</strong> la solicitud de aval para que <?= e($coasesorNombre) ?> participe como coasesor ya cuenta con el aval de los H.H. Consejos Académico y de Gobierno.</div>
 <?php else: ?>
 <div role="alert" style="background:#FEF2F2;border:2px solid #B91C1C;border-radius:6px;padding:12px 14px;margin:0 0 14px;color:#7F1D1D">
-  <strong style="font-size:15px">⚠ Coasesor registrado: se requiere el aval de los H.H. Consejos Académico y de Gobierno</strong>
+  <strong style="font-size:16px">⚠ Coasesor registrado: se requiere el aval de los H.H. Consejos Académico y de Gobierno</strong>
   <p style="margin:6px 0 0">
     <?= $tu ? 'Tu protocolo registra' : 'El protocolo registra' ?> a <strong><?= e($coasesorNombre) ?></strong> como coasesor. Para que participe, debe ingresarse a los H.H. Consejos el oficio de solicitud de aval de coasesoría, con la justificación, los datos del sustentante y del asesor, y la modalidad del trabajo escrito.
     <strong>Solo puede ingresarse después de aprobado el protocolo y antes de solicitar la fecha del examen previo</strong>; sin ella no se puede solicitar esa fecha.

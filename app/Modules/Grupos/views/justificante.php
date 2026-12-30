@@ -2,6 +2,7 @@
 use App\Core\Auth;
 $id = (int) $j['id']; $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">'; ?>
 <p><a href="<?= url('oficios-justificantes') ?>">← Justificantes</a></p>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada_justificante.php', get_defined_vars() + ['areaNombre' => (string) $area['nombre'], 'esAlumnoJ' => false]); ?>
 <div class="rejilla-detalle">
 <section class="card" style="padding:20px"><p style="margin-top:0"><strong><?= e($j['alumno']) ?></strong><br><span class="texto-suave"><?= e((string) $j['programa']) ?></span></p><?php require __DIR__ . '/_justificante_datos.php'; ?></section>
 <section class="card" style="padding:20px">

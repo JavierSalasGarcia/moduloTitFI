@@ -77,6 +77,7 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
   <title><?= e($titulo) ?> · Traza FI</title>
   <link rel="stylesheet" href="<?= url('assets/css/app.css?v=' . (string) filemtime(dirname(__DIR__, 3) . '/public/assets/css/app.css')) ?>">
   <link rel="stylesheet" href="<?= url('assets/css/ux.css?v=' . (string) filemtime(dirname(__DIR__, 3) . '/public/assets/css/ux.css')) ?>">
+  <link rel="stylesheet" href="<?= url('assets/css/traza.css?v=' . (string) filemtime(dirname(__DIR__, 3) . '/public/assets/css/traza.css')) ?>">
 <?php require __DIR__ . '/_pwa.php'; ?>
 </head>
 <body class="ux-app <?= !empty($portalMinimal) ? 'portal-minimal' : '' ?>" data-user="<?= (int) $usuario['id'] ?>" data-base="<?= e(url('')) ?>" data-module="<?= e($moduloActivo) ?>">
@@ -331,26 +332,17 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
       <div hidden class="nav-atajos"><?php foreach (\App\Core\Pestanas::atajos() as $a): ?><a href="<?= e(url($a['ruta'])) ?>" data-grupo="<?= e($a['centro']) ?>"><?= e($a['nombre']) ?></a><?php endforeach; ?></div>
       <div class="menu-pie" style="padding: 15px; display: flex; flex-direction: column; gap: 4px;">
         <span class="texto-secundario"><?= e($usuario['departamento']) ?></span>
-        <a href="<?= url('acerca') ?>" style="font-size: 11px; color: var(--gris-400); text-decoration: underline;">Acerca de Traza FI</a>
-        <a href="<?= url('assets/docs/aviso-de-privacidad.pdf') ?>" target="_blank" rel="noopener" style="font-size: 11px; color: var(--gris-400); text-decoration: underline;">Aviso de Privacidad Integral</a>
+        <a href="<?= url('acerca') ?>" style="font-size: 14px; color: var(--gris-400); text-decoration: underline;">Acerca de Traza FI</a>
+        <a href="<?= url('assets/docs/aviso-de-privacidad.pdf') ?>" target="_blank" rel="noopener" style="font-size: 14px; color: var(--gris-400); text-decoration: underline;">Aviso de Privacidad Integral</a>
       </div>
     </nav>
 
-    <main class="contenido" id="contenido-principal" tabindex="-1">
+    <main class="contenido tz-pagina" id="contenido-principal" tabindex="-1">
       <?php
         $tieneSegundoFactor = !empty($usuario['tiene_totp']) || !empty($usuario['totp_secret']) || (int) \App\Core\Database::valor(
             'SELECT COUNT(*) FROM usuarios_biometria WHERE usuario_id = ?', [(int) $usuario['id']]
         ) > 0;
       ?>
-      <?php if (!\App\Core\AccessControl::pending() && !$tieneSegundoFactor): ?>
-        <div class="seguridad-resumen" role="note">
-          <span><?= (int)($usuario['permite_contrasena'] ?? 0) === 1 && (int)($usuario['logins_contrasena_restantes'] ?? 0) <= 5 ? 'Protege tu acceso: quedan ' . (int)$usuario['logins_contrasena_restantes'] . ' entradas con contraseña.' : 'Registra un segundo factor de autenticación para proteger tu cuenta.' ?></span>
-          <a href="<?= url('seguridad') ?>">Registrar segundo factor →</a>
-        </div>
-      <?php endif; ?>
-      <?php if ($flash): ?>
-        <div class="flash flash-<?= e($flash['tipo']) ?>" role="<?= in_array($flash['tipo'], ['error','danger']) ? 'alert' : 'status' ?>" data-flash="<?= e($flash['tipo']) ?>" tabindex="-1"><?= e($flash['mensaje']) ?></div>
-      <?php endif; ?>
       <?php if (empty($portalMinimal)): ?>
         <?php $raizRuta = explode('/', $rutaActual)[0]; $nombreRaiz = $raizRuta === 'seccion' ? $titulo : (\App\Core\InterfaceUi::NAMES[$raizRuta] ?? $titulo); if ($raizRuta === 'seccion') $rutaActual = 'seccion'; ?>
         <?php
@@ -365,14 +357,28 @@ $rolEtiqueta = ['admin' => 'Administración', 'titular' => 'Titular', 'operativo
           foreach (empty($migaPadre) ? [] : (isset($migaPadre['ruta']) ? [$migaPadre] : $migaPadre) as $mp) { $miga[] = ['url' => url($mp['ruta']), 'texto' => $mp['texto']]; }
           $actualMiga = ($centroActual || $noEncontrada) ? $h1Texto : ($rutaActual === $raizRuta && !$grupoVolver ? $nombreRaiz : $titulo);
         ?>
+        <?php ob_start(); ?>
         <nav class="breadcrumbs" aria-label="Tu ubicación"><?php foreach ($miga as $k => $m): ?><?php if ($k > 0): ?><span aria-hidden="true">/</span><?php endif; ?><a href="<?= e($m['url']) ?>"><?= e($m['texto']) ?></a><?php endforeach; ?><?php if (!\App\Core\Titulos::yaDicho((string) $actualMiga, (string) $h1Texto) && !\App\Core\Titulos::yaDicho((string) $h1Texto, (string) $actualMiga)): ?><span aria-hidden="true">/</span><span aria-current="page"><?= e($actualMiga) ?></span><?php endif; ?></nav>
-        <h1><?= e($h1Texto) ?></h1>
+        <?php $migasHtml = (string) ob_get_clean(); ob_start(); ?>
         <?php if (!$noEncontrada && ($gVideo = \App\Modules\Manual\Videos::guiaDeRuta((string) $rutaPagina)) && ($gVideoUrl = \App\Modules\Manual\Videos::enlace($gVideo['numero']))): ?>
-          <p style="margin:-4px 0 10px"><a href="<?= e($gVideoUrl) ?>" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;border:1px solid var(--gris-200,#e5e7eb);background:#fff;color:var(--verde-900,#2C5234);font-weight:600;font-size:13px;text-decoration:none">&#9654;&#65039; Ver el video de este tema</a></p>
+          <p class="tz-video"><a href="<?= e($gVideoUrl) ?>" target="_blank" rel="noopener">&#9654;&#65039; Ver el video de este tema</a></p>
         <?php endif; ?>
         <?= \App\Core\Pestanas::barra($rutaPagina) ?>
+        <?php $trasTitulo = (string) ob_get_clean(); ?>
+      <?php else: [$h1Texto, $migasHtml, $trasTitulo] = ['', '', '']; endif; ?>
+      <?php require dirname(__DIR__) . '/portada.php'; ?>
+      <div class="tz-hoja">
+      <?php if (!\App\Core\AccessControl::pending() && !$tieneSegundoFactor): ?>
+        <div class="seguridad-resumen" role="note">
+          <span><?= (int)($usuario['permite_contrasena'] ?? 0) === 1 && (int)($usuario['logins_contrasena_restantes'] ?? 0) <= 5 ? 'Protege tu acceso: quedan ' . (int)$usuario['logins_contrasena_restantes'] . ' entradas con contraseña.' : 'Registra un segundo factor de autenticación para proteger tu cuenta.' ?></span>
+          <a href="<?= url('seguridad') ?>">Registrar segundo factor →</a>
+        </div>
       <?php endif; ?>
-      <?= empty($portalMinimal) && isset($h1Texto) ? \App\Core\Titulos::quitarRepetido((string) $contenido, (string) $h1Texto) : $contenido ?>
+      <?php if ($flash): ?>
+        <div class="flash flash-<?= e($flash['tipo']) ?>" role="<?= in_array($flash['tipo'], ['error','danger']) ? 'alert' : 'status' ?>" data-flash="<?= e($flash['tipo']) ?>" tabindex="-1"><?= e($flash['mensaje']) ?></div>
+      <?php endif; ?>
+      <?= empty($portalMinimal) && $h1Texto !== '' ? \App\Core\Titulos::quitarRepetido((string) $contenido, (string) $h1Texto) : $contenido ?>
+      </div>
       <?php require dirname(__DIR__) . '/identidad_pie.php'; ?>
     </main>
   </div>

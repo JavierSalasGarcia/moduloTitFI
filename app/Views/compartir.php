@@ -40,7 +40,7 @@ if ($conClave || ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
 .compartir-menu[hidden]{display:none}
 .compartir-menu a,.compartir-menu button{display:block;width:100%;padding:10px 12px;border:0;border-radius:6px;background:none;color:#1d2b23;font:inherit;font-size:14px;text-align:left;text-decoration:none;cursor:pointer}
 .compartir-menu a:hover,.compartir-menu a:focus-visible,.compartir-menu button:hover,.compartir-menu button:focus-visible{background:#eef4f0}
-.compartir-aviso{min-height:1em;margin:4px 0 0;font-size:12px;color:#5b6b61}
+.compartir-aviso{min-height:1em;margin:4px 0 0;font-size:14px;color:#5b6b61}
 @media print{.compartir{display:none}}
 </style>
 <script>

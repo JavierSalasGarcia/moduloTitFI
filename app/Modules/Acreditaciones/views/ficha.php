@@ -9,6 +9,7 @@ $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">
 $formatos = [];
 foreach ($perfil['formatos'] as $x) { if (in_array($x['clave'], $crit['formatos'], true)) { $formatos[$x['clave']] = $x['nombre']; } }
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada_ficha.php', get_defined_vars()); ?>
 <p class="acr-intro"><strong><?= e($prog['nombre']) ?></strong> · <?= e($perfil['siglas']) ?>, <?= e($perfil['marco']) ?>. Ficha <strong><?= e($prog['siglas'] . ' ' . $crit['num']) ?></strong>, código <strong><?= e($codigo) ?></strong>. Comisión de febrero de <?= (int) $anio ?> a enero de <?= (int) $anio + 1 ?>.</p>
 <p class="acr-linea"><a class="btn" href="<?= e(url('acreditaciones/catalogo')) ?>">Catálogo completo</a>
 <?php if ($participa || $gestiona): ?><a class="btn" href="<?= e(url('acreditaciones/programa/' . $prog['id'] . '/' . $perfil['clave'] . '/' . str_replace('.', '-', $crit['num']) . '?anio=' . $anio)) ?>">Evidencias y corte del criterio</a><?php endif; ?></p>

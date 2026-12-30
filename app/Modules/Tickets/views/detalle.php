@@ -1,6 +1,7 @@
 <?php use App\Core\Auth; $t = $ticket; ?>
 <p><a class="enlace" href="<?= url('tickets') ?>"><?= icono('flecha-izq', 14) ?> Volver a tickets</a></p>
 
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada.php', get_defined_vars()); ?>
 <div class="rejilla-detalle">
   <section class="card">
     <header class="tarjeta-cabecera columna-movil">
@@ -14,13 +15,7 @@
       </div>
     </header>
 
-    <ol class="ux-progress-steps" aria-label="Avance de la solicitud"><?php foreach (['abierto'=>'Recibida','en_atencion'=>'En atención','resuelto'=>'Resuelta','cerrado'=>'Finalizada'] as $estado=>$etiqueta): ?><li <?= $t['estado']===$estado?'aria-current="step"':'' ?>><?= $etiqueta ?></li><?php endforeach; ?></ol>
     <p class="ux-helper"><?= match($t['estado']) {'abierto'=>'El área recibió tu solicitud. Aquí podrás seguir su atención.', 'en_atencion'=>'El área está atendiendo tu solicitud. Revisa los mensajes por si necesita información.', 'resuelto'=>'El área indicó una solución. Revisa la respuesta.', 'rechazado'=>'Revisa el motivo y la información que necesita corregirse.', default=>'La solicitud ha finalizado. Puedes consultar su historial.'} ?></p>
-    <div class="ruta-flujo">
-      <span><?= icono('usuario', 15) ?> <?= e($t['solicitante']) ?></span>
-      <?= icono('flecha-der', 16) ?>
-      <span><?= icono('edificio', 15) ?> <?= e($t['destino']) ?></span>
-    </div>
 
     <?php if (!empty($carpeta)): 
       $urlEncodedPath = implode('/', array_map('rawurlencode', explode('/', $carpeta['ruta_relativa'])));
@@ -29,12 +24,12 @@
       <div class="ruta-flujo" style="margin: 15px 0; background: #e8f5e9; border: 1px solid #d1fae5; color: var(--verde-900); padding: 12px; border-radius: var(--radio);">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
           <div style="min-width: 200px; flex: 1;">
-            <div style="font-weight: bold; display: flex; align-items: center; gap: 6px; font-size: 13px;">
+            <div style="font-weight: bold; display: flex; align-items: center; gap: 6px; font-size: 14px;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
               Carpeta de Teams Vinculada:
             </div>
             <span style="font-size: 14px; display: block; margin-top: 4px; font-weight: bold;"><?= e(basename($carpeta['ruta_relativa'])) ?></span>
-            <span style="font-size: 11px; display: block; word-break: break-all; color: var(--gris-600); margin-top: 2px; font-weight: normal;"><?= e($carpeta['ruta_relativa']) ?></span>
+            <span style="font-size: 14px; display: block; word-break: break-all; color: var(--gris-600); margin-top: 2px; font-weight: normal;"><?= e($carpeta['ruta_relativa']) ?></span>
           </div>
           <a href="<?= url_externa($urlCarpetaFinal) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-mini btn-primario" style="display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; font-weight: bold; height: 32px;">
             Abrir Carpeta ↗
@@ -51,10 +46,10 @@
     ?>
     <?php if (!empty($paras)): ?>
       <div style="margin-top: 15px; border-top: 1px solid var(--gris-100); padding-top: 10px; margin-bottom: 10px;">
-        <strong style="font-size: 12px; color: var(--texto); display: block; margin-bottom: 4px;">👥 Para:</strong>
+        <strong style="font-size: 14px; color: var(--texto); display: block; margin-bottom: 4px;">👥 Para:</strong>
         <div style="display: flex; flex-wrap: wrap; gap: 6px;">
           <?php foreach ($paras as $d): ?>
-            <span style="font-size: 11px; background: var(--verde-050); color: var(--verde-900); padding: 3px 8px; border-radius: 20px; border: 1px solid #d1fae5; font-weight: 500;">
+            <span style="font-size: 14px; background: var(--verde-050); color: var(--verde-900); padding: 3px 8px; border-radius: 20px; border: 1px solid #d1fae5; font-weight: 500;">
               <?= $d['destinatario_type'] === 'departamento' ? '🏢' : '👤' ?> <?= e($d['destinatario_nombre']) ?>
             </span>
           <?php endforeach; ?>
@@ -64,10 +59,10 @@
 
     <?php if (!empty($ccs)): ?>
       <div style="margin-top: 10px; margin-bottom: 10px;">
-        <strong style="font-size: 12px; color: var(--texto); display: block; margin-bottom: 4px;">👥 CC (Con copia):</strong>
+        <strong style="font-size: 14px; color: var(--texto); display: block; margin-bottom: 4px;">👥 CC (Con copia):</strong>
         <div style="display: flex; flex-wrap: wrap; gap: 6px;">
           <?php foreach ($ccs as $d): ?>
-            <span style="font-size: 11px; background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 20px; border: 1px solid #e2e8f0; font-weight: 500;">
+            <span style="font-size: 14px; background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 20px; border: 1px solid #e2e8f0; font-weight: 500;">
               <?= $d['destinatario_type'] === 'departamento' ? '🏢' : '👤' ?> <?= e($d['destinatario_nombre']) ?>
             </span>
           <?php endforeach; ?>
@@ -77,10 +72,10 @@
 
     <?php if (!empty($adjuntos)): ?>
       <div style="margin-top: 15px; border-top: 1px solid var(--gris-100); padding-top: 10px; margin-bottom: 20px;">
-        <strong style="font-size: 12px; color: var(--texto); display: block; margin-bottom: 6px;">📎 Archivos Adjuntos:</strong>
+        <strong style="font-size: 14px; color: var(--texto); display: block; margin-bottom: 6px;">📎 Archivos Adjuntos:</strong>
         <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px;">
           <?php foreach ($adjuntos as $adj): ?>
-            <li style="font-size: 12.5px; display: flex; align-items: center; justify-content: space-between; background: #fafafa; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--gris-100);">
+            <li style="font-size: 14px; display: flex; align-items: center; justify-content: space-between; background: #fafafa; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--gris-100);">
               <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70%; font-weight: 500; color: var(--texto);">
                 <?= e($adj['nombre_original']) ?>
               </span>

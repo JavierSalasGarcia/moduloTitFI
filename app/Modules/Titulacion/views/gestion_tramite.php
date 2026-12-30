@@ -12,10 +12,11 @@ $chips = [
     'rechazado' => ['mal', 'Devuelto'], 'no_aplica' => ['na', 'No le aplica'],
 ];
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada_gestion.php', get_defined_vars()); ?>
 <div class="tit-cabecera">
   <div>
     <p class="texto-secundario" style="margin:0"><a href="<?= url('titulacion/gestion') ?>">← Bandeja</a></p>
-    <h1><?= e($t['folio']) ?> · <?= e($t['alumno_nombre']) ?></h1>
+    <h2><?= e($t['folio']) ?> · <?= e($t['alumno_nombre']) ?></h2>
     <p class="texto-secundario"><?= e($modalidad['nombre'] ?? $t['modalidad']) ?><?= $t['variante'] ? ' (' . e($t['variante']) . ')' : '' ?><?php if ($t['titulo']): ?> · «<?= e($t['titulo']) ?>»<?php endif; ?></p>
   </div>
   <div style="text-align:right">

@@ -1,7 +1,7 @@
 <?php use App\Core\Auth; ?>
 <p style="margin:0 0 10px"><a href="<?= e(url('eventos')) ?>">← Avisos y eventos</a></p>
 <header style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px">
-  <div><h1 style="margin:0;font-size:22px">Estadísticas de avisos y eventos</h1>
+  <div><h1 style="margin:0;font-size:24px">Estadísticas de avisos y eventos</h1>
     <p class="texto-suave" style="margin:4px 0 0">Últimos 6 meses. «Personas» cuenta cada cuenta una sola vez; «visitantes» son aperturas sin sesión (un visitante por día, sin guardar quién es).</p></div>
   <a class="btn" href="<?= e(url('eventos/estadisticas/excel')) ?>">⬇ Descargar para Excel</a>
 </header>

@@ -13,6 +13,7 @@ $opciones = array_values(array_unique([$actual, Seguimiento::anterior($actual), 
 $validado = $corte && $corte['estado'] === 'validado';
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '"><input type="hidden" name="periodo" value="' . e($periodo) . '"><input type="hidden" name="anio" value="' . (int) $anio . '">';
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada_criterio.php', get_defined_vars()); ?>
 <p><a class="enlace" href="<?= e(url('acreditaciones/programa/' . $programa['id'] . '?perfil=' . $perfil['clave'] . '&periodo=' . $periodo)) ?>"><?= e($programa['nombre']) ?> · <?= e($perfil['siglas']) ?></a></p>
 <p class="acr-intro"><?= e($criterio['categoria']) ?>. Tu papel aquí: <strong><?= e(Seguimiento::PAPELES[$papel] ?? $papel) ?></strong>.
 <?php foreach ($criterio['seaes'] as $s): ?><span class="acr-chip" title="Criterio transversal del SEAES"><?= e(Perfiles::SEAES[$s] ?? $s) ?></span><?php endforeach; ?></p>

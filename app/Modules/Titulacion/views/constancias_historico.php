@@ -30,7 +30,7 @@ $enlaceOrden = static function (string $col, string $rotulo) use ($f, $qs): stri
 .hist-orden:hover{text-decoration:underline}
 .tabla-contenedor.hist-cont{overflow-x:auto;max-width:100%}
 .hist-tabla td{padding:2px 3px;vertical-align:top}
-.hist-tabla input,.hist-tabla select{width:100%;min-width:90px;font-size:13px;padding:3px 4px;border:1px solid transparent;background:transparent;color:inherit}
+.hist-tabla input,.hist-tabla select{width:100%;min-width:90px;font-size:14px;padding:3px 4px;border:1px solid transparent;background:transparent;color:inherit}
 .hist-tabla input[readonly]{cursor:default}
 .hist-tabla select:disabled{pointer-events:none;opacity:1;appearance:none;-webkit-appearance:none}
 .hist-tabla td.editando input,.hist-tabla td.editando select{border-color:var(--borde,#999);background:var(--superficie,#fff);cursor:text}
@@ -45,7 +45,7 @@ $enlaceOrden = static function (string $col, string $rotulo) use ($f, $qs): stri
 .hist-tabla td.error{box-shadow:inset 0 0 0 2px #B45309}
 @keyframes hist-parpadeo{50%{background:transparent;box-shadow:inset 0 0 0 2px transparent}}
 @media (prefers-reduced-motion: reduce){.hist-tabla td.falta{animation:none}}
-.hist-estado{white-space:nowrap;font-size:12px}
+.hist-estado{white-space:nowrap;font-size:14px}
 </style>
 
 <details class="tarjeta" style="margin-bottom:14px">

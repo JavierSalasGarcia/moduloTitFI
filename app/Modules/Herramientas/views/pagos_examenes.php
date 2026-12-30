@@ -12,9 +12,9 @@ $marcada = static fn(string $campo, string $v): string => !isset($_GET[$campo]) 
 .pex .card h2{margin:0 0 6px}
 .pex-pasos{margin:8px 0 0;padding-left:20px;line-height:1.5}
 .pex-fila{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:10px}
-.pex-fila label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.9rem;margin:0}
+.pex-fila label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px;margin:0}
 .pex-grupo{border:0;padding:0;margin:12px 0 0}
-.pex-grupo legend{font-weight:700;font-size:.9rem;padding:0;margin-bottom:4px}
+.pex-grupo legend{font-weight:700;font-size:14px;padding:0;margin-bottom:4px}
 .pex-casillas{display:flex;flex-wrap:wrap;gap:6px 18px}
 .pex-casillas label{display:flex;align-items:center;gap:6px;font-weight:400;margin:0}
 .pex details{margin-top:12px}

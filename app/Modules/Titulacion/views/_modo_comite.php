@@ -4,7 +4,7 @@
  * Variables: $carreraClave, $modoInfo ['modo' => 'automatico'|'manual', 'grupo' => número de integrantes fijos].
  */
 ?>
-<p class="texto-secundario" style="font-size:13px;margin:12px 0 0">
+<p class="texto-secundario" style="font-size:14px;margin:12px 0 0">
   <strong>Cómo se eligen los revisores de protocolos:</strong>
   <?php if ($modoInfo['modo'] === 'automatico'): ?>
     <strong>al azar</strong> entre los <?= (int) $modoInfo['grupo'] ?> integrante(s) fijo(s) del comité (sorteo equitativo que el responsable aprueba o ajusta; si ya no queda nadie disponible, completa a mano).

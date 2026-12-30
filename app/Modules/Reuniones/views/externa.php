@@ -1,3 +1,4 @@
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada_externa.php', get_defined_vars()); ?>
 <div class="card" style="max-width: 800px; margin: 30px auto; padding: 24px;">
   <h1 style="color: #1e293b; font-size: 24px; font-weight: 700; margin-top: 0;"><?= e($invitacion['asunto']) ?></h1>
   <p class="texto-secundario" style="margin-bottom: 20px;">Reunión #<?= (int) $invitacion['id'] ?> · Rango: <?= e($invitacion['rango_inicio']) ?> a <?= e($invitacion['rango_fin']) ?></p>
@@ -6,9 +7,9 @@
     <!-- Banner de confirmación y descarga de ICS -->
     <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px;">
       <div style="display: flex; align-items: center; gap: 16px;">
-        <div style="background: #22c55e; color: #fff; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: bold; flex-shrink: 0; box-shadow: 0 4px 6px -1px rgba(34, 197, 94, 0.2);">✓</div>
+        <div style="background: #22c55e; color: #fff; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; flex-shrink: 0; box-shadow: 0 4px 6px -1px rgba(34, 197, 94, 0.2);">✓</div>
         <div>
-          <h4 style="margin: 0 0 4px 0; color: #166534; font-size: 17px; font-weight: 700;">Reunión Confirmada</h4>
+          <h4 style="margin: 0 0 4px 0; color: #166534; font-size: 16px; font-weight: 700;">Reunión Confirmada</h4>
           <p style="margin: 0; color: #1e3a8a; font-weight: 600; font-size: 14px;">
             Fecha: <?= date('d/m/Y', strtotime($invitacion['fecha_confirmada'])) ?> 
             · Horario: <?= date('H:i', strtotime($invitacion['fecha_confirmada'] . ' ' . $invitacion['hora_confirmada_inicio'])) ?> a <?= date('H:i', strtotime($invitacion['fecha_confirmada'] . ' ' . $invitacion['hora_confirmada_fin'])) ?>

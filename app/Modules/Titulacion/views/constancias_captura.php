@@ -79,11 +79,11 @@ $formExamen = static function (array $d, bool $homonimo, array $modalidades) use
 ?>
 <style>
 .cap-rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:8px}
-.cap-rejilla label{display:flex;flex-direction:column;gap:3px;font-size:13px}
+.cap-rejilla label{display:flex;flex-direction:column;gap:3px;font-size:14px}
 .cap-rejilla .ancho{grid-column:1/-1}
 .cap-grupo{border:1px solid var(--gris-100,#ddd);border-radius:8px;padding:10px;margin:10px 0}
-.cap-grupo legend{font-size:13px;font-weight:600;padding:0 6px}
-.cap-chk{display:flex;gap:6px;align-items:center;margin:6px 0;font-size:13px}
+.cap-grupo legend{font-size:14px;font-weight:600;padding:0 6px}
+.cap-chk{display:flex;gap:6px;align-items:center;margin:6px 0;font-size:14px}
 .cap-exp{border:1px solid var(--gris-100,#ddd);border-radius:8px;padding:12px;margin:10px 0}
 .cap-exp summary{cursor:pointer;font-weight:600;margin-top:8px}
 .cap-probable{background:#FEF3C7;border:1px solid #D97706;border-radius:6px;padding:8px;margin:8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}

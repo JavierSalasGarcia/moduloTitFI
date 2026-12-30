@@ -93,7 +93,7 @@ $modo = $docx ? $v['modo'] : 'texto';
 
   <?php if ($mias): ?>
   <section class="tarjeta">
-    <h2 style="margin-top:0;font-size:18px">Mis solicitudes</h2>
+    <h2 style="margin-top:0;font-size:16px">Mis solicitudes</h2>
     <table class="const-lista">
       <thead><tr><th>Constancia</th><th>Firma</th><th>Folio</th><th>Estado</th><th><span class="sr-only">Abrir</span></th></tr></thead>
       <tbody>

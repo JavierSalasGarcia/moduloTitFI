@@ -4,7 +4,7 @@ use App\Core\Auth;
 ?>
 <div style="max-width:680px;margin:0 auto;padding:8px 0">
   <section class="card">
-    <h2 style="margin:0 0 6px;font-size:20px">Verificar un PDF firmado en Traza FI</h2>
+    <h2 style="margin:0 0 6px;font-size:24px">Verificar un PDF firmado en Traza FI</h2>
     <p class="texto-suave" style="margin:0 0 12px">Sube el PDF tal como lo recibiste. La plataforma calcula su huella SHA-256 y la compara con el registro de firmas; el archivo no se guarda. Si alguien lo modificó después de firmarse, la huella ya no coincide.</p>
     <form method="post" action="<?= e(url('verificar-pdf')) ?>" enctype="multipart/form-data" style="display:grid;gap:10px">
       <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
@@ -30,7 +30,7 @@ use App\Core\Auth;
   <?php else: ?>
     <p style="margin:0;color:#b91c1c"><?= e($r['mensaje']) ?></p>
   <?php endif; ?>
-    <?php if (!empty($r['sha'])): ?><p class="texto-suave" style="margin:10px 0 0;font-size:12px;word-break:break-all">Huella SHA-256 del archivo subido: <?= e($r['sha']) ?></p><?php endif; ?>
+    <?php if (!empty($r['sha'])): ?><p class="texto-suave" style="margin:10px 0 0;font-size:14px;word-break:break-all">Huella SHA-256 del archivo subido: <?= e($r['sha']) ?></p><?php endif; ?>
   </section>
 <?php endif; ?>
 </div>

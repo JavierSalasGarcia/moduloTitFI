@@ -10,26 +10,26 @@ $colores = ['DOC' => '#cfe3d4', 'GAC' => '#d6e4f5', 'TUT' => '#f6e3c3', 'GA' => 
 .ph-paleta button{display:flex;align-items:center;gap:8px;border:2px solid #c9d3c9;background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;font:600 14px 'DM Sans',sans-serif;text-align:left}
 .ph-paleta button[aria-pressed="true"]{border-color:var(--verde,#2f5d3a);border-width:3px;box-shadow:0 0 0 3px #2f5d3a33;background:#f3f8f3}
 .ph-paleta button[aria-pressed="true"] .ph-n::after{content:' ✓';font-weight:800;color:var(--verde,#2f5d3a)}
-.ph-paleta .ph-c{display:inline-grid;place-items:center;min-width:42px;height:26px;border-radius:6px;font-weight:800;font-size:12px}
-.ph-paleta small{display:block;font-weight:400;font-size:12px;color:#55645a}
+.ph-paleta .ph-c{display:inline-grid;place-items:center;min-width:42px;height:26px;border-radius:6px;font-weight:800;font-size:14px}
+.ph-paleta small{display:block;font-weight:400;font-size:14px;color:#55645a}
 .ph-activa{display:none;width:100%;font-size:14px;padding:2px 4px}
 .ph-rejilla{display:grid;grid-template-columns:76px repeat(6,minmax(0,1fr));border:1px solid #c9d3c9;border-radius:8px;overflow:hidden;user-select:none;-webkit-user-select:none;max-width:860px}
-.ph-rejilla>div{border-bottom:1px solid #e3e8e2;border-right:1px solid #e3e8e2;height:28px;display:grid;place-items:center;font-size:12px}
+.ph-rejilla>div{border-bottom:1px solid #e3e8e2;border-right:1px solid #e3e8e2;height:28px;display:grid;place-items:center;font-size:14px}
 .ph-cab{background:#f1f4f0;font-weight:700}
 .ph-corto{display:none}
 .ph-hora{background:#fafbf9;color:#4a594d;font-variant-numeric:tabular-nums}
 .ph-hora.en-punto{font-weight:700;color:#24342a}
-.ph-celda{cursor:pointer;touch-action:none;font-weight:800;font-size:11px;color:#24342a}
+.ph-celda{cursor:pointer;touch-action:none;font-weight:800;font-size:14px;color:#24342a}
 .ph-celda:hover{outline:2px solid #2f5d3a55;outline-offset:-2px}
 .ph-pie{font-weight:700;background:#f1f4f0}
 .ph-suma{float:right;font-size:16px;font-weight:600;background:#f6eee0;color:#4b3a1a;border-radius:20px;padding:2px 12px}
 .ph-totales{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
 .ph-totales div{border:1px solid #dfe6df;border-radius:8px;padding:8px 10px;background:#fff}
-.ph-totales strong{font-size:20px;display:block}
+.ph-totales strong{font-size:24px;display:block}
 .ph-acciones{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .ph-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .ph-campos label{display:flex;flex-direction:column;gap:4px;font-weight:600}
-@media (max-width:600px){.ph-largo{display:none}.ph-corto{display:inline}.ph-rejilla{grid-template-columns:50px repeat(6,minmax(0,1fr))}.ph-rejilla>div{height:36px;font-size:11px}.ph-paleta{gap:6px}.ph-paleta button{flex:1 1 22%;justify-content:center;padding:6px 4px}.ph-n{display:none}.ph-activa{display:block}.ph-paleta .ph-c{min-width:36px}}
+@media (max-width:600px){.ph-largo{display:none}.ph-corto{display:inline}.ph-rejilla{grid-template-columns:50px repeat(6,minmax(0,1fr))}.ph-rejilla>div{height:36px;font-size:14px}.ph-paleta{gap:6px}.ph-paleta button{flex:1 1 22%;justify-content:center;padding:6px 4px}.ph-n{display:none}.ph-activa{display:block}.ph-paleta .ph-c{min-width:36px}}
 </style>
 <?php if ($cerrado): ?>
 <div class="flash flash-info" role="status">La Subdirección Académica cerró el periodo <?= e(Horario::PERIODO) ?>: tu plan horario ya no se puede cambiar. Puedes descargarlo para imprimirlo.

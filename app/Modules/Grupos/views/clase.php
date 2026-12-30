@@ -14,7 +14,7 @@ $hechos = count(array_filter($pasos, static fn(array $p): bool => $p['hecho']));
 .rt-paso.sigue .rt-num{border-color:var(--oro,#b08d2e);color:var(--verde-900);box-shadow:0 0 0 4px rgba(176,141,46,.18)}
 .rt-caja{border:1px solid var(--gris-100);border-radius:12px;padding:14px 16px;background:#fff;display:flex;flex-direction:column;gap:10px}
 .rt-paso.sigue .rt-caja{border-color:var(--oro,#b08d2e)}
-.rt-caja h2{margin:0;font-size:17px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rt-caja p{margin:0}
+.rt-caja h2{margin:0;font-size:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rt-caja p{margin:0}
 .rt-acc{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.rt-acc label{margin:0}
 </style>
 <p class="texto-suave" style="margin-bottom:6px">Grupo <?= e($g['grupo']) ?> · <?= e($carrera) ?> · <?= e($g['periodo']) ?><?= (int) $g['profesor_id'] !== Auth::id() ? ' · ' . e($g['profesor']) : '' ?></p>

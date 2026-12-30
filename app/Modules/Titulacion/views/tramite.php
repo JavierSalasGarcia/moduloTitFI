@@ -105,10 +105,11 @@ $resumenEtapa = static function (array $x, int $i) use ($nEtapas, $frase, $urlEt
   <?php endif; ?>
 <?php };
 ?>
+<?php \App\Core\Portada::desde(__DIR__ . '/_portada_tramite.php', get_defined_vars()); ?>
 <div class="tit-cabecera">
   <div>
     <p class="texto-secundario" style="margin:0"><?php if ($rolAsesoria): ?><a href="<?= url('titulacion/asesorados') ?>">← Mis asesorados</a><?php else: ?><a href="<?= url('titulacion/licenciatura') ?>">← Mis trámites y opciones</a><?php endif; ?></p>
-    <h1><?= e($modalidad['nombre'] ?? $t['modalidad']) ?></h1>
+    <h2><?= e($modalidad['nombre'] ?? $t['modalidad']) ?></h2>
     <p class="texto-secundario">Folio <strong><?= e($t['folio']) ?></strong> · <?= e($nombreAlumno) ?><?php if ($t['titulo']): ?> · «<?= e(mb_strimwidth($t['titulo'], 0, 110, '…')) ?>»<?php endif; ?></p>
   </div>
   <div style="text-align:right">
@@ -148,14 +149,6 @@ include __DIR__ . '/_aviso_coasesoria.php'; ?>
   </form>
   <?php endif; ?>
 </section>
-<?php else: ?>
-<section class="tit-siguiente <?= $sig['turno'] === 'alumno' ? '' : ($sig['turno'] === 'listo' ? 'listo' : 'espera') ?>" aria-labelledby="tit-sig-t">
-  <p class="tit-sobre">Tu siguiente paso<?= $act ? ' · Etapa ' . ($idxActual + 1) . ' de ' . $nEtapas : '' ?></p>
-  <h2 id="tit-sig-t"><?= e($sig['titulo']) ?></h2>
-  <?php if ($sig['turno'] === 'personal'): ?><p><strong>Ahora le toca al personal de Titulación.</strong> <?= e($sig['texto']) ?></p>
-  <?php elseif ($sig['texto'] !== ''): ?><p><?= e($sig['texto']) ?></p><?php endif; ?>
-  <?php if ($sig['boton']): ?><a class="tit-boton" href="<?= $sig['href'] ?>"><?= e($sig['boton']) ?></a><?php endif; ?>
-</section>
 <?php endif; ?>
 
 <?php
@@ -175,17 +168,6 @@ if ($t['estado'] === 'abierto') {
 
 <?php if ($t['estado'] === 'abierto') { include __DIR__ . '/_checklist.php'; } ?>
 
-<nav aria-label="Avance por etapas">
-  <ol class="tit-progreso">
-    <?php foreach ($etapasLista as $i => $x): $c = $x['situacion'] === 'completa' ? 'hecho' : ($x['situacion'] === 'actual' ? 'actual' : 'pendiente'); ?>
-      <li class="<?= $c ?>">
-        <?php if ($x['situacion'] === 'bloqueada'): ?><span class="tit-seg"><i class="tit-barrita"></i><span class="tit-nom"><?= e($x['titulo']) ?><span class="sr-only"> (pendiente)</span></span></span>
-        <?php else: ?><a href="<?= url($base . '?etapa=' . $x['clave']) ?>"<?= $x['clave'] === $etapa['clave'] ? ' aria-current="step"' : '' ?>><i class="tit-barrita"></i><span class="tit-nom"><?= $x['situacion'] === 'completa' ? '✓ ' : '' ?><?= e($x['titulo']) ?><span class="sr-only"><?= $x['situacion'] === 'completa' ? ' (hecha)' : ' (etapa actual)' ?></span></span></a><?php endif; ?>
-      </li>
-    <?php endforeach; ?>
-  </ol>
-  <p class="tit-progreso-leyenda"><?= $act ? 'Etapa ' . ($idxActual + 1) . ' de ' . $nEtapas . ' · ' . $hechas . ' ' . ($hechas === 1 ? 'terminada' : 'terminadas') : $hechas . ' de ' . $nEtapas . ' etapas terminadas' ?></p>
-</nav>
 
 <div class="tit-dos">
 <div style="display:flex;flex-direction:column;gap:18px">
@@ -195,7 +177,7 @@ if ($t['estado'] === 'abierto') {
   <section class="tarjeta tit-etapa-vista" id="etapa-<?= e($etapa['clave']) ?>">
     <div class="tarjeta-cabecera">
       <div>
-        <p class="tit-sobre" style="margin:0 0 2px;font-size:13px;color:var(--gris-600)">Etapa <?= $idxSel + 1 ?> de <?= $nEtapas ?></p>
+        <p class="tit-sobre" style="margin:0 0 2px;font-size:14px;color:var(--gris-600)">Etapa <?= $idxSel + 1 ?> de <?= $nEtapas ?></p>
         <h2><?= e($etapa['titulo']) ?></h2>
         <?php if ($etapa['situacion'] === 'actual' && !empty($etapa['paso'])): ?>
           <p class="texto-secundario"><strong><?= $etapa['paso']['turno'] === 'alumno' ? 'Te toca a ti:' : 'En revisión:' ?></strong> <?= e($etapa['paso']['texto']) ?></p>
@@ -282,7 +264,7 @@ if ($t['estado'] === 'abierto') {
     <?php endif; ?>
 
     <?php if (!$bloqueada && !empty($etapa['documentos'])): ?>
-      <h3>Documentos <span class="texto-secundario" style="font-weight:400;font-size:13px">(solo PDF escaneado, no fotografías; legible y a color; máximo 5 MB)</span></h3>
+      <h3>Documentos <span class="texto-secundario" style="font-weight:400;font-size:14px">(solo PDF escaneado, no fotografías; legible y a color; máximo 5 MB)</span></h3>
       <?php foreach ($etapa['docs_estado'] as $dc => $info): $d = $info['def']; $fila = $info['fila']; $est = $info['estado']; [$cl, $et] = $chips[$est] ?? ['pend', $est]; ?>
         <div class="tit-doc" id="doc-<?= e($dc) ?>">
           <div>
@@ -366,7 +348,7 @@ if ($t['estado'] === 'abierto') {
     <?php endif; ?>
 
     <?php if (!$bloqueada && array_filter($etapa['docs_estado'] ?? [], static fn(array $x): bool => !empty($x['def']['fisico']))): ?>
-      <p class="texto-secundario" style="font-size:13px">* Este documento también se entrega en físico en el Departamento de Titulación.</p>
+      <p class="texto-secundario" style="font-size:14px">* Este documento también se entrega en físico en el Departamento de Titulación.</p>
     <?php endif; ?>
 
     <?php if (!$bloqueada && !empty($etapa['presencial'])): ?>
@@ -461,11 +443,11 @@ if ($t['estado'] === 'abierto') {
   <?php if ($adicionales): ?>
   <section class="tarjeta" id="adicionales">
     <h2 style="font-size:16px">Solicitudes y formatos adicionales</h2>
-    <p class="texto-secundario" style="font-size:13px">Si necesitas alguno de estos trámites, captura lo que se pide y descarga el formato oficial ya llenado con tus datos (lleva el ID de tu proceso).</p>
+    <p class="texto-secundario" style="font-size:14px">Si necesitas alguno de estos trámites, captura lo que se pide y descarga el formato oficial ya llenado con tus datos (lleva el ID de tu proceso).</p>
     <?php foreach ($adicionales as $fa => $camposA): $defA = \App\Modules\Titulacion\Catalogo::formatos()[$fa] ?? null; if (!$defA) continue;
       $imp = \App\Modules\Titulacion\Services\Formatos::impedimento($fa, $t); $valA = $t['datos']['adicional'][$fa] ?? ($fa === 'art5' ? ($t['datos']['art5'] ?? []) : []); ?>
       <details style="border-bottom:1px solid var(--gris-100);padding:6px 0">
-        <summary><strong><?= e($defA['nombre']) ?></strong> <span class="texto-secundario" style="font-size:12px">· firma <?= e($defA['firma']) ?></span></summary>
+        <summary><strong><?= e($defA['nombre']) ?></strong> <span class="texto-secundario" style="font-size:14px">· firma <?= e($defA['firma']) ?></span></summary>
         <?php if ($camposA && $puedeEditar): ?>
           <form class="formulario" method="post" action="<?= url($base . '/adicional/' . $fa) ?>" style="margin-top:8px">
             <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
@@ -475,7 +457,7 @@ if ($t['estado'] === 'abierto') {
             <div class="acciones-formulario"><button class="btn btn-mini" type="submit">Guardar datos</button></div>
           </form>
         <?php endif; ?>
-        <p style="margin:6px 0"><?php if ($imp): ?><span class="texto-secundario" style="font-size:13px"><?= e($imp) ?></span><?php else: ?><a class="btn btn-mini btn-primario" href="<?= url($base . '/formato/' . $fa) ?>">Descargar formato llenado (PDF)</a><?php endif; ?></p>
+        <p style="margin:6px 0"><?php if ($imp): ?><span class="texto-secundario" style="font-size:14px"><?= e($imp) ?></span><?php else: ?><a class="btn btn-mini btn-primario" href="<?= url($base . '/formato/' . $fa) ?>">Descargar formato llenado (PDF)</a><?php endif; ?></p>
       </details>
     <?php endforeach; ?>
   </section>
@@ -515,7 +497,7 @@ if ($t['estado'] === 'abierto') {
 
   <section class="tarjeta">
     <h2 style="font-size:16px">¿Dudas?</h2>
-    <p class="texto-secundario" style="font-size:13px">Apoyo a Titulación · 9:00 a 15:00 y 16:00 a 17:30 h<br><a href="mailto:titulacion_fi@uaemex.mx">titulacion_fi@uaemex.mx</a></p>
+    <p class="texto-secundario" style="font-size:14px">Apoyo a Titulación · 9:00 a 15:00 y 16:00 a 17:30 h<br><a href="mailto:titulacion_fi@uaemex.mx">titulacion_fi@uaemex.mx</a></p>
   </section>
 </aside>
 </div>

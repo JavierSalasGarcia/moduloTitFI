@@ -34,7 +34,7 @@ $desactualizado = (int) $a['version_acuerdo'] > (int) $o['version_acuerdo'];
   </form>
 
   <section class="tarjeta">
-    <h2 style="margin:0 0 6px;font-size:17px">Dictamen firmado y sellado (escaneado)</h2>
+    <h2 style="margin:0 0 6px;font-size:16px">Dictamen firmado y sellado (escaneado)</h2>
     <p class="cns-sub">Lo verá en «Menciones en Consejo» cada profesor mencionado en el caso, cuando termine la sesión del Consejo de Gobierno.</p>
     <?php foreach ($archivos as $f): ?>
       <p><a href="<?= e(url('consejos/archivo/' . $f['id'])) ?>" target="_blank" rel="noopener">📄 <?= e($f['nombre']) ?></a> · <?= e(date('d/m/Y', strtotime((string) $f['creado_en']))) ?>

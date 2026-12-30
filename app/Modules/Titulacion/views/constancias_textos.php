@@ -8,15 +8,15 @@ $csrf = e(Auth::csrfToken());
 <style>
 /* Plantillas para «Pedir una constancia» (prefijo pl-). Móvil primero. */
 .pl-cab{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:6px}
-.pl-cab h2{margin:0;font-size:18px;color:var(--verde-900)}
+.pl-cab h2{margin:0;font-size:16px;color:var(--verde-900)}
 .pl-lista{width:100%;border-collapse:collapse;font-size:14px}
-.pl-lista th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--gris-600);padding:8px 6px;border-bottom:1px solid var(--gris-100)}
+.pl-lista th{text-align:left;font-size:14px;text-transform:uppercase;letter-spacing:.03em;color:var(--gris-600);padding:8px 6px;border-bottom:1px solid var(--gris-100)}
 .pl-lista td{padding:10px 6px;border-bottom:1px dashed var(--gris-100);vertical-align:top}
 .pl-lista small{color:var(--gris-600)}
 .pl-lista tr.inactiva td:first-child strong{color:var(--gris-600)}
 .pl-acc{display:flex;flex-wrap:wrap;gap:6px}
 .pl-acc form{margin:0}
-.pl-ayuda{font-size:13px;color:var(--gris-600);line-height:1.5;margin:4px 0 0}
+.pl-ayuda{font-size:14px;color:var(--gris-600);line-height:1.5;margin:4px 0 0}
 .pl-ayuda code,.pl-marc code{background:var(--gris-bg);padding:0 4px;border-radius:4px}
 .pl-doble{display:grid;grid-template-columns:1fr;gap:0 16px}
 .formulario textarea.pl-cuerpo{min-height:300px;font-family:inherit;line-height:1.5}
@@ -26,11 +26,11 @@ $csrf = e(Auth::csrfToken());
 .pl-marc label{margin:0}
 .pl-marc .pl-ob{display:flex;gap:8px;align-items:center;font-weight:600}
 .pl-auto{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
-.pl-auto span{font-size:12px;background:var(--verde-050);color:var(--verde-900);border-radius:999px;padding:2px 10px}
+.pl-auto span{font-size:14px;background:var(--verde-050);color:var(--verde-900);border-radius:999px;padding:2px 10px}
 .pl-error{border-left:4px solid var(--error);background:#fdecec;padding:10px 14px;border-radius:var(--radio);margin-bottom:12px}
 .pl-aviso{border-left:4px solid var(--oro);background:var(--oro-050);padding:10px 14px;border-radius:var(--radio);margin-bottom:12px;font-size:14px}
-.pl-invalido{color:var(--error);font-size:13px;font-weight:600;margin:6px 0 0}
-.pl-hist{list-style:none;margin:0;padding:0;font-size:13px;color:var(--gris-600)}
+.pl-invalido{color:var(--error);font-size:14px;font-weight:600;margin:6px 0 0}
+.pl-hist{list-style:none;margin:0;padding:0;font-size:14px;color:var(--gris-600)}
 .pl-hist li{padding:4px 0;border-top:1px dashed var(--gris-100)}
 @media (min-width:720px){
   .pl-doble{grid-template-columns:1fr 1fr}
@@ -42,7 +42,7 @@ $csrf = e(Auth::csrfToken());
   .pl-lista,.pl-lista tbody,.pl-lista tr,.pl-lista td{display:block;width:100%}
   .pl-lista tr{padding:10px 0;border-bottom:1px dashed var(--gris-100)}
   .pl-lista td{border:0;padding:2px 0}
-  .pl-lista td[data-et]::before{content:attr(data-et) ': ';color:var(--gris-600);font-size:12px}
+  .pl-lista td[data-et]::before{content:attr(data-et) ': ';color:var(--gris-600);font-size:14px}
   .pl-lista td.pl-td-acc{padding-top:8px}
 }
 </style>

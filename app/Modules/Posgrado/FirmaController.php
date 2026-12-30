@@ -109,7 +109,7 @@ final class FirmaController extends PosgradoBase
             'sugerida' => Firmas::areaSugerida($f), 'ocupadas' => Firmas::areasOcupadas($f), 'conQr' => $conSesion,
             'titulo' => Firmas::nombreDocumento((string) $f['documento']) . ' · ' . $t['folio'],
             'seccion' => 'Posgrado',
-            'f' => $f, 'base' => $base,
+            'f' => $f, 'base' => $base, 'firmasDoc' => Firmas::estado((int) $t['id']), 'hitosFirma' => $hitos,
             'documento' => Firmas::nombreDocumento((string) $f['documento']),
             'que' => Catalogo::firmables()[$f['documento']]['que'] ?? 'el documento',
             'comoQuien' => Firmas::etiquetaRol($f),

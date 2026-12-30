@@ -15,7 +15,7 @@ foreach ($pasos as $p) {
 .ruta li{position:relative;padding:0 0 12px 34px}
 .ruta li::before{content:"";position:absolute;left:11px;top:22px;bottom:-2px;width:2px;background:var(--gris-100)}
 .ruta li:last-child::before{display:none}
-.ruta .ic{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700}
+.ruta .ic{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700}
 .ruta .hecho .ic{background:var(--ok);color:#fff}
 .ruta .hecho::before{background:var(--ok)}
 .ruta .actual .ic{background:var(--oro);color:#fff;box-shadow:0 0 0 4px var(--oro-050)}
@@ -23,10 +23,10 @@ foreach ($pasos as $p) {
 .ruta .pendiente .ic{background:var(--gris-100);color:var(--gris-600)}
 .ruta .t{font-size:14px;line-height:24px}
 .ruta .actual .t{font-weight:700}
-.ruta .e{display:block;font-size:11.5px;color:var(--gris-600);text-transform:uppercase;letter-spacing:.02em}
+.ruta .e{display:block;font-size:14px;color:var(--gris-600);text-transform:uppercase;letter-spacing:.02em}
 .ruta .tit-punto{display:block;width:8px;height:8px;border-radius:50%;background:var(--gris-600)}
-.ruta .n{font-size:12px;color:var(--gris-600)}
-.ruta .a{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:2px;font-size:12.5px}
+.ruta .n{font-size:14px;color:var(--gris-600)}
+.ruta .a{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:2px;font-size:14px}
 </style>
 <?php $etapasHechas = count(array_filter($grupos, static fn(array $g): bool => !array_filter($g['pasos'], static fn(array $p): bool => $p['estado'] !== 'hecho'))); ?>
 <p class="texto-secundario" style="margin:0 0 10px"><?= $etapasHechas ?> de <?= count($grupos) ?> etapas completas</p>

@@ -14,7 +14,7 @@ foreach ($resumen as $r) {
 ?>
 <style>.rei-tabla{width:100%;border-collapse:collapse}.rei-tabla td,.rei-tabla th{padding:8px;border-bottom:1px solid var(--gris-100,#eee);text-align:left;vertical-align:top}</style>
 <section class="card" style="padding:20px;margin-bottom:18px">
-  <h2 style="margin:0 0 6px;font-size:20px">Periodo de captura</h2>
+  <h2 style="margin:0 0 6px;font-size:24px">Periodo de captura</h2>
   <p class="texto-suave" style="margin:0 0 10px">Los alumnos capturan y envían sus solicitudes entre estas fechas (incluidas). Las solicitudes devueltas se pueden corregir y reenviar aunque la captura ya haya cerrado.</p>
   <form method="post" action="<?= e(url('reinscripciones/configuracion/periodo')) ?>" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
     <input type="hidden" name="_csrf" value="<?= $csrf ?>">
@@ -23,12 +23,12 @@ foreach ($resumen as $r) {
     <label>Cierra<input type="date" name="fin" required value="<?= e((string) ($periodo['fin'] ?? '')) ?>"></label>
     <button class="btn btn-primario" type="submit">Guardar</button>
   </form>
-  <p class="texto-suave" style="margin:10px 0 0;font-size:13px">Si escribes un periodo nuevo (p. ej. 2027B) pasa a ser el vigente; el anterior conserva sus solicitudes.</p>
+  <p class="texto-suave" style="margin:10px 0 0;font-size:14px">Si escribes un periodo nuevo (p. ej. 2027B) pasa a ser el vigente; el anterior conserva sus solicitudes.</p>
 </section>
 
 <?php if ($periodo): ?>
 <section class="card" style="padding:20px;margin-bottom:18px" id="citas">
-  <h2 style="margin:0 0 6px;font-size:20px">Fecha y hora de reinscripción <?= e((string) $periodo['clave']) ?></h2>
+  <h2 style="margin:0 0 6px;font-size:24px">Fecha y hora de reinscripción <?= e((string) $periodo['clave']) ?></h2>
   <p class="texto-suave" style="margin:0 0 10px">Sube un CSV con las columnas <strong>cuenta</strong>, <strong>fecha</strong> (11/01/2027 o 2027-01-11) y <strong>hora</strong> (09:30, de 24 horas). Puedes subirlo las veces que haga falta: si una fecha cambió, vale la más reciente; quien no venga en el archivo conserva la que tenía. Se avisa a los alumnos cuya fecha es nueva o cambió.</p>
   <form method="post" action="<?= e(url('reinscripciones/configuracion/citas')) ?>" enctype="multipart/form-data" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
     <input type="hidden" name="_csrf" value="<?= $csrf ?>">
@@ -39,12 +39,12 @@ foreach ($resumen as $r) {
   <p style="margin:12px 0 0"><strong>Resultado:</strong> <?= (int) $q['leidos'] ?> renglones válidos · <?= (int) $q['nuevos'] ?> fechas nuevas · <?= (int) $q['cambiados'] ?> cambiadas · <?= (int) $q['iguales'] ?> sin cambio · <?= (int) $q['notificados'] ?> alumnos avisados<?= $q['fuera_padron'] ? ' · ' . (int) $q['fuera_padron'] . ' números que no están en el padrón' : '' ?>.</p>
   <?php if ($q['errores']): ?><p style="margin:8px 0 0;color:#b91c1c">Renglones sin cargar (<?= count($q['errores']) ?>): <?= e(implode('; ', array_slice($q['errores'], 0, 20))) ?><?= count($q['errores']) > 20 ? '…' : '.' ?></p><?php endif; ?>
   <?php endif; ?>
-  <p class="texto-suave" style="margin:10px 0 0;font-size:13px"><?= $citas['total'] ? (int) $citas['total'] . ' números de cuenta con fecha. Último cambio: ' . e(date('d/m/Y H:i', strtotime((string) $citas['ultima']))) . '.' : 'Aún no hay fechas cargadas: los alumnos ven «Pendiente».' ?></p>
+  <p class="texto-suave" style="margin:10px 0 0;font-size:14px"><?= $citas['total'] ? (int) $citas['total'] . ' números de cuenta con fecha. Último cambio: ' . e(date('d/m/Y H:i', strtotime((string) $citas['ultima']))) . '.' : 'Aún no hay fechas cargadas: los alumnos ven «Pendiente».' ?></p>
 </section>
 <?php endif; ?>
 
 <section class="card" style="padding:20px">
-  <h2 style="margin:0 0 6px;font-size:20px">Quién revisa</h2>
+  <h2 style="margin:0 0 6px;font-size:24px">Quién revisa</h2>
   <p class="texto-suave" style="margin:0 0 10px">Inglés y Propedéuticas necesitan un revisor designado. En cada licenciatura revisa su Coordinador de Docencia vigente en Organización; designa a alguien aquí solo si debe revisar otra persona.</p>
   <table class="rei-tabla"><thead><tr><th>Solicitud</th><th>Revisa</th><th>Solicitudes <?= e((string) ($periodo['clave'] ?? '')) ?></th><th>Cambiar</th></tr></thead><tbody>
   <?php foreach ($ambitos as $clave => $nombre): $d = $designados[$clave] ?? null; $actual = Reinscripciones::revisor($clave); $c = $conteo[$clave] ?? []; ?>

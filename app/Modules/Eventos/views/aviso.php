@@ -23,13 +23,13 @@ $borrador = $c['categoria'] === 'Ocultar';
     <?php if ($c['categoria'] === 'Importantes'): ?><span class="badge" style="background:#fef3c7;color:#b45309">⭐ Importante</span><?php endif; ?>
     <?php if ($borrador && !$comoVisitante): ?><span class="badge" style="background:#f1f5f9;color:#475569">Borrador · aún no publicado</span><?php endif; ?>
   </div>
-  <h1 style="margin:0 0 6px;font-size:22px;color:var(--verde-900,#1f4d36)"><?= e($c['titulo']) ?></h1>
+  <h1 style="margin:0 0 6px;font-size:24px;color:var(--verde-900,#1f4d36)"><?= e($c['titulo']) ?></h1>
   <p class="texto-suave" style="margin:0 0 16px"><?= e($c['depto']) ?> · <?= e(Avisos::destino($c)) ?><?= !empty($c['vence_en']) ? (($c['vence_en'] < date('Y-m-d')) ? ' · Vencido' : ' · Vigente hasta ' . e(fecha_corta($c['vence_en']))) : '' ?></p>
-  <?php if (trim((string) $c['contenido']) !== ''): ?><div style="font-size:15px;line-height:1.6"><?= texto_enlazado($c['contenido']) ?></div><?php endif; ?>
+  <?php if (trim((string) $c['contenido']) !== ''): ?><div style="font-size:16px;line-height:1.6"><?= texto_enlazado($c['contenido']) ?></div><?php endif; ?>
 
   <?php foreach ($relacionados ?? [] as $r): ?>
     <a class="boton-relacionado" href="<?= e(url(\App\Modules\Eventos\AvisoController::ruta($r) . ($comoVisitante && Auth::id() ? '?como=visitante' : ''))) ?>">
-      <span aria-hidden="true" style="font-size:28px">📅</span>
+      <span aria-hidden="true" style="font-size:24px">📅</span>
       <span><strong><?= e($r['titulo']) ?></strong><small>Ver los calendarios<?= $r['categoria'] === 'Ocultar' ? ' · borrador' : '' ?> →</small></span>
     </a>
   <?php endforeach; ?>
@@ -44,9 +44,9 @@ $borrador = $c['categoria'] === 'Ocultar';
     <?php foreach ($grupos as $g => $lista): ?>
       <?php if ($acordeon): ?>
         <details class="acordeon-aviso" id="<?= e($ancla($g)) ?>">
-          <summary><span aria-hidden="true" style="font-size:26px">📅</span><span><strong><?= e($g !== '' ? $g : 'Otros') ?></strong><small><?= count($lista) ?> programa<?= count($lista) > 1 ? 's' : '' ?> · toca para ver los calendarios</small></span><span class="acordeon-flecha" aria-hidden="true">▾</span></summary>
+          <summary><span aria-hidden="true" style="font-size:24px">📅</span><span><strong><?= e($g !== '' ? $g : 'Otros') ?></strong><small><?= count($lista) ?> programa<?= count($lista) > 1 ? 's' : '' ?> · toca para ver los calendarios</small></span><span class="acordeon-flecha" aria-hidden="true">▾</span></summary>
       <?php else: ?>
-        <h2 style="font-size:17px;margin:26px 0 10px"><?= $esExamen ? 'Calendarios de Exámenes' : 'Archivos' ?></h2>
+        <h2 style="font-size:16px;margin:26px 0 10px"><?= $esExamen ? 'Calendarios de Exámenes' : 'Archivos' ?></h2>
       <?php endif; ?>
       <div class="adjuntos-aviso">
         <?php foreach ($lista as $a): ?>
@@ -104,14 +104,14 @@ $borrador = $c['categoria'] === 'Ocultar';
 .acordeon-aviso summary{list-style:none;display:flex;gap:14px;align-items:center;padding:18px 22px;background:var(--verde-700,#2c6b4a);color:#fff;cursor:pointer}
 .acordeon-aviso summary::-webkit-details-marker{display:none}
 .acordeon-aviso summary:hover{background:var(--verde-900,#1f4d36)}
-.acordeon-aviso summary strong{display:block;font-size:19px}
+.acordeon-aviso summary strong{display:block;font-size:16px}
 .acordeon-aviso summary small{display:block;font-size:14px;opacity:.9}
-.acordeon-flecha{margin-left:auto;font-size:22px;transition:transform .2s}
+.acordeon-flecha{margin-left:auto;font-size:24px;transition:transform .2s}
 .acordeon-aviso[open] .acordeon-flecha{transform:rotate(180deg)}
 .acordeon-aviso .adjuntos-aviso{padding:14px}
 .boton-relacionado{display:flex;gap:14px;align-items:center;margin:20px 0 4px;padding:18px 22px;border-radius:12px;background:var(--verde-700,#2c6b4a);color:#fff;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.12)}
 .boton-relacionado:hover{background:var(--verde-900,#1f4d36)}
-.boton-relacionado strong{display:block;font-size:18px}
+.boton-relacionado strong{display:block;font-size:16px}
 .boton-relacionado small{display:block;font-size:14px;opacity:.9}
 </style>
 <script>

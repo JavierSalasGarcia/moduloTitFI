@@ -79,7 +79,7 @@ foreach ($coordinaciones as $c) {
   </form>
   <?php if (!empty($adjuntos)): ?>
   <section class="tarjeta">
-    <h2 style="margin:0 0 4px;font-size:18px">Anexos ya subidos</h2>
+    <h2 style="margin:0 0 4px;font-size:16px">Anexos ya subidos</h2>
     <?php $lista = $adjuntos; $quitar = true; include __DIR__ . '/_adjuntos_lista.php'; ?>
   </section>
   <?php endif; ?>
