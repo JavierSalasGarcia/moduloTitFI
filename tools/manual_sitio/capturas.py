@@ -31,6 +31,56 @@ GUIAS = os.path.join(RAIZ, 'app', 'Modules', 'Manual', 'datos', 'guias.json')
 ANCHO = 1100          # ancho final de la imagen (px); se guarda en JPEG de calidad 72
 
 
+# El rótulo de quien actúa va al pie del menú lateral: arriba taparía el encabezado y a la derecha, los botones.
+ROTULO = '#tut-actor{left:14px!important;top:auto!important;right:auto!important;bottom:14px!important}'
+# Espera a que termine lo que se está moviendo (cambio de página, tarjetas que entran), sin contar lo que se repite siempre.
+QUIETA = """() => Promise.race([new Promise(r => setTimeout(r, 2500)), Promise.all(document.getAnimations()
+    .filter(a => a.effect && a.effect.getComputedTiming().endTime !== Infinity).map(a => a.finished.catch(() => 0)))]).then(() => 1)"""
+
+
+def asentar(pg):
+    for _ in range(3):
+        try:
+            pg.wait_for_load_state('load', timeout=8000)
+            pg.add_style_tag(content=ROTULO)
+            pg.evaluate(QUIETA)
+            return
+        except Exception:  # noqa: BLE001 — la página cambió mientras se esperaba: se vuelve a esperar en la nueva
+            time.sleep(0.3)
+
+
+def sin_fundido(ruta):
+    r = ruta.fetch()
+    ruta.fulfill(response=r, body=r.text().replace('navigation: auto', 'navigation: none'))
+
+
+def hacer(motor, g, accion, ctx):
+    """Una acción, y la espera de la página que haya pedido: sin la voz no hay pausas, y un envío lento (generar o firmar un
+    PDF) se cortaría con el paso siguiente."""
+    vivas = getattr(g, 'cargas', None)
+    if vivas is None:
+        vivas = g.cargas = set()
+        # Sin el fundido entre páginas: la captura saldría con las dos encimadas.
+        g.ctx.route('**/app.css*', sin_fundido)
+        principal = lambda r: r.is_navigation_request() and not r.frame.parent_frame  # noqa: E731
+        g.ctx.on('request', lambda r: vivas.add(r) if principal(r) else None)
+        g.ctx.on('requestfinished', lambda r: vivas.discard(r))
+        g.ctx.on('requestfailed', lambda r: vivas.discard(r))
+    try:
+        motor.ejecutar(g, [accion], ctx)
+    except Exception as e:  # noqa: BLE001
+        if 'Execution context was destroyed' not in str(e):
+            raise
+        asentar(g.pg)
+        motor.ejecutar(g, [accion], ctx)
+    if set(accion) & {'clic', 'texto', 'menu', 'subir', 'ir'}:
+        g.pg.wait_for_timeout(120)
+        limite = time.monotonic() + 30
+        while vivas and time.monotonic() < limite:
+            g.pg.wait_for_timeout(60)
+        vivas.clear()
+
+
 def guardar(pg, clave):
     from PIL import Image
     im = Image.open(io.BytesIO(pg.screenshot(type='png'))).convert('RGB')
@@ -84,14 +134,19 @@ def main():
                 accion = None
                 try:
                     for accion in parte.get('antes', []):
-                        motor.ejecutar(g, [accion], ctx)
+                        hacer(motor, g, accion, ctx)
+                    conservar = True
                     for p in parte['pasos']:
                         # La clave se calcula antes de ejecutar el paso, con los datos fijos del guion: igual que narraciones.py.
                         clave = motor.clave_voz(motor._con_datos(p['decir'], parte['datos']).strip()) if p.get('decir') else None
+                        if not conservar:
+                            g.quitar_resaltes()
+                        conservar = not p.get('quitar_resaltes', True)
                         for accion in p.get('hacer', []):
-                            motor.ejecutar(g, [accion], ctx)
+                            hacer(motor, g, accion, ctx)
                         if clave and clave in claves:
                             time.sleep(0.35)
+                            asentar(g.pg)
                             guardar(g.pg, clave)
                             hechas += 1
                 except Exception as e:  # noqa: BLE001

@@ -21,5 +21,5 @@ pasos:
   - decir: A partir de la aprobación tienes exclusividad sobre tu tema durante dos años. Desarrolla tu trabajo con tu asesor; ese es el siguiente hito de tu trámite.
     hacer:
       - quitar_resaltes: ""
-      - desplazar: ".tit-siguiente"
-      - resaltar: ".tit-siguiente"
+      - desplazar: ".tz-principal"
+      - resaltar: ".tz-principal"

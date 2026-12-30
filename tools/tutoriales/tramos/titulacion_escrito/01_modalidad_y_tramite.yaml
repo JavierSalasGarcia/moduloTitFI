@@ -75,6 +75,6 @@ pasos:
     hacer:
       - quitar_resaltes: ""
       - ir: "titulacion/licenciatura/tramite/{tramite}"
-      - desplazar: ".tit-siguiente"
-      - resaltar: ".tit-siguiente"
+      - desplazar: ".tz-principal"
+      - resaltar: ".tz-principal"
         voz: "siguiente"

@@ -33,6 +33,9 @@ y el manual escribe «Menú → Trámites → Pedir apoyo a un área» con el me
 - «Mis clases y mis grupos», «Alumnos, asistencia y acuerdo de evaluación» y «Mis materias y asistencias» llevan una captura por opción
   (`public/assets/manual/clases/`). Las toma `capturas_clases.py` en el sitio local, con un semestre ficticio que arma `preparar_grupos.php gru_semestre`;
   al cambiar una vista del módulo Grupos se vuelve a correr (menos de un minuto). El ancho en el PDF se ajusta en `ANCHOS` de `generar.py`.
+- Las capturas de los justificantes (`public/assets/manual/justificantes/`) las toma `capturas_justificantes.py` en el sitio local, con personas ficticias.
+- `capturas.py` espera a que termine de cargar la página y quita el fundido entre pantallas: sin eso salían dos páginas encimadas. El letrero
+  con el nombre de quien actúa va abajo a la izquierda, donde no tapa los pasos de la ruta.
 - Capturas del manual del MCP (pantallas de Antigravity): se toman contra el sitio local con una cuenta ficticia, sin mostrar chats, proyectos ni
   llaves (barra lateral oculta y recorte), y se guardan a mano como `public/assets/manual/mcp/<nombre>.jpg` con
   los nombres que usa `mcp.md`; mientras no existan, el manual simplemente no las muestra.

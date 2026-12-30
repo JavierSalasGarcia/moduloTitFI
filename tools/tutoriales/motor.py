@@ -1270,6 +1270,11 @@ def camara(g, codigos):
 def garabato(g, sel):
     """Dibuja con el ratón una firma ficticia (dos trazos) sobre el lienzo de firma autógrafa."""
     import math
+    # En la pantalla de firma, «Firmar» no hace nada hasta que el visor abre el PDF y marca el área: se espera a que lo haga.
+    try:
+        g.pg.wait_for_function("() => { const a = document.querySelector('#area-estado'); return !a || a.textContent.trim() !== ''; }", timeout=20000)
+    except Exception:  # noqa: BLE001
+        pass
     loc, _, _ = g._centro(sel)
     g.pausa(0.4)                 # que termine el desplazamiento antes de medir el lienzo
     b = loc.bounding_box()

@@ -293,7 +293,7 @@ def pasante(a, tid, ctx, f, op):
     hechas = 0
     for _ in range(40):
         a.ir(base)
-        if a.pg.locator('.tit-siguiente').count() and not a.pg.locator('.tit-siguiente.espera').count():
+        if a.pg.locator('.tz-portada .tz-boton').count():
             f.tomar(a, 'pasante', 'siguiente', '«Tu siguiente paso» dice siempre qué hacer y te lleva ahí.', completa=True, alto_max=1300)
         # 1. Firmar lo que ya está generado.
         mia = a.pg.locator('a[href*="titulacion/firma/mia/"]')

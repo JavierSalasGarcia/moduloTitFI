@@ -41,6 +41,16 @@ GARABATO = [
 _ORDEN = [0]
 
 
+_NAV = {}
+
+
+def navegador(pw):
+    """Un solo navegador por recorrido: cada persona es una sesión aparte dentro de él (uno por persona agotaba la memoria)."""
+    if _NAV.get('pw') is not pw or not _NAV['nav'].is_connected():
+        _NAV.update(pw=pw, nav=abrir_navegador(pw))
+    return _NAV['nav']
+
+
 def abrir_navegador(pw):
     if CHROME:
         return pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
@@ -107,13 +117,13 @@ def a_jpeg(png_bytes, ruta, calidad=80, ancho_max=1600, alto_max=None):
 
 
 class Sesion:
-    """Un navegador con la sesión de un actor (o sin sesión, con email=None, para los enlaces de quien no tiene cuenta)."""
+    """La sesión de un actor (o sin sesión, con email=None, para los enlaces de quien no tiene cuenta)."""
 
     def __init__(self, pw, email=None, ancho=1280, alto=860, movil=False, img=None):
         self.email = email
         self.img = img or IMG
         self.movil = movil
-        self.nav = abrir_navegador(pw)
+        self.nav = navegador(pw)
         opciones = dict(viewport={'width': ancho, 'height': alto}, accept_downloads=True, locale='es-MX', timezone_id='America/Mexico_City')
         if movil:
             opciones.update(device_scale_factor=2, is_mobile=True, has_touch=True)
@@ -210,8 +220,8 @@ class Sesion:
             if resaltar:
                 pg.evaluate("""() => document.querySelectorAll('[data-manual-resalte]').forEach(e => { e.style.outline = ''; e.style.outlineOffset = ''; e.removeAttribute('data-manual-resalte'); })""")
         if not self.movil and not recorte and not con_menu:
-            # Sin el menú lateral: la captura empieza donde empieza el contenido.
-            x0 = pg.evaluate("() => { const m = document.querySelector('main') || document.querySelector('.contenido'); return m ? Math.max(0, Math.floor(m.getBoundingClientRect().left)) : 0; }")
+            # Sin el menú lateral, si la página lo tiene: la captura empieza donde empieza el contenido.
+            x0 = pg.evaluate("() => { const l = document.querySelector('.menu-lateral'); if (!l || !l.offsetWidth) return 0; const m = document.querySelector('main') || document.querySelector('.contenido'); return m ? Math.max(0, Math.floor(m.getBoundingClientRect().left)) : 0; }")
             if x0 and x0 < 400:
                 from PIL import Image
                 im = Image.open(io.BytesIO(png))
@@ -228,7 +238,7 @@ class Sesion:
         return ruta
 
     def cerrar(self):
-        self.nav.close()
+        self.ctx.close()
 
 
 def crear_pdf():
