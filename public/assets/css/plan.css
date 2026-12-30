@@ -56,3 +56,13 @@ body.plan-menu-abierto{overflow:hidden}
   .plan-marca{flex:1;min-width:0}
   .plan-marca small{white-space:normal}
 }
+
+/* Teléfono: la matriz FODA se lee cuadrante por cuadrante, sin deslizar de lado. */
+@media(max-width:700px){
+  .plan-contenedor{overflow-wrap:anywhere}
+  .plan-foda-deslizar{display:none}
+  .plan-foda-matriz{display:block;min-width:0}
+  .plan-foda-matriz thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .plan-foda-matriz :is(tbody,tr,td,th){display:block;width:auto !important;border-right:0}
+  .plan-contenedor>*,.plan-contenedor :is(section,article){min-width:0;max-width:100%}
+}

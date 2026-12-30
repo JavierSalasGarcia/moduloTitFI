@@ -31,7 +31,7 @@ $plnTipos = array_values(array_intersect(array_keys(\App\Modules\Planes\Planes::
 .pln-tambien .pln-fila{border-top:0;min-height:24px}
 .pln-estado{margin:4px 0 0;color:var(--gris-600);font-size:14px}
 /* Semestres y resultados en columnas; cada asignatura en un renglón bajo con iconos pequeños. */
-.pln-rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px;align-items:start}
+.pln-rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:8px;align-items:start}
 .pln-periodo,.pln-resultado{background:var(--blanco);border:1px solid var(--gris-100);border-radius:var(--radio);padding:4px 8px 2px}
 .pln-periodo h2,.pln-resultado h2{font-size:14px;margin:2px 0;color:var(--verde-900)}
 .pln-resultado h2 small{font-weight:400;color:var(--gris-600);font-size:14px;margin-left:6px}
@@ -45,7 +45,7 @@ $plnTipos = array_values(array_intersect(array_keys(\App\Modules\Planes\Planes::
 .pln-doc[data-tipo=guia_evaluacion]{background:var(--oro-050);color:var(--oro-texto)}
 .pln-doc:hover,.pln-doc:focus-visible{background:var(--verde-900);color:#fff}
 .pln-sin{color:var(--gris-600);font-size:14px;white-space:nowrap}
-.pln-carreras{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.pln-carreras{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:8px}
 .pln-carrera{display:flex;flex-direction:column;background:var(--blanco);border:1px solid var(--gris-100);border-top:4px solid var(--verde-900);border-radius:var(--radio);padding:8px 12px;color:inherit;text-decoration:none}
 .pln-carrera:hover,.pln-carrera:focus-visible{border-color:var(--verde-700)}
 .pln-carrera b{font-size:14px;color:var(--verde-900)}

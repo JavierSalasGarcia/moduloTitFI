@@ -5,7 +5,7 @@
 .cns-cab h1,.cns-cab h2{margin:0;font-size:24px;color:var(--verde-900)}
 .cns-sub{margin:4px 0 0;color:var(--gris-600);font-size:14px;line-height:1.5}
 .cns-acciones{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.cns-pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.cns-pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
 .cns-paso{border:1px solid var(--gris-100);border-radius:var(--radio);background:#fff;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .cns-paso h3{margin:0;font-size:16px;color:var(--verde-900)}
 .cns-paso p{margin:0;font-size:14px;color:var(--gris-600);line-height:1.45}

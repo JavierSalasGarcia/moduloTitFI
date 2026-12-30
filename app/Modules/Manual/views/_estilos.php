@@ -1,6 +1,6 @@
 <style>
 .man-intro { max-width: 860px; }
-.man-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 12px 0 26px; }
+.man-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px,100%), 1fr)); gap: 12px; margin: 12px 0 26px; }
 .man-tarjeta { display: block; padding: 14px 16px; border: 1px solid var(--gris-200, #e5e7eb); border-radius: 12px; background: #fff; text-decoration: none; color: inherit; }
 .man-tarjeta:hover, .man-tarjeta:focus-visible { border-color: var(--verde-700, #3E7350); }
 .man-tarjeta strong { display: block; margin-bottom: 4px; }

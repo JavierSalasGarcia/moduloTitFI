@@ -83,7 +83,7 @@ $vuelta = Mensajes::ordinal((int) $r['numero']);
     <form class="formulario" method="post" action="<?= url($base . '/asignar') ?>">
       <input type="hidden" name="_csrf" value="<?= $csrf ?>">
       <p class="texto-secundario" style="font-size:14px"><strong>Propuesta de la plataforma:</strong> sorteo al azar entre los integrantes que menos revisiones llevan, para que a todos les toque casi lo mismo<?= $anteriores ? ' (en una vuelta corregida se propone primero a quienes revisaron la anterior)' : '' ?>. Se marcaron los propuestos: apruébala tal cual con «Enviar a revisión» o cambia las casillas. Elige <?= $activas ? 'hasta ' . $faltan : $maxRevisores ?>.</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:6px">
         <?php foreach ($libres as $m): $bloqueado = in_array(strtolower((string) $m['email']), $excluidos, true); ?>
           <label style="display:flex;gap:8px;align-items:flex-start;<?= $bloqueado ? 'opacity:.5' : '' ?>"><input type="checkbox" name="miembros[]" value="<?= (int) $m['id'] ?>" <?= in_array((int) $m['id'], $propuesta, true) ? 'checked' : '' ?> <?= $bloqueado ? 'disabled' : '' ?>> <span><strong><?= e($m['nombre']) ?></strong><?= $m['rol'] === 'encargado' ? ' <small>(responsable)</small>' : '' ?><br><span class="texto-secundario"><?= e($m['email']) ?> · lleva <?= (int) ($carga[(int) $m['id']] ?? 0) ?> revisión(es), <?= (int) ($enCurso[(int) $m['id']] ?? 0) ?> pendiente(s)<?= $bloqueado ? ' · es asesor de este pasante' : '' ?></span></span></label>
         <?php endforeach; ?>

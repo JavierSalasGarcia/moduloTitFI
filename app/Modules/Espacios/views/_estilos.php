@@ -44,7 +44,7 @@
 .esp-marca.liberar{border-color:#b91c1c;background:rgba(185,28,28,.2);color:#7f1d1d}
 .esp-liberar-barra{position:sticky;bottom:8px;z-index:3;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fff;border:2px solid #b91c1c;border-radius:10px;padding:10px 12px;margin-top:8px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 .esp-liberar-barra[hidden]{display:none}
-.esp-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.esp-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
 .esp-campos .ancho{grid-column:1/-1}
 .esp-campos [hidden]{display:none}
 .esp dialog{border:0;border-radius:14px;padding:18px;max-width:min(560px,94vw);width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35)}

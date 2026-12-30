@@ -27,7 +27,7 @@ $colores = ['DOC' => '#cfe3d4', 'GAC' => '#d6e4f5', 'TUT' => '#f6e3c3', 'GA' => 
 .ph-totales div{border:1px solid #dfe6df;border-radius:8px;padding:8px 10px;background:#fff}
 .ph-totales strong{font-size:24px;display:block}
 .ph-acciones{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.ph-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ph-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
 .ph-campos label{display:flex;flex-direction:column;gap:4px;font-weight:600}
 @media (max-width:600px){.ph-largo{display:none}.ph-corto{display:inline}.ph-rejilla{grid-template-columns:50px repeat(6,minmax(0,1fr))}.ph-rejilla>div{height:36px;font-size:14px}.ph-paleta{gap:6px}.ph-paleta button{flex:1 1 22%;justify-content:center;padding:6px 4px}.ph-n{display:none}.ph-activa{display:block}.ph-paleta .ph-c{min-width:36px}}
 </style>

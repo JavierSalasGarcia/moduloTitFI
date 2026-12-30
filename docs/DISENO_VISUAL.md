@@ -39,6 +39,17 @@ Reglas de la ruta:
 - **También antes de iniciar (regla del responsable, 2026-12-30):** la trazabilidad es la esencia del nombre «Traza». Toda página de un proceso muestra su ruta: al iniciarlo, en su bandeja y en su página principal. Si no hay un trámite abierto, la pone `App\Core\RutasProceso` según la dirección, con el paso que se hace en esa página y sin marcar nada como hecho. Un proceso nuevo se agrega ahí (`PROCESOS` y `PAGINAS`).
 - Solo quedan sin ruta las pantallas que no son de un proceso: configuración, consulta y catálogos.
 
+## Celular
+
+Nada se corta, se sale de la pantalla ni se encima, a 320, 360 y 390 px. Lo resuelve la sección «Teléfono» de `traza.css`:
+
+- **Tablas:** `ux.js` convierte toda tabla de datos (`thead` de un renglón, sin columnas unidas) en tarjetas `ux-tarjetas`, con el nombre de la columna a la izquierda y el contenido a la derecha; vale también para las que se llenan con JavaScript. Para dejar una tabla como está (un horario, por ejemplo): `data-horario`.
+- **Filtros y campos:** uno por renglón, a todo el ancho. Pestañas: en varios renglones, sin deslizar.
+- **Rejillas:** `minmax(min(260px,100%),1fr)`, nunca `minmax(260px,1fr)`, que se sale en pantallas angostas.
+- **Avisos y eventos:** una tarjeta debajo de otra; se ven tres y «Ver las N» abre el resto.
+
+Al revisar no basta con que la página no se desborde: hay que mirar también botones, campos y tarjetas por dentro.
+
 ## Cuidados
 
 - `.tz-hoja` y `main` **no** llevan `transform`, `filter`, `backdrop-filter` ni `isolation`: las ventanas emergentes son `position:fixed` y quedarían atrapadas. El vidrio vive en `.tz-hoja::before`.

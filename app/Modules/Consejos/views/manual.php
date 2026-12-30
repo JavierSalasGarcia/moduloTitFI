@@ -10,7 +10,7 @@ $resaltar = static fn(string $t): string => preg_replace('/\[([^\[\]]+)\]/u', '<
 <style>
   .man h2{margin:0 0 6px;font-size:24px;color:var(--verde-900)}
   .man h3{margin:0 0 4px;font-size:16px}
-  .man .pasos{counter-reset:p;list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .man .pasos{counter-reset:p;list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
   .man .pasos li{counter-increment:p;border:1px solid var(--gris-100);border-radius:var(--radio);padding:12px 14px 12px 52px;position:relative;background:#fff}
   .man .pasos li::before{content:counter(p);position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--verde-900);color:#fff;font-weight:800;display:grid;place-items:center}
   .man .formula{display:grid;gap:6px;margin:10px 0 0}

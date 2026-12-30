@@ -218,7 +218,7 @@ h1 { color: var(--verde-900); font-weight: 700; font-size: 24px; margin: 0 0 16p
 .saludo { margin: 0 0 16px; }
 
 /* ── Rejillas ───────────────────────────────────────────────────── */
-.rejilla-tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.rejilla-tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px,100%), 1fr)); gap: 16px; }
 .rejilla-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .rejilla-detalle { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: start; }
 .columna-lateral { min-width: 0; }
@@ -240,7 +240,7 @@ h1 { color: var(--verde-900); font-weight: 700; font-size: 24px; margin: 0 0 16p
 .stat-cifra { font-size: 24px; font-weight: 800; }
 .stat-etiqueta { font-size: 14px; color: var(--gris-600); font-weight: 600; }
 
-.rejilla-deptos { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.rejilla-deptos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px,100%), 1fr)); gap: 14px; }
 .tarjeta-depto { display: flex; flex-direction: column; gap: 6px; margin-bottom: 0; color: var(--texto); }
 .tarjeta-depto:hover { text-decoration: none; border-color: var(--oro-arena); }
 .tarjeta-depto strong { font-size: 14px; }
@@ -1106,7 +1106,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--verde-700);
 /* ── Inicio: resumen de pendientes, notificaciones, eventos y avisos ───────── */
 .inicio-resumen { max-width: 1080px; margin: 28px auto 0; padding: 0 4px; }
 .inicio-resumen-titulo { font-size: 16px; margin: 0 0 12px; text-align: left; }
-.inicio-resumen-rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; text-align: left; }
+.inicio-resumen-rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px,100%), 1fr)); gap: 14px; text-align: left; }
 .inicio-bloque { background: #fff; border: 1px solid var(--gris-200, #ddd); border-radius: 12px; padding: 14px 16px; }
 .inicio-bloque header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
 .inicio-bloque h3 { font-size: 14px; margin: 0; color: var(--verde-900, #2c5234); }

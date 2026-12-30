@@ -7,7 +7,7 @@ $f = static fn(?string $v): string => $v ? date('Y-m-d\TH:i', strtotime($v)) : '
   <form method="post" action="<?= url('concursos/gestion') ?>" class="formulario">
     <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
     <input type="hidden" name="id" value="<?= e((string) ($c['id'] ?? '')) ?>">
-    <div class="tit-campos" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
+    <div class="tit-campos" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px">
       <label>Título <input name="titulo" maxlength="200" required value="<?= e($c['titulo']) ?>"></label>
       <label>Dirección (concursos/…) <input name="slug" maxlength="80" pattern="[a-z0-9-]{3,80}" required value="<?= e($c['slug']) ?>"></label>
       <label>Estado <select name="estado"><?php foreach (['borrador' => 'Borrador (solo gestión)', 'publicado' => 'Publicado', 'cancelado' => 'Cancelado'] as $k => $n): ?><option value="<?= $k ?>" <?= $c['estado'] === $k ? 'selected' : '' ?>><?= $n ?></option><?php endforeach; ?></select></label>

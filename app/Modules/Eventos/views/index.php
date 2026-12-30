@@ -165,8 +165,18 @@ if (!$visitante) {
 (() => {
   const buscador = document.getElementById('buscar-avisos'), vacio = document.getElementById('sin-resultados');
   const secciones = document.querySelectorAll('.av-seccion');
+  // En el teléfono las tarjetas van una debajo de otra: se ven tres y «Ver más» abre el resto. Al buscar se ven todas las que coinciden.
+  secciones.forEach(sec => {
+    const carrusel = sec.querySelector('.carrusel'), total = carrusel.children.length;
+    if (total < 4) return;
+    const mas = document.createElement('button');
+    mas.type = 'button'; mas.className = 'btn btn-mini av-mas'; mas.textContent = `Ver las ${total}`;
+    mas.addEventListener('click', () => { carrusel.classList.remove('resumida'); mas.hidden = true; carrusel.children[3].querySelector('a')?.focus(); });
+    carrusel.classList.add('resumida'); carrusel.after(mas);
+  });
   buscador.addEventListener('input', () => {
     const q = (buscador.value || '').trim().toLowerCase(); let total = 0;
+    if (q) { document.querySelectorAll('.av-mas').forEach(b => b.hidden = true); document.querySelectorAll('.carrusel.resumida').forEach(c => c.classList.remove('resumida')); }
     secciones.forEach(sec => {
       let n = 0;
       sec.querySelectorAll('.av-tarjeta').forEach(t => { const ok = !q || t.dataset.texto.includes(q); t.hidden = !ok; if (ok) n++; });

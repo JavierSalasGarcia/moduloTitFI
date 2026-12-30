@@ -51,9 +51,9 @@ $largo = mb_strlen($dato) > 64;
   <?php if (!empty($pt['ruta'])): ?><p class="tz-nombre-ruta tz-ancho"><?= e((string) $pt['ruta']) ?></p><?php endif; ?>
   <nav class="tz-ruta" aria-label="<?= e((string) ($pt['ruta'] ?? 'Pasos del proceso')) ?>">
     <svg aria-hidden="true" viewBox="0 0 1000 200" preserveAspectRatio="none">
-      <path class="tz-hecha" d="M0 <?= $puntos[0][1] ?> L<?= $puntos[0][0] * 10 ?> <?= $puntos[0][1] ?> <?= $hasta > 0 ? Portada::trazo($puntos, 0, $hasta) : '' ?>"/>
+      <path class="tz-hecha" d="M-40 <?= $puntos[0][1] ?> L<?= $puntos[0][0] * 10 ?> <?= $puntos[0][1] ?> <?= $hasta > 0 ? Portada::trazo($puntos, 0, $hasta) : '' ?>"/>
       <?php if ($hasta < $n - 1): ?><path class="tz-falta" d="<?= Portada::trazo($puntos, $hasta, $n - 1) ?>"/><?php endif; ?>
-      <path class="<?= $hasta === $n - 1 && $pasos[$n - 1]['estado'] === 'hecho' ? 'tz-hecha' : 'tz-falta' ?>" d="M<?= $ultimo[0] * 10 ?> <?= $ultimo[1] ?> L1000 <?= $ultimo[1] ?>"/>
+      <path class="<?= $hasta === $n - 1 && $pasos[$n - 1]['estado'] === 'hecho' ? 'tz-hecha' : 'tz-falta' ?>" d="M<?= $ultimo[0] * 10 ?> <?= $ultimo[1] ?> L1040 <?= $ultimo[1] ?>"/>
     </svg>
     <ol>
       <?php foreach ($pasos as $i => $p): $url = $p['url'] ?? null; $et = $url ? 'a' : 'span'; ?>

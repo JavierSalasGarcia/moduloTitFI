@@ -78,7 +78,7 @@ $formExamen = static function (array $d, bool $homonimo, array $modalidades) use
 };
 ?>
 <style>
-.cap-rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:8px}
+.cap-rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin-bottom:8px}
 .cap-rejilla label{display:flex;flex-direction:column;gap:3px;font-size:14px}
 .cap-rejilla .ancho{grid-column:1/-1}
 .cap-grupo{border:1px solid var(--gris-100,#ddd);border-radius:8px;padding:10px;margin:10px 0}

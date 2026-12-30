@@ -34,7 +34,7 @@ $opera = \App\Modules\Posgrado\PosgradoAccess::esPersonalOperativo();
       <div style="border-top:1px dashed var(--gris-100);padding:10px 0">
         <strong><?= e($fila['programa']['nombre']) ?></strong>
         <label class="pos-check" style="display:block;margin-top:4px"><input type="checkbox" name="p[<?= $pid ?>][solo_uno_director]" value="1"<?= !empty($fila['solo_uno']) ? ' checked' : '' ?>> Regla de su plan curricular: como propietarios solo puede estar el director o el codirector, no ambos</label>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:6px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px;margin-top:6px">
           <?php foreach (['previo' => 'Examen previo', 'definitivo' => 'Examen definitivo'] as $e => $titulo): ?>
             <div><span style="font-size:14px;font-weight:600"><?= e($titulo) ?>: pueden estar en el sínodo</span><br>
               <?php foreach (\App\Modules\Posgrado\Services\Comites::ROLES as $rol => $etiqueta): ?>

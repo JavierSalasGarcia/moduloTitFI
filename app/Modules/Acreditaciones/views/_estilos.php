@@ -1,6 +1,6 @@
 <style>
 .acr-intro { max-width: 860px; }
-.acr-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; margin: 12px 0 24px; }
+.acr-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px,100%), 1fr)); gap: 12px; margin: 12px 0 24px; }
 .acr-tarjeta { display: block; padding: 14px 16px; border: 1px solid var(--gris-200, #e5e7eb); border-radius: 12px; background: #fff; text-decoration: none; color: inherit; }
 a.acr-tarjeta:hover, a.acr-tarjeta:focus-visible { border-color: var(--verde-700, #3E7350); }
 .acr-tarjeta strong { display: block; font-size: 16px; }

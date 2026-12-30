@@ -196,7 +196,9 @@ a.tz-paso:hover strong { text-decoration:underline; text-underline-offset:4px; }
   .tabla.ux-card-table tbody td { padding:8px 0; }
   .tz-portada .centro-pestanas { margin-inline:-16px; padding-inline:16px; }
   .tz-portada .centro-pestanas a { padding:0 16px; }
-  .tz-ruta { height:104px; margin-top:16px; }
+  .tz-ruta { height:104px; margin:16px 12px 0; }
+  .tz-portada { overflow-x:clip; }
+  .tz-ruta svg { overflow:visible; }
   .tz-ruta svg { height:200px; top:-24px; }
   .tz-ruta ol { position:absolute; inset:-24px 0 0; }
   .tz-ruta .tz-rotulo { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
@@ -253,3 +255,64 @@ button { font-family:inherit; }
 :where(.tz-hoja,.tz-publica) button { font-size:14px; }
 .cuerpo-auth > .contenido { box-sizing:border-box; width:100%; min-width:0; }
 @media (max-width:700px) { .org-persona { flex-wrap:wrap; } .org-tabs { flex-wrap:wrap; } .org-grid { grid-template-columns:minmax(0,1fr) !important; } .cuerpo-auth { padding:16px 8px; } }
+
+/* ── Teléfono: nada se corta, se sale ni se encima (docs/DISENO_VISUAL.md) ── */
+input::placeholder { text-overflow:ellipsis; }
+input:placeholder-shown { text-overflow:ellipsis; }
+@media (max-width:899px) {
+  .btn-menu-movil:has(.menu-badge) { margin-right:24px; }
+  .btn-menu-movil .menu-badge { top:0; right:auto; left:36px; }
+
+  /* Tablas como tarjetas: la etiqueta va aparte y el contenido, con todos sus renglones, a su lado. */
+  .ux-app table.ux-tarjetas { display:block; width:100% !important; min-width:0 !important; max-width:100%; border:0; table-layout:auto; }
+  .ux-app table.ux-tarjetas > tbody,.ux-app table.ux-tarjetas > tfoot { display:block; width:100%; }
+  .ux-app table.ux-tarjetas > thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .ux-app table.ux-tarjetas > * > tr:not([hidden]) { display:block; padding:8px 0; border:0; border-bottom:1px solid var(--gris-200,#dce5de); }
+  .ux-app table.ux-tarjetas > * > tr:last-child { border-bottom:0; }
+  .ux-app table.ux-tarjetas > * > tr > td,.ux-app table.ux-tarjetas > * > tr > td.oculta-movil,.ux-app table.ux-tarjetas > tbody > tr > th,.ux-app table.ux-tarjetas > tfoot > tr > th {
+    position:relative; display:block !important; box-sizing:border-box; width:auto !important; min-width:0 !important; max-width:none !important; min-height:40px; padding:8px 0 8px 120px !important;
+    border:0; text-align:left !important; white-space:normal !important; overflow-wrap:anywhere; line-height:24px; }
+  .ux-app table.ux-tarjetas > * > tr > .ux-etiqueta-larga { min-height:56px; }
+  .ux-app table.ux-tarjetas > * > tr > .ux-etiqueta-muy-larga { min-height:80px; }
+  .hist-tabla.ux-tarjetas > * > tr > .falta::before { left:8px !important; width:104px !important; }
+  .ux-app table.ux-tarjetas > * > tr > [data-etiqueta]::before { content:attr(data-etiqueta); position:absolute; left:0; top:8px; width:112px; color:var(--gris-600); font:600 14px/16px var(--fuente); padding-top:4px; text-align:left; text-transform:none; letter-spacing:0; hyphens:auto; overflow-wrap:break-word; }
+  .ux-app table.ux-tarjetas > * > tr > [data-etiqueta=""] { padding-left:0 !important; min-height:0; }
+  .ux-app table.ux-tarjetas > * > tr > [data-etiqueta=""]::before { content:none; }
+  .ux-app table.ux-tarjetas > * > tr > :is(td,th):empty,.ux-app table.ux-tarjetas > * > tr > :is(td,th)[hidden] { display:none !important; }
+  .ux-tarjetas-marco { padding-inline:16px !important; }
+  .ux-app table.ux-tarjetas > * > tr > * > :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { width:100%; max-width:100%; min-width:0; }
+  .ux-app table.ux-tarjetas > * > tr > * a:not(.btn) { margin-block:-10px; }
+}
+@media (max-width:700px) {
+  /* Pestañas: todas a la vista, en los renglones que hagan falta. */
+  .tz-portada .centro-pestanas { margin-inline:0; padding-inline:0; overflow:visible; }
+  .tz-portada .centro-pestanas ul { flex-wrap:wrap; min-width:0; }
+  .tz-portada .centro-pestanas li { max-width:100%; }
+  .tz-portada .centro-pestanas a { min-height:44px; padding:8px 16px; border-color:rgba(255,255,255,.24); font-size:14px; line-height:24px; white-space:normal; }
+
+  /* Filtros y campos: uno por renglón, a todo el ancho. */
+  .tz-hoja label:has(> input:not([type=checkbox]):not([type=radio]):not([type=hidden])),.tz-hoja label:has(> select),.tz-hoja label:has(> textarea),.tz-hoja label:has(> .ux-combo) { flex:1 1 100% !important; }
+  .tz-hoja label > :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea) { display:block; box-sizing:border-box; width:100%; max-width:100%; min-width:0; }
+  .tz-hoja :is(input,select,textarea,img,video,iframe,fieldset) { max-width:100%; box-sizing:border-box; }
+  .tz-hoja fieldset { min-width:0; }
+  .tz-hoja :is(input[type=date],input[type=time],input[type=datetime-local],input[type=month]) { min-width:0; -webkit-appearance:none; appearance:none; }
+  .ux-toolbar label,.ux-toolbar .ux-count { flex:1 1 100%; }
+  .buscador,.filtros { flex-wrap:wrap; }
+  .oficios-buscar > * { min-width:0; max-width:100% !important; }
+  .org-persona > span { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+  .ux-tarjetas td > * { max-width:100%; box-sizing:border-box; }
+  .ux-tarjetas td :is([class*=chip],.badge,.estado) { white-space:normal; }
+  .buscador:has(label > select) label > input { border:1px solid var(--borde-campo); background:#fff; padding:8px 16px; min-height:48px; }
+  .buscador:has(label > select) { border:0; padding:0; background:none; }
+  .tz-hoja .btn { max-width:100%; box-sizing:border-box; white-space:normal; }
+  .tz-hoja :is(p,div,td,form):not(.acciones-formulario,.grupo-chips):has(> .btn ~ .btn) > .btn { margin-block:4px; }
+  .tz-hoja .acciones-formulario > :is(.btn,form,form > .btn) { flex:none; width:100%; justify-content:center; }
+  .tz-hoja .acciones-formulario { flex-direction:column; gap:8px; }
+
+  /* Avisos y eventos: una tarjeta debajo de otra; las demás se abren con «Ver más». */
+  .carrusel { flex-direction:column; overflow:visible; padding-inline:0; }
+  .carrusel > *,.carrusel .evento-card { flex:none; width:100%; box-sizing:border-box; }
+  .carrusel.resumida > :nth-child(n+4) { display:none; }
+}
+.av-mas { display:none; }
+@media (max-width:700px) { .av-mas:not([hidden]) { display:inline-flex; margin-top:8px; } }

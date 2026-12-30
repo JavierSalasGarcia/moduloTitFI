@@ -49,7 +49,7 @@ $firmas = ['centro_costo' => ['Centro de costo', 30], 'proyecto' => ['Proyecto',
       <?= $csrf ?>
       <details>
         <summary><?= $n === 1 ? 'Un nombre coincide' : number_format($n) . ' nombres coinciden' ?> con el directorio: revisar</summary>
-        <div class="pexc-campos" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+        <div class="pexc-campos" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">
           <?php foreach ($nombres['coinciden'] as $reporte => $f): ?>
           <label style="flex-direction:row;align-items:center;gap:8px;font-weight:400"><input type="checkbox" name="pares[]" value="<?= e($f['id'] . '|' . $reporte) ?>" checked><span><?= e((string) $reporte) ?><br><small class="texto-suave"><?= e($f['nombre']) ?></small></span></label>
           <?php endforeach; ?>

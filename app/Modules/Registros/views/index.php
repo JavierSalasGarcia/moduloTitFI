@@ -31,7 +31,7 @@ $cada = max(1, (int) ceil(count($serie) / 10));
 ?>
 <style>
 .reg-filtros{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.reg-filtros label{margin:0}.reg-atajos{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.reg-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:18px 0}.reg-cifras .card{padding:18px}.reg-cifras h3{margin:0;font-size:16px;display:flex;gap:8px;align-items:center}
+.reg-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px;margin:18px 0}.reg-cifras .card{padding:18px}.reg-cifras h3{margin:0;font-size:16px;display:flex;gap:8px;align-items:center}
 .reg-num{font-size:40px;font-weight:700;line-height:1.1;margin:6px 0 2px}.reg-cifras p{margin:2px 0}
 .reg-clave{width:12px;height:12px;border-radius:3px;display:inline-block}.reg-alumno{fill:#1F7A45;background:#1F7A45}.reg-profesor{fill:#C28A00;background:#C28A00}
 .reg-leyenda{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:6px 0}.reg-leyenda span{display:inline-flex;gap:6px;align-items:center}

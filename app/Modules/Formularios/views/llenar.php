@@ -15,7 +15,7 @@ $conArchivos = in_array('evidencia', array_column($campos, 'tipo'), true);
 .frm-ev .frm-ev-modo label{display:flex;gap:6px;align-items:center;font-weight:400;margin:0}
 .frm-ev [hidden],.frm-prog [hidden]{display:none}
 .frm-prog fieldset{border:1px solid var(--borde,#d7dbd8);border-radius:6px;padding:8px 12px;margin:10px 0}
-.frm-prog-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px 14px}.frm-prog-lista label{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:2px 0}
+.frm-prog-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:2px 14px}.frm-prog-lista label{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:2px 0}
 </style>
 <section class="tarjeta" style="max-width:820px;margin:0 auto 16px">
   <h2><?= e($f['titulo']) ?></h2>

@@ -83,7 +83,7 @@ $enlaceOrden = static function (string $col, string $rotulo) use ($f, $qs): stri
         <input type="hidden" name="_csrf" value="<?= $csrf ?>">
         <button class="btn" type="submit" title="Toma el título del trabajo definitivo (solicitud de revisión) o, si no hay, el del protocolo">Buscar títulos en la plataforma</button>
       </form>
-      <button class="btn btn-primario" type="button" id="generar-sel" disabled>Generar las seleccionadas (<span id="n-sel">0</span>)</button>
+      <button class="btn btn-primario" type="button" id="generar-sel" disabled><span>Generar las seleccionadas (<span id="n-sel">0</span>)</span></button>
       <form method="post" action="<?= url('titulacion/constancias/historial/generar') ?>" onsubmit="return confirm('¿Generar las constancias de todos los registros completos con trabajo escrito que aún no las tienen?')">
         <input type="hidden" name="_csrf" value="<?= $csrf ?>">
         <button class="btn" type="submit">Generar todos los completos</button>
