@@ -48,7 +48,7 @@ Nada se corta, se sale de la pantalla ni se encima, a 320, 360 y 390 px. Lo resu
 - **Rejillas:** `minmax(min(260px,100%),1fr)`, nunca `minmax(260px,1fr)`, que se sale en pantallas angostas.
 - **Avisos y eventos:** una tarjeta debajo de otra; se ven tres y «Ver las N» abre el resto.
 
-Al revisar no basta con que la página no se desborde: hay que mirar también botones, campos y tarjetas por dentro.
+Al revisar no basta con que la página no se desborde: hay que mirar también botones, campos y tarjetas por dentro. Y hay que **tocar**: abrir cada menú, ventanita y desplegable, y comprobar que nada lo tape (los dibujos llevan `pointer-events:none`) ni se salga de la pantalla.
 
 ## Cuidados
 

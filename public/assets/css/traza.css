@@ -68,7 +68,7 @@ h4 { font-size:16px; line-height:24px; }
 
 /* ── Ruta del proceso ── */
 .tz-ruta { position:relative; height:200px; margin-top:32px; }
-.tz-ruta svg { position:absolute; inset:0; width:100%; height:100%; }
+.tz-ruta svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; } /* el dibujo nunca se lleva el toque de lo que queda debajo */
 .tz-ruta path { fill:none; stroke-width:4; vector-effect:non-scaling-stroke; }
 .tz-ruta .tz-hecha { stroke:var(--tz-oro); }
 .tz-ruta .tz-falta { stroke:var(--tz-linea); stroke-dasharray:2 12; stroke-linecap:round; }
@@ -88,7 +88,7 @@ a.tz-paso:hover strong { text-decoration:underline; text-underline-offset:4px; }
 .tz-rotulo small { display:block; margin-top:4px; line-height:16px; color:var(--tz-suave); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .tz-actual .tz-rotulo strong,.tz-alto .tz-rotulo strong { font-weight:700; }
 .tz-futuro .tz-rotulo strong { color:var(--tz-suave); }
-.tz-pasos-movil { display:none; }
+.tz-pasos-movil { display:none; position:relative; }
 /* Ruta de un proceso que aún no se inicia: toda la línea y sus pasos se ven, sin marcar nada como hecho. */
 .tz-nombre-ruta { margin:24px auto 0; color:var(--tz-oro); font-size:14px; line-height:24px; font-weight:600; }
 .tz-nombre-ruta + .tz-ruta { margin-top:8px; }
@@ -196,6 +196,7 @@ a.tz-paso:hover strong { text-decoration:underline; text-underline-offset:4px; }
   .tabla.ux-card-table tbody td { padding:8px 0; }
   .tz-portada .centro-pestanas { margin-inline:-16px; padding-inline:16px; }
   .tz-portada .centro-pestanas a { padding:0 16px; }
+  .tz-portada .ux-notification-panel { left:0; right:auto; }
   .tz-ruta { height:104px; margin:16px 12px 0; }
   .tz-portada { overflow-x:clip; }
   .tz-ruta svg { overflow:visible; }
@@ -261,12 +262,20 @@ input::placeholder { text-overflow:ellipsis; }
 input:placeholder-shown { text-overflow:ellipsis; }
 @media (max-width:899px) {
   .btn-menu-movil:has(.menu-badge) { margin-right:24px; }
+  .barra-superior.buscando :is(.logo-barra,.marca,.btn-buscar-movil,.sesion,.menu-badge),.barra-superior.buscando > a:has(.logo-barra) { display:none !important; }
+  .barra-superior.buscando .btn-menu-movil { margin-right:0; }
   .btn-menu-movil .menu-badge { top:0; right:auto; left:36px; }
 
   /* Tablas como tarjetas: la etiqueta va aparte y el contenido, con todos sus renglones, a su lado. */
   .ux-app table.ux-tarjetas { display:block; width:100% !important; min-width:0 !important; max-width:100%; border:0; table-layout:auto; }
   .ux-app table.ux-tarjetas > tbody,.ux-app table.ux-tarjetas > tfoot { display:block; width:100%; }
   .ux-app table.ux-tarjetas > thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  /* Si la tabla se ordena tocando sus títulos, en el teléfono quedan como botones arriba de las tarjetas. */
+  .ux-app table.ux-tarjetas > thead:has(.th-orden,.hist-orden,[aria-sort] > a:not(.ordena)) { position:static; display:block; width:auto; height:auto; overflow:visible; clip-path:none; }
+  .ux-app table.ux-tarjetas > thead:has(.th-orden,.hist-orden,[aria-sort] > a:not(.ordena)) > tr:not([hidden]) { display:flex; flex-wrap:wrap; gap:8px; padding:8px 0 16px; }
+  .ux-app table.ux-tarjetas > thead:has(.th-orden,.hist-orden,[aria-sort] > a:not(.ordena)) th { display:block; width:auto !important; min-width:0; padding:0 !important; border:0; background:none; white-space:normal; }
+  .ux-app table.ux-tarjetas > thead:has(.th-orden,.hist-orden,[aria-sort] > a:not(.ordena)) th:not(:has(.th-orden,.hist-orden,[aria-sort] > a:not(.ordena))) { display:none; }
+  .ux-app table.ux-tarjetas > thead:has(.th-orden,.hist-orden,[aria-sort] > a:not(.ordena)) :is(.th-orden,.hist-orden,[aria-sort] > a) { display:inline-flex; align-items:center; gap:8px; width:auto; min-height:44px; padding:0 16px; border:1px solid var(--gris-200,#dce5de); border-radius:24px; background:#fff; font:600 14px/24px var(--fuente); text-decoration:none; text-transform:none; letter-spacing:0; }
   .ux-app table.ux-tarjetas > * > tr:not([hidden]) { display:block; padding:8px 0; border:0; border-bottom:1px solid var(--gris-200,#dce5de); }
   .ux-app table.ux-tarjetas > * > tr:last-child { border-bottom:0; }
   .ux-app table.ux-tarjetas > * > tr > td,.ux-app table.ux-tarjetas > * > tr > td.oculta-movil,.ux-app table.ux-tarjetas > tbody > tr > th,.ux-app table.ux-tarjetas > tfoot > tr > th {
@@ -281,7 +290,7 @@ input:placeholder-shown { text-overflow:ellipsis; }
   .ux-app table.ux-tarjetas > * > tr > :is(td,th):empty,.ux-app table.ux-tarjetas > * > tr > :is(td,th)[hidden] { display:none !important; }
   .ux-tarjetas-marco { padding-inline:16px !important; }
   .ux-app table.ux-tarjetas > * > tr > * > :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { width:100%; max-width:100%; min-width:0; }
-  .ux-app table.ux-tarjetas > * > tr > * a:not(.btn) { margin-block:-10px; }
+  .ux-app table.ux-tarjetas > tbody > tr > * :is(a:not(.btn),.usr-editar) { margin-block:-10px; }
 }
 @media (max-width:700px) {
   /* Pestañas: todas a la vista, en los renglones que hagan falta. */
