@@ -38,7 +38,8 @@ final class CorreoAviso
     public static function contar(int $destinatarios): void
     {
         try {
-            Database::ejecutar("INSERT INTO correos_conteo (hora, enviados) VALUES (DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00'), ?) ON DUPLICATE KEY UPDATE enviados = enviados + VALUES(enviados)", [$destinatarios]);
+            // Interno: quien pide su código aún no verifica el correo y no puede escribir; sin esto, AccessControl lo manda a «modo lectura».
+            AccessControl::internal(static fn() => Database::ejecutar("INSERT INTO correos_conteo (hora, enviados) VALUES (DATE_FORMAT(NOW(), '%Y-%m-%d %H:00:00'), ?) ON DUPLICATE KEY UPDATE enviados = enviados + VALUES(enviados)", [$destinatarios]));
         } catch (\Throwable $e) {
             error_log('Conteo de correos: ' . $e->getMessage());
         }

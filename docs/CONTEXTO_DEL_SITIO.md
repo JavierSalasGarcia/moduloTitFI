@@ -745,3 +745,8 @@ navegador para todas las personas (uno por persona agotaba la memoria). Los vide
 
 **Dos videos por tutorial (2026-12-30, migración 152).** `ayuda_videos` guarda el horizontal (`url`) y el vertical (`url_vertical`). `/ayuda/video/<token>` lleva al
 vertical en celular y al horizontal en computadora; los PDF muestran los dos botones con su ícono (`?f=h`, `?f=v`). MCP 1.21.2. `docs/AYUDA_VIDEOS.md`.
+
+### Registro: el aviso «código enviado» no salía (2026-12-30)
+- `CorreoAviso::contar()` escribe en `correos_conteo` después de cada envío; con el correo aún sin verificar, `AccessControl` bloqueaba esa escritura y la persona
+  veía «Tu cuenta está en modo lectura», aunque el código sí se mandaba. Ahora corre con `AccessControl::internal`. Toda escritura propia del sistema que
+  pueda ocurrir en la sesión de una cuenta sin verificar debe hacer lo mismo.
