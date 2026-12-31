@@ -39,7 +39,7 @@
 .tit-crono td:first-child{min-width:130px;text-align:left}
 .tit-crono input[type=text]{width:100%}
 /* En celular cada actividad ocupa el ancho y sus 12 bimestres van debajo, de seis en seis, con su número. */
-@media(max-width:700px){.tit-crono,.tit-crono tbody{display:block}.tit-crono thead{display:none}.tit-crono tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));counter-reset:bim;border:1px solid var(--gris-100);border-radius:10px;padding:8px;margin-bottom:10px}.tit-crono td{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;border:0;padding:4px 0}.tit-crono td:first-child{grid-column:1/-1;display:block;min-width:0}.tit-crono td:not(:first-child){counter-increment:bim}.tit-crono td:not(:first-child)::before{content:counter(bim);font-size:13px;color:var(--gris-600)}}
+@media(max-width:700px){.tit-crono,.tit-crono tbody{display:block}.tit-crono thead{display:none}.tit-crono tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));counter-reset:bim;border:1px solid var(--gris-100);border-radius:10px;padding:8px;margin-bottom:10px}.tit-crono td{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;border:0;padding:4px 0}.tit-crono td:first-child{grid-column:1/-1;display:block;min-width:0}.tit-crono td:not(:first-child){counter-increment:bim}.tit-crono td:not(:first-child)::before{content:counter(bim);font-size:14px;color:var(--gris-600)}}
 .tit-chip{display:inline-block;padding:2px 9px;border-radius:12px;font-size:14px;font-weight:700}
 .tit-chip.pend{background:#FFFBEB;color:var(--alerta)}
 .tit-chip.rev{background:#EFF6FF;color:#1D4ED8}
