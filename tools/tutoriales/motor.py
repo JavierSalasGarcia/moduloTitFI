@@ -647,8 +647,8 @@ class Grabador:
             if (f && f.dataset.src === src) { f.contentWindow.location.hash = paso; listo(); return; }
             f && f.remove();
             f = document.createElement('iframe'); f.id = 'tut-lamina'; f.dataset.src = src;
-            f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#fff';
-            f.onload = () => listo(); f.src = src + '#' + paso;
+            f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#fff;opacity:0';   // en blanco hasta que carga: se muestra ya lista
+            f.onload = () => { f.style.opacity = 1; listo(); }; f.src = src + '#' + paso;
             document.documentElement.appendChild(f);
         })"""
         datos = ['/__laminas/tools/tutoriales/laminas/%s.html' % archivo, paso]

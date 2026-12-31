@@ -89,6 +89,7 @@ pasos:
     hacer:
       - sitio: "convoca"
       - ir: "metas/entrega/{entrega}"
+      - desplazar: "main a[href*='reuniones/nueva?comision']"   # en el celular, la barra fija tapaba el botón
       - clic: "main a:has-text('Convocar a reunión a la comisión')"
       - cargar: ""
       - resaltar: "#sp-invitados"

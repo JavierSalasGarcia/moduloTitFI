@@ -32,11 +32,14 @@
 .tit-evento:last-child{border-bottom:0}
 .tit-evento time{display:block;color:var(--gris-600);font-size:14px}
 .tit-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}
+.tit-campos>*{min-width:0}
 .tit-campos .ancho{grid-column:1/-1}
 .tit-crono{width:100%;border-collapse:collapse;font-size:14px}
-.tit-crono th,.tit-crono td{border:1px solid var(--gris-100);padding:4px;text-align:center}
-.tit-crono td:first-child{min-width:190px;text-align:left}
+.tit-crono th,.tit-crono td{border:1px solid var(--gris-100);padding:4px 2px;text-align:center}
+.tit-crono td:first-child{min-width:130px;text-align:left}
 .tit-crono input[type=text]{width:100%}
+/* En celular cada actividad ocupa el ancho y sus 12 bimestres van debajo, de seis en seis, con su número. */
+@media(max-width:700px){.tit-crono,.tit-crono tbody{display:block}.tit-crono thead{display:none}.tit-crono tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));counter-reset:bim;border:1px solid var(--gris-100);border-radius:10px;padding:8px;margin-bottom:10px}.tit-crono td{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;border:0;padding:4px 0}.tit-crono td:first-child{grid-column:1/-1;display:block;min-width:0}.tit-crono td:not(:first-child){counter-increment:bim}.tit-crono td:not(:first-child)::before{content:counter(bim);font-size:13px;color:var(--gris-600)}}
 .tit-chip{display:inline-block;padding:2px 9px;border-radius:12px;font-size:14px;font-weight:700}
 .tit-chip.pend{background:#FFFBEB;color:var(--alerta)}
 .tit-chip.rev{background:#EFF6FF;color:#1D4ED8}
@@ -75,7 +78,7 @@
 .tit-abandonadas .tit-aband p{margin:2px 0 0;font-size:14px;color:var(--gris-600)}
 .tit-abandonadas form{margin:0}
 .tit-dos-abiertos .tit-aband{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--oro-arena)}
-@media(max-width:860px){.tit-dos{grid-template-columns:1fr}.tit-doc{grid-template-columns:1fr}}
+@media(max-width:860px){.tit-dos,.tit-doc{grid-template-columns:minmax(0,1fr)}}
 </style>
 
 <style>
@@ -151,7 +154,7 @@
 .tit-progreso .actual .tit-nom{color:var(--texto);font-weight:700}
 .tit-progreso .hecho .tit-nom{color:var(--texto)}
 .tit-progreso-leyenda{margin:0 0 18px;font-size:14px;color:var(--gris-600)}
-.tit-etapas-lista{display:grid;gap:12px}
+.tit-etapas-lista{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .tit-etapa{border:1px solid var(--gris-100);border-radius:var(--radio);background:#fff}
 .tit-etapa>summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;padding:14px 18px}
 .tit-etapa>summary::-webkit-details-marker{display:none}

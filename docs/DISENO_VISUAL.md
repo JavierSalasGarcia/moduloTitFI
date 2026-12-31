@@ -55,3 +55,7 @@ Al revisar no basta con que la página no se desborde: hay que mirar también bo
 - `.tz-hoja` y `main` **no** llevan `transform`, `filter`, `backdrop-filter` ni `isolation`: las ventanas emergentes son `position:fixed` y quedarían atrapadas. El vidrio vive en `.tz-hoja::before`.
 - Un solo `<h1>` por página: lo pone la portada. En la vista se empieza con `<h2>`.
 - Hay equivalentes para menos movimiento, menos transparencia, más contraste e impresión.
+
+**Cuadrículas con tablas dentro (2026-12-30):** una columna `1fr` crece con lo más ancho que contiene, y una tabla empuja toda la página en
+celular aunque tenga su propio deslizamiento. Usa `minmax(0,1fr)` y `min-width:0`. El cronograma del protocolo (`.tit-crono`) muestra en
+celular los 12 bimestres debajo de cada actividad, de seis en seis.

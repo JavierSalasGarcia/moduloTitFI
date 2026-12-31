@@ -50,6 +50,11 @@ y sus subtítulos corregidos en `tutoriales_youtube/_con_musica/`, con la misma 
   repite con un fundido cruzado de 4 s. Las pistas no se versionan.
 - El responsable solo quiere versiones con música (2026-12-30): lo listo para subir se reúne, con nombres claros, en
   `tutoriales_youtube/_para_subir/`, y las versiones sin música se retiran de la computadora después de procesarlas.
+- Tampoco se conservan videos con un diseño anterior del sitio: se borran y se regraban (2026-12-30).
+- Si un guion cambió y sus párrafos nuevos aún no tienen voz, se puede regrabar con el texto anterior: en una copia aparte del sitio actual se
+  ponen el guion, los tramos y las láminas del último commit cuya voz esté completa (los 10 del 2026-12-30 salieron de `b4ca0ce3`), se adaptan
+  solo las acciones, nunca `decir`, y se comprueba que lo que dice la voz siga siendo cierto.
+- No comprimir ni poner música mientras se graba: la computadora saturada, o suspendida por falta de batería, atrasa la pantalla varios segundos.
 
 ## Voz grabada por el Subdirector Académico (desde el 2026-12-21)
 

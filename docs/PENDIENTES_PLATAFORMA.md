@@ -8,9 +8,12 @@ se hace cuando el responsable del sitio lo pide.
 ## Por programar
 
 - **Diseño «Verde profundo»** (`docs/DISENO_VISUAL.md`, publicado el 2026-12-29). El 2026-12-30 se rehicieron las capturas del manual y de los
-  PDF, y los videos 1, 2, 3, 4, 5 y 7. Los 4, 5 y 7 ya están en YouTube y enlazados, en horizontal y vertical. Los otros (2, 3, 6, 8, 9, 10, 17 a 21 y 25) ya tienen música y esperan en `tutoriales_youtube/_para_subir/` a que el responsable los suba; después, título, descripción y sus dos enlaces. Los dos Shorts del 2 y el 3 publicados el 2026-12-29 no se borran: sus enlaces van en correos ya enviados. Falta: rehacer el contenido del 1, y pegar sus dos enlaces (Manual → «Videos de tutoriales»); los videos
-  6, 8, 17, 18, 19, 20, 21 y 25 siguen con el diseño anterior hasta que el responsable grabe sus párrafos nuevos; y las tres vistas que
-  aún conservan tamaños propios de letra (Seguridad, Comisiones de los Consejos y la sesión de los Consejos).
+  PDF, y los videos 1, 2, 3, 4, 5 y 7. Los 4, 5 y 7 ya están en YouTube y enlazados, en horizontal y vertical. Los otros (2, 3, 6, 8, 9, 10, 17 a 21 y 25)
+  ya se regrabaron con el diseño nuevo y la voz del guion del 2026-12-24, con música, y esperan en `tutoriales_youtube/_para_subir/` a que
+  el responsable los suba; después, título, descripción y sus dos enlaces. Los dos Shorts del 2 y el 3 publicados el 2026-12-29 no se
+  borran: sus enlaces van en correos ya enviados. Falta: rehacer el contenido del 1; que el responsable grabe, para el 25, el paso «Oficio
+  firmado» (con firma autógrafa, después del Vo. Bo. se imprime, se firma y se sube escaneado; el video no lo dice);
+  y las tres vistas que aún conservan tamaños propios de letra (Seguridad, Comisiones de los Consejos y la sesión de los Consejos).
 - **Casos del cuaderno** (`docs/CASOS_DEL_CUADERNO.md`, publicado el 2026-12-29). Falta: que el responsable lo vea en producción y
   confirme los 5 días hábiles sin oficio antes del aviso; después, el tema de la ayuda.
 - **Mis pagos de exámenes** (`docs/PAGOS_EXAMENES.md`, publicado el 2026-12-27; **oculto al profesorado desde el 2026-12-29** hasta tener
