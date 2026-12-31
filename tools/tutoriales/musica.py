@@ -3,6 +3,7 @@
     python tools/tutoriales/musica.py <pista.mp3> <video.mp4> [<video.mp4> ...]
 
 No toca el original: escribe la copia, con su .srt corregido, en tutoriales_youtube/_con_musica/<misma ruta>.
+Si la pista dura menos que el video, se repite.
 La voz no se acelera ni se procesa (acelerarla suena robótico): solo se recortan los silencios y la imagen los sigue.
 Requiere ffmpeg en el PATH y numpy.
 """
@@ -22,6 +23,7 @@ PASO = R // 100              # 10 ms, para buscar silencios
 SILENCIO = -50.0             # dB: por debajo no hay voz ni efectos
 PAUSA, RESTO = 0.4, 0.2      # de cada silencio quedan 0.4 s y el 20 % de lo que pase de ahí
 CON_VOZ, SIN_VOZ = -34.0, -24.5   # volumen de la música (dB) mientras se habla y en las pausas; aprobado el 2026-12-30
+CRUCE = 4.0                  # segundos de fundido cruzado cuando la pista se repite
 FINAL = 3.0                  # segundos de desvanecido
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tutoriales_youtube')
 
@@ -67,12 +69,25 @@ def acortar(voz):
     return np.concatenate(trozos), viejo, nuevo
 
 
+def alargar(mus, n):
+    """Repite la pista hasta cubrir n muestras; cada vuelta entra con un fundido cruzado, sin el inicio ni el final apagados."""
+    if len(mus) >= n:
+        return mus
+    db = 20 * np.log10(nivel(mus, R))
+    fuerte = np.flatnonzero(db > np.median(db) - 4)
+    fin = (fuerte[-1] + 1) * R
+    vuelta, c = mus[fuerte[0] * R:fin], int(CRUCE * R)
+    sube = np.sin(np.linspace(0, np.pi / 2, c))[:, None]
+    r = mus[:fin]
+    while len(r) < n:
+        r = np.concatenate([r[:-c], r[-c:] * sube[::-1] + vuelta[:c] * sube, vuelta[c:]])
+    return r
+
+
 def con_musica(voz, pista):
     mus = leer_audio(pista, 2, 'highpass=f=110,equalizer=f=1800:t=q:w=0.7:g=-5')
     n = len(voz)
-    if len(mus) < n + R:
-        raise SystemExit('La pista dura %.0f s y el video %.0f s: hace falta una más larga.' % (len(mus) / R, n / R))
-    mus = mus[:n]
+    mus = alargar(mus, n + R)[:n]
     h = R // 20
     parejo = -20 * np.log10(suavizar(nivel(mus, h) ** 2, 6) ** .5)      # empareja los cambios de volumen de la pista
     habla = 20 * np.log10(nivel(voz, h)) > -38

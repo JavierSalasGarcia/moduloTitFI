@@ -46,7 +46,10 @@ y sus subtítulos corregidos en `tutoriales_youtube/_con_musica/`, con la misma 
   y la imagen los sigue.
 - Música movida e instrumental, pareja y con el ritmo desde el inicio (la aprobada va a unos 120 pulsos por minuto). Una pista tranquila hace
   que el video se sienta lento.
-- El volumen (`CON_VOZ`, `SIN_VOZ`) está aprobado por el responsable. La pista tiene que durar más que el video; las pistas no se versionan.
+- El volumen (`CON_VOZ`, `SIN_VOZ`) está aprobado por el responsable. Si la pista dura menos que el video, se
+  repite con un fundido cruzado de 4 s. Las pistas no se versionan.
+- El responsable solo quiere versiones con música (2026-12-30): lo listo para subir se reúne, con nombres claros, en
+  `tutoriales_youtube/_para_subir/`, y las versiones sin música se retiran de la computadora después de procesarlas.
 
 ## Voz grabada por el Subdirector Académico (desde el 2026-12-21)
 
