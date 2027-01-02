@@ -387,13 +387,21 @@ final class OficiosSub
                 $firmante['nombre'] = \App\Core\FirmaAusencia::nombre($firmante['nombre'], (int) ($firmante['usuario']['id'] ?? 0));
             }
         }
-        $base = OficioPdf::generar([
+        $hoja = [
             'numero_texto' => $o['numero_texto'], 'numero_borrador' => str_replace(['{n}', '{AAAA}'], ['___', substr($fecha, 0, 4)], NumeroOficio::formato(Firmas::serieNumero($o))), 'fecha' => $fecha, 'asunto' => $o['asunto'], 'destinatarios' => $o['dest'],
             'cuerpo_html' => $o['cuerpo_html'], 'ccp' => (string) ($o['ccp'] ?? ''), 'codigo' => $codigo, 'url' => self::urlVerificacion($codigo), 'borrador' => $borrador,
             'firmante' => $firmante, 'firmante2' => $segundo, 'sello' => $sello, 'compacto' => !empty($lote['compacto']), 'tabla_pesos' => (array) ($lote['tabla_pesos'] ?? []),
             'codigos' => array_values(array_filter([(array) ($lote['qr'] ?? []),
                 empty($lote['confirmar']) ? [] : ['url' => Confirmacion::enlace((int) $o['id']), 'texto' => empty($lote['cursos']) ? Confirmacion::LEYENDA : Cursos::LEYENDA, 'firma' => !empty($lote['cursos']) && !empty($lote['compacto'])]])),
-        ], $marcas);
+        ];
+        $base = OficioPdf::generar($hoja, $marcas);
+        // Comisiones y constancias: si las firmas se irían solas a otra hoja y con el formato compacto cabe en una, se usa ese.
+        if ($marcas['paginas'] > 1 && empty($hoja['compacto']) && Firmas::tipo($o) !== 'oficio') {
+            $ajustado = OficioPdf::generar(['compacto' => true] + $hoja, $otras);
+            if ($otras['paginas'] === 1) {
+                [$base, $marcas] = [$ajustado, $otras];
+            }
+        }
         // El justificante lleva sus anexos (PDF o imagen) al final del mismo PDF.
         return ($o['plantilla'] ?? 'libre') === Plantillas::JUSTIFICANTE ? Plantillas::unirAnexos($base, (int) $o['id']) : $base;
     }

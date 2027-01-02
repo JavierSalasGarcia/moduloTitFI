@@ -74,12 +74,13 @@ try {
     $prof('Itzayana', 'Quetzalli', 'Zarazúa', $m('homonima'));
 
     echo "Correos de una lista de nombres\n";
-    $b = array_column(Implicados::buscar(['DRA. EN C. ZULEMA QUETZALLI ZARAZÚA', 'Xiadani Quetzalli Zarazua', 'Itzayana Quetzalli Zarazúa', 'Xiadani Quetzalli', 'Nadie Conocido Zzyzx', 'Zulema']), null, 'nombre');
+    $b = array_column(Implicados::buscar(['DRA. EN C. ZULEMA QUETZALLI ZARAZÚA', 'Xiadani Quetzalli Zarazua', 'Itzayana Quetzalli Zarazúa', 'Xiadani Quetzalli', 'Nadie Conocido Zzyzx', 'Zulema', 'Dra. Xiadani Q. Zarazúa']), null, 'nombre');
     $z = $b['DRA. EN C. ZULEMA QUETZALLI ZARAZÚA'];
     $ok('con grado y mayúsculas, encuentra a la profesora con su cuenta', $z['estado'] === 'encontrada' && $z['opciones'][0]['correo'] === $m('dir') && $z['opciones'][0]['usuario'] === $personas['dir']);
     $ok('sin acentos, la encuentra en el directorio aunque no tenga cuenta', $b['Xiadani Quetzalli Zarazua']['estado'] === 'encontrada' && $b['Xiadani Quetzalli Zarazua']['opciones'][0]['correo'] === $m('sincuenta') && $b['Xiadani Quetzalli Zarazua']['opciones'][0]['usuario'] === 0);
     $ok('dos homónimas: no elige', $b['Itzayana Quetzalli Zarazúa']['estado'] === 'varias' && count($b['Itzayana Quetzalli Zarazúa']['opciones']) === 2);
     $ok('un nombre incompleto queda por confirmar', $b['Xiadani Quetzalli']['estado'] === 'por_confirmar');
+    $ok('con una inicial, propone a la persona y queda por confirmar', $b['Dra. Xiadani Q. Zarazúa']['estado'] === 'por_confirmar' && $b['Dra. Xiadani Q. Zarazúa']['opciones'][0]['correo'] === $m('sincuenta'));
     $ok('quien no está, sin resultado', $b['Nadie Conocido Zzyzx']['estado'] === 'sin_resultado' && $b['Zulema']['estado'] === 'sin_resultado');
 
     echo "Implicados\n";

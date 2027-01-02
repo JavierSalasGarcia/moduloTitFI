@@ -135,11 +135,13 @@ final class Implicados
         $r = [];
         foreach ($nombres as $n) {
             $suyas = self::nombre(LoteEntrada::separar($n)[1]);
+            $iniciales = array_filter($suyas, static fn(string $p): bool => mb_strlen($p) === 1);   // «Adriana H. Vilchis»: se busca sin la inicial, pero queda por confirmar
+            $suyas = array_values(array_diff($suyas, $iniciales));
             $iguales = $parecidos = [];
             foreach (count($suyas) >= 2 ? $gente : [] as $g) {
                 $faltan = count(array_diff($suyas, $g['palabras']));
                 $sobran = count(array_diff($g['palabras'], $suyas));
-                if (!$faltan && !$sobran) {
+                if (!$faltan && !$sobran && !$iniciales) {
                     $iguales[] = $g;
                 } elseif (count($g['palabras']) >= 2 && (!$faltan || !$sobran)) {
                     $parecidos[] = $g;

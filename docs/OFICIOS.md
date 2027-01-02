@@ -21,6 +21,7 @@ Una sola entrada de menú, **«Emitir oficio»** (`/oficios/subdireccion`, la UR
 - **Tipo de documento:** oficio (`ACAD/FI`), comisión (`SA/COM/{n}/{AAAA}`) o constancia (`SA/CONST/{n}/{AAAA}`). Las dos últimas tienen contador propio desde 001 cada año
   (series `sa_com` y `sa_const` de `tit_oficio_series`), pero la columna `serie` sigue siendo `subdireccion`: mismos permisos, firmante y sello. `Firmas::serieNumero` dice de
   dónde sale el número. Si firma primero la Dirección, el folio es el de la Dirección. Con número asignado ya no cambia de tipo. Migración 153: la unicidad es por folio completo.
+- Una comisión o constancia que por poco no cabe en una hoja se arma sola con el formato compacto (`OficiosSub::pdf`), para que las firmas no queden solas en la segunda.
 - **Lugar de cada firma** (regla del 2027-01-02): todo documento hecho en Traza lo trae por diseño, sobre el nombre de cada quien. Quien redacta no lo indica. Cada firmante puede mover solo la suya, en su turno (`/{id}/lugar-firma`, `Firmas::mueve`). Si el PDF no dice dónde va, no se firma (`OficiosSub::cajaAutomatica`). Lo movido
   se guarda en `firmas.lugar` y lo respetan la firma individual y la de lote. Al cambiar el texto vuelve al automático, porque la hoja se acomoda de nuevo.
 - **Folios de la Dirección:** `FI/DIR/{n}/{AAAA}`; empiezan en **100** cada año; del 1 al 99 se reservan para papel, fuera de la plataforma (ajuste `titulacion_oficio_inicio_<serie>`).
