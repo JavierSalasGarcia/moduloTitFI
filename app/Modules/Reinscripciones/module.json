@@ -1,7 +1,7 @@
 {
   "clave": "reinscripciones",
   "nombre": "Movimientos de reinscripción",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "descripcion": "Solicitudes de altas y bajas de unidades de aprendizaje (y baja temporal) que el alumno envía a la Coordinación de su licenciatura, a Inglés o a Propedéuticas; revisión con una sola devolución por semestre, firma con trama y formato con QR para Servicios Escolares.",
   "roles": [],
   "pendientes": "App\\Modules\\Reinscripciones\\ReinscripcionesController::pendientes",
@@ -10,7 +10,7 @@
     {"ruta": "reinscripciones", "descripcion": "Solicita altas y bajas de unidades de aprendizaje o una baja temporal para el siguiente periodo.", "palabras": "reinscripción reinscripcion altas bajas alta baja materias unidades de aprendizaje movimientos baja temporal formato", "roles": ["alumno"]},
     {"ruta": "reinscripciones/datos", "titulo": "Revisar mis datos de reinscripción", "descripcion": "Pide que se corrija tu número de cuenta, nombre, carrera o plan para tu fecha de reinscripción.", "palabras": "fecha hora reinscripción reinscripcion datos incorrectos corregir número de cuenta nombre carrera plan", "roles": ["alumno"]},
     {"ruta": "reinscripciones/revision", "descripcion": "Revisa y firma las solicitudes de movimientos de reinscripción de tus alumnos.", "palabras": "reinscripción reinscripcion altas bajas movimientos revisar coordinador", "condicion": "App\\Modules\\Reinscripciones\\ReinscripcionesController::esRevisor"},
-    {"ruta": "reinscripciones/configuracion", "descripcion": "Fechas de captura de los movimientos de reinscripción y revisores de Inglés y Propedéuticas.", "palabras": "reinscripción reinscripcion periodo fechas revisores inglés propedéuticas", "condicion": "App\\Modules\\Reinscripciones\\ReinscripcionesController::puedeConfigurar"},
+    {"ruta": "reinscripciones/configuracion", "descripcion": "Fechas de captura de los movimientos de reinscripción, traslapes permitidos por carrera y revisores de Inglés y Propedéuticas.", "palabras": "reinscripción reinscripcion periodo fechas traslapes horarios grupos revisores inglés propedéuticas", "condicion": "App\\Modules\\Reinscripciones\\ReinscripcionesController::puedeConfigurar"},
     {"ruta": "reinscripciones/verificar", "titulo": "Verificar formato de reinscripción", "descripcion": "Verifica la autenticidad de un formato de movimientos de reinscripción con su código.", "palabras": "verificar formato reinscripción servicios escolares código qr"}
   ],
   "menu": [
@@ -37,7 +37,7 @@
       "ruta": "reinscripciones/configuracion",
       "roles": ["admin", "titular", "operativo", "coordinador", "profesor", "alumno", "bibliotecario"],
       "orden": 62,
-      "descripcion": "Fechas de captura y revisores de Inglés y Propedéuticas.",
+      "descripcion": "Fechas de captura, traslapes permitidos y revisores de Inglés y Propedéuticas.",
       "condicion": "App\\Modules\\Reinscripciones\\ReinscripcionesController::puedeConfigurar"
     }
   ],
@@ -49,16 +49,20 @@
     "POST /reinscripciones/datos": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "solicitarRevision"],
     "GET /reinscripciones/solicitud/{ambito}": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "editar"],
     "POST /reinscripciones/solicitud/{ambito}": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "guardar"],
+    "POST /reinscripciones/solicitud/{ambito}/semana": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "semana"],
     "GET /reinscripciones/solicitudes/{id}": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "ver"],
     "GET /reinscripciones/solicitudes/{id}/pdf": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "pdf"],
     "POST /reinscripciones/solicitudes/{id}/descartar": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "descartar"],
     "GET /reinscripciones/revision": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "bandeja"],
     "GET /reinscripciones/revision/{id}": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "revisar"],
+    "POST /reinscripciones/revision/{id}/semana": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "semanaRevision"],
     "POST /reinscripciones/revision/{id}/devolver": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "devolver"],
     "POST /reinscripciones/revision/{id}/resolver": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "resolver"],
     "GET /reinscripciones/configuracion": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "configuracion"],
     "POST /reinscripciones/configuracion/periodo": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "guardarPeriodo"],
     "POST /reinscripciones/configuracion/citas": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "cargarCitas"],
+    "POST /reinscripciones/configuracion/traslapes": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "guardarTraslapes"],
+    "POST /reinscripciones/configuracion/horarios": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "cargarHorarios"],
     "POST /reinscripciones/configuracion/revisor": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "guardarRevisor"],
     "GET /reinscripciones/personas": ["App\\Modules\\Reinscripciones\\ReinscripcionesController", "personas"]
   }

@@ -15,6 +15,7 @@ $fechaHora = static fn(?string $d): string => $d ? date('d/m/Y H:i', strtotime($
 
   <?php if ($s['motivo'] !== ''): ?><p style="margin:0 0 8px"><strong><?= $s['tipo'] === 'baja_temporal' ? 'Motivo de la baja temporal' : 'Comentario del alumno' ?>:</strong> <?= e($s['motivo']) ?></p><?php endif; ?>
   <?php include __DIR__ . '/_movimientos.php'; ?>
+  <?php if ($semana): ?><div style="margin-top:18px"><?php include __DIR__ . '/_semana.php'; ?></div><?php endif; ?>
   <?php if ($s['observaciones'] !== ''): ?><p style="margin:12px 0 0;white-space:pre-line"><strong>Observaciones de la revisión:</strong> <?= e($s['observaciones']) ?></p><?php endif; ?>
 
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">

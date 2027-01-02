@@ -404,6 +404,25 @@ Solo la Subdirección Académica y la administración. La ayuda y el PDF NO enla
 No hace falta rehacer el PDF al cambiar un enlace: el PDF ya apunta a la dirección estable, que es la que redirige.
 T,
             ],
+            'reinscripcion' => [
+                'titulo' => 'Altas y bajas de reinscripción y traslapes permitidos',
+                'ruta' => 'POST /reinscripciones/solicitud/{ambito}',
+                'controlador' => 'app/Modules/Reinscripciones/ReinscripcionesController.php',
+                'campos' => ['tipo', 'motivo', 'accion', 'maximo'],
+                'texto' => <<<'T'
+ALUMNO, su propia solicitud. {ambito} es la sigla de su carrera (ICO, IME…), INGLES o PROPE; trazafi_abrir "reinscripciones" muestra las que le tocan.
+1. VER: trazafi_abrir reinscripciones/solicitud/{ambito}. Trae las claves de su plan y, si hay horarios cargados, «Así quedaría la semana».
+2. COMPROBAR SIN GUARDAR: trazafi_enviar a reinscripciones/solicitud/{ambito}/semana con los mismos campos del paso 3. Devuelve la semana y «bloquea».
+3. GUARDAR O ENVIAR: trazafi_enviar a reinscripciones/solicitud/{ambito} con:
+   - tipo: movimientos o baja_temporal (esta exige motivo)
+   - alta_clave[] y alta_grupo[], baja_clave[] y baja_grupo[]: en el mismo orden, hasta 7 de cada una
+   - motivo: comentario
+   - accion: guardar (borrador) o enviar. Enviada ya no se modifica, salvo que la devuelvan.
+   Si un traslape rebasa lo permitido en su carrera no se envía y queda guardada: dile cuál es y que cambie de grupo.
+REVISOR: trazafi_abrir reinscripciones/revision/{id} muestra la semana resultante. La decisión con firma se hace en el navegador.
+SUBDIRECCIÓN ACADÉMICA: trazafi_enviar a reinscripciones/configuracion/traslapes con maximo[SIGLAS] = 0, 30, 60 o 90 minutos por cada cruce; la carrera que no se envía queda igual. Los archivos de grupos y horarios se suben en el navegador.
+T,
+            ],
         ];
     }
 

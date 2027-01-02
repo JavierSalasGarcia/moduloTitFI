@@ -764,3 +764,7 @@ vertical en celular y al horizontal en computadora; los PDF muestran los dos bot
 - Un oficio guarda a quién le llega al quedar la última firma (`Oficios/Services/Implicados`, `ofs_entregas`), con búsqueda de correos por nombre. `docs/OFICIOS.md`, «Implicados». MCP 1.23.0.
 - A quien no tiene cuenta se le entrega con un enlace personal sin caducidad (`/oficios/entrega/{token}`, `ofs_enlaces`, migración 156) y lo que falta se completa en `/oficios/subdireccion/entregas`. Estudios Avanzados recibe un solo aviso por tanda. `docs/OFICIOS.md`, «Personas externas». MCP 1.24.0.
 - `ModuleManager` guarda en caché también un módulo que falló: si `module.php` nombra un controlador que aún no existe, el módulo sigue aislado hasta que cambie un manifiesto o se borre `storage/cache/modulos.php`.
+### Altas y bajas: traslapes de horario (2027-01-02, migración 157)
+- El Subdirector fija por carrera el traslape máximo (ninguno, 30 min, 1 h o 1.5 h) y sube los grupos ofertados (Excel) y los horarios inscritos (CSV de SICDE), cifrados. El alumno elige el grupo con sus
+  horas y ve la semana que le quedaría; si rebasa el máximo no puede enviar y su captura se conserva. El revisor ve la misma semana según lo que marca. Sin datos cargados no aparece nada.
+  La regla vive solo en `Reinscripciones/Services/Traslapes::excede()`. `docs/REINSCRIPCIONES.md`, «Traslapes». Prueba: `tools/prueba_traslapes.php`. MCP 1.25.0.

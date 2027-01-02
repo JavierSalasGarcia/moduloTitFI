@@ -10,7 +10,7 @@ Versión en línea del formato Excel «Formato movimientos de reinscripción» (
    En Inglés y Propedéuticas solo aparecen las UA que además son de su plan; si no hay ninguna (IIA-F24, ISES-F24), esa solicitud no se
    ofrece y la UA se pide en la de la licenciatura.
 2. Puede tener hasta tres solicitudes por periodo: la de su licenciatura (altas y bajas, o **baja temporal**), la de **Inglés** y la de
-   **Propedéuticas**. Máximo 7 altas y 7 bajas; grupo en texto libre. Captura y envío solo entre las fechas del periodo (`reins_periodos`).
+   **Propedéuticas**. Máximo 7 altas y 7 bajas; grupo de la lista si el periodo tiene grupos cargados o, si no, en texto libre («Traslapes»). Captura y envío solo entre las fechas del periodo (`reins_periodos`).
 3. Revisa: en la licenciatura, el designado en Configuración o, si no hay, el Coordinador de Docencia vigente del programa
    (`programa_responsables`, cargo coordinador) y en último caso el titular de `programas.depto_id`. Inglés y Propedéuticas: el designado.
    La bandeja está en `/reinscripciones/revision`; aparece en «Pendientes» y en la bandeja única «Por firmar».
@@ -31,6 +31,25 @@ Versión en línea del formato Excel «Formato movimientos de reinscripción» (
 `/reinscripciones/configuracion` (Subdirector Académico o admin): periodo y fechas, revisores de Inglés y Propedéuticas, y cambio opcional del
 revisor de una licenciatura. El catálogo inicial de UA viene de los formatos 2024 de cada carrera (IIA-F24 tomado de SICDE); para agregar o
 corregir UA se edita `reins_ua` (clave por Plan-Versión). Se cotejó por clave con SICDE (migración 109 agrega las que faltaban en ICO-F19 e ISES-F24).
+
+## Traslapes (migración 157)
+
+Para que un alta no se cruce con lo que el alumno ya lleva. Regla del Subdirector Académico (2027-01-02); todo está en `Services\Traslapes` y las cargas en `Services\CargaHorarios`.
+
+- **Máximo por carrera** (`reins_traslapes`, en Configuración): no se permiten, 30 min, 1 h o 1.5 h. Sin configurar, no se permiten. Cuenta la carrera del alumno también en Inglés y Propedéuticas.
+  Se aplica a **cada cruce entre dos asignaturas en un mismo día**, no a la suma de la semana; para cambiarlo basta `Traslapes::excede()` y el cálculo por día de `coinciden()`.
+- **Datos**: el Subdirector los sube cuando quiere, con la fecha a la que corresponden (`reins_cargas`), y ninguna carga avisa ni toca solicitudes.
+  - Grupos ofertados (`reins_grupos`): `.xlsx` de hasta 80 MB con `claveAsignatura, nombreAsignatura, grupo, dia` (1 a 6 o el nombre)`, horaDeInicio, horaDeTermino`, en una o varias hojas. Sustituye todos los del periodo.
+  - Horarios inscritos (`reins_horarios`): CSV con `cuenta, asignatura` («CLAVE NOMBRE»)`, grupo, dia, hora_inicio, hora_termino`. Índice ciego por cuenta y clases cifradas. Sustituye solo a los alumnos del archivo;
+    quien trae un renglón malo conserva lo que tenía, porque un horario a medias diría que no hay cruces.
+  - Si el nombre del archivo trae otro periodo (`2024A`), se rechaza.
+- **La semana** (`Traslapes::semana`): inscritas − bajas + altas, juntando las solicitudes del alumno en el periodo. No cuenta lo que no procede ni lo cancelado. Un alta ya inscrita se toma como cambio de grupo.
+  Una equivalencia inscrita con la clave de otro plan se reconoce por el nombre.
+- **Qué detiene el envío**: solo un cruce mayor al máximo que agregue esta solicitud. Uno que ya existía, o con un borrador de otra solicitud, se advierte. Si falta el horario de un grupo o del alumno, se dice que no se
+  pudo comprobar y no se detiene. El servidor lo revisa al enviar: si no se puede, guarda la captura sin enviarla y explica por qué (igual cuando no hay revisor designado).
+- **Quien revisa** ve la misma semana, que cambia al marcar procede o no procede, sin los borradores del alumno. Si lo que marcó deja un cruce mayor al permitido se le pide confirmar; puede autorizarlo.
+- Una solicitud ya enviada no cambia aunque después cambien los datos o el máximo. Sin nada cargado no aparece nada de esto y el grupo se escribe a mano.
+- Prueba local: `php tools/prueba_traslapes.php`.
 
 ## Fecha y hora de reinscripción (migración 108)
 

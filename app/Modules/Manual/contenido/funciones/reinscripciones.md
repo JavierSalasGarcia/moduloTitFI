@@ -4,9 +4,18 @@ Desde aquí pides altas y bajas de unidades de aprendizaje, o una baja temporal,
 
 1. Presiona «Capturar».
 2. En la de tu licenciatura elige el tipo: altas y bajas, o «Baja temporal».
-3. Escribe la clave o el nombre de cada unidad, elígela de la lista y anota el grupo.
+3. Escribe la clave o el nombre de cada unidad, elígela de la lista y anota el grupo. Si ya están los grupos del periodo, elígelo de la lista, con sus días y horas.
 4. Agrega un comentario si hace falta. En la baja temporal, el motivo es obligatorio.
 5. Presiona «Enviar a revisión». Con «Guardar borrador» la terminas después.
+
+### Revisar que no se traslapen tus clases
+
+Cuando el periodo ya tiene horarios, debajo de las bajas aparece «Así quedaría la semana»: lo que tienes inscrito, sin tus bajas y con tus altas. Cambia conforme capturas.
+
+- En rojo, un traslape mayor al permitido en tu carrera: cambia de grupo o quita una de las dos. Mientras siga ahí no puedes enviar la solicitud, pero lo capturado se guarda.
+- En naranja, un traslape permitido: es solo un aviso.
+- Si un grupo no tiene horario, lo dice; compruébalo por tu cuenta antes de enviar.
+- Fíjate en la fecha de los datos: un cambio posterior en SICDE no se refleja hasta la siguiente actualización.
 
 ### Corregir y entregar
 

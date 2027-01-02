@@ -2,6 +2,7 @@
 /** @var ?array $periodo @var array $designados @var array $licenciaturas @var array $resumen */
 use App\Core\Auth;
 use App\Modules\Reinscripciones\Services\Reinscripciones;
+use App\Modules\Reinscripciones\Services\Traslapes;
 $csrf = e(Auth::csrfToken());
 $ambitos = Reinscripciones::ESPECIALES;
 foreach ($licenciaturas as $l) {
@@ -40,6 +41,42 @@ foreach ($resumen as $r) {
   <?php if ($q['errores']): ?><p style="margin:8px 0 0;color:#b91c1c">Renglones sin cargar (<?= count($q['errores']) ?>): <?= e(implode('; ', array_slice($q['errores'], 0, 20))) ?><?= count($q['errores']) > 20 ? '…' : '.' ?></p><?php endif; ?>
   <?php endif; ?>
   <p class="texto-suave" style="margin:10px 0 0;font-size:14px"><?= $citas['total'] ? (int) $citas['total'] . ' números de cuenta con fecha. Último cambio: ' . e(date('d/m/Y H:i', strtotime((string) $citas['ultima']))) . '.' : 'Aún no hay fechas cargadas: los alumnos ven «Pendiente».' ?></p>
+</section>
+<?php endif; ?>
+
+<?php if ($periodo): $n1 = static fn($n, string $u): string => (int) $n === 1 ? substr($u, 0, -1) : $u; ?>
+<section class="card" style="padding:20px;margin-bottom:18px" id="traslapes">
+  <h2 style="margin:0 0 6px;font-size:24px">Traslapes y horarios <?= e((string) $periodo['clave']) ?></h2>
+  <p class="texto-suave" style="margin:0 0 10px">El máximo cuenta para cada cruce entre dos asignaturas en un mismo día. Hasta ese tiempo se advierte; si lo rebasa, el alumno no puede enviar su solicitud.</p>
+  <form method="post" action="<?= e(url('reinscripciones/configuracion/traslapes')) ?>">
+    <input type="hidden" name="_csrf" value="<?= $csrf ?>">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px">
+    <?php foreach ($licenciaturas as $l): $m = $maximos[$l['siglas']] ?? 0; ?>
+      <label><?= e($l['nombre']) ?><select name="maximo[<?= e($l['siglas']) ?>]" style="width:100%">
+        <?php foreach (Traslapes::OPCIONES as $v => $t): ?><option value="<?= $v ?>"<?= $v === $m ? ' selected' : '' ?>><?= e($t) ?></option><?php endforeach; ?></select></label>
+    <?php endforeach; ?>
+    </div>
+    <button class="btn btn-primario" type="submit" style="margin-top:12px">Guardar traslapes</button>
+  </form>
+
+  <?php foreach ([
+      'grupos' => ['Grupos ofertados', 'Excel (.xlsx) con las columnas claveAsignatura, nombreAsignatura, grupo, dia, horaDeInicio y horaDeTermino, en una o varias hojas. Sustituye a todos los grupos del periodo.', '.xlsx', 'grupos', 'Sin grupos cargados, el alumno escribe el grupo a mano.'],
+      'horarios' => ['Horarios inscritos', 'CSV de SICDE con las columnas cuenta, asignatura, grupo, dia, hora_inicio y hora_termino. Sustituye el horario de los alumnos que vienen en el archivo; los demás conservan el suyo.', '.csv', 'alumnos', 'Sin horarios cargados, solo se comparan las altas entre sí.'],
+  ] as $t => [$titulo, $texto, $ext, $unidad, $vacio]): $c = $cargas[$t] ?? null; ?>
+  <h3 style="margin:20px 0 4px;font-size:16px"><?= e($titulo) ?></h3>
+  <p class="texto-suave" style="margin:0 0 8px"><?= e($texto) ?></p>
+  <form method="post" action="<?= e(url('reinscripciones/configuracion/horarios')) ?>" enctype="multipart/form-data" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+    <input type="hidden" name="_csrf" value="<?= $csrf ?>"><input type="hidden" name="tipo" value="<?= $t ?>">
+    <label>Archivo<input type="file" name="archivo" accept="<?= $ext ?>" data-max-mb="80" required></label>
+    <label>Datos del día<input type="date" name="fecha" required max="<?= date('Y-m-d') ?>"></label>
+    <button class="btn btn-primario" type="submit">Subir y actualizar</button>
+  </form>
+  <?php if (($resultadoCarga['tipo'] ?? '') === $t): $q = $resultadoCarga; ?>
+  <p style="margin:10px 0 0"><strong>Resultado:</strong> <?= (int) ($q['grupos'] ?? $q['alumnos']) ?> <?= $n1($q['grupos'] ?? $q['alumnos'], $unidad) ?><?= !empty($q['sin_horario']) ? ' · ' . (int) $q['sin_horario'] . ' sin horario' : '' ?><?= !empty($q['fuera_padron']) ? ' · ' . (int) $q['fuera_padron'] . ' números que no están en el padrón' : '' ?>.</p>
+  <?php if ($q['total']): ?><p style="margin:8px 0 0;color:#b91c1c">Renglones sin cargar (<?= (int) $q['total'] ?>): <?= e(implode('; ', $q['errores'])) ?><?= $q['total'] > 20 ? '…' : '.' ?></p><?php endif; ?>
+  <?php endif; ?>
+  <p class="texto-suave" style="margin:8px 0 0;font-size:14px"><?= $c ? 'Datos del ' . e(date('d/m/Y', strtotime((string) $c['fecha_dato']))) . ', cargados el ' . e(date('d/m/Y H:i', strtotime((string) $c['cargado_en']))) . ': ' . (int) $c['registros'] . ' ' . $n1($c['registros'], $unidad) . ' en el último archivo.' : e($vacio) ?></p>
+  <?php endforeach; ?>
 </section>
 <?php endif; ?>
 

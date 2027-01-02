@@ -344,9 +344,15 @@ final class Reinscripciones
         if ($enviar && $tipo === 'baja_temporal' && mb_strlen($motivo) < 10) {
             throw new InvalidArgumentException('Explica el motivo de la baja temporal.');
         }
+        // Lo que impide enviar sin que el alumno pierda lo que capturó: se guarda sin enviar y se le dice por qué.
+        $impide = '';
         if ($enviar && self::revisor($ambito) === null) {
-            throw new InvalidArgumentException('Aún no hay revisor designado para ' . $ambitos[$ambito]['nombre'] . '. Avisa a tu coordinación; tu solicitud quedó guardada como borrador.');
+            $impide = 'Aún no hay revisor designado para ' . $ambitos[$ambito]['nombre'] . '. Avisa a tu coordinación; tu solicitud quedó guardada sin enviarse.';
+        } elseif ($enviar) {
+            $impide = Traslapes::impedimento(Traslapes::semana((int) $periodo['id'], $plan, $alumno['cuenta'], ['tipo' => $tipo, 'altas' => $altas, 'bajas' => $bajas],
+                Traslapes::otras((int) $periodo['id'], $usuarioId, $ambito)));
         }
+        $enviar = $enviar && $impide === '';
 
         $pdo = Database::pdo();
         $pdo->beginTransaction();
@@ -383,11 +389,14 @@ final class Reinscripciones
                 }
             }
             $pdo->commit();
-            return $id;
         } catch (Throwable $e) {
             $pdo->rollBack();
             throw $e;
         }
+        if ($impide !== '') {
+            throw new InvalidArgumentException($impide);
+        }
+        return $id;
     }
 
     /** El alumno descarta su borrador. */

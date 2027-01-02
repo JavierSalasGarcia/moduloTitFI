@@ -20,7 +20,8 @@ $opciones = static function (string $elegida) use ($catalogo): string {
 .rei-ua{position:relative}.rei-ua>input{width:100%;margin:0;padding-right:34px}.rei-ua>button{position:absolute;right:4px;top:3px;width:28px;height:28px;border:0;background:none;font-size:16px;line-height:1;cursor:pointer;color:var(--gris-700,#4b5563)}
 .rei-ua-lista{position:absolute;z-index:30;left:0;right:0;top:100%;margin:2px 0 0;padding:4px;list-style:none;max-height:260px;overflow:auto;background:#fff;border:1px solid var(--gris-100,#ddd);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
 .rei-ua-lista li{padding:8px 10px;border-radius:6px;cursor:pointer}.rei-ua-lista li small{display:block;color:var(--gris-700,#4b5563)}.rei-ua-lista li[aria-selected=true]{background:var(--verde-050,#EEF4EF)}.rei-ua-lista li[aria-disabled=true]{opacity:.55;cursor:default}
-@media(max-width:600px){.rei-tabla td,.rei-tabla th{padding:5px 3px}.rei-tabla th:first-child{width:18px!important}.rei-tabla th:last-child{width:66px!important}.rei-tabla td:last-child input{width:62px;padding:8px 6px}.rei-ua-lista{right:-68px}}</style>
+.rei-grupos{width:100%;margin-top:6px}.rei-hora{display:none}
+@media(max-width:600px){.rei-hora{display:block;margin-top:4px}.rei-tabla td,.rei-tabla th{padding:5px 3px}.rei-tabla th:first-child{width:18px!important}.rei-tabla th:last-child{width:66px!important}.rei-tabla td:last-child input{width:62px;padding:8px 6px}.rei-ua-lista{right:-68px}}</style>
 
 <?php if ($s && $s['estado'] === 'devuelta'): ?>
 <section class="card" style="padding:18px;margin-bottom:18px;border-left:4px solid #d97706">
@@ -62,6 +63,8 @@ $opciones = static function (string $elegida) use ($catalogo): string {
   </div>
   <?php endforeach; ?>
 
+  <?php if ($semana): ?><div id="rei-semana"><?php include __DIR__ . '/_semana.php'; ?></div><?php endif; ?>
+
   <label><span id="etq-motivo">Comentario para la Coordinación (opcional)</span>
     <textarea name="motivo" rows="3" maxlength="600"><?= e((string) ($s['motivo'] ?? '')) ?></textarea></label>
 
@@ -80,6 +83,58 @@ $opciones = static function (string $elegida) use ($catalogo): string {
 <?php endif; ?>
 
 <script>
+/* Grupo de cada alta: si el periodo ya tiene grupos cargados se elige de la lista, con sus días y horas; «Otro grupo» deja escribirlo.
+   En las bajas se pone el grupo en que el alumno está inscrito. Regresa true si ya dejó el foco donde sigue. */
+var reiGrupo = (function () {
+  var oferta = <?= json_js((object) $grupos) ?>, inscritas = <?= json_js((object) $inscritas) ?>;
+  var avisar = function (n) { n.dispatchEvent(new Event('change', { bubbles: true })); };
+  function poner(sel, clave, nuevo) {
+    var fila = sel.closest('tr'), campo = fila.querySelector('td:last-child input'), viejos = fila.querySelectorAll('.rei-grupos,.rei-hora');
+    viejos.forEach(function (n) { n.remove(); });
+    campo.hidden = false;
+    if (nuevo) campo.value = '';
+    if (sel.name === 'baja_clave[]') { if (nuevo && inscritas[clave]) { campo.value = inscritas[clave]; avisar(campo); return true; } return false; }
+    var lista = oferta[clave];
+    if (!lista) return false;
+    var s = document.createElement('select'), igual = function (a, b) { var n = function (t) { return t.trim().toUpperCase().replace(/\s+/g, '').replace(/^0+(?=.)/, ''); }; return n(a) === n(b); };
+    s.className = 'rei-grupos'; s.setAttribute('data-sin-filtro', ''); s.setAttribute('aria-label', 'Grupo de ' + clave);
+    s.add(new Option('Elige el grupo', ''));
+    lista.forEach(function (x) { s.add(new Option('Grupo ' + x.g + (x.t ? ' · ' + x.t : ' · sin horario cargado'), x.g)); });
+    s.add(new Option('Otro grupo (escribirlo)', '*'));
+    var hay = lista.filter(function (x) { return campo.value && igual(x.g, campo.value); })[0];
+    s.value = hay ? hay.g : (campo.value ? '*' : '');
+    if (hay) campo.value = hay.g;
+    campo.hidden = s.value !== '*';
+    s.addEventListener('change', function (e) {
+      e.stopPropagation();
+      campo.hidden = s.value !== '*'; campo.value = s.value === '*' ? '' : s.value;
+      avisar(campo); if (!campo.hidden) campo.focus();
+    });
+    var t = document.createElement('small'), dice = function () { var x = lista.filter(function (y) { return y.g === s.value; })[0]; t.textContent = x ? x.t : ''; };
+    t.className = 'rei-hora texto-suave'; dice(); s.addEventListener('change', dice);
+    fila.cells[1].append(s, t);
+    if (nuevo) s.focus();
+    return true;
+  }
+  document.querySelectorAll('select[data-ua]').forEach(function (sel) { if (sel.value) poner(sel, sel.value, false); });
+  return function (sel, clave) { return sel.value === clave ? false : poner(sel, clave, true); };
+})();
+
+/* Semana resultante: la calcula el servidor con lo que hay en pantalla, sin guardar. */
+(function () {
+  var caja = document.getElementById('rei-semana'); if (!caja) return;
+  var form = caja.closest('form'), turno = 0, espera;
+  function pedir() {
+    var mio = ++turno, datos = new URLSearchParams(new FormData(form));
+    caja.setAttribute('aria-busy', 'true');
+    fetch(<?= json_js(url('reinscripciones/solicitud/' . $ambito . '/semana')) ?>, { method: 'POST', credentials: 'same-origin', body: datos })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (mio !== turno) return; if (!d.ok) throw new Error(d.error); caja.innerHTML = d.html; caja.removeAttribute('aria-busy'); })
+      .catch(function (x) { if (mio !== turno) return; caja.removeAttribute('aria-busy'); caja.textContent = (x && x.message) || 'No se pudo comprobar tu horario ahora. Al enviar se vuelve a revisar.'; });
+  }
+  form.addEventListener('change', function (e) { if (e.target.name === 'motivo') return; clearTimeout(espera); espera = setTimeout(pedir, 250); });
+})();
+
 /* Autocompletado de unidades de aprendizaje: un solo cuadro por renglón. La lista original queda oculta y es la que se envía;
    sin JavaScript se usa tal cual. Busca por clave o nombre, en cualquier orden y sin acentos. */
 (function () {
@@ -131,9 +186,10 @@ $opciones = static function (string $elegida) use ($catalogo): string {
       marcar(campo.value && campo.value !== texto() ? visibles.findIndex(function (o) { return !usada(o.value); }) : -1);
     }
     function elegir(clave, avanzar) {
+      var enfoca = avanzar && !reiGrupo(sel, clave);
       sel.value = clave; sel.dispatchEvent(new Event('change', { bubbles: true })); pintar(); cerrar();
       campo.dispatchEvent(new Event('input', { bubbles: true })); cerrar();
-      if (avanzar) sel.closest('tr').querySelector('td:last-child input').focus();
+      if (enfoca) sel.closest('tr').querySelector('td:last-child input').focus();
     }
     campo.addEventListener('focus', function () { campo.select(); abrir(); });
     campo.addEventListener('click', function () { if (lista.hidden) abrir(); });

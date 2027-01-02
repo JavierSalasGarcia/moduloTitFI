@@ -15,6 +15,8 @@ use App\Modules\Padron\PadronController;
 use App\Modules\Perfil\DatosRequeridos;
 use App\Modules\Reinscripciones\Services\Citas;
 use App\Modules\Reinscripciones\Services\Reinscripciones;
+use App\Modules\Reinscripciones\Services\CargaHorarios;
+use App\Modules\Reinscripciones\Services\Traslapes;
 use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
@@ -193,14 +195,24 @@ final class ReinscripcionesController extends Controller
             flash('alerta', $periodo['antes'] ? 'La captura abre el ' . date('d/m/Y', strtotime((string) $periodo['inicio'])) . '.' : 'El periodo de captura ya cerró.');
             redirigir('reinscripciones');
         }
+        $catalogo = Reinscripciones::catalogoDeAmbito($alumno, $ambito);
+        $grupos = Traslapes::grupos((int) $periodo['id'], array_keys($catalogo));
+        $propia = ['tipo' => (string) ($s['tipo'] ?? 'movimientos'), 'altas' => $s['altas'] ?? [], 'bajas' => $s['bajas'] ?? []];
+        // Al corregir se vuelve a considerar todo: el dictamen anterior del revisor no quita movimientos de la semana.
+        foreach (['altas', 'bajas'] as $k) {
+            $propia[$k] = array_map(static fn(array $m): array => ['clave' => $m['clave'], 'nombre' => $m['nombre'], 'grupo' => $m['grupo']], $propia[$k]);
+        }
         $this->vista('editar', [
+            'grupos' => array_map(static fn(array $g): array => array_map(static fn(array $x): array => ['g' => $x['grupo'], 't' => $x['texto']], array_values($g)), $grupos),
+            'inscritas' => array_column(Traslapes::horario((int) $periodo['id'], $alumno['cuenta'])['clases'] ?? [], 'grupo', 'clave'),
+            'semana' => Traslapes::semana((int) $periodo['id'], $alumno['plan_version'], $alumno['cuenta'], $propia, Traslapes::otras((int) $periodo['id'], Auth::id(), $ambito)),
             'titulo' => 'Solicitud de movimientos · ' . $ambitos[$ambito]['nombre'],
             'periodo' => $periodo,
             'alumno' => $alumno,
             'ambito' => $ambito,
             'ambitoNombre' => $ambitos[$ambito]['nombre'],
             'esCarrera' => $ambito === $alumno['siglas'],
-            'catalogo' => Reinscripciones::catalogoDeAmbito($alumno, $ambito),
+            'catalogo' => $catalogo,
             's' => $s,
             'revisor' => Reinscripciones::revisor($ambito),
         ]);
@@ -226,22 +238,82 @@ final class ReinscripcionesController extends Controller
         return [$periodo, $alumno, $ambitos, $s];
     }
 
+    /** Renglones de altas o bajas del formulario. @return array<int,array{clave:string,grupo:string}> */
+    private static function leer(string $campo): array
+    {
+        $grupos = (array) ($_POST[$campo . '_grupo'] ?? []);
+        $r = [];
+        foreach (array_slice((array) ($_POST[$campo . '_clave'] ?? []), 0, 20) as $i => $c) {
+            $g = $grupos[$i] ?? '';
+            $r[] = ['clave' => is_string($c) ? $c : '', 'grupo' => is_string($g) ? $g : ''];
+        }
+        return $r;
+    }
+
+    /** La semana con lo que el alumno tiene en pantalla, sin guardar nada. */
+    public function semana(string $ambito): void
+    {
+        [$periodo, $alumno] = $this->contextoAlumno($ambito);
+        $ambito = strtoupper($ambito);
+        if (AccessControl::limited('reins_semana:' . Auth::id(), 400, 600)) {
+            $this->json(['ok' => false, 'error' => 'Espera un momento para volver a comprobar tu horario.'], 429);
+        }
+        $catalogo = Reinscripciones::catalogoDeAmbito($alumno, $ambito);
+        $propia = ['tipo' => $this->post('tipo') === 'baja_temporal' ? 'baja_temporal' : 'movimientos'];
+        foreach (['alta' => 'altas', 'baja' => 'bajas'] as $campo => $k) {
+            $propia[$k] = [];
+            foreach (self::leer($campo) as $m) {
+                if (isset($catalogo[$m['clave']])) {
+                    $propia[$k][] = ['clave' => $m['clave'], 'nombre' => (string) $catalogo[$m['clave']]['nombre'], 'grupo' => mb_substr(trim($m['grupo']), 0, 12)];
+                }
+            }
+        }
+        $this->responderSemana(Traslapes::semana((int) $periodo['id'], $alumno['plan_version'], $alumno['cuenta'], $propia, Traslapes::otras((int) $periodo['id'], Auth::id(), $ambito)));
+    }
+
+    /** La semana según lo que el revisor va marcando: lo que no procede no cuenta. */
+    public function semanaRevision(string $id): void
+    {
+        $s = $this->solicitudRevisor($id);
+        if (AccessControl::limited('reins_semana:' . Auth::id(), 400, 600)) {
+            $this->json(['ok' => false, 'error' => 'Espera un momento para volver a comprobar el horario.'], 429);
+        }
+        $mov = (array) ($_POST['mov'] ?? []);
+        foreach (['altas', 'bajas'] as $k) {
+            foreach ($s[$k] as &$m) {
+                $d = $mov[(int) $m['id']]['dictamen'] ?? '';
+                $m['dictamen'] = in_array($d, ['procede', 'no_procede'], true) ? $d : 'pendiente';
+            }
+            unset($m);
+        }
+        $this->responderSemana(self::semanaDe($s, true));
+    }
+
+    /** Semana de una solicitud guardada, para quien la revisa o su alumno. */
+    private static function semanaDe(array $s, bool $revision): ?array
+    {
+        $propia = $s;
+        if ($s['tipo'] === 'baja_temporal' && ($_POST['global'] ?? '') === 'no_procede') {
+            $propia = ['tipo' => 'movimientos', 'altas' => [], 'bajas' => []];
+        }
+        return Traslapes::semana((int) $s['periodo_id'], (string) $s['plan_version'], (string) $s['cuenta'], $propia,
+            Traslapes::otras((int) $s['periodo_id'], (int) $s['usuario_id'], (string) $s['ambito']), $revision);
+    }
+
+    private function responderSemana(?array $semana): never
+    {
+        ob_start();
+        (static function (?array $semana): void { require __DIR__ . '/views/_semana.php'; })($semana);
+        $this->json(['ok' => true, 'html' => (string) ob_get_clean(), 'bloquea' => (bool) ($semana['bloquea'] ?? false)]);
+    }
+
     public function guardar(string $ambito): void
     {
         [$periodo, $alumno] = $this->contextoAlumno($ambito);
         $ambito = strtoupper($ambito);
-        $leer = static function (string $campo): array {
-            $claves = (array) ($_POST[$campo . '_clave'] ?? []);
-            $grupos = (array) ($_POST[$campo . '_grupo'] ?? []);
-            $r = [];
-            foreach (array_slice($claves, 0, 20) as $i => $c) {
-                $r[] = ['clave' => (string) $c, 'grupo' => (string) ($grupos[$i] ?? '')];
-            }
-            return $r;
-        };
         $enviar = $this->post('accion') === 'enviar';
         try {
-            $id = Reinscripciones::guardar(Auth::id(), $alumno, $periodo, $ambito, $this->post('tipo'), $this->post('motivo'), $leer('alta'), $leer('baja'), $enviar);
+            $id = Reinscripciones::guardar(Auth::id(), $alumno, $periodo, $ambito, $this->post('tipo'), $this->post('motivo'), self::leer('alta'), self::leer('baja'), $enviar);
             Audit::record('reinscripciones', 'correcto', ($enviar ? 'Envía' : 'Guarda') . ' solicitud #' . $id);
             if ($enviar) {
                 \App\Core\PorHacer::avisar((int) (Reinscripciones::revisor($ambito)['id'] ?? 0), 'Solicitudes de reinscripción por revisar', 'Hay solicitudes de ' . Reinscripciones::nombreAmbito($ambito) . ' que esperan tu revisión.', 'reinscripciones/revision', 'reinscripciones');
@@ -271,7 +343,9 @@ final class ReinscripcionesController extends Controller
         if (!$this->puedeVer($s)) {
             $this->negar('Ver solicitud #' . (int) $s['id']);
         }
-        $this->vista('ver', ['titulo' => 'Solicitud de movimientos de reinscripción', 's' => $s, 'esAlumno' => (int) $s['usuario_id'] === Auth::id(),
+        // Con la solicitud ya enviada se muestra la semana hasta que se resuelve; después manda el formato.
+        $this->vista('ver', ['semana' => in_array($s['estado'], ['enviada', 'reenviada'], true) ? self::semanaDe($s, (int) $s['usuario_id'] !== Auth::id()) : null,
+            'titulo' => 'Solicitud de movimientos de reinscripción', 's' => $s, 'esAlumno' => (int) $s['usuario_id'] === Auth::id(),
             'esRevisor' => Reinscripciones::puedeRevisar($s, Auth::id())]);
     }
 
@@ -332,6 +406,7 @@ final class ReinscripcionesController extends Controller
         }
         $this->vista('revisar', [
             'titulo' => 'Revisar solicitud de reinscripción',
+            'semana' => self::semanaDe($s, true),
             's' => $s,
             'catalogo' => Reinscripciones::catalogo((string) $s['plan_version']),
             'gsListo' => \App\Modules\Oficios\Services\Rasterizador::ejecutable() !== null,
@@ -398,8 +473,44 @@ final class ReinscripcionesController extends Controller
             'resumen' => $resumen,
             'citas' => Citas::resumen((int) ($periodo['id'] ?? 0)),
             'resultadoCitas' => $_SESSION['_citas_resultado'] ?? null,
+            'maximos' => $periodo ? Traslapes::maximos((int) $periodo['id']) : [],
+            'cargas' => $periodo ? Traslapes::cargas((int) $periodo['id']) : [],
+            'resultadoCarga' => $_SESSION['_reins_carga'] ?? null,
         ]);
-        unset($_SESSION['_citas_resultado']);
+        unset($_SESSION['_citas_resultado'], $_SESSION['_reins_carga']);
+    }
+
+    /** Traslape máximo por carrera en el periodo vigente. */
+    public function guardarTraslapes(): void
+    {
+        $this->autorizarConfig();
+        $periodo = $this->periodo();
+        Traslapes::guardarMaximos((int) $periodo['id'], (array) ($_POST['maximo'] ?? []), Auth::id());
+        Audit::record('reinscripciones', 'correcto', 'Traslapes permitidos ' . $periodo['clave'] . ': ' . json_encode(Traslapes::maximos((int) $periodo['id'])));
+        flash('exito', 'Los traslapes permitidos quedaron guardados.');
+        redirigir('reinscripciones/configuracion#traslapes');
+    }
+
+    /** Sube los grupos ofertados (Excel) o los horarios inscritos (CSV). No avisa a nadie ni cambia solicitudes. */
+    public function cargarHorarios(): void
+    {
+        $this->autorizarConfig();
+        $periodo = $this->periodo();
+        $tipo = $this->post('tipo') === 'grupos' ? 'grupos' : 'horarios';
+        $f = $_FILES['archivo'] ?? null;
+        @set_time_limit(300);
+        try {
+            if (!$f || !is_string($f['name'] ?? null) || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || (int) $f['size'] > 80 * 1024 * 1024) {
+                throw new InvalidArgumentException('Elige un archivo de hasta 80 MB.');
+            }
+            $r = CargaHorarios::$tipo((string) $f['tmp_name'], (string) $f['name'], $this->post('fecha'), $periodo, Auth::id());
+            $_SESSION['_reins_carga'] = ['tipo' => $tipo, 'total' => count($r['errores']), 'errores' => array_slice($r['errores'], 0, 20)] + $r;
+            Audit::record('reinscripciones::horarios', 'correcto', 'Carga de ' . $tipo . ' ' . $periodo['clave'] . ': ' . ($r['grupos'] ?? $r['alumnos']) . ', con error ' . count($r['errores']));
+            flash('exito', $tipo === 'grupos' ? 'Los grupos ofertados quedaron actualizados.' : 'Los horarios inscritos quedaron actualizados.');
+        } catch (InvalidArgumentException $e) {
+            flash('error', $e->getMessage());
+        }
+        redirigir('reinscripciones/configuracion#traslapes');
     }
 
     /** Sube el CSV con la fecha y hora de reinscripción de cada alumno (idempotente; vale lo más reciente). */

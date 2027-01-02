@@ -9,7 +9,7 @@ $bt = $s['tipo'] === 'baja_temporal';
 ?>
 <?php \App\Core\Portada::desde(__DIR__ . '/_portada.php', get_defined_vars() + ['esRevisor' => true]); ?>
 <p style="margin:0 0 10px"><a href="<?= e(url('reinscripciones/revision')) ?>">← Bandeja</a></p>
-<style>.rei-tabla{width:100%;border-collapse:collapse}.rei-tabla td,.rei-tabla th{padding:6px;border-bottom:1px solid var(--gris-100,#eee);text-align:left;vertical-align:top}.rei-tabla input[type=text]{width:100%;min-width:160px}.rei-dic{display:flex;gap:10px;white-space:nowrap}.rei-dic label{font-weight:400;margin:0}</style>
+<style>.rei-tabla{width:100%;border-collapse:collapse}.rei-tabla td,.rei-tabla th{padding:6px;border-bottom:1px solid var(--gris-100,#eee);text-align:left;vertical-align:top}.rei-tabla input[type=text]{width:100%;min-width:160px}.rei-dic{display:flex;flex-wrap:wrap;gap:4px 10px;white-space:nowrap}.rei-dic label{font-weight:400;margin:0}</style>
 
 <form id="form-rev" method="post" action="<?= e(url('reinscripciones/revision/' . $id . '/devolver')) ?>">
 <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
@@ -45,6 +45,8 @@ $bt = $s['tipo'] === 'baja_temporal';
     </tbody></table>
     <?php endif; ?>
   <?php endforeach; ?>
+
+  <?php if ($semana): ?><div id="rei-semana" style="margin-top:18px"><?php include __DIR__ . '/_semana.php'; ?></div><?php endif; ?>
 
   <label style="display:block;margin-top:14px">Observaciones (aparecen en el formato<?= $puedeDevolver ? ' y, si la devuelves, el alumno las verá para corregir' : '' ?>)
     <textarea name="observaciones" rows="3" maxlength="1000"></textarea></label>
@@ -91,13 +93,26 @@ $bt = $s['tipo'] === 'baja_temporal';
     b.addEventListener('click', function () {
       var v = this.dataset.todos;
       form.querySelectorAll('input[type=radio][name^="mov["][value="' + v + '"]').forEach(function (r) { r.checked = true; });
+      form.dispatchEvent(new Event('change'));
     });
+  });
+  // La semana cambia con lo que se marca: lo que no procede deja de contar.
+  var caja = document.getElementById('rei-semana'), turno = 0;
+  if (caja) form.addEventListener('change', function (e) {
+    if (e.target !== form && e.target.type !== 'radio') return;
+    var mio = ++turno;
+    caja.setAttribute('aria-busy', 'true');
+    fetch(<?= json_js(url('reinscripciones/revision/' . $id . '/semana')) ?>, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams(new FormData(form)) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (mio !== turno) return; if (!d.ok) throw new Error(d.error); caja.innerHTML = d.html; caja.removeAttribute('aria-busy'); })
+      .catch(function (x) { if (mio !== turno) return; caja.removeAttribute('aria-busy'); caja.textContent = (x && x.message) || 'No se pudo comprobar el horario. Recarga la página.'; });
   });
   btn.addEventListener('click', function () {
     var datos = new URLSearchParams(new FormData(form));
     var procede = bt ? !!form.querySelector('input[name=global][value=procede]:checked') : !!form.querySelector('input[name^="mov["][value=procede]:checked');
     if (procede) {
       if (pad.vacio()) { msg('Dibuja tu firma para autorizar.', true); return; }
+      if (caja && caja.querySelector('[data-detiene]') && !confirm('Lo que marcaste deja un traslape mayor al permitido en su carrera. ¿Autorizar de todos modos?')) return;
       datos.set('trazo_png', pad.png());
     } else if (!confirm('Ningún movimiento procede: la solicitud quedará como no autorizada y sin formato. ¿Continuar?')) {
       return;
