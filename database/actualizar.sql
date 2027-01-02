@@ -1,5 +1,5 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2027-01-02 06:07)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2027-01-02 06:10)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
@@ -5089,7 +5089,7 @@ CREATE TABLE IF NOT EXISTS ofs_versiones (
 CREATE TABLE IF NOT EXISTS ofs_vistas (
   oficio_id INT UNSIGNED NOT NULL,
   usuario_id INT UNSIGNED NOT NULL,
-  version_id INT UNSIGNED NOT NULL DEFAULT 0,   -- última versión que vio; 0 = la original
+  version_id INT UNSIGNED NOT NULL DEFAULT 0,   -- última versión que vio (0, la original)
   visto_en DATETIME NOT NULL,
   presente_en DATETIME NULL,                    -- lo tiene abierto en la pantalla de borradores
   PRIMARY KEY (oficio_id, usuario_id),

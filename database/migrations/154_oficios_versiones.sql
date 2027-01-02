@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS ofs_versiones (
 CREATE TABLE IF NOT EXISTS ofs_vistas (
   oficio_id INT UNSIGNED NOT NULL,
   usuario_id INT UNSIGNED NOT NULL,
-  version_id INT UNSIGNED NOT NULL DEFAULT 0,   -- última versión que vio; 0 = la original
+  version_id INT UNSIGNED NOT NULL DEFAULT 0,   -- última versión que vio (0, la original)
   visto_en DATETIME NOT NULL,
   presente_en DATETIME NULL,                    -- lo tiene abierto en la pantalla de borradores
   PRIMARY KEY (oficio_id, usuario_id),
