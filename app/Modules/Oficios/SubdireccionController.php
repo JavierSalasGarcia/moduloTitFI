@@ -16,6 +16,7 @@ use App\Modules\Oficios\Services\Plantillas;
 use App\Modules\Oficios\Services\Cms;
 use App\Modules\Oficios\Services\Destinatarios;
 use App\Modules\Oficios\Services\Entrega;
+use App\Modules\Oficios\Services\Entregas;
 use App\Modules\Oficios\Services\FirmaAutografa;
 use App\Modules\Oficios\Services\Firmas;
 use App\Modules\Oficios\Services\Listado;
@@ -108,7 +109,7 @@ final class SubdireccionController extends Controller
         $pagina = max(1, min($paginas, (int) ($_GET['pagina'] ?? 1)));
         $this->vista('sub_lista', ['titulo' => 'Oficios', 'entradas' => array_slice($entradas, ($pagina - 1) * Listado::POR_PAGINA, Listado::POR_PAGINA), 'total' => count($filas),
             'pagina' => $pagina, 'paginas' => $paginas, 'orden' => $orden, 'abrir' => (string) ($_GET['abrir'] ?? ''), 'estado' => $estado, 'q' => $q, 'areas' => $areas, 'serie' => isset($areas[$serie]) ? $serie : '',
-            'conteos' => OficiosSub::conteos(), 'enLote' => OficiosAccess::puedeFirmarEnLote() ? count(self::colaLote()) : null, 'siguientes' => $siguientes]);
+            'conteos' => OficiosSub::conteos(), 'porEntregar' => count(Entregas::pendientes()), 'enLote' => OficiosAccess::puedeFirmarEnLote() ? count(self::colaLote()) : null, 'siguientes' => $siguientes]);
     }
 
     public function nuevo(): void
@@ -563,7 +564,7 @@ final class SubdireccionController extends Controller
             redirigir('oficios/subdireccion/' . $o['id']);
         }
         $firmantes = Firmas::firmantes($o);
-        $this->vista('sub_firmar', ['firmantes' => $firmantes, 'turno' => Firmas::turno($o), 'enLote' => OficiosAccess::puedeFirmarEnLote($o) ? count(self::colaLote()) : 0, 'puedeEditar' => OficiosAccess::puedeRedactarOficio($o), 'titulo' => 'Firmar ' . $o['numero_texto'], 'o' => $o, 'rfcRegistrado' => OficiosSub::rfcTitular() !== '',
+        $this->vista('sub_firmar', ['firmantes' => $firmantes, 'turno' => Firmas::turno($o), 'enLote' => OficiosAccess::puedeFirmarEnLote($o) ? count(self::colaLote()) : 0, 'sinCorreo' => Entregas::personas([$o]), 'puedeEditar' => OficiosAccess::puedeRedactarOficio($o), 'titulo' => 'Firmar ' . $o['numero_texto'], 'o' => $o, 'rfcRegistrado' => OficiosSub::rfcTitular() !== '',
             'certificadosSat' => count(OficiosSub::certificadosPem()), 'selloListo' => $o['serie'] !== Areas::SUBDIRECCION || Sello::existe(), 'gsListo' => Rasterizador::ejecutable() !== null]);
     }
 
@@ -590,7 +591,7 @@ final class SubdireccionController extends Controller
         if (!in_array($lote, array_filter(array_column($grupos, 'clave')), true)) {
             $lote = count($grupos) === 1 ? $grupos[0]['clave'] : '';
         }
-        $this->vista('sub_firmar_lote', ['titulo' => 'Firmar oficios en lote', 'cola' => $cola, 'grupos' => $grupos, 'lote' => $lote, 'rfcRegistrado' => OficiosSub::rfcTitular() !== '',
+        $this->vista('sub_firmar_lote', ['titulo' => 'Firmar oficios en lote', 'cola' => $cola, 'sinCorreo' => Entregas::personas($cola), 'grupos' => $grupos, 'lote' => $lote, 'rfcRegistrado' => OficiosSub::rfcTitular() !== '',
             'certificadosSat' => count(OficiosSub::certificadosPem()), 'selloListo' => !in_array(Areas::SUBDIRECCION, array_column($cola, 'serie'), true) || Sello::existe(), 'gsListo' => Rasterizador::ejecutable() !== null]);
     }
 

@@ -50,6 +50,20 @@ Una sola entrada de menú, **«Emitir oficio»** (`/oficios/subdireccion`, la UR
 - `POST /oficios/subdireccion/implicados/previa` busca los correos de una lista de nombres en el directorio y las cuentas. No guarda nada y nunca elige entre dudosos.
 - Prueba: `php tools/prueba_entrega_oficios.php` (no envía correos).
 
+### Personas externas (2027-01-02, migración 156)
+
+Para quien no tiene cuenta en Traza FI. No se le crea una.
+
+- **Capturar el correo que falta** (`Services/Entregas`, `EntregasController`, permiso `OficiosAccess::puedeEntregar`: quien redacta el oficio y quienes lo firman; no da permiso de editar nada más):
+  al firmar, en `/oficios/subdireccion/entregas` o en el oficio. Antes de la última firma solo se guarda; después se le envía en ese momento y solo a esa persona. Nunca es obligatorio para firmar.
+- **Entregado por otro medio**: se descarga el PDF y se marca (`ofs_entregas.estado = otro_medio`); se puede regresar a pendiente.
+- **Enlace personal** (`Services/Externos`, `ofs_enlaces`): quien no tiene cuenta recibe el PDF adjunto y `/oficios/entrega/{token}`, que abre solo ese documento, sin registro. No caduca (decisión del responsable).
+  En la base queda la huella del token, nunca el token. Abrir la página no descarga: se descarga con el botón (POST), que cuenta y anota la primera vez en el historial.
+  Deja de servir si se anula o si el oficio ya no es esa versión firmada (reabierto, sustituido o cancelado). Cada reenvío manda un enlace nuevo; «Anular enlace» apaga todos los de esa persona en ese oficio; corregir su correo anula los anteriores.
+- **Catálogo**: su correo queda cifrado en `ofs_destinatarios` y la búsqueda de implicados la reconoce la próxima vez.
+- **Aviso a la Coordinación de Estudios Avanzados** (solo si da la segunda firma): un correo con todo lo pendiente, por acta y persona, y una notificación. En lote sale al terminar la tanda. En los demás casos no hay cron:
+  sale con la primera visita al sitio de cualquier persona, 10 minutos después de la última firma (`Entregas::revisar`, en `layouts/app.php`). Por eso ya no recibe el resumen de cada oficio. `ofs_entregas.aviso_area_en` evita repetirlo.
+
 ## Oficios por lote (un mismo asunto, un oficio por persona)
 - `Services/Lote::crear($lote, $opciones, $personas, $usuarioId)` crea los borradores (plantilla interna `lote`, no se elige en el formulario; opciones en `ofs_oficios.datos`, sin migración). Es todo o nada y se puede repetir: quien ya tiene un oficio no cancelado de ese lote no recibe otro. No aparta números: eso ocurre al enviar a firma.
 - Opciones: `fecha` fija (también decide el año del número y la leyenda), `compacto` (una página: letra de 10 pt y tablas de 8 pt; `tabla_pesos` = proporción de columnas) y `entrega_externa` (**al firmarse no sale correo ni notificación**; `Entrega::enviar` devuelve `externa`).

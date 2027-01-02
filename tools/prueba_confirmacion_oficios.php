@@ -33,7 +33,7 @@ $pide = static function (string $ruta, ?array $post = null) use ($base, $galleta
 };
 $autor = (int) Database::valor('SELECT MIN(id) FROM usuarios');
 $nuevo = static fn(string $fecha): int => Database::ejecutar("INSERT INTO ofs_oficios (serie, estado, plantilla, datos, asunto, cuerpo_html, destinatarios, numero_texto, fecha, creado_por)
-    VALUES ('subdireccion', 'firmado', 'lote', '{\"lote\":\"prueba-confirmar\"}', 'ASUNTO <PRUEBA>', '<p>x</p>', ?, 'PRUEBA/1', ?, ?)", [json_encode([['nombre' => 'Dra. Ana Prueba']]), $fecha, $autor]);
+    VALUES ('subdireccion', 'firmado', 'lote', '{\"lote\":\"prueba-confirmar\"}', 'ASUNTO <PRUEBA>', '<p>x</p>', ?, ?, ?, ?)", [json_encode([['nombre' => 'Dra. Ana Prueba']]), 'PRUEBA/' . $fecha, $fecha, $autor]);   // el folio no se repite
 $ultimo = static fn(): int => (int) Database::valor("SELECT MAX(id) FROM ofs_oficios WHERE datos LIKE '%prueba-confirmar%'");   // la auditoría puede cambiar lastInsertId en consola
 $nuevo(date('Y-m-d'));
 $id = $ultimo();

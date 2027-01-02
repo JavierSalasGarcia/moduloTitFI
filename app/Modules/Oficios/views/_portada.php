@@ -56,7 +56,7 @@ if ($eO === 'cancelado') {
     if ($eO === 'firmado') {
         $avisoO = match (true) {
             $faltaAviso => 'Falta avisar de la versión nueva a su destinatario.',
-            $avanceO && $entO !== 'correo' => 'Falta entregarlo a ' . count(array_filter($estadosO, static fn(string $x): bool => $x !== 'enviado')) . ' de ' . count($avanceO) . ' personas implicadas.',
+            $avanceO && $entO !== 'correo' => 'Falta entregarlo a ' . count(array_filter($estadosO, static fn(string $x): bool => !in_array($x, ['enviado', 'otro_medio'], true))) . ' de ' . count($avanceO) . ' personas implicadas.',
             $avanceO !== [] => 'Se entregó a todas las personas implicadas.',
             $entO === 'sin_correo' => 'No tiene correo registrado: entrégalo por otro medio.',
             $entO === 'correo_fallo' => 'El correo no salió: entrégalo por otro medio.',

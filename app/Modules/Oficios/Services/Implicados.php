@@ -111,7 +111,7 @@ final class Implicados
     // ------------------------------------------------------------------ correos de una lista de nombres
 
     /**
-     * Busca cada nombre en el directorio de profesores y en las cuentas. Solo da por encontrada a una persona si todas las palabras de su nombre
+     * Busca cada nombre en el directorio de profesores, en las cuentas y entre las personas externas ya conocidas. Solo da por encontrada a una persona si todas las palabras de su nombre
      * coinciden y nadie más se llama igual; en otro caso devuelve las opciones para que alguien elija.
      * @param string[] $nombres
      * @return array<int,array{nombre:string,estado:string,opciones:array}> estado: encontrada | varias | por_confirmar | sin_resultado
@@ -131,6 +131,12 @@ final class Implicados
         }
         foreach ($cuentas as $u) {
             $gente[] = ['palabras' => self::nombre((string) $u['nombre']), 'nombre' => (string) $u['nombre'], 'correo' => (string) $u['email'], 'usuario' => (int) $u['id'], 'profesor' => 0, 'origen' => $u['rol'] === 'alumno' ? 'cuenta de alumno' : 'cuenta'];
+        }
+        $conocidos = array_flip(array_map('mb_strtolower', array_column($gente, 'correo')));
+        foreach (Externos::catalogo() as $x) {      // personas sin cuenta a las que ya se les entregó algo
+            if (!isset($conocidos[mb_strtolower($x['correo'])])) {
+                $gente[] = ['palabras' => self::nombre(LoteEntrada::separar($x['nombre'])[1]), 'nombre' => $x['nombre'], 'correo' => $x['correo'], 'usuario' => 0, 'profesor' => 0, 'origen' => 'persona externa, sin cuenta'];
+            }
         }
         $r = [];
         foreach ($nombres as $n) {

@@ -1,5 +1,5 @@
 <?php
-/** @var array $entradas @var int $total @var int $pagina @var int $paginas @var string $orden @var string $abrir @var string $estado @var string $q @var ?int $enLote oficios por firmar en lote, o null si no firma en lote @var array<string,int> $conteos @var array $areas @var string $serie @var array $siguientes */
+/** @var array $entradas @var int $total @var int $pagina @var int $paginas @var string $orden @var string $abrir @var string $estado @var string $q @var ?int $enLote oficios por firmar en lote, o null si no firma en lote @var int $porEntregar oficios firmados con alguien sin correo @var array<string,int> $conteos @var array $areas @var string $serie @var array $siguientes */
 use App\Modules\Oficios\OficiosAccess;
 use App\Core\Auth;
 use App\Modules\Oficios\Services\Listado;
@@ -44,6 +44,7 @@ $fila = static function (array $f) use ($areas, $varias, $hayBorradores, $dia): 
     <?php if (OficiosAccess::puedeConfigurar()): ?><a class="btn" href="<?= e(url('oficios/subdireccion/configuracion')) ?>">Configuración</a><?php endif; ?>
     <a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/borradores')) ?>">Borradores (<?= (int) $conteos['borrador'] ?>)</a>
     <?php if ($enLote !== null): ?><a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/firmar-lote')) ?>">Firmar en lote<?= $enLote ? ' (' . $enLote . ')' : '' ?></a><?php endif; ?>
+    <?php if ($porEntregar): ?><a class="btn" href="<?= e(url('oficios/subdireccion/entregas')) ?>">Entregas pendientes (<?= $porEntregar ?>)</a><?php endif; ?>
     <?php if (isset($areas['subdireccion'])): ?><a class="btn" href="<?= e(url('oficios/confianza')) ?>">Kit de confianza del SAT</a><?php endif; ?>
     <a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/nuevo')) ?>">+ Emitir oficio</a>
   </div>

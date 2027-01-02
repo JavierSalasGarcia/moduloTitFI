@@ -762,3 +762,5 @@ vertical en celular y al horizontal en computadora; los PDF muestran los dos bot
 ### Oficios: firma en lote, lugar de la firma e implicados (2027-01-02, migración 155)
 - Firman en lote solo los titulares de la Subdirección Académica, la Dirección y Estudios Avanzados. En lo hecho en Traza el lugar de cada firma viene por diseño; en un PDF subido a `/firmas` lo elige cada firmante.
 - Un oficio guarda a quién le llega al quedar la última firma (`Oficios/Services/Implicados`, `ofs_entregas`), con búsqueda de correos por nombre. `docs/OFICIOS.md`, «Implicados». MCP 1.23.0.
+- A quien no tiene cuenta se le entrega con un enlace personal sin caducidad (`/oficios/entrega/{token}`, `ofs_enlaces`, migración 156) y lo que falta se completa en `/oficios/subdireccion/entregas`. Estudios Avanzados recibe un solo aviso por tanda. `docs/OFICIOS.md`, «Personas externas». MCP 1.24.0.
+- `ModuleManager` guarda en caché también un módulo que falló: si `module.php` nombra un controlador que aún no existe, el módulo sigue aislado hasta que cambie un manifiesto o se borre `storage/cache/modulos.php`.

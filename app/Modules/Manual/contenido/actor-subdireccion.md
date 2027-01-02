@@ -56,7 +56,9 @@ La Subdirección Académica firma oficios y autorizaciones de titulación y de g
 
 **Lugar de la firma.** En los oficios hechos en Traza FI cada firma ya tiene su lugar, sobre el nombre de quien firma. Quien redacta no lo indica. Si la tuya no quedó bien, al firmar puedes cambiarla con «Mover mi firma»; nadie más la mueve. En un PDF que alguien subió a {{menu:firmas}} cada quien elige dónde va la suya.
 
-**A quién le llega.** En la hoja del borrador, «A quién le llega al firmarse» guarda a las personas implicadas, por ejemplo a quienes integran una comisión. No se imprime. Con la última firma, cada quien lo recibe en su bandeja de Oficios y por correo. Si a alguien le falta correo, aparece marcado y hay que entregárselo por otro medio. En el oficio firmado ves a quién le llegó y puedes reintentar los envíos que fallaron.
+**A quién le llega.** En la hoja del borrador, «A quién le llega al firmarse» guarda a las personas implicadas, por ejemplo a quienes integran una comisión. No se imprime. Con la última firma, cada quien lo recibe en su bandeja de Oficios y por correo. En el oficio firmado ves a quién le llegó y puedes reintentar los envíos que fallaron.
+
+**Personas sin correo o sin cuenta.** Si a alguien le falta correo, puedes escribirlo al firmar o después, en «Entregas pendientes» de la página de oficios. Si el documento ya está firmado, se le envía en ese momento. Quien no tiene cuenta recibe el PDF y un enlace personal para descargarlo sin registrarse. También puedes descargar el PDF, mandarlo por otro medio y marcar «Ya lo entregué por otro medio». En el oficio ves si lo descargó desde su enlace, y puedes reenviarlo, corregir su correo o anular el enlace. El enlace no caduca: quien lo tenga puede descargar el documento hasta que lo anules.
 
 **Comisiones y constancias.** Al emitir el oficio eliges el tipo de documento: cada uno lleva su propia numeración (SA/COM y SA/CONST). Si firma primero la Dirección, lleva el folio de la Dirección.
 

@@ -180,6 +180,10 @@ SI TIENES trazafi_oficio_lienzo (Subdirección Académica): identifica al destin
    CORREOS DE LOS IMPLICADOS: trazafi_enviar con ruta "oficios/subdireccion/implicados/previa" (no guarda nada ni pide código) y nombres: lista de 1 a 100 nombres. Responde por cada uno: encontrada (una sola persona con ese nombre), varias o por_confirmar (pregunta a la persona cuál es; no elijas tú) y sin_resultado. Di siempre a quién le falta correo.
 4. Resultado: queda como BORRADOR sin número y redirige a oficios/subdireccion/{id}. Muéstralo completo a la persona. En oficios/subdireccion/borradores lo corrigen en la hoja quien redacta y quien firma, y cada quien ve lo que cambió la otra persona.
 5. Para mandarlo a firma: trazafi_enviar con ruta "oficios/subdireccion/{id}/enviar", sin campos. Ahí toma su número y a quien lo firma le llega una notificación y un correo; confírmalo aparte.
+6. Si falta el correo de un implicado, con el oficio en firma o firmado: abre oficios/subdireccion/entregas (lo firmado que falta entregar) y usa trazafi_enviar con esa ruta y accion, clave (la de la persona, como sale en esa página) e ids (lista de oficios):
+   - "correo" con correo: lo guarda; si el oficio ya está firmado, se lo ENVÍA en ese momento. Quien no tiene cuenta recibe el PDF y un enlace personal para descargarlo. Confirma antes nombre y correo con la persona; nunca lo supongas.
+   - "otro_medio": ya se le entregó por fuera. "pendiente" lo deshace.
+   - "reenviar": otra vez el correo, con enlace nuevo. "anular": su enlace deja de descargar el documento.
 LÍMITES: el justificante de faltas (lleva PDF anexos), el lugar de cada firma y la firma se hacen en el navegador.
 T,
             ],

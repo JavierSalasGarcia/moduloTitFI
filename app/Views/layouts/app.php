@@ -9,6 +9,7 @@ if (class_exists(\App\Modules\Eventos\Recordatorios::class)) {
 }
 \App\Core\AvisoFirma::liberar();   // correos de avisos que esperan lugar en el tope diario
 \App\Modules\Oficios\Services\AvisoLote::revisar();   // notificación de los oficios por lote el día de su fecha
+\App\Modules\Oficios\Services\Entregas::revisar();   // aviso a Estudios Avanzados de las personas sin correo
 \App\Modules\Oficios\Services\Cursos::revisar();   // recordatorio de los cursos que cada profesor eligió en su oficio
 $navegacion = \App\Core\InterfaceUi::navegacion();
 $secciones = $navegacion['grupos'];

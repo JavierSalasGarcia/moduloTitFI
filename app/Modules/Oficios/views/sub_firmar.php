@@ -1,5 +1,5 @@
 <?php
-/** @var array $o @var bool $rfcRegistrado @var int $certificadosSat @var array $firmantes @var int $turno @var int $enLote oficios que puede firmar en lote @var bool $puedeEditar @var bool $selloListo @var bool $gsListo */
+/** @var array $o @var bool $rfcRegistrado @var int $certificadosSat @var array $firmantes @var int $turno @var int $enLote oficios que puede firmar en lote @var array $sinCorreo personas sin correo (Entregas::personas) @var bool $puedeEditar @var bool $selloListo @var bool $gsListo */
 use App\Core\Auth;
 $id = (int) $o['id'];
 $dos = count($firmantes) > 1;
@@ -14,6 +14,14 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada() && $deSub && !$dos;
   <p class="texto-suave" style="margin:0 0 12px">Tu firma ya tiene su lugar en el documento; si hace falta, <a href="<?= e(url('oficios/subdireccion/' . $id . '/lugar-firma?firma=' . $turno)) ?>">muévela</a>.<?php if ($enLote > 1): ?> Tienes <?= $enLote ?> oficios por firmar: puedes <a href="<?= e(url('oficios/subdireccion/firmar-lote')) ?>"><strong>firmarlos juntos</strong></a>, cada uno en su lugar.<?php endif; ?></p>
   <iframe title="Vista previa del oficio" src="<?= e(url('oficios/subdireccion/' . $id . '/pdf')) ?>" style="width:100%;height:560px;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px"></iframe>
 </section>
+
+<?php if ($sinCorreo): ?>
+<section class="card">
+  <h3 style="margin:0 0 6px;font-size:16px">Falta el correo de <?= count($sinCorreo) === 1 ? 'una persona' : count($sinCorreo) . ' personas' ?></h3>
+  <p class="texto-suave" style="margin:0 0 10px">Si lo sabes, escríbelo aquí y le llegará con la última firma. No es obligatorio para firmar: también se puede completar después.</p>
+  <?php $personas = $sinCorreo; $firmado = false; include __DIR__ . '/_sin_correo.php'; ?>
+</section>
+<?php endif; ?>
 
 <section class="card" id="selector-firma">
   <h3 style="margin:0 0 8px;font-size:16px">¿Cómo vas a firmar?</h3>

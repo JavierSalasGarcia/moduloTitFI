@@ -1,5 +1,5 @@
 <?php
-/** @var array $cola @var bool $rfcRegistrado @var int $certificadosSat @var bool $selloListo @var bool $gsListo @var array $grupos @var string $lote */
+/** @var array $cola @var bool $rfcRegistrado @var int $certificadosSat @var bool $selloListo @var bool $gsListo @var array $grupos @var string $lote @var array $sinCorreo personas sin correo (Entregas::personas) */
 use App\Modules\Oficios\Services\Listado;
 use App\Core\Auth;
 use App\Modules\Oficios\OficiosAccess;
@@ -58,6 +58,14 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
   </div>
 </section>
 
+<?php if ($sinCorreo): ?>
+<section class="card">
+  <h3 style="margin:0 0 6px;font-size:16px">Falta el correo de <?= count($sinCorreo) === 1 ? 'una persona' : count($sinCorreo) . ' personas' ?></h3>
+  <p class="texto-suave" style="margin:0 0 10px">Si lo sabes, escríbelo aquí y le llegará con la última firma. No es obligatorio para firmar: también se puede completar después.</p>
+  <?php $personas = $sinCorreo; $firmado = false; include __DIR__ . '/_sin_correo.php'; ?>
+</section>
+<?php endif; ?>
+
 <section class="card" id="selector-firma">
   <h3 style="margin:0 0 8px;font-size:16px">¿Cómo vas a firmar la selección?</h3>
   <div role="radiogroup" aria-label="Tipo de firma" style="display:grid;gap:8px;max-width:620px">
@@ -108,6 +116,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
 <section class="card" id="lt-progreso" hidden>
     <progress id="lt-barra" value="0" max="1" style="width:100%"></progress>
     <p id="firma-estado" role="status" aria-live="polite" style="margin:6px 0 0"></p>
+    <p id="lt-faltan" style="margin:6px 0 0" hidden><a href="<?= e(url('oficios/subdireccion/entregas')) ?>"></a></p>
 </section>
 
 <script src="<?= e(url('assets/js/oficios-lotes.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/oficios-lotes.js'))) ?>"></script>
@@ -165,6 +174,15 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
     return fetch(url, { method: 'POST', credentials: 'same-origin', body: cuerpo, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
       .then(function (r) { return r.json().then(function (d) { if (!r.ok || !d.ok) throw new Error(d.error || 'No se pudo completar.'); return d; }); });
   }
+  // Al terminar la tanda: un solo aviso a la Coordinación y, si faltan correos, el enlace para completarlos.
+  function cerrarTanda(hechos) {
+    if (!hechos) return;
+    post(base + 'entregas/avisar', {}).then(function (d) {
+      if (!d.personas) return;
+      var p = document.getElementById('lt-faltan'); p.hidden = false;
+      p.firstElementChild.textContent = 'Falta el correo de ' + (d.personas === 1 ? 'una persona' : d.personas + ' personas') + ' para entregarles su documento: completar';
+    }).catch(function () {});
+  }
   function ponerEstado(fila, texto, color) { var c = fila.querySelector('.lt-estado'); c.textContent = texto; c.style.color = color || ''; }
 
   btn.addEventListener('click', function () {
@@ -205,7 +223,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
       }
       return siguiente();
     }).then(function () {
-      fiel = null; stop.hidden = true; btn.disabled = false; actualizar();
+      fiel = null; stop.hidden = true; btn.disabled = false; actualizar(); cerrarTanda(hechos);
       msg((detener ? 'Detenido. ' : 'Listo. ') + 'Firmados: ' + hechos + (fallos.length ? ' · con error: ' + fallos.length + ' (' + fallos[0] + ')' : '') + '. Los firmados salen de la cola al recargar.', fallos.length > 0);
     }).catch(function (e) {
       fiel = null; stop.hidden = true; btn.disabled = false; msg(e.message, true);
@@ -317,7 +335,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
       });
     }
     siguiente().then(function () {
-      png = null; stopAu.hidden = true; btnAu.disabled = false; confirma.disabled = false; actualizar();
+      png = null; stopAu.hidden = true; btnAu.disabled = false; confirma.disabled = false; actualizar(); cerrarTanda(hechos);
       msg((detener ? 'Detenido. ' : 'Listo. ') + 'Firmados: ' + hechos + (fallos.length ? ' · con error: ' + fallos.length + ' (' + fallos[0] + ')' : '') + '. Los firmados salen de la cola al recargar.', fallos.length > 0);
     });
   });

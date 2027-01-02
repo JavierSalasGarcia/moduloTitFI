@@ -90,6 +90,12 @@ final class OficiosAccess
         }
     }
 
+    /** ¿Atiende a quién le llega? Quien lo redacta y quienes lo firman: capturan el correo que falta, reenvían, anulan un enlace o marcan la entrega. */
+    public static function puedeEntregar(array $o): bool
+    {
+        return in_array($o['estado'] ?? '', ['en_firma', 'firmado'], true) && self::puedeVerOficio($o);
+    }
+
     public static function puedeConfigurar(): bool
     {
         try {

@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Oficios\BorradoresController;
+use App\Modules\Oficios\EntregasController;
 use App\Modules\Oficios\LoteController;
 use App\Modules\Oficios\OficiosController;
 use App\Modules\Oficios\SubdireccionController;
@@ -41,6 +42,10 @@ return [
         // A quién le llega el oficio firmado: correos de una lista de nombres y reintento de los que fallaron.
         'POST /oficios/subdireccion/implicados/previa'       => [SubdireccionController::class, 'buscarImplicados', 'previa'],
         'POST /oficios/subdireccion/{id}/entregas/reintentar' => [SubdireccionController::class, 'reintentarEntrega'],
+        // Personas a las que les falta correo: capturarlo, entregar por otro medio, reenviar y anular su enlace (docs/OFICIOS.md, «Personas externas»).
+        'GET /oficios/subdireccion/entregas'                 => [EntregasController::class, 'index'],
+        'POST /oficios/subdireccion/entregas'                => [EntregasController::class, 'guardar'],
+        'POST /oficios/subdireccion/entregas/avisar'         => [EntregasController::class, 'avisar'],
         // Borradores compartidos entre quien redacta y quien firma (docs/OFICIOS.md, «Borradores»).
         'GET /oficios/subdireccion/borradores'               => [BorradoresController::class, 'index'],
         'GET /oficios/subdireccion/borradores/estado'        => [BorradoresController::class, 'estado'],
@@ -86,6 +91,9 @@ return [
         'GET /oficios/confirmar/{token}'                     => [LoteController::class, 'confirmarPagina', 'publico'],
         'POST /oficios/confirmar/{token}'                    => [LoteController::class, 'confirmarRecibir', 'publico'],
         'GET /oficios/confirmar/{token}/calendario'          => [LoteController::class, 'calendario', 'publico'],
+        // Enlace personal de quien recibe un oficio y no tiene cuenta. Abrirlo no descarga nada: se descarga con el botón.
+        'GET /oficios/entrega/{token}'                       => [EntregasController::class, 'pagina', 'publico'],
+        'POST /oficios/entrega/{token}'                      => [EntregasController::class, 'descargar', 'publico'],
         // Verificación del QR y kit de confianza: sin iniciar sesión.
         'GET /oficios/verificar/{codigo}'                    => [SubdireccionController::class, 'verificar', 'publico'],
         'GET /oficios/confianza'                             => [SubdireccionController::class, 'confianza', 'publico'],

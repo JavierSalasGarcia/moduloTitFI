@@ -12,6 +12,8 @@ use App\Core\Database;
 use App\Modules\Oficios\Services\Borradores;
 use App\Modules\Oficios\Services\Destinatarios;
 use App\Modules\Oficios\Services\Entrega;
+use App\Modules\Oficios\Services\Entregas;
+use App\Modules\Oficios\Services\Externos;
 use App\Modules\Oficios\Services\Firmas;
 use App\Modules\Oficios\Services\Implicados;
 use App\Modules\Oficios\Services\OficiosSub;
@@ -42,7 +44,7 @@ $activar = static function (int $v) use ($titulares): void {
     }
 };
 $marca = 'zq' . bin2hex(random_bytes(3));
-$personas = $ids = $profes = [];
+$personas = $ids = $profes = $archivos = [];
 try {
     $activar(0);
     foreach (['sub' => ['Carlos Prueba Uno', 'subdireccion_academica', 'titular'], 'asi' => ['Ana Prueba Dos', 'subdireccion_academica', 'asistente'],
@@ -56,8 +58,8 @@ try {
     };
     $correos = [];
     $falla2 = '';
-    Entrega::$prueba = static function (array $para, array $cc, string $asunto, string $texto, array $adjuntos) use (&$correos, &$falla2): bool {
-        $correos[] = [$para, $cc, $asunto, $texto, count($adjuntos)];
+    Entrega::$prueba = static function (array $para, array $cc, string $asunto, string $texto, array $adjuntos, string $enlace = '') use (&$correos, &$falla2): bool {
+        $correos[] = [$para, $cc, $asunto, $texto, count($adjuntos), $enlace];
         return !in_array($falla2, $para, true);
     };
     $m = static fn(string $k): string => "prueba.$k.$marca@uaemex.mx";
@@ -135,6 +137,100 @@ try {
     Database::ejecutar('UPDATE profesores SET usuario_id = ? WHERE id = ?', [$personas['cea'], $pc]);
     $ok('lo ve quien solo estaba en el directorio, cuando se vincula su cuenta', $ve());
 
+    echo "Personas externas\n";
+    $soy('asi');
+    $x1 = "Dra. Externa Uno $marca";
+    $x2 = "Dr. Externo Dos $marca";
+    $gm = static fn(string $k): string => "$k.$marca@example.com";
+    $firmarPdf = static function (int $id) use ($firmar, &$archivos): array {
+        $firmar($id);
+        $dir = rtrim((string) \App\Core\App::config('archivos')['storage'], '/\\') . '/oficios_sub';
+        is_dir($dir) || mkdir($dir, 0770, true);
+        $archivos[] = $f = $dir . '/prueba_' . bin2hex(random_bytes(6)) . '.pdf';
+        file_put_contents($f, '%PDF-1.4 prueba');
+        Database::ejecutar('UPDATE ofs_oficios SET pdf_firmado = ? WHERE id = ?', [basename($f), $id]);
+        return OficiosSub::obtener($id);
+    };
+    $externos = [];
+    foreach ([1, 2] as $k) {
+        $ids[] = $externos[] = $e = OficiosSub::guardar(null, "Externos $k $marca", '<p>Se integra la comisión.</p>', ['nombre' => 'A quien corresponda', 'cargo' => '', 'correo' => '']);
+        Firmas::elegir($e, 'subdireccion_avanzados', true, 'comision');
+        Implicados::poner($e, Implicados::leer([['nombre' => 'Dra. Zulema', 'usuario' => $personas['dir']], ['nombre' => $x1], ['nombre' => $x2]]));
+        Borradores::ponerExtras($e, null, "Acta $marca", 'AG26');
+        OficiosSub::enviarAFirma($e);
+    }
+    [$e1, $e2] = $externos;
+    $k1 = 'n:' . hash('sha256', mb_strtolower($x1));
+    $k2 = 'n:' . hash('sha256', mb_strtolower($x2));
+    $n = count($correos);
+    $p = Entregas::personas([OficiosSub::obtener($e1), OficiosSub::obtener($e2)]);
+    $ok('antes de firmar junta a cada persona con todos sus oficios', array_keys($p) === [$k1, $k2] && count($p[$k1]['oficios']) === 2);
+    $ok('un correo mal escrito se rechaza', $falla(static fn() => Entregas::ponerCorreo($e1, $k1, 'no-es')) !== '');
+    $ok('el correo de otra persona del oficio se rechaza', str_contains($falla(static fn() => Entregas::ponerCorreo($e1, $k1, $m('dir'))), 'otra persona'));
+    $ok('capturado antes de firmar, solo se guarda', Entregas::ponerCorreo($e1, $k1, $gm('uno')) === '' && count($correos) === $n && Implicados::sinCorreo(OficiosSub::obtener($e1)) === [$x2]);
+    $ok('y queda en el catálogo, sin cuenta', array_column(Externos::catalogo(), 'correo', 'nombre')[$x1] === $gm('uno') && !Externos::tieneCuenta($gm('uno')));
+    $ok('la búsqueda la reconoce la próxima vez', (Implicados::buscar([$x1])[0]['opciones'][0]['correo'] ?? '') === $gm('uno'));
+    $o1 = $firmarPdf($e1);
+    $o2 = $firmarPdf($e2);
+    Entrega::enviar($o1);
+    Entrega::enviar($o2);
+    $de = static function (string $para) use (&$correos): array {
+        return array_values(array_filter($correos, static fn(array $c): bool => $c[0] === [$para]));
+    };
+    $c = $de($gm('uno'));
+    $token = basename((string) ($c[0][5] ?? ''));
+    $ok('la persona externa recibe el PDF y su enlace, sin invitarla a registrarse', count($c) === 1 && $c[0][4] === 1 && str_contains($c[0][5], '/oficios/entrega/') && !str_contains($c[0][3], 'regístrese'));
+    $ok('quien tiene cuenta entra a Traza, sin enlace personal', str_ends_with($de($m('dir'))[count($de($m('dir'))) - 1][5], '/eventos/oficios'));
+    $ok('en la base no está el token', !Database::valor('SELECT 1 FROM ofs_enlaces WHERE token_hash = ?', [$token]) && Externos::porToken($token)['estado'] === 'vigente');
+    $ok('un token inventado no abre nada', Externos::porToken(str_repeat('A', 43))['estado'] === 'no_existe' && Externos::porToken($token . "\n")['estado'] === 'no_existe');
+
+    echo "Aviso a la Coordinación\n";
+    $ok('su correo no va en el resumen de cada oficio', $de($m('cea')) === []);
+    $ok('no sale mientras sigue firmando', Entregas::avisar(true) === 0 && $de($m('cea')) === []);
+    $ok('al terminar sale uno solo, con todo lo pendiente', Entregas::avisar() === 3 && count($de($m('cea'))) === 1 && str_contains($de($m('cea'))[0][3], $x1) && str_contains($de($m('cea'))[0][3], $x2) && str_contains($de($m('cea'))[0][3], "Acta $marca"));
+    $ok('y no se repite', Entregas::avisar() === 0 && count($de($m('cea'))) === 1);
+    $soy('cea');
+    $ok('se sabe quién es la Coordinación', Entregas::soyCoordinacion());
+    $g = Entregas::grupos(Entregas::pendientes());
+    $ok('ve lo pendiente por acta y persona', array_keys($g) === ["Acta $marca"] && count($g["Acta $marca"][$k2]['oficios']) === 2 && count($g["Acta $marca"][$k1]['oficios']) === 1);
+    $ok('puede entregar, pero no editar el oficio', \App\Modules\Oficios\OficiosAccess::puedeEntregar($o1) && !\App\Modules\Oficios\OficiosAccess::puedeRedactarOficio($o1));
+    $soy('dir');
+    $ok('quien no lo firma ni lo redacta, no', !\App\Modules\Oficios\OficiosAccess::puedeEntregar($o1) && Entregas::pendientes() === []);
+    $soy('cea');
+    $n = count($correos);
+    $ok('al escribir el correo se le envía solo a esa persona', Entregas::ponerCorreo($e1, $k2, $gm('dos')) === 'enviado' && count($correos) === $n + 1 && $correos[$n][0] === [$gm('dos')]);
+    $ok('dos veces no se puede', $falla(static fn() => Entregas::ponerCorreo($e1, $k2, $gm('dos'))) !== '' && count($correos) === $n + 1);
+    Entregas::otroMedio($o2, $k2, true);
+    $ok('entregado por otro medio deja de estar pendiente', !isset(Entregas::grupos(Entregas::pendientes())["Acta $marca"][$k2]));
+    Entregas::otroMedio($o2, $k2, false);
+    $ok('y se puede regresar', isset(Entregas::grupos(Entregas::pendientes())["Acta $marca"][$k2]));
+    $falla2 = $gm('uno');
+    $antes = (int) Database::valor('SELECT COUNT(*) FROM ofs_enlaces WHERE oficio_id = ?', [$e2]);
+    $ok('si el correo no sale, queda guardado, se avisa y no queda un enlace suelto', Entregas::ponerCorreo($e2, $k1, $gm('uno')) === 'fallo' && (int) Database::valor('SELECT COUNT(*) FROM ofs_enlaces WHERE oficio_id = ?', [$e2]) === $antes);
+    $falla2 = '';
+
+    echo "Enlace: reenviar, corregir, anular y otra versión\n";
+    $h1 = Destinatarios::huellaCorreo($gm('uno'));
+    Entregas::reenviar($o1, $h1);
+    $t2 = basename($de($gm('uno'))[count($de($gm('uno'))) - 1][5]);
+    $ok('reenviar manda un enlace nuevo y el anterior sigue', $t2 !== $token && Externos::porToken($t2)['estado'] === 'vigente' && Externos::porToken($token)['estado'] === 'vigente');
+    Externos::contarDescarga(Externos::porToken($token)['enlace']);
+    Externos::contarDescarga(Externos::porToken($token)['enlace']);
+    $av = array_column(Entrega::avance(OficiosSub::obtener($e1)), null, 'nombre')[$x1];
+    $ok('cuenta las descargas y lo anota una vez en el historial', (int) $av['descargas'] === 2 && (int) $av['vigentes'] === 2 && (int) Database::valor("SELECT COUNT(*) FROM ofs_historial WHERE oficio_id = ? AND accion = 'descarga_externa'", [$e1]) === 1);
+    $ok('corregir el correo lo manda al nuevo y anula los enlaces del anterior', Entregas::ponerCorreo($e1, $h1, $gm('tres')) === 'enviado' && Externos::porToken($token)['estado'] === 'anulado' && Externos::porToken($t2)['estado'] === 'anulado');
+    $t3 = basename($de($gm('tres'))[0][5]);
+    $ok('el catálogo toma el corregido', array_column(Externos::catalogo(), 'correo', 'nombre')[$x1] === $gm('tres'));
+    $ok('a quien tiene cuenta no se le cambia el correo', str_contains($falla(static fn() => Entregas::ponerCorreo($e1, Destinatarios::huellaCorreo($m('dir')), $gm('otro'))), 'tiene cuenta'));
+    Database::ejecutar("UPDATE ofs_oficios SET estado = 'en_firma' WHERE id = ?", [$e1]);
+    $ok('reabierto, el enlace ya no entrega el PDF', Externos::porToken($t3)['estado'] === 'otra_version');
+    $firmarPdf($e1);
+    $ok('firmado de nuevo, el enlace viejo tampoco', Externos::porToken($t3)['estado'] === 'otra_version');
+    $o2 = OficiosSub::obtener($e2);
+    Entregas::reenviar($o2, $h1);
+    $t4 = basename($de($gm('uno'))[count($de($gm('uno'))) - 1][5]);
+    $ok('anular lo apaga', Externos::porToken($t4)['estado'] === 'vigente' && Externos::anular($e2, $h1) === 1 && Externos::porToken($t4)['estado'] === 'anulado');
+
     echo "Oficios sin lista\n";
     $soy('asi');
     $ids[] = $b = OficiosSub::guardar(null, "Normal $marca", '<p>Texto.</p>', ['nombre' => 'Dra. Zulema', 'cargo' => '', 'correo' => $m('dir')]);
@@ -144,10 +240,12 @@ try {
     $ok('se entregan como siempre, al destinatario y con copia al área', Entrega::enviar($o) === 'enviado' && count($correos) === $n + 1 && $correos[$n][0] === [$m('dir')] && $correos[$n][1] !== [] && !Entrega::avance($o));
 } finally {
     $activar(1);
+    array_map('unlink', array_filter($archivos, 'is_file'));
+    Database::ejecutar('DELETE FROM ofs_destinatarios WHERE nombre LIKE ?', ["%$marca%"]);
     foreach ($ids as $i) {
         Database::ejecutar('DELETE FROM ofs_oficios WHERE id = ?', [$i]);
     }
-    Database::ejecutar('DELETE FROM notificaciones WHERE email LIKE ?', ["prueba.%.$marca@uaemex.mx"]);
+    Database::ejecutar('DELETE FROM notificaciones WHERE email LIKE ?', ["%.$marca@%"]);
     foreach ($profes as $i) {
         Database::ejecutar('DELETE FROM profesor_correos WHERE profesor_id = ?', [$i]);
         Database::ejecutar('DELETE FROM profesores WHERE id = ?', [$i]);
