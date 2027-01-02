@@ -87,7 +87,7 @@ final class Servidor
                     $v = in_array($p['protocolVersion'] ?? '', self::VERSIONES, true) ? $p['protocolVersion'] : self::VERSIONES[0];
                     return self::ok($id, ['protocolVersion' => $v, 'capabilities' => ['tools' => new \stdClass(), 'resources' => new \stdClass(),
                         'extensions' => [LienzoOficio::EXTENSION => ['mimeTypes' => [LienzoOficio::MIME]]]],
-                        'serverInfo' => ['name' => 'trazafi', 'title' => 'Traza FI · Facultad de Ingeniería UAEMéx', 'version' => '1.25.0'],
+                        'serverInfo' => ['name' => 'trazafi', 'title' => 'Traza FI · Facultad de Ingeniería UAEMéx', 'version' => '1.26.0'],
                         'instructions' => self::instrucciones()]);
                 case 'ping':
                     return self::ok($id, new \stdClass());

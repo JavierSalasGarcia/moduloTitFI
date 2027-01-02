@@ -768,3 +768,9 @@ vertical en celular y al horizontal en computadora; los PDF muestran los dos bot
 - El Subdirector fija por carrera el traslape máximo (ninguno, 30 min, 1 h o 1.5 h) y sube los grupos ofertados (Excel) y los horarios inscritos (CSV de SICDE), cifrados. El alumno elige el grupo con sus
   horas y ve la semana que le quedaría; si rebasa el máximo no puede enviar y su captura se conserva. El revisor ve la misma semana según lo que marca. Sin datos cargados no aparece nada.
   La regla vive solo en `Reinscripciones/Services/Traslapes::excede()`. `docs/REINSCRIPCIONES.md`, «Traslapes». Prueba: `tools/prueba_traslapes.php`. MCP 1.25.0.
+
+### Altas y bajas: asignaturas sugeridas (2027-01-02, migración 158)
+- Con el historial de SICDE cargado (CSV, sin calificaciones, cifrado), el alumno al capturar y quien revisa ven qué conviene llevar: reprobadas, atrasadas por periodo ideal y las que siguen, solo si la
+  seriación lo permite y algún grupo cabe en la semana. Las optativas van aparte. Es una sugerencia: no obliga ni bloquea. Sin historial no aparece nada.
+  `reins_planes` guarda por plan si su seriación está completa y cuántas optativas pide; sin ese dato se dice y no se supone. `Reinscripciones/Services/Recomendacion.php`, `docs/REINSCRIPCIONES.md`,
+  «Asignaturas sugeridas». Prueba: `tools/prueba_recomendacion.php`. MCP 1.26.0.

@@ -11,8 +11,8 @@ use XMLReader;
 use ZipArchive;
 
 /**
- * Carga de los grupos ofertados (Excel con las columnas de CursosHorarios: una hoja por día) y de los horarios inscritos de SICDE (CSV).
- * Se pueden repetir: los grupos sustituyen a todos los del periodo; los horarios, solo a los de los alumnos que vienen en el archivo.
+ * Carga de los grupos ofertados (Excel con las columnas de CursosHorarios: una hoja por día), de los horarios inscritos y del historial de SICDE (CSV).
+ * Se pueden repetir: los grupos sustituyen a todos los del periodo; los horarios y el historial, solo a los de los alumnos que vienen en el archivo.
  * No avisa a nadie ni toca las solicitudes.
  */
 final class CargaHorarios
@@ -20,6 +20,9 @@ final class CargaHorarios
     private const MAX_FILAS = 60000;
     private const COLS_GRUPOS = ['claveasignatura' => 'clave', 'nombreasignatura' => 'nombre', 'grupo' => 'grupo', 'dia' => 'dia', 'horadeinicio' => 'inicio', 'horadetermino' => 'fin'];
     private const COLS_HORARIOS = ['cuenta' => 'cuenta', 'asignatura' => 'asignatura', 'grupo' => 'grupo', 'dia' => 'dia', 'hora_inicio' => 'inicio', 'hora_termino' => 'fin'];
+
+    /** Solo estas: la calificación y el tipo de evaluación del archivo no se leen. */
+    private const COLS_HISTORIAL = ['cuenta' => 'cuenta', 'plan_version' => 'plan', 'periodo_inicio' => 'ingreso', 'estado' => 'estado', 'clave' => 'clave', 'nombre' => 'nombre', 'caracter' => 'caracter', 'periodo_ideal' => 'periodo'];
 
     /** @return array{grupos:int,sin_horario:int,errores:string[]} */
     public static function grupos(string $ruta, string $nombre, string $fecha, array $periodo, int $porId): array
@@ -67,19 +70,8 @@ final class CargaHorarios
     public static function horarios(string $ruta, string $nombre, string $fecha, array $periodo, int $porId): array
     {
         self::revisarArchivo($nombre, $fecha, 'csv', (string) $periodo['clave']);
-        $a = fopen($ruta, 'rb') ?: throw new InvalidArgumentException('No se pudo leer el archivo.');
-        $linea = preg_replace('/^\xEF\xBB\xBF/', '', (string) fgets($a)) ?? '';
-        $sep = substr_count($linea, ';') > substr_count($linea, ',') ? ';' : ',';
-        $pos = self::columnas(str_getcsv(rtrim($linea, "\r\n"), $sep, '"', ''), self::COLS_HORARIOS);
-        if (count($pos) < count(self::COLS_HORARIOS)) {
-            throw new InvalidArgumentException('La primera línea debe tener las columnas ' . implode(', ', array_keys(self::COLS_HORARIOS)) . '.');
-        }
         $alumnos = $errores = $malos = [];
-        for ($n = 2; ($v = fgetcsv($a, null, $sep, '"', '')) !== false && $n < self::MAX_FILAS * 3; $n++) {
-            $f = array_map(static fn($p) => trim((string) ($v[$p] ?? '')), $pos);
-            if (implode('', $f) === '') {
-                continue;
-            }
+        foreach (self::csv($ruta, self::COLS_HORARIOS) as $n => $f) {
             $b = self::bloque($f);
             [$clave, $asig] = array_pad(explode(' ', $f['asignatura'], 2), 2, '');
             if (!PadronAlumnos::cuentaValida($f['cuenta']) || !$b || $clave === '') {
@@ -95,7 +87,6 @@ final class CargaHorarios
             }
             unset($c);
         }
-        fclose($a);
         foreach (array_keys($malos) as $m) {
             unset($alumnos['c' . $m]);
         }
@@ -115,9 +106,84 @@ final class CargaHorarios
         return ['alumnos' => count($alumnos), 'fuera_padron' => $fuera, 'errores' => $errores];
     }
 
+    /**
+     * Historial académico: la situación de cada asignatura, sin calificaciones. No depende del periodo de captura.
+     * @return array{alumnos:int,fuera_padron:int,errores:string[]}
+     */
+    public static function historial(string $ruta, string $nombre, string $fecha): array
+    {
+        self::revisarArchivo($nombre, $fecha, 'csv');
+        $catalogo = [];
+        foreach (Database::todas('SELECT plan_version, clave, caracter, periodo_ideal FROM reins_ua') as $u) {
+            $catalogo[$u['plan_version']][$u['clave']] = [(string) $u['caracter'], (string) $u['periodo_ideal']];
+        }
+        $alumnos = $errores = $malos = [];
+        foreach (self::csv($ruta, self::COLS_HISTORIAL) as $n => $f) {
+            $cuenta = 'c' . PadronAlumnos::normalizarCuenta($f['cuenta']);
+            $plan = Reinscripciones::planDeCatalogo(strtoupper($f['plan']));
+            $clave = strtoupper($f['clave']);
+            $e = ['aprobada' => 'A', 'reprobada' => 'R', 'inscrita' => 'I', 'pendiente' => 'P'][mb_strtolower($f['estado'])] ?? '';
+            if (!PadronAlumnos::cuentaValida($f['cuenta']) || $e === '' || !preg_match('/^[A-Z0-9]{2,12}$/', $clave) || !preg_match('/^[A-Z]{2,8}-[A-Z0-9]{1,6}$/', $plan) || !preg_match('/^(\d{4}[AB])?$/i', $f['ingreso'])) {
+                // Un historial a medias sugeriría lo que ya aprobó: ese alumno conserva el que tenía.
+                $malos[$cuenta] = true;
+                $errores[] = 'línea ' . $n . ': cuenta, plan, clave, periodo de inicio o estado no válidos';
+                continue;
+            }
+            $x = &$alumnos[$cuenta][$plan];
+            $x ??= ['ingreso' => strtoupper($f['ingreso']), 'ua' => []];
+            // Si viene repetida vale la situación más avanzada. Lo que el catálogo ya dice no se vuelve a guardar.
+            if (strpos('PRIA', $e) >= strpos('PRIA', $x['ua'][$clave][0] ?? 'P')) {
+                $c = $catalogo[$plan][$clave] ?? null;
+                $x['ua'][$clave] = $c === [strtoupper($f['caracter']), $f['periodo']] ? [$e] : [$e, mb_substr(strtoupper($f['caracter']), 0, 10), mb_substr($f['periodo'], 0, 4), $c ? '' : mb_substr($f['nombre'], 0, 160)];
+            }
+            unset($x);
+        }
+        $alumnos = array_diff_key($alumnos, $malos);
+        if (!$alumnos) {
+            throw new InvalidArgumentException('El archivo no tiene ningún historial completo; no se cambió nada.');
+        }
+        $padron = array_flip(array_column(Database::todas('SELECT DISTINCT cuenta_indice FROM alumnos_padron'), 'cuenta_indice'));
+        $fuera = 0;
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            foreach ($alumnos as $cuenta => $planes) {
+                $fuera += isset($padron[PadronAlumnos::indice(substr((string) $cuenta, 1))]) ? 0 : 1;
+                Recomendacion::ponerHistorial(substr((string) $cuenta, 1), $planes, $fecha);
+            }
+            $pdo->commit();
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+        return ['alumnos' => count($alumnos), 'fuera_padron' => $fuera, 'errores' => $errores];
+    }
+
     // ------------------------------------------------------------------ utilidades
 
-    private static function revisarArchivo(string $nombre, string $fecha, string $ext, string $periodo): void
+    /** Renglones con datos de un CSV, solo con las columnas del mapa. @return \Generator<int,array<string,string>> por número de línea */
+    private static function csv(string $ruta, array $mapa): \Generator
+    {
+        $a = fopen($ruta, 'rb') ?: throw new InvalidArgumentException('No se pudo leer el archivo.');
+        $linea = preg_replace('/^\xEF\xBB\xBF/', '', (string) fgets($a)) ?? '';
+        $sep = substr_count($linea, ';') > substr_count($linea, ',') ? ';' : ',';
+        $pos = self::columnas(str_getcsv(rtrim($linea, "\r\n"), $sep, '"', ''), $mapa);
+        if (count($pos) < count($mapa)) {
+            throw new InvalidArgumentException('La primera línea debe tener las columnas ' . implode(', ', array_keys($mapa)) . '.');
+        }
+        for ($n = 2; ($v = fgetcsv($a, null, $sep, '"', '')) !== false; $n++) {
+            if ($n > self::MAX_FILAS * 10) {
+                throw new InvalidArgumentException('El archivo tiene demasiados renglones; no se cambió nada.');
+            }
+            $f = array_map(static fn($p) => trim((string) ($v[$p] ?? '')), $pos);
+            if (implode('', $f) !== '') {
+                yield $n => $f;
+            }
+        }
+        fclose($a);
+    }
+
+    private static function revisarArchivo(string $nombre, string $fecha, string $ext, string $periodo = ''): void
     {
         if (strtolower(pathinfo($nombre, PATHINFO_EXTENSION)) !== $ext) {
             throw new InvalidArgumentException('Sube un archivo .' . $ext . '.');
@@ -127,7 +193,7 @@ final class CargaHorarios
             throw new InvalidArgumentException('Indica de qué día son los datos; no puede ser una fecha futura.');
         }
         // El nombre suele traer el periodo: evita cargar por error el de otro semestre.
-        if (preg_match('/(?<!\d)(20\d{2}[AB])(?![A-Z0-9])/i', $nombre, $m) && strtoupper($m[1]) !== $periodo) {
+        if ($periodo !== '' && preg_match('/(?<!\d)(20\d{2}[AB])(?![A-Z0-9])/i', $nombre, $m) && strtoupper($m[1]) !== $periodo) {
             throw new InvalidArgumentException('El archivo dice ' . strtoupper($m[1]) . ' y el periodo vigente es ' . $periodo . '. No se cambió nada.');
         }
     }

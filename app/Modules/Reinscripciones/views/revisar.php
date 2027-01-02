@@ -47,6 +47,7 @@ $bt = $s['tipo'] === 'baja_temporal';
   <?php endforeach; ?>
 
   <?php if ($semana): ?><div id="rei-semana" style="margin-top:18px"><?php include __DIR__ . '/_semana.php'; ?></div><?php endif; ?>
+  <?php if ($recomendacion): ?><div id="rei-sugeridas" style="margin-top:18px"><?php include __DIR__ . '/_recomendacion.php'; ?></div><?php endif; ?>
 
   <label style="display:block;margin-top:14px">Observaciones (aparecen en el formato<?= $puedeDevolver ? ' y, si la devuelves, el alumno las verá para corregir' : '' ?>)
     <textarea name="observaciones" rows="3" maxlength="1000"></textarea></label>
@@ -97,15 +98,15 @@ $bt = $s['tipo'] === 'baja_temporal';
     });
   });
   // La semana cambia con lo que se marca: lo que no procede deja de contar.
-  var caja = document.getElementById('rei-semana'), turno = 0;
-  if (caja) form.addEventListener('change', function (e) {
+  var caja = document.getElementById('rei-semana'), guia = document.getElementById('rei-sugeridas'), turno = 0;
+  if (caja || guia) form.addEventListener('change', function (e) {
     if (e.target !== form && e.target.type !== 'radio') return;
     var mio = ++turno;
-    caja.setAttribute('aria-busy', 'true');
+    [caja, guia].forEach(function (c) { if (c) c.setAttribute('aria-busy', 'true'); });
     fetch(<?= json_js(url('reinscripciones/revision/' . $id . '/semana')) ?>, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams(new FormData(form)) })
       .then(function (r) { return r.json(); })
-      .then(function (d) { if (mio !== turno) return; if (!d.ok) throw new Error(d.error); caja.innerHTML = d.html; caja.removeAttribute('aria-busy'); })
-      .catch(function (x) { if (mio !== turno) return; caja.removeAttribute('aria-busy'); caja.textContent = (x && x.message) || 'No se pudo comprobar el horario. Recarga la página.'; });
+      .then(function (d) { if (mio !== turno) return; if (!d.ok) throw new Error(d.error); if (caja) { caja.innerHTML = d.html; caja.removeAttribute('aria-busy'); } if (guia) { guia.innerHTML = d.sugeridas; guia.removeAttribute('aria-busy'); } })
+      .catch(function (x) { if (mio !== turno) return; [caja, guia].forEach(function (c) { if (c) c.removeAttribute('aria-busy'); }); if (caja) caja.textContent = (x && x.message) || 'No se pudo comprobar el horario. Recarga la página.'; });
   });
   btn.addEventListener('click', function () {
     var datos = new URLSearchParams(new FormData(form));

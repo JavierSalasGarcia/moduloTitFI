@@ -64,6 +64,7 @@ $opciones = static function (string $elegida) use ($catalogo): string {
   <?php endforeach; ?>
 
   <?php if ($semana): ?><div id="rei-semana"><?php include __DIR__ . '/_semana.php'; ?></div><?php endif; ?>
+  <?php if ($recomendacion || ($tipo === 'baja_temporal' && $esCarrera)): ?><div id="rei-sugeridas"><?php include __DIR__ . '/_recomendacion.php'; ?></div><?php endif; ?>
 
   <label><span id="etq-motivo">Comentario para la Coordinación (opcional)</span>
     <textarea name="motivo" rows="3" maxlength="600"><?= e((string) ($s['motivo'] ?? '')) ?></textarea></label>
@@ -120,19 +121,29 @@ var reiGrupo = (function () {
   return function (sel, clave) { return sel.value === clave ? false : poner(sel, clave, true); };
 })();
 
-/* Semana resultante: la calcula el servidor con lo que hay en pantalla, sin guardar. */
+/* Semana resultante y asignaturas sugeridas: las calcula el servidor con lo que hay en pantalla, sin guardar. */
 (function () {
-  var caja = document.getElementById('rei-semana'); if (!caja) return;
-  var form = caja.closest('form'), turno = 0, espera;
+  var caja = document.getElementById('rei-semana'), guia = document.getElementById('rei-sugeridas'), cajas = [caja, guia].filter(Boolean); if (!cajas.length) return;
+  var form = cajas[0].closest('form'), turno = 0, espera;
+  function ocupar(si) { cajas.forEach(function (c) { if (si) c.setAttribute('aria-busy', 'true'); else c.removeAttribute('aria-busy'); }); }
   function pedir() {
     var mio = ++turno, datos = new URLSearchParams(new FormData(form));
-    caja.setAttribute('aria-busy', 'true');
+    ocupar(true);
     fetch(<?= json_js(url('reinscripciones/solicitud/' . $ambito . '/semana')) ?>, { method: 'POST', credentials: 'same-origin', body: datos })
       .then(function (r) { return r.json(); })
-      .then(function (d) { if (mio !== turno) return; if (!d.ok) throw new Error(d.error); caja.innerHTML = d.html; caja.removeAttribute('aria-busy'); })
-      .catch(function (x) { if (mio !== turno) return; caja.removeAttribute('aria-busy'); caja.textContent = (x && x.message) || 'No se pudo comprobar tu horario ahora. Al enviar se vuelve a revisar.'; });
+      .then(function (d) { if (mio !== turno) return; if (!d.ok) throw new Error(d.error); if (caja) caja.innerHTML = d.html; if (guia) guia.innerHTML = d.sugeridas; ocupar(false); })
+      .catch(function (x) { if (mio !== turno) return; ocupar(false); if (caja) caja.textContent = (x && x.message) || 'No se pudo comprobar tu horario ahora. Al enviar se vuelve a revisar.'; });
   }
   form.addEventListener('change', function (e) { if (e.target.name === 'motivo') return; clearTimeout(espera); espera = setTimeout(pedir, 250); });
+  // «Agregar» pone la asignatura en el primer renglón libre de altas, igual que si se eligiera de la lista.
+  if (guia) guia.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sugerida]'); if (!b) return;
+    var libre = Array.prototype.filter.call(form.querySelectorAll('select[name="alta_clave[]"]'), function (s) { return !s.value; })[0];
+    if (!libre) { b.textContent = 'Ya no hay renglones'; b.disabled = true; return; }
+    var enfocado = reiGrupo(libre, b.dataset.sugerida);
+    libre.value = b.dataset.sugerida; libre.dispatchEvent(new Event('change', { bubbles: true }));
+    if (!enfocado) libre.closest('tr').querySelector('td:last-child input').focus();
+  });
 })();
 
 /* Autocompletado de unidades de aprendizaje: un solo cuadro por renglón. La lista original queda oculta y es la que se envía;
@@ -226,6 +237,7 @@ var reiGrupo = (function () {
     });
     quitar.addEventListener('click', function () { elegir('', false); sel.closest('tr').querySelector('td:last-child input').value = ''; campo.focus(); });
     window.addEventListener('pageshow', pintar);
+    sel.addEventListener('change', pintar);
     pintar();
   });
 })();

@@ -35,7 +35,7 @@ Las coordinaciones de docencia y de posgrado atienden lo que sus alumnos y profe
 ## Ejemplo: revisar una solicitud de altas y bajas
 
 1. Abre {{menu:reinscripciones/revision}}. Cada renglón es una solicitud, con sus altas, sus bajas y su estado.
-2. Presiona «Revisar»: ves el plan del alumno, su comentario y, en cada unidad de aprendizaje, el grupo que pide y su seriación. Si el periodo tiene horarios cargados, abajo ves cómo quedaría su semana; cambia con lo que marques y señala los traslapes.
+2. Presiona «Revisar»: ves el plan del alumno, su comentario y, en cada unidad de aprendizaje, el grupo que pide y su seriación. Si el periodo tiene horarios cargados, abajo ves cómo quedaría su semana; cambia con lo que marques y señala los traslapes. Si su historial está cargado, también ves qué asignaturas le convendría llevar.
 3. Marca «Procede» o «No procede» en cada movimiento y explica el motivo en la nota.
 4. Si el alumno debe corregir algo, escribe las observaciones y devuélvele la solicitud; solo puedes hacerlo una vez.
 5. Para decidir, dibuja tu firma y presiona «Registrar decisión final». Traza FI genera el formato con tu firma y un código QR y le avisa al alumno.

@@ -89,7 +89,7 @@ final class Traslapes
         return ltrim($g, '0') ?: $g;
     }
 
-    private static function normalNombre(string $n): string
+    public static function normalNombre(string $n): string
     {
         $n = strtr(mb_strtoupper($n), ['Á' => 'A', 'É' => 'E', 'Í' => 'I', 'Ó' => 'O', 'Ú' => 'U', 'Ü' => 'U', 'Ñ' => 'N']);
         return trim(preg_replace('/[^A-Z0-9]+/', ' ', $n) ?? '');
@@ -278,6 +278,18 @@ final class Traslapes
         }
         unset($bloques);
         return $r;
+    }
+
+    /** Mayor cruce en minutos, en un mismo día, de un grupo con alguna clase de la semana. */
+    public static function mayorCruce(array $bloques, ?array $semana): int
+    {
+        $clases = [];
+        foreach ($semana['dias'] ?? [] as $d => $cs) {
+            foreach ($cs as $c) {
+                $clases[$c['clave'] . '|' . $c['grupo'] . '|' . $c['origen']][] = [(int) $d, $c['inicio'], $c['fin']];
+            }
+        }
+        return max([0, ...array_merge(...array_map(static fn(array $b): array => array_values(self::coinciden($bloques, $b)), array_values($clases)))]);
     }
 
     /** Solicitudes del alumno en el periodo, menos la que se está viendo. */

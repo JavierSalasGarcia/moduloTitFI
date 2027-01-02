@@ -95,7 +95,7 @@ final class Reinscripciones
     }
 
     /** Plan-Versión con el que se guardan las UA: movilidad estudiantil (PMEICI-F3) lleva las mismas claves que su carrera (ICI-F3). */
-    private static function planDeCatalogo(string $planVersion): string
+    public static function planDeCatalogo(string $planVersion): string
     {
         return (string) preg_replace('/^PME(?=[A-Z]+-)/', '', $planVersion);
     }

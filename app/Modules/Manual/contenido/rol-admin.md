@@ -23,7 +23,7 @@ La cuenta de administración ve todos los módulos y además administra personas
 | Ver cuántos alumnos y profesores se han registrado entre dos fechas | {{menu:registros}} |
 | Enlazar profesores con sus cuentas | {{menu:profesores/rrhh}} |
 | Conceder accesos por persona con vigencia | {{menu:concesiones}} |
-| Definir fechas, traslapes permitidos, horarios y revisores de reinscripción | {{menu:reinscripciones/configuracion}} |
+| Definir fechas, traslapes permitidos, horarios, historial y revisores de reinscripción | {{menu:reinscripciones/configuracion}} |
 
 ## Roles
 

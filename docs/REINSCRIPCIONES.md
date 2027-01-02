@@ -51,6 +51,22 @@ Para que un alta no se cruce con lo que el alumno ya lleva. Regla del Subdirecto
 - Una solicitud ya enviada no cambia aunque después cambien los datos o el máximo. Sin nada cargado no aparece nada de esto y el grupo se escribe a mano.
 - Prueba local: `php tools/prueba_traslapes.php`.
 
+## Asignaturas sugeridas (migración 158)
+
+Para llenar los huecos de la trayectoria. Pedido por el responsable (2027-01-02); la regla está en `Services\Recomendacion` y la pinta `views/_recomendacion.php`. Solo sugiere: no obliga ni bloquea el envío.
+
+- **Quién la ve**: el alumno al capturar su solicitud y quien la revisa; nadie más. Cambia con lo que se captura o se marca. «Agregar» pone la asignatura en el primer renglón libre de altas.
+- **Orden**: reprobadas, atrasadas (periodo ideal menor al semestre que cursaría, contado desde su ingreso) y las que siguen (el primer periodo con algo que ya pueda llevar).
+  Solo entran las que la seriación permite y que tienen un grupo que cabe en la semana según el máximo de su carrera; cada una se compara por separado. Las demás van en «Todavía no se pueden llevar», con el motivo.
+- **No se sugiere** lo aprobado, lo que SICDE da como «Inscrita» (se muestra como en curso), lo ya inscrito en el periodo ni lo que ya pidió.
+- **Optativas**: aparte y nunca como atraso. Cuántas faltan solo se dice si `reins_planes.optativas` tiene el número confirmado.
+- **Lo que no se sabe se dice**: sin `reins_planes.seriacion_completa`, «revisa la seriación con tu Coordinación»; sin grupos cargados, que no se comprobó el horario. Sin historial del alumno la sección no aparece.
+- **Datos** (`reins_historial`): CSV de SICDE que sube el Subdirector en Configuración, con la fecha de los datos, las veces que haga falta. Columnas `cuenta, plan_version, periodo_inicio, estado, clave, nombre, caracter,
+  periodo_ideal`; **la calificación y el tipo de evaluación no se leen**, aunque vengan. Índice ciego por cuenta y contenido cifrado. Sustituye solo a los alumnos del archivo; quien trae un renglón malo conserva lo que tenía.
+  Conviene extraerlo cuando cierran las actas: antes, lo del semestre que termina sale en curso y lo que depende de ello no se sugiere.
+- Para dar por buena la seriación de un plan: nombres de las antecedentes, separados por coma, en `reins_ua.seriacion`, y su renglón en `reins_planes`. El cotejo con los mapas curriculares lo confirma el responsable.
+- Prueba local: `php tools/prueba_recomendacion.php`.
+
 ## Fecha y hora de reinscripción (migración 108)
 
 - **Banner** (`app/Views/banner_reinscripcion.php`, `Services\Citas::banner`): en cada página de todo alumno de licenciatura (nunca de posgrado: `Citas::esDePosgrado`), sin poder ocultarlo, hasta que

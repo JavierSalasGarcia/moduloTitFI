@@ -62,6 +62,7 @@ foreach ($resumen as $r) {
   <?php foreach ([
       'grupos' => ['Grupos ofertados', 'Excel (.xlsx) con las columnas claveAsignatura, nombreAsignatura, grupo, dia, horaDeInicio y horaDeTermino, en una o varias hojas. Sustituye a todos los grupos del periodo.', '.xlsx', 'grupos', 'Sin grupos cargados, el alumno escribe el grupo a mano.'],
       'horarios' => ['Horarios inscritos', 'CSV de SICDE con las columnas cuenta, asignatura, grupo, dia, hora_inicio y hora_termino. Sustituye el horario de los alumnos que vienen en el archivo; los demás conservan el suyo.', '.csv', 'alumnos', 'Sin horarios cargados, solo se comparan las altas entre sí.'],
+      'historial' => ['Historial académico', 'CSV de SICDE con las columnas cuenta, plan_version, periodo_inicio, estado (Aprobada, Reprobada, Inscrita o Pendiente), clave, nombre, caracter y periodo_ideal. Con él se sugieren asignaturas al alumno y a quien revisa. Las calificaciones no se leen ni se guardan. Sustituye el historial de los alumnos que vienen en el archivo.', '.csv', 'alumnos', 'Sin historial cargado, no aparecen asignaturas sugeridas.'],
   ] as $t => [$titulo, $texto, $ext, $unidad, $vacio]): $c = $cargas[$t] ?? null; ?>
   <h3 style="margin:20px 0 4px;font-size:16px"><?= e($titulo) ?></h3>
   <p class="texto-suave" style="margin:0 0 8px"><?= e($texto) ?></p>
@@ -75,7 +76,7 @@ foreach ($resumen as $r) {
   <p style="margin:10px 0 0"><strong>Resultado:</strong> <?= (int) ($q['grupos'] ?? $q['alumnos']) ?> <?= $n1($q['grupos'] ?? $q['alumnos'], $unidad) ?><?= !empty($q['sin_horario']) ? ' · ' . (int) $q['sin_horario'] . ' sin horario' : '' ?><?= !empty($q['fuera_padron']) ? ' · ' . (int) $q['fuera_padron'] . ' números que no están en el padrón' : '' ?>.</p>
   <?php if ($q['total']): ?><p style="margin:8px 0 0;color:#b91c1c">Renglones sin cargar (<?= (int) $q['total'] ?>): <?= e(implode('; ', $q['errores'])) ?><?= $q['total'] > 20 ? '…' : '.' ?></p><?php endif; ?>
   <?php endif; ?>
-  <p class="texto-suave" style="margin:8px 0 0;font-size:14px"><?= $c ? 'Datos del ' . e(date('d/m/Y', strtotime((string) $c['fecha_dato']))) . ', cargados el ' . e(date('d/m/Y H:i', strtotime((string) $c['cargado_en']))) . ': ' . (int) $c['registros'] . ' ' . $n1($c['registros'], $unidad) . ' en el último archivo.' : e($vacio) ?></p>
+  <p class="texto-suave" style="margin:8px 0 0;font-size:14px"><?= $c ? 'Datos del ' . e(date('d/m/Y', strtotime((string) $c['fecha_dato']))) . ', cargados el ' . e(date('d/m/Y H:i', strtotime((string) $c['cargado_en']))) . ': ' . (int) $c['registros'] . ' ' . $n1($c['registros'], $unidad) . ($t === 'historial' ? ' en total.' : ' en el último archivo.') : e($vacio) ?></p>
   <?php endforeach; ?>
 </section>
 <?php endif; ?>

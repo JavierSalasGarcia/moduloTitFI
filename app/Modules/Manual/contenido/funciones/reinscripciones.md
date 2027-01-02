@@ -17,6 +17,15 @@ Cuando el periodo ya tiene horarios, debajo de las bajas aparece «Así quedarí
 - Si un grupo no tiene horario, lo dice; compruébalo por tu cuenta antes de enviar.
 - Fíjate en la fecha de los datos: un cambio posterior en SICDE no se refleja hasta la siguiente actualización.
 
+### Ver qué asignaturas te conviene llevar
+
+Si tu historial ya está cargado, aparece «Asignaturas sugeridas»: primero las reprobadas, luego las atrasadas y al final las que siguen en tu plan, siempre que ya puedas llevarlas y quepan en tu semana.
+
+- «Agregar» la pone en tus altas; revisa el grupo antes de enviar.
+- «Todavía no se pueden llevar» dice qué falta para cada una.
+- Las optativas van aparte.
+- Es solo una guía: puedes pedir otras. Fíjate en la fecha del historial, porque lo que se califique después no se refleja hasta la siguiente actualización.
+
 ### Corregir y entregar
 
 1. Si vuelve con observaciones, aparece en tus pendientes: presiona «Corregir y reenviar». Es tu única corrección.

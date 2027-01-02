@@ -120,6 +120,7 @@ $fuentes = [
     'migrations/155_oficios_entregas.sql',
     'migrations/156_oficios_externos.sql',
     'migrations/157_reins_traslapes.sql',
+    'migrations/158_reins_historial.sql',
 ];
 
 /** Sentencias de las fuentes que no son repetibles por sí mismas: se ejecutan solo si hace falta. */
