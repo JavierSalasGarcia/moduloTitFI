@@ -26,7 +26,7 @@ $fila = static function (array $f) use ($areas, $varias, $hayBorradores, $dia): 
       <tr class="fila-enlace" data-href="<?= e($ruta) ?>">
         <?php if ($hayBorradores): ?><td><?php if ($f['estado'] === 'borrador'): ?><label class="elige"><input type="checkbox" class="b-sel" name="ids[]" value="<?= (int) $f['id'] ?>" aria-label="Elegir este borrador"></label><?php endif; ?></td><?php endif; ?>
         <td class="monoespacio"><a href="<?= e($ruta) ?>"><?= e($f['numero_texto'] ?: 'Sin número') ?></a></td>
-        <?php if ($varias): ?><td><?= e($areas[$f['serie']]['nombre'] ?? $f['serie']) ?></td><?php endif; ?>
+        <?php if ($varias): ?><td><?= e($areas[$f['serie']]['nombre'] ?? \App\Modules\Oficios\Services\Areas::de((string) $f['serie'])['nombre'] ?? $f['serie']) ?></td><?php endif; ?>
         <td><?= e($dia($f['creado_en'])) ?></td>
         <td><?= e($dia($f['fecha'])) ?></td>
         <td><?= e($f['asunto']) ?></td>

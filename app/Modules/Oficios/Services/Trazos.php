@@ -82,6 +82,27 @@ final class Trazos
         return $png;
     }
 
+    /** Garabato de la primera de dos firmas: espera cifrado a que firme la segunda persona (Firmas::primera). */
+    public static function guardarFirma(int $oficioId, int $usuarioId, string $png): void
+    {
+        self::borrarFirmas($oficioId);
+        Database::ejecutar(
+            'INSERT INTO ofs_trazos (oficio_id, usuario_id, token_hash, trazo, recibido_en, vence_en) VALUES (?, ?, ?, ?, NOW(), DATE_ADD(NOW(), INTERVAL 5 YEAR))',
+            [$oficioId, $usuarioId, hash('sha256', random_bytes(24)), Cifrado::cifrar(base64_encode($png), 'ofs_trazos.trazo')]
+        );
+    }
+
+    public static function firmaGuardada(int $oficioId, int $usuarioId): ?string
+    {
+        $id = Database::valor('SELECT id FROM ofs_trazos WHERE oficio_id = ? AND usuario_id = ? AND trazo IS NOT NULL ORDER BY id DESC LIMIT 1', [$oficioId, $usuarioId]);
+        return $id ? self::ver((int) $id, $oficioId, $usuarioId) : null;
+    }
+
+    public static function borrarFirmas(int $oficioId): void
+    {
+        Database::ejecutar('DELETE FROM ofs_trazos WHERE oficio_id = ?', [$oficioId]);
+    }
+
     public static function depurar(): void
     {
         Database::ejecutar('DELETE FROM ofs_trazos WHERE vence_en < NOW()');

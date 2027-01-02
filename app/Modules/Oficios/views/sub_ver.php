@@ -1,10 +1,12 @@
 <?php
-/** @var array $o @var array $historial @var array $adjuntos @var bool $puedeFirmar @var ?array $area @var bool $entregado @var bool $faltaAviso */
+/** @var array $o @var array $historial @var array $adjuntos @var bool $puedeFirmar @var bool $puedeEditar @var ?array $area @var bool $entregado @var bool $faltaAviso */
 use App\Core\Auth;
+use App\Modules\Oficios\Services\Firmas;
 use App\Modules\Oficios\Services\OficiosSub;
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
-$acciones = ['creado' => 'Creado', 'editado' => 'Editado', 'enviado' => 'Enviado a firma', 'anexo' => 'Anexo agregado', 'devuelto' => 'Devuelto por el titular', 'firmado' => 'Firmado', 'firma_corregida' => 'Firma corregida', 'sustituido' => 'Emitido de nuevo en sustitución', 'aviso_sustitucion' => 'Aviso de la sustitución', 'correo' => 'Correo', 'reabierto' => 'Reabierto', 'entrega_externa' => 'Sin envío automático', 'confirmado' => 'Confirmado por el destinatario', 'confirmado_quitado' => 'Confirmación retirada', 'cursos' => 'Cursos elegidos', 'aviso' => 'Notificación en Traza FI', 'recordado' => 'Recordatorio de curso', 'cancelado' => 'Cancelado'];
-$edita = in_array($o['estado'], ['borrador', 'en_firma'], true);
+$acciones = ['creado' => 'Creado', 'editado' => 'Editado', 'enviado' => 'Enviado a firma', 'anexo' => 'Anexo agregado', 'devuelto' => 'Devuelto por el titular', 'primera_firma' => 'Primera firma', 'firmado' => 'Firmado', 'firma_corregida' => 'Firma corregida', 'sustituido' => 'Emitido de nuevo en sustitución', 'aviso_sustitucion' => 'Aviso de la sustitución', 'correo' => 'Correo', 'reabierto' => 'Reabierto', 'entrega_externa' => 'Sin envío automático', 'confirmado' => 'Confirmado por el destinatario', 'confirmado_quitado' => 'Confirmación retirada', 'cursos' => 'Cursos elegidos', 'aviso' => 'Notificación en Traza FI', 'recordado' => 'Recordatorio de curso', 'cancelado' => 'Cancelado'];
+$edita = $puedeEditar && in_array($o['estado'], ['borrador', 'en_firma'], true);
+$dos = Firmas::segunda($o) !== '';
 ?>
 <?php \App\Core\Portada::desde(__DIR__ . '/_portada.php', get_defined_vars()); ?>
 <p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion')) ?>">← Oficios</a></p>
@@ -16,6 +18,7 @@ $edita = in_array($o['estado'], ['borrador', 'en_firma'], true);
   <?php if ($o['estado'] === 'borrador' && $o['observacion']): ?><p style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:10px 12px;margin:12px 0 0"><strong>El titular lo devolvió:</strong> <?= e($o['observacion']) ?></p><?php endif; ?>
   <dl class="datos-lista" style="margin:14px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:6px 16px">
     <dt><strong>Área</strong></dt><dd style="margin:0"><?= e($area['nombre'] ?? 'Subdirección Académica') ?></dd>
+    <dt><strong>Quién firma</strong></dt><dd style="margin:0"><?php foreach (Firmas::firmantes($o) as $i => $f): ?><?= e($f['nombre']) ?> — <?= e(implode(' ', $f['cargo'])) ?><?php if ($dos && $o['estado'] === 'en_firma'): ?> · <strong><?= $i + 1 < Firmas::turno($o) ? 'ya firmó' : ($i + 1 === Firmas::turno($o) ? 'en turno' : 'firma después') ?></strong><?php endif; ?><br><?php endforeach; ?></dd>
     <dt><strong>Asunto</strong></dt><dd style="margin:0"><?= e($o['asunto']) ?></dd>
     <dt><strong>Destinatario</strong></dt><dd style="margin:0"><?php foreach ($o['dest'] as $d): ?><?= e($d['nombre']) ?><?= $d['cargo'] ? ' — ' . e(str_replace("\n", ' · ', (string) $d['cargo'])) : '' ?><br><?php endforeach; ?></dd>
     <?php
@@ -50,13 +53,13 @@ $edita = in_array($o['estado'], ['borrador', 'en_firma'], true);
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
     <a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/pdf')) ?>" target="_blank" rel="noopener"><?= $o['estado'] === 'firmado' ? 'Descargar el oficio firmado (PDF)' : 'Ver la vista previa (PDF)' ?></a>
     <?php if ($edita): ?><a class="btn" href="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/editar')) ?>">Editar</a><?php endif; ?>
-    <?php if ($o['estado'] === 'borrador'): ?>
-      <form method="post" action="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/enviar')) ?>" onsubmit="return confirm('Se asignará el siguiente número de oficio y quedará en firma del titular. ¿Enviar?')"><?= $csrf ?><button class="btn btn-primario" type="submit">Enviar a firma</button></form>
+    <?php if ($edita && $o['estado'] === 'borrador'): ?>
+      <form method="post" action="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/enviar')) ?>" onsubmit="return confirm('Se asignará el siguiente número de oficio y quedará en firma<?= $dos ? ' de las dos personas, en orden' : ' del titular' ?>. ¿Enviar?')"><?= $csrf ?><button class="btn btn-primario" type="submit">Enviar a firma</button></form>
     <?php endif; ?>
     <?php if ($o['estado'] === 'en_firma' && $puedeFirmar): ?>
       <a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/firmar')) ?>">Firmar (e.firma o autógrafa)</a>
     <?php endif; ?>
-    <?php if ($o['estado'] === 'firmado' && $puedeFirmar && $o['tipo_firma'] === 'autografa'): ?>
+    <?php if ($o['estado'] === 'firmado' && $puedeFirmar && $o['tipo_firma'] === 'autografa' && !$dos): ?>
       <a class="btn" href="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/corregir-firma')) ?>"><?= $entregado ? 'Emitir de nuevo en sustitución' : 'Corregir firma' ?></a>
     <?php endif; ?>
     <?php if ($o['estado'] === 'firmado' && $puedeFirmar && $faltaAviso): ?>

@@ -1,5 +1,5 @@
 <?php
-/** @var ?array $o @var array{nombre:string,cargo:string,correo:string} $dest @var array $copias @var array $areas @var string $plantilla @var array $datos @var array $anexos */
+/** @var ?array $o @var array{nombre:string,cargo:string,correo:string} $dest @var array $copias @var array $areas @var string $plantilla @var array $datos @var array $anexos @var array $firmas @var string $firma @var bool $consejos */
 use App\Core\Auth;
 use App\Modules\Oficios\Services\Plantillas;
 $esJus = $plantilla === Plantillas::JUSTIFICANTE;
@@ -44,6 +44,12 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
       <select id="area" name="serie" required><?php foreach ($areas as $k => $a): ?><option value="<?= e($k) ?>"><?= e($a['nombre']) ?></option><?php endforeach; ?></select>
       <p class="texto-suave" style="margin:4px 0 0;font-size:14px">Define el número del oficio y quién lo firma.</p></div>
   <?php elseif (!$o): ?><input type="hidden" name="serie" value="<?= e((string) array_key_first($areas)) ?>">
+  <?php endif; ?>
+  <?php if ($firmas && !$esJus): ?>
+    <div id="quien-firma" style="margin-bottom:14px"><label for="firmas">Quién firma</label>
+      <select id="firmas" name="firmas"><?php foreach ($firmas as $k => $t): ?><option value="<?= e($k) ?>"<?= $firma === $k ? ' selected' : '' ?>><?= e($t) ?></option><?php endforeach; ?></select>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px;min-height:40px"><input type="checkbox" name="firma_consejos" value="1"<?= $consejos ? ' checked' : '' ?>> Firman como Secretario y Presidente de los H. H. Consejos Académico y de Gobierno</label>
+      <p class="texto-suave" style="margin:4px 0 0;font-size:14px">Con dos firmas, la segunda persona lo recibe cuando ya firmó la primera.<?= $o && $o['numero'] ? ' El oficio conserva su número: solo aparecen las opciones que lo permiten.' : '' ?></p></div>
   <?php endif; ?>
   <?php if ($o && $o['observacion']): ?><p class="texto-suave" style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:10px 12px"><strong>El titular lo devolvió:</strong> <?= e($o['observacion']) ?></p><?php endif; ?>
 
@@ -110,4 +116,9 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
     <a class="btn" href="<?= e(url($o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion')) ?>">Cancelar</a>
   </div>
 </form>
+<script>
+(function () { var a = document.getElementById('area'), q = document.getElementById('quien-firma'); if (!a || !q) return;
+  function ver() { q.hidden = a.value !== 'subdireccion'; q.querySelectorAll('select,input').forEach(function (x) { x.disabled = q.hidden; }); }
+  a.addEventListener('change', ver); ver(); })();
+</script>
 <script src="<?= e(url('assets/js/oficios-lienzo.js?v=' . (string) filemtime(dirname(__DIR__, 4) . '/public/assets/js/oficios-lienzo.js'))) ?>"></script>

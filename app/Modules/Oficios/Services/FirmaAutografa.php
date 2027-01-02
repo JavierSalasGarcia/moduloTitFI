@@ -33,7 +33,7 @@ final class FirmaAutografa
 
     /**
      * @param array{
-     *   semilla:string, pagina_firma?:int, firma?:string, firma_caja?:array{x:float,y:float,w:float,h:float},
+     *   semilla:string, otra_firma?:string, otra_caja?:array{x:float,y:float,w:float,h:float}, pagina_firma?:int, firma?:string, firma_caja?:array{x:float,y:float,w:float,h:float},
      *   sello?:?string, sello_caja?:array{x:float,y:float,w:float,h:float}, sello_giro?:float,
      *   qr?:?array{url:string,x:float,y:float,lado:float,leyenda:string[]}, titulo?:string, autor?:string, calidad?:int,
      *   enlaces?:array<int,array{pagina:int,x:float,y:float,w:float,h:float,url:string}>
@@ -65,12 +65,18 @@ final class FirmaAutografa
                     if (!empty($o['firma']) && !empty($o['firma_caja'])) {
                         self::colocar($img, (string) $o['firma'], $o['firma_caja'], 0.0, true);
                     }
+                    if (!empty($o['otra_firma']) && !empty($o['otra_caja'])) {   // oficio con dos firmas
+                        self::colocar($img, (string) $o['otra_firma'], $o['otra_caja'], 0.0, true);
+                    }
                 }
                 if (!empty($o['qr'])) {
                     self::qr($img, $o['qr'], $n);
                 }
                 if ($n === $paginaFirma && !empty($o['firma_caja'])) {
                     self::microtexto($img, (string) $o['semilla'], $o['firma_caja']);
+                    if (!empty($o['otra_caja'])) {
+                        self::microtexto($img, (string) $o['semilla'], $o['otra_caja']);
+                    }
                 }
                 self::trama($img, (string) $o['semilla'], $n);
 

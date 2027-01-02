@@ -9,6 +9,20 @@ Una sola entrada de menú, **«Emitir oficio»** (`/oficios/subdireccion`, la UR
 - Los oficios en firma aparecen en `/firmas` → «Por firmar» de quien los firma.
 - Lógica en `app/Modules/Oficios/Services/Areas.php` y `OficiosAccess`. Migración 091: `ofs_oficios.plantilla` (`libre`, `justificante`) y `datos` (campos de la plantilla).
 
+## Quién firma un oficio de la Subdirección (2027-01-01)
+- En un oficio libre redactado en la Subdirección se elige en **«Quién firma»** (`Services/Firmas`): la Subdirección; la Subdirección y la Dirección; solo la Dirección; o
+  cualquiera de las dos con la Coordinación de Estudios Avanzados. Máximo dos firmas. La casilla de los H. H. Consejos cambia el cargo a Secretario o Presidente.
+- **Solo la Dirección, o la Dirección primero:** el oficio pasa a la serie de la Dirección (su folio y su «Por firmar»), pero la Subdirección lo sigue viendo y editando
+  (`datos.firmas.de`). Con número asignado ya no puede cambiar de serie: se cancela y se emite otro.
+- **Dos firmas, en orden:** el número es del área que firma primero. La segunda persona recibe aviso y lo ve en «Por firmar» cuando ya firmó la primera; antes puede abrirlo,
+  no firmarlo ni editarlo. El garabato de la primera queda cifrado en `ofs_trazos` y el PDF se arma, se entrega y el garabato se borra con la segunda. Editar, devolver o
+  reabrir deja sin efecto la primera firma. Solo firma autógrafa; «Corregir firma» no aplica: se reabre.
+- Sin migración: todo va en `ofs_oficios.datos.firmas` (`de`, `segunda`, `consejos`, `turno`, `primera`).
+- **Folios de la Dirección:** empiezan en **100** cada año; del 1 al 99 se reservan para papel, fuera de la plataforma (ajuste `titulacion_oficio_inicio_<serie>`).
+- **Ningún número se repite:** `NumeroOficio` salta los que ya llevan un oficio de las áreas, de Titulación o de los Consejos, también cancelados, y el «primer número» que se
+  escribe al generar dictámenes solo adelanta el contador, nunca lo regresa.
+- Prueba local: `php tools/prueba_firmas_oficios.php [carpeta]`.
+
 ## Oficios por lote (un mismo asunto, un oficio por persona)
 - `Services/Lote::crear($lote, $opciones, $personas, $usuarioId)` crea los borradores (plantilla interna `lote`, no se elige en el formulario; opciones en `ofs_oficios.datos`, sin migración). Es todo o nada y se puede repetir: quien ya tiene un oficio no cancelado de ese lote no recibe otro. No aparta números: eso ocurre al enviar a firma.
 - Opciones: `fecha` fija (también decide el año del número y la leyenda), `compacto` (una página: letra de 10 pt y tablas de 8 pt; `tabla_pesos` = proporción de columnas) y `entrega_externa` (**al firmarse no sale correo ni notificación**; `Entrega::enviar` devuelve `externa`).

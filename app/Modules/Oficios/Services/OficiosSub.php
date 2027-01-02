@@ -57,8 +57,16 @@ final class OficiosSub
             return [];
         }
         $series = $serie !== '' && in_array($serie, $propias, true) ? [$serie] : $propias;
-        $donde = ['o.serie IN (' . implode(',', array_fill(0, count($series), '?')) . ')'];
+        $marcas = implode(',', array_fill(0, count($series), '?'));
+        $donde = ['(o.serie IN (' . $marcas . ')'
+            . (in_array(Areas::SUBDIRECCION, $series, true) ? ' OR ' . Firmas::SQL_DE . " = 'subdireccion'" : '')]; // los que redactó la Subdirección con folio de la Dirección
         $p = $series;
+        $firma = array_values(array_intersect($series, Areas::queFirma()));   // los que ya le tocó firmar en segundo lugar
+        if ($firma) {
+            $donde[0] .= " OR (o.estado IN ('en_firma', 'firmado') AND " . Firmas::SQL_TURNO . ' = 2 AND ' . Firmas::SQL_SEGUNDA . ' IN (' . implode(',', array_fill(0, count($firma), '?')) . '))';
+            array_push($p, ...$firma);
+        }
+        $donde[0] .= ')';
         if (isset(self::ESTADOS[$estado])) {
             $donde[] = 'o.estado = ?';
             $p[] = $estado;
@@ -108,7 +116,8 @@ final class OficiosSub
             return [];
         }
         return Database::todas('SELECT o.id, o.estado, o.serie, o.anio, o.numero, o.numero_texto, o.fecha, o.asunto, o.destinatarios, o.enviado_en, o.creado_en, ' . self::SQL_LOTE . " AS lote
-               FROM ofs_oficios o WHERE o.estado = 'en_firma' AND o.serie IN (" . implode(',', array_fill(0, count($mias), '?')) . ') ORDER BY o.serie, o.numero, o.id', $mias);
+               FROM ofs_oficios o WHERE o.estado = 'en_firma' AND ((" . Firmas::SQL_TURNO . ' = 1 AND o.serie IN (' . ($m = implode(',', array_fill(0, count($mias), '?'))) . ')) OR ('
+            . Firmas::SQL_TURNO . ' = 2 AND ' . Firmas::SQL_SEGUNDA . " IN ($m))) ORDER BY o.serie, o.numero, o.id", [...$mias, ...$mias]);
     }
 
     // ------------------------------------------------------------------ captura
@@ -152,7 +161,10 @@ final class OficiosSub
                 [$asunto, $json, $cuerpo, $ccp, $datos !== null ? json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : null, $id]);
             // Si ya estaba en firma y lo edita otra persona, vuelve a borrador para que el titular revise lo nuevo.
             // Si lo corrige el propio titular (quien firma), sigue en firma con su mismo número.
-            if ($o['estado'] === 'en_firma' && !\App\Modules\Oficios\OficiosAccess::puedeFirmarOficio($o)) {
+            // Con dos firmas, si ya firmó la primera persona cualquier cambio la deja sin efecto.
+            $sinEfecto = Firmas::turno($o) === 2;
+            Firmas::reiniciar($id);
+            if ($o['estado'] === 'en_firma' && ($sinEfecto || !\App\Modules\Oficios\OficiosAccess::puedeFirmarOficio($o))) {
                 Database::ejecutar("UPDATE ofs_oficios SET estado = 'borrador', pdf_preparado = NULL WHERE id = ?", [$id]);
             } elseif ($o['estado'] === 'en_firma') {
                 Database::ejecutar('UPDATE ofs_oficios SET pdf_preparado = NULL WHERE id = ?', [$id]);
@@ -171,6 +183,8 @@ final class OficiosSub
         if (!$o || $o['estado'] !== 'borrador') {
             throw new RuntimeException('Solo se envían a firma los oficios en borrador.');
         }
+        Firmas::comprobar($o);
+        Firmas::reiniciar($id);
         $pdo = Database::pdo();
         $pdo->beginTransaction();
         try {
@@ -206,6 +220,7 @@ final class OficiosSub
             throw new RuntimeException('Este oficio no está esperando firma.');
         }
         Database::ejecutar("UPDATE ofs_oficios SET estado = 'borrador', observacion = ?, pdf_preparado = NULL WHERE id = ?", [mb_substr(trim($nota), 0, 500), $id]);
+        Firmas::reiniciar($id);
         self::anotar($id, 'devuelto', $nota);
     }
 
@@ -221,6 +236,10 @@ final class OficiosSub
         }
         Database::ejecutar("UPDATE ofs_oficios SET estado = 'en_firma', pdf_preparado = NULL, observacion = NULL, firmado_por = NULL, firmado_en = NULL, sha256 = NULL, cert_serie = NULL, cert_nombre = NULL, cert_emisor = NULL, cert_vigencia = NULL, cadena_estado = NULL WHERE id = ? AND estado = 'firmado'", [$id]);
         self::anotar($id, 'reabierto', mb_substr(trim($motivo) . ' (firma anterior: ' . substr((string) $o['sha256'], 0, 16) . ')', 0, 250));
+        if (Firmas::segunda($o) !== '') {   // se firma otra vez desde la primera persona
+            Firmas::reiniciar($id);
+            \App\Core\AvisoFirma::pedir((int) (Areas::de((string) $o['serie'])['firmante']['id'] ?? 0), 'oficios', trim('Oficio ' . $o['numero_texto'] . ' · ' . $o['asunto']), 'oficios/subdireccion/' . $id);
+        }
     }
 
     /** ¿El destinatario ya lo recibió? Por correo o porque ya aparece en su bandeja de Oficios. */
@@ -252,6 +271,9 @@ final class OficiosSub
         $id = (int) $o['id'];
         if ($o['estado'] !== 'firmado' || ($o['tipo_firma'] ?? '') !== 'autografa' || !$o['pdf_firmado']) {
             throw new RuntimeException('Solo se corrige la firma de un oficio firmado con garabato.');
+        }
+        if (Firmas::segunda($o) !== '') {
+            throw new RuntimeException('Un oficio con dos firmas se reabre para firmarlo de nuevo.');
         }
         $o['firma_caja'] = json_encode($caja);
         $pdf = self::pdfAutografa($o, $trazoPng);
@@ -290,6 +312,7 @@ final class OficiosSub
             throw new RuntimeException('Este oficio ya no se puede cancelar.');
         }
         Database::ejecutar("UPDATE ofs_oficios SET estado = 'cancelado', motivo_cancelacion = ?, pdf_preparado = NULL WHERE id = ?", [mb_substr(trim($motivo), 0, 255), $id]);
+        Firmas::reiniciar($id);
         self::anotar($id, 'cancelado', $motivo);
     }
 
@@ -315,16 +338,21 @@ final class OficiosSub
     public static function pdf(array $o, bool $borrador, ?array $sello = null, ?array &$marcas = null): string
     {
         $codigo = (string) ($o['codigo'] ?: 'SINCODIGO');
-        $firmante = self::firmante((string) $o['serie']);
+        [$firmante, $segundo] = Firmas::firmantes($o) + [1 => null];
         $lote = Lote::datos($o);
         $fecha = (string) ($o['fecha'] ?: (Lote::fecha($o) ?? date('Y-m-d')));
         if (!$borrador) {
-            $firmante['nombre'] = \App\Core\FirmaAusencia::nombre($firmante['nombre'], (int) (Areas::de((string) $o['serie'])['firmante']['id'] ?? 0));
+            if ($segundo !== null) {   // la primera firma ya se dio; quien firma ahora es la segunda persona
+                $segundo['nombre'] = \App\Core\FirmaAusencia::nombre($segundo['nombre'], (int) ($segundo['usuario']['id'] ?? 0));
+                $firmante['nombre'] = empty(Firmas::datos($o)['primera']['ausente']) ? $firmante['nombre'] : \App\Core\FirmaAusencia::conPunto($firmante['nombre']);
+            } else {
+                $firmante['nombre'] = \App\Core\FirmaAusencia::nombre($firmante['nombre'], (int) ($firmante['usuario']['id'] ?? 0));
+            }
         }
         $base = OficioPdf::generar([
             'numero_texto' => $o['numero_texto'], 'numero_borrador' => str_replace(['{n}', '{AAAA}'], ['___', substr($fecha, 0, 4)], Areas::de((string) $o['serie'])['formato'] ?? 'ACAD/FI/{n}/{AAAA}'), 'fecha' => $fecha, 'asunto' => $o['asunto'], 'destinatarios' => $o['dest'],
             'cuerpo_html' => $o['cuerpo_html'], 'ccp' => (string) ($o['ccp'] ?? ''), 'codigo' => $codigo, 'url' => self::urlVerificacion($codigo), 'borrador' => $borrador,
-            'firmante' => $firmante, 'sello' => $sello, 'compacto' => !empty($lote['compacto']), 'tabla_pesos' => (array) ($lote['tabla_pesos'] ?? []),
+            'firmante' => $firmante, 'firmante2' => $segundo, 'sello' => $sello, 'compacto' => !empty($lote['compacto']), 'tabla_pesos' => (array) ($lote['tabla_pesos'] ?? []),
             'codigos' => array_values(array_filter([(array) ($lote['qr'] ?? []),
                 empty($lote['confirmar']) ? [] : ['url' => Confirmacion::enlace((int) $o['id']), 'texto' => empty($lote['cursos']) ? Confirmacion::LEYENDA : Cursos::LEYENDA, 'firma' => !empty($lote['cursos']) && !empty($lote['compacto'])]])),
         ], $marcas);
@@ -332,9 +360,15 @@ final class OficiosSub
         return ($o['plantilla'] ?? 'libre') === Plantillas::JUSTIFICANTE ? Plantillas::unirAnexos($base, (int) $o['id']) : $base;
     }
 
-    /** Recuadro del garabato: centrado sobre el nombre o, si la firma se corrigió, el que se eligió. Puntos PDF, página desde 0. */
-    public static function cajaFirma(array $o, array $marcas): array
+    /** Recuadro del garabato: centrado sobre el nombre o, si la firma se corrigió, el que se eligió. Con dos firmas, el de la columna de $cual (1 o 2). Puntos PDF, página desde 0. */
+    public static function cajaFirma(array $o, array $marcas, ?int $cual = null): array
     {
+        if (!empty($marcas['dos'])) {
+            $k = 72 / 25.4;
+            $m = (float) $marcas['margen'];
+            $centro = ($cual ?? Firmas::turno($o)) === 2 ? 0.75 : 0.25;
+            return ['p' => (int) $marcas['pagina'] - 1, 'x' => round(($m + ((float) $marcas['ancho'] - 2 * $m) * $centro + ($centro < 0.5 ? -1.5 : 1.5) - 28) * $k, 1), 'y' => round(((float) $marcas['y_nombre'] - 20) * $k, 1), 'w' => round(56 * $k, 1), 'h' => round(22 * $k, 1)];
+        }
         $c = json_decode((string) ($o['firma_caja'] ?? ''), true);
         if (is_array($c)) {
             return $c;
@@ -346,7 +380,8 @@ final class OficiosSub
 
     /**
      * PDF con firma autógrafa: el oficio sin sello de e.firma, con el garabato del titular, el sello de la Subdirección y una trama
-     * antialteración quemados en la imagen de cada página (FirmaAutografa). El QR del pie ya viene en el PDF.
+     * antialteración quemados en la imagen de cada página (FirmaAutografa). El QR del pie ya viene en el PDF. Con dos firmas, $trazoPng es la
+     * segunda y la primera es la que quedó guardada.
      */
     public static function pdfAutografa(array $o, string $trazoPng): string
     {
@@ -357,13 +392,24 @@ final class OficiosSub
         $mm = 25.4 / 72;
         $de = self::cajaFirma(['firma_caja' => null] + $o, $marcas);
         $c = self::cajaFirma($o, $marcas);
+        $otra = null;
+        if (!empty($marcas['dos'])) {
+            $otra = Firmas::trazoPrimera($o);
+            $c = self::cajaFirma($o, $marcas, 2);
+            $c1 = self::cajaFirma($o, $marcas, 1);
+        }
         // El sello acompaña al garabato: se mueve lo mismo que el centro inferior del recuadro.
         $dx = ($c['x'] + $c['w'] / 2 - $de['x'] - $de['w'] / 2) * $mm;
         $dy = ($c['y'] + $c['h'] - $de['y'] - $de['h']) * $mm;
+        if ($otra !== null) {   // entre las dos firmas, al centro de la hoja
+            [$dx, $dy] = [-32.5, 0.0];
+        }
         return FirmaAutografa::estampar($base, [
             'semilla' => (string) ($o['numero_texto'] ?: ('oficio-' . $o['id'])) . '|' . (string) $o['codigo'],
             'pagina_firma' => (int) $c['p'] + 1,
             'firma' => $trazoPng,
+            'otra_firma' => $otra,
+            'otra_caja' => $otra !== null ? ['x' => $c1['x'] * $mm, 'y' => $c1['y'] * $mm, 'w' => $c1['w'] * $mm, 'h' => $c1['h'] * $mm] : null,
             'firma_caja' => ['x' => $c['x'] * $mm, 'y' => $c['y'] * $mm, 'w' => $c['w'] * $mm, 'h' => $c['h'] * $mm],
             // El sello de la Subdirección solo se estampa en sus oficios; las demás áreas aún no tienen sello propio.
             'sello' => $o['serie'] === Areas::SUBDIRECCION ? Sello::cargar() : null,

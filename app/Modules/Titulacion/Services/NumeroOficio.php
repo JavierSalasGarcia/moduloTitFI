@@ -35,7 +35,24 @@ final class NumeroOficio
     {
         $anio ??= (int) date('Y');
         $ultimo = Database::valor('SELECT ultimo FROM tit_oficio_series WHERE serie = ? AND anio = ?', [$serie, $anio]);
-        return $ultimo !== null ? (int) $ultimo + 1 : 1;
+        $n = max((int) $ultimo, self::piso($serie)) + 1;
+        while (self::usado(self::texto($serie, $n, $anio))) {
+            $n++;
+        }
+        return $n;
+    }
+
+    /** Último número que no da la plataforma cada año: en la Dirección, del 1 al 99 se reservan para papel (ajuste `titulacion_oficio_inicio_<serie>`). */
+    private static function piso(string $serie): int
+    {
+        $direccion = str_starts_with($serie, 'dep_') && (\App\Modules\Oficios\Services\Areas::de($serie)['clave'] ?? '') === 'direccion';
+        return max(1, (int) \ajuste('titulacion_oficio_inicio_' . $serie, $direccion ? '100' : '1')) - 1;
+    }
+
+    /** ¿Ya lleva ese número algún oficio de las áreas, de Titulación o de los Consejos (aunque esté cancelado)? */
+    public static function usado(string $texto): bool
+    {
+        return (bool) Database::valor('SELECT 1 FROM ofs_oficios WHERE numero_texto = ? UNION ALL SELECT 1 FROM tit_oficios WHERE texto = ? UNION ALL SELECT 1 FROM consejos_oficios WHERE numero = ? LIMIT 1', [$texto, $texto, $texto]);
     }
 
     /**
@@ -56,7 +73,7 @@ final class NumeroOficio
         }
         try {
             Database::ejecutar('INSERT IGNORE INTO tit_oficio_series (serie, anio, ultimo) VALUES (?, ?, 0)', [$serie, $anio]);
-            $n = (int) Database::valor('SELECT ultimo FROM tit_oficio_series WHERE serie = ? AND anio = ? FOR UPDATE', [$serie, $anio]) + 1;
+            $n = self::libre($serie, $anio);
             Database::ejecutar('UPDATE tit_oficio_series SET ultimo = ? WHERE serie = ? AND anio = ?', [$n, $serie, $anio]);
             $texto = self::texto($serie, $n, $anio);
             Database::ejecutar(
@@ -90,7 +107,7 @@ final class NumeroOficio
         }
         try {
             Database::ejecutar('INSERT IGNORE INTO tit_oficio_series (serie, anio, ultimo) VALUES (?, ?, 0)', [$serie, $anio]);
-            $n = (int) Database::valor('SELECT ultimo FROM tit_oficio_series WHERE serie = ? AND anio = ? FOR UPDATE', [$serie, $anio]) + 1;
+            $n = self::libre($serie, $anio);
             Database::ejecutar('UPDATE tit_oficio_series SET ultimo = ? WHERE serie = ? AND anio = ?', [$n, $serie, $anio]);
             if ($propia) {
                 $pdo->commit();
@@ -102,6 +119,19 @@ final class NumeroOficio
             throw $e;
         }
         return [$n, self::texto($serie, $n, $anio)];
+    }
+
+    /** Siguiente número sin usar, con el contador ya bloqueado para esta transacción. */
+    private static function libre(string $serie, int $anio): int
+    {
+        Database::valor('SELECT ultimo FROM tit_oficio_series WHERE serie = ? AND anio = ? FOR UPDATE', [$serie, $anio]);
+        return self::siguiente($serie, $anio);
+    }
+
+    /** Adelanta el contador; nunca lo regresa, para no repetir números ya usados. */
+    public static function adelantar(string $serie, int $anio, int $ultimo): void
+    {
+        Database::ejecutar('INSERT INTO tit_oficio_series (serie, anio, ultimo) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE ultimo = GREATEST(ultimo, VALUES(ultimo))', [$serie, $anio, $ultimo]);
     }
 
     /** Fija el último número usado de la serie en el año (para continuar la numeración de los controles anteriores). */

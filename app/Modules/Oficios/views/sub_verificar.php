@@ -1,5 +1,5 @@
 <?php
-/** @var ?array $o @var string $codigo @var ?bool $comprobacion @var ?array $firmante */
+/** @var ?array $o @var string $codigo @var ?bool $comprobacion @var array $firmantes */
 use App\Modules\Oficios\Services\OficiosSub;
 ?>
 <div style="max-width:760px;margin:0 auto;padding:8px 0">
@@ -11,14 +11,14 @@ use App\Modules\Oficios\Services\OficiosSub;
 <?php else: ?>
   <section class="card">
     <h2 style="margin:0 0 4px;font-size:24px">Oficio <?= e((string) $o['numero_texto']) ?></h2>
-    <p style="margin:0 0 12px"><span class="chip estado-resuelto"><?= ($o['tipo_firma'] ?? 'efirma') === 'autografa' ? 'Firma autógrafa digitalizada, con sello' : 'Firmado con e.firma del SAT' ?></span></p>
+    <p style="margin:0 0 12px"><span class="chip estado-resuelto"><?= ($o['tipo_firma'] ?? 'efirma') === 'autografa' ? 'Firma autógrafa digitalizada' . ($o['serie'] === 'subdireccion' ? ', con sello' : '') : 'Firmado con e.firma del SAT' ?></span></p>
     <dl style="margin:0;display:grid;grid-template-columns:max-content 1fr;gap:6px 16px">
       <dt><strong>Asunto</strong></dt><dd style="margin:0"><?= e((string) $o['asunto']) ?></dd>
       <dt><strong>Fecha del oficio</strong></dt><dd style="margin:0"><?= e(date('d/m/Y', strtotime((string) $o['fecha']))) ?></dd>
-      <dt><strong>Firmó</strong></dt><dd style="margin:0"><?= e(implode(' ', (array) ($firmante['cargo'] ?? []))) ?><br><?= e((string) ($firmante['nombre'] ?? '')) ?></dd>
+      <dt><strong><?= count($firmantes) > 1 ? 'Firmaron' : 'Firmó' ?></strong></dt><dd style="margin:0"><?php foreach ($firmantes as $f): ?><?= e(implode(' ', $f['cargo'])) ?><br><?= e($f['nombre']) ?><br><?php endforeach; ?></dd>
       <dt><strong>Fecha y hora de la firma</strong></dt><dd style="margin:0"><?= e(date('d/m/Y H:i', strtotime((string) $o['firmado_en']))) ?> h</dd>
       <?php if (($o['tipo_firma'] ?? 'efirma') === 'autografa'): ?>
-        <dt><strong>Tipo de firma</strong></dt><dd style="margin:0">Autógrafa con sello. La firma, el sello y una trama de seguridad están fundidos en la imagen de cada hoja; no hay certificado digital. La integridad se comprueba con la huella de abajo.</dd>
+        <dt><strong>Tipo de firma</strong></dt><dd style="margin:0">Autógrafa<?= $o['serie'] === 'subdireccion' ? ' con sello' : '' ?>. La firma<?= $o['serie'] === 'subdireccion' ? ', el sello' : '' ?> y una trama de seguridad están fundidos en la imagen de cada hoja; no hay certificado digital. La integridad se comprueba con la huella de abajo.</dd>
       <?php else: ?>
         <dt><strong>Certificado No.</strong></dt><dd style="margin:0" class="monoespacio"><?= e((string) $o['cert_serie']) ?></dd>
         <dt><strong>Vigencia del certificado</strong></dt><dd style="margin:0"><?= e((string) $o['cert_vigencia']) ?></dd>

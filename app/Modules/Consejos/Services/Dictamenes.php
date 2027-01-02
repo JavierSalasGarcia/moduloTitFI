@@ -20,8 +20,8 @@ final class Dictamenes
     private const CONSEJOS = 'los H.H. Consejos Académico y de Gobierno';
     private const NEGATIVOS = ['no se aprueba', 'no procede', 'improcedente', 'se rechaza', 'no se autoriza', 'no se avala', 'rechaza', 'no avala'];
     private const CIUDAD = 'Ciudad Universitaria, Toluca, Méx.';
-    private const CARGO_M = 'PROFESOR DE LA FACULTAD DE INGENIERÍA UAEM';
-    private const CARGO_F = 'PROFESORA DE LA FACULTAD DE INGENIERÍA UAEM';
+    private const CARGO_M = 'PROFESOR DE LA FACULTAD DE INGENIERÍA UAEMEX';
+    private const CARGO_F = 'PROFESORA DE LA FACULTAD DE INGENIERÍA UAEMEX';
     private const VERBOS = '(solicita|informa|somete|presenta|propone|notifica|remite|dictamina|pide)';
     private const RE_CARGO = '/\b(coordinador|coordinadora|profesor|profesora|director|directora|subdirector|subdirectora|alumno|alumna|estudiante|jefe|jefa|secretario|secretaria|presidente|presidenta|responsable|encargado|encargada|titular|investigador|investigadora)\b/iu';
 
@@ -45,16 +45,13 @@ final class Dictamenes
             // lleva candado, así que dos personas generando a la vez no repiten números.
             $anio = (int) date('Y', strtotime($fechaOficio) ?: time());
             if ($inicio !== null && $inicio > 0) {
-                \App\Modules\Titulacion\Services\NumeroOficio::fijarUltimo('subdireccion', $anio, $inicio - 1);
+                \App\Modules\Titulacion\Services\NumeroOficio::adelantar('subdireccion', $anio, $inicio - 1);
             }
             $creados = 0;
             $primero = $ultimoNum = null;
             foreach ($asuntos as $a) {
                 foreach (self::proponer($a, $r) as $o) {
-                    do {   // salta números ya usados (p. ej. capturados a mano)
-                        [, $numero] = \App\Modules\Titulacion\Services\NumeroOficio::reservar('subdireccion', $anio);
-                        $ocupado = (bool) Database::valor('SELECT 1 FROM consejos_oficios WHERE numero = ?', [$numero]);
-                    } while ($ocupado);
+                    [, $numero] = \App\Modules\Titulacion\Services\NumeroOficio::reservar('subdireccion', $anio);   // salta los ya usados
                     Database::ejecutar(
                         'INSERT INTO consejos_oficios (asunto_id, destinatario, cargo, numero, fecha, cuerpo, acuerdo, version_acuerdo, revisar) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
                         [(int) $a['id'], $o['destinatario'], $o['cargo'], $numero, $fechaOficio, $o['cuerpo'], $o['acuerdo'], (int) $a['version_acuerdo'], $o['revisar'] ? 1 : 0]

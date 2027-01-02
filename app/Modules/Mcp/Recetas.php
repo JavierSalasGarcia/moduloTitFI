@@ -158,7 +158,7 @@ T,
                 'titulo' => 'Redactar un oficio del área y mandarlo a firma',
                 'ruta' => 'POST /oficios/subdireccion',
                 'controlador' => 'app/Modules/Oficios/SubdireccionController.php',
-                'campos' => ['serie', 'plantilla', 'asunto', 'cuerpo_html', 'dest_nombre', 'dest_cargo', 'dest_correo', 'ccp'],
+                'campos' => ['serie', 'plantilla', 'asunto', 'cuerpo_html', 'dest_nombre', 'dest_cargo', 'dest_correo', 'ccp', 'firmas', 'firma_consejos'],
                 'texto' => <<<'T'
 Un solo destinatario. Para una lista de profesores usa la receta "oficio_lote".
 SI TIENES trazafi_oficio_lienzo (Subdirección Académica): identifica al destinatario con trazafi_personas y ábrelo siempre, sin que te lo pidan. La persona revisa, edita y guarda ahí; no sigas los pasos 1 a 4.
@@ -171,6 +171,8 @@ SI TIENES trazafi_oficio_lienzo (Subdirección Académica): identifica al destin
    - cuerpo_html: el texto en párrafos <p>…</p> (admite <strong> y listas)
    - dest_nombre (con su grado), dest_cargo y dest_correo
    - ccp: lista de copias, cada una {"nombre":"…","cargo":"…"} (opcional)
+   - firmas: solo con serie "subdireccion" (opcional; si falta, firma el Subdirector): "subdireccion", "subdireccion_direccion" (Subdirector y Director), "direccion" (solo el Director, con folio de la Dirección), "subdireccion_avanzados" o "direccion_avanzados" (con la Coordinación de Estudios Avanzados). Máximo dos firmas, en ese orden. Para cambiarlo en un borrador: ruta "oficios/subdireccion/{id}", con todos los campos.
+   - firma_consejos: "1" si el asunto viene de los H. H. Consejos: el Subdirector firma como Secretario y el Director como Presidente
 4. Resultado: queda como BORRADOR sin número y redirige a oficios/subdireccion/{id}. Muéstralo completo a la persona.
 5. Para mandarlo a firma: trazafi_enviar con ruta "oficios/subdireccion/{id}/enviar", sin campos. Ahí toma su número y a quien lo firma le llega una notificación y un correo; confírmalo aparte.
 LÍMITES: el justificante de faltas (lleva PDF anexos) y la firma se hacen en el navegador.

@@ -1,13 +1,16 @@
 <?php
-/** @var array $o @var bool $rfcRegistrado @var int $certificadosSat @var bool $selloListo @var bool $gsListo */
+/** @var array $o @var bool $rfcRegistrado @var int $certificadosSat @var array $firmantes @var int $turno @var bool $puedeEditar @var bool $selloListo @var bool $gsListo */
 use App\Core\Auth;
 $id = (int) $o['id'];
-$efirmaOk = \App\Core\FirmaElectronica::autorizada();
+$dos = count($firmantes) > 1;
+$deSub = $o['serie'] === 'subdireccion';
+$efirmaOk = \App\Core\FirmaElectronica::autorizada() && $deSub && !$dos;
 ?>
 <p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion/' . $id)) ?>">← Oficio</a></p>
 <section class="card">
   <h2 style="margin:0 0 6px;font-size:24px"><?= e($o['numero_texto']) ?> · <?= e($o['asunto']) ?></h2>
-  <p class="texto-suave" style="margin:0 0 12px">Revisa el oficio y fírmalo con tu e.firma del SAT o con tu firma autógrafa. Si necesitas corregir algo, puedes <a href="<?= e(url('oficios/subdireccion/' . $id . '/editar')) ?>"><strong>editarlo</strong></a>; conserva su número y regresas aquí para firmarlo.</p>
+  <p class="texto-suave" style="margin:0 0 12px">Revisa el oficio y fírmalo<?= $efirmaOk ? ' con tu e.firma del SAT o con tu firma autógrafa' : ' con tu firma autógrafa' ?>.<?php if ($puedeEditar): ?> Si necesitas corregir algo, puedes <a href="<?= e(url('oficios/subdireccion/' . $id . '/editar')) ?>"><strong>editarlo</strong></a>; conserva su número<?= $turno === 2 ? ', pero vuelve a la primera firma' : ' y regresas aquí para firmarlo' ?>.<?php endif; ?></p>
+  <?php if ($dos): ?><p style="margin:0 0 12px;background:#f3f8f3;border:1px solid var(--gris-100,#dfe6e0);border-radius:8px;padding:10px 12px"><?= $turno === 1 ? 'Lleva dos firmas. Cuando firmes, pasará a <strong>' . e($firmantes[1]['nombre']) . '</strong>; se entrega hasta que estén las dos.' : 'Ya lo firmó <strong>' . e($firmantes[0]['nombre']) . '</strong>. Su firma aparecerá en el documento junto con la tuya.' ?></p><?php endif; ?>
   <iframe title="Vista previa del oficio" src="<?= e(url('oficios/subdireccion/' . $id . '/pdf')) ?>" style="width:100%;height:560px;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px"></iframe>
 </section>
 
@@ -17,7 +20,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
     <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;cursor:pointer;font-weight:400">
       <input type="radio" name="tipo-firma" value="efirma"<?= $efirmaOk ? ' checked' : ' disabled' ?> style="margin-top:4px"><span><strong>Firma electrónica (e.firma del SAT)</strong><?= $efirmaOk ? '' : ' <span class="chip">Aún no autorizada</span>' ?><br><small class="texto-suave"><?= $efirmaOk ? 'Firma criptográfica PAdES con tu certificado; el PDF conserva su texto y la firma se valida en Acrobat.' : e(\App\Core\FirmaElectronica::AVISO) ?></small></span></label>
     <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;cursor:pointer;font-weight:400">
-      <input type="radio" name="tipo-firma" value="autografa"<?= $efirmaOk ? '' : ' checked' ?> style="margin-top:4px"><span><strong>Firma autógrafa (garabato) con sello</strong><br><small class="texto-suave">Dibujas tu firma en el celular; se estampa con el sello de la Subdirección, una trama antialteración y el QR, y queda quemada en la imagen del PDF.</small></span></label>
+      <input type="radio" name="tipo-firma" value="autografa"<?= $efirmaOk ? '' : ' checked' ?> style="margin-top:4px"><span><strong>Firma autógrafa (garabato)<?= $deSub ? ' con sello' : '' ?></strong><br><small class="texto-suave">Dibujas tu firma en el celular; se estampa con <?= $deSub ? 'el sello de la Subdirección, ' : '' ?>una trama antialteración y el QR, y queda quemada en la imagen del PDF.</small></span></label>
   </div>
 </section>
 
@@ -41,7 +44,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
 
 
 <section class="card" id="bloque-autografa"<?= $efirmaOk ? ' hidden' : '' ?>>
-  <h3 style="margin:0 0 6px;font-size:16px">Firma autógrafa con sello</h3>
+  <h3 style="margin:0 0 6px;font-size:16px">Firma autógrafa<?= $deSub ? ' con sello' : '' ?></h3>
   <?php if (!$selloListo): ?>
     <p class="texto-suave" style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:10px 12px"><strong>Falta el sello:</strong> cárgalo en <a href="<?= e(url('oficios/subdireccion/configuracion')) ?>">Configuración</a> (foto del sello; el fondo se quita solo).</p>
   <?php endif; ?>
@@ -49,7 +52,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
     <p class="texto-suave" style="background:#fef2f2;border:1px solid #f3c1c1;border-radius:8px;padding:10px 12px">Este servidor no tiene Ghostscript, necesario para quemar la firma en el PDF.</p>
   <?php endif; ?>
   <p style="margin:0 0 10px;background:#f3f8f3;border:1px solid var(--gris-100,#dfe6e0);border-radius:8px;padding:10px 12px">
-    Tu garabato se descarta al firmar, salvo que uses «Guardar este garabato» (opción bajo el lienzo; se guarda cifrado y solo tú lo ves). Se funde con el sello y la trama en la imagen de cada hoja; no queda como archivo aparte que se pueda copiar.
+    <?= $dos && $turno === 1 ? 'Tu garabato se guarda cifrado hasta que firme la segunda persona y entonces se descarta,' : 'Tu garabato se descarta al firmar,' ?> salvo que uses «Guardar este garabato» (opción bajo el lienzo; se guarda cifrado y solo tú lo ves). Se funde con <?= $deSub ? 'el sello y ' : '' ?>la trama en la imagen de cada hoja; no queda como archivo aparte que se pueda copiar.
   </p>
   <div style="display:grid;gap:10px;max-width:640px">
     <div>
@@ -60,7 +63,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
         <button class="btn btn-mini" type="button" id="btn-celular">Capturarla con mi celular (QR)</button>
       </div>
     </div>
-    <div><button class="btn btn-primario" type="button" id="btn-autografa" data-falta="<?= e(!$selloListo ? 'Falta cargar el sello de la Subdirección en Configuración (enlace de arriba).' : (!$gsListo ? 'Este servidor no tiene Ghostscript.' : '')) ?>">Estampar firma y sello, y firmar</button>
+    <div><button class="btn btn-primario" type="button" id="btn-autografa" data-falta="<?= e(!$selloListo ? 'Falta cargar el sello de la Subdirección en Configuración (enlace de arriba).' : (!$gsListo ? 'Este servidor no tiene Ghostscript.' : '')) ?>"><?= $deSub ? 'Estampar firma y sello, y firmar' : 'Estampar firma y firmar' ?></button>
       <span id="auto-estado" role="status" aria-live="polite" class="texto-suave" style="margin-left:8px"></span></div>
   </div>
 </section>
@@ -147,9 +150,9 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
     if (btn.dataset.falta) { msg(btn.dataset.falta, true); return; }
     if (pad && !pad.vacio()) datos.trazo_png = pad.png();
     else { msg('Dibuja tu firma o captúrala con el celular.', true); return; }
-    btn.disabled = true; msg('Estampando firma, sello y trama (puede tardar unos segundos)…');
+    btn.disabled = true; msg('Estampando la firma (puede tardar unos segundos)…');
     post(base + '/firma/autografa', datos).then(function (d) {
-      msg('Oficio firmado.'); setTimeout(function () { location.href = d.url; }, 900);
+      msg(d.sigue ? 'Tu firma quedó registrada. Ahora le toca a ' + d.sigue + '.' : 'Oficio firmado.'); setTimeout(function () { location.href = d.url; }, 900);
     }).catch(function (e) { btn.disabled = false; msg(e.message, true); });
   });
 })();

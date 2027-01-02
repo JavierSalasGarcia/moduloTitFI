@@ -1,0 +1,251 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Modules\Oficios\Services;
+
+use App\Core\AvisoFirma;
+use App\Core\Database;
+use App\Core\Persona;
+use RuntimeException;
+
+/**
+ * Quién firma un oficio redactado en la Subdirección Académica (docs/OFICIOS.md, «Quién firma»): el Subdirector, el Subdirector y otra
+ * autoridad, o la Dirección. Como máximo son dos firmas y van en orden: la segunda persona lo recibe en «Por firmar» cuando ya firmó la primera.
+ *
+ * La primera firma es siempre la del área de la columna `serie`, que también da el número. El resto vive en `ofs_oficios.datos`, sin migración:
+ *   firmas.de       «subdireccion» si la serie es otra (Dirección): la Subdirección lo redacta y lo sigue viendo
+ *   firmas.segunda  serie del área de la segunda firma
+ *   firmas.consejos true: el Subdirector firma como Secretario y el Director como Presidente de los H. H. Consejos
+ *   firmas.turno    2 cuando ya firmó la primera persona; firmas.primera guarda quién y cuándo
+ */
+final class Firmas
+{
+    private const DIRECCION = 'direccion';
+    private const AVANZADOS = 'coordinacion_de_estudios_avanzados';
+
+    /** Modo => [área que firma primero y da el número, segunda área o '', texto]. Áreas por clave de departamento. */
+    private const MODOS = [
+        'subdireccion'           => ['subdireccion_academica', '', 'Solo la Subdirección Académica'],
+        'subdireccion_direccion' => ['subdireccion_academica', self::DIRECCION, 'La Subdirección Académica y la Dirección'],
+        'direccion'              => [self::DIRECCION, '', 'Solo la Dirección (con folio de la Dirección)'],
+        'subdireccion_avanzados' => ['subdireccion_academica', self::AVANZADOS, 'La Subdirección Académica y la Coordinación de Estudios Avanzados'],
+        'direccion_avanzados'    => [self::DIRECCION, self::AVANZADOS, 'La Dirección y la Coordinación de Estudios Avanzados (con folio de la Dirección)'],
+    ];
+
+    /** SQL (alias `o`) de la segunda área y del turno de un oficio. */
+    public const SQL_SEGUNDA = "JSON_UNQUOTE(JSON_EXTRACT(o.datos, '$.firmas.segunda'))";
+    public const SQL_TURNO = "COALESCE(JSON_EXTRACT(o.datos, '$.firmas.turno'), 1)";
+    public const SQL_DE = "JSON_UNQUOTE(JSON_EXTRACT(o.datos, '$.firmas.de'))";
+
+    // ------------------------------------------------------------------ lectura
+
+    public static function datos(array $o): array
+    {
+        $d = json_decode((string) ($o['datos'] ?? ''), true);
+        return is_array($d) && is_array($d['firmas'] ?? null) ? $d['firmas'] : [];
+    }
+
+    /** Serie del área de la segunda firma, o '' si solo firma una persona. */
+    public static function segunda(array $o): string
+    {
+        return (string) (self::datos($o)['segunda'] ?? '');
+    }
+
+    public static function turno(array $o): int
+    {
+        return self::segunda($o) !== '' && (int) (self::datos($o)['turno'] ?? 1) === 2 ? 2 : 1;
+    }
+
+    /** Serie del área que tiene que firmar ahora. */
+    public static function serieEnTurno(array $o): string
+    {
+        return self::turno($o) === 2 ? self::segunda($o) : (string) $o['serie'];
+    }
+
+    /** ¿Lo redactó la Subdirección aunque el número sea de otra área? */
+    public static function deSubdireccion(array $o): bool
+    {
+        return (string) $o['serie'] === Areas::SUBDIRECCION || (self::datos($o)['de'] ?? '') === Areas::SUBDIRECCION;
+    }
+
+    /** Quiénes firman, en orden: [serie, nombre y cargo para el documento, cuenta]. @return array<int,array{serie:string,nombre:string,cargo:string[],usuario:?array}> */
+    public static function firmantes(array $o): array
+    {
+        $consejos = !empty(self::datos($o)['consejos']);
+        $r = [];
+        foreach (array_filter([(string) $o['serie'], self::segunda($o)]) as $serie) {
+            $f = OficiosSub::firmante($serie);
+            $a = Areas::de($serie);
+            if ($consejos && ($c = self::cargoConsejos((string) ($a['clave'] ?? ''), $a['firmante'] ?? null)) !== '') {
+                $f['cargo'] = [$c, 'DE LA FACULTAD DE INGENIERÍA'];
+            }
+            $r[] = ['serie' => $serie, 'nombre' => $f['nombre'], 'cargo' => $f['cargo'], 'usuario' => $a['firmante'] ?? null];
+        }
+        return $r;
+    }
+
+    private static function cargoConsejos(string $clave, ?array $p): string
+    {
+        $g = static fn(string $m, string $f): string => $p ? Persona::f($p, $m, $f) : $m;
+        $c = match ($clave) { 'subdireccion_academica' => $g('SECRETARIO', 'SECRETARIA'), self::DIRECCION => $g('PRESIDENTE', 'PRESIDENTA'), default => '' };
+        return $c === '' ? '' : $c . ' DE LOS H. H. CONSEJOS ACADÉMICO Y DE GOBIERNO';
+    }
+
+    // ------------------------------------------------------------------ elección
+
+    private static function serieDe(string $clave): string
+    {
+        foreach (Areas::todas() as $a) {
+            if ($a['clave'] === $clave && $a['firmante'] !== null) {
+                return $a['serie'];
+            }
+        }
+        return '';
+    }
+
+    /** Opciones del selector: solo áreas con titular vigente y, si el oficio ya tiene número, solo las que lo conservan. @return array<string,string> */
+    public static function opciones(?array $o = null): array
+    {
+        $r = [];
+        foreach (self::MODOS as $modo => [$primera, $segunda, $texto]) {
+            $s1 = self::serieDe($primera);
+            $s2 = $segunda !== '' ? self::serieDe($segunda) : '';
+            if ($modo === 'subdireccion') {
+                $s1 = Areas::SUBDIRECCION;
+            }
+            if ($s1 === '' || ($segunda !== '' && $s2 === '') || (!empty($o['numero']) && $s1 !== (string) $o['serie'])) {
+                continue;
+            }
+            $r[$modo] = $texto;
+        }
+        return $r;
+    }
+
+    public static function modo(?array $o): string
+    {
+        foreach ($o ? self::MODOS : [] as $modo => [$primera, $segunda]) {
+            $s1 = $primera === 'subdireccion_academica' ? Areas::SUBDIRECCION : self::serieDe($primera);
+            if ($s1 === (string) $o['serie'] && ($segunda !== '' ? self::serieDe($segunda) : '') === self::segunda($o)) {
+                return $modo;
+            }
+        }
+        return 'subdireccion';
+    }
+
+    /** ¿Se puede elegir quién firma? Solo en oficios libres que redacta la Subdirección. */
+    public static function elegible(array $o): bool
+    {
+        return ($o['plantilla'] ?? 'libre') === 'libre' && self::deSubdireccion($o);
+    }
+
+    public static function validar(string $modo, ?array $o = null): void
+    {
+        if (!isset(self::MODOS[$modo])) {
+            throw new RuntimeException('Elige quién firma el oficio.');
+        }
+        if (!isset(self::opciones($o)[$modo])) {
+            throw new RuntimeException(!empty($o['numero']) ? 'El oficio ya tiene el número ' . $o['numero_texto'] . ': para que lo firme otra área, cancélalo y emite uno nuevo.' : 'Falta registrar a quien firma en una de esas áreas (Puestos y relevos).');
+        }
+    }
+
+    /** Guarda quién firma. Se llama después de OficiosSub::guardar, que ya dejó sin efecto cualquier primera firma. */
+    public static function elegir(int $id, string $modo, bool $consejos): void
+    {
+        $o = OficiosSub::obtener($id);
+        if (!$o || !self::elegible($o) || !in_array($o['estado'], ['borrador', 'en_firma'], true)) {
+            throw new RuntimeException('En este oficio no se puede elegir quién firma.');
+        }
+        self::validar($modo, $o);
+        [$primera, $segunda] = self::MODOS[$modo];
+        $serie = $primera === 'subdireccion_academica' ? Areas::SUBDIRECCION : self::serieDe($primera);
+        $f = array_filter(['de' => $serie !== Areas::SUBDIRECCION ? Areas::SUBDIRECCION : '', 'segunda' => $segunda !== '' ? self::serieDe($segunda) : '', 'consejos' => $consejos]);
+        self::poner($id, (string) ($o['datos'] ?? ''), $f);
+        Database::ejecutar('UPDATE ofs_oficios SET serie = ? WHERE id = ?', [$serie, $id]);
+    }
+
+    private static function poner(int $id, string $datos, array $firmas): void
+    {
+        $d = json_decode($datos, true) ?: [];
+        unset($d['firmas']);
+        if ($firmas) {
+            $d['firmas'] = $firmas;
+        }
+        Database::ejecutar('UPDATE ofs_oficios SET datos = ? WHERE id = ?', [$d ? json_encode($d, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : null, $id]);
+    }
+
+    // ------------------------------------------------------------------ turnos
+
+    /** Antes de enviar a firma: las dos áreas deben tener titular y no puede ser la misma persona. */
+    public static function comprobar(array $o): void
+    {
+        if (self::segunda($o) === '') {
+            return;
+        }
+        $ids = array_map(static fn(array $f): int => (int) ($f['usuario']['id'] ?? 0), self::firmantes($o));
+        if (in_array(0, $ids, true)) {
+            throw new RuntimeException('Falta registrar a quien firma en una de las áreas (Puestos y relevos).');
+        }
+        if (count(array_unique($ids)) < 2) {
+            throw new RuntimeException('Las dos firmas serían de la misma persona: elige una sola.');
+        }
+    }
+
+    /**
+     * Registra la primera de dos firmas: el garabato queda cifrado hasta que firme la segunda persona, que es cuando se arma el PDF.
+     * @return string nombre de quien sigue
+     */
+    public static function primera(array $o, string $trazoPng): string
+    {
+        $id = (int) $o['id'];
+        $yo = OficiosSub::actorId();
+        $sigue = self::firmantes($o)[1];
+        if (empty($sigue['usuario']['id'])) {
+            throw new RuntimeException('Falta registrar a quien da la segunda firma (Puestos y relevos).');
+        }
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $act = Database::una('SELECT estado, serie, datos, actualizado_en FROM ofs_oficios WHERE id = ? FOR UPDATE', [$id]);
+            if (!$act || $act['estado'] !== 'en_firma' || self::turno($act) !== 1 || $act['actualizado_en'] !== $o['actualizado_en']) {
+                throw new RuntimeException('El oficio cambió mientras lo firmabas. Recarga la página.');
+            }
+            Trazos::guardarFirma($id, $yo, $trazoPng);
+            self::poner($id, (string) $act['datos'], ['turno' => 2, 'primera' => ['por' => $yo, 'en' => date('Y-m-d H:i:s'), 'ausente' => \App\Core\FirmaAusencia::activa($yo)]] + self::datos($act));
+            OficiosSub::anotar($id, 'primera_firma', 'Falta la firma de ' . $sigue['nombre']);
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+        \App\Core\FirmaAusencia::registrar('oficio', $id, $yo);
+        AvisoFirma::pedir((int) $sigue['usuario']['id'], 'oficios', trim('Oficio ' . $o['numero_texto'] . ' · ' . $o['asunto']), 'oficios/subdireccion/' . $id);
+        return $sigue['nombre'];
+    }
+
+    /** Garabato de la primera firma, para armar el PDF con las dos. */
+    public static function trazoPrimera(array $o): string
+    {
+        $p = (array) (self::datos($o)['primera'] ?? []);
+        if ((int) ($p['por'] ?? 0) !== (int) (self::firmantes($o)[0]['usuario']['id'] ?? 0)) {
+            throw new RuntimeException('Cambió el titular que dio la primera firma: devuelve el oficio para que se firme de nuevo.');
+        }
+        $png = Trazos::firmaGuardada((int) $o['id'], (int) $p['por']);
+        if ($png === null) {
+            throw new RuntimeException('No se encontró la primera firma: devuelve el oficio para que se firme de nuevo.');
+        }
+        return $png;
+    }
+
+    /** Vuelve al primer turno y borra el garabato guardado (edición, devolución, reapertura o cancelación). */
+    public static function reiniciar(int $id): void
+    {
+        $o = Database::una('SELECT datos FROM ofs_oficios WHERE id = ?', [$id]);
+        if (!$o || self::segunda($o) === '') {
+            return;
+        }
+        $f = self::datos($o);
+        unset($f['turno'], $f['primera']);
+        self::poner($id, (string) $o['datos'], $f);
+        Trazos::borrarFirmas($id);
+    }
+}

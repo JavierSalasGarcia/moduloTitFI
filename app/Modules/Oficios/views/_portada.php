@@ -4,7 +4,11 @@ use App\Core\Portada;
 use App\Modules\Oficios\Services\Lote;
 
 $eO = (string) $o['estado'];
-$titO = (string) ($area['firmante']['nombre'] ?? 'Titular del área');
+$turnoO = \App\Modules\Oficios\Services\Firmas::turno($o);
+$segO = \App\Modules\Oficios\Services\Firmas::segunda($o);
+$tit1O = (string) ($area['firmante']['nombre'] ?? 'Titular del área');
+$tit2O = $segO !== '' ? (string) (\App\Modules\Oficios\Services\Areas::de($segO)['firmante']['nombre'] ?? 'Titular del área') : '';
+$titO = $turnoO === 2 || ($eO === 'firmado' && $segO !== '') ? $tit2O : $tit1O;   // a quien le toca ahora
 $destO = (string) ($o['dest'][0]['nombre'] ?? 'Destinatario') . (count($o['dest']) > 1 ? ' y ' . (count($o['dest']) - 1) . ' más' : '');
 $ultO = static function (array $q, int $desde = 0) use ($historial): ?array {
     $r = null;
@@ -29,7 +33,12 @@ if ($eO === 'cancelado') {
         }
         $pasosO[] = ['titulo' => 'Corregir y reenviar', 'quien' => (string) $o['autor'], 'estado' => 'actual'];
     }
-    $pasosO[] = ['titulo' => 'Firmar', 'quien' => $eO === 'firmado' ? (string) ($ultO(['firmado'])['nombre'] ?? $titO) : $titO, 'estado' => $eO === 'firmado' ? 'hecho' : ($eO === 'en_firma' ? 'actual' : 'futuro')];
+    if ($segO !== '') {
+        $pasosO[] = ['titulo' => 'Primera firma', 'quien' => $tit1O, 'estado' => $turnoO === 2 || $eO === 'firmado' ? 'hecho' : ($eO === 'en_firma' ? 'actual' : 'futuro')];
+        $pasosO[] = ['titulo' => 'Segunda firma', 'quien' => $tit2O, 'estado' => $eO === 'firmado' ? 'hecho' : ($turnoO === 2 && $eO === 'en_firma' ? 'actual' : 'futuro')];
+    } else {
+        $pasosO[] = ['titulo' => 'Firmar', 'quien' => $eO === 'firmado' ? (string) ($ultO(['firmado'])['nombre'] ?? $titO) : $titO, 'estado' => $eO === 'firmado' ? 'hecho' : ($eO === 'en_firma' ? 'actual' : 'futuro')];
+    }
     $corteO = (int) ($ultO(['firmado', 'sustituido'])['id'] ?? 0);
     $entO = $eO === 'firmado' ? (string) ($ultO(['correo', 'correo_fallo', 'sin_correo', 'entrega_externa', 'aviso_sustitucion'], $corteO)['accion'] ?? '') : '';
     $siO = $eO === 'firmado' && ($ultO(['confirmado', 'confirmado_quitado'])['accion'] ?? '') === 'confirmado';

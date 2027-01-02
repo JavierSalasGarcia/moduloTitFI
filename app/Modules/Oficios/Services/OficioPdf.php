@@ -43,7 +43,7 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
 
     /**
      * @param array{numero_texto:?string,fecha:string,asunto:string,destinatarios:array,cuerpo_html:string,codigo:string,url:string,borrador:bool,
-     *              firmante:array{nombre:string,cargo:string[]},sello:?string[],compacto?:bool,tabla_pesos?:float[],codigos?:array<int,array{url:string,texto?:string,firma?:bool}>} $o
+     *              firmante:array{nombre:string,cargo:string[]},firmante2?:?array{nombre:string,cargo:string[]},sello:?string[],compacto?:bool,tabla_pesos?:float[],codigos?:array<int,array{url:string,texto?:string,firma?:bool}>} $o
      */
     public static function generar(array $o, ?array &$marcas = null): string
     {
@@ -120,7 +120,7 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
             $pdf->codigoFirma($alPie[0], $y);
         }
         // Dónde quedó el bloque de firma (mm): lo usa la firma autógrafa para estampar el garabato y el sello.
-        $marcas = ['pagina' => $pdf->PageNo(), 'y_nombre' => $y + 17, 'ancho' => $pdf->w, 'margen' => $margen, 'compacto' => $c, 'enlaces' => $pdf->enlaces];
+        $marcas = ['pagina' => $pdf->PageNo(), 'y_nombre' => $y + 17, 'ancho' => $pdf->w, 'margen' => $margen, 'dos' => !empty($o['firmante2']), 'compacto' => $c, 'enlaces' => $pdf->enlaces];
         if (!empty($o['sello'])) {
             $pdf->SetFont('DMSans', '', 7);
             $pdf->SetTextColor(70, 70, 70);
@@ -131,9 +131,15 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
             $pdf->SetTextColor(25, 25, 25);
         }
         $pdf->SetY($y + 17);
-        $pdf->linea((string) $o['firmante']['nombre'], 'B', 11, 'C');
-        foreach ($o['firmante']['cargo'] as $c) {
-            $pdf->linea((string) $c, 'B', 10, 'C');
+        if (!empty($o['firmante2'])) {
+            $pdf->dosFirmantes([$o['firmante'], $o['firmante2']]);
+        } else {
+            $pdf->linea((string) $o['firmante']['nombre'], 'B', 11, 'C');
+            foreach ($o['firmante']['cargo'] as $c) {
+                foreach ($pdf->partir((string) $c, $pdf->w - 2 * $margen, 'B', 10) as $l) {
+                    $pdf->linea($l, 'B', 10, 'C');
+                }
+            }
         }
         $ccp = Destinatarios::copias((string) ($o['ccp'] ?? ''));
         if ($ccp) {
@@ -144,6 +150,27 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
             }
         }
         return $pdf->Output('S');
+    }
+
+    /** Nombre y cargo de dos personas en columnas; el cargo se parte en los renglones que necesite. @param array<int,array{nombre:string,cargo:string[]}> $f */
+    private function dosFirmantes(array $f): void
+    {
+        $hueco = 6.0;
+        $ancho = ($this->w - $this->lMargin - $this->rMargin - $hueco) / 2;
+        $y = $this->GetY();
+        $fin = $y;
+        foreach (array_values($f) as $i => $p) {
+            $yy = $y;
+            foreach ([[(string) $p['nombre'], 10.0], [implode(' ', (array) $p['cargo']), 9.0]] as [$texto, $pt]) {
+                foreach ($this->partir($texto, $ancho, 'B', $pt) as $l) {
+                    $this->SetXY($this->lMargin + $i * ($ancho + $hueco), $yy);
+                    $this->Cell($ancho, $this->alto($pt), $l, 0, 0, 'C');
+                    $yy += $this->alto($pt);
+                }
+            }
+            $fin = max($fin, $yy);
+        }
+        $this->SetY($fin);
     }
 
     private static function fechaLarga(string $iso): string
