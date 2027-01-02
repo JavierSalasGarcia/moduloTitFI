@@ -149,6 +149,7 @@ final class OficioPdf extends \setasign\Fpdi\Fpdi
                 $pdf->parrafo([['c.c.p. ', 'B'], [$txt, '']], 8.5, 'L', 0.0);
             }
         }
+        $marcas += ['paginas' => $pdf->PageNo(), 'alto' => $pdf->h];
         return $pdf->Output('S');
     }
 

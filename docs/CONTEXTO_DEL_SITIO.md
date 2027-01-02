@@ -750,3 +750,9 @@ vertical en celular y al horizontal en computadora; los PDF muestran los dos bot
 - `CorreoAviso::contar()` escribe en `correos_conteo` después de cada envío; con el correo aún sin verificar, `AccessControl` bloqueaba esa escritura y la persona
   veía «Tu cuenta está en modo lectura», aunque el código sí se mandaba. Ahora corre con `AccessControl::internal`. Toda escritura propia del sistema que
   pueda ocurrir en la sesión de una cuenta sin verificar debe hacer lo mismo.
+
+### Oficios: quién firma, lugar de cada firma y series nuevas (2027-01-01, migración 153)
+- Un oficio de la Subdirección lleva una o dos firmas (Subdirección, Dirección, Estudios Avanzados) y puede ser oficio (`ACAD/FI`), comisión (`SA/COM`) o constancia (`SA/CONST`).
+  Si firma primero la Dirección, el folio es `FI/DIR`, desde el 100. Ningún número se repite. `Oficios/Services/Firmas`, `docs/OFICIOS.md`.
+- El lugar de cada firma queda guardado en el oficio (`/oficios/subdireccion/{id}/lugar-firma`) y «Firmar en lote» admite oficios distintos, cada uno en su lugar. MCP 1.21.4.
+- Dictámenes y formatos de Titulación dicen UAEMEX. Pendiente: el párrafo del video de oficios que aún dice «si la firma va en el mismo lugar».

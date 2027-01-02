@@ -61,6 +61,9 @@ return [
         'POST /oficios/subdireccion/{id}/firma/trazo-enlace' => [SubdireccionController::class, 'trazoEnlace'],
         'GET /oficios/subdireccion/{id}/firma/trazo-estado'  => [SubdireccionController::class, 'trazoEstado'],
         'POST /oficios/subdireccion/{id}/firma/autografa'    => [SubdireccionController::class, 'firmaAutografa'],
+        // Lugar de cada firma, antes de firmar: se guarda en el oficio y la firma en lote lo respeta.
+        'GET /oficios/subdireccion/{id}/lugar-firma'         => [SubdireccionController::class, 'lugarFirma'],
+        'POST /oficios/subdireccion/{id}/firma/lugar'        => [SubdireccionController::class, 'guardarLugarFirma'],
         // Corregir la firma de un oficio ya firmado (o emitirlo de nuevo en sustitución, si ya se entregó).
         'GET /oficios/subdireccion/{id}/corregir-firma'      => [SubdireccionController::class, 'corregirFirma'],
         'POST /oficios/subdireccion/{id}/firma/corregir'     => [SubdireccionController::class, 'firmaCorregir'],

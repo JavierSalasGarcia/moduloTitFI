@@ -43,7 +43,11 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 - **Trato en los oficios:** el grado si se conoce; si no, «Profr.» o «Profra.» según el sexo registrado; si tampoco se conoce, solo el
   nombre. Nunca «Profr(a).».
 - Los oficios se consultan en «Avisos y eventos → Oficios». La trama que protege la firma se aplica al firmar, no antes.
-- Oficios por lote: quien firma confirma que son del mismo tipo y que la firma va en el mismo lugar, con miniaturas a la vista.
+- **Firmar varios oficios juntos** (1-ene-2027; sustituye a «mismo tipo y mismo lugar»): cada oficio guarda el lugar de cada firma, para no abrirlos uno por uno.
+  Quien firma ve las miniaturas y confirma que las revisó.
+- **Folios** (1-ene-2027): la Dirección usa `FI/DIR/{n}/{AAAA}` desde el 100 (1 a 99, papel); comisiones `SA/COM` y constancias `SA/CONST`; lo demás de la Subdirección, y Titulación, `ACAD/FI`.
+  Ningún número se usa dos veces.
+- **En oficios, dictámenes y formatos de Titulación se escribe «UAEMEX»,** nunca «UAEM», que es la de Morelos (1-ene-2027).
 - Los trámites se firman con garabato: no escribir «electrónicamente» mientras la firma electrónica no esté autorizada.
 
 ## 3. Interfaz

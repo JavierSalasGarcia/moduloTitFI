@@ -159,7 +159,7 @@ final class FormatosOficiales
         $opcion = ['aprovechamiento' => 'APROVECHAMIENTO ACADÉMICO', 'creditos' => 'CRÉDITOS EN ESTUDIOS AVANZADOS'][$clave] ?? 'EXAMEN GENERAL DE EGRESO DE LICENCIATURA (EGEL)';
         if (str_starts_with($clave, 'egel')) {
             $pdf->SetFont('Helvetica', 'B', 9);
-            $pdf->Cell(0, 4.5, self::l($clave === 'egel_50' ? 'Convocatoria «Titúlate presentando el EGEL, pagando menos»' : 'Convocatoria Nacional en sede UAEM'), 0, 1, 'R');
+            $pdf->Cell(0, 4.5, self::l($clave === 'egel_50' ? 'Convocatoria «Titúlate presentando el EGEL, pagando menos»' : 'Convocatoria Nacional en sede UAEMEX'), 0, 1, 'R');
         }
         $pdf->titulo('Oficio de solicitud para optar por evaluación profesional mediante', $opcion);
         $pdf->lugarFecha();
@@ -174,7 +174,7 @@ final class FormatosOficiales
         $pdf->texto(match ($clave) {
             'aprovechamiento' => 'APROVECHAMIENTO ACADÉMICO de acuerdo con lo dispuesto en el Título Segundo, Capítulo Primero, Artículo 14, numeral V.- Presentar la solicitud por escrito para esta opción de evaluación profesional, dentro del primer año posterior a la conclusión del plan de estudios cursados; y Título Tercero, Capítulo Primero Artículos 83 y 84, todos del Reglamento de Evaluación Profesional de la Universidad Autónoma del Estado de México.',
             'creditos' => 'CRÉDITOS EN ESTUDIOS AVANZADOS, de acuerdo con lo dispuesto en los artículos 83, 21 y 22; considerando el resultado como lo marca el Título Tercero, Capítulo Séptimo, Artículo 113 inciso IV y sujetándose a lo establecido en el Artículo 118 del mismo capítulo; todos estos artículos del Reglamento de Evaluación Profesional de la Universidad Autónoma del Estado de México.',
-            default => 'EXAMEN GENERAL DE EGRESO DE LICENCIATURA, de acuerdo con lo dispuesto en el Título Segundo, Capítulo Quinto, Artículos 29 y 30; considerando el resultado como lo marca el Título Tercero, Capítulo Séptimo, Artículo 113 inciso IV y sujetándose a lo establecido en el Artículo 118 del mismo capítulo; todos estos artículos del Reglamento de Evaluación Profesional de la Universidad Autónoma del Estado de México. Asimismo, entiendo que, para que el resultado del EGEL sea reconocido, debo presentarlo en sede UAEM.',
+            default => 'EXAMEN GENERAL DE EGRESO DE LICENCIATURA, de acuerdo con lo dispuesto en el Título Segundo, Capítulo Quinto, Artículos 29 y 30; considerando el resultado como lo marca el Título Tercero, Capítulo Séptimo, Artículo 113 inciso IV y sujetándose a lo establecido en el Artículo 118 del mismo capítulo; todos estos artículos del Reglamento de Evaluación Profesional de la Universidad Autónoma del Estado de México. Asimismo, entiendo que, para que el resultado del EGEL sea reconocido, debo presentarlo en sede UAEMEX.',
         }, '', 9.5);
         if ($clave !== 'aprovechamiento') {
             $pdf->Ln(1);
@@ -185,8 +185,8 @@ final class FormatosOficiales
         $pdf->datos([['Teléfono', $x['telefono']], ['Correo institucional', $x['correo_inst']], ['Correo personal', $x['correo_pers']]], 40);
         $anexos = match ($clave) {
             'aprovechamiento' => ['Copia fotostática del certificado de estudios.', 'Original de la trayectoria académica firmada por el Jefe de Servicios Escolares.', 'Copia fotostática del certificado de Servicio Social.'],
-            'creditos' => ['Copia fotostática del certificado de estudios.', 'Copia fotostática del certificado de Servicio Social.', 'Plan de estudios que avale cursos, créditos, actividades con valor curricular, plazos mínimos, perfiles y contenidos programáticos.', 'Registro del programa ante la Dirección General de Profesiones de la SEP o validez oficial (estudios fuera de la UAEM).', 'Tres fotografías tamaño óvalo miñón, papel mate, de frente, ropa clara (solo FI-UAEMéx).'],
-            default => ['Copia fotostática del certificado total de estudios.', 'Copia fotostática del certificado de Servicio Social.', 'Tres fotografías tamaño óvalo miñón, papel mate, de frente, ropa clara y en caso de los hombres con corbata (solo sistema dependiente: FI-UAEMéx).'],
+            'creditos' => ['Copia fotostática del certificado de estudios.', 'Copia fotostática del certificado de Servicio Social.', 'Plan de estudios que avale cursos, créditos, actividades con valor curricular, plazos mínimos, perfiles y contenidos programáticos.', 'Registro del programa ante la Dirección General de Profesiones de la SEP o validez oficial (estudios fuera de la UAEMEX).', 'Tres fotografías tamaño óvalo miñón, papel mate, de frente, ropa clara (solo FI-UAEMEX).'],
+            default => ['Copia fotostática del certificado total de estudios.', 'Copia fotostática del certificado de Servicio Social.', 'Tres fotografías tamaño óvalo miñón, papel mate, de frente, ropa clara y en caso de los hombres con corbata (solo sistema dependiente: FI-UAEMEX).'],
         };
         $pdf->texto('Documentos anexos:', 'B', 9.5);
         foreach ($anexos as $a) {
@@ -346,7 +346,7 @@ final class FormatosOficiales
         $pdf = Hoja::nueva($x['folio'], true, 'v082025');
         $pdf->titulo('Solicitud para continuar con la evaluación profesional (Art. 5 - REP)');
         $pdf->lugarFecha();
-        $pdf->destinatario([$s['nombre'], $s['secretario'] . ' DEL H. CONSEJO ACADÉMICO', 'DE LA FACULTAD DE INGENIERÍA DE LA UAEM']);
+        $pdf->destinatario([$s['nombre'], $s['secretario'] . ' DEL H. CONSEJO ACADÉMICO', 'DE LA FACULTAD DE INGENIERÍA DE LA UAEMEX']);
         self::encabezadoPasante($pdf, $x);
         if ($x['plan'] !== '') {
             $pdf->datos([['Plan de estudios:', $x['plan']]], 38);
@@ -383,12 +383,12 @@ final class FormatosOficiales
         $pdf = Hoja::nueva($x['folio'], true, 'Rev082025');
         $pdf->titulo('Solicitud de prórroga para trabajo escrito de evaluación profesional');
         $pdf->lugarFecha();
-        $pdf->destinatario([$s['nombre'], 'SUBDIRECCIÓN ACADÉMICA DE LA FACULTAD DE INGENIERÍA', 'UAEMex']);
+        $pdf->destinatario([$s['nombre'], 'SUBDIRECCIÓN ACADÉMICA DE LA FACULTAD DE INGENIERÍA', 'UAEMEX']);
         self::encabezadoPasante($pdf, $x);
         $pdf->texto('quien desarrolla trabajo escrito en la modalidad de:', '', 10);
         $pdf->casillas(Hoja::opcionesTrabajo(), $x['modalidad'], 6.0, 2, 9);
         self::tituloTrabajo($pdf, $x);
-        $pdf->texto('con la asesoría ' . Persona::f($x['asesor_p'], 'del', 'de la') . ' ' . ($x['asesor'] ?: '________________') . ', y que fue aprobado por el Comité Revisor de Protocolos de la Coordinación de Docencia respectiva el día ' . self::fechaLarga($x['fecha_protocolo']) . ', mediante el presente, solicita una prórroga por UN AÑO a partir de los dos años de vencimiento de la fecha indicada, para concluir el desarrollo del mencionado tema. Entiendo que, con base en el Artículo 86, Fracción VIII del Reglamento de Evaluación Profesional de la UAEM, vencido ese plazo, si no he realizado la sustentación ante el jurado, el tema quedará libre para ser presentado por otro pasante.', '', 9.5);
+        $pdf->texto('con la asesoría ' . Persona::f($x['asesor_p'], 'del', 'de la') . ' ' . ($x['asesor'] ?: '________________') . ', y que fue aprobado por el Comité Revisor de Protocolos de la Coordinación de Docencia respectiva el día ' . self::fechaLarga($x['fecha_protocolo']) . ', mediante el presente, solicita una prórroga por UN AÑO a partir de los dos años de vencimiento de la fecha indicada, para concluir el desarrollo del mencionado tema. Entiendo que, con base en el Artículo 86, Fracción VIII del Reglamento de Evaluación Profesional de la UAEMEX, vencido ese plazo, si no he realizado la sustentación ante el jurado, el tema quedará libre para ser presentado por otro pasante.', '', 9.5);
         $pdf->Ln(1);
         $pdf->texto('Hasta el momento el trabajo cuenta aproximadamente con un ' . ((string) ($c['avance'] ?? '') !== '' ? $c['avance'] : '____') . ' % de avance.', '', 9.5);
         $pdf->recuadro('Los motivos por los cuales se solicita esta prórroga son:', (string) ($c['motivos'] ?? ''), 18);
@@ -416,7 +416,7 @@ final class FormatosOficiales
     {
         $s = self::subdirector();
         $c = $t['datos']['adicional']['cambio_asesor'] ?? [];
-        [$pdf, $x] = self::solicitudSobreProtocolo($t, 'Solicitud de cambio de asesor para trabajo escrito de evaluación profesional', [$s['nombre'], $s['cargo'], 'DE LA FACULTAD DE INGENIERÍA, UAEMex']);
+        [$pdf, $x] = self::solicitudSobreProtocolo($t, 'Solicitud de cambio de asesor para trabajo escrito de evaluación profesional', [$s['nombre'], $s['cargo'], 'DE LA FACULTAD DE INGENIERÍA, UAEMEX']);
         $pdf->texto('y que fue aprobado el día ' . self::fechaLarga($x['fecha_protocolo']) . ', mediante el presente, solicita de la manera más atenta cambio de asesor.', '', 10);
         $pdf->Ln(1);
         $pdf->datos([['Asesor actual:', $x['asesor']], ['Asesor propuesto:', (string) ($c['propuesto'] ?? '')]], 38);
@@ -434,7 +434,7 @@ final class FormatosOficiales
     {
         $s = self::subdirector();
         $c = $t['datos']['adicional']['baja'] ?? [];
-        [$pdf, $x] = self::solicitudSobreProtocolo($t, 'Solicitud de baja de tema y/o sustentante y/o cambio de sustentante de trabajo escrito de evaluación profesional', [$s['nombre'], $s['cargo'], 'DE LA FACULTAD DE INGENIERÍA, UAEMex']);
+        [$pdf, $x] = self::solicitudSobreProtocolo($t, 'Solicitud de baja de tema y/o sustentante y/o cambio de sustentante de trabajo escrito de evaluación profesional', [$s['nombre'], $s['cargo'], 'DE LA FACULTAD DE INGENIERÍA, UAEMEX']);
         $pdf->texto('y que fue aprobado el día ' . self::fechaLarga($x['fecha_protocolo']) . ', mediante el presente, solicita de la manera más atenta:', '', 10);
         $pdf->casillas(['baja_tema' => 'Baja de tema', 'baja_sustentante' => 'Baja de sustentante', 'cambio_sustentante' => 'Cambio de sustentante'], (string) ($c['tipo'] ?? ''), 6.0, 3);
         $pdf->recuadro('Por los siguientes motivos:', (string) ($c['motivos'] ?? ''), 18);
@@ -450,7 +450,7 @@ final class FormatosOficiales
     public static function cambios(array $t, array $e): array
     {
         $c = $t['datos']['adicional']['cambios'] ?? [];
-        [$pdf, $x] = self::solicitudSobreProtocolo($t, 'Solicitud de cambios al protocolo de trabajo escrito de evaluación profesional', ['COMITÉ REVISOR DE PROTOCOLOS', 'FACULTAD DE INGENIERÍA, UAEMex']);
+        [$pdf, $x] = self::solicitudSobreProtocolo($t, 'Solicitud de cambios al protocolo de trabajo escrito de evaluación profesional', ['COMITÉ REVISOR DE PROTOCOLOS', 'FACULTAD DE INGENIERÍA, UAEMEX']);
         $pdf->texto('y que fue aprobado el día ' . self::fechaLarga($x['fecha_protocolo']) . ', mediante el presente, solicita de la manera más atenta, cambios al protocolo.', '', 10);
         $pdf->recuadro('Situación actual:', (string) ($c['actual'] ?? ''), 10);
         $pdf->recuadro('Cambios propuestos:', (string) ($c['propuestos'] ?? ''), 10);
@@ -469,7 +469,7 @@ final class FormatosOficiales
         $pdf->titulo('Solicitud para coasesorar trabajo escrito de evaluación profesional');
         $pdf->lugarFecha();
         // Se somete al aval de los H.H. Consejos Académico y de Gobierno (después de aprobado el protocolo y antes del examen previo).
-        $pdf->destinatario([$s['nombre'], $s['secretario'] . ' DE LOS H.H. CONSEJOS ACADÉMICO Y DE GOBIERNO', 'DE LA FACULTAD DE INGENIERÍA DE LA UAEM']);
+        $pdf->destinatario([$s['nombre'], $s['secretario'] . ' DE LOS H.H. CONSEJOS ACADÉMICO Y DE GOBIERNO', 'DE LA FACULTAD DE INGENIERÍA DE LA UAEMEX']);
         $pdf->campo('Quien suscribe,', $x['asesor']);
         $pdf->Write(5.2, Hoja::l1(' asesor del tema '));
         $pdf->SetFont('Helvetica', 'BU', 10);
@@ -639,7 +639,7 @@ final class FormatosOficiales
             'ingles' => ['Constancia o certificado de aprobación del idioma inglés (sólo planes 98 en adelante, si no aparece Inglés C1 y C2 en el certificado)', $subido('const_ingles')],
             'dictamen' => ['Dictamen de autorización de los HH. Consejos (solo para caso del artículo 5 del REP)', $subido('dictamen_consejos')],
             'solicitud' => ['Solicitud de autorización de la opción de evaluación profesional (solo para EGEL, Aprovechamiento, Créditos y Artículo)', in_array($m, ['egel', 'aprovechamiento', 'creditos', 'articulo'], true)],
-            'egel' => ['Reporte individual de resultados y Testimonio de Desempeño Satisfactorio o Sobresaliente, en sede UAEM (solo para EGEL)', $m === 'egel'],
+            'egel' => ['Reporte individual de resultados y Testimonio de Desempeño Satisfactorio o Sobresaliente, en sede UAEMEX (solo para EGEL)', $m === 'egel'],
             'creditos' => ['Carta de afinidad, de Aceptación a los estudios, y Certificado de estudios obtenido en plazos mínimos (solo para Créditos)', $m === 'creditos'],
             'aprovechamiento' => ['Historial académico sellado y firmado por el área de Servicios Escolares (solo para Aprovechamiento Académico)', $m === 'aprovechamiento'],
             'articulo' => ['Carta de recepción del artículo, Evidencia del comité científico de la revista, y Registro en índices (solo para Artículo)', $m === 'articulo'],
@@ -667,14 +667,14 @@ final class FormatosOficiales
         $pdf = Hoja::nueva($x['folio'], true, 'v082025');
         $pdf->titulo('Solicitud de autorización de evaluación profesional');
         $pdf->lugarFecha();
-        $pdf->destinatario([$s['nombre'], $s['secretario'] . ' DE LOS HH. CONSEJOS ACADÉMICO Y DE', 'GOBIERNO DE LA FACULTAD DE INGENIERÍA DE LA UAEM']);
+        $pdf->destinatario([$s['nombre'], $s['secretario'] . ' DE LOS HH. CONSEJOS ACADÉMICO Y DE', 'GOBIERNO DE LA FACULTAD DE INGENIERÍA DE LA UAEMEX']);
         $pdf->texto('Quien suscribe, ' . $x['nombre'] . ', con número de cuenta ' . $x['cuenta'] . ', y pasante de la Licenciatura de ' . $x['licenciatura'] . ', de ' . ((string) ($c['institucion'] ?? '') ?: '________________') . ' incorporada a la Universidad Autónoma del Estado de México, mediante el presente, solicita a usted la autorización de la evaluación profesional en la opción de:', '', 9.5);
         $pdf->casillas(Hoja::opcionesTrabajo() + ['egel' => 'Examen General de Egreso de la Licenciatura', 'aprovechamiento' => 'Aprovechamiento Académico', 'creditos' => 'Créditos en Estudios Avanzados'], $x['modalidad'], 6.0, 2, 8.5);
         $pdf->texto('para que en cumplimiento con el Título Tercero, Capítulo Primero, Fracción IV del Artículo 84 o 86, del Reglamento de Evaluación Profesional de la U. A. E. M., los HH. Consejos Académico y de Gobierno puedan dictaminar al respecto.', '', 9);
         $pdf->texto('Adjunto copias de la siguiente documentación que prueba el cumplimiento de los requisitos que corresponden a la opción de evaluación profesional indicada.', '', 9);
         [$anexos, $marcados] = self::anexosAutorizacion($t);
         $pdf->casillas($anexos, $marcados, 4.0, 1, 7.8);
-        $pdf->texto('Asimismo, me doy por enterado que, para proceder con la asignación de presidente de jurado, además de los requisitos establecidos, debo entregar copia de la resolución a esta solicitud en Apoyo a Titulación de la Facultad de Ingeniería de la UAEM.', '', 9);
+        $pdf->texto('Asimismo, me doy por enterado que, para proceder con la asignación de presidente de jurado, además de los requisitos establecidos, debo entregar copia de la resolución a esta solicitud en Apoyo a Titulación de la Facultad de Ingeniería de la UAEMEX.', '', 9);
         $cajas = $pdf->firmas([
             ['rol' => 'pasante', 'arriba' => 'ATENTAMENTE', 'nombre' => $x['nombre'], 'cargo' => ['NOMBRE Y FIRMA DEL PASANTE']],
             ['rol' => 'responsable', 'arriba' => 'Vo.Bo.', 'nombre' => ' ', 'cargo' => ['NOMBRE Y FIRMA DEL RESPONSABLE', 'DEL ÁREA DE TITULACIÓN Y SELLO DE LA INSTITUCIÓN']],

@@ -115,6 +115,7 @@ $fuentes = [
     'migrations/150_correos_de_avisos.sql',
     'migrations/151_asuntos_oficio_por_qr.sql',
     'migrations/152_ayuda_videos_vertical.sql',
+    'migrations/153_oficios_series_comision_constancia.sql',
 ];
 
 /** Sentencias de las fuentes que no son repetibles por sí mismas: se ejecutan solo si hace falta. */

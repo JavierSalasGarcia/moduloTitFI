@@ -160,7 +160,7 @@ $listaOpciones = static function (array $grupo): void { ?>
     <h3 style="margin-top:0">Antes de empezar</h3>
     <ul class="tit-lista-simple">
       <li>El plazo para presentar la evaluación profesional es de dos veces la duración del plan de estudios desde tu primera inscripción (Art. 5, REP).</li>
-      <li>Los costos y requisitos pueden cambiar según lo determine la UAEM. El sistema muestra los vigentes (v082025).</li>
+      <li>Los costos y requisitos pueden cambiar según lo determine la UAEMEX. El sistema muestra los vigentes (v082025).</li>
       <li>Atención presencial: Apoyo a Titulación, de 9:00 a 15:00 y de 16:00 a 17:30 h, de lunes a viernes. Correo: <a href="mailto:titulacion_fi@uaemex.mx">titulacion_fi@uaemex.mx</a>.</li>
       <li><a href="<?= url('titulacion/licenciatura/blanco/rep') ?>">Reglamento de Evaluación Profesional</a> · <a href="<?= url('titulacion/licenciatura/blanco/privacidad') ?>">Aviso de privacidad</a></li>
     </ul>

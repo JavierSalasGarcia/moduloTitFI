@@ -17,8 +17,13 @@ Una sola entrada de menú, **«Emitir oficio»** (`/oficios/subdireccion`, la UR
 - **Dos firmas, en orden:** el número es del área que firma primero. La segunda persona recibe aviso y lo ve en «Por firmar» cuando ya firmó la primera; antes puede abrirlo,
   no firmarlo ni editarlo. El garabato de la primera queda cifrado en `ofs_trazos` y el PDF se arma, se entrega y el garabato se borra con la segunda. Editar, devolver o
   reabrir deja sin efecto la primera firma. Solo firma autógrafa; «Corregir firma» no aplica: se reabre.
-- Sin migración: todo va en `ofs_oficios.datos.firmas` (`de`, `segunda`, `consejos`, `turno`, `primera`).
-- **Folios de la Dirección:** empiezan en **100** cada año; del 1 al 99 se reservan para papel, fuera de la plataforma (ajuste `titulacion_oficio_inicio_<serie>`).
+- Todo va en `ofs_oficios.datos.firmas` (`de`, `segunda`, `consejos`, `tipo`, `lugar`, `turno`, `primera`).
+- **Tipo de documento:** oficio (`ACAD/FI`), comisión (`SA/COM/{n}/{AAAA}`) o constancia (`SA/CONST/{n}/{AAAA}`). Las dos últimas tienen contador propio desde 001 cada año
+  (series `sa_com` y `sa_const` de `tit_oficio_series`), pero la columna `serie` sigue siendo `subdireccion`: mismos permisos, firmante y sello. `Firmas::serieNumero` dice de
+  dónde sale el número. Si firma primero la Dirección, el folio es el de la Dirección. Con número asignado ya no cambia de tipo. Migración 153: la unicidad es por folio completo.
+- **Lugar de cada firma** (`/{id}/lugar-firma`): el documento lo calcula solo, sobre el nombre de cada quien. Quien redacta puede mover cualquiera de las que faltan y quien firma,
+  la suya; se guarda en `firmas.lugar` y lo respetan la firma individual y la de lote. Al cambiar el texto vuelve al automático, porque la hoja se acomoda de nuevo.
+- **Folios de la Dirección:** `FI/DIR/{n}/{AAAA}`; empiezan en **100** cada año; del 1 al 99 se reservan para papel, fuera de la plataforma (ajuste `titulacion_oficio_inicio_<serie>`).
 - **Ningún número se repite:** `NumeroOficio` salta los que ya llevan un oficio de las áreas, de Titulación o de los Consejos, también cancelados, y el «primer número» que se
   escribe al generar dictámenes solo adelanta el contador, nunca lo regresa.
 - Prueba local: `php tools/prueba_firmas_oficios.php [carpeta]`.

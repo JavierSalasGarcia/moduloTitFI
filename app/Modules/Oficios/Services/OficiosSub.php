@@ -115,7 +115,7 @@ final class OficiosSub
         if (!$mias) {
             return [];
         }
-        return Database::todas('SELECT o.id, o.estado, o.serie, o.anio, o.numero, o.numero_texto, o.fecha, o.asunto, o.destinatarios, o.enviado_en, o.creado_en, ' . self::SQL_LOTE . " AS lote
+        return Database::todas('SELECT o.id, o.estado, o.serie, o.anio, o.numero, o.numero_texto, o.fecha, o.asunto, o.destinatarios, o.datos, o.enviado_en, o.creado_en, ' . self::SQL_LOTE . " AS lote
                FROM ofs_oficios o WHERE o.estado = 'en_firma' AND ((" . Firmas::SQL_TURNO . ' = 1 AND o.serie IN (' . ($m = implode(',', array_fill(0, count($mias), '?'))) . ')) OR ('
             . Firmas::SQL_TURNO . ' = 2 AND ' . Firmas::SQL_SEGUNDA . " IN ($m))) ORDER BY o.serie, o.numero, o.id", [...$mias, ...$mias]);
     }
@@ -164,6 +164,7 @@ final class OficiosSub
             // Con dos firmas, si ya firmó la primera persona cualquier cambio la deja sin efecto.
             $sinEfecto = Firmas::turno($o) === 2;
             Firmas::reiniciar($id);
+            Firmas::olvidarLugar($id);
             if ($o['estado'] === 'en_firma' && ($sinEfecto || !\App\Modules\Oficios\OficiosAccess::puedeFirmarOficio($o))) {
                 Database::ejecutar("UPDATE ofs_oficios SET estado = 'borrador', pdf_preparado = NULL WHERE id = ?", [$id]);
             } elseif ($o['estado'] === 'en_firma') {
@@ -192,7 +193,7 @@ final class OficiosSub
             $fecha = Lote::fecha($o) ?? date('Y-m-d');
             if ($o['numero'] === null) {
                 $anio = (int) substr($fecha, 0, 4);
-                [$n, $texto] = NumeroOficio::reservar((string) $o['serie'], $anio);
+                [$n, $texto] = NumeroOficio::reservar(Firmas::serieNumero($o), $anio);
                 Database::ejecutar('UPDATE ofs_oficios SET anio = ?, numero = ?, numero_texto = ? WHERE id = ?', [$anio, $n, $texto, $id]);
             }
             Database::ejecutar(
@@ -350,7 +351,7 @@ final class OficiosSub
             }
         }
         $base = OficioPdf::generar([
-            'numero_texto' => $o['numero_texto'], 'numero_borrador' => str_replace(['{n}', '{AAAA}'], ['___', substr($fecha, 0, 4)], Areas::de((string) $o['serie'])['formato'] ?? 'ACAD/FI/{n}/{AAAA}'), 'fecha' => $fecha, 'asunto' => $o['asunto'], 'destinatarios' => $o['dest'],
+            'numero_texto' => $o['numero_texto'], 'numero_borrador' => str_replace(['{n}', '{AAAA}'], ['___', substr($fecha, 0, 4)], NumeroOficio::formato(Firmas::serieNumero($o))), 'fecha' => $fecha, 'asunto' => $o['asunto'], 'destinatarios' => $o['dest'],
             'cuerpo_html' => $o['cuerpo_html'], 'ccp' => (string) ($o['ccp'] ?? ''), 'codigo' => $codigo, 'url' => self::urlVerificacion($codigo), 'borrador' => $borrador,
             'firmante' => $firmante, 'firmante2' => $segundo, 'sello' => $sello, 'compacto' => !empty($lote['compacto']), 'tabla_pesos' => (array) ($lote['tabla_pesos'] ?? []),
             'codigos' => array_values(array_filter([(array) ($lote['qr'] ?? []),
@@ -360,18 +361,25 @@ final class OficiosSub
         return ($o['plantilla'] ?? 'libre') === Plantillas::JUSTIFICANTE ? Plantillas::unirAnexos($base, (int) $o['id']) : $base;
     }
 
-    /** Recuadro del garabato: centrado sobre el nombre o, si la firma se corrigió, el que se eligió. Con dos firmas, el de la columna de $cual (1 o 2). Puntos PDF, página desde 0. */
+    /**
+     * Recuadro del garabato de quien firma ahora o, con dos firmas, el de $cual (1 o 2): el que se eligió al corregir la firma, el que se guardó
+     * antes de firmar (Firmas::lugar) o el automático, sobre su nombre. Puntos PDF, página desde 0.
+     */
     public static function cajaFirma(array $o, array $marcas, ?int $cual = null): array
+    {
+        $cual = empty($marcas['dos']) ? 1 : ($cual ?? Firmas::turno($o));
+        $c = empty($marcas['dos']) ? json_decode((string) ($o['firma_caja'] ?? ''), true) : null;
+        return is_array($c) ? $c : (Firmas::lugar($o, $cual) ?? self::cajaAutomatica($marcas, $cual));
+    }
+
+    /** Lugar que calcula el documento: centrado sobre el nombre o, con dos firmas, en la columna de $cual. */
+    public static function cajaAutomatica(array $marcas, int $cual = 1): array
     {
         if (!empty($marcas['dos'])) {
             $k = 72 / 25.4;
             $m = (float) $marcas['margen'];
-            $centro = ($cual ?? Firmas::turno($o)) === 2 ? 0.75 : 0.25;
+            $centro = $cual === 2 ? 0.75 : 0.25;
             return ['p' => (int) $marcas['pagina'] - 1, 'x' => round(($m + ((float) $marcas['ancho'] - 2 * $m) * $centro + ($centro < 0.5 ? -1.5 : 1.5) - 28) * $k, 1), 'y' => round(((float) $marcas['y_nombre'] - 20) * $k, 1), 'w' => round(56 * $k, 1), 'h' => round(22 * $k, 1)];
-        }
-        $c = json_decode((string) ($o['firma_caja'] ?? ''), true);
-        if (is_array($c)) {
-            return $c;
         }
         $alto = !empty($marcas['compacto']) ? 21.0 : 26.0;     // en el formato de una página el garabato no debe tapar la leyenda del año
         $k = 72 / 25.4;
@@ -390,7 +398,7 @@ final class OficiosSub
         $yn = (float) $marcas['y_nombre'];
         $ancho = (float) $marcas['ancho'];
         $mm = 25.4 / 72;
-        $de = self::cajaFirma(['firma_caja' => null] + $o, $marcas);
+        $de = self::cajaAutomatica($marcas);
         $c = self::cajaFirma($o, $marcas);
         $otra = null;
         if (!empty($marcas['dos'])) {
@@ -409,6 +417,8 @@ final class OficiosSub
             'pagina_firma' => (int) $c['p'] + 1,
             'firma' => $trazoPng,
             'otra_firma' => $otra,
+            'otra_pagina' => $otra !== null ? (int) $c1['p'] + 1 : null,
+            'sello_pagina' => $otra !== null ? (int) $marcas['pagina'] : null,
             'otra_caja' => $otra !== null ? ['x' => $c1['x'] * $mm, 'y' => $c1['y'] * $mm, 'w' => $c1['w'] * $mm, 'h' => $c1['h'] * $mm] : null,
             'firma_caja' => ['x' => $c['x'] * $mm, 'y' => $c['y'] * $mm, 'w' => $c['w'] * $mm, 'h' => $c['h'] * $mm],
             // El sello de la Subdirección solo se estampa en sus oficios; las demás áreas aún no tienen sello propio.

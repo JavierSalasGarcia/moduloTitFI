@@ -113,7 +113,13 @@ final class SubdireccionController extends Controller
     {
         $this->redactar();
         $this->vista('sub_form', ['titulo' => 'Emitir oficio', 'o' => null, 'dest' => ['nombre' => '', 'cargo' => '', 'correo' => ''], 'copias' => [], 'areas' => Areas::disponibles(),
-            'plantilla' => Plantillas::valida((string) ($_GET['plantilla'] ?? '')), 'datos' => [], 'anexos' => [], 'firmas' => isset(Areas::disponibles()[Areas::SUBDIRECCION]) ? Firmas::opciones() : [], 'firma' => 'subdireccion', 'consejos' => false]);
+            'plantilla' => Plantillas::valida((string) ($_GET['plantilla'] ?? '')), 'datos' => [], 'anexos' => [], 'firmas' => isset(Areas::disponibles()[Areas::SUBDIRECCION]) ? Firmas::opciones() : [], 'firma' => 'subdireccion', 'consejos' => false, 'tipos' => Firmas::tipos(), 'tipo' => 'oficio']);
+    }
+
+    /** Oficio, comisión o constancia; null si el formulario no lo trae (se conserva el que tenía). */
+    private function tipoPost(): ?string
+    {
+        return $this->post('tipo') !== '' ? $this->post('tipo') : null;
     }
 
     /** El destinatario único del formulario: nombre, cargo y correo. */
@@ -133,7 +139,7 @@ final class SubdireccionController extends Controller
             $plantilla = Plantillas::valida($this->post('plantilla'));
             $eligeFirma = isset($_POST['firmas']) && $serie === Areas::SUBDIRECCION && $plantilla === 'libre';
             if ($eligeFirma) {
-                Firmas::validar($this->post('firmas'));
+                Firmas::validar($this->post('firmas'), null, $this->tipoPost());
             }
             $asunto = $this->post('asunto');
             $cuerpo = (string) ($_POST['cuerpo_html'] ?? '');
@@ -144,7 +150,7 @@ final class SubdireccionController extends Controller
             }
             $id = OficiosSub::guardar(null, $asunto, $cuerpo, $this->destinatarioPost(), (array) ($_POST['ccp'] ?? []), $serie, $plantilla, $datos);
             if ($eligeFirma) {
-                Firmas::elegir($id, $this->post('firmas'), $this->post('firma_consejos') === '1');
+                Firmas::elegir($id, $this->post('firmas'), $this->post('firma_consejos') === '1', $this->tipoPost());
             }
             if ($plantilla === Plantillas::JUSTIFICANTE) {
                 try {
@@ -174,7 +180,7 @@ final class SubdireccionController extends Controller
         $this->vista('sub_form', ['titulo' => 'Editar oficio', 'o' => $o, 'dest' => Destinatarios::paraFormulario($o['dest'][0] ?? []),
             'copias' => Destinatarios::copias($o['ccp'] ?? null), 'areas' => Areas::disponibles(), 'plantilla' => Plantillas::valida((string) ($o['plantilla'] ?? '')),
             'datos' => json_decode((string) ($o['datos'] ?? ''), true) ?: [], 'anexos' => Plantillas::anexos((int) $o['id']),
-            'firmas' => Firmas::elegible($o) ? Firmas::opciones($o) : [], 'firma' => Firmas::modo($o), 'consejos' => !empty(Firmas::datos($o)['consejos'])]);
+            'firmas' => Firmas::elegible($o) ? Firmas::opciones($o) : [], 'firma' => Firmas::modo($o), 'consejos' => !empty(Firmas::datos($o)['consejos']), 'tipos' => Firmas::tipos($o), 'tipo' => Firmas::tipo($o)]);
     }
 
     /**
@@ -209,7 +215,7 @@ final class SubdireccionController extends Controller
             $firmante = Firmas::firmantes(['serie' => $serie, 'datos' => $o['datos'] ?? null])[0];
             unset($firmante['usuario'], $firmante['serie']);
             $r = ['ok' => true, 'oficio_id' => $o ? (int) $o['id'] : null, 'version' => $o ? (string) $o['actualizado_en'] : '', 'serie' => $serie, 'area' => $area['nombre'],
-                'numero' => $o['numero_texto'] ?? null ?: str_replace(['{n}', '{AAAA}'], ['___', date('Y')], $area['formato']), 'fecha' => date('Y-m-d'),
+                'numero' => $o['numero_texto'] ?? null ?: str_replace(['{n}', '{AAAA}'], ['___', date('Y')], \App\Modules\Titulacion\Services\NumeroOficio::formato(Firmas::serieNumero(['serie' => $serie, 'datos' => $o['datos'] ?? null]))), 'fecha' => date('Y-m-d'),
                 'asunto' => $asunto, 'cuerpo_html' => $cuerpo, 'dest_nombre' => $dest['nombre'], 'dest_cargo' => $dest['cargo'], 'dest_correo' => $dest['correo'],
                 'ccp' => array_map(static fn(array $c): array => ['nombre' => (string) $c['nombre'], 'cargo' => (string) ($c['cargo'] ?? '')], Destinatarios::copias($ccp)),
                 'firmante' => $firmante, 'observacion' => (string) ($o['observacion'] ?? ''), 'url' => rtrim((string) App::config('app.url_publica', ''), '/') . '/oficios/subdireccion' . ($o ? '/' . (int) $o['id'] : '')];
@@ -272,7 +278,7 @@ final class SubdireccionController extends Controller
             }
             $eligeFirma = isset($_POST['firmas']) && Firmas::elegible($o);
             if ($eligeFirma) {
-                Firmas::validar($this->post('firmas'), $o);
+                Firmas::validar($this->post('firmas'), $o, $this->tipoPost());
             }
             $asunto = $this->post('asunto');
             $cuerpo = (string) ($_POST['cuerpo_html'] ?? '');
@@ -283,7 +289,7 @@ final class SubdireccionController extends Controller
             }
             OficiosSub::guardar((int) $o['id'], $asunto, $cuerpo, $this->destinatarioPost(), (array) ($_POST['ccp'] ?? []), (string) $o['serie'], (string) ($o['plantilla'] ?? 'libre'), $datos);
             if ($eligeFirma) {
-                Firmas::elegir((int) $o['id'], $this->post('firmas'), $this->post('firma_consejos') === '1');
+                Firmas::elegir((int) $o['id'], $this->post('firmas'), $this->post('firma_consejos') === '1', $this->tipoPost());
             }
             if ($datos !== null) {
                 $this->anexar((int) $o['id']);
@@ -305,7 +311,7 @@ final class SubdireccionController extends Controller
         $o = $this->oficio($id, false, true);
         $this->vista('sub_ver', ['titulo' => $o['numero_texto'] ?: 'Oficio (borrador)', 'o' => $o, 'historial' => OficiosSub::historial((int) $o['id']),
             'adjuntos' => Database::todas('SELECT id, nombre, bytes FROM ofs_adjuntos WHERE oficio_id = ? ORDER BY id', [(int) $o['id']]),
-            'puedeFirmar' => OficiosAccess::puedeFirmarOficio($o), 'puedeEditar' => OficiosAccess::puedeRedactarOficio($o), 'entregado' => $o['estado'] === 'firmado' && OficiosSub::entregado($o),
+            'puedeFirmar' => OficiosAccess::puedeFirmarOficio($o), 'puedeEditar' => OficiosAccess::puedeRedactarOficio($o), 'mueveFirmas' => Firmas::mueve($o), 'entregado' => $o['estado'] === 'firmado' && OficiosSub::entregado($o),
             'faltaAviso' => OficiosSub::sustitucionSinAviso((int) $o['id']), 'area' => Areas::de((string) $o['serie'])]);
     }
 
@@ -500,7 +506,7 @@ final class SubdireccionController extends Controller
             redirigir('oficios/subdireccion/' . $o['id']);
         }
         $firmantes = Firmas::firmantes($o);
-        $this->vista('sub_firmar', ['firmantes' => $firmantes, 'turno' => Firmas::turno($o), 'puedeEditar' => OficiosAccess::puedeRedactarOficio($o), 'titulo' => 'Firmar ' . $o['numero_texto'], 'o' => $o, 'rfcRegistrado' => OficiosSub::rfcTitular() !== '',
+        $this->vista('sub_firmar', ['firmantes' => $firmantes, 'turno' => Firmas::turno($o), 'pendientes' => count(OficiosSub::enFirma()), 'puedeEditar' => OficiosAccess::puedeRedactarOficio($o), 'titulo' => 'Firmar ' . $o['numero_texto'], 'o' => $o, 'rfcRegistrado' => OficiosSub::rfcTitular() !== '',
             'certificadosSat' => count(OficiosSub::certificadosPem()), 'selloListo' => $o['serie'] !== Areas::SUBDIRECCION || Sello::existe(), 'gsListo' => Rasterizador::ejecutable() !== null]);
     }
 
@@ -651,7 +657,7 @@ final class SubdireccionController extends Controller
             $this->json(['ok' => false, 'error' => 'Demasiados intentos. Espera unos minutos.'], 429);
         }
         if ($lote && $this->post('confirma_lote') !== '1') {
-            $this->json(['ok' => false, 'error' => 'Confirma que todos los oficios son del mismo tipo y se firman en el mismo lugar. Recarga la página si no ves la casilla.'], 422);
+            $this->json(['ok' => false, 'error' => 'Confirma que revisaste los oficios y el lugar de tu firma en cada uno. Recarga la página si no ves la casilla.'], 422);
         }
         @set_time_limit(180);
         try {
@@ -701,6 +707,57 @@ final class SubdireccionController extends Controller
             $this->json(['ok' => true, 'url' => url('oficios/subdireccion/' . $o['id'])]);
         } catch (RuntimeException $e) {
             Audit::record('oficios_sub_firma', 'error', 'Firma autógrafa del oficio #' . $o['id'] . ': ' . $e->getMessage());
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 422);
+        }
+    }
+
+    // ------------------------------------------------------------------ lugar de cada firma, antes de firmar
+
+    public function lugarFirma(string $id): void
+    {
+        $this->redactar();
+        header('Cache-Control: no-store, private');
+        $o = $this->oficio($id, false, true);
+        $mueve = Firmas::mueve($o);
+        if (!$mueve) {
+            redirigir('oficios/subdireccion/' . $o['id']);
+        }
+        $cual = (int) ($_GET['firma'] ?? 0);
+        $cual = in_array($cual, $mueve, true) ? $cual : $mueve[0];
+        $marcas = null;
+        OficiosSub::pdf($o, true, null, $marcas);
+        $firmantes = Firmas::firmantes($o);
+        $otras = [];
+        foreach ($firmantes as $i => $f) {
+            if ($i + 1 !== $cual) {
+                $otras[] = OficiosSub::cajaFirma($o, (array) $marcas, $i + 1) + ['texto' => 'Firma de ' . $f['nombre']];
+            }
+        }
+        $this->vista('sub_lugar_firma', ['titulo' => 'Lugar de la firma · ' . ($o['numero_texto'] ?: 'borrador'), 'o' => $o, 'cual' => $cual, 'mueve' => $mueve, 'firmantes' => $firmantes, 'otras' => $otras,
+            'caja' => OficiosSub::cajaFirma($o, (array) $marcas, $cual), 'movida' => Firmas::lugar($o, $cual) !== null]);
+    }
+
+    public function guardarLugarFirma(string $id): void
+    {
+        $this->redactar();
+        $o = $this->oficio($id, false, true);
+        $cual = (int) $this->post('firma');
+        try {
+            $caja = null;
+            if ($this->post('automatico') !== '1') {
+                $caja = \App\Modules\Titulacion\Services\FirmaArea::area($_POST['area_p'] ?? null, $_POST['area_x'] ?? null, $_POST['area_y'] ?? null, $_POST['area_w'] ?? null, $_POST['area_h'] ?? null);
+                $marcas = null;
+                OficiosSub::pdf($o, true, null, $marcas);
+                $k = 72 / 25.4;
+                if ($caja['p'] >= (int) $marcas['paginas'] || $caja['x'] + $caja['w'] > $marcas['ancho'] * $k + 1 || $caja['y'] + $caja['h'] > $marcas['alto'] * $k + 1) {
+                    throw new RuntimeException('El recuadro debe quedar dentro de las hojas del oficio.');
+                }
+            }
+            Firmas::guardarLugar((int) $o['id'], $cual, $caja, $this->post('version'));
+            Audit::record('oficios_sub', 'correcto', 'Lugar de la firma ' . $cual . ' del oficio #' . $o['id']);
+            flash('exito', $caja === null ? 'La firma vuelve a su lugar automático.' : 'Lugar guardado. Al firmar, solo o en lote, la firma irá ahí.');
+            $this->json(['ok' => true, 'url' => url('oficios/subdireccion/' . $o['id'])]);
+        } catch (RuntimeException $e) {
             $this->json(['ok' => false, 'error' => $e->getMessage()], 422);
         }
     }

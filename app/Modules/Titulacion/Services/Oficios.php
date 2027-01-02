@@ -221,7 +221,7 @@ final class Oficios
             $pdf->MultiCell(0, 5.8, self::l1(ucfirst($examen) . ': ' . self::fecha($a['fecha']) . ', a las ' . $a['hora'] . ' horas, ' . ReglasExamen::en((string) $a['lugar']) . '.'), 0, 'J');
             $pdf->Ln(4);
             $pdf->SetFont('Helvetica', '', 11);
-            $pdf->MultiCell(0, 5.8, self::l1('Le ruego confirmar de recibido desde el enlace del correo que acompaña este oficio, donde también podrá descargar el trabajo escrito. Para el pago del examen definitivo, los trámites deben realizarse fuera del horario de labores de la UAEM.'), 0, 'J');
+            $pdf->MultiCell(0, 5.8, self::l1('Le ruego confirmar de recibido desde el enlace del correo que acompaña este oficio, donde también podrá descargar el trabajo escrito. Para el pago del examen definitivo, los trámites deben realizarse fuera del horario de labores de la UAEMEX.'), 0, 'J');
             // Si el sinodal es el propio Subdirector, el oficio lo firma la Dirección (nadie se cita a sí mismo).
             $caja = self::firmaSubdireccionODireccion($pdf, Autoridades::esSubdirector((string) ($s['email'] ?? '')), ['FACULTAD DE INGENIERÍA']);
             return [$pdf->Output('S'), $caja];
@@ -234,8 +234,8 @@ final class Oficios
         self::cabecera($pdf, 'Ciudad Universitaria, Toluca México; a ' . $hoy, ['subdireccion', self::TIPOS[$clave], $x['nombre']]);
         $pdf->SetFont('Helvetica', 'B', 11);
         if ($clave === 'carta_afinidad') {
-            $sis = Catalogo::sistemas()[$tramite['datos']['datos']['sistema'] ?? 'fi'] ?? 'FI-UAEMéx';
-            foreach (['C. ' . $x['nombre'] . ' (' . $x['cuenta'] . ')', 'PASANTE DE ' . mb_strtoupper($x['carrera']), $sis === 'FI-UAEMéx' ? 'FACULTAD DE INGENIERÍA, UAEMéx' : $sis, 'PRESENTE'] as $l) {
+            $sis = Catalogo::sistemas()[$tramite['datos']['datos']['sistema'] ?? 'fi'] ?? 'FI-UAEMEX';
+            foreach (['C. ' . $x['nombre'] . ' (' . $x['cuenta'] . ')', 'PASANTE DE ' . mb_strtoupper($x['carrera']), $sis === 'FI-UAEMEX' ? 'FACULTAD DE INGENIERÍA, UAEMEX' : $sis, 'PRESENTE'] as $l) {
                 $pdf->Cell(0, 5.5, self::l1($l), 0, 1);
             }
         } else {
@@ -464,7 +464,7 @@ final class Oficios
         $pdf->SetFont('Helvetica', '', 10.5);
         $parrafos($texto['cierre']);
         $caja = $jefatura
-            ? self::firma($pdf, mb_strtoupper($j['nombre']), [$j['cargo'], 'DE LA FACULTAD DE INGENIERÍA, UAEM'], 22.0, 200.0)
+            ? self::firma($pdf, mb_strtoupper($j['nombre']), [$j['cargo'], 'DE LA FACULTAD DE INGENIERÍA, UAEMEX'], 22.0, 200.0)
             : self::firmaSubdireccionODireccion($pdf, $porDireccion, [], 22.0, 200.0);
         return [$pdf->Output('S'), $caja];
     }
@@ -529,7 +529,7 @@ final class Oficios
         $pdf->MultiCell(0, 5.6, self::l1('Por medio del presente, se hace constar que el protocolo de ' . $x['nombre'] . ' (No. Cuenta ' . $x['cuenta'] . ') para la obtención del Título de la Licenciatura en ' . $x['carrera'] . ', titulado «' . $x['titulo'] . '», se encuentra actualmente en proceso de revisión por parte de la comisión revisora correspondiente, a la cual fue turnado desde el día ' . self::fecha($fechaTurno) . '.'), 0, 'J');
         $pdf->Ln(3);
         $pdf->MultiCell(0, 5.6, self::l1('Lo anterior, para los fines académicos y administrativos que a la persona interesada convengan, haciendo constar que el trámite se encuentra en la etapa de revisión correspondiente. Sin otro particular, se extiende el presente para los efectos conducentes.'), 0, 'J');
-        $caja = self::firma($pdf, mb_strtoupper($j['nombre']), [$j['cargo'], 'DE LA FACULTAD DE INGENIERÍA, UAEM']);
+        $caja = self::firma($pdf, mb_strtoupper($j['nombre']), [$j['cargo'], 'DE LA FACULTAD DE INGENIERÍA, UAEMEX']);
         return [$pdf->Output('S'), $caja];
     }
 

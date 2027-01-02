@@ -2,6 +2,14 @@
 /** @var array $cola @var bool $rfcRegistrado @var int $certificadosSat @var bool $selloListo @var bool $gsListo @var array $grupos @var string $lote */
 use App\Modules\Oficios\Services\Listado;
 use App\Core\Auth;
+use App\Modules\Oficios\OficiosAccess;
+use App\Modules\Oficios\Services\Areas;
+use App\Modules\Oficios\Services\Firmas;
+$edita = [];   // se comprueba una vez por área, no por oficio
+$puedeEditar = static function (array $f) use (&$edita): bool {
+    return $edita[$f['serie'] . '|' . (int) Firmas::deSubdireccion($f)] ??= OficiosAccess::puedeRedactarOficio($f);
+};
+$conSello = in_array(Areas::SUBDIRECCION, array_column($cola, 'serie'), true);
 $efirmaOk = \App\Core\FirmaElectronica::autorizada();
 ?>
 <p style="margin:0 0 10px"><a href="<?= e(url('oficios/subdireccion?estado=en_firma')) ?>">← Oficios</a></p>
@@ -35,13 +43,13 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
       <?php endif; ?>
       <tbody<?= $deLote ? ' id="lt-g' . $i . '" class="lote-filas" hidden' : '' ?>>
       <?php foreach ($g['filas'] as $f): $dest = json_decode((string) $f['destinatarios'], true) ?: []; ?>
-        <tr data-id="<?= (int) $f['id'] ?>" data-texto="<?= e(mb_strtolower($f['numero_texto'] . ' ' . $f['asunto'] . ' ' . implode(' ', array_map(static fn($d) => (string) $d['nombre'], $dest)))) ?>">
+        <tr data-id="<?= (int) $f['id'] ?>" data-turno="<?= Firmas::turno($f) ?>" data-texto="<?= e(mb_strtolower($f['numero_texto'] . ' ' . $f['asunto'] . ' ' . implode(' ', array_map(static fn($d) => (string) $d['nombre'], $dest)))) ?>">
           <td><input type="checkbox" class="lt-sel" value="<?= (int) $f['id'] ?>"<?= $marcado ? ' checked' : '' ?> aria-label="Firmar <?= e($f['numero_texto']) ?>"></td>
           <td class="monoespacio"><a href="<?= e(url('oficios/subdireccion/' . (int) $f['id'])) ?>" target="_blank" rel="noopener"><?= e($f['numero_texto']) ?></a></td>
           <td><?= e($f['asunto']) ?></td>
           <td><?= e(implode('; ', array_map(static fn($d) => (string) $d['nombre'], array_slice($dest, 0, 2)))) ?><?= count($dest) > 2 ? ' (+' . (count($dest) - 2) . ')' : '' ?></td>
           <td class="lt-estado texto-suave">Pendiente</td>
-          <td><a href="<?= e(url('oficios/subdireccion/' . (int) $f['id'] . '/editar')) ?>" target="_blank" rel="noopener">Editar</a></td>
+          <td><?php if ($puedeEditar($f)): ?><a href="<?= e(url('oficios/subdireccion/' . (int) $f['id'] . '/editar')) ?>" target="_blank" rel="noopener">Editar</a><?php endif; ?></td>
         </tr>
       <?php endforeach; ?>
       </tbody>
@@ -56,7 +64,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
     <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;cursor:pointer;font-weight:400">
       <input type="radio" name="tipo-firma" value="efirma"<?= $efirmaOk ? ' checked' : ' disabled' ?> style="margin-top:4px"><span><strong>Firma electrónica (e.firma del SAT)</strong><?= $efirmaOk ? '' : ' <span class="chip">Aún no autorizada</span><br><small class="texto-suave">' . e(\App\Core\FirmaElectronica::AVISO) . '</small>' ?></span></label>
     <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;cursor:pointer;font-weight:400">
-      <input type="radio" name="tipo-firma" value="autografa"<?= $efirmaOk ? '' : ' checked' ?> style="margin-top:4px"><span><strong>Firma autógrafa (garabato) con sello</strong><br><small class="texto-suave">Dibujas tu firma una vez y se estampa, con el sello, la trama y el QR, en todos los oficios seleccionados.</small></span></label>
+      <input type="radio" name="tipo-firma" value="autografa"<?= $efirmaOk ? '' : ' checked' ?> style="margin-top:4px"><span><strong>Firma autógrafa (garabato)<?= $conSello ? ' con sello' : '' ?></strong><br><small class="texto-suave">Dibujas tu firma una vez y se estampa, con <?= $conSello ? 'el sello, ' : '' ?>la trama y el QR, en todos los oficios seleccionados, en el lugar que le toca en cada uno.</small></span></label>
   </div>
 </section>
 
@@ -80,14 +88,14 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
 
 
 <section class="card" id="bloque-autografa"<?= $efirmaOk ? ' hidden' : '' ?>>
-  <h3 style="margin:0 0 6px;font-size:16px">Firma autógrafa con sello para la selección</h3>
+  <h3 style="margin:0 0 6px;font-size:16px">Firma autógrafa<?= $conSello ? ' con sello' : '' ?> para la selección</h3>
   <?php if (!$selloListo): ?><p class="texto-suave" style="background:#fffbeb;border:1px solid #f1e1a6;border-radius:8px;padding:10px 12px"><strong>Falta el sello:</strong> cárgalo en <a href="<?= e(url('oficios/subdireccion/configuracion')) ?>">Configuración</a>.</p><?php endif; ?>
   <?php if (!$gsListo): ?><p class="texto-suave" style="background:#fef2f2;border:1px solid #f3c1c1;border-radius:8px;padding:10px 12px">Este servidor no tiene Ghostscript, necesario para quemar la firma en el PDF.</p><?php endif; ?>
   <p style="margin:0 0 10px;background:#f3f8f3;border:1px solid var(--gris-100,#dfe6e0);border-radius:8px;padding:10px 12px">Tu garabato se descarta al firmar, salvo que uses «Guardar este garabato» (opción bajo el lienzo; se guarda cifrado y solo tú lo ves). Cada oficio tarda unos segundos en prepararse.</p>
   <h4 style="margin:0 0 4px;font-size:16px">Dónde quedará tu firma</h4>
-  <p class="texto-suave" style="margin:0 0 8px">Página de la firma de cada oficio seleccionado; el recuadro verde es el lugar del garabato. Toca una para verla grande. </p>
+  <p class="texto-suave" style="margin:0 0 8px">Página de la firma de cada oficio seleccionado; el recuadro verde es el lugar guardado de tu garabato y puede ser distinto en cada uno. Toca una para verla grande o usa «Mover» si alguna no quedó bien.</p>
   <div id="lt-vistas" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-height:560px;overflow:auto;background:#eef1ee;border:1px solid var(--gris-100,#dfe6e0);border-radius:10px;padding:12px;margin-bottom:12px"></div>
-  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;margin-bottom:12px"><input type="checkbox" id="lt-confirma" style="margin-top:4px"><span>Confirmo que todos los oficios seleccionados son <strong>del mismo tipo</strong> y se firman <strong>en el mismo lugar</strong>.</span></label>
+  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px;padding:10px 12px;margin-bottom:12px"><input type="checkbox" id="lt-confirma" style="margin-top:4px"><span>Revisé los oficios seleccionados y <strong>el lugar de mi firma en cada uno</strong>.</span></label>
   <div style="display:grid;gap:10px;max-width:640px">
     <canvas id="pad-firma" style="width:100%;height:190px;border:2px dashed var(--gris-300,#cbd5e1);border-radius:10px;background:#fff;display:block"></canvas>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-mini" type="button" id="pad-borrar">Borrar</button>
@@ -221,7 +229,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
   if (lib) lib.GlobalWorkerOptions.workerSrc = <?= json_js(url('assets/vendor/pdfjs/pdf.worker.min.js')) ?>;
   function pintar(t) {
     var hoja = t.querySelector('.lt-hoja');
-    return fetch(base + t.dataset.id + '/pdf', { credentials: 'same-origin' }).then(function (r) {
+    return fetch(base + t.dataset.id + '/pdf', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error();
       var c = JSON.parse(r.headers.get('X-Firma-Caja') || 'null');
       return r.arrayBuffer().then(function (b) { return lib.getDocument({ data: new Uint8Array(b) }).promise; }).then(function (doc) {
@@ -249,6 +257,13 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
     }
   }
   var ojo = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting && !x.target.dataset.lista) { espera.push(x.target); } }); atender(); }, { root: vistas, rootMargin: '150px' });
+  // Al volver de «Mover», se dibuja otra vez la hoja y se confirma de nuevo.
+  var movidas = [];
+  window.addEventListener('focus', function () {
+    if (!movidas.length) return;
+    movidas.forEach(function (t) { delete t.dataset.lista; if (espera.indexOf(t) === -1) espera.push(t); });
+    movidas = []; confirma.checked = false; atender();
+  });
   window.ltVistas = function () {
     var elegidas = filas.filter(function (f) { return sel(f).checked; }), ids = elegidas.map(function (f) { return f.getAttribute('data-id'); }).join(',');
     if (ids === clave) return;
@@ -257,11 +272,15 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
     elegidas.forEach(function (f) {
       var id = f.getAttribute('data-id');
       if (!tarjetas[id]) {
-        var a = document.createElement('a'); a.href = base + id + '/pdf'; a.target = '_blank'; a.rel = 'noopener'; a.dataset.id = id; a.className = 'lt-vista'; a.style.cssText = 'display:block;color:inherit;text-decoration:none;font-size:14px';
+        var t = document.createElement('div'); t.dataset.id = id; t.className = 'lt-vista'; t.style.fontSize = '14px';
+        var a = document.createElement('a'); a.href = base + id + '/pdf'; a.target = '_blank'; a.rel = 'noopener'; a.style.cssText = 'display:block;color:inherit;text-decoration:none';
+        var mv = document.createElement('a'); mv.href = base + id + '/lugar-firma?firma=' + f.getAttribute('data-turno'); mv.target = '_blank'; mv.rel = 'noopener'; mv.textContent = 'Mover'; mv.style.cssText = 'display:inline-block;padding:10px 0';
+        mv.setAttribute('aria-label', 'Mover mi firma en ' + f.cells[1].textContent.trim());
+        mv.addEventListener('click', function () { movidas.push(t); });
         var h = document.createElement('div'); h.className = 'lt-hoja'; h.style.cssText = 'position:relative;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);min-height:190px;padding:0';
         h.textContent = 'Cargando…';
         var n = document.createElement('strong'); n.textContent = f.cells[1].textContent.trim(); n.style.cssText = 'display:block;margin-top:4px;word-break:break-word';
-        a.appendChild(h); a.appendChild(n); a.appendChild(document.createElement('small')); tarjetas[id] = a;
+        a.appendChild(h); a.appendChild(n); a.appendChild(document.createElement('small')); t.appendChild(a); t.appendChild(mv); tarjetas[id] = t;
       }
       marco.appendChild(tarjetas[id]);
     });
@@ -277,9 +296,9 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
     var elegidas = filas.filter(function (f) { return sel(f).checked; });
     document.getElementById('lt-progreso').hidden = false;
     if (!elegidas.length) { msg('Selecciona al menos un oficio.', true); return; }
-    if (!confirma.checked) { msg('Revisa las páginas de firma y marca la casilla: todos deben ser del mismo tipo y firmarse en el mismo lugar.', true); confirma.focus(); return; }
+    if (!confirma.checked) { msg('Revisa el lugar de tu firma en cada oficio y marca la casilla.', true); confirma.focus(); return; }
     if (!pad || pad.vacio()) { msg('Dibuja tu firma o captúrala con el celular.', true); return; }
-    if (!confirm('Se firmarán ' + elegidas.length + ' oficio(s) con tu firma autógrafa y el sello. ¿Continuar?')) return;
+    if (!confirm('Se firmarán ' + elegidas.length + ' oficio(s) con tu firma autógrafa. ¿Continuar?')) return;
     var png = pad.png(), i = 0, hechos = 0, fallos = [];
     btnAu.disabled = true; confirma.disabled = true; stopAu.hidden = false; stopAu.disabled = false; detener = false;
     barra.max = elegidas.length; barra.value = 0;
@@ -287,8 +306,8 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada();
       if (detener || i >= elegidas.length) return Promise.resolve();
       var fila = elegidas[i++], id = fila.getAttribute('data-id');
       ponerEstado(fila, 'Estampando…');
-      return post(base + id + '/firma/autografa', { trazo_png: png, confirma_lote: '1' }).then(function () {
-        hechos++; ponerEstado(fila, 'Firmado', '#166534'); sel(fila).checked = false; sel(fila).disabled = true;
+      return post(base + id + '/firma/autografa', { trazo_png: png, confirma_lote: '1' }).then(function (d) {
+        hechos++; ponerEstado(fila, d.sigue ? 'Firmado; sigue ' + d.sigue : 'Firmado', '#166534'); sel(fila).checked = false; sel(fila).disabled = true;
       }).catch(function (e) {
         fallos.push(e.message); ponerEstado(fila, 'Error: ' + e.message, '#b91c1c');
         if (hechos === 0 && fallos.length >= 2) detener = true;

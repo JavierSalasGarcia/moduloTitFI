@@ -171,7 +171,7 @@
       d.style.cssText = 'position:absolute;border:1px dashed #64748b;background:rgba(100,116,139,.18);pointer-events:none;box-sizing:border-box';
       d.style.left = (a.x * pg.esc) + 'px'; d.style.top = (a.y * pg.esc) + 'px'; d.style.width = (a.w * pg.esc) + 'px'; d.style.height = (a.h * pg.esc) + 'px';
       var s = document.createElement('span');
-      s.textContent = 'Firmó ' + (a.nombre || '');
+      s.textContent = a.texto || 'Firmó ' + (a.nombre || '');
       s.style.cssText = 'position:absolute;left:3px;top:1px;font:10px sans-serif;color:#334155;max-width:calc(100% - 6px);max-height:100%;overflow:hidden';
       d.appendChild(s); pg.capa.appendChild(d);
     }

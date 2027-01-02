@@ -15,7 +15,8 @@ use App\Core\Database;
 final class NumeroOficio
 {
     public const SERIES = ['subdireccion' => 'Subdirección Académica', 'jefatura' => 'Evaluación Profesional y Grado'];
-    public const FORMATOS = ['subdireccion' => 'ACAD/FI/{n}/{AAAA}', 'jefatura' => 'FI/DEPyG/{n}/{AAAA}'];
+    public const FORMATOS = ['subdireccion' => 'ACAD/FI/{n}/{AAAA}', 'jefatura' => 'FI/DEPyG/{n}/{AAAA}',
+        'sa_com' => 'SA/COM/{n}/{AAAA}', 'sa_const' => 'SA/CONST/{n}/{AAAA}'];   // comisiones y constancias de la Subdirección (Oficios\Services\Firmas)
 
     public static function formato(string $serie): string
     {

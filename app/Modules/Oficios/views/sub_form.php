@@ -1,5 +1,5 @@
 <?php
-/** @var ?array $o @var array{nombre:string,cargo:string,correo:string} $dest @var array $copias @var array $areas @var string $plantilla @var array $datos @var array $anexos @var array $firmas @var string $firma @var bool $consejos */
+/** @var ?array $o @var array{nombre:string,cargo:string,correo:string} $dest @var array $copias @var array $areas @var string $plantilla @var array $datos @var array $anexos @var array $firmas @var string $firma @var bool $consejos @var array $tipos @var string $tipo */
 use App\Core\Auth;
 use App\Modules\Oficios\Services\Plantillas;
 $esJus = $plantilla === Plantillas::JUSTIFICANTE;
@@ -46,7 +46,10 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
   <?php elseif (!$o): ?><input type="hidden" name="serie" value="<?= e((string) array_key_first($areas)) ?>">
   <?php endif; ?>
   <?php if ($firmas && !$esJus): ?>
-    <div id="quien-firma" style="margin-bottom:14px"><label for="firmas">Quién firma</label>
+    <div id="quien-firma" style="margin-bottom:14px"><label for="tipo">Tipo de documento</label>
+      <select id="tipo" name="tipo"><?php foreach ($tipos as $k => $t): ?><option value="<?= e($k) ?>"<?= $tipo === $k ? ' selected' : '' ?>><?= e($t) ?></option><?php endforeach; ?></select>
+      <p class="texto-suave" style="margin:4px 0 14px;font-size:14px">Define la serie del número. Si firma primero la Dirección, lleva el folio de la Dirección.</p>
+      <label for="firmas">Quién firma</label>
       <select id="firmas" name="firmas"><?php foreach ($firmas as $k => $t): ?><option value="<?= e($k) ?>"<?= $firma === $k ? ' selected' : '' ?>><?= e($t) ?></option><?php endforeach; ?></select>
       <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px;min-height:40px"><input type="checkbox" name="firma_consejos" value="1"<?= $consejos ? ' checked' : '' ?>> Firman como Secretario y Presidente de los H. H. Consejos Académico y de Gobierno</label>
       <p class="texto-suave" style="margin:4px 0 0;font-size:14px">Con dos firmas, la segunda persona lo recibe cuando ya firmó la primera.<?= $o && $o['numero'] ? ' El oficio conserva su número: solo aparecen las opciones que lo permiten.' : '' ?></p></div>

@@ -65,7 +65,7 @@ final class Areas
             if ($firmante === null && $serie !== self::SUBDIRECCION) {
                 continue;   // sin titular vigente no hay quien firme: el área no aparece
             }
-            $siglas = isset($carreraDe[$clave]) ? (Catalogo::carreras()[$carreraDe[$clave]]['siglas'][0] ?? '') : self::siglasDe((string) $d['nombre']);
+            $siglas = isset($carreraDe[$clave]) ? (Catalogo::carreras()[$carreraDe[$clave]]['siglas'][0] ?? '') : ($clave === 'direccion' ? 'DIR' : self::siglasDe((string) $d['nombre']));
             $areas[$serie] = [
                 'serie' => $serie, 'clave' => $clave, 'departamento_id' => (int) $d['id'], 'nombre' => (string) $d['nombre'], 'siglas' => $siglas,
                 'firmante' => $firmante, 'cargo' => self::cargo((string) $d['nombre'], $firmante),

@@ -65,7 +65,7 @@ final class Catalogo
     /** @return array<string,string> */
     public static function sistemas(): array
     {
-        return ['fi' => 'FI-UAEMéx', 'ui' => 'UI-CUI', 'cesu' => 'CESU', 'cutv' => 'CUTV', 'uif' => 'UIF'];
+        return ['fi' => 'FI-UAEMEX', 'ui' => 'UI-CUI', 'cesu' => 'CESU', 'cutv' => 'CUTV', 'uif' => 'UIF'];
     }
 
     /**
@@ -152,11 +152,11 @@ final class Catalogo
             ],
             'egel' => [
                 'nombre' => 'Examen General de Egreso (EGEL)', 'tipo' => 'sin_trabajo', 'art' => 'Art. 29, REP',
-                'resumen' => 'Presentas el EGEL Plus del CENEVAL en sede UAEM y obtienes Desempeño Satisfactorio o Sobresaliente.',
+                'resumen' => 'Presentas el EGEL Plus del CENEVAL en sede UAEMEX y obtienes Desempeño Satisfactorio o Sobresaliente.',
                 'requisitos' => [
                     'Disponible para Ingeniería Civil, Mecánica, en Computación y en Electrónica, las licenciaturas de la Facultad con EGEL (las que trae la solicitud oficial).',
                     'Tramitar la solicitud en el Departamento de Evaluación Profesional antes de presentar el examen.',
-                    'Presentar el EGEL en sede UAEM.',
+                    'Presentar el EGEL en sede UAEMEX.',
                     'Obtener testimonio de Desempeño Satisfactorio o Sobresaliente.',
                     'Si el resultado es «Aún no satisfactorio» cuenta como evaluación aplazada; puedes pedir una segunda y última vez después de seis meses.',
                 ],
@@ -383,7 +383,7 @@ final class Catalogo
     {
         $titulo = fn(string $h = 'Título', string $label = 'Título del trabajo') => ['k' => 'titulo', 'h' => $h, 'label' => $label, 'tipo' => 'area', 'filas' => 2, 'max' => 400, 'req' => true, 'tema' => true, 'ayuda' => 'Especifica claramente el qué, es decir, el objeto de estudio.'];
         $asesor = [
-            ['k' => 'asesor', 'h' => 'Asesor', 'label' => 'Asesor (adscrito a la UAEM): nombre', 'tipo' => 'texto', 'max' => 160, 'req' => true, 'prof' => 'asesor', 'ayuda' => 'Escribe el nombre o el correo: si está registrado se completan solos. Si no, captura ambos; le llegará un correo para firmar tu protocolo.'],
+            ['k' => 'asesor', 'h' => 'Asesor', 'label' => 'Asesor (adscrito a la UAEMEX): nombre', 'tipo' => 'texto', 'max' => 160, 'req' => true, 'prof' => 'asesor', 'ayuda' => 'Escribe el nombre o el correo: si está registrado se completan solos. Si no, captura ambos; le llegará un correo para firmar tu protocolo.'],
             ['k' => 'asesor_correo', 'label' => 'Asesor: correo electrónico', 'tipo' => 'email', 'max' => 120, 'req' => true, 'prof_correo' => 'asesor'],
             ['k' => 'asesor_grado', 'label' => 'Asesor: grado (Dr., Mtra., Ing.…)', 'tipo' => 'texto', 'max' => 30, 'req' => true, 'prof_grado' => 'asesor'],
             ['k' => 'asesor_genero', 'label' => 'Asesor: género', 'tipo' => 'select', 'opciones' => ['masculino' => 'Masculino', 'femenino' => 'Femenino'], 'req' => true, 'prof_genero' => 'asesor'],
@@ -492,7 +492,7 @@ final class Catalogo
     {
         $d = [
             self::doc('cert_bachillerato', 'Certificado de estudios de bachillerato'),
-            self::doc('const_autenticacion', 'Constancia de autenticación de bachillerato', 'Se tramita en la escuela donde cursaste el bachillerato.', 'Solo si tus estudios de bachillerato no fueron en instituciones dependientes o incorporadas a la UAEM.'),
+            self::doc('const_autenticacion', 'Constancia de autenticación de bachillerato', 'Se tramita en la escuela donde cursaste el bachillerato.', 'Solo si tus estudios de bachillerato no fueron en instituciones dependientes o incorporadas a la UAEMEX.'),
             self::doc('acta_nacimiento', 'Acta de nacimiento', 'Copia certificada vigente (del año en curso).'),
             self::doc('curp', 'CURP', 'Debe mostrar la leyenda «Validada por el Registro Civil».'),
         ];
@@ -502,8 +502,8 @@ final class Catalogo
         $d[] = self::doc('no_adeudo_biblioteca_fi', 'Constancia de no adeudo a la Biblioteca de la Facultad', 'El recibo de pago se tramita en Servicios Escolares de la Facultad; la constancia, en la Biblioteca.');
         $d[] = self::doc('no_adeudo_biblioteca_central', 'Constancia de no adeudo a la Biblioteca Central');
         $d[] = self::doc('contra_recibo_donacion', 'Contra-recibo de la donación de libros a la Biblioteca de la Facultad', 'Dona un ejemplar de la lista «Libros para donación». Cómpralo con tiempo: puedes donarlo antes, aunque no te titules ese año; la Biblioteca guarda el registro y no caduca. La Biblioteca te entrega el documento en papel: escanéalo y súbelo aquí.');
-        $d[] = self::doc('no_adeudo_control_escolar', 'Constancia de no adeudo a la Dirección de Servicios Escolares de la UAEM', 'Se solicita en el Portal de alumnos: controlescolar.uaemex.mx.');
-        $d[] = self::doc('recibo_no_adeudo_uaem', 'Recibo de no adeudo a la UAEM', 'Se solicita en el Portal de alumnos de Servicios Escolares.');
+        $d[] = self::doc('no_adeudo_control_escolar', 'Constancia de no adeudo a la Dirección de Servicios Escolares de la UAEMEX', 'Se solicita en el Portal de alumnos: controlescolar.uaemex.mx.');
+        $d[] = self::doc('recibo_no_adeudo_uaem', 'Recibo de no adeudo a la UAEMEX', 'Se solicita en el Portal de alumnos de Servicios Escolares.');
         $d[] = self::doc('datos_titulo', 'Formato de datos personales (para el título)', 'La plataforma lo llena con tus datos; lo firmas con tu garabato.', null, 'datos_titulo');
         $d[] = self::doc('comprobante_egresados', 'Comprobante del sistema de Seguimiento de Egresados', 'Se obtiene en alumniversitario.uaemex.mx/1dae.php.');
         if ($dictamen) {
@@ -586,11 +586,11 @@ final class Catalogo
                     self::doc('cert_licenciatura', 'Certificado total de estudios de licenciatura'),
                     self::doc('cert_servicio_social', 'Certificado de servicio social'),
                 ],
-                'presencial' => ['Tres fotografías tamaño óvalo miñón, papel mate, de frente y ropa clara; los hombres con corbata (solo sistema dependiente FI-UAEMéx).'],
+                'presencial' => ['Tres fotografías tamaño óvalo miñón, papel mate, de frente y ropa clara; los hombres con corbata (solo sistema dependiente FI-UAEMEX).'],
             ];
             $etapas[] = [
                 'clave' => 'ceneval', 'titulo' => 'Registro y resultado del EGEL', 'tipo' => 'captura',
-                'descripcion' => 'Registra tu examen en sede UAEM, preséntalo y sube tu resultado. Un resultado «Aún no satisfactorio» cuenta como evaluación aplazada.',
+                'descripcion' => 'Registra tu examen en sede UAEMEX, preséntalo y sube tu resultado. Un resultado «Aún no satisfactorio» cuenta como evaluación aplazada.',
                 'campos' => [
                     ['k' => 'fecha_examen', 'label' => 'Fecha en que presentaste el EGEL', 'tipo' => 'fecha', 'req' => true],
                     ['k' => 'testimonio', 'label' => 'Testimonio de desempeño obtenido', 'tipo' => 'select', 'opciones' => ['satisfactorio' => 'Desempeño Satisfactorio (DS)', 'sobresaliente' => 'Desempeño Sobresaliente (DSS)', 'aun_no' => 'Aún no satisfactorio'], 'req' => true],

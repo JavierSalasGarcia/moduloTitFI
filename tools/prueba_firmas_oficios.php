@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 /**
- * Quién firma los oficios de la Subdirección, segunda firma y folios de la Dirección, contra la base LOCAL (docs/OFICIOS.md).
+ * Quién firma los oficios de la Subdirección, segunda firma, lugar de cada firma, folios de la Dirección y series de comisiones y constancias, contra la base LOCAL (docs/OFICIOS.md).
  * Uso: php tools/prueba_firmas_oficios.php [carpeta donde dejar los PDF]
  * Crea personas y oficios ficticios, no manda correo y borra todo al terminar (también regresa los contadores).
  */
@@ -66,9 +66,9 @@ ob_start();
 imagepng($img);
 $trazo = FirmaAutografa::limpiarTrazo((string) ob_get_clean());
 $ids = [];
-$nuevo = static function (string $modo, bool $consejos = false) use (&$ids, $marca): int {
+$nuevo = static function (string $modo, bool $consejos = false, ?string $tipo = null) use (&$ids, $marca): int {
     $id = OficiosSub::guardar(null, 'Oficio de prueba ' . $marca, '<p>Texto de prueba del oficio.</p>', ['nombre' => 'Dra. Persona Externa', 'cargo' => 'Otra institución', 'correo' => '']);
-    Firmas::elegir($id, $modo, $consejos);
+    Firmas::elegir($id, $modo, $consejos, $tipo);
     return $ids[] = $id;
 };
 $pdf = static function (string $n, string $b) use ($carpeta): void {
@@ -84,7 +84,7 @@ try {
     Database::ejecutar('DELETE FROM tit_oficio_series WHERE serie = ?', [$dir]);
     $anio = (int) date('Y');
     $uno = 100;
-    while (NumeroOficio::usado("FI/D/$uno/$anio")) {
+    while (NumeroOficio::usado("FI/DIR/$uno/$anio")) {
         $uno++;
     }
     $soy('asi');
@@ -96,7 +96,7 @@ try {
     $ok('solo la Dirección: serie de la Dirección y la asistente lo sigue editando', $o['serie'] === $dir && OficiosAccess::puedeRedactarOficio($o) && in_array($a, array_map('intval', array_column(OficiosSub::lista(), 'id')), true));
     $ok('firma como Presidente de los H. H. Consejos', Firmas::firmantes($o)[0]['cargo'][0] === 'PRESIDENTE DE LOS H. H. CONSEJOS ACADÉMICO Y DE GOBIERNO');
     $o = OficiosSub::enviarAFirma($a);
-    $ok('el folio de la Dirección empieza en 100: ' . $o['numero_texto'], $o['numero_texto'] === "FI/D/$uno/$anio");
+    $ok('el folio de la Dirección empieza en 100: ' . $o['numero_texto'], $o['numero_texto'] === "FI/DIR/$uno/$anio");
     $soy('sub');
     $ok('no aparece en «Por firmar» del Subdirector', !in_array($a, array_map('intval', array_column(OficiosSub::enFirma(), 'id')), true) && !OficiosAccess::puedeFirmarOficio($o));
     $soy('dir');
@@ -105,7 +105,7 @@ try {
     $soy('asi');
     $ok('con número ya no cambia de serie', str_contains($falla(static fn() => Firmas::elegir($a, 'subdireccion', false)), 'ya tiene el número') && OficiosSub::obtener($a)['serie'] === $dir);
     OficiosSub::cancelar($a, 'prueba');
-    $ok('un número cancelado no se repite', OficiosSub::enviarAFirma($b = $nuevo('direccion_avanzados'))['numero_texto'] === 'FI/D/' . ($uno + 1) . "/$anio");
+    $ok('un número cancelado no se repite', OficiosSub::enviarAFirma($b = $nuevo('direccion_avanzados'))['numero_texto'] === 'FI/DIR/' . ($uno + 1) . "/$anio");
 
     // Subdirección y Dirección
     $soy('asi');
@@ -138,6 +138,60 @@ try {
     $soy('dir');
     OficiosSub::devolver($c, 'Corregir el nombre');
     $ok('si el Director lo devuelve, se firma de nuevo desde el principio', Firmas::turno(OficiosSub::obtener($c)) === 1);
+
+    // Comisiones y constancias: serie propia, sin repetir el número aunque coincida con el de ACAD/FI
+    $soy('asi');
+    foreach (['comision' => ['sa_com', 'SA/COM/'], 'constancia' => ['sa_const', 'SA/CONST/']] as $tipo => [$serie, $pre]) {
+        Database::ejecutar('DELETE FROM tit_oficio_series WHERE serie = ?', [$serie]);
+        $acad = NumeroOficio::siguiente('subdireccion');
+        $n = NumeroOficio::siguiente($serie);
+        $x = OficiosSub::enviarAFirma($i1 = $nuevo('subdireccion_direccion', true, $tipo));
+        $ok("$tipo: folio " . $x['numero_texto'] . ' y serie de firma de la Subdirección', $x['numero_texto'] === $pre . sprintf('%03d', $n) . "/$anio" && $x['serie'] === 'subdireccion' && NumeroOficio::siguiente('subdireccion') === $acad);
+        $ok("$tipo: con número no cambia de tipo", str_contains($falla(static fn() => Firmas::elegir($i1, 'subdireccion', false, 'oficio')), 'Ya tiene el número') && array_keys(Firmas::tipos($x)) === [$tipo]);
+        OficiosSub::cancelar($i1, 'prueba');
+        $ok("$tipo: el número cancelado no se reutiliza", (int) OficiosSub::enviarAFirma($nuevo('subdireccion', false, $tipo))['numero'] === $n + 1);
+    }
+    $ok('comisión que firma primero el Director: folio FI/DIR', str_starts_with((string) OficiosSub::enviarAFirma($nuevo('direccion', true, 'comision'))['numero_texto'], 'FI/DIR/'));
+    $mismo = OficiosSub::enviarAFirma($nuevo('subdireccion'));
+    NumeroOficio::adelantar('sa_com', $anio, (int) $mismo['numero'] - 1);
+    $ok('el mismo número puede existir en ACAD/FI y en SA/COM', (int) OficiosSub::enviarAFirma($nuevo('subdireccion', false, 'comision'))['numero'] >= (int) $mismo['numero']);
+    $ok('si se edita sin indicar el tipo, se conserva', (static function () use ($nuevo): bool {
+        $i = $nuevo('subdireccion', false, 'constancia');
+        Firmas::elegir($i, 'subdireccion_direccion', true);
+        return Firmas::tipo(OficiosSub::obtener($i)) === 'constancia';
+    })());
+
+    // Lugar de cada firma
+    $l = $nuevo('subdireccion_direccion', true, 'comision');
+    $o = OficiosSub::enviarAFirma($l);
+    $marcas = null;
+    OficiosSub::pdf($o, true, null, $marcas);
+    $auto = [OficiosSub::cajaFirma($o, $marcas, 1), OficiosSub::cajaFirma($o, $marcas, 2)];
+    $caja = ['p' => 0, 'x' => 380.0, 'y' => 250.0, 'w' => 150.0, 'h' => 60.0];
+    $ok('quien redacta puede colocar las dos firmas', Firmas::mueve($o) === [1, 2]);
+    $ok('con otra versión del oficio no guarda', $falla(static fn() => Firmas::guardarLugar($l, 2, $caja, '2000-01-01 00:00:00')) !== '');
+    Firmas::guardarLugar($l, 2, $caja, (string) $o['actualizado_en']);
+    $o = OficiosSub::obtener($l);
+    $ok('se guarda el lugar de la segunda y la primera no se mueve', OficiosSub::cajaFirma($o, $marcas, 2) == $caja && OficiosSub::cajaFirma($o, $marcas, 1) === $auto[0]);
+    $soy('dir');
+    $ok('el Director todavía mueve solo la suya', Firmas::mueve($o) === [2]);
+    $soy('otro');
+    $ok('otra área no mueve nada', Firmas::mueve($o) === []);
+    $soy('sub');
+    Firmas::primera($o, $trazo);
+    $o = OficiosSub::obtener($l);
+    $ok('después de la primera firma se conserva el lugar y la primera ya no se mueve', Firmas::lugar($o, 2) == $caja && Firmas::mueve($o) === [2]);
+    $soy('dir');
+    $ok('en el lote, a la segunda persona le toca su propio lugar', OficiosSub::cajaFirma(array_values(array_filter(OficiosSub::enFirma(), static fn(array $f): bool => (int) $f['id'] === $l))[0], $marcas) == $caja);
+    $pdf('lugar_movido', OficiosSub::pdfAutografa($o, $trazo));
+    Firmas::guardarLugar($l, 2, null, (string) $o['actualizado_en']);
+    $o = OficiosSub::obtener($l);
+    $ok('puede volver al lugar automático sin perder la primera firma', OficiosSub::cajaFirma($o, $marcas, 2) === $auto[1] && Firmas::turno($o) === 2 && Firmas::tipo($o) === 'comision');
+    Firmas::guardarLugar($l, 2, $caja, (string) $o['actualizado_en']);
+    $soy('asi');
+    OficiosSub::guardar($l, 'Oficio corregido ' . $marca, '<p>Otro texto.</p>', ['nombre' => 'Dra. Persona Externa', 'cargo' => '', 'correo' => '']);
+    $o = OficiosSub::obtener($l);
+    $ok('al cambiar el texto la firma vuelve a su lugar automático y conserva el tipo', Firmas::lugar($o, 2) === null && Firmas::tipo($o) === 'comision');
 
     // Oficio normal
     $soy('sub');

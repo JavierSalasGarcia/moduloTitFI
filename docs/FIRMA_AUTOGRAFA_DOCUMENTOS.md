@@ -56,9 +56,10 @@ corregir firma y altas y bajas. Una pantalla de firma nueva solo agrega el botó
 
 ## Oficios: lugar fijo, lote y corrección
 
-- El garabato va centrado sobre el nombre de quien firma (`OficiosSub::cajaFirma`); el sello lo acompaña. Altas y bajas también tienen lugar fijo.
+- El garabato va centrado sobre el nombre de quien firma (`OficiosSub::cajaFirma`), o donde se haya guardado antes de firmar (`/{id}/lugar-firma`, `Firmas::lugar`); el sello lo acompaña
+  y, con dos firmas, se queda entre las dos. Altas y bajas también tienen lugar fijo.
 - **Lote** (`/oficios/subdireccion/firmar-lote`): miniatura de la página de firma de cada oficio seleccionado con su recuadro (la vista previa
-  responde `X-Firma-Caja`; se cargan solo las visibles) y casilla obligatoria de que son del mismo tipo y lugar; el servidor la exige
+  responde `X-Firma-Caja`; se cargan solo las visibles) y casilla obligatoria de que se revisó el lugar de la firma en cada uno; pueden ser de distinto tipo y lugar, también para quien firma en segundo turno. «Mover» abre el lugar de esa firma. El servidor exige la casilla
   (`confirma_lote`). Cambiar la selección la desmarca.
 - **Corregir firma** (`/{id}/corregir-firma`): quien firma mueve el recuadro (`ofs_oficios.firma_caja`) y firma de nuevo con el mismo número y
   código. El PDF anterior se conserva en `storage/oficios_sub` y su huella y archivo quedan en el historial como versión anulada;

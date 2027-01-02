@@ -68,7 +68,7 @@ foreach ($etapas as $et) {
               <?php foreach ($m['variantes'] as $v => $et): ?>
                 <label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0"><input type="radio" name="variante" value="<?= e($v) ?>" required> <span><?= e($et) ?></span></label>
               <?php endforeach; ?>
-              <span class="ayuda-form">El resultado solo es reconocido si presentas el EGEL en sede UAEM.</span>
+              <span class="ayuda-form">El resultado solo es reconocido si presentas el EGEL en sede UAEMEX.</span>
             </fieldset>
           <?php endif; ?>
           <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="acepto" value="1" required>
@@ -145,7 +145,7 @@ foreach ($etapas as $et) {
         <li>Expedición de título: $<?= number_format($costos['titulo']) ?></li>
         <li>Cada constancia de no adeudo: $<?= number_format($costos['constancia']) ?></li>
       </ul>
-      <p class="texto-secundario" style="font-size:14px">Sujetos a cambio según lo determine la UAEM.</p>
+      <p class="texto-secundario" style="font-size:14px">Sujetos a cambio según lo determine la UAEMEX.</p>
     </section>
   </aside>
 </div>
