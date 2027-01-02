@@ -759,3 +759,6 @@ vertical en celular y al horizontal en computadora; los PDF muestran los dos bot
 ### Oficios: borradores compartidos (2027-01-01, migración 154)
 - `/oficios/subdireccion/borradores`: el Subdirector y su asistente editan en la hoja, con guardado automático, versiones, aviso de lo que cambió la otra persona, búsqueda por texto y filtro por acta.
   Un oficio libre admite fecha fija, que decide la leyenda y el año del folio. `docs/OFICIOS.md`, «Borradores». MCP 1.22.0.
+### Oficios: firma en lote, lugar de la firma e implicados (2027-01-02, migración 155)
+- Firman en lote solo los titulares de la Subdirección Académica, la Dirección y Estudios Avanzados. En lo hecho en Traza el lugar de cada firma viene por diseño; en un PDF subido a `/firmas` lo elige cada firmante.
+- Un oficio guarda a quién le llega al quedar la última firma (`Oficios/Services/Implicados`, `ofs_entregas`), con búsqueda de correos por nombre. `docs/OFICIOS.md`, «Implicados». MCP 1.23.0.

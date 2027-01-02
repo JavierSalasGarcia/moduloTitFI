@@ -80,7 +80,10 @@
     e.preventDefault();
     guardar().then(function (ok) {
       if (!ok) { alert('Primero hay que resolver lo que falta por guardar.'); return; }
-      var sin = form && $('dest-correo').value.trim() === '' ? 'El destinatario no tiene correo: habrá que entregárselo por otro medio. ' : '';
+      var sin = '', filas = $('imp-filas') ? Array.prototype.map.call($('imp-filas').children, function (f) { var i = f.querySelectorAll('input'); return [i[0].value.trim(), i[1].value.trim()]; }).filter(function (p) { return p[0]; }) : [];
+      var faltan = filas.filter(function (p) { return !p[1]; }).map(function (p) { return p[0]; });
+      if (faltan.length) sin = 'Sin correo, así que no les llegará por ese medio: ' + faltan.join(', ') + '. ';
+      else if (form && !filas.length && $('dest-correo').value.trim() === '') sin = 'El destinatario no tiene correo: habrá que entregárselo por otro medio. ';
       if (confirm(sin + 'Tomará su número de oficio y pasará a firma. ¿Enviar?')) { salir = true; env.submit(); }
     });
   });

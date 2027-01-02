@@ -43,6 +43,9 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 - **Trato en los oficios:** el grado si se conoce; si no, «Profr.» o «Profra.» según el sexo registrado; si tampoco se conoce, solo el
   nombre. Nunca «Profr(a).».
 - Los oficios se consultan en «Avisos y eventos → Oficios». La trama que protege la firma se aplica al firmar, no antes.
+- **Lugar de la firma** (2-ene-2027): todo lo hecho en Traza trae por diseño el lugar de cada firmante; quien emite no lo indica. En los PDF que se suben ya hechos, cada firmante elige dónde
+  firma y sin eso no se firma. Firman en lote el Subdirector, el Director y la Coordinadora de Estudios Avanzados, nadie más.
+- **Entrega** (2-ene-2027): ya firmados, oficios, comisiones y constancias llegan al buzón de cada implicado. Antes se buscan sus correos, para que se sepa a quién le van a llegar.
 - **Firmar varios oficios juntos** (1-ene-2027; sustituye a «mismo tipo y mismo lugar»): cada oficio guarda el lugar de cada firma, para no abrirlos uno por uno.
   Quien firma ve las miniaturas y confirma que las revisó.
 - **Borradores compartidos** (1-ene-2027): el Subdirector y su asistente los ven y editan en la misma pantalla, cada quien ve lo que cambió la otra persona, se pegan tablas, se buscan, y

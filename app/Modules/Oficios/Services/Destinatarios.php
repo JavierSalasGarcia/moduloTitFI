@@ -333,10 +333,10 @@ final class Destinatarios
         return $r ? json_encode($r, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : null;
     }
 
-    /** Destinatarios más las copias c.c.p. que van a la bandeja, para decidir quién ve el oficio firmado. */
+    /** Destinatarios, implicados y las copias c.c.p. que van a la bandeja, para decidir quién ve el oficio firmado. */
     public static function conCopias(array $o): array
     {
-        $r = (array) ($o['dest'] ?? []);
+        $r = [...(array) ($o['dest'] ?? []), ...Implicados::de($o)];
         foreach (self::copias($o['ccp'] ?? null) as $c) {
             if (!empty($c['bandeja'])) {
                 $r[] = $c;

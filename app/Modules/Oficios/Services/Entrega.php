@@ -16,6 +16,9 @@ use Throwable;
  */
 final class Entrega
 {
+    /** Solo para pruebas: recibe (para, cc, asunto, texto, adjuntos) y devuelve si «salió»; con él no se envía ningún correo. */
+    public static ?\Closure $prueba = null;
+
     /** @return string 'enviado' | 'sin_correo' | 'fallo' | 'externa' (oficio por lote que se entrega por fuera: sin correo; la notificación, solo si el lote la pide, AvisoLote) */
     public static function enviar(array $o): string
     {
@@ -30,6 +33,10 @@ final class Entrega
                 error_log('Oficios: no se dejó la notificación del lote: ' . $e->getMessage());
             }
             return 'externa';
+        }
+        if (Implicados::de($o)) {
+            $r = self::aImplicados($o, false);
+            return $r['fallo'] ? 'fallo' : ($r['sin_correo'] ? 'sin_correo' : 'enviado');
         }
         $d = $o['dest'][0] ?? null;
         $correo = $d ? strtolower(Destinatarios::correoDe($d)) : '';
@@ -70,6 +77,94 @@ final class Entrega
             self::aviso($copias, $o, 'Oficio ' . $o['numero_texto'] . ': NO se pudo enviar el correo', 'El oficio ' . $o['numero_texto'] . ' (' . $o['asunto'] . ') se firmó, pero el correo a ' . $nombre . ' no pudo enviarse. Se adjunta el PDF firmado para hacérselo llegar por otro medio.', $adjuntos);
         }
         return $ok ? 'enviado' : 'fallo';
+    }
+
+    /** Solo a quienes les falló el correo. @return array{enviado:string[],fallo:string[],sin_correo:string[]} */
+    public static function reintentar(array $o): array
+    {
+        return $o['estado'] === 'firmado' && Implicados::de($o) ? self::aImplicados($o, true) : ['enviado' => [], 'fallo' => [], 'sin_correo' => []];
+    }
+
+    /** Cómo va la entrega de la versión firmada vigente. @return array<int,array{nombre:string,estado:string,actualizado_en:string}> */
+    public static function avance(array $o): array
+    {
+        return Database::todas('SELECT nombre, estado, actualizado_en FROM ofs_entregas WHERE oficio_id = ? AND version = ? ORDER BY nombre', [(int) $o['id'], substr((string) $o['sha256'], 0, 16)]);
+    }
+
+    /**
+     * El destinatario, si tiene correo, y cada implicado: notificación y un correo aparte para cada quien, así nadie ve los correos de los demás.
+     * Lo ya enviado queda anotado y no se repite; un fallo con una persona no detiene a las otras.
+     * @return array{enviado:string[],fallo:string[],sin_correo:string[]}
+     */
+    private static function aImplicados(array $o, bool $soloFallidos): array
+    {
+        $id = (int) $o['id'];
+        $r = ['enviado' => [], 'fallo' => [], 'sin_correo' => []];
+        $candado = 'traza_entrega_' . $id;
+        if ((int) Database::valor('SELECT GET_LOCK(?, 20)', [$candado]) !== 1) {
+            return $r;      // otra sesión la está haciendo
+        }
+        try {
+            $o = OficiosSub::obtener($id) ?? $o;      // ya firmado: con la huella de esta versión
+            $version = substr((string) $o['sha256'], 0, 16);
+            $pdf = self::pdf($id);
+            $adjuntos = $pdf !== null ? [['nombre' => $pdf['nombre'], 'contenido' => $pdf['bytes'], 'tipo' => 'application/pdf']] : [];
+            $verif = OficiosSub::urlVerificacion((string) $o['codigo']);
+            $enlace = rtrim((string) App::config('app.url_publica', ''), '/') . '/eventos/oficios';
+            $area = Areas::de((string) ($o['serie'] ?? ''))['nombre'] ?? 'Subdirección Académica';
+            $asunto = 'Oficio ' . $o['numero_texto'] . ' de la ' . $area;
+            $reenvio = Database::valor("SELECT COUNT(*) FROM ofs_historial WHERE oficio_id = ? AND accion IN ('reabierto','sustituido')", [$id]) > 0;
+            $personas = [];
+            foreach ([...array_filter((array) $o['dest'], static fn(array $d): bool => Destinatarios::correoDe($d) !== ''), ...Implicados::de($o)] as $d) {
+                $correo = strtolower(Destinatarios::correoDe($d));
+                $personas[$correo !== '' ? Destinatarios::huellaCorreo($correo) : 'n:' . hash('sha256', mb_strtolower((string) $d['nombre']))] ??= [(string) $d['nombre'], $correo];
+            }
+            foreach ($personas as $clave => [$nombre, $correo]) {
+                $de = [$id, $version, $clave];
+                Database::ejecutar('INSERT IGNORE INTO ofs_entregas (oficio_id, version, clave, nombre, actualizado_en) VALUES (?, ?, ?, ?, NOW())', [...$de, mb_substr($nombre, 0, 160)]);
+                $e = Database::una('SELECT estado, avisado FROM ofs_entregas WHERE oficio_id = ? AND version = ? AND clave = ?', $de);
+                if ($soloFallidos ? $e['estado'] !== 'fallo' : $e['estado'] !== 'pendiente') {
+                    continue;
+                }
+                $marcar = static fn(string $estado) => Database::ejecutar('UPDATE ofs_entregas SET estado = ?, actualizado_en = NOW() WHERE oficio_id = ? AND version = ? AND clave = ?', [$estado, ...$de]);
+                if ($correo === '') {
+                    $marcar('sin_correo');
+                    $r['sin_correo'][] = $nombre;
+                    continue;
+                }
+                // Si el proceso se corta a la mitad queda «enviando»: no se sabe si salió, así que no se repite solo.
+                Database::ejecutar("UPDATE ofs_entregas SET estado = 'enviando', avisado = 1, intentos = LEAST(intentos + 1, 200), actualizado_en = NOW() WHERE oficio_id = ? AND version = ? AND clave = ?", $de);
+                if (!$e['avisado']) {
+                    try {
+                        \App\Modules\Notificaciones\Notificaciones::crear($correo, $asunto, 'Oficio ' . $o['numero_texto'] . ': ' . $o['asunto'], $enlace, 'oficios', null);
+                    } catch (Throwable $x) {
+                        error_log('Oficios: no se dejó la notificación: ' . $x->getMessage());
+                    }
+                }
+                $texto = 'La ' . $area . ' de la Facultad de Ingeniería le envía el oficio ' . $o['numero_texto'] . ".\nAsunto: " . $o['asunto']
+                    . ($pdf !== null ? "\n\nSe adjunta el PDF firmado." : '')
+                    . ($reenvio ? "\n\nEste oficio sustituye a la versión que se le envió antes; la anterior queda sin efecto." : '')
+                    . "\n\nTambién puede verlo y descargarlo en https://fingenieria.mx (si aún no tiene cuenta, regístrese con este mismo correo: " . $correo . ") en el menú «Avisos y eventos → Oficios».";
+                $ok = self::correo([$correo], [], $asunto, $nombre, $texto, $enlace, $verif, $adjuntos, (string) $o['numero_texto']);
+                $marcar($ok ? 'enviado' : 'fallo');
+                $r[$ok ? 'enviado' : 'fallo'][] = $nombre;
+            }
+            foreach (['enviado' => ['correo', 'Enviado por correo y a su bandeja: '], 'fallo' => ['correo_fallo', 'No se pudo enviar el correo a: '], 'sin_correo' => ['sin_correo', 'Sin correo, hacerles llegar el oficio por otro medio: ']] as $k => [$accion, $t]) {
+                if ($r[$k]) {
+                    OficiosSub::anotar($id, $accion, mb_substr($t . implode(', ', $r[$k]) . '.', 0, 250));
+                }
+            }
+            if (!$soloFallidos && array_filter($r)) {
+                $falta = [...$r['fallo'], ...$r['sin_correo']];
+                self::aviso(self::copias($o, ''), $o, 'Oficio ' . $o['numero_texto'] . ($falta ? ': falta entregarlo a ' . count($falta) . ' persona(s)' : ' entregado'),
+                    'El oficio ' . $o['numero_texto'] . ' (' . $o['asunto'] . ') quedó firmado.' . ($r['enviado'] ? "\n\nSe envió a: " . implode(', ', $r['enviado']) . '.' : '')
+                    . ($r['fallo'] ? "\n\nNo se pudo enviar a: " . implode(', ', $r['fallo']) . '. Se puede reintentar desde el oficio.' : '')
+                    . ($r['sin_correo'] ? "\n\nSin correo, hay que hacérselo llegar por otro medio: " . implode(', ', $r['sin_correo']) . '.' : ''), $adjuntos);
+            }
+        } finally {
+            Database::valor('SELECT RELEASE_LOCK(?)', [$candado]);
+        }
+        return $r;
     }
 
     /** Titular del área, quien redactó y quien firmó (sin repetir ni incluir al destinatario). @return string[] */
@@ -114,6 +209,9 @@ final class Entrega
 
     private static function correo(array $para, array $cc, string $asunto, string $nombre, string $texto, string $enlace, string $verif, array $adjuntos, string $numero): bool
     {
+        if (self::$prueba !== null) {
+            return (bool) (self::$prueba)($para, $cc, $asunto, $texto, $adjuntos);
+        }
         $ok = false;
         try {
             $esc = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');

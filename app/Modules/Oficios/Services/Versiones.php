@@ -19,7 +19,7 @@ final class Versiones
     public const MINUTOS = 15;
     private const PRESENTE_SEG = 40;
 
-    public const CAMPOS = ['asunto' => 'Asunto', 'fecha' => 'Fecha del oficio', 'nombre' => 'Destinatario', 'cargo' => 'Cargo', 'correo' => 'Correo', 'cuerpo' => 'Texto', 'copias' => 'Con copia para', 'firman' => 'Firma y tipo', 'caso' => 'Acta y caso'];
+    public const CAMPOS = ['asunto' => 'Asunto', 'fecha' => 'Fecha del oficio', 'nombre' => 'Destinatario', 'cargo' => 'Cargo', 'correo' => 'Correo', 'cuerpo' => 'Texto', 'copias' => 'Con copia para', 'implicados' => 'Se entrega a', 'firman' => 'Firma y tipo', 'caso' => 'Acta y caso'];
 
     /** Lo que las personas editan de un oficio. @return array<string,mixed> */
     public static function contenido(array $o): array
@@ -29,7 +29,7 @@ final class Versiones
         return ['asunto' => (string) $o['asunto'], 'nombre' => $d['nombre'], 'cargo' => $d['cargo'], 'correo' => $d['correo'], 'cuerpo' => (string) $o['cuerpo_html'],
             'copias' => array_map(static fn(array $c): array => ['nombre' => (string) $c['nombre'], 'cargo' => (string) ($c['cargo'] ?? '')], Destinatarios::copias($o['ccp'] ?? null)),
             'modo' => Firmas::elegible($o) ? Firmas::modo($o) : '', 'consejos' => !empty(Firmas::datos($o)['consejos']), 'tipo' => Firmas::tipo($o),
-            'fecha' => $x['fecha'], 'acta' => $x['acta'], 'caso' => $x['caso']];
+            'implicados' => Implicados::paraFormulario($o), 'fecha' => $x['fecha'], 'acta' => $x['acta'], 'caso' => $x['caso']];
     }
 
     /** Identifica el contenido que alguien tiene a la vista: cambia si otra persona lo edita o lo mueve de estado. */
@@ -174,6 +174,7 @@ final class Versiones
         $t = match ($k) {
             'cuerpo' => Html::texto(preg_replace('~</p>\s*</(td|th)>\s*<(td|th)~i', '</$1> | <$2', (string) ($c['cuerpo'] ?? '')) ?? ''),
             'copias' => implode("\n", array_map(static fn(array $x): string => trim($x['nombre'] . ' — ' . $x['cargo'], ' —'), (array) ($c['copias'] ?? []))),
+            'implicados' => implode("\n", array_map(static fn(array $x): string => $x['nombre'] . ' — ' . ($x['correo'] ?: 'sin correo'), (array) ($c['implicados'] ?? []))),
             'firman' => ($c['modo'] ?? '') === '' ? '' : (Firmas::textos()[$c['modo']] ?? '') . (!empty($c['consejos']) ? ', como Secretario y Presidente de los H. H. Consejos' : '') . "\n" . ucfirst((string) ($c['tipo'] ?? 'oficio')),
             'fecha' => ($c['fecha'] ?? '') === '' ? 'La del envío a firma' : date('d/m/Y', strtotime((string) $c['fecha'])),
             'caso' => trim(($c['acta'] ?? '') . ' · ' . ($c['caso'] ?? ''), ' ·'),

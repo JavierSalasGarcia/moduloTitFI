@@ -1,5 +1,5 @@
 <?php
-/** @var array $entradas @var int $total @var int $pagina @var int $paginas @var string $orden @var string $abrir @var string $estado @var string $q @var bool $puedeFirmar @var array<string,int> $conteos @var array $areas @var string $serie @var array $siguientes */
+/** @var array $entradas @var int $total @var int $pagina @var int $paginas @var string $orden @var string $abrir @var string $estado @var string $q @var ?int $enLote oficios por firmar en lote, o null si no firma en lote @var array<string,int> $conteos @var array $areas @var string $serie @var array $siguientes */
 use App\Modules\Oficios\OficiosAccess;
 use App\Core\Auth;
 use App\Modules\Oficios\Services\Listado;
@@ -8,7 +8,6 @@ $hayBorradores = false;
 foreach ($entradas as $g) {
     $hayBorradores = $hayBorradores || in_array('borrador', array_column($g['filas'], 'estado'), true);
 }
-$nEnFirma = $puedeFirmar ? count(OficiosSub::enFirma()) : 0;
 $varias = count($areas) > 1;
 $enlace = static fn(array $x = []): string => url('oficios/subdireccion?' . http_build_query(array_filter($x + ['estado' => $estado, 'area' => $serie, 'q' => $q,
     'orden' => $orden === 'creacion_desc' ? '' : $orden], static fn($v): bool => $v !== '' && $v !== null)));
@@ -44,7 +43,7 @@ $fila = static function (array $f) use ($areas, $varias, $hayBorradores, $dia): 
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <?php if (OficiosAccess::puedeConfigurar()): ?><a class="btn" href="<?= e(url('oficios/subdireccion/configuracion')) ?>">Configuración</a><?php endif; ?>
     <a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/borradores')) ?>">Borradores (<?= (int) $conteos['borrador'] ?>)</a>
-    <?php if ($puedeFirmar): ?><a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/firmar-lote')) ?>">Firmar en lote<?= $nEnFirma ? ' (' . $nEnFirma . ')' : '' ?></a><?php endif; ?>
+    <?php if ($enLote !== null): ?><a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/firmar-lote')) ?>">Firmar en lote<?= $enLote ? ' (' . $enLote . ')' : '' ?></a><?php endif; ?>
     <?php if (isset($areas['subdireccion'])): ?><a class="btn" href="<?= e(url('oficios/confianza')) ?>">Kit de confianza del SAT</a><?php endif; ?>
     <a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/nuevo')) ?>">+ Emitir oficio</a>
   </div>

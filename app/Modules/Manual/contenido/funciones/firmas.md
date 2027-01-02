@@ -2,7 +2,7 @@ Concentra lo que espera tu firma, sin importar el área de donde venga. En «Por
 
 ### Firmar un documento
 1. Abre el documento y léelo completo.
-2. En «Dónde va tu firma», mueve el recuadro verde a su lugar, si se puede mover.
+2. En «Dónde va tu firma», mueve el recuadro verde a su lugar y pulsa «Mi firma va aquí» en cada documento. Si el lugar ya viene asignado, no hay que elegirlo.
 3. Si el documento lleva tu firma en varios lugares, pulsa «Firmar también en otro lugar» por cada uno y acomoda los recuadros. Con la «×» quitas el que sobre. Firmas una sola vez y tu firma queda en todos.
 4. Dibuja tu firma o pulsa «Capturarla con mi celular (QR)».
 5. Pulsa «Firmar con mi garabato». Si no estás de acuerdo, escribe el motivo y pulsa «Rechazar».

@@ -58,6 +58,8 @@ corregir firma y altas y bajas. Una pantalla de firma nueva solo agrega el botó
 
 - El garabato va centrado sobre el nombre de quien firma (`OficiosSub::cajaFirma`), o donde se haya guardado antes de firmar (`/{id}/lugar-firma`, `Firmas::lugar`); el sello lo acompaña
   y, con dos firmas, se queda entre las dos. Altas y bajas también tienen lugar fijo.
+- **Quién firma en lote** (2027-01-02): solo los titulares de la Subdirección Académica, la Dirección y la Coordinación de Estudios Avanzados, en su turno (`OficiosAccess::puedeFirmarEnLote`, comprobado también al firmar).
+- **PDF subidos a `/firmas`**: nadie sabe dónde va la firma, así que cada firmante confirma el lugar con «Mi firma va aquí» y el servidor rechaza la firma sin él. No aplica si el recuadro ya viene asignado (acuerdos de evaluación).
 - **Lote** (`/oficios/subdireccion/firmar-lote`): miniatura de la página de firma de cada oficio seleccionado con su recuadro (la vista previa
   responde `X-Firma-Caja`; se cargan solo las visibles) y casilla obligatoria de que se revisó el lugar de la firma en cada uno; pueden ser de distinto tipo y lugar, también para quien firma en segundo turno. «Mover» abre el lugar de esa firma. El servidor exige la casilla
   (`confirma_lote`). Cambiar la selección la desmarca.

@@ -231,20 +231,10 @@ final class Firmas
         return is_array($c) && isset($c['p'], $c['x'], $c['y'], $c['w'], $c['h']) ? $c : null;
     }
 
-    /** Firmas cuyo lugar puede mover la persona: las que faltan, si redacta el oficio, o solo la suya. @return int[] */
+    /** Firma cuyo lugar puede mover la persona: solo la suya, cuando le toca firmar. Las demás van donde las pone el documento. @return int[] */
     public static function mueve(array $o): array
     {
-        if (!in_array($o['estado'] ?? '', ['borrador', 'en_firma'], true)) {
-            return [];
-        }
-        $redacta = \App\Modules\Oficios\OficiosAccess::puedeRedactarOficio($o);
-        $r = [];
-        foreach (array_filter([1 => (string) $o['serie'], 2 => self::segunda($o)]) as $cual => $serie) {
-            if ($cual >= self::turno($o) && ($redacta || Areas::firma($serie))) {
-                $r[] = $cual;
-            }
-        }
-        return $r;
+        return ($o['estado'] ?? '') === 'en_firma' && Areas::firma(self::serieEnTurno($o)) ? [self::turno($o)] : [];
     }
 
     /** Guarda el lugar de una firma; null lo regresa al que calcula el documento. @param ?array{p:int,x:float,y:float,w:float,h:float} $caja */

@@ -11,6 +11,7 @@ use App\Core\Controller;
 use App\Core\Database;
 use App\Modules\Oficios\Services\Areas;
 use App\Modules\Oficios\Services\Borradores;
+use App\Modules\Oficios\Services\Implicados;
 use App\Modules\Oficios\Services\Plantillas;
 use App\Modules\Oficios\Services\Cms;
 use App\Modules\Oficios\Services\Destinatarios;
@@ -107,7 +108,7 @@ final class SubdireccionController extends Controller
         $pagina = max(1, min($paginas, (int) ($_GET['pagina'] ?? 1)));
         $this->vista('sub_lista', ['titulo' => 'Oficios', 'entradas' => array_slice($entradas, ($pagina - 1) * Listado::POR_PAGINA, Listado::POR_PAGINA), 'total' => count($filas),
             'pagina' => $pagina, 'paginas' => $paginas, 'orden' => $orden, 'abrir' => (string) ($_GET['abrir'] ?? ''), 'estado' => $estado, 'q' => $q, 'areas' => $areas, 'serie' => isset($areas[$serie]) ? $serie : '',
-            'conteos' => OficiosSub::conteos(), 'puedeFirmar' => OficiosAccess::puedeFirmar(), 'siguientes' => $siguientes]);
+            'conteos' => OficiosSub::conteos(), 'enLote' => OficiosAccess::puedeFirmarEnLote() ? count(self::colaLote()) : null, 'siguientes' => $siguientes]);
     }
 
     public function nuevo(): void
@@ -121,6 +122,12 @@ final class SubdireccionController extends Controller
     private function tipoPost(): ?string
     {
         return $this->post('tipo') !== '' ? $this->post('tipo') : null;
+    }
+
+    /** Implicados, solo si el formulario los trae. */
+    private function implicadosPost(): ?array
+    {
+        return isset($_POST['implicados']) ? Implicados::leer($_POST['implicados']) : null;
     }
 
     /** Fecha fija, acta y caso, solo si el formulario los trae. @return array{0:?string,1:?string,2:?string} */
@@ -150,6 +157,7 @@ final class SubdireccionController extends Controller
             }
             if ($plantilla === 'libre') {
                 Borradores::validarFecha($this->extrasPost()[0]);
+                $this->implicadosPost();
             }
             $asunto = $this->post('asunto');
             $cuerpo = (string) ($_POST['cuerpo_html'] ?? '');
@@ -164,6 +172,7 @@ final class SubdireccionController extends Controller
             }
             if ($plantilla === 'libre') {
                 Borradores::ponerExtras($id, ...$this->extrasPost());
+                Implicados::poner($id, $this->implicadosPost());
             }
             if ($plantilla === Plantillas::JUSTIFICANTE) {
                 try {
@@ -307,6 +316,7 @@ final class SubdireccionController extends Controller
                 Firmas::elegir((int) $o['id'], $this->post('firmas'), $this->post('firma_consejos') === '1', $this->tipoPost());
             }
             Borradores::ponerExtras((int) $o['id'], ...$extras);
+            Implicados::poner((int) $o['id'], $this->implicadosPost());
             if ($datos !== null) {
                 $this->anexar((int) $o['id']);
             }
@@ -423,6 +433,36 @@ final class SubdireccionController extends Controller
         }
     }
 
+    /** Correos de una lista de nombres: directorio y cuentas, con las dudas a la vista. No guarda nada. */
+    public function buscarImplicados(): void
+    {
+        $this->redactar();
+        header('Cache-Control: no-store, private');
+        if (AccessControl::limited('ofs_implicados:' . (int) Auth::id(), 30, 300)) {
+            $this->json(['ok' => false, 'error' => 'Demasiadas búsquedas. Espera unos minutos.'], 429);
+        }
+        $v = $_POST['nombres'] ?? null;
+        $v = is_string($v) ? json_decode($v, true, 3) : $v;
+        $n = is_array($v) ? array_values(array_unique(array_filter(array_map(static fn($x): string => is_string($x) ? mb_substr(trim($x), 0, 160) : '', $v)))) : [];
+        if (!$n || count($n) > Implicados::MAXIMO_BUSQUEDA) {
+            $this->json(['ok' => false, 'error' => 'Envía «nombres»: una lista de 1 a ' . Implicados::MAXIMO_BUSQUEDA . ' nombres completos.'], 422);
+        }
+        $r = Implicados::buscar($n);
+        Audit::record('oficios_sub', 'correcto', 'Busca los correos de ' . count($n) . ' personas implicadas');
+        $this->json(['ok' => true, 'resumen' => array_count_values(array_column($r, 'estado')), 'personas' => $r]);
+    }
+
+    /** Vuelve a intentar el correo solo con quienes fallaron. */
+    public function reintentarEntrega(string $id): void
+    {
+        $this->redactar();
+        $o = $this->oficio($id);
+        $r = Entrega::reintentar($o);
+        flash($r['fallo'] ? 'error' : 'exito', $r['fallo'] ? 'Todavía no se pudo enviar a: ' . implode(', ', $r['fallo']) . '.' : ($r['enviado'] ? 'Enviado a: ' . implode(', ', $r['enviado']) . '.' : 'No había envíos por reintentar.'));
+        Audit::record('oficios_sub', 'correcto', 'Reintenta la entrega del oficio #' . $o['id']);
+        redirigir('oficios/subdireccion/' . $o['id']);
+    }
+
     // ------------------------------------------------------------------ flujo
 
     public function enviar(string $id): void
@@ -432,7 +472,8 @@ final class SubdireccionController extends Controller
         try {
             $o = OficiosSub::enviarAFirma((int) $o['id']);
             Audit::record('oficios_sub', 'correcto', 'Envía a firma oficio #' . $o['id'] . ' · ' . $o['numero_texto']);
-            flash('exito', 'Oficio ' . $o['numero_texto'] . ' enviado a firma' . (Firmas::segunda($o) !== '' ? ': firman, en orden, ' . implode(' y ', array_column(Firmas::firmantes($o), 'nombre')) . '.' : ' del titular.'));
+            flash('exito', 'Oficio ' . $o['numero_texto'] . ' enviado a firma' . (Firmas::segunda($o) !== '' ? ': firman, en orden, ' . implode(' y ', array_column(Firmas::firmantes($o), 'nombre')) . '.' : ' del titular.')
+                . (($sin = Implicados::sinCorreo($o)) ? ' Sin correo, así que no les llegará por ese medio: ' . implode(', ', $sin) . '.' : ''));
         } catch (RuntimeException $e) {
             flash('error', $e->getMessage());
         }
@@ -522,16 +563,27 @@ final class SubdireccionController extends Controller
             redirigir('oficios/subdireccion/' . $o['id']);
         }
         $firmantes = Firmas::firmantes($o);
-        $this->vista('sub_firmar', ['firmantes' => $firmantes, 'turno' => Firmas::turno($o), 'pendientes' => count(OficiosSub::enFirma()), 'puedeEditar' => OficiosAccess::puedeRedactarOficio($o), 'titulo' => 'Firmar ' . $o['numero_texto'], 'o' => $o, 'rfcRegistrado' => OficiosSub::rfcTitular() !== '',
+        $this->vista('sub_firmar', ['firmantes' => $firmantes, 'turno' => Firmas::turno($o), 'enLote' => OficiosAccess::puedeFirmarEnLote($o) ? count(self::colaLote()) : 0, 'puedeEditar' => OficiosAccess::puedeRedactarOficio($o), 'titulo' => 'Firmar ' . $o['numero_texto'], 'o' => $o, 'rfcRegistrado' => OficiosSub::rfcTitular() !== '',
             'certificadosSat' => count(OficiosSub::certificadosPem()), 'selloListo' => $o['serie'] !== Areas::SUBDIRECCION || Sello::existe(), 'gsListo' => Rasterizador::ejecutable() !== null]);
     }
 
-    /** Cola de oficios por firmar: se eligen todos o algunos y se firman con una sola apertura de la e.firma. */
+    /** Oficios por firmar que la persona puede firmar en lote. */
+    private static function colaLote(): array
+    {
+        return array_values(array_filter(OficiosSub::enFirma(), static fn(array $f): bool => OficiosAccess::puedeFirmarEnLote($f)));
+    }
+
+    /** Cola de oficios por firmar en lote: se eligen todos o algunos y cada uno se firma en el lugar que le da el documento. */
     public function firmarLote(): void
     {
         $this->titular();
+        if (!OficiosAccess::puedeFirmarEnLote()) {
+            Audit::record('oficios_sub_firma', 'denegado');
+            http_response_code(404);
+            exit('No disponible.');
+        }
         header('Cache-Control: no-store, private');
-        $cola = OficiosSub::enFirma();
+        $cola = self::colaLote();
         $grupos = Listado::entradas($cola, 'numero_asc');
         // Con un solo lote pendiente llega marcado; si hay de varios tipos, la persona elige qué firmar.
         $lote = (string) ($_GET['lote'] ?? '');
@@ -540,6 +592,19 @@ final class SubdireccionController extends Controller
         }
         $this->vista('sub_firmar_lote', ['titulo' => 'Firmar oficios en lote', 'cola' => $cola, 'grupos' => $grupos, 'lote' => $lote, 'rfcRegistrado' => OficiosSub::rfcTitular() !== '',
             'certificadosSat' => count(OficiosSub::certificadosPem()), 'selloListo' => !in_array(Areas::SUBDIRECCION, array_column($cola, 'serie'), true) || Sello::existe(), 'gsListo' => Rasterizador::ejecutable() !== null]);
+    }
+
+    /** ¿La firma viene de «Firmar en lote»? A quien no firma en lote se le rechaza aquí. */
+    private function enLote(array $o): bool
+    {
+        if (($_POST['lote'] ?? '') !== '1') {
+            return false;
+        }
+        if (!OficiosAccess::puedeFirmarEnLote($o)) {
+            Audit::record('oficios_sub_firma', 'denegado', 'Firma en lote del oficio #' . $o['id']);
+            $this->json(['ok' => false, 'error' => 'Este oficio se firma por separado, no en lote.'], 403);
+        }
+        return true;
     }
 
     /** Recibe SOLO el certificado público (.cer) y devuelve el PDF preparado para que el navegador lo firme. */
@@ -553,7 +618,7 @@ final class SubdireccionController extends Controller
             $this->json(['ok' => false, 'error' => $o['serie'] !== Areas::SUBDIRECCION ? 'La e.firma del SAT solo está habilitada para la Subdirección Académica. Firma con tu garabato.' : 'La firma electrónica aún no está autorizada. Firma con tu garabato.'], 403);
         }
         // En lote (hasta cientos de oficios con una sola e.firma) el límite es mayor; sigue acotado por hora.
-        $lote = ($_POST['lote'] ?? '') === '1';
+        $lote = $this->enLote($o);
         if ($lote ? AccessControl::limited('ofs_firma_lote:' . (int) Auth::id(), 1500, 3600) : AccessControl::limited('ofs_firma:' . (int) Auth::id(), 20, 300)) {
             $this->json(['ok' => false, 'error' => 'Demasiados intentos. Espera unos minutos.'], 429);
         }
@@ -594,6 +659,7 @@ final class SubdireccionController extends Controller
     public function firmaGuardar(string $id): void
     {
         $o = $this->oficio($id, true);
+        $this->enLote($o);
         if (!\App\Core\FirmaElectronica::autorizada() || $o['serie'] !== Areas::SUBDIRECCION || Firmas::segunda($o) !== '') {
             $this->json(['ok' => false, 'error' => 'La firma electrónica no está habilitada para este oficio. Firma con tu garabato.'], 403);
         }
@@ -668,7 +734,7 @@ final class SubdireccionController extends Controller
     public function firmaAutografa(string $id): void
     {
         $o = $this->oficio($id, true);
-        $lote = ($_POST['lote'] ?? '') === '1';
+        $lote = $this->enLote($o);
         if ($lote ? AccessControl::limited('ofs_firma_auto_lote:' . (int) Auth::id(), 600, 3600) : AccessControl::limited('ofs_firma_auto:' . (int) Auth::id(), 15, 300)) {
             $this->json(['ok' => false, 'error' => 'Demasiados intentos. Espera unos minutos.'], 429);
         }
@@ -924,15 +990,17 @@ final class SubdireccionController extends Controller
         $r = [];
         foreach (Listado::entradas(OficiosSub::enFirma(), 'numero_asc') as $g) {
             $o = $g['filas'][0];
-            if ($g['clave'] !== '') {
+            if ($g['clave'] !== '' && OficiosAccess::puedeFirmarEnLote($o)) {
                 // Un lote es un solo renglón: abre la firma en lote con sus oficios ya elegidos.
                 $n = count($g['filas']);
                 $r[] = ['tipo' => 'Oficio', 'texto' => 'Lote de ' . $n . ($n === 1 ? ' oficio' : ' oficios') . ' · ' . Listado::resumen($g['filas'])['asunto'] . ' · ' . $g['lote'],
                     'enlace' => 'oficios/subdireccion/firmar-lote?lote=' . rawurlencode($g['clave']), 'fecha' => min(array_column($g['filas'], 'enviado_en'))];
                 continue;
             }
-            $r[] = ['tipo' => 'Oficio', 'texto' => 'Oficio ' . $o['numero_texto'] . ' · ' . $o['asunto'],
-                'enlace' => 'oficios/subdireccion/' . (int) $o['id'] . '/firmar', 'fecha' => $o['enviado_en']];
+            foreach ($g['filas'] as $o) {
+                $r[] = ['tipo' => 'Oficio', 'texto' => 'Oficio ' . $o['numero_texto'] . ' · ' . $o['asunto'],
+                    'enlace' => 'oficios/subdireccion/' . (int) $o['id'] . '/firmar', 'fecha' => $o['enviado_en']];
+            }
         }
         return $r;
     }

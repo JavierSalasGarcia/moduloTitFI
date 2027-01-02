@@ -412,6 +412,9 @@ final class OficiosSub
     /** Lugar que calcula el documento: centrado sobre el nombre o, con dos firmas, en la columna de $cual. */
     public static function cajaAutomatica(array $marcas, int $cual = 1): array
     {
+        if (!isset($marcas['pagina'], $marcas['y_nombre'], $marcas['ancho'], $marcas['margen'])) {   // nunca se estampa en un lugar adivinado
+            throw new RuntimeException('No se encontró el lugar de la firma en este oficio. No se firmó; revísalo antes de intentarlo otra vez.');
+        }
         if (!empty($marcas['dos'])) {
             $k = 72 / 25.4;
             $m = (float) $marcas['margen'];

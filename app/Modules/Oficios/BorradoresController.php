@@ -9,6 +9,7 @@ use App\Core\LemaAnual;
 use App\Modules\Oficios\Services\Areas;
 use App\Modules\Oficios\Services\Borradores;
 use App\Modules\Oficios\Services\Firmas;
+use App\Modules\Oficios\Services\Implicados;
 use App\Modules\Oficios\Services\Listado;
 use App\Modules\Oficios\Services\Lote;
 use App\Modules\Oficios\Services\OficiosSub;
@@ -127,14 +128,19 @@ final class BorradoresController extends Controller
     {
         return ['asunto' => $this->post('asunto'), 'cuerpo' => (string) ($_POST['cuerpo_html'] ?? ''), 'nombre' => $this->post('dest_nombre'), 'cargo' => (string) ($_POST['dest_cargo'] ?? ''), 'correo' => $this->post('dest_correo'),
             'copias' => (array) ($_POST['ccp'] ?? []), 'modo' => $this->post('firmas'), 'consejos' => $this->post('firma_consejos') === '1', 'tipo' => $this->post('tipo') !== '' ? $this->post('tipo') : null,
-            'fecha' => isset($_POST['fecha_oficio']) ? $this->post('fecha_oficio') : null, 'acta' => isset($_POST['acta']) ? $this->post('acta') : null, 'caso' => isset($_POST['caso']) ? $this->post('caso') : null];
+            'fecha' => isset($_POST['fecha_oficio']) ? $this->post('fecha_oficio') : null, 'acta' => isset($_POST['acta']) ? $this->post('acta') : null, 'caso' => isset($_POST['caso']) ? $this->post('caso') : null,
+            'implicados' => isset($_POST['implicados']) ? Implicados::leer($_POST['implicados']) : null];
     }
 
     /** Guardado automático. Si otra persona lo cambió mientras tanto no guarda nada: responde 409 con la comparación. */
     public function guardar(string $id): void
     {
         $o = $this->oficio($id);
-        $mio = $this->contenidoPost();
+        try {
+            $mio = $this->contenidoPost();
+        } catch (RuntimeException $e) {
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 422);
+        }
         $this->responder((int) $o['id'], $mio, $this->post('token'));
     }
 

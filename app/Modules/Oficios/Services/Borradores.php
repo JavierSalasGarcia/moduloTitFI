@@ -73,7 +73,7 @@ final class Borradores
 
     /**
      * Guarda lo escrito si el oficio sigue como lo tenía a la vista la persona.
-     * @param array<string,mixed> $c asunto, nombre, cargo, correo, cuerpo, copias, modo, consejos, tipo, fecha, acta, caso
+     * @param array<string,mixed> $c asunto, nombre, cargo, correo, cuerpo, copias, modo, consejos, tipo, fecha, acta, caso, implicados
      * @return array{conflicto:bool,oficio:array}
      */
     public static function guardar(int $id, array $c, string $token): array
@@ -100,6 +100,7 @@ final class Borradores
                 Firmas::elegir($id, $c['modo'], $c['consejos'], $c['tipo']);
             }
             self::ponerExtras($id, $c['fecha'], $c['acta'], $c['caso']);
+            Implicados::poner($id, $c['implicados'] ?? null);
             $pdo->commit();
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) {

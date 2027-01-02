@@ -88,13 +88,13 @@
     <?php if ($muchos): ?></details><?php endif; ?>
     <?php if ($meToca): ?>
       <h3 class="subtitulo" id="lugar-firma">Dónde va tu firma</h3>
-      <p class="texto-suave" style="margin:0 0 8px"><?= $miArea ? 'Tu firma se estampa en el recuadro verde, junto a tu nombre.' : 'Mueve el recuadro verde al lugar de tu firma y cambia su tamaño desde la esquina. Si el documento lleva tu firma en varios lugares, agrega un recuadro para cada uno: firmas una sola vez.' ?> Los recuadros grises son de quienes ya firmaron.</p>
+      <p class="texto-suave" style="margin:0 0 8px"><?= $miArea ? 'Tu firma se estampa en el recuadro verde, junto a tu nombre.' : 'Mueve el recuadro verde al lugar de tu firma, cambia su tamaño desde la esquina y presiona «Mi firma va aquí». Sin eso no se puede firmar. Si el documento lleva tu firma en varios lugares, agrega un recuadro para cada uno: firmas una sola vez.' ?> Los recuadros grises son de quienes ya firmaron.</p>
       <?php foreach ($documentos as $vd): if ($vd['tipo'] !== 'hoja_firmas'): ?>
         <h4 style="margin:12px 0 6px;font-size:16px"><?= e($vd['nombre']) ?></h4>
         <div class="visor-firma" data-doc="<?= (int) $vd['id'] ?>" data-pdf="<?= e(url_archivo('firmas/documento/' . $vd['id']) . ($vd['archivo_firmado'] ? '?v=firmado' : '')) ?>" data-ocupadas="<?= e((string) json_encode($lugares[(int) $vd['id']] ?? [], JSON_UNESCAPED_UNICODE)) ?>"
           style="max-height:65vh;overflow:auto;background:#e5e7eb;border:1px solid var(--gris-300,#cbd5e1);border-radius:10px;padding:10px;position:relative"><p class="texto-suave" style="margin:8px">Cargando el documento…</p></div>
         <p class="texto-suave visor-estado" style="margin:6px 0 0;font-size:14px"></p>
-        <?php if (!$miArea): ?><button type="button" class="btn btn-mini visor-otro" style="margin-top:8px">+ Firmar también en otro lugar</button><?php endif; ?>
+        <?php if (!$miArea): ?><button type="button" class="btn btn-mini visor-otro" style="margin-top:8px">+ Firmar también en otro lugar</button> <button type="button" class="btn btn-mini btn-primario visor-aqui" data-doc="<?= (int) $vd['id'] ?>" style="margin-top:8px">Mi firma va aquí</button> <span class="visor-elegido" role="status"></span><?php endif; ?>
       <?php endif; endforeach; ?>
     <?php endif; ?>
   </section>
@@ -208,6 +208,14 @@
     visores[v.dataset.doc] = FirmaArea.visor({ visor: v, msg: v.firstElementChild, texto: function (t) { est.textContent = t; }, pdf: v.dataset.pdf,
       worker: <?= json_js(url('assets/vendor/pdfjs/pdf.worker.min.js')) ?>, sugerida: <?= json_js($miArea ?: 'auto') ?>, ocupadas: JSON.parse(v.dataset.ocupadas), mover: true, agregar: otro, fijo: <?= $miArea ? 'true' : 'false' ?> });
   });
+  // En un PDF ya hecho, quien firma confirma el lugar en cada documento; si después mueve el recuadro, lo confirma otra vez.
+  var elegido = {};
+  function sinLugar(d) { var b = document.querySelector('.visor-aqui[data-doc="' + d + '"]'); return !!b && elegido[d] !== JSON.stringify(visores[d].areas()); }
+  function avisar(b) { var d = b.dataset.doc, s = b.nextElementSibling, f = sinLugar(d); s.textContent = f ? (elegido[d] ? 'Moviste el recuadro: confírmalo otra vez' : 'Falta elegir el lugar') : '✓ Lugar elegido'; s.style.color = f ? '#92400e' : '#166534'; }
+  document.querySelectorAll('.visor-aqui').forEach(function (b) {
+    b.addEventListener('click', function () { var a = visores[b.dataset.doc].areas(); if (a.length) elegido[b.dataset.doc] = JSON.stringify(a); avisar(b); });
+    avisar(b); setInterval(function () { avisar(b); }, 600);
+  });
   function mostrar() {
     var sel = document.querySelector('input[name=tipo-firma-doc]:checked'), aut = !sel || sel.value === 'autografa';
     bAu.hidden = !aut; bEl.hidden = aut;
@@ -229,6 +237,8 @@
     var datos = {}, areas = {}, falta = false;
     Object.keys(visores).forEach(function (d) { areas[d] = visores[d].areas(); if (!areas[d].length) falta = true; });
     if (falta) { msg('Espera a que carguen los documentos para ver dónde va tu firma.', true); return; }
+    var sin = Object.keys(visores).filter(sinLugar)[0];
+    if (sin) { msg('Primero elige dónde va tu firma y presiona «Mi firma va aquí» en cada documento.', true); document.querySelector('.visor-aqui[data-doc="' + sin + '"]').focus(); return; }
     datos.areas = JSON.stringify(areas);
     if (pad && !pad.vacio()) datos.trazo_png = pad.png();
     else { msg('Dibuja tu firma o captúrala con el celular.', true); return; }

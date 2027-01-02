@@ -1,5 +1,5 @@
 <?php
-/** @var array $o @var bool $rfcRegistrado @var int $certificadosSat @var array $firmantes @var int $turno @var int $pendientes @var bool $puedeEditar @var bool $selloListo @var bool $gsListo */
+/** @var array $o @var bool $rfcRegistrado @var int $certificadosSat @var array $firmantes @var int $turno @var int $enLote oficios que puede firmar en lote @var bool $puedeEditar @var bool $selloListo @var bool $gsListo */
 use App\Core\Auth;
 $id = (int) $o['id'];
 $dos = count($firmantes) > 1;
@@ -11,7 +11,7 @@ $efirmaOk = \App\Core\FirmaElectronica::autorizada() && $deSub && !$dos;
   <h2 style="margin:0 0 6px;font-size:24px"><?= e($o['numero_texto']) ?> · <?= e($o['asunto']) ?></h2>
   <p class="texto-suave" style="margin:0 0 12px">Revisa el oficio y fírmalo<?= $efirmaOk ? ' con tu e.firma del SAT o con tu firma autógrafa' : ' con tu firma autógrafa' ?>.<?php if ($puedeEditar): ?> Si necesitas corregir algo, puedes <a href="<?= e(url('oficios/subdireccion/' . $id . '/editar')) ?>"><strong>editarlo</strong></a>; conserva su número<?= $turno === 2 ? ', pero vuelve a la primera firma' : ' y regresas aquí para firmarlo' ?>.<?php endif; ?></p>
   <?php if ($dos): ?><p style="margin:0 0 12px;background:#f3f8f3;border:1px solid var(--gris-100,#dfe6e0);border-radius:8px;padding:10px 12px"><?= $turno === 1 ? 'Lleva dos firmas. Cuando firmes, pasará a <strong>' . e($firmantes[1]['nombre']) . '</strong>; se entrega hasta que estén las dos.' : 'Ya lo firmó <strong>' . e($firmantes[0]['nombre']) . '</strong>. Su firma aparecerá en el documento junto con la tuya.' ?></p><?php endif; ?>
-  <p class="texto-suave" style="margin:0 0 12px">Tu firma ya tiene su lugar en el documento; si hace falta, <a href="<?= e(url('oficios/subdireccion/' . $id . '/lugar-firma?firma=' . $turno)) ?>">muévela</a>.<?php if ($pendientes > 1): ?> Tienes <?= $pendientes ?> oficios por firmar: puedes <a href="<?= e(url('oficios/subdireccion/firmar-lote')) ?>"><strong>firmarlos juntos</strong></a>, cada uno en su lugar.<?php endif; ?></p>
+  <p class="texto-suave" style="margin:0 0 12px">Tu firma ya tiene su lugar en el documento; si hace falta, <a href="<?= e(url('oficios/subdireccion/' . $id . '/lugar-firma?firma=' . $turno)) ?>">muévela</a>.<?php if ($enLote > 1): ?> Tienes <?= $enLote ?> oficios por firmar: puedes <a href="<?= e(url('oficios/subdireccion/firmar-lote')) ?>"><strong>firmarlos juntos</strong></a>, cada uno en su lugar.<?php endif; ?></p>
   <iframe title="Vista previa del oficio" src="<?= e(url('oficios/subdireccion/' . $id . '/pdf')) ?>" style="width:100%;height:560px;border:1px solid var(--gris-300,#cbd5e1);border-radius:8px"></iframe>
 </section>
 

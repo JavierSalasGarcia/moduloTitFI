@@ -75,14 +75,14 @@ final class LoteEntrada
     }
 
     /** Palabras del nombre, sin acentos ni puntuación. @return string[] */
-    private static function palabras(string $nombre): array
+    public static function palabras(string $nombre): array
     {
         $s = strtr(mb_strtolower($nombre), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n']);
         return array_values(array_filter(explode(' ', preg_replace('/[^a-z]+/', ' ', $s) ?? '')));
     }
 
     /** «M. EN A.P. JUAN PÉREZ» → ['M. en A.P.', 'Juan Pérez']: el grado son las palabras iniciales con punto (y los «en», «de», «la» entre ellas). */
-    private static function separar(string $nombre): array
+    public static function separar(string $nombre): array
     {
         $p = preg_split('/\s+/u', trim($nombre)) ?: [];
         $corte = 0;
@@ -99,18 +99,25 @@ final class LoteEntrada
         return [implode(' ', $grado), $menores(mb_convert_case(implode(' ', array_slice($p, $corte)), MB_CASE_TITLE))];
     }
 
-    private static function personas(array $lista, array $textos, string $lote, string $serie): array
+    /** Directorio de profesores con su nombre completo y su correo principal. @return array<int,array<string,mixed>> por id */
+    public static function directorio(): array
     {
-        if (count($lista) > self::MAXIMO) {
-            throw new RuntimeException('Un lote lleva hasta ' . self::MAXIMO . ' personas.');
-        }
         $registro = [];
-        foreach (Database::todas("SELECT p.id, p.nombre, p.apellido1, p.apellido2, p.grado, p.genero,
+        foreach (Database::todas("SELECT p.id, p.usuario_id, p.nombre, p.apellido1, p.apellido2, p.grado, p.genero,
                 (SELECT c.email FROM profesor_correos c WHERE c.profesor_id = p.id ORDER BY c.principal DESC, c.id LIMIT 1) AS correo FROM profesores p") as $r) {
             $r['completo'] = trim(preg_replace('/\s+/u', ' ', $r['nombre'] . ' ' . $r['apellido1'] . ' ' . $r['apellido2']) ?? '');
             $r['palabras'] = self::palabras($r['completo']);
             $registro[(int) $r['id']] = $r;
         }
+        return $registro;
+    }
+
+    private static function personas(array $lista, array $textos, string $lote, string $serie): array
+    {
+        if (count($lista) > self::MAXIMO) {
+            throw new RuntimeException('Un lote lleva hasta ' . self::MAXIMO . ' personas.');
+        }
+        $registro = self::directorio();
         $ya = Lote::claves($lote, $serie);
         $r = [];
         $inf = ['en_lista' => count($lista), 'grupos' => array_fill_keys(array_keys($textos), 0), 'ambiguos' => [], 'fuera_del_directorio' => [], 'sin_correo' => [], 'repetidos' => [], 'ya_en_el_lote' => 0];

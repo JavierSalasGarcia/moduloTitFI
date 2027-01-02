@@ -118,7 +118,7 @@
 
   var nombre = document.getElementById('dest-nombre'), cargo = document.getElementById('dest-cargo'), correo = document.getElementById('dest-correo');
   var aviso = document.getElementById('dest-aviso');
-  function avisoCorreo() { aviso.hidden = correo.value.trim() !== ''; }
+  function avisoCorreo() { aviso.hidden = correo.value.trim() !== '' || !!document.querySelector('#imp-filas .ccp-fila'); }
   correo.addEventListener('input', avisoCorreo); avisoCorreo();
   buscadorNombre(nombre, nombre.parentNode.querySelector('.dest-lista'), function (p, sug) {
     nombre.value = sug ? sug.nombre : p.nombre; correo.value = p.email || '';
@@ -142,6 +142,32 @@
   }
   (JSON.parse(filas.dataset.iniciales || '[]')).forEach(filaCcp);
   document.getElementById('ccp-agregar').addEventListener('click', function () { filaCcp({}).focus(); });
+
+  // Implicados: a quién le llega el oficio firmado (no se imprime). Al elegir a alguien se toma su correo; si se escribe a mano, queda el que se escriba.
+  var imp = document.getElementById('imp-filas');
+  function avisoImplicados() {
+    var n = Array.prototype.filter.call(imp.children, function (f) { var i = f.querySelectorAll('input'), sin = i[0].value.trim() && !i[1].value.trim(); i[1].style.borderColor = sin ? '#b45309' : ''; return sin; }).length;
+    avisoCorreo();
+    document.getElementById('imp-aviso').textContent = n ? (n === 1 ? '1 persona sin correo' : n + ' personas sin correo') : '';
+  }
+  function filaImplicado(d) {
+    var k = 'implicados[i' + (++cont) + ']', f = document.createElement('div'); f.className = 'ccp-fila';
+    function campoDe(tipo, nombre, valor) { var i = document.createElement('input'); i.type = tipo; i.name = k + '[' + nombre + ']'; i.value = valor || ''; i.autocomplete = 'off'; return i; }
+    var pos = document.createElement('div'); pos.className = 'dest-pos';
+    var n = campoDe('text', 'nombre', d.nombre), c = campoDe('email', 'correo', d.correo), u = campoDe('hidden', 'usuario', d.usuario || ''), p = campoDe('hidden', 'profesor', d.profesor || '');
+    n.maxLength = 160; n.placeholder = 'Nombre (escribe para buscar)'; n.setAttribute('aria-label', 'Nombre de la persona implicada');
+    c.maxLength = 190; c.placeholder = 'Sin correo'; c.setAttribute('aria-label', 'Correo de la persona implicada');
+    var l = document.createElement('div'); l.className = 'dest-lista'; l.hidden = true; pos.append(n, l);
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'btn btn-mini'; x.textContent = 'Quitar'; x.addEventListener('click', function () { f.remove(); avisoImplicados(); });
+    buscadorNombre(n, l, function (q, sug) { n.value = sug ? sug.nombre : q.nombre; c.value = q.email || ''; u.value = q.id; p.value = (sug && sug.profesor_id) || ''; avisoImplicados(); });
+    c.addEventListener('input', function () { u.value = ''; p.value = ''; });
+    f.addEventListener('input', avisoImplicados);
+    f.append(pos, c, x, u, p); imp.append(f); return n;
+  }
+  if (imp) {
+    JSON.parse(imp.dataset.iniciales || '[]').forEach(filaImplicado); avisoImplicados();
+    document.getElementById('imp-agregar').addEventListener('click', function () { filaImplicado({}).focus(); });
+  }
 
   form.addEventListener('submit', function (e) {
     campo.value = ed.innerHTML;

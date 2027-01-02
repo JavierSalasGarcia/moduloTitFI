@@ -57,6 +57,7 @@ $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">
   .bd-hoja .of-lienzo td,.bd-hoja .of-lienzo th{border:1px solid #787878;padding:3px 6px;vertical-align:top;min-width:24px;height:1.9em}
   .bd-firmas{display:flex;gap:20px;justify-content:center;margin-top:60px;font-weight:700;text-align:center}.bd-firmas>div{flex:0 1 300px}
   .bd-copias{margin-top:20px;font-size:13px}
+  .ccp-fila input{width:100%}
   .ccp-fila{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:start;margin:0 0 4px}
   .dest-pos{position:relative}
   .dest-lista{position:absolute;z-index:20;left:0;right:0;top:100%;background:#fff;border:1px solid #b9c5bc;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.15);max-height:260px;overflow:auto}
@@ -139,6 +140,15 @@ $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">
           <label>Caso<input type="text" name="caso" maxlength="40" value="<?= e($c['caso']) ?>"></label>
         <?php endif; ?>
         <?php if ($firmas): ?><label class="casilla"><input type="checkbox" name="firma_consejos" value="1"<?= $c['consejos'] ? ' checked' : '' ?>> Firman como Secretario y Presidente de los H. H. Consejos</label><?php endif; ?>
+      </div>
+      <?php endif; ?>
+      <?php if ($esLibre): ?>
+      <div class="card" style="margin-bottom:10px">
+        <h3 style="margin:0 0 4px;font-size:16px">A quién le llega al firmarse</h3>
+        <p class="texto-suave" style="margin:0 0 8px;font-size:14px">No se imprime. Con la última firma, cada persona lo recibe en su buzón de Oficios y por correo, sin ver los correos de las demás. Si la lista está vacía, solo le llega al destinatario.</p>
+        <input type="hidden" name="implicados[0][nombre]" value="">
+        <div id="imp-filas" data-iniciales="<?= e(json_encode($c['implicados'], JSON_UNESCAPED_UNICODE)) ?>"></div>
+        <button type="button" class="btn btn-mini" id="imp-agregar">+ Agregar persona</button> <strong id="imp-aviso" role="status" style="color:#92400e;font-size:14px"></strong>
       </div>
       <?php endif; ?>
       <div class="bd-hoja">

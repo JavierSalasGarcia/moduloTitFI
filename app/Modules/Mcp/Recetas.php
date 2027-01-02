@@ -158,9 +158,9 @@ T,
                 'titulo' => 'Redactar un oficio del área y mandarlo a firma',
                 'ruta' => 'POST /oficios/subdireccion',
                 'controlador' => 'app/Modules/Oficios/SubdireccionController.php',
-                'campos' => ['serie', 'plantilla', 'asunto', 'cuerpo_html', 'dest_nombre', 'dest_cargo', 'dest_correo', 'ccp', 'tipo', 'firmas', 'firma_consejos', 'fecha_oficio', 'acta', 'caso'],
+                'campos' => ['serie', 'plantilla', 'asunto', 'cuerpo_html', 'dest_nombre', 'dest_cargo', 'dest_correo', 'ccp', 'tipo', 'firmas', 'firma_consejos', 'fecha_oficio', 'acta', 'caso', 'implicados'],
                 'texto' => <<<'T'
-Un solo destinatario. Para una lista de profesores usa la receta "oficio_lote".
+Un solo documento, aunque le llegue a varias personas. Para un oficio distinto por profesor usa la receta "oficio_lote".
 SI TIENES trazafi_oficio_lienzo (Subdirección Académica): identifica al destinatario con trazafi_personas y ábrelo siempre, sin que te lo pidan. La persona revisa, edita y guarda ahí; no sigas los pasos 1 a 4.
 1. Abre oficios/subdireccion/nuevo: el formulario muestra las series (áreas) en las que la persona puede redactar.
 2. Identifica al destinatario con trazafi_personas para no equivocar nombre, cargo ni correo.
@@ -176,6 +176,8 @@ SI TIENES trazafi_oficio_lienzo (Subdirección Académica): identifica al destin
    - firma_consejos: "1" si el asunto viene de los H. H. Consejos: el Subdirector firma como Secretario y el Director como Presidente
    - fecha_oficio: AAAA-MM-DD (opcional), si el oficio lleva una fecha fija; decide también la leyenda y el año del folio. Sin ella, la del día en que se envía a firma
    - acta y caso: opcionales, para agrupar y buscar los oficios que salen de una misma sesión ("Consejo Académico, 18 de diciembre de 2026", "AG26")
+   - implicados: a quién le llega al quedar la última firma, aparte del destinatario impreso (en una comisión que dice "A quien corresponda", sus integrantes). Lista de hasta 40, cada uno {"nombre":"…","correo":"…"}; en lugar del correo admite "usuario" (id de la cuenta) o "profesor" (id del directorio). Cada quien lo recibe en su bandeja de Oficios y por correo, sin ver los correos de los demás. Sin correo se guarda y queda marcado
+   CORREOS DE LOS IMPLICADOS: trazafi_enviar con ruta "oficios/subdireccion/implicados/previa" (no guarda nada ni pide código) y nombres: lista de 1 a 100 nombres. Responde por cada uno: encontrada (una sola persona con ese nombre), varias o por_confirmar (pregunta a la persona cuál es; no elijas tú) y sin_resultado. Di siempre a quién le falta correo.
 4. Resultado: queda como BORRADOR sin número y redirige a oficios/subdireccion/{id}. Muéstralo completo a la persona. En oficios/subdireccion/borradores lo corrigen en la hoja quien redacta y quien firma, y cada quien ve lo que cambió la otra persona.
 5. Para mandarlo a firma: trazafi_enviar con ruta "oficios/subdireccion/{id}/enviar", sin campos. Ahí toma su número y a quien lo firma le llega una notificación y un correo; confírmalo aparte.
 LÍMITES: el justificante de faltas (lleva PDF anexos), el lugar de cada firma y la firma se hacen en el navegador.

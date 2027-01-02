@@ -58,6 +58,23 @@ final class OficiosAccess
         }
     }
 
+    /** Áreas cuyo titular firma oficios en lote (regla del responsable, 2027-01-02). */
+    private const EN_LOTE = ['subdireccion_academica', 'direccion', 'coordinacion_de_estudios_avanzados'];
+
+    /** ¿Firma oficios en lote? Solo los titulares vigentes de esas áreas. Con $o, además tiene que tocarle firmar ese oficio, en primer o segundo turno. */
+    public static function puedeFirmarEnLote(?array $o = null): bool
+    {
+        try {
+            foreach ($o !== null ? [Firmas::serieEnTurno($o)] : Areas::queFirma() as $serie) {
+                if (in_array(Areas::de($serie)['clave'] ?? '', self::EN_LOTE, true) && Areas::firma($serie)) {
+                    return true;
+                }
+            }
+        } catch (\Throwable) {
+        }
+        return false;
+    }
+
     private static function esFirmante(array $o): bool
     {
         return Areas::firma((string) $o['serie']) || (Firmas::segunda($o) !== '' && Areas::firma(Firmas::segunda($o)));

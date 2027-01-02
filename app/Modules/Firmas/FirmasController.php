@@ -483,7 +483,7 @@ final class FirmasController extends Controller
             if (!is_dir($storage . '/firmas/firmados')) {
                 mkdir($storage . '/firmas/firmados', 0750, true);
             }
-            // Recuadro que eligió quien firma en cada documento; sin él, la posición de siempre.
+            // Recuadro que eligió quien firma en cada documento; sin él no se firma.
             $areas = json_decode((string) ($_POST['areas'] ?? ''), true);
             $areas = is_array($areas) ? $areas : [];
             $ahora = new \DateTimeImmutable('now', new \DateTimeZone('America/Mexico_City'));
@@ -493,6 +493,9 @@ final class FirmasController extends Controller
                 $a = json_decode((string) ($mio['area'] ?? ''), true) ?: ($areas[(string) $d['id']] ?? null);
                 $area = array_map(static fn(array $r): array => \App\Modules\Titulacion\Services\FirmaArea::area($r['p'] ?? null, $r['x'] ?? null, $r['y'] ?? null, $r['w'] ?? null, $r['h'] ?? null),
                     is_array($a) ? self::recuadros($a) : []);
+                if (!$area) {   // en un PDF ya hecho nadie sabe dónde va la firma: lo dice quien firma
+                    throw new \RuntimeException('Elige dónde va tu firma en ' . $d['nombre'] . '.');
+                }
                 if (count($area) > self::MAX_LUGARES) {
                     throw new \RuntimeException('Tu firma puede ir en ' . self::MAX_LUGARES . ' lugares como máximo por documento.');
                 }

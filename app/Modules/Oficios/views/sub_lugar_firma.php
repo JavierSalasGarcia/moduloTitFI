@@ -8,7 +8,7 @@ $js = 'assets/js/titulacion-firma-area.js';
 <p style="margin:0 0 10px"><a href="<?= e(url($ruta)) ?>">← Oficio</a></p>
 <section class="card">
   <h2 style="margin:0 0 6px;font-size:24px">Lugar de la firma · <?= e((string) ($o['numero_texto'] ?: $o['asunto'])) ?></h2>
-  <p class="texto-suave" style="margin:0 0 10px">Queda guardado en el oficio: quien firma, uno por uno o varios juntos, ya no tiene que colocarla. Si después cambia el texto del oficio, la firma vuelve a su lugar automático.</p>
+  <p class="texto-suave" style="margin:0 0 10px">El oficio ya trae el lugar de tu firma, sobre tu nombre. Aquí puedes moverla; las de otras personas no se cambian. Si después cambia el texto del oficio, la firma vuelve a su lugar automático.</p>
   <?php if (count($mueve) > 1): ?>
     <nav class="grupo-chips" aria-label="Firma que se coloca" style="margin-bottom:10px">
       <?php foreach ($mueve as $n): ?><a class="chip<?= $n === $cual ? ' estado-en_atencion' : '' ?>"<?= $n === $cual ? ' aria-current="true"' : '' ?> href="<?= e(url($ruta . '/lugar-firma?firma=' . $n)) ?>"><?= e($firmantes[$n - 1]['nombre']) ?></a><?php endforeach; ?>

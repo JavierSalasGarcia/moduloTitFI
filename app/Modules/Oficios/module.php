@@ -38,6 +38,9 @@ return [
         'POST /oficios/subdireccion/configuracion'           => [SubdireccionController::class, 'guardarConfiguracion'],
         'POST /oficios/subdireccion/configuracion/certificado/{id}/quitar' => [SubdireccionController::class, 'quitarCertificado'],
         'GET /oficios/subdireccion/firmar-lote'              => [SubdireccionController::class, 'firmarLote'],
+        // A quién le llega el oficio firmado: correos de una lista de nombres y reintento de los que fallaron.
+        'POST /oficios/subdireccion/implicados/previa'       => [SubdireccionController::class, 'buscarImplicados', 'previa'],
+        'POST /oficios/subdireccion/{id}/entregas/reintentar' => [SubdireccionController::class, 'reintentarEntrega'],
         // Borradores compartidos entre quien redacta y quien firma (docs/OFICIOS.md, «Borradores»).
         'GET /oficios/subdireccion/borradores'               => [BorradoresController::class, 'index'],
         'GET /oficios/subdireccion/borradores/estado'        => [BorradoresController::class, 'estado'],

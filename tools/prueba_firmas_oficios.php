@@ -168,20 +168,24 @@ try {
     OficiosSub::pdf($o, true, null, $marcas);
     $auto = [OficiosSub::cajaFirma($o, $marcas, 1), OficiosSub::cajaFirma($o, $marcas, 2)];
     $caja = ['p' => 0, 'x' => 380.0, 'y' => 250.0, 'w' => 150.0, 'h' => 60.0];
-    $ok('quien redacta puede colocar las dos firmas', Firmas::mueve($o) === [1, 2]);
+    $soy('asi');
+    $ok('quien redacta no coloca firmas ajenas', Firmas::mueve($o) === [] && Firmas::mueve(OficiosSub::obtener($nuevo('subdireccion_avanzados'))) === []);
+    $ok('cada firma ya tiene su lugar por diseño, una al lado de la otra', $auto[0]['p'] === $auto[1]['p'] && $auto[0]['x'] + $auto[0]['w'] <= $auto[1]['x']);
+    $ok('si no se encuentra el lugar, no se firma', str_contains($falla(static fn() => OficiosSub::cajaAutomatica(['dos' => true])), 'lugar de la firma'));
+    $soy('dir');
+    $ok('el Director no mueve nada mientras no le toca', Firmas::mueve($o) === []);
+    $soy('sub');
+    $ok('el Subdirector mueve solo la suya', Firmas::mueve($o) === [1]);
+    Firmas::primera($o, $trazo);
+    $o = OficiosSub::obtener($l);
+    $ok('ya firmada, no mueve la del Director', Firmas::mueve($o) === []);
+    $soy('otro');
+    $ok('otra área no mueve nada', Firmas::mueve($o) === []);
+    $soy('dir');
     $ok('con otra versión del oficio no guarda', $falla(static fn() => Firmas::guardarLugar($l, 2, $caja, '2000-01-01 00:00:00')) !== '');
     Firmas::guardarLugar($l, 2, $caja, (string) $o['actualizado_en']);
     $o = OficiosSub::obtener($l);
-    $ok('se guarda el lugar de la segunda y la primera no se mueve', OficiosSub::cajaFirma($o, $marcas, 2) == $caja && OficiosSub::cajaFirma($o, $marcas, 1) === $auto[0]);
-    $soy('dir');
-    $ok('el Director todavía mueve solo la suya', Firmas::mueve($o) === [2]);
-    $soy('otro');
-    $ok('otra área no mueve nada', Firmas::mueve($o) === []);
-    $soy('sub');
-    Firmas::primera($o, $trazo);
-    $o = OficiosSub::obtener($l);
-    $ok('después de la primera firma se conserva el lugar y la primera ya no se mueve', Firmas::lugar($o, 2) == $caja && Firmas::mueve($o) === [2]);
-    $soy('dir');
+    $ok('en su turno mueve la suya y la primera no cambia', OficiosSub::cajaFirma($o, $marcas, 2) == $caja && OficiosSub::cajaFirma($o, $marcas, 1) === $auto[0]);
     $ok('en el lote, a la segunda persona le toca su propio lugar', OficiosSub::cajaFirma(array_values(array_filter(OficiosSub::enFirma(), static fn(array $f): bool => (int) $f['id'] === $l))[0], $marcas) == $caja);
     $pdf('lugar_movido', OficiosSub::pdfAutografa($o, $trazo));
     Firmas::guardarLugar($l, 2, null, (string) $o['actualizado_en']);
@@ -192,6 +196,23 @@ try {
     OficiosSub::guardar($l, 'Oficio corregido ' . $marca, '<p>Otro texto.</p>', ['nombre' => 'Dra. Persona Externa', 'cargo' => '', 'correo' => '']);
     $o = OficiosSub::obtener($l);
     $ok('al cambiar el texto la firma vuelve a su lugar automático y conserva el tipo', Firmas::lugar($o, 2) === null && Firmas::tipo($o) === 'comision');
+
+    // Firma en lote
+    $av = $nuevo('subdireccion_avanzados', true, 'comision');
+    $o = OficiosSub::enviarAFirma($av);
+    $puede = static function (string $k, ?array $x = null) use ($soy): bool {
+        $soy($k);
+        return OficiosAccess::puedeFirmarEnLote($x);
+    };
+    $ok('firman en lote la Subdirección, la Dirección y Estudios Avanzados', $puede('sub') && $puede('dir') && $puede('cea'));
+    $ok('nadie más, aunque firme oficios de su área', !$puede('asi') && !$puede('otro'));
+    $ok('solo cuando les toca', $puede('sub', $o) && !$puede('cea', $o) && !$puede('dir', $o));
+    $soy('sub');
+    Firmas::primera($o, $trazo);
+    $o = OficiosSub::obtener($av);
+    $ok('Estudios Avanzados, en segundo turno y en su lugar de diseño', $puede('cea', $o) && !$puede('sub', $o) && Firmas::lugar($o, 2) === null);
+    $soy('cea');
+    $pdf('avanzados_lote', OficiosSub::pdfAutografa($o, $trazo));
 
     // Oficio normal
     $soy('sub');

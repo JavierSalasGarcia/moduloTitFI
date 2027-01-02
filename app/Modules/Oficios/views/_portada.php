@@ -41,6 +41,11 @@ if ($eO === 'cancelado') {
     }
     $corteO = (int) ($ultO(['firmado', 'sustituido'])['id'] ?? 0);
     $entO = $eO === 'firmado' ? (string) ($ultO(['correo', 'correo_fallo', 'sin_correo', 'entrega_externa', 'aviso_sustitucion'], $corteO)['accion'] ?? '') : '';
+    $avanceO = $eO === 'firmado' ? \App\Modules\Oficios\Services\Entrega::avance($o) : [];   // con implicados, se entrega a varias personas
+    if ($avanceO) {
+        $estadosO = array_column($avanceO, 'estado');
+        $entO = array_intersect(['fallo', 'enviando', 'pendiente'], $estadosO) ? 'correo_fallo' : (in_array('sin_correo', $estadosO, true) ? 'sin_correo' : 'correo');
+    }
     $siO = $eO === 'firmado' && ($ultO(['confirmado', 'confirmado_quitado'])['accion'] ?? '') === 'confirmado';
     $entregaMal = !$faltaAviso && in_array($entO, ['correo_fallo', 'sin_correo'], true);
     $pasosO[] = ['titulo' => 'Entregar', 'quien' => $destO, 'estado' => match (true) {
@@ -51,6 +56,8 @@ if ($eO === 'cancelado') {
     if ($eO === 'firmado') {
         $avisoO = match (true) {
             $faltaAviso => 'Falta avisar de la versión nueva a su destinatario.',
+            $avanceO && $entO !== 'correo' => 'Falta entregarlo a ' . count(array_filter($estadosO, static fn(string $x): bool => $x !== 'enviado')) . ' de ' . count($avanceO) . ' personas implicadas.',
+            $avanceO !== [] => 'Se entregó a todas las personas implicadas.',
             $entO === 'sin_correo' => 'No tiene correo registrado: entrégalo por otro medio.',
             $entO === 'correo_fallo' => 'El correo no salió: entrégalo por otro medio.',
             $entO === 'entrega_externa' => 'El envío se hace fuera de la plataforma.',

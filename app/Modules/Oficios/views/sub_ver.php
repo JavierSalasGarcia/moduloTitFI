@@ -4,7 +4,7 @@ use App\Core\Auth;
 use App\Modules\Oficios\Services\Firmas;
 use App\Modules\Oficios\Services\OficiosSub;
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
-$acciones = ['creado' => 'Creado', 'editado' => 'Editado', 'enviado' => 'Enviado a firma', 'a_borrador' => 'Regresó a borrador', 'anexo' => 'Anexo agregado', 'devuelto' => 'Devuelto por el titular', 'primera_firma' => 'Primera firma', 'lugar_firma' => 'Lugar de la firma', 'firmado' => 'Firmado', 'firma_corregida' => 'Firma corregida', 'sustituido' => 'Emitido de nuevo en sustitución', 'aviso_sustitucion' => 'Aviso de la sustitución', 'correo' => 'Correo', 'reabierto' => 'Reabierto', 'entrega_externa' => 'Sin envío automático', 'confirmado' => 'Confirmado por el destinatario', 'confirmado_quitado' => 'Confirmación retirada', 'cursos' => 'Cursos elegidos', 'aviso' => 'Notificación en Traza FI', 'recordado' => 'Recordatorio de curso', 'cancelado' => 'Cancelado'];
+$acciones = ['creado' => 'Creado', 'editado' => 'Editado', 'enviado' => 'Enviado a firma', 'a_borrador' => 'Regresó a borrador', 'anexo' => 'Anexo agregado', 'devuelto' => 'Devuelto por el titular', 'primera_firma' => 'Primera firma', 'lugar_firma' => 'Lugar de la firma', 'firmado' => 'Firmado', 'firma_corregida' => 'Firma corregida', 'sustituido' => 'Emitido de nuevo en sustitución', 'aviso_sustitucion' => 'Aviso de la sustitución', 'correo' => 'Correo', 'correo_fallo' => 'Correo sin enviar', 'sin_correo' => 'Sin correo', 'reabierto' => 'Reabierto', 'entrega_externa' => 'Sin envío automático', 'confirmado' => 'Confirmado por el destinatario', 'confirmado_quitado' => 'Confirmación retirada', 'cursos' => 'Cursos elegidos', 'aviso' => 'Notificación en Traza FI', 'recordado' => 'Recordatorio de curso', 'cancelado' => 'Cancelado'];
 $edita = $puedeEditar && in_array($o['estado'], ['borrador', 'en_firma'], true);
 $dos = Firmas::segunda($o) !== '';
 ?>
@@ -22,11 +22,19 @@ $dos = Firmas::segunda($o) !== '';
     <dt><strong>Asunto</strong></dt><dd style="margin:0"><?= e($o['asunto']) ?></dd>
     <dt><strong>Destinatario</strong></dt><dd style="margin:0"><?php foreach ($o['dest'] as $d): ?><?= e($d['nombre']) ?><?= $d['cargo'] ? ' — ' . e(str_replace("\n", ' · ', (string) $d['cargo'])) : '' ?><br><?php endforeach; ?></dd>
     <?php
+      $implicados = \App\Modules\Oficios\Services\Implicados::paraFormulario($o);
+      $entregas = $implicados && $o['estado'] === 'firmado' ? \App\Modules\Oficios\Services\Entrega::avance($o) : [];
       $correoDest = $o['dest'] ? \App\Modules\Oficios\Services\Destinatarios::correoDe($o['dest'][0]) : '';
       $envio = $o['estado'] === 'firmado' ? \App\Core\Database::una("SELECT accion, creado_en FROM ofs_historial WHERE oficio_id = ? AND accion IN ('correo','correo_fallo','sin_correo') ORDER BY id DESC LIMIT 1", [(int) $o['id']]) : null;
     ?>
     <dt><strong>Envío</strong></dt><dd style="margin:0">
-      <?php if ($correoDest !== ""): ?>
+      <?php if ($entregas): ?>
+        <?php foreach ($entregas as $x): ?><?= e($x['nombre']) ?> · <span style="color:<?= $x['estado'] === 'enviado' ? '#166534' : '#92400e' ?>"><?= e(['enviado' => 'enviado por correo y en su bandeja el ' . date('d/m/Y H:i', strtotime((string) $x['actualizado_en'])), 'fallo' => 'no se pudo enviar el correo', 'sin_correo' => 'sin correo: entrégaselo por otro medio', 'enviando' => 'envío sin confirmar', 'pendiente' => 'pendiente'][$x['estado']]) ?></span><br><?php endforeach; ?>
+        <?php if ($puedeEditar && in_array('fallo', array_column($entregas, 'estado'), true)): ?><form method="post" action="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/entregas/reintentar')) ?>"><?= $csrf ?><button class="btn btn-mini" type="submit">Reintentar los que fallaron</button></form><?php endif; ?>
+      <?php elseif ($implicados): ?>
+        <?php foreach ($implicados as $x): ?><?= e($x['nombre']) ?> · <?= $x['correo'] !== '' ? e($x['correo']) : '<strong style="color:#92400e">sin correo</strong>' ?><br><?php endforeach; ?>
+        <?php if ($o['estado'] !== 'firmado'): ?><small class="texto-suave">Les llegará a su bandeja de Oficios y por correo al quedar la última firma.</small><?php endif; ?>
+      <?php elseif ($correoDest !== ""): ?>
         <?= e($correoDest) ?>
         <?php if (\App\Modules\Oficios\Services\Lote::entregaExterna($o)): ?> · <strong>no se envía al firmarse</strong>: <?= empty(\App\Modules\Oficios\Services\Lote::datos($o)['avisar']) ? 'ni correo ni aviso' : 'sin correo; la notificación en Traza FI sale en la fecha del oficio' ?>; el envío se hace por fuera de la plataforma. Aparece en su bandeja de Oficios a partir de la fecha del oficio.
         <?php elseif ($envio && $envio['accion'] === 'correo'): ?> · <span style="color:#166534">enviado por correo el <?= e(date('d/m/Y H:i', strtotime((string) $envio['creado_en']))) ?> y en su bandeja de Oficios</span>
@@ -53,7 +61,7 @@ $dos = Firmas::segunda($o) !== '';
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
     <a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/pdf')) ?>" target="_blank" rel="noopener"><?= $o['estado'] === 'firmado' ? 'Descargar el oficio firmado (PDF)' : 'Ver la vista previa (PDF)' ?></a>
     <?php if ($edita): ?><a class="btn" href="<?= e(url(\App\Modules\Oficios\Services\Borradores::editable($o) ? 'oficios/subdireccion/borradores?id=' . (int) $o['id'] : 'oficios/subdireccion/' . (int) $o['id'] . '/editar')) ?>">Editar</a><?php endif; ?>
-    <?php if ($mueveFirmas): ?><a class="btn" href="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/lugar-firma')) ?>"><?= $puedeEditar && $dos ? 'Lugar de las firmas' : 'Lugar de la firma' ?></a><?php endif; ?>
+    <?php if ($mueveFirmas): ?><a class="btn" href="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/lugar-firma')) ?>">Mover mi firma</a><?php endif; ?>
     <?php if ($edita && $o['estado'] === 'borrador'): ?>
       <form method="post" action="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/enviar')) ?>" onsubmit="return confirm('Se asignará el siguiente número de oficio y quedará en firma<?= $dos ? ' de las dos personas, en orden' : ' del titular' ?>. ¿Enviar?')"><?= $csrf ?><button class="btn btn-primario" type="submit">Enviar a firma</button></form>
     <?php endif; ?>

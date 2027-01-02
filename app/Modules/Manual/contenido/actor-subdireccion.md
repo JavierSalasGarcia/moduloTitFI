@@ -52,9 +52,11 @@ La Subdirección Académica firma oficios y autorizaciones de titulación y de g
 
 **Cursos elegidos.** En los oficios que proponen cursos, como la comisión DIDEPA, el renglón del lote tiene el enlace «Recibidos y cursos elegidos»: quién confirmó de recibido, a cuáles cursos asistirá cada quien y quién falta. Cada profesor lo responde desde el código de su oficio, sin cuenta, y Traza FI le recuerda cada curso 3 días antes de que inicie.
 
-**Firmar en lote.** Marca la casilla de un lote para firmarlo completo, o ábrelo y elige sus oficios. Antes de firmar ves la página de firma de cada oficio seleccionado, con el recuadro donde quedará tu garabato, y marcas la casilla que confirma que lo revisaste. Pueden ser oficios distintos, con una o dos firmas: cada uno usa su propio lugar. Si alguna firma no quedó bien, «Mover» la cambia y la deja guardada.
+**Firmar en lote.** Lo hacen quienes encabezan la Subdirección Académica, la Dirección y la Coordinación de Estudios Avanzados. Marca la casilla de un lote para firmarlo completo, o ábrelo y elige sus oficios. Antes de firmar ves la página de firma de cada oficio seleccionado, con el recuadro donde quedará tu garabato, y marcas la casilla que confirma que lo revisaste. Pueden ser oficios distintos, con una o dos firmas: cada uno usa su propio lugar. Si alguna firma no quedó bien, «Mover» la cambia y la deja guardada.
 
-**Lugar de la firma.** Traza FI la coloca sobre el nombre de quien firma. Quien redacta el oficio puede moverla antes con «Lugar de la firma», para que quien firma ya no tenga que colocarla.
+**Lugar de la firma.** En los oficios hechos en Traza FI cada firma ya tiene su lugar, sobre el nombre de quien firma. Quien redacta no lo indica. Si la tuya no quedó bien, al firmar puedes cambiarla con «Mover mi firma»; nadie más la mueve. En un PDF que alguien subió a {{menu:firmas}} cada quien elige dónde va la suya.
+
+**A quién le llega.** En la hoja del borrador, «A quién le llega al firmarse» guarda a las personas implicadas, por ejemplo a quienes integran una comisión. No se imprime. Con la última firma, cada quien lo recibe en su bandeja de Oficios y por correo. Si a alguien le falta correo, aparece marcado y hay que entregárselo por otro medio. En el oficio firmado ves a quién le llegó y puedes reintentar los envíos que fallaron.
 
 **Comisiones y constancias.** Al emitir el oficio eliges el tipo de documento: cada uno lleva su propia numeración (SA/COM y SA/CONST). Si firma primero la Dirección, lleva el folio de la Dirección.
 

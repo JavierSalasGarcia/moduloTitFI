@@ -21,8 +21,8 @@ Una sola entrada de menú, **«Emitir oficio»** (`/oficios/subdireccion`, la UR
 - **Tipo de documento:** oficio (`ACAD/FI`), comisión (`SA/COM/{n}/{AAAA}`) o constancia (`SA/CONST/{n}/{AAAA}`). Las dos últimas tienen contador propio desde 001 cada año
   (series `sa_com` y `sa_const` de `tit_oficio_series`), pero la columna `serie` sigue siendo `subdireccion`: mismos permisos, firmante y sello. `Firmas::serieNumero` dice de
   dónde sale el número. Si firma primero la Dirección, el folio es el de la Dirección. Con número asignado ya no cambia de tipo. Migración 153: la unicidad es por folio completo.
-- **Lugar de cada firma** (`/{id}/lugar-firma`): el documento lo calcula solo, sobre el nombre de cada quien. Quien redacta puede mover cualquiera de las que faltan y quien firma,
-  la suya; se guarda en `firmas.lugar` y lo respetan la firma individual y la de lote. Al cambiar el texto vuelve al automático, porque la hoja se acomoda de nuevo.
+- **Lugar de cada firma** (regla del 2027-01-02): todo documento hecho en Traza lo trae por diseño, sobre el nombre de cada quien. Quien redacta no lo indica. Cada firmante puede mover solo la suya, en su turno (`/{id}/lugar-firma`, `Firmas::mueve`). Si el PDF no dice dónde va, no se firma (`OficiosSub::cajaAutomatica`). Lo movido
+  se guarda en `firmas.lugar` y lo respetan la firma individual y la de lote. Al cambiar el texto vuelve al automático, porque la hoja se acomoda de nuevo.
 - **Folios de la Dirección:** `FI/DIR/{n}/{AAAA}`; empiezan en **100** cada año; del 1 al 99 se reservan para papel, fuera de la plataforma (ajuste `titulacion_oficio_inicio_<serie>`).
 - **Ningún número se repite:** `NumeroOficio` salta los que ya llevan un oficio de las áreas, de Titulación o de los Consejos, también cancelados, y el «primer número» que se
   escribe al generar dictámenes solo adelanta el contador, nunca lo regresa.
@@ -39,6 +39,15 @@ Una sola entrada de menú, **«Emitir oficio»** (`/oficios/subdireccion`, la UR
 - **Fecha fija, acta y caso** de un oficio libre: `datos.fecha`, `datos.acta` y `datos.caso` (campos `fecha_oficio`, `acta`, `caso` al crear o actualizar). La fecha decide la leyenda y el año del folio;
   con número asignado no puede pasar a otro año.
 - Prueba local: `php tools/prueba_borradores_oficios.php`.
+
+## Implicados: a quién le llega un oficio firmado (2027-01-02, migración 155)
+
+- Lista aparte del destinatario impreso (`Services/Implicados`, `ofs_oficios.datos.implicados`, correos cifrados, hasta 40). Se edita en la hoja del borrador y por MCP con `implicados`.
+- Con la última firma, nunca antes, `Entrega::aImplicados` da a cada quien su notificación, su lugar en la bandeja de Oficios y un correo propio con el PDF; nadie ve los correos de los demás. El área recibe un resumen.
+- `ofs_entregas` guarda el resultado por persona y por versión del PDF: lo enviado no se repite, un fallo no detiene a los demás y `POST /{id}/entregas/reintentar` solo le escribe a quien falló. «enviando» sin terminar no se repite solo, porque no se sabe si salió.
+- Sin lista, un oficio se entrega como siempre: al destinatario, con copia al área.
+- `POST /oficios/subdireccion/implicados/previa` busca los correos de una lista de nombres en el directorio y las cuentas. No guarda nada y nunca elige entre dudosos.
+- Prueba: `php tools/prueba_entrega_oficios.php` (no envía correos).
 
 ## Oficios por lote (un mismo asunto, un oficio por persona)
 - `Services/Lote::crear($lote, $opciones, $personas, $usuarioId)` crea los borradores (plantilla interna `lote`, no se elige en el formulario; opciones en `ofs_oficios.datos`, sin migración). Es todo o nada y se puede repetir: quien ya tiene un oficio no cancelado de ese lote no recibe otro. No aparta números: eso ocurre al enviar a firma.
