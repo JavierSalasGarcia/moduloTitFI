@@ -4,7 +4,7 @@ use App\Core\Auth;
 use App\Modules\Oficios\Services\Firmas;
 use App\Modules\Oficios\Services\OficiosSub;
 $csrf = '<input type="hidden" name="_csrf" value="' . e(Auth::csrfToken()) . '">';
-$acciones = ['creado' => 'Creado', 'editado' => 'Editado', 'enviado' => 'Enviado a firma', 'anexo' => 'Anexo agregado', 'devuelto' => 'Devuelto por el titular', 'primera_firma' => 'Primera firma', 'lugar_firma' => 'Lugar de la firma', 'firmado' => 'Firmado', 'firma_corregida' => 'Firma corregida', 'sustituido' => 'Emitido de nuevo en sustitución', 'aviso_sustitucion' => 'Aviso de la sustitución', 'correo' => 'Correo', 'reabierto' => 'Reabierto', 'entrega_externa' => 'Sin envío automático', 'confirmado' => 'Confirmado por el destinatario', 'confirmado_quitado' => 'Confirmación retirada', 'cursos' => 'Cursos elegidos', 'aviso' => 'Notificación en Traza FI', 'recordado' => 'Recordatorio de curso', 'cancelado' => 'Cancelado'];
+$acciones = ['creado' => 'Creado', 'editado' => 'Editado', 'enviado' => 'Enviado a firma', 'a_borrador' => 'Regresó a borrador', 'anexo' => 'Anexo agregado', 'devuelto' => 'Devuelto por el titular', 'primera_firma' => 'Primera firma', 'lugar_firma' => 'Lugar de la firma', 'firmado' => 'Firmado', 'firma_corregida' => 'Firma corregida', 'sustituido' => 'Emitido de nuevo en sustitución', 'aviso_sustitucion' => 'Aviso de la sustitución', 'correo' => 'Correo', 'reabierto' => 'Reabierto', 'entrega_externa' => 'Sin envío automático', 'confirmado' => 'Confirmado por el destinatario', 'confirmado_quitado' => 'Confirmación retirada', 'cursos' => 'Cursos elegidos', 'aviso' => 'Notificación en Traza FI', 'recordado' => 'Recordatorio de curso', 'cancelado' => 'Cancelado'];
 $edita = $puedeEditar && in_array($o['estado'], ['borrador', 'en_firma'], true);
 $dos = Firmas::segunda($o) !== '';
 ?>
@@ -52,7 +52,7 @@ $dos = Firmas::segunda($o) !== '';
   </dl>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
     <a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/pdf')) ?>" target="_blank" rel="noopener"><?= $o['estado'] === 'firmado' ? 'Descargar el oficio firmado (PDF)' : 'Ver la vista previa (PDF)' ?></a>
-    <?php if ($edita): ?><a class="btn" href="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/editar')) ?>">Editar</a><?php endif; ?>
+    <?php if ($edita): ?><a class="btn" href="<?= e(url(\App\Modules\Oficios\Services\Borradores::editable($o) ? 'oficios/subdireccion/borradores?id=' . (int) $o['id'] : 'oficios/subdireccion/' . (int) $o['id'] . '/editar')) ?>">Editar</a><?php endif; ?>
     <?php if ($mueveFirmas): ?><a class="btn" href="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/lugar-firma')) ?>"><?= $puedeEditar && $dos ? 'Lugar de las firmas' : 'Lugar de la firma' ?></a><?php endif; ?>
     <?php if ($edita && $o['estado'] === 'borrador'): ?>
       <form method="post" action="<?= e(url('oficios/subdireccion/' . (int) $o['id'] . '/enviar')) ?>" onsubmit="return confirm('Se asignará el siguiente número de oficio y quedará en firma<?= $dos ? ' de las dos personas, en orden' : ' del titular' ?>. ¿Enviar?')"><?= $csrf ?><button class="btn btn-primario" type="submit">Enviar a firma</button></form>

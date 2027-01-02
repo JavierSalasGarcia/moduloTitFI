@@ -45,6 +45,7 @@ final class Firmas
     /** SQL (alias `o`) de la segunda área y del turno de un oficio. */
     public const SQL_SEGUNDA = "JSON_UNQUOTE(JSON_EXTRACT(o.datos, '$.firmas.segunda'))";
     public const SQL_TURNO = "COALESCE(JSON_EXTRACT(o.datos, '$.firmas.turno'), 1)";
+    public const SQL_TIPO = "COALESCE(JSON_UNQUOTE(JSON_EXTRACT(o.datos, '$.firmas.tipo')), 'oficio')";
     public const SQL_DE = "JSON_UNQUOTE(JSON_EXTRACT(o.datos, '$.firmas.de'))";
 
     // ------------------------------------------------------------------ lectura
@@ -137,6 +138,12 @@ final class Firmas
         return '';
     }
 
+    /** Modo => texto, tengan titular o no. @return array<string,string> */
+    public static function textos(): array
+    {
+        return array_map(static fn(array $m): string => $m[2], self::MODOS);
+    }
+
     /** Opciones del selector: solo áreas con titular vigente y, si el oficio ya tiene número, solo las que lo conservan. @return array<string,string> */
     public static function opciones(?array $o = null): array
     {
@@ -202,6 +209,7 @@ final class Firmas
         $f = array_filter(['de' => $serie !== Areas::SUBDIRECCION ? Areas::SUBDIRECCION : '', 'segunda' => $segunda !== '' ? self::serieDe($segunda) : '', 'consejos' => $consejos, 'tipo' => $tipo !== 'oficio' ? $tipo : '']);
         self::poner($id, (string) ($o['datos'] ?? ''), $f);
         Database::ejecutar('UPDATE ofs_oficios SET serie = ? WHERE id = ?', [$serie, $id]);
+        Versiones::registrar($id);
     }
 
     private static function poner(int $id, string $datos, array $firmas): void

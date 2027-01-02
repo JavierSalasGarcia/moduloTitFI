@@ -158,7 +158,7 @@ T,
                 'titulo' => 'Redactar un oficio del área y mandarlo a firma',
                 'ruta' => 'POST /oficios/subdireccion',
                 'controlador' => 'app/Modules/Oficios/SubdireccionController.php',
-                'campos' => ['serie', 'plantilla', 'asunto', 'cuerpo_html', 'dest_nombre', 'dest_cargo', 'dest_correo', 'ccp', 'tipo', 'firmas', 'firma_consejos'],
+                'campos' => ['serie', 'plantilla', 'asunto', 'cuerpo_html', 'dest_nombre', 'dest_cargo', 'dest_correo', 'ccp', 'tipo', 'firmas', 'firma_consejos', 'fecha_oficio', 'acta', 'caso'],
                 'texto' => <<<'T'
 Un solo destinatario. Para una lista de profesores usa la receta "oficio_lote".
 SI TIENES trazafi_oficio_lienzo (Subdirección Académica): identifica al destinatario con trazafi_personas y ábrelo siempre, sin que te lo pidan. La persona revisa, edita y guarda ahí; no sigas los pasos 1 a 4.
@@ -174,7 +174,9 @@ SI TIENES trazafi_oficio_lienzo (Subdirección Académica): identifica al destin
    - tipo: solo con serie "subdireccion" y junto con firmas: "oficio" (ACAD/FI, el de siempre), "comision" (SA/COM) o "constancia" (SA/CONST). Cada uno tiene su numeración; si firma primero la Dirección, el folio es FI/DIR
    - firmas: solo con serie "subdireccion" (opcional; si falta, firma el Subdirector): "subdireccion", "subdireccion_direccion" (Subdirector y Director), "direccion" (solo el Director, con folio de la Dirección), "subdireccion_avanzados" o "direccion_avanzados" (con la Coordinación de Estudios Avanzados). Máximo dos firmas, en ese orden. Para cambiarlo en un borrador: ruta "oficios/subdireccion/{id}", con todos los campos.
    - firma_consejos: "1" si el asunto viene de los H. H. Consejos: el Subdirector firma como Secretario y el Director como Presidente
-4. Resultado: queda como BORRADOR sin número y redirige a oficios/subdireccion/{id}. Muéstralo completo a la persona.
+   - fecha_oficio: AAAA-MM-DD (opcional), si el oficio lleva una fecha fija; decide también la leyenda y el año del folio. Sin ella, la del día en que se envía a firma
+   - acta y caso: opcionales, para agrupar y buscar los oficios que salen de una misma sesión ("Consejo Académico, 18 de diciembre de 2026", "AG26")
+4. Resultado: queda como BORRADOR sin número y redirige a oficios/subdireccion/{id}. Muéstralo completo a la persona. En oficios/subdireccion/borradores lo corrigen en la hoja quien redacta y quien firma, y cada quien ve lo que cambió la otra persona.
 5. Para mandarlo a firma: trazafi_enviar con ruta "oficios/subdireccion/{id}/enviar", sin campos. Ahí toma su número y a quien lo firma le llega una notificación y un correo; confírmalo aparte.
 LÍMITES: el justificante de faltas (lleva PDF anexos), el lugar de cada firma y la firma se hacen en el navegador.
 T,

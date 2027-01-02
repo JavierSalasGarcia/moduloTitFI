@@ -1,10 +1,10 @@
 -- ============================================================================================================
--- Traza FI · Actualización acumulativa de la base de datos (generada: 2027-01-02 05:24)
+-- Traza FI · Actualización acumulativa de la base de datos (generada: 2027-01-02 06:07)
 --
 -- Lleva la base desde cualquier versión anterior hasta la actual. Es repetible: se puede importar las veces que
 -- haga falta (phpMyAdmin → Importar, o mysql < actualizar.sql); solo crea o cambia lo que falta y no borra datos.
 -- Requiere una base ya instalada con schema.sql. No editar a mano: se genera con database/construir_actualizar.php
--- a partir de las migraciones (114 fuentes, en orden).
+-- a partir de las migraciones (115 fuentes, en orden).
 -- ============================================================================================================
 
 SET NAMES utf8mb4;
@@ -5068,4 +5068,31 @@ PREPARE p FROM @s; EXECUTE p; DEALLOCATE PREPARE p;
 SET @s = (SELECT IF(COUNT(*) > 0, 'ALTER TABLE ofs_oficios DROP INDEX uq_ofs_numero, ADD KEY idx_ofs_numero (serie, anio, numero)', 'DO 0')
   FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ofs_oficios' AND INDEX_NAME = 'uq_ofs_numero');
 PREPARE p FROM @s; EXECUTE p; DEALLOCATE PREPARE p;
+
+-- ------------------------------------------------------------------------------------------------------------
+-- migrations/154_oficios_versiones.sql
+-- ------------------------------------------------------------------------------------------------------------
+-- Borradores compartidos de oficios: versiones del contenido (quién cambió qué) y lo último que vio cada persona. Solo estructura. Repetible.
+
+CREATE TABLE IF NOT EXISTS ofs_versiones (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  oficio_id INT UNSIGNED NOT NULL,
+  usuario_id INT UNSIGNED NULL,
+  contenido MEDIUMTEXT NOT NULL,                -- JSON cifrado: asunto, destinatario, cuerpo, copias, quién firma y fecha
+  creado_en DATETIME NOT NULL,
+  actualizado_en DATETIME NOT NULL,             -- los guardados seguidos de una misma persona forman una sola versión
+  PRIMARY KEY (id),
+  KEY idx_ofs_ver (oficio_id, id),
+  CONSTRAINT fk_ofs_ver FOREIGN KEY (oficio_id) REFERENCES ofs_oficios (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+CREATE TABLE IF NOT EXISTS ofs_vistas (
+  oficio_id INT UNSIGNED NOT NULL,
+  usuario_id INT UNSIGNED NOT NULL,
+  version_id INT UNSIGNED NOT NULL DEFAULT 0,   -- última versión que vio; 0 = la original
+  visto_en DATETIME NOT NULL,
+  presente_en DATETIME NULL,                    -- lo tiene abierto en la pantalla de borradores
+  PRIMARY KEY (oficio_id, usuario_id),
+  CONSTRAINT fk_ofs_vista FOREIGN KEY (oficio_id) REFERENCES ofs_oficios (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 

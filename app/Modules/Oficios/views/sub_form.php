@@ -34,6 +34,7 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
   <input type="hidden" name="_csrf" value="<?= e(Auth::csrfToken()) ?>">
   <input type="hidden" name="cuerpo_html" id="cuerpo_html">
   <input type="hidden" name="plantilla" value="<?= e($plantilla) ?>">
+  <?php if ($o): ?><input type="hidden" name="version" value="<?= e((string) $o['actualizado_en']) ?>"><?php endif; ?>
   <?php if (!$o): ?>
     <nav class="grupo-chips" aria-label="Plantilla del oficio" style="margin-bottom:12px">
       <?php foreach (Plantillas::NOMBRES as $k => $t): ?><a class="chip<?= $plantilla === $k ? ' estado-en_atencion' : '' ?>" href="<?= e(url('oficios/subdireccion/nuevo?plantilla=' . $k)) ?>"><?= e($t) ?></a><?php endforeach; ?>
@@ -75,6 +76,13 @@ $accion = $o ? 'oficios/subdireccion/' . (int) $o['id'] : 'oficios/subdireccion'
     <input id="asunto" name="asunto" type="text" maxlength="250" required value="<?= e($o['asunto'] ?? ($esJus ? Plantillas::ASUNTO_JUSTIFICANTE : '')) ?>" style="width:100%">
   </div>
 
+  <?php if (!$esJus && ($o['plantilla'] ?? 'libre') === 'libre'): $x = $o ? \App\Modules\Oficios\Services\Borradores::extras($o) : ['fecha' => '', 'acta' => '', 'caso' => '']; ?>
+  <div class="dest-grid" style="margin-bottom:14px">
+    <div><label for="fecha_oficio">Fecha del oficio (opcional)</label><input type="date" id="fecha_oficio" name="fecha_oficio" value="<?= e($x['fecha']) ?>"><p class="texto-suave" style="margin:4px 0 0;font-size:14px">Vacía: la del día en que se envía a firma. El folio sale del año de esta fecha.</p></div>
+    <div><label for="acta">Acta o sesión (opcional)</label><input type="text" id="acta" name="acta" maxlength="120" value="<?= e($x['acta']) ?>" placeholder="Para agrupar sus oficios"></div>
+    <div><label for="caso">Caso (opcional)</label><input type="text" id="caso" name="caso" maxlength="40" value="<?= e($x['caso']) ?>" placeholder="AG26"></div>
+  </div>
+  <?php endif; ?>
   <?php if ($esJus): ?>
   <fieldset class="dest-bloque" style="margin-bottom:14px">
     <legend>Justificante de faltas</legend>

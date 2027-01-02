@@ -45,6 +45,8 @@ vale lo de aquí. El detalle de cada módulo está en el documento que se cita. 
 - Los oficios se consultan en «Avisos y eventos → Oficios». La trama que protege la firma se aplica al firmar, no antes.
 - **Firmar varios oficios juntos** (1-ene-2027; sustituye a «mismo tipo y mismo lugar»): cada oficio guarda el lugar de cada firma, para no abrirlos uno por uno.
   Quien firma ve las miniaturas y confirma que las revisó.
+- **Borradores compartidos** (1-ene-2027): el Subdirector y su asistente los ven y editan en la misma pantalla, cada quien ve lo que cambió la otra persona, se pegan tablas, se buscan, y
+  se distingue cuántos son borradores y cuántos ya están firmados. Lo que sale de un acta queda como borrador editable.
 - **Folios** (1-ene-2027): la Dirección usa `FI/DIR/{n}/{AAAA}` desde el 100 (1 a 99, papel); comisiones `SA/COM` y constancias `SA/CONST`; lo demás de la Subdirección, y Titulación, `ACAD/FI`.
   Ningún número se usa dos veces.
 - **En oficios, dictámenes y formatos de Titulación se escribe «UAEMEX»,** nunca «UAEM», que es la de Morelos (1-ene-2027).

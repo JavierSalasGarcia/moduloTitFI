@@ -26,10 +26,11 @@ final class Lote
         return json_decode((string) ($o['datos'] ?? ''), true) ?: [];
     }
 
-    /** Fecha fija del oficio (AAAA-MM-DD) o null. */
+    /** Fecha fija del oficio (AAAA-MM-DD) o null: la del lote o la que se capturó en un oficio libre. */
     public static function fecha(array $o): ?string
     {
-        $f = (string) (self::datos($o)['fecha'] ?? '');
+        $d = ($o['plantilla'] ?? 'libre') === 'libre' ? (json_decode((string) ($o['datos'] ?? ''), true) ?: []) : self::datos($o);
+        $f = is_string($d['fecha'] ?? null) ? $d['fecha'] : '';
         return self::fechaValida($f) ? $f : null;
     }
 

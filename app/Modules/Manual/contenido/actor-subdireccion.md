@@ -37,6 +37,17 @@ La Subdirección Académica firma oficios y autorizaciones de titulación y de g
 3. El titular lo firma o lo devuelve con observaciones.
 4. Firmado, llega a sus destinatarios en «Oficios» y queda en el archivo.
 
+**Borradores.** El botón «Borradores» de {{menu:oficios/subdireccion}} abre la lista a un lado y el oficio en la hoja al otro. Ahí trabajan quien redacta y quien firma:
+
+- Arriba de la lista ves cuántos hay en Borradores, En firma y Firmados. El buscador encuentra por número, persona, asunto o texto, y «Acta o sesión» deja solo los oficios de esa sesión.
+- Escribe directamente en la hoja: se guarda solo. Las flechas pasan al oficio anterior o al siguiente.
+- Una tabla se copia de Word o Excel y se pega. Con el cursor dentro de ella aparecen los botones para agregar o quitar filas y columnas.
+- «Cambió desde que lo viste» marca los que modificó otra persona; al abrirlo, lo agregado sale en verde y lo quitado, tachado. «Cambios» guarda todas las versiones y permite volver a una anterior.
+- Si dos personas escriben a la vez en el mismo oficio, nada se pierde: la segunda ve las dos versiones y elige.
+- Solo se edita lo que está en borrador. Uno en firma primero se regresa a borrador: conserva su número y se firma otra vez.
+
+**Fecha del oficio.** Normalmente es la del día en que se envía a firma. Si escribes otra, decide también la leyenda del año y el año del folio.
+
 **Lotes.** Los oficios que se hicieron juntos ocupan un solo renglón: púlsalo para ver los que contiene. La lista empieza por los creados más recientemente; puedes ordenarla por fecha de creación, fecha del oficio o número.
 
 **Cursos elegidos.** En los oficios que proponen cursos, como la comisión DIDEPA, el renglón del lote tiene el enlace «Recibidos y cursos elegidos»: quién confirmó de recibido, a cuáles cursos asistirá cada quien y quién falta. Cada profesor lo responde desde el código de su oficio, sin cuenta, y Traza FI le recuerda cada curso 3 días antes de que inicie.

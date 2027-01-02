@@ -28,6 +28,18 @@ Una sola entrada de menú, **«Emitir oficio»** (`/oficios/subdireccion`, la UR
   escribe al generar dictámenes solo adelanta el contador, nunca lo regresa.
 - Prueba local: `php tools/prueba_firmas_oficios.php [carpeta]`.
 
+## Borradores
+- `/oficios/subdireccion/borradores` (`BorradoresController`, `Services/Borradores`, `Services/Versiones`, `public/assets/js/oficios-borradores.js`; migración 154): lista con conteos por estado,
+  búsqueda y filtro por acta; a un lado, el oficio en la hoja. La usan quienes redactan en el área. Editar no manda notificaciones.
+- **Guardado automático** (`POST …/{id}/borrador`): va con `token`, la huella del contenido que la persona tiene a la vista. Si otra persona guardó antes, responde 409 con la comparación y no guarda
+  nada; la persona elige. La pantalla pregunta cada 10 s si algo cambió y se actualiza sola si no hay nada sin guardar.
+- **Versiones** (`ofs_versiones`, contenido cifrado): nacen con el primer cambio. Los guardados seguidos de una persona (15 min) son una sola mientras nadie más la haya visto. `ofs_vistas` guarda la
+  última versión que vio cada quien: de ahí sale «Cambió desde que lo viste». Toda edición, también por formulario o MCP, pasa por `OficiosSub::guardar` y deja versión.
+- **Solo se edita lo que está en borrador.** `POST …/{id}/a-borrador` regresa uno en firma: conserva el número y deja sin efecto la primera firma.
+- **Fecha fija, acta y caso** de un oficio libre: `datos.fecha`, `datos.acta` y `datos.caso` (campos `fecha_oficio`, `acta`, `caso` al crear o actualizar). La fecha decide la leyenda y el año del folio;
+  con número asignado no puede pasar a otro año.
+- Prueba local: `php tools/prueba_borradores_oficios.php`.
+
 ## Oficios por lote (un mismo asunto, un oficio por persona)
 - `Services/Lote::crear($lote, $opciones, $personas, $usuarioId)` crea los borradores (plantilla interna `lote`, no se elige en el formulario; opciones en `ofs_oficios.datos`, sin migración). Es todo o nada y se puede repetir: quien ya tiene un oficio no cancelado de ese lote no recibe otro. No aparta números: eso ocurre al enviar a firma.
 - Opciones: `fecha` fija (también decide el año del número y la leyenda), `compacto` (una página: letra de 10 pt y tablas de 8 pt; `tabla_pesos` = proporción de columnas) y `entrega_externa` (**al firmarse no sale correo ni notificación**; `Entrega::enviar` devuelve `externa`).

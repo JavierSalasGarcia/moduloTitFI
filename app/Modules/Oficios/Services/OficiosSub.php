@@ -25,6 +25,8 @@ final class OficiosSub
     public const SERIE = 'subdireccion';
     /** Clave del lote de un oficio (NULL si no es de un lote); requiere el alias `o`. */
     private const SQL_LOTE = "(CASE WHEN o.plantilla = 'lote' THEN JSON_UNQUOTE(JSON_EXTRACT(o.datos, '$.lote')) END)";
+    private const SQL_ACTA = "JSON_UNQUOTE(JSON_EXTRACT(o.datos, '$.acta'))";
+    private const SQL_CASO = "JSON_UNQUOTE(JSON_EXTRACT(o.datos, '$.caso'))";
     public const ESTADOS = ['borrador' => 'Borrador', 'en_firma' => 'En firma', 'firmado' => 'Firmado', 'cancelado' => 'Cancelado'];
     private const AJUSTE_RFC = 'oficios_rfc_titular';
 
@@ -50,38 +52,67 @@ final class OficiosSub
 
     // ------------------------------------------------------------------ lectura
 
-    public static function lista(string $estado = '', string $q = '', string $serie = ''): array
+    /** Condición de los oficios que ve la persona en sesión (alias `o`), o null si no redacta en ningún área. @return ?array{0:string,1:array} */
+    private static function alcance(string $serie = ''): ?array
     {
         $propias = array_keys(Areas::disponibles());
         if (!$propias) {
-            return [];
+            return null;
         }
         $series = $serie !== '' && in_array($serie, $propias, true) ? [$serie] : $propias;
-        $marcas = implode(',', array_fill(0, count($series), '?'));
-        $donde = ['(o.serie IN (' . $marcas . ')'
-            . (in_array(Areas::SUBDIRECCION, $series, true) ? ' OR ' . Firmas::SQL_DE . " = 'subdireccion'" : '')]; // los que redactó la Subdirección con folio de la Dirección
+        $sql = '(o.serie IN (' . implode(',', array_fill(0, count($series), '?')) . ')'
+            . (in_array(Areas::SUBDIRECCION, $series, true) ? ' OR ' . Firmas::SQL_DE . " = 'subdireccion'" : ''); // los que redactó la Subdirección con folio de la Dirección
         $p = $series;
         $firma = array_values(array_intersect($series, Areas::queFirma()));   // los que ya le tocó firmar en segundo lugar
         if ($firma) {
-            $donde[0] .= " OR (o.estado IN ('en_firma', 'firmado') AND " . Firmas::SQL_TURNO . ' = 2 AND ' . Firmas::SQL_SEGUNDA . ' IN (' . implode(',', array_fill(0, count($firma), '?')) . '))';
+            $sql .= " OR (o.estado IN ('en_firma', 'firmado') AND " . Firmas::SQL_TURNO . ' = 2 AND ' . Firmas::SQL_SEGUNDA . ' IN (' . implode(',', array_fill(0, count($firma), '?')) . '))';
             array_push($p, ...$firma);
         }
-        $donde[0] .= ')';
+        return [$sql . ')', $p];
+    }
+
+    /** Cada palabra buscada debe aparecer en el número, el asunto, el destinatario, el texto, el lote, el acta o el caso. */
+    public static function lista(string $estado = '', string $q = '', string $serie = ''): array
+    {
+        $a = self::alcance($serie);
+        if ($a === null) {
+            return [];
+        }
+        [$donde, $p] = [[$a[0]], $a[1]];
         if (isset(self::ESTADOS[$estado])) {
             $donde[] = 'o.estado = ?';
             $p[] = $estado;
         }
-        if ($q !== '') {
-            $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
-            $donde[] = '(o.numero_texto LIKE ? OR o.asunto LIKE ? OR o.destinatarios LIKE ? OR ' . self::SQL_LOTE . ' LIKE ?)';
-            array_push($p, $like, $like, $like, $like);
+        foreach (array_slice(preg_split('/\s+/u', $q, -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 8) as $palabra) {
+            $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $palabra) . '%';
+            $donde[] = '(o.numero_texto LIKE ? OR o.asunto LIKE ? OR o.destinatarios LIKE ? OR o.cuerpo_html LIKE ? OR ' . self::SQL_LOTE . ' LIKE ? OR ' . self::SQL_ACTA . ' LIKE ? OR ' . self::SQL_CASO . ' LIKE ?)';
+            array_push($p, $like, $like, $like, htmlspecialchars($like, ENT_NOQUOTES), $like, $like, $like);
         }
         return Database::todas(
-            'SELECT o.id, o.estado, o.serie, o.plantilla, o.anio, o.numero, o.numero_texto, o.fecha, o.asunto, o.destinatarios, o.creado_en, u.nombre AS autor, ' . self::SQL_LOTE . ' AS lote, (o.plantilla = \'lote\' AND o.datos LIKE \'%"cursos":[{%\') AS con_cursos
+            'SELECT o.id, o.estado, o.serie, o.plantilla, o.anio, o.numero, o.numero_texto, o.fecha, o.asunto, o.destinatarios, o.observacion, o.creado_por, o.creado_en, o.actualizado_en, u.nombre AS autor, ' . self::SQL_LOTE . ' AS lote, '
+            . self::SQL_ACTA . ' AS acta, ' . self::SQL_CASO . ' AS caso, ' . Firmas::SQL_TIPO . ' AS tipo, (o.plantilla = \'lote\' AND o.datos LIKE \'%"cursos":[{%\') AS con_cursos
                FROM ofs_oficios o JOIN usuarios u ON u.id = o.creado_por
               WHERE ' . implode(' AND ', $donde) . ' ORDER BY o.creado_en DESC, o.id DESC',
             $p
         );
+    }
+
+    /** Cuántos hay de cada estado. @return array<string,int> */
+    public static function conteos(): array
+    {
+        $r = array_fill_keys(array_keys(self::ESTADOS), 0);
+        $a = self::alcance();
+        foreach ($a === null ? [] : Database::todas('SELECT o.estado, COUNT(*) AS n FROM ofs_oficios o WHERE ' . $a[0] . ' GROUP BY o.estado', $a[1]) as $f) {
+            $r[$f['estado']] = (int) $f['n'];
+        }
+        return $r;
+    }
+
+    /** Cambia cuando alguien crea, edita o mueve un oficio que ve la persona (para actualizar la lista abierta). */
+    public static function huella(): string
+    {
+        $a = self::alcance();
+        return $a === null ? '' : substr(hash('sha256', json_encode(Database::una('SELECT COUNT(*) AS n, MAX(o.actualizado_en) AS m, MAX(o.id) AS i FROM ofs_oficios o WHERE ' . $a[0], $a[1]))), 0, 16);
     }
 
     public static function obtener(int $id): ?array
@@ -133,9 +164,10 @@ final class OficiosSub
     /**
      * @param array{nombre:string,cargo:string,correo:string} $destinatario el único destinatario del oficio
      * @param array<int,array> $copias c.c.p. posteadas (nombre y cargo)
+     * @param bool $solo guardado automático: los seguidos de una misma persona dejan un solo renglón en el historial y no borran lo que pidió corregir quien firma
      * @return int id del oficio
      */
-    public static function guardar(?int $id, string $asunto, string $cuerpoHtml, array $destinatario, array $copias = [], string $serie = Areas::SUBDIRECCION, string $plantilla = 'libre', ?array $datos = null): int
+    public static function guardar(?int $id, string $asunto, string $cuerpoHtml, array $destinatario, array $copias = [], string $serie = Areas::SUBDIRECCION, string $plantilla = 'libre', ?array $datos = null, bool $solo = false): int
     {
         $asunto = mb_substr(trim(preg_replace('/\s+/u', ' ', $asunto) ?? ''), 0, 250);
         if ($asunto === '') {
@@ -157,8 +189,9 @@ final class OficiosSub
             if (!$o || !in_array($o['estado'], ['borrador', 'en_firma'], true)) {
                 throw new RuntimeException('Este oficio ya no se puede modificar.');
             }
-            Database::ejecutar('UPDATE ofs_oficios SET asunto = ?, destinatarios = ?, cuerpo_html = ?, ccp = ?, datos = COALESCE(?, datos), observacion = NULL WHERE id = ?',
-                [$asunto, $json, $cuerpo, $ccp, $datos !== null ? json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : null, $id]);
+            Versiones::inicial($o);
+            Database::ejecutar('UPDATE ofs_oficios SET asunto = ?, destinatarios = ?, cuerpo_html = ?, ccp = ?, datos = COALESCE(?, datos), observacion = IF(?, observacion, NULL) WHERE id = ?',
+                [$asunto, $json, $cuerpo, $ccp, $datos !== null ? json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : null, (int) $solo, $id]);
             // Si ya estaba en firma y lo edita otra persona, vuelve a borrador para que el titular revise lo nuevo.
             // Si lo corrige el propio titular (quien firma), sigue en firma con su mismo número.
             // Con dos firmas, si ya firmó la primera persona cualquier cambio la deja sin efecto.
@@ -170,7 +203,11 @@ final class OficiosSub
             } elseif ($o['estado'] === 'en_firma') {
                 Database::ejecutar('UPDATE ofs_oficios SET pdf_preparado = NULL WHERE id = ?', [$id]);
             }
-            self::anotar($id, 'editado');
+            Versiones::registrar($id);
+            if (!$solo || !Database::valor("SELECT 1 FROM (SELECT accion, usuario_id, creado_en FROM ofs_historial WHERE oficio_id = ? ORDER BY id DESC LIMIT 1) h
+                    WHERE h.accion = 'editado' AND h.usuario_id = ? AND h.creado_en > NOW() - INTERVAL 60 MINUTE", [$id, self::actorId()])) {
+                self::anotar($id, 'editado');
+            }
         }
         return $id;
     }

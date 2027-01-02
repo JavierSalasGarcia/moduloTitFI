@@ -10,6 +10,7 @@ use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\Database;
 use App\Modules\Oficios\Services\Areas;
+use App\Modules\Oficios\Services\Borradores;
 use App\Modules\Oficios\Services\Plantillas;
 use App\Modules\Oficios\Services\Cms;
 use App\Modules\Oficios\Services\Destinatarios;
@@ -106,7 +107,7 @@ final class SubdireccionController extends Controller
         $pagina = max(1, min($paginas, (int) ($_GET['pagina'] ?? 1)));
         $this->vista('sub_lista', ['titulo' => 'Oficios', 'entradas' => array_slice($entradas, ($pagina - 1) * Listado::POR_PAGINA, Listado::POR_PAGINA), 'total' => count($filas),
             'pagina' => $pagina, 'paginas' => $paginas, 'orden' => $orden, 'abrir' => (string) ($_GET['abrir'] ?? ''), 'estado' => $estado, 'q' => $q, 'areas' => $areas, 'serie' => isset($areas[$serie]) ? $serie : '',
-            'puedeFirmar' => OficiosAccess::puedeFirmar(), 'siguientes' => $siguientes]);
+            'conteos' => OficiosSub::conteos(), 'puedeFirmar' => OficiosAccess::puedeFirmar(), 'siguientes' => $siguientes]);
     }
 
     public function nuevo(): void
@@ -120,6 +121,12 @@ final class SubdireccionController extends Controller
     private function tipoPost(): ?string
     {
         return $this->post('tipo') !== '' ? $this->post('tipo') : null;
+    }
+
+    /** Fecha fija, acta y caso, solo si el formulario los trae. @return array{0:?string,1:?string,2:?string} */
+    private function extrasPost(): array
+    {
+        return array_map(fn(string $k): ?string => isset($_POST[$k]) ? $this->post($k) : null, ['fecha_oficio', 'acta', 'caso']);
     }
 
     /** El destinatario único del formulario: nombre, cargo y correo. */
@@ -141,6 +148,9 @@ final class SubdireccionController extends Controller
             if ($eligeFirma) {
                 Firmas::validar($this->post('firmas'), null, $this->tipoPost());
             }
+            if ($plantilla === 'libre') {
+                Borradores::validarFecha($this->extrasPost()[0]);
+            }
             $asunto = $this->post('asunto');
             $cuerpo = (string) ($_POST['cuerpo_html'] ?? '');
             $datos = null;
@@ -151,6 +161,9 @@ final class SubdireccionController extends Controller
             $id = OficiosSub::guardar(null, $asunto, $cuerpo, $this->destinatarioPost(), (array) ($_POST['ccp'] ?? []), $serie, $plantilla, $datos);
             if ($eligeFirma) {
                 Firmas::elegir($id, $this->post('firmas'), $this->post('firma_consejos') === '1', $this->tipoPost());
+            }
+            if ($plantilla === 'libre') {
+                Borradores::ponerExtras($id, ...$this->extrasPost());
             }
             if ($plantilla === Plantillas::JUSTIFICANTE) {
                 try {
@@ -215,7 +228,7 @@ final class SubdireccionController extends Controller
             $firmante = Firmas::firmantes(['serie' => $serie, 'datos' => $o['datos'] ?? null])[0];
             unset($firmante['usuario'], $firmante['serie']);
             $r = ['ok' => true, 'oficio_id' => $o ? (int) $o['id'] : null, 'version' => $o ? (string) $o['actualizado_en'] : '', 'serie' => $serie, 'area' => $area['nombre'],
-                'numero' => $o['numero_texto'] ?? null ?: str_replace(['{n}', '{AAAA}'], ['___', date('Y')], \App\Modules\Titulacion\Services\NumeroOficio::formato(Firmas::serieNumero(['serie' => $serie, 'datos' => $o['datos'] ?? null]))), 'fecha' => date('Y-m-d'),
+                'numero' => $o['numero_texto'] ?? null ?: str_replace(['{n}', '{AAAA}'], ['___', substr((string) (($o ? \App\Modules\Oficios\Services\Lote::fecha($o) : null) ?? date('Y')), 0, 4)], \App\Modules\Titulacion\Services\NumeroOficio::formato(Firmas::serieNumero(['serie' => $serie, 'datos' => $o['datos'] ?? null]))), 'fecha' => ($o ? \App\Modules\Oficios\Services\Lote::fecha($o) : null) ?? date('Y-m-d'),
                 'asunto' => $asunto, 'cuerpo_html' => $cuerpo, 'dest_nombre' => $dest['nombre'], 'dest_cargo' => $dest['cargo'], 'dest_correo' => $dest['correo'],
                 'ccp' => array_map(static fn(array $c): array => ['nombre' => (string) $c['nombre'], 'cargo' => (string) ($c['cargo'] ?? '')], Destinatarios::copias($ccp)),
                 'firmante' => $firmante, 'observacion' => (string) ($o['observacion'] ?? ''), 'url' => rtrim((string) App::config('app.url_publica', ''), '/') . '/oficios/subdireccion' . ($o ? '/' . (int) $o['id'] : '')];
@@ -280,6 +293,8 @@ final class SubdireccionController extends Controller
             if ($eligeFirma) {
                 Firmas::validar($this->post('firmas'), $o, $this->tipoPost());
             }
+            $extras = ($o['plantilla'] ?? 'libre') === 'libre' ? $this->extrasPost() : [null, null, null];
+            Borradores::validarFecha($extras[0], $o);
             $asunto = $this->post('asunto');
             $cuerpo = (string) ($_POST['cuerpo_html'] ?? '');
             $datos = null;
@@ -291,6 +306,7 @@ final class SubdireccionController extends Controller
             if ($eligeFirma) {
                 Firmas::elegir((int) $o['id'], $this->post('firmas'), $this->post('firma_consejos') === '1', $this->tipoPost());
             }
+            Borradores::ponerExtras((int) $o['id'], ...$extras);
             if ($datos !== null) {
                 $this->anexar((int) $o['id']);
             }
@@ -420,7 +436,7 @@ final class SubdireccionController extends Controller
         } catch (RuntimeException $e) {
             flash('error', $e->getMessage());
         }
-        redirigir('oficios/subdireccion/' . $o['id']);
+        redirigir($this->post('volver') === 'borradores' ? 'oficios/subdireccion/borradores?id=' . $o['id'] : 'oficios/subdireccion/' . $o['id']);
     }
 
     /** Envía a firma varios borradores a la vez (cada uno recibe el siguiente número consecutivo, en orden de creación). */

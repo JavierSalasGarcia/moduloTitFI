@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Oficios\BorradoresController;
 use App\Modules\Oficios\LoteController;
 use App\Modules\Oficios\OficiosController;
 use App\Modules\Oficios\SubdireccionController;
@@ -37,6 +38,13 @@ return [
         'POST /oficios/subdireccion/configuracion'           => [SubdireccionController::class, 'guardarConfiguracion'],
         'POST /oficios/subdireccion/configuracion/certificado/{id}/quitar' => [SubdireccionController::class, 'quitarCertificado'],
         'GET /oficios/subdireccion/firmar-lote'              => [SubdireccionController::class, 'firmarLote'],
+        // Borradores compartidos entre quien redacta y quien firma (docs/OFICIOS.md, «Borradores»).
+        'GET /oficios/subdireccion/borradores'               => [BorradoresController::class, 'index'],
+        'GET /oficios/subdireccion/borradores/estado'        => [BorradoresController::class, 'estado'],
+        'POST /oficios/subdireccion/{id}/borrador'           => [BorradoresController::class, 'guardar'],
+        'GET /oficios/subdireccion/{id}/cambios'             => [BorradoresController::class, 'cambios'],
+        'POST /oficios/subdireccion/{id}/cambios/recuperar'  => [BorradoresController::class, 'recuperar'],
+        'POST /oficios/subdireccion/{id}/a-borrador'         => [BorradoresController::class, 'regresar'],
         'POST /oficios/subdireccion/enviar-lote'             => [SubdireccionController::class, 'enviarLote'],
         // Oficios por lote desde una lista de profesores (docs/OFICIOS.md). La previa no guarda nada.
         'POST /oficios/subdireccion/lote/previa'             => [LoteController::class, 'previa', 'previa'],

@@ -53,7 +53,7 @@ final class RutasProceso
         'tickets' => ['ticket', null], 'tickets/nuevo' => ['ticket', 0, true],
         'constancias' => ['constancia', null], 'constancias/solicitar' => ['constancia', 0, true], 'constancias/solicitud/*/editar' => ['constancia', 0, true], 'constancias/firmar' => ['constancia', 1],
         'oficios/subdireccion' => ['oficio', null], 'oficios/subdireccion/nuevo' => ['oficio', 0, true], 'oficios/subdireccion/*/editar' => ['oficio', 0, true],
-        'oficios/subdireccion/firmar-lote' => ['oficio', 1, true], 'oficios/subdireccion/*/firmar' => ['oficio', 1, true], 'oficios/subdireccion/*/corregir-firma' => ['oficio', 1, true], 'oficios/subdireccion/*/lugar-firma' => ['oficio', 1], 'oficios/subdireccion/lote/*' => ['oficio', null],
+        'oficios/subdireccion/borradores' => ['oficio', 0, true], 'oficios/subdireccion/firmar-lote' => ['oficio', 1, true], 'oficios/subdireccion/*/firmar' => ['oficio', 1, true], 'oficios/subdireccion/*/corregir-firma' => ['oficio', 1, true], 'oficios/subdireccion/*/lugar-firma' => ['oficio', 1], 'oficios/subdireccion/lote/*' => ['oficio', null],
         'consejos/solicitudes' => ['consejo_solicitud', null], 'consejos/solicitudes/nueva' => ['consejo_solicitud', 0, true], 'consejos/solicitudes/*/editar' => ['consejo_solicitud', 0, true],
         'consejos' => ['consejo_reunion', null], 'consejos/nueva' => ['consejo_reunion', 0], 'consejos/reunion/*/editar' => ['consejo_reunion', 0], 'consejos/reunion/*/asunto/nuevo' => ['consejo_reunion', 0],
         'consejos/asunto/*/editar' => ['consejo_reunion', 0], 'consejos/reunion/*/preparar' => ['consejo_reunion', 0], 'consejos/reunion/*/dictamenes' => ['consejo_reunion', 3],

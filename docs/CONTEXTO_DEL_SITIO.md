@@ -756,3 +756,6 @@ vertical en celular y al horizontal en computadora; los PDF muestran los dos bot
   Si firma primero la Dirección, el folio es `FI/DIR`, desde el 100. Ningún número se repite. `Oficios/Services/Firmas`, `docs/OFICIOS.md`.
 - El lugar de cada firma queda guardado en el oficio (`/oficios/subdireccion/{id}/lugar-firma`) y «Firmar en lote» admite oficios distintos, cada uno en su lugar. MCP 1.21.4.
 - Dictámenes y formatos de Titulación dicen UAEMEX. Pendiente: el párrafo del video de oficios que aún dice «si la firma va en el mismo lugar».
+### Oficios: borradores compartidos (2027-01-01, migración 154)
+- `/oficios/subdireccion/borradores`: el Subdirector y su asistente editan en la hoja, con guardado automático, versiones, aviso de lo que cambió la otra persona, búsqueda por texto y filtro por acta.
+  Un oficio libre admite fecha fija, que decide la leyenda y el año del folio. `docs/OFICIOS.md`, «Borradores». MCP 1.22.0.

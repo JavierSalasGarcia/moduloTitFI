@@ -1,5 +1,5 @@
 <?php
-/** @var array $entradas @var int $total @var int $pagina @var int $paginas @var string $orden @var string $abrir @var string $estado @var string $q @var bool $puedeFirmar @var array $areas @var string $serie @var array $siguientes */
+/** @var array $entradas @var int $total @var int $pagina @var int $paginas @var string $orden @var string $abrir @var string $estado @var string $q @var bool $puedeFirmar @var array<string,int> $conteos @var array $areas @var string $serie @var array $siguientes */
 use App\Modules\Oficios\OficiosAccess;
 use App\Core\Auth;
 use App\Modules\Oficios\Services\Listado;
@@ -39,10 +39,11 @@ $fila = static function (array $f) use ($areas, $varias, $hayBorradores, $dia): 
 <div class="barra-acciones" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
   <nav class="grupo-chips" aria-label="Estado">
     <a class="chip<?= $estado === '' ? ' estado-en_atencion' : '' ?>" href="<?= e($enlace(['estado' => ''])) ?>">Todos</a>
-    <?php foreach (OficiosSub::ESTADOS as $k => $t): ?><a class="chip<?= $estado === $k ? ' estado-en_atencion' : '' ?>" href="<?= e($enlace(['estado' => $k])) ?>"><?= e($t) ?></a><?php endforeach; ?>
+    <?php foreach (OficiosSub::ESTADOS as $k => $t): ?><a class="chip<?= $estado === $k ? ' estado-en_atencion' : '' ?>" href="<?= e($enlace(['estado' => $k])) ?>"><?= e($t) ?> (<?= (int) $conteos[$k] ?>)</a><?php endforeach; ?>
   </nav>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <?php if (OficiosAccess::puedeConfigurar()): ?><a class="btn" href="<?= e(url('oficios/subdireccion/configuracion')) ?>">Configuración</a><?php endif; ?>
+    <a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/borradores')) ?>">Borradores (<?= (int) $conteos['borrador'] ?>)</a>
     <?php if ($puedeFirmar): ?><a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/firmar-lote')) ?>">Firmar en lote<?= $nEnFirma ? ' (' . $nEnFirma . ')' : '' ?></a><?php endif; ?>
     <?php if (isset($areas['subdireccion'])): ?><a class="btn" href="<?= e(url('oficios/confianza')) ?>">Kit de confianza del SAT</a><?php endif; ?>
     <a class="btn btn-primario" href="<?= e(url('oficios/subdireccion/nuevo')) ?>">+ Emitir oficio</a>
@@ -56,7 +57,7 @@ $fila = static function (array $f) use ($areas, $varias, $hayBorradores, $dia): 
     <select id="of-area" name="area" onchange="this.form.submit()"><option value="">Todas mis áreas</option><?php foreach ($areas as $k => $a): ?><option value="<?= e($k) ?>" <?= $serie === $k ? 'selected' : '' ?>><?= e($a['nombre']) ?></option><?php endforeach; ?></select>
   <?php endif; ?>
   <label class="sr-only" for="of-q">Buscar oficios</label>
-  <input id="of-q" type="search" name="q" value="<?= e($q) ?>" maxlength="100" placeholder="Buscar por número, asunto o destinatario…">
+  <input id="of-q" type="search" name="q" value="<?= e($q) ?>" maxlength="100" placeholder="Buscar por número, asunto, destinatario o texto…">
   <label class="sr-only" for="of-orden">Ordenar por</label>
   <select id="of-orden" name="orden" onchange="this.form.submit()"><?php foreach (Listado::ORDENES as $k => $o): ?><option value="<?= e($k) ?>" <?= $orden === $k ? 'selected' : '' ?>><?= e($o[0]) ?></option><?php endforeach; ?></select>
 </form>
